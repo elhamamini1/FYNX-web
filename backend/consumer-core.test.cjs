@@ -1090,3 +1090,31 @@ test('Journal verifies the outer cutoff of the latest 40 eligible trades',()=>{
  assert.deepEqual(get([{pl:'bad',date:'bad',currency:'EUR'},...valid]),get(valid));
  assert.equal(get(valid.slice(1)).status,'ready');
 });
+
+test('Journal verifies all excluded eligible dates against the latest-40 outer cutoff',()=>{
+ const get=rows=>run('analytics',{},rows).journalTradeWindows;
+ const valid=windowJournal([1000,-1000,...Array(40).fill(1)]);
+ const expected=get(valid);
+ assert.equal(expected.status,'ready');
+ assert.equal(expected.previous.netPL,20);
+ assert.equal(expected.latest.netPL,20);
+ for(const olderCount of [2,3,10,960]){
+  const history=windowJournal([...Array(olderCount).fill(1000),...Array(40).fill(1)]);
+  const baseline=get(history);
+  assert.equal(baseline.status,'ready');
+  for(const i of new Set([0,olderCount-2,olderCount-1])){
+   for(const [date,status] of [[history[olderCount].date,'boundary-unverified'],[history[olderCount+1].date,'dates-unverified'],['bad','dates-unverified'],[undefined,'dates-unverified']]){
+    const changed=history.map((row,index)=>index===i?{...row,date}:row);
+    assert.deepEqual(get(changed),{status,size:20});
+    // Excluding invalid realized P/L still precedes date verification.
+    changed[i]={...changed[i],pl:'bad'};
+    assert.deepEqual(get(changed),baseline);
+   }
+  }
+ }
+ // Order within the excluded history does not change membership of the latest 40.
+ assert.deepEqual(get([valid[1],valid[0],...valid.slice(2)]),expected);
+ const ambiguous=valid.map((row,i)=>i===0?{...row,date:valid[2].date}:row);
+ assert.equal(run('analytics',{},ambiguous).netPL,run('analytics',{},valid).netPL);
+ assert.equal(run('analytics',{},ambiguous).trades,42);
+});

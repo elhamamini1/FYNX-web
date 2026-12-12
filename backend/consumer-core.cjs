@@ -54,9 +54,11 @@ function journalTradeWindows(realized,unit){
  // Firestore's recorded order does not establish execution order within a date.
  // Check both the cutoff selecting the latest 40 and the split between the two windows.
  if(realized.length>sample.length){
-  const before=recordedJournalDate(realized[realized.length-sample.length-1].date);
-  if(!before||before>dates[0])return {status:'dates-unverified',size};
-  if(before===dates[0])return {status:'boundary-unverified',size};
+  // The callable sorts by dateTs, not the separately recorded calendar date.
+  // An earlier nonadjacent record can also cross the outer cutoff.
+  const earlier=realized.slice(0,-sample.length).map(trade=>recordedJournalDate(trade.date));
+  if(earlier.some(date=>!date||date>dates[0]))return {status:'dates-unverified',size};
+  if(earlier.includes(dates[0]))return {status:'boundary-unverified',size};
  }
  if(dates[size-1]===dates[size])return {status:'boundary-unverified',size};
  const summarize=start=>{
