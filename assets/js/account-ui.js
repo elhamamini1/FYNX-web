@@ -165,11 +165,15 @@ export async function mountNotificationBell() {
   bellButton.addEventListener("click", (event) => {
     event.preventDefault();
     event.stopPropagation();
-    // The menu lives on <body> with fixed positioning so header bars can never cover it.
-    if (dom.drop.parentElement !== document.body) document.body.appendChild(dom.drop);
-    const rect = bellButton.getBoundingClientRect();
-    dom.drop.style.top = Math.round(rect.bottom + 10) + "px";
-    dom.drop.style.right = Math.max(10, Math.round(window.innerWidth - rect.right)) + "px";
+    // Keep alerts inside a modal's focus boundary and scrolling area.
+    if (bellButton.closest('#phone-menu')) {
+      dom.drop.querySelector('.bell-link').href = '/notifications';
+    } else {
+      if (dom.drop.parentElement !== document.body) document.body.appendChild(dom.drop);
+      const rect = bellButton.getBoundingClientRect();
+      dom.drop.style.top = Math.round(rect.bottom + 10) + "px";
+      dom.drop.style.right = Math.max(10, Math.round(window.innerWidth - rect.right)) + "px";
+    }
     const open = !dom.drop.classList.contains('open');
     setOpen(open);
     if (open) dom.drop.querySelector('.bell-item[tabindex="0"], .bell-link')?.focus({ preventScroll: true });
