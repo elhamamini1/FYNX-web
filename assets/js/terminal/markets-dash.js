@@ -229,8 +229,8 @@
     }
     return {series: NP_SERIES.map(([s, c], i) => { const r = rows[i].filter(p => finite(p[1])); return r.length > 1 ? {sym: s, color: c, pts: r.map(p => [p[0], (p[1] / r[0][1] - 1) * 100])} : null; }).filter(Boolean)};
   }
-  function perfChart(data, {W = 900, H = 300} = {}) {
-    const L = 8, Rr = 70, Tp = 10, B = 22, all = data.series.flatMap(s => s.pts), c = svg('svg', {viewBox: `0 0 ${W} ${H}`, class: 'fx-chart fx-nperf', role: 'img', 'aria-label': 'Normalized performance of SPY, QQQ, DIA and IWM in percent'});
+  function perfChart(data, {W = 900, H = 300, compact = false} = {}) {
+    const L = 8, Rr = compact ? 55 : 70, Tp = compact ? 19 : 10, B = 22, all = data.series.flatMap(s => s.pts), c = svg('svg', {viewBox: `0 0 ${W} ${H}`, class: 'fx-chart fx-nperf', role: 'img', 'aria-label': 'Normalized performance of SPY, QQQ, DIA and IWM in percent'});
     if (!all.length) return c;
     const t0 = data.intraday && data.sessions?.pre ? data.sessions.pre.start * 1000 : Math.min(...all.map(p => p[0])), t1 = data.intraday && data.sessions?.post ? data.sessions.post.end * 1000 : Math.max(...all.map(p => p[0]));
     const vs = all.map(p => p[1]), lo0 = Math.min(0, ...vs), hi0 = Math.max(0, ...vs), pad = (hi0 - lo0) * 0.08 || 0.5, lo = lo0 - pad, hi = hi0 + pad;
@@ -238,15 +238,17 @@
     if (data.intraday && data.sessions?.regular) {
       const rs = data.sessions.regular.start * 1000, re = data.sessions.regular.end * 1000;
       c.append(svg('rect', {x: L, y: Tp, width: x(rs) - L, height: H - Tp - B, fill: 'rgba(255,255,255,.035)'}), svg('rect', {x: x(re), y: Tp, width: W - Rr - x(re), height: H - Tp - B, fill: 'rgba(255,255,255,.035)'}));
-      for (const [t, l] of [[rs, 'OPEN'], [re, 'CLOSE']]) { c.append(svg('line', {x1: x(t), x2: x(t), y1: Tp, y2: H - B, stroke: '#3a4440', 'stroke-dasharray': '2 3'})); const tx = svg('text', {x: x(t) + 3, y: Tp + 10, class: 'a'}); tx.textContent = l; c.append(tx); }
+      for (const [t, l] of [[rs, 'OPEN'], [re, 'CLOSE']]) { c.append(svg('line', {x1: x(t), x2: x(t), y1: Tp, y2: H - B, stroke: '#3a4440', 'stroke-dasharray': '2 3'})); const tx = svg('text', {x: x(t) + 3, y: compact ? 12 : Tp + 10, class: 'a'}); tx.textContent = l; c.append(tx); }
     }
     const step = [0.25, 0.5, 1, 2, 5, 10, 20, 25, 50, 100].find(s => (hi - lo) / s <= 6) || 200;
     for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) { c.append(svg('line', {x1: L, x2: W - Rr, y1: y(v), y2: y(v), class: 'g'})); const t = svg('text', {x: W - Rr + 6, y: y(v) + 4, class: 'a'}); t.textContent = v.toFixed(step < 1 ? 2 : 1) + '%'; c.append(t); }
     c.append(svg('line', {x1: L, x2: W - Rr, y1: y(0), y2: y(0), stroke: '#6a7570', 'stroke-dasharray': '3 3'}));
-    const ticks = 6; for (let k = 0; k <= ticks; k++) { const t = t0 + (t1 - t0) * k / ticks, tx = svg('text', {x: x(t), y: H - 6, class: 'a', 'text-anchor': k === 0 ? 'start' : k === ticks ? 'end' : 'middle'}); tx.textContent = data.intraday ? new Date(t).toLocaleTimeString('en-US', {timeZone: ET, hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}) : new Date(t).toLocaleDateString('en-US', {month: 'short', day: 'numeric', ...(t1 - t0 > 3e10 ? {year: '2-digit'} : {})}); c.append(tx); }
+    const ticks = compact ? (data.intraday ? 3 : 2) : 6;
+    for (let k = 0; k <= ticks; k++) { const t = t0 + (t1 - t0) * k / ticks, tx = svg('text', {x: x(t), y: H - 6, class: 'a', 'text-anchor': k === 0 ? 'start' : k === ticks ? 'end' : 'middle'}); tx.textContent = data.intraday ? new Date(t).toLocaleTimeString('en-US', {timeZone: ET, hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}) : new Date(t).toLocaleDateString('en-US', {month: 'short', day: 'numeric', ...(t1 - t0 > 3e10 ? {year: '2-digit'} : {})}); c.append(tx); }
     const labels = [];
     for (const s of data.series) {
       c.append(svg('polyline', {points: s.pts.map(p => `${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join(' '), fill: 'none', stroke: s.color, 'stroke-width': 1.4, 'stroke-linejoin': 'round'}));
+      if (compact) continue; // Separate legend keeps all four end values readable on a phone.
       labels.push({s, yv: y(s.pts.at(-1)[1]), v: s.pts.at(-1)[1], xe: x(s.pts.at(-1)[0])});
     }
     labels.sort((a, b) => a.yv - b.yv).forEach((l, i, a) => { if (i && l.yv - a[i - 1].yv < 11) l.yv = a[i - 1].yv + 11; const t = svg('text', {x: Math.min(W - Rr - 4, l.xe + 4), y: l.yv + 3, fill: l.s.color, 'font-size': 10, 'font-family': 'IBM Plex Mono, monospace', 'text-anchor': l.xe > W - Rr - 60 ? 'end' : 'start'}); t.textContent = `${l.s.sym} ${signed(l.v, 2, '%')}`; c.append(t); });
@@ -259,7 +261,17 @@
     const data = await nperfData(period); if (!host.isConnected || pref('nperf', 'TODAY') !== period) return;
     host.replaceChildren();
     if (!data.series.length) return host.append(el('p', 'fx-empty', 'Performance data is not available right now.'));
-    host.append(perfChart(data), el('p', 'fx-foot', period === 'TODAY' ? 'Change from the previous close, 5-minute bars, pre-market and after hours shaded · SPY, QQQ, DIA, IWM · delayed' : `Total change over ${period} from daily closes · SPY, QQQ, DIA, IWM`));
+    if (document.documentElement.classList.contains('fi-ready')) {
+      const legend = el('div', 'fi-legend');
+      for (const series of data.series) {
+        const item = el('div');
+        item.style.color = series.color;
+        item.append(el('b', '', series.sym), el('span', '', signed(series.pts.at(-1)[1], 2, '%')));
+        legend.append(item);
+      }
+      host.append(legend, perfChart(data, {W: 340, H: 174, compact: true}));
+    } else host.append(perfChart(data));
+    host.append(el('p', 'fx-foot', period === 'TODAY' ? 'Change from the previous close, 5-minute bars, pre-market and after hours shaded · SPY, QQQ, DIA, IWM · delayed' : `Total change over ${period} from daily closes · SPY, QQQ, DIA, IWM`));
   };
 
   const SECTOR_ETF = {'Information Technology': 'XLK', Financials: 'XLF', 'Health Care': 'XLV', 'Consumer Discretionary': 'XLY', 'Communication Services': 'XLC', Industrials: 'XLI', 'Consumer Staples': 'XLP', Energy: 'XLE', Utilities: 'XLU', Materials: 'XLB', 'Real Estate': 'XLRE'};
@@ -279,16 +291,26 @@
     const caps = {}; for (const s of members('sp500')) { const q = mq(s); if (q && finite(q.cap)) caps[q.sector] = (caps[q.sector] || 0) + q.cap; }
     const items = Object.entries(SECTOR_ETF).map(([sec, etf]) => ({sec, etf, v: caps[sec] || 0, r: etfReturn(etf, period)})).filter(i => i.v > 0);
     if (!items.length) return host.append(el('p', 'fx-empty', 'Sector data is not available right now.'));
-    const box = el('div', 'fx-treemap'); host.append(box);
+    // A proportional treemap can shrink smaller sectors to a few pixels.
+    // Keep the same data and colors, expressing weights numerically on iPhone.
+    const phone = document.documentElement.classList.contains('fi-ready');
+    const total = items.reduce((sum, item) => sum + item.v, 0);
+    const box = el('div', phone ? 'fi-sectors' : 'fx-treemap'); host.append(box);
     const lim = {'1D': 2, '1W': 4, '1M': 6, '3M': 10, YTD: 20}[period];
-    for (const r of squarify(items, 0, 0, 100, 100)) {
+    const tiles = phone ? items.sort((a, b) => b.v - a.v) : squarify(items, 0, 0, 100, 100);
+    for (const r of tiles) {
       const t = btn('', 'fx-tmtile', () => T.setSymbol({symbol: r.etf}), `${r.sec} ${r.etf} ${pct(r.r)}`);
-      Object.assign(t.style, {left: r.x + '%', top: r.y + '%', width: r.w + '%', height: r.h + '%', background: heat(r.r, lim)});
+      if (phone) {
+        const weight = (100 * r.v / total).toFixed(1) + '%';
+        t.style.background = heat(r.r, lim);
+        t.setAttribute('aria-label', t.getAttribute('aria-label') + ', market weight ' + weight);
+        t.append(el('small', '', weight));
+      } else Object.assign(t.style, {left: r.x + '%', top: r.y + '%', width: r.w + '%', height: r.h + '%', background: heat(r.r, lim)});
       t.append(el('b', '', (SHORT_SECTOR[r.sec] || r.sec).toUpperCase()), tk(el('span', '', `${r.etf} ${pct(r.r)}`), period === '1D' ? 'chg:' + r.etf : 'sect:' + period + r.etf, period === '1D' ? r.r : null));
       if (r.w * r.h < 120) t.classList.add('sm');
       box.append(t);
     }
-    host.append(el('p', 'fx-foot', `Tile = sector share of S&P 500 market value · colour = sector SPDR fund ${period === '1D' ? 'today' : 'over ' + PERIODS[period].toLowerCase()} · click for the fund`));
+    host.append(el('p', 'fx-foot', `${phone ? 'Weight' : 'Tile'} = sector share of S&P 500 market value · colour = sector SPDR fund ${period === '1D' ? 'today' : 'over ' + PERIODS[period].toLowerCase()} · click for the fund`));
   };
 
   function stockRow(q, i, {period = '1D', showCap = true} = {}) {
