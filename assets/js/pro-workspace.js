@@ -849,7 +849,9 @@ function filterSaved(event){
  const raw=$('savedSearch').value.trim(),query=raw.toLocaleLowerCase(),tool=$('savedToolFilter').value;
  const bySymbol=/^symbol:/i.test(raw),ticker=bySymbol?raw.slice(7).trim().toUpperCase():'';
  const symbols=bySymbol?savedSymbolIndex():null;
- const age=$('savedAgeFilter').value,now=Date.now(),days=age==='7'?7:age==='30'?30:0;
+ const age=$('savedAgeFilter').value;
+ $('resetSavedFilters').hidden=!($('savedSearch').value||tool||age);
+ const now=Date.now(),days=age==='7'?7:age==='30'?30:0;
  const since=days?now-days*86400000:null;
  const list=$('savedItems'),entries=list.querySelectorAll('article');let matches=0,next=Infinity;
  for(const entry of entries){
@@ -1170,6 +1172,17 @@ for(const [value,label] of [['','All save dates'],['7','Past 7 days'],['30','Pas
  const option=node('option',label);option.value=value;dateFilter.append(option);
 }
 dateFilterWrap.append(dateFilterLabel,dateFilter);$('savedSort').parentNode.before(dateFilterWrap);
+const resetSavedFilters=node('button','Reset filters');
+resetSavedFilters.id='resetSavedFilters';resetSavedFilters.type='button';resetSavedFilters.hidden=true;
+resetSavedFilters.setAttribute('aria-controls','savedItems');
+$('savedSort').parentNode.after(resetSavedFilters);
+resetSavedFilters.addEventListener('click',()=>{
+ if(!user||!state.tier||state.billingUnavailable||$('savedSearchControls').hidden)return;
+ $('savedSearch').value=$('savedToolFilter').value=dateFilter.value='';
+ $('savedSearch').focus({preventScroll:true});
+ filterSaved();
+});
+
 $('savedToolFilter').addEventListener('change',filterSaved);
 dateFilter.addEventListener('change',filterSaved);
 $('savedSearch').addEventListener('input',filterSaved);
