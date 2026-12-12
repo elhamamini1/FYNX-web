@@ -446,7 +446,10 @@
     tile.append(mono, lab); fig.append(tile);
     let done = false; const settle = img => {
       if (done) return; done = true; fig.classList.remove('fx-cardimg-wait');
-      if (img) { tile.remove(); fig.append(img); fig.dataset.storyImage = 'publisher'; return; }
+      if (img) {
+        if (eager) img.style.animation = 'none';
+        tile.remove(); fig.append(img); fig.dataset.storyImage = 'publisher'; return;
+      }
       // Keep the source tile for missing photos. Only the shared feed can
       // select a credited illustration for an individual story.
     };

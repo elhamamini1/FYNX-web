@@ -189,7 +189,10 @@
     if(value.items.length)return value;
     const sources=[];
     if(category!=='all')sources.push(()=>load(false,'all',{edition}));
-    if(edition!=='global')sources.push(()=>load(false,category,{edition:'global'}),()=>load(false,'all',{edition:'global'}));
+    if(edition!=='global'){
+      sources.push(()=>load(false,category,{edition:'global'}));
+      if(category!=='all')sources.push(()=>load(false,'all',{edition:'global'}));
+    }
     for(const next of sources){
       let other;try{other=await next();}catch{other=null;}
       const items=(other?.items||[]).filter(item=>item.kind!=='official-release');if(!items.length)continue;
@@ -238,7 +241,8 @@
     // and let the refresh finish in the background; pages redraw on "fynx:news-updated" when it lands.
     if(options.force||!cached||(Number.isFinite(options.timeoutMs)&&options.timeoutMs<1000))return task;
     let late=false;
-    task.then(value=>{if(late&&value&&value.fetchedAt&&value.status!=='unavailable'&&value.fetchedAt!==cached.fetchedAt)try{root.dispatchEvent?.(new root.CustomEvent('fynx:news-updated',{detail:{official,category,edition}}));}catch{}},()=>{});
+    // The all-headlines cache already publishes its own completion event.
+    task.then(value=>{if(late&&(official||category!=='all'||value?.borrowed)&&value?.fetchedAt&&value.status!=='unavailable'&&value.fetchedAt!==cached.fetchedAt)try{root.dispatchEvent?.(new root.CustomEvent('fynx:news-updated',{detail:{official,category,edition}}));}catch{}},()=>{});
     return Promise.race([task,new Promise(resolve=>setTimeout(()=>{late=true;resolve({...cached,stale:true,message:'Showing saved '+(official?'releases':'headlines')+' while the latest load.'});},QUICK_MS))]);
   }
   root.FYNXMarketIntelligenceData=Object.freeze({publishers,institutions,officialSources,topics,categories,

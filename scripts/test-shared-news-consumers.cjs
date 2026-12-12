@@ -195,6 +195,13 @@ test('alternate Home preserves the canonical first twenty, repeated headlines, a
   h.run('assets/js/newsroom-media.js');h.run('assets/js/terminal-home.js');await tick();await tick();h.loaded();
   const rendered=[...h.doc.querySelectorAll('#homeLeadStory[data-article-id],#homeSecondaryStories article,#homeLatestStories article')];
   assert.deepEqual(rendered.map(node=>node.dataset.articleId),items.slice(0,20).map(item=>item.id));
+  const headline=h.doc.querySelector('#homeLeadStory h2 a');
+  const refresh=h.doc.querySelector('#homeBriefingRefresh');
+  refresh.click();await tick();await tick();
+  assert.equal(h.doc.querySelector('#homeLeadStory h2 a'),headline,'unchanged stories retain their DOM');
+  h.setPayload(envelope([{...items[0],title:'Corrected headline'},...items.slice(1)]));
+  refresh.click();await tick();await tick();
+  assert.equal(h.doc.querySelector('#homeLeadStory h2 a').textContent,'Corrected headline');
 });
 
 

@@ -51,12 +51,20 @@
   function miniStory(item) {const a = node('article'), title = node('h3'), pic = thumbFor(item); a.dataset.articleId=item.articleId||item.id; if (pic) a.append(pic); title.append(sourceLink(item)); a.append(node('span', kind(item), 'nr-kind'), title, time(item)); const credit=window.FYNXNewsroomMedia?.attribution?.(item);if(credit)a.append(credit); return a;}
   function renderBriefing(result) {
     const lead = $('homeLeadStory'), latest = $('homeLatestStories'), secondary = $('homeSecondaryStories');
+    const items = freshFirst(result.items, activeEdition, result.schemaVersion===2?20:10), first = items[0];
+    const status = editionLabel(activeEdition)+' edition · '+(result.message || (items.length ? 'Dated source coverage.' : 'Loading the latest coverage.'))+(result.fetchedAt?' Retrieved '+date(result.fetchedAt)+'.':'')+' Newest reporting first. Updates automatically every 15 minutes.';
+    if ($('homeBriefingStatus').textContent !== status) $('homeBriefingStatus').textContent = status;
+    const editionText = editionLabel(activeEdition)+' edition';
+    if ($('homeEditionStatus').textContent !== editionText) $('homeEditionStatus').textContent = editionText;
+    // A revalidated response may only change the retrieval time. Keep the
+    // existing links and decoded images, but do render corrections to a story.
+    const signature = JSON.stringify(items);
+    if (signature === briefingSignature && items.length) return;
+    briefingSignature = signature;
     lead.replaceChildren(); latest.replaceChildren(); secondary.replaceChildren();
     lead.setAttribute('aria-busy','false'); latest.setAttribute('aria-busy','false');
-    const items = freshFirst(result.items, activeEdition, result.schemaVersion===2?20:10), first = items[0];
     if(first)lead.dataset.articleId=first.articleId||first.id;else delete lead.dataset.articleId;
     window.FYNXNewsReaderData?.prefetch(items.slice(0,2));
-    briefingSignature = items.map(item=>item.url).join('|');
     const photograph = leadImage(first, items.slice(0,4)); if (photograph) lead.append(photograph);
     if (!first) {
       $('briefingSource').textContent = 'FYNX · Market intelligence';
@@ -77,8 +85,6 @@
       });
       if (items.length <= 3) latest.append(node('p','You’re up to date with the available coverage.','nr-empty'));
     }
-    $('homeBriefingStatus').textContent = editionLabel(activeEdition)+' edition · '+(result.message || (items.length ? 'Dated source coverage.' : 'Loading the latest coverage.'))+(result.fetchedAt?' Retrieved '+date(result.fetchedAt)+'.':'')+' Newest reporting first. Updates automatically every 15 minutes.';
-    $('homeEditionStatus').textContent = editionLabel(activeEdition)+' edition';
   }
   async function refreshBriefing(force = false) {
     const code = edition(); if (briefingPending === code) return;
@@ -95,8 +101,7 @@
         return;
       }
       briefing = result.edition && result.edition !== code ? {items:[],message:'The selected edition could not be loaded.'} : result;
-      const signature = freshFirst(briefing.items, activeEdition, briefing.schemaVersion===2?20:10).map(item=>item.url).join('|');
-      if (!signature || signature !== briefingSignature || !document.activeElement?.closest('#homeLatestStories,#homeLeadStory,#homeSecondaryStories')) renderBriefing(briefing);
+      renderBriefing(briefing);
       if (topicResults.length) renderTopics();
     } catch (_) {
       if (request !== briefingRequest || code !== edition()) return;
@@ -253,7 +258,7 @@
     document.addEventListener('fynx:edition-change',switchEdition);
     function checkCoverage() {
       if(document.hidden)return;
-      if(briefing && recent(briefing.items,activeEdition).map(item=>item.url).join('|')!==briefingSignature)renderBriefing(briefing);
+      if(briefing)renderBriefing(briefing);
       if(topicResults.map(value=>value.id+':'+recent(value.result?.items,activeEdition).map(item=>item.url).join('|')).join(';')!==topicSignature)renderTopics();
       if(Date.now()-lastAttempt>=cadence){refreshBriefing();refreshTopics();}
     }
