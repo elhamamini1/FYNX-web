@@ -132,3 +132,32 @@ test('range labels distinguish targets inside, at, and outside the daily range',
   assert.match(M.rangeText(boundary), /Entry is at the daily range high/);
   assert.equal(M.targetRangeText(boundary), 'target above the daily range');
 });
+
+test('custom ATR limits describe the selected threshold, not a typical bar or time to target', () => {
+  const base = M.PRESETS.fits;
+  const disabled = M.analyse({ ...base, minStop: '0', atrM15: '100' });
+  assert.equal(disabled.stopTight, false);
+  assert.match(M.reading(disabled, disabled.rows[2]), /0\.20×.*check is disabled/);
+  assert.match(M.explain(disabled), /enabled checks meet your selected ATR limits/);
+  const lowFloor = M.analyse({ ...base, minStop: '0.1', atrM15: '100' });
+  assert.equal(lowFloor.stopTight, false);
+  assert.match(M.reading(lowFloor, lowFloor.rows[2]), /0\.20×.*at or above your 0\.10× floor/);
+  const highFloor = M.analyse({ ...base, minStop: '5' });
+  assert.equal(highFloor.stopTight, true);
+  assert.match(M.reading(highFloor, highFloor.rows[2]), /3\.33×.*under your 5\.00× floor\.$/);
+  const lowLimit = M.analyse({ ...base, maxTarget: '0.1' });
+  assert.equal(lowLimit.targetFar, true);
+  assert.match(M.reading(lowLimit, lowLimit.rows[0]), /0\.57×.*over your 0\.10× limit\.$/);
+  assert.match(M.explain(lowLimit), /ATR does not estimate the time to reach a target/);
+  const highLimit = M.analyse({ ...base, maxTarget: '2', atrD1: '30' });
+  assert.equal(highLimit.targetFar, false);
+  assert.match(M.reading(highLimit, highLimit.rows[0]), /1\.33×.*at or below your 2\.00× limit/);
+  const equal = M.analyse({ ...base, atrM15: '20', atrD1: '40' });
+  assert.equal(equal.stopTight, false); assert.equal(equal.targetFar, false);
+  assert.match(M.reading(equal, equal.rows[2]), /at or above your 1\.00× floor/);
+  assert.match(M.reading(equal, equal.rows[0]), /at or below your 1\.00× limit/);
+  const tool = require('../content/lesson-tools.cjs')['/learn/lessons/forex/top-down-multi-timeframe-setup.html'];
+  assert.match(tool.html, /floor of zero disables the stop check/);
+  assert.match(tool.html, /not the probability of a stop being hit or time to target/);
+  assert.match(tool.head, /mtf-plan\.js\?v=20261212-mtf-atr-2/);
+});
