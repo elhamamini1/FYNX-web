@@ -1242,10 +1242,13 @@ test('iPhone layout: compact header, full-screen menu, all desks, even controls,
     const r = sel => page.$eval(sel, n => { const b = n.getBoundingClientRect(); return {x: b.left, y: b.top, w: b.width, h: b.height, r: b.right, b: b.bottom}; });
     const noSideScroll = async label => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), `${w}px ${label}: no sideways page scroll`);
     // Menu, brand and bell share the website masthead. Status and finder stay on the desk.
-    assert.ok((await r('header.fx-top')).h <= 64);
+    // Our harness strips the auth stylesheet, leaving its loading text above
+    // the masthead. Check the row against the header's actual bounds.
+    const header = await r('header.fx-top');
+    assert.ok(header.h <= 64);
     for (const sel of ['.fx-brand', '.fx-bell', '#fx-mmenu']) {
       const b = await r(sel);
-      assert.ok(b.y < 12 && b.h >= 44 && b.r <= w, sel + ' fits the first row');
+      assert.ok(b.y >= header.y && b.b <= header.b && b.h >= 44 && b.r <= w, sel + ' fits the first row');
     }
     const brand = await r('.fx-brand'), desk = await r('#fi-current'), status = await r('.fx-mstat'), find = await r('#fx-find-btn');
     assert.ok(Math.abs(brand.x + brand.w / 2 - w / 2) < 1, 'brand stays centered');

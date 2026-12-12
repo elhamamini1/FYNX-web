@@ -711,7 +711,7 @@ test('iPhone Terminal keeps native desk, page and command actions in one modal a
     await tap('#fx-mmenu');
     assert(await menu.evaluate(n => n.matches(':modal')));
     assert.equal(await page.evaluate(() => document.activeElement.id), 'fi-close');
-    assert.equal(await menu.locator('#tr-nav .tr-nav-toggle:visible').count(), 0);
+    assert.equal(await menu.locator('#tr-nav .tr-nav-toggle').count(), 0, 'one Trader disclosure');
     assert(await menu.locator('.tr-nav-btn').count() >= 9);
     assert(await menu.locator('.fx-key').count() >= 12);
     assert.equal(await menu.locator('#fx-modebar .fx-mode').count(), 3);
@@ -765,6 +765,7 @@ test('iPhone Terminal keeps native desk, page and command actions in one modal a
     await tap('.tr-nav-btn[data-page="trader"]');
     await page.waitForSelector('#fx-page:not([hidden])');
     await tap('#fx-mmenu');
+    assert.equal(await menu.locator('.tr-nav-btn[aria-current=page]').getAttribute('data-page'), 'trader');
     await page.keyboard.press('Escape');
     assert(await page.locator('#fx-page').isVisible(), 'Escape only dismisses the menu');
     await tap('#fx-page-close');

@@ -152,7 +152,7 @@ html.fi-open body { position: fixed !important; top: var(--fi-scroll); width: 10
 #fx-msheet #fx-modebar .on { background: var(--am) !important; color: #101010 !important; }
 #fx-msheet :is(#fx-deskbar-list,#tr-nav,.tr-nav-list,#fx-keys:not([hidden])) {
   display: block !important; mask-image: none; -webkit-mask-image: none;
-  padding: 0 !important; background: transparent; margin: 0; border: none; height: auto; overflow: visible;
+  padding: 0 !important; background: transparent !important; margin: 0; border: none; height: auto; overflow: visible;
 }
 #fx-msheet .fx-key b { display: none; }
 #fx-msheet #fx-keys::before { content: none; }
@@ -175,8 +175,8 @@ html.fi-open body { position: fixed !important; top: var(--fi-scroll); width: 10
 #fi-desks span { color: var(--fi-mint); font: 500 .875rem/1.25 var(--fi-font); margin-inline-start: auto; }
 #fx-msheet #fi-desks::after { margin-inline-start: 6px; }
 #fx-msheet .fi-options button:not([hidden]) { min-height: 48px !important; font: 500 1rem/1.35 var(--fi-font) !important; }
-#fx-msheet .fi-options button:is(.on,.base,[aria-current=true]):not([hidden]) { color: var(--fi-mint) !important; }
-#fx-msheet .fi-options button:is(.on,.base,[aria-current=true])::before { content: ""; width: 3px; height: 1.1em; background: currentColor; }
+#fx-msheet .fi-options button:is(.on,.base,[aria-current]):not([hidden]) { color: var(--fi-mint) !important; }
+#fx-msheet .fi-options button:is(.on,.base,[aria-current])::before { content: ""; width: 3px; height: 1.1em; background: currentColor; }
 #fx-msheet #fx-clocks { display: grid !important; grid-template-columns: repeat(auto-fit,minmax(140px,1fr)); gap: 10px; padding-block: 14px; }
 #fx-msheet #fx-clocks .fx-clock { display: flex; font-size: .82rem; }
 #fx-msheet #fx-plan::before { content: "Plan"; margin-inline-end: auto; }
@@ -341,6 +341,7 @@ html.fi-ready body.fx-terminal .fx-chips:not([hidden]):has(>.fx-chip-link),
 html.fi-ready body.fx-terminal #fx-page-body > .pg-tabs {
   display: flex; flex-wrap: wrap !important; gap: 6px; overflow: visible; margin: 0 0 8px !important; padding: 8px !important;
 }
+html.fi-ready body.fx-terminal .fx-chip-link:not(.pg-primary) { color: var(--fi-mint) !important; }
 html.fi-ready body.fx-terminal .fx-chip-link,
 html.fi-ready body.fx-terminal #fx-page-body > .pg-tabs button {
   flex: 1 1 auto; min-height: 44px !important; height: auto !important; white-space: normal;

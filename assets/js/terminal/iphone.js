@@ -55,6 +55,11 @@ function bindMenu(dialog, scroller, trigger, desk, desks) {
     root.classList.add('fi-open');
     from.setAttribute('aria-expanded', 'true');
     desks.expand(from === desk);
+    const route = location.hash.slice(1).split(/[/?]/)[0];
+    for (const item of dialog.querySelectorAll('.tr-nav-btn, .fx-key')) {
+      if (route && item.dataset.page === route) item.setAttribute('aria-current', 'page');
+      else item.removeAttribute('aria-current');
+    }
     dialog.showModal();
     fit();
     viewport?.addEventListener('resize', fit);
@@ -136,7 +141,7 @@ function bindMenu(dialog, scroller, trigger, desk, desks) {
   window.addEventListener('pagehide', () => { if (dialog.open) dismiss(); });
 }
 
-export function mount() {
+export function mount(keys) {
   const top = document.querySelector('.fx-top');
   const bar = document.querySelector('.fx-deskbar');
   const list = byId('fx-deskbar-list');
@@ -172,7 +177,7 @@ export function mount() {
   desks.toggle.append(current);
   function updateDesk() {
     const selected = list.querySelector('.on,.base');
-    const title = selected?.textContent || 'ALL';
+    const title = selected?.textContent.trim() || 'ALL';
     const label = title === 'ALL' ? 'All markets' : title === 'AI LAB' ? 'AI Lab' : title[0] + title.slice(1).toLowerCase();
     current.textContent = label;
     desk.textContent = label;
@@ -186,8 +191,14 @@ export function mount() {
   if (status) desk.after(status);
   const trader = group('trader', 'Trader', byId('tr-nav'));
   // The group replaces the horizontal bar's own expand/collapse toggle.
-  document.querySelector('#tr-nav .tr-nav-toggle')?.setAttribute('hidden','');
+  trader.section.querySelector('.tr-nav-toggle')?.remove();
   const pages = group('pages', 'Pages', byId('fx-keys'));
+  const routes = new Map(keys.map(([key, , route]) => [key, route]));
+  routes.set('BLD', 'builder');
+  for (const item of pages.section.querySelectorAll('.fx-key')) {
+    const route = routes.get(item.querySelector('b')?.textContent);
+    if (route) item.dataset.page = route;
+  }
   const settings = group('tools', 'Workspace tools', byId('fx-edit'), byId('fx-build'), byId('fx-tour-btn'));
   const sessions = group('sessions', 'Market sessions', byId('fx-clocks'), byId('fx-mood'), byId('fx-live'));
   const scan = byId('fx-scan-btn');

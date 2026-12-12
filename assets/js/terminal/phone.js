@@ -15,7 +15,7 @@
     document.head.append(styles);
     try {
       const [phone, , terminal] = await Promise.all([import('/assets/js/terminal/iphone.js?v=20261212-terminal-iphone-1'), loaded, ready]);
-      phone.mount();
+      phone.mount(terminal.KEYS);
       // Repaint any charts already drawn while the module was loading.
       terminal.R('focus', 'nperf', 'dsect');
       return;
