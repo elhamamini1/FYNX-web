@@ -266,7 +266,7 @@
       result.textContent = `${label}: ${times.join(' | ')}.`;
       showVenueTimes(periods, [a, b]);
       if (hasCopy) {
-        copyResult = { key: selectionKey(), text: result.textContent + '\n' + get('fx-overlap-limits').textContent };
+        copyResult = { key: selectionKey(), text: [result.textContent, ...Array.from(venueRows.children, row => row.textContent), get('fx-overlap-limits').textContent].join('\n') };
         copy.disabled = false;
       }
       if (!hasCalendar) return;
