@@ -105,11 +105,34 @@
     return 'fynx-market-holidays-' + year + '.ics';
   }
 
-  function download(events, year) {
+  function csvCell(value) {
+    const raw = String(value ?? '');
+    // Spreadsheet apps can interpret a text cell as a formula even if quoted.
+    const safe = /^[\t\r\n]|^[\s\uFEFF]*[=+\-@＝＋－＠]/u.test(raw) ? "'" + raw : raw;
+    return '"' + safe.replace(/"/g, '""') + '"';
+  }
+
+  function serializeCsv(events) {
+    if (!Array.isArray(events)) throw new TypeError('Expected an array of events');
+    const rows = [['Exchange date', 'Event', 'Status', 'Impact', 'Exchanges', 'Market types', 'Regions', 'Notes', 'Coverage notice']];
+    for (const event of events) {
+      const date = civilDate(event.date);
+      rows.push([date.slice(0, 4) + '-' + date.slice(4, 6) + '-' + date.slice(6),
+        event.name, STATUS[event.status] || 'Market schedule notice', event.impact,
+        (event.exchanges || []).join('; '), (event.markets || []).join('; '),
+        (event.regions || []).join('; '), event.notes, NOTICE]);
+    }
+    return '\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\r\n') + '\r\n';
+  }
+
+  function download(events, year, format = 'ics') {
     if (!events.length) throw new Error('No events match the selected filters');
-    const name = filename(year);
-    const payload = serialize(events);
-    const url = root.URL.createObjectURL(new root.Blob([payload], { type: 'text/calendar;charset=utf-8' }));
+    const calendarName = filename(year);
+    const csv = format === 'csv';
+    const name = csv ? calendarName.replace(/\.ics$/, '.csv') : calendarName;
+    const payload = csv ? serializeCsv(events) : serialize(events);
+    const type = csv ? 'text/csv;charset=utf-8' : 'text/calendar;charset=utf-8';
+    const url = root.URL.createObjectURL(new root.Blob([payload], { type }));
     const link = root.document.createElement('a');
     link.href = url;
     link.download = name;
@@ -124,5 +147,5 @@
     return { name, count: events.length };
   }
 
-  root.FynxHolidayCalendarExport = Object.freeze({ serialize, filename, download });
+  root.FynxHolidayCalendarExport = Object.freeze({ serialize, serializeCsv, filename, download });
 })(window);
