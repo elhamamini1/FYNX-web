@@ -461,6 +461,12 @@ function renderJournalTradeWindows(area,result,unit,historical){
    Object.hasOwn(messages,comparison?.status)?messages[comparison.status]:'The two trade windows could not be verified.'));
   area.append(section);return;
  }
+ // Saved and old-server ready results cannot prove the complete outer-cutoff check.
+ // Preserve the snapshot and other metrics; do not export an unverified comparison.
+ if(comparison.verification!=='latest40-recorded-dates-v2'){
+  section.append(node('p',historical?'This saved trade-window comparison uses an unverified calculation version. Run Journal analysis again for a verified comparison. Your saved snapshot is unchanged.':'The trade-window calculation version could not be verified. Run Journal analysis again when the updated calculation is available.'));
+  area.append(section);return;
+ }
  const grid=node('div',undefined,'metric-grid');
  const displayNet=!!unit&&[comparison.latest.netPL,comparison.previous.netPL].every(Number.isFinite);
  const time=value=>{const el=node('time',value);el.dateTime=value;return el;};
