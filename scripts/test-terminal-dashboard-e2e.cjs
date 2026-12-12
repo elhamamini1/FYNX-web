@@ -761,6 +761,10 @@ test('iPhone Terminal keeps native desk, page and command actions in one modal a
     assert.equal(await menu.isVisible(), false);
     assert.equal(await page.locator('#fx-main').getAttribute('data-desk'), 'stocks');
     await tap('#fx-mmenu');
+    await page.fill('#fx-command', 'Dashboard');
+    await tap('#fx-cmd-form button');
+    assert.equal(await page.locator('#fx-main').getAttribute('data-desk'), 'dash');
+    await tap('#fx-mmenu');
     await tap('#fi-trader');
     await tap('.tr-nav-btn[data-page="trader"]');
     await page.waitForSelector('#fx-page:not([hidden])');

@@ -107,7 +107,11 @@ function bindMenu(dialog, scroller, trigger, desk, desks) {
   // A submit button's default action needs its form to remain interactive
   // through submission. The tour plugin also handles commands in capture.
   window.addEventListener('submit', e => {
-    if (dialog.open && e.target === byId('fx-cmd-form')) dismiss();
+    if (!dialog.open || e.target !== byId('fx-cmd-form')) return;
+    // The menu calls this desk Dashboard. DASH by itself is also a ticker.
+    const field = byId('fx-command');
+    if (/^(?:desk\s+)?dashboard$/i.test(field.value.trim())) field.value = 'DESK DASH';
+    dismiss();
   }, true);
   dialog.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
