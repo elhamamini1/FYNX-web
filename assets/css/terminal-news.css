@@ -156,3 +156,12 @@ html body[data-fynx-terminal] .fn-news-page:has(.fn-app .fn-heading) > .news-mod
 @media (max-width:760px) {
   html body[data-fynx-terminal] .fn-news-page:has(.fn-app .fn-heading) > .news-mode-toggle {margin-block-start:144px}
 }
+
+/* Reserve the delayed snapshot row while its first response is pending. */
+@media (scripting:enabled) {
+  .fn-news-page > [data-live-pulse] { min-block-size:38px; margin-block-end:18px; }
+  .fn-news-page > [data-live-pulse] > .lp-strip { margin-block-end:0; }
+}
+@media (scripting:enabled) and (pointer:coarse) {
+  .fn-news-page > [data-live-pulse] { min-block-size:46px; }
+}
