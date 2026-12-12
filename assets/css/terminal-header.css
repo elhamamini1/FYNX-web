@@ -825,7 +825,10 @@ html body[data-fynx-terminal] .terminal-ticker-toggle {
   body[data-fynx-terminal]:has(>.pro-nav):not(.terminal-masthead-ready) .pro-nav {min-height:66px}
   body[data-fynx-terminal]:not(.terminal-masthead-ready) .pro-nav nav {width:min(54%,600px);justify-content:flex-end}
   html:not(.fynx-iphone) body[data-fynx-terminal]:not(.terminal-masthead-ready) .pro-nav + .terminal-navigation {margin-block-end:31px!important}
-  html body[data-fynx-layout=landing] :is(#header,.nav-container,.terminal-navigation,.terminal-utility,.terminal-masthead) {transition-property:color,background-color!important}
+  /* Link geometry changes as the enhanced masthead takes over. */
+  html body[data-fynx-layout=landing] :is(#header,.terminal-navigation,.terminal-utility,.terminal-masthead) :is(a,button) {
+    transition-property:color,background-color,border-color!important
+  }
 
 }
 /* Keep the initial two iPhone rows within the final masthead and strip.

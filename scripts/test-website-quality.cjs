@@ -34,6 +34,9 @@ async function check(browser, baseURL) {
   });
   await page.goto('/audio');
   await page.locator('#phone-header').waitFor();
+  await page.locator('.audio-ask').tap();
+  await page.locator('.fa-close').tap();
+  await page.waitForFunction(() => document.activeElement.matches('.audio-ask'));
   const links = await page.locator('#fynx-footer a').evaluateAll(nodes => nodes.map(a => a.getAttribute('href')));
   assert(links.includes('/audio') && links.includes('/home') && links.includes('/news'));
   assert(links.includes('/risk-disclosure') && links.includes('/privacy'));

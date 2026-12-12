@@ -493,6 +493,15 @@
     phone?.addEventListener('change', () => {
       if (panel.open && compact()!==modal) { panel.close(); release(); open({currentTarget:opener}); }
     });
+    // Keep the library's episode titles and controls clear even in narrow
+    // layouts. The inline trigger uses the same dialog and returns focus here.
+    const audioTools = document.querySelector('.audio-library .audio-results');
+    if (audioTools) {
+      const trigger = launch.cloneNode(true);
+      trigger.className='audio-ask';
+      trigger.addEventListener('click',open);
+      audioTools.append(trigger);
+    }
     // Dock the launcher in the footer, keeping every directory link clear.
     function dock() {
       const foot=document.querySelector('#fynx-footer'), brand=foot?.querySelector('.ff-brand');
@@ -515,7 +524,7 @@
     if (card) { new MutationObserver(lift).observe(card, {attributes: true, attributeFilter: ['class', 'style']}); window.addEventListener('resize', lift, {passive: true}); lift(); setTimeout(lift, 1500); }
     // Check the small area behind the launcher once scrolling settles.
     // Leave enough room for the action underneath, including sticky players.
-    if (document.elementsFromPoint) {
+    if (!audioTools && document.elementsFromPoint) {
       let check;
       function placeLauncher() {
         if (panel.open || !launch.offsetWidth || document.activeElement === launch) return;

@@ -47,3 +47,6 @@ html[data-theme=dark] .audio-library,body.dark-mode .audio-library {
   .audio-episode details {grid-row:3;grid-column:1/-1;text-align:start}
   .audio-episode .audio-play {grid-column:1/-1;width:100%}
 }
+.audio-page:has(.audio-ask) .fa-launch {display:none}
+.audio-library .audio-results {flex-wrap:wrap;gap:4px 12px;padding-block:6px;box-sizing:border-box}
+.audio-library .audio-ask {border:0;padding-inline:4px;min-height:44px;color:var(--accent);background:transparent}

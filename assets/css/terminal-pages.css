@@ -1,6 +1,6 @@
 /* Dense editorial page layouts, scoped independently of Home and News. */
 html body[data-fynx-terminal][data-terminal-page] .content-area { padding-top: 24px !important; }
-html body[data-fynx-terminal][data-terminal-page] .resource-wayfinding { margin-bottom: 20px; padding-bottom: 9px; font-size: 10px; }
+html body[data-fynx-terminal]:is([data-terminal-page],:has(> .pro-nav)) .resource-wayfinding { margin-bottom: 20px; padding-bottom: 9px; font-size: 10px; }
 html body[data-fynx-terminal][data-terminal-page] .terminal-page-title {
   margin: 4px 0 10px;
   font: 800 36px/1.06 Arial, Helvetica, sans-serif !important;
@@ -239,7 +239,7 @@ html body[data-fynx-terminal][data-terminal-page=landing] .fw-tool { min-height:
 
 @media (max-width: 600px) {
   html body[data-fynx-terminal][data-terminal-page] .terminal-page-title { font-size: 31px !important; }
-  html body[data-fynx-terminal][data-terminal-page] .resource-wayfinding { flex-wrap: wrap; gap: 8px 12px; }
+  html body[data-fynx-terminal]:is([data-terminal-page],:has(> .pro-nav)) .resource-wayfinding { flex-wrap: wrap; gap: 8px 12px; }
   html body[data-fynx-terminal][data-terminal-page=journal] .journal-top { padding-bottom: 18px; gap: 16px; }
   html body[data-fynx-terminal][data-terminal-page=journal] .jt-title b { font-size: 32px; }
   html body[data-fynx-terminal][data-terminal-page=journal] .jbtn { margin-right: 10px; font-size: 10px; }
