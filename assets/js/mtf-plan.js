@@ -5,9 +5,9 @@
  * the trigger.
  * The box works out:
  *   Risk and reward in pips and the reward-to-risk ratio.
- *   The stop and the target as multiples of each timeframe's ATR. A stop smaller than the
- *     chosen multiple of the M15 ATR sits inside ordinary trigger-chart noise; a target larger
- *     than the chosen multiple of the D1 ATR needs more than a typical day's range.
+ *   The stop and the target as multiples of each timeframe's ATR. The optional
+ *     M15 ATR floor and the D1 ATR ceiling flag distances outside the selected thresholds;
+ *     neither threshold predicts a price move or time to target.
  *   Where the entry sits in the daily range (0% = range low, 100% = range high) and the room
  *     to the daily range edge in the trade's direction. When the target lies past that edge,
  *     the higher-timeframe level stands between entry and target, so the reward to the edge
@@ -101,12 +101,13 @@
 
   function reading(r, row) {
     if (row.label === 'M15') {
-      if (r.stopTight) return `Stop is ${xText(row.stopX)} the M15 ATR, under your ${fmt(r.minStop, 2)}× floor: one ordinary trigger-chart bar could reach it.`;
-      return `Stop is ${xText(row.stopX)} the M15 ATR: wider than a typical trigger-chart bar.`;
+      if (r.minStop === 0) return `Stop is ${xText(row.stopX)} the M15 ATR: the minimum-stop ATR check is disabled.`;
+      if (r.stopTight) return `Stop is ${xText(row.stopX)} the M15 ATR, under your ${fmt(r.minStop, 2)}× floor.`;
+      return `Stop is ${xText(row.stopX)} the M15 ATR, at or above your ${fmt(r.minStop, 2)}× floor.`;
     }
     if (row.label === 'H1') return `Stop is ${xText(row.stopX)} and target ${xText(row.targetX)} a typical H1 bar.`;
-    if (r.targetFar) return `Target needs ${xText(row.targetX)} the D1 ATR, over your ${fmt(r.maxTarget, 2)}× limit: more than a typical day's range.`;
-    return `Target needs ${xText(row.targetX)} the D1 ATR: within a typical day's range.`;
+    if (r.targetFar) return `Target needs ${xText(row.targetX)} the D1 ATR, over your ${fmt(r.maxTarget, 2)}× limit.`;
+    return `Target needs ${xText(row.targetX)} the D1 ATR, at or below your ${fmt(r.maxTarget, 2)}× limit.`;
   }
 
   function targetRangeText(r) {
@@ -129,11 +130,11 @@
     if (r.align === 'against') parts.push(`This ${r.side} runs against the daily ${r.bias}trend. Both can be true at once; decide whether you are testing the shorter-timeframe move or the daily trend, and hold for that timeframe.`);
     else if (r.align === 'range') parts.push('The daily chart is a range, so the range edges matter more than a trend direction.');
     else parts.push(`This ${r.side} runs with the daily ${r.bias}trend. A daily and an hourly breakout can be the same move, so count it as one observation, not two confirmations.`);
-    if (!r.issues) parts.push(`The stop and target meet your selected ATR limits; ${targetRangeText(r)}.`);
+    if (!r.issues) parts.push(`${r.minStop === 0 ? 'The enabled checks meet' : 'The stop and target meet'} your selected ATR limits; ${targetRangeText(r)}.`);
     else {
       if (r.stopTight) parts.push('Widen the stop to the real invalidation level and size down, or wait for a trigger with clearer structure; do not tighten it just to improve the ratio.');
       if (r.pastEdge) parts.push(`At the daily edge the reward would be ${fmt(r.roomR, 2)}R, not ${fmt(r.rr, 2)}R.`);
-      if (r.targetFar) parts.push('Reaching the target likely takes more than a day: check that your holding period allows it.');
+      if (r.targetFar) parts.push('The target exceeds your selected D1 ATR limit: review the target and holding period. ATR does not estimate the time to reach a target.');
     }
     parts.push('Keep the three timeframes fixed before you look at the outcome.');
     return parts.join(' ');
