@@ -249,3 +249,44 @@ test('conflicting healthy records remain unverified rather than all-operational'
   assert.match(page.className, /status-stale/);
   assert.doesNotMatch(page.components, /Duplicate health/);
 });
+
+
+test('unavailable deep history is not described as incident-free', async () => {
+  for (const deep of [undefined, null, {}]) {
+    const page = await render(gateway(), deep);
+    assert.match(page.incidents, /Some incident history is unavailable/);
+    assert.doesNotMatch(page.incidents, /No incidents recorded/);
+    assert.match(page.components, /API health self-check/);
+  }
+});
+
+test('missing incident arrays are distinguished from empty arrays', async () => {
+  for (const side of ['gateway', 'products']) {
+    const s = gateway(), d = products();
+    delete (side === 'gateway' ? s : d).incidents;
+    const page = await render(s, d);
+    assert.match(page.incidents, /Some incident history is unavailable/);
+    assert.doesNotMatch(page.incidents, /No incidents recorded/);
+    assert.match(page.banner, /All systems operational/);
+  }
+});
+
+test('available incident records remain visible alongside incomplete history', async () => {
+  for (const side of ['gateway', 'products']) {
+    const s = gateway(), d = products();
+    const present = side === 'gateway' ? s : d;
+    delete (side === 'gateway' ? d : s).incidents;
+    present.incidents = [{ started_at: minutesAgo(30), summary: 'Recorded outage', issue: 42 }];
+    const page = await render(s, d);
+    assert.match(page.incidents, /Recorded outage/);
+    assert.match(page.incidents, /Some incident history is unavailable/);
+    assert.match(page.incidents, /Ongoing/);
+    assert.doesNotMatch(page.incidents, /No incidents recorded/);
+  }
+});
+
+test('two verified empty incident arrays retain the normal empty state', async () => {
+  const page = await render(gateway(), products());
+  assert.match(page.incidents, /No incidents recorded/);
+  assert.doesNotMatch(page.incidents, /history is unavailable/);
+});
