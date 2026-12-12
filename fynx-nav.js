@@ -234,7 +234,7 @@ topBar.innerHTML = `
       updateIdentity();
       window.addEventListener('fynx:identity', updateIdentity);
       import('/assets/js/account-identity.js?v=20261206-clean-urls-1').catch(() => {});
-      if (!document.querySelector('script[data-fx-account-menu]')) { const m = document.createElement('script'); m.src = '/assets/js/account-menu.js?v=20261206-clean-urls-1'; m.defer = true; m.dataset.fxAccountMenu = '1'; document.head.append(m); }
+      if (!document.querySelector('script[data-fx-account-menu]')) { const m = document.createElement('script'); m.src = '/assets/js/account-menu.js?v=20261212-phone-1'; m.defer = true; m.dataset.fxAccountMenu = '1'; document.head.append(m); }
       initialsEl.title = 'Open profile';
       initialsEl.style.cursor = 'pointer';
       initialsEl.setAttribute('role', 'link');
@@ -257,7 +257,7 @@ topBar.innerHTML = `
       });
     } else if (!isSettingsPage && !document.body.dataset.fynxBellMounted) {
       document.body.dataset.fynxBellMounted = '1';
-      import('/assets/js/account-ui.js?v=20261210-account-home-trader-1').then(function (m) {
+      import('/assets/js/account-ui.js?v=20261212-phone-1').then(function (m) {
         if (m.mountNotificationBell) m.mountNotificationBell();
       }).catch(function (err) {
         console.warn('[FYNX] notification dropdown unavailable', err && err.message);

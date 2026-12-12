@@ -5,6 +5,24 @@
 (function () {
   'use strict';
 
+  // iPadOS, Android and narrow browser windows retain the original masthead.
+  // Load both assets together. Keep the original navigation if either fails.
+  function phoneNavigation() {
+    if (!/\biPhone\b/i.test(navigator.userAgent) || window.self !== window.top ||
+        !window.HTMLDialogElement?.prototype.showModal) return;
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = '/assets/css/iphone-navigation.css?v=20261212-phone-1';
+    const styled = new Promise((resolve, reject) => {
+      css.onload = resolve;
+      css.onerror = reject;
+    });
+    document.head.append(css);
+    return Promise.all([import('/assets/js/iphone-navigation.js?v=20261212-phone-1'), styled])
+      .then(([navigation]) => navigation).catch(() => null);
+  }
+  const phone = phoneNavigation();
+
   let clockInterval;
   let quickAddTimer;
   let quickAddAttempts = 0;
@@ -266,6 +284,8 @@
     const right = topBar.querySelector('.top-bar-right');
     if (!logo || !right) return false;
 
+    // The translated title can change before the asynchronous bell module loads.
+    if (phone) right.querySelector('a[href="/notifications"]')?.classList.add('terminal-account-bell');
     const utility = utilityBar(topBar.querySelector('#dateChip'));
     body.querySelector('.dashboard-container').before(utility.bar);
     const api = right.querySelector('a[href="/api/"]');
@@ -326,7 +346,7 @@
     import('/assets/js/account-identity.js?v=20261206-clean-urls-1').catch(function () {});
     if (!document.querySelector('script[data-fx-account-menu]')) {
       const menu = document.createElement('script');
-      menu.src = '/assets/js/account-menu.js?v=20261206-clean-urls-1';
+      menu.src = '/assets/js/account-menu.js?v=20261212-phone-1';
       menu.defer = true;
       menu.dataset.fxAccountMenu = '1';
       document.head.append(menu);
@@ -385,6 +405,11 @@
           }
         });
         quickActions.prepend(yourNews(), quickAdd());
+        // The entrance page normally has no notification bell or account shortcuts.
+        if (phone) {
+          const account = accountActions();
+          if (account) quickActions.append(account);
+        }
       }
       const refreshMenuPosition = function () {
         document.documentElement.style.setProperty('--header-h', header.getBoundingClientRect().height + 'px');
@@ -443,7 +468,7 @@
     const isSettingsPage = location.pathname === '/profile' || location.pathname === '/notifications';
     if (!isSettingsPage && !document.body.dataset.fynxBellMounted) {
       document.body.dataset.fynxBellMounted = '1';
-      import('/assets/js/account-ui.js?v=20261210-account-home-trader-1').then(function (m) {
+      import('/assets/js/account-ui.js?v=20261212-phone-1').then(function (m) {
         if (m.mountNotificationBell) m.mountNotificationBell();
       }).catch(function (err) {
         console.warn('[FYNX] notification dropdown unavailable', err && err.message);
@@ -459,6 +484,7 @@
     }
 
     document.dispatchEvent(new CustomEvent('fynx:terminal-header', { bubbles: true }));
+    phone?.then(navigation => navigation?.mount({ element, link, brandMark, workspaceNav }));
   }
 
   // Deferred scripts execute while readyState is "interactive", before

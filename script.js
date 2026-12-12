@@ -203,6 +203,7 @@ function setMobileAccordion(accordion, expanded) {
 }
 
 function openMobileMenu() {
+  if (mobileDrawer.closest('dialog')) return; // The shared iPhone dialog owns this drawer.
   closeAllBars();
   document.body.classList.add('mobile-menu-open');
   mobileMenuBtn.setAttribute('aria-expanded', 'true');
@@ -214,6 +215,7 @@ function openMobileMenu() {
 }
 
 function closeMobileMenu({ returnFocus = false } = {}) {
+  if (mobileDrawer.closest('dialog')) return; // The shared iPhone dialog owns this drawer.
   const wasOpen = document.body.classList.contains('mobile-menu-open');
   document.body.classList.remove('mobile-menu-open');
   mobileMenuBtn.setAttribute('aria-expanded', 'false');
