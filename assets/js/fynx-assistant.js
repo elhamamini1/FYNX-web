@@ -543,7 +543,12 @@
         check = setTimeout(placeLauncher,120);
       }
       for (const event of ['scroll','resize','pageshow','load']) window.addEventListener(event,schedulePlacement,{passive:true});
-      if (window.ResizeObserver) new ResizeObserver(schedulePlacement).observe(document.body);
+      // Embedded calendar and calculator frames already resize their hosts
+      // during ResizeObserver delivery. Avoid observing their ancestor again.
+      document.addEventListener('load',event=>{
+        if (event.target.matches?.('img,iframe')) schedulePlacement();
+      },true);
+      document.addEventListener('click',schedulePlacement);
       schedulePlacement();
     }
     launch.addEventListener('click', open);
