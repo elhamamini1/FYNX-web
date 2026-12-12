@@ -1,0 +1,52 @@
+.audio-library {
+  --ink:#101916;--sub:#4b5f58;--accent:#166344;--rule:#cdd7d1;--paper:#fff;
+  margin:auto;max-width:1080px;padding:clamp(24px,5vw,62px) clamp(16px,4vw,48px);
+  font:16px/1.5 Inter,Arial,sans-serif;color:var(--ink);min-height:100vh;overflow-wrap:anywhere
+}
+html[data-theme=dark] .audio-library,body.dark-mode .audio-library {
+  --ink:#f4f7f4;--sub:#b1c4bc;--accent:#93dbb8;--rule:#33423b;--paper:#101914
+}
+.audio-library .audio-title,.audio-filter,.audio-results {display:flex;justify-content:space-between;align-items:center;gap:16px}
+.audio-library h1 {margin:0;font-size:clamp(38px,6vw,68px);letter-spacing:-.055em;line-height:1.1;color:var(--ink)}
+.audio-title a,.audio-library summary {color:var(--accent);font-weight:650;font-size:14px;cursor:pointer;padding-block:12px}
+.audio-filter {margin-top:24px;border-top:3px solid var(--ink);padding-top:18px}
+.audio-library :is(input,select,button) {
+  background:var(--paper);border:1px solid var(--rule);color:var(--ink);border-radius:6px;
+  font:inherit;min-height:46px;min-width:0;padding:8px 14px;box-sizing:border-box
+}
+.audio-filter input {flex:1}.audio-filter select {width:40%;text-overflow:ellipsis;appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-size:6px 6px;background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-repeat:no-repeat;padding-right:36px}
+.audio-library .audio-results {color:var(--sub);font-size:14px;min-height:56px}
+.audio-library button {cursor:pointer;font-weight:650;font-size:14px}
+.audio-library button:hover {border-color:var(--accent)}
+.audio-episode {display:grid;align-items:center;gap:0 24px;grid-template-columns:118px 1fr auto;border-top:1px solid var(--rule);padding:26px 0 18px}
+.audio-copy {min-width:0}
+.audio-cover {position:relative;aspect-ratio:1;background:#1c493b;color:#fff;display:grid;place-items:center;font-size:32px;font-weight:bold}
+.audio-cover img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.audio-library h2 {font-size:clamp(19px,2.3vw,26px);line-height:1.18;letter-spacing:-.03em;margin:6px 0;color:var(--ink)}
+.audio-library .audio-source {font:700 13px/1.35 Inter,Arial,sans-serif;color:var(--accent)}
+.audio-library .audio-meta {color:var(--sub);font-size:13px;margin:0}
+.audio-episode details {grid-column:2/-1}
+.audio-episode details p {max-width:68ch;margin:0 0 8px}
+.audio-library .audio-play {background:var(--ink);color:var(--paper);border:0;min-width:128px}
+.audio-play::before {content:"";display:inline-block;border:6px solid transparent;border-left:9px solid;vertical-align:-1px}
+.audio-play span {font-variant-numeric:tabular-nums;margin-inline-start:8px;font-weight:500}
+.audio-library [data-more] {display:block;margin:24px auto;padding:10px 30px}
+.audio-library button[hidden] {display:none}
+.audio-library :focus-visible {outline:3px solid var(--accent);outline-offset:3px}
+@media(max-width:650px) {
+  .audio-filter {flex-direction:column;gap:10px}
+  .audio-filter :is(input,select) {width:100%}
+  .audio-episode {grid-template-columns:116px minmax(0,1fr);gap:14px;align-items:start;padding:20px 0}
+  .audio-cover {width:100%}
+  .audio-episode details {grid-column:2;grid-row:2;text-align:end}
+  .audio-episode details[open] {grid-column:1/-1;grid-row:3;text-align:start}
+  .audio-episode .audio-play {min-width:0;width:max-content;padding-inline:12px;grid-row:2}
+  .audio-episode summary {list-style:none;text-decoration:underline;text-underline-offset:4px}
+}
+@media(max-width:380px) {
+  .audio-episode details {grid-row:3;grid-column:1/-1;text-align:start}
+  .audio-episode .audio-play {grid-column:1/-1;width:100%}
+}
+.audio-page:has(.audio-ask) .fa-launch {display:none}
+.audio-library .audio-results {flex-wrap:wrap;gap:4px 12px;padding-block:6px;box-sizing:border-box}
+.audio-library .audio-ask {border:0;padding-inline:4px;min-height:44px;color:var(--accent);background:transparent}

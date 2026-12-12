@@ -291,7 +291,6 @@ html body[data-fynx-terminal].terminal-masthead-ready .terminal-ticker-host {
   background: var(--terminal-bg);
   color: var(--terminal-text);
 }
-html body[data-fynx-terminal].terminal-masthead-ready .terminal-ticker-host:empty { display: none; }
 html body[data-fynx-terminal].terminal-masthead-ready[data-fynx-layout=workspace] .content-area { grid-row: 4; }
 html body[data-fynx-terminal] :is(.terminal-utility, .terminal-masthead) :focus-visible {
   outline: 2px solid #b3dec4 !important;
@@ -433,8 +432,6 @@ html body[data-fynx-terminal].terminal-masthead-ready[data-fynx-layout=workspace
 html body[data-fynx-terminal].terminal-masthead-ready[data-fynx-layout=workspace] .nav-menu { grid-row:3; }
 html body[data-fynx-terminal].terminal-masthead-ready[data-fynx-layout=workspace] .terminal-ticker-host { grid-row:4; }
 html body[data-fynx-terminal].terminal-masthead-ready[data-fynx-layout=workspace] .content-area { grid-row:5; }
-html body[data-fynx-terminal] .terminal-ticker-controls { display:flex; gap:6px; align-items:center; background:var(--terminal-bg); padding:0 8px; border-left:1px solid var(--terminal-line); }
-html body[data-fynx-terminal] .terminal-ticker-controls button { width:28px; height:28px; padding:0; border:1px solid var(--terminal-line); background:var(--terminal-bg); color:var(--terminal-text); font-size:12px; cursor:pointer; }
 html body[data-fynx-terminal] .terminal-ticker-track { min-width:0; overflow-x:auto; scrollbar-width:none; flex:1; }
 html body[data-fynx-terminal] .terminal-ticker-host { display:flex; }
 html body[data-fynx-terminal] .terminal-ticker-track .terminal-ticker-inner { overflow:visible; max-width:none; width:max-content; padding-inline:0; }
@@ -536,7 +533,6 @@ html body[data-fynx-terminal] .terminal-edition select { -webkit-appearance:none
 
 /* [site-qa] 2026-11-05 run 16: news/markets pages - header Account/theme, ticker arrows, edition picker (16px stops iOS zoom), breadcrumbs, Save resource and reader buttons reach 44px on touch phones. */
 @media (max-width:600px) and (pointer:coarse){
-  html body[data-fynx-terminal] .terminal-ticker-controls button{width:44px;height:44px}
   html body[data-fynx-terminal] .terminal-edition select{font-size:16px!important;min-height:44px}
   html body[data-fynx-terminal] :is(.newsroom-breadcrumb,.newsroom-section-rule,.reader-wayfinding,.resource-wayfinding,.newsroom-feed-message,.reader-error) a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;box-sizing:border-box}
   html body[data-fynx-terminal] :is(.newsroom-method summary,button[data-save-resource],.reader-statusbar button,.reader-reading-controls button,#reader-text-size){min-height:44px}
@@ -602,7 +598,6 @@ html body[data-fynx-terminal]:not(#fx-boost) .terminal-edition-face { display:no
   html body[data-fynx-terminal]:not(#fx-boost).terminal-masthead-ready > .terminal-navigation { min-height:40px !important; scrollbar-width:none; }
   html body[data-fynx-terminal]:not(#fx-boost).terminal-masthead-ready[data-fynx-layout=workspace] .nav-menu .nav-item,
   html body[data-fynx-terminal]:not(#fx-boost).terminal-masthead-ready > .terminal-navigation > a { min-height:40px !important; padding-inline:12px !important; font-size:13px !important; }
-  html body[data-fynx-terminal]:not(#fx-boost) .terminal-ticker-controls button { width:34px !important; height:34px !important; }
   html body[data-fynx-terminal]:not(#fx-boost) .terminal-ticker-inner a { padding:8px 11px; }
 }
 /* iPhone: public pages keep one compact masthead line (brand · Terminal key · account), search below. */
@@ -633,7 +628,6 @@ html body[data-fynx-terminal]:not(#fx-boost) .terminal-edition-face { display:no
   html body[data-fynx-terminal]:not(#fx-boost).terminal-masthead-ready > .terminal-navigation { min-height:44px !important; }
   html body[data-fynx-terminal]:not(#fx-boost).terminal-masthead-ready[data-fynx-layout=workspace] .nav-menu .nav-item,
   html body[data-fynx-terminal]:not(#fx-boost).terminal-masthead-ready > .terminal-navigation > a { min-height:44px !important; }
-  html body[data-fynx-terminal]:not(#fx-boost) .terminal-ticker-controls button { width:44px !important; height:44px !important; }
   /* site-qa run 72: the edition picker looks 30px tall, but its invisible select now covers the full 44px utility strip. */
   html body[data-fynx-terminal]:not(#fx-boost) .terminal-utility .terminal-edition select { inset:-7px 0 !important; height:auto !important; margin:0 !important; }
   /* site-qa run 82: the account avatar (account-menu.js) was stretched into a 36x44 oval by the sitewide
@@ -795,3 +789,62 @@ html body[data-fynx-terminal] .terminal-topic-group a {padding:9px 10px;line-hei
   @view-transition {navigation:auto}
   ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) {animation-duration:120ms}
 }
+
+/* The main element uses display:contents in the workspace. Keep the
+   recommendations after the content even while navigation is mounting. */
+body[data-fynx-layout=workspace] main > .fxk {grid-row:6;grid-column:1/-1}
+html body[data-fynx-terminal].terminal-masthead-ready .terminal-ticker-host {
+  min-height:37px;box-sizing:border-box;align-items:stretch
+}
+html body[data-fynx-terminal] .terminal-ticker-track.is-moving {overflow:clip}
+.terminal-ticker-lane {display:flex;width:max-content;min-height:100%;align-items:stretch}
+html body[data-fynx-terminal] .terminal-ticker-lane .terminal-ticker-inner {margin:0;flex:none}
+html body[data-fynx-terminal] .terminal-ticker-lane .terminal-ticker-item {
+  font:600 12px/1.3 ui-monospace,monospace;letter-spacing:0;gap:8px;padding:6px 15px;font-variant-numeric:tabular-nums
+}
+.terminal-ticker-item time {font:500 11px/1.3 Arial,sans-serif;color:var(--terminal-muted)}
+html body[data-fynx-terminal] .terminal-ticker-toggle {
+  flex:none;min-width:44px;min-height:36px;padding:0;background:var(--terminal-bg);color:var(--terminal-text);
+  font:700 13px/1 system-ui;cursor:pointer;border:0;border-inline-start:1px solid var(--terminal-line);border-radius:0
+}
+.terminal-ticker-host :focus-visible {outline:2px solid currentColor;outline-offset:-3px}
+.terminal-ticker-host .terminal-ticker-toggle[hidden] {display:none!important}
+.terminal-ticker-host .terminal-ticker-status {font:500 12px/1.4 system-ui}
+@media (pointer:coarse),(max-width:720px) {
+  html body[data-fynx-terminal].terminal-masthead-ready .terminal-ticker-host {min-height:45px}
+  html body[data-fynx-terminal] .terminal-ticker-toggle {min-height:44px}
+}
+/* Reserve the enhanced header's additional rows before deferred scripts run. */
+@media(min-width:1024px) {
+  html:not(.fynx-iphone) body[data-fynx-terminal]:not(.terminal-masthead-ready) .terminal-navigation {margin-block-start:38px!important;margin-block-end:36px!important}
+  html:not(.fynx-iphone) body[data-fynx-terminal][data-fynx-layout=workspace]:not(.terminal-masthead-ready) .dashboard-container {
+    grid-template-rows:minmax(66px,auto) minmax(120px,auto) auto
+  }
+  html:not(.fynx-iphone) body[data-fynx-terminal][data-fynx-layout=workspace]:not(.terminal-masthead-ready) .nav-menu {align-self:center}
+  body[data-fynx-terminal]:has(>.pro-nav):not(.terminal-masthead-ready) .fp-launch {min-height:40px}
+  body[data-fynx-terminal]:has(>.pro-nav):not(.terminal-masthead-ready) .pro-nav {min-height:66px}
+  body[data-fynx-terminal]:not(.terminal-masthead-ready) .pro-nav nav {width:min(54%,600px);justify-content:flex-end}
+  html:not(.fynx-iphone) body[data-fynx-terminal]:not(.terminal-masthead-ready) .pro-nav + .terminal-navigation {margin-block-end:31px!important}
+  /* Link geometry changes as the enhanced masthead takes over. */
+  html body[data-fynx-layout=landing] :is(#header,.terminal-navigation,.terminal-utility,.terminal-masthead) :is(a,button) {
+    transition-property:color,background-color,border-color!important
+  }
+
+}
+/* Keep the initial two iPhone rows within the final masthead and strip.
+   The short-lived class is cleared on navigation failure as well as success. */
+html.phone-boot body[data-fynx-terminal] :is(.fp-launch,.terminal-utility,.terminal-topic-nav) {display:none!important}
+html.phone-boot body[data-fynx-terminal] :is(.top-bar,#header,.nav-logo,.pro-nav,.discovery-header) {
+  min-height:56px!important;max-height:56px!important;overflow:hidden!important
+}
+html.phone-boot body[data-fynx-terminal] :is(.nav-menu,.terminal-navigation) {height:45px!important;min-height:45px!important}
+html.phone-boot body[data-fynx-terminal].terminal-masthead-ready .dashboard-container .content-area {grid-row:3}
+html.phone-boot body[data-fynx-terminal].terminal-masthead-ready .terminal-ticker-host {display:none}
+html body[data-fynx-terminal] .terminal-utility {min-height:28px}
+html.phone-boot body[data-fynx-terminal][data-fynx-layout=workspace] .dashboard-container {
+  grid-template-rows:0 45px auto!important
+}
+html.phone-boot body[data-fynx-terminal][data-fynx-layout=workspace] .dashboard-container :is(.nav-menu,.top-bar) {
+  visibility:hidden!important
+}
+html.phone-boot body[data-fynx-terminal][data-fynx-layout=workspace] {padding-block-start:56px!important}

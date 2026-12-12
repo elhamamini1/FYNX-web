@@ -81,14 +81,14 @@
   async function library() {
     const recent = cleanVideos(saved(VKEY, 10 * 60000));
     if (recent.length) return recent;
-    const d = await getJSON(FEED + '?kind=library', 15000);
+    const d = await getJSON(FEED + '?kind=library', 3200);
     let items = cleanVideos(d && d.items);
     if (!items.length && window.FynxTV) { const v = await window.FynxTV.load('videos'); items = cleanVideos(v && v.items); }
     if (items.length) store(VKEY, items);
     return items.length ? items : (saved(VKEY, 7 * 864e5) || []);
   }
   async function liveNow() {
-    const d = window.FynxTV ? await window.FynxTV.load('live') : await getJSON(FEED + '?kind=live', 15000);
+    const d = window.FynxTV ? await window.FynxTV.load('live') : await getJSON(FEED + '?kind=live', 7500);
     const out = {items: cleanVideos(d?.items), broadcasts: cleanVideos(d?.broadcasts), fetchedAt: d?.fetchedAt};
     if (out.items.length || out.broadcasts.length) store(LKEY, out);
     return out.items.length || out.broadcasts.length ? out : (saved(LKEY, 6 * 36e5) || {items: [], broadcasts: []});
@@ -113,7 +113,9 @@
     let queue = readQueue();
     let librarySignature, liveSignature;
     const archive = el('div'), onAir = el('div');
+    onAir.id = 'broadcasts';
     rows.replaceChildren(onAir, archive);
+    let requestedBroadcasts = location.hash === '#broadcasts';
     const activeFilters = () => showResults(search.value.trim(), FILTERS[chipIndex][1], FILTERS[chipIndex][0]);
     const scrollMode = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
     const TOPICS = [
@@ -307,12 +309,15 @@
         const section = row(title, items.slice(0, 12));
         if (section) onAir.append(section);
       }
+      if (!onAir.children.length) onAir.append(el('p','fxv-empty','No broadcasts are available right now. Browse the video library below.'));
       buildHero(); activeFilters();
+      if (requestedBroadcasts) { requestedBroadcasts=false; onAir.scrollIntoView?.({block:'start'}); }
     }
     function updateLibrary(items) {
       const next = cleanVideos(items);
       const signature = JSON.stringify(next);
       if (signature === librarySignature) return;
+      if (!next.length && all.length) return;
       librarySignature = signature; all = next;
       renderLibrary(); buildHero(); activeFilters();
     }

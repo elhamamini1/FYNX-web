@@ -25,7 +25,7 @@ test('fresh titles decode entity apostrophes, punctuation and safe Unicode befor
 });
 test('existing headline and official caches decode entities and strip encoded unsafe HTML offline',()=>{
  const title='Board&amp;#39;s &amp;lt;img src=x onerror=&amp;quot;alert(1)&amp;quot;&amp;gt; &lt;script&gt;alert(2)&lt;/script&gt; &lt;b&gt;decision&lt;/b&gt;';
- const old=new Date(Date.now()-601000).toISOString();
+ const old=new Date(Date.now()-16*60000).toISOString();
  const official=releases({fetchedAt:old});official.items[0].title=title;
  const h=harness(undefined,{fynx_market_intelligence_v4_us_all:JSON.stringify(news({fetchedAt:old,items:[headline({title})]})),fynx_market_intelligence_v4_us_official:JSON.stringify(official)});
  for(const data of [h.api.getCachedHeadlines(),h.api.getCachedOfficialReleases()]){assert.equal(data.status,'cached');assert.equal(data.items[0].title,"Board's decision");assert.doesNotMatch(data.items[0].title,/<|>|onerror|alert/);}
@@ -49,12 +49,17 @@ test('untrusted article URLs, future records and duplicate stories are rejected'
  const data=await h.api.loadHeadlines();assert.equal(data.items.length,1);
 });
 test('a refresh failure preserves valid cache and its original retrieval date',async()=>{
- const old=new Date(Date.now()-600000).toISOString(),saved=news({fetchedAt:old});const h=harness(undefined,{fynx_market_intelligence_v4_us_all:JSON.stringify(saved)});const immediate=h.api.getCachedHeadlines();assert.equal(immediate.status,'cached');const data=await h.api.loadHeadlines('all',{force:true});assert.equal(data.status,'cached');assert.equal(data.fetchedAt,old);assert.equal(data.items.length,1);
+ const old=new Date(Date.now()-16*60000).toISOString(),saved=news({fetchedAt:old});const h=harness(undefined,{fynx_market_intelligence_v4_us_all:JSON.stringify(saved)});const immediate=h.api.getCachedHeadlines();assert.equal(immediate.status,'cached');const data=await h.api.loadHeadlines('all',{force:true});assert.equal(data.status,'cached');assert.equal(data.fetchedAt,old);assert.equal(data.items.length,1);
 });
 test('unscoped legacy News caches remain untouched but cannot masquerade as an edition feed',async()=>{
  const raw=JSON.stringify(news()),seed={fynx_news_latest_payload:raw,fynx_market_intelligence_v1_all:raw};
  const h=harness(undefined,seed);const data=await h.api.loadHeadlines();
- assert.equal(data.status,'unavailable');assert.equal(data.items.length,0);assert.equal(h.calls.length,1);
+ assert.equal(data.status,'unavailable');assert.equal(data.items.length,0);
+ // One proxy and one origin attempt per edition, even when all sources fail.
+ assert.deepEqual(h.calls.map(([url])=>{
+   const u=new URL(url);
+   return [u.pathname,u.searchParams.get('edition'),u.searchParams.get('category')];
+ }),[['/fn/feed.js','us','all'],['/webMarketFeed','us','all'],['/fn/feed.js','global','all'],['/webMarketFeed','global','all']]);
  for(const [key,value] of Object.entries(seed))assert.equal(h.cache.get(key),value);
 });
 test('expired or malformed browser caches are ignored',()=>{
@@ -67,7 +72,11 @@ test('network timeout settles promptly even if transport ignores cancellation',a
  const h=harness(()=>new Promise(()=>{}));const start=Date.now();const data=await h.api.loadHeadlines('all',{timeoutMs:100});assert.equal(data.status,'unavailable');assert(Date.now()-start<600);assert.equal(h.calls[0][1].signal.aborted,true);
 });
 test('unavailable official endpoint cannot relabel a generic market feed as official releases',async()=>{
- const h=harness(async()=>json(news()));const data=await h.api.loadOfficialReleases();assert.equal(new URL(h.calls[0][0]).searchParams.get('kind'),'releases');assert.equal(data.status,'unavailable');assert.equal(data.items.length,0);assert.deepEqual(Array.from(data.sources,s=>s.id),['fed','bea']);
+ const h=harness(async()=>json(news()));const data=await h.api.loadOfficialReleases();
+ assert.equal(h.calls.length,2);
+ assert.equal(new URL(h.calls[0][0]).searchParams.get('releases'),'1');
+ assert.equal(new URL(h.calls[1][0]).searchParams.get('kind'),'releases');
+ assert.equal(data.status,'unavailable');assert.equal(data.items.length,0);assert.deepEqual(Array.from(data.sources,s=>s.id),['fed','bea']);
 });
 test('official response accepts only exact source hosts and uses canonical source attribution',async()=>{
  const h=harness(async()=>json(releases({items:[...releases().items,{...releases().items[0],link:'https://www.federalreserve.gov.attacker.example/a'}, {...releases().items[0],link:'https://www.federalreserve.gov/b',sourceId:'unknown'}]})));
@@ -141,4 +150,12 @@ test('media normalization rejects unsupported CC licenses even when supplied tex
  for(const licenseURL of ['https://creativecommons.org/licenses/by-nc/4.0/','https://creativecommons.org/licenses/by-nd/4.0/','https://creativecommons.org/about/','https://creativecommons.org/licenses/by/4.0/?redirect=unsafe','https://creativecommons.org.attacker.example/licenses/by/4.0/']){
   const h=harness(async()=>json(news({items:[headline({image:{...base,licenseURL}})]})));const value=await h.api.loadHeadlines();assert.equal(value.items[0].image,null,licenseURL);
  }
+});
+
+
+test('a ten-minute-old edition snapshot stays inside the fifteen-minute refresh window',async()=>{
+ const saved=news({fetchedAt:new Date(Date.now()-10*60000).toISOString()});
+ const h=harness(undefined,{fynx_market_intelligence_v4_us_all:JSON.stringify(saved)});
+ assert.equal((await h.api.loadHeadlines()).status,'fresh');
+ assert.equal(h.calls.length,0);
 });

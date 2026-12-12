@@ -220,3 +220,10 @@ html[data-theme=dark] .fxo-tab[aria-selected=true]{color:#fff}
 .fxv-note{margin:30px 0 0;font-size:12px;line-height:1.6;color:var(--video-muted)}
 .bw-cover .fx-cardimg-tile b,.bw-cover .fx-cardimg-tile span,.bw-cover .fx-context-credit{display:none}
 @media(max-width:700px){.fxd-main{overflow-x:clip}.fxo-card .fxd-summary{display:none}.fxo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.fxo-card .fxd-headline{font-size:15px}}
+#broadcasts {scroll-margin-block-start:80px}
+.fxv-main .fxv-hero:has(>.fxd-skel) {min-height:470px}
+@media(max-width:760px) {
+  .fxv-main .fxv-hero:has(>.fxd-skel) {min-height:calc(56vw + 250px)}
+}
+.fxv-main:has(.fxv-hero > .fxd-skel) [data-video-rows] {min-height:340px}
+.fxv-main .fxv-chips:empty {min-height:52px;box-sizing:border-box}

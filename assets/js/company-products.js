@@ -72,11 +72,10 @@
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
-/* Site-wide: replace manual Refresh buttons with automatic 10-minute updates (assets/js/auto-refresh.js). */
+/* Site-wide: schedule 15-minute updates (assets/js/auto-refresh.js). */
 (function () {
  if (typeof document === 'undefined' || /^\/terminal(\.html)?$/.test(location.pathname) || document.querySelector('script[data-fx-auto-refresh]')) return;
- const own = document.querySelector('script[src*="company-products.js?v=20261206-clean-urls-1"]'), v = own && /[?&]v=([^&]+)/.exec(own.src);
- const s = document.createElement('script'); s.src = '/assets/js/auto-refresh.js?v=20261211-polish-1' + (v ? '?v=' + v[1] : ''); s.defer = true; s.dataset.fxAutoRefresh = '1';
+ const s = document.createElement('script'); s.src = '/assets/js/auto-refresh.js?v=20261212-quality-1'; s.defer = true; s.dataset.fxAutoRefresh = '1';
  document.head.append(s);
 })();
 
@@ -97,15 +96,83 @@
  document.head.append(s);
 })();
 
-/* Site-wide: risk warning, not-advice notice, operator and legal links at the foot of every page footer. */
+/* Publishing pages share one directory. Embedded calculators and application
+   panels keep their own chrome. The server-rendered legal notice is the fallback. */
 (function () {
- if (typeof document === 'undefined') return;
- function add() {
-  if (document.querySelector('[data-fynx-legal]')) return;
-  const feet = Array.from(document.querySelectorAll('footer')).filter(f => !f.closest('main, article, dialog, aside, [role="dialog"]'));
-  const foot = feet[feet.length - 1]; if (!foot) return;
-  if (!document.getElementById('fynx-legal-style')) { const st = document.createElement('style'); st.id = 'fynx-legal-style'; st.textContent = ".fynx-legal{box-sizing:border-box;width:100%;max-width:none;margin:24px 0 0;padding:20px 0 8px;border-top:1px solid rgba(127,127,127,.28);font:12px/1.65 -apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Arial,sans-serif;color:inherit;text-align:left}.fynx-legal p{margin:0 0 10px;max-width:980px;color:inherit;opacity:.9}.fynx-legal strong{font-weight:700}.fynx-legal nav{display:flex!important;flex-wrap:wrap;gap:4px 16px;margin:0 0 10px!important;padding:0!important;background:none!important;position:static!important}.fynx-legal a,footer .fynx-legal a,footer .fynx-legal nav a{color:inherit!important;background:none!important;padding:0!important;margin:0!important;border:0!important;font:inherit!important;text-decoration:underline!important;text-underline-offset:3px;min-height:0!important}@media(max-width:640px){.fynx-legal{padding:18px 0 6px}.fynx-legal nav{gap:0 16px}.fynx-legal nav a,footer .fynx-legal nav a,.fynx-legal p a[href^=mailto],footer .fynx-legal p a[href^=mailto]{display:inline-flex;align-items:center;justify-content:center;min-height:44px!important;min-width:44px;padding:0!important}}"; document.head.append(st); }
-  foot.insertAdjacentHTML('beforeend', "<div class=\"fynx-legal\" data-fynx-legal><p><strong>Risk warning:</strong> Trading forex, CFDs, futures, options, crypto and stocks carries a high risk of loss and is not suitable for everyone. Leveraged products can lose money quickly. FYNX provides education, research and tools only. Nothing on this site is financial, investment or tax advice, and FYNX is not a broker or a registered investment adviser.</p><p>Market data may be delayed or indicative and comes from third parties including Yahoo Finance, Nasdaq, Coinbase, FRED and SEC EDGAR. News stories credit and link their original publishers.</p><nav aria-label=\"Legal and company information\"><a href=\"/about\">About</a><a href=\"/contact\">Contact</a><a href=\"/privacy\">Privacy</a><a href=\"/terms\">Terms</a><a href=\"/cookie-policy\">Cookies</a><a href=\"/risk-disclosure\">Risk disclosure</a><a href=\"/affiliate-disclosure\">Affiliate disclosure</a><a href=\"/data-sources\">Data sources</a></nav><p>FYNX Finance World is operated by Elham Amini, Idaho, USA \u00b7 <a href=\"mailto:fynxteam5@gmail.com\">fynxteam5@gmail.com</a></p></div>");
- }
- if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add, { once: true }); else add();
+  'use strict';
+  const groups = [
+    ['Explore', [['Workspace','/home'],['Newsroom','/news'],['Your News','/news/your-news'],['Intelligence','/intelligence/'],['Opinion','/opinion'],['Businessweek','/businessweek']]],
+    ['Coverage', [['Markets','/news/markets'],['Economics','/news/economics'],['Finance','/news/finance'],['Technology','/news/technology'],['Politics','/news/politics'],['World','/news/world']]],
+    ['Watch & listen', [['Video','/video'],['Live & replays','/video#broadcasts'],['Audio & podcasts','/audio'],['Watch & listen','/news#watch-listen']]],
+    ['Tools & learning', [['Calculators','/calculator'],['Economic calendar','/calendar'],['Trading journal','/journal'],['Learn','/learn'],['Research desk','/tools/research-desk'],['All resources','/explore']]],
+    ['Products', [['FYNX Terminal','/terminal'],['Plans','/pro'],['FYNX API','/api/'],['iPhone app','https://site.fynxfinanceworld.com/'],['FYNX Funded','https://www.fynxfunded.com/'],['All products','/products']]],
+    ['Company & help', [['About FYNX','/about'],['Founder','/founder'],['Contact & support','/contact'],['Accessibility','/accessibility'],['Data sources','/data-sources'],['Partners','/partners']]]
+  ];
+  function create(tag, cls, label) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (label) n.textContent = label;
+    return n;
+  }
+  function add() {
+    if (window.top !== window.self || document.getElementById('fynx-footer') || document.querySelector('body.fx-terminal')) return;
+    const body = document.body;
+    let foot = [...body.querySelectorAll('footer')].filter(f => !f.closest('main, article, dialog, aside, [role="dialog"]')).at(-1);
+    if (!foot && body.dataset.fynxLayout === 'workspace') {
+      foot = create('footer');
+      body.append(foot);
+    }
+    if (!foot) return;
+    const legal = foot.querySelector('[data-fynx-legal]') || create('div', 'fynx-legal');
+    if (!legal.hasAttribute('data-fynx-legal')) {
+      const template = create('template');
+      template.innerHTML = "<div class=\"fynx-legal\" data-fynx-legal><p><strong>Risk warning:</strong> Trading forex, CFDs, futures, options, crypto and stocks carries a high risk of loss and is not suitable for everyone. Leveraged products can lose money quickly. FYNX provides education, research and tools only. Nothing on this site is financial, investment or tax advice, and FYNX is not a broker or a registered investment adviser.</p><p>Market data may be delayed or indicative and comes from third parties including Yahoo Finance, Nasdaq, Coinbase, FRED and SEC EDGAR. News stories credit and link their original publishers.</p><nav aria-label=\"Legal and company information\"><a href=\"/about\">About</a><a href=\"/contact\">Contact</a><a href=\"/privacy\">Privacy</a><a href=\"/terms\">Terms</a><a href=\"/cookie-policy\">Cookies</a><a href=\"/risk-disclosure\">Risk disclosure</a><a href=\"/affiliate-disclosure\">Affiliate disclosure</a><a href=\"/data-sources\">Data sources</a></nav><p>FYNX Finance World is operated by Elham Amini, Idaho, USA \u00b7 <a href=\"mailto:fynxteam5@gmail.com\">fynxteam5@gmail.com</a></p></div>";
+      legal.append(...template.content.firstElementChild.children);
+      legal.dataset.fynxLegal = '';
+    }
+    // Product-specific navigation and source notes remain in their original contexts.
+    const special = foot.matches('.md-footer,.quant-disclaimer') || /^\/(api|edge-radar)\//.test(location.pathname);
+    const shared = special ? create('footer') : foot;
+    if (special) foot.after(shared);
+    shared.id = 'fynx-footer';
+    const wrap = create('div','ff-wrap'), brand = create('a','ff-brand','FYNX');
+    brand.href = '/'; brand.dir = 'ltr'; brand.setAttribute('aria-label','FYNX Finance World home');
+    const mark = create('img'); mark.src = '/apple-touch-icon.png'; mark.width = mark.height = 36; mark.alt = ''; mark.loading = 'lazy';
+    brand.prepend(mark);
+    brand.append(create('span','','Finance World'));
+    const nav = create('nav','ff-nav');
+    nav.setAttribute('aria-label','Browse Finance World');
+    const seen = new Set(['/']);
+    const key = a => a.origin === location.origin ? a.pathname.replace(/\.html$/, '') + a.search + a.hash : a.href;
+    for (const [name, links] of groups) {
+      const group = create('div','ff-group');
+      group.append(create('h2','',name));
+      for (const [text, url] of links) {
+        const a = create('a','',text);
+        a.href = url;
+        if (url.startsWith('https:')) { a.target = '_blank'; a.rel = 'noopener'; }
+        seen.add(key(a)); group.append(a);
+      }
+      nav.append(group);
+    }
+    const more = create('div','ff-more');
+    for (const a of legal.querySelectorAll('nav a')) {
+      if (seen.has(key(a))) a.remove();
+      else seen.add(key(a));
+    }
+    // Preserve page-specific destinations such as Intelligence's methodology.
+    if (!special) for (const a of foot.querySelectorAll('a[href]')) {
+      if (legal.contains(a) || seen.has(key(a)) || a.getAttribute('href').startsWith('#')) continue;
+      seen.add(key(a)); more.append(a);
+    }
+    const extra = foot.querySelector(':scope > p');
+    if (!special && extra && !extra.querySelector('a')) legal.prepend(extra);
+    const copy = foot.querySelector('.copyright') || create('div','copyright','© '+new Date().getFullYear()+' FYNX Finance World');
+    wrap.append(brand, nav);
+    if (more.children.length) wrap.append(more);
+    wrap.append(legal,copy);
+    shared.replaceChildren(wrap);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add, {once:true});
+  else add();
 })();

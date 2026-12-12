@@ -123,6 +123,7 @@
     if (!navigation || body.querySelector('[data-terminal-ticker]')) return;
     const ticker = element('div', 'terminal-ticker-host');
     ticker.dataset.terminalTicker = '';
+    ticker.tabIndex = -1;
     ticker.setAttribute('role', 'region');
     ticker.setAttribute('aria-label', 'Market snapshot');
     navigation.after(ticker);
@@ -184,7 +185,7 @@
     const menu=element('div','terminal-topic-menu');
     const groups = [
       ['Coverage', [...window.FynxEdition.sections.slice(6).map(s => [s.label, s.href]), ['Opinion', '/opinion'], ['Businessweek', '/businessweek']]],
-      ['Watch & listen', [['Video', '/video'], ['Watch & listen', '/news#watch-listen'], ['Official sources', '/news#official-sources']]],
+      ['Watch & listen', [['Video', '/video'], ['Audio & podcasts', '/audio'], ['Watch & listen', '/news#watch-listen'], ['Official sources', '/news#official-sources']]],
       ['Your workspace', [['Your News', '/news/your-news'], ['Research desk', '/tools/research-desk'], ['Economic calendar', '/calendar'], ['Trading journal', '/journal']]]
     ];
     for (const [title, entries] of groups) {
@@ -484,7 +485,8 @@
     }
 
     document.dispatchEvent(new CustomEvent('fynx:terminal-header', { bubbles: true }));
-    phone?.then(navigation => navigation?.mount({ element, link, brandMark, workspaceNav }));
+    phone?.then(navigation => navigation?.mount({ element, link, brandMark, workspaceNav }))
+      .finally(()=>document.documentElement.classList.remove('phone-boot'));
   }
 
   // Deferred scripts execute while readyState is "interactive", before
