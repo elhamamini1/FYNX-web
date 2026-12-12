@@ -292,6 +292,9 @@ test('copy uses the current overlap with UTC, selected zone, date and limitation
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(writes.length, 1);
   assert.ok(writes[0].startsWith(line + '\n'));
+  assert.deepEqual(writes[0].split('\n'), [line, ...Array.from(p.id('fx-overlap-venue-times').querySelectorAll('li'), row => row.textContent), p.id('fx-overlap-limits').textContent]);
+  assert.match(writes[0], /London: .*12:00 to .*17:00 local time/);
+  assert.match(writes[0], /New York: .*08:00 to .*13:00 local time/);
   assert.match(writes[0], /2026-03-11 \(UTC\).*12:00 to .*17:00 UTC; 11 Mar.*21:00 to 12 Mar.*02:00 Asia\/Tokyo/);
   assert.match(writes[0], /not.*live.*holidays/i);
   assert.equal(p.id('fx-overlap-copy-status').textContent, 'Overlap copied.');
@@ -320,6 +323,7 @@ test('denied clipboard offers a selectable fallback, and a late reply cannot res
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(fallback.hidden, false);
   assert.ok(fallback.value.startsWith(expected));
+  assert.deepEqual(fallback.value.split('\n'), [expected, ...Array.from(p.id('fx-overlap-venue-times').querySelectorAll('li'), row => row.textContent), p.id('fx-overlap-limits').textContent]);
   assert.equal(p.window.document.activeElement, fallback);
   copy.click();
   p.select('fx-overlap-date', '2026-03-12');
@@ -328,4 +332,15 @@ test('denied clipboard offers a selectable fallback, and a late reply cannot res
   assert.equal(fallback.hidden, true);
   assert.equal(fallback.value, '');
   assert.equal(p.id('fx-overlap-copy-status').textContent, '');
+});
+
+test('copy includes both venue-local dates across midnight', async t => {
+  const p = open(t);
+  const writes = [];
+  Object.defineProperty(p.window.navigator, 'clipboard', {value: {writeText: async text => writes.push(text)}});
+  p.compare('newyork', 'sydney', '2026-01-05');
+  p.id('fx-overlap-copy').click();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.match(writes[0], /New York: 5 Jan.*16:00 to 5 Jan.*17:00 local time/);
+  assert.match(writes[0], /Sydney: 6 Jan.*08:00 to 6 Jan.*09:00 local time/);
 });
