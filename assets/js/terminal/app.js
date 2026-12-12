@@ -1940,6 +1940,10 @@
   function renderDeskBar() {
     const host = $('fx-deskbar-list'); host.replaceChildren();
     for (const k of DESK_ORDER) { const b = btn(DESK_DEFS[k].label, 'fx-desk' + (k === S.deskKey && !S.sym && !S.cmp ? ' on' : k === S.deskKey ? ' base' : ''), () => { leaveFocus(); setDesk(k); }, `${DESK_DEFS[k].label} desk`); b.setAttribute('aria-pressed', String(k === S.deskKey && !S.sym)); host.append(b); }
+    if (PAGES.includes('MONITOR')) {
+      const monitor = btn('MONITOR', 'fx-desk mw-launch', () => openPage('monitor', S.sym?.symbol), 'Market monitor');
+      if (host.children[1]) host.children[1].after(monitor); else host.append(monitor);
+    }
     renderModeBar();
     const chip = $('fx-symchip'); chip.replaceChildren(); chip.hidden = !S.sym && !S.cmp;
     if (S.sym) { chip.append(el('b', '', shortOf(S.sym.symbol)), el('span', '', S.sym.name || ''), btn('+', 'fx-symx fx-symadd', () => openFinder({onPick: addCompare, title: `Compare ${shortOf(S.sym.symbol)} with…`}), `Compare ${S.sym.symbol} with another market`), btn('✕', 'fx-symx', clearFocusFromChip, `Close ${S.sym.symbol}, back to the ${DESK_DEFS[S.deskKey].label} desk`)); }
@@ -2130,7 +2134,12 @@
   every(15000, async () => { const slots = getSlots(), full = slots.includes('books'); if (!full && !slots.includes('vix')) return; if (!full && bookTick++ % 4) return; await loadBooks(['BTC-USD', 'ETH-USD']); commitTicks(); R('vix', 'books'); });
   every(30000, () => { renderClocks(); R('cb', 'sess'); });
   every(120000, async () => { await Promise.allSettled([loadBriefing(), D().news !== 'all' ? loadNews(D().news, true) : null]); renderNews(); R('top', 'story', 'intel', 'official'); });
-  every(300000, async () => { await Promise.allSettled([loadDesk(), loadMarkets(), loadOptions(), loadNews(S.deskTab, true)]); commitTicks(); renderQuotesAll(); R('cb', 'curve', 'gov', 'rates', 'story', 'bias', 'desks', 'opt', 'optlist', 'chain', 'active', 'intel'); renderStrip(); });
+  every(300000, async () => {
+    await Promise.allSettled([loadDesk(), loadMarkets(), loadOptions(), loadNews(S.deskTab, true)]);
+    commitTicks(); renderQuotesAll(); R('cb', 'curve', 'gov', 'rates', 'story', 'bias', 'desks', 'opt', 'optlist', 'chain', 'active', 'intel', 'monitor'); renderStrip();
+    const monitor = $('fx-page-body')?.querySelector('.mw-root');
+    if (monitor && !monitor.querySelector('.mw-editor,.mw-text')) PG?.rerender();
+  });
   every(1800000, async () => { await Promise.allSettled([loadEdge(), loadCalendar(), loadVix(), loadEarnings()]); commitTicks(); R('edge', 'pos', 'eco', 'vix', 'earn', 'intel'); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { refreshFxCalcResults(); loadQuotes().then(() => { commitTicks(true); renderQuotesAll(); }); loadBriefing().then(() => { renderNews(); R('top', 'intel'); }); } });
   start();

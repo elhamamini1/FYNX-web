@@ -17,6 +17,18 @@ const R3 = S.parseRules('buy when close > upper bollinger band or roc(20) > 5%')
 let e1 = ''; try { S.parseRules('Buy when banana > 5'); } catch (e) { e1 = e.message; } ok(/Unknown indicator/.test(e1), 'unknown indicator message: ' + e1.slice(0, 50));
 let e2 = ''; try { S.parseRules('Sell when rsi(14) > 70'); } catch (e) { e2 = e.message; } ok(/entry rule/.test(e2), 'missing entry message');
 ok(S.parseRules('Buy when close > sma(200)').exitLongImplicit, 'implicit exit');
+// Check spread accounting on published daily exchange rates from the research archive.
+{
+  const source = require('../assets/data/research/bars/EURUSD-D1.json').bars.slice(-260);
+  const fx = Object.fromEntries(['open','high','low','close','volume'].map(k=>[k[0],source.map(b=>b[k])]));
+  const run = (rule,options)=>S.backtest(fx,S.parseRules(rule),{feeBps:0,slipBps:0,sizing:'full',allowShort:true,...options});
+  const long = 'Buy when close > 0. Max hold 5 days.';
+  const spread = run(long,{spreadBps:2}), slip = run(long,{slipBps:1});
+  ok(spread.trades.length > 1 && spread.eq.every((x,i)=>x===slip.eq[i]), 'a two-sided spread charges half its width on each fill');
+  ok(spread.eq.at(-1) < run(long,{}).eq.at(-1), 'paying spread lowers the return on a fixed schedule');
+  const flat = run('Buy when close < 0.',{spreadBps:2});
+  ok(!flat.trades.length && flat.eq.every(x=>x===flat.eq[0]),'untriggered rules do not pay simulated costs');
+}
 // ---- engine on synthetic bars
 const N = 400, B = {o: [], h: [], l: [], c: [], v: [], t: [], day: []}; let p = 100;
 for (let i = 0; i < N; i++) { const o = p * (1 + 0.001 * Math.sin(i)); p = o * (1 + 0.01 * Math.sin(i / 7) + 0.002); B.o.push(o); B.c.push(p); B.h.push(Math.max(o, p) * 1.003); B.l.push(Math.min(o, p) * 0.997); B.v.push(1000); B.t.push(i * 86400); B.day.push('2020-' + String(1 + Math.floor(i / 31) % 12).padStart(2, '0') + '-01'); }

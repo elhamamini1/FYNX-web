@@ -177,7 +177,7 @@
   // Event-driven: signals at the close of bar i, market orders fill at the open of bar i+1, protective stops and
   // targets trigger inside a bar (a gap through the level fills at the open; if both are hit, the stop is assumed).
   function backtest(B, R, opt) {
-    const N = B.c.length, C = compile(R, B), costRate = (opt.feeBps + opt.slipBps) / 1e4;
+    const N = B.c.length, C = compile(R, B), costRate = (opt.feeBps + opt.slipBps + (opt.spreadBps || 0) / 2) / 1e4;
     const eq = new Float64Array(N).fill(NaN), pos = new Int8Array(N), trades = [];
     let cash = 1, qty = 0, side = 0, entryPx = 0, entryI = -1, stopPx = NaN, tgtPx = NaN, entryEq = 1;
     const rv = smaArr(B.c.map((v, i) => i ? Math.log(v / B.c[i - 1]) ** 2 : NaN), 20);
@@ -310,29 +310,125 @@
     ['macd', 'MACD cross', 'Buy when macd crosses above macdsig and close > sma(200).\nSell when macd crosses below macdsig.'],
     ['tsmom', 'Momentum long/short', 'Buy when roc(126) > 0.\nShort when roc(126) < 0.']
   ];
-  const BV = (() => { let s = {}; try { s = JSON.parse(store.get('btest') || '{}') || {}; } catch (_) {} return {sym: SYM_RE.test(s.sym || '') ? s.sym : 'SPY', tf: s.tf === '1h' ? '1h' : '1d', text: typeof s.text === 'string' && s.text.trim() ? s.text.slice(0, 2000) : PRESETS[0][2], preset: s.preset || 'trend', feeBps: finite(s.feeBps) ? s.feeBps : 1, slipBps: finite(s.slipBps) ? s.slipBps : 2, sizing: s.sizing === 'vol' ? 'vol' : 'full', allowShort: s.allowShort !== false, split: finite(s.split) ? s.split : 0.7}; })();
+  // Under doubled costs, a short entry still needs a positive simulated price.
+  const maxSpread = 10000 - 2 * (10 + 10) - 1;
+  const BV = (() => {
+    let s = {};
+    try { s = JSON.parse(store.get('btest') || '{}') || {}; } catch (_) {}
+    const fees = finite(s.feeBps) && finite(s.slipBps) &&
+      ['0/0','1/2','5/5','10/10'].includes(s.feeBps + '/' + s.slipBps);
+    return {
+      sym: SYM_RE.test(s.sym || '') ? s.sym : 'SPY', tf: s.tf === '1h' ? '1h' : '1d',
+      text: typeof s.text === 'string' && s.text.trim() ? s.text.slice(0, 2000) : PRESETS[0][2],
+      preset: s.preset || 'trend', feeBps: fees ? s.feeBps : 1, slipBps: fees ? s.slipBps : 2,
+      spreadBps: finite(s.spreadBps) && s.spreadBps >= 0 && s.spreadBps <= maxSpread ? s.spreadBps : 0,
+      sizing: s.sizing === 'vol' ? 'vol' : 'full', allowShort: s.allowShort !== false,
+      split: [0.5,0.7,0.8].includes(s.split) ? s.split : 0.7
+    };
+  })();
   const saveB = () => { const {draft, ...keep} = BV; store.set('btest', JSON.stringify(keep)); };
-  async function runBtest() {
-    const R = parseRules(BV.text);
-    const B = await loadBars(BV.sym, BV.tf);
-    if (!B?.c?.length || B.c.length < 260) throw new Error(`Not enough ${BV.tf === '1h' ? 'hourly' : 'daily'} history for ${BV.sym}.`);
+  async function runBtest(settings = {...BV}) {
+    const R = parseRules(settings.text);
+    const B = await loadBars(settings.sym, settings.tf);
+    if (!B?.c?.length || B.c.length < 260) throw new Error(`Not enough ${settings.tf === '1h' ? 'hourly' : 'daily'} history for ${settings.sym}.`);
     if (!B.o) throw new Error('This data source has no open/high/low prices yet. Try again after the update deploys.');
-    const ann = annFor(B, BV.sym);
-    const options = {feeBps: BV.feeBps, slipBps: BV.slipBps, sizing: BV.sizing, volTarget: 0.15, maxLev: 1.5, ann, allowShort: BV.allowShort};
+    const ann = annFor(B, settings.sym);
+    const options = {feeBps: settings.feeBps, slipBps: settings.slipBps, spreadBps: settings.spreadBps, sizing: settings.sizing, volTarget: 0.15, maxLev: 1.5, ann, allowShort: settings.allowShort};
     const res = backtest(B, R, options);
-    const N = B.c.length, s0 = res.start, cut = Math.floor(s0 + (N - 1 - s0) * BV.split);
+    const N = B.c.length, s0 = res.start, cut = Math.floor(s0 + (N - 1 - s0) * settings.split);
     const bh = Float64Array.from(B.c, (v, i) => i < s0 ? NaN : v / B.c[s0]);
     const closed = res.trades.filter(t => !t.open), wins = closed.filter(t => t.ret > 0), losses = closed.filter(t => t.ret <= 0);
     const gp = wins.reduce((a, t) => a + t.ret, 0), gl = -losses.reduce((a, t) => a + t.ret, 0);
     let inMkt = 0; for (let i = s0; i < N; i++) if (res.pos[i]) inMkt++;
-    return {R, B, res, options, ann, N, s0, cut, bh, sig: significance(res.eq, bh, res.pos, s0, N - 1, ann), all: perf(res.eq, s0, N - 1, ann), is: perf(res.eq, s0, cut, ann), oos: perf(res.eq, cut, N - 1, ann), bhAll: perf(bh, s0, N - 1, ann), bhOos: perf(bh, cut, N - 1, ann),
+    return {settings, R, B, res, options, ann, N, s0, cut, bh, sig: significance(res.eq, bh, res.pos, s0, N - 1, ann), all: perf(res.eq, s0, N - 1, ann), is: perf(res.eq, s0, cut, ann), oos: perf(res.eq, cut, N - 1, ann), bhAll: perf(bh, s0, N - 1, ann), bhOos: perf(bh, cut, N - 1, ann),
       tstats: {n: closed.length, win: closed.length ? wins.length / closed.length : NaN, avgW: wins.length ? mean(wins.map(t => t.ret)) : NaN, avgL: losses.length ? mean(losses.map(t => t.ret)) : NaN, pf: gl > 0 ? gp / gl : NaN, exposure: inMkt / (N - s0), avgBars: closed.length ? mean(closed.map(t => t.bars)) : NaN}};
+  }
+  // Keep user-authored rules and attempts in memory only for this Terminal tab.
+  // Panel previews, invalid syntax, unavailable data and UI redraws are not trials.
+  const trials = new Map();
+  window.addEventListener?.('fx-journal', e => {
+    if (['loading','signed-out'].includes(e.detail?.status)) trials.clear();
+  });
+  function trialAudit(r) {
+    const {B, R, cut, res, options, N, s0, settings} = r;
+    const {sym, tf, text, split} = settings;
+    const config = {sym, tf, text, split, options, firstBar:B.t[0], lastBar:B.t.at(-1), bars:N};
+    const key = JSON.stringify(config);
+    const A = window.FynxMonitorMath;
+    const evidence = A.evidence(res.eq, cut, N - 1);
+    const t = evidence?.t;
+    const p = finite(t) ? Math.min(1, erfc(Math.abs(t) / Math.SQRT2)) : null;
+    const complete = res.trades.filter(tr => !tr.open && tr.entryI > cut).length;
+    // A prefix replay detects dependence on later bars at this split. It cannot
+    // detect tuning against the visible results or validate the upstream bars.
+    const prefix = Object.fromEntries(Object.entries(B).map(([k,v]) =>
+      [k, Array.isArray(v) && v.length === N ? v.slice(0, cut + 1) : v]));
+    const replay = backtest(prefix, R, options);
+    const consistent = replay.eq.length === cut + 1 &&
+      replay.eq.every((v,i) => finite(v) && v === res.eq[i] && replay.pos[i] === res.pos[i]);
+    const stress = backtest(B, R, {...options, feeBps:2 * options.feeBps,
+      slipBps:2 * options.slipBps, spreadBps:2 * options.spreadBps});
+    const stressTotal = A.evidence(stress.eq, cut, N - 1) ? stress.eq[N - 1] / stress.eq[cut] - 1 : null;
+    const row = {id:trials.get(key)?.id || trials.size + 1, calculatedUTC:new Date().toISOString(), ...config,
+      sampleStart:B.day[s0], splitDay:B.day[cut], through:B.day.at(-1), closedAfterSplit:complete,
+      total:evidence ? r.oos?.total : null, benchmark:r.bhOos?.total, stressTotal, consistent, evidence, p};
+    trials.set(key, row);
+    const adjusted = x => finite(x.p) ? Math.min(1, x.p * trials.size) : null;
+    const displayP = v => !finite(v) ? '—' : v < 0.001 ? '<0.001' : v.toFixed(3);
+    const panel = el('section','fx-ql-card mw-audit');
+    panel.append(el('h3','','TRIAL REVIEW · BACKTEST ONLY'));
+    kpis(panel, [
+      ['AFTER SPLIT', spct(row.total,2), 'Buy & hold ' + spct(row.benchmark,2)],
+      ['DOUBLE COSTS', spct(row.stressTotal,2), 'All fill costs doubled'],
+      ['COMPLETED', String(complete), 'Entered and closed after split'],
+      ['ROBUST t', num(t), evidence ? evidence.n + ' intervals · ' + evidence.lags + ' lags' : 'Unavailable'],
+      ['ADJUSTED p', displayP(adjusted(row)), trials.size + ' distinct trials in this tab'],
+      ['REPLAY', consistent ? 'MATCH' : 'MISMATCH', 'Through ' + row.splitDay]
+    ]);
+    const warnings = [];
+    if (!consistent) warnings.push('Earlier results changed when later bars were removed.');
+    if (!complete) warnings.push('No complete trades began after the split.');
+    if (!finite(row.total) || !finite(stressTotal)) warnings.push('Incomplete or nonpositive equity history.');
+    else if (row.total <= 0 || stressTotal <= 0) warnings.push('At least one cost scenario lost money or broke even.');
+    if (options.feeBps + options.slipBps + options.spreadBps === 0) warnings.push('Costs are disabled in both scenarios.');
+    panel.append(note(warnings.join(' ') + ' Tuning after viewing the test period makes it part of your research sample. Verify any new rule on fresh dates.'));
+    const more = el('details'), table = el('table','fx-ql-tbl'), scroll = el('div','mw-scroll');
+    more.append(el('summary','','Review all trials and calculation notes'));
+    const add = (cells, tag) => {
+      const tr = el('tr');
+      for (const value of cells) tr.append(el(tag,'',value));
+      table.append(tr);
+    };
+    add(['#','Market','Rule','Split','Cost / fill','Closed','After split','2× costs','Adj. p'], 'th');
+    for (const x of [...trials.values()].reverse()) {
+      const o = x.options;
+      add([String(x.id),x.sym + ' · ' + x.tf,x.text,x.splitDay,
+        (o.feeBps + o.slipBps + o.spreadBps / 2) + ' bp',String(x.closedAfterSplit),
+        spct(x.total,2),spct(x.stressTotal,2),displayP(adjusted(x))], 'td');
+    }
+    scroll.append(table);
+    more.append(scroll, note('Each distinct completed run on this page counts once, including losses and runs without trades. This log resets on reload or account change. Export it before leaving.'),
+      note('The t statistic tests mean net bar return against zero after the split, using Newey–West standard errors and Bartlett weights. The approximate two-sided normal p-value is multiplied by the number of trials here and capped at one (Bonferroni). Other sessions and earlier experiments are outside this count. Small samples and repeated tuning limit interpretation.'),
+      note('Positions can carry across the split. Open positions are marked to market. Spread is a full quote width assumed by the user. Each fill pays half that width plus fee and slippage. Funding, borrow costs and market impact are excluded. Replay compares equity and positions using the same engine with later data removed.'));
+    const status = note('');
+    const download = btn('Export trial log (JSON)','fx-ql-btn',()=>{
+      const log = {mode:'BACKTEST', source:'Yahoo Finance via FYNX bars', adjustment:'Two-sided normal approximation, Bonferroni within tab',
+        trials:[...trials.values()].map(x=>({...x, adjustedP:adjusted(x)}))};
+      try {
+        const url = URL.createObjectURL(new Blob([JSON.stringify(log,null,2)],{type:'application/json'}));
+        const link = el('a'); link.href = url; link.download = 'fynx-backtest-trials.json';
+        link.click(); setTimeout(()=>URL.revokeObjectURL(url),30000);
+        status.textContent = 'Download requested.';
+      } catch { status.textContent = 'Download unavailable in this browser.'; }
+    });
+    panel.append(more, download, status);
+    return panel;
   }
   const STRESS_SLIPPAGE_BP = 10;
   function backtestSlippageStress(B, R, options, equity, from, to) {
-    const {feeBps, slipBps} = options;
-    if (![feeBps, slipBps].every(x => finite(x) && x >= 0) ||
-        feeBps + slipBps + STRESS_SLIPPAGE_BP >= 10000 || !(to > from)) return null;
+    const {feeBps, slipBps, spreadBps = 0} = options;
+    if (![feeBps, slipBps, spreadBps].every(x => finite(x) && x >= 0) ||
+        feeBps + slipBps + spreadBps / 2 + STRESS_SLIPPAGE_BP >= 10000 || !(to > from)) return null;
     const total = eq => finite(eq[from]) && eq[from] > 0 && finite(eq[to]) && eq[to] >= 0 ? eq[to] / eq[from] - 1 : NaN;
     const base = total(equity);
     if (!finite(base)) return null;
@@ -349,7 +445,8 @@
       ran = true;
       const x = backtestSlippageStress(r.B, r.R, r.options, r.res.eq, r.cut, r.N - 1);
       if (!x) { details.append(note('No comparable returns for these settings.')); return; }
-      const {feeBps, slipBps} = r.options;
+      const {feeBps, slipBps, spreadBps} = r.options;
+      if (spreadBps) details.append(note('Both scenarios include a half-spread of ' + spreadBps / 2 + ' bp per fill.'));
       kpis(details, [
         ['SELECTED COSTS', spct(x.base, 2), `Fee ${feeBps} bp, slippage ${slipBps} bp per fill`],
         ['HIGHER SLIPPAGE', spct(x.stressed, 2), `Fee ${feeBps} bp, slippage ${slipBps + STRESS_SLIPPAGE_BP} bp per fill`],
@@ -588,9 +685,18 @@
     const go = () => { try { parseRules(ta.value); } catch (e) { preview(); return; } BV.text = ta.value.slice(0, 2000); BV.draft = undefined; saveB(); rerun(); };
     const opts = el('div', 'fx-ql-row'); opts.style.marginTop = '8px';
     const sel = (lab, val, list, on) => { const l = el('label', '', lab), s = el('select'); for (const [v, t] of list) { const o = el('option', '', t); o.value = v; if (String(v) === String(val)) o.selected = true; s.append(o); } s.addEventListener('change', () => on(s.value)); l.append(s); return l; };
+    const width = el('label', '', 'Full spread (bp)'), spread = el('input');
+    spread.type = 'number'; spread.min = '0'; spread.max = String(maxSpread); spread.step = 'any';
+    spread.required = true; spread.value = String(BV.spreadBps); spread.style.width = '88px';
+    spread.addEventListener('change', () => {
+      if (!spread.reportValidity()) { spread.value = String(BV.spreadBps); return; }
+      BV.spreadBps = spread.valueAsNumber; saveB(); rerun();
+    });
+    width.append(spread);
     opts.append(btn('Run backtest', 'fx-ql-btn pri', go),
       sel('Bars', BV.tf, [['1d', 'Daily · 10 years'], ['1h', 'Hourly · 2 years']], v => { BV.tf = v; saveB(); rerun(); }),
-      sel('Costs', `${BV.feeBps}/${BV.slipBps}`, [['0/0', 'None'], ['1/2', '1 bp fee + 2 bp slippage'], ['5/5', '5 + 5 bp'], ['10/10', '10 + 10 bp']], v => { const [a, b] = v.split('/').map(Number); BV.feeBps = a; BV.slipBps = b; saveB(); rerun(); }),
+      sel('Fee / slip', `${BV.feeBps}/${BV.slipBps}`, [['0/0', 'None'], ['1/2', '1 bp fee + 2 bp slippage'], ['5/5', '5 + 5 bp'], ['10/10', '10 + 10 bp']], v => { const [a, b] = v.split('/').map(Number); BV.feeBps = a; BV.slipBps = b; saveB(); rerun(); }),
+      width,
       sel('Size', BV.sizing, [['full', '100% of equity'], ['vol', 'Volatility target 15%']], v => { BV.sizing = v; saveB(); rerun(); }),
       sel('Shorts', BV.allowShort ? 'y' : 'n', [['y', 'Allowed'], ['n', 'Long only']], v => { BV.allowShort = v === 'y'; saveB(); rerun(); }),
       sel('Out-of-sample', BV.split, [[0.7, 'Last 30%'], [0.5, 'Last 50%'], [0.8, 'Last 20%']], v => { BV.split = +v; saveB(); rerun(); }));
@@ -609,8 +715,9 @@
     kpis(out, [['CAGR', spct(r.all?.cagr), `buy & hold ${spct(r.bhAll?.cagr)}`, (r.all?.cagr || 0) >= (r.bhAll?.cagr || 0) ? '#3ecf8e' : '#ffb000'], ['SHARPE', num(r.all?.sharpe), `buy & hold ${num(r.bhAll?.sharpe)}`], ['MAX DRAWDOWN', pct(r.all?.mdd, 1), `buy & hold ${pct(r.bhAll?.mdd, 1)}`, '#ff5a4f'],
       ['PROB. SHARPE > 0', pct(r.all?.psr, 0), 'adjusts for length, skew, tails', (r.all?.psr || 0) >= 0.95 ? '#3ecf8e' : null], ['TRADES', String(r.tstats.n), `win ${pct(r.tstats.win, 0)} · PF ${num(r.tstats.pf)}`], ['TIME IN MARKET', pct(r.tstats.exposure, 0), `avg hold ${num(r.tstats.avgBars, 1)} bars`]]);
     const v = el('div', 'fx-ql-verdict'); v.style.borderColor = beat ? '#3ecf8e' : '#ffb000';
-    v.textContent = !r.tstats.n ? 'The rules never triggered in this history. Loosen a condition or try another market.' : `In-sample (first ${Math.round(BV.split * 100)}%): Sharpe ${num(r.is?.sharpe)} vs buy & hold ${num(perf(r.bh, r.s0, r.cut, r.ann)?.sharpe)}. Out-of-sample (the part you should trust more): Sharpe ${num(r.oos?.sharpe)} vs ${num(r.bhOos?.sharpe)}, CAGR ${spct(r.oos?.cagr)} vs ${spct(r.bhOos?.cagr)}${(r.oos?.cagr ?? 0) < (r.bhOos?.cagr ?? 0) && beat ? ' (smoother, but it made less money)' : ''}. ${r.all?.psr >= 0.95 ? 'The full-period Sharpe is statistically above zero (PSR ≥ 95%).' : 'The full-period Sharpe is not statistically distinguishable from zero (PSR below 95%).'} Costs: ${BV.feeBps} bp fee + ${BV.slipBps} bp slippage per side.`;
+    v.textContent = !r.tstats.n ? 'The rules never triggered in this history. Loosen a condition or try another market.' : `In-sample (first ${Math.round(BV.split * 100)}%): Sharpe ${num(r.is?.sharpe)} vs buy & hold ${num(perf(r.bh, r.s0, r.cut, r.ann)?.sharpe)}. Out-of-sample (later dates): Sharpe ${num(r.oos?.sharpe)} vs ${num(r.bhOos?.sharpe)}, CAGR ${spct(r.oos?.cagr)} vs ${spct(r.bhOos?.cagr)}${(r.oos?.cagr ?? 0) < (r.bhOos?.cagr ?? 0) && beat ? ' (smoother, but it made less money)' : ''}. ${r.all?.psr >= 0.95 ? 'The full-period Sharpe is statistically above zero (PSR ≥ 95%).' : 'The full-period Sharpe is not statistically distinguishable from zero (PSR below 95%).'} Costs: ${BV.feeBps} bp fee + ${BV.slipBps} bp slippage + ${BV.spreadBps / 2} bp half-spread per side.`;
     out.append(v);
+    if (window.FynxMonitorMath?.evidence && r.cut > r.s0 && r.cut < r.N - 1) out.append(trialAudit(r));
     if (r.sig && r.tstats.n) {
       const g = r.sig, sigBeat = g.pGap < 0.05 && g.pExcess < 0.05, luck = g.randPct < 0.9, sc = el('div'); sc.style.cssText = 'display:flex;flex-direction:column;gap:10px';
       kpis(sc, [['BEATS BUY & HOLD?', g.pExcess < 0.05 ? 'YES' : 'NOT PROVEN', `p ${g.pExcess < 0.001 ? '< 0.001' : g.pExcess.toFixed(3)} · excess ${spct(g.excess)}/yr`, g.pExcess < 0.05 ? '#3ecf8e' : '#ffb000'],
@@ -627,7 +734,7 @@
     const tbl = el('table', 'fx-ql-tbl'), th = el('tr'); ['#', 'SIDE', 'ENTRY', 'EXIT', 'BARS', 'RETURN', 'EXIT REASON'].forEach(x => th.append(el('th', '', x))); tbl.append(th);
     r.res.trades.slice(-40).reverse().forEach((t, k) => { const tr = el('tr'), rc2 = el('td', '', spct(t.ret, 2)); rc2.style.color = t.ret >= 0 ? '#3ecf8e' : '#ff5a4f'; tr.append(el('td', '', String(r.res.trades.length - k)), el('td', '', t.side > 0 ? 'LONG' : 'SHORT'), el('td', '', `${r.B.day[t.entryI]} @ ${num(t.entry, t.entry < 10 ? 4 : 2)}`), el('td', '', t.open ? 'open' : `${r.B.day[t.exitI]} @ ${num(t.exit, t.exit < 10 ? 4 : 2)}`), el('td', '', String(t.bars)), rc2, el('td', '', t.why)); tbl.append(tr); });
     out.append(tradeExitBreakdownCard(r), tradeExportCard(r, tbl, exportSym, exportTf));
-    out.append(card('HOW THE ENGINE WORKS', ...['Event-driven and bar by bar: rules are checked at each bar’s close, market orders fill at the next bar’s open, so there is no look-ahead. Stops and targets trigger inside the bar; a gap through the level fills at the open; if both are touched in one bar the stop is assumed (conservative).', 'Prices are Yahoo Finance bars (daily bars adjusted for splits and dividends). Each fill pays the selected fee and slippage. Volatility sizing scales exposure to a 15% annual target (max 1.5×) using the last 20 bars.', 'Out-of-sample = the last part of history, shown separately because rules tuned on the full history usually look better than they will be. The probabilistic Sharpe ratio (Bailey & López de Prado) estimates the chance the true Sharpe is above zero.', 'Research only: FYNX does not send orders. For FX lots, prop-firm rules and MT5/cTrader code, use the full Quant Analyst.'].map(note)));
+    out.append(card('HOW THE ENGINE WORKS', ...['Event-driven and bar by bar: rules are checked at each bar’s close, market orders fill at the next bar’s open, so there is no look-ahead. Stops and targets trigger inside the bar; a gap through the level fills at the open; if both are touched in one bar the stop is assumed (conservative).', 'Prices are Yahoo Finance bars (daily bars adjusted for splits and dividends). Each fill pays the selected fee, slippage and half-spread. Volatility sizing scales exposure to a 15% annual target (max 1.5×) using the last 20 bars.', 'Out-of-sample = the last part of history, shown separately because rules tuned on the full history usually look better than they will be. The probabilistic Sharpe ratio (Bailey & López de Prado) estimates the chance the true Sharpe is above zero.', 'Research only: FYNX does not send orders. For FX lots, prop-firm rules and MT5/cTrader code, use the full Quant Analyst.'].map(note)));
     const ql = el('a', 'fx-ql-btn', 'Open Quant Analyst ↗'); ql.href = `/quant-analyst?symbol=${encodeURIComponent(BV.sym)}`; ql.target = '_blank'; ql.rel = 'noopener'; ql.style.cssText = 'align-self:flex-start;display:inline-flex;align-items:center;text-decoration:none'; out.append(ql);
     requestAnimationFrame(() => {
       lineChart(eqc, {series: [{v: Array.from(r.bh), color: '#5b8def', width: 1.2, name: 'Buy & hold'}, {v: Array.from(r.res.eq), color: '#ffb000', width: 2, name: 'Strategy'}], xs: r.B.day, log: true, yfmt: v => v.toFixed(2) + '×', shade: [{from: r.cut, to: r.N - 1, color: 'rgba(91,141,239,.08)'}], aria: 'Strategy equity vs buy and hold'});
