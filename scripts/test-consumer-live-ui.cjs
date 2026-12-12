@@ -3029,3 +3029,49 @@ test('Pro stress holds all rows of a selected symbol flat in a saved hedged resu
   }finally{h.close();}
  }
 });
+
+test('Journal window exports require current calculation provenance without altering saved snapshots',async()=>{
+ const {run}=require('../backend/consumer-core.cjs');
+ const trades=Array.from({length:42},(_,i)=>({pl:i<22?-2:3,currency:'USD',date:new Date(Date.UTC(2025,0,i+1)).toISOString().slice(0,10)}));
+ const current=run('analytics',{},trades);
+ const legacy=JSON.parse(JSON.stringify(current));
+ delete legacy.journalTradeWindows.verification;
+ const unknown={...current,journalTradeWindows:{...current.journalTradeWindows,verification:'unknown'}};
+ const saved=[{id:'old-window',name:'Old window',product:'analytics',input:{},result:legacy},
+  {id:'unknown-window',name:'Unknown window',product:'analytics',input:{},result:unknown},
+  {id:'verified-window',name:'Verified window',product:'analytics',input:{},result:current}];
+ let live=legacy;
+ const h=await load({user:true,tier:'starter',query:'?tool=analytics',handler:d=>{
+  if(d.action==='list')return {items:saved,limit:25};
+  if(d.action==='run')return {result:live};
+ }});
+ try{
+  const doc=h.document,area=doc.getElementById('result');
+  const section=()=>area.querySelector('[aria-labelledby="journal-trade-windows"]');
+  const open=name=>[...doc.querySelectorAll('#savedItems article')].find(a=>a.textContent.includes(name)).querySelector('button').onclick();
+  for(const name of ['Old window','Unknown window']){
+   open(name);
+   assert.match(section().textContent,/unverified calculation version/);
+   assert.match(section().textContent,/saved snapshot is unchanged/);
+   assert.equal(section().querySelector('button'),null);
+   assert.doesNotMatch(section().textContent,/Net realized P\/L:/);
+   assert.match(area.textContent,/Saved Journal snapshot/);
+  }
+  assert.equal(h.calls.filter(d=>d.action==='run').length,0);
+  open('Verified window');
+  assert.match(section().textContent,/Net realized P\/L:/);
+  assert.match(section().querySelector('button').textContent,/Download trade-window summary/);
+  doc.getElementById('toolForm').onsubmit({preventDefault(){}});
+  await new Promise(r=>setImmediate(r));
+  assert.match(section().textContent,/calculation version could not be verified/);
+  assert.equal(section().querySelector('button'),null);
+  live=current;
+  doc.getElementById('toolForm').onsubmit({preventDefault(){}});
+  await new Promise(r=>setImmediate(r));
+  assert.match(section().querySelector('button').textContent,/Download trade-window summary/);
+  assert.equal(legacy.journalTradeWindows.verification,undefined);
+  assert.equal(h.calls.some(d=>['save','delete'].includes(d.action)),false);
+  await h.changeUser(null);
+  assert.equal(section(),null);
+ }finally{h.close();}
+});
