@@ -106,7 +106,7 @@
     ['Coverage', [['Markets','/news/markets'],['Economics','/news/economics'],['Finance','/news/finance'],['Technology','/news/technology'],['Politics','/news/politics'],['World','/news/world']]],
     ['Watch & listen', [['Video','/video'],['Live & replays','/video#broadcasts'],['Audio & podcasts','/audio'],['Watch & listen','/news#watch-listen']]],
     ['Tools & learning', [['Calculators','/calculator'],['Economic calendar','/calendar'],['Trading journal','/journal'],['Learn','/learn'],['Research desk','/tools/research-desk'],['All resources','/explore']]],
-    ['Products', [['FYNX Terminal','/terminal'],['Plans','/pro'],['FYNX API','/api/'],['iPhone app','https://apps.apple.com/us/app/fynx-finance-world/id6752357210'],['FYNX Funded','https://www.fynxfunded.com/'],['All products','/products']]],
+    ['Products', [['FYNX Terminal','/terminal'],['Plans','/pro'],['FYNX API','/api/'],['iPhone app','https://site.fynxfinanceworld.com/'],['FYNX Funded','https://www.fynxfunded.com/'],['All products','/products']]],
     ['Company & help', [['About FYNX','/about'],['Founder','/founder'],['Contact & support','/contact'],['Accessibility','/accessibility'],['Data sources','/data-sources'],['Partners','/partners']]]
   ];
   function create(tag, cls, label) {

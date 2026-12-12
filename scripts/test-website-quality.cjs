@@ -40,6 +40,7 @@ async function check(browser, baseURL) {
   const links = await page.locator('#fynx-footer a').evaluateAll(nodes => nodes.map(a => a.getAttribute('href')));
   assert(links.includes('/audio') && links.includes('/home') && links.includes('/news'));
   assert(links.includes('/risk-disclosure') && links.includes('/privacy'));
+  assert(links.includes('https://site.fynxfinanceworld.com/') && links.includes('https://www.fynxfunded.com/'));
   for (const url of new Set(links.filter(s => s.startsWith('/')))) {
     const res = await page.request.get(url);
     assert.equal(res.status(),200,url);
