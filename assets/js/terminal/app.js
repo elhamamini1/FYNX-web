@@ -495,6 +495,9 @@
     }
     host.append(cols, el('p', 'fx-foot', 'σ = today’s move vs its own 20-day typical daily move.'));
   }
+  function heatColor(value, alpha) {
+    return value >= 0 ? `rgba(46,160,90,${alpha})` : `rgba(214,69,58,${alpha})`;
+  }
   function renderHeat() {
     const host = panel('heat'), ids = universe(D().heat || ['Stocks']).filter(id => finite(quoteFor(id)?.changePercent));
     if (!ids.length) return empty(host, 'Waiting for quotes…');
@@ -504,7 +507,7 @@
     for (const id of ids) {
       const v = quoteFor(id).changePercent, a = Math.min(1, Math.abs(v) / 3);
       const t = btn('', 'fx-tile', () => focusOn(id), `${nameOf(id)} ${signed(v, 2, '%')}`);
-      t.style.background = v >= 0 ? `rgba(46,160,90,${0.15 + a * 0.75})` : `rgba(214,69,58,${0.15 + a * 0.75})`;
+      t.style.background = heatColor(v, 0.15 + a * 0.75);
       t.append(el('b', '', shortOf(id)), el('span', '', signed(v, 2, '%'))); grid.append(t);
     }
     host.append(grid);
@@ -1940,6 +1943,10 @@
   function renderDeskBar() {
     const host = $('fx-deskbar-list'); host.replaceChildren();
     for (const k of DESK_ORDER) { const b = btn(DESK_DEFS[k].label, 'fx-desk' + (k === S.deskKey && !S.sym && !S.cmp ? ' on' : k === S.deskKey ? ' base' : ''), () => { leaveFocus(); setDesk(k); }, `${DESK_DEFS[k].label} desk`); b.setAttribute('aria-pressed', String(k === S.deskKey && !S.sym)); host.append(b); }
+    if (PAGES.includes('MONITOR')) {
+      const monitor = btn('MONITOR', 'fx-desk mw-launch', () => openPage('monitor', S.sym?.symbol), 'Market monitor');
+      if (host.children[1]) host.children[1].after(monitor); else host.append(monitor);
+    }
     renderModeBar();
     const chip = $('fx-symchip'); chip.replaceChildren(); chip.hidden = !S.sym && !S.cmp;
     if (S.sym) { chip.append(el('b', '', shortOf(S.sym.symbol)), el('span', '', S.sym.name || ''), btn('+', 'fx-symx fx-symadd', () => openFinder({onPick: addCompare, title: `Compare ${shortOf(S.sym.symbol)} with…`}), `Compare ${S.sym.symbol} with another market`), btn('✕', 'fx-symx', clearFocusFromChip, `Close ${S.sym.symbol}, back to the ${DESK_DEFS[S.deskKey].label} desk`)); }
@@ -2045,7 +2052,7 @@
   function renderAll() { renderClocks(); renderStrip(); renderNews(); for (const k of getSlots()) renderSlot(k); renderLive(); }
 
   const CORE = {S, M, $, el, btn, link, svg, kv, inspect, signed, tone, ago, hhmm, day, fmt, big, count, finite, empty, rowButton, tabs, say,
-    CATALOG, EDGE, FX_TO_EDGE, EDGE_TO_FX, NEWS_CATS, DESK_DEFS, DESK_ORDER, SESSIONS, EXCHANGES, FUTSPEC, KEYS, CALC_TITLE,
+    CATALOG, EDGE, FX_TO_EDGE, EDGE_TO_FX, NEWS_CATS, DESK_DEFS, DESK_ORDER, SESSIONS, EXCHANGES, FUTSPEC, KEYS, CALC_TITLE, CMP_COLORS, heatColor,
     info, nameOf, shortOf, quoteFor, stat, digitsOf, universe, resolve, focusOn, setDesk, setSymbol, clearSymbol, clearFocus, setCompare, addCompare, removeCompare, setMode, modeOf, canon, symCurrencies, openFinder, symHistory, fnMarket, riskStats, compareChart, benchFor, symClass, perfOf, volOf, getSlots, PANELS, PANEL_DESC, EXTRA_GROUPS, LINK_LABEL, RENDER, TABBED, store, TDATA, WDATA, MKQ, report, setText, panel, nextEvents, buildGrid, renderDeskBar, lineChart, curveChart, tenorGrid, finTable, headlineRow, quoteRow, ecoRow, calendarView, intelItems, intelRow, biasRows, trendPos, optSummary, chainTable, calculator, renderJournal, sessionRows, periodReturn, baseIndex, setCurve,
     loadSeries, loadFin, loadDirectory, findCompany, loadNews, loadBriefing, loadSchedule, getJSON, D, R, run, renderAll, PAGE_NAMES: PAGES, openPage, tk, commitTicks};
   PG = window.FynxTerminalPages ? window.FynxTerminalPages(CORE) : null;
@@ -2130,7 +2137,12 @@
   every(15000, async () => { const slots = getSlots(), full = slots.includes('books'); if (!full && !slots.includes('vix')) return; if (!full && bookTick++ % 4) return; await loadBooks(['BTC-USD', 'ETH-USD']); commitTicks(); R('vix', 'books'); });
   every(30000, () => { renderClocks(); R('cb', 'sess'); });
   every(120000, async () => { await Promise.allSettled([loadBriefing(), D().news !== 'all' ? loadNews(D().news, true) : null]); renderNews(); R('top', 'story', 'intel', 'official'); });
-  every(300000, async () => { await Promise.allSettled([loadDesk(), loadMarkets(), loadOptions(), loadNews(S.deskTab, true)]); commitTicks(); renderQuotesAll(); R('cb', 'curve', 'gov', 'rates', 'story', 'bias', 'desks', 'opt', 'optlist', 'chain', 'active', 'intel'); renderStrip(); });
+  every(300000, async () => {
+    await Promise.allSettled([loadDesk(), loadMarkets(), loadOptions(), loadNews(S.deskTab, true)]);
+    commitTicks(); renderQuotesAll(); R('cb', 'curve', 'gov', 'rates', 'story', 'bias', 'desks', 'opt', 'optlist', 'chain', 'active', 'intel', 'monitor'); renderStrip();
+    const monitor = $('fx-page-body')?.querySelector('.mw-root');
+    if (monitor && !monitor.querySelector('.mw-editor,.mw-text')) PG?.rerender();
+  });
   every(1800000, async () => { await Promise.allSettled([loadEdge(), loadCalendar(), loadVix(), loadEarnings()]); commitTicks(); R('edge', 'pos', 'eco', 'vix', 'earn', 'intel'); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { refreshFxCalcResults(); loadQuotes().then(() => { commitTicks(true); renderQuotesAll(); }); loadBriefing().then(() => { renderNews(); R('top', 'intel'); }); } });
   start();

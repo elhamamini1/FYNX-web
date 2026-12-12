@@ -418,5 +418,5 @@
   T.PANELS.optlab = ['OPTLAB', 'Options pricing lab', 'optlab']; T.PANEL_DESC.optlab = 'Black–Scholes vs neural-net volatility surface, 3-D'; T.LINK_LABEL.optlab = 'Full'; T.RENDER.optlab = renderPanel;
   if (PG) { for (const n of ['optlab', 'ivsurf', 'bsnn']) { T.premium?.(n, 'ai', 'Options pricing lab', ['optlab']); PG.add(n, 'Options pricing lab', renderPage); } T.PAGE_NAMES.push('OPTLAB', 'IVSURF', 'BSNN'); }
   const grp = T.EXTRA_GROUPS.find(g => g[0] === 'AI lab'); if (grp) grp[1].push('optlab'); else T.EXTRA_GROUPS.push(['AI lab', ['optlab']]);
-  T.OptLab = {black, implied, prepare, fitModels, score, analyse};
+  T.OptLab = {black, implied, prepare, fitModels, score, analyse, ivColor};
 });

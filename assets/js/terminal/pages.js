@@ -204,6 +204,12 @@ window.FynxTerminalPages = T => {
   PAGES.help = host => {
     setHead('HELP', 'Commands, keys and desks', 'Type in the command bar, press / to jump there');
     const s1 = section('Commands');
+    if (PAGES.monitor) kv(s1, [
+      ['MONITOR · MONITOR NVDA', 'Linked chart wall, market breadth, benchmark comparison, news and rates'],
+      ['ROTATION · MATRIX', 'Replay relative strength or compare correlations on shared dates'],
+      ['SURFACES SPY', 'Explore implied volatility by strike and expiration'],
+      ['MORNING · TRANSCRIPTS', 'Download a market briefing or compare earnings call excerpts']
+    ]);
     kv(s1, [['NVDA · SAP.DE · 7203.T · EURUSD · BTC', 'Load every box for that market (any listed market worldwide)'], ['FIND toyota', 'Search stocks, funds, currencies, coins, indices and futures worldwide; new listings are scanned daily'], ['EDIT', 'Design your terminal: move, remove, swap and add panels or market cards'], ['SETTINGS', 'Market Data Display: live tick highlighting on or off, duration, intensity and style'], ['BUILD', 'Open FYNX Builder: private tools, sandboxed preview, then add one to this terminal'], ['CTRY JP · STATE TX · WORLD', 'Country and US state terminal pages; the live globe'], ['CHART TSLA', 'Candles, volume, compare markets, trend lines, levels and measure'], ['PORT', 'Portfolio analytics: value, P/L, volatility, beta, VaR, diversification'], ['LISTINGS', 'Stocks and ETFs listed in the last 30 days'], ['DES NVDA', 'Full security page: chart, stats, news, financials, options'], ['DESK STOCKS', 'Switch desk (or just type STOCKS, FOREX, BONDS…)'], ['NEWS · NEWS ENERGY · N fed', 'News pages: all, a desk, or a search'], ['FA MSFT', 'Full SEC financials'], ['OPT SPY', 'Options: chain, IV, expected move, max pain'], ['CB FED · CB ECB', 'Central bank page'], ['CURVE UK', 'Yield curve'], ['CORR 30', 'FX correlation window'], ['CALC EURUSD', 'Calculators'], ['GO MACRO · GO EDGE · GO CAL', 'Open any terminal page'], ['Esc', 'Back one page / close a detail'], ['/', 'Jump to the command bar']]);
     const s2 = section('Function keys');
     kv(s2, T.KEYS.map(([k, l, p]) => [k, `${l}${['F5', 'F11', 'F12'].includes(k) ? ' (click; the key keeps its browser use)' : ''}`]));
@@ -487,6 +493,7 @@ window.FynxTerminalPages = T => {
   };
 
   PAGES.mkts = host => {
+    if (PAGES.monitor) host.append(chips([go('Market monitor','monitor'),go('Rotation','rotation'),go('Correlation','matrix'),go('Morning briefing','morning')]));
     setHead('MKTS', 'Market board', S.mk ? `${Object.keys(S.mk.quotes).length} markets · ${S.mk.source} · ${hhmm(S.mk.generatedAt)}` : 'Loading…');
     const bar = el('form', 'pg-search'); const input = el('input'); input.type = 'search'; input.placeholder = 'Filter by name or symbol…'; input.setAttribute('aria-label', 'Filter markets'); bar.append(input); host.append(bar);
     const box = el('div'); host.append(box);
