@@ -1,9 +1,30 @@
-/* FYNX Terminal · iPhone layout helper.
- * On phones (≤760px) the header keeps only the essentials: brand, market status, bell and a menu button.
- * Plan, feeds, Tour, Build, Edit and Exit move into a menu sheet (the same buttons, so every handler still works),
- * and move back to their original places when the screen gets wider. Desktop is untouched. */
-(() => {
+/* Terminal navigation. iPhone gets the full-screen menu in either orientation.
+ * Other devices retain the width-based sheet and desktop controls. */
+(async () => {
   'use strict';
+  // Width alone would include small computer windows, Android and split-view iPad.
+  // Keep the regular phone UI as the fallback if either iPhone asset fails.
+  if (/\biPhone\b/i.test(navigator.userAgent) && window.top === window && window.HTMLDialogElement?.prototype.showModal) {
+    const styles = document.createElement('link');
+    styles.rel = 'stylesheet';
+    styles.href = '/assets/css/terminal-iphone.css?v=20261212-terminal-iphone-1';
+    const loaded = new Promise((resolve, reject) => { styles.onload = resolve; styles.onerror = reject; });
+    // The application runs the registered plugins after all deferred scripts
+    // have loaded. The menu needs the live buttons those plugins create.
+    const ready = new Promise(resolve => (window.FynxTerminalPlugins ||= []).push(resolve));
+    document.head.append(styles);
+    try {
+      const [phone, , terminal] = await Promise.all([import('/assets/js/terminal/iphone.js?v=20261212-terminal-iphone-1'), loaded, ready]);
+      phone.mount();
+      // Repaint any charts already drawn while the module was loading.
+      terminal.R('focus', 'nperf', 'dsect');
+      return;
+    } catch (error) {
+      styles.remove();
+      console.warn('Terminal is using the standard phone layout.', error);
+    }
+  }
+
   const top = document.querySelector('header.fx-top'); if (!top) return;
   const mq = matchMedia('(max-width:760px)');
   const MOVE = ['fx-plan', 'fx-live', 'fx-tour-btn', 'fx-build', 'fx-edit', 'fx-classic'];
