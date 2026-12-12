@@ -12,6 +12,25 @@ let fail = 0; const ok = (c, m) => { if (!c || process.env.VERBOSE) console.log(
 const F = T.FactorLoop;
 ok(pages.factorloop && pages.rdagent && T.RENDER.factorloop && T.PAGE_NAMES.includes('FACTORLOOP'), 'FACTORLOOP page, aliases and panel registered');
 ok(Math.abs(F.spearman([1, 2, 3, 4], [10, 20, 30, 40]) - 1) < 1e-12 && Math.abs(F.spearman([1, 2, 3, 4], [4, 3, 2, 1]) + 1) < 1e-12 && JSON.stringify(F.rank([3, 1, 3, 2])) === JSON.stringify([2.5, 0, 2.5, 1]), 'Spearman and tied ranks');
+const dayAt = i => new Date(Date.UTC(2025,0,1+i*21)).toISOString().slice(0,10);
+const validationSample = Array.from({length:20}, (_,i) => ({from:dayAt(i),through:dayAt(i+1),ic:i<14?-0.2:0.4,spread:i<14?-0.01:0.04}));
+const reversed = [...validationSample].reverse(), comparison = F.recentValidationWindows(reversed);
+ok(comparison.status === 'ready' && reversed[0] === validationSample[19] && comparison.previous.from === dayAt(8) &&
+  comparison.previous.through === dayAt(14) && comparison.recent.from === dayAt(14) && comparison.recent.through === dayAt(20) &&
+  comparison.previous.size === 6 && comparison.recent.size === 6 &&
+  comparison.previous.positiveIC === 0 && comparison.recent.positiveIC === 6 &&
+  comparison.previous.positiveSpread === 0 && comparison.recent.positiveSpread === 6 &&
+  Math.abs(comparison.recent.meanIC - 0.4) < 1e-9 && Math.abs(comparison.previous.meanSpread + 0.01) < 1e-9,
+  'latest chronological six windows vs the prior six without mutating the input');
+const zeroRecency = F.recentValidationWindows(validationSample.map(w => ({...w,ic:0,spread:0})));
+ok(zeroRecency.status === 'ready' && zeroRecency.recent.meanIC === 0 && zeroRecency.recent.meanSpread === 0 &&
+  zeroRecency.recent.positiveIC === 0 && zeroRecency.recent.positiveSpread === 0, 'zero is usable, not positive or missing');
+const invalidRecency = F.recentValidationWindows([...validationSample.slice(0,10), {...validationSample[10],from:'2025-02-30'},
+  {...validationSample[11],ic:1.5}, {...validationSample[12],spread:NaN}]);
+ok(invalidRecency.status === 'insufficient' && invalidRecency.omitted === 3 && !invalidRecency.recent, 'bad dates and nonfinite metrics are excluded');
+ok(F.recentValidationWindows([...validationSample.slice(0,19), {...validationSample[18]}]).status === 'overlapping' &&
+  F.recentValidationWindows([...validationSample.slice(0,19), {...validationSample[19],from:dayAt(18)}]).status === 'overlapping',
+  'overlapping and duplicate windows are not presented as separate');
 // 40 stocks: each has a slow-moving expected return (AR(1)), so past 126-day returns predict the next month
 const N = 40, Tn = 1300, prices = [], dates = [];
 for (let t = 0; t < Tn; t++) dates.push(new Date(Date.UTC(2021, 0, 1) + t * 86400000).toISOString().slice(0, 10));
