@@ -1047,7 +1047,7 @@ test('Journal contrasts the newest two complete groups without borrowing older o
  input.splice(19,0,{pl:'1e-9999',date:'bad',currency:'EUR'});
  const r=run('analytics',{},input);
  assert.equal(r.excludedTrades,1);
- assert.deepEqual(r.journalTradeWindows,{status:'ready',size:20,
+ assert.deepEqual(r.journalTradeWindows,{status:'ready',size:20,verification:'latest40-recorded-dates-v2',
   previous:{start:'2025-01-02',end:'2025-01-21',wins:10,losses:10,breakEven:0,netPL:10},
   latest:{start:'2025-01-22',end:'2025-02-10',wins:10,losses:0,breakEven:10,netPL:30}});
 });
