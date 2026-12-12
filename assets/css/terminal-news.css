@@ -151,3 +151,8 @@ html body[data-fynx-terminal] .fn-terminal-sources > .fn-source-note { margin-bl
   html body[data-fynx-terminal] .fn-lead-image img { max-height: 270px; }
   html body[data-fynx-terminal] .fn-lead-image figcaption { font-size: 10px; }
 }
+/* Reserve the title above the tabs until the shared News fragment mounts. */
+html body[data-fynx-terminal] .fn-news-page:has(.fn-app .fn-heading) > .news-mode-toggle {margin-block-start:127px}
+@media (max-width:760px) {
+  html body[data-fynx-terminal] .fn-news-page:has(.fn-app .fn-heading) > .news-mode-toggle {margin-block-start:144px}
+}

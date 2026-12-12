@@ -15,7 +15,7 @@ function sources(dist) {
   if (fs.existsSync(sitemap)) {
     for (const [, loc] of fs.readFileSync(sitemap, 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)) {
       const url = new URL(loc);
-      if (url.origin === CONFIG.site && /^\/(?:learn\/|tools\/|resources\/|news\/(?:markets|finance|economics|technology|energy|world|industries|politics)$|video$|contact$|risk-disclosure$|accessibility$|terminal$|pro$|products$|about$|support$|privacy$|terms$|data-sources$|markets(?:\/|$)|explore$|directory$|businessweek$|opinion$)/.test(url.pathname)) configured.add(url.pathname);
+      if (url.origin === CONFIG.site && /^\/(?:learn\/|tools\/|resources\/|news\/(?:markets|finance|economics|technology|energy|world|industries|politics)$|video$|audio$|contact$|risk-disclosure$|accessibility$|terminal$|pro$|products$|about$|support$|privacy$|terms$|data-sources$|markets(?:\/|$)|explore$|directory$|businessweek$|opinion$)/.test(url.pathname)) configured.add(url.pathname);
     }
   }
   const pages = [...configured].map(route => ({route, kind:'page', file:routeFile(dist, route)}));

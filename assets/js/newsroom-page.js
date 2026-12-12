@@ -58,7 +58,7 @@
     return (valid.every(item=>item.schemaVersion===2)?valid:valid.sort((a, b) => (a.rank||1000)-(b.rank||1000) || (b.priorityScore||0)-(a.priorityScore||0) || Date.parse(b.publishedAt) - Date.parse(a.publishedAt))).slice(0, 60);
   }
   function imageFor(item) {
-    if(Object.prototype.hasOwnProperty.call(item,'imageUrl'))return window.FYNXNewsroomMedia?.canonicalFigure(item,{className:'newsroom-story-image'})||null;
+    if(Object.prototype.hasOwnProperty.call(item,'imageUrl'))return window.FYNXNewsroomMedia?.canonicalFigure(item,{className:'newsroom-story-image',loading:'eager'})||null;
     const metadata = item.image;
     if (!metadata || typeof metadata !== 'object') return null;
     const url = safeURL(metadata.url), credit = plain(metadata.credit, 200), license = plain(metadata.license, 160);
@@ -68,7 +68,7 @@
     const image = node('img');
     image.src = url;
     image.alt = plain(metadata.alt, 300);
-    image.loading = 'lazy';
+    image.loading = 'eager'; image.fetchPriority = 'high';
     image.decoding = 'async';
     image.referrerPolicy = 'no-referrer';
     image.addEventListener('error', () => { const fallback = contextFigure(); if (fallback) figure.replaceWith(fallback); else figure.remove(); }, { once: true });
@@ -247,7 +247,7 @@
     // Never leave the desk empty: widen to the past week, then use the Global edition's desk.
     if (!rows.length) { const week = normalized(result.items, 168); if (week.length) { rows = week; windowHours = 168; widenNote = 'No reports in the past 24 hours for this edition — showing the latest from the past 7 days.'; } }
     if (!rows.length) { const month = normalized(result.items, 720, '*'); if (month.length) { rows = month; windowHours = 720; windowEdition = '*'; widenNote = 'Showing the latest available reports for this desk, newest first.'; } }
-    if (!rows.length && requestedEdition !== 'global') {
+    if (!rows.length && requestedEdition !== 'global' && !result.checkedRelated) {
       // The market-data module may not have loaded (or its method may throw
       // synchronously). Failure of the optional Global fallback must not leave
       // Refresh disabled or the reporting area stuck in aria-busy state.

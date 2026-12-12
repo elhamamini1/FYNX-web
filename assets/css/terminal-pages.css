@@ -176,11 +176,11 @@ html body[data-fynx-terminal][data-terminal-page=calendar] .terminal-calendar-ra
 html body[data-fynx-terminal][data-terminal-page=calendar] .terminal-calendar-rail .hub-directory-links span { font-size: 11px; line-height: 1.55; color: var(--terminal-muted); }
 
 /* Membership: contiguous tier cards and a comparison derived from those tiers. */
-html body[data-fynx-terminal][data-terminal-page=pro] .pro-hero { padding: 8px 0 27px; gap: 44px; }
-html body[data-fynx-terminal][data-terminal-page=pro] .pro-hero h1 { font-size: 46px; margin: 11px 0 17px; max-width: 580px; }
-html body[data-fynx-terminal][data-terminal-page=pro] .pro-hero .intro { font-size: 13px; line-height: 1.6; }
-html body[data-fynx-terminal][data-terminal-page=pro] .membership { padding: 20px; }
-html body[data-fynx-terminal][data-terminal-page=pro] .membership h2 { font-size: 25px; }
+html body[data-fynx-terminal]:is([data-terminal-page=pro],:has(> .pro-nav)) .pro-hero { padding: 8px 0 27px; gap: 44px; }
+html body[data-fynx-terminal]:is([data-terminal-page=pro],:has(> .pro-nav)) .pro-hero h1 { font-size: 46px; margin: 11px 0 17px; max-width: 580px; }
+html body[data-fynx-terminal]:is([data-terminal-page=pro],:has(> .pro-nav)) .pro-hero .intro { font-size: 13px; line-height: 1.6; }
+html body[data-fynx-terminal]:is([data-terminal-page=pro],:has(> .pro-nav)) .membership { padding: 20px; }
+html body[data-fynx-terminal]:is([data-terminal-page=pro],:has(> .pro-nav)) .membership h2 { font-size: 25px; }
 html body[data-fynx-terminal][data-terminal-page=pro] .section-heading { margin: 24px 0 18px; }
 html body[data-fynx-terminal][data-terminal-page=pro] .section-heading h2 { font-size: 30px; }
 html body[data-fynx-terminal][data-terminal-page=pro] .plan { padding: 20px; }
@@ -262,7 +262,7 @@ html body[data-fynx-terminal][data-terminal-page=landing] .fw-tool { min-height:
   html body[data-fynx-terminal][data-terminal-page=profile] #editProfileBtn { grid-column: 1 / -1; grid-row: 5; justify-self: start; margin-top: 14px; min-height: 40px; }
   html body[data-fynx-terminal][data-terminal-page=profile] .profile-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   html body[data-fynx-terminal][data-terminal-page=profile] .profile-stat-item { border-right: 0; padding: 12px 4px; }
-  html body[data-fynx-terminal][data-terminal-page=pro] .pro-hero h1 { font-size: 36px; }
+  html body[data-fynx-terminal]:is([data-terminal-page=pro],:has(> .pro-nav)) .pro-hero h1 { font-size: 36px; }
   html body[data-fynx-terminal][data-terminal-page=pro] .products { grid-template-columns: minmax(0, 1fr); }
   html body[data-fynx-terminal][data-terminal-page=landing] .hero { gap: 28px; padding-block: 28px !important; }
   html body[data-fynx-terminal][data-terminal-page=landing] .hero h1 { font-size: 38px !important; }

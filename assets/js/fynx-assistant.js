@@ -64,23 +64,27 @@
   }
   const MARKET_FNS = ['/fn/market.js', 'https://fynxfinanceworld.vercel.app/fn/market.js'];
   let marketFn = null;
-  async function market(params) {
+  function requestSignal(signal,ms) {
+    const timeout = window.AbortSignal?.timeout?.(ms);
+    return signal && timeout && window.AbortSignal.any ? window.AbortSignal.any([signal,timeout]) : signal || timeout;
+  }
+  async function market(params, signal) {
     const qs = '?' + new URLSearchParams(params), order = marketFn ? [marketFn, ...MARKET_FNS.filter(u => u !== marketFn)] : MARKET_FNS;
     let last;
     for (const base of order) {
       try {
-        const r = await fetch(base + qs, {signal: AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined, credentials: 'omit', headers: {Accept: 'application/json'}});
+        const r = await fetch(base + qs, {signal: requestSignal(signal,4300), credentials: 'omit', headers: {Accept: 'application/json'}});
         if (!/json/.test(r.headers.get('content-type') || '')) throw new Error('not here');
         const d = await r.json(); marketFn = base;
         if (!r.ok) throw Object.assign(new Error(d?.error || 'HTTP ' + r.status), {final: true});
         return d;
-      } catch (e) { last = e; if (e.final) throw e; }
+      } catch (e) { last = e; if (signal?.aborted || e.final) throw e; }
     }
     throw last;
   }
-  async function resolveByName(term) {
+  async function resolveByName(term,signal) {
     if (!term || term.length < 2 || term.length > 40) return null;
-    const d = await market({op: 'search', q: term}).catch(() => null);
+    const d = await market({op: 'search', q: term},signal).catch(() => null);
     const q = (d?.quotes || []).find(x => /^(EQUITY|ETF|INDEX|CRYPTOCURRENCY|FUTURE|CURRENCY|MUTUALFUND)$/.test(x.type || '')) || d?.quotes?.[0];
     return q ? {symbol: q.symbol, name: q.name || q.symbol} : null;
   }
@@ -122,7 +126,7 @@
   /* ------------------------------------------------------------------ data from FYNX pages */
   async function headlines(filterRe, limit = 4) {
     if (!window.FYNXMarketIntelligenceData) {
-      await Promise.all([loadScript('/assets/js/market-intelligence-data.js?v=20261211-polish-1'), loadScript('/assets/js/news-reader-links.js?v=20261206-clean-urls-1')]);
+      await Promise.all([loadScript('/assets/js/market-intelligence-data.js?v=20261212-quality-1'), loadScript('/assets/js/news-reader-links.js?v=20261206-clean-urls-1')]);
     }
     const D = window.FYNXMarketIntelligenceData; if (!D) return [];
     const edition = window.FynxEdition?.get?.() || 'us';
@@ -137,7 +141,7 @@
     return window.FynxCalendar?.load ? await window.FynxCalendar.load().catch(() => null) : null;
   }
   async function videos(filterRe, limit = 2) {
-    if (!window.FynxTV) { await loadScript('/assets/js/fynx-tv.js?v=20261212-international-1'); }
+    if (!window.FynxTV) { await loadScript('/assets/js/fynx-tv.js?v=20261212-quality-1'); }
     const tv = window.FynxTV; if (!tv) return [];
     const d = tv.cached('videos') || await tv.load('videos');
     return (d?.items || []).filter(v => !filterRe || filterRe.test(v.title)).slice(0, limit);
@@ -147,18 +151,22 @@
   const section = (title, body) => '<section class="fr-panel"><h3 class="fr-title">' + esc(title) + '</h3>' + body + '</section>';
   const linkRow = (href, title, sub) => '<a class="fr-row fr-head" href="' + esc(href) + '"><span>' + esc(title) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span></a>';
   function fmtPrice(sym, v) { const d = /=X$/.test(sym) ? (v < 20 ? 4 : 2) : v >= 1000 ? 2 : v < 1 ? 4 : 2; return v.toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d}) + (sym === '^TNX' ? '%' : ''); }
+  function usable(q,symbol) {
+    const age=Date.now()-Date.parse(q?.asOf || q?.time);
+    return q?.symbol===symbol && num(q.price) && q.price>0 && age>=-300000 && age<4*86400000;
+  }
   function quoteRows(quotes, wanted) {
     return wanted.map(w => {
-      const q = quotes[w.symbol]; if (!q || !num(q.price)) return '';
+      const q = quotes[w.symbol]; if (!usable(q,w.symbol)) return '';
       const ch = q.changePercent, cls = num(ch) ? (ch >= 0 ? 'fr-pos' : 'fr-neg') : '';
       const at = Date.parse(q.asOf || q.time || '');
-      return '<a class="fr-row fr-quote" href="/terminal?sym=' + encodeURIComponent(w.symbol) + '"><span class="fr-name">' + esc(w.name !== w.symbol ? w.name : q.name || w.symbol) + '<small>' + esc(w.symbol) + (q.currency ? ' · ' + esc(q.currency) : '') + (Number.isFinite(at) ? ' · ' + esc(new Date(at).toLocaleString([], {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'})) : '') + '</small></span><span class="fr-px">' + esc(fmtPrice(w.symbol, q.price)) + '</span><span class="fr-ch ' + cls + '">' + (num(ch) ? (ch >= 0 ? '+' : '') + ch.toFixed(2) + '%' : '—') + '</span></a>';
+      return '<a class="fr-row fr-quote" href="/terminal?sym=' + encodeURIComponent(w.symbol) + '"><span class="fr-name">' + esc(w.name !== w.symbol ? w.name : q.name || w.symbol) + '<small>' + esc(w.symbol) + (q.currency ? ' · ' + esc(q.currency) : '') + (Number.isFinite(at) ? ' · ' + esc(new Date(at).toLocaleString([], {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName:'short'})) : '') + '</small></span><span class="fr-px">' + esc(fmtPrice(w.symbol, q.price)) + '</span><span class="fr-ch ' + cls + '">' + (num(ch) ? (ch >= 0 ? '+' : '') + ch.toFixed(2) + '%' : '—') + '</span></a>';
     }).join('');
   }
   const pageRows = pages => pages.map(p => linkRow(p.url, p.title, p.category)).join('');
   const newsRows = items => items.map(i => linkRow(briefHref(i), i.title, (i.source || '') + (Number.isFinite(Date.parse(i.publishedAt)) ? ' · ' + new Date(i.publishedAt).toLocaleString([], {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) : ''))).join('');
   const videoRows = list => list.filter(v => /^[\w-]{11}$/.test(v.id)).map(v => '<a class="fr-row fr-video" href="/video?v=' + esc(v.id) + '"><span class="fr-thumb"><img src="https://i.ytimg.com/vi/' + esc(v.id) + '/mqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"></span><span>' + esc(v.title) + '<small>' + esc(v.show || v.publisher) + '</small></span></a>').join('');
-  const eventRows = list => list.map(e => '<a class="fr-row fr-event' + (e.impact === 'high' ? ' is-high' : '') + '" href="/tools/economic-calendar' + (/^[a-f0-9]{64}$/.test(String(e.stableEventID || '')) ? '?event=' + e.stableEventID : '') + '"><span class="fr-when">' + esc(new Date(e.time).toLocaleString([], {weekday: 'short', hour: 'numeric', minute: '2-digit'})) + '</span><span class="fr-what"><b>' + esc(e.currency) + '</b> ' + esc(e.title) + (e.forecast || e.previous ? '<small>' + (e.forecast ? 'Forecast ' + esc(e.forecast) : '') + (e.forecast && e.previous ? ' · ' : '') + (e.previous ? 'Previous ' + esc(e.previous) : '') + '</small>' : '') + '</span></a>').join('');
+  const eventRows = list => list.map(e => '<a class="fr-row fr-event' + (e.impact === 'high' ? ' is-high' : '') + '" href="/tools/economic-calendar' + (/^[a-f0-9]{64}$/.test(String(e.stableEventID || '')) ? '?event=' + e.stableEventID : '') + '"><span class="fr-when">' + esc(new Date(e.time).toLocaleString([], {month:'short', day:'numeric', weekday:'short', hour: 'numeric', minute: '2-digit', timeZoneName:'short'})) + '</span><span class="fr-what"><b>' + esc(e.currency) + '</b> ' + esc(e.title) + (e.forecast || e.previous ? '<small>' + (e.forecast ? 'Forecast ' + esc(e.forecast) : '') + (e.forecast && e.previous ? ' · ' : '') + (e.previous ? 'Previous ' + esc(e.previous) : '') + '</small>' : '') + '</span></a>').join('');
 
   /* ------------------------------------------------------------------ answering */
   const ADVICE = /\b(should i|shall i|do you recommend|recommend(ed)?|is it (a )?good (time|idea|investment)|worth (buying|selling|it)|buy or sell|sell or (buy|hold)|good (buy|investment)|will (it|.+) (go up|go down|rise|fall|crash|moon)|predict(ion)?|price target|which (stock|coin|crypto) (to|should)|what (should|to) (i )?(buy|invest)|financial advice|all in)\b/;
@@ -168,9 +176,14 @@
   const PRICE = /\b(price|prices|quote|trading at|how much|worth|value|chart|doing|performance|up or down|today|stock|shares|rate)\b/;
   const GREET = /^(hi|hello|hey|yo|good (morning|afternoon|evening)|thanks|thank you|thx)\b/;
 
-  async function answerLocal(text) {
+  async function answerLocal(text,signal) {
     const t = norm(text), out = {text: '', blocks: [], chips: [], kind: 'pages', ctx: {}};
     if (!t) return out;
+    if (/\b(where|find|open|show me)\b.*\bposition[- ]siz(e|ing)\b/.test(t)) {
+      out.text='Open Position Size under Calculators. Enter the account balance, your risk and the stop distance.';
+      out.blocks.push(section('Calculators',linkRow('/tools/position-size','Position Size Calculator','Open calculator')));
+      return out;
+    }
     if (GREET.test(t) && t.split(' ').length <= 4) {
       out.text = /thank/.test(t) ? 'You’re welcome. Ask me anything else about FYNX or the markets.' : 'Hi! I can find any page on FYNX, show the latest price and FYNX headlines for a market, look up the economic calendar, or explain a trading term.';
       out.chips = ['Gold price and news', 'When is the next CPI?', 'Is the forex market open?', 'Where is the position size calculator?'];
@@ -187,12 +200,12 @@
     // 1. Markets: price + FYNX headlines + FYNX TV + related FYNX pages.
     if (!markets.length && (PRICE.test(t) || advice) && !CAL.test(t) && !HOURS.test(t)) {
       const term = words(text).filter(w => !/^(price|prices|quote|stock|stocks|shares|chart|today|doing|how|much|worth|value|trading|buy|sell|hold|should|good|time|invest|investment|rate|performance|up|down)$/.test(w)).join(' ');
-      const found = await resolveByName(term);
+      const found = await resolveByName(term,signal);
       if (found) markets = [found];
     }
     if (markets.length) {
       const [d, coverage, library] = await Promise.all([
-        market({op: 'quotes', symbols: markets.map(m => m.symbol).join(',')}).catch(() => null),
+        market({op: 'quotes', symbols: markets.map(m => m.symbol).join(',')},signal).catch(() => null),
         headlines(null, Infinity).catch(() => []), videos(null, Infinity).catch(() => []), knowledge()
       ]);
       const rows = d ? quoteRows(d.quotes || {}, markets) : '';
@@ -202,11 +215,12 @@
       const news = re ? coverage.filter(item => re.test(item.title)).slice(0, 4) : [];
       const vids = re ? library.filter(item => re.test(item.title)).slice(0, 2) : [];
       out.kind = 'market';
-      out.ctx.quotes = markets.map(m => { const q = d?.quotes?.[m.symbol]; return q && num(q.price) ? {name: m.name !== m.symbol ? m.name : q.name || m.symbol, price: q.price, changePct: q.changePercent, time: q.asOf || q.time || ''} : null; }).filter(Boolean);
+      out.ctx.quotes = markets.map(m => { const q = d?.quotes?.[m.symbol]; return usable(q,m.symbol) ? {name: m.name !== m.symbol ? m.name : q.name || m.symbol, price: q.price, changePct: q.changePercent, time: q.asOf || q.time || ''} : null; }).filter(Boolean);
       out.ctx.headlines = news.map(i => ({title: i.title, source: i.source, time: i.publishedAt}));
-      out.text = (rows ? 'Here’s the latest on ' + label + '.' : 'Here’s what FYNX has on ' + label + '. The live quote is refreshing; open it in FYNX Terminal for the full chart.');
-      if (rows) out.blocks.push(section('Price', rows + '<p class="fr-note">Delayed public quote. Select it to open the full chart in FYNX Terminal.</p>'));
-      out.blocks.push(section('FYNX headlines', news.length ? newsRows(news) : '<p class="fr-wait">No FYNX headlines mention ' + esc(label) + ' in the past 24 hours.</p>'));
+      out.text = (rows ? 'Here’s the latest on ' + label + '.' : 'Here’s what FYNX has on ' + label + '. A recent, dated quote is unavailable.');
+      if (!rows) out.retry=text;
+      if (rows) out.blocks.push(section('Price', rows + '<p class="fr-note">Yahoo Finance · Delayed quote. ' + (markets.some(m=>m.symbol==='GC=F')?'GC=F is gold futures. ':'') + 'Select it to open the full chart in FYNX Terminal.</p>'));
+      out.blocks.push(section('FYNX headlines', news.length ? newsRows(news) : '<p class="fr-wait">No matching headlines were available from the loaded feed.</p>'));
       if (vids.length) out.blocks.push(section('On FYNX TV', videoRows(vids)));
       const pages = searchPages(markets.map(m => m.name).join(' '), 3);
       if (pages.length) out.blocks.push(section('Related on FYNX', pageRows(pages)));
@@ -224,16 +238,17 @@
     // 3. Economic calendar.
     else if (CAL.test(t)) {
       const cal = await calendar(), now = Date.now();
-      const list = (cal?.list || []).filter(e => e.currency !== 'All');
+      const list = (cal?.list || []).filter(e => e.currency !== 'All' && Number.isFinite(Date.parse(e.time))).sort((a,b)=>Date.parse(a.time)-Date.parse(b.time));
       const kw = (t.match(/\b(cpi|ppi|pce|nfp|non[- ]?farm|payrolls?|fomc|gdp|pmi|retail sales|unemployment|rate decision|interest rate|jobless claims|consumer sentiment)\b/) || [])[1];
-      const kre = kw && new RegExp({nfp: 'non-farm', 'non farm': 'non-farm', payroll: 'non-farm', payrolls: 'non-farm', fomc: 'fomc|federal funds|fed', 'rate decision': 'rate|fomc', unemployment: 'unemployment'}[kw.replace('-', ' ')] || kw, 'i');
+      const kre = kw && new RegExp({cpi:'\\bcpi\\b|consumer price index',nfp: 'non-farm', 'non farm': 'non-farm', payroll: 'non-farm', payrolls: 'non-farm', fomc: 'fomc|federal funds|fed', 'rate decision': 'rate|fomc', unemployment: 'unemployment'}[kw.replace('-', ' ')] || kw, 'i');
       const ccy = (String(text).toUpperCase().match(new RegExp('\\b(' + CCY + ')\\b')) || [])[1];
       let pick = list.filter(e => (!kre || kre.test(e.title)) && (!ccy || e.currency === ccy));
       const upcoming = pick.filter(e => Date.parse(e.time) > now), past = pick.filter(e => Date.parse(e.time) <= now).reverse();
-      const show = (kre ? [...upcoming.slice(0, 3), ...past.slice(0, 2)] : upcoming.filter(e => e.impact === 'high').slice(0, 6));
+      const show = (kre ? [...upcoming.slice(0, 3), ...(/\bnext\b/.test(t) ? [] : past.slice(0, 2))] : upcoming.filter(e => e.impact === 'high').slice(0, 6));
       out.kind = 'calendar';
       out.ctx.events = show.map(e => ({title: e.title, currency: e.currency, time: e.time, forecast: e.forecast, previous: e.previous}));
-      out.text = !cal ? 'The economic calendar is loading. Open the calendar for every release this week.' : show.length ? (kre ? 'Here’s ' + kw.toUpperCase() + ' on the FYNX economic calendar' + (ccy ? ' for ' + ccy : '') + '.' : 'Here are the next high-impact releases on the FYNX economic calendar.') : 'No matching release is on this week’s calendar. Next week’s schedule appears as soon as it is published.';
+      if (!cal) out.retry=text;
+      out.text = !cal ? 'I couldn’t load the economic calendar. Check the schedule directly or retry.' : show.length ? (kre ? 'Here’s ' + kw.toUpperCase() + ' on the FYNX economic calendar' + (ccy ? ' for ' + ccy : '') + '.' : 'Here are the next high-impact releases on the FYNX economic calendar.') : 'No matching upcoming release appears in the available schedule.';
       if (show.length) out.blocks.push(section('Economic calendar', eventRows(show) + '<p class="fr-note">Times are in your time zone. Select a release for its details.</p>'));
       out.blocks.push(section('On FYNX', pageRows([{url: '/calendar', title: 'Economic calendar', category: 'Every release this week'}, {url: '/tools/calendar-alerts', title: 'Event reminder planner', category: 'Set reminders before releases'}])));
       out.chips = ['Gold price and news', 'Is the forex market open?', 'What is NFP?'];
@@ -241,7 +256,7 @@
     // 3. Market hours and sessions.
     else if (HOURS.test(t)) {
       const S = [['Sydney', 'Australia/Sydney', 7, 16], ['Tokyo', 'Asia/Tokyo', 9, 18], ['London', 'Europe/London', 8, 17], ['New York', 'America/New_York', 8, 17]];
-      const loc = z => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone: z, weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23'}).formatToParts(new Date()).map(x => [x.type, x.value])); return {day: p.weekday, m: +p.hour * 60 + +p.minute}; };
+      const loc = z => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone: z, month:'short', day:'numeric', weekday:'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23'}).formatToParts(new Date()).map(x => [x.type, x.value])); return {day: p.weekday, m: +p.hour * 60 + +p.minute}; };
       const nyse = loc('America/New_York');
       const rows = S.map(s => { const l = loc(s[1]), open = !['Sat', 'Sun'].includes(l.day) && l.m >= s[2] * 60 && l.m < s[3] * 60; return '<div class="fr-row fr-session' + (open ? ' is-open' : '') + '"><span class="fr-dot"></span><span class="fr-name">' + esc(s[0]) + ' forex session<small>' + String(Math.floor(l.m / 60)).padStart(2, '0') + ':' + String(l.m % 60).padStart(2, '0') + ' local</small></span><span class="fr-state">' + (open ? 'In window' : 'Outside window') + '</span></div>'; }).join('');
       const weekday = !['Sat', 'Sun'].includes(nyse.day) || (nyse.day === 'Sun' && nyse.m >= 17 * 60);
@@ -302,8 +317,8 @@
     }
     return aiProbe;
   }
-  async function askAI(question, ctx, history) {
-    const ctl = typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(25000) : undefined;
+  async function askAI(question, ctx, history,signal) {
+    const ctl = requestSignal(signal,25000);
     const r = await fetch(AI_URL, {method: 'POST', credentials: 'omit', headers: {'Content-Type': 'application/json'}, signal: ctl,
       body: JSON.stringify({question, history, context: {...(ctx || {}), page: document.title.replace(/\s*\|.*$/, '')}})});
     if (r.status === 503) { aiState = false; retryAiAfter = Date.now() + 60000; try { sessionStorage.removeItem('fynx_ai_enabled'); } catch {} }
@@ -311,12 +326,12 @@
     const d = await r.json().catch(() => null);
     return d?.text ? String(d.text) : null;
   }
-  async function answer(text, history = [], current = () => true) {
-    const local = await answerLocal(text), t = norm(text);
+  async function answer(text, history = [], current = () => true,signal) {
+    const local = await answerLocal(text,signal), t = norm(text);
     const wants = local.kind === 'miss' || EXPLAIN.test(t) || (local.advice && local.kind === 'market');
-    if (!wants || local.kind === 'hours' || !current() || !(await aiEnabled()) || !current()) return local;
-    const ai = await askAI(text, local.ctx, history).catch(() => null);
-    if (!ai) return local;
+    if (!wants || local.retry || local.kind === 'hours' || !current() || !(await aiEnabled()) || !current()) return local;
+    const ai = await askAI(text, local.ctx, history,signal).catch(() => null);
+    if (!ai) return {...local,retry:text,text:local.text+' The AI service did not respond.'};
     const out = {...local, text: ai, ai: true};
     if (local.kind === 'miss') { out.blocks = []; out.chips = ['Explain it more simply', 'Which FYNX tool helps with this?', 'What are the risks?']; }
     else if (!out.chips?.length) out.chips = ['Explain it more simply', 'What are the risks?'];
@@ -341,8 +356,13 @@
   try { log = JSON.parse(sessionStorage.getItem(KEY) || '[]').slice(-20); } catch {}
   const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(log.slice(-20))); } catch {} };
   let root, body, input, sendButton, openPanel, turn = 0, busy = false;
+  let controller;
   function syncSend() {
-    sendButton.disabled = busy || !input.value.trim();
+    sendButton.disabled = !busy && !input.value.trim();
+    sendButton.setAttribute('aria-label',busy?'Stop response':'Send');
+    sendButton.textContent=busy?'■':'↑';
+    input.style.height='auto';
+    input.style.height=Math.max(44,input.scrollHeight+2)+'px';
   }
   function welcome() {
     const path = location.pathname;
@@ -364,34 +384,41 @@
     const html = m.who === 'you' ? '<div class="fa-msg fa-you">' + esc(m.text) + '</div>'
       : '<div class="fa-msg fa-bot' + (m.ai ? ' fa-ai' : '') + '">' + (m.ai ? '<span class="fa-ai-tag">✦ FYNX AI</span><div class="fa-rich">' + rich(m.text) + '</div><div class="fa-ai-foot"><span>AI answer · check important facts</span><button type="button" class="fa-copy" data-fa-copy>Copy</button></div>' : '<p>' + esc(m.text) + '</p>') + (m.blocks?.length ? '<div class="fr-rail fa-blocks">' + m.blocks.join('') + '</div>' : '') + (m.chips?.length ? '<div class="fa-chips">' + m.chips.map(c => '<button type="button" data-fa-ask="' + esc(c) + '">' + esc(c) + '</button>').join('') + '</div>' : '') + '</div>';
     body.insertAdjacentHTML('beforeend', html);
+    if (m.retry) {
+      const btn=document.createElement('button');
+      btn.type='button'; btn.className='fa-copy';btn.textContent='Try again';btn.dataset.faAsk=m.retry;
+      body.lastElementChild.append(btn);
+    }
   }
   function scrollEnd() { body.scrollTop = body.scrollHeight; }
   async function ask(q) {
     q = String(q || '').trim().slice(0, 500); if (!q || busy) return;
     const request = ++turn;
+    controller=new AbortController();
     busy = true; input.value = ''; syncSend(); body.querySelector('.fa-welcome')?.remove();
     const history = log.slice(-6).map(m => ({role: m.who === 'you' ? 'user' : 'assistant', text: m.text}));
     const you = {who: 'you', text: q}; log.push(you); bubble(you);
     body.insertAdjacentHTML('beforeend', '<div class="fa-msg fa-bot fa-typing" aria-label="Thinking"><i></i><i></i><i></i><span>Checking FYNX data…</span></div>'); scrollEnd();
     let a;
-    try { a = await answer(q, history, () => turn === request); } catch { a = {text: 'Something went wrong while searching FYNX. Please try again.', blocks: [], chips: []}; }
+    try { a = await answer(q, history, () => turn === request,controller.signal); } catch { a = {text: 'Something went wrong while searching FYNX. Please try again.',retry:q, blocks: [], chips: []}; }
     if (turn !== request) return;
+    const following = body.scrollHeight - body.scrollTop - body.clientHeight < 36;
     body.querySelector('.fa-typing')?.remove();
     const bot = {who: 'bot', ...a}; log.push(bot); bubble(bot); save();
     const reply = body.lastElementChild;
-    if (reply && root.classList.contains('is-open')) {
+    if (following && reply && root.classList.contains('is-open')) {
       body.scrollTop += reply.getBoundingClientRect().top - body.getBoundingClientRect().top - 12;
     }
     busy = false; syncSend();
   }
   function build() {
     if (root) return;
-    loadCss('/assets/css/fynx-assistant.css?v=20261211-reader-1');
+    loadCss('/assets/css/fynx-assistant.css?v=20261212-quality-1');
     root = document.createElement('div'); root.className = 'fa-root';
     root.innerHTML = '<button type="button" class="fa-launch" aria-expanded="false" aria-controls="fa-panel"><span aria-hidden="true">✦</span> Ask FYNX</button>'
       + '<dialog id="fa-panel" class="fa-panel" aria-labelledby="fa-title" hidden><div class="fa-head"><div><strong id="fa-title">FYNX Assistant</strong><small>Markets, news and site help</small></div><div class="fa-head-actions"><button type="button" class="fa-new" aria-label="Start a new chat" title="New chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button type="button" class="fa-close" aria-label="Close assistant" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div></div>'
       + '<div class="fa-body" role="log" aria-label="Conversation" aria-live="polite"></div>'
-      + '<form class="fa-form"><label class="fa-sr" for="fa-input">Ask FYNX</label><input id="fa-input" autocomplete="off" maxlength="500" placeholder="Ask about markets, finance or FYNX…" enterkeyhint="send"><button type="submit" aria-label="Send">↑</button></form>'
+      + '<form class="fa-form"><label class="fa-sr" for="fa-input">Ask FYNX</label><textarea rows="1" id="fa-input" autocomplete="off" maxlength="500" placeholder="Ask about markets, finance or FYNX…" enterkeyhint="send"></textarea><button type="submit" aria-label="Send">↑</button></form>'
       + '<p class="fa-foot">For information only. Check AI answers against their sources.</p></dialog>';
     document.body.append(root);
     body = root.querySelector('.fa-body'); input = root.querySelector('#fa-input');
@@ -399,37 +426,85 @@
     const phone = window.matchMedia?.('(max-width:560px)');
     const closeButton = panel.querySelector('.fa-close');
     const viewport = window.visualViewport;
+    let opener, scroll, viewportFrame, modal;
+    const compact = () => !!phone?.matches || /\biPhone\b/i.test(navigator.userAgent);
     function fitViewport() {
-      if (!phone?.matches || !root.classList.contains('is-open') || !viewport) return;
-      panel.style.setProperty('--fa-visible-height', viewport.height + 'px');
-      panel.style.setProperty('--fa-visible-top', viewport.offsetTop + 'px');
+      if (!modal || !panel.open || !viewport) return;
+      for (const [key,value] of Object.entries({top:viewport.offsetTop,left:viewport.offsetLeft,width:viewport.width,height:viewport.height})) {
+        if (Number.isFinite(value)) panel.style.setProperty('--fa-visible-'+key,value+'px');
+      }
+      panel.classList.toggle('fa-short',viewport.height<420);
     }
-    function open() {
+    function scheduleFit() {
+      if (!viewportFrame) viewportFrame=requestAnimationFrame(()=>{viewportFrame=0;fitViewport();});
+    }
+    function release() {
+      for (const name of ['resize','scroll']) viewport?.removeEventListener(name,scheduleFit);
+      window.removeEventListener('resize',scheduleFit);
+      if (viewportFrame) { cancelAnimationFrame(viewportFrame); viewportFrame=0; }
+      if (scroll) {
+        document.documentElement.classList.remove('fa-locked');
+        document.body.style.removeProperty('--fa-offset');
+        window.scrollTo({top:scroll.y,left:scroll.x,behavior:'instant'});
+        scroll=null;
+      }
+      delete panel.dataset.modal;
+      panel.classList.remove('fa-short');
+    }
+    function open(event) {
       if (panel.open) return;
+      opener=event?.currentTarget || launch;
       loadCss('/assets/css/fynx-rail.css?v=20261204-rail-3');
       panel.hidden = false; root.classList.add('is-open'); launch.setAttribute('aria-expanded', 'true');
-      if (!body.childElementCount) { if (log.length) log.forEach(bubble); else welcome(); }
-      if (phone?.matches) {
-        closeButton.autofocus = true; input.autofocus = false; panel.showModal();
+      opener.setAttribute('aria-expanded','true');
+      const first=!body.childElementCount;
+      if (first) { if (log.length) log.forEach(bubble); else welcome(); }
+      modal=compact();
+      closeButton.autofocus=modal; input.autofocus=!modal;
+      if (modal) {
+        panel.dataset.modal='true';
+        scroll={x:window.scrollX,y:window.scrollY};
+        document.body.style.setProperty('--fa-offset',-scroll.y+'px');
+        document.documentElement.classList.add('fa-locked');
+        panel.showModal();
+        for (const name of ['resize','scroll']) viewport?.addEventListener(name,scheduleFit,{passive:true});
+        window.addEventListener('resize',scheduleFit,{passive:true});
+        fitViewport();
       } else {
-        closeButton.autofocus = false; input.autofocus = true; panel.show();
-        input.focus({preventScroll: true});
+        panel.show();
+        input.focus({preventScroll:true});
       }
-      fitViewport(); scrollEnd();
+      syncSend();
+      if (first && log.length) scrollEnd();
     }
     openPanel = open;
     sendButton = root.querySelector('.fa-form button');
     input.addEventListener('input', syncSend); syncSend();
-    viewport?.addEventListener('resize', fitViewport);
-    viewport?.addEventListener('scroll', fitViewport);
+    input.addEventListener('keydown',e=>{
+      if(e.key==='Enter' && !e.shiftKey && !e.isComposing) {e.preventDefault(); if(!busy)ask(input.value);}
+    });
     panel.addEventListener('close', () => {
       if (panel.open) return;
+      release();
       root.classList.remove('is-open'); launch.setAttribute('aria-expanded', 'false'); panel.hidden = true;
-      launch.focus({preventScroll: true});
+      opener.setAttribute('aria-expanded','false');
+      opener.focus({preventScroll:true});
     });
     phone?.addEventListener('change', () => {
-      if (panel.open) { panel.close(); open(); }
+      if (panel.open && compact()!==modal) { panel.close(); release(); open({currentTarget:opener}); }
     });
+    // Dock the launcher in the footer, keeping every directory link clear.
+    function dock() {
+      const foot=document.querySelector('#fynx-footer'), brand=foot?.querySelector('.ff-brand');
+      if(!brand || foot.querySelector('.ff-ask') || !window.IntersectionObserver)return;
+      const inline=launch.cloneNode(true);
+      inline.className='ff-ask'; inline.addEventListener('click',open);
+      const head=document.createElement('div'); head.className='ff-head';
+      brand.before(head);head.append(brand,inline);
+      new IntersectionObserver(([entry])=>root.classList.toggle('fa-docked',entry.isIntersecting)).observe(foot);
+    }
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',dock,{once:true});
+    else dock();
     // Never sit on top of the floating "Download FYNX" app card: lift the launcher just above it while it is showing.
     const lift = () => {
       const d = document.getElementById('fynxDownload');
@@ -438,11 +513,40 @@
     };
     const card = document.getElementById('fynxDownload');
     if (card) { new MutationObserver(lift).observe(card, {attributes: true, attributeFilter: ['class', 'style']}); window.addEventListener('resize', lift, {passive: true}); lift(); setTimeout(lift, 1500); }
+    // Check the small area behind the launcher once scrolling settles.
+    // Leave enough room for the action underneath, including sticky players.
+    if (document.elementsFromPoint) {
+      let check;
+      function placeLauncher() {
+        if (panel.open || !launch.offsetWidth || document.activeElement === launch) return;
+        const r = launch.getBoundingClientRect();
+        const base = r.top + (Number(launch.dataset.raise) || 0);
+        const blocked = y => [8,r.width/2,r.width-8].some(x =>
+          [6,r.height/2,r.height-6].some(d => document.elementsFromPoint(r.left+x,y+d)
+            .some(n => !root.contains(n) && n.matches('button,a[href],summary,label,input,select,textarea,audio,video,iframe,[role="button"],[role="tab"]'))));
+        const room = [0,56,112,168].find(offset => base-offset>72 && !blocked(base-offset));
+        const raise = room ?? 0;
+        launch.dataset.raise = String(raise);
+        launch.style.transform = raise ? 'translateY(-'+raise+'px)' : '';
+      }
+      function schedulePlacement() {
+        clearTimeout(check);
+        check = setTimeout(placeLauncher,120);
+      }
+      for (const event of ['scroll','resize','pageshow','load']) window.addEventListener(event,schedulePlacement,{passive:true});
+      if (window.ResizeObserver) new ResizeObserver(schedulePlacement).observe(document.body);
+      schedulePlacement();
+    }
     launch.addEventListener('click', open);
     closeButton.addEventListener('click', () => panel.close());
-    root.querySelector('.fa-new').addEventListener('click', () => { ++turn; busy = false; input.value = ''; syncSend(); log = []; save(); body.replaceChildren(); welcome(); });
+    root.querySelector('.fa-new').addEventListener('click', () => { ++turn; controller?.abort(); busy = false; input.value = ''; syncSend(); log = []; save(); body.replaceChildren(); welcome(); });
     root.addEventListener('keydown', e => { if (e.key === 'Escape' && panel.open) { e.preventDefault(); panel.close(); } });
-    root.querySelector('.fa-form').addEventListener('submit', e => { e.preventDefault(); ask(input.value); });
+    root.querySelector('.fa-form').addEventListener('submit', e => { e.preventDefault();
+      if (!busy) return ask(input.value);
+      ++turn; controller?.abort(); busy=false;
+      body.querySelector('.fa-typing')?.remove();
+      const canceled={who:'bot',text:'Stopped.',retry:log.at(-1)?.text};
+      log.push(canceled); bubble(canceled); save(); syncSend(); });
     body.addEventListener('click', e => {
       const c = e.target.closest('[data-fa-ask]'); if (c) return ask(c.dataset.faAsk);
       const cp = e.target.closest('[data-fa-copy]');

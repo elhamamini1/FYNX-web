@@ -205,7 +205,7 @@ html:is([lang^="ar"],[lang^="fa"]) body *{letter-spacing:normal!important}`;
       }
       // A shared edition can differ from the saved account preference. Carry the
       // current reading language to an English fallback until the reader changes it.
-      if (!routes.has(path) && !u.searchParams.has('lang') && /^\/(?:$|home$|video$|about$|news(?:\/|$)|intelligence\/|calendar$|market-memory$|learn(?:\/|$)|tools\/|markets(?:\/|$))/.test(path)) {
+      if (!routes.has(path) && !u.searchParams.has('lang') && /^\/(?:$|home$|video$|audio$|about$|news(?:\/|$)|intelligence\/|calendar$|market-memory$|learn(?:\/|$)|tools\/|markets(?:\/|$))/.test(path)) {
         u.searchParams.set('lang',lang);
         el.setAttribute('href',u.pathname+u.search+u.hash);
       }
@@ -267,7 +267,7 @@ html:is([lang^="ar"],[lang^="fa"]) body *{letter-spacing:normal!important}`;
       a.href=u.href;a.textContent=labels['Read the English original']||'Read the English original';box.append(a);
       // Offer the existing external translation service only for public canonical documents.
       // This link transmits a public path after a click. It carries no query, account or form values.
-      if (/^\/(?:learn\/|news\/(?:finance|economics|markets|energy|world|technology)$|intelligence\/(?:[a-z0-9-]+\/)?$|about$|video$)/.test(originalPath)) {
+      if (/^\/(?:learn\/|news\/(?:finance|economics|markets|energy|world|technology)$|intelligence\/(?:[a-z0-9-]+\/)?$|about$|video$|audio$)/.test(originalPath)) {
         const external=document.createElement('a'), url=new URL('https://translate.google.com/translate');
         url.search=new URLSearchParams({sl:'en',tl:byCode(lang).google,u:'https://www.fynxfinanceworld.com'+originalPath}).toString();
         external.href=url.href;external.rel='noopener noreferrer';external.textContent='Google Translate ↗';box.append(' · ',external);

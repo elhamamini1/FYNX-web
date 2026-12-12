@@ -125,8 +125,22 @@
       }catch{return null;}finally{clearTimeout(timer);const next=previewQueue.shift();if(next)next();else previewActive--;}
     })().finally(()=>previewWork.delete(key));previewWork.set(key,task);return task;
   }
-  function loadCanonical(item,settle) {
-    let finished=false;const finish=img=>{if(finished)return;finished=true;clearTimeout(deadline);settle(img);},deadline=setTimeout(()=>finish(null),12000);
+  // Hold offscreen work until the actual card approaches the viewport. A
+  // shared observer avoids initiating a batch of repairs for every archive row.
+  const waitingImages = new WeakMap();
+  const nearby = root.IntersectionObserver && new root.IntersectionObserver(entries => {
+    for (const {target,isIntersecting} of entries) if (isIntersecting || !target.isConnected) {
+      nearby.unobserve(target);
+      if (target.isConnected) waitingImages.get(target)?.();
+      waitingImages.delete(target);
+    }
+  },{rootMargin:'480px'});
+  function scheduleImage(box, eager, load) {
+    if (eager || !nearby) return load();
+    waitingImages.set(box,load); nearby.observe(box);
+  }
+  function loadCanonical(item,settle,eager=false) {
+    let finished=false;const finish=img=>{if(finished)return;finished=true;clearTimeout(deadline);settle(img);},deadline=setTimeout(()=>finish(null),7200);
     const load=async(repaired=false)=>{
       if(item.imageKind==='illustrative'&&!validIllustration(item)){finish(null);return;}
       let src=typeof item.imageUrl==='string'&&safe(item.imageUrl)?item.imageUrl:null;
@@ -135,6 +149,7 @@
       }
       if(!src){finish(null);return;}
       const img=root.document.createElement('img');img.alt=item.imageKind==='illustrative'?'Illustrative photography for '+item.title:'';img.decoding='async';img.referrerPolicy='no-referrer';
+      img.fetchPriority=eager?'high':'auto';
       if(item.imageWidth>0)img.width=item.imageWidth;if(item.imageHeight>0)img.height=item.imageHeight;
       img.onload=()=>finish(img.naturalWidth>0?img:null);
       img.onerror=async()=>{if(finished)return;if(repaired){finish(null);return;}const result=await sharedPreview(item,src);if(finished)return;if(!result||result.imageUrl===src){finish(null);return;}applyPreview(item,result);load(true);};img.src=src;
@@ -146,7 +161,7 @@
     const figure = doc.createElement('figure');
     figure.className = 'newsroom-context-image' + (options.className ? ' ' + options.className : '');
     figure.dataset.imageContract = 'shared-v2';
-    const card=cardImage(item);
+    const card=cardImage(item,options.loading==='eager');
     card.classList.add('fx-cardimg-figure');
     figure.append(card);
     const credit=attribution(item);if(credit)figure.append(credit);
@@ -166,9 +181,9 @@
     figure.className = 'newsroom-context-image' + (settings.className ? ' ' + settings.className : '');
     figure.dataset.contextImage = section; figure.dataset.contextSrc = item.url;
     const image = doc.createElement('img');
-    const stories = (Array.isArray(settings.story) ? settings.story : settings.story ? [settings.story] : []).filter(Boolean).slice(0, 4);
+    const stories = (Array.isArray(settings.story) ? settings.story : settings.story ? [settings.story] : []).filter(Boolean).slice(0, 1);
     // With a story, never flash the generic context photo: hold a neutral frame until the story photo
-    // loads, and use the context photo only if the publisher has none.
+    // loads. A different story’s photograph would misidentify the subject.
     const pending = stories.length > 0 && typeof root.fetch === 'function';
     if (!pending) image.src = item.url;
     image.alt = item.alt;
@@ -190,8 +205,10 @@
       const settle = ok => {
         if (settled) return; settled = true; figure.dataset.photoSettled = ok ? 'story' : 'context';
         figure.classList.remove('newsroom-photo-pending'); figure.removeAttribute('aria-busy'); caption.hidden = false;
-        // No story photo: show the section's licensed context photo (with its caption) rather than nothing.
-        if (!ok) { image.src = item.url; return; }
+        if (!ok) {
+          const tile = cardImage({source:stories[0].source,title:stories[0].title,imageUrl:null});
+          figure.replaceChildren(tile);
+        }
       };
       setTimeout(() => settle(false), 5000);
       upgrade(figure, image, caption, stories, settings, settle).catch(() => settle(false));
@@ -282,7 +299,7 @@
     ensureStyle(doc);
     const probe = new root.Image(); probe.referrerPolicy = 'no-referrer'; probe.decoding = 'async';
     probe.onload = () => {
-      // Once the context photo is showing, a late story photo would only cause a visible swap.
+      // A late preview must not replace the settled source tile.
       if (figure.dataset.photoSettled === 'context') return;
       if (!figure.isConnected && !figure.parentNode) return settle(false);
       if (probe.naturalWidth < 200 || probe.naturalHeight < 110) return settle(false);
@@ -339,10 +356,9 @@
     box.textContent = monogram(item && item.source);
     let done = false; const settle = img => {
       if (done) return; done = true; box.classList.remove('fx-thumb-wait');
-      const pic = img || (contextImage(item, {onFail: () => { box.classList.remove('fx-thumb-photo'); box.textContent = monogram(item && item.source); }}));
-      if (pic) { box.classList.add('fx-thumb-photo'); box.replaceChildren(pic); box.dataset.storyImage = img ? 'publisher' : 'context'; }
+      if (img) { box.classList.add('fx-thumb-photo'); box.replaceChildren(img); box.dataset.storyImage = 'publisher'; }
     };
-    if (canonical(item)) { box.dataset.imageContract = 'shared-v2'; loadCanonical(item, settle); return box; }
+    if (canonical(item)) { box.dataset.imageContract = 'shared-v2'; scheduleImage(box,false,()=>loadCanonical(item,settle)); return box; }
     if (!url || typeof root.fetch !== 'function') { settle(null); return box; }
     setTimeout(() => settle(null), 5000);
     lookup(url).then(p => {
@@ -401,21 +417,6 @@
     const key = TOPIC_SECTION[topicOf(item && item.title).label] || 'markets', list = photosFor(key).length ? photosFor(key) : photosFor('markets');
     return list[hashOf((item && (item.url || item.link || item.title)) || '') % list.length] || null;
   }
-  function contextImage(item, {credit = false, onFail, onLoad, eager = false} = {}) {
-    const doc = root.document, photo = contextPhoto(item); if (!doc || !photo) return null;
-    // Safari never starts a lazy image that sits absolutely positioned over a placeholder until something
-    // repaints it (hovering used to be the only trigger), so story cards load their fallback photo eagerly.
-    const img = doc.createElement('img'); img.alt = photo.alt || ''; img.decoding = 'async'; img.loading = eager ? 'eager' : 'lazy'; img.referrerPolicy = 'no-referrer';
-    if (onLoad) img.addEventListener('load', () => onLoad(img), {once: true});
-    img.src = photo.url;
-    if (photo.width) img.width = photo.width; if (photo.height) img.height = photo.height;
-    img.title = 'Context photo: ' + photo.subject + ' · ' + photo.credit + ' · ' + photo.license + ' (Wikimedia Commons)';
-    img.dataset.contextPhoto = '1';
-    if (onFail) img.addEventListener('error', onFail, {once: true});
-    if (!credit) return img;
-    const wrap = doc.createDocumentFragment(), badge = doc.createElement('span'); badge.className = 'fx-context-credit';
-    badge.textContent = 'Context photo · ' + photo.credit + ' · ' + photo.license; wrap.append(img, badge); return wrap;
-  }
   function topicOf(title) { for (const [rx, label, tint] of TOPICS) if (rx.test(title || '')) return {label, tint}; return {label: 'Markets', tint: ['#0e352a', '#1f6b4f']}; }
   function cardStyle(doc) {
     if (doc.getElementById('fynx-cardimg-style')) return;
@@ -429,13 +430,12 @@
       + '.fx-cardimg-tile::after{content:"";position:absolute;right:-18%;bottom:-40%;width:75%;aspect-ratio:1;border-radius:50%;border:1px solid rgba(255,255,255,.14);box-shadow:0 0 0 22px rgba(255,255,255,.04),0 0 0 48px rgba(255,255,255,.03)}'
       + '.fx-cardimg-tile b{font:800 34px/1 Manrope,Inter,Arial,sans-serif;letter-spacing:-.02em;opacity:.95}'
       + '.fx-cardimg-tile span{position:relative;z-index:1;font:700 10px/1.3 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;opacity:.85}'
-      + '.fx-context-credit{position:absolute;left:8px;bottom:8px;z-index:1;max-width:calc(100% - 16px);padding:3px 7px;border-radius:4px;background:rgba(0,0,0,.55);color:#fff;font:600 9.5px/1.3 Inter,Arial,sans-serif;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}'
       + '.fx-cardimg-wait::before{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(100deg,rgba(127,127,127,.12) 30%,rgba(127,127,127,.26) 50%,rgba(127,127,127,.12) 70%);background-size:300% 100%;animation:fynx-photo-wait 1.4s ease-in-out infinite}'
       + '@keyframes fynx-photo-wait{0%{background-position:100% 0}100%{background-position:0 0}}@keyframes fx-thumb-in{from{opacity:0}to{opacity:1}}'
       + '@media (prefers-reduced-motion:reduce){.fx-cardimg img{animation:none;transition:none}.fx-cardimg-wait::before{animation:none}}';
     doc.head.append(st);
   }
-  function cardImage(item) {
+  function cardImage(item, eager=false) {
     const doc = root.document; if (!doc || !item) return null;
     cardStyle(doc);
     const fig = doc.createElement('span'); fig.className = 'fx-cardimg fx-cardimg-wait'; fig.setAttribute('aria-hidden', 'true');
@@ -447,14 +447,10 @@
     let done = false; const settle = img => {
       if (done) return; done = true; fig.classList.remove('fx-cardimg-wait');
       if (img) { tile.remove(); fig.append(img); fig.dataset.storyImage = 'publisher'; return; }
-      // No story photo (shared selection null or unavailable, or a legacy story without one): show a credited topic
-      // photograph so every card has a picture. It is labelled "Context photo", never presented as the story's own.
-      // The topic tile stays underneath until the photo has really loaded, then it is removed so it can never
-      // show through; if the photo fails the tile remains as the honest fallback.
-      const ctx = contextImage(item, {credit: true, eager: true, onLoad: () => { tile.remove(); fig.dataset.photoLoaded = '1'; }, onFail: () => { fig.querySelectorAll('[data-context-photo],.fx-context-credit').forEach(n => n.remove()); delete fig.dataset.storyImage; }});
-      if (ctx) { fig.append(ctx); fig.dataset.storyImage = 'context'; }
+      // Keep the source tile for missing photos. Only the shared feed can
+      // select a credited illustration for an individual story.
     };
-    if (canonical(item)) { fig.dataset.imageContract = 'shared-v2'; loadCanonical(item, settle); return fig; }
+    if (canonical(item)) { fig.dataset.imageContract = 'shared-v2'; scheduleImage(fig,eager,()=>loadCanonical(item,settle,eager)); return fig; }
     const url = safe(item.url || item.link);
     if (!url || typeof root.fetch !== 'function') { settle(null); return fig; }
     setTimeout(() => settle(null), 4500);
