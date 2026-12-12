@@ -59,6 +59,8 @@ async function render(shallow, deep) {
     className: field('#status-banner').className,
     components: field('#components').innerHTML,
     incidents: field('#incidents').innerHTML,
+    bars: field('#bars').innerHTML,
+    barsSummary: field('#bars-summary').textContent,
     p50: field('#p50').textContent,
     p95: field('#p95').textContent,
   };
@@ -289,4 +291,41 @@ test('two verified empty incident arrays retain the normal empty state', async (
   const page = await render(gateway(), products());
   assert.match(page.incidents, /No incidents recorded/);
   assert.doesNotMatch(page.incidents, /history is unavailable/);
+});
+
+test('daily chart distinguishes successful, failed and unverified days without color alone', async () => {
+  const s = gateway();
+  s.daily = [
+    { date: hoursAgo(48).slice(0,10), checks: 4, ok: 4 },
+    { date: hoursAgo(24).slice(0,10), checks: 4, ok: 0 },
+    { date: new Date().toISOString().slice(0,10), checks: 0, ok: 0 },
+    { date: hoursAgo(24 * 91).slice(0,10), checks: 4, ok: 4 },
+  ];
+  const page = await render(s, products());
+  assert.equal((page.bars.match(/<span /g) || []).length, 90);
+  assert.equal((page.bars.match(/class="ok"/g) || []).length, 1);
+  assert.equal((page.bars.match(/class="warn"/g) || []).length, 1);
+  assert.equal((page.bars.match(/class="none"/g) || []).length, 88);
+  assert.match(page.bars, /4\/4 checks passed/);
+  assert.match(page.bars, /0\/4 checks passed/);
+  assert.doesNotMatch(page.bars, /0\/0 checks passed/);
+  assert.equal(page.barsSummary, 'Days: 1 all checks passed · 1 with failed checks · 88 without verified data.');
+  assert.match(html, /id="bars" role="img"[^>]*aria-describedby="bars-summary"/);
+});
+
+test('malformed count pairs do not fabricate successful or failed checks', async () => {
+  const s = gateway();
+  const invalid = [[0,0],[-1,0],[4,5],[4,-1],[2.5,2],[4,1.5],['4','4'],[null,null],[4,undefined]];
+  s.daily = invalid.map(([checks,ok],i) => ({date:hoursAgo(24*(i+1)).slice(0,10),checks,ok}));
+  const page = await render(s, products());
+  assert.equal((page.bars.match(/class="none"/g) || []).length, 90);
+  assert.doesNotMatch(page.bars, /class="(?:ok|warn)"/);
+  assert.equal(page.barsSummary, 'Days: 0 all checks passed · 0 with failed checks · 90 without verified data.');
+  assert.match(page.banner, /All systems operational/);
+});
+
+test('daily chart summary clears on unavailable snapshot', async () => {
+  const page = await render(null, null);
+  assert.equal(page.bars, '');
+  assert.equal(page.barsSummary, 'Daily availability unavailable.');
 });
