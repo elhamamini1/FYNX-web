@@ -16,7 +16,7 @@
     Crypto: 'BTC-USD ETH-USD SOL-USD XRP-USD BNB-USD DOGE-USD ADA-USD AVAX-USD LINK-USD LTC-USD BTC=F IBIT'
   };
   const views = {monitor:'Overview', rotation:'Rotation', matrix:'Correlation', surfaces:'Options', morning:'Briefing', transcripts:'Call review'};
-  const ink = ['#53b9fa','#ffb849','#56dfad','#ed8ff7','#fd8d82','#bbbdff','#54d7db','#d9e86e'];
+  const ink = T.CMP_COLORS;
   const group = (cls, ...parts) => { const x = el('div', 'mw-' + cls); x.append(...parts.filter(Boolean)); return x; };
   const muted = text => el('p', 'mw-note', text);
   const number = (v, unit = '%', digits = 2) => el('span', T.tone(v), signed(v, digits, unit));
@@ -25,7 +25,7 @@
   const stale = q => !q || q.stale || q.status === 'stale' || !finite(Date.parse(q.asOf)) || Date.now() - Date.parse(q.asOf) > 4 * 86400000 || Date.parse(q.asOf) > Date.now() + 300000;
   const staleMarket = q => S.mk?.stale || stale(q);
   const action = (label, fn, aria) => btn(label, 'mw-action', fn, aria);
-  const jump = (label, page, arg) => action(label + ' ↗', () => PG.open(page, arg));
+  const jump = (label, page, arg) => btn(label + ' ↗', 'mw-action fx-chip-link', () => PG.open(page, arg));
   const tag = (s, text, attrs) => { const n = svg('text', attrs); n.textContent = text; s.append(n); };
   const graphic = (w, h, name) => svg('svg', {viewBox: `0 0 ${w} ${h}`, role:'img', 'aria-label':name, class:'mw-svg'});
   const line = (s, points, color, width = 1.6) => s.append(svg('polyline', {points:points.join(' '), fill:'none', stroke:color, 'stroke-width':width, 'stroke-linejoin':'round', 'vector-effect':'non-scaling-stroke'}));
@@ -64,8 +64,10 @@
     PG.setHead(route.toUpperCase(), route === 'monitor' ? 'Market monitor' : views[route],
       route === 'transcripts' ? 'Compare public transcripts in this tab' : 'Linked markets · delayed data · research only');
     const nav = group('nav');
+    nav.classList.add('pg-tabs');
     for (const [id,label] of Object.entries(views)) {
       const b = action(label, () => { if (id !== route) PG.open(id); });
+      b.classList.toggle('on', route === id);
       b.setAttribute('aria-pressed', String(route === id)); nav.append(b);
     }
     root.append(nav,controls,content); host.append(root);
@@ -218,12 +220,12 @@
       const range = values.flat(), lo = Math.min(...range), hi = Math.max(...range);
       const x = i => 52 + i * 359 / n, y = v => 151 - (v-lo) / (hi-lo || 1) * 137;
       for (const v of new Set([lo,(hi+lo)/2,hi])) {
-        line(chart,[`50,${y(v)}`,`412,${y(v)}`],'#29363e',1);
+        line(chart,[`50,${y(v)}`,`412,${y(v)}`],'var(--ln)',1);
         tag(chart,fmt(v,1)+'%',{x:46,y:y(v)+4,'text-anchor':'end'});
       }
       values.forEach((a,k) => line(chart,a.map((v,i) => `${x(i)},${y(v)}`),ink[k],2));
       [0,n].forEach(i => tag(chart,points[i][0],{x:x(i),y:176,'text-anchor':i ? 'end' : 'start'}));
-      const cursor = svg('path',{stroke:'#c1cbd3','stroke-dasharray':'2 3'}); chart.append(cursor);
+      const cursor = svg('path',{stroke:'var(--am)','stroke-dasharray':'2 3'}); chart.append(cursor);
       const out = group('legend');
       function read(i) {
         cursor.setAttribute('d',`M${x(i)},6V154`);
@@ -259,7 +261,7 @@
       const grid = group('heat'), max = Math.max(...ranked.map(d => Math.abs(d.ret)));
       ranked.forEach(d => {
         const b = btn('','mw-cell',() => pick(d.id),'Inspect '+d.id);
-        b.style.backgroundColor = `rgba(${d.ret > 0 ? '12,141,95' : d.ret < 0 ? '189,43,75' : '75,90,98'},${0.15+0.64*Math.sqrt(Math.abs(d.ret)/(max||1))})`;
+        b.style.backgroundColor = d.ret === 0 ? 'var(--p2)' : T.heatColor(d.ret, 0.15 + 0.64 * Math.sqrt(Math.abs(d.ret) / max));
         b.append(el('b','',shortOf(d.id)),el('span','',percent(d.ret))); b.title=full(d.id); grid.append(b);
       });
       box.append(bar,grid,muted('Ranked by price change · dates can differ by market.')); return box;
@@ -268,7 +270,7 @@
       const box = card('Rotation vs '+ shortOf(bench),large ? jump('Matrix','matrix') : jump('Replay','rotation'));
       const base = rows(bench), pane = group('plot'), list = group('trailList'), read = muted('');
       const table = group('rotation-table');
-      const quadrants = [['Improving',0,0,ink[0]],['Leading',1,0,ink[2]],['Lagging',0,1,ink[4]],['Weakening',1,1,ink[1]]];
+      const quadrants = [['Improving',0,0,'var(--bl)'],['Leading',1,0,'var(--up)'],['Lagging',0,1,'var(--dn)'],['Weakening',1,1,'var(--am)']];
       const ends = base.slice(n+5).slice(-63), offset = el('input');
       if (!ends.length) { box.append(muted('Benchmark history is too short for rotation.')); return box; }
       offset.type='range'; offset.min=0; offset.max=ends.length-1; offset.value=offset.max;
@@ -296,7 +298,7 @@
           chart.append(svg('rect',{x:20+left*212,y:8+top*122,width:212,height:122,fill:color,opacity:0.09}));
           tag(chart,title.toUpperCase(),{x:left ? 436 : 28, y:top ? 244 : 24, fill:color,'text-anchor':left?'end':'start'});
         }
-        line(chart,['232,8','232,252'],'#53626d',1); line(chart,['20,130','444,130'],'#53626d',1);
+        line(chart,['232,8','232,252'],'var(--ln2)',1); line(chart,['20,130','444,130'],'var(--ln2)',1);
         tag(chart,'−'+fmt(xm,1)+'%',{x:20,y:269}); tag(chart,'+'+fmt(xm,1)+'%',{x:444,y:269,'text-anchor':'end'});
         tag(chart,'Relative strength →',{x:232,y:269,'text-anchor':'middle'});
         tag(chart,'Momentum ±'+fmt(ym,1)+' pp',{x:-130,y:13,transform:'rotate(-90)','text-anchor':'middle'});
@@ -309,7 +311,7 @@
           line(node,tail.map(p=>`${x(p)},${y(p)}`),color,on ? 2.7 : 1.3);
           for (const [j,p] of tail.entries()) node.append(svg('circle',{cx:x(p),cy:y(p),r:p===last ? (on ? 6 : 4) : 1.6,fill:color,opacity:(j+1)/tail.length}));
           node.style.cursor='pointer'; node.onpointerenter=() => describe(d); node.onclick=() => highlight(d);
-          if (on) tag(node,shortOf(d.id),{x:x(last)+(last.x>0?-8:8),y:y(last)-6,'text-anchor':last.x>0?'end':'start',fill:'#fff',class:'mw-tag'});
+          if (on) tag(node,shortOf(d.id),{x:x(last)+(last.x>0?-8:8),y:y(last)-6,'text-anchor':last.x>0?'end':'start',fill:'var(--tx)',class:'mw-tag'});
           if (on) chart.append(node); else if (!isolate) chart.insertBefore(node,chart.querySelector('g'));
           if (!large) continue;
           const [name,,,tone] = quadrants[(last.x>=0 ? 1 : 0) + (last.y<0 ? 2 : 0)];
@@ -345,7 +347,7 @@
           const label=`${a} vs ${b} · ${fmt(r?.corr,2)}`+(r ? ` · ${r.points[0][0]} – ${r.points.at(-1)[0]}`:' · insufficient history');
           const button=btn(fmt(r?.corr,2),'mw-mx',() => { bench=b; pick(a); },label);
           button.title=label; button.disabled=!finite(r?.corr);
-          if (!button.disabled) button.style.background=`rgba(${r.corr>=0?'19,139,104':'185,58,87'},${Math.abs(r.corr)*0.86})`;
+          if (!button.disabled) button.style.backgroundColor=T.heatColor(r.corr,Math.abs(r.corr) * 0.86);
           button.onfocus=button.onpointerenter=()=>{ detail.textContent=label; };
           button.setAttribute('aria-pressed',String(a===focus && b===bench));
           cell.append(button); tr.append(cell);
@@ -388,18 +390,18 @@
           return [223+265*x*Math.cos(a)+178*y*Math.sin(a),155+100*x*Math.sin(a)-108*y*Math.cos(a)-78*z];
         };
         for (const z of [0,0.5,1]) {
-          line(chart,[pt(0,0,z),pt(0,slices.length-1,z),pt(grid.length-1,slices.length-1,z)],'#324151',1);
+          line(chart,[pt(0,0,z),pt(0,slices.length-1,z),pt(grid.length-1,slices.length-1,z)],'var(--ln2)',1);
           tag(chart,fmt(lo+z*(hi-lo),1)+'%',{x:4,y:182-78*z});
         }
         const shapes=[];
         for (const [j,s] of slices.entries()) {
           for (const [i,k] of grid.entries()) {
             const q=s.nodes.get(k); if (!q) continue;
-            const p=pt(i,j,norm(q.iv)), color=`hsl(${181-151*norm(q.iv)},78%,54%)`;
+            const p=pt(i,j,norm(q.iv)), color=T.OptLab?.ivColor?.(norm(q.iv)) || 'var(--am)';
             const ns = [q,s.nodes.get(grid[i+1]),slices[j+1]?.nodes.get(grid[i+1]),slices[j+1]?.nodes.get(k)];
             if (ns.every(Boolean)) {
               const corners = [p,pt(i+1,j,norm(ns[1].iv)),pt(i+1,j+1,norm(ns[2].iv)),pt(i,j+1,norm(ns[3].iv))];
-              shapes.push([pt(i,j,0)[1],svg('polygon',{points:corners.join(' '),fill:color,'fill-opacity':0.84,stroke:'#0d2431','stroke-width':0.75})]);
+              shapes.push([pt(i,j,0)[1],svg('polygon',{points:corners.join(' '),fill:color,'fill-opacity':0.92,stroke:'var(--p)','stroke-width':0.75})]);
             }
             const point=svg('circle',{cx:p[0],cy:p[1],r:2.7,fill:color});
             point.onpointerenter=point.onclick=()=>quote(s,q); shapes.push([pt(i,j,0)[1]+0.1,point]);

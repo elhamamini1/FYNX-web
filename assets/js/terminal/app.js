@@ -495,6 +495,9 @@
     }
     host.append(cols, el('p', 'fx-foot', 'σ = today’s move vs its own 20-day typical daily move.'));
   }
+  function heatColor(value, alpha) {
+    return value >= 0 ? `rgba(46,160,90,${alpha})` : `rgba(214,69,58,${alpha})`;
+  }
   function renderHeat() {
     const host = panel('heat'), ids = universe(D().heat || ['Stocks']).filter(id => finite(quoteFor(id)?.changePercent));
     if (!ids.length) return empty(host, 'Waiting for quotes…');
@@ -504,7 +507,7 @@
     for (const id of ids) {
       const v = quoteFor(id).changePercent, a = Math.min(1, Math.abs(v) / 3);
       const t = btn('', 'fx-tile', () => focusOn(id), `${nameOf(id)} ${signed(v, 2, '%')}`);
-      t.style.background = v >= 0 ? `rgba(46,160,90,${0.15 + a * 0.75})` : `rgba(214,69,58,${0.15 + a * 0.75})`;
+      t.style.background = heatColor(v, 0.15 + a * 0.75);
       t.append(el('b', '', shortOf(id)), el('span', '', signed(v, 2, '%'))); grid.append(t);
     }
     host.append(grid);
@@ -2049,7 +2052,7 @@
   function renderAll() { renderClocks(); renderStrip(); renderNews(); for (const k of getSlots()) renderSlot(k); renderLive(); }
 
   const CORE = {S, M, $, el, btn, link, svg, kv, inspect, signed, tone, ago, hhmm, day, fmt, big, count, finite, empty, rowButton, tabs, say,
-    CATALOG, EDGE, FX_TO_EDGE, EDGE_TO_FX, NEWS_CATS, DESK_DEFS, DESK_ORDER, SESSIONS, EXCHANGES, FUTSPEC, KEYS, CALC_TITLE,
+    CATALOG, EDGE, FX_TO_EDGE, EDGE_TO_FX, NEWS_CATS, DESK_DEFS, DESK_ORDER, SESSIONS, EXCHANGES, FUTSPEC, KEYS, CALC_TITLE, CMP_COLORS, heatColor,
     info, nameOf, shortOf, quoteFor, stat, digitsOf, universe, resolve, focusOn, setDesk, setSymbol, clearSymbol, clearFocus, setCompare, addCompare, removeCompare, setMode, modeOf, canon, symCurrencies, openFinder, symHistory, fnMarket, riskStats, compareChart, benchFor, symClass, perfOf, volOf, getSlots, PANELS, PANEL_DESC, EXTRA_GROUPS, LINK_LABEL, RENDER, TABBED, store, TDATA, WDATA, MKQ, report, setText, panel, nextEvents, buildGrid, renderDeskBar, lineChart, curveChart, tenorGrid, finTable, headlineRow, quoteRow, ecoRow, calendarView, intelItems, intelRow, biasRows, trendPos, optSummary, chainTable, calculator, renderJournal, sessionRows, periodReturn, baseIndex, setCurve,
     loadSeries, loadFin, loadDirectory, findCompany, loadNews, loadBriefing, loadSchedule, getJSON, D, R, run, renderAll, PAGE_NAMES: PAGES, openPage, tk, commitTicks};
   PG = window.FynxTerminalPages ? window.FynxTerminalPages(CORE) : null;
