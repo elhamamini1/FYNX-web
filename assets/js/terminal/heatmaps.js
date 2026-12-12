@@ -87,7 +87,18 @@
   function stage(host, h) { const box = el('div', 'hm-stage'); box.style.height = h + 'px'; host.append(box); return box; }
   const sizeOf = box => ({w: Math.max(120, box.clientWidth || box.parentElement?.clientWidth || 300), h: Math.max(110, box.clientHeight || 200)});
   // Redraw when the panel resizes (only while it is on screen).
-  function onResize(box, draw) { let last = ''; const ro = new ResizeObserver(() => { if (!box.isConnected) return ro.disconnect(); const s = sizeOf(box), k = s.w + 'x' + s.h; if (k !== last) { last = k; draw(s); } }); ro.observe(box); }
+  function onResize(box, draw) {
+    let last = '';
+    function redraw() {
+      if (!box.isConnected) return ro.disconnect();
+      const s = sizeOf(box), k = s.w + 'x' + s.h;
+      if (k !== last) { last = k; draw(s); }
+    }
+    const ro = new ResizeObserver(redraw);
+    // Size and paint the first frame before WebKit observes the new iPhone grid.
+    if (box.closest?.('html.fi-ready')) redraw();
+    ro.observe(box);
+  }
   // Labels never spill out of their tile: after the SVG is on screen, each text marked data-fit shrinks to its
   // width (down to 7 px) and is then shortened with an ellipsis; a label that still cannot fit is hidden.
   function fitText(sv) {

@@ -560,9 +560,11 @@
   }
   /* Line chart with crosshair readout; rows: [{date, close, open?, high?, low?}]. */
   function lineChart(rows, {digits = 2, W = 640, H = 230, label = '', source = '', last = null} = {}) {
+    const phone = document.documentElement.classList.contains('fi-ready');
+    if (phone) { W = 350; H = 184; }
     const wrap = el('div', 'fx-chartwrap');
     const closes = rows.map(r => r.close), endV = finite(last) ? last : closes.at(-1), first = closes[0];
-    const L = 6, R = 58, T = 10, B = 22, min = Math.min(...closes, endV), max = Math.max(...closes, endV), pad = (max - min) * 0.08 || Math.abs(max) * 0.01 || 1;
+    const L = 6, R = phone ? 78 : 58, T = 10, B = 22, min = Math.min(...closes, endV), max = Math.max(...closes, endV), pad = (max - min) * 0.08 || Math.abs(max) * 0.01 || 1;
     const x = i => L + i * (W - L - R) / Math.max(1, rows.length - 1), y = v => T + (max + pad - v) / (max - min + 2 * pad) * (H - T - B);
     const chart = svg('svg', {viewBox: `0 0 ${W} ${H}`, class: 'fx-chart', role: 'img', 'aria-label': `${label} daily closes over ${rows.length} sessions, from ${fmt(first, digits)} to ${fmt(closes.at(-1), digits)}`});
     for (let k = 0; k <= 4; k++) { const v = min - pad + (max - min + 2 * pad) * k / 4; chart.append(svg('line', {x1: L, x2: W - R, y1: y(v), y2: y(v), class: 'g'})); const t = svg('text', {x: W - R + 6, y: y(v) + 4, class: 'a'}); t.textContent = fmt(v, digits); chart.append(t); }
@@ -571,12 +573,14 @@
     [0, Math.floor(rows.length / 2), rows.length - 1].forEach((i, k) => { const t = svg('text', {x: x(i), y: H - 6, class: 'a', 'text-anchor': k === 0 ? 'start' : k === 2 ? 'end' : 'middle'}); t.textContent = day(rows[i].date); chart.append(t); });
     const cross = svg('line', {class: 'cx', y1: T, y2: H - B, x1: -10, x2: -10}), dot = svg('circle', {r: 3.5, class: 'cd', cx: -10, cy: -10}); chart.append(cross, dot);
     const ohlc = rows.some(r => finite(r.open) && finite(r.high));
-    const read = el('p', 'fx-readout', `Hover the chart for values · ${source}`);
-    chart.addEventListener('pointermove', e => {
+    const read = el('p', 'fx-readout', `${phone ? 'Tap' : 'Hover'} the chart for values · ${source}`);
+    const readAt = e => {
       const box = chart.getBoundingClientRect(), px = (e.clientX - box.left) / box.width * W, i = Math.max(0, Math.min(rows.length - 1, Math.round((px - L) / (W - L - R) * (rows.length - 1))));
       cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(closes[i]));
       const r = rows[i]; read.textContent = `${r.date} · ${ohlc ? `O ${fmt(r.open, digits)} H ${fmt(r.high, digits)} L ${fmt(r.low, digits)} ` : ''}C ${fmt(r.close, digits)} · ${signed((r.close / first - 1) * 100, 2, '%')} vs start`;
-    });
+    };
+    chart.addEventListener('pointermove', readAt);
+    if (phone) chart.addEventListener('pointerdown', readAt);
     wrap.append(chart, read);
     return wrap;
   }

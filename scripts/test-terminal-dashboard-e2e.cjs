@@ -111,8 +111,9 @@ function harness() {
 let browser;
 test.before(async () => { browser = await chromium.launch({executablePath, args: ['--no-sandbox']}); });
 test.after(async () => { await browser?.close(); });
-async function boot({time = NOW, width = 1600, height = 1100, phone = false, equityData = equities, calendar, omitCalendarViewExport = false, finder = null, hash = ''} = {}) {
-  const ctx = await browser.newContext({viewport: {width, height}, isMobile: phone, hasTouch: phone, serviceWorkers: finder ? 'block' : 'allow'}), page = await ctx.newPage();
+async function boot({time = NOW, width = 1600, height = 1100, phone = false, iphone = false, equityData = equities, calendar, omitCalendarViewExport = false, finder = null, hash = ''} = {}) {
+  const userAgent = iphone ? 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1' : undefined;
+  const ctx = await browser.newContext({viewport: {width, height}, userAgent, isMobile: phone, hasTouch: phone, serviceWorkers: finder ? 'block' : 'allow'}), page = await ctx.newPage();
   if (finder) await page.routeWebSocket('**/*', ws => ws.close());
   await page.clock.install({time: new Date(time)});
   const json = (route, body, status = 200) => route.fulfill({status, contentType: 'application/json', body: JSON.stringify(body)});
@@ -701,9 +702,89 @@ for (const width of [1365, 390]) {
   });
 }
 
+test('iPhone Terminal keeps native desk, page and command actions in one modal across rotation', async () => {
+  const {ctx, page, errors} = await boot({width:390, height:844, phone:true, iphone:true});
+  try {
+    const tap = selector => page.locator(selector).first().tap();
+    const menu = page.locator('#fx-msheet');
+    await page.waitForSelector('html.fi-ready');
+    await tap('#fx-mmenu');
+    assert(await menu.evaluate(n => n.matches(':modal')));
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'fi-close');
+    assert.equal(await menu.locator('#tr-nav .tr-nav-toggle').count(), 0, 'one Trader disclosure');
+    assert(await menu.locator('.tr-nav-btn').count() >= 9);
+    assert(await menu.locator('.fx-key').count() >= 12);
+    assert.equal(await menu.locator('#fx-modebar .fx-mode').count(), 3);
+    await tap('#fi-desks');
+    await tap('.fx-desk:has-text("DASHBOARD")');
+    await page.waitForSelector('#tp-idxc .fx-idxcard');
+    assert.equal(await menu.isVisible(), false);
+    assert.equal(await page.locator('#fi-current').textContent(), 'Dashboard');
+    assert.equal(await page.locator('.fi-legend > div').count(), 4);
+    await page.waitForSelector('.fi-sectors .fx-tmtile');
+    for (const [width, height] of [[320,568], [390,844], [430,932], [844,390]]) {
+      await page.setViewportSize({width, height});
+      await page.clock.runFor(100);
+      const issues = await page.evaluate(() => {
+        const bad = [];
+        if (document.documentElement.scrollWidth > innerWidth) bad.push('page');
+        for (const n of document.querySelectorAll('.tp,.tp > header,#nperf-tabs,.fx-idxcard,.fx-idxrow,.fi-sectors button,.fx-drow')) {
+          if (n.scrollWidth > n.clientWidth + 1) bad.push(n.id || n.className);
+        }
+        for (const n of document.querySelectorAll('#nperf-tabs button,#fi-current,#fx-mmenu,#fx-find-btn,.fx-bell,.fi-sectors button')) {
+          const r = n.getBoundingClientRect();
+          if (r.height < 44 || r.width < 44 || r.left < 0 || r.right > innerWidth + 1) bad.push(n.id || n.textContent);
+        }
+        for (const n of document.querySelectorAll('.fx-idxrow')) {
+          const [close, extended, chart] = [...n.children].map(e => e.getBoundingClientRect());
+          if (close.right > extended.left || (extended.right > chart.left && chart.top < extended.bottom)) bad.push('prices overlap');
+        }
+        return bad;
+      });
+      assert.deepEqual(issues, [], width + 'px layout');
+    }
+    await tap('#nperf-tabs button:text-is("1M")');
+    await page.waitForSelector('#tp-nperf .fi-legend');
+    assert.match(await page.textContent('#tp-nperf .fx-foot'), /over 1M/);
+    await page.evaluate(() => window.scrollTo(0, 360));
+    const y = await page.evaluate(() => scrollY);
+    // A locator tap scrolls a sticky element into view before dispatching
+    // touchstart. Tap the visible header directly to verify scroll restoration.
+    const r = await page.locator('#fx-mmenu').boundingBox();
+    await page.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2);
+    await page.keyboard.press('Escape');
+    assert.equal(await page.evaluate(() => scrollY), y);
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'fx-mmenu');
+    await page.keyboard.press('/');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'fx-command');
+    await command(page, 'DESK STOCKS');
+    assert.equal(await menu.isVisible(), false);
+    assert.equal(await page.locator('#fx-main').getAttribute('data-desk'), 'stocks');
+    await tap('#fx-mmenu');
+    await page.fill('#fx-command', 'Dashboard');
+    await tap('#fx-cmd-form button');
+    assert.equal(await page.locator('#fx-main').getAttribute('data-desk'), 'dash');
+    await tap('#fx-mmenu');
+    await tap('#fi-trader');
+    await tap('.tr-nav-btn[data-page="trader"]');
+    await page.waitForSelector('#fx-page:not([hidden])');
+    await tap('#fx-mmenu');
+    assert.equal(await menu.locator('.tr-nav-btn[aria-current=page]').getAttribute('data-page'), 'trader');
+    await page.keyboard.press('Escape');
+    assert(await page.locator('#fx-page').isVisible(), 'Escape only dismisses the menu');
+    await tap('#fx-page-close');
+    await tap('#fx-mmenu');
+    await tap('#fi-tools');
+    await tap('#fx-edit');
+    assert(await page.locator('#fx-editbar').isVisible());
+    assert.deepEqual(errors, []);
+  } finally { await ctx.close(); }
+});
+
 test('Terminal phone menu leaves mounted controls and keyboard focus alone as the header updates', async () => {
   const {ctx, page, errors} = await boot({width:390,height:900,phone:true});
   try {
+    assert.equal(await page.locator('html.fi-ready,link[href*="terminal-iphone.css"]').count(), 0);
     const menu = page.getByRole('button',{name:'Menu',exact:true});
     const edit = page.locator('#fx-msheet #fx-edit');
     const editBar = page.locator('#fx-editbar');
