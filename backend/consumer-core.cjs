@@ -68,7 +68,8 @@ function journalTradeWindows(realized,unit){
   return {start:dates[start],end:dates[start+size-1],wins,losses,breakEven:size-wins-losses,
    netPL:Number.isFinite(total)?total:null};
  };
- return {status:'ready',size,previous:summarize(0),latest:summarize(size)};
+ // Only ready results from the complete outer-cutoff check carry this provenance.
+ return {status:'ready',size,verification:'latest40-recorded-dates-v2',previous:summarize(0),latest:summarize(size)};
 }
 function analytics(trades){
  const realized=trades.map(trade=>({pl:decimalValue(trade?.pl),date:trade?.date,currency:recordedCurrency(trade?.currency)})).filter(trade=>Number.isFinite(trade.pl));
