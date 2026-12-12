@@ -102,3 +102,25 @@ test('page integrates actual filtered selection and accessible status, without i
   assert.match(html, /src="\/assets\/js\/holiday-calendar-export\.js\?v=[^"\s]+"/);
   assert.match(html, /all-day calendar snapshot/);
 });
+
+test('CSV preserves exchange-local civil date, notes and coverage warning', () => {
+  const csv = api.serializeCsv([sample()]);
+  assert.ok(csv.startsWith('\uFEFF"Exchange date","Event","Status"'));
+  assert.ok(csv.includes('"2026-12-31","New Year, Eve; ""Markets""'));
+  assert.ok(csv.includes('"NYSE; NASDAQ"'));
+  assert.ok(csv.includes('"Early close.\nFollow the official exchange schedule."'));
+  assert.ok(csv.includes('Coverage may be incomplete'));
+  assert.throws(() => api.serializeCsv([sample({date:new Date(NaN)})]), /invalid date/);
+});
+test('CSV encodes formula-like text defensively even with whitespace', () => {
+  const csv = api.serializeCsv([sample({name: '=fixture', notes: '  +fixture', impact: '\tfixture'})]);
+  for(const neutralized of ["\"'=fixture\"", "\"'  +fixture\"", "\"'\tfixture\""]) assert.ok(csv.includes(neutralized));
+});
+test('CSV downloads the supplied rows without changing the ICS format', () => {
+  const out = api.download([sample()], 2026, 'csv');
+  assert.equal(out.name, 'fynx-market-holidays-2026.csv');
+  assert.ok(downloadContent.startsWith('\uFEFF"Exchange date"'));
+  assert.throws(() => api.download([], 2026, 'csv'), /No events/);
+  api.download([sample()],2026);
+  assert.ok(downloadContent.startsWith('BEGIN:VCALENDAR\r\n'));
+});
