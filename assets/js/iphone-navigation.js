@@ -317,12 +317,6 @@ export function mount({ element, link, brandMark, workspaceNav }) {
   workspaceNav.closest('.nav-panel')?.setAttribute('role', 'presentation');
   (dashboard || (masthead.contains(utility) ? masthead : utility)).before(bar);
   body.append(dialog);
-  // Text scaling and longer translations can increase the sticky bar height.
-  // Keep page anchors and focus scrolling clear of its actual bottom edge.
-  const updateOffset = () => {
-    document.documentElement.style.setProperty('--phone-bar-height', bar.offsetHeight + 'px');
-  };
-  new ResizeObserver(() => requestAnimationFrame(updateOffset)).observe(bar);
   for (const old of [utility, masthead, workspaceNav, topicsNav, ...body.querySelectorAll(
     '#mobileOverlay, #homeSubnav, #homeMarketsSubnav, #learnSubnav, #learnDetailSubnav, #toolsSubnav, #newsSubnav'
   )]) {

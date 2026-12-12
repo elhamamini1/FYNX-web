@@ -1,7 +1,8 @@
 /* Loaded only by terminal-header on iPhone. The dialog is in the browser's
    top layer, above the assistant and any page-local stacking contexts. */
 html:has(#phone-header) {
-  scroll-padding-top: calc(var(--phone-bar-height, 56px) + 8px);
+  /* Allow for a two-line account label with enlarged type and the safe area. */
+  scroll-padding-top: calc(max(56px, 2.44rem + 12px) + 8px + env(safe-area-inset-top));
 }
 html.phone-menu-open:has(#phone-menu),
 html.phone-menu-open body {
