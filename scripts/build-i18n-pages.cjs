@@ -7,6 +7,17 @@ const {routeFile,sources,registry}=require('./i18n/catalog.cjs');
 const {inventory,assess}=require('./i18n/quality.cjs');
 const {withSpanishStoryDates}=require('./i18n/story-dates.cjs');
 const {withSpanishStoryTitles}=require('./i18n/story-titles.cjs');
+const sourceEditionCopy=require('../i18n/source-edition-copy.json');
+function editorialSourceCopy(code) {
+  const dict=C.usableSegments(code), rows=sourceEditionCopy.translations[code];
+  if (!rows) return dict;
+  for (const [i,en] of sourceEditionCopy.english.entries()) {
+    const key=C.key(en), t=rows[i];
+    if (!dict[key] && typeof t==='string' && !C.validate(en,t,code).length)
+      dict[key]={en,t,src:'editorial'};
+  }
+  return dict;
+}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 const headLinks=/<link\b(?=[^>]*\bhreflang=)[^>]*>[ \t]*(?:\r?\n)?/gi;
 const chooser=/<noscript data-fynx-languages="">[\s\S]*?<\/noscript>/gi;
@@ -26,7 +37,7 @@ function sitemap(name,rows,namespace,maximum,dist) {
   write(name,'<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+children.join('\n')+'</sitemapindex>');
 }
 function build(dist=path.join(C.ROOT,'dist'),{log=console.log,now=Date.now()}={}) {
-  const locales=registry(), langs=C.CONFIG.languages, dicts=new Map(langs.map(l=>[l.code,C.usableSegments(l.code)]));
+  const locales=registry(), langs=C.CONFIG.languages, dicts=new Map(langs.map(l=>[l.code,editorialSourceCopy(l.code)]));
   const pages=sources(dist), published=new Map(), metrics=[], previews=[], summary={}, indexes=new Map();
   const output=path.join(dist,'assets','i18n');fs.mkdirSync(output,{recursive:true});
   const manifest=path.join(output,'build.json');

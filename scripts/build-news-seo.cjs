@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const R = require('./intelligence/render.cjs');
 const P = require('./intelligence/publication.cjs');
+const {presentationRecord} = require('./intelligence/source-provenance.cjs');
 const {inspect} = require('./build-site-metadata.cjs');
 const readJSON = (file, fallback) => fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : fallback;
 function write(file, value) {
@@ -32,9 +33,10 @@ function build(root = path.resolve(__dirname,'..'), {now = Date.now()} = {}) {
   if (archived.length) write(path.join(data,'archive.json'),JSON.stringify({version:1,articles:archived})+'\n');
   const reader = fs.readFileSync(path.join(root,'news/article.html'),'utf8');
   const assets = reader.split('</head>')[0].split('\n').filter(l => /<(script|link)\b/.test(l) && !/news-reader\.(css|js)|rel="icon"/.test(l)).join('\n');
-  const ctx = {assets,bySlug:all,metadata:R.seoMetadata([...all.values()]),generatedAt:db.generatedAt,now};
+  const presented = new Map([...all].map(([slug,record]) => [slug,presentationRecord(record,R.when)]));
+  const ctx = {assets,bySlug:presented,metadata:R.seoMetadata([...presented.values()]),generatedAt:db.generatedAt,now};
   const entries = new Map();
-  for (const record of all.values()) {
+  for (const record of presented.values()) {
     const meta = P.recordMetadata(record,!activeSlugs.has(record.slug));
     if (!meta) throw new Error(`Invalid retained publication metadata: ${record.slug}`);
     entries.set(record.slug,meta);
@@ -50,7 +52,7 @@ function build(root = path.resolve(__dirname,'..'), {now = Date.now()} = {}) {
     if (meta) entries.set(entry.name,meta);
   }
   const list = [...entries.values()].sort((a,b) => Date.parse(b.publishedAt)-Date.parse(a.publishedAt) || a.slug.localeCompare(b.slug));
-  write(path.join(out,'index.html'),R.hubPage(active,ctx));
+  write(path.join(out,'index.html'),R.hubPage(active.map(r => presented.get(r.slug)),ctx));
   write(path.join(out,'method.html'),R.methodPage(ctx));
   write(path.join(out,'archive/index.html'),R.archivePage(list,ctx));
   write(path.join(data,'archive-index.json'),JSON.stringify({version:1,articles:list},null,2)+'\n');
