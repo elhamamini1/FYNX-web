@@ -392,3 +392,39 @@ test('alternative return uses deposit timing and invalidates safely on edit and 
   alt.validity={badInput:false};fire('alternateReturnRate','input');assert.equal(answer.textContent,'');
   alt.value='5';fire('resetBtn','click');assert.equal(answer.textContent,'');assert.equal(alt.value,'');
 });
+
+for (const [start, deposit, rate, ending, status] of [
+  ['0', '0', '0', '0.00', 'Flat'],
+  ['0', '0', '12', '0.00', 'Flat'],
+  ['0', '0', '-12', '0.00', 'Flat'],
+  ['0', '100', '0', '1200.00', 'Growing'],
+  ['1000', '0', '0', '1000.00', 'Flat'],
+  ['1000', '0', '-12', '886.38', 'Shrinking'],
+  ['1000', '200', '12', '3663.33', 'Accelerating'],
+  ['1000', '10', '0', '1120.00', 'Growing']
+]) {
+  test('yearly status matches the balance change: ' + [start, deposit, rate].join('/'), () => {
+    const { el, fire, downloads } = boot();
+    for (const [id, value] of Object.entries({
+      startingBalance: start, monthlyDeposit: deposit, annualRate: rate, years: '1'
+    })) el(id).value = value;
+    fire('calculateBtn', 'click');
+    assert.ok(el('scheduleBody').innerHTML.includes('>' + status + '</span>'));
+    fire('downloadCompoundCsv', 'click');
+    const row = downloads[0].csv.trim().split('\r\n')[1].split(',');
+    assert.equal(row[4], ending);
+    assert.equal(row[5], status);
+  });
+}
+
+test('an empty projection remains flat in every yearly row and the CSV', () => {
+  const { el, fire, downloads } = boot();
+  el('startingBalance').value = '0';
+  el('monthlyDeposit').value = '0';
+  el('annualRate').value = '12';
+  el('years').value = '3';
+  fire('calculateBtn', 'click');
+  assert.equal((el('scheduleBody').innerHTML.match(/>Flat<\/span>/g) || []).length, 3);
+  fire('downloadCompoundCsv', 'click');
+  assert.deepEqual(downloads[0].csv.trim().split('\r\n').slice(1).map(row => row.split(',').at(-1)), ['Flat', 'Flat', 'Flat']);
+});
