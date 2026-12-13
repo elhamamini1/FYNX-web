@@ -37,3 +37,15 @@ test('Terminal chip keyboard focus ships behind the current scoped cache identit
     fs.rmSync(temp, {recursive:true,force:true});
   }
 });
+
+test('compact desktop launcher clearance ships in the single Terminal phone stylesheet', () => {
+  const asset = 'assets/css/terminal-phone.css';
+  const pin = release.SCOPED_ASSET_VERSIONS[asset];
+  assert.ok(pin && pin >= '20261213-terminal-assistant-compact-1');
+  const css = fs.readFileSync(path.resolve(__dirname, '../', asset), 'utf8');
+  assert.match(css, /@media \(min-width:761px\)\{\s*html body\.fx-terminal \.fa-root:not\(\.is-open\)\{bottom:max\(44px,var\(--fa-lift,0px\)\)\}/);
+  const shell = fs.readFileSync(path.resolve(__dirname, '../terminal.html'), 'utf8');
+  const rewritten = release.rewriteReferences(shell, 'terminal.html', new Set(release.ASSETS));
+  const refs = [...rewritten.matchAll(/\bhref="(\/assets\/css\/terminal-phone\.css[^"]*)"/g)].map(match=>match[1]);
+  assert.deepEqual(refs, ['/' + asset + '?v=' + pin]);
+});
