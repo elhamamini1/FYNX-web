@@ -246,6 +246,11 @@
     @media (max-width: 560px){
       .row{grid-template-columns:1fr}
     }
+    /* Give compact input cards the full row width, even in a desktop split layout. */
+    .pip-inputs{container:pip-inputs / inline-size}
+    @container pip-inputs (max-width:38rem){
+      .row{grid-template-columns:minmax(0,1fr)}
+    }
     label{
       color: var(--text);
       font-size: 13px;
@@ -481,7 +486,7 @@
 
       <div class="grid">
         <!-- Inputs -->
-        <div class="card">
+        <div class="card pip-inputs">
           <h3>Inputs</h3>
           <div class="hint">
             Pick the pair and your account currency. FYNX fills the quote-to-account rate: exactly 1 when the quote currency is your account currency, otherwise the latest ECB daily reference rate (not a live price). You can type your broker’s rate instead.
