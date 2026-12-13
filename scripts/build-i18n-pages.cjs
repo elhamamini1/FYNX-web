@@ -6,6 +6,7 @@ const C=require('./i18n/core.cjs');
 const {routeFile,sources,registry}=require('./i18n/catalog.cjs');
 const {inventory,assess}=require('./i18n/quality.cjs');
 const {withSpanishStoryDates}=require('./i18n/story-dates.cjs');
+const {withSpanishStoryTitles}=require('./i18n/story-titles.cjs');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 const headLinks=/<link\b(?=[^>]*\bhreflang=)[^>]*>[ \t]*(?:\r?\n)?/gi;
 const chooser=/<noscript data-fynx-languages="">[\s\S]*?<\/noscript>/gi;
@@ -43,7 +44,7 @@ function build(dist=path.join(C.ROOT,'dist'),{log=console.log,now=Date.now()}={}
     const candidates=langs.filter(l=>[...(layout.groups.metadata||[])].some(k=>dicts.get(l.code)[k]));
     for (const l of candidates) {
       const base=dicts.get(l.code);
-      const dict=l.code==='es' ? withSpanishStoryDates(p,C,base) : base;
+      const dict=l.code==='es' ? withSpanishStoryTitles(p,C,withSpanishStoryDates(p,C,base)) : base;
       if(dict!==base) p.spanishStoryDict=dict;
       const result=assess(layout,dict,p.kind);
       if (!result.complete) {
