@@ -283,11 +283,14 @@ html body[data-fynx-terminal][data-terminal-page=learn] .learning-card > :not(.l
 html body[data-fynx-terminal][data-terminal-page=learn] .learning-art { display: block; width: 100%; height: auto; aspect-ratio: 640 / 300; object-fit: cover; margin: 0 0 14px; background: #0d1311; }
 html body[data-fynx-terminal][data-terminal-page=learn] .learning-card .eyebrow { margin-bottom: 6px; }
 html body[data-fynx-terminal][data-terminal-page=learn] .learning-card > a { align-self: flex-start; margin-top: auto; }
+html body[data-fynx-terminal][data-terminal-page=learn] #quiz-content .learning-card > a { font-size: 13px; font-weight: 600; min-height: 44px; }
 @media (max-width: 600px) {
   html body[data-fynx-terminal][data-terminal-page=learn] .learning-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   html body[data-fynx-terminal][data-terminal-page=learn] .learning-card { padding: 0 0 12px; min-height: 0; }
   html body[data-fynx-terminal][data-terminal-page=learn] .learning-card > :not(.learning-art) { margin-left: 12px; margin-right: 12px; }
   html body[data-fynx-terminal][data-terminal-page=learn] .learning-art { aspect-ratio: 4 / 3; object-position: 70% 50%; margin-bottom: 10px; }
+  html body[data-fynx-terminal][data-terminal-page=learn] #quiz-content .learning-art { aspect-ratio: 640 / 300; object-position: center; }
+  html body[data-fynx-terminal][data-terminal-page=learn] #quiz-content .learning-card p { font-size: 13.5px; }
   html body[data-fynx-terminal][data-terminal-page=learn] .learning-card .eyebrow { margin-bottom: 2px; }
   html body[data-fynx-terminal][data-terminal-page=learn] .learning-card h2 { font-size: 18px; margin-bottom: 4px; }
   html body[data-fynx-terminal][data-terminal-page=learn] .learning-card p { margin-bottom: 10px; font-size: 12.5px; line-height: 1.45; }
