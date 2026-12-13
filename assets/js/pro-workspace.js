@@ -439,8 +439,7 @@ const journalUnit=result=>{
 function renderJournalTradeWindows(area,result,unit,historical){
  if(selected!=='analytics'||!user||!entitled())return;
  const comparison=result.journalTradeWindows;
- // Old live servers and saved snapshots do not have the data to recreate these windows.
- if(!comparison&&!historical)return;
+ // Older live servers may not return the comparison; explain rather than hide it.
  const section=node('section'),heading=node('h3','Latest 20 trades vs. prior 20');
  heading.id='journal-trade-windows';section.setAttribute('aria-labelledby',heading.id);section.append(heading);
  const date=value=>{
@@ -457,7 +456,7 @@ function renderJournalTradeWindows(area,result,unit,historical){
   'boundary-unverified':'The split falls within one recorded date, so the two groups cannot be verified without guessing execution order.'
  };
  if(comparison?.status!=='ready'||comparison.size!==20||!valid(comparison.previous)||!valid(comparison.latest)||comparison.previous.end>=comparison.latest.start){
-  section.append(node('p',!comparison&&historical?'This saved result predates the trade-window comparison.':
+  section.append(node('p',!comparison?(historical?'This saved result predates the trade-window comparison.':'The trade-window comparison is not available in this response. Run Journal analysis again when the updated calculation is available.'):
    Object.hasOwn(messages,comparison?.status)?messages[comparison.status]:'The two trade windows could not be verified.'));
   area.append(section);return;
  }
