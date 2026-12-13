@@ -94,12 +94,12 @@ test('weather and sports reject invalid parameters before any upstream request',
 const weatherSource=readFileSync(require.resolve('../assets/js/world-weather.js'),'utf8');
 const weatherAt=Date.parse('2026-12-13T12:30:00Z');
 const weatherHour=(offset,wind=2)=>({time:new Date(weatherAt+offset*60000).toISOString(),temp:12,wind,humidity:60,rain:5,icon:'cloudy'});
-async function weatherFixture(initial,check,alertFeed=[]){
+async function weatherFixture(initial,check,alertFeed=[],cityFetch){
   const dom=new JSDOM('<main data-world-feature="weather"></main>',{url:'https://www.fynxfinanceworld.com/weather',runScripts:'outside-only'});
   const w=dom.window, requests=[];
   let forecast=initial;
   w.Date.now=()=>weatherAt;
-  w.fetch=()=>new Promise(()=>{}); // Keep city index and external map out of this fixture.
+  w.fetch=cityFetch||(()=>new Promise(()=>{})); // External map scripts do not execute in this fixture.
   w.FynxCoverage={load:async (params,force)=>{
     if(params.kind==='forecast'){requests.push(force===true);return forecast;}
     return params.kind==='alerts'?alertFeed:{};
@@ -185,5 +185,39 @@ test('weather alerts distinguish incomplete records from a verified empty active
       if(message===incomplete||message==='Alert feed unavailable')assert.equal(panel.querySelector('a').href,'https://www.weather.gov/');
       if(feed?.[0]?.description===null)assert.match(panel.textContent,/Description unavailable/);
     },feed);
+  }
+});
+
+test('weather city search exits loading on failure and preserves usable rows in partial indexes',async()=>{
+  const paris=['Paris','','FR','11',48.85341,2.3488,'Europe/Paris'];
+  const badZone=['Broken','','FR','11',48,2,'Invalid/Zone'];
+  const unavailable=/City search unavailable/;
+  const cases=[
+    [{ok:false,json:async()=>[paris]},unavailable,null],
+    [{ok:true,json:async()=>{throw new Error('bad JSON');}},unavailable,null],
+    [{ok:true,json:async()=>({})},unavailable,null],
+    [{ok:true,json:async()=>[]},unavailable,null],
+    [{ok:true,json:async()=>[null,badZone]},unavailable,null],
+    [{ok:true,json:async()=>[null,paris,badZone]},/No match in available city records/,'Paris, FR'],
+    [{ok:true,json:async()=>[paris]},/No city found/,'Paris, FR']
+  ];
+  for(const [response,missing,match] of cases){
+    let release;
+    const pending=new Promise(resolve=>{release=resolve;});
+    await weatherFixture({hours:[weatherHour(30)]},async(doc,requests,setForecast,settle)=>{
+      const input=doc.querySelector('.wx-search input'),list=doc.querySelector('.wx-results');
+      const query=value=>{input.value=value;input.dispatchEvent(new doc.defaultView.Event('input',{bubbles:true}));};
+      query('Paris');
+      assert.match(list.textContent,/Loading cities/);
+      release(response);
+      await settle();
+      if(match)assert.equal(list.querySelector('button')?.textContent,match);
+      else assert.match(list.textContent,unavailable);
+      query('unknown city');
+      assert.match(list.textContent,missing);
+      assert.doesNotMatch(list.textContent,/Loading cities/);
+      if(match){query('Paris');list.querySelector('button').click();await settle();assert.equal(doc.querySelector('.wx-info h2').textContent,match);}
+      else assert.match(doc.querySelector('.wx-info').textContent,/Current forecast/);
+    },[],()=>pending);
   }
 });
