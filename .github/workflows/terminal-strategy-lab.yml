@@ -6,6 +6,11 @@ on:
       - 'assets/js/terminal/quantlab.js'
       - 'assets/js/terminal/quantlab-research.js'
       - 'assets/js/terminal/quantlab-strategy.js'
+      - 'assets/js/terminal/quant-library*.js'
+      - 'assets/data/terminal-quant/**'
+      - 'assets/css/terminal-quant-library.css'
+      - 'scripts/import-terminal-quant.py'
+      - 'scripts/test-terminal-quant-library.cjs'
       - 'scripts/test-terminal-strategy-lab.cjs'
       - '.github/workflows/terminal-strategy-lab.yml'
 
@@ -22,6 +27,8 @@ jobs:
         with:
           node-version: '22'
       - run: node --check assets/js/terminal/quantlab-strategy.js
+      - run: node --check assets/js/terminal/quant-library.js
+      - run: node --test scripts/test-terminal-quant-library.cjs
       - run: node scripts/test-terminal-strategy-lab.cjs
         env:
           VERBOSE: '1'

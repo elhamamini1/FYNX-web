@@ -723,6 +723,7 @@
     top.append(chips([['SPY', 'S&P 500'], ['QQQ', 'Nasdaq 100'], ['AAPL', 'Apple'], ['BTC-USD', 'Bitcoin'], ['EURUSD=X', 'EUR/USD'], ['GC=F', 'Gold'], ['CL=F', 'Crude'], ['TLT', 'Treasuries']], BV.sym, s => { BV.sym = s; saveB(); rerun(); }));
     wrap.append(top);
     const rc = el('div', 'fx-ql-card'); rc.append(el('h3', '', 'RULES (PLAIN ENGLISH)'));
+    rc.append(btn('Explore 44 strategies in QLIB', 'fx-ql-btn', () => PG.open('qlib')));
     rc.append(chips(PRESETS.map(p => [p[0], p[1]]), PRESETS.find(p => p[2] === BV.text)?.[0], k => { const p = PRESETS.find(x => x[0] === k); BV.text = p[2]; BV.preset = k; BV.draft = undefined; saveB(); rerun(); }));
     const ta = el('textarea', 'fx-sl-rules'); ta.value = typeof BV.draft === 'string' ? BV.draft : BV.text; ta.spellcheck = false; ta.setAttribute('aria-label', 'Strategy rules in plain English'); ta.style.marginTop = '8px';
     const parsed = el('div'); parsed.style.marginTop = '8px';
@@ -1269,8 +1270,38 @@
   Object.assign(T.PANEL_DESC, {btest: 'Plain-English rules, event-driven backtest, out-of-sample', optim: 'Min variance, max Sharpe, risk parity, HRP, walk-forward', fcast: 'Similar past candle patterns and what came next'});
   for (const k of ['btest', 'optim', 'fcast']) T.LINK_LABEL[k] = 'Full';
   Object.assign(T.RENDER, {btest: renderBtest, optim: renderOptim, fcast: renderFcast});
-  T.EXTRA_GROUPS.push(['Strategy lab', ['btest', 'optim', 'fcast']]);
+  T.PANELS.qlib = ['QLIB', 'Quant library', 'qlib'];
+  T.PANEL_DESC.qlib = 'Strategy guides, model backtests, research prompts and study plan';
+  T.RENDER.qlib = () => {
+    const box = el('div', 'fx-ql');
+    for (const [title, tab] of [['44 strategy guides', 'strategies'], ['13 model backtests', 'tests'],
+      ['100 research prompts', 'prompts'], ['30-day study plan', 'learning-map/30-day-plan.md'], ['Review risk', 'review']]) {
+      box.append(btn(title, 'fx-ql-btn', () => PG.open('qlib', tab)));
+    }
+    panel('qlib').replaceChildren(box);
+  };
+  T.EXTRA_GROUPS.push(['Strategy lab', ['btest', 'optim', 'fcast', 'qlib']]);
   if (PG) {
+    T.PAGE_NAMES.push('QLIB');
+    PG.add('qlib', 'Quant library', async (host, arg, alive) => {
+      PG.setHead('QLIB', 'Quant library', 'Research and simulation only · No orders');
+      const root = el('div', 'qlib', 'Loading quant library…');
+      host.append(root);
+      if (!document.getElementById('qlib-style')) {
+        const css = el('link');
+        css.rel = 'stylesheet'; css.id = 'qlib-style';
+        css.href = '/assets/css/terminal-quant-library.css?v=20261213-qlib-1';
+        document.head.append(css);
+      }
+      try {
+        const lib = await import('/assets/js/terminal/quant-library.js?v=20261213-qlib-1');
+        if (alive() && root.isConnected) await lib.mount(T, PG, root, arg);
+      } catch (e) {
+        T.report('qlib', e);
+        root.replaceChildren(el('p', '', 'Quant library could not load. Check your connection.'),
+          btn('Retry', 'fx-ql-btn', () => PG.rerender()));
+      }
+    });
     PG.add('btest', 'Strategy backtester', renderBtestPage); PG.add('backtest', 'Strategy backtester', renderBtestPage);
     PG.add('optim', 'Portfolio optimizer', renderOptimPage); PG.add('optimize', 'Portfolio optimizer', renderOptimPage);
     PG.add('fcast', 'K-line forecaster', renderFcastPage); PG.add('forecast', 'K-line forecaster', renderFcastPage);
