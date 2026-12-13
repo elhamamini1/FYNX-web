@@ -283,6 +283,7 @@
     .btn:hover{
       transform:translateY(-1px);
     }
+    #scheduleExportBtn,#yearlyExportBtn{min-width:0;max-width:100%;overflow-wrap:anywhere}
     .result-status{
       padding:.9rem 1rem;
       border-radius:14px;
@@ -633,10 +634,11 @@
       </section>
 
       <section class="summary-box" aria-labelledby="scheduleExportTitle">
-        <h3 id="scheduleExportTitle">Use the monthly schedule in a spreadsheet</h3>
-        <p id="scheduleExportHelp">The CSV contains the regular schedule shown below, including any extra monthly payment. It does not include the separate one-time payment comparison. Amounts are modeled in USD and rounded to cents.</p>
+        <h3 id="scheduleExportTitle">Use the payoff schedule in a spreadsheet</h3>
+        <p id="scheduleExportHelp">Choose the monthly schedule or year-by-year totals, including any recurring extra payment. Years start with your first modeled payment, not January. Both CSVs exclude the separate one-time payment comparison. Amounts are modeled in USD and rounded to cents; yearly totals use unrounded monthly amounts.</p>
         <div class="button-row">
           <button class="btn secondary" type="button" id="scheduleExportBtn" aria-describedby="scheduleExportHelp" disabled>Download payoff schedule CSV</button>
+          <button class="btn secondary" type="button" id="yearlyExportBtn" aria-describedby="scheduleExportHelp" disabled>Download yearly totals CSV</button>
         </div>
         <p id="scheduleExportStatus" role="status" aria-atomic="true"></p>
       </section>
@@ -736,42 +738,54 @@
     const scheduleKey = () => JSON.stringify(scheduleInputIds.map(id => document.getElementById(id).value));
     const scheduleExportButton = document.getElementById("scheduleExportBtn");
     const scheduleExportStatus = document.getElementById("scheduleExportStatus");
+    const yearlyExportButton = document.getElementById("yearlyExportBtn");
     const csvHeader = "Month,Starting Balance (USD),Interest (USD),Payment (USD),Principal Paid (USD),Ending Balance (USD)";
+    const yearlyCsvHeader = "Payment Year,First Payment Month,Last Payment Month,Total Paid (USD),Principal Paid (USD),Interest Paid (USD),Ending Balance (USD)";
     let scheduleExport = null;
     let alternateDebtBase = null;
 
-    function setScheduleExport(rows = null) {
+    function setScheduleExport(rows = null, years = []) {
       if (!scheduleExportButton || !scheduleExportStatus) return;
-      scheduleExport = rows?.length ? {rows, key: scheduleKey()} : null;
+      const yearlyRows = years.map(({first, last, paid, principal, interest, balance}, i) => ({
+        indices: [i + 1, first, last], amounts: [paid, principal, interest, balance]
+      }));
+      const validYears = yearlyRows.length > 0 && yearlyRows.every(row => row.amounts.every(Number.isFinite));
+      scheduleExport = rows?.length ? {rows, yearlyRows: validYears ? yearlyRows.map(row => [...row.indices, ...row.amounts.map(value => formatCurrency(value).replace(/[$,]/g, ""))]) : [], key: scheduleKey()} : null;
       scheduleExportButton.disabled = !scheduleExport;
+      if (yearlyExportButton) yearlyExportButton.disabled = !scheduleExport?.yearlyRows.length;
       scheduleExportStatus.textContent = "";
     }
 
-    if (scheduleExportButton && scheduleExportStatus) scheduleExportButton.addEventListener("click", () => {
-      if (!scheduleExport || scheduleExport.key !== scheduleKey()) {
+    function downloadPayoffCsv(yearly = false) {
+      if (!scheduleExport || scheduleExport.key !== scheduleKey() || (yearly && !scheduleExport.yearlyRows.length)) {
         setScheduleExport();
         scheduleExportStatus.textContent = "Calculate again before downloading the current schedule.";
         return;
       }
-      const {rows} = scheduleExport;
+      const rows = yearly ? scheduleExport.yearlyRows : scheduleExport.rows;
       let objectURL, link;
       try {
-        const data = [csvHeader, ...rows.map(row => row.join(","))].join("\r\n") + "\r\n";
+        const data = [yearly ? yearlyCsvHeader : csvHeader, ...rows.map(row => row.join(","))].join("\r\n") + "\r\n";
         objectURL = window.URL.createObjectURL(new window.Blob([data], {type:"text/csv;charset=utf-8"}));
         link = document.createElement("a");
         link.href = objectURL;
-        link.download = "fynx-debt-payoff-schedule.csv";
+        link.download = yearly ? "fynx-debt-payoff-yearly-totals.csv" : "fynx-debt-payoff-schedule.csv";
         link.hidden = true;
         document.body.append(link);
         link.click();
-        scheduleExportStatus.textContent = `CSV prepared with ${plural(rows.length, "monthly payment")}.`;
+        scheduleExportStatus.textContent = `CSV prepared with ${plural(rows.length, yearly ? "payment year" : "monthly payment")}.`;
       } catch {
         scheduleExportStatus.textContent = "This browser couldn’t prepare the CSV. You can still use the schedule below.";
       } finally {
         link?.remove();
         if (objectURL) window.setTimeout(() => window.URL.revokeObjectURL(objectURL), 1500);
       }
-    });
+    }
+
+    if (scheduleExportStatus) {
+      scheduleExportButton?.addEventListener("click", () => downloadPayoffCsv());
+      yearlyExportButton?.addEventListener("click", () => downloadPayoffCsv(true));
+    }
 
     function renderPrincipalMilestones(milestones = []) {
       const box = document.getElementById("principalMilestones");
@@ -1162,7 +1176,7 @@
 
       renderTargets(originalLoan, monthlyRate, monthlyPaymentInput, targetMonths);
       scheduleBody.innerHTML = rows;
-      setScheduleExport(allRowsFinite ? csvRows : null);
+      setScheduleExport(allRowsFinite ? csvRows : null, allRowsFinite ? payoffYears : []);
       renderPayoffYears(allRowsFinite ? payoffYears : []);
       renderPrincipalMilestones(allRowsFinite && Number.isFinite(totalInterest) ? milestones : []);
       alternateDebtBase = allRowsFinite && Number.isFinite(totalInterest)
