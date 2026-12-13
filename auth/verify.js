@@ -41,7 +41,7 @@ async function send(user, quiet) {
     if (result.sent && !quiet) say('Verification email sent. Check your inbox and spam folder.', 'ok');
     if (!result.sent && !quiet) say(`You can send another email in ${result.wait} seconds.`, 'error');
   } catch (error) {
-    if (!quiet) say(error?.code === 'auth/too-many-requests' ? 'Too many emails were sent. Wait a few minutes, then try again.' : 'The email couldn’t be sent. Try again in a minute.', 'error');
+    say(error?.code === 'auth/too-many-requests' ? 'Too many emails were sent. Wait a few minutes, then try again.' : 'The email couldn’t be sent. Try again in a minute.', 'error');
   }
   countdown(user.uid);
 }
@@ -51,11 +51,11 @@ onAuthStateChanged(auth, async user => {
   clearInterval(poll);
   if (!user) {
     lead.textContent = 'Sign in first, then verify your email address.';
-    show(); const a = document.createElement('a'); a.className = 'btn primary'; a.textContent = 'Sign in'; a.href = '/auth/login?returnTo=' + encodeURIComponent('/auth/verify' + location.search); check.before(a);
+    show(); const a = document.createElement('a'); a.className = 'btn primary'; a.textContent = 'Sign in'; a.href = '/auth/login?returnTo=' + encodeURIComponent(target()); check.before(a);
     return;
   }
   if (!needsVerification(user)) return done();
-  lead.replaceChildren('We sent a verification link to ', Object.assign(document.createElement('span'), {className: 'email', textContent: user.email || 'your email'}), '. Confirm it to start using your FYNX account.');
+  lead.replaceChildren('Check the inbox for ', Object.assign(document.createElement('span'), {className: 'email', textContent: user.email || 'your email'}), '. Confirm it to start using your FYNX account.');
   show('steps', 'check', 'resend', 'other');
   // Send automatically once when the person arrives without a recent email (for example, after signing in again).
   if (!resendWait(user.uid) && params.get('sent') !== '1') await send(user, true);

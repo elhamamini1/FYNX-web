@@ -14,16 +14,16 @@ const scripts='<link rel="stylesheet" href="/assets/css/membership.css?v=2026121
 function addScripts(html){
  return html.includes('src="/assets/js/membership.js')?html:html.replace('</head>',scripts+'</head>');
 }
-function article(html){
+function article(html,key=publicKey){
  if(!html.includes('data-intel-id='))return html;
  const start=html.search(/<section\b[^>]*\bid="overview"/);
  const end=html.search(/<section\b[^>]*\bid="(?:related|sources)"/);
  if(start<0||end<=start||!html.slice(start,end).includes('id="analysis"'))throw Error('Unrecognized Intelligence article');
- const record=seal('reading',html.slice(start,end));
+ const record=seal('reading',html.slice(start,end),key);
  const gate='<div class="member-article" data-member-read><p>FYNX Intelligence · <a href="/pro#plans">View reading plans</a></p></div><script type="application/json" id="member-story">'+JSON.stringify(record)+'</script>';
  return addScripts(html.slice(0,start)+gate+html.slice(end)).replace(/"isAccessibleForFree"\s*:\s*true/g,'"isAccessibleForFree":false,"hasPart":{"@type":"WebPageElement","isAccessibleForFree":false,"cssSelector":".member-article"}');
 }
-function terminal(dir){
+function terminal(dir,key){
  const file=path.join(dir,'terminal.html');
  let html=fs.readFileSync(file,'utf8');
  const start=html.indexOf('<a class="fx-skip"'),end=html.indexOf('<noscript>',start);
@@ -40,7 +40,7 @@ function terminal(dir){
  });
  if(code.length<30||!shell.includes('fx-command')||fs.existsSync(path.join(dir,'assets/js/terminal/app.js')))throw Error('Terminal application was not packaged');
  const bundle=(scope,content)=>{
-  const data=JSON.stringify(seal(scope,content));
+  const data=JSON.stringify(seal(scope,content,key));
   const url='/assets/'+scope+'-'+createHash('sha256').update(data).digest('hex').slice(0,16)+'.json';
   fs.writeFileSync(path.join(dir,url),data);
   return url;
@@ -50,7 +50,7 @@ function terminal(dir){
  const markets=bundle('markets',fs.readFileSync(plusPath,'utf8'));fs.unlinkSync(plusPath);
  fs.writeFileSync(file,html.replace('<body ','<body data-full="'+full+'" data-markets="'+markets+'" '));
 }
-function protect(dir){
+function protect(dir,key=publicKey){
  const intel=path.join(dir,'intelligence/data'),file=path.join(intel,'articles.json');
  const data=JSON.parse(fs.readFileSync(file,'utf8'));
  // Preserve attributed discovery metadata and delayed quote inputs used by
@@ -63,11 +63,11 @@ function protect(dir){
   if(!entry.endsWith('.html')||!entry.includes('intelligence/'))continue;
   const name=path.join(dir,entry),html=fs.readFileSync(name,'utf8');
   if(html.includes('data-intel-id=')){
-   try{fs.writeFileSync(name,article(html));count++;}catch(e){throw Error(entry+': '+e.message);}
+   try{fs.writeFileSync(name,article(html,key));count++;}catch(e){throw Error(entry+': '+e.message);}
   }else if(html.includes('data-intel-search'))fs.writeFileSync(name,addScripts(html));
  }
  if(!data.articles.length||count<data.articles.length)throw Error('Missing protected articles');
- terminal(dir);
+ terminal(dir,key);
  console.log('Protected '+count+' Intelligence pages and both Terminal experiences.');
 }
 if(require.main===module)protect(path.resolve(process.argv[2]||'dist'));

@@ -73,6 +73,12 @@
     }
     return section;
   }
+  function clearReading(){
+    document.querySelectorAll('.rt-listen button:not([hidden])').forEach(b=>{
+      if(b.textContent.includes('Stop'))b.click();
+    });
+    document.querySelector('.fx-article .rt-bar')?.remove();
+  }
   let target=null,last,run=0;
   function observe(s){
     if(!target)return;
@@ -83,12 +89,12 @@
     const job=++run;
     const loaded=document.querySelector('[data-reader-loaded]');
     const controls=document.querySelector('.reader-reading-controls');
+    clearReading();
     if(loaded)loaded.hidden=true;
     if(controls)controls.hidden=true;
     host.replaceChildren(node('p','Checking membership…','member-loading'));
     if(s?.checking)return;
     if(!s?.verified||!s?.access?.reading){
-      if(loaded)window.speechSynthesis?.cancel();
       wall(host,s,false,false,article?.coverageLevel==='headline-only');
       if(article?.sourceUrl&&/^https:\/\//.test(article.sourceUrl))host.append(link('Visit '+article.source+' ↗',article.sourceUrl,'member-original'));
       return;
@@ -98,6 +104,7 @@
         const html=await open('reading',record,s.uid);
         if(job!==run)return;
         host.innerHTML=html;
+        document.dispatchEvent(new Event('fynx:reading-ready'));
         if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView();
       }else{
         const context=await P.server({action:'coverage',accountUid:s.uid,id:article.id,title:article.title});
@@ -125,7 +132,7 @@
   if(host)start({host,record:JSON.parse(document.getElementById('member-story').textContent)});
   window.addEventListener('pagehide',()=>{
     if(!target)return;
-    ++run;last=null;target.host.replaceChildren();
+    ++run;last=null;clearReading();target.host.replaceChildren();
     const loaded=document.querySelector('[data-reader-loaded]');if(loaded)loaded.hidden=true;
   });
   window.addEventListener('pageshow',e=>{if(e.persisted&&target)P?.refresh().then(observe);});

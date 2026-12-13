@@ -76,7 +76,9 @@ function updateNewsDraftLink(){
   const link=node('a','Return to your research note');link.href=draft.returnPath.replace(/\.html$/, '')+'?resumeResearch=1';note.append(link);$('accessMessage').after(note);
  }catch{}
 }
-function updateAccess(){if(selected==='export')for(const field of $('fields').querySelectorAll('[data-export-date-control]'))field.hidden=!entitled();const plan=state.plans?.[state.tier];$('membershipTitle').textContent=plan?(state.accessProvider==='owner'?(state.membershipLabel||'FYNX Owner — Lifetime Unlimited Access'):state.accessProvider==='apple'?'FYNX Pro · App Store':plan.name+' membership'):state.billingUnavailable?'Membership unavailable':user?'Free account':'Free to explore';$('membershipText').textContent=plan&&state.accessProvider==='owner'?'Complimentary lifetime access to every FYNX product and every future premium feature. No subscription, no payment, no daily limits.':plan&&state.accessProvider==='apple'?'Verified App Store access. Manage renewal through Apple.':plan?`${plan.products.length} advanced tools · ${plan.saved} saved workspaces. ${state.accessProvider==='tester'?'Complimentary test access. No renewal.':state.subscription?.cancelAtPeriodEnd?'Cancels at period end.':state.subscription?.interval==='week'?'Weekly subscription active.':'Monthly subscription active.'}`:state.billingUnavailable?(state.hasBillingAccount?'We could not verify your membership. Refresh to try again; Manage subscription remains available for payment details and cancellation.':'We could not verify your membership. Refresh to try again.'):'Explore headlines, lessons and standard tools. Choose a membership to read the full FYNX brief.';$('manageBilling').hidden=!state.hasBillingAccount;$('signIn').textContent=user?'Profile':'Sign in';$('signIn').href=user?'/profile':signInPath();$('accessMessage').replaceChildren();if(!user){$('accessMessage').append(node('span','Preview this tool for free. '));const a=node('a','Sign in to save work or choose a membership.');a.href=signInPath();$('accessMessage').append(a);}else if(state.billingUnavailable){$('accessMessage').textContent='Membership verification is temporarily unavailable. Refresh before using a paid tool.';}else if(!entitled()){$('accessMessage').textContent=`${catalog[selected][1]} or higher unlocks this tool. Choose a weekly or monthly membership above.`;}else $('accessMessage').textContent='Included in your membership.';for(const b of document.querySelectorAll('[data-plan]')){
+function updateAccess(){if(selected==='export')for(const field of $('fields').querySelectorAll('[data-export-date-control]'))field.hidden=!entitled();const plan=state.plans?.[state.tier];$('membershipTitle').textContent=plan?(state.accessProvider==='owner'?(state.membershipLabel||'FYNX Owner — Lifetime Unlimited Access'):state.accessProvider==='apple'?'FYNX Pro · App Store':plan.name+' membership'):state.billingUnavailable?'Membership unavailable':user?'Free account':'Free to explore';$('membershipText').textContent=plan&&state.accessProvider==='owner'?'Complimentary lifetime access to every FYNX product and every future premium feature. No subscription, no payment, no daily limits.':plan&&state.accessProvider==='apple'?'Verified App Store access. Manage renewal through Apple.':plan?`${plan.products.length} advanced tools · ${plan.saved} saved workspaces. ${state.accessProvider==='tester'?'Complimentary test access. No renewal.':state.subscription?.cancelAtPeriodEnd?'Cancels at period end.':state.subscription?.interval==='week'?'Weekly subscription active.':'Monthly subscription active.'}`:state.billingUnavailable?(state.hasBillingAccount?'We could not verify your membership. Refresh to try again; Manage subscription remains available for payment details and cancellation.':'We could not verify your membership. Refresh to try again.'):'Explore headlines, lessons and standard tools. Choose a membership to read the full FYNX brief.';$('manageBilling').hidden=!state.hasBillingAccount;$('signIn').textContent=user?'Profile':'Sign in';$('signIn').href=user?'/profile':signInPath();$('accessMessage').replaceChildren();if(!user){$('accessMessage').append(node('span','Preview this tool for free. '));const a=node('a','Sign in to save work or choose a membership.');a.href=signInPath();$('accessMessage').append(a);}else if(state.billingUnavailable){$('accessMessage').textContent='Membership verification is temporarily unavailable. Refresh before using a paid tool.';}else if(!entitled()){$('accessMessage').textContent=`${catalog[selected][1]} or higher unlocks this tool. Choose a weekly or monthly membership above.`;}else $('accessMessage').textContent='Included in your membership.';paintPlanButtons(plan);updateNewsDraftLink();}
+function paintPlanButtons(plan){
+ for(const b of document.querySelectorAll('[data-plan]')){
  const same=state.tier===b.dataset.plan, test=state.accessProvider==='tester';
  const name=({starter:'Essential',plus:'Plus',pro:'Professional'})[b.dataset.plan];
  b.textContent=same?'Current plan':test?'Test access only':state.verificationRequired?'Verify email':state.tier?'Manage membership':'Subscribe to '+name;
@@ -87,7 +89,7 @@ function updateAccess(){if(selected==='export')for(const field of $('fields').qu
   b.textContent=included?'Open in workspace':'Preview tool';
   b.closest('article').classList.toggle('is-locked',!included);
  }
- updateNewsDraftLink();}
+}
 function selectTool(key,input,{reset=false}={}){if(!Object.hasOwn(catalog,key))return;
  if(reset){toolDrafts.clear();simulationBaseline=null;}
  else if($('fields')?.querySelector('[name]')){
@@ -777,6 +779,7 @@ function releaseOperation(operation){
  if(!operation||busy!==operation)return;
  busy=null;
  for(const [button,wasDisabled] of operation.buttonStates)if(button.isConnected)button.disabled=wasDisabled;
+ paintPlanButtons(state.plans?.[state.tier]);
  const keep=operation.focusableSave;
  if(keep?.isConnected)keep.removeAttribute('aria-disabled');
 }
@@ -1323,7 +1326,7 @@ async function openBilling(action,tier){
  if(action==='checkout'){
   if(state.verificationRequired){location.href='/auth/verify?returnTo='+encodeURIComponent('/pro?plan='+tier+'&tool='+tool+'#plans');return;}
   if(state.accessProvider==='tester')throw Error('Test access is complimentary.');
-  if(state.tier){location.href='/contact';return;}
+  if(state.tier){if(state.hasBillingAccount)return openBilling('portal');location.href='/contact';return;}
   if(state.catalog!=='web-202612'||state.billingUnavailable)throw Error('Refresh membership to confirm the current price before checkout.');
  }
  const d=(await call({action,accountUid:uid,tool,...(action==='checkout'?{tier,catalog:state.catalog}:{})})).data;

@@ -6,12 +6,13 @@ const { JSDOM } = require('jsdom');
 const html = fs.readFileSync('welcome.html', 'utf8');
 const source = fs.readFileSync('assets/js/welcome.js', 'utf8');
 
-async function setup({initial = {uid: 'paid-a', signedIn: true}, response, refresh} = {}) {
+async function setup({initial = {uid: 'paid-a', signedIn: true}, response, refresh, back} = {}) {
   const dom = new JSDOM(html, {
     url: 'https://www.fynxfinanceworld.com/welcome.html?plan=pro',
     runScripts: 'outside-only'
   });
   const w = dom.window;
+  if(back)w.sessionStorage.setItem("fynx.plan.return",JSON.stringify(back));
   let calls = 0, meter = {limit: 15, left: 12}, listener;
   w.setTimeout = fn => { fn(); return 0; };
   w.FYNXPlan = {
@@ -66,7 +67,7 @@ test('sign-out during verification returns to sign-in instead of polling for pay
   } finally { h.dom.window.close(); }
 });
 
-test('paid welcome refreshes the allowance when server usage arrives without restarting the tour', async () => {
+test('paid welcome keeps actual benefits and tour position during usage refreshes', async () => {
   const membership = {uid: 'paid-a', signedIn: true, verified: true, tier: 'starter'};
   const h = await setup({response: membership});
   try {
@@ -74,10 +75,10 @@ test('paid welcome refreshes the allowance when server usage arrives without res
     d.getElementById('wlNext').click();
     assert.equal(d.querySelector('#wlSteps h3').textContent, 'Read Intelligence');
     h.emit(membership, {limit: 15, left: 4});
-    assert.equal(d.getElementById('wlToday').textContent, '4 of 15 analyses left');
+    assert.equal(d.getElementById('wlToday').textContent, 'Reading and six Pro tools');
     assert.equal(d.querySelector('#wlSteps h3').textContent, 'Read Intelligence');
-    assert.match(d.querySelector('#wlWelcome > .wl-fine').textContent, /00:00 UTC/);
-    assert.match(d.querySelector('#wlWelcome > .wl-fine').textContent, /local allowance/);
+    assert.match(d.querySelector('#wlWelcome > .wl-fine').textContent, /FYNX Intelligence/);
+    assert.doesNotMatch(d.querySelector('#wlWelcome > .wl-fine').textContent, /local allowance/);
   } finally { h.dom.window.close(); }
 });
 
@@ -265,4 +266,10 @@ test('last tour action and primary action describe the actual tier-specific dest
       assert.equal(next.textContent, 'Next →');
     } finally { h.dom.window.close(); }
   }
+});
+test('verified readers can resume a recent story without accepting outside links or locked desks',async()=>{
+ for(const [path,allowed] of [['/intelligence/example/',true],['/news/article?id=abc',true],['//invalid.example/intelligence/',false],['/terminal',false],['/auth/login',false]]){
+   const h=await setup({response:paid('paid-a','starter'),back:{path,at:Date.now()-100}});
+   try{assert.equal(h.document.getElementById('wlStart').getAttribute('href'),allowed?path:'/pro?tool=analytics#workbench');}finally{h.dom.window.close();}
+ }
 });

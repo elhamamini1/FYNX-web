@@ -53,7 +53,7 @@
     const readingTools = () => {
       if (!document.querySelector('article.fx-article[data-intel-id], [data-news-reader]')) return;
       for (const [name, marker, src] of [
-        ['reading-tools', 'readingTools', '/assets/js/reading-tools.js?v=20261211-reading-guide-1'],
+        ['reading-tools', 'readingTools', '/assets/js/reading-tools.js?v=20261213-member-1'],
         ['reading-guide', 'readingGuide', '/assets/js/reading-guide.js?v=20261211-reading-guide-1']
       ]) {
         if (document.querySelector('script[data-' + name + ']')) continue;

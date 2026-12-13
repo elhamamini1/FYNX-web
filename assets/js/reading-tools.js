@@ -219,7 +219,12 @@
 
   function boot() {
     if (!document.getElementById('fynx-rt-css')) { const l = document.createElement('link'); l.id = 'fynx-rt-css'; l.rel = 'stylesheet'; l.href = '/assets/css/reading-tools.css?v=20261211-reading-guide-1'; document.head.append(l); }
-    const article = document.querySelector('article.fx-article[data-intel-id]'); if (article) intelligence(article);
+    const article = document.querySelector('article.fx-article[data-intel-id]'); if (article) {
+      if (article.querySelector('[data-member-read]')) {
+        document.addEventListener('fynx:reading-ready', () => intelligence(article));
+        if (article.querySelector('#overview')) intelligence(article);
+      } else intelligence(article);
+    }
     const main = document.querySelector('[data-news-reader]'); if (main) reader(main);
   }
   window.FynxReadingTools = {topicsFor, TOPICS};

@@ -65,10 +65,17 @@
 <meta name="twitter:image" content="https://www.fynxfinanceworld.com/assets/social/fynx-accounts.png">
 <meta name="twitter:image:alt" content="FYNX Finance World — Verify Email">
 <!-- site-metadata:end -->
-<script src="/assets/js/site-theme-init.js?v=20261213-visuals-1"></script>
+<script src="/assets/js/site-theme-init.js?v=20261213-member-1"></script>
 <link rel="stylesheet" href="/assets/site-design.css?v=20261206-clean-urls-1">
 <style>
 html[data-theme=dark]{color-scheme:dark}
+html body .bar .logo{display:grid!important;line-height:1.2;gap:3px}
+html body .card .icon{color:var(--fynx-accent);background:var(--fynx-panel-2)}
+html body .card .fine{color:var(--fynx-muted)}
+html body .card .btn{font-size:15px;min-height:46px}
+html body .card .email{overflow-wrap:anywhere}
+html[data-theme=dark] body .card .status[data-kind=error]{background:#3c1e23;color:#ffcdcf}
+html[data-theme=dark] body .card .status[data-kind=ok]{background:#15372a;color:#bdedd5}
 body{background:var(--fynx-bg);color:var(--fynx-text)}
 body .card,body main:not(:has(.card)){background:var(--fynx-panel);border-color:var(--fynx-line);color:var(--fynx-text)}
 body .lead,body .steps,body .muted{color:var(--fynx-muted)}
@@ -78,7 +85,7 @@ body .btn,body main input{background:var(--fynx-panel-2);border-color:var(--fynx
 body .btn.primary,body main button[type=submit]{background:var(--fynx-accent);color:var(--fynx-on-accent)}
 </style>
 </head>
-<body>
+<body data-no-assistant>
   <header class="bar"><a class="logo" href="/" aria-label="FYNX Finance World home"><strong>FYNX</strong><span>FINANCE WORLD</span></a><a class="back" href="/">Back to FYNX</a></header>
   <main>
     <section class="card" aria-labelledby="title">
@@ -97,6 +104,6 @@ body .btn.primary,body main button[type=submit]{background:var(--fynx-accent);co
       <p class="fine">FYNX asks every email account to confirm its address before it can save a journal, vote or sync data. Google and Apple sign-ins are already verified.</p>
     </section>
   </main>
-  <script type="module" src="./verify.js?v=20261206-clean-urls-1"></script>
+  <script type="module" src="./verify.js?v=20261213-member-1"></script>
 </body>
 </html>

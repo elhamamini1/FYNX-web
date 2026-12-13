@@ -34,8 +34,8 @@
   };
   let step = 0, steps = [], activeMembership = null;
   function paintAllowance() {
-    const m = P.meter('analysis');
-    $('wlToday').textContent = Number.isFinite(m.limit) ? `${m.left} of ${m.limit} analyses left` : 'Unlimited';
+    const tier = activeMembership?.tier;
+    $('wlToday').textContent = tier === 'pro' ? 'Full Terminal' : tier === 'plus' ? 'Terminal Markets' : 'Reading and six Pro tools';
   }
   function renderStep() {
     const host = $('wlSteps'); host.replaceChildren();
@@ -75,6 +75,20 @@
     P.PERKS[tier].forEach((x, i) => { const li = document.createElement('li'); li.textContent = x; li.style.animationDelay = (i * 90) + 'ms'; perks.append(li); });
     $('wlStart').href = tier === 'starter' ? '/pro?tool=analytics#workbench' : tier === 'pro' ? '/terminal?desk=strategy' : '/terminal';
     $('wlStart').textContent = tier === 'starter' ? 'Open your Pro workspace →' : 'Open your Terminal →';
+    // Only offer the page that led to checkout once the member is verified.
+    try {
+      const item = JSON.parse(sessionStorage.getItem('fynx.plan.return'));
+      sessionStorage.removeItem('fynx.plan.return');
+      if (item?.path && Number.isFinite(item.at) && item.at <= Date.now() && Date.now()-item.at < 3600000) {
+        const url = new URL(item.path, location.origin);
+        const terminal = /^\/terminal(?:\.html)?$/.test(url.pathname) && tier !== 'starter';
+        const story = /^\/(?:[a-z]{2}(?:-[A-Za-z]+)?\/)?(?:intelligence\/|news\/article(?:\.html)?$)/.test(url.pathname);
+        if (url.origin === location.origin && (terminal || story)) {
+          $('wlStart').href = url.pathname + url.search + url.hash;
+          $('wlStart').textContent = story ? 'Continue reading →' : 'Return to Terminal →';
+        }
+      }
+    } catch {}
     steps = TOURS[tier]; step = 0;
     const dots = $('wlDots'); dots.replaceChildren();
     dots.setAttribute('aria-label', 'Membership tour steps');
