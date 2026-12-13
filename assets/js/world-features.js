@@ -159,7 +159,10 @@
             const a=link(i.title,window.FynxCoverage.href(i));a.append(node('small',i.source+' · '+clock(i.publishedAt)));links.append(a);
           }
           if(!links.children.length)links.textContent='No matching reports available.';
-        }catch{links.textContent='Reporting unavailable. Open the section to try again.';}
+        }catch{
+          if(run!==token)return;
+          links.textContent='Reporting unavailable. Open the section to try again.';
+        }
       }
     }
     const clear=button('Clear selection',()=>{ for(const input of form.querySelectorAll('input'))input.checked=false;form.requestSubmit();});
