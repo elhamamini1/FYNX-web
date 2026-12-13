@@ -1,6 +1,14 @@
 {
- "generatedAt": "2026-12-12T14:53:33.278Z",
+ "generatedAt": "2026-12-13T06:29:06.241Z",
  "items": [
+  {
+   "reason": "sensitive subject",
+   "title": "Nvidia Scandal: How Did Alice Huang Help Send AI Chips to China?",
+   "sources": [
+    "Pakistan Matters"
+   ],
+   "at": "2026-12-13T06:29:06.241Z"
+  },
   {
    "reason": "sensitive subject",
    "title": "European Natural Gas Winter Tracker: The Wind Dies Down, but So Does the Risk Premium",
@@ -66,57 +74,6 @@
     "AOL.com"
    ],
    "at": "2026-12-10T10:29:31.911Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "Police seize S$11 million in cash and crypto money-laundering case; RWS casino staff among 4 arrested",
-   "sources": [
-    "The Business Times",
-    "TradingView",
-    "TOKENPOST",
-    "JournalArta"
-   ],
-   "at": "2026-12-09T21:16:01.330Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "EXCLUSIVE: North Korea Accused of Massive Cryptocurrency Theft by FBI",
-   "sources": [
-    "AOL.com"
-   ],
-   "at": "2026-12-09T21:16:01.330Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "The Economist asks if bitcoin is dead. Its record says otherwise",
-   "sources": [
-    "CoinDesk"
-   ],
-   "at": "2026-12-09T21:16:01.330Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "Chinese CEO charged with conspiracy to divert Nvidia tech to China",
-   "sources": [
-    "CNBC"
-   ],
-   "at": "2026-12-09T21:16:01.330Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "Sentosa casino manager among four arrested in Singapore over RM35m crypto scam laundering",
-   "sources": [
-    "Malay Mail"
-   ],
-   "at": "2026-12-09T21:16:01.330Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "4 arrested for alleged money laundering; over $11 million in cash and cryptocurrencies seized",
-   "sources": [
-    "The Straits Times"
-   ],
-   "at": "2026-12-09T21:16:01.330Z"
   }
  ]
 }
