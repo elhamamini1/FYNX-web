@@ -70,6 +70,32 @@
     };
   }
   const MODELS = [['flat', 'Black–Scholes, one volatility', GREY], ['term', 'Black–Scholes + term structure', BLUE], ['quad', 'Quadratic smile per expiry', VIOLET], ['nn', 'Neural-net volatility surface', AMBER]];
+  // Export aggregate statistics from the current evaluation, not individual quotes or the all-quotes refit.
+  function evaluationCsv(snapshot, symbol, date, side, row) {
+    if (typeof snapshot !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(snapshot)
+      || !finite(Date.parse(snapshot)) || typeof symbol !== 'string' || !/^[A-Z0-9][A-Z0-9.-]{0,11}$/.test(symbol)
+      || typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !['all', 'calls', 'puts'].includes(side)
+      || !Number.isInteger(row?.n) || row.n < 1) return null;
+    const stamp = new Date(snapshot).toISOString();
+    if (stamp.slice(0, 19) !== snapshot.slice(0, 19) || !finite(Date.parse(date + 'T00:00:00Z'))
+      || new Date(date + 'T00:00:00Z').toISOString().slice(0, 10) !== date) return null;
+    const headers = ['snapshot_utc', 'underlying', 'expiry_date', 'side', 'model', 'held_out_quotes',
+      'inside_spread', 'below_bid', 'above_ask', 'model_price_unavailable', 'price_rmse_quote_units',
+      'model_only_inside_vs_flat', 'flat_only_inside', 'both_inside', 'both_outside', 'paired_unavailable'];
+    const count = n => Number.isInteger(n) && n >= 0;
+    const rows = [];
+    for (const [key] of MODELS) {
+      const result = row.scores?.[key], p = result?.paired;
+      const directional = [result?.insideCount, result?.belowBid, result?.aboveAsk, result?.unavailable];
+      const paired = p ? [p.modelOnly, p.flatOnly, p.bothInside, p.bothOutside, p.unavailable] : [];
+      if (!directional.every(count) || directional.reduce((a, b) => a + b, 0) !== row.n
+        || (key !== 'flat' && (!p || !paired.every(count) || paired.reduce((a, b) => a + b, 0) !== row.n))) return null;
+      rows.push([stamp, symbol, date, side, key, row.n, ...directional, finite(result.rmse) ? result.rmse : '',
+        ...(key === 'flat' ? ['', '', '', '', ''] : paired)]);
+    }
+    // All text fields are fixed enums, ISO dates or a validated plain ticker.
+    return [headers, ...rows].map(values => values.join(',')).join('\r\n') + '\r\n';
+  }
   const SPREAD_EPSILON = 1e-9;
   const STRIKE_BANDS = ['Within 2%', 'Over 2% through 5%', 'Over 5%'];
   function strikeBand(q) {
@@ -194,7 +220,7 @@
   const save = () => store.set('optlab', JSON.stringify(OV));
   const memo = new Map();
   const getU = async () => { for (let k = 0; k < 40 && !T.S.opts; k++) await new Promise(r => setTimeout(r, 250)); const U = T.S.opts?.underlyings; if (!U) throw new Error('Option chains are still loading. Try again in a moment.'); return U; };
-  const get = async sym => { const U = await getU(), u = U[sym] || U.SPY; const key = u.symbol + '|' + (T.S.opts.generatedAt || ''); if (!memo.has(key)) memo.set(key, analyse(u)); return memo.get(key); };
+  const get = async sym => { const U = await getU(), u = U[sym] || U.SPY; const snapshot = T.S.opts.generatedAt, key = u.symbol + '|' + (snapshot || ''); if (!memo.has(key)) memo.set(key, {...analyse(u), snapshot}); return memo.get(key); };
   async function renderPanel() {
     const host = panel('optlab'); empty(host, 'Fitting the volatility surface…');
     let a; try { a = await get(OV.sym); } catch (e) { report('optlab', e); return empty(host, e.message); }
@@ -215,7 +241,7 @@
     if (!out.isConnected) return; out.replaceChildren();
     const S = a.sc, f = S.flat, n = S.nn, q = S.quad, best = MODELS.find(m => m[0] === a.best);
     const hd = el('div', 'fx-ql-head'), s0 = el('span', 'fx-ql-state', `${best[1].toUpperCase()} PRICES BEST`); s0.style.color = best[2];
-    hd.append(s0, el('span', 'fx-ql-sub', `${a.u.symbol} at ${usd(a.u.price)}: ${a.quotes.length} out-of-the-money quotes across ${a.exps.length} expiries (${a.exps[0].dte} to ${a.exps[a.exps.length - 1].dte} days). Models fitted on ${a.train.length}, evaluated on ${a.test.length} quotes excluded from the fit. ${T.S.opts.source}, ${new Date(T.S.opts.generatedAt).toLocaleString()}.`)); out.append(hd);
+    hd.append(s0, el('span', 'fx-ql-sub', `${a.u.symbol} at ${usd(a.u.price)}: ${a.quotes.length} out-of-the-money quotes across ${a.exps.length} expiries (${a.exps[0].dte} to ${a.exps[a.exps.length - 1].dte} days). Models fitted on ${a.train.length}, evaluated on ${a.test.length} quotes excluded from the fit. ${T.S.opts.source}, ${new Date(a.snapshot).toLocaleString()}.`)); out.append(hd);
     kpis(out, MODELS.map(([k, name, c]) => [name.toUpperCase(), pct(S[k].inside, 0) + ' in spread', `price RMSE ${usd(S[k].rmse)} · IV error ${(S[k].ivRmse * 100).toFixed(2)} pts`, c]));
     const v = el('div', 'fx-ql-verdict'); v.style.borderColor = AMBER;
     v.textContent = `On the evaluation quotes, a single Black–Scholes volatility lands inside the market’s bid–ask spread only ${pct(f.inside, 0)} of the time (average miss ${pct(f.mape, 0)} of the price): real options have a volatility smile and a term structure that one number cannot capture. Adding the term structure helps (${pct(S.term.inside, 0)}); a quadratic smile per expiry gets ${pct(q.inside, 0)}; the neural network, which learns the whole surface from moneyness and time, gets ${pct(n.inside, 0)} with an implied-volatility error of ${(n.ivRmse * 100).toFixed(2)} points. Pricing inside the spread is the bar a market maker cares about.`;
@@ -232,6 +258,23 @@
     const lg = el('div', 'fx-ql-sub', 'Dots: market (green calls, red puts) · lines: grey one volatility, blue term structure, violet quadratic, amber neural net');
     two.append(card('VOLATILITY SMILE', es, smc, lg), card('TERM STRUCTURE · AT-THE-MONEY IMPLIED VOLATILITY', tc, note('Upward-sloping is normal; an inverted curve (short-dated volatility above long-dated) means the market expects near-term turbulence.')));
     const evalSummary = note(''), evalTable = el('div'), sideRow = el('div', 'fx-ql-row'), sideLabel = el('label', '', 'Evaluation side'), side = el('select');
+    const csvDownload = btn('Download evaluation summary (CSV)', 'fx-ql-btn', () => {
+      if (!out.isConnected || !csv) return;
+      let href, link;
+      try {
+        href = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8'}));
+        link = el('a'); link.href = href; link.download = 'fynx-option-evaluation-' + a.u.symbol + '-' + es.value + '-' + side.value + '.csv';
+        link.hidden = true; out.append(link); link.click(); csvStatus.textContent = 'CSV download requested.';
+      } catch (_) {
+        csvStatus.textContent = 'The browser could not start the CSV download.';
+      } finally {
+        link?.remove();
+        if (href) setTimeout(() => URL.revokeObjectURL(href), 2000);
+      }
+    });
+    csvDownload.type = 'button'; csvDownload.style.minHeight = '44px';
+    const csvStatus = note(''); csvStatus.setAttribute('role', 'status');
+    let csv = null;
     side.style.minHeight = '44px'; side.setAttribute('aria-label', 'Evaluation side');
     for (const [value, label] of [['all', 'Calls and puts'], ['calls', 'Calls only'], ['puts', 'Puts only']]) {
       const option = el('option', '', label); option.value = value; side.append(option);
@@ -376,6 +419,9 @@
       const expiry = a.evaluation.get(date), filtered = side.value !== 'all';
       const row = filtered ? expiry?.sides[side.value] : expiry;
       const group = filtered ? side.value : 'calls and puts';
+      csv = evaluationCsv(a.snapshot, a.u.symbol, date, side.value, row);
+      csvDownload.disabled = !csv;
+      csvStatus.textContent = !csv && row ? 'Download unavailable: this snapshot could not be verified.' : '';
       renderPairedComparison(row, date, group);
       evalSummary.textContent = row ? `${date} · ${group} · ${row.n} evaluation quote${row.n === 1 ? '' : 's'}. Small samples can make model comparisons noisy.` :
         `${date} · No evaluation quotes for ${group} at this expiry. Choose another side or expiry.`;
@@ -396,7 +442,8 @@
       evalTable.append(table);
     }
     renderEvaluation(exp);
-    out.append(card('MODEL EVALUATION BY EXPIRY', sideRow, evalSummary, evalTable,
+    out.append(card('MODEL EVALUATION BY EXPIRY', sideRow, evalSummary, evalTable, csvDownload, csvStatus,
+      note('The CSV contains aggregate held-out results for this expiry and side, including the UTC snapshot time. It does not include individual quotes or the all-quotes refit.'),
       note('Fitted on the training subset and scored only on the evaluation quotes. The training and evaluation subsets share the same chain-derived forward and at-the-money volatility. The side filter changes the evaluation scores, paired comparison and miss details, not the model fit or quote table. Price RMSE is the typical size of a model’s price error in dollars; lower is better.'), pairedDetails, inspector));
     const tbWrap = el('div'); tbWrap.style.cssText = 'max-height:340px;overflow:auto';
     function fillTable(date) {
@@ -418,5 +465,5 @@
   T.PANELS.optlab = ['OPTLAB', 'Options pricing lab', 'optlab']; T.PANEL_DESC.optlab = 'Black–Scholes vs neural-net volatility surface, 3-D'; T.LINK_LABEL.optlab = 'Full'; T.RENDER.optlab = renderPanel;
   if (PG) { for (const n of ['optlab', 'ivsurf', 'bsnn']) { T.premium?.(n, 'ai', 'Options pricing lab', ['optlab']); PG.add(n, 'Options pricing lab', renderPage); } T.PAGE_NAMES.push('OPTLAB', 'IVSURF', 'BSNN'); }
   const grp = T.EXTRA_GROUPS.find(g => g[0] === 'AI lab'); if (grp) grp[1].push('optlab'); else T.EXTRA_GROUPS.push(['AI lab', ['optlab']]);
-  T.OptLab = {black, implied, prepare, fitModels, score, analyse, ivColor};
+  T.OptLab = {black, implied, prepare, fitModels, score, analyse, ivColor, evaluationCsv};
 });
