@@ -29,7 +29,7 @@ const texts = n => all(n).map(x => x.textContent).filter(Boolean);
 const rows = n => Array.from({length: n}, (_, i) => ({date: `2026-${String(1 + Math.floor(i / 28)).padStart(2, '0')}-${String(1 + (i % 28)).padStart(2, '0')}`, close: 100 + i + (i % 3)}));
 
 function setup(holdings, {page = false} = {}) {
-  const histories = {SPY: 60}, currencies = {}, gates = [], quotes = {};
+  const histories = {SPY: 60}, currencies = {}, gates = [], quotes = {}, liveQuotes = {};
   let gated = false;
   const panelHost = element('section'); panelHost.id = 'b-port';
   const pageRoot = element('div'); pageRoot.id = 'fx-page';
@@ -46,7 +46,7 @@ function setup(holdings, {page = false} = {}) {
   vm.runInNewContext(script, {window, document, innerWidth: 390, matchMedia: () => ({matches: false}), console, crypto: globalThis.crypto}, {timeout: 2000});
   const counts = {panel: 0, pageRefresh: 0};
   const T = {
-    S: {focus: 'AAPL'}, el: element,
+    S: {focus: 'AAPL', quotes: liveQuotes}, EDGE_TO_FX:{EURUSD:'EURUSD=X'}, el: element,
     btn: (label, cls, onClick) => { const b = element('button', cls, label); b.click = onClick; return b; },
     svg: () => element('svg'), store: {get: k => (k === 'portfolio' ? JSON.stringify(holdings) : null), set() {}},
     finite: Number.isFinite, signed: n => Number.isFinite(n) ? String(Math.round(n)) : '—', fmt: n => String(n), day: d => d, tone: () => '',
@@ -73,7 +73,7 @@ function setup(holdings, {page = false} = {}) {
   const pageHost = element('main'); pageRoot.append(pageHost);
   const openPage = async () => { pageHost.replaceChildren(); return pages.port(pageHost, null, () => true); };
   return {
-    histories, currencies, quotes, counts, panelHost, pageHost, document, TK: window.FynxTick,
+    histories, currencies, quotes, liveQuotes, counts, panelHost, pageHost, document, TK: window.FynxTick,
     gate(on) { gated = on; }, release: () => { const g = gates.splice(0); g.forEach(f => f()); },
     releaseFirst: n => { const g = gates.splice(0, n); g.forEach(f => f()); },
     renderPanel: () => T.RENDER.port(), openPage: page ? openPage : null,
@@ -340,4 +340,44 @@ test('unknown or conflicting quote units never silently turn into dollars', asyn
   await t.ticks(); await settle();
   assert.equal(card(t.panelHost, 'port:value'), 'GBp 150');
   assert.equal(card(t.pageHost, 'port:value'), 'GBp 150');
+});
+
+test('TODAY uses the current feed previous-session basis, not a cached close grafted onto it', async () => {
+  const t = setup([{symbol:'AAPL',qty:1}],{page:true});
+  t.histories.AAPL=60;
+  t.quotes.AAPL={price:110,previousClose:85,changePercent:10};
+  t.liveQuotes.AAPL={price:110,changePercent:10,basis:'Previous session'};
+  await t.renderPanel(); await t.openPage();
+  for (const host of [t.panelHost,t.pageHost]) {
+    assert.equal(card(host,'port:value'),'$110');
+    assert.equal(card(host,'port:day'),'10','110 vs the paired base of 100, not 85');
+  }
+  t.liveQuotes.AAPL.basis='24 hours';
+  await t.ticks();
+  assert.equal(card(t.panelHost,'port:day'),'Unavailable');
+  assert.equal(card(t.pageHost,'port:day'),'Unavailable');
+  assert.equal(card(t.pageHost,'port:value'),'$110');
+  t.liveQuotes.AAPL={price:110,changePercent:0,basis:'Previous session'};
+  await t.ticks();
+  assert.equal(card(t.panelHost,'port:day'),'0');
+  assert.equal(card(t.pageHost,'port:day'),'0');
+  assert.equal(t.counts.panel,1);
+});
+
+test('mismatched price, unknown basis and invalid returns do not borrow a snapshot close', async () => {
+  const t=setup([{symbol:'EURUSD',qty:1}]);t.histories.EURUSD=60;
+  t.quotes.EURUSD={price:110,previousClose:90};
+  for (const live of [
+    {price:110,changePercent:-100,basis:'Previous session'}, {price:110,changePercent:NaN,basis:'Previous session'},
+    {price:110,changePercent:null,basis:'Previous session'},{price:110,changePercent:10},{price:111,changePercent:10,basis:'Previous session'}
+  ]) {
+    t.liveQuotes['EURUSD=X']=live;await t.renderPanel();
+    assert.equal(card(t.panelHost,'port:day'),'Unavailable');
+  }
+  t.liveQuotes['EURUSD=X']={price:110,changePercent:-12,basis:'Previous session'};
+  await t.ticks();
+  assert.equal(card(t.panelHost,'port:day'),'-15');
+  delete t.liveQuotes['EURUSD=X'];
+  await t.ticks();
+  assert.equal(card(t.panelHost,'port:day'),'20','a direct non-merged snapshot keeps its own valid close');
 });
