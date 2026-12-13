@@ -15,10 +15,11 @@ const inline = [...page.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
   .find(source => source.includes('function calculateOptionPL()'));
 assert.ok(inline, 'The options calculator script must exist');
 
-function run(values) {
+function run(values, configure) {
   const dom = new JSDOM(page, { url: 'https://www.fynxfinanceworld.com/tools/options.html', runScripts: 'outside-only' });
   dom.window.FynxOptionsInputs = inputs;
   dom.window.Decimal = Decimal;
+  configure?.(dom.window);
   dom.window.eval(inline);
   const doc = dom.window.document;
   for (const [id, value] of Object.entries(values)) doc.getElementById(id).value = value;
@@ -250,4 +251,39 @@ test('large same-floating-point prices retain exact profit or loss', () => {
   assert.equal(rows['$999,999,999,999.000001'].label,'Strike');
   assert.match(state.text,/Loss: \$100,000\.00/);
  }finally{dom.window.close();}
+});
+
+test('the payoff scroll cue is shown and described only while its columns are clipped', () => {
+  let onResize;
+  const observed = new Set();
+  const { dom, doc } = run({ optionType:'call', positionType:'long', strikePrice:'100', premium:'3', stockPrice:'110', contracts:'1' },
+    window => { window.ResizeObserver = class {
+      constructor(callback) { onResize = callback; }
+      observe(element) { observed.add(element); }
+      disconnect() { observed.clear(); }
+    }; });
+  try {
+    const hint = doc.getElementById('option-payoff-scroll-hint');
+    const table = doc.getElementById('payoffTable');
+    const region = table.closest('.move-scroll');
+    assert.equal(hint.hidden, true);
+    assert.equal(region.hasAttribute('aria-describedby'), false);
+    assert.deepEqual([...observed], [region, table]);
+    let layoutWidth = 500;
+    Object.defineProperties(region, {
+      clientWidth: { get: () => layoutWidth },
+      scrollWidth: { get: () => 500 }
+    });
+    layoutWidth = 259; onResize();
+    assert.equal(hint.hidden, false);
+    assert.equal(region.getAttribute('aria-describedby'), hint.id);
+    assert.match(hint.textContent, /arrow keys/);
+    layoutWidth = 500; onResize();
+    assert.equal(hint.hidden, true);
+    assert.equal(region.hasAttribute('aria-describedby'), false);
+    doc.getElementById('clearBtn').click();
+    assert.equal(observed.size, 0);
+    assert.equal(doc.getElementById(hint.id), null);
+    onResize(); // A queued observer update after clearing is harmless.
+  } finally { dom.window.close(); }
 });
