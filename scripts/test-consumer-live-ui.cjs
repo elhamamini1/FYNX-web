@@ -3195,11 +3195,19 @@ test('saved Portfolio Stress requires results to match the signed positions and 
  const differentInput={...before,id:'different-input',input:{...before.input,positions:[{symbol:'AAPL',value:30000}]}};
  const lostRows={...before,id:'unverifiable',result:{...before.result,rows:undefined}};
  const wrongRow={...before,id:'wrong-row',result:{...before.result,rows:[{...before.result.rows[0],scenarioPL:0}]}};
+ // A stored raw value containing CR/LF cannot reopen as one position per line.
+ const invalidValues=['\n20000','20000\n','20000\r','20000\r\n'];
+ const malformed=invalidValues.map((value,i)=>{
+  const input={...before.input,positions:[{symbol:'AAPL',value}]};
+  assert.throws(()=>run('portfolio',input,[]),/must not contain line breaks/);
+  return {...before,id:'line-break-'+i,input};
+ });
+ const spaced=seed(before,'spaced',{...before.input,positions:[{symbol:'AAPL',value:' 20000\t'}]});
  const h=await load({user:true,tier:'plus',query:'?tool=portfolio',handler:data=>data.action==='list'?
-   {items:[before,after,neutral,near,near2,residual,over,within,differentInput,lostRows,wrongRow],limit:25}:undefined});
+   {items:[before,after,neutral,near,near2,residual,over,within,differentInput,lostRows,wrongRow,...malformed,spaced],limit:25}:undefined});
  try{
   const panel=h.document.querySelector(portfolioCompareSelector),select=panel.querySelector('select');
-  assert.deepEqual([...select.options].map(o=>o.value),['','first','second','flat','near','near2','residual']);
+  assert.deepEqual([...select.options].map(o=>o.value),['','first','second','flat','near','near2','residual','spaced']);
   assert.match(select.querySelector('[value=first]').textContent,/ · -10%$/);
   assert.match(select.querySelector('[value=near]').textContent,/ · -10\.00001%$/);
   assert.match(choosePortfolioCompare(panel,'first','near'),/price shocks differ/);
