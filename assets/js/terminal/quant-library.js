@@ -62,6 +62,39 @@ export function backtestChartView(result, holdoutOnly) {
   };
 }
 
+function backtestSamples(result) {
+  const {rows, cut, full, test, bench} = result, last = rows.length;
+  return [
+    ['Gross', result.gross, 0, last],
+    [result.intraday ? 'Net overnight' : 'Net', full, 0, last],
+    ['Before holdout', result.train, 0, cut],
+    ['Holdout', test, cut, last],
+    ['Net intraday', result.intraday, 0, last],
+    ['Intraday holdout', result.intradayTest, cut, last],
+    ['Benchmark', bench, 0, last],
+    ['Benchmark holdout', result.benchTest, cut, last]
+  ].filter(([, metrics]) => metrics);
+}
+
+// A compact record of the same completed run, independent of the chart view.
+export function backtestSummaryCsv(result, {id, syms, opts, benchmark}) {
+  const cell = value => {
+    if (typeof value === 'number') return Number.isFinite(value) ? String(value) : '';
+    if (value == null) return '';
+    const text = String(value).replace(/^[\s\x00-\x1f]*[=+\-@]/, match => "'" + match);
+    return '"' + text.replaceAll('"', '""') + '"';
+  };
+  const head = ['source','model','symbols','benchmark_no_fees','history_years_requested','cost_bps_per_side',
+    'holdout_pct_requested','sessions_per_year','sample','first_date','last_date','observations',
+    'total_return_fraction','cagr_fraction','annual_volatility_fraction','sharpe','t_stat','max_drawdown_fraction','up_days_fraction'];
+  const lines = backtestSamples(result).map(([sample, m, start, end]) => [
+    'Yahoo Finance daily history', id, syms.join(' '), benchmark, opts.years || 'All available', opts.bps,
+    opts.holdout, result.ann, sample, result.rows[start].day, result.rows[end - 1].day, end - start,
+    m.total, m.cagr, m.vol, m.sharpe, m.t, m.dd, m.hit
+  ].map(cell).join(','));
+  return [head.join(','), ...lines].join('\r\n');
+}
+
 export async function mount(T, PG, root, arg) {
   const {el, btn, store} = T;
   bindAccount(PG);
@@ -486,7 +519,7 @@ export async function mount(T, PG, root, arg) {
         if (!active()) return;
         status.textContent = '';
         const label = demo ? 'SYNTHETIC PRACTICE' : 'YAHOO FINANCE · DAILY';
-        const {rows, cut, ann, full, test, bench, turnover} = result;
+        const {rows, cut, ann, full, test, turnover} = result;
         const report = el('section', 'ql-section');
         report.append(el('div', 'ql-kicker', label + '  /  ' + syms.join(' · ')),
           el('h2', '', entries[id]), note(rows[0].day + ' – ' + rows.at(-1).day + ' · ' + rows.length +
@@ -518,10 +551,7 @@ export async function mount(T, PG, root, arg) {
         scroll.tabIndex = 0;
         const tr = table.insertRow();
         for (const key of ['Sample', 'Total', 'CAGR', 'Vol.', 'Sharpe', 't-stat', 'Max DD', 'Up days']) tr.append(el('th', '', key));
-        for (const [label, m] of [['Gross', result.gross], [result.intraday ? 'Net overnight' : 'Net', full],
-          ['Before holdout', result.train], ['Holdout', test], ['Net intraday', result.intraday], ['Intraday holdout', result.intradayTest],
-          ['Benchmark', bench], ['Benchmark holdout', result.benchTest]]) {
-          if (!m) continue;
+        for (const [label, m] of backtestSamples(result)) {
           const r = table.insertRow();
           for (const v of [label, pct(m.total), pct(m.cagr), pct(m.vol), num(m.sharpe), num(m.t), pct(m.dd), pct(m.hit)]) r.insertCell().textContent = v;
         }
@@ -536,7 +566,12 @@ export async function mount(T, PG, root, arg) {
             x.gross, x.cost, x.net, x.turn, x.bench, x.intraday].join(','));
           download(id + (demo ? '-practice' : '-daily') + '.csv', [head.join(','), ...csv].join('\r\n'));
         };
-        report.append(row(button('Download daily CSV', exportCsv), route('Check risk', 'review'),
+        const exports = [button('Download daily CSV', exportCsv)];
+        if (!demo) exports.push(button('Download summary CSV', () => {
+          if (!active()) return;
+          download(id + '-run-summary.csv', backtestSummaryCsv(result, {id, syms, opts, benchmark:base}));
+        }));
+        report.append(row(...exports, route('Check risk', 'review'),
           ask('Critique', [label, entries[id], syms.join(', '), 'Holdout ' + opts.holdout + '%',
             'Net CAGR ' + pct(full.cagr), 'Holdout CAGR ' + pct(test.cagr), 'Drawdown ' + pct(full.dd), opts.bps + ' bp'].join(' · '))));
         results.append(report);
