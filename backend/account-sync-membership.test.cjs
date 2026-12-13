@@ -7,7 +7,7 @@ const {PLANS}=require('./consumer-core.cjs');
 const now=1800000000000;
 function subscription(tier,id){
  return {id,customer:'cus_a',status:'active',livemode:true,metadata:{product:PRODUCT,fynx_uid:'alice',tier},
-  items:{data:[{quantity:1,price:{id:PRICES[tier],type:'recurring',livemode:true,currency:'usd',unit_amount:PLANS[tier].cents,recurring:{interval:'month',interval_count:1,usage_type:'licensed'}}}]},
+  items:{data:[{quantity:1,price:{id:PRICES[tier],type:'recurring',livemode:true,currency:'usd',unit_amount:PLANS[tier].cents,recurring:{interval:PLANS[tier].interval,interval_count:1,usage_type:'licensed'}}}]},
   latest_invoice:{livemode:true,customer:'cus_a',status:'paid'}};
 }
 function setup(pages){
@@ -44,4 +44,16 @@ test('complete history preserves single-tier access and ignores unverified highe
  const {get}=setup([{data:[subscription('plus','sub_mid'),{...subscription('pro','sub_high'),status:'past_due'}],has_more:false}]);
  const r=await get('alice');assert.equal(r.webTier,'plus');assert.equal(r.capabilities.webPortfolioTools,true);assert.equal(r.capabilities.webSimulation,false);
  const empty=await setup([{data:[],has_more:false}]).get('alice');assert.equal(empty.status,'verified');assert.equal(empty.webTier,null);
+});
+test('private web testers take precedence over owner flags without granting native benefits',async()=>{
+ const db=new FakeDB();
+ let tester='plus';
+ const get=createMembership({db,now:()=>now,ownerOf:async()=>true,testerOf:async()=>tester});
+ const result=await get('alice');
+ assert.equal(result.webTier,'plus');assert.equal(result.nativeTier,'free');assert.ok(!result.owner);
+ assert.equal(result.capabilities.webPortfolioTools,true);assert.equal(result.capabilities.webSimulation,false);
+ tester='free';
+ assert.equal((await get('alice')).webTier,null);
+ tester=null;
+ assert.equal((await get('alice')).webTier,'pro');
 });

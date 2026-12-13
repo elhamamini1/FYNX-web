@@ -289,11 +289,17 @@
   }
   function render(article) {
     current=validate(article);pendingUpdate=null;refreshUnavailable=article.refreshUnavailable===true;
-    $('[data-reader-error]').hidden=true;$('[data-reader-content]').hidden=false;$('[data-reader-content]').setAttribute('aria-busy','false');$('[data-reader-loading]').hidden=true;$('[data-reader-loaded]').hidden=false;
+    $('[data-reader-error]').hidden=true;$('[data-reader-content]').hidden=false;$('[data-reader-content]').setAttribute('aria-busy','false');$('[data-reader-loading]').hidden=true;$('[data-reader-loaded]').hidden=true;
     $('[data-reader-title]').textContent=text(article.title,600);document.title='FYNX Finance World | '+text(article.title,150);
     $('[data-reader-copy]').disabled=false;
     $('[data-reader-share]').disabled=sharing;
-    metadata(article);photograph(article);summary(article);points(article);context(article);rail(article);sources(article);related(article);relatedVideos(article);scheduleImageExpiry();syncBackLinks();updateStatus();
+    metadata(article);syncBackLinks();updateStatus();
+    const full=()=>{
+      if(current!==article&&current?.id!==article.id)return;
+      photograph(article);summary(article);points(article);context(article);rail(article);sources(article);related(article);relatedVideos(article);scheduleImageExpiry();
+    };
+    if(window.FynxMembership)window.FynxMembership.reader(article,full);
+    else status('Membership could not load. Refresh the page to retry.');
     if(!markedOpened)try{window.FYNXYourNews?.markOpened({...article,url:article.sourceUrl,edition:originalEdition,category:options.category,...(options.symbol?{symbol:options.symbol}:{})});markedOpened=!!window.FYNXYourNews;}catch{}
   }
   function fail(message) {

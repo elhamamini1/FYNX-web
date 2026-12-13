@@ -23,9 +23,9 @@ function harness(options = {}) {
 test('initial public rendering never imports account services', async () => {
   const h = harness(); await tick(); assert.equal(h.loads(), 0); assert.equal(h.calls.length, 0); assert.equal(h.doc.querySelector('dialog'), null); h.close();
 });
-test('guests can read the source and see honest monthly web membership pricing', async () => {
+test('guests can read the source and see honest weekly web membership pricing', async () => {
   const h = harness(); await h.open(); assert.equal(h.calls.length, 0);
-  assert.match(h.doc.querySelector('.news-member-primary').textContent, /5.99\/month/);
+  assert.match(h.doc.querySelector('.news-member-primary').textContent, /2\.99\/week/);
   assert.match(h.doc.body.textContent, /Publisher subscriptions are separate/);
   assert.match(h.doc.body.textContent, /Included features are verified for your signed-in FYNX account/);
   assert.match(h.doc.body.textContent, /Manage billing with the provider where you subscribed/);

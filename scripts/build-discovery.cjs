@@ -181,7 +181,7 @@ for (const url of publicExtras){let file=url.slice(1),html=fs.readFileSync(path.
 {
  const catalog=require('../assets/js/pro-catalog.js');let html=fs.readFileSync(path.join(root,'pro.html'),'utf8');
  const dom=new JSDOM(html,{includeNodeLocations:true}),grid=dom.window.document.getElementById('productCards'),loc=dom.nodeLocation(grid);dom.window.close();
- const cards=Object.entries(catalog).map(([key,[name,tier,description,url]])=>`<article class="product"><span>${escape(tier.toUpperCase())}</span><h3><a href="${url}">${escape(name)} ↗︎</a></h3><p>${escape(description)}</p><button type="button" data-key="${key}" aria-pressed="false">Open in workspace</button></article>`).join('');
+ const cards=Object.entries(catalog).map(([key,[name,tier,description,url]])=>`<article class="product"><img loading="lazy" decoding="async" width="800" height="400" alt="" src="/assets/img/previews/tools-${url.split("/").pop()}.webp"><span>${escape(tier.toUpperCase())}</span><h3><a href="${url}">${escape(name)} ↗︎</a></h3><p>${escape(description)}</p><button type="button" data-key="${key}" aria-pressed="false">Open in workspace</button></article>`).join('');
  html=html.slice(0,loc.startTag.endOffset)+cards+html.slice(loc.endTag.startOffset);write('pro.html',html);
 }
 const allURLs=['/',...entries.map(e=>e.url),...publicExtras];

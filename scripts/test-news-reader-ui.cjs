@@ -20,7 +20,8 @@ function harness(t,{cached=null,load=async()=>article(),query='?id='+id+'&editio
  w.FynxEdition={get:()=>edition,editions:[{id:'us',label:'US'},{id:'uk',label:'UK'}]};
  w.FYNXNewsReaderData={getCachedArticle:()=>cached,loadArticle:async options=>{calls.push(options);return load(options);},href:row=>row.readerUrl||'/news/article.html?id='+row.articleId+'&edition=us&category=finance'};
  w.FYNXNewsroomMedia={createFigure:category=>{const figure=w.document.createElement('figure');figure.dataset.contextImage=category;figure.textContent='Context photograph: '+category;return figure;}};
- setup(w);w.eval(script);return {w,doc:w.document,calls,intervals,setEdition:value=>{edition=value;},q:selector=>w.document.querySelector(selector)};
+ setup(w);w.FynxMembership={reader(article,show){w.document.querySelector('[data-reader-loaded]').hidden=false;show();}};
+ w.eval(script);return {w,doc:w.document,calls,intervals,setEdition:value=>{edition=value;},q:selector=>w.document.querySelector(selector)};
 }
 
 test('reader preserves source facts and omits generic topic context',async t=>{

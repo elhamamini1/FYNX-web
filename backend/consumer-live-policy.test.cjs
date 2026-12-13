@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const {PLANS}=require('./consumer-core.cjs');
 const {PRODUCT,PRICES,priceMatches,planForSubscription}=require('./consumer-live-policy.cjs');
-function subscription(tier='starter'){return {customer:'cus_owner',status:'active',livemode:true,metadata:{product:PRODUCT,fynx_uid:'owner',tier},items:{data:[{quantity:1,price:{id:PRICES[tier],active:true,type:'recurring',livemode:true,currency:'usd',unit_amount:PLANS[tier].cents,recurring:{interval:'month',interval_count:1,usage_type:'licensed'}}}]},latest_invoice:{livemode:true,customer:'cus_owner',status:'paid',paid:true}};}
+function subscription(tier='starter'){return {customer:'cus_owner',status:'active',livemode:true,metadata:{product:PRODUCT,fynx_uid:'owner',tier},items:{data:[{quantity:1,price:{id:PRICES[tier],active:true,type:'recurring',livemode:true,currency:'usd',unit_amount:PLANS[tier].cents,recurring:{interval:PLANS[tier].interval,interval_count:1,usage_type:'licensed'}}}]},latest_invoice:{livemode:true,customer:'cus_owner',status:'paid',paid:true}};}
 test('Basil paid invoices grant each tier without the removed paid boolean',()=>{for(const tier of Object.keys(PRICES)){const s=subscription(tier);delete s.latest_invoice.paid;assert.equal(planForSubscription(s,'owner','cus_owner'),tier);s.latest_invoice.status='open';assert.equal(planForSubscription(s,'owner','cus_owner'),null);}});
 for(const tier of Object.keys(PRICES))test(tier+' grants the exact purchased live tier only after payment',()=>{assert.equal(planForSubscription(subscription(tier),'owner','cus_owner'),tier);});
 const cases={
@@ -39,5 +39,16 @@ test('incomplete or malformed subscription item lists fail closed without throwi
    const s=subscription(tier);mutate(s);assert.equal(planForSubscription(s,'owner','cus_owner'),null);
   }
   const complete=subscription(tier);complete.items.has_more=false;assert.equal(planForSubscription(complete,'owner','cus_owner'),tier);
+ }
+});
+
+test('grandfathered rates remain valid exclusively for their original monthly billing intervals',()=>{
+ const {LEGACY_PRICES}=require('./consumer-live-policy.cjs');
+ for(const [tier,cents] of Object.entries({starter:599,plus:1099,pro:3099})){
+  const sub=subscription(tier),price=sub.items.data[0].price;
+  price.id=LEGACY_PRICES[tier];price.unit_amount=cents;price.recurring.interval='month';
+  assert.equal(planForSubscription(sub,'owner','cus_owner'),tier);
+  assert.equal(priceMatches(price,tier),false);
+  price.recurring.interval='week';assert.equal(planForSubscription(sub,'owner','cus_owner'),null);
  }
 });

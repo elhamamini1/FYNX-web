@@ -848,3 +848,15 @@ html.phone-boot body[data-fynx-terminal][data-fynx-layout=workspace] .dashboard-
   visibility:hidden!important
 }
 html.phone-boot body[data-fynx-terminal][data-fynx-layout=workspace] {padding-block-start:56px!important}
+
+/* A single line of whole session labels. Flex-wrap pushes labels that do
+   not fit outside the clipped line, without clipping a product menu. */
+html body[data-fynx-terminal] .terminal-utility .terminal-header-sessions {
+  flex:1 1 0%; min-width:0; flex-wrap:wrap; align-content:flex-start;
+  height:1.6em; line-height:1.6; overflow:hidden; row-gap:1em;
+}
+html body[data-fynx-terminal] .terminal-utility .terminal-header-sessions > span {flex:none;line-height:1.6}
+html body[data-fynx-terminal] .terminal-utility .terminal-utility-actions {flex-shrink:0}
+@media(min-width:951px){
+ html body[data-fynx-terminal] .terminal-utility .terminal-header-clock {min-width:0;flex-shrink:1;overflow:hidden}
+}

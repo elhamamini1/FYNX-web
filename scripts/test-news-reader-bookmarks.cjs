@@ -15,6 +15,7 @@ function harness(t,initial=[],articleFields={}){
  w.FynxAccountSyncMapping={canonicalStoryURL};
  w.FYNXNewsReaderData={loadArticle:async()=>article,resolveArticle:async()=>article,getCachedArticle:()=>null};
  const api=w.accountStub={sync:{uid:'first-user',rows},storyID:async url=>hash(url),accountData:(domain,key)=>rows.get(domain+':'+key)?.data,subscribe:fn=>{listeners.push(fn);fn();},save:async(domain,key,data)=>{writes.push({domain,key,data,uid:api.sync.uid});const old=rows.get(domain+':'+key);rows.set(domain+':'+key,{domain,id:key,data:{...old?.data,...data}});}};
+ w.FynxMembership={reader(article,show){w.document.querySelector('[data-reader-loaded]').hidden=false;show();}};
  w.eval(script);
  return {w,api,rows,writes,notify:()=>listeners.forEach(fn=>fn()),button:()=>w.document.querySelector('[data-reader-share]').previousElementSibling};
 }
