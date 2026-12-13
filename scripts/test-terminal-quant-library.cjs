@@ -139,3 +139,42 @@ test('growth chart shows the same saved holdout rows, rebased before the first h
     assert.deepEqual(backtestChartView(result,false),full);
   }
 });
+
+test('compact run CSV preserves exact sample boundaries and metrics without recalculating', async () => {
+  const {backtestSummaryCsv} = await import('../assets/js/terminal/quant-library.js');
+  const id = 'overnight_vs_intraday', syms = ['SPY'], opts = {bps: 8.25, years: 3, holdout: 40};
+  const result = simulate(id, practice(1, false), opts);
+  const csv = backtestSummaryCsv(result, {id, syms, opts, benchmark: 'SPY'});
+  const [header, ...lines] = csv.split('\r\n');
+  const fields = header.split(',');
+  const rows = lines.map(line => Object.fromEntries(line.split(',').map((cell, i) =>
+    [fields[i], cell.startsWith('"') ? cell.slice(1, -1) : cell])));
+  assert.equal(rows.length, 8);
+  const [before, test, intraday, benchmark] = ['Before holdout', 'Holdout', 'Intraday holdout', 'Benchmark holdout']
+    .map(sample => rows.find(row => row.sample === sample));
+  assert.equal(before.last_date, result.rows[result.cut - 1].day);
+  assert.equal(test.first_date, result.rows[result.cut].day);
+  assert.equal(test.last_date, result.rows.at(-1).day);
+  assert.equal(+test.observations, result.rows.length - result.cut);
+  assert.equal(+test.cagr_fraction, result.test.cagr);
+  assert.equal(+intraday.total_return_fraction, result.intradayTest.total);
+  assert.equal(+benchmark.max_drawdown_fraction, result.benchTest.dd);
+  assert.equal(+benchmark.cost_bps_per_side, opts.bps);
+  assert.equal(+benchmark.history_years_requested, opts.years);
+  assert.equal(benchmark.benchmark_no_fees, 'SPY');
+  assert.equal(benchmark.source, 'Yahoo Finance daily history');
+});
+
+test('compact run CSV keeps unavailable ratios blank and true zero numeric', async () => {
+  const {backtestSummaryCsv} = await import('../assets/js/terminal/quant-library.js');
+  const metric = { total: 0, cagr: 0, vol: 0, sharpe: null, t: NaN, dd: 0, hit: 0 };
+  const rows = [{day:'2026-01-02'}, {day:'2026-01-05'}];
+  const result = { rows, cut: 1, ann: 252, full: metric, gross: metric, train: metric, test: metric, bench: metric, benchTest: metric };
+  const csv = backtestSummaryCsv(result, {id:'demo',syms:['=SYNTHETIC'],opts:{bps:0,years:0,holdout:30},benchmark:'TEST "NAME"'});
+  assert.equal(csv.split('\r\n').length, 7);
+  // Formula-shaped strings cannot be interpreted as formulas by a sheet.
+  assert.match(csv, /"'=SYNTHETIC"/);
+  assert.match(csv, /"TEST ""NAME"""/);
+  assert.match(csv, /,"All available",0,30,252,/);
+  assert.match(csv, /,0,0,0,,,0,0$/);
+});
