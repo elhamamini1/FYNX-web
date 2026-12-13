@@ -1042,9 +1042,11 @@ function appendSavedReviewComparison(panel,sample,keys){
  group.append(list);panel.append(group);
 }
 function savedReviewSummary(items){
+ const now=Date.now();
  const keys=definitions.review.filter(([, , ,type])=>type==='checkbox');
  const eligible=items.filter(item=>item?.product==='review'&&item.locked!==true&&
   typeof item.id==='string'&&item.id.trim()&&Number.isFinite(item.createdAt)&&
+  item.createdAt>0&&item.createdAt<=now&&
   Number.isFinite(new Date(item.createdAt).valueOf())).sort((a,b)=>b.createdAt-a.createdAt);
  const seen=new Set(),duplicates=new Set(),valid=[];
  for(const item of eligible){
@@ -1067,8 +1069,7 @@ function savedReviewSummary(items){
   node('p','Based on your newest '+sample.length+' complete saved checklists with a date.'),
   node('p',max?'Most often unchecked: '+counts.filter(x=>x.count===max).map(x=>x.label).join('; ')+'.':'No steps were unchecked in this sample.'),
   list);
- const now=Date.now();
- appendSavedReviewComparison(panel,valid.filter(record=>record.date>0&&record.date<=now&&!duplicates.has(record.id)),keys);
+ appendSavedReviewComparison(panel,valid.filter(record=>!duplicates.has(record.id)),keys);
  panel.append(node('p','This is a self-assessment of your trading process, not a performance rating.'));
  return panel;
 }
