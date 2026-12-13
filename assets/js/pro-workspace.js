@@ -163,9 +163,9 @@ function renderPortfolioDrivers(area,result,analysisInput,historical){
  area.append(details);
 }
 // Reuse the matching run and its grouped P/L. This does not request or save another scenario.
+const portfolioDecimal=value=>typeof value==='number'||(typeof value==='string'&&/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(value.trim()))?Number(value):NaN;
 function renderPortfolioSymbolPreview(details,result,input,historical,symbols){
- const decimal=value=>typeof value==='number'||(typeof value==='string'&&/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(value.trim()))?Number(value):NaN;
- const balance=decimal(input?.balance),shock=decimal(input?.shock);
+ const balance=portfolioDecimal(input?.balance),shock=portfolioDecimal(input?.shock);
  if(!user||!entitled()||!Number.isFinite(balance)||balance<1||balance>1e9||!Number.isFinite(shock)||shock===0||Math.abs(shock)>100||
    !Number.isFinite(result.scenarioPL)||balance+result.scenarioPL!==result.scenarioEquity||
    !result.rows.every(row=>Number.isFinite(row.value)&&row.value*shock/100===row.scenarioPL))return;
@@ -806,6 +806,7 @@ function normalizeMembership(raw,knownBillingAccount=false){
 }
 async function refresh(revision){
  if(revision!==membershipRevision)return false;
+ clearSavedPortfolioComparison();
  if(!user){state={tier:null,plans:{}};updateAccess();return true;}
  const epoch=authEpoch;
  let next,requestFailed=false;
@@ -1073,8 +1074,61 @@ function savedReviewSummary(items){
  panel.append(node('p','This is a self-assessment of your trading process, not a performance rating.'));
  return panel;
 }
+function compareSavedPortfolioStress(items,labels,isCurrent){
+ const idCounts=new Map(),records=new Map(),shockCounts=new Map();
+ for(const item of items)idCounts.set(item.id,(idCounts.get(item.id)||0)+1);
+ for(const [index,item] of items.entries()){
+  if(item.product!=='portfolio'||item.locked===true||typeof item.id!=='string'||!item.id.trim()||idCounts.get(item.id)!==1||
+     !Number.isFinite(item.createdAt)||item.createdAt<=0||item.createdAt>Date.now()||!Number.isFinite(new Date(item.createdAt).valueOf()))continue;
+  const balance=portfolioDecimal(item.input?.balance),shock=portfolioDecimal(item.input?.shock);
+  const {scenarioPL:pl,scenarioEquity:equity,grossExposure:gross}=item.result||{};
+  if(!Number.isFinite(balance)||balance<1||balance>1e9||!Number.isFinite(shock)||!shock||Math.abs(shock)>100||
+     !Number.isFinite(pl)||!Number.isFinite(equity)||balance+pl!==equity||!Number.isFinite(gross)||gross<0||gross>30e9||Math.abs(pl)-gross>1e-5)continue;
+  records.set(item.id,{label:labels[index],createdAt:item.createdAt,shock,impact:pl/balance*100,leverage:gross/balance});
+  shockCounts.set(shock,(shockCounts.get(shock)||0)+1);
+ }
+ if(![...shockCounts.values()].some(count=>count>1))return null;
+ const signed=(value,unit)=>(value>0?'+':'')+fmt(value)+unit;
+ const panel=node('details',undefined,'saved-watchlist-compare');
+ panel.setAttribute('data-saved-portfolio-stress-compare','');
+ panel.append(node('summary','Compare saved stress tests'),node('p','Choose two saved Portfolio Stress tests with the same price shock. The comparison doesn’t run a new analysis or change your saves.'));
+ const controls=['First saved stress test','Second saved stress test'].map(label=>{
+  const field=node('label',label,'saved-tool-filter'),select=node('select');
+  const placeholder=node('option','Choose a saved stress test');placeholder.value='';select.append(placeholder);
+  for(const [id,record] of records){
+   const option=node('option',record.label+' · '+signed(record.shock,'%'));
+   option.value=id;select.append(option);
+  }
+  field.append(select);panel.append(field);return select;
+ });
+ const message=node('p','Choose two different saved stress tests.');
+ message.setAttribute('role','status');message.setAttribute('aria-atomic','true');
+ const results=node('div',undefined,'saved-watchlist-results');
+ panel.append(message,results,node('p','Each result uses its own starting equity. This is a modeled price shock, not a forecast, liquidation threshold, or measure of hedge effectiveness.'));
+ const update=()=>{
+  results.replaceChildren();
+  if(!isCurrent()){panel.remove();return;}
+  const [first,second]=controls.map(control=>records.get(control.value));
+  if(!first||!second||first===second){message.textContent='Choose two different saved stress tests.';return;}
+  if(first.shock!==second.shock){message.textContent='These price shocks differ. Choose two tests with the same signed shock.';return;}
+  const delta=signed(second.impact-first.impact,' percentage points');
+  message.textContent='Same '+signed(first.shock,'%')+' price shock. Modeled equity impact: '+signed(first.impact,'%')+' vs '+signed(second.impact,'%')+' ('+delta+', second minus first).';
+  for(const [label,record] of [['First',first],['Second',second]]){
+   const card=node('section'),date=node('p','Saved: ');
+   date.append(journalSnapshotDate(record.createdAt));
+   card.append(node('h4',label+': '+record.label),date,node('p','Gross exposure / starting equity: '+fmt(record.leverage,'grossLeverage')+'.'));
+   results.append(card);
+  }
+ };
+ for(const control of controls)control.addEventListener('change',update);
+ return panel;
+}
+function clearSavedPortfolioComparison(){
+ $('savedItems').querySelector('[data-saved-portfolio-stress-compare]')?.remove();
+}
 async function loadSaved(revision=membershipRevision){
  if(revision!==membershipRevision)return false;
+ clearSavedPortfolioComparison();
  const listRevision=++savedListRevision;
  const current=()=>revision===membershipRevision&&listRevision===savedListRevision;
  if(!user||!state.tier){clearSavedView(state.billingUnavailable?'Saved workspaces are temporarily unavailable. Refresh membership to try again.':'Sign in and activate a membership to save your work.');return true;}
@@ -1129,6 +1183,11 @@ async function loadSaved(revision=membershipRevision){
    $('savedItems').append(summary);
    if(reviewHadFocus)summary.querySelector('summary').focus({preventScroll:true});
   }
+ }
+ const portfolioCurrent=()=>current()&&accountIsCurrent(uid,epoch)&&state.plans?.[state.tier]?.products?.includes('portfolio');
+ if(portfolioCurrent()){
+  const comparePortfolio=compareSavedPortfolioStress(d.items,actionContexts,portfolioCurrent);
+  if(comparePortfolio)$('savedItems').append(comparePortfolio);
  }
  const rows=[],symbolsByRow=new WeakMap();
  for(const [index,item] of d.items.entries()){const el=node('article');el.dataset.product=String(item.product||'');el.dataset.search=(String(item.name||'')+' '+(catalog[item.product]?.[0]||item.product||'')).toLocaleLowerCase();el.append(node('strong',item.name),node('p',catalog[item.product]?.[0]||item.product));
