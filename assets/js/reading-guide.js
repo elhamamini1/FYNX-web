@@ -102,7 +102,10 @@
     }
     function offset() {
       const sticky = reader && doc.body.classList.contains('reader-focus-view') ? main.querySelector('.reader-reading-controls') : null;
-      const value = sticky && shown(sticky) ? Math.ceil(sticky.getBoundingClientRect().height) + 8 : 0;
+      const phone = doc.querySelector('.phone-bar');
+      const phoneHeight = phone && shown(phone) && ['sticky','fixed'].includes(window.getComputedStyle(phone).position)
+        ? Math.max(0, Math.ceil(phone.getBoundingClientRect().bottom)) : 0;
+      const value = sticky && shown(sticky) ? Math.ceil(sticky.getBoundingClientRect().height) + 8 : phoneHeight;
       const css = value + 'px';
       if (guide.style.getPropertyValue('--rg-sticky-top') !== css) guide.style.setProperty('--rg-sticky-top', css);
       return value;
@@ -157,10 +160,18 @@
       updateLanguage();
       const loaded = reader ? article.querySelector('[data-reader-loaded]') : article;
       const ready = article.getAttribute('aria-busy') !== 'true' && shown(article) && loaded && shown(loaded);
-      if (!ready) { guide.hidden = true; return; }
+      const gated = article.querySelector('[data-member-read]');
+      if (!ready || (gated && !gated.querySelector('section#overview'))) {
+        // A preview has no reading time. Drop the previous member's section list on sign-out.
+        guide.hidden = true;
+        readable = []; sections = []; signature = ''; totalWords = lastPercent = -1;
+        select.replaceChildren();
+        time.textContent = ''; delete time.dataset.wordCount;
+        return;
+      }
       const candidates = reader
         ? Array.from(article.querySelectorAll('.reader-body > section'))
-        : Array.from(article.querySelectorAll(':scope > section'));
+        : Array.from(article.querySelectorAll(':scope > section, :scope > [data-member-read] > section'));
       readable = candidates.filter(section => shown(section) && !section.matches(SKIP) && visibleText(section));
       // Sources remain reachable from the section picker, but do not inflate
       // the estimated story reading time or extend progress into related links.
@@ -228,7 +239,7 @@
     if (!article) return;
     if (!doc.getElementById('fynx-reading-guide-css')) {
       const link = element('link'); link.id = 'fynx-reading-guide-css'; link.rel = 'stylesheet';
-      link.href = '/assets/css/reading-guide.css?v=20261211-reading-guide-1'; doc.head.append(link);
+      link.href = '/assets/css/reading-guide.css?v=20261213-member-2'; doc.head.append(link);
     }
     mount(article);
   }

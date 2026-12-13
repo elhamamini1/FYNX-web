@@ -61,7 +61,16 @@ async function run() {
       await api.applyActionCode(auth, code);
       heading.textContent = mode === 'verifyEmail' ? 'Email verified' : 'Email restored';
       report('Your account has been updated. Return to Finance World to continue.');
-      document.getElementById('continue').textContent = 'Continue to Finance World';
+      const next = document.getElementById('continue');
+      next.textContent = 'Continue to Finance World';
+      if (finance && mode === 'verifyEmail') {
+        const requested = new URL(params.get('continueUrl'));
+        if (/^\/auth\/verify(?:\.html)?$/.test(requested.pathname)) {
+          const target = new URL('/auth/verify', requested.origin);
+          target.searchParams.set('returnTo', requested.searchParams.get('returnTo') || '/home');
+          next.href = target.href;
+        }
+      }
     }
   } catch (error) {
     heading.textContent = 'Unable to finish'; report(expired(error), true); retry.hidden = mode !== 'resetPassword';

@@ -31,7 +31,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const note = box.querySelector('[role=status] .fxp-switch');
     assert.ok(note, 'switching guidance is announced');
     assert.match(note.textContent, /already have the Plus plan/);
-    assert.match(note.textContent, /Professional \(\$30\.99\/month\)/);
+    assert.match(note.textContent, /Professional \(\$20\.99\/month\)/);
     assert.deepEqual([...note.querySelectorAll('a')].map(a => a.getAttribute('href')), ['/pro', '/contact']);
     // Tab and Shift+Tab stay inside the dialog.
     const tab = shiftKey => doc.dispatchEvent(new doc.defaultView.KeyboardEvent('keydown', {key: 'Tab', shiftKey, bubbles: true, cancelable: true}));
@@ -65,20 +65,20 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     assert.doesNotMatch(doc.querySelector('.fxp-lead').textContent, /one click away/);
     doc.querySelectorAll('.fxp-cta')[1].click(); await wait(0);
     assert.equal(checkoutCalls, 0);
-    assert.match(doc.querySelector('.fxp-switch').textContent, /move to Plus \(\$10\.99\/month\)/);
+    assert.match(doc.querySelector('.fxp-switch').textContent, /move to Plus \(\$9\.99\/month\)/);
     P.closePaywall();
     const card = P.lockedCard({cat: 'backtest', feature: 'Backtester'});
     assert.equal(card.querySelector('.fxp-cta').textContent, 'How to switch to Plus');
-    assert.match(card.textContent, /Plus gives you 50 a day/);
+    assert.match(card.textContent, /Plus includes the Terminal Markets desk/);
   }
   // Free member keeps the direct checkout path.
   {
     let requested = null;
-    const {doc, P} = load({tier: 'free', uid: 'free-user', signedIn: true, verified: true}, {config: {auth: {currentUser: {uid: 'free-user'}}}, call: async d => { requested = d; throw new Error('stop before redirect'); }});
+    const {doc, P} = load({tier: 'free', uid: 'free-user', signedIn: true, verified: true,catalog:'web-202612'}, {config: {auth: {currentUser: {uid: 'free-user'}}}, call: async d => { requested = d; throw new Error('stop before redirect'); }});
     P.paywall({cat: 'ai', feature: 'Kronos'});
     const buttons = [...doc.querySelectorAll('.fxp-cta')].map(b => b.textContent);
     assert.deepEqual(buttons, ['Get Essential', 'Get Plus', 'Get Professional']);
-    assert.match(doc.querySelector('.fxp-lead').textContent, /Kronos is one click away/);
+    assert.match(doc.querySelector('.fxp-lead').textContent, /Kronos is available in the full Terminal/);
     await wait(50);
     assert.equal(doc.activeElement.textContent, 'Get Plus', 'free members still land on the highlighted plan');
     doc.activeElement.click(); await wait(10);
@@ -87,7 +87,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     assert.match(doc.querySelector('.fxp-err').textContent, /stop before redirect/);
     P.closePaywall();
     const card = P.lockedCard({cat: 'ai'});
-    assert.equal(card.querySelector('.fxp-cta').textContent, 'Unlock with Plus · $10.99/mo');
+    assert.equal(card.querySelector('.fxp-cta').textContent, 'Unlock with Plus · $9.99/mo');
   }
   // Server-synced meters follow the server's UTC reset, not local midnight.
   {

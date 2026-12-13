@@ -10,7 +10,7 @@ const source=fs.readFileSync(filename,'utf8');
 const filter=source.slice(source.indexOf('let savedDateTimer;'),source.indexOf('function sortSavedWorkspaces('));
 const DAY=86400000;
 function fixture(days='7'){
- const start=Date.UTC(2026,11,10), controls={savedSearch:{value:''},savedToolFilter:{value:''},savedAgeFilter:{value:days},savedSearchCount:{textContent:''}};
+ const start=Date.UTC(2026,11,10), controls={resetSavedFilters:{hidden:true},savedSearch:{value:''},savedToolFilter:{value:''},savedAgeFilter:{value:days},savedSearchCount:{textContent:''}};
  let now=start, id=0;const pending=new Map(), document={activeElement:null};
  const entry=(name,savedAt)=>({name,hidden:false,dataset:{search:name.toLowerCase(),product:'watchlist',...(savedAt==null?{}:{savedAt:String(savedAt)})},contains(el){return el?.row===this;}});
  const rows=[entry('Yesterday',start-DAY),entry('Seven',start-7*DAY),entry('Thirty',start-30*DAY+60000),entry('No date',null),entry('Soon',start+30000)];

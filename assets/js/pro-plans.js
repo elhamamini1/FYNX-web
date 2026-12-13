@@ -21,8 +21,7 @@
       return;
     }
     const b = document.createElement('b'); b.textContent = s.name + ' plan';
-    const m = P.meter('analysis');
-    now.append('Your account: ', b, Number.isFinite(m.limit) ? ` · ${m.left} of ${m.limit} advanced analyses left today` : ' · unlimited analyses');
+    now.append('Your account · ', b, s.tester ? ' · Test access · No renewal' : s.verificationRequired ? ' · Verify your email before checkout' : s.access?.terminal==='full' ? ' · Full Terminal' : s.access?.terminal==='markets' ? ' · Terminal Markets' : s.access?.reading ? ' · Reading included' : ' · Explore headlines');
   };
   let latest = null, accountRevision = 0;
   const identity = s => s?.signedIn ? s.uid || null : null;

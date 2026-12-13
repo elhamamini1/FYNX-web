@@ -6,7 +6,6 @@
 .rt-listen{min-width:0;max-width:100%}
 .rt-listen-status{flex-basis:100%;max-width:100%;color:var(--terminal-muted,#536059);font:12px/1.5 Arial,Helvetica,sans-serif;overflow-wrap:anywhere}
 .rt-listen-status:empty{display:none}
-body.fx-intel-page .rt-listen-status{color:#536059}
 .rt-btn{min-height:34px;min-width:40px;padding:0 12px;border:1px solid var(--terminal-line,#cfd6d1);border-radius:8px;background:transparent;color:inherit;font:700 13px Arial,Helvetica,sans-serif;cursor:pointer}
 .rt-btn[aria-pressed=true]{background:var(--terminal-text,#111815);border-color:var(--terminal-text,#111815);color:var(--terminal-bg,#fff)}
 .rt-btn:focus-visible,.rt-rate:focus-visible{outline:2px solid var(--terminal-green,#174c3b);outline-offset:2px}

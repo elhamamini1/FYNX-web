@@ -1,7 +1,8 @@
 'use strict';
 const functions=require('firebase-functions/v1'),admin=require('firebase-admin'),Stripe=require('stripe');
 const {PLANS,run}=require('./consumer-core.cjs');
-const {PRODUCT,PRICES,priceMatches,planForSubscription}=require('./consumer-live-policy.cjs');
+const {testPlan,access,unlock}=require('./web-access.cjs');
+const {PRODUCT,CATALOG,LEGACY_PRICES,PRICES,priceMatches,planForSubscription}=require('./consumer-live-policy.cjs');
 const {appleValid}=require('./account-sync-membership.cjs');
 const {isOwnerRecord,ownerMembership}=require('./owner-access.cjs');
 const industries=require('./industry-analytics.cjs');
@@ -28,7 +29,7 @@ async function listSubscriptions(s,customer,expandInvoice=false){
  fail('unavailable','Subscription history could not be fully verified. Please retry or contact support.');
 }
 // Inspect every page before expiring or reusing checkout sessions; a partial list is not safe.
-async function reconcileOpenCheckout(s,customer,uid,tier){
+async function reconcileOpenCheckout(s,customer,uid,tier,priceId){
  const params={customer,status:'open',limit:100},seen=new Set(),sessions=new Map();
  let complete=false;
  for(let pageNumber=0;pageNumber<10;pageNumber++){
@@ -45,7 +46,7 @@ async function reconcileOpenCheckout(s,customer,uid,tier){
   seen.add(cursor);params.starting_after=cursor;
  }
  if(!complete)fail('unavailable','Open checkout history could not be fully verified. Please retry or contact support.');
- const reusable=[...sessions.values()].find(session=>session.metadata.tier===tier&&typeof session.url==='string'&&session.url);
+ const reusable=[...sessions.values()].find(session=>session.metadata.tier===tier&&session.metadata.priceId===priceId&&typeof session.url==='string'&&session.url);
  // Reuse at most one session, but only after expiring all competing unpaid FYNX checkouts.
  for(const session of sessions.values())if(session.id!==reusable?.id)await s.checkout.sessions.expire(session.id);
  return reusable||null;
@@ -56,7 +57,8 @@ async function entitlement(uid,s){const profile=(await root(uid).get()).data()||
   const verified=planForSubscription(candidate,uid,profile.customer);
   if(verified&&(!tier||PLANS[verified].products.length>PLANS[tier].products.length)){sub=candidate;tier=verified;}
  }
- return {tier,hasBillingAccount:true,subscription:sub?{status:sub.status,cancelAtPeriodEnd:sub.cancel_at_period_end,currentPeriodEnd:sub.items.data[0]?.current_period_end||sub.current_period_end||null}:null};}
+ const price=sub?.items.data[0].price;
+ return {tier,...(tier&&price.id===LEGACY_PRICES[tier]?{legacy:true}:{}),hasBillingAccount:true,subscription:sub?{interval:price.recurring.interval,cents:price.unit_amount,status:sub.status,cancelAtPeriodEnd:sub.cancel_at_period_end,currentPeriodEnd:sub.items.data[0]?.current_period_end||sub.current_period_end||null}:null};}
 async function appleBridge(uid){if(process.env.FYNX_ACCOUNT_MEMBERSHIP_BRIDGE!=='pro-equivalent')return false;return appleValid((await admin.firestore().collection('intelligenceEntitlements').doc(uid).get()).data(),Date.now());}
 // Use the Journal's recorded session label, not a session inferred from the trade time.
 function journalSessionRows(history,unit){
@@ -102,16 +104,27 @@ async function usage(uid,tier,data){
   return {...base,used:used+1,allowed:true};
  });
 }
+// Unversioned tabs may purchase only while Pages still advertises the old
+// offer. Once the new page lands, require a reload to avoid stale pricing.
+async function legacyStorefront(){
+ try{
+  const result=await fetch(SITE,{signal:AbortSignal.timeout(4500),cache:'no-store'});
+  if(!result.ok)return false;
+  const html=await result.text();
+  return !html.includes('data-web-catalog')&&['$5.99','$10.99','$30.99'].every(p=>html.includes(p));
+ }catch{return false;}
+}
 async function handler(data,ctx){
  if(!ctx.auth)fail('unauthenticated','Sign in to use your optional Pro workspace.');const uid=ctx.auth.uid;
  if(data?.accountUid!==undefined&&data.accountUid!==uid)fail('unauthenticated','Your account changed. Reopen this research note before saving.');
  const user=await admin.auth().getUser(uid);if(user.disabled)fail('permission-denied','This account is disabled.');
  const signedIn=ctx.auth.token?.auth_time;
  if(!Number.isSafeInteger(signedIn)||signedIn<=0||signedIn>Math.floor(Date.now()/1000)+60||Date.parse(user.tokensValidAfterTime)>signedIn*1000)fail('unauthenticated','Session expired. Sign in again.');
- if(!['status','checkout','portal','list','delete','run','save','usage','industries'].includes(data?.action))fail('invalid-argument','Unknown action.');
+ if(!['status','checkout','portal','list','delete','run','save','usage','industries','unlock','coverage'].includes(data?.action))fail('invalid-argument','Unknown action.');
  await rateLimit(uid);
  // The FYNX owner's verified account (owner-access.cjs) is entitled without Stripe: no customer, subscription or payment.
- const owner=isOwnerRecord({...user,uid},process.env);
+ const tester=testPlan({...user,uid},process.env);
+ const owner=!tester&&isOwnerRecord({...user,uid},process.env);
  const ref=root(uid);
  // Payment-method updates and cancellation must not depend on entitlement reads.
  if(data?.action==='portal'){
@@ -120,11 +133,18 @@ async function handler(data,ctx){
   const config=await s.billingPortal.configurations.create({business_profile:{headline:'FYNX membership billing'},features:{invoice_history:{enabled:true},payment_method_update:{enabled:true},subscription_cancel:{enabled:true,mode:'at_period_end'}}},{idempotencyKey:'fynx-consumer-live-portal-v1'});
   return {url:(await s.billingPortal.sessions.create({customer,configuration:config.id,return_url:returnUrl(data.tool)})).url,mode:'live'};
  }
- let state,s;const appleAccess=owner?false:await appleBridge(uid);
+ if(user.emailVerified!==true){
+  if(data.action==='status')return {mode:'live',tier:null,plans:PLANS,verificationRequired:true,hasBillingAccount:!!(await ref.get()).data()?.customer};
+  fail('failed-precondition','Verify your email before using membership features.');
+ }
+ let state,s;const appleAccess=owner||tester?false:await appleBridge(uid);
  // Independently verified Apple access does not depend on Stripe configuration or uptime.
  // Preserve the existing Stripe configuration requirement for accounts without Apple access.
- if(!owner&&!appleAccess)s=stripe();
- if(owner)state={...ownerMembership(),hasBillingAccount:!!(await ref.get()).data()?.customer};
+ if(!owner&&!tester&&!appleAccess)s=stripe();
+ if(tester){
+  if(data.action==='checkout')fail('failed-precondition','This is a test account. Checkout is disabled.');
+  state={tier:tester==='free'?null:tester,accessProvider:'tester',subscription:null,hasBillingAccount:!!(await ref.get()).data()?.customer};
+ }else if(owner)state={...ownerMembership(),hasBillingAccount:!!(await ref.get()).data()?.customer};
  else try{s??=stripe();state=await entitlement(uid,s);}catch(error){
   if(data.action!=='status'&&!appleAccess)throw error;
   state={tier:null,hasBillingAccount:!!(await ref.get()).data()?.customer,billingUnavailable:true};
@@ -133,22 +153,35 @@ async function handler(data,ctx){
   const {billingUnavailable,...verified}=state;
   state={...verified,tier:'pro',accessProvider:'apple',stripeTier:state.tier,...(billingUnavailable?{stripeBillingUnavailable:true}:{})};
  }
- if(data?.action==='status')return {mode:'live',...state,plans:PLANS,features:{researchNotesVersion:1}};
+ if(data?.action==='status')return {mode:'live',...state,plans:PLANS,catalog:CATALOG,access:access(state),features:{researchNotesVersion:1}};
+ if(data.action==='unlock'){
+  const key=unlock(state,data,process.env);
+  if(!key)fail('permission-denied','This content requires a verified membership and a current page. Refresh and try again.');
+  return {key,tier:state.tier};
+ }
+ if(data.action==='coverage'){
+  if(!access(state).reading)fail('permission-denied','Choose Essential or higher to read the full brief.');
+  return require('./reader-context.cjs').coverage(data);
+ }
  if(data?.action==='usage')return {...await usage(uid,state.tier,data),...(owner?{owner:true}:{})};
  // Advanced industry analytics are computed here, so only an entitled account ever receives them.
  if(data?.action==='industries'){if(!PLANS[state.tier])fail('permission-denied','Advanced industry analytics are part of FYNX Pro membership.');return industries.analyticsFor(data);}
  if(data?.action==='checkout'){
-  await admin.firestore().runTransaction(async tx=>{const d=(await tx.get(ref)).data()||{};if(d.checkoutLockUntil>Date.now())fail('aborted','Checkout is already opening. Please retry shortly.');tx.set(ref,{checkoutLockUntil:Date.now()+120000},{merge:true});});
-  try {
-  const tier=data.tier,plan=Object.hasOwn(PLANS,tier)?PLANS[tier]:null;if(!plan)fail('invalid-argument','Choose a valid monthly plan.');
   if(owner)fail('already-exists','Owner access is lifetime and complimentary. No checkout is needed.');
   if(state.tier)fail('already-exists','A subscription is already active. Manage it before starting another.');
-  const price=await s.prices.retrieve(PRICES[tier]);if(!priceMatches(price,tier)||!price.active)fail('failed-precondition','This plan is temporarily unavailable. No payment was taken.');
+  const legacy=data.catalog===undefined;
+  if(legacy?!await legacyStorefront():data.catalog!==CATALOG)fail('failed-precondition','Refresh the plans page to see current prices.');
+  const prices=legacy?LEGACY_PRICES:PRICES;
+  await admin.firestore().runTransaction(async tx=>{const d=(await tx.get(ref)).data()||{};if(d.checkoutLockUntil>Date.now())fail('aborted','Checkout is already opening. Please retry shortly.');tx.set(ref,{checkoutLockUntil:Date.now()+120000},{merge:true});});
+  try {
+  const tier=data.tier,plan=Object.hasOwn(PLANS,tier)?PLANS[tier]:null;if(!plan)fail('invalid-argument','Choose a valid membership.');
+  const priceId=prices[tier];
+  const price=await s.prices.retrieve(priceId);if(!priceMatches(price,tier,legacy)||!price.active)fail('failed-precondition','This plan is temporarily unavailable. No payment was taken.');
   if(!user.email)fail('failed-precondition','An active account with an email is required.');
   let customer=(await ref.get()).data()?.customer;
   if(!customer){const c=await s.customers.create({email:user.email,metadata:{product:PRODUCT,fynx_uid:uid}},{idempotencyKey:'fynx-consumer-live-customer-'+uid});customer=c.id;await ref.set({customer},{merge:true});}
   const subs=await listSubscriptions(s,customer);if(subs.some(x=>x.metadata?.product===PRODUCT&&['active','trialing','past_due','unpaid','incomplete','paused'].includes(x.status)))fail('already-exists','Manage your existing subscription before opening a new one.');
-  const reusable=await reconcileOpenCheckout(s,customer,uid,tier);
+  const reusable=await reconcileOpenCheckout(s,customer,uid,tier,priceId);
   const tool=TOOLS.has(data.tool)?data.tool:'analytics';
   let attempt=(await ref.get()).data()?.checkoutAttempt;
   if(attempt?.session){
@@ -177,12 +210,12 @@ async function handler(data,ctx){
    if(attempt?.session!==reusable.id)await ref.set({checkoutAttempt:{tier,at:Date.now(),session:reusable.id}},{mergeFields:['checkoutAttempt']});
    return {url:reusable.url,mode:'live'};
   }
-  if(!attempt||attempt.tier!==tier||Date.now()-attempt.at>23*60*60*1000){attempt={tier,tool,at:Date.now(),key:'fynx-consumer-live-checkout-'+require('crypto').randomUUID()};// Replace the attempt map: a merged write would retain an expired session from the previous attempt.
+  if(!attempt||attempt.priceId!==priceId||attempt.tier!==tier||Date.now()-attempt.at>23*60*60*1000){attempt={tier,priceId,tool,at:Date.now(),key:'fynx-consumer-live-checkout-'+require('crypto').randomUUID()};// Replace the attempt map: a merged write would retain an expired session from the previous attempt.
    await ref.set({checkoutAttempt:attempt},{mergeFields:['checkoutAttempt']});}
   // Keep retry payloads identical, including attempts created before tool returns existed.
   const outcomeUrl=outcome=>Object.hasOwn(attempt,'tool')?returnUrl(attempt.tool,outcome):SITE+'?checkout='+outcome;
-  const meta={product:PRODUCT,fynx_uid:uid,tier};
-  const session=await s.checkout.sessions.create({mode:'subscription',customer,client_reference_id:uid,success_url:outcomeUrl('complete'),cancel_url:outcomeUrl('cancelled'),metadata:meta,subscription_data:{metadata:meta},payment_method_types:['card'],line_items:[{quantity:1,price:PRICES[tier]}]},{idempotencyKey:attempt.key});
+  const meta={product:PRODUCT,fynx_uid:uid,tier,priceId};
+  const session=await s.checkout.sessions.create({mode:'subscription',customer,client_reference_id:uid,success_url:outcomeUrl('complete'),cancel_url:outcomeUrl('cancelled'),metadata:meta,subscription_data:{metadata:meta},payment_method_types:['card'],line_items:[{quantity:1,price:priceId}]},{idempotencyKey:attempt.key});
   await ref.set({checkoutAttempt:{...attempt,session:session.id}},{mergeFields:['checkoutAttempt']});
   return {url:session.url,mode:'live'};
   } finally { await ref.set({checkoutLockUntil:0},{merge:true}); }
@@ -241,7 +274,7 @@ async function handler(data,ctx){
  }
  return {result:await calculate(),mode:'live'};
 }
-exports.consumerLiveWorkspace=functions.runWith({secrets:['FYNX_CONSUMER_STRIPE_SECRET_KEY'],timeoutSeconds:60,memory:'256MB',maxInstances:3}).https.onCall(handler);
+exports.consumerLiveWorkspace=functions.runWith({secrets:['FYNX_CONSUMER_STRIPE_SECRET_KEY','FYNX_WEB_TEST_PLANS','FYNX_WEB_CONTENT_KEY'],timeoutSeconds:60,memory:'256MB',maxInstances:3}).https.onCall(handler);
 exports._test={handler,USAGE_LIMITS};
 exports.entitlement=entitlement;
 exports.stripe=stripe;

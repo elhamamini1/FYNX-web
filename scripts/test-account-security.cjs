@@ -56,9 +56,9 @@ test('verification emails are limited to one a minute and the verify link keeps 
   assert.equal((await s.sendVerification(api, {uid:'u1'}, 'https://x/auth/verify.html')).sent, true);
   const again = await s.sendVerification(api, {uid:'u1'}, 'https://x/auth/verify.html');
   assert.equal(again.sent, false); assert.ok(again.wait > 50); assert.equal(sent, 1);
-  assert.equal(s.verifyUrl('/terminal.html'), '/auth/verify.html?returnTo=%2Fterminal.html');
-  assert.equal(s.verifyUrl('//evil.example/x'), '/auth/verify.html');
-  assert.equal(s.verifyUrl('/auth/login.html'), '/auth/verify.html');
+  assert.equal(s.verifyUrl('/terminal.html'), '/auth/verify?returnTo=%2Fterminal.html');
+  assert.equal(s.verifyUrl('//evil.example/x'), '/auth/verify');
+  assert.equal(s.verifyUrl('/auth/login.html'), '/auth/verify');
   assert.equal(s.exemptPath('/auth/verify.html'), true);
   assert.equal(s.exemptPath('/journal.html'), false);
 });

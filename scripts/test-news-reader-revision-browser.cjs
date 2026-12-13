@@ -38,6 +38,7 @@ const original = {
         return route.continue();
       });
       await context.addInitScript(({now,original})=>{
+        window.FynxMembership={reader(article,show){window.document.querySelector('[data-reader-loaded]').hidden=false;show();}};
         window.readerFixture={now,next:original,calls:[],intervals:[],failure:false};
         Date.now=()=>window.readerFixture.now;
         window.setInterval=(fn,ms)=>{window.readerFixture.intervals.push({fn,ms});return window.readerFixture.intervals.length;};

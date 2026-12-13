@@ -99,6 +99,9 @@ jobs:
           node scripts/build-i18n-pages.cjs
           node scripts/test-i18n-release.cjs dist
 
+      - name: Protect membership content in every edition
+        run: node scripts/protect-membership.cjs dist
+
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:

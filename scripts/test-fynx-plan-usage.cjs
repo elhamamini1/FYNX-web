@@ -48,7 +48,7 @@ function load() {
     ({P} = load()); P._test.set(ownerSvc({mode: 'live', tier: 'free', owner: true}), {}); await P.refresh(); assert.equal(P.owner, false); assert.equal(P.tier, 'free');
     // The plan module never takes owner status from its session cache (the server is asked on every page load).
     const src = fs.readFileSync(path.join(__dirname, '../assets/js/fynx-plan.js'), 'utf8');
-    assert.match(src, /!cached\.owner &&/); assert.ok(!/ha6876122/.test(src), 'no email check in the browser');
+    assert.doesNotMatch(src, /sessionStorage\.getItem\(CACHE\)/); assert.ok(!/ha6876122/.test(src), 'no email check in the browser');
   }
 
   // Paid membership responses must belong to the active verification, even when
@@ -131,7 +131,7 @@ function load() {
       if (d.action === 'checkout') return new Promise(resolve => { resolveCheckout = resolve; started(); });
       if (d.action === 'status') return Promise.resolve({mode: 'live', tier: 'starter'});
       return Promise.resolve({counts: {}});
-    }}, {tier: 'starter', uid: 'paid-a', signedIn: true, verified: true});
+    }}, {catalog:'web-202612',tier: 'starter', uid: 'paid-a', signedIn: true, verified: true});
     const pending = P.checkout('plus');
     await startedPromise;
     auth.currentUser = change === 'sign-out' ? null : {uid: 'paid-b'};
@@ -146,7 +146,7 @@ function load() {
     const auth = {currentUser: {uid: 'paid-b'}};
     let checkoutCalls = 0;
     ({P, store, location} = load());
-    P._test.set({config: {auth}, call: async () => { checkoutCalls++; return {url: 'https://checkout.stripe.com/c/pay/session-a'}; }}, {tier: 'starter', uid: 'paid-a', signedIn: true, verified: true});
+    P._test.set({config: {auth}, call: async () => { checkoutCalls++; return {url: 'https://checkout.stripe.com/c/pay/session-a'}; }}, {catalog:'web-202612',tier: 'starter', uid: 'paid-a', signedIn: true, verified: true});
     await assert.rejects(P.checkout('plus'), /account or membership changed/);
     assert.equal(checkoutCalls, 0, 'mismatched auth must not create a checkout');
     assert.equal(location.href, undefined);
@@ -156,13 +156,13 @@ function load() {
     const auth = {currentUser: {uid: 'paid-a'}};
     let requested;
     ({P, store, location} = load());
-    P._test.set({config: {auth}, call: async d => { requested = d; return {url: 'https://checkout.stripe.com/c/pay/session-a'}; }}, {tier: 'starter', uid: 'paid-a', signedIn: true, verified: true});
+    P._test.set({config: {auth}, call: async d => { requested = d; return {url: 'https://checkout.stripe.com/c/pay/session-a'}; }}, {catalog:'web-202612',tier: 'starter', uid: 'paid-a', signedIn: true, verified: true});
     await P.checkout('plus');
     assert.equal(requested.tier, 'plus');
     assert.equal(location.href, 'https://checkout.stripe.com/c/pay/session-a');
     assert.equal(JSON.parse(store.get('fynx.plan.return')).path, '/terminal.html');
     ({P, store, location} = load());
-    P._test.set({config: {auth}, call: async () => ({url: 'https://example.com/pay'})}, {tier: 'starter', uid: 'paid-a', signedIn: true, verified: true});
+    P._test.set({config: {auth}, call: async () => ({url: 'https://example.com/pay'})}, {catalog:'web-202612',tier: 'starter', uid: 'paid-a', signedIn: true, verified: true});
     await assert.rejects(P.checkout('plus'), /Invalid checkout destination/);
     assert.equal(location.href, undefined);
     assert.equal(store.has('fynx.plan.return'), false);

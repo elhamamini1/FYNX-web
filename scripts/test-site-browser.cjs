@@ -37,7 +37,9 @@ const routes = ['/', '/terminal', '/news', '/intelligence/', '/journal', '/calen
         await page.waitForTimeout(150);
         if (route === '/terminal') {
           await page.waitForFunction(() => !document.documentElement.classList.contains('ftg-checking'), null, {timeout: 20000});
-          assert(await page.locator('#fx-main').isVisible(), 'Terminal guest workspace is visible');
+          assert(await page.locator('.ftg-access .member-wall').isVisible(), 'Guests see the subscription options');
+          assert.equal(await page.locator('#fx-command').count(),0,'The guest shell excludes the Terminal application');
+          assert.match(await page.locator('.member-wall').innerText(), /\$9\.99 \/ month/);
         }
         assert.match(await page.title(), /^(?:FYNX Finance World \| .+|.+ \| FYNX)$/, route);
         assert.equal(await page.locator('head > title').count(), 1, route);
@@ -69,9 +71,10 @@ const routes = ['/', '/terminal', '/news', '/intelligence/', '/journal', '/calen
     await page.evaluate(value => localStorage.setItem('fx-term-portfolio', value), holdings);
     await page.reload({waitUntil: 'load'});
     assert.equal(await page.evaluate(() => localStorage.getItem('fx-term-portfolio')), holdings);
-    await page.waitForFunction(() => document.getElementById('fx-page-name')?.textContent.includes('Portfolio'), null, {timeout: 15000});
-    assert(await page.getByText('AAPL', {exact: true}).count(), 'Legacy saved AAPL holding should render');
-    assert(await page.getByText('MSFT', {exact: true}).count(), 'Legacy saved MSFT holding should render');
+    await page.waitForSelector('.ftg-access .member-wall');
+    assert.equal(await page.getByText('AAPL', {exact:true}).count(),0,'Saved holdings stay private on signed-out deep links');
+    const loginURL=new URL(await page.locator('.member-wall a[href^="/auth/login"]').getAttribute('href'),page.url());
+    assert.equal(loginURL.searchParams.get('returnTo'),new URL(page.url()).pathname+new URL(page.url()).search+'#port');
 
     // Signup/reset navigation must retain a nested clean destination after the
     // legacy login entry point has redirected, even when the SDK is unavailable.
@@ -91,7 +94,7 @@ const routes = ['/', '/terminal', '/news', '/intelligence/', '/journal', '/calen
     const missingAssets = [...missing].filter(url => !new URL(url).pathname.startsWith('/fn/') && /\.(?:js|css|png|svg|ico|woff2?)(?:\?|$)/.test(url));
     assert.deepEqual(missingAssets, [], 'Missing local browser assets');
     assert.deepEqual(errors, [], 'Uncaught page errors');
-    fs.writeFileSync(path.join(output, 'results.json'), JSON.stringify({passed: true, checks, missing: [...missing], errors, externalServices: 'Public Firebase SDK allowed; all other external requests blocked; fresh signed-out browser', savedPortfolio: 'preserved and rendered', legacyBookmark: 'query and fragment preserved'}, null, 2));
+    fs.writeFileSync(path.join(output, 'results.json'), JSON.stringify({passed: true, checks, missing: [...missing], errors, externalServices: 'Public Firebase SDK allowed; all other external requests blocked; fresh signed-out browser', savedPortfolio: 'preserved behind membership gate', legacyBookmark: 'query and fragment preserved'}, null, 2));
     console.log(`Browser acceptance passed: ${checks.length} desktop/mobile page checks, refresh, legacy bookmark, auth links, saved portfolio and 404.`);
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

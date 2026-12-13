@@ -1,6 +1,6 @@
 'use strict';
 const PRODUCTS=['analytics','risk','scenarios','review','export','watchlist','portfolio','simulation'];
-const PLANS={starter:{name:'Essential',cents:599,products:PRODUCTS.slice(0,6),saved:25},plus:{name:'Plus',cents:1099,products:PRODUCTS.slice(0,7),saved:100},pro:{name:'Professional',cents:3099,products:PRODUCTS,saved:500}};
+const PLANS={starter:{name:'Essential',cents:299,interval:'week',products:PRODUCTS.slice(0,6),saved:25},plus:{name:'Plus',cents:999,interval:'month',products:PRODUCTS.slice(0,7),saved:100},pro:{name:'Professional',cents:2099,interval:'month',products:PRODUCTS,saved:500}};
 // Accept actual decimal financial inputs, never JavaScript coercions of blanks, booleans or arrays.
 function decimalValue(v){
  const decimal=typeof v==='number'||(typeof v==='string'&&/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(v.trim()));
@@ -299,5 +299,5 @@ function run(product,d={},trades=[]){
  }
  throw Error('Unknown product.');
 }
-function planForSubscription(sub,uid){if(!sub||sub.status!=='active'||sub.livemode!==false||sub.metadata?.product!=='fynx_consumer_test'||sub.metadata?.fynx_uid!==uid)return null;const tier=sub.metadata.tier,p=Object.hasOwn(PLANS,tier)?PLANS[tier]:null,item=sub.items?.data?.[0];return p&&sub.items.data.length===1&&item.quantity===1&&item.price?.currency==='usd'&&item.price.unit_amount===p.cents&&item.price.recurring?.interval==='month'&&item.price.recurring?.interval_count===1?tier:null;}
+function planForSubscription(sub,uid){if(!sub||sub.status!=='active'||sub.livemode!==false||sub.metadata?.product!=='fynx_consumer_test'||sub.metadata?.fynx_uid!==uid)return null;const tier=sub.metadata.tier,p=Object.hasOwn(PLANS,tier)?PLANS[tier]:null,item=sub.items?.data?.[0];return p&&sub.items.data.length===1&&item.quantity===1&&item.price?.currency==='usd'&&item.price.unit_amount===p.cents&&item.price.recurring?.interval===p.interval&&item.price.recurring?.interval_count===1?tier:null;}
 module.exports={PLANS,PRODUCTS,run,planForSubscription};

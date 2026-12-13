@@ -13,7 +13,7 @@ async function load(options={}){
   'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js':{onAuthStateChanged:(_,fn)=>{authChanged=u=>{auth.currentUser=u;return fn(u);};ready=authChanged(auth.currentUser);}},
   'https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js':{getFunctions:()=>({}),httpsCallable:(_,name)=>{assert.equal(name,'consumerLiveWorkspace');return async data=>{
    calls.push(data);if(options.handler){const result=await options.handler(data);if(result!==undefined)return {data:result};}
-   if(data.action==='status')return {data:{mode:'live',tier:options.statusTier?options.statusTier(++statusCalls):options.tier||null,hasBillingAccount:!!options.billing,billingUnavailable:!!options.unavailable,plans:PLANS}};
+   if(data.action==='status')return {data:{mode:'live',catalog:'web-202612',tier:options.statusTier?options.statusTier(++statusCalls):options.tier||null,hasBillingAccount:!!options.billing,billingUnavailable:!!options.unavailable,plans:PLANS}};
    if(data.action==='list')return {data:{items:[],limit:25}};
    return {data:{url:options.destination||'https://checkout.stripe.com/c/pay/qa'}};
   };}}

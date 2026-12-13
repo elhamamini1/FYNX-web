@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const source = fs.readFileSync(process.env.PRO_PLANS_SOURCE || 'assets/js/pro-plans.js','utf8');
-const paid = (uid='a', tier='plus') => ({uid,signedIn:true,verified:true,tier,name:tier==='pro'?'Professional':'Plus'});
+const paid = (uid='a', tier='plus') => ({uid,signedIn:true,verified:true,tier,access:{reading:true,terminal:tier==='plus'?'markets':'full'},name:tier==='pro'?'Professional':'Plus'});
 const guest = {uid:null,signedIn:false,verified:true,tier:'guest',name:'Guest'};
 const tick = () => new Promise(resolve=>setImmediate(resolve));
 function start({initial=paid(), refresh, search='?checkout=complete'}={}) {
@@ -61,6 +61,6 @@ test('a newer same-account tier change prevents a stale tier handoff',async()=>{
 });
 test('unverified membership shows a pending message, not a plan or allowance',async()=>{
  const h=start({initial:{...paid(),tier:'free',name:'Free',verified:false},search:''});await tick();assert.equal(h.now.hidden,false);assert.deepEqual(h.now.children,['Membership verification pending. Reload this page to retry.']);
- h.emit(paid());assert.equal(h.now.children[1].textContent,'Plus plan');assert.match(h.now.children[2],/20 of 60/);
+ h.emit(paid());assert.equal(h.now.children[1].textContent,'Plus plan');assert.match(h.now.children[2],/Terminal Markets/);
  h.emit({...paid(),verified:false});assert.deepEqual(h.now.children,['Membership verification pending. Reload this page to retry.']);
 });

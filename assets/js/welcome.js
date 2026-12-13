@@ -9,15 +9,13 @@
   const TOURS = {
     starter: [
       ['Your Pro workspace', 'Journal intelligence, the position risk planner, scenario comparison, trading process review, CSV export and research watchlists are now open in Pro tools. Save up to 25 workspaces.', 'Open Pro tools', '/pro?tool=analytics#workbench', 'PRO TOOLS'],
-      ['More room in the Terminal', 'You now get 15 advanced analyses, 12 strategy backtests and 5 AI forecasts a day across the Quant and Strategy labs.', 'Open the QUANT desk', '/terminal?desk=quant', 'TERMINAL'],
+      ['Read Intelligence', 'Follow a headline through reported facts, market data and the next events to watch.', 'Read Intelligence', '/intelligence/', 'READING'],
       ['Plan every trade', 'Size positions from your stop and account risk before you enter, then compare scenarios side by side.', 'Open position risk', '/pro?tool=risk#workbench', 'RISK'],
       ['Review your process', 'Your Journal now feeds analytics and process reviews. Record trades, then let the review show what is working.', 'Open the Journal', '/journal', 'JOURNAL']
     ],
     plus: [
-      ['The QUANT desk', 'Live order flow from the Kraken order book, the 50-stock panic detector, Monte Carlo VaR, volatility clustering, intraday seasonality, factor neutrality and regime momentum, side by side.', 'Open the QUANT desk', '/terminal?desk=quant', 'QUANT LAB'],
-      ['Write a strategy in plain English', 'Type “buy when RSI(2) is below 10 and close is above the 200-day average”, then test it bar by bar with costs and an out-of-sample check.', 'Open the backtester', '/terminal#btest', 'BACKTEST'],
-      ['Build a better portfolio', 'Minimum variance, maximum Sharpe, risk parity and hierarchical risk parity, compared walk-forward after costs.', 'Open the optimizer', '/terminal#optim', 'STRATEGY LAB'],
-      ['Run the Kronos AI model', 'The open-source Kronos foundation model for candlesticks runs on your device and samples many possible futures for any market: a forecast range, checked on past data.', 'Open Kronos', '/terminal#kronos', 'AI'],
+      ['Terminal Markets', 'Pin your markets, compare price moves and change the SPY chart window.', 'Open Markets', '/terminal', 'MARKETS'],
+      ['FYNX Intelligence', 'Read the full market context behind the headlines.', 'Explore Intelligence', '/intelligence/', 'READING'],
       ['Stress test your portfolio', 'Your seventh Pro tool shows how separate positions affect the whole account under price shocks.', 'Open stress testing', '/pro?tool=portfolio#workbench', 'PRO TOOLS']
     ],
     pro: [
@@ -30,14 +28,14 @@
     ]
   };
   const LEADS = {
-    starter: 'Your Essential plan is active. Your Pro workspace and a bigger daily allowance in the Terminal are ready right now.',
-    plus: 'Your Plus plan is active. Every Terminal lab is open with room to work: 60 analyses, 50 backtests and 25 AI forecasts a day.',
-    pro: 'Your Professional plan is active. Everything in FYNX is open, with no daily limits anywhere.'
+    starter: 'Your Essential plan is active. Your FYNX briefs, Intelligence and six Pro tools are ready.',
+    plus: 'Your Plus plan is active. Explore Terminal Markets, your reading membership and seven Pro tools.',
+    pro: 'Your Professional plan is active. You can now use the full web Terminal and all eight Pro tools.'
   };
   let step = 0, steps = [], activeMembership = null;
   function paintAllowance() {
-    const m = P.meter('analysis');
-    $('wlToday').textContent = Number.isFinite(m.limit) ? `${m.left} of ${m.limit} analyses left` : 'Unlimited';
+    const tier = activeMembership?.tier;
+    $('wlToday').textContent = tier === 'pro' ? 'Full Terminal' : tier === 'plus' ? 'Terminal Markets' : 'Reading and six Pro tools';
   }
   function renderStep() {
     const host = $('wlSteps'); host.replaceChildren();
@@ -60,7 +58,7 @@
   function paintMembership(membership) {
     const owner = membership.tier === 'pro' && membership.owner === true;
     $('wlPlan').textContent = owner ? P.OWNER_LABEL : P.NAMES[membership.tier];
-    $('wlPrice').textContent = owner ? 'Lifetime · complimentary' : P.PRICES[membership.tier] + ' / month';
+    $('wlPrice').textContent = owner ? 'Lifetime · complimentary' : membership.tester ? 'Complimentary test access' : membership.subscription?.cents ? '$'+(membership.subscription.cents/100).toFixed(2)+' / '+membership.subscription.interval : P.PRICES[membership.tier] + (membership.tier==='starter'?' / week':' / month');
   }
   function welcome(membership) {
     const {tier, uid} = membership;
@@ -75,8 +73,22 @@
     paintAllowance();
     const perks = $('wlPerks'); perks.replaceChildren();
     P.PERKS[tier].forEach((x, i) => { const li = document.createElement('li'); li.textContent = x; li.style.animationDelay = (i * 90) + 'ms'; perks.append(li); });
-    $('wlStart').href = tier === 'starter' ? '/pro?tool=analytics#workbench' : tier === 'pro' ? '/terminal?desk=strategy' : '/terminal?desk=quant';
+    $('wlStart').href = tier === 'starter' ? '/pro?tool=analytics#workbench' : tier === 'pro' ? '/terminal?desk=strategy' : '/terminal';
     $('wlStart').textContent = tier === 'starter' ? 'Open your Pro workspace →' : 'Open your Terminal →';
+    // Only offer the page that led to checkout once the member is verified.
+    try {
+      const item = JSON.parse(sessionStorage.getItem('fynx.plan.return'));
+      sessionStorage.removeItem('fynx.plan.return');
+      if (item?.path && Number.isFinite(item.at) && item.at <= Date.now() && Date.now()-item.at < 3600000) {
+        const url = new URL(item.path, location.origin);
+        const terminal = /^\/terminal(?:\.html)?$/.test(url.pathname) && tier !== 'starter';
+        const story = /^\/(?:[a-z]{2}(?:-[A-Za-z]+)?\/)?(?:intelligence\/|news\/article(?:\.html)?$)/.test(url.pathname);
+        if (url.origin === location.origin && (terminal || story)) {
+          $('wlStart').href = url.pathname + url.search + url.hash;
+          $('wlStart').textContent = story ? 'Continue reading →' : 'Return to Terminal →';
+        }
+      }
+    } catch {}
     steps = TOURS[tier]; step = 0;
     const dots = $('wlDots'); dots.replaceChildren();
     dots.setAttribute('aria-label', 'Membership tour steps');

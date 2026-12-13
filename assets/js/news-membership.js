@@ -174,7 +174,7 @@
         const b = node('button', 'Retry membership check', 'news-member-secondary'); b.type = 'button'; b.onclick = () => refreshStatus(); area.prepend(b);
         addLink(area, 'Open my workspace', '/pro?tool=watchlist#workbench', 'news-member-secondary');
       } else {
-        const plans = addLink(area, 'Explore Essential · $5.99/month', PLANS_URL, 'news-member-primary'); plans.onclick = () => remember(!accountUid);
+        const plans = addLink(area, 'Explore Essential · $2.99/week', PLANS_URL, 'news-member-primary'); plans.onclick = () => remember(!accountUid);
         if (kind === 'guest') { const login = addLink(area, 'Already a member? Sign in', '/auth/login?returnTo=' + encodeURIComponent(draftPath() + '?resumeResearch=1'), 'news-member-secondary'); login.onclick = () => remember(true); }
         else addLink(area, 'Manage an existing membership', '/pro?tool=watchlist#plans', 'news-member-secondary');
       }
@@ -186,7 +186,7 @@
       try {
         const svc = await connect(); if (run !== version) return null;
         const user = svc.getUser(); accountUid = user?.uid || null;
-        if (!user || user.isAnonymous) { renderActions('guest'); status('Reading is free. Essential includes research saves, Journal intelligence and export, and risk-planning tools. Billed monthly in USD until canceled.'); return null; }
+        if (!user || user.isAnonymous) { renderActions('guest'); status('Headlines are free. Essential includes research saves, Journal intelligence and export, and risk-planning tools. Billed monthly in USD until canceled.'); return null; }
         const draft = readDraft();
         if (draft?.ownerUid && draft.ownerUid !== user.uid) { clearDraft(); dialog.querySelector('[name="notes"]').value = ''; dialog.querySelector('[name="labels"]').value = current?.symbols.join(', ') || 'Market news'; }
         if (draft && !draft.ownerUid && draft.claimOnSignIn) { draft.ownerUid = user.uid; draft.claimOnSignIn = false; try { win.sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch {} }
@@ -199,7 +199,7 @@
         const restored = member && restoreBookmarkDraft(user.uid);
         if (!member) bookmarkDraft = null;
         renderActions(member ? 'member' : 'free');
-        status(member ? (restored ? 'Restored the unsaved research draft from this tab. ' : '') + result.plans[result.tier].name + ' includes this research save. Your plan allows ' + result.plans[result.tier].saved + ' saved workspaces.' : 'Add Essential for research saves and the six advanced tools. $5.99/month in USD until canceled; public coverage stays free.');
+        status(member ? (restored ? 'Restored the unsaved research draft from this tab. ' : '') + result.plans[result.tier].name + ' includes this research save. Your plan allows ' + result.plans[result.tier].saved + ' saved workspaces.' : 'Add Essential for research saves and the six advanced tools. $2.99/week in USD until canceled; public coverage stays free.');
         return result;
       } catch (error) { if (run === version) { renderActions('error'); status(error.message || 'Unable to verify membership. Please retry.'); } return null; }
     }

@@ -51,8 +51,8 @@
     const m = P.meter(cat);
     if (!Number.isFinite(m.limit) || m.left > 1 || !['guest', 'free', 'starter'].includes(m.tier) || !host.isConnected) return;
     const bar = el('div', 'fx-plan-nudge');
-    bar.append(el('b', '', m.left ? 'Last free analysis today.' : 'That was today\'s last free analysis.'), el('span', '', ` Plus keeps ${feature} and every other lab open with ${P.limitOf(cat, 'plus')} a day.`));
-    const go = btn('Unlock Plus', 'fx-plan-nudge-go', () => P.paywall({cat, feature, reason: 'upsell'}));
+    bar.append(el('b', '', m.left ? 'One analysis left today.' : 'That was today\'s last analysis.'), el('span', '', ` Professional opens every Terminal lab without a daily allowance.`));
+    const go = btn('View Professional', 'fx-plan-nudge-go', () => P.paywall({cat, feature, reason: 'upsell'}));
     const x = btn('×', 'fx-plan-nudge-x', () => bar.remove()); x.setAttribute('aria-label', 'Dismiss');
     bar.append(go, x); host.prepend(bar);
   }

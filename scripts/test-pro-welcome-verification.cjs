@@ -6,12 +6,13 @@ const { JSDOM } = require('jsdom');
 const html = fs.readFileSync('welcome.html', 'utf8');
 const source = fs.readFileSync('assets/js/welcome.js', 'utf8');
 
-async function setup({initial = {uid: 'paid-a', signedIn: true}, response, refresh} = {}) {
+async function setup({initial = {uid: 'paid-a', signedIn: true}, response, refresh, back} = {}) {
   const dom = new JSDOM(html, {
     url: 'https://www.fynxfinanceworld.com/welcome.html?plan=pro',
     runScripts: 'outside-only'
   });
   const w = dom.window;
+  if(back)w.sessionStorage.setItem("fynx.plan.return",JSON.stringify(back));
   let calls = 0, meter = {limit: 15, left: 12}, listener;
   w.setTimeout = fn => { fn(); return 0; };
   w.FYNXPlan = {
@@ -19,7 +20,7 @@ async function setup({initial = {uid: 'paid-a', signedIn: true}, response, refre
     refresh: async () => { calls++; return refresh ? refresh(calls, state => listener(state)) : response; },
     OWNER_LABEL: 'FYNX Owner — Lifetime Unlimited Access',
     NAMES: {starter: 'Essential', plus: 'Plus', pro: 'Professional'},
-    PRICES: {starter: '$5.99', plus: '$10.99', pro: '$30.99'},
+    PRICES: {starter: '$2.99', plus: '$9.99', pro: '$20.99'},
     PERKS: {starter: ['Six Pro tools'], plus: ['Seven Pro tools'], pro: ['Eight Pro tools']},
     meter: () => meter,
     onChange: fn => { listener = fn; }
@@ -35,7 +36,7 @@ test('verified existing membership shows actual tier and published rate, not a n
     const d = h.document;
     assert.equal(d.getElementById('wlWelcome').hidden, false);
     assert.equal(d.getElementById('wlPlan').textContent, 'Essential');
-    assert.equal(d.getElementById('wlPrice').textContent, '$5.99 / month');
+    assert.equal(d.getElementById('wlPrice').textContent, '$2.99 / week');
     assert.match(d.getElementById('wlPrice').parentElement.textContent, /WEBSITE LIST PRICE/);
     assert.match(d.getElementById('wlVerificationNote').textContent, /not a new payment/);
     assert.match(d.getElementById('wlVerificationNote').textContent, /Apple/);
@@ -66,18 +67,18 @@ test('sign-out during verification returns to sign-in instead of polling for pay
   } finally { h.dom.window.close(); }
 });
 
-test('paid welcome refreshes the allowance when server usage arrives without restarting the tour', async () => {
+test('paid welcome keeps actual benefits and tour position during usage refreshes', async () => {
   const membership = {uid: 'paid-a', signedIn: true, verified: true, tier: 'starter'};
   const h = await setup({response: membership});
   try {
     const d = h.document;
     d.getElementById('wlNext').click();
-    assert.equal(d.querySelector('#wlSteps h3').textContent, 'More room in the Terminal');
+    assert.equal(d.querySelector('#wlSteps h3').textContent, 'Read Intelligence');
     h.emit(membership, {limit: 15, left: 4});
-    assert.equal(d.getElementById('wlToday').textContent, '4 of 15 analyses left');
-    assert.equal(d.querySelector('#wlSteps h3').textContent, 'More room in the Terminal');
-    assert.match(d.querySelector('#wlWelcome > .wl-fine').textContent, /00:00 UTC/);
-    assert.match(d.querySelector('#wlWelcome > .wl-fine').textContent, /local allowance/);
+    assert.equal(d.getElementById('wlToday').textContent, 'Reading and six Pro tools');
+    assert.equal(d.querySelector('#wlSteps h3').textContent, 'Read Intelligence');
+    assert.match(d.querySelector('#wlWelcome > .wl-fine').textContent, /FYNX Intelligence/);
+    assert.doesNotMatch(d.querySelector('#wlWelcome > .wl-fine').textContent, /local allowance/);
   } finally { h.dom.window.close(); }
 });
 
@@ -183,11 +184,11 @@ test('same-tier billing identity updates without resetting the Professional tour
     const h = await setup({response: membership});
     try {
       const d = h.document;
-      assert.equal(d.getElementById('wlPrice').textContent, owner ? 'Lifetime · complimentary' : '$30.99 / month');
+      assert.equal(d.getElementById('wlPrice').textContent, owner ? 'Lifetime · complimentary' : '$20.99 / month');
       d.getElementById('wlNext').click();
       const step = d.querySelector('#wlSteps h3');
       h.emit({...membership, owner: !owner});
-      assert.equal(d.getElementById('wlPrice').textContent, owner ? '$30.99 / month' : 'Lifetime · complimentary');
+      assert.equal(d.getElementById('wlPrice').textContent, owner ? '$20.99 / month' : 'Lifetime · complimentary');
       assert.equal(d.getElementById('wlPlan').textContent, owner ? 'Professional' : 'FYNX Owner — Lifetime Unlimited Access');
       assert.equal(d.querySelector('#wlSteps h3'), step);
       assert.equal(d.getElementById('wlWelcome').hidden, false);
@@ -205,7 +206,7 @@ test('welcome waits for matching owner status when a newer Professional membersh
     assert.equal(h.calls, 2);
     assert.equal(h.document.getElementById('wlWelcome').hidden, false);
     assert.equal(h.document.getElementById('wlPlan').textContent, 'Professional');
-    assert.equal(h.document.getElementById('wlPrice').textContent, '$30.99 / month');
+    assert.equal(h.document.getElementById('wlPrice').textContent, '$20.99 / month');
   } finally { h.dom.window.close(); }
 });
 
@@ -250,7 +251,7 @@ test('verified membership tour exposes named tabs, the active panel and keyboard
 test('last tour action and primary action describe the actual tier-specific destination', async () => {
   for (const [tier, label, href] of [
     ['starter', 'Open your Pro workspace →', '/pro?tool=analytics#workbench'],
-    ['plus', 'Open your Terminal →', '/terminal?desk=quant'],
+    ['plus', 'Open your Terminal →', '/terminal'],
     ['pro', 'Open your Terminal →', '/terminal?desk=strategy']
   ]) {
     const h = await setup({response: paid('paid-a', tier)});
@@ -265,4 +266,10 @@ test('last tour action and primary action describe the actual tier-specific dest
       assert.equal(next.textContent, 'Next →');
     } finally { h.dom.window.close(); }
   }
+});
+test('verified readers can resume a recent story without accepting outside links or locked desks',async()=>{
+ for(const [path,allowed] of [['/intelligence/example/',true],['/news/article?id=abc',true],['//invalid.example/intelligence/',false],['/terminal',false],['/auth/login',false]]){
+   const h=await setup({response:paid('paid-a','starter'),back:{path,at:Date.now()-100}});
+   try{assert.equal(h.document.getElementById('wlStart').getAttribute('href'),allowed?path:'/pro?tool=analytics#workbench');}finally{h.dom.window.close();}
+ }
 });

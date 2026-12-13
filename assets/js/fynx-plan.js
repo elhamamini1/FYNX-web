@@ -20,7 +20,7 @@
   const doc = root.document;
   const ORDER = ['guest', 'free', 'starter', 'plus', 'pro'];
   const NAMES = {guest: 'Guest', free: 'Free', starter: 'Essential', plus: 'Plus', pro: 'Professional'};
-  const PRICES = {starter: '$5.99', plus: '$10.99', pro: '$30.99'};
+  const PRICES = {starter: '$2.99', plus: '$9.99', pro: '$20.99'};
   const LIMITS = {
     analysis: {guest: 2, free: 5, starter: 15, plus: 60, pro: Infinity},
     ai: {guest: 1, free: 2, starter: 5, plus: 25, pro: Infinity},
@@ -62,28 +62,26 @@
       import('/auth/firebase.js?v=20261206-clean-urls-1'), import('https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js'), import('https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js')
     ]);
     await config.authPersistenceReady;
-    const callable = functionsSDK.httpsCallable(functionsSDK.getFunctions(config.app, 'us-central1'), 'consumerLiveWorkspace', {timeout: 9000});
+    const callable = functionsSDK.httpsCallable(functionsSDK.getFunctions(config.app, 'us-central1'), 'consumerLiveWorkspace', {timeout: 25000});
     services = {config, authSDK, call: async data => (await callable(data)).data};
     return services;
   }
   async function verify(user) {
     const revision = ++verificationRevision;
     if (!user) { state = {tier: 'guest', uid: null, signedIn: false, verified: true, owner: false}; emit(); return; }
-    // The session cache only avoids a second round trip on the same tab; it can never raise the plan above what the
-    // server verified, and the server re-checks the plan on every metered call regardless.
-    let cached = null; try { cached = JSON.parse(root.sessionStorage.getItem(CACHE)); } catch (_) {}
-    // Owner status is never taken from this cache: it is re-verified with the server on every page load.
-    if (cached && cached.uid === user.uid && !cached.owner && Date.now() - cached.at < 10 * 60 * 1000 && ORDER.includes(cached.tier)) { state = {tier: cached.tier, uid: user.uid, signedIn: true, verified: true, owner: false}; emit(); return; }
+    // Recheck the account on every page. Storage cannot establish membership.
     const accountChanged = state.uid !== user.uid;
     state = {tier: 'free', uid: user.uid, signedIn: true, verified: false, owner: false};
     // Hide the previous account's paid benefits while the new account is being verified.
-    if (accountChanged) emit();
+    if (accountChanged) { state.checking=true; emit(); }
     try {
       const s = await services.call({action: 'status'});
       if (revision !== verificationRevision) return;
       const owner = !!(s && s.mode === 'live' && s.owner === true && s.tier === 'pro');
       const tier = owner ? 'pro' : s && s.mode === 'live' && !s.billingUnavailable && ['starter', 'plus', 'pro'].includes(s.tier) ? s.tier : 'free';
-      state = {tier, uid: user.uid, signedIn: true, verified: true, owner};
+      state = {tier, uid: user.uid, signedIn: true, verified: s?.mode==='live'&&!s.billingUnavailable, owner,
+        access:s?.access, tester:s?.accessProvider==='tester', verificationRequired:s?.verificationRequired===true,
+        catalog:s?.catalog,subscription:s?.subscription};
       try { root.sessionStorage.setItem(CACHE, JSON.stringify({uid: user.uid, tier, owner, at: Date.now()})); } catch (_) {}
     } catch (_) {
       if (revision !== verificationRevision) return;
@@ -171,7 +169,10 @@
       && services?.config?.auth?.currentUser?.uid === uid;
     const accountChanged = () => new Error('Your account or membership changed. Choose your plan again to continue securely.');
     if (!current()) throw accountChanged();
-    const d = await services.call({action: 'checkout', tier, tool: 'analytics'});
+    if (state.verificationRequired) { root.location.href='/auth/verify?returnTo='+encodeURIComponent(back); return; }
+    if (state.tester) throw new Error('Test access is complimentary. Checkout is disabled.');
+    if (state.catalog !== 'web-202612') throw new Error('Refresh your membership to confirm the current prices before checkout.');
+    const d = await services.call({action: 'checkout', tier, accountUid:uid, catalog:state.catalog, tool: 'analytics'});
     if (!current()) throw accountChanged();
     const url = new URL(d.url);
     if (url.protocol !== 'https:' || url.hostname !== 'checkout.stripe.com') throw new Error('Invalid checkout destination.');
@@ -239,16 +240,16 @@
     doc.head.append(s);
   }
   const PERKS = {
-    starter: ['15 advanced analyses a day', '5 AI forecasts & reports a day', '12 strategy backtests a day', 'Six Pro tools · 25 saved workspaces'],
-    plus: ['60 advanced analyses a day', '25 AI forecasts & reports a day', '50 strategy backtests a day', 'Every Terminal lab: Quant, Strategy, AI', 'Seven Pro tools · 100 saved workspaces'],
-    pro: ['Unlimited analyses, backtests and AI', 'Every tool, every desk, no daily caps', 'Eight Pro tools incl. drawdown simulation', '500 saved workspaces', 'Priority for new tools as they ship']
+    starter: ['FYNX news briefs and Intelligence', 'Six Pro tools · 25 saved workspaces', 'Terminal access starts with Plus'],
+    plus: ['Everything in Essential', 'Terminal Markets desk', 'Portfolio stress tests · 100 saved workspaces'],
+    pro: ['Everything in Plus', 'Full Terminal with Quant, Strategy and AI labs', 'Drawdown simulation · 500 saved workspaces']
   };
   function planCard(tier, onBuy, hot) {
     const c = el('div', 'fxp-plan' + (hot ? ' hot' : ''));
-    if (hot) c.append(el('span', 'fxp-tag', 'MOST POPULAR'));
-    if (tier === 'pro') c.append(el('span', 'fxp-tag', 'NO LIMITS'));
+    if (hot) c.append(el('span', 'fxp-tag', 'TERMINAL MARKETS'));
+    if (tier === 'pro') c.append(el('span', 'fxp-tag', 'FULL TERMINAL'));
     c.append(el('h3', '', NAMES[tier].toUpperCase()));
-    const p = el('div', 'fxp-price', PRICES[tier]); p.append(el('small', '', '/ month')); c.append(p);
+    const p = el('div', 'fxp-price', PRICES[tier]); p.append(el('small', '', tier==='starter'?'/ week':'/ month')); c.append(p);
     const ul = el('ul'); for (const x of PERKS[tier]) ul.append(el('li', '', x)); c.append(ul);
     const b = el('button', 'fxp-cta' + (hot ? '' : ' alt'), state.tier === tier ? 'Your current plan' : paidMember() ? `Switch to ${NAMES[tier]}` : `Get ${NAMES[tier]}`); b.type = 'button';
     b.disabled = state.tier === tier || ORDER.indexOf(state.tier) > ORDER.indexOf(tier);
@@ -268,11 +269,9 @@
     const x = el('button', 'fxp-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.addEventListener('click', () => close());
     const kick = el('div', 'fxp-kick', reason === 'limit' ? `DAILY LIMIT REACHED · ${NAMES[state.tier].toUpperCase()}` : 'FYNX MEMBERSHIP');
     const h = el('h2', '', title || (reason === 'limit' ? (state.tier === 'guest' ? `That's today's free preview${feature ? ' of ' + feature : ''}.` : `You've used all ${m.limit} ${WHAT[cat]} for today.`) : 'Unlock the full FYNX Terminal.')); h.id = 'fxp-title';
-    const leadText = lead || (state.tier === 'guest'
-      ? `Create a free account for ${limitOf(cat, 'free')} ${WHAT[cat]} a day, or go Plus for ${limitOf(cat, 'plus')} a day across every Quant, Strategy and AI tool. ${feature ? feature + ' is ready to run the moment you continue.' : ''}`
-      : state.tier === 'plus' && !state.owner
-        ? `Professional removes every daily limit: unlimited analyses, backtests and AI forecasts for ${PRICES.pro} a month. Your Plus allowance comes back when the daily count resets.`
-        : `${feature && !paidMember() ? feature + ' is one click away. ' : ''}Plus opens every Terminal lab with ${limitOf(cat, 'plus')} ${WHAT[cat]} a day, and Professional removes every limit. ${paidMember() ? 'Your saved work stays on your account.' : 'Cancel anytime; the free plan stays free.'}`);
+    const leadText = lead || (state.tier==='plus'
+      ? 'Professional removes every daily limit on Terminal research and includes all desks for $20.99 a month.'
+      : (feature ? feature+' is available in the full Terminal. ' : '')+'Read FYNX briefs with Essential, follow Terminal Markets with Plus or open every desk with Professional. Plans renew weekly or monthly until canceled.');
     box.append(x, kick, h, el('p', 'fxp-lead', leadText));
     if (reason === 'limit' && Number.isFinite(m.limit)) { const mt = el('div', 'fxp-meter'), bar = el('i'), fill = el('b'); fill.style.width = '100%'; bar.append(fill); mt.append(el('span', '', `${m.used} / ${m.limit} used today`), bar, el('span', '', resetShort())); box.append(mt); }
     const err = el('p', 'fxp-err'); err.hidden = true;
@@ -281,7 +280,7 @@
       if (paidMember()) { const note = switchNote(tier); info.replaceChildren(note); note.scrollIntoView?.({block: 'nearest'}); return; } const t = b.textContent; b.disabled = true; b.textContent = 'Opening secure checkout…'; try { await checkout(tier); } catch (e) { err.textContent = (e && e.message) || 'Checkout could not open. Please try again.'; err.hidden = false; b.disabled = false; b.textContent = t; } };
     const plans = el('div', 'fxp-plans'); plans.append(planCard('starter', buy), planCard('plus', buy, true), planCard('pro', buy)); box.append(plans, info, err);
     const fine = el('p', 'fxp-fine');
-    fine.append(document.createTextNode(state.signedIn ? 'Secure payment with Stripe. Monthly, cancel renewal anytime in Manage subscription. ' : 'You will create or sign in to your free FYNX account first, then choose a plan. '));
+    fine.append(document.createTextNode(state.signedIn ? 'Secure payment with Stripe. Weekly or monthly. Cancel renewal anytime in Manage subscription. ' : 'You will create or sign in to your free FYNX account first, then choose a plan. '));
     const a = el('a', '', 'Compare every plan →'); a.href = '/pro#plans'; fine.append(a);
     if (state.tier === 'guest') { fine.append(document.createTextNode(' · ')); const s = el('a', '', 'Create a free account'); s.href = '/auth/signup?returnTo=' + encodeURIComponent(root.location.pathname + root.location.search + root.location.hash); fine.append(s); }
     box.append(fine); wrap.append(box);
@@ -312,7 +311,7 @@
     const resets = resetText().charAt(0).toLowerCase() + resetText().slice(1);
     const upgrade = state.tier === 'plus' && !state.owner
       ? `Professional removes every daily limit for ${PRICES.pro} a month.`
-      : `Plus gives you ${limitOf(cat, 'plus')} a day across every Terminal tool for ${PRICES.plus} a month; Professional is unlimited.`;
+      : 'Plus includes the Terminal Markets desk. Professional adds every research lab for $20.99 a month.';
     c.append(el('p', '', what || `You have reached today's ${WHAT[cat]} on the ${NAMES[state.tier]} plan. ${upgrade} Your allowance ${resets}`));
     const member = paidMember(), target = member ? nextTier() : 'plus';
     const row = el('div', 'row'), b1 = el('button', 'fxp-cta', member ? `How to switch to ${NAMES[target]}` : `Unlock with Plus · ${PRICES.plus}/mo`), b2 = el('button', 'fxp-cta alt', 'See all plans');
