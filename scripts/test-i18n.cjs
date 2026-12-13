@@ -218,3 +218,40 @@ test('Spanish Intelligence URLs survive publication date changes without allowin
   assert.equal(fs.existsSync(translated),false);
   assert.equal(render(updated,stamp,article,publishedAt).published.has(route),false,'mismatched original timestamp is not guessed');
 });
+
+test('Spanish Intelligence keeps the same translated headline when packaging changes only its brand separator',()=>{
+  const B=require('./build-i18n-pages.cjs'), dist=path.join(tmp,'story-title-case'), slug='headline-fixture-12abcd';
+  const route='/intelligence/'+slug+'/', file=B.routeFile(dist,route), translated=B.routeFile(path.join(dist,'es'),route);
+  const index=path.join(dist,'intelligence/data'), publishedAt='2026-12-06T03:18:00.000Z', url=C.CONFIG.site+route;
+  const h='Market notes from the December meeting', d='Historical coverage for the December meeting.', article='Historical observations illustrate the provenance of the financial data.';
+  const es='Notas de mercado de la reunión de diciembre', brand='FYNX Finance World';
+  fs.mkdirSync(index,{recursive:true});fs.mkdirSync(path.dirname(file),{recursive:true});
+  C.addTranslations('es',{[h]:es,[brand+' | '+h]:brand+' | '+es,[d]:'Cobertura histórica de la reunión de diciembre.',
+    [article]:'Las observaciones históricas ilustran la procedencia de los datos financieros.'},'editorial');
+  const render=(title,prose=article,description=d,imageAlt=title)=>{
+    fs.writeFileSync(path.join(index,'archive-index.json'),JSON.stringify({articles:[{slug,url,publishedAt,updatedAt:publishedAt,headline:h,description:d}]}));
+    fs.writeFileSync(file,`<html><head><title>${title}</title><meta property="og:title" content="${title}"><meta name="twitter:title" content="${title}"><meta property="og:image:alt" content="${imageAlt}"><meta name="twitter:image:alt" content="${imageAlt}"><meta name="description" content="${description}"><link rel="canonical" href="${url}"></head><body><article><h1>${h}</h1><p>${prose}</p></article></body></html>`);
+    return B.build(dist,{now:Date.parse('2026-12-13T00:00:00Z'),log:()=>{}});
+  };
+  assert.deepEqual(render(brand+' | '+h).published.get(route),['es']);
+  assert.deepEqual(render(brand+' | '+h,article,d,brand+' — '+h).published.get(route),['es']);
+  const imageMetadata=fs.readFileSync(translated,'utf8');
+  assert.match(imageMetadata,/<meta property="og:image:alt" content="FYNX Finance World — Notas de mercado de la reunión de diciembre">/);
+  assert.match(imageMetadata,/<meta name="twitter:image:alt" content="FYNX Finance World — Notas de mercado de la reunión de diciembre">/);
+  assert.equal(render(brand+' | '+h,article,d,brand+' — '+h+', revised 2027').published.has(route),false);
+  assert.deepEqual(render(brand+' — '+h).published.get(route),['es']);
+  const localized=fs.readFileSync(translated,'utf8');
+  assert.match(localized,/<title>FYNX Finance World — Notas de mercado de la reunión de diciembre<\/title>/);
+  assert.match(localized,/<meta property="og:title" content="FYNX Finance World — Notas de mercado de la reunión de diciembre">/);
+  assert.match(localized,/<meta name="twitter:title" content="FYNX Finance World — Notas de mercado de la reunión de diciembre">/);
+  assert.match(localized,/hreflang="en"/);
+  assert.match(fs.readFileSync(file,'utf8'),/hreflang="es"/);
+  assert.equal(C.loadSegments('es')[C.key(brand+' — '+h)],undefined,'presentation aliases are not written to the cache');
+  assert.equal(render(brand+' — '+h+', revised 2027').published.has(route),false);
+  assert.equal(render(brand+' — '+h,'This revised conclusion has not been translated.').published.has(route),false);
+  assert.equal(render(brand+' — '+h,article,'The meeting covered 3 updated decisions.').published.has(route),false);
+  assert.equal(fs.existsSync(translated),false);
+  C.addTranslations('es',{[brand+' — '+h]:'FYNX Finance World — Notas sobre la reunión de diciembre'},'editorial');
+  assert.deepEqual(render(brand+' — '+h).published.get(route),['es']);
+  assert.match(fs.readFileSync(translated,'utf8'),/FYNX Finance World — Notas sobre la reunión de diciembre/);
+});
