@@ -90,3 +90,52 @@ test('weather and sports reject invalid parameters before any upstream request',
     assert.equal(res.code,400);
   }
 });
+
+const weatherSource=readFileSync(require.resolve('../assets/js/world-weather.js'),'utf8');
+const weatherAt=Date.parse('2026-12-13T12:30:00Z');
+const weatherHour=(offset,wind=2)=>({time:new Date(weatherAt+offset*60000).toISOString(),temp:12,wind,humidity:60,rain:5,icon:'cloudy'});
+async function weatherFixture(initial,check){
+  const dom=new JSDOM('<main data-world-feature="weather"></main>',{url:'https://www.fynxfinanceworld.com/weather',runScripts:'outside-only'});
+  const w=dom.window, requests=[];
+  let forecast=initial;
+  w.Date.now=()=>weatherAt;
+  w.fetch=()=>new Promise(()=>{}); // Keep city index and external map out of this fixture.
+  w.FynxCoverage={load:async (params,force)=>{
+    if(params.kind==='forecast'){requests.push(force===true);return forecast;}
+    return params.kind==='alerts'?[]:{};
+  }};
+  const settle=()=>new Promise(resolve=>setImmediate(resolve));
+  try{
+    w.eval(weatherSource);
+    await settle();
+    await check(w.document,requests,value=>{forecast=value;},settle);
+  }finally{w.close();}
+}
+test('weather never labels distant future, expired, or malformed hours as current; Retry bypasses forecast cache',async()=>{
+  for(const invalid of [null,{}, {hours:null}, {hours:[null]}, {hours:[weatherHour(61)]}, {hours:[weatherHour(-60)]}]){
+    await weatherFixture(invalid,async(doc,requests,setForecast,settle)=>{
+      assert.match(doc.querySelector('.wx-info').textContent,/Forecast unavailable/);
+      assert.equal(doc.querySelector('.wx-temp'),null);
+      assert.equal(doc.querySelector('.wx-outlook').children.length,0);
+      setForecast({hours:[weatherHour(30)]});
+      Array.from(doc.querySelectorAll('.wx-info button')).find(b=>b.textContent==='Retry').click();
+      await settle();
+      assert.deepEqual(requests,[false,true]);
+      assert.match(doc.querySelector('.wx-info').textContent,/Current forecast/);
+      assert.equal(doc.querySelector('.wx-temp').textContent.trim(),'☁️ 12°C');
+    });
+  }
+});
+test('weather preserves real calm winds and treats missing or invalid wind as unavailable',async()=>{
+  for(const [wind,expected] of [[null,'—'],[undefined,'—'],['0','—'],[-1,'—'],[0,'0 km/h'],[2,'7 km/h']]){
+    const h=weatherHour(30);h.wind=wind;
+    await weatherFixture({hours:[null,{time:'invalid',temp:11},h,weatherHour(90)]},async(doc)=>{
+      const readings=Array.from(doc.querySelectorAll('.wx-info dd')).map(n=>n.textContent);
+      assert.equal(readings[0],expected);
+      assert.equal(doc.querySelector('.wx-hours').children.length,2);
+      assert.match(doc.querySelector('.wx-info').textContent,/Current forecast/);
+      Array.from(doc.querySelectorAll('.wx-tools button')).find(b=>b.textContent==='°F').click();
+      assert.equal(doc.querySelector('.wx-temp').textContent.trim(),'☁️ 54°F');
+    });
+  }
+});
