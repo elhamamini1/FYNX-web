@@ -5,6 +5,7 @@ const path=require('node:path');
 const C=require('./i18n/core.cjs');
 const {routeFile,sources,registry}=require('./i18n/catalog.cjs');
 const {inventory,assess}=require('./i18n/quality.cjs');
+const {withSpanishStoryDates}=require('./i18n/story-dates.cjs');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 const headLinks=/<link\b(?=[^>]*\bhreflang=)[^>]*>[ \t]*(?:\r?\n)?/gi;
 const chooser=/<noscript data-fynx-languages="">[\s\S]*?<\/noscript>/gi;
@@ -41,7 +42,10 @@ function build(dist=path.join(C.ROOT,'dist'),{log=console.log,now=Date.now()}={}
     const layout=inventory(p.html,C);
     const candidates=langs.filter(l=>[...(layout.groups.metadata||[])].some(k=>dicts.get(l.code)[k]));
     for (const l of candidates) {
-      const dict=dicts.get(l.code), result=assess(layout,dict,p.kind);
+      const base=dicts.get(l.code);
+      const dict=l.code==='es' ? withSpanishStoryDates(p,C,base) : base;
+      if(dict!==base) p.spanishStoryDict=dict;
+      const result=assess(layout,dict,p.kind);
       if (!result.complete) {
         // Keep existing partial hubs usable at their established URLs while excluding them from discovery.
         if (C.CONFIG.priorityLanguages.includes(l.code) && ['/news/search','/calendar','/market-memory'].includes(p.route)) previews.push({p,l});
@@ -56,7 +60,7 @@ function build(dist=path.join(C.ROOT,'dist'),{log=console.log,now=Date.now()}={}
     }
   }
   const render=(p,l,preview)=>{
-    const available=published.get(p.route)||[], dict=dicts.get(l.code);
+    const available=published.get(p.route)||[], dict=l.code==='es' && p.spanishStoryDict ? p.spanishStoryDict : dicts.get(l.code);
     let {html}=C.localize(p.html,{code:l.code,route:p.route,available,routes:routes[l.code],dict});
     if(preview) html=html.replace(headLinks,'').replace(/<meta\b(?=[^>]*name=["']robots["'])[^>]*>/gi,'').replace('</head>','<meta name="robots" content="noindex,follow"></head>');
     const nav=languageLinks(p.route,available);
