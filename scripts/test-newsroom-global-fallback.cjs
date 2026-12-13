@@ -24,12 +24,13 @@ const html = `<!doctype html><html><body>
 const flush = () => new Promise(resolve => setImmediate(resolve));
 const settle = async () => { await flush(); await flush(); await flush(); };
 
-function setup(loader) {
+function setup(loader, coverage) {
   const dom = new JSDOM(html, { url: 'https://www.fynxfinanceworld.com/markets/stocks.html', runScripts: 'outside-only' });
   const w = dom.window;
   let checkCoverage;
   w.setInterval = cb => { checkCoverage = cb; return 1; }; // Do not create test timers.
   w.FynxEdition = { get: () => 'us', editions: [{ id: 'us', label: 'United States', locale: 'en-US' }] };
+  if (coverage) w.FynxCoverage = coverage;
   if (loader !== undefined) w.FYNXMarketIntelligenceData = { loadHeadlines: loader };
   w.eval(source);
   const doc = w.document;
@@ -373,5 +374,35 @@ test('recent and empty fresh results have distinct truthful status text', async 
     completed(app, 'fresh');
     assert.match(statusText(app), /No matching reports returned/);
     assert.doesNotMatch(statusText(app), /Past 24 hours/);
+  } finally { app.close(); }
+});
+
+
+test('asynchronous Load More remains focusable and ignores repeat activation', async () => {
+  const all = Array.from({length:16}, (_,i)=>({
+    ...story('us'), title:'Fixture archive report '+(i+1), url:'https://example.com/archive-'+i, rank:i+1
+  }));
+  const archive = {
+    more: true, calls: 0, fill(rows, desired) {
+      if (desired === 10) return Promise.resolve(rows);
+      this.calls++;
+      return new Promise(resolve => { this.finish = () => { this.more = false; resolve(all); }; });
+    }
+  };
+  const app = setup(async()=>fresh(all.slice(0,10)), {archive:()=>archive,unique:rows=>rows,href:()=>null});
+  try {
+    await settle();
+    const more = app.doc.querySelector('[data-newsroom-more]');
+    more.focus(); more.click(); more.click();
+    assert.equal(archive.calls, 1);
+    assert.equal(more.disabled, false, 'keep keyboard focus while waiting');
+    assert.equal(more.getAttribute('aria-disabled'),'true');
+    assert.equal(app.doc.activeElement,more);
+    archive.finish(); await settle();
+    const latest=app.doc.querySelector('[data-newsroom-latest]');
+    assert.equal(latest.children.length,12);
+    assert.equal(more.hidden,true);
+    assert.equal(more.hasAttribute('aria-disabled'),false);
+    assert.equal(app.doc.activeElement,latest.children[6].querySelector('h3 a'));
   } finally { app.close(); }
 });

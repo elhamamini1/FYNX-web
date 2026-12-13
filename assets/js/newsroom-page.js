@@ -127,6 +127,9 @@
     if (same) { same.focus({preventScroll: true}); return; }
     // A removed headline has no replacement. Keep keyboard focus inside this feed,
     // at its status, without jumping to an unrelated headline.
+    focusFeedStatus();
+  }
+  function focusFeedStatus() {
     const status = $('[data-newsroom-status]');
     status.tabIndex = -1;
     status.focus({preventScroll: true});
@@ -148,13 +151,15 @@
   function updateMore(count) {
     const more = $('[data-newsroom-more]');
     more.hidden = count <= visibleLatest && !archive?.more;
-    more.textContent = 'Load More';
+    if (more.getAttribute('aria-disabled') !== 'true') more.textContent = 'Load More';
   }
   async function showMore() {
     const more=$('[data-newsroom-more]'), source=archive;
-    if (more.disabled) return;
+    if (more.getAttribute('aria-disabled') === 'true') return;
     if (source?.more && rows.length < visibleLatest + 14) {
-      more.disabled=true;
+      // Native disabled drops keyboard focus during the archive request.
+      // Keep the button focusable but guard both click and keyboard activation.
+      more.setAttribute('aria-disabled', 'true');
       more.textContent='Loading…';
       try {
         const batch=await source.fill(rows,visibleLatest+14);
@@ -163,13 +168,20 @@
       } catch {
         if(source===archive) more.textContent='Retry older reporting';
         return;
-      } finally { more.disabled=false; }
+      } finally {
+        more.removeAttribute('aria-disabled');
+        if (source !== archive) more.textContent='Load More';
+      }
     }
+    // Check before hiding the button, and never steal focus if the reader moved.
+    const stillFocused = document.activeElement === more;
+    const keyboardFocus = stillFocused && more.matches(':focus-visible');
     const latest = rows.slice(4);
     const additional = latest.slice(visibleLatest, visibleLatest + 10).map(item => story(item, 'latest'));
     if (!additional.length) {
       updateMore(latest.length);
       $('[data-newsroom-status]').textContent = archive?.more ? 'No reports in this period. Load More to check earlier weeks.' : 'End of available reporting.';
+      if (stillFocused && more.hidden) focusFeedStatus();
       return;
     }
     visibleLatest += additional.length;
@@ -178,7 +190,7 @@
     $('[data-newsroom-latest]').append(...additional);
     updateMore(latest.length);
     $('[data-newsroom-count]').textContent=latest.length+' reports';
-    if (more.matches(':focus-visible')) additional[0].querySelector('h3 a')?.focus({preventScroll:true});
+    if (keyboardFocus || (stillFocused && more.hidden)) additional[0].querySelector('h3 a')?.focus();
   }
   function setStatus(result) {
     const saved = result.status === 'cached';
