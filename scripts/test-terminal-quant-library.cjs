@@ -120,3 +120,22 @@ test('published cache identities include both library modules and their styleshe
     assert(release[asset] && source.includes(path.basename(file) + '?v=' + release[asset]));
   }
 });
+
+test('growth chart shows the same saved holdout rows, rebased before the first holdout return', async () => {
+  const {backtestChartView}=await import('../assets/js/terminal/quant-library.js');
+  for(const id of ['time_series_momentum','overnight_vs_intraday','crypto_trend']){
+    const syms=symbolsFor(id,models[id][0]);
+    const result=simulate(id,practice(syms.length,id==='crypto_trend'),{bps:12,holdout:40,ann:id==='crypto_trend'?365:252});
+    const full=backtestChartView(result,false), holdout=backtestChartView(result,true), rows=result.rows;
+    assert.equal(full.dates.length,rows.length);
+    assert.deepEqual(full.strategy,result.full.curve);
+    assert.equal(full.shade[0].from,result.cut);
+    assert.deepEqual(holdout.dates,rows.slice(result.cut).map(row=>row.day));
+    assert.equal(holdout.strategy[0],1+rows[result.cut].net);
+    assert.equal(holdout.benchmark[0],1+rows[result.cut].bench);
+    assert.deepEqual(holdout.shade,[]);
+    assert.equal(holdout.strategy.at(-1)-1,result.test.total);
+    assert.equal(holdout.benchmark.at(-1)-1,result.benchTest.total);
+    assert.deepEqual(backtestChartView(result,false),full);
+  }
+});

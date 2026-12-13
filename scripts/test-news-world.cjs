@@ -94,7 +94,7 @@ test('weather and sports reject invalid parameters before any upstream request',
 const weatherSource=readFileSync(require.resolve('../assets/js/world-weather.js'),'utf8');
 const weatherAt=Date.parse('2026-12-13T12:30:00Z');
 const weatherHour=(offset,wind=2)=>({time:new Date(weatherAt+offset*60000).toISOString(),temp:12,wind,humidity:60,rain:5,icon:'cloudy'});
-async function weatherFixture(initial,check){
+async function weatherFixture(initial,check,alertFeed=[]){
   const dom=new JSDOM('<main data-world-feature="weather"></main>',{url:'https://www.fynxfinanceworld.com/weather',runScripts:'outside-only'});
   const w=dom.window, requests=[];
   let forecast=initial;
@@ -102,7 +102,7 @@ async function weatherFixture(initial,check){
   w.fetch=()=>new Promise(()=>{}); // Keep city index and external map out of this fixture.
   w.FynxCoverage={load:async (params,force)=>{
     if(params.kind==='forecast'){requests.push(force===true);return forecast;}
-    return params.kind==='alerts'?[]:{};
+    return params.kind==='alerts'?alertFeed:{};
   }};
   const settle=()=>new Promise(resolve=>setImmediate(resolve));
   try{
@@ -157,4 +157,33 @@ test('the packaged briefing is dated and can still be opened after the online in
     assert.equal(await api.starter('all','uk'),null);
     assert.equal(await api.starter('../all','uk'),null);
   }finally{close();}
+});
+
+test('weather alerts distinguish incomplete records from a verified empty active list',async()=>{
+  const active={headline:'Flood warning',description:'Check local guidance.',expires:new Date(weatherAt+60000).toISOString()};
+  const expired={...active,expires:new Date(weatherAt).toISOString()};
+  const incomplete='Some alert records could not be verified';
+  const empty='NWS returned no active alerts';
+  const cases=[
+    [[],empty,[]],
+    [[expired],empty,[]],
+    [[active],null,['Flood warning']],
+    [[{...active,expires:'invalid'}],incomplete,[]],
+    [[null,active],incomplete,['Flood warning']],
+    [[{...active,headline:''},active],incomplete,['Flood warning']],
+    [[{...active,description:null}],incomplete,['Flood warning']],
+    [null,'Alert feed unavailable',[]],
+    [{},'Alert feed unavailable',[]]
+  ];
+  for(const [feed,message,headlines] of cases){
+    await weatherFixture({hours:[weatherHour(30)]},async(doc)=>{
+      const panel=doc.querySelector('.wx-alerts');
+      assert.deepEqual(Array.from(panel.querySelectorAll('summary')).map(n=>n.textContent),headlines);
+      if(message)assert.ok(panel.textContent.includes(message),panel.textContent);
+      else assert.ok(!panel.querySelector('a'));
+      if(message!==empty)assert.ok(!panel.textContent.includes(empty));
+      if(message===incomplete||message==='Alert feed unavailable')assert.equal(panel.querySelector('a').href,'https://www.weather.gov/');
+      if(feed?.[0]?.description===null)assert.match(panel.textContent,/Description unavailable/);
+    },feed);
+  }
 });

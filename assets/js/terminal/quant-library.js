@@ -51,6 +51,17 @@ function bindAccount(PG) {
   window.FYNXPlan.ready().then(s => { if (!account) update(s); });
 }
 
+// Reuse the completed run's two growth series for the selected date window.
+export function backtestChartView(result, holdoutOnly) {
+  const {rows, cut, full, test, bench, benchTest} = result;
+  return {
+    dates: rows.slice(holdoutOnly ? cut : 0).map(r => r.day),
+    strategy: (holdoutOnly ? test : full).curve,
+    benchmark: (holdoutOnly ? benchTest : bench).curve,
+    shade: holdoutOnly ? [] : [{from: cut, to: rows.length - 1, color: 'rgba(62,207,142,.1)'}]
+  };
+}
+
 export async function mount(T, PG, root, arg) {
   const {el, btn, store} = T;
   bindAccount(PG);
@@ -486,9 +497,23 @@ export async function mount(T, PG, root, arg) {
           const m = el('div', 'ql-kicker', name); m.append(el('strong', '', value)); metrics.append(m);
         }
         const chart = el('div', 'ql-chart');
-        report.append(metrics, chart);
+        const chartWindow = select('Growth chart range', {full:'Full run', holdout:'Holdout only'}, 'full');
+        const chartNote = note('');
+        chartNote.setAttribute('aria-live','polite');
         const base = ['betting_against_beta','dual_momentum'].includes(id) || syms.length === 1 ? syms[0] : 'equal-weight universe';
-        report.append(note('Growth of 1 unit. Shading marks the holdout. Benchmark uses ' + base + ' without fees.'));
+        function paintChart() {
+          if (!active()) return;
+          const heldOut = chartWindow.value === 'holdout';
+          const view = backtestChartView(result, heldOut);
+          chartNote.textContent = (heldOut
+            ? 'Holdout ' + view.dates[0] + ' to ' + view.dates.at(-1) + '. Both lines start from 1 unit before the first holdout return.'
+            : 'Growth of 1 unit. Shading marks the holdout.') + ' Benchmark uses ' + base + ' without fees. Table and CSV are unchanged.';
+          T.QuantResearch.ui.lineChart(chart, {series: [{v:view.strategy, name:'Net', color:'#ffb000'},
+            {v:view.benchmark, name:'Benchmark', color:'#72a2f9'}], xs:view.dates, shade:view.shade,
+            yfmt:v => num(v) + '×', aria:heldOut ? 'Holdout net growth compared with benchmark' : 'Net growth compared with benchmark'});
+        }
+        chartWindow.addEventListener('change', paintChart);
+        report.append(metrics, row(field('Growth chart range', chartWindow)), chart, chartNote);
         const scroll = el('div', 'ql-scroll'), table = el('table');
         scroll.tabIndex = 0;
         const tr = table.insertRow();
@@ -517,10 +542,7 @@ export async function mount(T, PG, root, arg) {
         results.append(report);
         requestAnimationFrame(() => {
           if (!active()) return;
-          T.QuantResearch.ui.lineChart(chart, {series: [{v: full.curve, name: 'Net', color: '#ffb000'},
-            {v: bench.curve, name: 'Benchmark', color: '#72a2f9'}], xs: rows.map(r => r.day),
-            yfmt: v => num(v) + '×', aria: 'Net growth compared with benchmark',
-            shade: [{from: cut, to: rows.length - 1, color: 'rgba(62,207,142,.1)'}]});
+          paintChart();
           report.scrollIntoView({block: 'nearest'});
         });
       } catch (e) {

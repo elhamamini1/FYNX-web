@@ -11,6 +11,9 @@ function seal(scope,text,key=publicKey){
  return {wrapped:wrapped.toString('base64'),payload:payload.toString('base64')};
 }
 const scripts='<link rel="stylesheet" href="/assets/css/membership.css?v=20261213-1"><script defer src="/assets/js/fynx-plan.js?v=20261213-member-1"></script><script defer src="/assets/js/membership.js?v=20261213-1"></script>';
+function addScripts(html){
+ return html.includes('src="/assets/js/membership.js')?html:html.replace('</head>',scripts+'</head>');
+}
 function article(html){
  if(!html.includes('data-intel-id='))return html;
  const start=html.search(/<section\b[^>]*\bid="overview"/);
@@ -18,8 +21,7 @@ function article(html){
  if(start<0||end<=start||!html.slice(start,end).includes('id="analysis"'))throw Error('Unrecognized Intelligence article');
  const record=seal('reading',html.slice(start,end));
  const gate='<div class="member-article" data-member-read><p>FYNX Intelligence · <a href="/pro#plans">View reading plans</a></p></div><script type="application/json" id="member-story">'+JSON.stringify(record)+'</script>';
- return (html.slice(0,start)+gate+html.slice(end)).replace(/"isAccessibleForFree"\s*:\s*true/g,'"isAccessibleForFree":false,"hasPart":{"@type":"WebPageElement","isAccessibleForFree":false,"cssSelector":".member-article"}')
-  .replace('</head>',scripts+'</head>');
+ return addScripts(html.slice(0,start)+gate+html.slice(end)).replace(/"isAccessibleForFree"\s*:\s*true/g,'"isAccessibleForFree":false,"hasPart":{"@type":"WebPageElement","isAccessibleForFree":false,"cssSelector":".member-article"}');
 }
 function terminal(dir){
  const file=path.join(dir,'terminal.html');
@@ -62,7 +64,7 @@ function protect(dir){
   const name=path.join(dir,entry),html=fs.readFileSync(name,'utf8');
   if(html.includes('data-intel-id=')){
    try{fs.writeFileSync(name,article(html));count++;}catch(e){throw Error(entry+': '+e.message);}
-  }else if(html.includes('data-intel-search'))fs.writeFileSync(name,html.replace('</head>',scripts+'</head>'));
+  }else if(html.includes('data-intel-search'))fs.writeFileSync(name,addScripts(html));
  }
  if(!data.articles.length||count<data.articles.length)throw Error('Missing protected articles');
  terminal(dir);

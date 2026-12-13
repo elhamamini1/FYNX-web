@@ -3178,3 +3178,34 @@ test('saved Portfolio Stress discards comparison when refreshed, verification fa
   assert.doesNotMatch(h.document.getElementById('savedItems').textContent,/First portfolio|Second portfolio/);
  }finally{h.close();}
 });
+
+test('saved Portfolio Stress requires results to match the signed positions and shows the exact shock',async()=>{
+ const [before,after,,neutral]=portfolioCompareFixture();
+ const {run}=require('../backend/consumer-core.cjs');
+ const seed=(base,id,input)=>({...base,id,name:id,input,result:run('portfolio',input,[])});
+ const nearInput={...after.input,shock:-10.00001};
+ const near=seed(after,'near',nearInput);
+ const near2=seed(after,'near2',{...nearInput,balance:30000});
+ const residual=seed(before,'residual',{balance:10000,shock:-10,positions:[
+  {symbol:'AAPL',value:1e9},{symbol:'X',value:0.000001},{symbol:'MSFT',value:-1e9}
+ ]});
+ const fake=(base,id,scenarioPL)=>({...base,id,name:id,result:{...base.result,scenarioPL,scenarioEquity:Number(base.input.balance)+scenarioPL}});
+ const over=fake(before,'impossible-gross',-15000);
+ const within=fake(neutral,'impossible-net',50);
+ const differentInput={...before,id:'different-input',input:{...before.input,positions:[{symbol:'AAPL',value:30000}]}};
+ const lostRows={...before,id:'unverifiable',result:{...before.result,rows:undefined}};
+ const wrongRow={...before,id:'wrong-row',result:{...before.result,rows:[{...before.result.rows[0],scenarioPL:0}]}};
+ const h=await load({user:true,tier:'plus',query:'?tool=portfolio',handler:data=>data.action==='list'?
+   {items:[before,after,neutral,near,near2,residual,over,within,differentInput,lostRows,wrongRow],limit:25}:undefined});
+ try{
+  const panel=h.document.querySelector(portfolioCompareSelector),select=panel.querySelector('select');
+  assert.deepEqual([...select.options].map(o=>o.value),['','first','second','flat','near','near2','residual']);
+  assert.match(select.querySelector('[value=first]').textContent,/ · -10%$/);
+  assert.match(select.querySelector('[value=near]').textContent,/ · -10\.00001%$/);
+  assert.match(choosePortfolioCompare(panel,'first','near'),/price shocks differ/);
+  assert.match(choosePortfolioCompare(panel,'near','near2'),/Same -10\.00001% price shock/);
+  assert.match(choosePortfolioCompare(panel,'first','flat'),/-20% vs 0%/);
+  assert.match(choosePortfolioCompare(panel,'first','residual'),/-20% vs -1E-9%/i);
+  assert.deepEqual(h.calls.map(x=>x.action),['status','list']);
+ }finally{h.close();}
+});

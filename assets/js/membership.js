@@ -2,6 +2,7 @@
    Protected releases and reader comparisons require a separate authenticated call. */
 (() => {
   'use strict';
+  if(window.FynxMembership)return;
   const P=window.FYNXPlan;
   const node=(tag,text,cls)=>{
     const n=document.createElement(tag);
