@@ -77,7 +77,7 @@ test('invalid refresh retains the complete dated cache and a valid empty snapsho
   h.setPayload(envelope([]));const empty=await h.load();assert.equal(empty.status,'fresh');assert.equal(empty.items.length,0);
 });
 
-test('canonical images use the exact shared URL for every card, even repeated photos, and null keeps the publisher tile without a speculative photo lookup',t=>{
+test('canonical images use the exact shared URL for every card, even repeated photos, and null shows licensed context without a speculative photo lookup',t=>{
   const h=setup(t);h.run('assets/js/newsroom-media.js');
   const api=h.w.FYNXNewsroomMedia;
   const first=api.cardImage(row(1)),second=api.cardImage(row(2)),thumb=api.thumb(row(4));
@@ -86,7 +86,8 @@ test('canonical images use the exact shared URL for every card, even repeated ph
   h.doc.body.append(first,second,thumb,absent,absentThumb);h.loaded();
   assert.deepEqual(story(h).map(img=>img.getAttribute('src')),[photo,photo,photo]);
   assert.equal(h.doc.querySelectorAll('img:not([data-context-photo])').length,3);assert.equal(absent.querySelector('img:not([data-context-photo])'),null);
-  assert.equal(absent.querySelector('img'),null);assert.match(absent.textContent,/Publisher/);
+  assert.equal(absent.querySelector('img'),null);assert.match(absent.textContent,/Context · /);
+  assert.match(absent.querySelector('[data-context-photo]').style.backgroundImage,/\/assets\/img\/context\//);
   assert.equal(h.requests.length,0);assert.equal(absent.querySelector('.fx-cardimg-wait'),null);
   assert.equal(absentThumb.querySelector('img'),null);assert(absentThumb.textContent);assert.equal(absentThumb.classList.contains('fx-thumb-wait'),false);
   const lead=api.canonicalFigure(row(1));h.doc.body.append(lead);h.loaded();
@@ -94,19 +95,19 @@ test('canonical images use the exact shared URL for every card, even repeated ph
   assert.equal(h.w.getComputedStyle(lead.querySelector('img')).position,'absolute');
 });
 
-test('a legacy card without a verified photo shows its source without borrowing a different photo',t=>{
+test('a legacy card without a verified photo uses labeled local context without borrowing another story photo',t=>{
   const h=setup(t);h.w.fetch=undefined;h.run('assets/js/newsroom-media.js');
   const {imageUrl,imageWidth,imageHeight,...legacy}=row(0);
   const card=h.w.FYNXNewsroomMedia.cardImage(legacy),thumb=h.w.FYNXNewsroomMedia.thumb(legacy);
   h.doc.body.append(card,thumb);
   assert.equal(card.querySelector('img'),null);
   assert.equal(thumb.querySelector('img'),null);
-  assert.match(card.querySelector('.fx-cardimg-tile').textContent,/Publisher/);
+  assert.match(card.querySelector('.fx-cardimg-tile').textContent,/Context · /);
   assert.equal(card.classList.contains('fx-cardimg-wait'),false);
   assert(thumb.textContent);
 });
 
-test('failed canonical image requests only the shared selection and retains placeholder on failure',async t=>{
+test('failed canonical image requests only the shared selection and retains local context on failure',async t=>{
   const h=setup(t);h.run('assets/js/newsroom-media.js');
   const card=h.w.FYNXNewsroomMedia.cardImage(row(1));h.doc.body.append(card);
   h.images[0].dispatchEvent(new h.w.Event('error'));await tick();await tick();
@@ -131,6 +132,9 @@ test('both News entry routes render first twenty IDs unchanged and keep search a
     const h=setup(t,{html:read(route),url:'https://www.fynxfinanceworld.com/'+route,payload:envelope(items)});
     h.run('assets/js/newsroom-media.js');h.run('assets/js/news-intelligence.js');await tick();await tick();h.loaded();
     const ids=()=>[...h.doc.querySelectorAll('.fn-story')].map(node=>node.dataset.articleId);
+    // The public feed now pages in tens. Verify each page boundary and order.
+    assert.deepEqual(ids(),items.slice(0,10).map(item=>item.id),route);
+    h.doc.querySelector('[data-news-more]').click();
     assert.deepEqual(ids(),items.slice(0,20).map(item=>item.id),route);
     h.doc.querySelector('[data-news-more]').click();assert.deepEqual(ids(),items.map(item=>item.id));
     const search=h.doc.querySelector('[data-news-search]');search.value='Canonical report 23';search.dispatchEvent(new h.w.Event('input',{bubbles:true}));assert.deepEqual(ids(),[items[23].id]);

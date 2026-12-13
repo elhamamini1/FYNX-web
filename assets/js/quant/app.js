@@ -32,7 +32,15 @@
   const symbol = () => Q.SYMBOLS.find(s=>s.id===state.symbol);
   const today = () => new Date().toISOString().slice(0,10);
   const plotConfig = {responsive:true,displaylogo:false,displayModeBar:false};
-  const layout = extra => JSON.parse(JSON.stringify({font:{family:'Inter, Helvetica, sans-serif',size:11,color:'#222824'},paper_bgcolor:'#fff',plot_bgcolor:'#fff',margin:{l:56,r:20,t:40,b:44},xaxis:{gridcolor:'#edf0ea'},yaxis:{gridcolor:'#edf0ea'},showlegend:false,...extra}));
+  const dark = () => document.documentElement.dataset.theme === 'dark';
+  function layout(extra = {}) {
+    const paper = dark() ? '#19221d' : '#fff', gridcolor = dark() ? '#34433a' : '#edf0ea';
+    return JSON.parse(JSON.stringify({
+      font:{family:'Inter, Helvetica, sans-serif',size:11,color:dark() ? '#ecf2ee' : '#222824'},
+      paper_bgcolor:paper,plot_bgcolor:paper,margin:{l:56,r:20,t:40,b:44},showlegend:false,...extra,
+      xaxis:{gridcolor,...extra.xaxis},yaxis:{gridcolor,...extra.yaxis}
+    }));
+  }
   let plotPromise;
   async function plot(id, traces, extra={}) {
     if(state.cancelled)throw new Error('Calculation cancelled.');
@@ -44,7 +52,16 @@
     await new Promise(requestAnimationFrame);
     if(state.cancelled)throw new Error('Calculation cancelled.');
     if($(id).closest('[role=tabpanel]')?.hidden) return;
-    await window.Plotly.newPlot($(id),traces,layout(extra),{...plotConfig});
+    const colors = {'#1f4d3a':'#7fdbad','#2d7b50':'#63b78d','#b74641':'#ff9389','#ac8b34':'#efbf61'};
+    const series = dark() ? traces.map(trace => {
+      const next = {...trace};
+      for (const key of ['line','marker']) {
+        const color = trace[key]?.color;
+        if (colors[color]) next[key] = {...trace[key],color:colors[color]};
+      }
+      return next;
+    }) : traces;
+    await window.Plotly.newPlot($(id),series,layout(extra),{...plotConfig});
   }
   function showPanel(p) {
     document.querySelectorAll('#steps button').forEach(b=>{const on=b.dataset.p===p;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;});
@@ -499,7 +516,7 @@
   // Membership allowances (FYNXPlan): heavy runs count once per tool and inputs per day; data loading and saving never count.
   const METERED={runBt:['backtest','Backtest'],runFtmo:['backtest','Prop-firm challenge test'],runOpt:['analysis','Parameter optimization'],runPort:['analysis','Portfolio allocation'],runMc:['analysis','Monte Carlo simulation'],genEa:['analysis','Expert advisor code']};
   const allowed=async id=>{const m=METERED[id],P=window.FYNXPlan;if(!m||!P)return true;const inputs=Array.from(document.querySelectorAll('main input:not([type=file]),main select')).map(e=>e.value).join(',').slice(0,240);return P.charge(m[0],'qa|'+id+'|'+(state.symbol||'')+'|'+inputs,{feature:m[1]});};
-  for(const [id,action] of [['runBt',runBacktest],['runOpt',runOptimize],['runPort',runPortfolio],['runMc',runMonteCarlo],['runFtmo',runFtmo],['genEa',generateEA],['loadData',loadData],['saveStrategy',saveStrategy],['loadSaved',loadSaved]])$(id).onclick=async()=>{if(!(await allowed(id)))return;work(action);};
+  for(const [id,action] of [['runBt',runBacktest],['runOpt',runOptimize],['runPort',runPortfolio],['runMc',runMonteCarlo],['runFtmo',runFtmo],['genEa',generateEA],['loadData',loadData],['saveStrategy',saveStrategy],['loadSaved',loadSaved]])$(id).onclick=async()=>{if(!(await allowed(id)))return;return work(action);};
   $('cancelJob').onclick=()=>{const job=state.serverJob;state.cancelled=true;state.jobAbort?.abort();state.worker?.terminate();state.reject?.(new Error('Calculation cancelled.'));state.worker=null;state.reject=null;if(job)api('/jobs/'+encodeURIComponent(job),{method:'DELETE',signal:new AbortController().signal}).catch(()=>{});invalidate();log('Cancellation requested.');};
   $('applyBest').onclick=()=>{if(!state.optimized?.best)return;const best=state.optimized.best;$('K').value=best.entryK;$('S').value=best.stopS;invalidate();showPanel('bt');log('Best training settings applied. Run a fresh backtest.');};
   $('surfaceView').onchange=()=>work(renderSurface);

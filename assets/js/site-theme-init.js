@@ -64,6 +64,19 @@
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', readingTools, {once: true}); else readingTools();
   }
+  // Dedicated page and Terminal panel captures, shared across recommendation lists.
+  window.FynxCardPreview = href => {
+    const path = href.replace(/^\/(?:[a-z]{2}\/)?/, '').replace(/\/index\.html$/, '').replace(/\.html$|\/$/, '');
+    if (!/^[a-z0-9-]+(?:[\/#][a-z0-9-]+)*$/.test(path)) return null;
+    const img = document.createElement('img');
+    img.className = 'resource-preview';
+    img.alt = '';
+    img.width = 800; img.height = 400;
+    img.loading = 'lazy'; img.decoding = 'async';
+    img.addEventListener('error', () => img.remove(), {once:true});
+    img.src = '/assets/img/previews/' + path.replace(/[\/#]/g,'-') + '.webp';
+    return img;
+  };
   // "Continue your research" blocks become a clear set of next steps (assets/js/related-next.js) once the page is ready.
   if (typeof document.addEventListener === 'function') {
     const nextSteps = () => { if (!document.querySelector('.resource-related') || document.querySelector('script[data-related-next]')) return; const s = document.createElement('script'); s.src = '/assets/js/related-next.js?v=20261210-account-home-trader-1'; s.defer = true; s.dataset.relatedNext = '1'; document.head.appendChild(s); };

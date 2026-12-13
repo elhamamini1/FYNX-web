@@ -63,6 +63,8 @@
     for (const id of page[1]) {
       const t = TOOLS[id]; if (!t) continue;
       const a = el('a', 'fxk-card'); a.href = '/terminal#' + id;
+      const preview = window.FynxCardPreview?.('/terminal#' + id);
+      if (preview) a.append(preview);
       a.append(el('span', 'fxk-code', t[0]), el('b', '', t[1]), el('p', '', t[2]), el('span', 'fxk-meta', `${CAT[t[3]]} · Open in Terminal ▸`));
       grid.append(a);
     }

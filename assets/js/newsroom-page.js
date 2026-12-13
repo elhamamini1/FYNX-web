@@ -84,7 +84,7 @@
     let contextId = config.id;
     if (activeEdition !== 'us' && ['politics','economics','energy'].includes(contextId)) contextId = 'world';
     if (activeEdition !== 'us' && contextId === 'markets') contextId = activeEdition === 'uk' ? 'finance' : 'world';
-    return window.FYNXNewsroomMedia?.createFigure(contextId, story ? {story} : undefined) || null;
+    return window.FYNXNewsroomMedia?.createFigure(contextId, story ? {story,loading:'eager'} : undefined) || null;
   }
   function story(item, kind) {
     const article = node('article', 'newsroom-story newsroom-story-' + kind);
@@ -102,7 +102,8 @@
     meta.append(published);
     if (item.via) meta.append(node('span', '', 'Via ' + plain(item.via, 100)));
     if (item.status === 'cached' || item.stale === true) meta.append(node('span', 'newsroom-saved-label', 'Saved coverage'));
-    const photo = imageFor(item,kind==='lead') || (kind==='lead' ? contextFigure(item) : null);
+    const photo = imageFor(item,kind==='lead') || (kind==='lead' ? contextFigure(item) : null)
+      || window.FYNXNewsroomMedia?.canonicalFigure?.(item,{className:'newsroom-story-image',loading:kind==='lead'?'eager':'lazy'});
     if (photo) article.append(photo);
     article.append(source, title, meta);
     if (kind === 'lead') article.append(node('p', 'newsroom-story-access', item.desk ? 'See the source and related reporting.' : 'Read the FYNX brief: key facts, context and the original source.'));
@@ -245,6 +246,11 @@
     $('[data-newsroom-status]').textContent = 'Refreshing ' + editionInfo(activeEdition).label + ' edition coverage…';
     $('[data-newsroom-refresh]').disabled = true;
     $('[data-newsroom-stories]').setAttribute('aria-busy', 'true');
+    let starter;
+    if (!priorRows.length && source) coverage.starter?.(config.id,requestedEdition,!!config.opinion).then(saved=>{
+      if (!saved || run!==requestNumber || requestedEdition!==edition() || rows.length)return;
+      starter=saved;lastResult=saved;rows=saved.items;render();setStatus(saved);
+    });
     let result;
     try {
       if (config.section && source) result=await source.first(force);
@@ -293,12 +299,14 @@
         return;
       }
     }
+    if(!result.items.length && starter) result=starter;
     lastResult = result;
     windowHours = 24; windowEdition = null; widenNote = '';
     rows = config.section && coverage ? coverage.unique(result.items) : normalized(result.items);
     if (source) {
       const primary=coverage.unique(rows);
       let combined=primary;
+      if (primary.length && primary.length<10 && !priorRows.length) {render();setStatus(result);}
       try { combined=await source.fill(primary,10); } catch { /* Retain the named desk and its retry action. */ }
       if(run!==requestNumber || source!==archive)return;
       rows=combined;

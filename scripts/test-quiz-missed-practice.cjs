@@ -97,7 +97,9 @@ test('the visible bank, category counts and quiz all use the same actual questio
   const q = open(t);
   const { bank } = q.snapshot();
   const cards = [...q.document.querySelectorAll('#categories [data-category]')];
-  assert.equal(cards.length, 10);
+  assert.equal(cards.length, 11);
+  assert.equal(bank.filter(q=>q.category==='data').length, 10);
+  assert.ok(cards.every(card=>card.querySelector('img.quiz-art')));
   assert.equal(cards.find(card => card.dataset.category === 'all').querySelector('.category-count').textContent, bank.length.toLocaleString() + ' questions');
   assert.equal(q.get('quizBankTotal').textContent, bank.length.toLocaleString());
   assert.equal(q.document.querySelector('[data-quiz-bank-count]').textContent, bank.length.toLocaleString() + ' educational questions');

@@ -2,7 +2,7 @@
  * Context photographs load first (and stay as the fallback); createFigure(section, {story}) then asks
  * the FYNX preview service for the share image each publisher attaches to that story.
  * Per-file authorship and license verified using Commons imageinfo/extmetadata.
- * Images remain hosted by Wikimedia; no local copies or editorial alterations.
+ * The corresponding 960px Commons thumbnails are served unchanged from assets/img/context.
  */
 (function (root) {
   'use strict';
@@ -173,19 +173,17 @@
     if (canonical(first)) return canonicalFigure(first, options);
     const item = get(section), doc = root.document;
     if (!item || !doc) return null;
-    // Generic context photos (earth, skylines, cranes…) are no longer shown on their own: a figure
-    // appears only when the publisher's photo for this exact story loads within 5 seconds.
-    if (typeof root.fetch !== 'function') return null;
     const settings = options || {};
     const figure = doc.createElement('figure');
     figure.className = 'newsroom-context-image' + (settings.className ? ' ' + settings.className : '');
+    frameStyle(doc);
     figure.dataset.contextImage = section; figure.dataset.contextSrc = item.url;
     const image = doc.createElement('img');
     const stories = (Array.isArray(settings.story) ? settings.story : settings.story ? [settings.story] : []).filter(Boolean).slice(0, 1);
-    // With a story, never flash the generic context photo: hold a neutral frame until the story photo
-    // loads. A different story’s photograph would misidentify the subject.
     const pending = stories.length > 0 && typeof root.fetch === 'function';
-    if (!pending) image.src = item.url;
+    // Keep the attribution visible while the exact story photo is checked.
+    image.dataset.contextPhoto = section;
+    image.src = localPhoto(item);
     image.alt = item.alt;
     image.width = item.width; image.height = item.height;
     image.loading = settings.loading === 'eager' ? 'eager' : 'lazy';
@@ -199,19 +197,15 @@
     caption.append(label, source, doc.createTextNode(' · '), license);
     figure.append(image, caption);
     if (pending) {
-      figure.classList.add('newsroom-photo-pending'); figure.setAttribute('aria-busy', 'true'); caption.hidden = true;
-      ensureStyle(doc);
+      figure.setAttribute('aria-busy', 'true');
       let settled = false;
       const settle = ok => {
         if (settled) return; settled = true; figure.dataset.photoSettled = ok ? 'story' : 'context';
-        figure.classList.remove('newsroom-photo-pending'); figure.removeAttribute('aria-busy'); caption.hidden = false;
-        if (!ok) {
-          const tile = cardImage({source:stories[0].source,title:stories[0].title,imageUrl:null});
-          figure.replaceChildren(tile);
-        }
+        figure.removeAttribute('aria-busy');
       };
-      setTimeout(() => settle(false), 5000);
-      upgrade(figure, image, caption, stories, settings, settle).catch(() => settle(false));
+      scheduleImage(figure, settings.loading === 'eager', () => {
+        upgrade(figure, image, caption, stories, settings, settle).catch(() => settle(false));
+      });
     }
     return figure;
   }
@@ -275,17 +269,6 @@
     const known = fresh(url); if (known) return Promise.resolve(known);
     return new Promise(resolve => { if (!waiting.has(url)) waiting.set(url, []); waiting.get(url).push(resolve); if (!timer && !inflight.has(url)) timer = setTimeout(flush, 40); });
   }
-  function ensureStyle(doc) {
-    if (doc.getElementById('fynx-story-photo-style')) return;
-    const st = doc.createElement('style'); st.id = 'fynx-story-photo-style';
-    st.textContent = '.newsroom-story-photo img{object-fit:cover!important;background:#0d1210}'
-      + '.newsroom-photo-pending img{display:none}'
-      + '.newsroom-photo-pending{position:relative;min-height:180px;aspect-ratio:16/9;background:linear-gradient(100deg,rgba(127,127,127,.10) 30%,rgba(127,127,127,.22) 50%,rgba(127,127,127,.10) 70%);background-size:300% 100%;animation:fynx-photo-wait 1.4s ease-in-out infinite}'
-      + '.newsroom-photo-pending figcaption{display:none}'
-      + '@keyframes fynx-photo-wait{0%{background-position:100% 0}100%{background-position:0 0}}'
-      + '@media (prefers-reduced-motion:reduce){.newsroom-photo-pending{animation:none}}';
-    doc.head.append(st);
-  }
   async function upgrade(figure, image, caption, stories, settings, settle = () => {}) {
     if (typeof root.fetch !== 'function') return settle(false);
     const candidates = stories.map(item => ({item, url: safe(item.url || item.link)})).filter(c => c.url);
@@ -295,47 +278,51 @@
     if (index < 0) return settle(false);
     usedImages.set(found[index].image, candidates[index].url);
     const {item} = candidates[index], p = found[index], doc = root.document;
-    const original = {src: image.getAttribute('src') || figure.dataset.contextSrc || '', alt: image.alt, width: image.width, height: image.height, caption: [...caption.childNodes]};
-    ensureStyle(doc);
     const probe = new root.Image(); probe.referrerPolicy = 'no-referrer'; probe.decoding = 'async';
     probe.onload = () => {
-      // A late preview must not replace the settled source tile.
+      // Only replace the labeled context with a decoded photo for this story.
       if (figure.dataset.photoSettled === 'context') return;
       if (!figure.isConnected && !figure.parentNode) return settle(false);
       if (probe.naturalWidth < 200 || probe.naturalHeight < 110) return settle(false);
-      image.src = p.image; image.alt = p.alt || String(item.title || 'Story photo').slice(0, 300);
-      image.width = probe.naturalWidth; image.height = probe.naturalHeight;
+      probe.alt = p.alt || String(item.title || 'Story photo').slice(0, 300);
+      probe.width = probe.naturalWidth; probe.height = probe.naturalHeight;
+      const context = [...caption.childNodes];
+      image.replaceWith(probe);
       figure.classList.add('newsroom-story-photo'); figure.dataset.storyImage = 'publisher';
       const label = doc.createElement('strong'); label.textContent = 'Story photo · ';
       const site = doc.createElement('span'); site.textContent = p.site || new URL(p.url).hostname.replace(/^www\./, '');
       caption.replaceChildren(label, site, doc.createTextNode(settings.captionTitle === false ? '' : ' — ' + String(item.title || '').slice(0, 160)));
       settle(true);
-      image.addEventListener('error', () => figure.remove(), {once: true});
+      probe.onerror = () => {
+        probe.replaceWith(image);
+        caption.replaceChildren(...context);
+        figure.classList.remove('newsroom-story-photo');
+        delete figure.dataset.storyImage;
+        figure.dataset.photoSettled = 'context';
+      };
     };
     probe.onerror = () => settle(false);
     probe.src = p.image;
   }
-  function monogram(source) {
-    const words = String(source || '').replace(/^(the|www\.)\s*/i,'').split(/[\s.\-–—:|]+/).filter(w => /[a-z0-9]/i.test(w));
-    if (!words.length) return 'FN';
-    return (words.length === 1 ? words[0].slice(0,3) : words.slice(0,3).map(w => w[0]).join('')).toUpperCase();
-  }
-  // The shared feed had no photo: ask for the publisher's own share image for this story, then settle.
-  function publisherOr(item, settle, minW, minH) {
-    const url = safe(item && (item.url || item.link)), doc = root.document;
-    if (!url || !doc || typeof root.fetch !== 'function') return settle(null);
-    const timer = setTimeout(() => settle(null), 4500);
-    lookup(url).then(p => {
-      const src = p && safe(p.image); if (!src || taken(src, url)) { clearTimeout(timer); return settle(null); }
-      const img = doc.createElement('img'); img.alt = ''; img.decoding = 'async'; img.referrerPolicy = 'no-referrer';
-      img.onload = () => { clearTimeout(timer); if (img.naturalWidth >= minW && img.naturalHeight >= minH) { usedImages.set(src, url); settle(img); } else settle(null); };
-      img.onerror = () => { clearTimeout(timer); settle(null); }; img.src = src;
-    }, () => { clearTimeout(timer); settle(null); });
+  function frameStyle(doc) {
+    if (doc.getElementById('fynx-picture-frames')) return;
+    const style = doc.createElement('style'); style.id = 'fynx-picture-frames';
+    style.textContent = [
+      '.fx-cardimg-tile{position:absolute;inset:0;display:flex;align-items:flex-end;background:#182820 center/cover no-repeat;overflow:hidden}',
+      '.fx-cardimg-tile>span:first-child{color:white;background:#060c0bd9;padding:5px 8px;font:500 10px/1.25 Arial,sans-serif;letter-spacing:0;text-transform:none}',
+      '.fx-thumb .fx-cardimg-tile>span:first-child{font-size:9px;padding:2px 4px}',
+      'html body .fx-thumb{position:relative;isolation:isolate}',
+      'html body :is(.fx-cardimg,.fx-thumb)>img{display:block;width:100%!important;height:100%!important;max-height:none!important;object-fit:cover!important}',
+      'html body .newsroom-context-image>img{display:block;width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:16/9;object-fit:cover!important}',
+      'html body main>[data-photo-credits]{display:block;grid-column:1/-1;margin:12px auto;font:12px/1.5 Arial,sans-serif;text-decoration:underline;color:inherit}'
+    ].join('');
+    doc.head.append(style);
   }
   function thumbStyle(doc) {
+    frameStyle(doc);
     if (doc.getElementById('fynx-thumb-style')) return;
     const st = doc.createElement('style'); st.id = 'fynx-thumb-style';
-    st.textContent = '.fx-thumb{float:right;flex:0 0 auto;width:112px;height:74px;margin:2px 0 8px 16px;border-radius:8px;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,rgba(31,90,63,.14),rgba(31,90,63,.04));border:1px solid rgba(127,127,127,.18);font:800 12px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.08em;color:#1f5a3f}'
+    st.textContent = '.fx-thumb{float:right;flex:0 0 auto;width:112px;height:74px;margin:2px 0 8px 16px;border-radius:8px;overflow:hidden;position:relative;display:grid;place-items:center;background:linear-gradient(135deg,rgba(31,90,63,.14),rgba(31,90,63,.04));border:1px solid rgba(127,127,127,.18);font:800 12px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.08em;color:#1f5a3f}'
       + '.fx-thumb img{width:100%;height:100%;object-fit:cover;display:block;animation:fx-thumb-in .35s ease}'
       + '.fx-thumb.fx-thumb-photo{background:#0d1210;border-color:transparent}'
       + '.fx-thumb-wait{color:transparent!important;background:linear-gradient(100deg,rgba(127,127,127,.10) 30%,rgba(127,127,127,.22) 50%,rgba(127,127,127,.10) 70%);background-size:300% 100%;animation:fynx-photo-wait 1.4s ease-in-out infinite}'
@@ -347,31 +334,39 @@
       + '@media (prefers-reduced-motion:reduce){.fx-thumb-wait,.fx-thumb img{animation:none}}';
     doc.head.append(st);
   }
-  // Small story picture for list rows: shimmer while the publisher's own preview image is
-  // looked up, then the photo, or a source monogram when the publisher has none. Never swaps twice.
+  // The same verified story-first policy applies to list rows and large cards.
   function thumb(item) {
     const doc = root.document, url = safe(item && (item.url || item.link)); if (!doc) return null;
     thumbStyle(doc);
     const box = doc.createElement('span'); box.className = 'fx-thumb fx-thumb-wait'; box.setAttribute('aria-hidden','true');
-    box.textContent = monogram(item && item.source);
+    const artwork = contextTile(doc, item, true);
+    box.append(artwork);
     let done = false; const settle = img => {
       if (done) return; done = true; box.classList.remove('fx-thumb-wait');
       if (img) { box.classList.add('fx-thumb-photo'); box.replaceChildren(img); box.dataset.storyImage = 'publisher'; }
     };
-    if (canonical(item)) { box.dataset.imageContract = 'shared-v2'; scheduleImage(box,false,()=>loadCanonical(item,settle)); return box; }
-    if (!url || typeof root.fetch !== 'function') { settle(null); return box; }
-    setTimeout(() => settle(null), 5000);
-    lookup(url).then(p => {
-      const src = p && safe(p.image); if (!src || done || taken(src, url)) return settle(null); usedImages.set(src, url);
-      const img = doc.createElement('img'); img.alt = ''; img.decoding = 'async'; img.referrerPolicy = 'no-referrer';
-      img.onload = () => settle(img.naturalWidth >= 80 ? img : null); img.onerror = () => settle(null); img.src = src;
-    }, () => settle(null));
+    if (canonical(item)) box.dataset.imageContract = 'shared-v2';
+    scheduleImage(box,false,()=> {
+      if (canonical(item)) return loadCanonical(item,settle);
+      loadLegacy(item, url, settle, 80, 45);
+    });
     return box;
+  }
+  function loadLegacy(item, url, settle, minWidth, minHeight) {
+    const doc = root.document;
+    if (!url || typeof root.fetch !== 'function') return settle(null);
+    lookup(url).then(p => {
+      const src = p && safe(p.image); if (!src || taken(src, url)) return settle(null);
+      const img = doc.createElement('img'); img.alt = ''; img.decoding = 'async'; img.referrerPolicy = 'no-referrer';
+      img.onload = () => {
+        if (img.naturalWidth < minWidth || img.naturalHeight < minHeight || taken(src,url)) return settle(null);
+        usedImages.set(src,url); settle(img);
+      }; img.onerror = () => settle(null); img.src = src;
+    }, () => settle(null));
   }
 
   /* ---- Card photos: a 16:9 image for headline cards ----
-     The publisher's photo for this exact story when it has one; otherwise a designed tile with the outlet's
-     initials and the story's topic (never a stock photo that could be mistaken for the story). */
+     Context is labeled and never saved as the story's own photo. */
   const TOPICS = [
     [/\b(oil|crude|opec|gas|lng|energy|power grid|solar|wind|pipeline|refiner)/i, 'Energy', ['#3a1f0c', '#9a5418']],
     [/\b(ai\b|a\.i\.|artificial intelligence|chips?\b|semiconductor|nvidia|software|tech|apple|microsoft|alphabet|google|amazon|meta|tesla|openai|anthropic|cyber|robot)/i, 'Technology', ['#1b1840', '#4a3d9e']],
@@ -386,20 +381,31 @@
      (Wikimedia Commons, credited on the image) chosen by the headline's topic, never a letter tile. */
   const TOPIC_SECTION = {Energy:'energy', Technology:'technology', Finance:'finance', Economy:'economics', Politics:'politics', World:'world', Industries:'industries', Markets:'markets'};
   // More context photographs per topic so neighbouring stories rarely share one. Each file's author and license
-  // were checked on its Commons file page (2026-12-04). Served by Wikimedia via Special:FilePath at 960px.
+  // were checked on its Commons file page (2026-12-04). Local copies use the corresponding 960px thumbnails.
   const commons = (file, o) => Object.freeze({context: true, url: 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(file) + '?width=960',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file.replace(/ /g, '_')), ...o});
   const EXTRA = Object.freeze({
+    crypto: [
+      commons('Bitcoins.jpg', {subject: 'Bitcoin tokens in front of a chart', credit: 'Jorge Franganillo', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/'})
+    ],
+    fed: [
+      commons('Marriner S. Eccles Federal Reserve Board Building.jpg', {subject: 'The Federal Reserve Board building in Washington, D.C.', credit: 'AgnosticPreachersKid', license: 'CC BY-SA 3.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/'}),
+      commons('The Entrance to the FOMC Board Room.jpg', {subject: 'Entrance to the FOMC Board Room', credit: 'Federal Reserve', license: 'Public domain (US)', licenseUrl: 'https://commons.wikimedia.org/wiki/Template:PD-USGov'})
+    ],
     energy: [
       commons('Snowfall at night over Brofjorden and Preemraff oil refinery.jpg', {subject: 'Preemraff oil refinery at Brofjorden, Sweden, at night', alt: 'An oil refinery lit up at night during snowfall beside a fjord', credit: 'W.carter', license: 'CC0', licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/', width: 960, height: 540}),
       commons('Anacortes Refinery 31911.JPG', {subject: 'An oil refinery at Anacortes, Washington', alt: 'Storage tanks and towers of an oil refinery at Anacortes, Washington', credit: 'Walter Siegmund', license: 'CC BY-SA 3.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/', width: 960, height: 712})
     ],
     finance: [
       commons('Seat of the European Central Bank and Frankfurt Skyline at dawn 20150422 1.jpg', {subject: 'The European Central Bank and the Frankfurt skyline at dawn', alt: 'The European Central Bank tower and the Frankfurt skyline at dawn', credit: 'Daniel Vorndran (DXR)', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', width: 960, height: 504}),
-      commons('Europäische Zentralbank - European Central Bank (19190136328).jpg', {subject: 'The European Central Bank headquarters in Frankfurt at dusk', alt: 'The European Central Bank headquarters in Frankfurt at dusk', credit: 'Kiefer. (Flickr)', license: 'CC BY-SA 2.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.0/'})
+      commons('Europäische Zentralbank - European Central Bank (19190136328).jpg', {subject: 'The European Central Bank headquarters in Frankfurt at dusk', alt: 'The European Central Bank headquarters in Frankfurt at dusk', credit: 'Kiefer. (Flickr)', license: 'CC BY-SA 2.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.0/'}),
+      commons('Canary Wharf from Rotherhithe October 2020.jpg', {subject: 'London’s Canary Wharf skyline from Rotherhithe', credit: 'Bex Walton', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/'})
     ],
     markets: [
-      commons('Chicago Board of Trade traders cph.3d02368.jpg', {subject: 'Traders on the floor of the Chicago Board of Trade, 1949', alt: 'Traders working the floor of the Chicago Board of Trade in 1949', credit: 'Stanley Kubrick / Library of Congress', license: 'No known restrictions', licenseUrl: 'https://www.loc.gov/rr/print/res/rights.html', width: 960, height: 615})
+      commons('Chicago Board of Trade traders cph.3d02368.jpg', {subject: 'Traders on the floor of the Chicago Board of Trade, 1949', alt: 'Traders working the floor of the Chicago Board of Trade in 1949', credit: 'Stanley Kubrick / Library of Congress', license: 'No known restrictions', licenseUrl: 'https://www.loc.gov/rr/print/res/rights.html', width: 960, height: 615}),
+      commons('Wall Street Sign NYC.jpg', {subject: 'Wall Street sign in New York', credit: 'JSquish', license: 'CC BY-SA 3.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/'}),
+      commons('NASDAQ stock market display.jpg', {subject: 'Nasdaq stock market display', credit: 'bfishadow', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/'}),
+      commons('Stock-exchange-trading-floor.jpg', {subject: 'Stock exchange trading floor', credit: 'S.aderogba', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/'})
     ],
     economics: [
       commons('Container ships President Truman (IMO 8616283) and President Kennedy (IMO 8616295) at San Francisco.jpg', {subject: 'Container ships at San Francisco', alt: 'Two container ships loaded with containers in San Francisco Bay', credit: 'Public domain (Wikimedia Commons)', license: 'Public domain', licenseUrl: 'https://commons.wikimedia.org/wiki/File:Container_ships_President_Truman_(IMO_8616283)_and_President_Kennedy_(IMO_8616295)_at_San_Francisco.jpg#Licensing', width: 960, height: 620})
@@ -413,12 +419,57 @@
   });
   function photosFor(key) { return [sections[key], ...(Array.isArray(EXTRA[key]) ? EXTRA[key] : [])].filter(p => p && safe(p.url)); }
   function hashOf(text) { let h = 2166136261; for (const c of String(text || '')) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+  const localPaths = new Map();
+  for (const key of new Set([...Object.keys(sections), ...Object.keys(EXTRA)])) {
+    photosFor(key).forEach((photo,i) => localPaths.set(photo, '/assets/img/context/'+key+i+'.jpg'));
+  }
+  const localPhoto = photo => localPaths.get(photo);
+  // Keep each story stable on rerenders, and rotate within the same subject
+  // before repeating a photo on the next card.
+  const assigned = new Map(), lastPhoto = new Map();
   function contextPhoto(item) {
-    const key = TOPIC_SECTION[topicOf(item && item.title).label] || 'markets', list = photosFor(key).length ? photosFor(key) : photosFor('markets');
-    return list[hashOf((item && (item.url || item.link || item.title)) || '') % list.length] || null;
+    const id = item?.url || item?.link || item?.title;
+    if (assigned.has(id)) return assigned.get(id);
+    const topic = TOPIC_SECTION[topicOf(item?.title).label];
+    let key = topic || 'markets';
+    if (key === 'markets' && get(item?.desk || item?.category)) key = item.desk || item.category;
+    if (key === 'politics' && !/\b(US|U\.S\.|Congress|Senate|Washington|Trump|White House)\b/i.test(item?.title)) key = 'world';
+    if (/\b(bitcoin|btc|ethereum|crypto\w*|stablecoins?)\b/i.test(item?.title)) key = 'crypto';
+    else if (/\b(federal reserve|fed|fomc)\b/i.test(item?.title)) key = 'fed';
+    const list = photosFor(key);
+    const index = lastPhoto.has(key) ? (lastPhoto.get(key) + 1) % list.length : hashOf(id) % list.length;
+    if (assigned.size >= 256) assigned.delete(assigned.keys().next().value);
+    assigned.set(id,list[index]);
+    lastPhoto.set(key,index);
+    return list[index];
+  }
+  function contextTile(doc, item, small) {
+    const tile = doc.createElement('span'), photo = contextPhoto(item);
+    tile.className = 'fx-cardimg-tile';
+    tile.dataset.contextPhoto = localPhoto(photo);
+    tile.title = 'Context · ' + photo.subject + ' · ' + photo.credit + ' · ' + photo.license;
+    const label = doc.createElement('span');
+    label.textContent = small ? 'Context' : 'Context · ' + photo.credit;
+    tile.append(label);
+    scheduleImage(tile, false, () => {
+      const paint = () => { tile.style.backgroundImage = 'url("' + localPhoto(photo) + '")'; };
+      // Give a fast publisher CDN the first chance to fill this frame.
+      if (item?.imageUrl && nearby) setTimeout(() => { if (tile.isConnected) paint(); }, 140);
+      else paint();
+    });
+    // Cards can be inside a reader link. Keep license links outside that link.
+    if (!doc.querySelector('[data-photo-credits]') && doc.querySelector('main')) {
+      const credits = doc.createElement('a');
+      credits.href = '/assets/img/context/credits.txt';
+      credits.dataset.photoCredits = '';
+      credits.textContent = 'Context photos and licenses';
+      doc.querySelector('main').append(credits);
+    }
+    return tile;
   }
   function topicOf(title) { for (const [rx, label, tint] of TOPICS) if (rx.test(title || '')) return {label, tint}; return {label: 'Markets', tint: ['#0e352a', '#1f6b4f']}; }
   function cardStyle(doc) {
+    frameStyle(doc);
     if (doc.getElementById('fynx-cardimg-style')) return;
     const st = doc.createElement('style'); st.id = 'fynx-cardimg-style';
     st.textContent = '.fx-cardimg{position:relative;display:block;margin:0 0 14px;aspect-ratio:16/9;overflow:hidden;border-radius:6px;background:#11161a}'
@@ -426,11 +477,6 @@
       // Every lead photo sits in the same 16:9 frame (portrait photos used to stretch a card to twice its neighbours).
       + '.fx-cardimg-figure[data-story-image] img{object-position:50% 30%}'
       + 'a:hover .fx-cardimg img,.fx-cardimg:hover img,article:hover .fx-cardimg img{transform:scale(1.03)}'
-      + '.fx-cardimg-tile{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:12px 14px;color:#fff;overflow:hidden}'
-      + '.fx-cardimg-tile::after{content:"";position:absolute;right:-18%;bottom:-40%;width:75%;aspect-ratio:1;border-radius:50%;border:1px solid rgba(255,255,255,.14);box-shadow:0 0 0 22px rgba(255,255,255,.04),0 0 0 48px rgba(255,255,255,.03)}'
-      + '.fx-cardimg-tile b{font:800 34px/1 Manrope,Inter,Arial,sans-serif;letter-spacing:-.02em;opacity:.95}'
-      + '.fx-cardimg-tile span{position:relative;z-index:1;font:700 10px/1.3 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;opacity:.85}'
-      + '.fx-cardimg-wait::before{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(100deg,rgba(127,127,127,.12) 30%,rgba(127,127,127,.26) 50%,rgba(127,127,127,.12) 70%);background-size:300% 100%;animation:fynx-photo-wait 1.4s ease-in-out infinite}'
       + '@keyframes fynx-photo-wait{0%{background-position:100% 0}100%{background-position:0 0}}@keyframes fx-thumb-in{from{opacity:0}to{opacity:1}}'
       + '@media (prefers-reduced-motion:reduce){.fx-cardimg img{animation:none;transition:none}.fx-cardimg-wait::before{animation:none}}';
     doc.head.append(st);
@@ -439,29 +485,19 @@
     const doc = root.document; if (!doc || !item) return null;
     cardStyle(doc);
     const fig = doc.createElement('span'); fig.className = 'fx-cardimg fx-cardimg-wait'; fig.setAttribute('aria-hidden', 'true');
-    const t = topicOf(item.title), tile = doc.createElement('span'); tile.className = 'fx-cardimg-tile';
-    tile.style.background = `linear-gradient(135deg,${t.tint[0]} 0%,${t.tint[1]} 100%)`;
-    const mono = doc.createElement('b'); mono.textContent = monogram(item.source);
-    const lab = doc.createElement('span'); lab.textContent = `${t.label} · ${String(item.source || 'FYNX').slice(0, 40)}`;
-    tile.append(mono, lab); fig.append(tile);
-    let done = false; const settle = img => {
-      if (done) return; done = true; fig.classList.remove('fx-cardimg-wait');
-      if (img) {
-        if (eager) img.style.animation = 'none';
-        tile.remove(); fig.append(img); fig.dataset.storyImage = 'publisher'; return;
-      }
-      // Keep the source tile for missing photos. Only the shared feed can
-      // select a credited illustration for an individual story.
+    const tile = contextTile(doc, item, false);
+    fig.append(tile);
+    const settle = img => {
+      fig.classList.remove('fx-cardimg-wait');
+      if (!img) return;
+      if (eager) img.style.animation = 'none';
+      fig.replaceChildren(img); fig.dataset.storyImage = 'publisher';
     };
-    if (canonical(item)) { fig.dataset.imageContract = 'shared-v2'; scheduleImage(fig,eager,()=>loadCanonical(item,settle,eager)); return fig; }
-    const url = safe(item.url || item.link);
-    if (!url || typeof root.fetch !== 'function') { settle(null); return fig; }
-    setTimeout(() => settle(null), 4500);
-    lookup(url).then(p => {
-      const src = p && safe(p.image); if (!src || done || taken(src, url)) return settle(null); usedImages.set(src, url);
-      const img = doc.createElement('img'); img.alt = ''; img.decoding = 'async'; img.referrerPolicy = 'no-referrer';
-      img.onload = () => settle(img.naturalWidth >= 240 && img.naturalHeight >= 120 ? img : null); img.onerror = () => settle(null); img.src = src;
-    }, () => settle(null));
+    if (canonical(item)) fig.dataset.imageContract = 'shared-v2';
+    scheduleImage(fig,eager,()=> {
+      if (canonical(item)) return loadCanonical(item,settle,eager);
+      loadLegacy(item,safe(item.url || item.link),settle,240,120);
+    });
     return fig;
   }
   const api = Object.freeze({ sections, get, createFigure, lookupStoryImage: lookup, thumb, cardImage, canonicalFigure, attribution, topicOf, contextPhoto });

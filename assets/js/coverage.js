@@ -70,8 +70,11 @@
     pending.set(file,request);
     return request;
   }
-  async function reports({desk,edition,lang,opinion},force){
-    const {reports,fetchedAt,packaged}=await snapshot(desk,force);
+  // The broad index includes general-interest stories. Only show finance and
+  // business reports there when filling the all-markets briefing.
+  const marketSubject = /\b(?:stocks?|shares?|equities|nasdaq|dow jones|S&P|wall street|bonds?|treasur(?:y|ies)|earnings|profits?|revenues?|financial|bank(?:s|ing)?|invest(?:or|ment|ing)s?|interest rates?|inflation|gdp|econom(?:y|ic|ics)|trade deal|tariffs?|currenc(?:y|ies)|forex|crypto(?:currency)?|bitcoin|oil prices?|gold prices?|commodit(?:y|ies)|mercados?|acciones|bolsa|bancos?|inflación|economía|marchés?|bourse|banques?|économie)\b/i;
+  async function reports({desk,edition,lang,opinion,reader},force,initial){
+    const {reports,fetchedAt,packaged}=initial || await snapshot(desk,force);
     credit();
     const now=Date.now();
     const rows=[];
@@ -81,6 +84,7 @@
       const at=Date.parse(publishedAt);
       if(!Number.isFinite(at)||at>now||now-at>366*86400000||typeof title!=='string'||!title.trim()||
           !/^[a-f0-9]{64}$/.test(id)||!['en','es','fr'].includes(language)||!['en',lang].includes(language))continue;
+      if(!reader && desk==='all' && !marketSubject.test(title.split(/ [-–|] /)[0]))continue;
       if(opinion&&!/\b(?:opinion|commentary|analysis|column|editorial|essay|análisis|analyse|avis)\b/i.test(title))continue;
       let host;
       try{
@@ -95,6 +99,28 @@
     const items=unique(rows.sort((a,b)=>Number(b.language===lang)-Number(a.language===lang)));
     const stale=packaged || now-Date.parse(fetchedAt)>2*3600000;
     return {items,fetchedAt,status:stale?'cached':'fresh',message:stale?'Showing a saved index. Check each publication date.':''};
+  }
+  // A small same-origin first page ships with each release. It is supplemental
+  // global reporting, never a replacement for the edition cache or the live feed.
+  async function starter(desk,edition,opinion=false){
+    if(!/^[a-z0-9-]{1,48}$/.test(desk))return null;
+    const controller = new AbortController();
+    const timer = setTimeout(()=>controller.abort(),2400);
+    try {
+      const res=await fetch('/assets/world/news/news-'+desk+'.json',{signal:controller.signal,credentials:'omit'});
+      if(!res.ok)return null;
+      const data=await res.json();
+      const age=Date.now()-Date.parse(data.fetchedAt);
+      if(data.source!=='https://www.gdeltproject.org/' || !Array.isArray(data.reports) ||
+        !(age>=0 && age<7*86400000))return null;
+      const lang=(window.FynxTranslate?.language || document.documentElement.lang || 'en').split('-')[0];
+      const result=await reports({desk,edition,lang,opinion},false,{...data,packaged:true});
+      const items=result.items.filter(row=>Date.now()-Date.parse(row.publishedAt)<7*86400000)
+        .sort((a,b)=>Date.parse(b.publishedAt)-Date.parse(a.publishedAt))
+        .slice(0,20).map(row=>({...row,stale:true}));
+      if(!items.length)return null;
+      return {...result,items,edition,stale:true,message:'Saved global coverage. Publication dates are shown.'};
+    } catch {return null;} finally {clearTimeout(timer);}
   }
   function archive(desk,edition,opinion=false){
     const lang=(window.FynxTranslate?.language||document.documentElement.lang||'en').split('-')[0];
@@ -123,9 +149,16 @@
     return url.pathname+url.search;
   }
   async function read(params,force) {
-    const result=await reports({desk:params.get('desk'),edition:params.get('edition')||'us',
-      lang:params.get('lang')||'en',opinion:params.get('opinion')==='1'},force);
-    const row=result.items.find(i=>i.id===params.get('id'));
+    const desk=params.get('desk'), edition=params.get('edition')||'us', opinion=params.get('opinion')==='1';
+    let result=await reports({desk,edition,lang:params.get('lang')||'en',opinion,reader:true},force);
+    const matches=i=>i.id===params.get('id');
+    let row=result.items.find(matches);
+    // The hosted index can roll forward between first paint and opening a story.
+    if(!row){
+      const saved=await starter(desk,edition,opinion);
+      row=saved?.items.find(matches);
+      if(row)result=saved;
+    }
     if(!row) throw new Error('This report has left the index. Return to the section to check newer coverage.');
     return {...row,sourceUrl:row.url,preparedAt:result.fetchedAt,coverageLevel:'headline-only',
       coverageNote:'Publisher metadata via the GDELT Project. Read the original for the full report.',
@@ -153,5 +186,5 @@
     try{localStorage.setItem(key,JSON.stringify({at:Date.now(),value:items}));}catch{}
     return items;
   }
-  window.FynxCoverage={archive,unique,load,read,href,videos};
+  window.FynxCoverage={archive,starter,unique,load,read,href,videos};
 })();

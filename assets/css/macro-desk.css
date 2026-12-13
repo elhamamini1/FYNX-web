@@ -34,10 +34,30 @@ body.macro-page .md-workspace,body.macro-page .md-ticker{font-family:Inter,Arial
 @media (prefers-reduced-motion:reduce){.md-ticker-track.md-animate{animation:none}.md-ticker-window{overflow-x:auto}.md-live-dot{animation:none}}
 
 /* Hero */
-.md-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.md-hero{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
 .md-workspace h1{font-size:clamp(44px,5.3vw,72px)!important;font-weight:800!important;line-height:1.02!important;letter-spacing:-.045em!important;margin:12px 0 14px!important}
 .md-deck{font-size:22px;line-height:1.4;font-weight:600;letter-spacing:-.02em;max-width:760px}
-.md-hero-side{display:flex;flex-direction:column;align-items:flex-end;gap:10px;max-width:420px}
+.md-hero-side{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px 20px;
+ padding:14px 16px;background:var(--md-paper);border-block:1px solid var(--md-line)
+}
+.md-hero-side .md-status{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;text-align:start;text-wrap:pretty}
+.md-status span{display:inline-block}
+.md-status span:first-child{color:var(--md-ink);font-weight:650}
+.md-hero-side .md-hero-actions{align-items:center}
+.md-hero-actions .fx-auto{order:-1;white-space:nowrap;margin:0!important}
+.md-hero-side :is(.md-copy-status,.md-copy-fallback){grid-column:1/-1;justify-self:end}
+.md-copy-status:empty{display:none}
+@media(max-width:1080px){
+ .md-hero-side{grid-template-columns:minmax(0,1fr);padding-inline:12px}
+ .md-hero-side .md-hero-actions{justify-content:flex-start}
+ .md-hero-actions .fx-auto{order:0}
+}
+@media(max-width:560px){
+ .md-hero-side .md-hero-actions{display:grid;grid-template-columns:auto 1fr;gap:8px}
+ .md-hero-actions #md-copy-brief{grid-column:1/-1;white-space:normal}
+ .md-hero-actions .fx-auto{justify-self:end;font-size:11px!important;padding-inline:8px!important}
+}
 .md-status{font-size:13px;line-height:1.5;color:var(--md-muted);text-align:right}
 .md-status.md-warn{color:var(--md-warn)}
 .md-hero-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}

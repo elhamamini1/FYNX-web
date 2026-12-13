@@ -91,9 +91,12 @@ for(const file of allHTML()) {
  const route=file==='index.html'?'/':file==='api/index.html'?'/api/':file.startsWith('edge-radar/')?'/'+file.replace(/index\.html$/,''):'/'+file;
  const title=doc.title, description=doc.querySelector('meta[name="description"]')?.content;
  if(!title||!description)throw Error(`Missing page metadata: ${file}`);
- const name=title.replace(/\s*(?:\||—|-)\s*FYNX(?: Finance World)?.*$/i,'').trim();
+ // Use the desk masthead for the card and spelling suggestions. Keep its
+ // longer search title searchable without treating teaser words as topics.
+ const deskName=doc.querySelector('main[data-desk] h1')?.textContent.trim().replace(/^FYNX\s*/i,'');
+ const name=deskName||title.replace(/\s*(?:\||—|-)\s*FYNX(?: Finance World)?.*$/i,'').trim();
  const group=category(file);
- entries.push({url:route,title:name,description,category:group,...(publicProducts[route]?{access:publicProducts[route].access}:{}),topic:file.startsWith('learn/lessons/')?file.split('/')[2]:file.startsWith('learn/')?file.slice(6).split('-')[0]:'',keywords:[...doc.querySelectorAll('h1,h2,h3')].map(n=>n.textContent.trim()).slice(0,18).join(' ')});
+ entries.push({url:route,title:name,description,category:group,...(publicProducts[route]?{access:publicProducts[route].access}:{}),topic:file.startsWith('learn/lessons/')?file.split('/')[2]:file.startsWith('learn/')?file.slice(6).split('-')[0]:'',keywords:(deskName?title+' ':'')+[...doc.querySelectorAll('h1,h2,h3')].map(n=>n.textContent.trim()).slice(0,18).join(' ')});
  html=setHead(html,/<link\b[^>]*rel=["']canonical["'][^>]*>/gi,base+route,v=>`<link rel="canonical" href="${v}">`);
  for (const [property,value] of [['og:title',title],['og:description',description],['og:url',base+route],['og:type',file.startsWith('learn/lessons/')||file==='founder.html'?'article':'website'],['og:image',base+'/assets/social/fynx-resources.png'],['og:image:alt','FYNX trading calculators, finance lessons and market research']]) html=setHead(html,new RegExp(`<meta\\b[^>]*property=["']${property}["'][^>]*>`,'gi'),value,v=>`<meta property="${property}" content="${escape(v)}">`);
  html=setHead(html,/<meta\b[^>]*name=["']twitter:card["'][^>]*>/gi,'summary_large_image',v=>`<meta name="twitter:card" content="${v}">`);
@@ -169,7 +172,7 @@ for (const url of publicExtras){let file=url.slice(1),html=fs.readFileSync(path.
  html=html.replace(/const tools = \[[\s\S]*?\n\s*\];/,`const tools = ${JSON.stringify(tools,null,6)};`);
  const dom=new JSDOM(html,{includeNodeLocations:true});const grid=dom.window.document.getElementById('toolsGrid'),loc=dom.nodeLocation(grid);dom.window.close();
  if(!loc?.endTag)throw Error('Missing calculator directory');
- const cards=tools.map(t=>`<article class="tool-card"><div class="tool-head"><h3 class="tool-title">${escape(t.name)}</h3><span class="tool-chip">${escape(t.access)}</span></div><p class="tool-desc">${escape(t.desc)}</p><a class="tool-link" href="${t.file}">Open tool →</a></article>`).join('');
+ const cards=tools.map(t=>`<article class="tool-card">${require('./tool-preview.cjs')(t.file)}<div class="tool-head"><h3 class="tool-title">${escape(t.name)}</h3><span class="tool-chip">${escape(t.access)}</span></div><p class="tool-desc">${escape(t.desc)}</p><a class="tool-link" href="${t.file}">Open tool →</a></article>`).join('');
  html=html.slice(0,loc.startTag.endOffset)+cards+html.slice(loc.endTag.startOffset);
  html=html.replace(/(<[^>]+id="countText"[^>]*>)[^<]*(<\/[^>]+>)/,`$1${tools.length} tools$2`);
  // The populated grid is the public directory; avoid a second copy beneath it.

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script src="/assets/js/site-theme-init.js?v=20261212-international-2"></script>
+  <script src="/assets/js/site-theme-init.js?v=20261213-visuals-1"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <style>
@@ -106,6 +106,10 @@
     .category-card:focus-visible,.option:focus-visible,.quiz-focus-heading:focus-visible{outline:2px solid var(--text); outline-offset:3px}
     .category-title{display:block; margin:0 0 8px; font-size:1.12rem; font-weight:700; letter-spacing:-.03em}
     .category-description{display:block; color:var(--text-soft); font-size:.95rem}
+    .grid.categories .category-card{display:flex;flex-direction:column;align-items:stretch;padding:0 0 18px;gap:8px}
+    .category-card .quiz-art{width:100%;height:auto;aspect-ratio:640/300;display:block;margin:0 0 8px}
+    .category-card > span{margin:0 18px}
+    .category-card .category-count{margin-top:auto;padding-top:6px}
     .category-card:hover{transform:translateY(-2px)}
     .category-card.selected{border-color:var(--text); box-shadow:0 0 0 1px var(--text) inset}
     .category-card.selected::after{
@@ -180,7 +184,7 @@
   <script src="/assets/js/journal-theme.js?v=20260922-routing" defer></script>
   <link rel="stylesheet" href="/assets/site-design.css?v=20261206-clean-urls-1">
 
-<!-- discovery-assets:start --><link rel="stylesheet" href="/assets/discovery.css?v=20261211-polish-2"><script src="/assets/js/discovery.js?v=20261208-discovery-index-1" defer></script><!-- discovery-assets:end -->
+<!-- discovery-assets:start --><link rel="stylesheet" href="/assets/discovery.css?v=20261213-visuals-1"><script src="/assets/js/discovery.js?v=20261208-discovery-index-1" defer></script><!-- discovery-assets:end -->
 <!-- discovery-schema:start --><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.fynxfinanceworld.com/"},{"@type":"ListItem","position":2,"name":"Learning","item":"https://www.fynxfinanceworld.com/explore?category=Learning"},{"@type":"ListItem","position":3,"name":"Finance & Forex Trading Quizzes and Knowledge Tests","item":"https://www.fynxfinanceworld.com/trading-quizzes"}]}</script><!-- discovery-schema:end -->
 <!-- company-products:assets:start --><link rel="stylesheet" href="/assets/css/company-products.css?v=20261127-visuals-1"><script src="/assets/js/company-products-data.js?v=20261210-product-seo-1" defer></script><script src="/assets/js/company-products.js?v=20261206-clean-urls-1" defer></script><!-- company-products:assets:end -->
 
@@ -233,7 +237,7 @@
       <h1>Trading Knowledge Quizzes and Missed-Question Practice</h1>
       <p>
         Practice with <b data-quiz-bank-count>educational questions</b> across forex, crypto, stocks,
-        futures, funds, indices, bonds, economy, and options. Each attempt gives you
+        futures, funds, indices, bonds, economics, options and market data. Each attempt gives you
         <b>10 questions per test</b> in a shuffled order, scores your results, and shows the correct and wrong answers at the end.
       </p>
       <div class="hero-actions">
@@ -244,7 +248,7 @@
       <div class="stats">
         <div class="stat"><strong id="quizBankTotal">—</strong><span>Total question bank</span></div>
         <div class="stat"><strong>10</strong><span>Questions per attempt</span></div>
-        <div class="stat"><strong>9</strong><span>Trading categories</span></div>
+        <div class="stat"><strong>10</strong><span>Quiz topics</span></div>
         <div class="stat"><strong>Instant</strong><span>Result + full answer review</span></div>
       </div>
     </section>
@@ -257,12 +261,12 @@
       <div class="grid instructions">
         <div class="card">
           <div class="tag">Instructions</div>
-          <h3>What the user does</h3>
+          <h3>Answer ten questions</h3>
           <p>Pick a category. Press start quiz. Answer 10 questions. Submit the final question. Then review your score, your wrong answers, the right answers, and the explanations.</p>
         </div>
         <div class="card">
           <div class="tag">Quiz Rules</div>
-          <h3>How the system behaves</h3>
+          <h3>Choose your subject</h3>
           <p>If you choose Forex, you get Forex-only questions. If you choose All Markets, questions are drawn from the full bank. A category with only 10 questions uses the same questions in a shuffled order.</p>
         </div>
       </div>
@@ -475,7 +479,17 @@
       {"category":"funds","type":"mcq","question":"Which choice correctly explains Prospectus?","options":["The official document explaining a fund’s objectives, risks, and fees.","The per-share value of a fund’s holdings.","A low-duration fund focused on short-term instruments.","A large block of ETF shares used in the creation/redemption process."],"correctIndex":0,"explanation":"The correct answer is: The official document explaining a fund’s objectives, risks, and fees."},
       {"category":"funds","type":"mcq","question":"What does AUM describe in markets?","options":["Assets under management.","Net asset value, the per-share value of a fund’s holdings.","A pooled investment vehicle typically priced once per day.","A fund focused on a single part of the market."],"correctIndex":0,"explanation":"The correct answer is: Assets under management."},
       {"category":"funds","type":"mcq","question":"Which answer best defines Authorized participant?","options":["A firm that helps create or redeem ETF shares.","A large block of ETF shares used in the creation/redemption process.","A pooled investment vehicle typically priced once per day.","A low-duration fund focused on short-term instruments."],"correctIndex":0,"explanation":"The correct answer is: A firm that helps create or redeem ETF shares."},
-      {"category":"funds","type":"tf","question":"True or false: Index fund means A fund designed to track a benchmark index.","options":["True","False"],"correctIndex":0,"explanation":"Index fund means A fund designed to track a benchmark index."}
+      {"category":"funds","type":"tf","question":"True or false: Index fund means A fund designed to track a benchmark index.","options":["True","False"],"correctIndex":0,"explanation":"Index fund means A fund designed to track a benchmark index."},
+      {"category":"data","type":"mcq","question":"A price goes from 50 to 55. What is the percentage change?","options":["5%","10%","55%","50%"],"correctIndex":1,"explanation":"The increase is 5. Divide 5 by the starting value of 50 to get 10%."},
+      {"category":"data","type":"mcq","question":"A chart rises from 100 to 120 and returns to 100. What is the net change?","options":["20%","−20%","0%","10%"],"correctIndex":2,"explanation":"The series ends at its starting value. The intermediate rise does not change the net result."},
+      {"category":"data","type":"mcq","question":"What tells you when a displayed quote was observed?","options":["The quote timestamp","The page color","The refresh countdown","The size of the chart"],"correctIndex":0,"explanation":"The observation timestamp belongs to the quote. A page refresh can still show an older observation."},
+      {"category":"data","type":"mcq","question":"An index moves from 2,000 to 2,015. How many index points did it gain?","options":["0.75","2,015","150","15"],"correctIndex":3,"explanation":"Subtract the starting level from the ending level. The result is 15 index points."},
+      {"category":"data","type":"mcq","question":"A rate goes from 4% to 4.5%. What is the increase in percentage points?","options":["4.5","0.5","12.5","0.05"],"correctIndex":1,"explanation":"The difference between the two percentages is half a percentage point."},
+      {"category":"data","type":"mcq","question":"A table marks an observation as unavailable. How should you record it?","options":["As zero","As the previous observation","As missing","As the average"],"correctIndex":2,"explanation":"A missing observation has no reported value. Entering zero would change the data."},
+      {"category":"data","type":"mcq","question":"Which chart would show the path of a daily closing price over a year?","options":["A line chart with dates along the horizontal axis","A pie chart of sectors","A list of ticker symbols","A single closing price"],"correctIndex":0,"explanation":"A time series links observations in date order so you can see how they changed."},
+      {"category":"data","type":"mcq","question":"Three observed prices are 8, 10 and 12. What is their arithmetic mean?","options":["8","12","30","10"],"correctIndex":3,"explanation":"Add the three prices and divide 30 by the three observations."},
+      {"category":"data","type":"mcq","question":"The highest observation is 94 and the lowest is 87. What is the range?","options":["181","7","90.5","87"],"correctIndex":1,"explanation":"The range is the highest value minus the lowest value."},
+      {"category":"data","type":"mcq","question":"You want to compare two price changes over the same week. What should match first?","options":["The ticker symbols","The number of digits in the prices","The start and end dates","The line colors"],"correctIndex":2,"explanation":"Matching observation dates keeps the comparison on the same time interval."}
     ];
 
     const CATEGORY_LABELS = {
@@ -488,7 +502,8 @@
       indices: "Indices",
       bonds: "Bonds",
       economy: "Economy",
-      options: "Options"
+      options: "Options",
+      data: "Reading market data"
     };
 
     const FULL_COUNTS = Object.fromEntries(Object.keys(CATEGORY_LABELS).map(key => [key, 0]));
@@ -505,10 +520,12 @@
       indices: "Benchmarks, weighting, breadth, sector rotation, and market mood.",
       bonds: "Yield, duration, spreads, credit risk, and fixed-income basics.",
       economy: "Inflation, GDP, rates, payrolls, policy, recession, and macro.",
-      options: "Calls, puts, strikes, Greeks, premium, time decay, and IV."
+      options: "Calls, puts, strikes, Greeks, premium, time decay, and IV.",
+      data: "Read timestamps, compare charts and calculate changes."
     };
 
-    let selectedCategory = "all";
+    const requestedTopic = new URLSearchParams(location.search).get("topic");
+    let selectedCategory = Object.hasOwn(CATEGORY_LABELS, requestedTopic) ? requestedTopic : "all";
     let attemptCategory = "all";
     let activeQuestions = [];
     let currentIndex = 0;
@@ -564,10 +581,10 @@
     }
 
     function renderCategories(){
-      const order = ["all","forex","crypto","stocks","futures","funds","indices","bonds","economy","options"];
+      const order = Object.keys(CATEGORY_LABELS);
       categoriesEl.innerHTML = order.map(key => `
         <button type="button" class="card category-card ${selectedCategory === key ? 'selected' : ''}" data-category="${key}" aria-pressed="${selectedCategory === key}">
-          <span class="tag">${CATEGORY_LABELS[key]}</span>
+          <img class="quiz-art" src="/assets/img/learn/${key === 'all' ? 'indices' : key}.svg" alt="" width="640" height="300" decoding="async" loading="lazy">
           <span class="category-title">${CATEGORY_LABELS[key]}</span>
           <span class="category-description">${CATEGORY_DESCRIPTIONS[key]}</span>
           <span class="category-count">${FULL_COUNTS[key].toLocaleString()} questions</span>
@@ -721,7 +738,7 @@
     startQuizBtn.addEventListener("click", startQuiz);
 
     randomCategoryBtn.addEventListener("click", () => {
-      const keys = ["forex","crypto","stocks","futures","funds","indices","bonds","economy","options"];
+      const keys = Object.keys(CATEGORY_LABELS).filter(key => key !== "all");
       setSelectedCategory(keys[Math.floor(Math.random() * keys.length)]);
     });
 

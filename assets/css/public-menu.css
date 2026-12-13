@@ -1,4 +1,4 @@
-/* Scoped to Finance World. Equal outer columns keep the masthead centered
+/* Scoped to Finance World. On phones equal outer columns keep the masthead centered
    regardless of authentication state, text direction or translated labels. */
 html body.fw-public:not(#x):not(#y) .fw-header {
   display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
@@ -19,7 +19,7 @@ html body.fw-public:not(#x):not(#y) .fw-header > :is(nav,.fynx-top-actions,.top-
   grid-column:3!important;grid-row:1!important;justify-self:end!important;max-width:100%!important;
   display:flex!important;justify-content:flex-end!important;align-items:center!important;gap:8px!important;
 }
-html body.fw-public:not(#x):not(#y) .fw-header > .top-bar-left { display:none!important }
+html body.fw-public:not(#x):not(#y) .fw-header > :is(.top-bar-left,.mobile-header-actions) { display:none!important }
 .fw-header .fw-start{display:flex;align-items:center;gap:16px;max-width:440px;grid-column:1;grid-row:1;min-width:0}
 html body.fw-public:not(#x):not(#y) .fw-start form {display:flex!important;flex:1!important;width:auto!important;min-width:0!important;margin:0!important}
 .fw-start button.fw-menu,#fw-dialog button {cursor:pointer;display:grid;place-items:center;background:none;border:none;color:inherit;min-width:44px;min-height:44px;padding:0}
@@ -95,4 +95,20 @@ html body.fw-public #phone-menu .fw-switch button[aria-pressed=true]{color:white
 .fw-public .fw-compact + header{position:static!important}
 @media (max-width:760px){
  html body.fw-public:not(#x):not(#y) .fw-header :is(.terminal-quick-add,.fynx-menu-btn,.icon-btn,.mobile-resources-btn,.mobile-menu,.mobile-signin){display:none!important}
+}
+
+/* Keep both public header variants in the same order on larger screens. */
+@media (min-width:761px) {
+  html body.fw-public:not(#x):not(#y) .fw-header {
+    grid-template-columns:44px max-content minmax(0,1fr) auto!important;
+    column-gap:clamp(10px,1.4vw,24px)!important;
+  }
+  html body.fw-public:not(#x):not(#y) .fw-header .fw-start {display:contents!important}
+  .fw-start .fw-menu {grid-area:1 / 1}
+  html body.fw-public:not(#x):not(#y) .fw-header .fw-start form {
+    grid-area:1 / 3;justify-self:start;max-width:400px!important;width:100%!important;
+  }
+  html body.fw-public:not(#x):not(#y) .fw-header > :is(nav,.fynx-top-actions,.top-bar-right,.terminal-account-profile) {
+    grid-column:4!important;grid-row:1!important;
+  }
 }
