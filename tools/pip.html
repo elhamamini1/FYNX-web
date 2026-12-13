@@ -819,6 +819,7 @@
       const result = el.resultsBox.style.display === "none"
         ? "No result yet — tap Calculate."
         : [
+          "Rate source: " + rateStatus.textContent.trim(),
           "Pip size: " + el.pipSizeOut.textContent,
           "Pip value (per 1.00 lot): " + el.perLotOut.textContent,
           "Pip value (your lots): " + el.yourOut.textContent,
