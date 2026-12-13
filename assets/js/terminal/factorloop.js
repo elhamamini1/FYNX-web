@@ -136,7 +136,7 @@
     const cb = el('div', 'fx-ql-chart'); w.append(cb);
     requestAnimationFrame(() => lineChart(cb, {series: [{v: [...cum(r.isS.lsSeries), ...r.oos.lsSeries.map(() => NaN)], color: BLUE, width: 1.5, name: 'Research'}, {v: [...r.isS.lsSeries.map((_, i, a) => i === a.length - 1 ? cum(r.isS.lsSeries)[i] : NaN), ...cum(r.oos.lsSeries).map(v => v * cum(r.isS.lsSeries).slice(-1)[0])], color: AMBER, width: 1.5, name: 'Unseen'}], xs: [...r.D.isDays, ...r.D.oosDays].map(t => r.D.dates[t]), log: true, yfmt: v => v.toFixed(2) + '×', aria: 'Long-short growth of the winning factor'}));
   }
-  function validationCsv(r) {
+  function validationCsv(r, windows = r.evidence) {
     const fields = ['loop_seed', 'rounds', 'winner_formula', 'winner_direction', 'rank_date', 'return_through',
       'stocks', 'rank_ic', 'long_short_log_spread'];
     const cell = v => {
@@ -144,18 +144,20 @@
       const value = String(v ?? ''), safe = /^[\s]*[=+@-]|^[\t\r\n]/.test(value) ? "'" + value : value;
       return /[",\r\n]/.test(safe) ? '"' + safe.replace(/"/g, '""') + '"' : safe;
     };
-    const rows = r.evidence.map(w => [r.seed, r.rounds, r.best.key, r.sign < 0 ? 'reversed' : 'original',
+    const rows = windows.map(w => [r.seed, r.rounds, r.best.key, r.sign < 0 ? 'reversed' : 'original',
       w.from, w.through, w.n, w.ic, w.spread]);
     return [fields, ...rows].map(row => row.map(cell).join(',')).join('\r\n') + '\r\n';
   }
-  function validationExport(r) {
+  function validationExport(r, getWindows = null) {
     const row = el('div', 'fx-ql-row'), status = note('');
     status.setAttribute('role', 'status');
-    const download = btn('Download validation windows (CSV)', 'fx-ql-btn', () => {
+    const download = btn(getWindows ? 'Download shown windows (CSV)' : 'Download validation windows (CSV)', 'fx-ql-btn', () => {
+      const windows = getWindows ? getWindows() : r.evidence;
+      if (!windows.length) return;
       let url, link;
       try {
-        url = URL.createObjectURL(new Blob([validationCsv(r)], {type: 'text/csv;charset=utf-8'}));
-        link = el('a'); link.href = url; link.download = `fynx-factor-validation-loop-${r.seed}-${r.rounds}r.csv`;
+        url = URL.createObjectURL(new Blob([validationCsv(r, windows)], {type: 'text/csv;charset=utf-8'}));
+        link = el('a'); link.href = url; link.download = `fynx-factor-validation-loop-${r.seed}-${r.rounds}r${getWindows ? '-shown' : ''}.csv`;
         document.body.append(link); link.click();
         status.textContent = 'CSV download requested.';
       } catch (_) {
@@ -166,15 +168,18 @@
       }
     });
     download.style.minHeight = '44px'; row.append(download, status);
-    return row;
+    return {row, download, status};
+  }
+  function validationEndingYear(through) {
+    if (typeof through !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(through)) return null;
+    const end = new Date(through + 'T00:00:00Z');
+    return finite(end.getTime()) && end.toISOString().slice(0, 10) === through ? through.slice(0, 4) : null;
   }
   function validationByYear(windows) {
     const groups = new Map();
     for (const {through, ic} of windows) {
-      if (typeof through !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(through) || !finite(ic) || Math.abs(ic) > 1) continue;
-      const end = new Date(through + 'T00:00:00Z');
-      if (!finite(end.getTime()) || end.toISOString().slice(0, 10) !== through) continue;
-      const year = through.slice(0, 4);
+      const year = validationEndingYear(through);
+      if (!year || !finite(ic) || Math.abs(ic) > 1) continue;
       if (!groups.has(year)) groups.set(year, {year, count: 0, positive: 0, zero: 0, negative: 0, sum: 0});
       const row = groups.get(year);
       row.count++; row.sum += ic;
@@ -303,6 +308,10 @@
   function validationWindowMatches(window, icDirection, spreadDirection = 'all') {
     return matchesDirection(window?.ic, icDirection, 1) && matchesDirection(window?.spread, spreadDirection);
   }
+  function shownValidationWindows(windows, icDirection, spreadDirection, endingYear) {
+    return [...windows].reverse().filter(w => validationWindowMatches(w, icDirection, spreadDirection) &&
+      (endingYear === 'all' || validationEndingYear(w?.through) === endingYear));
+  }
   function evidenceCard(r) {
     const details = el('details', 'fx-factor-evidence'), summary = el('summary', '', `Show ${r.evidence.length} validation windows`);
     summary.style.cssText = 'min-height:44px;align-content:center;cursor:pointer';
@@ -310,7 +319,7 @@
     controls.style.flexWrap = 'wrap';
     function directionPicker(label, metric) {
       const field = el('label', '', label + ' '), select = el('select');
-      select.style.minHeight = '44px';
+      select.style.minHeight = '44px'; select.setAttribute('aria-label', label);
       for (const [value, text] of [['all','All windows'], ['negative','Negative ' + metric], ['zero','Zero ' + metric], ['positive','Positive ' + metric]]) {
         const option = el('option', '', text); option.value = value; select.append(option);
       }
@@ -319,6 +328,13 @@
     }
     const filter = directionPicker('Filter by rank IC', 'IC');
     const spreadFilter = directionPicker('Filter by long–short spread', 'spread');
+    const field = el('label', '', 'Filter by ending year '), year = el('select');
+    year.style.minHeight = '44px'; year.setAttribute('aria-label', 'Filter by ending year');
+    const years = [...new Set(r.evidence.map(w => validationEndingYear(w?.through)).filter(Boolean))].sort().reverse();
+    for (const [value, text] of [['all', 'All years'], ...years.map(y => [y, y])]) {
+      const option = el('option', '', text); option.value = value; year.append(option);
+    }
+    field.append(year); controls.append(field);
     const status = note(''); status.setAttribute('role', 'status');
     controls.append(status);
     const scroller = el('div'); scroller.style.overflowX = 'auto';
@@ -328,9 +344,12 @@
       const th = el('th', '', label); th.scope = 'col'; row.append(th);
     }
     head.append(row); table.append(head, body); scroller.append(table);
-    const newestFirst = [...r.evidence].reverse();
+    let chosen = [];
+    const shownExport = validationExport(r, () => chosen);
     function updateEvidence() {
-      const chosen = newestFirst.filter(w => validationWindowMatches(w, filter.value, spreadFilter.value));
+      chosen = shownValidationWindows(r.evidence, filter.value, spreadFilter.value, year.value);
+      shownExport.download.disabled = chosen.length === 0;
+      shownExport.status.textContent = '';
       body.replaceChildren();
       for (const w of chosen) {
         const tr = el('tr'), first = el('th', '', w.from || '—'); first.scope = 'row';
@@ -338,16 +357,17 @@
         body.append(tr);
       }
       scroller.hidden = chosen.length === 0;
-      status.textContent = `Showing ${chosen.length} of ${newestFirst.length} validation windows.` +
+      status.textContent = `Showing ${chosen.length} of ${r.evidence.length} validation windows.` +
         (chosen.length ? '' : ' No windows match this filter.');
     }
     filter.addEventListener('change', updateEvidence);
     spreadFilter.addEventListener('change', updateEvidence);
+    year.addEventListener('change', updateEvidence);
     updateEvidence();
-    details.append(summary, controls, scroller, note('Filters use the unrounded rank IC and long–short log spread before costs. Both filters apply to this table only; the summaries and CSV still include all applicable windows.'));
+    details.append(summary, controls, scroller, shownExport.row, note('Filters use the ending (“Return through”) year and unrounded rank IC and long–short log spread before costs. Download shown windows exports this table; the separate full CSV and summaries still use all applicable windows.'));
     return card('WINNER · VALIDATION BY WINDOW',
       note('Later data only. Each row compares the factor ranking on one date with returns over the next 21 trading days. The spread is the difference in average log return between the two groups, before costs.'),
-      ...(r.evidence.length ? [validationExport(r), details, annualValidation(r.evidence), validationDirections(r.evidence), validationRecency(r.evidence), note('CSV includes this loop’s seed, rounds and winning formula. Long–short log spreads are decimal values before costs (0.01 = 1 log percentage point).')] : [note('No validation windows had enough stocks.')]));
+      ...(r.evidence.length ? [validationExport(r).row, details, annualValidation(r.evidence), validationDirections(r.evidence), validationRecency(r.evidence), note('CSV includes this loop’s seed, rounds and winning formula. Long–short log spreads are decimal values before costs (0.01 = 1 log percentage point).')] : [note('No validation windows had enough stocks.')]));
   }
   async function renderPage(host) {
     PG.setHead('FACTORLOOP', 'Automated factor research loop', 'Propose, implement, evaluate, feed back: a research loop in the spirit of RD-Agent(Q) on 50 US stocks, then one honest test on unseen years');
@@ -390,5 +410,5 @@
   T.PANELS.factorloop = ['FACTORLOOP', 'Factor research loop', 'factorloop']; T.PANEL_DESC.factorloop = 'RD-Agent-style propose → test → feedback, then unseen years'; T.LINK_LABEL.factorloop = 'Full'; T.RENDER.factorloop = renderPanel;
   if (PG) { for (const n of ['factorloop', 'rdagent', 'factorlab']) { T.premium?.(n, 'ai', 'Factor research loop', ['factorloop']); PG.add(n, 'Factor research loop', renderPage); } T.PAGE_NAMES.push('FACTORLOOP', 'RDAGENT', 'FACTORLAB'); }
   const grp = T.EXTRA_GROUPS.find(g => g[0] === 'AI lab'); if (grp) grp[1].push('factorloop'); else T.EXTRA_GROUPS.push(['AI lab', ['factorloop']]);
-  T.FactorLoop = {FAM, prepare, evaluate, loop, spearman, rank, keyOf, sayOf, validationCsv, validationByYear, validationWindowMatches, validationDirectionCounts, recentValidationWindows};
+  T.FactorLoop = {FAM, prepare, evaluate, loop, spearman, rank, keyOf, sayOf, validationCsv, validationByYear, validationWindowMatches, validationDirectionCounts, recentValidationWindows, shownValidationWindows};
 });
