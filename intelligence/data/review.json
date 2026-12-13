@@ -1,6 +1,14 @@
 {
- "generatedAt": "2026-12-13T06:29:06.241Z",
+ "generatedAt": "2026-12-13T23:52:42.996Z",
  "items": [
+  {
+   "reason": "sensitive subject",
+   "title": "Warsh killed the Fed put. Here's how that changes our approach to stocks",
+   "sources": [
+    "CNBC"
+   ],
+   "at": "2026-12-13T23:52:42.996Z"
+  },
   {
    "reason": "sensitive subject",
    "title": "Nvidia Scandal: How Did Alice Huang Help Send AI Chips to China?",
@@ -41,39 +49,6 @@
     "The Dark Side Of The Boom"
    ],
    "at": "2026-12-11T23:41:35.126Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "Megaspeed denies links to man accused of diverting Nvidia chips to China",
-   "sources": [
-    "BBC",
-    "The Washington Post"
-   ],
-   "at": "2026-12-10T10:29:31.911Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "This $137 desktop bitcoin miner offers a one-in-25,400 annual shot at $150,000",
-   "sources": [
-    "CoinDesk"
-   ],
-   "at": "2026-12-10T10:29:31.911Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "5 arrested in nearly $1M international retail theft ring involving hacked Amazon accounts",
-   "sources": [
-    "6abc Philadelphia"
-   ],
-   "at": "2026-12-10T10:29:31.911Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "EXCLUSIVE: North Korea Accused of Massive Cryptocurrency Theft by FBI",
-   "sources": [
-    "AOL.com"
-   ],
-   "at": "2026-12-10T10:29:31.911Z"
   }
  ]
 }
