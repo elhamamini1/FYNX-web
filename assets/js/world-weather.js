@@ -24,7 +24,13 @@
   const temp=n=>Number.isFinite(n)?Math.round(unit==='F'?n*1.8+32:n)+'°'+unit:'—';
   const value=(n,s)=>Number.isFinite(n)?Math.round(n)+s:'—';
   const icon=s=>/thunder/.test(s)?'⛈️':/snow|sleet/.test(s)?'❄️':/rain/.test(s)?'🌧️':/fog/.test(s)?'🌫️':/partlycloudy|fair/.test(s)?'⛅':/cloud/.test(s)?'☁️':/night/.test(s)?'🌙':/clear/.test(s)?'☀️':'';
-  const current=f=>f.hours.find(h=>Date.parse(h.time)>Date.now()-3600000&&Number.isFinite(h.temp));
+  const validHour=h=>h&&typeof h.time==='string'&&Number.isFinite(Date.parse(h.time))&&Number.isFinite(h.temp);
+  const current=f=>{
+    if(!Array.isArray(f?.hours))return;
+    const at=Date.now();
+    return f.hours.find(h=>validHour(h)&&Date.parse(h.time)>at-3600000&&Date.parse(h.time)<=at+3600000);
+  };
+  const windReading=n=>Number.isFinite(n)&&n>=0?value(n*3.6,' km/h'):'—';
   const localDate=(d,z)=>new Intl.DateTimeFormat('sv-SE',{timeZone:z,day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date(d));
   function time(d,options={hour:'numeric',minute:'2-digit'}){
     return d?new Date(d).toLocaleString([],{timeZone:city[6],...options}):'—';
@@ -99,19 +105,19 @@
     renderPins();
     if(!forecast)return;
     const now=current(forecast);
-    if(!now){info.textContent='No current forecast available.';return;}
+    if(!now){info.replaceChildren(node('h2',label(city)),node('p','No current forecast available.'),button('Retry',()=>choose(city,true)));outlook.replaceChildren();return;}
     const local=time(now.time,{weekday:'long',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
     info.replaceChildren(node('p','Current forecast · '+local,'newsroom-kicker'),node('h2',label(city)),
       node('div',icon(now.icon)+' '+temp(now.temp),'wx-temp'));
     const facts=node('dl');
-    for (const [name,reading] of [['Wind',value(now.wind*3.6,' km/h')],['Humidity',value(now.humidity,'%')],['Precipitation',value(now.rain,'%')],['Sunrise',time(sun?.sunrise?.time)],['Sunset',time(sun?.sunset?.time)]]){
+    for (const [name,reading] of [['Wind',windReading(now.wind)],['Humidity',value(now.humidity,'%')],['Precipitation',value(now.rain,'%')],['Sunrise',time(sun?.sunrise?.time)],['Sunset',time(sun?.sunset?.time)]]){
       facts.append(node('dt',name),node('dd',reading));
     }
     info.append(facts,node('p','Updated '+time(forecast.updated,{dateStyle:'medium',timeStyle:'short'}),'world-note'));
     const days=new Map(),hourly=node('div','','wx-hours'),daily=node('div','','wx-days');
     hourly.tabIndex=0;
     for(const h of forecast.hours){
-      if(!Number.isFinite(h.temp))continue;
+      if(!validHour(h))continue;
       const date=localDate(h.time,city[6]);
       if(!days.has(date))days.set(date,[]);
       days.get(date).push(h);
@@ -130,7 +136,7 @@
     more.hidden=days.size<=7;
     outlook.replaceChildren(node('h2','Hourly forecast'),hourly,node('h2','Daily forecast'),node('p','Low / high across available hours and highest forecast precipitation probability. A dash means the provider supplied no value.','world-note'),daily,more);
   }
-  async function choose(c){
+  async function choose(c,force=false){
     const run=++ticket;
     city=c;forecast=sun=null;
     search.value='';list.hidden=true;note.textContent='';showSaved();
@@ -149,11 +155,12 @@
     }).catch(()=>{if(run===ticket)alerts.replaceChildren(link('Alert feed unavailable. Check the National Weather Service ↗','https://www.weather.gov/'));});
     else alerts.append(link('US alerts only. Check your local weather authority for warnings ↗','https://severeweather.wmo.int/'));
     try{
-      const data=await load({kind:'forecast',...params});
+      const data=await load({kind:'forecast',...params},force);
       if(run!==ticket)return;
+      if(!current(data))throw new Error('No current forecast available.');
       forecast=data;paint();pin(c,data);
     }catch{
-      if(run===ticket)info.replaceChildren(node('h2',label(c)),node('p','Forecast unavailable.'),button('Retry',()=>choose(c)));
+      if(run===ticket){forecast=null;outlook.replaceChildren();info.replaceChildren(node('h2',label(c)),node('p','Forecast unavailable.'),button('Retry',()=>choose(c,true)));}
     }
   }
   function renderPins(){
@@ -161,7 +168,7 @@
       const h=current(data);
       b.hidden=!h;
       if(!h)continue;
-      const reading=layer==='temp'?temp(h.temp):layer==='wind'?value(h.wind*3.6,' km/h'):value(h.rain,'%');
+      const reading=layer==='temp'?temp(h.temp):layer==='wind'?windReading(h.wind):value(h.rain,'%');
       b.textContent=icon(h.icon)+' '+c[0]+' '+reading;
     }
     if(map)separatePins();
