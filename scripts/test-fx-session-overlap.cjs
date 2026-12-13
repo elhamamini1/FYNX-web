@@ -344,3 +344,49 @@ test('copy includes both venue-local dates across midnight', async t => {
   assert.match(writes[0], /New York: 5 Jan.*16:00 to 5 Jan.*17:00 local time/);
   assert.match(writes[0], /Sydney: 6 Jan.*08:00 to 6 Jan.*09:00 local time/);
 });
+
+test('week preview covers seven UTC dates, distinguishes closed days and recalculates daylight saving',t=>{
+  const p=open(t);
+  p.select('fx-overlap-date','2026-03-06');
+  p.select('tz','Asia/Tokyo');
+  const preview=p.id('fx-overlap-week');
+  assert.equal(preview.disabled,false);
+  preview.click();
+  const list=[...p.id('fx-overlap-week-days').children];
+  assert.equal(p.id('fx-overlap-week-view').hidden,false);
+  assert.deepEqual(list.map(x=>x.querySelector('time').dateTime),['2026-03-06','2026-03-07','2026-03-08','2026-03-09','2026-03-10','2026-03-11','2026-03-12']);
+  assert.match(list[0].textContent,/13:00 to .*17:00 UTC.*\(4 hr\)/);
+  assert.match(list[1].textContent,/No scheduled overlap/);
+  assert.match(list[2].textContent,/No scheduled overlap/);
+  assert.match(list[3].textContent,/12:00 to .*17:00 UTC; .*21:00 to 10 Mar.*02:00 Asia\/Tokyo \(5 hr\)/);
+  assert.match(p.id('fx-overlap-result').textContent,/5 of 7 UTC dates/);
+  assert.equal(p.id('fx-overlap-date').value,'2026-03-06');
+  assert.equal(p.id('fx-overlap-calendar').disabled,true);
+  assert.equal(p.id('fx-overlap-copy').disabled,true);
+  p.select('tz','UTC');
+  assert.equal(p.id('fx-overlap-week-view').hidden,true);
+  assert.equal(p.id('fx-overlap-week-days').children.length,0);
+  p.id('fx-overlap-run').click();
+  assert.equal(p.id('fx-overlap-calendar').disabled,false);
+  assert.equal(p.id('fx-overlap-week-view').hidden,true);
+});
+
+test('week preview stops at the supported UTC limit and validates both sessions',t=>{
+  const p=open(t);
+  p.select('fx-overlap-date','2100-12-30');p.id('fx-overlap-week').click();
+  assert.equal(p.id('fx-overlap-week-days').children.length,2);
+  assert.match(p.id('fx-overlap-result').textContent,/Preview ends at the supported date limit/);
+  p.select('fx-overlap-second','london');p.id('fx-overlap-week').click();
+  assert.equal(p.id('fx-overlap-week-view').hidden,true);
+  assert.match(p.id('fx-overlap-result').textContent,/Choose two different sessions/);
+});
+
+test('cached markup without week controls still calculates and exports one day',t=>{
+  const cached=html.replace(/\s*<button[^>]+id="fx-overlap-week"[^>]*>[\s\S]*?<\/button>/,'')
+    .replace(/\s*<section id="fx-overlap-week-view"[\s\S]*?<\/section>/,'');
+  const p=open(t,cached);
+  assert.equal(p.id('fx-overlap-week'),null);
+  assert.match(p.compare('london','newyork','2026-03-09'),/12:00 to .*17:00 UTC/);
+  p.id('fx-overlap-calendar').click();
+  assert.equal(p.downloads.length,1);
+});
