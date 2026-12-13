@@ -1,7 +1,7 @@
 /* FYNX auto-refresh. Manual "Refresh" buttons get a status chip ("Next check m:ss"), not an "Auto-updating" claim:
    the chip describes the schedule, while each section labels its own data as live, delayed, reference or manual (audit L6).
    Buttons marked data-no-auto-refresh (manual-entry tools, weekly reports) are never clicked automatically.
-   every page section that had a refresh control now updates itself every 10 minutes while the
+   every page section that had a refresh control now updates itself every 15 minutes while the
    page is visible, and immediately when you come back to a tab that has gone stale.
    The original buttons remain visible so each section keeps its own manual refresh logic. */
 (function () {
@@ -70,7 +70,7 @@
     button.dataset.fxAuto = '1';
     // The second-by-second countdown is visual-only, not a repeated screen-reader announcement.
     const chip = document.createElement('span'); chip.className = 'fx-auto'; chip.setAttribute('aria-hidden', 'true');
-    chip.title = 'FYNX checks this section’s source again every 10 minutes while the page is open. The data is only as current as its source: see the time and source shown with it (live, delayed or reference).';
+    chip.title = 'FYNX checks this section’s source again every 15 minutes while the page is open. The data is only as current as its source: see the time and source shown with it (live, delayed or reference).';
     chip.append(document.createElement('i'), document.createTextNode(''));
     button.after(chip); chips.set(button, chip); paint();
   }
@@ -146,8 +146,8 @@
         'data-release-refresh', 'data-your-refresh', 'data-reader-refresh']
     });
     setInterval(() => { if (document.hidden) return; if (Date.now() >= nextNews) run(true); if (Date.now() >= next) run(); else paint(); }, 1000);
-    // A background news refresh finished after the page painted from its saved copy: redraw the news sections once.
-    let redraw = 0; window.addEventListener('fynx:news-updated', () => { clearTimeout(redraw); redraw = setTimeout(() => { if (!document.hidden) run(true); }, 400); });
+    // Feed subscribers redraw on fynx:news-updated. Clicking their refresh
+    // buttons on completion forces another fetch and repeats indefinitely.
     document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (Date.now() - lastNews >= NEWS_EVERY) run(true); if (Date.now() - last >= EVERY) run(); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

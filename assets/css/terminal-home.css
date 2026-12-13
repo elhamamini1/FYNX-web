@@ -218,3 +218,13 @@ html body[data-fynx-terminal] .fw-live-terminal .fw-live-tools strong { color:va
 }
 /* iPhone: Finance voices links are 44px tap targets on touch screens (site-qa run 71). */
 @media (hover:none) and (pointer:coarse){ .nr-voices .finance-voice-links a { min-height:44px; } }
+
+.nr-briefing-links {display:flex;flex-wrap:wrap;gap:6px 20px;margin:0 0 14px;border-block:1px solid var(--terminal-line)}
+.nr-briefing-links a {display:inline-flex;align-items:center;min-height:44px;color:var(--terminal-green);font-size:13px;font-weight:700}
+#homeLeadStory[aria-busy=true] {min-height:clamp(365px,36vw,460px)}
+#homeLeadStory h2, #homeSecondaryStories h3 {overflow-wrap:anywhere}
+/* Keep the side chart below the eight expected quote rows while loading. */
+@media(min-width:1024px) {
+  .nr-market-table:has(#homeQuoteRows td[colspan]) {height:420px}
+  .nr-market-table #homeQuoteRows td[colspan] {vertical-align:top}
+}

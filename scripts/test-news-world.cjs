@@ -1,0 +1,170 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {JSDOM}=require('jsdom');
+const {readFileSync}=require('node:fs');
+const {createHash}=require('node:crypto');
+const {groups,desks}=require('../assets/js/public-sections.js');
+const snapshot=require('./news-seed.json');
+const {matchReports}=require('../fn/search.js');
+const handler=require('../fn/world.js');
+const sha=url=>createHash('sha256').update(url).digest('hex');
+const source=readFileSync(require.resolve('../assets/js/coverage.js'),'utf8');
+const at=Date.parse(snapshot.fetchedAt);
+function feed(desk){
+  const reports=snapshot.desks[desk].map(i=>snapshot.reports[i]).map(r=>[...r,sha(r[2])]);
+  return {reports,source:snapshot.source,fetchedAt:snapshot.fetchedAt};
+}
+function setup(fetch){
+  const dom=new JSDOM('<html lang="en"><main></main></html>',{url:'https://www.fynxfinanceworld.com/news/sports',runScripts:'outside-only'});
+  const w=dom.window;
+  w.Date.now=()=>at;
+  w.fetch=fetch;
+  w.eval(source);
+  return {api:w.FynxCoverage,close:()=>w.close()};
+}
+test('every newsroom destination has dated, credited, unique source records',()=>{
+  const links=groups.flatMap(g=>g.entries.map(e=>e.path));
+  assert.equal(links.length,new Set(links).size);
+  assert.equal(snapshot.source,'https://www.gdeltproject.org/');
+  for(const slug of Object.keys(desks)){
+    const seen=new Set();
+    for(const [date,title,url,language] of feed(slug).reports){
+      assert.ok(Date.parse(date)<=at);
+      assert.ok(title.trim() && ['en','es','fr'].includes(language));
+      assert.equal(new URL(url).protocol,'https:');
+      assert.ok(!seen.has(url));
+      seen.add(url);
+    }
+    assert.ok(seen.size,slug);
+  }
+});
+test('one in-flight request, no repeated tracking links, same internal story when reopened',async()=>{
+  let count=0;
+  const {api,close}=setup(async()=>{count++;return {ok:true,json:async()=>feed('sports')};});
+  try{
+    const archive=api.archive('sports','us');
+    const [a,b]=await Promise.all([archive.fill([],10),archive.fill([],10)]);
+    assert.equal(a.length,b.length);
+    assert.ok(a.length>=30);
+    assert.equal(count,1);
+    assert.equal(archive.more,false);
+    const url=new URL(a[0].url);
+    url.searchParams.append('utm_source','fynx');
+    const other={...a[1],url:url.href};
+    assert.equal(api.unique([a[0],other]).length,1);
+    const target=new URL(api.href(a[0]),'https://www.fynxfinanceworld.com');
+    const current=await api.read(target.searchParams);
+    assert.equal(current.title,a[0].title);
+    assert.equal(current.sourceUrl,a[0].url);
+    assert.ok(current.related.every(r=>r.id!==a[0].id));
+    assert.equal(api.href({...a[0],readerUrl:a[0].url}),null);
+    assert.equal(count,1);
+  }finally{close();}
+});
+test('offline failures allow a retry and the packaged fallback is sufficient',async()=>{
+  let available=false;
+  const {api,close}=setup(async url=>({ok:available&&url.startsWith('/assets/world/news/'),json:async()=>feed('earth')}));
+  try{
+    const archive=api.archive('earth','us');
+    await assert.rejects(archive.fill([],10));
+    assert.equal(archive.more,true);
+    available=true;
+    assert.ok((await archive.fill([],10)).length>=10);
+    assert.equal(archive.more,false);
+  }finally{close();}
+});
+test('the search index and archive share identifiers and preserve original-language titles',()=>{
+  for(const lang of ['en','es','fr']){
+    const reports=feed('sports').reports.map(r=>[...r.slice(0,4),'sports']);
+    const rows=matchReports(reports,'sports',lang,at);
+    assert.ok(rows.length);
+    assert.equal(rows[0].language,lang);
+    assert.ok(rows.every(r=>r.id===sha(r.url)&&reports.some(row=>row[1]===r.title)));
+  }
+});
+test('weather and sports reject invalid parameters before any upstream request',async()=>{
+  for(const query of [{kind:'forecast',lat:'91',lon:'0'},{kind:'sun',lat:'0',lon:'181'},{kind:'football',league:'unknown'},{kind:'coverage',desk:'../'}]){
+    const res={setHeader(){},status(code){this.code=code;return this;},json(){}};
+    await handler({query,method:'GET'},res);
+    assert.equal(res.code,400);
+  }
+});
+
+const weatherSource=readFileSync(require.resolve('../assets/js/world-weather.js'),'utf8');
+const weatherAt=Date.parse('2026-12-13T12:30:00Z');
+const weatherHour=(offset,wind=2)=>({time:new Date(weatherAt+offset*60000).toISOString(),temp:12,wind,humidity:60,rain:5,icon:'cloudy'});
+async function weatherFixture(initial,check,alertFeed=[]){
+  const dom=new JSDOM('<main data-world-feature="weather"></main>',{url:'https://www.fynxfinanceworld.com/weather',runScripts:'outside-only'});
+  const w=dom.window, requests=[];
+  let forecast=initial;
+  w.Date.now=()=>weatherAt;
+  w.fetch=()=>new Promise(()=>{}); // Keep city index and external map out of this fixture.
+  w.FynxCoverage={load:async (params,force)=>{
+    if(params.kind==='forecast'){requests.push(force===true);return forecast;}
+    return params.kind==='alerts'?alertFeed:{};
+  }};
+  const settle=()=>new Promise(resolve=>setImmediate(resolve));
+  try{
+    w.eval(weatherSource);
+    await settle();
+    await check(w.document,requests,value=>{forecast=value;},settle);
+  }finally{w.close();}
+}
+test('weather never labels distant future, expired, or malformed hours as current; Retry bypasses forecast cache',async()=>{
+  for(const invalid of [null,{}, {hours:null}, {hours:[null]}, {hours:[weatherHour(61)]}, {hours:[weatherHour(-60)]}]){
+    await weatherFixture(invalid,async(doc,requests,setForecast,settle)=>{
+      assert.match(doc.querySelector('.wx-info').textContent,/Forecast unavailable/);
+      assert.equal(doc.querySelector('.wx-temp'),null);
+      assert.equal(doc.querySelector('.wx-outlook').children.length,0);
+      setForecast({hours:[weatherHour(30)]});
+      Array.from(doc.querySelectorAll('.wx-info button')).find(b=>b.textContent==='Retry').click();
+      await settle();
+      assert.deepEqual(requests,[false,true]);
+      assert.match(doc.querySelector('.wx-info').textContent,/Current forecast/);
+      assert.equal(doc.querySelector('.wx-temp').textContent.trim(),'☁️ 12°C');
+    });
+  }
+});
+test('weather preserves real calm winds and treats missing or invalid wind as unavailable',async()=>{
+  for(const [wind,expected] of [[null,'—'],[undefined,'—'],['0','—'],[-1,'—'],[0,'0 km/h'],[2,'7 km/h']]){
+    const h=weatherHour(30);h.wind=wind;
+    await weatherFixture({hours:[null,{time:'invalid',temp:11},h,weatherHour(90)]},async(doc)=>{
+      const readings=Array.from(doc.querySelectorAll('.wx-info dd')).map(n=>n.textContent);
+      assert.equal(readings[0],expected);
+      assert.equal(doc.querySelector('.wx-hours').children.length,2);
+      assert.match(doc.querySelector('.wx-info').textContent,/Current forecast/);
+      Array.from(doc.querySelectorAll('.wx-tools button')).find(b=>b.textContent==='°F').click();
+      assert.equal(doc.querySelector('.wx-temp').textContent.trim(),'☁️ 54°F');
+    });
+  }
+});
+
+test('weather alerts distinguish incomplete records from a verified empty active list',async()=>{
+  const active={headline:'Flood warning',description:'Check local guidance.',expires:new Date(weatherAt+60000).toISOString()};
+  const expired={...active,expires:new Date(weatherAt).toISOString()};
+  const incomplete='Some alert records could not be verified';
+  const empty='NWS returned no active alerts';
+  const cases=[
+    [[],empty,[]],
+    [[expired],empty,[]],
+    [[active],null,['Flood warning']],
+    [[{...active,expires:'invalid'}],incomplete,[]],
+    [[null,active],incomplete,['Flood warning']],
+    [[{...active,headline:''},active],incomplete,['Flood warning']],
+    [[{...active,description:null}],incomplete,['Flood warning']],
+    [null,'Alert feed unavailable',[]],
+    [{},'Alert feed unavailable',[]]
+  ];
+  for(const [feed,message,headlines] of cases){
+    await weatherFixture({hours:[weatherHour(30)]},async(doc)=>{
+      const panel=doc.querySelector('.wx-alerts');
+      assert.deepEqual(Array.from(panel.querySelectorAll('summary')).map(n=>n.textContent),headlines);
+      if(message)assert.ok(panel.textContent.includes(message),panel.textContent);
+      else assert.ok(!panel.querySelector('a'));
+      if(message!==empty)assert.ok(!panel.textContent.includes(empty));
+      if(message===incomplete||message==='Alert feed unavailable')assert.equal(panel.querySelector('a').href,'https://www.weather.gov/');
+      if(feed?.[0]?.description===null)assert.match(panel.textContent,/Description unavailable/);
+    },feed);
+  }
+});

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script src="/assets/js/site-theme-init.js?v=20261211-polish-2"></script>
+  <script src="/assets/js/site-theme-init.js?v=20261212-international-2"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="stylesheet" href="/assets/vendor/fontawesome/css/all.min.css">
@@ -203,9 +203,9 @@
     #clearHolidayFilters{min-height:44px;max-width:100%;white-space:normal}
     #clearHolidayFilters:focus-visible{outline:2px solid currentColor;outline-offset:3px}
     #clearHolidayFilters[aria-disabled="true"]{opacity:.55;cursor:default}
-    #downloadHolidays{min-height:44px}
-    #downloadHolidays:focus-visible{outline:2px solid currentColor;outline-offset:3px}
-    #downloadHolidays:disabled{opacity:.42;cursor:not-allowed}
+    :is(#downloadHolidays,#downloadHolidaysCsv){min-height:44px}
+    :is(#downloadHolidays,#downloadHolidaysCsv):focus-visible{outline:2px solid currentColor;outline-offset:3px}
+    :is(#downloadHolidays,#downloadHolidaysCsv):disabled{opacity:.42;cursor:not-allowed}
     .views{margin-left:auto;display:flex;gap:.5rem;flex-wrap:wrap}
     .statline{margin-top:.75rem;color:rgba(255, 255, 255, .45);font-size:.8rem;display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
     .dotSep{color:rgba(255, 255, 255, .20)}
@@ -575,8 +575,11 @@
 
 
         <div class="group">
-          <label for="downloadHolidays">Calendar</label>
-          <button id="downloadHolidays" type="button" aria-describedby="calendarExportNote">Download selected .ics</button>
+          <label id="holidayExportLabel">Export filtered events</label>
+          <div role="group" aria-labelledby="holidayExportLabel" style="display:flex;gap:.5rem;flex-wrap:wrap">
+            <button id="downloadHolidays" type="button" aria-describedby="calendarExportNote">Download selected .ics</button>
+            <button id="downloadHolidaysCsv" type="button" aria-describedby="calendarExportNote">Download selected CSV</button>
+          </div>
         </div>
 
         <div class="views">
@@ -597,7 +600,11 @@
         <span>Dates use the exchange calendar; closing times use the named exchange timezone.</span>
       </div>
       <p id="calendarExportNote" style="font-size:.82rem;line-height:1.6;opacity:.72;padding:0 0 12px">
-        Download an all-day calendar snapshot of the events matching your selected filters for that year. Early-close hours are not encoded. Entries do not update automatically; verify official exchange notices.
+        Both formats include the events matching your filters for that year. Use .ics for an all-day calendar snapshot or CSV for a spreadsheet. These snapshots do not update automatically. Confirm early-close hours and closures with official exchange notices.
+      </p>
+      <p id="holidayFilterShare" hidden style="font-size:.82rem;line-height:1.6;padding:0 0 12px">
+        <a id="holidayFilterLink" style="text-decoration:underline">Link to these filters</a>
+        <span>Copy the link to share the year and filters, not a calendar snapshot.</span>
       </p>
       <p id="calendarExportStatus" role="status" aria-live="polite" style="font-size:.82rem;padding-bottom:12px"></p>
     </div>
@@ -709,7 +716,7 @@
 </main>
 
   <script src="/assets/js/exchange-holidays.js?v=20260928-audit"></script>
-  <script src="/assets/js/holiday-calendar-export.js?v=20261206-clean-urls-1"></script>
+  <script src="/assets/js/holiday-calendar-export.js?v=20261212-holiday-csv-1"></script>
   <script>
     /* ----------------------------- Theme sync ----------------------------- */
     const THEME_KEY = "fynx_theme";
@@ -1003,6 +1010,9 @@
     const impactBtn = document.getElementById("impactBtn");
     const clearFilters = document.getElementById("clearHolidayFilters");
     const downloadHolidays = document.getElementById("downloadHolidays");
+    const downloadHolidaysCsv = document.getElementById("downloadHolidaysCsv");
+    const filterShare = document.getElementById("holidayFilterShare");
+    const filteredLink = document.getElementById("holidayFilterLink");
     const calendarExportStatus = document.getElementById("calendarExportStatus");
     const lookupDate = document.getElementById("holidayDateLookup");
     const lookupToday = document.getElementById("holidayDateToday");
@@ -1035,6 +1045,34 @@
 
     const heatYear = document.getElementById("heatYear");
     const heatBody = document.getElementById("heatBody");
+
+    /* ------------------------------ Filter links ------------------------------ */
+    function restoreLinkedFilters(search) {
+      const params = new URLSearchParams(search);
+      const single = key => {
+        const values = params.getAll(key);
+        return values.length === 1 ? values[0] : null;
+      };
+      const readSelect = (key, select, fallback) => {
+        const value = single(key);
+        return Array.from(select.options).some(option => option.value === value) ? value : fallback;
+      };
+      state.year = Number(readSelect("year", yearSel, String(state.year)));
+      state.region = readSelect("region", regionSel, "all");
+      state.market = readSelect("market", marketSel, "all");
+      state.status = readSelect("status", statusSel, "all");
+      state.highImpactOnly = single("impact") === "high";
+    }
+
+    function renderFilterLink() {
+      const params = new URLSearchParams({ year: String(state.year) });
+      for (const key of ["region", "market", "status"]) {
+        if (state[key] !== "all") params.set(key, state[key]);
+      }
+      if (state.highImpactOnly) params.set("impact", "high");
+      filteredLink.href = "/tools/market-holidays?" + params;
+      filterShare.hidden = false;
+    }
 
     /* ------------------------------ Filtering ------------------------------ */
     function filtered(year = state.year) {
@@ -1265,10 +1303,12 @@
 
     function render() {
       const items = filtered();
+      renderFilterLink();
       clearFilters.setAttribute("aria-disabled", String(!hasMarketFilters()));
       countEl.textContent = String(items.length);
       calendarExportStatus.textContent = '';
       downloadHolidays.disabled = items.length === 0;
+      downloadHolidaysCsv.disabled = items.length === 0;
       downloadHolidays.title = items.length ? 'Download ' + items.length + ' selected calendar events' : 'No matching calendar events';
       yearTxt.textContent = String(state.year);
       document.getElementById('coverageStatus').textContent = 'Published coverage for '+state.year+': '+Object.entries(window.FynxHolidayCoverage).map(([exchange,range])=>{
@@ -1319,6 +1359,14 @@
         calendarExportStatus.textContent = 'Calendar download could not start. Please try another browser or save the dates manually.';
       }
     });
+    downloadHolidaysCsv.addEventListener("click", () => {
+      try {
+        const result = window.FynxHolidayCalendarExport.download(filtered(), state.year, 'csv');
+        calendarExportStatus.textContent = result.count + ' events downloaded to ' + result.name + '. This spreadsheet snapshot will not update automatically.';
+      } catch (error) {
+        calendarExportStatus.textContent = 'CSV download could not start. Please try another browser or copy the dates manually.';
+      }
+    });
     function moveMonth(offset) {
       const next = state.month + offset;
       if (next < 0 || next > 11) return;
@@ -1340,6 +1388,7 @@
 
     /* ------------------------------ Init ------------------------------ */
     function init() {
+      restoreLinkedFilters(window.location.search);
       regionSel.value = state.region;
       marketSel.value = state.market;
       statusSel.value = state.status;

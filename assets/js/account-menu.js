@@ -110,6 +110,18 @@ html[data-theme=dark] .fx-acct-menu,body.dark-mode .fx-acct-menu{background:#111
     });
     foot.append(help, out); menu.append(foot, error);
   }
+  // Reuse the account links, membership and sign-out handler inside the phone
+  // disclosure, regardless of which of the two scripts finishes loading first.
+  function phoneAccount() {
+    const panel = document.getElementById('phone-settings');
+    if (!panel) return;
+    const member = window.FynxIdentity;
+    panel.parentElement.hidden = !member?.uid;
+    if (member?.uid) build(panel, member);
+    else panel.replaceChildren();
+  }
+  document.addEventListener('fynx:phone-navigation', phoneAccount);
+
   function mount(host) {
     if (host.dataset.fxAcct) return; host.dataset.fxAcct = '1'; style();
     const wrap = el('span', 'fx-acct'), btn = el('button', 'fx-acct-btn'), menu = el('nav', 'fx-acct-menu');
@@ -133,6 +145,7 @@ html[data-theme=dark] .fx-acct-menu,body.dark-mode .fx-acct-menu{background:#111
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { close(); btn.focus(); } });
     const paint = () => { const v = id(); paintAvatar(btn, v); btn.title = v.uid ? (v.displayName || v.email || 'Your account') : 'Sign in'; if (!v.uid) { btn.textContent = ''; btn.append(svgUser()); } };
     window.addEventListener('fynx:identity', paint); paint();
+    window.addEventListener('fynx:identity', phoneAccount); phoneAccount();
     // Older page scripts may still write initials into #avatarInitials; keep the real button in place.
     new MutationObserver(() => { if (!wrap.contains(btn)) { wrap.replaceChildren(btn); paint(); } }).observe(wrap, {childList: true});
   }

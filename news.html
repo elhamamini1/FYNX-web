@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script src="/assets/js/site-theme-init.js?v=20261211-polish-2"></script>
+<script src="/assets/js/coverage.js" defer></script>
+
+  <script src="/assets/js/site-theme-init.js?v=20261212-international-2"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -26,7 +28,7 @@
 <!-- newsroom-foundation:end -->
 <script src="/assets/js/market-intelligence-data.js?v=20261211-polish-1" defer></script>
 <script src="/assets/js/news-membership.js?v=20261206-clean-urls-1" defer></script>
-<link rel="stylesheet" href="/assets/css/fynx-tv.css?v=20261204-tv-1"><script src="/assets/js/fynx-tv.js?v=20261211-polish-1" defer></script><script src="/assets/js/news-intelligence.js?v=20261211-polish-1" defer></script>
+<link rel="stylesheet" href="/assets/css/fynx-tv.css?v=20261204-tv-1"><script src="/assets/js/fynx-tv.js?v=20261212-international-1" defer></script><script src="/assets/js/news-intelligence.js?v=20261211-polish-1" defer></script>
 <script src="/assets/js/cb-monitor.js?v=20261206-clean-urls-1" defer></script>
 
 <!-- discovery-assets:start --><link rel="stylesheet" href="/assets/discovery.css?v=20261211-polish-2"><script src="/assets/js/discovery.js?v=20261208-discovery-index-1" defer></script><!-- discovery-assets:end -->
@@ -35,9 +37,9 @@
 <link rel="stylesheet" href="/assets/css/terminal-shell.css?v=20261028">
 <link rel="stylesheet" href="/assets/css/terminal-workspace.css?v=20261028">
 <script src="/assets/js/news-preferences.js?v=20261210-account-home-trader-1" defer></script>
-<link rel="stylesheet" href="/assets/css/terminal-header.css?v=20261211-desks-2">
+<link rel="stylesheet" href="/assets/css/terminal-header.css?v=20261211-reader-1">
 <script src="/assets/js/terminal-market-data.js?v=20261211-polish-1" defer></script>
-<script src="/assets/js/terminal-header.js?v=20261211-desks-1" defer></script>
+<script src="/assets/js/terminal-header.js?v=20261211-reader-1" defer></script>
 <script src="/assets/js/terminal-market-ui.js?v=20261211-polish-1" defer></script>
 <link rel="stylesheet" href="/assets/css/terminal-pages.css?v=20261211-polish-1">
 <script src="/assets/js/terminal-pages.js?v=20261211-polish-1" defer></script>
@@ -101,6 +103,7 @@
 
       <section class="content-area news-wrap fn-news-page">
 <!-- discovery-crumb:start --><div class="resource-wayfinding"><nav aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/explore?category=News%20%26%20events">News &amp; events</a></nav><div><a href="/explore">Find a resource</a><button type="button" data-save-resource>Save resource</button></div></div><!-- discovery-crumb:end -->
+<div data-live-pulse></div>
 <form class="ns-entry" role="search" action="/news/search" method="get"><b>Search the news</b><label class="ns-sr" for="ns-entry-q">Search news about any person or company</label><input id="ns-entry-q" name="q" type="search" placeholder="Any person or company — try Elon Musk or Nvidia" autocomplete="off" maxlength="80" enterkeyhint="search"><button type="submit">Search</button></form>
 <div class="news-mode-toggle" role="tablist" aria-label="News modules">
           <button class="news-mode-btn active" type="button" role="tab" id="news-tab-feed" aria-controls="news-panel-feed" aria-selected="true" tabindex="0" data-news-tab="feed">News Feed</button>
@@ -117,7 +120,7 @@
     <div><p class="fn-kicker">FYNX INTELLIGENCE <span>Free to explore</span></p><h2>A wider view.<br>A clearer next move.</h2><p class="fn-intro">Follow the story, check the original source, and build your own perspective.</p></div>
     <div class="fn-heading-note"><span class="fn-status-dot"></span><span>Headlines. Policy. Perspective.<small>Original sources, clearly attributed.</small></span></div>
   </header>
-  <nav class="fn-jump" aria-label="Inside News"><a href="#headlines">Headlines</a><a href="/news/your-news">Your News</a><a href="#watch-listen">Watch &amp; listen</a><a href="#official-sources">Official sources</a><div class="fn-jump-tools"><a href="/news/heatmap">Heat Map ↗</a><a href="/news/sentiment">Sentiment ↗</a><a href="/news/challenges">Challenges ↗</a></div></nav>
+  <nav class="fn-jump" aria-label="Inside News"><a href="#headlines">Headlines</a><a href="/news/your-news">Your News</a><a href="#watch-listen">Watch &amp; listen</a><a href="/audio">Audio</a><a href="#official-sources">Official sources</a><div class="fn-jump-tools"><a href="/news/heatmap">Heat Map ↗</a><a href="/news/sentiment">Sentiment ↗</a><a href="/news/challenges">Challenges ↗</a></div></nav>
   <section id="headlines" class="fn-section" aria-labelledby="fn-headline-title">
     <div class="fn-section-heading"><div><p class="fn-kicker">THE MARKET BRIEFING</p><h2 id="fn-headline-title">What’s moving the conversation.</h2></div><button type="button" class="fn-refresh" data-news-refresh aria-label="Refresh headlines">↻ <span>Refresh</span></button></div>
     <div class="fn-filter-bar"><div class="fn-categories" role="group" aria-label="Headline category"><button type="button" data-news-category="all" aria-pressed="true">All markets</button><button type="button" data-news-category="forex" aria-pressed="false">Forex</button><button type="button" data-news-category="crypto" aria-pressed="false">Crypto</button><button type="button" data-news-category="stocks" aria-pressed="false">Stocks</button><button type="button" data-news-category="macro" aria-pressed="false">Macro</button><button type="button" data-news-category="commodities" aria-pressed="false">Commodities</button><button type="button" data-news-category="world" aria-pressed="false">World</button></div><label class="fn-search"><span aria-hidden="true">⌕</span><input type="search" data-news-search placeholder="Search this briefing" aria-label="Search headlines"></label></div>

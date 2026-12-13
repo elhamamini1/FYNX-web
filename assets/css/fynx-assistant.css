@@ -25,8 +25,8 @@ html[data-theme=dark] .fa-root,body.dark-mode .fa-root{--fa-bg:#101613;--fa-ink:
 .fa-typing{display:flex;gap:4px;padding:12px}.fa-typing i{width:7px;height:7px;border-radius:50%;background:var(--fa-muted);animation:fa-dot 1s infinite}.fa-typing i:nth-child(2){animation-delay:.15s}.fa-typing i:nth-child(3){animation-delay:.3s}
 @keyframes fa-dot{0%,80%,100%{opacity:.25}40%{opacity:1}}
 .fa-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--fa-line)}
-.fa-form input{flex:1 1 auto;min-width:0;min-height:44px;padding:0 14px;border:1px solid var(--fa-line);border-radius:999px;background:transparent;color:var(--fa-ink);font:14px Inter,Arial,sans-serif}
-.fa-form input:focus{outline:2px solid var(--fa-accent);outline-offset:1px}
+.fa-form textarea{flex:1 1 auto;min-width:0;min-height:44px;padding:0 14px;border:1px solid var(--fa-line);border-radius:999px;background:transparent;color:var(--fa-ink);font:14px Inter,Arial,sans-serif}
+.fa-form textarea:focus{outline:2px solid var(--fa-accent);outline-offset:1px}
 .fa-form button{flex:0 0 44px;height:44px;border:0;border-radius:50%;background:#174c3b;color:#fff;font:700 18px Inter,Arial,sans-serif;cursor:pointer}
 .fa-foot{margin:0;padding:0 14px 10px;font-size:10px;color:var(--fa-muted);text-align:center}
 .fa-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -40,7 +40,7 @@ html[data-theme=dark] .fa-root,body.dark-mode .fa-root{--fa-bg:#101613;--fa-ink:
 .fa-root .fa-copy{min-height:28px;padding:0 10px;border:1px solid var(--fa-line)!important;border-radius:999px!important;background:transparent!important;color:var(--fa-ink)!important;font:600 11px Inter,Arial,sans-serif;cursor:pointer;box-shadow:none!important}
 .fa-typing span{margin-left:6px;font-size:12px;color:var(--fa-muted);align-self:center}
 /* Keep the chat's own shapes when a page styles every input and button. */
-.fa-root .fa-form input{border-radius:999px!important;box-shadow:none!important;background:transparent!important;color:var(--fa-ink)!important;height:44px}
+.fa-root .fa-form textarea{border-radius:999px!important;box-shadow:none!important;background:transparent!important;color:var(--fa-ink)!important;height:44px}
 .fa-root .fa-form button{display:grid;place-items:center;padding:0;border-radius:50%!important;background:#174c3b!important;color:#fff!important;box-shadow:none!important}
 .fa-root .fa-chips button{border-radius:999px!important;box-shadow:none!important}
 .fa-root:not(.is-open){bottom:var(--fa-lift,20px);transition:bottom .2s ease}
@@ -48,3 +48,78 @@ html[data-theme=dark] .fa-root,body.dark-mode .fa-root{--fa-bg:#101613;--fa-ink:
 @media print{.fa-root{display:none}}
 /* Site-wide button decorations (icons drawn with ::before) must not leak into the chat controls. */
 .fa-root button::before,.fa-root button::after{content:none!important;display:none!important}
+
+/* The conversation scrolls independently of the page and its composer. */
+.fa-root .fa-panel {
+  position: static; inset: auto; margin: 0; padding: 0; box-sizing: border-box;
+  width: min(440px, calc(100vw - 36px)); max-width: none; max-height: none;
+  height: min(590px, calc(100dvh - 40px)); color: var(--fa-ink); text-align: start;
+}
+.fa-panel:not([open]), .fa-root .fa-panel[hidden] {display:none}
+.fa-panel .fa-head, .fa-panel .fa-form, .fa-panel .fa-foot {flex:0 0 auto}
+.fa-root .fa-head-actions button {width:44px;height:44px}
+.fa-root .fa-body {min-height:0;overscroll-behavior:contain;overflow-wrap:anywhere}
+.fa-welcome {margin:0; padding:12px 6px}
+.fa-root .fa-welcome h2 {font:700 clamp(23px,4vw,30px)/1.16 Inter,Arial,sans-serif;letter-spacing:-.035em;color:var(--fa-ink);margin:0 0 18px;max-width:16ch}
+.fa-welcome .fa-chips {display:grid;gap:8px}
+.fa-root .fa-welcome button {padding:10px 15px;text-align:start;background:var(--fa-bg);color:var(--fa-ink);border:1px solid var(--fa-line);border-radius:10px!important}
+.fa-root .fa-chips button {min-height:44px}
+.fa-root .fa-form textarea {font-size:16px}
+.fa-root .fa-form button:disabled {opacity:.46;cursor:default}
+.fa-root .fa-copy {min-height:36px}
+.fa-root .fa-head small {font-size:12px}
+.fa-root .fa-msg {font-size:14px}
+.fa-root .fa-msg p {color:inherit}
+.fa-root .fa-foot {font-size:11px;color:var(--fa-muted)}
+@media (prefers-reduced-motion:reduce) {
+  .fa-root:not(.is-open) {transition:none}
+  .fa-typing i {animation:none}
+}
+
+/* A modal occupies the visual viewport. Its opaque backdrop covers the
+   remainder of the layout viewport during Safari keyboard transitions. */
+html.fa-locked {overflow:hidden!important;overscroll-behavior:none}
+html.fa-locked body {position:fixed!important;inset:var(--fa-offset) 0 auto!important;width:100%!important;overflow:hidden!important}
+.fa-root .fa-panel::backdrop {background:#101613;opacity:1}
+html:not([data-theme=dark]) body:not(.dark-mode) .fa-panel::backdrop {background:#fff}
+.fa-root .fa-panel[data-modal] {
+  position:fixed;inset:var(--fa-visible-top,0px) auto auto var(--fa-visible-left,0px);
+  width:var(--fa-visible-width,100vw);height:var(--fa-visible-height,100dvh);
+  border:0;border-radius:0;box-shadow:none;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.fa-root .fa-head {padding:9px 14px}
+.fa-root .fa-head strong {font-size:17px;line-height:1.2}
+.fa-root .fa-welcome {padding:6px 2px}
+.fa-root .fa-welcome h2 {font-size:23px;max-width:20ch}
+.fa-root .fa-welcome button {font-size:15px;line-height:1.4;white-space:normal;min-height:50px;border-radius:7px!important}
+.fa-root .fa-body > * {flex:none;min-width:0}
+.fa-root .fa-msg {font-size:15px}
+.fa-root .fa-you {white-space:pre-wrap}
+.fa-root .fa-form {align-items:flex-end;padding:10px}
+.fa-root .fa-form textarea#fa-input {
+  padding:10px 13px;max-height:min(144px,calc(var(--fa-visible-height,100dvh)*.23));
+  box-sizing:border-box;resize:none;line-height:22px;overflow-y:auto;border-radius:20px!important;
+  font-family:inherit;font-size:16px;width:0;flex:1 1 auto;margin:0
+}
+.fa-root .fa-form button {width:44px;min-width:44px}
+.fa-root .fa-short .fa-head {padding-block:2px}
+.fa-root .fa-short .fa-head small,.fa-root .fa-short .fa-foot {display:none}
+.fa-root .fa-short .fa-form {padding-block:5px}
+.fa-root .fa-short .fa-body {padding-block:8px}
+.fa-root .fr-event .fr-when {white-space:normal;min-width:0}
+.fa-root .fr-row {overflow-wrap:anywhere}
+.fa-root :focus-visible {outline:2px solid var(--fa-accent);outline-offset:2px}
+.fa-root .fa-head :focus-visible {outline-color:white}
+.fa-root.fa-docked .fa-launch,body:has(dialog[open]:not(.fa-panel)) .fa-launch {display:none}
+#fynx-footer .ff-head {display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;padding-block:10px}
+#fynx-footer .ff-head .ff-brand {min-height:54px!important}
+#fynx-footer .ff-ask {display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 14px;border:1px solid #57736a;background:transparent;color:#fff;font:650 14px system-ui;cursor:pointer;border-radius:6px}
+@media(max-width:560px) {
+  #fynx-footer .ff-head .ff-brand span {display:none}
+  .fa-root .fa-launch {min-height:44px;padding:0 14px;font-size:13px}
+  .fa-root:not(.is-open) {bottom:var(--fa-lift,calc(12px + env(safe-area-inset-bottom)))}
+}
+.fa-root .fr-quote .fr-name,.fa-root .fr-quote .fr-name small {white-space:normal;overflow:visible}
+.fa-root .fr-quote {flex-wrap:wrap}
+.fa-root .fa-form {margin:0}

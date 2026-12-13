@@ -84,3 +84,51 @@ img{-webkit-user-drag:none}
 
 /* News refreshes itself every 5 minutes (assets/js/auto-refresh.js): no manual Refresh controls on news sections. */
 #homeBriefingRefresh,[data-news-refresh],[data-newsroom-refresh],[data-release-refresh],[data-your-refresh],[data-reader-refresh],#refreshNewsBtn,#landingNewsRefresh{display:none!important}
+
+/* Shared publishing directory. Override the page-local footer and nav skins. */
+html body footer#fynx-footer {
+  display:block; grid-column:1/-1; position:relative; inset:auto; width:100%; min-width:0; max-width:none;
+  margin:32px 0 0!important; padding:0!important; border:0; border-top:1px solid #343835;
+  background:#111513!important; color:#f6f8f7!important; font:400 1rem/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  text-align:start; letter-spacing:normal; text-transform:none; box-sizing:border-box;
+}
+#fynx-footer * {box-sizing:border-box}
+#fynx-footer .ff-wrap {width:100%; max-width:1360px; margin-inline:auto; padding:0 max(20px,4vw,env(safe-area-inset-right)) calc(22px + env(safe-area-inset-bottom)) max(20px,4vw,env(safe-area-inset-left))}
+#fynx-footer .ff-wrap a {
+  display:flex!important; align-items:center; justify-content:flex-start; width:fit-content; max-width:100%; min-width:0;
+  min-height:36px!important; padding:5px 0!important; margin:0!important; border:none; border-radius:0; background:none;
+  font:500 .925rem/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif!important; color:#eff3f0!important;
+  white-space:normal; overflow-wrap:anywhere; text-decoration:none!important; text-align:start; letter-spacing:0; text-transform:none;
+}
+#fynx-footer .ff-wrap a:hover,#fynx-footer .ff-wrap a:focus-visible {color:#a0e7ca!important;text-decoration:underline!important;text-underline-offset:4px}
+#fynx-footer a:focus-visible {outline:2px solid #a0e7ca; outline-offset:2px}
+#fynx-footer .ff-wrap .ff-brand {gap:9px;min-height:84px!important; font:800 2rem/1 Arial,sans-serif!important;letter-spacing:-.065em}
+#fynx-footer .ff-brand img {width:36px;height:36px;border-radius:8px}
+#fynx-footer .ff-brand span {font:500 .76rem/1.35 ui-monospace,monospace;letter-spacing:.065em;text-transform:uppercase;color:#bbc6c0; border-left:1px solid #53605a; padding-left:12px;margin-left:4px}
+#fynx-footer nav.ff-nav {position:static;display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:24px 18px;inset:auto; width:100%;padding:26px 0!important; margin:0!important; background:none; border-block:1px solid #38413c;overflow:visible}
+#fynx-footer .ff-group {display:block;min-width:0}
+#fynx-footer .ff-group h2 {color:#9cd8bc!important; font:650 .77rem/1.4 -apple-system,BlinkMacSystemFont,Arial,sans-serif; text-transform:uppercase;letter-spacing:.055em;margin:0 0 10px;padding:0;border:0;overflow-wrap:anywhere}
+#fynx-footer .ff-more, #fynx-footer .fynx-legal nav {display:flex!important;flex-wrap:wrap;justify-content:flex-start;gap:2px 22px;position:static!important; padding:0!important; background:none!important; margin:0!important; border:none;width:100%}
+#fynx-footer .ff-more {padding:16px 0!important;border-bottom:1px solid #38413c}
+#fynx-footer .fynx-legal {padding:24px 0 0; margin:0; max-width:none; border:none; text-align:start;color:#c0cbc5;font:400 .84rem/1.62 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+#fynx-footer .fynx-legal p {font:inherit;color:#c0cbc5!important;max-width:98ch;opacity:1;margin:0 0 12px;padding:0;overflow-wrap:anywhere;text-align:start}
+#fynx-footer .fynx-legal strong {color:#fff!important}
+#fynx-footer .fynx-legal nav {margin-bottom:12px!important}
+#fynx-footer .fynx-legal p a,#fynx-footer .ff-more a,#fynx-footer .fynx-legal nav a {font-size:.85rem!important}
+#fynx-footer .fynx-legal p a {display:inline-flex!important;color:#9cd8bc!important}
+#fynx-footer .copyright {padding:16px 0 0;margin:0;border-top:1px solid #38413c;color:#c0cbc5;font-size:.81rem;text-align:start}
+@media(max-width:1060px){#fynx-footer nav.ff-nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px),(pointer:coarse){#fynx-footer .ff-wrap a {min-height:44px!important}}
+@media(max-width:700px){
+ #fynx-footer nav.ff-nav {grid-template-columns:repeat(2,minmax(0,1fr));gap:0;padding:0!important}
+ #fynx-footer .ff-group {padding:20px 0 14px}
+ #fynx-footer .ff-group:nth-child(odd){padding-inline-end:14px}
+ #fynx-footer .ff-group:nth-child(even){padding-inline-start:16px;border-inline-start:1px solid #38413c}
+ #fynx-footer .ff-group:nth-child(n+3){border-top:1px solid #38413c}
+ #fynx-footer .ff-wrap .ff-brand {min-height:74px!important}
+}
+@media(max-width:21em){
+ #fynx-footer nav.ff-nav {grid-template-columns:minmax(0,1fr)}
+ #fynx-footer nav.ff-nav .ff-group {padding-inline:0;border-inline:0}
+ #fynx-footer .ff-group+.ff-group {border-top:1px solid #38413c}
+}

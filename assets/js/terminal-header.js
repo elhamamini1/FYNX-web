@@ -5,6 +5,31 @@
 (function () {
   'use strict';
 
+  // iPadOS, Android and narrow browser windows retain the original masthead.
+  // Load both assets together. Keep the original navigation if either fails.
+  function phoneNavigation() {
+    if (!/\biPhone\b/i.test(navigator.userAgent) || window.self !== window.top ||
+        !window.HTMLDialogElement?.prototype.showModal) return;
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = '/assets/css/iphone-navigation.css?v=20261212-phone-1';
+    const styled = new Promise((resolve, reject) => {
+      css.onload = resolve;
+      css.onerror = reject;
+    });
+    document.head.append(css);
+    return Promise.all([import('/assets/js/iphone-navigation.js?v=20261212-world-1'), styled])
+      .then(([navigation]) => navigation).catch(() => null);
+  }
+  const phone = phoneNavigation();
+  const publicSite = !/^\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?(?:pro|terminal|funded)(?:[./-]|$)/i.test(location.pathname);
+  if (publicSite) {
+    const style = document.createElement('link');
+    style.rel = 'stylesheet';
+    style.href = '/assets/css/public-menu.css';
+    document.head.append(style);
+  }
+
   let clockInterval;
   let quickAddTimer;
   let quickAddAttempts = 0;
@@ -105,6 +130,7 @@
     if (!navigation || body.querySelector('[data-terminal-ticker]')) return;
     const ticker = element('div', 'terminal-ticker-host');
     ticker.dataset.terminalTicker = '';
+    ticker.tabIndex = -1;
     ticker.setAttribute('role', 'region');
     ticker.setAttribute('aria-label', 'Market snapshot');
     navigation.after(ticker);
@@ -112,6 +138,7 @@
 
   /* FYNX brand mark (same mark as the FYNX app icon and FYNX Wallet), shown beside the FYNX wordmark. */
   function brandMark(brand) {
+    if (publicSite) return;
     if (!brand || brand.querySelector('.terminal-brand-mark')) return;
     const mark = document.createElement('span');
     mark.className = 'terminal-brand-mark';
@@ -164,10 +191,26 @@
     [['Businessweek','/businessweek','terminal-topic-bw'],['Opinion','/opinion','terminal-topic-opinion'],['Video','/video','terminal-topic-video']].forEach(function(item){const a=link(item[0],item[1],item[2]);if(location.pathname.replace(/\.html$/,'')===item[1])a.setAttribute('aria-current','page');inner.append(a);});
     const more=element('details','terminal-topic-more');more.append(element('summary','','More'));
     const menu=element('div','terminal-topic-menu');
-    window.FynxEdition.sections.slice(6).forEach(section=>menu.append(link(section.label,section.href)));
-    menu.append(link('Watch & listen','/news#watch-listen'),link('Official sources','/news#official-sources'));more.append(menu);inner.append(more);nav.append(inner);original.before(nav);
-    // Phones: the section row scrolls sideways, so the More menu is placed under its button in the viewport.
-    more.addEventListener('toggle',function(){if(!more.open||!window.matchMedia('(max-width:600px)').matches){menu.style.top='';return;}const r=more.querySelector('summary').getBoundingClientRect();menu.style.top=Math.round(r.bottom)+'px';});
+    const groups = [
+      ['Coverage', [...window.FynxEdition.sections.slice(6).map(s => [s.label, s.href]), ['Opinion', '/opinion'], ['Businessweek', '/businessweek']]],
+      ['Watch & listen', [['Video', '/video'], ['Audio & podcasts', '/audio'], ['Watch & listen', '/news#watch-listen'], ['Official sources', '/news#official-sources']]],
+      ['Your workspace', [['Your News', '/news/your-news'], ['Research desk', '/tools/research-desk'], ['Economic calendar', '/calendar'], ['Trading journal', '/journal']]]
+    ];
+    for (const [title, entries] of groups) {
+      const group = element('div', 'terminal-topic-group');
+      group.append(element('strong', '', title));
+      for (const [label, href] of entries) group.append(link(label, href));
+      menu.append(group);
+    }
+    more.append(menu);inner.append(more);nav.append(inner);original.before(nav);
+    function positionMenu() {
+      if (!more.open || !window.matchMedia('(max-width:600px)').matches) { menu.style.top=''; return; }
+      const bottom = more.querySelector('summary').getBoundingClientRect().bottom;
+      menu.style.top = Math.round(bottom) + 'px';
+      menu.style.setProperty('--topic-menu-room', Math.max(44, window.innerHeight - bottom - 12) + 'px');
+    }
+    more.addEventListener('toggle', positionMenu);
+    window.addEventListener('resize', positionMenu, {passive:true});
     window.addEventListener('scroll',function(){if(more.open&&window.matchMedia('(max-width:600px)').matches)more.open=false;},{passive:true});
     document.addEventListener('click',function(e){if(more.open&&!more.contains(e.target))more.open=false;});
     // Escape dismisses the expanded news sections without leaving focus inside
@@ -180,6 +223,38 @@
       more.querySelector('summary').focus();
     });
   }
+
+  // Only warm public navigation documents after intent. Browsers keep normal link
+  // handling, history, form submissions and account pages under their own control.
+  function warmNavigation() {
+    const connection = navigator.connection;
+    if (window.matchMedia?.('(prefers-reduced-data: reduce)').matches || connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType || '')) return;
+    const destinations = new Set(['/home', '/news', '/video', '/opinion', '/businessweek', '/learn', '/calendar', '/calculator', '/explore', '/intelligence/', '/tools/research-desk',
+      ...(window.FynxEdition?.sections || []).map(section => section.href)]);
+    const warmed = new Set();
+    let timer, candidate;
+    const cancel = () => { clearTimeout(timer); candidate = null; };
+    function intent(event) {
+      const a = event.target.closest?.('.terminal-topic-nav a, .terminal-navigation a, .nav-menu a');
+      if (!a || a === candidate) return;
+      cancel();
+      if (warmed.size >= 3 || a.origin !== location.origin || a.search || a.hash || a.pathname === location.pathname || !destinations.has(a.pathname) || warmed.has(a.href)) return;
+      candidate = a;
+      timer = setTimeout(() => {
+        if (document.hidden) return;
+        const hint = document.createElement('link');
+        hint.rel = 'prefetch'; hint.href = a.href; hint.as = 'document';
+        document.head.append(hint); warmed.add(a.href); candidate = null;
+      }, event.type === 'pointerdown' ? 0 : 90);
+    }
+    document.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') intent(e); }, {passive:true});
+    document.addEventListener('pointerout', e => { if (candidate && !candidate.contains(e.relatedTarget)) cancel(); }, {passive:true});
+    document.addEventListener('pointerdown', e => { if (e.isPrimary && e.button === 0) intent(e); }, {passive:true});
+    document.addEventListener('focusin', intent);
+    document.addEventListener('focusout', () => { if (candidate) cancel(); });
+  }
+
+  warmNavigation();
 
   function updateClock() {
     if (document.hidden) return;
@@ -218,6 +293,8 @@
     const right = topBar.querySelector('.top-bar-right');
     if (!logo || !right) return false;
 
+    // The translated title can change before the asynchronous bell module loads.
+    if (phone) right.querySelector('a[href="/notifications"]')?.classList.add('terminal-account-bell');
     const utility = utilityBar(topBar.querySelector('#dateChip'));
     body.querySelector('.dashboard-container').before(utility.bar);
     const api = right.querySelector('a[href="/api/"]');
@@ -278,7 +355,7 @@
     import('/assets/js/account-identity.js?v=20261206-clean-urls-1').catch(function () {});
     if (!document.querySelector('script[data-fx-account-menu]')) {
       const menu = document.createElement('script');
-      menu.src = '/assets/js/account-menu.js?v=20261206-clean-urls-1';
+      menu.src = '/assets/js/account-menu.js?v=20261212-phone-1';
       menu.defer = true;
       menu.dataset.fxAccountMenu = '1';
       document.head.append(menu);
@@ -337,6 +414,11 @@
           }
         });
         quickActions.prepend(yourNews(), quickAdd());
+        // The entrance page normally has no notification bell or account shortcuts.
+        if (phone) {
+          const account = accountActions();
+          if (account) quickActions.append(account);
+        }
       }
       const refreshMenuPosition = function () {
         document.documentElement.style.setProperty('--header-h', header.getBoundingClientRect().height + 'px');
@@ -395,7 +477,7 @@
     const isSettingsPage = location.pathname === '/profile' || location.pathname === '/notifications';
     if (!isSettingsPage && !document.body.dataset.fynxBellMounted) {
       document.body.dataset.fynxBellMounted = '1';
-      import('/assets/js/account-ui.js?v=20261210-account-home-trader-1').then(function (m) {
+      import('/assets/js/account-ui.js?v=20261212-phone-1').then(function (m) {
         if (m.mountNotificationBell) m.mountNotificationBell();
       }).catch(function (err) {
         console.warn('[FYNX] notification dropdown unavailable', err && err.message);
@@ -411,6 +493,9 @@
     }
 
     document.dispatchEvent(new CustomEvent('fynx:terminal-header', { bubbles: true }));
+    if (publicSite) import('/assets/js/public-menu.js').then(menu => menu.mount()).catch(() => {});
+    phone?.then(navigation => navigation?.mount({ element, link, brandMark, workspaceNav }))
+      .finally(()=>document.documentElement.classList.remove('phone-boot'));
   }
 
   // Deferred scripts execute while readyState is "interactive", before

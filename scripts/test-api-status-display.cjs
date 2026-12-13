@@ -59,6 +59,11 @@ async function render(shallow, deep) {
     className: field('#status-banner').className,
     components: field('#components').innerHTML,
     incidents: field('#incidents').innerHTML,
+    bars: field('#bars').innerHTML,
+    barsSummary: field('#bars-summary').textContent,
+    up30: field('#up30').textContent,
+    up90: field('#up90').textContent,
+    target: field('#target').textContent,
     p50: field('#p50').textContent,
     p95: field('#p95').textContent,
   };
@@ -248,4 +253,136 @@ test('conflicting healthy records remain unverified rather than all-operational'
   assert.match(page.banner, /gateway or product checks are missing/);
   assert.match(page.className, /status-stale/);
   assert.doesNotMatch(page.components, /Duplicate health/);
+});
+
+
+test('unavailable deep history is not described as incident-free', async () => {
+  for (const deep of [undefined, null, {}]) {
+    const page = await render(gateway(), deep);
+    assert.match(page.incidents, /Some incident history is unavailable/);
+    assert.doesNotMatch(page.incidents, /No incidents recorded/);
+    assert.match(page.components, /API health self-check/);
+  }
+});
+
+test('missing incident arrays are distinguished from empty arrays', async () => {
+  for (const side of ['gateway', 'products']) {
+    const s = gateway(), d = products();
+    delete (side === 'gateway' ? s : d).incidents;
+    const page = await render(s, d);
+    assert.match(page.incidents, /Some incident history is unavailable/);
+    assert.doesNotMatch(page.incidents, /No incidents recorded/);
+    assert.match(page.banner, /All systems operational/);
+  }
+});
+
+test('available incident records remain visible alongside incomplete history', async () => {
+  for (const side of ['gateway', 'products']) {
+    const s = gateway(), d = products();
+    const present = side === 'gateway' ? s : d;
+    delete (side === 'gateway' ? d : s).incidents;
+    present.incidents = [{ started_at: minutesAgo(30), summary: 'Recorded outage', issue: 42 }];
+    const page = await render(s, d);
+    assert.match(page.incidents, /Recorded outage/);
+    assert.match(page.incidents, /Some incident history is unavailable/);
+    assert.match(page.incidents, /Ongoing/);
+    assert.doesNotMatch(page.incidents, /No incidents recorded/);
+  }
+});
+
+test('two verified empty incident arrays retain the normal empty state', async () => {
+  const page = await render(gateway(), products());
+  assert.match(page.incidents, /No incidents recorded/);
+  assert.doesNotMatch(page.incidents, /history is unavailable/);
+});
+
+test('daily chart distinguishes successful, failed and unverified days without color alone', async () => {
+  const s = gateway();
+  s.daily = [
+    { date: hoursAgo(48).slice(0,10), checks: 4, ok: 4 },
+    { date: hoursAgo(24).slice(0,10), checks: 4, ok: 0 },
+    { date: new Date().toISOString().slice(0,10), checks: 0, ok: 0 },
+    { date: hoursAgo(24 * 91).slice(0,10), checks: 4, ok: 4 },
+  ];
+  const page = await render(s, products());
+  assert.equal((page.bars.match(/<span /g) || []).length, 90);
+  assert.equal((page.bars.match(/class="ok"/g) || []).length, 1);
+  assert.equal((page.bars.match(/class="warn"/g) || []).length, 1);
+  assert.equal((page.bars.match(/class="none"/g) || []).length, 88);
+  assert.match(page.bars, /4\/4 checks passed/);
+  assert.match(page.bars, /0\/4 checks passed/);
+  assert.doesNotMatch(page.bars, /0\/0 checks passed/);
+  assert.equal(page.barsSummary, 'Days: 1 all checks passed · 1 with failed checks · 88 without verified data.');
+  assert.match(html, /id="bars" role="img"[^>]*aria-describedby="bars-summary"/);
+});
+
+test('malformed count pairs do not fabricate successful or failed checks', async () => {
+  const s = gateway();
+  const invalid = [[0,0],[-1,0],[4,5],[4,-1],[2.5,2],[4,1.5],['4','4'],[null,null],[4,undefined]];
+  s.daily = invalid.map(([checks,ok],i) => ({date:hoursAgo(24*(i+1)).slice(0,10),checks,ok}));
+  const page = await render(s, products());
+  assert.equal((page.bars.match(/class="none"/g) || []).length, 90);
+  assert.doesNotMatch(page.bars, /class="(?:ok|warn)"/);
+  assert.equal(page.barsSummary, 'Days: 0 all checks passed · 0 with failed checks · 90 without verified data.');
+  assert.match(page.banner, /All systems operational/);
+});
+
+test('daily chart summary clears on unavailable snapshot', async () => {
+  const page = await render(null, null);
+  assert.equal(page.bars, '');
+  assert.equal(page.barsSummary, 'Daily availability unavailable.');
+});
+
+test('invalid uptime and target values do not display impossible percentages', async () => {
+  for (const value of [-1, 101, '99', {}, null]) {
+    const s = gateway();
+    s.uptime_30d = value;
+    s.uptime_90d = value;
+    s.target_uptime_percent = value;
+    const page = await render(s, products());
+    assert.equal(page.up30, '–');
+    assert.equal(page.up90, '–');
+    assert.equal(page.target, '99.5%');
+    assert.match(page.banner, /All systems operational/);
+  }
+});
+
+test('invalid latency values are unavailable, not rendered as measurements', async () => {
+  for (const value of [-1, '123', {}, null]) {
+    const s = gateway();
+    s.components.health.latency_ms = value;
+    s.daily = [{ date: new Date().toISOString().slice(0,10), checks: 2, ok: 2, p50_ms: value, p95_ms: value }];
+    const page = await render(s, products());
+    assert.equal(page.p50, '–');
+    assert.equal(page.p95, '–');
+    assert.match(page.components, /API health self-check<\/td><td>.*?<\/td><td>–<\/td>/);
+    assert.match(page.components, /Gateway authentication.*150 ms/);
+  }
+});
+
+test('unverified UTC days do not supply response time measurements', async () => {
+  for (const [checks, ok] of [[0,0],[-1,0],[2,3],['2',2]]) {
+    const s = gateway();
+    s.daily = [{ date: new Date().toISOString().slice(0,10), checks, ok, p50_ms: 55, p95_ms: 90 }];
+    const page = await render(s, products());
+    assert.equal(page.p50, '–');
+    assert.equal(page.p95, '–');
+    assert.match(page.banner, /All systems operational/);
+  }
+});
+
+test('valid zero, fractional and boundary measurements remain visible', async () => {
+  const s = gateway();
+  s.uptime_30d = 0;
+  s.uptime_90d = 99.75;
+  s.target_uptime_percent = 100;
+  s.components.health.latency_ms = 0;
+  s.daily = [{ date: new Date().toISOString().slice(0,10), checks: 1, ok: 0, p50_ms: 0, p95_ms: 0.5 }];
+  const page = await render(s, products());
+  assert.equal(page.up30, '0%');
+  assert.equal(page.up90, '99.75%');
+  assert.equal(page.target, '100%');
+  assert.equal(page.p50, '0 ms');
+  assert.equal(page.p95, '0.5 ms');
+  assert.match(page.components, /API health self-check<\/td><td>.*?<\/td><td>0 ms<\/td>/);
 });

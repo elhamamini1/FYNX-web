@@ -17,6 +17,18 @@ const R3 = S.parseRules('buy when close > upper bollinger band or roc(20) > 5%')
 let e1 = ''; try { S.parseRules('Buy when banana > 5'); } catch (e) { e1 = e.message; } ok(/Unknown indicator/.test(e1), 'unknown indicator message: ' + e1.slice(0, 50));
 let e2 = ''; try { S.parseRules('Sell when rsi(14) > 70'); } catch (e) { e2 = e.message; } ok(/entry rule/.test(e2), 'missing entry message');
 ok(S.parseRules('Buy when close > sma(200)').exitLongImplicit, 'implicit exit');
+// Check spread accounting on published daily exchange rates from the research archive.
+{
+  const source = require('../assets/data/research/bars/EURUSD-D1.json').bars.slice(-260);
+  const fx = Object.fromEntries(['open','high','low','close','volume'].map(k=>[k[0],source.map(b=>b[k])]));
+  const run = (rule,options)=>S.backtest(fx,S.parseRules(rule),{feeBps:0,slipBps:0,sizing:'full',allowShort:true,...options});
+  const long = 'Buy when close > 0. Max hold 5 days.';
+  const spread = run(long,{spreadBps:2}), slip = run(long,{slipBps:1});
+  ok(spread.trades.length > 1 && spread.eq.every((x,i)=>x===slip.eq[i]), 'a two-sided spread charges half its width on each fill');
+  ok(spread.eq.at(-1) < run(long,{}).eq.at(-1), 'paying spread lowers the return on a fixed schedule');
+  const flat = run('Buy when close < 0.',{spreadBps:2});
+  ok(!flat.trades.length && flat.eq.every(x=>x===flat.eq[0]),'untriggered rules do not pay simulated costs');
+}
 // ---- engine on synthetic bars
 const N = 400, B = {o: [], h: [], l: [], c: [], v: [], t: [], day: []}; let p = 100;
 for (let i = 0; i < N; i++) { const o = p * (1 + 0.001 * Math.sin(i)); p = o * (1 + 0.01 * Math.sin(i / 7) + 0.002); B.o.push(o); B.c.push(p); B.h.push(Math.max(o, p) * 1.003); B.l.push(Math.min(o, p) * 0.997); B.v.push(1000); B.t.push(i * 86400); B.day.push('2020-' + String(1 + Math.floor(i / 31) % 12).padStart(2, '0') + '-01'); }
@@ -207,6 +219,29 @@ ok(T.DESK_DEFS.strategy?.slots.length === 4 && T.RENDER.btest && T.RENDER.optim 
   ok(measure([0, 0]).current === 2, 'zero equity is below the initial dollar');
   ok(measure([]) === null && measure([1, NaN]) === null && measure([1, -1]) === null &&
     S.optimizerDrawdownTime([1, 2], [0]) === null, 'missing, malformed and mismatched curves stay unavailable');
+}
+
+
+// Only complete outcomes in the held-out window inform the bars-held diagnostic.
+{
+  const tally = S.holdingTimesAfterSplit;
+  ok(typeof tally === 'function', 'BTEST groups held-out trade holding times');
+  if (tally) {
+    const trade = (entryI, exitI, ret, extra) => ({entryI, exitI, ret, ...extra});
+    const group = (outcome, count, min, median, max) => ({outcome, count, min, median, max});
+    const trades = [trade(6, 6, .02), trade(7, 10, .01), trade(8, 9, 0), trade(8, 9, -.01),
+      trade(10, 14, -.02), trade(15, 17, -.03), trade(5, 13, .08), trade(3, 17, -.04),
+      trade(9, 17, .04, {open: true}), trade(6, 18, -.4), trade(9, 8, .2), trade(9, 11, NaN),
+      trade(11, 12, null), trade(9, 10.5, 0), null];
+    const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    ok(eq(tally(trades, 5, 17), [group('All',6,0,1.5,4),group('Winning',2,0,1.5,3),
+      group('Flat',1,1,1,1),group('Losing',3,1,2,4)]), 'BTEST counts same-bar exits, actual signed outcomes, and odd/even medians while rejecting unusable and cross-split trades');
+    ok(eq(tally([trade(6, 6, -0)], 5, 8),[group('All',1,0,0,0),group('Flat',1,0,0,0)]),
+      'BTEST reports true zero bars and omits unobserved groups');
+    ok(eq(tally(trades.slice().reverse(),5,17),tally(trades,5,17)), 'BTEST hold-time summaries do not depend on input order');
+    ok(eq(tally([trade(5, 7, 0)],5,17),[]) && eq(tally([],5,17),[]) && eq(tally(trades,17,17),[]) &&
+      eq(tally(trades,4.5,17),[]) && eq(tally(trades,-1,17),[]) && eq(tally(null,5,17),[]), 'BTEST withholds holding times for no fully held-out completed trades or invalid inputs');
+  }
 }
 
 if (!fail) console.log('Strategy Lab: rule parser, next-bar fills, gap stops, costs, optimizer and forecaster checks passed.');

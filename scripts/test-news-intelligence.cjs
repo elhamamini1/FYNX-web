@@ -97,13 +97,14 @@ function harness(t, options = {}) {
   }
   if (options.terminal) doc.body.setAttribute('data-fynx-terminal','');
   if (options.media) win.eval(fs.readFileSync(path.join(root,'assets/js/newsroom-media.js'),'utf8'));
-  if (options.tv) { win.localStorage.setItem('fynx_tv_videos_v2', JSON.stringify({savedAt:new Date().toISOString(),data:{items:Array.from({length:12},(_,i)=>({id:('vid'+String(i).padStart(8,'0')).slice(0,11),title:'Video '+i,publisher:'CNBC',show:'CNBC Television',publishedAt:new Date().toISOString()}))}})); win.fetch = () => new Promise(() => {}); win.eval(fs.readFileSync(path.join(root,'assets/js/fynx-tv.js'),'utf8')); }
+  if (options.tv) { win.localStorage.setItem('fynx_tv_videos_v2', JSON.stringify({savedAt:new Date(now).toISOString(),data:{items:Array.from({length:12},(_,i)=>({id:('vid'+String(i).padStart(8,'0')).slice(0,11),title:'Video '+i,publisher:'CNBC',show:'CNBC Television',publishedAt:new Date().toISOString()}))}})); win.fetch = () => new Promise(() => {}); win.eval(fs.readFileSync(path.join(root,'assets/js/fynx-tv.js'),'utf8')); }
   if (!options.missingData) win.FYNXMarketIntelligenceData = D;
   if (!options.missingMembership) win.FYNXNewsMembership = { saveResearch: item => calls.saved.push(item), openPlans: () => calls.plans++ };
   win.FYNXNewsReaderData = {
     href:item => '/news/article.html?' + new URLSearchParams({id:item.articleId,edition:item.edition || win.FynxEdition?.get() || 'us',category:item.kind==='official-release' || item.category==='official' ? 'official' : item.category || 'all'}),
     prefetch:() => {}, remember:() => {}
   };
+  if (options.entry) win.history.replaceState(options.entry,'');
   win.eval(controller);
   const query = selector => doc.querySelector(selector), all = selector => [...doc.querySelectorAll(selector)];
   return { win, doc, D, calls, query, all, timeouts, setNow(value) { now = value; },
@@ -147,11 +148,30 @@ test('headlines show original source/date and search source names or titles with
   h.input('[data-news-search]', ''); assert.equal(h.all('.fn-story').length, 3); assert.equal(h.calls.headlines.length, 1);
 });
 
-test('headline pagination starts with twenty rows and adds ten and searching resets the visible limit', async t => {
+test('article history retains expanded coverage across refreshes only within its edition', async t => {
+  const headlines = () => Promise.resolve(result(Array.from({length:30}, (_,i) => story(String(i)))));
+  const feed = harness(t,{headlines});
+  await tick();
+  feed.click('[data-news-more]');
+  const link = feed.all('.fn-story-link').at(-1);
+  link.addEventListener('click',event => event.preventDefault());
+  link.click();
+  const entry = feed.win.history.state;
+  assert.equal(entry.fynxNews.limit,20);
+  const back = harness(t,{headlines,entry});
+  back.win.dispatchEvent(new back.win.Event('fynx:news-updated'));
+  const other = harness(t,{headlines,entry:{fynxNews:{...entry.fynxNews,edition:'uk'}}});
+  await tick();
+  assert.equal(back.all('.fn-story').length,20);
+  assert.equal(other.all('.fn-story').length,10);
+});
+
+test('headline pagination starts with ten rows and adds ten and searching resets the visible limit', async t => {
   const h = harness(t, { headlines: () => Promise.resolve(result(Array.from({ length: 23 }, (_, i) => story(String(i))))) }); await tick();
-  assert.equal(h.all('.fn-story').length, 20); assert.equal(h.query('[data-news-more]').hidden, false);
-    h.click('[data-news-more]'); assert.equal(h.all('.fn-story').length, 23); assert.equal(h.query('[data-news-more]').hidden, true);
-  h.input('[data-news-search]', 'Market story'); assert.equal(h.all('.fn-story').length, 20);
+  assert.equal(h.all('.fn-story').length, 10); assert.equal(h.query('[data-news-more]').hidden, false);
+  h.click('[data-news-more]'); assert.equal(h.all('.fn-story').length, 20); assert.equal(h.query('[data-news-more]').hidden, false);
+  h.click('[data-news-more]'); assert.equal(h.all('.fn-story').length, 23); assert.equal(h.query('[data-news-more]').hidden, true);
+  h.input('[data-news-search]', 'Market story'); assert.equal(h.all('.fn-story').length, 10);
 });
 
 test('top-story order survives rendering and each story opens its own internal reader', async t => {
@@ -201,8 +221,8 @@ test('cached coverage stays available on refresh failure with its retrieval date
 
 test('feed failures settle independently and preserve the public source libraries', async t => {
   const h = harness(t, { headlines: () => Promise.reject(new Error('offline')), releases: () => Promise.reject(new Error('offline')) }); await tick();
-  assert.match(h.query('[data-news-status]').textContent, /^Updating\. Open the publisher libraries below or try again\./);
-  assert.match(h.query('[data-release-status]').textContent, /^Updating\. Official source websites remain available below\./);
+  assert.match(h.query('[data-news-status]').textContent, /^Unavailable\. Open the publisher libraries below or try again\./);
+  assert.match(h.query('[data-release-status]').textContent, /^Unavailable\. Official source websites remain available below\./);
   for (const selector of ['[data-news-status]', '[data-release-status]']) {
     assert.doesNotMatch(h.query(selector).textContent, /retrieved|^Updated\b|Updates automatically/);
   }

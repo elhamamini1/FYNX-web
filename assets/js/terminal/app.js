@@ -495,6 +495,9 @@
     }
     host.append(cols, el('p', 'fx-foot', 'σ = today’s move vs its own 20-day typical daily move.'));
   }
+  function heatColor(value, alpha) {
+    return value >= 0 ? `rgba(46,160,90,${alpha})` : `rgba(214,69,58,${alpha})`;
+  }
   function renderHeat() {
     const host = panel('heat'), ids = universe(D().heat || ['Stocks']).filter(id => finite(quoteFor(id)?.changePercent));
     if (!ids.length) return empty(host, 'Waiting for quotes…');
@@ -504,7 +507,7 @@
     for (const id of ids) {
       const v = quoteFor(id).changePercent, a = Math.min(1, Math.abs(v) / 3);
       const t = btn('', 'fx-tile', () => focusOn(id), `${nameOf(id)} ${signed(v, 2, '%')}`);
-      t.style.background = v >= 0 ? `rgba(46,160,90,${0.15 + a * 0.75})` : `rgba(214,69,58,${0.15 + a * 0.75})`;
+      t.style.background = heatColor(v, 0.15 + a * 0.75);
       t.append(el('b', '', shortOf(id)), el('span', '', signed(v, 2, '%'))); grid.append(t);
     }
     host.append(grid);
@@ -560,9 +563,11 @@
   }
   /* Line chart with crosshair readout; rows: [{date, close, open?, high?, low?}]. */
   function lineChart(rows, {digits = 2, W = 640, H = 230, label = '', source = '', last = null} = {}) {
+    const phone = document.documentElement.classList.contains('fi-ready');
+    if (phone) { W = 350; H = 184; }
     const wrap = el('div', 'fx-chartwrap');
     const closes = rows.map(r => r.close), endV = finite(last) ? last : closes.at(-1), first = closes[0];
-    const L = 6, R = 58, T = 10, B = 22, min = Math.min(...closes, endV), max = Math.max(...closes, endV), pad = (max - min) * 0.08 || Math.abs(max) * 0.01 || 1;
+    const L = 6, R = phone ? 78 : 58, T = 10, B = 22, min = Math.min(...closes, endV), max = Math.max(...closes, endV), pad = (max - min) * 0.08 || Math.abs(max) * 0.01 || 1;
     const x = i => L + i * (W - L - R) / Math.max(1, rows.length - 1), y = v => T + (max + pad - v) / (max - min + 2 * pad) * (H - T - B);
     const chart = svg('svg', {viewBox: `0 0 ${W} ${H}`, class: 'fx-chart', role: 'img', 'aria-label': `${label} daily closes over ${rows.length} sessions, from ${fmt(first, digits)} to ${fmt(closes.at(-1), digits)}`});
     for (let k = 0; k <= 4; k++) { const v = min - pad + (max - min + 2 * pad) * k / 4; chart.append(svg('line', {x1: L, x2: W - R, y1: y(v), y2: y(v), class: 'g'})); const t = svg('text', {x: W - R + 6, y: y(v) + 4, class: 'a'}); t.textContent = fmt(v, digits); chart.append(t); }
@@ -571,12 +576,14 @@
     [0, Math.floor(rows.length / 2), rows.length - 1].forEach((i, k) => { const t = svg('text', {x: x(i), y: H - 6, class: 'a', 'text-anchor': k === 0 ? 'start' : k === 2 ? 'end' : 'middle'}); t.textContent = day(rows[i].date); chart.append(t); });
     const cross = svg('line', {class: 'cx', y1: T, y2: H - B, x1: -10, x2: -10}), dot = svg('circle', {r: 3.5, class: 'cd', cx: -10, cy: -10}); chart.append(cross, dot);
     const ohlc = rows.some(r => finite(r.open) && finite(r.high));
-    const read = el('p', 'fx-readout', `Hover the chart for values · ${source}`);
-    chart.addEventListener('pointermove', e => {
+    const read = el('p', 'fx-readout', `${phone ? 'Tap' : 'Hover'} the chart for values · ${source}`);
+    const readAt = e => {
       const box = chart.getBoundingClientRect(), px = (e.clientX - box.left) / box.width * W, i = Math.max(0, Math.min(rows.length - 1, Math.round((px - L) / (W - L - R) * (rows.length - 1))));
       cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(closes[i]));
       const r = rows[i]; read.textContent = `${r.date} · ${ohlc ? `O ${fmt(r.open, digits)} H ${fmt(r.high, digits)} L ${fmt(r.low, digits)} ` : ''}C ${fmt(r.close, digits)} · ${signed((r.close / first - 1) * 100, 2, '%')} vs start`;
-    });
+    };
+    chart.addEventListener('pointermove', readAt);
+    if (phone) chart.addEventListener('pointerdown', readAt);
     wrap.append(chart, read);
     return wrap;
   }
@@ -1936,6 +1943,14 @@
   function renderDeskBar() {
     const host = $('fx-deskbar-list'); host.replaceChildren();
     for (const k of DESK_ORDER) { const b = btn(DESK_DEFS[k].label, 'fx-desk' + (k === S.deskKey && !S.sym && !S.cmp ? ' on' : k === S.deskKey ? ' base' : ''), () => { leaveFocus(); setDesk(k); }, `${DESK_DEFS[k].label} desk`); b.setAttribute('aria-pressed', String(k === S.deskKey && !S.sym)); host.append(b); }
+    if (PAGES.includes('QLIB')) {
+      const lab = host.children[DESK_ORDER.indexOf('strategy')];
+      lab?.after(btn('QLIB', 'fx-desk mw-launch', () => openPage('qlib'), 'Quant library'));
+    }
+    if (PAGES.includes('MONITOR')) {
+      const monitor = btn('MONITOR', 'fx-desk mw-launch', () => openPage('monitor', S.sym?.symbol), 'Market monitor');
+      if (host.children[1]) host.children[1].after(monitor); else host.append(monitor);
+    }
     renderModeBar();
     const chip = $('fx-symchip'); chip.replaceChildren(); chip.hidden = !S.sym && !S.cmp;
     if (S.sym) { chip.append(el('b', '', shortOf(S.sym.symbol)), el('span', '', S.sym.name || ''), btn('+', 'fx-symx fx-symadd', () => openFinder({onPick: addCompare, title: `Compare ${shortOf(S.sym.symbol)} with…`}), `Compare ${S.sym.symbol} with another market`), btn('✕', 'fx-symx', clearFocusFromChip, `Close ${S.sym.symbol}, back to the ${DESK_DEFS[S.deskKey].label} desk`)); }
@@ -1981,6 +1996,12 @@
   function run(cmd) {
     const parts = cmd.trim().toUpperCase().split(/\s+/), [verb, arg] = parts, rest = cmd.trim().split(/\s+/).slice(1).join(' ');
     if (!verb) return;
+    if (PAGES.includes('QLIB') && /^\/(BACKTEST|CRITIQUE|EXPLAIN|LEARN|QUIZ)$/.test(verb)) {
+      openPage('qlib', 'prompts');
+      // Keep the optional topic in this visit only, out of the URL and history.
+      PG.pageState('qlib').draft = {command: verb.slice(1).toLowerCase(), topic: rest};
+      return say('Review your prompt before sharing.');
+    }
     if (verb === 'HELP' || verb === '?') { openPage('help'); return say('Commands and keys'); }
     if (verb === 'DESK' || DESK_DEFS[verb.toLowerCase()] && !resolve(verb)) { const k = (verb === 'DESK' ? arg : verb || '').toLowerCase(); if (DESK_DEFS[k]) { if (k === 'all' && verb === 'ALL' && (S.sym || S.cmp)) return clearFocus(); leaveFocus(); setDesk(k); return; } return say('Desks: ' + DESK_ORDER.map(k => DESK_DEFS[k].label).join(', ')); }
     if (verb === 'NEWS' || verb === 'N') { const c = NEWS_CATS.find(([k, l]) => k.toUpperCase() === arg || l.toUpperCase() === arg); if (c) { openPage('news', {cat: c[0]}); return say(`News: ${c[1]}`); } openPage('news', rest ? {q: rest} : undefined); return say(rest ? `News search: ${rest}` : 'All news'); }
@@ -2041,7 +2062,7 @@
   function renderAll() { renderClocks(); renderStrip(); renderNews(); for (const k of getSlots()) renderSlot(k); renderLive(); }
 
   const CORE = {S, M, $, el, btn, link, svg, kv, inspect, signed, tone, ago, hhmm, day, fmt, big, count, finite, empty, rowButton, tabs, say,
-    CATALOG, EDGE, FX_TO_EDGE, EDGE_TO_FX, NEWS_CATS, DESK_DEFS, DESK_ORDER, SESSIONS, EXCHANGES, FUTSPEC, KEYS, CALC_TITLE,
+    CATALOG, EDGE, FX_TO_EDGE, EDGE_TO_FX, NEWS_CATS, DESK_DEFS, DESK_ORDER, SESSIONS, EXCHANGES, FUTSPEC, KEYS, CALC_TITLE, CMP_COLORS, heatColor,
     info, nameOf, shortOf, quoteFor, stat, digitsOf, universe, resolve, focusOn, setDesk, setSymbol, clearSymbol, clearFocus, setCompare, addCompare, removeCompare, setMode, modeOf, canon, symCurrencies, openFinder, symHistory, fnMarket, riskStats, compareChart, benchFor, symClass, perfOf, volOf, getSlots, PANELS, PANEL_DESC, EXTRA_GROUPS, LINK_LABEL, RENDER, TABBED, store, TDATA, WDATA, MKQ, report, setText, panel, nextEvents, buildGrid, renderDeskBar, lineChart, curveChart, tenorGrid, finTable, headlineRow, quoteRow, ecoRow, calendarView, intelItems, intelRow, biasRows, trendPos, optSummary, chainTable, calculator, renderJournal, sessionRows, periodReturn, baseIndex, setCurve,
     loadSeries, loadFin, loadDirectory, findCompany, loadNews, loadBriefing, loadSchedule, getJSON, D, R, run, renderAll, PAGE_NAMES: PAGES, openPage, tk, commitTicks};
   PG = window.FynxTerminalPages ? window.FynxTerminalPages(CORE) : null;
@@ -2126,7 +2147,12 @@
   every(15000, async () => { const slots = getSlots(), full = slots.includes('books'); if (!full && !slots.includes('vix')) return; if (!full && bookTick++ % 4) return; await loadBooks(['BTC-USD', 'ETH-USD']); commitTicks(); R('vix', 'books'); });
   every(30000, () => { renderClocks(); R('cb', 'sess'); });
   every(120000, async () => { await Promise.allSettled([loadBriefing(), D().news !== 'all' ? loadNews(D().news, true) : null]); renderNews(); R('top', 'story', 'intel', 'official'); });
-  every(300000, async () => { await Promise.allSettled([loadDesk(), loadMarkets(), loadOptions(), loadNews(S.deskTab, true)]); commitTicks(); renderQuotesAll(); R('cb', 'curve', 'gov', 'rates', 'story', 'bias', 'desks', 'opt', 'optlist', 'chain', 'active', 'intel'); renderStrip(); });
+  every(300000, async () => {
+    await Promise.allSettled([loadDesk(), loadMarkets(), loadOptions(), loadNews(S.deskTab, true)]);
+    commitTicks(); renderQuotesAll(); R('cb', 'curve', 'gov', 'rates', 'story', 'bias', 'desks', 'opt', 'optlist', 'chain', 'active', 'intel', 'monitor'); renderStrip();
+    const monitor = $('fx-page-body')?.querySelector('.mw-root');
+    if (monitor && !monitor.querySelector('.mw-editor,.mw-text')) PG?.rerender();
+  });
   every(1800000, async () => { await Promise.allSettled([loadEdge(), loadCalendar(), loadVix(), loadEarnings()]); commitTicks(); R('edge', 'pos', 'eco', 'vix', 'earn', 'intel'); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { refreshFxCalcResults(); loadQuotes().then(() => { commitTicks(true); renderQuotesAll(); }); loadBriefing().then(() => { renderNews(); R('top', 'intel'); }); } });
   start();

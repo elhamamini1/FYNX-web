@@ -2463,6 +2463,29 @@ test('paid saved-review patterns count only newest five usable unique reviews an
  }finally{h.close();}
 });
 
+test('paid review summary excludes future and nonpositive saved dates consistently',async()=>{
+ const now=Date.now(),items=[
+  savedReview('future',now+86400000,['event','execution','review']),
+  savedReview('zero',0,['event']),savedReview('negative',-1,['event']),
+  savedReview('recent',now-86400000,['risk']),
+  savedReview('older',now-172800000)
+ ];
+ for(const tier of ['starter','plus','pro',null]){
+  const h=await load({user:true,tier,handler:d=>d.action==='list'?{items,limit:25}:undefined});
+  try{
+   const panel=h.document.querySelector('[data-saved-review-summary]');
+   if(!tier){assert.equal(panel,null);continue;}
+   assert.ok(panel);
+   assert.match(panel.textContent,/newest 2 complete saved checklists/i);
+   assert.match(panel.textContent,/Risk budget checked: unchecked in 1 of 2/);
+   assert.match(panel.textContent,/Scheduled events checked: unchecked in 0 of 2/);
+   assert.match(panel.textContent,/Most often unchecked: Risk budget checked\./);
+   assert.doesNotMatch(panel.textContent,/Sensitive|Private/);
+   assert.deepEqual(h.calls.map(c=>c.action),['status','list']);
+  }finally{h.close();}
+ }
+});
+
 test('paid review summary needs two complete entries and disappears on access loss before list recovery',async()=>{
  const items=[savedReview('a',12),savedReview('b',11)];
  for(const [tier,count,expected] of [[null,2,false],['starter',1,false],['starter',2,true]]){
@@ -3028,4 +3051,161 @@ test('Pro stress holds all rows of a selected symbol flat in a saved hedged resu
    assert.equal(h.calls.length,calls);
   }finally{h.close();}
  }
+});
+
+test('Journal window exports require current calculation provenance without altering saved snapshots',async()=>{
+ const {run}=require('../backend/consumer-core.cjs');
+ const trades=Array.from({length:42},(_,i)=>({pl:i<22?-2:3,currency:'USD',date:new Date(Date.UTC(2025,0,i+1)).toISOString().slice(0,10)}));
+ const current=run('analytics',{},trades);
+ const legacy=JSON.parse(JSON.stringify(current));
+ delete legacy.journalTradeWindows.verification;
+ const unknown={...current,journalTradeWindows:{...current.journalTradeWindows,verification:'unknown'}};
+ const saved=[{id:'old-window',name:'Old window',product:'analytics',input:{},result:legacy},
+  {id:'unknown-window',name:'Unknown window',product:'analytics',input:{},result:unknown},
+  {id:'verified-window',name:'Verified window',product:'analytics',input:{},result:current}];
+ let live=legacy;
+ const h=await load({user:true,tier:'starter',query:'?tool=analytics',handler:d=>{
+  if(d.action==='list')return {items:saved,limit:25};
+  if(d.action==='run')return {result:live};
+ }});
+ try{
+  const doc=h.document,area=doc.getElementById('result');
+  const section=()=>area.querySelector('[aria-labelledby="journal-trade-windows"]');
+  const open=name=>[...doc.querySelectorAll('#savedItems article')].find(a=>a.textContent.includes(name)).querySelector('button').onclick();
+  for(const name of ['Old window','Unknown window']){
+   open(name);
+   assert.match(section().textContent,/unverified calculation version/);
+   assert.match(section().textContent,/saved snapshot is unchanged/);
+   assert.equal(section().querySelector('button'),null);
+   assert.doesNotMatch(section().textContent,/Net realized P\/L:/);
+   assert.match(area.textContent,/Saved Journal snapshot/);
+  }
+  assert.equal(h.calls.filter(d=>d.action==='run').length,0);
+  open('Verified window');
+  assert.match(section().textContent,/Net realized P\/L:/);
+  assert.match(section().querySelector('button').textContent,/Download trade-window summary/);
+  doc.getElementById('toolForm').onsubmit({preventDefault(){}});
+  await new Promise(r=>setImmediate(r));
+  assert.match(section().textContent,/calculation version could not be verified/);
+  assert.equal(section().querySelector('button'),null);
+  // A backend predating trade windows omits the entire field, not just its marker.
+  live={...current};
+  delete live.journalTradeWindows;
+  doc.getElementById('toolForm').onsubmit({preventDefault(){}});
+  await new Promise(r=>setImmediate(r));
+  assert.match(section().textContent,/not available in this response/);
+  assert.equal(section().querySelector('button'),null);
+  assert.doesNotMatch(section().textContent,/Net realized P\/L:/);
+  live=current;
+  doc.getElementById('toolForm').onsubmit({preventDefault(){}});
+  await new Promise(r=>setImmediate(r));
+  assert.match(section().querySelector('button').textContent,/Download trade-window summary/);
+  assert.equal(legacy.journalTradeWindows.verification,undefined);
+  assert.equal(h.calls.some(d=>['save','delete'].includes(d.action)),false);
+  await h.changeUser(null);
+  assert.equal(section(),null);
+ }finally{h.close();}
+});
+
+function portfolioCompareFixture(){
+ const {run}=require('../backend/consumer-core.cjs');
+ const make=(id,name,balance,shock,positions)=>{
+  const input={balance,shock,positions:positions.map(([symbol,value])=>({symbol,value}))};
+  return {id,name,product:'portfolio',createdAt:Date.UTC(2025,1,1),input,result:run('portfolio',input,[])};
+ };
+ const before=make('first','First portfolio','10000','-10',[['AAPL',20000]]);
+ const after=make('second','Second portfolio',20000,-10,[['AAPL',20000]]);
+ const different=make('other','Opposite shock',20000,10,[['AAPL',20000]]);
+ const neutral=make('flat','Net flat',10000,-10,[['AAPL',10000],['MSFT',-10000]]);
+ return [before,after,different,neutral,{...before,id:'locked',name:'Locked snapshot',locked:true},
+  {...after,id:'legacy',name:'Incomplete snapshot',result:{...after.result,scenarioEquity:null}},
+  {...before,id:'zero',name:'Zero shock',input:{...before.input,shock:0}},
+  {...before,id:'bad-date',name:'Invalid date',createdAt:0},
+  {...before,id:'duplicate',name:'Repeated A'},{...after,id:'duplicate',name:'Repeated B'}];
+}
+const portfolioCompareSelector='[data-saved-portfolio-stress-compare]';
+function choosePortfolioCompare(panel,first,second){
+ const controls=[...panel.querySelectorAll('select')];
+ controls.forEach((control,i)=>{control.value=[first,second][i];control.dispatchEvent(new panel.ownerDocument.defaultView.Event('change',{bubbles:true}));});
+ return panel.querySelector('[role=status]').textContent;
+}
+test('saved Portfolio Stress compares normalized impacts, identical signed shocks and real zero without a new request',async()=>{
+ const items=portfolioCompareFixture();
+ const h=await load({user:true,tier:'plus',query:'?tool=portfolio',handler:data=>data.action==='list'?{items,limit:25}:undefined});
+ try{
+  const panel=h.document.querySelector(portfolioCompareSelector);
+  assert.ok(panel);
+  assert.deepEqual([...panel.querySelector('select').options].map(o=>o.value),['','first','second','other','flat']);
+  assert.match(choosePortfolioCompare(panel,'first','second'),/Same -10% price shock.*-20% vs -10% \(\+10 percentage points/);
+  assert.deepEqual([...panel.querySelectorAll('section')].map(el=>el.querySelector('p:last-child').textContent),['Gross exposure / starting equity: 2×.','Gross exposure / starting equity: 1×.']);
+  assert.ok([...panel.querySelectorAll('time')].every(el=>el.dateTime==='2025-02-01T00:00:00.000Z'));
+  assert.match(choosePortfolioCompare(panel,'first','flat'),/-20% vs 0% \(\+20 percentage points/);
+  assert.match(choosePortfolioCompare(panel,'first','other'),/price shocks differ/);
+  assert.equal(panel.querySelectorAll('section').length,0);
+  assert.match(choosePortfolioCompare(panel,'first','first'),/two different saved stress tests/);
+  assert.deepEqual(h.calls.map(c=>c.action),['status','list']);
+ }finally{h.close();}
+});
+test('saved Portfolio Stress does not expose unsupported plans or a list with no same-shock pair',async()=>{
+ const items=portfolioCompareFixture();
+ for(const [tier,records] of [['starter',items],['plus',[items[0],items[2]]],[null,items]]){
+  const h=await load({user:true,tier,handler:data=>data.action==='list'?{items:records,limit:25}:undefined});
+  try{assert.equal(h.document.querySelector(portfolioCompareSelector),null);}finally{h.close();}
+ }
+});
+test('saved Portfolio Stress discards comparison when refreshed, verification fails, or an older account replies late',async()=>{
+ const items=portfolioCompareFixture();
+ let mode='initial',finish;
+ const h=await load({user:true,tier:'plus',handler:data=>{
+  if(data.action==='status'&&mode==='unavailable')return {tier:null,billingUnavailable:true,plans:PLANS};
+  if(data.action==='list'&&mode==='fail')throw Error('Unavailable');
+  if(data.action==='list'&&mode==='pending')return new Promise(resolve=>{finish=resolve;});
+  if(data.action==='list')return {items:mode==='other'?[]:items,limit:25};
+ }});
+ try{
+  const find=()=>h.document.querySelector(portfolioCompareSelector),reload=()=>h.document.getElementById('loadSaved').onclick();
+  const first=find();choosePortfolioCompare(first,'first','second');
+  await reload();
+  assert.notEqual(find(),first);assert.equal(find().querySelector('select').value,'');
+  mode='fail';await reload();assert.equal(find(),null);
+  mode='initial';await reload();
+  mode='unavailable';await reload();assert.equal(find(),null);
+  mode='pending';const old=reload();
+  for(let i=0;i<20&&!finish;i++)await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(typeof finish,'function');assert.equal(find(),null);
+  mode='other';await h.changeUser({uid:'another'});finish({items,limit:25});await old;
+  assert.equal(find(),null);
+  assert.doesNotMatch(h.document.getElementById('savedItems').textContent,/First portfolio|Second portfolio/);
+ }finally{h.close();}
+});
+
+test('saved Portfolio Stress requires results to match the signed positions and shows the exact shock',async()=>{
+ const [before,after,,neutral]=portfolioCompareFixture();
+ const {run}=require('../backend/consumer-core.cjs');
+ const seed=(base,id,input)=>({...base,id,name:id,input,result:run('portfolio',input,[])});
+ const nearInput={...after.input,shock:-10.00001};
+ const near=seed(after,'near',nearInput);
+ const near2=seed(after,'near2',{...nearInput,balance:30000});
+ const residual=seed(before,'residual',{balance:10000,shock:-10,positions:[
+  {symbol:'AAPL',value:1e9},{symbol:'X',value:0.000001},{symbol:'MSFT',value:-1e9}
+ ]});
+ const fake=(base,id,scenarioPL)=>({...base,id,name:id,result:{...base.result,scenarioPL,scenarioEquity:Number(base.input.balance)+scenarioPL}});
+ const over=fake(before,'impossible-gross',-15000);
+ const within=fake(neutral,'impossible-net',50);
+ const differentInput={...before,id:'different-input',input:{...before.input,positions:[{symbol:'AAPL',value:30000}]}};
+ const lostRows={...before,id:'unverifiable',result:{...before.result,rows:undefined}};
+ const wrongRow={...before,id:'wrong-row',result:{...before.result,rows:[{...before.result.rows[0],scenarioPL:0}]}};
+ const h=await load({user:true,tier:'plus',query:'?tool=portfolio',handler:data=>data.action==='list'?
+   {items:[before,after,neutral,near,near2,residual,over,within,differentInput,lostRows,wrongRow],limit:25}:undefined});
+ try{
+  const panel=h.document.querySelector(portfolioCompareSelector),select=panel.querySelector('select');
+  assert.deepEqual([...select.options].map(o=>o.value),['','first','second','flat','near','near2','residual']);
+  assert.match(select.querySelector('[value=first]').textContent,/ · -10%$/);
+  assert.match(select.querySelector('[value=near]').textContent,/ · -10\.00001%$/);
+  assert.match(choosePortfolioCompare(panel,'first','near'),/price shocks differ/);
+  assert.match(choosePortfolioCompare(panel,'near','near2'),/Same -10\.00001% price shock/);
+  assert.match(choosePortfolioCompare(panel,'first','flat'),/-20% vs 0%/);
+  assert.match(choosePortfolioCompare(panel,'first','residual'),/-20% vs -1E-9%/i);
+  assert.deepEqual(h.calls.map(x=>x.action),['status','list']);
+ }finally{h.close();}
 });

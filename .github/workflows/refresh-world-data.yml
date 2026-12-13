@@ -14,8 +14,12 @@ on:
         type: boolean
         default: false
   push:
+    branches: [main]
     paths:
       - 'scripts/refresh-world-data.cjs'
+      - 'scripts/collect-news.py'
+      - 'scripts/news-topics.txt'
+      - 'scripts/news-seed.json'
       - '.github/workflows/refresh-world-data.yml'
 permissions:
   contents: write
@@ -38,12 +42,23 @@ jobs:
           mkdir -p "$RUNNER_TEMP/previous"
           if git fetch --depth=1 origin refs/heads/world-data 2>/dev/null; then
             for f in countries.json states.json symbols.json ships.json shipreg.json hazards.json; do git show "FETCH_HEAD:$f" > "$RUNNER_TEMP/previous/$f" 2>/dev/null || rm -f "$RUNNER_TEMP/previous/$f"; done
+            git archive FETCH_HEAD -- 'news-*.json' 2>/dev/null | tar -x -C "$RUNNER_TEMP/previous" || true
           fi
       - name: Fetch public sources
         env:
           AISSTREAM_API_KEY: ${{ secrets.AISSTREAM_API_KEY }}
           FORCE_DAILY: ${{ inputs.force_daily || 'false' }}
         run: node scripts/refresh-world-data.cjs "$RUNNER_TEMP/out" "$RUNNER_TEMP/previous"
+      - name: Refresh public section metadata
+        shell: bash
+        continue-on-error: true
+        run: |
+          if timeout 180 python3 scripts/collect-news.py "$RUNNER_TEMP/news" --previous "$RUNNER_TEMP/previous"; then
+            cp "$RUNNER_TEMP"/news/news-*.json "$RUNNER_TEMP/out/"
+          else
+            echo "::warning::Keeping the last published news index"
+            cp "$RUNNER_TEMP"/previous/news-*.json "$RUNNER_TEMP/out/" || true
+          fi
       - name: Publish snapshot
         shell: bash
         run: |

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script src="/assets/js/site-theme-init.js?v=20261211-polish-2"></script>
+  <script src="/assets/js/site-theme-init.js?v=20261212-international-2"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="stylesheet" href="/assets/vendor/fontawesome/css/all.min.css">
@@ -584,6 +584,7 @@
     .rel-k small{display:block;color:var(--text-faint);font-size:.8rem;margin-top:.15rem}
     .rel-v{font-weight:900;font-size:.98rem;text-align:right;white-space:nowrap;flex-shrink:0;font-variant-numeric:tabular-nums}
     .rel-note{margin-top:.7rem}
+    #pairSensitivityCard .rel-v{max-width:100%;white-space:normal;overflow-wrap:anywhere}
     @media (max-width:380px){.rel-card{padding:.85rem}.rel-list li{flex-wrap:wrap;gap:.3rem}.rel-v{text-align:left}}
     .roll-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;margin-top:.7rem}
     .roll-controls label{font-size:.88rem;font-weight:800;color:var(--text-soft)}
@@ -820,6 +821,18 @@
               <div class="rel-note">Pearson test, assuming roughly normal, independent observations. Use returns (% changes), not raw prices: two trending price series can show a high r with no real link. Past correlation can change quickly.</div>
             </section>
 
+            <section class="rel-card" id="pairSensitivityCard" aria-labelledby="pairSensitivityTitle" hidden>
+              <h3 id="pairSensitivityTitle">Does one pair drive the result?</h3>
+              <p class="rel-intro">Rechecks Pearson r after leaving out each matched pair, one at a time. Pair numbers follow the order you entered.</p>
+              <p class="rel-verdict" id="pairSensitivityStatus"></p>
+              <ul class="rel-list" id="pairSensitivityResults" hidden>
+                <li><span class="rel-k">Pearson r with all pairs</span><span class="rel-v" id="pairSensitivityOverall">—</span></li>
+                <li><span class="rel-k">Lowest to highest r without one pair</span><span class="rel-v" id="pairSensitivityRange">—</span></li>
+                <li><span class="rel-k">Biggest change when one pair is left out</span><span class="rel-v" id="pairSensitivityMax">—</span></li>
+              </ul>
+              <div class="rel-note">A large change means this sample is sensitive to one observation. It does not mean the observation is wrong or should be removed. Your inputs and original result stay unchanged.</div>
+            </section>
+
             <section class="rel-card" id="rollCard" aria-labelledby="rollTitle" hidden>
               <h3 id="rollTitle">Is the link changing?</h3>
               <div class="rel-intro">Rolling correlation: r for every run of consecutive pairs, in the order you entered them. One r for all pairs can hide a link that came and went.</div>
@@ -1018,6 +1031,23 @@
         ? Math.max(-1, Math.min(1, r)) : null;
     }
 
+    function correlationPairSensitivity(x, y, overall){
+      if(x.length < 4 || x.length > 500 || x.length !== y.length || !Number.isFinite(overall)) return null;
+      let min = Infinity, max = -Infinity, most = null, valid = 0;
+      for(let i = 0; i < x.length; i++){
+        // Recompute on the remaining data instead of subtracting moments;
+        // subtraction would lose precision when one pair dominates variance.
+        const r = pearsonCorrelation(x.slice(0,i).concat(x.slice(i+1)), y.slice(0,i).concat(y.slice(i+1)));
+        if(r === null) continue;
+        valid++;
+        min = Math.min(min,r);
+        max = Math.max(max,r);
+        const change = Math.abs(r-overall);
+        if(!most || change > most.change + 1e-12) most = {index:i+1,r,change};
+      }
+      return {valid, skipped:x.length-valid, min:valid ? min : null, max:valid ? max : null, most};
+    }
+
     function getStrengthLabel(corr){
       const abs = Math.abs(corr);
       if(abs >= 0.85) return "Very Strong";
@@ -1136,6 +1166,39 @@
       setRel("relVerdict", verdict);
     }
 
+    const pairSensitivityCard = document.getElementById("pairSensitivityCard");
+    const pairSensitivityResults = document.getElementById("pairSensitivityResults");
+    function hidePairSensitivity(){
+      pairSensitivityCard.hidden = true;
+      pairSensitivityResults.hidden = true;
+      for(const id of ["pairSensitivityStatus","pairSensitivityOverall","pairSensitivityRange","pairSensitivityMax"]) setRel(id,"");
+    }
+    function renderPairSensitivity(seriesA, seriesB, overall){
+      hidePairSensitivity();
+      pairSensitivityCard.hidden = false;
+      if(seriesA.length < 4 || seriesA.length > 500){
+        setRel("pairSensitivityStatus", seriesA.length < 4
+          ? "Enter at least 4 matched pairs to run this check."
+          : "This check supports up to 500 matched pairs. Your full correlation still uses all the pairs you entered.");
+        return;
+      }
+      const result = correlationPairSensitivity(seriesA, seriesB, overall);
+      if(!result?.valid){
+        setRel("pairSensitivityStatus","Pearson r could not be calculated after any single pair was left out.");
+        return;
+      }
+      const fmt = r => Math.abs(r) < 0.00005 ? "0.0000" : r.toFixed(4).replace("-", "−");
+      const omissions = result.skipped ? ` ${result.skipped} unavailable because the remaining values were constant or out of numeric range.` : "";
+      setRel("pairSensitivityStatus", `${result.valid} of ${seriesA.length} checks gave a result.${omissions}`);
+      setRel("pairSensitivityOverall",fmt(overall));
+      setRel("pairSensitivityRange",`${fmt(result.min)} to ${fmt(result.max)}`);
+      // Use the same apparent precision as the original calculator, without calling a tiny change zero.
+      setRel("pairSensitivityMax",result.most.change < 0.0001
+        ? "Less than 0.0001"
+        : `Pair ${result.most.index}: r ${fmt(result.most.r)} (change ${fmt(result.most.change)})`);
+      pairSensitivityResults.hidden = false;
+    }
+
     const rollCard = document.getElementById("rollCard");
     const rollWindowSel = document.getElementById("rollWindow");
     const rollExportBtn = document.getElementById("rollExportBtn");
@@ -1239,6 +1302,7 @@
 
     function invalidateCorrelation(){
       hideReliability();
+      hidePairSensitivity();
       hideRolling();
       completedCorrelation = null;
       exportCsvBtn.disabled = true;
@@ -1257,6 +1321,7 @@
     }
 
     function calculateCorrelation(){
+      hidePairSensitivity();
       completedCorrelation = null;
       exportCsvBtn.disabled = true;
       exportStatus.textContent = "A valid calculation is required for export.";
@@ -1327,6 +1392,7 @@
 
       updateMatrix(labelA, labelB, corr);
       renderReliability(seriesA, seriesB, labelA, labelB);
+      renderPairSensitivity(seriesA, seriesB, corr);
       showRolling(seriesA, seriesB, labelA, labelB);
       completedCorrelation = { labelA, labelB, seriesA: seriesA.slice(), seriesB: seriesB.slice(), corr };
       exportCsvBtn.disabled = false;

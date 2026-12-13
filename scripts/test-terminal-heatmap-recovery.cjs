@@ -155,9 +155,23 @@ test('a valid recently published headline still produces a news heat map', async
   assert.equal(h.reported.length, 0);
 });
 
+test('only the iPhone grid paints its heat maps before the first resize notification', async () => {
+  for (const iphone of [false, true]) {
+    const h = harness({headlines: [
+      {title: 'Fed keeps interest rates unchanged', publishedAt: new Date().toISOString()}
+    ]});
+    const root = h.T.panel('newsmap'), doc = root.ownerDocument;
+    doc.documentElement.classList.toggle('fi-ready', iphone);
+    doc.defaultView.SVGElement.prototype.getComputedTextLength = () => 30;
+    await h.T.RENDER.newsmap();
+    assert.equal(root.querySelectorAll('.hm-stage > svg').length, iphone ? 1 : 0);
+    assert.equal(h.reported.length, 0);
+  }
+});
+
 test('Terminal boot page requests the fixed heatmap JavaScript rather than a cached version', () => {
   const html = readFileSync(path.join(__dirname, '..', 'terminal.html'), 'utf8');
-  const expected = '20261208-terminal-queue-1';
+  const expected = '20261212-terminal-iphone-1';
   assert.equal(ASSET_VERSIONS['assets/js/terminal/heatmaps.js'], expected);
   assert.deepEqual([...html.matchAll(/src="\/assets\/js\/terminal\/heatmaps\.js\?v=([^"]+)"/g)]
     .map(match => match[1]), [expected], 'exactly one boot reference matches the release manifest');

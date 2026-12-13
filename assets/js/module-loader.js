@@ -44,6 +44,9 @@
         try {
           const doc = frame.contentDocument;
           if (!doc || new URL(frame.src).origin !== location.origin) return;
+          // While the iPhone header collapses, WebKit may first fire load for
+          // the temporary blank frame, before the real calendar is restored.
+          if (doc.URL === 'about:blank' && /\biPhone\b/i.test(navigator.userAgent)) return;
           doc.documentElement.classList.add('fynx-embedded');
           const style = doc.createElement('style');
           style.textContent = `html.fynx-embedded body{height:auto!important;min-height:0!important}html.fynx-embedded body>header,html.fynx-embedded .theme-utility{display:none!important}html.fynx-embedded body>main,html.fynx-embedded body>.wrap{width:100%!important;max-width:none!important;padding:24px!important;margin:0!important}html.fynx-embedded .hero{padding:0 0 20px!important;min-height:0!important}html.fynx-embedded .hero h1{font-size:30px!important}html.fynx-embedded .clock-wrap,html.fynx-embedded .hero-badges,html.fynx-embedded .hero-stats,html.fynx-embedded .hero-right{display:none!important}html.fynx-embedded .content{grid-template-columns:minmax(0,1fr)!important}html.fynx-embedded .side-panel{display:none!important}`;

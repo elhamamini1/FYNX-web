@@ -1,5 +1,17 @@
 /* Run before page-specific scripts so the first render uses the saved theme. */
 (() => {
+  // Start fetching the existing phone shell before deferred navigation runs.
+  if (/\biPhone\b/i.test(navigator.userAgent) && window.top === window.self && window.HTMLDialogElement?.prototype.showModal) {
+    document.documentElement.classList.add('fynx-iphone','phone-boot');
+    setTimeout(()=>document.documentElement.classList.remove('phone-boot'),2500);
+    for (const type of ['css','js']) {
+      const link = document.createElement('link');
+      link.rel = type === 'css' ? 'preload' : 'modulepreload';
+      if (type === 'css') link.as = 'style';
+      link.href = '/assets/'+type+'/iphone-navigation.'+type+'?v=20261212-phone-1';
+      document.head.append(link);
+    }
+  }
   window.FynxPreferences = {
     getItem(key) { try { return localStorage.getItem(key); } catch { return null; } },
     setItem(key, value) { try { localStorage.setItem(key, value); } catch {} }
@@ -30,12 +42,12 @@
   if (topLevel && typeof document.addEventListener === 'function') {
     const startAssistant = () => {
       if (document.body?.hasAttribute('data-no-assistant') || window.FynxAssistant) return;
-      const s = document.createElement('script'); s.src = '/assets/js/fynx-assistant.js?v=20261206-clean-urls-1'; s.defer = true; document.head.appendChild(s);
+      const s = document.createElement('script'); s.src = '/assets/js/fynx-assistant.js?v=20261212-quality-1'; s.defer = true; document.head.appendChild(s);
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startAssistant, {once: true}); else startAssistant();
   }
   // One language choice translates every page (assets/js/site-translate.js; same picker and saved key as FYNX Funded).
-  if (typeof document.createElement === 'function' && !window.FynxTranslate && !document.querySelector('script[data-site-translate]')) { const t = document.createElement('script'); t.src = '/assets/js/site-translate.js?v=20261211-i18n-1'; t.dataset.siteTranslate = '1'; (document.head || document.documentElement).appendChild(t); }
+  if (typeof document.createElement === 'function' && !window.FynxTranslate && !document.querySelector('script[data-site-translate]')) { const t = document.createElement('script'); t.src = '/assets/js/site-translate.js?v=20261212-international-1'; t.dataset.siteTranslate = '1'; (document.head || document.documentElement).appendChild(t); }
   // Reading tools on news stories: listen, text size, simple/full view, "How this affects you" (assets/js/reading-tools.js).
   if (typeof document.addEventListener === 'function') {
     const readingTools = () => {

@@ -54,24 +54,31 @@ test('keeps instrument-link focus and scroll position through a price update', a
     assert.equal(window.document.activeElement, before);
     await refresh(105);
     const after = host.querySelector('.terminal-ticker-item');
-    assert.notEqual(after, before, 'quote markup was actually refreshed');
+    assert.equal(after, before, 'the focused link stays mounted');
     assert.equal(window.document.activeElement, after);
     assert.equal(host.querySelector('.terminal-ticker-track').scrollLeft, 120);
     assert.match(after.textContent, /105/);
   } finally { close(); }
 });
 
-test('keeps focused previous/next controls usable across refreshes', async () => {
-  const { window, host, refresh, close } = await setup();
+test('last close is reserved for the latest confirmed ETF closing print',async()=>{
+  const {window,host,refresh,close}=await setup({quoteAsOf:'2026-12-11T21:00:00Z'});
   try {
-    const buttons = host.querySelectorAll('.terminal-ticker-controls button');
-    buttons[1].focus();
-    await refresh(106);
-    const updatedButtons = host.querySelectorAll('.terminal-ticker-controls button');
-    assert.notEqual(updatedButtons[1], buttons[1]);
-    assert.equal(window.document.activeElement, updatedButtons[1]);
-    assert.equal(updatedButtons[1].getAttribute('aria-label'), 'Next market quotes');
-  } finally { close(); }
+    const data=window.FynxTerminalData;
+    data.instruments=[{symbol:'SPY',shortName:'SPY',group:'ETF',name:'S&P 500 ETF'}];
+    const load=data.loadQuotes;
+    data.loadQuotes=async()=>({quotes:{SPY:(await load()).quotes['BTC-USD']}});
+    window.Date.now=()=>Date.parse('2026-12-12T20:12:00Z');
+    await refresh(105);
+    assert.match(host.textContent,/SPY ETF.*Last close/);
+    window.Date.now=()=>Date.parse('2026-12-14T15:12:00Z');
+    await refresh(105);
+    assert.match(host.textContent,/As of/);
+    data.loadQuotes=async()=>({quotes:{}});
+    await refresh();
+    assert.match(host.textContent,/unavailable/);
+    assert.equal(host.querySelector('a'),null);
+  }finally {close();}
 });
 
 test('keeps scroll-region keyboard focus when prices refresh', async () => {
@@ -100,10 +107,10 @@ test('reveals old source quotes visibly even when the feed was just retrieved', 
   const { host, close } = await setup({ quoteAsOf });
   try {
     const item = host.querySelector('.terminal-ticker-item');
-    assert.match(item.querySelector('strong').textContent, /BTC · Older/);
-    assert.match(item.title, /Older source quote/);
+    assert.match(item.textContent, /BTC.*As of/);
+    assert.match(item.title, /Exchange/);
     assert.match(item.title, /As of/);
-    assert.match(host.querySelector('.terminal-ticker-status').textContent, /1 older source quote/);
+    assert.match(host.querySelector('time').textContent, /As of/);
     assert.match(host.textContent, /100\.00/, 'the original sourced price stays visible');
   } finally { close(); }
 });
@@ -112,13 +119,13 @@ test('does not mislabel recent quotes and distinguishes saved data from aged sou
   const fresh = await setup();
   try {
     assert.doesNotMatch(fresh.host.querySelector('.terminal-ticker-item strong').textContent, /Older/);
-    assert.doesNotMatch(fresh.host.querySelector('.terminal-ticker-status').textContent, /older source quote/);
+    assert.doesNotMatch(fresh.host.querySelector('time').textContent, /As of|Saved/);
   } finally { fresh.close(); }
 
   const saved = await setup({ quoteAsOf: new Date(Date.now() - 3 * 3600000).toISOString(), stale: true });
   try {
-    assert.match(saved.host.querySelector('.terminal-ticker-status').textContent, /Saved · 1 older source quote/);
-    assert.match(saved.host.querySelector('.terminal-ticker-item').title, /Saved quote.*Older source quote/);
+    assert.match(saved.host.querySelector('time').textContent, /Saved · As of/);
+    assert.match(saved.host.querySelector('.terminal-ticker-item').title, /Saved · As of/);
   } finally { saved.close(); }
 });
 
@@ -138,9 +145,9 @@ test('rechecks source age on a reused cached snapshot without rebuilding unchang
     window.Date.now = () => now + 2 * 60000;
     await refresh(100);
     const after = host.querySelector('.terminal-ticker-item');
-    assert.notEqual(after, before);
-    assert.match(after.textContent, /BTC · Older/);
-    assert.match(host.querySelector('.terminal-ticker-status').textContent, /1 older source quote/);
+    assert.equal(after, before);
+    assert.match(after.textContent, /BTC.*As of/);
+    assert.match(host.querySelector('time').textContent, /As of/);
     assert.equal(window.document.activeElement, after);
     assert.match(after.textContent, /100\.00/);
     await refresh(100);

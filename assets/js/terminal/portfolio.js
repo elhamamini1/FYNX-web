@@ -178,57 +178,122 @@
   const holdings = () => read(PKEY, []).filter(h => h && typeof h === 'object' && typeof h.symbol === 'string' &&/^[A-Za-z0-9.\-=^&]{1,24}$/.test(h.symbol) && finite(h.qty) && h.qty > 0);
   // Edits go by symbol on the cleaned list, so a hidden (zero or invalid) entry can never shift rows.
   const editHoldings = fn => { const l = holdings(); fn(l); write(PKEY, l); };
+  // Keep known quote units explicit; do not equate minor denominations such as GBp with GBP.
+  const quoteUnit = value => typeof value === 'string' && value !== 'XXX' && (/^[A-Z]{3}$/.test(value) || value === 'GBp') ? value : null;
+  const unavailable = 'Unavailable';
+  const rounded = n => (Math.round(n) || 0).toLocaleString();
+  const money = (n, unit) => finite(n) && unit ? (unit === 'USD' ? '$' : unit + ' ') + rounded(n) : unavailable;
+  const dailyMoney = (n, unit) => finite(n) && unit ? signed(n, 0) + (unit === 'USD' ? '' : ' ' + unit) : unavailable;
+  const usablePrice = q => finite(q?.price) && q.price > 0;
   T.portfolioHoldings = holdings;
   // Replace every holding at once (Investor kit broker import). Same storage path as manual edits, so account sync applies.
   T.portfolioReplace = list => write(PKEY, list.filter(h => h && /^[A-Za-z0-9.\-=^&]{1,24}$/.test(h.symbol) && finite(h.qty) && h.qty > 0).map(h => ({symbol: h.symbol, qty: h.qty})));
   async function analyze() {
     const list = holdings(); if (!list.length) return null;
     const hist = await Promise.all(list.map(h => T.symHistory(h.symbol, '2y'))), bench = await T.symHistory('SPY', '2y');
-    const histories = list.map((h, i) => ({...h, rows: hist[i]?.rows || [], currency: hist[i]?.currency || 'USD', name: hist[i]?.name || nameOf(h.symbol)}));
+    const histories = list.map((h, i) => ({...h, rows: hist[i]?.rows || [], currency: quoteUnit(hist[i]?.currency), name: hist[i]?.name || nameOf(h.symbol)}));
     const series = histories.filter(h => h.rows.length > 30);
     const excluded = histories.filter(h => h.rows.length <= 30).map(h => h.symbol);
-    if (!series.length) return {empty: true};
-    const dates = [...new Set(series.flatMap(h => h.rows.slice(-253).map(r => r.date.slice(0, 10))))].sort().slice(-253);
-    const priceAt = series.map(h => { const m = new Map(h.rows.map(r => [r.date.slice(0, 10), r.close])); let last = null; return dates.map(d => (last = m.get(d) ?? last)); });
-    const ok = dates.map((_, j) => priceAt.every(p => finite(p[j])));
-    const idx = dates.map((d, j) => j).filter(j => ok[j]);
+    if (!series.length) return {empty: true, histories};
+    const quotes = series.map(h => quoteFor(h.symbol));
+    const currencies = [...new Set(series.map(h => h.currency).filter(Boolean))];
+    const unknown = series.filter(h => !h.currency).map(h => h.symbol);
+    const mismatches = series.filter((h, i) => h.currency && quotes[i]?.currency && quoteUnit(quotes[i].currency) !== h.currency).map(h => h.symbol);
+    const issues = [];
+    if (currencies.length > 1) issues.push(`Holdings use different quote currencies (${currencies.join(', ')}).`);
+    if (unknown.length) issues.push(`Quote currency is unverified for ${unknown.join(', ')}.`);
+    if (mismatches.length) issues.push(`Current quote and history currencies differ for ${mismatches.join(', ')}.`);
+    const currencyIssue = issues.join(' '), currency = currencyIssue ? null : currencies[0];
+    const common = {series, histories, excluded, currency, currencyIssue};
+    if (!currency) return {...common, total: null, dayPL: null, weights: [], contrib: [], vols: [], hasRisk: false, days: 0};
+    // Carry non-trading sessions forward only inside the date interval covered by every holding.
+    // Never stretch an old history past its last observation just to make a portfolio series.
+    const bounds = series.map(h => {
+      const dates = h.rows.filter(r => finite(r.close) && r.close > 0).map(r => r.date.slice(0, 10)).sort();
+      return [dates[0], dates.at(-1)];
+    });
+    const start = bounds.map(b => b[0]).sort().at(-1), end = bounds.map(b => b[1]).sort()[0];
+    const dates = bounds.every(([lo, hi]) => lo && hi) && start <= end
+      ? [...new Set(series.flatMap(h => h.rows.map(r => r.date.slice(0, 10))))].filter(d => d >= start && d <= end).sort().slice(-253)
+      : [];
+    const priceAt = series.map(h => {
+      const valid = h.rows.filter(r => finite(r.close) && r.close > 0);
+      const m = new Map(valid.map(r => [r.date.slice(0, 10), r.close]));
+      let last = valid.findLast(r => r.date.slice(0, 10) < dates[0])?.close ?? null;
+      return dates.map(d => (last = m.get(d) ?? last));
+    });
+    const idx = dates.map((_, j) => j).filter(j => priceAt.every(p => finite(p[j])));
     const value = idx.map(j => series.reduce((s, h, i) => s + h.qty * priceAt[i][j], 0));
     const pr = [], hr = series.map(() => []);
     for (let k = 1; k < idx.length; k++) { pr.push(value[k] / value[k - 1] - 1); series.forEach((h, i) => hr[i].push(priceAt[i][idx[k]] / priceAt[i][idx[k - 1]] - 1)); }
+    const sharedObservations = series.every(h => new Set(h.rows.filter(r => {
+      const d = r.date.slice(0, 10);
+      return d >= dates[0] && d <= dates.at(-1) && finite(r.close) && r.close > 0;
+    }).map(r => r.date.slice(0, 10))).size >= 31);
+    const hasRisk = sharedObservations && pr.length >= 30 && pr.every(finite) && hr.every(r => r.every(finite));
     const mean = a => a.reduce((s, v) => s + v, 0) / a.length, cov = (a, b) => { const ma = mean(a), mb = mean(b); return a.reduce((s, v, i) => s + (v - ma) * (b[i] - mb), 0) / (a.length - 1); };
-    const vp = cov(pr, pr), sdp = Math.sqrt(vp);
-    const last = series.map((h, i) => { const q = quoteFor(h.symbol); return finite(q?.price) ? q.price : priceAt[i][idx.at(-1)]; });
+    const vp = hasRisk ? cov(pr, pr) : NaN, sdp = Math.sqrt(vp);
+    const last = series.map((h, i) => usablePrice(quotes[i]) ? quotes[i].price : h.rows.findLast(r => finite(r.close) && r.close > 0)?.close);
     const total = series.reduce((s, h, i) => s + h.qty * last[i], 0), weights = series.map((h, i) => h.qty * last[i] / total);
-    const dayPL = series.reduce((s, h, i) => { const q = quoteFor(h.symbol); return s + (finite(q?.previousClose) ? h.qty * (last[i] - q.previousClose) : 0); }, 0);
+    const dayLegs = quotes.map((q, i) => {
+      if (!finite(q?.price) || q.price <= 0 || !finite(q?.previousClose) || q.previousClose <= 0) return null;
+      const value = series[i].qty * (q.price - q.previousClose);
+      return finite(value) ? value : null;
+    });
+    const dayPL = dayLegs.every(finite) ? dayLegs.reduce((s, v) => s + v, 0) : null;
     const bmap = new Map((bench?.rows || []).map(r => [r.date.slice(0, 10), r.close])), br = [];
     for (let k = 1; k < idx.length; k++) { const a = bmap.get(dates[idx[k - 1]]), b = bmap.get(dates[idx[k]]); br.push(finite(a) && finite(b) ? b / a - 1 : null); }
-    const pairs = pr.map((v, k) => [v, br[k]]).filter(p => finite(p[1])), beta = pairs.length > 30 ? cov(pairs.map(p => p[0]), pairs.map(p => p[1])) / cov(pairs.map(p => p[1]), pairs.map(p => p[1])) : null;
+    const pairs = pr.map((v, k) => [v, br[k]]).filter(p => finite(p[1])), beta = currency === 'USD' && hasRisk && pairs.length > 30 ? cov(pairs.map(p => p[0]), pairs.map(p => p[1])) / cov(pairs.map(p => p[1]), pairs.map(p => p[1])) : null;
     let peak = -Infinity, mdd = 0; value.forEach(v => { peak = Math.max(peak, v); mdd = Math.min(mdd, v / peak - 1); });
     const sorted = [...pr].sort((a, b) => a - b), var95 = -sorted[Math.floor(sorted.length * 0.05)];
-    const vols = hr.map(r => Math.sqrt(cov(r, r))), divRatio = weights.reduce((s, w, i) => s + w * vols[i], 0) / sdp;
-    const contrib = hr.map((r, i) => weights[i] * cov(r, pr) / vp * 100);
-    const corr = hr.map(a => hr.map(b => cov(a, b) / Math.sqrt(cov(a, a) * cov(b, b))));
-    const currencies = [...new Set(series.map(h => h.currency))];
-    return {series, excluded, weights, last, total, dayPL, vol: sdp * Math.sqrt(252) * 100, beta, mdd: mdd * 100, var95: var95 * 100, varUsd: var95 * total, divRatio, effN: 1 / weights.reduce((s, w) => s + w * w, 0), contrib, corr, vols: vols.map(v => v * Math.sqrt(252) * 100),
-      ret: (value.at(-1) / value[0] - 1) * 100, curve: idx.map((j, k) => ({date: dates[j], close: value[k]})), bench: bench?.rows || [], currencies, days: pr.length,
+    const vols = hr.map(r => hasRisk ? Math.sqrt(cov(r, r)) : NaN), divRatio = weights.reduce((s, w, i) => s + w * vols[i], 0) / sdp;
+    const contrib = hr.map((r, i) => vp > 0 ? weights[i] * cov(r, pr) / vp * 100 : NaN);
+    const corr = hr.map((a, i) => hr.map((b, j) => vols[i] > 0 && vols[j] > 0 ? cov(a, b) / (vols[i] * vols[j]) : NaN));
+    return {...common, weights, last, total, dayPL, hasRisk, vol: sdp * Math.sqrt(252) * 100, beta, mdd: mdd * 100, var95: var95 * 100, varAmount: var95 * total, divRatio, effN: 1 / weights.reduce((s, w) => s + w * w, 0), contrib, corr, vols: vols.map(v => v * Math.sqrt(252) * 100),
+      ret: (value.at(-1) / value[0] - 1) * 100, curve: idx.map((j, k) => ({date: dates[j], close: value[k]})), bench: bench?.rows || [], days: pr.length,
       // Each holding's profit or loss as % of the portfolio's starting value (one shared deposit, so they add up).
       pl: {dates: idx.map(j => dates[j]), lines: series.map((h, i) => idx.map(j => h.qty * (priceAt[i][j] - priceAt[i][idx[0]]) / value[0] * 100))}};
   }
   /* Tick highlighting: portfolio value and today's P/L are recomputed from live prices, so they are observed when
      drawn (FynxTick.observe flashes them only right after a real price batch, never on a plain redraw). */
   const TK = window.FynxTick || null;
-  const portTicks = a => { if (TK) { TK.observe('port:value', Math.round(a.total), {digits: 0}); TK.observe('port:day', Math.round(a.dayPL), {digits: 0}); } };
+  const portValue = a => finite(a.total) ? Math.round(a.total) : null;
+  let tickUnit;
+  const portTicks = a => {
+    if (!TK) return;
+    const options = {digits: 0, silent: tickUnit !== a.currency};
+    tickUnit = a.currency;
+    if (finite(a.total)) TK.observe('port:value', portValue(a), options);
+    if (finite(a.dayPL)) TK.observe('port:day', Math.round(a.dayPL), options);
+  };
   const tickCard = (b, t) => TK && t ? TK.mark(b, t.key, t.value) : b;
   /* Coverage snapshot. Labels (VALUE vs COVERED VALUE), the coverage note, risk figures and amounts must all come from
      the same analysis. Each rendered view records which holdings it covers; a live tick may only patch amounts in a
      view whose coverage still matches, otherwise the whole view is redrawn (or marked out of date). */
-  const coverageKey = a => !a || a.empty ? 'none' : a.series.map(h => `${h.symbol}:${h.qty}`).join('|') + '/' + a.excluded.join(',');
+  const coverageKey = a => !a || a.empty ? 'none' : a.series.map(h => `${h.symbol}:${h.qty}`).join('|') + '/' + a.excluded.join(',') + '/' + a.hasRisk + '/' + (a.currency || a.currencyIssue);
   const markView = (node, view, a) => { node.dataset.portView = view; node.dataset.portCoverage = coverageKey(a); };
   const unmarkView = node => { delete node.dataset.portView; delete node.dataset.portCoverage; };
   const coverageNote = a => a.excluded.length
-    ? `Partial coverage: risk and value use ${a.series.length} of ${a.series.length + a.excluded.length} holdings. Not included (insufficient daily history): ${a.excluded.join(', ')}.`
+    ? `Partial coverage: ${a.currencyIssue ? 'daily price history is available for' : 'risk and value use'} ${a.series.length} of ${a.series.length + a.excluded.length} holdings. Not included (insufficient daily history): ${a.excluded.join(', ')}.`
     : '';
-  const portCards = a => [[a.excluded.length ? 'COVERED VALUE' : 'VALUE', '$' + Math.round(a.total).toLocaleString(), '', '', {key: 'port:value', value: Math.round(a.total)}], [a.excluded.length ? 'COVERED TODAY' : 'TODAY', signed(a.dayPL, 0), tone(a.dayPL), '', {key: 'port:day', value: Math.round(a.dayPL)}], ['1Y RETURN', signed(a.ret, 1, '%'), tone(a.ret)], ['VOLATILITY', a.vol.toFixed(1) + '% / yr'], ['BETA vs SPY', finite(a.beta) ? a.beta.toFixed(2) : '—'], ['MAX DRAWDOWN', a.mdd.toFixed(1) + '%', 'fx-down'], ['1-DAY VaR 95%', `$${Math.round(a.varUsd).toLocaleString()} (${a.var95.toFixed(2)}%)`], ['DIVERSIFICATION', `${a.divRatio.toFixed(2)}× · ${a.effN.toFixed(1)} effective`]];
+  const dayNote = 'Day change is unavailable without a quote and previous close for every covered holding.';
+  function dayNoteElement(a, make) {
+    const note = make(dayNote);
+    note.dataset.portDayNote = '';
+    note.hidden = !a.currency || finite(a.dayPL);
+    return note;
+  }
+  const historyNote = 'Not enough shared price history to measure risk (at least 31 price dates per holding in the shared period).';
+  const metric = (n, digits, suffix = '') => finite(n) ? n.toFixed(digits) + suffix : unavailable;
+  const portCards = a => [
+    [a.excluded.length ? 'COVERED VALUE' : 'VALUE', money(a.total, a.currency), '', '', {key: 'port:value', value: portValue(a)}],
+    [a.excluded.length ? 'COVERED TODAY' : 'TODAY', dailyMoney(a.dayPL, a.currency), finite(a.dayPL) ? tone(a.dayPL) : '', '', {key: 'port:day', value: finite(a.dayPL) ? Math.round(a.dayPL) : null}],
+    [a.days >= 252 ? '1Y RETURN' : 'PERIOD RETURN', a.hasRisk && finite(a.ret) ? signed(a.ret, 1, '%') : unavailable, a.hasRisk && finite(a.ret) ? tone(a.ret) : ''],
+    ['VOLATILITY', metric(a.vol, 1, '% / yr')], ['BETA vs SPY', metric(a.beta, 2)],
+    ['MAX DRAWDOWN', a.hasRisk ? metric(a.mdd, 1, '%') : unavailable, a.hasRisk ? 'fx-down' : ''],
+    ['1-DAY VaR 95%', a.hasRisk && finite(a.varAmount) ? `${money(a.varAmount, a.currency)} (${a.var95.toFixed(2)}%)` : unavailable],
+    ['DIVERSIFICATION', finite(a.divRatio) && finite(a.effN) ? `${a.divRatio.toFixed(2)}× · ${a.effN.toFixed(1)} effective` : unavailable],
+  ];
   /* --- Portfolio drawdown: holdings on one shared deposit ---------------------------------------------------------
    * Top: each holding's P/L as % of the starting portfolio value. Middle: the portfolio total (the sum). Bottom:
    * underwater — percentage points of the deposit each line sits below its own running peak. From real daily
@@ -282,8 +347,11 @@
     if (!a || a.empty) return host.append(el('p', 'fx-empty', 'Price history is not available for these holdings.'));
     portTicks(a);
     if (a.excluded.length) host.append(el('p', 'pg-note', coverageNote(a)));
+    host.append(dayNoteElement(a, t => el('p', 'pg-note', t)));
+    if (a.currencyIssue) host.append(el('p', 'pg-note', a.currencyIssue + ' Combined figures need one verified quote currency.'));
+    else if (!a.hasRisk) host.append(el('p', 'pg-note', historyNote));
     const out = el('div', 'fx-calcout'); portCards(a).slice(0, 6).forEach(([k, v, cls, , t]) => { const d = el('div'); d.append(el('span', '', k), tickCard(el('b', cls || '', v), t)); out.append(d); }); host.append(out);
-    a.series.map((h, i) => ({h, w: a.weights[i], c: a.contrib[i]})).sort((x, y) => y.w - x.w).slice(0, 6).forEach(({h, w, c}) => { const r = el('div', 'fx-row fx-c3'); r.append(el('b', '', shortOf(h.symbol)), el('span', 'fx-num', (w * 100).toFixed(1) + '% wt'), el('span', 'fx-num fx-dim', c.toFixed(0) + '% risk')); host.append(r); });
+    a.series.map((h, i) => ({h, w: a.weights[i], c: a.contrib[i]})).sort((x, y) => y.w - x.w).slice(0, 6).forEach(({h, w, c}) => { const r = el('div', 'fx-row fx-c3'); r.append(el('b', '', shortOf(h.symbol)), el('span', 'fx-num', metric(w * 100, 1, '% wt')), el('span', 'fx-num fx-dim', metric(c, 0, '% risk'))); host.append(r); });
     host.append(btn('Full analysis ▸', 'fx-chip fx-chip-link', () => T.openPage('port')));
   };
   T.EXTRA_GROUPS.push(['Portfolio & charts', ['port', 'cmp']]);
@@ -291,6 +359,7 @@
   // change) and flash them by their own direction. If new prices changed which holdings are covered (or left none),
   // redraw that view instead so labels, coverage note, risk and amounts stay one snapshot. Runs only while a view is shown.
   let tickRun = 0;
+  const updateHoldingQuotes = new WeakMap();
   const liveViews = () => [...document.querySelectorAll('[data-port-coverage]')].filter(v => v.isConnected !== false);
   if (TK && typeof window.addEventListener === 'function') window.addEventListener('fynx:ticks', async () => {
     if (!liveViews().length) return;
@@ -309,21 +378,53 @@
         stalePage.replaceChildren(el('p', 'pg-note', 'Holdings coverage changed with new prices. These figures are out of date.'), btn('Refresh analysis', 'fx-chip fx-chip-link pg-primary', () => PG.refresh?.('port')));
       } else PG.refresh?.('port');
     }
+    const current = views.filter(v => !stale.includes(v));
+    current.forEach(v => updateHoldingQuotes.get(v)?.(a?.histories || []));
     if (!a || a.empty) return;
-    for (const [k, value, text, cls] of [['port:value', Math.round(a.total), '$' + Math.round(a.total).toLocaleString(), ''], ['port:day', Math.round(a.dayPL), signed(a.dayPL, 0), tone(a.dayPL)]]) {
-      const dir = TK.ingest(k, value, {digits: 0});
-      // Only views drawn from this same coverage get new amounts; stale ones are being redrawn above.
-      views.filter(v => !stale.includes(v)).forEach(v => v.querySelectorAll(`[data-tick="${k}"]`).forEach(b => { b.textContent = text; b.classList.remove('fx-up', 'fx-down', 'fx-flat'); if (cls) b.classList.add(cls); b.dataset.tickV = String(value); if (dir) TK.flash(b, dir); }));
+    const amounts = [['port:value', portValue(a), money(a.total, a.currency), '']];
+    const hasDay = finite(a.dayPL);
+    amounts.push(['port:day', hasDay ? Math.round(a.dayPL) : null, dailyMoney(a.dayPL, a.currency), hasDay ? tone(a.dayPL) : '']);
+    // Keep existing controls and the holdings editor in place when only previous-close availability changes.
+    current.forEach(v => v.querySelectorAll('[data-port-day-note]').forEach(n => { n.hidden = !a.currency || hasDay; }));
+    for (const [k, value, text, cls] of amounts) {
+      const cells = current.flatMap(v => [...v.querySelectorAll(`[data-tick="${k}"]`)]);
+      const dir = finite(value) ? TK.ingest(k, value, {digits: 0, silent: !cells.some(b => b.dataset.tickV !== undefined)}) : '';
+      cells.forEach(b => {
+        const hadValue = b.dataset.tickV !== undefined;
+        if (b.textContent !== text) b.textContent = text;
+        b.classList.remove('fx-up', 'fx-down', 'fx-flat');
+        if (cls) b.classList.add(cls);
+        if (finite(value)) b.dataset.tickV = String(value); else delete b.dataset.tickV;
+        if (dir && hadValue) TK.flash(b, dir);
+      });
     }
   });
   PG.add('port', 'Portfolio', async (host, arg, alive) => {
     PG.setHead('PORT', 'Portfolio analytics', 'Your holdings, priced live, with risk measured from a year of real daily prices · shared with your signed-in devices');
     const ed = PG.section('Holdings'), tb = el('table', 'fx-table pg-table'), h = el('tr'); ['SYMBOL', 'NAME', 'QUANTITY', 'PRICE', 'VALUE', 'DAY', ''].forEach(x => h.append(el('th', '', x))); tb.append(h);
-    for (const x of holdings()) {
-      const q = quoteFor(x.symbol), tr = el('tr'), qty = el('input'); qty.type = 'number'; qty.min = '0'; qty.step = 'any'; qty.value = x.qty; qty.className = 'pg-qty'; qty.setAttribute('aria-label', `Quantity of ${x.symbol}`);
+    const quoteCells = [], positions = holdings();
+    for (const x of positions) {
+      const tr = el('tr'), qty = el('input'); qty.type = 'number'; qty.min = '0'; qty.step = 'any'; qty.value = x.qty; qty.className = 'pg-qty'; qty.setAttribute('aria-label', `Quantity of ${x.symbol}`);
       qty.addEventListener('change', () => { const n = Number(qty.value); if (!(qty.value !== '' && finite(n) && n > 0)) { qty.value = x.qty; T.say('Quantity must be above 0. Use ✕ to remove a holding.'); return; } editHoldings(l => { const h = l.find(y => y.symbol === x.symbol); if (h) h.qty = n; }); PG.rerender(); });
       const td = el('td'); td.append(qty);
-      tr.append(el('th', '', x.symbol), el('td', 'pg-name', nameOf(x.symbol)), td, tickCard(el('td', 'fx-num', q ? fmt(q.price, digitsOf(x.symbol)) : '…'), q && {key: 'px:' + x.symbol, value: q.price}), tickCard(el('td', 'fx-num', q ? '$' + Math.round(q.price * x.qty).toLocaleString() : '…'), q && {key: 'px:' + x.symbol}), tickCard(el('td', 'fx-num ' + tone(q?.changePercent), q ? signed(q.changePercent, 2, '%') : ''), q && {key: 'chg:' + x.symbol, value: q.changePercent}));
+      const px = el('td', 'fx-num'), val = el('td', 'fx-num'), change = el('td', 'fx-num');
+      quoteCells.push(({currency} = {}) => {
+        const q = quoteFor(x.symbol), unit = q?.currency ? quoteUnit(q.currency) : currency;
+        const hasQuote = usablePrice(q), hasChange = finite(q?.changePercent);
+        px.textContent = hasQuote ? fmt(q.price, digitsOf(x.symbol)) + (unit ? ' ' + unit : '') : unavailable;
+        val.textContent = hasQuote ? money(q.price * x.qty, unit) : unavailable;
+        change.textContent = hasChange ? signed(q.changePercent, 2, '%') : unavailable;
+        change.classList?.remove('fx-up', 'fx-down', 'fx-flat');
+        const cls = tone(q?.changePercent); if (cls) change.classList?.add(cls);
+        if (hasQuote) tickCard(px, {key: 'px:' + x.symbol, value: q.price});
+        else { delete px.dataset.tick; delete px.dataset.tickV; }
+        if (hasQuote && unit) tickCard(val, {key: 'px:' + x.symbol});
+        else { delete val.dataset.tick; delete val.dataset.tickV; }
+        if (hasChange) tickCard(change, {key: 'chg:' + x.symbol, value: q.changePercent});
+        else { delete change.dataset.tick; delete change.dataset.tickV; }
+      });
+      quoteCells.at(-1)();
+      tr.append(el('th', '', x.symbol), el('td', 'pg-name', nameOf(x.symbol)), td, px, val, change);
       const rm = el('td'); rm.append(btn('✕', 'fx-chip', () => { editHoldings(l => { const k = l.findIndex(y => y.symbol === x.symbol); if (k >= 0) l.splice(k, 1); }); PG.rerender(); }, `Remove ${x.symbol}`)); tr.append(rm); tb.append(tr);
     }
     const w = el('div', 'pg-scroll'); w.append(tb); ed.append(w);
@@ -362,35 +463,48 @@
     ed.append(PG.chips([btn('+ Add holding', 'fx-chip fx-chip-link pg-primary', () => T.openFinder({title: 'Add a holding', onPick: m => { editHoldings(l => { if (!l.some(x => x.symbol === m.symbol)) l.push({symbol: m.symbol, qty: 10}); }); T.openPage('port'); }})),
       importMarkets,
       holdings().length ? btn('Clear all', 'fx-chip', () => { write(PKEY, []); PG.rerender(); }) : null]));
-    ed.append(PG.sourceNote('Journal import adds each market you traded with about $10,000 of exposure; edit the quantities to match your account.'));
+    ed.append(PG.sourceNote('Journal import adds each market you traded with about 10,000 in that market’s quote units, without FX conversion. Edit the quantities to match your account.'));
     host.append(ed);
     if (!holdings().length) return host.append(el('p', 'pg-lead', 'Add the stocks, funds, coins or currencies you hold. The terminal prices them live and measures volatility, beta, drawdown, Value at Risk and diversification from their real daily history.'));
     const res = el('div'); res.append(el('p', 'fx-empty', 'Loading a year of prices…')); host.append(res);
     const a = await analyze(); if (!alive()) return; res.replaceChildren();
+    const updateQuotes = histories => {
+      const bySymbol = new Map(histories.map(h => [h.symbol, h]));
+      positions.forEach(({symbol}, i) => quoteCells[i](bySymbol.get(symbol)));
+    };
+    updateQuotes(a?.histories || []);
+    updateHoldingQuotes.set(res, updateQuotes);
     markView(res, 'page', a);
     if (!a || a.empty) return res.append(el('p', 'fx-empty', 'Price history is not available for these holdings.'));
     portTicks(a);
     if (a.excluded.length) res.append(PG.sourceNote(coverageNote(a)));
+    res.append(dayNoteElement(a, PG.sourceNote));
+    if (a.currencyIssue) res.append(PG.sourceNote(a.currencyIssue + ' Combined figures need one verified quote currency.'));
+    else if (!a.hasRisk) res.append(PG.sourceNote(historyNote));
     res.append(PG.cards(portCards(a)));
-    if (a.currencies.length > 1) res.append(PG.sourceNote(`Holdings trade in ${a.currencies.join(', ')}; values add them without currency conversion.`));
-    if (a.pl?.dates?.length > 5) res.append(drawdownSection(a));
-    const g = PG.grid('pg-g2'), c1 = PG.section('Portfolio vs S&P 500 (SPY) · 1 year'); c1.append(T.compareChart([{label: 'Portfolio', rows: a.curve}, {label: 'SPY', rows: a.bench}], (host.clientWidth || innerWidth) < 700 ? {W: 640, H: 440, scale: 2} : {W: 620, H: 260})); g.append(c1);
+    if (a.hasRisk && a.pl?.dates?.length > 5) res.append(drawdownSection(a));
+    const g = PG.grid('pg-g2');
+    if (a.hasRisk && a.currency === 'USD') {
+      const c1 = PG.section('Portfolio vs S&P 500 (SPY) · up to 1 year');
+      c1.append(T.compareChart([{label: 'Portfolio', rows: a.curve}, {label: 'SPY', rows: a.bench}], (host.clientWidth || innerWidth) < 700 ? {W: 640, H: 440, scale: 2} : {W: 620, H: 260}));
+      g.append(c1);
+    }
     const c2 = PG.section('Where the risk comes from'), t2 = el('table', 'fx-table pg-table'), h2 = el('tr'); ['HOLDING', 'WEIGHT', 'VOL / YR', 'SHARE OF RISK'].forEach(x => h2.append(el('th', '', x))); t2.append(h2);
-    a.series.map((h, i) => ({h, i})).sort((x, y) => a.contrib[y.i] - a.contrib[x.i]).forEach(({h, i}) => {
+    a.series.map((h, i) => ({h, i})).sort((x, y) => (finite(a.contrib[y.i]) ? a.contrib[y.i] : -Infinity) - (finite(a.contrib[x.i]) ? a.contrib[x.i] : -Infinity)).forEach(({h, i}) => {
       const tr = el('tr', 'pg-click'), select = () => T.setSymbol({symbol: h.symbol});
       tr.addEventListener('click', select);
       const symbol = el('th'); symbol.scope = 'row';
       symbol.append(btn(shortOf(h.symbol), 'fx-chip fx-chip-link', e => { e.stopPropagation(); select(); }, `Select ${h.symbol} in Terminal`));
-      tr.append(symbol, el('td', 'fx-num', (a.weights[i] * 100).toFixed(1) + '%'), el('td', 'fx-num', a.vols[i].toFixed(1) + '%'), el('td', 'fx-num', a.contrib[i].toFixed(1) + '%')); t2.append(tr);
+      tr.append(symbol, el('td', 'fx-num', metric(a.weights[i] * 100, 1, '%')), el('td', 'fx-num', metric(a.vols[i], 1, '%')), el('td', 'fx-num', metric(a.contrib[i], 1, '%'))); t2.append(tr);
     });
     c2.append(t2, PG.sourceNote('Share of risk = each holding’s contribution to portfolio variance. It can exceed its weight when a holding is volatile or moves with the rest.')); g.append(c2); res.append(g);
-    if (a.series.length >= 2 && a.series.length <= 14) {
-      const c3 = PG.section('Correlation of daily returns · 1 year'), grid = el('div', 'fx-corr pg-corr'); grid.style.gridTemplateColumns = `64px repeat(${a.series.length}, minmax(0,1fr))`;
+    if (a.hasRisk && a.series.length >= 2 && a.series.length <= 14) {
+      const c3 = PG.section('Correlation of daily returns · up to 1 year'), grid = el('div', 'fx-corr pg-corr'); grid.style.gridTemplateColumns = `64px repeat(${a.series.length}, minmax(0,1fr))`;
       grid.append(el('span')); a.series.forEach(h => grid.append(el('span', 'fx-ch', shortOf(h.symbol))));
-      a.corr.forEach((row, i) => { grid.append(el('span', 'fx-ch', shortOf(a.series[i].symbol))); row.forEach((v, j) => { const b = el('span', 'fx-cc', i === j ? '' : v.toFixed(2)); b.style.background = i === j ? 'transparent' : v >= 0 ? `rgba(91,141,239,${Math.abs(v) * 0.85})` : `rgba(244,162,97,${Math.abs(v) * 0.85})`; grid.append(b); }); });
-      c3.append(grid, PG.sourceNote('Blue: move together. Orange: move opposite. Lower numbers mean better diversification.')); res.append(c3);
+      a.corr.forEach((row, i) => { grid.append(el('span', 'fx-ch', shortOf(a.series[i].symbol))); row.forEach((v, j) => { const b = el('span', 'fx-cc', i === j ? '' : finite(v) ? v.toFixed(2) : '—'); b.style.background = i === j || !finite(v) ? 'transparent' : v >= 0 ? `rgba(91,141,239,${Math.abs(v) * 0.85})` : `rgba(244,162,97,${Math.abs(v) * 0.85})`; grid.append(b); }); });
+      c3.append(grid, PG.sourceNote('Blue: move together. Orange: move opposite. Lower numbers mean better diversification. A dash means correlation could not be measured.')); res.append(c3);
     }
-    const m = PG.section('How these are measured'); kv(m, [['Volatility', 'Standard deviation of daily portfolio returns × √252, with your current quantities held through the year.'], ['Beta', 'Sensitivity of daily portfolio returns to SPY.'], ['Max drawdown', 'Largest fall from a peak in portfolio value over the year.'], ['1-day VaR 95%', 'Historical: on 1 day in 20 the loss was at least this much.'], ['Diversification', 'Weighted average of holding volatilities divided by portfolio volatility (higher is more diversified); effective holdings = 1 / Σ weight².'], ['Data', `${a.days} daily returns from Yahoo Finance (delayed), adjusted for splits and dividends.`]]); res.append(m);
+    const m = PG.section('How these are measured'); kv(m, [['Volatility', 'Standard deviation of daily portfolio returns × √252, with your current quantities held through the year.'], ['Beta', 'Sensitivity of daily portfolio returns to SPY; shown for USD portfolios only.'], ['Max drawdown', 'Largest fall from a peak in portfolio value over the year.'], ['1-day VaR 95%', 'Historical: on 1 day in 20 the loss was at least this much.'], ['Diversification', 'Weighted average of holding volatilities divided by portfolio volatility (higher is more diversified); effective holdings = 1 / Σ weight².'], ['Data', a.currencyIssue ? 'No combined return series is calculated without a common quote currency.' : `${a.days} daily returns from Yahoo Finance (delayed), adjusted for splits and dividends.`]]); res.append(m);
   });
 
   /* ===== NEW LISTINGS ======================================================================= */

@@ -70,3 +70,12 @@ html[data-theme=dark] .ftv-time,body.dark-mode .ftv-time{color:#9fb0a8}
 }
 @media(prefers-reduced-motion:reduce){.ftv-card,.ftv-thumb img{transition:none}.ftv-skeleton .ftv-thumb,.ftv-line,.ftv-live-pill i,.ftv-dot{animation:none}}
 #ftv-player.ftv-dialog h3,html body[data-fynx-terminal] #ftv-player h3{color:#fff!important}
+.ftv-dialog.is-audio {max-height:calc(100dvh - 28px);overscroll-behavior:contain}
+.ftv-dialog .ftv-audio {padding:20px 16px 0;gap:12px}
+.ftv-dialog .ftv-audio-art {width:min(164px,35vw,25dvh);border-radius:8px}
+.ftv-speed {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;width:100%;font:600 14px/1.5 system-ui;color:#d9ede6}
+.ftv-speed :is(select,button),.ftv-retry {min-height:44px;padding:6px 12px;background:#193c30;color:#fff;border:1px solid #69917f;border-radius:6px;font-size:16px}
+.ftv-speed select {appearance:none;min-width:72px;text-align:center}
+.ftv-dialog .ftv-summary {margin-bottom:16px;font:400 15px/1.55 system-ui;overflow-wrap:anywhere;color:#ccdad3}
+.ftv-dialog .ftv-dialog-actions {position:sticky;bottom:0;background:#0b0f0e;padding-block:8px}
+.ftv-dialog .ftv-episode {min-height:48px}

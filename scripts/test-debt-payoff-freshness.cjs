@@ -425,3 +425,57 @@ test('alternate rate recomputes only against current inputs and resets with the 
   assert.equal(el('alternateDebtRate').value,'');
   assert.match(el('alternateDebtRateResult').textContent,/Enter another annual rate/);
 });
+
+test('yearly CSV matches unrounded yearly breakdown and preserves the monthly CSV', () => {
+  const {el, fire, files, removed, revoked} = boot();
+  assert.equal(el('yearlyExportBtn').disabled, false);
+  fire('scheduleExportBtn', 'click');
+  fire('yearlyExportBtn', 'click');
+  assert.equal(files[1].name, 'fynx-debt-payoff-yearly-totals.csv');
+  assert.equal(files[1].type, 'text/csv;charset=utf-8');
+  const [header, ...rows] = files[1].body.trimEnd().split('\r\n');
+  assert.equal(header, 'Payment Year,First Payment Month,Last Payment Month,Total Paid (USD),Principal Paid (USD),Interest Paid (USD),Ending Balance (USD)');
+  assert.equal(rows.length, 4);
+  assert.match(rows[3], /^4,37,40,/);
+  const displayed = [...el('payoffYearsBody').innerHTML.matchAll(/<tr>([\s\S]*?)<\/tr>/g)]
+    .map(row => [...row[1].matchAll(/<td>([^<]*)<\/td>/g)].map(cell => cell[1].replace(/[$,]/g, '')));
+  assert.deepEqual(rows.map(row => row.split(',').slice(3)), displayed);
+  assert.equal(files[0].body.trimEnd().split('\r\n').length, 41);
+  assert.deepEqual(removed, ['blob:fixture','blob:fixture']);
+  assert.deepEqual(revoked, ['blob:fixture','blob:fixture']);
+  assert.match(el('scheduleExportStatus').textContent, /4 payment years/);
+});
+
+test('yearly CSV handles a zero-rate partial final year and excludes comparison inputs', () => {
+  const {el, fire, files} = boot();
+  el('loanAmount').value = '1250'; el('interestRate').value = '0'; el('monthlyPayment').value = '100';
+  fire('calculateBtn', 'click');
+  fire('yearlyExportBtn', 'click');
+  assert.deepEqual(files[0].body.trimEnd().split('\r\n').slice(1), ['1,1,12,1200.00,1200.00,0.00,50.00','2,13,13,50.00,50.00,0.00,0.00']);
+  el('upfrontPayment').value = '500'; fire('upfrontPayment', 'input');
+  el('alternateDebtRate').value = '5'; fire('alternateDebtRate', 'input');
+  fire('yearlyExportBtn', 'click');
+  assert.equal(files[0].body, files[1].body);
+  el('extraPayment').value = '50'; fire('extraPayment', 'input');
+  assert.equal(el('yearlyExportBtn').disabled, true);
+  fire('calculateBtn', 'click'); fire('yearlyExportBtn', 'click');
+  assert.deepEqual(files[2].body.trimEnd().split('\r\n').slice(1), ['1,1,9,1250.00,1250.00,0.00,0.00']);
+});
+
+test('yearly CSV cannot export stale or invalid results and handles unavailable downloads', () => {
+  const h = boot();
+  h.el('monthlyPayment').value = '999';
+  h.fire('yearlyExportBtn', 'click');
+  assert.equal(h.files.length, 0);
+  assert.equal(h.el('yearlyExportBtn').disabled, true);
+  assert.match(h.el('scheduleExportStatus').textContent, /Calculate again/);
+  h.el('monthlyPayment').value = '0'; h.fire('calculateBtn', 'click');
+  assert.equal(h.el('yearlyExportBtn').disabled, true);
+  h.fire('resetBtn', 'click');
+  assert.equal(h.el('yearlyExportBtn').disabled, true);
+  const unsupported = boot({downloadsSupported:false});
+  unsupported.fire('yearlyExportBtn', 'click');
+  assert.equal(unsupported.files.length, 0);
+  assert.match(unsupported.el('scheduleExportStatus').textContent, /couldn’t prepare the CSV/);
+  assert.match(html, /id="yearlyExportBtn"[^>]*aria-describedby="scheduleExportHelp"[^>]*disabled/);
+});

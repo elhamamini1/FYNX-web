@@ -420,3 +420,32 @@ console.log('Market Holidays heatmap regression checks passed');
  } finally { dom.window.close(); }
  console.log('Market Holidays schedule-type filter and export checks passed');
 }
+
+// A portable link is a filter recipe, not a private state or calendar snapshot.
+const linkCode = html.match(/\/\* ------------------------------ Filter links ------------------------------ \*\/([\s\S]*?)\/\* ------------------------------ Filtering ------------------------------ \*\//);
+assert.ok(linkCode, 'find the production filter-link helpers');
+const options = (...values) => ({ options: values.map(value => ({ value })) });
+const state = { region: 'all', market: 'all', status: 'all', year: 2027, highImpactOnly: false, view: 'heatmap', month: 8 };
+const filteredLink = {};
+const linkContext = vm.createContext({
+  URLSearchParams, state, filteredLink, filterShare: { hidden: true },
+  regionSel: options('all', 'Americas', 'Europe', 'Asia'),
+  marketSel: options('all', 'Stocks', 'Options', 'Forex', 'Crypto'),
+  statusSel: options('all', 'closed', 'early', 'warning'),
+  yearSel: options('2025', '2026', '2027', '2028', '2029')
+});
+vm.runInContext(linkCode[1], linkContext);
+linkContext.restoreLinkedFilters('?year=2026&region=Europe&market=Stocks&status=early&impact=high&lookup=2026-12-24&private=exclude');
+assert.deepEqual(state, { region: 'Europe', market: 'Stocks', status: 'early', year: 2026, highImpactOnly: true, view: 'heatmap', month: 8 });
+linkContext.renderFilterLink();
+assert.equal(filteredLink.href, '/tools/market-holidays?year=2026&region=Europe&market=Stocks&status=early&impact=high');
+Object.assign(state, { region: 'all', market: 'all', status: 'all', year: 2027, highImpactOnly: false });
+linkContext.restoreLinkedFilters('?year=02026&region=Asia&region=Europe&market=%3Cscript%3E&status=wrong&impact=high&impact=high');
+assert.deepEqual(state, { region: 'all', market: 'all', status: 'all', year: 2027, highImpactOnly: false, view: 'heatmap', month: 8 });
+linkContext.restoreLinkedFilters('?year=2029&market=Crypto');
+linkContext.renderFilterLink();
+assert.equal(filteredLink.href, '/tools/market-holidays?year=2029&market=Crypto');
+Object.assign(state, { market: 'all' });
+linkContext.renderFilterLink();
+assert.equal(filteredLink.href, '/tools/market-holidays?year=2029', 'explicit year remains after clearing filters');
+console.log('Market holidays: exact allowlist, invalid and duplicate parameters, round-trip and clean permalink passed.');

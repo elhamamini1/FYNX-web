@@ -163,9 +163,9 @@ function renderPortfolioDrivers(area,result,analysisInput,historical){
  area.append(details);
 }
 // Reuse the matching run and its grouped P/L. This does not request or save another scenario.
+const portfolioDecimal=value=>typeof value==='number'||(typeof value==='string'&&/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(value.trim()))?Number(value):NaN;
 function renderPortfolioSymbolPreview(details,result,input,historical,symbols){
- const decimal=value=>typeof value==='number'||(typeof value==='string'&&/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(value.trim()))?Number(value):NaN;
- const balance=decimal(input?.balance),shock=decimal(input?.shock);
+ const balance=portfolioDecimal(input?.balance),shock=portfolioDecimal(input?.shock);
  if(!user||!entitled()||!Number.isFinite(balance)||balance<1||balance>1e9||!Number.isFinite(shock)||shock===0||Math.abs(shock)>100||
    !Number.isFinite(result.scenarioPL)||balance+result.scenarioPL!==result.scenarioEquity||
    !result.rows.every(row=>Number.isFinite(row.value)&&row.value*shock/100===row.scenarioPL))return;
@@ -439,8 +439,7 @@ const journalUnit=result=>{
 function renderJournalTradeWindows(area,result,unit,historical){
  if(selected!=='analytics'||!user||!entitled())return;
  const comparison=result.journalTradeWindows;
- // Old live servers and saved snapshots do not have the data to recreate these windows.
- if(!comparison&&!historical)return;
+ // Older live servers may not return the comparison; explain rather than hide it.
  const section=node('section'),heading=node('h3','Latest 20 trades vs. prior 20');
  heading.id='journal-trade-windows';section.setAttribute('aria-labelledby',heading.id);section.append(heading);
  const date=value=>{
@@ -457,8 +456,14 @@ function renderJournalTradeWindows(area,result,unit,historical){
   'boundary-unverified':'The split falls within one recorded date, so the two groups cannot be verified without guessing execution order.'
  };
  if(comparison?.status!=='ready'||comparison.size!==20||!valid(comparison.previous)||!valid(comparison.latest)||comparison.previous.end>=comparison.latest.start){
-  section.append(node('p',!comparison&&historical?'This saved result predates the trade-window comparison.':
+  section.append(node('p',!comparison?(historical?'This saved result predates the trade-window comparison.':'The trade-window comparison is not available in this response. Run Journal analysis again when the updated calculation is available.'):
    Object.hasOwn(messages,comparison?.status)?messages[comparison.status]:'The two trade windows could not be verified.'));
+  area.append(section);return;
+ }
+ // Saved and old-server ready results cannot prove the complete outer-cutoff check.
+ // Preserve the snapshot and other metrics; do not export an unverified comparison.
+ if(comparison.verification!=='latest40-recorded-dates-v2'){
+  section.append(node('p',historical?'This saved trade-window comparison uses an unverified calculation version. Run Journal analysis again for a verified comparison. Your saved snapshot is unchanged.':'The trade-window calculation version could not be verified. Run Journal analysis again when the updated calculation is available.'));
   area.append(section);return;
  }
  const grid=node('div',undefined,'metric-grid');
@@ -801,6 +806,7 @@ function normalizeMembership(raw,knownBillingAccount=false){
 }
 async function refresh(revision){
  if(revision!==membershipRevision)return false;
+ clearSavedPortfolioComparison();
  if(!user){state={tier:null,plans:{}};updateAccess();return true;}
  const epoch=authEpoch;
  let next,requestFailed=false;
@@ -843,7 +849,9 @@ function filterSaved(event){
  const raw=$('savedSearch').value.trim(),query=raw.toLocaleLowerCase(),tool=$('savedToolFilter').value;
  const bySymbol=/^symbol:/i.test(raw),ticker=bySymbol?raw.slice(7).trim().toUpperCase():'';
  const symbols=bySymbol?savedSymbolIndex():null;
- const age=$('savedAgeFilter').value,now=Date.now(),days=age==='7'?7:age==='30'?30:0;
+ const age=$('savedAgeFilter').value;
+ $('resetSavedFilters').hidden=!($('savedSearch').value||tool||age);
+ const now=Date.now(),days=age==='7'?7:age==='30'?30:0;
  const since=days?now-days*86400000:null;
  const list=$('savedItems'),entries=list.querySelectorAll('article');let matches=0,next=Infinity;
  for(const entry of entries){
@@ -1035,9 +1043,11 @@ function appendSavedReviewComparison(panel,sample,keys){
  group.append(list);panel.append(group);
 }
 function savedReviewSummary(items){
+ const now=Date.now();
  const keys=definitions.review.filter(([, , ,type])=>type==='checkbox');
  const eligible=items.filter(item=>item?.product==='review'&&item.locked!==true&&
   typeof item.id==='string'&&item.id.trim()&&Number.isFinite(item.createdAt)&&
+  item.createdAt>0&&item.createdAt<=now&&
   Number.isFinite(new Date(item.createdAt).valueOf())).sort((a,b)=>b.createdAt-a.createdAt);
  const seen=new Set(),duplicates=new Set(),valid=[];
  for(const item of eligible){
@@ -1060,13 +1070,92 @@ function savedReviewSummary(items){
   node('p','Based on your newest '+sample.length+' complete saved checklists with a date.'),
   node('p',max?'Most often unchecked: '+counts.filter(x=>x.count===max).map(x=>x.label).join('; ')+'.':'No steps were unchecked in this sample.'),
   list);
- const now=Date.now();
- appendSavedReviewComparison(panel,valid.filter(record=>record.date>0&&record.date<=now&&!duplicates.has(record.id)),keys);
+ appendSavedReviewComparison(panel,valid.filter(record=>!duplicates.has(record.id)),keys);
  panel.append(node('p','This is a self-assessment of your trading process, not a performance rating.'));
  return panel;
 }
+function savedPortfolioStressMetrics(input,result){
+ const balance=portfolioDecimal(input?.balance),shock=portfolioDecimal(input?.shock);
+ const positions=input?.positions,rows=result?.rows;
+ if(!Number.isFinite(balance)||balance<1||balance>1e9||!Number.isFinite(shock)||!shock||Math.abs(shock)>100||
+    !Array.isArray(positions)||!positions.length||positions.length>30||!Array.isArray(rows)||rows.length!==positions.length)return null;
+ let sum=0,correction=0,gross=0;
+ for(const [i,position] of positions.entries()){
+  const raw=position?.value,value=portfolioDecimal(raw),symbol=position?.symbol,row=rows[i];
+  if(!Number.isFinite(value)||Math.abs(value)>1e9||
+     (value===0&&typeof raw==='string'&&/[1-9]/.test(raw.trim().split(/[eE]/,1)[0]))||
+     typeof symbol!=='string'||!symbol.trim()||symbol.length>30||/[,\r\n]/.test(symbol)||
+     row?.symbol!==symbol.trim()||row.value!==value||row.scenarioPL!==value*shock/100)return null;
+  gross+=Math.abs(value);
+  // Match the compensated signed exposure in the Portfolio Stress model;
+  // a small real residual must survive large offsetting positions.
+  const next=sum+value;
+  correction+=Math.abs(sum)>=Math.abs(value)?(sum-next)+value:(value-next)+sum;
+  sum=next;
+ }
+ const net=sum+correction,pl=net===0?0:net*shock/100;
+ // Legacy results without enough evidence stay saved and readable in their
+ // normal workflow, but must not enter this aggregate comparison.
+ if(result.netExposure!==net||result.grossExposure!==gross||result.scenarioPL!==pl||result.scenarioEquity!==balance+pl)return null;
+ return {shock,impact:pl/balance*100,leverage:gross/balance};
+}
+function compareSavedPortfolioStress(items,labels,isCurrent){
+ const idCounts=new Map(),records=new Map(),shockCounts=new Map();
+ for(const item of items)idCounts.set(item.id,(idCounts.get(item.id)||0)+1);
+ for(const [index,item] of items.entries()){
+  if(item.product!=='portfolio'||item.locked===true||typeof item.id!=='string'||!item.id.trim()||idCounts.get(item.id)!==1||
+     !Number.isFinite(item.createdAt)||item.createdAt<=0||item.createdAt>Date.now()||!Number.isFinite(new Date(item.createdAt).valueOf()))continue;
+  const metrics=savedPortfolioStressMetrics(item.input,item.result);
+  if(!metrics)continue;
+  const {shock}=metrics;
+  records.set(item.id,{label:labels[index],createdAt:item.createdAt,...metrics});
+  shockCounts.set(shock,(shockCounts.get(shock)||0)+1);
+ }
+ if(![...shockCounts.values()].some(count=>count>1))return null;
+ const signed=(value,unit)=>(value>0?'+':'')+fmt(value)+unit;
+ // The comparator uses exact numeric equality. Display the same precision so
+ // different shocks never look identical in the choices.
+ const shockLabel=value=>(value>0?'+':'')+String(value)+'%';
+ const panel=node('details',undefined,'saved-watchlist-compare');
+ panel.setAttribute('data-saved-portfolio-stress-compare','');
+ panel.append(node('summary','Compare saved stress tests'),node('p','Choose two saved Portfolio Stress tests with the same price shock. The comparison doesn’t run a new analysis or change your saves.'));
+ const controls=['First saved stress test','Second saved stress test'].map(label=>{
+  const field=node('label',label,'saved-tool-filter'),select=node('select');
+  const placeholder=node('option','Choose a saved stress test');placeholder.value='';select.append(placeholder);
+  for(const [id,record] of records){
+   const option=node('option',record.label+' · '+shockLabel(record.shock));
+   option.value=id;select.append(option);
+  }
+  field.append(select);panel.append(field);return select;
+ });
+ const message=node('p','Choose two different saved stress tests.');
+ message.setAttribute('role','status');message.setAttribute('aria-atomic','true');
+ const results=node('div',undefined,'saved-watchlist-results');
+ panel.append(message,results,node('p','Each result uses its own starting equity. This is a modeled price shock, not a forecast, liquidation threshold, or measure of hedge effectiveness.'));
+ const update=()=>{
+  results.replaceChildren();
+  if(!isCurrent()){panel.remove();return;}
+  const [first,second]=controls.map(control=>records.get(control.value));
+  if(!first||!second||first===second){message.textContent='Choose two different saved stress tests.';return;}
+  if(first.shock!==second.shock){message.textContent='These price shocks differ. Choose two tests with the same signed shock.';return;}
+  const delta=signed(second.impact-first.impact,' percentage points');
+  message.textContent='Same '+shockLabel(first.shock)+' price shock. Modeled equity impact: '+signed(first.impact,'%')+' vs '+signed(second.impact,'%')+' ('+delta+', second minus first).';
+  for(const [label,record] of [['First',first],['Second',second]]){
+   const card=node('section'),date=node('p','Saved: ');
+   date.append(journalSnapshotDate(record.createdAt));
+   card.append(node('h4',label+': '+record.label),date,node('p','Gross exposure / starting equity: '+fmt(record.leverage,'grossLeverage')+'.'));
+   results.append(card);
+  }
+ };
+ for(const control of controls)control.addEventListener('change',update);
+ return panel;
+}
+function clearSavedPortfolioComparison(){
+ $('savedItems').querySelector('[data-saved-portfolio-stress-compare]')?.remove();
+}
 async function loadSaved(revision=membershipRevision){
  if(revision!==membershipRevision)return false;
+ clearSavedPortfolioComparison();
  const listRevision=++savedListRevision;
  const current=()=>revision===membershipRevision&&listRevision===savedListRevision;
  if(!user||!state.tier){clearSavedView(state.billingUnavailable?'Saved workspaces are temporarily unavailable. Refresh membership to try again.':'Sign in and activate a membership to save your work.');return true;}
@@ -1122,6 +1211,11 @@ async function loadSaved(revision=membershipRevision){
    if(reviewHadFocus)summary.querySelector('summary').focus({preventScroll:true});
   }
  }
+ const portfolioCurrent=()=>current()&&accountIsCurrent(uid,epoch)&&state.plans?.[state.tier]?.products?.includes('portfolio');
+ if(portfolioCurrent()){
+  const comparePortfolio=compareSavedPortfolioStress(d.items,actionContexts,portfolioCurrent);
+  if(comparePortfolio)$('savedItems').append(comparePortfolio);
+ }
  const rows=[],symbolsByRow=new WeakMap();
  for(const [index,item] of d.items.entries()){const el=node('article');el.dataset.product=String(item.product||'');el.dataset.search=(String(item.name||'')+' '+(catalog[item.product]?.[0]||item.product||'')).toLocaleLowerCase();el.append(node('strong',item.name),node('p',catalog[item.product]?.[0]||item.product));
  const savedDate=node('p',undefined,'saved-workspace-date'),dateLabel=journalSnapshotDate(item.createdAt);
@@ -1164,6 +1258,17 @@ for(const [value,label] of [['','All save dates'],['7','Past 7 days'],['30','Pas
  const option=node('option',label);option.value=value;dateFilter.append(option);
 }
 dateFilterWrap.append(dateFilterLabel,dateFilter);$('savedSort').parentNode.before(dateFilterWrap);
+const resetSavedFilters=node('button','Reset filters');
+resetSavedFilters.id='resetSavedFilters';resetSavedFilters.type='button';resetSavedFilters.hidden=true;
+resetSavedFilters.setAttribute('aria-controls','savedItems');
+$('savedSort').parentNode.after(resetSavedFilters);
+resetSavedFilters.addEventListener('click',()=>{
+ if(!user||!state.tier||state.billingUnavailable||$('savedSearchControls').hidden)return;
+ $('savedSearch').value=$('savedToolFilter').value=dateFilter.value='';
+ $('savedSearch').focus({preventScroll:true});
+ filterSaved();
+});
+
 $('savedToolFilter').addEventListener('change',filterSaved);
 dateFilter.addEventListener('change',filterSaved);
 $('savedSearch').addEventListener('input',filterSaved);

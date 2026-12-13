@@ -1,66 +1,146 @@
-/* Five-second strip movement; actual prices refresh at the source/cache cadence. */
+/* One set of focusable quotes. A second, presentation-only copy closes the
+   loop. The browser compositor moves the lane, never the document. */
 (function () {
   'use strict';
-  let latest, rendered, renderedAgeKey, refresh, motion;
-  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)');
-  const format=q=>q.price.toLocaleString('en-US',{minimumFractionDigits:['EURUSD=X','GBPUSD=X'].includes(q.symbol)?4:2,maximumFractionDigits:['EURUSD=X','GBPUSD=X'].includes(q.symbol)?4:2});
-  const change=q=>q.changePercent===null?'—':`${q.changePercent>0?'▲ ':q.changePercent<0?'▼ ':''}${Math.abs(q.changePercent).toFixed(2)}%`;
-  // The feed can be fetched recently while an individual exchange quote is hours old.
-  // Make its source age visible on touch screens, where hover-only titles do not work.
-  const olderSource=(quote,now)=> {
-    const time=Date.parse(quote?.asOf);
-    return Number.isFinite(time)&&now-time>45*60000;
-  };
-  function move(direction=1){
-    const track=document.querySelector('.terminal-ticker-track');if(!track)return;
-    const max=track.scrollWidth-track.clientWidth;
-    if(max<=0)return;
-    const next=direction>0?(track.scrollLeft>=max-2?0:Math.min(max,track.scrollLeft+185)):(track.scrollLeft<=2?max:Math.max(0,track.scrollLeft-185));
-    track.scrollTo({left:next,behavior:reduced?.matches?'auto':'smooth'});
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  const ny = new Intl.DateTimeFormat('en-US', {timeZone:'America/New_York',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  const stamp = new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+  let latest, host, track, lane, list, toggle, observer, motion, distance, refresh, pending, paused = false;
+  function node(tag, cls, text) {
+    const el = document.createElement(tag);
+    el.className = cls;
+    if (text) el.textContent = text;
+    return el;
+  }
+  function label(q, item) {
+    // Only infer a close from an actual 16:00 Eastern print. On early
+    // closes or ambiguous holiday gaps use the dated source label instead.
+    const at = new Date(q.asOf), age = Date.now() - at;
+    const parts = Object.fromEntries(ny.formatToParts(at).map(p => [p.type,p.value]));
+    const now = Object.fromEntries(ny.formatToParts(Date.now()).map(p => [p.type,p.value]));
+    const elapsed = age + (16*60 - Number(now.hour)*60 - Number(now.minute))*60000;
+    const days = Math.round(elapsed/86400000);
+    const prior = parts.weekday === 'Fri' ? 3 : 1;
+    if (item.group === 'ETF' && parts.hour === '16' && parts.minute === '00' &&
+        !['Sat','Sun'].includes(parts.weekday) && age >= 0 &&
+        (days < prior || (days === prior && Number(now.hour)*60+Number(now.minute)<570))) return 'Last close';
+    if (age > 45*60000) return 'As of';
+    return q.delayed ? 'Delayed' : 'Indicative';
+  }
+  function layout() {
+    if (!track?.isConnected) return;
+    const width = list.getBoundingClientRect().width;
+    const movable = list.children.length > 1 && width > host.clientWidth + 1 && !!lane.animate && !reduced?.matches;
+    toggle.hidden = !movable;
+    const manual = !movable || list.contains(document.activeElement) || document.activeElement === track;
+    toggle.setAttribute('aria-label', paused ? 'Resume market ticker' : 'Pause market ticker');
+    toggle.textContent = paused ? '▶' : 'Ⅱ';
+    const old = motion ? (motion.currentTime || 0) * .032 % distance : track.scrollLeft;
+    if (motion && (manual || width !== distance)) {
+      motion.cancel(); motion = null;
+    }
+    track.classList.toggle('is-moving', !manual);
+    if (manual) {
+      list.nextElementSibling?.remove();
+      track.scrollLeft = old;
+      return;
+    }
+    if (!list.nextElementSibling) {
+      const copy = list.cloneNode(true);
+      copy.setAttribute('aria-hidden','true');
+      for (const a of copy.children) a.tabIndex = -1;
+      // Focusing a pointer-only copy would otherwise remove it before click.
+      copy.addEventListener('mousedown', event => event.preventDefault());
+      lane.append(copy);
+    }
+    if (!motion) {
+      track.scrollLeft = 0;
+      distance = width;
+      motion = lane.animate([{transform:'translateX(0)'},{transform:'translateX(-'+width+'px)'}],
+        {duration:width/.032,iterations:Infinity,easing:'linear'});
+      motion.currentTime = old/.032;
+    }
+    if (document.hidden || paused) motion.pause();
+    else if (motion.playState === 'paused') motion.play();
+  }
+  function mount(root) {
+    observer?.disconnect(); motion?.cancel(); motion = null;
+    host = root;
+    track = node('div','terminal-ticker-track'); track.dir = 'ltr'; track.tabIndex=0; track.setAttribute('aria-label','Global market quotes');
+    lane = node('div','terminal-ticker-lane');
+    list = node('div','terminal-ticker-inner');
+    toggle = node('button','terminal-ticker-toggle');
+    toggle.type = 'button'; toggle.hidden = true;
+    toggle.addEventListener('click', () => { paused = !paused; layout(); });
+    track.addEventListener('focusin', e => {
+      layout();
+      e.target.scrollIntoView?.({block:'nearest',inline:'nearest'});
+    });
+    track.addEventListener('focusout', () => queueMicrotask(layout));
+    lane.append(list); track.append(lane); host.replaceChildren(track,toggle);
+    if (window.ResizeObserver) {
+      observer = new ResizeObserver(layout);
+      observer.observe(host); observer.observe(list);
+    }
   }
   function render(data) {
-    const host=document.querySelector('[data-terminal-ticker]');if(!host)return;
-    const now=Date.now();
-    // A cached snapshot can cross the source-age threshold without changing identity.
-    const ageKey=window.FynxTerminalData.instruments.map(item=>olderSource(data.quotes[item.symbol],now)?'1':'0').join('');
-    if(rendered===data&&renderedAgeKey===ageKey&&host.querySelector('.terminal-ticker-track'))return;
-    const previous=rendered;rendered=data;renderedAgeKey=ageKey;
-    let olderCount=0;
-    const track=document.createElement('div');track.className='terminal-ticker-track';track.tabIndex=0;track.setAttribute('aria-label','Global market quotes. Scroll to see more.');
-    const inner=document.createElement('div');inner.className='terminal-ticker-inner';
-    const label=document.createElement('a');label.href='/tools/research-heatmap';label.className='terminal-ticker-label';label.textContent='Global markets';inner.append(label);
-    for(const item of window.FynxTerminalData.instruments){
-      const q=data.quotes[item.symbol],older=olderSource(q,now),a=document.createElement('a');a.href='/tools/research-heatmap';a.className='terminal-ticker-item';
-      if(older)olderCount++;
-      const name=document.createElement('strong');name.textContent=item.shortName+(item.group==='ETF'?' ETF':'')+(older?' · Older':'');
-      const price=document.createElement('span');price.textContent=q?format(q):'Updating…';
-      const movement=document.createElement('span');movement.textContent=q?change(q):'—';
-      if(q){movement.className=q.changePercent>0?'terminal-up':q.changePercent<0?'terminal-down':'';a.title=`${item.name} · ${q.currency} · ${q.source} · As of ${new Date(q.asOf).toLocaleString()} · ${q.basis}${q.delayed?' · Delayed':' · Indicative'}${data.stale?' · Saved quote':''}${older?' · Older source quote':''}`;
-        if(previous?.quotes[item.symbol]&&previous.quotes[item.symbol].price!==q.price)price.classList.add('terminal-price-changed');}
-      a.append(name,price,movement);inner.append(a);
+    const root = document.querySelector('[data-terminal-ticker]');
+    if (!root) return;
+    if (root !== host) mount(root);
+    const old = new Map([...list.children].map(el=>[el.dataset.symbol,el]));
+    let i = 0;
+    for (const item of window.FynxTerminalData.instruments) {
+      const q = data.quotes[item.symbol];
+      if (!q || !Number.isFinite(Date.parse(q.asOf)) || !(q.price>0)) continue;
+      const a = old.get(item.symbol) || node('a','terminal-ticker-item');
+      old.delete(item.symbol);
+      a.href = '/tools/research-heatmap'; a.dataset.symbol = item.symbol;
+      const name = item.shortName + (item.group === 'ETF' ? ' ETF':'');
+      const status = (data.stale || q.saved ? 'Saved · ' : '') + label(q,item);
+      const digits = ['EURUSD=X','GBPUSD=X'].includes(item.symbol)?4:2;
+      const price = q.price.toLocaleString('en-US',{minimumFractionDigits:digits,maximumFractionDigits:digits});
+      const pct = q.changePercent;
+      const change = Number.isFinite(pct) ? (pct>0?'▲ ':pct<0?'▼ ':'')+Math.abs(pct).toFixed(2)+'%' : '—';
+      const time = node('time','',status+' '+stamp.format(new Date(q.asOf)));
+      time.dateTime = q.asOf;
+      const title = [name,item.name,price,q.currency,change,q.basis,time.textContent,q.source,
+        q.fetchedAt && 'Retrieved '+new Date(q.fetchedAt).toLocaleString()].filter(Boolean).join(' · ');
+      if (title !== a.title) {
+        a.title = title; a.setAttribute('aria-label', title);
+        a.replaceChildren(node('strong','',name),node('span','',price),
+          node('span',pct>0?'terminal-up':pct<0?'terminal-down':'',change),time);
+      }
+      if (list.children[i] !== a) list.insertBefore(a,list.children[i] || null);
+      i++;
     }
-    const status=document.createElement('small');status.className='terminal-ticker-status';status.textContent=data.status==='unavailable'?'Reconnecting to market quotes…':`${data.stale?'Saved':'Indicative / may be delayed'}${olderCount?' · '+olderCount+' older source quote'+(olderCount===1?'':'s'):''} · ${data.fetchedAt?new Date(data.fetchedAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):''} · Checks every minute`;
-    inner.append(status);track.append(inner);
-    const controls=document.createElement('div');controls.className='terminal-ticker-controls';
-    for(const [text,label,action] of [['‹','Previous market quotes',()=>move(-1)],['›','Next market quotes',()=>move(1)]]){
-      const button=document.createElement('button');button.type='button';button.textContent=text;button.setAttribute('aria-label',label);
-      button.addEventListener('click',action);controls.append(button);
+    for (const el of old.values()) {
+      if (el === document.activeElement) (list.querySelector('a:not(:focus)') || host).focus({preventScroll:true});
+      el.remove();
     }
-    // Replacing the snapshot must not strand keyboard/VoiceOver users on <body>.
-    // The ticker always renders the same focusable slots: track, label,
-    // instrument links, then previous/next controls.
-    const focusSelector = '.terminal-ticker-track, .terminal-ticker-label, .terminal-ticker-item, .terminal-ticker-controls button';
-    const focusedSlot = [...host.querySelectorAll(focusSelector)].indexOf(document.activeElement);
-    const left=host.querySelector('.terminal-ticker-track')?.scrollLeft||0;
-    host.replaceChildren(track,controls);
-    track.scrollLeft=left;
-    if(focusedSlot!==-1)host.querySelectorAll(focusSelector)[focusedSlot]?.focus({preventScroll:true});
+    if (!i) list.append(node('small','terminal-ticker-status','Market quotes unavailable'));
+    list.nextElementSibling?.remove();
+    layout();
   }
-  function start(){if(document.hidden||!window.FynxTerminalData||!document.body.hasAttribute('data-fynx-terminal'))return;window.FynxTerminalData.loadQuotes().then(data=>{latest=data;render(data);document.dispatchEvent(new CustomEvent('fynx:terminal-quotes',{detail:data}));}).catch(()=>{const status=document.querySelector('.terminal-ticker-status');if(status)status.textContent='Quote refresh unavailable · Previous source times still apply';});}
-  function timers(){if(!refresh)refresh=setInterval(start,15*60000);if(!motion)motion=setInterval(()=>{const host=document.querySelector('[data-terminal-ticker]');if(!document.hidden&&!reduced?.matches&&host&&!host.contains(document.activeElement))move();},5000);}
-  document.addEventListener('fynx:terminal-header',()=>{if(latest)render(latest);});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)start();});
-  window.addEventListener('pagehide',()=>{clearInterval(refresh);clearInterval(motion);refresh=motion=null;});
-  window.addEventListener('pageshow',()=>{timers();start();});
-  timers();if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+  function start() {
+    if (pending || document.hidden || !window.FynxTerminalData || !document.body?.hasAttribute('data-fynx-terminal')) return;
+    pending = window.FynxTerminalData.loadQuotes().then(data => {
+      latest = data; render(data);
+      document.dispatchEvent(new CustomEvent('fynx:terminal-quotes',{detail:data}));
+    }).catch(() => render({quotes:{}})).finally(() => { pending = null; });
+  }
+  function resume() {
+    clearInterval(refresh);
+    if (!document.hidden) {
+      start();
+      refresh = setInterval(start,15*60000);
+    }
+    layout();
+  }
+  document.addEventListener('fynx:terminal-header',()=>{if (latest) render(latest);});
+  reduced?.addEventListener?.('change',layout);
+  document.addEventListener('visibilitychange',resume);
+  window.addEventListener('pagehide',()=>{clearInterval(refresh);motion?.pause();});
+  window.addEventListener('pageshow',e=>{if(e.persisted)resume();});
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',resume,{once:true});
+  else resume();
 })();

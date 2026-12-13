@@ -24,12 +24,13 @@ const html = `<!doctype html><html><body>
 const flush = () => new Promise(resolve => setImmediate(resolve));
 const settle = async () => { await flush(); await flush(); await flush(); };
 
-function setup(loader) {
+function setup(loader, coverage) {
   const dom = new JSDOM(html, { url: 'https://www.fynxfinanceworld.com/markets/stocks.html', runScripts: 'outside-only' });
   const w = dom.window;
   let checkCoverage;
   w.setInterval = cb => { checkCoverage = cb; return 1; }; // Do not create test timers.
   w.FynxEdition = { get: () => 'us', editions: [{ id: 'us', label: 'United States', locale: 'en-US' }] };
+  if (coverage) w.FynxCoverage = coverage;
   if (loader !== undefined) w.FYNXMarketIntelligenceData = { loadHeadlines: loader };
   w.eval(source);
   const doc = w.document;
@@ -65,7 +66,7 @@ test('missing news loader does not trap a non-Global edition in a busy state', a
   try {
     await settle();
     completed(app, 'unavailable');
-    assert.match(app.lead.textContent, /Loading the latest reporting/i); assert.doesNotMatch(app.lead.textContent, /unavailable/i);
+    assert.match(app.lead.textContent, /No reporting available right now/i); assert.doesNotMatch(app.lead.textContent, /unavailable/i);
     assert.match(app.label.textContent, /Sources unavailable/i);
     assert.doesNotMatch(app.lead.textContent, /Verified source headline/);
   } finally { app.close(); }
@@ -86,7 +87,7 @@ test('rejected source requests finish with retry enabled instead of a permanent 
     await settle();
     assert.equal(calls, 2);
     completed(app, 'unavailable');
-    assert.match(app.lead.textContent, /Loading the latest reporting/i); assert.doesNotMatch(app.lead.textContent, /unavailable/i);
+    assert.match(app.lead.textContent, /No reporting available right now/i); assert.doesNotMatch(app.lead.textContent, /unavailable/i);
   } finally { app.close(); }
 });
 test('after an outage, Retry renders genuinely sourced coverage', async () => {
@@ -164,7 +165,7 @@ test('changing edition never presents retained reporting from the previous editi
     await settle();
     completed(app, 'unavailable');
     assert.doesNotMatch(app.lead.textContent, /Verified source headline/);
-    assert.match(app.lead.textContent, /Loading the latest reporting/i); assert.doesNotMatch(app.lead.textContent, /unavailable/i);
+    assert.match(app.lead.textContent, /No reporting available right now/i); assert.doesNotMatch(app.lead.textContent, /unavailable/i);
   } finally { app.close(); }
 });
 
@@ -184,7 +185,7 @@ test('a successful empty update is not mislabeled as saved coverage', async () =
     await settle();
     completed(app, 'fresh');
     assert.doesNotMatch(app.lead.textContent, /Verified source headline/);
-    assert.match(app.lead.textContent, /Loading the latest reporting/i);
+    assert.match(app.lead.textContent, /No reporting available right now/i);
   } finally { app.close(); }
 });
 
@@ -241,17 +242,17 @@ test('Show more appends reporting without replacing the lead and focuses the fir
     const cards = () => [...latest.querySelectorAll('article')];
     const heading = article => article.querySelector('h3 a');
     const prior = cards()[0];
-    assert.equal(cards().length,8);
+    assert.equal(cards().length,6);
     assert.equal(more.hidden,false);
-    assert.match(more.textContent,/11/);
+    assert.match(more.textContent,/Load More/);
     more.focus(); more.click();
     assert.equal(cards().length,16);
     assert.strictEqual(cards()[0],prior);
     assert.strictEqual(app.lead.querySelector('article'),lead);
     assert.strictEqual(app.doc.querySelector('[data-newsroom-secondary] article'),secondary);
-    assert.strictEqual(app.doc.activeElement,heading(cards()[8]));
+    assert.strictEqual(app.doc.activeElement,heading(cards()[6]));
     assert.equal(more.hidden,false);
-    assert.match(more.textContent,/3/);
+    assert.match(more.textContent,/Load More/);
     more.focus(); more.click();
     assert.equal(cards().length,19);
     assert.strictEqual(cards()[0],prior);
@@ -373,5 +374,35 @@ test('recent and empty fresh results have distinct truthful status text', async 
     completed(app, 'fresh');
     assert.match(statusText(app), /No matching reports returned/);
     assert.doesNotMatch(statusText(app), /Past 24 hours/);
+  } finally { app.close(); }
+});
+
+
+test('asynchronous Load More remains focusable and ignores repeat activation', async () => {
+  const all = Array.from({length:16}, (_,i)=>({
+    ...story('us'), title:'Fixture archive report '+(i+1), url:'https://example.com/archive-'+i, rank:i+1
+  }));
+  const archive = {
+    more: true, calls: 0, fill(rows, desired) {
+      if (desired === 10) return Promise.resolve(rows);
+      this.calls++;
+      return new Promise(resolve => { this.finish = () => { this.more = false; resolve(all); }; });
+    }
+  };
+  const app = setup(async()=>fresh(all.slice(0,10)), {archive:()=>archive,unique:rows=>rows,href:()=>null});
+  try {
+    await settle();
+    const more = app.doc.querySelector('[data-newsroom-more]');
+    more.focus(); more.click(); more.click();
+    assert.equal(archive.calls, 1);
+    assert.equal(more.disabled, false, 'keep keyboard focus while waiting');
+    assert.equal(more.getAttribute('aria-disabled'),'true');
+    assert.equal(app.doc.activeElement,more);
+    archive.finish(); await settle();
+    const latest=app.doc.querySelector('[data-newsroom-latest]');
+    assert.equal(latest.children.length,12);
+    assert.equal(more.hidden,true);
+    assert.equal(more.hasAttribute('aria-disabled'),false);
+    assert.equal(app.doc.activeElement,latest.children[6].querySelector('h3 a'));
   } finally { app.close(); }
 });

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script src="/assets/js/site-theme-init.js?v=20261211-polish-2"></script>
+  <script src="/assets/js/site-theme-init.js?v=20261212-international-2"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <style>
@@ -626,7 +626,10 @@
     .fx-overlap-fields :is(select,input):focus-visible{outline:2px solid currentColor;outline-offset:3px}
     #fx-overlap-result{margin-top:.8rem;line-height:1.5;min-height:1.5em}
     #fx-overlap-calendar:disabled,#fx-overlap-copy:disabled{opacity:.6;cursor:not-allowed}
-    #fx-overlap-copy{min-height:44px}
+    #fx-overlap-copy,#fx-overlap-week{min-height:44px}
+    #fx-overlap-week-view[hidden]{display:none}
+    #fx-overlap-week-days{padding-inline-start:1.5rem}
+    #fx-overlap-week-days li{margin:.5rem 0;overflow-wrap:anywhere}
     #fx-overlap-copy-text{width:100%;max-width:100%;box-sizing:border-box;padding:.55rem;font:inherit;color:inherit;background:var(--panel);border:1px solid var(--border);border-radius:.6rem}
     @media(max-width:560px){.fx-overlap-fields{grid-template-columns:minmax(0,1fr)}}
   </style>
@@ -797,9 +800,15 @@
       </fieldset>
       <button class="btn" id="fx-overlap-run" type="submit" disabled>Find overlap</button>
       <button class="btn" id="fx-overlap-next" type="submit" disabled aria-describedby="fx-overlap-next-note">Find next overlap</button>
+      <button class="btn" id="fx-overlap-week" type="button" disabled aria-describedby="fx-overlap-week-note">Preview 7 days</button>
+      <p id="fx-overlap-week-note">Starts on the selected UTC date. Includes dates without a modeled overlap.</p>
       <p id="fx-overlap-next-note">Search up to 14 UTC days after the selected date for the next modeled overlap.</p>
     </form>
     <p id="fx-overlap-result" role="status" aria-live="polite" aria-atomic="true"></p>
+    <section id="fx-overlap-week-view" aria-labelledby="fx-overlap-week-title" hidden>
+      <h3 id="fx-overlap-week-title">7-day forex overlap preview</h3>
+      <ol id="fx-overlap-week-days"></ol>
+    </section>
     <p id="fx-overlap-limits">Uses modeled local weekday hours and daylight saving time. It is not a live status check and does not account for holidays, broker schedules, or interruptions.</p>
     <button class="btn" id="fx-overlap-calendar" type="button" aria-describedby="fx-overlap-calendar-note" disabled>Download overlap (.ics)</button>
     <p id="fx-overlap-calendar-note">Find an overlap to download its hours as a one-time calendar event. Open the file with your calendar app to import it.</p>
@@ -1746,7 +1755,7 @@ setInterval(tickClock, 15000);
 setInterval(tickMain, 30000);
 </script>
 
-<script src="/assets/js/fx-session-overlap.js?v=20261212-copy-1"></script>
+<script src="/assets/js/fx-session-overlap.js?v=20261213-overlap-week-1"></script>
 <footer></footer><script type="module" src="/assets/js/account-sync.js?v=20261210-sync-quota-1"></script>
 </body>
 </html>

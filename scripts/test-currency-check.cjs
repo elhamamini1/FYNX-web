@@ -91,9 +91,9 @@ test("main conversion distinguishes invalid rate from unrepresentable result", (
   const fromCurrency = { value: "USD" }, toCurrency = { value: "EUR" };
   const resultArea = {}, rateDirection = {};
   let rendered = null;
-  const calc = new Function("amountInput", "customRateInput", "fromCurrency", "toCurrency", "resultArea", "rateDirection", "renderResult",
+  const calc = new Function("amountInput", "customRateInput", "fromCurrency", "toCurrency", "resultArea", "rateDirection", "renderResult", "announceConversion",
     html.slice(start, end) + "\nreturn calculateConversion;")(
-      amountInput, customRateInput, fromCurrency, toCurrency, resultArea, rateDirection, (...args) => { rendered = args; });
+      amountInput, customRateInput, fromCurrency, toCurrency, resultArea, rateDirection, (...args) => { rendered = args; }, () => {});
   for (const [amount, rate] of [["1e-200", "1e-200"], ["1e308", "2"], ["1", "5e-324"]]) {
     amountInput.value = amount; customRateInput.value = rate;
     calc();

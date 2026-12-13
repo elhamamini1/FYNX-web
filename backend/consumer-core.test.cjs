@@ -1047,7 +1047,7 @@ test('Journal contrasts the newest two complete groups without borrowing older o
  input.splice(19,0,{pl:'1e-9999',date:'bad',currency:'EUR'});
  const r=run('analytics',{},input);
  assert.equal(r.excludedTrades,1);
- assert.deepEqual(r.journalTradeWindows,{status:'ready',size:20,
+ assert.deepEqual(r.journalTradeWindows,{status:'ready',size:20,verification:'latest40-recorded-dates-v2',
   previous:{start:'2025-01-02',end:'2025-01-21',wins:10,losses:10,breakEven:0,netPL:10},
   latest:{start:'2025-01-22',end:'2025-02-10',wins:10,losses:0,breakEven:10,netPL:30}});
 });
@@ -1089,4 +1089,32 @@ test('Journal verifies the outer cutoff of the latest 40 eligible trades',()=>{
  assert.deepEqual(get(valid.map((r,i)=>i===0?{...r,date:valid[2].date}:r)),{status:'dates-unverified',size:20});
  assert.deepEqual(get([{pl:'bad',date:'bad',currency:'EUR'},...valid]),get(valid));
  assert.equal(get(valid.slice(1)).status,'ready');
+});
+
+test('Journal verifies all excluded eligible dates against the latest-40 outer cutoff',()=>{
+ const get=rows=>run('analytics',{},rows).journalTradeWindows;
+ const valid=windowJournal([1000,-1000,...Array(40).fill(1)]);
+ const expected=get(valid);
+ assert.equal(expected.status,'ready');
+ assert.equal(expected.previous.netPL,20);
+ assert.equal(expected.latest.netPL,20);
+ for(const olderCount of [2,3,10,960]){
+  const history=windowJournal([...Array(olderCount).fill(1000),...Array(40).fill(1)]);
+  const baseline=get(history);
+  assert.equal(baseline.status,'ready');
+  for(const i of new Set([0,olderCount-2,olderCount-1])){
+   for(const [date,status] of [[history[olderCount].date,'boundary-unverified'],[history[olderCount+1].date,'dates-unverified'],['bad','dates-unverified'],[undefined,'dates-unverified']]){
+    const changed=history.map((row,index)=>index===i?{...row,date}:row);
+    assert.deepEqual(get(changed),{status,size:20});
+    // Excluding invalid realized P/L still precedes date verification.
+    changed[i]={...changed[i],pl:'bad'};
+    assert.deepEqual(get(changed),baseline);
+   }
+  }
+ }
+ // Order within the excluded history does not change membership of the latest 40.
+ assert.deepEqual(get([valid[1],valid[0],...valid.slice(2)]),expected);
+ const ambiguous=valid.map((row,i)=>i===0?{...row,date:valid[2].date}:row);
+ assert.equal(run('analytics',{},ambiguous).netPL,run('analytics',{},valid).netPL);
+ assert.equal(run('analytics',{},ambiguous).trades,42);
 });

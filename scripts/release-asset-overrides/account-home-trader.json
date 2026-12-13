@@ -6,7 +6,7 @@
   "assets/css/terminal-trader.css": "20261210-account-home-trader-1",
   "assets/discovery.css": "20261211-polish-2",
   "assets/js/account-system.js": "20261210-account-home-trader-1",
-  "assets/js/account-ui.js": "20261210-account-home-trader-1",
+  "assets/js/account-ui.js": "20261212-phone-1",
   "assets/js/auto-news-ingest.js": "20261210-account-home-trader-1",
   "assets/js/cloud-learning.js": "20261210-account-home-trader-1",
   "assets/js/edge/app.js": "20261210-account-home-trader-1",
@@ -14,8 +14,8 @@
   "assets/js/intelligence-editorial-preferences.js": "20261210-account-home-trader-1",
   "assets/js/intelligence-workspace.js": "20261210-account-home-trader-1",
   "assets/js/intelligence.js": "20261210-account-home-trader-1",
-  "assets/js/news-preferences.js": "20261210-account-home-trader-1",
-  "assets/js/newsroom-media.js": "20261211-polish-1",
+  "assets/js/news-preferences.js": "20261212-world-1",
+  "assets/js/newsroom-media.js": "20261212-quality-1",
   "assets/js/notifications/engine.js": "20261210-account-home-trader-1",
   "assets/js/related-next.js": "20261210-account-home-trader-1",
   "assets/js/research/app.js": "20261210-account-home-trader-1",
@@ -27,5 +27,5 @@
   "assets/js/shared-story.js": "20261210-account-home-trader-1",
   "assets/js/terminal/notify-bridge.js": "20261210-account-home-trader-1",
   "assets/js/terminal/trader-math.js": "20261210-account-home-trader-1",
-  "fynx-nav.js": "20261210-account-home-trader-1"
+  "fynx-nav.js": "20261212-phone-1"
 }

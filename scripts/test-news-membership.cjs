@@ -27,7 +27,8 @@ test('guests can read the source and see honest monthly web membership pricing',
   const h = harness(); await h.open(); assert.equal(h.calls.length, 0);
   assert.match(h.doc.querySelector('.news-member-primary').textContent, /5.99\/month/);
   assert.match(h.doc.body.textContent, /Publisher subscriptions are separate/);
-  assert.match(h.doc.body.textContent, /not automatically interchangeable/);
+  assert.match(h.doc.body.textContent, /Included features are verified for your signed-in FYNX account/);
+  assert.match(h.doc.body.textContent, /Manage billing with the provider where you subscribed/);
   assert.equal(h.doc.querySelector('.news-member-free').href, article.url);
   assert.equal(h.doc.querySelector('button[form]'), null); h.close();
 });
@@ -360,7 +361,7 @@ for (const moveFocus of [false, true]) {
       const link = h.doc.querySelector('#newsMembershipActions .news-member-primary');
       assert.equal(link.textContent, 'View saved research');
       assert.equal(h.doc.activeElement, moveFocus ? note : link);
-      assert.equal(link.getAttribute('href'), '/pro.html?tool=watchlist#workbench');
+      assert.equal(link.getAttribute('href'), '/pro?tool=watchlist#workbench');
       assert.deepEqual(h.calls.map(c => c.action), ['status', 'save']);
       h.doc.querySelector('.news-member-close').click();
       assert.equal(h.doc.activeElement, starter);

@@ -1,6 +1,6 @@
 /* FYNX News search (/news/search?q=…). Type any person, company or topic and get, on one page:
  *   - who or what it is (Wikipedia summary and photo, with the link), and for a person the companies they own or run
- *   - the latest reporting: FYNX briefs from the FYNX market feed first, then other publishers from Google News
+ *   - the latest reporting: FYNX briefs from the FYNX market feed first, then publisher headlines from GDELT
  *   - recent videos, playable here
  *   - recent coverage of each connected company
  * Every section says plainly when a source could not be checked, with a retry; nothing is filled in or guessed. */
@@ -59,16 +59,21 @@
       url: safe(it.link) || safe(it.sourceUrl), brief: readerHref(it), image: safe(it.imageUrl) || ''})).filter(x => x.title && (x.brief || x.url));
   }
 
+  let archiveSection;
   let seq = 0, allNews = [], shown = 0;
   function newsCard(n, lead) {
     const href = n.brief || n.url, external = !n.brief;
+    const original = document.documentElement.dataset?.fynxLocalized || (window.FynxTranslate?.language !== 'en' && window.FynxTranslate?.language);
     return `<article class="ns-story${lead && n.image ? ' ns-story-lead' : ''}">${lead && n.image ? `<a class="ns-story-img" href="${esc(href)}"${external ? ' target="_blank" rel="noopener"' : ''} tabindex="-1" aria-hidden="true"><img src="${esc(n.image)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.closest('.ns-story-img').remove()"></a>` : ''}
-      <div><p class="ns-story-meta"><b>${esc(n.source)}</b><span>${esc(ago(n.publishedAt))}</span>${n.brief ? '<span class="ns-tag">FYNX brief</span>' : ''}</p>
+      <div><p class="ns-story-meta"><b>${esc(n.source)}</b>${original ? '<span class="ns-tag">Original version</span>' : ''}<span>${esc(Number.isFinite(Date.parse(n.publishedAt))?new Date(n.publishedAt).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}):'')}</span>${n.brief && !n.desk ? '<span class="ns-tag">FYNX brief</span>' : ''}</p>
       <h3><a href="${esc(href)}"${external ? ' target="_blank" rel="noopener"' : ''}>${esc(n.title)}${external ? ' <span aria-hidden="true">↗</span><span class="ns-sr"> (opens publisher site)</span>' : ''}</a></h3></div></article>`;
   }
-  function paintNews(step = 12) {
+  function paintNews(step = 10) {
     const next = allNews.slice(0, shown + step); shown = next.length;
-    el.news.innerHTML = next.map((n, i) => newsCard(n, i === 0)).join('');
+    const existing = shown > step ? el.news.querySelectorAll('.ns-story').length : 0;
+    if(!existing || shown<=step)el.news.innerHTML=next.map((n,i)=>newsCard(n,i===0)).join('');
+    else el.news.insertAdjacentHTML('beforeend',next.slice(existing).map(n=>newsCard(n,false)).join(''));
+    el.more.textContent='Load More';
     el.more.hidden = shown >= allNews.length;
   }
   function mergeNews(fynx, other) {
@@ -102,7 +107,7 @@
   function play(id, title) {
     if (!/^[\w-]{11}$/.test(id)) return;
     el.player.innerHTML = `<div class="ns-player-box" role="dialog" aria-modal="true" aria-label="${esc(title)}"><button type="button" class="ns-player-close" data-ns-close aria-label="Close video">✕</button>
-      <div class="ns-frame"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&playsinline=1" title="${esc(title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+      <div class="ns-frame"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?${esc(new URLSearchParams({autoplay:'1',rel:'0',playsinline:'1',...(window.FynxTranslate?.videoParams?.()||{})}).toString())}" title="${esc(title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
       <p>${esc(title)} <a href="https://www.youtube.com/watch?v=${encodeURIComponent(id)}" target="_blank" rel="noopener">Open on YouTube ↗</a></p></div>`;
     el.player.hidden = false; document.documentElement.classList.add('ns-playing');
     el.player.querySelector('[data-ns-close]').focus();
@@ -119,7 +124,7 @@
         const body = await fynxFeed(feedName(c.name));
         if (my !== seq) return;
         const items = fromFeed(body).slice(0, 4);
-        box.innerHTML = items.length ? items.map(n => `<a href="${esc(n.brief || n.url)}"${n.brief ? '' : ' target="_blank" rel="noopener"'}><b>${esc(n.title)}</b><span>${esc(n.source)} · ${esc(ago(n.publishedAt))}</span></a>`).join('') + `<a class="ns-co-all" href="?q=${encodeURIComponent(feedName(c.name))}">All ${esc(c.name)} coverage →</a>`
+        box.innerHTML = items.length ? items.map(n => `<a href="${esc(n.brief || n.url)}"${n.brief ? '' : ' target="_blank" rel="noopener"'}><b>${esc(n.title)}</b><span>${esc(n.source)} · ${esc(Number.isFinite(Date.parse(n.publishedAt))?new Date(n.publishedAt).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}):'')}</span></a>`).join('') + `<a class="ns-co-all" href="?q=${encodeURIComponent(feedName(c.name))}">All ${esc(c.name)} coverage →</a>`
           : `<p class="ns-empty">No reporting on ${esc(c.name)} in the past week. <a href="?q=${encodeURIComponent(feedName(c.name))}">Search ${esc(c.name)} →</a></p>`;
       } catch { if (my === seq) box.innerHTML = `<p class="ns-empty">Coverage could not be checked right now. <a href="?q=${encodeURIComponent(feedName(c.name))}">Search ${esc(c.name)} →</a></p>`; }
     }));
@@ -129,6 +134,7 @@
   const normalizeQuery = q => String(q || '').replace(/\s+/g, ' ').trim().slice(0, 80);
   let currentQ = '';
   function resetSearch() {
+    archiveSection?.remove();
     ++seq; currentQ = ''; allNews = []; shown = 0;
     closePlayer();
     el.input.value = ''; el.results.hidden = true; el.intro.hidden = false;
@@ -141,25 +147,56 @@
     el.companySection.hidden = true; el.companies.innerHTML = '';
     el.input.focus({preventScroll: true});
   }
+  // Archive hits have their own dates and can outlive the live feed's seven-day window.
+  async function translatedResults(q, revision) {
+    const locale=document.querySelector('meta[name="fynx-page-language"]')?.content;
+    if (!locale && !window.FynxTranslate?.language) return;
+    let data;
+    try {
+      if (window.FynxTranslate?.pack) data=await window.FynxTranslate.pack();
+      else if(locale) data=await getJSON('/assets/i18n/'+encodeURIComponent(locale)+'.json',4000);
+    } catch { return; }
+    if (!data || revision!==seq) return;
+    const terms=words(q), rows=data.stories.filter(s=>{
+      const text=words([s.title,s.originalTitle,s.description,...(s.symbols||[])].join(' ')).join(' ');
+      return terms.length && terms.every(t=>text.includes(t));
+    }).slice(0,24);
+    if (!rows.length) return;
+    const group=document.createElement('section');group.dataset.localizedHits='';
+    const heading=document.createElement('h2');heading.textContent=data.labels['Translated articles']||'Translated articles';group.append(heading);
+    for (const row of rows) {
+      const item=document.createElement('p'), link=document.createElement('a'),time=document.createElement('time');
+      link.href=row.url;link.textContent=row.title;time.dateTime=row.publishedAt;
+      time.textContent=new Intl.DateTimeFormat(locale||window.FynxTranslate.language,{dateStyle:'medium',timeZone:'UTC'}).format(new Date(row.publishedAt));
+      item.append(link,' · ',time);group.append(item);
+    }
+    el.news.parentElement.prepend(group); archiveSection=group;
+  }
   async function run(q, {push = true} = {}) {
     q = normalizeQuery(q);
     if (q.length < 2) { el.input.focus(); return; }
     const my = ++seq; currentQ = q; el.input.value = q; remember(q); paintChips(); closePlayer();
     if (push) { const u = new URL(location.href); u.searchParams.set('q', q); history.pushState({q}, '', u); }
-    document.title = `${q} — News, videos and companies | FYNX`;
+    document.title = document.documentElement.dataset?.fynxLocalized ? q+' — '+document.querySelector('h1').textContent+' | FYNX' : `${q} — News, videos and companies | FYNX`;
     el.intro.hidden = true; el.results.hidden = false; root.classList.add('ns-has-results');
     el.status.textContent = `Searching the latest reporting on ${q}…`; el.results.setAttribute('aria-busy', 'true');
     el.profile.hidden = true; el.news.innerHTML = '<div class="ns-skel"></div><div class="ns-skel"></div><div class="ns-skel"></div>'; el.more.hidden = true; el.newsMeta.textContent = '';
     el.videos.innerHTML = '<div class="ns-skel ns-skel-v"></div><div class="ns-skel ns-skel-v"></div><div class="ns-skel ns-skel-v"></div>'; el.videoMeta.textContent = ''; el.companySection.hidden = true;
+    archiveSection?.remove();
+    translatedResults(q,my);
     const clean = feedName(q);
-    const [wide, fynx] = await Promise.allSettled([getJSON(SEARCH + '?q=' + encodeURIComponent(q), 25000), clean.length >= 2 ? fynxFeed(clean) : Promise.reject(new Error('skip'))]);
+    const lang=window.FynxTranslate?.language||document.documentElement.lang;
+    const [wide, fynx] = await Promise.allSettled([getJSON(SEARCH + '?q=' + encodeURIComponent(q)+(['es','fr'].includes(lang)?'&lang='+lang:''), 25000), clean.length >= 2 ? fynxFeed(clean) : Promise.reject(new Error('skip'))]);
     if (my !== seq) return;
     const body = wide.status === 'fulfilled' ? wide.value : null;
     const fynxItems = fynx.status === 'fulfilled' ? fromFeed(fynx.value) : [];
-    const other = (body?.news?.items || []).map(n => ({title: n.title, source: n.source, publishedAt: n.publishedAt, url: safe(n.url), brief: '', image: ''})).filter(n => n.url);
+    const other = (body?.news?.items || []).map(n => ({title: n.title, source: n.source, publishedAt: n.publishedAt, url: safe(n.url),
+      brief: /^[a-z0-9-]{1,48}$/.test(n.desk||'') && /^[a-f0-9]{64}$/.test(n.id||'')
+        ? '/news/article?'+new URLSearchParams({id:n.id,desk:n.desk,edition:window.FynxEdition?.get()||'us',category:'all',...(['es','fr'].includes(n.language)?{lang:n.language}:{})}) : '',
+      desk:n.desk, image: ''})).filter(n => n.url);
     allNews = mergeNews(fynxItems, other); shown = 0;
     paintProfile(body?.profile, q);
-    const sources = [fynx.status === 'fulfilled' && 'FYNX market feed', body?.news?.status === 'ok' && 'Google News'].filter(Boolean);
+    const sources = [fynx.status === 'fulfilled' && 'FYNX market feed', body?.news?.status === 'ok' && 'GDELT'].filter(Boolean);
     if (allNews.length) {
       paintNews();
       el.newsMeta.textContent = `${allNews.length} ${allNews.length === 1 ? 'report' : 'reports'} from the past 7 days · ${sources.join(' and ')}`;

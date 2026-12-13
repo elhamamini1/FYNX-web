@@ -1,0 +1,101 @@
+'use strict';
+// Offline checks use the publisher's committed daily histories. Optional snapshots
+// exercise the delayed option chain without redistributing vendor data.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const fs = require('node:fs');
+const A = require('../assets/js/terminal/monitor-core.js');
+const series = symbol => require('../assets/data/research/bars/' + symbol + '-D1.json')
+  .bars.map(b => [b.time.slice(0,10), b.close]);
+const eur = series('EURUSD'), gbp = series('GBPUSD');
+const near = (a,b) => assert.ok(Math.abs(a-b)<1e-9, a+' vs '+b);
+
+test('monitor accepts strictly ordered observations and does not guess at corrupt history', () => {
+  assert.equal(A.history({history:eur}),eur);
+  for (const q of [null, {}, {history:[eur[0],eur[0]]}, {history:[eur[1],eur[0]]},
+    {history:[[eur[0][0],null]]}, {history:[[null,eur[0][1]]]}]) assert.deepEqual(A.history(q),[]);
+  assert.equal(A.risk(A.common(eur,[]),21),null);
+});
+
+test('pair analytics use only matching dates and match direct return and drawdown calculations', () => {
+  const n = 63, history = A.common(eur,gbp.slice(0,-1)), result = A.risk(history,n);
+  const days = result.points;
+  assert.equal(days.length,n+1);
+  assert.ok(days.at(-1)[0] < gbp.at(-1)[0]);
+  const euro = new Map(eur), pound = new Map(gbp);
+  for (const [d,a,b] of days) {
+    assert.equal(euro.get(d), a);
+    assert.equal(pound.get(d), b);
+  }
+  const changes = k => days.slice(1).map((r,i)=>100*(r[k]-days[i][k])/days[i][k]);
+  const sum = a => a.reduce((s,v)=>s+v,0);
+  const center = a => a.map(v=>v-sum(a)/a.length);
+  const x = center(changes(1)), y = center(changes(2));
+  const dot = (x,y) => sum(x.map((v,i)=>v*y[i]));
+  near(result.corr, dot(x,y)/Math.sqrt(dot(x,x)*dot(y,y)));
+  near(result.beta, dot(x,y)/dot(y,y));
+  near(result.sigma,Math.sqrt(dot(x,x)/(n-1)));
+  near(result.dd,Math.min(...days.map((r,i)=>100*(r[1]/Math.max(...days.slice(0,i+1).map(p=>p[1]))-1))));
+  near(A.risk(A.common(eur,eur),n).excess,0);
+});
+
+test('rotation replay cannot see future returns or invent a closing date', () => {
+  const rows = A.common(eur,gbp), end = rows.at(-21)[0], n = 21;
+  const points = A.trail(rows,n,end);
+  assert.deepEqual(points,A.trail(rows.slice(0,-20),n,end));
+  assert.deepEqual(A.trail(rows.slice(0,-21),n,end),[]);
+  const rel = i => rows.at(i)[1]/rows.at(i)[2];
+  const move = i => 100*(rel(i)/rel(i-n)-1);
+  near(points.at(-1).x,move(-21));
+  near(points.at(-1).y,move(-21)-move(-26));
+});
+
+test('mean-return diagnostic agrees with the Bartlett covariance matrix and rejects missing values', () => {
+  const eq = eur.slice(-64).map(x=>x[1]);
+  const m = A.evidence(eq,0,eq.length-1);
+  const r = eq.slice(1).map((v,i)=>(v-eq[i])/eq[i]);
+  const mu = r.reduce((a,b)=>a+b)/r.length;
+  let sum = 0;
+  for (const [i,a] of r.entries()) for (const [j,b] of r.entries()) {
+    sum += (a-mu)*(b-mu)*Math.max(0,1-Math.abs(i-j)/(m.lags+1));
+  }
+  near(m.mean,mu);
+  near(m.t,mu/Math.sqrt(sum/(r.length*(r.length-1))));
+  assert.equal(A.evidence([eq[0],null,eq[2]],0,2),null);
+  assert.equal(A.evidence(eq,0,1),null);
+  assert.equal(A.evidence(eq.map(()=>eq[0]),0,eq.length-1).t,null);
+});
+
+test('call comparison retains negation and original source line numbers', () => {
+  const statement = 'No guidance was provided.';
+  const matches = A.excerpts('\r\n'+statement+'\r\n\r\n'+statement).find(x=>x.topic==='Outlook');
+  assert.deepEqual(matches.hits,[{line:2,s:statement},{line:4,s:statement}]);
+  assert.ok(A.excerpts('').every(x=>!x.hits.length));
+});
+
+test('an unavailable option chain has no invented nodes',()=>{
+  assert.deepEqual(A.surface(null,eur.at(-1)[0]),[]);
+  assert.deepEqual(A.surface({},eur.at(-1)[0]),[]);
+});
+
+const dir = process.env.FYNX_MONITOR_DATA;
+if (dir) test('published Cboe nodes match actual strike, side and expiration and reject missing quotes', () => {
+  const feed = JSON.parse(fs.readFileSync(path.join(dir,'options.json'),'utf8'));
+  const u = feed.underlyings.SPY, today = feed.generatedAt.slice(0,10);
+  const slices = A.surface(u,today);
+  const slice = slices.find(s=>s.nodes.size);
+  assert.ok(slice.date>today);
+  const expiry = u.expiries.find(e=>e.date===slice.date);
+  for (const [strike,node] of slice.nodes) {
+    const side = strike>=u.price?'call':'put';
+    const q = expiry.chain.find(r=>r.strike===strike)[side];
+    assert.equal(node.side,side);
+    assert.equal(node.iv,q.iv*100);
+    assert.ok(node.ask>=node.bid && node.bid>0);
+  }
+  const [k,point] = slice.nodes.entries().next().value;
+  delete expiry.chain.find(r=>r.strike===k)[point.side].bid;
+  assert.equal(A.surface(u,today).find(s=>s.date===slice.date).nodes.has(k),false);
+  assert.ok(!A.surface(u,slice.date).some(s=>s.date===slice.date));
+});

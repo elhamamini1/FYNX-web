@@ -1,0 +1,141 @@
+'use strict';
+const {test, before} = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const read = name => JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/data/terminal-quant', name + '.json')));
+let models, simulate, practice, symbolsFor;
+before(async () => {
+  ({models, simulate, practice, symbolsFor} = await import('../assets/js/terminal/quant-library-engine.js'));
+});
+
+test('each language contains a connected study path, strategy collection, model links and prompts', () => {
+  const exported = read('python');
+  assert.equal(Object.keys(models).length, 13);
+  assert.deepEqual(Object.keys(exported).sort(), Object.keys(models).sort());
+  for (const py of Object.values(exported)) {
+    assert.match(py, /MIT License/);
+    assert.match(py, /held\.shift\(1\)\.fillna\(0\.0\) \* asset_rets/);
+    assert.doesNotMatch(py, /sys\.path|from qtlib import|subprocess/);
+  }
+  for (const lang of ['en','ja','zh-CN']) {
+    const {docs, prompts} = read(lang);
+    const guides = Object.entries(docs).filter(([,d]) => d.idea);
+    assert.equal(guides.length, 44);
+    assert.equal(new Set(guides.map(([k]) => k.split('/')[1])).size, 7);
+    assert.deepEqual(new Set(guides.map(([,d]) => d.model).filter(Boolean)), new Set(Object.keys(models)));
+    for (const [,d] of guides) assert.equal(d.content.filter(x => x[0] === 'h2').length, 8, d.title);
+    assert.equal(prompts.length, 100);
+    assert.equal(new Set(prompts.map(p => p[1])).size, 100);
+    const checks = key => JSON.stringify(docs[key]).match(/\[ \]/g).length;
+    assert.equal(checks('learning-map/30-day-plan.md'), 30);
+    assert.equal(checks('backtesting/checklist.md'), 25);
+    assert.equal(docs['glossary.md'].content.filter(x => x[0] === 'ul').reduce((s, l) => s + l.length - 1, 0), 91);
+    function visit(x) {
+      if (typeof x === 'string') return;
+      if (x[0] === 'page') assert(Object.hasOwn(docs, x[1]) || ['strategies','prompts'].includes(x[1]), x[1]);
+      if (x[0] === 'external') assert.equal(new URL(x[1]).protocol, 'https:');
+      if (x[0] === 'draft') assert(x[1].length);
+      x.slice(1).forEach(visit);
+    }
+    for (const d of Object.values(docs)) d.content.forEach(visit);
+  }
+});
+
+test('every model produces deterministic finite returns, with costs charged only on traded weight', () => {
+  for (const [id, [defaults]] of Object.entries(models)) {
+    const syms = symbolsFor(id, defaults);
+    const series = practice(syms.length, id === 'crypto_trend');
+    const base = simulate(id, series, {bps: 0, years: 5});
+    const paid = simulate(id, series, {bps: 12, years: 5});
+    assert(paid.turnover > 0, id);
+    assert(base.full.total > paid.full.total, id);
+    assert.equal(paid.cut, Math.floor(paid.rows.length * .7));
+    assert.equal(paid.test.curve.length, paid.rows.length - paid.cut);
+    assert(paid.test.dd <= 0 && paid.test.dd >= -1);
+    paid.rows.forEach((x, i) => {
+      assert.equal(x.gross, base.rows[i].gross, id);
+      assert.equal(x.net, x.gross - x.turn * 12 / 10000, id);
+      assert(Number.isFinite(x.net) && Number.isFinite(x.bench), id);
+    });
+    const heldout = paid.rows.slice(paid.cut).reduce((v, x) => v * (1 + x.net), 1);
+    assert.equal(paid.test.total, heldout - 1);
+    // Alter future prices without changing the session calendar.
+    const at = paid.rows[paid.cut].day;
+    for (const s of series) s.c = s.c.map((x, i) => s.day[i] >= at ? x * 1.01 : x);
+    const changed = simulate(id, series, {bps: 12, years: 5});
+    assert.deepEqual(changed.rows.slice(0, paid.cut), paid.rows.slice(0, paid.cut), id);
+  }
+});
+
+test('lagged fills pay entry cost at the next close and earn their first return after it', () => {
+  const [s] = practice(1, false);
+  s.c = s.c.map((_, i) => 100 + i);
+  const run = simulate('gtaa_trend_filter', [s], {bps: 5});
+  const [fill, earned] = run.rows;
+  const i = s.day.indexOf(fill.day);
+  assert.notEqual(fill.day.slice(0, 7), s.day[i - 1].slice(0, 7));
+  assert.equal(fill.turn, 1);
+  assert.equal(fill.gross, 0);
+  assert.equal(fill.net, -.0005);
+  assert.equal(earned.gross, s.c[i + 1] / s.c[i] - 1);
+  assert.equal(earned.cost, 0);
+});
+
+test('overnight and intraday pay two fills independently and compound to the benchmark before costs', () => {
+  const s = practice(1, false), r = simulate('overnight_vs_intraday', s);
+  for (const x of r.rows) {
+    assert.equal(x.turn, 2);
+    assert.equal(x.cost, .002);
+    assert(Math.abs((1 + x.gross) * (1 + x.intraday + x.cost) - (1 + x.bench)) < 1e-12);
+  }
+});
+
+test('aligned history uses the intersection, rejects invalid bars and handles flat series', () => {
+  const [a,b] = practice(2, false);
+  const gap = a.day[800];
+  b.day.splice(800, 1); b.c.splice(800, 1);
+  assert(!simulate('risk_parity', [a,b]).rows.some(x => x.day === gap));
+  assert.throws(() => simulate('pairs_trading', [a]));
+  assert.throws(() => simulate('time_series_momentum', [a], {bps: NaN}));
+  assert.throws(() => simulate('time_series_momentum', [a], {bps: -2}));
+  assert.throws(() => simulate('time_series_momentum', [{day: [], c: []}]), /360/);
+  assert.throws(() => symbolsFor('pairs_trading', 'spy SPY'));
+  assert.throws(() => symbolsFor('pairs_trading', 'SPY =1+1'));
+  b.c[4] = 0;
+  assert.throws(() => simulate('pairs_trading', [a,b]), /Invalid/);
+  a.c.fill(10);
+  const flat = simulate('volatility_targeting', [a]);
+  assert.equal(flat.full.sharpe, null);
+  assert.equal(flat.turnover, 0);
+  assert.equal(flat.full.total, 0);
+});
+
+test('published cache identities include both library modules and their stylesheet', () => {
+  const release = require('./release-asset-overrides.cjs').loadOverrides();
+  for (const file of ['js/terminal/quant-library.js','js/terminal/quant-library-engine.js','css/terminal-quant-library.css']) {
+    const asset = 'assets/' + file;
+    const importer = file.includes('engine') ? 'quant-library' : 'quantlab-strategy';
+    const source = fs.readFileSync(path.join(__dirname, '../assets/js/terminal', importer + '.js'), 'utf8');
+    assert(release[asset] && source.includes(path.basename(file) + '?v=' + release[asset]));
+  }
+});
+
+test('growth chart shows the same saved holdout rows, rebased before the first holdout return', async () => {
+  const {backtestChartView}=await import('../assets/js/terminal/quant-library.js');
+  for(const id of ['time_series_momentum','overnight_vs_intraday','crypto_trend']){
+    const syms=symbolsFor(id,models[id][0]);
+    const result=simulate(id,practice(syms.length,id==='crypto_trend'),{bps:12,holdout:40,ann:id==='crypto_trend'?365:252});
+    const full=backtestChartView(result,false), holdout=backtestChartView(result,true), rows=result.rows;
+    assert.equal(full.dates.length,rows.length);
+    assert.deepEqual(full.strategy,result.full.curve);
+    assert.equal(full.shade[0].from,result.cut);
+    assert.deepEqual(holdout.dates,rows.slice(result.cut).map(row=>row.day));
+    assert.equal(holdout.strategy[0],1+rows[result.cut].net);
+    assert.equal(holdout.benchmark[0],1+rows[result.cut].bench);
+    assert.deepEqual(holdout.shade,[]);
+    assert.equal(holdout.strategy.at(-1)-1,result.test.total);
+    assert.equal(holdout.benchmark.at(-1)-1,result.benchTest.total);
+    assert.deepEqual(backtestChartView(result,false),full);
+  }
+});

@@ -42,13 +42,13 @@
     for (const {symbol} of instruments) {
       const q = payload.quotes[symbol], asOf = timestamp(q?.asOf, now, 4 * DAY);
       const sourceURL = safeURL(q?.sourceURL), source = text(q?.source), basis = text(q?.basis);
-      if (!q || q.symbol !== symbol || !finite(q.price) || q.price <= 0 || !asOf || !sourceURL || !source || !basis || !/^[A-Z]{3}$/.test(q.currency || '')) {
+      if (!q || q.symbol !== symbol || !finite(q.price) || q.price <= 0 || !asOf || !sourceURL || !source || !basis || q.currency !== (symbol === 'JPY=X' ? 'JPY' : 'USD')) {
         errors[symbol] = text(payload.errors?.[symbol]) || 'A recent, validated quote is unavailable.';
         continue;
       }
       quotes[symbol] = {symbol, price:q.price, currency:q.currency, asOf,
         changePercent:finite(q.changePercent) ? q.changePercent : null,
-        source, sourceURL, basis, delayed:q.delayed === true,
+        source, sourceURL, basis, delayed:q.delayed === true, saved:q.saved === true,
         fetchedAt:timestamp(q.fetchedAt, now, DAY) || fetchedAt};
     }
     const available = Object.keys(quotes).length, partial = available < instruments.length;
@@ -125,7 +125,12 @@
     // response (each keeps its own dated "fetched at" label), and the network is only asked again once that copy
     // is older than its refresh window (15 minutes for quotes and coverage).
     const STORE = 'fynx_terminal_data_v1', storage = (() => { try { return options.storage !== undefined ? options.storage : environment.localStorage || null; } catch { return null; } })();
-    try { const saved = storage && JSON.parse(storage.getItem(STORE) || 'null'); if (saved && typeof saved === 'object') for (const [key, entry] of Object.entries(saved)) if (entry && Number.isFinite(entry.at) && entry.value && typeof entry.value === 'object' && now() - entry.at < DAY) cache.set(key, {at: entry.at, value: frozen(entry.value)}); } catch {}
+    try { const saved = storage && JSON.parse(storage.getItem(STORE) || 'null'); if (saved && typeof saved === 'object') for (const [key, entry] of Object.entries(saved)) if (entry && Number.isFinite(entry.at) && entry.value && typeof entry.value === 'object' && entry.at <= now() && now() - entry.at < DAY) {
+      if (key === 'quotes') {
+        const value = normalizeQuotes(entry.value,now());
+        if (value.status !== 'unavailable') cache.set(key,{at:entry.at,value:frozen(value)});
+      } else cache.set(key,{at:entry.at,value:frozen(entry.value)});
+    } } catch {}
     function persist() { if (!storage) return; try { const out = {}; cache.forEach((entry, key) => { if (now() - entry.at < DAY) out[key] = entry; }); const text = JSON.stringify(out); if (text.length < 1500000) storage.setItem(STORE, text); } catch {} }
     const endpoint = ['localhost','127.0.0.1'].includes(environment.location?.hostname) ? '/api/research' : 'https://us-central1-fynx-c7a28.cloudfunctions.net/webResearchData';
     async function request(params) {
@@ -138,7 +143,7 @@
           const raw = await response.text();
           if (raw.length > 2000000) throw new Error('Market response is too large.');
           return JSON.parse(raw);
-        })(), new Promise((_,reject) => { timer = setTimeout(() => {controller.abort(); reject(new Error('The market source took too long to respond.'));}, options.timeoutMs || 9000); })]);
+        })(), new Promise((_,reject) => { timer = setTimeout(() => {controller.abort(); reject(new Error('The market source took too long to respond.'));}, options.timeoutMs || (params.action === 'quotes' ? 4200 : 9000)); })]);
       } finally { clearTimeout(timer); }
     }
     function unavailable(key) {
@@ -156,12 +161,23 @@
     }
     function load(key, settings, freshMs, staleMs, fetcher) {
       if (pending.has(key)) return pending.get(key);
-      const old = cache.get(key);
+      let old = cache.get(key);
+      if (key === 'quotes' && old && Object.values(old.value.quotes).some(q =>
+          now()-Date.parse(q.asOf)>4*DAY || now()-Date.parse(q.fetchedAt)>(q.saved ? 3600000 : DAY))) {
+        const quotes = Object.fromEntries(Object.entries(old.value.quotes).filter(([,q]) =>
+          now()-Date.parse(q.asOf)<=4*DAY && now()-Date.parse(q.fetchedAt)<=(q.saved ? 3600000 : DAY)));
+        old = Object.keys(quotes).length ? {...old,value:frozen({...old.value,quotes,partial:true})} : null;
+      }
       if (!settings?.force && old && now() - old.at < freshMs) return Promise.resolve(revalidate(old.value,key));
       const task = (async () => {
         try {
           const value = await fetcher();
           if (value.status === 'unavailable') throw new Error('No valid records.');
+          if (key === 'quotes' && old && value.partial && now()-old.at < staleMs) {
+            for (const [symbol,q] of Object.entries(old.value.quotes)) {
+              if (!value.quotes[symbol] && now()-Date.parse(q.fetchedAt)<staleMs) value.quotes[symbol]={...q,saved:true};
+            }
+          }
           const result = frozen(value); cache.set(key,{at:key.startsWith('briefing') ? Math.min(now(),Date.parse(result.fetchedAt) || now()) : now(),value:result}); persist(); return result;
         } catch {
           if (old && now() - old.at < (old.value.schemaVersion===2 ? 7*DAY : staleMs)) {
@@ -184,18 +200,30 @@
         return load('briefing:'+edition,settings,REFRESH,DAY,async () => {
           const D = environment.FYNXMarketIntelligenceData;
           if (!D) throw new Error('Coverage service is unavailable.');
-          const results = await Promise.allSettled([D.loadHeadlines('all',{edition,force:settings.force === true,timeoutMs:6500}),D.loadOfficialReleases({edition,force:settings.force === true,timeoutMs:6500})]);
           const matching=result=>{
             if(result.status!=='fulfilled')return null;
             const value=result.value;if(value.edition!==edition&&!(edition==='us'&&!value.edition))return null;
             if(value.schemaVersion===2)return value;
             return {...value,items:(value.items||[]).filter(item=>item.edition===edition||(edition==='us'&&!item.edition))};
           };
+          const headlines=D.loadHeadlines('all',{edition,force:settings.force === true,timeoutMs:6500});
+          // Canonical news has its own releases desk. Don't gate first paint on it.
+          const releases=Promise.allSettled([D.loadOfficialReleases({edition,force:settings.force === true,timeoutMs:6500})]);
+          const [primary]=await Promise.allSettled([headlines]);
+          const first=matching(primary);
+          if(first?.schemaVersion===2 && first.items.length) {
+            return {...normalizeBriefing(first,null,now()),edition};
+          }
+          const results=[primary,...await releases];
           const result=normalizeBriefing(matching(results[0]),matching(results[1]),now());
           return {...result,edition};
         });
       },
-      loadQuotes:settings => load('quotes',settings,REFRESH,3600000,async () => normalizeQuotes(await request({action:'quotes',symbols:instruments.map(item => item.symbol).join(',')}),now())),
+      loadQuotes:settings => load('quotes',settings,REFRESH,3600000,async () => {
+        const params = {action:'quotes',symbols:instruments.map(item=>item.symbol).join(',')};
+        const payload = await request(params).catch(() => request(params));
+        return normalizeQuotes(payload,now());
+      }),
       loadHistory:settings => load('history',settings,3600000,DAY,async () => normalizeHistory(await request({action:'history',symbol:'SPY'}),now()))
     });
   }

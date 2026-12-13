@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script src="/assets/js/site-theme-init.js?v=20261211-polish-2"></script>
+  <script src="/assets/js/site-theme-init.js?v=20261212-international-2"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="stylesheet" href="/assets/vendor/fontawesome/css/all.min.css">
@@ -223,13 +223,14 @@
       line-height:1.7;
     }
     .form-grid{
+      container-type:inline-size;
       display:grid;
       gap:.9rem;
       margin-top:.9rem;
     }
     .field{
       display:grid;
-      grid-template-columns:180px 1fr;
+      grid-template-columns:minmax(0,180px) minmax(0,1fr);
       gap:1rem;
       align-items:center;
     }
@@ -239,6 +240,7 @@
       font-size:1rem;
     }
     .field input{
+      min-width:0;
       width:100%;
       border:1px solid var(--input-border);
       background:var(--input-bg);
@@ -338,10 +340,16 @@
       font-size:.95rem;
       transition:color .25s ease;
     }
+    @container (max-width:26rem){
+      .field{
+        grid-template-columns:minmax(0,1fr);
+        gap:.45rem;
+      }
+    }
     @media (max-width: 760px){
       h1{font-size:2.35rem}
       .field{
-        grid-template-columns:1fr;
+        grid-template-columns:minmax(0,1fr);
         gap:.45rem;
       }
       .hero{

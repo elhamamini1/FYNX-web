@@ -11,7 +11,7 @@
   const $ = selector => app.querySelector(selector);
   const cadence = 15 * 60 * 1000;
   const headlineURLs = new WeakMap();
-  let requestNumber = 0, lastAttempt = 0, timer, rows = [], visibleLatest = 8, activeEdition = '', lastResult = null;
+  let requestNumber = 0, lastAttempt = 0, timer, rows = [], visibleLatest = 6, activeEdition = '', lastResult = null;
 
   function node(tag, className, text) {
     const element = document.createElement(tag);
@@ -43,6 +43,8 @@
     try { return time.toLocaleString(editionInfo(activeEdition).locale || undefined, settings); }
     catch (_) { return time.toLocaleString(undefined, settings); }
   }
+  const coverage = window.FynxCoverage;
+  let archive;
   let windowHours = 24, windowEdition = null, widenNote = '';
   function normalized(items, hours = windowHours, ed = windowEdition || activeEdition) {
     const seen = new Set();
@@ -57,8 +59,8 @@
     });
     return (valid.every(item=>item.schemaVersion===2)?valid:valid.sort((a, b) => (a.rank||1000)-(b.rank||1000) || (b.priorityScore||0)-(a.priorityScore||0) || Date.parse(b.publishedAt) - Date.parse(a.publishedAt))).slice(0, 60);
   }
-  function imageFor(item) {
-    if(Object.prototype.hasOwnProperty.call(item,'imageUrl'))return window.FYNXNewsroomMedia?.canonicalFigure(item,{className:'newsroom-story-image'})||null;
+  function imageFor(item, lead=true) {
+    if(Object.prototype.hasOwnProperty.call(item,'imageUrl'))return window.FYNXNewsroomMedia?.canonicalFigure(item,{className:'newsroom-story-image',loading:lead?'eager':'lazy'})||null;
     const metadata = item.image;
     if (!metadata || typeof metadata !== 'object') return null;
     const url = safeURL(metadata.url), credit = plain(metadata.credit, 200), license = plain(metadata.license, 160);
@@ -68,7 +70,7 @@
     const image = node('img');
     image.src = url;
     image.alt = plain(metadata.alt, 300);
-    image.loading = 'lazy';
+    image.loading = lead?'eager':'lazy'; image.fetchPriority = lead?'high':'auto';
     image.decoding = 'async';
     image.referrerPolicy = 'no-referrer';
     image.addEventListener('error', () => { const fallback = contextFigure(); if (fallback) figure.replaceWith(fallback); else figure.remove(); }, { once: true });
@@ -92,7 +94,7 @@
     const title = node(kind === 'lead' ? 'h2' : 'h3');
     const link = node('a', '', item.title);
     headlineURLs.set(link, item.url);
-    link.href = window.FYNXNewsReaderData?.href(item) || '/news/article';
+    link.href = coverage?.href(item) || window.FYNXNewsReaderData?.href(item) || '/news/article';
     const arrow = node('span', 'newsroom-story-arrow', '→'); arrow.setAttribute('aria-hidden', 'true'); link.append(document.createTextNode(' '), arrow);
     title.append(link);
     const meta = node('div', 'newsroom-story-meta');
@@ -100,9 +102,10 @@
     meta.append(published);
     if (item.via) meta.append(node('span', '', 'Via ' + plain(item.via, 100)));
     if (item.status === 'cached' || item.stale === true) meta.append(node('span', 'newsroom-saved-label', 'Saved coverage'));
-    if (kind === 'lead') { const image = imageFor(item) || contextFigure(item); if (image) article.append(image); }
+    const photo = imageFor(item,kind==='lead') || (kind==='lead' ? contextFigure(item) : null);
+    if (photo) article.append(photo);
     article.append(source, title, meta);
-    if (kind === 'lead') article.append(node('p', 'newsroom-story-access', 'Read the FYNX brief: key facts, context and the original source.'));
+    if (kind === 'lead') article.append(node('p', 'newsroom-story-access', item.desk ? 'See the source and related reporting.' : 'Read the FYNX brief: key facts, context and the original source.'));
     return article;
   }
   function message(title, detail) {
@@ -111,7 +114,7 @@
     if (image) box.append(image);
     box.append(node('p', 'newsroom-kicker', config.title.toUpperCase() + ' / ' + editionInfo(activeEdition).label.toUpperCase()), node('h2', '', title), node('p', '', detail));
     const sources = node('a', '', 'Explore the primary sources →');
-    sources.href = '#newsroom-sources'; box.append(sources);
+    sources.href = '#newsroom-sources'; if(!config.section) box.append(sources);
     return box;
   }
   function focusedHeadline() {
@@ -124,13 +127,16 @@
     if (same) { same.focus({preventScroll: true}); return; }
     // A removed headline has no replacement. Keep keyboard focus inside this feed,
     // at its status, without jumping to an unrelated headline.
+    focusFeedStatus();
+  }
+  function focusFeedStatus() {
     const status = $('[data-newsroom-status]');
     status.tabIndex = -1;
     status.focus({preventScroll: true});
   }
   function render() {
     const focused = focusedHeadline();
-    window.FYNXNewsReaderData?.prefetch(rows.slice(0,6));
+    window.FYNXNewsReaderData?.prefetch(rows.slice(0,6).filter(i=>!i.desk));
     $('[data-newsroom-lead]').replaceChildren(story(rows[0], 'lead'));
     const secondary = $('[data-newsroom-secondary]');
     secondary.replaceChildren(...rows.slice(1, 4).map(item => story(item, 'secondary')));
@@ -144,19 +150,47 @@
   }
   function updateMore(count) {
     const more = $('[data-newsroom-more]');
-    more.hidden = count <= visibleLatest;
-    more.textContent = 'Show more reporting (' + Math.max(0, count - visibleLatest) + ')';
+    more.hidden = count <= visibleLatest && !archive?.more;
+    if (more.getAttribute('aria-disabled') !== 'true') more.textContent = 'Load More';
   }
-  function showMore() {
+  async function showMore() {
+    const more=$('[data-newsroom-more]'), source=archive;
+    if (more.getAttribute('aria-disabled') === 'true') return;
+    if (source?.more && rows.length < visibleLatest + 14) {
+      // Native disabled drops keyboard focus during the archive request.
+      // Keep the button focusable but guard both click and keyboard activation.
+      more.setAttribute('aria-disabled', 'true');
+      more.textContent='Loading…';
+      try {
+        const batch=await source.fill(rows,visibleLatest+14);
+        if(source!==archive) return;
+        rows=batch;
+      } catch {
+        if(source===archive) more.textContent='Retry older reporting';
+        return;
+      } finally {
+        more.removeAttribute('aria-disabled');
+        if (source !== archive) more.textContent='Load More';
+      }
+    }
+    // Check before hiding the button, and never steal focus if the reader moved.
+    const stillFocused = document.activeElement === more;
+    const keyboardFocus = stillFocused && more.matches(':focus-visible');
     const latest = rows.slice(4);
-    const additional = latest.slice(visibleLatest, visibleLatest + 8).map(item => story(item, 'latest'));
-    if (!additional.length) return;
+    const additional = latest.slice(visibleLatest, visibleLatest + 10).map(item => story(item, 'latest'));
+    if (!additional.length) {
+      updateMore(latest.length);
+      $('[data-newsroom-status]').textContent = archive?.more ? 'No reports in this period. Load More to check earlier weeks.' : 'End of available reporting.';
+      if (stillFocused && more.hidden) focusFeedStatus();
+      return;
+    }
     visibleLatest += additional.length;
     // Only add the newly revealed reports. Rebuilding the lead or prior list
     // restarts images and discards the reader's current place in the feed.
     $('[data-newsroom-latest]').append(...additional);
     updateMore(latest.length);
-    additional[0].querySelector('h3 a')?.focus();
+    $('[data-newsroom-count]').textContent=latest.length+' reports';
+    if (keyboardFocus || (stillFocused && more.hidden)) additional[0].querySelector('h3 a')?.focus();
   }
   function setStatus(result) {
     const saved = result.status === 'cached';
@@ -174,6 +208,7 @@
     if (widenNote) $('[data-newsroom-status]').textContent += ' · ' + widenNote;
   }
   function pruneCoverage() {
+    if (archive) return;
     const recent = normalized(rows);
     if (recent.length === rows.length) return;
     rows = recent;
@@ -187,11 +222,13 @@
     const run = ++requestNumber;
     const changedEdition = requestedEdition !== activeEdition;
     activeEdition = requestedEdition;
+    if (coverage && (changedEdition || !archive || force)) archive=coverage.archive(config.id,requestedEdition);
+    const source=archive;
     lastAttempt = Date.now();
     $('[data-newsroom-edition]').textContent = editionInfo(activeEdition).label + ' edition';
     if (changedEdition || !rows.length) {
       const focused = focusedHeadline();
-      rows = []; visibleLatest = 8; lastResult = null;
+      rows = []; visibleLatest = 6; lastResult = null;
       $('[data-newsroom-secondary]').hidden = true;
       $('[data-newsroom-latest-section]').hidden = true;
       $('[data-newsroom-lead]').replaceChildren(message('Checking the latest coverage.', 'Reading ' + config.title.toLowerCase() + ' reporting for the ' + editionInfo(activeEdition).label + ' edition.'));
@@ -210,9 +247,13 @@
     $('[data-newsroom-stories]').setAttribute('aria-busy', 'true');
     let result;
     try {
-      if (!window.FYNXMarketIntelligenceData?.loadHeadlines) throw new Error('Feed unavailable');
-      result = await window.FYNXMarketIntelligenceData.loadHeadlines(config.category, { edition: requestedEdition, force: force === true });
+      if (config.section && source) result=await source.first(force);
+      else {
+        if (!window.FYNXMarketIntelligenceData?.loadHeadlines) throw new Error('Feed unavailable');
+        result = await window.FYNXMarketIntelligenceData.loadHeadlines(config.category, { edition: requestedEdition, force: force === true });
+      }
       if (!result || !Array.isArray(result.items)) throw new Error('Invalid feed');
+      if (source && result.checkedRelated && result.message?.includes('related market coverage')) result={...result,items:[]};
     } catch (_) {
       result = { items: [], status: 'unavailable', fetchedAt: null, message: 'Reporting could not be refreshed. Try again or use the primary sources and FYNX reading guide below.' };
     }
@@ -221,8 +262,19 @@
     // A failed refresh should not erase still-valid, source-checked stories.
     // Preserve the retrieval timestamp and show an explicit Saved coverage state;
     // a genuine successful empty response may still clear the previous list.
+    if (source && priorRows.length && !force) {
+      // Never replace the reader's DOM or shrink an expanded archive on a timer.
+      if (result.items.some(item=>!priorRows.some(i=>i.url===item.url))) {
+        $('[data-newsroom-status]').textContent='New coverage available. Refresh when ready.';
+      } else setStatus(lastResult || result);
+      $('[data-newsroom-status-label]').textContent=result.status==='unavailable'?'Saved coverage':'Coverage checked';
+      $('[data-newsroom-refresh]').disabled=false;
+      $('[data-newsroom-stories]').setAttribute('aria-busy','false');
+      return;
+    }
+    if (force) visibleLatest=6;
     if (result.status === 'unavailable' && priorRows.length) {
-      const retained = normalized(priorRows, priorWindowHours, priorWindowEdition || activeEdition);
+      const retained = source ? coverage.unique(priorRows) : normalized(priorRows, priorWindowHours, priorWindowEdition || activeEdition);
       if (retained.length) {
         rows = retained;
         windowHours = priorWindowHours;
@@ -243,11 +295,24 @@
     }
     lastResult = result;
     windowHours = 24; windowEdition = null; widenNote = '';
-    rows = normalized(result.items);
+    rows = config.section && coverage ? coverage.unique(result.items) : normalized(result.items);
+    if (source) {
+      const primary=coverage.unique(rows);
+      let combined=primary;
+      try { combined=await source.fill(primary,10); } catch { /* Retain the named desk and its retry action. */ }
+      if(run!==requestNumber || source!==archive)return;
+      rows=combined;
+      if (rows.length && result.status==='unavailable') {
+        const supplemental=await source.first().catch(()=>null);
+        if(run!==requestNumber || source!==archive)return;
+        if(supplemental)result={...supplemental,partial:true,message:'Primary feed unavailable. Showing section archive coverage.'};
+      }
+      if (rows.length>primary.length) widenNote='Includes additional reporting from the section archive.';
+    }
     // Never leave the desk empty: widen to the past week, then use the Global edition's desk.
     if (!rows.length) { const week = normalized(result.items, 168); if (week.length) { rows = week; windowHours = 168; widenNote = 'No reports in the past 24 hours for this edition — showing the latest from the past 7 days.'; } }
     if (!rows.length) { const month = normalized(result.items, 720, '*'); if (month.length) { rows = month; windowHours = 720; windowEdition = '*'; widenNote = 'Showing the latest available reports for this desk, newest first.'; } }
-    if (!rows.length && requestedEdition !== 'global') {
+    if (!config.section && !rows.length && requestedEdition !== 'global' && !result.checkedRelated) {
       // The market-data module may not have loaded (or its method may throw
       // synchronously). Failure of the optional Global fallback must not leave
       // Refresh disabled or the reporting area stuck in aria-busy state.
@@ -285,7 +350,7 @@
       const focused = focusedHeadline();
       $('[data-newsroom-secondary]').hidden = true;
       $('[data-newsroom-latest-section]').hidden = true;
-      $('[data-newsroom-lead]').replaceChildren(message('Loading the latest reporting…', 'This desk updates automatically every few minutes. The source directory and FYNX reading guide are below.'));
+      $('[data-newsroom-lead]').replaceChildren(message('No reporting available right now.', 'Use Refresh to check again or browse the related sections below.'));
       restoreHeadlineFocus(focused);
     }
     setStatus(result);
@@ -303,7 +368,7 @@
   if (sources) sources.id = 'newsroom-sources';
   const follow = $('[data-newsroom-follow]');
   function syncFollow() {
-    if (!follow) return;
+    if (!follow || config.section) return;
     const preferences = window.FYNXYourNews;
     follow.hidden = !preferences;
     const following = preferences?.getTopics().includes(config.category);

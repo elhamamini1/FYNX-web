@@ -1,0 +1,82 @@
+.world-topics{display:none}
+.world-rail a,.world-topics a,.world-briefs a{display:block;padding:12px 0;border-bottom:1px solid var(--terminal-line);font-size:15px;font-weight:600;text-decoration:none}
+.world-rail a:hover,.world-topics a:hover,.world-briefs a:hover{text-decoration:underline}
+[data-world-feature]{color:var(--terminal-text);margin:18px 0 28px;line-height:1.45;min-width:0}
+[data-world-feature] :is(button,select,input:not([type=checkbox])),.world-resources a{
+  font:600 14px/1.3 Arial,sans-serif;min-height:44px;border:1px solid var(--terminal-line,#ddd);
+  color:inherit;background:var(--terminal-bg,#fff);border-radius:3px;padding:10px 14px;max-width:100%}
+[data-world-feature] :is(button,select,summary){cursor:pointer}
+[data-world-feature] button:disabled{opacity:.65;cursor:default}
+[data-world-feature] :is(button[aria-pressed=true],form button:not([type=button])),[data-world-feature] button:hover{
+  color:var(--terminal-bg,#fff);background:var(--terminal-text,#111)}
+.world-heading,.world-resources,.world-select,.wx-tools,.wx-saved,.wx-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-block:14px}
+.world-heading{justify-content:space-between}
+.world-tools,.world-topics,.wx-alerts{background:var(--terminal-panel);border:1px solid var(--terminal-line);padding:15px}
+.world-tools summary,.world-topics summary,.wx-alerts summary{font-size:16px;cursor:pointer;font-weight:bold}
+.world-tools[open] summary{margin-bottom:14px}
+.world-form,.world-subscribe,.world-briefs{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));align-items:end;margin:18px 0}
+.world-form label,.world-subscribe label{font-weight:600;font-size:14px;display:grid;gap:6px}
+.world-form input{width:100%;font-size:16px!important}
+.world-subscribe label{display:flex;gap:12px;align-items:center;min-height:44px;border-bottom:1px solid var(--terminal-line)}
+.world-subscribe input{height:20px;width:20px}
+.world-briefs{align-items:start}
+[data-world-feature] output:not(:empty){display:block;padding:16px;background:var(--terminal-bg);font-size:20px;font-weight:bold}
+.world-note,.world-briefs small,.wx-saved{display:block;color:var(--terminal-muted);font:400 13px/1.5 Arial,sans-serif;margin:12px 0!important}
+.world-note a,.wx-alerts a{text-decoration:underline;text-underline-offset:2px}
+.scoreboard{max-height:340px;min-height:150px;overflow:auto}
+.scoreboard table{width:100%;border-spacing:0;text-align:start;font:15px Arial;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scoreboard th{background:var(--terminal-panel);position:sticky;top:0}
+.scoreboard td,.scoreboard th{border-bottom:1px solid var(--terminal-line);text-align:start;padding:10px 14px}
+.scoreboard td:nth-child(3){font-weight:700}
+.wx-tools{flex-wrap:nowrap}
+.wx-search{position:relative;flex:1;min-width:130px}
+.wx-search input{width:100%;font-size:16px!important}
+.wx-results{display:grid;position:absolute;top:100%;inset-inline:0;z-index:8;box-shadow:0 12px 24px #0002;background:var(--terminal-bg);max-height:330px;overflow:auto}
+.wx-results button{text-align:start}
+.wx-saved{display:flex}
+.wx-layout{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,2fr);gap:12px}
+.wx-info{padding:26px;background:var(--terminal-panel);min-height:380px}
+.wx-info h2{font-size:clamp(26px,3vw,42px);letter-spacing:-.05em;line-height:1.05;margin-block:14px!important}
+.wx-temp{font:700 46px/1.2 Arial}
+.wx-info dl{display:grid;grid-template-columns:auto 1fr;gap:9px;font-size:14px}
+.wx-info dd{text-align:end;font-weight:bold}
+.wx-frame{position:relative;background:#0e2234;isolation:isolate;min-height:410px}
+.wx-map{position:absolute;inset:0;color:#111;width:100%;height:100%}
+.wx-frame .world-note{position:absolute;bottom:22%;left:10%;right:10%;color:white;text-align:center;background:#0009}
+.wx-frame .world-note:empty{display:none}
+.wx-controls{position:absolute;top:0;left:12px;right:12px;pointer-events:none}
+.wx-controls>*{pointer-events:auto;box-shadow:0 1px 5px #0002}
+.wx-map .maplibregl-ctrl button{min-height:0;padding:0;border:none}
+.wx-map button.wx-pin{background:#fff;color:#101b23;box-shadow:0 2px 8px #0019;white-space:nowrap;min-height:30px;padding:5px 8px;font-size:12px;border-radius:20px;border:0}
+.wx-map button.wx-pin:hover{background:#101b23;color:white}
+.wx-alerts{margin:12px 0;font-size:14px}
+.wx-outlook h2{margin-top:24px!important;letter-spacing:-.04em}
+.wx-hours{display:flex;overflow-x:auto;gap:5px;margin-block:14px;scroll-snap-type:x proximity}
+.wx-hours div{display:grid;min-width:92px;text-align:center;gap:8px;padding:14px 6px;background:var(--terminal-panel);scroll-snap-align:start}
+.wx-hours span{font-size:26px}
+.wx-days div{display:grid;grid-template-columns:2fr 1fr 2fr 1fr;align-items:center;border-top:1px solid var(--terminal-line);padding:14px 0;font-variant-numeric:tabular-nums}
+.wx-days:not(.extended) div:nth-child(n+8){display:none}
+.wx-days span:last-child{text-align:end}
+@media(max-width:920px){
+ .world-topics{display:block}
+ .world-topics nav{display:grid;grid-template-columns:1fr 1fr;column-gap:15px}
+ .world-topics~.newsroom-layout .newsroom-rail{display:none}
+ .world-topics~.newsroom-layout{grid-template-columns:1fr}
+ .wx-tools{flex-wrap:wrap}.wx-search{flex-basis:100%}
+ .wx-tools button{font-size:13px;padding:9px}
+ .wx-layout{grid-template-columns:1fr}.wx-info{min-height:0;padding:18px}.wx-frame{min-height:360px}
+ .wx-days{font-size:14px}.scoreboard td,.scoreboard th{padding:8px;font-size:13px}
+}
+@media print{
+ body.newsroom-page>*:not(main),.newsroom-main :is(.world-resources,.newsroom-toolbar,.newsroom-more,.newsroom-rail,.world-topics,.resource-wayfinding,.resource-related){display:none!important}
+ .newsroom-layout,.newsroom-reporting{display:block!important}
+ .newsroom-story{break-inside:avoid}
+}
+
+.world-films{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:14px;margin:14px 0}
+.world-films button{padding:0;border:0;background:transparent;display:flex;flex-direction:column;gap:6px;text-align:left;color:inherit;cursor:pointer}
+.world-films button:hover b{text-decoration:underline}
+.world-films img,.world-screen video{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.world-films small{font-size:.75rem;opacity:.74}
+.world-screen{max-width:780px}
+.world-screen video{display:block;object-fit:contain;background:#000}

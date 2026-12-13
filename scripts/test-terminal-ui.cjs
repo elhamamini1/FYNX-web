@@ -288,7 +288,7 @@ test('a complete upstream outage renders explicit unavailable states without inv
       assert.equal(row.children[1].textContent, '—');
       assert.equal(row.children[2].textContent, 'Unavailable');
     }
-    assert.match(w.document.querySelector('[data-terminal-ticker]').textContent, /Reconnecting to market quotes/);
+    assert.match(w.document.querySelector('[data-terminal-ticker]').textContent, /Market quotes unavailable/);
     assert.equal(w.document.getElementById('homeBriefingRefresh').disabled, false);
     assert.deepEqual(errors, []);
   } finally { dom.window.close(); }
@@ -343,7 +343,7 @@ test('Home Latest local UI cache marker survives the shared-news release rewrite
   assert(generated);
   assert.match(release.rewriteReferences('<script src="/assets/js/'+generated+'"></script>','home.html',new Set([script])),
     /terminal-home\.js\?v=[^"&]+&amp;briefing=focus-1/);
-  assert(read('home.html').includes(script+'?v='+release.SHARED_NEWS_VERSION+'&amp;briefing=focus-1'));
+  assert(read('home.html').includes(script+'?v='+release.ASSET_VERSIONS[script]+'&amp;briefing=focus-1'));
 });
 
 test('new terminal scripts and retained Home inline scripts parse without syntax errors', () => {
@@ -382,26 +382,17 @@ test('ticker, Home and landing preserve four-decimal EUR/USD and GBP/USD referen
   }
 });
 
-// Motion is automatic; accessibility preferences do not alter the price feed.
-test('market strip advances every five seconds without a play control and preserves reduced-motion preference', async () => {
+test('a single valid quote remains static with no navigation arrows or motion timer', async () => {
   const { dom, window: w } = await domFor('home.html');
   try {
-    const callbacks = new Map(); let reduced = false;
-    w.matchMedia = () => ({ get matches() { return reduced; } });
+    const callbacks = new Map();
     w.setInterval = (callback, delay) => { callbacks.set(delay, callback); return delay; };
     w.FynxTerminalData = { instruments, loadQuotes: async () => ({quotes:{SPY:quote()},status:'fresh',fetchedAt:iso(0)}) };
     const host = w.document.createElement('div');host.dataset.terminalTicker='';w.document.body.append(host);
     w.eval(read('assets/js/terminal-market-ui.js'));await tick();await tick();
-    assert.equal(host.querySelectorAll('button').length,2);
-    assert(!host.querySelector('button[aria-label*="Pause"],button[aria-label*="Resume"]'));
-    const track=host.querySelector('.terminal-ticker-track'),positions=[];
-    Object.defineProperty(track,'scrollWidth',{value:1500});Object.defineProperty(track,'clientWidth',{value:400});
-    track.scrollTo=options=>{positions.push(options);track.scrollLeft=options.left;};
-    callbacks.get(5000)();assert.equal(positions.at(-1).left,185);assert.equal(positions.at(-1).behavior,'smooth');
-    callbacks.get(5000)();assert.equal(positions.at(-1).left,370);
-    reduced=true;callbacks.get(5000)();assert.equal(positions.length,2);
-    host.querySelector('button[aria-label="Next market quotes"]').click();assert.equal(positions.at(-1).behavior,'auto');
-    reduced=false;track.focus();callbacks.get(5000)();assert.equal(positions.length,3);
-    track.blur();callbacks.get(5000)();assert.equal(positions.length,4);
+    assert.equal(host.querySelectorAll('.terminal-ticker-item').length,1);
+    assert.equal(host.querySelectorAll('button:not([hidden])').length,0);
+    assert.equal(callbacks.has(5000),false);
+    assert.equal(callbacks.has(900000),true);
   } finally { dom.window.close(); }
 });

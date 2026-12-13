@@ -1,0 +1,91 @@
+/* Single directory for the masthead, publication build and public section feeds.
+   A slash denotes an existing destination. Other routes are built by build-sections. */
+(function (root) {
+  'use strict';
+  if (root.FynxSections) return;
+  const groups = [
+    ['Top stories', [
+      ['Home','/'], ['Latest Headlines','/news'], ['Breaking News','breaking'],
+      ['Live Coverage','live-coverage'], ['World','/news/world'],
+      ['United States','united-states'], ['Politics & Policy','/news/politics'],
+      ['Business','business'], ['Economics','/news/economics'],
+      ['Markets & Finance','/news/markets'], ['Finance','/news/finance'],
+      ['Industries','/news/industries'], ['Technology','/news/technology'],
+      ['Artificial Intelligence','artificial-intelligence'], ['Energy','/news/energy'],
+      ['Automotive','automotive'], ['Education','education'],
+      ['Opinion','/opinion'], ['Free Expression','free-expression']
+    ]],
+    ['Watch & listen', [
+      ['FYNX TV','/video#tv'], ['Live TV','/video#live'], ['Video','/video'], ['Audio','/audio'],
+      ['Podcasts','/audio#podcasts'], ['Documentaries','/video#documentaries'], ['Interviews','/video#interviews'],
+      ['Recorded broadcasts','/video#broadcasts']
+    ]],
+    ['Sports', [
+      ['Sports Home','sports'], ['Soccer','soccer'],
+      ['American Football','american-football'], ['Basketball','basketball'],
+      ['Baseball','baseball'], ['Tennis','tennis'], ['Golf','golf'],
+      ['Hockey','hockey'], ['Boxing','boxing'], ['UFC & MMA','mma'],
+      ['Formula 1','formula-1'], ['Cricket','cricket'],
+      ['Olympics','olympics'], ['College Sports','college-sports'],
+      ['International Sports','international-sports'],
+      ['Sports Business','sports-business'],
+      ['Transfers','transfers'], ['Teams & players','teams-players'],
+      ['Ownership & investment','sports-investment']
+    ]],
+    ['Real Estate', [
+      ['Real Estate Home','real-estate'], ['Housing Market','housing-market'],
+      ['Residential Properties','residential'], ['Commercial Real Estate','commercial-real-estate'],
+      ['Luxury Real Estate','luxury-real-estate'],
+      ['International Real Estate','international-real-estate'],
+      ['Mortgage Rates','mortgage-rates'], ['Renting','renting'], ['Property Investment','property-investment'],
+      ['Construction','construction'], ['Real Estate Companies','real-estate-companies'],
+      ['REITs','reits'], ['Housing Market Analysis','housing-analysis'],
+      ['Property calculators','/news/real-estate#calculators'], ['Rates & prices','/news/real-estate#housing-data']
+    ]],
+    ['Earth & Science', [
+      ['Weather','/weather'], ['Earth','earth'], ['Science','science'],
+      ['Climate & Environment','climate'], ['Natural Wonders','natural-wonders'],
+      ['Climate Solutions','climate-solutions'], ['Sustainable Business','sustainable-business'],
+      ['Green Living','green-living'], ['Space','space'],
+      ['Oceans','oceans'], ['Wildlife','wildlife'], ['Natural Disasters','natural-disasters'],
+      ['Environmental Research','environmental-research'], ['Earth Documentaries','earth-documentaries']
+    ]],
+    ['Health', [
+      ['Health','health'], ['Medical Research','medical-research'],
+      ['Nutrition','nutrition'], ['Fitness','fitness'], ['Mental Health','mental-health'],
+      ['Healthcare Industry','healthcare-industry'], ['Public Health','public-health']
+    ]],
+    ['Lifestyle & Culture', [
+      ['Travel','travel'], ['Culture','culture'], ['Arts','arts'],
+      ['Lifestyle','lifestyle'], ['Style','style'], ['Life & Arts','life-arts'],
+      ['Entertainment','entertainment'], ['Fashion','fashion'], ['Luxury','luxury'],
+      ['Food and Dining','food'], ['Books','books'],
+      ['Movies','movies'], ['Music','music'], ['Architecture','architecture'],
+      ['Design','design']
+    ]],
+    ['Personal Finance', [
+      ['Personal Finance','personal-finance'], ['Saving Money','saving'],
+      ['Banking','banking'], ['Credit Cards','credit-cards'], ['Credit Scores','credit-scores'],
+      ['Taxes','taxes'], ['Retirement','retirement'],
+      ['Insurance','insurance'], ['Investing','investing'], ['Debt Management','debt'],
+      ['Financial Education','financial-education']
+    ]],
+    ['Editions & more', [
+      ['Daily Edition','daily-edition'], ['Weekly Edition','weekly-edition'],
+      ['Digital Print Edition','/news/daily-edition#print'], ['FYNX Businessweek','/businessweek'],
+      ['Newsletters','/news/newsletters'], ['Puzzles & Games','/news/puzzles'], ['Explore FYNX Products','/products']
+    ]],
+    ['My Account', [
+      ['Your News','/news/your-news'], ['Saved Articles','/news/your-news#saved'], ['Reading History','/news/your-news#history'],
+      ['My Account','/profile'], ['Notifications','/notifications'], ['Plans & pricing','/pro']
+    ]]
+  ].map(([title, entries]) => ({title, entries: entries.map(([label, route]) => {
+    const build = !route.startsWith('/');
+    const path = build ? '/news/' + route : route;
+    return {label, path, build, slug:path.split('/').pop()};
+  })}));
+  const desks = Object.fromEntries(groups.flatMap(g => g.entries).filter(e => e.build || /^\/(?:opinion|businessweek|news\/(?:world|politics|economics|markets|finance|industries|technology|energy))$/.test(e.path)).map(e => [e.slug,e]));
+  const directory = {groups, desks};
+  if (typeof module === 'object') module.exports = directory;
+  else root.FynxSections = directory;
+})(globalThis);

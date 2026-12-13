@@ -200,5 +200,28 @@ for (const row of a.evaluation.values()) {
   }
 }
 ok(!Object.hasOwn(O.score(perQuoteModel, distanceSample).flat, 'strikeBands'), 'ordinary evaluation scoring does not compute the diagnostic');
+const csvDate = '2026-12-03', snapshot = '2026-12-02T19:30:01Z', evaluationRow = a.evaluation.get(csvDate).sides.calls;
+const csv = O.evaluationCsv(snapshot, 'TEST', csvDate, 'calls', evaluationRow);
+const records = csv.trimEnd().split('\r\n').map(line => line.split(','));
+ok(records.length === 5 && records.every(r => r.length === 16), 'CSV contains four model summaries and a stable schema');
+for (const r of records.slice(1)) {
+ const m = evaluationRow.scores[r[4]], pair = m.paired;
+ ok(r.slice(0, 6).join('|') === ['2026-12-02T19:30:01.000Z','TEST',csvDate,'calls',r[4],evaluationRow.n].join('|'), 'CSV identifies the selected expiry, side, underlying, and source snapshot');
+ ok(r.slice(6, 11).map(Number).join() === [m.insideCount,m.belowBid,m.aboveAsk,m.unavailable,m.rmse].join(), 'CSV aggregate counts and RMSE match the held-out fit');
+ ok(r.slice(11).join() === (pair ? [pair.modelOnly,pair.flatOnly,pair.bothInside,pair.bothOutside,pair.unavailable] : ['','','','','']).join(), 'CSV distinguishes no paired baseline from a real zero');
+}
+ok(!records[0].some(col => ['strike','bid','ask','quote_price'].includes(col)), 'no single-quote data columns exported');
+ok(O.evaluationCsv(snapshot, 'TEST', csvDate, 'calls', null) === null &&
+ O.evaluationCsv('2026-02-30T09:00:00Z','TEST',csvDate,'calls',evaluationRow) === null &&
+ O.evaluationCsv(snapshot,'=TEST',csvDate,'calls',evaluationRow) === null &&
+ O.evaluationCsv(snapshot,'TEST','2026-02-30','calls',evaluationRow) === null &&
+ O.evaluationCsv(snapshot,'TEST',csvDate,'mixed',evaluationRow) === null, 'CSV abstains without valid verified selection and metadata');
+const invalidModel = structuredClone(evaluationRow);
+delete invalidModel.scores.term.paired;
+ok(O.evaluationCsv(snapshot, 'TEST', csvDate, 'calls', invalidModel) === null, 'do not export incomplete paired statistics');
+const noRmse = structuredClone(evaluationRow);
+noRmse.scores.term.rmse = NaN;
+ok(O.evaluationCsv(snapshot, 'TEST', csvDate, 'calls', noRmse).trimEnd().split('\r\n')[2].split(',')[10] === '', 'undefined RMSE stays blank rather than zero');
+
 console.log(fail ? `${fail} options lab check(s) failed` : 'Options lab: Black-76, implied volatility, parity forwards and model ranking checks passed');
 process.exit(fail ? 1 : 0);

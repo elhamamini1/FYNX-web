@@ -54,9 +54,11 @@ function journalTradeWindows(realized,unit){
  // Firestore's recorded order does not establish execution order within a date.
  // Check both the cutoff selecting the latest 40 and the split between the two windows.
  if(realized.length>sample.length){
-  const before=recordedJournalDate(realized[realized.length-sample.length-1].date);
-  if(!before||before>dates[0])return {status:'dates-unverified',size};
-  if(before===dates[0])return {status:'boundary-unverified',size};
+  // The callable sorts by dateTs, not the separately recorded calendar date.
+  // An earlier nonadjacent record can also cross the outer cutoff.
+  const earlier=realized.slice(0,-sample.length).map(trade=>recordedJournalDate(trade.date));
+  if(earlier.some(date=>!date||date>dates[0]))return {status:'dates-unverified',size};
+  if(earlier.includes(dates[0]))return {status:'boundary-unverified',size};
  }
  if(dates[size-1]===dates[size])return {status:'boundary-unverified',size};
  const summarize=start=>{
@@ -66,7 +68,8 @@ function journalTradeWindows(realized,unit){
   return {start:dates[start],end:dates[start+size-1],wins,losses,breakEven:size-wins-losses,
    netPL:Number.isFinite(total)?total:null};
  };
- return {status:'ready',size,previous:summarize(0),latest:summarize(size)};
+ // Only ready results from the complete outer-cutoff check carry this provenance.
+ return {status:'ready',size,verification:'latest40-recorded-dates-v2',previous:summarize(0),latest:summarize(size)};
 }
 function analytics(trades){
  const realized=trades.map(trade=>({pl:decimalValue(trade?.pl),date:trade?.date,currency:recordedCurrency(trade?.currency)})).filter(trade=>Number.isFinite(trade.pl));

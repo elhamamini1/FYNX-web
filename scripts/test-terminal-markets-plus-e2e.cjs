@@ -267,9 +267,18 @@ async function boot({time = NOW, width = 1600, height = 1100, filingsDown = fals
   await page.goto(ORIGIN + '/terminal.html' + (url || ''));
   await page.clock.runFor(2000);
   await page.waitForFunction(() => document.querySelector('#fx-main')?.getAttribute('aria-busy') === 'false', null, {timeout: 20000});
+  if (phone) await page.waitForSelector('html.fi-ready');
   return {ctx, page, errors, seen};
 }
-const command = async (page, text) => { await page.fill('#fx-command', text); await page.press('#fx-command', 'Enter'); await page.clock.runFor(600); };
+async function openCommands(page) {
+  if (await page.locator('dialog#fx-msheet:not([open])').count()) await page.tap('#fx-mmenu');
+}
+const command = async (page, text) => {
+  await openCommands(page);
+  await page.fill('#fx-command', text);
+  await page.press('#fx-command', 'Enter');
+  await page.clock.runFor(600);
+};
 const shot = (page, name) => SHOTS ? page.screenshot({path: path.join(SHOTS, name), fullPage: false}) : null;
 
 test('venue status: holidays, lunch breaks, weekends, early closes and futures sessions', async () => {
@@ -786,6 +795,7 @@ for (const width of [1365, 390]) {
       }
       await command(page, 'AAPL');
       await page.clock.runFor(1600);
+      await openCommands(page);
       await commandInput.focus();
       await page.locator('#fx-symchip').getByRole('button', {name: /^Close AAPL/}).evaluate(button => button.click());
       assert.equal(await focus(), 'fx-command', 'no focus move when a different control held focus');
@@ -1226,25 +1236,39 @@ test('phone probe', {skip: !process.env.FYNX_PROBE}, async () => {
   await ctx.close();
 });
 
-test('iPhone layout: compact header, menu sheet, desk tabs, even controls, pages on top, nothing off-screen', async () => {
+test('iPhone layout: compact header, full-screen menu, all desks, even controls, pages on top, nothing off-screen', async () => {
   for (const [w, h] of [[375, 667], [393, 852], [430, 932]]) {
     const {ctx, page, errors} = await boot({width: w, height: h, phone: true, bridge: {items: [{id: 'a', title: 'AAPL +5.10% today', category: 'market_alerts', read: false, timestamp: new Date(NOW).toISOString(), sourceUrl: '/terminal.html?sym=AAPL', metadata: {symbol: 'AAPL'}}]}});
     const r = sel => page.$eval(sel, n => { const b = n.getBoundingClientRect(); return {x: b.left, y: b.top, w: b.width, h: b.height, r: b.right, b: b.bottom}; });
     const noSideScroll = async label => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), `${w}px ${label}: no sideways page scroll`);
-    // Header: brand, status, bell and menu on one row, search below. About half the old 252px.
-    assert.ok((await r('header.fx-top')).h <= 132, `${w}px: header is compact`);
-    for (const sel of ['.fx-brand', '.fx-mstat', '.fx-bell', '#fx-mmenu']) { const b = await r(sel); assert.ok(b.y < 60 && b.r <= w, `${w}px: ${sel} on the first row`); }
-    const cmd = await r('#fx-cmd-form'); assert.ok(cmd.h >= 44 && Math.abs(cmd.x - 12) <= 1 && Math.abs(w - cmd.r - 12) <= 1, `${w}px: full-width search bar`);
-    // Secondary buttons live in the menu sheet, as one even grid.
-    for (const id of ['fx-plan', 'fx-live', 'fx-tour-btn', 'fx-build', 'fx-edit', 'fx-classic']) assert.equal(await page.$eval('#' + id, n => n.closest('#fx-msheet') !== null), true, `${id} is in the menu`);
-    await page.click('#fx-mmenu'); await page.clock.runFor(200);
-    const items = await page.$$eval('.fx-mgrid > *', ns => ns.map(n => { const b = n.getBoundingClientRect(); return {id: n.id, h: b.height, r: b.right, txt: n.textContent.trim()}; }));
-    assert.equal(items.length, 6, `${w}px: six menu items (no stray ones)`); assert.ok(items.every(i => i.h >= 44 && i.r <= w && i.txt), `${w}px: menu items are even, labelled and on screen`);
-    await page.keyboard.press('Escape'); assert.equal(await page.$eval('#fx-msheet', n => n.hidden), true, 'Escape closes the menu');
-    // Desk tabs scroll; mode switch, Find and Scanner share one row.
-    const tabs = await page.$$eval('.fx-desk', ns => ns.map(n => n.getBoundingClientRect().height)); assert.ok(tabs.length >= 10 && tabs.every(x => x >= 44), `${w}px: every desk is a full-height tab`);
-    const mode = await r('#fx-modebar'), find = await r('#fx-find-btn'), scan = await r('#fx-scan-btn');
-    assert.ok(Math.abs(mode.y - find.y) < 2 && Math.abs(mode.y - scan.y) < 2 && scan.r <= w - 11, `${w}px: mode, Find and Scanner on one row`);
+    // Menu, brand and bell share the website masthead. Status and finder stay on the desk.
+    // Our harness strips the auth stylesheet, leaving its loading text above
+    // the masthead. Check the row against the header's actual bounds.
+    const header = await r('header.fx-top');
+    assert.ok(header.h <= 64);
+    for (const sel of ['.fx-brand', '.fx-bell', '#fx-mmenu']) {
+      const b = await r(sel);
+      assert.ok(b.y >= header.y && b.b <= header.b && b.h >= 44 && b.r <= w, sel + ' fits the first row');
+    }
+    const brand = await r('.fx-brand'), desk = await r('#fi-current'), status = await r('.fx-mstat'), find = await r('#fx-find-btn');
+    assert.ok(Math.abs(brand.x + brand.w / 2 - w / 2) < 1, 'brand stays centered');
+    assert.ok(desk.r < status.x && status.r < find.x && find.r <= w && find.h >= 44);
+    assert.equal(await page.locator('#fx-deskbar-list:visible,#tr-nav:visible,#fx-modebar:visible').count(), 0);
+    await openCommands(page);
+    const cmd = await r('#fx-cmd-form');
+    assert.ok(cmd.h >= 44 && Math.abs(cmd.x - 20) <= 1 && Math.abs(w - cmd.r - 20) <= 1, 'full-width command in the menu');
+    for (const id of ['fi-desks', 'fi-tools', 'fi-sessions', 'fi-trader', 'fi-pages']) await page.tap('#' + id);
+    const selectors = ['#fx-plan', '#fx-live', '#fx-tour-btn', '#fx-build', '#fx-edit', '#fx-classic', '#fx-scan-btn', '.fx-desk', '.fx-mode', '.fx-key', '.tr-nav-btn'];
+    for (const sel of selectors) {
+      const items = await page.locator('#fx-msheet ' + sel).evaluateAll(ns => ns.map(n => {
+        const b = n.getBoundingClientRect();
+        return {h:b.height, x:b.left, r:b.right, txt:n.textContent.trim()};
+      }));
+      assert.ok(items.length >= (sel === '.fx-desk' ? 10 : sel === '.fx-mode' ? 3 : 1), sel + ' in the menu');
+      assert.ok(items.every(i => i.h >= 44 && i.x >= 0 && i.r <= w && i.txt), sel + ' is labelled and fits');
+    }
+    await page.keyboard.press('Escape');
+    assert.equal(await page.$eval('#fx-msheet', n => n.open), false, 'Escape closes the menu');
     // Bell menu opens on screen and above the header.
     await page.click('.fx-bell'); await page.clock.runFor(200);
     const d = await r('#fx-belldrop'); assert.ok(d.x >= 0 && d.r <= w && d.h > 100, `${w}px: bell menu visible`);

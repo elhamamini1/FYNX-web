@@ -402,3 +402,27 @@ test('a late refresh ID registers without bypassing manual-only opt-outs', async
     assert.equal(manualCalls, 0);
   } finally { app.close(); }
 });
+
+
+test('a completed news refresh cannot trigger another forced request', async () => {
+  const app = await setup();
+  try {
+    const button = app.document.createElement('button');
+    button.id = 'homeBriefingRefresh';
+    app.document.body.append(button);
+    await Promise.resolve();
+    assert.equal(button.dataset.fxAuto, 'silent');
+    let calls = 0;
+    button.onclick = () => {
+      calls++;
+      app.window.dispatchEvent(new app.window.Event('fynx:news-updated'));
+    };
+    const callbacks = [];
+    app.window.setTimeout = fn => callbacks.push(fn);
+    app.advance(15 * 60 * 1000);
+    callbacks.splice(0).forEach(fn => fn());
+    assert.equal(calls, 1);
+    app.advance(15 * 60 * 1000);
+    assert.equal(calls, 2);
+  } finally { app.close(); }
+});

@@ -8,7 +8,7 @@
   const BASE = /(^|\.)vercel\.app$/.test(location.hostname) ? '/fn/feed.js' : 'https://fynxfinanceworld.vercel.app/fn/feed.js';
   const TTL = {videos: 600000, live: 120000, podcasts: 1800000};
   const KEEP = {videos: 7 * 864e5, live: 6 * 36e5, podcasts: 14 * 864e5};
-  const state = {}, pending = {};
+  const state = {}, pending = {}, failures = new Set();
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const ytId = v => /^[\w-]{11}$/.test(v?.id || '') ? v.id : null;
   const okUrl = u => /^https:\/\//.test(String(u || '')) ? String(u) : '';
@@ -22,7 +22,11 @@
   function valid(kind, d) {
     if (!d || typeof d !== 'object') return null;
     if (kind === 'podcasts') {
-      const items = (d.items || []).filter(p => p && okUrl(p.artwork) && Array.isArray(p.episodes) && p.episodes.some(e => okUrl(e.audio) && e.title));
+      const items = (d.items || []).filter(p => p?.id && p.show && p.publisher && Array.isArray(p.episodes)).map(p => ({
+        ...p, id:String(p.id), artwork:okUrl(p.artwork),
+        episodes:p.episodes.filter(e=>e?.id && e.title && okUrl(e.audio) && Number.isFinite(Date.parse(e.publishedAt)))
+          .map(e=>({...e,id:String(e.id)}))
+      })).filter(p=>p.episodes.length);
       return items.length ? {fetchedAt: d.fetchedAt, items} : null;
     }
     const clean = list => (list || []).filter(v => ytId(v) && v.title && Number.isFinite(Date.parse(v.publishedAt)));
@@ -30,31 +34,41 @@
     const items = clean(d.items); return items.length ? {fetchedAt: d.fetchedAt, items} : null;
   }
   function cached(kind) {
-    if (state[kind]) return state[kind].data;
+    if (state[kind] && Date.now()-state[kind].at<KEEP[kind]) return state[kind].data;
+    delete state[kind];
     try {
       const v = JSON.parse(localStorage.getItem('fynx_tv_' + kind + '_v2') || 'null');
-      if (v && Date.now() - Date.parse(v.savedAt) < KEEP[kind]) { const d = valid(kind, v.data); if (d) { state[kind] = {data: d, at: 0}; return d; } }
+      if (v && Date.parse(v.savedAt)<=Date.now() && Date.now() - Date.parse(v.savedAt) < KEEP[kind]) { const d = valid(kind, v.data); if (d) { state[kind] = {data: d, at: Date.parse(v.savedAt)}; return d; } }
     } catch (_) {}
     return null;
   }
   function load(kind) {
     if (!TTL[kind]) return Promise.resolve(null);
+    cached(kind);
     const s = state[kind];
     if (s && s.at && Date.now() - s.at < TTL[kind]) return Promise.resolve(s.data);
     if (pending[kind]) return pending[kind];
-    const ctl = typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined;
+    const controller = new AbortController(), ctl = controller.signal;
+    const timeout = setTimeout(()=>controller.abort(),6200);
     pending[kind] = fetch(BASE + '?kind=' + kind, {credentials: 'omit', signal: ctl}).then(r => r.ok ? r.json() : null).then(raw => {
       const d = valid(kind, raw);
-      if (d) {
-        state[kind] = {data: d, at: Date.now()};
-        try { localStorage.setItem('fynx_tv_' + kind + '_v2', JSON.stringify({savedAt: new Date().toISOString(), data: d})); } catch (_) {}
-        document.dispatchEvent(new CustomEvent('fynx:tv-update', {detail: {kind}}));
-      }
-      return d || cached(kind);
-    }).catch(() => cached(kind)).finally(() => { pending[kind] = null; });
+      if (!d) throw new Error('No usable media');
+      failures.delete(kind);
+      state[kind] = {data: d, at: Date.now()};
+      try { localStorage.setItem('fynx_tv_' + kind + '_v2', JSON.stringify({savedAt: new Date().toISOString(), data: d})); } catch (_) {}
+      document.dispatchEvent(new CustomEvent('fynx:tv-update', {detail: {kind}}));
+      return d;
+    }).catch(() => {
+      failures.add(kind);
+      document.dispatchEvent(new CustomEvent('fynx:tv-update',{detail:{kind}}));
+      return cached(kind);
+    }).finally(() => { clearTimeout(timeout); pending[kind] = null; });
     return pending[kind];
   }
 
+  const retry = kind => '<button type="button" class="ftv-retry" data-ftv-retry="'+kind+'">Media unavailable · Retry</button>';
+  const isSaved = kind => failures.has(kind) || !state[kind] || Date.now()-state[kind].at>=TTL[kind];
+  const onAir = data => Date.now()-Date.parse(data?.fetchedAt)<TTL.live && !isSaved('live');
   const PLAY = '<span class="ftv-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>';
   function videoCard(v, kind) {
     const isLive = kind === 'live' && v.live;
@@ -67,7 +81,7 @@
   function podcastCard(p) {
     const e = p.episodes.find(x => okUrl(x.audio)); if (!e) return '';
     return '<button type="button" class="ftv-card ftv-podcast" data-ftv-play="podcasts:' + esc(p.id) + '" aria-label="Listen: ' + esc(p.show) + ', ' + esc(e.title) + '">'
-      + '<span class="ftv-thumb ftv-art"><span class="ftv-art-bg" style="background-image:url(\'' + esc(p.artwork) + '\')"></span><img src="' + esc(p.artwork) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' + PLAY + '</span>'
+      + '<span class="ftv-thumb ftv-art">' + (p.artwork ? '<img src="' + esc(p.artwork) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '') + PLAY + '</span>'
       + '<span class="ftv-meta"><span class="ftv-source">' + esc(p.show) + '</span><span class="ftv-time">' + esc(ago(e.publishedAt)) + '</span></span>'
       + '<span class="ftv-title">' + esc(e.title) + '</span><span class="ftv-action">♪ Listen' + (e.duration ? ' · ' + esc(mins(e.duration)) : '') + '</span></button>';
   }
@@ -77,13 +91,14 @@
   /** Cards for one FYNX TV tab. opts: {publisher, limit, layout} */
   function grid(kind, opts) {
     const o = opts || {}, d = state[kind]?.data || cached(kind), cls = o.layout === 'row' ? 'ftv-row' : '';
+    if (!d && failures.has(kind)) return retry(kind);
     if (!d) return skeleton(o.layout === 'row' ? 4 : 3, cls);
     if (kind === 'podcasts') {
       const list = d.items.filter(p => match(p, o.publisher)).slice(0, o.limit || 9);
       return list.length ? '<div class="ftv-grid ' + cls + '">' + list.map(podcastCard).join('') + '</div>' : '';
     }
     if (kind === 'live') {
-      const on = d.items.filter(v => match(v, o.publisher)), rec = d.broadcasts.filter(v => match(v, o.publisher)).slice(0, o.limit || 9);
+      const on = (onAir(d)?d.items:[]).filter(v => match(v, o.publisher)), rec = d.broadcasts.filter(v => match(v, o.publisher)).slice(0, o.limit || 9);
       let html = '';
       if (on.length) html += '<h3 class="ftv-subhead"><i class="ftv-dot"></i>On air now</h3><div class="ftv-grid">' + on.slice(0, o.limit || 9).map(v => videoCard(v, 'live')).join('') + '</div>';
       if (rec.length) html += '<h3 class="ftv-subhead">' + (on.length ? 'Latest broadcasts' : 'Latest broadcasts · live streams return during market hours') + '</h3><div class="ftv-grid">' + rec.map(v => videoCard(v, 'videos-live')).join('') + '</div>';
@@ -105,9 +120,49 @@
     dlg = document.createElement('dialog'); dlg.id = 'ftv-player'; dlg.className = 'ftv-dialog'; dlg.setAttribute('aria-labelledby', 'ftv-player-title');
     dlg.innerHTML = '<div class="ftv-frame"></div><div class="ftv-dialog-body"><p class="ftv-dialog-meta"></p><h3 id="ftv-player-title"></h3><div class="ftv-episodes" hidden></div><div class="ftv-dialog-actions"><button type="button" data-ftv-close>Close</button></div></div>';
     dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('[data-ftv-close]')) dlg.close(); });
-    dlg.addEventListener('close', () => { dlg.querySelector('.ftv-frame').replaceChildren(); dlg.classList.remove('is-audio'); const ep = dlg.querySelector('.ftv-episodes'); ep.replaceChildren(); ep.hidden = true; });
+    dlg.addEventListener('close', () => { if(dlg.open)return; stop(dlg); dlg.querySelector('.ftv-frame').replaceChildren(); dlg.classList.remove('is-audio'); const ep = dlg.querySelector('.ftv-episodes'); ep.replaceChildren(); ep.hidden = true; });
     document.body.append(dlg);
     return dlg;
+  }
+  function stop(dlg) {
+    const previous = dlg.querySelector('audio');
+    if (previous) { previous.pause(); previous.removeAttribute('src'); previous.load(); }
+    dlg.querySelector('.ftv-summary')?.remove();
+  }
+  function audioPlayer(box, episode, audio) {
+    const controls = document.createElement('div');
+    controls.className = 'ftv-speed';
+    controls.innerHTML = '<label>Speed <select aria-label="Playback speed"></select></label><span role="status"></span><button type="button" hidden>Retry audio</button>';
+    const select = controls.querySelector('select'), status = controls.querySelector('span'), retry = controls.querySelector('button');
+    for (const rate of [.75,1,1.25,1.5,1.75,2]) select.add(new Option(rate+'×',rate,rate===1,rate===1));
+    select.onchange = () => { audio.playbackRate = Number(select.value); };
+    audio.setAttribute('aria-label',episode.title);
+    audio.onloadedmetadata = () => {
+      if (!Number.isFinite(audio.duration)) return;
+      const time=Math.round(audio.duration);
+      const duration=Math.floor(time/60)+':'+String(time%60).padStart(2,'0');
+      status.textContent=duration;
+      const dlg=box.closest('dialog');
+      const meta=dlg?.querySelector('.ftv-dialog-meta');
+      if (meta) meta.textContent=meta.textContent.replace(/ · (?:\d+ h )?\d+ min$/,'')+' · '+duration;
+      const current=dlg?.querySelector('.is-current small');
+      if(current) current.textContent=current.textContent.split(' · ')[0]+' · '+duration;
+    };
+    audio.onwaiting = () => {status.textContent='Buffering…';};
+    audio.onplaying = () => {retry.hidden=true; status.textContent=Number.isFinite(audio.duration)?mins(audio.duration):'';};
+    const error = () => {status.textContent='Audio unavailable'; retry.hidden=false;};
+    audio.onerror = error;
+    function begin() {
+      status.textContent='Loading audio…'; retry.hidden=true;
+      audio.src=episode.audio; audio.playbackRate=Number(select.value);
+      audio.play()?.catch(err=>{
+        if (err.name==='NotAllowedError') status.textContent='Press Play to listen';
+        else if (err.name!=='AbortError') error();
+      });
+    }
+    retry.onclick=begin;
+    box.append(controls);
+    begin();
   }
   // Everything plays inside FYNX: videos in the embedded player, podcast episodes in FYNX's own audio player,
   // with the show's other recent episodes listed underneath so listeners never need to leave the site.
@@ -115,16 +170,24 @@
     const i = key.indexOf(':'), kind = key.slice(0, i), id = key.slice(i + 1), item = find(kind, id);
     if (!item) return;
     const dlg = dialog(), frame = dlg.querySelector('.ftv-frame'), list = dlg.querySelector('.ftv-episodes');
+    stop(dlg); dlg.classList.remove('is-audio');
+    window.speechSynthesis?.cancel();
     if (kind === 'podcasts') {
       const playable = item.episodes.filter(x => okUrl(x.audio));
       const e = playable.find(x => episodeId && x.id === episodeId) || playable[0];
       if (!e) return;
       const art = document.createElement('img'); art.src = item.artwork; art.alt = ''; art.className = 'ftv-audio-art'; art.referrerPolicy = 'no-referrer';
-      const audio = document.createElement('audio'); audio.controls = true; audio.autoplay = true; audio.preload = 'none'; audio.src = e.audio;
-      const box = document.createElement('div'); box.className = 'ftv-audio'; box.append(art, audio);
+      const audio = document.createElement('audio'); audio.controls = true; audio.preload = 'none';
+      const box = document.createElement('div'); box.className = 'ftv-audio'; if (item.artwork) box.append(art); art.onerror=()=>art.remove(); box.append(audio);
       frame.replaceChildren(box); dlg.classList.add('is-audio');
       dlg.querySelector('.ftv-dialog-meta').textContent = item.show + ' · ' + item.publisher + ' · ' + new Date(e.publishedAt).toLocaleDateString(undefined, {month: 'short', day: 'numeric', year: 'numeric'}) + (e.duration ? ' · ' + mins(e.duration) : '');
       dlg.querySelector('h3').textContent = e.title;
+      if(e.description) {
+        const summary=document.createElement('p'); summary.className='ftv-summary';
+        summary.textContent=e.description; list.before(summary);
+      }
+      audioPlayer(box,e,audio);
+      dlg.scrollTop=0;
       list.replaceChildren();
       if (playable.length > 1) {
         const head = document.createElement('p'); head.className = 'ftv-episodes-head'; head.textContent = 'More from ' + item.show;
@@ -143,7 +206,7 @@
     } else {
       if (!ytId(item)) return;
       const f = document.createElement('iframe');
-      f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(item.id) + '?autoplay=1&rel=0&playsinline=1';
+      f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(item.id) + '?' + new URLSearchParams({autoplay:'1',rel:'0',playsinline:'1',...(window.FynxTranslate?.videoParams?.()||{})});
       f.title = item.title; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin';
       frame.replaceChildren(f);
       dlg.querySelector('.ftv-dialog-meta').textContent = (item.show || item.publisher) + ' · ' + (kind === 'live' && item.live ? 'Live now' : new Date(item.publishedAt).toLocaleString(undefined, {month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit'}));
@@ -153,15 +216,19 @@
     if (dlg.open) return;
     if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
   }
-  document.addEventListener('click', e => { const b = e.target.closest('[data-ftv-play]'); if (b) { e.preventDefault(); play(b.dataset.ftvPlay); } });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-ftv-play]'); if (b) { e.preventDefault(); play(b.dataset.ftvPlay,b.dataset.episode); }
+    const retry = e.target.closest('[data-ftv-retry]');
+    if(retry){retry.disabled=true;retry.textContent='Checking…';load(retry.dataset.ftvRetry).finally(()=>{retry.disabled=false;retry.textContent='Media unavailable · Retry';});}
+  });
 
   /* Compact rows for the workspace home and the landing page: <div data-fynx-tv-row="watch|listen"></div>.
      "watch" = live streams first, then the newest videos; "listen" = the newest podcast episodes. */
   function rowHtml(type) {
     if (type === 'listen') return grid('podcasts', {layout: 'row', limit: 4});
     const live = state.live?.data || cached('live'), vids = state.videos?.data || cached('videos');
+    if (!live && !vids && failures.has('videos') && failures.has('live')) return retry('videos');
     if (!live && !vids) return skeleton(4, 'ftv-row');
-    const on = (live?.items || []).filter(v => !v.world).slice(0, 2);
+    const on = (onAir(live)?live.items:[]).filter(v => !v.world).slice(0, 2);
     const seen = new Set(on.map(v => v.id));
     const rest = (vids?.items || live?.broadcasts || []).filter(v => !seen.has(v.id)).slice(0, 4 - on.length);
     return '<div class="ftv-grid ftv-row">' + on.map(v => videoCard(v, 'live')).join('') + rest.map(v => videoCard(v, vids ? 'videos' : 'videos-live')).join('') + '</div>';
@@ -173,13 +240,17 @@
     draw();
     const need = new Set(rows.flatMap(r => r.dataset.fynxTvRow === 'listen' ? ['podcasts'] : ['live', 'videos']));
     const refresh = () => { if (!document.hidden) need.forEach(k => load(k)); };
+    let interval;
+    function activate() { refresh(); clearInterval(interval); interval=setInterval(refresh,15*60000); }
+    window.addEventListener('pagehide',()=>clearInterval(interval));
+    window.addEventListener('pageshow',e=>{if(e.persisted && interval)activate();});
     // Wait until the rows are near the screen so the first paint of the page is never slowed down.
     if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); refresh(); setInterval(refresh, 15 * 60000); } }, {rootMargin: '600px'});
+      const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); activate(); } }, {rootMargin: '600px'});
       rows.forEach(r => io.observe(r));
-    } else { refresh(); setInterval(refresh, 15 * 60000); }
+    } else { activate(); }
     document.addEventListener('fynx:tv-update', draw);
   }
-  window.FynxTV = {load, grid, play, cached};
+  window.FynxTV = {load, grid, play, cached, isSaved};
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountRows, {once: true}); else mountRows();
 })();
