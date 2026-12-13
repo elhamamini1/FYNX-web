@@ -88,3 +88,5 @@ body[data-web-catalog] .membership p {color:var(--terminal-muted)}
 body[data-web-catalog] :is(.fxm-faq,.fxm-head) {max-width:none}
 body[data-web-catalog] .fine {font-size:13px;line-height:1.6}
 @media(max-width:640px){body[data-web-catalog] .pro-hero {gap:20px}.fxm .fxm-plans{gap:24px}.fxm .fxm-pitch{min-height:0}}
+
+@media(max-width:760px){body[data-web-catalog]:has(#fynx-footer .ff-ask) .fa-root .fa-launch{display:none}}

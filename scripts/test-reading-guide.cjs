@@ -157,3 +157,30 @@ test('guide follows Spanish language selection without resetting the article', a
     assert.deepEqual(p.errors, []);
   } finally { p.dom.window.close(); }
 });
+
+test('the reading guide follows Intelligence access and clears on sign-out', async () => {
+  const p = page('<div class="phone-bar" style="position:sticky" data-height="56"></div><article class="fx-article" data-intel-id="member"><header><h1>Story</h1></header>' +
+    '<div data-member-read></div><section><h2>Original sources</h2></section></article>');
+  try {
+    const content = p.d.querySelector('[data-member-read]');
+    await settle();
+    const guide = p.d.querySelector('.rg-guide');
+    assert.equal(guide.hidden, true);
+    content.innerHTML = '<section id="overview"><h2>Overview</h2><p>Story text</p></section>' +
+      '<section id="analysis"><h2>Analysis</h2><p>Member text</p></section>';
+    await settle();
+    assert.equal(guide.hidden, false);
+    assert.deepEqual(Array.from(guide.querySelectorAll('option'), o => o.textContent), ['Overview','Analysis','Original sources']);
+    await settle();
+    assert.equal(guide.style.getPropertyValue('--rg-sticky-top'), '56px');
+    const previous = content.innerHTML;
+    content.replaceChildren();
+    await settle();
+    assert.equal(guide.hidden, true);
+    assert.equal(guide.querySelectorAll('option').length, 0);
+    content.innerHTML = previous;
+    await settle();
+    assert.match(guide.querySelector('.rg-time').textContent, /min read/);
+    assert.deepEqual(p.errors, []);
+  } finally { p.dom.window.close(); }
+});

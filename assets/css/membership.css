@@ -32,3 +32,8 @@ html body .member-wall a.member-next {display:inline-block;padding:12px 22px}
 .fx-article:has(.member-wall) .fx-photo:has(figcaption) {max-height:none;mask-image:none}
 .reader-reading-controls[hidden],[data-reader-loaded][hidden]{display:none!important}
 @media(max-width:580px){.member-offers{grid-template-columns:1fr}.member-market b{grid-column:1/-1}.member-market{grid-template-columns:1fr 1fr}.member-wall{margin-block:18px}html body .member-wall a.member-option{padding:14px;gap:2px}.member-option span{font-size:13px}}
+
+/* Use the inline footer launcher while space is needed for reading and checkout. */
+@media(max-width:760px){
+  body:has(#fynx-footer .ff-ask):is(.fynx-reader-page,.fx-intel-page) .fa-root .fa-launch {display:none}
+}

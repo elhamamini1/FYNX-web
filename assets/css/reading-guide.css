@@ -1,8 +1,6 @@
 /* Compact navigation and position feedback for public FYNX news stories. */
 .rg-guide{--rg-bg:var(--terminal-bg,#fff);--rg-text:var(--terminal-text,#111815);--rg-muted:var(--terminal-muted,#536059);--rg-line:var(--terminal-line,#d9ded9);--rg-accent:var(--terminal-green,#174c3b);position:sticky;top:var(--rg-sticky-top,0px);z-index:20;box-sizing:border-box;max-width:100%;margin:16px 0 22px;padding:12px 14px;border:1px solid var(--rg-line);border-radius:10px;background:var(--rg-bg);color:var(--rg-text);font:13px/1.4 Arial,Helvetica,sans-serif;box-shadow:0 4px 16px rgb(0 0 0 / .04)}
 .rg-guide[hidden],.rg-jump[hidden]{display:none!important}
-/* Intelligence intentionally uses a white editorial canvas in both site themes. */
-body.fx-intel-page .rg-guide{--rg-bg:#fff;--rg-text:#111815;--rg-muted:#536059;--rg-line:#d9ded9;--rg-accent:#174c3b}
 html[data-reading-size] article.fx-article>.rg-guide{zoom:1!important}
 .rg-summary{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 14px}
 .rg-time{font-weight:700}.rg-position{font-size:12px;color:var(--rg-muted);font-variant-numeric:tabular-nums}
@@ -20,6 +18,8 @@ html[data-reading-size] article.fx-article>.rg-guide{zoom:1!important}
 /* The reader keeps its existing contents rail on wide screens. */
 @media(min-width:681px){.fynx-reader-page:not(.reader-focus-view) .rg-jump{display:none}.fynx-reader-page:not(.reader-focus-view) .rg-guide{padding-block:10px}.fynx-reader-page:not(.reader-focus-view) .rg-track{margin-bottom:6px}}
 @media(max-width:680px){.rg-guide{padding:10px;}.rg-select{font-size:16px}.rg-jump{flex-basis:100%}.rg-start{min-height:44px;font-size:12px}.rg-summary{gap:4px 8px}}
+/* Keep the picker and return control on one line where both fit. */
+@media(min-width:375px) and (max-width:680px){.rg-jump{flex:1 1 178px}.rg-button{padding-inline:9px}.rg-select{padding-inline:5px}}
 /* Leave room for the story when the phone is horizontal or the viewport is short. */
 @media(max-height:560px){.rg-guide{position:static}}
 @media print{.rg-guide{display:none!important}}

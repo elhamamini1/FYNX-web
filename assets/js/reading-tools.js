@@ -218,7 +218,7 @@
   }
 
   function boot() {
-    if (!document.getElementById('fynx-rt-css')) { const l = document.createElement('link'); l.id = 'fynx-rt-css'; l.rel = 'stylesheet'; l.href = '/assets/css/reading-tools.css?v=20261211-reading-guide-1'; document.head.append(l); }
+    if (!document.getElementById('fynx-rt-css')) { const l = document.createElement('link'); l.id = 'fynx-rt-css'; l.rel = 'stylesheet'; l.href = '/assets/css/reading-tools.css?v=20261213-member-2'; document.head.append(l); }
     const article = document.querySelector('article.fx-article[data-intel-id]'); if (article) {
       if (article.querySelector('[data-member-read]')) {
         document.addEventListener('fynx:reading-ready', () => intelligence(article));
