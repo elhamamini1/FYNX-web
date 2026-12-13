@@ -390,3 +390,45 @@ test('cached markup without week controls still calculates and exports one day',
   p.id('fx-overlap-calendar').click();
   assert.equal(p.downloads.length,1);
 });
+
+test('preview CSV matches the visible week and states when no overlap is modeled', async t => {
+  const p = open(t);
+  const file = p.id('fx-overlap-week-csv');
+  assert.equal(file.disabled, true);
+  p.select('fx-overlap-date', '2026-03-06');
+  p.select('tz', 'Asia/Tokyo');
+  p.id('fx-overlap-week').click();
+  assert.equal(file.disabled, false);
+  file.click();
+  assert.equal(p.downloads[0].name, 'fynx-forex-overlap-preview-london-newyork-2026-03-06.csv');
+  assert.match(p.created[0].type, /^text\/csv/);
+  const rows = (await p.created[0].text()).trimEnd().split('\r\n');
+  assert.equal(rows.length, 8);
+  assert.match(rows[0], /^"UTC date".*"Window start UTC".*"Display time zone".*"Limitations"$/);
+  assert.match(rows[1], /^"2026-03-06".*"2026-03-06T13:00:00.000Z","2026-03-06T17:00:00.000Z","240","Asia\/Tokyo"/);
+  assert.match(rows[2], /^"2026-03-07".*"No scheduled overlap","","","","Asia\/Tokyo",""/);
+  assert.match(rows[4], /^"2026-03-09".*"2026-03-09T12:00:00.000Z","2026-03-09T17:00:00.000Z","300","Asia\/Tokyo",".*9 Mar.*21:00 to 10 Mar.*02:00/);
+  assert.ok(rows.slice(1).every(line => line.includes('Not live or adjusted for holidays')));
+  assert.equal(p.id('fx-overlap-calendar').disabled, true);
+  p.select('fx-overlap-date', '2100-12-30');
+  assert.equal(file.disabled, true);
+  assert.equal(p.id('fx-overlap-week-csv-status').textContent, '');
+  p.id('fx-overlap-week').click();
+  file.click();
+  assert.equal((await p.created[1].text()).trimEnd().split('\r\n').length, 3);
+  // Programmatic edits without input events cannot download the prior result.
+  p.id('tz').value = 'UTC';
+  file.click();
+  assert.equal(p.downloads.length, 2);
+  assert.equal(p.id('fx-overlap-week-view').hidden, true);
+});
+
+test('older weekly markup still previews dates without the CSV controls', t => {
+  const older = html.replace(/\s*<button[^>]+id="fx-overlap-week-csv"[^>]*>[^<]*<\/button>/, '')
+    .replace(/\s*<p id="fx-overlap-week-csv-status"[^>]*><\/p>/, '');
+  const p = open(t, older);
+  p.select('fx-overlap-date', '2026-03-06');
+  p.id('fx-overlap-week').click();
+  assert.equal(p.id('fx-overlap-week-csv'), null);
+  assert.equal(p.id('fx-overlap-week-days').children.length, 7);
+});
