@@ -6,7 +6,7 @@
   const search = main.querySelector('input'), more = main.querySelector('[data-more]');
   const status = main.querySelector('[role=status]'), retry = main.querySelector('[data-retry]');
   const date = new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric'});
-  let episodes = [], limit = 9, saved = false;
+  let episodes = [], limit = 9, saved = false, loading = false;
   function el(tag, text, cls='') {
     const n = document.createElement(tag); n.className = cls; n.textContent = text; return n;
   }
@@ -62,25 +62,36 @@
     show.disabled = search.disabled = false;
     draw();
   }
-  async function load() {
-    retry.hidden = true;
-    const directory = window.FynxTV;
-    const existing = directory?.cached('podcasts');
-    if (existing) { saved=true; update(existing); }
-    else status.textContent='Loading episodes…';
-    const data = await directory?.load('podcasts');
-    if (!data) {
-      status.textContent='Podcasts are unavailable. Try again or visit Video.';
-      retry.hidden=false;
-    } else {
-      saved = directory.isSaved('podcasts');
-      if (existing !== data) update(data);
-      else if (!saved) status.textContent=status.textContent.replace(/^Saved library · /,'');
-      retry.hidden=!saved;
+  async function load(fromRetry=false) {
+    if (loading) return;
+    loading = true;
+    if (fromRetry) retry.setAttribute('aria-disabled','true');
+    else retry.hidden = true;
+    try {
+      const directory = window.FynxTV;
+      const existing = directory?.cached('podcasts');
+      if (existing) { saved=true; update(existing); }
+      else status.textContent='Loading episodes…';
+      let data;
+      try { data = await directory?.load('podcasts'); } catch (_) { data = null; }
+      if (!data) {
+        status.textContent='Podcasts are unavailable. Try again or visit Video.';
+        retry.hidden=false;
+      } else {
+        saved = directory.isSaved('podcasts');
+        if (existing !== data) update(data);
+        else if (!saved) status.textContent=status.textContent.replace(/^Saved library · /,'');
+        // Hide Retry only after moving its keyboard focus to the now-available search.
+        if (!saved && document.activeElement===retry) search.focus();
+        retry.hidden=!saved;
+      }
+    } finally {
+      loading = false;
+      retry.removeAttribute('aria-disabled');
     }
   }
   search.oninput = show.onchange = () => {limit=9;draw();};
   more.onclick = () => {limit+=9;draw(true);};
-  retry.onclick = load;
+  retry.onclick = () => load(true);
   load();
 })();
