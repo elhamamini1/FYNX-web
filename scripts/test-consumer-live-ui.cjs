@@ -2463,6 +2463,29 @@ test('paid saved-review patterns count only newest five usable unique reviews an
  }finally{h.close();}
 });
 
+test('paid review summary excludes future and nonpositive saved dates consistently',async()=>{
+ const now=Date.now(),items=[
+  savedReview('future',now+86400000,['event','execution','review']),
+  savedReview('zero',0,['event']),savedReview('negative',-1,['event']),
+  savedReview('recent',now-86400000,['risk']),
+  savedReview('older',now-172800000)
+ ];
+ for(const tier of ['starter','plus','pro',null]){
+  const h=await load({user:true,tier,handler:d=>d.action==='list'?{items,limit:25}:undefined});
+  try{
+   const panel=h.document.querySelector('[data-saved-review-summary]');
+   if(!tier){assert.equal(panel,null);continue;}
+   assert.ok(panel);
+   assert.match(panel.textContent,/newest 2 complete saved checklists/i);
+   assert.match(panel.textContent,/Risk budget checked: unchecked in 1 of 2/);
+   assert.match(panel.textContent,/Scheduled events checked: unchecked in 0 of 2/);
+   assert.match(panel.textContent,/Most often unchecked: Risk budget checked\./);
+   assert.doesNotMatch(panel.textContent,/Sensitive|Private/);
+   assert.deepEqual(h.calls.map(c=>c.action),['status','list']);
+  }finally{h.close();}
+ }
+});
+
 test('paid review summary needs two complete entries and disappears on access loss before list recovery',async()=>{
  const items=[savedReview('a',12),savedReview('b',11)];
  for(const [tier,count,expected] of [[null,2,false],['starter',1,false],['starter',2,true]]){
