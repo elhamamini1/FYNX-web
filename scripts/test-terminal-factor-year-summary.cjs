@@ -80,3 +80,24 @@ test('spread filters combine with rank IC without treating unavailable or tiny v
   }
   assert.equal(validationWindowMatches({ic: 0.2, spread: 0}, 'all', 'unknown'), false);
 });
+
+test('shown CSV matches combined ending-year and sign filters without altering the full export', () => {
+  const {shownValidationWindows, validationCsv} = T.FactorLoop;
+  const windows = [
+    {from:'2024-12-20', through:'2025-01-20', n:37, ic:0.000001, spread:-0.01},
+    {from:'2025-05-01', through:'2025-05-29', n:41, ic:0.24, spread:-0.000001},
+    {from:'2025-09-01', through:'2025-09-29', n:45, ic:0.6, spread:0},
+    {from:'2025-12-20', through:'2026-01-20', n:39, ic:0.21, spread:-0.02},
+    {from:'2025-02-01', through:'2025-02-30', n:50, ic:0.7, spread:-0.09}
+  ];
+  const r = {seed:17, rounds:5, sign:-1, best:{key:'rev(5)'}, evidence:windows};
+  const before = validationCsv(r);
+  const filtered = shownValidationWindows(windows,'positive','negative','2025');
+  assert.deepEqual(Array.from(filtered,w=>w.from),['2025-05-01','2024-12-20']);
+  assert.equal(validationCsv(r,filtered).trimEnd().split('\r\n').length,3);
+  assert.match(validationCsv(r,filtered), /17,5,rev\(5\),reversed,2024-12-20,2025-01-20,37,0\.000001,-0\.01/);
+  assert.deepEqual(Array.from(shownValidationWindows(windows,'positive','zero','2025'),w=>w.from),['2025-09-01']);
+  assert.equal(shownValidationWindows(windows,'negative','zero','2025').length,0);
+  assert.equal(shownValidationWindows(windows,'all','all','all').length,windows.length);
+  assert.equal(validationCsv(r),before);
+});
