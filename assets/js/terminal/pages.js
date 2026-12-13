@@ -38,7 +38,10 @@ window.FynxTerminalPages = T => {
   function crumbs() {
     const nav = $('fx-page-crumbs'); nav.replaceChildren();
     const home = btn(`${T.D().label} desk`, 'pg-crumb', () => closeAll()); nav.append(home);
-    stack.forEach((p, i) => { nav.append(el('span', 'pg-sep', '›')); if (i === stack.length - 1) nav.append(el('span', 'pg-crumb on', label(p))); else nav.append(btn(label(p), 'pg-crumb', () => history.go(-(stack.length - 1 - i)))); });
+    stack.forEach((p, i) => {
+      // Browsing guides keeps Back history without repeating the same crumb.
+      if (p.name === 'qlib' && stack[i + 1]?.name === 'qlib') return;
+      nav.append(el('span', 'pg-sep', '›')); if (i === stack.length - 1) nav.append(el('span', 'pg-crumb on', label(p))); else nav.append(btn(label(p), 'pg-crumb', () => history.go(-(stack.length - 1 - i)))); });
   }
   const NAMES = {help: 'Help', sources: 'Sources', news: 'News', article: 'Article', des: 'Security', fa: 'Financials', research: 'Research', macro: 'Macro Desk', cb: 'Central bank', bias: 'Smart Bias', edge: 'Edge Radar', mkts: 'Markets', cal: 'Calendar', journal: 'Journal', calc: 'Calculators', options: 'Options', vol: 'Volatility', intel: 'Intelligence'};
   const label = p => p.name === 'des' || p.name === 'options' || p.name === 'fa' || p.name === 'cb' ? `${NAMES[p.name]} ${typeof p.arg === 'string' ? T.shortOf(p.arg) : ''}`.trim() : p.name === 'article' ? 'Article' : p.name === 'edge' && typeof p.arg === 'string' ? `Edge ${p.arg}` : NAMES[p.name] || p.name;
@@ -204,6 +207,11 @@ window.FynxTerminalPages = T => {
   PAGES.help = host => {
     setHead('HELP', 'Commands, keys and desks', 'Type in the command bar, press / to jump there');
     const s1 = section('Commands');
+    if (PAGES.qlib) kv(s1, [
+      ['QLIB · QLIB pairs', 'Find a strategy guide, open a model backtest or start a study plan'],
+      ['/explain · /learn · /quiz', 'Add a topic to draft a question for a tutor'],
+      ['/backtest · /critique', 'Draft a test specification or request a review. Nothing is sent automatically.']
+    ]);
     if (PAGES.monitor) kv(s1, [
       ['MONITOR · MONITOR NVDA', 'Linked chart wall, market breadth, benchmark comparison, news and rates'],
       ['ROTATION · MATRIX', 'Replay relative strength or compare correlations on shared dates'],

@@ -1943,6 +1943,10 @@
   function renderDeskBar() {
     const host = $('fx-deskbar-list'); host.replaceChildren();
     for (const k of DESK_ORDER) { const b = btn(DESK_DEFS[k].label, 'fx-desk' + (k === S.deskKey && !S.sym && !S.cmp ? ' on' : k === S.deskKey ? ' base' : ''), () => { leaveFocus(); setDesk(k); }, `${DESK_DEFS[k].label} desk`); b.setAttribute('aria-pressed', String(k === S.deskKey && !S.sym)); host.append(b); }
+    if (PAGES.includes('QLIB')) {
+      const lab = host.children[DESK_ORDER.indexOf('strategy')];
+      lab?.after(btn('QLIB', 'fx-desk mw-launch', () => openPage('qlib'), 'Quant library'));
+    }
     if (PAGES.includes('MONITOR')) {
       const monitor = btn('MONITOR', 'fx-desk mw-launch', () => openPage('monitor', S.sym?.symbol), 'Market monitor');
       if (host.children[1]) host.children[1].after(monitor); else host.append(monitor);
@@ -1992,6 +1996,12 @@
   function run(cmd) {
     const parts = cmd.trim().toUpperCase().split(/\s+/), [verb, arg] = parts, rest = cmd.trim().split(/\s+/).slice(1).join(' ');
     if (!verb) return;
+    if (PAGES.includes('QLIB') && /^\/(BACKTEST|CRITIQUE|EXPLAIN|LEARN|QUIZ)$/.test(verb)) {
+      openPage('qlib', 'prompts');
+      // Keep the optional topic in this visit only, out of the URL and history.
+      PG.pageState('qlib').draft = {command: verb.slice(1).toLowerCase(), topic: rest};
+      return say('Review your prompt before sharing.');
+    }
     if (verb === 'HELP' || verb === '?') { openPage('help'); return say('Commands and keys'); }
     if (verb === 'DESK' || DESK_DEFS[verb.toLowerCase()] && !resolve(verb)) { const k = (verb === 'DESK' ? arg : verb || '').toLowerCase(); if (DESK_DEFS[k]) { if (k === 'all' && verb === 'ALL' && (S.sym || S.cmp)) return clearFocus(); leaveFocus(); setDesk(k); return; } return say('Desks: ' + DESK_ORDER.map(k => DESK_DEFS[k].label).join(', ')); }
     if (verb === 'NEWS' || verb === 'N') { const c = NEWS_CATS.find(([k, l]) => k.toUpperCase() === arg || l.toUpperCase() === arg); if (c) { openPage('news', {cat: c[0]}); return say(`News: ${c[1]}`); } openPage('news', rest ? {q: rest} : undefined); return say(rest ? `News search: ${rest}` : 'All news'); }
