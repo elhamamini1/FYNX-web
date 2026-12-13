@@ -221,5 +221,28 @@ ok(T.DESK_DEFS.strategy?.slots.length === 4 && T.RENDER.btest && T.RENDER.optim 
     S.optimizerDrawdownTime([1, 2], [0]) === null, 'missing, malformed and mismatched curves stay unavailable');
 }
 
+
+// Only complete outcomes in the held-out window inform the bars-held diagnostic.
+{
+  const tally = S.holdingTimesAfterSplit;
+  ok(typeof tally === 'function', 'BTEST groups held-out trade holding times');
+  if (tally) {
+    const trade = (entryI, exitI, ret, extra) => ({entryI, exitI, ret, ...extra});
+    const group = (outcome, count, min, median, max) => ({outcome, count, min, median, max});
+    const trades = [trade(6, 6, .02), trade(7, 10, .01), trade(8, 9, 0), trade(8, 9, -.01),
+      trade(10, 14, -.02), trade(15, 17, -.03), trade(5, 13, .08), trade(3, 17, -.04),
+      trade(9, 17, .04, {open: true}), trade(6, 18, -.4), trade(9, 8, .2), trade(9, 11, NaN),
+      trade(11, 12, null), trade(9, 10.5, 0), null];
+    const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    ok(eq(tally(trades, 5, 17), [group('All',6,0,1.5,4),group('Winning',2,0,1.5,3),
+      group('Flat',1,1,1,1),group('Losing',3,1,2,4)]), 'BTEST counts same-bar exits, actual signed outcomes, and odd/even medians while rejecting unusable and cross-split trades');
+    ok(eq(tally([trade(6, 6, -0)], 5, 8),[group('All',1,0,0,0),group('Flat',1,0,0,0)]),
+      'BTEST reports true zero bars and omits unobserved groups');
+    ok(eq(tally(trades.slice().reverse(),5,17),tally(trades,5,17)), 'BTEST hold-time summaries do not depend on input order');
+    ok(eq(tally([trade(5, 7, 0)],5,17),[]) && eq(tally([],5,17),[]) && eq(tally(trades,17,17),[]) &&
+      eq(tally(trades,4.5,17),[]) && eq(tally(trades,-1,17),[]) && eq(tally(null,5,17),[]), 'BTEST withholds holding times for no fully held-out completed trades or invalid inputs');
+  }
+}
+
 if (!fail) console.log('Strategy Lab: rule parser, next-bar fills, gap stops, costs, optimizer and forecaster checks passed.');
 process.exit(fail ? 1 : 0);

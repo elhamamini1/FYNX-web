@@ -471,6 +471,53 @@
     }
     return [...groups.values()].filter(row => row.count);
   }
+  // Use fully completed held-out trades only. The engine carries positions
+  // across the split, so an exit after the split alone is not enough.
+  function holdingTimesAfterSplit(trades, split, end) {
+    if (!Array.isArray(trades) || !Number.isSafeInteger(split) || !Number.isSafeInteger(end) || split < 0 || end <= split) return [];
+    const groups = {All: [], Winning: [], Flat: [], Losing: []};
+    for (const t of trades) {
+      if (!t || t.open || !finite(t.ret) || !Number.isSafeInteger(t.entryI) || !Number.isSafeInteger(t.exitI) ||
+          t.entryI <= split || t.exitI < t.entryI || t.exitI > end) continue;
+      const bars = t.exitI - t.entryI;
+      groups.All.push(bars);
+      groups[t.ret > 0 ? 'Winning' : t.ret < 0 ? 'Losing' : 'Flat'].push(bars);
+    }
+    return Object.entries(groups).flatMap(([outcome, values]) => {
+      if (!values.length) return [];
+      values.sort((a, b) => a - b);
+      const count = values.length, middle = Math.floor(count / 2);
+      const median = count % 2 ? values[middle] : values[middle - 1] / 2 + values[middle] / 2;
+      return [{outcome, count, min: values[0], median, max: values.at(-1)}];
+    });
+  }
+  function holdingTimeCard(r) {
+    const title = 'Trade holding times after the split';
+    const details = el('details', 'fx-ql-card fx-sl-holding-time'), summary = el('summary', '', title);
+    summary.style.cssText = 'min-height:44px;align-content:center;cursor:pointer';
+    const unit = r.settings.tf === '1h' ? 'hourly' : 'daily';
+    details.append(summary, note(`Only trades entered after the split and closed by the final bar are included. Outcomes use simulated trade returns after selected costs. Holds are counted in ${unit} bars, not elapsed clock time; 0 means entry and exit on the same bar.`));
+    const rows = holdingTimesAfterSplit(r.res.trades, r.cut, r.N - 1);
+    if (!rows.length) {
+      details.append(note('No completed trades in this sample. Open trades and positions carried across the split are excluded.'));
+      return details;
+    }
+    const scroll = el('div'); scroll.style.overflowX = 'auto'; scroll.tabIndex = 0;
+    scroll.setAttribute('role', 'region'); scroll.setAttribute('aria-label', 'Post-split holding time table');
+    const table = el('table', 'fx-ql-tbl'), head = el('thead'), header = el('tr'), body = el('tbody');
+    table.setAttribute('aria-label', title);
+    for (const label of ['Outcome', 'Trades', 'Median bars', 'Min bars', 'Max bars']) {
+      const th = el('th', '', label); th.scope = 'col'; header.append(th);
+    }
+    head.append(header); table.append(head, body);
+    for (const {outcome, count, median, min, max} of rows) {
+      const row = el('tr'), th = el('th', '', outcome); th.scope = 'row'; row.append(th);
+      for (const value of [count, median, min, max]) row.append(el('td', '', String(value)));
+      body.append(row);
+    }
+    scroll.append(table); details.append(scroll, note('Small groups describe this simulation only; they do not predict future holding times.'));
+    return details;
+  }
   function tradeExitBreakdownCard(r) {
     const details = el('details', 'fx-sl-trade-exits'), summary = el('summary', '', 'What closed the trades?');
     summary.style.cssText = 'min-height:44px;align-content:center;cursor:pointer';
@@ -733,7 +780,7 @@
     grid.append(card('LAST 160 BARS · ▲ ENTRY ▼ EXIT', pc), card('MONTHLY RETURNS (%)', mc)); out.append(grid);
     const tbl = el('table', 'fx-ql-tbl'), th = el('tr'); ['#', 'SIDE', 'ENTRY', 'EXIT', 'BARS', 'RETURN', 'EXIT REASON'].forEach(x => th.append(el('th', '', x))); tbl.append(th);
     r.res.trades.slice(-40).reverse().forEach((t, k) => { const tr = el('tr'), rc2 = el('td', '', spct(t.ret, 2)); rc2.style.color = t.ret >= 0 ? '#3ecf8e' : '#ff5a4f'; tr.append(el('td', '', String(r.res.trades.length - k)), el('td', '', t.side > 0 ? 'LONG' : 'SHORT'), el('td', '', `${r.B.day[t.entryI]} @ ${num(t.entry, t.entry < 10 ? 4 : 2)}`), el('td', '', t.open ? 'open' : `${r.B.day[t.exitI]} @ ${num(t.exit, t.exit < 10 ? 4 : 2)}`), el('td', '', String(t.bars)), rc2, el('td', '', t.why)); tbl.append(tr); });
-    out.append(tradeExitBreakdownCard(r), tradeExportCard(r, tbl, exportSym, exportTf));
+    out.append(tradeExitBreakdownCard(r), holdingTimeCard(r), tradeExportCard(r, tbl, exportSym, exportTf));
     out.append(card('HOW THE ENGINE WORKS', ...['Event-driven and bar by bar: rules are checked at each bar’s close, market orders fill at the next bar’s open, so there is no look-ahead. Stops and targets trigger inside the bar; a gap through the level fills at the open; if both are touched in one bar the stop is assumed (conservative).', 'Prices are Yahoo Finance bars (daily bars adjusted for splits and dividends). Each fill pays the selected fee, slippage and half-spread. Volatility sizing scales exposure to a 15% annual target (max 1.5×) using the last 20 bars.', 'Out-of-sample = the last part of history, shown separately because rules tuned on the full history usually look better than they will be. The probabilistic Sharpe ratio (Bailey & López de Prado) estimates the chance the true Sharpe is above zero.', 'Research only: FYNX does not send orders. For FX lots, prop-firm rules and MT5/cTrader code, use the full Quant Analyst.'].map(note)));
     const ql = el('a', 'fx-ql-btn', 'Open Quant Analyst ↗'); ql.href = `/quant-analyst?symbol=${encodeURIComponent(BV.sym)}`; ql.target = '_blank'; ql.rel = 'noopener'; ql.style.cssText = 'align-self:flex-start;display:inline-flex;align-items:center;text-decoration:none'; out.append(ql);
     requestAnimationFrame(() => {
@@ -1234,5 +1281,5 @@
       grid: {cols: '1fr 1fr 1fr 1fr 1fr 1fr', areas: ['s1 s1 s1 s2 s2 s2', 's1 s1 s1 s2 s2 s2', 's3 s3 s3 s4 s4 s4']}};
     const qi = T.DESK_ORDER.indexOf('quant'); T.DESK_ORDER.splice(qi >= 0 ? qi + 1 : 1, 0, 'strategy');
   }
-  T.StrategyLab = {backtestSlippageStress, optimizerDrawdownTime, optimizerConcentration, optimizerRiskShares, tradeExitBreakdown, tradeCsv, worstDrawdownEpisode, monthlyOutOfSample, significance, parseRules, normalizeText, backtest, perf, covEstimate, hrp, erc, minVarLambda, projCapped, weightsFor, features, forecastAt, fcastAnalogRows, fcastBandOutcomes, smaArr, emaArr, rsiArr, atrArr, candleChart};
+  T.StrategyLab = {backtestSlippageStress, optimizerDrawdownTime, optimizerConcentration, optimizerRiskShares, holdingTimesAfterSplit, tradeExitBreakdown, tradeCsv, worstDrawdownEpisode, monthlyOutOfSample, significance, parseRules, normalizeText, backtest, perf, covEstimate, hrp, erc, minVarLambda, projCapped, weightsFor, features, forecastAt, fcastAnalogRows, fcastBandOutcomes, smaArr, emaArr, rsiArr, atrArr, candleChart};
 });
