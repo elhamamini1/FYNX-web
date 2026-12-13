@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const script = fs.readFileSync(path.join(__dirname, '../assets/js/terminal/portfolio.js'), 'utf8');
+const script = fs.readFileSync(process.argv[2] || path.join(__dirname, '../assets/js/terminal/portfolio.js'), 'utf8');
 const tick = () => new Promise(r => setImmediate(r));
 const settle = async () => { for (let i = 0; i < 8; i++) await tick(); };
 
@@ -29,17 +29,19 @@ const texts = n => all(n).map(x => x.textContent).filter(Boolean);
 const rows = n => Array.from({length: n}, (_, i) => ({date: `2026-${String(1 + Math.floor(i / 28)).padStart(2, '0')}-${String(1 + (i % 28)).padStart(2, '0')}`, close: 100 + i + (i % 3)}));
 
 function setup(holdings, {page = false} = {}) {
-  const histories = {SPY: 60}, gates = [];
+  const histories = {SPY: 60}, gates = [], quotes = {};
   let gated = false;
   const panelHost = element('section'); panelHost.id = 'b-port';
   const pageRoot = element('div'); pageRoot.id = 'fx-page';
   const views = () => [panelHost, ...all(pageRoot)].filter(n => n.dataset.portCoverage !== undefined);
   const listeners = {};
-  const document = {activeElement: null, body: {}, querySelectorAll: sel => (sel === '[data-port-coverage]' ? views() : [])};
+  const document = {activeElement: null, body: {},
+    querySelector: selectors => selectors.split(',').flatMap(sel => document.querySelectorAll(sel))[0] || null,
+    querySelectorAll: sel => sel === '[data-port-coverage]' ? views() : [panelHost, pageRoot].flatMap(n => n.querySelectorAll(sel))};
   const window = {FynxTerminalPlugins: [], addEventListener: (t, fn) => { listeners[t] = fn; }};
   window.FynxTick = {
-    mark: (b, key, value) => { b.dataset.tick = key; b.dataset.tickV = String(value); return b; },
-    observe() {}, ingest: () => 'up', flashes: 0, flash() { this.flashes++; }
+    mark: (b, key, value) => { b.dataset.tick = key; if (value != null) b.dataset.tickV = String(value); return b; },
+    observe() {}, ingest: (_, n, options) => Number.isFinite(n) && !options?.silent ? 'up' : '', flashes: 0, flash() { this.flashes++; }
   };
   vm.runInNewContext(script, {window, document, innerWidth: 390, matchMedia: () => ({matches: false}), console, crypto: globalThis.crypto}, {timeout: 2000});
   const counts = {panel: 0, pageRefresh: 0};
@@ -47,14 +49,14 @@ function setup(holdings, {page = false} = {}) {
     S: {focus: 'AAPL'}, el: element,
     btn: (label, cls, onClick) => { const b = element('button', cls, label); b.click = onClick; return b; },
     svg: () => element('svg'), store: {get: k => (k === 'portfolio' ? JSON.stringify(holdings) : null), set() {}},
-    finite: Number.isFinite, signed: n => String(Math.round(n)), fmt: n => String(n), day: d => d, tone: () => '',
-    shortOf: String, nameOf: String, digitsOf: () => 2, quoteFor: s => ({price: 200, previousClose: 198, symbol: s}),
+    finite: Number.isFinite, signed: n => Number.isFinite(n) ? String(Math.round(n)) : '—', fmt: n => String(n), day: d => d, tone: () => '',
+    shortOf: String, nameOf: String, digitsOf: () => 2, quoteFor: s => Object.hasOwn(quotes, s) ? quotes[s] : {price: 200, previousClose: 198, symbol: s, changePercent: 1.01},
     symHistory: async s => {
-      const n = histories[s] ?? 0, result = n ? {rows: rows(n), currency: 'USD'} : null;
+      const n = histories[s] ?? 0, result = n ? {rows: Array.isArray(n) ? n : rows(n), currency: 'USD'} : null;
       if (!gated) return result;
       return new Promise(r => gates.push(() => r(result)));
     },
-    compareChart: () => element('figure'), kv: () => element('div'), setSymbol() {}, openPage() {}, openFinder() {}, say() {}, report() {},
+    compareChart: traces => { counts.curveLength = traces[0].rows.length; return element('figure'); }, kv: (parent, list) => parent.append(...list.map(a => element('p', '', a.join(': ')))), setSymbol() {}, openPage() {}, openFinder() {}, say() {}, report() {},
     panel: () => { panelHost.replaceChildren(); return panelHost; },
     PANEL_DESC: {}, PANELS: {}, RENDER: {}, EXTRA_GROUPS: [], PAGE_NAMES: []
   };
@@ -71,7 +73,7 @@ function setup(holdings, {page = false} = {}) {
   const pageHost = element('main'); pageRoot.append(pageHost);
   const openPage = async () => { pageHost.replaceChildren(); return pages.port(pageHost, null, () => true); };
   return {
-    histories, counts, panelHost, pageHost, document, TK: window.FynxTick,
+    histories, quotes, counts, panelHost, pageHost, document, TK: window.FynxTick,
     gate(on) { gated = on; }, release: () => { const g = gates.splice(0); g.forEach(f => f()); },
     releaseFirst: n => { const g = gates.splice(0, n); g.forEach(f => f()); },
     renderPanel: () => T.RENDER.port(), openPage: page ? openPage : null,
@@ -168,4 +170,111 @@ test('full PORT page redraws on a coverage change, but keeps a focused editor an
   assert.ok(texts(t.pageHost).some(x => /out of date/.test(x)));
   assert.ok(!texts(t.pageHost).includes('COVERED VALUE'), 'stale partial labels are removed');
   assert.ok(all(t.pageHost).includes(qty), 'focused holdings editor stays in place');
+});
+
+const history = (start,n,flat=false) => Array.from({length:n}, (_,i) => ({date:new Date(Date.parse(start)+i*86400000).toISOString().slice(0,10),close:flat ? 100 : 100+i+(i%3)}));
+const verify = async (older, newer = history('2025-12-01',300)) => {
+  const t = setup(holdings,{page:true}); t.histories.AAPL = newer; t.histories.MSFT = older;
+  await t.renderPanel(); await t.openPage(); await t.ticks(); await settle();
+  return {t, panel: texts(t.panelHost).join(' | '), page: texts(t.pageHost).join(' | ')};
+};
+test('aligned histories retain chart, current value and finite risk', async () => {
+  const r = await verify(history('2025-12-01',300));
+  assert.equal(r.t.counts.curveLength,253);
+  assert.match(r.panel,/VALUE \| \$600/);
+  assert.doesNotMatch(r.panel+r.page,/Not enough shared|NaN|Infinity/);
+});
+for (const [label, older] of [
+  ['disjoint',history('2024-01-01',50)],
+  ['one common date',history('2026-09-26',1).concat(history('2024-01-01',30)).sort((a,b)=>a.date.localeCompare(b.date))],
+  ['partial overlap below threshold',history('2025-11-01',50)],
+]) test(label+' histories leave current value visible without fake risk or chart', async () => {
+  const r=await verify(older);
+  assert.equal(r.t.counts.curveLength,undefined);
+  assert.match(r.panel,/VALUE \| \$600/);
+  assert.match(r.page,/VALUE \| \$600/);
+  for (const actual of [r.panel,r.page]) {
+    assert.match(actual,/Not enough shared price history/);
+    assert.match(actual,/VOLATILITY \| Unavailable/);
+    assert.doesNotMatch(actual,/NaN|Infinity|Portfolio vs S&P/);
+  }
+});
+test('valid flat history retains real zero risk measures, but no ratios', async () => {
+  const r=await verify(history('2025-12-01',300,true),history('2025-12-01',300,true));
+  assert.match(r.panel,/VOLATILITY \| 0.0%/);
+  assert.match(r.page,/1-DAY VaR 95% \| \$0 \(0.00%\)/);
+  assert.match(r.page,/DIVERSIFICATION \| Unavailable/);
+  assert.doesNotMatch(r.panel+r.page,/Not enough shared|NaN|Infinity/);
+});
+test('chart history stops when a holding stops reporting', async () => {
+  const r=await verify(history('2025-12-01',55));
+  assert.equal(r.t.counts.curveLength,55);
+  assert.match(r.page,/54 daily returns/);
+  assert.doesNotMatch(r.panel+r.page,/NaN|Infinity/);
+});
+test('live tick re-renders when history becomes sufficient', async () => {
+  const r=await verify(history('2024-01-01',50));
+  r.t.histories.MSFT=history('2025-12-01',300);
+  await r.t.ticks(); await settle();
+  assert.doesNotMatch(texts(r.t.panelHost).join(' '),/Not enough shared price history/);
+  assert.doesNotMatch(texts(r.t.pageHost).join(' '),/Not enough shared price history/);
+  assert.equal(r.t.counts.curveLength,253);
+});
+
+function card(root, id) {
+  const node = all(root).find(n => n.dataset.tick === id);
+  assert.ok(node);
+  return node.textContent;
+}
+test('one missing prior close withholds TODAY', async () => {
+  const t = setup(holdings,{page:true});
+  t.histories.AAPL=history('2025-12-01',300); t.histories.MSFT=t.histories.AAPL;
+  t.quotes.AAPL={price:200,previousClose:198}; t.quotes.MSFT={price:200};
+  await t.renderPanel();await t.openPage();
+  for(const h of [t.panelHost,t.pageHost]){
+    assert.equal(card(h,'port:value'),'$600'); assert.ok(texts(h).includes('Unavailable')); assert.equal(card(h,'port:day'),'Unavailable');
+    assert.ok(texts(h).includes('TODAY'));
+    assert.ok(!texts(h).some(s=>/Partial coverage/.test(s)));
+  }
+});
+test('a tick losing both closes replaces prior numeric TODAY with Unavailable', async () => {
+  const t = setup(holdings,{page:true});
+  t.histories.AAPL=history('2025-12-01',300); t.histories.MSFT=t.histories.AAPL;
+  await t.renderPanel();await t.openPage();
+  assert.equal(card(t.pageHost,'port:day'),'6');
+  t.quotes.AAPL={price:200}; t.quotes.MSFT={price:200};
+  await t.ticks();await settle();
+  for(const h of [t.panelHost,t.pageHost]){
+    assert.equal(card(h,'port:value'),'$600'); assert.ok(texts(h).includes('Unavailable')); assert.equal(card(h,'port:day'),'Unavailable');
+    assert.ok(texts(h).includes('TODAY'));
+  }
+});
+test('two known prices matching previous closes are a real zero control', async () => {
+  const t = setup(holdings,{page:true});
+  t.histories.AAPL=history('2025-12-01',300); t.histories.MSFT=t.histories.AAPL;
+  t.quotes.AAPL={price:200,previousClose:200}; t.quotes.MSFT={price:200,previousClose:200};
+  await t.renderPanel();await t.openPage();
+  assert.equal(card(t.pageHost,'port:day'),'0');assert.equal(card(t.pageHost,'port:value'),'$600');
+});
+
+test('previous-close data recovers in place from missing to real zero, then moves on the next tick', async () => {
+  const t = setup(holdings, {page: true});
+  t.histories.AAPL = 60; t.histories.MSFT = 60;
+  t.quotes.MSFT = {price: 200};
+  await t.renderPanel(); await t.openPage();
+  const qty = all(t.pageHost).find(n => n.className === 'pg-qty');
+  t.document.activeElement = qty;
+  assert.equal(card(t.pageHost, 'port:day'), 'Unavailable');
+  t.quotes.AAPL = {price: 200, previousClose: 200};
+  t.quotes.MSFT = {price: 200, previousClose: 200};
+  await t.ticks(); await settle();
+  assert.equal(card(t.panelHost, 'port:day'), '0');
+  assert.equal(card(t.pageHost, 'port:day'), '0');
+  assert.equal(t.TK.flashes, 2, 'only the two existing value fixture cells flash, not newly available day change');
+  t.quotes.MSFT = {price: 203, previousClose: 200};
+  await t.ticks(); await settle();
+  assert.equal(card(t.pageHost, 'port:day'), '6');
+  assert.equal(t.document.activeElement, qty);
+  assert.ok(all(t.pageHost).includes(qty));
+  assert.equal(t.counts.panel, 1); assert.equal(t.counts.pageRefresh, 0);
 });
