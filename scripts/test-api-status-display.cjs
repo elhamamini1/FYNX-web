@@ -61,6 +61,9 @@ async function render(shallow, deep) {
     incidents: field('#incidents').innerHTML,
     bars: field('#bars').innerHTML,
     barsSummary: field('#bars-summary').textContent,
+    up30: field('#up30').textContent,
+    up90: field('#up90').textContent,
+    target: field('#target').textContent,
     p50: field('#p50').textContent,
     p95: field('#p95').textContent,
   };
@@ -328,4 +331,58 @@ test('daily chart summary clears on unavailable snapshot', async () => {
   const page = await render(null, null);
   assert.equal(page.bars, '');
   assert.equal(page.barsSummary, 'Daily availability unavailable.');
+});
+
+test('invalid uptime and target values do not display impossible percentages', async () => {
+  for (const value of [-1, 101, '99', {}, null]) {
+    const s = gateway();
+    s.uptime_30d = value;
+    s.uptime_90d = value;
+    s.target_uptime_percent = value;
+    const page = await render(s, products());
+    assert.equal(page.up30, '–');
+    assert.equal(page.up90, '–');
+    assert.equal(page.target, '99.5%');
+    assert.match(page.banner, /All systems operational/);
+  }
+});
+
+test('invalid latency values are unavailable, not rendered as measurements', async () => {
+  for (const value of [-1, '123', {}, null]) {
+    const s = gateway();
+    s.components.health.latency_ms = value;
+    s.daily = [{ date: new Date().toISOString().slice(0,10), checks: 2, ok: 2, p50_ms: value, p95_ms: value }];
+    const page = await render(s, products());
+    assert.equal(page.p50, '–');
+    assert.equal(page.p95, '–');
+    assert.match(page.components, /API health self-check<\/td><td>.*?<\/td><td>–<\/td>/);
+    assert.match(page.components, /Gateway authentication.*150 ms/);
+  }
+});
+
+test('unverified UTC days do not supply response time measurements', async () => {
+  for (const [checks, ok] of [[0,0],[-1,0],[2,3],['2',2]]) {
+    const s = gateway();
+    s.daily = [{ date: new Date().toISOString().slice(0,10), checks, ok, p50_ms: 55, p95_ms: 90 }];
+    const page = await render(s, products());
+    assert.equal(page.p50, '–');
+    assert.equal(page.p95, '–');
+    assert.match(page.banner, /All systems operational/);
+  }
+});
+
+test('valid zero, fractional and boundary measurements remain visible', async () => {
+  const s = gateway();
+  s.uptime_30d = 0;
+  s.uptime_90d = 99.75;
+  s.target_uptime_percent = 100;
+  s.components.health.latency_ms = 0;
+  s.daily = [{ date: new Date().toISOString().slice(0,10), checks: 1, ok: 0, p50_ms: 0, p95_ms: 0.5 }];
+  const page = await render(s, products());
+  assert.equal(page.up30, '0%');
+  assert.equal(page.up90, '99.75%');
+  assert.equal(page.target, '100%');
+  assert.equal(page.p50, '0 ms');
+  assert.equal(page.p95, '0.5 ms');
+  assert.match(page.components, /API health self-check<\/td><td>.*?<\/td><td>0 ms<\/td>/);
 });
