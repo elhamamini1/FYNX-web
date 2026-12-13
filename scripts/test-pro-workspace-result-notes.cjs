@@ -236,7 +236,10 @@ test('paid Journal stays compatible with older live results',async()=>{
  await withPaidResult('analytics',async({document})=>{
   document.getElementById('runTool').click();
   await new Promise(resolve=>setImmediate(resolve));
-  assert.equal(document.getElementById('journal-trade-windows'),null);
+  const region=document.getElementById('journal-trade-windows').parentElement;
+  assert.match(region.textContent,/not available in this response/);
+  assert.equal(region.querySelector('button'),null);
+  assert.doesNotMatch(region.textContent,/Net realized P\/L:/);
   assert.ok(document.querySelector('#result .metric-grid'));
  },'starter',{result:({journalTradeWindows,...result})=>result});
 });
