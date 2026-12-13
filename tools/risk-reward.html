@@ -411,6 +411,7 @@
       display:flex; gap:10px; flex-wrap:wrap; margin-top: 10px;
       align-items:center; justify-content:flex-end;
     }
+    .copy-feedback{margin:0;overflow-wrap:anywhere}
     .toast{
       position:fixed;
       left:50%; bottom:22px;
@@ -660,6 +661,7 @@
               <button id="shareBtn" class="ghost"><i class="fa-solid fa-share-nodes"></i> Share</button>
               <button id="downloadBtn" class="ghost"><i class="fa-solid fa-download"></i> Download PNG</button>
             </div>
+            <p class="hint copy-feedback" id="copyFeedback" role="status" aria-live="polite" aria-atomic="true"></p>
           </div>
         </div>
       </div>
@@ -739,6 +741,7 @@
 
       copyBtn: document.getElementById("copyBtn"),
       shareBtn: document.getElementById("shareBtn"),
+      copyFeedback: document.getElementById("copyFeedback"),
       downloadBtn: document.getElementById("downloadBtn"),
 
       toast: document.getElementById("toast"),
@@ -783,6 +786,7 @@
     }
 
     function resetResults(message = "Enter values and tap Calculate to see risk, reward, and R:R."){
+      el.copyFeedback.textContent = "";
       el.emptyHint.textContent = message;
       el.resultStatus.textContent = message;
       el.emptyHint.style.display = "block";
@@ -843,6 +847,7 @@
     /* ===== Calculate (matches Swift logic) ===== */
     function calculate(){
       evaluatedValues = tradeInputs.map(input => input.value);
+      el.copyFeedback.textContent = "";
       setError("");
 
       const entry = toDouble(el.entry.value);
@@ -959,20 +964,40 @@
     }
 
     /* ===== Copy / Share / Download ===== */
-    async function copyResult(){
-      const text = shareText();
+    async function copyText(text){
       try{
         await navigator.clipboard.writeText(text);
-        showToast("Copied");
+        return true;
       } catch {
+        const previousFocus = document.activeElement;
         const ta = document.createElement("textarea");
         ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        document.body.removeChild(ta);
-        showToast("Copied");
+        ta.readOnly = true;
+        ta.tabIndex = -1;
+        ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;";
+        try {
+          document.body.appendChild(ta);
+          ta.focus({preventScroll:true});
+          ta.select();
+          return document.execCommand("copy") === true;
+        } catch (_) {
+          return false;
+        } finally {
+          const restoreFocus = document.activeElement === ta;
+          ta.remove();
+          if (restoreFocus) previousFocus?.focus({preventScroll:true});
+        }
       }
+    }
+
+    async function copyResult(fromShare = false){
+      const result = evaluatedValues;
+      el.copyFeedback.textContent = "";
+      const copied = await copyText(shareText());
+      if (result !== evaluatedValues) return;
+      el.copyFeedback.textContent = fromShare
+        ? (copied ? "Sharing isn’t available. Result copied instead." : "Sharing isn’t available, and the result couldn’t be copied.")
+        : (copied ? "Result copied." : "Couldn’t copy the result.");
     }
 
     async function shareResult(){
@@ -982,8 +1007,7 @@
           await navigator.share({ title: "FYNX Risk/Reward", text });
         } catch {}
       } else {
-        await copyResult();
-        showToast("Share not supported — copied");
+        await copyResult(true);
       }
     }
 
@@ -1013,7 +1037,7 @@
     /* ===== Bind ===== */
     el.calcBtn.addEventListener("click", calculate);
     el.clearBtn.addEventListener("click", clearAll);
-    el.copyBtn.addEventListener("click", copyResult);
+    el.copyBtn.addEventListener("click", () => copyResult());
     el.shareBtn.addEventListener("click", shareResult);
     el.downloadBtn.addEventListener("click", downloadPNG);
 

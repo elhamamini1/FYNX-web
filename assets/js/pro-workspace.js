@@ -1074,21 +1074,48 @@ function savedReviewSummary(items){
  panel.append(node('p','This is a self-assessment of your trading process, not a performance rating.'));
  return panel;
 }
+function savedPortfolioStressMetrics(input,result){
+ const balance=portfolioDecimal(input?.balance),shock=portfolioDecimal(input?.shock);
+ const positions=input?.positions,rows=result?.rows;
+ if(!Number.isFinite(balance)||balance<1||balance>1e9||!Number.isFinite(shock)||!shock||Math.abs(shock)>100||
+    !Array.isArray(positions)||!positions.length||positions.length>30||!Array.isArray(rows)||rows.length!==positions.length)return null;
+ let sum=0,correction=0,gross=0;
+ for(const [i,position] of positions.entries()){
+  const raw=position?.value,value=portfolioDecimal(raw),symbol=position?.symbol,row=rows[i];
+  if(!Number.isFinite(value)||Math.abs(value)>1e9||
+     (value===0&&typeof raw==='string'&&/[1-9]/.test(raw.trim().split(/[eE]/,1)[0]))||
+     typeof symbol!=='string'||!symbol.trim()||symbol.length>30||/[,\r\n]/.test(symbol)||
+     row?.symbol!==symbol.trim()||row.value!==value||row.scenarioPL!==value*shock/100)return null;
+  gross+=Math.abs(value);
+  // Match the compensated signed exposure in the Portfolio Stress model;
+  // a small real residual must survive large offsetting positions.
+  const next=sum+value;
+  correction+=Math.abs(sum)>=Math.abs(value)?(sum-next)+value:(value-next)+sum;
+  sum=next;
+ }
+ const net=sum+correction,pl=net===0?0:net*shock/100;
+ // Legacy results without enough evidence stay saved and readable in their
+ // normal workflow, but must not enter this aggregate comparison.
+ if(result.netExposure!==net||result.grossExposure!==gross||result.scenarioPL!==pl||result.scenarioEquity!==balance+pl)return null;
+ return {shock,impact:pl/balance*100,leverage:gross/balance};
+}
 function compareSavedPortfolioStress(items,labels,isCurrent){
  const idCounts=new Map(),records=new Map(),shockCounts=new Map();
  for(const item of items)idCounts.set(item.id,(idCounts.get(item.id)||0)+1);
  for(const [index,item] of items.entries()){
   if(item.product!=='portfolio'||item.locked===true||typeof item.id!=='string'||!item.id.trim()||idCounts.get(item.id)!==1||
      !Number.isFinite(item.createdAt)||item.createdAt<=0||item.createdAt>Date.now()||!Number.isFinite(new Date(item.createdAt).valueOf()))continue;
-  const balance=portfolioDecimal(item.input?.balance),shock=portfolioDecimal(item.input?.shock);
-  const {scenarioPL:pl,scenarioEquity:equity,grossExposure:gross}=item.result||{};
-  if(!Number.isFinite(balance)||balance<1||balance>1e9||!Number.isFinite(shock)||!shock||Math.abs(shock)>100||
-     !Number.isFinite(pl)||!Number.isFinite(equity)||balance+pl!==equity||!Number.isFinite(gross)||gross<0||gross>30e9||Math.abs(pl)-gross>1e-5)continue;
-  records.set(item.id,{label:labels[index],createdAt:item.createdAt,shock,impact:pl/balance*100,leverage:gross/balance});
+  const metrics=savedPortfolioStressMetrics(item.input,item.result);
+  if(!metrics)continue;
+  const {shock}=metrics;
+  records.set(item.id,{label:labels[index],createdAt:item.createdAt,...metrics});
   shockCounts.set(shock,(shockCounts.get(shock)||0)+1);
  }
  if(![...shockCounts.values()].some(count=>count>1))return null;
  const signed=(value,unit)=>(value>0?'+':'')+fmt(value)+unit;
+ // The comparator uses exact numeric equality. Display the same precision so
+ // different shocks never look identical in the choices.
+ const shockLabel=value=>(value>0?'+':'')+String(value)+'%';
  const panel=node('details',undefined,'saved-watchlist-compare');
  panel.setAttribute('data-saved-portfolio-stress-compare','');
  panel.append(node('summary','Compare saved stress tests'),node('p','Choose two saved Portfolio Stress tests with the same price shock. The comparison doesn’t run a new analysis or change your saves.'));
@@ -1096,7 +1123,7 @@ function compareSavedPortfolioStress(items,labels,isCurrent){
   const field=node('label',label,'saved-tool-filter'),select=node('select');
   const placeholder=node('option','Choose a saved stress test');placeholder.value='';select.append(placeholder);
   for(const [id,record] of records){
-   const option=node('option',record.label+' · '+signed(record.shock,'%'));
+   const option=node('option',record.label+' · '+shockLabel(record.shock));
    option.value=id;select.append(option);
   }
   field.append(select);panel.append(field);return select;
@@ -1112,7 +1139,7 @@ function compareSavedPortfolioStress(items,labels,isCurrent){
   if(!first||!second||first===second){message.textContent='Choose two different saved stress tests.';return;}
   if(first.shock!==second.shock){message.textContent='These price shocks differ. Choose two tests with the same signed shock.';return;}
   const delta=signed(second.impact-first.impact,' percentage points');
-  message.textContent='Same '+signed(first.shock,'%')+' price shock. Modeled equity impact: '+signed(first.impact,'%')+' vs '+signed(second.impact,'%')+' ('+delta+', second minus first).';
+  message.textContent='Same '+shockLabel(first.shock)+' price shock. Modeled equity impact: '+signed(first.impact,'%')+' vs '+signed(second.impact,'%')+' ('+delta+', second minus first).';
   for(const [label,record] of [['First',first],['Second',second]]){
    const card=node('section'),date=node('p','Saved: ');
    date.append(journalSnapshotDate(record.createdAt));

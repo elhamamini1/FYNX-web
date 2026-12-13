@@ -147,11 +147,22 @@
     const us=c[2]==='US'||(!c[2]&&c[4]>17&&c[4]<72&&c[5]<-65&&c[5]>-170);
     if(us)load({kind:'alerts',...params}).then(data=>{
       if(run!==ticket)return;
-      const active=data.filter(a=>Date.parse(a.expires)>Date.now());
-      if(!active.length)alerts.textContent='NWS returned no active alerts at this location.';
-      for(const alert of active){
-        const details=node('details');details.append(node('summary',alert.headline),node('p',alert.description));alerts.append(details);
+      if(!Array.isArray(data))throw new Error('Invalid alert feed');
+      const at=Date.now();
+      let incomplete=false, count=0;
+      for(const alert of data){
+        const expires=typeof alert?.expires==='string'?Date.parse(alert.expires):NaN;
+        if(!Number.isFinite(expires)){incomplete=true;continue;}
+        if(expires<=at)continue;
+        if(typeof alert.headline!=='string'||!alert.headline.trim()){incomplete=true;continue;}
+        const hasDescription=typeof alert.description==='string'&&!!alert.description.trim();
+        if(!hasDescription)incomplete=true;
+        const details=node('details');
+        details.append(node('summary',alert.headline),node('p',hasDescription?alert.description:'Description unavailable.'));
+        alerts.append(details);count++;
       }
+      if(incomplete)alerts.append(link('Some alert records could not be verified. Check the National Weather Service ↗','https://www.weather.gov/'));
+      else if(!count)alerts.textContent='NWS returned no active alerts at this location.';
     }).catch(()=>{if(run===ticket)alerts.replaceChildren(link('Alert feed unavailable. Check the National Weather Service ↗','https://www.weather.gov/'));});
     else alerts.append(link('US alerts only. Check your local weather authority for warnings ↗','https://severeweather.wmo.int/'));
     try{

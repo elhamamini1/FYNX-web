@@ -21,6 +21,10 @@
   venueTimes.append(venueSummary, venueRows);
   result.after(venueTimes);
   const next = get('fx-overlap-next');
+  const week = get('fx-overlap-week');
+  const weekView = get('fx-overlap-week-view');
+  const weekDays = get('fx-overlap-week-days');
+  const hasWeek = !!(week && weekView && weekDays);
   let nextClicked = false;
   const run = get('fx-overlap-run');
   // Legacy submit events have no submitter. Keep the click intent only for
@@ -113,6 +117,45 @@
       timeZone: zone, hourCycle: 'h23', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
     });
     return `${format.format(start)} to ${format.format(end)}`;
+  }
+
+  function describePeriods(periods, zone) {
+    return periods.map(([start, end]) => {
+      const mins = (end - start) / minuteMs;
+      const hours = Math.floor(mins / 60);
+      const duration = [hours && `${hours} hr`, mins % 60 && `${mins % 60} min`].filter(Boolean).join(' ');
+      const local = zone === 'UTC' ? '' : `; ${timeRange(start, end, zone)} ${zone}`;
+      return `${timeRange(start, end, 'UTC')} UTC${local} (${duration})`;
+    }).join(' | ');
+  }
+
+  function clearWeek() {
+    if (!hasWeek) return;
+    weekView.hidden = true;
+    weekDays.replaceChildren();
+  }
+
+  function showWeek(a, b, utcStart) {
+    const zone = displayZone.value || 'UTC';
+    const last = Date.parse('2100-12-31T00:00:00.000Z');
+    const rows = [];
+    let found = 0;
+    for (let offset = 0; offset < 7 && utcStart + offset * dayMs <= last; offset++) {
+      const start = utcStart + offset * dayMs;
+      const iso = new Date(start).toISOString().slice(0, 10);
+      const periods = overlapsFor(a, b, start);
+      found += Number(periods.length > 0);
+      const li = document.createElement('li');
+      const stamp = document.createElement('time');
+      stamp.dateTime = iso;
+      stamp.textContent = iso;
+      li.append(stamp, ': ', periods.length ? describePeriods(periods, zone) : 'No scheduled overlap.');
+      rows.push(li);
+    }
+    weekDays.replaceChildren(...rows);
+    weekView.hidden = false;
+    result.textContent = `${a.venue} and ${b.venue}: ${found} of ${rows.length} UTC dates have a modeled overlap.` +
+      (rows.length < 7 ? ' Preview ends at the supported date limit.' : '');
   }
 
   function clearVenueTimes() {
@@ -212,6 +255,16 @@
     event.preventDefault();
     const wantsNext = !!next && (event.submitter ? event.submitter === next : nextClicked);
     nextClicked = false;
+    calculateOverlap(wantsNext === true);
+  });
+  if (hasWeek) week.addEventListener('click', () => {
+    if (typeof form.reportValidity === 'function' && !form.reportValidity()) return;
+    nextClicked = false;
+    calculateOverlap(false, true);
+  });
+
+  function calculateOverlap(wantsNext, wantsWeek = false) {
+    clearWeek();
     clearCalendar();
     clearCopy();
     clearVenueTimes();
@@ -231,6 +284,7 @@
     }
 
     try {
+      if (wantsWeek) { showWeek(a, b, utcStart); return; }
       let periods = [];
       if (wantsNext) {
         // Search strictly after the selected UTC date, not after the current clock.
@@ -256,14 +310,7 @@
         return;
       }
       const zone = displayZone.value || 'UTC';
-      const times = periods.map(([start, end]) => {
-        const mins = (end - start) / minuteMs;
-        const hours = Math.floor(mins / 60);
-        const duration = [hours && `${hours} hr`, mins % 60 && `${mins % 60} min`].filter(Boolean).join(' ');
-        const local = zone === 'UTC' ? '' : `; ${timeRange(start, end, zone)} ${zone}`;
-        return `${timeRange(start, end, 'UTC')} UTC${local} (${duration})`;
-      });
-      result.textContent = `${label}: ${times.join(' | ')}.`;
+      result.textContent = `${label}: ${describePeriods(periods, zone)}.`;
       showVenueTimes(periods, [a, b]);
       if (hasCopy) {
         copyResult = { key: selectionKey(), text: [result.textContent, ...Array.from(venueRows.children, row => row.textContent), get('fx-overlap-limits').textContent].join('\n') };
@@ -277,14 +324,16 @@
       calendar.disabled = false;
     } catch {
       clearVenueTimes();
+      clearWeek();
       result.textContent = 'Could not convert these session hours. Try another date or display time zone.';
     }
-  });
+  }
   const invalidate = () => {
     nextClicked = false;
     clearCalendar();
     clearCopy();
     clearVenueTimes();
+    clearWeek();
     if (hasResult) result.textContent = 'Selection changed. Find overlap again for the current inputs.';
   };
   for (const input of [first, second, date, displayZone]) {
@@ -294,4 +343,5 @@
   get('fx-overlap-fields').disabled = false;
   run.disabled = false;
   if (next) next.disabled = false;
+  if (hasWeek) week.disabled = false;
 })();
