@@ -29,7 +29,7 @@ const texts = n => all(n).map(x => x.textContent).filter(Boolean);
 const rows = n => Array.from({length: n}, (_, i) => ({date: `2026-${String(1 + Math.floor(i / 28)).padStart(2, '0')}-${String(1 + (i % 28)).padStart(2, '0')}`, close: 100 + i + (i % 3)}));
 
 function setup(holdings, {page = false} = {}) {
-  const histories = {SPY: 60}, gates = [], quotes = {};
+  const histories = {SPY: 60}, currencies = {}, gates = [], quotes = {};
   let gated = false;
   const panelHost = element('section'); panelHost.id = 'b-port';
   const pageRoot = element('div'); pageRoot.id = 'fx-page';
@@ -52,7 +52,7 @@ function setup(holdings, {page = false} = {}) {
     finite: Number.isFinite, signed: n => Number.isFinite(n) ? String(Math.round(n)) : '—', fmt: n => String(n), day: d => d, tone: () => '',
     shortOf: String, nameOf: String, digitsOf: () => 2, quoteFor: s => Object.hasOwn(quotes, s) ? quotes[s] : {price: 200, previousClose: 198, symbol: s, changePercent: 1.01},
     symHistory: async s => {
-      const n = histories[s] ?? 0, result = n ? {rows: Array.isArray(n) ? n : rows(n), currency: 'USD'} : null;
+      const n = histories[s] ?? 0, result = n ? {rows: Array.isArray(n) ? n : rows(n), currency: Object.hasOwn(currencies, s) ? currencies[s] : 'USD'} : null;
       if (!gated) return result;
       return new Promise(r => gates.push(() => r(result)));
     },
@@ -73,7 +73,7 @@ function setup(holdings, {page = false} = {}) {
   const pageHost = element('main'); pageRoot.append(pageHost);
   const openPage = async () => { pageHost.replaceChildren(); return pages.port(pageHost, null, () => true); };
   return {
-    histories, quotes, counts, panelHost, pageHost, document, TK: window.FynxTick,
+    histories, currencies, quotes, counts, panelHost, pageHost, document, TK: window.FynxTick,
     gate(on) { gated = on; }, release: () => { const g = gates.splice(0); g.forEach(f => f()); },
     releaseFirst: n => { const g = gates.splice(0, n); g.forEach(f => f()); },
     renderPanel: () => T.RENDER.port(), openPage: page ? openPage : null,
@@ -277,4 +277,67 @@ test('previous-close data recovers in place from missing to real zero, then move
   assert.equal(t.document.activeElement, qty);
   assert.ok(all(t.pageHost).includes(qty));
   assert.equal(t.counts.panel, 1); assert.equal(t.counts.pageRefresh, 0);
+});
+
+test('mixed currencies block portfolio values, day change, weights and aggregate risk without hiding holdings', async () => {
+  const t = setup(holdings, {page: true});
+  t.histories.AAPL = 60; t.histories.MSFT = 60;
+  t.currencies.MSFT = 'JPY';
+  t.quotes.MSFT = {price: 10000, previousClose: 9900, currency: 'JPY', changePercent: 1.01};
+  await t.renderPanel(); await t.openPage();
+  for (const host of [t.panelHost, t.pageHost]) {
+    assert.equal(card(host, 'port:value'), 'Unavailable');
+    assert.equal(card(host, 'port:day'), 'Unavailable');
+    assert.ok(texts(host).some(x => /different quote currencies.*USD.*JPY/i.test(x)));
+    assert.ok(!texts(host).some(x => /\$20,100|\$20,200|NaN%/.test(x)));
+    assert.ok(!texts(host).some(x => /\d+(?:\.\d+)?% (wt|risk)$/.test(x)));
+  }
+  assert.ok(texts(t.pageHost).includes('JPY 20,000'));
+  assert.equal(t.counts.curveLength, undefined);
+  t.quotes.MSFT.price = 11000;
+  await t.ticks();
+  assert.equal(card(t.panelHost, 'port:value'), 'Unavailable');
+  assert.equal(card(t.pageHost, 'port:day'), 'Unavailable');
+});
+
+test('same non-USD units are labelled consistently on both views and tick updates', async () => {
+  const t = setup(holdings, {page: true});
+  t.histories.AAPL = 60; t.histories.MSFT = 60;
+  t.currencies.AAPL = t.currencies.MSFT = 'JPY';
+  t.quotes.AAPL = {price: 100, previousClose: 96, currency: 'JPY'};
+  t.quotes.MSFT = {price: 10000, previousClose: 10000, currency: 'JPY'};
+  await t.renderPanel(); await t.openPage();
+  for (const host of [t.panelHost, t.pageHost]) {
+    assert.equal(card(host, 'port:value'), 'JPY 20,100');
+    assert.equal(card(host, 'port:day'), '4 JPY');
+  }
+  assert.equal(t.counts.curveLength, undefined, 'USD SPY comparison is not a same-currency benchmark');
+  t.quotes.MSFT.price = 10003;
+  await t.ticks();
+  for (const host of [t.panelHost, t.pageHost]) {
+    assert.equal(card(host, 'port:value'), 'JPY 20,106');
+    assert.equal(card(host, 'port:day'), '10 JPY');
+  }
+  assert.equal(t.counts.panel, 1);
+});
+
+test('unknown or conflicting quote units never silently turn into dollars', async () => {
+  const t = setup([holdings[0]], {page: true});
+  t.histories.AAPL = 60;
+  t.currencies.AAPL = undefined;
+  t.quotes.AAPL = {price: 150, previousClose: 149};
+  await t.renderPanel(); await t.openPage();
+  assert.equal(card(t.panelHost, 'port:value'), 'Unavailable');
+  assert.equal(card(t.pageHost, 'port:day'), 'Unavailable');
+  assert.ok(texts(t.pageHost).some(x => /currency is unverified/i.test(x)));
+  t.currencies.AAPL = 'GBP';
+  t.quotes.AAPL.currency = 'GBp';
+  await t.ticks(); await settle();
+  assert.equal(card(t.panelHost, 'port:value'), 'Unavailable');
+  assert.ok(texts(t.pageHost).some(x => /quote and history currencies differ/i.test(x)));
+  assert.ok(texts(t.pageHost).includes('GBp 150'));
+  t.currencies.AAPL = 'GBp';
+  await t.ticks(); await settle();
+  assert.equal(card(t.panelHost, 'port:value'), 'GBp 150');
+  assert.equal(card(t.pageHost, 'port:value'), 'GBp 150');
 });
