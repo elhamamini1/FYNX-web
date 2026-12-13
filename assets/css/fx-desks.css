@@ -227,3 +227,7 @@ html[data-theme=dark] .fxo-tab[aria-selected=true]{color:#fff}
 }
 .fxv-main:has(.fxv-hero > .fxd-skel) [data-video-rows] {min-height:340px}
 .fxv-main .fxv-chips:empty {min-height:52px;box-sizing:border-box}
+
+.world-more { display:block; margin:24px auto; padding:14px 36px; background:var(--terminal-text,#111); color:var(--terminal-bg,#fff); cursor:pointer; font:bold 15px Arial; border:1px solid currentColor; }
+.world-more:hover {text-decoration:underline}
+.world-more[hidden] {display:none}

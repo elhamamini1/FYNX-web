@@ -34,7 +34,12 @@
       if (['id','edition','category','symbol'].some(key => url.searchParams.getAll(key).length > 1)) return null;
       const edition = url.searchParams.get('edition'), category = url.searchParams.get('category'), symbol = url.searchParams.get('symbol');
       if (!editions.has(edition) || !categories.has(category) || (symbol && (symbol.length > 80 || !/^[\p{L}\p{N} .&/^:_-]+$/u.test(symbol)))) return null;
-      linked = {edition,category,readerUrl:'/news/article?'+new URLSearchParams({id,edition,category,...(symbol?{symbol}:{})})};
+      const extra={};
+      for (const [name,pattern] of [['desk',/^[a-z0-9-]{1,48}$/],['opinion',/^1$/],['lang',/^(es|fr)$/]]) {
+        const v=url.searchParams.get(name);
+        if(v && pattern.test(v))extra[name]=v;
+      }
+      linked = {edition,category,readerUrl:'/news/article?'+new URLSearchParams({id,edition,category,...(symbol?{symbol}:{}),...extra})};
       }
     } catch { return null; }
     const title = clean(value.title,500), source = clean(value.source||value.publisher,160)||(()=>{try{return new URL(value.url).hostname;}catch{return '';}})(), published = Date.parse(value.publishedAt || value.pubDate), opened = typeof value.openedAt==='string'?Date.parse(value.openedAt):Number(value.openedAt || Date.now());

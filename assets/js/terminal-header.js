@@ -18,10 +18,17 @@
       css.onerror = reject;
     });
     document.head.append(css);
-    return Promise.all([import('/assets/js/iphone-navigation.js?v=20261212-phone-1'), styled])
+    return Promise.all([import('/assets/js/iphone-navigation.js?v=20261212-world-1'), styled])
       .then(([navigation]) => navigation).catch(() => null);
   }
   const phone = phoneNavigation();
+  const publicSite = !/^\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?(?:pro|terminal|funded)(?:[./-]|$)/i.test(location.pathname);
+  if (publicSite) {
+    const style = document.createElement('link');
+    style.rel = 'stylesheet';
+    style.href = '/assets/css/public-menu.css';
+    document.head.append(style);
+  }
 
   let clockInterval;
   let quickAddTimer;
@@ -131,6 +138,7 @@
 
   /* FYNX brand mark (same mark as the FYNX app icon and FYNX Wallet), shown beside the FYNX wordmark. */
   function brandMark(brand) {
+    if (publicSite) return;
     if (!brand || brand.querySelector('.terminal-brand-mark')) return;
     const mark = document.createElement('span');
     mark.className = 'terminal-brand-mark';
@@ -485,6 +493,7 @@
     }
 
     document.dispatchEvent(new CustomEvent('fynx:terminal-header', { bubbles: true }));
+    if (publicSite) import('/assets/js/public-menu.js').then(menu => menu.mount()).catch(() => {});
     phone?.then(navigation => navigation?.mount({ element, link, brandMark, workspaceNav }))
       .finally(()=>document.documentElement.classList.remove('phone-boot'));
   }

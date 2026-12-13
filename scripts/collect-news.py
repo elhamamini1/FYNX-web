@@ -1,0 +1,246 @@
+"""Build compact, attributed metadata feeds from GDELT GKG 2.1 public archives.
+
+No scraping or publisher photos, body text or summaries. Skip records that
+lack an explicit publisher timestamp. Retain the prior snapshot on outages.
+"""
+import argparse
+import datetime as dt
+import hashlib
+import html
+import io
+import json
+import re
+import urllib.parse
+import subprocess
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+CREDIT = "https://www.gdeltproject.org/"
+UTC = dt.timezone.utc
+FORMAT = "%Y%m%d%H%M%S"
+NOW = dt.datetime.now(UTC)
+ALIASES = {
+    "sports": "soccer american-football basketball baseball tennis golf hockey boxing mma formula-1 cricket olympics college-sports international-sports",
+    "real-estate": "housing-market residential commercial-real-estate luxury-real-estate international-real-estate mortgage-rates renting property-investment construction real-estate-companies reits housing-analysis",
+    "earth": "climate natural-wonders climate-solutions green-living oceans wildlife natural-disasters environmental-research earth-documentaries",
+    "health": "medical-research nutrition fitness mental-health healthcare-industry public-health",
+    "culture": "arts entertainment books music movies",
+    "life-arts": "culture lifestyle style travel food architecture design",
+    "personal-finance": "saving banking credit-cards credit-scores taxes retirement insurance investing debt financial-education",
+    "businessweek": "business economics markets finance industries technology",
+    "daily-edition": "world politics businessweek science sports health culture",
+    "weekly-edition": "daily-edition",
+    "all": "businessweek forex commodities crypto",
+    "stocks": "markets", "analysis": "opinion", "macro": "economics"
+}
+
+
+def compile_rules():
+    lines = (ROOT / 'news-topics.txt').read_text().strip().splitlines()
+    rules = dict(line.split(': ', 1) for line in lines if line)
+    return {k: re.compile(r'(?<!\w)(?:'+v+r')(?!\w)', re.I) for k, v in rules.items()}
+
+
+RULES = compile_rules()
+LOCAL = {
+    'es': {
+        'soccer': 'fútbol|liga|barcelona|real madrid|selección|mundial', 'basketball':'baloncesto|básquet',
+        'sports':'deportes|deportistas|deportivo|partido|atletismo', 'tennis':'tenis|tenista',
+        'finance':'financiera|banco|bolsa|inversión', 'economics':'economía|inflación|economía global',
+        'politics':'gobierno|elecciones|partido político|política|ministro', 'world':'internacional|presidente',
+        'health':'salud|médico|sanidad', 'technology':'tecnología', 'climate':'clima|medio ambiente',
+        'science':'ciencia|estudio|científicos', 'real-estate':'inmobiliaria|vivienda|hipoteca',
+        'movies':'cine|película','arts':'arte|cultura', 'music':'música|concierto','travel':'turismo|viajes'
+    },
+    'fr': {
+        'soccer':'football|ligue|coupe du monde|psg|bleus', 'basketball':'basket', 'sports':'sport|sports|équipe|compétition',
+        'finance':'banque|bourse|investissement', 'economics':'économie|inflation|économique',
+        'politics':'gouvernement|élections|politique|ministre', 'world':'monde|président',
+        'health':'santé|médical', 'technology':'technologie', 'climate':'climat|environnement',
+        'science':'sciences|étude|chercheurs', 'real-estate':'immobilier|logement|loyer',
+        'movies':'cinéma|film','arts':'art|culture', 'music':'musique|concert','travel':'tourisme|voyages'
+    }
+}
+
+
+def classify(title, lang):
+    if re.search(r"horoscopes?|zodiac|astrolog(?:y|ical)|tarot reading", title, re.I):
+        return set()
+    topics = {k for k, rule in RULES.items() if rule.search(title)}
+    for k, pattern in LOCAL.get(lang, {}).items():
+        if re.search(r'\b(?:'+pattern+r')\b', title, re.I):
+            topics.add(k)
+    if 'wildlife' in topics and (topics & set(ALIASES['sports'].split()) or
+                                 re.search('detroit lions|chicago bears|bengals|sports|nfl|football', title, re.I)):
+        topics.discard('wildlife')
+    # Keep common false positives out of the corresponding subjects.
+    for topic, pattern in {
+        "commercial-real-estate":r"\b(?:box|post|met|police|home|foreign|patent|sheriff.s|tax) office\b|\b(?:brawl|stabbing|arrested|murder|shoplifting|car crash|skull fractured|drug bust)\b",
+        "boxing":r"boxing day|unboxing|boxer (?:dog|puppy|shorts)",
+        "tennis":r"swimming pool|bedrooms?|\b(?:villas?|mansion|cricket|kohli)\b|grand slam.{0,25}(?:mlb|baseball)|tennis shoes|table tennis",
+        "medical-research":r"fundrais|charity|sponsor|donates?|donations|raises? (?:money|funds)|festival|benefit concert",
+        "earth-documentaries":r"\b(?:football|touchdown|quarterback|nba|nfl|mlb|vs\.?|match highlights|film breakdown|week \d+)\b",
+        "cricket":r"human ashes|ashes of |scattering|cremat|funeral|batteries|battery",
+        "space":r"samsung galaxy|galaxy (?:s|a|z)\d|los angeles galaxy",
+        "golf":r"golf cart|volkswagen",
+        "construction":r"\b(?:app|ai|software|web|games?|android|ios|react|python|crypto|blockchain|tech|course)\b",
+        "real-estate-companies":r"\b(?:app|ai|software|web|games?|android|ios|react|python|crypto|blockchain|tech|course)\b",
+        "sports-investment":r"nightclub|\b4-h\b|youth club|school club|political|investment club",
+        "environmental-research":r"climate of|immigration|\bICE\b(?! sheet| cap| shelf)",
+        "climate":r"climate of|political climate|investment climate",
+        "retirement":r"football|cricket|soccer|nba\b|nfl\b|sport|coach|tennis|retire[sd] from",
+        "banking":r"bankrupt|riverbank|river bank|west bank|food bank",
+        "insurance":r"premium (?:smartphone|vehicle|suv|fuel|car|watch)|premium economy",
+        "travel":r"concert|singer|golf|tennis|basketball|cycling|pga|tour de france",
+        "arts":r"martial arts|art of the deal",
+    }.items():
+        if topic in topics and re.search(pattern,title,re.I):
+            topics.discard(topic)
+    if 'sports-business' in topics and not re.search(r'sport|franchise|football|soccer|stadium|cup|squad|club|nba|nfl|league|team|cricket|baseball|olympic|fifa|player|athlete|athletic|mlb|f1|basketball|premier', title, re.I):
+        topics.discard('sports-business')
+    for group, children in ALIASES.items():
+        if topics.intersection(children.split()):
+            topics.add(group)
+    return topics
+
+
+def articles(blob):
+    with zipfile.ZipFile(io.BytesIO(blob)) as archive:
+        if len(archive.filelist) != 1 or archive.filelist[0].file_size > 220_000_000:
+            raise ValueError('Unexpected archive size')
+        with archive.open(archive.filelist[0]) as f:
+            for line in f:
+                cols = line.decode('utf8', 'replace').rstrip('\r\n').split('\t')
+                if len(cols) != 27 or cols[2] != '1':
+                    continue
+                url, lang = cols[4], 'en'
+                if cols[25]:
+                    lang = {'spa':'es','fra':'fr','fre':'fr'}.get(cols[25][6:9])
+                    if not lang:
+                        continue
+                matches = re.search('<PAGE_TITLE>([^<]+)</PAGE_TITLE>', cols[26])
+                stamp = re.search(r'<PAGE_PRECISEPUBTIMESTAMP>(\d{14})</', cols[26])
+                if not matches or not stamp or len(url)>1500:
+                    continue
+                title = ' '.join(html.unescape(matches[1]).split())
+                if len(title)<20 or len(title)>300 or re.search(r'[<>�]|casino|betting odds|promo code|online slots|price prediction|press release|sponsored content|buy now',title,re.I):
+                    continue
+                try:
+                    u = urllib.parse.urlsplit(url)
+                    if u.scheme!='https' or u.username or u.password or u.port or not u.hostname or not u.path.strip('/'):
+                        continue
+                    domain = re.sub(r'^www\.', '', u.hostname)
+                    if not re.fullmatch(r'[a-z0-9.-]+\.[a-z]{2,}', domain) or domain != cols[3] and not domain.endswith('.'+cols[3]):
+                        continue
+                    date = dt.datetime.strptime(stamp[1],FORMAT).replace(tzinfo=UTC)
+                    if date > NOW or NOW-date>dt.timedelta(days=366):
+                        continue
+                except ValueError:
+                    continue
+                yield [date.isoformat().replace('+00:00','Z'),title,url.split('#')[0],lang]
+
+
+def download(name):
+    url = 'https://data.gdeltproject.org/gdeltv2/'+name
+    # curl uses the platform trust store on macOS and GitHub Linux runners.
+    data = subprocess.run(['curl','-fsS','--proto','=https','--max-time','18',
+                           '--max-filesize','24000000','-A',
+                           'FYNXFinanceWorld/1.0 (+https://www.fynxfinanceworld.com/contact)',
+                           url],check=True,capture_output=True,timeout=22).stdout
+    if len(data)>24_000_000:
+        raise ValueError('Oversize archive')
+    return data
+
+
+def select(records, limit):
+    counts, seen, result = {}, set(), []
+    for date,title,url,lang in sorted(records,reverse=True):
+        if date < (NOW-dt.timedelta(days=366)).isoformat() or counts.get(lang,0) >= limit:
+            continue
+        key = re.sub(r'\W+', '', title.casefold())
+        if url in seen or key in seen:
+            continue
+        seen.update((url,key))
+        counts[lang] = counts.get(lang,0)+1
+        result.append([date,title,url,lang,hashlib.sha256(url.encode()).hexdigest()])
+    return result
+
+
+def build(args):
+    pools={k:[] for k in [*RULES,*ALIASES]}
+    if args.source:
+        files=sorted(args.source.glob('*.gkg.csv.zip'))
+    else:
+        files=[]
+        # International and English files are published at different times.
+        for index,ext in [('lastupdate.txt',''),('lastupdate-translation.txt','.translation')]:
+            try:
+                manifest=download(index).decode('ascii')
+                match=re.search(r'/(\d{14})'+re.escape(ext)+r'\.gkg\.csv\.zip',manifest)
+                if not match:
+                    raise ValueError('No GKG file listed')
+                latest=dt.datetime.strptime(match[1], FORMAT)
+                files.extend((latest-dt.timedelta(minutes=i*15)).strftime(FORMAT)+ext+'.gkg.csv.zip' for i in range(4))
+                # Gradually widen sparse desks without a burst of archive requests.
+                # Rotate older time slots across runs while keeping each refresh bounded.
+                if not ext:
+                    slot = int(latest.replace(tzinfo=UTC).timestamp()) // 1800
+                    older = latest - dt.timedelta(days=1 + slot % 30, minutes=15 * ((slot // 30) % 96))
+                    files.append(older.strftime(FORMAT)+'.gkg.csv.zip')
+            except (OSError,ValueError,subprocess.SubprocessError) as e:
+                print('Index unavailable',index,str(e))
+    n=0
+    for file in files:
+        try:
+            for row in articles(file.read_bytes() if args.source else download(file)):
+                for topic in classify(row[1],row[3]):
+                    pools[topic].append(row)
+                n+=1
+        except (OSError,ValueError,zipfile.BadZipFile,subprocess.SubprocessError) as e:
+            print('Unavailable',str(file), e.stderr.decode('utf8','replace')[:120] if isinstance(e,subprocess.CalledProcessError) else str(e))
+    if not n:
+        raise RuntimeError('No new records with publication dates')
+    args.out.mkdir(exist_ok=True,parents=True)
+    stamp=NOW.isoformat(timespec='seconds').replace('+00:00','Z')
+    seed={}
+    search={}
+    if not args.seed:
+        base=json.loads((ROOT/'news-seed.json').read_text())
+    for desk,rows in pools.items():
+        name='news-'+desk+'.json'
+        if args.previous and (args.previous/name).is_file():
+            rows.extend(r[:4] for r in json.loads((args.previous/name).read_text())['reports'])
+        if not args.seed:
+            rows.extend(base["reports"][idx] for idx in base["desks"].get(desk,[]))
+        records=select(rows,args.limit)
+        data={'source':CREDIT,'fetchedAt':stamp,'reports':records}
+        for date,title,url,lang,digest in records:
+            if date>=(NOW-dt.timedelta(days=7)).isoformat():
+                search.setdefault(url,[date,title,url,lang,desk])
+        if args.seed:
+            seed[desk]=[x[:4] for x in records]
+        else:
+            (args.out/name).write_text(json.dumps(data,ensure_ascii=False,separators=(',',':'))+'\n')
+        print(desk,len(records))
+    if not args.seed:
+        index={'source':CREDIT,'fetchedAt':stamp,'reports':sorted(search.values(),reverse=True)[:6000]}
+        (args.out/'news-search-index.json').write_text(json.dumps(index,ensure_ascii=False,separators=(',',':'))+'\n')
+    if args.seed:
+        # Store each publisher record once. The site build emits small per-section files.
+        registry,ids={},{}
+        for desk,rows in seed.items():
+            ids[desk]=[registry.setdefault(tuple(row),len(registry)) for row in rows]
+        with (args.out/'news-seed.json').open('w') as f:
+            json.dump({'source':CREDIT,'fetchedAt':stamp,'desks':ids,'reports':list(registry)},f,ensure_ascii=False,indent=1)
+            f.write('\n')
+
+
+if __name__ == '__main__':
+    p=argparse.ArgumentParser()
+    p.add_argument('out',type=Path)
+    p.add_argument('--source',type=Path)
+    p.add_argument('--previous',type=Path)
+    p.add_argument('--limit',type=int,default=400)
+    p.add_argument('--seed',action='store_true')
+    build(p.parse_args())

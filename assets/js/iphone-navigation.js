@@ -90,7 +90,7 @@ function bindModal(dialog, scroller, trigger, close) {
       else dismiss();
     }
     if (event.key !== 'Tab') return;
-    const items = [...dialog.querySelectorAll('a[href],button,input,select,[tabindex="0"]')]
+    const items = [...dialog.querySelectorAll('a[href],button,summary,input,select,[tabindex="0"]')]
       .filter(el => !el.disabled && el.getClientRects().length);
     const first = items[0], last = items.at(-1);
     if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
@@ -295,7 +295,7 @@ export function mount({ element, link, brandMark, workspaceNav }) {
 
   function current() {
     const here = route(location);
-    const links = [...nav.querySelectorAll('a[href]')];
+    const links = [...dialog.querySelectorAll('.fw-directory a[href],.phone-list a[href]')];
     const matches = links.filter(a => a.origin === location.origin && route(a) === here);
     const active = matches.find(a => a.hash && a.hash === location.hash)
       || matches.find(a => a.search && a.search === location.search)

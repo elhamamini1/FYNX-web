@@ -1,0 +1,88 @@
+'use strict';
+const fs=require('node:fs');
+const path=require('node:path');
+const {groups}=require('../assets/js/public-sections.js');
+const esc=value=>value.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
+const guides={
+  'Sports':'Follow fixtures, results and the business behind the game. Compare team announcements with the latest reporting.',
+  'Earth & Science':'Explore discoveries and field reporting. Check where evidence was gathered and whether the findings have been replicated.',
+  'Real Estate':'Follow listings, financing and development. Compare local prices and financing costs over the same period.',
+  'Personal Finance':'Explore changes that affect household budgets. Check fees, eligibility and the rules in your country.',
+  'Health':'Research, policy and public health reporting. Check study design, population and limitations with the original source.',
+  'Lifestyle & Culture':'Discover new releases, reviews and the people shaping culture around the world.',
+  'Top stories':'Track the latest developments and compare coverage across publishers.',
+  'Editions & more':'Read a selection of reporting with dated sources and links to the full coverage.'
+};
+const services=[
+  ['weather','Weather','Explore a city on the globe, compare forecasts and check local conditions.'],
+  ['news/newsletters','Newsletters','Create a personal briefing from the sections you follow and read it here each morning.'],
+  ['news/puzzles','Puzzles & Games','Test your knowledge of finance and markets with a daily word puzzle.']
+];
+function build(root) {
+  // Lightweight public resources retain their original links, controls and themes.
+  // Use a single compact masthead for pages without the full newsroom shell.
+  for (const file of require('./public-site-files.cjs').publicSiteFiles(root)) {
+    if (/^(?:api\/|profile\/|auth\/|terminal|pro(?:[.-]|\/)|funded|intelligence\/)/.test(file)) continue;
+    const target=path.join(root,file);
+    const html=fs.readFileSync(target,'utf8');
+    if (html.includes('terminal-header.js') || html.includes('fw-compact') ||
+      !/<header(?: class="(?:discovery-header|company-header|site-resource-header|product-guide-header|fp-directory-header)")?>/.test(html)) continue;
+    if (!/<(?:a|div)[^>]+(?:class="(?:logo|brand|company-wordmark|site-wordmark|discovery-brand)"|aria-label="FYNX Finance World home")/.test(html)) continue;
+    const compact='<div class="fw-compact" role="banner"><a class="terminal-brand" href="/" aria-label="FYNX Finance World home">FYNX</a><a class="terminal-account-profile" href="/profile">My Account</a></div>';
+    fs.writeFileSync(target,html.replace('</head>','<link rel="stylesheet" href="/assets/css/public-menu.css"><script type="module">import { mount } from "/assets/js/public-menu.js";mount();</script></head>').replace(/<header(?=[ >])/,compact+'<header'));
+  }
+  const template=fs.readFileSync(path.join(root,'news/economics.html'),'utf8');
+  function line(prefix) {
+    const found=template.split('\n').find(s=>s.startsWith(prefix));
+    if(!found)throw Error('Newsroom shell missing '+prefix);
+    return found;
+  }
+  const head=template.slice(0,template.indexOf('<script type="application/ld+json">'));
+  function write(file,title,description,content,script) {
+    const out=head.replace(/<script src="\/assets\/js\/newsroom-page\.js[^>]+><\/script>/,'')+
+      '<title>'+esc(title)+' | FYNX Finance World</title>\n<meta name="description" content="'+esc(description)+'">\n'+
+      '<link rel="canonical" href="https://www.fynxfinanceworld.com/'+file+'">\n'+
+      '<link rel="stylesheet" href="/assets/css/sections.css">\n'+
+      line('<!-- company-products:assets:start -->')+'\n'+
+      '<script defer src="/assets/js/public-sections.js"></script>\n'+
+      (script?'<script defer src="/assets/js/'+script+'.js"></script>\n':'')+
+      '</head>\n'+line('<body ')+'\n'+line('<!-- company-products:launch:start -->')+'\n'+
+      '<a class="newsroom-skip" href="#newsroom-main">Skip to content</a>\n'+
+      line('<header class="discovery-header"')+'\n'+line('<nav class="terminal-navigation"')+'\n'+
+      content+'\n'+template.slice(template.indexOf('<footer class="newsroom-footer"'));
+    fs.writeFileSync(path.join(root,file+'.html'),out);
+  }
+  function links(entries) {
+    return entries.map(e=>'<a href="'+e.path+'">'+esc(e.label)+'</a>').join('');
+  }
+  for(const group of groups)for(const e of group.entries.filter(row=>row.build)){
+    const {slug,label}=e;
+    const title=esc(label), siblings=group.entries.filter(row=>row!==e);
+    const description=label+' news and analysis from FYNX Finance World. '+guides[group.title];
+    const feature=['sports','soccer'].includes(slug)?'scores':group.title==='Real Estate'?'property':
+      /-edition$/.test(slug)?'edition':slug==='earth-documentaries'?'films':'';
+    const titlebar='<nav class="newsroom-breadcrumb" aria-label="Breadcrumb"><a href="/news">News</a> / <span>'+esc(group.title)+'</span></nav>'+
+      '<header class="newsroom-heading"><div><p class="newsroom-kicker">FYNX / '+esc(group.title)+'</p><h1>'+title+'</h1><p class="newsroom-deck">'+esc(guides[group.title])+'</p></div>'+
+      '<div class="newsroom-edition-context"><span data-newsroom-edition></span></div></header>';
+    const content=[
+      '<main class="newsroom-main" id="newsroom-main" data-newsroom-page="'+slug+'">',
+      titlebar,
+      '<details class="world-topics"><summary>Explore '+esc(group.title)+'</summary><nav>'+links(siblings)+'</nav></details>',
+      feature?'<div data-world-feature="'+feature+'"></div>':'',
+      line('<div class="newsroom-toolbar">').replace(/<button[^>]+data-newsroom-follow[^>]*>.*?<\/button>/,'').replace('economics reporting','reporting'),
+      '<div class="newsroom-layout"><div class="newsroom-reporting" data-newsroom-stories aria-busy="true">',
+      '<section class="newsroom-featured" aria-label="Featured coverage"><div data-newsroom-lead></div><div class="newsroom-secondary" data-newsroom-secondary hidden></div></section>',
+      line('<section class="newsroom-latest"'),'</div>',
+      '<aside class="newsroom-rail"><section><div class="newsroom-section-rule"><h2>More in '+esc(group.title)+'</h2></div><nav class="world-rail">'+links(siblings)+'</nav></section>',
+      '<section><div class="newsroom-section-rule"><h2>About this coverage</h2></div><p class="newsroom-rail-intro">Publisher headlines come from a global index. Check each source and publication date. Earlier reports may describe conditions that have changed.</p></section></aside></div>',
+      '<script type="application/json" id="newsroom-config">'+JSON.stringify({id:slug,category:slug,title:label,section:true})+'</script>',
+      '<script src="/assets/js/newsroom-page.js" defer></script>','</main>'
+    ].join('\n');
+    write('news/'+slug,label,description,content,feature?'world-features':'');
+  }
+  for(const [file,title,description] of services){
+    write(file,title,description,'<main class="newsroom-main" id="newsroom-main"><header class="newsroom-heading"><div><p class="newsroom-kicker">FYNX / Finance World</p><h1>'+title+'</h1><p class="newsroom-deck">'+description+'</p></div></header><div data-world-feature="'+file.split('/').pop()+'"></div><noscript>Enable JavaScript to use this interactive page.</noscript></main>',file==='weather'?'world-weather':'world-features');
+  }
+}
+module.exports={build};
+if(require.main===module) build(path.resolve(__dirname,'..'));

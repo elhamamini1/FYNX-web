@@ -12,6 +12,18 @@ for (const file of fs.readdirSync(root, { withFileTypes: true })) {
     fs.copyFileSync(path.join(root, file.name), path.join(out, file.name));
   }
 }
+// Split the source-backed fallback so a reader only downloads the selected desk.
+const snapshot = require('./news-seed.json');
+const newsDir = path.join(out, 'assets/world/news');
+fs.mkdirSync(newsDir, {recursive:true});
+for(const [desk,indices] of Object.entries(snapshot.desks)){
+  if(!/^[a-z0-9-]+$/.test(desk))throw Error('Invalid news desk');
+  const reports=indices.map(i=>{
+    const row=snapshot.reports[i];
+    return [...row,require('node:crypto').createHash('sha256').update(row[2]).digest('hex')];
+  });
+  fs.writeFileSync(path.join(newsDir,'news-'+desk+'.json'),JSON.stringify({source:snapshot.source,fetchedAt:snapshot.fetchedAt,reports}));
+}
 // Pages must publish these files verbatim, including the universal-link file.
 fs.writeFileSync(path.join(out, '.nojekyll'), '');
 for (const file of ['index.html', 'api/index.html', 'api/api.js', 'api/api.css', 'api/workspace.js', 'api/examples/quickstart.mjs', 'api/openapi.json', 'api/sdk/fynx.mjs', 'api/sdk/fynx.py']) {
