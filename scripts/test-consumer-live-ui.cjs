@@ -3065,6 +3065,14 @@ test('Journal window exports require current calculation provenance without alte
   await new Promise(r=>setImmediate(r));
   assert.match(section().textContent,/calculation version could not be verified/);
   assert.equal(section().querySelector('button'),null);
+  // A backend predating trade windows omits the entire field, not just its marker.
+  live={...current};
+  delete live.journalTradeWindows;
+  doc.getElementById('toolForm').onsubmit({preventDefault(){}});
+  await new Promise(r=>setImmediate(r));
+  assert.match(section().textContent,/not available in this response/);
+  assert.equal(section().querySelector('button'),null);
+  assert.doesNotMatch(section().textContent,/Net realized P\/L:/);
   live=current;
   doc.getElementById('toolForm').onsubmit({preventDefault(){}});
   await new Promise(r=>setImmediate(r));
