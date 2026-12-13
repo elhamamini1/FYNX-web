@@ -1,0 +1,98 @@
+/* Scoped to Finance World. Equal outer columns keep the masthead centered
+   regardless of authentication state, text direction or translated labels. */
+html body.fw-public:not(#x):not(#y) .fw-header {
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
+  align-items:center!important;gap:12px!important;min-height:60px!important;
+  background:#050505!important;color:white!important;box-sizing:border-box;
+}
+html body.fw-public:not(#x):not(#y) .fw-header > :is(.terminal-brand,.nav-logo){
+  grid-column:2!important;grid-row:1!important;min-width:0!important;width:auto!important;
+  padding:0!important;margin:0!important;justify-self:center!important;
+}
+html body.fw-public:not(#x):not(#y) .fw-header .terminal-brand,
+html body.fw-public:not(#x):not(#y) .fw-header .terminal-brand strong{
+  display:flex!important;align-items:center;justify-content:center;font:900 24px/1 Arial,sans-serif!important;
+  letter-spacing:-1.1px!important;color:white!important;padding:0!important;margin:0!important;
+  background:none!important;width:auto!important;min-width:0!important;-webkit-text-fill-color:white!important;
+}
+html body.fw-public:not(#x):not(#y) .fw-header > :is(nav,.fynx-top-actions,.top-bar-right) {
+  grid-column:3!important;grid-row:1!important;justify-self:end!important;max-width:100%!important;
+  display:flex!important;justify-content:flex-end!important;align-items:center!important;gap:8px!important;
+}
+html body.fw-public:not(#x):not(#y) .fw-header > .top-bar-left { display:none!important }
+.fw-header .fw-start{display:flex;align-items:center;gap:16px;max-width:440px;grid-column:1;grid-row:1;min-width:0}
+html body.fw-public:not(#x):not(#y) .fw-start form {display:flex!important;flex:1!important;width:auto!important;min-width:0!important;margin:0!important}
+.fw-start button.fw-menu,#fw-dialog button {cursor:pointer;display:grid;place-items:center;background:none;border:none;color:inherit;min-width:44px;min-height:44px;padding:0}
+.fw-menu span{display:block;width:23px;height:2px;background:white;box-shadow:0 7px white,0 -7px white}
+.fw-menu:hover span{width:26px}
+html body.fw-public :is(#phone-header,#phone-menu) .phone-brand{font-size:21px!important;color:white!important}
+html body.fw-public:not(#x):not(#y) :is(.fw-header :is(.terminal-account-profile,[data-account-compact],#publicAccountLinks a:last-child,nav>a[href="/profile"]),.phone-member) {
+  font-size:0!important;color:white!important;width:44px!important;height:44px!important;min-width:44px!important;
+  padding:0!important;background:transparent!important;border:0!important;display:grid!important;place-items:center!important;
+}
+.fw-public .fw-header .fx-acct-btn::before,
+.fw-public :is(.fw-header :is(.terminal-account-profile,[data-account-compact],#publicAccountLinks a:last-child,nav>a[href="/profile"]),.phone-member)::before {
+  content:"";width:23px;height:23px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.65' stroke-linecap='round'%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3Cpath d='M4 21a8 7 0 0 1 16 0'/%3E%3C/svg%3E");
+}
+.fw-public .fw-header nav:has(.terminal-account-profile)>a[href="/profile"]{display:none!important}
+html:has(#fw-dialog[open]){overflow:hidden}
+#fw-dialog{position:fixed;inset:0 auto 0 0;margin:0;width:min(680px,100vw);max-width:100%;height:100dvh;max-height:100%;
+  border:0;padding:0 28px 40px;box-sizing:border-box;background:#090909;color:white;overscroll-behavior:contain;overflow-y:auto}
+#fw-dialog[open],.fw-public #phone-menu[open]{animation:fw-enter .21s ease-out}
+#fw-dialog::backdrop{background:rgb(0 0 0 / .46)}
+@keyframes fw-enter{from{transform:translateX(-16px);opacity:.5}}
+#fw-dialog .fw-menu-line,#fw-dialog form,.fw-switch{display:flex;align-items:center;gap:14px}
+#fw-dialog .fw-menu-line{padding:18px 0;position:sticky;top:0;background:#090909;z-index:1}
+#fw-dialog .fw-menu-line>button{font:300 34px/1 Arial}
+#fw-dialog form{border:1px solid #494949;flex:1;padding-inline:14px;min-width:0}
+#fw-dialog input{border:0;background:none;color:white;flex:1;min-width:0;font:16px Arial;padding:10px 0}
+#fw-dialog form button{font:bold 14px Arial}
+.fw-directory{color:white;font:16px/1.3 Arial,sans-serif;width:100%;text-align:start}
+.fw-public .fw-directory [hidden]{display:none!important}
+#fw-dialog .fw-switch button{border:0;border-bottom:3px solid transparent;color:#aaa;flex:1;cursor:pointer;
+  min-height:48px;background:none;font:700 15px Arial}
+#fw-dialog .fw-switch button[aria-pressed=true]{border-bottom-color:white;color:white}
+.fw-status{color:#bbb;font:14px/1.55 Arial;margin:14px 0}
+.fw-directory .fw-group{border-bottom:1px solid #333;padding:0;margin:0;color:white;background:none}
+.fw-group summary{display:flex;align-items:center;justify-content:space-between;min-height:54px;cursor:pointer;
+  list-style:none;font:700 18px/1.25 Arial;transition:background .16s}
+.fw-group summary::-webkit-details-marker{display:none}
+.fw-group summary::after{content:"";width:8px;height:8px;transform:rotate(45deg);border:solid white;border-width:0 1.5px 1.5px 0;margin:0 10px 5px;transition:transform .18s}
+.fw-group[open] summary::after{transform:rotate(225deg);margin:5px 10px 0}
+.fw-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;padding:0 0 14px}
+.fw-public .fw-directory a{display:flex;align-items:center;min-height:44px;font:400 15px/1.35 Arial;
+  padding:4px 8px;box-sizing:border-box;color:#e2e2e2;text-decoration:none;overflow-wrap:anywhere}
+.fw-public .fw-directory :is(a,summary):hover,.fw-menu:hover{background:#232323;color:white}
+.fw-public .fw-directory a[aria-current]{background:white;color:black;font-weight:bold}
+.fw-current summary{text-decoration:underline;text-underline-offset:5px}
+.fw-public :is(.fw-directory,.fw-header,#fw-dialog) :focus-visible{outline:2px solid #83bfff;outline-offset:-2px}
+@media(max-width:1130px){
+  html body.fw-public:not(#x):not(#y) .fw-header :is(.terminal-go-key,.terminal-your-news){display:none!important}
+}
+@media(max-width:760px){
+  html body.fw-public:not(#x):not(#y) .fw-header :is(.fw-start form,[data-theme-control],.mobile-menu-btn,#mobileMenuBtn,.terminal-account-bell,#publicAccountLinks a:not(:last-child)){display:none!important}
+  html body.fw-public:not(#x):not(#y) .fw-header{padding:6px 12px!important;gap:4px!important;min-height:56px!important}
+  #fw-dialog{padding-inline:16px}
+}
+@media(max-width:350px){.fw-links{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){#fw-dialog[open],.fw-public #phone-menu[open]{animation:none}}
+
+html body.fw-public:not(#x):not(#y):not(#z) :is(.fw-header nav > a[hidden],.terminal-navigation a[href="/profile"],.nav-menu a[href="/profile"]){display:none!important}
+html body.fw-public:not(#x):not(#y):not(#z) .fw-header:has(#avatarInitials.fx-acct) :is(.terminal-account-profile,#publicAccountLinks a:last-child,[data-account-compact]){display:none!important}
+html body.fw-public:not(#x):not(#y) .fw-header #avatarInitials.fx-acct .fx-acct-btn{
+ background:transparent!important;color:transparent!important;border:0!important;box-shadow:none!important;
+ display:grid!important;place-items:center;width:44px!important;height:44px!important;font-size:0!important}
+.fw-public .fw-header #avatarInitials.fx-acct .fx-acct-btn > *{display:none!important}
+html body.fw-public .fw-header #avatarInitials.fx-acct{display:flex!important;background:transparent!important;width:44px!important;height:44px!important;order:10}
+html body.fw-public #phone-menu .fw-switch button{color:#aaa!important;border-bottom:3px solid transparent!important;text-align:center;font-weight:600}
+html body.fw-public #phone-menu .fw-switch button[aria-pressed=true]{color:white!important;border-color:white!important}
+.fw-compact{padding:8px max(14px,calc((100vw - 1234px)/2));font-family:Arial,sans-serif}
+.fw-compact .terminal-account-profile{justify-self:end;text-decoration:none}
+.fw-compact .terminal-brand{text-decoration:none}
+.fw-compact .fw-menu{color:white}
+.fw-public .fw-compact + header :is(.company-wordmark,.site-wordmark,.discovery-brand,.logo,.brand),
+.fw-public .fw-compact + :is(.product-guide-header,.fp-directory-header)>a:first-child{display:none!important}
+.fw-public .fw-compact + header{position:static!important}
+@media (max-width:760px){
+ html body.fw-public:not(#x):not(#y) .fw-header :is(.terminal-quick-add,.fynx-menu-btn,.icon-btn,.mobile-resources-btn,.mobile-menu,.mobile-signin){display:none!important}
+}

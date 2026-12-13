@@ -11,6 +11,9 @@ function routeFile(base, route) {
 // Use the site's published inventory, including its durable archive, rather than the feed window.
 function sources(dist) {
   const configured = new Set(CONFIG.pages.map(p => p.route));
+  const {desks}=require('../../assets/js/public-sections.js');
+  for(const row of Object.values(desks)) if(row.build) configured.add(row.path);
+  for(const route of ['/weather','/news/newsletters','/news/puzzles']) configured.add(route);
   const sitemap = path.join(dist, 'sitemap.xml');
   if (fs.existsSync(sitemap)) {
     for (const [, loc] of fs.readFileSync(sitemap, 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)) {

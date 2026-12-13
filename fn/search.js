@@ -3,7 +3,7 @@
  * One query → who or what it is, recent reporting, recent videos and the companies connected to it:
  *   profile   Wikipedia summary (title, one-line description, short extract, photo, link) and, from Wikidata,
  *             the companies a person owns or currently works for, or a company's stock ticker.
- *   news      Google News for the exact name over the past 7 days (publisher, link, time). The page also asks
+ *   news      GDELT publisher metadata over the past 7 days (publisher, link, time). The page also asks
  *             the FYNX market feed for the same name, which gives FYNX briefs; these items fill in around them.
  *   videos    YouTube videos uploaded this month that match the name (no Shorts); when YouTube search is not
  *             available, matching videos from the financial broadcasters on FYNX TV.
@@ -102,7 +102,7 @@ async function profile(q) {
   return {...p, kind: ent.kind, companies, ticker: ent.ticker ? {symbol: ent.ticker.symbol, exchange: EXCHANGES[ent.ticker.exchange] || null} : null, website: ent.website};
 }
 
-/* ---------- News: Google News RSS for the exact name ---------- */
+/* ---------- Legacy RSS parser for archived responses ---------- */
 function parseNews(xml, now = Date.now()) {
   const out = [], seen = new Set();
   for (const item of String(xml).split('<item>').slice(1, 61)) {
@@ -116,11 +116,48 @@ function parseNews(xml, now = Date.now()) {
   }
   return out.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)).slice(0, 40);
 }
-async function news(q) {
-  const term = /\s/.test(q) ? '"' + q.replace(/"/g, '') + '"' : q;
-  return parseNews(await fetchText('https://news.google.com/rss/search?' + new URLSearchParams({q: term + ' when:7d', hl: 'en-US', gl: 'US', ceid: 'US:en'}), {timeout: 6000, accept: 'application/rss+xml,application/xml', limit: 2e6}));
+let searchIndex, indexPending;
+async function index(){
+  if(searchIndex?.until>Date.now())return searchIndex.rows;
+  if(indexPending)return indexPending;
+  indexPending=(async()=>{
+    let rows;
+    try{
+      const snapshot=await fetchJSON('https://raw.githubusercontent.com/elhamamini1/FYNX-web/world-data/news-search-index.json',{timeout:2000,limit:6e6});
+      if(!Array.isArray(snapshot.reports)||snapshot.source!=='https://www.gdeltproject.org/')throw Error('Invalid snapshot');
+      rows=snapshot.reports;
+    }catch{
+      const seed=require('../scripts/news-seed.json');
+      const seen=new Set();
+      rows=[];
+      for(const [desk,ids] of Object.entries(seed.desks)){
+        for(const id of ids)if(!seen.has(id)){
+          seen.add(id);
+          rows.push([...seed.reports[id],desk]);
+        }
+      }
+    }
+    searchIndex={rows,until:Date.now()+300000};
+    return rows;
+  })().finally(()=>{indexPending=null;});
+  return indexPending;
 }
-
+function matchReports(rows,q,lang,now=Date.now()){
+  const terms=words(q), results=[];
+  if(!terms.length)return [];
+  for(const [publishedAt,title,url,language,desk] of rows){
+    const t=Date.parse(publishedAt);
+    if(!['en',lang].includes(language)||!/^[a-z0-9-]{1,48}$/.test(desk)||!httpsURL(url)||!Number.isFinite(t)||t>now||now-t>7*86400000)continue;
+    const haystack=new Set(words(title+' '+desk));
+    if(!terms.every(word=>haystack.has(word)))continue;
+    const id=require('node:crypto').createHash('sha256').update(url).digest('hex');
+    results.push({title,url,source:new URL(url).hostname.replace(/^www\./,''),publishedAt,language,desk,id});
+  }
+  return results.sort((a,b)=>Number(b.language===lang)-Number(a.language===lang)||b.publishedAt.localeCompare(a.publishedAt)).slice(0,250);
+}
+async function news(q,lang){
+  return matchReports(await index(),q,lang);
+}
 /* ---------- Videos: YouTube search, then FYNX TV broadcasters ---------- */
 function findRenderers(node, out, depth = 0) {
   if (!node || typeof node !== 'object' || depth > 40 || out.length >= 40) return out;
@@ -163,17 +200,17 @@ async function broadcasterVideos(q) {
   return {items, source: 'FYNX TV broadcasters'};
 }
 
-async function search(q) {
+async function search(q,lang) {
   const settle = async (fn, label) => { try { return {status: 'ok', ...(await fn())}; } catch (e) { return {status: 'unavailable', message: label + ' could not be checked right now.'}; } };
   const [p, n, v] = await Promise.all([
     settle(async () => ({data: await profile(q)}), 'Background'),
-    settle(async () => ({items: await news(q)}), 'Publisher reporting'),
+    settle(async () => ({items: await news(q,lang)}), 'Publisher reporting'),
     settle(async () => { try { const r = await videos(q); if (r.items.length) return r; } catch {} return broadcasterVideos(q); }, 'Videos')
   ]);
   return {
     query: q, fetchedAt: new Date().toISOString(),
     profile: p.status === 'ok' ? p.data : null, profileStatus: p.status === 'ok' ? (p.data ? 'found' : 'none') : 'unavailable',
-    news: {status: n.status, items: n.items || [], source: 'Google News', message: n.message || null},
+    news: {status: n.status, items: n.items || [], source: 'GDELT', message: n.message || null},
     videos: {status: v.status, items: v.items || [], source: v.source || null, message: v.message || null}
   };
 }
@@ -186,7 +223,7 @@ module.exports = async (req, res) => {
   const q = cleanQuery((req.query || {}).q);
   if (!q) return res.status(400).json({error: 'Search for a person, company or topic (2 to 80 characters).'});
   try {
-    const body = await search(q);
+    const body = await search(q,['es','fr'].includes(req.query?.lang)?req.query.lang:'en');
     const empty = !body.profile && !body.news.items.length && !body.videos.items.length;
     res.setHeader('Cache-Control', empty ? 'public, s-maxage=60' : 'public, s-maxage=600, stale-while-revalidate=3600');
     return res.status(200).json(body);
@@ -201,3 +238,5 @@ module.exports.parseEntity = parseEntity;
 module.exports.parseCompanies = parseCompanies;
 module.exports.parseNews = parseNews;
 module.exports.parseYouTubeSearch = parseYouTubeSearch;
+
+module.exports.matchReports = matchReports;

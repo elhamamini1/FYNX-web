@@ -95,7 +95,9 @@ test('Terminal backlog refresh pins only selected build-managed assets and rewri
  const scripts=html=>[...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(match=>match[1]);
  const loaded=scripts(page);
  const expected=TERMINAL_QUEUE_PLUGINS.map(name=>'/assets/js/terminal/'+name+'.js?v='+(SCOPED_ASSET_VERSIONS['assets/js/terminal/'+name+'.js'] || TERMINAL_QUEUE_PIN)).sort();
- const pinnedBoot = [
+ // These migrations have landed in the source shell. Keep testing their
+ // original URLs as upgrade inputs, but require the current URLs on disk.
+ const previousBoot = [
   ['/assets/js/terminal/earnings.js?v=20261208-terminal-queue-1',
    '/assets/js/terminal/earnings.js?v=20261210-earnings-csv-1'],
   ['/assets/js/terminal/strength.js?v=20261208-strength-controls-1',
@@ -103,14 +105,23 @@ test('Terminal backlog refresh pins only selected build-managed assets and rewri
   ['/assets/js/terminal/market-memory.js?v=20261210-memory-1',
    '/assets/js/terminal/market-memory.js?v=20261211-memory-focus-1']
  ];
- // Site Quality runs build:site before testing; Release Asset Regression tests
- // the checked-out shell. Verify both states without accepting arbitrary pins.
- const rawCount=pinnedBoot.filter(([oldUrl])=>loaded.includes(oldUrl)).length;
- const builtCount=pinnedBoot.filter(([,newUrl])=>loaded.includes(newUrl)).length;
- assert.ok((rawCount===pinnedBoot.length&&builtCount===0)||(rawCount===0&&builtCount===pinnedBoot.length),
+ for(const [,current] of previousBoot) assert.ok(loaded.includes(current),current);
+ // Release Asset Regression reads the checkout. Site Quality first publishes
+ // the scoped versions from the merge commit. Require one complete set.
+ const pinnedBoot = [
+  ['factorloop',TERMINAL_QUEUE_PIN],
+  ['optlab','20261212-monitor-2'],
+  ['portfolio','20261211-port-coverage-1'],
+  ['quantlab-strategy','20261212-monitor-1']
+ ].map(([name,version])=>{
+  const asset='assets/js/terminal/'+name+'.js';
+  assert.ok(SCOPED_ASSET_VERSIONS[asset],asset);
+  return ['/'+asset+'?v='+version,'/'+asset+'?v='+SCOPED_ASSET_VERSIONS[asset]];
+ });
+ assert.ok(pinnedBoot.every(([src])=>loaded.includes(src)) || pinnedBoot.every(([,src])=>loaded.includes(src)),
   'Terminal must contain either all source boot pins or all published boot pins');
  let source=page,published=page;
- for(const [oldUrl,newUrl] of pinnedBoot){
+ for(const [oldUrl,newUrl] of [...previousBoot,...pinnedBoot]){
   const asset=oldUrl.split('?')[0];
   assert.equal(loaded.filter(url=>url.split('?')[0]===asset).length,1,asset);
   source=source.replace(`src="${newUrl}"`,`src="${oldUrl}"`);

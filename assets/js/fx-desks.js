@@ -38,7 +38,7 @@
     try { const r = await D.loadHeadlines(category, {edition: edition()}); return (r && Array.isArray(r.items) ? r.items : []).filter(i => i && i.title && https(i.url || i.link)); } catch { return []; }
   }
   function cached(category) { try { const r = window.FYNXMarketIntelligenceData?.getCachedHeadlines(category, {edition: edition()}); return r && Array.isArray(r.items) ? r.items : []; } catch { return []; } }
-  function storyHref(item) { try { return window.FYNXNewsReaderData ? window.FYNXNewsReaderData.href(item) : https(item.url || item.link); } catch { return https(item.url || item.link); } }
+  function storyHref(item) { if(item.desk)return window.FynxCoverage.href(item); try { return window.FYNXNewsReaderData ? window.FYNXNewsReaderData.href(item) : https(item.url || item.link); } catch { return https(item.url || item.link); } }
   function picture(item) {
     const M = window.FYNXNewsroomMedia; const pic = M && M.cardImage ? M.cardImage(item) : null;
     if (pic) return pic;
@@ -47,7 +47,7 @@
   function byline(item, extra) {
     const p = el('p', 'fxd-byline');
     const src = el('span', 'fxd-source', String(item.source || 'FYNX').slice(0, 60)); p.append(src);
-    const when = ago(item.publishedAt); if (when) p.append(el('span', 'fxd-time', ' · ' + when));
+    const when = Number.isFinite(Date.parse(item.publishedAt)) ? new Date(item.publishedAt).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}) : ''; if (when) p.append(el('span', 'fxd-time', ' · ' + when));
     if (extra) p.append(el('span', 'fxd-time', ' · ' + extra));
     return p;
   }
@@ -293,6 +293,15 @@
     let chipIndex = 0;
     function setChip(i) { chipIndex = i; chips.querySelectorAll('button').forEach((b, n) => b.setAttribute('aria-pressed', String(n === i))); }
     FILTERS.forEach(([label, rx], i) => { const b = el('button', 'fxv-chip', label); b.type = 'button'; b.setAttribute('aria-pressed', String(i === 0)); b.addEventListener('click', () => { setChip(i); showResults(search.value.trim(), rx, label); }); chips.append(b); });
+    function openShelf(){
+      const key=location.hash.slice(1);
+      if(key==='tv'||key==='broadcasts'){setChip(0);activeFilters();onAir.scrollIntoView({block:'start'});return;}
+      const index=FILTERS.findIndex(([label])=>label.toLowerCase()===key);
+      if (index<0)return;
+      setChip(index);activeFilters();chips.scrollIntoView({block:'start'});
+    }
+    window.addEventListener('hashchange',openShelf);
+    if(location.hash) openShelf();
     let debounce = 0;
     search.addEventListener('input', () => { clearTimeout(debounce); debounce = setTimeout(() => showResults(search.value.trim(), FILTERS[chipIndex][1], FILTERS[chipIndex][0]), 160); });
     main.querySelector('[data-video-form]')?.addEventListener('submit', e => { e.preventDefault(); showResults(search.value.trim(), FILTERS[chipIndex][1], FILTERS[chipIndex][0]); });
@@ -366,6 +375,34 @@
   /* =====================================================================
      OPINION
      ===================================================================== */
+  const coverage=window.FynxCoverage;
+  function extend(target,grid,desk,initial,exclude=[],opinion=false) {
+    if(!coverage)return;
+    const source=coverage.archive(desk,edition(),opinion);
+    const button=el('button','world-more','Load More');
+    button.type='button';
+    const note=el('p','fxd-byline');
+    note.setAttribute('role','status');
+    target.append(note,button);
+    let items=coverage.unique([...exclude,...initial]), visible=exclude.length+Math.min(10,initial.length);
+    async function add(count){
+      if(button.disabled)return;
+      button.disabled=true;button.textContent='Loading…';
+      try{
+        items=await source.fill(items,visible+count);
+        if(!button.isConnected)return;
+        const batch=items.slice(visible,visible+count);
+        for(const item of batch) grid.append(story(item,{cls:'fxo-card',summary:110,image:!item.desk}));
+        visible+=batch.length;
+        button.hidden=items.length<=visible&&!source.more;
+        note.textContent=batch.length?'':button.hidden?'End of reporting.':'No reports this period. Check previous weeks.';
+        button.textContent='Load More';
+      }catch{button.textContent='Retry older reporting';}
+      finally{button.disabled=false;}
+    }
+    button.onclick=()=>add(10);
+    if(initial.length<10)add(10-initial.length);
+  }
   function opinionPage() {
     const TABS = [['All', 'analysis'], ['Business', 'industries'], ['Finance', 'finance'], ['Economics', 'economics'], ['Markets', 'stocks'], ['Politics & Policy', 'politics'], ['Technology & Ideas', 'technology'], ['Culture', 'world']];
     const tabs = main.querySelector('[data-opinion-tabs]'), lead = main.querySelector('[data-opinion-lead]'), more = main.querySelector('[data-opinion-more]');
@@ -378,7 +415,7 @@
       tabs.append(b);
     });
     function paint(list, label) {
-      const items = unique(rankOpinion(list));
+      const items = (coverage?.unique || unique)(rankOpinion(list));
       if (!items.length) { empty(lead, 'Coverage is currently unavailable for this topic.'); more.replaceChildren(); mostRead.replaceChildren(); return; }
       lead.replaceChildren();
       const top = story(items[0], {big: true, summary: 260, cls: 'fxo-lead', kicker: label === 'All' ? 'FYNX Opinion' : label});
@@ -386,9 +423,17 @@
       const pair = el('div', 'fxo-pair'); items.slice(1, 3).forEach(i => pair.append(story(i, {summary: 140, cls: 'fxo-feature'}))); lead.append(pair);
       const strip = el('div', 'fxo-strip'); items.slice(3, 6).forEach(i => strip.append(story(i, {cls: 'fxo-mini'}))); lead.append(strip);
       more.replaceChildren(sectionHead('More ' + (label === 'All' ? 'analysis & opinion' : label.toLowerCase() + ' opinion')));
-      const grid = el('div', 'fxo-grid'); items.slice(6, 18).forEach(i => grid.append(story(i, {cls: 'fxo-card', summary: 110}))); more.append(grid);
-      mostRead.replaceChildren(el('h2', '', 'More to read'));
-      const ol = el('ol', 'fxo-most'); items.slice(0, 6).forEach(i => { const li = el('li'); const a = el('a', '', i.title); a.href = storyHref(i); li.append(a, el('small', '', i.source || '')); ol.append(li); }); mostRead.append(ol);
+      const grid = el('div', 'fxo-grid'); items.slice(6, 10).forEach(i => grid.append(story(i, {cls: 'fxo-card', summary: 110}))); more.append(grid);
+      extend(more,grid,active?TABS[active][1]:'opinion',items,[],!!active);
+      mostRead.replaceChildren(el('h2', '', 'Explore opinion'));
+      const ol = el('ol', 'fxo-most');
+      TABS.forEach(([topic],i)=>{
+        if(i===active)return;
+        const li=el('li'),a=el('a','',topic);
+        a.href=i?'/opinion?topic='+topic.toLowerCase().replace(/[^a-z]+/g,'-'):'/opinion';
+        li.append(a);ol.append(li);
+      });
+      mostRead.append(ol);
     }
     async function draw() {
       const request = ++drawId;
@@ -396,12 +441,13 @@
       const first = cached(cat);
       if (first.length) paint(first, label);
       else { skeleton(lead, 3, 'fxo-skel'); more.replaceChildren(); mostRead.replaceChildren(); }
-      const list = await headlines(cat);
+      let list = await headlines(cat);
+      if(coverage && !list.length) try{list=(await coverage.archive(active?cat:'opinion',edition(),!!active).first()).items;}catch{}
       if (request !== drawId) return;
       if (list.length) paint(list, label);
       else if (!first.length) {
-        const fallback = await headlines('all');
-        if (request === drawId) paint(fallback, 'All');
+        const fallback = first;
+        if (request === drawId) paint(fallback, label);
       }
     }
     draw();
@@ -413,8 +459,8 @@
       lib.slice(0, 4).forEach(v => { const a = el('a', 'fxo-video'); a.href = '/video?v=' + encodeURIComponent(ytId(v)); const i = el('img'); i.src = thumb(v); i.alt = ''; i.loading = 'lazy'; i.referrerPolicy = 'no-referrer'; const s = el('span'); s.append(el('b', '', v.title), el('small', '', (v.show || v.publisher || '') + ' · ' + ago(v.publishedAt))); a.append(i, s); videos.append(a); });
       const all = el('a', 'fxd-more', 'All videos →'); all.href = '/video'; videos.append(all);
     })();
-    setInterval(() => { if (!document.hidden) draw(); }, REFRESH);
-    window.addEventListener('fynx:news-updated', () => { if (!document.hidden) draw(); });
+    setInterval(() => { if (!document.hidden && !window.scrollY && !main.querySelector('.world-more:focus')) draw(); }, REFRESH);
+    window.addEventListener('fynx:news-updated', () => { if (!document.hidden && !window.scrollY) draw(); });
     document.addEventListener('fynx:edition-change', draw);
   }
 
@@ -443,7 +489,7 @@
       cover.replaceChildren(story(items[0], {big: true, summary: 280, cls: 'bw-lead', kicker: 'Cover story'}));
       grid.replaceChildren();
       const left = el('div', 'bw-left');
-      left.append(story(items[1] || items[0], {cls: 'bw-wide', summary: 200, kicker: 'The Big Take'}));
+      if(items[1]) left.append(story(items[1], {cls: 'bw-wide', summary: 200, kicker: 'The Big Take'}));
       const pair = el('div', 'bw-pair'); items.slice(2, 4).forEach(i => pair.append(story(i, {cls: 'bw-tile', summary: 120}))); left.append(pair);
       if (items[4]) left.append(story(items[4], {cls: 'bw-wide', summary: 180, kicker: 'Feature'}));
       const right = el('div', 'bw-right'); right.append(magazineCover(items.slice(0, 4)));
@@ -453,8 +499,8 @@
       grid.append(left, right);
     }
     function paintDesk(container, title, list, href, coverItems) {
-      const used = new Set(coverItems.slice(0, 11).map(item => item.articleId || item.url));
-      const rest = unique(list).filter(item => !used.has(item.articleId || item.url)).slice(0, 6);
+
+      const rest = list;
       container.replaceChildren();
       if (!rest.length) return;
       const sec = el('section', 'bw-section'); sec.append(sectionHead(title, href, 'All ' + title.toLowerCase()));
@@ -474,27 +520,36 @@
       sec.append(track); watch.replaceChildren(sec);
     }
     let drawId = 0;
-    function draw() {
-      const request = ++drawId;
-      let coverItems = cached('all');
-      if (coverItems.length) paintCover(coverItems);
-      else { skeleton(cover, 1, 'bw-skel'); grid.replaceChildren(); }
-      const feeds = DESKS.map(([, category]) => cached(category));
-      const paint = i => paintDesk(slots[i], DESKS[i][0], feeds[i], DESKS[i][2], coverItems);
-      feeds.forEach((_, i) => paint(i));
-      headlines('all').then(items => {
-        if (request !== drawId) return;
-        if (items.length) coverItems = items;
-        paintCover(coverItems); feeds.forEach((_, i) => paint(i));
+    const extra=el('section','bw-section');
+    sections.append(extra);
+    async function draw() {
+      const request=++drawId;
+      const first=cached('all');
+      if(first.length)paintCover(first);
+      else if(!cover.children.length)skeleton(cover,1,'bw-skel');
+      const [all,...feeds]=await Promise.all(['all',...DESKS.map(d=>d[1])].map(headlines));
+      if(request!==drawId)return;
+      const distinct=coverage?.unique || unique;
+      let items=distinct(all.length?all:first);
+      if(coverage && items.length<11)try{items=await coverage.archive('businessweek',edition()).fill(items,11);}catch{}
+      if(request!==drawId)return;
+      const picked=items.slice(0,11);
+      paintCover(picked);
+      feeds.forEach((list,i)=>{
+        const rest=distinct([...picked,...list]).slice(picked.length,picked.length+6);
+        picked.push(...rest);
+        paintDesk(slots[i],DESKS[i][0],rest,DESKS[i][2],picked);
       });
-      DESKS.forEach(([, category], i) => headlines(category).then(items => {
-        if (request !== drawId || !items.length) return;
-        feeds[i] = items; paint(i);
-      }));
+      const remaining=distinct([...picked,...items,...feeds.flat()]).slice(picked.length);
+      const archiveGrid=el('div','fxo-grid');
+      extra.replaceChildren(sectionHead('More from Businessweek'),archiveGrid);
+      const batch=remaining.slice(0,10);
+      for(const item of batch)archiveGrid.append(story(item,{cls:'fxo-card',summary:110}));
+      extend(extra,archiveGrid,'businessweek',remaining,picked);
     }
     videosRow(); draw();
-    setInterval(() => { if (!document.hidden) draw(); }, REFRESH);
-    window.addEventListener('fynx:news-updated', () => { if (!document.hidden) draw(); });
+    setInterval(() => { if (!document.hidden && !window.scrollY && !main.querySelector('.world-more:focus')) draw(); }, REFRESH);
+    window.addEventListener('fynx:news-updated', () => { if (!document.hidden && !window.scrollY) draw(); });
     document.addEventListener('fynx:edition-change', draw);
   }
 

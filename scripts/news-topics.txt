@@ -1,0 +1,91 @@
+breaking: breaking news|just in|breaking[: ]|urgent update|news alert|emergency declared|developing story
+live-coverage: live updates?|live (?:blog|news|coverage|scores?|results?|report)|as it happens|minute by minute
+world: united nations|nato|foreign minister|diplomacy|treaty|european union|international relations|geopolitics|embassy|ceasefire|president|prime minister|sanctions|summit|humanitarian
+united-states: united states|u\.s\.|washington d\.c|white house|american voters|congress|senate|federal reserve|supreme court|pentagon|us president
+politics: election\w*|politic\w*|vot(?:ers?|ing|es?)|parliament|senat\w*|congress\w*|minister|legislati\w*|governor|democrat\w*|republican\w*
+business: earnings|business\w*|compan(?:y|ies)|ceo|acqui(?:res?|sition)|merger|companies|startups?|profits?|revenue
+economics: econom\w*|inflation|interest rates?|central bank\w*|tariffs?|gdp|unemployment|recession|jobless|payrolls?|cpi
+markets: nasdaq|s&p 500|dow jones|stocks?|market indices|equities|wall street|futures|treasury yields?|ftse
+finance: financ\w*|banks?|banking|investments?|lenders?|lending|wealth management|hedge funds?|private equity|bond market
+industries: industr\w+|factories|manufactur\w+|supply chain|logistics|production|shipping|factory|mining|aerospace|steel|semiconductors?
+technology: technology|tech|software|iphone|smartphone\w*|microsoft|google|nvidia|android|cybersecurity|chips?|computing|openai
+artificial-intelligence: artificial intelligence|ai|machine learning|gpt\w*|chatgpt|openai|claude|anthropic|deepmind|llms?
+energy: oil|crude|gas prices|natural gas|energy|renewables?|nuclear power|electricity|power grid|gasoline|petroleum|opec
+automotive: automaker\w*|automotive|cars?|suvs?|motorists?|evs?|electric vehicles?|tesla|hyundai|toyota|sedans?|volkswagen
+education: education\w*|academi\w*|classroom\w*|students?|school\w*|universit\w*|tuition|teachers?|exams?
+opinion: opinion|commentary|editorial|column|perspective|my view|op-ed|letters to the editor|guest essay
+free-expression: free speech|freedom of (?:the press|speech|expression)|press freedom|censorship|censor\w+|media freedom|first amendment|defamation|libel|journalists?|book ban\w*|whistleblower\w*
+soccer: soccer|premier league|world cup|fifa|uefa|champions league|bundesliga|la liga|serie a|arsenal|manchester (?:united|city)|liverpool|chelsea|real madrid|mls|tottenham|lionel messi|ronaldo|goalkeeper
+american-football: american football|nfl|super bowl|quarterbacks?|touchdowns?|patriots|49ers|kansas city chiefs|green bay packers|dallas cowboys
+basketball: basketball|nba|wnba|lakers|celtics|knicks|lebron|buzzer beater|slam dunk
+baseball: baseball|mlb|yankees|dodgers|red sox|pitcher|innings pitched|ohtani|home run
+tennis: tennis|atp|wta|wimbledon (?:champion\w*|finals?|titles?|draw|wildcard|tournament)|australian open|carlos alcaraz|djokovic|jannik sinner|coco gauff|swiatek|rafael nadal|raducanu|federer|roland garros|aryna sabalenka|naomi osaka|davis cup|billie jean king cup|atp tour|hopman cup|united cup
+golf: golf\w*|pga|masters tournament|ryder cup|lpga|mcilroy|tiger woods|birdies?|open championship
+hockey: hockey|nhl|stanley cup|ice hockey|maple leafs|icehawks?|edmonton oilers|toronto marlies|vegas golden knights|vancouver canucks|montreal canadiens
+boxing: box(?:ing|ers?)|heavyweight (?:boxing|champion\w*|bout|title|fight)|welterweight|wbc|wba|knockout (?:win|punch|blow)|title bout|fight night|fury vs
+mma: mma|ufc|mixed martial arts|octagon|bellator|cage warriors|one championship
+formula-1: f1|formula (?:1|one)|grand prix|verstappen|lando norris|lewis hamilton|scuderia|leclerc|fia
+cricket: cricket\w*|ipl|bcci|odi|t20\w*|wickets?|(?:the ashes|ashes test|ashes series)|test match|kohli|rohit sharma|(?:cricket|india|australia|england) batters?
+olympics: olympi\w*|paralympi\w*|ioc|la28|olympic games
+college-sports: college (?:football|sports|basketball|gameday)|ncaa|heisman|big ten|bowl game|bowl season|march madness|college playoff|sec championship
+international-sports: world (?:cup|championship\w*|athletics)|olympi\w*|asian games|national team|fifa|icc|uefa|davis cup|international football
+sports-business: sports (?:business|betting|rights|media|industry|marketing)|sponsor\w*|naming rights|broadcast rights|tv rights|media rights|stadium (?:deal|funding|revenue|plan\w*|contract|redevelopment|costs?)|salary cap|transfer fee|franchise value
+transfers: transfer (?:window|news|rumours?|target|deal|talks?|fee|gossip|portal|saga|update)|signing|free agent\w*|trade rumou?rs?|loan move|free agency
+teams-players: football\w*|players?|athlete\w*|coaches|head coach|team news|lineups?|injury update|squad|captain|striker
+sports-investment: (?:team|franchise|club|sports|football|stadium|soccer|nfl|nba|mlb|nhl|cricket).{0,45}(?:owner\w*|invest\w*|takeover|sale|bid|valu\w*|funding|purchase|sponsor\w*|financ\w*)|(?:billionaire|buy\w*|stake|funding|sponsor\w*|invest\w*|takeover|owner\w*).{0,50}(?:franchise|football|soccer|sports|stadium|nfl|nba|team|club)
+housing-market: housing\w*|property market|real estate market|home (?:sales|values|buyers|prices)|homebuyers?|house prices?|mortgage rates?
+residential: residential (?:project|developments?|sales|complex|units|properties|property|market|buildings?|land|district|area)|homebuyers?|new homes?|housing|apartments?|condos?|homeownership|homes? for sale|houses? for sale|homeowners?|house hunters?
+commercial-real-estate: commercial (?:real estate|property|space|properties)|(?:new|vacant|leased|downtown|corporate) offices?|retail space|office (?:buildings?|rents?|tenants?|towers?|spaces?|leases?|market|vacanc\w*|parks?|properties|prices?|developers?)|business park|(?:outlet|retail|industrial|distribution|logistics) (?:parks?|cent(?:er|re)s?|buildings?|warehouses?)|hotel development|(?:mall|warehouse|shopping cent\w*)(?:s)? (?:development|plans?|projects?|renovation|open\w*|sale|offices?|redevelopment|clos\w*|construction)|(?:opens?|leases?|expands?|buys?|sells?).{0,45}(?:malls?|warehouses?|shopping cent\w*)
+luxury-real-estate: mansions?|luxury (?:home\w*|apartment\w*|properties|property|villa\w*|condo\w*|real estate)|penthouses?|villas?|waterfront home|million (?:house|home|estate)|lavish home
+international-real-estate: real estate|property prices?|housing market|home prices?|dubai propert\w*|property market|residential market|house prices?
+mortgage-rates: mortgages?|home loans?|home financing|fixed.rate loan|refinanc\w*|housing loans?|lending rate\w*
+renting: rentals?|renting|rents?|renters?|landlords?|tenants?|evictions?|lettings?|leasehold
+property-investment: property invest\w*|invest\w*.{0,30}(?:real estate|property|properties|housing)|buy.to.let|rental yield|reits?|rental property|real estate (?:invest\w*|fund|trust)|property portfolio|house flipping
+construction: construction|constructing|homebuilders?|property developers?|development project|building permit\w*|infrastructure|new builds?|redevelopment|groundbreaking ceremony
+real-estate-companies: (?:housing|real estate|property|residential|land|commercial) developer\w*|estate agent\w*|realtor\w*|realty|real estate (?:agent\w*|compan\w*|firm\w*|developer\w*)|homebuilder\w*|property brokerage\w*|zillow|redfin
+reits: reits?|real estate investment trust|realty income|prologis|simon property group|digital realty|vici properties
+housing-analysis: housing (?:report|forecast|market|supply|demand|crisis|shortage|affordability|costs?)|home price\w*|house price\w*|property (?:market|prices?)|home (?:sales|values)|case.shiller
+science: scien\w*|researchers?|discovery|discover\w*|laboratory|biolog\w*|physics|archaeolog\w*|fossil\w*|geneti\w*|species
+climate: climate|global warming|greenhouse gas\w*|environment\w*|emissions?|pollution|carbon|deforestation|drought|floods?|heatwave\w*
+natural-wonders: national parks?|mountains?|waterfalls?|glaciers?|volcano\w*|reefs?|rainforest\w*|natural wonder\w*|canyons?|aurora\w*|northern lights|geopark
+climate-solutions: decarboni\w*|climate solutions?|climate action|clean energy|green energy|renewable\w*|solar (?:power|panels?|energy|farm)|wind farms?|carbon capture|net.zero|low.carbon|reforestation
+sustainable-business: sustainability|sustainable (?:business|financ\w*|econom\w*|invest\w*|fashion|energy)|esg|green (?:business|financ\w*|bonds?)|clean tech\w*|carbon credits?|circular economy|greenwashing|renewable energy
+green-living: green living|sustainable living|recycl\w+|compost\w*|food waste|eco.friendly|energy efficien\w*|plastic waste|waste reduction|zero waste|solar panels?|heat pumps?|sustainable fashion|garden\w*
+space: space(?:craft|flight|walk|port| station| mission| telescope| agency| exploration| research| science| probe| debris| launch| race| capsule| program| travel)s?|outer space|deep space|astronaut\w*|astronom\w*|lunar|nasa|spacex|galaxies|milky way|galaxy (?:cluster|formation)|planets?|asteroid\w*|satellites?|starlink|telescope\w*|meteors?|meteorites?
+oceans: ocean\w*|marine|coral\w*|reefs?|sea level\w*|whales?|sharks?|dolphins?|coastal|seabed|deep sea|fisheries
+wildlife: wildlife|species|animals?|endangered|biodiversity|birds?|bears?|lions?|elephants?|tigers?|reptiles?|wild animals?|zoo|wolves|conservation
+natural-disasters: earthquake\w*|flood\w*|tsunami\w*|hurricane\w*|typhoon\w*|wildfires?|landslides?|cyclones?|tornado\w*|volcanic|storm(?:s|water)?
+environmental-research: (?:scienti\w*|research\w*|study|report).{0,55}\b(?:climate|ocean\w*|nature|glacier\w*|warming|carbon|pollution|wildlife|ice sheet|environment\w*)|(?:climate|ocean|warming|environment\w*|pollution|wildlife).{0,45}(?:study|data|research\w*|report|science|scientists?)
+earth-documentaries: (?:nature|wildlife|ocean|planet|climate|earth|attenborough|natural history|animals?)\b.{0,45}\b(?:film|documentary|documentaries|series|footage|video)|(?:film|documentary|footage|camera|video)\b.{0,40}\b(?:wildlife|nature|ocean|underwater|marine|lion|tiger|whale|shark|elephant|dolphin|leopard|glacier|eagle)s?|(?:mountain lion|tiger|wildlife|elephant|leopard|shark|whale) caught on camera
+medical-research: clinical trial\w*|medical research|cancer|oncology|clinical study|vaccine\w*|alzheimer\w*|dementia|medical (?:study|breakthrough|discovery)|new treatment|health study|diabetes|new drug|drug trial\w*|treatment for|gene therapy
+nutrition: nutrition\w*|vitamins?|healthy eating|diet\w*|protein\w*|weight loss|superfoods?|calories?|nutrients?
+fitness: fitness|workout\w*|exercise\w*|strength training|yoga|physical activity|gym\w*|pilates|weightlifting|marathon\w*
+mental-health: mental health|wellbeing|well-being|psycholog\w*|depression|anxiety|psychiatr\w*|sleep|loneliness|stress|trauma|therap\w*
+healthcare-industry: healthcare|health care|hospital\w*|pharma\w*|medical (?:cent\w*|school)|nhs|biotech\w*|drugmaker\w*|health insurance
+public-health: public health|outbreak\w*|flu|cdc|pandemic|covid\w*|infections?|measles|vaccin\w*|health (?:warning|alert)|health officials?
+travel: travel\w*|tourism|tourists?|visas?|airlines?|flight\w*|hotels?|airports?|destinations?|cruises?|holidaymakers?
+arts: artists?|museum\w*|artwork\w*|painting\w*|theatre|theater|opera|exhibitions?|gallery|performing arts|ballet|sculpture\w*|arts?
+lifestyle: lifestyle|wellness|fashion|beauty|style|home decor|holidays?|recipes?|relationships?|family life|interiors?|festive|gift guide
+style: style|stylish|outfit\w*|wore|wear\w*|makeup|skincare|wardrobe|haircut\w*|fashion\w*|hairstyle\w*
+entertainment: entertainment|actors?|actresses|actress|celebrit\w+|hollywood|bollywood|netflix|disney|showbiz|blockbuster|reality tv
+fashion: fashion\w*|catwalk|wardrobe|outfit\w*|runway|dresses|couture|prada|designer clothes|street style|vogue|red carpet
+luxury: luxury|hermès|louis vuitton|gucci|rolex|cartier|champagne|supercars?|yachts?|penthouses?|mansions?
+food: restaurants?|dining|recipes?|chefs?|food|bak(?:ery|ing)|cuisine|cooking|cafes?|michelin|wine
+books: books?|novels?|authors?|literature|memoirs?|poetry|bestsellers?|bookstores?|bookshops?|fiction|library
+movies: movies?|films?|cinema\w*|oscars?|box office|netflix|film festivals?|screenings?
+music: music\w*|singers?|songs?|albums?|concerts?|bands?|grammy\w*|guitar\w*|rapper\w*|pop star\w*|songwriter\w*
+architecture: architect\w*|skyscraper\w*|landmarks?|historic building\w*|urban planning|building design|renovation\w*|interior design
+design: designers?|design|interiors?|decor\w*|furniture|decorating|furnishings?|typography|creative director
+saving: saving (?:money|tips|accounts?|for)|savings|budgeting|money.saving|spending tips?|cost.of.living|cut costs|save money|save on|cash isa|emergency fund
+banking: bank\w*|checking accounts?|deposits?|overdraft\w*|lenders?|loans?|savings accounts?|credit unions?
+credit-cards: credit cards?|debit cards?|cardholders?|contactless|card payments?|cashback|card rewards?|amex|american express|visa cards?|mastercard
+credit-scores: credit score\w*|credit histor\w*|credit report\w*|credit bureau\w*|credit rating\w*|creditworth\w*|bad credit|good credit|credit profil\w*|fico|consumer credit
+taxes: taxes|tax|irs|hmrc|taxation|taxpayer\w*|capital gains|taxable|income tax
+retirement: retire(?:ment|es|d)?|pension\w*|401\(k\)|social security|ira|retirees?|annuit\w*
+insurance: insurance|insurers?|insurance premiums?|policyholder\w*|medicare|medicaid
+investing: invest\w*|portfolios?|etfs?|mutual funds?|stocks?|dividends?|equities|index funds?|shareholders?
+debt: debts?|mortgages?|loans?|borrow\w*|lending|repayments?|arrears|bankrupt\w*|interest rates?
+financial-education: financial (?:education|advice|planning|literacy|tips?)|money tips|personal finance|how to (?:save|invest|budget)|money management|budgeting|wealth management|money mistakes|financial advisers?
+forex: forex|foreign exchange|currenc\w*|rupee|sterling|euro|yen|dollar index
+commodities: commodities|commodity|gold price\w*|silver price\w*|oil|crude|copper|brent
+crypto: cryptocurrenc\w*|bitcoin|ethereum|crypto|stablecoin\w*|blockchain
