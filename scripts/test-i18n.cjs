@@ -192,3 +192,29 @@ test('magnitude belongs to the individual amount across counting systems', () =>
   assert.deepEqual(C.validate('2 million and 3 billion', '2 millones y 3 mil millones', 'es'),[]);
   assert.match(C.validate('2 million and 3 billion', '3 millones y 2 mil millones', 'es').join(),/numbers changed/);
 });
+
+test('Spanish Intelligence URLs survive publication date changes without allowing untranslated prose',()=>{
+  const B=require('./build-i18n-pages.cjs'), dist=path.join(tmp,'story-date-case'), slug='date-fixture-12abcd';
+  const route='/intelligence/'+slug+'/', file=B.routeFile(dist,route), translated=B.routeFile(path.join(dist,'es'),route);
+  const index=path.join(dist,'intelligence/data'), publishedAt='2026-12-06T03:18:00.000Z', url=C.CONFIG.site+route;
+  fs.mkdirSync(index,{recursive:true});fs.mkdirSync(path.dirname(file),{recursive:true});
+  const h='Publication clock fixture', d='Historical coverage fixture.', article='Historical observations illustrate the provenance of the financial data.';
+  C.addTranslations('es',{[h]:'Prueba de fecha de publicación',[d]:'Prueba de cobertura histórica.',
+    [article]:'Las observaciones históricas ilustran la procedencia de los datos financieros.'},'editorial');
+  const render=(iso,stamp,paragraph=article,isoAttr=iso)=>{
+    fs.writeFileSync(path.join(index,'archive-index.json'),JSON.stringify({articles:[{slug,url,publishedAt,updatedAt:iso,headline:h,description:d}]}));
+    fs.writeFileSync(file,`<html><head><title>${h}</title><meta name="description" content="${d}"><link rel="canonical" href="${url}"></head><body><article><header><h1>${h}</h1><p class="fx-byline"><time datetime="${isoAttr}">${stamp}</time></p></header><p>${paragraph}</p><section id="method"><p>Published Dec 6, 2026, 3:18 AM UTC · analysed Dec 6, 2026, 3:18 AM UTC · updated ${stamp}.</p></section></article></body></html>`);
+    return B.build(dist,{now:Date.parse('2026-12-14T00:00:00Z'),log:()=>{}});
+  };
+  assert.deepEqual(render('2026-12-06T13:37:56.325Z','Dec 6, 2026, 1:37 PM UTC').published.get(route),['es']);
+  const updated='2026-12-12T23:40:22.000Z', stamp='Dec 12, 2026, 11:40 PM UTC';
+  assert.deepEqual(render(updated,stamp).published.get(route),['es']);
+  const localized=fs.readFileSync(translated,'utf8');
+  assert.match(localized,/actualizado 12 de diciembre de 2026, 11:40 p\. m\. UTC/);
+  assert.ok(localized.includes(updated));assert.match(localized,/hreflang="en"/);
+  assert.match(fs.readFileSync(file,'utf8'),/hreflang="es"/);
+  assert.equal(C.loadSegments('es')[C.key(stamp)],undefined,'generated dates do not modify the translation cache');
+  assert.equal(render(updated,stamp,'Missing translation in the correction must still block the story.').published.has(route),false);
+  assert.equal(fs.existsSync(translated),false);
+  assert.equal(render(updated,stamp,article,publishedAt).published.has(route),false,'mismatched original timestamp is not guessed');
+});
