@@ -185,6 +185,16 @@
   const money = (n, unit) => finite(n) && unit ? (unit === 'USD' ? '$' : unit + ' ') + rounded(n) : unavailable;
   const dailyMoney = (n, unit) => finite(n) && unit ? signed(n, 0) + (unit === 'USD' ? '' : ' ' + unit) : unavailable;
   const usablePrice = q => finite(q?.price) && q.price > 0;
+  function portfolioPreviousSession(symbol, q) {
+    if (!usablePrice(q)) return null;
+    const live = S.quotes?.[symbol] || S.quotes?.[T.EDGE_TO_FX?.[symbol]];
+    if (!live) return finite(q.previousClose) && q.previousClose > 0 ? q.previousClose : null;
+    // quoteFor() can combine a live price with a cached close. For the live feed
+    // only use the reference implied by its own unrounded, previous-session change.
+    if (live.price !== q.price || live.basis !== 'Previous session' || !finite(live.changePercent) || live.changePercent <= -100) return null;
+    const reference = live.price / (1 + live.changePercent / 100);
+    return finite(reference) && reference > 0 ? reference : null;
+  }
   T.portfolioHoldings = holdings;
   // Replace every holding at once (Investor kit broker import). Same storage path as manual edits, so account sync applies.
   T.portfolioReplace = list => write(PKEY, list.filter(h => h && /^[A-Za-z0-9.\-=^&]{1,24}$/.test(h.symbol) && finite(h.qty) && h.qty > 0).map(h => ({symbol: h.symbol, qty: h.qty})));
@@ -236,8 +246,9 @@
     const last = series.map((h, i) => usablePrice(quotes[i]) ? quotes[i].price : h.rows.findLast(r => finite(r.close) && r.close > 0)?.close);
     const total = series.reduce((s, h, i) => s + h.qty * last[i], 0), weights = series.map((h, i) => h.qty * last[i] / total);
     const dayLegs = quotes.map((q, i) => {
-      if (!finite(q?.price) || q.price <= 0 || !finite(q?.previousClose) || q.previousClose <= 0) return null;
-      const value = series[i].qty * (q.price - q.previousClose);
+      const reference = portfolioPreviousSession(series[i].symbol, q);
+      if (reference === null) return null;
+      const value = series[i].qty * (q.price - reference);
       return finite(value) ? value : null;
     });
     const dayPL = dayLegs.every(finite) ? dayLegs.reduce((s, v) => s + v, 0) : null;
@@ -276,7 +287,7 @@
   const coverageNote = a => a.excluded.length
     ? `Partial coverage: ${a.currencyIssue ? 'daily price history is available for' : 'risk and value use'} ${a.series.length} of ${a.series.length + a.excluded.length} holdings. Not included (insufficient daily history): ${a.excluded.join(', ')}.`
     : '';
-  const dayNote = 'Day change is unavailable without a quote and previous close for every covered holding.';
+  const dayNote = 'Day change needs a verified previous-session reference for every covered holding. Rolling 24-hour changes are not combined with session closes.';
   function dayNoteElement(a, make) {
     const note = make(dayNote);
     note.dataset.portDayNote = '';

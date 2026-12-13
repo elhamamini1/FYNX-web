@@ -256,7 +256,7 @@
     try {
       const d = await getJSON(FN('webResearchData') + '?action=quotes&symbols=' + encodeURIComponent(CATALOG.map(c => c.symbol).join(',')));
       const next = {};
-      for (const c of CATALOG) { const q = d?.quotes?.[c.symbol]; if (q && finite(q.price) && q.price > 0) next[c.symbol] = {price: q.price, changePercent: finite(q.changePercent) ? q.changePercent : null, asOf: q.asOf, source: q.source || 'Yahoo Finance', delayed: q.delayed !== false}; }
+      for (const c of CATALOG) { const q = d?.quotes?.[c.symbol]; if (q && finite(q.price) && q.price > 0) next[c.symbol] = {price: q.price, changePercent: finite(q.changePercent) ? q.changePercent : null, asOf: q.asOf, basis: q.basis, source: q.source || 'Yahoo Finance', delayed: q.delayed !== false}; }
       if (!Object.keys(next).length) throw new Error('No quotes');
       S.quotes = next; S.quotesAt = d.fetchedAt || new Date().toISOString(); feed('quotes', true);
     } catch (e) { report('quotes', e); feed('quotes', false); }
