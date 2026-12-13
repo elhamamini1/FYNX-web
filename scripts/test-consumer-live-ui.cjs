@@ -3106,3 +3106,75 @@ test('Journal window exports require current calculation provenance without alte
   assert.equal(section(),null);
  }finally{h.close();}
 });
+
+function portfolioCompareFixture(){
+ const {run}=require('../backend/consumer-core.cjs');
+ const make=(id,name,balance,shock,positions)=>{
+  const input={balance,shock,positions:positions.map(([symbol,value])=>({symbol,value}))};
+  return {id,name,product:'portfolio',createdAt:Date.UTC(2025,1,1),input,result:run('portfolio',input,[])};
+ };
+ const before=make('first','First portfolio','10000','-10',[['AAPL',20000]]);
+ const after=make('second','Second portfolio',20000,-10,[['AAPL',20000]]);
+ const different=make('other','Opposite shock',20000,10,[['AAPL',20000]]);
+ const neutral=make('flat','Net flat',10000,-10,[['AAPL',10000],['MSFT',-10000]]);
+ return [before,after,different,neutral,{...before,id:'locked',name:'Locked snapshot',locked:true},
+  {...after,id:'legacy',name:'Incomplete snapshot',result:{...after.result,scenarioEquity:null}},
+  {...before,id:'zero',name:'Zero shock',input:{...before.input,shock:0}},
+  {...before,id:'bad-date',name:'Invalid date',createdAt:0},
+  {...before,id:'duplicate',name:'Repeated A'},{...after,id:'duplicate',name:'Repeated B'}];
+}
+const portfolioCompareSelector='[data-saved-portfolio-stress-compare]';
+function choosePortfolioCompare(panel,first,second){
+ const controls=[...panel.querySelectorAll('select')];
+ controls.forEach((control,i)=>{control.value=[first,second][i];control.dispatchEvent(new panel.ownerDocument.defaultView.Event('change',{bubbles:true}));});
+ return panel.querySelector('[role=status]').textContent;
+}
+test('saved Portfolio Stress compares normalized impacts, identical signed shocks and real zero without a new request',async()=>{
+ const items=portfolioCompareFixture();
+ const h=await load({user:true,tier:'plus',query:'?tool=portfolio',handler:data=>data.action==='list'?{items,limit:25}:undefined});
+ try{
+  const panel=h.document.querySelector(portfolioCompareSelector);
+  assert.ok(panel);
+  assert.deepEqual([...panel.querySelector('select').options].map(o=>o.value),['','first','second','other','flat']);
+  assert.match(choosePortfolioCompare(panel,'first','second'),/Same -10% price shock.*-20% vs -10% \(\+10 percentage points/);
+  assert.deepEqual([...panel.querySelectorAll('section')].map(el=>el.querySelector('p:last-child').textContent),['Gross exposure / starting equity: 2×.','Gross exposure / starting equity: 1×.']);
+  assert.ok([...panel.querySelectorAll('time')].every(el=>el.dateTime==='2025-02-01T00:00:00.000Z'));
+  assert.match(choosePortfolioCompare(panel,'first','flat'),/-20% vs 0% \(\+20 percentage points/);
+  assert.match(choosePortfolioCompare(panel,'first','other'),/price shocks differ/);
+  assert.equal(panel.querySelectorAll('section').length,0);
+  assert.match(choosePortfolioCompare(panel,'first','first'),/two different saved stress tests/);
+  assert.deepEqual(h.calls.map(c=>c.action),['status','list']);
+ }finally{h.close();}
+});
+test('saved Portfolio Stress does not expose unsupported plans or a list with no same-shock pair',async()=>{
+ const items=portfolioCompareFixture();
+ for(const [tier,records] of [['starter',items],['plus',[items[0],items[2]]],[null,items]]){
+  const h=await load({user:true,tier,handler:data=>data.action==='list'?{items:records,limit:25}:undefined});
+  try{assert.equal(h.document.querySelector(portfolioCompareSelector),null);}finally{h.close();}
+ }
+});
+test('saved Portfolio Stress discards comparison when refreshed, verification fails, or an older account replies late',async()=>{
+ const items=portfolioCompareFixture();
+ let mode='initial',finish;
+ const h=await load({user:true,tier:'plus',handler:data=>{
+  if(data.action==='status'&&mode==='unavailable')return {tier:null,billingUnavailable:true,plans:PLANS};
+  if(data.action==='list'&&mode==='fail')throw Error('Unavailable');
+  if(data.action==='list'&&mode==='pending')return new Promise(resolve=>{finish=resolve;});
+  if(data.action==='list')return {items:mode==='other'?[]:items,limit:25};
+ }});
+ try{
+  const find=()=>h.document.querySelector(portfolioCompareSelector),reload=()=>h.document.getElementById('loadSaved').onclick();
+  const first=find();choosePortfolioCompare(first,'first','second');
+  await reload();
+  assert.notEqual(find(),first);assert.equal(find().querySelector('select').value,'');
+  mode='fail';await reload();assert.equal(find(),null);
+  mode='initial';await reload();
+  mode='unavailable';await reload();assert.equal(find(),null);
+  mode='pending';const old=reload();
+  for(let i=0;i<20&&!finish;i++)await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(typeof finish,'function');assert.equal(find(),null);
+  mode='other';await h.changeUser({uid:'another'});finish({items,limit:25});await old;
+  assert.equal(find(),null);
+  assert.doesNotMatch(h.document.getElementById('savedItems').textContent,/First portfolio|Second portfolio/);
+ }finally{h.close();}
+});
