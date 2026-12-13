@@ -779,7 +779,7 @@
         if (![balance, yearDeposits, yearInterest, totalDepositsOnly, totalInterest].every(Number.isFinite)) { numericRangeError(); return; }
 
         const statusLabel =
-          balance >= yearStart * 2 ? "Accelerating" :
+          yearStart > 0 && balance >= yearStart * 2 ? "Accelerating" :
           balance > yearStart ? "Growing" :
           balance < yearStart ? "Shrinking" :
           "Flat";
