@@ -42,6 +42,8 @@
   function card(href, kind, title, desc, featured) {
     const a = el('a', 'rn-card' + (featured ? ' is-featured' : '')); a.href = href;
     const top = el('span', 'rn-kind', kind); if (featured) top.append(el('em', 'rn-new', 'FYNX tool'));
+    const preview = window.FynxCardPreview?.(href);
+    if (preview) a.append(preview);
     a.append(top, el('strong', 'rn-title', title), el('span', 'rn-desc', desc), el('span', 'rn-go', 'Open →'));
     return a;
   }

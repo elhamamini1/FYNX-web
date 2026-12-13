@@ -169,7 +169,7 @@ for (const url of publicExtras){let file=url.slice(1),html=fs.readFileSync(path.
  html=html.replace(/const tools = \[[\s\S]*?\n\s*\];/,`const tools = ${JSON.stringify(tools,null,6)};`);
  const dom=new JSDOM(html,{includeNodeLocations:true});const grid=dom.window.document.getElementById('toolsGrid'),loc=dom.nodeLocation(grid);dom.window.close();
  if(!loc?.endTag)throw Error('Missing calculator directory');
- const cards=tools.map(t=>`<article class="tool-card"><div class="tool-head"><h3 class="tool-title">${escape(t.name)}</h3><span class="tool-chip">${escape(t.access)}</span></div><p class="tool-desc">${escape(t.desc)}</p><a class="tool-link" href="${t.file}">Open tool →</a></article>`).join('');
+ const cards=tools.map(t=>`<article class="tool-card">${require('./tool-preview.cjs')(t.file)}<div class="tool-head"><h3 class="tool-title">${escape(t.name)}</h3><span class="tool-chip">${escape(t.access)}</span></div><p class="tool-desc">${escape(t.desc)}</p><a class="tool-link" href="${t.file}">Open tool →</a></article>`).join('');
  html=html.slice(0,loc.startTag.endOffset)+cards+html.slice(loc.endTag.startOffset);
  html=html.replace(/(<[^>]+id="countText"[^>]*>)[^<]*(<\/[^>]+>)/,`$1${tools.length} tools$2`);
  // The populated grid is the public directory; avoid a second copy beneath it.

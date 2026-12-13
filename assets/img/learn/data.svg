@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300">
+  <defs>
+    <linearGradient id="paper" x2="1" y2="1"><stop stop-color="#0d131c"/><stop offset="1" stop-color="#162e40"/></linearGradient>
+    <linearGradient id="bars" x2="0" y2="1"><stop stop-color="#79d5ff"/><stop offset="1" stop-color="#257097" stop-opacity=".25"/></linearGradient>
+    <pattern id="grid" width="64" height="50" patternUnits="userSpaceOnUse"><path d="M64 0H0V50" fill="none" stroke="#fff" opacity=".12"/></pattern>
+  </defs>
+  <rect width="640" height="300" fill="url(#paper)"/><rect width="640" height="300" fill="url(#grid)"/>
+  <g fill="url(#bars)">
+    <path d="M35 269v-88h34v88zM93 269V149h34v120zM151 269V176h34v93zM209 269V108h34v161zM267 269V131h34v138zM325 269V76h34v193zM383 269V98h34v171zM441 269V57h34v212zM499 269V88h34v181zM557 269V38h34v231z"/>
+  </g>
+  <path d="M0 239L110 183 168 212 226 146 284 171 342 116 400 147 458 90 516 128 640 48" fill="none" stroke="#f8ce87" stroke-width="5"/>
+  <g transform="translate(419 132) rotate(-9)" stroke="#f3fbff" stroke-width="9" fill="none">
+    <circle r="84" fill="#7de2ff" fill-opacity=".08"/><path d="M58 58L140 140" stroke-width="22" stroke-linecap="round"/>
+    <circle cx="-19" cy="15" r="10" fill="#f8ce87" stroke="#162e40" stroke-width="4"/>
+  </g>
+</svg>

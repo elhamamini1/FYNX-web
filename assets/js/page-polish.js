@@ -1,5 +1,5 @@
 /* Page polish (2026-12-11): long text blocks at the end of pages become compact and visual.
-   1. "Research resources" directories (.hub-directory) become icon tiles; the first eight show, the rest open on demand.
+   1. "Research resources" directories (.hub-directory) show page previews; the first eight show, the rest open on demand.
    2. Product guides (.product-seo-content) show only their title, intro and FAQ questions until "Show full guide" is pressed.
    Everything stays in the page (links, text and headings are moved, never removed), so readers without JavaScript and
    search engines see the same content. Nothing is tracked or saved. */
@@ -46,7 +46,12 @@
       links.forEach((a, i) => {
         const title = a.querySelector('strong')?.textContent || a.textContent;
         const badge = document.createElement('span'); badge.className = 'pp-icon'; badge.append(icon(title));
-        a.prepend(badge); a.classList.add('pp-tile');
+        const preview = window.FynxCardPreview?.(a.getAttribute('href'));
+        if (preview) {
+          preview.addEventListener('error', () => a.prepend(badge), {once:true});
+          a.prepend(preview);
+        } else a.prepend(badge);
+        a.classList.add('pp-tile');
         if (i >= 8) a.classList.add('pp-extra');
       });
       if (links.length > 8) {

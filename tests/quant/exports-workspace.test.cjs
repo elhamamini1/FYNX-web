@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const {JSDOM}=require('jsdom');
 const root=path.resolve(__dirname,'../..'),Q=require(path.join(root,'backend/quant/engine.cjs'));
 const source=fs.readFileSync(path.join(root,'assets/js/quant/app.js'),'utf8')
- .replace("import('/auth/firebase.js')","window.__identityModule()")
+ .replace(/import\('\/auth\/firebase\.js(?:\?v=[\w-]+)?'\)/,"window.__identityModule()")
  .replace("import('https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js')","Promise.resolve({onAuthStateChanged:window.__listenAuth})");
 const fragment=fs.readFileSync(path.join(root,'content/quant-analyst.fragment'),'utf8');
 const guestKey='fynx.quant.workspace.v1.guest',userKey=uid=>'fynx.quant.workspace.v1.user.'+uid;
@@ -125,7 +125,7 @@ test('invalid portfolio JSON is rejected before any local or cloud mutation',asy
  }finally{f.dom.window.close();}
 });
 test('Profile entry is a keyboard-accessible link and mounts once',()=>{
- const dom=new JSDOM('<div class="settings-list"></div>',{url:'http://localhost/profile.html',runScripts:'outside-only'});try{const code=fs.readFileSync(path.join(root,'assets/js/quant/profile.js'),'utf8');dom.window.eval(code);dom.window.document.dispatchEvent(new dom.window.Event('DOMContentLoaded'));dom.window.eval(code);dom.window.document.dispatchEvent(new dom.window.Event('DOMContentLoaded'));const links=dom.window.document.querySelectorAll('#quantProfileEntry');assert.equal(links.length,1);assert.equal(links[0].tagName,'A');assert.equal(links[0].getAttribute('href'),'/quant-analyst.html#saved-strategies');}finally{dom.window.close();}
+ const dom=new JSDOM('<div class="settings-list"></div>',{url:'http://localhost/profile.html',runScripts:'outside-only'});try{const code=fs.readFileSync(path.join(root,'assets/js/quant/profile.js'),'utf8');dom.window.eval(code);dom.window.document.dispatchEvent(new dom.window.Event('DOMContentLoaded'));dom.window.eval(code);dom.window.document.dispatchEvent(new dom.window.Event('DOMContentLoaded'));const links=dom.window.document.querySelectorAll('#quantProfileEntry');assert.equal(links.length,1);assert.equal(links[0].tagName,'A');assert.equal(links[0].getAttribute('href'),'/quant-analyst#saved-strategies');}finally{dom.window.close();}
 });
 const priceFixture=Array.from({length:100},(_,i)=>({time:new Date(Date.UTC(2025,0,i+1)).toISOString(),close:1+i*.001+Math.sin(i/2)*.005}));
 test('keyboard tabs keep one selected tab and one visible panel, including Home/End',async()=>{

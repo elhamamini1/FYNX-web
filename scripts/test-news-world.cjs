@@ -139,3 +139,22 @@ test('weather preserves real calm winds and treats missing or invalid wind as un
     });
   }
 });
+
+test('the packaged briefing is dated and can still be opened after the online index changes',async()=>{
+  const url='https://publisher.example/earnings',other='https://news.example/local';
+  const saved={...feed('all'),reports:[
+    [snapshot.fetchedAt,'Community event - Business News',other,'en',sha(other)],
+    [snapshot.fetchedAt,'Bank earnings rise',url,'en',sha(url)]
+  ]};
+  const {api,close}=setup(async path=>({ok:true,json:async()=>path.startsWith('/assets/world/news/')?saved:{...saved,reports:[]}}));
+  try{
+    const page=await api.starter('all','uk');
+    assert.equal(page.status,'cached');assert.equal(page.items.length,1);
+    assert.equal(page.items[0].title,'Bank earnings rise');assert.equal(page.items[0].stale,true);
+    const reader=new URL(api.href(page.items[0]),'https://www.fynxfinanceworld.com');
+    assert.equal((await api.read(reader.searchParams)).sourceUrl,url);
+    saved.fetchedAt=new Date(at-8*86400000).toISOString();
+    assert.equal(await api.starter('all','uk'),null);
+    assert.equal(await api.starter('../all','uk'),null);
+  }finally{close();}
+});

@@ -289,7 +289,10 @@
     if (state.desk) {
       const names = {'curve-US': 'US curve', 'curve-EA': 'euro area curve', 'curve-GB': 'UK curve', 'curve-JP': 'Japan curve', 'live-us': 'live yields', fed: 'Fed futures', rates: 'policy rates', events: 'events'};
       const stale = Object.entries(state.desk.status).filter(([, v]) => v.status !== 'fresh').map(([k]) => names[k] || k);
-      s.textContent = `Rates snapshot updated ${ago(state.desk.generatedAt)} · checks every 15 min${state.quotesAt ? ` · FX quotes ${ago(state.quotesAt)}` : ''}${stale.length ? ` · Not refreshed: ${stale.join(', ')}` : ''}`;
+      const parts = ['Rates snapshot updated ' + ago(state.desk.generatedAt), 'Checks every 15 min'];
+      if (state.quotesAt) parts.push('FX quotes ' + ago(state.quotesAt));
+      if (stale.length) parts.push('Not refreshed: ' + stale.join(', '));
+      s.replaceChildren(...parts.map(text => Object.assign(document.createElement('span'), {textContent:text})));
       if (stale.length) s.classList.add('md-warn');
     } else if (state.deskError) { s.textContent = 'The rates snapshot is temporarily unavailable. Headlines and FX quotes still update.'; s.classList.add('md-warn'); }
     const sources = new Set();

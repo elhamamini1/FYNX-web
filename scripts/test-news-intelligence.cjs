@@ -96,6 +96,7 @@ function harness(t, options = {}) {
     win.FynxEdition = {get:()=>selected,set(code){ const previous=selected;selected=code;doc.dispatchEvent(new win.CustomEvent('fynx:edition-change',{detail:{edition:code,previous}})); }};
   }
   if (options.terminal) doc.body.setAttribute('data-fynx-terminal','');
+  if (options.coverage) win.FynxCoverage = options.coverage;
   if (options.media) win.eval(fs.readFileSync(path.join(root,'assets/js/newsroom-media.js'),'utf8'));
   if (options.tv) { win.localStorage.setItem('fynx_tv_videos_v2', JSON.stringify({savedAt:new Date(now).toISOString(),data:{items:Array.from({length:12},(_,i)=>({id:('vid'+String(i).padStart(8,'0')).slice(0,11),title:'Video '+i,publisher:'CNBC',show:'CNBC Television',publishedAt:new Date().toISOString()}))}})); win.fetch = () => new Promise(() => {}); win.eval(fs.readFileSync(path.join(root,'assets/js/fynx-tv.js'),'utf8')); }
   if (!options.missingData) win.FYNXMarketIntelligenceData = D;
@@ -477,12 +478,15 @@ test('open pages prune expired 24-hour headlines and analysis, plus thirty-day o
   assert.equal(h.calls.headlines.length,1);assert.equal(h.calls.releases.length,1);
 });
 
-test('licensed source images preserve attribution and alt text and are removed if unavailable', async t => {
+test('licensed source images preserve attribution and alt text and fall back to labeled local context if unavailable', async t => {
   const item={...story('image','Source image headline'),image:{url:'https://images.publisher.example/report.jpg',sourceURL:'https://publisher.example/report',credit:'Source photographer',source:'Publisher',license:'CC BY 4.0',licenseURL:'https://creativecommons.org/licenses/by/4.0/',alt:'A shipping crane beside a container terminal'}};
   const h=harness(t,{headlines:()=>Promise.resolve(result([item])),media:true});await tick();
   const figure=h.query('.fn-source-image');assert(figure);assert.equal(figure.querySelector('img').alt,item.image.alt);assert.equal(figure.querySelector('img').getAttribute('src'),item.image.url);
   assert.match(figure.querySelector('figcaption').textContent,/Source image · Source photographer · CC BY 4.0/);assert.equal(h.all('.newsroom-context-image').length,0);
-  figure.querySelector('img').dispatchEvent(new h.win.Event('error'));assert.equal(h.all('.fn-lead-image').length,0);
+  figure.querySelector('img').dispatchEvent(new h.win.Event('error'));
+  assert.equal(h.all('.fn-source-image').length,0);
+  assert.match(h.query('.fn-lead-image img').getAttribute('src'),/^\/assets\/img\/context\/[\w-]+\.jpg$/);
+  assert.match(h.query('.fn-lead-image figcaption').textContent,/Context:/);
 });
 
 test('context images stay visibly labeled and avoid geographic false associations for non-US editions', async t => {
@@ -506,4 +510,24 @@ test('with FYNX TV running, media plays in FYNX: no publisher directory cards, n
   assert.equal(h.query('[data-media-more]'), null, 'the button goes away when every video is shown');
   h.click('[data-media-category="live"]'); assert.equal(h.all('.fn-media-card').length, 0);
   h.click('[data-media-category="podcasts"]'); assert.equal(h.all('.fn-media-card').length, 0);
+});
+
+test('a delayed feed paints saved stories immediately and ignores an old desk after a filter change', async t=>{
+  const all=deferred(), stocks=deferred(), live=deferred();
+  const coverage={
+    starter:desk=>desk==='all'?all.promise:stocks.promise,
+    href:()=>null, unique:items=>items, archive:()=>({more:false,fill:items=>items})
+  };
+  const h=harness(t,{coverage,media:true,headlines:()=>live.promise});
+  h.click('[data-news-category="stocks"]');
+  const saved=title=>result([{...story('saved',title),stale:true,desk:'stocks'}],{status:'cached',stale:true});
+  all.resolve(saved('Wrong desk'));await tick();
+  assert.equal(h.all('.fn-story').length,0);
+  stocks.resolve(saved('Saved stock headline'));await tick();
+  assert.match(h.query('.fn-story').textContent,/Saved stock headline/);
+  assert.match(h.query('[data-news-status]').textContent,/Saved/);
+  live.resolve(result([story('live','Live stock headline')]));await tick();
+  assert.equal(h.all('.fn-story').length,1);
+  assert.match(h.query('.fn-story').textContent,/Live stock headline/);
+  assert.equal(h.all('.fn-lead-image').length,1);
 });

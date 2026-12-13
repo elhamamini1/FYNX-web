@@ -1,14 +1,14 @@
-/* Edge Radar · Market focus. Scoped to .ei, matches the Edge Radar light workspace. */
-.ei{--ei-ink:#0c0d0f;--ei-muted:#595d5b;--ei-line:#e3e3df;--ei-soft:#eeefea;--ei-up:#1d4ed8;--ei-down:#b54708;margin:0 0 28px;font-family:Inter,Arial,sans-serif;color:var(--ei-ink)}
+/* Edge Radar · Market focus. Scoped to .ei, uses the Edge Radar workspace palette. */
+.ei{--ei-ink:var(--desk-ink,#0c0d0f);--ei-muted:var(--desk-muted,#595d5b);--ei-line:var(--desk-line,#e3e3df);--ei-soft:var(--desk-soft,#eeefea);--ei-up:var(--desk-blue,#1d4ed8);--ei-down:var(--desk-orange,#b54708);margin:0 0 28px;font-family:Inter,Arial,sans-serif;color:var(--ei-ink)}
 .ei *{box-sizing:border-box}
 .ei h2,.ei h3,.ei p{margin:0;color:inherit}
 .ei-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:10px}
 .ei-head h2{font-size:28px;font-weight:800;letter-spacing:-.03em;margin-top:6px}
 .ei-pick{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--ei-muted)}
-.ei-pick select{min-height:44px;min-width:220px;padding:0 12px;border:1px solid #c7cbc5;border-radius:3px;background:#fff;color:var(--ei-ink);font:600 14px Inter,Arial,sans-serif}
+.ei-pick select{min-height:44px;min-width:220px;padding:0 12px;border:1px solid var(--desk-line,#c7cbc5);border-radius:3px;background:var(--desk-paper,#fff);color:var(--ei-ink);font:600 14px Inter,Arial,sans-serif}
 .ei-status{font-size:12px;color:var(--ei-muted);margin-bottom:14px!important}
 .ei-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-items:start}
-.ei-card{grid-column:span 6;background:#fff;border:1px solid var(--ei-line);border-top:3px solid var(--ei-ink);padding:18px 20px;min-width:0}
+.ei-card{grid-column:span 6;background:var(--desk-paper,#fff);border:1px solid var(--ei-line);border-top:3px solid var(--ei-ink);padding:18px 20px;min-width:0}
 .ei-story{grid-column:span 8}.ei-bias{grid-column:span 4}.ei-vol{grid-column:span 12}
 .ei-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
 .ei-card-head h3{font-size:21px;font-weight:800;letter-spacing:-.02em;margin-top:6px;line-height:1.25}
@@ -25,7 +25,7 @@
 .ei-score{display:flex;align-items:baseline;gap:12px}
 .ei-score strong{font:700 46px 'IBM Plex Mono',monospace;letter-spacing:-.04em}
 .ei-score span{font-size:19px;font-weight:700}
-.ei-gauge{position:relative;height:10px;margin-top:14px;background:linear-gradient(90deg,var(--ei-down),#e8e9e4 50%,var(--ei-up))}
+.ei-gauge{position:relative;height:10px;margin-top:14px;background:linear-gradient(90deg,var(--ei-down),var(--desk-soft,#e8e9e4) 50%,var(--ei-up))}
 .ei-gauge i{position:absolute;top:-5px;width:4px;height:20px;margin-left:-2px;background:var(--ei-ink)}
 .ei-scale{display:flex;justify-content:space-between;font-size:11px;color:var(--ei-muted);margin-top:4px}
 .ei-parts{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-direction:column;gap:9px}

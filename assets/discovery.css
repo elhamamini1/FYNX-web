@@ -112,3 +112,21 @@ html[data-theme=dark] .pp-directory a.pp-tile{background:#121714;border-color:#2
 .pp-guide-toggle{display:inline-flex;align-items:center;min-height:44px;margin-top:12px;padding:0 16px;border:1px solid var(--fynx-text,#17191c);border-radius:999px;background:transparent;color:var(--fynx-text,#17191c);font:700 13px/1 Inter,system-ui,sans-serif;cursor:pointer}
 .pp-guide-toggle:hover{background:var(--fynx-text,#17191c);color:var(--fynx-bg,#fff)}
 html[data-theme=dark] .pp-guide-toggle{border-color:#eef2ef;color:#eef2ef}
+
+/* Snapshots are decorative, with the linked title always present as text. */
+:is(.rn-card,.pp-directory .pp-tile) > img.resource-preview{
+  display:block;width:100%;height:auto;aspect-ratio:2;object-fit:cover;
+  border-radius:5px;margin:0 0 6px;background:#101512;border:1px solid var(--fynx-line,#d9ddd7);box-sizing:border-box;
+}
+main .product-seo-content.pp-compact{
+  width:min(100%,1120px);max-width:100%;box-sizing:border-box;
+  margin-block:clamp(20px,3vw,36px);align-self:center;justify-self:center;
+}
+@media(min-width:900px){
+  main .product-seo-content.pp-compact:not(.pp-open){
+    display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);column-gap:36px;align-content:start;align-items:start;
+  }
+  main .product-seo-content.pp-compact:not(.pp-open)>:is(h2,p,button){grid-column:1}
+  main .product-seo-content.pp-compact:not(.pp-open)>section:has(details){grid-column:2;grid-row:1/5}
+  main .product-seo-content.pp-compact:not(.pp-open)>.pp-guide-toggle{justify-self:start}
+}

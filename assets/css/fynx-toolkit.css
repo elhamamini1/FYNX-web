@@ -28,3 +28,11 @@ section.fxk .fxk-kicker,section.fxk a.fxk-plans{color:#1f4d3a}
 html[data-theme=dark] section.fxk .fxk-kicker,html[data-theme=dark] section.fxk a.fxk-plans{color:#a5d2ba}
 /* [site-qa] run 112: "Compare plans →" was 17px tall on iPhone - 44px touch height, same look. */
 @media (hover:none) and (pointer:coarse){section.fxk a.fxk-plans,.fxk-plans{display:inline-flex;align-items:center;min-height:44px}}
+
+.fxk-card > img.resource-preview{
+ display:block;width:100%;height:auto;aspect-ratio:2;object-fit:cover;
+ margin:0 0 6px;border-radius:5px;background:#0d1112;
+ box-shadow:0 0 0 1px rgba(127,140,133,.22);
+}
+.fxk .fxk-card{min-width:0;overflow-wrap:anywhere}
+.fxk .fxk-card .fxk-meta{margin-top:auto}
