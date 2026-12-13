@@ -541,7 +541,8 @@
           <h2>RESULT</h2>
           <div class="muted">Enter values and tap Calculate</div>
 
-          <div id="resultArea" class="result-placeholder" role="status" aria-live="polite" aria-atomic="true">
+          <div id="conversionStatus" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+          <div id="resultArea" class="result-placeholder">
             Your converted amount will appear here.
           </div>
         </div>
@@ -653,6 +654,7 @@
     const clearBtn = document.getElementById("clearBtn");
     const swapBtn = document.getElementById("swapBtn");
     const resultArea = document.getElementById("resultArea");
+    const conversionStatus = document.getElementById("conversionStatus");
     const rateDirection = document.getElementById("currency-rate-direction");
 
     function formatNumber(value, max = 6) {
@@ -691,6 +693,11 @@
       toCurrency.value = "EUR";
     }
 
+    // Announce the primary outcome, not the editable table and export controls.
+    function announceConversion(message) {
+      conversionStatus.textContent = message;
+    }
+
     function renderResult(amount, from, to, rate, sameCurrency = false) {
       const converted = amount * rate;
       const reverseRate = 1 / rate;
@@ -706,6 +713,7 @@
         <div class="rate-badge"><i class="fas fa-coins"></i> Fast currency conversion ready</div>
         ${sameCurrency ? "" : providerCostHtml(amount, from, to, rate) + quickAmountsHtml(rows, from, to)}
       `;
+      announceConversion(`${formatMoney(amount)} ${from} equals ${formatMoney(converted)} ${to}. ${sameCurrency ? "Same currency; no exchange rate needed." : "Calculated at your manual rate."}`);
       const exportButton = resultArea.querySelector("[data-currency-quick-csv]");
       if (exportButton) exportButton.addEventListener("click", () => {
         if (!resultArea.contains(exportButton)) return;
@@ -793,7 +801,7 @@
         <tbody>${body}</tbody></table></div>
         <p>Same rate both ways (${to} to ${from} uses 1 ÷ your rate). Real providers usually quote a worse rate for the return trip.</p>
         <div class="actions"><button type="button" data-currency-quick-csv>Download Quick amounts (CSV)</button></div>
-        <p>Includes the manual rate and the amounts in this table, not live rates or provider fees. <span data-currency-quick-csv-status></span></p></div>`;
+        <p>Includes the manual rate and the amounts in this table, not live rates or provider fees. <span data-currency-quick-csv-status role="status" aria-atomic="true"></span></p></div>`;
     }
 
     function updateRateDirection() {
@@ -816,6 +824,7 @@
         resultArea.innerHTML = `
           <div class="result-line"><strong>Error:</strong> Enter a valid amount greater than 0.</div>
         `;
+        announceConversion(resultArea.textContent.trim());
         return;
       }
 
@@ -824,6 +833,7 @@
         resultArea.innerHTML = `
           <div class="result-line"><strong>Error:</strong> Select both currencies.</div>
         `;
+        announceConversion(resultArea.textContent.trim());
         return;
       }
 
@@ -836,11 +846,13 @@
       if (!customRateRaw || !Number.isFinite(rate) || rate <= 0) {
         resultArea.className = "result-box";
         resultArea.textContent = "Enter a valid exchange rate greater than 0 from your chosen provider. No rate is supplied automatically.";
+        announceConversion(resultArea.textContent.trim());
         return;
       }
       if (!Number.isFinite(amount * rate) || amount * rate <= 0 || !Number.isFinite(1 / rate) || 1 / rate <= 0) {
         resultArea.className = "result-box";
         resultArea.textContent = "This conversion is outside the calculator’s numeric range. Check the amount and rate.";
+        announceConversion(resultArea.textContent.trim());
         return;
       }
       renderResult(amount, from, to, rate);
@@ -852,6 +864,7 @@
       if (resultArea.className === "result-placeholder" && resultArea.textContent === message) return;
       resultArea.className = "result-placeholder";
       resultArea.textContent = message;
+      announceConversion(message);
     }
 
     function clearForm() {
@@ -862,6 +875,7 @@
       toCurrency.value = "EUR";
       resultArea.className = "result-placeholder";
       resultArea.textContent = "Your converted amount will appear here.";
+      announceConversion("Conversion cleared.");
       updateRateDirection();
     }
 
@@ -886,6 +900,7 @@
       referenceRateInput.value = "";
       resultArea.className = "result-placeholder";
       resultArea.textContent = "Enter the exchange rate for the selected currency pair.";
+      announceConversion(resultArea.textContent);
     }
     for (const field of [amountInput, customRateInput, referenceRateInput]) {
       field.addEventListener("input", invalidateConversion);

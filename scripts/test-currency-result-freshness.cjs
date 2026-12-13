@@ -9,7 +9,8 @@ const scripts = [...page.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].
 const controller = scripts.find(script => script.includes('function calculateConversion()'));
 
 assert.ok(controller, 'test must execute the shipped currency-converter controller');
-assert.match(page, /id="resultArea"[^>]*role="status"[^>]*aria-live="polite"/);
+assert.match(page, /id="conversionStatus"[^>]*role="status"[^>]*aria-live="polite"/);
+assert.doesNotMatch(page, /id="resultArea"[^>]*(role="status"|aria-live=)/);
 
 function setup() {
   const dom = new JSDOM(`<!doctype html><html><body>
@@ -21,7 +22,8 @@ function setup() {
     <button id="calculateBtn">Calculate</button>
     <button id="clearBtn">Clear</button>
     <button id="swapBtn">Swap</button>
-    <div id="resultArea" class="result-placeholder" role="status"></div>
+    <div id="conversionStatus" role="status"></div>
+    <div id="resultArea" class="result-placeholder"></div>
   </body></html>`, { url: 'https://www.fynxfinanceworld.com/tools/currency.html', runScripts: 'outside-only' });
   dom.window.eval(controller);
   const el = id => dom.window.document.getElementById(id);
@@ -206,5 +208,28 @@ test('same-currency or numerically unavailable quick tables have no export',()=>
     change('amount','1');change('customRate','1e307');calculate();assert.equal(button(),null);
     change('toCurrency','USD','change');calculate();assert.equal(button(),null);
     assert.match(el('resultArea').textContent,/Same currency/);
+  } finally {dom.window.close();}
+});
+
+test('announces a concise conversion without repeating table, provider or download copy',()=>{
+  const {dom,el,change,calculate}=setup();
+  try {
+    dom.window.eval(fs.readFileSync(path.join(__dirname,'../assets/js/currency-check.js'),'utf8'));
+    const live=el('conversionStatus'),result=el('resultArea');
+    assert.equal(live.textContent,'');
+    change('amount','100');change('customRate','0.92');change('referenceRate','0.95');calculate();
+    assert.equal(live.textContent,'100.00 USD equals 92.00 EUR. Calculated at your manual rate.');
+    assert.match(result.textContent,/Cost of your rate/);
+    const table=result.querySelector('table'),csv=result.querySelector('[data-currency-quick-csv-status]');
+    assert.ok(table);assert.equal(result.contains(live),false);assert.equal(csv.getAttribute('role'),'status');
+    change('amount','0');
+    assert.equal(live.textContent,'Inputs changed. Calculate again to update the conversion.');
+    calculate();assert.equal(live.textContent,'Error: Enter a valid amount greater than 0.');
+    change('toCurrency','JPY','change');
+    assert.equal(live.textContent,'Enter the exchange rate for the selected currency pair.');
+    change('amount','100');calculate();assert.match(live.textContent,/No rate is supplied automatically/);
+    change('toCurrency','USD','change');calculate();
+    assert.equal(live.textContent,'100.00 USD equals 100.00 USD. Same currency; no exchange rate needed.');
+    el('clearBtn').click();assert.equal(live.textContent,'Conversion cleared.');
   } finally {dom.window.close();}
 });
