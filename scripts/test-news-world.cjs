@@ -256,3 +256,22 @@ test('weather restores only valid saved cities and keeps stored preferences unch
     assert.deepEqual(requests,[false]);
   },[],undefined,state);
 });
+
+test('weather only displays valid humidity and precipitation percentages across forecast views',async()=>{
+  for(const [reading,expected] of [[null,'—'],[undefined,'—'],['50','—'],[NaN,'—'],[Infinity,'—'],[-0.1,'—'],[100.1,'—'],[0,'0%'],[49.6,'50%'],[100,'100%']]){
+    const first={...weatherHour(30),humidity:reading,rain:reading};
+    const second={...weatherHour(90),rain:undefined};
+    await weatherFixture({hours:[first,second]},async(doc)=>{
+      const readings=Array.from(doc.querySelectorAll('.wx-info dd')).map(n=>n.textContent);
+      assert.equal(readings[1],expected);
+      assert.equal(readings[2],expected);
+      assert.equal(doc.querySelector('.wx-hours > div > small:last-child').textContent,expected);
+      assert.equal(doc.querySelector('.wx-days > div > span:last-child').textContent,expected);
+    });
+  }
+  const hours=[{...weatherHour(30),rain:0},{...weatherHour(90),rain:101},{...weatherHour(150),rain:32.7},{...weatherHour(210),rain:-2}];
+  await weatherFixture({hours},async(doc)=>{
+    assert.deepEqual(Array.from(doc.querySelectorAll('.wx-hours > div > small:last-child'),n=>n.textContent),['0%','—','33%','—']);
+    assert.equal(doc.querySelector('.wx-days > div > span:last-child').textContent,'33%');
+  });
+});
