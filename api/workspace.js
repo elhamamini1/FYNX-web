@@ -475,7 +475,7 @@ function overviewView(panel){
  const {limits,usage,profile,requests,keys}=state;
  const included=limits.monthlyCalls;
  const cap=state.effectiveCap??Math.min(profile.requestCap||included,limits.overage&&profile.requestCapExplicit?included*10:included);
- const allowance=limits.unlimited?'Unlimited':included.toLocaleString();
+ const allowance=state.limits.unlimited?'Unlimited':included.toLocaleString();
  const noCap=limits.unlimited&&cap===included;
  const quotaText=noCap?allowance+' monthly requests':Math.max(0,cap-usage.calls).toLocaleString()+' of '+cap.toLocaleString()+' requests left';
  const activeKeys=keys.filter(k=>!k.revokedAt).length;
