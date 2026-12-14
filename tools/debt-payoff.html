@@ -633,6 +633,16 @@
         <ul class="faster-list" id="principalMilestoneList"></ul>
       </section>
 
+      <section class="summary-box" aria-labelledby="payoffCalendarTitle">
+        <h3 id="payoffCalendarTitle">Estimated payoff month</h3>
+        <div class="field">
+          <label for="payoffStartMonth">First payment month (optional)</label>
+          <input id="payoffStartMonth" type="text" maxlength="7" placeholder="YYYY-MM" autocomplete="off" aria-describedby="payoffCalendarHelp" />
+        </div>
+        <p id="payoffCalendarHelp" class="faster-note">Use YYYY-MM, for example 2027-01. Counts that month as payment one and assumes no skipped payments. This month is not included in the CSV or shared link.</p>
+        <p id="payoffCalendarResult" role="status" aria-atomic="true"></p>
+      </section>
+
       <section class="summary-box" aria-labelledby="scheduleExportTitle">
         <h3 id="scheduleExportTitle">Use the payoff schedule in a spreadsheet</h3>
         <p id="scheduleExportHelp">Choose the monthly schedule or year-by-year totals, including any recurring extra payment. Years start with your first modeled payment, not January. Both CSVs exclude the separate one-time payment comparison. Amounts are modeled in USD and rounded to cents; yearly totals use unrounded monthly amounts.</p>
@@ -805,7 +815,44 @@
       ).join("");
     }
 
+    let payoffCalendarPayments = 0;
+
+    function renderPayoffCalendar(){
+      const input = document.getElementById("payoffStartMonth");
+      const out = document.getElementById("payoffCalendarResult");
+      const start = input.value.trim();
+      input.removeAttribute("aria-invalid");
+      if (!start) {
+        out.textContent = "Enter a starting month to see the calendar estimate.";
+        return;
+      }
+      const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(start);
+      if (!match || Number(match[1]) === 0) {
+        input.setAttribute("aria-invalid", "true");
+        out.textContent = "Enter a valid first payment month in YYYY-MM format.";
+        return;
+      }
+      if (!payoffCalendarPayments) {
+        out.textContent = "Calculate a valid payoff schedule to see the calendar estimate.";
+        return;
+      }
+      const offset = Number(match[2]) - 1 + payoffCalendarPayments - 1;
+      const year = Number(match[1]) + Math.floor(offset / 12);
+      if (year > 9999) {
+        out.textContent = "The estimated payoff falls beyond the calendar range.";
+        return;
+      }
+      const date = new Date(Date.UTC(2000, 0, 1));
+      date.setUTCFullYear(year, offset % 12, 1);
+      const label = new Intl.DateTimeFormat("en-US", {
+        year: "numeric", month: "long", timeZone: "UTC"
+      }).format(date);
+      out.textContent = `Estimated final payment: ${label} (payment ${payoffCalendarPayments}).`;
+    }
+
     function resetOutput(){
+      payoffCalendarPayments = 0;
+      renderPayoffCalendar();
       renderPrincipalMilestones();
       renderPayoffYears();
       setScheduleExport();
@@ -1179,6 +1226,8 @@
       setScheduleExport(allRowsFinite ? csvRows : null, allRowsFinite ? payoffYears : []);
       renderPayoffYears(allRowsFinite ? payoffYears : []);
       renderPrincipalMilestones(allRowsFinite && Number.isFinite(totalInterest) ? milestones : []);
+      payoffCalendarPayments = allRowsFinite && Number.isFinite(finalPayment) ? month : 0;
+      renderPayoffCalendar();
       alternateDebtBase = allRowsFinite && Number.isFinite(totalInterest)
         ? {key: scheduleKey(), loan: originalLoan, payment: monthlyPaymentInput, months: month, interest: totalInterest} : null;
       renderAlternateDebtRate();
@@ -1198,6 +1247,8 @@
       input.addEventListener("change", invalidatePayoff);
     });
 
+    const payoffStartInput = document.getElementById("payoffStartMonth");
+    payoffStartInput.addEventListener("input", renderPayoffCalendar);
     const alternateDebtInput = document.getElementById("alternateDebtRate");
     alternateDebtInput.addEventListener("input", renderAlternateDebtRate);
     alternateDebtInput.addEventListener("change", renderAlternateDebtRate);
@@ -1223,6 +1274,7 @@
       document.getElementById("targetMonths").value = "";
       upfrontInput.value = "";
       alternateDebtInput.value = "";
+      payoffStartInput.value = "";
       resetOutput();
     });
 

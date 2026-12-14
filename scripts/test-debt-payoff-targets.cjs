@@ -178,3 +178,43 @@ test("summary shows the last modeled payment, including recurring extra", () => 
   el.resetBtn.events.click();
   assert.doesNotMatch(el.summaryText.textContent, /final scheduled payment/);
 });
+
+test("calendar dates use payment one as the first month and handle a year rollover", () => {
+  const {elements: el, calculate} = debtValidationFixture(html, executeDebt);
+  el.loanAmount.value = "1250";
+  el.interestRate.value = "0";
+  el.monthlyPayment.value = "100";
+  el.payoffStartMonth.value = "2026-12";
+  calculate();
+  assert.equal(el.payoffCalendarResult.textContent, "Estimated final payment: December 2027 (payment 13).");
+  el.payoffStartMonth.value = "2027-01";
+  el.payoffStartMonth.events.input();
+  assert.equal(el.payoffCalendarResult.textContent, "Estimated final payment: January 2028 (payment 13).");
+  assert.equal(el.scheduleExportBtn.disabled, false);
+  el.loanAmount.value = "100";
+  calculate();
+  assert.equal(el.payoffCalendarResult.textContent, "Estimated final payment: January 2027 (payment 1).");
+});
+
+test("invalid dates, stale or invalid schedules, date overflow, and reset never show an old month", () => {
+  const {elements: el, calculate} = debtValidationFixture(html, executeDebt);
+  for (const input of ["2027-13", "2027-00", "0000-01", "12/2027", "2027-1"]) {
+    el.payoffStartMonth.value = input;
+    el.payoffStartMonth.events.input();
+    assert.match(el.payoffCalendarResult.textContent, /Enter a valid first payment month/);
+  }
+  el.payoffStartMonth.value = "9999-12";
+  el.payoffStartMonth.events.input();
+  assert.match(el.payoffCalendarResult.textContent, /beyond the calendar range/);
+  el.payoffStartMonth.value = "2026-12";
+  el.payoffStartMonth.events.input();
+  assert.match(el.payoffCalendarResult.textContent, /Estimated final payment/);
+  el.monthlyPayment.value = "1";
+  el.monthlyPayment.events.input();
+  assert.match(el.payoffCalendarResult.textContent, /Calculate a valid payoff schedule/);
+  calculate();
+  assert.match(el.payoffCalendarResult.textContent, /Calculate a valid payoff schedule/);
+  el.resetBtn.events.click();
+  assert.equal(el.payoffStartMonth.value, "");
+  assert.match(el.payoffCalendarResult.textContent, /Enter a starting month/);
+});
