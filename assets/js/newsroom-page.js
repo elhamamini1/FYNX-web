@@ -45,6 +45,14 @@
   }
   const coverage = window.FynxCoverage;
   let archive;
+  function preferredHeadlineLanguage() {
+    const language=String(window.FynxTranslate?.language || document.documentElement.lang || 'en').split('-')[0].toLowerCase();
+    return !config.section && ['es','fr'].includes(language) ? language : '';
+  }
+  function preferLanguage(list, language) {
+    if (!language) return list;
+    return [...list.filter(item=>item.language===language),...list.filter(item=>item.language!==language)];
+  }
   let windowHours = 24, windowEdition = null, widenNote = '';
   function normalized(items, hours = windowHours, ed = windowEdition || activeEdition) {
     const seen = new Set();
@@ -220,6 +228,7 @@
   }
   async function refresh(force) {
     const requestedEdition = edition();
+    const headlineLanguage=preferredHeadlineLanguage();
     const run = ++requestNumber;
     const changedEdition = requestedEdition !== activeEdition;
     activeEdition = requestedEdition;
@@ -249,7 +258,7 @@
     let starter;
     if (!priorRows.length && source) coverage.starter?.(config.id,requestedEdition,!!config.opinion).then(saved=>{
       if (!saved || run!==requestNumber || requestedEdition!==edition() || rows.length)return;
-      starter=saved;lastResult=saved;rows=saved.items;render();setStatus(saved);
+      starter=saved;lastResult=saved;rows=preferLanguage(saved.items,headlineLanguage);render();setStatus(saved);
     });
     let result;
     try {
@@ -305,17 +314,30 @@
     rows = config.section && coverage ? coverage.unique(result.items) : normalized(result.items);
     if (source) {
       const primary=coverage.unique(rows);
-      let combined=primary;
-      if (primary.length && primary.length<10 && !priorRows.length) {render();setStatus(result);}
-      try { combined=await source.fill(primary,10); } catch { /* Retain the named desk and its retry action. */ }
-      if(run!==requestNumber || source!==archive)return;
+      let combined=preferLanguage(primary,headlineLanguage);
+      if (primary.length && primary.length<10 && !priorRows.length) {
+        rows=combined;render();setStatus(result);
+      }
+      if (headlineLanguage && combined.slice(0,10).filter(item=>item.language===headlineLanguage).length < 10) {
+        // Use recent reporting in the chosen language even when the primary
+        // desk already has enough English to fill the first page.
+        try {
+          const local=await source.recentInLanguage?.() || [];
+          if(run!==requestNumber || source!==archive || requestedEdition!==edition())return;
+          const primaryLocal=primary.filter(item=>item.language===headlineLanguage);
+          const fallback=primary.filter(item=>item.language!==headlineLanguage);
+          combined=coverage.unique([...primaryLocal,...local,...fallback]);
+        } catch { /* An unavailable archive does not hide the primary desk. */ }
+      }
+      try { combined=await source.fill(combined,10); } catch { /* Retain the named desk and its retry action. */ }
+      if(run!==requestNumber || source!==archive || requestedEdition!==edition())return;
       rows=combined;
       if (rows.length && result.status==='unavailable') {
         const supplemental=await source.first().catch(()=>null);
         if(run!==requestNumber || source!==archive)return;
         if(supplemental)result={...supplemental,partial:true,message:'Primary feed unavailable. Showing section archive coverage.'};
       }
-      if (rows.length>primary.length) widenNote='Includes additional reporting from the section archive.';
+      if (rows.some(item=>!primary.includes(item))) widenNote='Includes additional reporting from the section archive.';
     }
     // Never leave the desk empty: widen to the past week, then use the Global edition's desk.
     if (!rows.length) { const week = normalized(result.items, 168); if (week.length) { rows = week; windowHours = 168; widenNote = 'No reports in the past 24 hours for this edition — showing the latest from the past 7 days.'; } }

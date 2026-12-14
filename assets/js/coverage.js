@@ -133,6 +133,15 @@
     return {
       get more(){return remaining;},
       first,
+      async recentInLanguage(){
+        // A bounded preview of this desk, without consuming the existing Load More archive.
+        if (!['es','fr'].includes(lang)) return [];
+        const result=await reports({desk,edition,lang,opinion},false);
+        const cutoff=Date.now()-7*86400000;
+        return result.items.filter(row=>row.language===lang && Date.parse(row.publishedAt)>=cutoff)
+          .sort((a,b)=>Date.parse(b.publishedAt)-Date.parse(a.publishedAt))
+          .slice(0,60).map(row=>result.status==='cached'?{...row,stale:true}:row);
+      },
       async fill(list,count){
         const items=unique(list);
         if(!remaining||items.length>=count)return items;
