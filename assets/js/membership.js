@@ -79,10 +79,13 @@
   const recent=(at,age,now)=>Number.isFinite(at)&&at<=now+300000&&now-at<=age;
   const slugOK=slug=>typeof slug==='string'&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)&&slug.length<=250;
   const normalize=s=>String(s||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  const ignored=new Set(('about above after ahead against amid among april august before below could december first friday from have into july june just last latest monday more news november october over september share shares should stock stocks sunday than that their this thursday today tuesday wednesday what when where which will with year your '+
+    'price prices under would while market markets report world global higher lower these those gains falls calls says week').split(' '));
+  const keywords=title=>new Set(normalize(title).split(' ').filter(w=>w.length>=4&&!ignored.has(w)));
+  const shared=(title,words)=>[...keywords(title)].filter(w=>words.has(w)).length;
   function matchResearch(index,article,now=Date.now()){
     const title=normalize(article.title),phrase=' '+title+' ',symbols=new Set(),links=[],exact=[];
-    const ignored=new Set('shares stocks stock price after before under amid about could would while their today latest first market markets report world higher lower these those what where which against gains falls ahead news'.split(' '));
-    const words=new Set(title.split(' ').filter(w=>w.length>=4&&!ignored.has(w)));
+    const words=keywords(title);
     const ambiguous=new Set(['apple','meta','target','shell','block','visa','gap','ford','next','uber','coin','zoom']);
     const day=86400000;
     const rows=index.stories.filter(row=>slugOK(row?.slug)&&typeof row.title==='string'&&recent(row.at,14*day,now));
@@ -91,7 +94,7 @@
       const same=row.hashes?.includes(article.id)||row.ids?.includes(article.id)||
         (row.ids?.includes(article.id.slice(0,16))&&headline===title);
       if(same){exact.push(row);continue;}
-      const overlap=[...new Set(headline.split(' '))].filter(w=>words.has(w)).length;
+      const overlap=shared(headline,words);
       let named=false;
       for(const [company,ticker] of row.companies||[]){
         const name=normalize(company);
@@ -109,6 +112,7 @@
     for(const [pattern,benchmarks] of [
       [/\b(?:asia|asian) (?:stocks|shares|markets|equities)\b/,['^N225','^HSI','^KS11']],
       [/\b(?:central banks?|treasury yields?|federal reserve|fomc)\b/,['^TNX','DX-Y.NYB']],
+      [/\b(?:the dollar|u s dollar|us dollar|dollar index|greenback|dxy)\b/,['DX-Y.NYB']],
       [/\b(?:oil|crude|brent|opec)\b/,['BZ=F','CL=F']],
       [/\b(?:bitcoin|btc)\b/,['BTC-USD']],[/\b(?:ethereum|ether)\b/,['ETH-USD']],
       [/\b(?:gold prices?|gold futures?)\b/,['GC=F']],
@@ -131,8 +135,16 @@
   function perspective(data,index,article){
     const area=node('section',null,'member-context'),seen=new Set();
     const date=t=>new Date(t).toLocaleString([],{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
-    const links=[...(index?.links||[]),...(data.links||[])].filter(r=>slugOK(r?.slug)&&r.title&&recent(r.at,14*86400000,Date.now()))
-      .sort((a,b)=>b.score-a.score||b.at-a.at).filter(r=>!seen.has(r.slug)&&seen.add(r.slug)).slice(0,4);
+    // A wire headline can be filed under different slugs. Prefer the
+    // highest-ranked edition and avoid matching generic market phrases.
+    const words=keywords(article.title),headlines=new Set();
+    const supplemental=(data.links||[]).filter(r=>r?.score===1000||shared(r?.title,words)>=2);
+    const links=[...(index?.links||[]),...supplemental].filter(r=>slugOK(r?.slug)&&r.title&&recent(r.at,14*86400000,Date.now()))
+      .sort((a,b)=>b.score-a.score||b.at-a.at).filter(r=>{
+        const key=normalize(r.title);
+        if(!key||seen.has(r.slug)||headlines.has(key))return false;
+        seen.add(r.slug);headlines.add(key);return true;
+      }).slice(0,4);
     const relevant=index?.markets?.length;
     const markets=relevant?index.markets:(data.markets||[]).filter(q=>recent(q.time,5*86400000,Date.now())&&Number.isFinite(q.day)&&Number.isFinite(q.month)&&q.name&&q.source);
     if(markets.length){

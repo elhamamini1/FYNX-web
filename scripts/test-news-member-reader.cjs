@@ -76,3 +76,24 @@ test('a short story identifier requires the same title, and research requires se
   assert.equal(q('[data-reader-loaded]').hidden,true);
   assert.equal(area.textContent,'');
 });
+
+test('related reports collapse duplicate headlines and ignore generic market wording',async t=>{
+  const at=Date.now();
+  const index={stories:[
+    {at,title:'Dollar and currencies rally',slug:'first'},
+    {at:at-5000,title:'Dollar and currencies rally!',slug:'second'},
+    {at,title:'Global stocks move into new territory',slug:'off-topic'}
+  ],quotes:[]};
+  const {w,q,change}=page(t,'/news/article?id='+article.id,index);
+  w.FYNXPlan.server=async()=>({links:[
+    {at,score:2,slug:'alternate',title:'Dollar and currencies rally'},
+    {at,score:2,slug:'unrelated',title:'Global calls for reform'}
+  ]});
+  w.FynxMembership.reader({...article,title:'Global calls to move currencies into the dollar'},()=>{});
+  await tick();
+  change(member);
+  await tick();
+  const links=q('[data-reader-research]').querySelectorAll('a');
+  assert.equal(links.length,1);
+  assert.equal(links[0].pathname,'/intelligence/first/');
+});
