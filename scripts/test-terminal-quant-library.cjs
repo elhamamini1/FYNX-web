@@ -178,3 +178,27 @@ test('compact run CSV keeps unavailable ratios blank and true zero numeric', asy
   assert.match(csv, /,"All available",0,30,252,/);
   assert.match(csv, /,0,0,0,,,0,0$/);
 });
+
+test('cost review matches an actual rerun for the same fixed trades, full and holdout', async () => {
+  const {backtestCostReview} = await import('../assets/js/terminal/quant-library.js');
+  for (const [id, [defaults]] of Object.entries(models)) {
+    const syms = symbolsFor(id, defaults);
+    const series = practice(syms.length, id === 'crypto_trend');
+    const opts = {years:5, holdout:40, ann:id === 'crypto_trend' ? 365 : 252};
+    const run = simulate(id, series, {...opts, bps:12});
+    for (const bps of [0, 12, 37.5, 500]) {
+      let expected;
+      try { expected = simulate(id, series, {...opts, bps}); }
+      catch (error) {
+        assert.match(error.message, /exhausted capital/);
+        // The comparison represents only the primary series, not the secondary intraday leg.
+        if (id !== 'overnight_vs_intraday') assert.deepEqual(backtestCostReview(run,bps), {unavailable:true});
+        continue;
+      }
+      assert.deepEqual(backtestCostReview(run,bps), {full:expected.full.total, holdout:expected.test.total}, id);
+    }
+    assert.deepEqual(backtestCostReview(run,12), {full:run.full.total, holdout:run.test.total});
+  }
+  for (const value of [-1, 501, NaN, Infinity]) assert.equal(backtestCostReview({},value),null);
+  assert.deepEqual(backtestCostReview({rows:[{gross:-.98,turn:1}],cut:0},500),{unavailable:true});
+});
