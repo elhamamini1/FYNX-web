@@ -125,9 +125,12 @@
     let lastW = 0; addEventListener('resize', () => { const w = chartWidth(); if (Math.abs(w - lastW) > 40 && !$('[data-mm-body]').hidden) { lastW = w; render(); } });
     const mSel = $('[data-mm-market]'), sSel = $('[data-mm-set]'); mSel.value = state.market;
     const save = () => { try { localStorage.setItem('fynx.marketMemory.v1', JSON.stringify({market: state.market, set: state.set, horizon: state.horizon})); } catch {} if (variant === 'site') { const u = new URL(location.href); u.searchParams.set('market', state.market); u.searchParams.set('event', state.set); history.replaceState(null, '', u); } };
-    let seq = 0;
+    let seq = 0, displayedMarket;
+    const body = $('[data-mm-body]');
     async function render() {
       const my = ++seq;
+      // Never show the previous Terminal market's history under a new market selection.
+      if (variant === 'terminal' && displayedMarket !== state.market) body.hidden = true;
       $('[data-mm-status]').textContent = `Loading ${name(state.market)} history…`; $('[data-mm-status]').hidden = false;
       let bars, ev;
       try { [bars, ev] = await Promise.all([getJSON(`bars/${state.market}-D1.json`), state.events ? Promise.resolve(state.events) : getJSON('events.json')]); }
@@ -150,7 +153,8 @@
       lastW = chartWidth();
       const r = C.study(bars.bars, set.events);
       if (r.status !== 'ok') { $('[data-mm-status]').textContent = 'Not enough price history for this market.'; return; }
-      $('[data-mm-status]').hidden = true; $('[data-mm-body]').hidden = false;
+      displayedMarket = state.market;
+      $('[data-mm-status]').hidden = true; body.hidden = false;
       const hz = r.horizons, cur = hz.find(h => h.id === state.horizon && h.status !== 'needs-intraday') || hz.find(h => h.id === '1d');
       state.horizon = cur.id;
       $('[data-mm-sentence]').textContent = C.sentence(cur, name(state.market), set.noun);
