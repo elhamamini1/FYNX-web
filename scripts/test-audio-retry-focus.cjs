@@ -7,8 +7,8 @@ const episode = (id, title, day) => ({
 });
 const fixture = {items:[
  {show:'Sample Markets',publisher:'Fixture publisher',id:'sample',
-  episodes:Array.from({length:11},(_,i)=>episode(i,'Market episode '+(i+1),12-i))},
- {show:'Other Week',publisher:'Économie Actuelle',id:'other',episodes:[{...episode('other','Café & mercados',1), description:'السُّوق'}]}
+  episodes:Array.from({length:11},(_,i)=>({...episode(i,'Market episode '+(i+1),12-i),duration:[900,901,1800,1801,0][i%5]}))},
+ {show:'Other Week',publisher:'Économie Actuelle',id:'other',episodes:[{...episode('other','Café & mercados',1), duration:900, description:'السُّوق'}]}
 ]};
 const bootstrap = `<script>
  const directory=${JSON.stringify(fixture)};
@@ -65,6 +65,25 @@ try{for(const [width,mode] of [[1365,'success'],[390,'throws-retry'],[320,'focus
   await search.fill('');await show.selectOption({label:'All shows'});
   await p.getByRole('button',{name:'Load more episodes'}).press('Enter');a.match(await p.getByRole('status').innerText(),/12 of 12 episodes/);
   a.equal(await p.evaluate(()=>document.querySelectorAll('[data-episodes] article').length),12);
+  const length=p.getByRole('combobox',{name:'Filter by episode length'});
+  const episodes=p.locator('[data-episodes] article');
+  const titles=()=>episodes.locator('h2').allTextContents();
+  await length.selectOption('short');
+  a.deepEqual(await titles(),['Market episode 1','Market episode 6','Market episode 11','Café & mercados']);
+  a.equal(await p.getByRole('button',{name:'Load more episodes'}).isVisible(),false);
+  await length.selectOption('medium');
+  a.deepEqual(await titles(),['Market episode 2','Market episode 3','Market episode 7','Market episode 8']);
+  await length.selectOption('long');
+  a.deepEqual(await titles(),['Market episode 4','Market episode 9']);
+  await show.selectOption('other'); await search.fill('CAFE');
+  a.match(await p.getByRole('status').innerText(),/No matches/);
+  await length.selectOption('short'); a.deepEqual(await titles(),['Café & mercados']);
+  await show.selectOption('sample'); await search.fill('episode 5');
+  a.match(await p.getByRole('status').innerText(),/No matches/);
+  await length.selectOption(''); a.deepEqual(await titles(),['Market episode 5']);
+  a.equal(await length.evaluate(e=>e.getBoundingClientRect().right<=innerWidth+1),true);
+  a.equal(await p.evaluate(()=>retryLoads),mode==='throws-retry'?3:2);
+
  a.deepEqual(errors,[]);
  console.log(width,mode,'passed');
  }finally{await c.close();}
