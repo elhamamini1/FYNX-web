@@ -62,6 +62,15 @@ export function backtestChartView(result, holdoutOnly) {
   };
 }
 
+// Match the run's drawdown statistic: start at one unit and update each series' own peak.
+export function backtestDrawdownCurve(curve) {
+  let peak = 1;
+  return curve.map(value => {
+    peak = Math.max(peak, value);
+    return value / peak - 1;
+  });
+}
+
 // Reprice the same completed market run, without changing any fills or weights.
 export function backtestCostReview(result, bps) {
   if (!Number.isFinite(bps) || bps < 0 || bps > 500) return null;
@@ -546,7 +555,8 @@ export async function mount(T, PG, root, arg) {
           const m = el('div', 'ql-kicker', name); m.append(el('strong', '', value)); metrics.append(m);
         }
         const chart = el('div', 'ql-chart');
-        const chartWindow = select('Growth chart range', {full:'Full run', holdout:'Holdout only'}, 'full');
+        const chartWindow = select('Chart date range', {full:'Full run', holdout:'Holdout only'}, 'full');
+        const chartMetric = select('Chart metric', {growth:'Growth', drawdown:'Drawdown from peak'}, 'growth');
         const chartNote = note('');
         chartNote.setAttribute('aria-live','polite');
         const base = ['betting_against_beta','dual_momentum'].includes(id) || syms.length === 1 ? syms[0] : 'equal-weight universe';
@@ -554,15 +564,24 @@ export async function mount(T, PG, root, arg) {
           if (!active()) return;
           const heldOut = chartWindow.value === 'holdout';
           const view = backtestChartView(result, heldOut);
-          chartNote.textContent = (heldOut
-            ? 'Holdout ' + view.dates[0] + ' to ' + view.dates.at(-1) + '. Both lines start from 1 unit before the first holdout return.'
-            : 'Growth of 1 unit. Shading marks the holdout.') + ' Benchmark uses ' + base + ' without fees. Table and CSV are unchanged.';
-          T.QuantResearch.ui.lineChart(chart, {series: [{v:view.strategy, name:'Net', color:'#ffb000'},
-            {v:view.benchmark, name:'Benchmark', color:'#72a2f9'}], xs:view.dates, shade:view.shade,
-            yfmt:v => num(v) + '×', aria:heldOut ? 'Holdout net growth compared with benchmark' : 'Net growth compared with benchmark'});
+          const drawdown = chartMetric.value === 'drawdown';
+          chartNote.textContent = (drawdown
+            ? 'Each line shows the percentage below its own peak. ' + (heldOut
+              ? 'Peaks reset to 1 unit before ' + view.dates[0] + ' (the first holdout return).'
+              : 'Peaks start at 1 unit. Shading marks the holdout.')
+            : heldOut
+              ? 'Holdout ' + view.dates[0] + ' to ' + view.dates.at(-1) + '. Both lines start from 1 unit before the first holdout return.'
+              : 'Growth of 1 unit. Shading marks the holdout.') + ' Benchmark uses ' + base + ' without fees. Table and CSV are unchanged.';
+          const transform = drawdown ? backtestDrawdownCurve : values => values;
+          T.QuantResearch.ui.lineChart(chart, {series: [{v:transform(view.strategy), name:'Net', color:'#ffb000'},
+            {v:transform(view.benchmark), name:'Benchmark', color:'#72a2f9'}], xs:view.dates, shade:view.shade,
+            yfmt:drawdown ? pct : v => num(v) + '×', aria:drawdown
+              ? (heldOut ? 'Holdout drawdown compared with benchmark' : 'Full run drawdown compared with benchmark')
+              : (heldOut ? 'Holdout net growth compared with benchmark' : 'Net growth compared with benchmark')});
         }
         chartWindow.addEventListener('change', paintChart);
-        report.append(metrics, row(field('Growth chart range', chartWindow)), chart, chartNote);
+        chartMetric.addEventListener('change', paintChart);
+        report.append(metrics, row(field('Chart metric', chartMetric), field('Chart date range', chartWindow)), chart, chartNote);
         const scroll = el('div', 'ql-scroll'), table = el('table');
         scroll.tabIndex = 0;
         const tr = table.insertRow();
