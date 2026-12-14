@@ -10,8 +10,9 @@ const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].
 const controller = scripts.find(code => code.includes('function calculate(){') && code.includes('const el = {'));
 assert.ok(controller, 'tests must execute the production Risk/Reward controller');
 
-function boot() {
+function boot({ capture = async () => { throw new Error('not exercised'); } } = {}) {
   const nodes = new Map();
+  const downloads = [];
   const document = {
     getElementById(id) {
       if (!nodes.has(id)) {
@@ -30,6 +31,10 @@ function boot() {
       }
       return nodes.get(id);
     },
+    createElement(tag) {
+      assert.equal(tag, 'a');
+      return { click() { downloads.push({ filename: this.download, href: this.href }); } };
+    },
     activeElement: { blur() {} }
   };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../assets/js/calculator-decimal-input.js'), 'utf8') + '\n' + controller, {
@@ -38,12 +43,12 @@ function boot() {
     navigator: {},
     setTimeout: () => 0,
     clearTimeout: () => {},
-    html2canvas: async () => { throw new Error('not exercised'); }
+    html2canvas: capture
   }, { timeout: 1000 });
   function fire(id, eventName, event = {}) {
     const listeners = document.getElementById(id).listeners[eventName] || [];
     assert.ok(listeners.length, id + ' must listen for ' + eventName);
-    listeners.forEach(handler => handler({
+    return listeners.map(handler => handler({
       key: 'Enter',
       preventDefault() {},
       target: document.getElementById(id),
@@ -57,7 +62,7 @@ function boot() {
     el('tp').value = target;
     fire('calcBtn', 'click');
   }
-  return { document, el, fire, calculate };
+  return { document, el, fire, calculate, downloads };
 }
 
 test('initial result is empty and does not show stale share controls', () => {
@@ -277,4 +282,65 @@ test('losing streak reports no qualifying run when even one loss is below 50%', 
   calculate();
   assert.equal(el('streakOut').textContent, '1 in a row');
   assert.match(el('streakNote').textContent, /at least 1 losses/);
+});
+
+test('PNG download uses the current result and preserves the failure message', async () => {
+  const png = 'data:image/png;base64,AA';
+  const valid = boot({ capture: async () => ({ toDataURL: type => {
+    assert.equal(type, 'image/png');
+    return png;
+  } }) });
+  valid.calculate();
+  await Promise.all(valid.fire('downloadBtn', 'click'));
+  assert.deepEqual(valid.downloads, [{ filename: 'fynx-risk-reward.png', href: png }]);
+  const failed = boot({ capture: async () => { throw new Error('capture failed'); } });
+  failed.calculate();
+  await Promise.all(failed.fire('downloadBtn', 'click'));
+  assert.equal(failed.downloads.length, 0);
+  assert.equal(failed.el('toast').textContent, 'Download failed');
+});
+
+test('PNG download never starts without a valid displayed result', async () => {
+  let captures = 0;
+  const app = boot({ capture: async () => { captures++; return { toDataURL: () => 'data:image/png;base64,AA' }; } });
+  await Promise.all(app.fire('downloadBtn', 'click'));
+  app.calculate('100', '98', '90');
+  await Promise.all(app.fire('downloadBtn', 'click'));
+  assert.equal(captures, 0);
+  assert.equal(app.downloads.length, 0);
+});
+
+for (const [name, change] of [
+  ['price edit', app => { app.el('tp').value = '108'; app.fire('tp', 'input'); }],
+  ['win-rate edit', app => { app.el('winRate').value = '40'; app.fire('winRate', 'change'); }],
+  ['new result', app => app.calculate('100', '98', '108')],
+  ['same-value recalculation', app => app.calculate()],
+  ['Clear', app => app.fire('clearBtn', 'click')],
+  ['invalid calculation', app => app.calculate('100', '98', '90')],
+  ['programmatic input change', app => { app.el('tp').value = '108'; }]
+]) {
+  test('pending PNG capture is discarded after ' + name, async () => {
+    let resolve;
+    const app = boot({ capture: () => new Promise(done => { resolve = done; }) });
+    app.calculate();
+    const pending = Promise.all(app.fire('downloadBtn', 'click'));
+    change(app);
+    resolve({ toDataURL: () => 'data:image/png;base64,AA' });
+    await pending;
+    assert.equal(app.downloads.length, 0);
+    assert.equal(app.el('toast').textContent, '');
+  });
+}
+
+test('obsolete capture failure does not report a failure on the new result', async () => {
+  let reject;
+  const app = boot({ capture: () => new Promise((_, fail) => { reject = fail; }) });
+  app.calculate();
+  const pending = Promise.all(app.fire('downloadBtn', 'click'));
+  app.calculate('100', '98', '108');
+  reject(new Error('old capture failed'));
+  await pending;
+  assert.equal(app.downloads.length, 0);
+  assert.equal(app.el('toast').textContent, '');
+  assert.equal(app.el('rrOut').textContent, '4.00');
 });

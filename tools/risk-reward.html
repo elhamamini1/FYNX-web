@@ -1012,17 +1012,23 @@
     }
 
     async function downloadPNG(){
+      const result = evaluatedValues;
+      const isCurrent = () => result !== null && result === evaluatedValues &&
+        el.resultsBox.style.display !== "none" &&
+        tradeInputs.every((field, i) => field.value === result[i]);
+      if (!isCurrent()) return;
       try{
         const canvas = await html2canvas(el.resultsCard, {
           backgroundColor: null,
           scale: 2
         });
+        if (!isCurrent()) return;
         const a = document.createElement("a");
         a.download = "fynx-risk-reward.png";
         a.href = canvas.toDataURL("image/png");
         a.click();
       } catch {
-        showToast("Download failed");
+        if (isCurrent()) showToast("Download failed");
       }
     }
 
