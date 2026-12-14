@@ -11,7 +11,7 @@ window.FynxMarketsDesk=function(uid){
       <div class="plus-heading"><div><small>Plus / Markets</small><h1>Market monitor</h1></div>
         <nav aria-label="Market tools"><a href="/intelligence/">Intelligence</a><a href="/pro?tool=portfolio#workbench">Stress test</a><a href="/pro?tool=watchlist#workbench">Research notes</a></nav>
       </div>
-      <div class="plus-line"><span class="notice" role="status"></span><button class="refresh"><span aria-hidden="true">↻</span> Refresh</button></div>
+      <div class="plus-line"><span class="notice" role="status"></span><button class="refresh" type="button"><span aria-hidden="true">↻</span> Refresh</button></div>
       <div class="plus-board">
         <section><div class="plus-line"><h2>Watchlist</h2>
           <select aria-label="Sort watchlist"><option value="pins">Pinned first</option><option value="gain">Top gainers</option><option value="loss">Top losers</option></select></div>
@@ -125,8 +125,11 @@ window.FynxMarketsDesk=function(uid){
     };
     inspect(index,false);
   }
+  const refreshButton=$('.refresh');
   async function refresh(){
-    $('.refresh').disabled=true;$('.notice').textContent='Checking sources…';
+    // A natively disabled button loses focus. Keep it reachable and guard activation.
+    if(refreshButton.getAttribute('aria-disabled')==='true')return;
+    refreshButton.setAttribute('aria-disabled','true');$('.notice').textContent='Checking sources…';
     try{
       const results=await Promise.allSettled([api.loadQuotes({force:true}),api.loadHistory({force:true})]);
       snapshot=results[0].value;history=results[1].value;
@@ -134,11 +137,11 @@ window.FynxMarketsDesk=function(uid){
         snapshot?.message||'No verified prices available. Refresh to try again.':
         'Indicative quotes · '+new Date(snapshot.fetchedAt).toLocaleTimeString()+' · Crypto 24h, others vs. previous session';
       quotes();chart();
-    }finally{$('.refresh').disabled=false;}
+    }finally{refreshButton.removeAttribute('aria-disabled');}
   }
   let size=0;
   new ResizeObserver(([entry])=>{
     if(size!==entry.contentRect.width){size=entry.contentRect.width;if(history)chart();}
   }).observe($('.plus-chart'));
-  $('select').onchange=quotes;$('.refresh').onclick=refresh;refresh();
+  $('select').onchange=quotes;refreshButton.onclick=refresh;refresh();
 };
