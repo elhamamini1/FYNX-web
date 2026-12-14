@@ -89,17 +89,17 @@ test('HTML-escaped publisher punctuation and source URL remain safe in visible a
   const html = R.articlePage(article, {assets: '', bySlug: new Map(), metadata});
   assert.ok(html.includes('Original reporting by ' + R.esc(publisher)));
   assert.ok(html.includes('data-story-photo="' + R.esc(sourceUrl) + '"'));
-  assert.ok(html.includes('href="' + R.esc(sourceUrl) + '" target="_blank" rel="noopener noreferrer"'));
+  assert.ok(!html.includes('href="' + R.esc(sourceUrl) + '"'));
 });
 
-test('article pages credit sources and let readers verify original reporting', {skip: !fs.existsSync(path.join(OUT, 'data/articles.json'))}, () => {
+test('article pages credit sources and keep reading on FYNX', {skip: !fs.existsSync(path.join(OUT, 'data/articles.json'))}, () => {
   const R = require('../../scripts/intelligence/render.cjs');
   const {articles} = JSON.parse(fs.readFileSync(path.join(OUT, 'data/articles.json'), 'utf8'));
   const list = articles.slice(0, 12), ctx = {assets: '', bySlug: new Map(list.map(r => [r.slug, r])), metadata: R.seoMetadata(list), generatedAt: new Date().toISOString()};
   for (const a of list) {
     const html = R.articlePage(a, ctx);
     assert.doesNotMatch(html, /Read original source/);
-    for (const s of a.sources) { assert.ok(html.includes('Original reporting by ' + R.esc(s.publisher)), 'credited ' + s.publisher); assert.ok(html.includes('href="' + R.esc(require('../../scripts/intelligence/publication.cjs').safeSource(s.url)) + '" target="_blank" rel="noopener noreferrer"'), 'safe original source link ' + s.url); }
+    for (const s of a.sources) { assert.ok(html.includes('Original reporting by ' + R.esc(s.publisher)), 'credited ' + s.publisher); assert.ok(!html.includes('href="' + R.esc(s.url) + '"'), 'keeps source credit on site'); assert.ok(html.includes(R.esc(s.title))); }
     assert.match(html, /href="#sources"/);
   }
 });

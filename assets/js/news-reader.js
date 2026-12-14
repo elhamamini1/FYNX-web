@@ -53,7 +53,7 @@
     clearExpiredImages();
     if(!current||retained(current))return;
     current=null;pendingUpdate=null;
-    for(const name of ['summary','points','context','questions','numbers','terms','sources','related','image'])$('[data-reader-'+name+']')?.replaceChildren();
+    for(const name of ['summary','points','context','questions','numbers','terms','sources','related','image','research'])$('[data-reader-'+name+']')?.replaceChildren();
     fail('This story’s source material has expired. Check for updates or open current reporting.');
   }
   function status(message) { $('[data-reader-status]').textContent=message; }
@@ -110,15 +110,17 @@
   }
   function section(name, visible) { $('[data-reader-'+name+'-section]').hidden=!visible;const link=$('[data-reader-'+name+'-link]');if(link)link.hidden=!visible; }
   function metadata(article) {
-    const host=$('[data-reader-meta]'), publisher=node('span',text(article.source,150));
+    const host=$('[data-reader-meta]'), publisher=node('details');
+    publisher.className='reader-credit';
+    publisher.append(node('summary','Reporting credit'),node('span',text(article.source,150)));
     const publication=node('time','Published '+time(article.publishedAt));publication.dateTime=article.publishedAt;
-    host.replaceChildren(publisher,publication,node('span',labelEdition(originalEdition)+' edition'),node('span',currentStory(article)?'Current coverage':'Past coverage'));
-    const deck=article.coverageLevel==='headline-only'?'The headline is available. FYNX has not obtained enough source text to summarize the full report.':article.coverageLevel==='publisher-excerpt'?'A concise brief from the publisher’s available excerpt, with additional source-backed detail when available.':'A concise brief from accessible source text, with additional source-backed detail when available.';
-    $('[data-reader-deck]').textContent=deck;
+    host.replaceChildren(publication,node('span',labelEdition(originalEdition)+' edition'),node('span',currentStory(article)?'Current coverage':'Past coverage'),publisher);
+    const deck=$('[data-reader-deck]');
+    deck.textContent=article.coverageLevel==='headline-only'?'Headline only · A full report is unavailable.':article.coverageLevel==='publisher-excerpt'?'Brief based on the available excerpt.':'Brief based on accessible reporting.';
     const check=$('[data-reader-check]');check.replaceChildren();
     const detail=[['Publisher',text(article.source,150)],['Material available',coverageLabels[article.coverageLevel]],['Published',time(article.publishedAt)],['Brief prepared',time(article.preparedAt)],['Coverage',currentStory(article)?'Within the current news window':'Outside the current news window']];
     for(const [term,value] of detail){if(!value)continue;const row=node('div');row.append(node('dt',term),node('dd',value));check.append(row);}
-    $('[data-reader-check-note]').textContent=article.coverageLevel==='headline-only'?'This page does not imply that FYNX read the complete article. The source link below is available for the full reporting.':'Check the original report for its full wording, qualifications and later corrections. A FYNX brief is not independent verification of every source claim.';
+    $('[data-reader-check-note]').textContent=article.coverageLevel==='headline-only'?'Only the headline and publication details were available. Related coverage is shown separately.':'FYNX distinguishes the reported facts from market observations and analysis.';
   }
   // Version 2 supplies the exact image selected by the shared newsroom. Legacy
   // media still requires its article-bound rights metadata; neither path scrapes.
@@ -143,7 +145,7 @@
     if([image.width,image.height].some(value=>value!=null&&(!Number.isInteger(value)||value<1||value>10000)))return null;
     const kind=image.kind||'source',caption=text(image.caption,600),sourcePage=safeURL(image.sourcePage);
     if(!['source','article','context'].includes(kind)||(kind==='context'&&(!caption||typeof image.caption!=='string'||image.caption.length>600||!sourcePage)))return null;
-    return {url,source,licenseURL,license,credit,expires,kind,caption,sourcePage,alt:text(image.alt,300)||(kind==='context'?'Context photograph: '+caption:'Article image for '+text(article.title,500))};
+    return {url,source,licenseURL,license,credit,expires,kind,caption,sourcePage,alt:text(image.alt,300)||(kind==='context'?'Illustrative photo · '+caption:'Article image for '+text(article.title,500))};
   }
   function imageFigure(article, {compact=false,parentExpiry=Infinity}={}) {
     const image=approvedImage(article,parentExpiry);if(!image)return null;
@@ -153,9 +155,9 @@
     const context=image.kind==='context';
     if(context){figure.dataset.readerImageKind='context';img.style.objectFit='contain';}
     const preview=image.kind==='preview',illustrative=image.kind==='illustrative';
-    const caption=node('figcaption');caption.append(node('strong',illustrative?'Illustrative photography: ':preview?'Publisher preview: ':context?'Context photograph: ':'Source image: '));
+    const caption=node('figcaption');caption.append(node('strong',illustrative?'Illustrative photography: ':preview?'Publisher preview: ':context?'Illustrative photo · ':'Source image: '));
     if(context)caption.append(image.caption+' Photo: '+image.credit+' · ');
-    const source=node('a',context?'Original image source':illustrative?'Photo by '+image.credit:image.credit);source.href=context?image.sourcePage:image.source;source.target='_blank';source.rel='noopener noreferrer';
+    const source=node(context||illustrative?'a':'span',context?'Original image source':illustrative?'Photo by '+image.credit:image.credit);if(context||illustrative){source.href=context?image.sourcePage:image.source;source.target='_blank';source.rel='noopener noreferrer';}
     caption.append(source);
     if(illustrative){const provider=node('a','Unsplash');provider.href=image.providerURL;provider.target='_blank';provider.rel='noopener noreferrer';caption.append(' · ',provider);}
     if(!preview&&!illustrative){const rights=node('a',image.license);rights.href=image.licenseURL;rights.target='_blank';rights.rel='noopener noreferrer';caption.append(' · ',rights);}
@@ -181,10 +183,13 @@
   }
   function summary(article) {
     const host=$('[data-reader-summary]');host.replaceChildren();
-    const brief=text(article.summary,2500);
-    host.append(node('p',brief || 'The source has not supplied enough accessible reporting for a reliable summary. The original report is linked below.'));
+    const limited=article.coverageLevel==='headline-only';
+    const brief=limited?'':text(article.summary,2500);
+    $('#reader-brief-title').textContent=limited?'Coverage at a glance':'In brief';
+    if(brief)host.append(node('p',brief));
     $('[data-reader-access]').textContent=coverageLabels[article.coverageLevel];
-    const note=$('[data-reader-coverage]');note.replaceChildren(node('strong',coverageLabels[article.coverageLevel]),node('p',text(article.coverageNote,1200) || 'The brief reflects the source material available when this page was prepared.'));
+    const note=$('[data-reader-coverage]');
+    note.replaceChildren(node('strong',limited?'Available material':coverageLabels[article.coverageLevel]),node('p',limited?'Only the headline and publication details were available. FYNX will check for additional reporting while you read.':text(article.coverageNote,1200)||'This brief reflects the material available at the time shown.'));
   }
   function points(article) {
     const rows=Array.isArray(article.keyPoints)?article.keyPoints.filter(row=>text(row?.text)).slice(0,6):[];
@@ -228,12 +233,11 @@
       const url=safeURL(row?.url), name=text(row?.name,160);if(!url||!name||seen.has(url))continue;seen.add(url);
       // Sources are credited by name; FYNX keeps readers on its own summary instead of sending them away.
       const credit=node('div'), detail=node('span');credit.className='reader-source-credit';
-      detail.append(node('strong',name),node('small','Original reporting · '+new URL(url).hostname.replace(/^www\./,'')+(row.accessedAt&&time(row.accessedAt)?' · Available material checked '+time(row.accessedAt):'')));
+      detail.append(node('strong',name),node('small','Original reporting'+(row.accessedAt&&time(row.accessedAt)?' · Checked '+time(row.accessedAt):'')));
       credit.append(detail);
-      if(desk){const original=node('a','Read at '+name+' ↗');original.href=url;original.target='_blank';original.rel='noopener noreferrer';credit.append(original);}
       host.append(credit);
     }
-    $('[data-reader-method]').textContent='Prepared from available source material. Attributed reporting and separately dated market snapshots are identified explicitly. Original reporting belongs to the publishers credited here; FYNX summarises it in its own words and does not reproduce it.';
+    $('[data-reader-method]').textContent='FYNX credits the reporting used in this brief. Market data is dated separately.';
   }
   function related(article) {
     const rows=Array.isArray(article.related)?article.related:[], host=$('[data-reader-related]'),seen=new Set();host.replaceChildren();
@@ -251,7 +255,7 @@
       const readerRoute=target.pathname.replace(/\.html$/i,'')==='/news/article'&&(source?target.searchParams.get('url')===source&&!target.searchParams.has('edition'):target.searchParams.get('id')===id);
       const intelligenceRoute=/^\/intelligence\/[a-z0-9]+(?:-[a-z0-9]+)*\/$/.test(target.pathname)&&!target.search&&!target.hash;
       if(target.origin!==location.origin||(!readerRoute&&!intelligenceRoute))continue;
-      seen.add(id);const card=node('article'),heading=node('h3'),link=node('a',text(row.title,500));const figure=imageFigure({...row,id},{compact:true,parentExpiry:contentExpiry(article)});if(figure)card.append(figure);link.href=target.pathname+target.search;heading.append(link);const publishedAt=node('time',time(row.publishedAt));publishedAt.dateTime=row.publishedAt;card.append(node('p',text(row.source,150),'reader-related-source'),heading,publishedAt);host.append(card);
+      seen.add(id);const card=node('article'),heading=node('h3'),link=node('a',text(row.title,500));const figure=imageFigure({...row,id},{compact:true,parentExpiry:contentExpiry(article)});if(figure)card.append(figure);link.href=target.pathname+target.search;heading.append(link);const publishedAt=node('time',time(row.publishedAt));publishedAt.dateTime=row.publishedAt;card.append(heading,publishedAt);host.append(card);
       if(seen.size===5)break;
     }
     section('related',seen.size>0);
@@ -318,14 +322,22 @@
       if(!service?.loadArticle)throw new Error('The reader service is temporarily unavailable. Please try again.');
       const raw=desk?await window.FynxCoverage.read(params,force):resolveShared?await service.resolveArticle(sourceURL?{url:sourceURL}:{id:options.id}):await service.loadArticle({...options,force});
       if(resolveShared&&!current){options.id=raw.id;options.category=raw.category||'all';originalEdition=raw.edition||'us';options.edition=originalEdition;}
-      // Display metadata immediately. A verified shared brief is an opt-in revision.
-      if(desk && service.resolveArticle){
-        service.resolveArticle({url:raw.sourceUrl}).then(brief=>{
-          if(serial!==request || current?.id!==raw.id || brief.sourceUrl!==raw.sourceUrl ||
-            brief.coverageLevel==='headline-only' || !retained(brief))return;
-          pendingUpdate=validate({...brief,id:raw.id,articleId:raw.id,edition:raw.edition,readerUrl:raw.readerUrl,
+      // When only metadata arrived, ask the existing shared reader for
+      // the very same report. Never merge across sources or replace a
+      // previously read full brief with a metadata-only refresh.
+      if(!resolveShared&&raw.coverageLevel==='headline-only'&&service.resolveArticle&&safeURL(raw.sourceUrl)&&
+         !raw.refreshUnavailable&&(desk||current?.coverageLevel!=='source-text')){
+        Promise.resolve().then(()=>service.resolveArticle({url:raw.sourceUrl})).then(brief=>{
+          if(serial!==request||current?.id!==raw.id||current.sourceUrl!==raw.sourceUrl||
+             brief.sourceUrl!==raw.sourceUrl||text(brief.title)!==text(raw.title)||
+             brief.coverageLevel==='headline-only'||!retained(brief))return;
+          const next=validate({...brief,id:raw.id,articleId:raw.id,edition:raw.edition,readerUrl:raw.readerUrl,
             desk:raw.desk,related:brief.related?.length?brief.related:raw.related});
-          updateRevisionAction();updateStatus();
+          if(current.coverageLevel==='headline-only'&&window.scrollY<80&&!root.contains(document.activeElement)){
+            render(next);
+          }else if(fingerprint(current)!==fingerprint(next)){
+            pendingUpdate=next;updateRevisionAction();updateStatus();
+          }
         }).catch(()=>{});
       }
       const article=validate(raw);
@@ -340,7 +352,9 @@
       if(!current)render(article);
       else {
         // A later successful check may withdraw a previously offered revision.
-        pendingUpdate=fingerprint(article)!==fingerprint(current)?article:null;
+        const thinner=current.coverageLevel!=='headline-only'&&article.coverageLevel==='headline-only'&&
+          current.title===article.title&&current.sourceUrl===article.sourceUrl;
+        pendingUpdate=!thinner&&fingerprint(article)!==fingerprint(current)?article:null;
         updateStatus();
       }
     }catch(error){if(serial===request){if(error?.status===404||error?.status===410){current=null;pendingUpdate=null;}clearExpired();fail(text(error?.message,400));}}

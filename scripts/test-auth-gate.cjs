@@ -13,6 +13,7 @@ for(const open of ['home.html','dashboard.html','index.html'])assert(!gateList.i
 for(const page of gateList){
  const html=fs.readFileSync(path.join(root,page+'.html'),'utf8');
  const gate=html.indexOf('/assets/js/auth-gate.js'),theme=html.indexOf('/assets/js/site-theme-init.js'),body=html.indexOf('<body');
+ assert(html.indexOf('@view-transition { navigation: none; }')>html.indexOf('terminal-header.css'),page+' must skip account-to-login transitions');
  assert(gate>0&&gate<body,`${page}: auth gate must load in <head>`);
  assert(theme<gate&&html.slice(theme,gate).split('<script').length===2,`${page}: auth gate must follow site-theme-init.js directly`);
  assert(/<script[^>]+src="[^"]*session-bootstrap\.js/.test(html),`${page}: must run the session check`);

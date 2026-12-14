@@ -190,11 +190,11 @@
     image.decoding = 'async'; image.referrerPolicy = 'no-referrer';
     image.addEventListener('error', () => { if (!figure.dataset.storyImage) figure.remove(); });
     const caption = doc.createElement('figcaption');
-    const label = doc.createElement('strong'); label.textContent = 'Context: ' + item.subject + '. ';
-    const source = doc.createElement('a'); source.href = item.sourceUrl; source.textContent = item.credit;
-    const license = doc.createElement('a'); license.href = item.licenseUrl; license.textContent = item.license;
-    [source, license].forEach(link => { link.target = '_blank'; link.rel = 'noopener noreferrer'; });
-    caption.append(label, source, doc.createTextNode(' · '), license);
+    const label = doc.createElement('strong'); label.textContent = 'Illustrative photo · ' + item.subject + '. ';
+    const rights = doc.createElement('a');
+    rights.href = '/data-sources#photo-'+localPhoto(item).split('/').pop().split('.')[0];
+    rights.textContent = item.credit+' · '+item.license;
+    caption.append(label, rights);
     figure.append(image, caption);
     if (pending) {
       figure.setAttribute('aria-busy', 'true');
@@ -309,12 +309,9 @@
     const style = doc.createElement('style'); style.id = 'fynx-picture-frames';
     style.textContent = [
       '.fx-cardimg-tile{position:absolute;inset:0;display:flex;align-items:flex-end;background:#182820 center/cover no-repeat;overflow:hidden}',
-      '.fx-cardimg-tile>span:first-child{color:white;background:#060c0bd9;padding:5px 8px;font:500 10px/1.25 Arial,sans-serif;letter-spacing:0;text-transform:none}',
-      '.fx-thumb .fx-cardimg-tile>span:first-child{font-size:9px;padding:2px 4px}',
       'html body .fx-thumb{position:relative;isolation:isolate}',
       'html body :is(.fx-cardimg,.fx-thumb)>img{display:block;width:100%!important;height:100%!important;max-height:none!important;object-fit:cover!important}',
       'html body .newsroom-context-image>img{display:block;width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:16/9;object-fit:cover!important}',
-      'html body main>[data-photo-credits]{display:block;grid-column:1/-1;margin:12px auto;font:12px/1.5 Arial,sans-serif;text-decoration:underline;color:inherit}'
     ].join('');
     doc.head.append(style);
   }
@@ -338,8 +335,8 @@
   function thumb(item) {
     const doc = root.document, url = safe(item && (item.url || item.link)); if (!doc) return null;
     thumbStyle(doc);
-    const box = doc.createElement('span'); box.className = 'fx-thumb fx-thumb-wait'; box.setAttribute('aria-hidden','true');
-    const artwork = contextTile(doc, item, true);
+    const box = doc.createElement('span'); box.className = 'fx-thumb fx-thumb-wait';
+    const artwork = contextTile(doc, item);
     box.append(artwork);
     let done = false; const settle = img => {
       if (done) return; done = true; box.classList.remove('fx-thumb-wait');
@@ -378,7 +375,7 @@
   ];
   /* ---- Every story gets a picture ----
      When neither the shared feed nor the publisher supplies a photo, the story shows a licensed topic photograph
-     (Wikimedia Commons, credited on the image) chosen by the headline's topic, never a letter tile. */
+     (Wikimedia Commons, credited in the FYNX photo index) chosen by the headline's topic, never a letter tile. */
   const TOPIC_SECTION = {Energy:'energy', Technology:'technology', Finance:'finance', Economy:'economics', Politics:'politics', World:'world', Industries:'industries', Markets:'markets'};
   // More context photographs per topic so neighbouring stories rarely share one. Each file's author and license
   // were checked on its Commons file page (2026-12-04). Local copies use the corresponding 960px thumbnails.
@@ -443,28 +440,19 @@
     lastPhoto.set(key,index);
     return list[index];
   }
-  function contextTile(doc, item, small) {
+  function contextTile(doc, item) {
     const tile = doc.createElement('span'), photo = contextPhoto(item);
     tile.className = 'fx-cardimg-tile';
     tile.dataset.contextPhoto = localPhoto(photo);
-    tile.title = 'Context · ' + photo.subject + ' · ' + photo.credit + ' · ' + photo.license;
-    const label = doc.createElement('span');
-    label.textContent = small ? 'Context' : 'Context · ' + photo.credit;
-    tile.append(label);
+    tile.title = 'Illustrative photo · ' + photo.subject + ' · ' + photo.credit + ' · ' + photo.license;
+    tile.setAttribute('role','img');
+    tile.setAttribute('aria-label', tile.title);
     scheduleImage(tile, false, () => {
       const paint = () => { tile.style.backgroundImage = 'url("' + localPhoto(photo) + '")'; };
       // Give a fast publisher CDN the first chance to fill this frame.
       if (item?.imageUrl && nearby) setTimeout(() => { if (tile.isConnected) paint(); }, 140);
       else paint();
     });
-    // Cards can be inside a reader link. Keep license links outside that link.
-    if (!doc.querySelector('[data-photo-credits]') && doc.querySelector('main')) {
-      const credits = doc.createElement('a');
-      credits.href = '/assets/img/context/credits.txt';
-      credits.dataset.photoCredits = '';
-      credits.textContent = 'Context photos and licenses';
-      doc.querySelector('main').append(credits);
-    }
     return tile;
   }
   function topicOf(title) { for (const [rx, label, tint] of TOPICS) if (rx.test(title || '')) return {label, tint}; return {label: 'Markets', tint: ['#0e352a', '#1f6b4f']}; }
@@ -484,8 +472,8 @@
   function cardImage(item, eager=false) {
     const doc = root.document; if (!doc || !item) return null;
     cardStyle(doc);
-    const fig = doc.createElement('span'); fig.className = 'fx-cardimg fx-cardimg-wait'; fig.setAttribute('aria-hidden', 'true');
-    const tile = contextTile(doc, item, false);
+    const fig = doc.createElement('span'); fig.className = 'fx-cardimg fx-cardimg-wait';
+    const tile = contextTile(doc, item);
     fig.append(tile);
     const settle = img => {
       fig.classList.remove('fx-cardimg-wait');
@@ -499,6 +487,23 @@
       loadLegacy(item,safe(item.url || item.link),settle,240,120);
     });
     return fig;
+  }
+  // Reuse the exact image-to-credit mapping from the cards, including the
+  // alternate photos. The site footer already links to Data sources.
+  const gallery=root.document?.querySelector?.('[data-photo-credits]');
+  if(gallery){
+    const create=(tag,t='')=>{const n=root.document.createElement(tag);n.textContent=t;return n;};
+    for(const [photo,path] of localPaths){
+      const card=create('figure'),image=create('img'),caption=create('figcaption');
+      card.id='photo-'+path.split('/').pop().split('.')[0];
+      image.src=path;image.alt=photo.alt||photo.subject;image.loading='lazy';
+      const source=create('a',photo.credit),license=create('a',photo.license);
+      source.href=photo.sourceUrl;license.href=photo.licenseUrl;
+      for(const a of [source,license]){a.target='_blank';a.rel='noopener noreferrer';}
+      caption.append(create('strong',photo.subject),source,' · ',license);
+      card.append(image,caption);gallery.append(card);
+    }
+    if(/^#photo-[a-z]+[0-9]+$/.test(root.location.hash))root.document.getElementById(root.location.hash.slice(1))?.scrollIntoView?.();
   }
   const api = Object.freeze({ sections, get, createFigure, lookupStoryImage: lookup, thumb, cardImage, canonicalFigure, attribution, topicOf, contextPhoto });
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

@@ -40,16 +40,13 @@
   const key = () => { const b = document.body?.dataset.toolkit; if (b && PAGES[b]) return b; const p = location.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, ''); const seg = p.split('/').filter(Boolean); if (!seg.length) return 'home'; if (seg[0] === 'edge-radar') return 'edge-radar'; if (seg[0] === 'tools' && seg[1] === 'research-desk') return 'research-desk'; return seg[0]; };
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   function planLine(node) {
-    const P = window.FYNXPlan; if (!P?.LIMITS) return;
-    const L = P.LIMITS, fmt = v => v === Infinity ? 'unlimited' : String(v);
+    const P = window.FYNXPlan;
     const paint = () => {
-      const t = P.tier || 'guest';
-      if (t === 'pro') node.textContent = 'Included in your Professional plan: every tool, no daily limits.';
-      else if (t === 'plus' || t === 'starter') node.textContent = `Included in your ${P.NAMES[t]} plan: ${fmt(L.ai[t])} AI runs and ${fmt(L.analysis[t])} analyses a day. Professional removes every limit.`;
-      else node.textContent = `${t === 'guest' ? 'Free with an account' : 'Your free plan'}: ${fmt(L.ai.free)} AI runs and ${fmt(L.analysis.free)} analyses a day. Plus (${P.PRICES.plus}/month): ${fmt(L.ai.plus)} and ${fmt(L.analysis.plus)}. Professional: unlimited.`;
+      node.textContent = P?.tier === 'pro' ? 'Your Professional plan includes all Terminal desks and labs.' :
+        'These tools require Professional. Plus includes the Terminal Markets desk.';
     };
-    paint(); P.onChange?.(paint);
-    if (typeof P.ready === 'function' && !P.__toolkitReady) { P.__toolkitReady = true; P.ready().then(paint, () => {}); }
+    paint(); P?.onChange?.(paint);
+    if (typeof P?.ready === 'function' && !P.__toolkitReady) { P.__toolkitReady = true; P.ready().then(paint, () => {}); }
   }
   function render() {
     const k = key(), page = PAGES[k]; if (!page || document.querySelector('.fxk')) return;
@@ -65,10 +62,10 @@
       const a = el('a', 'fxk-card'); a.href = '/terminal#' + id;
       const preview = window.FynxCardPreview?.('/terminal#' + id);
       if (preview) a.append(preview);
-      a.append(el('span', 'fxk-code', t[0]), el('b', '', t[1]), el('p', '', t[2]), el('span', 'fxk-meta', `${CAT[t[3]]} · Open in Terminal ▸`));
+      a.append(el('span', 'fxk-code', t[0]), el('b', '', t[1]), el('p', '', t[2]), el('span', 'fxk-meta', `${CAT[t[3]]} · Professional →`));
       grid.append(a);
     }
-    const plan = el('p', 'fxk-plan', 'Free with an account, with daily limits. Plus and Professional raise or remove them.');
+    const plan = el('p', 'fxk-plan', 'These tools require Professional.');
     sec.append(head, grid, plan); host.append(sec);
     planLine(plan);
   }

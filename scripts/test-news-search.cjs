@@ -199,12 +199,13 @@ async function exerciseNewsSearch(source, evaluate, check) {
   await flush();
   const markup = el('news').innerHTML;
   for (const title of ['Wide report with no URL', 'Wide report with blank URL', 'Feed missing destination', 'Feed null destination', 'Feed blank destination', 'Feed invalid scheme']) check('omit ' + title, !markup.includes(title));
-  check('valid external link retained', markup.includes('href="https://publisher.test/valid"'));
+  check('news search never navigates to the publisher', !markup.includes('href="https://publisher.test'));
+  check('URL-only report opens in the FYNX reader', markup.includes('href="/news/article?url=https%3A%2F%2Fpublisher.test%2Fvalid"'));
   check('no synthetic lead image', !markup.includes('ns-story-img'));
-  check('valid secondary URL retained', markup.includes('href="https://publisher.test/fallback"'));
+  check('valid secondary URL retained', markup.includes('href="/news/article?url=https%3A%2F%2Fpublisher.test%2Ffallback"'));
   check('valid internal reader retained', markup.includes('href="/news/article?id=abc"'));
-  check('valid wide report retained', markup.includes('href="https://publisher.test/wide"'));
-  check('valid image report retained', markup.includes('href="https://publisher.test/photo"'));
+  check('valid wide report retained', markup.includes('href="/news/article?url=https%3A%2F%2Fpublisher.test%2Fwide"'));
+  check('valid image report retained', markup.includes('href="/news/article?url=https%3A%2F%2Fpublisher.test%2Fphoto"'));
   const imageStart = requests.length;
   submit('Image test');
   requests[imageStart].resolve({profile: null, news: {status: 'ok', items: []}, videos: {status: 'ok', items: []}});
@@ -228,7 +229,7 @@ test('public news search release keeps the corrected script cache identity', () 
   const fs = require('node:fs'), path = require('node:path');
   const {ASSET_VERSIONS, ASSETS, rewriteReferences} = require('./build-release-assets.cjs');
   const asset = 'assets/js/news-search.js';
-  const version = '20261212-world-1';
+  const version = '20261213-reader-experience-1';
   const page = fs.readFileSync(path.join(__dirname, '../news/search.html'), 'utf8');
   const targets = new Set([asset]);
   assert.ok(ASSETS.includes(asset));

@@ -22,6 +22,11 @@ function canonicalDocumentURL(url) {
 }
 export function redirectLocation(requestURL, routes) {
   const url = new URL(requestURL);
+  if (/^\/assets\/img\/context\/credits\.txt\/?$/.test(url.pathname)) {
+    url.pathname = '/data-sources';
+    url.hash = 'photos';
+    return canonicalDocumentURL(url).href;
+  }
   const cleanPaths = cleanPathsFor(routes);
   let target = routes[url.pathname] || (cleanPaths.has(url.pathname) ? url.pathname : null);
   if (!target && url.pathname.endsWith('/') && cleanPaths.has(url.pathname.slice(0, -1))) target = url.pathname.slice(0, -1);

@@ -52,7 +52,8 @@ test('nearby context art is stable, labeled, credited and distinct on adjacent m
     const photos=['Stocks close higher','Weekly stock report','Bitcoin prices','Fed decision'].map((title,i)=>{
       const row={title,url:'https://publisher.example/story/'+i,imageUrl:null};
       const tile=api.cardImage(row).querySelector('[data-context-photo]');
-      assert.match(tile.textContent,/Context · /);
+      assert.equal(tile.textContent,'');
+      assert.match(tile.getAttribute('aria-label'),/^Illustrative photo · /);
       const file=tile.dataset.contextPhoto;
       const photo=api.contextPhoto(row);
       assert.ok(credits.includes(photo.credit));
@@ -62,6 +63,27 @@ test('nearby context art is stable, labeled, credited and distinct on adjacent m
       return file;
     });
     assert.equal(new Set(photos).size,4);
-    assert.equal(w.document.querySelectorAll('[data-photo-credits]').length,1);
+    assert.equal(w.document.querySelectorAll('a[href*=\"credits.txt\"]').length,0);
   } finally { dom.window.close(); }
+});
+
+test('the old credits URL leads to the photo gallery with every local licence', async t => {
+  const {redirectLocation} = await import('../cloudflare/redirects.mjs');
+  const base = 'https://www.fynxfinanceworld.com';
+  assert.equal(redirectLocation(base+'/assets/img/context/credits.txt',{}),base+'/data-sources#photos');
+  const dom = new JSDOM(read('data-sources.html'),{url:base+'/data-sources#photos',runScripts:'outside-only'});
+  t.after(()=>dom.window.close());
+  dom.window.eval(read('assets/js/newsroom-media.js'));
+  const cards = [...dom.window.document.querySelectorAll('[data-photo-credits] figure')];
+  const files = fs.readdirSync(path.join(root,'assets/img/context')).filter(name=>name.endsWith('.jpg'));
+  assert.ok(files.length);
+  assert.deepEqual(cards.map(card=>card.querySelector('img').src.split('/').pop()).sort(),files.sort());
+  for(const card of cards){
+    const credits=card.querySelectorAll('figcaption a');
+    assert.equal(credits.length,2);
+    for(const a of credits){
+      assert.match(a.href,/^https?:/);
+      assert.ok(a.textContent.trim());
+    }
+  }
 });

@@ -19,7 +19,7 @@ function harness(t,{cached=null,load=async()=>article(),query='?id='+id+'&editio
  Object.defineProperty(w.document,'hidden',{get:()=>false,configurable:true});
  w.FynxEdition={get:()=>edition,editions:[{id:'us',label:'US'},{id:'uk',label:'UK'}]};
  w.FYNXNewsReaderData={getCachedArticle:()=>cached,loadArticle:async options=>{calls.push(options);return load(options);},href:row=>row.readerUrl||'/news/article.html?id='+row.articleId+'&edition=us&category=finance'};
- w.FYNXNewsroomMedia={createFigure:category=>{const figure=w.document.createElement('figure');figure.dataset.contextImage=category;figure.textContent='Context photograph: '+category;return figure;}};
+ w.FYNXNewsroomMedia={createFigure:category=>{const figure=w.document.createElement('figure');figure.dataset.contextImage=category;figure.textContent='Illustrative photo · '+category;return figure;}};
  setup(w);w.FynxMembership={reader(article,show){w.document.querySelector('[data-reader-loaded]').hidden=false;show();}};
  w.eval(script);return {w,doc:w.document,calls,intervals,setEdition:value=>{edition=value;},q:selector=>w.document.querySelector(selector)};
 }
@@ -56,8 +56,8 @@ test('explicit canonical null and failed preview never restore legacy or indepen
 
 test('headline-only coverage never claims the complete article was reviewed',async t=>{
  const h=harness(t,{load:async()=>article({coverageLevel:'headline-only',coverageNote:'Only the headline was available.',summary:'Only the publisher headline is available.',keyPoints:[],numbers:[],context:[],questions:[],terms:[]})});await tick();
- assert.match(h.q('[data-reader-deck]').textContent,/not obtained enough source text/);
- assert.match(h.q('[data-reader-check-note]').textContent,/does not imply that FYNX read the complete article/);
+ assert.match(h.q('[data-reader-deck]').textContent,/Headline only.*full report is unavailable/);
+ assert.match(h.q('[data-reader-check-note]').textContent,/Only the headline and publication details/);
  assert.equal(h.q('[data-reader-points-section]').hidden,true);assert.equal(h.q('[data-reader-context-section]').hidden,true);assert.equal(h.q('[data-reader-numbers-section]').hidden,true);
  assert.equal(h.q('[data-reader-sources]').textContent.includes('Fixture Publisher'),true);
 });
@@ -179,7 +179,7 @@ test('source image requires approved rights bound to the exact article',async t=
  const valid=licensedImage(),h=harness(t,{load:async()=>article({image:valid})});await tick();
  assert.equal(h.q('[data-reader-image] img').alt,valid.alt);assert.equal(h.q('[data-reader-image] img').src,valid.url);
  const credit=h.q('[data-reader-image] figcaption');assert.match(credit.textContent,/Fixture photographer/);assert.match(credit.textContent,/CC BY 4.0/);
- assert.equal(credit.querySelectorAll('a')[0].href,article().sourceUrl);assert.equal(credit.querySelectorAll('a')[1].href,valid.licenseURL);
+ assert.equal(credit.querySelectorAll('a').length,1);assert.equal(credit.querySelector('a').href,valid.licenseURL);
  h.q('[data-reader-image] img').dispatchEvent(new h.w.Event('error'));
  assert.equal(h.q('[data-reader-image] img'),null);assert.equal(h.q('[data-reader-content]').hidden,false);assert.match(h.q('[data-reader-summary]').textContent,/quarterly revenue/);
 });
@@ -187,8 +187,8 @@ const contextImage=(extra={})=>licensedImage({kind:'context',caption:'NVIDIA hea
 test('approved context photograph preserves historical caption author original source and uncropped display',async t=>{
  const image=contextImage(),h=harness(t,{load:async()=>article({image})});await tick();
  const figure=h.q('[data-reader-image] figure'),img=figure.querySelector('img'),caption=figure.querySelector('figcaption');
- assert.equal(figure.dataset.readerImageKind,'context');assert.equal(img.style.objectFit,'contain');assert.match(img.alt,/Context photograph:.*2018/);
- assert.match(caption.textContent,/Context photograph: NVIDIA headquarters/);assert.match(caption.textContent,/2018.*not a photograph of this reported event/);
+ assert.equal(figure.dataset.readerImageKind,'context');assert.equal(img.style.objectFit,'contain');assert.match(img.alt,/Illustrative photo · .*2018/);
+ assert.match(caption.textContent,/Illustrative photo · NVIDIA headquarters/);assert.match(caption.textContent,/2018.*not a photograph of this reported event/);
  assert.match(caption.textContent,/Coolcaesar; edited by Jacek Halicki/);assert.match(caption.textContent,/CC BY-SA 4.0/);
  const links=caption.querySelectorAll('a');assert.equal(links[0].textContent,'Original image source');assert.equal(links[0].href,image.sourcePage);assert.equal(links[1].href,image.licenseURL);
  assert.equal(h.q('[data-reader-content]').hidden,false);
@@ -203,7 +203,7 @@ test('approved related context photo is also uncropped and clearly labeled',asyn
  const row={articleId:'b'.repeat(64),title:'NVIDIA follow-up fixture',source:'Fixture Publisher',sourceUrl:'https://publisher.example/follow-up',publishedAt:iso(-1000)};
  row.image=contextImage({articleID:row.articleId,sourceURL:row.sourceUrl});
  const h=harness(t,{load:async()=>article({related:[row]})});await tick();
- assert.equal(h.q('[data-reader-related] img').style.objectFit,'contain');assert.match(h.q('[data-reader-related] figcaption').textContent,/Context photograph:.*2018/);
+ assert.equal(h.q('[data-reader-related] img').style.objectFit,'contain');assert.match(h.q('[data-reader-related] figcaption').textContent,/Illustrative photo · .*2018/);
  assert.equal(new URL(h.q('[data-reader-related] h3 a').href).searchParams.get('url'),row.sourceUrl);
 });
 test('mismatched expired and malformed optional images cannot degrade verified article text',async t=>{
@@ -357,4 +357,19 @@ test('a definitive removed shared story clears a previously visible brief',async
 test('illustrative article photo has visible attribution and is never described as the event photograph',async t=>{
  const backendRow=JSON.parse(fs.readFileSync(path.join(root,'backend/fixtures/news-illustrative-contract.json'),'utf8')).items[0];const image=Object.fromEntries(['imageUrl','imageKind','imageProvider','imageCredit','imagePhotographerURL','imageProviderURL'].map(key=>[key,backendRow[key]]));
  const h=harness(t,{load:async()=>article(image)});await tick();const caption=h.q('[data-reader-image] figcaption');assert.match(caption.textContent,/Illustrative photography/);assert.doesNotMatch(caption.textContent,/Publisher preview|Source image/);assert.equal(caption.querySelectorAll('a').length,2);assert.equal(caption.querySelector('a').href,image.imagePhotographerURL);assert.match(h.q('[data-reader-image] img').alt,/Illustrative/);
+});
+
+test('a headline can only be expanded by the same report and stays inside the reader',async t=>{
+ const raw=article({coverageLevel:'headline-only',summary:'Only a headline.',keyPoints:[],numbers:[],questions:[],terms:[]});
+ for(const change of [{},{title:'Unrelated report'},{sourceUrl:'https://other.example/news'}]){
+  const requests=[];
+  const h=harness(t,{load:async()=>raw,setup:w=>{
+   w.FYNXNewsReaderData.resolveArticle=async({url})=>{requests.push(url);return article(change);};
+  }});
+  await tick();
+  assert.deepEqual(requests,[raw.sourceUrl]);
+  assert.equal(h.q('[data-reader-title]').textContent,raw.title);
+  assert.equal(h.q('[data-reader-access]').textContent,Object.keys(change).length?'Headline only':'Source text reviewed');
+  assert.equal(h.q('[data-news-reader] a[href^="https://publisher.example"]'),null);
+ }
 });

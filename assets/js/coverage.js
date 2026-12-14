@@ -75,7 +75,6 @@
   const marketSubject = /\b(?:stocks?|shares?|equities|nasdaq|dow jones|S&P|wall street|bonds?|treasur(?:y|ies)|earnings|profits?|revenues?|financial|bank(?:s|ing)?|invest(?:or|ment|ing)s?|interest rates?|inflation|gdp|econom(?:y|ic|ics)|trade deal|tariffs?|currenc(?:y|ies)|forex|crypto(?:currency)?|bitcoin|oil prices?|gold prices?|commodit(?:y|ies)|mercados?|acciones|bolsa|bancos?|inflación|economía|marchés?|bourse|banques?|économie)\b/i;
   async function reports({desk,edition,lang,opinion,reader},force,initial){
     const {reports,fetchedAt,packaged}=initial || await snapshot(desk,force);
-    credit();
     const now=Date.now();
     const rows=[];
     for(const entry of reports){
@@ -170,17 +169,8 @@
     }
     if(!row) throw new Error('This report has left the index. Return to the section to check newer coverage.');
     return {...row,sourceUrl:row.url,preparedAt:result.fetchedAt,coverageLevel:'headline-only',
-      coverageNote:'Publisher metadata via the GDELT Project. Read the original for the full report.',
+      coverageNote:'This entry includes a verified headline and publication details.',
       related:result.items.filter(i=>i.id!==row.id).slice(0,5)};
-  }
-  function credit(){
-    if(!document.querySelector('[data-coverage-credit]')){
-      const box=document.createElement('p'),a=document.createElement('a');
-      box.dataset.coverageCredit='';box.style.cssText='font:inherit;font-size:.84rem;max-width:78rem;margin:1rem auto;padding:0 1rem';
-      a.href='https://www.gdeltproject.org/';a.textContent='The GDELT Project';
-      box.append('Supplemental headline metadata · ',a);
-      document.querySelector('main')?.append(box);
-    }
   }
   async function videos(){
     const key='fynx_video_library_v1';

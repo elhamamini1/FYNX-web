@@ -39,13 +39,13 @@
     if (!permitted || !safeURL(meta.url) || !meta.credit || !meta.license) return context();
     const figure = node('figure',undefined,'nr-story-image'), img = node('img'); img.fetchPriority='high'; img.src=meta.url; img.alt=typeof meta.alt==='string'?meta.alt:''; img.loading='eager'; img.decoding='async'; img.referrerPolicy='no-referrer';
     const caption=node('figcaption',meta.credit+' · '+meta.license);
-    const source=safeURL(meta.sourceUrl || meta.sourceURL), license=safeURL(meta.licenseUrl || meta.licenseURL);
-    for (const [url,label] of [[source,'Image source'],[license,'License']]) if(url) {const a=node('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';caption.append(' · ',a);}
+    const license=safeURL(meta.licenseUrl || meta.licenseURL);
+    if(license) {const a=node('a','License');a.href=license;a.target='_blank';a.rel='noopener noreferrer';caption.append(' · ',a);}
     img.addEventListener('error',()=>{const fallback=context();if(fallback)figure.replaceWith(fallback);else figure.remove();},{once:true});figure.append(img,caption);return figure;
   }
   const date = value => new Date(value).toLocaleString([], {month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
   function sourceLink(item) {const a = node('a', item.title); a.href = window.FynxCoverage?.href(item) || window.FYNXNewsReaderData?.href(item) || '/news/article'; return a;}
-  function kind(item) {return item.source + ' · ' + (item.kind === 'official-release' ? 'Official release' : 'Market news');}
+  function kind(item) {return item.kind === 'official-release' ? 'Official release' : item.kind === 'analysis' ? 'Analysis' : 'Market news';}
   function time(item) {const el = node('time', date(item.publishedAt) + (item.stale ? ' · Saved coverage' : ''), 'nr-published'); el.dateTime = item.publishedAt; return el;}
   function thumbFor(item) {try {return window.FYNXNewsroomMedia?.thumb?.(item) || null;} catch (_) {return null;}}
   function miniStory(item) {const a = node('article'), title = node('h3'), pic = thumbFor(item); a.dataset.articleId=item.articleId||item.id; if (pic) a.append(pic); title.append(sourceLink(item)); a.append(node('span', kind(item), 'nr-kind'), title, time(item)); const credit=window.FYNXNewsroomMedia?.attribution?.(item);if(credit)a.append(credit); return a;}
@@ -70,7 +70,7 @@
       $('briefingSource').textContent = 'FYNX · Market intelligence';
       const title = node('h2','Your market briefing.'); title.id = 'briefing-title';
       const a = node('a','Explore the News desk →'); a.href = '/news';
-      lead.append(title, node('p','No recent verified coverage is available for the '+editionLabel(activeEdition)+' edition. Original source libraries remain available.','nr-empty'),a);
+      lead.append(title, node('p','No recent verified coverage is available for the '+editionLabel(activeEdition)+' edition.','nr-empty'),a);
       latest.append(node('p','No recent stories are available for this edition.','nr-empty'));
     } else {
       $('briefingSource').textContent = kind(first);

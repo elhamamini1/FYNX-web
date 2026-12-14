@@ -10,12 +10,15 @@ const reveal=()=>root.classList.remove('ftg-checking','ftg-locked');
 async function boot(){
   const P=window.FYNXPlan,M=window.FynxMembership;
   const screen=document.createElement('main');
-  screen.className='ftg-access';
+  screen.className='ftg-access ftg-cover';
   const header=document.createElement('header');
-  header.innerHTML='<a href="/home"><b>FYNX</b> TERMINAL</a><a href="/pro#plans">Compare plans</a>';
-  const panel=document.createElement('div');
-  screen.append(header,panel);
+  header.innerHTML='<a class="ftg-brand" href="/home"><img src="/apple-touch-icon.png" width="28" height="28" alt=""><b>FYNX</b> Terminal</a><a href="/pro#plans">Compare plans <span aria-hidden="true">→</span></a>';
+  const preview=document.createElement('div'),panel=document.createElement('div');
+  preview.className='ftg-preview';
+  panel.className='ftg-panel';
+  screen.append(header,preview,panel);
   function locked(state,error){
+    if(!preview.childNodes.length)showPreview(preview);
     M.wall(panel,state,true,error);
     root.classList.remove('ftg-checking');
     root.classList.add('ftg-locked');
@@ -68,3 +71,65 @@ async function boot(){
 }
 if(document.readyState==='loading'||!window.FynxMembership)document.addEventListener('DOMContentLoaded',boot,{once:true});
 else boot();
+
+// Render a read-only market snapshot. The chart and performance bars use different
+// intervals, each identified in its own heading.
+async function showPreview(host){
+  const make=(tag,content,cls)=>{
+    const n=document.createElement(tag);n.textContent=content||'';if(cls)n.className=cls;return n;
+  };
+  const svg=(name,attrs)=>{
+    const n=document.createElementNS('http://www.w3.org/2000/svg',name);
+    for(const [key,value] of Object.entries(attrs))n.setAttribute(key,value);
+    return n;
+  };
+  const price=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:n<2?5:2});
+  const percent=n=>(n>0?'+':'')+n.toFixed(2)+'%';
+  const change=(values,i)=>(values.at(-1)/values.at(-1-i)-1)*100;
+  const tone=n=>n<0?'ftg-down':'ftg-up';
+  const caption=make('div','Historical preview','ftg-caption');
+  host.replaceChildren(caption);
+  try{
+    const response=await fetch('/assets/data/terminal-preview.json',{credentials:'omit'});
+    if(!response.ok)throw Error();
+    const series=await response.json(),lead=series[0];
+    const board=make('div',null,'ftg-board');
+    const list=make('div',null,'ftg-list'),chart=make('div',null,'ftg-chart'),moves=make('div',null,'ftg-list ftg-moves');
+    const title=make('div',null,'ftg-chart-title');
+    title.append(make('b','BTC / USD'),make('span','1D'),make('strong','$'+price(lead.closes.at(-1))),make('span',percent(change(lead.closes,1)),tone(change(lead.closes,1))));
+    const graph=svg('svg',{viewBox:'0 0 900 184',preserveAspectRatio:'none','aria-hidden':true});
+    const low=Math.min(...lead.candles.map(r=>r[2])),high=Math.max(...lead.candles.map(r=>r[1]));
+    const y=n=>174-164*(n-low)/(high-low||1);
+    lead.candles.forEach(([o,h,l,c],i)=>{
+      const x=(i+.5)*900/lead.candles.length;
+      const group=svg('g',{class:tone(c-o)});
+      group.append(svg('path',{d:'M'+x+' '+y(h)+'V'+y(l),stroke:'currentColor','stroke-width':1.4}),
+        svg('rect',{x:x-3,y:Math.min(y(o),y(c)),width:6,height:Math.max(1.5,Math.abs(y(o)-y(c))),fill:'currentColor'}));
+      graph.append(group);
+    });
+    chart.append(title,graph);
+    list.append(make('b','Watchlist  /  1 day'));moves.append(make('b','Performance  /  20 sessions'));
+    const scale=Math.max(1,...series.map(s=>Math.abs(change(s.closes,20))));
+    for(const {symbol,closes,date} of series){
+      const row=make('div'),day=change(closes,1),swing=change(closes,20);
+      row.title=date;
+      row.append(make('b',symbol),make('span',price(closes.at(-1))),make('span',percent(day),tone(day)));
+      list.append(row);
+      const perf=make('div'),bar=make('i',null,tone(swing));
+      bar.style.setProperty('--extent',Math.abs(swing)*50/scale+'%');
+      perf.title=date;
+      perf.append(make('b',symbol),bar,make('span',percent(swing),tone(swing)));
+      moves.append(perf);
+    }
+    board.append(list,chart,moves);
+    const dates=[...new Set(series.map(s=>s.date))].sort();
+    const stamp=make('span',dates.join(' – '));
+    stamp.title='Historical data · '+[...new Set(series.map(s=>s.source))].join(' · ');
+    stamp.setAttribute('aria-label',stamp.textContent+' · '+stamp.title);
+    caption.append(stamp);
+    host.append(board);
+  }catch{
+    caption.textContent='Professional  /  Strategy testing preview';
+    host.classList.add('ftg-fallback');
+  }
+}
