@@ -253,6 +253,11 @@ assert.equal(emptySaved.count, 0, 'empty saved filter does not expose unrelated 
     ["tr","altın","gümüş","bitcoin","ethereum"],
     ["ru","золото","серебро","биткоин","эфириум"],
     ["zh-CN","黄金","白银","比特币","以太坊"],
+    ["zh-TW","黃金","白銀","比特幣","以太幣"],
+    ["zh-Hant-TW","黃金","白銀","比特幣","以太幣"],
+    ["ko","금","은","비트코인","이더리움"],
+    ["el","χρυσός","ασήμι","μπιτκόιν","εθέριουμ"],
+    ["he","זהב","כסף","ביטקוין","אתריום"],
     ["ja","金","銀","ビットコイン","イーサリアム"],
     ["hi","सोना","चांदी","बिटकॉइन","एथेरियम"]
   ];
@@ -281,7 +286,16 @@ assert.equal(emptySaved.count, 0, 'empty saved filter does not expose unrelated 
   dom.window.FynxTranslate = undefined;
   doc.documentElement.lang = 'es';
   assert.ok(searchCalculators('plata').includes(radarLinks[1]), 'document language fallback');
+  doc.documentElement.lang = 'zh-Hant';
+  assert.ok(searchCalculators('黃金').includes(radarLinks[0]), 'Traditional Chinese document language fallback');
+  assert.ok(searchCalculators('黄金').includes(radarLinks[0]), 'existing Simplified spelling stays available in Traditional Chinese');
+  dom.window.FynxTranslate = { language: 'zh-CN' };
+  assert.ok(!searchCalculators('黃金').includes(radarLinks[0]), 'Traditional spelling is scoped to Traditional Chinese');
+  dom.window.FynxTranslate = { language: 'he' };
+  assert.ok(searchCalculators("את'ריום").includes(radarLinks[3]), 'Hebrew alternative spelling');
+  dom.window.FynxTranslate = undefined;
   doc.documentElement.lang = 'en';
+  assert.ok(!searchCalculators('זהב').includes(radarLinks[0]), 'Hebrew alias does not change English search');
   checkbox.click(); // English comparison uses the same all-tools mode as above.
   assert.deepEqual(searchCalculators('or'), englishOr, 'French alias does not change English search');
   checkbox.click(); // Restore free-only for the remaining assertions.
