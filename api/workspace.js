@@ -277,13 +277,16 @@ function overviewView(panel){
  const {limits,usage,profile,requests,keys}=state;
  const included=limits.monthlyCalls;
  const cap=state.effectiveCap??Math.min(profile.requestCap||included,limits.overage&&profile.requestCapExplicit?included*10:included);
+ const allowance=state.limits.unlimited?'Unlimited':included.toLocaleString();
+ const noCap=limits.unlimited&&cap===included;
+ const quotaText=noCap?allowance+' monthly requests':Math.max(0,cap-usage.calls).toLocaleString()+' of '+cap.toLocaleString()+' requests left';
  const activeKeys=keys.filter(k=>!k.revokedAt).length;
  const stat=(label,value)=>'<div class="stat"><span>'+escape(label)+'</span><strong>'+escape(value)+'</strong></div>';
  panel.innerHTML+='<p>'+escape(profile.name)+' · '+escape(state.month)+' · Resets on the first of each month at 00:00 UTC</p>'+
  '<div class="stats">'+stat('Successful requests',usage.calls.toLocaleString())+stat('Active keys',activeKeys)+stat('Requests / second',limits.rps)+'</div>'+
- '<section class="quota"><strong>'+ (limits.unlimited&&cap===included?'Unlimited monthly requests':Math.max(0,cap-usage.calls).toLocaleString()+' of '+cap.toLocaleString()+' requests left')+'</strong>'+
- '<progress aria-label="Monthly request usage" max="'+cap+'" value="'+Math.min(usage.calls,cap)+'"></progress><p>'+
- (env==='test'?'Test calls are unbilled.':limits.unlimited?'Complimentary owner access.':included.toLocaleString()+' calls included. '+(limits.overage&&cap>included?'Extra calls are billed up to the saved cap.':'No extra calls will be billed.'))+' <a href="#settings">Manage cap</a></p></section>'+
+ '<section class="quota"><strong>'+ quotaText+'</strong>'+
+ (noCap?'':'<progress aria-label="Monthly request usage" max="'+cap+'" value="'+Math.min(usage.calls,cap)+'"></progress>')+'<p>'+
+ (env==='test'?'Test calls are unbilled.':limits.unlimited?'Complimentary owner access.':allowance+' calls included. '+(limits.overage&&cap>included?'Extra calls are billed up to the saved cap.':'No extra calls will be billed.'))+' <a href="#settings">Manage cap</a></p></section>'+
  '<div class="actions"><a class="button primary" href="#keys">'+(activeKeys?'Manage API keys':'Create an API key')+' →</a><a href="#playground">Try a request →</a><a href="/api/docs">Read the docs ↗</a></div>'+
  '<h2>Recent requests</h2>'+historyMarkup(requests.slice(0,5))+(requests.length?'<a href="#history">Full history →</a>':'')+
  '<h2>Gateway URL</h2><p>Append an endpoint path and pass your API key as a Bearer token from your server.</p><div class="endpoint"><code>'+escape(endpoint)+'</code><button id="copy-base">Copy</button></div>';
