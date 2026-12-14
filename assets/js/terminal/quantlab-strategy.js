@@ -473,12 +473,12 @@
   }
   // Use fully completed held-out trades only. The engine carries positions
   // across the split, so an exit after the split alone is not enough.
-  function holdingTimesAfterSplit(trades, split, end) {
-    if (!Array.isArray(trades) || !Number.isSafeInteger(split) || !Number.isSafeInteger(end) || split < 0 || end <= split) return [];
+  function holdingTimesAfterSplit(trades, split, end, side = 0) {
+    if (![0, 1, -1].includes(side) || !Array.isArray(trades) || !Number.isSafeInteger(split) || !Number.isSafeInteger(end) || split < 0 || end <= split) return [];
     const groups = {All: [], Winning: [], Flat: [], Losing: []};
     for (const t of trades) {
       if (!t || t.open || !finite(t.ret) || !Number.isSafeInteger(t.entryI) || !Number.isSafeInteger(t.exitI) ||
-          t.entryI <= split || t.exitI < t.entryI || t.exitI > end) continue;
+          t.entryI <= split || t.exitI < t.entryI || t.exitI > end || (side && t.side !== side)) continue;
       const bars = t.exitI - t.entryI;
       groups.All.push(bars);
       groups[t.ret > 0 ? 'Winning' : t.ret < 0 ? 'Losing' : 'Flat'].push(bars);
@@ -510,12 +510,31 @@
       const th = el('th', '', label); th.scope = 'col'; header.append(th);
     }
     head.append(header); table.append(head, body);
-    for (const {outcome, count, median, min, max} of rows) {
-      const row = el('tr'), th = el('th', '', outcome); th.scope = 'row'; row.append(th);
-      for (const value of [count, median, min, max]) row.append(el('td', '', String(value)));
-      body.append(row);
+    const controls = el('div', 'fx-ql-row'), label = el('label', '', 'Holding time direction '), direction = el('select');
+    direction.style.minHeight = '44px';
+    for (const [value, text] of [['0', 'Both directions'], ['1', 'Long only'], ['-1', 'Short only']]) {
+      const option = el('option', '', text); option.value = value; direction.append(option);
     }
-    scroll.append(table); details.append(scroll, note('Small groups describe this simulation only; they do not predict future holding times.'));
+    label.append(direction); controls.append(label);
+    const status = note(''); status.setAttribute('role', 'status'); status.setAttribute('aria-atomic', 'true');
+    const render = () => {
+      const side = Number(direction.value);
+      const filtered = side ? holdingTimesAfterSplit(r.res.trades, r.cut, r.N - 1, side) : rows;
+      body.replaceChildren();
+      for (const {outcome, count, median, min, max} of filtered) {
+        const row = el('tr'), th = el('th', '', outcome); th.scope = 'row'; row.append(th);
+        for (const value of [count, median, min, max]) row.append(el('td', '', String(value)));
+        body.append(row);
+      }
+      scroll.hidden = !filtered.length;
+      const sideText = side === 1 ? ' long' : side === -1 ? ' short' : '';
+      const count = filtered[0]?.count || 0;
+      status.textContent = count ? count + ' completed' + sideText + (count === 1 ? ' trade' : ' trades') + ' after the split.'
+        : 'No completed' + sideText + ' trades in this sample.';
+    };
+    direction.addEventListener('change', render);
+    scroll.append(table); details.append(controls, status, scroll, note('Small groups describe this simulation only; they do not predict future holding times.'));
+    render();
     return details;
   }
   function tradeExitBreakdownCard(r) {

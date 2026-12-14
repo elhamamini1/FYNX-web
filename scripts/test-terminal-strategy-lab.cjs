@@ -239,6 +239,16 @@ ok(T.DESK_DEFS.strategy?.slots.length === 4 && T.RENDER.btest && T.RENDER.optim 
     ok(eq(tally([trade(6, 6, -0)], 5, 8),[group('All',1,0,0,0),group('Flat',1,0,0,0)]),
       'BTEST reports true zero bars and omits unobserved groups');
     ok(eq(tally(trades.slice().reverse(),5,17),tally(trades,5,17)), 'BTEST hold-time summaries do not depend on input order');
+    const sides = [trade(6,6,.01,{side:1}),trade(7,10,0,{side:1}),trade(8,12,-.02,{side:-1}),
+      trade(9,11,.03,{side:-1}),trade(12,13,-.01,{side:1,open:true}),trade(4,13,.02,{side:-1}),
+      trade(10,12,.03,{side:1}),trade(15,18,.02,{side:-1}),trade(11,12,0,{side:'-1'})];
+    ok(eq(tally(sides,5,17,1),[group('All',3,0,2,3),group('Winning',2,0,1,2),group('Flat',1,3,3,3)]),
+      'BTEST long filter includes the zero-bar win and excludes already-open positions');
+    ok(eq(tally(sides,5,17,-1),[group('All',2,2,3,4),group('Winning',1,2,2,2),group('Losing',1,4,4,4)]),
+      'BTEST short filter excludes other directions, malformed sides and positions outside the holdout');
+    ok(eq(tally(sides,5,17,0),tally(sides,5,17))&&eq(tally(sides,5,17,'1'),[])&&
+      eq(tally(sides,5,17,9),[])&&eq(tally([trade(6,8,.02,{side:1})],5,17,-1),[]),
+      'BTEST defaults to the unchanged all-directions sample and keeps unavailable selections empty');
     ok(eq(tally([trade(5, 7, 0)],5,17),[]) && eq(tally([],5,17),[]) && eq(tally(trades,17,17),[]) &&
       eq(tally(trades,4.5,17),[]) && eq(tally(trades,-1,17),[]) && eq(tally(null,5,17),[]), 'BTEST withholds holding times for no fully held-out completed trades or invalid inputs');
   }
