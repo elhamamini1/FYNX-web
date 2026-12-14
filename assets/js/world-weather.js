@@ -49,7 +49,7 @@
   const windReading=n=>Number.isFinite(n)&&n>=0?value(n*3.6,' km/h'):'—';
   const localDate=(d,z)=>new Intl.DateTimeFormat('sv-SE',{timeZone:z,day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date(d));
   function time(d,options={hour:'numeric',minute:'2-digit'}){
-    return d?new Date(d).toLocaleString([],{timeZone:city[6],...options}):'—';
+    return typeof d==='string'&&Number.isFinite(Date.parse(d))?new Date(d).toLocaleString([],{timeZone:city[6],...options}):'—';
   }
   function persist(){
     try{localStorage.setItem(key,JSON.stringify({favorites,unit}));}catch{note.textContent='Storage unavailable. Changes last for this visit.';}
