@@ -14,10 +14,23 @@
   const pins=new Map(), presets=['New York City','London','Dubai','Tokyo','Sydney','Cape Town','Los Angeles','Paris'];
   let unit='C', favorites=[], city, forecast, sun, map, globe=true, ticket=0, cities=[],layer='temp';
   let cityIndexState='loading';
+  function validCity(c,zones){
+    if(!Array.isArray(c)||c.length<7||!c.slice(0,4).every(v=>typeof v==='string')||!c[0].trim()||
+      !Number.isFinite(c[4])||Math.abs(c[4])>90||!Number.isFinite(c[5])||Math.abs(c[5])>180||
+      typeof c[6]!=='string'||!c[6].trim())return false;
+    if(!zones.has(c[6])){
+      try{new Intl.DateTimeFormat('en',{timeZone:c[6]});zones.set(c[6],true);}
+      catch{zones.set(c[6],false);}
+    }
+    return zones.get(c[6]);
+  }
   try{
     const value=JSON.parse(localStorage.getItem(key));
     if(value?.unit==='F')unit='F';
-    if(Array.isArray(value?.favorites))favorites=value.favorites.filter(c=>Array.isArray(c)&&Number.isFinite(c[4])&&Number.isFinite(c[5])&&typeof c[0]==='string').slice(0,15);
+    if(Array.isArray(value?.favorites)){
+      const zones=new Map();
+      favorites=value.favorites.filter(c=>validCity(c,zones)).slice(0,15);
+    }
   }catch{}
   const coords=c=>({lat:c[4].toFixed(3),lon:c[5].toFixed(3)});
   const point=c=>c[4]+','+c[5];
@@ -257,16 +270,7 @@
   }).then(rows=>{
     if(!Array.isArray(rows)||!rows.length)throw new Error('Invalid city index');
     const zones=new Map();
-    const valid=rows.filter(c=>{
-      if(!Array.isArray(c)||c.length!==7||!c.slice(0,4).every(v=>typeof v==='string')||!c[0].trim()||
-        !Number.isFinite(c[4])||Math.abs(c[4])>90||!Number.isFinite(c[5])||Math.abs(c[5])>180||
-        typeof c[6]!=='string'||!c[6].trim())return false;
-      if(!zones.has(c[6])){
-        try{new Intl.DateTimeFormat('en',{timeZone:c[6]});zones.set(c[6],true);}
-        catch{zones.set(c[6],false);}
-      }
-      return zones.get(c[6]);
-    });
+    const valid=rows.filter(c=>Array.isArray(c)&&c.length===7&&validCity(c,zones));
     if(!valid.length)throw new Error('No usable city records');
     cities=valid.map(c=>[...c,[clean(label(c)),clean(c[1])]]);
     cityIndexState=valid.length===rows.length?'ready':'partial';
