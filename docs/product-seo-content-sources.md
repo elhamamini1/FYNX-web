@@ -36,7 +36,7 @@ HTTP inspection on 10 December 2026 returned 200 for all seven external catalog 
 | --- | --- |
 | [FYNX Mobile](https://site.fynxfinanceworld.com/) | iOS download; some features require an in-app subscription; Android is in development. |
 | [FYNX Funded](https://www.fynxfunded.com/) | Simulated evaluation; new purchases paused; eligibility does not guarantee payouts. |
-| [FYNX Wallet](https://ea-la.github.io/FYNX-Wallet/) | Public response is a JavaScript shell; retain the catalog's waitlist status without claiming active wallet functionality. |
+| [FYNX Finance World Wallet](https://www.fynxfinanceworld.com/wallet/) | Public response is a JavaScript shell; retain the catalog's waitlist status without claiming active wallet functionality. |
 | [Fynx Money](https://ea-la.github.io/fynx-finance-world/) | Early-access waitlist, planned pricing, and connections dependent on approval. |
 | [Public roadmap](https://roadmap.fynxfinanceworld.com/) | Product direction and planned work, not evidence that a feature is already available. |
 | [FYNX Journal publication](https://blog.fynxfinanceworld.com/) | Public articles and product updates, distinct from the private Trading Journal. |

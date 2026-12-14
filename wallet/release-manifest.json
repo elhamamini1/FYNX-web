@@ -1,0 +1,19 @@
+{
+  "repository": "elhamamini1/FYNX-Wallet",
+  "revision": "b7f17d2d5628125c264a342512ebc2896f130f2c",
+  "files": {
+    "index.html": "56f8b67ecb932c06335c201fe58e0af99e29931ad999494d6d0d69dcd812fe7b",
+    "owner.html": "32f4a46297e49e2795c1ef7254a3d9d07fa88f0e99a461527c861276ca08ef9d",
+    "wallet-privacy.html": "5798945b8dfda521015e05c1cf848f46b82978d154cddcc0ffcbb6561d6985e1",
+    "wallet-route.js": "2f12db80de1663059f40d216cf8a2f4b91dd6936cd36bc5133eb385bb74a84f5",
+    "favicon.svg": "ff2cb34728a27c2bacd1d33f038ff237a411ed1d9632e47b218eb5613fc0cfa2",
+    "favicon-32.png": "35238332596e76b5f2afd9fb36c4338e0beec0dbaf6be3c801a0d0c1eff96147",
+    "apple-touch-icon.png": "d2f0a1058028936a04bc246002580048c10b1324b58132ef325cace4145a9f1e",
+    "public-site/app.js": "86c871517da92f83ffa4719501ca16103f7417761f8c1df18049f53f8dc7dd6e",
+    "public-site/firebase-config.js": "f7a1aeb83b2d836ea5b69c685d5c42c856146867b2e7ac94021401b0d926edbe",
+    "public-site/styles.css": "6f8bc378ccb959db7d03830a2e54f28f3bcdcb7d2d9a177a685168941cd8ace7",
+    "wallet-assets/app.js": "aa19de385d4d89300b659912e3da4cf50326ff7c15f9df31525d325bf5e890fd",
+    "wallet-assets/app.js.LEGAL.txt": "cfa075bd4368521872ffe92ef4a1c26e0cb4828758926633420a3c174e7dc7de",
+    "wallet-assets/styles.css": "58460115c58aa7e630ae82930f00271051938a7695ede622c31426f3b971303b"
+  }
+}

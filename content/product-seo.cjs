@@ -80,13 +80,13 @@ const keywords = {
     ],
     "intent": "external"
   },
-  "FYNX Wallet": {
+  "FYNX Finance World Wallet": {
     "primaryKeyword": "crypto wallet waitlist",
     "secondaryKeywords": [
       "crypto wallet development",
       "wallet product updates"
     ],
-    "intent": "external"
+    "intent": "informational"
   },
   "Fynx Money": {
     "primaryKeyword": "money management for traders",

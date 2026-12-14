@@ -229,17 +229,17 @@
       }
     },
     {
-      "name": "FYNX Wallet",
-      "href": "https://ea-la.github.io/FYNX-Wallet/",
-      "landingUrl": "https://ea-la.github.io/FYNX-Wallet/",
-      "eligibility": "external-canonical",
-      "reason": "The product owns a separate public website; retain its canonical destination and availability.",
+      "name": "FYNX Finance World Wallet",
+      "href": "/wallet/",
+      "landingUrl": "/wallet/",
+      "eligibility": "public-information",
+      "reason": "Preserve the established public URL and improve its unique page content.",
       "primaryKeyword": "crypto wallet waitlist",
       "secondaryKeywords": [
         "crypto wallet development",
         "wallet product updates"
       ],
-      "intent": "external",
+      "intent": "informational",
       "status": "Waitlist",
       "metrics": {
         "monthlyVolume": 10,

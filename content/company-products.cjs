@@ -15,7 +15,7 @@ module.exports = [
     item('Finance World','/home.html','Your workspace for finance, markets and trading research.'),
     item('FYNX Mobile','https://site.fynxfinanceworld.com/','Explore FYNX on iPhone. Free to download, with some tools and analytics requiring an in-app subscription.','iOS'),
     item('FYNX Funded','https://www.fynxfunded.com/','Simulated trading evaluations and account tools. New purchases are paused.','Purchases paused'),
-    item('FYNX Wallet','https://ea-la.github.io/FYNX-Wallet/','Follow wallet development and join the public waitlist.','Waitlist'),
+    item('FYNX Finance World Wallet','/wallet/','Follow wallet development and join the public waitlist.','Waitlist'),
     item('Fynx Money','https://ea-la.github.io/fynx-finance-world/','Follow money-management development for traders. Real bank connections are not available.','Early-access waitlist'),
     item('FYNX Pro','/pro.html','Explore advanced tools, membership features and plans.'),
     item('My accounts','/profile/accounts/','Trading account analytics and statement imports. Connections await the account service.','Connections pending'),
