@@ -432,3 +432,26 @@ test('older weekly markup still previews dates without the CSV controls', t => {
   assert.equal(p.id('fx-overlap-week-csv'), null);
   assert.equal(p.id('fx-overlap-week-days').children.length, 7);
 });
+
+test('committing an already calculated selection keeps the overlap and its downloads', t => {
+  const p=open(t);
+  const id='fx-overlap-date';
+  const original=p.compare('london','newyork','2026-03-11','Asia/Tokyo');
+  assert.match(original,/5 hr/);
+  p.select(id,'2026-03-11'); // a delayed native change commits the already-used value
+  assert.equal(p.id('fx-overlap-result').textContent, original);
+  assert.equal(p.id('fx-overlap-calendar').disabled,false);
+  p.id('fx-overlap-week').click();
+  p.select(id,'2026-03-11');
+  assert.equal(p.id('fx-overlap-week-view').hidden,false);
+  assert.equal(p.id('fx-overlap-week-csv').disabled,false);
+  p.select(id,'2026-03-12');
+  assert.equal(p.id('fx-overlap-week-view').hidden,true);
+  assert.equal(p.id('fx-overlap-week-csv').disabled,true);
+  p.id('fx-overlap-next').click();
+  const next=p.id(id).value;
+  assert.equal(next,'2026-03-13');
+  p.select(id,next);
+  assert.match(p.id('fx-overlap-result').textContent,/2026-03-13.*5 hr/);
+  assert.equal(p.id('fx-overlap-calendar').disabled,false);
+});

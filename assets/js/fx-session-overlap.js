@@ -50,7 +50,7 @@
   const dayMs = 86_400_000;
   const minuteMs = 60_000;
   const formatters = new Map();
-  let hasResult = false;
+  let calculatedSelection = null;
   let calendarResult = null;
 
   for (const select of [first, second]) {
@@ -324,7 +324,7 @@
     const a = sessions.get(first.value);
     const b = sessions.get(second.value);
     const utcStart = Date.parse(`${date.value}T00:00:00.000Z`);
-    hasResult = true;
+    calculatedSelection = selectionKey();
     if (!a || !b || a === b) {
       result.textContent = 'Choose two different sessions.';
       return;
@@ -347,6 +347,7 @@
           periods = overlapsFor(a, b, candidate);
           if (periods.length) {
             date.value = new Date(candidate).toISOString().slice(0, 10);
+            calculatedSelection = selectionKey();
             break;
           }
         }
@@ -383,11 +384,13 @@
   }
   const invalidate = () => {
     nextClicked = false;
+    if (calculatedSelection === null || selectionKey() === calculatedSelection) return;
+    calculatedSelection = null;
     clearCalendar();
     clearCopy();
     clearVenueTimes();
     clearWeek();
-    if (hasResult) result.textContent = 'Selection changed. Find overlap again for the current inputs.';
+    result.textContent = 'Selection changed. Find overlap again for the current inputs.';
   };
   for (const input of [first, second, date, displayZone]) {
     input.addEventListener('input', invalidate);
