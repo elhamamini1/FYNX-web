@@ -4,14 +4,15 @@
  * 1. Reads headline metadata from the FYNX news service (publisher RSS feeds / news services).
  * 2. Groups reports of the same event.  3. Links each story to markets and companies it names.
  * 4. Computes market data, rates context and dated catalysts from FYNX's public data snapshots.
- * 5. Optionally drafts narrative with an AI model (ANTHROPIC_API_KEY) and rejects drafts that
- *    add unsupported numbers, quotations or sources.  6. Holds sensitive stories for review.
+ * 5. Keeps weak or repetitive groups in the feed. 6. Holds sensitive stories for review.
  * 7. Writes article records (intelligence/data), static pages and an Intelligence sitemap.
  * Usage: node scripts/build-intelligence.cjs [--offline <dir with feeds.json>] */
 const fs = require('node:fs/promises'), path = require('node:path'), {createHash} = require('node:crypto');
 const Reader = require('../backend/news-reader.cjs');
 const E = require('./intelligence/entities.cjs'), A = require('./intelligence/analysis.cjs'), R = require('./intelligence/render.cjs');
 const P = require('./intelligence/publication.cjs');
+const Editorial = require('./intelligence/editorial.cjs');
+const reviews = require('../content/intelligence-reviews.json');
 
 const ROOT = path.resolve(__dirname, '..'), OUT = path.join(ROOT, 'intelligence'), DATA = path.join(OUT, 'data');
 const FEED = 'https://us-central1-fynx-c7a28.cloudfunctions.net/webMarketFeed';
@@ -53,7 +54,7 @@ async function getJSON(url, timeout = 20000) {
   return res.json();
 }
 async function pool(items, size, task) { const out = []; let i = 0; await Promise.all(Array.from({length: size}, async () => { while (i < items.length) { const k = i++; try { out[k] = await task(items[k]); } catch (e) { out[k] = {error: e.message}; } } })); return out; }
-const readJSON = async (f, d) => { try { return JSON.parse(await fs.readFile(f, 'utf8')); } catch { return d; } };
+const readJSON = async (f, d) => { try { return JSON.parse(await fs.readFile(f, 'utf8')); } catch (e) { if (e.code === 'ENOENT') return d; throw e; } };
 const tokens = t => [...new Set(Reader.plain(t).toLowerCase().match(/[a-z][a-z\d-]{3,}/g) || [])].filter(w => !STOP.has(w));
 const STOP = new Set('this that with from have into about after before when where will would could should their there these those more than over under says said news market markets stock stocks updates latest report reports business world company shares finance amid what your here first year week today live price prices'.split(/\s+/));
 const cleanTitle = item => Reader.plain(item.title, 300).replace(new RegExp('\\s[-–|]\\s' + Reader.plain(item.source, 80).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$'), '').trim();
@@ -182,7 +183,9 @@ async function main() {
   const args = process.argv.slice(2), offline = args.includes('--offline') ? args[args.indexOf('--offline') + 1] : null;
   const now = Date.now(), nowISO = new Date(now).toISOString();
   const [items, data, db, archive] = await Promise.all([loadFeeds(offline), loadData(offline), readJSON(path.join(DATA, 'articles.json'), {articles: []}), readJSON(path.join(DATA, 'archive.json'), {articles: []})]);
-  if (!data.markets?.quotes) throw new Error('Market snapshot unavailable; nothing published.');
+  if (!offline && !items.length) throw Error('News feeds unavailable or empty; preserving current publication.');
+  if (!Number.isInteger(MAX_NEW) || MAX_NEW<0 || MAX_NEW>600) throw Error('Invalid publication limit');
+  if (!data.markets?.quotes || (!offline && !Object.keys(data.markets.quotes).length)) throw new Error('Market snapshot unavailable; nothing published.');
   if (process.env.INTELLIGENCE_DUMP) await fs.writeFile(process.env.INTELLIGENCE_DUMP, JSON.stringify(items));
   const quotes = {...data.markets.quotes}, listings = E.buildListingIndex(data.symbols?.rows || []);
   const previous = new Map([...(archive.articles || []),...(db.articles || [])].map(r => [r.id,r]));
@@ -195,11 +198,14 @@ async function main() {
   const need = [...new Set(groups.flatMap(g => g.link.companies.map(c => c.ticker)).filter(t => t && !quotes[t]))];
   if (!offline && need.length) Object.assign(quotes, await extraQuotes(need, now));
   const review = [];
+  const screen = Editorial.screening();
+  for (const r of records.values()) screen(r);
   let created = 0, updated = 0;
   // Larger, better-sourced, newer groups first.
   groups.sort((a, b) => b.items.length - a.items.length || Date.parse(b.items.at(-1).publishedAt) - Date.parse(a.items.at(-1).publishedAt));
   for (const g of groups) {
     const ownerId = g.items.map(i => owner.get(short(i.id))).find(Boolean), existing = ownerId && records.get(ownerId);
+    if (existing && (existing.method === 'ai' || Object.hasOwn(reviews,existing.slug))) continue;
     if (existing && now - Date.parse(existing.publishedAt) > RECHECK_HOURS * 3600000) continue;
     // A company leads only when the main headline is about it; otherwise the macro market leads.
     const lead = [...g.items].sort((a, b) => (Reader.editorialTier?.(b) || 0) - (Reader.editorialTier?.(a) || 0) || Date.parse(a.publishedAt) - Date.parse(b.publishedAt))[0].title;
@@ -214,11 +220,11 @@ async function main() {
     if (!existing && created >= MAX_NEW) continue;
     const primary = [...g.items].sort((a, b) => (Reader.editorialTier?.(b) || 0) - (Reader.editorialTier?.(a) || 0) || Date.parse(a.publishedAt) - Date.parse(b.publishedAt))[0];
     const sources = [primary, ...g.items.filter(i => i !== primary)].slice(0, 8).map(i => ({publisher: i.source, title: i.title, url: i.url, publishedAt: i.publishedAt}));
+    if (sources.length<2) continue; // one report stays available through the original reader
     const newSources = !existing || sources.length > existing.sources.length;
     // Retry a previous miss; an old null or clipped/unbound excerpt must not
     // remain frozen forever simply because the source count did not change.
     const excerpt = !newSources&&reusableExcerpt(existing?.excerpt,primary,now) ? existing.excerpt : offline ? null : await readerExcerpt(primary);
-    if (sources.length < 2 && !excerpt) continue; // too little source material for a meaningful page
     const macro = A.macroContext(data.desk, g.link.themes, linked), catalysts = A.catalysts({companies: g.link.companies, markets: linked, themes: g.link.themes}, {earnings: data.earnings, desk: data.desk}, now);
     const dataPoints = A.dataAnalysis(stats, macro).points;
     const id = existing?.id || createHash('sha256').update(primary.id).digest('hex').slice(0, 12);
@@ -227,15 +233,16 @@ async function main() {
       sources, excerpt, markets: linked.map(m => m.symbol), stats, companies: g.link.companies, themes: g.link.themes, macro, catalysts, dataPoints,
       facts: [...sources.slice(0, 5).map(s => `${s.publisher} (${R.when(s.publishedAt)}): ${s.title}`), ...(excerpt?.numbers?.length ? [`Figures in the ${excerpt.publisher} brief: ${excerpt.numbers.join(', ')}`] : [])],
       method: existing?.method || 'data', narrative: existing?.narrative || null, model: existing?.model || null};
-    if (process.env.ANTHROPIC_API_KEY && (newSources || !rec.narrative)) {
-      const facts = {storyHeadlines: sources.map(s => ({publisher: s.publisher, publishedAt: s.publishedAt, headline: s.title})), sourceExcerpt: excerpt ? {publisher: excerpt.publisher, text: excerpt.text} : null, sources: sources.map(s => ({publisher: s.publisher})),
-        companies: rec.companies, themes: rec.themes.map(t => t.label), markets: [...new Set(stats.map(s => s.assetClass))], marketData: stats.map(s => ({name: s.name, symbol: s.symbol, last: s.priceText, day: s.dayText, oneMonth: s.m1, yearToDate: s.ytd, fromHigh: s.fromHigh, high: s.high, typicalDailySwingPct: s.sigma, moveVsTypical: s.zscore, asOf: s.asOf})),
-        macro: macro.map(m => m.text), upcoming: catalysts.map(c => ({date: c.date, event: c.title, detail: c.detail})), computedNotes: dataPoints.map(p => p.text)};
-      const r = await A.aiNarrative(facts, {apiKey: process.env.ANTHROPIC_API_KEY, model: process.env.INTELLIGENCE_MODEL || 'claude-haiku-5-5'}).catch(e => ({status: 'error', error: e.message}));
-      if (r.status === 'ok') { rec.narrative = r.narrative; rec.method = 'ai'; rec.model = r.model; rec.headline = existing?.headline && existing.method === 'ai' ? existing.headline : r.narrative.headline; }
-      else if (r.status === 'rejected') { review.push({reason: 'AI draft failed checks: ' + (r.problems || []).join('; '), title: primary.title, sources: sources.map(s => s.publisher), at: nowISO}); if (!existing) continue; }
-      else console.warn('AI narrative', r.status, r.error || '');
+    // Saving a model response used to publish it automatically. Scheduled
+    // builds now emit data only and never request or promote AI narrative.
+    const invalid = Editorial.errors(rec,now);
+    if (invalid.length) {
+      review.push({reason:invalid.join(', '),title:primary.title,sources:sources.map(s=>s.publisher),at:nowISO});
+      continue;
     }
+    const flags = screen(rec,false).issues;
+    if (!existing && (flags.length || stats.some(s=>now-Date.parse(s.asOf)>4*DAY))) continue;
+    if (!existing) screen(rec);
     records.set(id, rec); if (existing) updated++; else created++;
   }
   // Original-source links point at the publisher, not at a news aggregator's redirect.
@@ -250,8 +257,10 @@ async function main() {
   let list = all.filter(r => now-Date.parse(r.publishedAt)<KEEP_DAYS*DAY).slice(0, MAX_RECORDS);
   for (const r of all) {
     // Refresh deterministic copy even when a saved record kept its original data.
-    r.summary = summaryLine(r);
-    r.whyData = whyLine(r);
+    if (!Object.hasOwn(reviews,r.slug)) {
+      r.summary = summaryLine(r);
+      r.whyData = whyLine(r);
+    }
     r.related = relatedFor(r, list);
     Object.assign(r,P.publicationDates(r,previous.get(r.id),now));
   }
@@ -266,7 +275,7 @@ async function main() {
   const prevReview = (await readJSON(path.join(DATA, 'review.json'), {items: []})).items.filter(x => now - Date.parse(x.at) < 3 * DAY);
   await fs.writeFile(path.join(DATA, 'review.json'), JSON.stringify({generatedAt: nowISO, items: [...review, ...prevReview].slice(0, 200)}, null, 1) + '\n');
   require('./build-news-seo.cjs').build(ROOT,{now});
-  console.log(`groups ${groups.length} · created ${created} · updated ${updated} · published ${list.length} · held for review ${review.length} · AI ${process.env.ANTHROPIC_API_KEY ? 'on' : 'off'}`);
+  console.log(`groups ${groups.length} · created ${created} · updated ${updated} · published ${list.length} · held for review ${review.length} · scheduled AI off`);
 }
 if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });
 module.exports = {cluster, slugify, relatedFor, cleanTitle, NOT_NEWS,excerptFromArticle,reusableExcerpt,sanitizeStoredExcerpts};

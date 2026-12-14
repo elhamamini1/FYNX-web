@@ -3,11 +3,14 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const config = JSON.parse(fs.readFileSync(path.join(root, 'config/advertising.json'), 'utf8'));
-const allowed = ['index.html', 'learn.html', 'news/news.html', 'market-analysis.html'];
+const allowed = ['learn.html'];
 if (!Array.isArray(config.pages) || config.pages.some(page => !allowed.includes(page))) throw Error('Ads may only appear on approved public editorial pages');
 if (config.enabled && (!/^ca-pub-\d{16}$/.test(config.publisherId) || !/^\d{10}$/.test(config.slotId) || !config.siteApproved || !config.privacyAndConsentReady)) {
   throw Error('Advertising requires real publisher and slot IDs, site approval, and configured privacy/consent messaging');
 }
+const ads = path.join(root, 'ads.txt');
+const seller = 'google.com, ' + config.publisherId.slice(3) + ', DIRECT, f08c47fec0942fa0';
+if (config.enabled && fs.existsSync(ads) && fs.readFileSync(ads,'utf8').trim() !== seller) throw Error('Cannot overwrite a different verified publisher');
 for (const page of allowed) {
   const file = path.join(root, page);
   let html = fs.readFileSync(file, 'utf8').replace(/<!-- FYNX AD START -->[\s\S]*?<!-- FYNX AD END -->\n?/g, '');
@@ -18,7 +21,6 @@ for (const page of allowed) {
   }
   fs.writeFileSync(file, html);
 }
-const ads = path.join(root, 'ads.txt');
-if (config.enabled) fs.writeFileSync(ads, `google.com, ${config.publisherId.replace('ca-', '')}, DIRECT, f08c47fec0942fa0\n`);
-else if (fs.existsSync(ads)) fs.unlinkSync(ads);
+// The seller record also verifies ownership independently of ad serving.
+if (config.enabled && !fs.existsSync(ads)) fs.writeFileSync(ads, seller + '\n');
 console.log(config.enabled ? 'Advertising placements generated.' : 'Advertising prepared; disabled until publisher approval and configuration.');

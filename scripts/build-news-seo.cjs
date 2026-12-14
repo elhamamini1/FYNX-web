@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const R = require('./intelligence/render.cjs');
 const P = require('./intelligence/publication.cjs');
+const {correctVolatility} = require('./intelligence/editorial.cjs');
 const {presentationRecord} = require('./intelligence/source-provenance.cjs');
 const {inspect} = require('./build-site-metadata.cjs');
 const readJSON = (file, fallback) => fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : fallback;
@@ -28,7 +29,10 @@ function build(root = path.resolve(__dirname,'..'), {now = Date.now()} = {}) {
   const all = new Map([...archived,...active].map(r => [r.slug,r]));
   const previous = new Map([...all].map(([slug,r])=>[slug,JSON.parse(JSON.stringify(r))]));
   require('./build-intelligence.cjs').sanitizeStoredExcerpts(all,now);
-  for (const record of all.values()) Object.assign(record,P.publicationDates(record,previous.get(record.slug),now));
+  for (const record of all.values()) {
+    Object.assign(record,P.publicationDates(record,previous.get(record.slug),now));
+    correctVolatility(record,now);
+  }
   write(path.join(data,'articles.json'),JSON.stringify({...db,articles:active})+'\n');
   if (archived.length) write(path.join(data,'archive.json'),JSON.stringify({version:1,articles:archived})+'\n');
   const reader = fs.readFileSync(path.join(root,'news/article.html'),'utf8');

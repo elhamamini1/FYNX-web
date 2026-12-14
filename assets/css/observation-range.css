@@ -1,0 +1,17 @@
+.fx-article .observation {font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.observation details {border-block-start:1px solid #8886;padding:6px 0}
+.observation summary {cursor:pointer;padding:12px 2px;font-weight:650;line-height:1.5}
+.observation .range-labels {display:flex;justify-content:space-between;gap:12px;font-size:.9rem}
+.observation .range-labels span:last-child {text-align:right}
+.observation .range-track {position:relative;margin:19px 9px 16px;height:5px;background:repeating-linear-gradient(90deg,#8886 0 calc(25% - 2px),transparent 0 25%)}
+.observation .range-track i {position:absolute;top:50%;width:14px;height:14px;border-radius:50%;background:currentColor;transform:translate(-50%,-50%)}
+.observation .range-track [data-scenario] {border:2px solid currentColor;background:transparent;border-radius:0;width:12px;height:23px}
+.observation fieldset {min-width:0;padding:10px 0;border:0;margin:0}
+.observation label {display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:.5rem}
+.observation input[type=range] {box-sizing:border-box;width:100%;margin:0;accent-color:currentColor;height:44px;cursor:ew-resize}
+.observation output {display:block;line-height:1.65;min-height:3.3em;margin-bottom:.75rem}
+.observation button {min-height:44px}
+.observation :focus-visible {outline:2px solid currentColor;outline-offset:3px}
+.observation p,.observation output {font-size:1rem}
+.observation time {white-space:normal}
+@media(max-width:480px){.observation output {min-height:5em}.observation .range-labels{font-size:.82rem}}

@@ -109,11 +109,11 @@ test('Terminal backlog refresh pins only selected build-managed assets and rewri
  // Release Asset Regression reads the checkout. Site Quality first publishes
  // the scoped versions from the merge commit. Require one complete set.
  const pinnedBoot = [
-  ['app','20261213-qlib-1'],
-  ['factorloop',TERMINAL_QUEUE_PIN],
-  ['optlab','20261212-monitor-2'],
-  ['portfolio','20261211-port-coverage-1'],
-  ['quantlab-strategy','20261212-monitor-1']
+  ['app','20261213-port-session-feed-2'],
+  ['factorloop','20261213-factor-shown-csv-1'],
+  ['optlab','20261213-optlab-evaluation-csv-1'],
+  ['portfolio','20261213-port-matched-session-1'],
+  ['quantlab-strategy','20261213-terminal-btest-hold-side-1']
  ].map(([name,version])=>{
   const asset='assets/js/terminal/'+name+'.js';
   assert.ok(SCOPED_ASSET_VERSIONS[asset],asset);
@@ -121,8 +121,12 @@ test('Terminal backlog refresh pins only selected build-managed assets and rewri
  });
  assert.ok(pinnedBoot.every(([src])=>loaded.includes(src)) || pinnedBoot.every(([,src])=>loaded.includes(src)),
   'Terminal must contain either all source boot pins or all published boot pins');
+ // The shared footer is refreshed separately from the Terminal boot set.
+ const footer='/assets/js/company-products.js?v=';
+ const footerPin=[footer+'20261212-quality-1',footer+SCOPED_ASSET_VERSIONS['assets/js/company-products.js']];
+ assert.ok(footerPin.some(src=>loaded.includes(src)),'Expected footer source or release version');
  let source=page,published=page;
- for(const [oldUrl,newUrl] of [...previousBoot,...pinnedBoot]){
+ for(const [oldUrl,newUrl] of [...previousBoot,...pinnedBoot,footerPin]){
   const asset=oldUrl.split('?')[0];
   assert.equal(loaded.filter(url=>url.split('?')[0]===asset).length,1,asset);
   source=source.replace(`src="${newUrl}"`,`src="${oldUrl}"`);

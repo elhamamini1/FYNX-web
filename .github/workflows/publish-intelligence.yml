@@ -1,7 +1,7 @@
 name: Publish FYNX Intelligence
 # Builds FYNX Intelligence pages from the news service and FYNX's public data snapshots
 # and commits them to /intelligence on main (GitHub Pages and Vercel deploy from main).
-# Optional secret ANTHROPIC_API_KEY enables AI-assisted narrative (checked before publishing).
+# The scheduled publisher produces data briefs only.
 on:
   schedule:
     - cron: '23 */2 * * *'
@@ -27,11 +27,12 @@ jobs:
         with: {node-version: '22'}
       - name: Build Intelligence
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           INTELLIGENCE_MAX_NEW: ${{ github.event.inputs.max_new || '30' }}
         run: node scripts/build-intelligence.cjs
       - name: Check pages
-        run: node --test tests/intelligence/*.test.cjs
+        run: |
+          node --test tests/intelligence/*.test.cjs
+          node scripts/intelligence/editorial.cjs > "$RUNNER_TEMP/editorial.json"
       - name: Commit
         run: |
           git config user.name "fynx-intelligence[bot]"

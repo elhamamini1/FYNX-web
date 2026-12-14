@@ -6,7 +6,13 @@
   "FYNX INTELLIGENCE · DATA BRIEF",
   "Original reporting: Investing.com · Dec 10, 2026, 9:07 AM UTC",
   "Sources (1)",
-  "Archived brief. The sources, market observations and event dates below describe the publication period and are not current market information."
+  "Archived brief. The sources, market observations and event dates below describe the publication period and are not current market information.",
+  "Analysis for education and research. Not investment advice. Publishers are credited by name. FYNX is not affiliated with or endorsed by them.",
+  "Check your result",
+  "Exchange rates and import costs",
+  "Size a position from the loss you can plan for",
+  "Multiply pip value per lot by lots and stop distance in pips. For $10 per pip per lot, 0.1 lots and 30 pips, the loss is $30 before costs. Omitting the lot fraction overstates it tenfold.",
+  "For 10,000 units and a 0.0001 pip, each pip is one unit of the quote currency. Do the currency conversion before comparing that amount with your account balance. A fifth decimal can represent a tenth of a pip."
  ],
  "translations": {
   "es": [
@@ -16,7 +22,13 @@
    "FYNX INTELLIGENCE · INFORME DE DATOS",
    "Información original de Investing.com · 10 de diciembre de 2026, 9:07 a. m. UTC",
    "Fuentes (1)",
-   null
+   null,
+   "Análisis para educación e investigación. No es asesoramiento de inversión. Se identifica a cada medio por su nombre. FYNX no está afiliada a esos medios ni cuenta con su respaldo.",
+   "Comprueba tu resultado",
+   "Tipos de cambio y costes de importación",
+   "Calcula el tamaño de una posición a partir de la pérdida prevista",
+   "Multiplica el valor del pip por lote por el número de lotes y por la distancia al stop en pips. Con $10 por pip por lote, 0,1 lotes y 30 pips, la pérdida es de $30 antes de costes. Omitir la fracción de lote multiplica el resultado por diez.",
+   "Con 10.000 unidades y un pip de 0,0001, cada pip equivale a una unidad de la divisa cotizada. Convierte el importe antes de compararlo con el saldo de tu cuenta. El quinto decimal puede representar una décima de pip."
   ],
   "fr": [
    "Investing.com a publié cette nouvelle le 10 décembre 2026, 9:07 du matin UTC. Au 10 décembre 2026, 8:33 du matin UTC, le cours USD/CHF était de 0.8569, en variation de +0.13% sur la séance.",
@@ -25,6 +37,12 @@
    "FYNX INTELLIGENCE · NOTE CHIFFRÉE",
    "Reportage original d’Investing.com · 10 décembre 2026, 9:07 du matin UTC",
    "Sources (1)",
+   null,
+   "Analyse à des fins pédagogiques et de recherche. Ceci ne constitue pas un conseil en investissement. Les éditeurs sont cités par leur nom. FYNX n’est ni affilié à ces éditeurs ni soutenu par eux.",
+   null,
+   null,
+   null,
+   null,
    null
   ],
   "de": [
@@ -34,6 +52,12 @@
    "FYNX INTELLIGENCE · DATENÜBERBLICK",
    "Erstbericht von Investing.com · 10. Dezember 2026, 9:07 UTC",
    "Quellen (1)",
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
    null
   ],
   "it": [
@@ -43,6 +67,12 @@
    "FYNX INTELLIGENCE · SCHEDA DATI",
    "Notizia originale di Investing.com · 10 dicembre 2026, 9:07 UTC",
    "Fonti (1)",
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
    null
   ],
   "pt": [
@@ -52,6 +82,12 @@
    "FYNX INTELLIGENCE · BOLETIM DE DADOS",
    "Reportagem original do Investing.com · 10 de dezembro de 2026, 9:07 UTC",
    "Fontes (1)",
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
    null
   ],
   "tr": [
@@ -61,6 +97,12 @@
    "FYNX INTELLIGENCE · VERİ ÖZETİ",
    "İlk haber Investing.com · 10 Aralık 2026, 9:07 UTC",
    "Kaynaklar (1)",
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
    null
   ],
   "ru": [
@@ -70,6 +112,12 @@
    "FYNX INTELLIGENCE · ОБЗОР ДАННЫХ",
    "Первоисточник — Investing.com · 10 декабря 2026 года, 9:07 UTC",
    "Источники (1)",
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
    null
   ],
   "ar": [
@@ -79,6 +127,12 @@
    "FYNX INTELLIGENCE · موجز بيانات",
    "التغطية الأصلية من Investing.com · 10 ديسمبر 2026، 9:07 صباحًا UTC",
    "المصادر (1)",
+   null,
+   "تحليل لأغراض التعليم والبحث، وليس نصيحة استثمارية. تُذكر أسماء الناشرين. لا تتبع FYNX لهؤلاء الناشرين ولا تحظى بتأييدهم.",
+   null,
+   null,
+   null,
+   null,
    null
   ],
   "fa": [
@@ -88,6 +142,12 @@
    "FYNX INTELLIGENCE · گزارش داده‌ها",
    "گزارش اصلی Investing.com · 10 دسامبر 2026، ساعت 9:07 صبح UTC",
    "منابع (1)",
+   null,
+   "این تحلیل برای آموزش و پژوهش است و توصیهٔ سرمایه‌گذاری نیست. نام ناشران ذکر شده است. FYNX به این ناشران وابسته نیست و از سوی آن‌ها تأیید نشده است.",
+   null,
+   null,
+   null,
+   null,
    null
   ],
   "hi": [
@@ -97,6 +157,12 @@
    "FYNX INTELLIGENCE · डेटा सारांश",
    "मूल रिपोर्ट Investing.com · 10 दिसंबर 2026, सुबह 9:07 UTC",
    "स्रोत (1)",
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
    null
   ],
   "ja": [
@@ -106,6 +172,12 @@
    "FYNX INTELLIGENCE · データ速報",
    "原報道 Investing.com · 2026年十二月10日 午前9:07 UTC",
    "出典（1件）",
+   null,
+   "教育・研究を目的とした分析であり、投資助言ではありません。各発行元の名称を明記しています。FYNX は各発行元と提携しておらず、推奨も受けていません。",
+   null,
+   null,
+   null,
+   null,
    null
   ],
   "ko": [
@@ -115,7 +187,13 @@
    "FYNX 인텔리전스 · 데이터 브리핑",
    "최초 보도: Investing.com · 2026년 12월 10일 오전 9:07 UTC",
    "출처 (1곳)",
-   "지난 기사입니다. 아래의 출처, 시장 관측치 및 이벤트 날짜는 기사 발행 당시의 정보이며 현재 시장 정보가 아닙니다."
+   "지난 기사입니다. 아래의 출처, 시장 관측치 및 이벤트 날짜는 기사 발행 당시의 정보이며 현재 시장 정보가 아닙니다.",
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
   ],
   "zh-CN": [
    "Investing.com 于2026年十二月10日 9:07 UTC报道此事。截至2026年十二月10日 8:33 UTC，USD/CHF 报0.8569，当日涨跌幅为+0.13%。",
@@ -124,6 +202,12 @@
    "FYNX INTELLIGENCE · 数据简报",
    "原报道：Investing.com · 2026年十二月10日 9:07 UTC",
    "来源（1个）",
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
    null
   ]
  }

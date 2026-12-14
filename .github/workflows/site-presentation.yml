@@ -20,8 +20,14 @@ jobs:
       - run: node --test scripts/test-release-assets.cjs scripts/test-terminal-route-history.cjs scripts/test-terminal-portfolio-saved-state.cjs scripts/test-terminal-scanner-saved-state.cjs scripts/test-news-reader-links.cjs scripts/test-news-preferences-storage-clear.cjs
       - run: node scripts/package-static.cjs
       - run: node scripts/test-site-http.cjs
+      - name: Validate editions and publisher identity
+        run: |
+          node scripts/test-adsense-verification.cjs
+          node scripts/build-i18n-pages.cjs
+          node scripts/test-i18n-release.cjs dist
       - name: Exercise the protected package with disposable test keys
         run: node scripts/test-web-membership-browser.cjs
+      - run: node scripts/audit-publication.cjs dist
       - name: Check desktop and mobile navigation
         run: |
           node scripts/serve-static-preview.cjs &
