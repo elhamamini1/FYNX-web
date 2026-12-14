@@ -539,13 +539,13 @@
                 <option value="5" selected>5% of candle range (default)</option>
                 <option value="10">10% of candle range</option>
               </select>
-              <div class="muted" id="pivotAgreementHint">Sets how close the methods’ levels must be to count as one area. Does not change the levels or downloads.</div>
+              <div class="muted" id="pivotAgreementHint">Sets how close the methods’ levels must be to count as one area. Included in copied scenario links; does not change the levels or downloads.</div>
             </div>
             <p id="pivotInputError" class="pivot-input-error" hidden></p>
             <div class="actions">
               <button type="button" id="calculateBtn"><i class="fas fa-calculator"></i> Calculate</button>
               <button type="button" id="clearBtn"><i class="fas fa-broom"></i> Clear</button>
-              <button type="button" id="shareScenarioBtn" data-scenario-fields="high,low,close,method,price" data-scenario-optional="price" data-scenario-run="calculateBtn"><i class="fas fa-link"></i> Copy scenario link</button>
+              <button type="button" id="shareScenarioBtn" data-scenario-fields="high,low,close,method,price,pivotAgreement" data-scenario-optional="price" data-scenario-run="calculateBtn"><i class="fas fa-link"></i> Copy scenario link</button>
             </div>
           </div>
         </div>

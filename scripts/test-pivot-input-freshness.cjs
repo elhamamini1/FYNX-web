@@ -196,3 +196,47 @@ test('native change after keyboard calculation keeps the new result, not an old 
   c.low.value = '98'; c.low.fire('change');
   assertFresh(c);
 });
+
+test('scenario links round-trip the agreement view and accept only available widths', () => {
+  const shareMarkup = html.match(/<button\b[^>]*\bid="shareScenarioBtn"[^>]*>/)[0];
+  const attrs = Object.fromEntries([...shareMarkup.matchAll(/(data-[\w-]+)="([^"]*)"/g)].map(([, k, v]) => [k, v]));
+  const menu = html.match(/<select\b[^>]*\bid="pivotAgreement"[^>]*>([\s\S]*?)<\/select>/)[1];
+  const options = [...menu.matchAll(/<option value="([^"]+)"/g)].map(x => ({value:x[1]}));
+  const defaultWidth = menu.match(/<option value="([^"]+)" selected/)[1];
+  const helper = fs.readFileSync(require('node:path').join(__dirname, '../assets/js/scenario-link.js'), 'utf8');
+  function bridge(search) {
+    const state = {};
+    function control(value, values) {
+      return {value, tagName:values ? 'SELECT' : 'INPUT', options:values, click(){state.calculated = {...valuesRead()};}};
+    }
+    const controls = {high:control(''), low:control(''), close:control(''), price:control(''), method:control('classic',[{value:'classic'},{value:'woodie'}]),
+      pivotAgreement:control(defaultWidth,options), calculateBtn:control('')};
+    Object.entries(controls).forEach(([id, el]) => { el.id = id; });
+    const valuesRead = () => Object.fromEntries(Object.entries(controls).map(([k,v])=>[k,v.value]));
+    const button = {getAttribute:k=>attrs[k]??null,parentElement:{parentNode:{insertBefore() {}}},
+      addEventListener:(name,fn)=>{state.share=fn;}};
+    vm.runInNewContext(helper,{URLSearchParams,
+      navigator:{clipboard:{writeText:link=>{state.link=link;return Promise.resolve();}}},
+      window:{location:{search,origin:'https://www.fynxfinanceworld.com',pathname:'/tools/pivot'}},
+      document:{readyState:'complete',querySelectorAll:()=>[button], getElementById:id=>controls[id],
+        createElement:()=>({setAttribute(){}})}});
+    return {state,controls};
+  }
+  const sender = bridge('');
+  Object.entries({high:'110', low:'100', close:'104', price:'106', method:'woodie', pivotAgreement:'10'})
+    .forEach(([k,v])=>{sender.controls[k].value=v;});
+  sender.state.share();
+  const link = new URL(sender.state.link);
+  assert.equal(link.pathname,'/tools/pivot');
+  assert.equal(link.searchParams.get('pivotAgreement'),'10');
+  const recipient = bridge(link.search);
+  for (const field of ['high','low','close','price','method','pivotAgreement'])
+    assert.equal(recipient.state.calculated[field],sender.controls[field].value,field);
+  link.searchParams.delete('price');
+  link.searchParams.delete('pivotAgreement');
+  const older = bridge(link.search);
+  assert.equal(older.state.calculated.pivotAgreement,'5');
+  assert.equal(older.state.calculated.price,'');
+  link.searchParams.set('pivotAgreement','99');
+  assert.equal(bridge(link.search).state.calculated.pivotAgreement,'5');
+});
