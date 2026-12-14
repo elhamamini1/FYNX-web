@@ -254,5 +254,16 @@ ok(T.DESK_DEFS.strategy?.slots.length === 4 && T.RENDER.btest && T.RENDER.optim 
   }
 }
 
+{
+ const mk=(entryI,exitI,ret,open=false)=>({entryI,exitI,ret,open});
+ const rows=[mk(3,11,-9),mk(10,12,-8),mk(11,12,-.04),mk(12,12,-.05),mk(13,14,0),mk(15,16,-.05),mk(15,17,-.6,true),mk(17,20,-.8),mk(18,17,-.9)];
+ const result=S.backtestTradeLog(rows,'holdout-losses',10,19);
+ ok(result.total===3&&result.rows.map(r=>r.number).join(',')==='6,4,3','loss log excludes crossing/open/flat/outside sample and retains original numbers');
+ const many=Array.from({length:55},(_,i)=>mk(11+i,11+i,-(55-i)/100));
+ const cap=S.backtestTradeLog(many,'holdout-losses',10,70);
+ ok(cap.total===55&&cap.rows.length===40&&cap.rows[0].number===1&&cap.rows.at(-1).number===40,'rank first then cap');
+ const recent=S.backtestTradeLog(many,'recent',10,70);
+ ok(recent.rows.length===40&&recent.rows[0].number===55&&recent.rows.at(-1).number===16,'recent list unchanged');
+}
 if (!fail) console.log('Strategy Lab: rule parser, next-bar fills, gap stops, costs, optimizer and forecaster checks passed.');
 process.exit(fail ? 1 : 0);

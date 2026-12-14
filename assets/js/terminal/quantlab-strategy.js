@@ -604,7 +604,16 @@
     ]);
     return [headers, ...rows].map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
   }
-  function tradeExportCard(r, table, sym, tf) {
+  function backtestTradeLog(trades, mode, split, end) {
+    const indexed = trades.map((trade, index) => ({trade, number:index + 1}));
+    if (mode !== 'holdout-losses') return {total:indexed.length, rows:indexed.slice(-40).reverse()};
+    const losses = indexed.filter(({trade:t}) => t && !t.open && finite(t.ret) && t.ret < 0 &&
+      Number.isSafeInteger(t.entryI) && Number.isSafeInteger(t.exitI) && t.entryI > split &&
+      t.exitI >= t.entryI && t.exitI <= end);
+    losses.sort((a, b) => a.trade.ret - b.trade.ret || b.number - a.number);
+    return {total:losses.length, rows:losses.slice(0,40)};
+  }
+  function tradeExportCard(r, sym, tf) {
     const tools = el('div', 'fx-ql-row'), status = note('');
     status.setAttribute('role', 'status');
     const download = btn('Download all trades (CSV)', 'fx-ql-btn', () => {
@@ -626,9 +635,45 @@
     download.style.minHeight = '44px';
     download.disabled = !r.res.trades.length;
     tools.append(download);
-    const scroll = el('div'); scroll.style.overflowX = 'auto'; scroll.append(table);
-    return card(`TRADES (LAST ${Math.min(40, r.res.trades.length)} OF ${r.res.trades.length})`, tools,
-      note(r.res.trades.length ? 'CSV includes every simulated trade in this run. Timestamps identify bars in UTC. Open positions have no exit or closed return.' : 'No simulated trades to export.'), status, scroll);
+    const view = el('select'), label = el('label', '', 'Trade log view ');
+    view.style.minHeight = '44px';
+    for (const [key, text] of [['recent','Most recent trades'], ['holdout-losses','Largest losses after the split']]) {
+      const option = el('option', '', text); option.value = key; view.append(option);
+    }
+    label.append(view); tools.prepend(label);
+    const description = note(''), count = note('');
+    count.setAttribute('role','status');
+    const scroll = el('div'); scroll.style.overflowX = 'auto';
+    const table = el('table', 'fx-ql-tbl'), head = el('thead'), th = el('tr'), body = el('tbody');
+    table.setAttribute('aria-label','Backtest trade log');
+    for (const k of ['#','SIDE','ENTRY','EXIT','BARS','RETURN','EXIT REASON']) {
+      const cell = el('th', '', k); cell.scope = 'col'; th.append(cell);
+    }
+    head.append(th); table.append(head,body); scroll.append(table);
+    const render = () => {
+      const loss = view.value === 'holdout-losses';
+      const {rows,total} = backtestTradeLog(r.res.trades,view.value,r.cut,r.N - 1);
+      count.textContent = total ? 'Showing '+rows.length+' of '+total+(loss?' qualifying losses.':' simulated trades.') :
+        (loss?'No losing trades entered after the split and closed by the final bar.':'No simulated trades.');
+      description.textContent = loss ? 'Only trades entered after the split and closed by the final bar are ranked, from worst net trade return first. Original trade numbers still match the CSV.' :
+        'Most recent trades first. Open positions have no exit or closed return in the CSV.';
+      body.replaceChildren();
+      for (const {trade:t, number} of rows) {
+        const tr = el('tr'), ret = el('td', '', spct(t.ret, 2));
+        ret.style.color = t.ret >= 0 ? '#3ecf8e' : '#ff5a4f';
+        tr.append(el('td', '', String(number)), el('td', '', t.side > 0 ? 'LONG' : 'SHORT'),
+          el('td', '', `${r.B.day[t.entryI]} @ ${num(t.entry, t.entry < 10 ? 4 : 2)}`),
+          el('td', '', t.open ? 'open' : `${r.B.day[t.exitI]} @ ${num(t.exit, t.exit < 10 ? 4 : 2)}`),
+          el('td', '', String(t.bars)), ret, el('td', '', t.why));
+        body.append(tr);
+      }
+      scroll.hidden = !rows.length;
+    };
+    view.disabled = !r.res.trades.length;
+    view.addEventListener('change',render);
+    render();
+    return card('TRADE LOG', tools, description, count,
+      note(r.res.trades.length ? 'CSV includes every simulated trade and labels bar timestamps in UTC.' : 'No simulated trades to export.'), status, scroll);
   }
   function ruleChips(R) {
     const box = el('div', 'fx-sl-chips'), add = (k, v) => { const c = el('span', 'fx-sl-chip'); c.append(el('b', '', k), document.createTextNode(v)); box.append(c); };
@@ -798,9 +843,7 @@
     const eqc = chartBox(300); out.append(card('EQUITY (LOG SCALE) · SHADED = OUT OF SAMPLE', eqc));
     const grid = el('div', 'fx-sl-grid'), pc = chartBox(300), mc = chartBox(Math.max(160, 22 * 11 + 30));
     grid.append(card('LAST 160 BARS · ▲ ENTRY ▼ EXIT', pc), card('MONTHLY RETURNS (%)', mc)); out.append(grid);
-    const tbl = el('table', 'fx-ql-tbl'), th = el('tr'); ['#', 'SIDE', 'ENTRY', 'EXIT', 'BARS', 'RETURN', 'EXIT REASON'].forEach(x => th.append(el('th', '', x))); tbl.append(th);
-    r.res.trades.slice(-40).reverse().forEach((t, k) => { const tr = el('tr'), rc2 = el('td', '', spct(t.ret, 2)); rc2.style.color = t.ret >= 0 ? '#3ecf8e' : '#ff5a4f'; tr.append(el('td', '', String(r.res.trades.length - k)), el('td', '', t.side > 0 ? 'LONG' : 'SHORT'), el('td', '', `${r.B.day[t.entryI]} @ ${num(t.entry, t.entry < 10 ? 4 : 2)}`), el('td', '', t.open ? 'open' : `${r.B.day[t.exitI]} @ ${num(t.exit, t.exit < 10 ? 4 : 2)}`), el('td', '', String(t.bars)), rc2, el('td', '', t.why)); tbl.append(tr); });
-    out.append(tradeExitBreakdownCard(r), holdingTimeCard(r), tradeExportCard(r, tbl, exportSym, exportTf));
+    out.append(tradeExitBreakdownCard(r), holdingTimeCard(r), tradeExportCard(r, exportSym, exportTf));
     out.append(card('HOW THE ENGINE WORKS', ...['Event-driven and bar by bar: rules are checked at each bar’s close, market orders fill at the next bar’s open, so there is no look-ahead. Stops and targets trigger inside the bar; a gap through the level fills at the open; if both are touched in one bar the stop is assumed (conservative).', 'Prices are Yahoo Finance bars (daily bars adjusted for splits and dividends). Each fill pays the selected fee, slippage and half-spread. Volatility sizing scales exposure to a 15% annual target (max 1.5×) using the last 20 bars.', 'Out-of-sample = the last part of history, shown separately because rules tuned on the full history usually look better than they will be. The probabilistic Sharpe ratio (Bailey & López de Prado) estimates the chance the true Sharpe is above zero.', 'Research only: FYNX does not send orders. For FX lots, prop-firm rules and MT5/cTrader code, use the full Quant Analyst.'].map(note)));
     const ql = el('a', 'fx-ql-btn', 'Open Quant Analyst ↗'); ql.href = `/quant-analyst?symbol=${encodeURIComponent(BV.sym)}`; ql.target = '_blank'; ql.rel = 'noopener'; ql.style.cssText = 'align-self:flex-start;display:inline-flex;align-items:center;text-decoration:none'; out.append(ql);
     requestAnimationFrame(() => {
@@ -1331,5 +1374,5 @@
       grid: {cols: '1fr 1fr 1fr 1fr 1fr 1fr', areas: ['s1 s1 s1 s2 s2 s2', 's1 s1 s1 s2 s2 s2', 's3 s3 s3 s4 s4 s4']}};
     const qi = T.DESK_ORDER.indexOf('quant'); T.DESK_ORDER.splice(qi >= 0 ? qi + 1 : 1, 0, 'strategy');
   }
-  T.StrategyLab = {backtestSlippageStress, optimizerDrawdownTime, optimizerConcentration, optimizerRiskShares, holdingTimesAfterSplit, tradeExitBreakdown, tradeCsv, worstDrawdownEpisode, monthlyOutOfSample, significance, parseRules, normalizeText, backtest, perf, covEstimate, hrp, erc, minVarLambda, projCapped, weightsFor, features, forecastAt, fcastAnalogRows, fcastBandOutcomes, smaArr, emaArr, rsiArr, atrArr, candleChart};
+  T.StrategyLab = {backtestSlippageStress, optimizerDrawdownTime, optimizerConcentration, optimizerRiskShares, backtestTradeLog, holdingTimesAfterSplit, tradeExitBreakdown, tradeCsv, worstDrawdownEpisode, monthlyOutOfSample, significance, parseRules, normalizeText, backtest, perf, covEstimate, hrp, erc, minVarLambda, projCapped, weightsFor, features, forecastAt, fcastAnalogRows, fcastBandOutcomes, smaArr, emaArr, rsiArr, atrArr, candleChart};
 });
