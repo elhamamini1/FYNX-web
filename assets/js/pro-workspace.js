@@ -1056,7 +1056,35 @@ function appendSavedReviewComparison(panel,sample,keys){
  }
  group.append(list);panel.append(group);
 }
-function savedReviewSummary(items){
+function appendRecentUncheckedDates(panel,sample,keys,isCurrent){
+ if(sample.length<2)return;
+ const section=node('section');
+ section.setAttribute('data-saved-review-missed-dates','');
+ const label=node('label','Checklist step','saved-tool-filter'),select=node('select');
+ const placeholder=node('option','Choose a step');placeholder.value='';select.append(placeholder);
+ for(const [key,name] of keys){
+  const choice=node('option',name);choice.value=key;select.append(choice);
+ }
+ label.append(select);
+ const status=node('p');status.setAttribute('role','status');
+ const dates=node('ul');dates.hidden=true;
+ section.append(node('h3','When was a step left unchecked?'),
+  node('p','Dates are when you saved the checklist, not when you traded. Uses the latest '+sample.length+' complete, dated checklists with unique IDs.'),
+  label,status,dates);
+ select.addEventListener('change',()=>{
+  dates.replaceChildren();dates.hidden=true;status.textContent='';
+  if(!section.isConnected||!isCurrent()||!keys.some(([key])=>key===select.value))return;
+  const unchecked=sample.filter(r=>r.unchecked.has(select.value));
+  status.textContent=unchecked.length?unchecked.length+' of '+sample.length+' saves had this step unchecked.':
+   'This step was checked in all '+sample.length+' saves.';
+  for(const record of unchecked){
+   const row=node('li');row.append(journalSnapshotDate(record.date));dates.append(row);
+  }
+  dates.hidden=!unchecked.length;
+ });
+ panel.append(section);
+}
+function savedReviewSummary(items,isCurrent){
  const now=Date.now();
  const keys=definitions.review.filter(([, , ,type])=>type==='checkbox');
  const eligible=items.filter(item=>item?.product==='review'&&item.locked!==true&&
@@ -1084,7 +1112,9 @@ function savedReviewSummary(items){
   node('p','Based on your newest '+sample.length+' complete saved checklists with a date.'),
   node('p',max?'Most often unchecked: '+counts.filter(x=>x.count===max).map(x=>x.label).join('; ')+'.':'No steps were unchecked in this sample.'),
   list);
- appendSavedReviewComparison(panel,valid.filter(record=>!duplicates.has(record.id)),keys);
+ const unique=valid.filter(record=>!duplicates.has(record.id));
+ appendSavedReviewComparison(panel,unique,keys);
+ if(!unique[5]||unique[4].date!==unique[5].date)appendRecentUncheckedDates(panel,unique.slice(0,5),keys,isCurrent);
  panel.append(node('p','This is a self-assessment of your trading process, not a performance rating.'));
  return panel;
 }
@@ -1250,7 +1280,7 @@ async function loadSaved(revision=membershipRevision){
   heading.tabIndex=-1;heading.focus({preventScroll:true});
  }
  if(accountIsCurrent(uid,epoch)&&state.plans?.[state.tier]?.products?.includes('review')){
-  const summary=savedReviewSummary(d.items);
+  const summary=savedReviewSummary(d.items,()=>current()&&accountIsCurrent(uid,epoch)&&state.plans?.[state.tier]?.products?.includes('review'));
   if(summary){
    summary.open=wasReviewOpen;
    $('savedItems').append(summary);

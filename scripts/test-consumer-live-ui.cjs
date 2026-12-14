@@ -3253,3 +3253,36 @@ test('paid saved Stress exports only the currently selected same-shock summary',
   next.querySelector('button').click();assert.equal(downloads.length,2);
  }finally{h.close();}
 });
+
+test('Pro checklist step filters recent dated saves without exposing notes or making requests',async()=>{
+ const now=Date.UTC(2026,11,14,12), day=86400000, keys=['plan','risk','event','execution','review'];
+ const make=(id,days,missing=[],locked=false)=>({id,name:'Fixture secret name',product:'review',locked,
+  createdAt:now-days*day,input:{notes:'Fixture secret note'},result:{missing,completed:keys.filter(k=>!missing.includes(k))}});
+ const data=[make('first',1,['risk']),make('duplicate',2,['risk']),make('duplicate',3,['risk']),
+  make('second',4,['risk']),make('locked',.5,['risk'],true),make('future',-1,['risk']),
+  make('third',5,['event']),make('fourth',6),make('fifth',7),make('outside latest five',8,['risk'])];
+ const h=await load({user:true,now,tier:'starter',query:'?tool=review',handler:q=>q.action==='list'?{items:data,limit:25}:undefined});
+ const section=h.document.querySelector('[data-saved-review-missed-dates]'),select=section.querySelector('select');
+ assert.equal(section.querySelector('time'),null);
+ const choose=key=>{select.value=key;select.dispatchEvent(new h.document.defaultView.Event('change'));};
+ choose('risk');
+ assert.match(section.textContent,/2 of 5 saves/);
+ assert.deepEqual([...section.querySelectorAll('time')].map(x=>x.dateTime),[1,4].map(days=>new Date(now-days*day).toISOString()));
+ assert.doesNotMatch(section.textContent,/Fixture secret/);
+ choose('plan');assert.match(section.textContent,/checked in all 5 saves/);assert.equal(section.querySelector('time'),null);
+ assert.deepEqual(h.calls.map(q=>q.action),['status','list']);
+ await h.changeUser(null);
+ choose('risk');assert.equal(section.querySelector('time'),null);
+ assert.equal(h.document.querySelector('[data-saved-review-missed-dates]'),null);
+ h.close();
+});
+
+test('a tie across the five-save boundary does not invent missed-check history',async()=>{
+ const now=Date.UTC(2026,11,14,12), day=86400000;
+ const items=[1,2,3,4,5,5].map((n,i)=>({id:'review-'+i,name:'Fixture',product:'review',createdAt:now-n*day,
+  result:{completed:['plan','event','execution','review'],missing:['risk']}}));
+ const h=await load({user:true,now,tier:'starter',query:'?tool=review',handler:q=>q.action==='list'?{items,limit:25}:undefined});
+ assert.ok(h.document.querySelector('[data-saved-review-summary]'));
+ assert.equal(h.document.querySelector('[data-saved-review-missed-dates]'),null);
+ h.close();
+});
