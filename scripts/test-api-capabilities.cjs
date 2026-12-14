@@ -97,3 +97,35 @@ test('the three trader products appear with ready-to-run presets once the backen
  assert.equal(d.querySelector('#panel .notice'),null);
  dom.window.close();
 });
+
+test('reference data presets require server support and follow the published contract',()=>{
+ const reference=require('../backend/developer-reference.cjs');
+ const paths=JSON.parse(fs.readFileSync(path.join(root,'api/openapi.json'),'utf8')).paths;
+ for(const name of reference.routes){
+  const json=paths['/v1/markets/'+name].post.requestBody.content['application/json'];
+  assert.doesNotThrow(()=>reference.validate(name,json.example));
+ }
+ const {dom,w,d}=workspace();
+ w.location.hash='data';w.testApi.render();
+ assert.equal(d.querySelectorAll('.public-records button').length,4);
+ w.testApi.setState({profile:{name:'Test'},limits:{plan:'Free'},keys:[],referenceRoutes:['fx']});
+ const select=d.querySelectorAll('.public-records button');
+ assert.equal(select.length,5);
+ select[4].click();w.testApi.render();
+ assert.equal(d.querySelector('#run-form select').value,'markets/fx');
+ assert(!d.querySelector('#run-form option[value="markets/revenue"]'));
+ dom.window.close();
+});
+
+test('owner allowance uses server entitlement and honors a saved lower cap',()=>{
+ const state={profile:{name:'Test'},limits:require('../backend/developer-core.cjs').ownerLimits(),
+  keys:[],requests:[],month:'2026-12',usage:{calls:2}};
+ const {dom,w,d}=workspace(state);
+ w.location.hash='overview';w.testApi.render();
+ assert.equal(d.querySelector('.quota strong').textContent,'Unlimited monthly requests');
+ assert.equal(d.querySelector('.quota progress'),null);
+ w.testApi.setState({...state,effectiveCap:100});
+ assert.equal(d.querySelector('.quota strong').textContent,'98 of 100 requests left');
+ assert.equal(d.querySelector('.quota progress').value,2);
+ dom.window.close();
+});

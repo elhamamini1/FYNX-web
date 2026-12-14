@@ -2,7 +2,7 @@
 html[data-theme="dark"] :is(.ws-header button,.ws-panel button,.notice button,.ws-nav a[aria-current],.stat,.pill,.ws-panel .empty,dialog){background:#25372c;color:#edf3ed;border-color:#435b4a}
 html[data-theme="dark"] .error{background:#472522;color:#ffd8d0!important}
 .scopes{border:1px solid var(--line);border-radius:6px;padding:14px 16px 4px;margin:0 0 18px}.scopes legend{font-size:12px;color:var(--muted);padding:0 6px}.scopes label{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--ink);font-size:13px;margin-bottom:10px}.scopes code{font-size:11px;color:var(--muted)}
-.plan-cards .stat{display:flex;flex-direction:column;gap:6px}.plan-cards .stat.current{outline:2px solid var(--green,#2f6b45)}.plan-cards .stat.current::after{content:'Current plan';font:10px var(--mono);color:var(--muted)}.plan-buy{margin-top:8px;align-self:flex-start}
+.plan-cards .stat{display:flex;flex-direction:column;gap:6px}.plan-cards .stat.current{outline:2px solid var(--green,#2f6b45)}.plan-buy{margin-top:8px;align-self:flex-start}
 /* New-key dialog: copy actions and the ready-to-run first request */
 #key-dialog{max-height:92vh;overflow-y:auto}
 #key-dialog h3{margin:22px 0 4px;font-size:18px}
@@ -14,3 +14,147 @@ html[data-theme="dark"] .error{background:#472522;color:#ffd8d0!important}
 /* iPhone (site-qa run 108): sign-in email/password, environment picker and the new-key box were 12-14px, so iOS Safari
    zoomed the page on tap; the "Retry" link shown when sign-in cannot load was a 22px-tall target. */
 @media (hover:none) and (pointer:coarse){#workspace input:not([type=checkbox]):not([type=radio]),#workspace select,#key-dialog textarea{font-size:16px}#notice .text-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 6px;margin-left:0}}
+
+/* Developer workspace */
+.ws-header{margin:auto}
+.ws-header .brand + a{margin-left:auto;text-decoration:none;font-size:14px}
+#workspace{max-width:1376px;padding:0 48px 70px}
+#auth-panel{max-width:426px;margin:clamp(35px,7vh,95px) auto 0;padding:0 0 32px}
+.auth-card{margin:0;padding:25px 0 0;border-top:3px solid var(--ink)}
+.auth-card .kicker{font-size:11px;margin-bottom:13px}
+.auth-card h1{font-size:37px;font-weight:700;margin-bottom:8px}
+#auth-description{margin-bottom:23px}
+.auth-card .micro{text-align:center;border-top:1px solid var(--line);padding-top:16px;color:var(--muted)}
+.auth-card .micro a{color:var(--ink)}
+#auth-form input{border-radius:4px;background:var(--white);min-height:48px;padding-inline:13px}
+#auth-form #password{padding-right:76px}
+#auth-form .password-label{align-items:baseline}
+#auth-form label{margin-bottom:7px}
+#auth-form input:autofill{box-shadow:0 0 0 80px var(--white) inset;-webkit-text-fill-color:var(--ink)}
+#auth-panel #providers button,#auth-panel #auth-submit{border-radius:4px}
+#auth-panel #providers button:hover{border-color:var(--muted)}
+#auth-panel #providers button:disabled{cursor:wait;opacity:.7}
+#auth-panel #signup,#auth-panel #reset-password{min-height:36px}
+#auth-panel #show-password{background:var(--white);color:var(--ink);top:5px;bottom:5px;right:5px;border-left:1px solid var(--line);border-radius:0}
+#auth-panel .mode-switch{margin-top:9px}
+#auth-panel #providers{margin-top:0}
+#auth-panel .divider{margin:10px 0 4px}
+.auth-card p,#workspace .ws-nav p{font-size:14px;line-height:1.55}
+#providers{display:grid;gap:10px;margin-top:24px}
+#providers button,#auth-submit{display:flex;width:100%;border:1px solid var(--line);border-radius:9px;min-height:47px;gap:12px;align-items:center;justify-content:center;color:var(--ink);background:var(--white);font-size:15px;font-weight:600}
+#providers button:hover{background:var(--panel)}
+.divider,.password-label,.endpoint{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.divider{color:var(--muted);margin:8px 0 15px;font-size:12px}
+.divider:before,.divider:after{content:"";height:1px;flex:1;background:var(--line)}
+.api-workspace label{font-size:14px;font-weight:550;color:var(--ink)}
+.password-label label{margin:0}
+.password-input{position:relative}
+#show-password{position:absolute;top:3px;bottom:3px;right:3px;color:var(--green);font-size:13px;font-weight:600;background:var(--panel);border-radius:6px;padding:0 13px;border:0}
+#password{padding-right:75px}
+.api-workspace :is(input:not([type=checkbox]),select,textarea){border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;font-size:16px;min-height:46px}
+.api-workspace textarea{font:14px/1.6 var(--mono);min-height:200px}
+.api-workspace :is(input,progress){accent-color:var(--green)}
+.api-workspace .text-button{color:var(--green);font-size:14px;font-weight:650;text-underline-offset:3px;padding:0}
+#auth-submit{margin-top:20px}
+.auth-card .mode-switch{text-align:center;margin:18px 0 0}
+.auth-card .micro{font-size:12px;margin:13px 0 0}
+#auth-message{font-size:14px;line-height:1.6;margin:14px 0 0;padding:11px 14px;border-radius:8px}
+.ws-layout{grid-template-columns:232px minmax(0,1fr);gap:clamp(30px,4vw,64px);padding-top:38px}
+.ws-nav{padding-right:25px;border-right:1px solid var(--line)}
+.ws-nav a{font-size:14px;min-height:44px;padding:10px 14px;border-radius:8px;font-weight:500;color:var(--muted)}
+.ws-nav nav{margin-top:20px;gap:3px}
+#workspace .ws-nav p{margin-top:22px;font-size:12px}
+html[data-theme] .ws-nav a:is(:hover,[aria-current]),html[data-theme] .api-workspace .pill{background:var(--soft);color:var(--green)}
+#panel{min-width:0;outline:0;overflow-wrap:anywhere}
+#panel .eyebrow{font-size:11px;margin:0 0 14px}
+#panel h1{font-weight:720;margin-bottom:16px;font-size:clamp(30px,3.2vw,44px)}
+#panel h2{font-weight:650;letter-spacing:-.04em;margin:30px 0 13px}
+html[data-theme] #panel :is(.stat,.empty,.quota,.profile-summary,.endpoint){padding:20px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink)}
+#panel .stat strong{font-size:clamp(25px,2.4vw,32px)}
+#panel .stat span{font-size:13px}
+#panel .quota{margin-bottom:24px}
+.quota progress{display:block;width:100%;height:10px;margin:12px 0}
+#panel .quota p,#panel .profile-summary p{margin:0}
+.endpoint code{background:transparent;font-size:13px}
+html[data-theme] .api-workspace :is(.ws-header,.ws-panel,.notice,dialog) button:not(.primary,.api-appearance){border:1px solid var(--line);background:var(--white);color:var(--ink);min-height:44px;padding:10px 14px;border-radius:8px;font-size:14px}
+html[data-theme] .api-workspace :is(.ws-header,.ws-panel,.notice,dialog) button:not(.primary):hover{background:var(--soft)}
+#panel .button{font-size:14px;min-height:46px;text-decoration:none}
+#panel form:not(#run-form){max-width:740px}
+#panel .scopes{border-radius:10px;background:var(--panel)}
+#panel .scopes label{padding-block:5px;margin-bottom:6px;cursor:pointer}
+#panel .scopes input{margin-right:8px;width:16px;height:16px;vertical-align:middle}
+#panel .scopes code{font-weight:400;float:right}
+#panel .plan-cards .current{outline:2px solid var(--green)}
+.plan-cards .current:before{content:'Current plan';font-weight:600;color:var(--green);font-size:13px}
+#panel .help{font-size:14px!important}
+#panel .table-wrap{overflow:auto}
+#panel pre{padding:18px}
+#notice:not(:empty),#verification{padding:14px 18px;border-radius:10px;line-height:1.6;font-size:15px;border:1px solid var(--line)}
+#notice:not(.error){background:var(--soft)}
+#key-dialog{background:var(--white);color:var(--ink);border-radius:15px}
+#key-dialog #new-key{min-height:86px}
+#first-call{background:var(--panel);color:var(--ink)}
+@media(max-width:920px){
+ #workspace{padding-inline:4%}
+
+
+ .ws-layout{grid-template-columns:100%;gap:26px;padding:24px 0}
+ .ws-nav{padding:0;border:0;min-width:0}
+ .ws-nav label{display:flex;align-items:center;gap:15px;margin-bottom:8px}
+ .ws-nav select{width:auto;flex:1;margin:0}
+ .ws-nav nav{display:grid;grid-template-columns:repeat(3,1fr);margin:0;gap:3px;align-items:stretch}
+ .ws-nav nav a{font-size:13px;padding:7px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.25}
+ #workspace .ws-nav p{display:none}
+}
+@media(max-width:650px){
+ #workspace{padding-inline:5%;padding-bottom:85px}
+ .auth-card{padding-top:20px}
+ #auth-panel{margin-top:28px}
+ .ws-header{flex-wrap:nowrap;gap:8px}
+ .ws-header .brand{gap:4px;font-size:20px}
+ .ws-header .brand img{width:24px;height:24px}
+ .ws-header .brand span{padding-left:6px}
+ .ws-header:has(#signout:not([hidden])) .brand + a{display:none}
+ .ws-header .api-appearance{margin-left:auto}
+ .ws-header .brand + a{font-size:13px}
+ #panel .stats{grid-template-columns:1fr;gap:9px}
+ #panel .stats:not(.plan-cards) .stat{display:flex;align-items:center;justify-content:space-between;padding:12px 15px}
+ #panel .scopes code{display:block;float:none;width:fit-content;margin:3px 0 0 28px}
+ .form-grid{grid-template-columns:1fr}
+ #panel .scopes{min-width:0}
+ #panel .actions{gap:14px}
+ .api-workspace textarea{font-size:16px}
+}
+
+#auth-form #auth-submit{color:var(--on-accent);background:var(--accent);border-color:var(--accent)}
+#auth-form #auth-submit:hover{filter:brightness(.95)}
+#panel .plan-cards .current:before{font-size:13px}
+#panel h1,.auth-card h1{letter-spacing:-.042em;word-spacing:.04em}
+#panel .actions{gap:18px}
+#panel .actions a:not(.button){font-size:14px}
+#panel .eyebrow{letter-spacing:.1em}
+#panel .pill{letter-spacing:.03em;text-transform:uppercase}
+#panel .plan-cards .current:before{order:5}
+#panel .quota progress{appearance:none;border:0;background:var(--line);border-radius:6px;overflow:hidden}
+.quota progress::-webkit-progress-bar{background:var(--line)}
+.quota progress::-webkit-progress-value{background:var(--green)}
+.ws-nav select#mobile-page{display:none}
+@media(max-width:760px){
+ .ws-nav select#mobile-page{display:block;width:100%;margin:0}
+ .ws-nav nav{display:none}
+ .ws-nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
+ .ws-nav label{display:block;margin:0;font-size:0;min-width:0}
+ .ws-nav #environment{width:100%}
+ .ws-nav select{padding:10px 5px;font-size:16px}
+}
+
+@media(min-width:1160px){#panel .plan-cards:has(.stat:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}}
+#panel .plan-cards button{color:var(--green);font-weight:650}
+
+.public-records{padding:18px 22px;border-radius:12px;background:var(--panel);border:1px solid var(--line);margin:16px 0 32px}
+#panel .public-records h2{margin-top:0}
+#panel .public-records .actions,#panel .scopes .actions{gap:8px}
+#panel .scopes .actions{margin-bottom:12px}
+#response>button{float:right}
+#response pre{clear:both}
+#reload-history{margin-bottom:14px}

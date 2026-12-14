@@ -1,30 +1,43 @@
 // Clickjacking guard: GitHub Pages cannot send frame-ancestors, so refuse to render API key controls inside a frame.
 if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.location.href);}catch(e){}throw new Error('FYNX workspace cannot run inside a frame.');}
+import {emailProblem,passwordProblem,lockedSeconds,clearFailedSignIns,noteFailedSignIn,sendVerification} from '/assets/js/account-security.js?v=20261206-clean-urls-1';
 import {withMfa} from '/assets/js/mfa.js?v=20261206-clean-urls-1';
 import {app,auth,authPersistenceReady} from '/auth/firebase.js?v=20261206-clean-urls-1';
-import {onAuthStateChanged,GoogleAuthProvider,OAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,signOut,reload} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
+import {onAuthStateChanged,GoogleAuthProvider,OAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,updateProfile,signOut,reload} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
 import {getFunctions,httpsCallable} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js';
 const $=s=>document.querySelector(s),escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Firebase loaded: from here on, slow or failed steps are explained by this module, not by the boot fallback.
 window.__fynxWorkspaceReady=true;
-const funcs=getFunctions(app,'us-central1');let state=null,env='test',busy=false,loadVersion=0;
+const funcs=getFunctions(app,'us-central1');let state=null,env='test',busy=false,loadVersion=0,selectedRecord=null;
 const endpoint='https://us-central1-fynx-c7a28.cloudfunctions.net/developerGateway';
-const call=async(action,data={})=>{const r=(await httpsCallable(funcs,'developerWorkspace',{timeout:60000})({action,environment:env,...data})).data;if(action==='run'&&r.status>=400&&data.route?.startsWith('/v1/propfirm/'))throw new Error(r.error?.message||'Event rejected.');return r;};
-const bill=async(action,extra={})=>(await httpsCallable(funcs,'developerBilling',{timeout:60000})({action,...extra})).data;
+const call=async(action,data={})=>{const uid=auth.currentUser?.uid;const r=(await httpsCallable(funcs,'developerWorkspace',{timeout:60000})({action,environment:env,...data})).data;if(uid!==auth.currentUser?.uid)throw Error('Account changed.');if(action==='run'&&r.status>=400&&data.route?.startsWith('/v1/propfirm/'))throw new Error(r.error?.message||'Event rejected.');return r;};
+const bill=async(action,extra={})=>{
+ const uid=auth.currentUser?.uid;
+ const response=await httpsCallable(funcs,'developerBilling',{timeout:60000})({action,...extra});
+ if(!uid||uid!==auth.currentUser?.uid)throw Error('Account changed.');
+ return response.data;
+};
 // Plan catalog shown in Billing. Must match backend/developer-plans.cjs (checked by scripts/test-openapi.cjs).
 const PLANS=[['free','Free',0,1000,10,null],['developer','Developer',19,25000,20,0.5],['business','Business',99,250000,50,0.3]];
-function navigateBilling(value){const url=new URL(value);if(url.protocol!=='https:'||!['checkout.stripe.com','billing.stripe.com'].includes(url.hostname))throw Error('Invalid billing destination.');location.assign(url.href);}
+function navigateBilling(value){const url=new URL(value);if(url.username||url.password||url.port||url.protocol!=='https:'||!['checkout.stripe.com','billing.stripe.com'].includes(url.hostname))throw Error('Invalid billing destination.');location.assign(url.href);}
 function notice(text,bad=false){$('#notice').textContent=text;$('#notice').className=bad?'error':'';}
-async function task(fn){if(busy)return;busy=true;$('#environment').disabled=true;document.querySelectorAll('#panel button').forEach(b=>b.disabled=true);try{await fn();}catch(e){notice(e.message||'Request failed. Please retry.',true);}finally{busy=false;$('#environment').disabled=false;document.querySelectorAll('#panel button').forEach(b=>b.disabled=false);}}
+async function task(fn){
+ if(busy)return;
+ busy=true;
+ const controls=[...document.querySelectorAll('#workspace button:enabled,#environment,#signout,#mobile-page')];
+ controls.forEach(b=>b.disabled=true);
+ try{await fn();}catch(e){notice(authMessages[e.code]||(e instanceof SyntaxError?'Check the JSON input. The request was not sent.':e.message)||'Request failed. Please retry.',true);}
+ finally{busy=false;controls.forEach(b=>b.disabled=false);}
+}
 const date=v=>v?new Date(v).toLocaleString():'—';
-const json=v=>'<pre>'+escape(JSON.stringify(v,null,2))+'</pre>';
+const json=v=>'<pre tabindex="0">'+escape(JSON.stringify(v,null,2))+'</pre>';
 const table=(cols,rows)=>'<div class="table-wrap" tabindex="0"><table><thead><tr>'+cols.map(c=>'<th>'+escape(c)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 const empty=s=>'<p class="empty">'+escape(s)+'</p>';
 const field=(name,label,value='',type='text')=>`<label>${escape(label)}<input name="${name}" type="${type}" value="${escape(value)}" required></label>`;
 const select=(name,label,opts)=>`<label>${label}<select name="${name}">${opts.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></label>`;
 const formData=f=>Object.fromEntries(new FormData(f));
 // API key scopes. Must match backend/developer-access.cjs (checked by scripts/test-openapi.cjs).
-const SCOPES=[['risk:calculate','Risk calculations'],['indicators:calculate','Indicators & screening'],['markets:read','Market hours & holidays'],['portfolio:calculate','Portfolio analytics'],['finance:calculate','Finance tools'],['options:calculate','Options pricing & greeks'],['journal:calculate','Trade journal analytics'],['simulation:calculate','Strategy Lab simulations'],['plan:calculate','Pre-trade check'],['propfirm:read','Prop firm: read accounts'],['propfirm:write','Prop firm: create & update']];
+const SCOPES=[['risk:calculate','Risk calculations'],['indicators:calculate','Indicators & screening'],['markets:read','Market hours & public records'],['portfolio:calculate','Portfolio analytics'],['finance:calculate','Finance tools'],['options:calculate','Options pricing & greeks'],['journal:calculate','Trade journal analytics'],['simulation:calculate','Strategy Lab simulations'],['plan:calculate','Pre-trade check'],['propfirm:read','Prop firm: read accounts'],['propfirm:write','Prop firm: create & update']];
 const scopeLabel=k=>Array.isArray(k.scopes)?(k.scopes.length===SCOPES.length?'All products':k.scopes.map(s=>escape(s)).join('<br>')):'All products (legacy key)';
 // Older backend releases do not advertise capabilities. Keep their six products
 // usable and reveal preview products only after the server confirms activation.
@@ -33,7 +46,16 @@ const LEGACY_SCOPES=SCOPES.filter(([scope])=>!PREVIEW[scope]).map(([scope])=>sco
 const GROUP_SCOPE={risk:'risk:calculate',indicators:'indicators:calculate',markets:'markets:read',portfolio:'portfolio:calculate',finance:'finance:calculate',options:'options:calculate',journal:'journal:calculate',simulation:'simulation:calculate',plan:'plan:calculate'};
 function availableScopes(){const supported=Array.isArray(state?.supported_scopes)?state.supported_scopes:LEGACY_SCOPES;return SCOPES.filter(([scope])=>supported.includes(scope));}
 function scopeAvailable(scope){return availableScopes().some(([s])=>s===scope);}
-function presetAvailable(route){const scope=GROUP_SCOPE[route.split('/')[0]];return !scope||scopeAvailable(scope);}
+const recordTypes={fx:'ECB reference rates',companies:'Company search',filings:'SEC filings',financials:'Annual financials',revenue:'Quarterly revenue'};
+function presetAvailable(route){
+ const [product,name]=route.split('/');
+ if(product==='markets'){
+  if(name==='treasury'&&!state.treasury)return false;
+  if(Object.hasOwn(recordTypes,name)&&!state.referenceRoutes?.includes(name))return false;
+ }
+ const scope=GROUP_SCOPE[product];
+ return !scope||scopeAvailable(scope);
+}
 function pendingProducts(){return Object.entries(PREVIEW).filter(([scope])=>!scopeAvailable(scope)).map(([,name])=>name);}
 function chosenScopes(form){const supported=new Set(availableScopes().map(([scope])=>scope));const picked=[...form.querySelectorAll('input[name=scope]:checked')].map(i=>i.value).filter(scope=>supported.has(scope));return picked.length===SCOPES.length?undefined:picked;}
 const presets={
@@ -51,6 +73,13 @@ const presets={
  'markets/status':{exchanges:['NYSE','LSE','HKEX','TSE']},
  'markets/holidays':{exchange:'NYSE',year:2026},
  'markets/sessions':{},
+ 'markets/exchanges':{},
+ 'markets/fx':{quote:'USD',limit:20},
+ 'markets/companies':{query:'AAPL'},
+ 'markets/filings':{cik:320193,group:'annual',limit:5},
+ 'markets/financials':{cik:320193,limit:3},
+ 'markets/revenue':{cik:320193,limit:8},
+ 'markets/treasury':{dataset:'debt',limit:10},
  'portfolio/performance':{trades:[{pnl:'250',r_multiple:'2'},{pnl:'-125',r_multiple:'-1'},{pnl:'310',r_multiple:'2.5'},{pnl:'-125',r_multiple:'-1'}],starting_balance:'10000'},
  'portfolio/drawdown':{equity:['10000','10250','10125','10435','10310','10600'],periods_per_year:252},
  'portfolio/exposure':{account_equity:'50000',account_currency:'USD',positions:[{symbol:'EURUSD',side:'long',quantity:'1',contract_size:'100000',price:'1.08',asset_class:'forex'},{symbol:'AAPL',side:'long',quantity:'100',price:'200',asset_class:'stock'}]},
@@ -74,26 +103,107 @@ const presets={
  'simulation/streaks':{win_rate_percent:'50',trades:100},
  'plan/evaluate':{direction:'long',account_balance:'10000',risk_percent:'1',entry_price:'1.0850',stop_loss_price:'1.0820',take_profit_price:'1.0940',value_per_point:'100000',lot_step:'0.01',rules:{max_risk_percent:'2',min_reward_risk:'1.5'}}
 };
-async function load(){if(!auth.currentUser)return;const version=++loadVersion,uid=auth.currentUser.uid,requestedEnv=env;const next=await call('bootstrap');if(version!==loadVersion||uid!==auth.currentUser?.uid||requestedEnv!==env)return;state=next;$('#auth-panel').hidden=true;$('#app').hidden=false;$('#signout').hidden=false;$('#verification').hidden=state.emailVerified;notice('');render();}
+async function load(forPage){if(!auth.currentUser)return;const version=++loadVersion,uid=auth.currentUser.uid,requestedEnv=env;const next=await call('bootstrap');if(version!==loadVersion||uid!==auth.currentUser?.uid||requestedEnv!==env||(forPage&&forPage!==location.hash))return;state=next;$('#auth-panel').hidden=true;$('#app').hidden=false;$('#signout').hidden=false;$('#verification').hidden=state.emailVerified;notice('');render();}
+const mobilePage=$('#mobile-page');
+document.querySelectorAll('.ws-nav a').forEach(link=>{
+ const item=document.createElement('option');item.textContent=link.textContent;item.value=link.hash.slice(1);mobilePage.add(item);
+});
+mobilePage.onchange=()=>{location.hash=mobilePage.value;};
 function render(){
  if(!state)return;const page=location.hash.slice(1)||'overview';document.querySelectorAll('.ws-nav a').forEach(a=>{if(a.hash==='#'+page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});const panel=$('#panel');
- const titles={overview:'Workspace overview',keys:'API keys',playground:'Request playground',history:'Request history',rules:'Rule sets',accounts:'Accounts & events',billing:'Billing & invoices',settings:'Settings & support'};
+ const titles={overview:'Workspace overview',keys:'API keys',playground:'Request playground',history:'Request history',rules:'Rule sets',accounts:'Accounts & events',billing:'Billing & invoices',profile:'Developer profile',data:'Market data',settings:'Settings & support'};
  panel.innerHTML=`<p class="eyebrow">${escape(env.toUpperCase())} ENVIRONMENT <span class="pill">${escape(state.limits.unlimited?'FYNX Owner — Lifetime Unlimited Access':state.limits.plan)}</span></p><h1>${titles[page]||titles.overview}</h1>`;
  const pending=pendingProducts();if(['keys','playground'].includes(page)&&pending.length)panel.innerHTML+=`<p class="notice">${escape(typeof Intl!=='undefined'&&Intl.ListFormat?new Intl.ListFormat('en',{type:'conjunction'}).format(pending):pending.join(' and '))} ${pending.length>1?'are':'is'} in preview and awaiting activation. Existing products remain available.</p>`;
+ mobilePage.value=page;document.title=(titles[page]||titles.overview)+' | FYNX API';
  if(page==='overview'){
- panel.innerHTML+=`<p>${escape(state.profile.name)} · Usage resets on the first of each month at 00:00 UTC.</p><div class="stats"><div class="stat"><span>SUCCESSFUL CALLS / ${escape(state.month)}</span><strong>${state.usage.calls.toLocaleString()}</strong></div><div class="stat"><span>INCLUDED MONTHLY CALLS</span><strong>${state.limits.unlimited?'Unlimited':state.limits.monthlyCalls.toLocaleString()}</strong></div><div class="stat"><span>REQUESTS / SECOND</span><strong>${state.limits.rps}</strong></div></div><p>Saved monthly request cap: ${state.profile.requestCap?.toLocaleString()||'Plan allowance'}. ${env==='test'?'Test usage is unbilled.':state.limits.unlimited?'Complimentary owner access: no charges and no monthly allowance.':state.limits.overage?'Extra calls are billed only above your included allowance and only up to your saved cap.':'No extra-call charges on this plan.'}</p><h2>Recent requests</h2>`+historyMarkup(state.requests)+`<h2>Connect from your server</h2><p>Use the gateway URL below followed by an endpoint path. Send your key in the Authorization header.</p>`+json({base_url:endpoint,example_path:'/v1/risk/position-size',authorization:'Bearer YOUR_KEY'})+'<p class="help">Contract values are supplied by you. Examples are not broker-verified instrument specifications.</p>';
+ overviewView(panel);
+ }else if(page==='profile'){
+ profileView(panel);
+ }else if(page==='data'){
+ panel.insertAdjacentHTML('beforeend','<p>Choose a dataset to prepare a request. You can edit the input before running it in the playground.</p><div id="market-requests"></div>');
+ const list=$('#market-requests');
+ function collection(title,items){
+  const available=items.filter(([name])=>presetAvailable('markets/'+name));
+  if(!available.length)return;
+  const group=document.createElement('section');
+  group.className='public-records';
+  const heading=document.createElement('h2');
+  heading.textContent=title;
+  const actions=document.createElement('div');
+  actions.className='actions';
+  for(const [name,label,dataset] of available){
+   const button=document.createElement('button');button.textContent=label;
+   button.onclick=()=>{
+    const route='markets/'+name;
+    selectedRecord={route,input:dataset?{dataset,limit:10}:presets[route]};
+    location.hash='playground';
+   };
+   actions.append(button);
+  }
+  group.append(heading,actions);list.append(group);
+ }
+ collection('Trading hours',[['status','Exchange status'],['sessions','Forex sessions'],['holidays','Holidays'],['exchanges','Exchanges']].filter(([key])=>presets['markets/'+key]));
+ collection('Reference rates and company data',Object.entries(recordTypes));
+ collection('U.S. Treasury',[['treasury','Auction yields','auctions'],['treasury','Reporting FX rates','fx'],['treasury','Interest rates','rates'],['treasury','Federal debt','debt']]);
+ list.insertAdjacentHTML('afterend','<p><a href="/api/markets#reference">Reference data coverage and availability ↗</a></p><p><a href="/api/docs#external-sdk">Optional third-party market feeds ↗</a></p>');
  }else if(page==='keys'){
  panel.innerHTML+='<p>Keys are scoped to this environment. Secrets are displayed only once. Rotation immediately revokes the old key.</p><form id="key-form">'+field('label','Key label','My integration')+'<fieldset class="scopes"><legend>Products this key can call</legend>'+availableScopes().map(([v,t])=>`<label><input type="checkbox" name="scope" value="${v}" checked> ${t} <code>${v}</code></label>`).join('')+'<p class="help">Grant only what the integration needs. Scopes cannot be changed later; create a new key instead. Rotation keeps the same scopes.</p></fieldset><button class="button primary">Create API key</button></form>'+(state.keys.length?table(['Label','Key prefix','Scopes','Created','Status','Actions'],state.keys.map(k=>[escape(k.label),'<code>'+escape(k.prefix)+'</code>',scopeLabel(k),escape(date(k.createdAt)),k.revokedAt?'Revoked':'Active',k.revokedAt?'—':`<button data-rotate="${escape(k.id)}">Rotate</button> <button data-revoke="${escape(k.id)}">Revoke</button>`])):empty('No keys in this environment. Create one after verifying your email.'));
- $('#key-form').onsubmit=e=>{e.preventDefault();const scopes=chosenScopes(e.target);if(scopes&&!scopes.length){notice('Choose at least one product for this key.',true);return;}task(async()=>{const result=await call('createKey',{label:new FormData(e.target).get('label'),...(scopes?{scopes}:{})});await load();showKey(result.key,scopes);});};
- panel.querySelectorAll('[data-rotate],[data-revoke]').forEach(b=>b.onclick=()=>{const rotate=!!b.dataset.rotate;if(!confirm(rotate?'Rotate this key? The old key will stop working immediately.':'Revoke this key? Requests using it will stop working immediately.'))return;task(async()=>{const old=state.keys.find(k=>k.id===(b.dataset.rotate||b.dataset.revoke));const r=await call(rotate?'rotateKey':'revokeKey',{id:b.dataset.rotate||b.dataset.revoke,label:'Rotated key'});await load();if(r.key)showKey(r.key,old?.scopes);});});
+ const scopeTools=document.createElement('div');
+ scopeTools.className='actions';
+ scopeTools.innerHTML='<button type="button" id="select-all-scopes">Select all</button><button type="button" id="clear-scopes">Clear selection</button>';
+ $('#key-form legend').after(scopeTools);
+ scopeTools.onclick=e=>{if(e.target.tagName==='BUTTON')panel.querySelectorAll('[name=scope]').forEach(input=>input.checked=e.target.id==='select-all-scopes');};
+ if(state.emailVerified===false){$('#key-form .primary').disabled=true;panel.querySelectorAll('[data-revoke],[data-rotate]').forEach(b=>b.disabled=true);}
+ $('#key-form').onsubmit=e=>{e.preventDefault();const scopes=chosenScopes(e.target);if(scopes&&!scopes.length){notice('Choose at least one product for this key.',true);return;}task(async()=>{const result=await call('createKey',{label:new FormData(e.target).get('label'),...(scopes?{scopes}:{})});showKey(result.key,scopes);await load();});};
+ panel.querySelectorAll('[data-rotate],[data-revoke]').forEach(b=>b.onclick=()=>{const rotate=!!b.dataset.rotate;if(!confirm(rotate?'Rotate this key? The old key will stop working immediately.':'Revoke this key? Requests using it will stop working immediately.'))return;task(async()=>{const old=state.keys.find(k=>k.id===(b.dataset.rotate||b.dataset.revoke));const r=await call(rotate?'rotateKey':'revokeKey',{id:b.dataset.rotate||b.dataset.revoke,label:'Rotated key'});if(r.key)showKey(r.key,old?.scopes);await load();});});
  }else if(page==='playground'){
- panel.innerHTML+='<p>Runs a real server-side calculation and records the request in this environment. Successful calls count toward its allowance.</p><form id="run-form">'+select('endpoint','Calculation',Object.keys(presets).filter(presetAvailable).map(x=>[x,x]))+'<label>JSON input<textarea id="request-input" spellcheck="false"></textarea></label><button class="button primary">Run request</button></form><p class="help">Examples use caller-supplied metadata. The engine does not fetch prices or guarantee execution outcomes.</p><div id="response" aria-live="polite"></div>';
- const picker=$('#run-form select');const fill=()=>{$('#request-input').value=JSON.stringify(presets[picker.value],null,2);};fill();picker.onchange=fill;
- $('#run-form').onsubmit=e=>{e.preventDefault();task(async()=>{const result=await call('run',{route:'/v1/'+picker.value,input:JSON.parse($('#request-input').value)});$('#response').innerHTML='<h2>Response · '+result.status+'</h2>'+json(result);});};
+ panel.innerHTML+='<p>Run a request in this environment. Successful calls count toward its allowance.</p><form id="run-form">'+select('endpoint','Endpoint',Object.keys(presets).filter(presetAvailable).map(x=>[x,x]))+'<label>JSON input<textarea id="request-input" spellcheck="false"></textarea></label><button class="button primary">Run request</button></form><p class="help">Examples use caller-supplied metadata. The engine does not fetch prices or guarantee execution outcomes.</p><div id="response" aria-live="polite"></div>';
+ const picker=$('#run-form select'),out=$('#response');const fill=()=>{out.replaceChildren();$('#request-input').value=JSON.stringify(presets[picker.value],null,2);};fill();picker.onchange=fill;
+ if(selectedRecord&&presetAvailable(selectedRecord.route)){
+  picker.value=selectedRecord.route;
+  $('#request-input').value=JSON.stringify(selectedRecord.input,null,2);
+  selectedRecord=null;
+ }
+
+ $('#run-form').onsubmit=e=>{
+  e.preventDefault();task(async()=>{
+   const route='/v1/'+picker.value;
+   const input=JSON.parse($('#request-input').value);
+   out.textContent='Running request…';picker.disabled=true;
+   try{
+    const result=await call('run',{route,input});
+    out.innerHTML='<h2>Response · '+escape(result.status)+'</h2>'+json(result);
+    const copy=document.createElement('button');copy.textContent='Copy response';
+    copy.onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(result,null,2));copy.textContent='Copied';}catch{copy.textContent='Select and copy the response manually';}};
+    out.prepend(copy);
+    if(state&&result.status===200&&!result.duplicate)state.usage.calls++;
+    if(state&&result.request_id)state.requests.unshift({route,id:result.request_id,at:Date.now(),...result});
+   }catch(e){out.textContent='Request failed. '+e.message;throw e;}
+   finally{picker.disabled=false;}
+  });
+ };
  }else if(page==='history'){
- panel.innerHTML+='<p>Successful operations and validation failures. Authenticated rejections are recorded with an explanation. Unidentified requests return errors directly to the caller.</p><div id="history-list">'+historyMarkup(state.requests)+'</div><button id="older">Load older requests</button><h2>Workspace audit</h2><p>Key changes and settings changes in this environment.</p><div id="audit-list"></div><button id="audit-load">Load audit records</button>';
+ panel.innerHTML+='<button id="reload-history">Refresh requests</button><p>Browse recent authenticated requests and validation errors in this environment.</p><div class="form-grid"><label>Search loaded requests<input type="search" id="request-search" placeholder="Endpoint or request ID"></label><label>Response<select id="status-filter"><option value="all">All statuses</option><option value="ok">Successful</option><option value="error">Errors</option></select></label></div><div id="history-list" aria-live="polite"></div><button id="older">Load older requests</button><h2>Workspace audit</h2><p>Key changes and settings changes in this environment.</p><div id="audit-list"></div><button id="audit-load">Load audit records</button>';
+ $('#reload-history').onclick=()=>task(()=>load());
+ const items=[...state.requests],list=$('#history-list'),older=$('#older');
+ const filterRequests=()=>{
+  const text=$('#request-search').value.toLowerCase().trim(),show=$('#status-filter').value;
+  const matches=items.filter(r=>[r.route,r.id,r.request_id].join(' ').toLowerCase().includes(text)&&(show==='all'||(show==='error'?r.status>=400:r.status<400)));
+  list.innerHTML=items.length&&!matches.length?empty('No loaded requests match your filters.'):historyMarkup(matches);
+ };
+ $('#request-search').oninput=filterRequests;
+ $('#status-filter').onchange=filterRequests;
+ filterRequests();
  let auditLast;$('#audit-load').onclick=()=>task(async()=>{const r=await call('history',{audit:true,...(auditLast?{before:auditLast.at,beforeId:auditLast.id}:{})});$('#audit-list').insertAdjacentHTML('beforeend',r.items.map(a=>'<details><summary>'+escape(date(a.at))+' · '+escape(a.action)+'</summary>'+json(a)+'</details>').join('')||empty('No more audit records.'));auditLast=r.items.at(-1);if(!auditLast)$('#audit-load').hidden=true;});
- let before=state.requests.at(-1)?.at,beforeId=state.requests.at(-1)?.id;$('#older').onclick=()=>task(async()=>{if(!before){notice('No more requests.');return;}const r=await call('history',{before,beforeId});$('#history-list').insertAdjacentHTML('beforeend',historyMarkup(r.items));before=r.items.at(-1)?.at;beforeId=r.items.at(-1)?.id;if(!before)$('#older').hidden=true;});
+ older.hidden=!items.length;
+ older.onclick=()=>task(async()=>{
+  const last=items.at(-1);
+  const r=await call('history',{before:last.at,beforeId:last.id});
+  if(!list.isConnected)return;
+  items.push(...r.items);filterRequests();
+  older.hidden=r.items.length<25;
+  if(!r.items.length)notice('No more requests.');
+ });
  }else if(page==='rules'){
  panel.innerHTML+='<p>Rule sets are immutable. Create a new version for changed policies. This release uses USD, boundary-balance daily loss and an explicit UTC reset hour.</p><form id="rule-form"><div class="form-grid">'+field('name','Rule set name','Evaluation phase 1')+field('starting_balance','Starting balance','100000')+field('daily_loss_percent','Daily loss %','5')+field('max_loss_percent','Maximum loss %','10')+field('profit_target_percent','Profit target %','8')+field('consistency_percent','Consistency %','40')+field('min_trading_days','Minimum trading days','5','number')+field('reset_hour_utc','Daily reset hour UTC (0–23)','22','number')+select('max_loss_type','Maximum loss model',[['static','Static'],['trailing','Trailing equity'],['trailing_locked','Trailing, capped at initial balance']])+'</div><label><input name="breach_on_touch" type="checkbox"> Breach when equity touches the floor</label><button class="button primary">Create rule set</button></form><h2>Saved rule sets</h2>'+ (state.rules.length?state.rules.map(r=>'<details><summary>'+escape(r.name)+' · '+escape(r.id)+'</summary>'+json(r)+'</details>').join(''):empty('No rule sets yet.'));
  $('#rule-form').onsubmit=e=>{e.preventDefault();task(async()=>{const input=formData(e.target);input.breach_on_touch=input.breach_on_touch==='on';await call('run',{route:'/v1/propfirm/rule-sets',input});await load();notice('Rule set saved.');});};
@@ -103,18 +213,108 @@ function render(){
  panel.querySelectorAll('[data-account]').forEach(b=>b.onclick=()=>task(async()=>{const a=state.accounts.find(x=>x.id===b.dataset.account);const h=await call('history',{accountId:a.id});$('#account-detail').innerHTML='<h2>'+escape(a.name)+'</h2>'+json({account_id:a.id,status:a.status,metrics:a.metrics||{},breach:a.breach,last_timestamp:a.last_timestamp,sequence:a.sequence})+'<p>For overnight positions, submit a <code>boundary_snapshot</code> at each UTC reset before later events. Keep the position count unchanged and provide unrealized P&amp;L at that instant. Never estimate missing boundary values.</p><form id="event-form"><label>Ordered account event<textarea id="event-input"></textarea></label><button class="button primary">Submit event</button></form><h3>Event history</h3>'+h.items.map(ev=>'<details><summary>'+escape(date(ev.at))+' · '+escape(ev.id)+'</summary>'+json(ev)+'</details>').join('');const older=document.createElement('button');older.textContent='Load older events';$('#account-detail').append(older);let lastEvent=h.items.at(-1);older.onclick=()=>task(async()=>{if(!lastEvent){notice('No more events.');return;}const more=await call('history',{accountId:a.id,before:lastEvent.at,beforeId:lastEvent.id});older.insertAdjacentHTML('beforebegin',more.items.map(ev=>'<details><summary>'+escape(date(ev.at))+' · '+escape(ev.id)+'</summary>'+json(ev)+'</details>').join(''));lastEvent=more.items.at(-1);if(!lastEvent)older.hidden=true;});$('#event-input').value=JSON.stringify({idempotency_key:crypto.randomUUID(),source_event_id:crypto.randomUUID(),sequence:a.sequence+1,event_type:'closed_trade',timestamp:new Date().toISOString(),realized_pnl:'0.00',unrealized_pnl_after:'0.00',open_position_count:0},null,2);$('#event-form').onsubmit=e=>{e.preventDefault();task(async()=>{const r=await call('run',{route:'/v1/propfirm/accounts/'+a.id+'/events',input:JSON.parse($('#event-input').value)});await load();notice('Event saved. Account status: '+r.result.status);});};}));
  }else if(page==='billing'){
  panel.innerHTML+='<p>Billing applies to your workspace’s live environment. Test calls are unbilled.</p><div class="stats plan-cards">'+PLANS.map(([k,n,price,calls,rps,over])=>`<div class="stat" data-plan="${k}"><span>${n.toUpperCase()}</span><strong>$${price}${price?'/mo':''}</strong><span>${calls.toLocaleString()} live calls/month · ${rps}/sec</span><span>${over===null?'No extra calls':`Extra calls $${over.toFixed(2)} per 1,000, only if you raise your cap`}</span>${k==='free'?'':`<button class="plan-buy" data-buy="${k}" hidden>Choose ${n}</button><span class="plan-soon" data-soon="${k}" hidden>Opening soon — not on sale yet</span>`}</div>`).join('')+'</div><p>Paid plans stop at their included calls unless you raise your monthly request cap in Settings (up to 10× the plan). Extra calls are billed per started block of 1,000 on your next invoice. Usage resets on the first of each month at 00:00 UTC; invoices follow your purchase date. Enterprise: <a href="mailto:support@fynxfunded.com?subject=FYNX%20API%20enterprise">contact us</a>.</p><p id="legacy-pro" hidden>You are on API Pro (legacy, $49/month, 50,000 calls, 30/sec). Your plan stays as it is until you cancel.</p><div class="actions"><button id="billing-refresh">Refresh billing & invoices</button><button id="upgrade" hidden>Subscribe to API Pro — $49/month</button><button id="portal">Manage billing / cancel</button></div><div id="billing-data"></div>';
- if(state.billing_mode==='test'){panel.insertAdjacentHTML('afterbegin','<p class="notice">Paid plans are on the waitlist while Stripe is in test mode. No payment details or charges are collected.</p>');$('#upgrade').textContent=state.profile.proWaitlist?'You’re on the Pro waitlist':'Join Pro waitlist — no payment';$('#portal').hidden=true;}
+ if(!state.emailVerified||state.limits.unlimited){$('#portal').hidden=!state.emailVerified||!state.profile.stripeLiveCustomer;$('#portal').onclick=()=>task(async()=>navigateBilling((await bill('portal')).url));$('#billing-refresh').hidden=true;$('#billing-data').innerHTML=empty(state.limits.unlimited?'Owner access is complimentary.':'Verify your email to manage billing.');return;}
+ if(state.billing_mode==='test'){$('#upgrade').hidden=false;panel.insertAdjacentHTML('afterbegin','<p class="notice">Paid plans are on the waitlist while Stripe is in test mode. No payment details or charges are collected.</p>');$('#upgrade').textContent=state.profile.proWaitlist?'You’re on the Pro waitlist':'Join Pro waitlist — no payment';$('#portal').hidden=true;}
+ $('#portal').hidden=true;
  if(state.billing_mode==='live'){$('#portal').hidden=!state.profile.stripeLiveCustomer;const plan=state.profile.plan||'free';$('#legacy-pro').hidden=plan!=='pro';document.querySelectorAll('.plan-cards [data-plan]').forEach(c=>c.classList.toggle('current',c.dataset.plan===plan));
  // Ask the server which plans are on sale now; only those get a buy button.
- bill('summary').then(r=>{const offered=r.pricing?.purchasable||[];if(plan!=='free')return;document.querySelectorAll('[data-soon]').forEach(t=>{t.hidden=offered.includes(t.dataset.soon);});document.querySelectorAll('[data-buy]').forEach(b=>{b.hidden=!offered.includes(b.dataset.buy);b.onclick=()=>task(async()=>{const p=PLANS.find(x=>x[0]===b.dataset.buy);if(!confirm(`Continue to Stripe Checkout for ${p[1]} at $${p[2]}/month? Extra calls are only billed if you raise your monthly cap. No charge is made until you complete Checkout.`))return;navigateBilling((await bill('checkout',{plan:b.dataset.buy})).url);});});$('#upgrade').hidden=!offered.includes('pro');}).catch(()=>{});panel.insertAdjacentHTML('beforeend','<p>After payment, choose the Live environment and create or use a live API key in API keys. Your existing live keys share the upgraded allowance.</p>');}
- $('#billing-refresh').onclick=()=>task(async()=>{const r=await bill('summary');await load();$('#billing-data').innerHTML='<h2>Subscription</h2>'+json({plan:r.plan,subscription:r.subscription,metering:r.metering})+'<h2>Invoices</h2>'+(r.invoices.length?table(['Invoice','Status','Amount','Download'],r.invoices.map(i=>[escape(i.number||i.id),escape(i.status),escape((i.amount_due/100).toFixed(2)+' '+i.currency),/^https:\/\//.test(String(i.url||''))?`<a href="${escape(i.url)}" target="_blank" rel="noopener">View invoice ↗︎</a>`:'Pending'])):empty('No invoices. You have not been charged through this workspace.'));});
+ const target=$('#billing-data');
+ target.textContent='Loading subscription and invoices…';
+ bill('summary').then(r=>{
+ if(!target.isConnected)return;
+ target.innerHTML=billingSummary(r);
+ if(r.checkout_available===false){
+  target.insertAdjacentHTML('afterbegin','<p class="notice">Checkout is temporarily unavailable. Your free workspace is still active.</p>');
+  return;
+ }
+ const offered=r.pricing?.purchasable||[];
+ if(plan!=='free'||r.plan!=='free')return;
+ if(offered.includes('pro')){
+   const card=document.createElement('div');
+   card.className='stat';
+   card.innerHTML='<span>API PRO</span><strong>$49/mo</strong><span>50,000 live calls/month · 30/sec</span><span>No extra calls</span>';
+   card.append($('#upgrade'));$('.plan-cards').append(card);
+ }
+ document.querySelectorAll('[data-soon]').forEach(t=>{t.hidden=offered.includes(t.dataset.soon);});document.querySelectorAll('[data-buy]').forEach(b=>{b.hidden=!offered.includes(b.dataset.buy);b.onclick=()=>task(async()=>{const p=PLANS.find(x=>x[0]===b.dataset.buy);if(!confirm(`Continue to Stripe Checkout for ${p[1]} at $${p[2]}/month? Extra calls are only billed if you raise your monthly cap. No charge is made until you complete Checkout.`))return;navigateBilling((await bill('checkout',{plan:b.dataset.buy})).url);});});$('#upgrade').hidden=!offered.includes('pro');}).catch(()=>{target.textContent='Could not load available plans and invoices. Refresh billing to try again.';});panel.insertAdjacentHTML('beforeend','<p>After payment, choose the Live environment and create or use a live API key in API keys. Your existing live keys share the upgraded allowance.</p>');}
+ $('#billing-refresh').onclick=()=>task(()=>load());
  $('#upgrade').onclick=()=>task(async()=>{if(state.billing_mode==='live'&&!confirm('Continue to Stripe Checkout for a $49/month subscription? No charge is made until you complete Checkout.'))return;const r=await bill('checkout',{plan:'pro'});if(r.waitlist){await load();notice(r.message);}else navigateBilling(r.url);});
  $('#portal').onclick=()=>task(async()=>{const r=await bill('portal');navigateBilling(r.url);});
  }else if(page==='settings'){
- panel.innerHTML+='<form id="settings-form">'+field('name','Workspace name',state.profile.name)+field('requestCap','Monthly request cap (per environment)',state.profile.requestCap||state.limits.monthlyCalls,'number')+'<p class="help">'+(state.limits.overage?`Your plan includes ${state.limits.monthlyCalls.toLocaleString()} calls. Set a higher cap (up to ${(state.limits.monthlyCalls*10).toLocaleString()}) to allow extra calls, billed at $${(state.limits.overageBlockCents/100).toFixed(2)} per started block of 1,000. Set it at or below your allowance to never pay for extra calls.`:'This cap can lower your included allowance. Your plan does not sell extra calls.')+'</p><button class="button primary">Save settings</button></form><h2>Account</h2><p>'+escape(auth.currentUser.email)+'</p><p>Use the password-reset option on sign-in to change your password.</p><h2>Support</h2><p>Submit an internal support ticket or email <a href="mailto:support@fynxfunded.com">support@fynxfunded.com</a>. Do not include API keys or personal trader records.</p><form id="support-form">'+field('subject','Subject')+'<label>Message<textarea name="message" minlength="10" maxlength="4000" required></textarea></label><button class="button">Save support ticket</button></form>';
- $('#settings-form').onsubmit=e=>{e.preventDefault();task(async()=>{await call('settings',formData(e.target));await load();notice('Settings saved.');});};$('#support-form').onsubmit=e=>{e.preventDefault();task(async()=>{const r=await call('support',formData(e.target));e.target.reset();notice('Support ticket saved: '+r.ticket_id);});};
+ const live=state.liveLimits|| (env==='live'?state.limits:null);
+ const limits=live||state.limits;
+ panel.innerHTML+='<h2>Appearance</h2><p>Choose white or dark green for FYNX on this browser.</p><button class="profile-appearance-control" data-theme-control data-journal-theme>Switch theme · <span data-theme-label>'+escape(document.documentElement.dataset.theme||'light')+'</span></button><h2>Workspace limits</h2>';
+ if(!live)panel.innerHTML+='<p class="notice">Switch to Live to review and edit the shared cap. Test calls are always unbilled.</p>';
+
+ panel.innerHTML+='<form id="settings-form">'+field('name','Workspace name',state.profile.name)+field('requestCap','Monthly cap applied separately to test and live',state.profile.requestCap||limits.monthlyCalls,'number')+'<p class="help">'+(limits.overage?`Your plan includes ${limits.monthlyCalls.toLocaleString()} calls. Set a higher cap (up to ${(limits.monthlyCalls*10).toLocaleString()}) to allow extra calls, billed at $${(limits.overageBlockCents/100).toFixed(2)} per started block of 1,000. Set it at or below your allowance to never pay for extra calls.`:'This cap can lower your included allowance. Your plan does not sell extra calls.')+'</p><button class="button primary">Save settings</button></form><h2>Account</h2><p>'+escape(auth.currentUser.email)+'</p><p><a href="#profile">Manage your profile and sign-in options →</a></p><h2>Support</h2><p>Submit an internal support ticket or email <a href="mailto:support@fynxfunded.com">support@fynxfunded.com</a>. Do not include API keys or personal trader records.</p><form id="support-form">'+field('subject','Subject')+'<label>Message<textarea name="message" minlength="10" maxlength="4000" required></textarea></label><button class="button">Save support ticket</button></form>';
+ const capField=$('#settings-form [name=requestCap]');
+ capField.min=1;capField.max=limits.monthlyCalls*(limits.overage?10:1);
+ if(!live){capField.disabled=true;$('#settings-form button').disabled=true;}
+ $('#settings-form').onsubmit=e=>{e.preventDefault();task(async()=>{const settings=formData(e.target);
+ if(!live)return;
+ if(Number(settings.requestCap)>limits.monthlyCalls&&!confirm('This cap allows paid extra live requests. The maximum extra cost per month is $'+(Math.ceil((settings.requestCap-limits.monthlyCalls)/1000)*limits.overageBlockCents/100).toFixed(2)+'. Save this cap?'))return;
+ await call('settings',settings);await load();notice('Settings saved.');});};$('#support-form').onsubmit=e=>{e.preventDefault();task(async()=>{const r=await call('support',formData(e.target));e.target.reset();notice('Support ticket saved: '+r.ticket_id);});};
  }else {location.hash='overview';}
 }
+function profileView(panel){
+ const user=auth.currentUser;
+ const providers=(user.providerData||[]).map(p=>({'google.com':'Google','apple.com':'Apple',password:'Email and password'}[p.providerId]||p.providerId));
+ panel.innerHTML+='<section class="profile-summary"><strong>'+escape(user.email)+'</strong><p>'+(state.emailVerified?'Verified email':'Pending verification')+' · '+escape(providers.join(', ')||'FYNX account')+'</p></section>'+
+ '<form id="profile-form">'+field('name','Display name',user.displayName||'')+'<p class="help">This name appears across your FYNX account. Rename your API workspace in <a href="#settings">Settings</a>.</p><button class="button primary">Save profile</button></form>'+
+ '<h2>Account security</h2><p>Manage your account and sign-in options on your <a href="/profile">FYNX profile ↗</a>.</p>'+
+ (providers.includes('Email and password')?'<button id="profile-reset">Email a password reset link</button>':'');
+ $('#profile-form input').maxLength=80;
+ $('#profile-form').onsubmit=e=>{e.preventDefault();task(async()=>{
+  const displayName=formData(e.target).name.trim();
+  if(!displayName)throw Error('Enter a display name.');
+  await updateProfile(user,{displayName});
+  notice('Profile saved.');
+ });};
+ if($('#profile-reset'))$('#profile-reset').onclick=()=>task(async()=>{
+  await sendPasswordResetEmail(auth,user.email,{url:workspaceUrl});notice('Check your email for a reset link.');
+ });
+}
+function overviewView(panel){
+ const {limits,usage,profile,requests,keys}=state;
+ const included=limits.monthlyCalls;
+ const cap=state.effectiveCap??Math.min(profile.requestCap||included,limits.overage&&profile.requestCapExplicit?included*10:included);
+ const allowance=state.limits.unlimited?'Unlimited':included.toLocaleString();
+ const noCap=limits.unlimited&&cap===included;
+ const quotaText=noCap?allowance+' monthly requests':Math.max(0,cap-usage.calls).toLocaleString()+' of '+cap.toLocaleString()+' requests left';
+ const activeKeys=keys.filter(k=>!k.revokedAt).length;
+ const stat=(label,value)=>'<div class="stat"><span>'+escape(label)+'</span><strong>'+escape(value)+'</strong></div>';
+ panel.innerHTML+='<p>'+escape(profile.name)+' · '+escape(state.month)+' · Resets on the first of each month at 00:00 UTC</p>'+
+ '<div class="stats">'+stat('Successful requests',usage.calls.toLocaleString())+stat('Active keys',activeKeys)+stat('Requests / second',limits.rps)+'</div>'+
+ '<section class="quota"><strong>'+ quotaText+'</strong>'+
+ (noCap?'':'<progress aria-label="Monthly request usage" max="'+cap+'" value="'+Math.min(usage.calls,cap)+'"></progress>')+'<p>'+
+ (env==='test'?'Test calls are unbilled.':limits.unlimited?'Complimentary owner access.':allowance+' calls included. '+(limits.overage&&cap>included?'Extra calls are billed up to the saved cap.':'No extra calls will be billed.'))+' <a href="#settings">Manage cap</a></p></section>'+
+ '<div class="actions"><a class="button primary" href="#keys">'+(activeKeys?'Manage API keys':'Create an API key')+' →</a><a href="#playground">Try a request →</a><a href="/api/docs">Read the docs ↗</a></div>'+
+ '<h2>Recent requests</h2>'+historyMarkup(requests.slice(0,5))+(requests.length?'<a href="#history">Full history →</a>':'')+
+ '<h2>Gateway URL</h2><p>Append an endpoint path and pass your API key as a Bearer token from your server.</p><div class="endpoint"><code>'+escape(endpoint)+'</code><button id="copy-base">Copy</button></div>';
+ $('#copy-base').onclick=async()=>{try{await navigator.clipboard.writeText(endpoint);notice('Gateway URL copied.');}catch{notice('Select the gateway URL and copy it manually.');}};
+}
+function billingSummary(summary){
+ const sub=summary.subscription;
+ const rows=(summary.invoices||[]).map(i=>{
+  let link='Pending';
+  try{
+   const u=new URL(i.url);
+   if(u.origin==='https://invoice.stripe.com'&&!u.username&&!u.password)link='<a href="'+escape(u.href)+'" target="_blank" rel="noopener noreferrer">View invoice ↗</a>';
+  }catch{}
+  return [escape(i.number||i.id),escape(i.status),escape((i.amount_due/100).toFixed(2)+' '+i.currency),link];
+ });
+ return '<h2>Subscription</h2><p>'+escape(summary.plan)+' · '+escape(sub?.status||'No active subscription')+
+ (sub?.current_period_end?' · '+(sub.cancel_at_period_end?'Ends ':'Current period ends ')+escape(date(sub.current_period_end*1000)):'')+'</p>'+
+ (summary.metering?.error?'<p class="notice">Usage reporting is delayed. Refresh later.</p>':'')+
+ '<h2>Invoices</h2>'+(rows.length?table(['Invoice','Status','Amount due','Receipt'],rows):empty('No invoices returned for this workspace.'));
+}
+function clearWorkspace(){
+ loadVersion++;state=null;selectedRecord=null;env='test';$('#environment').value=env;
+ $('#app').hidden=$('#verification').hidden=true;
+ $('#panel').replaceChildren();
+ if($('#key-dialog').open)$('#key-dialog').close();
+ $('#new-key').value=$('#first-call').textContent=$('#password').value='';
+}
+
 function historyMarkup(items){return items.length?items.map(r=>'<details><summary>'+escape(date(r.at))+' · '+escape(r.status)+' · '+escape(r.route)+'</summary>'+json(r)+'</details>').join(''):empty('No recorded requests yet. Try the playground.');}
 // First request shown with a brand-new key: the first product the key may call, with a tiny valid body.
 const FIRST_CALL=[
@@ -141,26 +341,144 @@ function showKey(key,scopes){$('#new-key').value=key;$('#first-call').textConten
 $('#copy-key').onclick=()=>copyText($('#new-key').value,'Key');
 $('#copy-first-call').onclick=()=>copyText($('#first-call').textContent,'Command');
 $('#close-key').onclick=()=>$('#key-dialog').close();$('#key-dialog').addEventListener('close',()=>{$('#new-key').value='';$('#first-call').textContent='';$('#copy-key-status').textContent='';});
-$('#auth-form').onsubmit=e=>{e.preventDefault();task(async()=>{await withMfa(()=>signInWithEmailAndPassword(auth,$('#email').value.trim(),$('#password').value));});};
-$('#signup').onclick=()=>task(async()=>{if(!$('#auth-form').reportValidity())return;await createUserWithEmailAndPassword(auth,$('#email').value.trim(),$('#password').value);});
-$('#google-signin').onclick=()=>task(async()=>{await withMfa(()=>signInWithPopup(auth,new GoogleAuthProvider()));});
-$('#apple-signin').onclick=()=>task(async()=>{await withMfa(()=>signInWithPopup(auth,new OAuthProvider('apple.com')));});
-$('#reset-password').onclick=()=>task(async()=>{if(!$('#email').reportValidity())return;await sendPasswordResetEmail(auth,$('#email').value.trim());notice('Password-reset instructions requested. Check your inbox.');});
-$('#verify-email').onclick=()=>task(async()=>{await sendEmailVerification(auth.currentUser,{url:'https://www.fynxfinanceworld.com/api/workspace'});notice('Verification email sent.');});
-$('#refresh-verification').onclick=()=>task(async()=>{await reload(auth.currentUser);await auth.currentUser.getIdToken(true);await load();});
-$('#signout').onclick=()=>task(async()=>{await signOut(auth);state=null;$('#password').value='';$('#new-key').value='';$('#key-dialog').close();});
-$('#environment').onchange=()=>task(async()=>{env=$('#environment').value;await load();});
-window.addEventListener('hashchange',()=>{if(auth.currentUser)load().catch(e=>notice(e.message,true));});
+const params = new URLSearchParams(location.search);
+let mode;
+const authMessages = {
+  'auth/invalid-email':'Enter a valid email address.',
+  'auth/invalid-credential':'Check your email and password or use the provider you signed up with.',
+  'auth/invalid-login-credentials':'Check your email and password or use your original provider.',
+  'auth/wrong-password':'Check your email and password or reset your password.',
+  'auth/user-not-found':'Check your sign-in details or create an account.',
+  'auth/too-many-requests':'Too many attempts. Wait a few minutes before trying again.',
+  'auth/popup-blocked':'Allow pop-ups for FYNX and try again, or sign in by email.',
+  'auth/popup-closed-by-user':'The sign-in window closed. Try again when you’re ready.',
+  'auth/cancelled-popup-request':'Sign-in was cancelled. Try again when you’re ready.',
+  'auth/account-exists-with-different-credential':'Sign in with the provider you used when creating your account.',
+  'auth/unauthorized-domain':'Use the official FYNX website to sign in with this provider.',
+  'auth/network-request-failed':'Check your connection and allow the sign-in service, then retry.',
+  'auth/email-already-in-use':'An account already uses that address. Sign in or reset your password.',
+  'auth/web-storage-unsupported':'Allow browser storage for FYNX to keep your session.',
+  22:'Your browser is out of storage. Free some space for FYNX or use another browser.'
+};
+function displayMode(next){
+ mode=['signup','reset'].includes(next)?next:'login';
+ const signup=mode==='signup',reset=mode==='reset';
+ $('#auth-title').textContent=signup?'Create account':reset?'Reset password':'Sign in';
+ $('#auth-description').textContent=signup?'Start with a free workspace. No card required.':reset?'Enter your account email to request a reset link.':'Use your FYNX Finance World account.';
+ $('#auth-submit').textContent=reset?'Send reset link':signup?'Create free account':'Sign in';
+ $('#signup').textContent=signup||reset?'Back to sign in':'Create account';
+ $('#switch-label').textContent=signup?'Already have an account?':reset?'':'New to FYNX?';
+ $('#name-field').hidden=$('#password-hint').hidden=!signup;
+ $('#display-name').required=signup;
+ $('#password-group').hidden=$('#providers').hidden=reset;
+ $('#reset-password').hidden=signup;
+ $('#password').required=!reset;
+ $('#password').autocomplete=signup?'new-password':'current-password';
+ $('#password').value='';
+ $('#password').type='password';
+ $('#show-password').textContent='Show';
+ $('#auth-message').hidden=true;
+}
+displayMode(params.get('mode'));
+function changeMode(next){
+ displayMode(next);
+ const url=new URL(window.location.href);
+ if(mode==='login')url.searchParams.delete('mode');else url.searchParams.set('mode',mode);
+ window.history.replaceState(null,'',url);
+ $(mode==='signup'?'#display-name':'#email').focus();
+}
+$('#signup').onclick=()=>changeMode(mode==='login'?'signup':'login');
+$('#reset-password').onclick=()=>changeMode('reset');
+$('#show-password').onclick=()=>{
+ const reveal=$('#password').type==='password';
+ $('#password').type=reveal?'text':'password';
+ $('#show-password').textContent=reveal?'Hide':'Show';
+};
+function authMessage(text,bad=false){
+ const node=$('#auth-message');
+ node.textContent=text;node.className=bad?'error':'notice';node.hidden=!text;
+}
+async function authenticate(action){
+ if(busy)return;
+ busy=true;
+ const panel=$('#auth-panel');
+ panel.setAttribute('aria-busy','true');
+ const buttons=panel.querySelectorAll('button');
+ buttons.forEach(b=>b.disabled=true);
+ authMessage(mode==='reset'?'Requesting reset link…':'Connecting…');
+ try{
+  if(mode!=='reset'&&lockedSeconds())throw Error('Too many attempts. Wait '+lockedSeconds()+' seconds or reset your password.');
+  await action();
+  if(mode!=='reset')clearFailedSignIns();
+ }catch(e){
+  if(['auth/invalid-credential','auth/wrong-password','auth/user-not-found'].includes(e?.code))noteFailedSignIn();
+  authMessage(authMessages[e?.code] || (e.code?'Sign-in failed. Try again or contact support.':e.message),true);
+ }finally{busy=false;buttons.forEach(b=>b.disabled=false);panel.removeAttribute('aria-busy');}
+}
+const workspaceUrl='https://www.fynxfinanceworld.com/api/workspace';
+$('#auth-form').onsubmit=e=>{
+ e.preventDefault();
+ authenticate(async()=>{
+  const email=$('#email').value.trim(),password=$('#password').value;
+  if(mode==='reset'){
+   try{await sendPasswordResetEmail(auth,email,{url:workspaceUrl});}
+   catch(e){if(e.code!=='auth/user-not-found')throw e;}
+   authMessage('If an account exists, check your inbox and spam folder for the reset link.');
+  }else if(mode==='signup'){
+   const name=$('#display-name').value.trim();
+   const issue=emailProblem(email)||passwordProblem(password,email);
+   if(!name||issue)throw Error(issue||'Enter your display name.');
+   const {user}=await createUserWithEmailAndPassword(auth,email,password);
+   try{await updateProfile(user,{displayName:name});}
+   catch{notice('Account created. Set your display name in Profile.',true);}
+   try{await sendVerification({sendEmailVerification},user,workspaceUrl);}
+   catch{notice('Account created. Use Send verification email to try again.',true);}
+  }else await withMfa(()=>signInWithEmailAndPassword(auth,email,password));
+ });
+};
+// Call the provider directly in the click handler, while Safari still has user activation.
+$('#google-signin').onclick=()=>authenticate(()=>withMfa(()=>signInWithPopup(auth,new GoogleAuthProvider())));
+$('#apple-signin').onclick=()=>authenticate(()=>withMfa(()=>signInWithPopup(auth,new OAuthProvider('apple.com'))));
+$('#verify-email').onclick=()=>task(async()=>{
+ const result=await sendVerification({sendEmailVerification},auth.currentUser,workspaceUrl);
+ notice(result.sent?'Verification email sent.':'Check your inbox or resend in '+result.wait+' seconds.');
+});
+$('#refresh-verification').onclick=()=>task(async()=>{const user=auth.currentUser;await reload(user);await user.getIdToken(true);await load();notice(user.emailVerified?'Email verified.':'Your email is still unverified. Open the link in your email first.',!user.emailVerified);});
+$('#signout').onclick=()=>task(async()=>{
+ await signOut(auth);changeMode('login');
+});
+$('#environment').onchange=()=>task(async()=>{
+ const previous=env;
+ $('#panel').inert=true;
+ env=$('#environment').value;
+ try{await load();}catch(e){env=previous;$('#environment').value=env;throw e;}finally{$('#panel').inert=false;}
+});
+window.addEventListener('hashchange',()=>{
+ if(state&&auth.currentUser){
+  notice('');render();
+  if(!busy&&location.hash==='#overview')load(location.hash).catch(e=>notice(friendly(e),true));
+  $('#panel').focus({preventScroll:true});window.scrollTo(0,0);
+ }
+});
 const friendly=e=>/deadline|timeout|unavailable|network|internal/i.test(String(e?.code||'')+' '+String(e?.message||''))?'The workspace service did not answer in time. Check your connection and select Retry.':(e?.message||'Something went wrong.');
 function retryNotice(text){notice(text,true);const b=document.createElement('button');b.type='button';b.className='text-button';b.textContent='Retry';b.onclick=()=>{notice('Opening your workspace…');load().catch(e=>retryNotice(friendly(e)));};$('#notice').append(' ',b);}
 // If the saved sign-in cannot be read (private browsing, blocked storage), show the sign-in form instead of waiting forever.
-let authSettled=false,slowTimer=0;setTimeout(()=>{if(!authSettled&&!auth.currentUser){$('#auth-panel').hidden=false;$('#app').hidden=true;notice('');}},8000);
+let authSettled=false,slowTimer=0;const initialTimer=setTimeout(()=>{if(!authSettled&&!auth.currentUser){$('#auth-panel').hidden=false;$('#app').hidden=true;notice('');}},8000);
 await authPersistenceReady;
-onAuthStateChanged(auth,user=>{authSettled=true;if(user)(async()=>{
+onAuthStateChanged(auth,user=>{clearTimeout(initialTimer);authSettled=true;clearWorkspace();
+ if(user)(async()=>{
+ $('#auth-panel').hidden=true;$('#signout').hidden=false;$('#email').value=$('#display-name').value='';
+ $('#auth-message').hidden=true;
+
  notice('Opening your workspace…');
  clearTimeout(slowTimer);slowTimer=setTimeout(()=>{if(state===null&&auth.currentUser&&$('#notice').className!=='error')notice('Opening your workspace… The first request after a quiet period can take up to 30 seconds.');},7000);
- const returning=new URLSearchParams(location.search).get('checkout')==='complete';
+ const returning=params.get('checkout')==='complete';
+ params.delete('checkout');
+ if(returning&&window.location?.href){
+  const current=new URL(window.location.href);current.searchParams.delete('checkout');
+  window.history.replaceState(null,'',current);
+ }
  if(returning){env='live';$('#environment').value='live';}
  await load();
- if(returning){let summary;for(let attempt=0;attempt<4;attempt++){summary=await bill('summary');if(summary.plan&&summary.plan!=='free')break;if(attempt<3)await new Promise(resolve=>setTimeout(resolve,2000));}await load();notice(summary.plan&&summary.plan!=='free'?`Payment confirmed. ${(PLANS.find(p=>p[0]===summary.plan)||[0,'API Pro'])[1]} is active in your live environment. Create or use a live API key in API keys.`:'Payment is not confirmed yet. Refresh billing to check again; contact support if you were charged.');}
- })().catch(e=>retryNotice(friendly(e))).finally(()=>clearTimeout(slowTimer));else{loadVersion++;state=null;$('#auth-panel').hidden=false;$('#app').hidden=true;$('#signout').hidden=true;$('#verification').hidden=true;notice('');}});
+ if(returning){let summary;for(let attempt=0;attempt<4;attempt++){summary=await bill('summary');if(summary.plan&&summary.plan!=='free')break;if(attempt<3)await new Promise(resolve=>setTimeout(resolve,2000));}await load();if(!auth.currentUser)return;notice(summary.plan&&summary.plan!=='free'?`Payment confirmed. ${(PLANS.find(p=>p[0]===summary.plan)||[0,'API Pro'])[1]} is active in your live environment${summary.plan==='pro'?' with 50,000 live calls per month':''}. Create or use a live API key in API keys.`:'Payment is not confirmed yet. Refresh billing to check again; contact support if you were charged.');}
+ })().catch(e=>retryNotice(friendly(e))).finally(()=>clearTimeout(slowTimer));else{$('#auth-panel').hidden=false;$('#app').hidden=true;$('#signout').hidden=true;$('#verification').hidden=true;notice('');}});

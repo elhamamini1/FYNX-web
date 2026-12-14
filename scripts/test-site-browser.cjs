@@ -46,9 +46,7 @@ const routes = ['/', '/terminal', '/news', '/intelligence/', '/journal', '/calen
         assert.equal(await page.locator('meta[property="og:image"]').count(), 1, route);
         assert(await page.locator('body').isVisible(), route);
         const layout = await page.evaluate(() => ({width: innerWidth, scroll: document.documentElement.scrollWidth}));
-        // The existing API comparison table is 577px wide at 390px. Preserve
-        // that measured baseline here; this release does not redesign the table.
-        const allowedWidth = route === '/api/' && width === 390 ? 577 : width + 1;
+        const allowedWidth = width + 1;
         assert(layout.scroll <= allowedWidth, `New horizontal overflow on ${route} at ${width}px`);
         checks.push({route, width, layout});
         if (['/', '/terminal', '/tools/research-desk', '/auth/login'].includes(route)) {

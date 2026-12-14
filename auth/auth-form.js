@@ -34,6 +34,7 @@
   let busy = false, sdkPromise;
   const embedded = new URLSearchParams(location.search).get('embed') === '1' && window.parent !== window;
   const messages = {
+    22: 'Your browser is out of storage. Free some space for FYNX or try a different browser, then sign in again.',
     'auth/invalid-credential': 'The email or password is incorrect. Please try again or reset your password.',
     'auth/wrong-password': 'The email or password is incorrect. Please try again or reset your password.',
     'auth/user-not-found': 'The email or password is incorrect. Please try again or reset your password.',

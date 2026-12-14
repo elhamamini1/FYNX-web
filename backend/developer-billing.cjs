@@ -7,7 +7,8 @@ const planOf=(s,uid,customer)=>paidSubscription(s,uid,customer)?'pro':plans.tier
 const SITE='https://www.fynxfinanceworld.com/api/workspace.html';
 const root=uid=>admin.firestore().collection('fynxDevelopers').doc(uid);
 const fail=(code,message)=>{throw new functions.https.HttpsError(code,message);};
-function stripe(){const key=(process.env.FYNX_API_STRIPE_SECRET_KEY||'').trim();if(!/^(sk|rk)_live_/.test(key))fail('failed-precondition','API billing is temporarily unavailable.');return new Stripe(key,{maxNetworkRetries:2,timeout:15000});}
+const liveKey=()=>/^(sk|rk)_live_/.test((process.env.FYNX_API_STRIPE_SECRET_KEY||'').trim());
+function stripe(){const key=(process.env.FYNX_API_STRIPE_SECRET_KEY||'').trim();if(!liveKey())fail('failed-precondition','API billing is temporarily unavailable.');return new Stripe(key,{maxNetworkRetries:2,timeout:15000});}
 async function invalidate(uid){const ref=root(uid);await admin.firestore().runTransaction(async tx=>{const p=(await tx.get(ref)).data();if(p)tx.set(ref,{planCheckedUntil:0,billingRevision:(p.billingRevision||0)+1},{merge:true});});}
 async function refresh(uid,force=false,attempt=0){
  const ref=root(uid);if(force)await invalidate(uid);const p=(await ref.get()).data()||{};
@@ -39,7 +40,15 @@ async function billing(data,context){
  if(!context.auth)fail('unauthenticated','Sign in first.');const uid=context.auth.uid,user=await admin.auth().getUser(uid);if(user.disabled||!user.emailVerified)fail('failed-precondition','Verify your email before managing billing.');
  const ref=root(uid),rate=ref.collection('private').doc('billingRate');
  await admin.firestore().runTransaction(async tx=>{const r=(await tx.get(rate)).data()||{},minute=Math.floor(Date.now()/60000),count=r.minute===minute?(r.count||0)+1:1;if(count>30)fail('resource-exhausted','Too many billing requests. Retry in a minute.');tx.set(rate,{minute,count});});
- const profile=(await ref.get()).data();if(!profile)fail('failed-precondition','Open your workspace first.');const s=stripe();
+ const profile=(await ref.get()).data();if(!profile)fail('failed-precondition','Open your workspace first.');
+ // A verified free workspace can still show its own status during payment maintenance.
+ // Paid customers, checkout and portal actions always require Stripe.
+ if(data.action==='summary'&&!profile.stripeLiveCustomer&&!liveKey()){
+  const state=await refresh(uid,true);
+  return {...state, metering:null, invoices:[], billing_mode:'live', checkout_available:false,
+   hasBillingAccount:false, pricing:{...plans.catalog(),purchasable:[]}};
+ }
+ const s=stripe();
  if(data.action==='summary'){
   const state=await refresh(uid,true);
   let metering=null;if(profile.stripeLiveCustomer)metering=await flushMeter(uid).catch(()=>({error:'Metering retry failed; it will be retried automatically.'}));

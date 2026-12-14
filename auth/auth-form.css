@@ -20,3 +20,5 @@ html body[data-fynx-layout=auth] .row{flex-wrap:wrap;gap:14px}
 .auth-rule[data-ok="yes"],.auth-hint[data-ok="yes"]{color:#1f7a54;font-weight:600}
 .auth-rule[data-ok="no"],.auth-hint[data-ok="no"]{color:#b3261e;font-weight:600}
 input[aria-invalid="true"]{border-color:#b3261e!important}
+
+html body[data-fynx-layout=auth] .password-wrap input:-webkit-autofill ~ .password-toggle{background:#fff;color:#163b2e;border-radius:6px}

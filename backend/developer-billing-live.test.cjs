@@ -29,3 +29,12 @@ test('cache lasts at most 60 seconds and force refresh applies cancellation',asy
 test('expired cache and Stripe outage fail closed',async()=>{const h=harness({paid:true,customer:true});await h.refresh();h.state.down=true;await assert.rejects(h.refresh(true),/Stripe unavailable/);assert.equal(entitlement(h.records.get('fynxDevelopers/owner'),'live').plan,'free');});
 test('billing portal remains available after failed payment',async()=>{const h=harness({customer:true,paid:true});h.state.subs[0].status='past_due';assert.match((await h.call('portal')).url,/billing.stripe.com/);});
 test('a concurrent webhook invalidation cannot be overwritten by a stale refresh',async()=>{let first=true;const h=harness({paid:true,customer:true,onList:records=>{if(first){first=false;const p=records.get('fynxDevelopers/owner');records.set('fynxDevelopers/owner',{...p,billingRevision:1});}}});assert.equal((await h.refresh()).plan,'pro');assert.equal(h.calls.filter(c=>c[0]==='subscriptions').length,2);});
+
+test('free summaries survive disabled billing without offering checkout or claiming paid access',async()=>{
+ const h=harness({key:'sk_test_SAMPLE',profile:{plan:'free'}});
+ const r=await h.call('summary');
+ assert.equal(r.plan,'free');assert.equal(r.checkout_available,false);assert.equal(r.pricing.purchasable.length,0);
+ assert.equal(r.invoices.length,0);assert.equal(h.calls.length,0);
+ await assert.rejects(h.call('checkout'),{code:'failed-precondition'});
+ await assert.rejects(harness({key:'sk_test_SAMPLE',profile:{stripeLiveCustomer:'cus_owner'}}).call('summary'),{code:'failed-precondition'});
+});

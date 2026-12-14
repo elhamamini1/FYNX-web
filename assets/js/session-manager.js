@@ -1,8 +1,6 @@
 import { endAccountsSession } from './accounts/logout.js?v=20261206-clean-urls-1';
 import {
-  browserLocalPersistence,
   onAuthStateChanged,
-  setPersistence,
   signOut
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 
@@ -365,10 +363,6 @@ async function validateSessionTimeout(source = "manual") {
 export async function bootstrapSession({ auth, protectedPage = false, loginPage = false, loginRedirect = "/home" } = {}) {
   currentAuth = auth;
   bindPresenceListeners();
-
-  setPersistence(auth, browserLocalPersistence).catch(() => {
-    // no-op
-  });
 
   const redirectTo = `/auth/login?returnTo=${encodeURIComponent(window.location.pathname + window.location.search + window.location.hash)}`;
 

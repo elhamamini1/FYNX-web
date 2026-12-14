@@ -4,6 +4,8 @@ const admin=require('firebase-admin');
 const {randomBytes,randomUUID,createHash}=require('node:crypto');
 const engine=require('./developer-engine.cjs');
 const access=require('./developer-access.cjs');
+const reference=require('./developer-reference.cjs');
+const treasury=require('./developer-treasury.cjs');
 const plans=require('./developer-plans.cjs');
 const analytics=require('./developer-analytics.cjs');
 const marketHours=require('./developer-markets.cjs');
@@ -43,7 +45,7 @@ async function reserveRate(uid,env){
  await db().runTransaction(async tx=>{const [p,s]=await Promise.all([tx.get(root(uid)),tx.get(ref)]),limits=entitlement(p.data()||{},env,Date.now(),{owner}),rate=s.data()||{},window=Math.floor(Date.now()/1000),count=rate.window===window?(rate.count||0)+1:1;if(count>limits.rps)error('resource-exhausted','Per-second rate limit reached.');tx.set(ref,{window,count});});
 }
 function telemetry(kind,status,started,extra={}){const data={service:'fynx_api',kind,status,duration_ms:Date.now()-started,...extra};if(status>=500)logger.error('FYNX API request failed',data);else logger.info('FYNX API request',data);}
-const errorStatus=e=>e instanceof engine.InputError?422:({'unauthenticated':401,'permission-denied':403,'not-found':404,'already-exists':409,'failed-precondition':409,'resource-exhausted':429,'invalid-argument':422}[e.code]||500);
+const errorStatus=e=>e instanceof engine.InputError?422:({'unauthenticated':401,'permission-denied':403,'not-found':404,'already-exists':409,'failed-precondition':409,'resource-exhausted':429,'invalid-argument':422,'unavailable':503}[e.code]||500);
 async function recordFailure(uid,env,route,e,requestId=randomUUID()){
  const status=errorStatus(e);await envRef(uid,env).collection('requests').doc(requestId).set({route:String(route).slice(0,200),at:Date.now(),expireAt:expires(REQUEST_RETENTION_DAYS),status,error:{code:status===500?'internal':e.code||'invalid_input',message:status===500?'Temporary service error. Retry with the same event identifier.':e.message}});return requestId;
 }
@@ -52,6 +54,14 @@ async function runOperation(uid,env,route,input,keyHash=null){
  await reserveRate(uid,env);
  const er=envRef(uid,env),reqId=randomUUID(),at=Date.now(),requestRef=er.collection('requests').doc(reqId),usageRef=er.collection('usage').doc(month());
  const parsed=route.match(/^\/v1\/risk\/([a-z-]+)$/),stateless=statelessRoute(route);
+ // Keep network I/O outside the retried transaction. The transaction below
+ // still checks the key and cap and charges only a successful operation.
+ let publicData;
+ const record=route.match(/^\/v1\/markets\/([a-z]+)$/)?.[1];
+ if(record==='treasury'||reference.routes.includes(record)){
+  try{publicData=record==='treasury'?await treasury.read(input):await reference.read(record,input);}
+  catch(e){if(e instanceof engine.InputError)throw e;error('unavailable','The data source is unavailable. Retry later.');}
+ }
  let meterPending=false;const owner=await ownerOf(uid);
  const output=await db().runTransaction(async tx=>{meterPending=false;
   const profileSnap=await tx.get(root(uid)),usageSnap=await tx.get(usageRef);
@@ -60,6 +70,7 @@ async function runOperation(uid,env,route,input,keyHash=null){
   const cap=effectiveCap(profile,limits);
   let result,duplicate=false;
   if(route.startsWith('GET ')){const m=route.match(/^GET \/v1\/propfirm\/accounts\/([-a-zA-Z0-9_]+)\/(status|events)$/);if(!m)error('not-found','Read endpoint not found.');const ar=er.collection('accounts').doc(m[1]),a=await tx.get(ar);if(!a.exists)error('not-found','Account not found.');if(m[2]==='status')result={account_id:a.id,...a.data()};else{let q=ar.collection('events').orderBy('at','desc').orderBy(admin.firestore.FieldPath.documentId(),'desc');if(input.before){if(!Number.isSafeInteger(Number(input.before)))error('invalid-argument','Invalid cursor');q=q.startAfter(Number(input.before),ident(input.beforeId));}result={items:rows(await tx.get(q.limit(25)))};}}
+  else if(publicData)result=publicData;
   else if(parsed)result=engine.risk(parsed[1],input);
   else if(stateless)result=stateless.run(input);
   else if(route==='/v1/propfirm/rule-sets'){
@@ -77,7 +88,7 @@ async function runOperation(uid,env,route,input,keyHash=null){
   if(!duplicate){const calls=(usage.calls||0)+1,block=env==='live'&&limits.overage?plans.overageBlock(calls,limits.monthlyCalls):0,newBlock=block>(usage.overageBlocks||0);
    tx.set(usageRef,{calls,updatedAt:at,...(newBlock?{overageBlocks:block}:{})},{merge:true});
    // One Stripe meter event per started block of 1,000 extra calls; queued atomically with the usage counter.
-   if(newBlock){if(!profile.stripeLiveCustomer)error('failed-precondition','Billing account missing; extra calls cannot be metered.');tx.create(er.collection('meterQueue').doc(`${month()}-${block}`),{month:month(),block,plan:limits.plan,customer:profile.stripeLiveCustomer,at,status:'pending',attempts:0});meterPending=true;}tx.create(requestRef,{route,at,expireAt:expires(REQUEST_RETENTION_DAYS,at),status:200,duration_ms:Date.now()-at,result,source:keyHash?'api_key':'playground'});}
+   if(newBlock){if(!profile.stripeLiveCustomer)error('failed-precondition','Billing account missing; extra calls cannot be metered.');tx.create(er.collection('meterQueue').doc(`${month()}-${block}`),{month:month(),block,plan:limits.plan,customer:profile.stripeLiveCustomer,at,status:'pending',attempts:0});meterPending=true;}tx.create(requestRef,{route,at,expireAt:expires(REQUEST_RETENTION_DAYS,at),status:200,duration_ms:Date.now()-at,result:publicData?{dataset:result.dataset,records:result.rows.length,retrieved_at:result.retrieved_at}:result,source:keyHash?'api_key':'playground'});}
   return {request_id:reqId,status:200,result,duplicate,limit:cap,remaining:Math.max(0,cap-(usage.calls||0)-(duplicate?0:1))};
  });
  // Report the new block to Stripe. Failures never fail the customer's request; pending blocks are retried later.
@@ -91,7 +102,8 @@ async function workspace(data,context){
   const ref=root(uid);await db().runTransaction(async tx=>{const s=await tx.get(ref);if(!s.exists)tx.create(ref,{name:clean(user.displayName||'My API workspace'),email:user.email||'',createdAt:Date.now(),plan:'free',requestCap:null});});
   await require('./developer-billing.cjs').refresh(uid);
   const [p,u,k,r,a,q]=await Promise.all([ref.get(),er.collection('usage').doc(month()).get(),er.collection('keys').orderBy('createdAt','desc').limit(50).get(),er.collection('rules').limit(100).get(),er.collection('accounts').limit(100).get(),er.collection('requests').orderBy('at','desc').orderBy(admin.firestore.FieldPath.documentId(),'desc').limit(25).get()]);
-  return {supported_scopes:[...access.SCOPES],profile:p.data(),usage:u.data()||{calls:0},limits:entitlement(p.data(),env,Date.now(),{owner:isOwnerRecord(user)}),keys:rows(k),rules:rows(r),accounts:rows(a),requests:rows(q),month:month(),billing_mode:'live',emailVerified:user.emailVerified,apiBase:'https://us-central1-fynx-c7a28.cloudfunctions.net/developerGateway'};
+  const owner=isOwnerRecord(user),limits=entitlement(p.data(),env,Date.now(),{owner});
+  return {treasury:true,referenceRoutes:reference.routes,liveLimits:entitlement(p.data(),'live',Date.now(),{owner}),effectiveCap:effectiveCap(p.data(),limits),supported_scopes:[...access.SCOPES],profile:p.data(),usage:u.data()||{calls:0},limits,keys:rows(k),rules:rows(r),accounts:rows(a),requests:rows(q),month:month(),billing_mode:'live',emailVerified:user.emailVerified,apiBase:'https://us-central1-fynx-c7a28.cloudfunctions.net/developerGateway'};
  }
  if(['createKey','rotateKey','revokeKey'].includes(action)){
   if(!user.emailVerified)error('failed-precondition','Verify your email before creating or changing API keys.');
