@@ -696,7 +696,7 @@
         <div class="field room-custom">
           <label for="adverseMovePips">Test an adverse move (pips, optional)</label>
           <input id="adverseMovePips" type="number" inputmode="decimal" min="0" step="any" aria-describedby="adverseMoveHelp" placeholder="e.g. 25">
-          <p class="room-note" id="adverseMoveHelp">See what a move against this trade would do to equity and margin, assuming other positions stay flat and the trade stays open. The scenario link does not include this value.</p>
+          <p class="room-note" id="adverseMoveHelp">See what a move against this trade would do to equity and margin, assuming other positions stay flat and the trade stays open. Enter a custom level above to see how far the move leaves you from that threshold. The scenario link does not include either value.</p>
           <p class="room-note" id="adverseMoveResult" role="status"></p>
         </div>
         <div class="room-note">Brokers set their own levels: 100% margin call and 50% stop-out are common, but check yours. Assumes margin and pip value stay at their opening values and ignores spread, swaps and commission.</div>
@@ -860,11 +860,38 @@
         " pips. Long falls to " + (longPrice <= 0 ? "0 or below" : fmt(longPrice)) +
         "; short rises to " + fmt(shortPrice) + ".";
     }
-    customMarginInput.addEventListener("input", renderCustomMargin);
-    customMarginInput.addEventListener("change", renderCustomMargin);
+    function updateMarginThreshold(){
+      renderCustomMargin();
+      renderAdverseMove();
+    }
+    customMarginInput.addEventListener("input", updateMarginThreshold);
+    customMarginInput.addEventListener("change", updateMarginThreshold);
 
     const adverseMoveInput = document.getElementById("adverseMovePips");
     const adverseMoveResult = document.getElementById("adverseMoveResult");
+    function thresholdDistance(ctx, rawPips){
+      const rawLevel = customMarginInput.value.trim();
+      const pct = Number(rawLevel);
+      const Decimal = window.Decimal;
+      if (!rawLevel || customMarginInput.validity.badInput || !(pct > 0) || !Number.isFinite(pct)) return "";
+      const { balance, pipValueUSD, totalUsedMargin } = ctx;
+      const target = totalUsedMargin * (pct / 100);
+      if (!(target > 0) || !Number.isFinite(target) || !(pipValueUSD > 0)) return "";
+      // Compare in pip units before formatting the margin percentage or the
+      // distance, so near-threshold scenarios do not report a false equality.
+      if (!Decimal) return " Custom threshold distance unavailable. Reload to try again.";
+      const D = Decimal.clone({precision: 48});
+      const loss = new D(pipValueUSD).times(rawPips);
+      const gap = new D(balance).minus(loss).minus(new D(totalUsedMargin).times(rawLevel).div(100)).div(pipValueUSD);
+      const prefix = " Custom threshold: ";
+      if (gap.isZero()) return prefix + "at the selected margin level in this model.";
+      const distance = gap.abs().toNumber();
+      if (!Number.isFinite(distance)) return "";
+      const amount = formatNumber(distance, 1);
+      const label = gap.abs().lt(0.1) ? "less than 0.1 pip" : amount + (amount === "1" ? " pip" : " pips");
+      return prefix + (gap.isPositive() ? label + " of additional adverse move to the selected level."
+        : "the modeled move is " + label + " past the selected level.");
+    }
     function renderAdverseMove(){
       let message = "";
       if (roomContext && (adverseMoveInput.value !== "" || adverseMoveInput.validity.badInput)) {
@@ -881,13 +908,15 @@
             message = "This move is outside the supported calculation range.";
           } else {
             message = `Modeled loss: ${formatCurrency(loss)}. Equity: ${formatCurrency(equity)}. ` +
-              `Free margin: ${formatCurrency(free)}. Margin level: ${formatPercent(level)}.`;
+              `Free margin: ${formatCurrency(free)}. Margin level: ${formatPercent(level)}.` +
+              thresholdDistance(roomContext, adverseMoveInput.value);
           }
         }
       }
       if (adverseMoveResult.textContent !== message) adverseMoveResult.textContent = message;
     }
     adverseMoveInput.addEventListener("input", renderAdverseMove);
+    adverseMoveInput.addEventListener("change", renderAdverseMove);
 
     function renderRoom(ctx){
       const card = document.getElementById("roomCard");

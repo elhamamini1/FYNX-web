@@ -109,8 +109,9 @@ test('native form submission uses existing calculation, validation and reset wit
 
 // Run 114: "Same trade, different leverage" table and stale-result guard.
 // Expected values checked independently in Python decimal (run 114).
-function runLev(values) {
+function runLev(values, withDecimal = false) {
   const dom = new JSDOM(page, { url: 'https://www.fynxfinanceworld.com/tools/margin.html', runScripts: 'outside-only' });
+  if (withDecimal) dom.window.Decimal = require('../assets/vendor/decimal.js');
   dom.window.eval(inline);
   const doc = dom.window.document;
   for (const [id, value] of Object.entries(values)) doc.getElementById(id).value = value;
@@ -460,4 +461,55 @@ test('leverage table and CSV do not round across the 50% and 100% boundaries', (
       assert.equal(selectedCsv[5] === 'Already below 50%', belowStop, balance);
     } finally { dom.window.close(); }
   }
+});
+
+test('an adverse scenario reports distance to a chosen threshold without rounding to the wrong side', () => {
+  const {dom,doc} = runLev({entryPrice:'1',leverage:'100',usedMarginExisting:'0',lotSize:'1',accountBalance:'1200'}, true);
+  try {
+    const get = id=>doc.getElementById(id);
+    const set = (id,value,event='input')=>{
+      get(id).value=value;
+      get(id).dispatchEvent(new dom.window.Event(event,{bubbles:true}));
+    };
+    const output = ()=>get('adverseMoveResult').textContent;
+    const opening = get('marginLevelValue').textContent;
+    const csv = get('levExportLink').href;
+    set('adverseMovePips','10');
+    assert.doesNotMatch(output(),/Custom threshold/);
+    set('customMarginLevel','100');
+    assert.match(output(),/Margin level: 110\.00%.*10 pips of additional adverse move/);
+    set('adverseMovePips','19.9999');
+    assert.match(output(),/less than 0\.1 pip of additional adverse move/);
+    set('adverseMovePips','20','change');
+    assert.match(output(),/at the selected margin level/);
+    set('adverseMovePips','20.0001');
+    assert.match(output(),/less than 0\.1 pip past the selected level/);
+    set('customMarginLevel','110','change');
+    assert.match(output(),/10 pips past the selected level/);
+    set('customMarginLevel','0');
+    assert.doesNotMatch(output(),/Custom threshold/);
+    set('customMarginLevel','100');
+    assert.equal(get('marginLevelValue').textContent,opening);
+    assert.equal(get('levExportLink').href,csv);
+    set('accountBalance','1300');
+    assert.equal(output(),'');
+    get('calculateBtn').click();
+    assert.match(output(),/10 pips of additional adverse move/);
+    get('resetBtn').click();
+    assert.equal(get('customMarginLevel').value,'');
+    assert.equal(output(),'');
+  } finally { dom.window.close(); }
+});
+
+test('a missing decimal asset leaves the original adverse move estimate usable', () => {
+  const {dom,doc} = runLev({entryPrice:'1',leverage:'100',usedMarginExisting:'0',lotSize:'1',accountBalance:'1200'});
+  try {
+    for (const [id,value] of [['customMarginLevel','100'],['adverseMovePips','20']]){
+      doc.getElementById(id).value=value;
+      doc.getElementById(id).dispatchEvent(new dom.window.Event('input'));
+    }
+    const output=doc.getElementById('adverseMoveResult').textContent;
+    assert.match(output,/Margin level: 100\.00%/);
+    assert.match(output,/Custom threshold distance unavailable/);
+  } finally { dom.window.close(); }
 });
