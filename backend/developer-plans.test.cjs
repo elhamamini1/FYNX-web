@@ -54,7 +54,7 @@ function billing(options={}){
  const ref=p=>({path:p,get:async()=>snap(p),set:async(v,o)=>records.set(p,o?.merge?{...records.get(p),...v}:v),collection:n=>({doc:id=>ref(p+'/'+n+'/'+id),where:()=>({limit:()=>({get:async()=>({empty:true,docs:[]})})})})});
  const db={collection:p=>({doc:id=>ref(p+'/'+id)}),runTransaction:async f=>f({get:async r=>snap(r.path),set:(r,v,o)=>r.set(v,o),create:(r,v)=>r.set(v)})};
  const prices={[IDS.developer.base]:base('developer'),[IDS.developer.overage]:over('developer'),[IDS.business.base]:base('business'),[IDS.business.overage]:over('business'),...options.prices};
- const stripe={subscriptions:{list:async()=>({data:options.subs||[]})},prices:{retrieve:async id=>prices[id]},customers:{create:async()=>({id:'cus_owner'})},invoices:{list:async()=>({data:[]})},checkout:{sessions:{list:async()=>({data:[]}),retrieve:async()=>({status:'expired'}),create:async(args,o)=>{calls.push([args,o]);return {id:'cs',url:'https://checkout.stripe.com/x'};}}}};
+ const stripe={subscriptions:{list:async()=>({data:options.subs||[]})},prices:{retrieve:async id=>prices[id]},customers:{create:async()=>({id:'cus_owner'})},invoices:{list:async()=>({data:[]})},checkout:{sessions:{list:async()=>({data:options.sessions||[]}),retrieve:async()=>({status:'expired'}),create:async(args,o)=>{calls.push([args,o]);return {id:'cs',url:'https://checkout.stripe.com/x'};}}}};
  class HttpsError extends Error{constructor(code,message){super(message);this.code=code;}}
  const stubs={'firebase-functions/v1':{https:{HttpsError},runWith:()=>({https:{onCall:f=>f}})},'firebase-functions/logger':{info(){},error(){}},'firebase-admin':{firestore:()=>db,auth:()=>({getUser:async()=>({email:'o@example.invalid',emailVerified:true})})},stripe:function(){return stripe;}};
  const module={exports:{}};vm.runInNewContext(fs.readFileSync(__dirname+'/developer-billing.cjs','utf8'),{module,exports:module.exports,require:n=>stubs[n]||require(n),Date,process:{env:{FYNX_API_STRIPE_SECRET_KEY:'sk_live_UNIT_TEST_ONLY'}}});
@@ -77,4 +77,14 @@ test('refresh recognizes a paid Developer subscription and grants its limits',as
  assert.equal((await h.refresh()).plan,'developer');const p=h.records.get('fynxDevelopers/owner');
  assert.equal(entitlement(p,'live').monthlyCalls,25000);assert.equal(effectiveCap(p,entitlement(p,'live')),25000);
  plans._configure(null);assert.equal((await h.refresh()).plan,'free','unconfigured tier fails closed');
+});
+
+test('a different open tier cannot create a second payable checkout',async()=>{
+ plans._configure(IDS);
+ try{
+  const sessions=[{url:'https://checkout.stripe.com/x',metadata:{product:'fynx_api',fynx_uid:'owner',tier:'developer'}}];
+  const h=billing({sessions});
+  await assert.rejects(h.call({action:'checkout',plan:'business'}),{code:'already-exists'});
+  assert.equal(h.calls.length,0);
+ }finally{plans._configure(null);}
 });

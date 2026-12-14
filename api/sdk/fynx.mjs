@@ -36,9 +36,14 @@ export class Fynx {
         body: body ? JSON.stringify(body) : undefined,
         signal: AbortSignal.timeout(this.timeoutMs),
       });
-      const data = await res.json().catch(() => ({}));
+      const data = await res.json().catch(() => null);
+      if (res.ok && (!data || typeof data !== 'object' || Array.isArray(data))) {
+        throw new FynxError(res.status, 'invalid_response', 'Expected a JSON object from FYNX.', res.headers.get('X-Request-Id'));
+      }
       if (res.ok) return data;
-      const retryable = res.status === 429 || res.status >= 500;
+      // A timed-out creation may already exist. Only event writes carry a replay identifier.
+      const createsRecord = method === 'POST' && /^\/v1\/propfirm\/(rule-sets|accounts)$/.test(path);
+      const retryable = res.status === 429 || (!createsRecord && res.status >= 500);
       if (retryable && attempt < this.maxRetries) { await new Promise(r => setTimeout(r, 500 * 2 ** attempt)); continue; }
       throw new FynxError(res.status, data?.error?.code || 'http_error', data?.error?.message || `HTTP ${res.status}`, res.headers.get('X-Request-Id'));
     }
@@ -56,6 +61,10 @@ export class Fynx {
   finance(name, input) { return this.request('POST', `/v1/finance/${name}`, input); }
   /** Options: price, implied-volatility, payoff, probability, expected-move */
   options(name, input) { return this.request('POST', `/v1/options/${name}`, input); }
+
+  journal(name, input) { return this.request('POST', '/v1/journal/' + name, input); }
+  simulation(name, input) { return this.request('POST', '/v1/simulation/' + name, input); }
+  plan(name, input) { return this.request('POST', '/v1/plan/' + name, input); }
 
   /** Prop firm rules */
   propfirm = {

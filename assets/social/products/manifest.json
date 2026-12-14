@@ -389,7 +389,7 @@
     "image": "/assets/social/products/api-options.png",
     "width": 1200,
     "height": 630,
-    "alt": "FYNX Finance World — Options Pricing, Greeks and Payoff API Preview"
+    "alt": "FYNX Finance World — Options Pricing, Greeks and Payoff API"
   },
   {
     "id": "api-journal",
@@ -397,7 +397,7 @@
     "image": "/assets/social/products/api-journal.png",
     "width": 1200,
     "height": 630,
-    "alt": "FYNX Finance World — Trade Journal Analytics API Preview"
+    "alt": "FYNX Finance World — Trade Journal Analytics API"
   },
   {
     "id": "api-strategy-lab",
@@ -405,7 +405,7 @@
     "image": "/assets/social/products/api-strategy-lab.png",
     "width": 1200,
     "height": 630,
-    "alt": "FYNX Finance World — Monte Carlo and Trading Risk Simulation API Preview"
+    "alt": "FYNX Finance World — Monte Carlo and Trading Risk Simulation API"
   },
   {
     "id": "api-pre-trade",
@@ -413,7 +413,7 @@
     "image": "/assets/social/products/api-pre-trade.png",
     "width": 1200,
     "height": 630,
-    "alt": "FYNX Finance World — Pre-Trade Risk and Rule Check API Preview"
+    "alt": "FYNX Finance World — Pre-Trade Risk and Rule Check API"
   },
   {
     "id": "financial-terminal",
@@ -560,12 +560,20 @@
     "alt": "FYNX Finance World — Trading Psychology, Discipline and Process Review"
   },
   {
+    "id": "finance-api",
+    "page": "finance-api",
+    "image": "/assets/social/products/finance-api.png",
+    "width": 1200,
+    "height": 630,
+    "alt": "FYNX Finance World — Finance API for Developers"
+  },
+  {
     "id": "api",
     "page": "/api/",
     "image": "/assets/social/products/api.png",
     "width": 1200,
     "height": 630,
-    "alt": "FYNX Finance World — Financial Calculation and Trading Tools API"
+    "alt": "FYNX Finance World — Financial data and analytics API"
   },
   {
     "id": "api-docs",
