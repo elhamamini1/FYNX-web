@@ -1,7 +1,7 @@
 // Runs the real gateway request path (runOperation) against an in-memory Firestore to prove
 // exactly when overage blocks are queued for Stripe, and that test keys and Free are never metered.
 const {test}=require('node:test');const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
-function harness(profile){
+function harness(profile,treasury){
  const docs=new Map(),flushes=[];
  const snap=p=>({exists:docs.has(p),id:p.split('/').pop(),data:()=>docs.get(p)});
  const ref=p=>({path:p,id:p.split('/').pop(),get:async()=>snap(p),set:async(v,o)=>docs.set(p,o?.merge?{...docs.get(p),...v}:v),collection:n=>col(p+'/'+n)});
@@ -12,11 +12,12 @@ function harness(profile){
  const fn={https:{HttpsError,onCall:f=>f,onRequest:f=>f}};
  const stubs={'firebase-functions/v1':{...fn,runWith:()=>fn},'firebase-functions/logger':{info(){},error(){},warn(){}},'firebase-admin':{firestore:Object.assign(()=>db,{FieldPath:{documentId:()=>'__id__'}}),auth:()=>({})},
   './developer-billing.cjs':{flushMeter:async uid=>{flushes.push(uid);return {reported:1};},refresh:async()=>({})}};
+ if(treasury)stubs['./developer-treasury.cjs']=treasury;
  const dir=__dirname,module={exports:{}};
  vm.runInNewContext(fs.readFileSync(path.join(dir,'developer-api.cjs'),'utf8'),{module,exports:module.exports,require:n=>stubs[n]||require(n.startsWith('.')?path.join(dir,n):n),Date,Math,JSON,Buffer,console,process,setTimeout});
  const month=new Date().toISOString().slice(0,7);
  const usage=(env,calls,extra={})=>docs.set(`fynxDevelopers/u/environments/${env}/usage/${month}`,{calls,...extra});
- const run=(env='live')=>module.exports._test.runOperation('u',env,'/v1/markets/exchanges',{});
+ const run=(env='live',route='/v1/markets/exchanges',input={})=>module.exports._test.runOperation('u',env,route,input);
  const queue=env=>[...docs.keys()].filter(k=>k.startsWith(`fynxDevelopers/u/environments/${env}/meterQueue/`)).map(k=>({id:k.split('/').pop(),...docs.get(k)}));
  return {docs,flushes,usage,run,queue,month,reset:()=>{for(const k of [...docs.keys()])if(k.includes('/rate')||k.includes('/private/'))docs.delete(k);}};
 }
@@ -65,4 +66,23 @@ test('flushMeter reports each pending block once with a stable identifier, handl
  const e=sent.find(x=>x.identifier==='fynx-u-2026-11-1');assert.equal(e.event_name,'fynx_api_overage_blocks');assert.equal(e.payload.stripe_customer_id,'cus_1');assert.equal(e.payload.value,'1');
  mode={};sent.length=0;const r2=await module.exports.flushMeter('u');assert.equal(r2.reported,1);assert.deepEqual(sent.map(x=>x.identifier),['fynx-u-2026-11-3'],'only the failed block is retried, with the same identifier');
  plans._configure(null);
+});
+
+test('Treasury records are metered on success only and a provider outage is retryable',async()=>{
+ const route='/v1/markets/treasury',input={dataset:'debt'};
+ let available=false;
+ const h=harness(dev,{read:async()=>{
+   if(!available)throw Error('provider');
+   return {dataset:'debt',retrieved_at:new Date().toISOString(),rows:[{record_date:'2025-12-01'}]};
+ }});
+ h.usage('live',24999);
+ await assert.rejects(h.run('live',route,input),e=>e.code==='unavailable');
+ h.reset();available=true;
+ const output=await h.run('live',route,input);
+ assert.equal(output.remaining,2500);
+ assert.equal(output.result.rows.length,1);
+ assert.equal(h.queue('live').length,0);
+ const record=[...h.docs].find(([k])=>k.includes('/requests/'))[1];
+ assert.equal(record.result.records,1);
+ assert.equal(record.result.rows,undefined);
 });

@@ -97,3 +97,22 @@ test('the three trader products appear with ready-to-run presets once the backen
  assert.equal(d.querySelector('#panel .notice'),null);
  dom.window.close();
 });
+
+test('reference data presets require server support and follow the published contract',()=>{
+ const reference=require('../backend/developer-reference.cjs');
+ const paths=JSON.parse(fs.readFileSync(path.join(root,'api/openapi.json'),'utf8')).paths;
+ for(const name of reference.routes){
+  const json=paths['/v1/markets/'+name].post.requestBody.content['application/json'];
+  assert.doesNotThrow(()=>reference.validate(name,json.example));
+ }
+ const {dom,w,d}=workspace();
+ w.location.hash='data';w.testApi.render();
+ assert.equal(d.querySelectorAll('.public-records button').length,4);
+ w.testApi.setState({profile:{name:'Test'},limits:{plan:'Free'},keys:[],referenceRoutes:['fx']});
+ const select=d.querySelectorAll('.public-records button');
+ assert.equal(select.length,5);
+ select[4].click();w.testApi.render();
+ assert.equal(d.querySelector('#run-form select').value,'markets/fx');
+ assert(!d.querySelector('#run-form option[value="markets/revenue"]'));
+ dom.window.close();
+});

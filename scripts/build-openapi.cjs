@@ -84,7 +84,27 @@ const camel=s=>s.replace(/[-/{}]+(.)?/g,(_,c)=>c?c.toUpperCase():'');
 const paths={};
 for(const [g,n,scope,summary,schema,example] of R)paths[`/v1/${g}/${n}`]={post:op(g,scope,summary,schema,example,camel(`${g}-${n}`))};
 for(const [m,p,scope,summary,schema,example] of PROP){const o=op('propfirm',scope,summary,schema,example,camel(`${m}-${p.replace('/v1/','')}`));if(p.includes('{account_id}'))o.parameters=[{name:'account_id',in:'path',required:true,schema:{type:'string'}}];if(p.endsWith('/events')&&m==='get')o.parameters.push({name:'before',in:'query',schema:{type:'integer'},description:'Cursor: `at` of the last item.'},{name:'beforeId',in:'query',schema:{type:'string'},description:'Cursor: id of the last item.'});(paths[p]||(paths[p]={}))[m]=o;}
-const spec={openapi:'3.1.0',info:{title:'FYNX API',version:'1.0.0-beta',description:'Deterministic trading calculations, market hours and account-rule monitoring. All calculations use the data you send; FYNX does not fetch prices for these routes. Decimal inputs may be sent as strings to avoid floating-point loss.',contact:{url:'https://www.fynxfinanceworld.com/api/'},license:{name:'Proprietary',url:'https://www.fynxfinanceworld.com/api/access'}},
+const records=op('markets','markets:read','Published U.S. Treasury records by record date',{
+ required:['dataset'],additionalProperties:false,properties:{dataset:{type:'string',enum:['debt','rates','fx','auctions']},from:{type:'string',format:'date'},to:{type:'string',format:'date'},limit:int(1,100,25),page:int(1,10000,1)}
+},{dataset:'debt',limit:10},'marketsTreasury');
+records.description+=' Preview until advertised in the workspace. Returns rows, page, pages, source_url, retrieved_at and cached. Treasury reporting rates are not trading quotes.';
+records.responses[503]={description:'Source unavailable. No successful call counted.'};
+paths['/v1/markets/treasury']={post:records};
+const companyId=int(1,9999999999);
+const referenceOps=[
+ ['fx','Daily euro reference rates from the European Central Bank','quote',{quote:{type:'string',enum:['USD','GBP','JPY','CHF','CAD','AUD']},limit:int(1,65,10)},{quote:'USD',limit:20}],
+ ['companies','Find SEC company IDs by name or ticker','query',{query:{type:'string',minLength:1,maxLength:80},limit:int(1,25,10)},{query:'AAPL'}],
+ ['filings','Recent SEC filings and direct document links','cik',{cik:companyId,group:{type:'string',enum:['annual','quarterly','current','proxy','insider','ownership','registration','other']},limit:int(1,100,10)},{cik:320193,group:'annual',limit:5}],
+ ['financials','Annual US GAAP financial metrics from SEC filings','cik',{cik:companyId,limit:int(1,10,10)},{cik:320193,limit:3}],
+ ['revenue','Quarterly revenue in USD from SEC filings','cik',{cik:companyId,limit:int(1,20,10)},{cik:320193,limit:8}]
+];
+for(const [name,summary,key,properties,example] of referenceOps){
+ const endpoint=op('markets','markets:read',summary,{required:[key],additionalProperties:false,properties},example,camel('markets-'+name));
+ endpoint.description+=' Preview until enabled in the workspace. Includes rows, source, source_url and retrieved_at. Reference rates and revenue are chronological. Filings and annual metrics are newest first.';
+ endpoint.responses[503]={description:'Source unavailable. No successful call counted.'};
+ paths['/v1/markets/'+name]={post:endpoint};
+}
+const spec={openapi:'3.1.0',info:{title:'FYNX API',version:'1.0.0-beta',description:'Deterministic trading calculations, market hours and account-rule monitoring. Calculations use your inputs. Published reference series include source and retrieval metadata. Decimal inputs may be sent as strings to avoid floating-point loss.',contact:{url:'https://www.fynxfinanceworld.com/api/'},license:{name:'Proprietary',url:'https://www.fynxfinanceworld.com/api/access'}},
  servers:[{url:'https://us-central1-fynx-c7a28.cloudfunctions.net/developerGateway',description:'Production gateway (test and live keys)'}],
  tags:Object.values(TAGS).map(name=>({name,description:TAG_DOCS[name]})),paths,
  components:{securitySchemes:{bearerAuth:{type:'http',scheme:'bearer',description:'API key from the developer workspace: `fynx_test_…` or `fynx_live_…`.'}},

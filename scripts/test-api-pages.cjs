@@ -11,6 +11,11 @@ for (const file of files) {
  assert.equal(doc.querySelectorAll('h1').length, 1, file);
  assert(doc.querySelector('meta[name="description"]')?.content, file);
  assert(doc.querySelector('main'), file);
+ if(file==='docs.html'){
+  assert(doc.querySelector('#external-sdk #datasets'));
+  assert(doc.querySelector('script[src^="/api/connector.js"]'));
+ }
+ if(file==='index.html')assert(doc.querySelector('script[src^="/api/reference.js"]'));
  for (const node of doc.querySelectorAll('[href], script[src]')) {
   const href = node.getAttribute('href') || node.getAttribute('src');
   if (!href.startsWith('/') && !href.startsWith('#')) continue;
@@ -19,7 +24,7 @@ for (const file of files) {
   assert(fs.existsSync(target), `${file}: missing ${href}`);
   if (url.hash && target.endsWith('.html')) {
    const targetDoc = new JSDOM(fs.readFileSync(target, 'utf8')).window.document;
-   assert(targetDoc.getElementById(url.hash.slice(1)) || (target.endsWith('/api/workspace.html') && ['overview','keys','playground','history','rules','accounts','billing','settings'].includes(url.hash.slice(1))), `${file}: missing fragment ${href}`);
+   assert(targetDoc.getElementById(url.hash.slice(1)) || (target.endsWith('/api/workspace.html') && ['overview','keys','playground','history','rules','accounts','billing','profile','data','settings'].includes(url.hash.slice(1))), `${file}: missing fragment ${href}`);
   }
  }
 }
@@ -88,10 +93,10 @@ accessPage.window.close();
 
 const overviewPage = new JSDOM(fs.readFileSync(path.join(root, 'api/index.html'), 'utf8'));
 const overview = overviewPage.window.document;
-const heroCopy = overview.querySelector('.hero .lead').textContent;
-assert.match(heroCopy, /five API products with free test access/);
-assert.match(heroCopy, /Finance Tools and Options are documented in preview and await activation/);
-assert.match(heroCopy, /three new trader-intelligence products/);
+assert.match(overview.querySelector('#products .catalog-lead').textContent, /Five products include free test access/);
+assert.ok(overview.querySelector('#market-data #fx-plot'));
+assert.ok(overview.querySelector('header .brand img[src="/favicon.svg"]'));
+assert.doesNotMatch(overview.body.innerHTML, /signal\.svg|ohlc\.io/i);
 const catalogCards = [...overview.querySelectorAll('.catalog-card')];
 const status = card => card.querySelector('.card-number').textContent.split(' / ')[1];
 assert.equal(catalogCards.filter(card => status(card) === 'AVAILABLE').length, 5);

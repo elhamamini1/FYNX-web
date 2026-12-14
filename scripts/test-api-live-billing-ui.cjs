@@ -3,10 +3,22 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 async function load(options={}){
  const dom=new JSDOM(fs.readFileSync('api/workspace.html','utf8'),{url:'https://www.fynxfinanceworld.com/api/workspace.html#billing'}),calls=[],location={hash:'#billing',search:options.returning?'?checkout=complete':'',assign:v=>{location.assigned=v;}};
  const user={uid:'owner',email:'qa@example.invalid'},profile={name:'QA',plan:options.paid?'pro':'free',requestCap:null,...(options.customer?{stripeLiveCustomer:'cus_owner'}:{})};
- const context={window:dom.window,document:dom.window.document,location,URL,URLSearchParams,console,setTimeout,confirm:()=>true,app:{},auth:{currentUser:user},authPersistenceReady:Promise.resolve(),getFunctions:()=>({}),onAuthStateChanged:(_,fn)=>fn(user),httpsCallable:(_,name)=>async data=>{calls.push({name,...data});if(name==='developerBilling')return {data:data.action==='summary'?{plan:options.paid?'pro':'free',subscription:null,invoices:[]}:{url:options.redirect||'https://checkout.stripe.com/qa'}};return {data:{profile,limits:{plan:data.environment==='live'&&options.paid?'pro':'free',monthlyCalls:data.environment==='live'&&options.paid?50000:1000,rps:30},billing_mode:'live',usage:{calls:0},month:'2026-09',emailVerified:true,requests:[],keys:[],rules:[],accounts:[]}};}};
+ const context={window:dom.window,document:dom.window.document,location,URL,URLSearchParams,console,setTimeout,clearTimeout,confirm:()=>true,app:{},auth:{currentUser:user},authPersistenceReady:Promise.resolve(),getFunctions:()=>({}),onAuthStateChanged:(_,fn)=>fn(user),httpsCallable:(_,name)=>async data=>{calls.push({name,...data});if(name==='developerBilling')return {data:data.action==='summary'?{plan:options.paid?'pro':'free',subscription:null,invoices:options.invoices||[],checkout_available:!options.paused,pricing:{purchasable:options.paused?[]:["pro"]}}:{url:options.redirect||'https://checkout.stripe.com/qa'}};return {data:{profile,limits:{plan:data.environment==='live'&&options.paid?'pro':'free',monthlyCalls:data.environment==='live'&&options.paid?50000:1000,rps:30},billing_mode:'live',usage:{calls:0},month:'2026-09',emailVerified:true,requests:[],keys:[],rules:[],accounts:[]}};}};
  const source=fs.readFileSync('api/workspace.js','utf8').replace(/^import .*\n/gm,'');await vm.runInNewContext('(async()=>{'+source+'})()',context);for(let i=0;i<4;i++)await new Promise(r=>setImmediate(r));return {document:dom.window.document,calls,location};
 }
 test('free workspace offers real Pro checkout; no waitlist shown',async()=>{const h=await load();assert.match(h.document.querySelector('#upgrade').textContent,/49/);assert.doesNotMatch(h.document.querySelector('#panel').textContent,/waitlist/);await h.document.querySelector('#upgrade').onclick();assert(h.calls.some(c=>c.name==='developerBilling'&&c.action==='checkout'));assert.match(h.location.assigned,/checkout.stripe.com/);});
 test('paid return selects live environment and confirms actual billing status',async()=>{const h=await load({paid:true,customer:true,returning:true});assert.equal(h.document.querySelector('#environment').value,'live');assert(h.calls.some(c=>c.action==='summary'));assert.match(h.document.querySelector('#notice').textContent,/50,000 live calls/);assert.equal(h.document.querySelector('#upgrade').hidden,true);assert.equal(h.document.querySelector('#portal').hidden,false);});
 test('failed-payment customer keeps access to billing management',async()=>{const h=await load({customer:true});assert.equal(h.document.querySelector('#portal').hidden,false);});
 test('untrusted redirect cannot navigate away to a non-Stripe site',async()=>{const h=await load({redirect:'https://example.invalid/steal'});await h.document.querySelector('#upgrade').onclick();assert.equal(h.location.assigned,undefined);assert.match(h.document.querySelector('#notice').textContent,/Invalid billing destination/);});
+
+test('disabled checkout keeps invoices readable and hides purchase actions',async()=>{
+ const h=await load({paused:true});
+ assert.match(h.document.querySelector('#billing-data').textContent,/temporarily unavailable/);
+ assert.equal(h.document.querySelectorAll('[data-buy]:not([hidden]),#upgrade:not([hidden])').length,0);
+});
+test('only Stripe hosted invoices become links',async()=>{
+ const inv={number:'F-1',status:'paid',amount_due:4900,currency:'usd'};
+ const h=await load({paid:true,customer:true,invoices:[{...inv,url:'https://invoice.stripe.com/i/test'},{...inv,url:'https://invalid.example/test'}]});
+ const links=h.document.querySelectorAll('#billing-data a');
+ assert.equal(links.length,1);assert.equal(links[0].hostname,'invoice.stripe.com');
+});
