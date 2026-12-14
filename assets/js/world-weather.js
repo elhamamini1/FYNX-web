@@ -150,7 +150,7 @@
       daily.append(row);
     }
     more.hidden=days.size<=7;
-    outlook.replaceChildren(node('h2','Hourly forecast'),hourly,node('h2','Daily forecast'),node('p','Low / high across available hours and highest forecast precipitation probability. A dash means the provider supplied no value.','world-note'),daily,more);
+    outlook.replaceChildren(node('h2','Hourly forecast'),hourly,node('h2','Daily forecast'),node('p','Low / high across available hours and highest forecast precipitation probability. A dash means the provider supplied no usable value (missing or invalid).','world-note'),daily,more);
   }
   async function choose(c,force=false){
     const run=++ticket;
