@@ -11,6 +11,7 @@
  ];
  const metrics=[['NY.GDP.MKTP.KD.ZG','Real GDP growth'],['FP.CPI.TOTL.ZG','Consumer inflation'],['SL.UEM.TOTL.ZS','Unemployment']];
  const kind=document.body.dataset.macroKind,rows=document.getElementById('macroRows'),status=document.getElementById('macroStatus'),refresh=document.getElementById('refreshData');
+ const searchStatus=kind==='indicators'?document.getElementById('macroSearchStatus'):null;
  let dataset=null, refreshFailed=false;
  const el=(tag,text,className)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(className)node.className=className;return node;};
  const link=(text,url)=>{const a=el('a',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;};
@@ -105,6 +106,10 @@
   rows.replaceChildren();
   const query=document.getElementById('macroSearch').value.trim().toLowerCase();
   const visible=economies.filter(e=>`${e.name} ${e.currency} ${e.bank}`.toLowerCase().includes(query));
+  if(searchStatus){
+   const count=visible.length+' of '+economies.length+' economies shown.';
+   if(searchStatus.textContent!==count)searchStatus.textContent=count;
+  }
   visible.forEach(e=>{
    const card=el('article',undefined,'macro-card');card.append(el('span',e.currency,'macro-eyebrow'),el('h2',e.name));
    if(kind==='rates'){

@@ -17,17 +17,18 @@ let browser;
 before(async () => {browser = await chromium.launch({executablePath:process.env.FYNX_CHROMIUM_PATH || undefined});});
 after(async () => {await browser?.close();});
 
-async function boot(width, unavailable=false, javaScriptEnabled=true) {
+async function boot(width, unavailable=false, javaScriptEnabled=true, kind='indicators') {
   const ctx = await browser.newContext({viewport:{width,height:900},hasTouch:width<500,isMobile:width<500,
     serviceWorkers:'block',acceptDownloads:true,javaScriptEnabled});
   const page = await ctx.newPage(), requests = [];
   page.setDefaultTimeout(5000);
+  await ctx.routeWebSocket('**/*', ws => ws.close());
   await ctx.route('**/*', async route => {
     const req=route.request(), url = new URL(req.url());
     if(req.method()!=='GET') return route.abort();
     if(url.origin===endpoint&&url.pathname==='/webMacroData'){
       requests.push(url.searchParams.get('kind'));
-      return route.fulfill({status:unavailable?503:200,json:{rows,cacheStatus:'fresh',fetchedAt:'2026-12-06T01:00:00Z'},
+      return route.fulfill({status:unavailable?503:200,json:{rows:kind==='rates'?[{area:'US',value:4,observationDate:'2026-12-06'},{area:'XM',value:2,observationDate:'2026-12-06'}]:rows,cacheStatus:'fresh',fetchedAt:'2026-12-06T01:00:00Z'},
         headers:{'access-control-allow-origin':'*'}});
     }
     if(url.origin!==site) return route.abort();
@@ -36,7 +37,7 @@ async function boot(width, unavailable=false, javaScriptEnabled=true) {
     if(type&&fs.existsSync(file)) return route.fulfill({path:file,contentType:type});
     return route.abort();
   });
-  await page.goto(site + documentPath);
+  await page.goto(site + (kind==='rates'?'/tools/interest-rates.html':documentPath));
   return {ctx,page,requests};
 }
 for (const width of [1365, 320]) {
@@ -44,6 +45,19 @@ for (const width of [1365, 320]) {
     const {ctx,page,requests} = await boot(width);
     try {
       await page.locator('#macroStatus').getByText(/Retrieved /).waitFor();
+      const search=page.getByLabel('Find an economy'), searchStatus=page.locator('#macroSearchStatus');
+      assert.equal(await search.getAttribute('aria-controls'),'macroRows');
+      assert.equal(await searchStatus.getAttribute('role'),'status');
+      assert.equal(await searchStatus.innerText(),'8 of 8 economies shown.');
+      await search.fill('GBP');
+      assert.equal(await searchStatus.innerText(),'1 of 8 economies shown.');
+      assert.deepEqual(await page.locator('#macroRows h2').allTextContents(),['United Kingdom']);
+      await search.fill('No matching economy');
+      assert.equal(await searchStatus.innerText(),'0 of 8 economies shown.');
+      assert.match(await page.locator('#macroRows').innerText(),/No matching economies/);
+      assert.equal(await search.evaluate(e=>e===document.activeElement),true);
+      await search.fill('');
+      assert.equal(await searchStatus.innerText(),'8 of 8 economies shown.');
       const jump=page.getByRole('link',{name:'Jump to same-year comparison'});
       const heading=page.getByRole('heading',{name:'Compare economies in the same year'});
       await jump.waitFor();
@@ -81,7 +95,20 @@ test('jump remains hidden when comparison data never loads, including with JavaS
       if(enabled) await page.locator('#macroStatus').getByText(/Published data is temporarily unavailable/).waitFor();
       assert.equal(await page.getByRole('link',{name:'Jump to same-year comparison'}).count(),0);
       assert.equal(await page.getByRole('heading',{name:'Compare economies in the same year'}).count(),0);
+      assert.equal(await page.locator('#macroSearchStatus').textContent(),'');
       assert.equal(requests.length,enabled?1:0);
     }finally{await ctx.close();}
   }
+});
+
+test('Central Bank Rates keeps its existing search and rate comparison', async () => {
+  const {ctx,page,requests}=await boot(390,false,true,'rates');
+  try {
+    await page.locator('#macroStatus').getByText(/Retrieved /).waitFor();
+    assert.equal(await page.locator('#macroSearchStatus').count(),0);
+    assert.match(await page.locator('#rateDifference').innerText(),/2.000 percentage points/);
+    await page.locator('#macroSearch').fill('USD');
+    assert.deepEqual(await page.locator('#macroRows h2').allTextContents(),['United States']);
+    assert.deepEqual(requests,['rates']);
+  } finally {await ctx.close();}
 });
