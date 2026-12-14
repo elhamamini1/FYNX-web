@@ -1097,6 +1097,7 @@ function savedPortfolioStressMetrics(input,result){
  for(const [i,position] of positions.entries()){
   const raw=position?.value,value=portfolioDecimal(raw),symbol=position?.symbol,row=rows[i];
   if(!Number.isFinite(value)||Math.abs(value)>1e9||
+     (typeof raw==='string'&&/[\r\n]/.test(raw))||
      (value===0&&typeof raw==='string'&&/[1-9]/.test(raw.trim().split(/[eE]/,1)[0]))||
      typeof symbol!=='string'||!symbol.trim()||symbol.length>30||/[,\r\n]/.test(symbol)||
      row?.symbol!==symbol.trim()||row.value!==value||row.scenarioPL!==value*shock/100)return null;
