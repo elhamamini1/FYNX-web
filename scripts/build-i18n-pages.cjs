@@ -25,6 +25,28 @@ function languageLinks(route,codes) {
   const links=[['en','English',route],...codes.map(c=>{const l=C.lang(c);return [l.hreflang,l.name,new URL(C.localUrl(l,route)).pathname];})];
   return '<noscript data-fynx-languages=""><nav aria-label="Language">'+links.map(([lang,name,url])=>`<a lang="${lang}" hreflang="${lang}" href="${esc(url)}">${esc(name)}</a>`).join(' · ')+'</nav></noscript>';
 }
+// A language can have a complete calendar or article before its home page
+// is ready. Keep typed locale roots useful without indexing partial editions.
+function languageDirectory(dist,l,routes,files) {
+  if (!routes.size || routes.has('/')) return;
+  const root=path.join(dist,l.path), target=routeFile(root,'/');
+  if (fs.existsSync(target)) return;
+  const links=[...routes].map(route=>{
+    const html=fs.readFileSync(routeFile(root,route),'utf8');
+    const label=html.match(/<title>([^<>]+)<\/title>/i)?.[1];
+    if (!label) throw Error('Missing translated title '+l.code+' '+route);
+    return '<li><a href="'+esc(new URL(C.localUrl(l,route)).pathname)+'">'+label+'</a></li>';
+  });
+  fs.writeFileSync(target,[
+    '<!doctype html><html lang="'+esc(l.hreflang)+'" dir="'+l.dir+'"><head><meta charset="utf-8">',
+    '<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow">',
+    '<title>FYNX Finance World · '+esc(l.name)+'</title>',
+    '<style>body{background:#0b0b0c;color:#fafafa;font:1rem/1.5 system-ui;margin:auto;padding:5vw;max-width:66rem}header{font-weight:850;letter-spacing:.1em}ul{list-style:none;padding:0;columns:24rem;column-gap:2rem}li{break-inside:avoid;border-top:1px solid #444}a{display:block;padding:.85rem 0;color:inherit;text-underline-offset:.26em;overflow-wrap:anywhere}li a{text-decoration:none}a:hover,a:focus{text-decoration:underline}</style></head>',
+    '<body><header><a href="/" lang="en">FYNX FINANCE WORLD</a></header><main><h1>'+esc(l.name)+'</h1><ul>',
+    ...links,'</ul></main></body></html>'
+  ].join('\n'));
+  files.push({code:l.code,route:'/'});
+}
 function sitemap(name,rows,namespace,maximum,dist) {
   const write=(file,s)=>fs.writeFileSync(path.join(dist,file),'<?xml version="1.0" encoding="UTF-8"?>\n'+s+'\n');
   const xml=chunk=>`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" ${namespace}>\n${chunk.join('\n')}\n</urlset>`;
@@ -50,7 +72,8 @@ function build(dist=path.join(C.ROOT,'dist'),{log=console.log,now=Date.now()}={}
   for(const l of langs){routes[l.code]=new Set();indexes.set(l.code,[]);}
   for(const p of pages) {
     p.html=fs.readFileSync(p.file,'utf8').replace(headLinks,'').replace(chooser,'');
-    if(/<meta[^>]+name=["']robots["'][^>]+noindex/i.test(p.html)) continue;
+    const withheld=/<meta[^>]+name=["']robots["'][^>]+noindex/i.test(p.html);
+    if (withheld && p.kind!=='story') continue;
     const layout=inventory(p.html,C);
     const candidates=langs.filter(l=>[...(layout.groups.metadata||[])].some(k=>dicts.get(l.code)[k]));
     for (const l of candidates) {
@@ -59,10 +82,13 @@ function build(dist=path.join(C.ROOT,'dist'),{log=console.log,now=Date.now()}={}
       if(dict!==base) p.spanishStoryDict=dict;
       const result=assess(layout,dict,p.kind);
       if (!result.complete) {
-        // Keep existing partial hubs usable at their established URLs while excluding them from discovery.
+        // Keep existing non-indexed previews usable at their established URLs while excluding them from discovery.
         if (C.CONFIG.priorityLanguages.includes(l.code) && ['/news/search','/calendar','/market-memory'].includes(p.route)) previews.push({p,l});
         continue;
       }
+      // Keep complete historical translations available at their saved URLs
+      // even when the English story is withdrawn from search.
+      if (withheld) {previews.push({p,l}); continue;}
       if(!published.has(p.route)) published.set(p.route,[]);
       published.get(p.route).push(l.code);routes[l.code].add(p.route);
       const requiredKeys=['metadata','heading','main','interface'].flatMap(group=>[...(layout.groups[group]||[])]);
@@ -104,6 +130,7 @@ function build(dist=path.join(C.ROOT,'dist'),{log=console.log,now=Date.now()}={}
   }
   for(const {p,l} of previews) render(p,l,true);
   for(const l of langs){
+    languageDirectory(dist,l,routes[l.code],files);
     const dict=dicts.get(l.code);
     const labels=Object.fromEntries(require('../i18n/ui.json').filter(en=>dict[C.key(en)]).map(en=>[en,dict[C.key(en)].t]));
     fs.writeFileSync(path.join(output,l.code+'.json'),JSON.stringify({labels,routes:[...routes[l.code]],stories:indexes.get(l.code)}));
@@ -119,8 +146,12 @@ function build(dist=path.join(C.ROOT,'dist'),{log=console.log,now=Date.now()}={}
     for(const f of ['sitemap-languages.xml','news-sitemap-languages.xml']) if(!s.includes(f)) s=s.trimEnd()+'\nSitemap: '+C.CONFIG.site+'/'+f+'\n';
     fs.writeFileSync(robots,s);
   }
-  log(`Language editions: ${metrics.length} indexable translations, ${previews.length} partial hubs, ${news.length} news entries.`);
+  log(`Language editions: ${metrics.length} indexable translations, ${previews.length} non-indexed previews, ${news.length} news entries.`);
   return {published,summary,metrics,previews:previews.length};
 }
 module.exports={build,routeFile,sitemap};
-if(require.main===module) build(process.argv[2]?path.resolve(process.argv[2]):undefined);
+if (require.main===module) {
+  const dir=path.resolve(process.argv[2]||path.join(C.ROOT,'dist'));
+  build(dir);
+  if (fs.existsSync(path.join(dir,'intelligence/data/articles.json'))) require('./publisher-release.cjs').finish(dir);
+}

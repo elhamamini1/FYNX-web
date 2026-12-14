@@ -19,7 +19,7 @@ function priceText(symbol, value) {
   return value.toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
 }
 function moveText(symbol, q) {
-  if (RATE_SYMBOLS.test(symbol)) { const bp = (q.price - q.previousClose) * 100; return (bp >= 0 ? '+' : '') + bp.toFixed(1) + ' bp'; }
+  if (RATE_SYMBOLS.test(symbol)) { if (!Number.isFinite(q.previousClose)) return '—'; const bp = (q.price - q.previousClose) * 100; return (bp >= 0 ? '+' : '') + bp.toFixed(1) + ' bp'; }
   return Number.isFinite(q.changePercent) ? (q.changePercent >= 0 ? '+' : '') + q.changePercent.toFixed(2) + '%' : '—';
 }
 
@@ -27,10 +27,14 @@ function moveText(symbol, q) {
 function instrumentStats(symbol, q) {
   if (!q || !Array.isArray(q.history) || q.history.length < 30 || !Number.isFinite(q.price)) return null;
   const h = q.history, last = h.length - 1, isRate = RATE_SYMBOLS.test(symbol);
+  if (h.some((row,i) => !Array.isArray(row) || !/^\d{4}-\d\d-\d\d$/.test(row[0]) ||
+      !Number.isFinite(Date.parse(row[0])) || !Number.isFinite(row[1]) || (!isRate && row[1]<=0) ||
+      (i && row[0]<=h[i-1][0]))) return null;
   const back = n => h[Math.max(0, last - n)];
   const change = n => isRate ? round((q.price - back(n)[1]) * 100, 1) : round(pct(q.price, back(n)[1]), 2);
   const year = String(h[last][0]).slice(0, 4), ytdBase = h.find(r => String(r[0]).startsWith(year)) || h[0];
-  let hi = h[0], lo = h[0]; for (const r of h.slice(-252)) { if (r[1] > hi[1]) hi = r; if (r[1] < lo[1]) lo = r; }
+  const window = h.slice(-252);
+  let hi = window[0], lo = window[0]; for (const r of window) { if (r[1] > hi[1]) hi = r; if (r[1] < lo[1]) lo = r; }
   const day = isRate ? (Number.isFinite(q.previousClose) ? (q.price - q.previousClose) * 100 : null) : q.changePercent;
   // Largest comparable one-day move: walk back to the last session with a move at least as large in the same direction.
   let since = null;
@@ -44,18 +48,18 @@ function instrumentStats(symbol, q) {
   const sigma = Number.isFinite(q.vol20) && q.vol20 > 0 && !isRate ? q.vol20 : null;
   return {
     symbol, name: q.name, asOf: q.asOf, price: q.price, priceText: priceText(symbol, q.price), dayText: moveText(symbol, q), day: round(day, isRate ? 1 : 2), unit: isRate ? 'bp' : '%',
-    m1: change(21), m3: change(63), ytd: isRate ? round((q.price - ytdBase[1]) * 100, 1) : round(pct(q.price, ytdBase[1]), 2), ytdFrom: ytdBase[0],
+    m1: change(21), m3: last >= 63 ? change(63) : null, ytd: isRate ? round((q.price - ytdBase[1]) * 100, 1) : round(pct(q.price, ytdBase[1]), 2), ytdFrom: ytdBase[0],
     high: {value: hi[1], date: hi[0], text: priceText(symbol, hi[1])}, low: {value: lo[1], date: lo[0], text: priceText(symbol, lo[1])},
     fromHigh: isRate ? round((q.price - hi[1]) * 100, 1) : round(pct(q.price, hi[1]), 2),
     sigma: round(sigma, 2), zscore: sigma && Number.isFinite(day) ? round(day / sigma, 1) : null,
-    largestSince: since, historyStart: h[0][0], stale: !!q.stale, source: q.source || 'Yahoo Finance (delayed)'
+    largestSince: since, historyStart: h[0][0], historyCount: h.length, stale: !!q.stale, source: q.source || 'Yahoo Finance (delayed)'
   };
 }
 
 function sinceText(s) {
   if (!s.largestSince || !Number.isFinite(s.day) || Math.abs(s.day) < (s.unit === 'bp' ? 3 : 0.5)) return null;
   const dir = s.day > 0 ? (s.unit === 'bp' ? 'rise' : 'gain') : (s.unit === 'bp' ? 'drop' : 'decline');
-  if (s.largestSince === 'window') return `the largest one-day ${dir} in the 12 months of data FYNX holds (since ${fmtDate(s.historyStart)})`;
+  if (s.largestSince === 'window') return `the largest one-day ${dir} in the available history (since ${fmtDate(s.historyStart)})`;
   const days = Math.round((Date.parse(s.asOf) - Date.parse(s.largestSince + 'T12:00:00Z')) / DAY);
   return days >= 20 ? `the largest one-day ${dir} since ${fmtDate(s.largestSince)}` : null;
 }
@@ -110,12 +114,12 @@ function dataAnalysis(stats, macro) {
   const points = [];
   for (const s of stats.slice(0, 4)) {
     const sentences = [], big = sinceText(s), u = s.unit;
-    if (Number.isFinite(s.zscore) && Math.abs(s.zscore) >= 1.5) sentences.push(`${s.name} moved ${s.dayText}, about ${Math.abs(s.zscore).toFixed(1)}× its typical daily swing (20-day σ ${s.sigma}%)${big ? ` and ${big}` : ''}.`);
+    if (Number.isFinite(s.zscore) && Math.abs(s.zscore) >= 1) sentences.push(`${s.name} moved ${s.dayText}, about ${Math.abs(s.zscore).toFixed(1)}× its typical daily swing (20-day σ ${s.sigma}%)${big ? ` and ${big}` : ''}.`);
     else if (Number.isFinite(s.zscore)) sentences.push(`${s.name} moved ${s.dayText}, within one typical daily swing (20-day σ ${s.sigma}%)${big ? `, yet still ${big}` : ''}.`);
     else sentences.push(`${s.name} is at ${s.priceText} (${s.dayText} on the session)${big ? `, ${big}` : ''}.`);
     const atHigh = u === 'bp' ? Math.abs(s.fromHigh) < 0.5 : Math.abs(s.fromHigh) < 0.05;
     const where = atHigh ? 'at' : u === 'bp' ? `${Math.abs(s.fromHigh).toFixed(0)} bp below` : `${Math.abs(s.fromHigh).toFixed(1)}% below`;
-    sentences.push(`Over about a month it has moved ${fmtSigned(s.m1, u)}, and ${fmtSigned(s.ytd, u)} since ${fmtDate(s.ytdFrom)}; it sits ${where} its 12-month high of ${s.high.text}${atHigh ? '' : ` (${fmtDate(s.high.date)})`}.`);
+    sentences.push(`Over about a month it has moved ${fmtSigned(s.m1, u)}, and ${fmtSigned(s.ytd, u)} since ${fmtDate(s.ytdFrom)}; it sits ${where} its high over the last ${Math.min(s.historyCount || 252,252)} observations of ${s.high.text}${atHigh ? '' : ` (${fmtDate(s.high.date)})`}.`);
     points.push({symbol: s.symbol, text: sentences.join(' '), asOf: s.asOf, source: s.source});
   }
   return {points, macro};

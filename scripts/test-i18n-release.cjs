@@ -51,6 +51,14 @@ for(const node of urls) {
   images+=page.querySelectorAll('article img[src][alt]').length;
 }
 for(const url of mapped.keys()) assert.ok(listed.has(url),url);
+for(const code of new Set(metric.map(m=>m.code))) {
+  const entries=metric.filter(m=>m.code===code), l=C.lang(code);
+  if(entries.some(m=>m.route==='/')) continue;
+  const home=doc(routeFile(l.path,'/'));
+  assert.match(home.querySelector('meta[name=robots]').content,/noindex/);
+  const links=[...home.querySelectorAll('main a')].map(a=>a.getAttribute('href'));
+  assert.deepEqual(links.sort(),entries.map(m=>new URL(C.localUrl(l,m.route)).pathname).sort());
+}
 const newsRows=locations('news-sitemap-languages.xml');
 const buildTime=Date.parse(generatedAt);
 assert.ok(Number.isFinite(buildTime));

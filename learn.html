@@ -145,6 +145,11 @@
     .learn-compare p{line-height:1.55}
     .learn-compare-note{margin-top:1rem}
     .learn-compare-items{display:grid;gap:.5rem;margin-top:1rem}
+    #worked-cases .learn-compare-detail{line-height:1.65;max-width:76ch}
+    #worked-cases p{margin:0}
+    #worked-cases input{width:100%;min-height:44px;accent-color:currentColor}
+    #worked-cases output{font-variant-numeric:tabular-nums;font-weight:650}
+    #worked-cases :is(input,summary):focus-visible{outline:2px solid currentColor;outline-offset:3px}
     .learn-compare details{border:1px solid var(--line);border-radius:.7rem;background:var(--surface-2)}
     .learn-compare summary{padding:.8rem 1rem;font-weight:700;cursor:pointer}
     .learn-compare :is(h2,summary,a):focus-visible{outline:2px solid currentColor;outline-offset:3px}
@@ -244,13 +249,77 @@
       <section class="content-area learn-wrap">
 <!-- discovery-crumb:start --><div class="resource-wayfinding"><nav aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/explore?category=Learning">Learning</a></nav><div><a href="/explore">Find a resource</a><button type="button" data-save-resource>Save resource</button></div></div><!-- discovery-crumb:end -->
 <div class="editorial-label">BUILD YOUR MARKET KNOWLEDGE</div>
-        <p class="hub-intro">Explore the markets. Develop your process. Test what you know.</p>
+        <p class="hub-intro">Explore the markets or <a href="#worked-cases">start with five worked financial examples</a>.</p>
         <div class="learn-mode-toggle" role="tablist" aria-label="Learning center modes">
           <button id="learning-toggle" class="learn-mode-btn active" type="button" role="tab" aria-selected="true" aria-controls="learn-content" tabindex="0">Learning</button>
           <button id="quizzes-toggle" class="learn-mode-btn" type="button" role="tab" aria-selected="false" aria-controls="quiz-content" tabindex="-1">Quizzes</button>
         </div>
 
 <div id="learn-content" class="mode-content active" role="tabpanel" aria-labelledby="learning-toggle" aria-hidden="false" tabindex="0"><div class="learning-grid"><article class="learning-card"><img class="learning-art" src="/assets/img/learn/forex.svg" alt="" width="640" height="300" fetchpriority="high" decoding="async"><span class="eyebrow">01</span><h2>Forex</h2><p>Currencies, pips and position sizing</p><a href="learn/forex-howto" aria-label="Start learning about Forex">Start learning →</a><div class="learning-links"><a href="learn/forex-quizzes" aria-label="Quiz: Forex">Quiz</a><a href="learn/forex-glossary" aria-label="Glossary: Forex">Glossary</a></div></article><article class="learning-card"><img class="learning-art" src="/assets/img/learn/stocks.svg" alt="" width="640" height="300" decoding="async"><span class="eyebrow">02</span><h2>Stocks</h2><p>Shares, valuation and market structure</p><a href="learn/stocks-howto" aria-label="Start learning about Stocks">Start learning →</a><div class="learning-links"><a href="learn/stocks-quizzes" aria-label="Quiz: Stocks">Quiz</a><a href="learn/stocks-glossary" aria-label="Glossary: Stocks">Glossary</a></div></article><article class="learning-card"><img class="learning-art" src="/assets/img/learn/crypto.svg" alt="" width="640" height="300" decoding="async"><span class="eyebrow">03</span><h2>Crypto</h2><p>Digital assets, custody and volatility</p><a href="learn/crypto-howto" aria-label="Start learning about Crypto">Start learning →</a><div class="learning-links"><a href="learn/crypto-quizzes" aria-label="Quiz: Crypto">Quiz</a><a href="learn/crypto-glossary" aria-label="Glossary: Crypto">Glossary</a></div></article><article class="learning-card"><img class="learning-art" src="/assets/img/learn/funds.svg" alt="" width="640" height="300" loading="lazy" decoding="async"><span class="eyebrow">04</span><h2>Funds</h2><p>Diversification, ETFs and fund costs</p><a href="learn/funds-howto" aria-label="Start learning about Funds">Start learning →</a><div class="learning-links"><a href="learn/funds-quizzes" aria-label="Quiz: Funds">Quiz</a><a href="learn/funds-glossary" aria-label="Glossary: Funds">Glossary</a></div></article><article class="learning-card"><img class="learning-art" src="/assets/img/learn/futures.svg" alt="" width="640" height="300" loading="lazy" decoding="async"><span class="eyebrow">05</span><h2>Futures</h2><p>Contracts, margin and expiration</p><a href="learn/futures-howto" aria-label="Start learning about Futures">Start learning →</a><div class="learning-links"><a href="learn/futures-quizzes" aria-label="Quiz: Futures">Quiz</a><a href="learn/futures-glossary" aria-label="Glossary: Futures">Glossary</a></div></article><article class="learning-card"><img class="learning-art" src="/assets/img/learn/indices.svg" alt="" width="640" height="300" loading="lazy" decoding="async"><span class="eyebrow">06</span><h2>Indices</h2><p>Benchmarks and market exposure</p><a href="learn/indices-howto" aria-label="Start learning about Indices">Start learning →</a><div class="learning-links"><a href="learn/indices-quizzes" aria-label="Quiz: Indices">Quiz</a><a href="learn/indices-glossary" aria-label="Glossary: Indices">Glossary</a></div></article><article class="learning-card"><img class="learning-art" src="/assets/img/learn/bonds.svg" alt="" width="640" height="300" loading="lazy" decoding="async"><span class="eyebrow">07</span><h2>Bonds</h2><p>Yields, duration and credit risk</p><a href="learn/bonds-howto" aria-label="Start learning about Bonds">Start learning →</a><div class="learning-links"><a href="learn/bonds-quizzes" aria-label="Quiz: Bonds">Quiz</a><a href="learn/bonds-glossary" aria-label="Glossary: Bonds">Glossary</a></div></article><article class="learning-card"><img class="learning-art" src="/assets/img/learn/economy.svg" alt="" width="640" height="300" loading="lazy" decoding="async"><span class="eyebrow">08</span><h2>Economy</h2><p>Inflation, growth and central banks</p><a href="learn/economy-howto" aria-label="Start learning about Economy">Start learning →</a><div class="learning-links"><a href="learn/economy-quizzes" aria-label="Quiz: Economy">Quiz</a><a href="learn/economy-glossary" aria-label="Glossary: Economy">Glossary</a></div></article><article class="learning-card"><img class="learning-art" src="/assets/img/learn/options.svg" alt="" width="640" height="300" loading="lazy" decoding="async"><span class="eyebrow">09</span><h2>Options</h2><p>Payoffs, Greeks and defined risk</p><a href="learn/options-howto" aria-label="Start learning about Options">Start learning →</a><div class="learning-links"><a href="learn/options-quizzes" aria-label="Quiz: Options">Quiz</a><a href="learn/options-glossary" aria-label="Glossary: Options">Glossary</a></div></article></div>
+  <section class="learn-compare" id="worked-cases" aria-labelledby="worked-cases-title">
+    <div class="editorial-label">FYNX / WORKED EXAMPLES</div>
+    <h2 id="worked-cases-title" tabindex="-1">Follow the money behind a headline</h2>
+    <p>These fictional examples use round numbers so you can check the arithmetic. Change one assumption at a time. Each source explains a method or a risk. None supplies the example prices.</p>
+    <div class="learn-compare-items">
+      <details id="earnings-cash" open>
+        <summary>Sales rose 20%. Why did cash fall?</summary>
+        <div class="learn-compare-detail">
+          <p>A distributor reports quarterly sales of $120 million, up from $100 million. The income statement shows $12 million of net income. With 6 million weighted-average shares and no preferred dividends, basic earnings per share are $2. That number alone cannot tell you how much cash the business collected.</p>
+          <p>Compare the opening and closing balance sheets. Receivables rose $9 million as customers took longer to pay. Unsold inventory rose $5 million. Suppliers effectively financed $3 million of that build through higher payables. Depreciation of $2 million reduced profit without using cash this quarter.</p>
+          <p>Reconcile to the cash flow statement, in millions. Operating cash flow equals 12 + 2 − 9 − 5 + 3 = 3. With $4 million of equipment purchases, cash after capital spending is −$1 million. Assume there were no other cash flows. The company earned a profit and drew down its cash balance in the same quarter.</p>
+          <label for="receivables">Try a different increase in receivables, in millions of dollars</label>
+          <input id="receivables" type="range" min="0" max="18" step="1" value="9">
+          <output for="receivables" id="cash-result">At $9 million, operating cash flow is $3 million. Cash after equipment purchases is −$1 million.</output>
+          <p>If customers pay next quarter, the shortfall could unwind. If receivables keep growing faster than sales, read the aging and credit-loss notes. Compare the same quarter a year ago to check for seasonality. The cash measure here excludes financing and uses a simple definition of capital spending.</p>
+          <a href="https://www.sec.gov/about/reports-publications/investorpubsbegfinstmtguide">SEC guide to financial statements</a>
+          <a href="/learn/lessons/stocks/earnings-trading-gap-fade-or-continuation">How earnings news can affect the opening price</a>
+        </div>
+      </details>
+      <details id="inflation-cash">
+        <summary>Inflation slowed. Did the household catch up?</summary>
+        <div class="learn-compare-detail">
+          <p>A price index climbs from 100 to 110 and then 115.5 in successive years. Inflation slowed from 10% to 5%, yet a basket that cost $500 now costs $577.50. A lower rate of increase still leaves the household paying more at checkout.</p>
+          <p>A saver starts the second year with $1,000 and earns 4%, reaching $1,040 before tax. Divide by the second year’s price factor of 1.05. The balance buys what $990.48 bought a year earlier, a real return of about −0.95%. Use the same period on both sides of the comparison.</p>
+          <p>Now compare a $1,000 debt at 12% nominal annual interest billed monthly. The first month costs $10. A $100 payment reduces the balance to $910. A $10 payment leaves it unchanged. Fees, daily accrual and different payment dates can alter this result.</p>
+          <a href="https://www.bls.gov/cpi/factsheets/calculating-percent-changes.htm">BLS guide to changes in the consumer price index</a>
+          <a href="/tools/compound">Model saving after inflation</a><a href="/tools/debt-payoff">Compare debt payments</a>
+        </div>
+      </details>
+      <details id="rates-curve">
+        <summary>Can a central bank raise rates while a bond price rises?</summary>
+        <div class="learn-compare-detail">
+          <p>Suppose the policy rate rises by 25 basis points, or 0.25 percentage point. A two-year Treasury yield moves from 4.00% to 4.20%. The ten-year yield slips from 4.50% to 4.40%. Subtract the shorter yield from the longer one. The spread falls from 50 to 20 basis points. This is a flattening of the yield curve.</p>
+          <p>To isolate the arithmetic, price a single $1,000 payment due in ten years using annual compounding. At 4.50%, its value is $1,000 ÷ 1.045¹⁰, about $643.93. At 4.40%, the same payment is worth about $650.12. This simplified zero-coupon example holds maturity fixed. A coupon bond has additional cash flows.</p>
+          <p>A policy decision affects short-term borrowing. Investors may already have anticipated it or may now expect slower growth. Compare the statement with prior guidance, then check the time of the yield observations. The spread alone cannot settle which explanation fits.</p>
+          <a href="https://www.federalreserve.gov/monetarypolicy/fomc.htm">Federal Reserve explanation of monetary policy</a>
+          <a href="https://www.investor.gov/introduction-investing/investing-basics/investment-products/bonds-or-fixed-income-products/bonds">Investor.gov bond guide</a>
+          <a href="/learn/lessons/bonds/bond-prices-and-yields-explained">Practice pricing bonds</a>
+        </div>
+      </details>
+      <details id="oil-fx">
+        <summary>Oil got cheaper. Why did the importer pay more?</summary>
+        <div class="learn-compare-detail">
+          <p>A European factory buys 1,000 barrels at $80 each. When one euro buys $1.10, its dollar invoice costs €72,727.27. In the next shipment, the price drops to $76 and the euro buys only $1.00. The new cost is €76,000. A 5% fall in the dollar price became a 4.5% rise in euro costs.</p>
+          <p>Write the exchange rate with its units. Dollars divided by dollars per euro leaves euros. The break-even rate is $76,000 ÷ €72,727.27, about $1.045 per euro. Above that level the second invoice costs less in euros. Below it the factory pays more.</p>
+          <p>For an airline or manufacturer, check contract dates, hedges, transport and the share of costs passed on to customers. A benchmark price can move before a purchase contract resets. A currency hedge could change the cash result entirely.</p>
+          <a href="https://www.eia.gov/finance/markets/crudeoil/">EIA guide to crude oil markets</a>
+          <a href="https://www.cftc.gov/LearnAndProtect/AdvisoriesAndArticles/CustomerAdvisory_MustKnowForex.html">CFTC explanation of foreign exchange risks</a>
+          <a href="/tools/currency">Test the invoice at another exchange rate</a>
+        </div>
+      </details>
+      <details id="portfolio-weights">
+        <summary>How much can a small crypto position change a portfolio?</summary>
+        <div class="learn-compare-detail">
+          <p>Start with $7,000 in a stock fund, $2,500 in bonds and $500 in an unleveraged crypto holding. For one hypothetical month the stock fund loses 8%, bonds gain 2% and crypto loses 40%. Multiply each starting weight by its return. The three contributions are −5.6, +0.5 and −2 percentage points. Together they give −7.1%, leaving $9,290.</p>
+          <p>The crypto holding began at 5% of capital yet contributed $200 of the $710 net loss. Its new weight is $300 ÷ $9,290, about 3.23%. Restoring the original 5% would require moving $164.50 into that holding from another asset, before fees or taxes. This describes the arithmetic of rebalancing.</p>
+          <p>For a second scenario, let bonds lose 2% as well. The portfolio loses 8.1%. Diversification depends on what moves together under stress. This exercise assumes no cash flows, no leverage and matching valuation times. A continuously traded asset can move while the other markets are closed.</p>
+          <a href="https://www.investor.gov/introduction-investing/getting-started/asset-allocation">Investor.gov on allocation and diversification</a>
+          <a href="https://www.investor.gov/introduction-investing/investing-basics/investment-products/crypto-asset-related-investments">Investor.gov on crypto exposure and custody</a>
+          <a href="/tools/correlation">Compare aligned series of returns</a><a href="/learn/funds-glossary">Look up fund terminology</a>
+        </div>
+      </details>
+    </div>
+  </section>
   <section class="learn-compare" id="compare-concepts" aria-labelledby="compare-concepts-title">
     <div class="editorial-label">QUICK REFERENCE</div>
     <h2 id="compare-concepts-title" tabindex="-1">Market concepts side by side</h2>
@@ -321,6 +390,15 @@
 
     const modeTabs = [...document.querySelectorAll(".learn-mode-toggle [role=tab]")];
 
+    const receivables = document.getElementById("receivables");
+    function showCashFlow() {
+      const money = n => (n<0?"−":"")+"$"+Math.abs(n)+" million";
+      const increase = receivables.valueAsNumber;
+      const operating = 12 + 2 - increase - 5 + 3;
+      document.getElementById("cash-result").textContent = "At "+money(increase)+", operating cash flow is "+money(operating)+". Cash after equipment purchases is "+money(operating-4)+".";
+    }
+    receivables.addEventListener("input",showCashFlow);
+    showCashFlow();
     function setLearnMode(activeIndex) {
       modeTabs.forEach((tab, index) => {
         const selected = index === activeIndex;
@@ -335,11 +413,11 @@
     }
 
     function revealLearnComparison() {
-      const section = document.getElementById("compare-concepts");
       const target = document.getElementById(location.hash.slice(1));
-      if (!target || !section.contains(target)) return;
+      const section = target?.closest("#compare-concepts, #worked-cases");
+      if (!target || !section) return;
       let focusTarget;
-      const heading = document.getElementById("compare-concepts-title");
+      const heading = document.getElementById(section.id+"-title");
       if (target === section || target === heading) {
         focusTarget = heading;
       } else if (target.matches(".learn-compare-items > details")) {

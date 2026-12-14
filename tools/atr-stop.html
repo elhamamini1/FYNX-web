@@ -819,6 +819,10 @@
       if (!issues.length && currentSide === "buy" && entryVal - atrVal * currentMultiple <= 0) {
         issues.push("The buy stop would be zero or below. Try a lower ATR value or multiple.");
       }
+      const distance = atrVal * currentMultiple;
+      if (!issues.length && (!Number.isFinite(distance / meta.pip) || !Number.isFinite(entryVal + distance))) {
+        issues.push("The stop calculation exceeds the supported range. Check the price and ATR.");
+      }
       const validationMessage = issues.join(" ");
       if (errorBox.textContent !== validationMessage) errorBox.textContent = validationMessage;
       if (validationMessage) {

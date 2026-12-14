@@ -9,8 +9,12 @@ try{
  run();assert(!fs.existsSync(path.join(tmp,'ads.txt')));
  config.enabled=true;assert.throws(run);
  Object.assign(config,{publisherId:'ca-pub-1234567890123456',slotId:'1234567890',siteApproved:true,privacyAndConsentReady:true});
- run();run();const html=fs.readFileSync(path.join(tmp,'index.html'),'utf8');assert.equal(html.split('FYNX AD START').length,2);assert(html.includes('Advertisement'));assert(fs.existsSync(path.join(tmp,'ads.txt')));
+ run();run();const html=fs.readFileSync(path.join(tmp,'learn.html'),'utf8');assert.equal(html.split('FYNX AD START').length,2);assert(html.includes('Advertisement'));assert(fs.existsSync(path.join(tmp,'ads.txt')));
+ const publisher=config.publisherId;
+ config.publisherId='ca-pub-0000000000000000';assert.throws(run,/different verified publisher/);
+ assert.equal(fs.readFileSync(path.join(tmp,'learn.html'),'utf8'),html);
+ config.publisherId=publisher;
  config.pages.push('journal.html');assert.throws(run);config.pages.pop();
- config.enabled=false;run();assert(!fs.readFileSync(path.join(tmp,'index.html'),'utf8').includes('adsbygoogle'));assert(!fs.existsSync(path.join(tmp,'ads.txt')));
+ config.enabled=false;run();assert(!fs.readFileSync(path.join(tmp,'learn.html'),'utf8').includes('adsbygoogle'));assert(fs.readFileSync(path.join(tmp,'ads.txt'),'utf8').includes('pub-1234567890123456'));
  console.log('PASS ads disabled, missing IDs rejected, protected routes excluded, idempotent generation and removal');
 }finally{fs.rmSync(tmp,{recursive:true,force:true});}

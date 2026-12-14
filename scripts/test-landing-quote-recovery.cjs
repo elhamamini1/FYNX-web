@@ -9,7 +9,7 @@ const code=fs.readFileSync(path.join(__dirname,'..','assets/js/terminal-landing-
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 
-async function setup(items=[]){
+async function setup(items=[],schemaVersion){
   const dom=new JSDOM(`<!doctype html><html><body>
     <section id="landingLiveNews"></section>
     <p id="landingNewsStatus"></p>
@@ -23,7 +23,7 @@ async function setup(items=[]){
   w.FynxEdition={get:()=> 'us',editions:[{id:'us',label:'US'}]};
   w.FynxTerminalData={
     instruments:[{symbol:'EURUSD=X',shortName:'EUR/USD',name:'Euro / US Dollar'}],
-    loadBriefing:async()=>({items,message:'Verified stories.'}),
+    loadBriefing:async()=>({items,schemaVersion,message:'Verified stories.'}),
     loadQuotes:()=>new Promise((resolve,reject)=>requests.push({resolve,reject}))
   };
   w.eval(code);
@@ -136,4 +136,15 @@ test('landing news orders unsorted source stories and retains the newest duplica
     assert.equal(a.w.document.querySelectorAll('#landingHeadlineGrid time')[1].dateTime,items[3].publishedAt);
     assert.equal(items[0].title,'Older','The source array must not be reordered in place');
   }finally{a.dom.window.close();}
+});
+
+test('the edition feed keeps one credit per story and names the original publisher',async()=>{
+  const item={title:'Fixture story',source:'Example publisher',url:'https://example.com/news',publishedAt:new Date().toISOString(),edition:'us'};
+  const a=await setup([item,{...item,url:item.url+'?tracking'}, {...item,title:'Alternative title'}],2);
+  try {
+    const doc=a.w.document;
+    assert.equal(doc.querySelectorAll('#landingHeadlineGrid h3').length,1);
+    assert.equal(doc.querySelector('.fw-headline-source').textContent,item.source);
+    assert.equal(doc.querySelector('.fw-live-source').textContent,item.source);
+  } finally {a.dom.window.close();}
 });

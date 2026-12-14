@@ -97,7 +97,7 @@
   function story(item, kind) {
     const article = node('article', 'newsroom-story newsroom-story-' + kind);
     article.dataset.articleId = item.articleId || item.id || '';
-    const source = node('p', 'newsroom-story-source', item.kind === 'official-release' ? 'Official release' : config.title || 'News');
+    const source = node('p', 'newsroom-story-source', plain(item.source,120) || (item.kind === 'official-release' ? 'Official release' : config.title || 'News'));
     if (kind === 'lead') source.prepend(node('span', 'newsroom-lead-label', 'LATEST LEAD'), document.createTextNode(' '));
     const title = node(kind === 'lead' ? 'h2' : 'h3');
     const link = node('a', '', item.title);
@@ -225,6 +225,7 @@
     else refresh(false);
     if (lastResult) setStatus(lastResult);
   }
+  const savedLeads = $('[data-saved-leads]');
   async function refresh(force) {
     const requestedEdition = edition();
     const headlineLanguage=preferredHeadlineLanguage();
@@ -240,7 +241,7 @@
       rows = []; visibleLatest = 6; lastResult = null;
       $('[data-newsroom-secondary]').hidden = true;
       $('[data-newsroom-latest-section]').hidden = true;
-      $('[data-newsroom-lead]').replaceChildren(message('Checking the latest coverage.', 'Reading ' + config.title.toLowerCase() + ' reporting for the ' + editionInfo(activeEdition).label + ' edition.'));
+      if (!savedLeads?.isConnected) $('[data-newsroom-lead]').replaceChildren(message('Checking the latest coverage.', 'Reading ' + config.title.toLowerCase() + ' reporting for the ' + editionInfo(activeEdition).label + ' edition.'));
     }
     pruneCoverage();
     // Retain only recently validated coverage from this edition during a source outage.
@@ -379,7 +380,7 @@
       const focused = focusedHeadline();
       $('[data-newsroom-secondary]').hidden = true;
       $('[data-newsroom-latest-section]').hidden = true;
-      $('[data-newsroom-lead]').replaceChildren(message('No reporting available right now.', 'Use Refresh to check again or browse the related sections below.'));
+      $('[data-newsroom-lead]').replaceChildren(savedLeads || message('No reporting available right now.', 'Use Refresh to check again or browse the related sections below.'));
       restoreHeadlineFocus(focused);
     }
     setStatus(result);

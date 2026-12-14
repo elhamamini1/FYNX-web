@@ -10,6 +10,7 @@ require('./build-product-seo.cjs').build(root);
 require('./build-catalog-presentation.cjs').build(root);
 require('./build-product-social.cjs').build(root);
 require('./build-site-metadata.cjs').build(root);
+require('./build-calculator-guides.cjs').build(root);
 require('./build-adsense-verification.cjs').build(root);
 require('./build-clean-urls.cjs').build(root);
 require('./build-discovery-links.cjs').build(root);

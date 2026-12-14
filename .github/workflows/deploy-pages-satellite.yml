@@ -102,6 +102,9 @@ jobs:
       - name: Protect membership content in every edition
         run: node scripts/protect-membership.cjs dist
 
+      - name: Validate protected pages, links and ad exclusions
+        run: node scripts/audit-publication.cjs dist
+
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
