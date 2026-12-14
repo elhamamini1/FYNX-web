@@ -396,6 +396,8 @@
     /* Keep pivot prices readable in narrow result panels and with enlarged text. */
     .result-box{container-type:inline-size}
     .pivot-main,.level-label,.level-value{overflow-wrap:anywhere}
+    .pivot-input-error{margin:.15rem 0;font-weight:600;overflow-wrap:anywhere}
+    .form-grid input[aria-invalid="true"]{outline:2px solid currentColor;outline-offset:2px}
     .levels{grid-template-columns:repeat(2,minmax(0,1fr))}
     .level-card{min-width:0}
     .level-value{white-space:normal}
@@ -539,6 +541,7 @@
               </select>
               <div class="muted" id="pivotAgreementHint">Sets how close the methods’ levels must be to count as one area. Does not change the levels or downloads.</div>
             </div>
+            <p id="pivotInputError" class="pivot-input-error" hidden></p>
             <div class="actions">
               <button type="button" id="calculateBtn"><i class="fas fa-calculator"></i> Calculate</button>
               <button type="button" id="clearBtn"><i class="fas fa-broom"></i> Clear</button>
@@ -592,12 +595,41 @@
     const calculateBtn = document.getElementById("calculateBtn");
     const clearBtn = document.getElementById("clearBtn");
     const resultArea = document.getElementById("resultArea");
-    let hasDisplayedCalculation = false;
+    let lastCalculationKey = null;
+    const pivotInputError = document.getElementById("pivotInputError");
+    const pivotInputs = [highInput, lowInput, closeInput];
+    const inputKey = () => JSON.stringify([...pivotInputs.map(input => input.value), methodSelect.value]);
+
+    function clearInputError() {
+      pivotInputError.hidden = true;
+      pivotInputError.textContent = "";
+      for (const input of pivotInputs) {
+        input.removeAttribute("aria-invalid");
+        input.removeAttribute("aria-describedby");
+      }
+    }
+
+    function showInputError(message, fields) {
+      pivotInputError.textContent = message;
+      pivotInputError.hidden = false;
+      for (const input of fields) {
+        input.setAttribute("aria-invalid", "true");
+        input.setAttribute("aria-describedby", pivotInputError.id);
+      }
+      // Keep the existing polite announcement without moving the keyboard or
+      // opening a phone keyboard unexpectedly, including from a shared link.
+      resultArea.className = "result-box";
+      resultArea.textContent = message;
+    }
+
 
     // A changed input must never leave support/resistance values from the old scenario onscreen.
-    function invalidateResult() {
-      if (!hasDisplayedCalculation) return;
-      hasDisplayedCalculation = false;
+    function invalidateResult(event) {
+      // A number field can emit change as it commits an Enter submission
+      // after the key handler has already calculated this exact input.
+      if (lastCalculationKey === null || (event?.type === "change" && lastCalculationKey === inputKey())) return;
+      lastCalculationKey = null;
+      clearInputError();
       window.FynxPivotExtras?.hide();
       resultArea.className = "result-placeholder";
       resultArea.textContent = "Inputs changed. Select Calculate to update pivot levels.";
@@ -716,7 +748,8 @@
     }
 
     function calculatePivots() {
-      hasDisplayedCalculation = true;
+      lastCalculationKey = inputKey();
+      clearInputError();
       window.FynxPivotExtras?.hide();
       const high = parseFloat(highInput.value);
       const low = parseFloat(lowInput.value);
@@ -725,27 +758,25 @@
       displayDecimals = Math.min(6, Math.max(2, inputDecimals(highInput.value), inputDecimals(lowInput.value), inputDecimals(closeInput.value)));
 
       if (![high, low, close].every(Number.isFinite)) {
-        resultArea.className = "result-box";
-        resultArea.innerHTML = `<div class="method-note"><strong>Error:</strong> Please enter valid High, Low, and Close values.</div>`;
+        const invalid = pivotInputs.filter((_, i) => !Number.isFinite([high, low, close][i]));
+        const labels = invalid.map(input => ({high: "Previous High", low: "Previous Low", close: "Previous Close"})[input.id]);
+        showInputError("Enter a valid number for: " + labels.join(", ") + ".", invalid);
         return;
       }
 
       if (low > high) {
-        resultArea.className = "result-box";
-        resultArea.innerHTML = `<div class="method-note"><strong>Error:</strong> Low cannot be greater than High.</div>`;
+        showInputError("Previous Low cannot be greater than Previous High.", [highInput, lowInput]);
         return;
       }
 
       if (close < low || close > high) {
-        resultArea.className = "result-box";
-        resultArea.innerHTML = `<div class="method-note"><strong>Error:</strong> Close should usually be between High and Low.</div>`;
+        showInputError("Previous Close must be between Previous High and Previous Low.", [closeInput]);
         return;
       }
 
       // The comparison always calculates all four methods, even if only one is selected.
       if (allMethods(high, low, close).some(m => !Number.isFinite(m.pp) || Object.values(m.lv).some(v => !Number.isFinite(v)))) {
-        resultArea.className = "result-box";
-        resultArea.innerHTML = `<div class="method-note"><strong>Error:</strong> These prices exceed the supported calculation range. Enter smaller values.</div>`;
+        showInputError("These prices exceed the supported calculation range. Enter smaller values.", pivotInputs);
         return;
       }
 
@@ -761,7 +792,8 @@
     }
 
     function clearForm() {
-      hasDisplayedCalculation = false;
+      lastCalculationKey = null;
+      clearInputError();
       window.FynxPivotExtras?.hide();
       highInput.value = "";
       lowInput.value = "";
