@@ -100,5 +100,14 @@ ok(same(band([zero]),{width:0,miss:null,measured:1,missCount:0,measuredMisses:0}
 ok(same(band([{...inside,hi:90},{...down,c0:0}]),{width:null,miss:null,measured:0,missCount:1,measuredMisses:0}),'invalid bands and unusable starting closes do not contaminate medians');
 ok(band([{...inside,c0:Number.MIN_VALUE}]).measured===0,'non-finite percentages are excluded');
 
+const sides = typeof K.pastMedianSides === 'function' ? K.pastMedianSides : () => null;
+ok(same(sides([]), {above:0, below:0, exact:0, unavailable:0}), 'empty forecast sample has no side counts');
+ok(same(sides([{med:110,act:100},{med:90,act:100},{med:100,act:100},{med:100,act:null}]),
+  {above:1,below:1,exact:1,unavailable:1}), 'forecast median above, below, exact and unavailable are distinct');
+ok(same(sides([{med:100.0000001,act:100},{med:100,act:100.0000001},{med:0,act:100},{med:99,act:Infinity}]),
+  {above:1,below:1,exact:0,unavailable:2}), 'unrounded closes determine side; invalid closes never count');
+ok(same(sides([lo,hi].filter(x=>K.pastCheckMatches(x,'flat','below'))),
+  {above:1,below:0,exact:0,unavailable:0}), 'outcomes can be summarized for the exact filtered subset');
+
 console.log(fail ? `${fail} Kronos page check(s) failed` : 'Kronos Terminal page checks passed');
 process.exit(fail ? 1 : 0);

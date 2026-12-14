@@ -211,6 +211,21 @@
       (h.missCount ? `Median distance outside the band ${display(h.miss)} (${h.measuredMisses}/${h.missCount} misses measured).` :
        'Median distance outside the band: not applicable (no classified misses).');
   }
+  // Direction of forecast error, not the direction of the market or a trading signal.
+  function pastMedianSides(windows) {
+    const counts = {above: 0, below: 0, exact: 0, unavailable: 0};
+    for (const {med, act} of windows) {
+      if (![med, act].every(v => finite(v) && v > 0)) counts.unavailable++;
+      else counts[med > act ? 'above' : med < act ? 'below' : 'exact']++;
+    }
+    return counts;
+  }
+  function pastMedianSideLine(windows) {
+    if (!windows.length) return 'Median vs actual close: no past forecasts match these filters.';
+    const {above, below, exact, unavailable} = pastMedianSides(windows);
+    return `Median vs actual close in the shown windows: ${above} above, ${below} below, ${exact} exact` +
+      (unavailable ? `, ${unavailable} unavailable.` : '.');
+  }
   async function check(r, n, progress) {
     const {B, N, o} = r, H = o.H, tests = [], es = pastCheckStarts(N, H, n);
     if (!es.length) return null;
@@ -400,7 +415,9 @@
         [...tbody.rows].forEach((row, i) => { row.hidden = !shown.has(c.tests[i]); });
         download.disabled = shown.size === 0; downloadStatus.textContent = '';
         summary.textContent = `Showing ${shown.size} of ${c.m} windows. Kronos closer: ${totals.kronos}; no change closer: ${totals.flat}; same error: ${totals.tie}; unavailable: ${totals.unavailable}. Range totals: ${rangeTotals.inside} inside; ${rangeTotals.below} below; ${rangeTotals.above} above; ${rangeTotals.unavailable} unavailable.`;
-        summary.append(el('br'), el('span', '', pastBandLine([...shown])));
+        const windows = [...shown];
+        summary.append(el('br'), el('span', '', pastBandLine(windows)),
+          el('br'), el('span', '', pastMedianSideLine(windows)));
       };
       filter.addEventListener('change', updateRows); rangeFilter.addEventListener('change', updateRows);
       updateRows(); controls.append(label, rangeLabel, download, downloadStatus);
@@ -523,5 +540,5 @@
   T.RENDER.kronos = renderPanel;
   const grp = T.EXTRA_GROUPS.find(g => g[0] === 'Strategy lab'); if (grp) grp[1].push('kronos'); else T.EXTRA_GROUPS.push(['Strategy lab', ['kronos']]);
   if (PG) { PG.add('kronos', 'Kronos AI forecast', renderPage); T.PAGE_NAMES.push('KRONOS'); }
-  T.Kronos = {futureBars, stampOf, summarize, sampledCloseTarget, pastCheckStarts, pastBenchmarkError, pastRangeOutcome, pastCheckMatches, pastChecksCsv, pastBandStats, MODELS};
+  T.Kronos = {futureBars, stampOf, summarize, sampledCloseTarget, pastCheckStarts, pastBenchmarkError, pastRangeOutcome, pastCheckMatches, pastChecksCsv, pastBandStats, pastMedianSides, MODELS};
 });
