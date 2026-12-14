@@ -49,6 +49,7 @@ function boot() {
     [...fields, 'calculateBtn', 'clearBtn', 'resultArea', 'optionPayoffAnnouncement']
       .map(id => [id, element(defaults[id] || '')])
   );
+  controls.resultArea.querySelector = () => null; // Layout behavior is covered in the payoff-table DOM tests.
   controls.resultArea.className = 'result-placeholder';
   controls.resultArea.textContent = 'Your option payoff result will appear here.';
   const document = {
