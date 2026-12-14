@@ -3,14 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Finance API for Developers | FYNX</title>
-<meta name="description" content="Build a finance API integration with FYNX. Calculate drawdown with Python, set key scopes and explore preview examples for ECB rates, SEC filings and Treasury data.">
-<link rel="canonical" href="https://www.fynxfinanceworld.com/finance-api">
-<script src="/assets/js/site-theme-init.js?v=20261212-international-2"></script>
+
+<script src="/assets/js/site-theme-init.js?v=20261213-member-1"></script>
 <link rel="stylesheet" href="/api/api.css?v=20261111-mobile-api-docs">
-<link rel="stylesheet" href="/api/platform.css?v=20261213-platform-2">
+<link rel="stylesheet" href="/assets/discovery.css?v=20261213-visuals-1">
+<link rel="stylesheet" href="/api/platform.css?v=20261214-reliable-1">
 <script src="/api/api.js" defer></script>
 <script src="/assets/js/journal-theme.js?v=20260922-routing" defer></script>
+<link rel="stylesheet" href="/assets/css/product-seo.css?v=20261210-product-seo-1">
+<!-- product-schema:start --><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.fynxfinanceworld.com/#organization","name":"FYNX Finance World","url":"https://www.fynxfinanceworld.com/","logo":"https://www.fynxfinanceworld.com/apple-touch-icon.png"},{"@type":"WebSite","@id":"https://www.fynxfinanceworld.com/#website","name":"FYNX Finance World","url":"https://www.fynxfinanceworld.com/","publisher":{"@id":"https://www.fynxfinanceworld.com/#organization"}},{"@type":"WebPage","@id":"https://www.fynxfinanceworld.com/finance-api#webpage","url":"https://www.fynxfinanceworld.com/finance-api","name":"Finance API for Developers | FYNX","description":"Build a finance API integration with FYNX. Calculate drawdown with Python, set key scopes and explore preview examples for ECB rates, SEC filings and Treasury data.","isPartOf":{"@id":"https://www.fynxfinanceworld.com/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"FYNX Finance World","item":"https://www.fynxfinanceworld.com/"},{"@type":"ListItem","position":2,"name":"Finance API for Developers","item":"https://www.fynxfinanceworld.com/finance-api"}]}]}</script><!-- product-schema:end -->
+<!-- site-metadata:start -->
+<title>Finance API for Developers | FYNX</title>
+<meta name="description" content="Build a finance API integration with FYNX. Calculate drawdown with Python, set key scopes and explore preview examples for ECB rates, SEC filings and Treasury data.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://www.fynxfinanceworld.com/finance-api">
+<meta name="application-name" content="FYNX Finance World">
+<meta name="apple-mobile-web-app-title" content="FYNX">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FYNX Finance World">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Finance API for Developers | FYNX">
+<meta property="og:description" content="Build a finance API integration with FYNX. Calculate drawdown with Python, set key scopes and explore preview examples for ECB rates, SEC filings and Treasury data.">
+<meta property="og:url" content="https://www.fynxfinanceworld.com/finance-api">
+<meta property="og:image" content="https://www.fynxfinanceworld.com/assets/social/products/finance-api.png">
+<meta property="og:image:secure_url" content="https://www.fynxfinanceworld.com/assets/social/products/finance-api.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="FYNX Finance World — Finance API for Developers">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Finance API for Developers | FYNX">
+<meta name="twitter:description" content="Build a finance API integration with FYNX. Calculate drawdown with Python, set key scopes and explore preview examples for ECB rates, SEC filings and Treasury data.">
+<meta name="twitter:url" content="https://www.fynxfinanceworld.com/finance-api">
+<meta name="twitter:image" content="https://www.fynxfinanceworld.com/assets/social/products/finance-api.png">
+<meta name="twitter:image:alt" content="FYNX Finance World — Finance API for Developers">
+<!-- site-metadata:end -->
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -19,7 +49,7 @@
 <main id="main">
 <section class="page-head">
  <p class="eyebrow">FYNX API / Integration guide</p>
- <h1>Finance API for developers</h1>
+ <h1>Finance API for Developers</h1>
  <p class="lead">Measure a portfolio drawdown with a test request, then run it on your server. Explore upcoming integrations for exchange rates and company filings.</p>
  <div class="actions">
   <a class="button primary" href="/api/workspace?endpoint=portfolio%2Fdrawdown#playground">Try portfolio drawdown →</a>
@@ -104,6 +134,9 @@ console.log(result.source, result.rows);</code></pre>
   <a href="/api/docs#errors">Read the error reference →</a>
  </div>
 </section>
+<!-- product-seo:start -->
+<section class="product-seo-content" data-product-seo="finance-api" aria-label="Product guide"><h2>Using Finance API for Developers</h2><p>Developers connecting public financial datasets and calculated metrics to a server application.</p><section><h3>Keep the observation and retrieval times separate</h3><p>Store the date attached to an observation alongside the time your server retrieved the response. A successful refresh can return the same observation twice. For an exchange rate, match on both the currency pair and observation date before adding another point to a chart.</p></section><section><h2>Frequently asked questions</h2><details><summary>Can I test a request before creating a key?</summary><p>Yes. Sign in and use the Test playground for enabled endpoints. To run the same request from your own server, create a test key with the required scope.</p></details><details><summary>What should my application display if the source is unavailable?</summary><p>If you keep a previous result, show its observation date and label it as saved. When no prior observation exists, show an unavailable state and leave the point out of calculations.</p></details></section><nav aria-label="Related FYNX products"><h2>Related tools and resources</h2><ul><li><a href="/api/">Financial data and analytics API</a></li><li><a href="/api/docs">Financial API Documentation and Integration Examples</a></li><li><a href="/api/markets">Market Hours, Holidays and Forex Sessions API</a></li></ul></nav><p class="product-seo-access">Public information. <a href="/risk-disclosure">Financial risk disclosure</a> · <a href="/data-sources">Data sources and limitations</a></p></section>
+<!-- product-seo:end -->
 </main>
 <footer><div class="footer-top"><div><a class="brand" href="/api/">FYNX <span>API</span></a><p>Trading infrastructure.<br>Built with explicit rules.</p></div><div><h2>Products</h2><a href="/api/risk">Risk API</a><a href="/api/indicators">Indicators API</a><a href="/api/markets">Market Hours API</a><a href="/api/portfolio">Portfolio API</a><a href="/api/prop-firm">Prop Firm Rules API</a><a href="/api/finance">Finance Tools API</a><a href="/api/options">Options API</a><a href="/api/journal">Trade Journal API</a><a href="/api/strategy-lab">Strategy Lab API</a><a href="/api/pre-trade">Pre-Trade Check API</a><a href="/api/pricing">Pricing</a></div><div><h2>Developers</h2><a href="/api/docs">Documentation</a><a href="/api/status">Status</a><a href="/api/data-security">Data &amp; security</a><a href="/api/workspace">Get API Key</a><a href="/api/workspace">Sign In</a></div><div><h2>FYNX ecosystem</h2><a href="/">Finance World ↗︎</a><a href="https://www.fynxfunded.com/">FYNX Funded ↗︎</a><a href="/contact">Contact</a></div></div><div class="footer-bottom"><p>© 2026 FYNX.</p><p>Calculations use supplied data. No investment advice, live market data or trade execution.</p></div></footer>
 <div class="sr-only" role="status" id="copy-status"></div>

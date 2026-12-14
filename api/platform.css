@@ -11,6 +11,8 @@ html[data-theme=dark] {
 body {min-height:100vh;background:var(--paper);font-family:Arial,Helvetica,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 [hidden]{display:none!important}
 body :is(a,button,input,textarea,select,summary):focus-visible{outline:3px solid var(--green);outline-offset:3px}
+body .product-seo-content{color:var(--ink);background:var(--panel,var(--paper))}
+body .product-seo-content :is(summary,a):focus-visible{outline-color:var(--green)}
 body a:hover{color:var(--green)}
 body button{color:inherit}
 .header,.ws-header{min-height:70px;gap:21px;max-width:1376px;padding:12px 48px}
