@@ -165,3 +165,21 @@ test('ATR comparison exposes modeled losses without requiring a tooltip', () => 
     window.close();
   }
 });
+
+test('the ATR comparison is a tab stop and has scroll instructions only when clipped', () => {
+  const html = readFileSync(join(__dirname, '../tools/atr-stop.html'), 'utf8');
+  assert.match(html, /id="multWrap" role="region" tabindex="-1"/);
+  const helper = html.match(/    function syncMultipleScrollHelp\(\)\{[\s\S]*?\n    \}/)[0];
+  const attrs = new Map();
+  const wrap = {hidden:false, scrollWidth:480, clientWidth:480,
+    setAttribute:(key,value)=>attrs.set(key,value), removeAttribute:key=>attrs.delete(key)};
+  const help = {};
+  const document = {getElementById:id=>id==='multWrap'?wrap:help};
+  const sync = require('node:vm').runInNewContext(helper+'\nsyncMultipleScrollHelp',{document});
+  for (const [width, hidden, available] of [[480,false,false],[300,false,true],[300,true,false],[480,false,false]]) {
+    wrap.clientWidth=width;wrap.hidden=hidden;sync();
+    assert.equal(wrap.tabIndex,available?0:-1);
+    assert.equal(help.hidden,!available);
+    assert.equal(attrs.get('aria-describedby'),available?'multScrollHelp':undefined);
+  }
+});
