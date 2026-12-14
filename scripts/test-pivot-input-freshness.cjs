@@ -7,12 +7,16 @@ const html = fs.readFileSync(require('node:path').join(__dirname, '../tools/pivo
 const script = html.match(/<script>\s*(const THEME_KEY[\s\S]*?)<\/script>/);
 assert.ok(script, 'Pivot calculator inline controller must be present');
 
-function element(value = '') {
+function element(id, value = '') {
   const listeners = new Map();
+  const attrs = new Map();
   let markup = '';
   let text = '';
   return {
-    value,
+    id, value, hidden: id === "pivotInputError",
+    setAttribute(name, value) { attrs.set(name, value); },
+    removeAttribute(name) { attrs.delete(name); },
+    getAttribute(name) { return attrs.get(name) ?? null; },
     className: '',
     addEventListener(type, fn) {
       if (!listeners.has(type)) listeners.set(type, []);
@@ -29,8 +33,8 @@ function element(value = '') {
 }
 function boot() {
   const controls = Object.fromEntries(
-    ['high', 'low', 'close', 'method', 'calculateBtn', 'clearBtn', 'resultArea']
-      .map(id => [id, element()])
+    ['high', 'low', 'close', 'method', 'calculateBtn', 'clearBtn', 'resultArea', 'pivotInputError']
+      .map(id => [id, element(id)])
   );
   controls.method.value = 'classic';
   controls.resultArea.className = 'result-placeholder';
@@ -99,7 +103,7 @@ test('editing a validation error replaces it with retry guidance', () => {
   const c = boot();
   c.close.value = '999';
   calculate(c);
-  assert.match(c.resultArea.innerHTML, /Close should usually/);
+  assert.match(c.resultArea.textContent, /Previous Close must be between/);
   c.close.value = '105';
   c.close.fire('input');
   assertFresh(c);
@@ -132,4 +136,63 @@ test('Enter key still calculates after input invalidation', () => {
 
 test('result area announces changes politely to assistive technology', () => {
   assert.match(html, /id="resultArea"[^>]*aria-live="polite"/);
+});
+
+function assertInputError(c, ids, message) {
+  assert.equal(c.pivotInputError.hidden, false);
+  assert.match(c.pivotInputError.textContent, message);
+  assert.equal(c.resultArea.textContent, c.pivotInputError.textContent);
+  for (const id of ['high', 'low', 'close']) {
+    assert.equal(c[id].getAttribute('aria-invalid'), ids.includes(id) ? 'true' : null);
+    assert.equal(c[id].getAttribute('aria-describedby'), ids.includes(id) ? 'pivotInputError' : null);
+  }
+}
+
+test('one missing input identifies only the field to correct; edit removes stale feedback', () => {
+  const c = boot();
+  c.low.value = '';
+  calculate(c);
+  assertInputError(c, ['low'], /number for: Previous Low\./);
+  c.low.value = '100'; c.low.fire('input');
+  assert.equal(c.pivotInputError.hidden, true);
+  assert.equal(c.low.getAttribute('aria-invalid'), null);
+  assert.equal(c.low.getAttribute('aria-describedby'), null);
+  assertFresh(c);
+  calculate(c);
+  assert.match(c.resultArea.innerHTML, /PP:\s*105/);
+});
+
+test('inverted range describes both boundaries; a close outside marks only Close', () => {
+  const c = boot();
+  c.high.value = '99';
+  calculate(c);
+  assertInputError(c, ['high', 'low'], /Previous Low cannot be greater/);
+  c.high.value = '110'; c.close.value = '112';
+  calculate(c);
+  assertInputError(c, ['close'], /Previous Close must be between/);
+  c.clearBtn.fire('click');
+  assert.equal(c.pivotInputError.hidden, true);
+  assert.equal(c.close.getAttribute('aria-describedby'), null);
+});
+
+test('no displayed results when the modeled range overflows', () => {
+  const c = boot();
+  c.high.value = '1e308'; c.low.value = '-1e308'; c.close.value = '1';
+  calculate(c);
+  assertInputError(c, ['high', 'low', 'close'], /exceed the supported calculation range/);
+  assert.doesNotMatch(c.resultArea.innerHTML, /PP:/);
+});
+
+test('native change after keyboard calculation keeps the new result, not an old one', () => {
+  const c = boot();
+  calculate(c);
+  c.low.value = '99';
+  c.low.fire('input');
+  assertFresh(c);
+  c.low.fire('keydown', { key: 'Enter' });
+  assert.match(c.resultArea.innerHTML, /PP:\s*104\.67/);
+  c.low.fire('change');
+  assert.match(c.resultArea.innerHTML, /PP:\s*104\.67/);
+  c.low.value = '98'; c.low.fire('change');
+  assertFresh(c);
 });
