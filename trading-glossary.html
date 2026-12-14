@@ -411,6 +411,10 @@
       font-size:1.08rem;
       letter-spacing:-0.03em;
     }
+    /* Let longer term names and categories reflow within their own card. */
+    .term-header{flex-wrap:wrap}
+    .term-header h3,.term-header .badge{min-width:0;max-width:100%;overflow-wrap:anywhere}
+    .term-header .badge{white-space:normal}
     .badge{
       display:inline-flex;
       align-items:center;
