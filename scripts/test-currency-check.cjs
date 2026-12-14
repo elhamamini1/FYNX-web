@@ -86,14 +86,15 @@ test("quick table never returns unrepresentable conversions", () => {
 test("main conversion distinguishes invalid rate from unrepresentable result", () => {
   const html = fs.readFileSync(path.resolve(__dirname, "../tools/currency.html"), "utf8");
   const start = html.indexOf("    function updateRateDirection()");
-  const end = html.indexOf("    // A result is valid only", start);
-  const amountInput = { value: "" }, customRateInput = { value: "" };
+  const end = html.indexOf("    function invalidateConversion()", start);
+  assert.ok(start >= 0 && end > start, "currency controller extraction bounds");
+  const amountInput = { value: "" }, customRateInput = { value: "" }, referenceRateInput = { value: "" };
   const fromCurrency = { value: "USD" }, toCurrency = { value: "EUR" };
   const resultArea = {}, rateDirection = {};
   let rendered = null;
-  const calc = new Function("amountInput", "customRateInput", "fromCurrency", "toCurrency", "resultArea", "rateDirection", "renderResult", "announceConversion",
+  const calc = new Function("amountInput", "customRateInput", "referenceRateInput", "fromCurrency", "toCurrency", "resultArea", "rateDirection", "renderResult", "announceConversion",
     html.slice(start, end) + "\nreturn calculateConversion;")(
-      amountInput, customRateInput, fromCurrency, toCurrency, resultArea, rateDirection, (...args) => { rendered = args; }, () => {});
+      amountInput, customRateInput, referenceRateInput, fromCurrency, toCurrency, resultArea, rateDirection, (...args) => { rendered = args; }, () => {});
   for (const [amount, rate] of [["1e-200", "1e-200"], ["1e308", "2"], ["1", "5e-324"]]) {
     amountInput.value = amount; customRateInput.value = rate;
     calc();

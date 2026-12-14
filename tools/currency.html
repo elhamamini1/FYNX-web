@@ -812,7 +812,16 @@
       if (rateDirection.textContent !== message) rateDirection.textContent = message;
     }
 
+    // Retain the exact inputs evaluated by the current result (or validation error).
+    // Browsers can emit a delayed change event when an Enter-calculated field blurs.
+    let calculatedInputs = null;
+    function conversionInputs() {
+      return JSON.stringify([amountInput.value, fromCurrency.value, toCurrency.value,
+        customRateInput.value, referenceRateInput.value]);
+    }
+
     function calculateConversion() {
+      calculatedInputs = conversionInputs();
       updateRateDirection();
       const amount = parseFloat(amountInput.value);
       const from = fromCurrency.value;
@@ -858,8 +867,10 @@
       renderResult(amount, from, to, rate);
     }
 
-    // A result is valid only for the exact amount and manual rate that produced it.
+    // Invalidate only when inputs actually differ from the evaluated snapshot.
     function invalidateConversion() {
+      if (calculatedInputs === conversionInputs()) return;
+      calculatedInputs = null;
       const message = "Inputs changed. Calculate again to update the conversion.";
       if (resultArea.className === "result-placeholder" && resultArea.textContent === message) return;
       resultArea.className = "result-placeholder";
@@ -868,6 +879,7 @@
     }
 
     function clearForm() {
+      calculatedInputs = null;
       amountInput.value = "";
       customRateInput.value = "";
       referenceRateInput.value = "";
@@ -895,6 +907,7 @@
     }
 
     function resetRateForPair() {
+      calculatedInputs = null;
       updateRateDirection();
       customRateInput.value = "";
       referenceRateInput.value = "";
