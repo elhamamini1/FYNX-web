@@ -561,6 +561,12 @@
             Fill in the numbers and calculate to see the full compounding projection.
           </div>
 
+          <section class="goal-box" id="interestMilestone" aria-labelledby="interestMilestoneTitle" hidden>
+            <h3 id="interestMilestoneTitle">When does growth exceed your deposits?</h3>
+            <p id="interestMilestoneResult" role="status" aria-atomic="true"></p>
+            <p class="goal-note">Compares estimated growth and new deposits in the same projection year, using the amounts shown in the yearly schedule. Your starting balance is not a new deposit.</p>
+          </section>
+
           <div class="goal-box" id="goalBox" hidden>
             <h3>Goal and inflation check</h3>
             <ul id="goalList" class="goal-list"></ul>
@@ -813,11 +819,30 @@
 
       document.getElementById("scheduleBody").innerHTML = yearRows;
       setScheduleExport(yearData);
+      renderInterestMilestone(yearData);
       comparisonProjection = { startingBalance, monthlyDeposit, monthlyRateEquivalent, years, depositTiming, endingBalance, totalContributions, compoundFrequency };
       renderGoalCheck(comparisonProjection);
       renderDepositDelay();
       renderDepositStep();
       renderAlternateReturn();
+    }
+
+    function renderInterestMilestone(rows = []) {
+      const box = document.getElementById("interestMilestone");
+      const out = document.getElementById("interestMilestoneResult");
+      box.hidden = !rows.length || rows[0][2] <= 0;
+      if (box.hidden) {
+        out.textContent = "";
+        return;
+      }
+      const first = rows.find(([, , deposits, interest]) =>
+        interest > deposits && formatCurrency(interest) !== formatCurrency(deposits));
+      if (!first) {
+        out.textContent = "Growth does not exceed new deposits in any year of this projection.";
+        return;
+      }
+      const [year, , deposits, interest] = first;
+      out.textContent = `Year ${year}: ${formatCurrency(interest)} of projected growth exceeds ${formatCurrency(deposits)} in new deposits for the first time.`;
     }
 
     // Balance after `months` months with the same deposit timing and monthly-equivalent rate
@@ -1064,6 +1089,7 @@
       document.getElementById("goalBox").hidden = true;
       comparisonProjection = null;
       setScheduleExport([], csvUnavailableMessage);
+      renderInterestMilestone();
       renderDepositDelay();
       renderDepositStep();
       renderAlternateReturn();
