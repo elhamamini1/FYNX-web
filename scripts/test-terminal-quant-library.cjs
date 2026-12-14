@@ -202,3 +202,21 @@ test('cost review matches an actual rerun for the same fixed trades, full and ho
   for (const value of [-1, 501, NaN, Infinity]) assert.equal(backtestCostReview({},value),null);
   assert.deepEqual(backtestCostReview({rows:[{gross:-.98,turn:1}],cut:0},500),{unavailable:true});
 });
+
+test('drawdown chart tracks independent peaks and resets to one before the holdout', async () => {
+  const {backtestDrawdownCurve,backtestChartView} = await import('../assets/js/terminal/quant-library.js');
+  assert.deepEqual(backtestDrawdownCurve([.75,1.25,.625,1.25,2,1.5]),[-.25,0,-.5,0,0,-.25]);
+  assert.deepEqual(backtestDrawdownCurve([1,1,1]),[0,0,0]);
+  const id='time_series_momentum', syms=symbolsFor(id,models[id][0]);
+  const run=simulate(id,practice(syms.length,false),{years:5,holdout:40,bps:10});
+  for (const held of [false,true]) {
+    const {strategy,benchmark,dates}=backtestChartView(run,held);
+    const strat=backtestDrawdownCurve(strategy), bench=backtestDrawdownCurve(benchmark);
+    assert.equal(strat.length, dates.length);
+    assert.equal(bench.length, dates.length);
+    assert.equal(Math.min(...strat),(held?run.test:run.full).dd);
+    assert.equal(Math.min(...bench),(held?run.benchTest:run.bench).dd);
+    assert.equal(strat[0],Math.min(0,strategy[0]-1));
+    assert.ok([...strat,...bench].every(x=>x<=0&&x>=-1));
+  }
+});
