@@ -25,6 +25,10 @@
   const weekView = get('fx-overlap-week-view');
   const weekDays = get('fx-overlap-week-days');
   const hasWeek = !!(week && weekView && weekDays);
+  const weekCsv = get('fx-overlap-week-csv');
+  const weekCsvStatus = get('fx-overlap-week-csv-status');
+  const hasWeekCsv = !!(hasWeek && weekCsv && weekCsvStatus);
+  let weekSnapshot = null;
   let nextClicked = false;
   const run = get('fx-overlap-run');
   // Legacy submit events have no submitter. Keep the click intent only for
@@ -131,6 +135,11 @@
 
   function clearWeek() {
     if (!hasWeek) return;
+    weekSnapshot = null;
+    if (hasWeekCsv) {
+      weekCsv.disabled = true;
+      weekCsvStatus.textContent = '';
+    }
     weekView.hidden = true;
     weekDays.replaceChildren();
   }
@@ -139,11 +148,13 @@
     const zone = displayZone.value || 'UTC';
     const last = Date.parse('2100-12-31T00:00:00.000Z');
     const rows = [];
+    const dates = [];
     let found = 0;
     for (let offset = 0; offset < 7 && utcStart + offset * dayMs <= last; offset++) {
       const start = utcStart + offset * dayMs;
       const iso = new Date(start).toISOString().slice(0, 10);
       const periods = overlapsFor(a, b, start);
+      dates.push({ iso, periods });
       found += Number(periods.length > 0);
       const li = document.createElement('li');
       const stamp = document.createElement('time');
@@ -154,6 +165,10 @@
     }
     weekDays.replaceChildren(...rows);
     weekView.hidden = false;
+    if (hasWeekCsv) {
+      weekSnapshot = { key: selectionKey(), a, b, zone, dates };
+      weekCsv.disabled = false;
+    }
     result.textContent = `${a.venue} and ${b.venue}: ${found} of ${rows.length} UTC dates have a modeled overlap.` +
       (rows.length < 7 ? ' Preview ends at the supported date limit.' : '');
   }
@@ -211,6 +226,44 @@
       if (pendingCopy === snapshot) pendingCopy = null;
     }
   });
+  if (hasWeekCsv) weekCsv.addEventListener('click', () => {
+    if (!weekSnapshot || weekSnapshot.key !== selectionKey()) {
+      clearWeek();
+      return;
+    }
+    const { a, b, zone, dates } = weekSnapshot;
+    const rows = [['UTC date', 'First session', 'Second session', 'Modeled status', 'Window start UTC',
+      'Window end UTC', 'Minutes', 'Display time zone', 'Display window', 'Limitations']];
+    const note = 'Modeled weekday hours only. Not live or adjusted for holidays, broker schedules, or interruptions.';
+    // Use exactly the windows in the current preview; include explicit no-overlap days.
+    for (const { iso, periods } of dates) {
+      const base = [iso, a.venue, b.venue];
+      if (!periods.length) rows.push([...base, 'No scheduled overlap', '', '', '', zone, '', note]);
+      for (const [start, end] of periods) rows.push([...base, 'Scheduled overlap',
+        new Date(start).toISOString(), new Date(end).toISOString(), (end - start) / minuteMs,
+        zone, timeRange(start, end, zone), note]);
+    }
+    const cell = value => '"' + String(value).replace(/"/g, '""') + '"';
+    const payload = rows.map(row => row.map(cell).join(',')).concat('').join('\r\n');
+    let url;
+    let link;
+    try {
+      url = URL.createObjectURL(new Blob([payload], { type: 'text/csv;charset=utf-8' }));
+      link = document.createElement('a');
+      link.href = url;
+      link.download = `fynx-forex-overlap-preview-${a.id}-${b.id}-${dates[0].iso}.csv`;
+      link.hidden = true;
+      document.body.append(link);
+      link.click();
+      weekCsvStatus.textContent = 'Preview CSV prepared.';
+    } catch {
+      weekCsvStatus.textContent = 'Could not prepare the preview CSV in this browser.';
+    } finally {
+      link?.remove();
+      if (url) setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+  });
+
   function icsStamp(value) {
     return new Date(value).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
   }

@@ -808,6 +808,8 @@
     <section id="fx-overlap-week-view" aria-labelledby="fx-overlap-week-title" hidden>
       <h3 id="fx-overlap-week-title">7-day forex overlap preview</h3>
       <ol id="fx-overlap-week-days"></ol>
+      <button class="btn" id="fx-overlap-week-csv" type="button" disabled>Download preview CSV</button>
+      <p id="fx-overlap-week-csv-status" role="status"></p>
     </section>
     <p id="fx-overlap-limits">Uses modeled local weekday hours and daylight saving time. It is not a live status check and does not account for holidays, broker schedules, or interruptions.</p>
     <button class="btn" id="fx-overlap-calendar" type="button" aria-describedby="fx-overlap-calendar-note" disabled>Download overlap (.ics)</button>
@@ -1755,7 +1757,7 @@ setInterval(tickClock, 15000);
 setInterval(tickMain, 30000);
 </script>
 
-<script src="/assets/js/fx-session-overlap.js?v=20261213-overlap-week-1"></script>
+<script src="/assets/js/fx-session-overlap.js?v=20261213-overlap-week-csv-1"></script>
 <footer></footer><script type="module" src="/assets/js/account-sync.js?v=20261210-sync-quota-1"></script>
 </body>
 </html>
