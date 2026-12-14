@@ -267,6 +267,7 @@ test('weather only displays valid humidity and precipitation percentages across 
       assert.equal(readings[2],expected);
       assert.equal(doc.querySelector('.wx-hours > div > small:last-child').textContent,expected);
       assert.equal(doc.querySelector('.wx-days > div > span:last-child').textContent,expected);
+      assert.match(doc.querySelector('.wx-outlook > .world-note').textContent,/A dash means the provider supplied no usable value \(missing or invalid\)\./);
     });
   }
   const hours=[{...weatherHour(30),rain:0},{...weatherHour(90),rain:101},{...weatherHour(150),rain:32.7},{...weatherHour(210),rain:-2}];
