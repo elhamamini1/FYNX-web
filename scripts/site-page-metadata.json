@@ -146,6 +146,10 @@
     "description": "Contact FYNX Finance World for product questions, support, partnerships and feedback.",
     "image": "company"
   },
+  "finance-api.html": {
+    "name": "Finance API for Developers",
+    "image": "api"
+  },
   "api/index.html": {
     "name": "API",
     "image": "api"

@@ -38,3 +38,22 @@ test('free summaries survive disabled billing without offering checkout or claim
  await assert.rejects(h.call('checkout'),{code:'failed-precondition'});
  await assert.rejects(harness({key:'sk_test_SAMPLE',profile:{stripeLiveCustomer:'cus_owner'}}).call('summary'),{code:'failed-precondition'});
 });
+
+test('checkout availability reflects the actual active Stripe price',async()=>{
+ for(const [price,available] of [[{},true],[{active:false},false],[{unit_amount:1},false]]){
+  const h=harness({price});
+  const result=await h.call('summary');
+  assert.equal(result.checkout_available,available);
+  assert.deepEqual([...result.pricing.purchasable],available?['pro']:[]);
+  assert.equal(h.calls.filter(([action])=>action==='checkout'||action==='customer').length,0);
+ }
+});
+test('an unsettled subscription keeps invoices accessible and blocks purchase offers',async()=>{
+ const h=harness({customer:true});
+ h.state.subs=[{...subscription(),status:'past_due'}];
+ const result=await h.call('summary');
+ assert.equal(result.billingPending,true);
+ assert.equal(result.checkout_available,false);
+ assert.equal(result.invoices.length,0);
+ await assert.rejects(h.call('checkout'),{code:'already-exists'});
+});

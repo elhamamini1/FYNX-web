@@ -24,5 +24,5 @@ const plans=be('developer-plans.cjs'),cards=eval(ws.match(/const PLANS=(\[.*?\])
 for(const [k,,price,calls,rps,over] of cards){const p=plans.PLANS[k];assert.deepEqual([price,calls,rps,over],[p.monthlyPrice,p.monthlyCalls,p.rps,p.overageBlockCents===null?null:p.overageBlockCents/100],`workspace plan ${k}`);}
 const page=fs.readFileSync(path.join(root,'api/pricing.html'),'utf8');for(const k of ['free','developer','business'])assert(page.includes(`$${plans.PLANS[k].monthlyPrice}<`)&&page.includes(plans.PLANS[k].monthlyCalls.toLocaleString('en-US')),`pricing page plan ${k}`);
 // 5. SDKs cover every route group.
-for(const f of ['api/sdk/fynx.mjs','api/sdk/fynx.py']){const t=fs.readFileSync(path.join(root,f),'utf8');for(const g of ['risk','indicators','markets','portfolio','finance','options','propfirm'])assert(t.includes(g),`${f} missing ${g}`);}
+for(const f of ['api/sdk/fynx.mjs','api/sdk/fynx.py']){const t=fs.readFileSync(path.join(root,f),'utf8');for(const g of ['risk','indicators','markets','portfolio','finance','options','journal','simulation','plan','propfirm'])assert(t.includes(g),`${f} missing ${g}`);}
 console.log(`OpenAPI: ${Object.keys(spec.paths).length} paths in sync with engine, scopes, examples, workspace picker and SDKs.`);

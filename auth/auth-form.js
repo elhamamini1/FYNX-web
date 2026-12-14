@@ -34,7 +34,7 @@
   let busy = false, sdkPromise;
   const embedded = new URLSearchParams(location.search).get('embed') === '1' && window.parent !== window;
   const messages = {
-    22: 'Your browser is out of storage. Free some space for FYNX or try a different browser, then sign in again.',
+    22: 'FYNX couldn’t save this session. Allow site data and try signing in again.',
     'auth/invalid-credential': 'The email or password is incorrect. Please try again or reset your password.',
     'auth/wrong-password': 'The email or password is incorrect. Please try again or reset your password.',
     'auth/user-not-found': 'The email or password is incorrect. Please try again or reset your password.',
@@ -104,7 +104,7 @@
       window.FynxMonitor?.report('auth', reset ? 'auth-reset' : signup ? 'auth-signup' : 'auth-login', error);
       if (['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found'].includes(error?.code)) { try { (await loadSdk()).security?.noteFailedSignIn?.(); } catch {} }
       // Unknown problems name their code, so support can see exactly what went wrong.
-      report(messages[error?.code] || error?.fynxMessage || `We couldn’t complete this request. Please try again.${error?.code ? ` (${error.code})` : ''}`);
+      report(messages[error?.name === 'QuotaExceededError' ? 22 : error?.code] || error?.fynxMessage || `We couldn’t complete this request. Please try again.${error?.code ? ` (${error.code})` : ''}`);
     } finally {
       busy = false; buttons.forEach(item => { item.disabled = false; if (item.isConnected) item.innerHTML = labels.get(item); });
       form.removeAttribute('aria-busy');
