@@ -113,7 +113,26 @@
       || window.FYNXNewsroomMedia?.canonicalFigure?.(item,{className:'newsroom-story-image',loading:kind==='lead'?'eager':'lazy'});
     if (photo) article.append(photo);
     article.append(source, title, meta);
-    if (kind === 'lead') article.append(node('p', 'newsroom-story-access', 'Read the brief and explore related coverage on FYNX.'));
+    if (kind === 'lead') {
+      // Research paths are separate from the headline. No publisher text or inferred cause.
+      const paths = [
+        [/\b(?:US|U\.S\.|American) (?:weekly )?(?:jobless|unemployment) claims\b/i, 'Compare 150 US claims dates with other days', '/research?event=claims#events'],
+        [/\b(?:Federal Reserve|Fed rate|FOMC|Fed cuts|Fed raises|Fed holds)\b/i, 'Check how often markets moved 1% on Fed days', '/research#events'],
+        [/\b(?:10-K|profit margins?|cash flows?|quarterly earnings|earnings reports?)\b/i, 'Compare reported profits with operating cash flow', '/tools/company-financials'],
+        [/\b(?:gold prices?|gold futures|bullion|XAUUSD)\b/i, 'Explore gold returns and drawdowns', '/research?focus=XAUUSD#brief'],
+        [/\bEUR\/USD\b/i, 'Compare EUR/USD with gold and US equities', '/research?focus=EURUSD#brief']
+      ];
+      const path = paths.find(([pattern]) => pattern.test(item.title));
+      if (path) {
+        const context = node('p', 'newsroom-story-access', 'FYNX research · ');
+        const study = node('a', '', path[1] + ' →');
+        study.href = path[2];
+        context.append(study);
+        article.append(context);
+      } else if (Date.now() - Date.parse(item.publishedAt) > 86400000) {
+        article.append(node('p', 'newsroom-story-access', 'Published over 24 hours ago. Check the report date before comparing it with current prices.'));
+      }
+    }
     return article;
   }
   function message(title, detail) {

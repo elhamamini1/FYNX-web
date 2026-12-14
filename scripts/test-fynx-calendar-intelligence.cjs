@@ -14,6 +14,12 @@ async function harness(query, rows) {
   return {w, host, done() {stop(); w.close();}};
 }
 (async () => {
+  for (const [currency,title,group] of [['USD','Federal Funds Rate','fed'],['USD','Unemployment Claims','claims'],['GBP','Unemployment Claims',null],['USD','FOMC Minutes',null]]) {
+    const page=await harness('?event='+id,[{...event,currency,title}]);
+    const link=page.host.querySelector('.fc-detail a[href^="/research?event="]');
+    assert.equal(link?.getAttribute('href')||null, group ? '/research?event='+group+'#events' : null);
+    page.done();
+  }
   let h = await harness('?event=' + id, [event, next]);
   assert.equal(h.host.querySelector('.fc-detail-title').textContent, event.title, 'exact shared event opens internal detail');
   assert.equal(h.host.querySelector('.fc-detail script'), null, 'source text cannot inject HTML');

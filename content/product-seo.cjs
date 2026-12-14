@@ -992,10 +992,41 @@ const lessonToolPages = [
     "toolTitle": "London and New York on two dates, in your own time"
   }
 ];
+const lessonPractice = {
+ 'crypto-market-structure-in-24-7-markets':'Keep the best price fixed and double the order size. Which order first needs a second price level, and how much does that change the average fill?',
+ 'bond-prices-and-yields-explained':'Price the same coupon at two yields with the same maturity. Move the maturity farther out and compare the two price differences.',
+ 'duration-for-traders':'Estimate the change for a 10 basis point move, then try 100. Compare the approximation with a full repricing and record the difference.',
+ 'spot-vs-perpetual-futures':'Hold exposure constant across both positions. Reverse the funding rate for the last period and check which costs change sign.',
+ 'news-event-risk-control':'Write down the release in local time and UTC. Recalculate the maximum cash loss with a wider spread and an execution gap.',
+ 'correlation-and-basket-exposure':'Convert both positions to signed exposures to the shared currency. Reverse one position and check whether the exposure shrinks or grows.',
+ 'contract-specs-every-trader-must-know':'Take a contract specification from the exchange. Convert a one-point move to ticks, then multiply by tick value and contract count.',
+ 'futures-margin-and-leverage-101':'Keep the contract count fixed while changing the margin requirement. Compare the effect on available cash with the loss on a ten-tick move.',
+ 'stop-management-in-fast-markets':'Sketch a price gap past both the stop and limit. Record which order could remain open and which one could fill at a worse price.',
+ 'defined-risk-strategies':'Plot both legs separately at expiration. Check the combined payoff below, between and above the strikes after the initial premium.',
+ 'volatility-etfs-risks-and-uses':'Model a rise followed by a decline that brings the index back to its starting value. Compound the daily leveraged returns and compare the endpoints.',
+ 'building-a-core-satellite-plan':'Choose one company held by both funds. Multiply each fund weight by its holding weight and add the two exposures.',
+ 'options-contract-basics':'Calculate the same expiration payoff from each side of the contract. Check that premium and contract multiplier enter both calculations.',
+ 'risk-during-high-volatility-regimes':'Compare a fill at the planned exit with one beyond it. Find how much extra cash loss comes from the gap alone.',
+ 'position-sizing-without-guesswork':'Fix the dollar loss budget and double the distance to the stop. Round down to whole shares, then check the remaining budget after fees.',
+ 'etf-basics-for-new-traders':'Compare a short holding period with a full year. Separate the one-time spread from the ongoing fund expense in both cases.',
+ 'reading-the-greeks-in-real-time':'Change only the underlying price, then restore it and change implied volatility. Attribute each estimated premium change to its own input.',
+ 'opening-range-strategy':'Mark the opening range before revealing the next bar. Decide whether a wick or a closing price counts as a break, then apply the same rule throughout.',
+ 'opening-drive-vs-balance-day':'Set a range and closing-location rule on one session. Apply it unchanged to another session and mark any ambiguous observations.',
+ 'how-markets-react-to-data-surprises':'Calculate actual minus consensus in the original units. Repeat with the revised previous figure and explain why the second difference answers another question.',
+ 'earnings-trading-gap-fade-or-continuation':'Record the previous close, new open and first-hour close. Measure the fraction of the initial gap remaining after one hour.',
+ 'index-trading-fundamentals':'Use the same three constituent returns with equal weights and capitalization weights. Identify the company responsible for the largest difference.',
+ 'iv-regimes-and-strategy-selection':'Compare two expirations around a scheduled announcement. Keep the strike fixed and identify the event exposure unique to the later contract.',
+ 'portfolio-level-options-risk':'Start with offsetting deltas. Change the underlying price and compare the new combined delta with the starting value.',
+ 'yield-curve-signals':'Raise both yields by 25 basis points. Then raise only the short yield by 25. Compare the change in the long-minus-short spread in each case.',
+ 'sector-rotation-playbook':'Rank the sectors relative to a common benchmark over two windows. Which leaders depend on the chosen start date?',
+ 'volatility-regime-playbook':'Keep the loss budget fixed, widen the modeled daily range and compare the largest whole position the budget allows.',
+ 'breadth-confirmation-checklist':'Compare the index return with the share of members advancing. Remove the largest constituent and check whether the same conclusion holds.',
+ 'london-and-new-york-session-playbook':'Choose two dates either side of a daylight-saving transition. Convert both sessions to UTC and count the shared hours again.'
+};
 for(const row of lessonToolPages) {
  const key=row.file.split('/').pop().replace(/\.html$/,''), spec=lessonToolQuestions.find(x=>x[0]===key);
- if(!spec)throw Error('Missing lesson tool: '+key);
- add({file:row.file,h1:row.h1,description:row.description,primaryKeyword:spec[1],secondaryKeywords:[row.toolTitle.toLowerCase()],category:'Learning',image:'learn',audience:'Learners testing the lesson’s concept with explicit hypothetical inputs.',sections:[],faq:[qa(...spec[2]),qa(...spec[3])],related:['/learn/'+row.file.split('/')[2]+'-howto','/calculator','/risk-management']});
+ if(!spec || !lessonPractice[key])throw Error('Missing lesson tool or exercise: '+key);
+ add({file:row.file,h1:row.h1,description:row.description,primaryKeyword:spec[1],secondaryKeywords:[row.toolTitle.toLowerCase()],category:'Learning',image:'learn',audience:lessonPractice[key],sections:[],faq:[qa(...spec[2]),qa(...spec[3])],related:['/learn/'+row.file.split('/')[2]+'-howto','/calculator','/risk-management']});
 }
 
 const learningTopics = [

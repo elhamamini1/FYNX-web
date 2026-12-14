@@ -137,7 +137,7 @@
   }
   const briefHref = i => window.FYNXNewsReaderData?.href?.(i) || '/news#headlines';
   async function calendar() {
-    if (!window.FynxCalendar) await loadScript('/assets/js/fynx-calendar.js?v=20261206-clean-urls-1');
+    if (!window.FynxCalendar) await loadScript('/assets/js/fynx-calendar.js?v=20261213-research-1');
     return window.FynxCalendar?.load ? await window.FynxCalendar.load().catch(() => null) : null;
   }
   async function videos(filterRe, limit = 2) {

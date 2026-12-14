@@ -1,8 +1,8 @@
 import {$,toast} from './shared.js?v=20261206-clean-urls-1';
 import {store} from './store.js?v=20261210-account-home-trader-1';
-import {initializeFinancials,renderScreen} from './financials.js?v=20261210-account-home-trader-1';
+import {initializeFinancials,renderScreen} from './financials.js?v=20261213-research-1';
 import {refreshHeatmap} from './markets.js?v=20261210-account-home-trader-1';
-import {renderAssistant,checkAI} from './assistant.js?v=20261210-account-home-trader-1';
+import {renderAssistant,checkAI} from './assistant.js?v=20261213-research-1';
 import './strategy.js?v=20261206-clean-urls-1';
 import {renderPortfolio,refreshPortfolio,renderAlerts,checkAlerts} from './personal.js?v=20261210-account-home-trader-1';
 import {currentRoute,updatePageIdentity,enableRouteNavigation} from './navigation.js?v=20261210-product-seo-1';

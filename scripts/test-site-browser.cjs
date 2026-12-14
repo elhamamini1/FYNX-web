@@ -10,7 +10,7 @@ const { chromium } = require('playwright-core');
 const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'output/playwright/site-quality');
 const base = process.env.FYNX_TEST_URL || 'http://127.0.0.1:8787';
-const routes = ['/', '/terminal', '/news', '/intelligence/', '/journal', '/calendar', '/tools/research-desk', '/pro', '/markets/', '/calculator', '/learn', '/explore', '/api/', '/auth/login'];
+const routes = ['/', '/terminal', '/news', '/intelligence/', '/journal', '/calendar', '/research', '/tools/research-desk', '/pro', '/markets/', '/calculator', '/learn', '/explore', '/api/', '/auth/login'];
 
 (async () => {
   fs.mkdirSync(output, {recursive: true});
@@ -35,6 +35,28 @@ const routes = ['/', '/terminal', '/news', '/intelligence/', '/journal', '/calen
         const response = await page.goto(base + route, {waitUntil: 'load'});
         assert.equal(response.status(), 200, route);
         await page.waitForTimeout(150);
+        if (route === '/research') {
+          // External data is blocked. The bundled archive must still support the whole study.
+          await page.waitForSelector('#daily:visible');
+          assert.match(await page.innerText('#freshness'), /Bundled history/);
+          assert.match(await page.innerText('#finding'), /23 of 72/);
+          await page.selectOption('#group', 'claims');
+          await page.selectOption('#market', {index: 2});
+          assert.match(await page.innerText('#finding'), /4 of 150/);
+          assert.match(await page.getAttribute('#source', 'href'), /^https:\/\/oui\.doleta\.gov\//);
+          await page.selectOption('#left', 'BTCUSD');
+          await page.click('#pair button');
+          await page.waitForSelector('#pair-output:visible');
+          assert.equal(await page.locator('#pair-chart polyline').count(), 2);
+          const [csv] = await Promise.all([page.waitForEvent('download'), page.click('#pair-file')]);
+          const rows = fs.readFileSync(await csv.path(), 'utf8').trim().split(/\r?\n/);
+          assert.equal(rows[0], 'date,BTCUSD,SPX500');
+          assert.equal(rows.length, Number(await page.inputValue('#length')) + 2);
+          await page.fill('#w0', '55');
+          await page.click('#scenario button.rs-primary');
+          assert.match(await page.innerText('#results'), /100%/);
+          assert.equal(await page.isVisible('#path'), false);
+        }
         if (route === '/terminal') {
           await page.waitForFunction(() => !document.documentElement.classList.contains('ftg-checking'), null, {timeout: 20000});
           assert(await page.locator('.ftg-access .member-wall').isVisible(), 'Guests see the subscription options');

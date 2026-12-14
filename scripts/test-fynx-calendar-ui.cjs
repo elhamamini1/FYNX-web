@@ -8,24 +8,24 @@ const {JSDOM} = require('jsdom');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'assets/js/fynx-calendar.js'), 'utf8');
 const page = fs.readFileSync(path.join(__dirname, '..', 'tools/economic-calendar.html'), 'utf8');
-assert.match(page, /fynx-calendar\.js\?v=20261206-clean-urls-1/, 'page loads the updated calendar script');
+assert.match(page, /fynx-calendar\.js\?v=20261213-research-1/, 'page loads the updated calendar script');
 assert.match(page, /verify the actual figure at the source/, 'page does not promise verified release data');
 const home = fs.readFileSync(path.join(__dirname, '..', 'home.html'), 'utf8');
 assert.match(home, /fynx-calendar\.js\?v=[a-z0-9-]+/, 'homepage preview is versioned before packaging');
 const releaseAssets = require('./build-release-assets.cjs');
-assert.equal(releaseAssets.ASSET_VERSIONS['assets/js/fynx-calendar.js'], '20261206-clean-urls-1',
+assert.equal(releaseAssets.ASSET_VERSIONS['assets/js/fynx-calendar.js'], '20261213-research-1',
   'release asset builder must not undo calendar cache invalidation');
 const rewritten = releaseAssets.rewriteReferences(
   home, 'home.html', new Set(['assets/js/fynx-calendar.js'])
 );
-assert.match(rewritten, /fynx-calendar\.js\?v=20261206-clean-urls-1/,
+assert.match(rewritten, /fynx-calendar\.js\?v=20261213-research-1/,
   'a website build upgrades stale economic calendar script versions');
 
 const repinned = releaseAssets.rewriteReferences(
-  page.replace('v=20261206-clean-urls-1', 'v=previous'),
+  page.replace('v=20261213-research-1', 'v=previous'),
   'tools/economic-calendar.html', new Set(['assets/js/fynx-calendar.js'])
 );
-assert.match(repinned, /fynx-calendar\.js\?v=20261206-clean-urls-1&amp;results=count-1&amp;share=manual-link-1/,
+assert.match(repinned, /fynx-calendar\.js\?v=20261213-research-1&amp;results=count-1&amp;share=manual-link-1/,
   'full calendar result UI uses a fresh URL without changing the shared compact pin');
 
 const base = Date.now();

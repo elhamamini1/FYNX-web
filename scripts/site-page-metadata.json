@@ -4,6 +4,11 @@
     "description": "Explore FYNX Finance World: market research, financial news, trading calculators and learning resources for a more informed trading process.",
     "image": "home"
   },
+  "research.html": {
+    "name": "Market Studies and Daily Research",
+    "description": "Compare gold, US equities and currency moves on Fed and jobless claims days. Replay historical closes and test portfolio drawdowns with FYNX.",
+    "image": "research"
+  },
   "home.html": {
     "name": "Market Overview",
     "description": "Follow market headlines, explore financial markets and open your research, trading tools and learning resources from the FYNX market overview.",
