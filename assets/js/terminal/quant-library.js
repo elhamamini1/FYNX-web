@@ -62,6 +62,22 @@ export function backtestChartView(result, holdoutOnly) {
   };
 }
 
+// Reprice the same completed market run, without changing any fills or weights.
+export function backtestCostReview(result, bps) {
+  if (!Number.isFinite(bps) || bps < 0 || bps > 500) return null;
+  const {rows, cut} = result;
+  let full = 1, holdout = 1;
+  for (let i = 0; i < rows.length; i++) {
+    const {gross, turn} = rows[i];
+    const multiple = 1 + (gross - turn * bps / 10000);
+    if (!Number.isFinite(multiple) || multiple <= 0) return {unavailable: true};
+    full *= multiple;
+    if (i >= cut) holdout *= multiple;
+    if (!Number.isFinite(full) || !Number.isFinite(holdout) || !full || !holdout) return {unavailable: true};
+  }
+  return {full: full - 1, holdout: holdout - 1};
+}
+
 function backtestSamples(result) {
   const {rows, cut, full, test, bench} = result, last = rows.length;
   return [
@@ -560,6 +576,32 @@ export async function mount(T, PG, root, arg) {
           'Decide after the close, fill at the next close, earn returns thereafter. Costs apply to traded weights.') +
           ' Shared dates only. ' + ann + ' sessions per year. Cash yield, financing, borrow and taxes excluded. The t-statistic assumes independent returns. Repeated tests can overfit the holdout.'));
         if (!turnover) report.append(note('No exposure during this window. Check the data and model requirements.'));
+        if (!demo && turnover) {
+          const review = el('details', '');
+          const alternative = document.createElement('input');
+          Object.assign(alternative, {type:'number', min:'0', max:'500', step:'any',
+            value: String(opts.bps <= 495 ? opts.bps + 5 : opts.bps - 5)});
+          const outcome = note('');
+          outcome.setAttribute('role', 'status');
+          const change = n => Math.abs(n * 100) < 0.05 && n !== 0 ? (n < 0 ? 'down <0.1' : 'up <0.1') :
+            (n > 0 ? '+' : '') + (n * 100).toFixed(1);
+          function reprice() {
+            if (!active()) return;
+            const value = alternative.valueAsNumber;
+            const revised = backtestCostReview(result, value);
+            alternative.setAttribute('aria-invalid', String(!revised));
+            outcome.textContent = !revised ? 'Enter a one-way cost from 0 to 500 basis points.' :
+              revised.unavailable ? 'No return shown: capital was exhausted or out of range at this cost.' :
+              'Full run: ' + pct(revised.full) + ' (' + change(revised.full - full.total) + ' pp). Holdout: ' +
+              pct(revised.holdout) + ' (' + change(revised.holdout - test.total) + ' pp).';
+          }
+          alternative.addEventListener('input', reprice);
+          review.append(el('summary', '', 'Compare a different trading cost'),
+            note('Uses the same dates and trades. Changes only the one-way cost for the strategy’s primary return, not the benchmark. Changes in parentheses are percentage points vs. the completed run. No new run or credit.'),
+            field('Compare one-way cost (bp)', alternative), outcome);
+          report.append(review);
+          reprice();
+        }
         const exportCsv = () => {
           const head = ['source','model','symbols','cost_bps','date','holdout','gross','cost','net','turnover','benchmark','intraday_net'];
           const csv = rows.map(x => [demo ? 'synthetic' : 'market', id, syms.join(' '), opts.bps, x.day, x.day >= rows[cut].day,
