@@ -406,3 +406,19 @@ test('asynchronous Load More remains focusable and ignores repeat activation', a
     assert.equal(app.doc.activeElement,latest.children[6].querySelector('h3 a'));
   } finally { app.close(); }
 });
+
+test('research references match the headline without replacing the internal reader', async () => {
+  for (const [title,href] of [
+    ['Federal Reserve holds rates','/research#events'],
+    ['US jobless claims released','/research?event=claims#events'],
+    ['Company publishes quarterly earnings','/tools/company-financials'],
+    ['Federal budget debate begins',null]
+  ]) {
+    const app = setup(async()=>({status:'fresh', fetchedAt:new Date().toISOString(), items:[{...story('us'),title}]}));
+    try {
+      await settle();
+      assert.equal(app.lead.querySelector('h2 a').getAttribute('href'),'/news/article');
+      assert.equal(app.lead.querySelector('.newsroom-story-access a')?.getAttribute('href')||null,href);
+    } finally {app.close();}
+  }
+});

@@ -269,6 +269,15 @@
       detail.append(el('p', '', 'Verified comparable history and measured market reactions are not supplied by this calendar feed.'));
       if (isGlobal(e)) detail.append(el('p', '', 'The scheduled time comes from the calendar feed. Confirm the time with the organizer.'));
       const actions = el('div', 'fc-detail-actions'), url = o.compact ? eventURL(e) : urlForEventID(fullEventID(e));
+      const study = e.currency === 'USD' && (
+        ['FOMC Statement', 'Federal Funds Rate', 'FOMC Rate Decision'].includes(e.title) ? 'fed' :
+        ['Unemployment Claims', 'Initial Jobless Claims'].includes(e.title) ? 'claims' : null
+      );
+      if (study) {
+        const history = el('a', 'fc-chip', study === 'fed' ? 'Compare past Fed decisions' : 'Compare past claims days');
+        history.href = '/research?event=' + study + '#events';
+        actions.append(history);
+      }
       if (officialDay(e)) {
         const notice = el('a', 'fc-chip', 'Destatis schedule notice ↗');
         notice.href = DE_CPI_NOTICE; notice.target = '_blank'; notice.rel = 'noopener noreferrer'; actions.append(notice);

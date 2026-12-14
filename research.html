@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<script src="/assets/js/site-theme-init.js?v=20261212-international-2"></script>
+<link rel="stylesheet" href="/assets/discovery.css?v=20261211-polish-2">
+<link rel="stylesheet" href="/assets/css/terminal-shell.css?v=20261103-r1">
+<link rel="stylesheet" href="/assets/css/terminal-header.css?v=20261211-reader-1">
+<link rel="stylesheet" href="/assets/css/newsroom.css?v=20261206-clean-urls-1">
+
+<script src="/assets/js/newsroom-editions.js?v=20261206-clean-urls-1" defer></script>
+<script src="/assets/js/news-reader-links.js?v=20261206-clean-urls-1" defer></script>
+<script src="/assets/js/news-preferences.js?v=20261210-account-home-trader-1" defer></script>
+<script src="/assets/js/market-intelligence-data.js?v=20261211-polish-1" defer></script>
+<script src="/assets/js/terminal-market-data.js?v=20261211-polish-1" defer></script>
+<script src="/assets/js/journal-theme.js?v=20261103-r1" defer></script>
+<script src="/assets/js/terminal-header.js?v=20261211-reader-1" defer></script>
+<script src="/assets/js/terminal-market-ui.js?v=20261211-polish-1" defer></script>
+<script src="/assets/js/market-memory-core.js?v=20261210-memory-1" defer></script>
+<link rel="stylesheet" href="/assets/css/studies.css?v=20261213-research-1">
+<script src="/assets/js/research/studies-core.js?v=20261213-research-1" defer></script>
+<script src="/assets/js/research/studies.js?v=20261213-research-1" defer></script>
+<title>Market studies | FYNX Finance World</title>
+</head>
+<body data-fynx-layout="standalone" data-fynx-terminal class="newsroom-page studies-page">
+<a class="fynx-skip-link newsroom-skip" href="#research-main">Skip to Market studies</a>
+<!-- company-products:launch:start --><div id="fynx-products-launch" class="fp-launch"><a class="fp-trigger" data-company-products-open href="/products" aria-label="FYNX: Company & Products"><span class="fp-trigger-full">FYNX Products</span><span class="fp-trigger-short">Products</span><span aria-hidden="true">⌄</span></a></div><!-- company-products:launch:end -->
+
+<header class="discovery-header"><a class="discovery-brand" href="/" aria-label="FYNX Finance World home">FYNX<span>FINANCE WORLD</span></a><nav aria-label="Account and appearance"><a href="/profile">Account</a><button type="button" data-theme-control data-journal-theme><span data-theme-label>Dark theme</span> ◐</button></nav></header>
+<nav class="terminal-navigation" aria-label="Workspace navigation"><a href="/home">Home</a><a href="/journal">Journal</a><a href="/calculator">Calculator</a><a href="/news">News</a><a href="/calendar">Calendar</a><a href="/learn">Learn</a><a href="/explore">Explore</a><a href="/tools/research-desk">Research</a><a href="/profile">Profile</a></nav>
+<main id="research-main" class="newsroom-main" tabindex="-1">
+<nav class="newsroom-breadcrumb" aria-label="Breadcrumb"><a href="/tools/research-desk">Research</a><span aria-hidden="true">/</span><span aria-current="page">Market studies</span></nav>
+<header class="newsroom-heading">
+  <div><p class="newsroom-kicker">FYNX Research</p><h1>Market studies</h1>
+    <p class="newsroom-deck">Compare event days, replay a market close or test an allocation. Every study includes its observations and calculation method.</p>
+  </div>
+</header>
+<nav class="rs-nav" aria-label="Research sections">
+  <a href="#events">Event studies</a><a href="#brief">Daily brief</a><a href="#markets">Asset comparison</a><a href="#lab">Risk laboratory</a><a href="#practice">Practice</a><a href="#methods">Sources &amp; methods</a>
+</nav>
+<div class="rs" id="studies">
+<noscript><p>The research notes and sources are available below. Turn on JavaScript for the interactive studies.</p></noscript>
+<p id="loading" role="status" hidden>Reading the matched market archive…</p>
+<section id="events" aria-labelledby="study-title">
+  <p class="rs-kicker">Event studies &nbsp; / &nbsp; <span id="period">2017–2025</span></p>
+  <div aria-live="polite" aria-atomic="true">
+    <h2 id="study-title">How often did gold move at least 1% on Fed decision days?</h2>
+    <p id="finding" class="rs-lead">Gold moved at least 1% in either direction on <strong>23 of 72 decision days (31.9%)</strong>, against 444 of 2,258 other days (19.7%).</p>
+  </div>
+  <div id="interactive" hidden>
+    <div class="rs-controls">
+      <label>Event<select id="group"><option value="fed">All Fed decisions</option><option value="cut">Fed rate cuts</option><option value="hike">Fed rate hikes</option><option value="hold">Fed holds</option><option value="claims">US jobless claims</option></select></label>
+      <label>Market<select id="market"><option>Gold</option><option>US 500 CFD</option><option>EUR/USD</option></select></label>
+      <label>Minimum move<select id="threshold"><option>0.5%</option><option selected>1%</option><option>2%</option></select></label>
+      <label class="rs-check"><input id="omit" type="checkbox"> Exclude 2020</label>
+      <button id="save">Save comparison</button>
+    </div>
+    <div class="rs-split">
+      <div>
+        <h3>Close-to-close moves</h3>
+        <p class="rs-muted">Select a bar or use the arrows to inspect each date. Green bars meet the threshold.</p>
+        <div class="rs-line"><output id="value"></output><a id="source" target="_blank" rel="noopener noreferrer">Release ↗</a><button id="back" aria-label="Previous event">←</button><button id="forward" aria-label="Next event">→</button></div>
+        <div class="rs-chart">
+          <div id="scale" aria-hidden="true"></div><div id="bars" aria-hidden="true"></div>
+          <input type="range" min="0" step="1" id="point" aria-label="Event date and return">
+        </div>
+        <div id="years" aria-hidden="true"></div>
+      </div>
+      <div>
+        <h3>Across markets</h3>
+        <p class="rs-muted">Share of days meeting the threshold</p>
+        <div class="rs-legend"><span>Event days</span><span>Other days</span></div>
+        <div id="rates"></div>
+      </div>
+    </div>
+    <p id="direction"></p>
+    <p class="rs-muted">Moves include trading before the announcement. A difference in frequencies cannot isolate cause or predict a future result.</p>
+    <div class="rs-line"><a id="memory" href="/market-memory">Compare other time windows →</a><button id="export">Download daily CSV</button></div>
+    <details><summary id="dates-label">Event dates</summary><div class="rs-scroll" role="region" tabindex="0" aria-label="Event dates"><table><thead><tr><th>Release</th><th>Gold</th><th>US 500 CFD</th><th>EUR/USD</th></tr></thead><tbody id="dates"></tbody></table></div></details>
+    <div id="saved"></div><p id="save-note" class="rs-muted" role="status">Saved comparisons stay in this browser on this device.</p>
+  </div>
+  <div class="rs-notes">
+    <article><h3>Was 2020 driving the gold result?</h3><p>Removing 2020 leaves 20 large moves in 64 Fed days (31.3%), compared with 378 in 2,007 other days (18.8%). The difference survives this check. It still says nothing about the direction of the next move.</p><a href="/research?event=fed&amp;omit=1#events">Run the comparison →</a></article>
+    <article><h3>Did the size of the sample matter?</h3><p>The US 500 CFD moved at least 1% on 10 of 18 hike days, versus 3 of 10 cut days. A single observation changes the cut-day rate by ten percentage points. These small groups also cover different economic conditions.</p><a href="/research?event=hike&amp;market=SPX500#events">Inspect rate hikes →</a></article>
+    <article><h3>Do all releases look alike?</h3><p>On 150 weekly US claims dates from 2023 to 2025, EUR/USD crossed the 1% threshold four times. On the other 630 matched days it did so 24 times. Changes that small deserve caution, especially with different sample periods.</p><a href="/research?event=claims&amp;market=EURUSD#events">Inspect claims dates →</a></article>
+  </div>
+</section>
+<section id="brief" aria-labelledby="brief-title">
+  <p class="rs-kicker">Data center &nbsp; / &nbsp; Daily archive</p>
+  <h2 id="brief-title">What changed at the close?</h2>
+  <p id="freshness" class="rs-muted" role="status">Historical daily observations. No intraday quotes.</p>
+  <div id="daily" hidden>
+    <div class="rs-controls">
+      <label>Closing date<input id="asof" type="date" required></label>
+      <div><button id="earlier" aria-label="Previous shared close">←</button> <button id="later" aria-label="Next shared close">→</button></div>
+      <label>Lookback<select id="window"><option>20</option><option>60</option><option>120</option></select></label>
+      <label>Focus market<select id="focus"><option>Gold</option><option>US 500 CFD</option><option>EUR/USD</option></select></label>
+      <button id="remember">Remember this close</button>
+    </div>
+    <p id="summary" class="rs-lead" aria-live="polite"></p>
+    <div id="since"></div>
+    <div class="rs-scroll" tabindex="0" role="region" aria-label="Market measures"><table>
+      <thead><tr><th>Market</th><th>One interval</th><th>Full window</th><th>Annualized volatility</th><th>From high</th><th id="corr">Correlation</th></tr></thead>
+      <tbody id="metrics"></tbody></table></div>
+    <p id="comparison" class="rs-muted"></p>
+    <div class="rs-line"><a id="asset" href="/market-memory">Study this market →</a><a href="/news/your-news">Your News →</a><button id="snapshot">Download data JSON</button><a id="permalink">Link to this brief</a></div>
+    <h3>On the economic calendar</h3><p id="agenda" class="rs-muted" role="status">Checking the public schedule…</p><div id="releases"></div>
+    <a href="/calendar">Open the calendar and set reminders →</a>
+    <h3>Latest reporting in your edition</h3>
+    <p id="brief-news-note" class="rs-muted">Checking the newsroom…</p>
+    <div id="brief-news"></div>
+  </div>
+  <p class="rs-muted">Only “Remember this close” stores your focus, date and window for this feature. Anyone using this browser can see them. No account or holdings data is used.</p>
+</section>
+<section id="markets" aria-labelledby="markets-title">
+  <p class="rs-kicker">17 instruments &nbsp; / &nbsp; Historical comparison</p>
+  <h2 id="markets-title">Which market recovered first?</h2>
+  <p>Compare two markets over the same dates. Both lines start at 100, so differences in quoted price or currency do not determine their position.</p>
+  <form id="pair" class="rs-controls" hidden>
+    <label>Instrument<select id="left"></select></label>
+    <label>Benchmark<select id="right"></select></label>
+    <label>Shared intervals<select id="length"><option>20</option><option>60</option><option selected>252</option><option>756</option></select></label>
+    <button class="rs-primary">Compare</button>
+  </form>
+  <p id="pair-note" class="rs-muted" role="status">The comparison uses weekday closes, including for cryptocurrencies. Returns describe the instruments in their quoted units.</p>
+  <div id="pair-output" hidden>
+    <p class="rs-lead" id="pair-story"></p>
+    <div class="rs-legend"><span id="first"></span><span id="second"></span></div>
+    <svg id="pair-chart" viewBox="0 0 700 195" width="100%" role="img" aria-label="Rebased price comparison. Returns and drawdowns follow in the table."></svg>
+    <div class="rs-scroll" tabindex="0" role="region" aria-label="Historical results"><table>
+      <thead><tr><th>Instrument</th><th>Return</th><th>Max drawdown</th><th>Peak</th><th>Low</th><th>Recovery</th></tr></thead>
+      <tbody id="paths"></tbody></table></div>
+    <div class="rs-line"><a id="pair-link">Link to this comparison</a><button id="pair-file">Download indexed series</button></div>
+  </div>
+  <p class="rs-muted">The same number of shared weekday intervals can span different calendar periods. A recovery is measured from each instrument’s own worst drawdown. Weekends and intraday extremes are omitted. Use the instrument links to investigate reactions in Market Memory.</p>
+</section>
+<section id="lab" aria-labelledby="lab-title">
+  <p class="rs-kicker">Risk laboratory &nbsp; / &nbsp; Hypothetical exposure</p>
+  <h2 id="lab-title">What would a difficult stretch have cost?</h2>
+  <p>Set weights for three return series. Compare the worst day with the deepest loss from a prior peak. Try a recurring cost to see how small daily deductions compound.</p>
+  <form id="scenario" hidden>
+    <div class="rs-controls">
+      <label>Start<input type="date" id="start" required value="2020-01-01"></label>
+      <label>End<input type="date" id="end" required value="2020-12-31"></label>
+      <label>Gold %<input type="number" id="w0" value="40" required min="0" max="100" step="any"></label>
+      <label>US 500 CFD %<input type="number" id="w1" value="40" required min="0" max="100" step="any"></label>
+      <label>EUR/USD %<input type="number" id="w2" value="20" required min="0" max="100" step="any"></label>
+      <label>Daily cost (bps)<input type="number" id="cost" value="0" required min="0" max="100" step="any"></label>
+      <label>Loss threshold %<input type="number" id="loss" value="5" required min="0.01" max="100" step="any"></label>
+      <button class="rs-primary">Run scenario</button>
+    </div>
+    <div id="results" aria-live="polite"></div>
+    <button type="button" id="path" hidden>Export daily path CSV</button>
+  </form>
+  <p class="rs-muted">Daily rebalancing, fixed weights and a flat cost per interval. These are price exposures without financing, taxes, currency conversion or margin calls. Resampling treats days as independent and cannot capture persistent stress or new extremes.</p>
+  <div class="rs-line"><a href="/tools/portfolio-stress-test">Stress individual holdings →</a><a href="/tools/strategy-backtester">Backtest a strategy →</a><a href="/tools/company-financials">Examine SEC filings →</a></div>
+</section>
+<section id="practice" aria-labelledby="practice-title">
+  <p class="rs-kicker">FYNX Learn</p><h2 id="practice-title">Test your reading of the evidence</h2>
+  <p>Use the study above to answer three questions. You can repeat each exercise and check the reasoning.</p>
+  <div id="quiz"></div>
+  <a href="/learn">Explore more lessons →</a>
+</section>
+<section id="methods" aria-labelledby="method-title">
+  <p class="rs-kicker">Research record &nbsp; / &nbsp; Edition 1</p><h2 id="method-title">Sources and calculations</h2>
+  <p>FYNX Finance World · Published December 13, 2026. Original calculations from the public FYNX archive. The underlying agencies and market data providers do not author these interpretations.</p>
+  <h3>Event selection</h3>
+  <p>The study covers 2017–2025 for <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm">Federal Reserve decisions</a> and the available 2023–2025 dates for <a href="https://oui.doleta.gov/unemploy/archive.asp">US jobless claims</a>. We froze the event dates from the December 11, 2026 Market Memory archive. The Sunday decision on March 15, 2020 has no shared weekday close. We exclude intervals crossing an unmatched release and gaps over four calendar days. For a selected rate action, the baseline excludes all decision days. For claims, it excludes recorded claims dates. Other economic announcements can overlap either group.</p>
+  <p>For each shared weekday, we divide the close by the prior shared close, subtract one and multiply by 100. We count unrounded absolute returns at or above the threshold. The checkbox removes observations ending in 2020 from both groups. Different filters and coverage can give different results in the single-market <a href="/market-memory">Market Memory</a> report.</p>
+  <h3>Daily data and timing</h3>
+  <p>The studies and lab use the bundled <a href="https://www.dukascopy.com/swiss/english/marketwatch/historical/">Dukascopy</a> daily bid series. Dates refer to candle openings in UTC. Daily closes may differ in timing. The US 500 contract for difference is a proxy for US equities. The brief also checks the <a href="https://github.com/EA-LA/FYNX-web/tree/research-data/assets/data/research">public FYNX research archive</a> for later shared observations. Select a date to reconstruct that window using the available history, which may include revisions.</p>
+  <p>Volatility uses the sample standard deviation of interval returns multiplied by √252. Correlation uses Pearson’s coefficient on paired interval returns and is unavailable for constant series. Distance from high compares the selected close to the highest close in the window, including its opening observation. Breadth counts gains in these three instruments alone.</p>
+  <h3>Scenario method</h3>
+  <p>Each interval earns the weighted sum of returns minus the entered cost (one basis point is 0.01 percentage points). The index starts at 100. Drawdown measures the decline from the running peak. Recovery is the first subsequent close back at that peak. The simulation draws 20 daily portfolio returns with replacement from the selected interval for each of 1,000 paths, using a fixed seed of 6137. Percentiles use the nearest rank. A breach counts a loss at the end of a path.</p>
+  <p>Edition 1 includes the first event comparisons and scenario method. When reporting an error, include the study, date, inputs and source. <a href="/contact">Report a correction</a> · <a href="/intelligence/method">Editorial standards</a> · <a href="/data-sources">Data sources</a> · <a href="/assets/data/decision-dates.json">Event dates JSON</a></p>
+</section>
+</div>
+</main><footer class="newsroom-footer"><a href="/">FYNX <span>FINANCE WORLD</span></a><nav aria-label="Footer"><a href="/tools/research-desk">Research</a><a href="/calendar">Economic calendar</a><a href="/edge-radar/">Edge Radar</a><a href="/contact">Contact</a></nav><p>Reporting, sources and tools for your own research.</p></footer>
+<script type="module" src="/assets/js/account-sync.js?v=20261210-sync-quota-1"></script>
+</body></html>

@@ -1,0 +1,380 @@
+/* Inherit the public newsroom theme and type. Scope all chart and control rules to research. */
+.rs,
+.rs-nav {
+  --rule: var(--terminal-line, #d1dbd5);
+  --ink: var(--terminal-text, #131d17);
+  --green: var(--terminal-green, #176047);
+  --soft: var(--terminal-muted, #515f58);
+  --wash: rgba(125, 142, 132, 0.12);
+  font-size: 15px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+.rs-nav,
+.rs-controls,
+.rs-line,
+.rs-legend,
+#since {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+}
+.rs-nav {
+  padding: 14px 0;
+  border-block: 1px solid var(--rule);
+  font-size: 14px;
+}
+.rs-nav a,
+.rs a {
+  font-weight: 650;
+  text-underline-offset: 4px;
+}
+.rs-nav a {
+  text-decoration: none;
+}
+.rs-nav a:hover {
+  text-decoration: underline;
+}
+.rs > section {
+  scroll-margin-top: 120px;
+  padding: 32px 0;
+  border-bottom: 2px solid var(--ink);
+}
+.rs h2 {
+  font-size: clamp(26px, 3.2vw, 44px);
+  letter-spacing: -0.04em;
+  line-height: 1.13;
+  max-width: 33ch;
+  margin: 8px 0 16px;
+  text-wrap: balance;
+}
+.rs h3 {
+  font-size: 20px;
+  line-height: 1.25;
+  letter-spacing: -0.024em;
+  margin: 16px 0 6px;
+}
+.rs p {
+  font-size: 16px;
+  line-height: 1.58;
+  margin: 10px 0;
+  max-width: 86ch;
+}
+.rs .rs-kicker {
+  color: var(--green);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font-weight: 700;
+}
+.rs .rs-muted {
+  color: var(--soft);
+  font-size: 14px;
+}
+.rs .rs-lead {
+  font-size: clamp(18px, 1.8vw, 22px);
+  letter-spacing: -0.018em;
+}
+.rs strong {
+  color: var(--green);
+}
+.rs-controls {
+  align-items: end;
+  padding: 16px 0;
+  border-block: 1px solid var(--rule);
+  margin: 16px 0;
+}
+.rs-controls label {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  max-width: 100%;
+}
+.rs-controls .rs-check {
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+  gap: 7px;
+}
+.rs button,
+.rs input:not([type='range'], [type='checkbox']),
+.rs select {
+  background: var(--terminal-bg, #fff);
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  color: var(--ink);
+  padding: 9px 12px;
+  min-height: 42px;
+  min-width: 0;
+  max-width: 100%;
+  font: inherit;
+  font-size: 15px;
+}
+.rs button,
+.rs summary,
+.rs label,
+.rs select {
+  cursor: pointer;
+}
+.rs button {
+  font-weight: 600;
+}
+.rs button[disabled] {
+  opacity: 0.5;
+  cursor: default;
+}
+.rs button:hover,
+.rs button[aria-pressed='true'] {
+  background: var(--wash);
+  border-color: var(--green);
+}
+.rs button.rs-primary {
+  background: var(--ink);
+  color: var(--terminal-bg, #fff);
+}
+.rs input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--green);
+}
+.rs input[type='number'] {
+  width: 130px;
+}
+.rs-split,
+.rs-notes {
+  display: grid;
+  gap: 26px;
+  grid-template-columns: minmax(0, 2fr) minmax(270px, 1fr);
+}
+.rs-split > div + div {
+  padding-left: 24px;
+  border-left: 1px solid var(--rule);
+}
+.rs-notes {
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--rule);
+  padding-top: 10px;
+  margin-top: 16px;
+}
+.rs-notes p {
+  font-size: 15px;
+}
+.rs-line {
+  margin: 16px 0;
+  font-size: 14px;
+  gap: 10px 14px;
+}
+.rs output {
+  font-size: 16px;
+  font-weight: bold;
+}
+.rs #back {
+  margin-left: auto;
+}
+.rs-chart {
+  height: 234px;
+  margin: 22px 6px 0 46px;
+  position: relative;
+}
+.rs-chart input {
+  position: absolute;
+  appearance: none;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: crosshair;
+  margin: 0;
+}
+.rs-chart:focus-within {
+  outline: 2px solid var(--green);
+  outline-offset: 5px;
+}
+.rs #bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: 1px;
+}
+.rs #bars > div {
+  width: 100%;
+  position: relative;
+}
+.rs #bars i {
+  position: absolute;
+  width: 100%;
+  min-height: 1px;
+  background: #99aaa1;
+}
+.rs #bars .hit {
+  background: var(--green);
+}
+.rs #bars div.rs-selected {
+  background: var(--wash);
+  outline: 1px solid var(--ink);
+}
+.rs #scale span {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  border-top: 1px solid var(--rule);
+}
+.rs #scale .zero {
+  border-color: var(--ink);
+}
+.rs #scale .threshold {
+  border-top: 1px dashed var(--green);
+}
+.rs #scale small {
+  position: absolute;
+  right: calc(100% + 7px);
+  transform: translateY(-50%);
+  font-size: 12px;
+}
+.rs #years {
+  margin: 10px 6px 0 46px;
+  display: flex;
+  text-align: center;
+  font-size: 12px;
+  color: var(--soft);
+}
+.rs-legend {
+  font-size: 13px;
+  margin: 14px 0;
+}
+.rs-legend span:before {
+  content: '';
+  display: inline-block;
+  background: var(--green);
+  height: 10px;
+  width: 10px;
+  margin-right: 7px;
+}
+.rs-legend span + span:before,
+.rs-meter div:nth-child(3) i {
+  background: #99aaa1;
+}
+.rs #rates button {
+  display: block;
+  text-align: left;
+  width: 100%;
+  margin: 5px 0;
+}
+.rs #rates small {
+  float: right;
+}
+.rs-meter {
+  display: grid;
+  grid-template-columns: 1fr 50px;
+  align-items: center;
+  font-size: 13px;
+  text-align: right;
+  gap: 3px 8px;
+  margin-top: 6px;
+}
+.rs-meter div {
+  height: 8px;
+  background: var(--wash);
+}
+.rs-meter i {
+  background: var(--green);
+  display: block;
+  height: 100%;
+}
+.rs summary {
+  padding: 12px 0;
+  border-top: 1px solid var(--rule);
+  font-weight: 650;
+}
+.rs-scroll {
+  overflow: auto;
+  max-height: 420px;
+}
+.rs table {
+  border-collapse: collapse;
+  width: 100%;
+  white-space: nowrap;
+  text-align: right;
+  font-size: 14px;
+}
+.rs td,
+.rs th {
+  padding: 11px;
+  border-bottom: 1px solid var(--rule);
+}
+.rs td:first-child,
+.rs th:first-child {
+  text-align: left;
+}
+.rs th {
+  position: sticky;
+  top: 0;
+  background: var(--terminal-bg, #fff);
+}
+.rs fieldset {
+  margin: 18px 0;
+  border: 1px solid var(--rule);
+  min-width: 0;
+  padding: 12px;
+}
+.rs legend {
+  font-weight: 600;
+}
+.rs fieldset button {
+  margin: 3px;
+}
+@media (max-width: 800px) {
+  .rs-split,
+  .rs-notes {
+    display: block;
+  }
+  .rs-split > div + div {
+    margin-top: 18px;
+    padding: 10px 0;
+    border-left: none;
+    border-top: 1px solid var(--rule);
+  }
+  .rs .rs-chart {
+    height: 180px;
+    margin-left: 37px;
+  }
+  .rs #years {
+    font-size: 10px;
+    margin-left: 37px;
+  }
+  .rs-controls {
+    gap: 12px;
+  }
+  .rs-controls label {
+    flex: 1 1 138px;
+    min-width: 0;
+    font-size: 13px;
+  }
+  .rs input[type='number'],
+  .rs select,
+  .rs input[type='date'] {
+    width: 100%;
+    font-size: 16px;
+  }
+  .rs .rs-line {
+    gap: 8px;
+  }
+  .rs .rs-line output {
+    font-size: 14px;
+  }
+  .rs .rs-line button {
+    padding: 8px;
+  }
+  .rs-nav {
+    gap: 12px 15px;
+  }
+  .rs > section {
+    padding: 20px 0;
+  }
+  .rs p {
+    font-size: 15px;
+  }
+}

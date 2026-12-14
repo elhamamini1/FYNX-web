@@ -26,16 +26,48 @@ export async function selectCompany(company) {
     currentReport=report;reportPeriod=report.periods[0];renderReport();dispatchEvent(new Event('research-company'));
   }catch(error){if(id===requestID){$('#financial-output').innerHTML=errorHTML(error.message)+`<div class="actions"><button class="secondary" data-action="retry-company">Retry</button><a href="https://www.sec.gov/edgar/browse/?CIK=${company.cik}" target="_blank" rel="noopener">Open company filings on SEC ↗︎</a></div>`;dispatchEvent(new Event('research-company'));}}
 }
+function annualComparison(r,period) {
+  const rows=r.periods.filter(d=>C.day(d)!==null && d<=period);
+  const money=value=>C.finite(value)?'$'+compact(value):'—';
+  const lines=rows.map((d,i)=>{
+    const facts=r.annual[d],prior=rows[i+1],prev=r.annual[prior]?.revenue;
+    const {revenue,operatingCash,capex}=facts;
+    const delta=C.day(d)-C.day(prior);
+    const comparable=prev?.value>0 && revenue && revenue.tag===prev.tag &&
+      delta>=350*C.DAY && delta<=380*C.DAY && revenue.start && prev.start &&
+      Math.abs(C.day(revenue.start)-C.day(prev.start)-delta)<=10*C.DAY;
+    const growth=comparable?(revenue.value/prev.value-1)*100:null;
+    const aligned=operatingCash && capex && operatingCash.start && operatingCash.start===capex.start &&
+      operatingCash.end===capex.end && capex.value>=0;
+    const free=aligned?operatingCash.value-capex.value:null;
+    return `<tr><td>${escape(d)}</td><td class="num">${money(revenue?.value)}</td>
+      <td class="num">${percent(growth)}</td><td class="num">${percent(C.margin(r,d))}</td>
+      <td class="num">${money(operatingCash?.value)}</td><td class="num">${money(free)}</td>
+      <td><button type="button" class="text-button" data-period="${escape(d)}">Check facts</button></td></tr>`;
+  });
+  return `<div class="table-caption"><h3>Annual trends through ${escape(period)}</h3><span class="small muted">FYNX calculations · USD</span></div>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Annual trends">
+    <table class="research-table"><thead><tr><th>Year ended</th><th>Revenue</th><th>Growth</th><th>Net margin</th><th>Operating cash</th><th>Free cash flow</th><th>Sources</th></tr></thead>
+    <tbody>${lines.join('')}</tbody></table></div>
+    <p class="method-note">Revenue growth compares consecutive years using the same reporting tag and similar period lengths. Free cash flow here subtracts property and equipment purchases from operating cash for matching periods. This calculation excludes other investments and can be less useful for financial institutions. Select Check facts to inspect the filings below. Missing inputs appear as —.</p>`;
+}
 function renderReport() {
   const r=currentReport;if(!r)return;
   if(!r.periods.length){$('#financial-output').innerHTML=empty('No supported annual facts','This issuer may use different accounting standards or custom tags. Read its original SEC filings.');return;}
   const facts=r.annual[reportPeriod],margin=C.margin(r,reportPeriod),old=Date.now()-C.day(r.periods[0])>550*C.DAY;
-  $('#financial-output').innerHTML=`<div class="report-heading"><div><h3>${escape(r.name)}</h3><p>${escape(currentCompany.symbol)} · CIK ${r.cik} · Retrieved ${time(r.fetchedAt)}</p></div><label>Annual period<select id="financial-period">${r.periods.map(p=>`<option ${p===reportPeriod?'selected':''}>${p}</option>`).join('')}</select></label></div>${old?'<div class="notice">The latest supported annual period is more than 550 days old. Check the original filings for newer information.</div>':''}<div class="metric-grid">${metric('Revenue',facts.revenue?'$'+compact(facts.revenue.value):'—','Annual reported revenue')}${metric('Net income',facts.income?'$'+compact(facts.income.value):'—','Annual reported profit',tone(facts.income?.value))}${metric('Net margin',percent(margin),'Matching annual periods',tone(margin))}${metric('Operating cash flow',facts.operatingCash?'$'+compact(facts.operatingCash.value):'—','Cash from operations',tone(facts.operatingCash?.value))}</div><div class="table-caption"><h3>Reported annual financials</h3><span class="small muted">Year ended ${reportPeriod} · USD</span></div><div class="table-wrap"><table class="research-table financial-table"><thead><tr><th scope="col">Metric</th><th scope="col" class="num">Reported value</th><th scope="col">Filed</th><th scope="col">Original source</th></tr></thead><tbody>${C.metrics.map(m=>{const f=facts[m.id];return `<tr><td>${m.title}${f?`<small>${f.start?f.start+' → ':''}${f.end}</small>`:''}</td><td class="num">${f?(m.id==='eps'?'$'+number(f.value):'$'+number(f.value,0)):'—'}</td><td>${f?f.filed:'Unavailable'}</td><td>${f?`<a href="${C.filingURL(r.cik,f)}" target="_blank" rel="noopener" title="${escape(f.tag)}">SEC filing ↗︎</a>`:'—'}</td></tr>`;}).join('')}</tbody></table></div><p class="mobile-table-hint">Swipe the table for filing dates and sources →</p><p class="method-note">Latest filed observation within each supported tag is preferred. “—” means unavailable, not zero. Debt components may omit other borrowings and leases. Net margin needs revenue and income with matching start and end dates.</p><div class="actions"><button type="button" class="secondary" data-action="screen-company">${store.state.companies.some(c=>c.cik===r.cik)?'In your screening list ✓':'Add to screening list +'}</button><a href="#assistant">Read the sourced company brief ↗︎</a><button class="text-button" data-action="export-financials">Export annual facts</button></div>`;
+  $('#financial-output').innerHTML=`<div class="report-heading"><div><h3>${escape(r.name)}</h3><p>${escape(currentCompany.symbol)} · CIK ${r.cik} · Retrieved ${time(r.fetchedAt)}</p></div><label>Annual period<select id="financial-period">${r.periods.map(p=>`<option ${p===reportPeriod?'selected':''}>${p}</option>`).join('')}</select></label></div>${old?'<div class="notice">The latest supported annual period is more than 550 days old. Check the original filings for newer information.</div>':''}<div class="metric-grid">${metric('Revenue',facts.revenue?'$'+compact(facts.revenue.value):'—','Annual reported revenue')}${metric('Net income',facts.income?'$'+compact(facts.income.value):'—','Annual reported profit',tone(facts.income?.value))}${metric('Net margin',percent(margin),'Matching annual periods',tone(margin))}${metric('Operating cash flow',facts.operatingCash?'$'+compact(facts.operatingCash.value):'—','Cash from operations',tone(facts.operatingCash?.value))}</div>${annualComparison(r,reportPeriod)}<div class="table-caption" id="reported-facts" tabindex="-1"><h3>Reported annual financials</h3><span class="small muted">Year ended ${reportPeriod} · USD</span></div><div class="table-wrap"><table class="research-table financial-table"><thead><tr><th scope="col">Metric</th><th scope="col" class="num">Reported value</th><th scope="col">Filed</th><th scope="col">Original source</th></tr></thead><tbody>${C.metrics.map(m=>{const f=facts[m.id];return `<tr><td>${m.title}${f?`<small>${f.start?f.start+' → ':''}${f.end}</small>`:''}</td><td class="num">${f?(m.id==='eps'?'$'+number(f.value):'$'+number(f.value,0)):'—'}</td><td>${f?f.filed:'Unavailable'}</td><td>${f?`<a href="${C.filingURL(r.cik,f)}" target="_blank" rel="noopener" title="${escape(f.tag)}">SEC filing ↗︎</a>`:'—'}</td></tr>`;}).join('')}</tbody></table></div><p class="mobile-table-hint">Swipe the table for filing dates and sources →</p><p class="method-note">Latest filed observation within each supported tag is preferred. “—” means unavailable, not zero. Debt components may omit other borrowings and leases. Net margin needs revenue and income with matching start and end dates.</p><div class="actions"><button type="button" class="secondary" data-action="screen-company">${store.state.companies.some(c=>c.cik===r.cik)?'In your screening list ✓':'Add to screening list +'}</button><a href="#assistant">Read the sourced company brief ↗︎</a><button class="text-button" data-action="export-financials">Export annual facts</button></div>`;
 }
 $('#company-form').addEventListener('submit',event=>{event.preventDefault();search();});
 $('#company-results').addEventListener('click',event=>{const button=event.target.closest('[data-cik]');if(button){const company=directory.find(c=>c.cik===Number(button.dataset.cik));if(company)selectCompany(company);}});
 $('#financial-output').addEventListener('change',event=>{if(event.target.id==='financial-period'){reportPeriod=event.target.value;renderReport();}});
 $('#financial-output').addEventListener('click',async event=>{
+  const selected=event.target.closest('[data-period]')?.dataset.period;
+  if(selected && currentReport?.periods.includes(selected)){
+    reportPeriod=selected;
+    renderReport();
+    $('#reported-facts')?.focus();
+    return;
+  }
   const action=event.target.closest('[data-action]')?.dataset.action;
   try {
     if(action==='retry-company')selectCompany(currentCompany);
