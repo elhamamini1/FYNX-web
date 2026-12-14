@@ -113,3 +113,28 @@ test('old copy completion does not announce against a newly calculated setup', a
   await operation;
   assert.equal(a.el('copyFeedback').textContent, '');
 });
+
+test('copied long results carry detected direction and the calculation basis', async () => {
+  let copied;
+  const a = boot({ writeText: async text => { copied = text; } });
+  await a.activate('copyBtn');
+  assert.match(copied, /Detected: Long \(SL < Entry < TP\)\./);
+  assert.match(copied, /Basis: Excludes additional trading costs; assumes exact stop and target fills\./);
+  assert.match(copied, /R:R = 3\.00\n/);
+});
+test('native share and clipboard fallback carry the current short setup context', async () => {
+  let shared;
+  const a = boot({ share: async payload => { shared = payload.text; } });
+  const b = boot({ fallback: () => true });
+  for (const fixture of [a, b]) {
+    fixture.el('sl').value = '102';
+    fixture.el('tp').value = '94';
+    fixture.el('calcBtn').listeners.click();
+    await fixture.activate('shareBtn');
+  }
+  for (const payload of [shared, b.attempted]) {
+    assert.match(payload, /Detected: Short \(TP < Entry < SL\)\./);
+    assert.match(payload, /Basis: Excludes additional trading costs; assumes exact stop and target fills\./);
+    assert.match(payload, /R:R = 3\.00\n/);
+  }
+});
