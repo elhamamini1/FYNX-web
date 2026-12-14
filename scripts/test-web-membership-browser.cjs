@@ -22,6 +22,14 @@ async function exercise(browser,base,privateKey,story,tier){
  await page.route('**/*',route=>{
    const url=new URL(route.request().url());
    const js=body=>route.fulfill({contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'},body});
+   if(tier==='plus'&&url.pathname==='/api/research'){
+     const fetchedAt=new Date().toISOString(),source='Test fixture',sourceURL='https://example.com/';
+     const bars=Array.from({length:260},(_,i)=>({date:new Date(Date.now()-(260-i)*86400000).toISOString().slice(0,10),open:100,high:102,low:98,close:101}));
+     const quote={symbol:'SPY',price:101,currency:'USD',asOf:fetchedAt,changePercent:1,basis:'Previous session',source,sourceURL};
+     return route.fulfill({json:url.searchParams.get('action')==='history'?
+       {symbol:'SPY',currency:'USD',adjusted:true,bars,source,sourceURL,fetchedAt}:
+       {quotes:{SPY:quote},fetchedAt}});
+   }
    if(url.pathname==='/auth/firebase.js')return js('export const auth=window.testAuth,app={},authPersistenceReady=Promise.resolve()');
    if(url.pathname.endsWith('/firebase-auth.js'))return js('export const onAuthStateChanged=(a,fn)=>{(window.listeners??=[]).push(fn);queueMicrotask(()=>fn(a.currentUser));return ()=>{}},signOut=()=>{}');
    if(url.pathname.endsWith('/firebase-functions.js'))return js('export const getFunctions=()=>({}),httpsCallable=(_,name)=>async data=>({data:await window.testCall(name,data)})');
@@ -61,6 +69,24 @@ async function exercise(browser,base,privateKey,story,tier){
      assert.deepEqual(opened,['reading','terminal']);
    }else{
      await page.waitForSelector(tier==='plus'?'.plus-desk':'.member-wall');
+     if(tier==='plus'){
+       await page.waitForSelector('.plus-candles rect');
+       await page.getByRole('button',{name:'21D'}).click();
+       assert.equal(await page.locator('.plus-candles rect').count(),21);
+       await page.locator('.plus-candles').press('Home');
+       assert.equal(await page.locator('.plus-candles').getAttribute('aria-valuenow'),'1');
+       await page.locator('[data-sym="QQQ"]').click();
+       assert.equal(await page.locator('.plus-quote b').first().textContent(),'QQQ');
+       await page.locator('.plus-board select').selectOption('gain');
+       assert.equal(await page.locator('.plus-quote b').first().textContent(),'SPY');
+     }else{
+       await page.waitForFunction(()=>document.querySelector('.ftg-preview img')?.naturalWidth>0);
+       assert.equal(await page.locator('.plus-desk').count(),0);
+     }
+     for(const width of [390,1366]){
+       await page.setViewportSize({width,height:850});
+       assert(await page.locator('.ftg-access').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+     }
      assert.equal(await page.locator('#fx-command').count(),0);
      assert.deepEqual(opened,tier==='plus'?['reading','markets']:tier?['reading']:[]);
    }

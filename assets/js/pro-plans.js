@@ -21,7 +21,7 @@
       return;
     }
     const b = document.createElement('b'); b.textContent = s.name + ' plan';
-    now.append('Your account · ', b, s.tester ? ' · Test access · No renewal' : s.verificationRequired ? ' · Verify your email before checkout' : s.access?.terminal==='full' ? ' · Full Terminal' : s.access?.terminal==='markets' ? ' · Terminal Markets' : s.access?.reading ? ' · Reading included' : ' · Explore headlines');
+    now.append('Your account · ', b, s.tester ? ' · Complimentary access · No renewal' : s.verificationRequired ? ' · Verify your email before checkout' : s.access?.terminal==='full' ? ' · Full Terminal' : s.access?.terminal==='markets' ? ' · Terminal Markets' : s.access?.reading ? ' · Reading included' : ' · Explore headlines');
   };
   let latest = null, accountRevision = 0;
   const identity = s => s?.signedIn ? s.uid || null : null;
@@ -52,7 +52,7 @@
       if (!current() || identity(r) !== uid) return;
       // A newer same-account event may revoke access or report a different tier.
       const confirmed = latest !== before ? latest : r;
-      if (r.verified === true && confirmed?.verified === true &&
+      if (r.verified === true && confirmed?.verified === true && !r.tester && !confirmed.tester &&
           identity(confirmed) === uid && confirmed.tier === r.tier &&
           ['starter', 'plus', 'pro'].includes(r.tier)) {
         location.replace('/welcome?plan=' + r.tier); return;

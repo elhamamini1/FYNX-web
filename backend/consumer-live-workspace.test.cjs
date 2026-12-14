@@ -677,7 +677,7 @@ test('dated Journal trade groups are preserved in the existing paid saved snapsh
  assert.equal(latest.result.journalTradeWindows.latest.netPL,43);
 });
 
-test('private plans never start checkout, even for the Free tester',async()=>{
+test('private plans require an explicit conversion, including Free',async()=>{
  const id=require('node:crypto').createHash('sha256').update('owner\0owner@example.invalid').digest('hex');
  for(const tier of ['free','starter','plus','pro']){
   const h=harness({testPlans:JSON.stringify({[id]:tier})});
@@ -703,4 +703,31 @@ test('a stale checkout is expired before the new recurring offer opens',async()=
  h.state.sessions=[old];
  await h.call({action:'checkout',tier:'starter'});
  assert.equal(h.calls[0][0],'expire');assert.equal(h.calls.find(c=>c[0]==='checkout')[1].line_items[0].price,PRICES.starter);
+});
+
+test('complimentary Plus can start a deliberate Professional checkout and only verified billing changes access',async()=>{
+ const id=require('node:crypto').createHash('sha256').update('owner\0owner@example.invalid').digest('hex');
+ const testPlans=JSON.stringify({[id]:'plus'});
+ const h=harness({testPlans});
+ const checkout={action:'checkout',tier:'pro',accountUid:'owner',convertComplimentary:true};
+ assert.equal((await h.call({action:'status'})).features.complimentaryCheckout,true);
+ await assert.rejects(h.call({...checkout,accountUid:undefined}),{code:'failed-precondition'});
+ await assert.rejects(h.call({...checkout,accountUid:'other'}),{code:'unauthenticated'});
+ await assert.rejects(h.call({...checkout,catalog:undefined}),{code:'failed-precondition'});
+ assert.match((await h.call(checkout)).url,/^https:\/\/checkout\.stripe\.com/);
+ assert.equal((await h.call({action:'status'})).access.terminal,'markets');
+ const paid=harness({paid:true,tier:'pro',testPlans});
+ const status=await paid.call({action:'status'});
+ assert.equal(status.tier,'pro');assert.equal(status.access.terminal,'full');
+ assert.notEqual(status.accessProvider,'tester');assert.equal(status.subscription.cents,2099);
+ await assert.rejects(paid.call(checkout),{code:'already-exists'});
+ const apple=harness({testPlans,bridge:true});
+ apple.data.set('intelligenceEntitlements/owner',{source:'app-store-server',productId:'com.fynx.financeworld.monthly',environment:'Production',expiresAt:Date.now()+600000,verifiedAt:Date.now()-1000});
+ assert.equal((await apple.call({action:'status'})).accessProvider,'apple');
+ await assert.rejects(apple.call(checkout),{code:'already-exists'});
+ const unavailable=harness({paid:true,testPlans,stripeDown:true});
+ const limited=await unavailable.call({action:'status'});
+ assert.equal(limited.features.complimentaryCheckout,false);
+ assert.equal(limited.access.terminal,'markets');
+ await assert.rejects(unavailable.call(checkout));
 });

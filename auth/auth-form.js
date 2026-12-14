@@ -45,7 +45,8 @@
     'auth/network-request-failed': 'We couldn’t connect. Check your internet connection and try again.',
     'auth/too-many-requests': 'Too many attempts. Please wait a few minutes, then try again.',
     'auth/user-disabled': 'This account is unavailable. Please contact FYNX support.',
-    'auth/popup-closed-by-user': 'The sign-in window was closed. Try again when you’re ready.',
+    'auth/popup-closed-by-user': 'The sign-in window closed. If it lost your session, reopen FYNX in a regular tab or sign in by email.',
+    'auth/missing-initial-state': 'Your browser could not keep sign-in progress. Allow site data and start again in a regular tab, or sign in by email.',
     'auth/cancelled-popup-request': 'Sign-in was cancelled. Please try again.',
     'auth/popup-blocked': 'Your browser blocked the sign-in window. Allow popups for this site and try again.',
     'auth/account-exists-with-different-credential': 'Use the sign-in method you originally chose for this email.',
@@ -88,7 +89,7 @@
   document.querySelectorAll('a[href="./login"], a[href="./signup"], a[href="./forgot"]').forEach(link => {
     if (returnTo) { const url = new URL(link.href); url.searchParams.set('returnTo', returnTo); link.href = url; }
   });
-  async function run(button, operation) {
+  async function run(button, operation, popup = false) {
     if (busy) return;
     if (!navigator.onLine) { report('You’re offline. Reconnect to continue.'); return; }
     const buttons = allButtons(), labels = new Map(buttons.map(item => [item, item.innerHTML]));
@@ -99,7 +100,7 @@
       const sdk = await loadSdk();
       const wait = reset ? 0 : sdk.security?.lockedSeconds?.() || 0;
       if (wait) { report(`Too many failed attempts on this device. Try again in ${wait} seconds, or reset your password.`); return; }
-      if (!reset) await sdk.prepareSignIn?.();
+      if (!reset) await sdk.prepareSignIn?.({popup});
       await operation(sdk);
     } catch (error) {
       window.FynxMonitor?.report('auth', reset ? 'auth-reset' : signup ? 'auth-signup' : 'auth-login', error);
@@ -166,7 +167,7 @@
     button?.addEventListener('click', () => run(button, async sdk => {
       const instance = provider === 'Google' ? new sdk.api.GoogleAuthProvider() : new sdk.api.OAuthProvider('apple.com');
       await sdk.withMfa(() => sdk.api.signInWithPopup(sdk.auth, instance)); enter(sdk);
-    }));
+    }, true));
   }
   const wanted = new URLSearchParams(location.search).get('provider');
   if (!embedded && ['google', 'apple'].includes(wanted)) {

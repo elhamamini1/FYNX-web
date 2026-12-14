@@ -3253,3 +3253,21 @@ test('paid saved Stress exports only the currently selected same-shock summary',
   next.querySelector('button').click();assert.equal(downloads.length,2);
  }finally{h.close();}
 });
+
+test('complimentary Plus can opt in to a paid Professional subscription without a duplicate or automatic checkout',async()=>{
+ const h=await load({user:true,handler:data=>data.action==='status'?{mode:'live',catalog:'web-202612',tier:'plus',plans:PLANS,accessProvider:'tester',features:{complimentaryCheckout:true}}:undefined});
+ try{
+  const button=h.document.querySelector('[data-plan="pro"]');
+  assert.equal(button.textContent,'Subscribe to Professional');assert.equal(button.disabled,false);
+  assert.equal(h.document.querySelector('[data-plan="plus"]').disabled,true);
+  const prompts=[];
+  h.document.defaultView.confirm=text=>{prompts.push(text);return prompts.length===2;};
+  await button.onclick();
+  assert.match(prompts[0],/Professional at \$20\.99 per month/);
+  assert.equal(h.calls.some(c=>c.action==='checkout'),false);
+  await button.onclick();
+  const [checkout]=h.calls.filter(c=>c.action==='checkout');
+  assert.equal(checkout.accountUid,'owner');assert.equal(checkout.tier,'pro');assert.equal(checkout.convertComplimentary,true);
+  assert.equal(h.location.hostname,'checkout.stripe.com');
+ }finally{h.close();}
+});

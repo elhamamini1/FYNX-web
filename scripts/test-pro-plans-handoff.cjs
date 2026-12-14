@@ -64,3 +64,13 @@ test('unverified membership shows a pending message, not a plan or allowance',as
  h.emit(paid());assert.equal(h.now.children[1].textContent,'Plus plan');assert.match(h.now.children[2],/Terminal Markets/);
  h.emit({...paid(),verified:false});assert.deepEqual(h.now.children,['Membership verification pending. Reload this page to retry.']);
 });
+
+test('complimentary status after checkout waits for a paid membership before redirecting',async()=>{
+ const trial={...paid(),tester:true};
+ const pending=start({initial:trial,refresh:()=>trial});
+ const complete=start({initial:trial,refresh:n=>n<3?trial:paid('a','pro')});
+ await tick();
+ assert.deepEqual(pending.redirects,[]);
+ assert.equal(complete.calls(),3);
+ assert.deepEqual(complete.redirects,['/welcome?plan=pro']);
+});

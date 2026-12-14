@@ -63,7 +63,7 @@
     }
     const actions=node('div',null,'member-actions');
     if(!s?.signedIn)actions.append(link('Sign in','/auth/login?returnTo='+route()),link('Create free account','/auth/signup?returnTo='+route()));
-    else actions.append(link(s.tester?'Test account · '+s.name:'My account','/profile'));
+    else actions.append(link(s.tester?'Complimentary · '+s.name:'My account','/profile'));
     actions.append(link('All plans','/pro#plans'),link(terminal?'Back to FYNX':'Browse headlines',terminal?'/home':'/news'));
     box.append(actions);host.replaceChildren(box);
   }

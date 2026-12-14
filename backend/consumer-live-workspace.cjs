@@ -124,7 +124,8 @@ async function handler(data,ctx){
  await rateLimit(uid);
  // The FYNX owner's verified account (owner-access.cjs) is entitled without Stripe: no customer, subscription or payment.
  const tester=testPlan({...user,uid},process.env);
- const owner=!tester&&isOwnerRecord({...user,uid},process.env);
+ const ownerRecord=isOwnerRecord({...user,uid},process.env);
+ const owner=!tester&&ownerRecord;
  const ref=root(uid);
  // Payment-method updates and cancellation must not depend on entitlement reads.
  if(data?.action==='portal'){
@@ -137,23 +138,33 @@ async function handler(data,ctx){
   if(data.action==='status')return {mode:'live',tier:null,plans:PLANS,verificationRequired:true,hasBillingAccount:!!(await ref.get()).data()?.customer};
   fail('failed-precondition','Verify your email before using membership features.');
  }
- let state,s;const appleAccess=owner||tester?false:await appleBridge(uid);
- // Independently verified Apple access does not depend on Stripe configuration or uptime.
- // Preserve the existing Stripe configuration requirement for accounts without Apple access.
- if(!owner&&!tester&&!appleAccess)s=stripe();
- if(tester){
-  if(data.action==='checkout')fail('failed-precondition','This is a test account. Checkout is disabled.');
-  state={tier:tester==='free'?null:tester,accessProvider:'tester',subscription:null,hasBillingAccount:!!(await ref.get()).data()?.customer};
- }else if(owner)state={...ownerMembership(),hasBillingAccount:!!(await ref.get()).data()?.customer};
- else try{s??=stripe();state=await entitlement(uid,s);}catch(error){
-  if(data.action!=='status'&&!appleAccess)throw error;
-  state={tier:null,hasBillingAccount:!!(await ref.get()).data()?.customer,billingUnavailable:true};
+ let state,s;
+ const appleAccess=!owner&&await appleBridge(uid);
+ const conversion=tester&&data.action==='checkout';
+ // Older clients must never turn a complimentary seat into a billable checkout.
+ if(conversion&&(data.convertComplimentary!==true||data.accountUid!==uid||data.catalog!==CATALOG))
+  fail('failed-precondition','Choose a paid plan and confirm the change before checkout.');
+ if(conversion&&ownerRecord)fail('already-exists','Your owner membership is complimentary. Contact support to restore owner access.');
+ // A complimentary seat without a Stripe customer needs no billing request.
+ // Once a customer exists, always prefer their verified subscription.
+ if(owner)state={...ownerMembership(),hasBillingAccount:!!(await ref.get()).data()?.customer};
+ else if(tester&&!conversion&&!(await ref.get()).data()?.customer)state={tier:null,hasBillingAccount:false};
+ else {
+  if(!appleAccess&&!tester)s=stripe();
+  try{s??=stripe();state=await entitlement(uid,s);}catch(error){
+   if(data.action!=='status'&&!appleAccess&&(!tester||conversion))throw error;
+   state={tier:null,hasBillingAccount:!!(await ref.get()).data()?.customer,billingUnavailable:true};
+  }
+ }
+ if(tester&&!conversion&&!state.tier&&!appleAccess){
+  state={tier:tester==='free'?null:tester,accessProvider:'tester',subscription:null,hasBillingAccount:state.hasBillingAccount,
+   ...(state.billingUnavailable?{stripeBillingUnavailable:true}:{})};
  }
  if(appleAccess){
   const {billingUnavailable,...verified}=state;
   state={...verified,tier:'pro',accessProvider:'apple',stripeTier:state.tier,...(billingUnavailable?{stripeBillingUnavailable:true}:{})};
  }
- if(data?.action==='status')return {mode:'live',...state,plans:PLANS,catalog:CATALOG,access:access(state),features:{researchNotesVersion:1}};
+ if(data?.action==='status')return {mode:'live',...state,plans:PLANS,catalog:CATALOG,access:access(state),features:{researchNotesVersion:1,...(state.accessProvider==='tester'?{complimentaryCheckout:!ownerRecord&&!state.stripeBillingUnavailable}:{})}};
  if(data.action==='unlock'){
   const key=unlock(state,data,process.env);
   if(!key)fail('permission-denied','This content requires a verified membership and a current page. Refresh and try again.');

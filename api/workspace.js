@@ -581,7 +581,8 @@ const authMessages = {
   'auth/user-not-found':'Check your sign-in details or create an account.',
   'auth/too-many-requests':'Too many attempts. Wait a few minutes before trying again.',
   'auth/popup-blocked':'Allow pop-ups for FYNX and try again, or sign in by email.',
-  'auth/popup-closed-by-user':'The sign-in window closed. Try again when you’re ready.',
+  'auth/popup-closed-by-user':'The sign-in window closed. Try a regular tab or sign in by email.',
+  'auth/missing-initial-state':'Allow site data and start again in a regular tab, or sign in by email.',
   'auth/cancelled-popup-request':'Sign-in was cancelled. Try again when you’re ready.',
   'auth/account-exists-with-different-credential':'Sign in with the provider you used when creating your account.',
   'auth/unauthorized-domain':'Use the official FYNX website to sign in with this provider.',
@@ -628,7 +629,7 @@ function authMessage(text,bad=false){
  const node=$('#auth-message');
  node.textContent=text;node.className=bad?'error':'notice';node.hidden=!text;
 }
-async function authenticate(action){
+async function authenticate(action,popup=false){
  if(busy)return;
  busy=true;
  const panel=$('#auth-panel');
@@ -638,7 +639,7 @@ async function authenticate(action){
  authMessage(mode==='reset'?'Requesting reset link…':'Connecting…');
  try{
   if(mode!=='reset'&&lockedSeconds())throw Error('Too many attempts. Wait '+lockedSeconds()+' seconds or reset your password.');
-  if(mode!=='reset')await prepareSignIn();
+  if(mode!=='reset')await prepareSignIn({popup});
   await action();
   if(mode!=='reset')clearFailedSignIns();
  }catch(e){
@@ -668,8 +669,8 @@ $('#auth-form').onsubmit=e=>{
  });
 };
 // Call the provider directly in the click handler, while Safari still has user activation.
-$('#google-signin').onclick=()=>authenticate(()=>withMfa(()=>signInWithPopup(auth,new GoogleAuthProvider())));
-$('#apple-signin').onclick=()=>authenticate(()=>withMfa(()=>signInWithPopup(auth,new OAuthProvider('apple.com'))));
+$('#google-signin').onclick=()=>authenticate(()=>withMfa(()=>signInWithPopup(auth,new GoogleAuthProvider())),true);
+$('#apple-signin').onclick=()=>authenticate(()=>withMfa(()=>signInWithPopup(auth,new OAuthProvider('apple.com'))),true);
 $('#verify-email').onclick=()=>task(async()=>{
  const result=await sendVerification({sendEmailVerification},auth.currentUser,workspaceUrl);
  notice(result.sent?'Verification email sent.':'Check your inbox or resend in '+result.wait+' seconds.');
