@@ -57,3 +57,12 @@ test('private web testers take precedence over owner flags without granting nati
  tester=null;
  assert.equal((await get('alice')).webTier,'pro');
 });
+
+test('a verified Professional subscription supersedes a complimentary web seat',async()=>{
+ const db=new FakeDB().seed('fynxConsumerLive/alice',{customer:'cus_a'});
+ const get=createMembership({db,now:()=>now,testerOf:async()=>'plus',
+  stripe:()=>({subscriptions:{list:async()=>({data:[subscription('pro','sub_pro')],has_more:false})}})});
+ const result=await get('alice');
+ assert.equal(result.webTier,'pro');assert.ok(!result.webTest);
+ assert.equal(result.capabilities.webSimulation,true);
+});

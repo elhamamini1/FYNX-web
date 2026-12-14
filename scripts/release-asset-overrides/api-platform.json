@@ -1,9 +1,9 @@
 {
   "api/platform.css": "20261214-reliable-1",
-  "api/workspace.js": "20261214-reliable-1",
+  "api/workspace.js": "20261214-terminal-2",
   "api/workspace.css": "20261214-reliable-1",
-  "auth/firebase.js": "20261214-reliable-1",
+  "auth/firebase.js": "20261214-terminal-2",
   "assets/js/session-manager.js": "20261214-reliable-1",
   "auth/auth-form.css": "20261213-platform-2",
-  "auth/auth-form.js": "20261214-reliable-1"
+  "auth/auth-form.js": "20261214-terminal-2"
 }

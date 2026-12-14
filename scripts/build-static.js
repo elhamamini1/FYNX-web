@@ -41,8 +41,10 @@ require('./build-news-intelligence.cjs');
 require('./build-newsroom.cjs');
 require('./build-your-news.cjs');
 require('./build-company-products.cjs').buildPage(root);
-require('./build-discovery.cjs');
-require('./build-search-identity.cjs');
+// Each pass parses the full site. Release its DOMs before the next pass.
+for (const script of ['build-discovery.cjs', 'build-search-identity.cjs']) {
+  require('node:child_process').execFileSync(process.execPath, [path.join(__dirname, script)], {cwd:root, stdio:'inherit'});
+}
 
 require('./build-advertising.cjs');
 require('./build-adsense-verification.cjs').build();

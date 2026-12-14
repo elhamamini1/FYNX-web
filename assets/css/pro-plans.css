@@ -90,3 +90,40 @@ body[data-web-catalog] .fine {font-size:13px;line-height:1.6}
 @media(max-width:640px){body[data-web-catalog] .pro-hero {gap:20px}.fxm .fxm-plans{gap:24px}.fxm .fxm-pitch{min-height:0}}
 
 @media(max-width:760px){body[data-web-catalog]:has(#fynx-footer .ff-ask) .fa-root .fa-launch{display:none}}
+
+/* The same dated Markets capture as the Terminal cover, in each site theme. */
+body[data-web-catalog] {
+  --desk-capture:url('/assets/img/previews/markets-1214-dark.png');
+  --chart-capture:url('/assets/img/previews/markets-1214-dark-mobile.png')
+}
+html[data-theme=light] body[data-web-catalog] {
+  --desk-capture:url('/assets/img/previews/markets-1214-light.png');
+  --chart-capture:url('/assets/img/previews/markets-1214-light-mobile.png')
+}
+html body[data-web-catalog][data-fynx-terminal] .pro-hero {
+  display:grid;grid-template-columns:1.35fr minmax(320px, .85fr);gap:28px 6%;align-items:center;margin-bottom:32px
+}
+html body[data-web-catalog] .pro-hero .fxm-capture {
+  text-decoration:none;color:var(--terminal-text);font:12px/1.5 ui-monospace,Menlo,monospace;
+  border:1px solid var(--terminal-line);border-radius:9px;overflow:hidden;display:block;min-width:0;background:var(--terminal-panel)
+}
+.fxm-capture span {display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding:12px 16px}
+.fxm-capture span:last-child {color:var(--terminal-muted);font-size:11px}
+.fxm-capture:hover b {text-decoration:underline}
+.fxm-shot {aspect-ratio:358/340;background:var(--chart-capture) center/contain no-repeat}
+.fxm-board-shot {aspect-ratio:2;background:var(--desk-capture) center/contain no-repeat;border:1px solid var(--terminal-line);border-radius:4px}
+html body[data-web-catalog] .pro-hero aside.membership {
+  grid-column:1/-1;display:flex;gap:8px 18px;flex-wrap:wrap;align-items:center;padding:16px 20px
+}
+html body[data-web-catalog] .membership :is(h2,p,button) {margin:0}
+html body[data-web-catalog] .membership h2 {font-size:19px;letter-spacing:-.03em}
+html body[data-web-catalog] .membership .test-note {flex-basis:100%;font-size:12px}
+html body[data-web-catalog] .fxm-now {flex-wrap:wrap;gap:5px}
+html body[data-web-catalog] .fxm-plan .fxm-btn {white-space:normal;line-height:1.35;padding:10px 12px}
+html body[data-web-catalog] .fxm-plan .fxm-btn:disabled {opacity:1}
+html body[data-web-catalog] .fxm-plan.pro .fxm-btn:enabled {background:var(--terminal-text);color:var(--terminal-bg)}
+@media(max-width:760px){
+  html body[data-web-catalog][data-fynx-terminal] .pro-hero{grid-template-columns:minmax(0,1fr)}
+  .fxm-capture{width:min(100%,400px);margin:auto}
+  .fxm-capture span{font-size:11px;padding:10px}
+}

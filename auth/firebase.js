@@ -50,8 +50,15 @@ function makeRoom() {
 // at the point of sign-in, since feeds can update after a form is opened.
 // Never replay a signup, popup or MFA challenge after the provider responds.
 export const authPersistenceReady = auth.authStateReady();
-export async function prepareSignIn() {
+export async function prepareSignIn({popup = false} = {}) {
   await authPersistenceReady;
+  // OAuth must retain its initial state across the round trip, even when
+  // Firebase can persist the resulting login in IndexedDB or localStorage.
+  if (popup && !hasRoom('sessionStorage')) {
+    throw Object.assign(new Error('The browser cannot save sign-in progress.'), {
+      code: 'auth/missing-initial-state'
+    });
+  }
   if (auth.currentUser || makeRoom()) return;
   if (hasRoom('sessionStorage')) {
     try {
