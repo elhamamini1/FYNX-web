@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Finance API for Developers | FYNX</title>
-<meta name="description" content="Build a finance API integration with FYNX. Try ECB exchange rates, SEC filings, Treasury data and risk calculations with scoped keys and working code.">
+<meta name="description" content="Build a finance API integration with FYNX. Calculate drawdown with Python, set key scopes and explore preview examples for ECB rates, SEC filings and Treasury data.">
 <link rel="canonical" href="https://www.fynxfinanceworld.com/finance-api">
 <script src="/assets/js/site-theme-init.js?v=20261212-international-2"></script>
 <link rel="stylesheet" href="/api/api.css?v=20261111-mobile-api-docs">
@@ -20,17 +20,39 @@
 <section class="page-head">
  <p class="eyebrow">FYNX API / Integration guide</p>
  <h1>Finance API for developers</h1>
- <p class="lead">Build a currency dashboard, follow a company’s filings or measure portfolio drawdown. Start with a test request, inspect its source and run the same input on your server.</p>
+ <p class="lead">Measure a portfolio drawdown with a test request, then run it on your server. Explore upcoming integrations for exchange rates and company filings.</p>
  <div class="actions">
-  <a class="button primary" href="/api/workspace?endpoint=markets%2Ffx#playground">Try the FX request →</a>
+  <a class="button primary" href="/api/workspace?endpoint=portfolio%2Fdrawdown#playground">Try portfolio drawdown →</a>
   <a class="button" href="/api/openapi.json">OpenAPI specification ↗</a>
  </div>
 </section>
 <section class="section split">
  <div>
-  <p class="eyebrow">01 / Foreign exchange</p>
+  <p class="eyebrow">01 / Portfolio analytics</p>
+  <h2>Test a calculation you can check by hand</h2>
+  <p>In the <a href="/api/workspace#keys">workspace</a>, verify your email and create a Test key with <code>portfolio:calculate</code>. Save the key in the server environment variable <code>FYNX_API_KEY</code> and download the <a href="/api/sdk/fynx.py">Python client</a> alongside your script. The signed-in playground can run an example without a key.</p>
+  <p>In this hypothetical series, the balance falls from 1,200 to 900. Divide the 300 decline by the 1,200 peak to get a 25% drawdown. The final balance of 1,100 is still below the peak.</p>
+  <p>Supply balances in chronological order at a consistent interval. A deposit or withdrawal can look like investment performance if you include it as a gain or loss.</p>
+  <a href="/api/workspace?endpoint=portfolio%2Fdrawdown#playground">Open the drawdown playground →</a>
+ </div>
+ <div class="code">
+  <div class="code-top"><span>Python · portfolio:calculate</span><button type="button" data-copy>Copy</button></div>
+  <pre><code>import os
+from fynx import Fynx
+
+api = Fynx(os.environ["FYNX_API_KEY"])
+response = api.portfolio("drawdown", {
+    "equity": ["1000", "1200", "900", "1100"],
+    "periods_per_year": 252
+})
+print(response["result"])</code></pre>
+ </div>
+</section>
+<section class="section split">
+ <div>
+  <p class="eyebrow">02 / Foreign exchange · Preview</p>
   <h2>Read an exchange rate with its date</h2>
-  <p>In the <a href="/api/workspace#keys">API workspace</a>, verify your email, choose Test and create a key with only <code>markets:read</code>. Store it in the server environment variable <code>FYNX_API_KEY</code>. You can also run the sample directly in the signed-in playground without creating a key.</p>
+  <p>Check <a href="/api/workspace#data">Market data</a> first. The FX, SEC and Treasury examples require the corresponding dataset to be enabled in your workspace. Once available, use a Test key scoped to <code>markets:read</code>.</p>
   <p>This request asks for five European Central Bank observations. Each <code>result.rows</code> entry has a <code>date</code> and a <code>rate</code> in US dollars per euro. Multiply a euro amount by that rate to express it in dollars. The rate is a dated reference value. Use a broker quote for execution.</p>
   <p>Change <code>quote</code> to GBP, JPY, CHF, CAD or AUD to read another series. Choose a limit from 1 to 65. Use the dates returned when there are gaps between observations.</p>
  </div>
@@ -45,10 +67,10 @@
 </section>
 <section class="section split">
  <div>
-  <p class="eyebrow">02 / Company research</p>
+  <p class="eyebrow">03 / Company research · Preview</p>
   <h2>Go from a ticker to an SEC filing</h2>
   <p>Download the <a href="/api/sdk/fynx.mjs">Node.js client</a> beside your script. Search the company directory and check the ticker before passing the numeric Central Index Key to the filings endpoint. This example uses AAPL. It stops if there is no exact match.</p>
-  <p>Use the annual group for an annual report. To compare reported figures, use the same company ID with <a href="/api/workspace?endpoint=markets%2Ffinancials#playground">annual financials</a> or <a href="/api/workspace?endpoint=markets%2Frevenue#playground">quarterly revenue</a>. Keep missing periods visible. Treating a missing figure as zero changes growth calculations.</p>
+  <p>Use the annual group for an annual report. To compare reported figures, use the same company ID with <a href="/api/markets#reference">annual financials</a> or <a href="/api/markets#reference">quarterly revenue</a>. Keep missing periods visible. Treating a missing figure as zero changes growth calculations.</p>
  </div>
  <div class="code">
   <div class="code-top"><span>Node.js · markets:read</span><button type="button" data-copy>Copy</button></div>
@@ -71,29 +93,8 @@ console.log(result.source, result.rows);</code></pre>
 </section>
 <section class="section split">
  <div>
-  <p class="eyebrow">03 / Portfolio analytics</p>
-  <h2>Test a calculation you can check by hand</h2>
-  <p>Use a test key with <code>portfolio:calculate</code> and the <a href="/api/sdk/fynx.py">Python client</a>. In this hypothetical series, the balance falls from 1,200 to 900. Divide the 300 decline by the 1,200 peak to get a 25% drawdown. The final balance of 1,100 is still below the peak.</p>
-  <p>Supply balances in chronological order at a consistent interval. A deposit or withdrawal can look like investment performance if you include it as a gain or loss.</p>
-  <a href="/api/workspace?endpoint=portfolio%2Fdrawdown#playground">Open the drawdown playground →</a>
- </div>
- <div class="code">
-  <div class="code-top"><span>Python · portfolio:calculate</span><button type="button" data-copy>Copy</button></div>
-  <pre><code>import os
-from fynx import Fynx
-
-api = Fynx(os.environ["FYNX_API_KEY"])
-response = api.portfolio("drawdown", {
-    "equity": ["1000", "1200", "900", "1100"],
-    "periods_per_year": 252
-})
-print(response["result"])</code></pre>
- </div>
-</section>
-<section class="section split">
- <div>
   <h2>Choose your next dataset</h2>
-  <p>Use <a href="/api/workspace?endpoint=markets%2Ftreasury#playground">Treasury records</a> with the <code>markets:read</code> scope for debt, auctions, reporting exchange rates or interest rates. Each dataset has its own units and publication dates.</p>
+  <p>The <a href="/api/markets#treasury">Treasury preview</a> uses requests with the <code>markets:read</code> scope for debt, auctions, reporting exchange rates or interest rates. Each dataset has its own units and publication dates.</p>
   <p>For a position size, supply the account currency, conversion rate and contract terms from your broker. The <a href="/api/risk">risk API</a> accepts these inputs separately from the public reference datasets.</p>
  </div>
  <div>

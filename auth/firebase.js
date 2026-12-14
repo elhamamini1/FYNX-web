@@ -46,13 +46,26 @@ function makeRoom() {
   return false;
 }
 
-// Let Firebase restore existing sessions first. Avoid replaying a signup,
-// popup or MFA challenge after it has already succeeded on the server.
-export const authPersistenceReady = auth.authStateReady().then(async () => {
-  if (auth.currentUser || makeRoom() || !hasRoom('sessionStorage')) return;
-  try {
-    await setPersistence(auth, browserSessionPersistence);
-  } catch {
-    // Firebase may still have functional IndexedDB persistence.
+// Restore any existing session before choosing a store. Recheck capacity
+// at the point of sign-in, since feeds can update after a form is opened.
+// Never replay a signup, popup or MFA challenge after the provider responds.
+export const authPersistenceReady = auth.authStateReady();
+export async function prepareSignIn() {
+  await authPersistenceReady;
+  if (auth.currentUser || makeRoom()) return;
+  if (hasRoom('sessionStorage')) {
+    try {
+      await setPersistence(auth, browserSessionPersistence);
+      return;
+    } catch {
+      // The browser may still have functional IndexedDB persistence.
+    }
   }
-});
+  try {
+    if (window.indexedDB) return;
+  } catch {}
+  // In-memory-only sign-in would immediately disappear on the return URL.
+  throw Object.assign(new Error('Allow site data for FYNX to keep your session.'), {
+    code: 'auth/web-storage-unsupported'
+  });
+}

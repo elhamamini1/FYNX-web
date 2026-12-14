@@ -5,6 +5,32 @@ const assert = require('node:assert/strict');
 const {createRequire} = require('node:module');
 const backend = createRequire(require.resolve('../backend/package.json'));
 const spec = require('../api/openapi.json');
+const {JSDOM} = require('jsdom');
+const fs = require('node:fs');
+const {SCOPES} = backend('./developer-access.cjs');
+
+function workspaceExamples(snapshot) {
+  const dom = new JSDOM(fs.readFileSync(require.resolve('../api/workspace.html'),'utf8'),{
+    url:'http://localhost/api/workspace#playground',runScripts:'outside-only'
+  });
+  try {
+    const w=dom.window;
+    Object.assign(w,{app:{},auth:{currentUser:null},getFunctions:()=>({}),onAuthStateChanged(){}});
+    const source=fs.readFileSync(require.resolve('../api/workspace.js'),'utf8')
+      .replace(/^import .*;\n/gm,'').replace('await authPersistenceReady;','');
+    w.eval(source+'\nwindow.examples=s=>{state=s;render();return {firstCall,presets}}');
+    const {firstCall,presets}=w.examples(snapshot);
+    const routes=Array.from(w.document.querySelectorAll('#run-form select option'),o=>o.value);
+    const first=SCOPES.map(scope=>{
+      // Extract only the known request fields. Never execute a shell command.
+      const command=firstCall('placeholder',[scope]);
+      const route=command.match(/developerGateway(\/v1\/[^']+)'/)[1];
+      const body=command.match(/ -d '(.*)'/);
+      return {scope,route,body:body?JSON.parse(body[1]):undefined};
+    });
+    return {first,presets:routes.map(route=>[route,JSON.parse(JSON.stringify(presets[route]))])};
+  } finally {dom.window.close();}
+}
 const projectId = 'demo-fynx-workspace';
 for (const variable of ['FIRESTORE_EMULATOR_HOST', 'FIREBASE_AUTH_EMULATOR_HOST']) {
   assert.match(process.env[variable] || '', /^127\.0\.0\.1:\d+$/, 'Use loopback emulators only');
@@ -57,6 +83,26 @@ async function verify() {
     console.log('Gateway operations',successes,'of',count,'metered',snapshot.usage.calls);
     assert.deepEqual(errors,[]);
     assert.equal(snapshot.usage.calls,count);
+    const {first,presets}=workspaceExamples(snapshot);
+    assert.deepEqual(presets.map(([route])=>'/v1/'+route).sort(),
+      Object.keys(spec.paths).filter(p=>!p.includes('/propfirm/')).sort());
+    for(const [route,body] of presets){
+      const [product,operation]=route.split('/');
+      const output=await api[product](operation,body);
+      assert.equal(output.status,200,route);
+      await pause(145);
+    }
+    for(const {scope,route,body} of first){
+      const scoped=await workspace('createKey',{label:'First call',scopes:[scope]});
+      try{
+        const client=new Fynx(scoped.key,{baseUrl:api.baseUrl,maxRetries:0});
+        const output=await client.request(body?'POST':'GET',route.replace('ACCOUNT_ID',account),body);
+        assert.equal(output.status,200,scope);
+      }finally{await workspace('revokeKey',{id:scoped.id});}
+      await pause(145);
+    }
+    assert.equal((await workspace('bootstrap')).usage.calls,count+first.length+presets.length);
+    console.log('Playground presets',presets.length,'and single-scope first calls',first.length,'passed.');
   } finally {
     await workspace('revokeKey',{id});
   }

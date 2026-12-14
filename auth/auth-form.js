@@ -52,7 +52,7 @@
     'auth/operation-not-allowed': 'This sign-in method is currently unavailable. Please use email or another method.',
     'auth/unauthorized-domain': 'This sign-in method is currently unavailable on this address. Please use email.',
     'auth/internal-error': 'Sign-in hit a temporary problem. Please try again, or use email and password.',
-    'auth/web-storage-unsupported': 'This browser is blocking the storage sign-in needs. Allow site data for fynxfinanceworld.com, or use email and password.',
+    'auth/web-storage-unsupported': 'Allow site data for FYNX to keep your session, then try again.',
     'auth/operation-not-supported-in-this-environment': 'This sign-in method doesn’t work in this browser window. Open the full sign-in page and try again.',
     'auth/missing-password': 'Enter your password.',
     'auth/user-token-expired': 'Your session expired. Please sign in again.',
@@ -74,7 +74,7 @@
       import('../assets/js/account-security.js?v=20261206-clean-urls-1')
     ]).then(async ([config, api, mfa, routes, security]) => {
       await config.authPersistenceReady;
-      return { auth: config.auth, api, withMfa: mfa.withMfa, safeReturnTo: routes.safeReturnTo, security };
+      return { auth: config.auth, prepareSignIn: config.prepareSignIn, api, withMfa: mfa.withMfa, safeReturnTo: routes.safeReturnTo, security };
     }), deadline]).finally(() => clearTimeout(timer)).catch(error => { sdkPromise = null; throw error; });
     }
     return sdkPromise;
@@ -99,6 +99,7 @@
       const sdk = await loadSdk();
       const wait = reset ? 0 : sdk.security?.lockedSeconds?.() || 0;
       if (wait) { report(`Too many failed attempts on this device. Try again in ${wait} seconds, or reset your password.`); return; }
+      if (!reset) await sdk.prepareSignIn?.();
       await operation(sdk);
     } catch (error) {
       window.FynxMonitor?.report('auth', reset ? 'auth-reset' : signup ? 'auth-signup' : 'auth-login', error);

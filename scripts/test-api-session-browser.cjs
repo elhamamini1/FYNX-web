@@ -54,6 +54,7 @@ async function check(engine, constrained = false) {
       // fit, but the larger Firebase session record cannot be written.
       await page.addInitScript(() => {
         const original=Storage.prototype.setItem;
+        // Start near capacity instead of claiming a zero quota at boot.
         Object.defineProperty(window, 'indexedDB', {value:undefined});
         Storage.prototype.setItem=function(key,value) {
           if (this===window.localStorage && String(value).length>150 && !String(key).startsWith('fixture-')) {
@@ -112,9 +113,26 @@ async function check(engine, constrained = false) {
       assert.equal(quotaReached, true);
     }
     await page.goto(base.origin + '/auth/login?returnTo=%2Fapi%2Fworkspace%23keys');
+    if(constrained){
+      await page.evaluate(()=>{
+        const set=Storage.prototype.setItem;
+        Storage.prototype.setItem=function(key,value){
+          if(this===window.sessionStorage&&String(value).length>150&&window.blockSession){
+            throw new DOMException('No room','QuotaExceededError');
+          }
+          return set.call(this,key,value);
+        };
+        window.blockSession=true;
+      });
+    }
     await page.fill('input[name=email]', user.email);
     await page.fill('input[name=password]', 'Local-testing@620');
     await page.click('#emailLoginForm [type=submit]');
+    if(constrained){
+      await page.locator('#authStatus').filter({hasText:'Allow site data'}).waitFor({timeout:8000});
+      await page.evaluate(()=>{window.blockSession=false;});
+      await page.click('#emailLoginForm [type=submit]');
+    }
     await page.locator('#key-form').waitFor({timeout:8000}).catch(async error=>{
       throw Error(await page.locator('#authStatus').textContent({timeout:1500}).catch(()=>error.message));
     });

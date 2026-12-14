@@ -2,7 +2,7 @@
 if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.location.href);}catch(e){}throw new Error('FYNX workspace cannot run inside a frame.');}
 import {emailProblem,passwordProblem,lockedSeconds,clearFailedSignIns,noteFailedSignIn,sendVerification} from '/assets/js/account-security.js?v=20261206-clean-urls-1';
 import {withMfa} from '/assets/js/mfa.js?v=20261206-clean-urls-1';
-import {app,auth,authPersistenceReady} from '/auth/firebase.js?v=20261206-clean-urls-1';
+import {app,auth,authPersistenceReady,prepareSignIn} from '/auth/firebase.js?v=20261206-clean-urls-1';
 import {onAuthStateChanged,GoogleAuthProvider,OAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,updateProfile,signOut,reload} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
 import {getFunctions,httpsCallable} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js';
 const $=s=>document.querySelector(s),escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -65,6 +65,10 @@ const presets={
  'risk/margin':{instrument_type:'forex',symbol:'EURUSD',account_currency:'USD',contract_size:'100000',quote_to_account_rate:'1',lot_size:'1',entry_price:'1.0850',leverage:'30'},
  'risk/break-even':{instrument_type:'forex',symbol:'EURUSD',account_currency:'USD',contract_size:'100000',quote_to_account_rate:'1',pip_size:'0.0001',entry_price:'1.0850',direction:'long',entry_basis:'spread_excluded',spread_pips:'1.2',round_trip_commission_per_lot:'7'},
  'risk/atr-stop':{entry_price:'1.0850',atr_value:'0.0045',multiplier:'2',direction:'long'},
+ 'indicators/sma':{values:[1,2,3,4,5],period:3},
+ 'indicators/ema':{values:['1','2','3','4','5','6'],period:3},
+ 'indicators/stochastic':{candles:[{high:10,low:8,close:9},{high:11,low:9,close:11},{high:12,low:10,close:10}],k_period:2,d_period:2},
+ 'indicators/vwap':{candles:[{high:11,low:9,close:10,volume:100},{high:13,low:11,close:12,volume:300}]},
  'indicators/rsi':{values:['1.0812','1.0820','1.0835','1.0829','1.0861','1.0858','1.0874','1.0869','1.0881','1.0877','1.0890','1.0902','1.0895','1.0910','1.0921','1.0915'],period:14,decimals:2},
  'indicators/macd':{values:['100','101.2','100.8','102.5','103.1','102.4','104','105.2','104.8','106','107.1','106.5','108','109.2','108.7','110','111.4','110.9','112','113.1','112.6','114','115.2','114.8','116','117.3','116.9','118','119.1','118.6','120','121.2','120.8','122','123.1'],fast_period:12,slow_period:26,signal_period:9,decimals:4},
  'indicators/bollinger':{values:['2','4','4','4','5','5','7','9'],period:8,std_dev:'2'},
@@ -148,6 +152,10 @@ function render(){
  collection('Trading hours',[['status','Exchange status'],['sessions','Forex sessions'],['holidays','Holidays'],['exchanges','Exchanges']].filter(([key])=>presets['markets/'+key]));
  collection('Reference rates and company data',Object.entries(recordTypes));
  collection('U.S. Treasury',[['treasury','Auction yields','auctions'],['treasury','Reporting FX rates','fx'],['treasury','Interest rates','rates'],['treasury','Federal debt','debt']]);
+ if(!state.referenceRoutes?.length||!state.treasury){
+  const waiting=[...(!state.referenceRoutes?.length?['ECB and SEC']:[]),...(!state.treasury?['Treasury']:[])];
+  list.insertAdjacentHTML('beforeend','<section class="public-records"><div class="ws-caption">Preview</div><h2>'+waiting.join(' · ')+' datasets</h2><p>Requests will appear here when these sources are enabled for this workspace.</p><a href="/finance-api">Review the integration examples →</a></section>');
+ }
  list.insertAdjacentHTML('afterend','<p><a href="/api/markets#reference">Reference data coverage and availability ↗</a></p><p><a href="/api/docs#external-sdk">Optional third-party market feeds ↗</a></p>');
  }else if(page==='keys'){
  panel.innerHTML+='<p>Keys are scoped to this environment. Secrets are displayed only once. Rotation immediately revokes the old key.</p><form id="key-form">'+field('label','Key label','My integration')+'<fieldset class="scopes"><legend>Products this key can call</legend>'+availableScopes().map(([v,t])=>`<label><input type="checkbox" name="scope" value="${v}" checked> ${t} <code>${v}</code></label>`).join('')+'<p class="help">Grant only what the integration needs. Scopes cannot be changed later; create a new key instead. Rotation keeps the same scopes.</p></fieldset><button class="button primary">Create API key</button></form>'+(state.keys.length?table(['Label','Key prefix','Scopes','Created','Status','Actions'],state.keys.map(k=>[escape(k.label),'<code>'+escape(k.prefix)+'</code>',scopeLabel(k),escape(date(k.createdAt)),k.revokedAt?'Revoked':'Active',k.revokedAt?'—':`<button data-rotate="${escape(k.id)}">Rotate</button> <button data-revoke="${escape(k.id)}">Revoke</button>`])):empty('No keys in this environment. Create one after verifying your email.'));
@@ -549,7 +557,17 @@ async function copyText(text,label){
  try{await navigator.clipboard.writeText(text);status.textContent=label+' copied.';}
  catch(e){status.textContent='Copy is blocked here. Select the text and copy it manually.';}
 }
-function showKey(key,scopes){$('#new-key').value=key;$('#first-call').textContent=firstCall(key,scopes);$('#copy-key-status').textContent='';$('#key-dialog').showModal();}
+function showKey(key,scopes){
+ const command=firstCall(key,scopes);
+ $('#new-key').value=key;
+ $('#first-call').textContent=command;
+ $('#first-call-label').textContent=command.includes('ACCOUNT_ID')?
+  'Replace ACCOUNT_ID with an account from Accounts & events in this environment.':
+  command.includes('/propfirm/rule-sets')?'Running this command creates a sample rule set in this environment.':
+  'This command contains your key. Run it only in a private terminal.';
+ $('#copy-key-status').textContent='';
+ $('#key-dialog').showModal();
+}
 $('#copy-key').onclick=()=>copyText($('#new-key').value,'Key');
 $('#copy-first-call').onclick=()=>copyText($('#first-call').textContent,'Command');
 $('#close-key').onclick=()=>$('#key-dialog').close();$('#key-dialog').addEventListener('close',()=>{$('#new-key').value='';$('#first-call').textContent='';$('#copy-key-status').textContent='';});
@@ -620,6 +638,7 @@ async function authenticate(action){
  authMessage(mode==='reset'?'Requesting reset link…':'Connecting…');
  try{
   if(mode!=='reset'&&lockedSeconds())throw Error('Too many attempts. Wait '+lockedSeconds()+' seconds or reset your password.');
+  if(mode!=='reset')await prepareSignIn();
   await action();
   if(mode!=='reset')clearFailedSignIns();
  }catch(e){
