@@ -94,10 +94,11 @@ test('weather and sports reject invalid parameters before any upstream request',
 const weatherSource=readFileSync(require.resolve('../assets/js/world-weather.js'),'utf8');
 const weatherAt=Date.parse('2026-12-13T12:30:00Z');
 const weatherHour=(offset,wind=2)=>({time:new Date(weatherAt+offset*60000).toISOString(),temp:12,wind,humidity:60,rain:5,icon:'cloudy'});
-async function weatherFixture(initial,check,alertFeed=[],cityFetch){
+async function weatherFixture(initial,check,alertFeed=[],cityFetch,savedState){
   const dom=new JSDOM('<main data-world-feature="weather"></main>',{url:'https://www.fynxfinanceworld.com/weather',runScripts:'outside-only'});
   const w=dom.window, requests=[];
   let forecast=initial;
+  if(savedState!==undefined)w.localStorage.setItem('fynx-weather-v1',JSON.stringify(savedState));
   w.Date.now=()=>weatherAt;
   w.fetch=cityFetch||(()=>new Promise(()=>{})); // External map scripts do not execute in this fixture.
   w.FynxCoverage={load:async (params,force)=>{
@@ -220,4 +221,38 @@ test('weather city search exits loading on failure and preserves usable rows in 
       else assert.match(doc.querySelector('.wx-info').textContent,/Current forecast/);
     },[],()=>pending);
   }
+});
+
+test('weather restores only valid saved cities and keeps stored preferences unchanged on load',async()=>{
+  const paris=['Paris','','FR','11',48.85341,2.3488,'Europe/Paris',['paris']];
+  const london=['London','','GB','ENG',51.5072,-0.1276,'Europe/London'];
+  const invalid=[
+    ['Broken','','US','NY',40,-74,'Invalid/Zone'],
+    ['Broken','','US','NY',91,-74,'America/New_York'],
+    ['Broken','','US','NY',40,181,'America/New_York'],
+    ['Broken','','US','NY',40,-74],
+    ['','','US','NY',40,-74,'America/New_York'],
+    ['Broken',null,'US','NY',40,-74,'America/New_York']
+  ];
+  for(const broken of invalid){
+    const state={unit:'F',favorites:[broken,paris,london]};
+    await weatherFixture({hours:[weatherHour(30)]},async(doc,requests,setForecast,settle)=>{
+      assert.equal(doc.querySelector('.wx-info h2').textContent,'Paris, FR');
+      assert.equal(doc.querySelector('.wx-temp').textContent.trim(),'☁️ 54°F');
+      const saved=Array.from(doc.querySelectorAll('.wx-saved button'));
+      assert.deepEqual(saved.map(b=>b.textContent),['Paris, FR','London, GB']);
+      assert.equal(doc.defaultView.localStorage.getItem('fynx-weather-v1'),JSON.stringify(state));
+      saved[1].click();await settle();
+      assert.equal(doc.querySelector('.wx-info h2').textContent,'London, GB');
+      assert.deepEqual(requests,[false,false]);
+    },[],undefined,state);
+  }
+  const state={unit:'F',favorites:invalid};
+  await weatherFixture({hours:[weatherHour(30)]},async(doc,requests)=>{
+    assert.equal(doc.querySelector('.wx-info h2').textContent,'New York City, NY, US');
+    assert.equal(doc.querySelector('.wx-temp').textContent.trim(),'☁️ 54°F');
+    assert.equal(doc.querySelectorAll('.wx-saved button').length,0);
+    assert.equal(doc.defaultView.localStorage.getItem('fynx-weather-v1'),JSON.stringify(state));
+    assert.deepEqual(requests,[false]);
+  },[],undefined,state);
 });
