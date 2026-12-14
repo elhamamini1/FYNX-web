@@ -9,12 +9,13 @@ function record(slug, publishedAt='2026-12-10T08:00:00Z') {
   return {id:slug,slug,articleIds:['source-'+slug],headline:'Markets & rates: a sourced data brief',summary:'An attributed market data brief with dated observations.',whyData:'Context only.',sources:[{publisher:'Example News',title:'A source report',url:'https://example.org/'+slug,publishedAt}],stats:[],companies:[],themes:[],facts:[],dataPoints:[],macro:[],catalysts:[],related:[],excerpt:null,narrative:null,method:'data',publishedAt,updatedAt:publishedAt,analyzedAt:publishedAt};
 }
 const context = {assets:'',bySlug:new Map(),now};
-test('byline dates, author and safe source links agree with article structured data', () => {
+test('byline dates, author and source credits agree with article structured data', () => {
   const r=record('source-test'),html=R.articlePage(r,context);
   assert.match(html,/By <a href="\/intelligence\/method#authorship">FYNX Intelligence<\/a>/);
   assert.ok(html.includes('Published <time datetime="'+r.publishedAt+'"'));
   assert.ok(html.includes('"datePublished":"'+r.publishedAt+'"'));
-  assert.ok(html.includes('href="https://example.org/source-test" target="_blank" rel="noopener noreferrer"'));
+  assert.ok(html.includes('"isBasedOn":["https://example.org/source-test"]'));
+  assert.ok(!html.includes('href="https://example.org/source-test"'));
   assert.ok(html.includes('"articleSection":"Data brief"'));
   const bad={...r,sources:[{...r.sources[0],url:'javascript:alert(1)'}]};
   assert.doesNotMatch(R.articlePage(bad,context),/href="javascript:/);

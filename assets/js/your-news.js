@@ -71,7 +71,7 @@
     if(!opened.length)host.append(node('p','Open a story on the web or iPhone to build your reading history here.','your-news-empty-note'));
     for(const item of opened){
       const entry=node('article',undefined,'your-news-history-item'),link=node('a',item.title);link.href=item.readerUrl.startsWith('/')?item.readerUrl:'/news/article?url='+encodeURIComponent(item.readerUrl);
-      const label=node('p',item.source+' · Opened '+time(item.openedAt));
+      const label=node('p','Opened '+time(item.openedAt));
       if(!current(item))label.append(node('span','Past coverage','your-news-past'));
       entry.append(link,label);host.append(entry);
     }
@@ -79,7 +79,7 @@
   }
   function story(item,index) {
     const article=node('article',undefined,'your-news-story'+(index===0?' your-news-story-lead':''));
-    const meta=node('div',undefined,'your-news-story-meta');meta.append(node('span',item.desks.map(id=>desk(id)?.label).filter(Boolean).join(' / ')||'Reporting'),node('span',item.source));
+    const meta=node('div',undefined,'your-news-story-meta');meta.append(node('span',item.desks.map(id=>desk(id)?.label).filter(Boolean).join(' / ')||'Reporting'));
     const published=node('time',time(item.publishedAt));published.dateTime=item.publishedAt;meta.append(published);
     if(preferences.isRead(item))meta.append(node('span','Opened','your-news-read-label'));
     const heading=node(index===0?'h2':'h3'),link=node('a',item.title);link.href=item.readerUrl;heading.append(link);
@@ -92,7 +92,6 @@
     article.append(meta,heading);
     const summary=item.reader?.summary;
     if(typeof summary==='string'&&summary.trim()&&item.reader.coverageLevel!=='headline-only')article.append(node('p',summary.slice(0,500),'your-news-summary'));
-    else article.append(node('p','Open the FYNX brief for available reporting, context and the original source.','your-news-summary'));
     const more=node('a','Read brief →','your-news-read');more.href=item.readerUrl;article.append(more);return article;
   }
   function status() {

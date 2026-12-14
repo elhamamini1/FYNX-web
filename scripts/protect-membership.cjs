@@ -10,7 +10,7 @@ function seal(scope,text,key=publicKey){
  const wrapped=publicEncrypt({key,oaepHash:'sha256',oaepLabel:Buffer.from('fynx-web-v1/'+scope)},bytes);
  return {wrapped:wrapped.toString('base64'),payload:payload.toString('base64')};
 }
-const scripts='<link rel="stylesheet" href="/assets/css/membership.css?v=20261213-1"><script defer src="/assets/js/fynx-plan.js?v=20261213-member-1"></script><script defer src="/assets/js/membership.js?v=20261213-1"></script>';
+const scripts='<link rel="stylesheet" href="/assets/css/membership.css?v=20261213-reader-2"><script defer src="/assets/js/fynx-plan.js?v=20261213-member-1"></script><script defer src="/assets/js/membership.js?v=20261213-reader-2"></script>';
 function addScripts(html){
  return html.includes('src="/assets/js/membership.js')?html:html.replace('</head>',scripts+'</head>');
 }

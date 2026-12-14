@@ -491,7 +491,7 @@
 <div class="shell" id="tapDismiss">
       <h1 class="title">Stock Symbol and Market News Search</h1>
       <div class="subtitle">
-        Search by symbol or keyword (e.g. <b>XAUUSD</b>, <b>EURUSD</b>, <b>BTCUSD</b>). Read reporting published within the last 24 hours in a FYNX brief, with the original source available at the end. Results refresh every 15 minutes while this page is open.
+        Search by symbol or keyword (e.g. <b>XAUUSD</b>, <b>EURUSD</b>, <b>BTCUSD</b>). Read reporting published within the last 24 hours in a FYNX brief, with reporting credits and related coverage. Results refresh every 15 minutes while this page is open.
       </div>
 
       <div class="searchCard">
@@ -648,14 +648,6 @@
       return d.toLocaleString(undefined, { dateStyle:"medium", timeStyle:"short" });
     }
 
-    function domainFromUrl(url){
-      try {
-        return new URL(url).host.replace(/^www\./, "");
-      } catch {
-        return "";
-      }
-    }
-
     function readerHref(item){
       const candidate = window.FYNXNewsReaderData?.href(item) || item.readerUrl;
       try {
@@ -689,14 +681,12 @@
       a.className = "newsCard";
       a.setAttribute("data-article-id", item.articleId);
       a.href = readerHref(item);
-      const source = item.source || domainFromUrl(item.link);
       a.innerHTML = `
         <div class="iconBubble" aria-hidden="true"><i class="fa-solid fa-newspaper"></i></div>
         <div class="newsBody">
           <div class="newsTitle">${escapeHtml(item.title)}</div>
           <div class="meta">
-            <span>${escapeHtml(source)}</span>
-            <time datetime="${escapeHtml(item.pubDate)}">• ${escapeHtml(formatDate(item.pubDate))}</time>
+            <time datetime="${escapeHtml(item.pubDate)}">${escapeHtml(formatDate(item.pubDate))}</time>
             <span>• Read FYNX brief</span>
           </div>
         </div>

@@ -97,7 +97,7 @@
   function story(item, kind) {
     const article = node('article', 'newsroom-story newsroom-story-' + kind);
     article.dataset.articleId = item.articleId || item.id || '';
-    const source = node('p', 'newsroom-story-source', item.source);
+    const source = node('p', 'newsroom-story-source', item.kind === 'official-release' ? 'Official release' : config.title || 'News');
     if (kind === 'lead') source.prepend(node('span', 'newsroom-lead-label', 'LATEST LEAD'), document.createTextNode(' '));
     const title = node(kind === 'lead' ? 'h2' : 'h3');
     const link = node('a', '', item.title);
@@ -108,13 +108,12 @@
     const meta = node('div', 'newsroom-story-meta');
     const published = node('time', '', date(item.publishedAt)); published.dateTime = item.publishedAt;
     meta.append(published);
-    if (item.via) meta.append(node('span', '', 'Via ' + plain(item.via, 100)));
     if (item.status === 'cached' || item.stale === true) meta.append(node('span', 'newsroom-saved-label', 'Saved coverage'));
     const photo = imageFor(item,kind==='lead') || (kind==='lead' ? contextFigure(item) : null)
       || window.FYNXNewsroomMedia?.canonicalFigure?.(item,{className:'newsroom-story-image',loading:kind==='lead'?'eager':'lazy'});
     if (photo) article.append(photo);
     article.append(source, title, meta);
-    if (kind === 'lead') article.append(node('p', 'newsroom-story-access', item.desk ? 'See the source and related reporting.' : 'Read the FYNX brief: key facts, context and the original source.'));
+    if (kind === 'lead') article.append(node('p', 'newsroom-story-access', 'Read the brief and explore related coverage on FYNX.'));
     return article;
   }
   function message(title, detail) {
@@ -122,7 +121,7 @@
     const image = contextFigure();
     if (image) box.append(image);
     box.append(node('p', 'newsroom-kicker', config.title.toUpperCase() + ' / ' + editionInfo(activeEdition).label.toUpperCase()), node('h2', '', title), node('p', '', detail));
-    const sources = node('a', '', 'Explore the primary sources →');
+    const sources = node('a', '', 'Search related coverage →');
     sources.href = '#newsroom-sources'; if(!config.section) box.append(sources);
     return box;
   }

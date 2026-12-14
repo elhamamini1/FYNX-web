@@ -21,28 +21,45 @@
   }
   function wall(host,s,terminal=false,error=false,headlineOnly=false){
     const box=node('section',null,'member-wall');
-    const issue=error||s?.signedIn&&!s.verified;
     const verify=s?.verificationRequired;
+    const issue=error||s?.signedIn&&!s.verified&&!verify;
     box.setAttribute('aria-label','Membership access');
-    box.append(node('strong',terminal?'FYNX TERMINAL':'FYNX MEMBERSHIP','member-label'));
-    const title=issue?'We couldn’t verify your access':verify?'Confirm your email':terminal?'Open the Terminal with Plus':'Keep reading with FYNX';
-    box.append(node('h2',title));
-    const message=issue?'Your membership has not changed. Reload to try again.':verify?'Verify the address on your FYNX account to continue.':terminal?'Plus includes the Markets desk. Professional adds every desk, strategy testing and the AI labs.':headlineOnly?'This source shared a headline only. Membership adds FYNX market comparisons and full Intelligence briefs. The publisher controls the original report.':'Read FYNX briefs, compare market moves and explore upcoming events. Publisher subscriptions are separate.';
+    const label=terminal?'Terminal access':headlineOnly?'FYNX research':'FYNX Intelligence';
+    box.append(node('strong',label,'member-label'));
+    const title=issue?'We couldn’t verify your access':verify?'Confirm your email':terminal?'Choose your Terminal':'Go deeper with FYNX';
+    box.append(node(terminal?'h1':'h2',title));
+    const message=issue?'Your membership has not changed. Reload to try again.':verify?'Verify the address on your FYNX account to continue.':terminal?'Track markets with Plus or open every desk with Professional.':headlineOnly?'Only the headline is available for this story. Membership adds related FYNX coverage and market comparisons.':'Read the full FYNX brief and explore the data behind the story.';
     box.append(node('p',message,'member-lead'));
     if(issue||verify){
       box.append(link(issue?'Try again':'Verify email',issue?location.href:'/auth/verify?returnTo='+route(),'member-next'));
     }else{
-      const grid=node('div',null,'member-offers');
-      const offers=terminal?[['plus','Markets desk','$9.99 / month'],['pro','Full Terminal','$20.99 / month']]:[['starter','Essential','$2.99 / week'],['plus','Plus with Terminal Markets','$9.99 / month']];
-      for(const [tier,name,price] of offers){
-        const option=link('','/pro?plan='+tier+'#plans','member-option');
-        option.append(node('small',name),node('b',price),node('span',s?.tier==='starter'?'Compare plans →':'View plan →'));
-        option.addEventListener('click',()=>{
-          try{sessionStorage.setItem('fynx.plan.return',JSON.stringify({path:location.pathname+location.search+location.hash,at:Date.now()}));}catch{}
-        });
+      const grid=node('div',null,'member-offers'),next=link('','#','member-next');
+      grid.setAttribute('role','radiogroup');
+      grid.setAttribute('aria-label','Choose a subscription');
+      const plus=['plus','Plus',P?.PRICES?.plus||'$9.99','month',terminal?'Markets desk with watchlists and interactive charts':'Essential reading plus Terminal Markets'];
+      const offers=terminal?[plus,['pro','Professional',P?.PRICES?.pro||'$20.99','month','All desks, strategy testing, risk models and AI labs']]:
+        [['starter','Essential',P?.PRICES?.starter||'$2.99','week','News briefs, Intelligence and market comparisons'],plus];
+      // A deep link to a full Terminal tool should recommend the plan that opens it.
+      const selected=terminal&&location.hash.length>1?1:0;
+      offers.forEach(([tier,name,price,period,detail],index)=>{
+        const option=node('label',null,'member-option'),radio=node('input');
+        radio.type='radio';radio.name='fynx-offer';radio.value=tier;
+        const select=()=>{
+          next.href='/pro?plan='+tier+'#plans';
+          next.textContent='Continue with '+name;
+        };
+        radio.addEventListener('change',select);
+        if(selected===index){radio.checked=true;select();}
+        const plan=node('span',name,'member-name');plan.prepend(radio);
+        const cost=node('b',price);
+        cost.append(node('small',' / '+period));
+        option.append(plan,cost,node('span',detail,'member-detail'));
         grid.append(option);
-      }
-      box.append(grid,node('p','USD · Renews at the displayed rate until canceled in Manage subscription.','member-note'));
+      });
+      next.addEventListener('click',()=>{
+        try{sessionStorage.setItem('fynx.plan.return',JSON.stringify({path:location.pathname+location.search+location.hash,at:Date.now()}));}catch{}
+      });
+      box.append(grid,next,node('p','USD · Renews at the selected rate until you cancel in Manage subscription.','member-note'));
     }
     const actions=node('div',null,'member-actions');
     if(!s?.signedIn)actions.append(link('Sign in','/auth/login?returnTo='+route()),link('Create free account','/auth/signup?returnTo='+route()));
@@ -57,21 +74,98 @@
     P?.onChange(s=>{msg.hidden=!!s.access?.reading;});
     P?.ready();
   }
-  function perspective(data){
-    const section=node('section',null,'member-context');
-    if(data.links?.length){
-      section.append(node('h2','Related Intelligence'));
-      for(const row of data.links)section.append(link(row.title+' →','/intelligence/'+row.slug+'/'));
+  // Compare only published discovery metadata. A related headline must
+  // never supply facts, a photograph or the summary for the current report.
+  const recent=(at,age,now)=>Number.isFinite(at)&&at<=now+300000&&now-at<=age;
+  const slugOK=slug=>typeof slug==='string'&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)&&slug.length<=250;
+  const normalize=s=>String(s||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  function matchResearch(index,article,now=Date.now()){
+    const title=normalize(article.title),phrase=' '+title+' ',symbols=new Set(),links=[],exact=[];
+    const ignored=new Set('shares stocks stock price after before under amid about could would while their today latest first market markets report world higher lower these those what where which against gains falls ahead news'.split(' '));
+    const words=new Set(title.split(' ').filter(w=>w.length>=4&&!ignored.has(w)));
+    const ambiguous=new Set(['apple','meta','target','shell','block','visa','gap','ford','next','uber','coin','zoom']);
+    const day=86400000;
+    const rows=index.stories.filter(row=>slugOK(row?.slug)&&typeof row.title==='string'&&recent(row.at,14*day,now));
+    for(const row of rows){
+      const headline=normalize(row.title);
+      const same=row.hashes?.includes(article.id)||row.ids?.includes(article.id)||
+        (row.ids?.includes(article.id.slice(0,16))&&headline===title);
+      if(same){exact.push(row);continue;}
+      const overlap=[...new Set(headline.split(' '))].filter(w=>words.has(w)).length;
+      let named=false;
+      for(const [company,ticker] of row.companies||[]){
+        const name=normalize(company);
+        if(typeof ticker!=='string'||!/^[A-Z][A-Z0-9.-]{1,9}$/.test(ticker)||name.length<4||ambiguous.has(name)||!phrase.includes(' '+name+' '))continue;
+        symbols.add(ticker);
+        if((' '+headline+' ').includes(' '+name+' '))named=true;
+      }
+      if(headline!==title&&(named||overlap>=2))links.push({...row,score:overlap+(named?3:0)});
     }
-    if(data.markets?.length){
-      section.append(node('h2','Market moves in context'),node('p','Largest daily moves in the FYNX snapshot, alongside one-month changes. These observations are independent of the story.'));
-      const fmt=n=>(n>0?'+':'')+n.toFixed(2)+'%';
-      for(const q of data.markets){
-        const row=node('div',null,'member-market');
-        row.append(node('b',q.name),node('span',fmt(q.day)+' day'),node('span',fmt(q.month)+' month'),node('small',q.source+' · '+new Date(q.time).toLocaleString()));section.append(row);
+    if(exact.length===1){
+      links.push({...exact[0],score:1000});
+      for(const sym of exact[0].markets||[])symbols.add(sym);
+    }
+    // Named benchmarks are comparison points, independent of the report.
+    for(const [pattern,benchmarks] of [
+      [/\b(?:asia|asian) (?:stocks|shares|markets|equities)\b/,['^N225','^HSI','^KS11']],
+      [/\b(?:central banks?|treasury yields?|federal reserve|fomc)\b/,['^TNX','DX-Y.NYB']],
+      [/\b(?:oil|crude|brent|opec)\b/,['BZ=F','CL=F']],
+      [/\b(?:bitcoin|btc)\b/,['BTC-USD']],[/\b(?:ethereum|ether)\b/,['ETH-USD']],
+      [/\b(?:gold prices?|gold futures?)\b/,['GC=F']],
+      [/\b(?:wall street|s p 500|us stocks)\b/,['^GSPC','^IXIC']]
+    ])if(pattern.test(title))benchmarks.forEach(s=>symbols.add(s));
+    const quotes=new Map(index.quotes.filter(q=>symbols.has(q.symbol)&&q.source&&q.name&&
+      recent(q.time,q.crypto?3600000:4*day,now)&&Number.isFinite(q.price)&&q.price>0&&
+      Number.isFinite(q.day)&&['%','bp'].includes(q.unit)).map(q=>[q.symbol,q]));
+    return {links,markets:[...symbols].map(s=>quotes.get(s)).filter(Boolean).slice(0,5)};
+  }
+  let cached;
+  async function research(article){
+    if(!cached||Date.now()-cached.at>300000){
+      const response=await fetch('/assets/data/reader-discovery.json',{credentials:'omit',signal:AbortSignal.timeout(4000)});
+      if(!response.ok)throw Error();
+      cached={at:Date.now(),data:await response.json()};
+    }
+    return matchResearch(cached.data,article);
+  }
+  function perspective(data,index,article){
+    const area=node('section',null,'member-context'),seen=new Set();
+    const date=t=>new Date(t).toLocaleString([],{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+    const links=[...(index?.links||[]),...(data.links||[])].filter(r=>slugOK(r?.slug)&&r.title&&recent(r.at,14*86400000,Date.now()))
+      .sort((a,b)=>b.score-a.score||b.at-a.at).filter(r=>!seen.has(r.slug)&&seen.add(r.slug)).slice(0,4);
+    const relevant=index?.markets?.length;
+    const markets=relevant?index.markets:(data.markets||[]).filter(q=>recent(q.time,5*86400000,Date.now())&&Number.isFinite(q.day)&&Number.isFinite(q.month)&&q.name&&q.source);
+    if(markets.length){
+      area.append(node('h3',relevant?'Markets in focus':'Across markets'));
+      if(relevant&&article.coverageLevel==='headline-only'){
+        // Describe observed returns only. No generated claim about the event.
+        const observed=markets[0];
+        const move=n=>n===0?'was unchanged':(n>0?'rose ':'fell ')+Math.abs(n).toFixed(2)+(observed.unit==='bp'?' basis points':'%');
+        const month=Number.isFinite(observed.month)?' and '+move(observed.month)+' over one month':'';
+        const stamp=new Date(observed.time).toLocaleDateString([],{month:'long',day:'numeric',year:'numeric'});
+        area.append(node('p',observed.name+' '+move(observed.day)+' over one session'+month+' through '+stamp+'.','member-observation'));
+      }
+      area.append(node('p',relevant?'These figures come from separate market snapshots. Changes can precede the story.':'The largest daily moves in the wider FYNX snapshot, shown separately from this story.'));
+      const fmt=(n,unit)=>Number.isFinite(n)?(n>0?'+':'')+n.toFixed(2)+(unit==='bp'?' bp':'%'):'—';
+      const head=node('div',null,'member-market member-columns');
+      for(const column of ['Market','1 day','1 month'])head.append(node('span',column));
+      area.append(head);
+      for(const q of markets){
+        const row=node('div',null,'member-market'),name=node('b',q.name);
+        if(q.priceText)name.append(node('span','  '+q.priceText));
+        const change=n=>node('span',fmt(n,q.unit),n>0?'move-up':n<0?'move-down':'');
+        row.append(name,change(q.day),change(q.month),node('small',q.source+' · '+date(q.time)));area.append(row);
       }
     }
-    return section;
+    if(links.length){
+      area.append(node('h3','Related Intelligence'));
+      for(const row of links){
+        const a=link('','/intelligence/'+row.slug+'/');
+        a.append(node('small',date(row.at)),node('strong',row.title+' →'));
+        area.append(a);
+      }
+    }
+    return area;
   }
   function clearReading(){
     document.querySelectorAll('.rt-listen button:not([hidden])').forEach(b=>{
@@ -90,13 +184,13 @@
     const loaded=document.querySelector('[data-reader-loaded]');
     const controls=document.querySelector('.reader-reading-controls');
     clearReading();
+    document.querySelector('[data-reader-research]')?.replaceChildren();
     if(loaded)loaded.hidden=true;
     if(controls)controls.hidden=true;
     host.replaceChildren(node('p','Checking membership…','member-loading'));
     if(s?.checking)return;
     if(!s?.verified||!s?.access?.reading){
       wall(host,s,false,false,article?.coverageLevel==='headline-only');
-      if(article?.sourceUrl&&/^https:\/\//.test(article.sourceUrl))host.append(link('Visit '+article.source+' ↗',article.sourceUrl,'member-original'));
       return;
     }
     (async()=>{
@@ -111,7 +205,13 @@
         if(job!==run)return;
         full();loaded.hidden=false;
         if(controls)controls.hidden=false;
-        host.replaceChildren(perspective(context));
+        host.replaceChildren();
+        const insights=document.querySelector('[data-reader-research]')||host;
+        const place=index=>{
+          if(job===run&&loaded.isConnected&&!loaded.hidden)insights.replaceChildren(perspective(context,index,article));
+        };
+        place(null);
+        research(article).then(place).catch(()=>{});
       }
     })().catch(()=>{if(job===run)wall(host,s,false,true);});
   }

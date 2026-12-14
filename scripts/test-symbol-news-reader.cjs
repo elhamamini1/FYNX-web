@@ -54,20 +54,20 @@ test('symbol results use the reader endpoint, current publication dates and inte
   assert.equal(destination.searchParams.get('id'), item().articleId);
   assert.equal(destination.searchParams.get('symbol'), 'TSLA');
   assert.equal(card.target, '');
-  assert.match(card.textContent, /Fixture Publisher/);
+  assert.doesNotMatch(card.textContent, /Fixture Publisher/);
   assert.match(card.textContent, /Read FYNX brief/);
-  assert.match(h.q('#statusRight').textContent, /Published within 24 hours.*every 5 minutes/);
+  assert.match(h.q('#statusRight').textContent, /Published within 24 hours.*every 15 minutes/);
   assert.equal(h.remembered[0].length, 1); assert.equal(h.prefetched[0].length, 1);
 });
 
-test('refresh waits five minutes, pauses while hidden and catches up on return', async t => {
+test('refresh waits fifteen minutes, pauses while hidden and catches up on return', async t => {
   const h = harness(t); h.calls[0].resolve(); await tick();
   assert.equal(h.intervals[0].ms, 60000);
-  h.setNow(initialTime + 240000); h.intervals[0].fn(); assert.equal(h.calls.length, 1);
-  h.setNow(initialTime + 300000); h.intervals[0].fn(); assert.equal(h.calls.length, 2);
+  h.setNow(initialTime + 840000); h.intervals[0].fn(); assert.equal(h.calls.length, 1);
+  h.setNow(initialTime + 900000); h.intervals[0].fn(); assert.equal(h.calls.length, 2);
   h.intervals[0].fn(); assert.equal(h.calls.length, 2, 'overlapping automatic requests must not start');
   h.calls[1].resolve(); await tick(); h.setHidden(true);
-  h.setNow(initialTime + 900000); h.intervals[0].fn(); assert.equal(h.calls.length, 2);
+  h.setNow(initialTime + 1800000); h.intervals[0].fn(); assert.equal(h.calls.length, 2);
   h.setHidden(false); h.w.document.dispatchEvent(new h.w.Event('visibilitychange'));
   assert.equal(h.calls.length, 3); h.calls[2].resolve(); await tick();
 });
@@ -87,7 +87,7 @@ test('expired stories disappear even if refresh fails and old checked time is pr
   const h = harness(t);
   h.calls[0].resolve([item({pubDate:new Date(initialTime - 24*3600000 + 120000).toISOString()})]); await tick();
   const checked = h.q('#statusRight').textContent;
-  h.setNow(initialTime + 300000); h.intervals[0].fn();
+  h.setNow(initialTime + 900000); h.intervals[0].fn();
   assert.equal(h.cards().length, 0, 'expiry is applied before a remote result arrives');
   h.calls[1].reject(new Error('Fixture outage')); await tick();
   assert.equal(h.cards().length, 0);
@@ -103,7 +103,7 @@ test('misrouted provider responses do not display and content is safely rendered
   h.search('TSLA'); h.calls[1].resolve([item({title:'<img src=x onerror=alert(1)>', source:"Fixture's <script>"})]); await tick();
   assert.equal(h.q('#list img'), null); assert.equal(h.q('#list script'), null);
   assert.match(h.cards()[0].textContent, /<img src=x onerror=alert\(1\)>/);
-  assert.match(h.cards()[0].textContent, /Fixture's <script>/);
+  assert.doesNotMatch(h.cards()[0].textContent, /Fixture's <script>/);
 });
 
 test('validated internal reader fallback works without helper and local preview uses its proxy', async t => {
@@ -160,7 +160,7 @@ test('selection can change during loading and applies to the new result without 
   await tick();
   assert.equal(h.cards().length,0);
   assert.match(h.q('#statusLeft').textContent,/last 3 hours for AAPL/);
-  h.setNow(initialTime+5*60000);h.intervals[0].fn();
+  h.setNow(initialTime+15*60000);h.intervals[0].fn();
   h.calls[2].reject(new Error('fixture failure'));await tick();
   assert.match(h.q('#statusLeft').textContent,/Could not verify current reporting for AAPL/);
   assert.equal(h.q('#errorBox').style.display,'flex');

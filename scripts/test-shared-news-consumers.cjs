@@ -86,10 +86,10 @@ test('canonical images use the exact shared URL for every card, even repeated ph
   h.doc.body.append(first,second,thumb,absent,absentThumb);h.loaded();
   assert.deepEqual(story(h).map(img=>img.getAttribute('src')),[photo,photo,photo]);
   assert.equal(h.doc.querySelectorAll('img:not([data-context-photo])').length,3);assert.equal(absent.querySelector('img:not([data-context-photo])'),null);
-  assert.equal(absent.querySelector('img'),null);assert.match(absent.textContent,/Context · /);
+  assert.equal(absent.querySelector('img'),null);assert.match(absent.querySelector('[data-context-photo]').title,/Illustrative photo/);
   assert.match(absent.querySelector('[data-context-photo]').style.backgroundImage,/\/assets\/img\/context\//);
   assert.equal(h.requests.length,0);assert.equal(absent.querySelector('.fx-cardimg-wait'),null);
-  assert.equal(absentThumb.querySelector('img'),null);assert(absentThumb.textContent);assert.equal(absentThumb.classList.contains('fx-thumb-wait'),false);
+  assert.equal(absentThumb.querySelector('img'),null);assert(absentThumb.querySelector('[data-context-photo]').title);assert.equal(absentThumb.classList.contains('fx-thumb-wait'),false);
   const lead=api.canonicalFigure(row(1));h.doc.body.append(lead);h.loaded();
   assert(lead.querySelector('.fx-cardimg-figure[data-story-image="publisher"]'));
   assert.equal(h.w.getComputedStyle(lead.querySelector('img')).position,'absolute');
@@ -102,9 +102,9 @@ test('a legacy card without a verified photo uses labeled local context without 
   h.doc.body.append(card,thumb);
   assert.equal(card.querySelector('img'),null);
   assert.equal(thumb.querySelector('img'),null);
-  assert.match(card.querySelector('.fx-cardimg-tile').textContent,/Context · /);
+  assert.match(card.querySelector('.fx-cardimg-tile').title,/Illustrative photo/);
   assert.equal(card.classList.contains('fx-cardimg-wait'),false);
-  assert(thumb.textContent);
+  assert(thumb.querySelector('[data-context-photo]').title);
 });
 
 test('failed canonical image requests only the shared selection and retains local context on failure',async t=>{

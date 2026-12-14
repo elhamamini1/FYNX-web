@@ -12,6 +12,14 @@ for (const file of fs.readdirSync(root, { withFileTypes: true })) {
     fs.copyFileSync(path.join(root, file.name), path.join(out, file.name));
   }
 }
+require('./terminal-preview.cjs')(out);
+require('./reader-discovery.cjs')(out);
+// Keep old bookmarks on the styled FYNX credits page. A directory index also
+// covers static hosting where the edge redirect is not yet installed.
+const oldCredits=path.join(out,'assets/img/context/credits.txt');
+fs.unlinkSync(oldCredits);
+fs.mkdirSync(oldCredits);
+fs.writeFileSync(path.join(oldCredits,'index.html'),'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=/data-sources#photos"><title>Photo credits | FYNX</title></head><body><a href="/data-sources#photos">Photo credits on FYNX</a></body></html>');
 // Split the source-backed fallback so a reader only downloads the selected desk.
 const snapshot = require('./news-seed.json');
 const newsDir = path.join(out, 'assets/world/news');

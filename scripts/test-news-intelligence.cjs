@@ -222,8 +222,8 @@ test('cached coverage stays available on refresh failure with its retrieval date
 
 test('feed failures settle independently and preserve the public source libraries', async t => {
   const h = harness(t, { headlines: () => Promise.reject(new Error('offline')), releases: () => Promise.reject(new Error('offline')) }); await tick();
-  assert.match(h.query('[data-news-status]').textContent, /^Unavailable\. Open the publisher libraries below or try again\./);
-  assert.match(h.query('[data-release-status]').textContent, /^Unavailable\. Official source websites remain available below\./);
+  assert.match(h.query('[data-news-status]').textContent, /^Unavailable\. Explore the newsroom below or try again\./);
+  assert.match(h.query('[data-release-status]').textContent, /^Unavailable\. Other FYNX coverage remains available\./);
   for (const selector of ['[data-news-status]', '[data-release-status]']) {
     assert.doesNotMatch(h.query(selector).textContent, /retrieved|^Updated\b|Updates automatically/);
   }
@@ -237,6 +237,7 @@ test('feed failures settle independently and preserve the public source librarie
 test('media category, publisher and topic filters combine and can recover from an empty result', t => {
   const h = harness(t); h.click('[data-media-category="live"]');
   assert.equal(h.all('.fn-media-card').length, 1); assert.match(h.query('.fn-media-card').textContent, /Bloomberg/);
+  assert.equal(h.query('.fn-media-action').getAttribute('href'),'/video');
   assert.equal(h.query('[data-media-category="live"]').getAttribute('aria-pressed'), 'true');
   h.input('[data-media-publisher]', 'cnbc'); assert.equal(h.all('.fn-media-card').length, 0); assert.match(h.query('[data-media-grid]').textContent, /No libraries match/);
   h.click('[data-media-reset]'); assert.equal(h.all('.fn-media-card').length, 1);
@@ -251,7 +252,7 @@ test('region controls filter institutions and dated releases together, including
   h.click('[data-region="us"]'); assert.equal(h.all('.fn-institution').length, 3); assert.equal(h.all('.fn-release').length, 2); assert.equal(h.all('.fn-release-sources .fn-release-source').length, 2);
   h.click('[data-region="europe"]'); assert.equal(h.all('.fn-institution').length, 2); assert.equal(h.all('.fn-release').length, 1); assert.match(h.query('.fn-release').textContent, /Euro area policy/);
   h.click('[data-region="japan"]'); assert.equal(h.all('.fn-institution').length, 1); assert.match(h.query('.fn-institution').textContent, /Bank of Japan/); assert.equal(h.all('.fn-release').length, 0);
-  assert.match(h.query('[data-release-list]').textContent, /Japan’s official policy calendar/);
+  assert.match(h.query('[data-release-list]').textContent, /Japan’s policy calendar/);
   for (const control of h.all('[data-region="japan"]')) assert.equal(control.getAttribute('aria-pressed'), 'true');
   h.click('[data-region="all"]'); assert.equal(h.all('.fn-institution').length, 6); assert.equal(h.all('.fn-release').length, 3);
 });
@@ -301,7 +302,7 @@ test('a rejected source save is announced without breaking the public reading su
 test('missing data script provides a retry explanation instead of leaving a loading spinner', t => {
   const h = harness(t, { missingData: true });
   assert.match(h.query('[data-news-status]').textContent, /Reload/); assert.equal(h.query('[data-news-stories]').getAttribute('aria-busy'), 'false');
-  assert.match(h.query('[data-news-stories]').textContent, /Explore the original publishers/); assert.equal(h.calls.headlines.length, 0);
+  assert.match(h.query('[data-news-stories]').textContent, /News feed unavailable/); assert.equal(h.calls.headlines.length, 0);
 });
 
 test('both published News entry points contain the same generated experience and required assets', () => {
@@ -410,7 +411,7 @@ test('regional publisher filters and official source links rebuild without retai
   const h=harness(t,{edition:'us',terminal:true,headlines:(_category,settings)=>Promise.resolve(result([story('headline')],{edition:settings.edition})),releases:settings=>Promise.resolve(result([],{edition:settings.edition}))});await tick();
   h.input('[data-media-publisher]','cnbc');assert.match(h.query('.fn-media-card').textContent,/CNBC/);
   h.win.FynxEdition.set('uk');await tick();
-  assert.equal(h.query('[data-media-publisher]').value,'all');assert.doesNotMatch(h.query('[data-media-grid]').textContent,/CNBC/);assert.match(h.query('.fn-media-edition').textContent,/UK edition · Global publisher libraries/);
+  assert.equal(h.query('[data-media-publisher]').value,'all');assert.doesNotMatch(h.query('[data-media-grid]').textContent,/CNBC/);assert.match(h.query('.fn-media-edition').textContent,/UK edition · FYNX TV and audio/);
   assert.deepEqual(h.all('.fn-institution h3').map(el=>el.textContent),['Bank of England']);assert.deepEqual(h.all('.fn-release-sources .fn-release-source').map(el=>el.textContent),['Bank of England']);
   h.click('[data-region="us"]');assert.equal(h.all('.fn-release-sources .fn-release-source').length,0);assert.equal(h.all('.fn-institution').length,0);
   h.win.FynxEdition.set('canada');await tick();assert.match(h.query('.fn-terminal-sources').textContent,/Bank of Canada/);assert.match(h.query('.fn-institution').textContent,/Bank of Canada/);assert.equal(h.query('[data-region="all"]').getAttribute('aria-pressed'),'true');
@@ -486,18 +487,18 @@ test('licensed source images preserve attribution and alt text and fall back to 
   figure.querySelector('img').dispatchEvent(new h.win.Event('error'));
   assert.equal(h.all('.fn-source-image').length,0);
   assert.match(h.query('.fn-lead-image img').getAttribute('src'),/^\/assets\/img\/context\/[\w-]+\.jpg$/);
-  assert.match(h.query('.fn-lead-image figcaption').textContent,/Context:/);
+  assert.match(h.query('.fn-lead-image figcaption').textContent,/Illustrative photo/);
 });
 
 test('context images stay visibly labeled and avoid geographic false associations for non-US editions', async t => {
   const h=harness(t,{edition:'japan',media:true,headlines:()=>Promise.resolve(result([{...story('japan','Nikkei market report'),edition:'japan'}],{edition:'japan'})),releases:()=>Promise.resolve(result([],{edition:'japan'}))});await tick();
-  const figure=h.query('.newsroom-context-image');assert(figure);assert.equal(figure.dataset.contextImage,'world');assert.match(figure.querySelector('figcaption').textContent,/Context:/);assert.match(figure.querySelector('img').alt,/Earth/);assert.doesNotMatch(figure.querySelector('img').alt,/Nikkei market report|New York/);
+  const figure=h.query('.newsroom-context-image');assert(figure);assert.equal(figure.dataset.contextImage,'world');assert.match(figure.querySelector('figcaption').textContent,/Illustrative photo/);assert.match(figure.querySelector('img').alt,/Earth/);assert.doesNotMatch(figure.querySelector('img').alt,/Nikkei market report|New York/);
 });
 
 test('unsafe and noncommercial source images fall back to labeled context rather than executable markup', async t => {
   const item={...story('bad-image'),image:{url:'javascript:alert(1)',sourceURL:'https://publisher.example/story',credit:'<img onerror=alert(2)>',license:'CC BY-NC 4.0',licenseURL:'https://creativecommons.org/licenses/by-nc/4.0/'}};
   const h=harness(t,{media:true,headlines:()=>Promise.resolve(result([item]))});await tick();
-  assert.equal(h.all('.fn-source-image').length,0);assert.equal(h.all('.newsroom-context-image').length,1);assert.equal(h.all('[onerror]').length,0);assert.match(h.query('.fn-lead-image figcaption').textContent,/Context:/);
+  assert.equal(h.all('.fn-source-image').length,0);assert.equal(h.all('.newsroom-context-image').length,1);assert.equal(h.all('[onerror]').length,0);assert.match(h.query('.fn-lead-image figcaption').textContent,/Illustrative photo/);
 });
 
 test('with FYNX TV running, media plays in FYNX: no publisher directory cards, no off-site links, and more videos on demand', t => {

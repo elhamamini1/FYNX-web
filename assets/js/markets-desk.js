@@ -29,7 +29,7 @@ window.FynxMarketsDesk=function(uid){
       const title=node('b',shortName);title.append(node('small',name));
       row.append(pin,title,node('span',q?q.price.toLocaleString(undefined,{maximumFractionDigits:5}):'—'),node('b',pct(q?.changePercent),q?.changePercent>0?'gain':q?.changePercent<0?'loss':''));
       const label=node('small',q?new Date(q.asOf).toLocaleString()+' · '+q.basis+' · ':'Quote unavailable');
-      if(q){const a=node('a',q.source);a.href=q.sourceURL;label.append(a);}
+      if(q)label.append(q.source);
       row.append(label);return row;
     }));
   }
@@ -44,7 +44,7 @@ window.FynxMarketsDesk=function(uid){
     const change=(prices.at(-1)/prices[0]-1)*100;
     const line=prices.map((p,i)=>(i*490/(prices.length-1)+5)+','+(175-165*(p-min)/(max-min||1))).join(' ');
     const visual=node('div');visual.innerHTML='<svg viewBox="0 0 500 185" aria-hidden="true"><path d="M0 45H500M0 90H500M0 135H500M0 180H500" stroke="currentColor" opacity=".15"/><polyline fill="none" stroke="currentColor" stroke-width="2.5" points="'+line+'"/></svg>';
-    const source=node('a',history.source);source.href=history.sourceURL;
+    const source=node('small',history.source);
     host.replaceChildren(node('h2','$'+prices.at(-1).toFixed(2)+'  '+pct(change),change<0?'loss':'gain'),visual,node('p',bars[0].date+' – '+bars.at(-1).date+' · Adjusted daily closes · USD'),source);
   }
   async function refresh(){

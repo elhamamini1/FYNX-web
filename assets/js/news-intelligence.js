@@ -95,9 +95,9 @@
         if (fallback) figure.replaceWith(fallback); else figure.remove();
       },{once:true});
       const caption = document.createElement('figcaption'); caption.append(document.createTextNode('Source image · '));
-      const credit = document.createElement('a'); credit.href = source; credit.textContent = media.credit;
+      const credit = document.createElement('span'); credit.textContent = media.credit;
       const rights = document.createElement('a'); rights.href = license; rights.textContent = media.license || 'Image license';
-      [credit,rights].forEach(anchor => {anchor.target = '_blank';anchor.rel = 'noopener noreferrer';});
+      rights.target = '_blank'; rights.rel = 'noopener noreferrer';
       caption.append(credit,document.createTextNode(' · '),rights); figure.append(img,caption);
     } else figure = window.FYNXNewsroomMedia?.createFigure(contextSection(),{className:'fn-lead-image',loading:'eager',story:item});
     if (figure) container.insertBefore(figure,container.firstChild);
@@ -106,7 +106,7 @@
     const id = prefix + item.id; savedItems.set(id, item);
     return '<button type="button" class="fn-save" data-save-source="'+esc(id)+'" aria-label="Save source: '+esc(item.title)+'" title="Save with your research notes">'+bookmark+'</button>';
   }
-  function empty(title, detail) { return '<div class="fn-empty"><h3>'+esc(title)+'</h3><p>'+esc(detail)+'</p><a href="#watch-listen">Explore publisher libraries ↓</a></div>'; }
+  function empty(title, detail) { return '<div class="fn-empty"><h3>'+esc(title)+'</h3><p>'+esc(detail)+'</p><a href="#watch-listen">Watch and listen on FYNX ↓</a></div>'; }
   function renderHeadlines(append = false) {
     rows = currentItems(rows);
     if (!append) for (const key of savedItems.keys()) if (key.startsWith('headline:')) savedItems.delete(key);
@@ -123,7 +123,7 @@
       const index=existing+offset;
       const url = coverage?.href(item) || window.FYNXNewsReaderData?.href(item) || '/news/article'; if (!link(item.url)) return '';
       const official = isOfficial(item), saved = item.status === 'cached' || item.stale === true;
-      return (index===1?'<div class="fn-following-heading"><span>Latest coverage</span><span>Source · publication date</span></div>':'')+'<article class="fn-story '+(index===0?'fn-lead':'')+'" data-article-id="'+esc(item.articleId||item.id)+'" data-story-kind="'+(official?'official-release':item.kind==='analysis'?'analysis':'headline')+'"'+(index>0?' data-thumb-index="'+index+'"':'')+'><div class="fn-story-content"><div class="fn-story-topline">'+(index===0?'<span class="fn-lead-flag">'+(official?'OFFICIAL RELEASE':'TOP STORY')+'</span>':'')+'<span class="fn-story-source">'+esc(item.source)+'</span><span class="fn-story-category">'+esc(official?'Official release':category==='all'?'Market news':category)+'</span></div><h3><a class="fn-story-link" href="'+esc(url)+'">'+esc(item.title)+' <span aria-hidden="true">→</span></a></h3><div class="fn-story-date"><time datetime="'+esc(item.publishedAt)+'">'+esc(date(item.publishedAt))+'</time>'+(item.via?' · via '+esc(item.via):'')+(saved?'<span class="fn-story-saved">Saved coverage</span>':'')+'</div></div>'+saveButton(item,'headline:')+'</article>';
+      return (index===1?'<div class="fn-following-heading"><span>Latest coverage</span><span>Desk · publication date</span></div>':'')+'<article class="fn-story '+(index===0?'fn-lead':'')+'" data-article-id="'+esc(item.articleId||item.id)+'" data-story-kind="'+(official?'official-release':item.kind==='analysis'?'analysis':'headline')+'"'+(index>0?' data-thumb-index="'+index+'"':'')+'><div class="fn-story-content"><div class="fn-story-topline">'+(index===0?'<span class="fn-lead-flag">'+(official?'OFFICIAL RELEASE':'TOP STORY')+'</span>':'')+'<span class="fn-story-category">'+esc(official?'Official release':category==='all'?'Market news':category)+'</span></div><h3><a class="fn-story-link" href="'+esc(url)+'">'+esc(item.title)+' <span aria-hidden="true">→</span></a></h3><div class="fn-story-date"><time datetime="'+esc(item.publishedAt)+'">'+esc(date(item.publishedAt))+'</time>'+(saved?'<span class="fn-story-saved">Saved coverage</span>':'')+'</div></div>'+saveButton(item,'headline:')+'</article>';
     }).join('') : empty(query?'No headlines match your search.':headlineState==='loading'?'Checking the latest coverage.':headlineState==='unavailable'?'Headlines unavailable.':'No current stories for this desk.',query?'Try another phrase or choose a different market.':'Sources refresh every few minutes. Meanwhile, the official video, audio and institution libraries below are ready to explore.'));
     if(existing)list.insertAdjacentHTML('beforeend',markup);
     else list.innerHTML=markup;
@@ -159,7 +159,7 @@
     });
     let result;
     try { result = await D.loadHeadlines(requested,{force,edition:code,timeoutMs:6500}); }
-    catch { result = cached || {edition:code,items:[],status:'unavailable',message:'Open the publisher libraries below or try again.'}; }
+    catch { result = cached || {edition:code,items:[],status:'unavailable',message:'Explore the newsroom below or try again.'}; }
     if (run !== newsRun || code !== edition) return;
     if (!sameEdition(result,code)) result = {edition:code,items:[],status:'unavailable',message:'This edition could not be refreshed. Try again.'};
     let items = currentItems(result.items,code,requested).filter(item => requested === 'all' || !isOfficial(item));
@@ -226,7 +226,7 @@
     if (availablePublishers().some(p => p.id === previous)) select.value = previous;
     let note = $('.fn-media-edition');
     if (!note) {note = document.createElement('p');note.className = 'fn-media-edition fn-source-note';$('[data-media-grid]').before(note);}
-    note.textContent = editionLabel()+' edition · Global publisher libraries. Library contents and regional access are set by each publisher.';
+    note.textContent = editionLabel()+' edition · FYNX TV and audio. Availability varies by region.';
   }
   /* ---- FYNX TV: videos, live streams and podcasts come from the shared FynxTV module (assets/js/fynx-tv.js). ---- */
   document.addEventListener('fynx:tv-update', e => { if (e.detail?.kind === mediaCategory || (mediaCategory === 'live' && e.detail?.kind === 'live')) renderMedia(); });
@@ -236,8 +236,8 @@
     const publisher = $('[data-media-publisher]').value, topic = $('[data-media-topic]').value;
     const selected = availablePublishers().filter(p => (publisher==='all'||p.id===publisher) && (topic==='all'||p.topics.includes(topic)));
     const cards = selected.flatMap(p => p.destinations.filter(d => d.category===mediaCategory).map(d => {
-      const url = link(d.url); if (!url) return '';
-      return '<article class="fn-media-card"><div class="fn-media-brand"><span class="fn-media-monogram" aria-hidden="true">'+esc(p.name==='The Wall Street Journal'?'WSJ':p.name==='Financial Times'?'FT':p.id==='cnbc'?'CNBC':p.id==='bloomberg'?'B':p.id==='yahoo'?'Y!':p.name.slice(0,3).toUpperCase())+'</span><span class="fn-media-type">'+esc(d.categoryLabel)+'</span></div><h3>'+esc(p.name)+'</h3><p>'+esc(p.summary)+'</p><div class="fn-media-topics">'+p.topics.map(t=>'<span>'+esc(t)+'</span>').join('<span aria-hidden="true"> · </span>')+'</div><p class="fn-media-access">'+esc(d.access)+'</p><a class="fn-media-action" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+(mediaCategory==='podcasts'?'Explore podcasts':mediaCategory==='live'?'Open broadcast page':'Explore videos')+' <span aria-hidden="true">↗︎</span></a></article>';
+      const url = mediaCategory==='podcasts'?'/audio':'/video';
+      return '<article class="fn-media-card"><div class="fn-media-brand"><span class="fn-media-monogram" aria-hidden="true">'+esc(p.name==='The Wall Street Journal'?'WSJ':p.name==='Financial Times'?'FT':p.id==='cnbc'?'CNBC':p.id==='bloomberg'?'B':p.id==='yahoo'?'Y!':p.name.slice(0,3).toUpperCase())+'</span><span class="fn-media-type">'+esc(d.categoryLabel)+'</span></div><h3>'+esc(p.name)+'</h3><p>'+esc(p.summary)+'</p><div class="fn-media-topics">'+p.topics.map(t=>'<span>'+esc(t)+'</span>').join('<span aria-hidden="true"> · </span>')+'</div><a class="fn-media-action" href="'+url+'">'+(mediaCategory==='podcasts'?'Browse FYNX audio':'Browse FYNX TV')+' <span aria-hidden="true">→</span></a></article>';
     }));
     const pubName = publisher === 'all' ? 'all' : (availablePublishers().find(p => p.id === publisher)?.name || publisher);
     // FYNX TV plays every video, live broadcast and podcast episode on FYNX itself. When it is running, the
@@ -286,9 +286,9 @@
     const sources = releaseState?.sources || [];
     const sourceLinks = configured.filter(sourceMatchesRegion).map(source => {
       const state = sources.find(row => row.id === source.id);
-      return '<span class="fn-release-source">'+esc(source.name)+'</span>'+(state?'<span> '+esc(state.status==='fresh'?'Refreshed':state.status==='cached'?'Saved releases':'Website available')+(state.fetchedAt?' · '+esc(date(state.fetchedAt)):'')+'</span>':'');
+      return '<span class="fn-release-source">'+esc(source.name)+'</span>'+(state?'<span> '+esc(state.status==='fresh'?'Refreshed':state.status==='cached'?'Saved releases':'Refresh unavailable')+(state.fetchedAt?' · '+esc(date(state.fetchedAt)):'')+'</span>':'');
     });
-    $('[data-release-list]').innerHTML = (items.length ? items.slice(0,12).map(item => '<article class="fn-release"><div class="fn-story-topline"><span class="fn-story-source">'+esc(item.source)+'</span>'+saveButton(item,'release:')+'</div><h4><a href="'+esc(window.FYNXNewsReaderData?.href(item)||'/news/article')+'">'+esc(item.title)+' →</a></h4><time datetime="'+esc(item.publishedAt)+'">'+esc(date(item.publishedAt))+'</time></article>').join('') : '<div class="fn-empty"><h3>'+(region==='japan'?'Explore Japan’s official policy calendar.':'Open the original releases.')+'</h3><p>'+(region==='japan'?'The Bank of Japan website includes scheduled meetings, decisions and minutes.':sourceLinks.length?'Recent dated releases will appear when the selected institutions publish them.':'No official release feed matches this edition and regional filter.')+'</p></div>')+(sourceLinks.length?'<div class="fn-release-sources">'+sourceLinks.map(source => '<p>'+source+'</p>').join('')+'</div>':'');
+    $('[data-release-list]').innerHTML = (items.length ? items.slice(0,12).map(item => '<article class="fn-release"><div class="fn-story-topline">'+saveButton(item,'release:')+'</div><h4><a href="'+esc(window.FYNXNewsReaderData?.href(item)||'/news/article')+'">'+esc(item.title)+' →</a></h4><time datetime="'+esc(item.publishedAt)+'">'+esc(date(item.publishedAt))+'</time></article>').join('') : '<div class="fn-empty"><h3>'+(region==='japan'?'Japan’s policy calendar':'No recent releases')+'</h3><p>'+(region==='japan'?'No dated releases are available for this filter. <a href="/calendar">Check the economic calendar →</a>':sourceLinks.length?'Recent dated releases will appear when the selected institutions publish them.':'No official release feed matches this edition and regional filter.')+'</p></div>')+(sourceLinks.length?'<div class="fn-release-sources">'+sourceLinks.map(source => '<p>'+source+'</p>').join('')+'</div>':'');
   }
   async function loadReleases(force=false) {
     const run = ++releaseRun, code = edition;
@@ -301,7 +301,7 @@
     $('[data-release-refresh]').disabled = true;
     let result;
     try { result = await requestReleases(force,code); }
-    catch { result = cached || {edition:code,items:[],status:'unavailable',message:'Official source websites remain available below.'}; }
+    catch { result = cached || {edition:code,items:[],status:'unavailable',message:'Other FYNX coverage remains available.'}; }
     if (run !== releaseRun || code !== edition) return;
     releaseState = sameEdition(result,code) ? result : {edition:code,items:[],status:'unavailable',message:'Official releases for this edition could not be refreshed.'};
     releaseRows = currentItems(releaseState.items,code,'all',true); renderReleases(); status(releaseState,$('[data-release-status]'));
@@ -363,7 +363,7 @@
     if (button.hasAttribute('data-region')&&D) { region=button.dataset.region; renderInstitutions(); }
     if (button.hasAttribute('data-release-refresh')&&D) loadReleases(true);
   });
-  if (!D) { $('[data-news-status]').textContent='The feed could not start. Reload the page to retry.'; $('[data-news-stories]').innerHTML=empty('Explore the original publishers.','CNBC, Bloomberg and official institution websites remain available directly.'); $('[data-news-stories]').setAttribute('aria-busy','false'); $('[data-release-status]').textContent='Reload to connect the official release feeds.'; return; }
+  if (!D) { $('[data-news-status]').textContent='The feed could not start. Reload the page to retry.'; $('[data-news-stories]').innerHTML=empty('News feed unavailable.','Try again or explore FYNX TV and audio below.'); $('[data-news-stories]').setAttribute('aria-busy','false'); $('[data-release-status]').textContent='Reload to connect the official release feeds.'; return; }
   $('[data-news-search]').addEventListener('input',()=>{limit=10;renderHeadlines();});
   renderMediaOptions();
   for (const t of D.topics.filter(t=>t!=='All topics')) $('[data-media-topic]').add(new Option(t,t));
