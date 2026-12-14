@@ -819,12 +819,14 @@
             `Entry: ${el.entryOut.textContent}`,
             `Stop: ${el.slOut.textContent}`,
             `Take Profit: ${el.tpOut.textContent}`,
+            el.noteOut.textContent,
             `Risk: ${el.riskOut.textContent}`,
             `Reward: ${el.rewardOut.textContent}`,
             `R:R = ${el.rrOut.textContent}`,
             `Break-even win rate: ${el.beOut.textContent}`,
             ...(el.winRate.value.trim() ? [`Win rate: ${el.winRate.value.trim().replace(/%$/, "").trim()}%`, `Expectancy: ${el.expOut.textContent}`, `Losing streak to plan for (100 trades): ${el.streakOut.textContent}`] : []),
             `Targets: 1R ${el.r1Out.textContent} · 2R ${el.r2Out.textContent} · 3R ${el.r3Out.textContent}`,
+            "Basis: Excludes additional trading costs; assumes exact stop and target fills.",
           ].join("\n");
 
       return `FYNX • Risk/Reward Calculator\n\nEntry: ${entryT}\nStop: ${slT}\nTake Profit: ${tpT}\n\nResult:\n${resultLines}\n`;
