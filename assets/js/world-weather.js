@@ -13,6 +13,7 @@
   const outlook=node('section','','wx-outlook'),mapStatus=node('p','','world-note'),note=node('p','','world-note');
   const pins=new Map(), presets=['New York City','London','Dubai','Tokyo','Sydney','Cape Town','Los Angeles','Paris'];
   let unit='C', favorites=[], city, forecast, sun, map, globe=true, ticket=0, cities=[],layer='temp';
+  let cityIndexState='loading';
   try{
     const value=JSON.parse(localStorage.getItem(key));
     if(value?.unit==='F')unit='F';
@@ -73,7 +74,7 @@
       list.append(button(label(c),()=>choose(c)));
       if(list.children.length===8)break;
     }
-    if(!list.children.length)list.append(node('p',cities.length?'No city found. Try a nearby town.':'Loading cities…'));
+    if(!list.children.length)list.append(node('p',cityIndexState==='loading'?'Loading cities…':cityIndexState==='unavailable'?'City search unavailable. Reload to try again or use a saved location.':cityIndexState==='partial'?'No match in available city records. Try a nearby town.':'No city found. Try a nearby town.'));
   }
   search.oninput=suggest;
   box.onkeydown=e=>{
@@ -250,10 +251,30 @@
   }
   const initial=favorites[0]||['New York City','','US','NY',40.71427,-74.00597,'America/New_York'];
   choose(initial);
-  fetch('/assets/world/cities.json').then(r=>r.json()).then(rows=>{
-    cities=rows;
-    for(const c of cities)c.push([clean(label(c)),clean(c[1])]);
+  fetch('/assets/world/cities.json').then(r=>{
+    if(!r.ok)throw new Error('City index unavailable');
+    return r.json();
+  }).then(rows=>{
+    if(!Array.isArray(rows)||!rows.length)throw new Error('Invalid city index');
+    const zones=new Map();
+    const valid=rows.filter(c=>{
+      if(!Array.isArray(c)||c.length!==7||!c.slice(0,4).every(v=>typeof v==='string')||!c[0].trim()||
+        !Number.isFinite(c[4])||Math.abs(c[4])>90||!Number.isFinite(c[5])||Math.abs(c[5])>180||
+        typeof c[6]!=='string'||!c[6].trim())return false;
+      if(!zones.has(c[6])){
+        try{new Intl.DateTimeFormat('en',{timeZone:c[6]});zones.set(c[6],true);}
+        catch{zones.set(c[6],false);}
+      }
+      return zones.get(c[6]);
+    });
+    if(!valid.length)throw new Error('No usable city records');
+    cities=valid.map(c=>[...c,[clean(label(c)),clean(c[1])]]);
+    cityIndexState=valid.length===rows.length?'ready':'partial';
+    if(cityIndexState==='partial')note.textContent='Some city records are unavailable. Search includes the remaining locations.';
     if(search.value)suggest();
-    bootMap();
-  }).catch(()=>{note.textContent='City index unavailable. You can still use saved locations.';bootMap();});
+  }).catch(()=>{
+    cities=[];cityIndexState='unavailable';
+    note.textContent='City index unavailable. You can still use saved locations.';
+    if(search.value)suggest();
+  }).then(()=>bootMap());
 })();
