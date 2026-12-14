@@ -1,7 +1,7 @@
 {
  "schema": 2,
- "updatedAt": "2026-12-14T06:21:00.257Z",
- "cursor": 23,
+ "updatedAt": "2026-12-14T10:17:04.129Z",
+ "cursor": 24,
  "cursors": {
   "es": 2,
   "fr": 2,
@@ -14,7 +14,7 @@
   "fa": 2,
   "hi": 2,
   "zh-CN": 2,
-  "ja": 1
+  "ja": 2
  },
  "engine": "Google Gemini API",
  "lastRun": {
