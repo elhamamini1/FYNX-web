@@ -8,7 +8,7 @@ const episode = (id, title, day) => ({
 const fixture = {items:[
  {show:'Sample Markets',publisher:'Fixture publisher',id:'sample',
   episodes:Array.from({length:11},(_,i)=>episode(i,'Market episode '+(i+1),12-i))},
- {show:'Other Week',publisher:'Other Publisher',id:'other',episodes:[episode('other','Other market show',1)]}
+ {show:'Other Week',publisher:'Économie Actuelle',id:'other',episodes:[{...episode('other','Café & mercados',1), description:'السُّوق'}]}
 ]};
 const bootstrap = `<script>
  const directory=${JSON.stringify(fixture)};
@@ -54,6 +54,13 @@ try{for(const [width,mode] of [[1365,'success'],[390,'throws-retry'],[320,'focus
   if(mode==='focus-moved')a.equal(await video.evaluate(e=>e===document.activeElement),true);
   else a.equal(await search.evaluate(e=>e===document.activeElement),true);
   await show.selectOption({label:'Other Week'});a.match(await p.getByRole('status').innerText(),/1 of 1 episodes/);
+  await search.fill('CAFE');a.equal(await p.getByRole('heading',{name:'Café & mercados'}).count(),1);
+  await search.fill('economie actuelle');a.equal(await p.getByRole('heading',{name:'Café & mercados'}).count(),1);
+  await search.fill('السُّوق');a.equal(await p.getByRole('heading',{name:'Café & mercados'}).count(),1);
+  await search.fill('السوق');a.match(await p.getByRole('status').innerText(),/No matches/);
+  await show.selectOption({label:'Sample Markets'});
+  await search.fill('cafe');a.match(await p.getByRole('status').innerText(),/No matches/);
+  await show.selectOption({label:'Other Week'});a.equal(await p.getByRole('heading',{name:'Café & mercados'}).count(),1);
   await search.fill('does not match');a.match(await p.getByRole('status').innerText(),/No matches/);
   await search.fill('');await show.selectOption({label:'All shows'});
   await p.getByRole('button',{name:'Load more episodes'}).press('Enter');a.match(await p.getByRole('status').innerText(),/12 of 12 episodes/);

@@ -35,10 +35,13 @@
     }
     return article;
   }
+  // Accept unaccented searches for Latin-script titles without removing
+  // marks from other scripts or changing the original display text.
+  const searchKey = text => text.toLowerCase().normalize('NFD')
+    .replace(/(\p{Script=Latin})\p{M}+/gu, '$1').normalize('NFC');
   function draw(append=false) {
-    const query = search.value.toLocaleLowerCase().trim();
-    const hits = episodes.filter(({series,episode})=>(!show.value || series.id===show.value) &&
-      [series.show,series.publisher,episode.title,episode.description].join(' ').toLocaleLowerCase().includes(query));
+    const query = searchKey(search.value.trim());
+    const hits = episodes.filter(({series,key})=>(!show.value || series.id===show.value) && key.includes(query));
     if (!append) rows.replaceChildren();
     const start = rows.children.length;
     hits.slice(start,limit).forEach((entry,i)=>rows.append(card(entry,start+i)));
@@ -54,7 +57,9 @@
     for (const series of data.items) {
       show.add(new Option(series.show,series.id));
       for (const episode of series.episodes) if (!seen.has(episode.audio)) {
-        seen.add(episode.audio); episodes.push({series,episode});
+        seen.add(episode.audio);
+        const key = searchKey([series.show,series.publisher,episode.title,episode.description].join(' '));
+        episodes.push({series,episode,key});
       }
     }
     if ([...show.options].some(o=>o.value===selected)) show.value = selected;
