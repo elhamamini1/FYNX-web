@@ -37,6 +37,20 @@ for (const [query, expected] of searchCases) {
   ok(JSON.stringify(found) === JSON.stringify(expected), 'RIVALS local peer search: ' + JSON.stringify(query));
 }
 
+const {rivalRevenueRank} = T.InvestorKit;
+const industryRows = Object.freeze([
+  {symbol:'AMD', revenue:100}, {symbol:'PEER', revenue:125}, {symbol:'SAME', revenue:100},
+  {symbol:'small', revenue:75}, {symbol:'SMALL', revenue:75}, {symbol:'ZERO', revenue:0},
+  {symbol:'UNKNOWN', revenue:null}, {symbol:'TEXT', revenue:'140'},
+  {symbol:'DUP', revenue:90}, {symbol:'DUP', revenue:200}
+]);
+ok(JSON.stringify(rivalRevenueRank('AMD', {revenue:100}, industryRows)) === JSON.stringify({rank:2,total:4,tied:true}),
+  'RIVALS revenue rank shares a tie and ignores missing, duplicated and conflicting peer observations');
+ok(JSON.stringify(rivalRevenueRank('AMD', {revenue:100}, industryRows.slice(1, 2))) === JSON.stringify({rank:2,total:2,tied:false}),
+  'RIVALS includes the selected company once even when it is absent from the peers');
+ok(rivalRevenueRank('AMD', {revenue:100}, industryRows.slice(0, 1)) === null &&
+  rivalRevenueRank('AMD', {revenue:0}, industryRows) === null, 'RIVALS does not rank without a valid subject and at least one competitor');
+
 // The reference uses only positive numeric observations from the shown rivals.
 const {rivalBenchmark} = T.InvestorKit;
 const peers = [{cap: 12, revenue: 80}, {cap: 4, revenue: null}, {cap: 0, revenue: 20},

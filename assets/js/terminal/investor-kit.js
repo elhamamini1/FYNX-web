@@ -114,6 +114,20 @@
       return tokens.every(token => text.includes(token));
     }) : [];
   }
+  function rivalRevenueRank(symbol, self, companies) {
+    if (!finite(self?.revenue) || self.revenue <= 0) return null;
+    const peers = new Map(), conflicts = new Set();
+    for (const company of companies) {
+      const peer = String(company?.symbol || '').trim().toUpperCase(), revenue = company?.revenue;
+      if (!SYM_RE.test(peer) || peer === symbol || !finite(revenue) || revenue <= 0) continue;
+      if (peers.has(peer) && peers.get(peer) !== revenue) conflicts.add(peer);
+      peers.set(peer, revenue);
+    }
+    const values = [...peers].filter(([peer]) => !conflicts.has(peer)).map(([, revenue]) => revenue);
+    if (!values.length) return null;
+    return {rank: 1 + values.filter(revenue => revenue > self.revenue).length,
+      total: 1 + values.length, tied: values.some(revenue => revenue === self.revenue)};
+  }
   function rivalDirectory(companies, sizes, groups, cols, row) {
     const area = el('div'), actions = el('div', 'fx-ql-row');
     actions.style.cssText = 'flex-wrap:wrap;gap:8px';
@@ -170,6 +184,10 @@
       `${S.sym}: ${money(value)} · Peer median: ${money(median)} · ${used} of ${total} rivals with data`
     ]));
     benchmark.append(note('Each ratio divides the selected company’s value by the median of the closest rivals shown below. A median needs data from at least two rivals. Only positive values count. Annual revenue is from one SEC calendar-year frame, but fiscal year ends can differ. A larger ratio does not imply a better investment.'));
+    const rank = rivalRevenueRank(S.sym, d.self, d.companies);
+    benchmark.append(note(rank
+      ? `Industry revenue rank: ${rank.tied ? 'tied for ' : ''}${rank.rank} of ${rank.total}. Includes only loaded same-industry listings with positive reported annual revenue, not just the closest rivals.`
+      : 'Industry revenue rank unavailable. Requires reported positive annual revenue for this company and at least one industry peer.'));
     w.append(benchmark);
     const cols = ['Ticker', 'Company', 'Exchange', 'Market cap', 'Revenue (last FY)', 'Price'];
     w.append(card(`10 CLOSEST RIVALS TO ${S.sym} BY SIZE`, table(cols, d.closest.map(row)),
@@ -324,5 +342,5 @@
     ['prc', 'Price vs S&P 500 with revenue', renderPrc, ['pricerev']], ['brief', 'Morning brief', renderBrief, ['mybrief']], ['import', 'Broker import & real return', renderImport, ['wealthfolio', 'realreturn']]];
   for (const [name, label, render, alias] of PAGES_) for (const n of [name, ...alias]) PG.add(n, label, render);
   T.PAGE_NAMES.push(...PAGES_.flatMap(([n, , , a]) => [n, ...a].map(x => x.toUpperCase())));
-  T.InvestorKit = {prcFigure, rivalBenchmark, peerSearch};
+  T.InvestorKit = {prcFigure, rivalBenchmark, rivalRevenueRank, peerSearch};
 });
