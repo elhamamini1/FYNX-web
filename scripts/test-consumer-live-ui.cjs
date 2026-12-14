@@ -3217,3 +3217,39 @@ test('saved Portfolio Stress requires results to match the signed positions and 
   assert.deepEqual(h.calls.map(x=>x.action),['status','list']);
  }finally{h.close();}
 });
+
+test('paid saved Stress exports only the currently selected same-shock summary',async()=>{
+ const {resolveObjectURL}=require('node:buffer');
+ const items=portfolioCompareFixture();
+ const first=items[0];first.name='=private portfolio';
+ const h=await load({user:true,tier:'plus',query:'?tool=portfolio',handler:data=>data.action==='list'?{items,limit:100}:undefined});
+ const downloads=[];
+ h.document.body.addEventListener('click',event=>{
+  if(event.target.download){event.preventDefault();downloads.push([event.target.download,resolveObjectURL(event.target.href)]);}
+ });
+ try{
+  const panel=h.document.querySelector(portfolioCompareSelector);
+  const button=[...panel.querySelectorAll('button')].find(e=>e.textContent==='Download comparison summary (.csv)');
+  assert.ok(button);assert.equal(button.parentElement.hidden,true);
+  choosePortfolioCompare(panel,'first','other');button.click();
+  assert.equal(button.parentElement.hidden,true);assert.equal(downloads.length,0);
+  choosePortfolioCompare(panel,'first','second');button.click();
+  assert.equal(downloads.length,0,'closed details cannot export');
+  panel.open=true;button.click();
+  assert.equal(downloads.length,1);assert.equal(downloads[0][0],'fynx-pro-stress-comparison.csv');
+  assert.equal(await downloads[0][1].text(),[
+   'Comparison row,Saved at (UTC),Modeled price shock (%),Modeled equity impact (%),Gross exposure / starting equity (multiple),Change vs first (percentage points),Note',
+   'First,2025-02-01T00:00:00.000Z,-10,-20,2,,Modeled price shock; not a forecast',
+   'Second,2025-02-01T00:00:00.000Z,-10,-10,1,10,Modeled price shock; not a forecast',
+   ''
+  ].join('\r\n'));
+  choosePortfolioCompare(panel,'first','flat');button.click();
+  assert.match(await downloads[1][1].text(),/,-10,0,2,20,Modeled/);
+  assert.deepEqual(h.calls.map(d=>d.action),['status','list']);
+  await h.document.getElementById('loadSaved').onclick();
+  button.click();assert.equal(downloads.length,2);
+  const next=h.document.querySelector(portfolioCompareSelector);next.open=true;
+  choosePortfolioCompare(next,'first','second');h.setFirebaseUser({uid:'signed-in-elsewhere'});
+  next.querySelector('button').click();assert.equal(downloads.length,2);
+ }finally{h.close();}
+});

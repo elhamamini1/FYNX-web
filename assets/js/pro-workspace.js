@@ -1147,12 +1147,43 @@ function compareSavedPortfolioStress(items,labels,isCurrent){
  message.setAttribute('role','status');message.setAttribute('aria-atomic','true');
  const results=node('div',undefined,'saved-watchlist-results');
  panel.append(message,results,node('p','Each result uses its own starting equity. This is a modeled price shock, not a forecast, liquidation threshold, or measure of hedge effectiveness.'));
+ const exportBlock=node('div');
+ const download=node('button','Download comparison summary (.csv)','secondary');
+ download.type='button';
+ const downloadStatus=node('p');
+ downloadStatus.setAttribute('role','status');
+ exportBlock.hidden=true;
+ exportBlock.append(node('p','Two summary rows only. Positions, balances and workspace names are not included.'),download,downloadStatus);
+ panel.append(exportBlock);
+ const pair=()=>controls.map(control=>records.get(control.value));
+ download.onclick=()=>{
+  if(!download.isConnected||exportBlock.hidden||!panel.open||!isCurrent())return;
+  const [first,second]=pair();
+  if(!first||!second||first===second||first.shock!==second.shock)return;
+  // Only fixed labels, ISO dates and validated numeric metrics are exported.
+  const rows=[['Comparison row','Saved at (UTC)','Modeled price shock (%)','Modeled equity impact (%)','Gross exposure / starting equity (multiple)','Change vs first (percentage points)','Note']];
+  for(const [label,record,delta] of [['First',first,''],['Second',second,second.impact-first.impact]]){
+   rows.push([label,new Date(record.createdAt).toISOString(),record.shock,record.impact,record.leverage,delta,'Modeled price shock; not a forecast']);
+  }
+  let url;
+  const link=node('a');
+  try{
+   url=URL.createObjectURL(new Blob([rows.map(row=>row.join(',')).join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}));
+   link.href=url;link.download='fynx-pro-stress-comparison.csv';link.hidden=true;
+   document.body.append(link);link.click();
+   downloadStatus.textContent='Comparison summary downloaded.';
+  }catch{downloadStatus.textContent='The summary download could not start. Try again.';}
+  finally{link.remove();if(url)setTimeout(()=>URL.revokeObjectURL(url),5000);}
+ };
  const update=()=>{
   results.replaceChildren();
+  exportBlock.hidden=true;
+  downloadStatus.textContent='';
   if(!isCurrent()){panel.remove();return;}
-  const [first,second]=controls.map(control=>records.get(control.value));
+  const [first,second]=pair();
   if(!first||!second||first===second){message.textContent='Choose two different saved stress tests.';return;}
   if(first.shock!==second.shock){message.textContent='These price shocks differ. Choose two tests with the same signed shock.';return;}
+  exportBlock.hidden=false;
   const delta=signed(second.impact-first.impact,' percentage points');
   message.textContent='Same '+shockLabel(first.shock)+' price shock. Modeled equity impact: '+signed(first.impact,'%')+' vs '+signed(second.impact,'%')+' ('+delta+', second minus first).';
   for(const [label,record] of [['First',first],['Second',second]]){
