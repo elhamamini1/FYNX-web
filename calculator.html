@@ -1090,13 +1090,22 @@
       ["tr",{"altın":"gold","altin":"gold","gümüş":"silver","gumus":"silver"}],
       ["ru",{"золото":"gold","серебро":"silver","биткоин":"bitcoin","биткойн":"bitcoin","эфириум":"ethereum"}],
       ["zh",{"黄金":"gold","白银":"silver","比特币":"bitcoin","以太坊":"ethereum"}],
+      ["zh-tw",{"黃金":"gold","白銀":"silver","比特幣":"bitcoin","以太幣":"ethereum"}],
+      ["ko",{"금":"gold","은":"silver","비트코인":"bitcoin","이더리움":"ethereum"}],
+      ["el",{"χρυσός":"gold","ασήμι":"silver","μπιτκόιν":"bitcoin","εθέριουμ":"ethereum"}],
+      ["he",{"זהב":"gold","כסף":"silver","ביטקוין":"bitcoin","אתריום":"ethereum","את'ריום":"ethereum"}],
       ["ja",{"金":"gold","ゴールド":"gold","銀":"silver","シルバー":"silver","ビットコイン":"bitcoin","イーサリアム":"ethereum"}],
       ["hi",{"सोना":"gold","चांदी":"silver","चाँदी":"silver","बिटकॉइन":"bitcoin","एथेरियम":"ethereum","इथेरियम":"ethereum"}]
     ]);
 
     function filterTools() {
-      const language = (window.FynxTranslate?.language || document.documentElement.lang || "en").toLowerCase().split("-")[0];
+      const locale = (window.FynxTranslate?.language || document.documentElement.lang || "en").toLowerCase();
+      const language = locale.split("-")[0];
       const aliases = new Map(Object.entries(localizedMarketNames.get(language) || {}));
+      // Keep the existing Chinese aliases in Traditional Chinese and add its spellings.
+      if (/^zh-(?:tw|hant)(?:-|$)/.test(locale)) {
+        for (const [name, asset] of Object.entries(localizedMarketNames.get("zh-tw"))) aliases.set(name, asset);
+      }
       clearSearch.disabled = searchInput.value.length === 0;
       const terms = searchInput.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
       // Prefer tools whose titles match every term; keep directory order within
