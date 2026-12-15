@@ -112,3 +112,6 @@
 @media print{
   #workbench #result .simulation-baseline-pending{display:none!important}
 }
+
+/* Match the paid path inspector's touch target without replacing native disclosure semantics. */
+#workbench #result :is(.scenario-cost-preview,.portfolio-drivers) > summary{min-height:44px;padding-block:11px;cursor:pointer}
