@@ -531,6 +531,7 @@
             </button>
           </div>
 
+          <p class="hint" id="saveAlertStatus" role="status" aria-atomic="true" style="margin:0;"></p>
           <div class="hint">
             Alerts are stored in your browser on this device. For live notification popups, keep the page open and allow browser notifications. On iPhone, use <strong>Add to calendar</strong> on a saved alert to get the reminder from your Calendar app even when this page is closed.
           </div>
@@ -869,18 +870,22 @@
     }
 
     function deleteAlert(id){
+      document.getElementById("saveAlertStatus").textContent = "";
       const alerts = getAlerts().filter(a => a.id !== id);
       saveAlerts(alerts);
       renderAlerts();
     }
 
     function clearAllAlerts(){
+      document.getElementById("saveAlertStatus").textContent = "";
       saveAlerts([]);
       renderAlerts();
       setStatus("","No active warning yet","All saved alerts were cleared.");
     }
 
     function addAlert(){
+      const feedback = document.getElementById("saveAlertStatus");
+      feedback.textContent = "";
       const eventName = document.getElementById("eventName").value.trim();
       const eventImpact = document.getElementById("eventImpact").value;
       const eventDate = document.getElementById("eventDate").value;
@@ -890,13 +895,16 @@
       const eventNote = document.getElementById("eventNote").value.trim();
 
       if(!eventName || !eventDate || !eventTime){
-        setStatus("bad","Missing information","Enter an event name, date, and time before saving the alert.");
+        const message = "Enter an event name, date, and time before saving the alert.";
+        setStatus("bad","Missing information",message);
+        feedback.textContent = message;
         return;
       }
 
       const {instant, error} = resolveLocalEvent(eventDate, eventTime);
       if(error){
         setStatus("bad","Invalid event time",error);
+        feedback.textContent = error;
         return;
       }
 
@@ -917,6 +925,7 @@
 
       saveAlerts(alerts);
       renderAlerts();
+      feedback.textContent = "Browser alert saved.";
       setStatus("good","Alert saved",`Event at ${formatDateTime(new Date(instant))}. The saved event time won’t shift if your device changes time zones.`);
     }
 
