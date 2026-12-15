@@ -209,7 +209,9 @@
   }
   async function read(params,force) {
     const desk=params.get('desk'), edition=params.get('edition')||'us', opinion=params.get('opinion')==='1';
-    let result=await reports({desk,edition,lang:params.get('lang')||'en',opinion,reader:true},force);
+    let result;
+    try {result=await reports({desk,edition,lang:params.get('lang')||'en',opinion,reader:true},force);}
+    catch {result={items:[]};}
     const matches=i=>i.id===params.get('id');
     let row=result.items.find(matches);
     // The hosted index can roll forward between first paint and opening a story.
