@@ -28,7 +28,7 @@
     box.append(node('strong',label,'member-label'));
     const title=issue?'We couldn’t verify your access':verify?'Confirm your email':terminal?'Choose your Terminal':'Go deeper with FYNX';
     box.append(node(terminal?'h1':'h2',title));
-    const message=issue?'Your membership has not changed. Reload to try again.':verify?'Verify the address on your FYNX account to continue.':terminal?'Track markets with Plus or open every desk with Professional.':headlineOnly?'Only the headline is available for this story. Membership adds related FYNX coverage and market comparisons.':'Read the full FYNX brief and explore the data behind the story.';
+    const message=issue?'Your membership has not changed. Reload to try again.':verify?'Verify the address on your FYNX account to continue.':terminal?'Plus opens four market panels. Professional unlocks every desk and tool.':headlineOnly?'Only the headline is available for this story. Membership adds related FYNX coverage and market comparisons.':'Read the full FYNX brief and explore the data behind the story.';
     box.append(node('p',message,'member-lead'));
     if(issue||verify){
       box.append(link(issue?'Try again':'Verify email',issue?location.href:'/auth/verify?returnTo='+route(),'member-next'));
@@ -36,7 +36,7 @@
       const grid=node('div',null,'member-offers'),next=link('','#','member-next');
       grid.setAttribute('role','radiogroup');
       grid.setAttribute('aria-label','Choose a subscription');
-      const plus=['plus','Plus',P?.PRICES?.plus||'$9.99','month',terminal?'Markets desk with watchlists and interactive charts':'Essential reading plus Terminal Markets'];
+      const plus=['plus','Plus',P?.PRICES?.plus||'$9.99','month',terminal?'Watchlist, price charts, top movers and headlines':'Essential reading plus Terminal Markets'];
       const offers=terminal?[plus,['pro','Professional',P?.PRICES?.pro||'$20.99','month','All desks, strategy testing, risk models and AI labs']]:
         [['starter','Essential',P?.PRICES?.starter||'$2.99','week','News briefs, Intelligence and market comparisons'],plus];
       // A deep link to a full Terminal tool should recommend the plan that opens it.

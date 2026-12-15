@@ -13,6 +13,7 @@ const {createServer}=require('./serve-static-preview.cjs');
 async function exercise(browser,base,privateKey,story,tier){
  const page=await browser.newPage(),uid='fixture-'+tier;
  const errors=[],opened=[];
+ let verifiedTier=tier;
  page.on('pageerror',err=>errors.push(err.message));
  await page.addInitScript(uid=>{
    window.testAuth={currentUser:{uid,emailVerified:true},authStateReady:async()=>{}};
@@ -22,13 +23,18 @@ async function exercise(browser,base,privateKey,story,tier){
  await page.route('**/*',route=>{
    const url=new URL(route.request().url());
    const js=body=>route.fulfill({contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'},body});
+   if(tier==='plus'&&url.pathname.endsWith('/terminal-data/markets.json')){
+     const today=new Date().toISOString().slice(0,10);
+     const yesterday=new Date(Date.now()-86400000).toISOString().slice(0,10);
+     return route.fulfill({headers:{'access-control-allow-origin':'*'},json:{version:1,quotes:{QQQ:{history:[[yesterday,102],[today,103]]}}}});
+   }
    if(tier==='plus'&&url.pathname==='/api/research'){
      const fetchedAt=new Date().toISOString(),source='Test fixture',sourceURL='https://example.com/';
      const bars=Array.from({length:260},(_,i)=>({date:new Date(Date.now()-(260-i)*86400000).toISOString().slice(0,10),open:100,high:102,low:98,close:101}));
      const quote={symbol:'SPY',price:101,currency:'USD',asOf:fetchedAt,changePercent:1,basis:'Previous session',source,sourceURL};
      return route.fulfill({json:url.searchParams.get('action')==='history'?
        {symbol:'SPY',currency:'USD',adjusted:true,bars,source,sourceURL,fetchedAt}:
-       {quotes:{SPY:quote},fetchedAt}});
+       {quotes:{SPY:quote,QQQ:{...quote,symbol:'QQQ',price:103,changePercent:-1}},fetchedAt}});
    }
    if(url.pathname==='/auth/firebase.js')return js('export const auth=window.testAuth,app={},authPersistenceReady=Promise.resolve()');
    if(url.pathname.endsWith('/firebase-auth.js'))return js('export const onAuthStateChanged=(a,fn)=>{(window.listeners??=[]).push(fn);queueMicrotask(()=>fn(a.currentUser));return ()=>{}},signOut=()=>{}');
@@ -41,10 +47,10 @@ async function exercise(browser,base,privateKey,story,tier){
      return {records:[{id:'terminal-default',domain:'portfolios',revision:1,data:{holdings:[{symbol:'AAPL',units:2},{symbol:'MSFT',units:3}]}}]};
    }
    if(name!=='consumerLiveWorkspace')return {};
-   if(data.action==='status')return {mode:'live',tier,access:access({tier})};
+   if(data.action==='status')return {mode:'live',tier:verifiedTier,access:access({tier:verifiedTier})};
    if(data.action==='unlock'){
      assert.equal(data.accountUid,uid);
-     const key=unlock({tier},data,{FYNX_WEB_CONTENT_KEY:privateKey});
+     const key=unlock({tier:verifiedTier},data,{FYNX_WEB_CONTENT_KEY:privateKey});
      if(!key)throw Error('Permission denied');
      opened.push(data.scope);
      return {key};
@@ -68,27 +74,70 @@ async function exercise(browser,base,privateKey,story,tier){
      for(const symbol of ['AAPL','MSFT'])assert(await page.getByText(symbol,{exact:true}).count(),'saved holding '+symbol);
      assert.deepEqual(opened,['reading','terminal']);
    }else{
-     await page.waitForSelector(tier==='plus'?'.plus-desk':'.member-wall');
+     await page.waitForSelector(tier==='plus'?'#fx-main':'.member-wall');
      if(tier==='plus'){
-       await page.waitForSelector('.plus-candles rect');
-       await page.getByRole('button',{name:'21D'}).click();
-       assert.equal(await page.locator('.plus-candles rect').count(),21);
-       await page.locator('.plus-candles').press('Home');
-       assert.equal(await page.locator('.plus-candles').getAttribute('aria-valuenow'),'1');
-       await page.locator('[data-sym="QQQ"]').click();
-       assert.equal(await page.locator('.plus-quote b').first().textContent(),'QQQ');
-       await page.locator('.plus-board select').selectOption('gain');
-       assert.equal(await page.locator('.plus-quote b').first().textContent(),'SPY');
+       // A direct link to a Professional tool offers an upgrade in the real
+       // Terminal shell, without loading the page router or its controls.
+       await page.waitForSelector('dialog.fx-upgrade[open]');
+       assert.equal(await page.locator('dialog .fx-get-pro').getAttribute('href'),'/pro?plan=pro#plans');
+       await page.getByRole('button',{name:'Back to Markets'}).click();
+       assert.equal(await page.locator('#fx-main .tp:not(.fx-preview)').count(),4);
+       assert.equal(await page.locator('#fx-main .fx-preview a[href="/pro?plan=pro#plans"]').count(),3);
+       assert.equal(await page.locator('#fx-page,#fx-build,#fx-picker,#fx-edit').count(),0);
+       assert.equal(await page.evaluate(()=>typeof window.FynxTerminalPlugins),'undefined');
+       await page.waitForSelector('#b-focus .fx-chart');
+       await page.locator('#focus-tabs').getByText('1M',{exact:true}).click();
+       assert.match(await page.locator('#b-focus svg').getAttribute('aria-label'),/21 sessions/);
+       await page.locator('#b-focus svg').press('Home');
+       assert.match(await page.locator('.fx-readout').textContent(),/O 100/);
+       await page.locator('#b-mkts').getByText('QQQ',{exact:true}).click();
+       await page.waitForSelector('#b-focus svg[aria-label*="Nasdaq"]');
+       await page.getByRole('button',{name:'☆ Pin QQQ'}).click();
+       assert.equal(await page.locator('#b-mkts .fx-sym b').first().textContent(),'★ QQQ');
+       await page.getByRole('button',{name:'Sort by change'}).click();
+       assert.equal(await page.locator('#b-mkts .fx-sym b').first().textContent(),'SPY');
+       await page.locator('#fx-command').fill('SPY');
+       await page.locator('#fx-command').press('Enter');
+       assert.match(await page.locator('#t-focus').textContent(),/^SPY/);
+       await page.locator('#fx-command').fill('BTEST');
+       await page.locator('#fx-command').press('Enter');
+       await page.waitForSelector('dialog.fx-upgrade[open]');
+       await page.keyboard.press('Escape');
      }else{
-       await page.waitForFunction(()=>document.querySelector('.ftg-preview img')?.naturalWidth>0);
-       assert.equal(await page.locator('.plus-desk').count(),0);
+       await page.waitForFunction(()=>document.querySelector('.ftg-preview img')?.naturalWidth===3420);
+       assert.equal(await page.locator('#fx-command,#fx-main').count(),0);
+       assert.equal(await page.locator('.member-next').getAttribute('href'),'/pro?plan=pro#plans');
+       await page.locator('.member-option').first().click();
+       assert.equal(await page.locator('.member-next').getAttribute('href'),'/pro?plan=plus#plans');
      }
-     for(const width of [390,1366]){
+     for(const width of [320,390,768,1366]){
        await page.setViewportSize({width,height:850});
-       assert(await page.locator('.ftg-access').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+       if(tier==='plus' && width<760){
+         assert(await page.locator('#fx-keys').evaluate(keys=>{
+           const rows=[...keys.children].map(k=>k.getBoundingClientRect().top);
+           return rows[0]===rows[2] && rows[2]<rows[3] && rows[3]===rows[5] && rows[5]<rows[6];
+         }),'phone shortcuts fit in two rows above the upgrade link');
+       }
+       assert(await page.locator(tier==='plus'?'body':'.ftg-access').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'width '+width);
      }
-     assert.equal(await page.locator('#fx-command').count(),0);
      assert.deepEqual(opened,tier==='plus'?['reading','markets']:tier?['reading']:[]);
+   }
+   if(tier==='plus'){
+     // The same identity can change plans while a Terminal tab is open.
+     // The server response, not browser storage or a return URL, owns the switch.
+     await page.setViewportSize({width:1366,height:850});
+     async function changePlan(next){
+       verifiedTier=next;
+       await Promise.all([page.waitForEvent('load'),page.evaluate(()=>{void window.FYNXPlan.refresh();})]);
+     }
+     await changePlan('pro');
+     await page.waitForFunction(()=>document.querySelector('#fx-page-name')?.textContent.includes('Portfolio'));
+     assert.equal(await page.locator('.fx-preview').count(),0);
+     assert.equal(await page.locator('#fx-build').count(),1);
+     await changePlan('starter');
+     await page.waitForSelector('.member-wall');
+     assert.equal(await page.locator('#fx-command,#fx-page,#fx-main').count(),0);
+     assert.deepEqual(opened,['reading','markets','terminal']);
    }
    assert.deepEqual(errors,[]);
    console.log('Reading, sign-out and Terminal permissions passed for '+(tier||'free'));
@@ -100,7 +149,8 @@ async function run(){
  protect(dir,publicKey);
  const slug=JSON.parse(fs.readFileSync(path.join(dir,'intelligence/data/articles.json'),'utf8')).articles[0].slug;
  const story='/intelligence/'+slug+'/';
- assert.ok(!fs.existsSync(path.join(dir,'assets/js/terminal/app.js')));
+ for (const file of ['terminal/app.js','terminal/market-panels.js','markets-desk.js'])
+   assert.ok(!fs.existsSync(path.join(dir,'assets/js',file)),file+' must be encrypted');
  assert.ok(!fs.readFileSync(path.join(dir,story,'index.html'),'utf8').includes('id="analysis"'));
  const server=createServer({root:dir});
  const browser=await chromium.launch({headless:true,...(process.env.FYNX_CHROMIUM_PATH?{executablePath:process.env.FYNX_CHROMIUM_PATH}:{channel:'chrome'})});

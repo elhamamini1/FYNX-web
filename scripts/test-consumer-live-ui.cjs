@@ -3271,3 +3271,16 @@ test('complimentary Plus can opt in to a paid Professional subscription without 
   assert.equal(h.location.hostname,'checkout.stripe.com');
  }finally{h.close();}
 });
+
+test('verified Plus and Professional open their Terminal directly on the active card without billing',async()=>{
+ for(const [tier,terminal] of [['plus','markets'],['pro','full']]){
+  const h=await load({user:true,handler:data=>data.action==='status'?{mode:'live',tier,plans:PLANS,access:{terminal},hasBillingAccount:true}:undefined});
+  try{
+   const button=h.document.querySelector('[data-plan="'+tier+'"]');
+   assert.equal(button.textContent,'Open Terminal →');assert.equal(button.disabled,false);
+   await button.onclick();
+   assert.equal(new URL(h.location.href).pathname,'/terminal');
+   assert.equal(h.calls.some(c=>c.action==='checkout'||c.action==='portal'),false);
+  }finally{h.close();}
+ }
+});

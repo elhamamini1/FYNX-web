@@ -19,6 +19,12 @@ The popup requires writable session storage. On a blocked store, the form offers
 
 See [Firebase redirect guidance](https://firebase.google.com/docs/auth/web/redirect-best-practices) for the reverse proxy and provider registration steps.
 
+## Terminal releases
+
+The current Free and Essential accounts see a dated screenshot and plan selector. The Plus release contains the Terminal header, quote and headline strips, function keys, and the shared market panel code. It mounts MKTS, GP, MOV and TOP. The three Professional tiles use static product images. Commands and direct links can show an upgrade prompt but cannot load the Professional router. The full release includes the complete application and its plugins. The verified owner retains full access. Existing grandfathered prices outside the current catalog keep their original entitlements.
+
+Run the encrypted browser test on a disposable packaged site. It seals the build with temporary keys, tests all four tiers, and checks that a cached plan cannot grant access. The deployed service must use the key matching the release public key.
+
 ## Screenshot refresh
 
-The cover and plans use browser captures of the actual Plus desk from December 14, 2026. The quotes and SPY adjusted prices came from the public FYNX research service. To refresh, use an isolated local browser account without personal pins. Wait for all eight prices and the default 63 trading days. Capture the .plus-board element at 1524 CSS pixels and .plus-chart at 390 CSS pixels in both themes at double density. Keep account details and browser chrome outside the capture. Update the versioned asset names, dates and release check together. No saved quote files or account sessions belong in the release.
+The cover and plans use the supplied December 14, 2026 Professional Commodities screenshot, limited to the Terminal viewport. The separate Plus thumbnail comes from the packaged Markets desk at 1440 × 900 CSS pixels and double density. Use an isolated account with no private pins and wait for the actual quotes, daily history and attributed headlines. Keep the native desk colors in both site themes. Keep browser chrome, any private account information and saved sessions out of the release. Update the versioned filenames, dates and release check together.

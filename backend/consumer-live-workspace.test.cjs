@@ -683,6 +683,7 @@ test('private plans require an explicit conversion, including Free',async()=>{
   const h=harness({testPlans:JSON.stringify({[id]:tier})});
   const status=await h.call({action:'status'});
   assert.equal(status.tier,tier==='free'?null:tier);assert.equal(status.accessProvider,'tester');
+  assert.equal(status.access.terminal,({free:null,starter:null,plus:'markets',pro:'full'})[tier]);
   await assert.rejects(h.call({action:'checkout',tier:'plus'}),{code:'failed-precondition'});
   assert.equal(h.calls.length,0);
   if(tier==='free')await assert.rejects(h.call({action:'coverage'}),{code:'permission-denied'});
@@ -730,4 +731,25 @@ test('complimentary Plus can start a deliberate Professional checkout and only v
  assert.equal(limited.features.complimentaryCheckout,false);
  assert.equal(limited.access.terminal,'markets');
  await assert.rejects(unavailable.call(checkout));
+});
+
+test('Terminal follows the verified subscription, including changes on one account',async()=>{
+ const h=harness({customer:true});
+ for(const [tier,cents,level] of [[null,0,null],['starter',299,null],['plus',999,'markets'],['pro',2099,'full'],['plus',999,'markets'],[null,0,null]]){
+  h.state.subscriptions=tier?[h.sub(tier)]:[];
+  const status=await h.call({action:'status',tier:'pro',owner:true});
+  assert.equal(status.subscription?.cents||0,cents);
+  assert.equal(status.access.terminal,level);
+  if(tier==='pro'){
+   const usage=await h.call({action:'usage',op:'read',cat:'all'});
+   for(const cat of ['analysis','ai','backtest'])assert.equal(usage.limits[cat],null);
+  }
+ }
+});
+test('verified owner can enter all Terminal desks without a charge',async()=>{
+ const email=require('./owner-access.cjs').OWNER_EMAILS[0];
+ const h=harness({user:{email}});
+ const status=await h.call({action:'status'});
+ assert.equal(status.owner,true);assert.equal(status.access.terminal,'full');
+ assert.equal(h.calls.length,0);
 });

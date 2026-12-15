@@ -43,21 +43,18 @@ async function boot(){
       const payload=await M.open(full?'terminal':'markets',await response.json(),state.uid);
       if(job!==revision||auth.currentUser?.uid!==state.uid)return;
       started=true;
+      const bundle=JSON.parse(payload);
+      document.body.insertAdjacentHTML('beforeend',bundle.shell);
+      document.body.classList.toggle('fx-plus',!full);
+      reveal();
+      // Classic plugins register in order and the application consumes them last.
+      for(const code of bundle.code){
+        const script=document.createElement('script');script.textContent=code;document.body.append(script);script.remove();
+      }
       if(full){
-        const bundle=JSON.parse(payload);
-        document.body.insertAdjacentHTML('beforeend',bundle.shell);
-        reveal();
-        // Classic plugins register in order and the application consumes them last.
-        for(const code of bundle.code){
-          const script=document.createElement('script');script.textContent=code;document.body.append(script);script.remove();
-        }
         import('/assets/js/terminal/notify-bridge.js?v=20261210-account-home-trader-1').catch(()=>{});
         import('/assets/js/terminal/journal.js?v=20261210-trader-1').catch(()=>{});
-      }else{
-        const script=document.createElement('script');script.textContent=payload;document.body.append(script);script.remove();
-        window.FynxMarketsDesk(state.uid);
-      }
-      reveal();
+      }else window.FynxMarketsDesk(state.uid);
     }catch{if(job===revision)locked(state,true);}
   }
   P.onChange(update);
@@ -74,14 +71,9 @@ else boot();
 
 // Only a dated screenshot is public. Never request the protected desk for a preview.
 function showPreview(host){
-  host.innerHTML='<div class="ftg-caption">Terminal Markets <span>Snapshot · 14 Dec 2026</span></div>'+
-    '<picture><source media="(max-width:680px)"><img alt="FYNX Markets desk with an SPY daily candlestick chart"></picture>';
-  const sync=()=>{
-    const theme=root.dataset.theme==='light'?'light':'dark';
-    const base='/assets/img/previews/markets-1214-'+theme;
-    host.querySelector('source').srcset=base+'-mobile.png';
-    host.querySelector('img').src=base+'.png';
-  };
-  sync();
-  new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['data-theme']});
+  const image='/assets/img/previews/terminal-commodities-1214.png';
+  host.innerHTML='<div class="ftg-caption">Professional · Commodities <span>14 Dec 2026</span></div>'+
+    '<a href="'+image+'" target="_blank" rel="noopener" aria-label="Open the full Terminal screenshot in a new tab">'+
+      '<img width="3420" height="1850" alt="FYNX Commodities desk with crude oil chart, futures heat map and market news" src="'+image+'">'+
+      '<span>Full screenshot ↗</span></a>';
 }

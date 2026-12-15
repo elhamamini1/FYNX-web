@@ -109,7 +109,8 @@ test('Terminal backlog refresh pins only selected build-managed assets and rewri
  // Release Asset Regression reads the checkout. Site Quality first publishes
  // the scoped versions from the merge commit. Require one complete set.
  const pinnedBoot = [
-  ['app','20261213-port-session-feed-2'],
+  ['app','20261214-terminal-3'],
+  ['market-panels','20261214-terminal-3'],
   ['factorloop','20261213-factor-shown-csv-1'],
   ['optlab','20261213-optlab-evaluation-csv-1'],
   ['portfolio','20261213-port-matched-session-1'],
