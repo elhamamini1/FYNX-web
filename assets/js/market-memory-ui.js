@@ -157,6 +157,10 @@
       $('[data-mm-status]').hidden = true; body.hidden = false;
       const hz = r.horizons, cur = hz.find(h => h.id === state.horizon && h.status !== 'needs-intraday') || hz.find(h => h.id === '1d');
       state.horizon = cur.id;
+      // The Terminal redraws both horizon controls; only restore focus if it is still on one of them.
+      const active = document.activeElement;
+      const focusedHorizon = variant === 'terminal' && root.contains(active) && active.matches('[data-mm-h]') ? active : null;
+      const focusArea = focusedHorizon?.closest('[data-mm-tabs]') ? '[data-mm-tabs]' : '[data-mm-table]';
       $('[data-mm-sentence]').textContent = C.sentence(cur, name(state.market), set.noun);
       $('[data-mm-range]').textContent = `${name(state.market)} · ${fmtDate(r.from)} to ${fmtDate(r.to)} · ${r.eventsInRange} of ${r.events} events inside the price history`;
       $('[data-mm-table]').innerHTML = `<thead><tr><th scope="col">Window</th><th scope="col">Events</th><th scope="col">Rose</th><th scope="col">Median move</th><th scope="col">Average move</th><th scope="col" title="Typical absolute move on event windows divided by ordinary windows">Size vs ordinary</th><th scope="col" title="Welch t-test of the average move against ordinary windows">p-value</th></tr></thead><tbody>` +
@@ -184,6 +188,10 @@
         <li><b>Comparison.</b> Ordinary windows are every other day in the same history, measured the same way. "Rose" shows the share of up moves with a Wilson 95% interval; the p-value is a Welch t-test of the average move against ordinary windows. Looking at many markets and windows at once makes some small p-values appear by chance.</li>
         <li><b>Events.</b> ${ev2?.fomc?.events?.length ? `Fed decisions from the <a href="${esc(ev2.fomc.sourceURL)}" target="_blank" rel="noopener">Federal Reserve's meeting calendars</a> (${ev2.fomc.events.length} statements since ${esc(fmtDate(ev2.fomc.from))}); hike, cut or hold from the <a href="${esc(ev2.fomc.outcomeSourceURL)}" target="_blank" rel="noopener">target range upper limit</a>. ` : ''}${ev2?.claims?.count ? `Jobless claims release days from the <a href="${esc(ev2.claims.sourceURL)}" target="_blank" rel="noopener">US Department of Labor</a>. ` : ''}${ev2?.releases?.count ? `Other releases are archived by FYNX every hour since ${esc(fmtDate((ev2.releases.collectingSince || '').slice(0, 10)))} (${ev2.releases.count} so far); this history grows over time and is not back-filled.` : ''}</li>
         <li><b>Limits.</b> Past behaviour can change. Other news on the same day moves prices too. Results are for research and education, not trading advice.</li></ul>`;
+      if (focusedHorizon) {
+        const replacement = [...$(focusArea).querySelectorAll('[data-mm-h]')].find(button => button.dataset.mmH === focusedHorizon.dataset.mmH);
+        replacement?.focus({preventScroll: true});
+      }
       save();
     }
     mSel.addEventListener('change', () => { state.market = mSel.value; render(); });
