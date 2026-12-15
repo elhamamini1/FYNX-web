@@ -109,5 +109,15 @@ ok(same(sides([{med:100.0000001,act:100},{med:100,act:100.0000001},{med:0,act:10
 ok(same(sides([lo,hi].filter(x=>K.pastCheckMatches(x,'flat','below'))),
   {above:1,below:0,exact:0,unavailable:0}), 'outcomes can be summarized for the exact filtered subset');
 
+const smallMiss = {c0:200,lo:95,hi:110,act:90}, bigMiss = {c0:100,lo:95,hi:110,act:114},
+  insideBand = {c0:100,lo:95,hi:110,act:110}, missingBand = {c0:0,lo:95,hi:110,act:111};
+const orderInput = [smallMiss, insideBand, missingBand, bigMiss, {...bigMiss}];
+ok(K.pastRangeMiss(smallMiss) === .025 && K.pastRangeMiss(bigMiss) === .04, 'range misses use starting close, not just absolute dollar distance');
+ok(K.pastRangeMiss(insideBand) === 0 && K.pastRangeMiss(missingBand) === null, 'exact edge is inside; invalid starting price is unavailable');
+const ordered = K.rankPastRangeMisses(orderInput);
+ok(ordered[0] === bigMiss && ordered[1] === orderInput[4] && ordered[2] === smallMiss &&
+  ordered[3] === insideBand && ordered[4] === missingBand, 'rank misses above in-range and unavailable, keeping tie order');
+ok(orderInput[0] === smallMiss && K.rankPastRangeMisses([]).length === 0, 'ranking preserves input and handles no results');
+
 console.log(fail ? `${fail} Kronos page check(s) failed` : 'Kronos Terminal page checks passed');
 process.exit(fail ? 1 : 0);
