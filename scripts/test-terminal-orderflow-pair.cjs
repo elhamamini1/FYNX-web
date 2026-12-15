@@ -9,7 +9,17 @@ const source = readFileSync(join(__dirname, '../assets/js/terminal/orderflow.js'
 function boot() {
   const dom = new JSDOM('<main id="page"></main><div id="oflow"></div><div id="dom"></div><span id="n-oflow"></span><span id="n-dom"></span>', { runScripts: 'outside-only', pretendToBeVisual: true });
   const {window: w} = dom, doc = w.document, pages = new Map(), state = new Map(), sockets = [], intervals = new Map();
-  let serial = 0;
+  const timeouts = new Map();
+  let serial = 0, now = 0, hidden = false;
+  Object.defineProperty(doc, 'hidden', {get: () => hidden});
+  w.setTimeout = (callback, delay) => { const id = ++serial; timeouts.set(id, {at: now + delay, callback}); return id; };
+  w.clearTimeout = id => timeouts.delete(id);
+  const tick = () => {
+    now += 1000;
+    intervals.get(1)();
+    for (const [id, task] of [...timeouts]) if (task.at <= now && timeouts.delete(id)) task.callback();
+  };
+  const visibility = value => { hidden = value; doc.dispatchEvent(new w.Event('visibilitychange')); };
   w.setInterval = callback => { const id = ++serial; intervals.set(id, callback); return id; };
   w.clearInterval = id => intervals.delete(id);
   w.WebSocket = class {
@@ -29,7 +39,7 @@ function boot() {
   intervals.get(1)();
   const snapshot = (socket, symbol, bid) => socket.emit({channel:'book',type:'snapshot',data:[{symbol,bids:[{price:bid,qty:2}],asks:[{price:bid+1,qty:1}]}]});
   const pick = (scope, pair) => { const sel = doc.querySelector(scope+' select'); sel.value = pair; sel.dispatchEvent(new w.Event('change')); };
-  return {w, doc, T, state, sockets, snapshot, pick, intervals};
+  return {w, doc, T, state, sockets, snapshot, pick, intervals, tick, visibility, timeouts};
 }
 
 test('changing pair clears old quotes in both views and keeps all pair labels aligned', () => {
@@ -81,5 +91,65 @@ test('late callbacks from the previous socket cannot replace the new pair or res
     assert.equal(current.sent[0].params.symbol[0],'ETH/USD');
     assert.equal(T.OrderFlow.state.bids.get(3000),2);
     assert.equal(intervals.size,2,'one current sampler');
+  } finally { w.close(); }
+});
+
+test('leaving both order-book views closes the feed after a single grace period and can reopen it', () => {
+  const {w, doc, sockets, T, tick, intervals, timeouts} = boot();
+  try {
+    sockets[0].open();
+    doc.getElementById('page').replaceChildren();
+    doc.getElementById('oflow').replaceChildren();
+    tick();
+    assert.equal(sockets[0].readyState, 1, 'depth ladder still needs the shared feed');
+    doc.getElementById('dom').replaceChildren();
+    for (let i=0;i<3;i++) tick();
+    assert.equal(sockets[0].readyState, 1);
+    tick();
+    assert.equal(sockets[0].readyState, 3);
+    assert.equal(T.OrderFlow.state.status, 'idle');
+    assert.equal(intervals.size, 1, 'only the visibility watcher remains');
+    assert.equal(timeouts.size, 0);
+    T.RENDER.dom();
+    tick();
+    assert.equal(sockets.length, 2, 'return starts exactly one fresh connection');
+    sockets[1].open();
+    assert.equal(intervals.size, 2);
+  } finally { w.close(); }
+});
+
+test('returning before the foreground deadline cancels the disconnect', () => {
+  const {w, doc, sockets, T, tick, timeouts} = boot();
+  try {
+    sockets[0].open();
+    for (const id of ['page','oflow','dom']) doc.getElementById(id).replaceChildren();
+    tick(); tick();
+    T.RENDER.oflow();
+    tick();
+    assert.equal(timeouts.size, 0);
+    for (let i=0;i<8;i++) tick();
+    assert.equal(sockets[0].readyState, 1);
+    assert.equal(sockets.length, 1);
+  } finally { w.close(); }
+});
+
+test('background tabs use a single sixty-second deadline and early return keeps the current socket', () => {
+  const {w, sockets, tick, visibility, intervals, timeouts} = boot();
+  try {
+    sockets[0].open();
+    visibility(true);
+    for (let i=0;i<59;i++) tick();
+    assert.equal(sockets[0].readyState, 1);
+    visibility(false);
+    tick();
+    assert.equal(timeouts.size, 0);
+    assert.equal(sockets.length, 1);
+    visibility(true);
+    for (let i=0;i<60;i++) tick();
+    assert.equal(sockets[0].readyState, 3);
+    assert.equal(intervals.size, 1);
+    visibility(false);
+    tick();
+    assert.equal(sockets.length, 2);
   } finally { w.close(); }
 });

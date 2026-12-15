@@ -118,12 +118,31 @@
     }, SAMPLE_MS);
   }
   function stopSampler() { clearInterval(OF.sampler); OF.sampler = 0; }
-  // Run only while a panel or page shows the tool.
-  setInterval(() => {
-    const visible = !!document.querySelector('.of-canvas,.of-dom') && !document.hidden;
-    if (visible && !OF.wanted) { OF.wanted = true; connect(); }
-    else if (!visible && OF.wanted) { clearTimeout(OF.hideTimer); OF.hideTimer = setTimeout(() => { if (!document.querySelector('.of-canvas,.of-dom') || document.hidden) disconnect(); }, document.hidden ? 60000 : 3000); }
-  }, 1000);
+  // Give navigation and background tabs a grace period without rearming it on every poll.
+  let pauseTimer = null, pauseDelay = 0;
+  const viewIsVisible = () => !document.hidden && !!document.querySelector('.of-canvas,.of-dom');
+  function cancelPause() {
+    if (pauseTimer !== null) clearTimeout(pauseTimer);
+    pauseTimer = null;
+  }
+  function reconcileVisibility() {
+    if (viewIsVisible()) {
+      cancelPause();
+      if (!OF.wanted) { OF.wanted = true; connect(); }
+      return;
+    }
+    if (!OF.wanted) return;
+    const delay = document.hidden ? 60000 : 3000;
+    if (pauseTimer !== null && pauseDelay === delay) return;
+    cancelPause();
+    pauseDelay = delay;
+    pauseTimer = setTimeout(() => {
+      pauseTimer = null;
+      if (!viewIsVisible()) disconnect();
+    }, delay);
+  }
+  document.addEventListener('visibilitychange', reconcileVisibility);
+  setInterval(reconcileVisibility, 1000);
 
   /* --- signal test --------------------------------------------------------------------------------------- */
   // For each horizon h: non-overlapping samples every h, forward mid return in basis points, Pearson IC with OBI,
