@@ -228,3 +228,9 @@ html body[data-fynx-terminal] .fw-live-terminal .fw-live-tools strong { color:va
   .nr-market-table:has(#homeQuoteRows td[colspan]) {height:420px}
   .nr-market-table #homeQuoteRows td[colspan] {vertical-align:top}
 }
+
+.nr-continuation { margin-block:24px; }
+#homeMoreStories { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:28px }
+#homeMoreStories > article { min-width:0; align-items:start }
+#homeMoreStories .nr-kind { overflow-wrap:anywhere }
+@media(max-width:760px){#homeMoreStories {grid-template-columns:minmax(0,1fr)}}

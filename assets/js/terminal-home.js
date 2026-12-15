@@ -34,7 +34,7 @@
   }
   function leadImage(item, stories = []) {
     if(item&&Object.prototype.hasOwnProperty.call(item,'imageUrl'))return window.FYNXNewsroomMedia?.canonicalFigure(item,{className:'nr-story-image',loading:'eager'})||null;
-    const meta = item?.image, context = () => window.FYNXNewsroomMedia?.createFigure(activeEdition === 'us' ? 'markets' : activeEdition === 'uk' ? 'finance' : 'world', {loading:'eager',story:stories});
+    const meta = item?.image, context = () => window.FYNXNewsroomMedia?.createFigure('markets', {loading:'eager',story:stories});
     const permitted = meta && (meta.licensed === true || /^(cc0|cc[- ]by(?:[- ]sa)?(?:[ -][34]\.0)?|public domain|publisher[- ]licensed)$/i.test(meta.license));
     if (!permitted || !safeURL(meta.url) || !meta.credit || !meta.license) return context();
     const figure = node('figure',undefined,'nr-story-image'), img = node('img'); img.fetchPriority='high'; img.src=meta.url; img.alt=typeof meta.alt==='string'?meta.alt:''; img.loading='eager'; img.decoding='async'; img.referrerPolicy='no-referrer';
@@ -64,6 +64,12 @@
     if (signature === briefingSignature && items.length) return;
     briefingSignature = signature;
     lead.replaceChildren(); latest.replaceChildren(); secondary.replaceChildren();
+    // Keep the quote column next to a compact list. Continue below all three columns.
+    const continuation = $('homeMoreStories');
+    if (continuation) {
+      continuation.replaceChildren();
+      continuation.parentElement.hidden = items.length <= 12;
+    }
     lead.setAttribute('aria-busy','false'); latest.setAttribute('aria-busy','false');
     if(first)lead.dataset.articleId=first.articleId||first.id;else delete lead.dataset.articleId;
     window.FYNXNewsReaderData?.prefetch(items.slice(0,2).filter(i=>!i.desk));
@@ -78,12 +84,12 @@
       $('briefingSource').textContent = first.source ? kind(first)+' · '+first.source : kind(first);
       const title = node('h2'); title.id = 'briefing-title'; title.append(sourceLink(first)); lead.append(title,time(first));
       items.slice(1,3).forEach(item => secondary.append(miniStory(item)));
-      items.slice(3).forEach(item => {
+      items.slice(3).forEach((item,index) => {
         const article = node('article',undefined,'nr-latest-story');
         article.dataset.articleId=item.articleId||item.id;
         const recent = new Date(item.publishedAt).toDateString() === new Date().toDateString();
         const stamp = node('time', new Date(item.publishedAt).toLocaleString([], recent ? {hour:'2-digit',minute:'2-digit',hourCycle:'h23'} : {month:'short',day:'numeric'})); stamp.dateTime = item.publishedAt; stamp.title = date(item.publishedAt);
-        const detail = node('div'), title = node('h3'); title.append(sourceLink(item)); detail.append(title,node('span',(item.source||kind(item))+(item.stale?' · Saved':''),'nr-kind')); article.append(stamp,detail); const pic = thumbFor(item); if (pic) {article.classList.add('has-thumb'); article.append(pic);} const credit=window.FYNXNewsroomMedia?.attribution?.(item);if(credit)detail.append(credit); latest.append(article);
+        const detail = node('div'), title = node('h3'); title.append(sourceLink(item)); detail.append(title,node('span',(item.source||kind(item))+(item.stale?' · Saved':''),'nr-kind')); article.append(stamp,detail); const pic = thumbFor(item); if (pic) {article.classList.add('has-thumb'); article.append(pic);} const credit=window.FYNXNewsroomMedia?.attribution?.(item);if(credit)detail.append(credit); (index >= 9 && continuation || latest).append(article);
       });
       if (items.length <= 3) latest.append(node('p','You’re up to date with the available coverage.','nr-empty'));
     }
@@ -129,7 +135,7 @@
       const result = topicResults.find(value => value.id === id)?.result;
       const section = node('section',undefined,'nr-topic-section'), head = node('div',undefined,'nr-section-head'), title = node('h3'), link = node('a',label+' →');
       link.href = '/news/'+id+'?edition='+encodeURIComponent(activeEdition); title.append(link); head.append(title); section.append(head);
-      const contextId = activeEdition !== 'us' && ['politics','economics','energy'].includes(id) ? 'world' : id;
+      const contextId = id;
       const list = node('div',undefined,'nr-topic-stories');
       // Newest first; a quiet desk shows its latest older stories, then the Global edition's, never an empty box.
       let rows = freshFirst(result?.items, activeEdition, 3, seen);

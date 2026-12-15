@@ -4,12 +4,16 @@ class ResearchStore extends EventTarget {
   state=C.defaultState();key=null;ready=false;readOnly=false;reason='';raw=null;
   async initialize() {
     await connected;
-    subscribe(s=>{if(this.uid!==s.uid){this.uid=s.uid;this.switchScope(s.uid);}else if(this.account){this.ready=s.ready;this.read();}});
+    subscribe(s=>{if(this.uid!==s.uid){this.uid=s.uid;this.switchScope(s.uid);}else if(this.account&&this.key){this.ready=s.ready;this.read();}});
     addEventListener('storage',event=>{if(!this.account&&event.key===this.key)this.read();});
   }
   async switchScope(uid) {
     const generation=(this.generation||0)+1;this.generation=generation;
     this.ready=false;
+    this.key=null;
+    this.account=!!uid;
+    this.state=C.defaultState();
+    this.dispatchEvent(new Event('change'));
     const scope=uid?[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(uid)))].map(b=>b.toString(16).padStart(2,'0')).join(''):'guest';
     if(this.generation!==generation)return;
     this.key='fynx.research.v1.'+scope;this.account=!!uid;this.ready=!uid||sync.ready;this.read();
@@ -63,7 +67,7 @@ class ResearchStore extends EventTarget {
 }
 export const store=new ResearchStore();
 store.addEventListener('change',()=>{
-  $('#storage-status').textContent=store.account?`Account workspace · ${sync.status==='synced'?'Shared with your iPhone':sync.error||sync.status}`:'Guest workspace · Saved in this browser only';
+  $('#storage-status').textContent=!store.key?'Opening your workspace…':store.account?`Account workspace · ${sync.status==='synced'?'Shared with your iPhone':sync.error||sync.status}`:'Guest workspace · Saved in this browser only';
   const warning=$('#storage-warning');warning.hidden=!store.readOnly;
   warning.innerHTML=store.readOnly?`${escape(store.reason)} <div class="actions"><button class="secondary" id="recover-workspace">Export recovery copy</button><button class="secondary" id="reset-workspace">Reset saved workspace</button></div>`:'';
 });

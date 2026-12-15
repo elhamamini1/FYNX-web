@@ -132,9 +132,6 @@ test('both News entry routes render first twenty IDs unchanged and keep search a
     const h=setup(t,{html:read(route),url:'https://www.fynxfinanceworld.com/'+route,payload:envelope(items)});
     h.run('assets/js/newsroom-media.js');h.run('assets/js/news-intelligence.js');await tick();await tick();h.loaded();
     const ids=()=>[...h.doc.querySelectorAll('.fn-story')].map(node=>node.dataset.articleId);
-    // The public feed now pages in tens. Verify each page boundary and order.
-    assert.deepEqual(ids(),items.slice(0,10).map(item=>item.id),route);
-    h.doc.querySelector('[data-news-more]').click();
     assert.deepEqual(ids(),items.slice(0,20).map(item=>item.id),route);
     h.doc.querySelector('[data-news-more]').click();assert.deepEqual(ids(),items.map(item=>item.id));
     const search=h.doc.querySelector('[data-news-search]');search.value='Canonical report 23';search.dispatchEvent(new h.w.Event('input',{bubbles:true}));assert.deepEqual(ids(),[items[23].id]);
@@ -197,7 +194,7 @@ test('alternate Home preserves the canonical first twenty, repeated headlines, a
   const data=createTerminalData({location:h.w.location,FYNXMarketIntelligenceData:h.w.FYNXMarketIntelligenceData},{now:()=>NOW});
   h.w.FynxTerminalData={...data,instruments:[],loadQuotes:async()=>({quotes:{}}),loadHistory:async()=>({bars:[],message:'History unavailable in this fixture.'})};
   h.run('assets/js/newsroom-media.js');h.run('assets/js/terminal-home.js');await tick();await tick();h.loaded();
-  const rendered=[...h.doc.querySelectorAll('#homeLeadStory[data-article-id],#homeSecondaryStories article,#homeLatestStories article')];
+  const rendered=[...h.doc.querySelectorAll('#homeLeadStory[data-article-id],#homeSecondaryStories article,#homeLatestStories article, #homeMoreStories article')];
   assert.deepEqual(rendered.map(node=>node.dataset.articleId),items.slice(0,20).map(item=>item.id));
   const headline=h.doc.querySelector('#homeLeadStory h2 a');
   const refresh=h.doc.querySelector('#homeBriefingRefresh');

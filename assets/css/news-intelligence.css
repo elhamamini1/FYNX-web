@@ -81,3 +81,22 @@ html[data-theme=dark] .fn-tv-source,html[data-theme=dark] .fn-tv-title,html[data
 @media(max-width:1150px){.fn-tv-grid,.fn-media-libraries{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.fn-tv-grid,.fn-media-libraries{grid-template-columns:1fr}.fn-tv-grid{gap:16px}.fn-tv-title{font-size:19px}.fn-tv-dialog{width:100vw;max-width:100vw;border-radius:14px}}
 @media(prefers-reduced-motion:reduce){.fn-tv-card,.fn-tv-thumb img{transition:none}.fn-tv-skeleton .fn-tv-thumb,.fn-tv-line{animation:none}}
+
+/* Keep native platform menus, with a visible affordance and space for long names. */
+.fn-news-page .fn-media-toolbar { align-items:end; gap:16px; flex-wrap:wrap }
+.fn-news-page .fn-selects { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:12px; width:min(100%,480px); min-width:0 }
+.fn-news-page .fn-selects label { position:relative; width:100%; display:grid; gap:6px; min-width:0; font-size:12px; font-weight:650; letter-spacing:.01em }
+.fn-news-page .fn-selects select {
+  appearance:none; -webkit-appearance:none; width:100%; min-width:0; max-width:none; min-height:46px;
+  border:1px solid var(--terminal-line,#8c9993); border-radius:6px; padding:9px 34px 9px 12px;
+  background:var(--terminal-bg,#fff);
+  color:var(--terminal-text,#14221b); font:500 16px/1.4 system-ui,sans-serif; text-overflow:ellipsis;
+}
+.fn-news-page .fn-selects label::after {
+  content:''; pointer-events:none; position:absolute; inset-inline-end:16px; bottom:21px;
+  width:7px; height:7px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(45deg)
+}
+.fn-news-page .fn-selects select:focus-visible { outline:3px solid var(--terminal-green,#23725c); outline-offset:2px }
+.fn-news-page .fn-selects option { color:CanvasText; background:Canvas }
+@media(max-width:540px){.fn-news-page .fn-selects{grid-template-columns:1fr;width:100%}}
+@media(forced-colors:active){.fn-news-page .fn-selects select{appearance:auto}.fn-news-page .fn-selects label::after{display:none}}

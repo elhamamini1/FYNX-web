@@ -119,6 +119,22 @@
     aside.setAttribute('aria-label', 'Calendar resources');
     tabs.after(layout);
     panels.forEach(function (panel) { main.append(panel); });
+    const economic = main.querySelector('#calendar-panel-economic');
+    if (economic) {
+      const steps = el('nav','calendar-next');
+      steps.setAttribute('aria-label','Plan around a release');
+      for (const [label,detail,destination] of [
+        ['Set an event reminder','Choose releases and alert times.','/tools/calendar-alerts'],
+        ['Check for holidays','Look up closures and early finishes.','/calendar?section=holidays'],
+        ['Compare market hours','Find the overlap between sessions.','/calendar?section=hours']
+      ]) {
+        const link=el('a');
+        link.href=destination;
+        link.append(el('strong','',label+' →'),el('span','',detail));
+        steps.append(link);
+      }
+      economic.append(steps);
+    }
     aside.append(directory);
     layout.append(main, aside);
   }

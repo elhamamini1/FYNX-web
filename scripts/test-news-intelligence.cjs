@@ -158,21 +158,21 @@ test('article history retains expanded coverage across refreshes only within its
   link.addEventListener('click',event => event.preventDefault());
   link.click();
   const entry = feed.win.history.state;
-  assert.equal(entry.fynxNews.limit,20);
+  assert.equal(entry.fynxNews.limit,30);
   const back = harness(t,{headlines,entry});
   back.win.dispatchEvent(new back.win.Event('fynx:news-updated'));
   const other = harness(t,{headlines,entry:{fynxNews:{...entry.fynxNews,edition:'uk'}}});
   await tick();
-  assert.equal(back.all('.fn-story').length,20);
-  assert.equal(other.all('.fn-story').length,10);
+  assert.equal(back.all('.fn-story').length,30);
+  assert.equal(other.all('.fn-story').length,20);
 });
 
-test('headline pagination starts with ten rows and adds ten and searching resets the visible limit', async t => {
-  const h = harness(t, { headlines: () => Promise.resolve(result(Array.from({ length: 23 }, (_, i) => story(String(i))))) }); await tick();
-  assert.equal(h.all('.fn-story').length, 10); assert.equal(h.query('[data-news-more]').hidden, false);
-  h.click('[data-news-more]'); assert.equal(h.all('.fn-story').length, 20); assert.equal(h.query('[data-news-more]').hidden, false);
-  h.click('[data-news-more]'); assert.equal(h.all('.fn-story').length, 23); assert.equal(h.query('[data-news-more]').hidden, true);
-  h.input('[data-news-search]', 'Market story'); assert.equal(h.all('.fn-story').length, 10);
+test('headline pagination starts with twenty rows and adds ten and searching resets the visible limit', async t => {
+  const h = harness(t, { headlines: () => Promise.resolve(result(Array.from({ length: 33 }, (_, i) => story(String(i))))) }); await tick();
+  assert.equal(h.all('.fn-story').length, 20); assert.equal(h.query('[data-news-more]').hidden, false);
+  h.click('[data-news-more]'); assert.equal(h.all('.fn-story').length, 30); assert.equal(h.query('[data-news-more]').hidden, false);
+  h.click('[data-news-more]'); assert.equal(h.all('.fn-story').length, 33); assert.equal(h.query('[data-news-more]').hidden, true);
+  h.input('[data-news-search]', 'Market story'); assert.equal(h.all('.fn-story').length, 20);
 });
 
 test('top-story order survives rendering and each story opens its own internal reader', async t => {
@@ -492,7 +492,7 @@ test('licensed source images preserve attribution and alt text and fall back to 
 
 test('context images stay visibly labeled and avoid geographic false associations for non-US editions', async t => {
   const h=harness(t,{edition:'japan',media:true,headlines:()=>Promise.resolve(result([{...story('japan','Nikkei market report'),edition:'japan'}],{edition:'japan'})),releases:()=>Promise.resolve(result([],{edition:'japan'}))});await tick();
-  const figure=h.query('.newsroom-context-image');assert(figure);assert.equal(figure.dataset.contextImage,'world');assert.match(figure.querySelector('figcaption').textContent,/Illustrative photo/);assert.match(figure.querySelector('img').alt,/Earth/);assert.doesNotMatch(figure.querySelector('img').alt,/Nikkei market report|New York/);
+  const figure=h.query('.newsroom-context-image');assert(figure);assert.equal(figure.dataset.contextImage,'markets');assert.match(figure.querySelector('figcaption').textContent,/Illustrative photo/);assert.match(figure.querySelector('img').alt,/trading floor/i);assert.doesNotMatch(figure.querySelector('img').alt,/Nikkei market report|New York/);
 });
 
 test('unsafe and noncommercial source images fall back to labeled context rather than executable markup', async t => {
@@ -531,4 +531,17 @@ test('a delayed feed paints saved stories immediately and ignores an old desk af
   assert.equal(h.all('.fn-story').length,1);
   assert.match(h.query('.fn-story').textContent,/Live stock headline/);
   assert.equal(h.all('.fn-lead-image').length,1);
+});
+
+test('each desk starts with twenty reports even after expanding a different desk', async t => {
+  const h = harness(t, { headlines: category => Promise.resolve(result(
+    Array.from({length:32}, (_,i)=>({...story(category+i),category}))
+  )) });
+  for (const category of ['all','forex','crypto','stocks','world']) {
+    if (category !== 'all') h.click('[data-news-category="'+category+'"]');
+    await tick();
+    assert.equal(h.all('.fn-story').length,20,category);
+    h.click('[data-news-more]');
+    assert.equal(h.all('.fn-story').length,30,category);
+  }
 });

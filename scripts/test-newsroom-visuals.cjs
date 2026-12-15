@@ -87,3 +87,18 @@ test('the old credits URL leads to the photo gallery with every local licence', 
     }
   }
 });
+
+test('different World and sector stories use rotating local photos before any publisher response',()=>{
+  const dom=new JSDOM('<main></main>',{runScripts:'outside-only'});
+  try{
+    const w=dom.window;
+    w.eval(read('assets/js/newsroom-media.js'));
+    const sources=['Parliament convenes','Oil and gas update','Asia report','Global trade','Global outlook'].map((title,i)=>{
+      const story={title,desk:'world',imageUrl:null,url:'https://example.com/'+i};
+      return w.FYNXNewsroomMedia.cardImage(story).querySelector('[data-context-photo]').dataset.contextPhoto;
+    });
+    assert.match(sources[1],/energy/);
+    assert.equal(new Set(sources).size,5);
+    assert.equal(sources.some(src=>src.endsWith('/world0.jpg')),false);
+  }finally{dom.window.close();}
+});

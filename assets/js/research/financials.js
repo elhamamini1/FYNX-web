@@ -16,8 +16,40 @@ async function search() {
   const found=directory.filter(c=>(c.symbol+' '+c.name).toLowerCase().includes(query)).sort((a,b)=>Number(b.symbol.toLowerCase().split(', ').includes(query))-Number(a.symbol.toLowerCase().split(', ').includes(query))).slice(0,12);
   companyResults(found);
 }
+// Use the visible annual filing for context. Do not mix in a cached period
+// from another issuer or another year when the user changes selection.
+function updateResearchRail(){
+  const rail=document.querySelector('.terminal-research-rail');
+  if(!rail)return;
+  let box=rail.querySelector('.company-context');
+  if(!box){box=document.createElement('section');box.className='company-context';rail.prepend(box);}
+  const company=currentCompany, report=currentReport;
+  const last=report?.periods?.[0];
+  const chosen=report?.periods?.includes(reportPeriod)?reportPeriod:null;
+  const periodButton=date=>'<button type="button" data-annual="'+escape(date)+'" aria-pressed="'+(date===chosen)+'">'+escape(date)+'</button>';
+  const count=store.ready?store.state.companies.length:null;
+  box.innerHTML='<span class="eyebrow">Selected company</span><h3>'+escape(company.symbol)+'</h3><p>'+escape(company.name)+'</p>'+
+    (last?'<h4>Annual reports</h4><div class="period-links">'+report.periods.slice(0,4).map(periodButton).join('')+'</div>':'')+
+    '<a href="https://www.sec.gov/edgar/browse/?CIK='+encodeURIComponent(company.cik)+'" target="_blank" rel="noopener noreferrer">Original filings at SEC ↗</a>'+
+    '<a href="/tools/company-screener">Screening list'+(count===null?'':' · '+count+'/30')+' →</a>';
+  box.onclick=event=>{
+    const date=event.target.closest('[data-annual]')?.dataset.annual;
+    if(!date||report!==currentReport||!report.periods.includes(date))return;
+    reportPeriod=date;renderReport();box.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+    $('#financial-output').scrollIntoView({block:'nearest'});
+  };
+}
+function updateWorkspaceControls(){
+  const locked=!store.ready||store.readOnly;
+  for(const button of document.querySelectorAll('#screen-form button[type=submit], #screen-list button, [data-action="screen-company"]')){
+    button.disabled=locked;
+    if(locked)button.setAttribute('aria-describedby','storage-status');
+    else button.removeAttribute('aria-describedby');
+  }
+}
 export async function selectCompany(company) {
   currentCompany=company;currentReport=null;reportPeriod=null;const id=++requestID;
+  updateResearchRail();
   companyResults(directory.filter(c=>[company.cik,...C.seedCompanies.slice(0,5).map(v=>v.cik)].includes(c.cik)).slice(0,6));
   $('#financial-output').innerHTML=loading(`Reading ${company.symbol} annual SEC facts…`);
   dispatchEvent(new Event('research-company'));
@@ -53,9 +85,11 @@ function annualComparison(r,period) {
 }
 function renderReport() {
   const r=currentReport;if(!r)return;
+  updateResearchRail();
   if(!r.periods.length){$('#financial-output').innerHTML=empty('No supported annual facts','This issuer may use different accounting standards or custom tags. Read its original SEC filings.');return;}
   const facts=r.annual[reportPeriod],margin=C.margin(r,reportPeriod),old=Date.now()-C.day(r.periods[0])>550*C.DAY;
   $('#financial-output').innerHTML=`<div class="report-heading"><div><h3>${escape(r.name)}</h3><p>${escape(currentCompany.symbol)} · CIK ${r.cik} · Retrieved ${time(r.fetchedAt)}</p></div><label>Annual period<select id="financial-period">${r.periods.map(p=>`<option ${p===reportPeriod?'selected':''}>${p}</option>`).join('')}</select></label></div>${old?'<div class="notice">The latest supported annual period is more than 550 days old. Check the original filings for newer information.</div>':''}<div class="metric-grid">${metric('Revenue',facts.revenue?'$'+compact(facts.revenue.value):'—','Annual reported revenue')}${metric('Net income',facts.income?'$'+compact(facts.income.value):'—','Annual reported profit',tone(facts.income?.value))}${metric('Net margin',percent(margin),'Matching annual periods',tone(margin))}${metric('Operating cash flow',facts.operatingCash?'$'+compact(facts.operatingCash.value):'—','Cash from operations',tone(facts.operatingCash?.value))}</div>${annualComparison(r,reportPeriod)}<div class="table-caption" id="reported-facts" tabindex="-1"><h3>Reported annual financials</h3><span class="small muted">Year ended ${reportPeriod} · USD</span></div><div class="table-wrap"><table class="research-table financial-table"><thead><tr><th scope="col">Metric</th><th scope="col" class="num">Reported value</th><th scope="col">Filed</th><th scope="col">Original source</th></tr></thead><tbody>${C.metrics.map(m=>{const f=facts[m.id];return `<tr><td>${m.title}${f?`<small>${f.start?f.start+' → ':''}${f.end}</small>`:''}</td><td class="num">${f?(m.id==='eps'?'$'+number(f.value):'$'+number(f.value,0)):'—'}</td><td>${f?f.filed:'Unavailable'}</td><td>${f?`<a href="${C.filingURL(r.cik,f)}" target="_blank" rel="noopener" title="${escape(f.tag)}">SEC filing ↗︎</a>`:'—'}</td></tr>`;}).join('')}</tbody></table></div><p class="mobile-table-hint">Swipe the table for filing dates and sources →</p><p class="method-note">Latest filed observation within each supported tag is preferred. “—” means unavailable, not zero. Debt components may omit other borrowings and leases. Net margin needs revenue and income with matching start and end dates.</p><div class="actions"><button type="button" class="secondary" data-action="screen-company">${store.state.companies.some(c=>c.cik===r.cik)?'In your screening list ✓':'Add to screening list +'}</button><a href="#assistant">Read the sourced company brief ↗︎</a><button class="text-button" data-action="export-financials">Export annual facts</button></div>`;
+  updateWorkspaceControls();
 }
 $('#company-form').addEventListener('submit',event=>{event.preventDefault();search();});
 $('#company-results').addEventListener('click',event=>{const button=event.target.closest('[data-cik]');if(button){const company=directory.find(c=>c.cik===Number(button.dataset.cik));if(company)selectCompany(company);}});
@@ -71,27 +105,36 @@ $('#financial-output').addEventListener('click',async event=>{
   const action=event.target.closest('[data-action]')?.dataset.action;
   try {
     if(action==='retry-company')selectCompany(currentCompany);
-    if(action==='screen-company') {await store.transact(s=>{if(s.companies.some(c=>c.cik===currentCompany.cik))return;if(s.companies.length>=30)throw Error('Your screening list holds up to 30 companies. Remove one to add another.');s.companies.push(currentCompany);});toast(`${currentCompany.symbol} is in your screening list.`);renderReport();}
+    if(action==='screen-company') {const company=currentCompany;await store.transact(s=>{if(s.companies.some(c=>c.cik===company.cik))return;if(s.companies.length>=30)throw Error('Your screening list holds up to 30 companies. Remove one to add another.');s.companies.push(company);});toast(`${company.symbol} is in your screening list.`);renderReport();}
     if(action==='export-financials'&&currentReport)download(`fynx-${currentCompany.symbol.replace(/[^A-Z0-9]/g,'-')}-annual-facts.json`,JSON.stringify(currentReport,null,2));
   }catch(error){toast(error.message);}
 });
 export function renderScreen() {
   const s=store.state,f=s.filters;
+  if(!store.ready){
+    ++screenID;screenInputs=null;
+    $('#screen-list').replaceChildren();
+    $('#screen-output').innerHTML=loading('Opening your workspace…');
+    updateWorkspaceControls();return;
+  }
   const inputs=JSON.stringify([store.key,s.companies,f]);
   if(inputs!==screenInputs){screenInputs=inputs;++screenID;$('#screen-output').innerHTML=empty('Your research list is ready','Set your filters and run the screen to compare the selected companies.');}
   if(document.activeElement?.closest('#screen-form')===null){$('#screen-revenue').value=f.minimumRevenue===null?'':f.minimumRevenue/1e9;$('#screen-margin').value=f.minimumMargin??'';$('#screen-profitable').checked=f.profitable;$('#screen-cash').checked=f.positiveOperatingCash;}
   $('#screen-list').innerHTML=s.companies.map(c=>`<span class="chip">${escape(c.symbol)}<button data-remove-company="${c.cik}" aria-label="Remove ${escape(c.name)} from screening list">×</button></span>`).join('');
   if(!s.companies.length)$('#screen-output').innerHTML=empty('Build your research list','Open Company financials, choose a company, and add it to your screening list.');
+  updateWorkspaceControls();
+  updateResearchRail();
 }
 $('#screen-list').addEventListener('click',async event=>{
   const id=Number(event.target.dataset.removeCompany);if(!id)return;
   try{await store.transact(s=>{s.companies=s.companies.filter(c=>c.cik!==id);});++screenID;$('#screen-output').innerHTML=empty('Your list has changed','Run the screen again to update these results.');}catch(error){toast(error.message);}
 });
 $('#screen-form').addEventListener('submit',async event=>{
-  event.preventDefault();const scope=store.key;
+  event.preventDefault();if(!store.ready||store.readOnly)return;const scope=store.key;
   try {
     const filters={minimumRevenue:$('#screen-revenue').value===''?null:Number($('#screen-revenue').value)*1e9,minimumMargin:$('#screen-margin').value===''?null:Number($('#screen-margin').value),profitable:$('#screen-profitable').checked,positiveOperatingCash:$('#screen-cash').checked};
     await store.transact(s=>{s.filters=filters;},scope);
+    if(scope!==store.key)return;
     const companies=[...store.state.companies],id=++screenID,results=[],errors=[];
     if(!companies.length){renderScreen();return;}
     for(const company of companies) {
@@ -107,3 +150,6 @@ $('#screen-form').addEventListener('submit',async event=>{
 $('#screen-output').addEventListener('click',event=>{const cik=Number(event.target.closest('[data-open-company]')?.dataset.openCompany),c=store.state.companies.find(c=>c.cik===cik);if(c){selectCompany(c);location.hash='financials';}});
 store.addEventListener('change',()=>{renderScreen();if(currentReport)renderReport();});
 export function initializeFinancials(){companyResults(C.seedCompanies.slice(0,6));renderScreen();selectCompany(currentCompany);}
+
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',updateResearchRail,{once:true});
+else updateResearchRail();
