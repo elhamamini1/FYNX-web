@@ -93,32 +93,65 @@ window.FynxMarketsDesk = function (uid) {
   ];
   function previewImage(id,title) {
     const img=el('img');
-    img.src='/assets/img/previews/terminal-'+id+'.webp';
+    img.src='/assets/img/previews/terminal-'+id+(id==='commodities-1214'?'.png':'.webp');
     img.alt=title+' preview'; img.width=800; img.height=400;
     return img;
+  }
+  const dialog=el('dialog','fx-upgrade');
+  dialog.setAttribute('aria-labelledby','fx-upgrade-label');
+  document.body.append(dialog);
+  let opener;
+  dialog.addEventListener('close',()=>opener?.focus({preventScroll:true}));
+  dialog.addEventListener('click',e=>{
+    const r=dialog.getBoundingClientRect();
+    if(e.target===dialog && (e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)) dialog.close();
+  });
+  function show(title,copy,image,paid=true,origin=document.activeElement) {
+    if (!dialog.open) opener=origin;
+    const h=el('h2','',title), close=btn('×','fx-close',()=>dialog.close(),'Close');
+    h.id='fx-upgrade-label';
+    dialog.replaceChildren(close,el('b','fx-tier',paid?'PROFESSIONAL':'PLUS  /  MARKETS'),h);
+    if (image) dialog.append(previewImage(image,title));
+    dialog.append(el('p','',copy));
+    if (paid) dialog.append(upgrade('View Professional · '+rate+' →','fx-get-pro'));
+    dialog.append(btn('Back to Markets','fx-editbtn',()=>dialog.close()));
+    dialog.showModal();
+  }
+  // Labels and static screenshots only. A locked action never starts a plugin.
+  const features=new Map();
+  function register(title,copy,image,...aliases) {
+    const feature={title,copy,image};
+    for (const key of [title,...aliases]) features.set(key.toUpperCase(),feature);
+    return feature;
+  }
+  function preview(feature,origin) {
+    show(feature.title,feature.copy,feature.image,true,origin);
+  }
+  function lock(b,feature) {
+    b.classList.add('fx-pro-tab');
+    b.setAttribute('aria-haspopup','dialog');
+    b.setAttribute('aria-label',(b.getAttribute('aria-label')||b.textContent.trim()||feature.title)+' · Professional');
+    b.title=feature.title+' · Professional';
+    b.addEventListener('click',()=>preview(feature,b));
+    return b;
+  }
+  function locked(label,cls,feature) {
+    const b=el('button',cls,label);
+    b.type='button';
+    return lock(b,feature);
   }
   for (const [id,code,title,copy] of previews) {
     const body=section(id,code,title);
     body.parentElement.classList.add('fx-preview');
     setText('n-'+id,'Professional');
-    const a=upgrade('','fx-preview-link');
-    a.append(previewImage(id,title),el('span','',copy),el('b','','Unlock with Professional →'));
-    body.append(a);
-  }
-  const dialog=el('dialog','fx-upgrade');
-  dialog.setAttribute('aria-labelledby','fx-upgrade-label');
-  document.body.append(dialog);
-  function preview(title,tool) {
-    const [id,,name,copy]=previews.find(p=>p[0]===tool)||previews[0];
-    const h=el('h2','',title+' · Professional');
-    h.id='fx-upgrade-label';
-    const close=btn('Back to Markets','fx-editbtn',()=>dialog.close());
-    dialog.replaceChildren(h,previewImage(id,name),el('p','',title===name ? copy : 'Professional opens every desk and panel, including the '+name.toLowerCase()+'.'),
-      upgrade('View Professional · '+rate+' →','fx-get-pro'),close);
-    dialog.showModal();
+    const feature=register(title,copy,id,code,id);
+    const b=btn('','fx-preview-link',()=>preview(feature,b),title+' · Professional');
+    b.setAttribute('aria-haspopup','dialog');
+    b.append(previewImage(id,title),el('span','',copy),el('b','','Preview Professional →'));
+    body.append(b);
   }
   function jump(id) {
-    for (const button of $('fx-deskbar-list').children) button.classList.toggle('on',button.dataset.panel===id);
+    for (const button of $('fx-deskbar-note').children) button.classList.toggle('on',button.dataset.panel===id);
     const item=$('tp-'+id);
     item.tabIndex=-1; item.focus({preventScroll:true}); item.scrollIntoView({block:'nearest'});
   }
@@ -267,53 +300,137 @@ window.FynxMarketsDesk = function (uid) {
   brand.onclick=()=>{focusOn('SPY'); jump('mkts');};
   command.placeholder='Symbol or command · SPY · BTC · EUR/USD · HELP';
   const actions=[['MARKETS','mkts'],['CHART','focus'],['MOVERS','movers'],['NEWS','top']];
+  const home=btn('ALL','fx-desk on',()=>jump('mkts'));
+  home.dataset.panel='mkts';
+  bar.append(home);
+  const desks=[
+    ['DASHBOARD','Arrange your markets, performance and risk panels in one workspace.'],
+    ['MONITOR','Track more symbols side by side and watch for changes across markets.'],
+    ['WORLD','Follow global markets by region and compare sessions.'],
+    ['QUANT','Explore correlations and spot groups of assets moving together in a sell-off.','panic'],
+    ['STRATEGY','Test entry and exit rules on historical prices and inspect each trade.','btest'],
+    ['QLIB','Explore the strategy library and compare historical results.','btest'],
+    ['AI LAB','Explore model forecasts and compare predictions with historical results.','mlpred'],
+    ['STOCKS','Compare stocks, earnings and valuations.','value'],
+    ['FOREX','Compare currency pairs, relative strength and economic releases.'],
+    ['BONDS','Track yields and rate changes across maturities.'],
+    ['CRYPTO','Compare digital assets, performance and volatility.'],
+    ['FUNDS','Compare funds and track their performance against the market.'],
+    ['FUTURES','Track contracts across commodities, rates and equity indices.'],
+    ['INDICES','Compare major indices and the markets driving their moves.'],
+    ['ECONOMY','Follow releases, rate decisions and their market impact.'],
+    ['OPTIONS','Explore option prices and test payoff scenarios.','optlab'],
+    ['COMMODITIES','Track energy, metals and agriculture alongside positioning and futures prices.','commodities-1214']
+  ];
+  for (const [label,copy,image] of desks) bar.append(locked(label,'fx-desk',register(label,copy,image)));
+  const scan=register('Market scanner','Screen a wider market universe and investigate unusual moves.',null,'SCAN','SCANNER');
+  lock($('fx-find-btn'),register('Find any market','Search the full market universe. In Plus, type a watchlist symbol in the command bar.',null,'FIND'));
+  const scanner=locked('Scanner','fx-findbtn',scan);
+  scanner.id='fx-scan-btn';
+  $('fx-find-btn').after(scanner);
+  $('fx-modebar').append(btn('ALL','fx-mode on',()=>jump('mkts')),
+    locked('FOCUS','fx-mode',register('Focus mode','Load the panels on a desk for a single instrument.')),
+    locked('COMPARE','fx-mode',register('Compare','Compare multiple instruments on the same chart.')));
+  const jumpBar=$('fx-deskbar-note');
+  jumpBar.replaceChildren();
   for (const [label,id] of actions) {
-    const button=btn(label,'fx-desk'+(id==='mkts'?' on':''),()=>jump(id));
+    const button=btn(label,'fx-desk',()=>jump(id));
     button.dataset.panel=id;
-    bar.append(button);
+    jumpBar.append(button);
   }
-  for (const [id,code,title] of previews) bar.append(btn(code,'fx-desk fx-pro-tab',()=>preview(title,id),title+' · Professional'));
-  $('fx-deskbar-note').replaceChildren(upgrade('Unlock every desk · '+rate+' →','fx-plus-upgrade'));
-  $('fx-classic').before(link('PLUS','/pro#plans','fx-plus-plan'));
-  const byName=text=>ids.find(id=>[id,shortOf(id).replace('/',''),nameOf(id).toUpperCase()].includes(text));
-  $('fx-cmd-form').onsubmit=e=>{
-    e.preventDefault();
-    const text=command.value.trim().toUpperCase().replace(/^GP\s+/,'').replace('/','');
-    const match=byName(text),action=actions.find(([label,id])=>label===text||id.toUpperCase()===text);
-    const tool=previews.find(p=>p[1]===text||p[0].toUpperCase()===text);
-    if (match) focusOn(match);
-    else if (action) jump(action[1]);
-    else if (text==='HELP'||!text) {status('SPY · QQQ · DIA · BTC · ETH · EUR/USD · GBP/USD · USD/JPY');command.focus();}
-    else if (tool) preview(tool[2],tool[0]);
-    else if (/^(DESK |PORT|STRATEGY|OPTIONS|AI|QLIB|BACKTEST|FOREX|STOCKS|COMMODITIES|CRYPTO|FUTURES|BONDS|INDICES|FUNDS|SCANNER|WORLD|DASHBOARD|MONITOR|ECONOMY)/.test(text)) preview('All desks','btest');
-    else status('Unknown symbol · type HELP');
-    command.select();
-  };
+  const trader=el('nav','tr-nav'),list=el('div','tr-nav-list');
+  trader.id='tr-nav';
+  trader.setAttribute('aria-label','Trader system');
+  const toggle=btn('','tr-nav-toggle',()=>{
+    toggle.setAttribute('aria-expanded',String(!trader.classList.toggle('is-collapsed')));
+  });
+  toggle.append(el('b','','TRADER'),el('span','tr-nav-caret','▾'));
+  toggle.setAttribute('aria-expanded','true');
+  const tools=[
+    ['trader','Overview','Review your trading plan, risk and performance together.','trader'],
+    ['tplan','Daily Plan','Set your limits and prepare a trading plan for the session.','tplan'],
+    ['tvalid','Validator','Check a trade against your rules before you enter.','tvalid'],
+    ['trisk','Risk','Check position size and daily loss limits against your trading plan.','trisk'],
+    ['tprob','Probability','Explore the chance of different outcomes using your trading assumptions.'],
+    ['tstats','Analytics','Break down results from your trading history.'],
+    ['tdisc','Discipline','Review your trades against the rules in your plan.'],
+    ['scan','Scanner'],['btest','Backtest'],
+    ['memory','Memory','Review past decisions and look for repeated patterns.'],
+    ['hpi','Performance','Track changes in your trading performance over time.']
+  ];
+  for (const [id,label,copy,image] of tools) {
+    const feature=id==='scan'?scan:id==='btest'?features.get('BTEST'):register(label,copy,image,id);
+    const b=locked(label,'tr-nav-btn',feature);
+    b.dataset.page=id;
+    list.append(b);
+  }
+  trader.append(toggle,list,upgrade('Professional · '+rate+' →','fx-plus-upgrade'));
+  bar.closest('nav').after(trader);
+  const help=()=>show('Using Markets','Select a symbol to chart it. Use the star beneath the chart to pin it. Type CHART, MOVERS or NEWS to jump to a panel. A lock opens a Professional preview.',null,false);
+  const build=register('Build your own','Create a private tool and add it to your Terminal layout.',null,'BUILD','BLD','BUILDER');
+  lock($('fx-build'),build);
+  lock($('fx-edit'),register('Edit','Move, resize and add panels to create your own layout.'));
+  const mood=locked('Risk tone','fx-editbtn',register('Risk tone','See how market moves affect the balance between risk and caution.'));
+  mood.id='fx-mood';
+  refreshButton.before(mood);
+  const plan=link('PLUS','/pro#plans','fx-plus-plan'),tour=btn('Tour','fx-editbtn',help);
+  plan.id='fx-plan';tour.id='fx-tour-btn';
+  $('fx-build').before(plan,tour);
+  const bell=locked('','fx-editbtn',register('Alerts','Manage your Terminal alerts and review triggered events.'));
+  bell.append(svg('svg',{viewBox:'0 0 24 24',width:15,height:15,'aria-hidden':'true'}));
+  bell.firstChild.append(svg('path',{d:'M4 18h16l-2-4V9a6 6 0 0 0-12 0v5z M10 21h4',stroke:'currentColor','stroke-width':2,fill:'none'}));
+  $('fx-edit').before(bell);
   const shortcuts=new Map();
-  for (const [code,name,url] of [['F2','News','/news'],['F3','Markets',null],['F6','Intelligence','/intelligence/'],['F7','Notes','/pro?tool=watchlist#workbench'],['F8','Journal','/journal'],['F9','Stress test','/pro?tool=portfolio#workbench']]) {
-    const a=url?link(' ',url,'fx-key'):btn(' ','fx-key',()=>jump('mkts'));
-    a.append(el('b','',code),name);$('fx-keys').append(a);
-    a.setAttribute('aria-keyshortcuts',code);
+  const keys=[
+    ['F1','Help',help],['F2','News','/news'],['F3','Markets',()=>jump('mkts')],
+    ['F4','Macro',features.get('ECONOMY')],['F5','Edge',register('Edge Radar','Compare market regimes, volatility and positioning.','regime')],
+    ['F6','Intel','/intelligence/'],['F7','Research','/pro?tool=watchlist#workbench'],['F8','Journal','/journal'],
+    ['F9','Calc','/calculator'],['F10','Calendar','/calendar'],['F11','Options',features.get('OPTIONS')],['F12','World',features.get('WORLD')],
+    ['SET','Settings',register('Settings','Customize your Professional workspace and display preferences.')],['BLD','Build',build]
+  ];
+  for (const [code,name,target] of keys) {
+    const a=typeof target==='string'?link('',target,'fx-key'):typeof target==='function'?btn('','fx-key',target):locked('','fx-key',target);
+    a.append(el('b','',code),name);
+    a.setAttribute('aria-label',code+' '+name+(a.classList.contains('fx-pro-tab')?' · Professional':''));
+    $('fx-keys').append(a);
+    if (code.startsWith('F')) a.setAttribute('aria-keyshortcuts',code);
     shortcuts.set(code,a);
   }
   document.addEventListener('keydown',event=>{
     if (dialog.open || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey ||
         event.target.closest('input,textarea,select,[contenteditable]')) return;
     const key=shortcuts.get(event.key);
-    if (key) { event.preventDefault(); key.click(); }
+    if (key) { event.preventDefault(); key.focus({preventScroll:true}); key.click(); }
   });
-  $('fx-keys').append(upgrade('PRO · All desks →','fx-key fx-plus-upgrade'));
+  const aliases={AI:'AI LAB',BACKTEST:'BTEST',PORT:'MCVAR',RISK:'MCVAR',MACRO:'ECONOMY',EDGE:'EDGE RADAR'};
+  function navigate(text,fromHash=false) {
+    const name=text.trim().toUpperCase().replace(/^(GP|DESK)\s+/,'').replace('/','');
+    const match=ids.find(id=>[id,shortOf(id).replace('/',''),nameOf(id).toUpperCase()].includes(name));
+    const action=actions.find(([label,id])=>label===name||id.toUpperCase()===name);
+    const feature=features.get(aliases[name]||name);
+    if (match) focusOn(match);
+    else if (action) jump(action[1]);
+    else if (name==='ALL') jump('mkts');
+    else if (name==='HELP'||!name) help();
+    else if (feature) preview(feature);
+    else if (shortcuts.has(name)) shortcuts.get(name).click();
+    else if (fromHash || /^DESK /i.test(text)) show('All desks','Professional opens every Terminal desk, including Quant, Strategy and AI Lab.');
+    else status('Unknown symbol · type HELP');
+  }
+  $('fx-cmd-form').onsubmit=e=>{
+    e.preventDefault();
+    command.select();
+    navigate(command.value);
+  };
   function clocks() {
-    $('fx-clocks').replaceChildren(...[['LDN','Europe/London'],['NY','America/New_York']].map(([name,timeZone])=>{
+    $('fx-clocks').replaceChildren(...[['SYD','Australia/Sydney'],['TKY','Asia/Tokyo'],['LDN','Europe/London'],['NY','America/New_York']].map(([name,timeZone])=>{
       const clock=el('span','fx-clock');
       clock.append(el('b','',name),new Date().toLocaleTimeString('en-GB',{timeZone,hour:'2-digit',minute:'2-digit'}));return clock;
     }));
   }
   const route=()=>{
-    const hash=location.hash.slice(1).toLowerCase();
-    const tool=previews.find(p=>p[0]===hash);
-    if (hash && !['markets','mkts','focus','movers','top','fx-command'].includes(hash))
-      preview(tool?.[2]||'All desks',tool?.[0]);
+    const hash=location.hash.slice(1).split(/[/?]/)[0].toLowerCase();
+    if (hash && hash!=='fx-command') navigate(hash,true);
   };
   document.title='FYNX Terminal · Markets | Plus';
   main.setAttribute('aria-busy','false');

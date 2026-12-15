@@ -68,6 +68,9 @@ async function exercise(browser,base,privateKey,story,tier){
      assert.equal(await page.locator('#analysis').count(),0,'sign-out removes the paid article');
    }
    await page.goto(base+'/terminal#port');
+   let plusControls;
+   const navigation=()=>page.evaluate(()=>['#fx-deskbar-list','.tr-nav-list','#fx-modebar','#fx-keys'].map(id=>
+     [...document.querySelector(id).children].map(item=>item.textContent.trim())));
    if(tier==='pro'){
      await page.waitForFunction(()=>document.querySelector('#fx-page-name')?.textContent.includes('Portfolio'));
      await page.getByText('AAPL',{exact:true}).first().waitFor({state:'attached'});
@@ -77,14 +80,26 @@ async function exercise(browser,base,privateKey,story,tier){
      await page.waitForSelector(tier==='plus'?'#fx-main':'.member-wall');
      if(tier==='plus'){
        // A direct link to a Professional tool offers an upgrade in the real
-       // Terminal shell, without loading the page router or its controls.
+       // Terminal shell, without loading the Professional router.
        await page.waitForSelector('dialog.fx-upgrade[open]');
        assert.equal(await page.locator('dialog .fx-get-pro').getAttribute('href'),'/pro?plan=pro#plans');
        await page.getByRole('button',{name:'Back to Markets'}).click();
        assert.equal(await page.locator('#fx-main .tp:not(.fx-preview)').count(),4);
-       assert.equal(await page.locator('#fx-main .fx-preview a[href="/pro?plan=pro#plans"]').count(),3);
-       assert.equal(await page.locator('#fx-page,#fx-build,#fx-picker,#fx-edit').count(),0);
+       assert.equal(await page.locator('#fx-main .fx-preview button[aria-haspopup="dialog"]').count(),3);
+       assert.equal(await page.locator('#fx-page,#fx-picker,#fx-editbar').count(),0);
        assert.equal(await page.evaluate(()=>typeof window.FynxTerminalPlugins),'undefined');
+       plusControls=await navigation();
+       assert.deepEqual(plusControls.map(row=>row.length),[18,11,3,14]);
+       const locks=page.locator('.fx-pro-tab');
+       assert.equal(await page.locator('#fx-build.fx-pro-tab,#fx-edit.fx-pro-tab,#fx-find-btn.fx-pro-tab,#fx-scan-btn.fx-pro-tab').count(),4);
+       await locks.evaluateAll(buttons=>{
+         for(const b of buttons) {
+           b.click();
+           const dialog=document.querySelector('dialog.fx-upgrade[open]');
+           if(!dialog?.querySelector('a[href="/pro?plan=pro#plans"]')||!dialog.querySelector('h2').textContent)throw Error(b.outerHTML);
+           dialog.close();
+         }
+       });
        await page.waitForSelector('#b-focus .fx-chart');
        await page.locator('#focus-tabs').getByText('1M',{exact:true}).click();
        assert.match(await page.locator('#b-focus svg').getAttribute('aria-label'),/21 sessions/);
@@ -99,6 +114,17 @@ async function exercise(browser,base,privateKey,story,tier){
        await page.locator('#fx-command').fill('SPY');
        await page.locator('#fx-command').press('Enter');
        assert.match(await page.locator('#t-focus').textContent(),/^SPY/);
+       const quant=page.locator('#fx-deskbar-list').getByText('QUANT',{exact:true});
+       await quant.click();
+       await page.waitForFunction(()=>document.querySelector('dialog[open] img[src$="terminal-panic.webp"]')?.naturalWidth>0);
+       assert.equal(await page.locator('#fx-upgrade-label').textContent(),'QUANT');
+       await page.keyboard.press('Escape');
+       await page.waitForFunction(()=>document.activeElement?.textContent==='QUANT');
+       assert.match(await page.locator('#b-focus svg').getAttribute('aria-label'),/21 sessions/);
+       await page.keyboard.press('F11');
+       await page.locator('dialog[open]').getByText('OPTIONS',{exact:true}).waitFor();
+       await page.mouse.click(5,5);
+       await page.locator('dialog[open]').waitFor({state:'detached'});
        await page.locator('#fx-command').fill('BTEST');
        await page.locator('#fx-command').press('Enter');
        await page.waitForSelector('dialog.fx-upgrade[open]');
@@ -115,8 +141,8 @@ async function exercise(browser,base,privateKey,story,tier){
        if(tier==='plus' && width<760){
          assert(await page.locator('#fx-keys').evaluate(keys=>{
            const rows=[...keys.children].map(k=>k.getBoundingClientRect().top);
-           return rows[0]===rows[2] && rows[2]<rows[3] && rows[3]===rows[5] && rows[5]<rows[6];
-         }),'phone shortcuts fit in two rows above the upgrade link');
+           return rows.length===14 && new Set(rows).size===5 && keys.scrollWidth<=keys.clientWidth+1;
+         }),'phone shortcuts fit in five rows');
        }
        assert(await page.locator(tier==='plus'?'body':'.ftg-access').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'width '+width);
      }
@@ -134,6 +160,8 @@ async function exercise(browser,base,privateKey,story,tier){
      await page.waitForFunction(()=>document.querySelector('#fx-page-name')?.textContent.includes('Portfolio'));
      assert.equal(await page.locator('.fx-preview').count(),0);
      assert.equal(await page.locator('#fx-build').count(),1);
+     assert.deepEqual(await navigation(),plusControls,'Plus retains every Professional navigation label');
+     assert.equal(await page.locator('.fx-pro-tab').count(),0);
      await changePlan('starter');
      await page.waitForSelector('.member-wall');
      assert.equal(await page.locator('#fx-command,#fx-page,#fx-main').count(),0);
