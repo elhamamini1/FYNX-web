@@ -827,7 +827,10 @@
       if (!priceInput || !box) return;
       let last = null;
       const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-      function pct(d, p) { return (d / p * 100).toFixed(2) + "%"; }
+      function pct(d, p, sign) {
+        const value = d / p * 100;
+        return Number.isFinite(value) ? sign + value.toFixed(2) + "%" : "percentage out of range";
+      }
       // Compare the modeled prices, not their rounded display strings. Only
       // absorb floating-point noise at the scale of the two values.
       function locate(p, pp, levels) {
@@ -888,8 +891,8 @@
         else if (down) head = `Price <strong>${shown}</strong> is above every ${esc(methodName)} level.`;
         else head = `Price <strong>${shown}</strong> is below every ${esc(methodName)} level.`;
         const lines = [`<div class="px-line" id="pxHead">${head}</div>`];
-        if (up) lines.push(`<div class="px-line">Next level up: <strong>${esc(up.label)} ${positionValue(up.value)}</strong>, ${positionValue(up.value - p)} away (+${pct(up.value - p, p)}).</div>`);
-        if (down) lines.push(`<div class="px-line">Next level down: <strong>${esc(down.label)} ${positionValue(down.value)}</strong>, ${positionValue(p - down.value)} away (−${pct(p - down.value, p)}).</div>`);
+        if (up) lines.push(`<div class="px-line">Next level up: <strong>${esc(up.label)} ${positionValue(up.value)}</strong>, ${positionValue(up.value - p)} away (${pct(up.value - p, p, "+")}).</div>`);
+        if (down) lines.push(`<div class="px-line">Next level down: <strong>${esc(down.label)} ${positionValue(down.value)}</strong>, ${positionValue(p - down.value)} away (${pct(p - down.value, p, "−")}).</div>`);
         if (up && down) {
           const near = (up.value - p) <= (p - down.value) ? up : down;
           lines.push(`<div class="px-line">Closer level: <strong>${esc(near.label)}</strong>.</div>`);
@@ -980,8 +983,8 @@
           let where = "";
           if (hasP) {
             if (p >= z.lo && p <= z.hi) where = " Your price is inside this area.";
-            else if (z.lo > p) where = ` ${formatValue(z.lo - p)} above your price (+${pct(z.lo - p, p)}).`;
-            else where = ` ${formatValue(p - z.hi)} below your price (−${pct(p - z.hi, p)}).`;
+            else if (z.lo > p) where = ` ${formatValue(z.lo - p)} above your price (${pct(z.lo - p, p, "+")}).`;
+            else where = ` ${formatValue(p - z.hi)} below your price (${pct(p - z.hi, p, "−")}).`;
           }
           return `<li class="px-zone"><strong>${range}</strong> · ${z.methods.length} methods<span class="px-zone-who">${esc(who)}.${where}</span></li>`;
         });

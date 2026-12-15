@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="stylesheet" href="/assets/vendor/fontawesome/css/all.min.css">
   <style>
+    .stock-calculation-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
     *{margin:0;padding:0;box-sizing:border-box}
     :root{
       --bg:#f7f7f7;
@@ -460,9 +461,10 @@
 
         <div class="panel">
           <h2>Stock Result</h2>
-          <div class="results-empty" id="emptyState" role="status" aria-live="polite" aria-atomic="true">Enter values and tap Calculate to see risk amount, share size, capital needed, and trade details.</div>
+          <p class="stock-calculation-status" id="stockCalculationStatus" role="status" aria-live="polite" aria-atomic="true"></p>
+          <div class="results-empty" id="emptyState">Enter values and tap Calculate to see risk amount, share size, capital needed, and trade details.</div>
 
-          <div class="result-list" id="resultList" style="display:none;" role="status" aria-live="polite" aria-atomic="true">
+          <div class="result-list" id="resultList" style="display:none;">
             <div class="result-item">
               <div class="result-label">Risk Amount</div>
               <div class="result-value" id="riskAmountValue">$0.00</div>
@@ -529,6 +531,16 @@
     const clearBtn = document.getElementById("clearBtn");
 
     const emptyState = document.getElementById("emptyState");
+    const calculationStatus = document.getElementById("stockCalculationStatus");
+
+    function announceStock(message) {
+      if (calculationStatus.textContent !== message) calculationStatus.textContent = message;
+    }
+
+    function showStockFeedback(message) {
+      emptyState.textContent = message;
+      announceStock(message);
+    }
     const resultList = document.getElementById("resultList");
 
     const riskAmountValue = document.getElementById("riskAmountValue");
@@ -582,19 +594,19 @@
       ) {
         emptyState.style.display = "block";
         resultList.style.display = "none";
-        emptyState.textContent = "Please enter valid positive numbers in all fields.";
+        showStockFeedback("Please enter valid positive numbers in all fields.");
         return;
       }
 
       if (entryPrice === stopLoss) {
         resetResults();
-        emptyState.textContent = "Entry price and stop loss cannot be the same.";
+        showStockFeedback("Entry price and stop loss cannot be the same.");
         return;
       }
 
       if (raw.some(value => value.length > 100)) {
         resetResults();
-        emptyState.textContent = "Enter shorter numbers to calculate at supported precision.";
+        showStockFeedback("Enter shorter numbers to calculate at supported precision.");
         return;
       }
       const [account, percent, entry, stop] = raw.map(decimalParts);
@@ -616,7 +628,7 @@
       const maxLoss = Number((sharesExact * perShareUnits) + "e" + priceScale);
       if (!Number.isSafeInteger(shares) || ![riskAmount, capitalNeeded, maxLoss].every(Number.isFinite)) {
         resetResults();
-        emptyState.textContent = "The calculated position or amounts are too large to display reliably.";
+        showStockFeedback("The calculated position or amounts are too large to display reliably.");
         return;
       }
 
@@ -643,6 +655,7 @@
 
       emptyState.style.display = "none";
       resultList.style.display = "grid";
+      announceStock(`Position size: ${sharesValue.textContent}. Estimated loss at stop: ${maxLossValue.textContent}.`);
       if (window.FynxStockPlan) window.FynxStockPlan.render({ accountSize, entryPrice, stopLoss, shares, riskPercent });
     }
 
@@ -654,6 +667,7 @@
       stopLossInput.value = "";
       emptyState.textContent = "Enter values and tap Calculate to see risk amount, share size, capital needed, and trade details.";
       resetResults();
+      announceStock("Inputs and estimate cleared.");
     }
 
     function invalidateResults() {
@@ -661,7 +675,7 @@
       // Native number fields may commit a change event after Enter calculated these same inputs.
       if (!lastCalculationInputs || stockValues().every((value, i) => value === lastCalculationInputs[i])) return;
       resetResults();
-      emptyState.textContent = "Inputs changed. Select Calculate to refresh your stock risk estimate.";
+      showStockFeedback("Inputs changed. Select Calculate to refresh your stock risk estimate.");
     }
 
     calculateBtn.addEventListener("click", calculateStock);
