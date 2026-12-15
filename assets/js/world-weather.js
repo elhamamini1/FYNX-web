@@ -102,7 +102,7 @@
     if(e.key==='Enter'&&e.target===search&&!list.hidden)list.querySelector('button')?.click();
     if(e.key==='ArrowDown'){e.preventDefault();(e.target.nextElementSibling?.matches('button')?e.target.nextElementSibling:list.querySelector('button'))?.focus();}
   };
-  box.onfocusout=e=>{if(!box.contains(e.relatedTarget)&&e.relatedTarget)list.hidden=true;};
+  box.addEventListener('focusout',e=>{if(!box.contains(e.relatedTarget)&&e.relatedTarget)list.hidden=true;});
   const projection=button('Map',()=>{
     globe=!globe;
     projection.textContent=globe?'Map':'Globe';
