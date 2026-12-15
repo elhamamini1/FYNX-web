@@ -94,7 +94,7 @@ test('weather and sports reject invalid parameters before any upstream request',
 const weatherSource=readFileSync(require.resolve('../assets/js/world-weather.js'),'utf8');
 const weatherAt=Date.parse('2026-12-13T12:30:00Z');
 const weatherHour=(offset,wind=2)=>({time:new Date(weatherAt+offset*60000).toISOString(),temp:12,wind,humidity:60,rain:5,icon:'cloudy'});
-async function weatherFixture(initial,check,alertFeed=[],cityFetch,savedState){
+async function weatherFixture(initial,check,alertFeed=[],cityFetch,savedState,solarFeed={}){
   const dom=new JSDOM('<main data-world-feature="weather"></main>',{url:'https://www.fynxfinanceworld.com/weather',runScripts:'outside-only'});
   const w=dom.window, requests=[];
   let forecast=initial;
@@ -103,7 +103,7 @@ async function weatherFixture(initial,check,alertFeed=[],cityFetch,savedState){
   w.fetch=cityFetch||(()=>new Promise(()=>{})); // External map scripts do not execute in this fixture.
   w.FynxCoverage={load:async (params,force)=>{
     if(params.kind==='forecast'){requests.push(force===true);return forecast;}
-    return params.kind==='alerts'?alertFeed:{};
+    return params.kind==='alerts'?alertFeed:solarFeed;
   }};
   const settle=()=>new Promise(resolve=>setImmediate(resolve));
   try{
@@ -275,4 +275,20 @@ test('weather only displays valid humidity and precipitation percentages across 
     assert.deepEqual(Array.from(doc.querySelectorAll('.wx-hours > div > small:last-child'),n=>n.textContent),['0%','—','33%','—']);
     assert.equal(doc.querySelector('.wx-days > div > span:last-child').textContent,'33%');
   });
+});
+
+test('weather solar and update labels reject unusable timestamps without changing valid local times',async()=>{
+  const valid='2026-12-13T12:30:00Z';
+  for(const reading of [null,undefined,'','invalid',{},[],true,42,valid,'2026-12-13T13:30:00+01:00']){
+    await weatherFixture({hours:[weatherHour(30)],updated:reading},async(doc)=>{
+      const zone='America/New_York';
+      const format=options=>typeof reading==='string'&&Number.isFinite(Date.parse(reading))
+        ?new doc.defaultView.Date(reading).toLocaleString([],{timeZone:zone,...options}):'—';
+      const readings=Array.from(doc.querySelectorAll('.wx-info dd'),n=>n.textContent);
+      assert.equal(readings[3],format({hour:'numeric',minute:'2-digit'}));
+      assert.equal(readings[4],format({hour:'numeric',minute:'2-digit'}));
+      assert.equal(doc.querySelector('.wx-info .world-note').textContent,'Updated '+format({dateStyle:'medium',timeStyle:'short'}));
+      assert.equal(doc.querySelector('.wx-temp').textContent.trim(),'☁️ 12°C');
+    },[],undefined,undefined,{sunrise:{time:reading},sunset:{time:reading}});
+  }
 });
