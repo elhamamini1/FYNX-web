@@ -175,5 +175,23 @@ ok(lines?.[1]==='BRK.B,2026-11-03,2026-11-04,after close,1.5,20,1.25,20,beat,-0.
 ok(lines?.[2]==='BRK.B,2026-07-29,2026-07-29,before open,0,-10,0,,unknown,,,,,3.125,','CSV leaves missing input blank rather than assigning zero or a reaction');
 const textOnly = E.releaseHistoryCsv?.('invalid!', [{filed:'not a date',session:'  =bad',tone:{guidance:'bad,field'}}]);
 ok(textOnly?.split('\r\n')[1]?.split(',').length===15 && !textOnly.includes('=') && !textOnly.includes('bad') && !textOnly.includes('not a date'),'CSV does not pass arbitrary metadata through into cells');
+const timing = [
+  {id: 'pre', session: 'before open', react: 0.01, surprise: {surprisePct: 10}},
+  {id: 'mid', session: 'during market', react: 0.01, surprise: {surprisePct: 10}},
+  {id: 'post', session: 'after close', react: -0.02, surprise: {surprisePct: -5}},
+  {id: 'unknown', session: 'unknown', react: NaN},
+  {id: 'missing', react: NaN}, {id: 'invalid', session: 'other', react: NaN}
+];
+const pickTiming = (session, eps = 'all', reaction = 'all') => E.filterReleaseHistory(timing, eps, reaction, session).map(row => row.id).join(',');
+ok(pickTiming('before open', 'beat', 'above') === 'pre', 'before-open filing filter combines with both existing filters');
+ok(pickTiming('during market', 'beat', 'above') === 'mid', 'during-market filing filter is independent of same-direction, same-EPS rows');
+ok(pickTiming('after close', 'miss', 'below') === 'post', 'after-close filings keep the existing reaction and EPS classification');
+ok(pickTiming('after close', 'beat', 'above') === '', 'a conflicting session selection is empty, not broadened');
+ok(pickTiming('unknown') === 'unknown,missing,invalid', 'missing or unrecognized filing sessions are not inferred');
+ok(pickTiming('all') === 'pre,mid,post,unknown,missing,invalid', 'all preserves study cohort and order');
+const onlyPost = E.filterReleaseHistory([{...timing[0], filed: '2026-11-02'}, {...timing[2], filed: '2026-11-03'}], 'all', 'all', 'after close');
+const postCsv = E.releaseHistoryCsv('AAPL', onlyPost);
+ok(postCsv.includes('2026-11-03,,after close') && !postCsv.includes('2026-11-02'), 'CSV can export just the selected filing session without changing columns');
+
 console.log(fail ? `${fail} earnings check(s) failed` : 'Earnings event study: sessions, abnormal returns, surprises, next date and implied move checks passed');
 process.exit(fail ? 1 : 0);
