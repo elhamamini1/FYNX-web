@@ -292,3 +292,44 @@ test('weather solar and update labels reject unusable timestamps without changin
     },[],undefined,undefined,{sunrise:{time:reading},sunset:{time:reading}});
   }
 });
+
+test('weather search Escape restores result focus and late city-index responses respect dismissal',async()=>{
+  const paris=['Paris','','FR','11',48.85341,2.3488,'Europe/Paris'];
+  for(const success of [true,false]){
+    for(const dismiss of ['escape','blur','none']){
+      let release;
+      const pending=new Promise(resolve=>{release=resolve;});
+      await weatherFixture({hours:[weatherHour(30)]},async(doc,requests,setForecast,settle)=>{
+        const input=doc.querySelector('.wx-search input'),list=doc.querySelector('.wx-results');
+        const query=()=>{input.value='Paris';input.dispatchEvent(new doc.defaultView.Event('input',{bubbles:true}));};
+        const escape=target=>{
+          const e=new doc.defaultView.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true});
+          target.dispatchEvent(e);return e;
+        };
+        input.focus();query();
+        assert.match(list.textContent,/Loading cities/);
+        if(dismiss==='escape'){
+          assert.equal(escape(input).defaultPrevented,true);
+          assert.equal(doc.activeElement,input);
+        }else if(dismiss==='blur'){
+          Array.from(doc.querySelectorAll('.wx-tools button')).find(b=>b.textContent==='°F').focus();
+        }
+        assert.equal(list.hidden,dismiss!=='none');
+        release({ok:success,json:async()=>[paris]});
+        await settle();
+        assert.equal(list.hidden,dismiss!=='none');
+        assert.equal(input.value,'Paris');
+        input.focus();query();
+        assert.equal(list.hidden,false);
+        if(success){
+          const result=list.querySelector('button');
+          assert.equal(result.textContent,'Paris, FR');
+          result.focus();
+          assert.equal(escape(result).defaultPrevented,true);
+          assert.equal(doc.activeElement,input);
+          assert.equal(list.hidden,true);
+        }else assert.match(list.textContent,/City search unavailable/);
+      },[],()=>pending);
+    }
+  }
+});
