@@ -13,7 +13,7 @@
   const outlook=node('section','','wx-outlook'),mapStatus=node('p','','world-note'),note=node('p','','world-note');
   const pins=new Map(), presets=['New York City','London','Dubai','Tokyo','Sydney','Cape Town','Los Angeles','Paris'];
   let unit='C', favorites=[], city, forecast, sun, map, globe=true, ticket=0, cities=[],layer='temp';
-  let cityIndexState='loading';
+  let cityIndexState='loading', solarReadings=[];
   function validCity(c,zones){
     if(!Array.isArray(c)||c.length<7||!c.slice(0,4).every(v=>typeof v==='string')||!c[0].trim()||
       !Number.isFinite(c[4])||Math.abs(c[4])>90||!Number.isFinite(c[5])||Math.abs(c[5])>180||
@@ -124,6 +124,7 @@
   function paint(){
     units.forEach((b,i)=>b.setAttribute('aria-pressed',String(['C','F'][i]===unit)));
     renderPins();
+    solarReadings=[];
     if(!forecast)return;
     const now=current(forecast);
     if(!now){info.replaceChildren(node('h2',label(city)),node('p','No current forecast available.'),button('Retry',()=>choose(city,true)));outlook.replaceChildren();return;}
@@ -131,8 +132,13 @@
     info.replaceChildren(node('p','Current forecast · '+local,'newsroom-kicker'),node('h2',label(city)),
       node('div',icon(now.icon)+' '+temp(now.temp),'wx-temp'));
     const facts=node('dl');
-    for (const [name,reading] of [['Wind',windReading(now.wind)],['Humidity',percent(now.humidity)],['Precipitation',percent(now.rain)],['Sunrise',time(sun?.sunrise?.time)],['Sunset',time(sun?.sunset?.time)]]){
+    for (const [name,reading] of [['Wind',windReading(now.wind)],['Humidity',percent(now.humidity)],['Precipitation',percent(now.rain)]]){
       facts.append(node('dt',name),node('dd',reading));
+    }
+    for(const [key,name] of [['sunrise','Sunrise'],['sunset','Sunset']]){
+      const reading=node('dd',time(sun?.[key]?.time));
+      facts.append(node('dt',name),reading);
+      solarReadings.push([key,reading]);
     }
     info.append(facts,node('p','Updated '+time(forecast.updated,{dateStyle:'medium',timeStyle:'short'}),'world-note'));
     const days=new Map(),hourly=node('div','','wx-hours'),daily=node('div','','wx-days');
@@ -159,12 +165,17 @@
   }
   async function choose(c,force=false){
     const run=++ticket;
-    city=c;forecast=sun=null;
+    city=c;forecast=sun=null;solarReadings=[];
     search.value='';list.hidden=true;note.textContent='';showSaved();
     alerts.replaceChildren();outlook.replaceChildren();info.replaceChildren(node('h2',label(c)),node('p','Checking forecast…'));
     map?.easeTo({center:[c[5],c[4]],duration:450});
     const params=coords(c);
-    load({kind:'sun',...params,date:localDate(Date.now(),c[6])}).then(s=>{if(run===ticket){sun=s;paint();}}).catch(()=>{});
+    load({kind:'sun',...params,date:localDate(Date.now(),c[6])}).then(s=>{
+      if(run!==ticket)return;
+      sun=s;
+      // Update just the solar readings: do not replace focused forecast controls.
+      for(const [key,reading] of solarReadings)reading.textContent=time(sun?.[key]?.time);
+    }).catch(()=>{});
     const us=c[2]==='US'||(!c[2]&&c[4]>17&&c[4]<72&&c[5]<-65&&c[5]>-170);
     if(us)load({kind:'alerts',...params}).then(data=>{
       if(run!==ticket)return;
