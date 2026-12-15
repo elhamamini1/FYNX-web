@@ -32,13 +32,13 @@ window.FynxMarketPanels = function ({
   function renderMovers() {
     const host = panel('movers'), ids = (D().movers ? universe(D().movers) : deskSymbols()).filter(id => finite(quoteFor(id)?.changePercent));
     if (!ids.length) { setText('n-movers',''); return empty(host, S.moveStatus || 'Waiting for quotes…'); }
-    const sorted = [...ids].sort((a, b) => quoteFor(b).changePercent - quoteFor(a).changePercent), n = Math.min(6, Math.floor(sorted.length / 2));
+    const sorted = [...ids].sort((a, b) => quoteFor(b).changePercent - quoteFor(a).changePercent);
     const up = ids.filter(id => quoteFor(id).changePercent > 0).length;
     const down = ids.filter(id => quoteFor(id).changePercent < 0).length;
     setText('n-movers', up + ' up · ' + down + ' down');
     const cols = el('div', 'fx-movers');
-    const groups = marketFooter ? [['GAINERS', sorted.filter(id => quoteFor(id).changePercent > 0)], ['LOSERS', sorted.filter(id => quoteFor(id).changePercent < 0).reverse()]] :
-      [['GAINERS', sorted.slice(0, n)], ['LOSERS', sorted.slice(-n).reverse()]];
+    const gainers = sorted.filter(id => quoteFor(id).changePercent > 0), losers = sorted.filter(id => quoteFor(id).changePercent < 0).reverse();
+    const groups = [['GAINERS', marketFooter ? gainers : gainers.slice(0, 6)], ['LOSERS', marketFooter ? losers : losers.slice(0, 6)]];
     for (const [label, list] of groups) {
       const col = el('div'); col.append(el('div', 'fx-th1', label));
       if (!list.length) col.append(el('span','fx-empty','None'));
