@@ -355,3 +355,38 @@ test('alternate commission never uses stale trade data and resets with the form'
   assert.equal(f.elements.alternateCommission.value, '');
   assert.doesNotMatch(f.elements.alternateCommissionResult.textContent, /Alternate cost/);
 });
+
+test('profit target adds its own exact spread limit at the planned exit and updates in either input order', () => {
+  const f = fixture();
+  f.context.calc(); f.edit('customExit', '1.101');
+  assert.doesNotMatch(f.elements.customExitResult.textContent, /spread for your profit target/);
+  f.edit('targetProfit', '40');
+  assert.match(f.elements.customExitResult.textContent, /break even: 9\.3 pips/);
+  assert.match(f.elements.customExitResult.textContent, /profit target: 5\.3 pips\. Your entered spread is 4\.3 pips below/);
+  f.edit('targetProfit', '83');
+  assert.match(f.elements.customExitResult.textContent, /profit target: 1 pip\. Your entered spread is at that limit/);
+  f.edit('targetProfit', '93');
+  assert.match(f.elements.customExitResult.textContent, /profit target: 0 pips\. Your entered spread is 1 pip above/);
+  f.edit('targetProfit', '93.01');
+  assert.match(f.elements.customExitResult.textContent, /zero spread, this exit would not reach your profit target/);
+  f.edit('customExit', '1.102');
+  assert.match(f.elements.customExitResult.textContent, /profit target: 9\.999 pips/);
+  f.edit('targetProfit', '');
+  assert.doesNotMatch(f.elements.customExitResult.textContent, /your profit target/);
+  assert.equal(f.result(), '1.10017', 'optional preview must not change the base result');
+});
+
+test('profit-target spread limit respects short direction, invalidation and reset', () => {
+  const f = fixture();
+  for (const [id,value] of Object.entries({type:'sell',entry:'150',pipSize:'0.01',lot:'2',pipValue:'6.5',commission:'2.6'})) f.edit(id,value);
+  f.edit('targetProfit', '10.4'); f.edit('customExit', '149.98'); f.context.calc();
+  assert.match(f.elements.customExitResult.textContent, /profit target: 1 pip\. Your entered spread is at that limit/);
+  f.edit('targetProfit', '-1');
+  assert.doesNotMatch(f.elements.customExitResult.textContent, /your profit target/);
+  f.edit('targetProfit', '10.4'); f.edit('spread', '2');
+  assert.doesNotMatch(f.elements.customExitResult.textContent, /your profit target/);
+  f.context.calc();
+  assert.match(f.elements.customExitResult.textContent, /profit target: 1 pip\. Your entered spread is 1 pip above/);
+  f.context.resetCalc();
+  assert.doesNotMatch(f.elements.customExitResult.textContent, /your profit target/);
+});
