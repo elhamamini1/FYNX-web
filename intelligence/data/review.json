@@ -1,6 +1,22 @@
 {
- "generatedAt": "2026-12-14T14:24:09.148Z",
+ "generatedAt": "2026-12-15T12:46:45.800Z",
  "items": [
+  {
+   "reason": "sensitive subject",
+   "title": "France dismantles crypto investment fraud network, with searches in Cyprus; 2,600 victims",
+   "sources": [
+    "Cyprus Inform"
+   ],
+   "at": "2026-12-15T12:46:45.800Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "title": "European investigators break up international crypto-fraud network",
+   "sources": [
+    "The Brussels Times"
+   ],
+   "at": "2026-12-15T12:46:45.800Z"
+  },
   {
    "reason": "sensitive subject",
    "title": "Nvidia faces scrutiny over alleged China chip diversion and Trump ties",
@@ -57,14 +73,6 @@
     "매일경제"
    ],
    "at": "2026-12-12T14:53:33.278Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "European Natural Gas Winter Tracker: The Wind Dies Down, but So Does the Risk Premium",
-   "sources": [
-    "The Dark Side Of The Boom"
-   ],
-   "at": "2026-12-11T23:41:35.126Z"
   }
  ]
 }
