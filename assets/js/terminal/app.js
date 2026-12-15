@@ -433,13 +433,13 @@
   function renderNews() {
     const track = $('fx-news-track');
     const cat = D().news, items = (cat === 'all' ? S.briefing : S.desks[cat]?.items?.length ? S.desks[cat].items : S.briefing).slice(0, 18);
-    // Same headlines as on screen: leave the strip alone, so the scroll never restarts or jumps on a routine refresh.
-    const sig = cat + '|' + items.map(h => h.url || h.title).join('|');
+    // A refresh can change the status while the same headlines keep scrolling.
+    const headlineStatus = $('fx-headline-feed-status');
+    const label = items.length ? (items.every(h=>h.stale) ? 'SAVED' : 'HEADLINES') : 'NEWS';
+    if (headlineStatus && headlineStatus.textContent !== label) headlineStatus.textContent = label;
+    const sig = JSON.stringify([cat, items.map(h => [h.url, h.title, h.source, h.publishedAt, Date.now()-Date.parse(h.publishedAt)>86400000])]);
     if (sig === S.newsSig && track.childElementCount) return;
     S.newsSig = sig; track.replaceChildren();
-    // The strip can contain cached or delayed headlines: never claim a live feed solely because items exist.
-    const headlineStatus = $('fx-headline-feed-status');
-    if (headlineStatus) headlineStatus.textContent = items.length ? (items.every(h=>h.stale) ? 'SAVED' : 'HEADLINES') : 'NEWS';
     const pauseButton = $('fx-news-pause');
     if (pauseButton) pauseButton.disabled = !items.length;
     if (!items.length) { track.append(btn('Open News', 'fx-hl', () => openPage('news'))); track.classList.remove('run'); return; }

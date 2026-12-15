@@ -8,8 +8,8 @@ const {ASSET_VERSIONS,rewriteReferences}=require('./build-release-assets.cjs');
 test('public reader keeps revision styling and refreshes its account importer',()=>{
   const pins=require('./release-asset-overrides/reader-revision.json');
   assert.deepEqual(pins,{
-    'assets/js/news-reader.js':'20261213-reader-2',
-    'assets/css/news-reader.css':'20261210-reader-revision-1'
+    'assets/js/news-reader.js':'20261214-reader-3',
+    'assets/css/news-reader.css':'20261214-reader-3'
   });
   const source=fs.readFileSync(path.join(__dirname,'../news/article.html'),'utf8');
   for(const [asset,pin] of Object.entries(pins)){

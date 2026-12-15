@@ -64,12 +64,15 @@ test('initial markup describes a loading, possibly delayed feed without promisin
   assert.match(h.document.querySelector('.fx-news').getAttribute('aria-label'), /may be delayed/);
 });
 
-test('empty response explains unavailability and prevents unusable Pause interaction', t => {
+test('empty response offers a working News shortcut and disables Pause', t => {
   const h = setup(t);
   h.render();
-  assert.equal(h.status().textContent, 'UNAVAILABLE');
+  assert.equal(h.status().textContent, 'NEWS');
   assert.equal(h.pause().disabled, true);
-  assert.match(h.track().textContent, /temporarily unavailable/);
+  const shortcut = h.track().querySelector('button');
+  assert.equal(shortcut.textContent, 'Open News');
+  shortcut.click();
+  assert.equal(h.opened[0][0], 'news');
   assert.equal(h.track().classList.contains('run'), false);
 });
 
@@ -99,14 +102,30 @@ test('regional feed fallback labels previously loaded global stories as headline
   assert.match(h.track().textContent, /Fallback global story/);
 });
 
-test('feed loss after success restores unavailable state and disables stale controls', t => {
+test('saved status updates without restarting the ticker for unchanged headlines', t => {
+  const h = setup(t);
+  h.state.briefing = [{...story(), stale:true}];
+  h.render();
+  assert.equal(h.status().textContent, 'SAVED');
+  const first = h.track().firstChild;
+  h.state.briefing = [story()];
+  h.render();
+  assert.equal(h.status().textContent, 'HEADLINES');
+  assert.equal(h.track().firstChild, first);
+});
+
+test('feed loss after success removes stale stories and keeps just the News shortcut', t => {
   const h = setup(t);
   h.state.briefing = [story()];
   h.render();
   assert.equal(h.pause().disabled, false);
   h.state.briefing = [];
   h.render();
-  assert.equal(h.status().textContent, 'UNAVAILABLE');
+  assert.equal(h.status().textContent, 'NEWS');
   assert.equal(h.pause().disabled, true);
-  assert.equal(h.track().querySelectorAll('.fx-hl').length, 0);
+  assert.equal(h.track().classList.contains('run'), false);
+  assert.equal(h.track().querySelectorAll('button').length, 1);
+  assert.equal(h.track().textContent, 'Open News');
+  h.track().querySelector('button').click();
+  assert.deepEqual(h.opened.map(args => args[0]), ['news']);
 });
