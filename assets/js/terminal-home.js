@@ -48,11 +48,13 @@
   function kind(item) {return item.kind === 'official-release' ? 'Official release' : item.kind === 'analysis' ? 'Analysis' : 'Market news';}
   function time(item) {const el = node('time', date(item.publishedAt) + (item.stale ? ' · Saved coverage' : ''), 'nr-published'); el.dateTime = item.publishedAt; return el;}
   function thumbFor(item) {try {return window.FYNXNewsroomMedia?.thumb?.(item) || null;} catch (_) {return null;}}
-  function miniStory(item) {const a = node('article'), title = node('h3'), pic = thumbFor(item); a.dataset.articleId=item.articleId||item.id; if (pic) a.append(pic); title.append(sourceLink(item)); a.append(node('span', kind(item), 'nr-kind'), title, time(item)); const credit=window.FYNXNewsroomMedia?.attribution?.(item);if(credit)a.append(credit); return a;}
+  function miniStory(item) {const a = node('article'), title = node('h3'), pic = thumbFor(item); a.dataset.articleId=item.articleId||item.id; if (pic) a.append(pic); title.append(sourceLink(item)); a.append(node('span', item.source||kind(item), 'nr-kind'), title, time(item)); const credit=window.FYNXNewsroomMedia?.attribution?.(item);if(credit)a.append(credit); return a;}
   function renderBriefing(result) {
     const lead = $('homeLeadStory'), latest = $('homeLatestStories'), secondary = $('homeSecondaryStories');
-    const items = freshFirst(result.items, activeEdition, result.schemaVersion===2?20:10), first = items[0];
-    const status = editionLabel(activeEdition)+' edition · '+(result.message || (items.length ? 'Dated source coverage.' : 'Loading the latest coverage.'))+(result.fetchedAt?' Retrieved '+date(result.fetchedAt)+'.':'')+' Newest reporting first. Updates automatically every 15 minutes.';
+    const items = result.filled ? result.items.filter(row=>Date.now()-Date.parse(row.publishedAt)<7*day).slice(0,20)
+      : freshFirst(result.items, activeEdition, result.schemaVersion===2?20:10);
+    const first = items[0];
+    const status = result.filled ? [editionLabel(activeEdition)+' edition',result.message,'Updates every 15 minutes.'].filter(Boolean).join(' · ') : editionLabel(activeEdition)+' edition · '+(result.message || (items.length ? 'Dated source coverage.' : 'Loading the latest coverage.'))+(result.fetchedAt?' Retrieved '+date(result.fetchedAt)+'.':'')+' Newest reporting first. Updates automatically every 15 minutes.';
     if ($('homeBriefingStatus').textContent !== status) $('homeBriefingStatus').textContent = status;
     const editionText = first?.desk ? 'Saved global coverage' : editionLabel(activeEdition)+' edition';
     if ($('homeEditionStatus').textContent !== editionText) $('homeEditionStatus').textContent = editionText;
@@ -71,9 +73,9 @@
       const title = node('h2','Your market briefing.'); title.id = 'briefing-title';
       const a = node('a','Explore the News desk →'); a.href = '/news';
       lead.append(title, node('p','No recent verified coverage is available for the '+editionLabel(activeEdition)+' edition.','nr-empty'),a);
-      latest.append(node('p','No recent stories are available for this edition.','nr-empty'));
+      latest.append(node('p','Explore the latest stories in the Newsroom.','nr-empty'));
     } else {
-      $('briefingSource').textContent = kind(first);
+      $('briefingSource').textContent = first.source ? kind(first)+' · '+first.source : kind(first);
       const title = node('h2'); title.id = 'briefing-title'; title.append(sourceLink(first)); lead.append(title,time(first));
       items.slice(1,3).forEach(item => secondary.append(miniStory(item)));
       items.slice(3).forEach(item => {
@@ -81,7 +83,7 @@
         article.dataset.articleId=item.articleId||item.id;
         const recent = new Date(item.publishedAt).toDateString() === new Date().toDateString();
         const stamp = node('time', new Date(item.publishedAt).toLocaleString([], recent ? {hour:'2-digit',minute:'2-digit',hourCycle:'h23'} : {month:'short',day:'numeric'})); stamp.dateTime = item.publishedAt; stamp.title = date(item.publishedAt);
-        const detail = node('div'), title = node('h3'); title.append(sourceLink(item)); detail.append(title,node('span',kind(item)+(item.stale?' · Saved':''),'nr-kind')); article.append(stamp,detail); const pic = thumbFor(item); if (pic) {article.classList.add('has-thumb'); article.append(pic);} const credit=window.FYNXNewsroomMedia?.attribution?.(item);if(credit)detail.append(credit); latest.append(article);
+        const detail = node('div'), title = node('h3'); title.append(sourceLink(item)); detail.append(title,node('span',(item.source||kind(item))+(item.stale?' · Saved':''),'nr-kind')); article.append(stamp,detail); const pic = thumbFor(item); if (pic) {article.classList.add('has-thumb'); article.append(pic);} const credit=window.FYNXNewsroomMedia?.attribution?.(item);if(credit)detail.append(credit); latest.append(article);
       });
       if (items.length <= 3) latest.append(node('p','You’re up to date with the available coverage.','nr-empty'));
     }
@@ -91,17 +93,19 @@
     const request = ++briefingRequest; briefingPending = code; lastAttempt = Date.now();
     const button = $('homeBriefingRefresh');
     button.setAttribute('aria-disabled','true'); button.textContent = 'Refreshing…';
-    const cached=window.FYNXMarketIntelligenceData?.getCachedHeadlines?.('all',{edition:code});
-    if(!briefing&&cached&&(!cached.edition||cached.edition===code)){briefing=cached;renderBriefing(cached);if(topicResults.length)renderTopics();}
-    if (!briefing?.items?.length) window.FynxCoverage?.starter?.('all',code).then(saved=>{
-      if(!saved || request!==briefingRequest || code!==edition() || briefing?.items?.length)return;
-      briefing=saved;renderBriefing(saved);renderTopics();
-    });
+    const paint=result=>{
+      if(request!==briefingRequest||code!==edition())return;
+      briefing=result;
+      renderBriefing(result);
+      if(topicResults.length)renderTopics();
+    };
     try {
-      const result = await window.FynxTerminalData.loadBriefing({edition:code, force});
+      const result = window.FynxCoverage?.briefing
+        ? await window.FynxCoverage.briefing({edition:code,force,previous:briefing?.items,paint})
+        : await window.FynxTerminalData.loadBriefing({edition:code,force});
       if (request !== briefingRequest || code !== edition()) return;
-      if (!result.items?.length && briefing?.items?.length) {
-        $('homeBriefingStatus').textContent = 'Refresh unavailable. Showing previously loaded, dated coverage.';
+      if (!result.filled && !result.items?.length && briefing?.items?.length) {
+        $('homeBriefingStatus').textContent = 'Showing previously loaded stories with their publication dates.';
         return;
       }
       briefing = result.edition && result.edition !== code ? {items:[],message:'The selected edition could not be loaded.'} : result;
@@ -109,7 +113,7 @@
       if (topicResults.length) renderTopics();
     } catch (_) {
       if (request !== briefingRequest || code !== edition()) return;
-      if (!briefing) briefing = {items:[],message:'Coverage is unavailable. Use Refresh to try again.'};
+      if (!briefing) briefing = {items:[],message:'Check the Newsroom for more coverage.'};
       else briefing = {...briefing, message:'Showing the latest saved coverage.'};
       renderBriefing(briefing);
     } finally {

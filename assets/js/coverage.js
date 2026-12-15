@@ -121,6 +121,57 @@
       return {...result,items,edition,stale:true,message:'Saved global coverage. Publication dates are shown.'};
     } catch {return null;} finally {clearTimeout(timer);}
   }
+  // Keep primary reporting first within each age band. A partial refresh can
+  // replace a matching story, but must not evict the rest of a working list.
+  const day=86400000, target=20;
+  function combine(edition,primary,saved){
+    const now=Date.now();
+    const valid=row=>row && (!row.edition||row.edition===edition) &&
+      typeof row.title==='string' && typeof row.source==='string' &&
+      Date.parse(row.publishedAt)<=now+300000 && now-Date.parse(row.publishedAt)<7*day;
+    const current=unique((primary?.items||[]).filter(valid));
+    const extra=unique(saved.filter(valid)).sort((a,b)=>Date.parse(b.publishedAt)-Date.parse(a.publishedAt));
+    const items=unique([...current,...extra]).sort((a,b)=>
+      Math.floor(Math.max(0,now-Date.parse(a.publishedAt))/day)-Math.floor(Math.max(0,now-Date.parse(b.publishedAt))/day));
+    const rows=items.slice(0,Math.max(target,current.length));
+    const added=rows.some(row=>!current.includes(row));
+    const previous=rows.some(row=>now-Date.parse(row.publishedAt)>=day);
+    const stale=!current.length||!!primary?.stale;
+    return {...primary,edition,items:rows,stale,filled:true,
+      status:rows.length?(stale?'cached':'fresh'):'unavailable',
+      message:!rows.length?'Check the Newsroom for more coverage.':
+        [added?'Includes saved reporting.':'',previous?'Earlier stories show their original dates.':''].filter(Boolean).join(' ')};
+  }
+  async function briefing({edition,force=false,previous=[],paint}={}){
+    edition=edition||window.FynxEdition?.get()||'us';
+    const saved=[];
+    let result,done=false,hosted;
+    function keep(rows) {
+      if(done || !rows?.length)return;
+      saved.push(...rows.map(row=>({...row,stale:true})));
+      const early=combine(edition,result,saved);
+      if(early.items.length)paint?.(early);
+    }
+    // Local and hosted indexes are independent of the publisher request. A
+    // fast, complete response never needs a second network provider.
+    const cache=window.FYNXMarketIntelligenceData?.getCachedHeadlines?.('all',{edition});
+    keep([...(cache?.edition===edition?cache.items:[]),...previous]);
+    const local=saved.length<target?starter('all',edition).then(result=>keep(result?.items)):null;
+    const supplement=()=>hosted ||= archive('all',edition).first(force)
+      .then(result=>keep(result.items)).catch(()=>{});
+    const timer=setTimeout(supplement,1200);
+    try {
+      try { result=await window.FynxTerminalData.loadBriefing({edition,force}); } catch {}
+      if(result?.edition && result.edition!==edition)result=null;
+      const main=combine(edition,result,[]);
+      if(main.items.length>=target && !main.stale)return main;
+      const partial=combine(edition,result,saved);
+      if(partial.items.length)paint?.(partial);
+      await Promise.all([local,supplement()]);
+      return combine(edition,result,saved);
+    } finally { done=true;clearTimeout(timer); }
+  }
+
   function archive(desk,edition,opinion=false){
     const lang=(window.FynxTranslate?.language||document.documentElement.lang||'en').split('-')[0];
     let remaining=true,task;
@@ -185,5 +236,5 @@
     try{localStorage.setItem(key,JSON.stringify({at:Date.now(),value:items}));}catch{}
     return items;
   }
-  window.FynxCoverage={archive,starter,unique,load,read,href,videos};
+  window.FynxCoverage={archive,briefing,starter,unique,load,read,href,videos};
 })();

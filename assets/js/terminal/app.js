@@ -292,7 +292,13 @@
   const brief = {tries: 0, timer: null};
   async function loadBriefing(force = false) {
     let ok = false;
-    try { const r = await window.FynxTerminalData?.loadBriefing?.({force}); if (r?.items?.length) { S.briefing = r.items.slice(0, 80); ok = true; } } catch (e) { report('news', e); }
+    const paint = result => {
+      S.briefing = result.items.slice(0,80);
+      renderNews(); R('top');
+    };
+    try { const r = window.FynxCoverage?.briefing
+        ? await window.FynxCoverage.briefing({force, previous:S.briefing, paint})
+        : await window.FynxTerminalData?.loadBriefing?.({force}); if (r?.items?.length) { S.briefing = r.items.slice(0, 80); ok = true; } } catch (e) { report('news', e); }
     feed('news', ok);
     if (ok) { brief.tries = 0; return; }
     if (!brief.timer && brief.tries < 6) {
@@ -433,11 +439,11 @@
     S.newsSig = sig; track.replaceChildren();
     // The strip can contain cached or delayed headlines: never claim a live feed solely because items exist.
     const headlineStatus = $('fx-headline-feed-status');
-    if (headlineStatus) headlineStatus.textContent = items.length ? 'HEADLINES' : 'UNAVAILABLE';
+    if (headlineStatus) headlineStatus.textContent = items.length ? (items.every(h=>h.stale) ? 'SAVED' : 'HEADLINES') : 'NEWS';
     const pauseButton = $('fx-news-pause');
     if (pauseButton) pauseButton.disabled = !items.length;
-    if (!items.length) { track.append(el('span', 'fx-dim', 'Headlines are temporarily unavailable.')); track.classList.remove('run'); return; }
-    for (const copy of [0, 1]) for (const h of items) { const a = btn('', 'fx-hl', () => openPage('article', h)); if (copy) { a.tabIndex = -1; a.setAttribute('aria-hidden', 'true'); } a.append(el('time', '', hhmm(h.publishedAt)), el('strong', '', h.title), el('span', '', h.source)); track.append(a); }
+    if (!items.length) { track.append(btn('Open News', 'fx-hl', () => openPage('news'))); track.classList.remove('run'); return; }
+    for (const copy of [0, 1]) for (const h of items) { const a = btn('', 'fx-hl', () => openPage('article', h)); if (copy) { a.tabIndex = -1; a.setAttribute('aria-hidden', 'true'); } a.append(el('time', '', Date.now()-Date.parse(h.publishedAt)>86400000 ? new Date(h.publishedAt).toLocaleDateString(undefined,{month:'short',day:'numeric'}) : hhmm(h.publishedAt)), el('strong', '', h.title), el('span', '', h.source)); track.append(a); }
     track.style.setProperty('--dur', Math.max(60, items.length * 8) + 's'); track.classList.add('run');
   }
 
@@ -635,7 +641,7 @@
   // A quiet desk or market still shows news: the latest stories across FYNX, newest first, with a note.
   function fallbackNews(host, note, n = 25) {
     const items = [...S.briefing].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
-    if (!items.length) return pending(host, 'news', 'Loading headlines…', 'Headlines are temporarily unavailable. FYNX retries automatically.');
+    if (!items.length) return pending(host, 'news', 'Loading headlines…', 'Checking for more headlines…');
     host.append(el('p', 'fx-foot', note)); items.slice(0, n).forEach(h => host.append(headlineRow(h)));
   }
   async function renderTop() {
@@ -644,7 +650,7 @@
     const host = panel('top');
     if (cat !== 'all' && !S.desks[cat]) { empty(host, 'Loading headlines…'); await loadNews(cat); if (D().news !== cat || !$('b-top')) return; host.replaceChildren(); }
     const items = cat === 'all' ? S.briefing : S.desks[cat]?.items || [];
-    if (!items.length) return cat === 'all' ? pending(host, 'news', 'Loading headlines…', 'Headlines are temporarily unavailable. FYNX retries automatically.') : fallbackNews(host, 'This desk is quiet right now · latest across FYNX');
+    if (!items.length) return cat === 'all' ? pending(host, 'news', 'Loading headlines…', 'Checking for more headlines…') : fallbackNews(host, 'This desk is quiet right now · latest across FYNX');
     items.slice(0, 40).forEach(h => host.append(headlineRow(h)));
   }
   async function renderDesks(load = false) {
@@ -1916,7 +1922,10 @@
 
   /* --- command bar & keys --------------------------------------------------- */
   let PG = null;
-  function openPage(name, arg) { if (PG) PG.open(name, arg); else say('Loading…'); }
+  function openPage(name, arg) {
+    const archived = name === 'article' && window.FynxCoverage?.href(arg);
+    if (archived) { location.assign(archived); return; }
+    if (PG) PG.open(name, arg); else say('Loading…'); }
   function say(text) { const n = $('fx-cmd-msg'); if (n) n.textContent = text; }
   // On stacked (phone/tablet) layouts the panel a command changes is usually off-screen; bring it into view.
   function reveal(id) { if (window.innerWidth < 1100) $(id)?.scrollIntoView({behavior: 'smooth', block: 'start'}); }

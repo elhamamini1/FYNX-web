@@ -222,20 +222,22 @@ window.FynxMarketsDesk = function (uid) {
     S.moveStatus='No changes available. Refresh to retry.';
     if (snapshot.fetchedAt) bar.append(el('span','fx-dim',stamp(snapshot.fetchedAt)));
   }
+  let previousNews=[], retryNews, newsAttempts=0;
   function news(feed) {
     const items=feed.items.slice(0,18),track=$('fx-news-track');
+    previousNews=items;
     track.replaceChildren(); top.replaceChildren();
-    setText('fx-headline-feed-status',items.length?(feed.stale?'SAVED':'HEADLINES'):'UNAVAILABLE');
+    setText('fx-headline-feed-status',items.length?(feed.stale?'SAVED':'HEADLINES'):'NEWS');
     $('fx-news-pause').disabled=!items.length;
     track.classList.toggle('run',!!items.length);
     if (!items.length) {
-      empty(top,'Headlines are temporarily unavailable.');
+      top.append(link('Open the Newsroom →','/news','tp-link'));
       track.append(link('Open FYNX News ↗','/news','tp-link'));
       return;
     }
-    window.FYNXNewsReaderData?.remember(items);
+    window.FYNXNewsReaderData?.remember(items.filter(item=>!item.desk));
     for (const story of items) {
-      const href=window.FYNXNewsReaderData?.href(story)||'/news';
+      const href=window.FynxCoverage?.href(story)||window.FYNXNewsReaderData?.href(story)||'/news';
       const a=link('',href,'fx-hl');
       a.append(el('time','',stamp(story.publishedAt)),el('strong','',story.title),el('span','',story.source));
       track.append(a);
@@ -244,6 +246,17 @@ window.FynxMarketsDesk = function (uid) {
     for (const child of [...track.children]) {
       const copy=child.cloneNode(true);copy.tabIndex=-1;copy.setAttribute('aria-hidden','true');track.append(copy);
     }
+  }
+  async function refreshNews(force) {
+    clearTimeout(retryNews);
+    try {
+      const result=window.FynxCoverage?.briefing
+        ? await window.FynxCoverage.briefing({force,previous:previousNews,paint:news})
+        : await data.loadBriefing({force});
+      news(result);
+    } catch { news({items:previousNews,stale:true}); }
+    if (previousNews.length>=10) newsAttempts=0;
+    else if (newsAttempts<3) retryNews=setTimeout(()=>refreshNews(true),30000*2**newsAttempts++);
   }
   $('fx-news-pause').onclick=()=>{
     const paused=$('fx-news-track').classList.toggle('paused');
@@ -279,7 +292,7 @@ window.FynxMarketsDesk = function (uid) {
     refreshButton.setAttribute('aria-disabled','true');
     if (force) status('Checking sources…');
     try {
-      const [quotes]=await Promise.allSettled([prices(force),history(force),data.loadBriefing({force}).then(news),
+      const [quotes]=await Promise.allSettled([prices(force),history(force),refreshNews(force),
         data.loadHistory({force}).then(result=>{
           if (result.bars.length) S.history.SPY={rows:result.bars,source:result.source+(result.stale?' (cached)':'')};
           renderFocus();
