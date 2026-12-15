@@ -86,7 +86,7 @@ test("the real risk mode switch is named, and clicking its label updates the cal
     assert.equal(control.getAttribute("role"), "switch");
     const label = get(control.getAttribute("aria-labelledby"));
     assert.equal(label.textContent, "Risk as %");
-    assert.match(get(control.getAttribute("aria-describedby")).textContent, /OFF = fixed dollars/);
+    assert.match(get(control.getAttribute("aria-describedby")).textContent, /Percentage of balance/);
 
     window.AbortSignal.timeout = () => new window.AbortController().signal;
     window.fetch = () => Promise.reject(new Error("Offline fixture"));
@@ -103,6 +103,7 @@ test("the real risk mode switch is named, and clicking its label updates the cal
     assert.equal(doc.activeElement, control);
     assert.equal(control.getAttribute("aria-checked"), "false");
     assert.equal(control.classList.contains("on"), false);
+    assert.equal(get(control.getAttribute("aria-describedby")).textContent, "Fixed amount in USD");
     assert.equal(get("riskPercentRow").style.display, "none");
     assert.equal(get("riskDollarsRow").style.display, "grid");
 

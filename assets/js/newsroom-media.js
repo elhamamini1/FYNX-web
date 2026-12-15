@@ -366,11 +366,11 @@
   /* ---- Card photos: a 16:9 image for headline cards ----
      Context is labeled and never saved as the story's own photo. */
   const TOPICS = [
-    [/\b(oil|crude|opec|gas|lng|energy|power grid|solar|wind|pipeline|refiner)/i, 'Energy', ['#3a1f0c', '#9a5418']],
+    [/\b(oil|crude|opec|gas|lng|energy|power (grid|demand|supply|plant|generation)|electric(?:ity| grid| utility)|nuclear|solar|wind|pipeline|refiner)/i, 'Energy', ['#3a1f0c', '#9a5418']],
     [/\b(ai\b|a\.i\.|artificial intelligence|chips?\b|semiconductor|nvidia|software|tech|apple|microsoft|alphabet|google|amazon|meta|tesla|openai|anthropic|cyber|robot)/i, 'Technology', ['#1b1840', '#4a3d9e']],
     [/\b(fed|ecb|boe|boj|central bank|rates?|bonds?|yields?|treasur|banks?|lending|inflation|currency|dollar|yen|euro)\b/i, 'Finance', ['#12293f', '#2a5a86']],
     [/\b(gdp|economy|economic|jobs|unemployment|tariffs?|trade|exports?|imports?|growth|recession|wages)\b/i, 'Economy', ['#33290f', '#7a6122']],
-    [/\b(election|president|prime minister|minister|senate|congress|parliament|government|policy|court|summit|sanctions?|diplomat)/i, 'Politics', ['#36141d', '#7c2d3e']],
+    [/\b(election|trump|white house|president|prime minister|minister|senate|congress|parliament|government|policy|court|summit|sanctions?|diplomat)/i, 'Politics', ['#36141d', '#7c2d3e']],
     [/\b(war|military|strike|missile|conflict|troops|china|russia|ukraine|iran|israel|india|europe|africa|middle east)\b/i, 'World', ['#0c2a34', '#1f6f86']],
     [/\b(factory|manufactur|autos?|airline|retail|shipping|ports?|steel|mining|pharma|drug)/i, 'Industries', ['#262b30', '#55606b']]
   ];
@@ -433,15 +433,16 @@
     technology:['technology','industries'], economics:['economics','finance'],
     finance:['finance','markets'], markets:['markets','finance'], fed:['fed','finance']
   };
-  function contextPhoto(item, section) {
+  function contextPhoto(item, section, used, board) {
     const title=item?.title||'', id=item?.url||item?.link||item?.articleId||title;
-    if (assigned.has(id)) return assigned.get(id);
+    if (!used && assigned.has(id)) return assigned.get(id);
     const topic=TOPIC_SECTION[topicOf(title).label];
     const desk=[section,item?.desk,item?.category].find(k=>photosFor(k).length);
     let key=topic && topic!=='world' && topic!=='markets' ? topic : desk||topic||'markets';
     if (/\b(bitcoin|btc|ethereum|crypto\w*|stablecoins?)\b/i.test(title)) key='crypto';
     else if (/\b(federal reserve|fed|fomc)\b/i.test(title)) key='fed';
-    else if (/\b(equities|shares?|stocks?|nasdaq|s&p|dow jones)\b/i.test(title)) key='markets';
+    else if (/\b(airlines?|aircraft|airbus|boeing|automakers?|factories|manufacturing)\b/i.test(title)) key='industries';
+    else if (/\b(equities|shares?|stocks?|nasdaq|s&p|dow jones)\b/i.test(title) && key!=='energy') key='markets';
     if (key==='politics' && !/\b(US|U\.S|Congress|Senate|Washington|Trump|White House)\b/i.test(title)) key='world';
     const pool=(related[key]||['markets']).flatMap(k=>{
       const list=photosFor(k), start=hashOf(id)%list.length;
@@ -452,7 +453,18 @@
       const floor=photosFor('markets').filter(p=>p.subject==='Stock exchange trading floor');
       pool.splice(0,pool.length,...floor,...photosFor('finance'));
     }
-    const photo=pool.find(p=>!recentPhotos.includes(p))||pool.reduce((a,b)=>recentPhotos.indexOf(a)>recentPhotos.indexOf(b)?a:b);
+    // A cached choice from another list can collide with a neighbor in this one.
+    // Prefer the matching subject before widening to related illustrations.
+    const previous=assigned.get(id);
+    const available=used ? pool.filter(p=>!used.has(p)) : pool;
+    const unused=board ? available.filter(p=>!board.has(p)) : [];
+    const candidates=unused.length ? unused : available.length ? available : pool;
+    if (candidates.includes(previous)) return previous;
+    const primary = used && photosFor(key);
+    const photo=(used && candidates.find(p=>primary.includes(p) && !recentPhotos.includes(p))) ||
+      (used && candidates.find(p=>primary.includes(p))) ||
+      candidates.find(p=>!recentPhotos.includes(p)) ||
+      candidates.reduce((a,b)=>recentPhotos.indexOf(a)>recentPhotos.indexOf(b)?a:b);
     recentPhotos.unshift(photo);recentPhotos.length=Math.min(8,recentPhotos.length);
     if (assigned.size>=256) assigned.delete(assigned.keys().next().value);
     assigned.set(id,photo);

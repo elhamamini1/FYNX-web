@@ -12,7 +12,7 @@ body[data-fynx-section="MARKETS"] [data-market-back] {
   text-decoration:underline; text-underline-offset:4px;
 }
 body[data-fynx-section="MARKETS"] main :is(.card,.market-card) { min-width:0; border-radius:12px; box-shadow:none; }
-body[data-fynx-section="MARKETS"] main h1 { font-size:clamp(26px,3.4vw,44px); letter-spacing:-.038em; line-height:1.1; text-wrap:balance }
+body[data-fynx-section="MARKETS"] main h1 { font-size:clamp(26px,3vw,40px)!important; letter-spacing:-.038em; line-height:1.1; text-wrap:balance }
 body[data-fynx-section="MARKETS"] main h2 { line-height:1.2; text-wrap:balance }
 body[data-fynx-section="MARKETS"] main .desc { max-width:78ch; line-height:1.55 }
 body[data-fynx-section="MARKETS"] main :is(select,input:not([type=checkbox]),button) {
@@ -43,4 +43,16 @@ main #cotStatus { font-variant-numeric:tabular-nums; font-size:14px; margin-bloc
   body[data-fynx-section="MARKETS"] main .card { padding:14px; }
   body[data-fynx-section="MARKETS"] main .grid, main .cot-filters { grid-template-columns:minmax(0,1fr) }
   html.fynx-embedded body[data-fynx-section="MARKETS"] > main { padding:8px!important; }
+}
+
+html.fynx-embedded #fynx-products-launch {display:none!important}
+html.fynx-embedded body[data-fynx-section="MARKETS"] main h1 {font-size:clamp(24px,3vw,32px)!important}
+body[data-fynx-section="MARKETS"] main .desc + h2 {margin-top:22px}
+body[data-fynx-section="MARKETS"] main .card .row {border-radius:5px; padding-block:11px}
+.indicator-examples .example-label {display:none}
+@media(max-width:1050px) {
+  .indicator-examples .head {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
+  .indicator-examples .row:not(.head) {grid-template-columns:1fr; font-weight:600}
+  .indicator-examples .row [role=cell] {display:flex; gap:12px; text-align:end; justify-content:space-between; flex-wrap:wrap}
+  .indicator-examples .example-label {display:inline; font-weight:400; color:var(--muted); text-align:start}
 }

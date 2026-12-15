@@ -48,7 +48,45 @@
   function kind(item) {return item.kind === 'official-release' ? 'Official release' : item.kind === 'analysis' ? 'Analysis' : 'Market news';}
   function time(item) {const el = node('time', date(item.publishedAt) + (item.stale ? ' · Saved coverage' : ''), 'nr-published'); el.dateTime = item.publishedAt; return el;}
   function thumbFor(item) {try {return window.FYNXNewsroomMedia?.thumb?.(item) || null;} catch (_) {return null;}}
-  function miniStory(item) {const a = node('article'), title = node('h3'), pic = thumbFor(item); a.dataset.articleId=item.articleId||item.id; if (pic) a.append(pic); title.append(sourceLink(item)); a.append(node('span', item.source||kind(item), 'nr-kind'), title, time(item)); const credit=window.FYNXNewsroomMedia?.attribution?.(item);if(credit)a.append(credit); return a;}
+  function miniStory(item, withPhoto = true) {
+    const article = node('article'), title = node('h3');
+    article.dataset.articleId = item.articleId || item.id;
+    const thumb = withPhoto && thumbFor(item);
+    if (thumb) article.append(thumb);
+    title.append(sourceLink(item));
+    article.append(node('span',item.source||kind(item),'nr-kind'), title, time(item));
+    const credit = withPhoto && window.FYNXNewsroomMedia?.attribution?.(item);
+    if (credit) article.append(credit);
+    return article;
+  }
+
+  let columnObserver;
+  function balanceLatest(latest, continuation) {
+    columnObserver?.disconnect();
+    const front = $('home-front');
+    if (!front || !continuation || typeof ResizeObserver !== 'function') return;
+    const lead = front.querySelector('.nr-lead'), side = front.querySelector('.nr-side');
+    const rows = [...latest.children, ...continuation.children];
+    if (!lead || !side || rows.length <= 9) return;
+    // Measure the seven rows common to every layout. Only observe the adjacent
+    // columns, so moving stories never triggers another measurement of the list.
+    columnObserver = new ResizeObserver(() => {
+      const top = latest.getBoundingClientRect().top;
+      const sample = (rows[6].getBoundingClientRect().bottom - top) / 7;
+      if (sample <= 0) return;
+      const neighbors = [lead,side].map(el=>el.getBoundingClientRect());
+      const columnTop = latest.parentElement.getBoundingClientRect().top;
+      const adjacent = neighbors.filter(rect=>Math.abs(rect.top - columnTop)<8);
+      const room = Math.max(...adjacent.map(rect=>rect.bottom-top));
+      let count = adjacent.length ? Math.max(7,Math.round(room / sample)) : 9;
+      if (rows.length - count < 2) count = rows.length;
+      while (latest.children.length < count) latest.append(continuation.firstElementChild);
+      while (latest.children.length > count) continuation.prepend(latest.lastElementChild);
+      continuation.parentElement.hidden = !continuation.childElementCount;
+    });
+    columnObserver.observe(lead);
+    columnObserver.observe(side);
+  }
   function renderBriefing(result) {
     const lead = $('homeLeadStory'), latest = $('homeLatestStories'), secondary = $('homeSecondaryStories');
     const items = result.filled ? result.items.filter(row=>Date.now()-Date.parse(row.publishedAt)<7*day).slice(0,20)
@@ -75,6 +113,7 @@
     window.FYNXNewsReaderData?.prefetch(items.slice(0,2).filter(i=>!i.desk));
     const photograph = leadImage(first, items.slice(0,4)); if (photograph) lead.append(photograph);
     if (!first) {
+      columnObserver?.disconnect();
       $('briefingSource').textContent = 'FYNX · Market intelligence';
       const title = node('h2','Your market briefing.'); title.id = 'briefing-title';
       const a = node('a','Explore the News desk →'); a.href = '/news';
@@ -91,6 +130,7 @@
         const stamp = node('time', new Date(item.publishedAt).toLocaleString([], recent ? {hour:'2-digit',minute:'2-digit',hourCycle:'h23'} : {month:'short',day:'numeric'})); stamp.dateTime = item.publishedAt; stamp.title = date(item.publishedAt);
         const detail = node('div'), title = node('h3'); title.append(sourceLink(item)); detail.append(title,node('span',(item.source||kind(item))+(item.stale?' · Saved':''),'nr-kind')); article.append(stamp,detail); const pic = thumbFor(item); if (pic) {article.classList.add('has-thumb'); article.append(pic);} const credit=window.FYNXNewsroomMedia?.attribution?.(item);if(credit)detail.append(credit); (index >= 9 && continuation || latest).append(article);
       });
+      balanceLatest(latest,continuation);
       if (items.length <= 3) latest.append(node('p','You’re up to date with the available coverage.','nr-empty'));
     }
   }
@@ -130,12 +170,11 @@
     const host = $('homeTopicSections'); if (!host) return;
     host.replaceChildren(); host.setAttribute('aria-busy','false');
     topicSignature = topicResults.map(value=>value.id+':'+recent(value.result?.items,activeEdition).map(item=>item.url).join('|')).join(';');
-    const seen = new Set();
+    const seen = new Set(), illustrations = new Set();
     for (const [id,label] of topics) {
       const result = topicResults.find(value => value.id === id)?.result;
       const section = node('section',undefined,'nr-topic-section'), head = node('div',undefined,'nr-section-head'), title = node('h3'), link = node('a',label+' →');
       link.href = '/news/'+id+'?edition='+encodeURIComponent(activeEdition); title.append(link); head.append(title); section.append(head);
-      const contextId = id;
       const list = node('div',undefined,'nr-topic-stories');
       // Newest first; a quiet desk shows its latest older stories, then the Global edition's, never an empty box.
       let rows = freshFirst(result?.items, activeEdition, 3, seen);
@@ -152,9 +191,18 @@
         const unique = pool.filter((item, i) => pool.findIndex(other => other.url === item.url) === i), match = unique.filter(item => words && words.test(item.title || ''));
         rows = [...match, ...unique.filter(item => !match.includes(item))].slice(0, 3);
       }
-      const photo = window.FYNXNewsroomMedia?.createFigure(contextId,{story:rows}); if(photo) section.append(photo);
+      const media = window.FYNXNewsroomMedia;
+      if (media?.contextPhoto) {
+        const local = new Set();
+        for (const row of rows) {
+          const choice = media.contextPhoto(row,id,local,illustrations);
+          local.add(choice);
+          illustrations.add(choice);
+        }
+      }
+      const photo = media?.createFigure(id,{story:rows}); if(photo) section.append(photo);
       window.FYNXNewsReaderData?.prefetch(rows.slice(0,1).filter(i=>!i.desk));
-      rows.forEach(item => {seen.add(item.url);list.append(miniStory(item));});
+      rows.forEach((item,index) => {seen.add(item.url);list.append(miniStory(item, index>0 || !photo));});
       if (!rows.length) list.append(node('p', result ? 'No recent reporting available. Open the desk for more coverage.' : 'Loading the latest reporting…', 'nr-empty'));
       section.append(list,node('p',(result?.items?.[0]?.desk?'Saved global coverage':editionLabel(activeEdition)+' edition')+(result?.fetchedAt?' · Updated '+date(result.fetchedAt):''), 'nr-source-note'));
       host.append(section);
