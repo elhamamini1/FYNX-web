@@ -123,6 +123,11 @@
     return entryValue;
   }
   function render() {
+    const planExport = el('fibPlanExport');
+    if (planExport) {
+      planExport.hidden = true;
+      planExport.removeAttribute('href');
+    }
     renderCustom();
     try {
       const entry = optionalPrice(el('entryPrice'));
@@ -217,16 +222,26 @@
     el('fibPlanTable').hidden = !!err;
     el('fibPlanRows').replaceChildren();
     if (err || !p) return;
+    const csvRows = ['Direction,Swing High,Swing Low,Entry,Reference,Price,Price Move,Reward to Risk (R)'];
+    const csvPrefix = [up ? 'Uptrend' : 'Downtrend', el('swingHigh').valueAsNumber, el('swingLow').valueAsNumber, entry];
     const signed = v => { const r = Number(v.toFixed(precision)); return (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r).toFixed(precision); };
     const addRow = (cells, cls) => {
       const row = document.createElement('tr'); if (cls) row.className = cls;
       cells.forEach((text, i) => { const c = document.createElement(i === 0 ? 'th' : 'td'); if (i === 0) c.scope = 'row'; c.textContent = text; row.append(c); });
       el('fibPlanRows').append(row);
+      const [reference, level, move, reward] = cells;
+      csvRows.push([...csvPrefix, reference, level, move.replace('−', '-').replace(/^\+/, ''),
+        reward === 'passed' ? '' : reward.replace('−', '-').replace(/R$/, '')].join(','));
     };
     addRow([p.stop.source === 'custom' ? 'Your stop' : `Stop (swing ${up ? 'low' : 'high'})`, price(p.stop.price), signed(p.stop.price - entry), '−1R'], 'is-stop');
     for (const t of p.targets) {
       const label = t.ratio === 0 ? `Swing ${up ? 'high' : 'low'}` : `${percent(t.ratio)} ext`;
       addRow([label, price(t.price), signed(t.price - entry), t.reward > 0 ? `${t.r.toFixed(2)}R` : 'passed'], t.reward > 0 ? '' : 'is-passed');
+    }
+    const planExport = el('fibPlanExport');
+    if (planExport && p.targets.every(t => Number.isFinite(t.r) && Number.isFinite(t.price - entry))) {
+      planExport.setAttribute?.('href', 'data:text/csv;charset=utf-8,' + encodeURIComponent(csvRows.join('\r\n') + '\r\n'));
+      planExport.hidden = false;
     }
   }
   el('useCustomEntry')?.addEventListener('click', () => {
