@@ -95,11 +95,17 @@ test('Terminal backlog refresh pins only selected build-managed assets and rewri
  const scripts=html=>[...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(match=>match[1]);
  const loaded=scripts(page);
  const expected=TERMINAL_QUEUE_PLUGINS.map(name=>'/assets/js/terminal/'+name+'.js?v='+(SCOPED_ASSET_VERSIONS['assets/js/terminal/'+name+'.js'] || TERMINAL_QUEUE_PIN)).sort();
- // These migrations have landed in the source shell. Keep testing their
- // original URLs as upgrade inputs, but require the current URLs on disk.
+ // Earnings has a source-shell pin and a newer scoped package pin. Both
+ // views must resolve to the same published URL; the legacy URL is input only.
+ const earningsPath='assets/js/terminal/earnings.js';
+ assert.ok(SCOPED_ASSET_VERSIONS[earningsPath],earningsPath);
+ const earningsSource='/'+earningsPath+'?v=20261210-earnings-csv-1';
+ const earningsPublished='/'+earningsPath+'?v='+SCOPED_ASSET_VERSIONS[earningsPath];
+ assert.ok([earningsSource,earningsPublished].some(src=>loaded.includes(src)),'Expected Earnings source or scoped release version');
+ const legacyEarnings='<script src="/'+earningsPath+'?v=20261208-terminal-queue-1"></script>';
+ assert.deepEqual(scripts(rewriteReferences(legacyEarnings,'terminal.html',managed)),[earningsPublished]);
+ // Older migrations still require their existing boot pins.
  const previousBoot = [
-  ['/assets/js/terminal/earnings.js?v=20261208-terminal-queue-1',
-   '/assets/js/terminal/earnings.js?v=20261210-earnings-csv-1'],
   ['/assets/js/terminal/strength.js?v=20261208-strength-controls-1',
    '/assets/js/terminal/strength.js?v=20261210-strength-partial-1'],
   ['/assets/js/terminal/market-memory.js?v=20261210-memory-1',
@@ -127,7 +133,7 @@ test('Terminal backlog refresh pins only selected build-managed assets and rewri
  const footerPin=[footer+'20261212-quality-1',footer+SCOPED_ASSET_VERSIONS['assets/js/company-products.js']];
  assert.ok(footerPin.some(src=>loaded.includes(src)),'Expected footer source or release version');
  let source=page,published=page;
- for(const [oldUrl,newUrl] of [...previousBoot,...pinnedBoot,footerPin]){
+ for(const [oldUrl,newUrl] of [[earningsSource,earningsPublished],...previousBoot,...pinnedBoot,footerPin]){
   const asset=oldUrl.split('?')[0];
   assert.equal(loaded.filter(url=>url.split('?')[0]===asset).length,1,asset);
   source=source.replace(`src="${newUrl}"`,`src="${oldUrl}"`);
