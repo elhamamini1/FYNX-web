@@ -41,14 +41,16 @@
       return true;
     });
   }
+  const currentLanguage=()=>(window.FynxTranslate?.language || document.documentElement.lang || 'en').split('-')[0];
   const archiveSource = 'https://raw.githubusercontent.com/elhamamini1/FYNX-web/world-data/';
   // Race the hosted snapshot with a bounded timeout. If the publisher is down
   // or behind, the packaged, dated section remains available and identifies itself.
-  async function snapshot(desk,force){
+  async function snapshot(desk,force,hostedOnly=false){
     if(!/^[a-z0-9-]{1,48}$/.test(desk))throw new Error('Unknown section');
     const file='news-'+desk+'.json';
     if(!force && cache.get(file)?.until>Date.now())return cache.get(file).result;
-    if(pending.has(file))return pending.get(file);
+    const key=hostedOnly?'hosted:'+file:file;
+    if(pending.has(key))return pending.get(key);
     const request=(async()=>{
       async function get(url,ms){
         const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),ms);
@@ -62,12 +64,15 @@
       }
       let result;
       try{result=await get(archiveSource+file,1800);}
-      catch{result=await get('/assets/world/news/'+file,5500);result.packaged=true;}
+      catch(error){
+        if(hostedOnly)throw error;
+        result=await get('/assets/world/news/'+file,5500);result.packaged=true;
+      }
       if(cache.size>=24)cache.delete(cache.keys().next().value);
       cache.set(file,{result,until:Date.now()+300000});
       return result;
-    })().finally(()=>pending.delete(file));
-    pending.set(file,request);
+    })().finally(()=>pending.delete(key));
+    pending.set(key,request);
     return request;
   }
   // The broad index includes general-interest stories. Only show finance and
@@ -112,7 +117,7 @@
       const age=Date.now()-Date.parse(data.fetchedAt);
       if(data.source!=='https://www.gdeltproject.org/' || !Array.isArray(data.reports) ||
         !(age>=0 && age<7*86400000))return null;
-      const lang=(window.FynxTranslate?.language || document.documentElement.lang || 'en').split('-')[0];
+      const lang=currentLanguage();
       const result=await reports({desk,edition,lang,opinion},false,{...data,packaged:true});
       const items=result.items.filter(row=>Date.now()-Date.parse(row.publishedAt)<7*86400000)
         .sort((a,b)=>Date.parse(b.publishedAt)-Date.parse(a.publishedAt))
@@ -157,7 +162,10 @@
     const cache=window.FYNXMarketIntelligenceData?.getCachedHeadlines?.('all',{edition});
     keep([...(cache?.edition===edition?cache.items:[]),...previous]);
     const local=saved.length<target?starter('all',edition).then(result=>keep(result?.items)):null;
-    const supplement=()=>hosted ||= archive('all',edition).first(force)
+    // When starter already owns the packaged file, a hosted outage must
+    // not download that same file a second time.
+    const supplement=()=>hosted ||= snapshot('all',force,!!local)
+      .then(data=>reports({desk:'all',edition,lang:currentLanguage()},force,data))
       .then(result=>keep(result.items)).catch(()=>{});
     const timer=setTimeout(supplement,1200);
     try {
@@ -173,7 +181,7 @@
   }
 
   function archive(desk,edition,opinion=false){
-    const lang=(window.FynxTranslate?.language||document.documentElement.lang||'en').split('-')[0];
+    const lang=currentLanguage();
     let remaining=true,task;
     async function first(force){
       const result=await reports({desk,edition,lang,opinion},force);

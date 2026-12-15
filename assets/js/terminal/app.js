@@ -289,8 +289,13 @@
   }
   // Headlines: a failed load (often a slow first request while the terminal boots) is retried on a short backoff
   // (10 s, 20 s, 40 s, 1, 2, 3 min) instead of waiting for the 5-minute refresh; panels repaint when it succeeds.
-  const brief = {tries: 0, timer: null};
-  async function loadBriefing(force = false) {
+  const brief = {tries: 0, timer: null, request: null};
+  function loadBriefing(force = false) {
+    // Startup, the news panel and visibility refreshes share the same request.
+    if (!brief.request) brief.request = refreshBriefing(force).finally(() => { brief.request = null; });
+    return brief.request;
+  }
+  async function refreshBriefing(force) {
     let ok = false;
     const paint = result => {
       S.briefing = result.items.slice(0,80);

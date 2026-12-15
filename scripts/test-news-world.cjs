@@ -54,6 +54,21 @@ test('A small publisher response keeps current and previous-day reports with exa
     assert.equal(switched.items.length,0);
   }finally{close();}
 });
+test('A hosted outage uses the single packaged briefing already requested at startup',async()=>{
+  let downloads=0;
+  const {api,w,close}=setup(async url=>{
+    if(url.startsWith('https:'))throw Error('offline');
+    downloads++;
+    return {ok:true,json:async()=>feed('all')};
+  });
+  try {
+    w.FynxTerminalData={loadBriefing:async()=>({items:[]})};
+    const result=await api.briefing({edition:'us'});
+    assert.equal(downloads,1);
+    assert.ok(result.items.length>0);
+    assert.ok(result.items.every(item=>item.stale));
+  }finally{close();}
+});
 test('A complete briefing does not wait for or download the hosted index',async()=>{
   let hosted=0;
   const {api,w,close}=setup(async url=>{if(url.startsWith('https:'))hosted++;return {ok:false};});
