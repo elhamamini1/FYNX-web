@@ -165,3 +165,7 @@ html body[data-fynx-terminal] .fn-news-page:has(.fn-app .fn-heading) > .news-mod
 @media (scripting:enabled) and (pointer:coarse) {
   .fn-news-page > [data-live-pulse] { min-block-size:46px; }
 }
+
+/* News swaps full tool frames. Avoid taking another document snapshot when
+   leaving the workspace while a frame or a tab is still changing. */
+@view-transition { navigation: none }
