@@ -508,14 +508,31 @@ test('Copy and Share fallback report actual clipboard success and clean up after
 test('optional stop and risk budget compare modeled loss at the current lot size', () => {
   const values = { price:'1', lots:'0.5', pipIncrement:'0.0001', riskAmount:'100' };
   const expect = (pipMove, pattern) => assert.match(calc({...values,pipMove}).risk, pattern);
-  expect('25', /At your 0.5 lots, a 25-pip stop models 125.00 USD in losses \(25.00 USD over the budget; before trading costs\)/);
+  expect('25', /At the entered lot size \(0.5\), a 25-pip stop models 125.00 USD in losses \(25.00 USD over the budget; before trading costs\)/);
   expect('20', /100.00 USD in losses \(matches the budget/);
   expect('15', /75.00 USD in losses \(25.00 USD below the budget/);
-  assert.doesNotMatch(calc({...values,pipMove:''}).risk, /At your .* in losses/);
+  assert.doesNotMatch(calc({...values,pipMove:''}).risk, /At the entered lot size .* in losses/);
   assert.equal(calc({...values,pipMove:'25',riskAmount:''}).risk, null);
 });
 
 test('a fractional funding gap is not rounded into an exact match', () => {
   const r = calc({price:'1',lots:'0.5',pipIncrement:'0.0001',pipMove:'20',riskAmount:'99.997'});
   assert.match(r.risk, /less than 0.01 USD over the budget/);
+});
+
+test('Spanish Pip page renders the stop-budget result in Spanish, even in an English browser', t => {
+  const d = open('en-US'); t.after(() => d.window.close());
+  const doc = d.window.document;
+  doc.documentElement.dataset.fynxLocalized = 'es';
+  const output = () => {
+    doc.getElementById('calcBtn').click();
+    return doc.getElementById('riskOut').textContent;
+  };
+  set(d, {price:'1',lots:'1',pipIncrement:'0.0001',pipMove:'25',riskAmount:'200'});
+  assert.match(output(), /pérdida estimada de 250,00\s+USD \(50,00\s+USD por encima del presupuesto; sin costes de operación\)/);
+  set(d, {riskAmount:'250'});
+  assert.match(output(), /coincide con el presupuesto/);
+  set(d, {riskAmount:'300'});
+  assert.match(output(), /50,00\s+USD por debajo del presupuesto/);
+  assert.doesNotMatch(output(), /before trading costs|over the budget/);
 });
