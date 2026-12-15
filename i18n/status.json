@@ -1,7 +1,7 @@
 {
  "schema": 2,
- "updatedAt": "2026-12-14T20:34:34.773Z",
- "cursor": 31,
+ "updatedAt": "2026-12-15T02:44:15.366Z",
+ "cursor": 32,
  "cursors": {
   "es": 2,
   "fr": 2,
@@ -21,7 +21,8 @@
   "da": 1,
   "fi": 1,
   "pl": 1,
-  "cs": 1
+  "cs": 1,
+  "sk": 1
  },
  "engine": "Google Gemini API",
  "lastRun": {
@@ -50,202 +51,203 @@
   "da": {},
   "fi": {},
   "pl": {},
-  "cs": {}
+  "cs": {},
+  "sk": {}
  },
- "pendingTranslations": 815518,
- "pendingSegments": 17097,
+ "pendingTranslations": 815662,
+ "pendingSegments": 17100,
  "languages": {
   "es": {
    "segments": 1097,
-   "pending": 16101
+   "pending": 16104
   },
   "fr": {
    "segments": 854,
-   "pending": 16329
+   "pending": 16332
   },
   "de": {
    "segments": 306,
-   "pending": 16811
+   "pending": 16814
   },
   "it": {
    "segments": 306,
-   "pending": 16811
+   "pending": 16814
   },
   "pt": {
    "segments": 306,
-   "pending": 16811
+   "pending": 16814
   },
   "nl": {
    "segments": 33,
-   "pending": 17076
+   "pending": 17079
   },
   "sv": {
    "segments": 10,
-   "pending": 17097
+   "pending": 17100
   },
   "no": {
    "segments": 10,
-   "pending": 17097
+   "pending": 17100
   },
   "da": {
    "segments": 10,
-   "pending": 17097
+   "pending": 17100
   },
   "fi": {
    "segments": 10,
-   "pending": 17097
+   "pending": 17100
   },
   "pl": {
    "segments": 35,
-   "pending": 17074
+   "pending": 17077
   },
   "cs": {
    "segments": 10,
-   "pending": 17097
+   "pending": 17100
   },
   "sk": {
    "segments": 10,
-   "pending": 17097
+   "pending": 17100
   },
   "hu": {
    "segments": 10,
-   "pending": 17097
+   "pending": 17100
   },
   "ro": {
    "segments": 10,
-   "pending": 17097
+   "pending": 17100
   },
   "bg": {
    "segments": 10,
-   "pending": 17097
+   "pending": 17100
   },
   "el": {
    "segments": 10,
-   "pending": 17097
+   "pending": 17100
   },
   "tr": {
    "segments": 307,
-   "pending": 16810
+   "pending": 16813
   },
   "ru": {
    "segments": 307,
-   "pending": 16810
+   "pending": 16813
   },
   "uk": {
    "segments": 36,
-   "pending": 17073
+   "pending": 17076
   },
   "ar": {
    "segments": 327,
-   "pending": 16791
+   "pending": 16794
   },
   "he": {
    "segments": 10,
-   "pending": 17097
+   "pending": 17100
   },
   "fa": {
    "segments": 327,
-   "pending": 16791
+   "pending": 16794
   },
   "hi": {
    "segments": 307,
-   "pending": 16810
+   "pending": 16813
   },
   "ur": {
    "segments": 10,
-   "pending": 17097
+   "pending": 17100
   },
   "bn": {
    "segments": 10,
-   "pending": 17097
+   "pending": 17100
   },
   "ta": {
    "segments": 10,
-   "pending": 17097
+   "pending": 17100
   },
   "te": {
    "segments": 10,
-   "pending": 17097
+   "pending": 17100
   },
   "mr": {
    "segments": 10,
-   "pending": 17097
+   "pending": 17100
   },
   "pa": {
    "segments": 10,
-   "pending": 17097
+   "pending": 17100
   },
   "gu": {
    "segments": 10,
-   "pending": 17097
+   "pending": 17100
   },
   "vi": {
    "segments": 36,
-   "pending": 17073
+   "pending": 17076
   },
   "th": {
    "segments": 36,
-   "pending": 17073
+   "pending": 17076
   },
   "id": {
    "segments": 36,
-   "pending": 17073
+   "pending": 17076
   },
   "ms": {
    "segments": 10,
-   "pending": 17097
+   "pending": 17100
   },
   "fil": {
    "segments": 10,
-   "pending": 17097
+   "pending": 17100
   },
   "zh-CN": {
    "segments": 307,
-   "pending": 16810
+   "pending": 16813
   },
   "zh-TW": {
    "segments": 10,
-   "pending": 17097
+   "pending": 17100
   },
   "ja": {
    "segments": 327,
-   "pending": 16791
+   "pending": 16794
   },
   "ko": {
    "segments": 330,
-   "pending": 16787
+   "pending": 16790
   },
   "sw": {
    "segments": 10,
-   "pending": 17097
+   "pending": 17100
   },
   "zu": {
    "segments": 10,
-   "pending": 17097
+   "pending": 17100
   },
   "af": {
    "segments": 10,
-   "pending": 17097
+   "pending": 17100
   },
   "am": {
    "segments": 10,
-   "pending": 17097
+   "pending": 17100
   },
   "ha": {
    "segments": 10,
-   "pending": 17097
+   "pending": 17100
   },
   "yo": {
    "segments": 10,
-   "pending": 17097
+   "pending": 17100
   },
   "ig": {
    "segments": 10,
-   "pending": 17097
+   "pending": 17100
   },
   "so": {
    "segments": 10,
-   "pending": 17097
+   "pending": 17100
   }
  }
 }
