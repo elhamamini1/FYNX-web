@@ -22,6 +22,20 @@ ok(JSON.stringify(F.stockCountThresholds?.([{n:20},{n:20},{n:-1},{n:25.5}])) ===
 ok(JSON.stringify(F.shownValidationWindows(breadthSample,'positive','positive','2025',25).map(w=>w.n)) === '[25]', 'inclusive minimum stock count intersects with the date and sign filters');
 ok(F.shownValidationWindows(breadthSample,'all','all','all',36).length === 0 && F.shownValidationWindows(breadthSample,'all','all','all').length === 5, 'no matches is distinct from the default unfiltered evidence');
 
+const visibleRows = F.shownValidationWindows(breadthSample,'all','positive','2025',25);
+const typical = F.shownValidationMedians?.(visibleRows);
+ok(typical?.count === 2 && Math.abs(typical.ic + 0.05) < 1e-12 && Math.abs(typical.spread - 0.025) < 1e-12,
+  'displayed year, direction and count filters select the median cohort');
+const invalidMedianRows = [{ic:0,spread:0},{ic:0.8,spread:NaN},{ic:2,spread:0.1},{ic:null,spread:0.1},{ic:-0.4,spread:1e308}];
+ok(JSON.stringify(F.shownValidationMedians?.(invalidMedianRows)) === '{"count":1,"ic":0,"spread":0}',
+  'both medians use the same paired windows, zero is valid, invalid metrics excluded');
+ok(JSON.stringify(F.shownValidationMedians?.([])) === '{"count":0,"ic":null,"spread":null}',
+  'empty matches do not show fake zero medians');
+const sampleMedian = [{ic:-1,spread:0.05},{ic:0.2,spread:-0.03},{ic:0.6,spread:0.02}];
+const ordered = JSON.stringify(sampleMedian);
+ok(JSON.stringify(F.shownValidationMedians?.(sampleMedian)) === '{"count":3,"ic":0.2,"spread":0.02}' &&
+  JSON.stringify(sampleMedian) === ordered, 'odd medians sort independently without mutating table or export order');
+
 ok(pages.factorloop && pages.rdagent && T.RENDER.factorloop && T.PAGE_NAMES.includes('FACTORLOOP'), 'FACTORLOOP page, aliases and panel registered');
 ok(Math.abs(F.spearman([1, 2, 3, 4], [10, 20, 30, 40]) - 1) < 1e-12 && Math.abs(F.spearman([1, 2, 3, 4], [4, 3, 2, 1]) + 1) < 1e-12 && JSON.stringify(F.rank([3, 1, 3, 2])) === JSON.stringify([2.5, 0, 2.5, 1]), 'Spearman and tied ranks');
 const dayAt = i => new Date(Date.UTC(2025,0,1+i*21)).toISOString().slice(0,10);

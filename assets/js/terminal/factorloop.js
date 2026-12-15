@@ -318,6 +318,17 @@
       (minimumStocks === null || (Number.isSafeInteger(minimumStocks) && minimumStocks >= 20 &&
         Number.isSafeInteger(w?.n) && w.n >= minimumStocks)));
   }
+  function shownValidationMedians(windows) {
+    const paired = windows.filter(w => finite(w?.ic) && Math.abs(w.ic) <= 1 &&
+      finite(w?.spread) && finite(w.spread * 100));
+    if (!paired.length) return {count: 0, ic: null, spread: null};
+    function median(metric) {
+      const sorted = paired.map(w => w[metric]).sort((a, b) => a - b);
+      const mid = Math.floor(sorted.length / 2);
+      return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+    }
+    return {count: paired.length, ic: median('ic'), spread: median('spread')};
+  }
   function evidenceCard(r) {
     const details = el('details', 'fx-factor-evidence'), summary = el('summary', '', `Show ${r.evidence.length} validation windows`);
     summary.style.cssText = 'min-height:44px;align-content:center;cursor:pointer';
@@ -356,6 +367,8 @@
     }
     const status = note(''); status.setAttribute('role', 'status');
     controls.append(status);
+    const medians = note(''); medians.classList.add('fx-factor-shown-medians');
+    medians.setAttribute('role', 'status');
     const scroller = el('div'); scroller.style.overflowX = 'auto';
     const table = el('table', 'fx-ql-tbl'), head = el('thead'), row = el('tr'), body = el('tbody');
     table.setAttribute('aria-label', 'Winning factor validation windows');
@@ -368,6 +381,11 @@
     function updateEvidence() {
       chosen = shownValidationWindows(r.evidence, filter.value, spreadFilter.value, year.value,
         stockFilter?.value ? Number(stockFilter.value) : null);
+      const typical = shownValidationMedians(chosen);
+      medians.hidden = chosen.length === 0;
+      medians.textContent = !chosen.length ? '' : typical.count
+        ? `Shown windows · median rank IC ${num(typical.ic, 3)} · median long–short log spread ${spct(typical.spread, 2)} before costs (${typical.count} of ${chosen.length} with both values).`
+        : 'Shown-window medians unavailable: no displayed windows have both usable values.';
       shownExport.download.disabled = chosen.length === 0;
       shownExport.status.textContent = '';
       body.replaceChildren();
@@ -385,7 +403,7 @@
     year.addEventListener('change', updateEvidence);
     stockFilter?.addEventListener('change', updateEvidence);
     updateEvidence();
-    details.append(summary, controls, scroller, shownExport.row, note('Filters use the ending (“Return through”) year and unrounded rank IC and long–short log spread before costs. Minimum stocks uses the recorded count for each window. Download shown windows exports this table; the separate full CSV and summaries still use all applicable windows.'));
+    details.append(summary, controls, medians, scroller, shownExport.row, note('Filters use the ending (“Return through”) year and unrounded rank IC and long–short log spread before costs. Minimum stocks uses the recorded count for each window. Download shown windows exports this table; the separate full CSV and summaries still use all applicable windows.'));
     return card('WINNER · VALIDATION BY WINDOW',
       note('Later data only. Each row compares the factor ranking on one date with returns over the next 21 trading days. The spread is the difference in average log return between the two groups, before costs.'),
       ...(r.evidence.length ? [validationExport(r).row, details, annualValidation(r.evidence), validationDirections(r.evidence), validationRecency(r.evidence), note('CSV includes this loop’s seed, rounds and winning formula. Long–short log spreads are decimal values before costs (0.01 = 1 log percentage point).')] : [note('No validation windows had enough stocks.')]));
@@ -431,5 +449,5 @@
   T.PANELS.factorloop = ['FACTORLOOP', 'Factor research loop', 'factorloop']; T.PANEL_DESC.factorloop = 'RD-Agent-style propose → test → feedback, then unseen years'; T.LINK_LABEL.factorloop = 'Full'; T.RENDER.factorloop = renderPanel;
   if (PG) { for (const n of ['factorloop', 'rdagent', 'factorlab']) { T.premium?.(n, 'ai', 'Factor research loop', ['factorloop']); PG.add(n, 'Factor research loop', renderPage); } T.PAGE_NAMES.push('FACTORLOOP', 'RDAGENT', 'FACTORLAB'); }
   const grp = T.EXTRA_GROUPS.find(g => g[0] === 'AI lab'); if (grp) grp[1].push('factorloop'); else T.EXTRA_GROUPS.push(['AI lab', ['factorloop']]);
-  T.FactorLoop = {FAM, prepare, evaluate, loop, spearman, rank, keyOf, sayOf, validationCsv, validationByYear, validationWindowMatches, validationDirectionCounts, recentValidationWindows, shownValidationWindows, stockCountThresholds};
+  T.FactorLoop = {FAM, prepare, evaluate, loop, spearman, rank, keyOf, sayOf, validationCsv, validationByYear, validationWindowMatches, validationDirectionCounts, recentValidationWindows, shownValidationWindows, stockCountThresholds, shownValidationMedians};
 });
