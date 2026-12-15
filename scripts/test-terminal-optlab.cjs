@@ -2,12 +2,22 @@
  * synthetic option chain with a known smile and term structure. */
 const fs = require('fs'), path = require('path');
 global.window = {FynxTerminalPlugins: [], FynxMLCore: require('../assets/js/terminal/mllab-core.js')}; global.document = {head: {append() {}}};
-const stub = () => ({style: {}, append() {}});
-const T = {el: stub, btn: stub, svg: stub, $: () => null, panel: stub, setText() {}, store: {get: () => null, set() {}}, empty() {}, finite: v => typeof v === 'number' && Number.isFinite(v), report() {}, S: {}, PANELS: {}, PANEL_DESC: {}, LINK_LABEL: {}, RENDER: {}, EXTRA_GROUPS: [['AI lab', []]], PAGE_NAMES: [], DESK_DEFS: {all: {}}, DESK_ORDER: [], TABBED: new Set(), premium() {}};
-const pages = {}; for (const f of ['quantlab.js', 'quantlab-research.js', 'optlab.js']) eval(fs.readFileSync(path.join(__dirname, '..', 'assets/js/terminal', f), 'utf8'));
-for (const f of window.FynxTerminalPlugins) f(T, {add: (n, l, r) => { pages[n] = r; }, setHead() {}, rerender() {}});
+const stub = (tag, cls, text) => ({tag, cls, text, style: {}, isConnected: true, children: [],
+  append(...nodes) { this.children.push(...nodes); },
+  replaceChildren(...nodes) { this.children = nodes; },
+  setAttribute(name, value) { this[name] = value; }
+});
+const T = {el: stub, btn: (text, cls, click) => Object.assign(stub('button', cls, text), {click}), svg: stub, $: () => null, panel: stub, setText() {}, store: {get: () => null, set() {}}, empty() {}, finite: v => typeof v === 'number' && Number.isFinite(v), report() {}, S: {}, PANELS: {}, PANEL_DESC: {}, LINK_LABEL: {}, RENDER: {}, EXTRA_GROUPS: [['AI lab', []]], PAGE_NAMES: [], DESK_DEFS: {all: {}}, DESK_ORDER: [], TABBED: new Set(), premium() {}};
+const pages = {}; let replacedSymbol; for (const f of ['quantlab.js', 'quantlab-research.js', 'optlab.js']) eval(fs.readFileSync(path.join(__dirname, '..', 'assets/js/terminal', f), 'utf8'));
+for (const f of window.FynxTerminalPlugins) f(T, {add: (n, l, r) => { pages[n] = r; }, setHead() {}, rerender() {}, replaceTopArg(symbol) { replacedSymbol = symbol; }});
 let fail = 0; const ok = (c, m) => { if (!c || process.env.VERBOSE) console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fail++; };
 const O = T.OptLab;
+const justSpy = {SPY: {symbol: 'SPY'}};
+ok(O.exactUnderlying?.(justSpy, 'SPY') === justSpy.SPY, 'select an exact available chain');
+ok(O.exactUnderlying?.(justSpy, 'AAPL') === null, 'missing symbol must not fall back to SPY');
+ok(O.exactUnderlying?.({QQQ: {symbol: 'SPY'}}, 'QQQ') === null, 'a mismatched symbol is not evaluated');
+ok(O.exactUnderlying?.(Object.create(justSpy), 'SPY') === null, 'only own-listed chains are available');
+ok(O.exactUnderlying?.({}, 'SPY') === null, 'an empty snapshot has no default chain');
 const pairedDelta = (modelOnly, flatOnly, bothInside, bothOutside, unavailable) =>
   O.pairedCoverageDelta({modelOnly,flatOnly,bothInside,bothOutside,unavailable});
 ok(pairedDelta(3,1,3,3,90)?.pp === 20 && pairedDelta(3,1,3,3,90)?.usable === 10,
@@ -232,5 +242,19 @@ const noRmse = structuredClone(evaluationRow);
 noRmse.scores.term.rmse = NaN;
 ok(O.evaluationCsv(snapshot, 'TEST', csvDate, 'calls', noRmse).trimEnd().split('\r\n')[2].split(',')[10] === '', 'undefined RMSE stays blank rather than zero');
 
+(async () => {
+  T.S.opts = {underlyings: {QQQ: {symbol: 'QQQ'}}};
+  const host = stub('main');
+  await pages.optlab(host, 'AAPL');
+  const nodes = el => [el, ...el.children.flatMap(nodes)];
+  const view = nodes(host);
+  const status = view.find(n => n.role === 'status');
+  ok(status?.text.includes('No option chain for AAPL'), 'missing route symbol is announced without fitting a substitute');
+  const alternative = view.find(n => n.tag === 'button' && n.text === 'QQQ');
+  ok(alternative && !alternative.cls.endsWith(' on'), 'available alternatives are not selected implicitly');
+  alternative?.click();
+  ok(replacedSymbol === 'QQQ', 'choosing an available chain replaces the current route symbol');
+
 console.log(fail ? `${fail} options lab check(s) failed` : 'Options lab: Black-76, implied volatility, parity forwards and model ranking checks passed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;
+})().catch(error => { console.error(error); process.exitCode = 1; });
