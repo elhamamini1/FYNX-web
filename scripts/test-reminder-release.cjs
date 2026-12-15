@@ -12,9 +12,13 @@ test('the planner fetches the local-time validation release even with the prior 
   assert(ASSETS.includes(asset));
   assert.notEqual(pin, VERSION, 'The reminder fix needs a new URL for warm clients');
   const page = fs.readFileSync(path.join(__dirname, '../tools/calendar-alerts.html'), 'utf8');
-  const urls = [...page.matchAll(/<script\b[^>]*\bsrc="([^"]*cloud-reminders\.js[^"<>]*)"/g)].map(match => match[1]);
-  assert.deepEqual(urls, ['/assets/js/cloud-reminders.js?v=' + pin]);
-  assert.equal(rewriteReferences(page, 'tools/calendar-alerts.html', new Set(ASSETS)), page, 'The final build must preserve the checked-in release URL');
+  const reminderUrls = html => [...html.matchAll(/<script\b[^>]*\bsrc="([^"]*cloud-reminders\.js[^"<>]*)"/g)].map(match => match[1]);
+  const expected = ['/assets/js/cloud-reminders.js?v=' + pin];
+  assert.deepEqual(reminderUrls(page), expected);
+  // Other assets on this page have independent release pins. Check the final
+  // reminder URL without requiring unrelated assets to have the same pins.
+  const built = rewriteReferences(page, 'tools/calendar-alerts.html', new Set(ASSETS));
+  assert.deepEqual(reminderUrls(built), expected, 'The final build must preserve the checked-in reminder release URL');
 
   const before = `<script src="/assets/js/cloud-reminders.js?v=${VERSION}"></script><script src="/assets/js/cloud-client.js?v=${VERSION}"></script>`;
   const after = rewriteReferences(before, 'tools/calendar-alerts.html', new Set([asset]));
