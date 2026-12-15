@@ -5,11 +5,11 @@ const {readFileSync} = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const {JSDOM} = require('jsdom');
-const {ASSET_VERSIONS} = require('./build-release-assets.cjs');
+const {ASSET_VERSIONS, rewriteReferences} = require('./build-release-assets.cjs');
 
 const source = readFileSync(path.join(__dirname, '..', 'assets/js/terminal/heatmaps.js'), 'utf8');
 
-function harness({saved = {}, headlines = [], desks = {}, failScanner = false, fxQuote = null} = {}) {
+function harness({saved = {}, headlines = [], desks = {}, failScanner = false, fxQuote = null, futuresQuote = null} = {}) {
   const dom = new JSDOM('<!doctype html><html><body></body></html>', {
     url: 'https://www.fynxfinanceworld.com/terminal.html'
   });
@@ -39,7 +39,10 @@ function harness({saved = {}, headlines = [], desks = {}, failScanner = false, f
       return element;
     },
     signed: value => String(value), big: value => String(value), finite: Number.isFinite,
-    quoteFor: () => fxQuote, universe: groups => fxQuote && groups.includes('FX majors') ? ['EURUSD=X'] : [], shortOf: value => value, nameOf: value => value,
+    quoteFor: id => id === 'ES=F' ? futuresQuote : fxQuote,
+    universe: groups => fxQuote && groups.includes('FX majors') ? ['EURUSD=X']
+      : futuresQuote && groups.includes('Equity futures') ? ['ES=F'] : [],
+    shortOf: value => value, nameOf: value => value,
     focusOn() {}, panel: id => {
       if (!roots.has(id)) {
         const root = el('section'); document.body.append(root); roots.set(id, root);
@@ -171,9 +174,12 @@ test('only the iPhone grid paints its heat maps before the first resize notifica
 
 test('Terminal boot page requests the fixed heatmap JavaScript rather than a cached version', () => {
   const html = readFileSync(path.join(__dirname, '..', 'terminal.html'), 'utf8');
-  const expected = '20261212-terminal-iphone-1';
-  assert.equal(ASSET_VERSIONS['assets/js/terminal/heatmaps.js'], expected);
-  assert.deepEqual([...html.matchAll(/src="\/assets\/js\/terminal\/heatmaps\.js\?v=([^"]+)"/g)]
+  const asset = 'assets/js/terminal/heatmaps.js', expected = '20261215-heatmap-mode-focus-1';
+  assert.equal(ASSET_VERSIONS[asset], expected);
+  const rewritten = rewriteReferences(html, 'terminal.html', new Set([asset]));
+  assert.equal(rewritten, html.replace(asset + '?v=20261212-terminal-iphone-1', asset + '?v=' + expected));
+  assert.equal(rewriteReferences(rewritten, 'terminal.html', new Set([asset])), rewritten);
+  assert.deepEqual([...rewritten.matchAll(/src="\/assets\/js\/terminal\/heatmaps\.js\?v=([^"]+)"/g)]
     .map(match => match[1]), [expected], 'exactly one boot reference matches the release manifest');
 });
 
@@ -228,4 +234,54 @@ test('a late rejection does not erase Currencies or show a retry for inactive Cr
   assert.match(host.querySelector('.hm-legend').textContent, /Spot FX/);
   assert.ok(!host.querySelector('[role="alert"]'));
   assert.equal(h.reported.length, 0);
+});
+
+test('Futures mode switch keeps keyboard focus in both the panel and full Heat maps page', async () => {
+  for (const fullPage of [false, true]) {
+    const saved = {};
+    const h = harness({saved, futuresQuote:{changePercent:0.6, vol20:0.2}});
+    const root = fullPage ? h.host() : h.T.panel('futmap');
+    if (fullPage) await h.pages.heatmaps(root, 'futmap');
+    else await h.T.RENDER.futmap();
+    const doc = root.ownerDocument;
+    const find = text => [...root.querySelectorAll('.hm-tabs button')].find(b => b.textContent === text);
+    const sigma = find('Vs normal (σ)');
+    sigma.focus();
+    sigma.click();
+    assert.equal(sigma.isConnected, false);
+    assert.equal(doc.activeElement, find('Vs normal (σ)'));
+    assert.equal(doc.activeElement.getAttribute('aria-pressed'), 'true');
+    assert.equal(saved['hm-fut-mode'], 'sigma');
+    assert.ok(root.querySelector('.hm-ftile'), 'the futures tile stays available');
+
+    const unrelated = doc.createElement('button');
+    doc.body.append(unrelated);
+    unrelated.focus();
+    find('Move %').click();
+    assert.equal(doc.activeElement, unrelated, 'do not take focus when it was outside the mode bar');
+    assert.equal(find('Move %').getAttribute('aria-pressed'), 'true');
+  }
+});
+
+test('Crypto/Currencies mode keeps focus before and after a pending data response', async () => {
+  const h = currencyHeatmap(), root = h.host(), doc = root.ownerDocument;
+  let settle;
+  const shared = new Promise(resolve => {settle = resolve;});
+  h.T.loadScanner = () => shared;
+  const pending = h.pages.heatmaps(root, 'cfx');
+  const find = text => [...root.querySelectorAll('.hm-tabs button')].find(b => b.textContent === text);
+  for (const label of ['Currencies','Crypto']) {
+    const button = find(label);
+    button.focus();
+    button.click();
+    assert.equal(button.isConnected, false);
+    assert.equal(doc.activeElement, find(label));
+    assert.equal(doc.activeElement.getAttribute('aria-pressed'), 'true');
+  }
+  assert.match(root.textContent, /Loading crypto/);
+  settle(cryptoFixture);
+  await pending;
+  await new Promise(setImmediate);
+  assert.equal(doc.activeElement, find('Crypto'));
+  assert.equal(root.querySelectorAll('.hm-stage').length, 1);
 });
