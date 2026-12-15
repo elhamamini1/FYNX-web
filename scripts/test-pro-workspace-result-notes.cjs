@@ -377,3 +377,28 @@ test('paid Simulator reports the zero-expectancy win rate and margin for current
     assert.deepEqual(requests.map(r=>r.action),['status','list','run','run','run','run']);
   }, 'pro', {list:()=>[saved]});
 });
+
+test('paid scenario and stress disclosures have larger native targets only in their results', async () => {
+  for (const [tool, tier, selector, label] of [
+    ['scenarios', 'starter', '.scenario-cost-preview', 'Preview trading costs'],
+    ['portfolio', 'plus', '.portfolio-drivers', 'Inspect stress drivers by symbol']
+  ]) {
+    await withPaidResult(tool, async ({window, document, lastRequest}) => {
+      document.getElementById('runTool').click();
+      await new Promise(resolve => setImmediate(resolve));
+      assert.equal(lastRequest()?.product, tool);
+      const summary = document.querySelector('#workbench #result ' + selector + ' > summary');
+      assert.ok(summary, 'native paid disclosure is rendered');
+      assert.equal(summary.parentElement.tagName, 'DETAILS');
+      assert.equal(summary.textContent, label);
+      assert.equal(window.getComputedStyle(summary).minHeight, '44px');
+      assert.equal(window.getComputedStyle(summary).cursor, 'pointer');
+      const unrelated = document.createElement('details');
+      unrelated.className = selector.slice(1);
+      unrelated.append(document.createElement('summary'));
+      document.body.append(unrelated);
+      assert.notEqual(window.getComputedStyle(unrelated.firstElementChild).minHeight, '44px');
+      assert.notEqual(window.getComputedStyle(unrelated.firstElementChild).cursor, 'pointer');
+    }, tier);
+  }
+});
