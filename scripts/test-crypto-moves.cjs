@@ -260,3 +260,56 @@ test('tiny changes are not silently called zero, and equal fees stay neutral', (
     assert.equal(feeRows(equal.doc)['Change in net P/L'],'$0.00');
   } finally {tiny.dom.window.close();equal.dom.window.close();}
 });
+
+test('calculation status reports the current result and feedback without turning the table into a live region', () => {
+  const dom = new JSDOM(page, { url: 'https://www.fynxfinanceworld.com/tools/crypto', runScripts: 'outside-only' });
+  try {
+    dom.window.eval(inline);
+    const doc = dom.window.document;
+    const result = doc.getElementById('resultArea');
+    const status = doc.getElementById('cryptoCalculationStatus');
+    assert.ok(status, 'dedicated live status exists before the first result');
+    assert.equal(status.getAttribute('role'), 'status');
+    assert.equal(status.getAttribute('aria-live'), 'polite');
+    assert.equal(status.getAttribute('aria-atomic'), 'true');
+    assert.equal(status.textContent, '');
+    const get = id => doc.getElementById(id);
+    const edit = (id, value, type = 'input') => {
+      get(id).value = value;
+      get(id).dispatchEvent(new dom.window.Event(type, { bubbles: true }));
+    };
+    const calc = () => get('calculateBtn').click();
+    calc();
+    assert.equal(status.textContent, 'Please fill in all numeric fields with valid values.');
+    for (const [id, value] of Object.entries(btc)) get(id).value = value;
+    calc();
+    assert.equal(status.textContent, 'Net Profit: $74.85 after fees.');
+    assert.ok(get('moveTable'));
+    assert.equal(result.closest('[aria-live]'), null);
+    const same = status.firstChild;
+    edit('exitPrice', '70000', 'change');
+    assert.equal(status.firstChild, same, 'the native commit after calculation does not repeat the announcement');
+    edit('exitPrice', '60000');
+    assert.equal(status.textContent, 'Inputs changed. Select Calculate to update your result.');
+    assert.equal(get('moveTable'), null);
+    calc();
+    assert.equal(status.textContent, 'Net Loss: $78.85 after fees.');
+    for (const [id, value, expected] of [
+      ['feePercent', '100', 'Fee must be below 100% per side (exchange fees are usually under 1%).'],
+      ['feePercent', '-1', 'Values must be greater than 0, and fee cannot be negative.'],
+      ['entryPrice', '1e-308', 'These values exceed the supported calculation range. Try less extreme values.']
+    ]) {
+      get('feePercent').value = '0';
+      edit(id, value);
+      calc();
+      assert.equal(status.textContent, expected);
+      assert.equal(result.textContent, 'Error: ' + expected);
+    }
+    get('clearBtn').click();
+    assert.equal(status.textContent, 'Inputs and estimate cleared.');
+    assert.equal(get('capital').value, '');
+    assert.equal(get('moveTable'), null);
+  } finally {
+    dom.window.close();
+  }
+});
