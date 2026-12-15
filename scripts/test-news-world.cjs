@@ -293,6 +293,34 @@ test('weather solar and update labels reject unusable timestamps without changin
   }
 });
 
+
+test('weather late solar readings preserve expanded forecast controls and keyboard focus',async()=>{
+  const at='2026-12-13T12:30:00Z';
+  const hours=Array.from({length:9},(_,i)=>weatherHour(30+i*1440));
+  for(const valid of [true,false]){
+    let finish;
+    const delayed=new Promise(resolve=>{finish=resolve;});
+    await weatherFixture({hours},async(doc,requests,setForecast,settle)=>{
+      const button=doc.querySelector('.wx-outlook button');
+      const daily=doc.querySelector('.wx-days');
+      button.focus();
+      button.click();
+      assert.equal(button.textContent,'Seven days');
+      finish(valid?{sunrise:{time:at},sunset:{time:at}}:{sunrise:{time:'invalid'},sunset:{time:null}});
+      await settle();
+      const expected=valid?new doc.defaultView.Date(at).toLocaleString([],{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'}):'—';
+      assert.equal(doc.querySelector('.wx-outlook button'),button);
+      assert.equal(doc.querySelector('.wx-days'),daily);
+      assert.equal(doc.activeElement,button);
+      assert.ok(daily.classList.contains('extended'));
+      assert.equal(button.textContent,'Seven days');
+      assert.equal(doc.querySelectorAll('.wx-info dd')[3].textContent,expected);
+      assert.equal(doc.querySelectorAll('.wx-info dd')[4].textContent,expected);
+      assert.equal(doc.querySelector('.wx-temp').textContent.trim(),'☁️ 12°C');
+    },[],undefined,undefined,delayed);
+  }
+});
+
 test('weather search Escape restores result focus and late city-index responses respect dismissal',async()=>{
   const paris=['Paris','','FR','11',48.85341,2.3488,'Europe/Paris'];
   for(const success of [true,false]){
