@@ -1,147 +1,325 @@
-/* The limited Terminal desk is packaged independently from Professional. */
-window.FynxMarketsDesk=function(uid){
+/* Plus mounts the Terminal's shared market panels. Only the four panels below
+   exist in this release. The Professional router and plugins are never loaded. */
+window.FynxMarketsDesk = function (uid) {
   'use strict';
-  const api=window.FynxTerminalData, key='fynx.markets.pins.'+uid;
-  const node=(tag,text,cls)=>{const n=document.createElement(tag);n.textContent=text||'';if(cls)n.className=cls;return n;};
-  const desk=node('main',null,'ftg-access plus-desk');
-  desk.innerHTML=`
-    <header><a class="ftg-brand" href="/home"><img src="/apple-touch-icon.png" width="28" height="28" alt=""><b>FYNX</b> Terminal</a>
-      <a href="/pro#plans">Plus · My plan <span aria-hidden="true">→</span></a></header>
-    <div class="plus-inner">
-      <div class="plus-heading"><div><small>Plus / Markets</small><h1>Market monitor</h1></div>
-        <nav aria-label="Market tools"><a href="/intelligence/">Intelligence</a><a href="/pro?tool=portfolio#workbench">Stress test</a><a href="/pro?tool=watchlist#workbench">Research notes</a></nav>
-      </div>
-      <div class="plus-line"><span class="notice" role="status"></span><button class="refresh" type="button"><span aria-hidden="true">↻</span> Refresh</button></div>
-      <div class="plus-board">
-        <section><div class="plus-line"><h2>Watchlist</h2>
-          <select aria-label="Sort watchlist"><option value="pins">Pinned first</option><option value="gain">Top gainers</option><option value="loss">Top losers</option></select></div>
-          <div class="quotes"></div></section>
-        <section class="plus-chart"><div class="plus-line"><h2>SPY <span>/ S&amp;P 500 ETF</span></h2><div class="ranges" role="group" aria-label="Trading days"></div></div>
-          <div class="plus-plot"></div></section>
-        <section class="plus-moves"><div class="plus-line"><h2>Market moves</h2><span>Change %</span></div><div class="plus-bars"></div></section>
-      </div>
-      <details><summary>Sources &amp; quote times</summary><p>Indicative prices may be delayed. Each move uses the comparison period shown below. Pins are saved in this browser for your account.</p>
-        <div class="plus-sources"></div></details>
-      <aside><div><small>Professional</small><h2>Take your strategy further</h2><p>Backtest trading rules, model portfolio risk and explore the Quant and AI labs.</p></div>
-        <a href="/pro?plan=pro#plans">Compare Professional · $20.99 / month →</a></aside>
-    </div>`;
-  document.body.append(desk);
-  const $=s=>desk.querySelector(s);
-  let pins=new Set(),snapshot,history,range=63;
-  try{pins=new Set(JSON.parse(localStorage.getItem(key)||'[]'));}catch{}
-  const pct=v=>Number.isFinite(v)?(v>0?'+':'')+v.toFixed(2)+'%':'—';
-  const tone=v=>v>0?'plus-up':v<0?'plus-down':'';
-  const sourceLink=q=>{
-    if(!/^https:\/\//i.test(q.sourceURL))return node('span',q.source);
-    const a=node('a',q.source);a.href=q.sourceURL;a.target='_blank';a.rel='noopener noreferrer';return a;
-  };
-  function quotes(){
-    const data=snapshot?.quotes||{},mode=$('select').value;
-    const order=(a,b)=>{
-      const x=data[a.symbol]?.changePercent,y=data[b.symbol]?.changePercent;
-      return Number.isFinite(x)?Number.isFinite(y)?(mode==='loss'?x-y:y-x):-1:Number.isFinite(y)?1:0;
-    };
-    const rows=[...api.instruments].sort(mode==='pins'?(a,b)=>Number(pins.has(b.symbol))-Number(pins.has(a.symbol)):order);
-    $('.plus-sources').replaceChildren();
-    $('.quotes').replaceChildren(...rows.map(({symbol,shortName,name,group})=>{
-      const q=data[symbol],row=node('div',null,'plus-quote'),pin=node('button',pins.has(symbol)?'★':'☆');
-      pin.setAttribute('aria-label','Pin '+name);pin.setAttribute('aria-pressed',String(pins.has(symbol)));pin.dataset.sym=symbol;
-      pin.onclick=()=>{if(!pins.delete(symbol))pins.add(symbol);try{localStorage.setItem(key,JSON.stringify([...pins]));}catch{}quotes();$('.quotes [data-sym="'+symbol+'"]').focus();};
-      const digits=group==='FX'?(symbol==='JPY=X'?3:5):2;
-      const price=q?q.price.toLocaleString('en-US',{minimumFractionDigits:digits,maximumFractionDigits:digits}):'—';
-      const basis=q?q.basis+' · '+new Date(q.asOf).toLocaleString():'Unavailable';
-      row.title=name+' · '+basis+(q?' · '+q.source:'');
-      row.append(pin,node('b',shortName),node('span',price),node('span',pct(q?.changePercent),tone(q?.changePercent)));
-      const info=node('div');info.append(node('b',shortName+' · '+name),node('span',basis));
-      if(q)info.append(sourceLink(q));
-      $('.plus-sources').append(info);
-      return row;
-    }));
-    const peak=Math.max(.01,...rows.map(i=>Math.abs(data[i.symbol]?.changePercent||0)));
-    $('.plus-bars').replaceChildren(...[...rows].sort(order).map(({symbol,shortName})=>{
-      const change=data[symbol]?.changePercent,row=node('div',null,'plus-move'),track=node('i',null,tone(change));
-      track.style.setProperty('--extent',50*Math.abs(change||0)/peak+'%');
-      row.append(node('b',shortName),track,node('span',pct(change),tone(change)));return row;
-    }));
+  const $ = id => document.getElementById(id);
+  const data = window.FynxTerminalData;
+  const markets = new Map(data.instruments.map(m => [m.symbol, m]));
+  const ids = [...markets.keys()];
+  const key = 'fynx.markets.pins.' + uid;
+  const pins = new Set();
+  try {
+    for (const id of JSON.parse(localStorage.getItem(key) || '[]')) if (markets.has(id)) pins.add(id);
+  } catch {}
+  const S = {quotes:{}, history:{}, focus:'SPY', range:126, mktTab:'ALL'};
+  function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
   }
-  function chart(){
-    const host=$('.plus-plot'),bars=history?.bars?.slice(-range)||[];
-    $('.ranges').replaceChildren(...[5,21,63,252].map(n=>{
-      const b=node('button',n+'D');b.disabled=!history?.bars||history.bars.length<n;
-      b.setAttribute('aria-pressed',String(n===range));b.onclick=()=>{range=n;chart();$('.ranges [aria-pressed=true]').focus();};return b;
-    }));
-    if(bars.length<2){host.textContent='Daily history unavailable. Try refreshing.';return;}
-    const last=bars.at(-1),change=(last.close/bars[0].close-1)*100;
-    const label=node('div',null,'plus-close'),detail=node('div',null,'plus-detail'),plot=node('div',null,'plus-candles');
-    label.append(node('strong','$'+last.close.toFixed(2)),node('b',pct(change),tone(change)),node('span','over '+bars.length+' closes'));
-    const foot=node('div',null,'plus-credit');
-    foot.append(node('span',(history.stale?'Saved · ':'')+'Adjusted daily prices · USD'),sourceLink(history));
-    host.replaceChildren(label,detail,plot,foot);
-    const lo=Math.min(...bars.map(b=>b.low)),hi=Math.max(...bars.map(b=>b.high));
-    const pad=(hi-lo||1)*.06,min=lo-pad,max=hi+pad;
-    const width=Math.max(180,plot.clientWidth-52),height=plot.clientHeight-24,step=width/bars.length;
-    const x=i=>(i+.5)*step,y=p=>height*(max-p)/(max-min);
-    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-    svg.setAttribute('width','100%');svg.setAttribute('height','100%');svg.setAttribute('aria-hidden','true');
-    const draw=(tag,attrs,text)=>{
-      const el=document.createElementNS(svg.namespaceURI,tag);
-      for(const k in attrs)el.setAttribute(k,attrs[k]);
-      if(text)el.textContent=text;
-      svg.append(el);return el;
-    };
-    for(let i=0;i<5;i++){
-      const top=i*height/4;
-      draw('path',{d:'M0 '+top+'H'+width,class:'plus-grid'});
-      draw('text',{x:width+6,y:Math.max(11,top+4)},(max-i*(max-min)/4).toFixed(2));
-    }
-    const ticks=Math.min(bars.length,width>430?5:3);
-    for(let i=0;i<ticks;i++){
-      const n=Math.round(i*(bars.length-1)/(ticks-1));
-      draw('path',{d:'M'+x(n)+' 0V'+height,class:'plus-grid'});
-      draw('text',{x:x(n),y:height+19,'text-anchor':i===0?'start':i===ticks-1?'end':'middle'},bars[n].date.slice(5));
-    }
-    bars.forEach((b,i)=>{
-      const w=Math.max(1,Math.min(step*.66,19)),cls=b.close>=b.open?'plus-up':'plus-down';
-      draw('path',{d:'M'+x(i)+' '+y(b.low)+'V'+y(b.high),class:cls,stroke:'currentColor'});
-      draw('rect',{x:x(i)-w/2,y:y(Math.max(b.open,b.close)),width:w,height:Math.max(1,Math.abs(y(b.open)-y(b.close))),class:cls,fill:'currentColor'});
+  function btn(text, cls, click, label) {
+    const n = el('button', cls, text);
+    n.type = 'button';
+    if (label) n.setAttribute('aria-label', label);
+    n.addEventListener('click', click);
+    return n;
+  }
+  function link(text, href, cls) {
+    const a = el('a', cls, text);
+    a.href = href;
+    return a;
+  }
+  function svg(tag, attrs) {
+    const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    return n;
+  }
+  const finite = Number.isFinite;
+  const fmt = (v,d) => finite(v) ? v.toLocaleString('en-US', {minimumFractionDigits:d,maximumFractionDigits:d}) : '—';
+  const signed = (v,d=2,u='') => finite(v) ? (v>0?'+':'')+v.toFixed(d)+u : '—';
+  const tone = v => !finite(v)||!v ? 'fx-flat' : v>0 ? 'fx-up' : 'fx-down';
+  const shortOf = id => markets.get(id).shortName;
+  const nameOf = id => markets.get(id).name;
+  const digitsOf = id => markets.get(id).group === 'FX' ? id==='JPY=X' ? 3 : 5 : 2;
+  const setText = (id, text) => { $(id).textContent = text; };
+  const stamp = date => new Date(date).toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+  let statusTimer;
+  function status(text) {
+    setText('fx-cmd-msg', text);
+    clearTimeout(statusTimer);
+    $('fx-cmd-msg').classList.add('fx-show');
+    statusTimer=setTimeout(()=>$('fx-cmd-msg').classList.remove('fx-show'),3500);
+  }
+  const empty = (host,text) => host.append(el('p','fx-empty',text));
+  const main = $('fx-main');
+  const upgradeURL = '/pro?plan=pro#plans';
+  const rate = (window.FYNXPlan.PRICES?.pro || '$20.99') + ' / month';
+  function upgrade(text, cls) {
+    const a = link(text,upgradeURL,cls);
+    a.addEventListener('click', () => {
+      try { sessionStorage.setItem('fynx.plan.return',JSON.stringify({path:location.pathname+location.search+location.hash,at:Date.now()})); } catch {}
     });
-    const cursor=draw('path',{class:'plus-cursor'});
-    plot.append(svg);plot.tabIndex=0;plot.setAttribute('role','slider');
-    plot.setAttribute('aria-label','SPY daily prices');plot.setAttribute('aria-valuemin','1');plot.setAttribute('aria-valuemax',bars.length);
-    let index=bars.length-1;
-    function inspect(n,active=true){
-      index=Math.max(0,Math.min(bars.length-1,n));
-      const b=bars[index];
-      detail.textContent=b.date+'   '+['open','high','low','close'].map(k=>k[0].toUpperCase()+' '+b[k].toFixed(2)).join('  ');
-      cursor.setAttribute('d',active?'M'+x(index)+' 0V'+height+' M0 '+y(b.close)+'H'+width:'');
-      plot.setAttribute('aria-valuenow',index+1);plot.setAttribute('aria-valuetext',detail.textContent);
+    return a;
+  }
+  function section(id,code,title,tabbed=false) {
+    const item = el('section','tp'), head = el('header'), label = el('h2'), name = el('span','',title);
+    item.id='tp-'+id;
+    item.style.setProperty("--slot",id);
+    label.id='h-'+id;
+    name.id='t-'+id;
+    item.setAttribute('aria-labelledby',label.id);
+    label.append(el('b','',code),name); head.append(label);
+    const right=el('div','tp-right');
+    if (tabbed) {
+      const tabs=el('div','tp-tabs');
+      tabs.id=id+'-tabs'; tabs.setAttribute('aria-label',title+' options');
+      right.append(tabs);
     }
-    plot.onpointermove=e=>inspect(Math.floor((e.clientX-plot.getBoundingClientRect().left)/step));
-    plot.onpointerdown=plot.onpointermove;
-    plot.onpointerleave=plot.onblur=()=>inspect(bars.length-1,false);
-    plot.onkeydown=e=>{
-      const n={ArrowLeft:index-1,ArrowDown:index-1,ArrowRight:index+1,ArrowUp:index+1,Home:0,End:bars.length-1}[e.key];
-      if(Number.isInteger(n)){e.preventDefault();inspect(n);}
-    };
-    inspect(index,false);
+    const note=el('span','tp-note'); note.id='n-'+id; right.append(note);
+    const body=el('div',id==='focus'?'tp-b tp-flex':'tp-b'); body.id='b-'+id;
+    head.append(right); item.append(head,body); main.append(item);
+    return body;
   }
-  const refreshButton=$('.refresh');
-  async function refresh(){
-    // A natively disabled button loses focus. Keep it reachable and guard activation.
-    if(refreshButton.getAttribute('aria-disabled')==='true')return;
-    refreshButton.setAttribute('aria-disabled','true');$('.notice').textContent='Checking sources…';
-    try{
-      const results=await Promise.allSettled([api.loadQuotes({force:true}),api.loadHistory({force:true})]);
-      snapshot=results[0].value;history=results[1].value;
-      $('.notice').textContent=snapshot?.stale||snapshot?.partial||!Object.keys(snapshot?.quotes||{}).length?
-        snapshot?.message||'No verified prices available. Refresh to try again.':
-        'Indicative quotes · '+new Date(snapshot.fetchedAt).toLocaleTimeString()+' · Crypto 24h, others vs. previous session';
-      quotes();chart();
-    }finally{refreshButton.removeAttribute('aria-disabled');}
+  section('mkts','MKTS','Watchlist',true);
+  section('focus','GP','Price chart',true);
+  section('movers','MOV','Top movers');
+  const top=section('top','TOP','Headlines');
+  $('n-top').append(link('News ↗','/news','tp-link'));
+  const previews = [
+    ['btest','BTEST','Strategy backtester','Run your trading rules against past prices and inspect every trade.'],
+    ['mcvar','RISK','Portfolio risk simulator','Explore a range of possible losses across your holdings.'],
+    ['panic','QUANT','Market panic detector','See which markets start moving together during a sell-off.']
+  ];
+  function previewImage(id,title) {
+    const img=el('img');
+    img.src='/assets/img/previews/terminal-'+id+'.webp';
+    img.alt=title+' preview'; img.width=800; img.height=400;
+    return img;
   }
-  let size=0;
-  new ResizeObserver(([entry])=>{
-    if(size!==entry.contentRect.width){size=entry.contentRect.width;if(history)chart();}
-  }).observe($('.plus-chart'));
-  $('select').onchange=quotes;refreshButton.onclick=refresh;refresh();
+  for (const [id,code,title,copy] of previews) {
+    const body=section(id,code,title);
+    body.parentElement.classList.add('fx-preview');
+    setText('n-'+id,'Professional');
+    const a=upgrade('','fx-preview-link');
+    a.append(previewImage(id,title),el('span','',copy),el('b','','Unlock with Professional →'));
+    body.append(a);
+  }
+  const dialog=el('dialog','fx-upgrade');
+  dialog.setAttribute('aria-labelledby','fx-upgrade-label');
+  document.body.append(dialog);
+  function preview(title,tool) {
+    const [id,,name,copy]=previews.find(p=>p[0]===tool)||previews[0];
+    const h=el('h2','',title+' · Professional');
+    h.id='fx-upgrade-label';
+    const close=btn('Back to Markets','fx-editbtn',()=>dialog.close());
+    dialog.replaceChildren(h,previewImage(id,name),el('p','',title===name ? copy : 'Professional opens every desk and panel, including the '+name.toLowerCase()+'.'),
+      upgrade('View Professional · '+rate+' →','fx-get-pro'),close);
+    dialog.showModal();
+  }
+  function jump(id) {
+    for (const button of $('fx-deskbar-list').children) button.classList.toggle('on',button.dataset.panel===id);
+    const item=$('tp-'+id);
+    item.tabIndex=-1; item.focus({preventScroll:true}); item.scrollIntoView({block:'nearest'});
+  }
+  const order=list=>[...list].sort((a,b)=>Number(pins.has(b))-Number(pins.has(a)));
+  function tabs(id,items,current,onPick) {
+    $(id).replaceChildren(...items.map(([value,label])=>{
+      const b=btn(label,value===current?'on':'',()=>{onPick(value);$(id).querySelector('.on')?.focus({preventScroll:true});});
+      b.setAttribute('aria-pressed',String(value===current));
+      return b;
+    }));
+  }
+  function marketFooter(host) {
+    host.append(el('p','fx-foot','Select a row to chart it. Pins are saved in this browser for this account.'));
+    const sources=el('details','fx-sources');
+    sources.append(el('summary','','Sources & quote times'));
+    for (const id of ids) {
+      const q=S.quotes[id];
+      if (!q) continue;
+      const p=el('p','',shortOf(id)+' · '+stamp(q.asOf)+' · '+q.basis+' · ');
+      const a=link(q.source,q.sourceURL,'tp-link');
+      a.target='_blank'; a.rel='noopener noreferrer';
+      p.append(a); sources.append(p);
+    }
+    host.append(sources);
+  }
+  function focusActions(host,id,q) {
+    const series=S.history[id], row=el('div','fx-focus-extra');
+    if (series) row.append(el('p','fx-foot','Through '+series.rows.at(-1).date+' · '+(q ? q.source+' · '+stamp(q.asOf)+' · '+q.basis : 'Last close only')));
+    const pin=btn(pins.has(id)?'★ Unpin '+shortOf(id):'☆ Pin '+shortOf(id),'fx-chip',()=>{
+      if (pins.has(id)) pins.delete(id); else pins.add(id);
+      try {localStorage.setItem(key,JSON.stringify([...pins]));}catch{status('Pins available until you leave');}
+      draw();
+      $('b-focus').querySelector('button')?.focus({preventScroll:true});
+    });
+    pin.setAttribute('aria-pressed',String(pins.has(id)));
+    row.append(pin,link('Stress test ↗','/pro?tool=portfolio#workbench','fx-chip fx-chip-link'),
+      link('Research notes ↗','/pro?tool=watchlist#workbench','fx-chip fx-chip-link'));
+    host.append(row);
+  }
+  function focusOn(id) {
+    if (!markets.has(id)) return;
+    S.focus=id; status(shortOf(id)+' · '+nameOf(id)); draw();
+    if (window.innerWidth<800) jump('focus');
+  }
+  const {renderMkts,renderMovers,renderFocus}=window.FynxMarketPanels({
+    S,el,btn,finite,fmt,day:date=>date.slice(5),signed,tone,tk:n=>n,setText,tabs,svg,
+    panel:id=>{const n=$('b-'+id); n.replaceChildren(); return n;},
+    rowButton:(cls,click,label)=>btn('','fx-row '+cls,click,label), empty, shortOf,nameOf,digitsOf,
+    FX_TO_EDGE:{},EDGE_TO_FX:{},EDGE:{},focusOn,setSymbol:({symbol})=>focusOn(symbol),quoteFor:id=>S.quotes[id],
+    D:()=>({noun:'Watchlist',mkts:[['ETF',['ETF']],['FX',['FX']],['CRY',['Crypto']]],movers:{syms:ids}}),
+    universe:g=>order(g.syms||ids.filter(id=>g.includes(markets.get(id).group))),
+    marketFooter,focusActions,pinned:pins,ranges:[[5,'5D'],[21,'1M'],[63,'3M'],[126,'6M'],[252,'1Y']]
+  });
+  function draw() {
+    renderMkts(); renderMovers(); renderFocus();
+  }
+  function ticker(snapshot) {
+    const bar=$('fx-quotes');
+    bar.replaceChildren();
+    for (const id of ids) {
+      const q=S.quotes[id], b=btn('','fx-q',()=>focusOn(id));
+      b.append(el('b','',shortOf(id)),el('span','',fmt(q?.price,digitsOf(id))),el('em',tone(q?.changePercent),signed(q?.changePercent,2,'%')));
+      bar.append(b);
+    }
+    const n=Object.keys(S.quotes).length;
+    setText('fx-live',(n ? n+'/'+ids.length+' · '+(snapshot.stale?'CACHED':'DELAYED') : 'UNAVAILABLE')+' ↻');
+    $('fx-live').classList.toggle('fx-warn',n<ids.length||snapshot.stale);
+    S.moveStatus='No changes available. Refresh to retry.';
+    if (snapshot.fetchedAt) bar.append(el('span','fx-dim',stamp(snapshot.fetchedAt)));
+  }
+  function news(feed) {
+    const items=feed.items.slice(0,18),track=$('fx-news-track');
+    track.replaceChildren(); top.replaceChildren();
+    setText('fx-headline-feed-status',items.length?(feed.stale?'SAVED':'HEADLINES'):'UNAVAILABLE');
+    $('fx-news-pause').disabled=!items.length;
+    track.classList.toggle('run',!!items.length);
+    if (!items.length) {
+      empty(top,'Headlines are temporarily unavailable.');
+      track.append(link('Open FYNX News ↗','/news','tp-link'));
+      return;
+    }
+    window.FYNXNewsReaderData?.remember(items);
+    for (const story of items) {
+      const href=window.FYNXNewsReaderData?.href(story)||'/news';
+      const a=link('',href,'fx-hl');
+      a.append(el('time','',stamp(story.publishedAt)),el('strong','',story.title),el('span','',story.source));
+      track.append(a);
+      top.append(a.cloneNode(true));
+    }
+    for (const child of [...track.children]) {
+      const copy=child.cloneNode(true);copy.tabIndex=-1;copy.setAttribute('aria-hidden','true');track.append(copy);
+    }
+  }
+  $('fx-news-pause').onclick=()=>{
+    const paused=$('fx-news-track').classList.toggle('paused');
+    $('fx-news-pause').setAttribute('aria-pressed',String(paused));
+    setText('fx-news-pause',paused?'Resume':'Pause');
+  };
+  async function prices(force) {
+    const snapshot=await data.loadQuotes({force});
+    S.quotes=snapshot.quotes; ticker(snapshot); draw();
+  }
+  async function history(force) {
+    // The same Yahoo Finance daily snapshot used by the full Terminal. Only
+    // read the included symbols. Keep SPY's validated adjusted bars if present.
+    try {
+      const r=await fetch('https://raw.githubusercontent.com/EA-LA/FYNX-web/terminal-data/markets.json',{credentials:'omit',cache:force?'reload':'default',signal:AbortSignal.timeout(15000)});
+      if (!r.ok) throw Error();
+      const payload=await r.json();
+      if (payload.version!==1) throw Error();
+      for (const id of ids) {
+        if (id==='SPY' && S.history.SPY && !S.history.SPY.closeOnly) continue;
+        const rows=(payload.quotes?.[id]?.history||[]).map(([date,close])=>({date,close}));
+        if (rows.length>1 && rows.every(({date,close},i)=>/^\d{4}-\d\d-\d\d$/.test(date)&&finite(Date.parse(date))&&Date.parse(date)<=Date.now()&&(!i||date>rows[i-1].date)&&finite(close)&&close>0))
+          S.history[id]={source:'Yahoo Finance (snapshot)',closeOnly:true,rows};
+      }
+    } catch { /* Missing series receive an explicit unavailable state below. */ }
+    S.historyStatus='Daily history unavailable. Refresh to retry.';
+    renderFocus();
+  }
+  const refreshButton=$('fx-live');
+  async function refresh(force=false) {
+    // Keep the keyboard target focused while all four requests settle.
+    if (refreshButton.getAttribute('aria-disabled')==='true') return;
+    refreshButton.setAttribute('aria-disabled','true');
+    if (force) status('Checking sources…');
+    try {
+      const [quotes]=await Promise.allSettled([prices(force),history(force),data.loadBriefing({force}).then(news),
+        data.loadHistory({force}).then(result=>{
+          if (result.bars.length) S.history.SPY={rows:result.bars,source:result.source+(result.stale?' (cached)':'')};
+          renderFocus();
+        })]);
+      if (quotes.status==='rejected') {
+        S.quotes={}; ticker({stale:true}); draw();
+      }
+      if (!Object.keys(S.quotes).length) status('No verified prices available. Refresh to try again.');
+      else if (force) status('Indicative quotes · '+refreshButton.textContent.replace(' ↻',''));
+    } finally {
+      refreshButton.removeAttribute('aria-disabled');
+    }
+  }
+  refreshButton.setAttribute('aria-label','Refresh quotes, daily history and headlines');
+  refreshButton.onclick=()=>refresh(true);
+  const brand=$('fx-brand'), command=$('fx-command'), bar=$('fx-deskbar-list');
+  brand.setAttribute('aria-label','Return to Markets');
+  brand.onclick=()=>{focusOn('SPY'); jump('mkts');};
+  command.placeholder='Symbol or command · SPY · BTC · EUR/USD · HELP';
+  const actions=[['MARKETS','mkts'],['CHART','focus'],['MOVERS','movers'],['NEWS','top']];
+  for (const [label,id] of actions) {
+    const button=btn(label,'fx-desk'+(id==='mkts'?' on':''),()=>jump(id));
+    button.dataset.panel=id;
+    bar.append(button);
+  }
+  for (const [id,code,title] of previews) bar.append(btn(code,'fx-desk fx-pro-tab',()=>preview(title,id),title+' · Professional'));
+  $('fx-deskbar-note').replaceChildren(upgrade('Unlock every desk · '+rate+' →','fx-plus-upgrade'));
+  $('fx-classic').before(link('PLUS','/pro#plans','fx-plus-plan'));
+  const byName=text=>ids.find(id=>[id,shortOf(id).replace('/',''),nameOf(id).toUpperCase()].includes(text));
+  $('fx-cmd-form').onsubmit=e=>{
+    e.preventDefault();
+    const text=command.value.trim().toUpperCase().replace(/^GP\s+/,'').replace('/','');
+    const match=byName(text),action=actions.find(([label,id])=>label===text||id.toUpperCase()===text);
+    const tool=previews.find(p=>p[1]===text||p[0].toUpperCase()===text);
+    if (match) focusOn(match);
+    else if (action) jump(action[1]);
+    else if (text==='HELP'||!text) {status('SPY · QQQ · DIA · BTC · ETH · EUR/USD · GBP/USD · USD/JPY');command.focus();}
+    else if (tool) preview(tool[2],tool[0]);
+    else if (/^(DESK |PORT|STRATEGY|OPTIONS|AI|QLIB|BACKTEST|FOREX|STOCKS|COMMODITIES|CRYPTO|FUTURES|BONDS|INDICES|FUNDS|SCANNER|WORLD|DASHBOARD|MONITOR|ECONOMY)/.test(text)) preview('All desks','btest');
+    else status('Unknown symbol · type HELP');
+    command.select();
+  };
+  const shortcuts=new Map();
+  for (const [code,name,url] of [['F2','News','/news'],['F3','Markets',null],['F6','Intelligence','/intelligence/'],['F7','Notes','/pro?tool=watchlist#workbench'],['F8','Journal','/journal'],['F9','Stress test','/pro?tool=portfolio#workbench']]) {
+    const a=url?link(' ',url,'fx-key'):btn(' ','fx-key',()=>jump('mkts'));
+    a.append(el('b','',code),name);$('fx-keys').append(a);
+    a.setAttribute('aria-keyshortcuts',code);
+    shortcuts.set(code,a);
+  }
+  document.addEventListener('keydown',event=>{
+    if (dialog.open || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey ||
+        event.target.closest('input,textarea,select,[contenteditable]')) return;
+    const key=shortcuts.get(event.key);
+    if (key) { event.preventDefault(); key.click(); }
+  });
+  $('fx-keys').append(upgrade('PRO · All desks →','fx-key fx-plus-upgrade'));
+  function clocks() {
+    $('fx-clocks').replaceChildren(...[['LDN','Europe/London'],['NY','America/New_York']].map(([name,timeZone])=>{
+      const clock=el('span','fx-clock');
+      clock.append(el('b','',name),new Date().toLocaleTimeString('en-GB',{timeZone,hour:'2-digit',minute:'2-digit'}));return clock;
+    }));
+  }
+  const route=()=>{
+    const hash=location.hash.slice(1).toLowerCase();
+    const tool=previews.find(p=>p[0]===hash);
+    if (hash && !['markets','mkts','focus','movers','top','fx-command'].includes(hash))
+      preview(tool?.[2]||'All desks',tool?.[0]);
+  };
+  document.title='FYNX Terminal · Markets | Plus';
+  main.setAttribute('aria-busy','false');
+  if (window.innerWidth>760) status('Markets desk · Plus');
+  draw(); clocks(); refresh(); route();
+  window.addEventListener('hashchange',route);
+  setInterval(clocks,30000);
+  setInterval(()=>{if (!document.hidden) refresh();},900000);
 };

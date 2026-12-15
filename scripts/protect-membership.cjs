@@ -23,18 +23,33 @@ function article(html,key=publicKey){
  const gate='<div class="member-article" data-member-read><p>FYNX Intelligence · <a href="/pro#plans">View reading plans</a></p></div><script type="application/json" id="member-story">'+JSON.stringify(record)+'</script>';
  return addScripts(html.slice(0,start)+gate+html.slice(end)).replace(/"isAccessibleForFree"\s*:\s*true/g,'"isAccessibleForFree":false,"hasPart":{"@type":"WebPageElement","isAccessibleForFree":false,"cssSelector":".member-article"}');
 }
+function plusShell(shell){
+ // Only ship the shared shell and the market renderers with Plus. Full desk
+ // plugins, account bridges and the page router stay in the Professional release.
+ const fragment=require('jsdom').JSDOM.fragment(shell);
+ const parts=['.fx-skip','.fx-top','.fx-deskbar','#fx-quotes','.fx-news','#fx-main','#fx-keys'];
+ return parts.map(selector=>{
+  const part=fragment.querySelector(selector);
+  if(!part)throw Error('Missing Terminal section '+selector);
+  part.querySelectorAll('#fx-build,#fx-edit,#fx-find-btn,#fx-modebar,#fx-symchip').forEach(n=>n.remove());
+  if(selector==='#fx-main')part.replaceChildren();
+  return part.outerHTML;
+ }).join('');
+}
 function terminal(dir,key){
  const file=path.join(dir,'terminal.html');
  let html=fs.readFileSync(file,'utf8');
  const start=html.indexOf('<a class="fx-skip"'),end=html.indexOf('<noscript>',start);
  if(start<0||end<start)throw Error('Unrecognized Terminal shell');
- const shell=html.slice(start,end),code=[];
+ const shell=html.slice(start,end),code=[],shared=[];
  html=html.slice(0,start)+html.slice(end);
  html=html.replace(/<script\b[^>]*\bsrc="(\/assets\/js\/terminal\/[\w-]+\.js)(?:\?[^"]*)?"[^>]*><\/script>/g,(tag,src)=>{
   if(src.endsWith('/gate.js'))return tag;
   if(tag.includes('type="module"'))return ''; // Import the account bridges after authorization.
   const filename=path.join(dir,src);
-  code.push(fs.readFileSync(filename,'utf8'));
+  const source=fs.readFileSync(filename,'utf8');
+  code.push(source);
+  if(src==='/assets/js/terminal/market-panels.js')shared.push(source);
   fs.unlinkSync(filename);
   return '';
  });
@@ -47,7 +62,10 @@ function terminal(dir,key){
  };
  const full=bundle('terminal',JSON.stringify({shell,code}));
  const plusPath=path.join(dir,'assets/js/markets-desk.js');
- const markets=bundle('markets',fs.readFileSync(plusPath,'utf8'));fs.unlinkSync(plusPath);
+ const marketsShell=plusShell(shell);
+ if(shared.length!==1)throw Error('Missing Terminal market renderers');
+ const markets=bundle('markets',JSON.stringify({shell:marketsShell,code:[...shared,fs.readFileSync(plusPath,'utf8')]}));
+ fs.unlinkSync(plusPath);
  fs.writeFileSync(file,html.replace('<body ','<body data-full="'+full+'" data-markets="'+markets+'" '));
 }
 function protect(dir,key=publicKey){
@@ -71,4 +89,4 @@ function protect(dir,key=publicKey){
  console.log('Protected '+count+' Intelligence pages and both Terminal experiences.');
 }
 if(require.main===module)protect(path.resolve(process.argv[2]||'dist'));
-module.exports={seal,article,protect};
+module.exports={seal,article,protect,plusShell};

@@ -77,6 +77,11 @@ function updateNewsDraftLink(){
  }catch{}
 }
 function updateAccess(){if(selected==='export')for(const field of $('fields').querySelectorAll('[data-export-date-control]'))field.hidden=!entitled();const plan=state.plans?.[state.tier];$('membershipTitle').textContent=plan?(state.accessProvider==='owner'?(state.membershipLabel||'FYNX Owner — Lifetime Unlimited Access'):state.accessProvider==='apple'?'FYNX Pro · App Store':plan.name+' membership'):state.billingUnavailable?'Membership unavailable':user?'Free account':'Free to explore';$('membershipText').textContent=plan&&state.accessProvider==='owner'?'Complimentary lifetime access to every FYNX product and every future premium feature. No subscription, no payment, no daily limits.':plan&&state.accessProvider==='apple'?'Verified App Store access. Manage renewal through Apple.':plan?`${plan.products.length} advanced tools · ${plan.saved} saved workspaces. ${state.accessProvider==='tester'?'Complimentary access. No renewal.':state.subscription?.cancelAtPeriodEnd?'Cancels at period end.':state.subscription?.interval==='week'?'Weekly subscription active.':'Monthly subscription active.'}`:state.billingUnavailable?(state.hasBillingAccount?'We could not verify your membership. Refresh to try again; Manage subscription remains available for payment details and cancellation.':'We could not verify your membership. Refresh to try again.'):'Explore headlines, lessons and standard tools. Choose a membership to read the full FYNX brief.';$('manageBilling').hidden=!state.hasBillingAccount;$('signIn').textContent=user?'Profile':'Sign in';$('signIn').href=user?'/profile':signInPath();$('accessMessage').replaceChildren();if(!user){$('accessMessage').append(node('span','Preview this tool for free. '));const a=node('a','Sign in to save work or choose a membership.');a.href=signInPath();$('accessMessage').append(a);}else if(state.billingUnavailable){$('accessMessage').textContent='Membership verification is temporarily unavailable. Refresh before using a paid tool.';}else if(!entitled()){$('accessMessage').textContent=`${catalog[selected][1]} or higher unlocks this tool. Choose a weekly or monthly membership above.`;}else $('accessMessage').textContent='Included in your membership.';paintPlanButtons(plan);updateNewsDraftLink();}
+// This button only navigates. The Terminal verifies the current account again.
+function opensTerminal(tier){
+ return tier===state.tier && !state.verificationRequired && !state.billingUnavailable &&
+  ((tier==='plus'&&state.access?.terminal==='markets')||(tier==='pro'&&state.access?.terminal==='full'));
+}
 function paintPlanButtons(plan){
  const free=$('freeAccount');
  if(free){
@@ -88,9 +93,9 @@ function paintPlanButtons(plan){
  const order=['starter','plus','pro'];
  const included=complimentary&&order.indexOf(state.tier)>order.indexOf(b.dataset.plan);
  const name=({starter:'Essential',plus:'Plus',pro:'Professional'})[b.dataset.plan];
- b.textContent=same?'Current plan':included?'Included in your plan':state.verificationRequired?'Verify email':
+ b.textContent=opensTerminal(b.dataset.plan)?'Open Terminal →':same?'Current plan':included?'Included in your plan':state.verificationRequired?'Verify email':
    complimentary&&!state.features?.complimentaryCheckout?'Contact support':state.tier&&!complimentary?'Manage membership':'Subscribe to '+name;
- b.disabled=same||included;
+ b.disabled=(same&&!opensTerminal(b.dataset.plan))||included;
  }
  for(const b of $('productCards').querySelectorAll('[data-key]')){
   const included=plan?.products?.includes(b.dataset.key);
@@ -1364,6 +1369,7 @@ async function openBilling(action,tier){
  if(!current())throw Error('Account changed. Please retry.');
  // The backend already validates accountUid against the authenticated token.
  if(action==='checkout'){
+  if(opensTerminal(tier)){location.href='/terminal';return;}
   if(state.verificationRequired){location.href='/auth/verify?returnTo='+encodeURIComponent('/pro?plan='+tier+'&tool='+tool+'#plans');return;}
   if(state.accessProvider==='tester'){
    if(!state.features?.complimentaryCheckout){location.href='/contact';return;}
