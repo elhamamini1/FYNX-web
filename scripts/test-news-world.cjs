@@ -333,3 +333,32 @@ test('weather search Escape restores result focus and late city-index responses 
     }
   }
 });
+
+test('weather city search stays open during internal focus changes and closes when focus leaves',async()=>{
+  const paris=['Paris','','FR','11',48.85341,2.3488,'Europe/Paris'];
+  const london=['London','','GB','ENG',51.5072,-0.1276,'Europe/London'];
+  await weatherFixture({hours:[weatherHour(30)]},async(doc)=>{
+    const input=doc.querySelector('.wx-search input'),list=doc.querySelector('.wx-results');
+    const outside=Array.from(doc.querySelectorAll('.wx-tools button')).find(b=>b.textContent==='°F');
+    input.focus();
+    input.value='Paris';
+    input.dispatchEvent(new doc.defaultView.Event('input',{bubbles:true}));
+    const result=list.querySelector('button');
+    assert.ok(result);
+    result.focus();
+    assert.equal(doc.activeElement,result);
+    assert.equal(list.hidden,false);
+    input.focus();
+    assert.equal(list.hidden,false);
+    result.focus();
+    outside.focus();
+    assert.equal(doc.activeElement,outside);
+    assert.equal(list.hidden,true);
+    assert.equal(input.value,'Paris');
+    input.focus();
+    input.value='London';
+    input.dispatchEvent(new doc.defaultView.Event('input',{bubbles:true}));
+    assert.equal(list.hidden,false);
+    assert.equal(list.querySelector('button').textContent,'London, GB');
+  },[],async()=>({ok:true,json:async()=>[paris,london]}));
+});
