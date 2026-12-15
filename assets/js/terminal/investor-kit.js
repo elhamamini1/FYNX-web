@@ -128,6 +128,17 @@
     return {rank: 1 + values.filter(revenue => revenue > self.revenue).length,
       total: 1 + values.length, tied: values.some(revenue => revenue === self.revenue)};
   }
+  function rivalPeerCsv(peers, sizeLabels) {
+    const cell = value => {
+      let text = typeof value === 'string' ? value.replace(/[\r\n]+/g, ' ') : '';
+      if (/^\s*[=+@-]/.test(text) || /^[\t\r]/.test(text)) text = "'" + text;
+      return '"' + text.replace(/"/g, '""') + '"';
+    };
+    const number = value => finite(value) && value > 0 ? String(value) : '';
+    const header = 'Ticker,Company,Exchange,Market cap (USD),Revenue last FY (USD),Price (USD),Size group';
+    return [header, ...peers.map(c => [cell(c.symbol), cell(c.name), cell(c.exchange),
+      number(c.cap), number(c.revenue), number(c.price), cell(sizeLabels.get(c.size) || 'Unknown')].join(','))].join('\r\n') + '\r\n';
+  }
   function rivalDirectory(companies, sizes, groups, cols, row) {
     const area = el('div'), actions = el('div', 'fx-ql-row');
     actions.style.cssText = 'flex-wrap:wrap;gap:8px';
@@ -141,7 +152,17 @@
       search.value = ''; update(); search.focus();
     });
     clear.type = 'button'; clear.style.minHeight = '44px'; clear.disabled = true;
-    actions.append(label, clear);
+    let shownPeers = [];
+    const exportStatus = el('span'); exportStatus.setAttribute('role', 'status');
+    const exportPeers = btn('Download matching peers (CSV)', 'fx-ql-btn', () => {
+      if (!area.isConnected || !shownPeers.length) return;
+      try {
+        download('fynx-industry-peers.csv', rivalPeerCsv(shownPeers, sizeLabels), 'text/csv;charset=utf-8');
+        exportStatus.textContent = 'CSV download requested for ' + shownPeers.length + ' matching companies.';
+      } catch (_) { exportStatus.textContent = 'The browser could not start the download.'; }
+    });
+    exportPeers.type = 'button'; exportPeers.style.minHeight = '44px'; exportPeers.disabled = true;
+    actions.append(label, clear, exportPeers, exportStatus);
     const picker = card('INDUSTRY DIRECTORY', actions);
     const feedback = status(picker, 'Search the loaded industry list. Closest-rival benchmarks above stay unchanged.');
     const results = el('div');
@@ -149,6 +170,9 @@
     area.append(picker, results, groups);
     function update() {
       const active = Boolean(peerKey(search.value));
+      shownPeers = active ? peerSearch(companies, search.value) : [];
+      exportPeers.disabled = !shownPeers.length;
+      exportStatus.textContent = '';
       clear.disabled = !search.value;
       groups.style.display = active ? 'none' : 'grid';
       results.replaceChildren();
@@ -156,7 +180,7 @@
         feedback.textContent = 'Search the loaded industry list. Closest-rival benchmarks above stay unchanged.';
         return;
       }
-      const peers = peerSearch(companies, search.value);
+      const peers = shownPeers;
       feedback.textContent = peers.length ? `${peers.length} of ${companies.length} industry peers match.` : 'No industry peers match. Try another ticker or company name.';
       if (!peers.length) return;
       const scroller = table([...cols, 'Size group'], peers.map(c => [...row(c), sizeLabels.get(c.size) || 'Unknown']));
@@ -342,5 +366,5 @@
     ['prc', 'Price vs S&P 500 with revenue', renderPrc, ['pricerev']], ['brief', 'Morning brief', renderBrief, ['mybrief']], ['import', 'Broker import & real return', renderImport, ['wealthfolio', 'realreturn']]];
   for (const [name, label, render, alias] of PAGES_) for (const n of [name, ...alias]) PG.add(n, label, render);
   T.PAGE_NAMES.push(...PAGES_.flatMap(([n, , , a]) => [n, ...a].map(x => x.toUpperCase())));
-  T.InvestorKit = {prcFigure, rivalBenchmark, rivalRevenueRank, peerSearch};
+  T.InvestorKit = {prcFigure, rivalBenchmark, rivalRevenueRank, peerSearch, rivalPeerCsv};
 });
