@@ -352,3 +352,23 @@ test('changing the agreement width only updates grouping and Clear restores 5%',
     assert.equal(sel.value, '5');
   } finally { dom.window.close(); }
 });
+
+test('very small current prices keep point distances without displaying Infinity percentages', () => {
+  const dom = run({ high: '110', low: '100', close: '108', method: 'classic', price: '1e-310' });
+  try {
+    assert.match(text(dom, 'pxPosition'), /Next level up: S3 92\.0+, 92\.0+ away \(percentage out of range\)/);
+    assert.match(text(dom, 'pxAgree'), /above your price \(percentage out of range\)/);
+    assert.doesNotMatch(text(dom, 'pivotExtras'), /Infinity|NaN/);
+    const doc = dom.window.document;
+    const csv = () => doc.querySelector('[download="fynx-pivot-levels.csv"]').href;
+    const original = csv();
+    doc.getElementById('price').value = '1e-304';
+    doc.getElementById('price').dispatchEvent(new dom.window.Event('input'));
+    assert.match(text(dom, 'pxPosition'), /\(\+9\.2(?:\d+)?e\+307%\)/);
+    doc.getElementById('price').value = '100';
+    doc.getElementById('price').dispatchEvent(new dom.window.Event('input'));
+    assert.match(text(dom, 'pxPosition'), /\(\+[\d.]+%\)/);
+    assert.match(text(dom, 'pxPosition'), /\(−[\d.]+%\)/);
+    assert.equal(csv(), original);
+  } finally { dom.window.close(); }
+});
