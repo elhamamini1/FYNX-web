@@ -93,7 +93,12 @@
   }
   search.oninput=suggest;
   box.onkeydown=e=>{
-    if(e.key==='Escape')list.hidden=true;
+    if(e.key==='Escape'&&!list.hidden){
+      e.preventDefault();
+      if(list.contains(e.target))search.focus();
+      list.hidden=true;
+      return;
+    }
     if(e.key==='Enter'&&e.target===search&&!list.hidden)list.querySelector('button')?.click();
     if(e.key==='ArrowDown'){e.preventDefault();(e.target.nextElementSibling?.matches('button')?e.target.nextElementSibling:list.querySelector('button'))?.focus();}
   };
@@ -277,10 +282,10 @@
     cities=valid.map(c=>[...c,[clean(label(c)),clean(c[1])]]);
     cityIndexState=valid.length===rows.length?'ready':'partial';
     if(cityIndexState==='partial')note.textContent='Some city records are unavailable. Search includes the remaining locations.';
-    if(search.value)suggest();
+    if(search.value&&!list.hidden)suggest();
   }).catch(()=>{
     cities=[];cityIndexState='unavailable';
     note.textContent='City index unavailable. You can still use saved locations.';
-    if(search.value)suggest();
+    if(search.value&&!list.hidden)suggest();
   }).then(()=>bootMap());
 })();
