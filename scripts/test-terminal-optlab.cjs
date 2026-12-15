@@ -8,6 +8,15 @@ const pages = {}; for (const f of ['quantlab.js', 'quantlab-research.js', 'optla
 for (const f of window.FynxTerminalPlugins) f(T, {add: (n, l, r) => { pages[n] = r; }, setHead() {}, rerender() {}});
 let fail = 0; const ok = (c, m) => { if (!c || process.env.VERBOSE) console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fail++; };
 const O = T.OptLab;
+const pairedDelta = (modelOnly, flatOnly, bothInside, bothOutside, unavailable) =>
+  O.pairedCoverageDelta({modelOnly,flatOnly,bothInside,bothOutside,unavailable});
+ok(pairedDelta(3,1,3,3,90)?.pp === 20 && pairedDelta(3,1,3,3,90)?.usable === 10,
+  'paired coverage uses common quotes and excludes unavailable prices');
+ok(pairedDelta(1,3,3,3,0)?.pp === -20, 'baseline advantage has a negative sign');
+ok(pairedDelta(1,1,0,0,0)?.pp === 0, 'equal coverage reports zero, not unavailable');
+ok(pairedDelta(0,0,8,0,0)?.usable === 8, 'agreement contributes to common coverage');
+ok(pairedDelta(0,0,0,0,5) === null, 'zero common quotes is unavailable');
+ok(pairedDelta(-1,1,0,0,0) === null && pairedDelta(0.1,0,0,0,0) === null, 'invalid counts are rejected');
 ok(pages.optlab && pages.ivsurf && T.RENDER.optlab && T.PAGE_NAMES.includes('OPTLAB'), 'OPTLAB page, aliases and panel registered');
 // Black-76: put–call parity and a textbook value (F = K = 100, σ = 20%, T = 1, no discounting: 7.9656)
 const c = O.black(100, 100, 1, 0.2, 1, true), p = O.black(100, 100, 1, 0.2, 1, false);

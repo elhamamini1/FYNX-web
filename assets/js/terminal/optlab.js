@@ -71,6 +71,13 @@
   }
   const MODELS = [['flat', 'Black–Scholes, one volatility', GREY], ['term', 'Black–Scholes + term structure', BLUE], ['quad', 'Quadratic smile per expiry', VIOLET], ['nn', 'Neural-net volatility surface', AMBER]];
   // Export aggregate statistics from the current evaluation, not individual quotes or the all-quotes refit.
+  // A fair spread comparison uses only held-out quotes priced by both models.
+  function pairedCoverageDelta({modelOnly, flatOnly, bothInside, bothOutside}) {
+    const counts = [modelOnly, flatOnly, bothInside, bothOutside];
+    if (!counts.every(n => Number.isSafeInteger(n) && n >= 0)) return null;
+    const usable = counts.reduce((sum, n) => sum + n, 0);
+    return usable && Number.isSafeInteger(usable) ? {usable, pp: (modelOnly - flatOnly) * 100 / usable} : null;
+  }
   function evaluationCsv(snapshot, symbol, date, side, row) {
     if (typeof snapshot !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(snapshot)
       || !finite(Date.parse(snapshot)) || typeof symbol !== 'string' || !/^[A-Z0-9][A-Z0-9.-]{0,11}$/.test(symbol)
@@ -389,7 +396,7 @@
     }
     const pairedDetails = el('details', 'fx-opt-paired'), pairedTable = el('div');
     pairedDetails.append(el('summary', '', 'Compare the same quotes with one-volatility Black–Scholes'),
-      note('Counts for the selected expiry and side. “Model only” and “Baseline only” mean only that price fell inside the same delayed bid–ask spread. Unavailable means either price could not be evaluated. This does not estimate fill probability.'), pairedTable);
+      note('Counts for the selected expiry and side. “Model only” and “Baseline only” mean only that price fell inside the same delayed bid–ask spread. Unavailable means either price could not be evaluated. The difference shows model minus baseline in percentage points, using only quotes both could price. This does not estimate fill probability.'), pairedTable);
     pairedTable.style.cssText = 'max-width:100%;overflow-x:auto';
     pairedTable.tabIndex = 0;
     pairedTable.setAttribute('role', 'region');
@@ -400,7 +407,7 @@
       if (!row) return;
       const table = el('table', 'fx-ql-tbl'), thead = el('thead'), hr = el('tr'), tbody = el('tbody');
       table.setAttribute('aria-label', 'Paired spread outcomes for ' + date + ', ' + group);
-      for (const label of ['Model', 'Model only', 'Baseline only', 'Both inside', 'Both outside', 'Unavailable']) {
+      for (const label of ['Model', 'Model only', 'Baseline only', 'Both inside', 'Both outside', 'Unavailable', 'Inside-spread difference']) {
         const th = el('th', '', label); th.scope = 'col'; hr.append(th);
       }
       thead.append(hr); table.append(thead, tbody);
@@ -410,6 +417,10 @@
         const tr = el('tr'), th = el('th', '', label);
         th.scope = 'row'; th.style.whiteSpace = 'normal';
         tr.append(th, ...[modelOnly, flatOnly, bothInside, bothOutside, unavailable].map(n => el('td', '', String(n))));
+        const paired = pairedCoverageDelta(row.scores[key].paired);
+        const rounded = paired ? Number(paired.pp.toFixed(1)) : 0;
+        const difference = paired ? (rounded > 0 ? '+' : '') + rounded.toFixed(1) + ' pp (' + paired.usable + (paired.usable === 1 ? ' quote)' : ' quotes)') : 'Not available';
+        tr.append(el('td', '', difference));
         tbody.append(tr);
       }
       pairedTable.append(table);
@@ -465,5 +476,5 @@
   T.PANELS.optlab = ['OPTLAB', 'Options pricing lab', 'optlab']; T.PANEL_DESC.optlab = 'Black–Scholes vs neural-net volatility surface, 3-D'; T.LINK_LABEL.optlab = 'Full'; T.RENDER.optlab = renderPanel;
   if (PG) { for (const n of ['optlab', 'ivsurf', 'bsnn']) { T.premium?.(n, 'ai', 'Options pricing lab', ['optlab']); PG.add(n, 'Options pricing lab', renderPage); } T.PAGE_NAMES.push('OPTLAB', 'IVSURF', 'BSNN'); }
   const grp = T.EXTRA_GROUPS.find(g => g[0] === 'AI lab'); if (grp) grp[1].push('optlab'); else T.EXTRA_GROUPS.push(['AI lab', ['optlab']]);
-  T.OptLab = {black, implied, prepare, fitModels, score, analyse, ivColor, evaluationCsv};
+  T.OptLab = {black, implied, prepare, fitModels, score, analyse, ivColor, evaluationCsv, pairedCoverageDelta};
 });
