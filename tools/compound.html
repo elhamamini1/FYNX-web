@@ -940,6 +940,17 @@
           const factor = Math.pow(1 + inflation / 100, r.years);
           const real = r.endingBalance / factor;
           items.push(`<li><strong>In today's money: ${formatCurrency(real)}</strong><span>${formatCurrency(r.endingBalance)} after ${plural(r.years, "year")} of ${inflation}% inflation buys what ${formatCurrency(real)} buys today. Your contributions total ${formatCurrency(r.totalContributions)} (not adjusted).</span></li>`);
+          if(goal > 0 && inflation > 0){
+            const futureGoal = goal * factor;
+            if(!Number.isFinite(futureGoal)){
+              items.push(`<li><strong>If your goal is in today's dollars</strong><span>The equivalent future amount is outside the supported numeric range.</span></li>`);
+            } else {
+              const gap = real - goal;
+              const comparison = Math.abs(gap) < 0.005 ? "Your projected purchasing power is within half a cent of the goal."
+                : `Your projection is ${formatCurrency(Math.abs(gap))} ${gap > 0 ? "above" : "short of"} that goal in today's dollars.`;
+              items.push(`<li><strong>If your goal is in today's dollars</strong><span>To match ${formatCurrency(goal)} of today's purchasing power in ${plural(r.years, "year")}, the equivalent future target is ${formatCurrency(futureGoal)} at the inflation rate you entered. ${comparison}</span></li>`);
+            }
+          }
         }
       }
 
