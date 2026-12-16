@@ -135,8 +135,14 @@
   const reactionSide = value => !finite(value) ? 'unknown' : Math.abs(value) <= 1e-12 ? 'flat' : value > 0 ? 'above' : 'below';
   const RELEASE_SESSIONS = [['before open', 'Before open'], ['during market', 'During market'], ['after close', 'After close']];
   const releaseSession = row => RELEASE_SESSIONS.some(([key]) => key === row.session) ? row.session : 'unknown';
-  function filterReleaseHistory(rows, eps, reaction, session = 'all') {
-    return rows.filter(row => (eps === 'all' || outcome(row) === eps) &&
+  function recentReleaseDates(rows, limit) {
+    const valid = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+      finite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
+    return [...new Set(rows.map(row => row.filed).filter(valid))].sort().reverse().slice(0, limit);
+  }
+  function filterReleaseHistory(rows, eps, reaction, session = 'all', window = 'all') {
+    const dates = window === 'latest4' ? new Set(recentReleaseDates(rows, 4)) : null;
+    return rows.filter(row => (!dates || dates.has(row.filed)) && (eps === 'all' || outcome(row) === eps) &&
       (reaction === 'all' || reactionSide(row.react) === reaction) &&
       (session === 'all' || releaseSession(row) === session));
   }
@@ -311,6 +317,17 @@
     sessionControl.append(sessionFilter);
     const filters = el('div'); filters.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px 12px';
     filters.append(controls, reactionControl, sessionControl);
+    const recentDates = recentReleaseDates(S.rows, 5), hasLongHistory = recentDates.length > 4;
+    const windowField = el('label', '', 'Filing history window');
+    const windowSelect = el('select');
+    windowField.style.cssText = controls.style.cssText;
+    windowSelect.style.cssText = filter.style.cssText;
+    windowSelect.setAttribute('aria-label', 'Filing history window');
+    for (const [key, title] of [['all', 'All filing dates'], ['latest4', 'Latest 4 filing dates']]) {
+      const option = el('option', '', title); option.value = key; windowSelect.append(option);
+    }
+    windowField.append(windowSelect);
+    if (hasLongHistory) filters.prepend(windowField);
     const status = note(''); status.setAttribute('role', 'status');
     const cohort = el('section'); cohort.setAttribute('aria-label', 'Filtered release reaction');
     const reaction = note(''), later = note(''), volume = note('');
@@ -333,7 +350,7 @@
       let url, link;
       try {
         url = URL.createObjectURL(new Blob([releaseHistoryCsv(reportSymbol, shown)], {type: 'text/csv;charset=utf-8'}));
-        link = el('a'); link.href = url; link.download = `fynx-earnings-${reportSymbol}-${filter.value}-${reactionFilter.value}${sessionFilter.value === 'all' ? '' : '-' + sessionFilter.value.replaceAll(' ', '-')}.csv`;
+        link = el('a'); link.href = url; link.download = `fynx-earnings-${reportSymbol}-${filter.value}-${reactionFilter.value}${sessionFilter.value === 'all' ? '' : '-' + sessionFilter.value.replaceAll(' ', '-')}${windowSelect.value === 'latest4' ? '-latest4' : ''}.csv`;
         document.body.append(link); link.click();
         downloadStatus.textContent = 'CSV download requested.';
       } catch {
@@ -346,7 +363,9 @@
     download.style.cssText = 'min-height:44px;max-width:100%;white-space:normal;align-self:end';
     filters.append(download);
     const refreshHistory = () => {
-      const rows = shown = filterReleaseHistory(S.rows, filter.value, reactionFilter.value, sessionFilter.value).reverse();
+      const window = windowSelect.value, latest = window === 'latest4';
+      const available = latest ? filterReleaseHistory(S.rows, 'all', 'all', 'all', window).length : S.rows.length;
+      const rows = shown = filterReleaseHistory(S.rows, filter.value, reactionFilter.value, sessionFilter.value, window).reverse();
       download.disabled = !rows.length;
       downloadStatus.textContent = '';
       tw.hidden = cohort.hidden = follow.hidden = !rows.length;
@@ -370,7 +389,7 @@
         if (above + flat + below) followRows.append(el('li', '', `${label}: ${above} above, ${flat} matched, ${below} below over the next 10 sessions.`));
       }
       followRows.hidden = !paired;
-      status.textContent = rows.length ? `Showing ${rows.length} of ${S.rows.length} releases. Charts and summary still use all releases.` :
+      status.textContent = latest ? `Showing ${rows.length} of ${available} releases from ${fmtDay(recentDates[3])} to ${fmtDay(recentDates[0])}. Charts and summary still use all releases.` : rows.length ? `Showing ${rows.length} of ${S.rows.length} releases. Charts and summary still use all releases.` :
         S.rows.length ? 'No releases match this filter. Charts and summary still use all releases.' : 'No releases are available for this company.';
       body.replaceChildren();
       for (const x of rows) {
@@ -388,8 +407,9 @@
     filter.addEventListener('change', refreshHistory);
     reactionFilter.addEventListener('change', refreshHistory);
     sessionFilter.addEventListener('change', refreshHistory);
+    windowSelect.addEventListener('change', refreshHistory);
     refreshHistory();
-    out.append(card('RELEASE HISTORY (SEC 8-K ITEM 2.02) · RETURNS ARE ABNORMAL: STOCK MINUS S&P 500', filters, note('Session is based on the SEC filing acceptance time in Eastern Time, which may differ from the earnings announcement.'), status, downloadStatus, cohort, follow, tw));
+    out.append(card('RELEASE HISTORY (SEC 8-K ITEM 2.02) · RETURNS ARE ABNORMAL: STOCK MINUS S&P 500', filters, note('Session is based on the SEC filing acceptance time in Eastern Time, which may differ from the earnings announcement.'), ...(hasLongHistory ? [note('The latest-four window includes every release on those four filing dates, before any other filters.')] : []), status, downloadStatus, cohort, follow, tw));
     out.append(card('HOW IT WORKS', ...[`Releases: every 8-K reporting Item 2.02 (results of operations) in the last two years from SEC EDGAR, with the SEC acceptance time, so after-close reports are measured on the next session. Tone: the Exhibit 99.1 press release is read on the server and only word counts are kept: (positive − negative) ÷ (positive + negative) using FYNX finance word lists with negation handling, plus whether the outlook was raised, lowered, maintained or given. FinBERT-style language models need a GPU server; word lists are transparent and fast.`, 'EPS: three-month diluted EPS from the company’s XBRL filings, matched to the release, with the same quarter a year earlier. Consensus and surprises come from Nasdaq when available. Implied move: the at-the-money straddle for the first expiry after the report, divided by the price (Cboe delayed), with the ordinary days before expiry taken out using the last expiry before the report (or the stock’s volatility on non-earnings days), so what is left is the move priced for the report itself. Average past move: the absolute reaction-day return.', `Event study: abnormal return = stock log return − S&P 500 log return, cumulated from 5 days before to 10 after. With ${S.rows.length} events, averages are noisy. ${r.d.source}. Not advice.`].map(note)));
     requestAnimationFrame(() => {
       const xs = Array.from({length: 16}, (_, i) => (i - 5 > 0 ? '+' : '') + (i - 5)), series = [{v: S.avgPath, color: AMBER, width: 2.2, name: 'All releases'}];
