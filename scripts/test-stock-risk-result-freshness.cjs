@@ -70,6 +70,15 @@ for (const route of ['tools/stock.html', 'tools/profit-loss.html']) {
       };
     }
 
+    await suite.test('all stock sizing fields request a decimal keyboard without changing numeric inputs', () => {
+      for (const id of ['accountSize', 'riskPercent', 'entryPrice', 'stopLoss']) {
+        const tag = page.match(new RegExp('<input id="' + id + '"[^>]*>'))?.[0] || '';
+        assert.match(tag, /type="number"/);
+        assert.match(tag, /inputmode="decimal"/);
+        assert.match(tag, /step="0\.0(?:1|001)"/);
+      }
+    });
+
     await suite.test('baseline stock position sizing stays unchanged', () => {
       const f = boot();
       f.calculate();
