@@ -24,6 +24,8 @@ function run(values) {
   const out = { price:doc.getElementById('liqPriceValue').textContent, title:doc.getElementById('riskTitle').textContent, rows, hidden: doc.getElementById('levCard').hidden, pill: doc.getElementById('maxLeveragePill').textContent, bad: [...doc.querySelectorAll('#levTable tbody tr.lev-bad')].length };
   out.worseFillHidden = doc.getElementById('worseFillCard')?.hidden;
   out.worseFill = doc.getElementById('worseFillResult')?.textContent;
+  out.lossBudget = doc.getElementById('lossBudgetResult')?.textContent;
+  out.lossBudgetHidden = doc.getElementById('lossBudgetResult')?.hidden;
   out.shareFields = doc.getElementById('shareScenarioBtn').dataset.scenarioFields.split(',');
   dom.window.close();
   return out;
@@ -139,4 +141,23 @@ test('still marks 1x as the highest supported leverage when it clears the stop',
   assert.equal(pill,'Max leverage for this stop: 1x');
   assert.match(rows[0][0],/^1x max for your stop$/);
   assert.doesNotMatch(rows[0].at(-1),/Liquidated/);
+});
+
+
+test('hypothetical loss limit compares the modeled stop loss against account balance', () => {
+  assert.equal(run({}).lossBudgetHidden, true);
+  assert.match(run({lossBudgetPercent:'8'}).lossBudget, /10.00% of your account.*2 percentage points over/);
+  assert.match(run({lossBudgetPercent:'12'}).lossBudget, /10.00% of your account.*2 percentage points below/);
+  assert.match(run({lossBudgetPercent:'10'}).lossBudget, /at your 10% limit/);
+  assert.match(run({lossBudgetPercent:'9.999'}).lossBudget, /less than 0.01 percentage points over/);
+});
+test('the loss limit switches to committed margin when liquidation comes first', () => {
+  const r = run({leverage:'50',lossBudgetPercent:'10'});
+  assert.match(r.lossBudget, /Modeled margin loss: 25.00%.*15 percentage points over/);
+  assert.equal(r.shareFields.includes('lossBudgetPercent'), false);
+});
+test('empty, invalid or unavailable loss limits do not masquerade as a result', () => {
+  assert.match(run({lossBudgetPercent:'-1'}).lossBudget,/above 0% and at most 100%/);
+  assert.match(run({lossBudgetPercent:'101'}).lossBudget,/above 0% and at most 100%/);
+  assert.equal(run({entryPrice:'0',lossBudgetPercent:'5'}).lossBudgetHidden, true);
 });
