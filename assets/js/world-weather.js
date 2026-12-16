@@ -178,6 +178,8 @@
   async function choose(c,force=false){
     const run=++ticket;
     city=c;forecast=sun=null;solarReadings=[];temperatureReadings=[];
+    // Return focus before hiding a selected search result; leave other controls alone.
+    if(list.contains(document.activeElement))search.focus();
     search.value='';list.hidden=true;note.textContent='';showSaved();
     alerts.replaceChildren();outlook.replaceChildren();info.replaceChildren(node('h2',label(c)),node('p','Checking forecast…'));
     map?.easeTo({center:[c[5],c[4]],duration:450});
