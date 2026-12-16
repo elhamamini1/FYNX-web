@@ -157,7 +157,7 @@ console.log('Market Holidays heatmap regression checks passed');
     const title = get('timelineTitle');
     const prev = get('prevMonth');
     const next = get('nextMonth');
-    assert.equal(title.getAttribute('role'), 'status', 'the visible month can be announced when it changes');
+    assert.equal(get('timelineStatus').getAttribute('role'), 'status', 'the visible month can be announced when it changes');
     assert.equal(prev.getAttribute('aria-label'), 'Previous month');
     assert.equal(next.getAttribute('aria-label'), 'Next month');
 
