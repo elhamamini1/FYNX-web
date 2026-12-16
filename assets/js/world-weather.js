@@ -13,7 +13,7 @@
   const outlook=node('section','','wx-outlook'),mapStatus=node('p','','world-note'),note=node('p','','world-note');
   const pins=new Map(), presets=['New York City','London','Dubai','Tokyo','Sydney','Cape Town','Los Angeles','Paris'];
   let unit='C', favorites=[], city, forecast, sun, map, globe=true, ticket=0, cities=[],layer='temp';
-  let cityIndexState='loading', solarReadings=[];
+  let cityIndexState='loading', solarReadings=[], temperatureReadings=[];
   function validCity(c,zones){
     if(!Array.isArray(c)||c.length<7||!c.slice(0,4).every(v=>typeof v==='string')||!c[0].trim()||
       !Number.isFinite(c[4])||Math.abs(c[4])>90||!Number.isFinite(c[5])||Math.abs(c[5])>180||
@@ -36,6 +36,11 @@
   const point=c=>c[4]+','+c[5];
   const label=c=>[c[0],c[2]==='US'?c[3]:'',c[2]].filter(Boolean).join(', ');
   const temp=n=>Number.isFinite(n)?Math.round(unit==='F'?n*1.8+32:n)+'°'+unit:'—';
+  function temperatureNode(tag,format,cls){
+    const el=node(tag,format(),cls);
+    temperatureReadings.push([el,format]);
+    return el;
+  }
   const value=(n,s)=>Number.isFinite(n)?Math.round(n)+s:'—';
   const validPercent=n=>Number.isFinite(n)&&n>=0&&n<=100;
   const percent=n=>validPercent(n)?value(n,'%'):'—';
@@ -66,7 +71,7 @@
     favorites=favorites.some(c=>point(c)===point(city))?favorites.filter(c=>point(c)!==point(city)):[...favorites,city];
     persist();showSaved();
   });
-  const units=['C','F'].map(u=>button('°'+u,()=>{unit=u;persist();paint();}));
+  const units=['C','F'].map(u=>button('°'+u,()=>{unit=u;persist();paintUnits();}));
   const useGPS=button('Use my location',()=>{
     note.textContent='Waiting for permission to use your position…';
     const run=ticket;
@@ -121,16 +126,22 @@
     ' · Rounded, converted and grouped by local date. US alerts from ',link('NWS','https://www.weather.gov/'),'. City index adapted from ',link('GeoNames','https://www.geonames.org/'),' (cities5000, ',link('CC BY','https://creativecommons.org/licenses/by/4.0/'),').');
   note.setAttribute('role','status');
   root.append(tools,note,saved,layout,alerts,outlook,credit);
-  function paint(){
+  function paintUnits(){
     units.forEach((b,i)=>b.setAttribute('aria-pressed',String(['C','F'][i]===unit)));
+    // Changing units should not replace controls or reset the forecast scroll.
+    for(const [reading,format] of temperatureReadings)reading.textContent=format();
     renderPins();
+  }
+  function paint(){
+    temperatureReadings=[];
+    paintUnits();
     solarReadings=[];
     if(!forecast)return;
     const now=current(forecast);
     if(!now){info.replaceChildren(node('h2',label(city)),node('p','No current forecast available.'),button('Retry',()=>choose(city,true)));outlook.replaceChildren();return;}
     const local=time(now.time,{weekday:'long',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
     info.replaceChildren(node('p','Current forecast · '+local,'newsroom-kicker'),node('h2',label(city)),
-      node('div',icon(now.icon)+' '+temp(now.temp),'wx-temp'));
+      temperatureNode('div',()=>icon(now.icon)+' '+temp(now.temp),'wx-temp'));
     const facts=node('dl');
     for (const [name,reading] of [['Wind',windReading(now.wind)],['Humidity',percent(now.humidity)],['Precipitation',percent(now.rain)]]){
       facts.append(node('dt',name),node('dd',reading));
@@ -150,14 +161,15 @@
       days.get(date).push(h);
       if(h.time<now.time||hourly.children.length>=24)continue;
       const cell=node('div');
-      cell.append(node('small',time(h.time)),node('span',icon(h.icon)),node('b',temp(h.temp)),node('small',percent(h.rain)));
+      cell.append(node('small',time(h.time)),node('span',icon(h.icon)),temperatureNode('b',()=>temp(h.temp)),node('small',percent(h.rain)));
       hourly.append(cell);
     }
     const more=button('Extended forecast',()=>{daily.classList.toggle('extended');more.textContent=daily.classList.contains('extended')?'Seven days':'Extended forecast';});
     for(const hours of days.values()){
       const row=node('div'),mid=hours[Math.floor(hours.length/2)],temps=hours.map(h=>h.temp),rain=hours.map(h=>h.rain).filter(validPercent);
+      const low=Math.min(...temps),high=Math.max(...temps);
       row.append(node('strong',time(mid.time,{weekday:'short',day:'numeric',month:'short'})),node('span',icon(mid.icon)),
-        node('b',temp(Math.min(...temps))+' / '+temp(Math.max(...temps))),node('span',rain.length?percent(Math.max(...rain)):'—'));
+        temperatureNode('b',()=>temp(low)+' / '+temp(high)),node('span',rain.length?percent(Math.max(...rain)):'—'));
       daily.append(row);
     }
     more.hidden=days.size<=7;
@@ -165,7 +177,7 @@
   }
   async function choose(c,force=false){
     const run=++ticket;
-    city=c;forecast=sun=null;solarReadings=[];
+    city=c;forecast=sun=null;solarReadings=[];temperatureReadings=[];
     search.value='';list.hidden=true;note.textContent='';showSaved();
     alerts.replaceChildren();outlook.replaceChildren();info.replaceChildren(node('h2',label(c)),node('p','Checking forecast…'));
     map?.easeTo({center:[c[5],c[4]],duration:450});
