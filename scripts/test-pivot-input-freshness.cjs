@@ -240,3 +240,16 @@ test('scenario links round-trip the agreement view and accept only available wid
   link.searchParams.set('pivotAgreement','99');
   assert.equal(bridge(link.search).state.calculated.pivotAgreement,'5');
 });
+
+test('all four Pivot price fields request decimal entry and the optional help stays visible', () => {
+  for (const id of ['high', 'low', 'close', 'price']) {
+    const field = html.match(new RegExp(`<input\\s+id="${id}"[^>]*>`))?.[0];
+    assert.ok(field, `Missing ${id}`);
+    assert.match(field, /type="number"/);
+    assert.match(field, /step="any"/);
+    assert.match(field, /inputmode="decimal"/);
+  }
+  assert.match(html, /id="price"[^>]+aria-describedby="pivotPriceHint"/);
+  assert.match(html, /<p class="pivot-field-hint" id="pivotPriceHint">See where the current price sits among the calculated levels\.<\/p>/);
+  assert.doesNotMatch(html.match(/<input\s+id="price"[^>]*>/)[0], /among the levels/);
+});
