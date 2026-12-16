@@ -19,6 +19,10 @@ function boot() {
     intervals.get(1)();
     for (const [id, task] of [...timeouts]) if (task.at <= now && timeouts.delete(id)) task.callback();
   };
+  w.Date.now = () => now;
+  w.requestAnimationFrame = () => 1;
+  w.performance.now = () => 0;
+  const sample = () => [...intervals.values()].slice(1).forEach(run => run());
   const visibility = value => { hidden = value; doc.dispatchEvent(new w.Event('visibilitychange')); };
   w.setInterval = callback => { const id = ++serial; intervals.set(id, callback); return id; };
   w.clearInterval = id => intervals.delete(id);
@@ -39,7 +43,7 @@ function boot() {
   intervals.get(1)();
   const snapshot = (socket, symbol, bid) => socket.emit({channel:'book',type:'snapshot',data:[{symbol,bids:[{price:bid,qty:2}],asks:[{price:bid+1,qty:1}]}]});
   const pick = (scope, pair) => { const sel = doc.querySelector(scope+' select'); sel.value = pair; sel.dispatchEvent(new w.Event('change')); };
-  return {w, doc, T, state, sockets, snapshot, pick, intervals, tick, visibility, timeouts};
+  return {w, doc, T, state, sockets, snapshot, pick, intervals, tick, sample, visibility, timeouts};
 }
 
 test('changing pair clears old quotes in both views and keeps all pair labels aligned', () => {
@@ -151,5 +155,46 @@ test('background tabs use a single sixty-second deadline and early return keeps 
     visibility(false);
     tick();
     assert.equal(sockets.length, 2);
+  } finally { w.close(); }
+});
+
+for (const mode of ['heartbeat', 'other pair', 'one side only', 'crossed']) {
+  test(mode + ' is not a usable first book and retries with bounded backoff', () => {
+    const {w, sockets, T, tick, sample, snapshot} = boot();
+    try {
+      for (const [index, backoff] of [[0, 1], [1, 2]]) {
+        const ws = sockets[index]; ws.open();
+        assert.equal(T.OrderFlow.state.status, 'connecting');
+        for (let second = 1; second <= 20; second++) {
+          tick();
+          if (mode === 'other pair') snapshot(ws, 'ETH/USD', 50);
+          else if (mode === 'heartbeat') ws.emit({channel:'heartbeat'});
+          else ws.emit({channel:'book',type:'snapshot',data:[{symbol:'BTC/USD',
+            bids:[{price:50,qty:1}],asks:mode==='crossed'?[{price:49,qty:1}]:[]}]});
+          sample();
+          if (second < 20) assert.equal(ws.readyState, 1);
+        }
+        assert.equal(ws.readyState, 3);
+        assert.equal(T.OrderFlow.state.samples.t.length, 0);
+        for (let second=1;second<backoff;second++) { tick(); assert.equal(sockets.length, index+1); }
+        tick(); assert.equal(sockets.length, index+2);
+      }
+    } finally { w.close(); }
+  });
+}
+
+test('a recovered matching book becomes Live, samples and resets the retry delay', () => {
+  const {w, sockets, T, tick, sample, snapshot} = boot();
+  try {
+    sockets[0].open();
+    for (let i=0;i<20;i++) { tick(); sample(); }
+    tick();
+    sockets[1].open();
+    snapshot(sockets[1], 'BTC/USD', 50);
+    sample();
+    assert.equal(T.OrderFlow.state.status, 'live');
+    assert.deepEqual(Array.from(T.OrderFlow.state.samples.mid), [50.5]);
+    sockets[1].close();
+    tick(); assert.equal(sockets.length, 3);
   } finally { w.close(); }
 });
