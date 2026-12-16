@@ -170,7 +170,35 @@
     }catch{return null;}
   }
   function saveCache(value,official,category,edition){
-    try{root.localStorage.setItem(cacheKey(official,category,edition),JSON.stringify(value));}catch{}
+    // Limit the entire disposable feed cache across editions. Keep the live
+    // response intact for readers even when it is too large to cache.
+    try{
+      const store=root.localStorage,key=cacheKey(official,category,edition),raw=JSON.stringify(value);
+      const budget=512*1024;
+      if(raw.length<=budget){
+        const previous=[];
+        let used=raw.length;
+        for(let i=0;i<store.length;i++){
+          const name=store.key(i),parts=/^fynx_market_intelligence_v4_([a-z-]+)_([a-z]+)$/.exec(name);
+          if(!parts||name===key||!(categories.includes(parts[2])||parts[2]==='official'))continue;
+          const entry=store.getItem(name)||'';
+          let timestamp=0;
+          try{timestamp=Date.parse(JSON.parse(entry).fetchedAt)||0;}catch{}
+          used+=entry.length;
+          previous.push({name,timestamp,length:entry.length});
+        }
+        for(const entry of previous.sort((a,b)=>a.timestamp-b.timestamp)){
+          if(used<=budget)break;
+          store.removeItem(entry.name);
+          used-=entry.length;
+        }
+        // Require room for a session alongside this write, even when other
+        // features share the origin's storage quota.
+        const reserve='fynx_feed_probe_'+Math.random().toString(36).slice(2);
+        store.setItem(reserve,'x'.repeat(32768));
+        try{store.setItem(key,raw);}finally{store.removeItem(reserve);}
+      }
+    }catch{}
     if(!official&&category==='all')try{root.dispatchEvent(new root.CustomEvent('fynx:news-updated',{detail:value}));}catch{}
   }
   async function request(url,timeoutMs){

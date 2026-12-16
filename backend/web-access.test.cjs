@@ -8,6 +8,7 @@ const env={FYNX_WEB_CONTENT_KEY:privateKey};
 test('each paid artifact can only be opened for its authorized purpose',()=>{
  for(const scope of ['reading','markets','terminal']){
   const data=seal(scope,'member data',publicKey);
+  if(scope==='terminal')assert.equal(unlock({tier:'plus'},{...data,scope:'markets'},env),null);
   for(const [tier,expected] of [[null,[]],['starter',['reading']],['plus',['reading','markets']],['pro',['reading','markets','terminal']]]){
    const key=unlock({tier},{...data,scope},env);
    assert.equal(!!key,expected.includes(scope));

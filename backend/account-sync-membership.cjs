@@ -39,12 +39,13 @@ function createMembership({db,stripe,now=Date.now,bridgeEnabled=()=>false,ownerO
   const apple=appleValid(appleDoc.data(),at),web=webDoc.data()||{};let stripeTier=null,stripeStatus='verified',stripeSubscription=null;
   if(web.customer){try{const s=await stripe(),{sub,tier}=await verifiedWebSubscription(s,uid,web.customer);if(sub){stripeTier=tier;stripeSubscription={status:sub.status,cancelAtPeriodEnd:sub.cancel_at_period_end===true,currentPeriodEnd:sub.items.data[0]?.current_period_end||sub.current_period_end||null};}}catch{stripeStatus='unavailable';}}
   const caps=capabilities({stripeTier,apple,bridgeEnabled:enabled,owner});
-  const webTier=tester?(tester==='free'?null:tester):owner?'pro':enabled&&apple?'pro':stripeTier;
-  if(tester){
+  const complimentary=tester&&!stripeTier&&!(enabled&&apple);
+  const webTier=complimentary?(tester==='free'?null:tester):owner?'pro':enabled&&apple?'pro':stripeTier;
+  if(complimentary){
    const web=capabilities({stripeTier:webTier});
    for(const key of Object.keys(web))if(key.startsWith('web'))caps[key]=web[key];
   }
-  const result={schemaVersion:1,source:'account-membership-server-v1',status:stripeStatus==='unavailable'?'partial':'verified',bridgeEnabled:enabled,verifiedAt:at,expiresAt:Math.min(at+CACHE_MS,apple?Math.min(appleDoc.data().expiresAt,appleDoc.data().verifiedAt+24*3600000):Infinity),webTier,...(tester?{webTest:true}:{}),nativeTier:caps.nativePro?'pro':'free',capabilities:caps,...(owner?{owner:true,lifetime:true,membershipLabel:OWNER_LABEL}:{}),sources:[...(owner?[{provider:'owner',active:true,verification:'verified',lifetime:true}]:[]),{provider:'apple',active:apple,verification:apple?'verified':'inactive',...(apple?{expiresAt:appleDoc.data().expiresAt}:{})},{provider:'stripe',active:!!stripeTier,verification:stripeStatus,tier:stripeTier,subscription:stripeSubscription}],management:{apple:'https://apps.apple.com/account/subscriptions',stripe:web.customer?'consumerLiveWorkspace:portal':null}};
+  const result={schemaVersion:1,source:'account-membership-server-v1',status:stripeStatus==='unavailable'?'partial':'verified',bridgeEnabled:enabled,verifiedAt:at,expiresAt:Math.min(at+CACHE_MS,apple?Math.min(appleDoc.data().expiresAt,appleDoc.data().verifiedAt+24*3600000):Infinity),webTier,...(complimentary?{webTest:true}:{}),nativeTier:caps.nativePro?'pro':'free',capabilities:caps,...(owner?{owner:true,lifetime:true,membershipLabel:OWNER_LABEL}:{}),sources:[...(owner?[{provider:'owner',active:true,verification:'verified',lifetime:true}]:[]),{provider:'apple',active:apple,verification:apple?'verified':'inactive',...(apple?{expiresAt:appleDoc.data().expiresAt}:{})},{provider:'stripe',active:!!stripeTier,verification:stripeStatus,tier:stripeTier,subscription:stripeSubscription}],management:{apple:'https://apps.apple.com/account/subscriptions',stripe:web.customer?'consumerLiveWorkspace:portal':null}};
   // This namespace has no client write rule. No profile tier or client boolean
   // participates in capability decisions; only verified provider evidence does.
   await db.runTransaction(async tx=>{if((await tx.get(db.collection('fynxAccountSyncDeleted').doc(hash(uid)))).exists)fail('unauthenticated','This account was deleted.');tx.set(ref,result);});return result;

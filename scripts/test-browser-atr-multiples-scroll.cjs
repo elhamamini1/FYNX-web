@@ -32,13 +32,14 @@ async function run() {
       assert.ok(await table.locator('tbody tr').count() > 0);
       assert.match(await table.locator('tbody tr.yours td:nth-child(4)').textContent(), /\d/);
       const wrap = page.getByRole('region', { name: 'Same ATR, Other Multiples' });
-      assert.equal(await wrap.getAttribute('tabindex'), '0');
       await page.locator('#balance').fill('10000');
       assert.match(await table.locator('#multSizeHead').textContent(), /100/);
       const dimensions = await wrap.evaluate(node => [node.scrollWidth, node.clientWidth, document.documentElement.scrollWidth, window.innerWidth]);
       assert.ok(dimensions[2] <= dimensions[3], 'the page itself must not overflow');
-      assert.equal(await page.locator('#multScrollHelp').isVisible(), dimensions[0] > dimensions[1]);
-      assert.equal(await wrap.getAttribute('aria-describedby'), dimensions[0] > dimensions[1] ? 'multScrollHelp' : null);
+      const overflowing = dimensions[0] > dimensions[1];
+      assert.equal(await page.locator('#multScrollHelp').isVisible(), overflowing);
+      assert.equal(await wrap.getAttribute('tabindex'), overflowing ? '0' : '-1');
+      assert.equal(await wrap.getAttribute('aria-describedby'), overflowing ? 'multScrollHelp' : null);
       if (width <= 430) {
         assert.ok(dimensions[0] > dimensions[1], 'compact viewport exercises scroll');
         await wrap.focus();
@@ -48,15 +49,18 @@ async function run() {
         await page.waitForFunction(() => document.getElementById('multWrap').scrollLeft > 0);
       }
       if (width === 1365) {
+        assert.equal(overflowing, false, 'wide viewport exercises the no-scroll state');
         // Resize the same loaded page to exercise real overflow transitions.
         for (const resizedWidth of [390, 1365]) {
           await page.setViewportSize({ width: resizedWidth, height: 820 });
-          await page.waitForFunction(() => {
+          await page.waitForFunction(expectedOverflow => {
             const region = document.getElementById('multWrap');
             const overflowing = region.scrollWidth > region.clientWidth;
-            return document.getElementById('multScrollHelp').hidden === !overflowing
+            return overflowing === expectedOverflow
+              && region.tabIndex === (overflowing ? 0 : -1)
+              && document.getElementById('multScrollHelp').hidden === !overflowing
               && region.getAttribute('aria-describedby') === (overflowing ? 'multScrollHelp' : null);
-          });
+          }, resizedWidth < 500);
         }
       }
       await page.locator('#atrValue').fill('');
@@ -66,6 +70,7 @@ async function run() {
       assert.equal(await hiddenWrap.isVisible(), false, 'invalid input removes the table from navigation');
       assert.equal(await page.locator('#multScrollHelp').isVisible(), false);
       assert.equal(await hiddenWrap.getAttribute('aria-describedby'), null);
+      assert.equal(await hiddenWrap.getAttribute('tabindex'), '-1');
       console.log(`PASS ATR multiplier columns and navigation at ${width}px${dark ? ' dark' : ''}`);
       await page.close();
     }

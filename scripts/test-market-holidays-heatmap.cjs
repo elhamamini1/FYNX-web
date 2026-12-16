@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'tools', 'market-holidays.html'), 'utf8');
 assert.match(html, /if \(state\.view === "heatmap"\) renderHeatmap\(items\);/, 'the heatmap must receive the same filtered items as the list');
-assert.match(html, /Heatmap counts events matching your Region, Market Type, Schedule Type and High Impact filters/, 'the explanation must reflect filtered data');
+assert.match(html, /Heatmap counts events matching your Region, Market Type, Schedule Type, High Impact and Upcoming filters/, 'the explanation must reflect filtered data');
 
 const match = html.match(/(function renderHeatmap\(items\) \{[\s\S]*?\n    \})\n\n    \/\* ------------------------------ View switching/);
 assert.ok(match, 'find the actual production heatmap function');
@@ -425,7 +425,7 @@ console.log('Market Holidays heatmap regression checks passed');
 const linkCode = html.match(/\/\* ------------------------------ Filter links ------------------------------ \*\/([\s\S]*?)\/\* ------------------------------ Filtering ------------------------------ \*\//);
 assert.ok(linkCode, 'find the production filter-link helpers');
 const options = (...values) => ({ options: values.map(value => ({ value })) });
-const state = { region: 'all', market: 'all', status: 'all', year: 2027, highImpactOnly: false, view: 'heatmap', month: 8 };
+const state = { region: 'all', market: 'all', status: 'all', year: 2027, highImpactOnly: false, upcomingOnly: false, view: 'heatmap', month: 8 };
 const filteredLink = {};
 const linkContext = vm.createContext({
   URLSearchParams, state, filteredLink, filterShare: { hidden: true },
@@ -435,13 +435,13 @@ const linkContext = vm.createContext({
   yearSel: options('2025', '2026', '2027', '2028', '2029')
 });
 vm.runInContext(linkCode[1], linkContext);
-linkContext.restoreLinkedFilters('?year=2026&region=Europe&market=Stocks&status=early&impact=high&lookup=2026-12-24&private=exclude');
-assert.deepEqual(state, { region: 'Europe', market: 'Stocks', status: 'early', year: 2026, highImpactOnly: true, view: 'heatmap', month: 8 });
+linkContext.restoreLinkedFilters('?year=2026&region=Europe&market=Stocks&status=early&impact=high&upcoming=1&lookup=2026-12-24&private=exclude');
+assert.deepEqual(state, { region: 'Europe', market: 'Stocks', status: 'early', year: 2026, highImpactOnly: true, upcomingOnly: true, view: 'heatmap', month: 8 });
 linkContext.renderFilterLink();
-assert.equal(filteredLink.href, '/tools/market-holidays?year=2026&region=Europe&market=Stocks&status=early&impact=high');
+assert.equal(filteredLink.href, '/tools/market-holidays?year=2026&region=Europe&market=Stocks&status=early&impact=high&upcoming=1');
 Object.assign(state, { region: 'all', market: 'all', status: 'all', year: 2027, highImpactOnly: false });
-linkContext.restoreLinkedFilters('?year=02026&region=Asia&region=Europe&market=%3Cscript%3E&status=wrong&impact=high&impact=high');
-assert.deepEqual(state, { region: 'all', market: 'all', status: 'all', year: 2027, highImpactOnly: false, view: 'heatmap', month: 8 });
+linkContext.restoreLinkedFilters('?year=02026&region=Asia&region=Europe&market=%3Cscript%3E&status=wrong&impact=high&impact=high&upcoming=1&upcoming=1');
+assert.deepEqual(state, { region: 'all', market: 'all', status: 'all', year: 2027, highImpactOnly: false, upcomingOnly: false, view: 'heatmap', month: 8 });
 linkContext.restoreLinkedFilters('?year=2029&market=Crypto');
 linkContext.renderFilterLink();
 assert.equal(filteredLink.href, '/tools/market-holidays?year=2029&market=Crypto');

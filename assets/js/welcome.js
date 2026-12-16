@@ -14,7 +14,7 @@
       ['Review your process', 'Your Journal now feeds analytics and process reviews. Record trades, then let the review show what is working.', 'Open the Journal', '/journal', 'JOURNAL']
     ],
     plus: [
-      ['Terminal Markets', 'Pin your markets, compare price moves and change the SPY chart window.', 'Open Markets', '/terminal', 'MARKETS'],
+      ['Terminal Markets', 'Pin markets, switch charts, compare movers and read headlines.', 'Open Markets', '/terminal', 'MARKETS'],
       ['FYNX Intelligence', 'Read the full market context behind the headlines.', 'Explore Intelligence', '/intelligence/', 'READING'],
       ['Stress test your portfolio', 'Your seventh Pro tool shows how separate positions affect the whole account under price shocks.', 'Open stress testing', '/pro?tool=portfolio#workbench', 'PRO TOOLS']
     ],
@@ -58,7 +58,7 @@
   function paintMembership(membership) {
     const owner = membership.tier === 'pro' && membership.owner === true;
     $('wlPlan').textContent = owner ? P.OWNER_LABEL : P.NAMES[membership.tier];
-    $('wlPrice').textContent = owner ? 'Lifetime · complimentary' : membership.tester ? 'Complimentary test access' : membership.subscription?.cents ? '$'+(membership.subscription.cents/100).toFixed(2)+' / '+membership.subscription.interval : P.PRICES[membership.tier] + (membership.tier==='starter'?' / week':' / month');
+    $('wlPrice').textContent = owner ? 'Lifetime · complimentary' : membership.tester ? 'Complimentary access' : membership.subscription?.cents ? '$'+(membership.subscription.cents/100).toFixed(2)+' / '+membership.subscription.interval : P.PRICES[membership.tier] + (membership.tier==='starter'?' / week':' / month');
   }
   function welcome(membership) {
     const {tier, uid} = membership;

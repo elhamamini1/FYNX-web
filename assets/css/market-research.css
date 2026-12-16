@@ -1,0 +1,58 @@
+/* Common controls for the standalone and embedded Market Research pages. */
+body[data-fynx-section="MARKETS"] { --research-accent:var(--terminal-green,#12624d); }
+body[data-fynx-section="MARKETS"] .nav { gap:12px 24px; padding-block:14px; }
+body[data-fynx-section="MARKETS"] .tabbar {
+  order:3; width:100%; display:flex; gap:6px; flex-wrap:wrap; padding-block:4px;
+}
+body[data-fynx-section="MARKETS"] .tabbar .tab {
+  min-height:40px; padding:8px 13px; border-radius:6px; font-size:14px; font-weight:600;
+}
+body[data-fynx-section="MARKETS"] [data-market-back] {
+  min-height:44px; display:inline-flex; align-items:center; font-size:14px; font-weight:650;
+  text-decoration:underline; text-underline-offset:4px;
+}
+body[data-fynx-section="MARKETS"] main :is(.card,.market-card) { min-width:0; border-radius:12px; box-shadow:none; }
+body[data-fynx-section="MARKETS"] main h1 { font-size:clamp(26px,3vw,40px)!important; letter-spacing:-.038em; line-height:1.1; text-wrap:balance }
+body[data-fynx-section="MARKETS"] main h2 { line-height:1.2; text-wrap:balance }
+body[data-fynx-section="MARKETS"] main .desc { max-width:78ch; line-height:1.55 }
+body[data-fynx-section="MARKETS"] main :is(select,input:not([type=checkbox]),button) {
+  min-height:44px; border-radius:6px; max-width:100%; font-size:16px;
+}
+body[data-fynx-section="MARKETS"] main select { height:46px }
+body[data-fynx-section="MARKETS"] main :focus-visible { outline:2px solid currentColor; outline-offset:3px }
+body[data-fynx-section="MARKETS"] main .market-card:hover { box-shadow:inset 0 3px var(--research-accent); transform:none; }
+main .actions:has(#cotSearch) { display:flex; gap:10px 14px; flex-wrap:wrap; align-items:center }
+main label[for=cotSearch] { display:flex; align-items:center; gap:10px; flex:1 1 320px; flex-wrap:wrap; font-weight:650 }
+main #cotSearch { min-width:0; flex:1 1 228px; width:100% }
+main .cot-info { margin:12px 0; padding:0 14px; background:var(--panel-2); border:1px solid var(--border); border-radius:8px }
+main .cot-info summary { padding:13px 0; font-weight:650; cursor:pointer }
+main #cotComparison:has(#cotCompare[hidden]), main #cotCompareTitle { display:none }
+main .cot-filters { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:18px; margin-top:8px }
+main .cot-filters :is(#cotSort,#cotDirection) { width:100%; font-weight:500 }
+main .cot-results { font-variant-numeric:tabular-nums; border:1px solid var(--border); border-radius:8px }
+main .cot-results th { position:sticky; top:0; z-index:1; background:var(--bg); font-size:13px; }
+main .cot-results tbody tr:hover { background:var(--panel-2) }
+main #cotMatchStatus { margin-top:6px; font-size:13px }
+main #cotStatus { font-variant-numeric:tabular-nums; font-size:14px; margin-block:12px }
+@media(max-width:700px) {
+  body[data-fynx-section="MARKETS"] .nav { padding:10px 12px; }
+  body[data-fynx-section="MARKETS"] .tabbar { overflow-x:auto; flex-wrap:nowrap; }
+  body[data-fynx-section="MARKETS"] .tabbar a { white-space:nowrap; flex:none }
+  body[data-fynx-section="MARKETS"] .actions { width:100%; justify-content:space-between; flex-wrap:wrap; }
+  body[data-fynx-section="MARKETS"] .actions > * { max-width:100%; min-width:0 }
+  body[data-fynx-section="MARKETS"] main .card { padding:14px; }
+  body[data-fynx-section="MARKETS"] main .grid, main .cot-filters { grid-template-columns:minmax(0,1fr) }
+  html.fynx-embedded body[data-fynx-section="MARKETS"] > main { padding:8px!important; }
+}
+
+html.fynx-embedded #fynx-products-launch {display:none!important}
+html.fynx-embedded body[data-fynx-section="MARKETS"] main h1 {font-size:clamp(24px,3vw,32px)!important}
+body[data-fynx-section="MARKETS"] main .desc + h2 {margin-top:22px}
+body[data-fynx-section="MARKETS"] main .card .row {border-radius:5px; padding-block:11px}
+.indicator-examples .example-label {display:none}
+@media(max-width:1050px) {
+  .indicator-examples .head {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
+  .indicator-examples .row:not(.head) {grid-template-columns:1fr; font-weight:600}
+  .indicator-examples .row [role=cell] {display:flex; gap:12px; text-align:end; justify-content:space-between; flex-wrap:wrap}
+  .indicator-examples .example-label {display:inline; font-weight:400; color:var(--muted); text-align:start}
+}

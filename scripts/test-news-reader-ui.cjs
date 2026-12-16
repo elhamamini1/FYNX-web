@@ -56,7 +56,13 @@ test('explicit canonical null and failed preview never restore legacy or indepen
 
 test('headline-only coverage never claims the complete article was reviewed',async t=>{
  const h=harness(t,{load:async()=>article({coverageLevel:'headline-only',coverageNote:'Only the headline was available.',summary:'Only the publisher headline is available.',keyPoints:[],numbers:[],context:[],questions:[],terms:[]})});await tick();
- assert.match(h.q('[data-reader-deck]').textContent,/Headline only.*full report is unavailable/);
+ const publisher=h.q('[data-reader-deck] a');
+ assert.equal(publisher.href,article().sourceUrl);
+ assert.match(publisher.textContent,/Read at Fixture Publisher/);
+ assert.equal(publisher.rel,'noopener noreferrer');
+ assert.equal(h.q('[data-reader-coverage]').hidden,true);
+ assert.equal(h.q('[data-reader-summary]').textContent,'');
+ assert.doesNotMatch(h.q('[data-reader-deck]').textContent,/unavailable/i);
  assert.match(h.q('[data-reader-check-note]').textContent,/Only the headline and publication details/);
  assert.equal(h.q('[data-reader-points-section]').hidden,true);assert.equal(h.q('[data-reader-context-section]').hidden,true);assert.equal(h.q('[data-reader-numbers-section]').hidden,true);
  assert.equal(h.q('[data-reader-sources]').textContent.includes('Fixture Publisher'),true);
@@ -370,6 +376,33 @@ test('a headline can only be expanded by the same report and stays inside the re
   assert.deepEqual(requests,[raw.sourceUrl]);
   assert.equal(h.q('[data-reader-title]').textContent,raw.title);
   assert.equal(h.q('[data-reader-access]').textContent,Object.keys(change).length?'Headline only':'Source text reviewed');
-  assert.equal(h.q('[data-news-reader] a[href^="https://publisher.example"]'),null);
+  const source=h.q('.reader-publisher');
+  assert.equal(source?.href,Object.keys(change).length?raw.sourceUrl:undefined);
+  assert.equal(h.q('a[href^="https://other.example"]'),null);
  }
+});
+
+test('reader recovers a rotated feed story only by its exact shared id',async t=>{
+ const requested=[];
+ const h=harness(t,{load:async()=>{throw Error('Feed moved');},setup:w=>{
+   w.FYNXNewsReaderData.resolveArticle=async value=>{requested.push(value.id);return article();};
+ }});
+ await tick();
+ assert.deepEqual(requested,[id]);
+ assert.match(h.q('[data-reader-summary]').textContent,/quarterly revenue/);
+ const wrong=harness(t,{load:async()=>{throw Error('Feed moved');},setup:w=>{
+   w.FYNXNewsReaderData.resolveArticle=async()=>article({id:'b'.repeat(64)});
+ }});
+ await tick();
+ assert.equal(wrong.q('[data-reader-content]').hidden,true);
+ assert.equal(wrong.q('[data-reader-error] button').textContent,'Try again');
+});
+test('a phone keeps story tools accessible without pushing the source off the first screen',async t=>{
+ const h=harness(t,{setup:w=>{w.matchMedia=()=>({matches:true});},load:async()=>article({coverageLevel:'headline-only'})});
+ await tick();
+ const tools=h.q('details.reader-tools');
+ assert.equal(tools.open,false);
+ assert.ok(tools.querySelector('[data-reader-copy]'));
+ assert.equal(h.q('.reader-publisher').href,article().sourceUrl);
+ assert.equal(h.q('[data-reader-title]').closest('details'),null);
 });

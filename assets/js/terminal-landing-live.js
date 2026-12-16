@@ -38,7 +38,7 @@
     // Latest Headlines is the primary ordered feed; the workspace below keeps
     // its independent preview of the first story.
     renderHeadlines(allItems.slice(0,9));
-    const photo=window.FYNXNewsroomMedia?.createFigure(activeEdition==='uk'?'finance':activeEdition==='us'?'markets':'world',{story:allItems[0]});if(photo)target.append(photo);
+    const photo=window.FYNXNewsroomMedia?.createFigure('markets',{story:allItems[0]});if(photo)target.append(photo);
     if(!items.length){target.append(node('p','The FYNX Newsroom follows named publishers and official sources for the '+label(activeEdition)+' edition.','fw-live-status'));const a=node('a','Explore the News desk →');a.href='/news';target.append(a);}
     for(const item of items){
       const article=node('article',undefined,'fw-live-story'), a=node('a',item.title), title=node('h4'), time=node('time',date(item.publishedAt));

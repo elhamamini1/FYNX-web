@@ -803,6 +803,30 @@
       }
       if (move !== null){
         const stopLabel = (Number.isInteger(move) ? String(move) : move.toFixed(1)) + "-pip";
+        const currentLoss = yourPip * move;
+        const remaining = risk - currentLoss;
+        // Ignore only floating-point noise, not genuine sub-cent differences.
+        const equal = Math.abs(remaining) <= Number.EPSILON * Math.max(risk, currentLoss) * 4;
+        const digits = acctEl.value === "JPY" ? 0 : 2;
+        const gap = Math.abs(remaining);
+        const locale = document.documentElement.dataset.fynxLocalized || document.documentElement.lang;
+        const spanish = /^es(?:-|$)/i.test(locale);
+        const shownMoney = spanish ? value => new Intl.NumberFormat("es", {
+          style: "currency", currency: acctEl.value, currencyDisplay: "code",
+          minimumFractionDigits: digits, maximumFractionDigits: digits
+        }).format(value) : money;
+        const gapText = gap < 10 ** -digits ?
+          (spanish ? "menos de " : "less than ") + shownMoney(10 ** -digits) : shownMoney(gap);
+        if (spanish) {
+          const status = equal ? "coincide con el presupuesto" :
+            remaining > 0 ? gapText + " por debajo del presupuesto" : gapText + " por encima del presupuesto";
+          const stop = move.toLocaleString("es", { maximumFractionDigits: 1 });
+          add([`Con el tamaño indicado (${lots}), un stop de ${stop} pips supone una pérdida estimada de ${shownMoney(currentLoss)} (${status}; sin costes de operación).`]);
+        } else {
+          const status = equal ? "matches the budget" :
+            remaining > 0 ? gapText + " below the budget" : gapText + " over the budget";
+          add([`At the entered lot size (${lots}), a ${stopLabel} stop models ${shownMoney(currentLoss)} in losses (${status}; before trading costs).`]);
+        }
         const fitLots = Number(floorTo(risk / (perLot * move), 0.01).toFixed(2));
         if (fitLots < 0.01){
           add([`For a ${stopLabel} stop, ${riskText} is less than the smallest 0.01 lot would lose (${money(perLot * move * 0.01)}).`]);

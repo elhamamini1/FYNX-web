@@ -2,7 +2,7 @@
 if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.location.href);}catch(e){}throw new Error('FYNX workspace cannot run inside a frame.');}
 import {emailProblem,passwordProblem,lockedSeconds,clearFailedSignIns,noteFailedSignIn,sendVerification} from '/assets/js/account-security.js?v=20261206-clean-urls-1';
 import {withMfa} from '/assets/js/mfa.js?v=20261206-clean-urls-1';
-import {app,auth,authPersistenceReady} from '/auth/firebase.js?v=20261206-clean-urls-1';
+import {app,auth,authPersistenceReady,prepareSignIn} from '/auth/firebase.js?v=20261206-clean-urls-1';
 import {onAuthStateChanged,GoogleAuthProvider,OAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,updateProfile,signOut,reload} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
 import {getFunctions,httpsCallable} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js';
 const $=s=>document.querySelector(s),escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -65,6 +65,10 @@ const presets={
  'risk/margin':{instrument_type:'forex',symbol:'EURUSD',account_currency:'USD',contract_size:'100000',quote_to_account_rate:'1',lot_size:'1',entry_price:'1.0850',leverage:'30'},
  'risk/break-even':{instrument_type:'forex',symbol:'EURUSD',account_currency:'USD',contract_size:'100000',quote_to_account_rate:'1',pip_size:'0.0001',entry_price:'1.0850',direction:'long',entry_basis:'spread_excluded',spread_pips:'1.2',round_trip_commission_per_lot:'7'},
  'risk/atr-stop':{entry_price:'1.0850',atr_value:'0.0045',multiplier:'2',direction:'long'},
+ 'indicators/sma':{values:[1,2,3,4,5],period:3},
+ 'indicators/ema':{values:['1','2','3','4','5','6'],period:3},
+ 'indicators/stochastic':{candles:[{high:10,low:8,close:9},{high:11,low:9,close:11},{high:12,low:10,close:10}],k_period:2,d_period:2},
+ 'indicators/vwap':{candles:[{high:11,low:9,close:10,volume:100},{high:13,low:11,close:12,volume:300}]},
  'indicators/rsi':{values:['1.0812','1.0820','1.0835','1.0829','1.0861','1.0858','1.0874','1.0869','1.0881','1.0877','1.0890','1.0902','1.0895','1.0910','1.0921','1.0915'],period:14,decimals:2},
  'indicators/macd':{values:['100','101.2','100.8','102.5','103.1','102.4','104','105.2','104.8','106','107.1','106.5','108','109.2','108.7','110','111.4','110.9','112','113.1','112.6','114','115.2','114.8','116','117.3','116.9','118','119.1','118.6','120','121.2','120.8','122','123.1'],fast_period:12,slow_period:26,signal_period:9,decimals:4},
  'indicators/bollinger':{values:['2','4','4','4','5','5','7','9'],period:8,std_dev:'2'},
@@ -110,7 +114,10 @@ document.querySelectorAll('.ws-nav a').forEach(link=>{
 });
 mobilePage.onchange=()=>{location.hash=mobilePage.value;};
 function render(){
- if(!state)return;const page=location.hash.slice(1)||'overview';document.querySelectorAll('.ws-nav a').forEach(a=>{if(a.hash==='#'+page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});const panel=$('#panel');
+ if(!state)return;
+ $('#ws-name').textContent=state.profile.name||'My workspace';
+ $('#app').dataset.environment=env;
+ const page=location.hash.slice(1)||'overview';document.querySelectorAll('.ws-nav a').forEach(a=>{if(a.hash==='#'+page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});const panel=$('#panel');
  const titles={overview:'Workspace overview',keys:'API keys',playground:'Request playground',history:'Request history',rules:'Rule sets',accounts:'Accounts & events',billing:'Billing & invoices',profile:'Developer profile',data:'Market data',settings:'Settings & support'};
  panel.innerHTML=`<p class="eyebrow">${escape(env.toUpperCase())} ENVIRONMENT <span class="pill">${escape(state.limits.unlimited?'FYNX Owner — Lifetime Unlimited Access':state.limits.plan)}</span></p><h1>${titles[page]||titles.overview}</h1>`;
  const pending=pendingProducts();if(['keys','playground'].includes(page)&&pending.length)panel.innerHTML+=`<p class="notice">${escape(typeof Intl!=='undefined'&&Intl.ListFormat?new Intl.ListFormat('en',{type:'conjunction'}).format(pending):pending.join(' and '))} ${pending.length>1?'are':'is'} in preview and awaiting activation. Existing products remain available.</p>`;
@@ -145,6 +152,10 @@ function render(){
  collection('Trading hours',[['status','Exchange status'],['sessions','Forex sessions'],['holidays','Holidays'],['exchanges','Exchanges']].filter(([key])=>presets['markets/'+key]));
  collection('Reference rates and company data',Object.entries(recordTypes));
  collection('U.S. Treasury',[['treasury','Auction yields','auctions'],['treasury','Reporting FX rates','fx'],['treasury','Interest rates','rates'],['treasury','Federal debt','debt']]);
+ if(!state.referenceRoutes?.length||!state.treasury){
+  const waiting=[...(!state.referenceRoutes?.length?['ECB and SEC']:[]),...(!state.treasury?['Treasury']:[])];
+  list.insertAdjacentHTML('beforeend','<section class="public-records"><div class="ws-caption">Preview</div><h2>'+waiting.join(' · ')+' datasets</h2><p>Requests will appear here when these sources are enabled for this workspace.</p><a href="/finance-api">Review the integration examples →</a></section>');
+ }
  list.insertAdjacentHTML('afterend','<p><a href="/api/markets#reference">Reference data coverage and availability ↗</a></p><p><a href="/api/docs#external-sdk">Optional third-party market feeds ↗</a></p>');
  }else if(page==='keys'){
  panel.innerHTML+='<p>Keys are scoped to this environment. Secrets are displayed only once. Rotation immediately revokes the old key.</p><form id="key-form">'+field('label','Key label','My integration')+'<fieldset class="scopes"><legend>Products this key can call</legend>'+availableScopes().map(([v,t])=>`<label><input type="checkbox" name="scope" value="${v}" checked> ${t} <code>${v}</code></label>`).join('')+'<p class="help">Grant only what the integration needs. Scopes cannot be changed later; create a new key instead. Rotation keeps the same scopes.</p></fieldset><button class="button primary">Create API key</button></form>'+(state.keys.length?table(['Label','Key prefix','Scopes','Created','Status','Actions'],state.keys.map(k=>[escape(k.label),'<code>'+escape(k.prefix)+'</code>',scopeLabel(k),escape(date(k.createdAt)),k.revokedAt?'Revoked':'Active',k.revokedAt?'—':`<button data-rotate="${escape(k.id)}">Rotate</button> <button data-revoke="${escape(k.id)}">Revoke</button>`])):empty('No keys in this environment. Create one after verifying your email.'));
@@ -157,38 +168,23 @@ function render(){
  $('#key-form').onsubmit=e=>{e.preventDefault();const scopes=chosenScopes(e.target);if(scopes&&!scopes.length){notice('Choose at least one product for this key.',true);return;}task(async()=>{const result=await call('createKey',{label:new FormData(e.target).get('label'),...(scopes?{scopes}:{})});showKey(result.key,scopes);await load();});};
  panel.querySelectorAll('[data-rotate],[data-revoke]').forEach(b=>b.onclick=()=>{const rotate=!!b.dataset.rotate;if(!confirm(rotate?'Rotate this key? The old key will stop working immediately.':'Revoke this key? Requests using it will stop working immediately.'))return;task(async()=>{const old=state.keys.find(k=>k.id===(b.dataset.rotate||b.dataset.revoke));const r=await call(rotate?'rotateKey':'revokeKey',{id:b.dataset.rotate||b.dataset.revoke,label:'Rotated key'});if(r.key)showKey(r.key,old?.scopes);await load();});});
  }else if(page==='playground'){
- panel.innerHTML+='<p>Run a request in this environment. Successful calls count toward its allowance.</p><form id="run-form">'+select('endpoint','Endpoint',Object.keys(presets).filter(presetAvailable).map(x=>[x,x]))+'<label>JSON input<textarea id="request-input" spellcheck="false"></textarea></label><button class="button primary">Run request</button></form><p class="help">Examples use caller-supplied metadata. The engine does not fetch prices or guarantee execution outcomes.</p><div id="response" aria-live="polite"></div>';
- const picker=$('#run-form select'),out=$('#response');const fill=()=>{out.replaceChildren();$('#request-input').value=JSON.stringify(presets[picker.value],null,2);};fill();picker.onchange=fill;
- if(selectedRecord&&presetAvailable(selectedRecord.route)){
-  picker.value=selectedRecord.route;
-  $('#request-input').value=JSON.stringify(selectedRecord.input,null,2);
-  selectedRecord=null;
- }
-
- $('#run-form').onsubmit=e=>{
-  e.preventDefault();task(async()=>{
-   const route='/v1/'+picker.value;
-   const input=JSON.parse($('#request-input').value);
-   out.textContent='Running request…';picker.disabled=true;
-   try{
-    const result=await call('run',{route,input});
-    out.innerHTML='<h2>Response · '+escape(result.status)+'</h2>'+json(result);
-    const copy=document.createElement('button');copy.textContent='Copy response';
-    copy.onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(result,null,2));copy.textContent='Copied';}catch{copy.textContent='Select and copy the response manually';}};
-    out.prepend(copy);
-    if(state&&result.status===200&&!result.duplicate)state.usage.calls++;
-    if(state&&result.request_id)state.requests.unshift({route,id:result.request_id,at:Date.now(),...result});
-   }catch(e){out.textContent='Request failed. '+e.message;throw e;}
-   finally{picker.disabled=false;}
-  });
- };
+ playgroundView(panel);
  }else if(page==='history'){
- panel.innerHTML+='<button id="reload-history">Refresh requests</button><p>Browse recent authenticated requests and validation errors in this environment.</p><div class="form-grid"><label>Search loaded requests<input type="search" id="request-search" placeholder="Endpoint or request ID"></label><label>Response<select id="status-filter"><option value="all">All statuses</option><option value="ok">Successful</option><option value="error">Errors</option></select></label></div><div id="history-list" aria-live="polite"></div><button id="older">Load older requests</button><h2>Workspace audit</h2><p>Key changes and settings changes in this environment.</p><div id="audit-list"></div><button id="audit-load">Load audit records</button>';
+ panel.innerHTML+='<button id="reload-history">Refresh requests</button><p>Browse recent authenticated requests and validation errors in this environment.</p><div class="form-grid"><label>Search loaded requests<input type="search" id="request-search" placeholder="Endpoint or request ID"></label><label>Response<select id="status-filter"><option value="all">All statuses</option><option value="ok">Successful</option><option value="error">Errors</option></select></label></div><button id="export-requests">Export matching records</button><div id="history-list" aria-live="polite"></div><button id="older">Load older requests</button><h2>Workspace audit</h2><p>Key changes and settings changes in this environment.</p><div id="audit-list"></div><button id="audit-load">Load audit records</button>';
  $('#reload-history').onclick=()=>task(()=>load());
  const items=[...state.requests],list=$('#history-list'),older=$('#older');
  const filterRequests=()=>{
   const text=$('#request-search').value.toLowerCase().trim(),show=$('#status-filter').value;
   const matches=items.filter(r=>[r.route,r.id,r.request_id].join(' ').toLowerCase().includes(text)&&(show==='all'||(show==='error'?r.status>=400:r.status<400)));
+  const download=$('#export-requests');
+  download.disabled=!matches.length;
+  download.onclick=()=>{
+   const records=matches.map(r=>({id:r.id||r.request_id,route:r.route,at:r.at,status:r.status,duration_ms:r.duration_ms,source:r.source}));
+   const link=document.createElement('a');
+   link.href=URL.createObjectURL(new Blob([JSON.stringify(records,null,2)],{type:'application/json'}));
+   link.download='fynx-'+env+'-request-metadata.json';link.click();
+   setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  };
   list.innerHTML=items.length&&!matches.length?empty('No loaded requests match your filters.'):historyMarkup(matches);
  };
  $('#request-search').oninput=filterRequests;
@@ -223,12 +219,16 @@ function render(){
  bill('summary').then(r=>{
  if(!target.isConnected)return;
  target.innerHTML=billingSummary(r);
- if(r.checkout_available===false){
+ if(plan!=='free'||r.plan!=='free')return;
+ if(r.billingPending){
+  target.insertAdjacentHTML('afterbegin','<p class="notice">A subscription needs attention. Check Manage billing before starting another purchase.</p>');
+  return;
+ }
+ if(r.checkout_available===false||!Array.isArray(r.pricing?.purchasable)||!r.pricing.purchasable.length){
   target.insertAdjacentHTML('afterbegin','<p class="notice">Checkout is temporarily unavailable. Your free workspace is still active.</p>');
   return;
  }
- const offered=r.pricing?.purchasable||[];
- if(plan!=='free'||r.plan!=='free')return;
+ const offered=r.pricing.purchasable;
  if(offered.includes('pro')){
    const card=document.createElement('div');
    card.className='stat';
@@ -247,7 +247,16 @@ function render(){
 
  panel.innerHTML+='<form id="settings-form">'+field('name','Workspace name',state.profile.name)+field('requestCap','Monthly cap applied separately to test and live',state.profile.requestCap||limits.monthlyCalls,'number')+'<p class="help">'+(limits.overage?`Your plan includes ${limits.monthlyCalls.toLocaleString()} calls. Set a higher cap (up to ${(limits.monthlyCalls*10).toLocaleString()}) to allow extra calls, billed at $${(limits.overageBlockCents/100).toFixed(2)} per started block of 1,000. Set it at or below your allowance to never pay for extra calls.`:'This cap can lower your included allowance. Your plan does not sell extra calls.')+'</p><button class="button primary">Save settings</button></form><h2>Account</h2><p>'+escape(auth.currentUser.email)+'</p><p><a href="#profile">Manage your profile and sign-in options →</a></p><h2>Support</h2><p>Submit an internal support ticket or email <a href="mailto:support@fynxfunded.com">support@fynxfunded.com</a>. Do not include API keys or personal trader records.</p><form id="support-form">'+field('subject','Subject')+'<label>Message<textarea name="message" minlength="10" maxlength="4000" required></textarea></label><button class="button">Save support ticket</button></form>';
  const capField=$('#settings-form [name=requestCap]');
+ if(live){
+  const price=document.createElement('output');
+  capField.after(price);
+  capField.oninput=()=>{
+   const extra=Math.max(0,capField.valueAsNumber-limits.monthlyCalls);
+   price.textContent=capField.validity.valid?'Maximum extra live charges at this cap · $'+(Math.ceil(extra/1000)*(limits.overageBlockCents||0)/100).toFixed(2)+'/month':'Enter a whole number within your plan limits.';
+  };
+ }
  capField.min=1;capField.max=limits.monthlyCalls*(limits.overage?10:1);
+ if(live)capField.oninput();
  if(!live){capField.disabled=true;$('#settings-form button').disabled=true;}
  $('#settings-form').onsubmit=e=>{e.preventDefault();task(async()=>{const settings=formData(e.target);
  if(!live)return;
@@ -258,7 +267,7 @@ function render(){
 function profileView(panel){
  const user=auth.currentUser;
  const providers=(user.providerData||[]).map(p=>({'google.com':'Google','apple.com':'Apple',password:'Email and password'}[p.providerId]||p.providerId));
- panel.innerHTML+='<section class="profile-summary"><strong>'+escape(user.email)+'</strong><p>'+(state.emailVerified?'Verified email':'Pending verification')+' · '+escape(providers.join(', ')||'FYNX account')+'</p></section>'+
+ panel.innerHTML+='<section class="profile-summary"><span class="ws-avatar" aria-hidden="true">'+escape((user.displayName||user.email||'F').slice(0,1).toUpperCase())+'</span><div><strong>'+escape(user.email)+'</strong><p>'+(state.emailVerified?'Verified email':'Pending verification')+' · '+escape(providers.join(', ')||'FYNX account')+'</p></div></section>'+
  '<form id="profile-form">'+field('name','Display name',user.displayName||'')+'<p class="help">This name appears across your FYNX account. Rename your API workspace in <a href="#settings">Settings</a>.</p><button class="button primary">Save profile</button></form>'+
  '<h2>Account security</h2><p>Manage your account and sign-in options on your <a href="/profile">FYNX profile ↗</a>.</p>'+
  (providers.includes('Email and password')?'<button id="profile-reset">Email a password reset link</button>':'');
@@ -273,6 +282,195 @@ function profileView(panel){
   await sendPasswordResetEmail(auth,user.email,{url:workspaceUrl});notice('Check your email for a reset link.');
  });
 }
+// Generate server-side examples from the same validated object that is sent.
+// Serialize it as data, even if a developer has pasted shell or JS syntax.
+function serverExample(language,route,input){
+ const url=endpoint+route,body=JSON.stringify(input);
+ if(language==='js')return `const key = process.env.FYNX_API_KEY;
+if (!key) throw new Error("Set FYNX_API_KEY");
+const res = await fetch(${JSON.stringify(url)}, {
+  method: "POST",
+  headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
+  body: ${JSON.stringify(body)},
+  signal: AbortSignal.timeout(15000)
+});
+const data = await res.json();
+if (!res.ok) throw new Error(data.error?.message || String(res.status));
+console.log(data);`;
+ if(language==='py')return `import json, os, urllib.request, urllib.error
+
+request = urllib.request.Request(
+    ${JSON.stringify(url)},
+    data=${JSON.stringify(body)}.encode("utf-8"),
+    headers={"Authorization": "Bearer " + os.environ["FYNX_API_KEY"],
+             "Content-Type": "application/json"}
+)
+try:
+    with urllib.request.urlopen(request, timeout=15) as response:
+        print(json.load(response))
+except urllib.error.HTTPError as error:
+    print(error.code, error.read().decode("utf-8"))
+    raise`;
+ return ['curl --fail-with-body -sS --max-time 15 -X POST "'+url+'"',
+  '  -H "Authorization: Bearer $FYNX_API_KEY"',
+  "  -H 'Content-Type: application/json'",
+  "  --data-raw '"+body.replace(/'/g,"'\\''")+"'"].join(' \\\n');
+}
+
+function playgroundView(panel){
+ const routes=Object.keys(presets).filter(presetAvailable);
+ if(!routes.length){panel.insertAdjacentHTML('beforeend',empty('No endpoints are enabled for this workspace. Check Settings & support.'));return;}
+ panel.insertAdjacentHTML('beforeend',`
+  <div class="ws-split"><p>${env==='test'?'Test calls are unbilled.':'Live calls can incur charges above your allowance.'} Successful calls count toward your cap.</p>
+   <a id="route-docs" href="/api/docs">Endpoint reference ↗</a></div>
+  <form id="run-form">
+   <div class="ws-split run-bar">
+    <span class="verb">POST</span>${select('endpoint','Endpoint',routes.map(x=>[x,x]))}
+    <button class="button primary">Run request →</button>
+   </div>
+   <div class="ws-split route-meta"><code id="route-path"></code><code id="route-scope"></code></div>
+   <div class="workbench">
+    <div class="editor">
+     <div class="ws-split"><label for="request-input">JSON input</label><div><button type="button" id="format">Format</button> <button type="button" id="reset-body">Reset</button></div></div>
+     <textarea id="request-input" aria-describedby="input-note" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>
+     <div id="input-note" aria-live="polite"></div>
+    </div>
+    <div class="editor">
+     <div class="ws-split"><strong>Response</strong><button type="button" id="copy-response" disabled>Copy response</button></div>
+     <div id="response" aria-live="polite"></div>
+    </div>
+   </div>
+  </form>
+  <div class="ws-box snippet">
+   <div class="ws-split"><h2>Run on your server</h2>
+    <div class="language" role="group" aria-label="Example language">
+     <button data-language="curl">cURL</button><button data-language="js">Node.js</button><button data-language="py">Python</button>
+    </div><button id="copy-code">Copy code</button></div>
+   <p class="help">Set <code>FYNX_API_KEY</code> on your server with a ${escape(env)} key and the scope above. Keep secrets out of this editor and client apps.</p>
+   <pre tabindex="0" id="sample-code" translate="no"></pre>
+   <a href="#keys">Manage keys →</a>
+  </div>
+  <p class="help">Calculation examples use sample inputs. Market records include their own source dates. Check the <a href="/api/docs#errors">error guide</a> for failed requests.</p>`);
+ const form=$('#run-form'),picker=form.querySelector('select'),input=$('#request-input'),out=$('#response');
+ const copy=$('#copy-response'),code=$('#sample-code'),copyCode=$('#copy-code'),note=$('#input-note');
+ let language='curl',resultText='',sample;
+ const copyValue=async(button,value)=>{
+  try{await navigator.clipboard.writeText(value);button.textContent='Copied';}
+  catch{button.textContent='Select text to copy';}
+ };
+ copy.onclick=()=>copyValue(copy,resultText);
+ copyCode.onclick=()=>copyValue(copyCode,code.textContent);
+ function validate(){
+  try{
+   const body=JSON.parse(input.value);
+   if(!body||Array.isArray(body)||typeof body!=='object')throw Error('Enter one JSON object.');
+   const bytes=new Blob([JSON.stringify(body)]).size;
+   if(bytes>20000)throw Error('Reduce the request to 20,000 bytes or fewer.');
+   if(/fynx_(test|live)_[a-f0-9]{64}/i.test(input.value))throw Error('Remove your API key. The playground signs requests for you.');
+   note.textContent=bytes.toLocaleString()+' / 20,000 bytes · Ctrl or ⌘ + Enter to run';
+   input.removeAttribute('aria-invalid');
+   return body;
+  }catch(error){
+   note.textContent=error instanceof SyntaxError?'Check the JSON syntax before running.':error.message;
+   input.setAttribute('aria-invalid','true');
+   return null;
+  }
+ }
+ function preview(){
+  const body=validate();
+  copyCode.disabled=!body;copyCode.textContent='Copy code';
+  code.textContent=body?serverExample(language,'/v1/'+picker.value,body):'Fix the input to generate code.';
+  panel.querySelectorAll('[data-language]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.language===language)));
+  return body;
+ }
+ function clearResult(){
+  resultText='';copy.disabled=true;copy.textContent='Copy response';
+  out.innerHTML='<div class="response-hint"><b>{ }</b><p>Run a request to see its status, timing and JSON response.</p></div>';
+ }
+ function fill(custom){
+  const group=picker.value.split('/')[0];
+  sample=custom||presets[picker.value];
+  input.value=JSON.stringify(sample,null,2);
+  $('#route-path').textContent='/v1/'+picker.value;
+  $('#route-scope').textContent='Scope · '+GROUP_SCOPE[group];
+  $('#route-docs').href='/api/docs#'+(['journal','plan','simulation'].includes(group)?'trader':group)+'-reference';
+  clearResult();preview();
+ }
+ const requested=selectedRecord?.route||params.get('endpoint');
+ const allowed=routes.includes(requested);
+ if(allowed)picker.value=requested;
+ fill(allowed?selectedRecord?.input:null);selectedRecord=null;
+ if(requested&&!allowed)notice('That endpoint is unavailable here. Choose an enabled endpoint below.',true);
+ picker.onchange=()=>fill();
+ $('#reset-body').onclick=()=>fill(sample);
+ $('#format').onclick=()=>{const value=preview();if(value)input.value=JSON.stringify(value,null,2);else input.focus();};
+ input.oninput=()=>{clearResult();preview();};
+ input.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();if(!busy)form.requestSubmit();}};
+ panel.querySelectorAll('[data-language]').forEach(b=>b.onclick=()=>{language=b.dataset.language;preview();});
+ form.onsubmit=e=>{
+  e.preventDefault();
+  const body=preview();
+  if(!body){input.focus();return;}
+  task(async()=>{
+   const route='/v1/'+picker.value,workspace=state;
+   notice('');out.textContent='Running request…';picker.disabled=true;input.readOnly=true;
+   copy.textContent='Copy response';copy.disabled=true;
+   const started=performance.now();
+   try{
+    const result=await call('run',{route,input:body});
+    if(state!==workspace)return;
+    if(!Number.isInteger(result?.status))throw Error('No response status returned. Check request history before retrying.');
+    const elapsed=Math.round(performance.now()-started);
+    resultText=JSON.stringify(result,null,2);
+    out.innerHTML=`<div class="result-meta"><strong>${result.status}</strong> · ${elapsed} ms round trip${Number.isFinite(result.remaining)?' · '+result.remaining.toLocaleString()+' left':''}</div>`+json(result);
+    copy.disabled=false;
+    if(result.status===200&&!result.duplicate)state.usage.calls++;
+    if(result.request_id&&!result.duplicate){
+     state.requests.unshift({route,id:result.request_id,at:Date.now(),status:result.status,source:'playground',...(result.error?{error:result.error}:{})});
+    }
+   }catch(error){out.textContent='Request failed. '+error.message;throw error;}
+   finally{picker.disabled=false;input.readOnly=false;}
+  });
+ };
+}
+
+function activityView(host, records){
+ const selector=host.querySelector('select');
+ const show=()=>{
+  const days=Number(selector.value),day=86400000;
+  const today=Math.floor(Date.now()/day),first=today-days+1;
+  const bins=Array.from({length:days},(_,i)=>({date:new Date((first+i)*day).toISOString().slice(0,10),ok:0,failed:0}));
+  const counts=new Map(),durations=[];
+  let ok=0,failed=0;
+  for(const row of records){
+   const bin=bins[Math.floor(Number(row.at)/day)-first];
+   if(!bin)continue;
+   if(row.status>=200&&row.status<300){bin.ok++;ok++;}
+   else{bin.failed++;failed++;}
+   if(Number.isFinite(row.duration_ms))durations.push(row.duration_ms);
+   counts.set(row.route,(counts.get(row.route)||0)+1);
+  }
+  const average=durations.length?Math.round(durations.reduce((sum,n)=>sum+n,0)/durations.length):null;
+  const total=ok+failed,max=Math.max(1,...bins.map(b=>b.ok+b.failed));
+  const bars=bins.map(b=>{
+   const label=`${b.date} UTC · ${b.ok} succeeded · ${b.failed} failed`;
+   return `<div class="activity-day" role="img" title="${label}" aria-label="${label}">
+    <i class="failure" style="height:${b.failed/max*100}%"></i><i style="height:${b.ok/max*100}%"></i></div>`;
+  }).join('');
+  const routes=[...counts].sort((a,b)=>b[1]-a[1]).slice(0,4);
+  host.querySelector('.activity-body').innerHTML=total?`
+   <div>
+    <div class="activity-numbers"><strong>${total} calls</strong><span>${ok} succeeded</span><span>${failed} failed</span><span>${average===null?"":average+" ms avg · "+durations.length+" timed"}</span></div>
+    <div class="activity-bars">${bars}</div>
+    <div class="chart-axis"><span>${bins[0].date}</span><span>Today UTC</span></div>
+   </div><div><div class="ws-caption">Top endpoints</div>${routes.map(([route,count])=>`<div class="route-row"><code>${escape(route)}</code><b>${count}</b></div>`).join('')}</div>`:
+   `<div class="first-run"><div><strong>${records.length?'No calls in this period':'Start with a sample request'}</strong>
+     <p>${records.length?'Choose a longer range or open request history.':'Try the risk calculator with sample inputs. No API key is needed in the playground.'}</p></div>
+     <a class="button" href="${records.length?'#history':'#playground'}">${records.length?'Open history':'Try a request'} →</a></div>`;
+ };
+ selector.onchange=show;show();
+}
+
 function overviewView(panel){
  const {limits,usage,profile,requests,keys}=state;
  const included=limits.monthlyCalls;
@@ -281,17 +479,36 @@ function overviewView(panel){
  const noCap=limits.unlimited&&cap===included;
  const quotaText=noCap?allowance+' monthly requests':Math.max(0,cap-usage.calls).toLocaleString()+' of '+cap.toLocaleString()+' requests left';
  const activeKeys=keys.filter(k=>!k.revokedAt).length;
- const stat=(label,value)=>'<div class="stat"><span>'+escape(label)+'</span><strong>'+escape(value)+'</strong></div>';
- panel.innerHTML+='<p>'+escape(profile.name)+' · '+escape(state.month)+' · Resets on the first of each month at 00:00 UTC</p>'+
- '<div class="stats">'+stat('Successful requests',usage.calls.toLocaleString())+stat('Active keys',activeKeys)+stat('Requests / second',limits.rps)+'</div>'+
- '<section class="quota"><strong>'+ quotaText+'</strong>'+
- (noCap?'':'<progress aria-label="Monthly request usage" max="'+cap+'" value="'+Math.min(usage.calls,cap)+'"></progress>')+'<p>'+
- (env==='test'?'Test calls are unbilled.':limits.unlimited?'Complimentary owner access.':allowance+' calls included. '+(limits.overage&&cap>included?'Extra calls are billed up to the saved cap.':'No extra calls will be billed.'))+' <a href="#settings">Manage cap</a></p></section>'+
- '<div class="actions"><a class="button primary" href="#keys">'+(activeKeys?'Manage API keys':'Create an API key')+' →</a><a href="#playground">Try a request →</a><a href="/api/docs">Read the docs ↗</a></div>'+
- '<h2>Recent requests</h2>'+historyMarkup(requests.slice(0,5))+(requests.length?'<a href="#history">Full history →</a>':'')+
- '<h2>Gateway URL</h2><p>Append an endpoint path and pass your API key as a Bearer token from your server.</p><div class="endpoint"><code>'+escape(endpoint)+'</code><button id="copy-base">Copy</button></div>';
+ const stat=(label,value,note)=>`<div class="stat"><span>${escape(label)}</span><strong>${escape(value)}</strong><small>${escape(note)}</small></div>`;
+ const sampled=requests.slice(0,25);
+ panel.insertAdjacentHTML('beforeend',`
+  <div class="ws-split intro"><p>${escape(profile.name)} · ${escape(state.month)} · Resets on the first of each month at 00:00 UTC</p>
+    <a class="button primary" href="#keys">${activeKeys?'Manage API keys':'Create an API key'} →</a></div>
+  <div class="stats">
+   ${stat('Successful requests',usage.calls.toLocaleString(),'This calendar month')}
+   ${stat('Active keys',activeKeys,keys.length===50?'Among the latest 50 keys':'In this environment')}
+   ${stat('Requests / second',limits.rps,'Environment rate limit')}
+  </div>
+  <section class="quota">
+   <div class="ws-split"><strong>${quotaText}</strong><a href="#settings">Manage cap →</a></div>
+   ${noCap?'':`<progress aria-label="Monthly request usage" max="${cap}" value="${Math.min(usage.calls,cap)}"></progress>`}
+   <p>${env==='test'?'Test calls are unbilled.':limits.unlimited?'Complimentary owner access.':allowance+' calls included. '+(limits.overage&&cap>included?'Extra calls are billed up to the saved cap.':'No extra calls will be billed.')}</p>
+  </section>
+  <section class="ws-box" id="activity">
+   <div class="ws-split"><h2>Request activity</h2>
+    <select aria-label="Activity period"><option value="7">Last 7 days</option><option value="14">Last 14 days</option><option value="30">Last 30 days</option></select></div>
+   <p class="help">${sampled.length?'Based on the latest '+sampled.length+' records (up to 25), including errors.':'Your first call will start the activity chart. It shows up to 25 recent records.'}</p>
+   <div class="activity-body" aria-live="polite"></div>
+  </section>
+  <div class="ws-split"><h2>Recent requests</h2><a href="#history">Full history →</a></div>
+  ${sampled.length?historyMarkup(sampled.slice(0,5)):'<p>No recorded requests yet.</p>'}
+  <div class="ws-split"><h2>Gateway URL</h2><a href="/api/docs#quickstart">Developer quickstart ↗</a></div>
+  <p>Append an endpoint path and pass your API key as a Bearer token from your server.</p>
+  <div class="endpoint"><code>${escape(endpoint)}</code><button id="copy-base">Copy</button></div>`);
  $('#copy-base').onclick=async()=>{try{await navigator.clipboard.writeText(endpoint);notice('Gateway URL copied.');}catch{notice('Select the gateway URL and copy it manually.');}};
+ activityView($('#activity'),sampled);
 }
+
 function billingSummary(summary){
  const sub=summary.subscription;
  const rows=(summary.invoices||[]).map(i=>{
@@ -310,7 +527,7 @@ function billingSummary(summary){
 function clearWorkspace(){
  loadVersion++;state=null;selectedRecord=null;env='test';$('#environment').value=env;
  $('#app').hidden=$('#verification').hidden=true;
- $('#panel').replaceChildren();
+ $('#panel').replaceChildren();$('#ws-name').textContent='';
  if($('#key-dialog').open)$('#key-dialog').close();
  $('#new-key').value=$('#first-call').textContent=$('#password').value='';
 }
@@ -324,8 +541,11 @@ const FIRST_CALL=[
  ['portfolio:calculate','POST','/v1/portfolio/performance',{trades:[{pnl:'250',r_multiple:'2'},{pnl:'-125',r_multiple:'-1'}],starting_balance:'10000'}],
  ['finance:calculate','POST','/v1/finance/cagr',{start_value:'10000',end_value:'18500',years:'5'}],
  ['options:calculate','POST','/v1/options/expected-move',{spot:'100',days_to_expiry:'30',volatility_percent:'25'}],
+ ['journal:calculate','POST','/v1/journal/summary',presets['journal/summary']],
+ ['simulation:calculate','POST','/v1/simulation/streaks',presets['simulation/streaks']],
+ ['plan:calculate','POST','/v1/plan/evaluate',presets['plan/evaluate']],
  ['propfirm:read','GET','/v1/propfirm/accounts/ACCOUNT_ID/status',null],
- ['propfirm:write','GET','/v1/propfirm/accounts/ACCOUNT_ID/status',null]
+ ['propfirm:write','POST','/v1/propfirm/rule-sets',{name:'Evaluation phase 1',starting_balance:'100000',daily_loss_percent:'5',max_loss_percent:'10',profit_target_percent:'8',max_loss_type:'static',consistency_percent:'40',min_trading_days:5,reset_hour_utc:22,breach_on_touch:false}]
 ];
 function firstCall(key,scopes){
  const allowed=Array.isArray(scopes)?scopes:SCOPES.map(([s])=>s),pick=FIRST_CALL.find(([s])=>allowed.includes(s)&&scopeAvailable(s))||FIRST_CALL[0];
@@ -337,7 +557,17 @@ async function copyText(text,label){
  try{await navigator.clipboard.writeText(text);status.textContent=label+' copied.';}
  catch(e){status.textContent='Copy is blocked here. Select the text and copy it manually.';}
 }
-function showKey(key,scopes){$('#new-key').value=key;$('#first-call').textContent=firstCall(key,scopes);$('#copy-key-status').textContent='';$('#key-dialog').showModal();}
+function showKey(key,scopes){
+ const command=firstCall(key,scopes);
+ $('#new-key').value=key;
+ $('#first-call').textContent=command;
+ $('#first-call-label').textContent=command.includes('ACCOUNT_ID')?
+  'Replace ACCOUNT_ID with an account from Accounts & events in this environment.':
+  command.includes('/propfirm/rule-sets')?'Running this command creates a sample rule set in this environment.':
+  'This command contains your key. Run it only in a private terminal.';
+ $('#copy-key-status').textContent='';
+ $('#key-dialog').showModal();
+}
 $('#copy-key').onclick=()=>copyText($('#new-key').value,'Key');
 $('#copy-first-call').onclick=()=>copyText($('#first-call').textContent,'Command');
 $('#close-key').onclick=()=>$('#key-dialog').close();$('#key-dialog').addEventListener('close',()=>{$('#new-key').value='';$('#first-call').textContent='';$('#copy-key-status').textContent='';});
@@ -351,14 +581,15 @@ const authMessages = {
   'auth/user-not-found':'Check your sign-in details or create an account.',
   'auth/too-many-requests':'Too many attempts. Wait a few minutes before trying again.',
   'auth/popup-blocked':'Allow pop-ups for FYNX and try again, or sign in by email.',
-  'auth/popup-closed-by-user':'The sign-in window closed. Try again when you’re ready.',
+  'auth/popup-closed-by-user':'The sign-in window closed. Try a regular tab or sign in by email.',
+  'auth/missing-initial-state':'Allow site data and start again in a regular tab, or sign in by email.',
   'auth/cancelled-popup-request':'Sign-in was cancelled. Try again when you’re ready.',
   'auth/account-exists-with-different-credential':'Sign in with the provider you used when creating your account.',
   'auth/unauthorized-domain':'Use the official FYNX website to sign in with this provider.',
   'auth/network-request-failed':'Check your connection and allow the sign-in service, then retry.',
   'auth/email-already-in-use':'An account already uses that address. Sign in or reset your password.',
   'auth/web-storage-unsupported':'Allow browser storage for FYNX to keep your session.',
-  22:'Your browser is out of storage. Free some space for FYNX or use another browser.'
+  22: 'FYNX couldn’t save this session. Allow site data and try signing in again.'
 };
 function displayMode(next){
  mode=['signup','reset'].includes(next)?next:'login';
@@ -398,7 +629,7 @@ function authMessage(text,bad=false){
  const node=$('#auth-message');
  node.textContent=text;node.className=bad?'error':'notice';node.hidden=!text;
 }
-async function authenticate(action){
+async function authenticate(action,popup=false){
  if(busy)return;
  busy=true;
  const panel=$('#auth-panel');
@@ -408,11 +639,12 @@ async function authenticate(action){
  authMessage(mode==='reset'?'Requesting reset link…':'Connecting…');
  try{
   if(mode!=='reset'&&lockedSeconds())throw Error('Too many attempts. Wait '+lockedSeconds()+' seconds or reset your password.');
+  if(mode!=='reset')await prepareSignIn({popup});
   await action();
   if(mode!=='reset')clearFailedSignIns();
  }catch(e){
   if(['auth/invalid-credential','auth/wrong-password','auth/user-not-found'].includes(e?.code))noteFailedSignIn();
-  authMessage(authMessages[e?.code] || (e.code?'Sign-in failed. Try again or contact support.':e.message),true);
+  authMessage(authMessages[e?.name==='QuotaExceededError'?22:e?.code] || (e.code?'Sign-in failed. Try again or contact support.':e.message),true);
  }finally{busy=false;buttons.forEach(b=>b.disabled=false);panel.removeAttribute('aria-busy');}
 }
 const workspaceUrl='https://www.fynxfinanceworld.com/api/workspace';
@@ -437,8 +669,8 @@ $('#auth-form').onsubmit=e=>{
  });
 };
 // Call the provider directly in the click handler, while Safari still has user activation.
-$('#google-signin').onclick=()=>authenticate(()=>withMfa(()=>signInWithPopup(auth,new GoogleAuthProvider())));
-$('#apple-signin').onclick=()=>authenticate(()=>withMfa(()=>signInWithPopup(auth,new OAuthProvider('apple.com'))));
+$('#google-signin').onclick=()=>authenticate(()=>withMfa(()=>signInWithPopup(auth,new GoogleAuthProvider())),true);
+$('#apple-signin').onclick=()=>authenticate(()=>withMfa(()=>signInWithPopup(auth,new OAuthProvider('apple.com'))),true);
 $('#verify-email').onclick=()=>task(async()=>{
  const result=await sendVerification({sendEmailVerification},auth.currentUser,workspaceUrl);
  notice(result.sent?'Verification email sent.':'Check your inbox or resend in '+result.wait+' seconds.');
@@ -472,13 +704,14 @@ onAuthStateChanged(auth,user=>{clearTimeout(initialTimer);authSettled=true;clear
 
  notice('Opening your workspace…');
  clearTimeout(slowTimer);slowTimer=setTimeout(()=>{if(state===null&&auth.currentUser&&$('#notice').className!=='error')notice('Opening your workspace… The first request after a quiet period can take up to 30 seconds.');},7000);
- const returning=params.get('checkout')==='complete';
+ const returning=params.get('checkout')==='complete',cancelled=params.get('checkout')==='cancelled';
  params.delete('checkout');
- if(returning&&window.location?.href){
+ if((returning||cancelled)&&window.location?.href){
   const current=new URL(window.location.href);current.searchParams.delete('checkout');
   window.history.replaceState(null,'',current);
  }
  if(returning){env='live';$('#environment').value='live';}
  await load();
+ if(cancelled)notice('Checkout closed. Check Billing & invoices for the current subscription status.');
  if(returning){let summary;for(let attempt=0;attempt<4;attempt++){summary=await bill('summary');if(summary.plan&&summary.plan!=='free')break;if(attempt<3)await new Promise(resolve=>setTimeout(resolve,2000));}await load();if(!auth.currentUser)return;notice(summary.plan&&summary.plan!=='free'?`Payment confirmed. ${(PLANS.find(p=>p[0]===summary.plan)||[0,'API Pro'])[1]} is active in your live environment${summary.plan==='pro'?' with 50,000 live calls per month':''}. Create or use a live API key in API keys.`:'Payment is not confirmed yet. Refresh billing to check again; contact support if you were charged.');}
  })().catch(e=>retryNotice(friendly(e))).finally(()=>clearTimeout(slowTimer));else{$('#auth-panel').hidden=false;$('#app').hidden=true;$('#signout').hidden=true;$('#verification').hidden=true;notice('');}});

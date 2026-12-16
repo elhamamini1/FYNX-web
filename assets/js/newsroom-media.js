@@ -140,7 +140,7 @@
     waitingImages.set(box,load); nearby.observe(box);
   }
   function loadCanonical(item,settle,eager=false) {
-    let finished=false;const finish=img=>{if(finished)return;finished=true;clearTimeout(deadline);settle(img);},deadline=setTimeout(()=>finish(null),7200);
+    let finished=false;const finish=img=>{if(finished)return;finished=true;clearTimeout(deadline);settle(img);},deadline=setTimeout(()=>finish(null),18000);
     const load=async(repaired=false)=>{
       if(item.imageKind==='illustrative'&&!validIllustration(item)){finish(null);return;}
       let src=typeof item.imageUrl==='string'&&safe(item.imageUrl)?item.imageUrl:null;
@@ -161,7 +161,7 @@
     const figure = doc.createElement('figure');
     figure.className = 'newsroom-context-image' + (options.className ? ' ' + options.className : '');
     figure.dataset.imageContract = 'shared-v2';
-    const card=cardImage(item,options.loading==='eager');
+    const card=cardImage(item,options.loading==='eager',options.section);
     card.classList.add('fx-cardimg-figure');
     figure.append(card);
     const credit=attribution(item);if(credit)figure.append(credit);
@@ -170,8 +170,9 @@
   function get(section) { return Object.prototype.hasOwnProperty.call(sections, section) ? sections[section] : null; }
   function createFigure(section, options) {
     const first = Array.isArray(options?.story) ? options.story[0] : options?.story;
-    if (canonical(first)) return canonicalFigure(first, options);
-    const item = get(section), doc = root.document;
+    if (canonical(first)) return canonicalFigure(first, {...options, section});
+    const doc = root.document;
+    const item = photosFor(section).length && contextPhoto(first || {title:section,desk:section}, section);
     if (!item || !doc) return null;
     const settings = options || {};
     const figure = doc.createElement('figure');
@@ -184,7 +185,7 @@
     // Keep the attribution visible while the exact story photo is checked.
     image.dataset.contextPhoto = section;
     image.src = localPhoto(item);
-    image.alt = item.alt;
+    image.alt = item.alt || item.subject;
     image.width = item.width; image.height = item.height;
     image.loading = settings.loading === 'eager' ? 'eager' : 'lazy';
     image.decoding = 'async'; image.referrerPolicy = 'no-referrer';
@@ -365,11 +366,11 @@
   /* ---- Card photos: a 16:9 image for headline cards ----
      Context is labeled and never saved as the story's own photo. */
   const TOPICS = [
-    [/\b(oil|crude|opec|gas|lng|energy|power grid|solar|wind|pipeline|refiner)/i, 'Energy', ['#3a1f0c', '#9a5418']],
+    [/\b(oil|crude|opec|gas|lng|energy|power (grid|demand|supply|plant|generation)|electric(?:ity| grid| utility)|nuclear|solar|wind|pipeline|refiner)/i, 'Energy', ['#3a1f0c', '#9a5418']],
     [/\b(ai\b|a\.i\.|artificial intelligence|chips?\b|semiconductor|nvidia|software|tech|apple|microsoft|alphabet|google|amazon|meta|tesla|openai|anthropic|cyber|robot)/i, 'Technology', ['#1b1840', '#4a3d9e']],
     [/\b(fed|ecb|boe|boj|central bank|rates?|bonds?|yields?|treasur|banks?|lending|inflation|currency|dollar|yen|euro)\b/i, 'Finance', ['#12293f', '#2a5a86']],
     [/\b(gdp|economy|economic|jobs|unemployment|tariffs?|trade|exports?|imports?|growth|recession|wages)\b/i, 'Economy', ['#33290f', '#7a6122']],
-    [/\b(election|president|prime minister|minister|senate|congress|parliament|government|policy|court|summit|sanctions?|diplomat)/i, 'Politics', ['#36141d', '#7c2d3e']],
+    [/\b(election|trump|white house|president|prime minister|minister|senate|congress|parliament|government|policy|court|summit|sanctions?|diplomat)/i, 'Politics', ['#36141d', '#7c2d3e']],
     [/\b(war|military|strike|missile|conflict|troops|china|russia|ukraine|iran|israel|india|europe|africa|middle east)\b/i, 'World', ['#0c2a34', '#1f6f86']],
     [/\b(factory|manufactur|autos?|airline|retail|shipping|ports?|steel|mining|pharma|drug)/i, 'Industries', ['#262b30', '#55606b']]
   ];
@@ -423,35 +424,61 @@
   const localPhoto = photo => localPaths.get(photo);
   // Keep each story stable on rerenders, and rotate within the same subject
   // before repeating a photo on the next card.
-  const assigned = new Map(), lastPhoto = new Map();
-  function contextPhoto(item) {
-    const id = item?.url || item?.link || item?.title;
-    if (assigned.has(id)) return assigned.get(id);
-    const topic = TOPIC_SECTION[topicOf(item?.title).label];
-    let key = topic || 'markets';
-    if (key === 'markets' && get(item?.desk || item?.category)) key = item.desk || item.category;
-    if (key === 'politics' && !/\b(US|U\.S\.|Congress|Senate|Washington|Trump|White House)\b/i.test(item?.title)) key = 'world';
-    if (/\b(bitcoin|btc|ethereum|crypto\w*|stablecoins?)\b/i.test(item?.title)) key = 'crypto';
-    else if (/\b(federal reserve|fed|fomc)\b/i.test(item?.title)) key = 'fed';
-    const list = photosFor(key);
-    const index = lastPhoto.has(key) ? (lastPhoto.get(key) + 1) % list.length : hashOf(id) % list.length;
-    if (assigned.size >= 256) assigned.delete(assigned.keys().next().value);
-    assigned.set(id,list[index]);
-    lastPhoto.set(key,index);
-    return list[index];
+  const assigned = new Map(), recentPhotos = [];
+  // Choose from the licensed library by subject. A regional edition is not a subject.
+  const related = {
+    world:['economics','finance','industries','markets'],
+    politics:['politics','economics','finance'], energy:['energy','industries'],
+    crypto:['crypto','technology','markets'], industries:['industries','economics'],
+    technology:['technology','industries'], economics:['economics','finance'],
+    finance:['finance','markets'], markets:['markets','finance'], fed:['fed','finance']
+  };
+  function contextPhoto(item, section, used, board) {
+    const title=item?.title||'', id=item?.url||item?.link||item?.articleId||title;
+    if (!used && assigned.has(id)) return assigned.get(id);
+    const topic=TOPIC_SECTION[topicOf(title).label];
+    const desk=[section,item?.desk,item?.category].find(k=>photosFor(k).length);
+    let key=topic && topic!=='world' && topic!=='markets' ? topic : desk||topic||'markets';
+    if (/\b(bitcoin|btc|ethereum|crypto\w*|stablecoins?)\b/i.test(title)) key='crypto';
+    else if (/\b(federal reserve|fed|fomc)\b/i.test(title)) key='fed';
+    else if (/\b(airlines?|aircraft|airbus|boeing|automakers?|factories|manufacturing)\b/i.test(title)) key='industries';
+    else if (/\b(equities|shares?|stocks?|nasdaq|s&p|dow jones)\b/i.test(title) && key!=='energy') key='markets';
+    if (key==='politics' && !/\b(US|U\.S|Congress|Senate|Washington|Trump|White House)\b/i.test(title)) key='world';
+    const pool=(related[key]||['markets']).flatMap(k=>{
+      const list=photosFor(k), start=hashOf(id)%list.length;
+      return list.slice(start).concat(list.slice(0,start));
+    });
+    if (key==='markets' && item?.edition && !['global','us'].includes(item.edition)) {
+      // Use a neutral trading floor first, then other financial districts.
+      const floor=photosFor('markets').filter(p=>p.subject==='Stock exchange trading floor');
+      pool.splice(0,pool.length,...floor,...photosFor('finance'));
+    }
+    // A cached choice from another list can collide with a neighbor in this one.
+    // Prefer the matching subject before widening to related illustrations.
+    const previous=assigned.get(id);
+    const available=used ? pool.filter(p=>!used.has(p)) : pool;
+    const unused=board ? available.filter(p=>!board.has(p)) : [];
+    const candidates=unused.length ? unused : available.length ? available : pool;
+    if (candidates.includes(previous)) return previous;
+    const primary = used && photosFor(key);
+    const photo=(used && candidates.find(p=>primary.includes(p) && !recentPhotos.includes(p))) ||
+      (used && candidates.find(p=>primary.includes(p))) ||
+      candidates.find(p=>!recentPhotos.includes(p)) ||
+      candidates.reduce((a,b)=>recentPhotos.indexOf(a)>recentPhotos.indexOf(b)?a:b);
+    recentPhotos.unshift(photo);recentPhotos.length=Math.min(8,recentPhotos.length);
+    if (assigned.size>=256) assigned.delete(assigned.keys().next().value);
+    assigned.set(id,photo);
+    return photo;
   }
-  function contextTile(doc, item) {
-    const tile = doc.createElement('span'), photo = contextPhoto(item);
+  function contextTile(doc, item, section) {
+    const tile = doc.createElement('span'), photo = contextPhoto(item, section);
     tile.className = 'fx-cardimg-tile';
     tile.dataset.contextPhoto = localPhoto(photo);
     tile.title = 'Illustrative photo · ' + photo.subject + ' · ' + photo.credit + ' · ' + photo.license;
     tile.setAttribute('role','img');
     tile.setAttribute('aria-label', tile.title);
     scheduleImage(tile, false, () => {
-      const paint = () => { tile.style.backgroundImage = 'url("' + localPhoto(photo) + '")'; };
-      // Give a fast publisher CDN the first chance to fill this frame.
-      if (item?.imageUrl && nearby) setTimeout(() => { if (tile.isConnected) paint(); }, 140);
-      else paint();
+      tile.style.backgroundImage = 'url("' + localPhoto(photo) + '")';
     });
     return tile;
   }
@@ -469,11 +496,11 @@
       + '@media (prefers-reduced-motion:reduce){.fx-cardimg img{animation:none;transition:none}.fx-cardimg-wait::before{animation:none}}';
     doc.head.append(st);
   }
-  function cardImage(item, eager=false) {
+  function cardImage(item, eager=false, section) {
     const doc = root.document; if (!doc || !item) return null;
     cardStyle(doc);
     const fig = doc.createElement('span'); fig.className = 'fx-cardimg fx-cardimg-wait';
-    const tile = contextTile(doc, item);
+    const tile = contextTile(doc, item, section);
     fig.append(tile);
     const settle = img => {
       fig.classList.remove('fx-cardimg-wait');
@@ -509,3 +536,12 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.FYNXNewsroomMedia = api;
 })(typeof window === 'undefined' ? globalThis : window);
+
+// No per-scroll DOM reads. Recalculate the stopping point only when content resizes.
+if (typeof document !== 'undefined' && typeof ResizeObserver === 'function') {
+  const rail = document.querySelector('.newsroom-rail, .your-news-rail');
+  if (rail) new ResizeObserver(([entry]) => {
+    const height = Math.ceil(entry.borderBoxSize?.[0]?.blockSize || rail.offsetHeight);
+    rail.style.setProperty('--rail-height', height+'px');
+  }).observe(rail);
+}

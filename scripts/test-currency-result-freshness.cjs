@@ -233,3 +233,40 @@ test('announces a concise conversion without repeating table, provider or downlo
     el('clearBtn').click();assert.equal(live.textContent,'Conversion cleared.');
   } finally {dom.window.close();}
 });
+
+
+test('a delayed number-field change after Enter preserves the evaluated conversion', () => {
+  for (const id of ['amount', 'customRate', 'referenceRate']) {
+    const {dom, el, change} = setup();
+    try {
+      change('amount', '100');
+      change('customRate', '0.92');
+      change('referenceRate', '0.95');
+      el(id).dispatchEvent(new dom.window.KeyboardEvent('keydown', {key:'Enter', bubbles:true}));
+      const result = el('resultArea').innerHTML;
+      const status = el('conversionStatus').textContent;
+      assert.match(status, /100\.00 USD equals 92\.00 EUR/);
+      change(id, el(id).value, 'change');
+      assert.equal(el('resultArea').innerHTML, result, id);
+      assert.equal(el('conversionStatus').textContent, status, id);
+      change(id, id === 'amount' ? '200' : '0.85', 'change');
+      assert.equal(el('resultArea').className, 'result-placeholder', id);
+      assert.match(el('conversionStatus').textContent, /Inputs changed/, id);
+    } finally { dom.window.close(); }
+  }
+});
+
+test('a delayed unchanged event preserves a current validation error', () => {
+  const {dom, el, change} = setup();
+  try {
+    change('amount', '0');
+    change('customRate', '0.92');
+    el('amount').dispatchEvent(new dom.window.KeyboardEvent('keydown', {key:'Enter', bubbles:true}));
+    const status = el('conversionStatus').textContent;
+    assert.match(status, /Error:/);
+    change('amount', '0', 'change');
+    assert.equal(el('conversionStatus').textContent, status);
+    change('amount', '100', 'input');
+    assert.match(el('conversionStatus').textContent, /Inputs changed/);
+  } finally { dom.window.close(); }
+});

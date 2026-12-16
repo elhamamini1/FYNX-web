@@ -15,7 +15,7 @@ Qualitative intent is mapped to the real product. Provider estimates are US-Engl
 | Finance World | / | financial market research platform | information | Unavailable | Unavailable | Unavailable | Unavailable |
 | FYNX Mobile | https://site.fynxfinanceworld.com/ | trading journal and risk calculator app | iOS | forex risk calculator app | 10 | Unavailable | 0 |
 | FYNX Funded | https://www.fynxfunded.com/ | simulated trading evaluation platform | Purchases paused | Unavailable | Unavailable | Unavailable | Unavailable |
-| FYNX Wallet | https://ea-la.github.io/FYNX-Wallet/ | crypto wallet waitlist | Waitlist | crypto wallet waitlist | 10 | Unavailable | Unavailable |
+| FYNX Finance World Wallet | https://www.fynxfinanceworld.com/wallet/ | crypto wallet waitlist | Waitlist | crypto wallet waitlist | 10 | Unavailable | Unavailable |
 | Fynx Money | https://ea-la.github.io/fynx-finance-world/ | money management for traders | Early-access waitlist | money management for traders | 30 | 0 | 0.57 |
 | FYNX Pro | /pro | advanced trading analytics tools | paid | portfolio stress testing tools | 10 | Unavailable | 0 |
 | My accounts | /tools/trading-account-analytics | trading account analytics and statement import | developer-preview | Unavailable | Unavailable | Unavailable | Unavailable |

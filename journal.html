@@ -599,14 +599,14 @@
 <script src="/assets/js/news-reader-links.js?v=20261206-clean-urls-1" defer></script>
 <script src="/assets/js/newsroom-editions.js?v=20261206-clean-urls-1" defer></script>
 <script src="/assets/js/news-preferences.js?v=20261210-account-home-trader-1" defer></script>
-<script src="/assets/js/newsroom-media.js?v=20261211-polish-1" defer></script>
+<script src="/assets/js/newsroom-media.js?v=20261215-review-1" defer></script>
 <link rel="stylesheet" href="/assets/css/terminal-header.css?v=20261211-reader-1">
 <script src="/assets/js/market-intelligence-data.js?v=20261211-polish-1" defer></script>
 <script src="/assets/js/terminal-market-data.js?v=20261211-polish-1" defer></script>
 <script src="/assets/js/terminal-header.js?v=20261211-reader-1" defer></script>
 <script src="/assets/js/terminal-market-ui.js?v=20261211-polish-1" defer></script>
-<link rel="stylesheet" href="/assets/css/terminal-pages.css?v=20261211-polish-1">
-<script src="/assets/js/terminal-pages.js?v=20261211-polish-1" defer></script>
+<link rel="stylesheet" href="/assets/css/terminal-pages.css?v=20261215-review-1">
+<script src="/assets/js/terminal-pages.js?v=20261215-review-1" defer></script>
 <!-- terminal-design:end -->
 <!-- company-products:assets:start --><link rel="stylesheet" href="/assets/css/company-products.css?v=20261127-visuals-1"><script src="/assets/js/company-products-data.js?v=20261210-product-seo-1" defer></script><script src="/assets/js/company-products.js?v=20261206-clean-urls-1" defer></script><!-- company-products:assets:end -->
 <link rel="stylesheet" href="/assets/css/fynx-toolkit.css?v=20261120-toolkit-1">
@@ -641,6 +641,7 @@
 <meta name="twitter:image" content="https://www.fynxfinanceworld.com/assets/social/fynx-journal.png">
 <meta name="twitter:image:alt" content="FYNX Finance World — Trading Journal">
 <!-- site-metadata:end -->
+<link rel="stylesheet" href="/assets/css/journal-review.css?v=20261215-review-1">
 </head>
 
 <body data-protected-page="false" data-fynx-layout="workspace" data-fynx-section="FINANCE WORLD" data-fynx-terminal>
@@ -733,8 +734,8 @@
             </div>
 
             <div class="jt-right">
-              <div class="pill" title="Filter recorded trades">
-                <span style="opacity:.85;">🗓</span>
+              <div class="journal-period">
+                <label for="journalRange">Date range</label>
                 <select id="journalRange" aria-label="Date range"><option value="all">All time</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last year</option></select>
               </div>
               <div class="pill"><a href="profile">Account settings →</a></div>
@@ -870,68 +871,49 @@
               </section>
 
               <!-- ENTRY -->
-              <section class="view" id="view-entry">
-                <div class="card">
-                  <div class="hd">
-                    <div>
-                      <b>New Trade Entry</b>
-                      <small>Log the trade the same day. Keep it clean.</small>
-                    </div>
-                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                      <button class="btn ghost" id="resetFormBtn" type="button">Reset</button>
-                      <button class="btn" id="saveTradeBtn" type="button">Save Trade</button>
-                    </div>
+              <section class="view" id="view-entry" aria-labelledby="tradeEntryTitle">
+                <div class="entry-form">
+                  <div class="entry-heading">
+                    <div><h2 id="tradeEntryTitle">New trade entry</h2><p>Record a closed trade using the values on your statement.</p></div>
+                    <button class="btn ghost" id="resetFormBtn" type="button">Reset</button>
                   </div>
-                  <div class="bd">
-                    <div class="grid" style="grid-template-columns: repeat(12, minmax(0,1fr)); gap:14px;">
-                      <div style="grid-column: span 6;">
-                        <label>Symbol</label>
-                        <input id="fSymbol" aria-label="Trade symbol" type="text" placeholder="EURUSD / XAUUSD / BTCUSD" />
-                      </div>
-                      <div style="grid-column: span 6;">
-                        <label>Date</label>
-                        <input id="fDate" aria-label="Trade date" type="date" />
-                      </div>
-                      <div style="grid-column: span 4;">
-                        <label>Entry</label>
-                        <input id="fEntry" aria-label="Entry price" type="number" step="0.00001" placeholder="0.00000" />
-                      </div>
-                      <div style="grid-column: span 4;">
-                        <label>Stop Loss</label>
-                        <input id="fSL" aria-label="Stop loss" type="number" step="0.00001" placeholder="0.00000" />
-                      </div>
-                      <div style="grid-column: span 4;">
-                        <label>Take Profit</label>
-                        <input id="fTP" aria-label="Take profit" type="number" step="0.00001" placeholder="0.00000" />
-                      </div>
-                      <div style="grid-column: span 12;">
-                        <label for="fRealizedPL">Realized P/L (account currency)</label>
-                        <input id="fRealizedPL" type="number" step="0.01" placeholder="Enter the actual closed-trade result" />
-                        <label for="fCurrency">Account currency (optional)</label>
-                        <input id="fCurrency" type="text" placeholder="e.g. USD, EUR or JPY" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-describedby="fCurrencyHelp" />
-                        <small id="fCurrencyHelp">Use the currency shown on your closed-trade statement. Leave it blank if unknown.</small>
-                        <label for="fFees">Fees and commissions (optional)</label>
-                        <input id="fFees" type="number" step="0.01" min="0" placeholder="0.00" aria-describedby="fCostHelp" />
-                        <label for="fSwap">Swap or financing (optional)</label>
-                        <input id="fSwap" type="number" step="0.01" placeholder="Negative if you were charged" aria-describedby="fCostHelp" />
-                        <small id="fCostHelp">From your broker statement, in the account currency. Home shows where your trading costs go.</small>
-                        <label for="fSession">Session</label>
-                        <select id="fSession"><option>London</option><option>New York</option><option>Asia</option><option>Other</option></select>
-                        <label>Notes</label>
-                        <textarea id="fNotes" aria-label="Trade notes" placeholder="Plan, execution, mistakes, next improvement..."></textarea>
-                      </div>
-
-                      <div style="grid-column: span 12; display:flex; gap:10px; flex-wrap:wrap;">
-                        <span class="badge" id="qRR">R:R —</span>
-                        <span class="badge" id="qRisk">Risk —</span>
-                        <span class="badge" id="qReward">Reward —</span>
-                      </div>
-
-                      <div class="note" id="loginNote" style="grid-column: span 12; display:none;">
-                        You’re browsing as a guest. <a href="auth/login?returnTo=%2Fjournal.html">Sign in to save trades across devices</a>, or continue exploring for free.
-                      </div>
+                  <fieldset><legend>Trade details</legend>
+                    <div class="entry-fields">
+                      <div><label for="fSymbol">Symbol</label><input required id="fSymbol" aria-label="Trade symbol" type="text" placeholder="e.g. EURUSD" /></div>
+                      <div><label for="fDate">Trade date</label><input required id="fDate" aria-label="Trade date" type="date" /></div>
+                      <div><label for="fSession">Session</label><select id="fSession"><option>London</option><option>New York</option><option>Asia</option><option>Other</option></select></div>
                     </div>
+                  </fieldset>
+                  <fieldset><legend>Prices</legend>
+                    <div class="entry-fields">
+                      <div><label for="fEntry">Entry</label><input required id="fEntry" aria-label="Entry price" type="number" inputmode="decimal" step="0.00001" placeholder="0.00000" /></div>
+                      <div><label for="fSL">Stop loss</label><input required id="fSL" aria-label="Stop loss" type="number" inputmode="decimal" step="0.00001" placeholder="0.00000" /></div>
+                      <div><label for="fTP">Take profit</label><input required id="fTP" aria-label="Take profit" type="number" inputmode="decimal" step="0.00001" placeholder="0.00000" /></div>
+                    </div>
+                    <div class="entry-stats" aria-label="Price distances and reward to risk">
+                      <span id="qRisk">Risk —</span><span id="qReward">Reward —</span><span id="qRR">R:R —</span>
+                    </div>
+                  </fieldset>
+                  <fieldset><legend>Closed result</legend>
+                    <div class="entry-fields entry-result">
+                      <div><label for="fRealizedPL">Realized P/L</label><input required id="fRealizedPL" type="number" inputmode="decimal" step="0.01" placeholder="Profit or loss, including sign" /></div>
+                      <div><label for="fCurrency">Account currency (optional)</label><input id="fCurrency" type="text" placeholder="e.g. USD, EUR or JPY" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-describedby="fCurrencyHelp" /></div>
+                    </div>
+                    <small id="fCurrencyHelp">Enter the currency code on your statement to include this trade in coaching and combined results.</small>
+                  </fieldset>
+                  <details class="entry-extra">
+                    <summary>Fees, financing and notes <small>Optional</small></summary>
+                    <div class="entry-fields entry-result">
+                      <div><label for="fFees">Fees and commissions</label><input id="fFees" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" aria-describedby="fCostHelp" /></div>
+                      <div><label for="fSwap">Swap or financing</label><input id="fSwap" type="number" inputmode="decimal" step="0.01" placeholder="Negative if you were charged" aria-describedby="fCostHelp" /></div>
+                    </div>
+                    <small id="fCostHelp">Use the account currency. Enter fees as a positive amount and financing charges as negative.</small>
+                    <div><label for="fNotes">Notes</label><textarea id="fNotes" aria-label="Trade notes" placeholder="Plan, execution, mistakes, next improvement..."></textarea></div>
+                  </details>
+                  <div class="note" id="loginNote" style="display:none">
+                    You’re browsing as a guest. <a href="auth/login?returnTo=%2Fjournal.html">Sign in to save trades across devices</a>, or continue exploring for free.
                   </div>
+                  <div class="entry-footer"><button class="btn" id="saveTradeBtn" type="button">Save Trade</button></div>
                 </div>
               </section>
 
@@ -1008,7 +990,7 @@
               <section class="view" id="view-mt5"><div id="mt5Box" class="mt5-box"></div></section>
 
               <!-- TRADING COACH -->
-              <section class="view" id="view-coach"><div id="coachBox" class="coach-box"></div></section>
+              <section class="view" id="view-coach"><header class="coach-heading"><h2>Trading Coach</h2><p>Review your results by session, symbol and trading habits for the selected dates.</p></header><div id="coachBox" class="coach-box"></div></section>
 
             </div>
           </div>
@@ -1112,7 +1094,12 @@
     };
 
     function setActiveView(key){
-      jBtns.forEach(b => b.classList.toggle("active", b.dataset.view === key));
+      if (!Object.hasOwn(views,key)) return;
+      jBtns.forEach(b => {
+        b.classList.toggle("active", b.dataset.view === key);
+        if(b.dataset.view===key) b.setAttribute("aria-current","page");
+        else b.removeAttribute("aria-current");
+      });
       Object.entries(views).forEach(([k, el]) => el.classList.toggle("active", k === key));
       if (key === "dash") refreshDashboard();
       if (key === "analytics") refreshAnalytics();
@@ -1142,6 +1129,7 @@
         return done;
       }
     };
+    jBtns.find(b=>b.classList.contains('active'))?.setAttribute('aria-current','page');
     jBtns.forEach(btn => btn.addEventListener("click", () => setActiveView(btn.dataset.view)));
     document.getElementById("quickAddBtn").addEventListener("click", () => setActiveView("entry"));
 
@@ -1502,10 +1490,11 @@
       }
       const risk = Math.abs(e - sl);
       const reward = Math.abs(tp - e);
-      const rr = risk > 0 ? (reward / risk) : 0;
-      qRisk.textContent = `Risk ${risk.toFixed(2)}`;
-      qReward.textContent = `Reward ${reward.toFixed(2)}`;
-      qRR.textContent = `R:R ${rr.toFixed(2)}`;
+      const rr = risk > 0 ? (reward / risk) : null;
+      const distance = v => v.toLocaleString(undefined,{maximumFractionDigits:8});
+      qRisk.textContent = `Risk ${distance(risk)}`;
+      qReward.textContent = `Reward ${distance(reward)}`;
+      qRR.textContent = `R:R ${rr===null?"—":rr.toFixed(2)}`;
     }
     [fEntry,fSL,fTP].forEach(el => el.addEventListener("input", calcStats));
 
@@ -1513,6 +1502,8 @@
       document.getElementById("fSymbol").value = "";
       const today = new Date();
       document.getElementById("fDate").value = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0,10);
+      document.getElementById("fSession").selectedIndex=0;
+      document.querySelector(".entry-extra").open=false;
       fEntry.value = "";
       fSL.value = "";
       fTP.value = "";
@@ -1693,6 +1684,7 @@
 
     // Account results come only from this user's saved journal.
     onAuthStateChanged(auth, (user) => {
+      if (currentUid && currentUid!==user?.uid) clearForm();
       journalEpoch++;
       if (unsubTrades) { unsubTrades(); unsubTrades = null; }
       state.trades = [];
@@ -1702,6 +1694,7 @@
       currentUid = user?.uid || null;
       refreshDashboard(); refreshAnalytics(); refreshReplay(); refreshStreaks(); refreshCalendar();
       updateCharts();
+      if (views.coach.classList.contains("active")) refreshCoach();
       if(!user){
         renderWelcome();
         modeText.textContent = "Sign in to load your saved journal.";
@@ -1722,7 +1715,7 @@
 
 <link rel="stylesheet" href="/assets/css/journal-mt5.css?v=20261113-site-qa-86">
 <script src="/assets/js/journal-mt5.js?v=20261206-clean-urls-1" defer></script>
-<script src="/assets/js/journal-coach.js?v=20261113-site-qa-86" defer></script>
+<script src="/assets/js/journal-coach.js?v=20261215-review-1" defer></script>
 <script type="module" src="/assets/js/account-sync.js?v=20261210-sync-quota-1"></script>
 <script src="/assets/js/guest-gate.js?v=20261206-clean-urls-1" data-mode="required" data-tool="journal" defer></script>
 </body>

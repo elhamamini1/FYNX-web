@@ -165,3 +165,56 @@ test('Terminal Market Memory matches actual markets and discloses proxies and mi
     else assert.equal(appended.length,2,String(symbol));
   }
 });
+
+test('Terminal Market Memory hides previous figures when another market has no usable history', async () => {
+  const { JSDOM } = require('jsdom');
+  const fs = require('node:fs'), path = require('node:path');
+  const barsFor = n => bars(Array.from({length: n}, (_, i) => 100 + i));
+  const tick = () => new Promise(resolve => setImmediate(resolve));
+
+  for (const variant of ['terminal', 'site']) {
+    const w = new JSDOM('<!doctype html><main></main>', {
+      url: 'https://fixture.invalid/', runScripts: 'outside-only'
+    }).window;
+    try {
+      const root = w.document.querySelector('main');
+      let sendBitcoin;
+      w.fetch = async url => {
+        const reply = body => ({ok: true, json: async () => body});
+        if (url.endsWith('events.json')) return reply({fomc: {events: [{date: '2024-02-10', decision: 'hold'}]}});
+        if (url.endsWith('XAUUSD-D1.json')) return reply({bars: barsFor(110)});
+        if (url.endsWith('BTCUSD-D1.json')) return new Promise(resolve => {
+          sendBitcoin = () => resolve(reply({bars: barsFor(2)}));
+        });
+        if (url.endsWith('EURUSD-D1.json')) return reply({bars: barsFor(130)});
+        throw Error('Unexpected fixture URL: ' + url);
+      };
+      for (const f of ['market-memory-core.js', 'market-memory-ui.js']) {
+        w.eval(fs.readFileSync(path.join(__dirname, '../assets/js', f), 'utf8'));
+      }
+      w.FynxMarketMemoryUI.mount(root, {variant, market: 'XAUUSD'});
+      await tick();
+      const query = key => root.querySelector('[data-mm-' + key + ']');
+      const body = query('body'), status = query('status'), market = query('market'), range = query('range');
+      const select = value => {
+        market.value = value;
+        market.dispatchEvent(new w.Event('change'));
+      };
+      assert.equal(body.hidden, false);
+      assert.match(range.textContent, /Gold/);
+      select('BTCUSD');
+      assert.match(status.textContent, /Loading Bitcoin/);
+      assert.equal(body.hidden, variant === 'terminal', variant + ' loading');
+      sendBitcoin();
+      await tick();
+      assert.match(status.textContent, /Not enough price history/);
+      assert.equal(body.hidden, variant === 'terminal', variant + ' unavailable');
+      select('EURUSD');
+      await tick();
+      assert.equal(body.hidden, false);
+      assert.match(range.textContent, /EUR[/]USD/);
+    } finally {
+      w.close();
+    }
+  }
+});

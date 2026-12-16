@@ -43,21 +43,18 @@ async function boot(){
       const payload=await M.open(full?'terminal':'markets',await response.json(),state.uid);
       if(job!==revision||auth.currentUser?.uid!==state.uid)return;
       started=true;
+      const bundle=JSON.parse(payload);
+      document.body.insertAdjacentHTML('beforeend',bundle.shell);
+      document.body.classList.toggle('fx-plus',!full);
+      reveal();
+      // Classic plugins register in order and the application consumes them last.
+      for(const code of bundle.code){
+        const script=document.createElement('script');script.textContent=code;document.body.append(script);script.remove();
+      }
       if(full){
-        const bundle=JSON.parse(payload);
-        document.body.insertAdjacentHTML('beforeend',bundle.shell);
-        reveal();
-        // Classic plugins register in order and the application consumes them last.
-        for(const code of bundle.code){
-          const script=document.createElement('script');script.textContent=code;document.body.append(script);script.remove();
-        }
         import('/assets/js/terminal/notify-bridge.js?v=20261210-account-home-trader-1').catch(()=>{});
         import('/assets/js/terminal/journal.js?v=20261210-trader-1').catch(()=>{});
-      }else{
-        const script=document.createElement('script');script.textContent=payload;document.body.append(script);script.remove();
-        window.FynxMarketsDesk(state.uid);
-      }
-      reveal();
+      }else window.FynxMarketsDesk(state.uid);
     }catch{if(job===revision)locked(state,true);}
   }
   P.onChange(update);
@@ -72,64 +69,11 @@ async function boot(){
 if(document.readyState==='loading'||!window.FynxMembership)document.addEventListener('DOMContentLoaded',boot,{once:true});
 else boot();
 
-// Render a read-only market snapshot. The chart and performance bars use different
-// intervals, each identified in its own heading.
-async function showPreview(host){
-  const make=(tag,content,cls)=>{
-    const n=document.createElement(tag);n.textContent=content||'';if(cls)n.className=cls;return n;
-  };
-  const svg=(name,attrs)=>{
-    const n=document.createElementNS('http://www.w3.org/2000/svg',name);
-    for(const [key,value] of Object.entries(attrs))n.setAttribute(key,value);
-    return n;
-  };
-  const price=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:n<2?5:2});
-  const percent=n=>(n>0?'+':'')+n.toFixed(2)+'%';
-  const change=(values,i)=>(values.at(-1)/values.at(-1-i)-1)*100;
-  const tone=n=>n<0?'ftg-down':'ftg-up';
-  const caption=make('div','Historical preview','ftg-caption');
-  host.replaceChildren(caption);
-  try{
-    const response=await fetch('/assets/data/terminal-preview.json',{credentials:'omit'});
-    if(!response.ok)throw Error();
-    const series=await response.json(),lead=series[0];
-    const board=make('div',null,'ftg-board');
-    const list=make('div',null,'ftg-list'),chart=make('div',null,'ftg-chart'),moves=make('div',null,'ftg-list ftg-moves');
-    const title=make('div',null,'ftg-chart-title');
-    title.append(make('b','BTC / USD'),make('span','1D'),make('strong','$'+price(lead.closes.at(-1))),make('span',percent(change(lead.closes,1)),tone(change(lead.closes,1))));
-    const graph=svg('svg',{viewBox:'0 0 900 184',preserveAspectRatio:'none','aria-hidden':true});
-    const low=Math.min(...lead.candles.map(r=>r[2])),high=Math.max(...lead.candles.map(r=>r[1]));
-    const y=n=>174-164*(n-low)/(high-low||1);
-    lead.candles.forEach(([o,h,l,c],i)=>{
-      const x=(i+.5)*900/lead.candles.length;
-      const group=svg('g',{class:tone(c-o)});
-      group.append(svg('path',{d:'M'+x+' '+y(h)+'V'+y(l),stroke:'currentColor','stroke-width':1.4}),
-        svg('rect',{x:x-3,y:Math.min(y(o),y(c)),width:6,height:Math.max(1.5,Math.abs(y(o)-y(c))),fill:'currentColor'}));
-      graph.append(group);
-    });
-    chart.append(title,graph);
-    list.append(make('b','Watchlist  /  1 day'));moves.append(make('b','Performance  /  20 sessions'));
-    const scale=Math.max(1,...series.map(s=>Math.abs(change(s.closes,20))));
-    for(const {symbol,closes,date} of series){
-      const row=make('div'),day=change(closes,1),swing=change(closes,20);
-      row.title=date;
-      row.append(make('b',symbol),make('span',price(closes.at(-1))),make('span',percent(day),tone(day)));
-      list.append(row);
-      const perf=make('div'),bar=make('i',null,tone(swing));
-      bar.style.setProperty('--extent',Math.abs(swing)*50/scale+'%');
-      perf.title=date;
-      perf.append(make('b',symbol),bar,make('span',percent(swing),tone(swing)));
-      moves.append(perf);
-    }
-    board.append(list,chart,moves);
-    const dates=[...new Set(series.map(s=>s.date))].sort();
-    const stamp=make('span',dates.join(' – '));
-    stamp.title='Historical data · '+[...new Set(series.map(s=>s.source))].join(' · ');
-    stamp.setAttribute('aria-label',stamp.textContent+' · '+stamp.title);
-    caption.append(stamp);
-    host.append(board);
-  }catch{
-    caption.textContent='Professional  /  Strategy testing preview';
-    host.classList.add('ftg-fallback');
-  }
+// Only a dated screenshot is public. Never request the protected desk for a preview.
+function showPreview(host){
+  const image='/assets/img/previews/terminal-commodities-1214.png';
+  host.innerHTML='<div class="ftg-caption">Professional · Commodities <span>14 Dec 2026</span></div>'+
+    '<a href="'+image+'" target="_blank" rel="noopener" aria-label="Open the full Terminal screenshot in a new tab">'+
+      '<img width="3420" height="1850" alt="FYNX Commodities desk with crude oil chart, futures heat map and market news" src="'+image+'">'+
+      '<span>Full screenshot ↗</span></a>';
 }

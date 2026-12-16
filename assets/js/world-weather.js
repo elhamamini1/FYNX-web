@@ -37,6 +37,8 @@
   const label=c=>[c[0],c[2]==='US'?c[3]:'',c[2]].filter(Boolean).join(', ');
   const temp=n=>Number.isFinite(n)?Math.round(unit==='F'?n*1.8+32:n)+'°'+unit:'—';
   const value=(n,s)=>Number.isFinite(n)?Math.round(n)+s:'—';
+  const validPercent=n=>Number.isFinite(n)&&n>=0&&n<=100;
+  const percent=n=>validPercent(n)?value(n,'%'):'—';
   const icon=s=>/thunder/.test(s)?'⛈️':/snow|sleet/.test(s)?'❄️':/rain/.test(s)?'🌧️':/fog/.test(s)?'🌫️':/partlycloudy|fair/.test(s)?'⛅':/cloud/.test(s)?'☁️':/night/.test(s)?'🌙':/clear/.test(s)?'☀️':'';
   const validHour=h=>h&&typeof h.time==='string'&&Number.isFinite(Date.parse(h.time))&&Number.isFinite(h.temp);
   const current=f=>{
@@ -47,7 +49,7 @@
   const windReading=n=>Number.isFinite(n)&&n>=0?value(n*3.6,' km/h'):'—';
   const localDate=(d,z)=>new Intl.DateTimeFormat('sv-SE',{timeZone:z,day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date(d));
   function time(d,options={hour:'numeric',minute:'2-digit'}){
-    return d?new Date(d).toLocaleString([],{timeZone:city[6],...options}):'—';
+    return typeof d==='string'&&Number.isFinite(Date.parse(d))?new Date(d).toLocaleString([],{timeZone:city[6],...options}):'—';
   }
   function persist(){
     try{localStorage.setItem(key,JSON.stringify({favorites,unit}));}catch{note.textContent='Storage unavailable. Changes last for this visit.';}
@@ -91,11 +93,16 @@
   }
   search.oninput=suggest;
   box.onkeydown=e=>{
-    if(e.key==='Escape')list.hidden=true;
+    if(e.key==='Escape'&&!list.hidden){
+      e.preventDefault();
+      if(list.contains(e.target))search.focus();
+      list.hidden=true;
+      return;
+    }
     if(e.key==='Enter'&&e.target===search&&!list.hidden)list.querySelector('button')?.click();
     if(e.key==='ArrowDown'){e.preventDefault();(e.target.nextElementSibling?.matches('button')?e.target.nextElementSibling:list.querySelector('button'))?.focus();}
   };
-  box.onfocusout=e=>{if(!box.contains(e.relatedTarget)&&e.relatedTarget)list.hidden=true;};
+  box.addEventListener('focusout',e=>{if(!box.contains(e.relatedTarget)&&e.relatedTarget)list.hidden=true;});
   const projection=button('Map',()=>{
     globe=!globe;
     projection.textContent=globe?'Map':'Globe';
@@ -124,7 +131,7 @@
     info.replaceChildren(node('p','Current forecast · '+local,'newsroom-kicker'),node('h2',label(city)),
       node('div',icon(now.icon)+' '+temp(now.temp),'wx-temp'));
     const facts=node('dl');
-    for (const [name,reading] of [['Wind',windReading(now.wind)],['Humidity',value(now.humidity,'%')],['Precipitation',value(now.rain,'%')],['Sunrise',time(sun?.sunrise?.time)],['Sunset',time(sun?.sunset?.time)]]){
+    for (const [name,reading] of [['Wind',windReading(now.wind)],['Humidity',percent(now.humidity)],['Precipitation',percent(now.rain)],['Sunrise',time(sun?.sunrise?.time)],['Sunset',time(sun?.sunset?.time)]]){
       facts.append(node('dt',name),node('dd',reading));
     }
     info.append(facts,node('p','Updated '+time(forecast.updated,{dateStyle:'medium',timeStyle:'short'}),'world-note'));
@@ -137,18 +144,18 @@
       days.get(date).push(h);
       if(h.time<now.time||hourly.children.length>=24)continue;
       const cell=node('div');
-      cell.append(node('small',time(h.time)),node('span',icon(h.icon)),node('b',temp(h.temp)),node('small',value(h.rain,'%')));
+      cell.append(node('small',time(h.time)),node('span',icon(h.icon)),node('b',temp(h.temp)),node('small',percent(h.rain)));
       hourly.append(cell);
     }
     const more=button('Extended forecast',()=>{daily.classList.toggle('extended');more.textContent=daily.classList.contains('extended')?'Seven days':'Extended forecast';});
     for(const hours of days.values()){
-      const row=node('div'),mid=hours[Math.floor(hours.length/2)],temps=hours.map(h=>h.temp),rain=hours.map(h=>h.rain).filter(Number.isFinite);
+      const row=node('div'),mid=hours[Math.floor(hours.length/2)],temps=hours.map(h=>h.temp),rain=hours.map(h=>h.rain).filter(validPercent);
       row.append(node('strong',time(mid.time,{weekday:'short',day:'numeric',month:'short'})),node('span',icon(mid.icon)),
-        node('b',temp(Math.min(...temps))+' / '+temp(Math.max(...temps))),node('span',rain.length?value(Math.max(...rain),'%'):'—'));
+        node('b',temp(Math.min(...temps))+' / '+temp(Math.max(...temps))),node('span',rain.length?percent(Math.max(...rain)):'—'));
       daily.append(row);
     }
     more.hidden=days.size<=7;
-    outlook.replaceChildren(node('h2','Hourly forecast'),hourly,node('h2','Daily forecast'),node('p','Low / high across available hours and highest forecast precipitation probability. A dash means the provider supplied no value.','world-note'),daily,more);
+    outlook.replaceChildren(node('h2','Hourly forecast'),hourly,node('h2','Daily forecast'),node('p','Low / high across available hours and highest forecast precipitation probability. A dash means the provider supplied no usable value (missing or invalid).','world-note'),daily,more);
   }
   async function choose(c,force=false){
     const run=++ticket;
@@ -193,7 +200,7 @@
       const h=current(data);
       b.hidden=!h;
       if(!h)continue;
-      const reading=layer==='temp'?temp(h.temp):layer==='wind'?windReading(h.wind):value(h.rain,'%');
+      const reading=layer==='temp'?temp(h.temp):layer==='wind'?windReading(h.wind):percent(h.rain);
       b.textContent=icon(h.icon)+' '+c[0]+' '+reading;
     }
     if(map)separatePins();
@@ -275,10 +282,10 @@
     cities=valid.map(c=>[...c,[clean(label(c)),clean(c[1])]]);
     cityIndexState=valid.length===rows.length?'ready':'partial';
     if(cityIndexState==='partial')note.textContent='Some city records are unavailable. Search includes the remaining locations.';
-    if(search.value)suggest();
+    if(search.value&&!list.hidden)suggest();
   }).catch(()=>{
     cities=[];cityIndexState='unavailable';
     note.textContent='City index unavailable. You can still use saved locations.';
-    if(search.value)suggest();
+    if(search.value&&!list.hidden)suggest();
   }).then(()=>bootMap());
 })();

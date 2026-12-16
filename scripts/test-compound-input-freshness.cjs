@@ -428,3 +428,23 @@ test('an empty projection remains flat in every yearly row and the CSV', () => {
   fire('downloadCompoundCsv', 'click');
   assert.deepEqual(downloads[0].csv.trim().split('\r\n').slice(1).map(row => row.split(',').at(-1)), ['Flat', 'Flat', 'Flat']);
 });
+
+test('growth milestone uses the first qualifying yearly row, and clears when inputs change', () => {
+  const {el, fire} = boot();
+  for (const [id, value] of Object.entries({startingBalance:'11000', monthlyDeposit:'100', annualRate:'10', years:'2', compoundFrequency:'1'})) {
+    el(id).value = value;
+  }
+  fire('calculateBtn', 'click');
+  assert.equal(el('interestMilestone').hidden, false);
+  assert.match(el('interestMilestoneResult').textContent, /^Year 2: .* exceeds \$1,200\.00 in new deposits/);
+  el('years').value = '1';
+  fire('years', 'input');
+  assert.equal(el('interestMilestone').hidden, true);
+  assert.equal(el('interestMilestoneResult').textContent, '');
+  fire('calculateBtn', 'click');
+  assert.match(el('interestMilestoneResult').textContent, /does not exceed new deposits/);
+  el('monthlyDeposit').value = '0';
+  fire('calculateBtn', 'click');
+  assert.equal(el('interestMilestone').hidden, true);
+  assert.equal(el('interestMilestoneResult').textContent, '');
+});

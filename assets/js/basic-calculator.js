@@ -217,8 +217,11 @@
       if (key === 'C') { expression = ''; completed = false; }
       else if (key === '⌫') { expression = expression.slice(0, -1); completed = false; }
       else if (key === '=') {
+        // A displayed result may use an exponent outside the input parser's range.
+        // Repeated Equals has no new expression to evaluate.
+        if (completed) { updateCopyState(); return; }
         try {
-          const source = completed ? '' : expression;
+          const source = expression;
           expression = evaluateExact(expression || '0'); completed = true;
           recordCalculation(source, expression);
         }

@@ -472,6 +472,28 @@
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8416444551809049"
      crossorigin="anonymous"></script>
 <!-- FYNX ADSENSE VERIFICATION END -->
+<style>
+    .bar .controls { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); align-items:start; gap:14px; }
+    .bar .controls .group,.bar .controls .views { min-width:0; width:100%; margin:0 }
+    .bar .controls .group > label { display:block; margin:0 0 6px; font-size:13px; font-weight:650 }
+    .bar .controls :is(select,button) { min-height:44px; padding:9px 11px; font-size:14px; border-radius:7px; white-space:normal; line-height:1.35; max-width:100%; }
+    .bar .controls select { height:46px; width:100%; min-width:0; font-size:16px; text-overflow:ellipsis }
+    .bar .controls option { color:CanvasText; background:Canvas }
+    .bar .controls .group:has(.holiday-filter-actions), .bar .controls .group:has(#holidayExportLabel) { grid-column:span 2 }
+    .bar .controls .views { grid-column:1/-1 }
+    .bar .controls .views .group { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+    .bar .controls button[aria-pressed=true] { background:#16513f; color:white; border-color:#16513f; box-shadow:inset 0 -3px #55c59b }
+    .bar .controls :focus-visible { outline:2px solid currentColor; outline-offset:3px }
+    @media(max-width:780px){
+      .bar .controls { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+      .bar .controls :is(.holiday-filter-actions,[role=group]) { display:flex; width:100%; flex-wrap:wrap; gap:6px!important }
+      .bar .controls button { flex:1 1 auto; font-size:13px }
+    }
+    @media(max-width:420px){
+      .bar .controls { grid-template-columns:minmax(0,1fr) }
+      .bar .controls .group:has(.holiday-filter-actions), .bar .controls .group:has(#holidayExportLabel) { grid-column:1 }
+    }
+  </style>
 </head>
 <body data-fynx-layout="standalone" data-fynx-section="TOOLS" data-fynx-terminal>
 <!-- company-products:launch:start --><div id="fynx-products-launch" class="fp-launch"><a class="fp-trigger" data-company-products-open href="/products" aria-label="FYNX: Company & Products"><span class="fp-trigger-full">FYNX Products</span><span class="fp-trigger-short">Products</span><span aria-hidden="true">⌄</span></a></div><!-- company-products:launch:end -->
@@ -568,6 +590,7 @@
           <label>Filter</label>
           <div class="holiday-filter-actions">
             <button id="impactBtn" type="button" aria-pressed="false">High Impact Only</button>
+            <button id="upcomingHolidayBtn" type="button" aria-pressed="false" aria-describedby="upcomingHolidayNote">Upcoming only</button>
             <button id="clearHolidayFilters" type="button" aria-disabled="true" title="Keep the selected year and view">Clear market filters</button>
           </div>
         </div>
@@ -599,6 +622,7 @@
         <span class="dotSep">•</span>
         <span>Dates use the exchange calendar; closing times use the named exchange timezone.</span>
       </div>
+      <p id="upcomingHolidayNote" style="font-size:.82rem;line-height:1.6">Upcoming uses today on your device and includes today. Date lookup can still check past dates.</p>
       <p id="calendarExportNote" style="font-size:.82rem;line-height:1.6;opacity:.72;padding:0 0 12px">
         Both formats include the events matching your filters for that year. Use .ics for an all-day calendar snapshot or CSV for a spreadsheet. These snapshots do not update automatically. Confirm early-close hours and closures with official exchange notices.
       </p>
@@ -610,7 +634,7 @@
     </div>
     <section class="holiday-date-check" aria-labelledby="holiday-date-title">
       <h2 id="holiday-date-title">Check a specific date</h2>
-      <p id="holidayDateHelp">Look up an exchange calendar date using the Region, Market Type, Schedule Type and High Impact filters above. The date has its own year and does not change the other views or the calendar download.</p>
+      <p id="holidayDateHelp">Look up an exchange calendar date using the Region, Market Type, Schedule Type, High Impact and Upcoming filters above. The date has its own year and does not change the other views or the calendar download.</p>
       <label for="holidayDateLookup">Exchange calendar date</label>
       <div class="holiday-date-actions">
         <input type="date" id="holidayDateLookup" aria-describedby="holidayDateHelp holidayDateCoverage" disabled>
@@ -657,7 +681,7 @@
         </table>
       </div>
       <p id="holidayHeatmapHelp" style="margin-top:.8rem;opacity:.72;font-size:.8rem">
-        Heatmap counts events matching your Region, Market Type, Schedule Type and High Impact filters for the selected year. Each cell shows the number of events. On narrow screens, swipe across the table or focus it and use the left and right arrow keys. Region names stay in view.
+        Heatmap counts events matching your Region, Market Type, Schedule Type, High Impact and Upcoming filters for the selected year. Each cell shows the number of events. On narrow screens, swipe across the table or focus it and use the left and right arrow keys. Region names stay in view.
       </p>
     </div>
 
@@ -998,6 +1022,7 @@
       status: "all",
       year: defaultYear,
       highImpactOnly: false,
+      upcomingOnly: false,
       view: "list",
       month: 0
     };
@@ -1007,6 +1032,7 @@
     const marketSel = document.getElementById("marketSel");
     const statusSel = document.getElementById("holidayStatusSel");
     const yearSel = document.getElementById("yearSel");
+    const upcomingBtn = document.getElementById("upcomingHolidayBtn");
     const impactBtn = document.getElementById("impactBtn");
     const clearFilters = document.getElementById("clearHolidayFilters");
     const downloadHolidays = document.getElementById("downloadHolidays");
@@ -1062,6 +1088,7 @@
       state.market = readSelect("market", marketSel, "all");
       state.status = readSelect("status", statusSel, "all");
       state.highImpactOnly = single("impact") === "high";
+      state.upcomingOnly = single("upcoming") === "1";
     }
 
     function renderFilterLink() {
@@ -1070,14 +1097,16 @@
         if (state[key] !== "all") params.set(key, state[key]);
       }
       if (state.highImpactOnly) params.set("impact", "high");
+      if (state.upcomingOnly) params.set("upcoming", "1");
       filteredLink.href = "/tools/market-holidays?" + params;
       filterShare.hidden = false;
     }
 
     /* ------------------------------ Filtering ------------------------------ */
-    function filtered(year = state.year) {
+    function filtered(year = state.year, includePast = !state.upcomingOnly) {
+      const today = includePast ? null : startOfDay(new Date());
       return ALL
-        .filter(h => h.date.getFullYear() === year)
+        .filter(h => h.date.getFullYear() === year && (!today || h.date >= today))
         .filter(h => state.region === "all" ? true : h.regions.includes(state.region))
         .filter(h => state.market === "all" ? true : h.markets.includes(state.market))
         .filter(h => state.status === "all" || h.status === state.status)
@@ -1112,7 +1141,7 @@
         return;
       }
       const label = formatExchangeDate(civil, { year:"numeric", month:"short", day:"numeric" });
-      const matches = filtered(year).filter(h => h.date.getMonth() === month - 1 && h.date.getDate() === day);
+      const matches = filtered(year, true).filter(h => h.date.getMonth() === month - 1 && h.date.getDate() === day);
       if (!matches.length) {
         explain(`No matching entries for ${label} under these filters.`);
         return;
@@ -1298,7 +1327,7 @@
 
     /* ------------------------------ Render all ------------------------------ */
     function hasMarketFilters() {
-      return state.region !== "all" || state.market !== "all" || state.status !== "all" || state.highImpactOnly;
+      return state.region !== "all" || state.market !== "all" || state.status !== "all" || state.highImpactOnly || state.upcomingOnly;
     }
 
     function render() {
@@ -1329,13 +1358,24 @@
     regionSel.addEventListener("change", () => { state.region = regionSel.value; render(); });
     marketSel.addEventListener("change", () => { state.market = marketSel.value; render(); });
     statusSel.addEventListener("change", () => { state.status = statusSel.value; render(); });
-    yearSel.addEventListener("change", () => { state.year = Number(yearSel.value); state.month = 0; render(); });
+    yearSel.addEventListener("change", () => { state.year = Number(yearSel.value); syncUpcomingMonth(); render(); });
     impactBtn.addEventListener("click", () => {
       state.highImpactOnly = !state.highImpactOnly;
       setPressed(impactBtn, state.highImpactOnly);
       render();
     });
 
+
+    function syncUpcomingMonth() {
+      const now = new Date();
+      state.month = state.upcomingOnly && state.year === now.getFullYear() ? now.getMonth() : 0;
+    }
+    upcomingBtn.addEventListener("click", () => {
+      state.upcomingOnly = !state.upcomingOnly;
+      setPressed(upcomingBtn, state.upcomingOnly);
+      if (state.upcomingOnly) syncUpcomingMonth();
+      render();
+    });
 
     clearFilters.addEventListener("click", () => {
       if (!hasMarketFilters()) return;
@@ -1344,6 +1384,8 @@
       state.status = statusSel.value = "all";
       state.highImpactOnly = false;
       setPressed(impactBtn, false);
+      state.upcomingOnly = false;
+      setPressed(upcomingBtn, false);
       render();
     });
 
@@ -1393,6 +1435,8 @@
       marketSel.value = state.market;
       statusSel.value = state.status;
       yearSel.value = String(state.year);
+      setPressed(upcomingBtn, state.upcomingOnly);
+      if (state.upcomingOnly) syncUpcomingMonth();
       setPressed(impactBtn, state.highImpactOnly);
 
       if (lookupDate && lookupStatus && lookupMatches) {

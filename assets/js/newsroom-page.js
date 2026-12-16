@@ -89,9 +89,7 @@
     return figure;
   }
   function contextFigure(story) {
-    let contextId = config.id;
-    if (activeEdition !== 'us' && ['politics','economics','energy'].includes(contextId)) contextId = 'world';
-    if (activeEdition !== 'us' && contextId === 'markets') contextId = activeEdition === 'uk' ? 'finance' : 'world';
+    const contextId = config.id;
     return window.FYNXNewsroomMedia?.createFigure(contextId, story ? {story,loading:'eager'} : undefined) || null;
   }
   function story(item, kind) {

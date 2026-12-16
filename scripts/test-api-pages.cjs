@@ -93,16 +93,30 @@ accessPage.window.close();
 
 const overviewPage = new JSDOM(fs.readFileSync(path.join(root, 'api/index.html'), 'utf8'));
 const overview = overviewPage.window.document;
-assert.match(overview.querySelector('#products .catalog-lead').textContent, /Five products include free test access/);
+assert.match(overview.querySelector('#products .catalog-lead').textContent, /All ten products include free test access/);
 assert.ok(overview.querySelector('#market-data #fx-plot'));
 assert.ok(overview.querySelector('header .brand img[src="/favicon.svg"]'));
 assert.doesNotMatch(overview.body.innerHTML, /signal\.svg|ohlc\.io/i);
 const catalogCards = [...overview.querySelectorAll('.catalog-card')];
 const status = card => card.querySelector('.card-number').textContent.split(' / ')[1];
-assert.equal(catalogCards.filter(card => status(card) === 'AVAILABLE').length, 5);
-assert.deepEqual(catalogCards.filter(card => status(card) === 'PREVIEW').map(card => card.getAttribute('href')),
-  ['/api/finance', '/api/options', '/api/journal', '/api/strategy-lab', '/api/pre-trade']);
-// Preview products are never labelled live, and every card states its scope and endpoint count.
+assert.equal(catalogCards.length,10);
+assert.equal(catalogCards.filter(card => status(card) === 'AVAILABLE').length,10);
+assert.match(overview.querySelector('[href="/api/markets"].catalog-card').textContent,/Preview FX, SEC filings/);
+const guide=new JSDOM(fs.readFileSync(path.join(root,'finance-api.html'),'utf8')).window.document;
+assert.equal(guide.querySelector('link[rel=canonical]').href,'https://www.fynxfinanceworld.com/finance-api');
+assert.match(guide.querySelector('h1').textContent,/finance api for developers/i);
+assert.equal(guide.querySelectorAll('pre code').length,3);
+assert.ok(overview.querySelector('a[href="/finance-api"]'));
+const spec=require('../api/openapi.json');
+for(const doc of [guide,...['finance','options','journal','strategy-lab','pre-trade'].map(file=>new JSDOM(fs.readFileSync(path.join(root,'api',file+'.html'),'utf8')).window.document)]){
+ const examples=doc.querySelectorAll('a[href*="endpoint="]');
+ assert(examples.length);
+ for(const link of examples){
+  const url=new URL(link.href,'https://www.fynxfinanceworld.com');
+  assert.equal(url.hash,'#playground');
+  assert(spec.paths['/v1/'+url.searchParams.get('endpoint')]?.post);
+ }
+}
 for (const card of catalogCards) {
   assert.equal(card.querySelector('.pill.live') !== null, status(card) === 'AVAILABLE', card.getAttribute('href'));
   assert.match(card.querySelector('.card-meta').textContent, /\d+ endpoints?/);

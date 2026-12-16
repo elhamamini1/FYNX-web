@@ -12,7 +12,7 @@
     if (P) p = {...(p || {}), owner: P.owner === true, tier: P.tier, signedIn: P.tier !== 'guest'};
     if (P && p) {
       if (p.owner) { text = P.OWNER_LABEL; note = 'Complimentary lifetime access to every FYNX product and future premium feature. No subscription or payment.'; }
-      else if (p.signedIn) { text = (P.NAMES[p.tier] || 'Free') + (p.tier === 'free' ? ' plan' : ' membership'); note = p.tester ? 'Complimentary test access. No renewal.' : p.verificationRequired ? 'Verify your email to continue.' : p.verified ? '' : 'Membership verification is pending.'; }
+      else if (p.signedIn) { text = (P.NAMES[p.tier] || 'Free') + (p.tier === 'free' ? ' plan' : ' membership'); note = p.tester ? 'Complimentary access. No renewal.' : p.verificationRequired ? 'Verify your email to continue.' : p.verified ? '' : 'Membership verification is pending.'; }
     }
     if (slot) slot.textContent = p?.owner ? 'FYNX Owner' : text;
     if (badge) { badge.hidden = !p?.signedIn; badge.replaceChildren(); const b = doc.createElement('b'); b.textContent = text; badge.append(b); if (note) { const s = doc.createElement('span'); s.textContent = ' · ' + note; badge.append(s); } badge.classList.toggle('owner', !!p?.owner); }

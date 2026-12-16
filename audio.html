@@ -51,8 +51,8 @@
 <meta name="twitter:image:alt" content="FYNX Finance World — Audio and Markets Podcasts">
 <!-- site-metadata:end -->
 <link rel="stylesheet" href="/assets/css/fynx-tv.css?v=20261212-quality-1">
-<link rel="stylesheet" href="/assets/css/audio.css?v=20261212-quality-1">
-<script src="/assets/js/audio.js?v=20261212-quality-1" defer></script>
+<link rel="stylesheet" href="/assets/css/audio.css?v=20261214-audio-duration-1">
+<script src="/assets/js/audio.js?v=20261214-audio-duration-1" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"FYNX Audio and Markets Podcasts","url":"https://www.fynxfinanceworld.com/audio"}</script>
 </head>
 <body data-fynx-layout="standalone" data-fynx-terminal class="newsroom-page audio-page">
@@ -70,7 +70,14 @@
   <div class="audio-filter" role="search">
     <input type="search" aria-label="Search episodes and publishers" placeholder="Search episodes and publishers" disabled>
     <select aria-label="Filter by podcast" disabled><option value="">All shows</option></select>
+    <select data-length aria-label="Filter by episode length" aria-describedby="audioLengthHelp" disabled>
+      <option value="">Any length</option>
+      <option value="short">15 min or less</option>
+      <option value="medium">Over 15 to 30 min</option>
+      <option value="long">Over 30 min</option>
+    </select>
   </div>
+  <p id="audioLengthHelp" class="audio-meta">Length uses published runtimes. Episodes without a runtime appear under Any length.</p>
   <div class="audio-results"><span role="status">Loading episodes…</span><button type="button" data-retry hidden>Retry</button></div>
   <div id="podcasts" data-episodes></div>
   <button type="button" data-more hidden>Load more episodes</button>

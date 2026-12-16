@@ -38,7 +38,7 @@ for (const route of ['tools/stock.html', 'tools/profit-loss.html']) {
       };
       const elements = Object.fromEntries(
         [...Object.keys(defaults), 'calculateBtn', 'clearBtn', 'emptyState',
-          'resultList', 'riskAmountValue', 'riskPerShareValue', 'sharesValue',
+          'resultList', 'stockCalculationStatus', 'riskAmountValue', 'riskPerShareValue', 'sharesValue',
           'capitalNeededValue', 'maxLossValue', 'notesValue']
           .map(id => [id, element(defaults[id] || '')])
       );
@@ -148,11 +148,27 @@ for (const route of ['tools/stock.html', 'tools/profit-loss.html']) {
       assert.equal(f.elements.sharesValue.textContent, '38 shares');
     });
 
-    await suite.test('status regions announce guidance and results without changing scenario links', () => {
-      assert.match(page, /id="emptyState"[^>]*role="status" aria-live="polite" aria-atomic="true"/);
-      assert.match(page, /id="resultList"[^>]*role="status" aria-live="polite" aria-atomic="true"/);
+    await suite.test('one always-present status reports concise results, errors and invalidation', () => {
+      assert.match(page, /id="stockCalculationStatus"[^>]*role="status" aria-live="polite" aria-atomic="true"/);
+      assert.doesNotMatch(page, /id="(?:emptyState|resultList)"[^>]*(?:role="status"|aria-live=)/);
       assert.match(page, /data-scenario-fields="accountSize,riskPercent,entryPrice,stopLoss"/);
       assert.match(page, /data-scenario-run="calculateBtn"/);
+      const f = boot(), announcement = f.elements.stockCalculationStatus;
+      assert.equal(announcement.textContent, '');
+      f.calculate();
+      assert.equal(announcement.textContent, 'Position size: 19 shares. Estimated loss at stop: $99.75.');
+      f.edit('stopLoss', '0');
+      assert.equal(announcement.textContent, f.elements.emptyState.textContent);
+      f.calculate();
+      assert.match(announcement.textContent, /valid positive numbers/);
+      f.edit('stopLoss', '150.25');
+      f.calculate();
+      assert.match(announcement.textContent, /cannot be the same/);
+      f.edit('stopLoss', '145');
+      f.calculate();
+      assert.match(announcement.textContent, /19 shares/);
+      f.clear();
+      assert.equal(announcement.textContent, 'Inputs and estimate cleared.');
     });
 
     for (const [name, values, shares, loss] of [

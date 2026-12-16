@@ -1,0 +1,76 @@
+/* Journal workspace */
+body[data-terminal-page=journal] .journal-shell {
+  --jr-accent:var(--terminal-green,#195642);
+  --jr-soft:var(--terminal-panel,#f4f7f5);
+  --jr-rule:1px solid var(--terminal-line,#ced8d3);
+}
+.journal-shell .journal-period { display:flex; align-items:center; gap:10px; font-size:12px; font-weight:650 }
+.journal-period label { color:var(--terminal-muted); white-space:nowrap }
+.journal-shell .jt-right>.pill:has(#quickAddBtn) {padding:0!important; border:0!important; background:transparent!important}
+.journal-shell #journalRange {
+  color:var(--terminal-text); background:var(--terminal-bg); border:var(--jr-rule); border-radius:7px;
+  min-height:44px; padding:8px 14px; font:600 15px/1.4 system-ui,sans-serif; cursor:pointer
+}
+#journalRange option { background:Canvas; color:CanvasText; padding:10px; font-size:16px }
+@supports (appearance:base-select){
+  #journalRange, #journalRange::picker(select) {appearance:base-select}
+  #journalRange::picker(select) { margin-block:5px; padding:5px; border:1px solid #859990; border-radius:10px; box-shadow:0 10px 30px #041e1824 }
+  #journalRange option { border-radius:6px; min-height:44px }
+  #journalRange option:is(:hover,:focus,:checked) { background:#174c3b; color:white }
+}
+html body[data-fynx-terminal][data-terminal-page=journal] .jnav .jbtn {
+  font-size:13px; line-height:1.3; margin:0; border:0; border-radius:5px; padding:10px 12px;
+  font-weight:600; white-space:nowrap
+}
+html body[data-fynx-terminal][data-terminal-page=journal] .jnav .jbtn.active,
+.journal-shell #quickAddBtn, .journal-shell #saveTradeBtn {
+  background:#16503e!important; color:#fff!important; padding:11px 16px; border-radius:6px!important; min-height:44px;
+}
+.journal-shell .jnav .jbtn:hover { text-decoration:underline; text-underline-offset:4px }
+.journal-shell :focus-visible { outline:2px solid var(--jr-accent); outline-offset:2px }
+.journal-shell .view, .journal-shell .card, .journal-shell .grid > *, .journal-shell .bd { min-width:0 }
+.journal-shell .view:is(#view-replay,#view-analytics,#view-streaks,#view-calendar) > .card > .hd { align-items:center; padding:16px; gap:10px; flex-wrap:wrap; background:var(--jr-soft); border-bottom:var(--jr-rule) }
+html body[data-terminal-page=journal] .journal-shell .view:not(#view-dash) .hd b { font-size:15px; text-transform:none }
+html body[data-terminal-page=journal] .journal-shell .view:not(#view-dash) .hd small { font-size:13px; line-height:1.5 }
+.journal-shell .view :is(.badge,.stat b,#calendarBox,#sessionList) {font-variant-numeric:tabular-nums}
+.journal-shell .view :is(button,select) {min-height:42px}
+.entry-form { max-width:940px; margin-inline:auto; padding:12px 0; }
+.entry-heading, .entry-footer, #view-entry .entry-form select {height:46px}
+.entry-stats { display:flex; align-items:center; flex-wrap:wrap; gap:12px; justify-content:space-between }
+.entry-heading h2, .coach-heading h2 { font-size:clamp(22px,3vw,30px); letter-spacing:-.035em; margin:0 }
+.entry-heading p, .coach-heading p, .entry-form small { font-size:13px; line-height:1.5; margin:6px 0; color:var(--terminal-muted); display:block }
+.entry-form fieldset { margin:24px 0 0; border:0; border-top:var(--jr-rule); padding:14px 0 0; min-width:0 }
+.entry-form legend { padding-right:14px; font-weight:700; font-size:16px }
+.entry-fields { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px }
+.entry-fields.entry-result {grid-template-columns:repeat(2,minmax(0,1fr))}
+#view-entry .entry-form label { font-size:13px; font-weight:600; display:block; margin:0 0 6px; color:var(--terminal-text) }
+#view-entry .entry-form :is(input,textarea,select) {
+  display:block; width:100%; min-width:0; min-height:46px; border:var(--jr-rule);
+  border-radius:6px!important; background:var(--terminal-bg); color:var(--terminal-text);
+  padding:10px 12px; box-sizing:border-box; font:500 16px/1.4 system-ui,sans-serif; font-variant-numeric:tabular-nums;
+}
+#view-entry .entry-form input:focus { border-color:var(--jr-accent) }
+.entry-stats { background:var(--jr-soft); margin-top:12px; padding:12px; font:600 13px/1.5 ui-monospace,monospace }
+.entry-extra { margin-top:20px; border-block:var(--jr-rule); padding-bottom:0 }
+.entry-extra[open] { padding-bottom:16px }
+.entry-extra summary { font-weight:650; cursor:pointer; padding:14px 0 }
+.entry-extra summary small { display:inline; margin-left:8px; font-weight:400 }
+.entry-footer { justify-content:end; margin-top:18px }
+#view-entry #saveTradeBtn { min-width:160px; font-size:15px }
+#tradeSaveStatus:not(:empty) { padding:12px; border-left:3px solid var(--jr-accent); background:var(--jr-soft) }
+.coach-heading { margin:4px 0 20px }
+#coachBox .coach-empty progress {display:block; width:min(320px,100%); height:12px; accent-color:var(--jr-accent); margin:0 0 14px}
+#coachBox .coach-kpis > div, #coachBox .coach-item, #mt5Box .card { border:var(--jr-rule); border-radius:8px; padding:16px; min-width:0 }
+#coachBox .coach-item-hd { flex-wrap:wrap }
+#coachBox .coach-item { border-left:3px solid #b57822; line-height:1.55 }
+#coachBox .tone-good { border-left-color:var(--jr-accent) }
+#coachBox .coach-kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(142px,1fr)); font-variant-numeric:tabular-nums }
+@media(max-width:760px){
+ .entry-fields,.entry-fields.entry-result {grid-template-columns:1fr; gap:12px}
+ #view-entry #saveTradeBtn {width:100%}
+ .journal-shell .jt-right {flex-wrap:wrap; width:100%}
+ .journal-period {width:100%; justify-content:space-between}
+ .journal-shell #journalRange {width:62%; font-size:16px}
+ .journal-shell .jnav {max-width:100%; overflow-x:auto}
+ #view-analytics .grid > .card {grid-column:1/-1!important}
+}

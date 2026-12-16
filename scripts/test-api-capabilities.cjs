@@ -129,3 +129,55 @@ test('owner allowance uses server entitlement and honors a saved lower cap',()=>
  assert.equal(d.querySelector('.quota progress').value,2);
  dom.window.close();
 });
+
+test('every advertised stateless operation has a playground preset and each key gets an allowed first request',()=>{
+ const {dom,w,d}=workspace({supported_scopes:SCOPES,referenceRoutes:require('../backend/developer-reference.cjs').routes,treasury:true});
+ w.location.hash='playground';w.testApi.render();
+ const expected=Object.keys(require('../api/openapi.json').paths).filter(p=>!p.startsWith('/v1/propfirm/')).sort();
+ assert.deepEqual([...d.querySelectorAll('#run-form option')].map(o=>'/v1/'+o.value).sort(),expected);
+ for(const scope of SCOPES){
+  const command=w.testApi.firstCall('placeholder',[scope]);
+  const route=command.match(/developerGateway(\/v1\/[^']+)'/)[1];
+  assert.equal(require('../backend/developer-access.cjs').required((command.includes('-X POST')?'':'GET ')+route),scope);
+ }
+ dom.window.close();
+});
+
+test('playground rejects malformed, oversized and secret-bearing requests before submission',()=>{
+ const {dom,w,d}=workspace({supported_scopes:SCOPES});
+ w.location.hash='playground';w.testApi.render();
+ const input=d.querySelector('#request-input'),code=d.querySelector('#sample-code');
+ for(const value of ['{','null','[]',JSON.stringify({v:'é'.repeat(10001)}),JSON.stringify({value:'fynx_test_'+'a'.repeat(64)})]){
+  input.value=value;input.dispatchEvent(new w.Event('input'));
+  assert.equal(input.getAttribute('aria-invalid'),'true');
+  assert(d.querySelector('#copy-code').disabled);
+  assert(!code.textContent.includes('fynx_test_'));
+  d.querySelector('#run-form').dispatchEvent(new w.Event('submit',{cancelable:true}));
+  assert.equal(d.activeElement,input);
+ }
+ d.querySelector('#reset-body').click();
+ assert(!input.hasAttribute('aria-invalid'));
+ for(const language of ['js','py','curl']){
+  d.querySelector('[data-language="'+language+'"]').click();
+  assert.match(code.textContent,/FYNX_API_KEY/);
+  assert.match(code.textContent,/risk\/position-size/);
+ }
+ dom.window.close();
+});
+
+test('activity filters real UTC records without changing monthly quota totals',()=>{
+ const state={profile:{name:'QA'},limits:{plan:'free',rps:10,monthlyCalls:1000},keys:[],usage:{calls:100},
+  requests:[{route:'/v1/risk/margin',at:Date.now(),status:200,duration_ms:9},
+   {route:'<b>unsafe</b>',at:Date.now()-10*86400000,status:422}]};
+ const {dom,w,d}=workspace(state);
+ w.location.hash='overview';w.testApi.render();
+ const selector=d.querySelector('#activity select');
+ assert.equal(d.querySelectorAll('.activity-day').length,7);
+ assert.match(d.querySelector('.activity-body').textContent,/0 failed/);
+ selector.value='14';selector.dispatchEvent(new w.Event('change'));
+ assert.match(d.querySelector('.activity-body').textContent,/1 failed/);
+ assert.match(d.querySelector('.activity-body').textContent,/9 ms avg/);
+ assert.equal(d.querySelector('.route-row code b'),null);
+ assert.equal(d.querySelector('.quota progress').value,100);
+ dom.window.close();
+});

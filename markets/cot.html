@@ -71,6 +71,8 @@
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8416444551809049"
      crossorigin="anonymous"></script>
 <!-- FYNX ADSENSE VERIFICATION END -->
+  <link rel="stylesheet" href="/assets/css/market-research.css?v=20261215-review-1">
+  <script defer src="/assets/js/market-return.js?v=20261215-review-1"></script>
 </head>
 <body data-fynx-layout="standalone" data-fynx-section="MARKETS">
 <!-- company-products:launch:start --><div id="fynx-products-launch" class="fp-launch"><a class="fp-trigger" data-company-products-open href="/products" aria-label="FYNX: Company & Products"><span class="fp-trigger-full">FYNX Products</span><span class="fp-trigger-short">Products</span><span aria-hidden="true">⌄</span></a></div><!-- company-products:launch:end -->
@@ -90,7 +92,7 @@
     </div>
     <div class="actions">
       <button class="btn" id="themeToggle"><i class="fas fa-circle-half-stroke"></i> <span id="themeLabel">Theme</span></button>
-      <a class="btn" href="../"><i class="fas fa-arrow-left"></i> Home</a>
+      <a class="btn" href="/markets/" data-market-back>← Market Research</a>
     </div>
   </div>
 </header>
@@ -99,9 +101,10 @@
 <!-- discovery-crumb:start --><div class="resource-wayfinding"><nav aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/explore?category=Markets">Markets</a></nav><div><a href="/explore">Find a resource</a><button type="button" data-save-resource>Save resource</button></div></div><!-- discovery-crumb:end -->
 <div class="card">
     <h1>CFTC Commitments of Traders Positioning Data</h1>
-    <p class="desc">Compare reported futures positions across markets. CFTC observations are weekly, not intraday trading signals.</p>
-    <div class="actions"><label for="cotSearch">Find a contract <input id="cotSearch" type="search" placeholder="Euro, gold, or CFTC code…"></label><button class="btn" id="cotRefresh" type="button" data-no-auto-refresh>Refresh report</button><button class="btn" id="cotExport" type="button" disabled aria-describedby="cotExportHelp">Download matching CSV</button><label class="cot-shortlist-toggle"><input id="cotSavedOnly" type="checkbox"> Show saved only</label><label class="cot-shortlist-toggle"><input id="cotNetPercent" type="checkbox" aria-describedby="cotNetPercentHelp"> Show net as % of open interest</label></div>
-    <p id="cotNetPercentHelp" class="desc" style="margin:10px 0">Percentage view divides each group’s long-minus-short contracts by that contract’s total open interest. A positive value is net long; a negative value is net short. Use it to compare relative positioning across contracts. The CSV still exports contract counts.</p>
+    <p class="desc">Weekly futures positions by contract. A positive net means more long contracts than short. A negative net means the reverse.</p>
+    <div class="actions"><label for="cotSearch">Find a contract <input id="cotSearch" type="search" placeholder="Gold, euro or code"></label><button class="btn" id="cotRefresh" type="button" data-no-auto-refresh>Refresh report</button><button class="btn" id="cotExport" type="button" disabled aria-describedby="cotExportHelp">Download matching CSV</button><label class="cot-shortlist-toggle"><input id="cotSavedOnly" type="checkbox"> Show saved only</label><label class="cot-shortlist-toggle"><input id="cotNetPercent" type="checkbox" aria-describedby="cotNetPercentHelp"> Show net as % of open interest</label></div>
+    <div class="cot-filters">
+
     <div class="cot-sort">
       <label for="cotSort">Sort contracts</label>
       <select id="cotSort" aria-describedby="cotSortHelp" disabled>
@@ -112,7 +115,7 @@
         <option value="commercial-asc">Commercial net: lowest first</option>
         <option value="interest-desc">Open interest: highest first</option>
       </select>
-      <p id="cotSortHelp" class="desc">Net sorting follows the units shown in the table. Rows without a percentage go last. Sorting changes only the on-screen order; CSV exports stay in report order.</p>
+
     </div>
     <div class="cot-sort">
       <label for="cotDirection">Non-commercial positioning</label>
@@ -122,13 +125,21 @@
         <option value="short">Net short</option>
         <option value="flat">Flat net</option>
       </select>
-      <p id="cotDirectionHelp" class="desc">Filters the table and CSV by non-commercial longs minus shorts. This does not change the separate two-contract comparison.</p>
+
       <p id="cotMatchStatus" class="desc" role="status" aria-atomic="true"></p>
     </div>
-    <p id="cotExportHelp" class="desc" style="margin:10px 0">Export only verified CFTC rows matching your search, Saved-only and positioning filters, including official CFTC contract codes, report dates and retrieval timestamps. No estimates. When opening in a spreadsheet, import the CFTC contract code column as Text to preserve leading zeros.</p><p id="cotSavedStatus" class="desc" role="status" aria-live="polite" style="margin:10px 0">Saved contracts are kept on this browser only, not synced or used for alerts.</p>
+    <p id="cotSavedStatus" class="desc" role="status" aria-live="polite" style="margin:10px 0">Saved contracts are kept on this browser only, not synced or used for alerts.</p>
+    </div>
+    <details class="cot-info"><summary>How to read the numbers and export results</summary>
+<p id="cotNetPercentHelp" class="desc" style="margin:10px 0">Percentage view divides each group’s long-minus-short contracts by that contract’s total open interest. A positive value is net long; a negative value is net short. Use it to compare relative positioning across contracts. The CSV still exports contract counts.</p>
+<p id="cotSortHelp" class="desc">Net sorting follows the units shown in the table. Rows without a percentage go last. Sorting changes only the on-screen order; CSV exports stay in report order.</p>
+<p id="cotDirectionHelp" class="desc">Filters the table and CSV by non-commercial longs minus shorts. This does not change the separate two-contract comparison.</p>
+<p id="cotExportHelp" class="desc" style="margin:10px 0">Export only verified CFTC rows matching your search, Saved-only and positioning filters, including official CFTC contract codes, report dates and retrieval timestamps. No estimates. When opening in a spreadsheet, import the CFTC contract code column as Text to preserve leading zeros.</p>
+    </details>
     <p id="cotExportStatus" role="status" aria-live="polite" style="margin:10px 0"></p>
     <p id="cotStatus" role="status">Loading the latest published report…</p>
     <p><a href="https://publicreporting.cftc.gov/stories/s/Legacy-Futures-Only/yjak-hhbj/" target="_blank" rel="noopener">Open official CFTC report ↗︎</a></p>
+    <details class="cot-info" id="cotComparison"><summary>Compare two contracts</summary>
     <section id="cotCompare" class="cot-compare" aria-labelledby="cotCompareTitle" hidden>
       <h2 id="cotCompareTitle">Compare two contracts</h2>
       <p class="desc" id="cotCompareHelp">Compare positions from the same weekly report. The share of open interest helps compare markets of different sizes. Long share is long contracts divided by the sum of reported long and short contracts for that group; it excludes the separate non-commercial spreading column and is not a share of traders or total open interest. Table filters do not affect this comparison.</p>
@@ -139,6 +150,7 @@
       <p class="desc" id="cotCompareStatus" role="status"></p>
       <div class="cot-compare-grid" id="cotCompareResults"></div>
     </section>
+    </details>
     <style>
       .cot-compare{margin:1rem 0;padding:1rem;border:1px solid var(--border);border-radius:16px;overflow-wrap:anywhere}
       .cot-compare h2{margin-bottom:.4rem}
@@ -152,7 +164,7 @@
       .cot-compare dd{margin:0;color:var(--muted)}
       @media(max-width:600px){.cot-compare-grid{grid-template-columns:1fr}}
     </style>
-    <div style="overflow:auto;max-height:640px"><table style="width:100%;border-collapse:collapse"><thead><tr><th>Contract / exchange</th><th scope="col" id="cotNoncommercialHeading">Non-commercial net</th><th scope="col" id="cotCommercialHeading">Commercial net</th><th scope="col" id="cotInterestHeading">Open interest</th><th>Save market</th></tr></thead><tbody id="cotRows"></tbody></table></div>
+    <div class="cot-results" role="region" aria-label="Weekly positions" tabindex="0" style="overflow:auto;max-height:640px"><table style="width:100%;border-collapse:collapse"><thead><tr><th>Contract / exchange</th><th scope="col" id="cotNoncommercialHeading">Non-commercial net</th><th scope="col" id="cotCommercialHeading">Commercial net</th><th scope="col" id="cotInterestHeading">Open interest</th><th>Save market</th></tr></thead><tbody id="cotRows"></tbody></table></div>
     <style>#cotRows td,main th{padding:14px;text-align:left;border-bottom:1px solid var(--border)}#cotSearch{min-height:44px;font-size:16px;padding:10px;background:var(--panel);color:var(--text);border:1px solid var(--border);max-width:100%}#cotStatus{margin:20px 0}.cot-shortlist-toggle{display:inline-flex;align-items:center;gap:8px;font-weight:700;min-height:44px;cursor:pointer}.cot-shortlist-toggle input{width:18px;height:18px;accent-color:currentColor}.cot-save{min-height:44px;min-width:70px;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:12px;cursor:pointer;font:inherit;font-weight:700}.cot-save[aria-pressed="true"]{background:var(--text);color:var(--bg)}.cot-save:focus-visible,.cot-shortlist-toggle input:focus-visible{outline:2px solid var(--text);outline-offset:3px}.cot-save:disabled{opacity:.55;cursor:not-allowed}</style>
     <style>.cot-sort{margin:12px 0}.cot-sort label{display:block;font-weight:700;margin-bottom:.3rem}#cotSort,#cotDirection{width:min(100%,24rem);min-height:44px;padding:.5rem;color:var(--text);background:var(--panel);border:1px solid var(--border);border-radius:8px;font:inherit}.cot-sort .desc{margin:.35rem 0 0}</style>
     <script src="../assets/js/cot-feed.js?v=20261207-position-filter-1" defer></script>

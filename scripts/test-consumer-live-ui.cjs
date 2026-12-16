@@ -3254,6 +3254,37 @@ test('paid saved Stress exports only the currently selected same-shock summary',
  }finally{h.close();}
 });
 
+test('complimentary Plus can opt in to a paid Professional subscription without a duplicate or automatic checkout',async()=>{
+ const h=await load({user:true,handler:data=>data.action==='status'?{mode:'live',catalog:'web-202612',tier:'plus',plans:PLANS,accessProvider:'tester',features:{complimentaryCheckout:true}}:undefined});
+ try{
+  const button=h.document.querySelector('[data-plan="pro"]');
+  assert.equal(button.textContent,'Subscribe to Professional');assert.equal(button.disabled,false);
+  assert.equal(h.document.querySelector('[data-plan="plus"]').disabled,true);
+  const prompts=[];
+  h.document.defaultView.confirm=text=>{prompts.push(text);return prompts.length===2;};
+  await button.onclick();
+  assert.match(prompts[0],/Professional at \$20\.99 per month/);
+  assert.equal(h.calls.some(c=>c.action==='checkout'),false);
+  await button.onclick();
+  const [checkout]=h.calls.filter(c=>c.action==='checkout');
+  assert.equal(checkout.accountUid,'owner');assert.equal(checkout.tier,'pro');assert.equal(checkout.convertComplimentary,true);
+  assert.equal(h.location.hostname,'checkout.stripe.com');
+ }finally{h.close();}
+});
+
+test('verified Plus and Professional open their Terminal directly on the active card without billing',async()=>{
+ for(const [tier,terminal] of [['plus','markets'],['pro','full']]){
+  const h=await load({user:true,handler:data=>data.action==='status'?{mode:'live',tier,plans:PLANS,access:{terminal},hasBillingAccount:true}:undefined});
+  try{
+   const button=h.document.querySelector('[data-plan="'+tier+'"]');
+   assert.equal(button.textContent,'Open Terminal →');assert.equal(button.disabled,false);
+   await button.onclick();
+   assert.equal(new URL(h.location.href).pathname,'/terminal');
+   assert.equal(h.calls.some(c=>c.action==='checkout'||c.action==='portal'),false);
+  }finally{h.close();}
+ }
+});
+
 test('Pro checklist step filters recent dated saves without exposing notes or making requests',async()=>{
  const now=Date.UTC(2026,11,14,12), day=86400000, keys=['plan','risk','event','execution','review'];
  const make=(id,days,missing=[],locked=false)=>({id,name:'Fixture secret name',product:'review',locked,

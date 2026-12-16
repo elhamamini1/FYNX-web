@@ -95,11 +95,17 @@ test('Terminal backlog refresh pins only selected build-managed assets and rewri
  const scripts=html=>[...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(match=>match[1]);
  const loaded=scripts(page);
  const expected=TERMINAL_QUEUE_PLUGINS.map(name=>'/assets/js/terminal/'+name+'.js?v='+(SCOPED_ASSET_VERSIONS['assets/js/terminal/'+name+'.js'] || TERMINAL_QUEUE_PIN)).sort();
- // These migrations have landed in the source shell. Keep testing their
- // original URLs as upgrade inputs, but require the current URLs on disk.
+ // Earnings has a source-shell pin and a newer scoped package pin. Both
+ // views must resolve to the same published URL; the legacy URL is input only.
+ const earningsPath='assets/js/terminal/earnings.js';
+ assert.ok(SCOPED_ASSET_VERSIONS[earningsPath],earningsPath);
+ const earningsSource='/'+earningsPath+'?v=20261210-earnings-csv-1';
+ const earningsPublished='/'+earningsPath+'?v='+SCOPED_ASSET_VERSIONS[earningsPath];
+ assert.ok([earningsSource,earningsPublished].some(src=>loaded.includes(src)),'Expected Earnings source or scoped release version');
+ const legacyEarnings='<script src="/'+earningsPath+'?v=20261208-terminal-queue-1"></script>';
+ assert.deepEqual(scripts(rewriteReferences(legacyEarnings,'terminal.html',managed)),[earningsPublished]);
+ // Older migrations still require their existing boot pins.
  const previousBoot = [
-  ['/assets/js/terminal/earnings.js?v=20261208-terminal-queue-1',
-   '/assets/js/terminal/earnings.js?v=20261210-earnings-csv-1'],
   ['/assets/js/terminal/strength.js?v=20261208-strength-controls-1',
    '/assets/js/terminal/strength.js?v=20261210-strength-partial-1'],
   ['/assets/js/terminal/market-memory.js?v=20261210-memory-1',
@@ -109,7 +115,8 @@ test('Terminal backlog refresh pins only selected build-managed assets and rewri
  // Release Asset Regression reads the checkout. Site Quality first publishes
  // the scoped versions from the merge commit. Require one complete set.
  const pinnedBoot = [
-  ['app','20261213-port-session-feed-2'],
+  ['app','20261215-briefing-2'],
+  ['market-panels','20261214-terminal-3'],
   ['factorloop','20261213-factor-shown-csv-1'],
   ['optlab','20261213-optlab-evaluation-csv-1'],
   ['portfolio','20261213-port-matched-session-1'],
@@ -126,7 +133,7 @@ test('Terminal backlog refresh pins only selected build-managed assets and rewri
  const footerPin=[footer+'20261212-quality-1',footer+SCOPED_ASSET_VERSIONS['assets/js/company-products.js']];
  assert.ok(footerPin.some(src=>loaded.includes(src)),'Expected footer source or release version');
  let source=page,published=page;
- for(const [oldUrl,newUrl] of [...previousBoot,...pinnedBoot,footerPin]){
+ for(const [oldUrl,newUrl] of [[earningsSource,earningsPublished],...previousBoot,...pinnedBoot,footerPin]){
   const asset=oldUrl.split('?')[0];
   assert.equal(loaded.filter(url=>url.split('?')[0]===asset).length,1,asset);
   source=source.replace(`src="${newUrl}"`,`src="${oldUrl}"`);
@@ -149,7 +156,7 @@ test('clean URL cache migration refreshes dependency importers while keeping sco
  assert.equal(ASSET_VERSIONS['assets/js/discovery.js'],discoveryPin);
  const productOverrides=new Set(['assets/js/company-products-data.js','assets/js/research/navigation.js','assets/js/research/routes.js']);
  for(const asset of routingAssets)assert.equal(ASSET_VERSIONS[asset],SCOPED_ASSET_VERSIONS[asset] || (productOverrides.has(asset)?'20261210-product-seo-1':asset==='assets/js/discovery.js'?discoveryPin:TERMINAL_MANIFEST_OVERRIDES.has(asset)?TERMINAL_QUEUE_PIN:VERSION),asset);
- for(const asset of ['assets/css/product-seo.css','assets/css/news-intelligence.css'])assert.equal(ASSET_VERSIONS[asset],'20261210-product-seo-1',asset);
+ for(const asset of ['assets/css/product-seo.css','assets/css/news-intelligence.css'])assert.equal(ASSET_VERSIONS[asset],SCOPED_ASSET_VERSIONS[asset] || '20261210-product-seo-1',asset);
  for(const file of publicSiteFiles(root,{extensions:['.js'],exclude:['assets/vendor']})){
   const source=fs.readFileSync(path.join(root,file),'utf8');
   for(const match of source.matchAll(/(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)(["'])([^"']+)\1/g)){

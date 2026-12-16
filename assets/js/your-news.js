@@ -85,8 +85,7 @@
     const heading=node(index===0?'h2':'h3'),link=node('a',item.title);link.href=item.readerUrl;heading.append(link);
     if(index===0){
       const context=desk(item.desk)?.href.split('/').pop().replace('.html','')||'world';
-      const region=selectedEdition();
-      const figure=window.FYNXNewsroomMedia?.createFigure(region!=='us'&&['politics','economics','energy','markets'].includes(context)?'world':context,{story:item});
+      const figure=window.FYNXNewsroomMedia?.createFigure(context,{story:item});
       if(figure)article.append(figure);
     }
     article.append(meta,heading);
@@ -103,12 +102,27 @@
       editionLabel()+' edition','Past 24 hours',oldest?'Oldest desk check '+time(oldest):'Checking source availability','Refreshes every 15 minutes while visible',failed?failed+' topic feed'+(failed===1?' is':'s are')+' temporarily unavailable':partial?'Some sources are temporarily unavailable':'',saved?'Some reports are from dated saved coverage':'',showingPrevious?'Earlier sourced reports remain visible while affected feeds are unavailable. Check publication times.':''
     ].filter(Boolean).join(' · ');
   }
+  // Preserve decoded photos, focused links and scroll anchors across partial results.
+  let previousStories = new Map();
   function render() {
     rows=rows.filter(current);
     const query=$('[data-your-search]').value.trim().toLocaleLowerCase(),topic=$('[data-your-topic-filter]').value,onlyUnread=$('[data-your-unread]').checked;
     let visible=rows.filter(item=>(topic==='all'||item.desks.includes(topic))&&(!query||(item.title+' '+item.source+' '+(item.reader?.summary||'')).toLocaleLowerCase().includes(query))&&(!onlyUnread||!preferences.isRead(item)));
     if($('[data-your-sort]').value==='latest')visible.sort((a,b)=>Date.parse(b.publishedAt)-Date.parse(a.publishedAt));
-    const stories=$('[data-your-stories]');stories.replaceChildren(...visible.slice(0,displayLimit).map(story));
+    const stories=$('[data-your-stories]'), next = new Map();
+    visible.slice(0,displayLimit).forEach((item,index)=>{
+      const key=item.articleId, old=previousStories.get(key);
+      const signature=JSON.stringify([index===0,item.desks,item.title,item.readerUrl,item.publishedAt,item.reader?.summary,item.reader?.coverageLevel,item.imageUrl,preferences.isRead(item)]);
+      const element=old?.signature===signature ? old.element : story(item,index);
+      next.set(key,{element,signature});
+    });
+    for (const [key,old] of previousStories) if (next.get(key)?.element!==old.element) old.element.remove();
+    let anchor=stories.firstChild;
+    for(const {element} of next.values()){
+      if(element!==anchor)stories.insertBefore(element,anchor);
+      anchor=element.nextSibling;
+    }
+    previousStories=next;
     const empty=$('[data-your-empty]');empty.hidden=visible.length>0;
     if(!visible.length){$('[data-your-empty-title]').textContent=!preferences.coveragePlan().length?'Build a front page around your interests.':busy?'Checking your followed topics.':rows.length?'No reports match these filters.':'No current reports available for your topics.';
       $('[data-your-empty-copy]').textContent=rows.length?'Try a broader search or turn off Unread only.':'Choose topics above or try another edition. We keep older coverage out of your current feed.';}
@@ -120,7 +134,7 @@
   function schedule() {clearTimeout(timer);timer=null;if(!document.hidden)timer=setTimeout(()=>refresh(false),Math.max(1000,CADENCE-(Date.now()-lastAttempt)));}
   async function refresh(force=false) {
     const run=++generation,edition=selectedEdition(),chosen=preferences.coveragePlan(),scope=edition+'|'+JSON.stringify(chosen)+'|'+preferences.getTopics().join(',')+'|'+preferences.getCompanies().join(',')+'|'+preferences.getRegions().join(','),preserve=scope===activeScope&&rows.some(current),previousRows=preserve?rows.filter(current):[],nextRows=[],nextState=[];
-    let retainedDuringOutage=false;
+    let retainedDuringOutage=false, painted=false;
     for(const work of queue.splice(0))work.resolve(null);
     lastAttempt=Date.now();busy=true;activeScope=scope;
     if(!preserve){displayLimit=10;rows=[];resultState=[];showingPrevious=false;}
@@ -143,7 +157,7 @@
       nextRows.sort((a,b)=>(a.rank||1000)-(b.rank||1000)||(b.priorityScore||0)-(a.priorityScore||0)||Date.parse(b.publishedAt)-Date.parse(a.publishedAt));
       // Keep the current, still-fresh edition in place during a periodic check.
       // A changed edition/topic starts empty so old preferences never leak through.
-      if(!preserve){rows=nextRows.slice();resultState=nextState.slice();render();}
+      if(!preserve&&!painted&&nextRows.length){painted=true;rows=nextRows.slice();resultState=nextState.slice();render();}
     }));
     if(run!==generation)return;
     rows=nextRows;resultState=nextState;showingPrevious=retainedDuringOutage;busy=false;$('[data-your-stories]').setAttribute('aria-busy','false');render();schedule();

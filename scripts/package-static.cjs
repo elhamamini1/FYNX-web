@@ -41,4 +41,5 @@ for (const privatePath of ['backend', 'docs', 'ops', 'scripts', 'node_modules', 
   if (fs.existsSync(path.join(out, privatePath))) throw new Error(`Non-public directory in output: ${privatePath}`);
 }
 require('./publisher-release.cjs').prepare(out);
+require('./package-wallet.cjs')(path.join(root, 'wallet'), path.join(out, 'wallet'));
 console.log('Packaged static website in dist; Firebase server source is excluded.');

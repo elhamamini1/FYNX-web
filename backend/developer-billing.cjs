@@ -9,6 +9,27 @@ const root=uid=>admin.firestore().collection('fynxDevelopers').doc(uid);
 const fail=(code,message)=>{throw new functions.https.HttpsError(code,message);};
 const liveKey=()=>/^(sk|rk)_live_/.test((process.env.FYNX_API_STRIPE_SECRET_KEY||'').trim());
 function stripe(){const key=(process.env.FYNX_API_STRIPE_SECRET_KEY||'').trim();if(!liveKey())fail('failed-precondition','API billing is temporarily unavailable.');return new Stripe(key,{maxNetworkRetries:2,timeout:15000});}
+// Use the same price checks for the offer and for the purchase. A catalog
+// entry alone cannot establish that Stripe still sells the advertised price.
+async function checkoutItems(s,tier){
+ if(tier==='pro'){
+  const price=await s.prices.retrieve(PRICE);
+  return validPrice(price)&&price.active===true?[{quantity:1,price:PRICE}]:null;
+ }
+ const ids=plans.stripeIds(tier);
+ const [base,over]=await Promise.all([s.prices.retrieve(ids.base),s.prices.retrieve(ids.overage)]);
+ if(!plans.validBase(base,tier)||!plans.validOverage(over,tier)||base.active!==true||over.active!==true)return null;
+ return [{quantity:1,price:ids.base},{price:ids.overage}];
+}
+async function availablePricing(s,state){
+ const catalog=plans.catalog();
+ const offers=state.plan!=='free'||state.billingPending?[]:await Promise.all(catalog.purchasable.map(async tier=>{
+  try{return await checkoutItems(s,tier)?tier:null;}
+  catch{return null;}
+ }));
+ return {...catalog,purchasable:offers.filter(Boolean)};
+}
+const openSubscription=x=>x.metadata?.product===PRODUCT&&['active','trialing','past_due','incomplete','unpaid','paused'].includes(x.status);
 async function invalidate(uid){const ref=root(uid);await admin.firestore().runTransaction(async tx=>{const p=(await tx.get(ref)).data();if(p)tx.set(ref,{planCheckedUntil:0,billingRevision:(p.billingRevision||0)+1},{merge:true});});}
 async function refresh(uid,force=false,attempt=0){
  const ref=root(uid);if(force)await invalidate(uid);const p=(await ref.get()).data()||{};
@@ -16,7 +37,7 @@ async function refresh(uid,force=false,attempt=0){
  if(p.billingVersion===2&&p.planCheckedUntil>Date.now())return {plan:p.plan||'free',subscription:p.subscription||null,planCheckedUntil:p.planCheckedUntil};
  const list=await stripe().subscriptions.list({customer:p.stripeLiveCustomer,status:'all',limit:100,expand:['data.latest_invoice']});
  const sub=list.data.find(s=>planOf(s,uid,p.stripeLiveCustomer));
- const state={plan:sub?planOf(sub,uid,p.stripeLiveCustomer):'free',subscription:sub?{id:sub.id,status:sub.status,cancel_at_period_end:sub.cancel_at_period_end,current_period_end:sub.items.data[0]?.current_period_end||sub.current_period_end||null}:null,planCheckedUntil:Date.now()+60000,billingVersion:2};
+ const state={billingPending:!sub&&list.data.some(openSubscription),plan:sub?planOf(sub,uid,p.stripeLiveCustomer):'free',subscription:sub?{id:sub.id,status:sub.status,cancel_at_period_end:sub.cancel_at_period_end,current_period_end:sub.items.data[0]?.current_period_end||sub.current_period_end||null}:null,planCheckedUntil:Date.now()+60000,billingVersion:2};
  const applied=await admin.firestore().runTransaction(async tx=>{const current=(await tx.get(ref)).data()||{};if(current.stripeLiveCustomer!==p.stripeLiveCustomer||(current.billingRevision||0)!==(p.billingRevision||0))return false;tx.set(ref,{...state,...(sub&&defaultCap(current)?{requestCap:null}:{})},{merge:true});return true;});
  if(!applied){if(attempt>=2)fail('unavailable','Billing is updating. Retry shortly.');return refresh(uid,false,attempt+1);}return state;
 }
@@ -53,7 +74,8 @@ async function billing(data,context){
   const state=await refresh(uid,true);
   let metering=null;if(profile.stripeLiveCustomer)metering=await flushMeter(uid).catch(()=>({error:'Metering retry failed; it will be retried automatically.'}));
   const invoices=profile.stripeLiveCustomer?(await s.invoices.list({customer:profile.stripeLiveCustomer,limit:20})).data.map(i=>({id:i.id,number:i.number,status:i.status,amount_due:i.amount_due,currency:i.currency,created:i.created,url:i.hosted_invoice_url,pdf:i.invoice_pdf})):[];
-  return {...state,metering,invoices,billing_mode:'live',hasBillingAccount:!!profile.stripeLiveCustomer,pricing:plans.catalog(),spend_limit:'Paid plans stop at their included calls unless you raise your monthly request cap in Settings. Extra calls are billed per started block of 1,000.'};
+  const pricing=await availablePricing(s,state);
+  return {...state,metering,invoices,billing_mode:'live',hasBillingAccount:!!profile.stripeLiveCustomer,pricing,checkout_available:pricing.purchasable.length>0,spend_limit:'Paid plans stop at their included calls unless you raise your monthly request cap in Settings. Extra calls are billed per started block of 1,000.'};
  }
  if(data.action==='portal'){
   if(!profile.stripeLiveCustomer)fail('failed-precondition','No paid billing account exists for this workspace yet.');
@@ -64,15 +86,15 @@ async function billing(data,context){
  try{
   const offered=plans.purchasable(),tier=data.plan===undefined?offered[0]:data.plan;
   if(!offered.includes(tier))fail('failed-precondition','That plan is not available yet. No payment was taken.');
-  let lineItems;
-  if(tier==='pro'){const price=await s.prices.retrieve(PRICE);if(!validPrice(price)||!price.active)fail('failed-precondition','API Pro is temporarily unavailable. No payment was taken.');lineItems=[{quantity:1,price:PRICE}];}
-  else{const ids=plans.stripeIds(tier),[base,over]=await Promise.all([s.prices.retrieve(ids.base),s.prices.retrieve(ids.overage)]);
-   if(!plans.validBase(base,tier)||!plans.validOverage(over,tier))fail('failed-precondition','That plan is temporarily unavailable. No payment was taken.');
-   lineItems=[{quantity:1,price:ids.base},{price:ids.overage}];}
+  const lineItems=await checkoutItems(s,tier);
+  if(!lineItems)fail('failed-precondition','That plan is temporarily unavailable. No payment was taken.');
   let customer=(await ref.get()).data().stripeLiveCustomer;
   if(!customer){const c=await s.customers.create({email:user.email,name:profile.name,metadata:{fynx_uid:uid,product:PRODUCT}},{idempotencyKey:'fynx-api-live-customer-'+uid});customer=c.id;await ref.set({stripeLiveCustomer:customer,planCheckedUntil:0},{merge:true});}
-  const subscriptions=await s.subscriptions.list({customer,status:'all',limit:100});if(subscriptions.data.some(x=>x.metadata?.product===PRODUCT&&['active','trialing','past_due','incomplete','unpaid','paused'].includes(x.status)))fail('already-exists','You already have a subscription. Use Manage billing.');
-  const sessions=await s.checkout.sessions.list({customer,status:'open',limit:100});const existing=sessions.data.find(x=>x.metadata?.product===PRODUCT&&x.metadata.fynx_uid===uid&&(x.metadata.tier||'pro')===tier);if(existing)return {url:existing.url};
+  const subscriptions=await s.subscriptions.list({customer,status:'all',limit:100});if(subscriptions.has_more||subscriptions.data.some(openSubscription))fail('already-exists','You already have a subscription. Use Manage billing.');
+  const sessions=await s.checkout.sessions.list({customer,status:'open',limit:100});
+  const existing=sessions.data.find(x=>x.metadata?.product===PRODUCT);
+  if(existing?.metadata.fynx_uid===uid&&(existing.metadata.tier||'pro')===tier&&existing.url)return {url:existing.url};
+  if(existing||sessions.has_more)fail('already-exists','An API checkout is already open. Finish that checkout or let it expire before choosing another plan.');
   let attempt=(await ref.get()).data().checkoutAttempt;
   if(attempt?.session&&(await s.checkout.sessions.retrieve(attempt.session)).status!=='open')attempt=null;
   if(attempt&&(attempt.tier||'pro')!==tier)attempt=null;

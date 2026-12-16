@@ -21,8 +21,65 @@ function setup(fetch){
   w.Date.now=()=>at;
   w.fetch=fetch;
   w.eval(source);
-  return {api:w.FynxCoverage,close:()=>w.close()};
+  return {api:w.FynxCoverage,w,close:()=>w.close()};
 }
+test('A small publisher response keeps current and previous-day reports with exact reader links',async()=>{
+  const day=86400000,stamp=offset=>new Date(at-offset).toISOString();
+  const row=(n,h)=>[stamp(h*3600000),'Stocks and market report '+n,'https://example.org/'+n,'en',sha('https://example.org/'+n)];
+  const reports=[row('current',2),row('older',65),...Array.from({length:27},(_,i)=>row(i,25+i/2)),row('future',-3)];
+  const {api,w,close}=setup(async()=>({ok:true,json:async()=>({...feed('all'),reports})}));
+  try {
+    const original={id:reports[0][4],title:'Stocks and market report current',url:reports[0][2],source:'Original',edition:'global',publishedAt:stamp(3600000)};
+    let complete;
+    w.FynxTerminalData={loadBriefing:()=>new Promise(resolve=>{complete=resolve;})};
+    const early=[];
+    const request=api.briefing({edition:'global',paint:result=>early.push(result)});
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(early[0].items.length,20,'paint the local archive before the live call finishes');
+    complete({items:[original],edition:'global',status:'fresh',schemaVersion:2});
+    const {items}=await request;
+    assert.equal(items.length,20);
+    assert.equal(items[0],original);
+    assert.equal(new Set(items.map(item=>item.url)).size,20);
+    assert.ok(items.slice(1).every(item=>item.stale && at-Date.parse(item.publishedAt)<2*day));
+    const url=new URL(api.href(items[1]),w.location.origin);
+    assert.equal((await api.read(url.searchParams)).sourceUrl,items[1].url);
+    w.FynxTerminalData.loadBriefing=async()=>{throw Error('offline')};
+    w.fetch=async()=>{throw Error('offline')};
+    const saved=await api.briefing({edition:'global',previous:items,force:true});
+    assert.equal(saved.items.length,20);
+    assert.equal(saved.items[0].publishedAt,original.publishedAt);
+    assert.ok(saved.items.every(item=>item.stale));
+    const switched=await api.briefing({edition:'uk',previous:items,force:true});
+    assert.equal(switched.items.length,0);
+  }finally{close();}
+});
+test('A hosted outage uses the single packaged briefing already requested at startup',async()=>{
+  let downloads=0;
+  const {api,w,close}=setup(async url=>{
+    if(url.startsWith('https:'))throw Error('offline');
+    downloads++;
+    return {ok:true,json:async()=>feed('all')};
+  });
+  try {
+    w.FynxTerminalData={loadBriefing:async()=>({items:[]})};
+    const result=await api.briefing({edition:'us'});
+    assert.equal(downloads,1);
+    assert.ok(result.items.length>0);
+    assert.ok(result.items.every(item=>item.stale));
+  }finally{close();}
+});
+test('A complete briefing does not wait for or download the hosted index',async()=>{
+  let hosted=0;
+  const {api,w,close}=setup(async url=>{if(url.startsWith('https:'))hosted++;return {ok:false};});
+  try{
+    const items=Array.from({length:25},(_,i)=>({title:'Market '+i,url:'https://example.org/'+i,source:'Example',publishedAt:snapshot.fetchedAt}));
+    w.FynxTerminalData={loadBriefing:async()=>({items,edition:'us'})};
+    const result=await api.briefing();
+    assert.equal(result.items.length,25);
+    assert.equal(hosted,0);
+  }finally{close();}
+});
 test('every newsroom destination has dated, credited, unique source records',()=>{
   const links=groups.flatMap(g=>g.entries.map(e=>e.path));
   assert.equal(links.length,new Set(links).size);
@@ -94,7 +151,7 @@ test('weather and sports reject invalid parameters before any upstream request',
 const weatherSource=readFileSync(require.resolve('../assets/js/world-weather.js'),'utf8');
 const weatherAt=Date.parse('2026-12-13T12:30:00Z');
 const weatherHour=(offset,wind=2)=>({time:new Date(weatherAt+offset*60000).toISOString(),temp:12,wind,humidity:60,rain:5,icon:'cloudy'});
-async function weatherFixture(initial,check,alertFeed=[],cityFetch,savedState){
+async function weatherFixture(initial,check,alertFeed=[],cityFetch,savedState,solarFeed={}){
   const dom=new JSDOM('<main data-world-feature="weather"></main>',{url:'https://www.fynxfinanceworld.com/weather',runScripts:'outside-only'});
   const w=dom.window, requests=[];
   let forecast=initial;
@@ -103,7 +160,7 @@ async function weatherFixture(initial,check,alertFeed=[],cityFetch,savedState){
   w.fetch=cityFetch||(()=>new Promise(()=>{})); // External map scripts do not execute in this fixture.
   w.FynxCoverage={load:async (params,force)=>{
     if(params.kind==='forecast'){requests.push(force===true);return forecast;}
-    return params.kind==='alerts'?alertFeed:{};
+    return params.kind==='alerts'?alertFeed:solarFeed;
   }};
   const settle=()=>new Promise(resolve=>setImmediate(resolve));
   try{
@@ -255,4 +312,110 @@ test('weather restores only valid saved cities and keeps stored preferences unch
     assert.equal(doc.defaultView.localStorage.getItem('fynx-weather-v1'),JSON.stringify(state));
     assert.deepEqual(requests,[false]);
   },[],undefined,state);
+});
+
+test('weather only displays valid humidity and precipitation percentages across forecast views',async()=>{
+  for(const [reading,expected] of [[null,'—'],[undefined,'—'],['50','—'],[NaN,'—'],[Infinity,'—'],[-0.1,'—'],[100.1,'—'],[0,'0%'],[49.6,'50%'],[100,'100%']]){
+    const first={...weatherHour(30),humidity:reading,rain:reading};
+    const second={...weatherHour(90),rain:undefined};
+    await weatherFixture({hours:[first,second]},async(doc)=>{
+      const readings=Array.from(doc.querySelectorAll('.wx-info dd')).map(n=>n.textContent);
+      assert.equal(readings[1],expected);
+      assert.equal(readings[2],expected);
+      assert.equal(doc.querySelector('.wx-hours > div > small:last-child').textContent,expected);
+      assert.equal(doc.querySelector('.wx-days > div > span:last-child').textContent,expected);
+      assert.match(doc.querySelector('.wx-outlook > .world-note').textContent,/A dash means the provider supplied no usable value \(missing or invalid\)\./);
+    });
+  }
+  const hours=[{...weatherHour(30),rain:0},{...weatherHour(90),rain:101},{...weatherHour(150),rain:32.7},{...weatherHour(210),rain:-2}];
+  await weatherFixture({hours},async(doc)=>{
+    assert.deepEqual(Array.from(doc.querySelectorAll('.wx-hours > div > small:last-child'),n=>n.textContent),['0%','—','33%','—']);
+    assert.equal(doc.querySelector('.wx-days > div > span:last-child').textContent,'33%');
+  });
+});
+
+test('weather solar and update labels reject unusable timestamps without changing valid local times',async()=>{
+  const valid='2026-12-13T12:30:00Z';
+  for(const reading of [null,undefined,'','invalid',{},[],true,42,valid,'2026-12-13T13:30:00+01:00']){
+    await weatherFixture({hours:[weatherHour(30)],updated:reading},async(doc)=>{
+      const zone='America/New_York';
+      const format=options=>typeof reading==='string'&&Number.isFinite(Date.parse(reading))
+        ?new doc.defaultView.Date(reading).toLocaleString([],{timeZone:zone,...options}):'—';
+      const readings=Array.from(doc.querySelectorAll('.wx-info dd'),n=>n.textContent);
+      assert.equal(readings[3],format({hour:'numeric',minute:'2-digit'}));
+      assert.equal(readings[4],format({hour:'numeric',minute:'2-digit'}));
+      assert.equal(doc.querySelector('.wx-info .world-note').textContent,'Updated '+format({dateStyle:'medium',timeStyle:'short'}));
+      assert.equal(doc.querySelector('.wx-temp').textContent.trim(),'☁️ 12°C');
+    },[],undefined,undefined,{sunrise:{time:reading},sunset:{time:reading}});
+  }
+});
+
+test('weather search Escape restores result focus and late city-index responses respect dismissal',async()=>{
+  const paris=['Paris','','FR','11',48.85341,2.3488,'Europe/Paris'];
+  for(const success of [true,false]){
+    for(const dismiss of ['escape','blur','none']){
+      let release;
+      const pending=new Promise(resolve=>{release=resolve;});
+      await weatherFixture({hours:[weatherHour(30)]},async(doc,requests,setForecast,settle)=>{
+        const input=doc.querySelector('.wx-search input'),list=doc.querySelector('.wx-results');
+        const query=()=>{input.value='Paris';input.dispatchEvent(new doc.defaultView.Event('input',{bubbles:true}));};
+        const escape=target=>{
+          const e=new doc.defaultView.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true});
+          target.dispatchEvent(e);return e;
+        };
+        input.focus();query();
+        assert.match(list.textContent,/Loading cities/);
+        if(dismiss==='escape'){
+          assert.equal(escape(input).defaultPrevented,true);
+          assert.equal(doc.activeElement,input);
+        }else if(dismiss==='blur'){
+          Array.from(doc.querySelectorAll('.wx-tools button')).find(b=>b.textContent==='°F').focus();
+        }
+        assert.equal(list.hidden,dismiss!=='none');
+        release({ok:success,json:async()=>[paris]});
+        await settle();
+        assert.equal(list.hidden,dismiss!=='none');
+        assert.equal(input.value,'Paris');
+        input.focus();query();
+        assert.equal(list.hidden,false);
+        if(success){
+          const result=list.querySelector('button');
+          assert.equal(result.textContent,'Paris, FR');
+          result.focus();
+          assert.equal(escape(result).defaultPrevented,true);
+          assert.equal(doc.activeElement,input);
+          assert.equal(list.hidden,true);
+        }else assert.match(list.textContent,/City search unavailable/);
+      },[],()=>pending);
+    }
+  }
+});
+
+test('weather city search stays open during internal focus changes and closes when focus leaves',async()=>{
+  const paris=['Paris','','FR','11',48.85341,2.3488,'Europe/Paris'];
+  const london=['London','','GB','ENG',51.5072,-0.1276,'Europe/London'];
+  await weatherFixture({hours:[weatherHour(30)]},async(doc)=>{
+    const input=doc.querySelector('.wx-search input'),list=doc.querySelector('.wx-results');
+    const outside=Array.from(doc.querySelectorAll('.wx-tools button')).find(b=>b.textContent==='°F');
+    input.focus();
+    input.value='Paris';
+    input.dispatchEvent(new doc.defaultView.Event('input',{bubbles:true}));
+    const result=list.querySelector('button');
+    assert.ok(result);
+    result.focus();
+    assert.equal(doc.activeElement,result);
+    assert.equal(list.hidden,false);
+    input.focus();
+    assert.equal(list.hidden,false);
+    result.focus();
+    outside.focus();
+    assert.equal(doc.activeElement,outside);
+    assert.equal(list.hidden,true);
+    assert.equal(input.value,'Paris');
+    input.focus();
+    input.value='London';
+    input.dispatchEvent(new doc.defaultView.Event('input',{bubbles:true}));
+    assert.equal(list.hidden,false);
+    assert.equal(list.querySelector('button').textContent,'London, GB');
+  },[],async()=>({ok:true,json:async()=>[paris,london]}));
 });

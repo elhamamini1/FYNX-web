@@ -1,8 +1,8 @@
 {
   "assets/js/terminal/monitor-core.js": "20261212-monitor-1",
   "assets/js/terminal/monitor.js": "20261212-monitor-2",
-  "assets/js/terminal/optlab.js": "20261213-optlab-evaluation-csv-1",
+  "assets/js/terminal/optlab.js": "20261215-optlab-paired-coverage-1",
   "assets/js/terminal/pages.js": "20261213-qlib-1",
-  "assets/js/terminal/quantlab-strategy.js": "20261213-qlib-drawdown-launch-1",
+  "assets/js/terminal/quantlab-strategy.js": "20261214-btest-loss-log-1",
   "assets/css/terminal-monitor.css": "20261212-monitor-2"
 }

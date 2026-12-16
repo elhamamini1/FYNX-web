@@ -170,7 +170,7 @@
     const accountChanged = () => new Error('Your account or membership changed. Choose your plan again to continue securely.');
     if (!current()) throw accountChanged();
     if (state.verificationRequired) { root.location.href='/auth/verify?returnTo='+encodeURIComponent(back); return; }
-    if (state.tester) throw new Error('Test access is complimentary. Checkout is disabled.');
+    if (state.tester) { rememberReturn(); root.location.href='/pro?plan='+tier+'#plans'; return; }
     if (state.catalog !== 'web-202612') throw new Error('Refresh your membership to confirm the current prices before checkout.');
     const d = await services.call({action: 'checkout', tier, accountUid:uid, catalog:state.catalog, tool: 'analytics'});
     if (!current()) throw accountChanged();
@@ -184,7 +184,7 @@
   const el = (tag, cls, text) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   // Essential and Plus members already have a subscription. The server refuses a second checkout ("A subscription is
   // already active"), so for them the dialogs explain how to change plan instead of offering a checkout that can only fail.
-  const paidMember = () => !!state.signedIn && !state.owner && (state.tier === 'starter' || state.tier === 'plus');
+  const paidMember = () => !!state.signedIn && !state.owner && !state.tester && (state.tier === 'starter' || state.tier === 'plus');
   const nextTier = () => state.tier === 'starter' ? 'plus' : 'pro';
   function switchNote(tier) {
     const p = el('p', 'fxp-switch');

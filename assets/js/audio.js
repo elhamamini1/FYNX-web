@@ -3,6 +3,7 @@
   'use strict';
   const main = document.querySelector('.audio-library');
   const rows = main.querySelector('[data-episodes]'), show = main.querySelector('select');
+  const length = main.querySelector('[data-length]');
   const search = main.querySelector('input'), more = main.querySelector('[data-more]');
   const status = main.querySelector('[role=status]'), retry = main.querySelector('[data-retry]');
   const date = new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric'});
@@ -35,14 +36,25 @@
     }
     return article;
   }
+  // Accept unaccented searches for Latin-script titles without removing
+  // marks from other scripts or changing the original display text.
+  const searchKey = text => text.toLowerCase().normalize('NFD')
+    .replace(/(\p{Script=Latin})\p{M}+/gu, '$1').normalize('NFC');
+  const knownRuntime = seconds => Number.isFinite(seconds) && seconds > 0;
+  function matchesLength(seconds, filter) {
+    if (!filter) return true;
+    if (!knownRuntime(seconds)) return false;
+    return filter==='short' ? seconds<=900 : filter==='medium' ? seconds>900 && seconds<=1800 : filter==='long' && seconds>1800;
+  }
   function draw(append=false) {
-    const query = search.value.toLocaleLowerCase().trim();
-    const hits = episodes.filter(({series,episode})=>(!show.value || series.id===show.value) &&
-      [series.show,series.publisher,episode.title,episode.description].join(' ').toLocaleLowerCase().includes(query));
+    const query = searchKey(search.value.trim());
+    const lengthFilter = length?.value;
+    const hits = episodes.filter(({series,episode,key})=>(!show.value || series.id===show.value) &&
+      key.includes(query) && matchesLength(episode.duration,lengthFilter));
     if (!append) rows.replaceChildren();
     const start = rows.children.length;
     hits.slice(start,limit).forEach((entry,i)=>rows.append(card(entry,start+i)));
-    status.textContent = (saved?'Saved library · ':'') + (hits.length ? Math.min(limit,hits.length)+' of '+hits.length+' episodes' : 'No matches. Try another show or search.');
+    status.textContent = (saved?'Saved library · ':'') + (hits.length ? Math.min(limit,hits.length)+' of '+hits.length+' episodes' : 'No matches. Try another show, length, or search.');
     more.hidden = hits.length<=limit;
     if (append) rows.children[start]?.querySelector('button')?.focus({preventScroll:true});
   }
@@ -54,12 +66,18 @@
     for (const series of data.items) {
       show.add(new Option(series.show,series.id));
       for (const episode of series.episodes) if (!seen.has(episode.audio)) {
-        seen.add(episode.audio); episodes.push({series,episode});
+        seen.add(episode.audio);
+        const key = searchKey([series.show,series.publisher,episode.title,episode.description].join(' '));
+        episodes.push({series,episode,key});
       }
     }
     if ([...show.options].some(o=>o.value===selected)) show.value = selected;
     episodes.sort((a,b)=>Date.parse(b.episode.publishedAt)-Date.parse(a.episode.publishedAt));
     show.disabled = search.disabled = false;
+    if (length) {
+      length.disabled = !episodes.some(({episode})=>knownRuntime(episode.duration));
+      if (length.disabled) length.value = '';
+    }
     draw();
   }
   async function load(fromRetry=false) {
@@ -90,7 +108,9 @@
       retry.removeAttribute('aria-disabled');
     }
   }
-  search.oninput = show.onchange = () => {limit=9;draw();};
+  const refilter = () => {limit=9;draw();};
+  search.oninput = show.onchange = refilter;
+  if (length) length.onchange = refilter;
   more.onclick = () => {limit+=9;draw(true);};
   retry.onclick = () => load(true);
   load();

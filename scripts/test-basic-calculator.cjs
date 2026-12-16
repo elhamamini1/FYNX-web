@@ -123,6 +123,43 @@ for (const [expression, expected] of [
     key('Escape');
     assert.equal(display.textContent, '0');
 
+    // Repeated Equals must preserve completed results, including tiny scientific
+    // notation that is a valid output but outside the parser's input exponent range.
+    function assertRepeatedEquals(win, calc) {
+      const result = calc.querySelector('[data-calc-display]');
+      const copyResult = calc.querySelector('[data-calc-copy]');
+      const history = calc.querySelector('[data-calc-history-list]');
+      const equals = calc.querySelector('button[aria-label="Equals"]');
+      calc.focus();
+      const press = key => calc.dispatchEvent(new win.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+      for (const [expression, expected] of [
+        ['1e-308*1e-308', '1e-616'],
+        ['-1e-308/1e308', '-1e-616'],
+        ['1e-308/3', '3.3333333333333e-309'],
+        ['1/3', '0.33333333333333'],
+        ['200+5%', '210'],
+        ['0', '0']
+      ]) {
+        press('Escape');
+        const event = new win.Event('paste', { bubbles: true, cancelable: true });
+        Object.defineProperty(event, 'clipboardData', { value: { getData: () => expression } });
+        calc.dispatchEvent(event);
+        press('Enter');
+        assert.equal(result.textContent, expected, expression);
+        const before = history?.textContent;
+        for (const repeat of [() => press('Enter'), () => equals.click(), () => press('Enter')]) {
+          repeat();
+          assert.equal(result.textContent, expected, expression + ' repeated Equals');
+          if (copyResult) assert.equal(copyResult.disabled, false);
+          if (history) assert.equal(history.textContent, before);
+        }
+        press('7');
+        assert.equal(result.textContent, '7', 'new digit starts a new expression');
+      }
+      press('Escape');
+    }
+    assertRepeatedEquals(window, keypad);
+
     // Browser zoom, editing shortcuts and composition must not mutate the calculator.
     keypad.focus();
     key('2');
@@ -186,8 +223,9 @@ for (const [expression, expected] of [
     try {
       embedded.window.eval(fs.readFileSync(path.join(root,'assets/js/basic-calculator.js'),'utf8'));
       const calc=embedded.window.document.querySelector('[data-basic-calculator]');
-      assert.equal(calc.querySelector('[data-calc-history]'),null);
+      assert.ok(calc.querySelector('[data-calc-history]').open);
       assert.ok(calc.querySelector('[data-calc-grid] button'));
+      assertRepeatedEquals(embedded.window, calc);
     } finally { embedded.window.close(); }
   } finally {
     dom.window.close();

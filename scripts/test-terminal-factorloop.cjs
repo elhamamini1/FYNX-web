@@ -10,6 +10,18 @@ for (const f of ['quantlab.js', 'quantlab-research.js', 'factorloop.js']) eval(f
 for (const f of window.FynxTerminalPlugins) f(T, PG);
 let fail = 0; const ok = (c, m) => { if (!c || process.env.VERBOSE) console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fail++; };
 const F = T.FactorLoop;
+const breadthSample=[
+ {through:'2025-03-01',ic:0.2,spread:0.04,n:20},
+ {through:'2025-04-01',ic:0.1,spread:0.03,n:25},
+ {through:'2025-05-01',ic:-0.2,spread:0.02,n:31},
+ {through:'2026-01-01',ic:0.1,spread:0.03,n:35},
+ {through:'2025-06-01',ic:0.1,spread:0.03,n:'35'}
+];
+ok(JSON.stringify(F.stockCountThresholds?.(breadthSample)) === '[25,31,35]', 'threshold options use observed whole counts except the minimum');
+ok(JSON.stringify(F.stockCountThresholds?.([{n:20},{n:20},{n:-1},{n:25.5}])) === '[]', 'one usable stock count does not create a redundant filter');
+ok(JSON.stringify(F.shownValidationWindows(breadthSample,'positive','positive','2025',25).map(w=>w.n)) === '[25]', 'inclusive minimum stock count intersects with the date and sign filters');
+ok(F.shownValidationWindows(breadthSample,'all','all','all',36).length === 0 && F.shownValidationWindows(breadthSample,'all','all','all').length === 5, 'no matches is distinct from the default unfiltered evidence');
+
 ok(pages.factorloop && pages.rdagent && T.RENDER.factorloop && T.PAGE_NAMES.includes('FACTORLOOP'), 'FACTORLOOP page, aliases and panel registered');
 ok(Math.abs(F.spearman([1, 2, 3, 4], [10, 20, 30, 40]) - 1) < 1e-12 && Math.abs(F.spearman([1, 2, 3, 4], [4, 3, 2, 1]) + 1) < 1e-12 && JSON.stringify(F.rank([3, 1, 3, 2])) === JSON.stringify([2.5, 0, 2.5, 1]), 'Spearman and tied ranks');
 const dayAt = i => new Date(Date.UTC(2025,0,1+i*21)).toISOString().slice(0,10);

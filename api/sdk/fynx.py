@@ -2,6 +2,7 @@
 
 Never ship an API key to a browser or mobile app; call FYNX from your backend.
 
+    import os
     from fynx import Fynx
     fynx = Fynx(os.environ["FYNX_API_KEY"])
     rsi = fynx.indicators("rsi", {"values": [...], "period": 14})["result"]
@@ -46,16 +47,25 @@ class Fynx:
             req = urllib.request.Request(self.base_url + path, data=data, method=method, headers=headers)
             try:
                 with urllib.request.urlopen(req, timeout=self.timeout) as res:
-                    return json.loads(res.read() or b"{}")
+                    try:
+                        payload = json.loads(res.read())
+                    except ValueError:
+                        payload = None
+                    if not isinstance(payload, dict):
+                        raise FynxError(res.status, "invalid_response", "Expected a JSON object from FYNX.", res.headers.get("X-Request-Id"))
+                    return payload
             except urllib.error.HTTPError as e:
                 try:
                     payload = json.loads(e.read() or b"{}")
                 except ValueError:
                     payload = {}
-                if (e.code == 429 or e.code >= 500) and attempt < self.max_retries:
+                creates_record = method == "POST" and path in ("/v1/propfirm/rule-sets", "/v1/propfirm/accounts")
+                if (e.code == 429 or (e.code >= 500 and not creates_record)) and attempt < self.max_retries:
                     time.sleep(0.5 * 2 ** attempt)
                     continue
-                err = payload.get("error", {})
+                err = payload.get("error") if isinstance(payload, dict) else None
+                if not isinstance(err, dict):
+                    err = {}
                 raise FynxError(e.code, err.get("code", "http_error"), err.get("message", f"HTTP {e.code}"), e.headers.get("X-Request-Id")) from None
 
     def risk(self, name, data):
@@ -81,6 +91,16 @@ class Fynx:
     def options(self, name, data):
         """price, implied-volatility, payoff, probability, expected-move"""
         return self.request("POST", f"/v1/options/{name}", data)
+
+
+    def journal(self, name, data):
+        return self.request("POST", f"/v1/journal/{name}", data)
+
+    def simulation(self, name, data):
+        return self.request("POST", f"/v1/simulation/{name}", data)
+
+    def plan(self, name, data):
+        return self.request("POST", f"/v1/plan/{name}", data)
 
 
 class _PropFirm:

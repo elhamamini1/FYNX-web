@@ -343,3 +343,49 @@ html body[data-terminal-page=calculator] #toolsGrid .tool-card:is(:hover,:focus-
 @media(prefers-reduced-motion:reduce){
   html body[data-terminal-page=calculator] #toolsGrid .tool-card {transition:none;transform:none}
 }
+
+/* Keep calculation history at hand beside the taller sizing worksheet. */
+[data-terminal-page=calculator] .quick-calc :is(.calc-copy-row,[data-calc-history],.calc-links) { font-size:14px; margin-top:14px; overflow-wrap:anywhere }
+.quick-calc .calc-copy-row {display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+.quick-calc :is(.calc-copy-row,[data-calc-history]) button { padding:8px 12px; min-height:40px; border:1px solid var(--terminal-line); color:var(--terminal-text); background:var(--terminal-panel); cursor:pointer }
+.quick-calc :is(.calc-copy-row,[data-calc-history]) button:disabled {opacity:.6; cursor:default}
+.quick-calc [data-calc-history] { border-block:1px solid var(--terminal-line); padding:10px 0 }
+.quick-calc [data-calc-history] summary { font-weight:650; padding:10px 0; cursor:pointer }
+.quick-calc [data-calc-history] ol {padding:0; margin:0; font-variant-numeric:tabular-nums}
+.quick-calc [data-calc-history] li,.quick-calc .calc-links a {display:flex; align-items:center; justify-content:space-between; gap:10px; padding-block:9px; border-bottom:1px solid var(--terminal-line)}
+.quick-calc .calc-links a { color:var(--terminal-green); font-weight:600; min-height:44px }
+@media(min-width:960px) and (min-height:860px) {
+  [data-terminal-page=calculator] .hero .quick-calc { position:sticky; top:90px }
+}
+
+/* The recommended reading list can be several screens taller than the quizzes. */
+html body[data-fynx-terminal][data-terminal-page=learn] .terminal-learning-layout:has(#quiz-content:not([hidden])) {
+  grid-template-columns:minmax(0,1fr)
+}
+html body[data-fynx-terminal][data-terminal-page=learn] .terminal-learning-layout:has(#quiz-content:not([hidden])) .terminal-reading-rail { display:block }
+.terminal-learning-layout:has(#quiz-content:not([hidden])) .terminal-quiz-prompt { display:none }
+@media(min-width:1000px){
+  html body[data-fynx-terminal][data-terminal-page=learn] #quiz-content .learning-grid { grid-template-columns:repeat(5,minmax(0,1fr)) }
+  html body[data-fynx-terminal][data-terminal-page=learn] .terminal-learning-layout:has(#quiz-content:not([hidden])) .rn-grid { grid-template-columns:repeat(3,minmax(0,1fr)) }
+}
+#quiz-content > p a { display:inline-flex; align-items:center; min-height:44px; font-weight:650; margin-top:14px }
+.calendar-next {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr)); gap:12px; padding:16px 0; border-top:2px solid var(--terminal-text)}
+.calendar-next a {display:block; padding:16px; background:var(--terminal-panel); color:var(--terminal-green); font-size:14px}
+.calendar-next a:hover strong { text-decoration:underline; text-underline-offset:3px }
+.calendar-next span {display:block; margin-top:6px; font-size:13px; color:var(--terminal-muted); line-height:1.45}
+body[data-terminal-page=calendar] .terminal-calendar-main .mode-content.active {min-height:0}
+body[data-terminal-page=calendar] .terminal-calendar-main .module-frame {display:block; min-height:0; margin-bottom:0}
+body[data-terminal-page=research] .company-context {display:none}
+body[data-terminal-page=research]:has(#panel-financials:not([hidden])) .company-context {
+  display:grid; gap:10px; margin:0 0 24px; padding:18px; background:var(--terminal-panel); border-bottom:1px solid var(--terminal-line);
+}
+.company-context h3 {font-size:28px; margin:0; letter-spacing:-.03em}
+.company-context :is(h4,p) {margin:0; font-size:14px; line-height:1.5}
+.company-context h4 {margin-top:10px}
+.company-context .period-links {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,102px),1fr)); gap:6px}
+.company-context button {border:1px solid var(--terminal-line); color:var(--terminal-text); font:600 13px ui-monospace,monospace; background:var(--terminal-bg); padding:8px 5px; cursor:pointer; min-height:42px}
+.company-context button[aria-pressed=true]{color:white; background:#19543f}
+.company-context a {display:flex; align-items:center; min-height:40px; border-top:1px solid var(--terminal-line); font-size:14px; font-weight:650; color:var(--terminal-green)}
+@media(min-width:961px) and (min-height:670px){
+  [data-terminal-page=research] .terminal-research-layout:has(#panel-financials:not([hidden])) .terminal-research-rail {position:sticky; top:min(100px,calc(100dvh - 1080px)); align-self:start}
+}

@@ -148,7 +148,7 @@
               <a class="btn" href="/privacy">Privacy</a>
               <a class="btn" href="https://www.fynxfinanceworld.com/risk-disclosure" target="_blank" rel="noopener">Risk Disclosure</a>
             </div>
-            <div style="display:flex;gap:8px;align-items:center"><span id="saveStatus" role="status" aria-live="polite" class="status">Ready</span><button class="btn primary" type="submit">Save changes</button></div>
+            <div style="display:flex;gap:8px;align-items:center"><span id="saveStatus" role="status" aria-live="polite" class="status">Ready</span><button class="btn primary" type="submit" disabled>Save changes</button></div>
           </div>
         </form>
         <!-- Edge Radar account protection (moved here from Profile on 2026-12-10). Filled by /assets/js/edge/profile.js. -->
@@ -173,7 +173,23 @@
     const marketPills = document.getElementById('marketPills');
     const selectedMarkets = new Set();
     const form = document.getElementById('accountForm');
-    form.addEventListener('input',()=>profileDirty=true);form.addEventListener('click',event=>{if(event.target.closest('.market-pill'))profileDirty=true;});
+    function edited(){
+      profileDirty=true;
+      saveStatus.textContent='Unsaved changes';
+    }
+    form.addEventListener('input',edited);
+    form.addEventListener('change',edited);
+    form.addEventListener('click',event=>{if(event.target.closest('.market-pill'))edited();});
+    window.addEventListener('beforeunload',event=>{
+      if (!profileDirty) return;
+      event.preventDefault();
+      event.returnValue=true;
+    });
+    function lockProfile(locked){
+      for(const field of form.querySelectorAll('input,select,textarea,button'))field.disabled=locked;
+      form.setAttribute('aria-busy', String(locked));
+    }
+
     const saveStatus = document.getElementById('saveStatus');
     const photoStatus = document.getElementById('photoStatus');
     const profilePreview = document.getElementById('profilePreview');
@@ -195,6 +211,7 @@
 
     markets.forEach((m)=>{const b=document.createElement('button');b.type='button';b.className='market-pill';b.dataset.market=m;b.textContent=m.toUpperCase();b.onclick=()=>{b.classList.toggle('on');b.classList.contains('on')?selectedMarkets.add(m):selectedMarkets.delete(m)};marketPills.appendChild(b);});
 
+    lockProfile(true);
     function setForm(profile){
       profileRevision=sync.record('profile','default')?.revision||0;
       ['displayName','username','bio','country','timezone','preferredCurrency','experienceLevel','riskProfile'].forEach((id)=>{if(profile[id]!=null)document.getElementById(id).value=profile[id];});
@@ -206,14 +223,18 @@
     }
 
     onAuthStateChanged(auth, async (user)=>{
-      const epoch=++profileEpoch;profileOwner=user?.uid||null;profileDirty=false;form.reset();selectedMarkets.clear();profilePreview.src='';profilePreview.dataset.photoUrl='';form.querySelector('button[type=submit]').disabled=true;if(!user)return;
+      const epoch=++profileEpoch;profileOwner=user?.uid||null;profileDirty=false;form.reset();selectedMarkets.clear();profilePreview.src='';profilePreview.dataset.photoUrl='';lockProfile(true);
+      photoStatus.textContent='';
+      document.querySelectorAll('.market-pill').forEach(pill=>pill.classList.remove('on'));
+      if(!user){saveStatus.textContent='Sign in to edit your profile.';return;}
+      saveStatus.textContent='Loading profile…';
       try { const seeded = await bootstrapAccount(user);if(epoch!==profileEpoch||auth.currentUser?.uid!==user.uid)return;
       setForm({ ...seeded.profile, displayName: seeded.profile.displayName || user.displayName || '' });
-      form.querySelector('button[type=submit]').disabled = false; saveStatus.textContent = 'Ready';
-      } catch { saveStatus.textContent = 'Could not load your profile. Check your connection and reload before editing.'; form.querySelector('button[type=submit]').disabled = true; }
+      lockProfile(false); saveStatus.textContent = 'Ready';
+      } catch { if(epoch!==profileEpoch)return;saveStatus.textContent = 'Could not load your profile. Check your connection and reload before editing.'; form.querySelector('button[type=submit]').disabled = true; }
     });
 
-    subscribe(s=>{if(s.uid===profileOwner&&s.ready&&!profileDirty){const data=accountData('profile');if(data)setForm(data);}});
+    subscribe(s=>{if(profileOwner&&s.uid===profileOwner&&s.ready&&!profileDirty&&!form.querySelector("button[type=submit]").disabled){const data=accountData('profile');if(data)setForm(data);}});
     form.addEventListener('submit', async (e)=>{
       e.preventDefault();
       const user = auth.currentUser;
@@ -221,14 +242,17 @@
       if (button.disabled) return;
       if (!user) { saveStatus.textContent = 'Sign in again to save your profile.'; return; }
       if (!navigator.onLine) { saveStatus.textContent = 'You’re offline. Reconnect to save. Your changes are still here.'; return; }
-      button.disabled = true;
-      saveStatus.textContent = 'Saving...';
+      const epoch=profileEpoch;
+      const stillOwner=()=>epoch===profileEpoch && user.uid===profileOwner && user.uid===auth.currentUser?.uid;
+      if(!stillOwner())return;
+      lockProfile(true);
+      saveStatus.textContent = 'Saving…';
       try {
       let photoURL = profilePreview.dataset.photoUrl || '';
       const file = document.getElementById('profilePhoto').files?.[0];
       if(file){
-        try { photoStatus.textContent = 'Uploading photo...'; photoURL = await uploadProfilePhoto(user.uid, file); photoStatus.textContent = 'Photo uploaded.'; }
-        catch(err){ photoStatus.textContent = 'Photo upload failed. Choose an image under 5 MB and try again.'; throw err; }
+        try { photoStatus.textContent = 'Uploading photo...'; photoURL = await uploadProfilePhoto(user.uid, file); if(!stillOwner())return; photoStatus.textContent = 'Photo uploaded.'; }
+        catch(err){ if(!stillOwner())return; photoStatus.textContent = 'Photo upload failed. Choose an image under 5 MB and try again.'; throw err; }
       }
       const payload = {
         displayName: document.getElementById('displayName').value.trim(),
@@ -243,14 +267,23 @@
         photoURL
       };
       await saveUserProfile(user.uid, payload,{expectedRevision:profileRevision});
-      await updateAuthProfile({ displayName: payload.displayName, photoURL: payload.photoURL || null });
+      if(!stillOwner())return;
+      // Account sync has confirmed this write. A failed Auth mirror must not
+      // cause a second write against the old revision.
+      profileRevision=sync.record('profile','default')?.revision||0;
       profilePreview.dataset.photoUrl = payload.photoURL;
       if(payload.photoURL) profilePreview.src = payload.photoURL;
       try { localStorage.setItem('fynxUserName', payload.displayName || 'FYNX User'); } catch {}
       profileDirty=false;saveStatus.textContent = 'Saved to your account';
       document.getElementById('profilePhoto').value = '';
-      } catch (error) { saveStatus.textContent = 'Could not finish saving. Your changes are still here. Check your connection and try again.'; }
-      finally { button.disabled = false; }
+      try { await updateAuthProfile({ displayName: payload.displayName, photoURL: payload.photoURL || null }); }
+      catch { if(stillOwner())saveStatus.textContent='Profile saved. Your sign-in name or photo could not refresh yet.'; }
+      } catch (error) {
+        if(!stillOwner())return;
+        saveStatus.textContent = sync.status==='conflict'
+          ? 'Another device changed this profile. Review both versions in My workspace.'
+          : 'Could not confirm the save. Your changes are still here. Check your connection and try again.';
+      } finally { if(stillOwner())lockProfile(false); }
     });
 
     mountNotificationBell();

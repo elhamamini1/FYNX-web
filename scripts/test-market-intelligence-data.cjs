@@ -6,7 +6,7 @@ const vm=require('node:vm');
 const source=fs.readFileSync(require('node:path').join(__dirname,'../assets/js/market-intelligence-data.js'),'utf8');
 function harness(fetcher=async()=>{throw Error('offline');},seed={}){
   const cache=new Map(Object.entries(seed)),calls=[],events=[];
-  const window={fetch:async(...args)=>{calls.push(args);return fetcher(...args);},localStorage:{getItem:key=>cache.get(key)||null,setItem:(key,value)=>cache.set(key,value)},dispatchEvent:event=>events.push(event),CustomEvent:class{constructor(type,init){this.type=type;this.detail=init.detail;}}};
+  const window={fetch:async(...args)=>{calls.push(args);return fetcher(...args);},localStorage:{get length(){return cache.size;},key:i=>Array.from(cache.keys())[i],removeItem:key=>cache.delete(key),getItem:key=>cache.get(key)||null,setItem:(key,value)=>cache.set(key,value)},dispatchEvent:event=>events.push(event),CustomEvent:class{constructor(type,init){this.type=type;this.detail=init.detail;}}};
   vm.runInNewContext(source,{window,URL,URLSearchParams,AbortController,setTimeout,clearTimeout,Date,Map,Set,Object,Number,JSON});
   return {api:window.FYNXMarketIntelligenceData,calls,cache,events,window};
 }
@@ -158,4 +158,16 @@ test('a ten-minute-old edition snapshot stays inside the fifteen-minute refresh 
  const h=harness(undefined,{fynx_market_intelligence_v4_us_all:JSON.stringify(saved)});
  assert.equal((await h.api.loadHeadlines()).status,'fresh');
  assert.equal(h.calls.length,0);
+});
+
+test('public editions share a bounded cache and preserve other work under quota pressure',async()=>{
+ const older='fynx_market_intelligence_v4_gb_all',newer='fynx_market_intelligence_v4_us_official';
+ const h=harness(async()=>json(news()),{[older]:'x'.repeat(525000),[newer]:JSON.stringify(releases()),pending:'keep'});
+ await h.api.loadHeadlines();
+ assert(!h.cache.has(older));assert(h.cache.has(newer));assert(h.cache.has('fynx_market_intelligence_v4_us_all'));
+ assert.equal(h.cache.get('pending'),'keep');
+ const write=h.window.localStorage.setItem;
+ h.window.localStorage.setItem=(key,value)=>{if(key.endsWith('_all'))throw new Error('quota');write(key,value);};
+ assert.equal((await h.api.loadHeadlines('all',{force:true})).items.length,1);
+ assert(!Array.from(h.cache.keys()).some(key=>key.includes('probe')));
 });

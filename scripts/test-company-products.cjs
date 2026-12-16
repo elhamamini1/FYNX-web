@@ -37,7 +37,7 @@ test('company catalog uses real public destinations and distinguishes unavailabl
       if (product.status !== undefined) assert.equal(typeof product.status, 'string');
     }
   }
-  for (const name of ['FYNX Wallet', 'Quant Analyst', 'Edge Radar']) {
+  for (const name of ['FYNX Finance World Wallet', 'Quant Analyst', 'Edge Radar']) {
     const product = products.find(item => item.name.includes(name));
     assert(product, 'Missing known product: ' + name);
     assert(product.status, name + ': public availability needs an explicit label');
@@ -199,7 +199,7 @@ test('directory search combines words across fields and keeps the featured dupli
       return [...dialog.querySelectorAll('[data-product-item]')].filter(item => !item.closest('[hidden]')).map(item => item.querySelector('a').getAttribute('href'));
     };
     const wallet = search('wallet waitlist');
-    assert(wallet.includes('https://ea-la.github.io/FYNX-Wallet/'));
+    assert(wallet.includes('/wallet/'));
     assert.deepEqual(search('WAITLIST   wallet'), wallet);
     assert.equal(featured.hidden, true);
     // Match the current title, status and description across three fields.
@@ -225,7 +225,7 @@ test('static products page searches across catalog fields as well', async () => 
     const input = w.document.querySelector('main [data-company-products-search]');
     input.value='wallet waitlist';
     input.dispatchEvent(new w.Event('input',{bubbles:true}));
-    const row=w.document.querySelector('main [data-product-item] a[href="https://ea-la.github.io/FYNX-Wallet/"]').closest('[data-product-item]');
+    const row=w.document.querySelector('main [data-product-item] a[href="/wallet/"]').closest('[data-product-item]');
     assert.equal(row.closest('[hidden]'),null);
   } finally {dom.window.close();}
 });

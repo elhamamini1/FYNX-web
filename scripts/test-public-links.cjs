@@ -8,6 +8,8 @@ const {canonicalPath} = require('./url-routing.cjs');
 const root = path.resolve(__dirname, '..');
 const pages = publicSiteFiles(root);
 const routes = new Set(pages.map(canonicalPath));
+// The wallet is packaged verbatim, separately from the main site's HTML transforms.
+if (fs.existsSync(path.join(root,'wallet/index.html'))) routes.add('/wallet/');
 const broken = new Map(), legacy = new Map();
 let checked = 0;
 for (const file of pages) {

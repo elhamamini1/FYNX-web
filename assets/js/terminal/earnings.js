@@ -128,9 +128,12 @@
     return {reaction: summarize('react'), later: summarize('drift')};
   }
   const reactionSide = value => !finite(value) ? 'unknown' : Math.abs(value) <= 1e-12 ? 'flat' : value > 0 ? 'above' : 'below';
-  function filterReleaseHistory(rows, eps, reaction) {
+  const RELEASE_SESSIONS = [['before open', 'Before open'], ['during market', 'During market'], ['after close', 'After close']];
+  const releaseSession = row => RELEASE_SESSIONS.some(([key]) => key === row.session) ? row.session : 'unknown';
+  function filterReleaseHistory(rows, eps, reaction, session = 'all') {
     return rows.filter(row => (eps === 'all' || outcome(row) === eps) &&
-      (reaction === 'all' || reactionSide(row.react) === reaction));
+      (reaction === 'all' || reactionSide(row.react) === reaction) &&
+      (session === 'all' || releaseSession(row) === session));
   }
   // Export the displayed selection, not the unfiltered study. Text columns need only short
   // filing labels and ISO dates; keep arbitrary research text outside the spreadsheet.
@@ -293,8 +296,16 @@
       const option = el('option', '', label); option.value = key; reactionFilter.append(option);
     }
     reactionControl.append(reactionFilter);
+    const sessionControl = el('label', '', 'SEC filing session');
+    sessionControl.style.cssText = controls.style.cssText;
+    const sessionFilter = el('select'); sessionFilter.style.cssText = filter.style.cssText;
+    sessionFilter.setAttribute('aria-label', 'SEC filing session');
+    for (const [key, label] of [['all', 'All filing sessions'], ...RELEASE_SESSIONS, ['unknown', 'Filing time unavailable']]) {
+      const option = el('option', '', label); option.value = key; sessionFilter.append(option);
+    }
+    sessionControl.append(sessionFilter);
     const filters = el('div'); filters.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px 12px';
-    filters.append(controls, reactionControl);
+    filters.append(controls, reactionControl, sessionControl);
     const status = note(''); status.setAttribute('role', 'status');
     const cohort = el('section'); cohort.setAttribute('aria-label', 'Filtered release reaction');
     const reaction = note(''), later = note('');
@@ -317,7 +328,7 @@
       let url, link;
       try {
         url = URL.createObjectURL(new Blob([releaseHistoryCsv(reportSymbol, shown)], {type: 'text/csv;charset=utf-8'}));
-        link = el('a'); link.href = url; link.download = `fynx-earnings-${reportSymbol}-${filter.value}-${reactionFilter.value}.csv`;
+        link = el('a'); link.href = url; link.download = `fynx-earnings-${reportSymbol}-${filter.value}-${reactionFilter.value}${sessionFilter.value === 'all' ? '' : '-' + sessionFilter.value.replaceAll(' ', '-')}.csv`;
         document.body.append(link); link.click();
         downloadStatus.textContent = 'CSV download requested.';
       } catch {
@@ -330,7 +341,7 @@
     download.style.cssText = 'min-height:44px;max-width:100%;white-space:normal;align-self:end';
     filters.append(download);
     const refreshHistory = () => {
-      const rows = shown = filterReleaseHistory(S.rows, filter.value, reactionFilter.value).reverse();
+      const rows = shown = filterReleaseHistory(S.rows, filter.value, reactionFilter.value, sessionFilter.value).reverse();
       download.disabled = !rows.length;
       downloadStatus.textContent = '';
       tw.hidden = cohort.hidden = follow.hidden = !rows.length;
@@ -356,7 +367,7 @@
         const result = outcome(x), consensus = x.surprise?.consensus, prefix = finite(consensus) ? usd(consensus) + ' · ' : '';
         const surpriseLabel = result === 'unknown' ? (finite(consensus) ? usd(consensus) + ' · result unavailable' : '—') :
           prefix + (result === 'inline' ? 'In line' : `${result === 'beat' ? 'Beat' : 'Miss'} ${Math.abs(x.surprise.surprisePct).toFixed(1)}%`);
-        tr.append(c(fmtDay(x.filed)), c(x.session), c(x.eps ? usd(x.eps.eps) : '—'), c(x.eps && finite(x.eps.yoy) ? spct(x.eps.yoy, 0) : '—', x.eps && finite(x.eps.yoy) ? (x.eps.yoy >= 0 ? GREEN : RED) : null),
+        tr.append(c(fmtDay(x.filed)), c(releaseSession(x) === 'unknown' ? 'Unavailable' : x.session), c(x.eps ? usd(x.eps.eps) : '—'), c(x.eps && finite(x.eps.yoy) ? spct(x.eps.yoy, 0) : '—', x.eps && finite(x.eps.yoy) ? (x.eps.yoy >= 0 ? GREEN : RED) : null),
           c(surpriseLabel, result === 'beat' ? GREEN : result === 'miss' ? RED : null),
           c(finite(tone) ? (tone >= 0 ? '+' : '') + tone.toFixed(2) : '—', finite(tone) ? (tone > 0.2 ? GREEN : tone < -0.2 ? RED : AMBER) : null), c(x.tone?.guidance || '—', x.tone?.guidance === 'raised' ? GREEN : x.tone?.guidance === 'lowered' ? RED : null),
           c(spct(x.react), !finite(x.react) ? null : x.react >= 0 ? GREEN : RED), c(spct(x.car3)), c(spct(x.drift)), c(finite(x.volx) ? x.volx.toFixed(1) + '×' : '—'));
@@ -365,8 +376,9 @@
     };
     filter.addEventListener('change', refreshHistory);
     reactionFilter.addEventListener('change', refreshHistory);
+    sessionFilter.addEventListener('change', refreshHistory);
     refreshHistory();
-    out.append(card('RELEASE HISTORY (SEC 8-K ITEM 2.02) · RETURNS ARE ABNORMAL: STOCK MINUS S&P 500', filters, status, downloadStatus, cohort, follow, tw));
+    out.append(card('RELEASE HISTORY (SEC 8-K ITEM 2.02) · RETURNS ARE ABNORMAL: STOCK MINUS S&P 500', filters, note('Session is based on the SEC filing acceptance time in Eastern Time, which may differ from the earnings announcement.'), status, downloadStatus, cohort, follow, tw));
     out.append(card('HOW IT WORKS', ...[`Releases: every 8-K reporting Item 2.02 (results of operations) in the last two years from SEC EDGAR, with the SEC acceptance time, so after-close reports are measured on the next session. Tone: the Exhibit 99.1 press release is read on the server and only word counts are kept: (positive − negative) ÷ (positive + negative) using FYNX finance word lists with negation handling, plus whether the outlook was raised, lowered, maintained or given. FinBERT-style language models need a GPU server; word lists are transparent and fast.`, 'EPS: three-month diluted EPS from the company’s XBRL filings, matched to the release, with the same quarter a year earlier. Consensus and surprises come from Nasdaq when available. Implied move: the at-the-money straddle for the first expiry after the report, divided by the price (Cboe delayed), with the ordinary days before expiry taken out using the last expiry before the report (or the stock’s volatility on non-earnings days), so what is left is the move priced for the report itself. Average past move: the absolute reaction-day return.', `Event study: abnormal return = stock log return − S&P 500 log return, cumulated from 5 days before to 10 after. With ${S.rows.length} events, averages are noisy. ${r.d.source}. Not advice.`].map(note)));
     requestAnimationFrame(() => {
       const xs = Array.from({length: 16}, (_, i) => (i - 5 > 0 ? '+' : '') + (i - 5)), series = [{v: S.avgPath, color: AMBER, width: 2.2, name: 'All releases'}];
