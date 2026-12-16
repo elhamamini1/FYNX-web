@@ -206,6 +206,18 @@ const scoredDistance = O.score(perQuoteModel, distanceSample, true);
 for (const [key, score] of Object.entries(scoredDistance)) {
   ok(JSON.stringify(score.strikeBands) === JSON.stringify(expectedBands), key + ' strike bands separate exact 2% and 5%, misses, and unavailable prices');
 }
+const lockedMid = O.black(100, 100, 0.25, 0.3, 1, true);
+const lockedBandQuote = {F:100,K:100,D:1,Tm:0.25,iv:0.3,call:true,mid:lockedMid-0.03,bid:lockedMid-0.03,ask:lockedMid-0.03};
+for (const [name, score] of Object.entries(O.score(perQuoteModel,[...distanceSample,lockedBandQuote],true))) {
+  const bands = score.byStrike;
+  ok(bands?.[0].n === 3 && bands[1].n === 2 && bands[2].n === 2, name + ': denominators preserve every expiry/side quote');
+  ok(bands?.[0].direction.below.misses[0]?.strike === 102 && bands[2].direction.below.misses[0]?.strike === 94,
+    name + ': dollar ranking stays within band and direction');
+  ok(bands?.[0].direction.above.outside === 1 && bands[0].direction.above.relativeCount === 0 &&
+    bands[0].direction.above.medianWidthMiss === null, name + ': a locked-quote miss is dollar-only');
+  ok(bands?.[1].misses.length === 0 && bands[1].unavailable === 1, name + ': no usable misses is distinct from unavailable prices');
+}
+
 const bandTotal = rs => rs.reduce((n, b) => n + b.inside + b.outside + b.unavailable, 0);
 for (const row of a.evaluation.values()) {
   if (!row) continue;
