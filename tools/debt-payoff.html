@@ -894,6 +894,17 @@
       return balance > 0.005 ? null : {months, interest: interestTotal, paid};
     }
 
+    // Reuse the existing fixed-payment formula and confirm the rounded estimate
+    // against the same payoff model before showing it. Do not edit the base payment.
+    function alternateTimelinePayment(base, monthlyRate) {
+      const payment = paymentForMonths(base.loan, monthlyRate, base.months);
+      if (!Number.isSafeInteger(Math.round(payment * 100)) || payment - base.payment < 0.005 ||
+          payment <= base.loan * monthlyRate) return "";
+      const check = simulatePayoff(base.loan, monthlyRate, payment);
+      if (!check || check.months > base.months || !Number.isFinite(check.interest)) return "";
+      return ` To keep the ${base.months}-month timeline: about ${formatCurrency(payment)} per month total (${formatCurrency(payment - base.payment)} more than your current total payment).`;
+    }
+
     function renderAlternateDebtRate() {
       const input = document.getElementById("alternateDebtRate");
       const output = document.getElementById("alternateDebtRateResult");
@@ -920,12 +931,12 @@
         return;
       }
       if (base.payment <= firstInterest) {
-        output.textContent = `At this rate, the ${formatCurrency(base.payment)} payment does not exceed the first month’s interest of ${formatCurrency(firstInterest)}. The balance will not go down.`;
+        output.textContent = `At this rate, the ${formatCurrency(base.payment)} payment does not exceed the first month’s interest of ${formatCurrency(firstInterest)}. The balance will not go down.` + alternateTimelinePayment(base, monthlyRate);
         return;
       }
       const alternate = simulatePayoff(base.loan, monthlyRate, base.payment);
       if (!alternate || !Number.isFinite(alternate.interest)) {
-        output.textContent = "No payoff estimate within the calculator’s range at this rate.";
+        output.textContent = "No payoff estimate within the calculator’s range at this rate." + alternateTimelinePayment(base, monthlyRate);
         return;
       }
       const months = alternate.months - base.months, interest = alternate.interest - base.interest;
@@ -933,7 +944,7 @@
       const cost = Math.abs(interest) < 0.005 ? "the same interest to the cent" :
         `${formatCurrency(Math.abs(interest))} ${interest < 0 ? "less" : "more"} interest`;
       const change = months === 0 && Math.abs(interest) < 0.005 ? "the same payoff time and interest to the cent" : `${timing} and ${cost}`;
-      output.textContent = `At ${rate}%: ${plural(alternate.months, "month")} and ${formatCurrency(alternate.interest)} in interest. Compared with the regular plan: ${change}.`;
+      output.textContent = `At ${rate}%: ${plural(alternate.months, "month")} and ${formatCurrency(alternate.interest)} in interest. Compared with the regular plan: ${change}.` + (months > 0 ? alternateTimelinePayment(base, monthlyRate) : "");
     }
 
     let comparedUpfront = null;

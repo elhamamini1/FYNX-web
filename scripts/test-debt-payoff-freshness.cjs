@@ -479,3 +479,22 @@ test('yearly CSV cannot export stale or invalid results and handles unavailable 
   assert.match(unsupported.el('scheduleExportStatus').textContent, /couldn’t prepare the CSV/);
   assert.match(html, /id="yearlyExportBtn"[^>]*aria-describedby="scheduleExportHelp"[^>]*disabled/);
 });
+
+test('higher-rate comparison estimates the payment to keep the regular payoff timeline', () => {
+  const {el,fire}=boot(), rows=el('scheduleBody').innerHTML;
+  const set=v=>{el('alternateDebtRate').value=v;fire('alternateDebtRate','input');return el('alternateDebtRateResult').textContent;};
+  assert.match(set('20'),/To keep the 40-month timeline: about \$344\.53 per month total \(\$44\.53 more/);
+  assert.match(set('60'),/does not exceed.*To keep the 40-month timeline: about \$582\.79 per month total/);
+  assert.doesNotMatch(set('10'),/To keep/);
+  assert.doesNotMatch(set('0'),/To keep/);
+  assert.doesNotMatch(set('1e300'),/To keep|Infinity|NaN/);
+  assert.equal(el('scheduleBody').innerHTML,rows);
+  assert.equal(el('scheduleExportBtn').disabled,false);
+  set('20');el('extraPayment').value='100';fire('extraPayment','input');
+  assert.match(set('20'),/Calculate the regular plan/);
+  fire('calculateBtn','click');
+  const newMonths=el('monthsValue').textContent.split(' ')[0];
+  assert.notEqual(newMonths,'40');
+  assert.match(set('20'),new RegExp('To keep the '+newMonths+'-month timeline'));
+  fire('resetBtn','click'); assert.doesNotMatch(el('alternateDebtRateResult').textContent,/To keep/);
+});
