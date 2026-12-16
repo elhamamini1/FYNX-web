@@ -1,6 +1,27 @@
 {
- "generatedAt": "2026-12-15T12:46:45.800Z",
+ "generatedAt": "2026-12-16T07:00:20.739Z",
  "items": [
+  {
+   "reason": "sensitive subject",
+   "title": "Trump says Nvidia’s Jensen Huang controversy hurt US economy",
+   "sources": [
+    "The Business Times",
+    "The Economic Times",
+    "CNBC",
+    "Dailyhunt",
+    "DD News"
+   ],
+   "at": "2026-12-16T07:00:20.739Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "title": "France dismantles crypto investment fraud network, with searches in Cyprus; 2,600 victims",
+   "sources": [
+    "Cyprus Inform",
+    "BigGo Finance"
+   ],
+   "at": "2026-12-16T07:00:20.739Z"
+  },
   {
    "reason": "sensitive subject",
    "title": "France dismantles crypto investment fraud network, with searches in Cyprus; 2,600 victims",
@@ -40,39 +61,6 @@
     "CNBC"
    ],
    "at": "2026-12-13T23:52:42.996Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "Nvidia Scandal: How Did Alice Huang Help Send AI Chips to China?",
-   "sources": [
-    "Pakistan Matters"
-   ],
-   "at": "2026-12-13T06:29:06.241Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "European Natural Gas Winter Tracker: The Wind Dies Down, but So Does the Risk Premium",
-   "sources": [
-    "The Dark Side Of The Boom",
-    "Armenpress"
-   ],
-   "at": "2026-12-12T14:53:33.278Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "15 IT Employees Face US Visa Fraud Threats In Crypto Extortion Case In Hyderabad",
-   "sources": [
-    "Vibes Of India"
-   ],
-   "at": "2026-12-12T14:53:33.278Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "“Leak of Semiconductor Technology Successfully Developed for the First Time in Korea” ... Former Head of Major Law Firm Indicted While in Custody",
-   "sources": [
-    "매일경제"
-   ],
-   "at": "2026-12-12T14:53:33.278Z"
   }
  ]
 }
