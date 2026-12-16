@@ -828,6 +828,9 @@
     return {n, up, down, flat: n - up - down, missing: candidates - n,
       median: n ? QL.quantile(values, 0.5) : NaN, low: n ? values[0] : NaN, high: n ? values[n - 1] : NaN};
   }
+  function anomalyDisplayRows(rows, order) {
+    return (order === 'newest' ? [...rows].sort((a, b) => b.i - a.i) : rows).slice(0, 25);
+  }
   function anomalyOutcomeCard(r) {
     const title = 'Five-session outcome breakdown', t = el('table', 'fx-ml-tbl');
     t.setAttribute('aria-label', title);
@@ -901,7 +904,26 @@
     out.append(verdict(`${volNote} ${moveNote} These are historical observations, not a signal.`, null));
     out.append(anomalyOutcomeCard(r));
     const cb = chartBox(320); out.append(card('PRICE WITH FLAGGED DAYS (GREEN = UP DAY, RED = DOWN DAY)', cb));
-    out.append(card('MOST UNUSUAL DAYS', table(['Date', 'Why', 'Score', 'Return', 'Gap', 'Volume vs 60d', 'Next 5 days'], r.list.slice(0, 25).map(a => { const i = a.i, c = r.B.c; return [r.B.day[i], a.why, a.s.toFixed(2), spct(Math.log(c[i] / c[i - 1])), spct(Math.log(r.B.o[i] / c[i - 1])), r.B.v[i] ? (Math.exp(a.f[3])).toFixed(1) + '×' : '—', spct(a.next5)]; }), (i, j) => j === 3 || j === 6 ? (() => { const a = r.list[i], v = j === 3 ? Math.log(r.B.c[a.i] / r.B.c[a.i - 1]) : a.next5; return finite(v) ? (v >= 0 ? GREEN : RED) : null; })() : null)));
+    const eventRows = el('div'), rowStatus = note('');
+    rowStatus.setAttribute('role', 'status');
+    const drawEvents = order => {
+      const shown = anomalyDisplayRows(r.list, order);
+      eventRows.replaceChildren(table(['Date', 'Why', 'Score', 'Return', 'Gap', 'Volume vs 60d', 'Next 5 days'], shown.map(a => {
+        const i = a.i, c = r.B.c;
+        return [r.B.day[i], a.why, a.s.toFixed(2), spct(Math.log(c[i] / c[i - 1])), spct(Math.log(r.B.o[i] / c[i - 1])), r.B.v[i] ? (Math.exp(a.f[3])).toFixed(1) + '×' : '—', spct(a.next5)];
+      }), (i, j) => {
+        const a = shown[i], v = j === 3 ? Math.log(r.B.c[a.i] / r.B.c[a.i - 1]) : j === 6 ? a.next5 : NaN;
+        return finite(v) ? (v >= 0 ? GREEN : RED) : null;
+      }));
+      rowStatus.textContent = `Showing ${shown.length} of ${r.list.length} flagged days, ${order === 'newest' ? 'newest first' : 'highest score first'}.`;
+    };
+    const sort = sel('Sort flagged days', 'score', [['score', 'Highest anomaly score'], ['newest', 'Newest first']], drawEvents);
+    sort.style.cssText = 'display:grid;gap:4px;max-width:100%;padding-bottom:8px';
+    sort.querySelector('select').style.cssText = 'min-height:44px;max-width:100%';
+    const events = card('FLAGGED DAYS', sort, rowStatus, eventRows);
+    events.setAttribute('data-anomaly-flagged-days', '');
+    out.append(events);
+    drawEvents('score');
     out.append(card('HOW IT WORKS', ...[`Each day is described by its ${AFEAT.join(', ').toLowerCase()}, each scaled by the market’s own recent behaviour (60-day volatility, range and volume) so that a busy year and a quiet one are comparable.`, 'An isolation forest splits the data at random again and again. Unusual days get isolated in very few splits; the score (0 to 1) rises as the average number of splits falls. It needs no labels, which is why it is also used for fraud detection.', 'Delayed Yahoo Finance data. Not advice.'].map(note)));
     requestAnimationFrame(() => anomalyChart(cb, r, 0));
   }
@@ -983,5 +1005,5 @@
       grid: {cols: '1fr 1fr 1fr', areas: ['s1 s2 s3', 's4 s5 s6']}};
     const si = T.DESK_ORDER.indexOf('strategy'), qi = T.DESK_ORDER.indexOf('quant'), at = si >= 0 ? si + 1 : qi >= 0 ? qi + 1 : 1; T.DESK_ORDER.splice(at, 0, 'ailab');
   }
-  T.MLLab = {pairSpreadSeries, pairValidationStatus, pairLaterP, pairValidationIndices, pairValidationCsv, regimeForwardStats, regimeHoldout, regimeTransitions, probabilityCalibration, probabilityError, directionCallCounts, dirFeatures, mlpredRun, gbmHeldoutBias, volatilityForecastSides, volmlRun, regimeRun, pcaRun, pcaSectorShares, pairsRun, anomalyRun, anomalyOutcomeStats, rlRun};
+  T.MLLab = {pairSpreadSeries, pairValidationStatus, pairLaterP, pairValidationIndices, pairValidationCsv, regimeForwardStats, regimeHoldout, regimeTransitions, probabilityCalibration, probabilityError, directionCallCounts, dirFeatures, mlpredRun, gbmHeldoutBias, volatilityForecastSides, volmlRun, regimeRun, pcaRun, pcaSectorShares, pairsRun, anomalyRun, anomalyOutcomeStats, anomalyDisplayRows, rlRun};
 });
