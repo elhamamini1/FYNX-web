@@ -42,3 +42,14 @@ test('weekday direction splits the original samples, preserving exact zero and r
   assert.deepEqual([...outcomes(fixture,2)],[]);
   assert.equal(analysis.R[7].r,0);
 });
+
+for (const [choice,expected] of [
+ ['hour',[9,10,11,12,13,14]], ['largest',[10,11,13,12,9,14]], ['smallest',[9,12,11,13,10,14]], ['invalid',[9,10,11,12,13,14]]
+]) test('hours ' + choice + ' sort, with real zero, ties and missing moves distinct', () => {
+  const input=Object.freeze([
+    {hour:14,move:NaN}, {hour:12,move:.001}, {hour:9,move:0},
+    {hour:13,move:.002}, {hour:11,move:.002}, {hour:10,move:.002001}
+  ].map(Object.freeze));
+  assert.deepEqual(T.QuantResearch.sortWeekdayHours(input,choice).map(r=>r.hour),expected);
+  assert.deepEqual(input.map(r=>r.hour),[14,12,9,13,11,10]);
+});
