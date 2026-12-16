@@ -70,10 +70,21 @@
     bell.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.5 16h15L18 12.6V9a6 6 0 0 0-6-6zm-2 15a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
     bell.append(badge); badge.hidden = true; drop.hidden = true; drop.id = 'fx-belldrop'; bell.setAttribute('aria-controls', drop.id); bell.setAttribute('aria-expanded', 'false');
     wrap.append(bell); if (top && $('fx-edit')) top.insertBefore(wrap, $('fx-edit')); document.body.append(drop);
+    function positionDrop() {
+      if (!A.open) return;
+      const r = bell.getBoundingClientRect(), vw = document.documentElement.clientWidth;
+      const w = Math.min(400, vw - 16);
+      drop.style.top = Math.round(r.bottom + 6) + 'px';
+      drop.style.right = 'auto';
+      drop.style.left = Math.round(Math.min(Math.max(8, r.right - w), vw - w - 8)) + 'px';
+    }
     function toggle(force) {
       A.open = force ?? !A.open; drop.hidden = !A.open; bell.setAttribute('aria-expanded', String(A.open));
-      if (A.open) { const r = bell.getBoundingClientRect(); drop.style.top = Math.round(r.bottom + 6) + 'px'; const vw = document.documentElement.clientWidth, w = Math.min(400, vw - 16); drop.style.right = 'auto'; drop.style.left = Math.round(Math.min(Math.max(8, r.right - w), vw - w - 8)) + 'px'; draw(); drop.querySelector('button, a')?.focus({preventScroll: true}); }
+      if (A.open) { positionDrop(); draw(); drop.querySelector('button, a')?.focus({preventScroll: true}); }
     }
+    // Keep the open menu on-screen when rotating a phone or resizing the Terminal.
+    // Position only: do not rerender its items or move keyboard focus.
+    root.addEventListener('resize', positionDrop);
     document.addEventListener('click', e => {
       if (!A.open) return;
       // A control may already have been replaced by its own handler.

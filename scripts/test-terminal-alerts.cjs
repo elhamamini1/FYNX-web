@@ -52,3 +52,34 @@ test('engine: market alerts have their own category, 36 h de-duplication window,
   assert.match(src, /saveManyAccountState\(todo\.slice\(i, i \+ 50\)/, 'mark all read in batches, only unread');
   assert.doesNotMatch(src, /where\("read", "==", false\), where\("archived", "==", false\)/, 'no longer rewrites every old notification');
 });
+
+test('open Terminal bell stays aligned on resize without replacing the focused control', () => {
+  const {JSDOM} = require('jsdom');
+  const dom = new JSDOM('<div><div class="fx-top-actions"></div><button id="fx-edit">Edit</button></div>',
+    {url: 'https://www.fynxfinanceworld.com/terminal', runScripts:'outside-only', pretendToBeVisual:true});
+  try {
+    const w=dom.window, d=w.document;
+    let width=1280, bottom=42;
+    Object.defineProperty(d.documentElement,'clientWidth',{get:()=>width});
+    w.FynxNotifyBridge = {onUser(cb){cb(null);},onNotifications(){},onAccount(){}};
+    const el=(tag,cls='',str='')=>Object.assign(d.createElement(tag),{className:cls,textContent:str});
+    const btn=(text,cls,fn,label)=>{const n=el('button',cls,text);n.onclick=fn;if(label)n.setAttribute('aria-label',label);return n;};
+    w.eval(fs.readFileSync(path.join(__dirname,'../assets/js/terminal/alerts.js'),'utf8'));
+    w.FynxTerminalPlugins[0]({S:{},el,btn,store:new Map(),DESK_DEFS:{}});
+    const bell=d.querySelector('.fx-bell'),drop=d.getElementById('fx-belldrop');
+    bell.getBoundingClientRect=()=>({right:width-24,bottom});
+    bell.click();
+    const signIn=drop.querySelector('a');
+    assert.equal(d.activeElement,signIn);
+    assert.equal(drop.style.left,'856px');
+    width=390;bottom=64;w.dispatchEvent(new w.Event('resize'));
+    assert.equal(drop.style.left,'8px'); assert.equal(drop.style.top,'70px');
+    assert.equal(drop.querySelector('a'),signIn);
+    assert.equal(d.activeElement,signIn);
+    assert.equal(bell.getAttribute('aria-expanded'),'true');
+    d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape'}));
+    assert.equal(d.activeElement,bell); assert.equal(drop.hidden,true);
+    width=1000;w.dispatchEvent(new w.Event('resize')); assert.equal(drop.style.left,'8px');
+    bell.click(); assert.equal(drop.style.left,'576px');
+  } finally { dom.window.close(); }
+});
