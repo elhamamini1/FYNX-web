@@ -1191,7 +1191,12 @@ function buildTabs(){
       t.dataset.market = key;
       t.className = 'tab';
       t.textContent = obj.label;
-      t.addEventListener('click', () => { STATE.active = key; rememberMarket(key); renderAll(); });
+      t.addEventListener('click', () => {
+        STATE.active = key;
+        rememberMarket(key);
+        renderAll();
+        announceScheduleSelection();
+      });
       tabsEl.appendChild(t);
     }
   }
@@ -1707,6 +1712,9 @@ function renderNextChange(activeKey, displayTZ, now){
   nextChangeEl.textContent = `${ev.session.venue} ${ev.kind} in ${h}h ${m}m (${at}${daySuffix})`;
 }
 
+function announceScheduleSelection(){
+  refreshStatus.textContent = `${MARKETS[STATE.active].label} schedule shown in ${STATE.tz}.`;
+}
 function renderAll(){
   const now = new Date();
   renderSubtitle(STATE.tz, now);
@@ -1739,6 +1747,7 @@ tzSelect.addEventListener('change', ()=>{
   rememberTimezone(STATE.tz);
   tickClock();
   renderAll();
+  announceScheduleSelection();
 });
 refreshBtn.addEventListener('click', ()=>{
   tickClock();

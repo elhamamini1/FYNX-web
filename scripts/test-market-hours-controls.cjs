@@ -53,6 +53,7 @@ const context = {
   tabsEl, document, STATE,
   MARKETS: { forex: { label: 'Forex' }, stocks: { label: 'Stocks' }, crypto: { label: 'Crypto' } },
   rememberMarket(market) { rememberedMarkets.push(market); },
+  announceScheduleSelection() {},
   renderAll() { renderCount++; context.buildTabs(); }
 };
 vm.runInNewContext(source, context, { timeout: 1000 });
@@ -289,7 +290,7 @@ console.log('Market Hours control semantics and stable renderer: PASS');
     const context = { Intl: intl, localStorage: storage, tzSelect: select,
       MARKETS: { forex: {}, stocks: {}, options: {}, crypto: {} },
       document: { createElement: () => ({}) },
-      tickClock: () => clock++, renderAll: () => renders++ };
+      tickClock: () => clock++, renderAll: () => renders++, announceScheduleSelection() {} };
     const market = vm.runInNewContext(html.slice(first, last) + '\n' + listener[0] + '\nbuildTZMenu();\n({active: STATE.active, rememberMarket});', context);
     return { select, options, market, get clock() { return clock; }, get renders() { return renders; } };
   }
@@ -477,4 +478,30 @@ console.log('Market Hours control semantics and stable renderer: PASS');
     assert.equal(show('2026-12-07T14:30:00Z','UTC','NASDAQ').next,ny.next);
     console.log('Market Hours regular stock sessions: venue weekends, Hong Kong lunch, date edges and cross-midnight countdown passed.');
   } finally {dom.window.close();}
+}
+
+{
+ const {JSDOM}=require('jsdom');
+ const inline=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].find(m=>m[1].includes('const MARKETS = {'))[1];
+ const dom=new JSDOM(html,{url:'https://www.fynxfinanceworld.com/tools/market-hours',runScripts:'outside-only'});
+ try{
+  const {window}=dom,doc=window.document,callbacks=[];
+  window.setInterval=(fn,ms)=>callbacks.push([fn,ms]);
+  window.eval(inline);
+  const status=doc.getElementById('refreshStatus'),tz=doc.getElementById('tz');
+  const stocks=doc.querySelector('[data-market="stocks"]');
+  assert.equal(status.textContent,'');
+  stocks.focus();stocks.click();
+  assert.equal(status.textContent,stocks.textContent+' schedule shown in '+tz.value+'.');
+  assert.equal(doc.activeElement,stocks);
+  tz.value=tz.value==='Asia/Tokyo'?'America/Boise':'Asia/Tokyo';
+  tz.focus();tz.dispatchEvent(new window.Event('change',{bubbles:true}));
+  const message=stocks.textContent+' schedule shown in '+tz.value+'.';
+  assert.equal(status.textContent,message);
+  assert.equal(doc.activeElement,tz);
+  for(const [callback] of callbacks)callback();
+  doc.dispatchEvent(new window.Event('visibilitychange'));
+  assert.equal(status.textContent,message,'background refreshes do not change the live region');
+ }finally{dom.window.close();}
+ console.log('Market Hours selection announcements: PASS');
 }
