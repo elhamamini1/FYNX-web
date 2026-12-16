@@ -1,0 +1,26 @@
+'use strict';
+const {test}=require('node:test'),a=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const src=fs.readFileSync(path.join(__dirname,'../assets/js/pro-workspace.js'),'utf8');
+const start=src.indexOf('function modeledScenarioWinRate('),end=src.indexOf('function renderScenarioCost(');
+const calc=start>=0?vm.runInNewContext(src.slice(start,end)+'\nmodeledScenarioWinRate'):()=>null;
+const check=(units,lossAtStop,profitAtTarget,rate)=>calc({units,lossAtStop,profitAtTarget},rate);
+for(const [title,args,kind,expected] of [
+ ['no costs',[50,100,200,0],'rate',100/3],
+ ['per-unit cost',[50,100,200,1],'rate',50],
+ ['only target breaks even',[50,100,200,4],'target-only'],
+ ['target is negative',[50,100,200,5],'unreachable'],
+ ['decimal cancellation',[3,1,.3,.1],'target-only'],
+ ['zero position',[0,100,200,1],'missing'],
+ ['zero gross reward',[50,100,0,0],'missing'],
+ ['unavailable gross stop',[50,undefined,200,0],'missing'],
+ ['unsupported negatives',[50,100,200,-1],'missing'],
+ ['cost overflow',[1e308,100,200,2],'missing'],
+ ['stable ratio without overflowing sum',[1,1e308,1e308,0],'rate',50],
+ ['interior near zero',[1,1e-12,1,0],'rate',1e-10],
+ ['interior near 100 percent',[1,1,1e-10,0],'rate',99.99999999],
+]){
+ test(title,()=>{
+  const result=check(...args);a.equal(result?.kind,kind);
+  if(expected!==undefined){a.ok(Number.isFinite(result.percent));a.ok(Math.abs(result.percent-expected)<Math.max(1e-15,Math.abs(expected)*1e-14));}
+ });
+}
