@@ -199,6 +199,22 @@
     host.append(scaleBar(3, '%'), legend(!large ? `Size = market value · ${ago(d.stocks?.asOf || d.generatedAt)}` : `US-listed companies over $10B by exchange-reported sector. Tile size = market value, colour = today’s move; chips show each sector’s cap-weighted move. ${d.sources?.stocks || 'Nasdaq screener'}, ${ago(d.stocks?.asOf || d.generatedAt)}.`));
   }
 
+  // A mode change redraws the whole panel, including the button that launched it.
+  // Keep the keyboard on the replacement control, without taking focus from elsewhere.
+  function modeTabs(host, choices, mode, changeMode) {
+    const row = el('div', 'hm-tabs');
+    for (const [key, label] of choices) {
+      const button = btn(label, 'fx-chip' + (mode === key ? ' hm-on' : ''), () => {
+        const restoreFocus = row.contains(host.ownerDocument.activeElement);
+        changeMode(key);
+        if (restoreFocus) host.querySelector(':scope > .hm-tabs > button[aria-pressed="true"]')?.focus({preventScroll: true});
+      });
+      button.setAttribute('aria-pressed', String(mode === key));
+      row.append(button);
+    }
+    host.append(row);
+  }
+
   /* --- 3. Futures heat map --------------------------------------------------------------------- */
   const COMPLEX = [['Equity futures', 'EQUITY INDEX'], ['Rate futures', 'RATES'], ['Energy', 'ENERGY'], ['Metals', 'METALS'], ['Agriculture', 'GRAINS & SOFTS'], ['Currency futures', 'CURRENCIES']];
   function futMap(host, {big: large = false} = {}) {
@@ -207,8 +223,11 @@
     if (!rows.length) return host.append(el('p', 'fx-empty', 'Waiting for futures quotes…'));
     const {up, flat, down} = breadth(rows.flatMap(r => r.ids.map(id => quoteFor(id).changePercent)));
     setText('n-futmap', `${up} up · ${flat} flat · ${down} down`);
-    const tabsRow = el('div', 'hm-tabs'); for (const [k, l] of [['pct', 'Move %'], ['sigma', 'Vs normal (σ)']]) { const b = btn(l, 'fx-chip' + (mode === k ? ' hm-on' : ''), () => { store.set('hm-fut-mode', k); host.replaceChildren(); futMap(host, {big: large}); }); b.setAttribute('aria-pressed', String(mode === k)); tabsRow.append(b); }
-    host.append(tabsRow);
+    modeTabs(host, [['pct', 'Move %'], ['sigma', 'Vs normal (σ)']], mode, key => {
+      store.set('hm-fut-mode', key);
+      host.replaceChildren();
+      futMap(host, {big: large});
+    });
     const grid = el('div', 'hm-fut' + (large ? ' hm-fut-lg' : ''));
     for (const r of rows) {
       const sec = el('div', 'hm-futrow'), avg = r.ids.reduce((a, id) => a + quoteFor(id).changePercent, 0) / r.ids.length;
@@ -288,8 +307,11 @@
   /* --- 5. Crypto & currencies ------------------------------------------------------------------ */
   async function cfxMap(host, {big: large = false} = {}) {
     const mode = store.get('hm-cfx-mode') || (S.deskKey === 'forex' ? 'fx' : 'crypto');
-    const tabsRow = el('div', 'hm-tabs'); for (const [k, l] of [['crypto', 'Crypto'], ['fx', 'Currencies']]) { const b = btn(l, 'fx-chip' + (mode === k ? ' hm-on' : ''), () => { store.set('hm-cfx-mode', k); host.replaceChildren(); cfxMap(host, {big: large}); }); b.setAttribute('aria-pressed', String(mode === k)); tabsRow.append(b); }
-    host.append(tabsRow);
+    modeTabs(host, [['crypto', 'Crypto'], ['fx', 'Currencies']], mode, key => {
+      store.set('hm-cfx-mode', key);
+      host.replaceChildren();
+      cfxMap(host, {big: large});
+    });
     if (mode === 'fx') {
       const groups = [['FX majors', 'MAJORS'], ['FX crosses', 'CROSSES'], ['FX emerging', 'EMERGING']].map(([g, l]) => ({l, ids: universe([g]).filter(id => finite(quoteFor(id)?.changePercent))})).filter(g => g.ids.length);
       if (!groups.length) return host.append(el('p', 'fx-empty', 'Waiting for FX quotes…'));
