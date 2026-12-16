@@ -1,6 +1,7 @@
 {
   "assets/js/terminal/heatmaps.js": "20261215-heatmap-mode-focus-1",
-  "assets/js/terminal/phone.js": "20261212-terminal-iphone-1",
-  "assets/js/terminal/iphone.js": "20261212-terminal-iphone-1",
-  "assets/css/terminal-iphone.css": "20261212-terminal-iphone-1"
+  "assets/js/terminal/tour.js": "20261215-iphone-menu-1",
+  "assets/js/terminal/phone.js": "20261215-iphone-menu-1",
+  "assets/js/terminal/iphone.js": "20261215-iphone-menu-1",
+  "assets/css/terminal-iphone.css": "20261215-iphone-menu-1"
 }

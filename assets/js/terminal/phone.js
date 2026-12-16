@@ -2,28 +2,45 @@
  * Other devices retain the width-based sheet and desktop controls. */
 (async () => {
   'use strict';
+  const plus = document.body.classList.contains('fx-plus');
   // Width alone would include small computer windows, Android and split-view iPad.
   // Keep the regular phone UI as the fallback if either iPhone asset fails.
   if (/\biPhone\b/i.test(navigator.userAgent) && window.top === window && window.HTMLDialogElement?.prototype.showModal) {
     const styles = document.createElement('link');
     styles.rel = 'stylesheet';
-    styles.href = '/assets/css/terminal-iphone.css?v=20261212-terminal-iphone-1';
+    styles.href = '/assets/css/terminal-iphone.css?v=20261215-iphone-menu-1';
     const loaded = new Promise((resolve, reject) => { styles.onload = resolve; styles.onerror = reject; });
     // The application runs the registered plugins after all deferred scripts
     // have loaded. The menu needs the live buttons those plugins create.
-    const ready = new Promise(resolve => (window.FynxTerminalPlugins ||= []).push(resolve));
+    // Plus builds its own controls synchronously in the same launch task.
+    // It never registers or loads Professional plugins.
+    const ready = plus ? Promise.resolve() : new Promise(resolve => (window.FynxTerminalPlugins ||= []).push(resolve));
+    const pending = document.createElement('style');
+    pending.id = 'fi-loading';
+    pending.textContent = 'html body.fx-terminal:is(.fx-plus,.fx-terminal) > :is(.fx-top,.fx-deskbar,#tr-nav,#fx-keys,.fynx-lang){display:none!important}';
+    document.head.append(pending);
+    let timer;
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error('Menu load timed out')), 8000);
+    });
     document.head.append(styles);
     try {
-      const [phone, , terminal] = await Promise.all([import('/assets/js/terminal/iphone.js?v=20261212-terminal-iphone-1'), loaded, ready]);
-      phone.mount(terminal.KEYS);
+      const [phone, , terminal] = await Promise.race([
+        Promise.all([import('/assets/js/terminal/iphone.js?v=20261215-iphone-menu-1'), loaded, ready]), timeout
+      ]);
+      phone.mount(terminal?.KEYS);
       // Repaint any charts already drawn while the module was loading.
-      terminal.R('focus', 'nperf', 'dsect');
+      terminal?.R('focus', 'nperf', 'dsect');
       return;
     } catch (error) {
       styles.remove();
       console.warn('Terminal is using the standard phone layout.', error);
+    } finally {
+      clearTimeout(timer);
+      pending.remove();
     }
   }
+  if (plus) return;
 
   const top = document.querySelector('header.fx-top'); if (!top) return;
   const mq = matchMedia('(max-width:760px)');

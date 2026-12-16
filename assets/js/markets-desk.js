@@ -107,7 +107,7 @@ window.FynxMarketsDesk = function (uid) {
     if(e.target===dialog && (e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)) dialog.close();
   });
   function show(title,copy,image,paid=true,origin=document.activeElement) {
-    if (!dialog.open) opener=origin;
+    if (!dialog.open) opener=origin?.closest?.('#fx-msheet') ? $('fx-mmenu') : origin;
     const h=el('h2','',title), close=btn('×','fx-close',()=>dialog.close(),'Close');
     h.id='fx-upgrade-label';
     dialog.replaceChildren(close,el('b','fx-tier',paid?'PROFESSIONAL':'PLUS  /  MARKETS'),h);
@@ -390,6 +390,7 @@ window.FynxMarketsDesk = function (uid) {
   plan.id='fx-plan';tour.id='fx-tour-btn';
   $('fx-build').before(plan,tour);
   const bell=locked('','fx-editbtn',register('Alerts','Manage your Terminal alerts and review triggered events.'));
+  bell.id='fx-plus-alerts';
   bell.append(svg('svg',{viewBox:'0 0 24 24',width:15,height:15,'aria-hidden':'true'}));
   bell.firstChild.append(svg('path',{d:'M4 18h16l-2-4V9a6 6 0 0 0-12 0v5z M10 21h4',stroke:'currentColor','stroke-width':2,fill:'none'}));
   $('fx-edit').before(bell);

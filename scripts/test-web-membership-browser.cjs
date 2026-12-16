@@ -10,8 +10,70 @@ const {protect}=require('./protect-membership.cjs');
 const {access,unlock}=require('../backend/web-access.cjs');
 const {createServer}=require('./serve-static-preview.cjs');
 
-async function exercise(browser,base,privateKey,story,tier){
- const page=await browser.newPage(),uid='fixture-'+tier;
+// Exercise both *packaged* shells. The standalone Terminal harness loads the
+// full set of scripts and cannot detect omissions in the protected Plus release.
+async function iphoneMenu(page, base, tier, opened) {
+ const plus=tier==='plus';
+ const menu=page.locator('#fx-msheet');
+ await page.goto(base+'/terminal');
+ await page.waitForSelector('html.fi-ready');
+ assert.deepEqual(opened,[plus?'markets':'terminal']);
+ assert.equal(await page.locator('.fx-top .fi-profile').getAttribute('href'),'/profile');
+ assert.equal(await page.locator('#fx-brand').textContent(),'FYNX Terminal');
+ assert.equal(await page.locator('.fx-top > :visible').count(),3);
+ assert.equal(await page.locator('.fx-deskbar:visible,#fx-cmd-form:visible,#tr-nav:visible,#fx-keys:visible,.fynx-lang:visible').count(),0);
+ for(const [width,height] of [[320,568],[440,956],[844,390],[390,844]]){
+   await page.setViewportSize({width,height});
+   const rect=await page.locator('#fx-brand').boundingBox();
+   assert.ok(Math.abs(rect.x+rect.width/2-width/2)<=1,'center brand at '+width);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'fit workspace at '+width);
+   await page.tap('#fx-mmenu');
+   assert.ok(await menu.evaluate(n=>n.matches(':modal')));
+   assert.equal(await menu.locator('#fx-deskbar-list .fx-desk:visible').count(),18);
+   assert.equal(await menu.locator('#fx-deskbar-list .fx-pro-tab').count(),plus?17:0);
+   assert.ok(await menu.locator('.fi-scroll').evaluate(n=>n.scrollWidth<=n.clientWidth+1),'fit menu at '+width);
+   await page.tap('#fi-account');
+   assert.ok(await menu.locator('#fx-plan').isVisible());
+   assert.equal(await menu.locator('a[href="/account-settings"]').count(),1);
+   await page.tap('#fi-close');
+   assert.equal(await menu.isVisible(),false);
+ }
+ await page.tap('#fx-mmenu');
+ await page.tap('#fx-deskbar-list .fx-desk:text-is("QUANT")');
+ assert.equal(await menu.isVisible(),false);
+ if(plus){
+   await page.waitForFunction(()=>document.querySelector('dialog.fx-upgrade[open] img')?.naturalWidth>0);
+   assert.equal(await page.textContent('#fx-upgrade-label'),'QUANT');
+   assert.equal(await page.evaluate(()=>typeof window.FynxTerminalPlugins),'undefined');
+   await page.tap('.fx-upgrade .fx-close');
+   await page.waitForFunction(()=>document.activeElement.id==='fx-mmenu');
+   await page.tap('#fx-mmenu');
+   await page.tap('#fx-deskbar-note [data-panel="movers"]');
+   assert.equal(await menu.isVisible(),false);
+   assert.ok(await page.locator('#tp-movers').evaluate(n=>n.getBoundingClientRect().top<innerHeight));
+   await page.tap('#fx-mmenu');
+   await page.fill('#fx-command','QQQ');
+   await page.tap('#fx-cmd-form button');
+   await page.waitForFunction(()=>document.querySelector('#t-focus').textContent.includes('QQQ'));
+ }else{
+   await page.waitForSelector('#fx-main[data-desk="quant"]');
+   assert.equal(await page.locator('.fx-upgrade,.fx-pro-tab,.fx-tour').count(),0);
+   await page.tap('#fx-mmenu');
+   await page.tap('#fi-tools');
+   await page.tap('#fx-tour-btn');
+   await page.waitForSelector('.fx-tour-card');
+   await page.tap('.fx-tour-skip');
+ }
+ assert.equal(await menu.isVisible(),false);
+ assert.deepEqual(opened,[plus?'markets':'terminal']);
+ console.log('Packaged iPhone menu passed for '+tier);
+}
+
+async function exercise(browser,base,privateKey,story,tier,iphone=false){
+ const page=await browser.newPage(iphone?{
+   viewport:{width:390,height:844},isMobile:true,hasTouch:true,
+   userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1'
+ }:{}),uid='fixture-'+tier;
  const errors=[],opened=[];
  let verifiedTier=tier;
  page.on('pageerror',err=>errors.push(err.message));
@@ -58,6 +120,11 @@ async function exercise(browser,base,privateKey,story,tier){
    return {};
  });
  try{
+   if(iphone){
+     await iphoneMenu(page,base,tier,opened);
+     assert.deepEqual(errors,[]);
+     return;
+   }
    await page.goto(base+story);
    await page.waitForSelector(tier?'#analysis':'.member-wall',{state:'attached'});
    assert.equal(await page.locator('#analysis').count(),tier?1:0);
@@ -184,7 +251,9 @@ async function run(){
  const browser=await chromium.launch({headless:true,...(process.env.FYNX_CHROMIUM_PATH?{executablePath:process.env.FYNX_CHROMIUM_PATH}:{channel:'chrome'})});
  try{
    await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-   for(const tier of [null,'starter','plus','pro'])await exercise(browser,'http://127.0.0.1:'+server.address().port,privateKey,story,tier);
+   const base='http://127.0.0.1:'+server.address().port;
+   for(const tier of [null,'starter','plus','pro'])await exercise(browser,base,privateKey,story,tier);
+   for(const tier of ['plus','pro'])await exercise(browser,base,privateKey,story,tier,true);
  }finally{server.close();await browser.close();}
 }
 run().catch(error=>{console.error(error);process.exitCode=1;});

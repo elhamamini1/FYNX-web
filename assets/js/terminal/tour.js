@@ -260,6 +260,9 @@
       for (let i = 0; i < 360 && !ready(); i++) await new Promise(r => setTimeout(r, 500));
       if (!ready()) return;
       await new Promise(r => setTimeout(r, 900));
+      // On iPhone the first visit opens directly on the desk. The tour is
+      // still available in Workspace tools, by command and via ?tour=1.
+      if (!forced && (document.documentElement.classList.contains('fi-ready') || $('fi-loading'))) return;
       if (!root && !document.querySelector('.fx-gg,.ftg-gate')) start();
     } catch (e) { T.report?.('tour', e); }
   })();

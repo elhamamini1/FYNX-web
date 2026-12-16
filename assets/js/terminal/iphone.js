@@ -37,24 +37,24 @@ function group(id, label, ...items) {
   return {section, toggle, expand};
 }
 
-function bindMenu(dialog, scroller, trigger, desk, desks) {
+function bindMenu(dialog, scroller, trigger, prepare) {
   const viewport = window.visualViewport;
   const close = dialog.querySelector('.fx-mclose');
+  const notifications = () => dialog.querySelector('.fx-bell[aria-expanded=true]');
   const language = () => dialog.querySelector('.fynx-lang-btn[aria-expanded=true]');
-  let opener, scroll;
+  let scroll;
   function fit() {
     if (!viewport) return;
     dialog.style.height = viewport.height + 'px';
     dialog.style.top = viewport.offsetTop + 'px';
   }
-  function show(from) {
+  function show() {
     if (dialog.open) return;
-    opener = from;
     scroll = window.scrollY;
     root.style.setProperty('--fi-scroll', -scroll + 'px');
     root.classList.add('fi-open');
-    from.setAttribute('aria-expanded', 'true');
-    desks.expand(from === desk);
+    trigger.setAttribute('aria-expanded', 'true');
+    prepare();
     const route = location.hash.slice(1).split(/[/?]/)[0];
     for (const item of dialog.querySelectorAll('.tr-nav-btn, .fx-key')) {
       if (route && item.dataset.page === route) item.setAttribute('aria-current', 'page');
@@ -66,33 +66,28 @@ function bindMenu(dialog, scroller, trigger, desk, desks) {
     viewport?.addEventListener('scroll', fit);
     scroller.scrollTop = 0;
     close.focus({preventScroll:true});
-    if (from === desk) {
-      desks.toggle.focus({preventScroll:true});
-      scroller.scrollTop = desks.toggle.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
-    }
   }
   function release() {
-    if (!opener) return;
+    if (scroll == null) return;
     viewport?.removeEventListener('resize', fit);
     viewport?.removeEventListener('scroll', fit);
     root.classList.remove('fi-open');
     root.style.removeProperty('--fi-scroll');
-    opener.setAttribute('aria-expanded', 'false');
-    opener.focus({preventScroll:true});
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.focus({preventScroll:true});
     window.scrollTo({top:scroll, behavior:'instant'});
-    opener = null;
+    scroll = null;
   }
   function dismiss() {
     language()?.click();
+    notifications()?.click();
     dialog.close();
     release();
   }
-  for (const b of [trigger, desk]) {
-    b.setAttribute('aria-expanded', 'false');
-    b.setAttribute('aria-controls', dialog.id);
-    b.setAttribute('aria-haspopup', 'dialog');
-    b.addEventListener('click', () => show(b));
-  }
+  trigger.setAttribute('aria-expanded', 'false');
+  trigger.setAttribute('aria-controls', dialog.id);
+  trigger.setAttribute('aria-haspopup', 'dialog');
+  trigger.addEventListener('click', show);
   dialog.addEventListener('cancel', e => { e.preventDefault(); dismiss(); });
   dialog.addEventListener('close', () => { if (!dialog.open) release(); });
   // Release the top layer before invoking a command, a second dialog or
@@ -100,9 +95,10 @@ function bindMenu(dialog, scroller, trigger, desk, desks) {
   dialog.addEventListener('click', e => {
     const action = e.target.closest('button,a');
     if (!action || action.closest('.fynx-lang,.fynx-lang-pop') ||
-        action.matches('.fi-group > button,.ftg-guest-min,#fx-cmd-form button')) return;
+        action.matches('.fx-bell,#fx-belldrop button:not(.fx-bellitem)') ||
+        action.matches('.fi-tabs button,.fi-group > button,.ftg-guest-min,#fx-cmd-form button')) return;
     dismiss();
-    if (action.matches('.fx-desk,.fx-mode')) window.scrollTo({top:0,behavior:'instant'});
+    if (action.matches('.fx-desk:not(.fx-pro-tab),.fx-mode:not(.fx-pro-tab)')) window.scrollTo({top:0,behavior:'instant'});
   }, true);
   // A submit button's default action needs its form to remain interactive
   // through submission. The tour plugin also handles commands in capture.
@@ -110,15 +106,15 @@ function bindMenu(dialog, scroller, trigger, desk, desks) {
     if (!dialog.open || e.target !== byId('fx-cmd-form')) return;
     // The menu calls this desk Dashboard. DASH by itself is also a ticker.
     const field = byId('fx-command');
-    if (/^(?:desk\s+)?dashboard$/i.test(field.value.trim())) field.value = 'DESK DASH';
+    if (!document.body.classList.contains('fx-plus') && /^(?:desk\s+)?dashboard$/i.test(field.value.trim())) field.value = 'DESK DASH';
     dismiss();
   }, true);
   dialog.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
       e.stopPropagation();
       e.preventDefault();
-      const lang = language();
-      if (lang) { lang.click(); lang.focus(); }
+      const expanded = language() || notifications();
+      if (expanded) { expanded.click(); expanded.focus(); }
       else dismiss();
     }
   }, true);
@@ -133,7 +129,7 @@ function bindMenu(dialog, scroller, trigger, desk, desks) {
       (e.shiftKey ? nodes.at(-1) : nodes[0]).focus();
     }
   });
-  function command() { show(trigger); byId('fx-command').focus(); }
+  function command() { show(); byId('fx-command').focus(); }
   document.querySelector('.fx-skip')?.addEventListener('click', e => { e.preventDefault(); command(); });
   document.addEventListener('keydown', e => {
     if (e.key !== '/' || e.altKey || e.ctrlKey || e.metaKey || e.target.closest('input,select,textarea,[contenteditable]') ||
@@ -145,56 +141,83 @@ function bindMenu(dialog, scroller, trigger, desk, desks) {
   window.addEventListener('pagehide', () => { if (dialog.open) dismiss(); });
 }
 
-export function mount(keys) {
+function link(label, href) {
+  const a = el('a', '', label);
+  a.href = href;
+  return a;
+}
+
+function profile() {
+  const a = link('', '/profile');
+  a.className = 'fi-profile';
+  a.setAttribute('aria-label', 'Profile');
+  a.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
+  return a;
+}
+
+export function mount(keys = []) {
   const top = document.querySelector('.fx-top');
   const bar = document.querySelector('.fx-deskbar');
   const list = byId('fx-deskbar-list');
+  const plus = document.body.classList.contains('fx-plus');
   const menu = button('fx-mmenu', 'Terminal menu', 'M0 5h24M0 12h24M0 19h24');
   const close = button('fi-close', 'Close menu', 'M3 3l18 18M3 21L21 3');
   close.className = 'fx-mclose';
   const brand = byId('fx-brand');
   brand.dir = 'ltr';
-  brand.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 44 44" width="30" height="30" aria-hidden="true"><rect width="44" height="44" rx="10" fill="white"/><path transform="translate(7 4)" fill="none" stroke="#202122" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" d="M3 32C3 18 11 3 17 3c9 0 8 15-1 24L7 34M14 5c-3 10 0 20 12 28"/></svg>');
-  const actions = el('div','fi-actions');
-  const signin = button('fi-signin', 'Sign in');
-  signin.addEventListener('click', () => document.querySelector('.ftg-guest-signin')?.click());
-  actions.append(signin);
-  const bell = top.querySelector('.fx-bellwrap');
-  if (bell) actions.append(bell);
+  brand.translate = false;
+  brand.replaceChildren(el('b', '', 'FYNX'), document.createTextNode(' Terminal'));
   top.prepend(menu);
-  top.append(actions);
+  top.append(profile());
 
   const dialog = el('dialog');
   dialog.id = 'fx-msheet';
   dialog.setAttribute('aria-label', 'Terminal menu');
   const head = el('div','fx-mhead');
-  const home = button('fi-home', 'FYNX Terminal');
-  home.innerHTML = brand.innerHTML;
-  home.dir = 'ltr';
-  home.setAttribute('aria-label', brand.getAttribute('aria-label'));
+  const home = brand.cloneNode(true);
+  home.id = 'fi-home';
   home.addEventListener('click', () => brand.click());
-  head.append(close, home);
+  head.append(close, home, profile());
   const scroll = el('div','fi-scroll');
-  const desk = button('fi-current', 'Desks');
+  const preferences = el('div','fi-prefs');
+  const exit = byId('fx-classic');
+  exit.textContent = 'Exit Terminal';
+  preferences.append(exit);
+
+  const tabs = el('div','fi-tabs');
+  const sections = el('section','fi-sections');
+  const account = el('section','fi-account');
+  function pane(id, title, content) {
+    const choice = button(id, title);
+    content.id = id + '-panel';
+    content.setAttribute('aria-labelledby', id);
+    choice.setAttribute('aria-controls', content.id);
+    choice.addEventListener('click', () => select(content));
+    tabs.append(choice);
+    return choice;
+  }
+  const productsTab = pane('fi-products', 'Sections', sections);
+  const accountTab = pane('fi-account', 'My Account', account);
+  function select(panel) {
+    for (const [choice, content] of [[productsTab, sections], [accountTab, account]]) {
+      choice.setAttribute('aria-pressed', String(panel === content));
+      content.hidden = panel !== content;
+    }
+  }
+
   const desks = group('desks', 'Desks', list);
   const current = el('span');
+  current.id = 'fi-current';
   desks.toggle.append(current);
   function updateDesk() {
     const selected = list.querySelector('.on,.base');
     const title = selected?.textContent.trim() || 'ALL';
-    const label = title === 'ALL' ? 'All markets' : title === 'AI LAB' ? 'AI Lab' : title[0] + title.slice(1).toLowerCase();
-    current.textContent = label;
-    desk.textContent = label;
-    desk.setAttribute('aria-label', 'Switch desk, ' + label);
+    current.textContent = title === 'ALL' ? 'All markets' : title === 'AI LAB' ? 'AI Lab' : title[0] + title.slice(1).toLowerCase();
     selected?.setAttribute('aria-current', 'true');
   }
   new MutationObserver(updateDesk).observe(list, {childList:true});
   updateDesk();
-  bar.prepend(desk);
-  const status = byId('fx-mstat');
-  if (status) desk.after(status);
   const trader = group('trader', 'Trader', byId('tr-nav'));
-  // The group replaces the horizontal bar's own expand/collapse toggle.
   trader.section.querySelector('.tr-nav-toggle')?.remove();
   const pages = group('pages', 'Pages', byId('fx-keys'));
   const routes = new Map(keys.map(([key, , route]) => [key, route]));
@@ -203,47 +226,59 @@ export function mount(keys) {
     const route = routes.get(item.querySelector('b')?.textContent);
     if (route) item.dataset.page = route;
   }
-  const settings = group('tools', 'Workspace tools', byId('fx-edit'), byId('fx-build'), byId('fx-tour-btn'));
-  const sessions = group('sessions', 'Market sessions', byId('fx-clocks'), byId('fx-mood'), byId('fx-live'));
   const scan = byId('fx-scan-btn');
   if (scan) scan.textContent = 'Market scanner';
+  const settings = group('tools', 'Workspace tools', byId('fx-modebar'), byId('fx-find-btn'), scan,
+    byId('fx-edit'), byId('fx-build'), byId('fx-tour-btn'));
+  const sessions = group('sessions', 'Market sessions', byId('fx-mstat'), byId('fx-clocks'), byId('fx-mood'), byId('fx-live'));
   const ask = button('fi-ask', 'Ask FYNX');
   ask.addEventListener('click', () => document.querySelector('.fa-launch')?.click());
-  const exit = byId('fx-classic');
-  exit.textContent = 'Exit Terminal';
-  byId('fx-command').placeholder = 'Market or command';
-  byId('fx-finder-input').placeholder = 'Company, symbol or market';
-  byId('fx-picker-q').placeholder = 'Filter panels';
+  byId('fx-command').placeholder = 'Symbol or command';
+  if (!plus) {
+    byId('fx-finder-input').placeholder = 'Company, symbol or market';
+    byId('fx-picker-q').placeholder = 'Filter panels';
+  }
   const search = byId('fx-cmd-form');
   search.querySelector('button').textContent = 'Go';
-  scroll.append(search, byId('fx-modebar'), desks.section, trader.section, pages.section);
-  if (scan) scroll.append(scan);
-  scroll.append(ask, settings.section, sessions.section);
+  if (plus) sections.append(byId('fx-deskbar-note'));
+  sections.append(desks.section, trader.section, pages.section, settings.section, sessions.section, ask, link('FYNX products', '/products'));
+  account.append(link('Profile', '/profile'), link('Account settings', '/account-settings'));
+  const bell = byId('fx-plus-alerts') || top.querySelector('.fx-bellwrap');
+  if (bell) {
+    (bell.querySelector('.fx-bell') || bell).append(el('span', '', 'Notifications'));
+    account.append(bell);
+    const alerts = byId('fx-belldrop');
+    if (alerts) account.append(alerts);
+  }
   const plan = byId('fx-plan');
-  if (plan) scroll.append(plan);
-  scroll.append(exit);
+  if (plan) account.append(plan);
+  scroll.append(search, preferences, tabs, sections, account);
   dialog.append(head, scroll);
   document.body.append(dialog);
 
-  // Account, translation and assistant modules may arrive after the desks.
-  // Their original buttons and live state stay in use across session changes.
+  // Translation can start before authentication and create a floating picker.
+  // Reuse either variant, including on rotation and slow session restores.
   function syncExtras() {
-    const lang = document.querySelector('.fynx-lang-term');
-    if (lang && lang.parentNode !== head) head.append(lang);
+    const lang = document.querySelector('.fynx-lang-term,.fynx-lang-float');
+    if (lang && lang.parentNode !== preferences) preferences.prepend(lang);
     const popup = document.querySelector('body > .fynx-lang-pop');
     if (popup) dialog.append(popup);
     const guest = document.querySelector('body > .ftg-guest-bar');
-    if (guest) scroll.insertBefore(guest, exit);
+    if (guest) account.prepend(guest);
     ask.hidden = !document.querySelector('.fa-launch');
   }
   const extras = new MutationObserver(syncExtras);
-  extras.observe(document.body, {childList:true});
-  extras.observe(top, {childList:true});
+  for (const node of [document.body, top, head]) extras.observe(node, {childList:true});
   syncExtras();
-  bindMenu(dialog, scroll, menu, desk, desks);
+  bindMenu(dialog, scroll, menu, () => {
+    select(sections);
+    desks.expand(true);
+  });
   const msg = byId('fx-cmd-msg');
-  // Reserve space for actionable feedback instead of covering quotes or the desk selector.
+  // Preserve transient command feedback and the active market status.
   bar.after(msg);
+  root.classList.add('fi-ready');
+  if (plus) return; // The market desk controls its own feedback timeout.
   let timer;
   new MutationObserver(() => {
     msg.classList.remove('fx-show');
@@ -252,5 +287,4 @@ export function mount(keys) {
     clearTimeout(timer);
     timer = setTimeout(() => msg.classList.remove('fx-show'), 3200);
   }).observe(msg, {childList:true});
-  root.classList.add('fi-ready');
 }
