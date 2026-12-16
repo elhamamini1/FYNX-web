@@ -21,7 +21,8 @@
   let edition = window.FynxEdition?.get() || 'us';
   let fallbackNote = '';
   const TOPIC = {forex:/\b(dollar|euro|yen|sterling|pound|currenc\w*|forex|FX|yuan|franc|peso|rupee|won|lira)\b/i, crypto:/\b(bitcoin|crypto\w*|ether|ethereum|stablecoins?|blockchain|solana|XRP|tokens?|Coinbase|Binance|BTC|ETH)\b/i, stocks:/\b(stocks?|shares|equit\w+|Nasdaq|S&P|Dow|earnings|IPO|Wall Street)\b/i, macro:/\b(inflation|Fed|central banks?|rates?|GDP|jobs|payrolls?|CPI|econom\w+|recession|ECB|BoE|BoJ|yields?|tariffs?)\b/i, commodities:/\b(oil|crude|gold|silver|copper|gas|OPEC|wheat|corn|commodit\w+|metals?)\b/i, world:/./};
-  let category = 'all', rows = [], limit = 10, newsRun = 0, releaseRun = 0, headlineState = 'loading', mediaCategory = 'videos', region = 'all', releaseRows = [], releaseState;
+  const INITIAL_HEADLINES = 20;
+  let category = 'all', rows = [], limit = INITIAL_HEADLINES, newsRun = 0, releaseRun = 0, headlineState = 'loading', mediaCategory = 'videos', region = 'all', releaseRows = [], releaseState;
   let newsInFlight = false, releasesInFlight = false, newsRequestedAt = 0, releasesRequestedAt = 0;
   let refreshTimer = null, pageActive = true;
   // Keep the public list depth on this history entry only. Browsers can
@@ -30,7 +31,7 @@
   if (entry?.edition === edition && entry.language === document.documentElement.lang
       && Number.isSafeInteger(entry.limit) && $$('[data-news-category]').some(b => b.dataset.newsCategory === entry.category)) {
     category = entry.category;
-    limit = Math.max(10,entry.limit);
+    limit = Math.max(INITIAL_HEADLINES,entry.limit);
     $$('[data-news-category]').forEach(b => b.setAttribute('aria-pressed',String(b.dataset.newsCategory===category)));
   }
   app.addEventListener('click', event => {
@@ -64,10 +65,7 @@
     releaseRequests.set(code,task); return task;
   }
   function contextSection() {
-    const mapped = {all:'markets',stocks:'markets',forex:'finance',crypto:'technology',macro:'economics',commodities:'energy',analysis:'economics'}[category] || category;
-    // Country editions should not acquire a misleading US Capitol/NYSE image.
-    if (edition !== 'us' && ['markets','economics','politics','energy'].includes(mapped)) return 'world';
-    if (mapped === 'finance' && !['global','uk','europe'].includes(edition)) return 'world';
+    const mapped = {all:'markets',stocks:'markets',forex:'finance',crypto:'crypto',macro:'economics',commodities:'energy',analysis:'economics'}[category] || category;
     return mapped;
   }
   function addThumbs(list) {
@@ -338,7 +336,7 @@
     const button=event.target.closest('button'); if (!button) return;
     if (button.hasAttribute('data-news-plan')) { if(window.FYNXNewsMembership) window.FYNXNewsMembership.openPlans(); else location.href='/pro?tool=watchlist#plans'; }
     if (button.hasAttribute('data-save-source')) { $('[data-news-announcement]').textContent=''; const item=savedItems.get(button.dataset.saveSource); if(item&&window.FYNXNewsMembership) Promise.resolve(window.FYNXNewsMembership.saveResearch(item)).catch(error=>{ $('[data-news-announcement]').textContent=error.message||'This source could not be saved. Please try again.'; }); else $('[data-news-announcement]').textContent='Research saving is temporarily unavailable. Your source remains free to read.'; }
-    if (button.hasAttribute('data-news-category')&&D) { limit=10; category=button.dataset.newsCategory; $$('[data-news-category]').forEach(b=>b.setAttribute('aria-pressed',String(b===button))); loadNews(); }
+    if (button.hasAttribute('data-news-category')&&D) { limit = INITIAL_HEADLINES; category=button.dataset.newsCategory; $$('[data-news-category]').forEach(b=>b.setAttribute('aria-pressed',String(b===button))); loadNews(); }
     if (button.hasAttribute('data-news-refresh')&&D) loadNews(true);
     if (button.hasAttribute('data-news-more')) {
       const source=archive;
@@ -364,7 +362,7 @@
     if (button.hasAttribute('data-release-refresh')&&D) loadReleases(true);
   });
   if (!D) { $('[data-news-status]').textContent='The feed could not start. Reload the page to retry.'; $('[data-news-stories]').innerHTML=empty('News feed unavailable.','Try again or explore FYNX TV and audio below.'); $('[data-news-stories]').setAttribute('aria-busy','false'); $('[data-release-status]').textContent='Reload to connect the official release feeds.'; return; }
-  $('[data-news-search]').addEventListener('input',()=>{limit=10;renderHeadlines();});
+  $('[data-news-search]').addEventListener('input',()=>{limit = INITIAL_HEADLINES;renderHeadlines();});
   renderMediaOptions();
   for (const t of D.topics.filter(t=>t!=='All topics')) $('[data-media-topic]').add(new Option(t,t));
   $('[data-media-publisher]').addEventListener('change',renderMedia); $('[data-media-topic]').addEventListener('change',renderMedia);
@@ -382,7 +380,7 @@
     const next = event.detail?.edition || window.FynxEdition?.get();
     if (!next || next === edition) return;
     try { if (D.sourcesForEdition) D.sourcesForEdition(next); } catch { return; }
-    edition = next; limit = 10; region = 'all'; rows = []; releaseRows = []; releaseState = null; savedItems.clear();
+    edition = next; limit = INITIAL_HEADLINES; region = 'all'; rows = []; releaseRows = []; releaseState = null; savedItems.clear();
     renderMediaOptions(); renderMedia(); renderInstitutions(); loadNews(); loadReleases();
   });
   document.addEventListener('visibilitychange',refreshVisible);

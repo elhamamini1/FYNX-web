@@ -86,7 +86,7 @@ html .fx-plus a.fx-plus-upgrade,html .fx-plus a.fx-plus-plan,.fx-plus .fx-previe
 .fx-plus .fx-preview .tp-b {display:flex}
 html .fx-plus .fx-preview-link {
   position:relative;display:flex;flex:1;flex-direction:column;justify-content:end;isolation:isolate;
-  gap:7px;min-height:132px;overflow:hidden;color:var(--tx)!important;padding:14px;text-decoration:none
+  background:#0b100f;text-align:left;border:0;gap:7px;min-height:132px;overflow:hidden;color:var(--tx)!important;padding:14px;text-decoration:none
 }
 .fx-preview-link img,.fx-preview-link::after {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
 .fx-preview-link::after {content:"";z-index:-1;background:linear-gradient(180deg,transparent 5%,rgba(4,9,8,.26) 25%,rgba(4,9,8,.96) 72%)}
@@ -107,9 +107,9 @@ html .fx-plus .fx-preview-link {
 .fx-plus .fx-focus-extra .fx-chip {display:inline-block;margin:3px 5px 0 0;padding:4px 8px}
 .fx-plus .fx-focus-extra button {color:var(--am);border-color:#66562a}
 .fx-plus .fx-chartwrap {min-height:165px}
-.fx-plus dialog.fx-upgrade {width:min(92%,510px);max-height:90svh;margin:auto;color:var(--tx);background:var(--p2);border:1px solid var(--ln2);padding:20px}
-.fx-upgrade::backdrop {background:rgba(0,0,0,.75)}
-.fx-upgrade img {width:100%;height:auto;margin:14px 0}
+.fx-plus dialog.fx-upgrade {width:min(90%,430px);max-height:84svh;box-shadow:0 28px 90px #000b;border-radius:8px;margin:auto;color:var(--tx);background:var(--p2);border:1px solid var(--ln2);padding:20px}
+.fx-upgrade::backdrop {background:rgba(0,5,4,.52);backdrop-filter:blur(2px)}
+.fx-upgrade img {width:100%;height:auto;max-height:24svh;object-fit:cover;object-position:top;margin:14px 0}
 html .fx-plus dialog.fx-upgrade h2 {font-size:19px;color:var(--tx)}
 html .fx-plus dialog.fx-upgrade p {line-height:1.5;font-size:14px}
 html .fx-plus .fx-get-pro {display:block;background:var(--am);color:#141410!important;text-align:center;font-weight:700;margin:14px 0;padding:12px}
@@ -126,9 +126,9 @@ html .fx-plus .fx-get-pro {display:block;background:var(--am);color:#141410!impo
   html body.fx-terminal.fx-plus #fx-main .tp-note {display:inline-flex}
   html body.fx-terminal.fx-plus #fx-classic {display:inline-flex!important;margin-left:auto;align-items:center;font-size:12px}
   html body.fx-terminal.fx-plus #fx-live {display:flex!important;margin-left:4px;font-size:10px}
-  html body.fx-terminal.fx-plus .fx-deskbar:not([hidden]) {display:grid!important;grid-template-columns:minmax(0,1fr);grid-template-areas:"list" "upgrade";gap:4px;padding-bottom:6px!important}
+  html body.fx-terminal.fx-plus .fx-deskbar:not([hidden]) {display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"list list list" "mode find scan" "upgrade upgrade upgrade";gap:4px;padding-bottom:6px!important}
   html body.fx-terminal.fx-plus .fx-deskbar-list {display:flex;min-width:0}
-  html body.fx-terminal.fx-plus .fx-deskbar-note {display:block!important;grid-area:upgrade;margin:0;padding:4px 0;text-align:center}
+  html body.fx-terminal.fx-plus .fx-deskbar-note {display:flex!important;justify-content:space-between;grid-area:upgrade;margin:0;padding:4px 0;text-align:center}
   html body.fx-terminal.fx-plus .fx-deskbar-label {display:none}
   html body.fx-terminal.fx-plus .fx-plus-plan {font-size:10px;padding:6px}
   html body.fx-terminal.fx-plus .fx-grid .fx-chartwrap .fx-chart {height:auto;min-height:0;aspect-ratio:350/184}
@@ -149,4 +149,49 @@ html .fx-plus .fx-get-pro {display:block;background:var(--am);color:#141410!impo
   html body.fx-terminal.fx-plus .fx-plus-plan {padding:4px}
   html body.fx-terminal.fx-plus #fx-classic {font-size:10px;padding-inline:5px}
   html body.fx-terminal.fx-plus .fx-key {font-size:11px}
+}
+
+/* Keep every control reachable when the gold locks take extra space. */
+.fx-plus .fx-close {position:absolute;right:10px;top:10px;width:36px;height:36px;background:transparent;color:var(--tx);font-size:22px}
+.fx-plus .fx-tier {display:block;color:var(--am);font:700 11px ui-monospace,monospace;letter-spacing:.1em;margin-bottom:8px}
+.fx-plus .fx-upgrade .fx-get-pro {font:700 14px Inter,system-ui,sans-serif;text-decoration:none}
+.fx-plus .fx-upgrade h2 {padding-right:26px;margin-bottom:8px}
+.fx-plus .fx-pro-tab:hover {color:var(--am)}
+.fx-plus .fx-pro-tab::after {width:8px;height:10px;margin-left:4px;flex:none}
+.fx-plus .fx-deskbar-note::before {display:none}
+.fx-plus .fx-deskbar-note {display:flex;gap:2px}
+.fx-plus .tr-nav .fx-plus-upgrade {flex:none;text-decoration:none}
+.fx-plus .fx-deskbar .fx-desk,.fx-plus .tr-nav-btn {padding-inline:6px}
+.fx-plus .tr-nav {min-width:0}
+.fx-plus .tr-nav.is-collapsed .fx-plus-upgrade {margin-left:auto}
+.fx-plus .fx-preview-link:focus-visible,.fx-plus .fx-pro-tab:focus-visible {outline:2px solid var(--am);outline-offset:-2px}
+@media(min-width:761px){
+  html body.fx-terminal.fx-plus .fx-deskbar {flex-wrap:wrap;height:auto;gap:4px;padding-block:4px}
+  .fx-plus .tr-nav-list {flex-wrap:wrap}
+  html body.fx-terminal.fx-plus .fx-deskbar-list {display:contents}
+  html body.fx-terminal.fx-plus>.fa-root:not(.is-open) {bottom:74px;right:10px}
+  html body.fx-terminal.fx-plus .fa-launch {min-height:28px;padding:0 10px;font-size:11px}
+  html body.fx-terminal.fx-plus #tp-panic .fx-preview-link {padding-right:94px}
+  .fx-plus .fx-deskbar .fx-deskbar-note {display:flex}
+  .fx-plus .tr-nav {padding-block:3px}
+  html body.fx-terminal.fx-plus #fx-keys {display:grid;grid-template-columns:repeat(14,minmax(0,1fr));height:auto}
+  html body.fx-terminal.fx-plus #fx-keys .fx-key {padding:0;min-height:27px;white-space:nowrap}
+}
+@media(min-width:761px) and (max-width:1380px){
+  html body.fx-terminal.fx-plus #fx-keys {grid-template-columns:repeat(7,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  html body.fx-terminal.fx-plus .fx-top .fx-editbtn {display:inline-flex!important;align-items:center;justify-content:center;padding:0 7px;order:2;height:34px;font-size:11px}
+  html body.fx-terminal.fx-plus .fx-top #fx-mood {order:2;padding-inline:4px}
+  html body.fx-terminal.fx-plus .fx-top .fx-editbtn {padding-inline:4px!important;font-size:10px!important}
+  html body.fx-terminal.fx-plus .fx-deskbar .fx-mode::after {margin-left:2px;width:7px}
+  html body.fx-terminal.fx-plus .fx-deskbar #fx-modebar {min-width:0}
+  html body.fx-terminal.fx-plus .fx-deskbar #fx-modebar .fx-mode {flex:auto!important;white-space:nowrap;font-size:10px!important}
+  html body.fx-terminal.fx-plus .fx-deskbar .fx-mode {font-size:10px!important}
+  html body.fx-terminal.fx-plus .fx-deskbar #fx-scan-btn {padding-inline:5px!important;font-size:11px!important}
+  html body.fx-terminal.fx-plus .fx-deskbar-note .fx-desk {min-height:32px!important;height:32px!important;padding:0 5px!important;font-size:11px!important;flex:1}
+  html body.fx-terminal.fx-plus #tr-nav {display:flex!important;overflow:hidden}
+  .fx-plus .tr-nav .fx-plus-upgrade {display:none}
+  html body.fx-terminal.fx-plus #fx-keys .fx-key {grid-column:span 2}
+  html body.fx-terminal.fx-plus #fx-keys .fx-key:nth-last-child(-n+2) {grid-column:span 3}
 }

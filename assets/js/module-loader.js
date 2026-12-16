@@ -19,6 +19,15 @@
     const open = document.createElement('a');
     open.className = 'module-open';
     open.textContent = 'Open full page ↗︎';
+    // A directory card and the toolbar can both open a standalone research tool.
+    // Carry only the current news panel and its own frame, never an arbitrary return URL.
+    function fullPage(href, frame) {
+      const url = new URL(href,location.href);
+      if (!panel.dataset.newsPanel || url.origin !== location.origin || !url.pathname.startsWith('/markets/')) return href;
+      url.searchParams.set('fromNews',panel.dataset.newsPanel);
+      url.searchParams.set('fromTool',new URL(frame.getAttribute('src'),location.href).pathname);
+      return url.href;
+    }
     function select(frame, navigate = false) {
       frames.forEach((item, index) => {
         const card = item.closest('.module-card') || item.parentElement;
@@ -26,7 +35,7 @@
         toolbar.querySelectorAll('button')[index].setAttribute('aria-pressed', String(item === frame));
       });
       if (frame.dataset.src) { frame.src = frame.dataset.src; delete frame.dataset.src; }
-      open.href = frame.getAttribute('src');
+      open.href = fullPage(frame.getAttribute('src'), frame);
       panel._selected = frame;
       frame._resizeEmbeddedFallback?.();
       if(navigate) routeFor(panel, frame);
@@ -67,7 +76,7 @@
                 (link.target && link.target.toLowerCase() !== '_self') ||
                 link.getAttribute('href').startsWith('#')) return;
             event.preventDefault();
-            window.location.href = link.href;
+            window.location.href = fullPage(link.href, frame);
           };
           releaseEmbedded = () => {
             active = false;

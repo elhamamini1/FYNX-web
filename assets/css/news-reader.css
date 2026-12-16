@@ -157,3 +157,34 @@ html body.fynx-reader-page.reader-focus-view .reader-main { max-width:850px; }
 @media (hover:none) and (pointer:coarse) and (max-width:820px) {
  .discovery-header nav a,.reader-footer nav a { display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; box-sizing:border-box; }
 }
+
+/* The source link stays next to the headline even while member context loads. */
+html body.fynx-reader-page .reader-publisher {display:inline-flex;align-items:center;min-height:44px;background:#164c39;color:white!important;padding:10px 17px;font-size:15px;line-height:1.45;font-weight:700;text-decoration:none;overflow-wrap:anywhere}
+html body.fynx-reader-page .reader-publisher:hover {background:#22614b;text-decoration:underline}
+.reader-tools {border-block:1px solid var(--terminal-line);margin-top:9px}
+.reader-tools>summary {cursor:pointer;line-height:44px;font-size:14px;font-weight:650}
+.reader-tools .reader-statusbar {margin-top:0}
+.reader-alternatives {display:grid;margin:1.25rem 0;gap:5px}
+.reader-alternatives a {padding-top:12px;border-top:1px solid var(--terminal-line);line-height:1.4}
+.reader-alternatives small {margin-bottom:10px;color:var(--terminal-muted)}
+.reader-more:not(:empty) {display:grid;gap:5px;margin:16px 0}
+.reader-more h3 {font-size:16px;margin-bottom:5px}
+.reader-more a {font-size:16px;font-weight:700;line-height:1.35;text-decoration:none;border-top:1px solid var(--terminal-line);padding-top:10px}
+.reader-more a:hover {text-decoration:underline}
+.reader-more small {font-size:12px;color:var(--terminal-muted);padding-bottom:6px}
+.reader-source-story .reader-brief:has(.reader-more:empty):not(:has(.member-context>*)) {display:none}
+.reader-source-story .reader-brief:not(:has(.member-context>*)) #reader-brief-title {display:none}
+@media(max-width:680px){
+  html body.fynx-reader-page .reader-main {padding-top:10px}
+  html body.fynx-reader-page .reader-heading {padding:10px 0 14px}
+  .reader-heading .reader-kicker {display:none}
+  .reader-wayfinding:has(+.reader-tools) {min-height:44px;padding-right:104px;gap:4px}
+  .reader-wayfinding:has(+.reader-tools) a {position:relative;z-index:1}
+  .reader-wayfinding+.reader-tools {margin-top:-44px;border-top:none}
+  .reader-tools>summary {width:max-content;margin-left:auto;font-size:12px}
+  html body.fynx-reader-page .reader-heading h1 {font-size:clamp(27px,7.6vw,36px);margin:9px 0 14px;line-height:1.08;letter-spacing:-.038em}
+  .reader-heading .reader-meta {font:12px/1.55 system-ui,sans-serif;gap:6px 12px;margin-top:12px}
+  .reader-source-story .reader-publisher {display:flex;justify-content:center}
+  .reader-source-story .reader-layout {gap:18px}
+  .reader-tools .reader-statusbar>p {font:12px/1.5 system-ui,sans-serif}
+}

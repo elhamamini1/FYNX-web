@@ -115,7 +115,7 @@ test('Terminal backlog refresh pins only selected build-managed assets and rewri
  // Release Asset Regression reads the checkout. Site Quality first publishes
  // the scoped versions from the merge commit. Require one complete set.
  const pinnedBoot = [
-  ['app','20261214-terminal-3'],
+  ['app','20261215-briefing-2'],
   ['market-panels','20261214-terminal-3'],
   ['factorloop','20261213-factor-shown-csv-1'],
   ['optlab','20261213-optlab-evaluation-csv-1'],
@@ -156,7 +156,7 @@ test('clean URL cache migration refreshes dependency importers while keeping sco
  assert.equal(ASSET_VERSIONS['assets/js/discovery.js'],discoveryPin);
  const productOverrides=new Set(['assets/js/company-products-data.js','assets/js/research/navigation.js','assets/js/research/routes.js']);
  for(const asset of routingAssets)assert.equal(ASSET_VERSIONS[asset],SCOPED_ASSET_VERSIONS[asset] || (productOverrides.has(asset)?'20261210-product-seo-1':asset==='assets/js/discovery.js'?discoveryPin:TERMINAL_MANIFEST_OVERRIDES.has(asset)?TERMINAL_QUEUE_PIN:VERSION),asset);
- for(const asset of ['assets/css/product-seo.css','assets/css/news-intelligence.css'])assert.equal(ASSET_VERSIONS[asset],'20261210-product-seo-1',asset);
+ for(const asset of ['assets/css/product-seo.css','assets/css/news-intelligence.css'])assert.equal(ASSET_VERSIONS[asset],SCOPED_ASSET_VERSIONS[asset] || '20261210-product-seo-1',asset);
  for(const file of publicSiteFiles(root,{extensions:['.js'],exclude:['assets/vendor']})){
   const source=fs.readFileSync(path.join(root,file),'utf8');
   for(const match of source.matchAll(/(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)(["'])([^"']+)\1/g)){

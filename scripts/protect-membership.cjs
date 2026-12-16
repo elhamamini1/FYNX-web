@@ -31,7 +31,6 @@ function plusShell(shell){
  return parts.map(selector=>{
   const part=fragment.querySelector(selector);
   if(!part)throw Error('Missing Terminal section '+selector);
-  part.querySelectorAll('#fx-build,#fx-edit,#fx-find-btn,#fx-modebar,#fx-symchip').forEach(n=>n.remove());
   if(selector==='#fx-main')part.replaceChildren();
   return part.outerHTML;
  }).join('');

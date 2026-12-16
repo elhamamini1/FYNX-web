@@ -87,3 +87,53 @@ test('the old credits URL leads to the photo gallery with every local licence', 
     }
   }
 });
+
+test('different World and sector stories use rotating local photos before any publisher response',()=>{
+  const dom=new JSDOM('<main></main>',{runScripts:'outside-only'});
+  try{
+    const w=dom.window;
+    w.eval(read('assets/js/newsroom-media.js'));
+    const sources=['Parliament convenes','Oil and gas update','Asia report','Global trade','Global outlook'].map((title,i)=>{
+      const story={title,desk:'world',imageUrl:null,url:'https://example.com/'+i};
+      return w.FYNXNewsroomMedia.cardImage(story).querySelector('[data-context-photo]').dataset.contextPhoto;
+    });
+    assert.match(sources[1],/energy/);
+    assert.equal(new Set(sources).size,5);
+    assert.equal(sources.some(src=>src.endsWith('/world0.jpg')),false);
+  }finally{dom.window.close();}
+});
+
+test('late photos only replace the matching fallback once the image loads',async()=>{
+  const dom=new JSDOM('<main></main>',{runScripts:'outside-only'});
+  try {
+    const w=dom.window, pending=[], images=[];
+    w.fetch=()=>new Promise(resolve=>pending.push(data=>resolve({ok:true,text:async()=>JSON.stringify(data)})));
+    const create=w.document.createElement.bind(w.document);
+    w.document.createElement=tag=>{
+      const el=create(tag);
+      if(tag==='img')images.push(el);
+      return el;
+    };
+    w.eval(read('assets/js/newsroom-media.js'));
+    const stories=['Energy prices','Global trade'].map((title,i)=>({
+      id:String(i).repeat(64),title,url:'https://example.org/report/'+i,
+      imageUrl:null,imageError:'resolution_pending',reader:{}
+    }));
+    const cards=stories.map(story=>w.FYNXNewsroomMedia.cardImage(story,true));
+    w.document.querySelector('main').append(...cards);
+    const fallback=cards.map(card=>card.querySelector('[data-context-photo]'));
+    assert.notEqual(fallback[0].dataset.contextPhoto,fallback[1].dataset.contextPhoto);
+    const reply={...stories[0],imageUrl:'https://example.org/report.jpg',imageWidth:640,imageHeight:360,imageCheckedAt:new Date().toISOString()};
+    pending[1](reply);
+    pending[0](reply);
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(images.length,1);
+    assert.ok(cards[0].contains(fallback[0]));
+    Object.defineProperty(images[0],'naturalWidth',{value:640});
+    images[0].dispatchEvent(new w.Event('load'));
+    assert.equal(cards[0].firstChild,images[0]);
+    assert.equal(stories[0].reader.imageUrl,reply.imageUrl);
+    assert.ok(cards[1].contains(fallback[1]));
+    assert.equal(stories[1].imageUrl,null);
+  } finally { dom.window.close(); }
+});

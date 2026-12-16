@@ -21,8 +21,65 @@ function setup(fetch){
   w.Date.now=()=>at;
   w.fetch=fetch;
   w.eval(source);
-  return {api:w.FynxCoverage,close:()=>w.close()};
+  return {api:w.FynxCoverage,w,close:()=>w.close()};
 }
+test('A small publisher response keeps current and previous-day reports with exact reader links',async()=>{
+  const day=86400000,stamp=offset=>new Date(at-offset).toISOString();
+  const row=(n,h)=>[stamp(h*3600000),'Stocks and market report '+n,'https://example.org/'+n,'en',sha('https://example.org/'+n)];
+  const reports=[row('current',2),row('older',65),...Array.from({length:27},(_,i)=>row(i,25+i/2)),row('future',-3)];
+  const {api,w,close}=setup(async()=>({ok:true,json:async()=>({...feed('all'),reports})}));
+  try {
+    const original={id:reports[0][4],title:'Stocks and market report current',url:reports[0][2],source:'Original',edition:'global',publishedAt:stamp(3600000)};
+    let complete;
+    w.FynxTerminalData={loadBriefing:()=>new Promise(resolve=>{complete=resolve;})};
+    const early=[];
+    const request=api.briefing({edition:'global',paint:result=>early.push(result)});
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(early[0].items.length,20,'paint the local archive before the live call finishes');
+    complete({items:[original],edition:'global',status:'fresh',schemaVersion:2});
+    const {items}=await request;
+    assert.equal(items.length,20);
+    assert.equal(items[0],original);
+    assert.equal(new Set(items.map(item=>item.url)).size,20);
+    assert.ok(items.slice(1).every(item=>item.stale && at-Date.parse(item.publishedAt)<2*day));
+    const url=new URL(api.href(items[1]),w.location.origin);
+    assert.equal((await api.read(url.searchParams)).sourceUrl,items[1].url);
+    w.FynxTerminalData.loadBriefing=async()=>{throw Error('offline')};
+    w.fetch=async()=>{throw Error('offline')};
+    const saved=await api.briefing({edition:'global',previous:items,force:true});
+    assert.equal(saved.items.length,20);
+    assert.equal(saved.items[0].publishedAt,original.publishedAt);
+    assert.ok(saved.items.every(item=>item.stale));
+    const switched=await api.briefing({edition:'uk',previous:items,force:true});
+    assert.equal(switched.items.length,0);
+  }finally{close();}
+});
+test('A hosted outage uses the single packaged briefing already requested at startup',async()=>{
+  let downloads=0;
+  const {api,w,close}=setup(async url=>{
+    if(url.startsWith('https:'))throw Error('offline');
+    downloads++;
+    return {ok:true,json:async()=>feed('all')};
+  });
+  try {
+    w.FynxTerminalData={loadBriefing:async()=>({items:[]})};
+    const result=await api.briefing({edition:'us'});
+    assert.equal(downloads,1);
+    assert.ok(result.items.length>0);
+    assert.ok(result.items.every(item=>item.stale));
+  }finally{close();}
+});
+test('A complete briefing does not wait for or download the hosted index',async()=>{
+  let hosted=0;
+  const {api,w,close}=setup(async url=>{if(url.startsWith('https:'))hosted++;return {ok:false};});
+  try{
+    const items=Array.from({length:25},(_,i)=>({title:'Market '+i,url:'https://example.org/'+i,source:'Example',publishedAt:snapshot.fetchedAt}));
+    w.FynxTerminalData={loadBriefing:async()=>({items,edition:'us'})};
+    const result=await api.briefing();
+    assert.equal(result.items.length,25);
+    assert.equal(hosted,0);
+  }finally{close();}
+});
 test('every newsroom destination has dated, credited, unique source records',()=>{
   const links=groups.flatMap(g=>g.entries.map(e=>e.path));
   assert.equal(links.length,new Set(links).size);

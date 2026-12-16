@@ -478,14 +478,14 @@
 <script src="/assets/js/news-reader-links.js?v=20261206-clean-urls-1" defer></script>
 <script src="/assets/js/newsroom-editions.js?v=20261206-clean-urls-1" defer></script>
 <script src="/assets/js/news-preferences.js?v=20261210-account-home-trader-1" defer></script>
-<script src="/assets/js/newsroom-media.js?v=20261213-visuals-1" defer></script>
+<script src="/assets/js/newsroom-media.js?v=20261215-review-1" defer></script>
 <link rel="stylesheet" href="/assets/css/terminal-header.css?v=20261211-reader-1">
 <script src="/assets/js/market-intelligence-data.js?v=20261211-polish-1" defer></script>
 <script src="/assets/js/terminal-market-data.js?v=20261211-polish-1" defer></script>
 <script src="/assets/js/terminal-header.js?v=20261211-reader-1" defer></script>
 <script src="/assets/js/terminal-market-ui.js?v=20261211-polish-1" defer></script>
-<link rel="stylesheet" href="/assets/css/terminal-pages.css?v=20261213-visuals-1">
-<script src="/assets/js/terminal-pages.js?v=20261211-polish-1" defer></script>
+<link rel="stylesheet" href="/assets/css/terminal-pages.css?v=20261215-review-1">
+<script src="/assets/js/terminal-pages.js?v=20261215-review-1" defer></script>
 <!-- terminal-design:end -->
 <!-- company-products:assets:start --><link rel="stylesheet" href="/assets/css/company-products.css?v=20261127-visuals-1"><script src="/assets/js/company-products-data.js?v=20261210-product-seo-1" defer></script><script src="/assets/js/company-products.js?v=20261206-clean-urls-1" defer></script><!-- company-products:assets:end -->
 <link rel="stylesheet" href="/assets/css/fynx-toolkit.css?v=20261213-visuals-1">
@@ -573,6 +573,19 @@
             <div class="calc-display" id="display" data-calc-display role="status" aria-live="polite">0</div>
             <div class="calc-grid" id="calcGrid" data-calc-grid></div>
             <p class="calc-note" style="margin:10px 2px 0;font-size:12px;line-height:1.45;opacity:.75">Percent: 200 + 5% = 210, 200 − 5% = 190, 200 × 5% = 10. Results are exact.</p>
+            <div class="calc-copy-row"><button type="button" data-calc-copy disabled>Copy result</button><span role="status" data-calc-copy-status></span></div>
+            <details data-calc-history hidden open>
+              <summary>Recent calculations</summary>
+              <p data-calc-history-empty>Your last five results will appear here until you leave this page.</p>
+              <ol data-calc-history-list></ol>
+              <button type="button" disabled data-calc-history-clear>Clear history</button>
+              <span role="status" data-calc-history-status></span>
+            </details>
+            <nav class="calc-links" aria-label="Related calculators">
+              <a href="/tools/pip">Pip value <span>→</span></a>
+              <a href="/tools/margin">Margin and leverage <span>→</span></a>
+              <a href="/tools/breakeven">Break-even <span>→</span></a>
+            </nav>
           </div>
         </div>
 

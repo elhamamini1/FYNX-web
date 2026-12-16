@@ -195,3 +195,13 @@ html body.newsroom-page .newsroom-footer { display: flex; justify-content: space
 .newsroom-page button.newsroom-more {display:block;min-height:46px;width:100%;font-weight:bold;margin-block:26px;overflow-anchor:none}
 .newsroom-story:not(.newsroom-story-lead) figure {max-width:180px;grid-column:1}
 .newsroom-story:not(.newsroom-story-lead) img {width:100%;height:auto;max-height:125px;object-fit:cover}
+
+/* Follow the reading column without an inner scrollbar. Taller rails travel
+   naturally until their final section reaches the bottom of the viewport. */
+@media(min-width:961px) {
+  .newsroom-page :is(.newsroom-rail,.your-news-rail) {
+    align-self:start; position:sticky;
+    top:min(112px,calc(100vh - var(--rail-height,100vh) - 20px));
+    top:min(112px,calc(100dvh - var(--rail-height,100dvh) - 20px));
+  }
+}

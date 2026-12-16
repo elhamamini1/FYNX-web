@@ -163,7 +163,8 @@
   function tv() {
     const t = window.FynxTV; if (!t) return '';
     const v = t.cached('videos'); t.load('videos');
-    const list = (v?.items || []).slice(0, 4);
+    const hours = document.querySelector('#calendar-panel-hours.active');
+    const list = (v?.items || []).slice(0, hours ? 10 : 4);
     if (!list.length) return panel('On FYNX TV', waiting('Loading the latest programmes…'));
     return panel('On FYNX TV', list.map(x => '<button type="button" class="fr-row fr-video" data-ftv-play="videos:' + esc(x.id) + '"><span class="fr-thumb"><img src="https://i.ytimg.com/vi/' + esc(x.id) + '/mqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"></span><span>' + esc(x.title) + '<small>' + esc(x.show || x.publisher) + '</small></span></button>').join('') + '<a class="fr-link" href="/news#watch-listen">More videos, live coverage and podcasts →</a>');
   }
@@ -220,6 +221,11 @@
         if (!rail) { tries++; return setTimeout(place, 150); }
         if (rail.querySelector('.fr-rail')) return;
         const h = document.createElement('div'); rail.append(h); mount(h, ['sessions', 'releases', 'week', 'snapshot', 'headlines', 'tv']);
+        const hours = calWrap.querySelector('#calendar-panel-hours');
+        if(hours && typeof MutationObserver==='function'){
+          new MutationObserver(()=>{const target=mounts.find(m=>m.host===h);if(target)draw(target);})
+            .observe(hours,{attributes:true,attributeFilter:['class']});
+        }
       };
       place();
     }

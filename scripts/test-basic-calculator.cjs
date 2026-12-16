@@ -223,7 +223,7 @@ for (const [expression, expected] of [
     try {
       embedded.window.eval(fs.readFileSync(path.join(root,'assets/js/basic-calculator.js'),'utf8'));
       const calc=embedded.window.document.querySelector('[data-basic-calculator]');
-      assert.equal(calc.querySelector('[data-calc-history]'),null);
+      assert.ok(calc.querySelector('[data-calc-history]').open);
       assert.ok(calc.querySelector('[data-calc-grid] button'));
       assertRepeatedEquals(embedded.window, calc);
     } finally { embedded.window.close(); }
