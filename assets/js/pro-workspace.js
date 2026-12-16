@@ -617,11 +617,23 @@ function modeledScenarioWinRate(row,rate){
  const scale=Math.max(stop,target),a=stop/scale,b=target/scale;
  return {kind:'rate',percent:100*(a/(a+b))};
 }
+function scenarioCostNumberFormat(formatter=new Intl.NumberFormat()){
+ const decimal=formatter.formatToParts(1.1).find(part=>part.type==='decimal')?.value||'.';
+ const digits=Array.from({length:10},(_,digit)=>formatter.formatToParts(digit)
+  .find(part=>part.type==='integer')?.value||String(digit));
+ const ascii=new Map(digits.map((digit,index)=>[digit,String(index)]));
+ const example=digits[0]+decimal+digits[0]+digits[5];
+ const parse=raw=>{
+  const normalized=Array.from(raw,char=>char===decimal?'.':char==='.'?'!':ascii.get(char)??char).join('');
+  return /^(?:[0-9]{1,9}(?:\.[0-9]{0,6})?|\.[0-9]{1,6})$/.test(normalized)?Number(normalized):null;
+ };
+ return {decimal,example,parse};
+}
 function renderScenarioCost(area,rows,historical,{uid,epoch,revision}){
- const decimal=new Intl.NumberFormat().formatToParts(1.1).find(part=>part.type==='decimal')?.value||'.';
+ const {decimal,example,parse}=scenarioCostNumberFormat();
  const panel=node('details',undefined,'scenario-cost-preview');
  const help=node('p',(historical?'Based on this saved result. ':'')+
-  `Enter one assumed round-trip cost per position unit, in your account currency (for example, 0${decimal}05). Do not use thousands separators. Include only costs that scale with units. This local estimate does not change position sizes or save the assumption.`);
+  `Enter one assumed round-trip cost per position unit, in your account currency (for example, ${example}). Do not use thousands separators. Include only costs that scale with units. This local estimate does not change position sizes or save the assumption.`);
  help.id='scenario-cost-help';
  panel.append(node('summary','Preview trading costs'),help);
  const label=node('label','Round-trip cost per position unit','saved-tool-filter'),input=node('input');
@@ -635,14 +647,13 @@ function renderScenarioCost(area,rows,historical,{uid,epoch,revision}){
   const raw=input.value.trim();
   feedback.textContent='';
   if(!raw){input.removeAttribute('aria-invalid');return;}
-  // In comma-decimal locales a period may be a thousands separator, not a decimal.
-  const normalized=decimal==='.'?raw:raw.includes('.')?'':raw.replace(decimal,'.');
-  if(!/^(?:[0-9]{1,9}(?:\.[0-9]{0,6})?|\.[0-9]{1,6})$/.test(normalized)){
+  const rate=parse(raw);
+  if(rate===null){
    input.setAttribute('aria-invalid','true');
    feedback.textContent=`Enter a nonnegative cost with up to six decimal places. Use ${decimal==='.'?'a decimal point':decimal===','?'a decimal comma':'“'+decimal+'” as the decimal separator'}, without thousands separators.`;return;
   }
   input.removeAttribute('aria-invalid');
-  const rate=Number(normalized),tableLabel='Scenario estimates after assumed costs',wrap=resultTableWrap(tableLabel);
+  const tableLabel='Scenario estimates after assumed costs',wrap=resultTableWrap(tableLabel);
   const table=node('table'),thead=node('thead'),head=node('tr'),tbody=node('tbody');
   for(const title of ['Requested risk','Total cost','Stop loss incl. cost','Target P/L after cost']){
    const th=node('th',title);th.scope='col';head.append(th);

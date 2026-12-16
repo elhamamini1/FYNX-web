@@ -1,7 +1,7 @@
 'use strict';
 const {test}=require('node:test'),a=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const src=fs.readFileSync(path.join(__dirname,'../assets/js/pro-workspace.js'),'utf8');
-const start=src.indexOf('function modeledScenarioWinRate('),end=src.indexOf('function renderScenarioCost(');
+const start=src.indexOf('function modeledScenarioWinRate('),end=src.indexOf('function scenarioCostNumberFormat(')>0?src.indexOf('function scenarioCostNumberFormat('):src.indexOf('function renderScenarioCost(');
 const calc=start>=0?vm.runInNewContext(src.slice(start,end)+'\nmodeledScenarioWinRate'):()=>null;
 const check=(units,lossAtStop,profitAtTarget,rate)=>calc({units,lossAtStop,profitAtTarget},rate);
 for(const [title,args,kind,expected] of [
@@ -22,5 +22,22 @@ for(const [title,args,kind,expected] of [
  test(title,()=>{
   const result=check(...args);a.equal(result?.kind,kind);
   if(expected!==undefined){a.ok(Number.isFinite(result.percent));a.ok(Math.abs(result.percent-expected)<Math.max(1e-15,Math.abs(expected)*1e-14));}
+ });
+}
+
+for(const [locale,example,valid,invalid] of [
+ ['ar-EG','٠٫٠٥',['٠٫٠٥','0٫05','٫٠٥','٠٫0٥'],['٠.٠٥','١٬٠٠٠','−٠٫٠٥','٠٫٠٥٠٠٠٠٠','١٢٣٤٥٦٧٨٩٠','٠٫٠٫٥','٠٫٠٥\u200f']],
+ ['fa-IR','۰٫۰۵',['۰٫۰۵','0٫05','٫۰۵'],['۰.۰۵','۱٬۰۰۰','-۰٫۰۵','۰٫۰۵۰۰۰۰۰']],
+ ['de-DE','0,05',['0,05',',05'],['0.05','1.000','-0,05','0,0500000']],
+ ['en-US','0.05',['0.05','.05'],['0,05','1,000','-0.05','0.0500000','0e5','+0.05','']],
+]){
+ test('scenario cost input and example in '+locale,()=>{
+  const parser=vm.runInNewContext(src.slice(end,src.indexOf('function renderScenarioCost('))+'\nscenarioCostNumberFormat');
+  const {parse,example:shown,decimal}=parser(new Intl.NumberFormat(locale));
+  a.equal(shown,example);
+  for(const input of valid) a.equal(parse(input),.05,input);
+  for(const input of invalid) a.equal(parse(input),null,input);
+  a.equal(parse('0'),0);
+  a.equal(parse('123456789'+decimal+'012345'),123456789.012345);
  });
 }
