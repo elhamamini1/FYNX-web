@@ -36,6 +36,29 @@ const html = readFileSync(process.env.FYNX_CALENDAR_FIXTURE || path.join(__dirna
         assert.equal(await page.getByRole('button',{name:'Delete Synthetic CPI alert'}).count(),1);
         await page.clock.fastForward(21000);
         assert.equal(await feedback.innerText(),'Browser alert saved.');
+        // Force read and write errors only for Calendar Alerts storage.
+        for (const method of ['setItem', 'getItem']) {
+          const before = await page.evaluate(() => localStorage.getItem('fynx_calendar_alerts'));
+          await name.fill('Retry CPI');
+          await page.evaluate(method => {
+            const original = Storage.prototype[method];
+            window.restoreCalendarStorage = () => { Storage.prototype[method] = original; };
+            Storage.prototype[method] = function(key, ...args) {
+              if (key === 'fynx_calendar_alerts') throw new DOMException('Fixture storage failure', method === 'setItem' ? 'QuotaExceededError' : 'SecurityError');
+              return original.call(this, key, ...args);
+            };
+          }, method);
+          await save.press('Enter');
+          assert.match(await feedback.innerText(), /Browser alert could not be saved/);
+          assert.equal(await name.inputValue(), 'Retry CPI');
+          assert.equal(await page.getByRole('button',{name:'Delete Retry CPI alert'}).count(),0);
+          await page.evaluate(() => window.restoreCalendarStorage());
+          assert.equal(await page.evaluate(() => localStorage.getItem('fynx_calendar_alerts')), before);
+        }
+        await save.press('Enter');
+        assert.equal(await feedback.innerText(), 'Browser alert saved.');
+        assert.equal(await page.getByRole('button',{name:'Delete Retry CPI alert'}).count(),1);
+        assert.equal(await page.getByRole('button',{name:'Delete Synthetic CPI alert'}).count(),1);
         await page.getByRole('button',{name:'Clear browser alerts'}).click();
         assert.equal(await feedback.innerText(),'');
         assert.equal(await page.getByRole('button',{name:'Delete Synthetic CPI alert'}).count(),0);
