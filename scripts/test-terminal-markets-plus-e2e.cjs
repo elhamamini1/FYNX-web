@@ -2288,21 +2288,27 @@ for (const width of [1365, 390]) {
 }
 
 for (const width of [1365, 390]) {
- test(`bell: opening a market alert returns focus to the bell at ${width}px`, async () => {
+ test(`bell: opening a market alert restores navigation focus at ${width}px`, async () => {
    const phone = width === 390;
    const items = [{id: 'market-aapl', title: 'Apple market update', category: 'market_alerts', read: false,
      timestamp: new Date(NOW).toISOString(), sourceUrl: phone ? '/terminal?sym=AAPL' : '/terminal.html?sym=AAPL', metadata: {symbol: 'AAPL'}}];
    const {ctx, page, errors} = await boot({width, phone, bridge: {items}, blockSockets: true});
    try {
      const bell = page.locator('.fx-bell'), drop = page.locator('#fx-belldrop');
-     if (phone) await bell.tap(); else await bell.press('Enter');
+     if (phone) {
+       await openCommands(page);
+       await page.tap('#fi-account');
+       await bell.tap();
+     } else await bell.press('Enter');
      const item = drop.getByRole('button', {name:/Apple market update/});
      await item.waitFor();
      if (phone) await item.tap(); else await item.press('Enter');
      assert.equal(new URL(page.url()).searchParams.get('sym'), 'AAPL');
      assert.equal(await bell.getAttribute('aria-expanded'), 'false');
      assert.equal(await drop.isVisible(), false);
-     assert.equal(await bell.evaluate(n => document.activeElement === n), true, 'focus returns to the bell rather than the hidden alert or page body');
+     const opener = phone ? page.locator('#fx-mmenu') : bell;
+     assert.ok(await opener.isVisible());
+     assert.equal(await opener.evaluate(n => document.activeElement === n), true, 'focus returns to the visible navigation control');
      assert.deepEqual(await page.evaluate(() => window.__bridge.read), ['market-aapl']);
      assert.deepEqual(errors, []);
    } finally {await ctx.close();}
