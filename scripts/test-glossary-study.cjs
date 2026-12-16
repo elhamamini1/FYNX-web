@@ -7,8 +7,8 @@ const {JSDOM} = require('jsdom');
 const read = p => fs.readFileSync(path.join(__dirname,'..',p),'utf8');
 const code = read('assets/js/glossary-study.js');
 
-function open(t, before) {
-  const dom = new JSDOM(read('trading-glossary.html'),{runScripts:'outside-only'});
+function open(t, before, setup) {
+  const dom = new JSDOM(read('trading-glossary.html'),{runScripts:'outside-only',url:'https://www.fynxfinanceworld.com/trading-glossary'});
   t.after(() => dom.window.close());
   const doc=dom.window.document;
   const id=name=>doc.getElementById('glossary-study'+(name?'-'+name:''));
@@ -16,6 +16,7 @@ function open(t, before) {
   assert.equal(id().hidden,true);
   assert.equal(id('link').hidden,true);
   before?.(cards);
+  setup?.(dom.window);
   dom.window.eval(code);
   const change=value=>{
     id('topic').value=value;
@@ -36,7 +37,7 @@ test('public Explore links to the glossary and initial card uses just its core d
   assert.equal(p.id('definition').hidden,true);
   assert.equal(p.id('definition').textContent,'');
   assert.equal(p.id('reveal').getAttribute('aria-expanded'),'false');
-  assert.doesNotMatch(code,/fetch\s*\(|XMLHttpRequest|localStorage|sessionStorage|history\./);
+  assert.doesNotMatch(code,/fetch\s*\(|XMLHttpRequest|sessionStorage|history\./);
 });
 
 test('reveal and hide do not change the original definition or focus; Next clears it',t=>{
@@ -170,4 +171,44 @@ test('the public alphabet names its links and focuses existing letter fragments 
   sections[i].focus();
   assert.equal(document.activeElement,sections[i]);
  }
+});
+
+const reviewKey='fynx:glossary-review:v1:en';
+test('marked cards form their own deck and removing the last returns to all terms',t=>{
+  const p=open(t), first=p.id('term').textContent, mark=p.id('mark');
+  mark.focus();mark.click();
+  assert.equal(p.doc.activeElement,mark);
+  assert.equal(mark.textContent,'Remove from review');
+  p.id('next').click();
+  const second=p.id('term').textContent;
+  mark.click();
+  p.change('__review__');
+  assert.equal(p.id('term').textContent,first);
+  p.id('reveal').click();mark.click();
+  assert.equal(p.id('term').textContent,second);
+  assert.equal(p.id('definition').hidden,true);
+  mark.click();
+  assert.equal(p.id('topic').value,'');
+  assert.equal(p.id('term').textContent,first);
+  assert.match(p.id('review-status').textContent,/No marked terms left/);
+  assert.equal(p.doc.activeElement,mark);
+});
+test('stored cards reopen, duplicates and unknown entries are ignored',t=>{
+  const p=open(t,undefined,w=>{
+    const first=w.document.querySelector('.glossary-grid > .term-card');
+    const key=JSON.stringify([first.querySelector('h3').textContent.trim(),first.querySelector('.badge').textContent.trim()]);
+    w.localStorage.setItem(reviewKey,JSON.stringify([key,key,'not a card',true]));
+  });
+  const opt=p.id('topic').querySelector('[value="__review__"]');
+  assert.equal(opt.textContent,'Marked for review (1)');
+  p.change('__review__');
+  assert.equal(p.id('next').disabled,true);
+  assert.equal(p.id('mark').textContent,'Remove from review');
+});
+test('unreadable storage leaves the feature usable without falsely reporting persistence',t=>{
+  const p=open(t,undefined,w=>Object.defineProperty(w,'localStorage',{get(){throw Error('storage disabled');}}));
+  p.id('mark').click();
+  assert.match(p.id('review-status').textContent,/until this page reloads/);
+  p.change('__review__');
+  assert.equal(p.id('mark').textContent,'Remove from review');
 });

@@ -30,6 +30,36 @@
     select.append(option);
   }
 
+  const reviewValue = '__review__';
+  const reviewOption = document.createElement('option');
+  reviewOption.value = reviewValue;
+  select.append(reviewOption);
+
+  const mark = document.createElement('button');
+  mark.type = 'button';
+  mark.className = 'btn secondary';
+  mark.id = 'glossary-study-mark';
+  next.after(mark);
+  const reviewStatus = document.createElement('p');
+  reviewStatus.id = 'glossary-study-review-status';
+  reviewStatus.setAttribute('role', 'status');
+  mark.parentElement.after(reviewStatus);
+
+  const key = 'fynx:glossary-review:v1:' + (document.documentElement.lang || 'en').toLowerCase();
+  const identity = item => JSON.stringify([item.term, item.topic]);
+  const valid = new Set(core.map(identity));
+  let marked = new Set();
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) || '[]');
+    if (Array.isArray(saved)) marked = new Set(saved.filter(id => valid.has(id)));
+  } catch { /* Study still works with browser storage disabled. */ }
+
+  function updateReviewControls() {
+    reviewOption.disabled = !marked.size;
+    reviewOption.textContent = `Marked for review (${marked.size})`;
+    mark.textContent = marked.has(identity(deck[index])) ? 'Remove from review' : 'Mark for review';
+  }
+
   let deck = core;
   let index = 0;
   function showDefinition(show) {
@@ -46,6 +76,7 @@
 
   function render() {
     showDefinition(false);
+    updateReviewControls();
     progress.textContent = `${deck[index].topic} · Term ${index + 1} of ${deck.length}`;
     term.textContent = deck[index].term;
     back.disabled = next.disabled = deck.length === 1;
@@ -55,13 +86,33 @@
   }
 
   select.addEventListener('change', () => {
-    deck = select.value ? core.filter(item => topicKeys(item.topic).includes(select.value)) : core;
+    reviewStatus.textContent = '';
+    deck = select.value === reviewValue ? core.filter(item => marked.has(identity(item)))
+      : select.value ? core.filter(item => topicKeys(item.topic).includes(select.value)) : core;
     if (!deck.length) {
       select.value = '';
       deck = core;
     }
     index = 0;
     render();
+  });
+  mark.addEventListener('click', () => {
+    const item = deck[index], id = identity(item), wasMarked = marked.has(id);
+    if (wasMarked) marked.delete(id); else marked.add(id);
+    let persisted = true;
+    try { localStorage.setItem(key, JSON.stringify([...marked])); } catch { persisted = false; }
+
+    let empty = false;
+    if (wasMarked && select.value === reviewValue) {
+      deck = deck.filter(entry => identity(entry) !== id);
+      empty = !deck.length;
+      if (empty) { select.value = ''; deck = core; index = 0; }
+      else index %= deck.length;
+      render();
+    } else updateReviewControls();
+    reviewStatus.textContent = (wasMarked ? 'Removed from review.' : 'Marked for review.') +
+      (empty ? ' No marked terms left. Showing all core terms.' : '') +
+      (persisted ? ' Review list is saved in this browser.' : ' Changes are available until this page reloads.');
   });
   // Shuffle a copy so the original core order and topic membership stay intact.
   shuffle?.addEventListener('click', () => {
