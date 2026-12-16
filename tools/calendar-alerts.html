@@ -647,11 +647,16 @@
       }
     });
 
-    function getAlerts(){
+    function getAlerts(requireReadable = false){
       try{
-        const stored = JSON.parse(localStorage.getItem(ALERTS_KEY));
+        const raw = localStorage.getItem(ALERTS_KEY);
+        const stored = JSON.parse(raw);
+        if (requireReadable && raw !== null && !Array.isArray(stored)) {
+          throw new Error("Saved browser alerts are not an array");
+        }
         return Array.isArray(stored) ? stored.filter(alert => alert && typeof alert === "object" && !Array.isArray(alert)) : [];
-      }catch{
+      }catch(error){
+        if (requireReadable) throw error;
         return [];
       }
     }
@@ -908,22 +913,29 @@
         return;
       }
 
-      const alerts = getAlerts();
-      alerts.push({
-        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
-        name: eventName,
-        impact: eventImpact,
-        date: eventDate,
-        time: eventTime,
-        eventAt: instant,
-        category: eventCategory,
-        note: eventNote,
-        reminderOffset,
-        notified: false,
-        createdAt: Date.now()
-      });
-
-      saveAlerts(alerts);
+      try {
+        const alerts = getAlerts(true);
+        alerts.push({
+          id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+          name: eventName,
+          impact: eventImpact,
+          date: eventDate,
+          time: eventTime,
+          eventAt: instant,
+          category: eventCategory,
+          note: eventNote,
+          reminderOffset,
+          notified: false,
+          createdAt: Date.now()
+        });
+  
+        saveAlerts(alerts);
+      } catch {
+        const message = "Browser alert could not be saved. Check whether browser storage is available and try again.";
+        setStatus("bad", "Alert not saved", message);
+        feedback.textContent = message;
+        return;
+      }
       renderAlerts();
       feedback.textContent = "Browser alert saved.";
       setStatus("good","Alert saved",`Event at ${formatDateTime(new Date(instant))}. The saved event time won’t shift if your device changes time zones.`);
