@@ -229,3 +229,42 @@ test('CSV exports the selected year and indicator, exact signed values, and snap
   button.click();
   assert.match(id('macroCompareDownloadStatus').textContent,/could not start/);
 });
+
+test('rates comparison CSV follows the current pair and labels retained observations', async t => {
+  const dom = new JSDOM(fs.readFileSync(path.join(root,'tools/interest-rates.html'),'utf8'), {url:'https://fixture.test/tools/interest-rates',runScripts:'outside-only'});
+  t.after(()=>dom.window.close());
+  const w=dom.window,d=w.document,id=name=>d.getElementById(name);
+  const submitted=[],downloads=[];
+  const dates=['2026-11-25','2026-11-27'];
+  let fail=false,malformed=false,omit=false,stale=false,requests=0;
+  w.AbortSignal.timeout=()=>new w.AbortController().signal;
+  w.fetch=async()=>{requests++;return fail?{ok:false}:{ok:true,json:async()=>({
+    fetchedAt:'2026-11-28T16:00:00Z',cacheStatus:stale?'stale':'fresh',
+    rows:[{area:'US',value:4.125,observationDate:dates[0]},...(omit?[]:[{area:'XM',value:-.125,observationDate:malformed?'2026-02-30':dates[1]}])]
+  })};};
+  w.Blob=class{constructor(parts){submitted.push(parts.join(''));}};
+  w.URL.createObjectURL=()=> 'blob:fixture.test/csv';
+  w.URL.revokeObjectURL=()=>{};
+  w.HTMLAnchorElement.prototype.click=function(){downloads.push(this.download);};
+  const btn=id('policyRatesDownload');
+  assert.equal(btn.disabled,true);
+  w.eval(source);await flush();
+  assert.equal(btn.disabled,false);
+  btn.click();
+  assert.equal(downloads[0],'fynx-policy-rates-USD-EUR.csv');
+  assert.match(submitted[0],/USD,4\.125,2026-11-25,EUR,-0\.125,2026-11-27,4\.250,2026-11-28T16:00:00\.000Z,Latest retrieved,https:\/\/data\.bis\.org\/topics\/CBPOL/);
+  id('baseCurrency').value='EUR';id('quoteCurrency').value='USD';id('baseCurrency').dispatchEvent(new w.Event('change'));
+  btn.click();
+  assert.match(submitted[1],/EUR,-0\.125,2026-11-27,USD,4\.125,2026-11-25,-4\.250/);
+  assert.equal(requests,1);
+  fail=true;id('refreshData').click();await flush();
+  btn.click();
+  assert.match(submitted[2],/Previously retrieved \(refresh unavailable\)/);
+  fail=false;stale=true;id('refreshData').click();await flush();
+  btn.click();assert.match(submitted[3],/Previously retrieved \(refresh unavailable\)/);
+  stale=false;malformed=true;id('refreshData').click();await flush();
+  assert.equal(btn.disabled,true);assert.match(id('policyRatesDownloadStatus').textContent,/dates are required/);
+  malformed=false;omit=true;id('refreshData').click();await flush();
+  assert.equal(btn.disabled,true);
+  btn.click();assert.equal(submitted.length,4);
+});
