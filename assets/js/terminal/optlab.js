@@ -227,7 +227,9 @@
   const save = () => store.set('optlab', JSON.stringify(OV));
   const memo = new Map();
   const getU = async () => { for (let k = 0; k < 40 && !T.S.opts; k++) await new Promise(r => setTimeout(r, 250)); const U = T.S.opts?.underlyings; if (!U) throw new Error('Option chains are still loading. Try again in a moment.'); return U; };
-  const get = async sym => { const U = await getU(), u = U[sym] || U.SPY; const snapshot = T.S.opts.generatedAt, key = u.symbol + '|' + (snapshot || ''); if (!memo.has(key)) memo.set(key, {...analyse(u), snapshot}); return memo.get(key); };
+  const exactUnderlying = (chains, sym) => Object.hasOwn(chains, sym) && chains[sym]?.symbol === sym ? chains[sym] : null;
+  const unavailable = sym => `No option chain for ${sym} in the current snapshot.`;
+  const get = async sym => { const U = await getU(), u = exactUnderlying(U, sym); if (!u) throw new Error(unavailable(sym)); const snapshot = T.S.opts.generatedAt, key = u.symbol + '|' + (snapshot || ''); if (!memo.has(key)) memo.set(key, {...analyse(u), snapshot}); return memo.get(key); };
   async function renderPanel() {
     const host = panel('optlab'); empty(host, 'Fitting the volatility surface…');
     let a; try { a = await get(OV.sym); } catch (e) { report('optlab', e); return empty(host, e.message); }
@@ -239,12 +241,19 @@
   async function renderPage(host, arg) {
     if (arg && /^[A-Z]{1,6}$/.test(String(arg).toUpperCase())) { OV.sym = String(arg).toUpperCase(); save(); }
     PG.setHead('OPTLAB', 'Options pricing lab', 'Black–Scholes against a neural-network volatility surface on real Cboe chains, evaluated on quotes excluded from the fit, with a 3-D volatility surface');
-    const wrap = el('div', 'fx-ql fx-ql-page'); host.append(wrap); const rerun = () => { if (wrap.isConnected) PG.rerender(); };
+    const wrap = el('div', 'fx-ql fx-ql-page'); host.append(wrap); const choose = symbol => { if (!wrap.isConnected) return; OV.sym = symbol; OV.exp = ''; save(); PG.replaceTopArg(symbol); };
     const ic = el('div', 'fx-ql-card'); ic.append(el('h3', '', 'UNDERLYING'));
     const out = el('div'); out.style.cssText = 'display:flex;flex-direction:column;gap:12px'; wrap.append(ic, out); out.append(note('Reading the delayed option chains and fitting four pricing models…'));
     let U; try { U = await getU(); } catch (e) { report('optlab', e); return out.replaceChildren(el('div', 'fx-sl-err', e.message)); }
-    ic.append(chips(Object.keys(U).map(k => [k, k]), U[OV.sym] ? OV.sym : 'SPY', v => { OV.sym = v; OV.exp = ''; save(); rerun(); }));
-    let a; try { a = await get(OV.sym); } catch (e) { report('optlab', e); return out.replaceChildren(el('div', 'fx-sl-err', e.message)); }
+    if (!out.isConnected) return;
+    const selected = OV.sym, symbols = Object.keys(U).filter(k => exactUnderlying(U, k));
+    if (symbols.length) ic.append(chips(symbols.map(k => [k, k]), selected, choose));
+    if (!exactUnderlying(U, selected)) {
+      const status = note(unavailable(selected) + (symbols.length ? ' Choose an available symbol above.' : ' Try again after the data refreshes.'));
+      status.setAttribute('role', 'status');
+      return out.replaceChildren(status);
+    }
+    let a; try { a = await get(selected); } catch (e) { report('optlab', e); return out.replaceChildren(el('div', 'fx-sl-err', e.message)); }
     if (!out.isConnected) return; out.replaceChildren();
     const S = a.sc, f = S.flat, n = S.nn, q = S.quad, best = MODELS.find(m => m[0] === a.best);
     const hd = el('div', 'fx-ql-head'), s0 = el('span', 'fx-ql-state', `${best[1].toUpperCase()} PRICES BEST`); s0.style.color = best[2];
@@ -476,5 +485,5 @@
   T.PANELS.optlab = ['OPTLAB', 'Options pricing lab', 'optlab']; T.PANEL_DESC.optlab = 'Black–Scholes vs neural-net volatility surface, 3-D'; T.LINK_LABEL.optlab = 'Full'; T.RENDER.optlab = renderPanel;
   if (PG) { for (const n of ['optlab', 'ivsurf', 'bsnn']) { T.premium?.(n, 'ai', 'Options pricing lab', ['optlab']); PG.add(n, 'Options pricing lab', renderPage); } T.PAGE_NAMES.push('OPTLAB', 'IVSURF', 'BSNN'); }
   const grp = T.EXTRA_GROUPS.find(g => g[0] === 'AI lab'); if (grp) grp[1].push('optlab'); else T.EXTRA_GROUPS.push(['AI lab', ['optlab']]);
-  T.OptLab = {black, implied, prepare, fitModels, score, analyse, ivColor, evaluationCsv, pairedCoverageDelta};
+  T.OptLab = {black, implied, prepare, fitModels, score, analyse, ivColor, evaluationCsv, pairedCoverageDelta, exactUnderlying};
 });

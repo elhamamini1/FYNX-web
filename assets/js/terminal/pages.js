@@ -801,5 +801,5 @@ window.FynxTerminalPages = T => {
 
   // Plugins add pages: add(name, label, render(body, arg, alive)).
   const add = (name, label, render) => { NAMES[name] = label; PAGES[name] = render; };
-  return {open, back, closeAll, fromLocation, add, pageState, setHead, section, cards, chips, go, pageTabs, sourceNote, quoteTable, newsList, matchNews, grid, rerender: () => { if (stack.length) redraw(); }, isOpen: () => stack.length > 0, refresh: name => { if (stack.at(-1)?.name === name) redraw(); }};
+  return {open, back, closeAll, fromLocation, add, pageState, setHead, section, cards, chips, go, pageTabs, sourceNote, quoteTable, newsList, matchNews, grid, replaceTopArg, rerender: () => { if (stack.length) redraw(); }, isOpen: () => stack.length > 0, refresh: name => { if (stack.at(-1)?.name === name) redraw(); }};
 };
