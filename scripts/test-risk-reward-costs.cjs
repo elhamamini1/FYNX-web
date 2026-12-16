@@ -47,7 +47,7 @@ test('public page mounts the comparison after Decimal and does not change the gr
   const doc = p.el('riskRewardCosts').ownerDocument;
   const sources = Array.from(doc.scripts, s => s.getAttribute('src') || '');
   assert.ok(sources.findIndex(src => src.includes('/decimal.js')) <
-    sources.findIndex(src => src === '/assets/js/risk-reward-costs.js?v=20261208-target'));
+    sources.findIndex(src => src === '/assets/js/risk-reward-costs.js?v=20261216-cost-commit-1'));
   assert.equal(sources.filter(src => src.includes('risk-reward-costs.js')).length, 1);
   p.setup();
   p.el('calcBtn').click();
@@ -206,4 +206,39 @@ test('no unsupported targets and no stale output after editing, clearing or inva
   p.set('winRate','0');p.compare();checkHidden();
   p.set('winRate','');p.compare();checkHidden();
   p.setup();p.set('winRate','30');p.compare();p.el('clearBtn').click();checkHidden();
+});
+
+test('unchanged field commit preserves the evaluated comparison and errors; genuine edits still invalidate', t => {
+  const p = open(t);
+  const fields = ['entry', 'sl', 'tp', 'roundTripUnitCost', 'winRate'];
+  const snapshot = () => [
+    p.el('riskRewardCostResults').hidden,
+    p.el('riskRewardCostStatus').textContent,
+    ...outputs.map(id => p.el(id).textContent),
+    p.el('netCostExpectancyRow').hidden,
+    p.el('netCostExpectancy').textContent,
+    p.el('netCostTargetRow').hidden,
+    p.el('netCostTarget').textContent
+  ];
+  for (const cost of ['0.5', '-1']) {
+    p.setup('100', '98', '106', cost);
+    p.set('winRate', '30');
+    p.compare();
+    const evaluated = snapshot();
+    assert.equal(evaluated[0], cost === '-1');
+    for (const id of fields) {
+      p.set(id, p.el(id).value, 'change');
+      assert.deepEqual(snapshot(), evaluated, id + ' commit with cost ' + cost);
+    }
+    p.set('roundTripUnitCost', '0.75');
+    assert.equal(p.el('riskRewardCostResults').hidden, true);
+    assert.match(p.el('riskRewardCostStatus').textContent, /Inputs changed/);
+    assert.ok(outputs.every(id => p.el(id).textContent === ''));
+    assert.equal(p.el('netCostTarget').textContent, '');
+    p.compare();
+    assert.equal(p.el('riskRewardCostResults').hidden, false);
+    p.el('clearBtn').click();
+    assert.equal(p.el('riskRewardCostResults').hidden, true);
+    assert.equal(p.el('riskRewardCostStatus').textContent, '');
+  }
 });
