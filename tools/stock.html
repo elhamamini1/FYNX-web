@@ -376,6 +376,7 @@
 <script src="/assets/vendor/decimal.js" defer></script>
 <script src="/assets/js/stock-two-exit.js?v=20261205-first-target-minimum-1" defer></script>
 <script src="/assets/js/calculator-decimal-input.js?v=20261129-1" defer></script>
+<script src="/assets/js/stock-purchase-budget.js?v=20261216-stock-cash-budget-1" defer></script>
 <script src="/assets/js/stock-average-entry.js?v=20261209-sale-preview-1" defer></script>
 <script src="/assets/js/scenario-link.js?v=20261111-scenario-privacy-4" defer></script>
 
@@ -526,7 +527,29 @@
 
       <div class="hint">Shares round down to whole shares. Results are before commissions and slippage, and a price gap through your stop can make the loss larger. The cash check assumes no margin.</div>
     </section>
-  <section id="stock-two-exits" class="tool-explainer" aria-labelledby="stock-two-exits-title" style="scroll-margin-top:6rem">
+  <section class="tool-explainer" id="stock-purchase-budget" aria-labelledby="stock-purchase-budget-title">
+  <h2 id="stock-purchase-budget-title">How many whole shares fit my budget?</h2>
+  <p>Use your own price and an optional one-time purchase fee in USD. This estimate does not use a live quote, include partial shares, or place an order.</p>
+  <form id="stock-budget-form">
+    <div class="form-grid">
+      <div class="field"><label for="stock-budget-cash">Cash available (USD)</label><input id="stock-budget-cash" type="text" inputmode="decimal" autocomplete="off" maxlength="32" placeholder="e.g. 1500"></div>
+      <div class="field"><label for="stock-budget-price">Price per share (USD)</label><input id="stock-budget-price" type="text" inputmode="decimal" autocomplete="off" maxlength="32" placeholder="e.g. 10"></div>
+      <div class="field"><label for="stock-budget-fee">One-time purchase fee (USD, optional)</label><input id="stock-budget-fee" type="text" inputmode="decimal" autocomplete="off" maxlength="32" placeholder="0"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="submit">Calculate whole shares</button>
+      <button class="btn btn-secondary" type="reset">Clear budget inputs</button>
+    </div>
+    <p id="stock-budget-status" role="status" aria-atomic="true"></p>
+    <dl id="stock-budget-result" hidden>
+      <dt>Whole shares</dt><dd id="stock-budget-shares"></dd>
+      <dt>Total cost including fee</dt><dd id="stock-budget-spend"></dd>
+      <dt>Cash remaining</dt><dd id="stock-budget-left"></dd>
+    </dl>
+  </form>
+</section>
+
+<section id="stock-two-exits" class="tool-explainer" aria-labelledby="stock-two-exits-title" style="scroll-margin-top:6rem">
     <div class="discovery-kicker">EXIT SCENARIOS</div>
     <h2 id="stock-two-exits-title">Model two stock exits</h2>
     <p>Use the entry and stop prices above. Enter your whole-share position and split it between two targets to compare what happens if both targets fill, if only the first fills before the stop, or if the stop fills first.</p>
