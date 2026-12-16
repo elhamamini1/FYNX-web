@@ -378,9 +378,34 @@ test('weather late solar readings preserve expanded forecast controls and keyboa
   }
 });
 
+
+test('changing temperature units preserves forecast controls and converts all readings in place',async()=>{
+  const hours=Array.from({length:9},(_,i)=>({...weatherHour(30+i*1440),temp:12+i}));
+  await weatherFixture({hours},async(doc,requests)=>{
+    const more=doc.querySelector('.wx-outlook button'),daily=doc.querySelector('.wx-days'),hourly=doc.querySelector('.wx-hours');
+    const [c,f]=Array.from(doc.querySelectorAll('.wx-tools button')).filter(b=>/^°[CF]$/.test(b.textContent));
+    more.click(); f.focus(); f.click();
+    assert.equal(doc.activeElement,f);
+    assert.equal(doc.querySelector('.wx-outlook button'),more);
+    assert.equal(doc.querySelector('.wx-days'),daily);
+    assert.equal(doc.querySelector('.wx-hours'),hourly);
+    assert.ok(daily.classList.contains('extended'));
+    assert.equal(more.textContent,'Seven days');
+    assert.match(doc.querySelector('.wx-temp').textContent,/54°F/);
+    assert.equal(hourly.querySelector('b').textContent,'54°F');
+    assert.equal(daily.lastElementChild.querySelector('b').textContent,'68°F / 68°F');
+    assert.equal(f.getAttribute('aria-pressed'),'true');
+    assert.equal(c.getAttribute('aria-pressed'),'false');
+    c.click();
+    assert.equal(daily.lastElementChild.querySelector('b').textContent,'20°C / 20°C');
+    assert.equal(JSON.parse(doc.defaultView.localStorage.getItem('fynx-weather-v1')).unit,'C');
+    assert.deepEqual(requests,[false]);
+  });
+});
+
 test('the generated public Weather script receives its own release cache identity',()=>{
   const {ASSETS,ASSET_VERSIONS,rewriteReferences}=require('./build-release-assets.cjs');
-  const asset='assets/js/world-weather.js',version='20261215-weather-solar-focus-1';
+  const asset='assets/js/world-weather.js',version='20261216-weather-unit-state-1';
   assert.ok(ASSETS.includes(asset));
   assert.equal(ASSET_VERSIONS[asset],version);
   const source='<script defer src="/'+asset+'"></script><script src="/assets/js/newsroom-page.js?v=existing"></script>';
