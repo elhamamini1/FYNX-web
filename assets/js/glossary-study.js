@@ -48,11 +48,23 @@
   const key = 'fynx:glossary-review:v1:' + (document.documentElement.lang || 'en').toLowerCase();
   const identity = item => JSON.stringify([item.term, item.topic]);
   const valid = new Set(core.map(identity));
-  let marked = new Set();
-  try {
-    const saved = JSON.parse(localStorage.getItem(key) || '[]');
-    if (Array.isArray(saved)) marked = new Set(saved.filter(id => valid.has(id)));
-  } catch { /* Study still works with browser storage disabled. */ }
+  function readMarks() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(key) || '[]');
+      return new Set(Array.isArray(saved) ? saved.filter(id => valid.has(id)) : []);
+    } catch { return null; }
+  }
+  let marked = readMarks() || new Set();
+  // Keep edits usable in this tab if a browser permits reads but blocks writes.
+  const unsaved = new Map();
+  function latestMarks() {
+    const saved = readMarks();
+    if (!saved) return new Set(marked);
+    for (const [id, present] of unsaved) {
+      if (present) saved.add(id); else saved.delete(id);
+    }
+    return saved;
+  }
 
   function updateReviewControls() {
     reviewOption.disabled = !marked.size;
@@ -74,8 +86,8 @@
     reveal.textContent = show ? 'Hide definition' : 'Reveal definition';
   }
 
-  function render() {
-    showDefinition(false);
+  function render(keepDefinition = false) {
+    if (!keepDefinition) showDefinition(false);
     updateReviewControls();
     progress.textContent = `${deck[index].topic} · Term ${index + 1} of ${deck.length}`;
     term.textContent = deck[index].term;
@@ -85,7 +97,34 @@
     next.textContent = index === deck.length - 1 && deck.length > 1 ? 'Start deck over' : 'Next term';
   }
 
+  function refreshReviewDeck() {
+    if (select.value !== reviewValue) { updateReviewControls(); return false; }
+    const current = deck[index], existing = new Set(deck.map(identity));
+    deck = deck.filter(item => marked.has(identity(item)));
+    deck.push(...core.filter(item => marked.has(identity(item)) && !existing.has(identity(item))));
+    if (!deck.length) {
+      select.value = '';
+      deck = core;
+      index = 0;
+      render();
+      return true;
+    }
+    const unchanged = deck.indexOf(current);
+    index = unchanged >= 0 ? unchanged : index % deck.length;
+    render(unchanged >= 0);
+    return false;
+  }
+
+  window.addEventListener('storage', event => {
+    if (event.key !== key && event.key !== null) return;
+    try { if (event.storageArea !== localStorage) return; } catch { return; }
+    marked = latestMarks();
+    reviewStatus.textContent = '';
+    refreshReviewDeck();
+  });
+
   select.addEventListener('change', () => {
+    marked = latestMarks();
     reviewStatus.textContent = '';
     deck = select.value === reviewValue ? core.filter(item => marked.has(identity(item)))
       : select.value ? core.filter(item => topicKeys(item.topic).includes(select.value)) : core;
@@ -98,18 +137,18 @@
   });
   mark.addEventListener('click', () => {
     const item = deck[index], id = identity(item), wasMarked = marked.has(id);
+    // Apply the action the button offered onto current storage, rather than
+    // toggling a fresh value that may have changed before the click arrived.
+    marked = latestMarks();
+    unsaved.set(id, !wasMarked);
     if (wasMarked) marked.delete(id); else marked.add(id);
     let persisted = true;
-    try { localStorage.setItem(key, JSON.stringify([...marked])); } catch { persisted = false; }
+    try {
+      localStorage.setItem(key, JSON.stringify([...marked]));
+      unsaved.clear();
+    } catch { persisted = false; }
 
-    let empty = false;
-    if (wasMarked && select.value === reviewValue) {
-      deck = deck.filter(entry => identity(entry) !== id);
-      empty = !deck.length;
-      if (empty) { select.value = ''; deck = core; index = 0; }
-      else index %= deck.length;
-      render();
-    } else updateReviewControls();
+    const empty = refreshReviewDeck();
     reviewStatus.textContent = (wasMarked ? 'Removed from review.' : 'Marked for review.') +
       (empty ? ' No marked terms left. Showing all core terms.' : '') +
       (persisted ? ' Review list is saved in this browser.' : ' Changes are available until this page reloads.');
