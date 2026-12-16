@@ -212,3 +212,102 @@ test('unreadable storage leaves the feature usable without falsely reporting per
   p.change('__review__');
   assert.equal(p.id('mark').textContent,'Remove from review');
 });
+
+function sharedReview() {
+  const data = new Map(), tabs = [], events = [];
+  let blocked = false;
+  const setup = w => {
+    const area = {
+      getItem: key => data.get(key) ?? null,
+      setItem(key, value) {
+        if (blocked) throw Error('quota');
+        if (value === data.get(key)) return;
+        data.set(key, value);
+        for (const tab of tabs) {
+          if (tab !== w) events.push(() => notify(tab, key));
+        }
+      }
+    };
+    Object.defineProperty(w, 'localStorage', {value: area});
+    tabs.push(w);
+  };
+  function notify(tab, key) {
+    const event = new tab.Event('storage');
+    Object.defineProperties(event, {key: {value: key}, storageArea: {value: tab.localStorage}});
+    tab.dispatchEvent(event);
+  }
+  return {
+    setup,
+    flush() { for (const fire of events.splice(0)) fire(); },
+    clear() { data.clear(); for (const tab of tabs) notify(tab, null); },
+    blockWrites() { blocked = true; },
+    count() { return JSON.parse(data.get(reviewKey) || '[]').length; }
+  };
+}
+
+test('two tabs retain independent edits even before the other tab receives its storage event', t => {
+  const shared = sharedReview(), a = open(t, undefined, shared.setup), b = open(t, undefined, shared.setup);
+  const opt = p => p.id('topic').querySelector('[value="__review__"]');
+  a.id('mark').click();
+  b.id('next').click();
+  b.id('mark').click();
+  assert.equal(shared.count(), 2);
+  shared.flush();
+  assert.equal(opt(a).textContent, 'Marked for review (2)');
+  assert.equal(opt(b).textContent, 'Marked for review (2)');
+  a.id('mark').click();
+  const third = b.cards[2].querySelector('h3').textContent.trim();
+  b.id('next').click();
+  b.id('mark').click();
+  shared.flush();
+  assert.equal(shared.count(), 2);
+  assert.equal(a.id('mark').textContent, 'Mark for review');
+  a.change('__review__');
+  a.id('next').click();
+  assert.equal(a.id('term').textContent, third);
+});
+
+test('a stale removal preserves a mark just added in another tab', t => {
+  const shared = sharedReview(), a = open(t, undefined, shared.setup);
+  a.id('mark').click();
+  const b = open(t, undefined, shared.setup);
+  a.id('next').click();
+  const second = a.id('term').textContent;
+  a.id('mark').click();
+  b.id('mark').click();
+  shared.flush();
+  assert.equal(shared.count(), 1);
+  b.change('__review__');
+  assert.equal(b.id('term').textContent, second);
+});
+
+test('a remote mark preserves the current answer and focus; clearing falls back to all terms', t => {
+  const shared = sharedReview(), a = open(t, undefined, shared.setup);
+  a.id('mark').click();
+  const b = open(t, undefined, shared.setup), current = b.id('term').textContent;
+  b.change('__review__');
+  b.id('reveal').focus();
+  b.id('reveal').click();
+  a.id('next').click();
+  a.id('mark').click();
+  shared.flush();
+  assert.equal(b.id('term').textContent, current);
+  assert.equal(b.id('definition').hidden, false);
+  assert.equal(b.doc.activeElement, b.id('reveal'));
+  assert.match(b.id('position').textContent, /Term 1 of 2$/);
+  shared.clear();
+  assert.equal(b.id('topic').value, '');
+  assert.equal(b.id('definition').hidden, true);
+  assert.equal(b.doc.activeElement, b.id('reveal'));
+});
+
+test('readable but unwritable storage retains consecutive local edits', t => {
+  const shared = sharedReview(), a = open(t, undefined, shared.setup);
+  shared.blockWrites();
+  a.id('mark').click();
+  a.id('next').click();
+  a.id('mark').click();
+  a.change('__review__');
+  assert.match(a.id('position').textContent, /Term 1 of 2$/);
+  assert.equal(shared.count(), 0);
+});
