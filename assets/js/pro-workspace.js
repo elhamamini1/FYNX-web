@@ -1155,7 +1155,7 @@ function savedPortfolioStressMetrics(input,result){
  // Legacy results without enough evidence stay saved and readable in their
  // normal workflow, but must not enter this aggregate comparison.
  if(result.netExposure!==net||result.grossExposure!==gross||result.scenarioPL!==pl||result.scenarioEquity!==balance+pl)return null;
- return {shock,impact:pl/balance*100,leverage:gross/balance};
+ return {shock,impact:pl/balance*100,leverage:gross/balance,netShare:gross===0?null:(net/gross)*100};
 }
 function compareSavedPortfolioStress(items,labels,isCurrent){
  const idCounts=new Map(),records=new Map(),shockCounts=new Map();
@@ -1189,7 +1189,7 @@ function compareSavedPortfolioStress(items,labels,isCurrent){
  const message=node('p','Choose two different saved stress tests.');
  message.setAttribute('role','status');message.setAttribute('aria-atomic','true');
  const results=node('div',undefined,'saved-watchlist-results');
- panel.append(message,results,node('p','Each result uses its own starting equity. This is a modeled price shock, not a forecast, liquidation threshold, or measure of hedge effectiveness.'));
+ panel.append(message,results,node('p','Each result uses its own starting equity. This is a modeled price shock, not a forecast, liquidation threshold, or measure of hedge effectiveness. Net share is net exposure divided by gross exposure: positive is net long, negative is net short, and zero means the saved long and short values offset.'));
  const exportBlock=node('div');
  const download=node('button','Download comparison summary (.csv)','secondary');
  download.type='button';
@@ -1232,7 +1232,8 @@ function compareSavedPortfolioStress(items,labels,isCurrent){
   for(const [label,record] of [['First',first],['Second',second]]){
    const card=node('section'),date=node('p','Saved: ');
    date.append(journalSnapshotDate(record.createdAt));
-   card.append(node('h4',label+': '+record.label),date,node('p','Gross exposure / starting equity: '+fmt(record.leverage,'grossLeverage')+'.'));
+   card.append(node('h4',label+': '+record.label),date,node('p','Net share of gross exposure: '+(record.netShare===null?'Not applicable (no gross exposure)':signed(record.netShare,'%'))+'.'),
+    node('p','Gross exposure / starting equity: '+fmt(record.leverage,'grossLeverage')+'.'));
    results.append(card);
   }
  };
