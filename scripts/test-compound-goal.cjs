@@ -214,3 +214,30 @@ test("time-to-goal overflow beyond the valid projection is disclosed separately"
   assert.notEqual(get("endingBalance").textContent, "—");
   assert.equal(get("downloadCompoundCsv").disabled, false);
 });
+
+test("inflation goal compares like purchasing power without changing the nominal goal", () => {
+  const nominal = run("40000", "").items;
+  const withInflation = run("40000", "3").items;
+  assert.deepEqual(withInflation.slice(0, nominal.length), nominal);
+  assert.match(nominal[0], /On track: \$49,308\.12 vs \$40,000\.00/);
+  assert.match(withInflation.at(-1), /If your goal is in today's dollars.*future target is \$53,756\.66.*\$3,310\.12 short/);
+  assert.match(run("30000", "3").items.at(-1), /future target is \$40,317\.49.*\$6,689\.88 above/);
+});
+
+test("purchasing-power goal requires a positive goal and positive valid inflation", () => {
+  for (const [goal, inflation] of [["100000",""],["100000","0"],["100000","51"],["","3"],["0","3"]]) {
+    assert.doesNotMatch(run(goal,inflation).items.join(" "), /equivalent future target/);
+  }
+  assert.match(run("36689.88", "3").items.at(-1), /is within half a cent of the goal/);
+});
+
+test("inflation-adjusted goal outside numeric range does not change the projection", () => {
+  const { run, get } = projectionHarness(html);
+  get("goalAmount").value = "1.7e308";
+  get("inflationRate").value = "50";
+  run();
+  assert.match(get("goalList").innerHTML, /equivalent future amount is outside the supported numeric range/);
+  assert.doesNotMatch(get("goalList").innerHTML, /∞|NaN/);
+  assert.equal(get("endingBalance").textContent, "$49,308.12");
+  assert.equal(get("downloadCompoundCsv").disabled, false);
+});
