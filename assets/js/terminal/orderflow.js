@@ -17,6 +17,7 @@
   /* --- state ------------------------------------------------------------------------------------------- */
   const OF = {pair: PAIRS.some(p => p[0] === store.get('oflow-pair')) ? store.get('oflow-pair') : 'BTC/USD', ws: null, status: 'idle', statusText: 'Not connected', bids: new Map(), asks: new Map(),
     cols: [], trades: [], samples: {t: [], mid: [], obi: [], cvd: []}, tickRebase: true, cvd: 0, buyVol: 0, sellVol: 0, lastMsg: 0, retry: 0, timer: 0, sampler: 0, zoom: 1, wanted: false, since: 0};
+  const FIRST_BOOK_TIMEOUT_MS = 20000;
   const resetData = () => { OF.tickRebase = true; OF.bids.clear(); OF.asks.clear(); OF.cols = []; OF.trades = []; OF.samples = {t: [], mid: [], obi: [], cvd: []}; OF.cvd = 0; OF.buyVol = 0; OF.sellVol = 0; OF.since = Date.now(); };
   const bestBid = () => { let b = -Infinity; for (const p of OF.bids.keys()) if (p > b) b = p; return b; };
   const bestAsk = () => { let a = Infinity; for (const p of OF.asks.keys()) if (p < a) a = p; return a; };
@@ -40,7 +41,7 @@
     OF.ws = ws;
     ws.onopen = () => {
       if (OF.ws !== ws) return;
-      OF.retry = 0; resetData(); setStatus('live', `Live · Kraken ${OF.pair}`);
+      resetData(); setStatus('connecting', `Waiting for Kraken order book · ${OF.pair}`);
       ws.send(JSON.stringify({method: 'subscribe', params: {channel: 'book', symbol: [OF.pair], depth: DEPTH, snapshot: true}}));
       ws.send(JSON.stringify({method: 'subscribe', params: {channel: 'trade', symbol: [OF.pair], snapshot: false}}));
       startSampler();
@@ -103,10 +104,25 @@
   }
   function startSampler() {
     stopSampler();
+    const started = Date.now();
+    let receivedBook = false;
     OF.sampler = setInterval(() => {
-      if (!OF.bids.size || !OF.asks.size) return;
+      const bb = bestBid(), ba = bestAsk();
+      const usable = OF.bids.size && OF.asks.size && ba > bb;
+      if (!receivedBook) {
+        if (!usable) {
+          if (Date.now() - started >= FIRST_BOOK_TIMEOUT_MS) {
+            setStatus('error', 'No usable order book for 20 s — reconnecting');
+            try { OF.ws?.close(); } catch (_) {}
+          }
+          return;
+        }
+        receivedBook = true;
+        OF.retry = 0;
+        setStatus('live', `Live · Kraken ${OF.pair}`);
+      }
       if (Date.now() - OF.lastMsg > 20000) { setStatus('error', 'No data for 20 s — reconnecting'); try { OF.ws?.close(); } catch (_) {} return; }
-      const bb = bestBid(), ba = bestAsk(); if (!(ba > bb)) return;
+      if (!usable) return;
       const now = Date.now(), mid = (bb + ba) / 2, o = obi();
       const S = OF.samples; S.t.push(now); S.mid.push(mid); S.obi.push(o); S.cvd.push(OF.cvd);
       if (S.t.length > KEEP_SAMPLES) for (const k of Object.keys(S)) S[k].splice(0, S[k].length - KEEP_SAMPLES);
