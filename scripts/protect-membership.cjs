@@ -24,7 +24,7 @@ function article(html,key=publicKey){
  return addScripts(html.slice(0,start)+gate+html.slice(end)).replace(/"isAccessibleForFree"\s*:\s*true/g,'"isAccessibleForFree":false,"hasPart":{"@type":"WebPageElement","isAccessibleForFree":false,"cssSelector":".member-article"}');
 }
 function plusShell(shell){
- // Only ship the shared shell and the market renderers with Plus. Full desk
+ // Only ship the shared navigation and the market renderers with Plus. Full desk
  // plugins, account bridges and the page router stay in the Professional release.
  const fragment=require('jsdom').JSDOM.fragment(shell);
  const parts=['.fx-skip','.fx-top','.fx-deskbar','#fx-quotes','.fx-news','#fx-main','#fx-keys'];
@@ -48,7 +48,7 @@ function terminal(dir,key){
   const filename=path.join(dir,src);
   const source=fs.readFileSync(filename,'utf8');
   code.push(source);
-  if(src==='/assets/js/terminal/market-panels.js')shared.push(source);
+  if(src==='/assets/js/terminal/market-panels.js'||src==='/assets/js/terminal/phone.js')shared.push(source);
   fs.unlinkSync(filename);
   return '';
  });
@@ -62,7 +62,7 @@ function terminal(dir,key){
  const full=bundle('terminal',JSON.stringify({shell,code}));
  const plusPath=path.join(dir,'assets/js/markets-desk.js');
  const marketsShell=plusShell(shell);
- if(shared.length!==1)throw Error('Missing Terminal market renderers');
+ if(shared.length!==2)throw Error('Missing Terminal navigation or market renderers');
  const markets=bundle('markets',JSON.stringify({shell:marketsShell,code:[...shared,fs.readFileSync(plusPath,'utf8')]}));
  fs.unlinkSync(plusPath);
  fs.writeFileSync(file,html.replace('<body ','<body data-full="'+full+'" data-markets="'+markets+'" '));

@@ -1689,7 +1689,10 @@
   function clearFocusFromChip(event) {
     const chipHadFocus = document.activeElement === event.currentTarget;
     clearFocus();
-    if (chipHadFocus && document.activeElement === document.body) $('fx-find-btn')?.focus();
+    if (chipHadFocus && document.activeElement === document.body) {
+      const finder = $('fx-find-btn');
+      (finder?.closest('dialog:not([open])') ? $('fx-mmenu') : finder)?.focus();
+    }
   }
   // Tell plugins (order flow, depth of market, charts…) which instruments the workspace is on.
   function announce() { try { window.dispatchEvent(new CustomEvent('fynx:focus', {detail: {mode: modeOf(), symbol: S.sym?.symbol || null, cls: S.sym?.cls || null, ids: S.cmp ? [...S.cmp] : S.sym ? [S.sym.symbol] : []}})); } catch {} }

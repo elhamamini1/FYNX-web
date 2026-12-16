@@ -777,7 +777,7 @@ for (const width of [1365, 390]) {
   test('clearing a market chip returns keyboard focus at ' + width + 'px', async () => {
     const {ctx, page, errors} = await boot({width, height: 900, phone: width === 390, blockSockets: true});
     try {
-      const find = page.locator('#fx-find-btn');
+      const find = page.locator(width === 390 ? '#fx-mmenu' : '#fx-find-btn');
       const commandInput = page.locator('#fx-command');
       const before = await boxes(page);
       const focus = () => page.evaluate(() => document.activeElement.id);
@@ -786,9 +786,9 @@ for (const width of [1365, 390]) {
         await page.clock.runFor(1600);
         const close = page.locator('#fx-symchip').getByRole('button', {name});
         await close.press('Enter');
-        assert.equal(await focus(), 'fx-find-btn');
+        assert.equal(await focus(), width === 390 ? 'fx-mmenu' : 'fx-find-btn');
         await page.clock.runFor(900);
-        assert.equal(await focus(), 'fx-find-btn');
+        assert.equal(await focus(), width === 390 ? 'fx-mmenu' : 'fx-find-btn');
         assert.equal(await mode(page), 'ALL* FOCUS COMPARE');
         assert.deepEqual(await boxes(page), before);
         assert.ok(await find.isVisible());
@@ -822,6 +822,10 @@ test('the quote ticker changes the whole FOCUS workspace without changing ALL or
       assert.equal(params().get('sym'), null);
       assert.deepEqual(await boxes(page), fullLayout);
 
+      if (phone) {
+        await openCommands(page);
+        await page.tap('#fi-tools');
+      }
       await select(page.locator('#fx-find-btn'));
       await page.fill('#fx-finder-input', 'EUR/USD');
       const pair = page.locator('#fx-finder-list .fx-find').filter({has: page.getByText('EURUSD=X', {exact: true})}).first();
@@ -979,6 +983,10 @@ for (const width of [1365, 390]) {
     const bell = page.locator('.fx-bell'), drop = page.locator('#fx-belldrop');
     const hasFocus = locator => locator.evaluate(n => document.activeElement === n, null, {timeout: 3500});
     try {
+      if (width === 390) {
+        await openCommands(page);
+        await page.tap('#fi-account');
+      }
       await bell.press('Enter');
       const old = drop.getByRole('button', {name: 'Fixture update 11', exact: true});
       await old.waitFor();
@@ -1208,7 +1216,7 @@ test('iPhone screenshots', {skip: !process.env.FYNX_PHONE_SHOTS}, async () => {
     await page.evaluate(() => window.scrollTo(0, 0));
   };
   await snap('00-all', Number(process.env.FYNX_ALL_FRAMES || 1));
-  if (process.env.FYNX_MENU) { await page.click('#fx-mmenu'); await page.clock.runFor(300); await page.screenshot({path: path.join(dir, 'menu.png')}); await page.keyboard.press('Escape'); await page.click('.fx-bell'); await page.clock.runFor(300); await page.screenshot({path: path.join(dir, 'bell.png')}); await page.click('.fx-bell'); }
+  if (process.env.FYNX_MENU) { await page.click('#fx-mmenu'); await page.clock.runFor(300); await page.screenshot({path: path.join(dir, 'menu.png')}); await page.tap('#fi-account'); await page.click('.fx-bell'); await page.clock.runFor(300); await page.screenshot({path: path.join(dir, 'bell.png')}); await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); }
   for (const d of (process.env.FYNX_DESKS || 'DASHBOARD,STOCKS,CRYPTO,FOREX').split(',')) { await command(page, d); await snap('desk-' + d.toLowerCase()); }
   await command(page, 'AAPL'); await snap('focus-aapl');
   await command(page, 'AAPL NVDA MSFT'); await snap('compare');
@@ -1241,24 +1249,24 @@ test('iPhone layout: compact header, full-screen menu, all desks, even controls,
     const {ctx, page, errors} = await boot({width: w, height: h, phone: true, bridge: {items: [{id: 'a', title: 'AAPL +5.10% today', category: 'market_alerts', read: false, timestamp: new Date(NOW).toISOString(), sourceUrl: '/terminal.html?sym=AAPL', metadata: {symbol: 'AAPL'}}]}});
     const r = sel => page.$eval(sel, n => { const b = n.getBoundingClientRect(); return {x: b.left, y: b.top, w: b.width, h: b.height, r: b.right, b: b.bottom}; });
     const noSideScroll = async label => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), `${w}px ${label}: no sideways page scroll`);
-    // Menu, brand and bell share the website masthead. Status and finder stay on the desk.
+    // Only the menu, centered brand and profile belong on the masthead.
     // Our harness strips the auth stylesheet, leaving its loading text above
     // the masthead. Check the row against the header's actual bounds.
     const header = await r('header.fx-top');
     assert.ok(header.h <= 64);
-    for (const sel of ['.fx-brand', '.fx-bell', '#fx-mmenu']) {
+    for (const sel of ['#fx-brand', '.fx-top .fi-profile', '#fx-mmenu']) {
       const b = await r(sel);
       assert.ok(b.y >= header.y && b.b <= header.b && b.h >= 44 && b.r <= w, sel + ' fits the first row');
     }
-    const brand = await r('.fx-brand'), desk = await r('#fi-current'), status = await r('.fx-mstat'), find = await r('#fx-find-btn');
+    const brand = await r('#fx-brand');
     assert.ok(Math.abs(brand.x + brand.w / 2 - w / 2) < 1, 'brand stays centered');
-    assert.ok(desk.r < status.x && status.r < find.x && find.r <= w && find.h >= 44);
-    assert.equal(await page.locator('#fx-deskbar-list:visible,#tr-nav:visible,#fx-modebar:visible').count(), 0);
+    assert.equal(await page.locator('.fx-top .fi-profile').getAttribute('href'), '/profile');
+    assert.equal(await page.locator('.fx-deskbar:visible,#fx-deskbar-list:visible,#tr-nav:visible,#fx-modebar:visible,#fx-cmd-form:visible,.fx-bell:visible,#fx-keys:visible').count(), 0);
     await openCommands(page);
     const cmd = await r('#fx-cmd-form');
     assert.ok(cmd.h >= 44 && Math.abs(cmd.x - 20) <= 1 && Math.abs(w - cmd.r - 20) <= 1, 'full-width command in the menu');
-    for (const id of ['fi-desks', 'fi-tools', 'fi-sessions', 'fi-trader', 'fi-pages']) await page.tap('#' + id);
-    const selectors = ['#fx-plan', '#fx-live', '#fx-tour-btn', '#fx-build', '#fx-edit', '#fx-classic', '#fx-scan-btn', '.fx-desk', '.fx-mode', '.fx-key', '.tr-nav-btn'];
+    for (const id of ['fi-tools', 'fi-sessions', 'fi-trader', 'fi-pages']) await page.tap('#' + id);
+    const selectors = ['#fx-mstat', '#fx-find-btn', '#fx-live', '#fx-tour-btn', '#fx-build', '#fx-edit', '#fx-classic', '#fx-scan-btn', '.fx-desk', '.fx-mode', '.fx-key', '.tr-nav-btn'];
     for (const sel of selectors) {
       const items = await page.locator('#fx-msheet ' + sel).evaluateAll(ns => ns.map(n => {
         const b = n.getBoundingClientRect();
@@ -1269,11 +1277,17 @@ test('iPhone layout: compact header, full-screen menu, all desks, even controls,
     }
     await page.keyboard.press('Escape');
     assert.equal(await page.$eval('#fx-msheet', n => n.open), false, 'Escape closes the menu');
-    // Bell menu opens on screen and above the header.
+    // The account panel keeps the original bell and plan actions.
+    await openCommands(page);
+    await page.tap('#fi-account');
+    assert.ok(await page.locator('#fx-plan').isVisible());
     await page.click('.fx-bell'); await page.clock.runFor(200);
     const d = await r('#fx-belldrop'); assert.ok(d.x >= 0 && d.r <= w && d.h > 100, `${w}px: bell menu visible`);
     assert.equal(await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('#fx-belldrop'), [d.x + d.w / 2, d.y + 20]), true, `${w}px: bell menu is not under the header`);
-    await page.click('.fx-bell');
+    await page.keyboard.press('Escape');
+    assert.ok(await page.locator('#fx-belldrop').isHidden());
+    assert.ok(await page.locator('#fx-msheet').isVisible());
+    await page.keyboard.press('Escape');
     await noSideScroll('ALL desk');
     // Cards: full width, even gutters, sized to content (no tall empty boxes).
     const cards = await page.$$eval('#fx-main > section.tp', ns => ns.map(n => { const b = n.getBoundingClientRect(), body = n.querySelector('.tp-b'); return {id: n.id, x: b.left, r: b.right, gap: body ? body.getBoundingClientRect().height - body.scrollHeight : 0}; }));

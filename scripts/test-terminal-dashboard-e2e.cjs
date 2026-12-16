@@ -715,7 +715,7 @@ test('iPhone Terminal keeps native desk, page and command actions in one modal a
     assert(await menu.locator('.tr-nav-btn').count() >= 9);
     assert(await menu.locator('.fx-key').count() >= 12);
     assert.equal(await menu.locator('#fx-modebar .fx-mode').count(), 3);
-    await tap('#fi-desks');
+    assert.equal(await menu.locator('#fi-desks').getAttribute('aria-expanded'), 'true');
     await tap('.fx-desk:has-text("DASHBOARD")');
     await page.waitForSelector('#tp-idxc .fx-idxcard');
     assert.equal(await menu.isVisible(), false);
@@ -731,7 +731,7 @@ test('iPhone Terminal keeps native desk, page and command actions in one modal a
         for (const n of document.querySelectorAll('.tp,.tp > header,#nperf-tabs,.fx-idxcard,.fx-idxrow,.fi-sectors button,.fx-drow')) {
           if (n.scrollWidth > n.clientWidth + 1) bad.push(n.id || n.className);
         }
-        for (const n of document.querySelectorAll('#nperf-tabs button,#fi-current,#fx-mmenu,#fx-find-btn,.fx-bell,.fi-sectors button')) {
+        for (const n of document.querySelectorAll('#nperf-tabs button,#fx-brand,#fx-mmenu,.fx-top .fi-profile,.fi-sectors button')) {
           const r = n.getBoundingClientRect();
           if (r.height < 44 || r.width < 44 || r.left < 0 || r.right > innerWidth + 1) bad.push(n.id || n.textContent);
         }
