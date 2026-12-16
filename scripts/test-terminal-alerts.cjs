@@ -147,3 +147,23 @@ test('old completion cannot write into a later session, even if the same user ob
  f.respond(async()=>({created:true}));f.tick();await f.settle();
  assert.deepEqual(f.requests.map(x=>x[1]),['A','A','B'].map(alertKey));
 });
+
+test('a persistent first batch does not starve later alerts, and retries rotate fairly', async t=>{
+ const f=scanFixture(t);f.signIn({uid:'fixture-a'});
+ f.respond(async()=>{throw Error('fixture persistent failure');});
+ const ids=Array.from({length:30},(_,i)=>String(i));
+ f.setRules(...ids,ids[0]);await f.settle();
+ for(let i=0;i<3;i++){f.tick();await f.settle();}
+ const expected=[...ids,...ids.slice(0,18)].map(alertKey);
+ assert.deepEqual(f.requests.map(([,key])=>key),expected);
+ assert.equal(f.errors.length,48);
+});
+
+test('later successes settle despite persistent older failures',async t=>{
+ const f=scanFixture(t);f.signIn({uid:'fixture-a'});
+ const ids=Array.from({length:13},(_,i)=>String(i));
+ f.respond(async p=>{if(p.dedupeKey!==alertKey('12'))return {created:false};return {created:true};});
+ f.setRules(...ids);await f.settle();f.tick();await f.settle();f.tick();await f.settle();
+ assert.equal(f.requests[12][1],alertKey('12'));
+ assert.equal(f.requests.filter(([,key])=>key===alertKey('12')).length,1);
+});
