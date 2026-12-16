@@ -198,6 +198,33 @@ async function exercise(browser,base,privateKey,story,tier,iphone=false){
        await page.keyboard.press('Escape');
      }else{
        await page.waitForFunction(()=>document.querySelector('.ftg-preview img')?.naturalWidth===3420);
+       assert.equal(await page.locator('.ftg-preview img').count(),1);
+       if(!tier){
+         const [gallery]=await Promise.all([
+           page.waitForEvent('popup'),
+           page.locator('.ftg-preview a').click()
+         ]);
+         try{
+           await gallery.waitForLoadState();
+           const images=gallery.locator('main img');
+           assert.equal(await images.count(),7);
+           assert.equal(await images.first().getAttribute('src'),await page.locator('.ftg-preview img').getAttribute('src'));
+           assert.equal(await gallery.locator('script[src],iframe').count(),0);
+           for(const width of [390,1366]){
+             await gallery.setViewportSize({width,height:844});
+             assert(await gallery.evaluate(()=>document.documentElement.scrollWidth===innerWidth));
+             for(const image of await images.all()){
+               await image.scrollIntoViewIfNeeded();
+               assert(await image.evaluate(async img=>{
+                 await img.decode();
+                 const rect=img.getBoundingClientRect();
+                 return img.naturalWidth===3420 && rect.width===document.documentElement.clientWidth &&
+                   Math.abs(rect.height-rect.width*img.naturalHeight/img.naturalWidth)<1;
+               }),'full-width, uncropped screenshot at '+width);
+             }
+           }
+         }finally{await gallery.close();}
+       }
        assert.equal(await page.locator('#fx-command,#fx-main').count(),0);
        assert.equal(await page.locator('.member-next').getAttribute('href'),'/pro?plan=pro#plans');
        await page.locator('.member-option').first().click();

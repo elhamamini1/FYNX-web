@@ -69,11 +69,11 @@ async function boot(){
 if(document.readyState==='loading'||!window.FynxMembership)document.addEventListener('DOMContentLoaded',boot,{once:true});
 else boot();
 
-// Only a dated screenshot is public. Never request the protected desk for a preview.
+// Only the cover loads here. The full gallery also uses static captures only.
 function showPreview(host){
   const image='/assets/img/previews/terminal-commodities-1214.png';
   host.innerHTML='<div class="ftg-caption">Professional · Commodities <span>14 Dec 2026</span></div>'+
-    '<a href="'+image+'" target="_blank" rel="noopener" aria-label="Open the full Terminal screenshot in a new tab">'+
+    '<a href="/resources/terminal-screenshots/" target="_blank" rel="noopener" aria-label="Open full Terminal screenshots in a new tab">'+
       '<img width="3420" height="1850" alt="FYNX Commodities desk with crude oil chart, futures heat map and market news" src="'+image+'">'+
       '<span>Full screenshot ↗</span></a>';
 }
