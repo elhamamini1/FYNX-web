@@ -178,6 +178,18 @@
     });
     return [header, ...rows].join('\r\n') + '\r\n';
   }
+  // Fraction of starting close outside the forecast band; zero means inside, not missing.
+  function pastRangeMiss(row) {
+    const outcome = pastRangeOutcome(row);
+    if (outcome === 'unavailable' || !finite(row.c0) || row.c0 <= 0) return null;
+    const distance = outcome === 'below' ? row.lo - row.act : outcome === 'above' ? row.act - row.hi : 0;
+    const fraction = distance / row.c0;
+    return finite(fraction * 100) ? fraction : null;
+  }
+  function rankPastRangeMisses(windows) {
+    return windows.map((row, index) => ({row, index, score: pastRangeMiss(row) ?? -1}))
+      .sort((a, b) => b.score - a.score || a.index - b.index).map(item => item.row);
+  }
   // A range can be wide or narrow regardless of whether it contained the close.
   // Use the same filtered held-out windows as the table and normalize by the starting close.
   function pastBandStats(windows) {
@@ -359,6 +371,11 @@
       label.htmlFor = filter.id; label.append(filter);
       const rangeLabel = el('label', '', 'Actual vs forecast range '), rangeFilter = el('select');
       rangeFilter.id = 'fx-kr-past-range-filter'; rangeFilter.style.minHeight = '44px'; rangeLabel.htmlFor = rangeFilter.id; rangeLabel.append(rangeFilter);
+      const sortLabel = el('label', '', 'Sort past forecasts '), sort = el('select');
+      sort.id = 'fx-kr-past-sort'; sort.style.minHeight = '44px'; sortLabel.htmlFor = sort.id; sortLabel.append(sort);
+      for (const [value, text] of [['recent', 'Newest first'], ['miss', 'Largest range miss first']]) {
+        const option = el('option', '', text); option.value = value; sort.append(option);
+      }
       const labels = {all: 'All past forecasts', kronos: 'Kronos closer', flat: 'No change closer', tie: 'Same error', unavailable: 'Unavailable'};
       const totals = {kronos: 0, flat: 0, tie: 0, unavailable: 0};
       const rangeLabels = {all: 'Any range outcome', inside: 'Inside range', below: 'Below range', above: 'Above range', unavailable: 'Range unavailable'};
@@ -368,19 +385,23 @@
       const headings = ['Forecast made', 'Price then', 'Median', '80% range', 'Actual', 'Direction', 'Kronos error', 'No-change error', 'Closer'];
       headings.forEach(t => { const th = el('th', '', t); th.scope = 'col'; h2.append(th); });
       const thead = el('thead'), tbody = el('tbody'); thead.append(h2); rows.append(thead, tbody);
+      const rowForWindow = new Map();
       for (const x of c.tests) {
         const error = pastBenchmarkError(x), outcome = error?.outcome || 'unavailable';
         const tr = el('tr'), when = el('th', '', B.day[x.e]), ok = (x.med > x.c0) === (x.act > x.c0);
         const range = pastRangeOutcome(x);
         totals[outcome]++; rangeTotals[range]++;
         when.scope = 'row'; when.style.position = 'static'; tr.append(when);
-        [px(x.c0), px(x.med), `${px(x.lo)} – ${px(x.hi)}`, `${px(x.act)} · ${rangeLabels[range]}`, ok ? 'right' : 'wrong',
+        const miss = pastRangeMiss(x), missText = miss > 0
+          ? ' · ' + (miss < 0.00005 ? '<0.01%' : pct(miss, 2)) + ' outside' : '';
+        [px(x.c0), px(x.med), `${px(x.lo)} – ${px(x.hi)}`, `${px(x.act)} · ${rangeLabels[range]}${missText}`, ok ? 'right' : 'wrong',
           error ? pct(error.model, 2) : '—', error ? pct(error.flat, 2) : '—', labels[outcome]].forEach((t, k) => {
           const td = el('td', '', t);
           if (k === 4) td.style.color = ok ? '#3ecf8e' : '#ff5a4f';
           if (k === 3 && (range === 'below' || range === 'above')) td.style.color = '#ffb000';
           tr.append(td);
         });
+        rowForWindow.set(x, tr);
         tbody.append(tr);
       }
       for (const [id, name] of Object.entries(labels)) {
@@ -389,7 +410,10 @@
       for (const [id, name] of Object.entries(rangeLabels)) {
         const option = el('option', '', name); option.value = id; rangeFilter.append(option);
       }
-      const shownWindows = () => c.tests.filter(x => pastCheckMatches(x, filter.value, rangeFilter.value));
+      const shownWindows = () => {
+        const shown = c.tests.filter(x => pastCheckMatches(x, filter.value, rangeFilter.value));
+        return sort.value === 'miss' ? rankPastRangeMisses(shown) : shown;
+      };
       const downloadStatus = el('span', 'fx-kr-status'); downloadStatus.setAttribute('role', 'status');
       const download = btn('Download shown windows (CSV)', 'fx-ql-btn', () => {
         const shown = shownWindows();
@@ -411,19 +435,20 @@
       });
       download.type = 'button'; download.style.minHeight = '44px';
       const updateRows = () => {
-        const shown = new Set(shownWindows());
-        [...tbody.rows].forEach((row, i) => { row.hidden = !shown.has(c.tests[i]); });
+        const windows = shownWindows(), shown = new Set(windows);
+        for (const [window, row] of rowForWindow) row.hidden = !shown.has(window);
+        for (const window of windows) tbody.append(rowForWindow.get(window));
         download.disabled = shown.size === 0; downloadStatus.textContent = '';
         summary.textContent = `Showing ${shown.size} of ${c.m} windows. Kronos closer: ${totals.kronos}; no change closer: ${totals.flat}; same error: ${totals.tie}; unavailable: ${totals.unavailable}. Range totals: ${rangeTotals.inside} inside; ${rangeTotals.below} below; ${rangeTotals.above} above; ${rangeTotals.unavailable} unavailable.`;
-        const windows = [...shown];
         summary.append(el('br'), el('span', '', pastBandLine(windows)),
           el('br'), el('span', '', pastMedianSideLine(windows)));
       };
       filter.addEventListener('change', updateRows); rangeFilter.addEventListener('change', updateRows);
-      updateRows(); controls.append(label, rangeLabel, download, downloadStatus);
+      sort.addEventListener('change', updateRows);
+      updateRows(); controls.append(label, rangeLabel, sortLabel, download, downloadStatus);
       const s2 = el('div', 'fx-kr-scroll');
       s2.tabIndex = 0; s2.setAttribute('role', 'region'); s2.setAttribute('aria-label', 'Past forecast comparison');
-      s2.append(rows); box.append(controls, summary, s2, note('Both errors are absolute differences from the actual closing price, as a percentage of the starting close. No change uses that starting close as its forecast. Closer compares before rounding. The CSV uses decimals for errors (0.02 = 2%) and UTC timestamps for hourly bars. These are past checks, not a performance guarantee.'));
+      s2.append(rows); box.append(controls, summary, s2, note('Both errors are absolute differences from the actual closing price, as a percentage of the starting close. No change uses that starting close as its forecast. Closer compares before rounding. Range miss is the distance beyond the nearest band edge, as a percentage of the starting close. The CSV follows the shown order and uses decimals for errors (0.02 = 2%) and UTC timestamps for hourly bars. These are past checks, not a performance guarantee.'));
       ckBody.append(box);
     };
     if (r.check) showCheck(r.check);
@@ -540,5 +565,5 @@
   T.RENDER.kronos = renderPanel;
   const grp = T.EXTRA_GROUPS.find(g => g[0] === 'Strategy lab'); if (grp) grp[1].push('kronos'); else T.EXTRA_GROUPS.push(['Strategy lab', ['kronos']]);
   if (PG) { PG.add('kronos', 'Kronos AI forecast', renderPage); T.PAGE_NAMES.push('KRONOS'); }
-  T.Kronos = {futureBars, stampOf, summarize, sampledCloseTarget, pastCheckStarts, pastBenchmarkError, pastRangeOutcome, pastCheckMatches, pastChecksCsv, pastBandStats, pastMedianSides, MODELS};
+  T.Kronos = {futureBars, stampOf, summarize, sampledCloseTarget, pastCheckStarts, pastBenchmarkError, pastRangeOutcome, pastCheckMatches, pastChecksCsv, pastRangeMiss, rankPastRangeMisses, pastBandStats, pastMedianSides, MODELS};
 });
