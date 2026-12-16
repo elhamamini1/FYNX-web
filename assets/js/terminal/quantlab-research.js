@@ -465,6 +465,15 @@
       return [{hour, n: c.n, move, moveRatio: c.v, volumeRatio}];
     });
   }
+  function sortWeekdayHours(rows, order) {
+    const chronological = (a, b) => a.hour - b.hour;
+    if (order !== 'largest' && order !== 'smallest') return [...rows].sort(chronological);
+    const sign = order === 'largest' ? -1 : 1;
+    return [...rows].sort((a, b) => {
+      if (finite(a.move) !== finite(b.move)) return finite(a.move) ? -1 : 1;
+      return (finite(a.move) ? sign * (a.move - b.move) : 0) || chronological(a, b);
+    });
+  }
   function weekdayHourOutcomes(analysis, weekday) {
     const counts = new Map(weekdayHourRows(analysis, weekday).map(x => [x.hour, {expected: x.n, up: 0, down: 0, flat: 0}]));
     for (const x of analysis.R || []) {
@@ -494,6 +503,13 @@
       const option = el('option', '', DOWS[day]); option.value = String(day); picker.append(option);
     }
     picker.value = String(H.days.includes(currentDay) ? currentDay : H.days[0]);
+    const orderLabel = el('label', '', 'Sort hours ');
+    const order = el('select'); order.setAttribute('aria-label', 'Sort hourly seasonality'); order.style.minHeight = '44px'; orderLabel.append(order);
+    const orders = [['hour', 'Local hour'], ['largest', 'Largest average move'], ['smallest', 'Smallest average move']];
+    for (const [value, title] of orders) {
+      const option = el('option', '', title); option.value = value; order.append(option);
+    }
+    const controls = el('div', 'fx-ql-row'); controls.append(label, orderLabel);
     const status = note(''); status.setAttribute('role', 'status');
     const scroll = el('div'); scroll.style.overflowX = 'auto'; scroll.tabIndex = 0;
     scroll.setAttribute('role', 'region'); scroll.setAttribute('aria-label', 'Hourly seasonality table');
@@ -505,9 +521,13 @@
     thead.append(tr); table.append(thead, body); scroll.append(table);
     const ratio = v => finite(v) ? v.toFixed(2) + '×' : '—';
     const refresh = () => {
-      const day = Number(picker.value), rows = weekdayHourRows(H, day), outcomes = weekdayHourOutcomes(H, day);
+      const day = Number(picker.value), rows = sortWeekdayHours(weekdayHourRows(H, day), order.value), outcomes = weekdayHourOutcomes(H, day);
       const ranges = weekdayHourMoveRanges(H, day);
       status.textContent = rows.length ? `${DOWS[day]} · ${rows.length} hour slot${rows.length === 1 ? '' : 's'} · ${city} time` : `${DOWS[day]} · No hours have at least eight samples.`;
+      if (rows.length && order.value !== 'hour') status.textContent += ' · ' + orders.find(([value]) => value === order.value)[1] + ' first';
+      tr.children[0].removeAttribute('aria-sort'); tr.children[2].removeAttribute('aria-sort');
+      if (order.value === 'hour') tr.children[0].setAttribute('aria-sort', 'ascending');
+      else tr.children[2].setAttribute('aria-sort', order.value === 'largest' ? 'descending' : 'ascending');
       scroll.hidden = !rows.length; body.textContent = '';
       for (const x of rows) {
         const row = el('tr'), hour = el('th', '', hhmm(x.hour * 60)); hour.scope = 'row';
@@ -520,8 +540,8 @@
         body.append(row);
       }
     };
-    picker.addEventListener('change', refresh); refresh();
-    return card('HOURLY SEASONALITY DETAILS', label, status, scroll,
+    picker.addEventListener('change', refresh); order.addEventListener('change', refresh); refresh();
+    return card('HOURLY SEASONALITY DETAILS', controls, status, scroll,
       note('Moves are absolute hourly log returns, using the same observations as the heatmap. “Average” means all hourly samples for this market. The middle 50% spans the 25th to 75th percentiles of absolute moves for that weekday and hour. Direction counts use those same returns: flat means exactly unchanged. These are historical observations, not a forecast. Slots with fewer than eight samples are omitted; a dash means unavailable.'));
   }
   async function renderIseasPage(host, arg) {
@@ -902,5 +922,5 @@
     T.PAGE_NAMES.push('VCLUST', 'GARCH', 'ISEAS', 'SEASONALITY', 'FACTOR', 'RMOM', 'MOMENTUM');
   }
   if (T.DESK_DEFS?.quant) Object.assign(T.DESK_DEFS.quant, {slots: ['oflow', 'panic', 'mcvar', 'vclust', 'iseas', 'factor', 'rmom'], grid: {cols: '1fr 1fr 1fr 1fr 1fr 1fr', areas: ['s1 s1 s1 s2 s2 s2', 's1 s1 s1 s2 s2 s2', 's3 s3 s4 s4 s5 s5', 's6 s6 s6 s7 s7 s7']}});
-  T.QuantResearch = {acf, garch, rmomPauseSummary, rmomPauseReturnText, rollingBetaSummary, weekdayHourRows, weekdayHourOutcomes, weekdayHourMoveRanges, fittedBandCoverage, fittedBandMisses, ols, ljungBox, chi2p, intradayReturns, loadBars, mean, sd, ui: {frame, label, lineChart, heatmap, heatColor, legendScale, card, chartBox, note, chips, symbolBox, pill, betaBar}};
+  T.QuantResearch = {acf, garch, rmomPauseSummary, rmomPauseReturnText, rollingBetaSummary, weekdayHourRows, sortWeekdayHours, weekdayHourOutcomes, weekdayHourMoveRanges, fittedBandCoverage, fittedBandMisses, ols, ljungBox, chi2p, intradayReturns, loadBars, mean, sd, ui: {frame, label, lineChart, heatmap, heatColor, legendScale, card, chartBox, note, chips, symbolBox, pill, betaBar}};
 });
