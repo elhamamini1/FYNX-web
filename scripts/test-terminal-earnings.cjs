@@ -199,5 +199,21 @@ ok(volume([4, 0])?.median === 2 && volume([4, 0])?.n === 2, 'recorded zero is a 
 ok(volume([NaN, Infinity, null, '2', -1])?.median === null && volume([NaN, Infinity, null, '2', -1])?.n === 0, 'invalid observations do not enter volume summary');
 ok(volume([Number.MAX_VALUE, Number.MAX_VALUE])?.median === Number.MAX_VALUE, 'median remains finite for exceptionally large volume ratios');
 
+const recentFixtures = [
+ {id:'older-match',filed:'2025-01-01',session:'before open',react:.02,surprise:{surprisePct:5}},
+ {id:'latest',filed:'2026-02-28',session:'before open',react:.02,surprise:{surprisePct:5}},
+ {id:'bad-date',filed:'2026-02-30',session:'before open',react:.02,surprise:{surprisePct:5}},
+ {id:'cutoff',filed:'2025-06-30',session:'after close',react:-.02},
+ {id:'same-day',filed:'2025-06-30',session:'during market',react:.02},
+ {id:'sep',filed:'2025-09-30',session:'after close',react:-.02},
+ {id:'dec',filed:'2025-12-31',session:'after close',react:-.02}
+];
+const latest = (eps='all',direction='all',session='all') => E.filterReleaseHistory(recentFixtures,eps,direction,session,'latest4');
+ok(latest().map(row=>row.id).join(',') === 'latest,cutoff,same-day,sep,dec', 'latest four unique valid filing dates include same-day ties, without losing input order');
+ok(latest('beat','above','before open').map(row=>row.id).join(',') === 'latest', 'the fixed date window applies before all other filters');
+ok(E.filterReleaseHistory(recentFixtures,'all','all','all').length === recentFixtures.length, 'default history retains every existing row');
+ok(E.filterReleaseHistory(recentFixtures.slice(0,2),'all','all','all','latest4').length === 2, 'short histories retain every valid filing date');
+ok(E.filterReleaseHistory([],'all','all','all','latest4').length === 0, 'empty history remains empty');
+
 console.log(fail ? `${fail} earnings check(s) failed` : 'Earnings event study: sessions, abnormal returns, surprises, next date and implied move checks passed');
 process.exit(fail ? 1 : 0);
