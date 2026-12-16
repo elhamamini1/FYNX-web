@@ -24,7 +24,7 @@ const asset = process.env.FYNX_EARNINGS_ASSET || path.join(__dirname, '../assets
           report: (tag, err) => { throw err; },
           QuantLab: {kpis: () => {}},
           QuantResearch: {
-            loadBars: async () => ({day, c: day.map((_, i) => 100 + i)}),
+            loadBars: async () => ({day, c: day.map((_, i) => 100 + i), v: day.map((_, i) => i === 161 ? 400 : 100)}),
             ui: {note, label: () => {}, frame: () => ({w: innerWidth, h: 240, s: document.createElementNS('http://www.w3.org/2000/svg', 'svg')}), card: (title, ...ns) => { const n = el('section'); n.append(el('h2', '', title), ...ns); return n; }, chartBox: () => el('div'), lineChart: () => {}, symbolBox: () => el('input'), chips: () => el('div')}
           },
           loadDirectory: async () => [], findCompany: () => ({name: 'Synthetic AAPL', cik: 1}),
@@ -39,6 +39,8 @@ const asset = process.env.FYNX_EARNINGS_ASSET || path.join(__dirname, '../assets
       await timing.waitFor({timeout: 1500});
       const csvButton = page.getByRole('button', {name: 'Download shown releases (CSV)'});
       assert.equal(await page.locator('tbody tr').count(), 4);
+      const volume = page.getByText(/^Reaction-day volume:/);
+      assert.match(await volume.innerText({timeout:1500}), /1\.00×.*4 of 4 releases/);
       await timing.focus();
       await timing.press('End');
       await page.waitForFunction(() => document.querySelector('tbody').innerText.includes('Unavailable'));
@@ -47,6 +49,7 @@ const asset = process.env.FYNX_EARNINGS_ASSET || path.join(__dirname, '../assets
       await page.getByLabel('Reaction day vs S&P 500', {exact: true}).selectOption('flat');
       assert.match(await page.locator('tbody').innerText(), /after close/);
       assert.equal(await page.locator('tbody tr').count(), 1);
+      assert.match(await volume.innerText(), /4\.00×.*1 of 1 release/);
       const [download] = await Promise.all([page.waitForEvent('download'), csvButton.click()]);
       assert.equal(download.suggestedFilename(), 'fynx-earnings-AAPL-all-flat-after-close.csv');
       const lines = (await fs.readFile(await download.path(), 'utf8')).trim().split('\r\n');
@@ -55,6 +58,7 @@ const asset = process.env.FYNX_EARNINGS_ASSET || path.join(__dirname, '../assets
       await page.getByLabel('Filter by EPS surprise').selectOption('miss');
       assert.equal(await page.locator('tbody tr').count(), 0);
       assert.equal(await csvButton.isDisabled(), true);
+      assert.equal(await volume.isVisible(), false);
       assert.equal(await page.evaluate(() => window.calls), 1);
       console.log(width + ': keyboard, combined filters, empty state, CSV, single research request passed');
       await page.close();

@@ -127,6 +127,11 @@
     };
     return {reaction: summarize('react'), later: summarize('drift')};
   }
+  function releaseVolumeSummary(rows) {
+    const values = rows.map(row => row.volx).filter(value => finite(value) && value >= 0).sort((a, b) => a - b);
+    const n = values.length, mid = Math.floor(n / 2);
+    return {n, median: !n ? null : n % 2 ? values[mid] : values[mid - 1] / 2 + values[mid] / 2};
+  }
   const reactionSide = value => !finite(value) ? 'unknown' : Math.abs(value) <= 1e-12 ? 'flat' : value > 0 ? 'above' : 'below';
   const RELEASE_SESSIONS = [['before open', 'Before open'], ['during market', 'During market'], ['after close', 'After close']];
   const releaseSession = row => RELEASE_SESSIONS.some(([key]) => key === row.session) ? row.session : 'unknown';
@@ -308,8 +313,8 @@
     filters.append(controls, reactionControl, sessionControl);
     const status = note(''); status.setAttribute('role', 'status');
     const cohort = el('section'); cohort.setAttribute('aria-label', 'Filtered release reaction');
-    const reaction = note(''), later = note('');
-    cohort.append(el('strong', '', 'Median return vs the S&P 500 for these releases'), reaction, later);
+    const reaction = note(''), later = note(''), volume = note('');
+    cohort.append(el('strong', '', 'Median return vs the S&P 500 for these releases'), reaction, later, volume);
     const follow = el('section'); follow.setAttribute('aria-label', 'Release follow-through');
     const followStatus = note(''); followStatus.setAttribute('role', 'status');
     const followRows = el('ul'); followRows.style.cssText = 'padding-inline-start:1.25em;overflow-wrap:anywhere';
@@ -350,6 +355,12 @@
         ` · ${n} of ${count} ${count === 1 ? 'release' : 'releases'}`;
       reaction.textContent = 'Reaction day: ' + describe(summary.reaction);
       later.textContent = 'Next 10 sessions: ' + describe(summary.later);
+      const volumeSample = releaseVolumeSummary(rows);
+      const volumeMedian = volumeSample.median;
+      const volumeLabel = volumeMedian === null ? 'unavailable' : 'median ' +
+        (volumeMedian > 0 && volumeMedian < 0.01 ? 'less than 0.01×' : volumeMedian.toFixed(2) + '×') +
+        ' its earlier 20-session average';
+      volume.textContent = `Reaction-day volume: ${volumeLabel} · ${volumeSample.n} of ${count} ${count === 1 ? 'release' : 'releases'}`;
       const {paired, split} = releaseFollowThrough(rows);
       followStatus.textContent = paired ? `${paired} of ${count} ${count === 1 ? 'release has' : 'releases have'} both return measurements.` :
         'No releases have both return measurements.';
@@ -391,5 +402,5 @@
   T.PANELS.earnprev = ['EARNINGS', 'Earnings preview', 'earnprev']; T.PANEL_DESC.earnprev = 'Release tone, EPS, beats, implied move, event study'; T.LINK_LABEL.earnprev = 'Full'; T.RENDER.earnprev = renderPanel;
   if (PG) { for (const name of ['earnprev', 'earnings-preview', 'eventstudy']) { T.premium?.(name, 'ai', 'Earnings preview', ['earnings']); PG.add(name, 'Earnings preview', renderPage); } T.PAGE_NAMES.push('EARNPREV', 'EVENTSTUDY'); }
   const grp = T.EXTRA_GROUPS.find(g => g[0] === 'AI lab'); if (grp) grp[1].push('earnprev'); else T.EXTRA_GROUPS.push(['AI lab', ['earnprev']]);
-  T.Earnings = {study, upcoming, impliedMove, spearman, releaseReactionSummary, releaseFollowThrough, filterReleaseHistory, historyVsImpliedMove, releaseHistoryCsv};
+  T.Earnings = {study, upcoming, impliedMove, spearman, releaseReactionSummary, releaseVolumeSummary, releaseFollowThrough, filterReleaseHistory, historyVsImpliedMove, releaseHistoryCsv};
 });

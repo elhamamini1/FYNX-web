@@ -193,5 +193,11 @@ const onlyPost = E.filterReleaseHistory([{...timing[0], filed: '2026-11-02'}, {.
 const postCsv = E.releaseHistoryCsv('AAPL', onlyPost);
 ok(postCsv.includes('2026-11-03,,after close') && !postCsv.includes('2026-11-02'), 'CSV can export just the selected filing session without changing columns');
 
+const volume = arr => E.releaseVolumeSummary?.(arr.map(volx => ({volx})));
+ok(volume([3, 1, 2, NaN])?.median === 2 && volume([3, 1, 2, NaN])?.n === 3, 'volume median counts finite measured releases only');
+ok(volume([4, 0])?.median === 2 && volume([4, 0])?.n === 2, 'recorded zero is a measurement, not missing');
+ok(volume([NaN, Infinity, null, '2', -1])?.median === null && volume([NaN, Infinity, null, '2', -1])?.n === 0, 'invalid observations do not enter volume summary');
+ok(volume([Number.MAX_VALUE, Number.MAX_VALUE])?.median === Number.MAX_VALUE, 'median remains finite for exceptionally large volume ratios');
+
 console.log(fail ? `${fail} earnings check(s) failed` : 'Earnings event study: sessions, abnormal returns, surprises, next date and implied move checks passed');
 process.exit(fail ? 1 : 0);
