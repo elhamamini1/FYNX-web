@@ -649,13 +649,17 @@
     }
 
     function readerHref(item){
-      const candidate = window.FYNXNewsReaderData?.href(item) || item.readerUrl;
+      const preferred = window.FYNXNewsReaderData?.href(item);
+      // The shared helper may promote a verified story to its Intelligence page.
+      // Validate the original symbol-reader identity before using that destination.
+      const mapped = typeof preferred === "string" && /^\/intelligence\/[a-z0-9]+(?:-[a-z0-9]+)*\/$/.test(preferred);
+      const candidate = mapped ? item.readerUrl : (preferred || item.readerUrl);
       try {
         const url = new URL(candidate, location.origin);
         if (url.origin !== location.origin || url.pathname !== "/news/article" ||
             url.searchParams.get("id") !== item.articleId ||
             url.searchParams.get("symbol") !== item.symbol) return null;
-        return url.pathname + url.search;
+        return mapped ? preferred : url.pathname + url.search;
       } catch { return null; }
     }
 

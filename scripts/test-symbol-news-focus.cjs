@@ -142,3 +142,41 @@ test('refresh keeps the focused article by identity, or moves to results status 
   render(['c']);
   assert.equal(active, searchField, 'background updates do not steal focus from elsewhere');
 });
+
+
+test('verified mapped Intelligence stories remain in symbol results without relaxing reader identity checks', () => {
+  const helper = fs.readFileSync(path.join(__dirname, '../assets/js/news-reader-links.js'), 'utf8');
+  const controller = section('    function readerHref(item){', '    function buildArticleCard(item){');
+  const origin = 'https://www.fynxfinanceworld.com';
+  const id = 'a'.repeat(64);
+  for (const query of ['TSLA', 'EURUSD', 'S&P 500']) {
+    const readerUrl = '/news/article?' + new URLSearchParams({id, edition:'us', category:'stocks', symbol:query});
+    const item = {articleId:id, title:'Fixture report', link:'https://example.com/news',
+      pubDate:new Date().toISOString(), readerUrl};
+    const mapped = {[id.slice(0,16)]:'fixture-report'};
+    const cases = [
+      ['mapped', mapped, item, '/intelligence/fixture-report/'],
+      ['unmapped', {}, item, readerUrl],
+      ['invalid map slug', {[id.slice(0,16)]:'../escape'}, item, readerUrl],
+      ['wrong ID', mapped, {...item, readerUrl:readerUrl.replace(id,'b'.repeat(64))}, null],
+      ['wrong symbol', mapped, {...item, readerUrl:readerUrl.replace(/symbol=.*$/,'symbol=OTHER')}, null],
+      ['external reader', mapped, {...item, readerUrl:'https://outside.example'+readerUrl}, null],
+      ['invalid publication', mapped, {...item, pubDate:'invalid'}, null],
+      ['invalid source', mapped, {...item, link:'javascript:alert(1)'}, null]
+    ];
+    for (const [name, map, row, expected] of cases) {
+      const location = {origin, hostname:'www.fynxfinanceworld.com', pathname:'/tools/symbol-news',
+        href:origin+'/tools/symbol-news'};
+      const window = {location, sessionStorage:{
+        getItem:key => key === 'fynx_intel_map_v1' ? JSON.stringify({at:Date.now(), map}) : null,
+        setItem() {}
+      }, document:{querySelectorAll:()=>[], addEventListener() {}}};
+      const ctx = {window, location, URL, URLSearchParams, Date, MAX_AGE_MS:86400000, REFRESH_MS:900000};
+      vm.runInNewContext(helper, ctx);
+      vm.runInNewContext(controller, ctx);
+      const rows = ctx.currentItems([row], query);
+      assert.equal(rows.length, expected === null ? 0 : 1, query+' '+name);
+      assert.equal(rows.length ? ctx.readerHref(rows[0]) : null, expected, query+' '+name);
+    }
+  }
+});
