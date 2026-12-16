@@ -589,6 +589,11 @@
               <input id="worseFillPrice" type="number" min="0" step="any" aria-describedby="worseFillHint" />
               <small id="worseFillHint">Enter a price below the planned stop for a long, or above it for a short.</small>
             </div>
+            <div class="field full">
+              <label for="lossBudgetPercent">Account loss limit (%) (optional)</label>
+              <input id="lossBudgetPercent" type="number" min="0" max="100" step="any" inputmode="decimal" aria-describedby="lossBudgetHint" />
+              <small id="lossBudgetHint">Compare the modeled loss with a percentage of the account balance you entered.</small>
+            </div>
           </div>
 
           <div class="button-row">
@@ -650,6 +655,7 @@
               <div class="metric-label">Loss at Stop</div>
               <div class="metric-value warn" id="stopLossValue">—</div>
               <div class="metric-sub" id="stopLossSub">Approximate dollar loss if price hits your stop.</div>
+              <div class="metric-sub" id="lossBudgetResult" role="status" aria-atomic="true" hidden></div>
             </div>
 
             <div class="metric">
@@ -825,7 +831,33 @@
       showWorseFill(`${buffer} price units to estimated liquidation. Modeled additional loss versus the planned stop: ${extraLoss}.`);
     }
 
+    function showLossBudget(message = ""){
+      const result = document.getElementById("lossBudgetResult");
+      if(result.textContent !== message) result.textContent = message;
+      result.hidden = !message;
+    }
+
+    function renderLossBudget(loss, balance, stopIsSafe){
+      const input = document.getElementById("lossBudgetPercent");
+      if(input.value === "" && !input.validity.badInput) return showLossBudget();
+      const limit = input.valueAsNumber;
+      if(!Number.isFinite(limit) || limit <= 0 || limit > 100){
+        return showLossBudget("Enter a loss limit above 0% and at most 100%.");
+      }
+      const modeled = (loss / balance) * 100;
+      if(!Number.isFinite(modeled)) return showLossBudget("Account loss comparison is unavailable for these inputs.");
+      const delta = modeled - limit, magnitude = Math.abs(delta);
+      const shownPercent = value => value > 0 && value < 0.01 ? "less than 0.01%" : formatPercent(value, 2);
+      const gap = magnitude < 0.01 ? "less than 0.01" : formatNumber(magnitude, 2);
+      const limitLabel = String(limit) + "%";
+      const comparison = magnitude <= 1e-10 ? "at your " + limitLabel + " limit"
+        : gap + " percentage points " + (delta > 0 ? "over" : "below") + " your " + limitLabel + " limit";
+      const label = stopIsSafe ? "Modeled stop loss" : "Modeled margin loss";
+      showLossBudget(label + ": " + shownPercent(modeled) + " of your account; " + comparison + ". Before fees and funding.");
+    }
+
     function resetOutput(){
+      showLossBudget();
       showWorseFill();
       document.getElementById("liqPriceValue").textContent = "—";
       document.getElementById("liqDistanceValue").textContent = "—";
@@ -937,6 +969,7 @@
       // Isolated margin: if liquidation comes first, the stop is never reached and the margin is lost instead.
       const lossDisplay = formatCurrency(stopIsSafe ? stopLossDollar : marginUsed);
       document.getElementById("stopLossValue").textContent = lossDisplay;
+      renderLossBudget(stopIsSafe ? stopLossDollar : marginUsed, balance, stopIsSafe);
       document.getElementById("stopLossSub").textContent = stopIsSafe ? "Approximate dollar loss if price hits your stop." : "Liquidation comes before your stop, so the whole margin is lost.";
       document.getElementById("freeBalanceValue").textContent = formatCurrency(freeBalance);
 
@@ -1092,12 +1125,13 @@
       document.getElementById("maintenanceMargin").value = "0.5";
       document.getElementById("stopPrice").value = "96.00";
       document.getElementById("worseFillPrice").value = "";
+      document.getElementById("lossBudgetPercent").value = "";
       calculateGuard();
     });
 
     // Recalculate as the inputs change so the result never shows numbers for an older trade.
     let liveTimer = null;
-    ["positionSide","entryPrice","accountBalance","riskAllocation","leverage","maintenanceMargin","stopPrice","worseFillPrice"].forEach(id => {
+    ["positionSide","entryPrice","accountBalance","riskAllocation","leverage","maintenanceMargin","stopPrice","worseFillPrice","lossBudgetPercent"].forEach(id => {
       const el = document.getElementById(id);
       const schedule = () => { clearTimeout(liveTimer); liveTimer = setTimeout(calculateGuard, 250); };
       el.addEventListener("input", schedule);
