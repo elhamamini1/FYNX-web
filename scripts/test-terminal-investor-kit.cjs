@@ -121,6 +121,17 @@ async function checkBrief() {
   ok(/No fresh news on these holdings/.test(empty) && !/unavailable/.test(empty), 'successful empty brief is still shown as empty');
 }
 
+const csvPeers = [{symbol:'ABC',name:'+Example, "Global"',exchange:'NYSE',cap:1200000,revenue:NaN,price:2.5,size:'SMALL'},
+  {symbol:'XYZ',name:'Other\nCompany',exchange:'',cap:-1,revenue:900,price:Infinity,size:'unknown'}];
+const csvSize = new Map([['SMALL','Small']]);
+const csv = T.InvestorKit.rivalPeerCsv(csvPeers, csvSize);
+const csvLines = csv.trim().split('\r\n');
+ok(csvLines.length === 3 && csvLines[0].includes('Revenue last FY (USD)'), 'peer CSV uses labeled stable columns');
+ok(csvLines[1].includes(`"'+Example,`) && csvLines[1].includes('""Global""'), 'externally sourced label is escaped and treated as text');
+ok(csvLines[1].endsWith('1200000,,2.5,"Small"'), 'positive numeric fields are exported without grouping separators');
+ok(csvLines[2].includes('"Other Company"') && csvLines[2].endsWith(',,900,,"Unknown"'), 'line breaks and missing numbers do not create false data');
+ok(!T.InvestorKit.rivalPeerCsv(csvPeers.slice(0,1), csvSize).includes('XYZ'), 'filtered export does not reintroduce excluded companies');
+
 checkBrief().then(() => {
   if (fail) { console.error(fail + ' investor-kit check(s) failed'); process.exitCode = 1; }
   else console.log('investor kit plugin: all checks passed');
