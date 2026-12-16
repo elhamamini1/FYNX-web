@@ -231,6 +231,17 @@ let fail = 0; const ok = (c, m) => { if (!c || process.env.VERBOSE) console.log(
   ok(flagged.n + flagged.missing === an.list.length && other.n + other.missing === an.idx.length - an.list.length &&
     flagged.n === an.list.filter(a => Number.isFinite(a.next5)).length && flagged.missing + other.missing === 5,
     'ANOMALY: both cohorts reconcile to the actual run; the final five candidate dates remain unavailable');
+  const byDate = L.anomalyDisplayRows?.(an.list, 'newest');
+  const ranked = L.anomalyDisplayRows?.(an.list, 'score');
+  ok(ranked?.length === Math.min(25, an.list.length) &&
+    ranked.every((row, i) => row === an.list[i]), 'ANOMALY: default ranking is unchanged');
+  ok(byDate?.length === Math.min(25, an.list.length) &&
+    byDate.every((row, i) => !i || row.i <= byDate[i - 1].i), 'ANOMALY: newest order uses trading sessions');
+  const old = {i:1,s:0.9}, fresh = {i:99,s:0.1};
+  const full = Array(26).fill(old).concat(fresh);
+  ok(L.anomalyDisplayRows?.(full, 'newest')?.[0] === fresh && full[26] === fresh,
+    'ANOMALY: newest orders before the display limit and does not mutate the model');
+  ok(L.anomalyDisplayRows?.([], 'newest')?.length === 0, 'ANOMALY: empty selection remains empty');
   const rl = await L.rlRun('SPY', 5);
   ok(rl.policy.length === 8 && rl.randomSharpes.length === 500 && Number.isFinite(rl.sOut) && rl.pct >= 0 && rl.pct <= 1, `RLTRADE: OOS Sharpe ${rl.sOut.toFixed(2)} vs B&H ${rl.bhSOut.toFixed(2)}, percentile ${(rl.pct * 100).toFixed(0)}`);
   console.log(fail ? `${fail} AI lab check(s) failed` : 'AI lab pages: predictor, volatility, regimes, PCA, pairs, anomaly and RL pipelines passed');
