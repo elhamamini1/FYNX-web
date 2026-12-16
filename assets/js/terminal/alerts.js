@@ -220,10 +220,10 @@
     const sentKey = () => `alerts-sent-${A.user?.uid || ''}-${C.dayKey()}`;
     function loadSent() { try { A.sent = new Set(JSON.parse(store.get(sentKey()) || '[]')); } catch { A.sent = new Set(); } }
     function remember(key) { A.sent.add(key); try { store.set(sentKey(), JSON.stringify([...A.sent].slice(-500))); } catch {} }
-    let scanning = false;
+    let scanning = false, accountEpoch = 0;
     async function scan() {
       if (scanning || !A.bridge || !A.user || !A.prefs || A.prefs.marketAlerts === false || !A.followed.length && !A.rules.length) return;
-      const owner = A.user; scanning = true;
+      const owner = A.user, epoch = accountEpoch; scanning = true;
       try {
         const out = [], now = Date.now(), heads = [...(S.briefing || []), ...Object.values(S.desks || {}).flatMap(x => x.items || [])];
         for (const raw of A.followed) {
@@ -237,10 +237,17 @@
           if (cls === 'fx' || /^(GC|SI)=F$/.test(sym)) for (const c of C.calendarSignals(T.symCurrencies ? T.symCurrencies(sym) : [], S.calendar?.events, now)) out.push({sig: c, sym, title: `${c.event.currency} ${c.event.title} at ${new Date(c.event.time).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})}`, message: `High impact for ${shortOf(sym)}${c.event.forecast ? ` · forecast ${c.event.forecast}` : ''}${c.event.previous ? ` · previous ${c.event.previous}` : ''}`, url: `/terminal?sym=${encodeURIComponent(sym)}`, type: 'market.calendar'});
         }
         for (const rule of A.rules) { const q = quoteFor(rule.symbol), r = C.ruleSignal(rule, q, now); if (r) out.push({sig: r, sym: rule.symbol, title: `${shortOf(rule.symbol)} alert: ${({priceAbove: 'price at or above', priceBelow: 'price at or below', changeAbove: 'day change at or above', changeBelow: 'day change at or below'})[rule.kind]} ${rule.kind.startsWith('change') ? rule.threshold + '%' : fmt(rule.threshold, digitsOf(rule.symbol))}`, message: `Now ${rule.kind.startsWith('change') ? signed(r.value, 2, '%') : fmt(r.value, digitsOf(rule.symbol))} · Research Desk rule`, url: `/terminal?sym=${encodeURIComponent(rule.symbol)}`, type: 'market.price-alert'}); }
-        for (const a of out.slice(0, 12)) {
-          if (A.user !== owner || !A.prefs || A.prefs.marketAlerts === false) break;
-          if (A.sent.has(a.sig.key)) continue; remember(a.sig.key);
-          try { await A.bridge.emit({type: a.type, category: 'market_alerts', title: a.title, message: a.message, source: 'FYNX Terminal', sourceUrl: a.url, priority: a.sig.priority, metadata: {symbol: a.sym, kind: a.sig.kind}, deliveryChannels: ['in_app', 'browser'], dedupeKey: a.sig.key}); }
+        const attempted = new Set();
+        for (const a of out) {
+          if (epoch !== accountEpoch || A.user !== owner || !A.prefs || A.prefs.marketAlerts === false) break;
+          if (A.sent.has(a.sig.key) || attempted.has(a.sig.key)) continue;
+          if (attempted.size >= 12) break;
+          attempted.add(a.sig.key);
+          try {
+            const result = await A.bridge.emit({type: a.type, category: 'market_alerts', title: a.title, message: a.message, source: 'FYNX Terminal', sourceUrl: a.url, priority: a.sig.priority, metadata: {symbol: a.sym, kind: a.sig.kind}, deliveryChannels: ['in_app', 'browser'], dedupeKey: a.sig.key});
+            // Let a rejected delivery retry next scan, but honor deliberate engine suppression.
+            if (epoch === accountEpoch && A.user === owner && (result?.created === true || result?.reason === 'suppressed')) remember(a.sig.key);
+          }
           catch (e) { T.report('notify-emit', e); }
         }
       } finally { scanning = false; }
@@ -253,7 +260,7 @@
     /* Bridge (module): account, notifications, preferences, watchlists. */
     function attach(b) {
       if (A.bridge) return; A.bridge = b;
-      b.onUser(user => { A.user = user; A.items = []; A.followed = []; A.rules = []; A.prefs = null; A.prefPending = null; loadSent(); paintBadge(); if (A.open) draw(false); });
+      b.onUser(user => { accountEpoch++; A.user = user; A.items = []; A.followed = []; A.rules = []; A.prefs = null; A.prefPending = null; loadSent(); paintBadge(); if (A.open) draw(false); });
       b.onNotifications(items => { A.items = items; paintBadge(); if (A.open) draw(); });
       b.onAccount(({followed, rules, prefs}) => { A.followed = (followed || []).map(s => String(s).toUpperCase()); A.rules = rules || []; A.prefs = prefs || null; decorate(); if (A.open) draw(); T.R?.('mkts'); scan(); });
       if (A.open) draw();

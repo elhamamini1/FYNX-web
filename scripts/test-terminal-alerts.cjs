@@ -83,3 +83,67 @@ test('open Terminal bell stays aligned on resize without replacing the focused c
     bell.click(); assert.equal(drop.style.left,'576px');
   } finally { dom.window.close(); }
 });
+
+function scanFixture(testContext){
+ const {JSDOM}=require('jsdom');
+ const dom=new JSDOM('<main></main>',{url:'https://www.fynxfinanceworld.com/terminal',runScripts:'outside-only'});
+ testContext.after(()=>dom.window.close());
+ const w=dom.window,d=w.document,store=new Map(),requests=[],errors=[];
+ w.Date.now=()=>NOW;
+ let current, onUser, onAccount, next=async()=>({created:true});
+ w.FynxNotifyBridge={
+  onUser(callback){onUser=callback;callback(null);}, onNotifications(){},
+  onAccount(callback){onAccount=callback;},
+  async emit(payload){requests.push([current.uid,payload.dedupeKey]);return next(payload);}
+ };
+ const el=(tag,cls='',text='')=>Object.assign(d.createElement(tag),{className:cls,textContent:text});
+ const btn=(text,cls,fn)=>Object.assign(el('button',cls,text),{onclick:fn});
+ w.eval(fs.readFileSync(path.join(__dirname,'../assets/js/terminal/alerts.js'),'utf8'));
+ w.FynxTerminalPlugins[0]({S:{},el,btn,store,DESK_DEFS:{},quoteFor:()=>({price:2}),shortOf:s=>s,fmt:String,digitsOf:()=>2,report:(key,error)=>errors.push([key,error.message])});
+ const tick=()=>w.dispatchEvent(new w.Event('fynx:ticks'));
+ const settle=()=>new Promise(resolve=>setImmediate(resolve));
+ const signIn=user=>{current=user;onUser(user);};
+ const setRules=(...ids)=>onAccount({followed:[],prefs:{marketAlerts:true},rules:ids.map(id=>({id,kind:'priceAbove',enabled:true,symbol:'AAPL',threshold:1}))});
+ return {store,requests,errors,tick,settle,signIn,setRules,respond:fn=>{next=fn;}};
+}
+const alertKey=id=>'rule:'+id+':2026-11-27';
+
+test('already settled signals do not starve later alerts or count toward the 12-attempt cap',async t=>{
+ const f=scanFixture(t);f.signIn({uid:'fixture-a'});
+ const ids=Array.from({length:25},(_,i)=>String(i));
+ f.setRules(...ids);await f.settle();
+ assert.deepEqual(f.requests.map(x=>x[1]),ids.slice(0,12).map(alertKey));
+ f.tick();await f.settle();
+ assert.deepEqual(f.requests.map(x=>x[1]),ids.slice(0,24).map(alertKey));
+ f.tick();await f.settle();
+ assert.deepEqual(f.requests.map(x=>x[1]),ids.map(alertKey));
+});
+for(const afterWrite of [false,true])test('rejected alert retries once per pass, including '+(afterWrite?'post-write dedupe':'pre-write recovery'),async t=>{
+ const f=scanFixture(t);f.signIn({uid:'fixture-a'});
+ let calls=0;
+ f.respond(async()=>{if(++calls===1)throw Error('fixture disconnect');return afterWrite?{created:false,reason:'suppressed'}:{created:true};});
+ f.setRules('A','A');await f.settle();
+ assert.equal(calls,1);
+ f.tick();await f.settle();assert.equal(calls,2);
+ f.tick();await f.settle();assert.equal(calls,2);
+ assert.equal(f.errors.length,1);
+});
+test('deliberately suppressed results remain settled',async t=>{
+ const f=scanFixture(t);f.signIn({uid:'fixture-a'});
+ f.respond(async()=>({created:false,reason:'suppressed'}));
+ f.setRules('A');await f.settle();f.tick();await f.settle();
+ assert.equal(f.requests.length,1);
+});
+test('old completion cannot write into a later session, even if the same user object returns',async t=>{
+ const f=scanFixture(t), user={uid:'fixture-a'};f.signIn(user);
+ let complete; f.respond(()=>new Promise(resolve=>{complete=resolve;}));
+ f.setRules('A','B');
+ f.signIn({uid:'fixture-b'});f.signIn(user);
+ f.setRules('A','B');
+ complete({created:true});await f.settle();
+ assert.equal(f.requests.length,1);
+ assert.equal(f.store.has('alerts-sent-fixture-a-2026-11-27'),false);
+ assert.equal(f.store.has('alerts-sent-fixture-b-2026-11-27'),false);
+ f.respond(async()=>({created:true}));f.tick();await f.settle();
+ assert.deepEqual(f.requests.map(x=>x[1]),['A','A','B'].map(alertKey));
+});
