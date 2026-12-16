@@ -118,7 +118,7 @@ get('resetBtn').fire('click');
 equals(custom.value, '', 'Reset clears custom input');
 equals(customResult.textContent, '', 'Reset clears custom price');
 const html = fs.readFileSync(path.join(__dirname, '../tools/fibonacci.html'), 'utf8');
-assert.match(html, /fibonacci-calculator\.js\?v=20261208-precise-zone-1/);
+assert.match(html, /fibonacci-calculator\.js\?v=20261215-entry-plan-csv-1/);
 assert.doesNotMatch(html.match(/data-scenario-fields="[^"]+"/)[0], /customPullback/);
 console.log('Fibonacci live input: ' + checks + ' browser-controller assertions passed.');
 
@@ -131,3 +131,32 @@ for (const field of ['swingHigh', 'swingLow', 'entryPrice', 'stopPrice']) {
   assert.match(input || '', /\binputmode="decimal"/, field + ' requests a decimal keyboard');
 }
 console.log('Fibonacci: all four price fields request a decimal keyboard.');
+
+// Entry-plan download is explicitly separate from the generic levels export.
+const planDownload = get('fibPlanExport'), exportRows = () => decodeURIComponent(planDownload.attributes.get("href").split(',')[1]).trim().split('\r\n');
+const originalLevels = get('fibLevelsExport').href;
+equals(planDownload.hidden, false, 'Default valid sample has an entry-plan download');
+equals(exportRows()[0], 'Direction,Swing High,Swing Low,Entry,Reference,Price,Price Move,Reward to Risk (R)', 'Entry-plan CSV has stable columns');
+equals(exportRows()[1], 'Uptrend,1.12,1.1,1.1124,Stop (swing low),1.1000,-0.0124,-1', 'Default stop matches the result');
+equals(exportRows()[2], 'Uptrend,1.12,1.1,1.1124,Swing high,1.1200,0.0076,0.61', 'Target and numeric R match the result');
+get('stopPrice').value = '1.1060'; get('stopPrice').fire('input');
+equals(exportRows()[1], 'Uptrend,1.12,1.1,1.1124,Your stop,1.1060,-0.0064,-1', 'Entered stop updates download immediately');
+equals(get('fibLevelsExport').href, originalLevels, 'Generic export never includes stop data');
+get('entryPrice').value = '1.125'; get('entryPrice').fire('input');
+equals(exportRows()[2].endsWith(',-0.0050,'), true, 'Passed targets leave R empty');
+get('stopPrice').value = '1.13'; get('stopPrice').fire('input');
+equals(planDownload.hidden, true, 'Invalid stop hides download');
+equals(planDownload.attributes.has('href'), false, 'Invalid stop removes the stale URL');
+get('trendDirection').value = 'down'; get('trendDirection').fire('change');
+equals(exportRows()[1], 'Downtrend,1.12,1.1,1.125,Your stop,1.1300,0.0050,-1', 'Downtrend preserves signed price move');
+get('entryPrice').value = ''; get('entryPrice').fire('input');
+equals(planDownload.hidden, true, 'Blank entry hides download');
+equals(planDownload.attributes.has('href'), false, 'Blank entry leaves no stale download URL');
+get('resetBtn').fire('click'); get('swingLow').value = '1.13'; get('swingLow').fire('input');
+equals(planDownload.hidden, true, 'Invalid swing clears the plan download');
+equals(planDownload.attributes.has('href'), false, 'Invalid swing leaves no stale download URL');
+get('resetBtn').fire('click');
+equals(planDownload.hidden, false, 'Reset restores example plan');
+assert.match(html, /id="fibPlanExport"[^>]*download="fynx-fibonacci-entry-plan.csv"/);
+assert.doesNotMatch(html.match(/data-scenario-fields="[^"]+"/)[0], /fibPlanExport/);
+console.log('Fibonacci: 15 entry-plan CSV assertions passed.');
