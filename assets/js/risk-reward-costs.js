@@ -19,6 +19,9 @@
   const metrics = ['netStopLoss', 'netTargetResult', 'netCostRatio', 'netCostBreakEven'].map(byId);
   const maximum = new Decimal('1000000000000');
 
+  const comparisonInputs = [...prices, costField, ...(canShowExpectancy ? [winRateField] : [])];
+  let evaluatedValues = null;
+
   function read(input) {
     const raw = window.FynxDecimalInput.normalize(input);
     if (raw === null || raw.length > 32 || !/^\+?(?:\d+(?:\.\d{0,12})?|\.\d{1,12})$/.test(raw)) return null;
@@ -98,6 +101,7 @@
 
   form.addEventListener('submit', event => {
     event.preventDefault();
+    evaluatedValues = comparisonInputs.map(input => input.value);
     const [entry, stop, target] = prices.map(field => read(field.value));
     const cost = read(costField.value);
     if (!entry?.gt(0) || !stop?.gt(0) || !target?.gt(0) ||
@@ -131,14 +135,18 @@
     results.hidden = false;
   });
 
-  [...prices, costField, ...(canShowExpectancy ? [winRateField] : [])].forEach(input => {
+  comparisonInputs.forEach(input => {
     const onEdit = () => {
+      // Committing an unchanged field after keyboard submission must not clear the comparison.
+      if (evaluatedValues && comparisonInputs.every((field, i) => field.value === evaluatedValues[i])) return;
+      evaluatedValues = null;
       if (!results.hidden || status.textContent) invalidate('Inputs changed. Compare again to see current results.');
     };
     input.addEventListener('input', onEdit);
     input.addEventListener('change', onEdit);
   });
   byId('clearBtn').addEventListener('click', () => {
+    evaluatedValues = null;
     costField.value = '0';
     invalidate();
   });
