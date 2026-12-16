@@ -231,6 +231,12 @@
       display:grid;
       gap:.38rem;
     }
+    .pivot-field-hint{
+      margin:0;
+      color:var(--text-muted);
+      font-size:.86rem;
+      line-height:1.45;
+    }
     .field-row{
       display:grid;
       grid-template-columns:1fr 1fr;
@@ -501,19 +507,19 @@
             <div class="field-row">
               <div class="field-group">
                 <label for="high">Previous High</label>
-                <input id="high" type="number" step="any" placeholder="e.g. 1.1050 or 2345.50">
+                <input id="high" type="number" step="any" inputmode="decimal" placeholder="e.g. 1.1050 or 2345.50">
               </div>
 
               <div class="field-group">
                 <label for="low">Previous Low</label>
-                <input id="low" type="number" step="any" placeholder="e.g. 1.0980 or 2310.20">
+                <input id="low" type="number" step="any" inputmode="decimal" placeholder="e.g. 1.0980 or 2310.20">
               </div>
             </div>
 
             <div class="field-row">
               <div class="field-group">
                 <label for="close">Previous Close</label>
-                <input id="close" type="number" step="any" placeholder="e.g. 1.1015 or 2331.80">
+                <input id="close" type="number" step="any" inputmode="decimal" placeholder="e.g. 1.1015 or 2331.80">
               </div>
 
               <div class="field-group">
@@ -529,7 +535,8 @@
 
             <div class="field-group">
               <label for="price">Current Price (optional)</label>
-              <input id="price" type="number" step="any" inputmode="decimal" placeholder="e.g. 1.1030 — shows where price sits among the levels">
+              <input id="price" type="number" step="any" inputmode="decimal" aria-describedby="pivotPriceHint" placeholder="e.g. 1.1030">
+              <p class="pivot-field-hint" id="pivotPriceHint">See where the current price sits among the calculated levels.</p>
             </div>
             <div class="field-group">
               <label for="pivotAgreement">Agreement zone width</label>
