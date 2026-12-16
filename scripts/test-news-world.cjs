@@ -321,6 +321,19 @@ test('weather late solar readings preserve expanded forecast controls and keyboa
   }
 });
 
+test('the generated public Weather script receives its own release cache identity',()=>{
+  const {ASSETS,ASSET_VERSIONS,rewriteReferences}=require('./build-release-assets.cjs');
+  const asset='assets/js/world-weather.js',version='20261215-weather-solar-focus-1';
+  assert.ok(ASSETS.includes(asset));
+  assert.equal(ASSET_VERSIONS[asset],version);
+  const source='<script defer src="/'+asset+'"></script><script src="/assets/js/newsroom-page.js?v=existing"></script>';
+  const expected=source.replace(asset+'"',asset+'?v='+version+'"');
+  const targets=new Set([asset]);
+  const result=rewriteReferences(source,'weather.html',targets);
+  assert.equal(result,expected);
+  assert.equal(rewriteReferences(result,'weather.html',targets),result);
+});
+
 test('weather search Escape restores result focus and late city-index responses respect dismissal',async()=>{
   const paris=['Paris','','FR','11',48.85341,2.3488,'Europe/Paris'];
   for(const success of [true,false]){
