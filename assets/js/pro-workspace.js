@@ -605,6 +605,18 @@ function renderScenarioDelta(area,rows,historical){
  area.append(panel);
  renderScenarioCost(area,[0.5,1,1.5,2].map(n=>byMultiplier.get(n)).filter(Boolean),historical,{uid,epoch,revision});
 }
+function modeledScenarioWinRate(row,rate){
+ const finite=Number.isFinite;
+ const {units,lossAtStop,profitAtTarget}=row;
+ if(![units,lossAtStop,profitAtTarget].every(value=>finite(value)&&value>0)||!finite(rate)||rate<0)return {kind:'missing'};
+ const cost=units*rate,stop=lossAtStop+cost,target=profitAtTarget-cost;
+ if(![cost,stop,target].every(finite)||(rate>0&&cost===0))return {kind:'missing'};
+ const margin=4*Number.EPSILON*Math.max(profitAtTarget,cost);
+ if(Math.abs(target)<=margin)return {kind:'target-only'};
+ if(target<0)return {kind:'unreachable'};
+ const scale=Math.max(stop,target),a=stop/scale,b=target/scale;
+ return {kind:'rate',percent:100*(a/(a+b))};
+}
 function renderScenarioCost(area,rows,historical,{uid,epoch,revision}){
  const decimal=new Intl.NumberFormat().formatToParts(1.1).find(part=>part.type==='decimal')?.value||'.';
  const panel=node('details',undefined,'scenario-cost-preview');
@@ -643,6 +655,19 @@ function renderScenarioCost(area,rows,historical,{uid,epoch,revision}){
    tbody.append(tr);
   }
   wrap.append(table);results.append(wrap);
+  const metric=node('section');
+  metric.append(node('h4','Break-even win rate after costs'),
+   node('p','Assumes each trade either reaches the target or hits the stop, and the same cost applies to both. This is a modeled threshold, not a forecast.'));
+  const rates=node('dl','', 'metric-grid');
+  for(const row of rows){
+   const result=modeledScenarioWinRate(row,rate);
+   const label=result.kind==='rate'?(result.percent<0.001?'< '+fmt(0.001)+'%':result.percent>99.999?'> '+fmt(99.999)+'%':fmt(result.percent)+'%')
+    :result.kind==='target-only'?'Target is near break-even; any stop loss lowers the result'
+    :result.kind==='unreachable'?'No break-even rate (target loses after cost)':'Unavailable';
+   const box=node('div',undefined,'metric');
+   box.append(node('dt',row.riskMultiplier+'× requested risk'),node('dd',label));rates.append(box);
+  }
+  metric.append(rates);results.append(metric);
   if(rows.length<4)feedback.textContent='Only scenarios with complete values are shown.';
  };
  area.append(panel);
