@@ -536,3 +536,45 @@ test('Spanish Pip page renders the stop-budget result in Spanish, even in an Eng
   assert.match(output(), /50,00\s+USD por debajo del presupuesto/);
   assert.doesNotMatch(output(), /before trading costs|over the budget/);
 });
+
+test('Pip validation exposes one stable status without moving keyboard focus', async () => {
+  const dom = open();
+  try {
+    const doc = dom.window.document;
+    const error = doc.getElementById('error');
+    assert.equal(error.getAttribute('role'), 'status');
+    assert.equal(error.getAttribute('aria-atomic'), 'true');
+    assert.equal(error.textContent, '');
+    const lots = doc.getElementById('lots');
+    lots.focus();
+    lots.value = '0';
+    const records = [];
+    const observer = new dom.window.MutationObserver(items => records.push(...items));
+    observer.observe(error, {childList:true, characterData:true, subtree:true});
+    const enter = () => lots.dispatchEvent(new dom.window.KeyboardEvent('keydown', {key:'Enter', bubbles:true}));
+    enter();
+    await Promise.resolve();
+    assert.match(error.textContent, /Enter a positive number of lots/);
+    assert.equal(records.length, 1);
+    enter();
+    lots.value = '0.0';
+    lots.dispatchEvent(new dom.window.Event('input', {bubbles:true}));
+    await Promise.resolve();
+    assert.equal(records.length, 1, 'the same error is not cleared and re-announced');
+    assert.equal(doc.activeElement, lots);
+    lots.value = '0.1';
+    lots.dispatchEvent(new dom.window.Event('input', {bubbles:true}));
+    await Promise.resolve();
+    assert.equal(error.textContent, '');
+    assert.equal(records.length, 2, 'successful recovery clears the stale announcement');
+    assert.equal(read(dom).your, '1.00 USD');
+    lots.value = '0';
+    enter();
+    doc.getElementById('clearBtn').click();
+    assert.equal(error.textContent, '');
+    assert.equal(doc.activeElement.id, 'price');
+    observer.disconnect();
+  } finally {
+    dom.window.close();
+  }
+});

@@ -528,7 +528,7 @@
             <button class="ghost" id="shareScenarioBtn" type="button" data-scenario-fields="price,lots,pipIncrement,pipMove,riskAmount" data-scenario-optional="pipMove,riskAmount" data-scenario-run="calcBtn"><i class="fa-solid fa-link"></i> Copy scenario link</button>
           </div>
 
-          <div class="msg" id="error"></div>
+          <div class="msg" id="error" role="status" aria-atomic="true"></div>
           <details id="pipDistanceTool" hidden>
             <summary style="cursor:pointer;padding-block:10px">Convert two prices to pips</summary>
             <p class="hint" id="pipDistanceHint">Uses the selected pip size. Enter two prices for the same pair, without thousands separators. This does not change the calculation above.</p>
@@ -744,7 +744,8 @@
     }
 
     function setError(msg){
-      el.error.textContent = msg || "";
+      const next = msg || "";
+      if (el.error.textContent !== next) el.error.textContent = next;
     }
 
     function showToast(text){
@@ -862,7 +863,6 @@
 
     function calculate(){
       hasCalculated = true;
-      setError("");
       resetResults();
 
       const price = parseNum(el.price.value);
@@ -899,6 +899,7 @@
         return;
       }
 
+      setError("");
       el.emptyHint.style.display = "none";
       el.resultsBox.style.display = "flex";
 
