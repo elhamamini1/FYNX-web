@@ -1,7 +1,7 @@
 {
  "schema": 2,
- "updatedAt": "2026-12-16T05:47:32.344Z",
- "cursor": 42,
+ "updatedAt": "2026-12-16T06:19:50.243Z",
+ "cursor": 43,
  "cursors": {
   "es": 2,
   "fr": 2,
@@ -32,7 +32,8 @@
   "ur": 1,
   "bn": 1,
   "ta": 1,
-  "te": 1
+  "te": 1,
+  "mr": 1
  },
  "engine": "Google Gemini API",
  "lastRun": {
@@ -72,7 +73,8 @@
   "ur": {},
   "bn": {},
   "ta": {},
-  "te": {}
+  "te": {},
+  "mr": {}
  },
  "pendingTranslations": 816334,
  "pendingSegments": 17114,
