@@ -31,6 +31,20 @@ ok(JSON.stringify(F.shownValidationMedians?.(invalidMedianRows)) === '{"count":1
   'both medians use the same paired windows, zero is valid, invalid metrics excluded');
 ok(JSON.stringify(F.shownValidationMedians?.([])) === '{"count":0,"ic":null,"spread":null}',
   'empty matches do not show fake zero medians');
+const sortSample = [
+  {id:'new',ic:0.4,spread:0.03},
+  {id:'tied-new',ic:-0.3,spread:-0.02},
+  {id:'tied-old',ic:-0.3,spread:0},
+  {id:'bad',ic:-8,spread:null},
+  {id:'worst-spread',ic:0,spread:-0.2},
+  {id:'overflow',ic:null,spread:-1e308}
+];
+const orderIds=mode=>F.orderValidationWindows?.(Object.freeze(sortSample),mode).map(w=>w.id).join(',');
+ok(orderIds('rank-ic')==='tied-new,tied-old,worst-spread,new,bad,overflow','lowest usable IC first with newest ties and missing last');
+ok(orderIds('spread')==='worst-spread,tied-new,tied-old,new,bad,overflow','lowest usable spread first with zero valid and unusable values last');
+ok(orderIds('newest')==='new,tied-new,tied-old,bad,worst-spread,overflow' &&
+   orderIds('unknown')===orderIds('newest'),'default and unknown order preserve newest-first rows without mutation');
+ok(F.orderValidationWindows?.([],'spread').length===0,'empty filtered windows stay empty');
 const sampleMedian = [{ic:-1,spread:0.05},{ic:0.2,spread:-0.03},{ic:0.6,spread:0.02}];
 const ordered = JSON.stringify(sampleMedian);
 ok(JSON.stringify(F.shownValidationMedians?.(sampleMedian)) === '{"count":3,"ic":0.2,"spread":0.02}' &&
