@@ -497,7 +497,21 @@
       return [[hour, {low: quantile(moves, .25), high: quantile(moves, .75)}]];
     }));
   }
-  function weekdayHourCard(H, city, currentDay) {
+  function weekdayHourCsv({symbol, timezone, weekday, min, first, last, rows, ranges, outcomes}) {
+    const ticker = typeof symbol === 'string' && symbol === symbol.trim() && SYM_RE.test(symbol) ? symbol.replace(/^[-=]/, "'$&") : '';
+    const zone = typeof timezone === 'string' && timezone === timezone.trim() && /^[A-Za-z][A-Za-z0-9_+/\-]{0,79}$/.test(timezone) ? timezone : '';
+    const date = value => typeof value === 'string' && value.length === 10 && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : '';
+    const cell = value => finite(value) ? value : '';
+    const percent = value => finite(value * 100) ? (value * 100).toFixed(6) : '';
+    const header = 'Symbol,Exchange time zone,History start,History end,Weekday,Minimum samples,Local hour,Samples,Average absolute log move (percent),25th percentile absolute log move (percent),75th percentile absolute log move (percent),Move vs average (ratio),Volume vs average (ratio),Up,Down,Flat';
+    return [header, ...rows.map(x => {
+      const range = ranges.get(x.hour), direction = outcomes.get(x.hour);
+      return [ticker, zone, date(first), date(last), DOWS[weekday], min, hhmm(x.hour * 60), x.n,
+        percent(x.move), percent(range?.low), percent(range?.high), cell(x.moveRatio), cell(x.volumeRatio),
+        cell(direction?.up), cell(direction?.down), cell(direction?.flat)].join(',');
+    }), ''].join('\r\n');
+  }
+  function weekdayHourCard(H, city, currentDay, symbol, timezone) {
     const label = el('label', '', 'Weekday ');
     const picker = el('select'); picker.setAttribute('aria-label', 'Weekday'); picker.style.minHeight = '44px'; label.append(picker);
     for (const day of H.days) {
@@ -516,7 +530,18 @@
       const option = el('option', '', n + ' or more'); option.value = String(n); minimum.append(option);
     }
     minimum.value = '8';
-    const controls = el('div', 'fx-ql-row'); controls.append(label, orderLabel, minimumLabel);
+    let exportRows;
+    const download = btn('Download shown rows (CSV)', 'fx-ql-btn', () => {
+      if (!download.isConnected || !exportRows) return;
+      const csv = weekdayHourCsv({symbol, timezone, first: H.first, last: H.last, ...exportRows});
+      const url = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8'}));
+      const link = el('a'); link.href = url;
+      link.download = `fynx-iseas-${symbol.replace(/[^A-Z0-9.]/g, '_')}-${DOWS[exportRows.weekday]}-${exportRows.min}plus.csv`;
+      document.body.append(link);
+      try { link.click(); } finally { link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
+    });
+    download.type = 'button'; download.style.minHeight = '44px';
+    const controls = el('div', 'fx-ql-row'); controls.append(label, orderLabel, minimumLabel, download);
     const status = note(''); status.setAttribute('role', 'status');
     const scroll = el('div'); scroll.style.overflowX = 'auto'; scroll.tabIndex = 0;
     scroll.setAttribute('role', 'region'); scroll.setAttribute('aria-label', 'Hourly seasonality table');
@@ -530,6 +555,8 @@
     const refresh = () => {
       const day = Number(picker.value), min = Number(minimum.value), rows = sortWeekdayHours(weekdayHourRows(H, day, min), order.value), outcomes = weekdayHourOutcomes(H, day);
       const ranges = weekdayHourMoveRanges(H, day);
+      exportRows = rows.length ? {rows, ranges, outcomes, weekday: day, min} : null;
+      download.disabled = !exportRows;
       status.textContent = rows.length ? `${DOWS[day]} · ${rows.length} hour slot${rows.length === 1 ? '' : 's'} · ${city} time` : `${DOWS[day]} · No hours have at least ${min} samples.`;
       if (rows.length && min > 8) status.textContent += ` · ${min}+ samples per hour`;
       if (rows.length && order.value !== 'hour') status.textContent += ' · ' + orders.find(([value]) => value === order.value)[1] + ' first';
@@ -554,12 +581,13 @@
   }
   async function renderIseasPage(host, arg) {
     if (arg && SYM_RE.test(String(arg).toUpperCase())) { iSym = String(arg).toUpperCase(); store.set('iseas-sym', iSym); }
+    const symbol = iSym;
     PG.setHead('ISEAS', 'Intraday seasonality map', `${iSym} · when in the day and week does this market move? Andersen–Bollerslev intraday periodicity`);
     const wrap = el('div', 'fx-ql fx-ql-page'); host.append(wrap);
     const go = s => { iSym = s; store.set('iseas-sym', s); PG.rerender(); };
     wrap.append(symbolBox(iSym, go), chips(ISYMS, iSym, go));
     const out = el('div'); out.style.cssText = 'display:flex;flex-direction:column;gap:12px'; wrap.append(out); out.append(note(`Downloading ${iSym} hourly bars (2 years) and 5-minute bars (60 days)…`));
-    let d; try { d = await iLoad(iSym); } catch (e) { out.replaceChildren(note(why(e, 'Intraday data is unavailable right now.'))); return; }
+    let d; try { d = await iLoad(symbol); } catch (e) { out.replaceChildren(note(why(e, 'Intraday data is unavailable right now.'))); return; }
     if (!out.isConnected) return; out.replaceChildren();
     const H = d.h, M = d.m, city = tzCity(d.tz), nc = nowCell(H, d.tz);
     if (H) {
@@ -572,7 +600,7 @@
       const hb = chartBox(Math.max(220, 34 * H.days.length + 24)), vb = H.volu ? chartBox(Math.max(200, 30 * H.days.length + 24)) : null;
       out.append(card(`VOLATILITY HEATMAP · AVERAGE |RETURN| BY WEEKDAY AND HOUR (${city.toUpperCase()} TIME)`, hb, legendScale(), note('Each cell is the average absolute hourly return in that weekday-hour divided by the average over all hours: 1.00× is a normal hour, 2.00× twice as volatile. The white box is now. Hover a cell for details.')));
       if (vb) out.append(card('VOLUME HEATMAP · AVERAGE VOLUME BY WEEKDAY AND HOUR', vb, note('Same layout for traded volume. Volatility and volume move together through the day, as Andersen and Bollerslev found.')));
-      out.append(weekdayHourCard(H, city, nc.n?.dow));
+      out.append(weekdayHourCard(H, city, nc.n?.dow, symbol, d.tz));
       requestAnimationFrame(() => {
         heatmap(hb, {rows: H.days.map(x => DOWS[x]), cols: H.hours.map(h => String(h).padStart(2, '0') + 'h'), cells: H.vol.map(r => r.map(c => c?.v)), now: nc.rc, aria: `${iSym} volatility by weekday and hour`, title: (v, r, c) => `${DOWS[H.days[r]]} ${String(H.hours[c]).padStart(2, '0')}:00 ${city} · ${v.toFixed(2)}× average |return| · ${H.vol[r][c].n} hours`});
         if (vb) heatmap(vb, {rows: H.days.map(x => DOWS[x]), cols: H.hours.map(h => String(h).padStart(2, '0') + 'h'), cells: H.volu.map(r => r.map(c => c?.v)), now: nc.rc, aria: `${iSym} volume by weekday and hour`, title: (v, r, c) => `${DOWS[H.days[r]]} ${String(H.hours[c]).padStart(2, '0')}:00 · ${v.toFixed(2)}× average volume`});
@@ -930,5 +958,5 @@
     T.PAGE_NAMES.push('VCLUST', 'GARCH', 'ISEAS', 'SEASONALITY', 'FACTOR', 'RMOM', 'MOMENTUM');
   }
   if (T.DESK_DEFS?.quant) Object.assign(T.DESK_DEFS.quant, {slots: ['oflow', 'panic', 'mcvar', 'vclust', 'iseas', 'factor', 'rmom'], grid: {cols: '1fr 1fr 1fr 1fr 1fr 1fr', areas: ['s1 s1 s1 s2 s2 s2', 's1 s1 s1 s2 s2 s2', 's3 s3 s4 s4 s5 s5', 's6 s6 s6 s7 s7 s7']}});
-  T.QuantResearch = {acf, garch, rmomPauseSummary, rmomPauseReturnText, rollingBetaSummary, weekdayHourRows, sortWeekdayHours, weekdayHourOutcomes, weekdayHourMoveRanges, fittedBandCoverage, fittedBandMisses, ols, ljungBox, chi2p, intradayReturns, loadBars, mean, sd, ui: {frame, label, lineChart, heatmap, heatColor, legendScale, card, chartBox, note, chips, symbolBox, pill, betaBar}};
+  T.QuantResearch = {acf, garch, rmomPauseSummary, rmomPauseReturnText, rollingBetaSummary, weekdayHourRows, sortWeekdayHours, weekdayHourOutcomes, weekdayHourMoveRanges, weekdayHourCsv, fittedBandCoverage, fittedBandMisses, ols, ljungBox, chi2p, intradayReturns, loadBars, mean, sd, ui: {frame, label, lineChart, heatmap, heatColor, legendScale, card, chartBox, note, chips, symbolBox, pill, betaBar}};
 });

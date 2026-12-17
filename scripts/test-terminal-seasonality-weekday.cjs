@@ -66,3 +66,25 @@ test('minimum coverage is inclusive, combines with move order and does not chang
   assert.deepEqual(rows(analysis,1,NaN),rows(analysis,1));
   assert.deepEqual(hours(rows(analysis,1)),[9,10]);
 });
+
+test('ISEAS CSV preserves displayed order, basis, zeros, and unavailable fields', () => {
+  const csv = T.QuantResearch.weekdayHourCsv({
+    symbol:'SPY', timezone:'America/New_York', weekday:2, min:20, first:'2026-01-02', last:'2026-06-20',
+    rows:[{hour:10,n:24,move:.0035,moveRatio:2,volumeRatio:undefined},
+          {hour:9,n:21,move:0,moveRatio:0,volumeRatio:1}],
+    ranges:new Map([[10,{low:.0025,high:.005}]]),
+    outcomes:new Map([[10,{up:12,down:12,flat:0}]])
+  });
+  const [head, first, second, end] = csv.split('\r\n');
+  assert.match(head, /time zone.*history start.*minimum samples.*move \(percent\)/i);
+  assert.equal(first, 'SPY,America/New_York,2026-01-02,2026-06-20,Tue,20,10:00,24,0.350000,0.250000,0.500000,2,,12,12,0');
+  assert.equal(second, 'SPY,America/New_York,2026-01-02,2026-06-20,Tue,20,09:00,21,0.000000,,,0,1,,,');
+  assert.equal(end,'');
+});
+test('ISEAS CSV neutralizes formula-leading symbols and omits invalid export metadata', () => {
+  const csv = T.QuantResearch.weekdayHourCsv({
+    symbol:'=TEST',timezone:'=GENERATE(1)',weekday:1,min:8,first:'2026-01-02\ntext',last:'2026-01-10',
+    rows:[{hour:11,n:12,move:NaN,moveRatio:Infinity,volumeRatio:0}],ranges:new Map(),outcomes:new Map()
+  });
+  assert.equal(csv.split('\r\n')[1], "'=TEST,,,2026-01-10,Mon,8,11:00,12,,,,,0,,,");
+});
