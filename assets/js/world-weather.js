@@ -59,17 +59,19 @@
   function persist(){
     try{localStorage.setItem(key,JSON.stringify({favorites,unit}));}catch{note.textContent='Storage unavailable. Changes last for this visit.';}
   }
-  function showSaved(){
-    saved.replaceChildren(node('strong','Saved locations'));
-    for(const c of favorites)saved.append(button(label(c),()=>choose(c)));
-    if(!favorites.length)saved.append(node('span','Save a city to return here.'));
+  function showSaved(rebuild=false){
+    if(rebuild||!saved.firstChild){
+      saved.replaceChildren(node('strong','Saved locations'));
+      for(const c of favorites)saved.append(button(label(c),()=>choose(c)));
+      if(!favorites.length)saved.append(node('span','Save a city to return here.'));
+    }
     const exists=city&&favorites.some(c=>point(c)===point(city));
     save.textContent=exists?'Remove location':'Save location';
     save.disabled=!city || city[0]==='Current location' || (!exists&&favorites.length>=15);
   }
   const save=button('Save location',()=>{
     favorites=favorites.some(c=>point(c)===point(city))?favorites.filter(c=>point(c)!==point(city)):[...favorites,city];
-    persist();showSaved();
+    persist();showSaved(true);
   });
   const units=['C','F'].map(u=>button('°'+u,()=>{unit=u;persist();paintUnits();}));
   const useGPS=button('Use my location',()=>{
