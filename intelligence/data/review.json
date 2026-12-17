@@ -1,6 +1,22 @@
 {
- "generatedAt": "2026-12-16T18:58:44.252Z",
+ "generatedAt": "2026-12-17T01:26:55.627Z",
  "items": [
+  {
+   "reason": "sensitive subject",
+   "title": "New York AG Investigates Nvidia Over CEO's Alleged Affairs, China Chip-Smuggling Links -",
+   "sources": [
+    "TVC News"
+   ],
+   "at": "2026-12-17T01:26:55.627Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "title": "Gujarat Police Uncover Bitcoin, USDT Trail in India Betting App Racket; Ex-Bank Employee Among 4 Arrested",
+   "sources": [
+    "The Crypto Times"
+   ],
+   "at": "2026-12-17T01:26:55.627Z"
+  },
   {
    "reason": "sensitive subject",
    "title": "Gujarat Police Uncover Bitcoin, USDT Trail in India Betting App Racket; Ex-Bank Employee Among 4 Arrested",
@@ -61,14 +77,6 @@
     "CNBC"
    ],
    "at": "2026-12-14T14:24:09.148Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "Warsh killed the Fed put. Here's how that changes our approach to stocks",
-   "sources": [
-    "CNBC"
-   ],
-   "at": "2026-12-13T23:52:42.996Z"
   }
  ]
 }
