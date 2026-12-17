@@ -882,14 +882,17 @@
     const MAX_PAYOFF_MONTHS = 1200;
 
     function simulatePayoff(loan, monthlyRate, payment){
+      if (![loan, monthlyRate, payment].every(Number.isFinite) || loan < 0 || monthlyRate < 0 || payment <= 0) return null;
       let balance = loan, months = 0, interestTotal = 0, paid = 0;
       while (balance > 0.005 && months < MAX_PAYOFF_MONTHS) {
         months++;
         const interest = balance * monthlyRate;
-        const pay = Math.min(payment, balance + interest);
+        const due = balance + interest;
+        const pay = Math.min(payment, due);
         interestTotal += interest;
         paid += pay;
-        balance = balance + interest - pay;
+        if (![due, interestTotal, paid].every(Number.isFinite)) return null;
+        balance = due - pay;
       }
       return balance > 0.005 ? null : {months, interest: interestTotal, paid};
     }
@@ -898,7 +901,7 @@
     // against the same payoff model before showing it. Do not edit the base payment.
     function alternateTimelinePayment(base, monthlyRate) {
       const payment = paymentForMonths(base.loan, monthlyRate, base.months);
-      if (!Number.isSafeInteger(Math.round(payment * 100)) || payment - base.payment < 0.005 ||
+      if (payment === null || payment - base.payment < 0.005 ||
           payment <= base.loan * monthlyRate) return "";
       const check = simulatePayoff(base.loan, monthlyRate, payment);
       if (!check || check.months > base.months || !Number.isFinite(check.interest)) return "";
@@ -1015,22 +1018,27 @@
         if (!options.some(o => Math.abs(o.extra - step) < 0.005)) options.push({extra: step, mine: false});
       });
       options.sort((a, b) => a.extra - b.extra);
+      let unsupportedTotal = false;
       const items = options.map(o => {
-        const result = simulatePayoff(loan, monthlyRate, payment + o.extra);
+        const total = payment + o.extra;
+        if (!Number.isFinite(total)) { unsupportedTotal = true; return ""; }
+        const result = simulatePayoff(loan, monthlyRate, total);
         if (!result) return "";
         const sooner = base.months - result.months;
         const saved = Math.max(0, base.interest - result.interest);
         const soonerText = sooner > 0 ? plural(sooner, "month") + " sooner" : "same number of months";
-        return `<li${o.mine ? ' class="faster-mine"' : ""}><strong>${formatCurrency(payment + o.extra)}/month (+${formatCurrency(o.extra)}${o.mine ? ", your extra" : ""})</strong><span>Paid off in ${plural(result.months, "month")} &middot; ${soonerText} &middot; saves ${formatCurrency(saved)} interest</span></li>`;
+        return `<li${o.mine ? ' class="faster-mine"' : ""}><strong>${formatCurrency(total)}/month (+${formatCurrency(o.extra)}${o.mine ? ", your extra" : ""})</strong><span>Paid off in ${plural(result.months, "month")} &middot; ${soonerText} &middot; saves ${formatCurrency(saved)} interest</span></li>`;
       }).join("");
-      document.getElementById("fasterList").innerHTML = items || '<li class="faster-empty">No comparison available.</li>';
+      const unavailable = unsupportedTotal ? '<li class="faster-empty">Some extra-payment totals are outside the calculator’s supported range.</li>' : "";
+      document.getElementById("fasterList").innerHTML = (items + unavailable) || '<li class="faster-empty">No comparison available.</li>';
     }
 
     // Level payment that clears the loan in n months (rounded up to the cent so it never takes longer).
     function paymentForMonths(loan, monthlyRate, n){
       // log1p/expm1 avoid cancellation when the positive rate is close to zero.
       const exact = monthlyRate > 0 ? loan * (monthlyRate / -Math.expm1(-n * Math.log1p(monthlyRate))) : loan / n;
-      return Math.ceil(exact * 100 - 1e-6) / 100;
+      const cents = Math.ceil(exact * 100 - 1e-6);
+      return cents > 0 && cents < 2 ** 52 ? cents / 100 : null;
     }
 
     // "18 months (1 year 6 months)"; whole years keep the short "(2 years)" form.
@@ -1056,12 +1064,13 @@
       terms.sort((a, b) => a - b);
       const items = terms.map(n => {
         const pay = paymentForMonths(loan, monthlyRate, n);
+        const mine = n === customMonths;
+        if (pay === null) return `<li${mine ? ' class="faster-mine"' : ""}><strong>${termLabel(n)}${mine ? ", your target" : ""}</strong><span>Monthly payment estimate unavailable within the calculator’s supported cent range.</span></li>`;
         const result = simulatePayoff(loan, monthlyRate, pay);
         if (!result) return "";
         const diff = pay - currentPayment;
         const vs = Math.abs(diff) < 0.005 ? "same as your payment"
           : diff > 0 ? `${formatCurrency(diff)} more than your payment` : `${formatCurrency(-diff)} less than your payment`;
-        const mine = n === customMonths;
         return `<li${mine ? ' class="faster-mine"' : ""}><strong>${termLabel(n)}${mine ? ", your target" : ""}: ${formatCurrency(pay)}/month</strong><span>${vs} &middot; ${formatCurrency(result.interest)} total interest</span></li>`;
       }).join("");
       document.getElementById("targetList").innerHTML = items || '<li class="faster-empty">No target available.</li>';
@@ -1143,14 +1152,18 @@
         const interest = balance * monthlyRate;
         totalInterest += interest;
 
-        let payment = monthlyPaymentInput;
-        if (startingBalance + interest < payment) {
-          payment = startingBalance + interest;
+        const due = startingBalance + interest;
+        const payment = Math.min(monthlyPaymentInput, due);
+        totalPaid += payment;
+        if (![due, totalInterest, totalPaid].every(Number.isFinite)) {
+          resetOutput();
+          statusEl.className = "result-status error";
+          statusEl.textContent = "The balance, rate and payment exceed the supported calculation range.";
+          return;
         }
 
         const principalPaid = payment - interest;
-        balance = startingBalance + interest - payment;
-        totalPaid += payment;
+        balance = due - payment;
         finalPayment = payment;
         const remaining = Math.max(0, balance);
         if ((month - 1) % 12 === 0) payoffYears.push({first: month, paid: 0, principal: 0, interest: 0});
@@ -1224,10 +1237,11 @@
       }
       if (targetMonths > 0) {
         const targetPay = paymentForMonths(originalLoan, monthlyRate, targetMonths);
-        const gap = targetPay - monthlyPaymentInput;
         summaryEl.textContent += month <= targetMonths
           ? ` Your target of ${termLabel(targetMonths)} is on track: you finish ${month === targetMonths ? "right on time" : plural(targetMonths - month, "month") + " early"}.`
-          : ` To be debt-free in ${termLabel(targetMonths)} you would pay ${formatCurrency(targetPay)} a month, ${formatCurrency(Math.max(0, gap))} more than now.`;
+          : targetPay === null
+            ? ` The monthly payment for your ${termLabel(targetMonths)} target is outside the calculator’s supported cent range.`
+            : ` To be debt-free in ${termLabel(targetMonths)} you would pay ${formatCurrency(targetPay)} a month, ${formatCurrency(Math.max(0, targetPay - monthlyPaymentInput))} more than now.`;
       }
       if (plainPlan) renderFasterOptions(originalLoan, monthlyRate, basePayment, plainPlan, extraUsed);
       else document.getElementById("fasterList").innerHTML = `<li class="faster-mine"><strong>${formatCurrency(monthlyPaymentInput)}/month (+${formatCurrency(extraUsed)}, your extra)</strong><span>Paid off in ${plural(month, "month")}. Without the extra, ${baseCannotReduceBalance ? "the debt would never be paid off." : beyondLimit}</span></li>`;

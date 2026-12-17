@@ -498,3 +498,42 @@ test('higher-rate comparison estimates the payment to keep the regular payoff ti
   assert.match(set('20'),new RegExp('To keep the '+newMonths+'-month timeline'));
   fire('resetBtn','click'); assert.doesNotMatch(el('alternateDebtRateResult').textContent,/To keep/);
 });
+
+for (const [loan,payment,rate] of [['9e307','4.6e307','600'], ['1e308','1.7e308','1080']]) {
+  test('out-of-range payoff clears results and export ('+loan+')', () => {
+    const {el,fire,files}=boot();
+    el('loanAmount').value=loan;
+    el('interestRate').value=rate;
+    el('monthlyPayment').value=payment;
+    fire('calculateBtn','click');
+    assert.match(el('resultStatus').textContent,/balance, rate and payment exceed the supported calculation range/);
+    assert.equal(el('resultStatus').className,'result-status error');
+    assert.equal(el('monthsValue').textContent,'—');
+    assert.equal(el('scheduleExportBtn').disabled,true);
+    assert.match(el('scheduleBody').innerHTML,/No payoff schedule yet/);
+    fire('scheduleExportBtn','click');
+    assert.equal(files.length,0);
+    el('loanAmount').value='1250';
+    el('interestRate').value='0';
+    el('monthlyPayment').value='100';
+    fire('calculateBtn','click');
+    assert.equal(el('monthsValue').textContent,'13 months');
+    assert.equal(el('scheduleExportBtn').disabled,false);
+  });
+}
+
+for (const [payment,target,months,surface,expected] of [
+  ['1e308','12','1 month','targetList',/12 months.*your target.*estimate unavailable/],
+  ['1.7e308','','1 month','fasterList',/extra-payment totals.*outside/],
+  ['1e306','1','100 months','summaryText',/target is outside.*supported cent range/]
+]) test('comparison overflow does not discard the valid base schedule: ' + surface, () => {
+  const {el,fire}=boot();
+  for(const [id,v] of Object.entries({loanAmount:'1e308',interestRate:'0',monthlyPayment:payment,targetMonths:target})) el(id).value=v;
+  fire('calculateBtn','click');
+  assert.equal(el('resultStatus').textContent,'Payoff calculation completed.');
+  assert.equal(el('monthsValue').textContent,months);
+  assert.equal(el('scheduleExportBtn').disabled,false);
+  for(const id of ['targetList','fasterList','summaryText']) assert.doesNotMatch(el(id).innerHTML+el(id).textContent,/∞|NaN/);
+  assert.match(el(surface).innerHTML+el(surface).textContent,expected);
+  if(target==='12') assert.match(el('summaryText').textContent,/is on track/);
+});
