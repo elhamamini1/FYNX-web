@@ -139,6 +139,10 @@
     .btn:hover{transform: translateY(-1px); background: rgba(0, 0, 0, .08); border-color: rgba(0, 0, 0, .18)}
     body.dark-mode .btn:hover{ background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .18); }
     .btn i{opacity:.9}
+    #atrMultipleExport{min-height:44px;max-inline-size:100%;white-space:normal;overflow-wrap:anywhere;margin-top:8px}
+    #atrMultipleExport:disabled{opacity:.55;cursor:default}
+    #atrMultipleExport:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+    #atrMultipleExportStatus:empty{display:none}
     main{max-width: var(--max); margin:0 auto; padding: 46px 18px 70px;}
     .shell{
       background: linear-gradient(180deg, rgba(255, 255, 255, .92), rgba(255, 255, 255, .70));
@@ -630,6 +634,9 @@
           </div>
           <p class="sizeNote" id="multScrollHelp" hidden>If columns are out of view, swipe the table or focus it and use the arrow keys.</p>
           <p class="sizeNote" id="multNote" hidden></p>
+          <button type="button" class="btn" id="atrMultipleExport" aria-describedby="atrMultipleExportHelp" disabled>Download ATR comparison (CSV)</button>
+          <p class="sizeNote" id="atrMultipleExportHelp">Downloads the modeled comparison rows, not your account balance or notes.</p>
+          <p class="sizeNote" id="atrMultipleExportStatus" role="status" aria-atomic="true"></p>
         </div>
 
       </div>
@@ -936,6 +943,45 @@
       if(overflowing) wrap.setAttribute("aria-describedby", "multScrollHelp");
       else wrap.removeAttribute("aria-describedby");
     }
+    function atrMultipleCsv(name, side, rows) {
+      if (!/^[A-Z]{3}\/[A-Z]{3}$/.test(name) || !["buy", "sell"].includes(side) || !rows.length) return "";
+      const positive = n => Number.isFinite(n) && n > 0 ? n : "";
+      const unit = name === "BTC/USD" ? "BTC" : "lots";
+      const header = "pair,side,atr_multiple,selected_multiple,stop_price,pips,2r_target,position_size,size_unit,modeled_loss_usd,minimum_size_loss_usd";
+      return [header, ...rows.map(r => [
+        name, side, positive(r.multiple), r.yours ? "yes" : "no",
+        positive(r.stop), positive(r.pips), positive(r.target2R),
+        r.size && !r.size.belowMin ? positive(r.size.lots) : "", unit,
+        r.size && !r.size.belowMin ? positive(r.size.loss) : "",
+        r.size?.belowMin ? positive(r.size.loss) : ""
+      ].join(","))].join("\r\n") + "\r\n";
+    }
+
+    const atrMultipleExport = document.getElementById("atrMultipleExport");
+    const atrMultipleExportStatus = document.getElementById("atrMultipleExportStatus");
+    let atrMultipleExportData = "";
+    atrMultipleExport.addEventListener("click", () => {
+      // Use only an up-to-date comparison, even if a field value changed without an input event.
+      updateCalc();
+      if (!atrMultipleExportData) return;
+      let url, link;
+      try {
+        url = URL.createObjectURL(new Blob([atrMultipleExportData], {type:"text/csv;charset=utf-8"}));
+        link = document.createElement("a");
+        link.href = url;
+        link.download = "fynx-atr-stop-comparison.csv";
+        link.hidden = true;
+        document.body.append(link);
+        link.click();
+        atrMultipleExportStatus.textContent = "CSV download requested.";
+      } catch (_) {
+        atrMultipleExportStatus.textContent = "The browser could not start the CSV download.";
+      } finally {
+        link?.remove();
+        if (url) window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+    });
+
     function renderMultiples(){
       const body = document.getElementById("multBody");
       const wrap = document.getElementById("multWrap");
@@ -943,6 +989,9 @@
       const head = document.getElementById("multSizeHead");
       const lib = window.FynxAtrMultiples;
       body.textContent = "";
+      atrMultipleExportData = "";
+      atrMultipleExport.disabled = true;
+      atrMultipleExportStatus.textContent = "";
       wrap.hidden = true; note.hidden = true;
       syncMultipleScrollHelp();
       if(!lib || errorBox.textContent !== "") return;
@@ -976,6 +1025,8 @@
         body.appendChild(tr);
       });
       wrap.hidden = false;
+      atrMultipleExportData = atrMultipleCsv(meta.name, currentSide, rows);
+      atrMultipleExport.disabled = !atrMultipleExportData;
       syncMultipleScrollHelp();
       const mine = rows.find(r => r.yours);
       const sized = rows.filter(r => r.size && !r.size.belowMin);
