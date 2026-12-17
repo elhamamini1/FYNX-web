@@ -646,8 +646,8 @@
     // (High/Low/Close), at least 2 and at most 6, so 1.08523 shows 5 decimals and 110 shows 2.
     let displayDecimals = 2;
     function inputDecimals(raw) {
-      const m = String(raw || "").trim().match(/\.(\d+)$/);
-      return m ? m[1].length : 0;
+      const m = String(raw || "").trim().match(/^[+-]?(?:\d+(?:\.(\d*))?|\.(\d+))(?:e([+-]?\d+))?$/i);
+      return m ? Math.max(0, (m[1] || m[2] || "").length - Number(m[3] || 0)) : 0;
     }
     function formatValue(num) {
       if (!Number.isFinite(num)) return "-";

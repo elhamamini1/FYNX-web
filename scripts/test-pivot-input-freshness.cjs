@@ -253,3 +253,22 @@ test('all four Pivot price fields request decimal entry and the optional help st
   assert.match(html, /<p class="pivot-field-hint" id="pivotPriceHint">See where the current price sits among the calculated levels\.<\/p>/);
   assert.doesNotMatch(html.match(/<input\s+id="price"[^>]*>/)[0], /among the levels/);
 });
+
+test('scientific price inputs produce the same levels as equivalent decimals', () => {
+  for (const method of ['classic','fibonacci','woodie','camarilla']) {
+    const c = boot(); c.method.value = method;
+    [c.high.value,c.low.value,c.close.value] = ['0.00125','0.00105','0.00115'];
+    calculate(c); const decimal = c.resultArea.innerHTML;
+    assert.match(decimal,/0\.00115/);
+    [c.high.value,c.low.value,c.close.value] = ['1.25e-3','105E-5','.115e-2'];
+    calculate(c); assert.equal(c.resultArea.innerHTML, decimal, method);
+  }
+});
+
+test('positive exponents retain the fractional digits remaining after scaling', () => {
+  const c = boot();
+  [c.high.value,c.low.value,c.close.value] = ['1.1011e2','1.0011E+2','1.0511e2'];
+  calculate(c); assert.match(c.resultArea.innerHTML,/PP:\s*105\.11/);
+  [c.high.value,c.low.value,c.close.value] = ['1.10001e2','1.00001E+2','1.05001e2'];
+  calculate(c); assert.match(c.resultArea.innerHTML,/PP:\s*105\.001/);
+});
