@@ -405,7 +405,7 @@ test('changing temperature units preserves forecast controls and converts all re
 
 test('the generated public Weather script receives its own release cache identity',()=>{
   const {ASSETS,ASSET_VERSIONS,rewriteReferences}=require('./build-release-assets.cjs');
-  const asset='assets/js/world-weather.js',version='20261216-weather-unit-state-1';
+  const asset='assets/js/world-weather.js',version='20261216-weather-selection-focus-1';
   assert.ok(ASSETS.includes(asset));
   assert.equal(ASSET_VERSIONS[asset],version);
   const source='<script defer src="/'+asset+'"></script><script src="/assets/js/newsroom-page.js?v=existing"></script>';
@@ -484,4 +484,35 @@ test('weather city search stays open during internal focus changes and closes wh
     assert.equal(list.hidden,false);
     assert.equal(list.querySelector('button').textContent,'London, GB');
   },[],async()=>({ok:true,json:async()=>[paris,london]}));
+});
+
+test('selecting a Weather search result returns focus to the visible search input',async()=>{
+  const paris=['Paris','','FR','11',48.85341,2.3488,'Europe/Paris'];
+  for(const method of ['result','input-enter']){
+    await weatherFixture({hours:[weatherHour(30)]},async(doc,requests,setForecast,settle)=>{
+      const input=doc.querySelector('.wx-search input'),list=doc.querySelector('.wx-results');
+      input.focus();
+      input.value='Paris';
+      input.dispatchEvent(new doc.defaultView.Event('input',{bubbles:true}));
+      const result=list.querySelector('button');
+      assert.ok(result);
+      if(method==='result'){
+        result.focus();
+        assert.equal(doc.activeElement,result);
+        result.click();
+      }else{
+        input.dispatchEvent(new doc.defaultView.KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
+      }
+      await settle();
+      assert.equal(doc.activeElement,input);
+      assert.equal(list.hidden,true);
+      assert.equal(input.value,'');
+      assert.equal(doc.querySelector('.wx-info h2').textContent,'Paris, FR');
+      assert.deepEqual(requests,[false,false]);
+      input.value='Paris';
+      input.dispatchEvent(new doc.defaultView.Event('input',{bubbles:true}));
+      assert.equal(list.hidden,false);
+      assert.equal(list.querySelector('button').textContent,'Paris, FR');
+    },[],async()=>({ok:true,json:async()=>[paris]}));
+  }
 });
