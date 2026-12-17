@@ -619,7 +619,7 @@
     @media (pointer:coarse){.fx-overlap-jump{display:inline-flex;align-items:center;min-height:44px}}
     .fx-overlap-fields{
       border:0; padding:0; margin:1rem 0; min-width:0;
-      display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8rem;
+      display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap:.8rem;
     }
     .fx-overlap-fields label{display:grid;gap:.35rem;min-width:0}
     .fx-overlap-fields :is(select,input){width:100%;min-width:0;min-height:44px;font:inherit;padding:.55rem;color:inherit;background:var(--panel);border:1px solid var(--border);border-radius:.6rem}
