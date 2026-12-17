@@ -270,7 +270,8 @@
     const priorFetchedAt = lastResult?.fetchedAt || null;
     $('[data-newsroom-status-label]').textContent = 'Checking sources';
     $('[data-newsroom-status]').textContent = 'Refreshing ' + editionInfo(activeEdition).label + ' edition coverage…';
-    $('[data-newsroom-refresh]').disabled = true;
+    // Keep the focused refresh control in the tab order while fetching.
+    $('[data-newsroom-refresh]').setAttribute('aria-disabled','true');
     $('[data-newsroom-stories]').setAttribute('aria-busy', 'true');
     let starter;
     if (!priorRows.length && source) coverage.starter?.(config.id,requestedEdition,!!config.opinion).then(saved=>{
@@ -300,7 +301,7 @@
         $('[data-newsroom-status]').textContent='New coverage available. Refresh when ready.';
       } else setStatus(lastResult || result);
       $('[data-newsroom-status-label]').textContent=result.status==='unavailable'?'Saved coverage':'Coverage checked';
-      $('[data-newsroom-refresh]').disabled=false;
+      $('[data-newsroom-refresh]').removeAttribute('aria-disabled');
       $('[data-newsroom-stories]').setAttribute('aria-busy','false');
       return;
     }
@@ -320,7 +321,7 @@
         };
         render();
         setStatus(lastResult);
-        $('[data-newsroom-refresh]').disabled = false;
+        $('[data-newsroom-refresh]').removeAttribute('aria-disabled');
         $('[data-newsroom-stories]').setAttribute('aria-busy', 'false');
         return;
       }
@@ -401,7 +402,7 @@
       restoreHeadlineFocus(focused);
     }
     setStatus(result);
-    $('[data-newsroom-refresh]').disabled = false;
+    $('[data-newsroom-refresh]').removeAttribute('aria-disabled');
     $('[data-newsroom-stories]').setAttribute('aria-busy', 'false');
   }
   function checkCoverage() {
@@ -432,7 +433,9 @@
   });
   document.addEventListener('fynx:news-preferences-change', syncFollow);
   syncFollow();
-  $('[data-newsroom-refresh]').addEventListener('click', () => refresh(true));
+  $('[data-newsroom-refresh]').addEventListener('click', event => {
+    if (event.currentTarget.getAttribute('aria-disabled') !== 'true') refresh(true);
+  });
   $('[data-newsroom-more]').addEventListener('click', showMore);
   document.addEventListener('fynx:edition-change', () => refresh(true));
   document.addEventListener('visibilitychange', checkCoverage);
