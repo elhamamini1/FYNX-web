@@ -53,3 +53,16 @@ for (const [choice,expected] of [
   assert.deepEqual(T.QuantResearch.sortWeekdayHours(input,choice).map(r=>r.hour),expected);
   assert.deepEqual(input.map(r=>r.hour),[14,12,9,13,11,10]);
 });
+
+test('minimum coverage is inclusive, combines with move order and does not change the original rows', () => {
+  const analysis={...fixture,vol:[[{v:1,n:19},{v:2,n:20}],[{v:3,n:39},{v:1,n:40}]]};
+  const hours = records => records.map(r => r.hour);
+  const sort = T.QuantResearch.sortWeekdayHours;
+  assert.deepEqual(hours(rows(analysis,1,20)),[10]);
+  assert.deepEqual(hours(sort(rows(analysis,2,20),'largest')),[9,10]);
+  assert.deepEqual(hours(sort(rows(analysis,2,40),'largest')),[10]);
+  assert.deepEqual(hours(rows(analysis,1,40)),[]);
+  assert.deepEqual(rows(analysis,1,0),rows(analysis,1));
+  assert.deepEqual(rows(analysis,1,NaN),rows(analysis,1));
+  assert.deepEqual(hours(rows(analysis,1)),[9,10]);
+});
