@@ -820,7 +820,7 @@
       if (!scaleOutSetup) return message("Calculate a valid setup above to start.");
       const percent = normalizeNum(scaleOutPercent.value), target = normalizeNum(scaleOutTarget.value);
       if (!scaleOutPercent.value.trim() || !scaleOutTarget.value.trim()) return message("Enter both values to compare outcomes.");
-      if (!(Number(percent) > 0 && Number(percent) < 100)) return message("Enter a percentage above 0 and below 100.");
+      if (percent === null || !new Decimal(percent).gt(0) || !new Decimal(percent).lt(100)) return message("Enter a percentage above 0 and below 100.");
       const [entry, stop, first] = scaleOutSetup;
       if (!(Number.isFinite(Number(target)) && Number(target) > 0)) return message("Enter a positive second target price.");
       let rows;

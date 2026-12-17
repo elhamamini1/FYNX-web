@@ -21,3 +21,26 @@ for(const [title,args,expected] of [
   a.deepEqual(actual?Array.from(actual,String):null,expected);
  });
 }
+
+// Exercise the live render path with the same decimal normalizer as the page.
+const inputSource=fs.readFileSync(process.env.DECIMAL_INPUT_PATH||path.resolve(__dirname,'../assets/js/calculator-decimal-input.js'),'utf8');
+const browser={navigator:{language:'de-DE'}};
+vm.runInNewContext(inputSource,{window:browser});
+const renderer=html.match(/function renderScaleOut\(\)\{[\s\S]+?\n    }/);
+for (const [value,valid] of [
+ ['99.9999999999999999',true], ['99,9999999999999999',true], ['100',false],
+ ['100.0000000000000001',false], ['0',false], ['0.0000000000000001',true], ['abc',false]
+]) test('render preview for percentage '+value,()=>{
+ assertRender(value,valid);
+});
+function assertRender(value,valid){
+ a.ok(source&&renderer);
+ const nodes=Object.fromEntries(['scaleOutStatus','scaleOutOutcomes','scaleOutStop','scaleOutMixed','scaleOutBoth'].map(id=>[id,{textContent:'stale',hidden:false}]));
+ vm.runInNewContext(source[0]+'\n'+renderer[0]+'\nrenderScaleOut();',{
+  Decimal,document:{getElementById:id=>nodes[id]},normalizeNum:browser.FynxDecimalInput.normalize,
+  scaleOutPercent:{value},scaleOutTarget:{value:'115'},scaleOutSetup:['100','95','110']
+ });
+ a.equal(nodes.scaleOutOutcomes.hidden,!valid);
+ if(valid){a.equal(nodes.scaleOutStop.textContent,'−1.00R');a.match(nodes.scaleOutStatus.textContent,/^Before costs:/);}
+ else {a.equal(nodes.scaleOutBoth.textContent,'');a.match(nodes.scaleOutStatus.textContent,/above 0 and below 100/);}
+}
