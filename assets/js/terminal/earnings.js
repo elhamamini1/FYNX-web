@@ -146,6 +146,16 @@
       (reaction === 'all' || reactionSide(row.react) === reaction) &&
       (session === 'all' || releaseSession(row) === session));
   }
+  function orderReleaseHistory(rows, order) {
+    const newest = [...rows].reverse();
+    if (order !== 'highest' && order !== 'lowest') return newest;
+    const sign = order === 'highest' ? -1 : 1;
+    return newest.sort((a, b) => {
+      const av = finite(a.react), bv = finite(b.react);
+      if (av !== bv) return av ? -1 : 1;
+      return av ? sign * (a.react - b.react) : 0;
+    });
+  }
   // Export the displayed selection, not the unfiltered study. Text columns need only short
   // filing labels and ISO dates; keep arbitrary research text outside the spreadsheet.
   function releaseHistoryCsv(symbol, rows) {
@@ -328,6 +338,14 @@
     }
     windowField.append(windowSelect);
     if (hasLongHistory) filters.prepend(windowField);
+    const orderField = el('label', '', 'Sort release history');
+    orderField.style.cssText = controls.style.cssText;
+    const orderSelect = el('select'); orderSelect.style.cssText = filter.style.cssText;
+    orderSelect.setAttribute('aria-label', 'Sort release history');
+    for (const [key, label] of [['recent', 'Newest filing first'], ['highest', 'Highest reaction vs S&P 500'], ['lowest', 'Lowest reaction vs S&P 500']]) {
+      const option = el('option', '', label); option.value = key; orderSelect.append(option);
+    }
+    orderField.append(orderSelect); filters.append(orderField);
     const status = note(''); status.setAttribute('role', 'status');
     const cohort = el('section'); cohort.setAttribute('aria-label', 'Filtered release reaction');
     const reaction = note(''), later = note(''), volume = note('');
@@ -365,7 +383,11 @@
     const refreshHistory = () => {
       const window = windowSelect.value, latest = window === 'latest4';
       const available = latest ? filterReleaseHistory(S.rows, 'all', 'all', 'all', window).length : S.rows.length;
-      const rows = shown = filterReleaseHistory(S.rows, filter.value, reactionFilter.value, sessionFilter.value, window).reverse();
+      const order = orderSelect.value;
+      const rows = shown = orderReleaseHistory(filterReleaseHistory(S.rows, filter.value, reactionFilter.value, sessionFilter.value, window), order);
+      hr.children[0].removeAttribute('aria-sort'); hr.children[7].removeAttribute('aria-sort');
+      if (order === 'recent') hr.children[0].setAttribute('aria-sort', 'descending');
+      else hr.children[7].setAttribute('aria-sort', order === 'highest' ? 'descending' : 'ascending');
       download.disabled = !rows.length;
       downloadStatus.textContent = '';
       tw.hidden = cohort.hidden = follow.hidden = !rows.length;
@@ -408,6 +430,7 @@
     reactionFilter.addEventListener('change', refreshHistory);
     sessionFilter.addEventListener('change', refreshHistory);
     windowSelect.addEventListener('change', refreshHistory);
+    orderSelect.addEventListener('change', refreshHistory);
     refreshHistory();
     out.append(card('RELEASE HISTORY (SEC 8-K ITEM 2.02) · RETURNS ARE ABNORMAL: STOCK MINUS S&P 500', filters, note('Session is based on the SEC filing acceptance time in Eastern Time, which may differ from the earnings announcement.'), ...(hasLongHistory ? [note('The latest-four window includes every release on those four filing dates, before any other filters.')] : []), status, downloadStatus, cohort, follow, tw));
     out.append(card('HOW IT WORKS', ...[`Releases: every 8-K reporting Item 2.02 (results of operations) in the last two years from SEC EDGAR, with the SEC acceptance time, so after-close reports are measured on the next session. Tone: the Exhibit 99.1 press release is read on the server and only word counts are kept: (positive − negative) ÷ (positive + negative) using FYNX finance word lists with negation handling, plus whether the outlook was raised, lowered, maintained or given. FinBERT-style language models need a GPU server; word lists are transparent and fast.`, 'EPS: three-month diluted EPS from the company’s XBRL filings, matched to the release, with the same quarter a year earlier. Consensus and surprises come from Nasdaq when available. Implied move: the at-the-money straddle for the first expiry after the report, divided by the price (Cboe delayed), with the ordinary days before expiry taken out using the last expiry before the report (or the stock’s volatility on non-earnings days), so what is left is the move priced for the report itself. Average past move: the absolute reaction-day return.', `Event study: abnormal return = stock log return − S&P 500 log return, cumulated from 5 days before to 10 after. With ${S.rows.length} events, averages are noisy. ${r.d.source}. Not advice.`].map(note)));
@@ -422,5 +445,5 @@
   T.PANELS.earnprev = ['EARNINGS', 'Earnings preview', 'earnprev']; T.PANEL_DESC.earnprev = 'Release tone, EPS, beats, implied move, event study'; T.LINK_LABEL.earnprev = 'Full'; T.RENDER.earnprev = renderPanel;
   if (PG) { for (const name of ['earnprev', 'earnings-preview', 'eventstudy']) { T.premium?.(name, 'ai', 'Earnings preview', ['earnings']); PG.add(name, 'Earnings preview', renderPage); } T.PAGE_NAMES.push('EARNPREV', 'EVENTSTUDY'); }
   const grp = T.EXTRA_GROUPS.find(g => g[0] === 'AI lab'); if (grp) grp[1].push('earnprev'); else T.EXTRA_GROUPS.push(['AI lab', ['earnprev']]);
-  T.Earnings = {study, upcoming, impliedMove, spearman, releaseReactionSummary, releaseVolumeSummary, releaseFollowThrough, filterReleaseHistory, historyVsImpliedMove, releaseHistoryCsv};
+  T.Earnings = {study, upcoming, impliedMove, spearman, releaseReactionSummary, releaseVolumeSummary, releaseFollowThrough, filterReleaseHistory, orderReleaseHistory, historyVsImpliedMove, releaseHistoryCsv};
 });
