@@ -537,3 +537,54 @@ for (const [payment,target,months,surface,expected] of [
   assert.match(el(surface).innerHTML+el(surface).textContent,expected);
   if(target==='12') assert.match(el('summaryText').textContent,/is on track/);
 });
+
+test('dated CSV labels every existing monthly row over year boundaries, without changing either standard export', () => {
+  const {el, fire, files} = boot();
+  assert.equal(el('datedExportBtn').disabled, true);
+  el('payoffStartMonth').value = '2026-12';
+  fire('payoffStartMonth', 'input');
+  assert.equal(el('datedExportBtn').disabled, false);
+  assert.match(el('payoffCalendarResult').textContent, /March 2030/);
+  fire('datedExportBtn', 'click');
+  fire('scheduleExportBtn', 'click');
+  fire('yearlyExportBtn', 'click');
+  const [dated, monthly, yearly] = files;
+  assert.equal(dated.name, 'fynx-debt-payoff-dated-schedule.csv');
+  const lines = dated.body.trim().split('\r\n');
+  assert.equal(lines.length, 41);
+  assert.match(lines[0], /^Payment Month \(YYYY-MM\),Month,/);
+  assert.match(lines[1], /^2026-12,1,/);
+  assert.match(lines[2], /^2027-01,2,/);
+  assert.match(lines.at(-1), /^2030-03,40,/);
+  assert.equal(lines.map(line => line.slice(line.indexOf(',') + 1)).join('\r\n') + '\r\n', monthly.body);
+  assert.doesNotMatch(yearly.body, /2026-12/);
+});
+
+test('dated CSV rejects cleared, invalid, out-of-range and stale inputs and picks up new dates immediately', () => {
+  const {el, fire, files} = boot();
+  for (const invalid of ['', '2027-00', '0000-01', '9999-12']) {
+    el('payoffStartMonth').value = invalid;
+    fire('payoffStartMonth', 'change');
+    assert.equal(el('datedExportBtn').disabled, true);
+    fire('datedExportBtn', 'click');
+  }
+  assert.equal(files.length, 0);
+  el('payoffStartMonth').value = '0001-02';
+  fire('payoffStartMonth', 'input');
+  assert.equal(el('datedExportBtn').disabled, false);
+  fire('datedExportBtn', 'click');
+  assert.match(files[0].body, /\r\n0001-02,1,/);
+  el('payoffStartMonth').value = '2027-04';
+  fire('payoffStartMonth', 'input');
+  fire('datedExportBtn', 'click');
+  assert.match(files[1].body, /\r\n2027-04,1,/);
+  el('monthlyPayment').value = '500';
+  fire('monthlyPayment', 'input');
+  assert.equal(el('datedExportBtn').disabled, true);
+  fire('datedExportBtn', 'click');
+  assert.equal(files.length, 2);
+  fire('calculateBtn', 'click');
+  assert.equal(el('datedExportBtn').disabled, false);
+  fire('resetBtn', 'click');
+  assert.equal(el('datedExportBtn').disabled, true);
+});
