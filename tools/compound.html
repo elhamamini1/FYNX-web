@@ -878,6 +878,25 @@
       return m === 0 ? plural(y, "year") : `${plural(y, "year")} ${plural(m, "month")}`;
     }
 
+    function purchasingPowerDeposit(r, target){
+      const ending = cents => simulateBalance(r.startingBalance, cents / 100,
+        r.monthlyRateEquivalent, r.years * 12, r.depositTiming);
+      const withoutDeposits = ending(0);
+      if(!Number.isFinite(withoutDeposits)) return null;
+      if(withoutDeposits >= target) return 0;
+      // Search whole cents using the same recurrence as the projection. Limiting the
+      // range keeps adjacent cent amounts distinct after conversion to dollars.
+      let lo = 0, hi = 2 ** 52 - 1;
+      if(!(ending(hi) >= target)) return null;
+      while(hi - lo > 1){
+        const mid = lo + Math.floor((hi - lo) / 2);
+        if(ending(mid) >= target) hi = mid;
+        else lo = mid;
+      }
+      const last = ending(hi);
+      return Number.isFinite(last) && last >= target ? hi / 100 : null;
+    }
+
     function renderGoalCheck(r){
       const box = document.getElementById("goalBox");
       const list = document.getElementById("goalList");
@@ -948,7 +967,11 @@
               const gap = real - goal;
               const comparison = Math.abs(gap) < 0.005 ? "Your projected purchasing power is within half a cent of the goal."
                 : `Your projection is ${formatCurrency(Math.abs(gap))} ${gap > 0 ? "above" : "short of"} that goal in today's dollars.`;
-              items.push(`<li><strong>If your goal is in today's dollars</strong><span>To match ${formatCurrency(goal)} of today's purchasing power in ${plural(r.years, "year")}, the equivalent future target is ${formatCurrency(futureGoal)} at the inflation rate you entered. ${comparison}</span></li>`);
+              const deposit = purchasingPowerDeposit(r, futureGoal);
+              const funding = deposit === null ? "The inflation-adjusted monthly deposit estimate is outside the supported range."
+                : deposit === 0 ? "No monthly deposit is needed to reach that target in this model."
+                : `${formatCurrency(deposit)}/month is the modeled deposit needed for that inflation-adjusted target.`;
+              items.push(`<li><strong>If your goal is in today's dollars</strong><span>To match ${formatCurrency(goal)} of today's purchasing power in ${plural(r.years, "year")}, the equivalent future target is ${formatCurrency(futureGoal)} at the inflation rate you entered. ${comparison} ${funding}</span></li>`);
             }
           }
         }

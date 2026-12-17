@@ -241,3 +241,45 @@ test("inflation-adjusted goal outside numeric range does not change the projecti
   assert.equal(get("endingBalance").textContent, "$49,308.12");
   assert.equal(get("downloadCompoundCsv").disabled, false);
 });
+
+test("today's-dollar goal shows a whole-cent funding estimate distinct from the nominal one", () => {
+  const { run, get } = projectionHarness(html);
+  get("goalAmount").value = "40000";
+  get("inflationRate").value = "3";
+  run();
+  assert.match(get("goalList").innerHTML, /\$219\.34\/month is the modeled deposit/);
+  get("depositTiming").value = "beginning";
+  run();
+  assert.match(get("goalList").innerHTML, /\$217\.17\/month is the modeled deposit/);
+  get("startingBalance").value = "60000";
+  get("monthlyDeposit").value = "0";
+  get("annualRate").value = "0";
+  run();
+  assert.match(get("goalList").innerHTML, /No monthly deposit is needed to reach that target/);
+  get("goalAmount").value = "1e16";
+  run();
+  assert.match(get("goalList").innerHTML, /inflation-adjusted monthly deposit estimate is outside the supported range/);
+  get("inflationRate").value = "0";
+  run();
+  assert.doesNotMatch(get("goalList").innerHTML, /inflation-adjusted/);
+  assert.equal(get("downloadCompoundCsv").disabled, false);
+});
+
+test("today's-dollar deposit handles declining balances and an exact-cent zero-return case", () => {
+  const { run, get } = projectionHarness(html);
+  for (const [id,value] of Object.entries({
+    startingBalance:"1000", monthlyDeposit:"0", annualRate:"-12", years:"1",
+    goalAmount:"1000", inflationRate:"3", depositTiming:"end"
+  })) get(id).value = value;
+  run();
+  assert.match(get("goalList").innerHTML, /\$12\.65\/month is the modeled deposit/);
+  get("depositTiming").value = "beginning";
+  run();
+  assert.match(get("goalList").innerHTML, /\$12\.77\/month is the modeled deposit/);
+  get("startingBalance").value = "0";
+  get("annualRate").value = "0";
+  get("goalAmount").value = "1200";
+  get("inflationRate").value = "10";
+  run();
+  assert.match(get("goalList").innerHTML, /\$110\.00\/month is the modeled deposit/);
+});
