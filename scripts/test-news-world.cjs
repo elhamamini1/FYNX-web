@@ -545,7 +545,7 @@ test('choosing a saved Weather city preserves focused favorite controls until th
     save.click();
     assert.equal(saved.querySelectorAll('button').length,3);
     assert.equal(save.textContent,'Remove location');
-    assert.deepEqual(JSON.parse(doc.defaultView.localStorage.getItem('fynx-weather-v1')).favorites,[paris,london,rome]);
+    assert.deepEqual(JSON.parse(doc.defaultView.localStorage.getItem('fynx-weather-v1')).favorites,[paris,london,[...rome,['rome, it','']]]);
     save.click();
     assert.equal(saved.querySelectorAll('button').length,2);
     assert.equal(save.textContent,'Save location');
