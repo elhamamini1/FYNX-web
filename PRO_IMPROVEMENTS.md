@@ -5,8 +5,9 @@ Working notes for the scheduled Pro-improvement runs. Each run starts fresh, so 
 
 ## Pro scope
 
-Paid ("Pro") products are the three monthly memberships — Essential ($5.99, `starter`), Plus ($10.99, `plus`) and
-Professional ($30.99, `pro`) — and what they unlock.
+Paid ("Pro") products are the three memberships — Essential ($2.99/week, `starter`), Plus ($9.99/month, `plus`) and
+Professional ($20.99/month, `pro`) — and what they unlock. These are the prices in `pro.html`, `fynx-plan.js` and the
+server (`backend/consumer-core.cjs` `PLANS`); `CONSUMER-PLANS.md` still lists older prices and should be refreshed by a human.
 
 | Area | Files | Notes |
 | --- | --- | --- |
@@ -32,14 +33,36 @@ Free/public parts of the site are out of scope except where a Pro feature depend
 ## Ideas backlog
 
 - Pro workbench: a "what changed since last save" diff when reopening a saved scenario or stress test.
-- Paywall: show the next reset time on the allowance chip itself, not only in its tooltip.
+- `FYNXPlan.chip()` is not used on any page. Either place it (e.g. Quant Analyst, Edge Radar headers) and show the reset
+  time when the allowance is spent, or remove it.
+- Terminal header plan button: show the allowance of the category the open lab uses (backtest / AI), not only analyses.
 - Plan switching: a server-supported upgrade path (Stripe subscription update with proration) so Essential and Plus
   members can move up without cancelling — needs a billing review, out of scope for UI-only runs.
-- Terminal membership nudge (`membership.js`): a Plus-specific nudge when the Plus allowance is nearly gone.
 - Saved workspaces: bulk delete and export of selected workspaces.
 - Accessibility: give the upgrade dialog a visible focus ring on the dark theme and check it with a screen reader.
 
 ## Change log
+
+### 2026-12-17 — Terminal allowance nudge: right wording, Plus members, reset time
+
+- **The "last one today" banner named the wrong thing.** After a strategy backtest or AI forecast it said "One
+  analysis left today" / "That was today's last analysis". It now names the category used: analysis, strategy
+  backtest or AI forecast.
+- **Plus members now get the heads-up too** (backlog item). Plus has a daily limit (60 analyses, 50 backtests, 25 AI
+  runs) that only Professional removes, but the banner skipped Plus. Plus members see "Professional removes the daily
+  limit on every Terminal lab"; "View Professional" opens the existing dialog, which shows switch guidance rather than a
+  second checkout.
+- **The banner and the header plan button say when the allowance comes back** ("Resets at 1:00 AM your time (00:00
+  UTC)" for members, local midnight for guests). The header button adds this to its label and tooltip only once the
+  analysis allowance is spent.
+- **Run buttons get the banner as well**: the Quant Library backtest and Kronos AI forecast charge through `T.gate`, which
+  never showed it. The banner is a `role="status"` region, and a re-render never stacks two banners.
+- No billing, entitlement or server code changed; counts and limits are unchanged.
+- Tests: `scripts/test-terminal-membership-nudge.cjs` (added to `npm test`). Cache pin for
+  `assets/js/terminal/membership.js` bumped to `20261217-pro-nudge-1`.
+- Docs: Pro scope prices corrected to the live ones ($2.99/week, $9.99, $20.99).
+- Note: `scripts/test-release-assets.cjs` and `scripts/test-account-release-cache.cjs` fail on a fresh checkout and pass
+  after `npm run build`; run them after the build.
 
 ### 2026-12-11 — Upgrade dialogs for paying members, UTC-aligned allowance meter
 

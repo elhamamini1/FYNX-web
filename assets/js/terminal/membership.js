@@ -28,6 +28,8 @@
   T.gate = async (cat, key, host, feature) => {
     const ok = await P.charge(cat, key, {silent: true, feature});
     if (!ok && host) { host.replaceChildren(P.lockedCard({cat, feature})); P.paywall({cat, feature}); }
+    // Run buttons get the same "last one today" heads-up as premium pages.
+    else if (ok && host) nudge(host, cat, feature);
     return ok;
   };
   const add = PG.add;
@@ -46,12 +48,17 @@
     nudge(host, cat, feature);
     return out;
   });
-  // A slim, dismissible banner when the free allowance is nearly gone: the moment the value is most obvious.
+  // A slim, dismissible banner when the allowance is nearly gone: the moment the value is most obvious. Plus members
+  // see it too, since Professional is the plan that removes their limit. Wording follows the category that was used.
+  const ONE = {analysis: 'analysis', backtest: 'strategy backtest', ai: 'AI forecast'};
   function nudge(host, cat, feature) {
     const m = P.meter(cat);
-    if (!Number.isFinite(m.limit) || m.left > 1 || !['guest', 'free', 'starter'].includes(m.tier) || !host.isConnected) return;
-    const bar = el('div', 'fx-plan-nudge');
-    bar.append(el('b', '', m.left ? 'One analysis left today.' : 'That was today\'s last analysis.'), el('span', '', ` Professional opens every Terminal lab without a daily allowance.`));
+    if (!Number.isFinite(m.limit) || m.left > 1 || !['guest', 'free', 'starter', 'plus'].includes(m.tier) || !host.isConnected) return;
+    host.querySelector(':scope > .fx-plan-nudge')?.remove();
+    const what = ONE[cat] || ONE.analysis, reset = typeof P.resetText === 'function' ? ' ' + P.resetText() : '';
+    const bar = el('div', 'fx-plan-nudge'); bar.setAttribute('role', 'status');
+    const pitch = m.tier === 'plus' ? ' Professional removes the daily limit on every Terminal lab.' : ' Professional opens every Terminal lab without a daily allowance.';
+    bar.append(el('b', '', m.left ? `One ${what} left today.` : `That was today's last ${what}.`), el('span', '', pitch + reset));
     const go = btn('View Professional', 'fx-plan-nudge-go', () => P.paywall({cat, feature, reason: 'upsell'}));
     const x = btn('×', 'fx-plan-nudge-x', () => bar.remove()); x.setAttribute('aria-label', 'Dismiss');
     bar.append(go, x); host.prepend(bar);
@@ -66,8 +73,10 @@
       const m = P.meter('analysis');
       b.replaceChildren(el('b', '', P.name.toUpperCase()), el('span', '', Number.isFinite(m.limit) ? ` ${m.left}/${m.limit}` : ' ∞'));
       b.classList.toggle('low', Number.isFinite(m.limit) && m.left <= 1);
-      b.setAttribute('aria-label', P.owner ? P.label : `${P.name} plan. ${Number.isFinite(m.limit) ? m.left + ' of ' + m.limit + ' advanced analyses left today' : 'Unlimited analyses'}. Open plans.`);
-      b.title = P.owner ? P.label : 'Your FYNX plan and today\'s allowance'; b.classList.toggle('owner', !!P.owner);
+      // When the allowance is spent, say when it comes back (server day for members, local midnight for guests).
+      const reset = Number.isFinite(m.limit) && m.left === 0 && typeof P.resetText === 'function' ? ' ' + P.resetText() : '';
+      b.setAttribute('aria-label', P.owner ? P.label : `${P.name} plan. ${Number.isFinite(m.limit) ? m.left + ' of ' + m.limit + ' advanced analyses left today.' + reset : 'Unlimited analyses.'} Open plans.`);
+      b.title = P.owner ? P.label : 'Your FYNX plan and today\'s allowance' + (reset ? '.' + reset : ''); b.classList.toggle('owner', !!P.owner);
     };
     paint(); P.onChange(paint); P.ready().then(paint);
     header.insertBefore(b, document.getElementById('fx-build'));
