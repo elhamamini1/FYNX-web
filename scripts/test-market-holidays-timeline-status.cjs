@@ -19,3 +19,24 @@ for(const empty of [false,true]) test(empty?'empty filtered month does not imply
   }
  }finally{d.window.close();}
 });
+
+test('holiday toolbar exposes named filter, export and view groups',()=>{
+ const d=new JSDOM(html);
+ try {
+  const doc=d.window.document;
+  for (const [id,label,controls] of [
+   ['holidayFilterLabel','Market filters',['impactBtn','upcomingHolidayBtn','clearHolidayFilters']],
+   ['holidayExportLabel','Export filtered events',['downloadHolidays','downloadHolidaysCsv']],
+   ['holidayViewLabel','View',['viewList','viewTimeline','viewHeatmap']]
+  ]) {
+   const group=doc.querySelector('[role="group"][aria-labelledby="'+id+'"]');
+   a.ok(group,label+' group exists');
+   const title=doc.getElementById(id);
+   a.equal(title.tagName,'SPAN');
+   a.equal(title.textContent,label);
+   a.deepEqual([...group.querySelectorAll('button')].map(button=>button.id),controls);
+  }
+  for (const id of ['regionSel','marketSel','holidayStatusSel','yearSel'])
+   a.equal(doc.querySelector('label[for="'+id+'"]').control,doc.getElementById(id));
+ } finally {d.window.close();}
+});
