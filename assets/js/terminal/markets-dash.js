@@ -671,7 +671,7 @@
   const QUAD = {Leading: '#2fb874', Weakening: '#ffb000', Lagging: '#e5484d', Improving: '#5b8def'};
   function advanced(sec, alive) {
     const P = window.FYNXPlan, body = el('div'); sec.append(body);
-    let level = pref('ia-level', 'industry'), sort = pref('ia-sort', 'score'), cache = {};
+    let level = pref('ia-level', 'industry'), sort = pref('ia-sort', 'score'), rotation = '', cache = {};
     const locked = (title, text) => { const c = el('div', 'ia-lock'); c.append(el('b', '', title), el('p', '', text));
       const row = el('div', 'ia-lock-row'); if (P) { row.append(btn('See FYNX Pro plans', 'fx-chip fx-chip-link', () => P.paywall({cat: 'analysis', reason: 'upsell', feature: 'Advanced industry analytics', title: 'Advanced industry analytics are part of FYNX Pro.', lead: 'Rotation quadrants, relative strength against the S&P 500, breadth, distance from highs and dispersion for every GICS sub-industry and sector. The industry table above stays free.'}))); }
       c.append(row); return c; };
@@ -711,18 +711,45 @@
         const tt = svg('title'); tt.textContent = `${g.name} · ${g.quadrant}\nRS 3M ${pct(g.rs3m)} · momentum ${signed(g.momentum, 1)} · score ${g.score ?? '—'}`; dot.append(tt); c.append(dot);
         if (label) { const right = x(g.rs3m) > W * 0.78, t = svg('text', {x: x(g.rs3m) + (right ? -8 : 8), y: y(g.momentum) + 3, class: 'a', fill: '#cfd6d2', 'text-anchor': right ? 'end' : 'start'}); t.textContent = SHORT_SECTOR[g.name] || g.name; c.append(t); } }
       body.append(c);
+      // The filter changes the ranked rows only; the map and counts still show all groups.
+      const filter = el('select');
+      filter.setAttribute('aria-label', 'Filter ranked table by rotation');
+      filter.style.cssText = 'min-height:44px;max-width:100%';
+      const filterLabel = el('label', '', 'Rotation in ranked table ');
+      for (const value of ['', 'Leading', 'Improving', 'Weakening', 'Lagging']) {
+        const option = el('option', '', value || 'All groups'); option.value = value; filter.append(option);
+      }
+      filter.value = rotation; filterLabel.append(filter);
+      const filteredStatus = el('p', 'pg-note');
+      filteredStatus.setAttribute('role', 'status');
+      body.append(filterLabel, filteredStatus);
       // Ranked table.
       const cols = [['rank', '#'], ['name', level === 'sector' ? 'SECTOR' : 'SUB-INDUSTRY'], ['score', 'SCORE'], ['quadrant', 'ROTATION'], ['rs1m', 'RS 1M'], ['rs3m', 'RS 3M'], ['rs6m', 'RS 6M'], ['momentum', 'MOMENTUM'], ['aboveMa', '> 10W AVG'], ['nearHigh', 'NEAR 52W HIGH'], ['dispersion', 'DISPERSION'], ['leaders', 'LEADERS 3M']];
       const sortable = new Set(['score', 'rs1m', 'rs3m', 'rs6m', 'momentum', 'aboveMa', 'nearHigh', 'dispersion']);
-      const list = [...d.groups].sort((a, b) => (b[sort] ?? -Infinity) - (a[sort] ?? -Infinity)), t = el('table', 'fx-table pg-table ia-table'), h = el('tr');
+      const list = [...d.groups].sort((a, b) => (b[sort] ?? -Infinity) - (a[sort] ?? -Infinity)), t = el('table', 'fx-table pg-table ia-table'), h = el('tr'), tableBody = el('tbody');
       for (const [k, l] of cols) { const th = el('th'); if (sortable.has(k)) th.append(btn(l + (sort === k ? ' ↓' : ''), 'sc-sort', () => { sort = k; setPref('ia-sort', k); render(d); }, 'Sort by ' + l)); else th.textContent = l; h.append(th); }
-      t.append(h);
+      const tableHead = el('thead'); tableHead.append(h); t.append(tableHead, tableBody);
+      const filteredRows = [];
       list.forEach((g, i) => { const tr = el('tr'), q = el('td'), chip = el('span', 'ia-q', g.quadrant || '—'); if (g.quadrant) chip.style.cssText = `color:${QUAD[g.quadrant]};border-color:${QUAD[g.quadrant]}`; q.append(chip);
         const sc = el('td', 'fx-num ia-score'); if (finite(g.score)) { const bb = el('i'), f = el('b'); f.style.width = g.score + '%'; bb.append(f); sc.append(el('span', '', String(g.score)), bb); } else sc.textContent = '—';
         tr.append(el('td', 'fx-num fx-dim', String(i + 1)), el('th', '', g.name), sc, q, ...['rs1m', 'rs3m', 'rs6m'].map(k => el('td', 'fx-num ' + tone(g[k]), pct(g[k]))), el('td', 'fx-num ' + tone(g.momentum), finite(g.momentum) ? signed(g.momentum, 1) : '—'),
           el('td', 'fx-num', finite(g.aboveMa) ? Math.round(g.aboveMa) + '%' : '—'), el('td', 'fx-num', finite(g.nearHigh) ? Math.round(g.nearHigh) + '%' : '—'), el('td', 'fx-num fx-dim', finite(g.dispersion) ? g.dispersion.toFixed(1) : '—'), el('td', 'pg-name', g.leaders.map(x => `${x.sym} ${pct(x.r3m, 0)}`).join(' · ')));
-        t.append(tr); });
-      const scr = el('div', 'pg-scroll'); scr.append(t); body.append(scr, el('p', 'pg-note', `${d.method} ${d.sources}. Computed ${new Date(d.generatedAt).toLocaleString()}.`));
+        filteredRows.push([tr, g.quadrant]); tableBody.append(tr); });
+      const scr = el('div', 'pg-scroll');
+      const drawFilter = () => {
+        let shown = 0;
+        for (const [row, quadrant] of filteredRows) {
+          row.hidden = !!rotation && quadrant !== rotation;
+          if (!row.hidden) shown++;
+        }
+        scr.hidden = !shown;
+        const scope = level === 'sector' ? 'sectors' : 'sub-industries';
+        filteredStatus.textContent = `Showing ${shown} of ${list.length} ranked ${scope}.` +
+          (rotation && shown ? ' Row numbers keep their rank in the unfiltered table.' : '') +
+          (!shown ? ' No groups match this selection.' : '');
+      };
+      filter.addEventListener('change', () => { rotation = filter.value; drawFilter(); });
+      scr.append(t); drawFilter(); body.append(scr, el('p', 'pg-note', `${d.method} ${d.sources}. Computed ${new Date(d.generatedAt).toLocaleString()}.`));
     }
     load();
   }

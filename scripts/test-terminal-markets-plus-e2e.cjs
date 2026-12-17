@@ -718,10 +718,25 @@ test('Pro member: advanced industry analytics with rotation map and ranked table
   const {ctx, page, errors} = await boot({plan: {tier: 'plus', industries: industriesFixture()}});
   await command(page, 'INDUSTRIES');
   await page.waitForSelector('.ia-table');
-  assert.equal(await page.$$eval('.ia-table tr', r => r.length - 1), 5);
+  const rows = () => page.$$eval('.ia-table tbody tr:not([hidden])', list => list.map(tr =>
+    [tr.cells[0].textContent, tr.cells[1].textContent, tr.cells[3].textContent]));
+  const allRows = await rows();
+  assert.equal(allRows.length, 5);
+  assert.deepEqual(allRows[0].slice(0, 2), ['1', 'Semiconductors']);
   assert.equal(await page.$$eval('.ia-map circle', c => c.length), 5);
   assert.match(await page.textContent('.ia-sum'), /LEADING.*IMPROVING.*WEAKENING.*LAGGING/);
-  assert.equal(await page.$eval('.ia-table tr:nth-child(2) th', t => t.textContent), 'Semiconductors');
+  const rotation = page.getByRole('combobox', {name: 'Filter ranked table by rotation'});
+  const firstGroup = allRows[0][2], matching = allRows.filter(row => row[2] === firstGroup);
+  assert.ok(matching.length > 0 && matching.length < allRows.length);
+  const charges = await usageCharges(page);
+  await rotation.focus();
+  await rotation.selectOption(firstGroup);
+  assert.deepEqual(await rows(), matching, 'filter retains the unfiltered rank numbers');
+  assert.equal(await rotation.evaluate(control => control === document.activeElement), true);
+  assert.equal(await page.$$eval('.ia-map circle', c => c.length), 5, 'rotation map stays unfiltered');
+  await rotation.selectOption('');
+  assert.deepEqual(await rows(), allRows);
+  assert.deepEqual(await usageCharges(page), charges);
   await page.locator('.ia-sec').scrollIntoViewIfNeeded(); await shot(page, 'industries-pro.png');
   assert.deepEqual(errors, []);
   await ctx.close();
