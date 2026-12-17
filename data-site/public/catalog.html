@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dataset catalog — FYNX Data</title>
+<meta name="description" content="Every dataset in FYNX Data, where it comes from and how you can access it.">
+<link rel="canonical" href="https://data.fynxfinanceworld.com/catalog">
+<meta name="theme-color" content="#0b0c0c">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/site.js" defer></script>
+</head>
+<body data-page="catalog">
+<!-- header:start -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/" aria-label="FYNX Data home"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="10" fill="currentColor"/><g transform="translate(7 4)" fill="none" stroke="var(--bg)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 32C3 18 11 3 17 3c9 0 8 15-1 24L7 34M14 5c-3 10 0 20 12 28"/></g></svg>FYNX <span>Data</span></a>
+  <nav class="nav" aria-label="FYNX Data"><a href="/">Overview</a><a href="/catalog" aria-current="page">Catalog</a><a href="/sources">Sources</a><a href="/status">Status</a><a href="/docs">Docs</a></nav>
+  <a class="btn primary" href="https://www.fynxfinanceworld.com/api/access">Get an API key</a>
+</div></header>
+<!-- header:end -->
+<main id="main">
+  <div class="wrap page-head">
+    <p class="eyebrow">Catalog</p>
+    <h1>Datasets</h1>
+    <p class="lead">Every dataset FYNX Data manages, where it comes from, and whether you can use it through the API today.</p>
+  </div>
+  <section class="wrap">
+    <div class="toolbar">
+      
+      <input id="q" type="search" placeholder="Search datasets or sources" aria-label="Search datasets or sources" autocomplete="off">
+      <select id="status" aria-label="Filter by availability">
+        <option value="all">All availability</option>
+        <option value="available">Available via API</option>
+        <option value="internal">Inside FYNX products</option>
+        <option value="planned">Planned</option>
+      </select>
+    </div>
+    <div class="chips" id="cats" role="group" aria-label="Filter by category" style="margin-bottom:16px"></div>
+    <p class="muted" id="count" aria-live="polite" style="font-size:14px;margin:0 0 10px"></p>
+    <div class="list" id="list"></div>
+  </section>
+</main>
+<!-- footer:start -->
+<footer><div class="wrap">
+  <div>© FYNX. Data is provided for information only and is not investment advice.</div>
+  <nav aria-label="FYNX"><a href="https://www.fynxfinanceworld.com/">FYNX Finance World</a><a href="https://www.fynxfinanceworld.com/api/">Developer API</a><a href="https://www.fynxfinanceworld.com/terminal">Terminal</a><a href="https://www.fynxfinanceworld.com/data-sources">Data sources</a><a href="https://www.fynxfinanceworld.com/terms">Terms</a><a href="https://www.fynxfinanceworld.com/privacy">Privacy</a></nav>
+</div></footer>
+<!-- footer:end -->
+</body>
+</html>
