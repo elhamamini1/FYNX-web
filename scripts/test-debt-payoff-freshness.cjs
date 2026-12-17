@@ -521,3 +521,19 @@ for (const [loan,payment,rate] of [['9e307','4.6e307','600'], ['1e308','1.7e308'
     assert.equal(el('scheduleExportBtn').disabled,false);
   });
 }
+
+for (const [payment,target,months,surface,expected] of [
+  ['1e308','12','1 month','targetList',/12 months.*your target.*estimate unavailable/],
+  ['1.7e308','','1 month','fasterList',/extra-payment totals.*outside/],
+  ['1e306','1','100 months','summaryText',/target is outside.*supported cent range/]
+]) test('comparison overflow does not discard the valid base schedule: ' + surface, () => {
+  const {el,fire}=boot();
+  for(const [id,v] of Object.entries({loanAmount:'1e308',interestRate:'0',monthlyPayment:payment,targetMonths:target})) el(id).value=v;
+  fire('calculateBtn','click');
+  assert.equal(el('resultStatus').textContent,'Payoff calculation completed.');
+  assert.equal(el('monthsValue').textContent,months);
+  assert.equal(el('scheduleExportBtn').disabled,false);
+  for(const id of ['targetList','fasterList','summaryText']) assert.doesNotMatch(el(id).innerHTML+el(id).textContent,/∞|NaN/);
+  assert.match(el(surface).innerHTML+el(surface).textContent,expected);
+  if(target==='12') assert.match(el('summaryText').textContent,/is on track/);
+});
