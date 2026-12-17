@@ -8,6 +8,7 @@ on:
       - 'learn/lessons/bonds/bond-prices-and-yields-explained.html'
       - 'home.html'
       - 'scripts/test-learn-concept-comparisons.cjs'
+      - 'scripts/test-public-learn-receivables.cjs'
       - '.github/workflows/learn-concept-comparisons.yml'
 permissions:
   contents: read
@@ -21,4 +22,4 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: node --test scripts/test-learn-concept-comparisons.cjs
+      - run: node --test scripts/test-learn-concept-comparisons.cjs scripts/test-public-learn-receivables.cjs
