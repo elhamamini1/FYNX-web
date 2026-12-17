@@ -653,12 +653,13 @@
     <!-- Timeline -->
     <div class="section hidden" id="secTimeline">
       <div class="timelineHead">
-        <div class="timelineTitle" id="timelineTitle" role="status">—</div>
+        <div class="timelineTitle" id="timelineTitle">—</div>
         <div style="display:flex;gap:.5rem">
           <button class="iconBtn" id="prevMonth" type="button" title="Previous month" aria-label="Previous month" aria-controls="timelineGrid"><i aria-hidden="true" class="fa-solid fa-chevron-left"></i></button>
           <button class="iconBtn" id="nextMonth" type="button" title="Next month" aria-label="Next month" aria-controls="timelineGrid"><i aria-hidden="true" class="fa-solid fa-chevron-right"></i></button>
         </div>
       </div>
+      <p id="timelineStatus" role="status" aria-atomic="true"></p>
       <div class="grid7" id="timelineGrid"></div>
       <div style="margin-top:.8rem;opacity:.60;font-size:.8rem">
         Tip: Use filters to isolate “Stocks” vs “Forex” warnings. Timeline shows only the filtered set.
@@ -1066,6 +1067,7 @@
 
     const timelineTitle = document.getElementById("timelineTitle");
     const timelineGrid = document.getElementById("timelineGrid");
+    const timelineStatus = document.getElementById("timelineStatus");
     const prevMonth = document.getElementById("prevMonth");
     const nextMonth = document.getElementById("nextMonth");
 
@@ -1250,12 +1252,18 @@
 
       const daysInMonth = new Date(state.year, state.month + 1, 0).getDate();
       const eventsByDay = new Map();
+      let eventCount = 0;
       for (const event of items) {
         if (event.date.getMonth() !== state.month) continue;
         const day = event.date.getDate();
         if (!eventsByDay.has(day)) eventsByDay.set(day, []);
         eventsByDay.get(day).push(event);
+        eventCount++;
       }
+      const summary = eventCount
+        ? `${eventCount} matching event${eventCount === 1 ? "" : "s"} in ${label}.`
+        : `No published events match your filters in ${label}. This does not mean markets are open.`;
+      if (timelineStatus.textContent !== summary) timelineStatus.textContent = summary;
 
       timelineGrid.innerHTML = "";
       for (let d=1; d<=daysInMonth; d++) {
