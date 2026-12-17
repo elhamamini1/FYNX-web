@@ -215,5 +215,14 @@ ok(E.filterReleaseHistory(recentFixtures,'all','all','all').length === recentFix
 ok(E.filterReleaseHistory(recentFixtures.slice(0,2),'all','all','all','latest4').length === 2, 'short histories retain every valid filing date');
 ok(E.filterReleaseHistory([],'all','all','all','latest4').length === 0, 'empty history remains empty');
 
+const rankedReleases = Object.freeze([
+  {id:'old-high',react:.03},{id:'old-missing',react:NaN},{id:'low',react:-.04},
+  {id:'zero',react:0},{id:'new-high',react:.03},{id:'new-missing',react:null}
+].map(Object.freeze));
+const rankedIds = key => E.orderReleaseHistory(rankedReleases,key).map(x=>x.id).join(',');
+ok(rankedIds('recent') === 'new-missing,new-high,zero,low,old-missing,old-high','preserve newest-first release history');
+ok(rankedIds('highest') === 'new-high,old-high,zero,low,new-missing,old-missing','rank signed reactions highest first with newest ties and missing last');
+ok(rankedIds('lowest') === 'low,zero,new-high,old-high,new-missing,old-missing','rank signed reactions lowest first with newest ties and missing last');
+ok(rankedIds('invalid') === rankedIds('recent'),'invalid order keeps the default');
 console.log(fail ? `${fail} earnings check(s) failed` : 'Earnings event study: sessions, abnormal returns, surprises, next date and implied move checks passed');
 process.exit(fail ? 1 : 0);
