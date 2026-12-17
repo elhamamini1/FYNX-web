@@ -1159,7 +1159,7 @@
         say('Your current changes are not saved yet (' + (Core.validateProject(draft).errors[0] || 'sign in to save') + '). Fix or save them first; nothing was discarded.', 'error');
         return false;
       }
-      async function openProject(id) {
+      async function openProject(id, trigger) {
         if (dirty && !(await settleDirty())) return;
         const project = byId(id);
         if (!project) return;
@@ -1171,7 +1171,10 @@
         writeDevice(state.uid);
         consoleText = project.stored === 'device' ? 'Opened the copy stored on this browser.' : 'Opened version ' + project.version + '.';
         consoleLevel = '';
+        // Opening a project replaces its button; restore focus only if it still had focus.
+        const restoreFocus = trigger && document.activeElement === trigger;
         paint();
+        if (restoreFocus) root.querySelector('.fxb-proj.on button.fxb-proj-open')?.focus({preventScroll: true});
       }
       function relTime(ms) {
         if (!ms) return 'unknown';
@@ -1202,7 +1205,7 @@
         rows.slice(0, Core.LIMITS.projects).forEach(item => {
           const isInstalled = state.installs.some(widget => widget.projectId === item.id);
           const row = el('div', 'fxb-proj' + (item.id === draft.id ? ' on' : ''));
-          const open = buttonEl(item.name, 'fxb-proj-open', () => openProject(item.id));
+          const open = buttonEl(item.name, 'fxb-proj-open', event => openProject(item.id, event.currentTarget));
           const meta = el('small', '', 'v' + item.version + ' · ' + (item.stored === 'device' ? 'this browser' : 'account') + ' · ' + relTime(item.updatedAt));
           open.append(meta);
           if (isInstalled) open.append(el('span', 'fxb-badge', 'ON TERMINAL'));
