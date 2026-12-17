@@ -24,6 +24,31 @@
  const yearDownload=compareYears?document.getElementById('macroCompareDownload'):null;
  const yearDownloadStatus=yearDownload?document.getElementById('macroCompareDownloadStatus'):null;
  let comparable=[],yearLost=false,exportYear=null;
+ const rateDownload=kind==='rates'?document.getElementById('policyRatesDownload'):null;
+ const rateDownloadStatus=rateDownload?document.getElementById('policyRatesDownloadStatus'):null;
+ let exportRates=null;
+ function validRateDate(value){
+  return typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value))&&
+   new Date(value).toISOString().slice(0,10)===value;
+ }
+ function downloadRateComparison(){
+  if(!exportRates||rateDownload.disabled)return;
+  const {base,quote,a,b,gap,retrieved,stale}=exportRates;
+  const header='base_currency,base_policy_rate_percent,base_observation_date,quote_currency,quote_policy_rate_percent,quote_observation_date,base_minus_quote_percentage_points,retrieved_at_utc,refresh_status,source_url';
+  const row=[base,a.value,a.observationDate,quote,b.value,b.observationDate,gap.toFixed(3),retrieved,
+   stale?'Previously retrieved (refresh unavailable)':'Latest retrieved','https://data.bis.org/topics/CBPOL'];
+  let url,anchor;
+  try{
+   url=URL.createObjectURL(new Blob([header+'\r\n'+row.join(',')+'\r\n'],{type:'text/csv;charset=utf-8'}));
+   anchor=el('a');anchor.href=url;anchor.download='fynx-policy-rates-'+base+'-'+quote+'.csv';
+   document.body.append(anchor);anchor.click();
+   if(rateDownloadStatus)rateDownloadStatus.textContent='Policy-rate CSV requested.';
+  }catch{
+   if(rateDownloadStatus)rateDownloadStatus.textContent='The browser could not start the CSV download.';
+  }finally{
+   anchor?.remove();if(url)setTimeout(()=>URL.revokeObjectURL(url),15000);
+  }
+ }
  const option=(value,name)=>{const node=el('option',name);node.value=value;return node;};
  // Both public indicator views must choose the same latest observation.
  function latestIndicator(country,code){
@@ -136,6 +161,13 @@
   const stale=refreshFailed||dataset?.cacheStatus==='stale';
   document.getElementById('rateDifference').textContent=valid?`${(a.value-b.value).toFixed(3)} percentage points`:'Comparison unavailable';
   document.getElementById('differenceDates').textContent=valid?`${base.currency}: ${a.observationDate} · ${quote.currency}: ${b.observationDate}. Reported policy instruments may differ.${stale?' Refresh unavailable; comparison uses previously retrieved observations.':''}`:'Both published numerical observations are required.';
+  if(rateDownload){
+   const fetched=typeof dataset?.fetchedAt==='string'?Date.parse(dataset.fetchedAt):NaN;
+   exportRates=valid&&validRateDate(a.observationDate)&&validRateDate(b.observationDate)&&Number.isFinite(fetched)
+    ?{base:base.currency,quote:quote.currency,a,b,gap:a.value-b.value,retrieved:new Date(fetched).toISOString(),stale}:null;
+   rateDownload.disabled=!exportRates;
+   if(rateDownloadStatus)rateDownloadStatus.textContent=valid&&!exportRates?'Observation and retrieval dates are required for the CSV.':'';
+  }
   // Carry estimate widget (assets/js/rate-carry.js) listens for this.
   document.dispatchEvent(new CustomEvent('fynx:rate-difference',{detail:{base:base.currency,quote:quote.currency,baseRate:valid?a.value:undefined,quoteRate:valid?b.value:undefined}}));
  }
@@ -167,6 +199,7 @@
   ['baseCurrency','quoteCurrency'].forEach((id,index)=>{const select=document.getElementById(id);economies.forEach(e=>{const option=el('option',e.currency);option.value=e.currency;select.append(option);});select.selectedIndex=index;select.addEventListener('change',difference);});
   const sources=document.getElementById('meetingSources');economies.forEach(e=>{const card=el('article',undefined,'macro-card');card.append(el('span',e.currency,'macro-eyebrow'),el('h2',e.bank),link('Official schedule and decisions ↗︎',e.calendar));sources.append(card);});
  }
+ rateDownload?.addEventListener('click',downloadRateComparison);
  if(compareYears){
   yearMetric.replaceChildren(...metrics.map(([code,name])=>option(code,name)));
   yearMetric.addEventListener('change',()=>{yearLost=false;updateComparisonYears(false);});
