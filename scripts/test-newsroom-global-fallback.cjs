@@ -51,6 +51,7 @@ function setup(loader, coverage) {
 }
 function completed(app, state) {
   assert.equal(app.button.disabled, false, 'Refresh is usable after a failure');
+  assert.notEqual(app.button.getAttribute('aria-disabled'), 'true', 'Refresh is no longer busy');
   assert.equal(app.feed.getAttribute('aria-busy'), 'false', 'screen reader loading state is cleared');
   assert.equal(app.doc.querySelector('[data-newsroom-page]').dataset.feedState, state);
 }
@@ -421,4 +422,64 @@ test('research references match the headline without replacing the internal read
       assert.equal(app.lead.querySelector('.newsroom-story-access a')?.getAttribute('href')||null,href);
     } finally {app.close();}
   }
+});
+
+test('manual newsroom refresh preserves its focused button and ignores repeated activation while pending', async () => {
+  for (const outcome of ['success','failure']) {
+    let calls = 0, finish, fail;
+    const app = setup(() => ++calls === 1
+      ? Promise.resolve(fresh([focusStory('Initial report', 1)]))
+      : new Promise((resolve, reject) => { finish = resolve; fail = reject; }));
+    try {
+      await settle();
+      app.button.focus();
+      app.button.click();
+      assert.equal(app.doc.activeElement, app.button);
+      assert.equal(app.button.disabled, false);
+      assert.equal(app.button.getAttribute('aria-disabled'), 'true');
+      assert.equal(app.feed.getAttribute('aria-busy'), 'true');
+      app.button.click();
+      app.button.dispatchEvent(new app.dom.window.MouseEvent('click', { bubbles: true }));
+      assert.equal(calls, 2);
+      if (outcome === 'success') finish(fresh([focusStory('Updated report', 1)]));
+      else fail(Error('offline'));
+      await settle();
+      completed(app, outcome === 'success' ? 'fresh' : 'cached');
+      assert.equal(app.doc.activeElement, app.button);
+      app.button.click();
+      assert.equal(calls, 3, 'retry is usable after completion');
+      finish(fresh([focusStory('Retry report', 1)]));
+      await settle();
+      completed(app, 'fresh');
+    } finally { app.close(); }
+  }
+});
+
+test('background newsroom refresh preserves button focus and a superseded response cannot unlock the newer request', async () => {
+  let calls = 0;
+  const pending = [];
+  const app = setup(() => ++calls === 1
+    ? Promise.resolve(fresh([focusStory('Initial report', 1)]))
+    : new Promise(resolve => pending.push(resolve)));
+  try {
+    await settle();
+    app.button.focus();
+    app.advanceRefresh();
+    assert.equal(app.doc.activeElement, app.button);
+    assert.equal(app.button.getAttribute('aria-disabled'), 'true');
+    app.dom.window.dispatchEvent(new app.dom.window.Event('fynx:news-updated'));
+    assert.equal(calls, 3);
+    pending[0](fresh([focusStory('Superseded report', 1)]));
+    await settle();
+    assert.equal(app.button.getAttribute('aria-disabled'), 'true');
+    assert.equal(app.feed.getAttribute('aria-busy'), 'true');
+    const outside = app.doc.createElement('button');
+    app.doc.body.append(outside);
+    outside.focus();
+    pending[1](fresh([focusStory('Latest report', 1)]));
+    await settle();
+    completed(app, 'fresh');
+    assert.equal(app.doc.activeElement, outside);
+    assert.match(app.lead.textContent, /Latest report/);
+  } finally { app.close(); }
 });
