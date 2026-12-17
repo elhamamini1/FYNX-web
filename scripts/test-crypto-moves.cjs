@@ -329,3 +329,34 @@ test('zero and sub-cent results are labeled as break-even at cent precision',()=
     assert.deepEqual(rows.find(r=>r[0]==='Your exit').slice(2),['$0.00','0.00%']);
   }
 });
+
+test('after-fee reward target uses the loss at the stop, not profit at the selected exit', () => {
+  const {rows} = plan({...btc, entryPrice:'100', exitPrice:'110', feePercent:'1', stopPrice:'95', rewardRiskGoal:'2'});
+  assert.match(rows['Exit price for 2 : 1'], /^\$116\.06/);
+  assert.match(rows['Exit price for 2 : 1'], /\$139\.00 net profit/);
+  assert.match(rows['Reward to risk'], /^1\.14 : 1/);
+});
+
+test('short reward target calculates after fees and rejects impossible goals', () => {
+  const short = {...btc, entryPrice:'100', exitPrice:'90', feePercent:'1', stopPrice:'105', tradeType:'short'};
+  assert.match(plan({...short, rewardRiskGoal:'2'}).rows['Exit price for 2 : 1'], /^\$84\.06.*\$141\.00 net profit/);
+  const result = plan({...short, rewardRiskGoal:'100'});
+  assert.ok(!result.rows['Exit price for 100 : 1']);
+  assert.match(result.notes.join(' '), /cannot reach this reward-to-risk goal at a positive exit price/i);
+});
+
+test('invalid or incomplete reward target leaves existing results intact', () => {
+  const noStop = plan({...btc, rewardRiskGoal:'2'});
+  assert.match(noStop.notes.join(' '), /enter a valid stop price/i);
+  const wrongStop = plan({...btc, stopPrice:'70000', rewardRiskGoal:'2'});
+  assert.match(wrongStop.notes.join(' '), /valid stop price/i);
+  const zero = plan({...btc, stopPrice:'62000', targetProfit:'150', rewardRiskGoal:'0'});
+  assert.match(zero.notes.join(' '), /reward-to-risk goal must be a number above 0/i);
+  assert.match(zero.rows['Exit price for +$150.00'], /\$74,889\.89/);
+});
+
+test('reward goal fails closed for near-break-even rounding and overflow', () => {
+  const scenario = {...btc, stopPrice:'62000'};
+  assert.match(plan({...scenario, rewardRiskGoal:'1e-15'}).notes.join(' '), /too close to break-even/i);
+  assert.match(plan({...scenario, rewardRiskGoal:'1e308'}).notes.join(' '), /exceeds the supported calculation range/i);
+});
