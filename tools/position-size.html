@@ -914,6 +914,7 @@
       setMessage("");
       const pair = els.pair.value;
       const request = ++priceRequest;
+      const previousPrice = currentPrice;
       referenceDate = "";
       currentPrice = 0;
       els.priceValue.textContent = "—";
@@ -937,12 +938,14 @@
           if (request === priceRequest && pair === els.pair.value && !manualMode) referenceDate = date;
         });
         if (request !== priceRequest || manualMode || pair !== els.pair.value) return;
+        if (price !== previousPrice) clearResults();
         currentPrice = price;
         els.priceValue.textContent = displayedPrice(pair, currentPrice);
         els.priceStatus.textContent = "Daily reference · " + referenceDate;
         els.priceStatus.title = "Frankfurter / ECB observation: " + referenceDate;
       } catch (e){
         if (request !== priceRequest || pair !== els.pair.value || manualMode) return;
+        clearResults();
         manualMode = true;
         stopAutoUpdates();
         els.manualPriceRow.style.display = "grid";
@@ -1294,6 +1297,7 @@
       });
 
       document.getElementById("manualModeBtn").addEventListener("click", () => {
+        clearResults();
         manualMode = true; stopAutoUpdates();
         ++priceRequest; referenceDate = ""; currentPrice = readNumber(els.manualPrice.value);
         els.priceValue.textContent = displayedPrice(els.pair.value, currentPrice);
@@ -1302,7 +1306,7 @@
         els.priceStatus.textContent = "Manual";
         setMessage("Use your broker’s current price. Cross pairs also require a quote-to-USD rate.");
       });
-      els.refreshBtn.addEventListener("click", () => { manualMode = false; refreshPrice(); });
+      els.refreshBtn.addEventListener("click", () => { clearResults(); manualMode = false; refreshPrice(); });
       els.calcBtn.addEventListener("click", calculate);
 
       els.savePresetBtn.addEventListener("click", savePreset);
