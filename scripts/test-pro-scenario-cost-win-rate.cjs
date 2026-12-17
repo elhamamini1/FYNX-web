@@ -41,3 +41,16 @@ for(const [locale,example,valid,invalid] of [
   a.equal(parse('123456789'+decimal+'012345'),123456789.012345);
  });
 }
+
+test('long localized paste is validated in full instead of truncated by the control',()=>{
+ const field=src.slice(src.indexOf('function renderScenarioCost('),src.indexOf('function renderRiskIncrement('));
+ a.doesNotMatch(field,/\.maxLength\s*=|setAttribute\(['"]maxlength/i);
+ const formatter=new Intl.NumberFormat('en-US-u-nu-mathbold',{useGrouping:false,minimumFractionDigits:6});
+ const parser=vm.runInNewContext(src.slice(end,src.indexOf('function renderScenarioCost('))+'\nscenarioCostNumberFormat');
+ const {parse}=parser(formatter),limit='𝟏𝟐𝟑𝟒𝟓𝟔𝟕𝟖𝟗.𝟎𝟏𝟐𝟑𝟒𝟓';
+ a.equal(limit.length,31);
+ a.equal(parse(limit),123456789.012345);
+ a.equal(parse(limit+'𝟔'),null);
+ a.equal(parse('𝟏'+limit),null);
+ a.equal(parse('0'.repeat(20000)),null);
+});

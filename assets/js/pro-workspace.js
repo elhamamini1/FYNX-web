@@ -623,7 +623,9 @@ function scenarioCostNumberFormat(formatter=new Intl.NumberFormat()){
   .find(part=>part.type==='integer')?.value||String(digit));
  const ascii=new Map(digits.map((digit,index)=>[digit,String(index)]));
  const example=digits[0]+decimal+digits[0]+digits[5];
+ const maxInputUnits=15*Math.max(1,...digits.map(digit=>digit.length))+decimal.length;
  const parse=raw=>{
+  if(raw.length>maxInputUnits)return null;
   const normalized=Array.from(raw,char=>char===decimal?'.':char==='.'?'!':ascii.get(char)??char).join('');
   return /^(?:[0-9]{1,9}(?:\.[0-9]{0,6})?|\.[0-9]{1,6})$/.test(normalized)?Number(normalized):null;
  };
@@ -638,7 +640,8 @@ function renderScenarioCost(area,rows,historical,{uid,epoch,revision}){
  panel.append(node('summary','Preview trading costs'),help);
  const label=node('label','Round-trip cost per position unit','saved-tool-filter'),input=node('input');
  const feedback=node('p');feedback.id='scenario-cost-status';feedback.setAttribute('aria-live','polite');
- input.type='text';input.inputMode='decimal';input.autocomplete='off';input.maxLength=17;
+ // Native maxlength can silently truncate pasted digits that use two UTF-16 units.
+ input.type='text';input.inputMode='decimal';input.autocomplete='off';
  input.setAttribute('aria-describedby',help.id+' '+feedback.id);label.append(input);
  const results=node('div');panel.append(label,feedback,results);
  input.oninput=()=>{
