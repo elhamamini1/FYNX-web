@@ -664,9 +664,10 @@
       const feeHtml = cryptoFeeComparison({ entryValue, exitValue, grossPnL, totalFees, netPnL, feeRate });
       const planHtml = cryptoPlanCheck({ capital, entryPrice, feeRate, tradeType, netPnL, price });
 
-      const pnlClass = netPnL >= 0 ? "profit" : "loss";
-      const pnlLabel = netPnL >= 0 ? "Net Profit" : "Net Loss";
       const pnlAmount = money(Math.abs(netPnL));
+      const atCentBreakEven = pnlAmount === money(0);
+      const pnlClass = atCentBreakEven ? "" : netPnL > 0 ? "profit" : "loss";
+      const pnlLabel = atCentBreakEven ? "Break-even at cent precision" : netPnL > 0 ? "Net Profit" : "Net Loss";
 
       resultArea.className = "result-box";
       resultArea.innerHTML = `
@@ -702,7 +703,9 @@
             <div class="stat-value">${money(exitValue)}</div>
           </div>
         </div>
-        ${netPnL < 0 && Math.abs(netPnL) > capital ? `<div class="result-line"><strong>Note:</strong> this short loses more than the ${money(capital)} you put in. On a short, losses keep growing as the price rises.</div>` : ""}
+        ${netPnL < 0 && Math.abs(netPnL) > capital ? `<div class="result-line"><strong>Note:</strong> ${tradeType === "short"
+          ? `this short loses more than the ${money(capital)} you put in. On a short, losses keep growing as the price rises.`
+          : `this long loses more than the ${money(capital)} entered for the trade because fees are on top of that amount.`}</div>` : ""}
         ${feeHtml}
         ${planHtml}
         <div class="move-wrap">

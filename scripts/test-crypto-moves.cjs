@@ -313,3 +313,19 @@ test('calculation status reports the current result and feedback without turning
     dom.window.close();
   }
 });
+
+test('long unusually high-fee downside uses the long warning, not the short warning',()=>{
+  const { text,rows } = run({capital:'100',entryPrice:'100',exitPrice:'10',feePercent:'50',tradeType:'long'});
+  assert.match(text,/Net Loss: \$145\.00/);
+  assert.match(text,/this long loses more than the \$100\.00 entered for the trade because fees are on top/);
+  assert.doesNotMatch(text,/this short|On a short/);
+  assert.deepEqual(rows.find(r=>r[0]==='Your exit').slice(2),['−$145.00','−145.00%']);
+});
+
+test('zero and sub-cent results are labeled as break-even at cent precision',()=>{
+  for(const exitPrice of ['100','100.004','99.996']){
+    const {text,rows}=run({capital:'100',entryPrice:'100',exitPrice,feePercent:'0',tradeType:'long'});
+    assert.match(text,/Break-even at cent precision: \$0\.00/);
+    assert.deepEqual(rows.find(r=>r[0]==='Your exit').slice(2),['$0.00','0.00%']);
+  }
+});
