@@ -454,12 +454,13 @@
     w.append(head, hb, legendScale());
     requestAnimationFrame(() => heatmap(hb, {rows: d.h.days.map(x => DOWS[x]), cols: d.h.hours.map(h => String(h).padStart(2, '0')), cells: d.h.vol.map(r => r.map(c => c?.v)), now: nc.rc, small: true, aria: `${iSym} volatility by weekday and hour`, title: (v, r, c) => `${DOWS[d.h.days[r]]} ${String(d.h.hours[c]).padStart(2, '0')}:00 ${tzCity(d.tz)} · ${v.toFixed(2)}× average |return|`}));
   }
-  function weekdayHourRows(analysis, weekday) {
+  function weekdayHourRows(analysis, weekday, minSamples = 8) {
+    const minimum = Number.isInteger(minSamples) ? Math.max(8, minSamples) : 8;
     const row = analysis.days.indexOf(weekday);
     if (row < 0) return [];
     return analysis.hours.flatMap((hour, i) => {
       const c = analysis.vol[row]?.[i];
-      if (!c || c.n < 8) return [];
+      if (!c || c.n < minimum) return [];
       const volumeRatio = analysis.volu?.[row]?.[i]?.v;
       const move = analysis.avgA === 0 ? 0 : c.v * analysis.avgA;
       return [{hour, n: c.n, move, moveRatio: c.v, volumeRatio}];
@@ -509,7 +510,13 @@
     for (const [value, title] of orders) {
       const option = el('option', '', title); option.value = value; order.append(option);
     }
-    const controls = el('div', 'fx-ql-row'); controls.append(label, orderLabel);
+    const minimumLabel = el('label', '', 'Minimum samples ');
+    const minimum = el('select'); minimum.setAttribute('aria-label', 'Minimum hourly samples'); minimum.style.minHeight = '44px'; minimumLabel.append(minimum);
+    for (const n of [8, 20, 40]) {
+      const option = el('option', '', n + ' or more'); option.value = String(n); minimum.append(option);
+    }
+    minimum.value = '8';
+    const controls = el('div', 'fx-ql-row'); controls.append(label, orderLabel, minimumLabel);
     const status = note(''); status.setAttribute('role', 'status');
     const scroll = el('div'); scroll.style.overflowX = 'auto'; scroll.tabIndex = 0;
     scroll.setAttribute('role', 'region'); scroll.setAttribute('aria-label', 'Hourly seasonality table');
@@ -521,9 +528,10 @@
     thead.append(tr); table.append(thead, body); scroll.append(table);
     const ratio = v => finite(v) ? v.toFixed(2) + '×' : '—';
     const refresh = () => {
-      const day = Number(picker.value), rows = sortWeekdayHours(weekdayHourRows(H, day), order.value), outcomes = weekdayHourOutcomes(H, day);
+      const day = Number(picker.value), min = Number(minimum.value), rows = sortWeekdayHours(weekdayHourRows(H, day, min), order.value), outcomes = weekdayHourOutcomes(H, day);
       const ranges = weekdayHourMoveRanges(H, day);
-      status.textContent = rows.length ? `${DOWS[day]} · ${rows.length} hour slot${rows.length === 1 ? '' : 's'} · ${city} time` : `${DOWS[day]} · No hours have at least eight samples.`;
+      status.textContent = rows.length ? `${DOWS[day]} · ${rows.length} hour slot${rows.length === 1 ? '' : 's'} · ${city} time` : `${DOWS[day]} · No hours have at least ${min} samples.`;
+      if (rows.length && min > 8) status.textContent += ` · ${min}+ samples per hour`;
       if (rows.length && order.value !== 'hour') status.textContent += ' · ' + orders.find(([value]) => value === order.value)[1] + ' first';
       tr.children[0].removeAttribute('aria-sort'); tr.children[2].removeAttribute('aria-sort');
       if (order.value === 'hour') tr.children[0].setAttribute('aria-sort', 'ascending');
@@ -540,9 +548,9 @@
         body.append(row);
       }
     };
-    picker.addEventListener('change', refresh); order.addEventListener('change', refresh); refresh();
+    picker.addEventListener('change', refresh); order.addEventListener('change', refresh); minimum.addEventListener('change', refresh); refresh();
     return card('HOURLY SEASONALITY DETAILS', controls, status, scroll,
-      note('Moves are absolute hourly log returns, using the same observations as the heatmap. “Average” means all hourly samples for this market. The middle 50% spans the 25th to 75th percentiles of absolute moves for that weekday and hour. Direction counts use those same returns: flat means exactly unchanged. These are historical observations, not a forecast. Slots with fewer than eight samples are omitted; a dash means unavailable.'));
+      note('Moves are absolute hourly log returns, using the same observations as the heatmap. “Average” means all hourly samples for this market. The middle 50% spans the 25th to 75th percentiles of absolute moves for that weekday and hour. Direction counts use those same returns: flat means exactly unchanged. These are historical observations, not a forecast. The minimum sample filter only changes which rows appear here, not the heatmaps or calculations. A dash means unavailable.'));
   }
   async function renderIseasPage(host, arg) {
     if (arg && SYM_RE.test(String(arg).toUpperCase())) { iSym = String(arg).toUpperCase(); store.set('iseas-sym', iSym); }
