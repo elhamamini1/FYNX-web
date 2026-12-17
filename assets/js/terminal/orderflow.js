@@ -16,9 +16,9 @@
 
   /* --- state ------------------------------------------------------------------------------------------- */
   const OF = {pair: PAIRS.some(p => p[0] === store.get('oflow-pair')) ? store.get('oflow-pair') : 'BTC/USD', ws: null, status: 'idle', statusText: 'Not connected', bids: new Map(), asks: new Map(),
-    cols: [], trades: [], samples: {t: [], mid: [], obi: [], cvd: []}, tickRebase: true, cvd: 0, buyVol: 0, sellVol: 0, lastMsg: 0, retry: 0, timer: 0, sampler: 0, zoom: 1, wanted: false, since: 0};
-  const FIRST_BOOK_TIMEOUT_MS = 20000;
-  const resetData = () => { OF.tickRebase = true; OF.bids.clear(); OF.asks.clear(); OF.cols = []; OF.trades = []; OF.samples = {t: [], mid: [], obi: [], cvd: []}; OF.cvd = 0; OF.buyVol = 0; OF.sellVol = 0; OF.since = Date.now(); };
+    cols: [], trades: [], samples: {t: [], mid: [], obi: [], cvd: []}, tickRebase: true, cvd: 0, buyVol: 0, sellVol: 0, lastMsg: 0, lastBookAt: null, bookRevision: 0, retry: 0, timer: 0, sampler: 0, zoom: 1, wanted: false, since: 0};
+  const BOOK_TIMEOUT_MS = 20000;
+  const resetData = () => { OF.tickRebase = true; OF.lastBookAt = null; OF.bids.clear(); OF.asks.clear(); OF.cols = []; OF.trades = []; OF.samples = {t: [], mid: [], obi: [], cvd: []}; OF.cvd = 0; OF.buyVol = 0; OF.sellVol = 0; OF.since = Date.now(); };
   const bestBid = () => { let b = -Infinity; for (const p of OF.bids.keys()) if (p > b) b = p; return b; };
   const bestAsk = () => { let a = Infinity; for (const p of OF.asks.keys()) if (p < a) a = p; return a; };
   function sortedSide(map, desc) { return [...map.entries()].sort((a, b) => desc ? b[0] - a[0] : a[0] - b[0]); }
@@ -41,7 +41,7 @@
     OF.ws = ws;
     ws.onopen = () => {
       if (OF.ws !== ws) return;
-      resetData(); setStatus('connecting', `Waiting for Kraken order book · ${OF.pair}`);
+      resetData(); OF.lastMsg = Date.now(); setStatus('connecting', `Waiting for Kraken order book · ${OF.pair}`);
       ws.send(JSON.stringify({method: 'subscribe', params: {channel: 'book', symbol: [OF.pair], depth: DEPTH, snapshot: true}}));
       ws.send(JSON.stringify({method: 'subscribe', params: {channel: 'trade', symbol: [OF.pair], snapshot: false}}));
       startSampler();
@@ -83,47 +83,62 @@
     draw(true);
   }
   function handle(m) {
-    if (m.channel === 'book' && Array.isArray(m.data)) {
+    if (m?.channel === 'book' && Array.isArray(m.data)) {
+      if (m.type !== 'snapshot' && m.type !== 'update') return;
+      let observed = false;
       for (const d of m.data) {
-        if (d.symbol !== OF.pair) continue;
+        if (d?.symbol !== OF.pair) continue;
         if (m.type === 'snapshot') { OF.bids.clear(); OF.asks.clear(); }
-        for (const l of d.bids || []) { if (!finite(l.price)) continue; if (l.qty > 0) OF.bids.set(l.price, l.qty); else OF.bids.delete(l.price); }
-        for (const l of d.asks || []) { if (!finite(l.price)) continue; if (l.qty > 0) OF.asks.set(l.price, l.qty); else OF.asks.delete(l.price); }
+        for (const [levels, side] of [[d.bids, OF.bids], [d.asks, OF.asks]]) {
+          if (!Array.isArray(levels)) continue;
+          for (const l of levels) {
+            if (!finite(l?.price) || l.price <= 0 || !finite(l.qty) || l.qty < 0) continue;
+            observed = true;
+            if (l.qty > 0) side.set(l.price, l.qty); else side.delete(l.price);
+          }
+        }
         truncate();
       }
-    } else if (m.channel === 'trade' && Array.isArray(m.data)) {
+      if (observed && OF.bids.size && OF.asks.size && bestAsk() > bestBid()) {
+        OF.lastBookAt = Date.now();
+        OF.bookRevision++;
+      }
+    } else if (m?.channel === 'trade' && Array.isArray(m.data)) {
       for (const t of m.data) {
-        if (t.symbol !== OF.pair || !finite(t.price) || !finite(t.qty)) continue;
+        if (t?.symbol !== OF.pair || !finite(t.price) || t.price <= 0 || !finite(t.qty) || t.qty <= 0
+          || (t.side !== 'buy' && t.side !== 'sell')) continue;
         const at = Date.parse(t.timestamp) || Date.now(), buy = t.side === 'buy';
         OF.trades.push({t: at, p: t.price, q: t.qty, buy}); OF.cvd += buy ? t.qty : -t.qty; if (buy) OF.buyVol += t.qty; else OF.sellVol += t.qty;
       }
       const cut = Date.now() - COLS * SAMPLE_MS; while (OF.trades.length && OF.trades[0].t < cut) OF.trades.shift();
-    } else if (m.method === 'subscribe' && m.success === false) {
+    } else if (m?.method === 'subscribe' && m.success === false) {
       setStatus('error', 'Kraken refused the subscription: ' + (m.error || 'unknown error'));
     }
   }
   function startSampler() {
     stopSampler();
     const started = Date.now();
-    let receivedBook = false;
+    let seenRevision = OF.bookRevision;
     OF.sampler = setInterval(() => {
-      const bb = bestBid(), ba = bestAsk();
+      const now = Date.now(), bb = bestBid(), ba = bestAsk();
       const usable = OF.bids.size && OF.asks.size && ba > bb;
-      if (!receivedBook) {
-        if (!usable) {
-          if (Date.now() - started >= FIRST_BOOK_TIMEOUT_MS) {
-            setStatus('error', 'No usable order book for 20 s — reconnecting');
-            try { OF.ws?.close(); } catch (_) {}
-          }
-          return;
-        }
-        receivedBook = true;
-        OF.retry = 0;
-        setStatus('live', `Live · Kraken ${OF.pair}`);
+      // Transport activity is not market activity. Retry an absent first book
+      // or silent socket, but keep a responsive socket open during a quiet book.
+      if ((OF.lastBookAt === null && now - started >= BOOK_TIMEOUT_MS) || now - OF.lastMsg >= BOOK_TIMEOUT_MS) {
+        setStatus('error', 'Waiting for order-book data — reconnecting');
+        try { OF.ws?.close(); } catch (_) {}
+        return;
       }
-      if (Date.now() - OF.lastMsg > 20000) { setStatus('error', 'No data for 20 s — reconnecting'); try { OF.ws?.close(); } catch (_) {} return; }
-      if (!usable) return;
-      const now = Date.now(), mid = (bb + ba) / 2, o = obi();
+      if (OF.lastBookAt === null) return;
+      if (!usable || now - OF.lastBookAt >= BOOK_TIMEOUT_MS) {
+        if (OF.status === 'live') setStatus('connecting', (!usable ? 'Waiting for a two-sided order book' : 'No recent order-book updates') + ' · last prices are historical');
+        return;
+      }
+      if (seenRevision === OF.bookRevision) return;
+      seenRevision = OF.bookRevision;
+      OF.retry = 0;
+      if (OF.status !== 'live') setStatus('live', `Live · Kraken ${OF.pair}`);
+      const mid = (bb + ba) / 2, o = obi();
       const S = OF.samples; S.t.push(now); S.mid.push(mid); S.obi.push(o); S.cvd.push(OF.cvd);
       if (S.t.length > KEEP_SAMPLES) for (const k of Object.keys(S)) S[k].splice(0, S[k].length - KEEP_SAMPLES);
       // heatmap column: every level as (price, qty, side)
@@ -171,6 +186,7 @@
         if (S.t[i] < nextT) continue;
         const target = S.t[i] + h; while (j < n && S.t[j] < target) j++;
         if (j >= n) break;
+        if (S.t[j] - target > 2 * SAMPLE_MS) continue; // do not turn a gap into a nominal horizon
         xs.push(S.obi[i]); ys.push((S.mid[j] / S.mid[i] - 1) * 1e4); nextT = S.t[i] + h;
       }
       const N = xs.length;
@@ -257,24 +273,25 @@
     const last = cols.at(-1), mid = last.mid, baseSpan = Math.max(mid * 0.0012, (last.ba - last.bb) * 30) / OF.zoom, lo = mid - baseSpan, hi = mid + baseSpan;
     const Y = p => (hi - p) / (hi - lo) * mainH, nCols = Math.min(cols.length, Math.floor(plotW / (big ? 1 : 1))), colW = plotW / Math.min(COLS / (big ? 1 : 2), Math.max(nCols, 120));
     const shown = cols.slice(-Math.floor(plotW / colW));
+    const t0 = shown[0].t, tN = Math.max(shown.at(-1).t + SAMPLE_MS, t0 + 120 * SAMPLE_MS), X = t => (t - t0) / (tN - t0) * plotW;
+    const cellW = Math.max(1, X(t0 + SAMPLE_MS));
     // size normalisation: 97th percentile of visible sizes, log scale
     const sizes = []; for (const col of shown.slice(-60)) for (let i = 0; i < col.lv.length; i += 2) { const p = col.lv[i]; if (p >= lo && p <= hi) sizes.push(Math.abs(col.lv[i + 1])); }
     sizes.sort((a, b) => a - b); const ref = Math.log1p(sizes[Math.floor(sizes.length * 0.97)] || 1);
     // tick height: the typical gap between adjacent levels
     let gap = Infinity; { const lv = last.lv; for (let i = 2; i < lv.length; i += 2) { const d = Math.abs(lv[i] - lv[i - 2]); if (d > 0 && d < gap) gap = d; } } if (!finite(gap)) gap = mid * 0.0001;
     const cellH = Math.max(1.5, gap / (hi - lo) * mainH);
-    shown.forEach((col, ci) => {
-      const x = ci * colW;
-      for (let i = 0; i < col.lv.length; i += 2) { const p = col.lv[i]; if (p < lo || p > hi) continue; const v = Math.min(1, Math.log1p(Math.abs(col.lv[i + 1])) / ref); c.fillStyle = PAL[Math.floor(v * 255)]; c.globalAlpha = 0.25 + 0.75 * v; c.fillRect(x, Y(p) - cellH / 2, Math.ceil(colW) + 0.5, cellH); }
+    shown.forEach(col => {
+      const x = X(col.t);
+      for (let i = 0; i < col.lv.length; i += 2) { const p = col.lv[i]; if (p < lo || p > hi) continue; const v = Math.min(1, Math.log1p(Math.abs(col.lv[i + 1])) / ref); c.fillStyle = PAL[Math.floor(v * 255)]; c.globalAlpha = 0.25 + 0.75 * v; c.fillRect(x, Y(p) - cellH / 2, Math.ceil(cellW), cellH); }
     });
     c.globalAlpha = 1;
     // best bid / ask and mid
-    const stepLine = (key, color) => { c.beginPath(); shown.forEach((col, ci) => { const y = Y(col[key]); if (ci) c.lineTo(ci * colW, y); else c.moveTo(0, y); c.lineTo((ci + 1) * colW, y); }); c.strokeStyle = color; c.lineWidth = 1.2; c.stroke(); };
+    const stepLine = (key, color) => { c.beginPath(); shown.forEach(col => { const y = Y(col[key]), x = X(col.t); c.moveTo(x, y); c.lineTo(x + cellW, y); }); c.strokeStyle = color; c.lineWidth = 1.2; c.stroke(); };
     stepLine('bb', '#3ecf8e'); stepLine('ba', '#ff5a4f');
     // trades
-    const t0 = shown[0].t, tN = shown.at(-1).t + SAMPLE_MS, X = t => (t - t0) / (tN - t0) * plotW;
-    const qs = OF.trades.filter(t => t.t >= t0).map(t => t.q).sort((a, b) => a - b), qRef = qs[Math.floor(qs.length * 0.9)] || 1;
-    for (const t of OF.trades) { if (t.t < t0 || t.p < lo || t.p > hi) continue; const r = Math.max(1.5, Math.min(big ? 16 : 10, 2.5 * Math.sqrt(t.q / qRef) * (big ? 3 : 2))); c.beginPath(); c.arc(X(t.t), Y(t.p), r, 0, Math.PI * 2); c.fillStyle = t.buy ? 'rgba(62,207,142,.55)' : 'rgba(255,90,79,.55)'; c.fill(); c.lineWidth = 0.8; c.strokeStyle = t.buy ? '#3ecf8e' : '#ff5a4f'; c.stroke(); }
+    const qs = OF.trades.filter(t => t.t >= t0 && t.t < shown.at(-1).t + SAMPLE_MS).map(t => t.q).sort((a, b) => a - b), qRef = qs[Math.floor(qs.length * 0.9)] || 1;
+    for (const t of OF.trades) { if (t.t < t0 || t.t >= shown.at(-1).t + SAMPLE_MS || t.p < lo || t.p > hi) continue; const r = Math.max(1.5, Math.min(big ? 16 : 10, 2.5 * Math.sqrt(t.q / qRef) * (big ? 3 : 2))); c.beginPath(); c.arc(X(t.t), Y(t.p), r, 0, Math.PI * 2); c.fillStyle = t.buy ? 'rgba(62,207,142,.55)' : 'rgba(255,90,79,.55)'; c.fill(); c.lineWidth = 0.8; c.strokeStyle = t.buy ? '#3ecf8e' : '#ff5a4f'; c.stroke(); }
     // price axis
     c.fillStyle = '#0a0e0d'; c.fillRect(plotW, 0, axisW, mainH);
     c.font = `500 ${big ? 10.5 : 9.5}px 'IBM Plex Mono', monospace`; c.textAlign = 'left'; c.fillStyle = '#8e9b94';
@@ -290,15 +307,15 @@
     c.strokeStyle = '#1d2824'; c.beginPath(); c.moveTo(0, sy + subH / 2); c.lineTo(plotW, sy + subH / 2); c.stroke();
     const startI = S.t.findIndex(t => t >= t0), seg = startI < 0 ? [] : S.t.slice(startI).map((t, k) => k + startI);
     if (seg.length > 1) {
-      c.beginPath(); seg.forEach((i, k) => { const x = X(S.t[i]), y = sy + subH / 2 - S.obi[i] * (subH / 2 - 4); if (k) c.lineTo(x, y); else c.moveTo(x, y); }); c.strokeStyle = '#ffb000'; c.lineWidth = 1.2; c.stroke();
+      c.beginPath(); seg.forEach((i, k) => { const x = X(S.t[i]), y = sy + subH / 2 - S.obi[i] * (subH / 2 - 4); if (k && S.t[i] - S.t[seg[k - 1]] <= 2 * SAMPLE_MS) c.lineTo(x, y); else c.moveTo(x, y); }); c.strokeStyle = '#ffb000'; c.lineWidth = 1.2; c.stroke();
       let cmin = Infinity, cmax = -Infinity; for (const i of seg) { cmin = Math.min(cmin, S.cvd[i]); cmax = Math.max(cmax, S.cvd[i]); }
-      c.beginPath(); seg.forEach((i, k) => { const x = X(S.t[i]), y = sy + subH - 4 - (S.cvd[i] - cmin) / ((cmax - cmin) || 1) * (subH - 8); if (k) c.lineTo(x, y); else c.moveTo(x, y); }); c.strokeStyle = '#5b8def'; c.lineWidth = 1.1; c.stroke();
+      c.beginPath(); seg.forEach((i, k) => { const x = X(S.t[i]), y = sy + subH - 4 - (S.cvd[i] - cmin) / ((cmax - cmin) || 1) * (subH - 8); if (k && S.t[i] - S.t[seg[k - 1]] <= 2 * SAMPLE_MS) c.lineTo(x, y); else c.moveTo(x, y); }); c.strokeStyle = '#5b8def'; c.lineWidth = 1.1; c.stroke();
     }
     c.font = "600 9.5px 'IBM Plex Mono', monospace"; c.textAlign = 'left'; c.fillStyle = '#ffb000'; c.fillText(`OBI top ${TOP_N} ${S.obi.length ? (S.obi.at(-1) >= 0 ? '+' : '') + S.obi.at(-1).toFixed(2) : ''}`, 4, sy + 11); c.fillStyle = '#5b8def'; c.fillText('CVD', 4, sy + 23);
     // time labels
     c.fillStyle = '#6f7c75'; c.textAlign = 'right'; c.fillText(new Date(shown.at(-1).t).toLocaleTimeString(), plotW - 4, mainH - 4); c.textAlign = 'left'; c.fillText(new Date(t0).toLocaleTimeString(), 4, mainH - 4);
     // hover crosshair
-    if (hover && hover.cv === cv && hover.x < plotW && hover.y < mainH) { const p = hi - hover.y / mainH * (hi - lo), ci = Math.floor(hover.x / colW), col = shown[ci]; let q = 0; if (col) for (let i = 0; i < col.lv.length; i += 2) if (Math.abs(col.lv[i] - p) <= gap / 2) q = col.lv[i + 1]; c.strokeStyle = 'rgba(255,255,255,.35)'; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(0, hover.y); c.lineTo(plotW, hover.y); c.moveTo(hover.x, 0); c.lineTo(hover.x, mainH); c.stroke(); c.setLineDash([]); const tip = box.querySelector('.fx-of-tip'); if (tip && col) { tip.hidden = false; tip.textContent = `${new Date(col.t).toLocaleTimeString()} · ${p.toFixed(digits)} · ${q ? (q > 0 ? 'bid ' : 'ask ') + Math.abs(q).toFixed(4) : 'no resting size'}`; tip.style.left = Math.min(w - 260, hover.x + 12) + 'px'; tip.style.top = Math.max(0, hover.y - 28) + 'px'; } }
+    if (hover && hover.cv === cv && hover.x < plotW && hover.y < mainH) { const p = hi - hover.y / mainH * (hi - lo), col = shown.find(item => hover.x >= X(item.t) && hover.x < X(item.t) + cellW); let q = 0; if (col) for (let i = 0; i < col.lv.length; i += 2) if (Math.abs(col.lv[i] - p) <= gap / 2) q = col.lv[i + 1]; c.strokeStyle = 'rgba(255,255,255,.35)'; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(0, hover.y); c.lineTo(plotW, hover.y); c.moveTo(hover.x, 0); c.lineTo(hover.x, mainH); c.stroke(); c.setLineDash([]); const tip = box.querySelector('.fx-of-tip'); if (tip && !col) tip.hidden = true; if (tip && col) { tip.hidden = false; tip.textContent = `${new Date(col.t).toLocaleTimeString()} · ${p.toFixed(digits)} · ${q ? (q > 0 ? 'bid ' : 'ask ') + Math.abs(q).toFixed(4) : 'no resting size'}`; tip.style.left = Math.min(w - 260, hover.x + 12) + 'px'; tip.style.top = Math.max(0, hover.y - 28) + 'px'; } }
   }
   function kpiUpdate(k) {
     if (!OF.cols.length) return;
@@ -373,7 +390,7 @@
     const wrap = view(host, true);
     const grid = el('div', 'fx-of-grid'), c1 = el('div', 'fx-of-card'), c2 = el('div', 'fx-of-card');
     c1.append(el('h3', '', 'DOES IMBALANCE PREDICT THE NEXT MOVE? (LIVE TEST)')); const sig = el('div', 'of-sig'); c1.append(sig);
-    c1.append(el('p', 'fx-of-note', `OBI = (bid size − ask size) ÷ (bid size + ask size) over the best ${TOP_N} levels, sampled every ${SAMPLE_MS} ms. For each horizon the test takes non-overlapping samples, measures the next mid-price move in basis points and reports the correlation (IC), its t-statistic (|t| ≥ 2 ≈ significant), how often the move went the way the book leaned, and the average move after strongly buy- or sell-heavy books.`));
+    c1.append(el('p', 'fx-of-note', `OBI = (bid size − ask size) ÷ (bid size + ask size) over the best ${TOP_N} levels, sampled on fresh book updates, at most once every ${SAMPLE_MS} ms. For each horizon the test takes non-overlapping samples, measures the next mid-price move in basis points and reports the correlation (IC), its t-statistic (|t| ≥ 2 ≈ significant), how often the move went the way the book leaned, and the average move after strongly buy- or sell-heavy books.`));
     c2.append(el('h3', '', 'TRADE TAPE')); const tape = el('div', 'fx-of-tape of-tape'); c2.append(tape);
     grid.append(c1, c2); wrap.append(grid);
     const how = el('div', 'fx-of-card'); how.append(el('h3', '', 'READING THE MAP'));
@@ -444,9 +461,9 @@
     set('spr', `${px(ba - bb)} (${((ba - bb) / mid * 1e4).toFixed(2)} bp)`); set('tick', g.toFixed(dg));
     // Tick highlighting on the inside market (each sample once, every ladder on screen flashes for it).
     const TK = window.FynxTick; if (!TK) return;
-    if (OF.domTickAt !== OF.lastMsg) {
+    if (OF.domTickAt !== OF.bookRevision) {
       const o = {digits: pd, silent: OF.domRebase !== OF.pair + OF.since, src: 'kraken:' + OF.pair};
-      OF.domRebase = OF.pair + OF.since; OF.domTickAt = OF.lastMsg; OF.domShown = new WeakSet();
+      OF.domRebase = OF.pair + OF.since; OF.domTickAt = OF.bookRevision; OF.domShown = new WeakSet();
       OF.domDirs = {bid: TK.ingest(`dom:${OF.pair}:bid`, bb, o), ask: TK.ingest(`dom:${OF.pair}:ask`, ba, o)};
     }
     if (!OF.domShown.has(w)) { OF.domShown.add(w); if (OF.domDirs.bid) TK.flash(bidN, OF.domDirs.bid); if (OF.domDirs.ask) TK.flash(askN, OF.domDirs.ask); }

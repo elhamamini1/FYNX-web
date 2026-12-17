@@ -198,3 +198,89 @@ test('a recovered matching book becomes Live, samples and resets the retry delay
     tick(); assert.equal(sockets.length, 3);
   } finally { w.close(); }
 });
+
+test('heartbeats and trades after the first book do not mint quote samples or keep old prices Live', () => {
+  const {w, doc, sockets, T, tick, sample, snapshot} = boot();
+  try {
+    const ws = sockets[0]; ws.open(); snapshot(ws, 'BTC/USD', 50); sample();
+    for (let i = 1; i <= 25; i++) {
+      tick();
+      ws.emit({channel:'heartbeat'});
+      ws.emit({channel:'book',type:'update',data:[{symbol:'ETH/USD',bids:[{price:9,qty:1}]}]});
+      ws.emit({channel:'book',type:'update',data:[{symbol:'BTC/USD',bids:[{price:50,qty:'bad'}]}]});
+      ws.emit({channel:'trade',data:[{symbol:'BTC/USD',price:51,qty:1,side:'buy'}]});
+      sample();
+      if (i < 20) assert.equal(T.OrderFlow.state.status, 'live');
+    }
+    assert.equal(T.OrderFlow.state.samples.t.length, 1);
+    assert.equal(T.OrderFlow.state.cols.length, 1);
+    assert.equal(T.OrderFlow.state.status, 'connecting');
+    assert.ok([...doc.querySelectorAll('.of-status')].every(n => /last prices are historical/.test(n.textContent)));
+    assert.equal(ws.readyState, 1, 'quiet but connected should not churn sockets');
+    assert.equal(sockets.length, 1);
+    ws.emit({channel:'book',type:'update',data:[{symbol:'BTC/USD',bids:[{price:50,qty:3}]}]});
+    sample(); sample();
+    assert.equal(T.OrderFlow.state.status, 'live');
+    assert.equal(T.OrderFlow.state.samples.t.length, 2);
+    assert.equal(T.OrderFlow.state.samples.cvd.at(-1), 25);
+  } finally { w.close(); }
+});
+
+test('a matching empty or crossed book loses Live immediately and a valid replacement restores it', () => {
+  const {w, sockets, T, sample, snapshot} = boot();
+  try {
+    const ws = sockets[0]; ws.open(); snapshot(ws,'BTC/USD',50); sample();
+    for (const sides of [{bids:[],asks:[]},{bids:[{price:51,qty:1}],asks:[{price:50,qty:1}]}]) {
+      ws.emit({channel:'book',type:'snapshot',data:[{symbol:'BTC/USD',...sides}]});
+      const length = T.OrderFlow.state.samples.t.length;
+      sample();
+      assert.equal(T.OrderFlow.state.status, 'connecting');
+      assert.match(T.OrderFlow.state.statusText, /two-sided/);
+      assert.equal(T.OrderFlow.state.samples.t.length, length);
+      snapshot(ws,'BTC/USD',51); sample();
+      assert.equal(T.OrderFlow.state.status, 'live');
+      assert.equal(T.OrderFlow.state.samples.t.length, length + 1);
+    }
+  } finally { w.close(); }
+});
+
+test('a completely silent transport after first book still retries once at the deadline', () => {
+  const {w, sockets, tick, sample, snapshot} = boot();
+  try {
+    const ws = sockets[0]; ws.open(); snapshot(ws,'BTC/USD',50); sample();
+    for (let n = 1; n <= 20; n++) { tick(); sample(); }
+    assert.equal(ws.readyState, 3);
+    tick();
+    assert.equal(sockets.length, 2);
+  } finally { w.close(); }
+});
+
+test('a late quote after a data gap is not counted as an on-time forward return', () => {
+  const {w, T} = boot();
+  try {
+    T.OrderFlow.state.samples = {t:[0,10000,11000], mid:[50,70,71], obi:[.5,.5,.5], cvd:[0,0,0]};
+    const measures = T.OrderFlow.signalTest();
+    assert.equal(measures.find(x => x.label === '1s').N, 1);
+    assert.equal(measures.find(x => x.label === '5s').N, 0);
+  } finally { w.close(); }
+});
+
+test('an invalid trade entry cannot block later valid trades or refresh an old book', () => {
+  const {w, sockets, T, tick, sample, snapshot} = boot();
+  try {
+    const ws=sockets[0]; ws.open(); snapshot(ws,'BTC/USD',50); sample();
+    for(let second=0;second<20;second++){tick();ws.emit({channel:'heartbeat'});sample();}
+    const trade=(values={})=>({symbol:'BTC/USD',side:'buy',price:51,qty:2,...values});
+    assert.doesNotThrow(()=>ws.emit({channel:'trade',data:[
+      trade(),null,5,[],{},trade({symbol:'ETH/USD'}),trade({price:0}),trade({qty:-3}),
+      trade({qty:0}),trade({side:'unknown'}),trade({side:'sell',qty:1})
+    ]}));
+    const state=T.OrderFlow.state;sample();
+    assert.deepEqual(Array.from(state.trades, t=>[t.q,t.buy]),[[2,true],[1,false]]);
+    assert.equal(state.cvd,1);assert.equal(state.buyVol,2);assert.equal(state.sellVol,1);
+    assert.equal(state.samples.t.length,1);
+    assert.equal(state.status,'connecting');
+    snapshot(ws,'BTC/USD',52);sample();
+    assert.equal(state.status,'live');assert.equal(state.samples.cvd.at(-1),1);
+  } finally { w.close(); }
+});
