@@ -264,3 +264,23 @@ test('a late quote after a data gap is not counted as an on-time forward return'
     assert.equal(measures.find(x => x.label === '5s').N, 0);
   } finally { w.close(); }
 });
+
+test('an invalid trade entry cannot block later valid trades or refresh an old book', () => {
+  const {w, sockets, T, tick, sample, snapshot} = boot();
+  try {
+    const ws=sockets[0]; ws.open(); snapshot(ws,'BTC/USD',50); sample();
+    for(let second=0;second<20;second++){tick();ws.emit({channel:'heartbeat'});sample();}
+    const trade=(values={})=>({symbol:'BTC/USD',side:'buy',price:51,qty:2,...values});
+    assert.doesNotThrow(()=>ws.emit({channel:'trade',data:[
+      trade(),null,5,[],{},trade({symbol:'ETH/USD'}),trade({price:0}),trade({qty:-3}),
+      trade({qty:0}),trade({side:'unknown'}),trade({side:'sell',qty:1})
+    ]}));
+    const state=T.OrderFlow.state;sample();
+    assert.deepEqual(Array.from(state.trades, t=>[t.q,t.buy]),[[2,true],[1,false]]);
+    assert.equal(state.cvd,1);assert.equal(state.buyVol,2);assert.equal(state.sellVol,1);
+    assert.equal(state.samples.t.length,1);
+    assert.equal(state.status,'connecting');
+    snapshot(ws,'BTC/USD',52);sample();
+    assert.equal(state.status,'live');assert.equal(state.samples.cvd.at(-1),1);
+  } finally { w.close(); }
+});

@@ -105,7 +105,8 @@
       }
     } else if (m?.channel === 'trade' && Array.isArray(m.data)) {
       for (const t of m.data) {
-        if (t.symbol !== OF.pair || !finite(t.price) || !finite(t.qty)) continue;
+        if (t?.symbol !== OF.pair || !finite(t.price) || t.price <= 0 || !finite(t.qty) || t.qty <= 0
+          || (t.side !== 'buy' && t.side !== 'sell')) continue;
         const at = Date.parse(t.timestamp) || Date.now(), buy = t.side === 'buy';
         OF.trades.push({t: at, p: t.price, q: t.qty, buy}); OF.cvd += buy ? t.qty : -t.qty; if (buy) OF.buyVol += t.qty; else OF.sellVol += t.qty;
       }
