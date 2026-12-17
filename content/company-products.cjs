@@ -58,6 +58,7 @@ module.exports = [
   ]},
   {id:'business',title:'Developers & business',items:[
     item('FYNX API','/api/','Explore five core API families with test access and additional families documented in preview.','Test access & previews'),
+    item('FYNX Enterprise','/enterprise','Organization accounts, team permissions, custom API quotas, audit logs and white-label options for institutions.','Terms agreed before activation'),
     item('Risk API','/api/risk.html','Forex position sizing and risk calculations using caller-supplied contract metadata.','Developer beta'),
     item('Indicators & Screening API','/api/indicators.html','Technical indicators and screens calculated from the price series you supply.','Developer beta'),
     item('Market Hours & Holidays API','/api/markets.html','Supported exchange schedules, holiday coverage and indicative forex sessions.','Developer beta'),
