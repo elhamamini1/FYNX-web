@@ -886,10 +886,12 @@
       while (balance > 0.005 && months < MAX_PAYOFF_MONTHS) {
         months++;
         const interest = balance * monthlyRate;
-        const pay = Math.min(payment, balance + interest);
+        const due = balance + interest;
+        const pay = Math.min(payment, due);
         interestTotal += interest;
         paid += pay;
-        balance = balance + interest - pay;
+        if (![due, interestTotal, paid].every(Number.isFinite)) return null;
+        balance = due - pay;
       }
       return balance > 0.005 ? null : {months, interest: interestTotal, paid};
     }
@@ -1143,14 +1145,18 @@
         const interest = balance * monthlyRate;
         totalInterest += interest;
 
-        let payment = monthlyPaymentInput;
-        if (startingBalance + interest < payment) {
-          payment = startingBalance + interest;
+        const due = startingBalance + interest;
+        const payment = Math.min(monthlyPaymentInput, due);
+        totalPaid += payment;
+        if (![due, totalInterest, totalPaid].every(Number.isFinite)) {
+          resetOutput();
+          statusEl.className = "result-status error";
+          statusEl.textContent = "The balance, rate and payment exceed the supported calculation range.";
+          return;
         }
 
         const principalPaid = payment - interest;
-        balance = startingBalance + interest - payment;
-        totalPaid += payment;
+        balance = due - payment;
         finalPayment = payment;
         const remaining = Math.max(0, balance);
         if ((month - 1) % 12 === 0) payoffYears.push({first: month, paid: 0, principal: 0, interest: 0});
