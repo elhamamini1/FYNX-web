@@ -197,7 +197,7 @@ test('white-label settings save as a draft and go live only with an active white
   const saved = await t.call(ADMIN, 'saveWhiteLabel', { config: cfg });
   assert.equal(saved.entitled, false);
   let wl = (await t.call(OWNER, 'bootstrap')).organization.whiteLabel;
-  assert.deepEqual([wl.live, wl.domainStatus], [false, 'unverified']);
+  assert.deepEqual([wl.configured, wl.entitled, wl.live, wl.domainStatus], [true, false, false, 'unverified']);
   await t.call(FYNX, 'adminContract', { orgId: t.orgId, contract: { status: 'active', seats: 10, monthlyCalls: 0, rps: 10, whiteLabel: true } });
   wl = (await t.call(OWNER, 'bootstrap')).organization.whiteLabel;
   assert.equal(wl.live, true);

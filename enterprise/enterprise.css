@@ -169,6 +169,7 @@
 .ent-field .hint{font-size:13px;color:var(--muted);font-weight:400}
 .ent input[type="text"],.ent input[type="email"],.ent input[type="url"],.ent input[type="number"],.ent select,.ent textarea{width:100%;min-height:48px;padding:12px 14px;font:16px var(--sans);color:var(--ink);background:var(--paper);border:1px solid #bdbdbd;border-radius:4px;appearance:none;-webkit-appearance:none}
 .ent select{background-image:linear-gradient(45deg,transparent 50%,#000 50%),linear-gradient(135deg,#000 50%,transparent 50%);background-position:calc(100% - 20px) 21px,calc(100% - 15px) 21px;background-size:5px 5px;background-repeat:no-repeat;padding-right:40px}
+.ent input[type="color"]{width:64px;height:48px;padding:3px;border:1px solid #bdbdbd;border-radius:4px;background:#fff;cursor:pointer}
 .ent textarea{min-height:150px;resize:vertical;line-height:1.5}
 .ent input:focus,.ent select:focus,.ent textarea:focus{border-color:#000;outline:2px solid #000;outline-offset:0}
 .ent [aria-invalid="true"]{border-color:#000;border-width:2px}

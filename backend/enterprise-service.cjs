@@ -64,7 +64,10 @@ function createEnterpriseService({ db, now = () => Date.now(), newId = () => ran
     const view = { id: org.id, settings: org.settings, memberCount: org.memberCount || 0, createdAt: org.createdAt, status: org.contract?.status || 'pending' };
     if (core.can(role, 'contract.view')) view.contract = org.contract;
     else view.contract = { status: org.contract?.status || 'pending', seats: org.contract?.seats };
-    if (core.can(role, 'whitelabel.view')) view.whiteLabel = org.whiteLabel ? { ...org.whiteLabel, entitled: org.contract?.whiteLabel === true, live: org.contract?.whiteLabel === true && org.contract?.status === 'active' } : null;
+    if (core.can(role, 'whitelabel.view')) {
+      const entitled = org.contract?.whiteLabel === true;
+      view.whiteLabel = { ...(org.whiteLabel || {}), configured: !!org.whiteLabel, entitled, live: entitled && org.contract?.status === 'active' && !!org.whiteLabel };
+    }
     return view;
   }
 

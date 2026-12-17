@@ -6,8 +6,8 @@ const {inspect,metadataFor,SITE}=require('./build-site-metadata.cjs');
 const {canonicalPath}=require('./url-routing.cjs');
 const {transform}=require('./build-product-seo.cjs');
 const root=path.resolve(__dirname,'..');
-test('all 59 catalog entries have an explicit discovery strategy without exposing private work',()=>{
- assert.equal(catalogStrategies.length,59);assert.equal(new Set(catalogStrategies.map(p=>p.name)).size,59);
+test('all 60 catalog entries have an explicit discovery strategy without exposing private work',()=>{
+ assert.equal(catalogStrategies.length,60);assert.equal(new Set(catalogStrategies.map(p=>p.name)).size,60);
  for(const p of catalogStrategies){assert(p.primaryKeyword,p.name);assert(p.intent,p.name);assert(p.landingUrl,p.name);assert(p.eligibility,p.name);if(p.landingUrl.startsWith('/'))assert(!/\.html(?:[?#]|$)/.test(p.landingUrl),p.name);}
  for(const file of ['journal.html','workspace.html','profile/accounts/index.html','news/your-news.html','api/workspace.html','auth/login.html'])assert(metadataFor(file,fs.readFileSync(path.join(root,file),'utf8')).noindex,file);
 });

@@ -1,0 +1,69 @@
+'use strict';
+// FYNX Enterprise public page and console: structure, honesty rules and consistency with the server's role rules.
+const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
+const { JSDOM } = require('jsdom');
+const core = require('../backend/enterprise-core.cjs');
+const root = path.resolve(__dirname, '..');
+const read = f => fs.readFileSync(path.join(root, f), 'utf8');
+
+test('public permissions table matches the roles the server enforces', () => {
+  const d = new JSDOM(read('enterprise/index.html')).window.document;
+  const table = d.querySelector('.ent-table');
+  const heads = [...table.querySelectorAll('thead th')].slice(1).map(th => th.textContent.trim());
+  assert.deepEqual(heads, ['Owner', 'Administrator', 'Billing', 'Developer', 'Analyst', 'Viewer']);
+  const rows = Object.fromEntries([...table.querySelectorAll('tbody tr')].map(tr => [tr.querySelector('th').textContent.trim(), [...tr.querySelectorAll('td')].map(td => td.classList.contains('yes'))]));
+  const expect = {
+    'See the organization': ['org.view'], 'See members and API usage': ['members.view', 'usage.view'], 'See quotas': ['quotas.view'],
+    'See the agreement and audit log': ['contract.view', 'audit.view'], 'Invite and manage members': ['members.manage'], 'Split API quotas': ['quotas.manage'],
+    'Edit settings and white label': ['org.update', 'whitelabel.manage'], 'Manage administrators, hand over ownership, close': ['members.manageAdmins', 'org.transfer', 'org.delete']
+  };
+  assert.deepEqual(Object.keys(rows).sort(), Object.keys(expect).sort());
+  for (const [label, perms] of Object.entries(expect)) {
+    core.ROLES.forEach((role, i) => assert.equal(rows[label][i], perms.every(p => core.can(role, p)), `${label} / ${role}`));
+  }
+});
+
+test('public page makes no unverifiable claims and labels illustrations', () => {
+  const html = read('enterprise/index.html'), d = new JSDOM(html).window.document;
+  const text = d.body.textContent.replace(/\s+/g, ' ');
+  assert.match(d.querySelector('.ent-preview figcaption').textContent, /sample values/i);
+  assert.match(text, /name customers only when they say we can/i);
+  for (const banned of [/trusted by/i, /SOC ?2 (certified|compliant)/i, /ISO ?27001 certified/i, /\b99\.9+% uptime/i, /our (customers|clients) include/i, /partnered with/i]) assert.doesNotMatch(text, banned);
+  // Planned capabilities are visibly marked as not available.
+  assert.match(d.querySelector('.ent-planned-label').textContent, /not yet available/i);
+  assert.equal(d.querySelectorAll('h1').length, 1);
+  assert.equal(d.querySelector('link[rel=canonical]').href, 'https://www.fynxfinanceworld.com/enterprise/');
+});
+
+test('every firm type the server accepts appears on the form and the solutions only name existing FYNX APIs', () => {
+  const js = read('enterprise/enterprise.js');
+  for (const id of Object.keys(core.FIRM_TYPES)) assert.match(js, new RegExp(`\\['${id}', '`), id);
+  for (const id of Object.keys(core.INTERESTS)) assert.match(js, new RegExp(`\\['${id}', '`), id);
+  const named = [...js.matchAll(/([A-Z][A-Za-z-]+(?: [A-Z][A-Za-z-]+)*) API\b/g)].map(m => m[1]).filter(n => !['FYNX', 'REST'].includes(n));
+  const existing = new Set(['Risk', 'Indicators', 'Market Hours', 'Portfolio', 'Prop Firm Rules', 'Finance Tools', 'Options', 'Trade Journal', 'Strategy Lab', 'Pre-Trade Check']);
+  for (const n of new Set(named)) assert(existing.has(n), 'Unknown API named on the Enterprise page: ' + n);
+  for (const n of new Set(named)) assert(read('api/index.html').includes(n + ' API') || read('api/pricing.html').includes(n + ' API'), n);
+});
+
+test('inquiry form posts JSON only to the FYNX function and falls back to email', () => {
+  const js = read('enterprise/enterprise.js');
+  assert.match(js, /const INQUIRY_URL = 'https:\/\/us-central1-fynx-c7a28\.cloudfunctions\.net\/enterpriseInquiry'/);
+  assert.match(js, /mailto:\$\{FALLBACK_EMAIL\}/);
+  const d = new JSDOM(read('enterprise/index.html')).window.document;
+  const form = d.querySelector('[data-ent-inquiry]');
+  for (const name of ['name', 'email', 'company', 'firmType', 'message', 'consent', 'website_confirm']) assert(form.querySelector(`[name="${name}"]`), name);
+  assert.equal(form.querySelector('[name="website_confirm"]').closest('[aria-hidden="true"]') !== null, true);
+  for (const input of form.querySelectorAll('input[type=text],input[type=email],textarea,select')) assert(d.querySelector(`label[for="${input.id}"]`), input.id);
+});
+
+test('console is private, uses the server for every decision and never writes data as HTML', () => {
+  const html = read('enterprise/console.html'), js = read('enterprise/console.js');
+  const d = new JSDOM(html).window.document;
+  assert.match(d.querySelector('meta[name=robots]').content, /noindex/);
+  assert(d.body.hasAttribute('data-no-assistant'));
+  assert.doesNotMatch(js, /innerHTML|insertAdjacentHTML|outerHTML|document\.write/);
+  const used = new Set([...js.matchAll(/call\('([a-zA-Z]+)'/g)].map(m => m[1]));
+  const { ACTIONS } = require('../backend/enterprise-service.cjs');
+  for (const a of used) assert(ACTIONS.includes(a), 'Console calls unknown action ' + a);
+  for (const a of ACTIONS) assert(used.has(a), 'Console never offers action ' + a);
+});
