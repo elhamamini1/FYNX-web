@@ -378,3 +378,20 @@
     font-size: 15px;
   }
 }
+/* Touch screens: section links and controls get full 44px tap targets. */
+@media (pointer: coarse) {
+  .rs-nav {
+    row-gap: 0;
+    padding-block: 4px;
+  }
+  .rs-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .rs button,
+  .rs input:not([type='range'], [type='checkbox']),
+  .rs select {
+    min-height: 44px;
+  }
+}

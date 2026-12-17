@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-17 (run 156) — [site-qa] Order book lesson tool; Research page menu and iPhone tap fixes
+
+- New: the "A Beginner's Guide to Stock Market Structure" lesson has a "Walk the order book: what does your order fill at?" box: https://www.fynxfinanceworld.com/learn/lessons/stocks/a-beginners-guide-to-stock-market-structure#bkBox. Paste a few levels of a made-up order book (asks and bids), choose buy or sell, the number of shares and a market or limit order. It shows the spread, how the order takes each price level, the average fill price, how much more it cost than the best quote, the cost against the mid price and any shares a limit order leaves unfilled. Examples are clearly labelled as made up; your numbers stay in your browser.
+- Fixed: the Research page (https://www.fynxfinanceworld.com/research) showed the "FYNX Products" menu as plain unstyled text above the header, because the page had lost the menu's stylesheet. The menu now looks and works like every other page. The page's search title and sharing preview were also restored, and the Research and Audio pages are now listed in the sitemap so search engines can find them.
+- Fixed on iPhone: the Research page section links (Event studies, Daily brief, Asset comparison and others) were only 22px tall; they and the page's controls are now full 44px touch targets.
+- Fixed on iPhone: the tab bar on all Market Research pages (for example https://www.fynxfinanceworld.com/markets/correlation) is now 44px tall instead of 41px.
+- Fixed on iPhone: the search box on https://www.fynxfinanceworld.com/video, https://www.fynxfinanceworld.com/opinion and https://www.fynxfinanceworld.com/businessweek only responded to taps on its middle strip; the whole pill-shaped box now opens the keyboard.
+- Checked on iPhone SE, 14, 15 Pro Max and desktop (Chromium; WebKit unavailable): 272 public pages, no sideways scrolling and no script errors. Risk/Reward and Position Size calculators match hand-worked answers. Earlier iPhone items (Correlation page clocks, Position Size heading, header and calculator buttons) re-checked and still fine.
+
 ## 2026-12-12 (run 155) — [site-qa] API page fits phones; multi-timeframe plan check
 
 - Fixed on iPhone: the FYNX API home page scrolled sideways on every iPhone because the "Risk of ruin" example table was forced wider than the screen. It now fits: https://www.fynxfinanceworld.com/api/

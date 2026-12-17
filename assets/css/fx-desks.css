@@ -69,7 +69,7 @@ html body.fxd-video {background:var(--video-bg)!important}
 .fxv-tools{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:22px 0 6px}
 .fxv-search{flex:1 1 320px;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 16px;border:1px solid var(--video-line);border-radius:999px;background:var(--video-panel)}
 .fxv-search svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--video-muted);stroke-width:2}
-.fxv-search input{flex:1;min-width:0;border:0;background:transparent;color:var(--video-text);font:500 16px Inter,sans-serif;outline:none}
+.fxv-search input{flex:1;align-self:stretch;min-width:0;border:0;background:transparent;color:var(--video-text);font:500 16px Inter,sans-serif;outline:none}
 .fxv-search input::placeholder{color:var(--video-muted)}
 .fxv-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 0;max-width:100%}
 .fxv-chips::-webkit-scrollbar{display:none}
