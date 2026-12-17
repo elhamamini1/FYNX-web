@@ -4,7 +4,7 @@ Existing server: `https://fynx-c7a28-mcp.web.app/mcp`. Its source is not in GitH
 
 ## Principle
 
-The MCP server is another distribution channel (`mcp`). It must use the same catalog and licence guard as the Developer API, and the same keys, metering and rate limits.
+The MCP server is another distribution channel (`mcp`). It must use the same catalog and license guard as the Developer API, and the same keys, metering and rate limits.
 
 ## Tools to add
 
@@ -32,5 +32,5 @@ Calculation tools (risk, options, indicators) can map one-to-one to the existing
 ## Acceptance tests
 
 - Every tool listed by the server maps to a dataset where `channels.mcp === true`.
-- A request for a restricted source returns a licence error, not data.
+- A request for a restricted source returns a license error, not data.
 - Calls are logged in the developer request log and count toward the plan's usage.

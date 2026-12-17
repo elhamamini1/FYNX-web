@@ -22,7 +22,7 @@ This register is an engineering control. It is not legal advice. Before FYNX sel
 | FRED | Personal and non-commercial use; third-party series need the owner's permission for commercial redistribution |
 | NY Fed | Reference rates may be republished with the required notice |
 | GDELT | Unrestricted, including commercial; redistribution allowed with a citation and link |
-| CoinGecko Demo | Attribution required; no commercial licence (paid plans add one; redistribution needs Enterprise) |
+| CoinGecko Demo | Attribution required; no commercial license (paid plans add one; redistribution needs Enterprise) |
 | alternative.me | Commercial use allowed with attribution next to the data |
 | ExchangeRate-API open | Commercial conversion use with attribution; no redistribution |
 | Twelve Data | Display with attribution; redistribution needs an Enterprise agreement or add-on |
@@ -34,6 +34,6 @@ This register is an engineering control. It is not legal advice. Before FYNX sel
 
 1. **BIS pricing:** BIS data may appear in a paid product only if it adds no charge. Should BIS routes be free and unmetered, or stay internal?
 2. **Bank of England, GDACS, Dukascopy:** confirm reuse terms with each provider.
-3. **Website use of restricted sources** (Yahoo, Nasdaq.com, ForexFactory, CoinGecko Demo, Coinbase, Cboe, UMich, Google News): the website keeps them unchanged on your instruction. Phase 3 replaces the ones with free official alternatives. The rest need a paid licence or removal; your decision.
+3. **Website use of restricted sources** (Yahoo, Nasdaq.com, ForexFactory, CoinGecko Demo, Coinbase, Cboe, UMich, Google News): the website keeps them unchanged on your instruction. Phase 3 replaces the ones with free official alternatives. The rest need a paid license or removal; your decision.
 4. **open.er-api.com in iOS:** it requires a visible "Rates By Exchange Rate API" credit where its rates are shown. The app is not changed in this phase; the fallback is now used only when FYNX Data is unreachable.
 5. **alternative.me via the API:** commercial display is allowed; redistribution through an API is not addressed. Ask them before enabling.

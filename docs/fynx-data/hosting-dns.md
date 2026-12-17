@@ -2,7 +2,9 @@
 
 The site is static (`data-site/public`) and is served by Firebase Hosting in project `fynx-c7a28`, site `fynx-data`. It shares no code path with the Vercel website.
 
-## 1. Build and deploy (owner, one time)
+## 1. Build and deploy
+
+Preferred: Actions → **Deploy FYNX Data** (`target=hosting`). Manual alternative from a machine signed in to Firebase:
 
 ```
 node scripts/build-data-site.cjs          # regenerates data/*.json from the registry
