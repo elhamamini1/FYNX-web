@@ -50,13 +50,18 @@
     if (!positive(rate)) return [];
     const list = STANDARD_AMOUNTS.slice();
     const hasYours = positive(amount);
-    if (hasYours && !list.some(a => Math.abs(a - amount) < 1e-9)) list.push(amount);
+    if (hasYours) {
+      const nearPreset = list.findIndex(a => Math.abs(a - amount) < 1e-9);
+      // Avoid two visually identical rows, but keep the exact entered amount.
+      if (nearPreset === -1) list.push(amount);
+      else list[nearPreset] = amount;
+    }
     list.sort((a, b) => a - b);
     const rows = list.map(a => ({
       amount: a,
       forward: a * rate,
       backward: a / rate,
-      yours: hasYours && Math.abs(a - amount) < 1e-9
+      yours: hasYours && a === amount
     }));
     return rows.every(row => positive(row.forward) && positive(row.backward)) ? rows : [];
   }

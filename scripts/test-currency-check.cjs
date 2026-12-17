@@ -116,3 +116,17 @@ test("tiny nonzero values do not display as zero", () => {
   assert.equal(formatNumber(0.92, 8), "0.92");
   assert.equal(formatMoney(100), "100.00");
 });
+
+test("a near-preset entry keeps the precise entered amount and conversions", () => {
+  for (const preset of [1, 10, 100, 500, 1000, 5000]) {
+    for (const delta of [-5e-10, 0, 5e-10]) {
+      const amount = preset + delta;
+      const rate = 1e8;
+      const rows = quickAmounts(amount, rate);
+      assert.equal(rows.length, 6, "avoid visually duplicate rows");
+      assert.deepEqual(rows.filter(row => row.yours), [
+        { amount, forward: amount * rate, backward: amount / rate, yours: true }
+      ]);
+    }
+  }
+});
