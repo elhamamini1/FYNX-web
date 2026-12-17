@@ -321,17 +321,20 @@
   // The filtered list is already newest first. Stable sorting keeps that order for ties.
   function orderValidationWindows(windows, order) {
     const rows = [...windows];
-    if (order !== 'rank-ic' && order !== 'spread') return rows;
-    const metric = order === 'rank-ic' ? 'ic' : 'spread';
+    const byStocks = order === 'stocks-most' || order === 'stocks-fewest';
+    if (!byStocks && order !== 'rank-ic' && order !== 'spread') return rows;
+    const metric = byStocks ? 'n' : order === 'rank-ic' ? 'ic' : 'spread';
     const value = w => {
       const v = w?.[metric];
+      if (byStocks) return Number.isSafeInteger(v) && v >= 20 ? v : null;
       return finite(v) && (metric === 'ic' ? Math.abs(v) <= 1 : finite(v * 100)) ? v : null;
     };
     return rows.sort((a, b) => {
       const x = value(a), y = value(b);
       if (x === null) return y === null ? 0 : 1;
       if (y === null) return -1;
-      return x < y ? -1 : x > y ? 1 : 0;
+      const direction = order === 'stocks-most' ? -1 : 1;
+      return x < y ? -direction : x > y ? direction : 0;
     });
   }
   function shownValidationMedians(windows) {
@@ -385,7 +388,8 @@
     const order = el('select');
     order.style.minHeight = '44px';
     order.setAttribute('aria-label', 'Sort shown windows');
-    for (const [value, label] of [['newest', 'Newest first'], ['rank-ic', 'Lowest rank IC first'], ['spread', 'Lowest long–short spread first']]) {
+    for (const [value, label] of [['newest', 'Newest first'], ['rank-ic', 'Lowest rank IC first'], ['spread', 'Lowest long–short spread first'],
+      ['stocks-most', 'Most stocks ranked first'], ['stocks-fewest', 'Fewest stocks ranked first']]) {
       const option = el('option', '', label); option.value = value; order.append(option);
     }
     orderField.append(order); controls.append(orderField);
