@@ -390,3 +390,45 @@ test('profit-target spread limit respects short direction, invalidation and rese
   f.context.resetCalc();
   assert.doesNotMatch(f.elements.customExitResult.textContent, /your profit target/);
 });
+
+
+test('positive break-even below the supported display precision clears all results', () => {
+  for (const [pipSize, entry, validEntry, expected] of [
+    ['0.0001', '0.000104', '0.000106', '0.00001'],
+    ['0.01', '0.0104', '0.0106', '0.001']
+  ]) {
+    const f = fixture();
+    f.context.calc();
+    for (const [id,value] of Object.entries({type:'sell', pipSize, entry, spread:'1', commission:'0'})) f.edit(id,value);
+    f.context.calc();
+    assert.equal(f.result(), '—');
+    assert.equal(f.elements.cost.textContent, '—');
+    assert.equal(f.elements.beMoves.hidden, true);
+    assert.match(f.elements.calculationStatus.textContent, /positive but below the supported display precision/);
+    f.edit('entry', validEntry); f.context.calc();
+    assert.equal(f.result(), expected);
+    assert.equal(f.elements.beMoves.hidden, false);
+  }
+});
+
+test('positive alternate break-even below display precision does not replace the current plan', () => {
+  const f = fixture();
+  for (const [id,value] of Object.entries({type:'sell',entry:'0.001104',spread:'1',commission:'0'})) f.edit(id,value);
+  f.context.calc();
+  f.edit('alternateCommission','100');
+  assert.match(f.elements.alternateCommissionResult.textContent, /positive break-even price below the supported display precision/);
+  assert.equal(f.result(),'0.00100');
+  f.edit('alternateCommission','99.8');
+  assert.match(f.elements.alternateCommissionResult.textContent, /break even at 0\.00001/);
+  assert.equal(f.result(),'0.00100');
+});
+
+test('move rows do not present positive sub-precision prices as zero', () => {
+  const f = fixture();
+  for (const [id,value] of Object.entries({type:'sell',entry:'0.001004',spread:'1',commission:'0'})) f.edit(id,value);
+  f.context.calc();
+  const rows = f.elements.beMovesBody.children.map(tr => tr.children.map(td => td.textContent));
+  assert.deepEqual(rows.find(row => row[0] === '+10 pips'), ['+10 pips','below display precision','—']);
+  assert.deepEqual(rows.find(row => row[0] === '+5 pips'), ['+5 pips','0.00050','+$40.00']);
+  assert.equal(f.result(), '0.00090');
+});
