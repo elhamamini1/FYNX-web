@@ -405,7 +405,7 @@ test('changing temperature units preserves forecast controls and converts all re
 
 test('the generated public Weather script receives its own release cache identity',()=>{
   const {ASSETS,ASSET_VERSIONS,rewriteReferences}=require('./build-release-assets.cjs');
-  const asset='assets/js/world-weather.js',version='20261216-weather-selection-focus-1';
+  const asset='assets/js/world-weather.js',version='20261217-weather-saved-focus-1';
   assert.ok(ASSETS.includes(asset));
   assert.equal(ASSET_VERSIONS[asset],version);
   const source='<script defer src="/'+asset+'"></script><script src="/assets/js/newsroom-page.js?v=existing"></script>';
@@ -515,4 +515,41 @@ test('selecting a Weather search result returns focus to the visible search inpu
       assert.equal(list.querySelector('button').textContent,'Paris, FR');
     },[],async()=>({ok:true,json:async()=>[paris]}));
   }
+});
+
+test('choosing a saved Weather city preserves focused favorite controls until the list changes',async()=>{
+  const paris=['Paris','','FR','11',48.85341,2.3488,'Europe/Paris'];
+  const london=['London','','GB','ENG',51.5072,-0.1276,'Europe/London'];
+  const rome=['Rome','','IT','62',41.9,12.5,'Europe/Rome'];
+  const state={favorites:[paris,london],unit:'C'};
+  await weatherFixture({hours:[weatherHour(30)]},async(doc,requests,setForecast,settle)=>{
+    const saved=doc.querySelector('.wx-saved');
+    const [first,second]=saved.querySelectorAll('button');
+    const input=doc.querySelector('.wx-search input');
+    const save=Array.from(doc.querySelectorAll('.wx-tools button')).find(b=>b.textContent==='Remove location');
+    second.focus();second.click();
+    await settle();
+    assert.equal(doc.activeElement,second);
+    assert.equal(saved.querySelectorAll('button')[0],first);
+    assert.equal(saved.querySelectorAll('button')[1],second);
+    assert.equal(doc.querySelector('.wx-info h2').textContent,'London, GB');
+    assert.equal(save.textContent,'Remove location');
+    assert.deepEqual(JSON.parse(doc.defaultView.localStorage.getItem('fynx-weather-v1')),state);
+    input.focus();input.value='Rome';
+    input.dispatchEvent(new doc.defaultView.Event('input',{bubbles:true}));
+    doc.querySelector('.wx-results button').click();
+    await settle();
+    assert.equal(doc.activeElement,input);
+    assert.equal(saved.querySelectorAll('button')[1],second);
+    assert.equal(save.textContent,'Save location');
+    save.click();
+    assert.equal(saved.querySelectorAll('button').length,3);
+    assert.equal(save.textContent,'Remove location');
+    assert.deepEqual(JSON.parse(doc.defaultView.localStorage.getItem('fynx-weather-v1')).favorites,[paris,london,rome]);
+    save.click();
+    assert.equal(saved.querySelectorAll('button').length,2);
+    assert.equal(save.textContent,'Save location');
+    assert.deepEqual(JSON.parse(doc.defaultView.localStorage.getItem('fynx-weather-v1')),state);
+    assert.deepEqual(requests,[false,false,false]);
+  },[],async()=>({ok:true,json:async()=>[paris,london,rome]}),state);
 });
