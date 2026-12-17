@@ -318,6 +318,22 @@
       (minimumStocks === null || (Number.isSafeInteger(minimumStocks) && minimumStocks >= 20 &&
         Number.isSafeInteger(w?.n) && w.n >= minimumStocks)));
   }
+  // The filtered list is already newest first. Stable sorting keeps that order for ties.
+  function orderValidationWindows(windows, order) {
+    const rows = [...windows];
+    if (order !== 'rank-ic' && order !== 'spread') return rows;
+    const metric = order === 'rank-ic' ? 'ic' : 'spread';
+    const value = w => {
+      const v = w?.[metric];
+      return finite(v) && (metric === 'ic' ? Math.abs(v) <= 1 : finite(v * 100)) ? v : null;
+    };
+    return rows.sort((a, b) => {
+      const x = value(a), y = value(b);
+      if (x === null) return y === null ? 0 : 1;
+      if (y === null) return -1;
+      return x < y ? -1 : x > y ? 1 : 0;
+    });
+  }
   function shownValidationMedians(windows) {
     const paired = windows.filter(w => finite(w?.ic) && Math.abs(w.ic) <= 1 &&
       finite(w?.spread) && finite(w.spread * 100));
@@ -365,6 +381,14 @@
       }
       label.append(stockFilter); controls.append(label);
     }
+    const orderField = el('label', '', 'Sort shown windows ');
+    const order = el('select');
+    order.style.minHeight = '44px';
+    order.setAttribute('aria-label', 'Sort shown windows');
+    for (const [value, label] of [['newest', 'Newest first'], ['rank-ic', 'Lowest rank IC first'], ['spread', 'Lowest long–short spread first']]) {
+      const option = el('option', '', label); option.value = value; order.append(option);
+    }
+    orderField.append(order); controls.append(orderField);
     const status = note(''); status.setAttribute('role', 'status');
     controls.append(status);
     const medians = note(''); medians.classList.add('fx-factor-shown-medians');
@@ -379,8 +403,8 @@
     let chosen = [];
     const shownExport = validationExport(r, () => chosen);
     function updateEvidence() {
-      chosen = shownValidationWindows(r.evidence, filter.value, spreadFilter.value, year.value,
-        stockFilter?.value ? Number(stockFilter.value) : null);
+      chosen = orderValidationWindows(shownValidationWindows(r.evidence, filter.value, spreadFilter.value, year.value,
+        stockFilter?.value ? Number(stockFilter.value) : null), order.value);
       const typical = shownValidationMedians(chosen);
       medians.hidden = chosen.length === 0;
       medians.textContent = !chosen.length ? '' : typical.count
@@ -402,8 +426,9 @@
     spreadFilter.addEventListener('change', updateEvidence);
     year.addEventListener('change', updateEvidence);
     stockFilter?.addEventListener('change', updateEvidence);
+    order.addEventListener('change', updateEvidence);
     updateEvidence();
-    details.append(summary, controls, medians, scroller, shownExport.row, note('Filters use the ending (“Return through”) year and unrounded rank IC and long–short log spread before costs. Minimum stocks uses the recorded count for each window. Download shown windows exports this table; the separate full CSV and summaries still use all applicable windows.'));
+    details.append(summary, controls, medians, scroller, shownExport.row, note('Filters use the ending (“Return through”) year and unrounded rank IC and long–short log spread before costs. Minimum stocks uses the recorded count for each window. Sorting uses unrounded values and puts unavailable values last. Download shown windows keeps the table order; the separate full CSV and summaries still use all applicable windows.'));
     return card('WINNER · VALIDATION BY WINDOW',
       note('Later data only. Each row compares the factor ranking on one date with returns over the next 21 trading days. The spread is the difference in average log return between the two groups, before costs.'),
       ...(r.evidence.length ? [validationExport(r).row, details, annualValidation(r.evidence), validationDirections(r.evidence), validationRecency(r.evidence), note('CSV includes this loop’s seed, rounds and winning formula. Long–short log spreads are decimal values before costs (0.01 = 1 log percentage point).')] : [note('No validation windows had enough stocks.')]));
@@ -449,5 +474,5 @@
   T.PANELS.factorloop = ['FACTORLOOP', 'Factor research loop', 'factorloop']; T.PANEL_DESC.factorloop = 'RD-Agent-style propose → test → feedback, then unseen years'; T.LINK_LABEL.factorloop = 'Full'; T.RENDER.factorloop = renderPanel;
   if (PG) { for (const n of ['factorloop', 'rdagent', 'factorlab']) { T.premium?.(n, 'ai', 'Factor research loop', ['factorloop']); PG.add(n, 'Factor research loop', renderPage); } T.PAGE_NAMES.push('FACTORLOOP', 'RDAGENT', 'FACTORLAB'); }
   const grp = T.EXTRA_GROUPS.find(g => g[0] === 'AI lab'); if (grp) grp[1].push('factorloop'); else T.EXTRA_GROUPS.push(['AI lab', ['factorloop']]);
-  T.FactorLoop = {FAM, prepare, evaluate, loop, spearman, rank, keyOf, sayOf, validationCsv, validationByYear, validationWindowMatches, validationDirectionCounts, recentValidationWindows, shownValidationWindows, stockCountThresholds, shownValidationMedians};
+  T.FactorLoop = {FAM, prepare, evaluate, loop, spearman, rank, keyOf, sayOf, validationCsv, validationByYear, validationWindowMatches, validationDirectionCounts, recentValidationWindows, shownValidationWindows, stockCountThresholds, shownValidationMedians, orderValidationWindows};
 });
