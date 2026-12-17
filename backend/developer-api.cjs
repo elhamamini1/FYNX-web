@@ -12,6 +12,9 @@ const marketHours=require('./developer-markets.cjs');
 const financeTools=require('./developer-finance.cjs');
 const optionsTools=require('./developer-options.cjs');
 const traderTools=require('./developer-trader.cjs');
+const fynxLicense=require('./data/license.cjs');
+// FYNX Data registry source behind each public data route (see backend/data/sources.cjs).
+const DATA_SOURCES=Object.freeze({treasury:'treasury-fiscal',fx:'ecb',companies:'sec-edgar',filings:'sec-edgar',financials:'sec-edgar',revenue:'sec-edgar'});
 // Stateless calculation routes (APIs 6, 7, 8, 11, 12, 13, 14 and 15). They read only the request body and are metered like Risk calls.
 function statelessRoute(route){
  const m=route.match(/^\/v1\/(indicators|portfolio|markets|finance|options|journal|simulation|plan)\/([a-z-]+)$/);if(!m)return null;
@@ -61,6 +64,10 @@ async function runOperation(uid,env,route,input,keyHash=null){
  if(record==='treasury'||reference.routes.includes(record)){
   try{publicData=record==='treasury'?await treasury.read(input):await reference.read(record,input);}
   catch(e){if(e instanceof engine.InputError)throw e;error('unavailable','The data source is unavailable. Retry later.');}
+  // FYNX Data license guard: external data must be cleared for the API channel, and carries its source notice.
+  const sourceId=DATA_SOURCES[record];
+  if(!fynxLicense.decide(sourceId,'api').allowed)error('permission-denied','This dataset is not licensed for redistribution through the API.');
+  publicData={...publicData,license:fynxLicense.notice(sourceId)};
  }
  let meterPending=false;const owner=await ownerOf(uid);
  const output=await db().runTransaction(async tx=>{meterPending=false;
@@ -143,4 +150,4 @@ exports.developerHealth=functions.runWith({timeoutSeconds:15,memory:'256MB',maxI
  res.set('Cache-Control','no-store');if(req.method!=='GET')return res.status(405).end();
  const started=Date.now();try{await db().collection('fynxDeveloperOperations').doc('health').get();const result=engine.risk('risk-reward',{entry_price:'100',stop_loss_price:'90',take_profit_price:'130',direction:'long'});if(result.rr_ratio!=='3')throw new Error('Calculation self-check failed');res.status(200).json({status:'ok',engine_version:2});}catch(e){telemetry('health',503,started);res.status(503).json({status:'unavailable'});}
 });
-exports._test={entitlement,hash,statelessRoute,runOperation};
+exports._test={entitlement,hash,statelessRoute,runOperation,DATA_SOURCES};

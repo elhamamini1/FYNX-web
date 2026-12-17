@@ -1,0 +1,1228 @@
+{
+ "verified": "2026-12-17",
+ "categories": [
+  {
+   "id": "market-prices",
+   "name": "Market prices",
+   "icon": "chart"
+  },
+  {
+   "id": "historical",
+   "name": "Historical data",
+   "icon": "history"
+  },
+  {
+   "id": "fundamentals",
+   "name": "Company fundamentals",
+   "icon": "building"
+  },
+  {
+   "id": "macro",
+   "name": "Macroeconomics",
+   "icon": "globe"
+  },
+  {
+   "id": "ownership",
+   "name": "Institutional ownership",
+   "icon": "bank"
+  },
+  {
+   "id": "news",
+   "name": "Financial news",
+   "icon": "news"
+  },
+  {
+   "id": "derivatives",
+   "name": "Derivatives",
+   "icon": "options"
+  },
+  {
+   "id": "analytics",
+   "name": "FYNX analytics",
+   "icon": "spark"
+  }
+ ],
+ "datasets": [
+  {
+   "id": "fx-reference-rates",
+   "name": "FX reference rates",
+   "category": "market-prices",
+   "frequency": "Daily (ECB, ~16:00 CET)",
+   "sources": [
+    "ecb"
+   ],
+   "status": "available",
+   "api": "POST /v1/markets/fx",
+   "description": "Euro reference rates for USD, GBP, JPY, CHF, CAD and AUD, last 65 business days.",
+   "channels": {
+    "internal": true,
+    "api": true,
+    "mcp": true,
+    "download": true
+   }
+  },
+  {
+   "id": "fx-quotes",
+   "name": "FX quotes",
+   "category": "market-prices",
+   "frequency": "Up to 1 minute",
+   "sources": [
+    "twelve-data",
+    "ecb"
+   ],
+   "status": "internal",
+   "internal": "iOS app, Terminal",
+   "description": "Indicative FX prices for FYNX apps. Display only under the Twelve Data license.",
+   "channels": {
+    "internal": true,
+    "api": false,
+    "mcp": false,
+    "download": false
+   }
+  },
+  {
+   "id": "quotes",
+   "name": "Stock, index and commodity quotes",
+   "category": "market-prices",
+   "frequency": "15 minutes",
+   "sources": [
+    "twelve-data",
+    "yahoo-finance",
+    "nasdaq-com"
+   ],
+   "status": "internal",
+   "internal": "Terminal, Home, Markets",
+   "description": "Delayed quotes for FYNX products. A licensed vendor is needed before external use.",
+   "channels": {
+    "internal": true,
+    "api": false,
+    "mcp": false,
+    "download": false
+   }
+  },
+  {
+   "id": "crypto-quotes",
+   "name": "Crypto prices",
+   "category": "market-prices",
+   "frequency": "15 minutes",
+   "sources": [
+    "coinbase-exchange",
+    "coingecko"
+   ],
+   "status": "internal",
+   "internal": "Terminal scanner, World",
+   "description": "Crypto prices and market caps for FYNX products.",
+   "channels": {
+    "internal": true,
+    "api": false,
+    "mcp": false,
+    "download": false
+   }
+  },
+  {
+   "id": "yield-curve",
+   "name": "U.S. Treasury yield curve",
+   "category": "historical",
+   "frequency": "Daily",
+   "sources": [
+    "treasury-yields"
+   ],
+   "status": "planned",
+   "internal": "Macro Desk",
+   "description": "Par yield curve rates from the U.S. Treasury.",
+   "channels": {
+    "internal": true,
+    "api": true,
+    "mcp": true,
+    "download": true
+   }
+  },
+  {
+   "id": "treasury-records",
+   "name": "U.S. Treasury fiscal records",
+   "category": "historical",
+   "frequency": "Daily to monthly",
+   "sources": [
+    "treasury-fiscal"
+   ],
+   "status": "available",
+   "api": "POST /v1/markets/treasury",
+   "description": "Published Treasury datasets by record date.",
+   "channels": {
+    "internal": true,
+    "api": true,
+    "mcp": true,
+    "download": true
+   }
+  },
+  {
+   "id": "fx-history",
+   "name": "FX history (candles)",
+   "category": "historical",
+   "frequency": "Intraday to daily",
+   "sources": [
+    "dukascopy"
+   ],
+   "status": "internal",
+   "internal": "Quant Analyst, Edge Radar",
+   "description": "Historical FX candles for FYNX analytics engines.",
+   "channels": {
+    "internal": true,
+    "api": false,
+    "mcp": false,
+    "download": false
+   }
+  },
+  {
+   "id": "companies",
+   "name": "Company directory",
+   "category": "fundamentals",
+   "frequency": "Daily",
+   "sources": [
+    "sec-edgar"
+   ],
+   "status": "available",
+   "api": "POST /v1/markets/companies",
+   "description": "SEC company IDs (CIK) by name or ticker.",
+   "channels": {
+    "internal": true,
+    "api": true,
+    "mcp": true,
+    "download": true
+   }
+  },
+  {
+   "id": "filings",
+   "name": "SEC filings",
+   "category": "fundamentals",
+   "frequency": "As filed",
+   "sources": [
+    "sec-edgar"
+   ],
+   "status": "available",
+   "api": "POST /v1/markets/filings",
+   "description": "Recent filings with direct document links, grouped by type.",
+   "channels": {
+    "internal": true,
+    "api": true,
+    "mcp": true,
+    "download": true
+   }
+  },
+  {
+   "id": "financials",
+   "name": "Annual financials",
+   "category": "fundamentals",
+   "frequency": "As filed",
+   "sources": [
+    "sec-edgar"
+   ],
+   "status": "available",
+   "api": "POST /v1/markets/financials",
+   "description": "US GAAP metrics from XBRL company facts.",
+   "channels": {
+    "internal": true,
+    "api": true,
+    "mcp": true,
+    "download": true
+   }
+  },
+  {
+   "id": "revenue",
+   "name": "Quarterly revenue",
+   "category": "fundamentals",
+   "frequency": "As filed",
+   "sources": [
+    "sec-edgar"
+   ],
+   "status": "available",
+   "api": "POST /v1/markets/revenue",
+   "description": "Quarterly revenue in USD from SEC filings.",
+   "channels": {
+    "internal": true,
+    "api": true,
+    "mcp": true,
+    "download": true
+   }
+  },
+  {
+   "id": "macro-indicators",
+   "name": "Macro indicators",
+   "category": "macro",
+   "frequency": "Annual",
+   "sources": [
+    "world-bank"
+   ],
+   "status": "planned",
+   "internal": "Macro Desk, World",
+   "description": "GDP growth, CPI inflation and unemployment by country.",
+   "channels": {
+    "internal": true,
+    "api": true,
+    "mcp": true,
+    "download": true
+   }
+  },
+  {
+   "id": "us-labor",
+   "name": "U.S. labour and prices",
+   "category": "macro",
+   "frequency": "Monthly / weekly",
+   "sources": [
+    "bls",
+    "dol-claims"
+   ],
+   "status": "planned",
+   "internal": "World, Research",
+   "description": "CPI, unemployment and jobless claims from the originating agencies.",
+   "channels": {
+    "internal": true,
+    "api": true,
+    "mcp": true,
+    "download": true
+   }
+  },
+  {
+   "id": "policy-rates",
+   "name": "Central bank policy rates",
+   "category": "macro",
+   "frequency": "Weekly",
+   "sources": [
+    "bis"
+   ],
+   "status": "internal",
+   "internal": "Macro Desk (webMacroData)",
+   "description": "Policy rates for major economies. External use waits on a pricing decision (BIS terms).",
+   "channels": {
+    "internal": true,
+    "api": false,
+    "mcp": false,
+    "download": false
+   }
+  },
+  {
+   "id": "reference-rates",
+   "name": "U.S. reference rates (EFFR, SOFR)",
+   "category": "macro",
+   "frequency": "Daily",
+   "sources": [
+    "nyfed-markets"
+   ],
+   "status": "planned",
+   "internal": "Macro Desk",
+   "description": "New York Fed reference rates, served with the required notice.",
+   "channels": {
+    "internal": true,
+    "api": true,
+    "mcp": true,
+    "download": false
+   }
+  },
+  {
+   "id": "official-releases",
+   "name": "Official releases",
+   "category": "macro",
+   "frequency": "As published",
+   "sources": [
+    "federal-reserve",
+    "bea",
+    "ecb"
+   ],
+   "status": "internal",
+   "internal": "News, Home (webMarketFeed)",
+   "description": "Release metadata from the Federal Reserve, BEA and ECB.",
+   "channels": {
+    "internal": true,
+    "api": true,
+    "mcp": true,
+    "download": true
+   }
+  },
+  {
+   "id": "cot",
+   "name": "Commitments of Traders",
+   "category": "ownership",
+   "frequency": "Weekly (Friday)",
+   "sources": [
+    "cftc-cot"
+   ],
+   "status": "planned",
+   "internal": "Terminal positioning",
+   "description": "Futures positioning by trader category.",
+   "channels": {
+    "internal": true,
+    "api": true,
+    "mcp": true,
+    "download": true
+   }
+  },
+  {
+   "id": "institutional-ownership",
+   "name": "13F institutional holdings",
+   "category": "ownership",
+   "frequency": "Quarterly",
+   "sources": [
+    "sec-edgar"
+   ],
+   "status": "planned",
+   "description": "Holdings reported on Form 13F.",
+   "channels": {
+    "internal": true,
+    "api": true,
+    "mcp": true,
+    "download": true
+   }
+  },
+  {
+   "id": "insider-transactions",
+   "name": "Insider transactions",
+   "category": "ownership",
+   "frequency": "As filed",
+   "sources": [
+    "sec-edgar"
+   ],
+   "status": "planned",
+   "description": "Forms 3, 4 and 5 from SEC EDGAR.",
+   "channels": {
+    "internal": true,
+    "api": true,
+    "mcp": true,
+    "download": true
+   }
+  },
+  {
+   "id": "headlines",
+   "name": "Market headlines",
+   "category": "news",
+   "frequency": "5 minutes",
+   "sources": [
+    "publisher-rss",
+    "google-news"
+   ],
+   "status": "internal",
+   "internal": "News, Home",
+   "description": "Publisher headlines with link-out only.",
+   "channels": {
+    "internal": true,
+    "api": false,
+    "mcp": false,
+    "download": false
+   }
+  },
+  {
+   "id": "world-events",
+   "name": "World events index",
+   "category": "news",
+   "frequency": "15 minutes",
+   "sources": [
+    "gdelt"
+   ],
+   "status": "planned",
+   "internal": "World",
+   "description": "Global news and event index from GDELT.",
+   "channels": {
+    "internal": true,
+    "api": true,
+    "mcp": true,
+    "download": true
+   }
+  },
+  {
+   "id": "vix",
+   "name": "Volatility (VIX)",
+   "category": "derivatives",
+   "frequency": "Daily",
+   "sources": [
+    "cboe"
+   ],
+   "status": "internal",
+   "internal": "Terminal, Research",
+   "description": "Cboe volatility index history. Proprietary to Cboe.",
+   "channels": {
+    "internal": true,
+    "api": false,
+    "mcp": false,
+    "download": false
+   }
+  },
+  {
+   "id": "options-chains",
+   "name": "Options chains",
+   "category": "derivatives",
+   "frequency": "Delayed",
+   "sources": [
+    "cboe"
+   ],
+   "status": "internal",
+   "internal": "Terminal OptLab",
+   "description": "Delayed options chains. Proprietary to Cboe.",
+   "channels": {
+    "internal": true,
+    "api": false,
+    "mcp": false,
+    "download": false
+   }
+  },
+  {
+   "id": "options-analytics",
+   "name": "Options analytics",
+   "category": "analytics",
+   "frequency": "On request",
+   "sources": [],
+   "status": "available",
+   "api": "POST /v1/options/*",
+   "description": "Black-Scholes pricing, implied volatility, payoff, probability and expected move. Computed from your inputs.",
+   "channels": {
+    "internal": true,
+    "api": true,
+    "mcp": true,
+    "download": true
+   }
+  },
+  {
+   "id": "risk-analytics",
+   "name": "Risk and portfolio analytics",
+   "category": "analytics",
+   "frequency": "On request",
+   "sources": [],
+   "status": "available",
+   "api": "POST /v1/risk/*, /v1/portfolio/*",
+   "description": "Position size, margin, drawdown, exposure and performance.",
+   "channels": {
+    "internal": true,
+    "api": true,
+    "mcp": true,
+    "download": true
+   }
+  },
+  {
+   "id": "indicators",
+   "name": "Technical indicators",
+   "category": "analytics",
+   "frequency": "On request",
+   "sources": [],
+   "status": "available",
+   "api": "POST /v1/indicators/*",
+   "description": "SMA, EMA, RSI, MACD, Bollinger, ATR, stochastic, VWAP and screening.",
+   "channels": {
+    "internal": true,
+    "api": true,
+    "mcp": true,
+    "download": true
+   }
+  },
+  {
+   "id": "market-hours",
+   "name": "Market hours and holidays",
+   "category": "analytics",
+   "frequency": "Static calendar",
+   "sources": [],
+   "status": "available",
+   "api": "POST /v1/markets/status, /holidays, /sessions",
+   "description": "Exchange status, holidays and FX sessions.",
+   "channels": {
+    "internal": true,
+    "api": true,
+    "mcp": true,
+    "download": true
+   }
+  },
+  {
+   "id": "fynx-scores",
+   "name": "FYNX sentiment and risk scores",
+   "category": "analytics",
+   "frequency": "Planned",
+   "sources": [],
+   "status": "planned",
+   "description": "Original FYNX indicators built only from cleared inputs.",
+   "channels": {
+    "internal": true,
+    "api": true,
+    "mcp": true,
+    "download": true
+   }
+  }
+ ],
+ "sources": [
+  {
+   "id": "sec-edgar",
+   "name": "SEC EDGAR",
+   "provider": "U.S. Securities and Exchange Commission",
+   "category": "fundamentals",
+   "license": "open",
+   "summary": "U.S. federal government data in the public domain.",
+   "attribution": "Source: U.S. SEC EDGAR",
+   "terms": "https://www.sec.gov/os/accessing-edgar-data",
+   "channels": {
+    "internal": true,
+    "api": true,
+    "mcp": true,
+    "download": true
+   },
+   "replacement": null
+  },
+  {
+   "id": "treasury-fiscal",
+   "name": "Treasury Fiscal Data",
+   "provider": "U.S. Treasury, Bureau of the Fiscal Service",
+   "category": "macro",
+   "license": "open",
+   "summary": "U.S. federal government data; Fiscal Data API terms permit public use.",
+   "attribution": "Source: U.S. Treasury Fiscal Data",
+   "terms": "https://fiscaldata.treasury.gov/api-documentation/",
+   "channels": {
+    "internal": true,
+    "api": true,
+    "mcp": true,
+    "download": true
+   },
+   "replacement": null
+  },
+  {
+   "id": "treasury-yields",
+   "name": "Treasury Daily Yield Curve",
+   "provider": "U.S. Department of the Treasury",
+   "category": "rates",
+   "license": "open",
+   "summary": "U.S. federal government data in the public domain.",
+   "attribution": "Source: U.S. Treasury",
+   "terms": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates",
+   "channels": {
+    "internal": true,
+    "api": true,
+    "mcp": true,
+    "download": true
+   },
+   "replacement": null
+  },
+  {
+   "id": "federal-reserve",
+   "name": "Federal Reserve Board releases",
+   "provider": "Board of Governors of the Federal Reserve System",
+   "category": "macro",
+   "license": "open",
+   "summary": "Federal Reserve Board publications are generally public domain; third-party content excluded.",
+   "attribution": "Source: Federal Reserve Board",
+   "terms": "https://www.federalreserve.gov/disclaimer.htm",
+   "channels": {
+    "internal": true,
+    "api": true,
+    "mcp": true,
+    "download": true
+   },
+   "replacement": null
+  },
+  {
+   "id": "bea",
+   "name": "BEA releases",
+   "provider": "U.S. Bureau of Economic Analysis",
+   "category": "macro",
+   "license": "open",
+   "summary": "U.S. federal government data in the public domain.",
+   "attribution": "Source: U.S. BEA",
+   "terms": "https://www.bea.gov/help/guidelines-for-citing-bea",
+   "channels": {
+    "internal": true,
+    "api": true,
+    "mcp": true,
+    "download": true
+   },
+   "replacement": null
+  },
+  {
+   "id": "bls",
+   "name": "BLS Public Data API",
+   "provider": "U.S. Bureau of Labor Statistics",
+   "category": "macro",
+   "license": "open",
+   "summary": "U.S. federal government data in the public domain.",
+   "attribution": "Source: U.S. BLS",
+   "terms": "https://www.bls.gov/opub/copyright-information.htm",
+   "channels": {
+    "internal": true,
+    "api": true,
+    "mcp": true,
+    "download": true
+   },
+   "replacement": null
+  },
+  {
+   "id": "dol-claims",
+   "name": "Unemployment Insurance claims",
+   "provider": "U.S. Department of Labor",
+   "category": "macro",
+   "license": "open",
+   "summary": "U.S. federal government data in the public domain.",
+   "attribution": "Source: U.S. Department of Labor",
+   "terms": "https://www.dol.gov/general/aboutdol/copyright",
+   "channels": {
+    "internal": true,
+    "api": true,
+    "mcp": true,
+    "download": true
+   },
+   "replacement": null
+  },
+  {
+   "id": "cftc-cot",
+   "name": "Commitments of Traders",
+   "provider": "U.S. Commodity Futures Trading Commission",
+   "category": "positioning",
+   "license": "open",
+   "summary": "U.S. federal government data in the public domain.",
+   "attribution": "Source: CFTC Commitments of Traders",
+   "terms": "https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm",
+   "channels": {
+    "internal": true,
+    "api": true,
+    "mcp": true,
+    "download": true
+   },
+   "replacement": null
+  },
+  {
+   "id": "nyfed-markets",
+   "name": "New York Fed Markets Data API",
+   "provider": "Federal Reserve Bank of New York",
+   "category": "rates",
+   "license": "conditional",
+   "summary": "Reference rates may be republished subject to the New York Fed Terms of Use and its required republication notice.",
+   "attribution": "The data is subject to the Terms of Use posted at newyorkfed.org. The New York Fed is not responsible for publication of the data by FYNX, does not sanction or endorse any particular republication, and has no liability for your use.",
+   "terms": "https://www.newyorkfed.org/privacy/termsofuse",
+   "channels": {
+    "internal": true,
+    "api": true,
+    "mcp": true,
+    "download": false
+   },
+   "replacement": null
+  },
+  {
+   "id": "ecb",
+   "name": "ECB Data Portal",
+   "provider": "European Central Bank",
+   "category": "fx",
+   "license": "conditional",
+   "summary": "ESCB statistics may be reused free of charge, commercially or not, if the source is quoted and the statistics are not modified. Third-party data excluded.",
+   "attribution": "Source: ECB statistics",
+   "terms": "https://www.ecb.europa.eu/stats/ecb_statistics/governance_and_quality_framework/html/usage_policy.en.html",
+   "channels": {
+    "internal": true,
+    "api": true,
+    "mcp": true,
+    "download": true
+   },
+   "replacement": null
+  },
+  {
+   "id": "bis",
+   "name": "BIS Data Portal",
+   "provider": "Bank for International Settlements",
+   "category": "rates",
+   "license": "conditional",
+   "summary": "Use is unrestricted if BIS is cited, use is not misleading, and in a commercial product the statistics add no extra charge for users.",
+   "attribution": "Source: Bank for International Settlements",
+   "terms": "https://www.bis.org/terms_statistics.htm",
+   "channels": {
+    "internal": true,
+    "api": false,
+    "mcp": false,
+    "download": false
+   },
+   "replacement": "Enable for the API/MCP only on free, unmetered routes. Owner decision on pricing required."
+  },
+  {
+   "id": "world-bank",
+   "name": "World Bank Indicators API",
+   "provider": "World Bank",
+   "category": "macro",
+   "license": "open",
+   "summary": "World Bank datasets are licensed under Creative Commons Attribution 4.0 unless noted.",
+   "attribution": "Source: World Bank, CC BY 4.0",
+   "terms": "https://www.worldbank.org/en/about/legal/terms-of-use-for-datasets",
+   "channels": {
+    "internal": true,
+    "api": true,
+    "mcp": true,
+    "download": true
+   },
+   "replacement": null
+  },
+  {
+   "id": "boe",
+   "name": "Bank of England Database",
+   "provider": "Bank of England",
+   "category": "rates",
+   "license": "review",
+   "summary": "The Database has its own reuse terms. External reuse has not been confirmed yet.",
+   "attribution": "Source: Bank of England",
+   "terms": "https://www.bankofengland.co.uk/legal",
+   "channels": {
+    "internal": true,
+    "api": false,
+    "mcp": false,
+    "download": false
+   },
+   "replacement": null
+  },
+  {
+   "id": "fred",
+   "name": "FRED",
+   "provider": "Federal Reserve Bank of St. Louis",
+   "category": "macro",
+   "license": "display",
+   "summary": "FRED terms cover personal, non-commercial use; third-party series need the owner's permission for commercial redistribution. Public-domain series are sourced from the originating agency for external use.",
+   "attribution": "Source: FRED, Federal Reserve Bank of St. Louis, and the original source",
+   "terms": "https://fred.stlouisfed.org/legal/",
+   "channels": {
+    "internal": true,
+    "api": false,
+    "mcp": false,
+    "download": false
+   },
+   "replacement": null
+  },
+  {
+   "id": "frankfurter",
+   "name": "Frankfurter",
+   "provider": "Frankfurter (open source, ECB-derived)",
+   "category": "fx",
+   "license": "conditional",
+   "summary": "Open-source service republishing ECB reference rates; ECB reuse conditions apply. FYNX Data serves the same rates from the ECB directly for external use.",
+   "attribution": "Source: ECB statistics via Frankfurter",
+   "terms": "https://frankfurter.dev/",
+   "channels": {
+    "internal": true,
+    "api": false,
+    "mcp": false,
+    "download": false
+   },
+   "replacement": null
+  },
+  {
+   "id": "gdelt",
+   "name": "GDELT Project",
+   "provider": "The GDELT Project",
+   "category": "news",
+   "license": "open",
+   "summary": "Unlimited and unrestricted use, including commercial; redistribution allowed with a citation and link.",
+   "attribution": "Data: The GDELT Project (https://www.gdeltproject.org/)",
+   "terms": "https://www.gdeltproject.org/about.html#termsofuse",
+   "channels": {
+    "internal": true,
+    "api": true,
+    "mcp": true,
+    "download": true
+   },
+   "replacement": null
+  },
+  {
+   "id": "usgs",
+   "name": "USGS Earthquake feed",
+   "provider": "U.S. Geological Survey",
+   "category": "alternative",
+   "license": "open",
+   "summary": "U.S. federal government data in the public domain.",
+   "attribution": "Source: USGS",
+   "terms": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+   "channels": {
+    "internal": true,
+    "api": true,
+    "mcp": true,
+    "download": true
+   },
+   "replacement": null
+  },
+  {
+   "id": "nasa-eonet",
+   "name": "NASA EONET",
+   "provider": "NASA",
+   "category": "alternative",
+   "license": "open",
+   "summary": "NASA data is generally not copyrighted; event sources may carry their own terms.",
+   "attribution": "Source: NASA EONET",
+   "terms": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+   "channels": {
+    "internal": true,
+    "api": true,
+    "mcp": true,
+    "download": true
+   },
+   "replacement": null
+  },
+  {
+   "id": "openfema",
+   "name": "OpenFEMA",
+   "provider": "U.S. Federal Emergency Management Agency",
+   "category": "alternative",
+   "license": "open",
+   "summary": "U.S. federal government data; OpenFEMA terms require not implying FEMA endorsement.",
+   "attribution": "Source: FEMA OpenFEMA (not endorsed by FEMA)",
+   "terms": "https://www.fema.gov/about/openfema/terms-conditions",
+   "channels": {
+    "internal": true,
+    "api": true,
+    "mcp": true,
+    "download": true
+   },
+   "replacement": null
+  },
+  {
+   "id": "gdacs",
+   "name": "GDACS",
+   "provider": "European Commission JRC / UN OCHA",
+   "category": "alternative",
+   "license": "review",
+   "summary": "Reuse terms for redistribution have not been confirmed.",
+   "attribution": "Source: GDACS",
+   "terms": "https://www.gdacs.org/About/termsofuse.aspx",
+   "channels": {
+    "internal": true,
+    "api": false,
+    "mcp": false,
+    "download": false
+   },
+   "replacement": null
+  },
+  {
+   "id": "central-bank-sites",
+   "name": "Central bank websites (links)",
+   "provider": "BoJ, RBA, Bank of Canada, Japan MoF and others",
+   "category": "macro",
+   "license": "display",
+   "summary": "Linked, not copied. Each site keeps its own terms.",
+   "attribution": "Links to the official source",
+   "terms": null,
+   "channels": {
+    "internal": true,
+    "api": false,
+    "mcp": false,
+    "download": false
+   },
+   "replacement": null
+  },
+  {
+   "id": "twelve-data",
+   "name": "Twelve Data",
+   "provider": "Twelve Data",
+   "category": "market-prices",
+   "license": "display",
+   "summary": "Display inside FYNX products with attribution. Redistribution needs an Enterprise agreement or Redistribution Rights add-on.",
+   "attribution": "Data provided by Twelve Data",
+   "terms": "https://support.twelvedata.com/en/articles/12647398-attribution-rules",
+   "channels": {
+    "internal": true,
+    "api": false,
+    "mcp": false,
+    "download": false
+   },
+   "replacement": null
+  },
+  {
+   "id": "dukascopy",
+   "name": "Dukascopy historical data",
+   "provider": "Dukascopy Bank",
+   "category": "market-prices",
+   "license": "review",
+   "summary": "Free historical feed. Commercial redistribution terms not confirmed; treated as internal analytics input only.",
+   "attribution": "Source: Dukascopy",
+   "terms": "https://www.dukascopy.com/swiss/english/legal/",
+   "channels": {
+    "internal": true,
+    "api": false,
+    "mcp": false,
+    "download": false
+   },
+   "replacement": null
+  },
+  {
+   "id": "coinbase-exchange",
+   "name": "Coinbase Exchange market data",
+   "provider": "Coinbase",
+   "category": "crypto",
+   "license": "restricted",
+   "summary": "Market Data Terms restrict redistributing, displaying or disseminating the data and derived works without authorisation.",
+   "attribution": null,
+   "terms": "https://www.coinbase.com/legal/market_data",
+   "channels": {
+    "internal": true,
+    "api": false,
+    "mcp": false,
+    "download": false
+   },
+   "replacement": "Become a Coinbase authorised redistributor, or use a licensed crypto feed (needs owner approval)."
+  },
+  {
+   "id": "coingecko",
+   "name": "CoinGecko (Demo plan)",
+   "provider": "CoinGecko",
+   "category": "crypto",
+   "license": "restricted",
+   "summary": "Demo plan requires attribution and has no commercial license. Commercial license starts on paid plans; redistribution needs Enterprise.",
+   "attribution": "Data provided by CoinGecko",
+   "terms": "https://www.coingecko.com/en/api/pricing",
+   "channels": {
+    "internal": true,
+    "api": false,
+    "mcp": false,
+    "download": false
+   },
+   "replacement": "CoinGecko Basic plan adds a commercial display license (paid; needs owner approval). Redistribution needs Enterprise."
+  },
+  {
+   "id": "alternative-me",
+   "name": "Crypto Fear & Greed Index",
+   "provider": "alternative.me",
+   "category": "sentiment",
+   "license": "display",
+   "summary": "Commercial use allowed with attribution right next to the displayed data. API redistribution is not addressed; ask before enabling.",
+   "attribution": "Crypto Fear & Greed Index by alternative.me",
+   "terms": "https://alternative.me/crypto/fear-and-greed-index/",
+   "channels": {
+    "internal": true,
+    "api": false,
+    "mcp": false,
+    "download": false
+   },
+   "replacement": null
+  },
+  {
+   "id": "exchangerate-api-open",
+   "name": "ExchangeRate-API open access",
+   "provider": "ExchangeRate-API",
+   "category": "fx",
+   "license": "display",
+   "summary": "Free for personal or commercial currency conversion with an attribution link. Redistribution not allowed.",
+   "attribution": "Rates By Exchange Rate API",
+   "terms": "https://www.exchangerate-api.com/docs/free",
+   "channels": {
+    "internal": true,
+    "api": false,
+    "mcp": false,
+    "download": false
+   },
+   "replacement": "iOS falls back to FYNX Data ECB reference rates (open) instead."
+  },
+  {
+   "id": "cboe",
+   "name": "Cboe delayed quotes and VIX history",
+   "provider": "Cboe Global Markets",
+   "category": "derivatives",
+   "license": "restricted",
+   "summary": "Proprietary Cboe data. Website use is governed by Cboe website terms; external redistribution is prohibited without a data agreement.",
+   "attribution": null,
+   "terms": "https://www.cboe.com/terms/",
+   "channels": {
+    "internal": true,
+    "api": false,
+    "mcp": false,
+    "download": false
+   },
+   "replacement": "Cboe data agreement or a licensed options vendor (paid; needs owner approval)."
+  },
+  {
+   "id": "yahoo-finance",
+   "name": "Yahoo Finance (unofficial endpoints)",
+   "provider": "Yahoo",
+   "category": "market-prices",
+   "license": "restricted",
+   "summary": "Unofficial endpoints. Yahoo API terms bar earning income from the APIs without written permission.",
+   "attribution": null,
+   "terms": "https://legal.yahoo.com/us/en/yahoo/terms/product-atos/apiforydn/index.html",
+   "channels": {
+    "internal": true,
+    "api": false,
+    "mcp": false,
+    "download": false
+   },
+   "replacement": "FX: ECB reference rates. Yields: U.S. Treasury. Quotes: Twelve Data (existing subscription, display only). Index levels: licensed vendor (needs approval)."
+  },
+  {
+   "id": "nasdaq-com",
+   "name": "Nasdaq.com (unofficial endpoints)",
+   "provider": "Nasdaq",
+   "category": "market-prices",
+   "license": "restricted",
+   "summary": "Website endpoints with no published API license.",
+   "attribution": null,
+   "terms": "https://www.nasdaq.com/terms-of-use",
+   "channels": {
+    "internal": true,
+    "api": false,
+    "mcp": false,
+    "download": false
+   },
+   "replacement": "Earnings: SEC 8-K Item 2.02 filings (public domain). Constituents: issuer-published ETF holdings or licensed vendor."
+  },
+  {
+   "id": "forexfactory",
+   "name": "ForexFactory calendar (faireconomy feed)",
+   "provider": "Fair Economy, Inc.",
+   "category": "macro",
+   "license": "restricted",
+   "summary": "No published license for reuse of the calendar feed.",
+   "attribution": null,
+   "terms": "https://www.forexfactory.com/notices",
+   "channels": {
+    "internal": true,
+    "api": false,
+    "mcp": false,
+    "download": false
+   },
+   "replacement": "Build the calendar from official release schedules: BLS, BEA, Federal Reserve FOMC, ECB, BoE (all free)."
+  },
+  {
+   "id": "umich-sentiment",
+   "name": "University of Michigan Surveys of Consumers",
+   "provider": "University of Michigan",
+   "category": "sentiment",
+   "license": "restricted",
+   "summary": "Copyrighted series. Redistribution needs the University of Michigan's permission.",
+   "attribution": null,
+   "terms": "https://www.sca.isr.umich.edu/",
+   "channels": {
+    "internal": true,
+    "api": false,
+    "mcp": false,
+    "download": false
+   },
+   "replacement": "Request permission from the University of Michigan, or show a link only."
+  },
+  {
+   "id": "wikipedia",
+   "name": "Wikipedia (index constituent lists)",
+   "provider": "Wikimedia Foundation",
+   "category": "reference",
+   "license": "display",
+   "summary": "Text under CC BY-SA 4.0 (share-alike). Kept for internal display with attribution; not redistributed.",
+   "attribution": "Source: Wikipedia, CC BY-SA 4.0",
+   "terms": "https://en.wikipedia.org/wiki/Wikipedia:Copyrights",
+   "channels": {
+    "internal": true,
+    "api": false,
+    "mcp": false,
+    "download": false
+   },
+   "replacement": null
+  },
+  {
+   "id": "google-news",
+   "name": "Google News RSS",
+   "provider": "Google",
+   "category": "news",
+   "license": "restricted",
+   "summary": "Aggregated publisher headlines. Linking out is fine; redistribution is not licensed.",
+   "attribution": null,
+   "terms": "https://policies.google.com/terms",
+   "channels": {
+    "internal": true,
+    "api": false,
+    "mcp": false,
+    "download": false
+   },
+   "replacement": "GDELT news index (open, commercial use allowed) plus official release feeds."
+  },
+  {
+   "id": "publisher-rss",
+   "name": "Publisher RSS feeds",
+   "provider": "CNBC, Reuters, MarketWatch, Investing.com, FXStreet, CoinDesk",
+   "category": "news",
+   "license": "display",
+   "summary": "Headline and link-out display only, per each publisher's RSS terms. Never redistributed.",
+   "attribution": null,
+   "terms": null,
+   "channels": {
+    "internal": true,
+    "api": false,
+    "mcp": false,
+    "download": false
+   },
+   "replacement": null
+  },
+  {
+   "id": "unsplash",
+   "name": "Unsplash",
+   "provider": "Unsplash",
+   "category": "media",
+   "license": "display",
+   "summary": "Unsplash license and API guidelines: hotlink images and credit the photographer.",
+   "attribution": "Photo by <photographer> on Unsplash",
+   "terms": "https://unsplash.com/api-terms",
+   "channels": {
+    "internal": true,
+    "api": false,
+    "mcp": false,
+    "download": false
+   },
+   "replacement": null
+  },
+  {
+   "id": "trading-economics",
+   "name": "Trading Economics calendar",
+   "provider": "Trading Economics",
+   "category": "macro",
+   "license": "restricted",
+   "summary": "Paid commercial API. Use depends on the subscription; no subscription is recorded.",
+   "attribution": null,
+   "terms": "https://tradingeconomics.com/terms",
+   "channels": {
+    "internal": true,
+    "api": false,
+    "mcp": false,
+    "download": false
+   },
+   "replacement": "Official release schedules (same plan as ForexFactory)."
+  },
+  {
+   "id": "tradingview-widgets",
+   "name": "TradingView widgets",
+   "provider": "TradingView",
+   "category": "charts",
+   "license": "display",
+   "summary": "Embedded widgets under TradingView widget terms. FYNX never receives the data.",
+   "attribution": null,
+   "terms": "https://www.tradingview.com/widget-policies/",
+   "channels": {
+    "internal": true,
+    "api": false,
+    "mcp": false,
+    "download": false
+   },
+   "replacement": null
+  },
+  {
+   "id": "metaapi",
+   "name": "MetaApi (MT4/MT5 accounts)",
+   "provider": "MetaApi",
+   "category": "accounts",
+   "license": "private",
+   "summary": "The customer's own trading account data. Never aggregated or redistributed.",
+   "attribution": null,
+   "terms": "https://metaapi.cloud/terms",
+   "channels": {
+    "internal": false,
+    "api": false,
+    "mcp": false,
+    "download": false
+   },
+   "replacement": null
+  },
+  {
+   "id": "exchange-accounts",
+   "name": "Exchange account connections",
+   "provider": "Binance and other exchanges",
+   "category": "accounts",
+   "license": "private",
+   "summary": "The customer's own exchange account data, read with the customer's read-only key.",
+   "attribution": null,
+   "terms": null,
+   "channels": {
+    "internal": false,
+    "api": false,
+    "mcp": false,
+    "download": false
+   },
+   "replacement": null
+  }
+ ]
+}
