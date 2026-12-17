@@ -496,6 +496,11 @@
                 <input id="compareFeePercent" type="number" step="any" min="0" inputmode="decimal" aria-describedby="compareFeeHelp" placeholder="e.g. 0.05">
                 <div class="muted" id="compareFeeHelp">Try a second fee rate without changing your prices, position size or shared scenario.</div>
               </div>
+              <div class="field-group">
+                <label for="rewardRiskGoal">Reward-to-risk goal <span class="opt">optional</span></label>
+                <input id="rewardRiskGoal" type="number" step="any" min="0" inputmode="decimal" aria-describedby="rewardRiskGoalHelp" placeholder="e.g. 2 for 2 : 1">
+                <div class="muted" id="rewardRiskGoalHelp">Uses your stop price and both fees to estimate an exit price. Not included in the scenario link.</div>
+              </div>
             </div>
 
             <div class="actions">
@@ -553,6 +558,7 @@
     const targetProfitInput = document.getElementById("targetProfit");
     const stopPriceInput = document.getElementById("stopPrice");
     const compareFeeInput = document.getElementById("compareFeePercent");
+    const rewardRiskGoalInput = document.getElementById("rewardRiskGoal");
     const calculateBtn = document.getElementById("calculateBtn");
     const clearBtn = document.getElementById("clearBtn");
     const resultArea = document.getElementById("resultArea");
@@ -568,7 +574,7 @@
       resultArea.firstElementChild.append(message);
       announceCrypto(message);
     }
-    const scenarioFields = [coinInput, capitalInput, entryPriceInput, exitPriceInput, feePercentInput, tradeTypeInput, targetProfitInput, stopPriceInput, compareFeeInput];
+    const scenarioFields = [coinInput, capitalInput, entryPriceInput, exitPriceInput, feePercentInput, tradeTypeInput, targetProfitInput, stopPriceInput, compareFeeInput, rewardRiskGoalInput];
     let evaluatedValues = null;
     const hasBadInput = field => field.validity?.badInput === true;
 
@@ -760,20 +766,24 @@
     function cryptoPlanCheck({ capital, entryPrice, feeRate, tradeType, netPnL, price }) {
       const targetText = targetProfitInput.value.trim();
       const stopText = stopPriceInput.value.trim();
+      const goalText = rewardRiskGoalInput.value.trim();
+      const badGoal = hasBadInput(rewardRiskGoalInput);
       const badTarget = hasBadInput(targetProfitInput);
       const badStop = hasBadInput(stopPriceInput);
-      if (!targetText && !stopText && !badTarget && !badStop) return "";
+      if (!targetText && !stopText && !badTarget && !badStop && !goalText && !badGoal) return "";
       const quantity = capital / entryPrice;
       const long = tradeType === "long";
       const netAt = exit => (long ? 1 : -1) * (exit - entryPrice) * quantity - capital * feeRate - exit * quantity * feeRate;
       const move = exit => signedPct((exit / entryPrice - 1) * 100) + " from entry";
+      const exitFor = target => long ? entryPrice * (1 + feeRate + target / capital) / (1 - feeRate) : entryPrice * (1 - feeRate - target / capital) / (1 + feeRate);
       const rows = [], notes = [];
+      let stopLoss;
       if (targetText || badTarget) {
         const target = parseFloat(targetText);
         if (badTarget || !Number.isFinite(target) || target <= 0) {
           notes.push("Target profit must be a number above 0.");
         } else {
-          const exit = long ? entryPrice * (1 + feeRate + target / capital) / (1 - feeRate) : entryPrice * (1 - feeRate - target / capital) / (1 + feeRate);
+          const exit = exitFor(target);
           if (!long && exit <= 0) notes.push("A short of " + money(capital) + " cannot make " + money(target) + ": even if the price fell to 0 the most it could make after fees is " + money(capital * (1 - feeRate)) + ".");
           else if (!(exit > 0) || ![exit, (exit / entryPrice - 1) * 100].every(Number.isFinite)) notes.push("Target profit exceeds the supported calculation range.");
           else rows.push(["Exit price for +" + money(target), price(exit), move(exit)]);
@@ -790,12 +800,36 @@
           if (![atStop, (stop / entryPrice - 1) * 100, atStop / capital * 100].every(Number.isFinite)) {
             notes.push("Stop price exceeds the supported calculation range.");
           } else {
+            if (atStop < 0) stopLoss = -atStop;
             rows.push(["Loss at stop", "−" + money(Math.abs(atStop)), move(stop) + ", " + signedPct(atStop / capital * 100) + " of the stake"]);
             if (netPnL > 0 && atStop < 0) {
               const ratio = netPnL / Math.abs(atStop);
               if (Number.isFinite(ratio)) rows.push(["Reward to risk", fmt(ratio, 2, 2) + " : 1", "net profit at your exit ÷ net loss at the stop"]);
               else notes.push("Reward to risk exceeds the supported calculation range.");
             } else if (netPnL <= 0) notes.push("Reward to risk needs an exit that ends in profit after fees.");
+          }
+        }
+      }
+      if (goalText || badGoal) {
+        const goal = Number(goalText);
+        if (badGoal || !Number.isFinite(goal) || goal <= 0) {
+          notes.push("Reward-to-risk goal must be a number above 0.");
+        } else if (!(stopLoss > 0)) {
+          notes.push("Enter a valid stop price to estimate an exit for your reward-to-risk goal.");
+        } else {
+          const reward = stopLoss * goal;
+          const exit = exitFor(reward), net = netAt(exit);
+          if (![reward, exit, net, (exit / entryPrice - 1) * 100].every(Number.isFinite)) {
+            notes.push("Reward-to-risk goal exceeds the supported calculation range.");
+          } else if (!long && exit <= 0) {
+            notes.push("This short cannot reach this reward-to-risk goal at a positive exit price after fees.");
+          } else if (price(exit) === price(0)) {
+            notes.push("The estimated exit price is smaller than this calculator can display.");
+          } else if (!(reward > 0 && net > 0) || price(exit) === price(exitFor(0))) {
+            notes.push("This goal is too close to break-even to show a distinct exit price at this precision.");
+          } else {
+            const rewardText = reward < 0.01 ? "Less than $0.01" : money(reward);
+            rows.push(["Exit price for " + goal + " : 1", price(exit), rewardText + " net profit after fees · " + move(exit)]);
           }
         }
       }
@@ -864,6 +898,7 @@
       targetProfitInput.value = "";
       stopPriceInput.value = "";
       compareFeeInput.value = "";
+      rewardRiskGoalInput.value = "";
       showPendingResult("Your crypto trade result will appear here.");
       announceCrypto("Inputs and estimate cleared.");
     }
@@ -891,7 +926,7 @@
       input.addEventListener("change", invalidateEditedResult);
     });
 
-    [coinInput, capitalInput, entryPriceInput, exitPriceInput, feePercentInput, targetProfitInput, stopPriceInput, compareFeeInput].forEach(input => {
+    [coinInput, capitalInput, entryPriceInput, exitPriceInput, feePercentInput, targetProfitInput, stopPriceInput, compareFeeInput, rewardRiskGoalInput].forEach(input => {
       input.addEventListener("keydown", (e) => {
         if (e.key === "Enter") calculateCryptoTrade();
       });
