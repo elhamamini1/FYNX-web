@@ -26,7 +26,7 @@ html body.newsroom-page .newsroom-main { width: min(100%, 1320px); max-width: 13
 .newsroom-toolbar p { margin-top: 5px; color: var(--terminal-muted); font: 10px/1.7 ui-monospace, SFMono-Regular, Consolas, monospace; }
 .newsroom-toolbar button, .newsroom-more { flex-shrink: 0; padding: 9px 12px; border: 1px solid var(--terminal-line); border-radius: 0; background: var(--terminal-bg); color: var(--terminal-text); font: 600 11px/1.5 Arial, Helvetica, sans-serif; cursor: pointer; min-height: 36px; }
 .newsroom-toolbar button:hover, .newsroom-more:hover { background: var(--terminal-panel); border-color: var(--terminal-text); }
-.newsroom-toolbar button:disabled { color: var(--terminal-muted); cursor: progress; }
+.newsroom-toolbar button:disabled, .newsroom-toolbar button[data-newsroom-refresh][aria-disabled="true"] { color: var(--terminal-muted); cursor: progress; }
 .newsroom-layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(250px, 1fr); align-items: start; gap: 30px; }
 .newsroom-layout > *, .newsroom-featured > *, .newsroom-story, .newsroom-guide > * { min-width: 0; }
 .newsroom-featured { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: start; gap: 24px; }
