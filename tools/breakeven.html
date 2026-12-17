@@ -475,6 +475,10 @@ function renderAlternateCommission(){
     output.textContent = "This commission does not produce a valid positive break-even price.";
     return;
   }
+  if(Number(price.toFixed(digits)) <= 0){
+    output.textContent = "This commission produces a positive break-even price below the supported display precision.";
+    return;
+  }
   const dollars = new Intl.NumberFormat("en-US", {style:"currency", currency:"USD"});
   const difference = SpreadDecimal
     ? new SpreadDecimal(field.value).minus(spreadInputs.commission).toNumber() : alternate - commission;
@@ -501,8 +505,10 @@ function renderMoves(type, entry, pipSize, pipValue, totalCost, pipsNeeded, digi
     if(r.be) tr.className = "be-row";
     const validExit = Number.isFinite(exit) && exit > 0;
     const roundedNet = Math.abs(net) <= Number.MAX_VALUE / 100 ? Math.round(net * 100) / 100 : net;
-    const validNet = validExit && Number.isFinite(net);
-    const cells = [r.label, validExit ? exit.toFixed(digits) : Number.isFinite(exit) ? "below 0" : "out of range", validNet ? (r.be ? "$0.00" : moneyText(roundedNet)) : "—"];
+    const shownExit = validExit ? exit.toFixed(digits) : "";
+    const displayableExit = validExit && Number(shownExit) > 0;
+    const validNet = displayableExit && Number.isFinite(net);
+    const cells = [r.label, displayableExit ? shownExit : validExit ? "below display precision" : Number.isFinite(exit) ? "below 0" : "out of range", validNet ? (r.be ? "$0.00" : moneyText(roundedNet)) : "—"];
     cells.forEach((text, i) => {
       const td = document.createElement("td");
       td.textContent = text;
@@ -565,6 +571,10 @@ function calc(){
     return;
   }
   if(bePrice <= 0){ clearResults("Calculated break-even price must be positive. Review the short setup costs."); return; }
+  if(Number(bePrice.toFixed(digits)) <= 0){
+    clearResults("Calculated break-even price is positive but below the supported display precision.");
+    return;
+  }
   document.getElementById("be").innerText = bePrice.toFixed(digits);
   document.getElementById("cost").innerText = "$" + totalCost.toFixed(2);
   document.getElementById("beSpreadCost").textContent = "$" + spreadCost.toFixed(2);
