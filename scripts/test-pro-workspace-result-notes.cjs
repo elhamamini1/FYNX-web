@@ -402,3 +402,34 @@ test('paid scenario and stress disclosures have larger native targets only in th
     }, tier);
   }
 });
+
+const recurrenceSelector='[data-saved-watchlist-recurrence]';
+const recurrenceItem=(id, age, symbols, extra={})=>({
+  id, name:id, product:'watchlist', createdAt:Date.UTC(2026, 0, 20)-86400000*age,
+  result:{symbols}, ...extra
+});
+test('paid saved-watchlist summary counts repeated symbols across the most recent five eligible saves', async () => {
+  const item=recurrenceItem;
+  const items=[item('sixth',6,['TSLA']),item('b',2,['MSFT','AAPL']),item('a',1,[' msft ','MSFT','AAPL']),
+    item('c',3,['MSFT']),item('d',4,['AAPL']),item('e',5,['TSLA']),
+    item('locked',0,['META'],{locked:true}),item('duplicate',0,['META']),item('duplicate',0,['META']),
+    item('undated',0,['META'],{createdAt:undefined}),item('future',0,['META'],{createdAt:Date.UTC(2099,0,1)})];
+  await withPaidResult('watchlist', ({document,requests})=>{
+    const panel=document.querySelector(recurrenceSelector);
+    assert.deepEqual([...panel.querySelectorAll('li')].map(x=>x.textContent),['AAPL: 3 of 5 saves','MSFT: 3 of 5 saves']);
+    assert.match(panel.textContent,/not live prices/);
+    assert.deepEqual([...panel.querySelectorAll('time')].map(x=>x.dateTime.slice(0,10)),['2026-01-15','2026-01-19']);
+    assert.ok(document.querySelector('[data-saved-watchlist-compare]'),'existing pair comparison stays available');
+    assert.deepEqual(requests.map(x=>x.action),['status','list']);
+  },'starter',{list:()=>items});
+});
+test('watchlist summary distinguishes no repeats, too few eligible saves, and a tied cutoff', async ()=>{
+  const item=recurrenceItem, inspect=async (items, check)=>withPaidResult('watchlist',({document})=>check(document.querySelector(recurrenceSelector)),'starter',{list:()=>items});
+  const items=Array.from({length:5},(_,i)=>item('save'+i,i,['SYMBOL'+i]));
+  await inspect(items,p=>assert.match(p.textContent,/No symbol appears/));
+  await inspect(items.slice(0,2),p=>assert.equal(p,null));
+  await inspect([...items,item('tie',4,['OTHER'])],p=>{
+    assert.match(p.textContent,/share the timestamp/);
+    assert.equal(p.querySelector('ul'),null);
+  });
+});

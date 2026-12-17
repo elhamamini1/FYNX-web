@@ -873,6 +873,7 @@ function normalizeMembership(raw,knownBillingAccount=false){
 async function refresh(revision){
  if(revision!==membershipRevision)return false;
  clearSavedPortfolioComparison();
+ clearSavedWatchlistRecurrence();
  if(!user){state={tier:null,plans:{}};updateAccess();return true;}
  const epoch=authEpoch;
  let next,requestFailed=false;
@@ -906,6 +907,52 @@ function savedWatchlistSymbols(item){
     !Array.isArray(symbols)||!symbols.length||symbols.length>30||
     symbols.some(value=>typeof value!=='string'||!value.trim()))return null;
  return new Set(symbols.map(value=>value.trim().toUpperCase()));
+}
+function summarizeWatchlistRecurrence(items, now) {
+  const counts = new Map();
+  for (const {id} of items) counts.set(id,(counts.get(id)||0)+1);
+  const eligible = [];
+  for (const item of items) {
+    if (counts.get(item.id)!==1 || !Number.isFinite(item.createdAt) || item.createdAt<=0 ||
+      item.createdAt>now || !Number.isFinite(new Date(item.createdAt).valueOf())) continue;
+    const symbols=savedWatchlistSymbols(item);
+    if (symbols) eligible.push({date:item.createdAt,symbols});
+  }
+  eligible.sort((a,b)=>b.date-a.date);
+  if (eligible.length<3) return {kind:'insufficient'};
+  if (eligible[5] && eligible[4].date===eligible[5].date) return {kind:'ambiguous-cutoff'};
+  const sample=eligible.slice(0,5), repeated=new Map();
+  for (const record of sample) for(const symbol of record.symbols) repeated.set(symbol,(repeated.get(symbol)||0)+1);
+  const rows=[...repeated].filter(([,count])=>count>1).sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:a[0]>b[0]?1:0));
+  return {kind:'ok', size:sample.length, first:sample.at(-1).date, last:sample[0].date, rows};
+}
+function savedWatchlistRecurrence(items){
+ const summary=summarizeWatchlistRecurrence(items,Date.now());
+ if(summary.kind==='insufficient')return null;
+ const panel=node('section',undefined,'saved-watchlist-compare');
+ panel.setAttribute('data-saved-watchlist-recurrence','');
+ panel.setAttribute('aria-labelledby','saved-watchlist-recurrence-title');
+ const title=node('h3','Repeated symbols in recent saves');
+ title.id='saved-watchlist-recurrence-title';
+ panel.append(title);
+ if(summary.kind==='ambiguous-cutoff'){
+  panel.append(node('p','Two or more saves share the timestamp at the five-list cutoff. The summary can’t choose which to include.'));
+  return panel;
+ }
+ const dates=node('p',`Latest ${summary.size} eligible watchlist saves, `);
+ dates.append(journalSnapshotDate(summary.first),document.createTextNode(' to '),journalSnapshotDate(summary.last));
+ panel.append(dates);
+ if(summary.rows.length){
+  const list=node('ul');
+  for(const [symbol,count] of summary.rows.slice(0,10))list.append(node('li',`${symbol}: ${count} of ${summary.size} saves`));
+  if(summary.rows.length>10)panel.append(node('p',`Showing the first 10 of ${summary.rows.length} repeated symbols, most frequent first.`));
+  panel.append(list);
+ }else panel.append(node('p','No symbol appears in more than one of these saves.'));
+ panel.append(node('p','Based on saved symbols only, not live prices or a ranking of investments.'));
+ return panel;
+}
+function clearSavedWatchlistRecurrence(){
+ $('savedItems').querySelector('[data-saved-watchlist-recurrence]')?.remove();
 }
 let savedDateTimer;
 function cancelSavedDateTimer(){window.clearTimeout(savedDateTimer);savedDateTimer=undefined;}
@@ -1285,6 +1332,7 @@ function clearSavedPortfolioComparison(){
 async function loadSaved(revision=membershipRevision){
  if(revision!==membershipRevision)return false;
  clearSavedPortfolioComparison();
+ clearSavedWatchlistRecurrence();
  const listRevision=++savedListRevision;
  const current=()=>revision===membershipRevision&&listRevision===savedListRevision;
  if(!user||!state.tier){clearSavedView(state.billingUnavailable?'Saved workspaces are temporarily unavailable. Refresh membership to try again.':'Sign in and activate a membership to save your work.');return true;}
@@ -1313,6 +1361,10 @@ async function loadSaved(revision=membershipRevision){
  const copyFocus=previousComparison?.contains(active)?active.getAttribute('data-watchlist-copy-control'):null;
  const copyScope=previousComparison?.querySelector('[data-watchlist-copy-control=scope]')?.value;
  $('savedSearchControls').hidden=false;$('savedItems').replaceChildren(node('p',`${d.items.length} / ${d.limit} saved`));const actionContexts=savedActionContexts(d.items);
+ if(current()&&accountIsCurrent(uid,epoch)&&state.plans?.[state.tier]?.products?.includes('watchlist')){
+  const recurrence=savedWatchlistRecurrence(d.items);
+  if(recurrence)$('savedItems').append(recurrence);
+ }
  const comparison=compareSavedWatchlists(d.items,actionContexts,{
   isCurrent:current,accountCurrent:()=>accountIsCurrent(uid,epoch),open:previousComparison?.open===true,
   selections:previousControls.slice(1).map(control=>control.value),copyScope
