@@ -1,0 +1,109 @@
+name: Deploy FYNX Data
+
+# Deploys ONLY FYNX Data:
+#   - Firebase Hosting site "fynx-data" (data.fynxfinanceworld.com) from data-site/
+#   - New functions fynxDataCatalog, fynxDataStatus and (optionally) fynxDataFx
+# The functions are deployed as a separate Firebase codebase ("fynx-data"), so no existing
+# FYNX function is updated or deleted. Never touches FYNX Wallet or the Vercel website.
+# Default mode is a read-only permission check.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'check = read-only permission check; deploy = deploy'
+        type: choice
+        options: [check, deploy]
+        default: check
+      target:
+        description: 'What to deploy'
+        type: choice
+        options: [all, hosting, functions]
+        default: all
+      include_fx:
+        description: 'Include fynxDataFx (requires the TWELVEDATA_API_KEY secret in Secret Manager)'
+        type: boolean
+        default: false
+
+concurrency:
+  group: fynx-data-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --prefix backend
+      - run: node --test backend/fynx-data.test.cjs
+      - run: node scripts/build-data-site.cjs --check
+
+  production:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: firebase-api-deploy
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      PROJECT_ID: fynx-c7a28
+      TARGET: ${{ inputs.target }}
+      INCLUDE_FX: ${{ inputs.include_fx }}
+      SERVICE_ACCOUNT: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+          token_format: access_token
+          create_credentials_file: true
+
+      - name: Permission check (read-only)
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: node .github/scripts/fynx-data-deploy.cjs permissions
+
+      - name: Install Firebase CLI
+        if: inputs.mode == 'deploy'
+        run: npm install --global --ignore-scripts firebase-tools@15
+
+      - name: Deploy hosting
+        if: inputs.mode == 'deploy' && inputs.target != 'functions'
+        working-directory: data-site
+        run: |
+          set -euo pipefail
+          firebase hosting:sites:get fynx-data --project "$PROJECT_ID" >/dev/null 2>&1 \
+            || firebase hosting:sites:create fynx-data --project "$PROJECT_ID" --non-interactive
+          firebase deploy --only hosting --project "$PROJECT_ID" --non-interactive
+
+      - name: Bundle functions
+        id: bundle
+        if: inputs.mode == 'deploy' && inputs.target != 'hosting'
+        run: |
+          node .github/scripts/fynx-data-deploy.cjs bundle
+          npm ci --prefix .deploy-data/functions --omit=dev --ignore-scripts
+
+      - name: Deploy functions
+        if: inputs.mode == 'deploy' && inputs.target != 'hosting'
+        working-directory: .deploy-data
+        # No --force: the CLI may never delete anything.
+        run: firebase deploy --only "${{ steps.bundle.outputs.only }}" --project "$PROJECT_ID" --non-interactive
+
+      - name: Verify
+        if: inputs.mode == 'deploy'
+        run: node .github/scripts/fynx-data-deploy.cjs verify

@@ -247,3 +247,10 @@ test('service: catalog body lists every source with its license', () => {
 test('site: data.fynxfinanceworld.com files are generated from the current registry', () => {
   require('node:child_process').execFileSync(process.execPath, [path.join(ROOT, 'scripts/build-data-site.cjs'), '--check'], { stdio: 'pipe' });
 });
+
+test('deploy: FYNX Data bundle contains only its own functions and resolves every require', () => {
+  const { closure } = require('../.github/scripts/fynx-data-deploy.cjs');
+  const files = closure('data/service.cjs');
+  assert.ok(files.includes('data/fx.cjs') && files.includes('developer-reference.cjs'));
+  assert.ok(!files.some(f => /developer-api|billing|wallet/i.test(f)), 'no existing API, billing or wallet code is bundled');
+});
