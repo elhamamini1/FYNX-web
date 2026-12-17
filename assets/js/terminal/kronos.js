@@ -149,9 +149,14 @@
     if (![lo, hi, act].every(v => finite(v) && v > 0) || lo > hi) return 'unavailable';
     return act < lo ? 'below' : act > hi ? 'above' : 'inside';
   }
-  function pastCheckMatches(checkWindow, benchmark, range) {
+  function pastMedianSide({med, act}) {
+    if (![med, act].every(v => finite(v) && v > 0)) return 'unavailable';
+    return med > act ? 'above' : med < act ? 'below' : 'exact';
+  }
+  function pastCheckMatches(checkWindow, benchmark, range, medianSide = 'all') {
     return (benchmark === 'all' || (pastBenchmarkError(checkWindow)?.outcome || 'unavailable') === benchmark)
-      && (range === 'all' || pastRangeOutcome(checkWindow) === range);
+      && (range === 'all' || pastRangeOutcome(checkWindow) === range)
+      && (medianSide === 'all' || pastMedianSide(checkWindow) === medianSide);
   }
   // Export the same evaluated windows as the table, without rounding prices or benchmark errors.
   function pastChecksCsv(B, o, tests) {
@@ -226,10 +231,7 @@
   // Direction of forecast error, not the direction of the market or a trading signal.
   function pastMedianSides(windows) {
     const counts = {above: 0, below: 0, exact: 0, unavailable: 0};
-    for (const {med, act} of windows) {
-      if (![med, act].every(v => finite(v) && v > 0)) counts.unavailable++;
-      else counts[med > act ? 'above' : med < act ? 'below' : 'exact']++;
-    }
+    for (const row of windows) counts[pastMedianSide(row)]++;
     return counts;
   }
   function pastMedianSideLine(windows) {
@@ -371,6 +373,12 @@
       label.htmlFor = filter.id; label.append(filter);
       const rangeLabel = el('label', '', 'Actual vs forecast range '), rangeFilter = el('select');
       rangeFilter.id = 'fx-kr-past-range-filter'; rangeFilter.style.minHeight = '44px'; rangeLabel.htmlFor = rangeFilter.id; rangeLabel.append(rangeFilter);
+      const medianLabel = el('label', '', 'Forecast median vs actual close '), medianFilter = el('select');
+      medianFilter.id = 'fx-kr-past-median-filter'; medianFilter.style.minHeight = '44px';
+      medianLabel.htmlFor = medianFilter.id; medianLabel.append(medianFilter);
+      for (const [value, name] of [['all', 'Any median outcome'], ['above', 'Median above close'], ['below', 'Median below close'], ['exact', 'Exact close'], ['unavailable', 'Median comparison unavailable']]) {
+        const option = el('option', '', name); option.value = value; medianFilter.append(option);
+      }
       const sortLabel = el('label', '', 'Sort past forecasts '), sort = el('select');
       sort.id = 'fx-kr-past-sort'; sort.style.minHeight = '44px'; sortLabel.htmlFor = sort.id; sortLabel.append(sort);
       for (const [value, text] of [['recent', 'Newest first'], ['miss', 'Largest range miss first']]) {
@@ -411,7 +419,7 @@
         const option = el('option', '', name); option.value = id; rangeFilter.append(option);
       }
       const shownWindows = () => {
-        const shown = c.tests.filter(x => pastCheckMatches(x, filter.value, rangeFilter.value));
+        const shown = c.tests.filter(x => pastCheckMatches(x, filter.value, rangeFilter.value, medianFilter.value));
         return sort.value === 'miss' ? rankPastRangeMisses(shown) : shown;
       };
       const downloadStatus = el('span', 'fx-kr-status'); downloadStatus.setAttribute('role', 'status');
@@ -444,11 +452,12 @@
           el('br'), el('span', '', pastMedianSideLine(windows)));
       };
       filter.addEventListener('change', updateRows); rangeFilter.addEventListener('change', updateRows);
+      medianFilter.addEventListener('change', updateRows);
       sort.addEventListener('change', updateRows);
-      updateRows(); controls.append(label, rangeLabel, sortLabel, download, downloadStatus);
+      updateRows(); controls.append(label, rangeLabel, medianLabel, sortLabel, download, downloadStatus);
       const s2 = el('div', 'fx-kr-scroll');
       s2.tabIndex = 0; s2.setAttribute('role', 'region'); s2.setAttribute('aria-label', 'Past forecast comparison');
-      s2.append(rows); box.append(controls, summary, s2, note('Both errors are absolute differences from the actual closing price, as a percentage of the starting close. No change uses that starting close as its forecast. Closer compares before rounding. Range miss is the distance beyond the nearest band edge, as a percentage of the starting close. The CSV follows the shown order and uses decimals for errors (0.02 = 2%) and UTC timestamps for hourly bars. These are past checks, not a performance guarantee.'));
+      s2.append(rows); box.append(controls, summary, s2, note('Both errors are absolute differences from the actual closing price, as a percentage of the starting close. No change uses that starting close as its forecast. Closer and median vs actual close compare before rounding. Range miss is the distance beyond the nearest band edge, as a percentage of the starting close. The CSV follows the shown order and uses decimals for errors (0.02 = 2%) and UTC timestamps for hourly bars. These are past checks, not a performance guarantee.'));
       ckBody.append(box);
     };
     if (r.check) showCheck(r.check);

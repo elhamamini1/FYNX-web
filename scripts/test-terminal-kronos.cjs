@@ -91,6 +91,16 @@ ok([null,NaN,Infinity,0].every(act=>K.pastRangeOutcome({...lo,act})==='unavailab
 ok(K.pastCheckMatches(lo,'flat','below')&&!K.pastCheckMatches(lo,'kronos','below')&&!K.pastCheckMatches(lo,'flat','above')&&K.pastCheckMatches(hi,'all','above')&&K.pastCheckMatches(lo,'all','all'),'benchmark and range filters combine by intersection');
 ok(K.pastCheckMatches({...lo,lo:null},'flat','unavailable')&&!K.pastCheckMatches({...lo,lo:null},'unavailable','unavailable'),'range values and benchmark availability are separate');
 
+ok(K.pastCheckMatches(lo,'flat','below','above')&&!K.pastCheckMatches(lo,'flat','below','below'),
+  'median side intersects with benchmark and range filters');
+ok(K.pastCheckMatches(hi,'all','above','below')&&!K.pastCheckMatches(hi,'all','below','below'),
+  'a close above the range can still have a median below the close');
+ok(K.pastCheckMatches({...lo,med:90},'all','all','exact')&&!K.pastCheckMatches({...lo,med:90.00000001},'all','all','exact'),
+  'exact median match uses unrounded closes');
+ok(K.pastCheckMatches({...lo,med:null},'all','below','unavailable')&&!K.pastCheckMatches(lo,'all','below','unavailable'),
+  'missing median is independent of the range and not a match among valid prices');
+ok(K.pastCheckMatches(lo,'all','all','all')&&K.pastCheckMatches(lo,'all','all'),
+  'default retains every row');
 const band = K.pastBandStats;
 ok(same(band([]),{width:null,miss:null,measured:0,missCount:0,measuredMisses:0}),'range summary omits empty metrics');
 const zero={c0:100,lo:100,hi:100,act:100}, inside={c0:100,lo:98,hi:102,act:100};
