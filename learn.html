@@ -148,7 +148,10 @@
     #worked-cases .learn-compare-detail{line-height:1.65;max-width:76ch}
     #worked-cases p{margin:0}
     #worked-cases input{width:100%;min-height:44px;accent-color:currentColor}
-    #worked-cases output{font-variant-numeric:tabular-nums;font-weight:650}
+    #cash-result{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
+    #cash-result .cash-metric{display:grid;align-content:start;gap:.2rem;padding:.55rem .65rem;border:1px solid var(--border, currentColor);border-radius:.55rem;min-width:0;overflow-wrap:anywhere}
+    #cash-result strong,#cash-increase{font-variant-numeric:tabular-nums}
+    @media(max-width:520px){#cash-result{grid-template-columns:minmax(0,1fr)}}
     #worked-cases :is(input,summary):focus-visible{outline:2px solid currentColor;outline-offset:3px}
     .learn-compare details{border:1px solid var(--line);border-radius:.7rem;background:var(--surface-2)}
     .learn-compare summary{padding:.8rem 1rem;font-weight:700;cursor:pointer}
@@ -267,9 +270,12 @@
           <p>A distributor reports quarterly sales of $120 million, up from $100 million. The income statement shows $12 million of net income. With 6 million weighted-average shares and no preferred dividends, basic earnings per share are $2. That number alone cannot tell you how much cash the business collected.</p>
           <p>Compare the opening and closing balance sheets. Receivables rose $9 million as customers took longer to pay. Unsold inventory rose $5 million. Suppliers effectively financed $3 million of that build through higher payables. Depreciation of $2 million reduced profit without using cash this quarter.</p>
           <p>Reconcile to the cash flow statement, in millions. Operating cash flow equals 12 + 2 − 9 − 5 + 3 = 3. With $4 million of equipment purchases, cash after capital spending is −$1 million. Assume there were no other cash flows. The company earned a profit and drew down its cash balance in the same quarter.</p>
-          <label for="receivables">Try a different increase in receivables, in millions of dollars</label>
-          <input id="receivables" type="range" min="0" max="18" step="1" value="9">
-          <output for="receivables" id="cash-result">At $9 million, operating cash flow is $3 million. Cash after equipment purchases is −$1 million.</output>
+          <label for="receivables">Increase in receivables <strong id="cash-increase" aria-hidden="true">$9 million</strong></label>
+          <input id="receivables" type="range" min="0" max="18" step="1" value="9" aria-valuetext="9 million dollars">
+          <output for="receivables" id="cash-result" aria-atomic="true">
+            <span class="cash-metric">Operating cash flow <strong id="cash-operating">$3 million</strong></span>
+            <span class="cash-metric">Cash after equipment purchases <strong id="cash-after-equipment">−$1 million</strong></span>
+          </output>
           <p>If customers pay next quarter, the shortfall could unwind. If receivables keep growing faster than sales, read the aging and credit-loss notes. Compare the same quarter a year ago to check for seasonality. The cash measure here excludes financing and uses a simple definition of capital spending.</p>
           <a href="https://www.sec.gov/about/reports-publications/investorpubsbegfinstmtguide">SEC guide to financial statements</a>
           <a href="/learn/lessons/stocks/earnings-trading-gap-fade-or-continuation">How earnings news can affect the opening price</a>
@@ -395,7 +401,11 @@
       const money = n => (n<0?"−":"")+"$"+Math.abs(n)+" million";
       const increase = receivables.valueAsNumber;
       const operating = 12 + 2 - increase - 5 + 3;
-      document.getElementById("cash-result").textContent = "At "+money(increase)+", operating cash flow is "+money(operating)+". Cash after equipment purchases is "+money(operating-4)+".";
+      receivables.setAttribute("aria-valuetext", increase + " million dollars");
+      for (const [id, value] of [["cash-increase", increase], ["cash-operating", operating], ["cash-after-equipment", operating-4]]) {
+        const output = document.getElementById(id), next = money(value);
+        if (output.textContent !== next) output.textContent = next;
+      }
     }
     receivables.addEventListener("input",showCashFlow);
     showCashFlow();
