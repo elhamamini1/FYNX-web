@@ -56,3 +56,7 @@ body[data-fynx-section="MARKETS"] main .card .row {border-radius:5px; padding-bl
   .indicator-examples .row [role=cell] {display:flex; gap:12px; text-align:end; justify-content:space-between; flex-wrap:wrap}
   .indicator-examples .example-label {display:inline; font-weight:400; color:var(--muted); text-align:start}
 }
+/* Touch screens: the Market Research tab bar keeps full 44px tap targets. */
+@media (pointer:coarse) {
+  body[data-fynx-section="MARKETS"] .tabbar .tab { min-height:44px; }
+}

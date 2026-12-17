@@ -434,3 +434,13 @@ body.dark-mode .lesson-tool-table.rx-table tr.rx-warn td{color:#fdb022}
 @media(max-width:760px){.lesson-tool-stats.mt-stats{grid-template-columns:1fr 1fr}.lesson-tool-stats.mt-stats div:first-child{grid-column:auto}}
 @media(max-width:600px){.lesson-tool fieldset.mt-group{padding:10px 8px}}
 @media(max-width:380px){.lesson-tool-stats.mt-stats{grid-template-columns:1fr 1fr}#mtBox fieldset.mt-group .lesson-tool-fields{grid-template-columns:1fr 1fr}}
+/* Order book fill (site-qa run 156) */
+#bkBox label[hidden]{display:none}
+#bkBox .bk-fields{grid-template-columns:repeat(4,minmax(0,1fr))}
+#bkBox .bk-books{margin-top:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#bkBox textarea{width:100%;box-sizing:border-box;min-height:110px;padding:10px 12px;font:inherit;font-size:16px;font-weight:400;line-height:1.4;font-variant-numeric:tabular-nums;color:var(--fynx-text,inherit);background:var(--fynx-bg,transparent);border:1px solid var(--fynx-line,#ccc);border-radius:6px;resize:vertical}
+.lesson-tool-stats.bk-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.lesson-tool-table.bk-table thead th{white-space:normal;vertical-align:bottom}
+.lesson-tool-table.bk-table tr.bk-out th,.lesson-tool-table.bk-table tr.bk-out td{color:var(--fynx-muted,#5c5c5c)}
+@media(max-width:760px){.lesson-tool-stats.bk-stats{grid-template-columns:1fr 1fr}#bkBox .bk-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:400px){#bkBox .bk-books{grid-template-columns:1fr}.lesson-tool-table.bk-table th,.lesson-tool-table.bk-table td{padding:9px 4px}.lesson-tool-table.bk-table th:nth-child(4),.lesson-tool-table.bk-table td:nth-child(4){display:table-cell}.lesson-tool-stats.bk-stats dd:not(.lesson-tool-sub){font-size:17px}}

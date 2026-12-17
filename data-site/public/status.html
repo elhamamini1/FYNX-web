@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status — FYNX Data</title>
+<meta name="description" content="Freshness of every FYNX data feed, checked live in your browser.">
+<link rel="canonical" href="https://data.fynxfinanceworld.com/status">
+<meta name="theme-color" content="#0b0c0c">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/site.js" defer></script>
+</head>
+<body data-page="status">
+<!-- header:start -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/" aria-label="FYNX Data home"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="10" fill="currentColor"/><g transform="translate(7 4)" fill="none" stroke="var(--bg)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 32C3 18 11 3 17 3c9 0 8 15-1 24L7 34M14 5c-3 10 0 20 12 28"/></g></svg>FYNX <span>Data</span></a>
+  <nav class="nav" aria-label="FYNX Data"><a href="/">Overview</a><a href="/catalog">Catalog</a><a href="/sources">Sources</a><a href="/status" aria-current="page">Status</a><a href="/docs">Docs</a></nav>
+  <a class="btn primary" href="https://www.fynxfinanceworld.com/api/access">Get an API key</a>
+</div></header>
+<!-- header:end -->
+<main id="main">
+  <div class="wrap page-head">
+    <p class="eyebrow">Status</p>
+    <h1>Data freshness</h1>
+    <p class="lead">Each FYNX feed is checked against its own schedule, live, every time this page loads.</p>
+    <p style="margin-top:16px" id="overall" aria-live="polite"></p>
+  </div>
+  <section class="wrap">
+    <div class="grid g4" id="stats"></div>
+    <p class="muted" style="font-size:14px;margin:12px 0 20px">Checked <span id="checked">—</span>. A feed is late after one missed run and stale after four.</p>
+    <div class="list" id="list"><div class="empty">Checking feeds…</div></div>
+  </section>
+</main>
+<!-- footer:start -->
+<footer><div class="wrap">
+  <div>© FYNX. Data is provided for information only and is not investment advice.</div>
+  <nav aria-label="FYNX"><a href="https://www.fynxfinanceworld.com/">FYNX Finance World</a><a href="https://www.fynxfinanceworld.com/api/">Developer API</a><a href="https://www.fynxfinanceworld.com/terminal">Terminal</a><a href="https://www.fynxfinanceworld.com/data-sources">Data sources</a><a href="https://www.fynxfinanceworld.com/terms">Terms</a><a href="https://www.fynxfinanceworld.com/privacy">Privacy</a></nav>
+</div></footer>
+<!-- footer:end -->
+</body>
+</html>
