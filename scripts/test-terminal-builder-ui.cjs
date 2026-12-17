@@ -358,10 +358,13 @@ test('reopening builder preserves the unsaved latest code and independent saved 
     await page.reload({waitUntil: 'domcontentloaded'});
     await page.evaluate(() => { window.__fxbDeny = false; window.__fxbOpen(); });
     await page.waitForFunction(() => document.querySelector('[data-fxb-status]')?.textContent === 'Private to your account');
-    await page.click('button:text("Independent Project A")');
-    assert.equal(await page.evaluate(() => document.querySelector('.CodeMirror').CodeMirror.getValue()), codeA);
-    await page.click('button:text("Independent Project B")');
-    assert.equal(await page.evaluate(() => document.querySelector('.CodeMirror').CodeMirror.getValue()), codeB);
+    for (const [name, key, expected] of [['Independent Project A', 'Enter', codeA], ['Independent Project B', 'Space', codeB]]) {
+      const open = page.getByRole('button', {name: new RegExp('^' + name)});
+      await open.press(key);
+      assert.equal(await page.evaluate(() => document.querySelector('.CodeMirror').CodeMirror.getValue()), expected);
+      assert.equal(await open.evaluate(button => document.activeElement === button), true,
+        'focus stays on the reopened project after the list rerenders');
+    }
     const docs = await page.evaluate(() => (window.__fxbDocs || []).filter(row => row.path.includes('/builderProjects/')));
     assert.equal(docs.length, 2);
     assert.notEqual(docs[0].id, docs[1].id);
