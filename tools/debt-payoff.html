@@ -283,7 +283,7 @@
     .btn:hover{
       transform:translateY(-1px);
     }
-    #scheduleExportBtn,#yearlyExportBtn{min-width:0;max-width:100%;overflow-wrap:anywhere}
+    #scheduleExportBtn,#yearlyExportBtn,#datedExportBtn{min-width:0;max-width:100%;overflow-wrap:anywhere}
     .result-status{
       padding:.9rem 1rem;
       border-radius:14px;
@@ -639,16 +639,17 @@
           <label for="payoffStartMonth">First payment month (optional)</label>
           <input id="payoffStartMonth" type="text" maxlength="7" placeholder="YYYY-MM" autocomplete="off" aria-describedby="payoffCalendarHelp" />
         </div>
-        <p id="payoffCalendarHelp" class="faster-note">Use YYYY-MM, for example 2027-01. Counts that month as payment one and assumes no skipped payments. This month is not included in the CSV or shared link.</p>
+        <p id="payoffCalendarHelp" class="faster-note">Use YYYY-MM, for example 2027-01. Counts that month as payment one and assumes no skipped payments. It is included only in the dated CSV, never in the shared link.</p>
         <p id="payoffCalendarResult" role="status" aria-atomic="true"></p>
       </section>
 
       <section class="summary-box" aria-labelledby="scheduleExportTitle">
         <h3 id="scheduleExportTitle">Use the payoff schedule in a spreadsheet</h3>
-        <p id="scheduleExportHelp">Choose the monthly schedule or year-by-year totals, including any recurring extra payment. Years start with your first modeled payment, not January. Both CSVs exclude the separate one-time payment comparison. Amounts are modeled in USD and rounded to cents; yearly totals use unrounded monthly amounts.</p>
+        <p id="scheduleExportHelp">Choose the monthly schedule or year-by-year totals, including any recurring extra payment. Enter a valid first payment month above to download the monthly schedule with calendar months. Yearly totals start with your first modeled payment, not January. The downloads exclude the separate one-time payment comparison. Amounts are modeled in USD and rounded to cents; yearly totals use unrounded monthly amounts.</p>
         <div class="button-row">
           <button class="btn secondary" type="button" id="scheduleExportBtn" aria-describedby="scheduleExportHelp" disabled>Download payoff schedule CSV</button>
           <button class="btn secondary" type="button" id="yearlyExportBtn" aria-describedby="scheduleExportHelp" disabled>Download yearly totals CSV</button>
+          <button class="btn secondary" type="button" id="datedExportBtn" aria-describedby="scheduleExportHelp" disabled>Download dated schedule CSV</button>
         </div>
         <p id="scheduleExportStatus" role="status" aria-atomic="true"></p>
       </section>
@@ -749,6 +750,7 @@
     const scheduleExportButton = document.getElementById("scheduleExportBtn");
     const scheduleExportStatus = document.getElementById("scheduleExportStatus");
     const yearlyExportButton = document.getElementById("yearlyExportBtn");
+    const datedExportButton = document.getElementById("datedExportBtn");
     const csvHeader = "Month,Starting Balance (USD),Interest (USD),Payment (USD),Principal Paid (USD),Ending Balance (USD)";
     const yearlyCsvHeader = "Payment Year,First Payment Month,Last Payment Month,Total Paid (USD),Principal Paid (USD),Interest Paid (USD),Ending Balance (USD)";
     let scheduleExport = null;
@@ -762,24 +764,35 @@
       const validYears = yearlyRows.length > 0 && yearlyRows.every(row => row.amounts.every(Number.isFinite));
       scheduleExport = rows?.length ? {rows, yearlyRows: validYears ? yearlyRows.map(row => [...row.indices, ...row.amounts.map(value => formatCurrency(value).replace(/[$,]/g, ""))]) : [], key: scheduleKey()} : null;
       scheduleExportButton.disabled = !scheduleExport;
+      datedExportButton.disabled = true;
       if (yearlyExportButton) yearlyExportButton.disabled = !scheduleExport?.yearlyRows.length;
       scheduleExportStatus.textContent = "";
     }
 
-    function downloadPayoffCsv(yearly = false) {
+    function downloadPayoffCsv(yearly = false, dated = false) {
       if (!scheduleExport || scheduleExport.key !== scheduleKey() || (yearly && !scheduleExport.yearlyRows.length)) {
         setScheduleExport();
         scheduleExportStatus.textContent = "Calculate again before downloading the current schedule.";
         return;
       }
       const rows = yearly ? scheduleExport.yearlyRows : scheduleExport.rows;
+      const start = dated ? readPayoffStart() : null;
+      if (dated && (!start || !paymentMonthKey(start, rows.length))) {
+        renderPayoffCalendar();
+        scheduleExportStatus.textContent = "Enter a first payment month within range before downloading a dated schedule.";
+        return;
+      }
       let objectURL, link;
       try {
-        const data = [yearly ? yearlyCsvHeader : csvHeader, ...rows.map(row => row.join(","))].join("\r\n") + "\r\n";
+        const header = yearly ? yearlyCsvHeader : dated ? "Payment Month (YYYY-MM)," + csvHeader : csvHeader;
+        const data = [header, ...rows.map((row, index) =>
+          (dated ? [paymentMonthKey(start, index + 1), ...row] : row).join(",")
+        )].join("\r\n") + "\r\n";
         objectURL = window.URL.createObjectURL(new window.Blob([data], {type:"text/csv;charset=utf-8"}));
         link = document.createElement("a");
         link.href = objectURL;
-        link.download = yearly ? "fynx-debt-payoff-yearly-totals.csv" : "fynx-debt-payoff-schedule.csv";
+        link.download = yearly ? "fynx-debt-payoff-yearly-totals.csv" :
+          dated ? "fynx-debt-payoff-dated-schedule.csv" : "fynx-debt-payoff-schedule.csv";
         link.hidden = true;
         document.body.append(link);
         link.click();
@@ -795,6 +808,7 @@
     if (scheduleExportStatus) {
       scheduleExportButton?.addEventListener("click", () => downloadPayoffCsv());
       yearlyExportButton?.addEventListener("click", () => downloadPayoffCsv(true));
+      datedExportButton.addEventListener("click", () => downloadPayoffCsv(false, true));
     }
 
     function renderPrincipalMilestones(milestones = []) {
@@ -817,17 +831,30 @@
 
     let payoffCalendarPayments = 0;
 
+    function readPayoffStart() {
+      const raw = document.getElementById("payoffStartMonth").value.trim();
+      const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(raw);
+      return match && Number(match[1]) > 0 ? {year: Number(match[1]), month: Number(match[2])} : null;
+    }
+
+    function paymentMonthKey(start, payment) {
+      const offset = start.month - 1 + payment - 1;
+      const year = start.year + Math.floor(offset / 12);
+      if (year > 9999) return null;
+      return String(year).padStart(4, "0") + "-" + String(offset % 12 + 1).padStart(2, "0");
+    }
+
     function renderPayoffCalendar(){
       const input = document.getElementById("payoffStartMonth");
       const out = document.getElementById("payoffCalendarResult");
-      const start = input.value.trim();
+      datedExportButton.disabled = true;
       input.removeAttribute("aria-invalid");
-      if (!start) {
+      if (!input.value.trim()) {
         out.textContent = "Enter a starting month to see the calendar estimate.";
         return;
       }
-      const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(start);
-      if (!match || Number(match[1]) === 0) {
+      const start = readPayoffStart();
+      if (!start) {
         input.setAttribute("aria-invalid", "true");
         out.textContent = "Enter a valid first payment month in YYYY-MM format.";
         return;
@@ -836,14 +863,15 @@
         out.textContent = "Calculate a valid payoff schedule to see the calendar estimate.";
         return;
       }
-      const offset = Number(match[2]) - 1 + payoffCalendarPayments - 1;
-      const year = Number(match[1]) + Math.floor(offset / 12);
-      if (year > 9999) {
+      const finalMonth = paymentMonthKey(start, payoffCalendarPayments);
+      if (!finalMonth) {
         out.textContent = "The estimated payoff falls beyond the calendar range.";
         return;
       }
       const date = new Date(Date.UTC(2000, 0, 1));
-      date.setUTCFullYear(year, offset % 12, 1);
+      const [year, month] = finalMonth.split("-").map(Number);
+      date.setUTCFullYear(year, month - 1, 1);
+      datedExportButton.disabled = !scheduleExport || scheduleExport.key !== scheduleKey();
       const label = new Intl.DateTimeFormat("en-US", {
         year: "numeric", month: "long", timeZone: "UTC"
       }).format(date);
@@ -1274,6 +1302,7 @@
 
     const payoffStartInput = document.getElementById("payoffStartMonth");
     payoffStartInput.addEventListener("input", renderPayoffCalendar);
+    payoffStartInput.addEventListener("change", renderPayoffCalendar);
     const alternateDebtInput = document.getElementById("alternateDebtRate");
     alternateDebtInput.addEventListener("input", renderAlternateDebtRate);
     alternateDebtInput.addEventListener("change", renderAlternateDebtRate);
