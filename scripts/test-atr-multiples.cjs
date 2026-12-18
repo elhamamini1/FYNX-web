@@ -183,3 +183,24 @@ test('the ATR comparison is a tab stop and has scroll instructions only when cli
     assert.equal(attrs.get('aria-describedby'),available?'multScrollHelp':undefined);
   }
 });
+
+test('comparison CSV includes only safe finite modeled rows and distinguishes minimum-size loss', () => {
+  const html = readFileSync(join(__dirname, '..', 'tools', 'atr-stop.html'), 'utf8');
+  const start = html.indexOf('    function atrMultipleCsv(');
+  const end = html.indexOf('    const atrMultipleExport =', start);
+  assert.ok(start >= 0 && end > start, 'expected public comparison serializer');
+  const csv = Function(html.slice(start, end) + '\nreturn atrMultipleCsv;')();
+  const fx={name:'EUR/USD',side:'buy',entry:1.1,atr:0.004,pip:0.0001,current:1.5,balance:10000,riskPct:1};
+  const rows = multipleRows(fx);
+  const lines = csv(fx.name, fx.side, rows).trimEnd().split('\r\n').map(r => r.split(','));
+  assert.equal(lines.length, 6);
+  assert.deepEqual(lines[2].slice(0, 10), ['EUR/USD','buy','1.5','yes','1.094','60','1.112','0.16','lots','96']);
+  const [min] = csv(fx.name, fx.side, multipleRows({...fx,balance:10})).split('\r\n').slice(1);
+  assert.deepEqual(min.split(',').slice(7), ['', 'lots', '', '4']);
+  const [btc] = csv('BTC/USD','sell', [{multiple:2,yours:true,stop:Infinity,pips:NaN,target2R:null,size:null}]).split('\r\n').slice(1);
+  assert.deepEqual(btc.split(',').slice(4), ['', '', '', '', 'BTC', '', '']);
+  assert.equal(csv('=BAD', 'buy', rows), '');
+  assert.equal(csv(fx.name, 'bad', rows), '');
+  assert.equal(csv(fx.name, 'buy', []), '');
+  assert.doesNotMatch(lines[0].join(','), /balance|notes|risk_pct/);
+});
