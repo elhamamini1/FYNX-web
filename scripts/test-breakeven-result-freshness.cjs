@@ -394,8 +394,8 @@ test('profit-target spread limit respects short direction, invalidation and rese
 
 test('positive break-even below the supported display precision clears all results', () => {
   for (const [pipSize, entry, validEntry, expected] of [
-    ['0.0001', '0.000104', '0.000106', '0.00001'],
-    ['0.01', '0.0104', '0.0106', '0.001']
+    ['0.0001', '0.000104', '0.000111', '0.00001'],
+    ['0.01', '0.0104', '0.0111', '0.001']
   ]) {
     const f = fixture();
     f.context.calc();
@@ -431,4 +431,17 @@ test('move rows do not present positive sub-precision prices as zero', () => {
   assert.deepEqual(rows.find(row => row[0] === '+10 pips'), ['+10 pips','below display precision','—']);
   assert.deepEqual(rows.find(row => row[0] === '+5 pips'), ['+5 pips','0.00050','+$40.00']);
   assert.equal(f.result(), '0.00090');
+});
+
+
+test('displayed break-even never rounds back into a loss, long or short', () => {
+  for (const [type, entry, pipSize, expected] of [['buy','1.10000','0.0001','1.10018'], ['sell','1.10000','0.0001','1.09982'], ['sell','150','0.01','149.982']]) {
+    const f=fixture();
+    f.edit('type',type); f.edit('entry',entry); f.edit('pipSize',pipSize); f.edit('commission','7.25');
+    f.context.calc();
+    assert.equal(f.result(),expected);
+    const row=f.elements.beMovesBody.children.find(tr=>tr.children[0].textContent==='Break-even');
+    assert.equal(row.children[1].textContent,expected);
+    assert.equal(row.children[2].textContent,'+$0.75');
+  }
 });
