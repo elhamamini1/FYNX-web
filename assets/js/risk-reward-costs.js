@@ -12,6 +12,8 @@
   const results = byId('riskRewardCostResults');
   const expectancyRow = byId('netCostExpectancyRow');
   const expectancy = byId('netCostExpectancy');
+  const costCeilingRow = byId('netCostCeilingRow');
+  const costCeiling = byId('netCostCeiling');
   const priceGoalRow = byId('netCostTargetRow');
   const priceGoal = byId('netCostTarget');
   const winRateField = byId('winRate');
@@ -37,6 +39,7 @@
       expectancy.textContent = '';
     }
     clearPriceGoal();
+    clearCostCeiling();
     status.textContent = message;
   }
 
@@ -77,8 +80,29 @@
     return value.toFixed(Math.max(2, value.decimalPlaces()));
   }
 
+  function clearCostCeiling() {
+    if (!costCeilingRow || !costCeiling) return;
+    costCeilingRow.hidden = true;
+    costCeiling.textContent = '';
+  }
+
+  function showCostCeiling(before, cost) {
+    if (!costCeilingRow || !costCeiling) return;
+    const cap = before.toDecimalPlaces(12, Decimal.ROUND_FLOOR);
+    costCeilingRow.hidden = false;
+    if (before.lt(0)) {
+      costCeiling.textContent = 'Not possible: the model shows an average loss even at zero cost.';
+    } else if (cap.isZero()) {
+      costCeiling.textContent = 'Only 0.00 on this calculator’s cost grid.';
+    } else {
+      costCeiling.textContent = amount(cap) + ' or less, at this win rate, stop and target.';
+    }
+    if (before.gte(0) && cost.gt(cap)) costCeiling.textContent += ' Your entered cost is above that limit.';
+  }
+
   function showExpectancy(entry, long, grossLoss, grossReward, cost) {
     clearPriceGoal();
+    clearCostCeiling();
     if (!canShowExpectancy) return;
     const raw = winRateField.value.trim();
     expectancyRow.hidden = !raw;
@@ -94,6 +118,7 @@
     const probability = winRate.div(100);
     showPriceGoal(entry, long, grossLoss, cost, probability);
     const before = grossReward.times(probability).minus(grossLoss.times(new Decimal(1).minus(probability)));
+    showCostCeiling(before, cost);
     const after = before.minus(cost);
     const signed = value => (value.gt(0) ? '+' : '') + amount(value);
     expectancy.textContent = `${signed(before)} before → ${signed(after)} after costs at a ${winRate.toFixed()}% win rate.`;

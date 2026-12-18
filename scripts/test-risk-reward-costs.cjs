@@ -47,7 +47,7 @@ test('public page mounts the comparison after Decimal and does not change the gr
   const doc = p.el('riskRewardCosts').ownerDocument;
   const sources = Array.from(doc.scripts, s => s.getAttribute('src') || '');
   assert.ok(sources.findIndex(src => src.includes('/decimal.js')) <
-    sources.findIndex(src => src === '/assets/js/risk-reward-costs.js?v=20261216-cost-commit-1'));
+    sources.findIndex(src => src === '/assets/js/risk-reward-costs.js?v=20261217-cost-ceiling-1'));
   assert.equal(sources.filter(src => src.includes('risk-reward-costs.js')).length, 1);
   p.setup();
   p.el('calcBtn').click();
@@ -241,4 +241,61 @@ test('unchanged field commit preserves the evaluated comparison and errors; genu
     assert.equal(p.el('riskRewardCostResults').hidden, true);
     assert.equal(p.el('riskRewardCostStatus').textContent, '');
   }
+});
+
+
+test('cost ceiling uses the entered stop and target for both long and short, and marks excess cost', t => {
+  const p = open(t);
+  const ceiling = () => p.el('netCostCeiling')?.textContent;
+  for (const [stop, target] of [['98','106'], ['102','94']]) {
+    p.setup('100', stop, target, '2');
+    p.set('winRate', '50');
+    p.compare();
+    assert.match(ceiling(), /^2\.00 or less/);
+    assert.doesNotMatch(ceiling(), /above that limit/);
+    p.set('roundTripUnitCost', '2.01');
+    p.compare();
+    assert.match(ceiling(), /above that limit/);
+  }
+});
+
+test('cost ceiling separates a zero-only setup from negative expectancy and floors to the supported cost grid', t => {
+  const p = open(t);
+  const ceiling = () => p.el('netCostCeiling')?.textContent;
+  p.setup('100', '98', '106', '0');
+  p.set('winRate', '25');
+  p.compare();
+  assert.match(ceiling(), /^Only 0\.00/);
+  p.set('winRate', '24.99');
+  p.compare();
+  assert.match(ceiling(), /average loss even at zero cost/);
+  p.setup('1', '0.999999999999', '1.000000000003', '0.000000000002');
+  p.set('winRate', '60');
+  p.compare();
+  assert.match(ceiling(), /^0\.000000000001 or less.*above that limit/);
+  p.set('winRate', '26');
+  p.set('roundTripUnitCost', '0');
+  p.compare();
+  assert.match(ceiling(), /^Only 0\.00/);
+});
+
+test('cost ceiling is optional and never shows stale outputs after edits, invalid values or Clear', t => {
+  const p = open(t);
+  const hidden = () => p.el('netCostCeilingRow')?.hidden;
+  p.setup();
+  p.compare();
+  assert.equal(hidden(), true);
+  p.set('winRate', '50');
+  p.compare();
+  assert.equal(hidden(), false);
+  p.set('winRate', '0');
+  assert.equal(hidden(), true);
+  p.compare();
+  assert.equal(hidden(), true);
+  p.set('winRate', '50');
+  p.compare();
+  assert.equal(hidden(), false);
+  p.el('clearBtn').click();
+  assert.equal(hidden(), true);
+  assert.equal(p.el('netCostCeiling')?.textContent, '');
 });
