@@ -45,6 +45,13 @@ ok(orderIds('spread')==='worst-spread,tied-new,tied-old,new,bad,overflow','lowes
 ok(orderIds('newest')==='new,tied-new,tied-old,bad,worst-spread,overflow' &&
    orderIds('unknown')===orderIds('newest'),'default and unknown order preserve newest-first rows without mutation');
 ok(F.orderValidationWindows?.([],'spread').length===0,'empty filtered windows stay empty');
+const bySize=Object.freeze([{id:'new-25',n:25},{id:'new-40',n:40},{id:'invalid',n:19},
+  {id:'old-40',n:40},{id:'old-20',n:20},{id:'bad-type',n:'50'},{id:'missing'}]);
+const sizeOrder=mode=>F.orderValidationWindows(bySize,mode).map(w=>w.id).join(',');
+ok(sizeOrder('stocks-most')==='new-40,old-40,new-25,old-20,invalid,bad-type,missing',
+  'largest sample sort preserves newest ties and puts unusable counts last');
+ok(sizeOrder('stocks-fewest')==='old-20,new-25,new-40,old-40,invalid,bad-type,missing',
+  'smallest sample sort preserves newest ties and puts unusable counts last');
 const sampleMedian = [{ic:-1,spread:0.05},{ic:0.2,spread:-0.03},{ic:0.6,spread:0.02}];
 const ordered = JSON.stringify(sampleMedian);
 ok(JSON.stringify(F.shownValidationMedians?.(sampleMedian)) === '{"count":3,"ic":0.2,"spread":0.02}' &&
