@@ -8,6 +8,14 @@ const proCatalog = require('../assets/js/pro-catalog.js');
 const metric = () => ({monthlyVolume:null, competition:null, source:null});
 const clean = href => href.replace(/\/index\.html(?=$|[?#])/g,'/').replace(/\.html(?=$|[?#])/g,'');
 const keywords = {
+  "FYNX Enterprise": {
+    "primaryKeyword": "enterprise financial data api",
+    "secondaryKeywords": [
+      "financial api for institutions",
+      "white label financial tools"
+    ],
+    "intent": "company"
+  },
   "About FYNX": {
     "primaryKeyword": "financial research tools company",
     "secondaryKeywords": [

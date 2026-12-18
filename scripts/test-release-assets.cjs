@@ -124,12 +124,14 @@ test('Terminal backlog refresh pins only selected build-managed assets and rewri
   ['orderflow','20261208-terminal-queue-1'],
   ['mllab','20261210-pairs-validation-export-1'],
   ['investor-kit','20261214-rivals-revenue-rank-1'],
-  ['pages','20261213-qlib-1'],
+  ['pages','20261215-optlab-route-1'],
   ['market-panels','20261214-terminal-3'],
   ['factorloop','20261213-factor-shown-csv-1'],
   ['optlab','20261213-optlab-evaluation-csv-1'],
   ['portfolio','20261213-port-matched-session-1'],
-  ['quantlab-strategy','20261213-terminal-btest-hold-side-1']
+  ['quantlab-strategy','20261213-terminal-btest-hold-side-1'],
+  ['quantlab-research','20261208-terminal-queue-1'],
+  ['markets-dash','20261212-terminal-iphone-1']
  ].map(([name,version])=>{
   const asset='assets/js/terminal/'+name+'.js';
   assert.ok(SCOPED_ASSET_VERSIONS[asset],asset);

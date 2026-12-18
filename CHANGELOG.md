@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-17 — FYNX Enterprise (organizations, roles, quotas, audit log, white label, contact)
+
+- New public page: https://www.fynxfinanceworld.com/enterprise/ — what FYNX Enterprise includes, how banks, hedge funds, asset managers, private equity, brokers, prop firms, fintech, research organizations, AI companies and software developers use it, the permissions table, security and governance (with planned items clearly marked as not yet available), a white-label preview and a "Talk to FYNX" form that emails the team (falls back to a pre-filled email if the service is unavailable). No customers or partners are named; the console picture is labelled as sample values.
+- New organization console: https://www.fynxfinanceworld.com/enterprise/console — create an organization, invite people (7-day links, optional company-domain restriction), six roles, change or remove members, transfer ownership, split the agreement's monthly API calls between members, see each member's live API calls this month, a 400-day audit log, white-label settings and organization settings. The FYNX owner account also sees an administration page to activate agreements.
+- New organizations start pending: 5 seats, no API volume, white label off, nothing billed. Agreements are activated only by the verified FYNX owner.
+- Backend functions `enterpriseConsole` and `enterpriseInquiry` are written and tested but not deployed; see docs/enterprise.md.
+- FYNX Enterprise added to the products directory; the API pricing page's Enterprise card now links to the Enterprise contact form.
+
 ## 2026-12-17 (run 156) — [site-qa] Order book lesson tool; Research page menu and iPhone tap fixes
 
 - New: the "A Beginner's Guide to Stock Market Structure" lesson has a "Walk the order book: what does your order fill at?" box: https://www.fynxfinanceworld.com/learn/lessons/stocks/a-beginners-guide-to-stock-market-structure#bkBox. Paste a few levels of a made-up order book (asks and bids), choose buy or sell, the number of shares and a market or limit order. It shows the spread, how the order takes each price level, the average fill price, how much more it cost than the best quote, the cost against the mid price and any shares a limit order leaves unfilled. Examples are clearly labelled as made up; your numbers stay in your browser.

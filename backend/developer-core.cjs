@@ -12,8 +12,12 @@ const plans=require('./developer-plans.cjs');
 // The verified FYNX owner (owner-access.cjs) gets complimentary unlimited monthly calls with no overage billing.
 // The per-second rate (infrastructure protection) stays at the highest standard plan's rate.
 function ownerLimits(){const top=plans.limitsFor('business');return {...top,plan:'owner',name:'FYNX Owner',monthlyCalls:1e12,overage:false,overageBlockCents:null,monthlyPrice:0,unlimited:true,lifetime:true};}
-function entitlement(profile,env,now=Date.now(),{owner=false}={}){
+// enterprise: limits from an active FYNX Enterprise agreement (enterprise-core.orgLimits), live environment only.
+// They replace the member's personal plan: the allocation is the monthly ceiling and there is never billed overage.
+function enterpriseLimits(e){return {plan:'enterprise',name:'Enterprise',monthlyCalls:e.monthlyCalls,rps:e.rps,overage:false,overageBlockCents:null,maxOverageMultiple:plans.MAX_OVERAGE_MULTIPLE,monthlyPrice:null,orgId:e.orgId||null};}
+function entitlement(profile,env,now=Date.now(),{owner=false,enterprise=null}={}){
  if(owner===true)return ownerLimits();
+ if(env==='live'&&enterprise&&Number.isSafeInteger(enterprise.monthlyCalls)&&enterprise.monthlyCalls>0&&Number.isSafeInteger(enterprise.rps)&&enterprise.rps>0)return enterpriseLimits(enterprise);
  const paid=env==='live'&&plans.isPlan(profile.plan)&&profile.plan!=='free'&&profile.planCheckedUntil>now;
  return plans.limitsFor(paid?profile.plan:'free');
 }
@@ -24,4 +28,4 @@ function effectiveCap(profile,limits){
  if(saved===null)return limits.monthlyCalls;
  return Math.min(saved,profile.requestCapExplicit&&limits.overage?plans.capCeiling(limits):limits.monthlyCalls);
 }
-module.exports={canonical,payloadHash,validateInput,entitlement,effectiveCap,ownerLimits};
+module.exports={canonical,payloadHash,validateInput,entitlement,effectiveCap,ownerLimits,enterpriseLimits};
