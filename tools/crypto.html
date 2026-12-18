@@ -712,6 +712,8 @@
         ${netPnL < 0 && Math.abs(netPnL) > capital ? `<div class="result-line"><strong>Note:</strong> ${tradeType === "short"
           ? `this short loses more than the ${money(capital)} you put in. On a short, losses keep growing as the price rises.`
           : `this long loses more than the ${money(capital)} entered for the trade because fees are on top of that amount.`}</div>` : ""}
+        <p class="result-line" id="cryptoBreakEvenFee"><strong>Break-even fee at your exit:</strong>
+          ${cryptoBreakEvenFee(entryValue, exitValue, grossPnL)} Assumes the same fee rate on entry and exit, with no other costs.</p>
         ${feeHtml}
         ${planHtml}
         <div class="move-wrap">
@@ -726,6 +728,17 @@
         </div>
       `;
       announceCrypto(`${pnlLabel}: ${pnlAmount} after fees.`);
+    }
+
+    // Break-even rate when the very same percentage fee is charged on both sides.
+    function cryptoBreakEvenFee(entryValue, exitValue, grossPnL) {
+      if (grossPnL < 0) return 'No fee rate breaks even: this exit loses money before fees.';
+      if (grossPnL === 0) return '0% per side (no gain before fees).';
+      const scale = Math.max(entryValue, exitValue);
+      const percent = (grossPnL / scale) * 100 / (entryValue / scale + exitValue / scale);
+      if (percent < 0.000001) return 'Under 0.000001% per side.';
+      if (Number(percent.toPrecision(8)) >= 100) return 'Just under 100% per side.';
+      return 'About ' + percent.toLocaleString('en-US', {maximumSignificantDigits:8}) + '% per side.';
     }
 
     // Compare fees on the same two notionals; no price, trade or export settings change.

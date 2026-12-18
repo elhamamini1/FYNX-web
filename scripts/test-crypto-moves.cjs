@@ -360,3 +360,14 @@ test('reward goal fails closed for near-break-even rounding and overflow', () =>
   assert.match(plan({...scenario, rewardRiskGoal:'1e-15'}).notes.join(' '), /too close to break-even/i);
   assert.match(plan({...scenario, rewardRiskGoal:'1e308'}).notes.join(' '), /exceeds the supported calculation range/i);
 });
+
+
+test('break-even fee at the chosen exit distinguishes favorable, flat, and adverse moves', () => {
+  const base = { capital:'1000', entryPrice:'100', feePercent:'1' };
+  assert.match(run({...base, tradeType:'long', exitPrice:'120'}).text, /Break-even fee at your exit:\s*About 9\.0909091% per side/);
+  assert.match(run({...base, tradeType:'short', exitPrice:'80'}).text, /Break-even fee at your exit:\s*About 11\.111111% per side/);
+  assert.match(run({...base, tradeType:'short', exitPrice:'100'}).text, /Break-even fee at your exit:\s*0% per side/);
+  assert.match(run({...base, tradeType:'short', exitPrice:'120'}).text, /No fee rate breaks even: this exit loses money before fees/);
+  assert.match(run({...base, tradeType:'long', exitPrice:'100.000000001'}).text, /Under 0\.000001% per side/);
+  assert.doesNotMatch(run({...base, capital:'', tradeType:'long', exitPrice:'120'}).text, /Break-even fee at your exit/);
+});
