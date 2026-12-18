@@ -158,6 +158,22 @@
       && (range === 'all' || pastRangeOutcome(checkWindow) === range)
       && (medianSide === 'all' || pastMedianSide(checkWindow) === medianSide);
   }
+  function pastBarStamp(B, interval, i) {
+    if (interval === '1d') {
+      const day = B.day?.[i];
+      return typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : '';
+    }
+    const seconds = B.t?.[i];
+    if (interval !== '1h' || !finite(seconds) || seconds <= 0) return '';
+    const timestamp = new Date(seconds * 1000);
+    const year = timestamp.getUTCFullYear();
+    return year >= 1 && year <= 9999 ? timestamp.toISOString() : '';
+  }
+  function pastBarDisplay(B, interval, i) {
+    const stamp = pastBarStamp(B, interval, i);
+    if (!stamp) return 'Unavailable';
+    return interval === '1h' ? stamp.slice(0, 10) + ' ' + stamp.slice(11, 16) + ' UTC' : stamp;
+  }
   // Export the same evaluated windows as the table, without rounding prices or benchmark errors.
   function pastChecksCsv(B, o, tests) {
     const header = 'symbol,model,bar_interval,horizon_bars,forecast_bar,actual_bar,starting_close,forecast_median,range_low_p10,range_high_p90,actual_close,kronos_error_fraction,no_change_error_fraction,closer';
@@ -165,19 +181,9 @@
     const model = Object.hasOwn(MODELS, o.model) ? o.model : '';
     const interval = o.tf === '1h' || o.tf === '1d' ? o.tf : '';
     const price = v => finite(v) && v > 0 ? v : '';
-    const barLabel = i => {
-      if (interval === '1d') {
-        const day = B.day?.[i];
-        return typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : '';
-      }
-      if (interval !== '1h' || !price(B.t?.[i])) return '';
-      const timestamp = new Date(B.t[i] * 1000);
-      const year = timestamp.getUTCFullYear();
-      return year >= 1 && year <= 9999 ? timestamp.toISOString() : '';
-    };
     const rows = tests.map(x => {
       const error = pastBenchmarkError(x);
-      return [sym, model, interval, price(o.H), barLabel(x.e), barLabel(x.e + o.H),
+      return [sym, model, interval, price(o.H), pastBarStamp(B, interval, x.e), pastBarStamp(B, interval, x.e + o.H),
         price(x.c0), price(x.med), price(x.lo), price(x.hi), price(x.act),
         error?.model ?? '', error?.flat ?? '', error?.outcome || 'unavailable'].join(',');
     });
@@ -390,16 +396,19 @@
       const rangeTotals = {inside: 0, below: 0, above: 0, unavailable: 0};
       const summary = el('p', 'fx-kr-status'); summary.setAttribute('role', 'status');
       const rows = el('table', 'fx-kr-table'), h2 = el('tr');
-      const headings = ['Forecast made', 'Price then', 'Median', '80% range', 'Actual', 'Direction', 'Kronos error', 'No-change error', 'Closer'];
+      const headings = ['Forecast / actual bar', 'Price then', 'Median', '80% range', 'Actual', 'Direction', 'Kronos error', 'No-change error', 'Closer'];
       headings.forEach(t => { const th = el('th', '', t); th.scope = 'col'; h2.append(th); });
       const thead = el('thead'), tbody = el('tbody'); thead.append(h2); rows.append(thead, tbody);
       const rowForWindow = new Map();
       for (const x of c.tests) {
         const error = pastBenchmarkError(x), outcome = error?.outcome || 'unavailable';
-        const tr = el('tr'), when = el('th', '', B.day[x.e]), ok = (x.med > x.c0) === (x.act > x.c0);
+        const tr = el('tr'), when = el('th'), ok = (x.med > x.c0) === (x.act > x.c0);
         const range = pastRangeOutcome(x);
         totals[outcome]++; rangeTotals[range]++;
-        when.scope = 'row'; when.style.position = 'static'; tr.append(when);
+        when.scope = 'row'; when.style.position = 'static';
+        when.append(el('span', '', 'Forecast: ' + pastBarDisplay(B, o.tf, x.e)), el('br'),
+          el('span', '', 'Actual: ' + pastBarDisplay(B, o.tf, x.e + o.H)));
+        tr.append(when);
         const miss = pastRangeMiss(x), missText = miss > 0
           ? ' · ' + (miss < 0.00005 ? '<0.01%' : pct(miss, 2)) + ' outside' : '';
         [px(x.c0), px(x.med), `${px(x.lo)} – ${px(x.hi)}`, `${px(x.act)} · ${rangeLabels[range]}${missText}`, ok ? 'right' : 'wrong',
@@ -574,5 +583,5 @@
   T.RENDER.kronos = renderPanel;
   const grp = T.EXTRA_GROUPS.find(g => g[0] === 'Strategy lab'); if (grp) grp[1].push('kronos'); else T.EXTRA_GROUPS.push(['Strategy lab', ['kronos']]);
   if (PG) { PG.add('kronos', 'Kronos AI forecast', renderPage); T.PAGE_NAMES.push('KRONOS'); }
-  T.Kronos = {futureBars, stampOf, summarize, sampledCloseTarget, pastCheckStarts, pastBenchmarkError, pastRangeOutcome, pastCheckMatches, pastChecksCsv, pastRangeMiss, rankPastRangeMisses, pastBandStats, pastMedianSides, MODELS};
+  T.Kronos = {futureBars, stampOf, summarize, sampledCloseTarget, pastCheckStarts, pastBenchmarkError, pastRangeOutcome, pastCheckMatches, pastChecksCsv, pastBarDisplay, pastRangeMiss, rankPastRangeMisses, pastBandStats, pastMedianSides, MODELS};
 });
