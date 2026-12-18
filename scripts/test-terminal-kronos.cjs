@@ -68,6 +68,12 @@ ok(E({c0:1,med:1.000002,act:1.0000013}).outcome === 'kronos', 'sub-rounding diff
 ok([{c0:0,med:5,act:5},{c0:1,med:NaN,act:2},{c0:1,med:2,act:null},{c0:1,med:2,act:-1}].every(x => E(x) === null), 'invalid prices are unavailable, never zero');
 ok(E({c0:Number.MIN_VALUE,med:4,act:5}) === null, 'nonfinite normalized distances are unavailable');
 
+const barDisplay = K.pastBarDisplay || (() => '');
+ok(barDisplay({day:['2026-11-20','2026-11-23']}, '1d', 1) === '2026-11-23', 'daily label uses the actual next recorded session');
+const hourLabels = {day:['2026-11-20','2026-11-20'], t:[Date.UTC(2026,10,20,14,30)/1000,Date.UTC(2026,10,20,15,30)/1000]};
+ok(barDisplay(hourLabels,'1h',0) === '2026-11-20 14:30 UTC' && barDisplay(hourLabels,'1h',1) === '2026-11-20 15:30 UTC', 'two same-day hourly bars have distinct UTC labels');
+ok(barDisplay({day:['2026-11-20'],t:[NaN]},'1h',0) === 'Unavailable' && barDisplay({day:['2026-11-20']},'1d',2) === 'Unavailable', 'missing times never pass off a date as an hourly timestamp');
+ok(barDisplay({t:[Number.MAX_VALUE]},'1h',0) === 'Unavailable', 'out-of-range hourly timestamp is not formatted');
 const csv = typeof K.pastChecksCsv === 'function' ? K.pastChecksCsv : () => '';
 const cd = {day:['2026-11-19','2026-11-20','2026-11-23'],t:[Date.UTC(2026,10,19,14,30)/1000,Date.UTC(2026,10,19,15,30)/1000,Date.UTC(2026,10,19,16,30)/1000]};
 const co = {sym:'SPY',tf:'1d',model:'mini',H:1};
