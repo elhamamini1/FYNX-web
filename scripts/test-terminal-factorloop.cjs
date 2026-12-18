@@ -116,5 +116,19 @@ ok(Math.abs(flipped.ic + mom.ic) < 1e-9, 'a reversed part flips the IC exactly')
   F.evaluate(sparse, r.best.cand, D.oosDays.slice(0, 2), fixtures);
   ok(fixtures.length === 1 && fixtures[0].from === dates[D.oosDays[1]], 'skipped windows never look like zero-return observations');
   console.log(fail ? `${fail} factor loop check(s) failed` : 'Factor research loop: IC maths, planted factor discovery and out-of-sample checks passed');
+
+
+const sampleLog = {seed:7,rounds:3,best:{key:'winner'}};
+const hypotheses = [
+ {round:2,say:'Momentum, "fast"',key:'winner',origin:'seed',is:{ic:-0.0456,t:2.25},oos:{ic:NaN},kept:true},
+ {round:1,say:'=bad',key:'other',origin:'mutation',is:{ic:0,t:null},oos:{ic:-0.1},kept:false},
+ {round:2,say:'Slow',key:'kept',origin:'mutation',is:{ic:0.07,t:3},oos:{ic:0.008},kept:true}
+];
+const logCsv = typeof F.researchLogCsv === 'function' ? F.researchLogCsv(sampleLog,hypotheses) : '';
+ok(logCsv.startsWith('loop_seed,rounds,round,hypothesis,formula,origin,research_rank_ic,research_t_stat,unseen_rank_ic,selection\r\n'), 'research CSV distinguishes research and unseen scores');
+ok(logCsv.includes('7,3,2,"Momentum, ""fast""",winner,seed,-0.0456,2.25,,winner\r\n'), 'research CSV preserves precision and escapes text, leaving unavailable scores blank');
+ok(logCsv.includes("7,3,1,'=bad,other,mutation,0,,-0.1,not kept\r\n"), 'research CSV encodes formula-like text as text, retaining real signed numbers');
+ok(logCsv.indexOf('winner,seed')<logCsv.indexOf('other,mutation') && logCsv.endsWith('0.07,3,0.008,kept\r\n'), 'research CSV keeps supplied display order and selection roles');
+
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
