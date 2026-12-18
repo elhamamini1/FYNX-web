@@ -1356,16 +1356,40 @@ function compareSavedJournals(items,labels,isCurrent){
  });
  const message=node('p','Choose two different Journal snapshots.');
  message.setAttribute('role','status');message.setAttribute('aria-atomic','true');
- const list=node('ul');panel.append(message,list);
+ const list=node('ul'),download=node('button','Download Journal comparison (CSV)','secondary');
+ download.type='button';download.hidden=true;
+ const csvStatus=node('p');csvStatus.setAttribute('role','status');
+ download.setAttribute('aria-label','Download Journal comparison (CSV)');
+ panel.append(message,list,download,csvStatus);
+ const pair=()=>controls.map(control=>records.get(control.value));
+ download.onclick=()=>{
+  if(!download.isConnected||download.hidden||!panel.open||!isCurrent())return;
+  const [a,b]=pair();
+  if(!a||!b||a===b)return;
+  const rates=a.win!==null&&b.win!==null, money=a.unit&&a.unit===b.unit&&a.net!==null&&b.net!==null;
+  const rows=[['row','saved_at_utc','realized_trades','win_rate_pct','net_pl','currency','context']];
+  for(const [role,r] of [['First',a],['Second',b]])rows.push([role,new Date(r.date).toISOString(),r.trades,
+   rates?r.win:'',money?r.net:'',money?r.unit:'','Saved snapshot; not period performance']);
+  let url;
+  const link=node('a');
+  try{
+   url=URL.createObjectURL(new Blob([rows.map(row=>row.join(',')).join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}));
+   link.href=url;link.download='fynx-pro-journal-snapshots.csv';link.hidden=true;
+   document.body.append(link);link.click();
+   csvStatus.textContent='CSV download requested. Includes saved summary figures only.';
+  }catch{csvStatus.textContent='The comparison download could not start. Try again.';}
+  finally{link.remove();if(url)setTimeout(()=>URL.revokeObjectURL(url),5000);}
+ };
  const number=new Intl.NumberFormat('en-US',{maximumFractionDigits:2});
  const show=(value,suffix='')=>number.format(value)+suffix;
  const diff=(v,suffix='')=>!Number.isFinite(v)?'unavailable':
   ((v>0?'+':v<0?'−':'')+(v!==0&&Math.abs(v)<0.005?'<0.01':number.format(Math.abs(v)))+suffix);
  const update=()=>{
-  list.replaceChildren();
+  list.replaceChildren();download.hidden=true;csvStatus.textContent='';
   if(!isCurrent()){panel.remove();return;}
-  const [a,b]=controls.map(control=>records.get(control.value));
+  const [a,b]=pair();
   if(!a||!b||a===b){message.textContent='Choose two different Journal snapshots.';return;}
+  download.hidden=false;
   message.textContent='Comparing two saved results. Changes are second minus first.';
   list.append(node('li','Trades with recorded realized P/L: '+show(a.trades)+' → '+show(b.trades)+' ('+diff(b.trades-a.trades)+')'));
   list.append(node('li',a.win!==null&&b.win!==null?'Win rate: '+show(a.win,'%')+' → '+show(b.win,'%')+' ('+diff(b.win-a.win,' percentage points')+')':

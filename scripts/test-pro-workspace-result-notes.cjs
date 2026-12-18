@@ -37,7 +37,7 @@ async function withPaidResult(tool, exercise, tier = 'starter', fixture = {}) {
     };
     const ctx = vm.createContext({
       window, document, location: window.location, history: window.history,
-      URL, URLSearchParams, Blob, setTimeout: window.setTimeout.bind(window), sessionStorage: window.sessionStorage,
+      URL: fixture.URL ?? URL, URLSearchParams, Blob, setTimeout: window.setTimeout.bind(window), sessionStorage: window.sessionStorage,
       matchMedia: () => ({matches:false}),
       loadModule: async path => modules[path.split(/[?#]/)[0]]
     });
@@ -451,4 +451,32 @@ test('compares only eligible saved Journal snapshots and never runs a new analys
   assert.equal(pick('First','First'),'');
   assert.deepEqual(requests.map(x=>x.action),['status','list']);
  },'starter',{list:()=>items});
+});
+
+test('Journal comparison exports only the chosen summaries and never runs a new analysis',async()=>{
+ const files=[];
+ class FixtureURL extends URL {
+  static createObjectURL(blob){files.push(blob); return 'blob:test';}
+  static revokeObjectURL(){}
+ }
+ const date=Date.UTC(2026,0,20),make=(id,name,trades,winRate,netPL,unit)=>({id,name,product:'analytics',
+  createdAt:date,result:{trades,winRate,netPL,journalCurrency:{unit}}});
+ const items=[make('a','=Private, first',10,20,5,'USD'),make('b','Private second',20,35,9,'USD'),make('c','Private third',25,40,12,'EUR')];
+ await withPaidResult('analytics',async({document,window,requests})=>{
+  const panel=document.querySelector('[data-saved-journal-compare]'),[a,b]=panel.querySelectorAll('select');
+  const button=[...panel.querySelectorAll('button')].find(el=>el.textContent.includes('Download Journal comparison'));
+  assert.ok(button);assert.equal(button.hidden,true);
+  panel.open=true;window.HTMLAnchorElement.prototype.click=()=>{};
+  const choose=second=>{a.value='a';b.value=second;b.dispatchEvent(new window.Event('change'));};
+  choose('b');button.click();assert.equal(files.length,1);
+  const csv=await files[0].text();
+  assert.match(csv,/First,2026-01-20T00:00:00.000Z,10,20,5,USD,/);
+  assert.match(csv,/Second,2026-01-20T00:00:00.000Z,20,35,9,USD,/);
+  assert.doesNotMatch(csv,/Private/);
+  choose('c');button.click();assert.match(await files[1].text(),/Second,2026-01-20T00:00:00.000Z,25,40,,,Saved snapshot/);
+  choose('a');assert.equal(button.hidden,true);button.click();
+  choose('b');panel.open=false;button.click();
+  panel.open=true;panel.remove();button.click();
+  assert.equal(files.length,2);assert.deepEqual(requests.map(x=>x.action),['status','list']);
+ },'starter',{list:()=>items,URL:FixtureURL});
 });
