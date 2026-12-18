@@ -69,6 +69,8 @@ TTL policies to enable (Firestore console → TTL): collection group `audit` fie
 
 Until step 3, the public page works and the inquiry form falls back to a pre-filled email; the console shows "The organization service is not available right now."
 
-## Next milestone: enforce quotas in the API gateway
+## API gateway enforcement
 
-`core.orgLimits(org, member)` returns the per-member enterprise limits (`monthlyCalls` = allocation, `rps` from the agreement, no overage). Wiring it into `developer-core.entitlement()` / `developer-api.runOperation()` changes the live billing path, so it is deliberately a separate, reviewed change. Until then, allocations are recorded and shown but the gateway still applies each member's own plan.
+`developer-api.cjs` reads the caller's organization (`fynxUserOrgs/{uid}` → organization → member) inside the same transaction that meters the call. For an **active** agreement with a positive allocation, `developer-core.entitlement()` returns Enterprise limits for **live** keys: monthly ceiling = the member's allocation, per-second rate = the agreement's rate, no overage billing. A lower saved request cap still applies. Test keys, pending or suspended agreements, closed organizations, zero allocations and members who left all fall back to the personal plan. The FYNX owner account keeps its owner limits. Tests: `backend/developer-enterprise.test.cjs`.
+
+This changes `developerGateway` and `developerWorkspace`, which deploy through the existing **Deploy FYNX API backend (keyless)** workflow (`mode=deploy`). The workflow's bundle follows `require()`, so `enterprise-core.cjs` is included automatically.
