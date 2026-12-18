@@ -348,6 +348,15 @@
     }
     return {count: paired.length, ic: median('ic'), spread: median('spread')};
   }
+  function evidenceSortHeader(order) {
+    switch (order) {
+      case 'rank-ic': return [3, 'ascending'];
+      case 'spread': return [4, 'ascending'];
+      case 'stocks-most': return [2, 'descending'];
+      case 'stocks-fewest': return [2, 'ascending'];
+      default: return [0, 'descending'];
+    }
+  }
   function evidenceCard(r) {
     const details = el('details', 'fx-factor-evidence'), summary = el('summary', '', `Show ${r.evidence.length} validation windows`);
     summary.style.cssText = 'min-height:44px;align-content:center;cursor:pointer';
@@ -397,7 +406,9 @@
     controls.append(status);
     const medians = note(''); medians.classList.add('fx-factor-shown-medians');
     medians.setAttribute('role', 'status');
-    const scroller = el('div'); scroller.style.overflowX = 'auto';
+    const scroller = el('div'); scroller.style.cssText = 'min-width:0;max-width:100%;overflow-x:auto';
+    scroller.tabIndex = 0; scroller.setAttribute('role', 'region');
+    scroller.setAttribute('aria-label', 'Validation windows table scroll area');
     const table = el('table', 'fx-ql-tbl'), head = el('thead'), row = el('tr'), body = el('tbody');
     table.setAttribute('aria-label', 'Winning factor validation windows');
     for (const label of ['Rank date', 'Return through', 'Stocks', 'Rank IC', 'Long–short log spread']) {
@@ -409,6 +420,11 @@
     function updateEvidence() {
       chosen = orderValidationWindows(shownValidationWindows(r.evidence, filter.value, spreadFilter.value, year.value,
         stockFilter?.value ? Number(stockFilter.value) : null), order.value);
+      const [sortColumn, direction] = evidenceSortHeader(order.value);
+      for (const [index, heading] of Array.from(row.cells).entries()) {
+        if (index === sortColumn) heading.setAttribute('aria-sort', direction);
+        else heading.removeAttribute('aria-sort');
+      }
       const typical = shownValidationMedians(chosen);
       medians.hidden = chosen.length === 0;
       medians.textContent = !chosen.length ? '' : typical.count
@@ -478,5 +494,5 @@
   T.PANELS.factorloop = ['FACTORLOOP', 'Factor research loop', 'factorloop']; T.PANEL_DESC.factorloop = 'RD-Agent-style propose → test → feedback, then unseen years'; T.LINK_LABEL.factorloop = 'Full'; T.RENDER.factorloop = renderPanel;
   if (PG) { for (const n of ['factorloop', 'rdagent', 'factorlab']) { T.premium?.(n, 'ai', 'Factor research loop', ['factorloop']); PG.add(n, 'Factor research loop', renderPage); } T.PAGE_NAMES.push('FACTORLOOP', 'RDAGENT', 'FACTORLAB'); }
   const grp = T.EXTRA_GROUPS.find(g => g[0] === 'AI lab'); if (grp) grp[1].push('factorloop'); else T.EXTRA_GROUPS.push(['AI lab', ['factorloop']]);
-  T.FactorLoop = {FAM, prepare, evaluate, loop, spearman, rank, keyOf, sayOf, validationCsv, validationByYear, validationWindowMatches, validationDirectionCounts, recentValidationWindows, shownValidationWindows, stockCountThresholds, shownValidationMedians, orderValidationWindows};
+  T.FactorLoop = {FAM, prepare, evaluate, loop, spearman, rank, keyOf, sayOf, validationCsv, validationByYear, validationWindowMatches, validationDirectionCounts, recentValidationWindows, shownValidationWindows, stockCountThresholds, shownValidationMedians, orderValidationWindows, evidenceSortHeader};
 });

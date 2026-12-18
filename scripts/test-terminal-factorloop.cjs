@@ -10,6 +10,12 @@ for (const f of ['quantlab.js', 'quantlab-research.js', 'factorloop.js']) eval(f
 for (const f of window.FynxTerminalPlugins) f(T, PG);
 let fail = 0; const ok = (c, m) => { if (!c || process.env.VERBOSE) console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fail++; };
 const F = T.FactorLoop;
+const sortHeaderCases = [
+  ['newest',0,'descending'], ['rank-ic',3,'ascending'], ['spread',4,'ascending'],
+  ['stocks-most',2,'descending'], ['stocks-fewest',2,'ascending'], ['unknown',0,'descending']
+];
+ok(sortHeaderCases.every(([mode,col,direction])=>JSON.stringify(F.evidenceSortHeader?.(mode))===JSON.stringify([col,direction])),
+  'evidence sort state identifies the active column and direction for assistive technology');
 const breadthSample=[
  {through:'2025-03-01',ic:0.2,spread:0.04,n:20},
  {through:'2025-04-01',ic:0.1,spread:0.03,n:25},
