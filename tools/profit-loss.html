@@ -624,7 +624,13 @@
       const shares = Number(sharesExact);
       const riskAmount = Number(budgetUnits + "e" + budgetScale);
       const riskPerShare = Number(perShareUnits + "e" + priceScale);
-      const capitalNeeded = shares * entryPrice;
+      const capitalUnits = sharesExact * entry.units;
+      const capitalNeeded = Number(capitalUnits + "e" + entry.scale);
+      // Use the entered decimals for the affordability boundary, not binary
+      // multiplication (three shares at $0.10 cost exactly $0.30).
+      const capitalScale = Math.min(entry.scale, account.scale);
+      const exceedsCapital = capitalUnits * 10n ** BigInt(entry.scale - capitalScale)
+        > account.units * 10n ** BigInt(account.scale - capitalScale);
       const maxLoss = Number((sharesExact * perShareUnits) + "e" + priceScale);
       if (!Number.isSafeInteger(shares) || ![riskAmount, capitalNeeded, maxLoss].every(Number.isFinite)) {
         resetResults();
@@ -638,7 +644,7 @@
 
       if (shares < 1) notes.push("Risk is too small for even 1 share");
 
-      if (capitalNeeded > accountSize) notes.push("Capital needed is higher than account size");
+      if (exceedsCapital) notes.push("Capital needed is higher than account size");
       else notes.push("Capital fits within account size");
 
       riskAmountValue.textContent = formatCurrency(riskAmount);
