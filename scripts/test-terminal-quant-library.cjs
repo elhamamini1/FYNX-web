@@ -112,12 +112,17 @@ test('aligned history uses the intersection, rejects invalid bars and handles fl
 });
 
 test('published cache identities include both library modules and their stylesheet', () => {
-  const release = require('./release-asset-overrides.cjs').loadOverrides();
+  const {ASSETS, SCOPED_ASSET_VERSIONS:release, rewriteReferences}=require('./build-release-assets.cjs');
   for (const file of ['js/terminal/quant-library.js','js/terminal/quant-library-engine.js','css/terminal-quant-library.css']) {
     const asset = 'assets/' + file;
     const importer = file.includes('engine') ? 'quant-library' : 'quantlab-strategy';
-    const source = fs.readFileSync(path.join(__dirname, '../assets/js/terminal', importer + '.js'), 'utf8');
-    assert(release[asset] && source.includes(path.basename(file) + '?v=' + release[asset]));
+    const sourcePath = 'assets/js/terminal/' + importer + '.js';
+    const source = fs.readFileSync(path.join(__dirname, '..', sourcePath), 'utf8');
+    const managed = new Set(ASSETS);
+    assert(release[asset] && managed.has(asset), 'Release manifest includes ' + asset);
+    const packaged = rewriteReferences(source, sourcePath, managed);
+    assert(packaged.includes(path.basename(file) + '?v=' + release[asset]), 'Packaged reference uses the pin for ' + asset);
+    assert.equal(rewriteReferences(packaged, sourcePath, managed), packaged, 'Packaging is idempotent');
   }
 });
 
