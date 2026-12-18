@@ -16,12 +16,16 @@ async function withPaidResult(tool, exercise, tier = 'starter', fixture = {}) {
     const style = document.createElement('style');
     style.textContent = fs.readFileSync('assets/css/pro-workspace.css', 'utf8');
     document.head.append(style);
-    let ready, ran;
+    let ready, ran, changeAuth;
+    const auth = {currentUser:{uid:'synthetic-pro'}};
     const requests = [];
     const modules = {
-      '../../auth/firebase.js': { app: {}, auth: {currentUser: {uid: 'synthetic-pro'}}, authPersistenceReady: Promise.resolve() },
+      '../../auth/firebase.js': { app: {}, auth, authPersistenceReady: Promise.resolve() },
       'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js': {
-        onAuthStateChanged: (_, fn) => { ready = fn({ uid: 'synthetic-pro' }); }
+        onAuthStateChanged: (_, fn) => {
+          changeAuth = uid => fn(auth.currentUser = uid ? {uid} : null);
+          ready = changeAuth('synthetic-pro');
+        }
       },
       'https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js': {
         getFunctions: () => ({}),
@@ -46,7 +50,7 @@ async function withPaidResult(tool, exercise, tier = 'starter', fixture = {}) {
     await vm.runInContext('(async () => {' + app + '})()', ctx);
     await ready;
     assert.match(document.getElementById('accessMessage').textContent, /Included/);
-    await exercise({window, document, lastRequest: () => ran, requests});
+    await exercise({window, document, lastRequest: () => ran, requests, changeAuth});
   } finally {
     window.close();
   }
@@ -479,4 +483,56 @@ test('Journal comparison exports only the chosen summaries and never runs a new 
   panel.open=true;panel.remove();button.click();
   assert.equal(files.length,2);assert.deepEqual(requests.map(x=>x.action),['status','list']);
  },'starter',{list:()=>items,URL:FixtureURL});
+});
+
+test('stress comparison returns focus when refresh fails or an account switches',async()=>{
+ const items=['a','b','c'].map((id,i)=>{
+  const input={balance:10000,shock:i===2?2:1,positions:[{symbol:'AAPL',value:2500}]};
+  return {id,name:id,product:'portfolio',createdAt:Date.UTC(2026,0,20),input,result:run('portfolio',input,[])};
+ });
+ let fail=false;
+ await withPaidResult('portfolio',async({document,window,requests,changeAuth})=>{
+  const find=()=>document.querySelector('[data-saved-portfolio-stress-compare]');
+  const heading=document.querySelector('.saved h2');
+  const choose=()=>{
+   const panel=find();panel.open=true;
+   const [a,b]=panel.querySelectorAll('select'),button=panel.querySelector('button');
+   a.value='a';b.value='b';b.dispatchEvent(new window.Event('change'));
+   return {panel,b,button};
+  };
+  const first=choose();
+  first.button.focus();
+  first.b.dispatchEvent(new window.Event('change'));
+  assert.equal(document.activeElement,first.button);
+  first.b.value='c';first.b.dispatchEvent(new window.Event('change'));
+  assert.equal(document.activeElement,first.b);
+  assert.equal(first.button.parentElement.hidden,true);
+  fail=true;await document.getElementById('loadSaved').onclick();
+  assert.equal(find(),null);
+  assert.equal(document.activeElement,heading);
+  fail=false;await document.getElementById('loadSaved').onclick();
+  const second=choose();second.button.focus();
+  await changeAuth('synthetic-alt');
+  assert.equal(second.panel.isConnected,false);
+  assert.equal(document.activeElement,heading);
+  assert.equal(find().querySelector('select').value,'');
+  const refresh=document.getElementById('loadSaved');refresh.focus();
+  await changeAuth(null);
+  assert.equal(document.activeElement,refresh);
+  assert.equal(find(),null);
+  assert.ok(requests.every(req=>['status','list'].includes(req.action)));
+ },'plus',{list:()=>{if(fail)throw Error('Synthetic list failure');return items;}});
+});
+
+test('signing out restores focus if the saved Journal comparison owned it',async()=>{
+ const items=['a','b'].map((id,i)=>({id,name:id,product:'analytics',createdAt:Date.UTC(2026,0,20),result:{trades:i+10,winRate:50,netPL:5,journalCurrency:{unit:'USD'}}}));
+ await withPaidResult('analytics',async({document,changeAuth})=>{
+  const panel=document.querySelector('[data-saved-journal-compare]');
+  panel.open=true;
+  const select=panel.querySelector('select');select.focus();
+  assert.equal(document.activeElement,select);
+  await changeAuth(null);
+  assert.equal(panel.isConnected,false);
+  assert.equal(document.activeElement,document.querySelector('.saved h2'));
+ },'starter',{list:()=>items});
 });
