@@ -43,3 +43,49 @@ test('the existing not-configured fallback does not claim live traffic',async t=
  assert.equal(host.querySelector('table'),null);
  host.querySelector('button').click();assert.deepEqual(calls,[['map',3,2]]);
 });
+
+
+test('Satellite shares a pending mount and ignores styles from a cancelled or detached desk', async () => {
+ const vm=require('node:vm'), waiting=[], maps=[];
+ const element=()=>({isConnected:true,children:[],style:{},querySelector(){return null;},
+  appendChild(el){this.children.push(el);el.parentNode=this;},
+  removeChild(el){this.children=this.children.filter(n=>n!==el);el.parentNode=null;}});
+ const document={head:element(),body:element(),createElement:element,querySelector(){return null;}};
+ const W={mapMode:'satellite'};
+ class MockMap {
+  constructor(opts){this.opts=opts;maps.push(this);}
+  on(){}
+  remove(){this.removed=true;}
+ }
+ const window={maplibregl:{Map:MockMap,Popup:class{}}};
+ const satellite=fs.readFileSync(path.join(__dirname,'../assets/js/terminal/satellite-map.js'),'utf8');
+ vm.runInNewContext(satellite,{window,document,MutationObserver:class{observe(){}},setTimeout(){},
+  fetch:()=>new Promise(resolve=>waiting.push(()=>resolve({ok:false})))});
+ window.FynxTerminalPlugins[0]({S:{world:W}});
+ const tick=()=>new Promise(resolve=>setImmediate(resolve));
+ const first=element(), second=element();
+ const abandoned=W.mountSatellite(first), duplicate=W.mountSatellite(first);
+ await tick();
+ assert.equal(waiting.length,1,'concurrent requests for the same desk share the style lookup');
+ W.unmountSatellite();
+ const next=W.mountSatellite(second);
+ await tick();
+ assert.equal(waiting.length,2);
+ waiting[0]();
+ assert.equal(await abandoned,null);
+ assert.equal(await duplicate,null);
+ assert.equal(first.children.length,0);
+ assert.equal(maps.length,0);
+ waiting[1]();
+ assert.equal(await next,maps[0]);
+ assert.equal(second.children.length,1);
+ assert.equal(await W.mountSatellite(second),maps[0]);
+ const third=element();
+ const detached=W.mountSatellite(third);
+ third.isConnected=false;
+ assert.equal(await detached,null);
+ assert.equal(third.children.length,0);
+ assert.equal(maps.length,1);
+ assert.equal(maps[0].removed,true);
+ assert.equal(second.children.length,0);
+});

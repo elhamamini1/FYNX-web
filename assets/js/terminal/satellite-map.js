@@ -104,6 +104,7 @@
   /* --- shared state -------------------------------------------------------------------------------- */
   let mapInstance = null;
   let satContainer = null;
+  let pendingMount = null;
   let popup = null;
   let raisedOverlays = [];
   let refreshHandle = null;
@@ -444,11 +445,26 @@
   }
 
   async function mountSatellite(host) {
-    if (mapInstance) return mapInstance;
+    if (!host?.isConnected || W.mapMode !== 'satellite') return null;
+    if (mapInstance && satContainer?.parentNode === host) return mapInstance;
+    if (mapInstance) unmountSatellite();
+    if (pendingMount?.host === host) return pendingMount.promise;
+
+    const ticket = {host};
+    pendingMount = ticket;
+    ticket.promise = startSatellite(host, ticket);
+    try { return await ticket.promise; }
+    finally { if (pendingMount === ticket) pendingMount = null; }
+  }
+
+  async function startSatellite(host, ticket) {
+    // A desk navigation or a mode change can replace this request while its
+    // engine or style is loading, even if Satellite is active again by then.
+    const current = () => pendingMount === ticket && host.isConnected && W.mapMode === 'satellite';
     const maplibregl = await loadMapLibre();
-    if (W.mapMode !== 'satellite') return null;
+    if (!current()) return null;
     const resolved = (await styleFor(currentStyle)) || (await styleFor('satellite'));
-    if (W.mapMode !== 'satellite') return null;
+    if (!current()) return null;
     currentStyle = resolved.key;
     satContainer = document.createElement('div');
     satContainer.className = 'fx-sat-map';
@@ -495,9 +511,9 @@
     }
 
     popup = new maplibregl.Popup({closeButton:true,closeOnClick:true,maxWidth:'340px'});
-    map.on('style.load', () => addOverlays(map));
+    map.on('style.load', () => { if (mapInstance === map && host.isConnected && W.mapMode === 'satellite') addOverlays(map); });
     map.on('load', () => {
-      if (!mapInstance || W.mapMode !== 'satellite') return;
+      if (mapInstance !== map || !host.isConnected || W.mapMode !== 'satellite') return;
       addOverlays(map);
       const panel=host.querySelector('.fx-ilp,.fx-glayers');
       if (panel) {
@@ -533,6 +549,7 @@
   }
 
   function unmountSatellite() {
+    pendingMount = null;
     if (refreshHandle) {clearInterval(refreshHandle);refreshHandle=null;}
     if (pulseHandle) {clearInterval(pulseHandle);pulseHandle=null;}
     if (panelCleanup) {panelCleanup();panelCleanup=null;}
