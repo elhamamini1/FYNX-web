@@ -874,6 +874,7 @@ async function refresh(revision){
  if(revision!==membershipRevision)return false;
  clearSavedPortfolioComparison();
  clearSavedWatchlistRecurrence();
+ clearSavedJournalComparison();
  if(!user){state={tier:null,plans:{}};updateAccess();return true;}
  const epoch=authEpoch;
  let next,requestFailed=false;
@@ -1326,6 +1327,66 @@ function compareSavedPortfolioStress(items,labels,isCurrent){
  for(const control of controls)control.addEventListener('change',update);
  return panel;
 }
+
+function compareSavedJournals(items,labels,isCurrent){
+ const counts=new Map(),records=new Map(),now=Date.now();
+ for(const item of items)counts.set(item.id,(counts.get(item.id)||0)+1);
+ for(const [index,item] of items.entries()){
+  const r=item.result,trades=r?.trades,date=item.createdAt;
+  if(item.product!=='analytics'||item.locked===true||typeof item.id!=='string'||!item.id.trim()||counts.get(item.id)!==1||
+     !Number.isFinite(date)||date<=0||date>now||!Number.isFinite(new Date(date).valueOf())||
+     !Number.isSafeInteger(trades)||trades<0)continue;
+  records.set(item.id,{label:labels[index],date,trades,unit:journalUnit(r),
+   win:trades>0&&Number.isFinite(r.winRate)&&r.winRate>=0&&r.winRate<=100?r.winRate:null,
+   net:trades>0&&Number.isFinite(r.netPL)?r.netPL:null});
+ }
+ if(records.size<2)return null;
+ const panel=node('details',undefined,'saved-watchlist-compare');
+ panel.setAttribute('data-saved-journal-compare','');
+ panel.append(node('summary','Compare saved Journal snapshots'),
+  node('p','Compare two saved results without running Journal again. Differences are between snapshots, not performance between dates; records or samples may have changed.'));
+ const controls=['First Journal snapshot','Second Journal snapshot'].map(label=>{
+  const field=node('label',label,'saved-tool-filter'),select=node('select');
+  const blank=node('option','Choose a saved Journal snapshot');blank.value='';select.append(blank);
+  for(const [id,r] of records){
+   const date=journalSnapshotDate(r.date);
+   const choice=node('option',r.label+' · '+date.textContent);choice.value=id;select.append(choice);
+  }
+  field.append(select);panel.append(field);return select;
+ });
+ const message=node('p','Choose two different Journal snapshots.');
+ message.setAttribute('role','status');message.setAttribute('aria-atomic','true');
+ const list=node('ul');panel.append(message,list);
+ const number=new Intl.NumberFormat('en-US',{maximumFractionDigits:2});
+ const show=(value,suffix='')=>number.format(value)+suffix;
+ const diff=(v,suffix='')=>!Number.isFinite(v)?'unavailable':
+  ((v>0?'+':v<0?'−':'')+(v!==0&&Math.abs(v)<0.005?'<0.01':number.format(Math.abs(v)))+suffix);
+ const update=()=>{
+  list.replaceChildren();
+  if(!isCurrent()){panel.remove();return;}
+  const [a,b]=controls.map(control=>records.get(control.value));
+  if(!a||!b||a===b){message.textContent='Choose two different Journal snapshots.';return;}
+  message.textContent='Comparing two saved results. Changes are second minus first.';
+  list.append(node('li','Trades with recorded realized P/L: '+show(a.trades)+' → '+show(b.trades)+' ('+diff(b.trades-a.trades)+')'));
+  list.append(node('li',a.win!==null&&b.win!==null?'Win rate: '+show(a.win,'%')+' → '+show(b.win,'%')+' ('+diff(b.win-a.win,' percentage points')+')':
+   'Win rate change unavailable: both snapshots need a recorded win rate and at least one eligible trade.'));
+  list.append(node('li',a.unit&&a.unit===b.unit&&a.net!==null&&b.net!==null?
+   'Net P/L: '+show(a.net,' '+a.unit)+' → '+show(b.net,' '+b.unit)+' ('+diff(b.net-a.net,' '+a.unit)+')':
+   'Net P/L change unavailable: both snapshots need a recorded result in the same verified currency.'));
+ };
+ for(const select of controls)select.addEventListener('change',update);
+ return panel;
+}
+function clearSavedJournalComparison(){
+ const panel=$('savedItems').querySelector('[data-saved-journal-compare]');
+ if(!panel)return;
+ if(panel.contains(document.activeElement)){
+  const heading=$('savedItems').closest('.saved')?.querySelector('h2');
+  if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
+ }
+ panel.remove();
+}
+
 function clearSavedPortfolioComparison(){
  $('savedItems').querySelector('[data-saved-portfolio-stress-compare]')?.remove();
 }
@@ -1333,6 +1394,7 @@ async function loadSaved(revision=membershipRevision){
  if(revision!==membershipRevision)return false;
  clearSavedPortfolioComparison();
  clearSavedWatchlistRecurrence();
+ clearSavedJournalComparison();
  const listRevision=++savedListRevision;
  const current=()=>revision===membershipRevision&&listRevision===savedListRevision;
  if(!user||!state.tier){clearSavedView(state.billingUnavailable?'Saved workspaces are temporarily unavailable. Refresh membership to try again.':'Sign in and activate a membership to save your work.');return true;}
@@ -1391,6 +1453,11 @@ async function loadSaved(revision=membershipRevision){
    $('savedItems').append(summary);
    if(reviewHadFocus)summary.querySelector('summary').focus({preventScroll:true});
   }
+ }
+ const journalCurrent=()=>current()&&accountIsCurrent(uid,epoch)&&state.plans?.[state.tier]?.products?.includes('analytics');
+ if(journalCurrent()){
+  const comparison=compareSavedJournals(d.items,actionContexts,journalCurrent);
+  if(comparison)$('savedItems').append(comparison);
  }
  const portfolioCurrent=()=>current()&&accountIsCurrent(uid,epoch)&&state.plans?.[state.tier]?.products?.includes('portfolio');
  if(portfolioCurrent()){

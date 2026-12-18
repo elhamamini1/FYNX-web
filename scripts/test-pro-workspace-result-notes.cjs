@@ -433,3 +433,22 @@ test('watchlist summary distinguishes no repeats, too few eligible saves, and a 
     assert.equal(p.querySelector('ul'),null);
   });
 });
+
+test('compares only eligible saved Journal snapshots and never runs a new analysis',async()=>{
+ const mk=(id,trades,winRate,netPL,unit,extras={})=>({id,name:id,product:'analytics',createdAt:Date.UTC(2026,0,20),result:{trades,winRate,netPL,journalCurrency:{unit}},...extras});
+ const items=[mk('First',20,55,100,'USD'),mk('Second',24,62.5,155,'USD'),mk('EUR',10,50,40,'EUR'),mk('Empty',0,0,0,'USD'),
+  mk('Tiny',21,55.001,100.001,'USD'),mk('Duplicate',1,100,99,'USD'),mk('Duplicate',1,100,99,'USD',{locked:true}),
+  mk('Locked',1,100,99,'USD',{locked:true}),mk('Future',1,100,99,'USD',{createdAt:Date.UTC(2099,0,1)}),mk('Invalid',-1,100,99,'USD')];
+ await withPaidResult('analytics',({document,window,requests})=>{
+  const panel=document.querySelector('[data-saved-journal-compare]'),[a,b]=panel.querySelectorAll('select');
+  assert.deepEqual([...a.options].map(x=>x.value),['','First','Second','EUR','Empty','Tiny']);
+  function pick(first,second){a.value=first;b.value=second;b.dispatchEvent(new window.Event('change'));return panel.querySelector('ul').textContent;}
+  assert.match(pick('First','Second'),/\+4.*\+7\.5 percentage points.*\+55 USD/);
+  assert.match(pick('Second','First'),/−4.*−7\.5 percentage points.*−55 USD/);
+  assert.match(pick('First','EUR'),/same verified currency/);
+  assert.match(pick('First','Empty'),/Win rate change unavailable/);
+  assert.match(pick('First','Tiny'),/\+<0\.01 percentage points/);
+  assert.equal(pick('First','First'),'');
+  assert.deepEqual(requests.map(x=>x.action),['status','list']);
+ },'starter',{list:()=>items});
+});
