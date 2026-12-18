@@ -1,12 +1,12 @@
 {
  "schema": 2,
- "updatedAt": "2026-12-18T01:26:01.188Z",
- "cursor": 63,
+ "updatedAt": "2026-12-18T01:34:09.734Z",
+ "cursor": 64,
  "cursors": {
   "es": 3,
   "fr": 3,
   "de": 3,
-  "it": 2,
+  "it": 3,
   "pt": 2,
   "tr": 2,
   "ru": 2,
