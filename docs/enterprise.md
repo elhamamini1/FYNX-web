@@ -52,22 +52,23 @@ Queries use equality filters and single-field ordering only, so no composite ind
 
 TTL policies to enable (Firestore console → TTL): collection group `audit` field `expireAt` (the developer API already uses the same group and field, so this may already be on), `fynxEnterpriseInquiryRate.expireAt`, `fynxEnterpriseInquiries.expireAt`.
 
-## Deployment (owner approval required — nothing here has been deployed)
+## Deployment
 
-1. Add to the Firebase functions entry point in the existing functions project:
-   ```js
-   Object.assign(exports, (({enterpriseConsole, enterpriseInquiry}) => ({enterpriseConsole, enterpriseInquiry}))(require('./enterprise-api.cjs')));
-   ```
-   and copy `enterprise-core.cjs`, `enterprise-service.cjs`, `enterprise-api.cjs` and `owner-access.cjs` next to it.
-2. Optional environment variable `FYNX_ENTERPRISE_INQUIRY_TO` (defaults to `support@fynxfunded.com`). `MAILGUN_API_KEY` is the existing Secret Manager secret.
-3. Deploy only the two new functions:
-   ```
-   firebase deploy --only functions:enterpriseConsole,functions:enterpriseInquiry --project fynx-c7a28
-   ```
-4. Enable the TTL policies above.
-5. Test with a throwaway account: create an organization, invite a second verified account, accept, change role, check the audit log, then close the organization. Send one inquiry with `FYNX_ENTERPRISE_INQUIRY_TESTMODE=yes` to confirm Mailgun accepts it.
+One-click workflow: **Actions → Deploy FYNX Enterprise → Run workflow** (on `main`). Run `mode=check` first (read-only permission check), then `mode=deploy`. It deploys only `enterpriseConsole` and `enterpriseInquiry` as a separate Firebase codebase (`fynx-enterprise`), never with `--force`, so no other FYNX function can be changed or deleted, and then checks both endpoints (signed-out console call refused, website preflight allowed, empty form rejected so no email is sent).
 
-Until step 3, the public page works and the inquiry form falls back to a pre-filled email; the console shows "The organization service is not available right now."
+Inquiries go to `support@fynxfunded.com` (owner confirmed). `MAILGUN_API_KEY` is the existing Secret Manager secret.
+
+**Blocker (owner, Google Cloud):** GitHub deploys currently fail with `The given credential is rejected by the attribute condition` because the repository moved from `EA-LA` to `elhamamini1` (repository id `1115347907` is unchanged). In Google Cloud → IAM → Workload Identity Federation → pool `github-actions` → provider `github`, change the attribute condition to:
+
+```
+assertion.repository_id == '1115347907' && assertion.repository_owner == 'elhamamini1'
+```
+
+This also unblocks the existing "Deploy FYNX API backend" and "Deploy FYNX Data" workflows. If the permission check then lists missing roles, grant them to `github-deploy@fynx-c7a28.iam.gserviceaccount.com`.
+
+After deploying, enable the TTL policies above, and run **Deploy FYNX API backend (keyless)** with `mode=deploy` so the gateway enforces Enterprise allocations.
+
+Until the functions are deployed, the public page works and the inquiry form falls back to a pre-filled email; the console shows "The organization service is not available right now."
 
 ## API gateway enforcement
 

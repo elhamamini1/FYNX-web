@@ -1,0 +1,89 @@
+name: Deploy FYNX Enterprise
+
+# Deploys ONLY the two FYNX Enterprise Cloud Functions:
+#   - enterpriseConsole (callable): the organization console at /enterprise/console
+#   - enterpriseInquiry (HTTPS): the "Talk to FYNX" form at /enterprise/, emailed via the existing MAILGUN_API_KEY secret
+# They are deployed as a separate Firebase codebase ("fynx-enterprise"), so no existing FYNX function is
+# updated or deleted. Never touches FYNX Wallet, FYNX Funded or the Vercel website.
+# Default mode is a read-only permission check.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'check = read-only permission check; deploy = deploy the two functions'
+        type: choice
+        options: [check, deploy]
+        default: check
+
+concurrency:
+  group: fynx-enterprise-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --prefix backend
+      - run: node --test backend/enterprise.test.cjs backend/developer-enterprise.test.cjs
+      - run: node .github/scripts/fynx-enterprise-deploy.cjs bundle
+
+  production:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: firebase-api-deploy
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      PROJECT_ID: fynx-c7a28
+      SERVICE_ACCOUNT: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+          token_format: access_token
+          create_credentials_file: true
+
+      - name: Permission check (read-only)
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: node .github/scripts/fynx-enterprise-deploy.cjs permissions
+
+      - name: Install Firebase CLI
+        if: inputs.mode == 'deploy'
+        run: npm install --global --ignore-scripts firebase-tools@15
+
+      - name: Bundle functions
+        id: bundle
+        if: inputs.mode == 'deploy'
+        run: |
+          node .github/scripts/fynx-enterprise-deploy.cjs bundle
+          npm ci --prefix .deploy-enterprise/functions --omit=dev --ignore-scripts
+
+      - name: Deploy functions
+        if: inputs.mode == 'deploy'
+        working-directory: .deploy-enterprise
+        # No --force: the CLI may never delete anything.
+        run: firebase deploy --only "${{ steps.bundle.outputs.only }}" --project "$PROJECT_ID" --non-interactive
+
+      - name: Verify
+        if: inputs.mode == 'deploy'
+        run: node .github/scripts/fynx-enterprise-deploy.cjs verify
