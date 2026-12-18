@@ -78,6 +78,15 @@
     const usable = counts.reduce((sum, n) => sum + n, 0);
     return usable && Number.isSafeInteger(usable) ? {usable, pp: (modelOnly - flatOnly) * 100 / usable} : null;
   }
+  function expiryCoverageRows(expiries, evaluation, side, model) {
+    if (!['all', 'calls', 'puts'].includes(side) || !MODELS.some(([key]) => key !== 'flat' && key === model)) return [];
+    return expiries.map(({date}) => {
+      const expiry = evaluation.get(date), row = side === 'all' ? expiry : expiry?.sides?.[side];
+      const counts = row?.scores?.[model]?.paired;
+      const paired = counts ? pairedCoverageDelta(counts) : null;
+      return {date, n: row?.n ?? 0, paired};
+    }).sort((a, b) => a.date.localeCompare(b.date));
+  }
   function evaluationCsv(snapshot, symbol, date, side, row) {
     if (typeof snapshot !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(snapshot)
       || !finite(Date.parse(snapshot)) || typeof symbol !== 'string' || !/^[A-Z0-9][A-Z0-9.-]{0,11}$/.test(symbol)
@@ -463,6 +472,42 @@
       }
       pairedTable.append(table);
     }
+    const expiryOverview = el('details', 'fx-opt-expiry-overview');
+    const expiryModel = el('select');
+    expiryModel.style.cssText = 'min-height:44px;max-width:100%';
+    const expiryField = el('label', '', 'Model to compare across expiries ');
+    for (const [key, label] of MODELS) {
+      if (key === 'flat') continue;
+      const option = el('option', '', label); option.value = key; expiryModel.append(option);
+    }
+    expiryField.append(expiryModel);
+    const overviewScroll = el('div');
+    overviewScroll.style.cssText = 'max-width:100%;overflow-x:auto';
+    overviewScroll.tabIndex = 0;
+    overviewScroll.setAttribute('role', 'region');
+    overviewScroll.setAttribute('aria-label', 'Scrollable model comparison across expiries');
+    expiryOverview.append(el('summary', '', 'Compare model results across expiries'), expiryField,
+      note('Uses the Evaluation side above. The difference is model minus one-volatility Black–Scholes, in percentage points, on quotes both models could price. Samples vary by expiry; this does not estimate fills.'), overviewScroll);
+    function renderExpiryOverview() {
+      if (!expiryOverview.open) return;
+      const table = el('table', 'fx-ql-tbl'), thead = el('thead'), headings = el('tr'), tbody = el('tbody');
+      const sideName = side.value === 'all' ? 'calls and puts' : side.value;
+      table.setAttribute('aria-label', 'Paired results across expiries for ' + sideName);
+      for (const label of ['Expiry', 'Both models priced / evaluated', 'Inside-spread difference']) {
+        const heading = el('th', '', label); heading.scope = 'col'; headings.append(heading);
+      }
+      thead.append(headings); table.append(thead, tbody);
+      for (const {date, n, paired} of expiryCoverageRows(a.exps, a.evaluation, side.value, expiryModel.value)) {
+        const tr = el('tr'), day = el('th', '', date); day.scope = 'row';
+        const rounded = paired ? Number(paired.pp.toFixed(1)) : 0;
+        tr.append(day, el('td', '', paired ? paired.usable + ' / ' + n : '0 / ' + n),
+          el('td', '', paired ? (rounded > 0 ? '+' : '') + rounded.toFixed(1) + ' pp' : 'Not available'));
+        tbody.append(tr);
+      }
+      overviewScroll.replaceChildren(table);
+    }
+    expiryOverview.addEventListener('toggle', renderExpiryOverview);
+    expiryModel.addEventListener('change', renderExpiryOverview);
     function renderEvaluation(date) {
       renderMisses(date);
       const expiry = a.evaluation.get(date), filtered = side.value !== 'all';
@@ -472,6 +517,7 @@
       csvDownload.disabled = !csv;
       csvStatus.textContent = !csv && row ? 'Download unavailable: this snapshot could not be verified.' : '';
       renderPairedComparison(row, date, group);
+      renderExpiryOverview();
       evalSummary.textContent = row ? `${date} · ${group} · ${row.n} evaluation quote${row.n === 1 ? '' : 's'}. Small samples can make model comparisons noisy.` :
         `${date} · No evaluation quotes for ${group} at this expiry. Choose another side or expiry.`;
       evalTable.textContent = '';
@@ -493,7 +539,7 @@
     renderEvaluation(exp);
     out.append(card('MODEL EVALUATION BY EXPIRY', sideRow, evalSummary, evalTable, csvDownload, csvStatus,
       note('The CSV contains aggregate held-out results for this expiry and side, including the UTC snapshot time. It does not include individual quotes or the all-quotes refit.'),
-      note('Fitted on the training subset and scored only on the evaluation quotes. The training and evaluation subsets share the same chain-derived forward and at-the-money volatility. The side filter changes the evaluation scores, paired comparison and miss details, not the model fit or quote table. Price RMSE is the typical size of a model’s price error in dollars; lower is better.'), pairedDetails, inspector));
+      note('Fitted on the training subset and scored only on the evaluation quotes. The training and evaluation subsets share the same chain-derived forward and at-the-money volatility. The side filter changes the evaluation scores, paired comparison and miss details, not the model fit or quote table. Price RMSE is the typical size of a model’s price error in dollars; lower is better.'), pairedDetails, expiryOverview, inspector));
     const tbWrap = el('div'); tbWrap.style.cssText = 'max-height:340px;overflow:auto';
     function fillTable(date) {
       const t = el('table', 'fx-ql-tbl'), hr = el('tr'); ['Strike', 'Type', 'Bid', 'Ask', 'Market IV', 'One-vol BS', 'Quadratic', 'Neural net', 'Set'].forEach(x => hr.append(el('th', '', x))); t.append(hr);
@@ -514,5 +560,5 @@
   T.PANELS.optlab = ['OPTLAB', 'Options pricing lab', 'optlab']; T.PANEL_DESC.optlab = 'Black–Scholes vs neural-net volatility surface, 3-D'; T.LINK_LABEL.optlab = 'Full'; T.RENDER.optlab = renderPanel;
   if (PG) { for (const n of ['optlab', 'ivsurf', 'bsnn']) { T.premium?.(n, 'ai', 'Options pricing lab', ['optlab']); PG.add(n, 'Options pricing lab', renderPage); } T.PAGE_NAMES.push('OPTLAB', 'IVSURF', 'BSNN'); }
   const grp = T.EXTRA_GROUPS.find(g => g[0] === 'AI lab'); if (grp) grp[1].push('optlab'); else T.EXTRA_GROUPS.push(['AI lab', ['optlab']]);
-  T.OptLab = {black, implied, prepare, fitModels, score, analyse, ivColor, evaluationCsv, pairedCoverageDelta, exactUnderlying};
+  T.OptLab = {black, implied, prepare, fitModels, score, analyse, ivColor, evaluationCsv, pairedCoverageDelta, expiryCoverageRows, exactUnderlying};
 });
