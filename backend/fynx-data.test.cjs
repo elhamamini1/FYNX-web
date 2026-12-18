@@ -254,3 +254,9 @@ test('deploy: FYNX Data bundle contains only its own functions and resolves ever
   assert.ok(files.includes('data/fx.cjs') && files.includes('developer-reference.cjs'));
   assert.ok(!files.some(f => /developer-api|billing|wallet/i.test(f)), 'no existing API, billing or wallet code is bundled');
 });
+
+test('deploy: permission check targets the same runtime account the functions run as', () => {
+  const { RUNTIME_SA } = require('../.github/scripts/fynx-data-deploy.cjs');
+  assert.equal(require('./data/service.cjs')._test.RUNTIME_SERVICE_ACCOUNT, RUNTIME_SA);
+  assert.equal(RUNTIME_SA, 'fynx-c7a28@appspot.gserviceaccount.com');
+});
