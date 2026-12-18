@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-18T08:25:14.631Z",
+ "generatedAt": "2026-12-18T16:20:55.710Z",
  "items": [
   {
    "reason": "sensitive subject",
@@ -69,22 +69,6 @@
     "BigGo Finance"
    ],
    "at": "2026-12-16T07:00:20.739Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "France dismantles crypto investment fraud network, with searches in Cyprus; 2,600 victims",
-   "sources": [
-    "Cyprus Inform"
-   ],
-   "at": "2026-12-15T12:46:45.800Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "European investigators break up international crypto-fraud network",
-   "sources": [
-    "The Brussels Times"
-   ],
-   "at": "2026-12-15T12:46:45.800Z"
   }
  ]
 }
