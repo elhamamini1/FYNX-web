@@ -287,3 +287,35 @@ test('the payoff scroll cue is shown and described only while its columns are cl
     onResize(); // A queued observer update after clearing is harmless.
   } finally { dom.window.close(); }
 });
+
+test('zero premium shows the full zero-payoff range for calls and puts, long or short', () => {
+  for (const positionType of ['long','short']) for (const [optionType, stockPrice, expected, other] of [
+    ['call','80','\$0.00 to \$100.00','$110.00'],
+    ['put','120','\$100.00 or higher','$90.00']
+  ]) {
+    const {dom,doc,state}=run({optionType,positionType,strikePrice:'100',premium:'0',stockPrice,contracts:'1'});
+    try {
+      assert.ok(state.text.includes('Break-even Prices: '+expected));
+      assert.equal(doc.querySelector('.big-result').textContent,'Break-even: $0.00');
+      assert.ok(doc.getElementById('optionPayoffAnnouncement').textContent.includes('Break-even: '+expected));
+      assert.match(state.note,/price in the stated break-even range has zero payoff/);
+      const rows=byPrice(state.rows);
+      assert.match(rows['$100.00'].label,/Break-even boundary/);
+      assert.equal(rows['$'+stockPrice+'.00'].pnl,'$0.00');
+      assert.notEqual(rows[other].pnl,'$0.00');
+    } finally {dom.window.close();}
+  }
+});
+
+test('zero strike and premium leave one break-even price for a call and all nonnegative prices for a put', () => {
+  for (const [optionType,expected,label] of [
+    ['call','Break-even Price: $0.00','Break-even'],
+    ['put','Break-even Prices: All nonnegative prices','Break-even example']
+  ]) {
+    const {dom,state}=run({optionType,positionType:'long',strikePrice:'0',premium:'0',stockPrice:'1',contracts:'1'});
+    try {
+      assert.ok(state.text.includes(expected));
+      assert.ok(byPrice(state.rows)['$0.00'].label.endsWith(label));
+    } finally {dom.window.close();}
+  }
+});
