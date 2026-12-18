@@ -513,3 +513,30 @@ test('a missing decimal asset leaves the original adverse move estimate usable',
     assert.match(output,/Custom threshold distance unavailable/);
   } finally { dom.window.close(); }
 });
+
+test('manual conversion rate is required only when the quote currency is not USD and USD is not the base', () => {
+  for (const pairType of ['usdQuoted', 'usdBase']) {
+    const baseline = run({pairType, conversionRate:'1'});
+    for (const conversionRate of ['', '0', '-1']) {
+      assert.deepEqual(run({pairType, conversionRate}),baseline);
+    }
+  }
+  for (const conversionRate of ['', '0', '-1']) {
+    assert.equal(run({pairType:'cross', conversionRate}).hidden,true);
+  }
+  const a=run({pairType:'cross',conversionRate:'0.8'});
+  assert.equal(a.hidden,false);
+  assert.equal(a.rows[0][1],'$3,433.33');
+});
+test('Risk API adapter accepts a blank unused rate but rejects a blank cross rate without a request',async()=>{
+  const dom=new JSDOM(page,{url:'https://example.invalid/tools/margin',runScripts:'outside-only'});
+  try {
+    const w=dom.window,g=id=>w.document.getElementById(id);
+    w.eval(inline);
+    g('conversionRate').value='';
+    assert.equal((await w.fynxRiskPilot()).input.quote_to_account_rate,'1');
+    g('pairType').value='cross';
+    await assert.rejects(w.fynxRiskPilot(),/Correct the margin inputs first/);
+    assert.match(g('statusDesc').textContent,/positive manual USD conversion rate/);
+  }finally{dom.window.close();}
+});
