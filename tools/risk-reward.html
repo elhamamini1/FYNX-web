@@ -687,6 +687,7 @@
         <div><dt>Reward to risk</dt><dd id="netCostRatio"></dd></div>
         <div><dt>Break-even win rate</dt><dd id="netCostBreakEven"></dd></div>
         <div id="netCostExpectancyRow" hidden><dt>Modeled average result per unit</dt><dd id="netCostExpectancy"></dd></div>
+        <div id="netCostCeilingRow" hidden><dt>Maximum cost per unit to break even on average</dt><dd id="netCostCeiling"></dd></div>
         <div id="netCostTargetRow" hidden><dt>Price target to break even on average</dt><dd id="netCostTarget"></dd></div>
       </dl>
     </div>
@@ -1148,7 +1149,7 @@ calculate();if(el.error.textContent)throw new Error(el.error.textContent);
   </script>
 
 
-<script src="/assets/js/risk-reward-costs.js?v=20261216-cost-commit-1"></script>
+<script src="/assets/js/risk-reward-costs.js?v=20261217-cost-ceiling-1"></script>
 <script type="module" src="/assets/js/api-calculator-pilot.js?v=20261206-clean-urls-1"></script>
 <footer></footer><script type="module" src="/assets/js/account-sync.js?v=20261210-sync-quota-1"></script>
 </body>
