@@ -107,12 +107,14 @@
   }
   const peerKey = value => String(value ?? '').normalize('NFD').replace(/\p{M}/gu, '')
     .toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-  function peerSearch(companies, query) {
+  function peerSearch(companies, query, size = '') {
     const tokens = peerKey(query).split(' ').filter(Boolean);
-    return tokens.length ? companies.filter(({symbol, name}) => {
+    if (!tokens.length && !size) return [];
+    return companies.filter(({symbol, name, size: group}) => {
+      if (size && ((typeof group === 'string' && group) || 'unknown') !== size) return false;
       const text = peerKey([symbol, name].join(' '));
       return tokens.every(token => text.includes(token));
-    }) : [];
+    });
   }
   function rivalRevenueRank(symbol, self, companies) {
     if (!finite(self?.revenue) || self.revenue <= 0) return null;
@@ -148,8 +150,17 @@
     search.style.cssText = 'min-height:44px;width:min(100%,260px);box-sizing:border-box;text-transform:none';
     label.style.cssText = 'display:grid;gap:4px;max-width:100%';
     label.append(search);
-    const clear = btn('Clear peer search', 'fx-ql-btn', () => {
-      search.value = ''; update(); search.focus();
+    const sizeLabel = el('label', '', 'Company size'), size = el('select', 'sym');
+    sizeLabel.style.cssText = 'display:grid;gap:4px;max-width:100%';
+    size.style.cssText = 'min-height:44px;max-width:100%';
+    const sizeLabels = new Map(sizes.map(s => [s.id, s.label.split(' · ')[0]]));
+    sizeLabels.set('unknown', 'Unknown size');
+    for (const [id, text] of [['', 'All sizes'], ...sizeLabels]) {
+      const option = el('option', '', text); option.value = id; size.append(option);
+    }
+    sizeLabel.append(size);
+    const clear = btn('Clear peer filters', 'fx-ql-btn', () => {
+      search.value = ''; size.value = ''; update(); search.focus();
     });
     clear.type = 'button'; clear.style.minHeight = '44px'; clear.disabled = true;
     let shownPeers = [];
@@ -162,18 +173,17 @@
       } catch (_) { exportStatus.textContent = 'The browser could not start the download.'; }
     });
     exportPeers.type = 'button'; exportPeers.style.minHeight = '44px'; exportPeers.disabled = true;
-    actions.append(label, clear, exportPeers, exportStatus);
+    actions.append(label, sizeLabel, clear, exportPeers, exportStatus);
     const picker = card('INDUSTRY DIRECTORY', actions);
     const feedback = status(picker, 'Search the loaded industry list. Closest-rival benchmarks above stay unchanged.');
     const results = el('div');
-    const sizeLabels = new Map(sizes.map(s => [s.id, s.label.split(' · ')[0]]));
     area.append(picker, results, groups);
     function update() {
-      const active = Boolean(peerKey(search.value));
-      shownPeers = active ? peerSearch(companies, search.value) : [];
+      const active = Boolean(peerKey(search.value) || size.value);
+      shownPeers = active ? peerSearch(companies, search.value, size.value) : [];
       exportPeers.disabled = !shownPeers.length;
       exportStatus.textContent = '';
-      clear.disabled = !search.value;
+      clear.disabled = !(search.value || size.value);
       groups.style.display = active ? 'none' : 'grid';
       results.replaceChildren();
       if (!active) {
@@ -181,7 +191,7 @@
         return;
       }
       const peers = shownPeers;
-      feedback.textContent = peers.length ? `${peers.length} of ${companies.length} industry peers match.` : 'No industry peers match. Try another ticker or company name.';
+      feedback.textContent = peers.length ? `${peers.length} of ${companies.length} industry peers match.` : 'No industry peers match. Try another ticker, name, or size.';
       if (!peers.length) return;
       const scroller = table([...cols, 'Size group'], peers.map(c => [...row(c), sizeLabels.get(c.size) || 'Unknown']));
       scroller.tabIndex = 0; scroller.setAttribute('role', 'region');
@@ -189,6 +199,7 @@
       results.append(scroller);
     }
     search.addEventListener('input', update);
+    size.addEventListener('change', update);
     return area;
   }
   async function renderRivals(host, arg) {

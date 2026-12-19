@@ -132,6 +132,23 @@ ok(csvLines[1].endsWith('1200000,,2.5,"Small"'), 'positive numeric fields are ex
 ok(csvLines[2].includes('"Other Company"') && csvLines[2].endsWith(',,900,,"Unknown"'), 'line breaks and missing numbers do not create false data');
 ok(!T.InvestorKit.rivalPeerCsv(csvPeers.slice(0,1), csvSize).includes('XYZ'), 'filtered export does not reintroduce excluded companies');
 
+
+const volumePeers = [
+  {symbol:'AAA',name:'Alpha Power',size:'small'},
+  {symbol:'BBB',name:'Beta Power',size:'large'},
+  {symbol:'CCC',name:'Gamma Power',size:'small'},
+  {symbol:'DDD',name:'Delta',size:'unknown'},
+  {symbol:'EEE',name:'Epsilon'}
+];
+const filter = (query, size) => T.InvestorKit.peerSearch(volumePeers, query, size).map(peer => peer.symbol).join(',');
+ok(filter('', 'small') === 'AAA,CCC', 'size filter works without a text query and preserves source order');
+ok(filter('power gamma', 'small') === 'CCC', 'text and size combine');
+ok(filter('beta', 'small') === '', 'no results from other sizes leak through');
+ok(filter('', 'unknown') === 'DDD,EEE', 'unknown size includes explicitly unknown and missing classification');
+ok(filter('power', '') === 'AAA,BBB,CCC' && filter('','') === '', 'default text search and grouped view are unchanged');
+const smallCsv = T.InvestorKit.rivalPeerCsv(T.InvestorKit.peerSearch(volumePeers,'power','small'), new Map([['small','Small']]));
+ok(smallCsv.includes('"AAA"') && smallCsv.includes('"CCC"') && !smallCsv.includes('"BBB"'), 'filtered CSV only contains visible size matches');
+
 checkBrief().then(() => {
   if (fail) { console.error(fail + ' investor-kit check(s) failed'); process.exitCode = 1; }
   else console.log('investor kit plugin: all checks passed');
