@@ -780,7 +780,7 @@
 
       <div class="footerHint">
         <div>
-          Time-zone conversion uses <code>IANA time zones</code>. NYSE uses core equity hours, including the Thanksgiving and Christmas 2026 holiday exceptions; this does not cover extended hours, options, or unscheduled closures.
+          Time-zone conversion uses <code>IANA time zones</code>. NYSE uses core equity hours, including late-2026 holiday exceptions and the published 2027 core equities calendar; this does not cover extended hours, options, or unscheduled closures.
         </div>
         <div>
           Your selected timezone is remembered in this browser when storage is available. Select the device timezone to follow your device again.
@@ -1222,11 +1222,22 @@ function renderAxis(){
 /* ---------- NYSE core equities schedule; no other product or venue overrides ---------- */
 const NYSE_TZ = 'America/New_York';
 // https://www.nyse.com/trade/hours-calendars
-const NYSE_CORE_EXCEPTIONS_2026 = {
+const NYSE_CORE_EXCEPTIONS = {
   '2026-11-26': {note:'Thanksgiving: closed (ET)'},
   '2026-11-27': {endHour:13, note:'Early close: 13:00 ET'},
   '2026-12-24': {endHour:13, note:'Christmas Eve early close: 13:00 ET'},
-  '2026-12-25': {note:'Christmas Day: closed (ET)'}
+  '2026-12-25': {note:'Christmas Day: closed (ET)'},
+  '2027-01-01': {note:'New Year’s Day: closed (ET)'},
+  '2027-01-18': {note:'Martin Luther King Jr. Day: closed (ET)'},
+  '2027-02-15': {note:'Washington’s Birthday: closed (ET)'},
+  '2027-03-26': {note:'Good Friday: closed (ET)'},
+  '2027-05-31': {note:'Memorial Day: closed (ET)'},
+  '2027-06-18': {note:'Juneteenth observed: closed (ET)'},
+  '2027-07-05': {note:'Independence Day observed: closed (ET)'},
+  '2027-09-06': {note:'Labor Day: closed (ET)'},
+  '2027-11-25': {note:'Thanksgiving: closed (ET)'},
+  '2027-11-26': {endHour:13, note:'Early close: 13:00 ET'},
+  '2027-12-24': {note:'Christmas Day observed: closed (ET)'}
 };
 const DAY_MS = 86400000;
 
@@ -1251,7 +1262,7 @@ function nyseCoreWindow(ymd){
   const dayMs = scheduleDateMs(ymd);
   const calendar = new Date(dayMs);
   const key = calendar.toISOString().slice(0, 10);
-  const exception = NYSE_CORE_EXCEPTIONS_2026[key];
+  const exception = NYSE_CORE_EXCEPTIONS[key];
   if(exception && exception.endHour === undefined) return {note:exception.note};
   if([0, 6].includes(calendar.getUTCDay())) return {note:'Weekend: closed (ET)'};
   return {
