@@ -686,6 +686,8 @@
                 <thead><tr><th scope="col">Stop (pips)</th><th scope="col">Lots</th><th scope="col">Loss at stop</th><th scope="col">Unused risk</th></tr></thead>
                 <tbody id="stopsRows"></tbody>
               </table>
+              <button class="btn" type="button" id="stopsExport" disabled style="min-height:44px;max-width:100%;white-space:normal">Download stop comparison (CSV)</button>
+              <small id="stopsExportStatus" role="status"></small>
             </div>
 
             <div class="note" id="notes">
@@ -1005,7 +1007,38 @@
        Lots for common stop distances at the same dollar risk and pip value, rounded
        down to 0.01 like the main result. Loss at stop = lots x stop x pip value.
     ========================== */
-    function renderStopTable(riskUSD, stopPips, pvUSD){
+    const stopsExport = document.getElementById("stopsExport");
+    const stopsExportStatus = document.getElementById("stopsExportStatus");
+    let stopTableCsv = "";
+    function stopComparisonCsv(pair, rows){
+      if (!/^[A-Z]{3}\/[A-Z]{3}$/.test(pair) || !rows.length || rows.some(r =>
+        !Number.isFinite(r.sp) || r.sp <= 0 || !Number.isFinite(r.lots) || r.lots < 0 ||
+        (r.lots > 0 && ![r.loss, r.unused].every(v => Number.isFinite(v) && v >= 0)))) return "";
+      return ["instrument,stop_pips,selected_stop,lots,modeled_loss_usd,unused_risk_usd,result",
+        ...rows.map(r => [pair, r.sp, r.yours ? "yes" : "no", r.lots ? r.lots.toFixed(2) : "",
+          r.lots ? r.loss.toFixed(2) : "", r.lots ? r.unused.toFixed(2) : "",
+          r.lots ? "modeled_before_costs" : "below_minimum_lot"].join(","))].join("\r\n") + "\r\n";
+    }
+    stopsExport.addEventListener("click", () => {
+      if (!stopTableCsv || stopsExport.disabled || !stopsExport.isConnected) return;
+      let url, link;
+      try {
+        url = URL.createObjectURL(new Blob([stopTableCsv], {type:"text/csv;charset=utf-8"}));
+        link = document.createElement("a");
+        link.href = url; link.download = "fynx-position-size-stop-comparison.csv"; link.hidden = true;
+        document.body.append(link); link.click();
+        stopsExportStatus.textContent = "Stop comparison download requested.";
+      } catch (_) {
+        stopsExportStatus.textContent = "The browser could not start the download.";
+      } finally {
+        link?.remove();
+        if (url) setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+    });
+    function renderStopTable(riskUSD, stopPips, pvUSD, pair){
+      stopTableCsv = "";
+      stopsExport.disabled = true;
+      stopsExportStatus.textContent = "";
       const box = document.getElementById("stopsBox");
       const body = document.getElementById("stopsRows");
       if (!box || !body) return;
@@ -1014,18 +1047,22 @@
       if (!stops.includes(stopPips)) stops.push(stopPips);
       stops.sort((a, b) => a - b);
       const money = n => "$" + n.toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2});
-      body.innerHTML = stops.map(sp => {
+      const rows = stops.map(sp => {
         const lots = positionSizeLots(riskUSD, sp, pvUSD);
-        const yours = sp === stopPips;
+        const loss = lots ? Math.round(lots * sp * pvUSD * 100) / 100 : null;
+        const unused = lots ? Math.max(0, Math.round((riskUSD - loss) * 100) / 100) : null;
+        return {sp, lots, loss, unused, yours: sp === stopPips};
+      });
+      body.innerHTML = rows.map(({sp, lots, loss, unused, yours}) => {
         const label = (Number.isInteger(sp) ? String(sp) : fmt(sp, 2)) + (yours ? " (yours)" : "");
         if (!lots) return `<tr${yours ? ' class="yours"' : ""}><td>${label}</td><td>0.00</td><td colspan="2">Below 0.01 lot</td></tr>`;
-        const loss = Math.round(lots * sp * pvUSD * 100) / 100;
-        const unused = Math.max(0, Math.round((riskUSD - loss) * 100) / 100);
         return `<tr${yours ? ' class="yours"' : ""}><td>${label}</td><td>${fmt(lots, 2)}</td><td>${money(loss)}</td><td>${money(unused)}</td></tr>`;
       }).join("");
       document.getElementById("stopsMode").textContent =
         "Keeping $" + fmt(riskUSD, 2) + " of risk at $" + fmt(pvUSD, 2) + " per pip per lot. Lots round down to 0.01, before costs.";
       box.hidden = false;
+      stopTableCsv = stopComparisonCsv(pair, rows);
+      stopsExport.disabled = !stopTableCsv;
     }
 
     function clearResults(){
@@ -1100,7 +1137,7 @@
 
         els.pipOut.textContent = fmt(pvUSD, 2);
         els.usedPriceOut.textContent = displayedPrice(pair, usedPrice);
-        renderStopTable(riskUSD, stopPips, pvUSD);
+        renderStopTable(riskUSD, stopPips, pvUSD, pair);
       } catch (e){
         if (isCurrent()) setMessage("Could not compute pip value (conversion failed).");
       } finally{
