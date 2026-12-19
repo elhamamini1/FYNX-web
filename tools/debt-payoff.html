@@ -544,6 +544,10 @@
               <label for="upfrontPayment">One-Time Principal Payment ($, optional)</label>
               <input id="upfrontPayment" type="number" min="0.01" step="0.01" placeholder="e.g. 2000" inputmode="decimal" aria-describedby="upfrontNote" />
             </div>
+            <div class="field">
+              <label for="upfrontFee">One-Time Payment Fee ($, optional)</label>
+              <input id="upfrontFee" type="number" min="0" step="0.01" placeholder="e.g. 50" inputmode="decimal" aria-describedby="upfrontNote" />
+            </div>
           </div>
 
           <div class="button-row">
@@ -612,7 +616,7 @@
           </div>
           <div class="summary-box faster-box">
             <h3>One-time principal payment</h3>
-            <p id="upfrontNote" class="faster-note">Compare paying part of the balance today while keeping the same monthly payment, including any recurring extra. This assumes the payment goes to principal before the next month’s interest and excludes fees or penalties. The regular schedule and scenario link do not include this payment.</p>
+            <p id="upfrontNote" class="faster-note">Compare paying part of the balance today while keeping the same monthly payment, including any recurring extra. This assumes the payment goes to principal before the next month’s interest; enter a fee charged separately to see the net savings. The regular schedule and scenario link do not include this payment or fee.</p>
             <p id="upfrontResult" role="status" aria-atomic="true">Enter a one-time principal payment and calculate to compare.</p>
           </div>
           <section class="summary-box faster-box" aria-labelledby="alternateDebtRateTitle">
@@ -979,12 +983,15 @@
     }
 
     let comparedUpfront = null;
+    const upfrontKey = () => JSON.stringify(["upfrontPayment","upfrontFee"].map(id => document.getElementById(id).value.trim()));
 
     function clearUpfrontComparison(){
       comparedUpfront = null;
       const input = document.getElementById("upfrontPayment");
+      const fee = document.getElementById("upfrontFee");
       input.removeAttribute("aria-invalid");
-      document.getElementById("upfrontResult").textContent = input.value
+      fee.removeAttribute("aria-invalid");
+      document.getElementById("upfrontResult").textContent = input.value || fee.value
         ? "Calculate again to update the one-time payment comparison."
         : "Enter a one-time principal payment and calculate to compare.";
     }
@@ -994,8 +1001,13 @@
       const result = document.getElementById("upfrontResult");
       const raw = String(input.value).trim();
       clearUpfrontComparison();
-      if (!raw && !input.validity?.badInput) return;
-      comparedUpfront = raw;
+      const feeInput = document.getElementById("upfrontFee");
+      const rawFee = feeInput.value.trim();
+      comparedUpfront = upfrontKey();
+      if (!raw && !input.validity?.badInput) {
+        if (rawFee || feeInput.validity?.badInput) result.textContent = "Enter a one-time principal payment to compare the fee.";
+        return;
+      }
 
       const upfront = Number(raw);
       if (input.validity?.badInput || !/^(?:[0-9]+(?:\.[0-9]{1,2})?|\.[0-9]{1,2})$/.test(raw)
@@ -1029,11 +1041,29 @@
       const remaining = loan - upfront;
       const regular = estimate(loan);
       const reduced = estimate(remaining);
+      const interestSaved = regular && reduced ? Math.max(0, regular.interest - reduced.interest) : null;
       const savings = regular && reduced
-        ? ` You finish ${regular.months === reduced.months ? "in the same number of months" : plural(regular.months - reduced.months, "month") + " sooner"} and save ${formatCurrency(Math.max(0, regular.interest - reduced.interest))} in future interest.`
+        ? ` You finish ${regular.months === reduced.months ? "in the same number of months" : plural(regular.months - reduced.months, "month") + " sooner"} and save ${formatCurrency(interestSaved)} in future interest.`
         : " Interest savings cannot be estimated without a payoff estimate for both plans.";
 
       result.textContent = `Without the one-time payment: ${describe(regular, loan)}. With ${formatCurrency(upfront)} paid today: ${describe(reduced, remaining)}.${savings}`;
+      if (!rawFee && !feeInput.validity?.badInput) return;
+      const fee = Number(rawFee);
+      const feeCents = Math.round(fee * 100);
+      if (feeInput.validity?.badInput || !/^(?:[0-9]+(?:\.[0-9]{1,2})?|\.[0-9]{1,2})$/.test(rawFee) || !Number.isSafeInteger(feeCents)) {
+        feeInput.setAttribute("aria-invalid", "true");
+        result.textContent += " Enter a nonnegative fee with at most two decimals and within the supported range.";
+        return;
+      }
+      const savedCents = interestSaved === null ? NaN : Math.round(interestSaved * 100);
+      if (!Number.isSafeInteger(savedCents)) {
+        result.textContent += " Net savings after the fee cannot be estimated.";
+        return;
+      }
+      const net = savedCents - feeCents;
+      result.textContent += " After the " + formatCurrency(fee) + " fee: " + (net === 0
+        ? "break-even to the nearest cent."
+        : formatCurrency(Math.abs(net) / 100) + (net > 0 ? " in net savings." : " more in total costs."));
     }
 
     function plural(n, word){ return n + " " + word + (n === 1 ? "" : "s"); }
@@ -1307,16 +1337,19 @@
     alternateDebtInput.addEventListener("input", renderAlternateDebtRate);
     alternateDebtInput.addEventListener("change", renderAlternateDebtRate);
     const upfrontInput = document.getElementById("upfrontPayment");
-    upfrontInput.addEventListener("input", clearUpfrontComparison);
-    upfrontInput.addEventListener("change", () => {
-      if (upfrontInput.value.trim() !== comparedUpfront) clearUpfrontComparison();
-    });
-    upfrontInput.addEventListener("keydown", (event) => {
-      if (event.key === "Enter") {
-        event.preventDefault();
-        calculatePayoff();
-      }
-    });
+    const upfrontFeeInput = document.getElementById("upfrontFee");
+    for (const input of [upfrontInput, upfrontFeeInput]) {
+      input.addEventListener("input", clearUpfrontComparison);
+      input.addEventListener("change", () => {
+        if (upfrontKey() !== comparedUpfront) clearUpfrontComparison();
+      });
+      input.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          calculatePayoff();
+        }
+      });
+    }
 
     document.getElementById("calculateBtn").addEventListener("click", calculatePayoff);
 
@@ -1327,6 +1360,7 @@
       document.getElementById("extraPayment").value = "";
       document.getElementById("targetMonths").value = "";
       upfrontInput.value = "";
+      upfrontFeeInput.value = "";
       alternateDebtInput.value = "";
       payoffStartInput.value = "";
       resetOutput();

@@ -173,3 +173,39 @@ test("a shared link cannot silently collapse blanks; normal existing links still
     valid.dom.window.close();
   }
 });
+
+test("undefined correlation is not copied or reported as an opened scenario", async () => {
+  const sender = loadRealCalculator();
+  const bad = loadRealCalculator("?a=1,1,1&b=1,2,3");
+  const overflow = loadRealCalculator("?a=1e200,2e200,3e200&b=1,2,3");
+  try {
+    const copied = [];
+    Object.defineProperty(sender.win.navigator, "clipboard", {
+      value: { writeText(link) { copied.push(link); return Promise.resolve(); } }
+    });
+    sender.type("seriesA", "1,1,1");
+    sender.type("seriesB", "1,2,3");
+    sender.get("shareScenarioBtn").click();
+    assert.equal(copied.length, 0);
+    assert.match(sender.get("shareStatus").textContent, /Both series must vary/);
+    for (const recipient of [bad, overflow]) {
+      assert.match(recipient.get("shareStatus").textContent, /^Could not open the shared scenario.*supported numeric range/);
+      assert.equal(recipient.get("seriesA").value, "");
+      assert.equal(recipient.get("exportCsvBtn").disabled, true);
+    }
+    sender.type("seriesA", "-1,0,1");
+    sender.type("seriesB", "1,-2,1");
+    sender.get("shareScenarioBtn").click();
+    await Promise.resolve();
+    assert.equal(copied.length, 1, "valid zero correlation is shareable without a separate calculation");
+    assert.match(sender.get("shareStatus").textContent, /Link copied/);
+    assert.equal(sender.win.location.search, "");
+    const valid = loadRealCalculator(new URL(copied[0]).search);
+    try {
+      assert.equal(valid.get("corrValue").textContent, "0.0000");
+      assert.match(valid.get("shareStatus").textContent, /Opened a shared scenario/);
+    } finally { valid.dom.window.close(); }
+  } finally {
+    for (const page of [sender, bad, overflow]) page.dom.window.close();
+  }
+});

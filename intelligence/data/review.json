@@ -1,6 +1,38 @@
 {
- "generatedAt": "2026-12-18T08:25:14.631Z",
+ "generatedAt": "2026-12-19T14:16:34.708Z",
  "items": [
+  {
+   "reason": "sensitive subject",
+   "title": "India’s Bilaspur Police Arrest 2 in Goa Over Suspected ₹100 Crore YOEX Crypto Fraud",
+   "sources": [
+    "The Crypto Times"
+   ],
+   "at": "2026-12-19T14:16:34.708Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "title": "Saylor's Bitcoin Bet: From Predicting BTC's Death to Spending $64 Billion",
+   "sources": [
+    "Cryptonews.net"
+   ],
+   "at": "2026-12-19T14:16:34.708Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "title": "India’s Bilaspur Police Arrest 2 in Goa Over Suspected ₹100 Crore YOEX Crypto Fraud",
+   "sources": [
+    "The Crypto Times"
+   ],
+   "at": "2026-12-19T08:00:26.109Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "title": "Saylor's Bitcoin Bet: From Predicting BTC's Death to Spending $64 Billion",
+   "sources": [
+    "Cryptonews.net"
+   ],
+   "at": "2026-12-19T08:00:26.109Z"
+  },
   {
    "reason": "sensitive subject",
    "title": "Tom Sosnoff Says There's No World Where Bitcoin Dies, But Could Strategy Stock Fail?",
@@ -48,43 +80,6 @@
     "The Crypto Times"
    ],
    "at": "2026-12-16T18:58:44.252Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "Trump says Nvidia’s Jensen Huang controversy hurt US economy",
-   "sources": [
-    "The Business Times",
-    "The Economic Times",
-    "CNBC",
-    "Dailyhunt",
-    "DD News"
-   ],
-   "at": "2026-12-16T07:00:20.739Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "France dismantles crypto investment fraud network, with searches in Cyprus; 2,600 victims",
-   "sources": [
-    "Cyprus Inform",
-    "BigGo Finance"
-   ],
-   "at": "2026-12-16T07:00:20.739Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "France dismantles crypto investment fraud network, with searches in Cyprus; 2,600 victims",
-   "sources": [
-    "Cyprus Inform"
-   ],
-   "at": "2026-12-15T12:46:45.800Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "European investigators break up international crypto-fraud network",
-   "sources": [
-    "The Brussels Times"
-   ],
-   "at": "2026-12-15T12:46:45.800Z"
   }
  ]
 }

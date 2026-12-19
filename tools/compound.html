@@ -897,6 +897,25 @@
       return Number.isFinite(last) && last >= target ? hi / 100 : null;
     }
 
+    // Search the lowest nonnegative fixed annual rate at 0.01 percentage-point
+    // precision, holding the projection inputs (including deposit timing) fixed.
+    function requiredGoalRate(r, goal){
+      const {startingBalance, monthlyDeposit, years, depositTiming, compoundFrequency} = r;
+      if (!Number.isFinite(compoundFrequency) || compoundFrequency <= 0) return null;
+      const ending = bp => simulateBalance(startingBalance, monthlyDeposit,
+        Math.pow(1 + bp / 10000 / compoundFrequency, compoundFrequency / 12) - 1,
+        years * 12, depositTiming);
+      if (ending(0) >= goal) return 0;
+      let lo = 0, hi = 10000; // Model range: 0%–100% a year.
+      if (!(ending(hi) >= goal)) return null;
+      while (hi - lo > 1) {
+        const mid = Math.floor((lo + hi) / 2);
+        if (ending(mid) >= goal) hi = mid;
+        else lo = mid;
+      }
+      return Number.isFinite(ending(hi)) ? hi / 100 : null;
+    }
+
     function renderGoalCheck(r){
       const box = document.getElementById("goalBox");
       const list = document.getElementById("goalList");
@@ -975,6 +994,17 @@
             }
           }
         }
+      }
+
+      if(goal > 0 && Number.isFinite(r.compoundFrequency)){
+        const rate = requiredGoalRate(r, goal);
+        const heading = rate === 0 ? "No positive return needed for the savings goal"
+          : rate === null ? "Required return not available in this model"
+          : `${rate.toFixed(2)}% fixed annual return to reach the savings goal`;
+        const detail = rate === null
+          ? "No supported result from 0% to 100% a year with these deposits and years."
+          : "Uses your current deposits, timing and years. This is the goal as entered, not adjusted for inflation. It is a hypothetical threshold, not a forecast.";
+        items.push(`<li data-goal-return><strong>${heading}</strong><span>${detail}</span></li>`);
       }
 
       list.innerHTML = items.join("");

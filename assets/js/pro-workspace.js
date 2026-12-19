@@ -1307,12 +1307,15 @@ function compareSavedPortfolioStress(items,labels,isCurrent){
  };
  const update=()=>{
   results.replaceChildren();
-  exportBlock.hidden=true;
+  if(!isCurrent()){removeSavedComparison(panel);return;}
   downloadStatus.textContent='';
-  if(!isCurrent()){panel.remove();return;}
+  const hideExport=()=>{
+   if(exportBlock.contains(document.activeElement))controls[1].focus({preventScroll:true});
+   exportBlock.hidden=true;
+  };
   const [first,second]=pair();
-  if(!first||!second||first===second){message.textContent='Choose two different saved stress tests.';return;}
-  if(first.shock!==second.shock){message.textContent='These price shocks differ. Choose two tests with the same signed shock.';return;}
+  if(!first||!second||first===second){hideExport();message.textContent='Choose two different saved stress tests.';return;}
+  if(first.shock!==second.shock){hideExport();message.textContent='These price shocks differ. Choose two tests with the same signed shock.';return;}
   exportBlock.hidden=false;
   const delta=signed(second.impact-first.impact,' percentage points');
   message.textContent='Same '+shockLabel(first.shock)+' price shock. Modeled equity impact: '+signed(first.impact,'%')+' vs '+signed(second.impact,'%')+' ('+delta+', second minus first).';
@@ -1385,10 +1388,12 @@ function compareSavedJournals(items,labels,isCurrent){
  const diff=(v,suffix='')=>!Number.isFinite(v)?'unavailable':
   ((v>0?'+':v<0?'−':'')+(v!==0&&Math.abs(v)<0.005?'<0.01':number.format(Math.abs(v)))+suffix);
  const update=()=>{
-  list.replaceChildren();download.hidden=true;csvStatus.textContent='';
-  if(!isCurrent()){panel.remove();return;}
+  if(!isCurrent()){removeSavedComparison(panel);return;}
+  list.replaceChildren();csvStatus.textContent='';
   const [a,b]=pair();
-  if(!a||!b||a===b){message.textContent='Choose two different Journal snapshots.';return;}
+  if(!a||!b||a===b){
+   if(document.activeElement===download)controls[1].focus({preventScroll:true});
+   download.hidden=true;message.textContent='Choose two different Journal snapshots.';return;}
   download.hidden=false;
   message.textContent='Comparing two saved results. Changes are second minus first.';
   list.append(node('li','Trades with recorded realized P/L: '+show(a.trades)+' → '+show(b.trades)+' ('+diff(b.trades-a.trades)+')'));
@@ -1401,8 +1406,7 @@ function compareSavedJournals(items,labels,isCurrent){
  for(const select of controls)select.addEventListener('change',update);
  return panel;
 }
-function clearSavedJournalComparison(){
- const panel=$('savedItems').querySelector('[data-saved-journal-compare]');
+function removeSavedComparison(panel){
  if(!panel)return;
  if(panel.contains(document.activeElement)){
   const heading=$('savedItems').closest('.saved')?.querySelector('h2');
@@ -1411,8 +1415,11 @@ function clearSavedJournalComparison(){
  panel.remove();
 }
 
+function clearSavedJournalComparison(){
+ removeSavedComparison($('savedItems').querySelector('[data-saved-journal-compare]'));
+}
 function clearSavedPortfolioComparison(){
- $('savedItems').querySelector('[data-saved-portfolio-stress-compare]')?.remove();
+ removeSavedComparison($('savedItems').querySelector('[data-saved-portfolio-stress-compare]'));
 }
 async function loadSaved(revision=membershipRevision){
  if(revision!==membershipRevision)return false;
@@ -1642,6 +1649,8 @@ try {
  await config.authPersistenceReady;authSDK.onAuthStateChanged(config.auth,async u=>{
   const epoch=++authEpoch,revision=++membershipRevision;releaseOperation(busy);user=u;state={tier:null,plans:{}};
   savedSymbolIndex=()=>null;
+  clearSavedPortfolioComparison();
+  clearSavedJournalComparison();
   cancelSavedDateTimer();saveAttempt=null;$('workspaceName').value='';$('savedSearch').value='';$('savedToolFilter').value='';$('savedAgeFilter').value='';$('savedSort').value='newest';$('savedSort').onchange=null;$('savedSearchControls').hidden=true;$('savedSearchCount').textContent='';$('savedItems').replaceChildren();selectTool(selected,undefined,{reset:true});
   try{
    if(!await refresh(revision)||!await loadSaved(revision))return;

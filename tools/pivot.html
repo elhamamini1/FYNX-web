@@ -546,7 +546,7 @@
                 <option value="5" selected>5% of candle range (default)</option>
                 <option value="10">10% of candle range</option>
               </select>
-              <div class="muted" id="pivotAgreementHint">Sets how close the methods’ levels must be to count as one area. Included in copied scenario links; does not change the levels or downloads.</div>
+              <div class="muted" id="pivotAgreementHint">Sets how close the methods’ levels must be to count as one area. Included in copied scenario links; does not change the calculated levels or the levels CSV.</div>
             </div>
             <p id="pivotInputError" class="pivot-input-error" hidden></p>
             <div class="actions">
@@ -974,6 +974,17 @@
         })).filter(z => z.methods.length >= 3 && z.prices >= 2).sort((a, b) => b.hi - a.hi);
         return { tol, zones };
       }
+      function agreementExport(h, l, c, widthPercent, tol, zones) {
+        if (!zones.length || ![h, l, c, widthPercent, tol].every(Number.isFinite) ||
+            zones.some(z => !Number.isFinite(z.lo) || !Number.isFinite(z.hi))) return "";
+        // Only computed numbers and fixed method/level labels, never raw input text.
+        const csv = [
+          "previous_high,previous_low,previous_close,width_pct_of_candle,max_zone_width_price,zone_low,zone_high,method_count,contributing_levels",
+          ...zones.map(z => [h, l, c, widthPercent, tol, z.lo, z.hi, z.methods.length,
+            z.levels.map(x => x.m + " " + x.label).join(" | ")].join(","))
+        ].join("\r\n") + "\r\n";
+        return '<a class="px-export" download="fynx-pivot-agreement-zones.csv" href="data:text/csv;charset=utf-8,' + encodeURIComponent(csv) + '">Download agreement zones (CSV)</a>';
+      }
       function agreeHtml() {
         const h = parseFloat(highInput.value), l = parseFloat(lowInput.value), c = parseFloat(closeInput.value);
         const selected = Number(widthInput?.value);
@@ -998,7 +1009,7 @@
         const list = items.length
           ? `<ul class="px-zones">${items.join("")}</ul>`
           : `<div class="px-line">No price area where 3 or more methods agree for this candle.</div>`;
-        return `<div class="px-card" id="pxAgree"><h3>Where the methods agree</h3>${list}<div class="px-note">An area is listed when at least 3 of the 4 methods have a level within ${formatValue(tol)} of each other (${widthPercent}% of the candle's range). Classic, Fibonacci and Camarilla share the same PP, and Classic R2/S2 equal Fibonacci R3/S3, so part of any agreement comes from the formulas themselves. These are reference levels from the previous period, not a forecast.</div></div>`;
+        return `<div class="px-card" id="pxAgree"><h3>Where the methods agree</h3>${list}${agreementExport(h, l, c, widthPercent, tol, zones)}<div class="px-note">An area is listed when at least 3 of the 4 methods have a level within ${formatValue(tol)} of each other (${widthPercent}% of the candle's range). Classic, Fibonacci and Camarilla share the same PP, and Classic R2/S2 equal Fibonacci R3/S3, so part of any agreement comes from the formulas themselves. These are reference levels from the previous period, not a forecast.</div></div>`;
       }
       function updateComparisonScroll() {
         const wrap = box.querySelector(".px-wrap");

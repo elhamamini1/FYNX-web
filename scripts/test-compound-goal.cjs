@@ -283,3 +283,39 @@ test("today's-dollar deposit handles declining balances and an exact-cent zero-r
   run();
   assert.match(get("goalList").innerHTML, /\$110\.00\/month is the modeled deposit/);
 });
+
+
+test("fixed return threshold uses current deposit timing and rounds up to the next 0.01%", () => {
+  const p = projectionHarness(html);
+  p.get("startingBalance").value = "1000";
+  p.get("monthlyDeposit").value = "0";
+  p.get("compoundFrequency").value = "1";
+  p.get("years").value = "1";
+  p.get("goalAmount").value = "1105.55";
+  p.get("annualRate").value = "0";
+  p.run();
+  assert.match(p.get("goalList").innerHTML, /10\.56% fixed annual return/);
+  p.get("annualRate").value = "-20";
+  p.run();
+  assert.match(p.get("goalList").innerHTML, /10\.56% fixed annual return/);
+  p.get("startingBalance").value = "0";
+  p.get("monthlyDeposit").value = "100";
+  p.get("goalAmount").value = "1250";
+  p.get("depositTiming").value = "end"; p.run();
+  const end = Number(p.get("goalList").innerHTML.match(/(\d+\.\d\d)% fixed annual return/)[1]);
+  p.get("depositTiming").value = "beginning"; p.run();
+  const begin = Number(p.get("goalList").innerHTML.match(/(\d+\.\d\d)% fixed annual return/)[1]);
+  assert.ok(begin > 0 && begin < end);
+});
+
+test("goal return separates 0%, unsupported and cleared targets", () => {
+  const p = projectionHarness(html);
+  p.get("goalAmount").value = "500"; p.run();
+  assert.match(p.get("goalList").innerHTML, /No positive return needed/);
+  p.get("startingBalance").value = "0";
+  p.get("monthlyDeposit").value = "0";
+  p.run();
+  assert.match(p.get("goalList").innerHTML, /No supported result from 0% to 100%/);
+  p.get("goalAmount").value = ""; p.run();
+  assert.doesNotMatch(p.get("goalList").innerHTML, /data-goal-return/);
+});

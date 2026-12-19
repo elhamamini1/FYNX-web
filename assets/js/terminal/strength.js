@@ -130,7 +130,7 @@
     const ticks = Math.min(narrow ? 2 : w < 640 ? 3 : 5, pts.length);
     for (let k = 0; k < ticks; k++) {
       const i = Math.round(k * (pts.length - 1) / Math.max(1, ticks - 1)); const t = svg('text', {x: X(i), y: h - 5, 'text-anchor': k === 0 ? 'start' : k === ticks - 1 ? 'end' : 'middle', fill: '#6f7c75', 'font-size': 9.5, 'font-family': 'IBM Plex Mono, monospace'});
-      t.textContent = new Date(pts[i].date + 'T12:00:00Z').toLocaleDateString(undefined, {month: 'short', day: 'numeric'}); s.append(t);
+      t.textContent = new Date(pts[i].date + 'T12:00:00Z').toLocaleDateString(undefined, {timeZone: 'UTC', month: 'short', day: 'numeric'}); s.append(t);
     }
     // lines (weakest drawn first so the leaders sit on top)
     for (const c of [...show].sort((a, b) => data.now[a] - data.now[b])) {
@@ -153,7 +153,7 @@
       const i = Math.max(0, Math.min(pts.length - 1, Math.round((x - padL) / iw * (pts.length - 1)))), p = pts[i];
       cross.setAttribute('x1', X(i)); cross.setAttribute('x2', X(i)); cross.setAttribute('visibility', 'visible');
       for (const [c, d] of dots) { d.setAttribute('cx', X(i)); d.setAttribute('cy', Y(p.v[c])); d.setAttribute('visibility', 'visible'); }
-      tip.replaceChildren(el('b', '', new Date(p.date + 'T12:00:00Z').toLocaleDateString(undefined, {weekday: 'short', month: 'short', day: 'numeric'})));
+      tip.replaceChildren(el('b', '', new Date(p.date + 'T12:00:00Z').toLocaleDateString(undefined, {timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric'})));
       for (const c of rank(p.v).filter(c => !hidden.has(c))) { const row = el('span'); const k = el('em', '', c); k.style.color = COLOR[c]; row.append(k, el('em', '', signed(p.v[c], 2, '%'))); tip.append(row); }
       tip.hidden = false;
       const px = (X(i) / w) * r.width, left = px > r.width / 2 ? px - tip.offsetWidth - 12 : px + 12;

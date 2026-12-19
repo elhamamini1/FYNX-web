@@ -266,7 +266,7 @@
             <div><dt>Spread cost</dt><dd id="beSpreadCost">—</dd></div>
             <div><dt>Round-trip commission</dt><dd id="beCommissionCost">—</dd></div>
           </dl>
-          <p class="be-note" id="beCostNote" hidden>Amounts rounded separately to cents; excludes swaps and slippage.</p>
+          <p class="be-note" id="beCostNote" hidden>With precise rounding available, the break-even price rounds in your trade’s favor. The table shows the estimated net at that price. Amounts are rounded separately to cents; excludes swaps and slippage.</p>
         </div>
 
         <div class="metric">
@@ -491,7 +491,7 @@ function renderAlternateCommission(){
 }
 document.getElementById("alternateCommission").addEventListener("input", renderAlternateCommission);
 
-function renderMoves(type, entry, pipSize, pipValue, totalCost, pipsNeeded, digits, spreadInputs, spreadCost, commission){
+function renderMoves(type, entry, pipSize, pipValue, totalCost, pipsNeeded, digits, spreadInputs, spreadCost, commission, shownBreakEven, shownBreakEvenNet){
   const body = document.getElementById("beMovesBody");
   body.textContent = "";
   const dir = type === "buy" ? 1 : -1;
@@ -500,15 +500,15 @@ function renderMoves(type, entry, pipSize, pipValue, totalCost, pipsNeeded, digi
   rows.sort((a, b) => a.pips - b.pips);
   for(const r of rows){
     const exit = entry + dir * r.pips * pipSize;
-    const net = r.be ? 0 : r.pips * pipValue - totalCost;
+    const net = r.be ? shownBreakEvenNet : r.pips * pipValue - totalCost;
     const tr = document.createElement("tr");
     if(r.be) tr.className = "be-row";
     const validExit = Number.isFinite(exit) && exit > 0;
     const roundedNet = Math.abs(net) <= Number.MAX_VALUE / 100 ? Math.round(net * 100) / 100 : net;
-    const shownExit = validExit ? exit.toFixed(digits) : "";
+    const shownExit = r.be ? shownBreakEven : validExit ? exit.toFixed(digits) : "";
     const displayableExit = validExit && Number(shownExit) > 0;
     const validNet = displayableExit && Number.isFinite(net);
-    const cells = [r.label, displayableExit ? shownExit : validExit ? "below display precision" : Number.isFinite(exit) ? "below 0" : "out of range", validNet ? (r.be ? "$0.00" : moneyText(roundedNet)) : "—"];
+    const cells = [r.label, displayableExit ? shownExit : validExit ? "below display precision" : Number.isFinite(exit) ? "below 0" : "out of range", validNet ? moneyText(roundedNet) : "—"];
     cells.forEach((text, i) => {
       const td = document.createElement("td");
       td.textContent = text;
@@ -575,7 +575,23 @@ function calc(){
     clearResults("Calculated break-even price is positive but below the supported display precision.");
     return;
   }
-  document.getElementById("be").innerText = bePrice.toFixed(digits);
+  const spreadInputs = Object.fromEntries(["entry", "lot", "pipValue", "commission", "spread"].map(id => [id, document.getElementById(id).value]));
+  let shownBreakEven = bePrice.toFixed(digits);
+  let shownBreakEvenNet = (Number(shownBreakEven) - entry) / pipSize * pipValue * (type === "buy" ? 1 : -1) - totalCost;
+  if(SpreadDecimal){
+    const perPip = new SpreadDecimal(spreadInputs.lot).times(spreadInputs.pipValue);
+    const start = new SpreadDecimal(spreadInputs.entry);
+    const costs = perPip.times(spreadInputs.spread).plus(spreadInputs.commission);
+    const sign = type === "buy" ? 1 : -1;
+    const exact = start.plus(costs.times(pipSize).div(perPip).times(sign));
+    shownBreakEven = exact.toFixed(digits, sign > 0 ? SpreadDecimal.ROUND_CEIL : SpreadDecimal.ROUND_FLOOR);
+    if(!new SpreadDecimal(shownBreakEven).gt(0)){
+      clearResults("Calculated break-even price is positive but below the supported display precision.");
+      return;
+    }
+    shownBreakEvenNet = new SpreadDecimal(shownBreakEven).minus(start).times(perPip).times(sign).div(pipSize).minus(costs).toNumber();
+  }
+  document.getElementById("be").innerText = shownBreakEven;
   document.getElementById("cost").innerText = "$" + totalCost.toFixed(2);
   document.getElementById("beSpreadCost").textContent = "$" + spreadCost.toFixed(2);
   document.getElementById("beCommissionCost").textContent = "$" + commission.toFixed(2);
@@ -592,8 +608,7 @@ function calc(){
   } else {
     status.innerHTML = "Status: <span class='bad'>Expensive Trade</span>";
   }
-  const spreadInputs = Object.fromEntries(["entry", "lot", "pipValue", "commission", "spread"].map(id => [id, document.getElementById(id).value]));
-  renderMoves(type, entry, pipSize, pipValue, totalCost, pipsNeeded, digits, spreadInputs, spreadCost, commission);
+  renderMoves(type, entry, pipSize, pipValue, totalCost, pipsNeeded, digits, spreadInputs, spreadCost, commission, shownBreakEven, shownBreakEvenNet);
   document.getElementById("calculationStatus").textContent = "Calculated using the current inputs.";
 }
 

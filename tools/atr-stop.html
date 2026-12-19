@@ -617,7 +617,7 @@
 
         <section class="card" id="stopFillCard" aria-labelledby="stopFillTitle" hidden>
           <h3 id="stopFillTitle">What if the stop fills worse?</h3>
-          <p class="sizeNote" id="stopFillHelp">Model extra pips beyond the suggested stop. This uses the selected market’s pip size and an unchanged position size. It does not predict a fill, include fees, or change the stop or position-size outputs above.</p>
+          <p class="sizeNote" id="stopFillHelp">Model extra pips beyond the suggested stop. This uses the selected market’s pip size and an unchanged position size. Enter a balance and risk percentage above to also estimate the dollar loss at the displayed size. This does not predict a fill, include fees, or change your stop or size.</p>
           <label for="stopFillPips">Extra pips beyond the stop (optional)</label>
           <input id="stopFillPips" class="field" type="text" inputmode="decimal" autocomplete="off" maxlength="24" placeholder="e.g. 15" aria-describedby="stopFillHelp">
           <p class="sizeNote" id="stopFillResult" role="status" aria-atomic="true">Enter extra pips to test a hypothetical worse fill.</p>
@@ -778,7 +778,7 @@
         show("Enter valid trade inputs to compare a worse fill.");
         return;
       }
-      const {meta, entryVal, atrDistance} = calc;
+      const {meta, entryVal, atrDistance, plannedLoss} = calc;
       const pips = model.readPips(fillInput.value);
       if (pips === null) {
         fillInput.setAttribute("aria-invalid", "true");
@@ -791,7 +791,11 @@
         return;
       }
       const priceText = formatPositiveMeasure(result.fill, meta.decimals);
-      show(`${meta.name} modeled fill: ${priceText}. Total distance: ${formatPositiveMeasure(result.totalPips, 2)} pips (planned stop: ${formatPositiveMeasure(result.plannedPips, 2)} pips). At the same size, modeled price loss is ${result.riskMultiple.toFixed(2)}× the loss at the stop, before fees.`);
+      const loss = Number.isFinite(plannedLoss) && plannedLoss > 0 ? plannedLoss * result.riskMultiple : null;
+      const dollars = Number.isFinite(loss) && loss > 0
+        ? ` Modeled loss at the displayed position size: ${loss < 0.005 ? "under $0.01" : usd(loss)} before fees${meta.name === "USD/JPY" ? ", using the entry price to convert yen to dollars" : ""}.`
+        : "";
+      show(`${meta.name} modeled fill: ${priceText}. Total distance: ${formatPositiveMeasure(result.totalPips, 2)} pips (planned stop: ${formatPositiveMeasure(result.plannedPips, 2)} pips). At the same size, modeled price loss is ${result.riskMultiple.toFixed(2)}× the loss at the stop, before fees.${dollars}`);
     }
 
     function updateCalc(){
@@ -861,8 +865,8 @@
       entryOut.textContent = entryLabel;
       multOut.textContent = `${currentMultiple.toFixed(1)}x`;
       periodOut.textContent = String(periodVal);
-      updateSize({meta, entryVal, atrDistance});
-      fillSetup = {meta, entryVal, atrDistance};
+      const plannedLoss = updateSize({meta, entryVal, atrDistance});
+      fillSetup = {meta, entryVal, atrDistance, plannedLoss};
       renderStopFill(fillSetup);
       renderMultiples();
     }
@@ -931,6 +935,7 @@
         lossOut.textContent = usd(lots * lossPerLot);
       }
       sizeRows.hidden = false;
+      return lots >= spec.step / 2 ? lots * lossPerLot : null;
     }
 
     // [site-qa] run 117: "Same ATR, other multiples" table (assets/js/atr-multiples.js).

@@ -12,26 +12,28 @@ const html = fs.readFileSync(path.resolve(__dirname, "../tools/position-size.htm
 const decimalSrc = fs.readFileSync(path.resolve(__dirname, "../assets/vendor/decimal.js"), "utf8");
 const lotsStart = html.indexOf("    function positionSizeLots(");
 const lotsEnd = html.indexOf("    function positionSizeUnits(", lotsStart);
-const start = html.indexOf("    function renderStopTable(");
-const end = html.indexOf("    /* =========================\n       CALCULATE", start);
+const start = html.indexOf('    const stopsExport = document.getElementById("stopsExport");');
+const end = html.indexOf("    function clearResults(", start);
 assert.ok(lotsStart >= 0 && lotsEnd > lotsStart, "positionSizeLots must be present");
 assert.ok(start >= 0 && end > start, "renderStopTable must be present");
-assert.ok(html.includes('id="stopsRows"') && html.includes("renderStopTable(riskUSD, stopPips, pvUSD);"), "table and calculate hook must be present");
+assert.ok(html.includes('id="stopsRows"') && html.includes("renderStopTable(riskUSD, stopPips, pvUSD, pair);"), "table and calculate hook must be present");
 assert.match(html, /forEach\(el => el\.addEventListener\("input", clearResults\)\)/, "editing an input must clear the stale result");
 
 function run(risk, stop, pv) {
-  const dom = new JSDOM('<!doctype html><div id="stopsBox" hidden><small id="stopsMode"></small><table><tbody id="stopsRows"></tbody></table></div>');
+  const dom = new JSDOM('<!doctype html><div id="stopsBox" hidden><small id="stopsMode"></small><button id="stopsExport" disabled>Download</button><span id="stopsExportStatus"></span><table><tbody id="stopsRows"></tbody></table></div>');
   const ctx = { document: dom.window.document, fmt: (n, d = 2) => (Number.isFinite(n) ? n.toFixed(d) : "—"), Math, Number, String };
   ctx.window = ctx; ctx.globalThis = ctx;
   vm.runInNewContext(decimalSrc, ctx);
-  vm.runInNewContext(html.slice(lotsStart, lotsEnd) + html.slice(start, end) + "\nglobalThis.r = renderStopTable;", ctx);
-  ctx.r(risk, stop, pv);
+  vm.runInNewContext(html.slice(lotsStart, lotsEnd) + html.slice(start, end) + "\nglobalThis.r = renderStopTable; globalThis.getStopCsv = () => stopTableCsv;", ctx);
+  ctx.r(risk, stop, pv, "EUR/USD");
   const doc = dom.window.document;
   return {
     hidden: doc.getElementById("stopsBox").hidden,
     rows: [...doc.querySelectorAll("#stopsRows tr")].map(tr => [...tr.cells].map(c => c.textContent)),
     yours: [...doc.querySelectorAll("#stopsRows tr.yours")].map(tr => tr.cells[0].textContent),
     mode: doc.getElementById("stopsMode").textContent,
+    csv: ctx.getStopCsv(),
+    exportDisabled: doc.getElementById("stopsExport").disabled,
   };
 }
 
@@ -64,6 +66,16 @@ test("stops too wide for 0.01 lot say so instead of showing $0", () => {
   const { rows } = run(5, 10, 10);
   assert.deepEqual(rows[0], ["10 (yours)", "0.05", "$5.00", "$0.00"]);
   assert.deepEqual(rows[8], ["100", "0.00", "Below 0.01 lot"]);
+});
+
+test("the CSV mirrors the chosen stop and omits non-executable risk amounts", () => {
+  const valid = run(100, 25, 10);
+  assert.equal(valid.exportDisabled, false);
+  assert.match(valid.csv, /EUR\/USD,25,yes,0\.40,100\.00,0\.00,modeled_before_costs/);
+  assert.match(run(5, 100, 10).csv, /EUR\/USD,100,yes,,,,below_minimum_lot/);
+  const invalid = run(0, 25, 10);
+  assert.equal(invalid.exportDisabled, true);
+  assert.equal(invalid.csv, "");
 });
 
 test("invalid inputs hide the table", () => {

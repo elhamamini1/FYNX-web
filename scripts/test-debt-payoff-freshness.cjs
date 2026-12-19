@@ -588,3 +588,39 @@ test('dated CSV rejects cleared, invalid, out-of-range and stale inputs and pick
   fire('resetBtn', 'click');
   assert.equal(el('datedExportBtn').disabled, true);
 });
+
+test('an optional one-time fee shows net savings, break-even, and extra cost without changing the schedule', () => {
+  const {el,fire,files}=boot();
+  fire('scheduleExportBtn','click');const original=files.at(-1).body;
+  el('upfrontPayment').value='2000';
+  for (const [fee,expected] of [['0',/\$678\.94 in net savings/],['50',/\$628\.94 in net savings/],['678.94',/break-even to the nearest cent/],['678.95',/\$0\.01 more in total costs/]]) {
+    el('upfrontFee').value=fee;
+    fire('upfrontFee','input');
+    assert.doesNotMatch(el('upfrontResult').textContent,/After the/);
+    let prevented=false;
+    fire('upfrontFee','keydown',{key:'Enter',preventDefault(){prevented=true;}});
+    assert.ok(prevented);
+    fire('upfrontFee','change');
+    assert.match(el('upfrontResult').textContent,expected);
+    fire('scheduleExportBtn','click');assert.equal(files.at(-1).body,original);
+  }
+  assert.doesNotMatch(html.match(/data-scenario-fields="[^"]+"/)[0],/upfrontFee/);
+  fire('resetBtn','click');assert.equal(el('upfrontFee').value,'');
+});
+
+test('invalid fees and unknown payoff savings preserve the original principal comparison', () => {
+  const {el,fire}=boot();
+  el('upfrontFee').value='5';
+  fire('calculateBtn','click');
+  assert.match(el('upfrontResult').textContent,/Enter a one-time principal payment to compare the fee/);
+  el('upfrontPayment').value='4000';
+  for (const fee of ['-1','1.005','1e3','9007199254740992']) {
+    el('upfrontFee').value=fee;fire('calculateBtn','click');
+    assert.equal(el('upfrontFee').attributes.get('aria-invalid'),'true');
+    assert.match(el('upfrontResult').textContent,/With \$4,000\.00 paid today/);
+    assert.doesNotMatch(el('upfrontResult').textContent,/After the/);
+  }
+  el('upfrontFee').value='5';el('monthlyPayment').value='75';fire('calculateBtn','click');
+  assert.equal(el('upfrontFee').attributes.get('aria-invalid'),undefined);
+  assert.match(el('upfrontResult').textContent,/Net savings after the fee cannot be estimated/);
+});

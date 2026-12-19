@@ -145,6 +145,20 @@
     const outcome = Math.abs(model - flat) <= eps ? 'tie' : model < flat ? 'kronos' : 'flat';
     return {model, flat, outcome};
   }
+  function pastPairedMeans(windows) {
+    const pairs = windows.map(pastBenchmarkError).filter(Boolean);
+    if (!pairs.length) return {count: 0, model: null, flat: null};
+    const count = pairs.length;
+    const model = pairs.reduce((total, pair) => total + pair.model / count, 0);
+    const flat = pairs.reduce((total, pair) => total + pair.flat / count, 0);
+    return {count, model: finite(model * 100) ? model : null, flat: finite(flat * 100) ? flat : null};
+  }
+  function pastPairedMeanLine(windows) {
+    const {count, model, flat} = pastPairedMeans(windows);
+    const show = value => value === null ? 'unavailable' : value > 0 && value < 0.00005 ? '<0.01%' : (value * 100).toFixed(2) + '%';
+    return 'Average absolute error in shown windows: ' + (!count ? 'no comparable windows.' :
+      'Kronos ' + show(model) + '; no change ' + show(flat) + ' (' + count + ' of ' + windows.length + ' compared).');
+  }
   function pastRangeOutcome({lo, hi, act}) {
     if (![lo, hi, act].every(v => finite(v) && v > 0) || lo > hi) return 'unavailable';
     return act < lo ? 'below' : act > hi ? 'above' : 'inside';
@@ -458,7 +472,8 @@
         download.disabled = shown.size === 0; downloadStatus.textContent = '';
         summary.textContent = `Showing ${shown.size} of ${c.m} windows. Kronos closer: ${totals.kronos}; no change closer: ${totals.flat}; same error: ${totals.tie}; unavailable: ${totals.unavailable}. Range totals: ${rangeTotals.inside} inside; ${rangeTotals.below} below; ${rangeTotals.above} above; ${rangeTotals.unavailable} unavailable.`;
         summary.append(el('br'), el('span', '', pastBandLine(windows)),
-          el('br'), el('span', '', pastMedianSideLine(windows)));
+          el('br'), el('span', '', pastMedianSideLine(windows)),
+          el('br'), el('span', '', pastPairedMeanLine(windows)));
       };
       filter.addEventListener('change', updateRows); rangeFilter.addEventListener('change', updateRows);
       medianFilter.addEventListener('change', updateRows);
@@ -583,5 +598,5 @@
   T.RENDER.kronos = renderPanel;
   const grp = T.EXTRA_GROUPS.find(g => g[0] === 'Strategy lab'); if (grp) grp[1].push('kronos'); else T.EXTRA_GROUPS.push(['Strategy lab', ['kronos']]);
   if (PG) { PG.add('kronos', 'Kronos AI forecast', renderPage); T.PAGE_NAMES.push('KRONOS'); }
-  T.Kronos = {futureBars, stampOf, summarize, sampledCloseTarget, pastCheckStarts, pastBenchmarkError, pastRangeOutcome, pastCheckMatches, pastChecksCsv, pastBarDisplay, pastRangeMiss, rankPastRangeMisses, pastBandStats, pastMedianSides, MODELS};
+  T.Kronos = {futureBars, stampOf, summarize, sampledCloseTarget, pastCheckStarts, pastBenchmarkError, pastRangeOutcome, pastCheckMatches, pastChecksCsv, pastBarDisplay, pastRangeMiss, rankPastRangeMisses, pastBandStats, pastMedianSides, pastPairedMeans, MODELS};
 });
