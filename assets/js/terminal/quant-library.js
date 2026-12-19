@@ -71,6 +71,27 @@ export function backtestDrawdownCurve(curve) {
   });
 }
 
+// Report the first worst session and the first recovery to its prior peak.
+export function backtestDrawdownEpisode(dates, values) {
+  if (!dates.length || dates.length !== values.length) return null;
+  let worst = -1;
+  for (const [i, value] of values.entries()) {
+    if (!Number.isFinite(value) || value < -1 || value > 0) return null;
+    if (value < 0 && (worst === -1 || value < values[worst])) worst = i;
+  }
+  if (worst === -1) return {depth: 0};
+  const recovered = values.findIndex((value, i) => i > worst && value === 0);
+  return {depth: values[worst], trough: dates[worst], recovery: recovered < 0 ? null : dates[recovered]};
+}
+
+function drawdownEpisodeText(label, episode) {
+  if (!episode) return label + ': drawdown dates unavailable.';
+  if (!episode.depth) return label + ': no drawdown in this range.';
+  const size = episode.depth > -.0005 ? 'less than 0.1% below its peak' : pct(-episode.depth) + ' below its peak';
+  return label + ': worst drawdown was ' + size + ' on ' + episode.trough +
+    (episode.recovery ? '; regained that peak on ' + episode.recovery + '.' : '; did not regain that peak in this range.');
+}
+
 // Reprice the same completed market run, without changing any fills or weights.
 export function backtestCostReview(result, bps) {
   if (!Number.isFinite(bps) || bps < 0 || bps > 500) return null;
@@ -559,6 +580,12 @@ export async function mount(T, PG, root, arg) {
         const chartMetric = select('Chart metric', {growth:'Growth', drawdown:'Drawdown from peak'}, 'growth');
         const chartNote = note('');
         chartNote.setAttribute('aria-live','polite');
+        const episodeNote = demo ? null : note('');
+        if (episodeNote) {
+          episodeNote.hidden = true;
+          episodeNote.setAttribute('role', 'status');
+          episodeNote.setAttribute('aria-atomic', 'true');
+        }
         const base = ['betting_against_beta','dual_momentum'].includes(id) || syms.length === 1 ? syms[0] : 'equal-weight universe';
         function paintChart() {
           if (!active()) return;
@@ -573,8 +600,16 @@ export async function mount(T, PG, root, arg) {
               ? 'Holdout ' + view.dates[0] + ' to ' + view.dates.at(-1) + '. Both lines start from 1 unit before the first holdout return.'
               : 'Growth of 1 unit. Shading marks the holdout.') + ' Benchmark uses ' + base + ' without fees. Table and CSV are unchanged.';
           const transform = drawdown ? backtestDrawdownCurve : values => values;
-          T.QuantResearch.ui.lineChart(chart, {series: [{v:transform(view.strategy), name:'Net', color:'#ffb000'},
-            {v:transform(view.benchmark), name:'Benchmark', color:'#72a2f9'}], xs:view.dates, shade:view.shade,
+          const net = transform(view.strategy), benchmark = transform(view.benchmark);
+          if (episodeNote) {
+            episodeNote.hidden = !drawdown;
+            episodeNote.textContent = drawdown
+              ? [drawdownEpisodeText('Net strategy', backtestDrawdownEpisode(view.dates, net)),
+                drawdownEpisodeText('Benchmark', backtestDrawdownEpisode(view.dates, benchmark))].join(' ')
+              : '';
+          }
+          T.QuantResearch.ui.lineChart(chart, {series: [{v:net, name:'Net', color:'#ffb000'},
+            {v:benchmark, name:'Benchmark', color:'#72a2f9'}], xs:view.dates, shade:view.shade,
             yfmt:drawdown ? pct : v => num(v) + '×', aria:drawdown
               ? (heldOut ? 'Holdout drawdown compared with benchmark' : 'Full run drawdown compared with benchmark')
               : (heldOut ? 'Holdout net growth compared with benchmark' : 'Net growth compared with benchmark')});
@@ -582,6 +617,7 @@ export async function mount(T, PG, root, arg) {
         chartWindow.addEventListener('change', paintChart);
         chartMetric.addEventListener('change', paintChart);
         report.append(metrics, row(field('Chart metric', chartMetric), field('Chart date range', chartWindow)), chart, chartNote);
+        if (episodeNote) report.append(episodeNote);
         const scroll = el('div', 'ql-scroll'), table = el('table');
         scroll.tabIndex = 0;
         const tr = table.insertRow();
