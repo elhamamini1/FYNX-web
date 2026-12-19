@@ -220,7 +220,6 @@ function renderPortfolioSymbolPreview(details,result,input,historical,symbols){
   // In the complementary preview, the selected position stays in the portfolio
   // but its price is unchanged. Sum signed exposures before applying the shock,
   // rather than subtracting rounded P/L from a possibly much larger total.
-  if(impacts.size<2)return;
   const modeledPL=excluded=>{
    let sum=0,correction=0;
    for(const row of result.rows){
