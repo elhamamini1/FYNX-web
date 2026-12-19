@@ -90,6 +90,25 @@ for (const route of ['tools/stock.html', 'tools/profit-loss.html']) {
       assert.equal(f.elements.resultList.style.display, 'grid');
     });
 
+    for (const [balance, entry, expected] of [
+      ['0.30', '0.10', 'Capital fits within account size'],
+      ['3e-1', '1e-1', 'Capital fits within account size'],
+      ['0.29999', '0.10', 'Capital needed is higher than account size'],
+      ['0.30001', '0.10', 'Capital fits within account size']
+    ]) {
+      await suite.test('compares exact stock capital: ' + balance + ' vs three shares at ' + entry, () => {
+        const f = boot();
+        f.edit('accountSize', balance);
+        f.edit('riskPercent', '100');
+        f.edit('entryPrice', entry);
+        f.edit('stopLoss', '0.01');
+        f.calculate();
+        assert.equal(f.elements.sharesValue.textContent, '3 shares');
+        assert.equal(f.elements.capitalNeededValue.textContent, '$0.30');
+        assert.ok(f.elements.notesValue.textContent.endsWith(expected), f.elements.notesValue.textContent);
+      });
+    }
+
     for (const [id, value] of [
       ['accountSize', '20000'], ['riskPercent', '2'],
       ['entryPrice', '160'], ['stopLoss', '140']
