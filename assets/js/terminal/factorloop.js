@@ -136,17 +136,45 @@
     const cb = el('div', 'fx-ql-chart'); w.append(cb);
     requestAnimationFrame(() => lineChart(cb, {series: [{v: [...cum(r.isS.lsSeries), ...r.oos.lsSeries.map(() => NaN)], color: BLUE, width: 1.5, name: 'Research'}, {v: [...r.isS.lsSeries.map((_, i, a) => i === a.length - 1 ? cum(r.isS.lsSeries)[i] : NaN), ...cum(r.oos.lsSeries).map(v => v * cum(r.isS.lsSeries).slice(-1)[0])], color: AMBER, width: 1.5, name: 'Unseen'}], xs: [...r.D.isDays, ...r.D.oosDays].map(t => r.D.dates[t]), log: true, yfmt: v => v.toFixed(2) + '×', aria: 'Long-short growth of the winning factor'}));
   }
+  function csvCell(v) {
+    if (typeof v === 'number') return finite(v) ? String(v) : '';
+    const value = String(v ?? ''), safe = /^[\s]*[=+@-]|^[\t\r\n]/.test(value) ? "'" + value : value;
+    return /[",\r\n]/.test(safe) ? '"' + safe.replace(/"/g, '""') + '"' : safe;
+  }
   function validationCsv(r, windows = r.evidence) {
     const fields = ['loop_seed', 'rounds', 'winner_formula', 'winner_direction', 'rank_date', 'return_through',
       'stocks', 'rank_ic', 'long_short_log_spread'];
-    const cell = v => {
-      if (typeof v === 'number') return finite(v) ? String(v) : '';
-      const value = String(v ?? ''), safe = /^[\s]*[=+@-]|^[\t\r\n]/.test(value) ? "'" + value : value;
-      return /[",\r\n]/.test(safe) ? '"' + safe.replace(/"/g, '""') + '"' : safe;
-    };
     const rows = windows.map(w => [r.seed, r.rounds, r.best.key, r.sign < 0 ? 'reversed' : 'original',
       w.from, w.through, w.n, w.ic, w.spread]);
-    return [fields, ...rows].map(row => row.map(cell).join(',')).join('\r\n') + '\r\n';
+    return [fields, ...rows].map(row => row.map(csvCell).join(',')).join('\r\n') + '\r\n';
+  }
+  function researchLogCsv(r, ordered) {
+    const fields = ['loop_seed', 'rounds', 'round', 'hypothesis', 'formula', 'origin',
+      'research_rank_ic', 'research_t_stat', 'unseen_rank_ic', 'selection'];
+    const rows = ordered.map(f => [r.seed, r.rounds, f.round, f.say, f.key, f.origin,
+      f.is?.ic, f.is?.t, f.oos?.ic, f.key === r.best.key ? 'winner' : f.kept ? 'kept' : 'not kept']);
+    return [fields, ...rows].map(row => row.map(csvCell).join(',')).join('\r\n') + '\r\n';
+  }
+  function researchLogExport(r, ordered) {
+    const actions = el('div', 'fx-ql-row'), status = note('');
+    status.setAttribute('role', 'status');
+    const download = btn('Download research log (CSV)', 'fx-ql-btn', () => {
+      if (!actions.isConnected || !ordered.length) return;
+      let url, link;
+      try {
+        url = URL.createObjectURL(new Blob([researchLogCsv(r, ordered)], {type: 'text/csv;charset=utf-8'}));
+        link = el('a'); link.href = url; link.download = `fynx-factor-research-loop-${r.seed}-${r.rounds}r.csv`;
+        document.body.append(link); link.click();
+        status.textContent = 'CSV download requested.';
+      } catch (_) {
+        status.textContent = 'The browser could not start the CSV download.';
+      } finally {
+        link?.remove();
+        if (url) setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+    });
+    download.type = 'button'; download.disabled = !ordered.length; download.style.minHeight = '44px';
+    actions.append(download, status); return actions;
   }
   function validationExport(r, getWindows = null) {
     const row = el('div', 'fx-ql-row'), status = note('');
@@ -476,23 +504,25 @@
     two.append(card('WINNER · GROWTH OF A MONTHLY LONG–SHORT PORTFOLIO (BLUE RESEARCH, AMBER UNSEEN)', gc), card('EVERY FACTOR: RESEARCH IC (ACROSS) VS UNSEEN IC (UP)', sc, note('If research performance predicted the future, the dots would line up from bottom-left to top-right. White ring = the winner.')));
     const t = el('table', 'fx-ml-tbl'), hr = el('tr'); ['Round', 'Hypothesis', 'Formula', 'Origin', 'Research IC', 't', 'Unseen IC', 'Kept'].forEach(x => hr.append(el('th', '', x))); t.append(hr);
     t.style.cssText = 'width:100%;border-collapse:collapse;font:500 11.5px "IBM Plex Mono",monospace';
-    r.all.sort((a, b) => a.round - b.round || Math.abs(b.is.t) - Math.abs(a.is.t)).forEach(l => {
+    const ordered = [...r.all].sort((a, b) => a.round - b.round || Math.abs(b.is.t) - Math.abs(a.is.t));
+    ordered.forEach(l => {
       const tr = el('tr'), cells = [String(l.round), l.say, l.key, l.origin, num(l.is.ic, 3), num(l.is.t), num(l.oos.ic, 3), l.key === r.best.key ? 'WINNER' : l.kept ? 'kept' : '—'];
       cells.forEach((c, j) => { const td = el('td', '', c); td.style.cssText = `padding:3px 6px;border-bottom:1px solid #141b19;text-align:${j === 1 || j === 2 || j === 3 ? 'left' : 'right'};${j === 1 ? 'white-space:normal;min-width:260px' : 'white-space:nowrap'}`; if (j === 7 && l.key === r.best.key) td.style.color = AMBER; if (j === 6) td.style.color = Math.sign(l.oos.ic) === Math.sign(l.is.ic) ? GREEN : RED; tr.append(td); });
       t.append(tr);
     });
     const sw = el('div'); sw.style.cssText = 'max-height:380px;overflow:auto'; sw.append(t);
-    out.append(card(`RESEARCH LOG · ${r.tried} HYPOTHESES (GREEN UNSEEN IC = SAME SIGN AS IN RESEARCH)`, sw));
+    out.append(card(`RESEARCH LOG · ${r.tried} HYPOTHESES (GREEN UNSEEN IC = SAME SIGN AS IN RESEARCH)`, researchLogExport(r, ordered), sw,
+      note('The research log CSV contains summary scores for all tried hypotheses, not individual stock prices or trades. Scores follow the original formulas in this table, even if the winner was reversed. Unseen scores are historical comparisons, not forecasts.')));
     out.append(card('HOW THE LOOP WORKS', ...[`Data: daily closes of ${D.N} large US stocks over 5 years. Every 21 trading days each factor ranks the stocks; the information coefficient (IC) is the rank correlation between the factor and the next 21 days’ returns. The first 60% of months are for research, the last 40% are held back.`, 'Round 1 proposes six ideas from different families (momentum, reversal, low volatility, lottery, 52-week high, low beta, idiosyncratic volatility, skewness, steady climbers). Each later round keeps the two leaders, tweaks their parameters, combines them and tries two new ideas, like the propose → implement → evaluate → feedback cycle of RD-Agent(Q). A factor that works in reverse is flipped.', 'Only the final winner’s unseen result matters. The Bonferroni p multiplies its research p-value by the number of factors tried, the simplest guard against data snooping. Delayed Yahoo Finance data. Not advice.'].map(note)));
     requestAnimationFrame(() => {
       const isC = cum(r.isS.lsSeries), last = isC[isC.length - 1], oC = cum(r.oos.lsSeries).map(v => v * last);
       lineChart(gc, {series: [{v: [...isC, ...r.oos.lsSeries.map(() => NaN)], color: BLUE, width: 1.7, name: 'Research'}, {v: [...isC.map((v, i) => i === isC.length - 1 ? v : NaN), ...oC], color: AMBER, width: 1.7, name: 'Unseen years'}], xs: [...D.isDays, ...D.oosDays].map(tt => D.dates[tt]), log: true, yfmt: x => x.toFixed(2) + '×', aria: 'Winner long-short growth'});
-      scatter(sc, r.all.map(a => ({x: a.is.ic, y: a.oos.ic, color: a.key === r.best.key ? AMBER : Math.sign(a.oos.ic) === Math.sign(a.is.ic) ? GREEN : RED, big: a.key === r.best.key, title: `${a.key}: research ${a.is.ic.toFixed(3)}, unseen ${a.oos.ic.toFixed(3)}`})), {xl: 'research IC', yl: 'unseen IC', aria: 'Research vs unseen IC'});
+      scatter(sc, ordered.map(a => ({x: a.is.ic, y: a.oos.ic, color: a.key === r.best.key ? AMBER : Math.sign(a.oos.ic) === Math.sign(a.is.ic) ? GREEN : RED, big: a.key === r.best.key, title: `${a.key}: research ${a.is.ic.toFixed(3)}, unseen ${a.oos.ic.toFixed(3)}`})), {xl: 'research IC', yl: 'unseen IC', aria: 'Research vs unseen IC'});
     });
   }
 
   T.PANELS.factorloop = ['FACTORLOOP', 'Factor research loop', 'factorloop']; T.PANEL_DESC.factorloop = 'RD-Agent-style propose → test → feedback, then unseen years'; T.LINK_LABEL.factorloop = 'Full'; T.RENDER.factorloop = renderPanel;
   if (PG) { for (const n of ['factorloop', 'rdagent', 'factorlab']) { T.premium?.(n, 'ai', 'Factor research loop', ['factorloop']); PG.add(n, 'Factor research loop', renderPage); } T.PAGE_NAMES.push('FACTORLOOP', 'RDAGENT', 'FACTORLAB'); }
   const grp = T.EXTRA_GROUPS.find(g => g[0] === 'AI lab'); if (grp) grp[1].push('factorloop'); else T.EXTRA_GROUPS.push(['AI lab', ['factorloop']]);
-  T.FactorLoop = {FAM, prepare, evaluate, loop, spearman, rank, keyOf, sayOf, validationCsv, validationByYear, validationWindowMatches, validationDirectionCounts, recentValidationWindows, shownValidationWindows, stockCountThresholds, shownValidationMedians, orderValidationWindows, evidenceSortHeader};
+  T.FactorLoop = {FAM, prepare, evaluate, loop, spearman, rank, keyOf, sayOf, researchLogCsv, validationCsv, validationByYear, validationWindowMatches, validationDirectionCounts, recentValidationWindows, shownValidationWindows, stockCountThresholds, shownValidationMedians, orderValidationWindows, evidenceSortHeader};
 });
