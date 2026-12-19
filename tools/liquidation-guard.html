@@ -810,6 +810,13 @@
       document.getElementById("worseFillResult").textContent = message;
     }
 
+    function clearsEstimatedLiquidation(side, price, liqPrice){
+      const distance = side === "long" ? price - liqPrice : liqPrice - price;
+      // Equality under the estimate can differ by a few floating-point units.
+      const tolerance = 8 * Number.EPSILON * Math.max(Math.abs(price), Math.abs(liqPrice));
+      return Number.isFinite(distance) && distance > tolerance;
+    }
+
     function renderWorseFill({side, stop, liqPrice, positionSize}){
       const input = document.getElementById("worseFillPrice");
       if(input.value === "" && !input.validity.badInput) return showWorseFill();
@@ -822,8 +829,7 @@
         return showWorseFill("This scenario is outside the model’s calculation range.");
       }
       const distance = side === "long" ? fill - liqPrice : liqPrice - fill;
-      const tolerance = 8 * Number.EPSILON * Math.max(Math.abs(fill), Math.abs(liqPrice));
-      if(distance <= tolerance) return showWorseFill("At or beyond estimated liquidation. No modeled stop-fill loss shown.");
+      if(!clearsEstimatedLiquidation(side, fill, liqPrice)) return showWorseFill("At or beyond estimated liquidation. No modeled stop-fill loss shown.");
       const extra = Math.abs(fill - stop) * positionSize;
       if(!Number.isFinite(extra)) return showWorseFill("This scenario is outside the model’s calculation range.");
       const buffer = distance < 0.0001 ? "<0.0001" : formatNumber(distance, 4);
@@ -950,16 +956,14 @@
 
       let stopLossDollar = 0;
       let stopDistanceToLiqPct = 0;
-      let stopIsSafe = false;
+      const stopIsSafe = clearsEstimatedLiquidation(side, stop, liqPrice);
 
       if(side === "long"){
         stopLossDollar = Math.max(0, (entry - stop) * positionSize);
         stopDistanceToLiqPct = ((stop - liqPrice) / entry) * 100;
-        stopIsSafe = stop > liqPrice;
       } else {
         stopLossDollar = Math.max(0, (stop - entry) * positionSize);
         stopDistanceToLiqPct = ((liqPrice - stop) / entry) * 100;
-        stopIsSafe = stop < liqPrice;
       }
 
       document.getElementById("liqPriceValue").textContent = formatNumber(liqPrice, 4);
@@ -970,10 +974,10 @@
       const lossDisplay = formatCurrency(stopIsSafe ? stopLossDollar : marginUsed);
       document.getElementById("stopLossValue").textContent = lossDisplay;
       renderLossBudget(stopIsSafe ? stopLossDollar : marginUsed, balance, stopIsSafe);
-      document.getElementById("stopLossSub").textContent = stopIsSafe ? "Approximate dollar loss if price hits your stop." : "Liquidation comes before your stop, so the whole margin is lost.";
+      document.getElementById("stopLossSub").textContent = stopIsSafe ? "Approximate dollar loss if price hits your stop." : "Liquidation is reached at or before your stop, so the whole margin is lost.";
       document.getElementById("freeBalanceValue").textContent = formatCurrency(freeBalance);
 
-      const stopCheckText = stopIsSafe ? "Stop check: stop hits before liquidation" : "Stop check: liquidation before stop";
+      const stopCheckText = stopIsSafe ? "Stop check: stop hits before liquidation" : "Stop check: liquidation at or before stop";
       const bufferText = `Buffer: ${formatPercent(Math.abs(stopDistanceToLiqPct), 2)}`;
       document.getElementById("stopCheckPill").textContent = stopCheckText;
       document.getElementById("bufferPill").textContent = bufferText;
@@ -1056,7 +1060,7 @@
         {
           metric: "Loss at Stop",
           value: lossDisplay,
-          meaning: stopIsSafe ? "Approximate loss if your stop is executed at the planned level." : "Liquidation is reached before the stop, so the committed margin is lost instead."
+          meaning: stopIsSafe ? "Approximate loss if your stop is executed at the planned level." : "Liquidation is reached at or before the stop, so the committed margin is lost instead."
         },
         {
           metric: "Free Balance",
@@ -1102,7 +1106,7 @@
         }
         const liq = side === "long" ? entry * (1 - 1 / lev + maintenance) : entry * (1 + 1 / lev - maintenance);
         const dist = Math.abs(entry - liq) / entry * 100;
-        const safe = side === "long" ? stop > liq : stop < liq;
+        const safe = clearsEstimatedLiquidation(side, stop, liq);
         const atStop = safe
           ? `−${formatCurrency(marginUsed * lev * stopFraction)}`
           : `Liquidated<span class="lev-sub"> (−${formatCurrency(marginUsed)})</span>`;
@@ -1110,7 +1114,7 @@
         return `<tr${cls ? ` class="${cls}"` : ""}><td>${label}${tagHtml}</td><td>${formatNumber(liq, 4)}</td><td>${formatPercent(dist, 2)}</td><td>${atStop}</td></tr>`;
       }).join("");
       document.getElementById("levTable").tBodies[0].innerHTML = body;
-      document.getElementById("levNote").textContent = `Every row keeps your ${formatCurrency(marginUsed)} margin, ${formatPercent(maintenance * 100, 2)} maintenance margin and stop at ${formatNumber(stop, 4)}. Only the leverage changes, so the position and the loss at your stop grow with it. Rows marked “Liquidated” reach liquidation before your stop. Estimates before fees and funding; exchanges use mark price and their own margin tiers.`;
+      document.getElementById("levNote").textContent = `Every row keeps your ${formatCurrency(marginUsed)} margin, ${formatPercent(maintenance * 100, 2)} maintenance margin and stop at ${formatNumber(stop, 4)}. Only the leverage changes, so the position and the loss at your stop grow with it. Rows marked “Liquidated” reach liquidation at or before your stop. Estimates before fees and funding; exchanges use mark price and their own margin tiers.`;
       document.getElementById("levCard").hidden = false;
     }
 
