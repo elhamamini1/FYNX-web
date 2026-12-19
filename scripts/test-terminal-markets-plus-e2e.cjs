@@ -199,8 +199,8 @@ function fakeBridge(cfg) {
     terminalList: () => [...st.followed], saveTerminalList: async l => { st.saved.push(l); st.followed = l; acb.forEach(cb => cb(acct())); }
   };
 }
-async function boot({time = NOW, width = 1600, height = 1100, filingsDown = false, plan = null, bridge = null, url = '', phone = false, account = null, seed = null, intercept = null, init = null, blockSockets = false, timezoneId, locale} = {}) {
-  const ctx = await browser.newContext({locale, timezoneId, ...(phone ? {viewport: {width, height}, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'} : {viewport: {width, height}}), ...(blockSockets ? {serviceWorkers: 'block'} : {})}), page = await ctx.newPage();
+async function boot({time = NOW, width = 1600, height = 1100, filingsDown = false, plan = null, bridge = null, url = '', phone = false, account = null, seed = null, intercept = null, init = null, blockSockets = false, timezoneId, locale, browserInstance = browser} = {}) {
+  const ctx = await browserInstance.newContext({locale, timezoneId, ...(phone ? {viewport: {width, height}, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'} : {viewport: {width, height}}), ...(blockSockets ? {serviceWorkers: 'block'} : {})}), page = await ctx.newPage();
   if (blockSockets) await page.routeWebSocket('**/*', ws => ws.close());
   if (account) await page.routeWebSocket('**/*', ws => ws.close());
   await page.clock.install({time: new Date(time)});
@@ -1603,8 +1603,18 @@ const satelliteRoutes = calls => (url, route, json) => {
 
 test('WORLD satellite: base-map menu, Globe-parity layers on the real engine, world search', {skip: !fs.existsSync(path.join(MAPLIBRE_DIR, 'maplibre-gl.js')) && 'maplibre-gl not installed (MAPLIBRE_DIR)'}, async t => {
   const calls = [];
-  const {ctx, page, errors} = await boot({intercept: satelliteRoutes(calls), url: '?desk=world', init: () => { window.__log = []; const ow = console.warn; console.warn = (...a) => { window.__log.push('WARN ' + a.map(x => x?.stack || x?.message || String(x)).join(' ')); ow(...a); }; const mon = {report: (a, b, e) => window.__log.push('REPORT ' + b + ' ' + (e?.stack || e))}; Object.defineProperty(window, 'FynxMonitor', {get: () => mon, set() {}}); }});
-  t.after(() => ctx.close());
+  // Headless CI may have no GPU or implicit WebGL fallback. Use the documented
+  // ANGLE software driver only for this fully intercepted MapLibre fixture.
+  // Other tests and WebKit keep their ordinary browser.
+  const worldBrowser = process.env.FYNX_BROWSER === 'webkit' ? browser :
+    await chromium.launch({executablePath, args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader']});
+  let worldContext;
+  t.after(async () => {
+    try { await worldContext?.close(); }
+    finally { if (worldBrowser !== browser) await worldBrowser.close(); }
+  });
+  const {ctx, page, errors} = await boot({browserInstance:worldBrowser, blockSockets:true, intercept: satelliteRoutes(calls), url: '?desk=world', init: () => { window.__log = []; const ow = console.warn; console.warn = (...a) => { window.__log.push('WARN ' + a.map(x => x?.stack || x?.message || String(x)).join(' ')); ow(...a); }; const mon = {report: (a, b, e) => window.__log.push('REPORT ' + b + ' ' + (e?.stack || e))}; Object.defineProperty(window, 'FynxMonitor', {get: () => mon, set() {}}); }});
+  worldContext = ctx;
   for (let i = 0; i < 40 && !(await page.$('.fx-gstage .fx-sat-modes button')); i++) { await page.clock.runFor(500); await page.waitForTimeout(25); }
   await page.waitForSelector('.fx-gstage .fx-sat-modes button', {timeout: 5000});
   await page.clock.runFor(3000);
