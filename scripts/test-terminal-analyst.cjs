@@ -17,6 +17,17 @@ ok(Math.abs(flat.ev - 1000) < 1e-6 && Math.abs(flat.perShare - 100) < 1e-9, 'no-
 const gg = A.dcf({rev0: 1000, g0: 0.03, margin: 0.1, wacc: 0.09, tg: 0.03, netDebt: 200, shares: 10});
 ok(Math.abs(gg.ev - 103 / 0.06) < 1e-6 && Math.abs(gg.perShare - (103 / 0.06 - 200) / 10) < 1e-9, 'constant growth DCF equals Gordon growth: ' + gg.ev.toFixed(2));
 ok(Number.isNaN(A.dcf({rev0: 1, g0: 0, margin: 0.1, wacc: 0.03, tg: 0.03, netDebt: 0, shares: 1})), 'WACC ≤ terminal growth is rejected');
+const exportGrid = Array.from({length: 5}, (_, i) => Array.from({length: 5}, (_, j) => i*5+j));
+exportGrid[0][0] = -2.5; exportGrid[0][1] = NaN; exportGrid[0][2] = 0;
+const sensitivity = {sym:'BRK.B', price:100, pf:{year:'2025-12-31'},sc:{cases:{base:{wacc:.085}}},grid:exportGrid};
+const sr = A.dcfSensitivityCsv(sensitivity).trimEnd().split('\r\n');
+ok(sr.length === 26 && sr[0].includes('wacc_delta_pp,wacc_pct,terminal_growth_pct,modeled_value_per_share_usd') &&
+  sr[1] === 'BRK.B,2025-12-31,100,-1,7.5,1.5,-2.5' && sr[2] === 'BRK.B,2025-12-31,100,-1,7.5,2,' &&
+  sr[3] === 'BRK.B,2025-12-31,100,-1,7.5,2.5,0' && sr[13] === 'BRK.B,2025-12-31,100,0,8.5,2.5,12' &&
+  sr[25] === 'BRK.B,2025-12-31,100,1,9.5,3.5,24', 'sensitivity CSV preserves absolute and relative assumptions, negative and zero values, and blanks unavailable cells');
+for(const invalid of [{sym:'-1+2'}, {sym:'=1+2'}, {price:0}, {grid:[]}, {grid:Array.from({length:5},()=>Array(5).fill(null))}])
+  ok(A.dcfSensitivityCsv({...sensitivity,...invalid}) === '', 'refuses invalid or empty sensitivity CSV');
+ok(A.dcfSensitivityCsv({...sensitivity,pf:{year:'=NOW()'}}).includes('BRK.B,,100,'), 'unsafe date text cannot enter sensitivity CSV');
 // Custom inputs are percentages. Keep filed metrics and base assumptions separate.
 const filed = {rev0: 1000, g0: 0.15, margin: 0.2, wacc: 0.12, tg: 0.025, netDebt: 100, shares: 10};
 const valid = {g0: '0', margin: '10', wacc: '10', tg: '0'};
