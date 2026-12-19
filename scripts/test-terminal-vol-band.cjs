@@ -46,3 +46,20 @@ test('ranking and band edges center on the fitted mean, not zero', () => {
   assert.deepEqual(missed([.04,-.02], [.01,.01], ['a','b'], .02, 2),
     [{date:'b',ret:-.02,bound:0,z:-4}]);
 });
+
+const {largeMoveTransitions: transitions} = T.QuantResearch;
+test('large-move evidence counts both prior groups and matches the sample denominator', () => {
+  assert.deepEqual(transitions([.01,.02,.03,.01,.02,.02], .02),
+    {big:3,bigBig:2,other:2,otherBig:2,total:5,totalBig:4});
+});
+test('threshold ties count without assuming an overall 10% rate', () => {
+  assert.deepEqual(transitions([.02,.02,.02], .02),
+    {big:2,bigBig:2,other:0,otherBig:0,total:2,totalBig:2});
+  assert.equal(transitions([0,.001,0], .02).totalBig,0);
+});
+test('gaps do not create synthetic adjacent observations', () => {
+  assert.deepEqual(transitions([.03,NaN,.03,.01,-1,.03,Infinity,.02,.02], .02),
+    {big:2,bigBig:1,other:0,otherBig:0,total:2,totalBig:1});
+  assert.equal(transitions([.02,.03],NaN).total,0);
+  assert.equal(transitions([.02],.02).total,0);
+});
