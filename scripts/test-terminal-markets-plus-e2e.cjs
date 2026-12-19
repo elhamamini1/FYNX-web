@@ -199,8 +199,8 @@ function fakeBridge(cfg) {
     terminalList: () => [...st.followed], saveTerminalList: async l => { st.saved.push(l); st.followed = l; acb.forEach(cb => cb(acct())); }
   };
 }
-async function boot({time = NOW, width = 1600, height = 1100, filingsDown = false, plan = null, bridge = null, url = '', phone = false, account = null, seed = null, intercept = null, init = null, blockSockets = false, timezoneId, locale} = {}) {
-  const ctx = await browser.newContext({locale, timezoneId, ...(phone ? {viewport: {width, height}, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'} : {viewport: {width, height}}), ...(blockSockets ? {serviceWorkers: 'block'} : {})}), page = await ctx.newPage();
+async function boot({time = NOW, width = 1600, height = 1100, filingsDown = false, plan = null, bridge = null, url = '', phone = false, account = null, seed = null, intercept = null, init = null, blockSockets = false, timezoneId, locale, browserInstance = browser} = {}) {
+  const ctx = await browserInstance.newContext({locale, timezoneId, ...(phone ? {viewport: {width, height}, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'} : {viewport: {width, height}}), ...(blockSockets ? {serviceWorkers: 'block'} : {})}), page = await ctx.newPage();
   if (blockSockets) await page.routeWebSocket('**/*', ws => ws.close());
   if (account) await page.routeWebSocket('**/*', ws => ws.close());
   await page.clock.install({time: new Date(time)});
@@ -1601,9 +1601,20 @@ const satelliteRoutes = calls => (url, route, json) => {
   return false;
 };
 
-test('WORLD satellite: base-map menu, Globe-parity layers on the real engine, world search', {skip: !fs.existsSync(path.join(MAPLIBRE_DIR, 'maplibre-gl.js')) && 'maplibre-gl not installed (MAPLIBRE_DIR)'}, async () => {
+test('WORLD satellite: base-map menu, Globe-parity layers on the real engine, world search', {skip: !fs.existsSync(path.join(MAPLIBRE_DIR, 'maplibre-gl.js')) && 'maplibre-gl not installed (MAPLIBRE_DIR)'}, async t => {
   const calls = [];
-  const {ctx, page, errors} = await boot({intercept: satelliteRoutes(calls), url: '?desk=world', init: () => { window.__log = []; const ow = console.warn; console.warn = (...a) => { window.__log.push('WARN ' + a.map(x => x?.stack || x?.message || String(x)).join(' ')); ow(...a); }; const mon = {report: (a, b, e) => window.__log.push('REPORT ' + b + ' ' + (e?.stack || e))}; Object.defineProperty(window, 'FynxMonitor', {get: () => mon, set() {}}); }});
+  // Headless CI may have no GPU or implicit WebGL fallback. Use the documented
+  // ANGLE software driver only for this fully intercepted MapLibre fixture.
+  // Other tests and WebKit keep their ordinary browser.
+  const worldBrowser = process.env.FYNX_BROWSER === 'webkit' ? browser :
+    await chromium.launch({executablePath, args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader']});
+  let worldContext;
+  t.after(async () => {
+    try { await worldContext?.close(); }
+    finally { if (worldBrowser !== browser) await worldBrowser.close(); }
+  });
+  const {ctx, page, errors} = await boot({browserInstance:worldBrowser, blockSockets:true, intercept: satelliteRoutes(calls), url: '?desk=world', init: () => { window.__log = []; const ow = console.warn; console.warn = (...a) => { window.__log.push('WARN ' + a.map(x => x?.stack || x?.message || String(x)).join(' ')); ow(...a); }; const mon = {report: (a, b, e) => window.__log.push('REPORT ' + b + ' ' + (e?.stack || e))}; Object.defineProperty(window, 'FynxMonitor', {get: () => mon, set() {}}); }});
+  worldContext = ctx;
   for (let i = 0; i < 40 && !(await page.$('.fx-gstage .fx-sat-modes button')); i++) { await page.clock.runFor(500); await page.waitForTimeout(25); }
   await page.waitForSelector('.fx-gstage .fx-sat-modes button', {timeout: 5000});
   await page.clock.runFor(3000);
@@ -1616,7 +1627,50 @@ test('WORLD satellite: base-map menu, Globe-parity layers on the real engine, wo
       lights: n('lights'), zones: n('zones'), pipes: n('pipelines'), layersOn: props('intel').map(p => p.layer),
       icons: ['fx-conflict', 'fx-nuclear', 'fx-chokes', 'fx-hatch', 'fx-bases'].filter(x => m.hasImage(x)), cluster: !!m.getSource('intel').serialize().cluster};
   });
-  const until = async (fn, what) => { for (let i = 0; i < 80; i++) { await page.clock.runFor(250); await page.waitForTimeout(25); const v = await fn(); if (v) return v; } throw new Error('timed out: ' + what); };
+  // Report what was missing without changing the readiness gate or timing.
+  const satelliteDiagnostics = () => page.evaluate(() => {
+    const host = document.querySelector('.fx-gstage');
+    const maps = [...document.querySelectorAll('.fx-sat-map')];
+    const map = maps[0]?.fxMap;
+    const logs = window.__log || [];
+    const failures = logs.filter(line => /^WARN Satellite map failed/.test(line));
+    let webgl2 = null;
+    if (failures.length && !map) {
+      try {
+        const gl = document.createElement('canvas').getContext('webgl2');
+        webgl2 = !!gl;
+        gl?.getExtension('WEBGL_lose_context')?.loseContext();
+      } catch { webgl2 = false; }
+    }
+    return {
+      failureNotice: !!host?.querySelector('.fx-sat-failure[role="status"]'),
+      webgl2,
+      webglInitializationFailure: failures.some(line => /failed to initialize webgl|webgl (?:not supported|is not available)|webgl context (?:creation|unavailable)/i.test(line)),
+      satelliteSelected: host?.classList.contains('fx-satellite-active') ?? false,
+      enginePresent: !!window.maplibregl,
+      containers: maps.length,
+      width: maps[0]?.clientWidth ?? null,
+      height: maps[0]?.clientHeight ?? null,
+      mapConstructed: !!map,
+      styleLoaded: map?.isStyleLoaded() ?? null,
+      intelSource: !!map?.getSource('intel'),
+      styledLayers: map?.getStyle()?.layers?.length ?? null,
+      satelliteWarnings: logs.filter(line => /^WARN Satellite/.test(line)).length,
+      monitorReports: logs.filter(line => /^REPORT /.test(line)).length
+    };
+  });
+  const until = async (fn, what) => {
+    for (let i = 0; i < 80; i++) {
+      await page.clock.runFor(250);
+      await page.waitForTimeout(25);
+      const v = await fn();
+      if (v) return v;
+    }
+    const state = await satelliteDiagnostics().catch(() => ({diagnosticsUnavailable:true}));
+    // Only fixture route path counts, never URLs or query parameters.
+    const styleRequests = calls.filter(pathname => /^\/maps\/[^/]+\/style\.json$/.test(pathname)).length;
+    throw new Error('timed out: ' + what + ' ' + JSON.stringify({...state, styleRequests, pageErrors:errors.length}));
+  };
   let st = await until(probe, 'satellite map with overlays');
   assert.equal(st.style, 'satellite', 'satellite-v4 is missing for this key, so the older id is used');
   for (const id of ['sat-conflict-hatch', 'sat-zones-line', 'sat-pipelines', 'sat-country-status', 'sat-ships', 'sat-chokes', 'intel-halo', 'intel-icons', 'intel-labels']) assert.ok(st.layers.includes(id), 'layer ' + id);
@@ -1666,7 +1720,6 @@ test('WORLD satellite: base-map menu, Globe-parity layers on the real engine, wo
   assert.equal(await page.$('.fx-sat-map'), null, 'stays on the Globe');
   await shot(page, 'world-search.png');
   assert.deepEqual(errors, []);
-  await ctx.close();
 });
 
 // Drag across every chart and visual panel the way a user does (crosshair, drawing, zoom gestures): nothing on a

@@ -104,6 +104,7 @@
   /* --- shared state -------------------------------------------------------------------------------- */
   let mapInstance = null;
   let satContainer = null;
+  let pendingMount = null;
   let popup = null;
   let raisedOverlays = [];
   let refreshHandle = null;
@@ -444,11 +445,39 @@
   }
 
   async function mountSatellite(host) {
-    if (mapInstance) return mapInstance;
+    if (!host?.isConnected || W.mapMode !== 'satellite') return null;
+    if (mapInstance && satContainer?.parentNode === host) return mapInstance;
+    if (pendingMount?.host === host) return pendingMount.promise;
+    if (mapInstance || satContainer) unmountSatellite();
+
+    const ticket = {host};
+    pendingMount = ticket;
+    ticket.promise = startSatellite(host, ticket);
+    try { return await ticket.promise; }
+    catch (error) {
+      // Do not replace another desk or mode if an older request failed late.
+      if (pendingMount === ticket && host.isConnected && W.mapMode === 'satellite') {
+        unmountSatellite();
+        const notice = document.createElement('div');
+        notice.className = 'fx-sat-failure';
+        notice.setAttribute('role', 'status');
+        notice.textContent = 'Satellite map could not start. Choose Globe or Flat to keep exploring, or select Satellite to retry.';
+        host.appendChild(notice);
+        satContainer = notice;
+      }
+      throw error;
+    }
+    finally { if (pendingMount === ticket) pendingMount = null; }
+  }
+
+  async function startSatellite(host, ticket) {
+    // A desk navigation or a mode change can replace this request while its
+    // engine or style is loading, even if Satellite is active again by then.
+    const current = () => pendingMount === ticket && host.isConnected && W.mapMode === 'satellite';
     const maplibregl = await loadMapLibre();
-    if (W.mapMode !== 'satellite') return null;
+    if (!current()) return null;
     const resolved = (await styleFor(currentStyle)) || (await styleFor('satellite'));
-    if (W.mapMode !== 'satellite') return null;
+    if (!current()) return null;
     currentStyle = resolved.key;
     satContainer = document.createElement('div');
     satContainer.className = 'fx-sat-map';
@@ -495,9 +524,9 @@
     }
 
     popup = new maplibregl.Popup({closeButton:true,closeOnClick:true,maxWidth:'340px'});
-    map.on('style.load', () => addOverlays(map));
+    map.on('style.load', () => { if (mapInstance === map && host.isConnected && W.mapMode === 'satellite') addOverlays(map); });
     map.on('load', () => {
-      if (!mapInstance || W.mapMode !== 'satellite') return;
+      if (mapInstance !== map || !host.isConnected || W.mapMode !== 'satellite') return;
       addOverlays(map);
       const panel=host.querySelector('.fx-ilp,.fx-glayers');
       if (panel) {
@@ -533,6 +562,7 @@
   }
 
   function unmountSatellite() {
+    pendingMount = null;
     if (refreshHandle) {clearInterval(refreshHandle);refreshHandle=null;}
     if (pulseHandle) {clearInterval(pulseHandle);pulseHandle=null;}
     if (panelCleanup) {panelCleanup();panelCleanup=null;}
@@ -793,6 +823,7 @@
 
   const style = document.createElement('style'); style.id = 'fx-sat-style-css';
   style.textContent = `
+.fx-sat-failure{position:absolute;inset:auto 12px 16px;z-index:4;margin-inline:auto;max-width:440px;padding:10px 12px;border:1px solid #445251;border-radius:6px;background:#101a1b;color:#edf4f2;font:13px/1.45 Inter,Arial,sans-serif;text-align:center;pointer-events:none}
 .fx-sat-style{position:relative;display:inline-flex;margin-right:4px}
 .fx-sat-style[hidden]{display:none}
 .fx-sat-stylebtn{white-space:nowrap}
