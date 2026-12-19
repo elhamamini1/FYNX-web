@@ -20,13 +20,18 @@ const OUT = path.join(ROOT, '.deploy-enterprise');
 const FUNCTIONS = ['enterpriseConsole', 'enterpriseInquiry'];
 const ENTRY = 'enterprise-api.cjs';
 
+// Project-level permissions, tested on the project.
 const PERMS = [
   'cloudfunctions.functions.create', 'cloudfunctions.functions.update', 'cloudfunctions.functions.get',
   'cloudfunctions.functions.list', 'cloudfunctions.functions.setIamPolicy', 'cloudfunctions.functions.getIamPolicy',
-  'cloudfunctions.operations.get', 'iam.serviceAccounts.actAs', 'serviceusage.services.get', 'firebase.projects.get',
-  // enterpriseInquiry binds the existing MAILGUN_API_KEY secret.
-  'secretmanager.secrets.get', 'secretmanager.versions.list', 'secretmanager.secrets.getIamPolicy', 'secretmanager.secrets.setIamPolicy'
+  'cloudfunctions.operations.get', 'iam.serviceAccounts.actAs', 'serviceusage.services.get', 'firebase.projects.get'
 ];
+// enterpriseInquiry binds the existing MAILGUN_API_KEY secret. The Firebase CLI reads the secret, lists its
+// versions to pin the latest one, and grants the function's runtime account access to it. These permissions are
+// granted on that one secret (least privilege), so they must be tested on the secret, not on the project:
+// a project-level testIamPermissions call never sees a role granted on a single secret.
+const SECRET = 'MAILGUN_API_KEY';
+const SECRET_PERMS = ['secretmanager.secrets.get', 'secretmanager.versions.list', 'secretmanager.secrets.getIamPolicy', 'secretmanager.secrets.setIamPolicy'];
 const ROLE_HINT = {
   cloudfunctions: 'Cloud Functions Admin (roles/cloudfunctions.admin)',
   iam: 'Service Account User (roles/iam.serviceAccountUser)',
@@ -35,15 +40,25 @@ const ROLE_HINT = {
   secretmanager: 'Secret Manager Admin on the MAILGUN_API_KEY secret (roles/secretmanager.admin)'
 };
 
-async function permissions() {
-  const r = await fetch(`https://cloudresourcemanager.googleapis.com/v1/projects/${PROJECT}:testIamPermissions`, {
+// Returns the subset of `wanted` the caller holds on `url` (a testIamPermissions endpoint).
+async function granted(url, wanted, fetcher = fetch) {
+  const r = await fetcher(url, {
     method: 'POST', headers: { Authorization: `Bearer ${process.env.ACCESS_TOKEN}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ permissions: PERMS })
+    body: JSON.stringify({ permissions: wanted })
   });
-  if (!r.ok) throw new Error(`testIamPermissions HTTP ${r.status}`);
-  const have = new Set((await r.json()).permissions || []);
-  const missing = PERMS.filter(p => !have.has(p));
-  const lines = [`Deploy account: ${process.env.SERVICE_ACCOUNT || '(unknown)'}`, `Checked ${PERMS.length} permissions, missing ${missing.length}.`];
+  if (!r.ok) throw new Error(`testIamPermissions HTTP ${r.status} for ${url.replace(/^https:\/\/([^/]+).*$/, '$1')}`);
+  return new Set((await r.json()).permissions || []);
+}
+
+async function permissions(fetcher = fetch) {
+  const projectHave = await granted(`https://cloudresourcemanager.googleapis.com/v1/projects/${PROJECT}:testIamPermissions`, PERMS, fetcher);
+  // A missing secret or no access at all returns 404/403 here; report it as missing secret access instead of crashing.
+  let secretHave = new Set(), secretNote = '';
+  try { secretHave = await granted(`https://secretmanager.googleapis.com/v1/projects/${PROJECT}/secrets/${SECRET}:testIamPermissions`, SECRET_PERMS, fetcher); }
+  catch (e) { secretNote = e.message; }
+  const missing = [...PERMS.filter(p => !projectHave.has(p)), ...SECRET_PERMS.filter(p => !secretHave.has(p)).map(p => `${p} (on secret ${SECRET})`)];
+  const lines = [`Deploy account: ${process.env.SERVICE_ACCOUNT || '(unknown)'}`, `Checked ${PERMS.length} project permissions and ${SECRET_PERMS.length} permissions on secret ${SECRET}; missing ${missing.length}.`];
+  if (secretNote) lines.push(`Secret check: ${secretNote} (the secret may not exist, or the deploy account has no role on it).`);
   if (missing.length) {
     const roles = [...new Set(missing.map(p => ROLE_HINT[p.split('.')[0]]))];
     lines.push('', 'Missing permissions:', ...missing.map(p => `  - ${p}`), '', 'Grant these roles to the deploy account in Google Cloud IAM (project fynx-c7a28):', ...roles.map(x => `  - ${x}`));
@@ -51,7 +66,8 @@ async function permissions() {
   const text = lines.join('\n');
   console.log(text);
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '### FYNX Enterprise deploy permissions\n```\n' + text + '\n```\n');
-  if (missing.length) process.exit(1);
+  if (missing.length) process.exitCode = 1;
+  return missing;
 }
 
 function closure() { return dataClosure(ENTRY); }
@@ -110,4 +126,4 @@ if (require.main === module) {
   Promise.resolve().then(run).catch(e => { console.error(e.message); process.exit(1); });
 }
 
-module.exports = { closure, FUNCTIONS };
+module.exports = { closure, FUNCTIONS, permissions, PERMS, SECRET_PERMS };
