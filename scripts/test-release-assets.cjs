@@ -106,8 +106,6 @@ test('Terminal backlog refresh pins only selected build-managed assets and rewri
  assert.deepEqual(scripts(rewriteReferences(legacyEarnings,'terminal.html',managed)),[earningsPublished]);
  // Older migrations still require their existing boot pins.
  const previousBoot = [
-  ['/assets/js/terminal/strength.js?v=20261208-strength-controls-1',
-   '/assets/js/terminal/strength.js?v=20261210-strength-partial-1'],
   ['/assets/js/terminal/market-memory.js?v=20261210-memory-1',
    '/assets/js/terminal/market-memory.js?v=20261211-memory-focus-1']
  ];
@@ -121,6 +119,7 @@ test('Terminal backlog refresh pins only selected build-managed assets and rewri
   ['alerts','20261208-terminal-queue-1'],
   ['heatmaps','20261212-terminal-iphone-1'],
   ['kronos','20261214-kronos-median-side-1'],
+  ['strength','20261210-strength-partial-1'],
   ['orderflow','20261208-terminal-queue-1'],
   ['mllab','20261210-pairs-validation-export-1'],
   ['investor-kit','20261214-rivals-revenue-rank-1'],

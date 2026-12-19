@@ -18,10 +18,10 @@ const quotes=Object.fromEntries(['EURUSD=X','GBPUSD=X','AUDUSD=X','NZDUSD=X','JP
 let browser;
 before(async()=>{browser=await chromium.launch({executablePath:process.env.FYNX_CHROMIUM_PATH});});
 after(async()=>{await browser?.close();});
-async function boot(width,dashboard=false,historyLength=null) {
+async function boot(width,dashboard=false,historyLength=null,timezoneId='UTC') {
  const fixtureQuotes=historyLength===null ? quotes : Object.fromEntries(Object.entries(quotes)
   .map(([symbol,q])=>[symbol,{...q,history:q.history.slice(-historyLength)}]));
- const phone=width<500, ctx=await browser.newContext({viewport:{width,height:950},isMobile:phone,hasTouch:phone,serviceWorkers:'block'});
+ const phone=width<500, ctx=await browser.newContext({viewport:{width,height:950},isMobile:phone,hasTouch:phone,locale:'en-US',timezoneId,serviceWorkers:'block'});
  const page=await ctx.newPage(), errors=[], calls=[];
  page.on('pageerror',e=>errors.push(String(e)));
  try{
@@ -107,3 +107,23 @@ for(const [width,tile,historyLength] of [[1365,false,8],[390,false,8],[320,false
   assert.deepEqual(errors,[]);
  }finally{await ctx.close();}
 });
+
+
+for (const [width, timezoneId] of [[1365,'Pacific/Kiritimati'],[390,'Pacific/Auckland'],[320,'America/Boise']]) {
+ test(`STR daily close labels preserve the source day at ${width}px in ${timezoneId}`, async () => {
+  const {ctx,page,errors}=await boot(width,false,3,timezoneId);
+  try {
+   const box=page.locator('.fx-str-page .fx-str-chart'), svg=box.locator('svg');
+   await svg.waitFor();
+   const date=quotes['EURUSD=X'].history.at(-1)[0];
+   const lastDate=new Date(date+'T12:00:00Z');
+   const short=lastDate.toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'});
+   const long=lastDate.toLocaleDateString('en-US',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric'});
+   assert.ok((await svg.locator('text').allTextContents()).includes(short), 'last axis tick must match the source close day');
+   const bounds=await svg.boundingBox();
+   await svg.dispatchEvent('pointermove',{clientX:bounds.x+bounds.width-2,clientY:bounds.y+30});
+   assert.equal(await box.locator('.fx-str-tip b').textContent(),long);
+   assert.deepEqual(errors,[]);
+  } finally {await ctx.close();}
+ });
+}
