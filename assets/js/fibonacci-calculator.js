@@ -70,8 +70,10 @@
     }
     const risk = Math.abs(entry - stopPrice);
     const targets = [{ label: 'swing end', ratio: 0, price: end }, base.extensions[0], base.extensions[1]].map(t => {
-      const reward = up ? t.price - entry : entry - t.price;
-      return { label: t.label || 'extension', ratio: t.ratio, price: t.price, reward, r: reward / risk };
+      // Extensions below or at zero remain mathematical reference levels,
+      // but are not potential fills in this positive-price entry plan.
+      const reward = t.price > 0 ? (up ? t.price - entry : entry - t.price) : null;
+      return { label: t.label || 'extension', ratio: t.ratio, price: t.price, reward, r: reward === null ? null : reward / risk };
     });
     return { depth, zone, stop: { price: stopPrice, source: stopSource, risk }, targets };
   }
@@ -236,10 +238,14 @@
     addRow([p.stop.source === 'custom' ? 'Your stop' : `Stop (swing ${up ? 'low' : 'high'})`, price(p.stop.price), signed(p.stop.price - entry), '−1R'], 'is-stop');
     for (const t of p.targets) {
       const label = t.ratio === 0 ? `Swing ${up ? 'high' : 'low'}` : `${percent(t.ratio)} ext`;
-      addRow([label, price(t.price), signed(t.price - entry), t.reward > 0 ? `${t.r.toFixed(2)}R` : 'passed'], t.reward > 0 ? '' : 'is-passed');
+      if (t.r === null) {
+        addRow([label + ' (non-positive price)', price(t.price), '', ''], 'is-passed');
+      } else {
+        addRow([label, price(t.price), signed(t.price - entry), t.reward > 0 ? `${t.r.toFixed(2)}R` : 'passed'], t.reward > 0 ? '' : 'is-passed');
+      }
     }
     const planExport = el('fibPlanExport');
-    if (planExport && p.targets.every(t => Number.isFinite(t.r) && Number.isFinite(t.price - entry))) {
+    if (planExport && p.targets.every(t => t.r === null || (Number.isFinite(t.r) && Number.isFinite(t.price - entry)))) {
       planExport.setAttribute?.('href', 'data:text/csv;charset=utf-8,' + encodeURIComponent(csvRows.join('\r\n') + '\r\n'));
       planExport.hidden = false;
     }
