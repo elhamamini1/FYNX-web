@@ -93,3 +93,30 @@ test('a positive ATR value below the display precision is not shown as zero',t=>
   set('entry','0.0060');
   assert.equal(id('stopOut').textContent,'—','exact-zero stop remains invalid');
 });
+
+test('worse-fill dollar loss uses the displayed size and clears when that size is unavailable',t=>{
+  const dom=new JSDOM(read('tools/atr-stop.html'),{runScripts:'outside-only',url:'https://www.fynxfinanceworld.com/tools/atr-stop.html'});
+  const w=dom.window,d=w.document,id=name=>d.getElementById(name);
+  t.after(()=>w.close());
+  for(const file of ['atr-multiples.js','calculator-decimal-input.js','atr-stop-fill.js'])w.eval(read('assets/js/'+file));
+  w.eval([...d.scripts].find(el=>el.textContent.includes('function buildMultipleChips')).textContent);
+  const set=(key,value)=>{id(key).value=value;id(key).dispatchEvent(new w.Event('input',{bubbles:true}));};
+  const out=()=>id('stopFillResult').textContent;
+  set('stopFillPips','15');
+  assert.doesNotMatch(out(),/at the displayed position size/);
+  set('balance','10000');set('riskPct','1');
+  assert.equal(id('lossOut').textContent,'$96.00');
+  assert.match(out(),/displayed position size: \$120\.00/);
+  assert.doesNotMatch(id('shareScenarioBtn').dataset.scenarioFields,/stopFill/);
+  set('stopFillPips','0');
+  assert.match(out(),/displayed position size: \$96\.00/);
+  set('balance','500');
+  assert.match(id('lossOut').textContent,/at 0\.01 lots/);
+  assert.doesNotMatch(out(),/at the displayed position size/);
+  set('balance','10000');set('riskPct','0');
+  assert.doesNotMatch(out(),/at the displayed position size/);
+  set('pair','USD/JPY');set('entry','150');set('atrValue','1');set('riskPct','1');set('stopFillPips','25');
+  assert.match(out(),/\$116\.67 before fees, using the entry price to convert yen to dollars/);
+  set('entry','');
+  assert.doesNotMatch(out(),/at the displayed position size/);
+});
