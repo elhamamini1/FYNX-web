@@ -1,6 +1,22 @@
 {
- "generatedAt": "2026-12-19T18:31:59.458Z",
+ "generatedAt": "2026-12-19T23:08:36.669Z",
  "items": [
+  {
+   "reason": "sensitive subject",
+   "title": "Exclusive | Ex-crypto CEO accused of stealing $5M fires back, claims successor funneled $3M through his own firm",
+   "sources": [
+    "New York Post"
+   ],
+   "at": "2026-12-19T23:08:36.669Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "title": "India’s Bilaspur Police Arrest 2 in Goa Over Suspected ₹100 Crore YOEX Crypto Fraud",
+   "sources": [
+    "The Crypto Times"
+   ],
+   "at": "2026-12-19T23:08:36.669Z"
+  },
   {
    "reason": "sensitive subject",
    "title": "Exclusive | Ex-crypto CEO accused of stealing $5M fires back, claims successor funneled $3M through his own firm",
@@ -96,14 +112,6 @@
     "The Crypto Times"
    ],
    "at": "2026-12-17T01:26:55.627Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "Gujarat Police Uncover Bitcoin, USDT Trail in India Betting App Racket; Ex-Bank Employee Among 4 Arrested",
-   "sources": [
-    "The Crypto Times"
-   ],
-   "at": "2026-12-16T18:58:44.252Z"
   }
  ]
 }
