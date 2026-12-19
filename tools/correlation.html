@@ -1469,6 +1469,9 @@
         if (a.length !== b.length) {
           return "Both series must have the same number of observations, paired by date.";
         }
+        if (!Number.isFinite(pearsonCorrelation(a.map(Number), b.map(Number)))) {
+          return "Could not calculate correlation. Both series must vary and be within the supported numeric range.";
+        }
         return "";
       }
 
