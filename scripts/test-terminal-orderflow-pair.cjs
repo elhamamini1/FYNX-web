@@ -284,3 +284,42 @@ test('an invalid trade entry cannot block later valid trades or refresh an old b
     assert.equal(state.status,'live');assert.equal(state.samples.cvd.at(-1),1);
   } finally { w.close(); }
 });
+
+test('OFLOW downloads the displayed aggregate snapshot and resets availability on pair switch', () => {
+  const {w, doc, T, sockets, pick, tick} = boot();
+  try {
+    sockets[0].open();
+    const button = [...doc.querySelectorAll('#page button')].find(n => n.textContent === 'Download visible results CSV');
+    assert.ok(button);
+    assert.equal(button.disabled, true);
+    const urls = [];
+    w.URL.createObjectURL = blob => { urls.push(blob); return 'blob:oflow'; };
+    const revoked = [];
+    w.URL.revokeObjectURL = url => revoked.push(url);
+    const filenames = [];
+    w.HTMLAnchorElement.prototype.click = function () { filenames.push(this.download); };
+    const canvas = doc.querySelector('#page .of-canvas');
+    Object.defineProperty(canvas, 'offsetParent', {value:canvas.parentElement});
+    canvas.getContext = () => ({setTransform(){}, fillRect(){}, fillText(){}});
+    const base = 1000;
+    const data = T.OrderFlow.state.samples;
+    for (let i = 0; i <= 32; i++) {
+      data.t.push(base + i * 1000); data.mid.push(100 + i / 100); data.obi.push(i % 2 ? 0.45 : -0.45);
+    }
+    tick(); tick();
+    canvas.dispatchEvent(new w.Event('pointerleave'));
+    assert.equal(button.disabled, false);
+    assert.match(doc.querySelector('.of-sig').textContent, /1s32/);
+    data.t.push(base + 33000); data.mid.push(100.33); data.obi.push(0.45);
+    button.click();
+    assert.equal(urls.length, 1);
+    assert.equal(urls[0].type, 'text/csv;charset=utf-8');
+    assert.match(filenames[0], /^fynx-orderflow-btc-usd-.*\.csv$/);
+    tick();
+    assert.deepEqual(revoked, ['blob:oflow']);
+    pick('#dom','ETH/USD');
+    assert.equal(button.disabled, true);
+    button.dispatchEvent(new w.Event('click'));
+    assert.equal(urls.length, 1);
+  } finally { w.close(); }
+});
