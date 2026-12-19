@@ -20,42 +20,80 @@ const INCLUDE_FX = process.env.INCLUDE_FX === 'true';
 const TARGET = process.env.TARGET || 'all'; // all | functions | hosting
 const FUNCTIONS = ['fynxDataCatalog', 'fynxDataStatus', ...(INCLUDE_FX ? ['fynxDataFx'] : [])];
 
-const PERMS = {
+const RUNTIME_SA = 'fynx-c7a28@appspot.gserviceaccount.com'; // must match backend/data/service.cjs
+const SECRET = 'TWELVEDATA_API_KEY';
+
+// Each permission is tested on the narrowest resource it applies to, so a role granted
+// only on one service account or one secret is recognised.
+const PROJECT_PERMS = {
   hosting: ['firebasehosting.sites.get', 'firebasehosting.sites.create', 'firebasehosting.sites.update'],
   functions: [
     'cloudfunctions.functions.create', 'cloudfunctions.functions.update', 'cloudfunctions.functions.get',
     'cloudfunctions.functions.list', 'cloudfunctions.functions.setIamPolicy', 'cloudfunctions.functions.getIamPolicy',
-    'cloudfunctions.operations.get', 'iam.serviceAccounts.actAs', 'serviceusage.services.get', 'firebase.projects.get'
-  ],
-  fx: ['secretmanager.secrets.get', 'secretmanager.versions.list', 'secretmanager.secrets.getIamPolicy', 'secretmanager.secrets.setIamPolicy']
+    'cloudfunctions.operations.get', 'serviceusage.services.get', 'firebase.projects.get'
+  ]
 };
 const ROLE_HINT = {
-  firebasehosting: 'Firebase Hosting Admin (roles/firebasehosting.admin)',
-  cloudfunctions: 'Cloud Functions Admin (roles/cloudfunctions.admin)',
-  iam: 'Service Account User (roles/iam.serviceAccountUser)',
-  serviceusage: 'Service Usage Consumer (roles/serviceusage.serviceUsageConsumer)',
-  firebase: 'Firebase Viewer (roles/firebase.viewer)',
-  secretmanager: 'Secret Manager Admin on the TWELVEDATA_API_KEY secret (roles/secretmanager.admin)'
+  firebasehosting: 'Firebase Hosting Admin (roles/firebasehosting.admin) on the project',
+  cloudfunctions: 'Cloud Functions Admin (roles/cloudfunctions.admin) on the project',
+  serviceusage: 'Service Usage Consumer (roles/serviceusage.serviceUsageConsumer) on the project',
+  firebase: 'Firebase Viewer (roles/firebase.viewer) on the project'
 };
 
+async function testPerms(url, permissions) {
+  const r = await fetch(url, { method: 'POST', headers: { Authorization: `Bearer ${process.env.ACCESS_TOKEN}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ permissions }) });
+  if (r.status === 404) return { notFound: true, have: new Set() };
+  if (!r.ok) throw new Error(`testIamPermissions ${url} HTTP ${r.status}`);
+  return { have: new Set((await r.json()).permissions || []) };
+}
+
 async function permissions() {
-  const want = [...(TARGET !== 'functions' ? PERMS.hosting : []), ...(TARGET !== 'hosting' ? PERMS.functions : []), ...(TARGET !== 'hosting' && INCLUDE_FX ? PERMS.fx : [])];
-  const r = await fetch(`https://cloudresourcemanager.googleapis.com/v1/projects/${PROJECT}:testIamPermissions`, {
-    method: 'POST', headers: { Authorization: `Bearer ${process.env.ACCESS_TOKEN}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ permissions: want })
-  });
-  if (!r.ok) throw new Error(`testIamPermissions HTTP ${r.status}`);
-  const have = new Set((await r.json()).permissions || []);
-  const missing = want.filter(p => !have.has(p));
-  const lines = [`Deploy account: ${process.env.SERVICE_ACCOUNT || '(unknown)'}`, `Checked ${want.length} permissions, missing ${missing.length}.`];
-  if (missing.length) {
-    const roles = [...new Set(missing.map(p => ROLE_HINT[p.split('.')[0]]))];
-    lines.push('', 'Missing permissions:', ...missing.map(p => `  - ${p}`), '', 'Grant these roles to the deploy account in Google Cloud IAM (project fynx-c7a28):', ...roles.map(x => `  - ${x}`));
+  const lines = [`Deploy account: ${process.env.SERVICE_ACCOUNT || '(unknown)'}`, `Runtime account: ${RUNTIME_SA}`, ''];
+  const fixes = [];
+  let missingCount = 0, total = 0;
+  const report = (scope, want, have, fix) => {
+    total += want.length;
+    const missing = want.filter(p => !have.has(p));
+    missingCount += missing.length;
+    lines.push(`${missing.length ? 'MISSING' : 'OK     '} ${scope}: ${want.length - missing.length}/${want.length}${missing.length ? ' (missing ' + missing.join(', ') + ')' : ''}`);
+    if (missing.length) fixes.push(...(fix ? [fix] : missing.map(p => ROLE_HINT[p.split('.')[0]])));
+  };
+
+  const projectWant = [...(TARGET !== 'functions' ? PROJECT_PERMS.hosting : []), ...(TARGET !== 'hosting' ? PROJECT_PERMS.functions : [])];
+  const proj = await testPerms(`https://cloudresourcemanager.googleapis.com/v1/projects/${PROJECT}:testIamPermissions`, projectWant);
+  report(`project ${PROJECT}`, projectWant, proj.have);
+
+  if (TARGET !== 'hosting') {
+    const sa = await testPerms(`https://iam.googleapis.com/v1/projects/${PROJECT}/serviceAccounts/${encodeURIComponent(RUNTIME_SA)}:testIamPermissions`, ['iam.serviceAccounts.actAs']);
+    report(`service account ${RUNTIME_SA}`, ['iam.serviceAccounts.actAs'], sa.have,
+      `Service Account User (roles/iam.serviceAccountUser) on ${RUNTIME_SA} only`);
   }
+
+  if (TARGET !== 'hosting' && INCLUDE_FX) {
+    const base = `https://secretmanager.googleapis.com/v1/projects/${PROJECT}/secrets/${SECRET}`;
+    const read = ['secretmanager.secrets.get', 'secretmanager.secrets.getIamPolicy', 'secretmanager.versions.list'];
+    const sec = await testPerms(`${base}:testIamPermissions`, [...read, 'secretmanager.secrets.setIamPolicy']);
+    if (sec.notFound) { lines.push(`MISSING secret ${SECRET}: not found (or not visible to the deploy account)`); missingCount += 1; fixes.push(`Create the ${SECRET} secret, then grant Secret Manager Viewer on it`); }
+    else {
+      report(`secret ${SECRET}`, read, sec.have, `Secret Manager Viewer (roles/secretmanager.viewer) on the ${SECRET} secret only`);
+      // The Firebase CLI only changes the secret's policy when the runtime account lacks access.
+      let bound = false;
+      if (sec.have.has('secretmanager.secrets.getIamPolicy')) {
+        const r = await fetch(`${base}:getIamPolicy`, { headers: { Authorization: `Bearer ${process.env.ACCESS_TOKEN}` } });
+        if (r.ok) bound = ((await r.json()).bindings || []).some(b => ['roles/secretmanager.secretAccessor', 'roles/secretmanager.admin'].includes(b.role) && (b.members || []).includes(`serviceAccount:${RUNTIME_SA}`));
+      }
+      if (bound) lines.push(`OK      secret ${SECRET}: runtime account already has Secret Accessor`);
+      else if (sec.have.has('secretmanager.secrets.setIamPolicy')) lines.push(`OK      secret ${SECRET}: deploy can grant Secret Accessor to the runtime account`);
+      else { lines.push(`MISSING secret ${SECRET}: runtime account has no Secret Accessor`); missingCount += 1; fixes.push(`Secret Manager Secret Accessor (roles/secretmanager.secretAccessor) for ${RUNTIME_SA} on the ${SECRET} secret only`); }
+    }
+  }
+
+  lines.splice(3, 0, `Checked ${total} permissions; ${missingCount} issue(s) to fix.`, '');
+  if (fixes.length) lines.push('', 'Grant (narrowest scope shown):', ...[...new Set(fixes)].map(x => `  - ${x}`));
   const text = lines.join('\n');
   console.log(text);
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '### FYNX Data deploy permissions\n```\n' + text + '\n```\n');
-  if (missing.length) process.exit(1);
+  if (missingCount) process.exit(1);
 }
 
 // Files required by an entry, following ./ and ../ requires that stay inside backend/.
@@ -126,4 +164,4 @@ if (require.main === module) {
   Promise.resolve().then(run).catch(e => { console.error(e.message); process.exit(1); });
 }
 
-module.exports = { closure };
+module.exports = { closure, RUNTIME_SA };

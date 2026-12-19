@@ -58,7 +58,10 @@ async function statusBody(now = Date.now()) {
   return body;
 }
 
-const light = functions.runWith({ timeoutSeconds: 30, memory: '256MB', maxInstances: 3 });
+// Same runtime account as the existing FYNX API functions. Pinned so the deploy account only
+// needs iam.serviceAccounts.actAs on this one account (checked by .github/scripts/fynx-data-deploy.cjs).
+const RUNTIME_SERVICE_ACCOUNT = 'fynx-c7a28@appspot.gserviceaccount.com';
+const light = functions.runWith({ timeoutSeconds: 30, memory: '256MB', maxInstances: 3, serviceAccount: RUNTIME_SERVICE_ACCOUNT });
 
 exports.fynxDataCatalog = light.https.onRequest((req, res) => {
   headers(req, res, { cache: 'public, max-age=3600' });
@@ -77,7 +80,7 @@ exports.fynxDataStatus = light.https.onRequest(async (req, res) => {
 
 let fx;
 const fxAllowed = ipLimiter(60);
-exports.fynxDataFx = functions.runWith({ timeoutSeconds: 20, memory: '256MB', maxInstances: 3, secrets: ['TWELVEDATA_API_KEY'] }).https.onRequest(async (req, res) => {
+exports.fynxDataFx = functions.runWith({ timeoutSeconds: 20, memory: '256MB', maxInstances: 3, serviceAccount: RUNTIME_SERVICE_ACCOUNT, secrets: ['TWELVEDATA_API_KEY'] }).https.onRequest(async (req, res) => {
   headers(req, res, { cache: 'private, max-age=30' });
   if (req.method !== 'GET') return res.status(405).json({ error: { code: 'method_not_allowed', message: 'Use GET.' } });
   if (!fxAllowed(req.ip || 'unknown')) { res.set('Retry-After', '60'); return res.status(429).json({ error: { code: 'rate_limited', message: 'Too many requests. Retry in a minute.' } }); }
@@ -90,4 +93,4 @@ exports.fynxDataFx = functions.runWith({ timeoutSeconds: 20, memory: '256MB', ma
   }
 });
 
-exports._test = { catalogBody, sourceSummary, statusBody, ipLimiter };
+exports._test = { catalogBody, sourceSummary, statusBody, ipLimiter, RUNTIME_SERVICE_ACCOUNT };
