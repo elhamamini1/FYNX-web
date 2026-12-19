@@ -89,3 +89,40 @@ test('Satellite shares a pending mount and ignores styles from a cancelled or de
  assert.equal(maps[0].removed,true);
  assert.equal(second.children.length,0);
 });
+
+test('failed Satellite construction shows a status, allows retry, and cleans up on exit', async () => {
+ const vm=require('node:vm');
+ const el=()=>({isConnected:true,children:[],style:{},attrs:{},
+  querySelector(){return null;},setAttribute(k,v){this.attrs[k]=v;},
+  appendChild(n){this.children.push(n);n.parentNode=this;},
+  removeChild(n){this.children=this.children.filter(x=>x!==n);n.parentNode=null;}});
+ const doc={head:el(),body:el(),createElement:el,querySelector(){return null;}};
+ const W={mapMode:'satellite'};
+ let fail=true;
+ class MapFixture {
+  constructor(){if(fail)throw new Error('Failed to initialize WebGL');}
+  on(){}
+  remove(){this.removed=true;}
+ }
+ const window={maplibregl:{Map:MapFixture,Popup:class{}}};
+ const satellite=fs.readFileSync(path.join(__dirname,'../assets/js/terminal/satellite-map.js'),'utf8');
+ vm.runInNewContext(satellite,{window,document:doc,MutationObserver:class{observe(){}},setTimeout(){},
+  fetch:async()=>({ok:false})});
+ window.FynxTerminalPlugins[0]({S:{world:W}});
+ const host=el();
+ await assert.rejects(W.mountSatellite(host),/Failed to initialize WebGL/);
+ assert.equal(host.children.length,1);
+ const [notice]=host.children;
+ assert.equal(notice.className,'fx-sat-failure');
+ assert.equal(notice.attrs.role,'status');
+ assert.match(notice.textContent,/Choose Globe or Flat/);
+ await assert.rejects(W.mountSatellite(host),/Failed to initialize WebGL/);
+ assert.equal(host.children.length,1,'retries never stack stale notices');
+ fail=false;
+ const map=await W.mountSatellite(host);
+ assert.equal(host.children.length,1);
+ assert.equal(host.children[0].fxMap,map);
+ W.unmountSatellite();
+ assert.equal(host.children.length,0);
+ assert.equal(map.removed,true);
+});

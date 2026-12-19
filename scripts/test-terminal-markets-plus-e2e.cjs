@@ -1623,7 +1623,19 @@ test('WORLD satellite: base-map menu, Globe-parity layers on the real engine, wo
     const maps = [...document.querySelectorAll('.fx-sat-map')];
     const map = maps[0]?.fxMap;
     const logs = window.__log || [];
+    const failures = logs.filter(line => /^WARN Satellite map failed/.test(line));
+    let webgl2 = null;
+    if (failures.length && !map) {
+      try {
+        const gl = document.createElement('canvas').getContext('webgl2');
+        webgl2 = !!gl;
+        gl?.getExtension('WEBGL_lose_context')?.loseContext();
+      } catch { webgl2 = false; }
+    }
     return {
+      failureNotice: !!host?.querySelector('.fx-sat-failure[role="status"]'),
+      webgl2,
+      webglInitializationFailure: failures.some(line => /failed to initialize webgl|webgl (?:not supported|is not available)|webgl context (?:creation|unavailable)/i.test(line)),
       satelliteSelected: host?.classList.contains('fx-satellite-active') ?? false,
       enginePresent: !!window.maplibregl,
       containers: maps.length,
