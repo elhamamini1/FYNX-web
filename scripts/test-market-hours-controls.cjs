@@ -266,6 +266,27 @@ console.log('Market Hours control semantics and stable renderer: PASS');
     is(res, 'OPEN');
     assert.equal(res.fields.LOCAL, '09:30 → 16:00');
   });
+  at('2027-01-01T17:00:00Z', 'America/Boise', res => {
+    is(res, 'CLOSED');
+    assert.equal(res.fields.LOCAL, '— → —');
+    assert.match(res.fields.MODE, /New Year/);
+    assert.match(res.fields.NEXT, /opens in 69h 30m/);
+    assert.equal(res.bar, undefined);
+  });
+  at('2027-11-26T17:59:59Z', 'America/Boise', res => {
+    is(res, 'OPEN');
+    assert.equal(res.fields.LOCAL, '07:30 → 11:00');
+    assert.match(res.fields.MODE, /13:00 ET/);
+  });
+  at('2027-11-26T18:00:00Z', 'America/New_York', res => {
+    is(res, 'CLOSED');
+    assert.match(res.fields.NEXT, /opens in 68h 30m/);
+  });
+  at('2027-12-24T17:00:00Z', 'America/New_York', res => {
+    is(res, 'CLOSED');
+    assert.match(res.fields.MODE, /Christmas Day observed/);
+    assert.equal(res.bar, undefined);
+  });
   console.log('NYSE core schedule: ordinary day, closure, early cutoff, weekend and cross-timezone UI pass');
 }
 
