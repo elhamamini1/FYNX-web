@@ -16,6 +16,7 @@ function harness({saved = {}, headlines = [], desks = {}, failScanner = false, f
   const {document} = dom.window;
   const roots = new Map(), pages = {}, reported = [], selectedTabs = [];
   let panelRetries = 0, pageRetries = 0;
+  const observers = [];
 
   function el(tag, className = '', value = '') {
     const element = document.createElement(tag);
@@ -70,7 +71,7 @@ function harness({saved = {}, headlines = [], desks = {}, failScanner = false, f
   };
   const context = {
     window: dom.window, document, innerWidth: 375,
-    ResizeObserver: class {observe() {} disconnect() {}},
+    ResizeObserver: class {constructor(cb) {observers.push(cb);} observe() {} disconnect() {}},
     setInterval() {return 0;}
   };
   vm.runInNewContext(source, context, {timeout: 1000});
@@ -79,7 +80,7 @@ function harness({saved = {}, headlines = [], desks = {}, failScanner = false, f
   function host() {
     const root = el('main'); document.body.append(root); return root;
   }
-  return {T, PG, pages, host, roots, reported, selectedTabs,
+  return {T, PG, pages, host, roots, reported, selectedTabs, resize() {observers.forEach(cb => cb());},
     get panelRetries() {return panelRetries;},
     get pageRetries() {return pageRetries;}
   };
@@ -172,9 +173,38 @@ test('only the iPhone grid paints its heat maps before the first resize notifica
   }
 });
 
+
+test('resize restores focus to the same news tile without taking focus from outside', async () => {
+  const h = harness({headlines: [
+    {title: 'Fed keeps interest rates unchanged', publishedAt: new Date().toISOString()}
+  ]});
+  const host = h.host(), doc = host.ownerDocument;
+  doc.defaultView.SVGElement.prototype.getComputedTextLength = () => 10;
+  await h.pages.heatmaps(host, 'newsmap');
+  const box = host.querySelector('.hm-stage');
+  let width = 450;
+  Object.defineProperty(box, 'clientWidth', {get: () => width});
+  h.resize();
+  const tile = () => box.querySelector('.hm-tile[tabindex]');
+  const first = tile();
+  assert.ok(first);
+  first.focus();
+  assert.equal(doc.activeElement, first);
+  width = 300;
+  h.resize();
+  assert.equal(first.isConnected, false);
+  assert.equal(doc.activeElement, tile());
+  assert.equal(tile().getAttribute('aria-label'), first.getAttribute('aria-label'));
+  const button = doc.createElement('button');
+  doc.body.append(button); button.focus();
+  width = 380;
+  h.resize();
+  assert.equal(doc.activeElement, button);
+});
+
 test('Terminal boot page requests the fixed heatmap JavaScript rather than a cached version', () => {
   const html = readFileSync(path.join(__dirname, '..', 'terminal.html'), 'utf8');
-  const asset = 'assets/js/terminal/heatmaps.js', expected = '20261215-heatmap-mode-focus-1';
+  const asset = 'assets/js/terminal/heatmaps.js', expected = '20261219-heatmap-resize-focus-1';
   assert.equal(ASSET_VERSIONS[asset], expected);
   const rewritten = rewriteReferences(html, 'terminal.html', new Set([asset]));
   assert.equal(rewritten, html.replace(asset + '?v=20261212-terminal-iphone-1', asset + '?v=' + expected));
