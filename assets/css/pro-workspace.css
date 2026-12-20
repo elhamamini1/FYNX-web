@@ -114,4 +114,4 @@
 }
 
 /* Match the paid path inspector's touch target without replacing native disclosure semantics. */
-#workbench #result :is(.scenario-cost-preview,.portfolio-drivers) > summary{min-height:44px;padding-block:11px;cursor:pointer}
+#workbench #result :is(.scenario-cost-preview,.portfolio-drivers,.portfolio-loss-target,.scenario-delta,.risk-increment-preview) > summary{min-height:44px;padding-block:11px;cursor:pointer}
