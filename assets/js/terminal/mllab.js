@@ -452,7 +452,7 @@
     const {cut, stats: oos} = regimeHoldout(rows, idx, r, K);
     const enough = oos.every(x => finite(x.nextVol));
     const oosOrdered = enough ? oos.every((x, j) => !j || x.nextVol >= oos[j - 1].nextVol * 0.9) : null;
-    return {B, K, idx, state, regimes, trans, transitions, nowP, now: state[state.length - 1], bic, oos, oosOrdered, cutDay: B.day[idx[cut]]};
+    return {B, symbol: sym, K, idx, state, regimes, trans, transitions, nowP, now: state[state.length - 1], bic, oos, oosOrdered, cutDay: B.day[idx[cut]]};
   }
   const regimeGet = () => cached(['regime', RV.sym, RV.K].join('|'), () => regimeRun(RV.sym, RV.K));
   function regimeChart(box, r, from = 0) {
@@ -501,6 +501,30 @@
     return card(title, controls, body, note('Each row starts from a regime and ends at the next labeled observation. The diagonal shows how often the regime stayed the same. Percentages use the prior-observation count in that row; a dash means there were no observations. These model labels describe the fitted history, not a forecast or held-out result.'));
   }
 
+  function regimeValidationCsv(r) {
+    const labels = REGIME_VOL_LABELS[r.K];
+    if (!labels || typeof r.symbol !== 'string' || !/^[A-Z0-9^][A-Z0-9.\-=^&]{0,23}$/.test(r.symbol) ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(r.cutDay || '') || !Array.isArray(r.oos) || r.oos.length !== labels.length) return '';
+    if (r.oos.some(x => !x || !Number.isSafeInteger(x.days) || !Number.isSafeInteger(x.n) || x.n < 0 || x.days < x.n)) return '';
+    const rows = [['symbol','regime_count','heldout_start','training_volatility_rank','later_days_labeled','usable_next_day_returns','annualized_next_day_vol_pct']];
+    r.oos.forEach((x,j) => {
+      const percent = x.nextVol * 100;
+      rows.push([r.symbol,r.K,r.cutDay,labels[j],x.days,x.n,x.n >= 20 && finite(x.nextVol) && x.nextVol >= 0 && finite(percent) ? percent : '']);
+    });
+    return rows.map(row => row.join(',')).join('\r\n') + '\r\n';
+  }
+
+  function regimeValidationDownload(r, csv) {
+    const button = btn('Download held-out validation (CSV)', 'fx-chip', () => {
+      if (!button.isConnected) return;
+      const url = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'})), link = el('a');
+      link.href = url; link.download = 'fynx-regime-validation-' + r.symbol.replace(/[^A-Z0-9.-]/g, '_') + '-' + r.cutDay + '.csv'; link.hidden = true;
+      try { document.body.append(link); link.click(); }
+      finally { link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
+    });
+    return button;
+  }
+
   async function renderRegime(host, arg) {
     if (arg && SYM_RE.test(String(arg).toUpperCase())) { RV.sym = String(arg).toUpperCase(); saveR(); }
     const {ic, out, rerun} = shell(host, 'REGIME', 'Market regimes (Gaussian mixture)', 'An unsupervised model sorts every day by trend and volatility into regimes, then checks they still mean something out of sample');
@@ -519,7 +543,9 @@
       r.oos.map((item, j) => [REGIME_VOL_LABELS[r.K][j], item.days.toLocaleString('en-US'), item.n.toLocaleString('en-US'), pct(item.nextVol, 1)]));
     evidence.firstChild.setAttribute('aria-label', 'Held-out regime validation');
     for (const th of evidence.firstChild.rows[0].cells) th.scope = 'col';
+    const validationCsv = regimeValidationCsv(r);
     out.append(card('REGIME VALIDATION · LATER DATA ONLY', evidence,
+      ...(validationCsv ? [regimeValidationDownload(r, validationCsv)] : []),
       note('The first 70% of observations set the scaling, model and volatility ranks. Each later day is scored using its next observed daily return when available. A dash means fewer than 20 returns. Adjacent ranks are treated as broadly ordered if the next rank is no more than 10% lower.')));
     const cb = chartBox(320); out.append(card('PRICE (LOG SCALE) SHADED BY REGIME', cb, legend(r)));
     const two = el('div', 'fx-ml-grid fx-ml-regime-grid');
@@ -1016,5 +1042,5 @@
       grid: {cols: '1fr 1fr 1fr', areas: ['s1 s2 s3', 's4 s5 s6']}};
     const si = T.DESK_ORDER.indexOf('strategy'), qi = T.DESK_ORDER.indexOf('quant'), at = si >= 0 ? si + 1 : qi >= 0 ? qi + 1 : 1; T.DESK_ORDER.splice(at, 0, 'ailab');
   }
-  T.MLLab = {pairSpreadSeries, pairValidationStatus, pairLaterP, pairValidationIndices, pairValidationCsv, regimeForwardStats, regimeHoldout, regimeTransitions, probabilityCalibration, probabilityError, trainingRateProbabilityError, directionCallCounts, dirFeatures, mlpredRun, gbmHeldoutBias, volatilityForecastSides, volmlRun, regimeRun, pcaRun, pcaSectorShares, pairsRun, anomalyRun, anomalyOutcomeStats, anomalyDisplayRows, rlRun};
+  T.MLLab = {pairSpreadSeries, pairValidationStatus, pairLaterP, pairValidationIndices, pairValidationCsv, regimeForwardStats, regimeHoldout, regimeValidationCsv, regimeTransitions, probabilityCalibration, probabilityError, trainingRateProbabilityError, directionCallCounts, dirFeatures, mlpredRun, gbmHeldoutBias, volatilityForecastSides, volmlRun, regimeRun, pcaRun, pcaSectorShares, pairsRun, anomalyRun, anomalyOutcomeStats, anomalyDisplayRows, rlRun};
 });

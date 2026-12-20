@@ -151,6 +151,11 @@ let fail = 0; const ok = (c, m) => { if (!c || process.env.VERBOSE) console.log(
   ok(v.M.garch.qlike < v.M.naive.qlike && v.M.har.qlike < v.M.naive.qlike, `VOLML on GARCH data: QLIKE garch ${v.M.garch.qlike.toFixed(3)}, har ${v.M.har.qlike.toFixed(3)}, gbm ${v.M.gbm.qlike.toFixed(3)} < naive ${v.M.naive.qlike.toFixed(3)}`);
   ok(Object.values(v.now).every(x => x > 0.03 && x < 2) && Number.isFinite(v.dm.gbmNaive.t), 'VOLML: forecasts and Diebold–Mariano finite');
   const rg = await L.regimeRun('SPY', 2);
+  const csvRegime = {symbol:'SPY',K:2,cutDay:'2026-12-01',oos:[{days:26,n:25,nextVol:0.25},{days:16,n:15,nextVol:0.35}]};
+  const csvLines = L.regimeValidationCsv(csvRegime).trim().split('\r\n');
+  ok(csvLines[1] === 'SPY,2,2026-12-01,Calm,26,25,25' && csvLines[2] === 'SPY,2,2026-12-01,Stressed,16,15,', 'REGIME CSV: percentages and insufficient evidence');
+  ok(!L.regimeValidationCsv({...csvRegime,symbol:'=1-1'}) && !L.regimeValidationCsv({...csvRegime,oos:[{days:3,n:4},csvRegime.oos[1]]}), 'REGIME CSV rejects invalid records');
+  ok(L.regimeValidationCsv(rg).startsWith('symbol,regime_count,heldout_start,') && L.regimeValidationCsv(rg).includes(rg.cutDay), 'REGIME CSV: actual synthetic held-out model');
   const bear = rg.regimes[1], bull = rg.regimes[0];
   const agree = rg.state.filter((st, i) => st === Math.floor(rg.idx[i] / 400) % 2).length / rg.state.length;
   ok(bear.vol > bull.vol * 1.3 && agree > 0.75, `REGIME: stressed vol ${(bear.vol * 100).toFixed(0)}% > calm ${(bull.vol * 100).toFixed(0)}%; matches the planted regimes on ${(agree * 100).toFixed(0)}% of days`);
