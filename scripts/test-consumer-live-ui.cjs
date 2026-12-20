@@ -3350,3 +3350,21 @@ test('paid result disclosure targets stay large without changing ordinary summar
   }finally{h.close();}
  }
 });
+
+test('saved Pro stress comparisons show largest gross symbol share without reruns or new exports',async()=>{
+ const {run}=require('../backend/consumer-core.cjs');
+ const seed=(id,positions)=>{const input={balance:10000,shock:-10,positions};
+  return {id,name:id,product:'portfolio',createdAt:Date.UTC(2025,1,1),input,result:run('portfolio',input)};};
+ const items=[seed('grouped',[{symbol:'EURUSD',value:100},{symbol:' eurusd ',value:-100},{symbol:'JPY',value:50}]),
+  seed('spread',[{symbol:'A',value:50},{symbol:'B',value:-50}]),seed('zero',[{symbol:'A',value:0}])];
+ const h=await load({user:true,tier:'plus',query:'?tool=portfolio',handler:data=>data.action==='list'?{items,limit:25}:undefined});
+ try{
+  const panel=h.document.querySelector(portfolioCompareSelector);assert.ok(panel);
+  const amounts=()=>[...panel.querySelectorAll('section p')].map(p=>p.textContent).filter(s=>s.startsWith('Largest symbol share'));
+  choosePortfolioCompare(panel,'grouped','spread');
+  assert.deepEqual(amounts(),['Largest symbol share of gross exposure: 80%.','Largest symbol share of gross exposure: 50%.']);
+  choosePortfolioCompare(panel,'zero','spread');
+  assert.match(amounts()[0],/Not applicable \(no gross exposure\)/);
+  assert.deepEqual(h.calls.map(c=>c.action),['status','list']);
+ }finally{h.close();}
+});

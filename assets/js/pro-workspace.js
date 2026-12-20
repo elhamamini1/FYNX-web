@@ -1236,6 +1236,7 @@ function savedPortfolioStressMetrics(input,result){
  const positions=input?.positions,rows=result?.rows;
  if(!Number.isFinite(balance)||balance<1||balance>1e9||!Number.isFinite(shock)||!shock||Math.abs(shock)>100||
     !Array.isArray(positions)||!positions.length||positions.length>30||!Array.isArray(rows)||rows.length!==positions.length)return null;
+ const grossBySymbol=new Map();
  let sum=0,correction=0,gross=0;
  for(const [i,position] of positions.entries()){
   const raw=position?.value,value=portfolioDecimal(raw),symbol=position?.symbol,row=rows[i];
@@ -1244,7 +1245,9 @@ function savedPortfolioStressMetrics(input,result){
      (value===0&&typeof raw==='string'&&/[1-9]/.test(raw.trim().split(/[eE]/,1)[0]))||
      typeof symbol!=='string'||!symbol.trim()||symbol.length>30||/[,\r\n]/.test(symbol)||
      row?.symbol!==symbol.trim()||row.value!==value||row.scenarioPL!==value*shock/100)return null;
-  gross+=Math.abs(value);
+  const size=Math.abs(value),key=symbol.trim().toUpperCase();
+  gross+=size;
+  grossBySymbol.set(key,(grossBySymbol.get(key)||0)+size);
   // Match the compensated signed exposure in the Portfolio Stress model;
   // a small real residual must survive large offsetting positions.
   const next=sum+value;
@@ -1255,7 +1258,7 @@ function savedPortfolioStressMetrics(input,result){
  // Legacy results without enough evidence stay saved and readable in their
  // normal workflow, but must not enter this aggregate comparison.
  if(result.netExposure!==net||result.grossExposure!==gross||result.scenarioPL!==pl||result.scenarioEquity!==balance+pl)return null;
- return {shock,impact:pl/balance*100,leverage:gross/balance,netShare:gross===0?null:(net/gross)*100};
+ return {shock,impact:pl/balance*100,leverage:gross/balance,largestGrossShare:gross===0?null:Math.min(100,Math.max(...grossBySymbol.values())/gross*100),netShare:gross===0?null:(net/gross)*100};
 }
 function compareSavedPortfolioStress(items,labels,isCurrent){
  const idCounts=new Map(),records=new Map(),shockCounts=new Map();
@@ -1289,7 +1292,7 @@ function compareSavedPortfolioStress(items,labels,isCurrent){
  const message=node('p','Choose two different saved stress tests.');
  message.setAttribute('role','status');message.setAttribute('aria-atomic','true');
  const results=node('div',undefined,'saved-watchlist-results');
- panel.append(message,results,node('p','Each result uses its own starting equity. This is a modeled price shock, not a forecast, liquidation threshold, or measure of hedge effectiveness. Net share is net exposure divided by gross exposure: positive is net long, negative is net short, and zero means the saved long and short values offset.'));
+ panel.append(message,results,node('p','Each result uses its own starting equity. This is a modeled price shock, not a forecast, liquidation threshold, or measure of hedge effectiveness. Net share is net exposure divided by gross exposure: positive is net long, negative is net short, and zero means the saved long and short values offset. Largest symbol share groups repeated symbols and adds absolute long and short amounts before dividing by gross exposure. It is not a risk estimate.'));
  const exportBlock=node('div');
  const download=node('button','Download comparison summary (.csv)','secondary');
  download.type='button';
@@ -1336,6 +1339,7 @@ function compareSavedPortfolioStress(items,labels,isCurrent){
    const card=node('section'),date=node('p','Saved: ');
    date.append(journalSnapshotDate(record.createdAt));
    card.append(node('h4',label+': '+record.label),date,node('p','Net share of gross exposure: '+(record.netShare===null?'Not applicable (no gross exposure)':signed(record.netShare,'%'))+'.'),
+    node('p','Largest symbol share of gross exposure: '+(record.largestGrossShare===null?'Not applicable (no gross exposure)':fmt(record.largestGrossShare)+'%')+'.'),
     node('p','Gross exposure / starting equity: '+fmt(record.leverage,'grossLeverage')+'.'));
    results.append(card);
   }
