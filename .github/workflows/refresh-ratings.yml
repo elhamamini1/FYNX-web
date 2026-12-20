@@ -1,0 +1,54 @@
+name: Record FYNX research scores
+# Rates the Terminal catalog's US stocks with the published FYNX Ratings Engine methodology and appends to the
+# public, append-only score history (assets/data/research/ratings.json) read by the Terminal RATE page.
+# Uses SEC EDGAR and Yahoo Finance through the existing research service: no keys, accounts or paid APIs.
+on:
+  schedule:
+    - cron: '17 22 * * 1-5'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'assets/js/terminal/ratings-core.js'
+      - 'assets/js/terminal/ratings.js'
+      - 'scripts/refresh-ratings.cjs'
+      - 'scripts/test-ratings-core.cjs'
+      - 'scripts/test-refresh-ratings.cjs'
+      - 'scripts/test-terminal-ratings.cjs'
+      - '.github/workflows/refresh-ratings.yml'
+permissions:
+  contents: write
+concurrency:
+  group: refresh-ratings
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22', cache: npm}
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node --test scripts/test-ratings-core.cjs scripts/test-refresh-ratings.cjs
+      - run: node scripts/test-terminal-ratings.cjs
+  record:
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Rate the tracked list
+        run: node scripts/refresh-ratings.cjs assets/data/research/ratings.json
+      - name: Commit
+        run: |
+          git config user.name "fynx-ratings[bot]"
+          git config user.email "fynx-ratings@users.noreply.github.com"
+          git add assets/data/research/ratings.json
+          if git diff --cached --quiet; then echo "No changes."; exit 0; fi
+          git commit -q -m "Ratings: record $(date -u +%Y-%m-%d)"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 5; done
+          exit 1

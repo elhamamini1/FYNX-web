@@ -227,7 +227,7 @@ window.FynxTerminalPages = T => {
     s3.append(g);
     const s4 = section('Investor kit');
     kv(s4, [['ECON', 'US inflation, unemployment and the Fed funds rate for ten years (FRED) and what moved in the latest release'], ['RISKS AAPL', 'What is new in a company’s 10-K risk factors vs last year'], ['RIVALS AMD', 'Every US-listed company in the same industry, grouped by size, and the 10 closest rivals'],
-      ['PRC NVDA', 'Price vs the S&P 500 with quarterly revenue bars; zoom and save as an HTML file'], ['BRIEF', 'The 5 headlines that matter on what you own, opinion left out'], ['IMPORT', 'Broker CSV → Wealthfolio file and your portfolio; real return this year with dividends vs the S&P 500']]);
+      ['PRC NVDA', 'Price vs the S&P 500 with quarterly revenue bars; zoom and save as an HTML file'], ['BRIEF', 'The 5 headlines that matter on what you own, opinion left out'], ['IMPORT', 'Broker CSV → Wealthfolio file and your portfolio; real return this year with dividends vs the S&P 500'], ['RATE AAPL', 'FYNX research score 0–100 across twelve factors from SEC filings and prices, with every input, its source, the score history and the methodology']]);
     host.append(s1, s2, s3, s4, sourceNote('Everything opens inside the terminal. Links marked ↗︎ go to an outside source in a new tab. Exit (top right) returns to the website.'));
   };
 
