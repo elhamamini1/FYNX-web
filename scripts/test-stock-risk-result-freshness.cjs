@@ -39,7 +39,7 @@ for (const route of ['tools/stock.html', 'tools/profit-loss.html']) {
       const elements = Object.fromEntries(
         [...Object.keys(defaults), 'calculateBtn', 'clearBtn', 'emptyState',
           'resultList', 'stockCalculationStatus', 'riskAmountValue', 'riskPerShareValue', 'sharesValue',
-          'capitalNeededValue', 'maxLossValue', 'notesValue']
+          'capitalNeededValue', 'maxLossValue', 'unusedRiskValue', 'notesValue']
           .map(id => [id, element(defaults[id] || '')])
       );
       elements.emptyState.textContent =
@@ -88,6 +88,25 @@ for (const route of ['tools/stock.html', 'tools/profit-loss.html']) {
       assert.equal(f.elements.capitalNeededValue.textContent, '$2,854.75');
       assert.equal(f.elements.maxLossValue.textContent, '$99.75');
       assert.equal(f.elements.resultList.style.display, 'grid');
+    });
+
+    await suite.test('shows unused risk after whole-share rounding and clears it when stale', () => {
+      const f = boot();
+      f.calculate();
+      assert.equal(f.elements.unusedRiskValue.textContent, '$0.25');
+      for (const [size, pct, entry, stop, expected] of [
+        ['1000', '1', '100', '98', '$0.00'],
+        ['1000', '0.1', '100', '98', '$1.00'],
+        ['1000', '0.1001', '100', '99', '< $0.01'],
+        ['3', '4', '1.05', '0.99', '$0.00'],
+        ['1000', '1', '98', '100', '$0.00']
+      ]) {
+        f.edit('accountSize', size);f.edit('riskPercent', pct);
+        f.edit('entryPrice',entry);f.edit('stopLoss',stop);f.calculate();
+        assert.equal(f.elements.unusedRiskValue.textContent, expected);
+      }
+      f.edit('stopLoss','');assert.equal(f.elements.unusedRiskValue.textContent, '—');
+      f.clear();assert.equal(f.elements.unusedRiskValue.textContent, '—');
     });
 
     for (const [balance, entry, expected] of [
