@@ -110,3 +110,47 @@ test('Enterprise preview, deep links and delivery states work without sending a 
     assert.equal(requests, 3);
   } finally { w.close(); }
 });
+
+test('capacity estimates preserve selected coverage, inquiry text and explicit consent', async t=>{
+  const url='https://www.fynxfinanceworld.com/enterprise/?operation=markets%2Ffx&datasets=fx-reference-rates,not-a-dataset';
+  const {window:w}=new JSDOM(read('enterprise/index.html'),{runScripts:'outside-only',url});
+  t.after(()=>w.close());
+  const get=selector=>w.document.querySelector(selector);
+  let sent=0;
+  w.fetch=async()=>{sent++;};
+  w.eval(read('assets/js/coverage-index.js'));
+  w.eval(read('enterprise/enterprise.js'));
+  await new Promise(resolve=>w.addEventListener('load',resolve,{once:true}));
+  assert.match(get('#coverage-notes').textContent,/FX reference rates/);
+  assert.doesNotMatch(get('#coverage-notes').textContent,/not-a-dataset/);
+  assert.equal(new URL(get('#plan-example').href).searchParams.get('endpoint'),'markets/fx');
+  assert.equal(get('[data-mode=custom]').getAttribute('aria-pressed'),'true');
+  const input=(name,value)=>{
+    const field=get('#plan-'+name);
+    field.value=value;
+    field.dispatchEvent(new w.Event('input'));
+  };
+  input('items',1000);
+  input('days',20);
+  input('runs',3);
+  input('calls',2);
+  assert.equal(get('#plan-total').textContent,'120,000');
+  input('seconds',40000);
+  assert.ok(get('#plan-save').disabled && get('#plan-add').disabled);
+  input('seconds',20);
+  assert.equal(get('#plan-rate').textContent,'100');
+  input('days',32);
+  assert.ok(get('#plan-save').disabled);
+  input('days',20);
+  get('#inq-message').value='Our existing research process.';
+  get('#plan-add').click();
+  input('items',500);
+  get('#plan-add').click();
+  const draft=get('#inq-message').value;
+  assert.match(draft,/^Our existing research process/);
+  assert.match(draft,/60,000 requests/);
+  assert.doesNotMatch(draft,/120,000/);
+  assert.match(draft,/markets\/fx/);
+  assert.equal(get('[name=consent]').checked,false);
+  assert.equal(sent,0);
+});

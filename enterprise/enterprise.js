@@ -19,8 +19,8 @@
     { id: 'bank', tab: 'Banks', title: 'Banks', text: 'Give treasury, markets and digital banking teams the same checked calculations, with clear roles and a full record of changes.',
       uses: [['Client tools', 'Add loan, compound-growth and CAGR calculators to client apps with the Finance Tools API.'], ['Treasury desks', 'Get Treasury reference records from the Market Hours API, and follow the economic calendar in FYNX Terminal.'], ['Governance', 'Limit members to your bank\'s email domains, and review every change in the audit log.']],
       built: 'Finance Tools API · Market Hours API · FYNX Terminal · Audit log' },
-    { id: 'hedge_fund', tab: 'Hedge funds', title: 'Hedge funds', text: 'Give your research team, engineers and risk team one shared allowance, with separate access for each.',
-      uses: [['Risk', 'Size positions with the Risk API, and measure drawdown and exposure with the Portfolio API.'], ['Options', 'Price options and calculate payoff, implied volatility and expected move with the Options API.'], ['Quotas', 'Give each strategy team its own share of the monthly calls.']],
+    { id: 'hedge_fund', tab: 'Hedge funds', title: 'Hedge funds', text: 'Separate research, engineering and risk responsibilities. Review access by strategy and plan capacity around reporting cycles.',
+      uses: [['Risk', 'Size positions with the Risk API, and measure drawdown and exposure with the Portfolio API.'], ['Options', 'Price options and calculate payoff, implied volatility and expected move with the Options API.'], ['Quotas', 'Model each strategy’s request volume before asking for an allocation.']],
       built: 'Risk API · Portfolio API · Options API · Strategy Lab API' },
     { id: 'asset_manager', tab: 'Asset managers', title: 'Asset management companies', text: 'Use the same portfolio maths in your research, client reports and internal tools.',
       uses: [['Portfolios', 'Calculate exposure, drawdown and performance with the Portfolio API.'], ['Research', 'Read source-linked market news and analysis in FYNX Intelligence.'], ['Reporting', 'Give client service teams Viewer or Analyst access without access to API keys.']],
@@ -44,7 +44,7 @@
       uses: [['Tool calls', 'Each endpoint takes clear JSON in and gives structured JSON out, ready for agents to use as tools.'], ['Exact maths', 'Calculations use decimal arithmetic and say exactly what they calculated.'], ['Integrations', 'MCP and AI platform connectors can be set up under an agreement.']],
       built: 'FYNX API · Finance Tools API · Options API' },
     { id: 'software', tab: 'Software developers', title: 'Software developers', text: 'Build on FYNX with your whole engineering team under one organization.',
-      uses: [['Workspace', 'Every developer gets a personal test environment with a free allowance.'], ['Shared quota', 'Production volume comes from the organization\'s agreement, split between developers.'], ['Status', 'Check service health on the public status page.']],
+      uses: [['Workspace', 'Every developer gets a personal test environment with a free allowance.'], ['Shared quota', 'Estimate monthly calls per workflow and discuss limits with FYNX.'], ['Status', 'Check service health on the public status page.']],
       built: 'FYNX API · Developer workspace · Status page' }
   ];
 
@@ -84,7 +84,7 @@
         if (next === null) return; e.preventDefault(); select(next); buttons[next].focus();
       });
     });
-    const wanted = new URLSearchParams(location.search).get('for');
+    const wanted = new URLSearchParams(location.search).get('for') || 'hedge_fund';
     const idx = SOLUTIONS.findIndex(s => s.id === wanted);
     if (idx > 0) select(idx);
   }
@@ -186,6 +186,98 @@
       }
     });
   }
-  function start() { setupPreview(); setupMenu(); setupSolutions(); setupWhiteLabel(); setupInquiry(); }
+  function setupCapacity() {
+    const section = $('#capacity');
+    if (!section) return;
+    const presets = {
+      research: ['Equity research', 'One company per item. Model a daily review of filings and company financials. SEC record routes require preview access.', 'markets/filings', [5, 350, 2, 1, 22, 120]],
+      risk: ['Portfolio risk', 'One portfolio per item. Model exposure and drawdown checks at four points in each trading day.', 'portfolio/exposure', [8, 50, 2, 4, 22, 60]],
+      options: ['Options desk', 'One contract per item. Model theoretical prices using your own inputs. Market quotes are separate.', 'options/price', [12, 1000, 1, 8, 22, 180]]
+    };
+    const params = new URLSearchParams(location.search);
+    const selected = (params.get('datasets') || '').split(',').slice(0,4);
+    const datasets = (window.FynxCoverage || []).filter(d => selected.includes(d.id));
+    const supplied = params.get('operation');
+    const route = window.FynxRequestRoutes?.includes(supplied) ? supplied : null;
+    const exampleRoute = route || datasets.find(d => d.routes.length)?.routes[0];
+    const notes = $('#coverage-notes');
+    if (datasets.length || route) {
+      const labels = {available:'Check workspace access',preview:'API preview',planned:'Planned',internal:'FYNX products only'};
+      notes.hidden = false;
+      notes.append(make('strong',{},'Integration requirements'));
+      for (const d of datasets) notes.append(make('div',{},d.name+' · '+labels[d.status]));
+      if (route) notes.append(make('code',{},'POST /v1/'+route));
+      presets.custom = ['Selected coverage', 'Start with one item per security, portfolio or record. Adjust the request count for batching and pagination. The other presets change the assumptions only.', exampleRoute, [5, 100, Math.max(1,datasets.filter(d => d.routes.length).length), 1, 22, 60]];
+      const custom = make('button', {type:'button'}, 'Selected coverage');
+      custom.dataset.mode = 'custom';
+      section.querySelector('.capacity-modes').prepend(custom);
+      if (datasets.length) $('#plan-compare').href += '?compare='+encodeURIComponent(datasets.map(d=>d.id).join(','));
+    }
+    const fields = ['seats','items','calls','runs','days','seconds'].map(id=>$('#plan-'+id));
+    const fmt = value => value.toLocaleString('en-US');
+    const add = $('#plan-add'), save = $('#plan-save'), status = $('#plan-note');
+    let mode, plan, inserted = '';
+    function calculate() {
+      const [seats,items,calls,runs,days,seconds] = fields.map(input=>input.valueAsNumber);
+      const invalid = fields.find(input=>!input.validity.valid || !Number.isSafeInteger(input.valueAsNumber));
+      const overlap = runs*seconds>86400;
+      const perRun=items*calls, total=perRun*runs*days;
+      const error=invalid ? 'Enter a whole number from '+invalid.min+' to '+invalid.max+' for '+invalid.parentElement.firstChild.textContent.toLowerCase()+'.' :
+        overlap ? 'These runs exceed 24 hours per day. Reduce the duration or number of runs.' : '';
+      fields.forEach(input=>input.setAttribute('aria-invalid',String(input===invalid || (!invalid && overlap && input===fields[5]))));
+      status.textContent=error || 'Planning estimate only. Excludes retries and bursts. No limits or charges change.';
+      add.disabled=save.disabled=!!error;
+      $('#plan-total').textContent=error?'—':fmt(total);
+      $('#plan-formula').textContent=error?'':[[items,'item'],[calls,'call'],[runs,'run'],[days,'day']].map(([n,label])=>fmt(n)+' '+label+(n===1?'':'s')).join(' × ');
+      $('#plan-volume').textContent=error?'—':fmt(perRun);
+      const rate = perRun/seconds;
+      $('#plan-rate').textContent=error?'—':rate<0.01?'< 0.01':rate.toLocaleString('en-US',{maximumFractionDigits:2});
+      $('#plan-scope').textContent=error?'':seats>5 ? fmt(seats-5)+' seats beyond the initial five. Discuss terms with FYNX.' : 'Fits the initial five seats. API volume requires separate activation.';
+      plan=error?null:{workflow:presets[mode][0],seats,itemsPerRun:items,requestsPerItem:calls,runsPerDay:runs,activeDaysPerMonth:days,secondsPerRun:seconds,monthlyRequests:total,requestsPerRun:perRun,averageRequestsPerSecond:rate,requestedOperation:route,datasets:datasets.map(d=>({name:d.name,status:d.status}))};
+    }
+    function choose(key) {
+      mode = key;
+      const [, description, example, values]=presets[key];
+      $('#capacity-description').textContent=description;
+      const target = exampleRoute || example;
+      $('#plan-example').hidden = !target;
+      if (target) $('#plan-example').href='/api/?endpoint='+encodeURIComponent(target)+'#request-builder';
+      fields.forEach((input,i)=>{input.value=values[i];});
+      section.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===key)));
+      calculate();
+    }
+    for (const b of section.querySelectorAll('[data-mode]')) b.addEventListener('click',()=>choose(b.dataset.mode));
+    fields.forEach(input=>input.addEventListener('input',calculate));
+    save.addEventListener('click',()=>{
+      if (!plan) return;
+      const link=make('a',{download:'fynx-capacity.json',href:URL.createObjectURL(new Blob([JSON.stringify(plan,null,2)],{type:'application/json'}))});
+      link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000);
+    });
+    add.addEventListener('click',()=>{
+      if (!plan) return;
+      const message = $('#inq-message');
+      const text = [
+        plan.workflow+' capacity estimate for '+plan.seats+' seats',
+        fmt(plan.monthlyRequests)+' requests/month ('+$('#plan-formula').textContent+').',
+        fmt(plan.requestsPerRun)+' requests per run over '+plan.secondsPerRun+' seconds.',
+        route && 'Requested route /v1/'+route,
+        ...datasets.map(d=>d.name+' ('+d.status+')')
+      ].filter(Boolean).join('\n');
+      const existing=inserted ? message.value.replace(inserted,'').trim() : message.value.trim();
+      const next=[existing,text].filter(Boolean).join('\n\n');
+      if(next.length>message.maxLength){status.textContent='Shorten your inquiry before adding this estimate.';return;}
+      message.value=next; inserted=text;
+      for (const interest of document.querySelectorAll('[name=interests]')) {
+        if (interest.value==='api' || (datasets.length && interest.value==='data')) interest.checked=true;
+      }
+      status.textContent='Added to the draft. Review the inquiry before sending.';
+      location.hash='contact';$('#inq-name').focus({preventScroll:true});
+    });
+    choose(presets.custom?'custom':'research');
+    section.hidden=false;
+    if(location.hash==='#capacity') section.scrollIntoView?.({block:'start'});
+  }
+
+  function start() { setupPreview(); setupMenu(); setupSolutions(); setupWhiteLabel(); setupInquiry(); setupCapacity(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

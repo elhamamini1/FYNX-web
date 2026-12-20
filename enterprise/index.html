@@ -18,47 +18,48 @@
 <meta property="og:image" content="https://www.fynxfinanceworld.com/assets/social/fynx-company.png">
 <meta name="twitter:card" content="summary_large_image">
 <script src="/assets/js/site-theme-init.js?v=20261212-international-2"></script>
-<link rel="stylesheet" href="/enterprise/enterprise.css?v=20261220-enterprise-2">
+<link rel="stylesheet" href="/enterprise/enterprise.css?v=20261220-funds-1">
 <link rel="stylesheet" href="/assets/css/company-products.css?v=20261127-visuals-1">
 <script src="/assets/js/company-products-data.js?v=20261210-product-seo-1" defer></script>
 <script src="/assets/js/company-products.js?v=20261206-clean-urls-1" defer></script>
-<script src="/enterprise/enterprise.js?v=20261220-enterprise-2" defer></script>
+<script src="/assets/js/coverage-index.js?v=20261220-funds-1" defer></script>
+<script src="/enterprise/enterprise.js?v=20261220-funds-1" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://www.fynxfinanceworld.com/enterprise/#webpage","url":"https://www.fynxfinanceworld.com/enterprise/","name":"FYNX Enterprise","description":"Organization accounts, team permissions, custom API quotas, audit logs and white-label options for financial institutions and technology companies.","isPartOf":{"@id":"https://www.fynxfinanceworld.com/#website"},"publisher":{"@id":"https://www.fynxfinanceworld.com/#organization"}}</script>
-</head>
-<body class="ent" data-fynx-layout="standalone">
+<link rel="stylesheet" href="/assets/css/institutional.css?v=20261220-funds-1"></head>
+<body data-suite="enterprise" class="ent" data-fynx-layout="standalone">
 <a class="ent-skip" href="#main">Skip to content</a>
 <div id="fynx-products-launch" class="fp-launch"><a class="fp-trigger" data-company-products-open href="/products" aria-label="FYNX: Company &amp; Products"><span class="fp-trigger-full">FYNX Products</span><span class="fp-trigger-short">Products</span><span aria-hidden="true">⌄</span></a></div>
 
 <header class="ent-header" data-ent-header>
  <div class="ent-wrap">
-  <a class="ent-brand" href="/enterprise/" aria-label="FYNX Enterprise home"><svg viewBox="0 0 34 34" aria-hidden="true"><path fill="currentColor" d="M3 3h30l-4 7H3zm0 11h23l-4 7H3zm0 11h14l-4 7H3z"/></svg><b>FYNX</b><span>Enterprise</span></a>
+  <a class="ent-brand" href="/enterprise/" aria-label="FYNX Enterprise home"><b>FYNX</b><span>Enterprise</span></a>
   <button class="ent-menu" type="button" aria-expanded="false" aria-controls="ent-nav" data-ent-menu>Menu</button>
   <nav id="ent-nav" class="ent-nav" aria-label="Enterprise">
    <a href="#platform">Platform</a>
    <a href="#solutions">Solutions</a>
    <a href="#governance">Security</a>
-   <a href="https://data.fynxfinanceworld.com/">Data ↗</a>
+   <a href="#capacity">API planning</a>
    <a href="/enterprise/console">Sign in</a>
    <a class="ent-nav-cta" href="#contact">Talk to FYNX</a>
   </nav>
  </div>
-</header>
+</header><nav class="fynx-family" aria-label="FYNX platforms"><div><a href="/">Finance World</a><a href="https://data.fynxfinanceworld.com/">Data</a><a href="/api/">API</a><a href="/enterprise/" aria-current="location">Enterprise</a><a href="/terminal">Terminal</a><a href="/products">Products</a></div></nav>
 
 <main id="main">
-<section class="ent-hero on-black" aria-labelledby="ent-title">
+<section class="ent-hero" aria-labelledby="ent-title">
  <div class="ent-wrap ent-hero-grid">
   <div class="ent-hero-copy">
-   <p class="ent-eyebrow">FYNX Enterprise</p>
-   <h1 id="ent-title">Your team. <br><em>One workspace.</em></h1>
-   <p class="ent-lead">Bring analysts, developers and administrators into one organization. Set permissions, review API usage and track changes from a single console.</p>
+   <p class="ent-eyebrow">FYNX Enterprise &nbsp; / &nbsp; Institutional access</p>
+   <h1 id="ent-title">One workspace for <br>your investment team.</h1>
+   <p class="ent-lead">Give portfolio managers, researchers and engineers access by role. Review API usage and trace changes to your organization in one console.</p>
    <div class="ent-actions">
     <a class="ent-btn" href="/enterprise/console">Open console <span aria-hidden="true">→</span></a>
-    <a class="ent-btn ghost" href="#contact">Talk to FYNX</a>
+    <a class="ent-btn ghost" href="#capacity">Plan API capacity ↓</a>
    </div>
    <p class="ent-access-note">Use your existing FYNX account or <a href="/auth/signup?returnTo=%2Fenterprise%2Fconsole">create an account</a>.</p>
   </div>
   <figure class="ent-preview" aria-label="Interactive illustration of an organization with sample values">
-   <div class="ent-preview-top"><span><i aria-hidden="true">F</i> Organization console</span><span>Preview</span></div>
+   <div class="ent-preview-top"><span>Organization console</span><span>Sample workspace</span></div>
    <div class="preview-tabs" role="group" aria-label="Explore a sample organization">
     <button type="button" aria-controls="overview-demo" aria-pressed="true">Overview</button>
     <button type="button" aria-controls="people-demo" aria-pressed="false">Members</button>
@@ -85,7 +86,7 @@
     <div class="sample-line"><span>Analyst role assigned</span><b>13:15</b></div>
     <div class="sample-line"><span>Invitation accepted</span><b>12:03</b></div>
    </div>
-   <figcaption class="ent-preview-note">Interactive preview with sample values</figcaption>
+   <figcaption class="ent-preview-note">Interactive preview with sample values · No live account data</figcaption>
   </figure>
  </div>
 </section>
@@ -98,20 +99,69 @@
  </div>
 </section>
 
+<section id="capacity" class="ent-section" aria-labelledby="capacity-title" hidden>
+ <div class="ent-wrap">
+  <div class="ent-head">
+   <div><p class="ent-eyebrow">Investment operations</p><h2 id="capacity-title">Plan API capacity.</h2></div>
+   <p>Estimate request volume for one workflow. Adjust the example to your team’s schedule, then download the assumptions or add them to an inquiry.</p>
+  </div>
+  <div class="capacity-layout">
+   <div>
+    <div class="capacity-modes" role="group" aria-label="Example workloads">
+     <button type="button" data-mode="research" aria-pressed="true">Equity research</button>
+     <button type="button" data-mode="risk" aria-pressed="false">Portfolio risk</button>
+     <button type="button" data-mode="options" aria-pressed="false">Options desk</button>
+    </div>
+    <p id="capacity-description"></p>
+    <div id="coverage-notes" hidden></div>
+    <div class="capacity-inputs">
+     <label>Team seats, including owner<input id="plan-seats" type="number" required min="1" max="100000" step="1" inputmode="numeric"></label>
+     <label>Items per run<input id="plan-items" type="number" required min="1" max="1000000" step="1" inputmode="numeric"></label>
+     <label>Requests per item<input id="plan-calls" type="number" required min="1" max="1000" step="1" inputmode="numeric"></label>
+     <label>Runs per day<input id="plan-runs" type="number" required min="1" max="86400" step="1" inputmode="numeric"></label>
+     <label>Active days per month<input id="plan-days" type="number" required min="1" max="31" step="1" inputmode="numeric"></label>
+     <label>Seconds per run<input id="plan-seconds" type="number" required min="1" max="86400" step="1" inputmode="numeric"></label>
+    </div>
+   </div>
+   <aside class="capacity-result" aria-label="Capacity estimate">
+    <div aria-live="polite" aria-atomic="true">
+     <div class="metric-title">Estimated requests per month</div>
+     <strong id="plan-total"></strong>
+     <p id="plan-formula"></p>
+     <div class="sample-line"><span>Requests per run</span><b id="plan-volume"></b></div>
+     <div class="sample-line"><span>Average requests/sec during a run</span><b id="plan-rate"></b></div>
+     <p id="plan-scope"></p>
+    </div>
+    <div class="ent-actions">
+     <button class="ent-btn small" type="button" id="plan-add">Add to inquiry →</button>
+     <button class="ent-btn small ghost" type="button" id="plan-save">Download plan</button>
+    </div>
+    <p id="plan-note" role="status"></p>
+   </aside>
+  </div>
+  <div class="capacity-links">
+   <a href="https://data.fynxfinanceworld.com/catalog" id="plan-compare">Compare datasets ↗</a>
+   <a href="/api/#request-builder" id="plan-example">Inspect API example →</a>
+   <a href="/api/pricing">Review API plans →</a>
+   <a href="#governance">Check role permissions ↓</a>
+  </div>
+ </div>
+</section>
+
 <section id="platform" class="ent-section" aria-labelledby="platform-title">
  <div class="ent-wrap">
   <div class="ent-head">
-   <div><p class="ent-eyebrow">01 / The platform</p><h2 id="platform-title">One place to manage access.</h2></div>
-   <p>Give each person a separate sign-in. The console checks their role before every action.</p>
+   <div><p class="ent-eyebrow">01 / The platform</p><h2 id="platform-title">Institutional access controls.</h2></div>
+   <p>Owners assign roles. Analysts review usage. Developers test requests with their own keys.</p>
   </div>
   <div class="ent-grid">
-   <article class="ent-cell"><span class="ent-num">01</span><h3>Organization accounts</h3><p>One account for your firm. Add your name, website and billing contact. You can let in only people with your company email.</p><span class="ent-tag">In the console</span></article>
+   <article class="ent-cell"><span class="ent-num">01</span><h3>Organization accounts</h3><p>One organization with individual logins. Add your name, website and billing contact. You can let in only people with your company email.</p><span class="ent-tag">In the console</span></article>
    <article class="ent-cell"><span class="ent-num">02</span><h3>Team permissions</h3><p>Six roles: Owner, Administrator, Billing manager, Developer, Analyst and Viewer. Nobody can give someone a role higher than their own.</p><span class="ent-tag">In the console</span></article>
    <article class="ent-cell"><span class="ent-num">03</span><h3>Administrative controls</h3><p>Invite people, change roles, remove members, hand over ownership and close the organization. Invitations end after seven days.</p><span class="ent-tag">In the console</span></article>
    <article class="ent-cell"><span class="ent-num">04</span><h3>Custom API quotas</h3><p>Plan monthly allowances by member. Individual API limits still apply until FYNX confirms activation for your team.</p><span class="ent-tag outline">By agreement</span></article>
    <article class="ent-cell"><span class="ent-num">05</span><h3>Audit logs</h3><p>See who sent an invitation, changed a role or updated settings, and when. Each entry has a 400-day expiry date.</p><span class="ent-tag">In the console</span></article>
    <article class="ent-cell"><span class="ent-num">06</span><h3>Enterprise dashboards</h3><p>See seats, allocations and each member's live API calls this month, taken from the FYNX API's own request counters.</p><span class="ent-tag">In the console</span></article>
-   <article class="ent-cell"><span class="ent-num">07</span><h3>White-label solutions</h3><p>Set your brand name, colors, logo, support email and custom domain. It goes live when your agreement includes white label.</p><span class="ent-tag outline">By agreement</span></article>
+   <article class="ent-cell"><span class="ent-num">07</span><h3>White-label solutions</h3><p>Set your brand name, colors, logo, support email and custom domain. Publishing requires a separate agreement and confirmed setup.</p><span class="ent-tag outline">By agreement</span></article>
    <article class="ent-cell"><span class="ent-num">08</span><h3>Direct contact</h3><p>Talk to the FYNX team about scope, data rights, integration and support, before anything is activated or billed.</p><span class="ent-tag">Available now</span></article>
   </div>
  </div>
@@ -183,7 +233,7 @@
  <div class="ent-wrap">
   <div class="ent-head">
    <div><p class="ent-eyebrow">05 / White label</p><h2 id="wl-title">Preview your brand.</h2></div>
-   <p>Try your brand below. Administrators save the real settings in the console. They go live once your agreement includes white label.</p>
+   <p>Try your brand below. Administrators save the real settings in the console. Publishing requires a separate agreement and confirmed setup.</p>
   </div>
   <div class="ent-wl">
    <form class="ent-wl-form" data-ent-wl onsubmit="return false" aria-label="White-label preview settings">
@@ -227,7 +277,7 @@
   <aside>
    <p class="ent-eyebrow">07 / Contact</p>
    <h2 id="contact-title">Talk to FYNX.</h2>
-   <p class="ent-lead">Tell us about your organization and what you need. Your message goes to the FYNX team by email, and we reply to the work email you give us.</p>
+   <p class="ent-lead">Tell us about your organization and what you need. We review your inquiry and reply to the work email you give us.</p>
    <dl>
     <dt>What happens next</dt><dd>We read every message ourselves and reply by email. We don't add you to a mailing list.</dd>
     <dt>Please don't send</dt><dd>Passwords, API keys, client data or account statements.</dd>
@@ -277,7 +327,7 @@
 <footer class="ent-footer">
  <div class="ent-wrap">
   <div class="ent-footer-grid">
-   <div><a class="ent-brand" href="/enterprise/" style="color:#fff"><svg viewBox="0 0 34 34" aria-hidden="true"><path fill="currentColor" d="M3 3h30l-4 7H3zm0 11h23l-4 7H3zm0 11h14l-4 7H3z"/></svg><b>FYNX</b><span>Enterprise</span></a><p>Financial intelligence infrastructure for organizations. Information and tools, not investment advice.</p></div>
+   <div><a class="ent-brand" href="/enterprise/" style="color:#fff"><b>FYNX</b><span>Enterprise</span></a><p>Financial intelligence infrastructure for organizations. Information and tools, not investment advice.</p></div>
    <div><h2>Enterprise</h2><a href="#platform">Platform</a><a href="#solutions">Solutions</a><a href="#governance">Security</a><a href="#white-label">White label</a><a href="/enterprise/console">Organization console</a></div>
    <div><h2>Developers</h2><a href="https://data.fynxfinanceworld.com/">FYNX Data</a><a href="/api/">FYNX API</a><a href="/api/docs">Documentation</a><a href="/api/pricing">API pricing</a><a href="/api/status">Status</a><a href="/api/data-security">Data &amp; security</a></div>
    <div><h2>FYNX</h2><a href="/">Finance World</a><a href="/products">All products</a><a href="/terminal">FYNX Terminal</a><a href="/about">About</a><a href="/data-sources">Data sources</a><a href="/contact">Contact</a></div>

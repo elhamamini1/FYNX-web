@@ -113,7 +113,8 @@ for(const doc of [guide,...['finance','options','journal','strategy-lab','pre-tr
  assert(examples.length);
  for(const link of examples){
   const url=new URL(link.href,'https://www.fynxfinanceworld.com');
-  assert.equal(url.hash,'#playground');
+  assert.ok(['/api/', '/api/workspace'].includes(url.pathname));
+  assert.equal(url.hash,url.pathname==='/api/' ? '#request-builder' : '#playground');
   assert(spec.paths['/v1/'+url.searchParams.get('endpoint')]?.post);
  }
 }

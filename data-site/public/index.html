@@ -11,25 +11,30 @@
 <meta property="og:url" content="https://data.fynxfinanceworld.com/">
 <meta name="theme-color" content="#f8faff">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/site.css?v=20261220">
-<script src="/assets/site.js?v=20261220-2" defer></script>
+<link rel="stylesheet" href="/assets/site.css?v=20261220-funds-1">
+<link rel="stylesheet" href="/assets/institutional.css?v=20261220-funds-1">
+<script src="/assets/site.js?v=20261220-funds-1" defer></script>
 </head>
-<body data-page="overview">
+<body data-suite="data" data-page="overview">
 <!-- header:start -->
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
-  <a class="brand" href="/" aria-label="FYNX Data home"><svg viewBox="0 0 34 34" aria-hidden="true"><path fill="currentColor" d="M3 3h30l-4 7H3zm0 11h23l-4 7H3zm0 11h14l-4 7H3z"/></svg>FYNX<span>Data</span></a>
+  <a class="brand" href="/" aria-label="FYNX Data home">FYNX<span>Data</span></a>
   <nav class="nav" aria-label="FYNX Data"><a href="/" aria-current="page">Overview</a><a href="/catalog">Catalog</a><a href="/sources">Sources</a><a href="/status">Status</a><a href="/docs">Docs</a></nav>
   <a class="btn primary" href="https://www.fynxfinanceworld.com/api/access">API access <span aria-hidden="true">↗</span></a>
-</div></header>
+</div></header><nav class="fynx-family" aria-label="FYNX platforms"><div><a href="https://www.fynxfinanceworld.com/">Finance World</a><a href="/" aria-current="location">Data</a><a href="https://www.fynxfinanceworld.com/api/">API</a><a href="https://www.fynxfinanceworld.com/enterprise/">Enterprise</a><a href="https://www.fynxfinanceworld.com/terminal">Terminal</a><a href="https://www.fynxfinanceworld.com/products">Products</a></div></nav>
 <!-- header:end -->
 <main id="main">
   <div class="mast">
     <div class="wrap hero">
       <div class="intro">
-        <p class="eyebrow">Financial data catalog</p>
-        <h1>Financial data,<br><em>traced to its source.</em></h1>
-        <p class="lead">Explore market data, company filings and economic indicators. See who publishes each dataset, how often it updates and how you can use it.</p>
+        <p class="eyebrow">FYNX Data &nbsp; / &nbsp; Research infrastructure</p>
+        <h1>Financial data, <br>traced to its source.</h1>
+        <p class="lead">Compare coverage, publication schedules and usage rights before a dataset enters your investment process.</p>
+        <form action="/catalog" class="lookup" role="search"><label for="lookup">Find a dataset, source or API</label>
+          <div><input id="lookup" type="search" name="q" placeholder="SEC filings, ECB, options…" list="suggestions" maxlength="120"><button class="btn primary">Search</button></div>
+          <datalist id="suggestions"></datalist>
+        </form>
         <div class="actions"><a class="btn primary" href="/catalog">Browse datasets <span aria-hidden="true">→</span></a><a class="btn" href="/docs">Read the docs</a></div>
       </div>
       <div class="atlas" aria-label="Explore featured datasets" role="group">
@@ -42,15 +47,15 @@
   </div>
   <div class="totals"><div class="wrap grid g4" id="stats" aria-live="polite"><p>Loading catalog…</p></div></div>
   <section class="wrap directory" aria-labelledby="now">
-    <div class="section-head"><div><p class="eyebrow">Developer access</p><h2 id="now">Explore the API catalog</h2></div>
-      <a class="plainlink" href="/catalog?status=available">View all API datasets →</a>
+    <div class="section-head"><div><p class="eyebrow">Integration paths</p><h2 id="now">From dataset to API request</h2></div>
+      <a class="plainlink" href="/catalog?status=available">View all documented datasets →</a>
     </div>
     <div class="list" id="available"></div>
     <p class="stats-note">Source terms reviewed <span id="verified">—</span>. <a href="/sources">See licensing notes</a></p>
   </section>
   <section class="wrap next" aria-label="More ways to use FYNX Data">
     <a href="/status"><small>01 / Operations</small><h2>Check feed status ↗</h2><p>See the last update and expected cadence for each monitored feed.</p></a>
-    <a href="https://www.fynxfinanceworld.com/enterprise/"><small>02 / For teams</small><h2>FYNX Enterprise ↗</h2><p>Manage team access or ask about data licensing and API allowances.</p></a>
+    <a href="https://www.fynxfinanceworld.com/enterprise/"><small>02 / For teams</small><h2>FYNX Enterprise ↗</h2><p>Plan API capacity for a fund, compare roles and discuss data licensing.</p></a>
   </section>
 </main>
 <!-- footer:start -->
