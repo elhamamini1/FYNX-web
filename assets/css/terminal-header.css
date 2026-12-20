@@ -838,6 +838,12 @@ html.phone-boot body[data-fynx-terminal] :is(.top-bar,#header,.nav-logo,.pro-nav
   min-height:56px!important;max-height:56px!important;overflow:hidden!important
 }
 html.phone-boot body[data-fynx-terminal] :is(.nav-menu,.terminal-navigation) {height:45px!important;min-height:45px!important}
+/* Hide the original desktop masthead's content (logo, Resources, Sign in, link row)
+   until the iPhone header is mounted, so it never flashes before the final header.
+   The bars keep their size and background, and phone-boot is cleared on success,
+   failure, or after the 2.5s fallback in site-theme-init.js. */
+html.phone-boot body[data-fynx-terminal] :is(#header,.nav-logo,.pro-nav,.discovery-header,.terminal-navigation) > * {visibility:hidden!important}
+html.phone-boot body[data-fynx-terminal] .terminal-navigation {visibility:hidden!important}
 html.phone-boot body[data-fynx-terminal].terminal-masthead-ready .dashboard-container .content-area {grid-row:3}
 html.phone-boot body[data-fynx-terminal].terminal-masthead-ready .terminal-ticker-host {display:none}
 html body[data-fynx-terminal] .terminal-utility {min-height:28px}
