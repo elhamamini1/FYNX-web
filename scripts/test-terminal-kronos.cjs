@@ -148,5 +148,17 @@ else {
   ok(K.pastPairedMeans([exact]).model === 0 && K.pastPairedMeans([exact]).flat === 0, 'actual zero remains zero');
   ok(K.pastPairedMeans([worse, closer]).model === K.pastPairedMeans([closer, worse]).model, 'simple reordered pairs retain the same mean');
 }
+const monthsFixture={day:['2026-01-31','2026-02-01','2026-02-28','2026-13-01',null],
+  t:[Date.parse('2026-01-31T23:59:00Z')/1000,Date.parse('2026-02-01T00:00:00Z')/1000]};
+ok(same(K.pastForecastMonths(monthsFixture,'1d',[0,1,2,3,4].map(e=>({e}))),['2026-02','2026-01']),
+  'forecast months omit invalid entries and sort newest first without duplicates');
+ok(K.pastForecastMonth(monthsFixture,'1h',0)==='2026-01'&&K.pastForecastMonth(monthsFixture,'1h',1)==='2026-02',
+  'hourly forecasts use the UTC boundary');
+ok(K.pastForecastMonth(monthsFixture,'1h',2)===''&&K.pastForecastMonth(monthsFixture,'1d',3)===''&&
+   K.pastForecastMonths(monthsFixture,'missing',[{e:0}]).length===0,'unknown timestamps never acquire a month');
+const monthlyRows=[{...lo,e:0},{...lo,e:1},{...hi,e:2}].filter(x=>
+  K.pastCheckMatches(x,'flat','below','above')&&K.pastForecastMonth(monthsFixture,'1d',x.e)==='2026-02');
+ok(monthlyRows.length===1&&monthlyRows[0].e===1&&csvRows(monthsFixture,co,monthlyRows)[1][4]==='2026-02-01',
+  'month intersects the existing filters and CSV uses the filtered forecast date');
 console.log(fail ? `${fail} Kronos page check(s) failed` : 'Kronos Terminal page checks passed');
 process.exit(fail ? 1 : 0);
