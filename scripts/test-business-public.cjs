@@ -43,7 +43,7 @@ const root=path.resolve(__dirname,'..'),tick=()=>new Promise(r=>setImmediate(r))
  }
  for(const outcome of ['accepted','denied','network']){
   const html='<div id="formView"><form id="waitlistForm"><input name="fullName" value="Example Trader"><input name="email" value="test@example.invalid"><input name="consent" type="checkbox" checked><button id="submitBtn">Join</button><div id="message"></div></form></div><div id="successView" hidden></div>';
-  const dom=new JSDOM(html,{url:'https://ea-la.github.io/fynx-finance-world/waitlist.html',runScripts:'outside-only'});dom.window.AbortController=AbortController;let sent;
+  const dom=new JSDOM(html,{url:'https://elhamamini1.github.io/fynx-finance-world/waitlist.html',runScripts:'outside-only'});dom.window.AbortController=AbortController;let sent;
   dom.window.fetch=async(_,options)=>{sent=JSON.parse(options.body);if(outcome==='network')throw Error('Connection failed');return {ok:outcome==='accepted',json:async()=>outcome==='accepted'?{accepted:true}:{error:'Please wait before trying again.'}};};
   dom.window.eval(fs.readFileSync(path.join(root,'assets/js/public-waitlist.js'),'utf8'));dom.window.document.querySelector('form').dispatchEvent(new dom.window.Event('submit',{cancelable:true}));await tick();
   assert.equal(sent.email,'test@example.invalid');assert.equal(sent.consent,true);
