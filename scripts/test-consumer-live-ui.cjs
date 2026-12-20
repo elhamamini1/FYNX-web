@@ -3317,3 +3317,36 @@ test('a tie across the five-save boundary does not invent missed-check history',
  assert.equal(h.document.querySelector('[data-saved-review-missed-dates]'),null);
  h.close();
 });
+
+test('paid result disclosure targets stay large without changing ordinary summaries',async()=>{
+ const {run}=require('../backend/consumer-core.cjs');
+ const css=fs.readFileSync('assets/css/pro-workspace.css','utf8');
+ for(const [tool,tier,selector,label] of [
+  ['scenarios','starter','.scenario-delta','Compare with the 1× scenario'],
+  ['risk','starter','.risk-increment-preview','Preview a position-unit increment'],
+  ['portfolio','plus','.portfolio-loss-target','Find the shock for a loss amount'],
+ ]){
+  const h=await load({user:true,tier,query:'?tool='+tool,handler:req=>{
+   if(req.action!=='run')return;
+   const input=tool==='portfolio'?{balance:10000,shock:-5,positions:[{symbol:'FIXTURE',value:6000}]}:req.input;
+   return {result:run(tool,input)};
+  }});
+  try{
+   const doc=h.document,style=doc.createElement('style');style.textContent=css;doc.head.append(style);
+   doc.getElementById('toolForm').onsubmit({preventDefault(){}});
+   await new Promise(r=>setImmediate(r));
+   const details=doc.querySelector('#workbench #result '+selector);
+   assert.ok(details,tool+' result contains the disclosure');
+   const summary=details.querySelector('summary');
+   assert.equal(summary.textContent,label);
+   assert.equal(doc.defaultView.getComputedStyle(summary).minHeight,'44px');
+   assert.equal(details.open,false);
+   summary.click();
+   assert.equal(details.open,true);
+   const outside=doc.createElement('details'),ordinary=doc.createElement('summary');
+   outside.className=selector.slice(1);outside.append(ordinary);doc.body.append(outside);
+   assert.notEqual(doc.defaultView.getComputedStyle(ordinary).minHeight,'44px');
+   assert.equal(h.calls.filter(req=>req.action==='run').length,1);
+  }finally{h.close();}
+ }
+});
