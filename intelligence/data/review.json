@@ -1,6 +1,30 @@
 {
- "generatedAt": "2026-12-19T23:08:36.669Z",
+ "generatedAt": "2026-12-20T05:13:54.669Z",
  "items": [
+  {
+   "reason": "sensitive subject",
+   "title": "US Intensifies AI Chip Export Controls as China Smuggling Allegations Raise National Security Concerns",
+   "sources": [
+    "BBN Times"
+   ],
+   "at": "2026-12-20T05:13:54.669Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "title": "Exclusive | Ex-crypto CEO accused of stealing $5M fires back, claims successor funneled $3M through his own firm",
+   "sources": [
+    "New York Post"
+   ],
+   "at": "2026-12-20T05:13:54.669Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "title": "India’s Bilaspur Police Arrest 2 in Goa Over Suspected ₹100 Crore YOEX Crypto Fraud",
+   "sources": [
+    "The Crypto Times"
+   ],
+   "at": "2026-12-20T05:13:54.669Z"
+  },
   {
    "reason": "sensitive subject",
    "title": "Exclusive | Ex-crypto CEO accused of stealing $5M fires back, claims successor funneled $3M through his own firm",
@@ -96,22 +120,6 @@
     "CNBC"
    ],
    "at": "2026-12-17T16:39:54.656Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "New York AG Investigates Nvidia Over CEO's Alleged Affairs, China Chip-Smuggling Links -",
-   "sources": [
-    "TVC News"
-   ],
-   "at": "2026-12-17T01:26:55.627Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "Gujarat Police Uncover Bitcoin, USDT Trail in India Betting App Racket; Ex-Bank Employee Among 4 Arrested",
-   "sources": [
-    "The Crypto Times"
-   ],
-   "at": "2026-12-17T01:26:55.627Z"
   }
  ]
 }
