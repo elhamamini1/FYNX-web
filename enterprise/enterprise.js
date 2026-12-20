@@ -154,13 +154,16 @@
     }
     form.addEventListener('submit', async e => {
       e.preventDefault();
+      if (submit.disabled) return;
       const d = collect(), problems = validate(d);
       if (problems.length) { show(problems.join(' '), { error: true }); return; }
       submit.disabled = true; submit.textContent = 'Sending…';
       try {
         const res = await fetch(INQUIRY_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d), signal: AbortSignal.timeout(20000) });
         const out = await res.json().catch(() => ({}));
-        if (res.ok && out.received) {
+        if (res.ok && out.received && out.delayed) {
+          show(`We saved your inquiry (reference ${out.reference}), but email delivery is delayed. Keep this reference if you contact us directly.`, {link: {href: mailto(d), text: 'Open an email draft'}});
+        } else if (res.ok && out.received) {
           form.reset(); form.querySelectorAll('[aria-invalid]').forEach(el => el.removeAttribute('aria-invalid'));
           show(`Thank you. Your inquiry was sent to the FYNX team (reference ${out.reference}). We will reply to the work email you entered.`);
         } else if (res.status === 422 || res.status === 429) {
@@ -168,11 +171,21 @@
         } else throw new Error('HTTP ' + res.status);
       } catch {
         // Service unreachable (offline, blocked or not yet deployed): never lose the message.
-        show('We could not send the form right now. Your message is ready in an email instead:', { error: true, link: { href: mailto(d), text: `Open email to ${FALLBACK_EMAIL}` } });
+        show('Delivery could not be confirmed. You can open a draft in your email app and send it yourself.', { error: true, link: { href: mailto(d), text: `Open email to ${FALLBACK_EMAIL}` } });
       } finally { submit.disabled = false; submit.textContent = 'Send inquiry'; }
     });
+    submit.disabled = false;
   }
 
-  function start() { setupMenu(); setupSolutions(); setupWhiteLabel(); setupInquiry(); }
+  function setupPreview() {
+    const buttons = [...document.querySelectorAll('.preview-tabs button')];
+    for (const button of buttons) button.addEventListener('click', () => {
+      for (const tab of buttons) {
+        tab.setAttribute('aria-pressed', String(tab === button));
+        document.getElementById(tab.getAttribute('aria-controls')).hidden = tab !== button;
+      }
+    });
+  }
+  function start() { setupPreview(); setupMenu(); setupSolutions(); setupWhiteLabel(); setupInquiry(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

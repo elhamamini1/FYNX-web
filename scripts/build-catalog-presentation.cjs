@@ -13,6 +13,6 @@ function build(root=path.resolve(__dirname,'..')){
   else if(item.status)edits.push({start:d.startOffset,end:d.startOffset,text:`<span class="fp-status">${esc(item.status)}</span>`});
  }
  for(const e of edits.sort((a,b)=>b.start-a.start))html=html.slice(0,e.start)+e.text+html.slice(e.end);
- fs.writeFileSync(file,html);dom.window.close();console.log('Catalog descriptions and availability refreshed for 59 entries.');
+ fs.writeFileSync(file,html);dom.window.close();console.log(`Catalog descriptions and availability refreshed for ${groups.flatMap(group=>group.items).length} entries.`);
 }
 module.exports={build};if(require.main===module)build();

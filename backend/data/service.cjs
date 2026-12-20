@@ -15,14 +15,16 @@ const catalog = require('./datasets.cjs');
 const feeds = require('./feeds.cjs');
 const { createFxService } = require('./fx.cjs');
 
-const ALLOWED_ORIGINS = new Set(['https://data.fynxfinanceworld.com', 'https://www.fynxfinanceworld.com', 'https://fynxfinanceworld.com']);
+const ALLOWED_ORIGINS = new Set(['https://data.fynxfinanceworld.com', 'https://fynx-data.web.app', 'https://www.fynxfinanceworld.com', 'https://fynxfinanceworld.com']);
 
 function headers(req, res, { cache = 'public, max-age=300' } = {}) {
   res.set('Cache-Control', cache);
   res.set('X-Content-Type-Options', 'nosniff');
   res.set('Referrer-Policy', 'no-referrer');
   const origin = req.get('Origin');
-  if (origin && ALLOWED_ORIGINS.has(origin)) { res.set('Access-Control-Allow-Origin', origin); res.set('Vary', 'Origin'); }
+  // A response to an originless client must never be reused as a browser response.
+  res.vary('Origin');
+  if (origin && ALLOWED_ORIGINS.has(origin)) res.set('Access-Control-Allow-Origin', origin);
 }
 
 // Small per-instance limiter for public endpoints. Abuse beyond it is capped by maxInstances.
@@ -93,4 +95,4 @@ exports.fynxDataFx = functions.runWith({ timeoutSeconds: 20, memory: '256MB', ma
   }
 });
 
-exports._test = { catalogBody, sourceSummary, statusBody, ipLimiter, RUNTIME_SERVICE_ACCOUNT };
+exports._test = { headers, catalogBody, sourceSummary, statusBody, ipLimiter, RUNTIME_SERVICE_ACCOUNT };

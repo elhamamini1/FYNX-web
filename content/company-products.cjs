@@ -3,6 +3,10 @@
 'use strict';
 const item = (name, href, description, status) => ({name, href, description, ...(status ? {status} : {})});
 module.exports = [
+  {id:'data-enterprise',title:'Data & enterprise',items:[
+    item('FYNX Data','https://data.fynxfinanceworld.com/','Browse financial datasets, check feed status and review sources and licensing.','Public catalog'),
+    item('FYNX Enterprise','/enterprise/','Open your organization console, manage team permissions and request custom API access.','Sign in with FYNX'),
+  ]},
   {id:'company',title:'The company',items:[
     item('About FYNX','/about.html','Our story, purpose and the ecosystem we are building.'),
     item('Meet the founder','/founder.html','The person and thinking behind FYNX.'),
@@ -18,7 +22,6 @@ module.exports = [
     item('FYNX Finance World Wallet','/wallet/','Follow wallet development and join the public waitlist.','Waitlist'),
     item('Fynx Money','https://ea-la.github.io/fynx-finance-world/','Follow money-management development for traders. Real bank connections are not available.','Early-access waitlist'),
     item('FYNX Pro','/pro.html','Explore advanced tools, membership features and plans.'),
-    item('FYNX Data','https://fynx-data.web.app/','Browse financial datasets, check feed status and review sources and licensing.','New'),
     item('My accounts','/profile/accounts/','Trading account analytics and statement imports. Connections await the account service.','Connections pending'),
   ]},
   {id:'research',title:'Markets & research',items:[
@@ -59,7 +62,6 @@ module.exports = [
   ]},
   {id:'business',title:'Developers & business',items:[
     item('FYNX API','/api/','Explore five core API families with test access and additional families documented in preview.','Test access & previews'),
-    item('FYNX Enterprise','/enterprise/','Organization accounts, team permissions, custom API quotas, audit logs and white-label options for institutions.','Terms agreed before activation'),
     item('Risk API','/api/risk.html','Forex position sizing and risk calculations using caller-supplied contract metadata.','Developer beta'),
     item('Indicators & Screening API','/api/indicators.html','Technical indicators and screens calculated from the price series you supply.','Developer beta'),
     item('Market Hours & Holidays API','/api/markets.html','Supported exchange schedules, holiday coverage and indicative forex sessions.','Developer beta'),

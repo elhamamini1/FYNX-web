@@ -1,6 +1,6 @@
 # data.fynxfinanceworld.com: hosting and DNS
 
-The site is static (`data-site/public`) and is served by Firebase Hosting in project `fynx-c7a28`, site `fynx-data`. It shares no code path with the Vercel website.
+The site is static (`data-site/public`) and is served by Firebase Hosting in project `fynx-c7a28`, site `fynx-data`. On December 20, 2026, the existing Cloudflare records below were connected to Firebase Hosting. Both https://data.fynxfinanceworld.com/ and https://fynx-data.web.app/ serve the same release. This deployment runs independently of the main site.
 
 ## 1. Build and deploy
 
@@ -8,13 +8,12 @@ Preferred: Actions → **Deploy FYNX Data** (`target=hosting`). Manual alternati
 
 ```
 node scripts/build-data-site.cjs          # regenerates data/*.json from the registry
-firebase hosting:sites:create fynx-data --project fynx-c7a28
 cd data-site && firebase deploy --only hosting:fynx-data --project fynx-c7a28
 ```
 
 Preview URL after deploy: `https://fynx-data.web.app`.
 
-## 2. Connect the domain
+## 2. Restore the binding only if it is missing
 
 Firebase console → Hosting → `fynx-data` → **Add custom domain** → `data.fynxfinanceworld.com` → Quick setup.
 

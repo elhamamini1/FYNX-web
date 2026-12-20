@@ -14,7 +14,7 @@ const CHECK = process.argv.includes('--check');
 const PAGES = [['index.html', 'Overview'], ['catalog.html', 'Catalog'], ['sources.html', 'Sources'], ['status.html', 'Status'], ['docs.html', 'Docs']];
 const MAIN = 'https://www.fynxfinanceworld.com';
 
-const LOGO = '<svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="10" fill="currentColor"/><g transform="translate(7 4)" fill="none" stroke="var(--bg)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 32C3 18 11 3 17 3c9 0 8 15-1 24L7 34M14 5c-3 10 0 20 12 28"/></g></svg>';
+const LOGO = '<svg viewBox="0 0 34 34" aria-hidden="true"><path fill="currentColor" d="M3 3h30l-4 7H3zm0 11h23l-4 7H3zm0 11h14l-4 7H3z"/></svg>';
 
 function header(current) {
   const links = PAGES.map(([file, label]) => {
@@ -23,15 +23,15 @@ function header(current) {
   }).join('');
   return `<a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
-  <a class="brand" href="/" aria-label="FYNX Data home">${LOGO}FYNX <span>Data</span></a>
+  <a class="brand" href="/" aria-label="FYNX Data home">${LOGO}FYNX<span>Data</span></a>
   <nav class="nav" aria-label="FYNX Data">${links}</nav>
-  <a class="btn primary" href="${MAIN}/api/access">Get an API key</a>
+  <a class="btn primary" href="${MAIN}/api/access">API access <span aria-hidden="true">↗</span></a>
 </div></header>`;
 }
 
 const FOOTER = `<footer><div class="wrap">
-  <div>© FYNX. Data is provided for information only and is not investment advice.</div>
-  <nav aria-label="FYNX"><a href="${MAIN}/">FYNX Finance World</a><a href="${MAIN}/api/">Developer API</a><a href="${MAIN}/terminal">Terminal</a><a href="${MAIN}/data-sources">Data sources</a><a href="${MAIN}/terms">Terms</a><a href="${MAIN}/privacy">Privacy</a></nav>
+  <div>© FYNX Finance World · For informational use only.</div>
+  <nav aria-label="FYNX"><a href="${MAIN}/">FYNX Finance World</a><a href="${MAIN}/api/">Developer API</a><a href="${MAIN}/enterprise/">Enterprise</a><a href="${MAIN}/products">Products</a><a href="${MAIN}/data-sources">Data sources</a><a href="${MAIN}/terms">Terms</a><a href="${MAIN}/privacy">Privacy</a></nav>
 </div></footer>`;
 
 let stale = [];
