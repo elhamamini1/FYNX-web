@@ -72,6 +72,24 @@ for (const [kind, page, rows, expectedFigure] of cases) {
       assert.equal(search.value, 'USD');
       assert.equal(refresh.hasAttribute('aria-disabled'), false);
       assert.equal(cards.getAttribute('aria-busy'), 'false');
+
+      refresh.click();
+      assert.equal(requests.length, 4);
+      requests[3].resolve({ok:true,json:async()=>({rows:rows.map(row=>({...row,value:99})),fetchedAt:'unknown'})});
+      await flush();
+      assert.match(status.textContent,/^Refresh failed/);
+      assert.doesNotMatch(status.textContent,/Invalid Date/);
+      assert(cards.textContent.includes(expectedFigure));
+      assert(!cards.textContent.includes('99.00%'));
+      assert.equal(search.value,'USD');
+      assert.equal(refresh.hasAttribute('aria-disabled'),false);
+      assert.equal(cards.getAttribute('aria-busy'),'false');
+
+      refresh.click();
+      requests[4].resolve({ok:true,json:async()=>({rows:rows.map(row=>({...row,value:7})),fetchedAt:'2026-11-26T18:00:00Z'})});
+      await flush();
+      assert.match(status.textContent,/^Retrieved /);
+      assert(cards.textContent.includes('7.00%'));
     } finally {
       dom.window.close();
     }

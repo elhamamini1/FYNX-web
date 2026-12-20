@@ -178,7 +178,10 @@
   try{
    const response=await fetch(`https://us-central1-fynx-c7a28.cloudfunctions.net/webMacroData?kind=${kind}`,{signal:AbortSignal.timeout(55000)});
    if(!response.ok)throw new Error('Source unavailable');
-   const data=await response.json();if(!Array.isArray(data.rows)||!data.fetchedAt)throw new Error('Invalid response');dataset=data;refreshFailed=false;render();
+   const data=await response.json();
+   // Verify retrieval time before replacing a usable snapshot or formatting its label.
+   if(!Array.isArray(data?.rows)||typeof data.fetchedAt!=='string'||!Number.isFinite(Date.parse(data.fetchedAt)))throw new Error('Invalid response');
+   dataset=data;refreshFailed=false;render();
    if(kind==='rates')difference();else updateComparisonYears(true);
    status.textContent=`${data.cacheStatus==='stale'?'Refresh unavailable. Showing saved observations. ':''}Retrieved ${new Date(data.fetchedAt).toLocaleString()}. Observation dates are shown on each card.`;
    status.classList.toggle('macro-warning',data.cacheStatus==='stale');
