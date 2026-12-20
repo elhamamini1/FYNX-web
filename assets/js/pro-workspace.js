@@ -220,7 +220,6 @@ function renderPortfolioSymbolPreview(details,result,input,historical,symbols){
   // In the complementary preview, the selected position stays in the portfolio
   // but its price is unchanged. Sum signed exposures before applying the shock,
   // rather than subtracting rounded P/L from a possibly much larger total.
-  if(impacts.size<2)return;
   const modeledPL=excluded=>{
    let sum=0,correction=0;
    for(const row of result.rows){
@@ -1307,12 +1306,15 @@ function compareSavedPortfolioStress(items,labels,isCurrent){
  };
  const update=()=>{
   results.replaceChildren();
-  exportBlock.hidden=true;
+  if(!isCurrent()){removeSavedComparison(panel);return;}
   downloadStatus.textContent='';
-  if(!isCurrent()){panel.remove();return;}
+  const hideExport=()=>{
+   if(exportBlock.contains(document.activeElement))controls[1].focus({preventScroll:true});
+   exportBlock.hidden=true;
+  };
   const [first,second]=pair();
-  if(!first||!second||first===second){message.textContent='Choose two different saved stress tests.';return;}
-  if(first.shock!==second.shock){message.textContent='These price shocks differ. Choose two tests with the same signed shock.';return;}
+  if(!first||!second||first===second){hideExport();message.textContent='Choose two different saved stress tests.';return;}
+  if(first.shock!==second.shock){hideExport();message.textContent='These price shocks differ. Choose two tests with the same signed shock.';return;}
   exportBlock.hidden=false;
   const delta=signed(second.impact-first.impact,' percentage points');
   message.textContent='Same '+shockLabel(first.shock)+' price shock. Modeled equity impact: '+signed(first.impact,'%')+' vs '+signed(second.impact,'%')+' ('+delta+', second minus first).';
@@ -1356,16 +1358,42 @@ function compareSavedJournals(items,labels,isCurrent){
  });
  const message=node('p','Choose two different Journal snapshots.');
  message.setAttribute('role','status');message.setAttribute('aria-atomic','true');
- const list=node('ul');panel.append(message,list);
+ const list=node('ul'),download=node('button','Download Journal comparison (CSV)','secondary');
+ download.type='button';download.hidden=true;
+ const csvStatus=node('p');csvStatus.setAttribute('role','status');
+ download.setAttribute('aria-label','Download Journal comparison (CSV)');
+ panel.append(message,list,download,csvStatus);
+ const pair=()=>controls.map(control=>records.get(control.value));
+ download.onclick=()=>{
+  if(!download.isConnected||download.hidden||!panel.open||!isCurrent())return;
+  const [a,b]=pair();
+  if(!a||!b||a===b)return;
+  const rates=a.win!==null&&b.win!==null, money=a.unit&&a.unit===b.unit&&a.net!==null&&b.net!==null;
+  const rows=[['row','saved_at_utc','realized_trades','win_rate_pct','net_pl','currency','context']];
+  for(const [role,r] of [['First',a],['Second',b]])rows.push([role,new Date(r.date).toISOString(),r.trades,
+   rates?r.win:'',money?r.net:'',money?r.unit:'','Saved snapshot; not period performance']);
+  let url;
+  const link=node('a');
+  try{
+   url=URL.createObjectURL(new Blob([rows.map(row=>row.join(',')).join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}));
+   link.href=url;link.download='fynx-pro-journal-snapshots.csv';link.hidden=true;
+   document.body.append(link);link.click();
+   csvStatus.textContent='CSV download requested. Includes saved summary figures only.';
+  }catch{csvStatus.textContent='The comparison download could not start. Try again.';}
+  finally{link.remove();if(url)setTimeout(()=>URL.revokeObjectURL(url),5000);}
+ };
  const number=new Intl.NumberFormat('en-US',{maximumFractionDigits:2});
  const show=(value,suffix='')=>number.format(value)+suffix;
  const diff=(v,suffix='')=>!Number.isFinite(v)?'unavailable':
   ((v>0?'+':v<0?'−':'')+(v!==0&&Math.abs(v)<0.005?'<0.01':number.format(Math.abs(v)))+suffix);
  const update=()=>{
-  list.replaceChildren();
-  if(!isCurrent()){panel.remove();return;}
-  const [a,b]=controls.map(control=>records.get(control.value));
-  if(!a||!b||a===b){message.textContent='Choose two different Journal snapshots.';return;}
+  if(!isCurrent()){removeSavedComparison(panel);return;}
+  list.replaceChildren();csvStatus.textContent='';
+  const [a,b]=pair();
+  if(!a||!b||a===b){
+   if(document.activeElement===download)controls[1].focus({preventScroll:true});
+   download.hidden=true;message.textContent='Choose two different Journal snapshots.';return;}
+  download.hidden=false;
   message.textContent='Comparing two saved results. Changes are second minus first.';
   list.append(node('li','Trades with recorded realized P/L: '+show(a.trades)+' → '+show(b.trades)+' ('+diff(b.trades-a.trades)+')'));
   list.append(node('li',a.win!==null&&b.win!==null?'Win rate: '+show(a.win,'%')+' → '+show(b.win,'%')+' ('+diff(b.win-a.win,' percentage points')+')':
@@ -1377,8 +1405,7 @@ function compareSavedJournals(items,labels,isCurrent){
  for(const select of controls)select.addEventListener('change',update);
  return panel;
 }
-function clearSavedJournalComparison(){
- const panel=$('savedItems').querySelector('[data-saved-journal-compare]');
+function removeSavedComparison(panel){
  if(!panel)return;
  if(panel.contains(document.activeElement)){
   const heading=$('savedItems').closest('.saved')?.querySelector('h2');
@@ -1387,8 +1414,11 @@ function clearSavedJournalComparison(){
  panel.remove();
 }
 
+function clearSavedJournalComparison(){
+ removeSavedComparison($('savedItems').querySelector('[data-saved-journal-compare]'));
+}
 function clearSavedPortfolioComparison(){
- $('savedItems').querySelector('[data-saved-portfolio-stress-compare]')?.remove();
+ removeSavedComparison($('savedItems').querySelector('[data-saved-portfolio-stress-compare]'));
 }
 async function loadSaved(revision=membershipRevision){
  if(revision!==membershipRevision)return false;
@@ -1618,6 +1648,8 @@ try {
  await config.authPersistenceReady;authSDK.onAuthStateChanged(config.auth,async u=>{
   const epoch=++authEpoch,revision=++membershipRevision;releaseOperation(busy);user=u;state={tier:null,plans:{}};
   savedSymbolIndex=()=>null;
+  clearSavedPortfolioComparison();
+  clearSavedJournalComparison();
   cancelSavedDateTimer();saveAttempt=null;$('workspaceName').value='';$('savedSearch').value='';$('savedToolFilter').value='';$('savedAgeFilter').value='';$('savedSort').value='newest';$('savedSort').onchange=null;$('savedSearchControls').hidden=true;$('savedSearchCount').textContent='';$('savedItems').replaceChildren();selectTool(selected,undefined,{reset:true});
   try{
    if(!await refresh(revision)||!await loadSaved(revision))return;

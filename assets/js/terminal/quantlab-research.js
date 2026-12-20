@@ -197,6 +197,32 @@
   const VSCAN = [['SPY', 'S&P 500'], ['QQQ', 'Nasdaq 100'], ['IWM', 'Russell 2000'], ['TLT', '20Y Treasuries'], ['GLD', 'Gold'], ['CL=F', 'Crude oil'], ['EURUSD=X', 'EUR/USD'], ['USDJPY=X', 'USD/JPY'], ['BTC-USD', 'Bitcoin'], ['ETH-USD', 'Ether'], ['NVDA', 'Nvidia']];
   let vSym = (() => { const v = store.get('vclust-sym'); return v && SYM_RE.test(v) ? v : 'SPY'; })();
   const vCache = new Map();
+  function largeMoveTransitions(absReturns, threshold) {
+    let big = 0, bigBig = 0, other = 0, otherBig = 0;
+    if (finite(threshold) && threshold >= 0) {
+      for (let i = 1; i < absReturns.length; i++) {
+        const first = absReturns[i - 1], next = absReturns[i];
+        if (!finite(first) || !finite(next) || first < 0 || next < 0) continue;
+        if (first >= threshold) { big++; if (next >= threshold) bigBig++; }
+        else { other++; if (next >= threshold) otherBig++; }
+      }
+    }
+    return {big, bigBig, other, otherBig, total: big + other, totalBig: bigBig + otherBig};
+  }
+
+  function bigMoveEvidence(a) {
+    const {big, bigBig, other, otherBig, total, totalBig} = a.transitions;
+    if (!total) return null;
+    const summary = (label, count, n) => label + ': ' + (n ? `${count} of ${n} (${pct(count / n)})` : 'No observed pairs');
+    const list = el('ul');
+    list.append(
+      el('li', '', summary('After a large move', bigBig, big)),
+      el('li', '', summary('After a smaller move', otherBig, other)),
+      el('li', '', summary('All observed pairs', totalBig, total))
+    );
+    return card('HOW OFTEN DID A LARGE MOVE FOLLOW?', list, note(`A large day is an absolute daily log return at or above the sample’s 90th percentile (${pct(a.q90, 2)}). Ties count, so the overall share can differ from 10%. These are historical adjacent observations, not probabilities for the next session.`));
+  }
+
   function vAnalyze(s, sym) {
     const r = [...s.r], n = r.length, A = annOf(sym), L = Math.min(100, Math.floor(n / 5));
     const ar = r.map(Math.abs), r2 = r.map(v => v * v);
@@ -208,11 +234,12 @@
     const g = garch(r), vNow = Math.sqrt(g.h[n] * A) / 100, vLong = Math.sqrt(g.s2 * A) / 100, ratio = vNow / vLong;
     const halfLife = g.pers < 1 ? Math.log(0.5) / Math.log(g.pers) : Infinity;
     const fc = Array.from({length: 63}, (_, k) => Math.sqrt((g.s2 + g.pers ** k * (g.h[n] - g.s2)) * A) / 100);
-    const sorted = ar.slice().sort((a, b) => a - b), q90 = quantile(sorted, 0.9); let big = 0, bigBig = 0, small = 0, smallBig = 0;
-    for (let t = 0; t < n - 1; t++) { if (ar[t] >= q90) { big++; if (ar[t + 1] >= q90) bigBig++; } else { small++; if (ar[t + 1] >= q90) smallBig++; } }
+    const sorted = ar.slice().sort((a, b) => a - b), q90 = quantile(sorted, 0.9);
+    const transitions = largeMoveTransitions(ar, q90);
+    const {big, bigBig, other, otherBig} = transitions;
     const condVol = Array.from(g.h.slice(0, n), v => Math.sqrt(v) / 100); // conditional sd of each day's return, known the day before
     const state = ratio >= 1.3 ? ['HIGH-VOL CLUSTER', '#ff5a4f'] : ratio <= 0.8 ? ['CALM CLUSTER', '#3ecf8e'] : ['NORMAL', '#ffb000'];
-    return {sym, n, A, L, rho, rhoAbs, rhoSq, band, lbR, lbA, decay, decayC, sigLag, g, vNow, vLong, ratio, halfLife, fc, pBig: big ? bigBig / big : NaN, pSmall: small ? smallBig / small : NaN, condVol, r, dates: s.dates, state};
+    return {sym, n, A, L, rho, rhoAbs, rhoSq, band, lbR, lbA, decay, decayC, sigLag, g, vNow, vLong, ratio, halfLife, fc, pBig: big ? bigBig / big : NaN, pSmall: other ? otherBig / other : NaN, q90, transitions, condVol, r, dates: s.dates, state};
   }
   async function vLoad(sym, range = '10y') {
     const k = sym + range; if (vCache.has(k)) return vCache.get(k);
@@ -351,13 +378,15 @@
     out.append(hd);
     kpis(out, [['VOL NOW (GARCH)', pct(a.vNow), 'annualized, tomorrow', a.state[1]], ['LONG-RUN VOL', pct(a.vLong), `${a.dates[0].slice(0, 4)}–${a.dates.at(-1).slice(0, 4)}`],
       ['PERSISTENCE α+β', a.g.pers.toFixed(4), `α ${a.g.alpha.toFixed(3)} · β ${a.g.beta.toFixed(3)}`, a.g.pers > 0.97 ? '#ffb000' : null], ['SHOCK HALF-LIFE', a.halfLife < 999 ? Math.round(a.halfLife) + ' days' : '∞', 'time for half a vol shock to fade'],
-      ['P(BIG → BIG)', pct(a.pBig, 0), `vs ${pct(a.pSmall, 0)} after a normal day · base 10%`, a.pBig > 0.2 ? '#ff5a4f' : null], ['LJUNG–BOX |r|', a.lbA.q.toFixed(0), `p ${pFmt(a.lbA.p)} · returns p ${pFmt(a.lbR.p)}`, a.lbA.p < 0.01 ? '#ff5a4f' : '#3ecf8e']]);
+      ['P(BIG → BIG)', pct(a.pBig, 0), `vs ${pct(a.pSmall, 0)} after a smaller move`, a.pBig > 0.2 ? '#ff5a4f' : null], ['LJUNG–BOX |r|', a.lbA.q.toFixed(0), `p ${pFmt(a.lbA.p)} · returns p ${pFmt(a.lbR.p)}`, a.lbA.p < 0.01 ? '#ff5a4f' : '#3ecf8e']]);
     const verdict = el('div', 'fx-ql-verdict'), clustered = a.lbA.p < 0.01 && a.rhoAbs[1] > a.band;
     verdict.style.borderColor = clustered ? '#ff5a4f' : '#3ecf8e';
     verdict.textContent = clustered
-      ? `Volatility clustering detected. Daily returns themselves are ${a.lbR.p < 0.01 ? 'only weakly' : 'not'} predictable (lag-1 autocorrelation ${num(a.rho[1], 3)}), but their size is: the autocorrelation of |returns| is ${num(a.rhoAbs[1], 3)} at lag 1 and stays above the noise band for ${a.sigLag >= a.L ? `all ${a.L}` : a.sigLag} trading days, decaying like a power law (exponent ${num(a.decay, 2)}${a.decay < 1 ? ', slow enough to count as long memory' : ''}). After a top-10% day, the next day was also a top-10% day ${pct(a.pBig, 0)} of the time, against 10% by chance.`
+      ? `Volatility clustering detected. Daily returns themselves are ${a.lbR.p < 0.01 ? 'only weakly' : 'not'} predictable (lag-1 autocorrelation ${num(a.rho[1], 3)}), but their size is: the autocorrelation of |returns| is ${num(a.rhoAbs[1], 3)} at lag 1 and stays above the noise band for ${a.sigLag >= a.L ? `all ${a.L}` : a.sigLag} trading days, decaying like a power law (exponent ${num(a.decay, 2)}${a.decay < 1 ? ', slow enough to count as long memory' : ''}). The observed counts behind adjacent large moves are shown below.`
       : `No significant clustering in this sample: the autocorrelation of |returns| is ${num(a.rhoAbs[1], 3)} at lag 1 with Ljung–Box p = ${pFmt(a.lbA.p)}.`;
     out.append(verdict);
+    const moveEvidence = bigMoveEvidence(a);
+    if (moveEvidence) out.append(moveEvidence);
     const c1 = chartBox(260); out.append(card('DAILY RETURNS AND THE GARCH ±2σ ENVELOPE (LAST 3 YEARS)', c1, note('Grey bars are daily returns. The amber band is ±2 conditional standard deviations from the fitted GARCH(1,1): it widens after big moves and narrows in calm spells, which is what clustering looks like.')));
     out.append(fittedBandCard(a), fittedBandMissCard(a));
     const two = el('div', 'fx-qr-two'), c2 = chartBox(240), c3 = chartBox(240);
@@ -958,5 +987,5 @@
     T.PAGE_NAMES.push('VCLUST', 'GARCH', 'ISEAS', 'SEASONALITY', 'FACTOR', 'RMOM', 'MOMENTUM');
   }
   if (T.DESK_DEFS?.quant) Object.assign(T.DESK_DEFS.quant, {slots: ['oflow', 'panic', 'mcvar', 'vclust', 'iseas', 'factor', 'rmom'], grid: {cols: '1fr 1fr 1fr 1fr 1fr 1fr', areas: ['s1 s1 s1 s2 s2 s2', 's1 s1 s1 s2 s2 s2', 's3 s3 s4 s4 s5 s5', 's6 s6 s6 s7 s7 s7']}});
-  T.QuantResearch = {acf, garch, rmomPauseSummary, rmomPauseReturnText, rollingBetaSummary, weekdayHourRows, sortWeekdayHours, weekdayHourOutcomes, weekdayHourMoveRanges, weekdayHourCsv, fittedBandCoverage, fittedBandMisses, ols, ljungBox, chi2p, intradayReturns, loadBars, mean, sd, ui: {frame, label, lineChart, heatmap, heatColor, legendScale, card, chartBox, note, chips, symbolBox, pill, betaBar}};
+  T.QuantResearch = {acf, garch, rmomPauseSummary, rmomPauseReturnText, rollingBetaSummary, weekdayHourRows, sortWeekdayHours, weekdayHourOutcomes, weekdayHourMoveRanges, weekdayHourCsv, fittedBandCoverage, fittedBandMisses, largeMoveTransitions, ols, ljungBox, chi2p, intradayReturns, loadBars, mean, sd, ui: {frame, label, lineChart, heatmap, heatColor, legendScale, card, chartBox, note, chips, symbolBox, pill, betaBar}};
 });

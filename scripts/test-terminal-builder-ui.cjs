@@ -795,3 +795,51 @@ test('a project deletion in flight across A → B leaves the new account untouch
     assert.doesNotMatch(after.console, /Deleted "Alice Disposable"|Not deleted/);
   });
 });
+
+for (const width of [1365, 390, 320]) {
+  test('Builder version comparison detects late edits and labels a clipped preview at ' + width + 'px', {timeout: 60000}, async () => {
+    const server = await startServer();
+    const browser = await chromium.launch({headless:true, args:['--no-sandbox'], ...(process.env.FYNX_CHROMIUM_PATH ? {executablePath:process.env.FYNX_CHROMIUM_PATH} : {})});
+    try {
+      const page = await browser.newPage({viewport:{width,height:850}, hasTouch:width<500, isMobile:width<500});
+      page.setDefaultTimeout(8000);
+      await mockFirebase(page);
+      await page.goto(`http://127.0.0.1:${server.address().port}/builder-ui.html`, {waitUntil:'domcontentloaded'});
+      const code = await page.evaluate(() => {
+        const lines = Array.from({length:162}, (_,i)=>'// fixture '+(i+1));
+        lines[0] = 'function render(root, FYNX) {}';
+        lines[150] = '// current only';
+        const main = lines.join('\n');
+        const late = lines.map((v,i)=>i===150?'// saved only':v).join('\n');
+        const many = lines.map((_,i)=>'// old line '+i).join('\n');
+        const large = lines.map((v,i)=>i===1?'// '+ 'a'.repeat(15000):v).join('\n');
+        const time = Date.now();
+        const versions = [[4,main],[3,late],[2,many],[1,large]].map(([version,main])=>({version,main,savedAt:time}));
+        const data = {name:'Version comparison fixture',description:'Synthetic source',category:'research',visibility:'private',version:5,authorUid:'alice',main,updatedAt:time,versions};
+        window.__fxbDocs = [{path:'users/alice/builderProjects/pcomparison01',id:'pcomparison01',data}];
+        window.__fxbDeny=false;
+        window.__fxbOpen();
+        return main;
+      });
+      await page.locator('.fxb-proj-open').filter({hasText:'Version comparison fixture'}).press('Enter');
+      await page.getByRole('tab',{name:'Versions',exact:true}).press('Enter');
+      const view = page.locator('[data-fxb-compare]');
+      const compare = async number => {
+        await page.locator('.fxb-version-row').filter({has:page.getByText('v'+number,{exact:true})})
+          .getByRole('button',{name:'Compare',exact:true}).press('Enter');
+        return view.textContent();
+      };
+      assert.match(await compare(3), /- 151 \/\/ saved only\n\+ 151 \/\/ current only/);
+      assert.equal(await compare(4), 'No differences.');
+      assert.match(await compare(2), /Preview truncated\. 162 line positions differ in total\./);
+      const clipped = await compare(1);
+      assert.match(clipped, /Preview truncated\. 1 line position differs in total\./);
+      assert.ok(clipped.length < 10100);
+      assert.equal(await page.evaluate(() => document.querySelector('.CodeMirror').CodeMirror.getValue()),code);
+      assert.equal(await page.evaluate(() => window.__fxbDocs[0].data.version),5);
+    } finally {
+      await browser.close();
+      server.close();
+    }
+  });
+}

@@ -372,3 +372,52 @@ test('very small current prices keep point distances without displaying Infinity
     assert.equal(csv(), original);
   } finally { dom.window.close(); }
 });
+
+
+test('agreement-zone CSV follows current grouping and preserves the levels CSV', () => {
+  const dom = run({ high: '110', low: '100', close: '108', method: 'classic', price: '111' });
+  const doc = dom.window.document;
+  const read = () => {
+    const link = doc.querySelector('#pxAgree [download="fynx-pivot-agreement-zones.csv"]');
+    return link && decodeURIComponent(link.getAttribute('href').split(',')[1]).trim().split('\r\n');
+  };
+  const levels = doc.querySelector('#pxCompare .px-export').getAttribute('href');
+  const base = read();
+  assert.equal(base[0], 'previous_high,previous_low,previous_close,width_pct_of_candle,max_zone_width_price,zone_low,zone_high,method_count,contributing_levels');
+  assert.equal(base.length - 1, zones(dom).length);
+  for (const [i, row] of base.slice(1).entries()) {
+    const cells = row.split(',');
+    assert.deepEqual(cells.slice(0,5), ['110','100','108','5','0.5']);
+    assert.ok(Number(cells[6]) - Number(cells[5]) <= 0.5 + 1e-9);
+    assert.ok(Number(cells[7]) >= 3);
+    for (const label of cells[8].split(' | ')) assert.ok(zones(dom)[i].includes(label));
+  }
+  const width = doc.getElementById('pivotAgreement');
+  width.value = '10';
+  width.dispatchEvent(new dom.window.Event('change'));
+  const wide = read();
+  assert.ok(wide.length > 1);
+  assert.equal(wide.length - 1, zones(dom).length);
+  assert.ok(wide.slice(1).every(row => row.split(',')[3] === '10' && row.split(',')[4] === '1'));
+  assert.notDeepEqual(base, wide);
+  assert.equal(doc.querySelector('#pxCompare .px-export').getAttribute('href'), levels);
+  const price = doc.getElementById('price');
+  price.value = '101';
+  price.dispatchEvent(new dom.window.Event('input'));
+  assert.deepEqual(read(), wide);
+  doc.getElementById('high').dispatchEvent(new dom.window.Event('input'));
+  assert.equal(read(), null);
+  doc.getElementById('calculateBtn').click();
+  assert.ok(read());
+  doc.getElementById('clearBtn').click();
+  assert.equal(read(), null);
+});
+
+test('agreement-zone CSV is absent for a flat candle and when no groups agree', () => {
+  for (const values of [{ high: '100', low: '100', close: '100' },
+    { high: '110', low: '100', close: '108', pivotAgreement: '1' }]) {
+    const dom = run({ ...values, method: 'classic' });
+    assert.equal(zones(dom).length, 0);
+    assert.equal(dom.window.document.querySelector('[download="fynx-pivot-agreement-zones.csv"]'), null);
+  }
+});

@@ -76,6 +76,18 @@ let fail = 0; const ok = (c, m) => { if (!c || process.env.VERBOSE) console.log(
     'MLPRED Brier: all-invalid and empty samples are unavailable');
   ok(p.res.every(m => Number.isFinite(m.probabilityError) && m.probabilityError >= 0 && m.probabilityError <= 1),
     'MLPRED Brier: all three walk-forward model results include a valid score');
+  const benchmark = p.test.reduce((sum, i) => {
+    const cutoff = p.start + Math.floor((i - p.start) / p.step) * p.step;
+    const pastRate = p.F.y.slice(0, cutoff).reduce((n, y) => n + y, 0) / cutoff;
+    return sum + (pastRate - p.F.y[i]) ** 2;
+  }, 0) / p.test.length;
+  ok(p.res.every(m => Math.abs(m.trainingRateError - benchmark) < 1e-12),
+    'MLPRED prior rate: expanding training history only; each test fold is scored out of sample');
+  ok(Math.abs(L.trainingRateProbabilityError([.75,.75,.25,.25], [1,NaN,0,1], [1,0,2,0], [0,1,2,3]) - .0625) < 1e-12,
+    'MLPRED prior rate: excludes missing model forecasts and invalid outcomes on the same days');
+  ok(L.trainingRateProbabilityError([0,1], [0,1], [0,1], [0,1]) === 0 &&
+    L.trainingRateProbabilityError([.5], [NaN], [1], [0]) === null,
+    'MLPRED prior rate: exact zero remains valid and an empty matched sample is unavailable');
   const calls = L.directionCallCounts([1, .51, .5, 0, .5, -1, 1.1, NaN, .9], [1, 0, 1, 0, 0, 1, 0, 1, 2], [0,1,2,3,4,5,6,7,8]);
   ok(calls.upRight === 1 && calls.upWrong === 1 && calls.notUpWrong === 1 && calls.notUpRight === 2 &&
     calls.usable === 5 && calls.unavailable === 4, 'MLPRED: matches strict threshold, retains flat/lower and zero, and excludes unavailable samples');

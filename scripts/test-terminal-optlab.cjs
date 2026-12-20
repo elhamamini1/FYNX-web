@@ -12,6 +12,17 @@ const pages = {}; let replacedSymbol; for (const f of ['quantlab.js', 'quantlab-
 for (const f of window.FynxTerminalPlugins) f(T, {add: (n, l, r) => { pages[n] = r; }, setHead() {}, rerender() {}, replaceTopArg(symbol) { replacedSymbol = symbol; }});
 let fail = 0; const ok = (c, m) => { if (!c || process.env.VERBOSE) console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fail++; };
 const O = T.OptLab;
+
+const expA='2026-12-04', expB='2026-12-18';
+const scores=(modelOnly,flatOnly,bothInside,bothOutside)=>({term:{paired:{modelOnly,flatOnly,bothInside,bothOutside}}});
+const expiryInput=new Map([[expB,null],[expA,{n:9,scores:scores(3,1,2,2),sides:{calls:{n:4,scores:scores(0,2,1,1)}}}]]);
+const across=(side,model)=>typeof O.expiryCoverageRows==='function'?O.expiryCoverageRows([{date:expB},{date:expA}],expiryInput,side,model):[];
+ok(across('all','term').map(x=>x.date).join()===expA+','+expB,'all expiries appear chronologically, including an empty sample');
+ok(across('all','term')[0]?.paired?.pp===25 && across('all','term')[0]?.paired?.usable===8,'expiry comparison uses the paired denominator, not all held-out quotes');
+ok(across('calls','term')[0]?.paired?.pp===-50 && across('calls','term')[0]?.n===4,'side selection reuses its own paired results');
+ok(across('puts','term')[0]?.paired===null && across('all','term')[1]?.paired===null,'missing sides and expiry rows are unavailable, not a zero difference');
+ok(across('all','flat').length===0 && across('invalid','term').length===0,'invalid controls and baseline-versus-itself are prevented');
+
 const justSpy = {SPY: {symbol: 'SPY'}};
 ok(O.exactUnderlying?.(justSpy, 'SPY') === justSpy.SPY, 'select an exact available chain');
 ok(O.exactUnderlying?.(justSpy, 'AAPL') === null, 'missing symbol must not fall back to SPY');

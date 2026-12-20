@@ -33,7 +33,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --prefix backend
-      - run: node --test backend/enterprise.test.cjs backend/developer-enterprise.test.cjs
+      - run: node --test backend/enterprise.test.cjs backend/developer-enterprise.test.cjs scripts/test-enterprise-deploy.cjs
       - run: node .github/scripts/fynx-enterprise-deploy.cjs bundle
 
   production:

@@ -185,6 +185,50 @@
   const memo = new Map();
   const cached = (key, fn) => { if (!memo.has(key)) memo.set(key, fn().catch(e => { memo.delete(key); throw e; })); return memo.get(key); };
   const peersOf = sym => { const sec = SECTOR_OF[sym]?.name; return sec ? UNIVERSE.filter(s => s !== sym && SECTOR_OF[s]?.name === sec).slice(0, 6) : []; };
+  const DCF_WACC_DELTAS = [-0.01, -0.005, 0, 0.005, 0.01];
+  const DCF_TERMINAL_GROWTH = [0.015, 0.02, 0.025, 0.03, 0.035];
+  function dcfSensitivityCsv({sym, price, pf, sc, grid}) {
+    const baseWacc = sc?.cases?.base?.wacc;
+    if (typeof sym !== 'string' || !/^[A-Z0-9][A-Z0-9.-]{0,11}$/.test(sym) ||
+        !finite(price) || price <= 0 || !finite(baseWacc) ||
+        !Array.isArray(grid) || grid.length !== DCF_WACC_DELTAS.length ||
+        !grid.every(row => Array.isArray(row) && row.length === DCF_TERMINAL_GROWTH.length) ||
+        !grid.some(row => row.some(finite))) return '';
+    const period = typeof pf?.year === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(pf.year) ? pf.year : '';
+    const pctCell = n => Number((100 * n).toFixed(10));
+    const rows = ['symbol,fiscal_period_end,reference_price_usd,wacc_delta_pp,wacc_pct,terminal_growth_pct,modeled_value_per_share_usd'];
+    DCF_WACC_DELTAS.forEach((dw, i) => DCF_TERMINAL_GROWTH.forEach((tg, j) => {
+      const value = grid[i][j];
+      rows.push([sym, period, price, pctCell(dw), pctCell(baseWacc + dw), pctCell(tg), finite(value) ? value : ''].join(','));
+    }));
+    return rows.join('\r\n') + '\r\n';
+  }
+  function dcfSensitivityDownload(r, out) {
+    const csv = dcfSensitivityCsv(r);
+    if (!csv) return null;
+    const row = el('div', 'fx-ql-row');
+    const status = el('span');
+    status.setAttribute('role', 'status');
+    const button = btn('Download sensitivity grid (CSV)', 'fx-ql-btn', () => {
+      if (!out.isConnected || !row.isConnected) return;
+      let url, link;
+      try {
+        url = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8'}));
+        link = el('a'); link.href = url; link.download = 'fynx-dcf-sensitivity-' + r.sym + '.csv'; link.hidden = true;
+        document.body.append(link); link.click();
+        status.textContent = 'Sensitivity grid download requested.';
+      } catch (_) {
+        status.textContent = 'The browser could not start the download.';
+      } finally {
+        link?.remove();
+        if (url) setTimeout(() => URL.revokeObjectURL(url), 2000);
+      }
+    });
+    button.type = 'button';
+    button.style.cssText = 'min-height:44px;max-width:100%;white-space:normal';
+    row.append(button, status);
+    return row;
+  }
   async function valueRun(sym, peerList) {
     const fin = await T.loadFin(sym); const pf = profile(fin);
     if (!pf) throw new Error(`${sym}: SEC filings do not have enough annual US-GAAP data for a valuation (funds, foreign filers and many banks are not covered).`);
@@ -194,7 +238,7 @@
     try { spyB = await loadBars('SPY', '1d'); } catch (_) {}
     const {estimate: beta, n: betaN} = betaOf(B, spyB);
     const sc = scenarios(pf, price, beta);
-    const grid = [-0.01, -0.005, 0, 0.005, 0.01].map(dw => [0.015, 0.02, 0.025, 0.03, 0.035].map(tg => dcf({...sc.cases.base, wacc: sc.cases.base.wacc + dw, tg}).perShare));
+    const grid = DCF_WACC_DELTAS.map(dw => DCF_TERMINAL_GROWTH.map(tg => dcf({...sc.cases.base, wacc: sc.cases.base.wacc + dw, tg}).perShare));
     // comparables
     const peers = (peerList && peerList.length ? peerList : peersOf(sym)).filter(p => p !== sym).slice(0, 8);
     const comps = [];
@@ -399,7 +443,10 @@
     out.append(v, customDcfCard(r));
     const ff = chartBox(80 + 5 * 34); out.append(card('FOOTBALL FIELD · VALUE PER SHARE BY METHOD (WHITE TICK = MIDPOINT, DASHED = PRICE)', ff));
     const two = el('div', 'fx-an-grid'), sg = chartBox(220), pc = chartBox(220); out.append(two);
-    two.append(card('SENSITIVITY · VALUE PER SHARE (ROWS: WACC CHANGE IN POINTS, COLUMNS: TERMINAL GROWTH)', sg, note(`Centre cell: WACC ${pct(C.base.wacc, 1)}, terminal growth 2.5%. Green cells are above today’s price.`)), card('BASE-CASE FREE CASH FLOW, HISTORY AND 10-YEAR PROJECTION', pc));
+    const sensitivity = card('SENSITIVITY · VALUE PER SHARE (ROWS: WACC CHANGE IN POINTS, COLUMNS: TERMINAL GROWTH)', sg, note(`Centre cell: WACC ${pct(C.base.wacc, 1)}, terminal growth 2.5%. Green cells are above today’s price.`));
+    const exportGrid = dcfSensitivityDownload(r, out);
+    if (exportGrid) sensitivity.append(exportGrid);
+    two.append(sensitivity, card('BASE-CASE FREE CASH FLOW, HISTORY AND 10-YEAR PROJECTION', pc));
     const casesTbl = table(['Assumption', 'Bear', 'Base', 'Bull'], [['Revenue growth, year 1', pct(C.bear.g0, 1), pct(C.base.g0, 1), pct(C.bull.g0, 1)], ['FCF margin', pct(C.bear.margin, 1), pct(C.base.margin, 1), pct(C.bull.margin, 1)], ['WACC', pct(C.bear.wacc, 1), pct(C.base.wacc, 1), pct(C.bull.wacc, 1)], ['Terminal growth', pct(C.bear.tg, 1), pct(C.base.tg, 1), pct(C.bull.tg, 1)], ['Enterprise value', big(C.bear.ev), big(C.base.ev), big(C.bull.ev)], ['Equity value', big(C.bear.equity), big(C.base.equity), big(C.bull.equity)], ['Per share', usd(C.bear.perShare), usd(C.base.perShare), usd(C.bull.perShare)], ['vs price', spct(C.bear.perShare / r.price - 1, 0), spct(up, 0), spct(C.bull.perShare / r.price - 1, 0)]]);
     const t2 = el('div', 'fx-an-grid'); out.append(t2);
     t2.append(card('DCF CASES', casesTbl), card('FROM THE FILINGS (SEC EDGAR, ANNUAL)', table(['Fiscal year', 'Revenue', 'Free cash flow', 'FCF margin'], r.pf.years.map((y, i) => [y.slice(0, 4), big(r.pf.rev[i]), big(r.pf.fcf[i]), pct(r.pf.fcf[i] / r.pf.rev[i], 1)]))));
@@ -565,5 +612,5 @@
     T.PAGE_NAMES.push('VALUE', 'DCF', 'COMPS', 'COMMITTEE', 'MEMO', 'AGENTS');
   }
   const grp = T.EXTRA_GROUPS.find(g => g[0] === 'AI lab'); if (grp) grp[1].push('committee'); else T.EXTRA_GROUPS.push(['AI lab', ['committee']]);
-  T.Analyst = {profile, committeeInputs, dcf, customDcf, customDcfDrivers, customDcfBridge, impliedGrowth, lbo, scenarios, betaOf, headlineTone, technicals, committee, memoText};
+  T.Analyst = {profile, committeeInputs, dcf, customDcf, customDcfDrivers, customDcfBridge, impliedGrowth, lbo, scenarios, dcfSensitivityCsv, betaOf, headlineTone, technicals, committee, memoText};
 });

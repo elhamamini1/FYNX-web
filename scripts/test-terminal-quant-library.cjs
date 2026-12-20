@@ -112,12 +112,17 @@ test('aligned history uses the intersection, rejects invalid bars and handles fl
 });
 
 test('published cache identities include both library modules and their stylesheet', () => {
-  const release = require('./release-asset-overrides.cjs').loadOverrides();
+  const {ASSETS, SCOPED_ASSET_VERSIONS:release, rewriteReferences}=require('./build-release-assets.cjs');
   for (const file of ['js/terminal/quant-library.js','js/terminal/quant-library-engine.js','css/terminal-quant-library.css']) {
     const asset = 'assets/' + file;
     const importer = file.includes('engine') ? 'quant-library' : 'quantlab-strategy';
-    const source = fs.readFileSync(path.join(__dirname, '../assets/js/terminal', importer + '.js'), 'utf8');
-    assert(release[asset] && source.includes(path.basename(file) + '?v=' + release[asset]));
+    const sourcePath = 'assets/js/terminal/' + importer + '.js';
+    const source = fs.readFileSync(path.join(__dirname, '..', sourcePath), 'utf8');
+    const managed = new Set(ASSETS);
+    assert(release[asset] && managed.has(asset), 'Release manifest includes ' + asset);
+    const packaged = rewriteReferences(source, sourcePath, managed);
+    assert(packaged.includes(path.basename(file) + '?v=' + release[asset]), 'Packaged reference uses the pin for ' + asset);
+    assert.equal(rewriteReferences(packaged, sourcePath, managed), packaged, 'Packaging is idempotent');
   }
 });
 
@@ -219,4 +224,25 @@ test('drawdown chart tracks independent peaks and resets to one before the holdo
     assert.equal(strat[0],Math.min(0,strategy[0]-1));
     assert.ok([...strat,...bench].every(x=>x<=0&&x>=-1));
   }
+});
+
+test('Terminal drawdown episode reports the first deepest session and recovery in range', async () => {
+  const {backtestDrawdownCurve, backtestDrawdownEpisode,backtestChartView} = await import('../assets/js/terminal/quant-library.js');
+  const dates = ['2026-01-02','2026-01-05','2026-01-06','2026-01-07','2026-01-08'];
+  const episode = curve => backtestDrawdownEpisode(dates, backtestDrawdownCurve(curve));
+  assert.deepEqual(episode([1.25,.625,.625,1.25,1]), {depth:-.5,trough:dates[1],recovery:dates[3]});
+  assert.deepEqual(episode([.5,.75,1,.95,1]), {depth:-.5,trough:dates[0],recovery:dates[2]});
+  assert.deepEqual(episode([1,1,1,1,1]), {depth:0});
+  assert.deepEqual(episode([1,1,.75,.75,.875]), {depth:-.25,trough:dates[2],recovery:null});
+  assert.equal(backtestDrawdownEpisode([], []), null);
+  assert.equal(backtestDrawdownEpisode(dates, [NaN]), null);
+  assert.equal(backtestDrawdownEpisode(dates, [0,0,0,-.5,NaN]), null);
+  assert.equal(backtestDrawdownEpisode(dates, [0,0,0,.1,0]), null);
+  const result = {rows:dates.map(day=>({day})), cut:2,
+    full:{curve:[2,1,1.25,1.5,1.75]}, bench:{curve:[1,2,2,2,2]},
+    test:{curve:[1.25,1.5,1.75]}, benchTest:{curve:[1,.75,1]}};
+  const view = backtestChartView(result, true);
+  assert.deepEqual(backtestDrawdownEpisode(view.dates, backtestDrawdownCurve(view.strategy)), {depth:0});
+  assert.deepEqual(backtestDrawdownEpisode(view.dates, backtestDrawdownCurve(view.benchmark)),
+    {depth:-.25,trough:dates[3],recovery:dates[4]});
 });

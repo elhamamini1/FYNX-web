@@ -118,7 +118,7 @@ get('resetBtn').fire('click');
 equals(custom.value, '', 'Reset clears custom input');
 equals(customResult.textContent, '', 'Reset clears custom price');
 const html = fs.readFileSync(path.join(__dirname, '../tools/fibonacci.html'), 'utf8');
-assert.match(html, /fibonacci-calculator\.js\?v=20261215-entry-plan-csv-1/);
+assert.match(html, /fibonacci-calculator\.js\?v=20261218-fib-positive-targets-1/);
 assert.doesNotMatch(html.match(/data-scenario-fields="[^"]+"/)[0], /customPullback/);
 console.log('Fibonacci live input: ' + checks + ' browser-controller assertions passed.');
 

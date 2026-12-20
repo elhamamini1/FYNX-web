@@ -68,6 +68,12 @@ ok(E({c0:1,med:1.000002,act:1.0000013}).outcome === 'kronos', 'sub-rounding diff
 ok([{c0:0,med:5,act:5},{c0:1,med:NaN,act:2},{c0:1,med:2,act:null},{c0:1,med:2,act:-1}].every(x => E(x) === null), 'invalid prices are unavailable, never zero');
 ok(E({c0:Number.MIN_VALUE,med:4,act:5}) === null, 'nonfinite normalized distances are unavailable');
 
+const barDisplay = K.pastBarDisplay || (() => '');
+ok(barDisplay({day:['2026-11-20','2026-11-23']}, '1d', 1) === '2026-11-23', 'daily label uses the actual next recorded session');
+const hourLabels = {day:['2026-11-20','2026-11-20'], t:[Date.UTC(2026,10,20,14,30)/1000,Date.UTC(2026,10,20,15,30)/1000]};
+ok(barDisplay(hourLabels,'1h',0) === '2026-11-20 14:30 UTC' && barDisplay(hourLabels,'1h',1) === '2026-11-20 15:30 UTC', 'two same-day hourly bars have distinct UTC labels');
+ok(barDisplay({day:['2026-11-20'],t:[NaN]},'1h',0) === 'Unavailable' && barDisplay({day:['2026-11-20']},'1d',2) === 'Unavailable', 'missing times never pass off a date as an hourly timestamp');
+ok(barDisplay({t:[Number.MAX_VALUE]},'1h',0) === 'Unavailable', 'out-of-range hourly timestamp is not formatted');
 const csv = typeof K.pastChecksCsv === 'function' ? K.pastChecksCsv : () => '';
 const cd = {day:['2026-11-19','2026-11-20','2026-11-23'],t:[Date.UTC(2026,10,19,14,30)/1000,Date.UTC(2026,10,19,15,30)/1000,Date.UTC(2026,10,19,16,30)/1000]};
 const co = {sym:'SPY',tf:'1d',model:'mini',H:1};
@@ -129,5 +135,18 @@ ok(ordered[0] === bigMiss && ordered[1] === orderInput[4] && ordered[2] === smal
   ordered[3] === insideBand && ordered[4] === missingBand, 'rank misses above in-range and unavailable, keeping tie order');
 ok(orderInput[0] === smallMiss && K.rankPastRangeMisses([]).length === 0, 'ranking preserves input and handles no results');
 
+if (typeof K.pastPairedMeans !== 'function') ok(false, 'averages missing in historical subset');
+else {
+  const closer = {c0:100, med:105, act:106}, worse = {c0:200, med:220, act:205};
+  const invalid = {c0:0, med:1, act:1}, exact = {c0:100, med:100, act:100};
+  const closeTo = (a, b) => Math.abs(a - b) < 1e-14;
+  const stats = K.pastPairedMeans([closer, worse, invalid, exact]);
+  ok(stats.count === 3 && closeTo(stats.model, .085/3) && closeTo(stats.flat, .085/3), 'means use identical valid windows including a true zero');
+  const subset = K.pastPairedMeans([closer, worse].filter(r => K.pastCheckMatches(r, 'kronos', 'all')));
+  ok(subset.count === 1 && subset.model === .01 && subset.flat === .06, 'means follow the filtered subset');
+  ok(K.pastPairedMeans([invalid]).model === null && K.pastPairedMeans([]).count === 0, 'missing and empty samples do not imply zero error');
+  ok(K.pastPairedMeans([exact]).model === 0 && K.pastPairedMeans([exact]).flat === 0, 'actual zero remains zero');
+  ok(K.pastPairedMeans([worse, closer]).model === K.pastPairedMeans([closer, worse]).model, 'simple reordered pairs retain the same mean');
+}
 console.log(fail ? `${fail} Kronos page check(s) failed` : 'Kronos Terminal page checks passed');
 process.exit(fail ? 1 : 0);

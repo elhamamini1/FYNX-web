@@ -16,12 +16,16 @@ async function withPaidResult(tool, exercise, tier = 'starter', fixture = {}) {
     const style = document.createElement('style');
     style.textContent = fs.readFileSync('assets/css/pro-workspace.css', 'utf8');
     document.head.append(style);
-    let ready, ran;
+    let ready, ran, changeAuth;
+    const auth = {currentUser:{uid:'synthetic-pro'}};
     const requests = [];
     const modules = {
-      '../../auth/firebase.js': { app: {}, auth: {currentUser: {uid: 'synthetic-pro'}}, authPersistenceReady: Promise.resolve() },
+      '../../auth/firebase.js': { app: {}, auth, authPersistenceReady: Promise.resolve() },
       'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js': {
-        onAuthStateChanged: (_, fn) => { ready = fn({ uid: 'synthetic-pro' }); }
+        onAuthStateChanged: (_, fn) => {
+          changeAuth = uid => fn(auth.currentUser = uid ? {uid} : null);
+          ready = changeAuth('synthetic-pro');
+        }
       },
       'https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js': {
         getFunctions: () => ({}),
@@ -37,7 +41,7 @@ async function withPaidResult(tool, exercise, tier = 'starter', fixture = {}) {
     };
     const ctx = vm.createContext({
       window, document, location: window.location, history: window.history,
-      URL, URLSearchParams, Blob, setTimeout: window.setTimeout.bind(window), sessionStorage: window.sessionStorage,
+      URL: fixture.URL ?? URL, URLSearchParams, Blob, setTimeout: window.setTimeout.bind(window), sessionStorage: window.sessionStorage,
       matchMedia: () => ({matches:false}),
       loadModule: async path => modules[path.split(/[?#]/)[0]]
     });
@@ -46,7 +50,7 @@ async function withPaidResult(tool, exercise, tier = 'starter', fixture = {}) {
     await vm.runInContext('(async () => {' + app + '})()', ctx);
     await ready;
     assert.match(document.getElementById('accessMessage').textContent, /Included/);
-    await exercise({window, document, lastRequest: () => ran, requests});
+    await exercise({window, document, lastRequest: () => ran, requests, changeAuth});
   } finally {
     window.close();
   }
@@ -203,6 +207,37 @@ test('paid Portfolio Stress driver symbols wrap without hiding or changing contr
     assert.deepEqual(cells.map(cell => cell.textContent), ['Loss', '-300', '100.0%']);
     for (const cell of cells) assert.notEqual(window.getComputedStyle(cell).overflowWrap, 'anywhere');
   }, 'plus');
+});
+
+
+test('paid Portfolio Stress shows the selected-symbol-stays-flat result with one net driver',async()=>{
+ await withPaidResult('portfolio',async({document,window,requests})=>{
+  const field=(key,value)=>{
+   const input=document.getElementById('tool-'+key);
+   input.value=value;
+   input.dispatchEvent(new window.Event('input',{bubbles:true}));
+  };
+  field('balance','10000');
+  field('shock','-5');
+  for (const positions of ['SPY, 6000','SPY, 6000\nQQQ, 2000\nQQQ, -2000']) {
+   field('positions',positions);
+   document.getElementById('runTool').click();
+   await new Promise(setImmediate);
+   const preview=document.querySelector('.portfolio-symbol-preview');
+   const pick=preview.querySelector('select'),status=preview.querySelector('[role=status]');
+   assert.deepEqual([...pick.options].map(option=>option.value),['','SPY']);
+   const before=requests.length;
+   pick.value='SPY';
+   pick.dispatchEvent(new window.Event('change',{bubbles:true}));
+   assert.match(status.textContent,/SPY only .*P\/L: -300/);
+   assert.equal(status.lastElementChild.textContent,
+    'All except SPY move (-5%): P/L: 0; modeled equity: '+(10000).toLocaleString()+'.');
+   assert.equal(requests.length,before,'the preview does not run or save another analysis');
+   pick.value='';
+   pick.dispatchEvent(new window.Event('change',{bubbles:true}));
+   assert.equal(status.textContent,'');
+  }
+ },'plus');
 });
 
 const fortyJournalTrades=Array.from({length:40},(_,i)=>({
@@ -450,5 +485,85 @@ test('compares only eligible saved Journal snapshots and never runs a new analys
   assert.match(pick('First','Tiny'),/\+<0\.01 percentage points/);
   assert.equal(pick('First','First'),'');
   assert.deepEqual(requests.map(x=>x.action),['status','list']);
+ },'starter',{list:()=>items});
+});
+
+test('Journal comparison exports only the chosen summaries and never runs a new analysis',async()=>{
+ const files=[];
+ class FixtureURL extends URL {
+  static createObjectURL(blob){files.push(blob); return 'blob:test';}
+  static revokeObjectURL(){}
+ }
+ const date=Date.UTC(2026,0,20),make=(id,name,trades,winRate,netPL,unit)=>({id,name,product:'analytics',
+  createdAt:date,result:{trades,winRate,netPL,journalCurrency:{unit}}});
+ const items=[make('a','=Private, first',10,20,5,'USD'),make('b','Private second',20,35,9,'USD'),make('c','Private third',25,40,12,'EUR')];
+ await withPaidResult('analytics',async({document,window,requests})=>{
+  const panel=document.querySelector('[data-saved-journal-compare]'),[a,b]=panel.querySelectorAll('select');
+  const button=[...panel.querySelectorAll('button')].find(el=>el.textContent.includes('Download Journal comparison'));
+  assert.ok(button);assert.equal(button.hidden,true);
+  panel.open=true;window.HTMLAnchorElement.prototype.click=()=>{};
+  const choose=second=>{a.value='a';b.value=second;b.dispatchEvent(new window.Event('change'));};
+  choose('b');button.click();assert.equal(files.length,1);
+  const csv=await files[0].text();
+  assert.match(csv,/First,2026-01-20T00:00:00.000Z,10,20,5,USD,/);
+  assert.match(csv,/Second,2026-01-20T00:00:00.000Z,20,35,9,USD,/);
+  assert.doesNotMatch(csv,/Private/);
+  choose('c');button.click();assert.match(await files[1].text(),/Second,2026-01-20T00:00:00.000Z,25,40,,,Saved snapshot/);
+  choose('a');assert.equal(button.hidden,true);button.click();
+  choose('b');panel.open=false;button.click();
+  panel.open=true;panel.remove();button.click();
+  assert.equal(files.length,2);assert.deepEqual(requests.map(x=>x.action),['status','list']);
+ },'starter',{list:()=>items,URL:FixtureURL});
+});
+
+test('stress comparison returns focus when refresh fails or an account switches',async()=>{
+ const items=['a','b','c'].map((id,i)=>{
+  const input={balance:10000,shock:i===2?2:1,positions:[{symbol:'AAPL',value:2500}]};
+  return {id,name:id,product:'portfolio',createdAt:Date.UTC(2026,0,20),input,result:run('portfolio',input,[])};
+ });
+ let fail=false;
+ await withPaidResult('portfolio',async({document,window,requests,changeAuth})=>{
+  const find=()=>document.querySelector('[data-saved-portfolio-stress-compare]');
+  const heading=document.querySelector('.saved h2');
+  const choose=()=>{
+   const panel=find();panel.open=true;
+   const [a,b]=panel.querySelectorAll('select'),button=panel.querySelector('button');
+   a.value='a';b.value='b';b.dispatchEvent(new window.Event('change'));
+   return {panel,b,button};
+  };
+  const first=choose();
+  first.button.focus();
+  first.b.dispatchEvent(new window.Event('change'));
+  assert.equal(document.activeElement,first.button);
+  first.b.value='c';first.b.dispatchEvent(new window.Event('change'));
+  assert.equal(document.activeElement,first.b);
+  assert.equal(first.button.parentElement.hidden,true);
+  fail=true;await document.getElementById('loadSaved').onclick();
+  assert.equal(find(),null);
+  assert.equal(document.activeElement,heading);
+  fail=false;await document.getElementById('loadSaved').onclick();
+  const second=choose();second.button.focus();
+  await changeAuth('synthetic-alt');
+  assert.equal(second.panel.isConnected,false);
+  assert.equal(document.activeElement,heading);
+  assert.equal(find().querySelector('select').value,'');
+  const refresh=document.getElementById('loadSaved');refresh.focus();
+  await changeAuth(null);
+  assert.equal(document.activeElement,refresh);
+  assert.equal(find(),null);
+  assert.ok(requests.every(req=>['status','list'].includes(req.action)));
+ },'plus',{list:()=>{if(fail)throw Error('Synthetic list failure');return items;}});
+});
+
+test('signing out restores focus if the saved Journal comparison owned it',async()=>{
+ const items=['a','b'].map((id,i)=>({id,name:id,product:'analytics',createdAt:Date.UTC(2026,0,20),result:{trades:i+10,winRate:50,netPL:5,journalCurrency:{unit:'USD'}}}));
+ await withPaidResult('analytics',async({document,changeAuth})=>{
+  const panel=document.querySelector('[data-saved-journal-compare]');
+  panel.open=true;
+  const select=panel.querySelector('select');select.focus();
+  assert.equal(document.activeElement,select);
+  await changeAuth(null);
+  assert.equal(panel.isConnected,false);
+  assert.equal(document.activeElement,document.querySelector('.saved h2'));
  },'starter',{list:()=>items});
 });

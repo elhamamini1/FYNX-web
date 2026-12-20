@@ -18,7 +18,31 @@
   const OF = {pair: PAIRS.some(p => p[0] === store.get('oflow-pair')) ? store.get('oflow-pair') : 'BTC/USD', ws: null, status: 'idle', statusText: 'Not connected', bids: new Map(), asks: new Map(),
     cols: [], trades: [], samples: {t: [], mid: [], obi: [], cvd: []}, tickRebase: true, cvd: 0, buyVol: 0, sellVol: 0, lastMsg: 0, lastBookAt: null, bookRevision: 0, retry: 0, timer: 0, sampler: 0, zoom: 1, wanted: false, since: 0};
   const BOOK_TIMEOUT_MS = 20000;
-  const resetData = () => { OF.tickRebase = true; OF.lastBookAt = null; OF.bids.clear(); OF.asks.clear(); OF.cols = []; OF.trades = []; OF.samples = {t: [], mid: [], obi: [], cvd: []}; OF.cvd = 0; OF.buyVol = 0; OF.sellVol = 0; OF.since = Date.now(); };
+  const signalExports = new WeakMap();
+  const signalExportButtons = new WeakMap();
+
+  function orderFlowSignalCsv(snapshot) {
+    const {pair, asOf, rows} = snapshot;
+    const head = 'pair,venue,snapshot_utc,horizon_seconds,observations,status,correlation,t_stat,hit_rate_pct,directional_observations,mean_move_buy_heavy_bp,buy_heavy_observations,mean_move_sell_heavy_bp,sell_heavy_observations';
+    const num = value => Number.isFinite(value) ? String(value) : '';
+    return [head, ...rows.map(r => [
+      pair, 'Kraken', new Date(asOf).toISOString(), r.h / 1000, r.N, r.ready ? 'ready' : 'collecting',
+      ...(r.ready ? [num(r.ic), num(r.tstat), num(r.hit === null ? null : r.hit * 100), r.moves, num(r.up), r.nUp, num(r.down), r.nDown] : Array(8).fill(''))
+    ].join(','))].join('\r\n') + '\r\n';
+  }
+
+  function downloadOrderFlowSignal(host) {
+    const snap = signalExports.get(host);
+    if (!host.isConnected || !snap || snap.pair !== OF.pair || snap.samples !== OF.samples || !snap.rows.some(row => row.ready)) return;
+    const url = URL.createObjectURL(new Blob([orderFlowSignalCsv(snap)], {type:'text/csv;charset=utf-8'}));
+    const link = el('a');
+    link.href = url;
+    link.download = 'fynx-orderflow-' + snap.pair.toLowerCase().replace('/', '-') + '-' + new Date(snap.asOf).toISOString().replace(/[:.]/g, '-') + '.csv';
+    try { document.body.append(link); link.click(); }
+    finally { link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
+  }
+
+  const resetData = () => { OF.tickRebase = true; OF.lastBookAt = null; OF.bids.clear(); OF.asks.clear(); OF.cols = []; OF.trades = []; OF.samples = {t: [], mid: [], obi: [], cvd: []}; OF.cvd = 0; OF.buyVol = 0; OF.sellVol = 0; OF.since = Date.now(); document.querySelectorAll('.of-sig').forEach(n => { signalExports.delete(n); n._last = 0; n.replaceChildren(); const button = signalExportButtons.get(n); if (button) button.disabled = true; }); };
   const bestBid = () => { let b = -Infinity; for (const p of OF.bids.keys()) if (p > b) b = p; return b; };
   const bestAsk = () => { let a = Infinity; for (const p of OF.asks.keys()) if (p < a) a = p; return a; };
   function sortedSide(map, desc) { return [...map.entries()].sort((a, b) => desc ? b[0] - a[0] : a[0] - b[0]); }
@@ -75,7 +99,6 @@
         row.bb.style.width = row.ab.style.width = '0%';
       }
     });
-    document.querySelectorAll('.of-sig').forEach(n => { n._last = 0; n.replaceChildren(); });
     document.querySelectorAll('.of-tape').forEach(n => n.replaceChildren());
     document.querySelectorAll('.fx-of-tip').forEach(n => { n.hidden = true; });
     hover = null;
@@ -351,6 +374,9 @@
     const best = rows.filter(r => r.ready).sort((a, b) => Math.abs(b.tstat) - Math.abs(a.tstat))[0];
     const v = el('p', 'fx-of-note');
     v.textContent = !best ? `Collecting data since ${new Date(OF.since).toLocaleTimeString()}. The test needs at least 30 independent samples per horizon (about ${Math.ceil(30 * 60 / 60)} minutes for the 60 s horizon).` : Math.abs(best.tstat) >= 2 ? `So far the imbalance has a statistically significant ${best.ic > 0 ? 'positive' : 'negative'} link with the next ${best.label} move (IC ${best.ic.toFixed(3)}, t ${best.tstat.toFixed(1)}, ${best.N} samples). ${best.ic > 0 ? 'Buy-heavy books tended to be followed by rises.' : 'The book has been leaning against the next move.'} Small ICs are normal for this signal and costs can erase them.` : `No reliable predictive power yet at any horizon (best |t| ${Math.abs(best.tstat).toFixed(1)} < 2). Keep the page open to collect more samples.`;
+    signalExports.set(host, {pair: OF.pair, asOf: host._last, samples: OF.samples, rows});
+    const button = signalExportButtons.get(host);
+    if (button) button.disabled = !rows.some(row => row.ready);
     host.replaceChildren(tbl, v);
   }
   function tapeUpdate(host) {
@@ -389,7 +415,12 @@
     PG.setHead('OFLOW', 'Order flow & book imbalance', 'Live Kraken order book · liquidity heatmap · does imbalance predict the next move?');
     const wrap = view(host, true);
     const grid = el('div', 'fx-of-grid'), c1 = el('div', 'fx-of-card'), c2 = el('div', 'fx-of-card');
-    c1.append(el('h3', '', 'DOES IMBALANCE PREDICT THE NEXT MOVE? (LIVE TEST)')); const sig = el('div', 'of-sig'); c1.append(sig);
+    c1.append(el('h3', '', 'DOES IMBALANCE PREDICT THE NEXT MOVE? (LIVE TEST)')); const sig = el('div', 'of-sig');
+    const exportSignal = el('button', 'fx-chip', 'Download visible results CSV');
+    exportSignal.type = 'button'; exportSignal.disabled = true;
+    exportSignal.addEventListener('click', () => downloadOrderFlowSignal(sig));
+    signalExportButtons.set(sig, exportSignal);
+    c1.append(exportSignal, el('p', 'fx-of-note', 'Exports the displayed Kraken results after at least one horizon has enough observations. Collecting horizons have blank statistics.'), sig);
     c1.append(el('p', 'fx-of-note', `OBI = (bid size − ask size) ÷ (bid size + ask size) over the best ${TOP_N} levels, sampled on fresh book updates, at most once every ${SAMPLE_MS} ms. For each horizon the test takes non-overlapping samples, measures the next mid-price move in basis points and reports the correlation (IC), its t-statistic (|t| ≥ 2 ≈ significant), how often the move went the way the book leaned, and the average move after strongly buy- or sell-heavy books.`));
     c2.append(el('h3', '', 'TRADE TAPE')); const tape = el('div', 'fx-of-tape of-tape'); c2.append(tape);
     grid.append(c1, c2); wrap.append(grid);

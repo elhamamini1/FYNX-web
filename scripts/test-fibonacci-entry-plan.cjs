@@ -222,6 +222,21 @@ console.log('Fibonacci custom pullback to entry: preview, explicit application, 
   assert.equal(csv().length, 9);
   assert.equal(csv()[1], 'Retracement,23.6,115.28');
   assert.equal(csv()[8], 'Extension,200,140.00');
+  const planLink = get('fibPlanExport');
+  change('trendDirection', 'down', 'change');
+  change('stopPrice', '120');
+  change('swingLow', '10');
+  const readPlan = () => decodeURIComponent(planLink.href.split(',')[1]).trim().split('\r\n');
+  assert.equal(planLink.hidden, false);
+  const inapplicable = readPlan().filter(row => row.includes('(non-positive price)'));
+  assert.equal(inapplicable.length, 2);
+  assert.ok(inapplicable.every(row => row.endsWith(',,')));
+  assert.ok(get('fibPlanRows').children[2].children[0].textContent.includes('(non-positive price)'));
+  assert.ok(csv().some(row => row.startsWith('Extension,127.2,-')));
+  change('swingLow', '100');
+  assert.ok(!readPlan().some(row => row.includes('(non-positive price)')));
+  change('trendDirection', 'up', 'change');
+  change('stopPrice', '101');
   const initial = link.href;
   change('stopPrice', '102');
   assert.equal(link.href, initial, 'stop is not exported');
@@ -258,3 +273,22 @@ console.log('Fibonacci CSV: displayed prices, precision, privacy, invalidation a
   assert.equal(plan({ ...swing, direction: 'down', entry: 1.1 }).zone.level.ratio, 0);
 }
 console.log('Fibonacci precise entry zones for tight swings and nearby outside prices: ok');
+
+
+// A mathematically valid extension at or below zero is not a positive-price trade target.
+{
+  const { calculate } = require('../assets/js/fibonacci-calculator.js');
+  for (const [low, expected] of [[272, 0], [200, -91.584]]) {
+    const args = { high: 1272, low, direction: 'down', entry: 600 };
+    const p = plan(args);
+    near(p.targets[1].price, expected);
+    near(calculate(args).extensions[0].price, expected);
+    assert.equal(p.targets[1].reward, null);
+    assert.equal(p.targets[1].r, null);
+    assert.ok(p.targets[0].r > 0);
+  }
+  const partial = plan({ high: 100, low: 30, direction: 'down', entry: 60 });
+  assert.ok(partial.targets[1].r > 0);
+  assert.equal(partial.targets[2].r, null);
+}
+console.log('Fibonacci positive-price plan rejects zero and negative targets without removing reference levels: ok.');

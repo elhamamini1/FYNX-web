@@ -1244,12 +1244,22 @@
             const oldLines = String(version.main || '').split('\n');
             const newLines = String(draft.main || '').split('\n');
             const lines = ['Changes from v' + version.version + ' to the editor:'];
-            for (let i = 0; i < Math.min(120, Math.max(oldLines.length, newLines.length)); i++) {
+            // Check the whole editor, but bound the text shown in the preview.
+            let changed = 0, rows = 0;
+            const append = (prefix, index, line) => {
+              rows += 1;
+              if (lines.length < 100) lines.push(prefix + ' ' + index + ' ' + line);
+            };
+            for (let i = 0; i < Math.max(oldLines.length, newLines.length); i++) {
               if (oldLines[i] === newLines[i]) continue;
-              if (oldLines[i] != null) lines.push('- ' + (i + 1) + ' ' + oldLines[i]);
-              if (newLines[i] != null) lines.push('+ ' + (i + 1) + ' ' + newLines[i]);
+              changed += 1;
+              if (oldLines[i] != null) append('-', i + 1, oldLines[i]);
+              if (newLines[i] != null) append('+', i + 1, newLines[i]);
             }
-            view.textContent = lines.length > 1 ? lines.slice(0, 100).join('\n').slice(0, 10000) : 'No differences.';
+            const preview = lines.join('\n');
+            const truncated = rows > lines.length - 1 || preview.length > 10000;
+            view.textContent = !changed ? 'No differences.' : preview.slice(0, 10000) + (truncated
+              ? '\n\nPreview truncated. ' + changed + (changed === 1 ? ' line position differs' : ' line positions differ') + ' in total.' : '');
             view.scrollIntoView({block: 'nearest'});
           }));
           row.append(buttonEl('Restore', '', () => {
