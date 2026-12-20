@@ -722,6 +722,16 @@
       }
     }
 
+    function modeledAnnualRateNote(monthlyRate){
+      // Annualize the exact monthly-equivalent rate this projection uses.
+      const yearly = Math.expm1(12 * Math.log1p(monthlyRate)) * 100;
+      if (!Number.isFinite(yearly)) return "";
+      const amount = yearly !== 0 && Math.abs(yearly) < 0.00005
+        ? (yearly < 0 ? "a loss of less than 0.0001%" : "a gain of less than 0.0001%")
+        : yearly.toLocaleString("en-US",{maximumFractionDigits:4}) + "%";
+      return " Effective annual rate: " + amount + " with the selected compounding, before deposits, fees, taxes or inflation.";
+    }
+
     function calculateCompound(){
       // Invalid inputs are rejected with a message instead of being silently changed
       // (a negative balance used to become $0 and 0 years used to run a 1-year projection).
@@ -817,7 +827,7 @@
       document.getElementById("returnMultiple").textContent = formatMultiple(returnMultiple);
 
       document.getElementById("summaryText").textContent =
-        `Starting with ${formatCurrency(startingBalance)} and adding ${formatCurrency(monthlyDeposit)} per month at ${ratePercent.toFixed(2)}% annually for ${plural(years, "year")} could grow to ${formatCurrency(endingBalance)}.`;
+        `Starting with ${formatCurrency(startingBalance)} and adding ${formatCurrency(monthlyDeposit)} per month at ${ratePercent.toFixed(2)}% annually for ${plural(years, "year")} could grow to ${formatCurrency(endingBalance)}.` + modeledAnnualRateNote(monthlyRateEquivalent);
 
       document.getElementById("scheduleBody").innerHTML = yearRows;
       setScheduleExport(yearData);
