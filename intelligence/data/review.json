@@ -1,6 +1,54 @@
 {
- "generatedAt": "2026-12-20T12:31:54.969Z",
+ "generatedAt": "2026-12-20T18:32:58.862Z",
  "items": [
+  {
+   "reason": "sensitive subject",
+   "title": "Senate approves chip export control bills amid Nvidia scandal, sends to House",
+   "sources": [
+    "CNBC"
+   ],
+   "at": "2026-12-20T18:32:58.862Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "title": "A Crypto Billionaire’s Sudden Death Has Left His Fortune and Company in Limbo",
+   "sources": [
+    "WSJ"
+   ],
+   "at": "2026-12-20T18:32:58.862Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "title": "'I'm Scared To Death’—Leak Fuels Bank Collapse Fears After Serious Warning Sparked Bitcoin Price Panic",
+   "sources": [
+    "Forbes"
+   ],
+   "at": "2026-12-20T18:32:58.862Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "title": "Crypto, bots & dead drops… Inside Putin’s frontline drugs crisis as troops get high on pills ordered to trenches by app",
+   "sources": [
+    "The Sun"
+   ],
+   "at": "2026-12-20T18:32:58.862Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "title": "CRYPTO FRAUD Operation Atlantic freezes $12 million in international cryptocurrency fraud crackdown",
+   "sources": [
+    "UKNIP"
+   ],
+   "at": "2026-12-20T18:32:58.862Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "title": "‘60 Minutes’ Investigates How a Secret Affair Unraveled a Massive AI Chip Scandal Involving China and Nvidia",
+   "sources": [
+    "JubileeCast"
+   ],
+   "at": "2026-12-20T18:32:58.862Z"
+  },
   {
    "reason": "sensitive subject",
    "title": "CRYPTO FRAUD Operation Atlantic freezes $12 million in international cryptocurrency fraud crackdown",
@@ -136,14 +184,6 @@
     "CNBC"
    ],
    "at": "2026-12-17T22:12:21.991Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "Trump says he spoke to Xi about allegations against Nvidia CEO Jensen Huang",
-   "sources": [
-    "CNBC"
-   ],
-   "at": "2026-12-17T16:39:54.656Z"
   }
  ]
 }
