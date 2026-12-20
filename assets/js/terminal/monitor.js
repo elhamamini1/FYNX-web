@@ -100,7 +100,7 @@
       }
     }
     state.seeded = true;
-    let ids, data, available, stats, ranked;
+    let ids, data, available, stats, ranked, breadthDirection = 'all';
     const series = new Map(), rows = id => {
       if (!series.has(id)) series.set(id,A.history(quotes[id]));
       return series.get(id);
@@ -259,12 +259,24 @@
         const s = el('span'); s.style.flex=String(count); s.style.background=color; bar.append(s);
       }
       const grid = group('heat'), max = Math.max(...ranked.map(d => Math.abs(d.ret)));
-      ranked.forEach(d => {
-        const b = btn('','mw-cell',() => pick(d.id),'Inspect '+d.id);
-        b.style.backgroundColor = d.ret === 0 ? 'var(--p2)' : T.heatColor(d.ret, 0.15 + 0.64 * Math.sqrt(Math.abs(d.ret) / max));
-        b.append(el('b','',shortOf(d.id)),el('span','',percent(d.ret))); b.title=full(d.id); grid.append(b);
-      });
-      box.append(bar,grid,muted('Ranked by price change · dates can differ by market.')); return box;
+      const count = muted(''); count.setAttribute('role','status');
+      const filter = select('Market breadth direction', [['all','All changes'],['up','Rising only'],['flat','Flat only'],['down','Falling only']],
+        breadthDirection, value => { breadthDirection = value; paint(); });
+      function paint() {
+        const visible = ranked.filter(d => breadthDirection === 'up' ? d.ret > 0 :
+          breadthDirection === 'flat' ? d.ret === 0 : breadthDirection === 'down' ? d.ret < 0 : true);
+        grid.replaceChildren();
+        visible.forEach(d => {
+          const b = btn('','mw-cell',() => pick(d.id),'Inspect '+d.id);
+          b.style.backgroundColor = d.ret === 0 ? 'var(--p2)' : T.heatColor(d.ret, 0.15 + 0.64 * Math.sqrt(Math.abs(d.ret) / max));
+          b.append(el('b','',shortOf(d.id)),el('span','',percent(d.ret))); b.title=full(d.id); grid.append(b);
+        });
+        count.textContent = visible.length
+          ? 'Showing '+visible.length+' of '+ranked.length+' ranked markets.'
+          : 'No ranked markets match this direction.';
+      }
+      paint();
+      box.append(bar,filter,count,grid,muted('Ranked by price change · dates can differ by market.')); return box;
     }
     function rotation(large) {
       const box = card('Rotation vs '+ shortOf(bench),large ? jump('Matrix','matrix') : jump('Replay','rotation'));
