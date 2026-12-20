@@ -359,3 +359,17 @@ test('a long saved scan name updates its stored name only once and only in the c
   assert.equal(end.querySelector('.sc-saved').getAttribute('aria-label'),'Saved scan '+prefix);
   assert.equal(end.querySelector('.sc-saved').classList.contains('on'), true);
 });
+
+test('Scanner price bounds require a reported price without hiding missing quotes in an unfiltered scan', async () => {
+  const stocks = {asOf:snapshot.stocks.asOf,rows:[
+    ['MISSING','No quote',null,1,1000,2000000,'Technology','Software','US',2024,[]],
+    ['EDGE','On the limit',5,2,1000,2000000,'Technology','Software','US',2024,[]],
+    ['HIGH','Over the limit',6,3,1000,2000000,'Technology','Software','US',2024,[]]
+  ]};
+  for(const [f,want] of [[{},['EDGE','HIGH','MISSING']],[{priceMax:5},['EDGE']],[{priceMin:0},['EDGE','HIGH']]]){
+    const {renderPage}=fixture({asset:'stocks',preset:'custom',f,sort:['sym',1]},[],{...snapshot,stocks});
+    const page=await renderPage();
+    assert.deepEqual([...page.querySelectorAll('.sc-sym')].map(cell=>cell.textContent),want);
+    page.ownerDocument.defaultView.close();
+  }
+});
