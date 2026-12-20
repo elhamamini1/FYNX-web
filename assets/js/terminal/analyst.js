@@ -263,8 +263,41 @@
   const saveV = () => store.set('value', JSON.stringify(VV));
   const peerArr = () => [...new Set(VV.peers.toUpperCase().split(/[\s,]+/).filter(s => SYM_RE.test(s)))].slice(0, 8);
   function table(head, rows, colorFn) { const t = el('table', 'fx-an-tbl'), hr = el('tr'); head.forEach(h => hr.append(el('th', '', h))); t.append(hr); rows.forEach((r, i) => { const tr = el('tr'); r.forEach((c, j) => { const td = el('td', '', c); const col = colorFn?.(i, j); if (col) td.style.color = col; tr.append(td); }); t.append(tr); }); const w = el('div', 'fx-an-scroll'); w.append(t); return w; }
+  function footballRows(r) {
+    return [['DCF (bear–bull)', r.sc.cases.bear.perShare, r.sc.cases.bull.perShare, r.sc.cases.base.perShare, AMBER], ['Peers P/E', r.implied.pe.lo, r.implied.pe.hi, r.implied.pe.mid, BLUE], ['Peers P/S', r.implied.ps.lo, r.implied.ps.hi, r.implied.ps.mid, BLUE], ['Peers P/FCF', r.implied.pfcf.lo, r.implied.pfcf.hi, r.implied.pfcf.mid, BLUE], ['52-week range', r.lo52, r.hi52, NaN, GREY]].filter(x => finite(x[1]) && finite(x[2]) && x[2] > 0);
+  }
+  function footballReference(price, low, high) {
+    if (!finite(price) || price <= 0 || !finite(low) || !finite(high)) return 'Unavailable';
+    if (price < low) return 'Below range';
+    if (price > high) return 'Above range';
+    return 'Within range';
+  }
+  function footballTable(r) {
+    const details = el('details');
+    const summary = el('summary', '', 'View valuation ranges as a table');
+    summary.style.cssText = 'cursor:pointer;min-height:44px;display:list-item;padding-block:10px';
+    details.append(summary, note('Reference: ' + usd(r.price) + ' (last daily close used in this analysis). Range position uses unrounded values. Modeled values are not price targets.'));
+    const data = footballRows(r);
+    if (!data.length) { details.append(note('No comparable ranges are available.')); return details; }
+    const text = v => finite(v) ? new Intl.NumberFormat('en-US', {style:'currency',currency:'USD',maximumFractionDigits:2}).format(v) : 'Unavailable';
+    const display = table(['Method', 'Low', 'High', 'Base / peer median', 'Reference close position'],
+      data.map(([label, a, b, middle]) => {
+        const low = Math.min(a, b), high = Math.max(a, b);
+        return [label, text(low), text(high), text(middle), footballReference(r.price, low, high)];
+      }));
+    display.style.cssText = 'min-width:0;max-width:100%;overflow:auto';
+    display.tabIndex = 0; display.setAttribute('role', 'region');
+    display.setAttribute('aria-label', 'Scroll valuation ranges');
+    const grid = display.firstChild; grid.setAttribute('aria-label', 'Valuation ranges in USD per share');
+    for (const th of grid.rows[0].cells) th.scope = 'col';
+    for (const row of [...grid.rows].slice(1)) {
+      const th = el('th', '', row.cells[0].textContent); th.scope = 'row'; row.cells[0].replaceWith(th);
+    }
+    details.append(display);
+    return details;
+  }
   function football(box, r) {
-    const rows = [['DCF (bear–bull)', r.sc.cases.bear.perShare, r.sc.cases.bull.perShare, r.sc.cases.base.perShare, AMBER], ['Peers P/E', r.implied.pe.lo, r.implied.pe.hi, r.implied.pe.mid, BLUE], ['Peers P/S', r.implied.ps.lo, r.implied.ps.hi, r.implied.ps.mid, BLUE], ['Peers P/FCF', r.implied.pfcf.lo, r.implied.pfcf.hi, r.implied.pfcf.mid, BLUE], ['52-week range', r.lo52, r.hi52, NaN, GREY]].filter(x => finite(x[1]) && finite(x[2]) && x[2] > 0);
+    const rows = footballRows(r);
     const {w, h, s} = frame(box, 'Valuation football field', 60 + rows.length * 34), padL = 120, padR = 70, padT = 8, iw = w - padL - padR, rh = (h - padT - 18) / Math.max(1, rows.length);
     // Scale to the useful range: outliers beyond 4× the price are cut off and marked with their true value.
     const all = rows.flatMap(x => [x[1], x[2]]).concat(r.price).filter(v => finite(v) && v > 0), lo = Math.max(0, Math.min(...all) * 0.9), hi = Math.min(Math.max(...all), r.price * 4) * 1.04, X = v => padL + (clamp(v, lo, hi) - lo) / (hi - lo) * iw;
@@ -441,7 +474,7 @@
     const v = el('div', 'fx-ql-verdict'); v.style.borderColor = color;
     v.textContent = `${finite(imp) ? `To justify ${usd(r.price)}, revenue would need to ${imp >= 0 ? 'grow' : 'shrink'} about ${pct(Math.abs(imp), 1)} a year at first (fading to 2.5%) with a ${pct(r.sc.m, 0)} free-cash-flow margin, against ${pct(hist, 1)} a year over the last ${Math.min(3, r.pf.rev.length - 1)} years. ${imp > hist + 0.05 ? 'The market is pricing in faster growth than the company has delivered.' : imp < hist - 0.05 ? 'The market is pricing in a slowdown; if growth simply continues, the shares look cheap.' : 'The price is roughly consistent with recent growth.'} ` : ''}The terminal value is ${pct(C.base.tvShare, 0)} of the base-case value, so long-run assumptions dominate${r.pf.capexMissing ? '; capital spending was not reported in the standard tag, so free cash flow may be overstated' : ''}. A DCF is a map of assumptions, not a price target.`;
     out.append(v, customDcfCard(r));
-    const ff = chartBox(80 + 5 * 34); out.append(card('FOOTBALL FIELD · VALUE PER SHARE BY METHOD (WHITE TICK = MIDPOINT, DASHED = PRICE)', ff));
+    const ff = chartBox(80 + 5 * 34); out.append(card('FOOTBALL FIELD · VALUE PER SHARE BY METHOD (WHITE TICK = BASE OR PEER MEDIAN, DASHED = REFERENCE CLOSE)', ff, footballTable(r)));
     const two = el('div', 'fx-an-grid'), sg = chartBox(220), pc = chartBox(220); out.append(two);
     const sensitivity = card('SENSITIVITY · VALUE PER SHARE (ROWS: WACC CHANGE IN POINTS, COLUMNS: TERMINAL GROWTH)', sg, note(`Centre cell: WACC ${pct(C.base.wacc, 1)}, terminal growth 2.5%. Green cells are above today’s price.`));
     const exportGrid = dcfSensitivityDownload(r, out);
@@ -612,5 +645,5 @@
     T.PAGE_NAMES.push('VALUE', 'DCF', 'COMPS', 'COMMITTEE', 'MEMO', 'AGENTS');
   }
   const grp = T.EXTRA_GROUPS.find(g => g[0] === 'AI lab'); if (grp) grp[1].push('committee'); else T.EXTRA_GROUPS.push(['AI lab', ['committee']]);
-  T.Analyst = {profile, committeeInputs, dcf, customDcf, customDcfDrivers, customDcfBridge, impliedGrowth, lbo, scenarios, dcfSensitivityCsv, betaOf, headlineTone, technicals, committee, memoText};
+  T.Analyst = {profile, committeeInputs, dcf, customDcf, customDcfDrivers, customDcfBridge, impliedGrowth, lbo, scenarios, dcfSensitivityCsv, footballRows, footballReference, betaOf, headlineTone, technicals, committee, memoText};
 });
