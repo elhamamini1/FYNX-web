@@ -118,5 +118,16 @@ const constant={...stock,c:stock.c.map(()=>100)};
 ok(Number.isNaN(A.betaOf(stock,constant)?.estimate),'constant benchmark has no usable variance');
 const duplicate={...stock,day:stock.day.map((d,i)=>i===21?stock.day[20]:d)};
 ok(Number.isNaN(A.betaOf(duplicate,benchmark)?.estimate),'ambiguous duplicate closes do not enter beta');
+const emptyRange={lo:NaN,hi:NaN,mid:NaN};
+const sampleRanges={sc:{cases:{bear:{perShare:-5},base:{perShare:100},bull:{perShare:135}}},
+ implied:{pe:{lo:80,hi:125,mid:105},ps:emptyRange,pfcf:{lo:110,hi:140,mid:120}},lo52:50,hi52:122};
+const valueRanges=A.footballRows(sampleRanges);
+ok(valueRanges.map(row=>row[0]).join('|')==='DCF (bear–bull)|Peers P/E|Peers P/FCF|52-week range','chart and table use the same available valuation methods');
+ok(JSON.stringify(valueRanges[0].slice(1,4))==='[-5,135,100]','keeps signed model endpoints and original base rather than arithmetic midpoint');
+ok(Number.isNaN(valueRanges.at(-1)[3]),'reported price history has no model midpoint');
+ok(A.footballReference(80,80,125)==='Within range'&&A.footballReference(125,80,125)==='Within range','display range includes exact edges');
+ok(A.footballReference(125.00001,80,125)==='Above range'&&A.footballReference(79.99999,80,125)==='Below range','relation uses unrounded values');
+ok(A.footballReference(0,80,125)==='Unavailable'&&A.footballReference(NaN,80,125)==='Unavailable','missing close does not imply a range position');
+
 console.log(fail ? `${fail} analyst check(s) failed` : 'Analyst desk: DCF, reverse DCF, buyout, filings profile, committee and memo checks passed');
 process.exit(fail ? 1 : 0);
