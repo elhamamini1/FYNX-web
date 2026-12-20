@@ -117,6 +117,9 @@ test('Terminal backlog refresh pins only selected build-managed assets and rewri
   ['phone','20261215-iphone-menu-1'],
   ['tour','20261215-iphone-menu-1'],
   ['alerts','20261208-terminal-queue-1'],
+  ['analyst','20261208-terminal-queue-1'],
+  ['satellite-map','20261208-terminal-queue-1'],
+  ['monitor','20261212-monitor-2'],
   ['heatmaps','20261212-terminal-iphone-1'],
   ['kronos','20261214-kronos-median-side-1'],
   ['strength','20261210-strength-partial-1'],
@@ -138,12 +141,18 @@ test('Terminal backlog refresh pins only selected build-managed assets and rewri
  });
  assert.ok(pinnedBoot.every(([src])=>loaded.includes(src)) || pinnedBoot.every(([,src])=>loaded.includes(src)),
   'Terminal must contain either all source boot pins or all published boot pins');
- // The shared footer is refreshed separately from the Terminal boot set.
- const footer='/assets/js/company-products.js?v=';
- const footerPin=[footer+'20261212-quality-1',footer+SCOPED_ASSET_VERSIONS['assets/js/company-products.js']];
- assert.ok(footerPin.some(src=>loaded.includes(src)),'Expected footer source or release version');
+ // Both shared navigation files must be refreshed together.
+ const navigationPins = [
+  ['assets/js/company-products.js','20261213-editorial-1'],
+  ['assets/js/company-products-data.js','20261210-product-seo-1']
+ ].map(([asset,version])=>{
+  assert.ok(SCOPED_ASSET_VERSIONS[asset],asset);
+  return ['/'+asset+'?v='+version,'/'+asset+'?v='+SCOPED_ASSET_VERSIONS[asset]];
+ });
+ assert.ok(navigationPins.every(([src])=>loaded.includes(src)) || navigationPins.every(([,src])=>loaded.includes(src)),
+  'Expected both navigation sources or both released versions');
  let source=page,published=page;
- for(const [oldUrl,newUrl] of [[earningsSource,earningsPublished],...previousBoot,...pinnedBoot,footerPin]){
+ for(const [oldUrl,newUrl] of [[earningsSource,earningsPublished],...previousBoot,...pinnedBoot,...navigationPins]){
   const asset=oldUrl.split('?')[0];
   assert.equal(loaded.filter(url=>url.split('?')[0]===asset).length,1,asset);
   source=source.replace(`src="${newUrl}"`,`src="${oldUrl}"`);
