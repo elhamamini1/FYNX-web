@@ -99,8 +99,8 @@
     const capR = f.cap ? CAPS.filter(c => f.cap.split('|').includes(c[0])) : null, q = (f.q || '').trim().toLowerCase();
     return rows.filter(r => {
       if (q && !(r.sym.toLowerCase().includes(q) || String(r.name).toLowerCase().includes(q) || (r.industry || '').toLowerCase().includes(q))) return false;
-      if (f.priceMin != null && f.priceMin !== '' && !(r.price >= +f.priceMin)) return false;
-      if (f.priceMax != null && f.priceMax !== '' && !(r.price <= +f.priceMax)) return false;
+      if (f.priceMin != null && f.priceMin !== '' && !(finite(r.price) && r.price >= +f.priceMin)) return false;
+      if (f.priceMax != null && f.priceMax !== '' && !(finite(r.price) && r.price <= +f.priceMax)) return false;
       if (f.volMin && !(r.vol >= +f.volMin)) return false;
       // A missing comparison value is not a reported zero; require a value only when filtered.
       const dayChange = asset === 'crypto' ? r.c24 : r.chg;
