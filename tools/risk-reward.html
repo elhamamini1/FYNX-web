@@ -780,7 +780,8 @@
     function money(x){
       const n = Number(x);
       if (!Number.isFinite(n)) return "—";
-      return n.toFixed(priceDecimals);
+      const fixed = n.toFixed(priceDecimals);
+      return n > 0 && Number(fixed) === 0 ? n.toExponential(4) : fixed;
     }
 
     function rrFmt(x){
@@ -931,7 +932,14 @@
       priceDecimals = Math.min(8, Math.max(4, decimalsOf(el.entry.value), decimalsOf(el.sl.value), decimalsOf(el.tp.value)));
       const risk = Math.abs(entry - sl);
       const reward = Math.abs(tp - entry);
-      const rr = reward / Math.max(risk, Number.EPSILON);
+      // Directional validation already guarantees a nonzero price distance.
+      // Flooring it at machine epsilon changes the actual ratio for small prices.
+      const rr = reward / risk;
+      if (!Number.isFinite(rr) || rr <= 0){
+        setError("These price distances produce a ratio outside the supported numeric range.");
+        resetResults("Risk/reward unavailable. Check your prices and calculate again.");
+        return;
+      }
 
       el.emptyHint.style.display = "none";
       el.resultsBox.style.display = "flex";

@@ -209,6 +209,37 @@ test('paid Portfolio Stress driver symbols wrap without hiding or changing contr
   }, 'plus');
 });
 
+
+test('paid Portfolio Stress shows the selected-symbol-stays-flat result with one net driver',async()=>{
+ await withPaidResult('portfolio',async({document,window,requests})=>{
+  const field=(key,value)=>{
+   const input=document.getElementById('tool-'+key);
+   input.value=value;
+   input.dispatchEvent(new window.Event('input',{bubbles:true}));
+  };
+  field('balance','10000');
+  field('shock','-5');
+  for (const positions of ['SPY, 6000','SPY, 6000\nQQQ, 2000\nQQQ, -2000']) {
+   field('positions',positions);
+   document.getElementById('runTool').click();
+   await new Promise(setImmediate);
+   const preview=document.querySelector('.portfolio-symbol-preview');
+   const pick=preview.querySelector('select'),status=preview.querySelector('[role=status]');
+   assert.deepEqual([...pick.options].map(option=>option.value),['','SPY']);
+   const before=requests.length;
+   pick.value='SPY';
+   pick.dispatchEvent(new window.Event('change',{bubbles:true}));
+   assert.match(status.textContent,/SPY only .*P\/L: -300/);
+   assert.equal(status.lastElementChild.textContent,
+    'All except SPY move (-5%): P/L: 0; modeled equity: '+(10000).toLocaleString()+'.');
+   assert.equal(requests.length,before,'the preview does not run or save another analysis');
+   pick.value='';
+   pick.dispatchEvent(new window.Event('change',{bubbles:true}));
+   assert.equal(status.textContent,'');
+  }
+ },'plus');
+});
+
 const fortyJournalTrades=Array.from({length:40},(_,i)=>({
  date:new Date(Date.UTC(2025,0,i+1)).toISOString().slice(0,10),currency:'USD',pl:i<20?-2:i<30?3:0
 }));
