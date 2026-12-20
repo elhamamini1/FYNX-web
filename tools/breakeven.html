@@ -285,7 +285,8 @@
               <tbody id="beMovesBody"></tbody>
             </table>
           </div>
-          <div class="be-note">Example moves from your entry, not forecasts. Net = pips moved × pip value × lots − spread − commission. Swaps and slippage are not included.</div>
+          <a class="btn secondary" id="beMovesExport" download="fynx-forex-break-even-scenarios.csv" hidden>Download example moves (CSV)</a>
+          <div class="be-note">Example moves from your entry, not forecasts. Net = pips moved × pip value × lots − spread − commission. Swaps and slippage are not included. The CSV reports the unrounded break-even pip requirement alongside the rounded exit.</div>
           <div class="be-custom-exit">
             <label for="targetProfit">Target net profit ($)</label>
             <input id="targetProfit" type="number" inputmode="decimal" min="0" step="any" autocomplete="off" placeholder="e.g. 100" aria-describedby="targetProfitHelp">
@@ -348,6 +349,8 @@ function clearResults(message = "Inputs changed. Calculate again."){
   document.getElementById("calculationStatus").textContent = message;
   document.getElementById("beMoves").hidden = true;
   document.getElementById("beMovesBody").textContent = "";
+  const exportLink = document.getElementById("beMovesExport");
+  if(exportLink){exportLink.hidden = true; exportLink.removeAttribute("href");}
 }
 
 function moneyText(v){
@@ -498,6 +501,7 @@ function renderMoves(type, entry, pipSize, pipValue, totalCost, pipsNeeded, digi
   const rows = [-20, -10, 5, 10, 20, 50].map(m => ({ label: (m > 0 ? "+" : "−") + Math.abs(m) + " pips", pips: m }));
   rows.push({ label: "Break-even", pips: pipsNeeded, be: true });
   rows.sort((a, b) => a.pips - b.pips);
+  const exportRows = ["scenario,side,entry_price,input_move_pips_toward_profit,exit_price,modeled_net_usd,estimated_total_cost_usd"];
   for(const r of rows){
     const exit = entry + dir * r.pips * pipSize;
     const net = r.be ? shownBreakEvenNet : r.pips * pipValue - totalCost;
@@ -516,6 +520,14 @@ function renderMoves(type, entry, pipSize, pipValue, totalCost, pipsNeeded, digi
       tr.appendChild(td);
     });
     body.appendChild(tr);
+    const exitText = displayableExit ? shownExit : "";
+    exportRows.push([r.be ? "Break-even" : "Example move", dir > 0 ? "Long" : "Short",
+      entry, Number.isFinite(r.pips) ? r.pips : "", exitText, validNet ? roundedNet.toFixed(2) : "", totalCost.toFixed(2)].join(","));
+  }
+  const exportLink = document.getElementById("beMovesExport");
+  if(exportLink){
+    exportLink.href = "data:text/csv;charset=utf-8," + encodeURIComponent(exportRows.join("\r\n") + "\r\n");
+    exportLink.hidden = false;
   }
   document.getElementById("beMoves").hidden = false;
   customExitPlan = {type, entry, pipSize, pipValue, totalCost, spreadInputs, spreadCost, commission, digits};

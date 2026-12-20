@@ -17,7 +17,10 @@
     if(fee===null)return {error:'fee'};
     const shares=budget>fee?(budget-fee)/price:0n;
     const spend=shares?shares*price+fee:0n;
-    return {shares,spend,left:budget-spend};
+    const shortfall=(shares+1n)*price+fee-budget;
+    const cents=scale/100n;
+    const extraCash=(shortfall+cents-1n)/cents*cents;
+    return {shares,spend,left:budget-spend,extraCash};
   }
   const dollars=value=>'$'+(value/scale).toLocaleString('en-US')+'.'+
     (value%scale).toString().padStart(8,'0').replace(/0+$/,'').padEnd(2,'0');
@@ -31,7 +34,7 @@
     fee:'Enter a nonnegative fee with up to two decimal places, or leave it blank.'};
   const clear=()=>{
     result.hidden=true;
-    for(const key of ['shares','spend','left'])byId(key).textContent='';
+    for(const key of ['shares','spend','left','extra'])byId(key).textContent='';
     inputs.forEach(input=>input.removeAttribute('aria-invalid'));
     status.textContent='';
   };
@@ -58,8 +61,10 @@
     byId('shares').textContent=shares;
     byId('spend').textContent=dollars(value.spend);
     byId('left').textContent=dollars(value.left);
+    byId('extra').textContent=dollars(value.extraCash);
     result.hidden=false;
-    status.textContent=value.shares?`Whole shares: ${shares}. Cash remaining: ${dollars(value.left)}.`:
-      'No whole shares fit. No purchase fee is included when zero shares fit.';
+    const extra=' Extra cash to fit at least one more share: '+dollars(value.extraCash)+'.';
+    status.textContent=(value.shares?`Whole shares: ${shares}. Cash remaining: ${dollars(value.left)}.`:
+      'No whole shares fit. No fee is charged in the estimate for zero shares.')+extra;
   });
 })(globalThis);

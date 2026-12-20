@@ -26,7 +26,7 @@ function fixture() {
     });
     return node;
   };
-  for (const id of [...Object.keys(defaults), 'be', 'cost', 'pips', 'beCostDetail', 'beCostNote', 'beSpreadCost', 'beCommissionCost', 'statusBox', 'calculationStatus', 'beMoves', 'beMovesBody', 'customExit', 'customExitResult', 'targetProfit', 'targetProfitResult', 'alternateCommission', 'alternateCommissionResult']) {
+  for (const id of [...Object.keys(defaults), 'be', 'cost', 'pips', 'beCostDetail', 'beCostNote', 'beSpreadCost', 'beCommissionCost', 'statusBox', 'calculationStatus', 'beMoves', 'beMovesBody', 'beMovesExport', 'customExit', 'customExitResult', 'targetProfit', 'targetProfitResult', 'alternateCommission', 'alternateCommissionResult']) {
     const handlers = { input: [], change: [] };
     if (id === 'beMoves' || id === 'beMovesBody') { elements[id] = makeNode('div'); continue; }
     const el = {
@@ -34,6 +34,7 @@ function fixture() {
       validity: { badInput: false },
       textContent: '—',
       innerHTML: '',
+      removeAttribute(name) { delete this[name]; },
       addEventListener(name, fn) { (handlers[name] ??= []).push(fn); },
       fire(name) { for (const fn of handlers[name] ?? []) fn({ type: name }); }
     };
@@ -444,4 +445,36 @@ test('displayed break-even never rounds back into a loss, long or short', () => 
     assert.equal(row.children[1].textContent,expected);
     assert.equal(row.children[2].textContent,'+$0.75');
   }
+});
+
+test('scenario CSV contains current modeled moves, with the rounded exit on the break-even row', () => {
+  const f = fixture(), link = f.elements.beMovesExport;
+  assert.match(page,/id="beMovesExport"[^>]*download="fynx-forex-break-even-scenarios.csv" hidden/);
+  f.edit('commission','7.25');
+  f.context.calc();
+  assert.equal(link.hidden,false);
+  const rows=decodeURIComponent(link.href.split(',')[1]).trimEnd().split('\r\n').map(row=>row.split(','));
+  assert.equal(rows.length,8);
+  assert.deepEqual(rows[1],['Example move','Long','1.1','-20','1.09800','-217.25','17.25']);
+  const breakeven=rows.find(row=>row[0]==='Break-even');
+  assert.deepEqual(breakeven,['Break-even','Long','1.1','1.725','1.10018','0.75','17.25']);
+  f.edit('type','sell','change');
+  assert.equal(link.hidden,true);
+  assert.equal(link.href,undefined);
+  f.context.calc();
+  assert.match(decodeURIComponent(link.href),/Break-even,Short,1.1,1.725,1.09982,0.75,17.25/);
+  f.context.resetCalc();
+  assert.equal(link.href,undefined);
+  assert.equal(link.hidden,true);
+});
+
+test('scenario CSV leaves unrepresentable exit prices and P/L blank', () => {
+  const f=fixture();
+  for(const [id,value] of Object.entries({type:'sell',entry:'0.001004',commission:'0'})) f.edit(id,value);
+  f.context.calc();
+  const csv=decodeURIComponent(f.elements.beMovesExport.href.split(',')[1]);
+  assert.match(csv,/Example move,Short,0.001004,10,,,10.00/);
+  f.edit('lot','0');
+  f.context.calc();
+  assert.equal(f.elements.beMovesExport.href,undefined);
 });

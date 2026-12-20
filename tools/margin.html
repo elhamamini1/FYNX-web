@@ -883,15 +883,21 @@
       if (!Decimal) return " Custom threshold distance unavailable. Reload to try again.";
       const D = Decimal.clone({precision: 48});
       const loss = new D(pipValueUSD).times(rawPips);
-      const gap = new D(balance).minus(loss).minus(new D(totalUsedMargin).times(rawLevel).div(100)).div(pipValueUSD);
+      const equityGap = new D(balance).minus(loss).minus(new D(totalUsedMargin).times(rawLevel).div(100));
+      const gap = equityGap.div(pipValueUSD);
       const prefix = " Custom threshold: ";
       if (gap.isZero()) return prefix + "at the selected margin level in this model.";
       const distance = gap.abs().toNumber();
       if (!Number.isFinite(distance)) return "";
       const amount = formatNumber(distance, 1);
       const label = gap.abs().lt(0.1) ? "less than 0.1 pip" : amount + (amount === "1" ? " pip" : " pips");
-      return prefix + (gap.isPositive() ? label + " of additional adverse move to the selected level."
-        : "the modeled move is " + label + " past the selected level.");
+      if (gap.isPositive()) return prefix + label + " of additional adverse move to the selected level.";
+      const shortfall = equityGap.negated();
+      const dollars = shortfall.toNumber();
+      const amountText = !Number.isFinite(dollars) ? "" :
+        shortfall.lt(0.01) ? "less than $0.01" : formatCurrency(dollars);
+      return prefix + "the modeled move is " + label + " past the selected level." +
+        (amountText ? " Modeled equity shortfall: " + amountText + " if used margin stays the same." : "");
     }
     function renderAdverseMove(){
       let message = "";

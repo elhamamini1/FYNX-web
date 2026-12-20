@@ -578,3 +578,40 @@ test('Pip validation exposes one stable status without moving keyboard focus', a
     dom.window.close();
   }
 });
+
+test('PNG capture only downloads the current visible pip calculation', async () => {
+  const dom = open();
+  const w = dom.window, doc = w.document;
+  const get = id => doc.getElementById(id);
+  const pending = [], downloads = [];
+  w.html2canvas = () => new Promise((resolve, reject) => pending.push({resolve, reject}));
+  w.HTMLAnchorElement.prototype.click = function () { downloads.push(this.download); };
+  const image = {toDataURL: () => 'data:image/png;base64,AA'};
+  const tick = () => new Promise(setImmediate);
+  try {
+    get('downloadBtn').click();
+    assert.equal(pending.length, 0);
+    set(dom, {price:'1', lots:'1'});
+    get('calcBtn').click();
+    get('downloadBtn').click();
+    assert.equal(pending.length, 1);
+    pending[0].resolve(image);
+    await tick();
+    assert.deepEqual(downloads, ['fynx-pip-calculator.png']);
+
+    get('downloadBtn').click();
+    get('lots').value = '2';
+    get('lots').dispatchEvent(new w.Event('input'));
+    assert.equal(read(dom).your, '20.00 USD');
+    pending[1].resolve(image);
+    await tick();
+    assert.equal(downloads.length, 1, 'edited result must not get a prior capture');
+
+    get('downloadBtn').click();
+    get('clearBtn').click();
+    pending[2].reject(new Error('old capture rejected'));
+    await tick();
+    assert.notEqual(get('toast').textContent, 'Download failed');
+    assert.equal(downloads.length, 1);
+  } finally { w.close(); }
+});

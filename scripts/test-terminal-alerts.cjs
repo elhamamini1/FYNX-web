@@ -167,3 +167,38 @@ test('later successes settle despite persistent older failures',async t=>{
  assert.equal(f.requests[12][1],alertKey('12'));
  assert.equal(f.requests.filter(([,key])=>key===alertKey('12')).length,1);
 });
+
+test('Terminal mark all read waits for acknowledgement, permits retry and leaves later alerts unread', async t => {
+  const {JSDOM}=require('jsdom');
+  const dom=new JSDOM('<div><div class="fx-top-actions"></div><button id="fx-edit">Edit</button></div>',
+    {url:'https://www.fynxfinanceworld.com/terminal',runScripts:'outside-only'});
+  t.after(()=>dom.window.close());
+  const w=dom.window,d=w.document,requests=[],messages=[];
+  let publish,signIn;
+  w.FynxNotifyBridge={onUser(cb){signIn=cb;},onNotifications(cb){publish=cb;},onAccount(){},
+    markAllRead(ids){return new Promise((resolve,reject)=>requests.push({ids:[...ids],resolve,reject}));}};
+  const el=(tag,cls='',str='')=>Object.assign(d.createElement(tag),{className:cls,textContent:str});
+  const btn=(text,cls,fn)=>Object.assign(el('button',cls,text),{onclick:fn});
+  w.eval(fs.readFileSync(path.join(__dirname,'../assets/js/terminal/alerts.js'),'utf8'));
+  w.FynxTerminalPlugins[0]({S:{},el,btn,store:new Map(),DESK_DEFS:{},say:text=>messages.push(text),report(){}});
+  const alert=id=>({id,title:id,read:false});
+  const flush=()=>new Promise(resolve=>setImmediate(resolve));
+  const bell=d.querySelector('.fx-bell');
+  const mark=()=>[...d.querySelectorAll('#fx-belldrop button')].find(b=>b.textContent==='Mark all read');
+  signIn({uid:'fixture-a'});publish([alert('older')]);bell.click();mark().click();
+  assert.match(bell.getAttribute('aria-label'),/1 unread/);
+  assert.equal(mark().getAttribute('aria-busy'),'true');
+  mark().click();assert.equal(requests.length,1);
+  requests[0].reject(Error('offline'));await flush();
+  assert.match(messages.at(-1),/Try again/);
+  assert.equal(mark().hasAttribute('aria-busy'),false);
+  assert.match(bell.getAttribute('aria-label'),/1 unread/);
+  mark().click();publish([alert('later'),alert('older')]);
+  requests[1].resolve();await flush();
+  assert.deepEqual(requests[1].ids,['older']);
+  assert.match(bell.getAttribute('aria-label'),/1 unread/);
+  assert.match(d.querySelector('#fx-belldrop .fx-bellitem.unread').textContent,/later/);
+  mark().click();signIn({uid:'fixture-b'});publish([alert('later')]);requests[2].resolve();await flush();
+  assert.match(bell.getAttribute('aria-label'),/1 unread/);
+  assert.equal(mark().hasAttribute('aria-busy'),false);
+});

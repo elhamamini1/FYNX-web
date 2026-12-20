@@ -44,6 +44,19 @@ test('company catalog uses real public destinations and distinguishes unavailabl
   }
 });
 
+test('the FYNX Data link shares the existing Resources section on public information pages', () => {
+  const href = products.find(item => item.name === 'FYNX Data').href;
+  for (const slug of ['affiliate-disclosure', 'contact', 'cookie-policy', 'data-sources', 'partners', 'privacy', 'risk-disclosure', 'terms']) {
+    const dom = new JSDOM(read(slug + '.html').match(/<footer>[\s\S]*?<\/footer>/)[0]);
+    const footer = dom.window.document.querySelector('footer');
+    const sections = [...footer.querySelectorAll('.footer-section')].filter(section => section.querySelector('h3')?.textContent === 'Resources');
+    assert.equal(sections.length, 1, slug);
+    assert.deepEqual([...sections[0].querySelectorAll('a')].map(link => link.getAttribute('href')),
+      ['/partners', href, '/risk-disclosure', '/affiliate-disclosure'], slug);
+    dom.window.close();
+  }
+});
+
 async function page() {
   const errors = [], vc = new VirtualConsole();
   vc.on('jsdomError', error => errors.push(error.message));

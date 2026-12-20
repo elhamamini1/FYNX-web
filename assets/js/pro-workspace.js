@@ -290,6 +290,13 @@ function renderPendingSimulationBaseline(area){
  pending.append(label,clear);
  area.append(pending);
 }
+function simulationAssumptionChanges(before,after){
+ const fields=[['balance','Starting equity',''],['riskPct','Risk per trade','%'],
+  ['winRate','Win rate','%'],['rewardRisk','Reward/risk',''],['trades','Trades per path','']];
+ return fields.flatMap(([key,label,unit])=>before[key]===after[key]?[]:[
+  label+': '+String(before[key])+unit+' → '+String(after[key])+unit
+ ]);
+}
 function renderSimulationComparison(area,result,input,saved=null){
  const metrics=[
   ['endingEquityMedian','Median ending equity (account currency)',false],
@@ -360,6 +367,13 @@ function renderSimulationComparison(area,result,input,saved=null){
   panel.append(benchmark);
   if(baseline&&!pinned&&!saved){
    panel.append(node('p','Baseline: '+assumptions(baseline.assumptions)),node('p','Latest: '+assumptions(latest.assumptions)));
+   const changes=simulationAssumptionChanges(baseline.assumptions,latest.assumptions);
+   if(changes.length){
+    const list=node('ul');
+    list.setAttribute('aria-label','Changed simulation inputs');
+    for(const change of changes)list.append(node('li',change));
+    panel.append(node('h5','What changed'),list);
+   }else panel.append(node('p','All five recorded inputs match. A saved result may use a different model version.'));
    if(baseline.assumptions.balance!==latest.assumptions.balance||baseline.assumptions.trades!==latest.assumptions.trades)
     panel.append(node('p','Starting equity or trade count differs. The change reflects different assumptions, not a like-for-like improvement.'));
    const wrap=resultTableWrap('Scrollable simulation comparison'),table=node('table'),thead=node('thead'),header=node('tr'),body=node('tbody');
