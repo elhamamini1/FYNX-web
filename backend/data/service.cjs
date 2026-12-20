@@ -15,7 +15,7 @@ const catalog = require('./datasets.cjs');
 const feeds = require('./feeds.cjs');
 const { createFxService } = require('./fx.cjs');
 
-const ALLOWED_ORIGINS = new Set(['https://data.fynxfinanceworld.com', 'https://www.fynxfinanceworld.com', 'https://fynxfinanceworld.com']);
+const ALLOWED_ORIGINS = new Set(['https://data.fynxfinanceworld.com', 'https://fynx-data.web.app', 'https://www.fynxfinanceworld.com', 'https://fynxfinanceworld.com']);
 
 function headers(req, res, { cache = 'public, max-age=300' } = {}) {
   res.set('Cache-Control', cache);

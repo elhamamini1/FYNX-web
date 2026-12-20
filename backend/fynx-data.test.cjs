@@ -223,6 +223,8 @@ test('feeds: graded fresh, late and stale against their schedule', () => {
   assert.equal(feeds.grade(f, new Date(now - 2000).toISOString(), now).state, 'late');
   assert.equal(feeds.grade(f, new Date(now - 9000).toISOString(), now).state, 'stale');
   assert.equal(feeds.grade(f, 'garbage', now).state, 'unknown');
+  assert.equal(feeds.grade(f, new Date(now + 300001).toISOString(), now).state, 'unknown');
+  assert.equal(feeds.grade(f, new Date(now + 1000).toISOString(), now).ageMs, 0);
 });
 
 test('feeds: every feed lists registered sources; check() summarises', async () => {

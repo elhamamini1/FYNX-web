@@ -2,7 +2,7 @@
 // Published data feeds that FYNX products read today, with the freshness each one promises.
 // The scheduled GitHub Actions jobs publish these snapshots to data branches. The status
 // monitor reads only the timestamp of each file; it never re-fetches the upstream providers.
-const RAW = 'https://raw.githubusercontent.com/EA-LA/FYNX-web/';
+const RAW = 'https://raw.githubusercontent.com/elhamamini1/FYNX-web/';
 const min = 60000, hour = 60 * min;
 
 // maxAgeMs is a little longer than the schedule so one slow run is not flagged as late.
@@ -30,7 +30,7 @@ const url = f => RAW + f.branch + '/' + f.file;
 
 function grade(feed, stamp, now) {
   const t = Date.parse(stamp);
-  if (!Number.isFinite(t)) return { state: 'unknown', ageMs: null };
+  if (!Number.isFinite(t) || t > now + 300000) return { state: 'unknown', ageMs: null };
   const ageMs = Math.max(0, now - t);
   return { state: ageMs <= feed.maxAgeMs ? 'fresh' : ageMs <= feed.maxAgeMs * 4 ? 'late' : 'stale', ageMs, updatedAt: new Date(t).toISOString() };
 }

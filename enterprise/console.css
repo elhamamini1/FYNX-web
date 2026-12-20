@@ -94,3 +94,17 @@
 }
 @media (prefers-reduced-motion:reduce){.app-spinner{animation:none}}
 .app-table select{min-width:170px}
+
+.ent-app{background:#f4f7fc}
+.app-help{margin-left:auto;color:#d9e6f9;font-size:14px;text-underline-offset:3px}
+.app-account{margin-left:0}
+.app-main:has(.access-card){display:grid;place-items:center;background:radial-gradient(ellipse at 70% 45%,#dae8ff,transparent 68%)}
+.app-state:has(.access-card){width:min(100%,640px);margin:0 auto}
+.access-card{margin:0;border-color:#cddbf0;padding:clamp(22px,5vw,54px);border-radius:15px;box-shadow:0 22px 64px #173b7612}
+.access-card h1{font:400 clamp(34px,4vw,45px)/1.1 Georgia,serif!important;letter-spacing:-.045em}
+.access-card p{line-height:1.6}
+.access-card .ent-actions{margin-bottom:25px}
+.access-card .app-note{border-top:1px solid var(--line);padding-top:20px;margin:0}
+.access-card .ent-btn:not(.ghost),.app-kpi .ent-bar i{background:#164cc8;border-color:#164cc8}
+.app-side a[aria-current=page]{background:#e8f0ff;color:#1545bd}
+@media(max-width:620px){.app-help{display:none}.app-account{margin-left:auto}.ent-app .ent-brand span{font-size:15px}.app-account .who{display:none}.ent-app .ent-header .ent-wrap{padding-inline:12px;gap:6px}.app-account a,.app-account button{padding-inline:9px}}

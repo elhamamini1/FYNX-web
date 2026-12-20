@@ -43,7 +43,7 @@
   const search=element('input','fp-search');search.type='search';search.id='fp-menu-search';search.dataset.companyProductsSearch='';search.placeholder='Find a product…';
   searchWrap.append(label,search);top.append(heading,searchWrap,close);
   const layout=element('div','fp-menu-layout');const columns=element('div','fp-menu-groups');
-  const ordered=[['company','products'],['research','intelligence'],['tools'],['media','business']];
+  const ordered=[['data-enterprise','company','products'],['research','intelligence'],['tools'],['media','business']];
   ordered.forEach(ids=>{const column=element('div','fp-menu-column');ids.forEach(id=>{const group=window.FynxCompanyProducts.find(value=>value.id===id);if(!group)return;const section=element('section','fp-group');section.dataset.productGroup='';section.append(element('h3','',group.title));const list=element('ul');group.items.forEach(item=>{const li=element('li');li.dataset.productItem='';const a=element('a');a.href=item.href;const title=element('span','fp-item-title',item.name);a.append(title);if(item.status)a.append(element('span','fp-status',item.status));const desc=element('span','fp-description',item.description);a.append(desc);li.append(a);list.append(li);});section.append(list);column.append(section);});columns.append(column);});
   const empty=element('p','fp-empty','No matches. Try a different product, topic or tool.');empty.dataset.productEmpty='';empty.hidden=true;layout.append(empty,columns);
   // Flagship product: a featured card above the columns, with a live-style preview of the terminal desks.
@@ -104,8 +104,8 @@
     ['Explore', [['Workspace','/home'],['Newsroom','/news'],['Your News','/news/your-news'],['Intelligence','/intelligence/'],['Opinion','/opinion'],['Businessweek','/businessweek']]],
     ['Coverage', [['Markets','/news/markets'],['Economics','/news/economics'],['Finance','/news/finance'],['Technology','/news/technology'],['Politics','/news/politics'],['World','/news/world']]],
     ['Watch & listen', [['Video','/video'],['Live & replays','/video#broadcasts'],['Audio & podcasts','/audio'],['Watch & listen','/news#watch-listen']]],
-    ['Tools & learning', [['Calculators','/calculator'],['Economic calendar','/calendar'],['Trading journal','/journal'],['Learn','/learn'],['Research desk','/tools/research-desk'],['FYNX Data','https://fynx-data.web.app/'],['All resources','/explore']]],
-    ['Products', [['FYNX Terminal','/terminal'],['Plans','/pro'],['FYNX API','/api/'],['iPhone app','https://site.fynxfinanceworld.com/'],['FYNX Funded','https://www.fynxfunded.com/'],['FYNX Data','https://fynx-data.web.app/'],['All products','/products']]],
+    ['Tools & learning', [['Calculators','/calculator'],['Economic calendar','/calendar'],['Trading journal','/journal'],['Learn','/learn'],['Research desk','/tools/research-desk'],['FYNX Data','https://data.fynxfinanceworld.com/'],['All resources','/explore']]],
+    ['Products', [['FYNX Terminal','/terminal'],['Plans','/pro'],['FYNX API','/api/'],['iPhone app','https://site.fynxfinanceworld.com/'],['FYNX Funded','https://www.fynxfunded.com/'],['FYNX Data','https://data.fynxfinanceworld.com/'],['FYNX Enterprise','/enterprise/'],['All products','/products']]],
     ['Company & help', [['About FYNX','/about'],['Founder','/founder'],['Contact & support','/contact'],['Accessibility','/accessibility'],['Data sources','/data-sources'],['Editorial policy','/intelligence/method'],['AI use','/intelligence/method#m4'],['Corrections','/intelligence/method#m5'],['Advertising','/affiliate-disclosure'],['Cookie controls','/cookie-policy#cookieTool'],['Partners','/partners']]]
   ];
   function create(tag, cls, label) {

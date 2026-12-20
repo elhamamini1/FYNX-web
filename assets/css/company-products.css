@@ -31,7 +31,7 @@ html body .fp-dialog .fp-count{margin:0!important;color:#999!important;font:400 
 .fp-empty{padding:18px;border:1px solid #444;color:#ddd}
 .fp-eyebrow{color:#a2dcb9!important;font:700 10px/1.5 Arial,Helvetica,sans-serif;letter-spacing:.15em;margin:0 0 20px;text-transform:uppercase}
 .fp-directory .fp-group h2{color:#b2dabf;font:700 11px/1.5 Arial,sans-serif;text-transform:uppercase;letter-spacing:.12em;border-bottom:1px solid #37493e;padding-bottom:13px;margin:0 0 7px}
-.fp-directory .fp-group a{display:block;color:#eef5f0!important;text-decoration:none!important;border:0!important;background:none!important}.fp-directory .fp-group a:hover .fp-item-title{text-decoration:underline;text-underline-offset:4px}
+.fp-directory .fp-group a{display:block;text-decoration:none!important}.fp-directory .fp-directory-groups .fp-group a{color:#eef5f0!important;border:0!important;background:none!important}.fp-directory .fp-group a:hover .fp-item-title{text-decoration:underline;text-underline-offset:4px}
 .fp-directory .fp-item-title{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-weight:600;line-height:1.4}.fp-directory .fp-arrow{color:#8da797;flex:none}.fp-directory .fp-description{display:block;line-height:1.5;color:#a8b8ae;margin-top:4px}.fp-directory .fp-status{display:inline-block;border:1px solid #4a6253;color:#c6dbce;line-height:1.4;padding:2px 5px;margin-top:5px}
 .fp-directory{margin:0;background:#0b100d!important;color:#f1f7f3!important;font:16px/1.6 Arial,Helvetica,sans-serif}
 .fp-directory *{box-sizing:border-box}.fp-directory a{color:#b7e9cb}.fp-directory-header,.fp-directory main,.fp-directory-footer{max-width:1320px;margin:auto;padding:24px 40px}
@@ -132,3 +132,21 @@ html body footer#fynx-footer {
  #fynx-footer nav.ff-nav .ff-group {padding-inline:0;border-inline:0}
  #fynx-footer .ff-group+.ff-group {border-top:1px solid #38413c}
 }
+
+/* Quick access to the public catalog and the organization console. */
+.fp-directory .fp-directory-intro{padding:35px 0 26px;max-width:none}
+.fp-directory .fp-directory-intro h1{font-size:clamp(34px,4.3vw,62px);margin-bottom:13px}
+.fp-directory .fp-directory-intro p{margin-block:10px}
+.fp-directory .fp-directory-filter{margin-bottom:26px}
+.fp-directory #products-data-enterprise{margin:0 0 35px}
+.fp-directory #products-data-enterprise>h2{font-size:14px;letter-spacing:.08em;color:#c7deef;text-transform:uppercase}
+.fp-directory #products-data-enterprise ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;list-style:none;padding:0}
+.fp-directory #products-data-enterprise li{border:0;margin:0;min-width:0}
+.fp-directory #products-data-enterprise a{display:block;padding:24px;height:100%;border-radius:12px;background:linear-gradient(115deg,#eef6ff,#d9e9ff);color:#0a2244;text-decoration:none;border:1px solid #a5c9ff}
+.fp-directory #products-data-enterprise li+li a{color:#f4f8ff;background:linear-gradient(110deg,#0e2544,#173e71);border-color:#305888}
+.fp-directory #products-data-enterprise a:hover{box-shadow:inset 0 0 0 2px #649aec}
+.fp-directory #products-data-enterprise .fp-item-title{color:inherit;letter-spacing:-.035em;font-size:clamp(23px,2.3vw,31px);font-weight:600}
+.fp-directory #products-data-enterprise .fp-arrow,.fp-directory #products-data-enterprise .fp-status,.fp-directory #products-data-enterprise .fp-description{color:inherit}
+.fp-directory #products-data-enterprise .fp-description{font-size:15px;margin-top:10px;max-width:480px}
+.fp-directory #products-data-enterprise .fp-status{background:transparent;border:0;padding:0;font-size:13px;font-weight:600}
+@media(max-width:720px){.fp-directory #products-data-enterprise ul{grid-template-columns:minmax(0,1fr);gap:12px}.fp-directory #products-data-enterprise a{padding:18px}}

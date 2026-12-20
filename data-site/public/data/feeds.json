@@ -3,7 +3,7 @@
   {
    "id": "terminal-markets",
    "name": "Terminal markets",
-   "url": "https://raw.githubusercontent.com/EA-LA/FYNX-web/terminal-data/markets.json",
+   "url": "https://raw.githubusercontent.com/elhamamini1/FYNX-web/terminal-data/markets.json",
    "field": "generatedAt",
    "every": "15 min",
    "maxAgeMs": 2700000,
@@ -15,7 +15,7 @@
   {
    "id": "terminal-options",
    "name": "Options chains",
-   "url": "https://raw.githubusercontent.com/EA-LA/FYNX-web/terminal-data/options.json",
+   "url": "https://raw.githubusercontent.com/elhamamini1/FYNX-web/terminal-data/options.json",
    "field": "generatedAt",
    "every": "15 min",
    "maxAgeMs": 2700000,
@@ -26,7 +26,7 @@
   {
    "id": "terminal-earnings",
    "name": "Earnings calendar",
-   "url": "https://raw.githubusercontent.com/EA-LA/FYNX-web/terminal-data/earnings.json",
+   "url": "https://raw.githubusercontent.com/elhamamini1/FYNX-web/terminal-data/earnings.json",
    "field": "generatedAt",
    "every": "15 min",
    "maxAgeMs": 2700000,
@@ -37,7 +37,7 @@
   {
    "id": "terminal-cot",
    "name": "Commitments of Traders",
-   "url": "https://raw.githubusercontent.com/EA-LA/FYNX-web/terminal-data/cot.json",
+   "url": "https://raw.githubusercontent.com/elhamamini1/FYNX-web/terminal-data/cot.json",
    "field": "generatedAt",
    "every": "15 min",
    "maxAgeMs": 2700000,
@@ -48,7 +48,7 @@
   {
    "id": "terminal-policy",
    "name": "Policy rates",
-   "url": "https://raw.githubusercontent.com/EA-LA/FYNX-web/terminal-data/policy.json",
+   "url": "https://raw.githubusercontent.com/elhamamini1/FYNX-web/terminal-data/policy.json",
    "field": "generatedAt",
    "every": "15 min",
    "maxAgeMs": 2700000,
@@ -59,7 +59,7 @@
   {
    "id": "terminal-scanner",
    "name": "Market scanner",
-   "url": "https://raw.githubusercontent.com/EA-LA/FYNX-web/terminal-data/scanner.json",
+   "url": "https://raw.githubusercontent.com/elhamamini1/FYNX-web/terminal-data/scanner.json",
    "field": "generatedAt",
    "every": "15 min",
    "maxAgeMs": 2700000,
@@ -70,7 +70,7 @@
   {
    "id": "terminal-movers",
    "name": "Market movers",
-   "url": "https://raw.githubusercontent.com/EA-LA/FYNX-web/terminal-data/movers.json",
+   "url": "https://raw.githubusercontent.com/elhamamini1/FYNX-web/terminal-data/movers.json",
    "field": "generatedAt",
    "every": "15 min",
    "maxAgeMs": 2700000,
@@ -82,7 +82,7 @@
   {
    "id": "terminal-equities",
    "name": "Index members and closes",
-   "url": "https://raw.githubusercontent.com/EA-LA/FYNX-web/terminal-data/equities.json",
+   "url": "https://raw.githubusercontent.com/elhamamini1/FYNX-web/terminal-data/equities.json",
    "field": "generatedAt",
    "every": "15 min",
    "maxAgeMs": 2700000,
@@ -93,7 +93,7 @@
   {
    "id": "terminal-sentiment",
    "name": "Fear & Greed and sentiment",
-   "url": "https://raw.githubusercontent.com/EA-LA/FYNX-web/terminal-data/sentiment.json",
+   "url": "https://raw.githubusercontent.com/elhamamini1/FYNX-web/terminal-data/sentiment.json",
    "field": "generatedAt",
    "every": "15 min",
    "maxAgeMs": 2700000,
@@ -104,7 +104,7 @@
   {
    "id": "terminal-pulse",
    "name": "Market pulse",
-   "url": "https://raw.githubusercontent.com/EA-LA/FYNX-web/terminal-data/pulse.json",
+   "url": "https://raw.githubusercontent.com/elhamamini1/FYNX-web/terminal-data/pulse.json",
    "field": "generatedAt",
    "every": "15 min",
    "maxAgeMs": 2700000,
@@ -115,7 +115,7 @@
   {
    "id": "world-countries",
    "name": "World country data",
-   "url": "https://raw.githubusercontent.com/EA-LA/FYNX-web/world-data/countries.json",
+   "url": "https://raw.githubusercontent.com/elhamamini1/FYNX-web/world-data/countries.json",
    "field": "generatedAt",
    "every": "1 hour",
    "maxAgeMs": 10800000,
@@ -126,7 +126,7 @@
   {
    "id": "world-hazards",
    "name": "World hazards",
-   "url": "https://raw.githubusercontent.com/EA-LA/FYNX-web/world-data/hazards.json",
+   "url": "https://raw.githubusercontent.com/elhamamini1/FYNX-web/world-data/hazards.json",
    "field": "generatedAt",
    "every": "1 hour",
    "maxAgeMs": 10800000,
@@ -137,7 +137,7 @@
   {
    "id": "world-news",
    "name": "World news",
-   "url": "https://raw.githubusercontent.com/EA-LA/FYNX-web/world-data/news-all.json",
+   "url": "https://raw.githubusercontent.com/elhamamini1/FYNX-web/world-data/news-all.json",
    "field": "fetchedAt",
    "every": "1 hour",
    "maxAgeMs": 10800000,
@@ -149,7 +149,7 @@
   {
    "id": "macro-desk",
    "name": "Macro Desk",
-   "url": "https://raw.githubusercontent.com/EA-LA/FYNX-web/macro-data/desk.json",
+   "url": "https://raw.githubusercontent.com/elhamamini1/FYNX-web/macro-data/desk.json",
    "field": "generatedAt",
    "every": "15 min",
    "maxAgeMs": 2700000,
@@ -160,7 +160,7 @@
   {
    "id": "research-calendar",
    "name": "Economic calendar",
-   "url": "https://raw.githubusercontent.com/EA-LA/FYNX-web/research-data/assets/data/research/calendar.json",
+   "url": "https://raw.githubusercontent.com/elhamamini1/FYNX-web/research-data/assets/data/research/calendar.json",
    "field": "updatedAt",
    "every": "1 hour",
    "maxAgeMs": 10800000,
@@ -172,7 +172,7 @@
   {
    "id": "research-edge",
    "name": "Edge Radar snapshot",
-   "url": "https://raw.githubusercontent.com/EA-LA/FYNX-web/research-data/assets/data/research/edge.json",
+   "url": "https://raw.githubusercontent.com/elhamamini1/FYNX-web/research-data/assets/data/research/edge.json",
    "field": "generatedAt",
    "every": "nightly",
    "maxAgeMs": 129600000,
@@ -183,7 +183,7 @@
   {
    "id": "research-manifest",
    "name": "Research bars",
-   "url": "https://raw.githubusercontent.com/EA-LA/FYNX-web/research-data/assets/data/research/manifest.json",
+   "url": "https://raw.githubusercontent.com/elhamamini1/FYNX-web/research-data/assets/data/research/manifest.json",
    "field": "generatedAt",
    "every": "nightly",
    "maxAgeMs": 129600000,
