@@ -90,3 +90,24 @@ test('Escape closes the tour and restores keyboard focus to its original control
   assert.equal(h.w.document.querySelector('.fx-tour'), null);
   assert.equal(h.w.document.activeElement, h.command);
 });
+
+test('tour keys do not activate underlying Terminal shortcuts or block native defaults', t => {
+  const h = harness(t);
+  const seen = [];
+  h.w.document.addEventListener('keydown', event => seen.push(event.key));
+  const press = (node, key) => node.dispatchEvent(
+    new h.w.KeyboardEvent('keydown', {key, bubbles:true, cancelable:true})
+  );
+  for (const key of ['/', 'F1', 'F5', 'Enter', ' ']) {
+    assert.equal(press(h.w.document.activeElement, key), true, key + ' keeps its native default');
+    assert.deepEqual(seen, [], key + ' must not run underlying page shortcuts');
+  }
+  assert.equal(press(h.w.document.activeElement, 'ArrowRight'), false);
+  assert.equal(h.card.querySelector('.fx-tour-head h2').textContent, 'Command bar');
+  assert.equal(press(h.w.document.activeElement, 'Escape'), false);
+  assert.equal(h.w.document.querySelector('.fx-tour'), null);
+  assert.equal(h.w.document.activeElement, h.command);
+  assert.deepEqual(seen, []);
+  assert.equal(press(h.command, '/'), true);
+  assert.deepEqual(seen, ['/'], 'Terminal shortcuts can be used again after closing the tour');
+});

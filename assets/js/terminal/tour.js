@@ -172,6 +172,8 @@
     go(0);
   }
   function key(e) {
+    // Do not let modal input also activate shortcuts on the Terminal behind it.
+    e.stopPropagation();
     if (e.key === 'Escape') { e.preventDefault(); finish(); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); at === list.length - 1 ? finish() : go(at + 1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); go(at - 1); }
