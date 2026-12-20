@@ -62,7 +62,7 @@
   (root.FynxTerminalPlugins = root.FynxTerminalPlugins || []).push((T, PG) => {
     const {S, el, btn, store, shortOf, nameOf, quoteFor, symClass, signed, fmt, digitsOf, say} = T;
     const $ = id => document.getElementById(id);
-    const A = {bridge: null, user: null, items: [], followed: [], rules: [], prefs: null, prefPending: null, sent: new Set(), open: false};
+    const A = {bridge: null, user: null, items: [], followed: [], rules: [], prefs: null, prefPending: null, readPending: null, sent: new Set(), open: false};
     const C = root.FynxAlertsCore;
     // Bell in the Terminal header, next to Edit.
     const top = document.querySelector('.fx-top-actions, #fx-edit')?.parentElement;
@@ -136,11 +136,36 @@
       }
       (target || bell).focus({preventScroll: true});
     }
+    async function markAllUnread() {
+      if (!A.user || !A.bridge || A.readPending) return;
+      const ids = new Set(unread().map(i => i.id));
+      if (!ids.size) return;
+      const pending = {}, epoch = accountEpoch;
+      A.readPending = pending;
+      draw();
+      try {
+        await A.bridge.markAllRead([...ids]);
+        if (epoch !== accountEpoch) return;
+        for (const item of A.items) if (ids.has(item.id)) item.read = true;
+        paintBadge();
+      } catch (error) {
+        if (epoch === accountEpoch) {
+          say('Could not mark all notifications as read. Try again.');
+          T.report('notify-readall', error);
+        }
+      } finally {
+        if (A.readPending === pending) {
+          A.readPending = null;
+          if (A.open) draw();
+        }
+      }
+    }
     function renderDrop() {
       drop.replaceChildren();
       const head = el('div', 'fx-bellhead'); head.append(el('b', '', 'NOTIFICATIONS'), el('span', '', A.user ? `${unread().length} unread` : ''));
       if (A.user && unread().length) {
-        const readAll = btn('Mark all read', 'fx-belllink', async () => { const ids = unread().map(i => i.id); A.items.forEach(i => { i.read = true; }); paintBadge(); draw(); try { await A.bridge.markAllRead(ids); } catch (e) { T.report('notify-readall', e); } });
+        const readAll = btn('Mark all read', 'fx-belllink', markAllUnread);
+        if (A.readPending) { readAll.setAttribute('aria-disabled', 'true'); readAll.setAttribute('aria-busy', 'true'); }
         focusKeys.set(readAll, 'mark-all'); head.append(readAll);
       }
       drop.append(head);
@@ -271,7 +296,7 @@
     /* Bridge (module): account, notifications, preferences, watchlists. */
     function attach(b) {
       if (A.bridge) return; A.bridge = b;
-      b.onUser(user => { accountEpoch++; recentAttempts.clear(); A.user = user; A.items = []; A.followed = []; A.rules = []; A.prefs = null; A.prefPending = null; loadSent(); paintBadge(); if (A.open) draw(false); });
+      b.onUser(user => { accountEpoch++; recentAttempts.clear(); A.user = user; A.items = []; A.followed = []; A.rules = []; A.prefs = null; A.prefPending = null; A.readPending = null; loadSent(); paintBadge(); if (A.open) draw(false); });
       b.onNotifications(items => { A.items = items; paintBadge(); if (A.open) draw(); });
       b.onAccount(({followed, rules, prefs}) => { A.followed = (followed || []).map(s => String(s).toUpperCase()); A.rules = rules || []; A.prefs = prefs || null; decorate(); if (A.open) draw(); T.R?.('mkts'); scan(); });
       if (A.open) draw();
