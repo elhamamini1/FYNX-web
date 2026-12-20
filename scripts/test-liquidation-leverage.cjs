@@ -22,6 +22,7 @@ function run(values) {
   doc.getElementById('calculateBtn').click();
   const rows = [...doc.querySelectorAll('#levTable tbody tr')].map(tr => [...tr.cells].map(td => td.textContent.replace(/\s+/g, ' ').trim()));
   const out = { price:doc.getElementById('liqPriceValue').textContent, title:doc.getElementById('riskTitle').textContent, rows, hidden: doc.getElementById('levCard').hidden, pill: doc.getElementById('maxLeveragePill').textContent, bad: [...doc.querySelectorAll('#levTable tbody tr.lev-bad')].length };
+  out.selectedLeverageRow = rows[[...doc.querySelectorAll('#levTable tbody tr')].findIndex(tr => tr.classList.contains('lev-yours'))];
   out.stopCheck = doc.getElementById('stopCheckPill').textContent;
   out.loss = doc.getElementById('stopLossValue').textContent;
   out.worseFillHidden = doc.getElementById('worseFillCard')?.hidden;
@@ -174,10 +175,15 @@ test('one floating-point unit does not make an exact liquidation boundary look s
     assert.match(at.stopCheck,/liquidation at or before stop/);
     assert.equal(at.loss,'$250.00');
     assert.match(at.lossBudget,/Modeled margin loss/);
-    assert.match(at.rows.find(row=>row[0]===selected).at(-1),/^Liquidated/);
+    assert.ok(at.selectedLeverageRow, 'selected leverage row exists at the boundary');
+    assert.ok(at.selectedLeverageRow[0].startsWith(selected));
+    assert.match(at.selectedLeverageRow.at(-1),/^Liquidated/);
     const safe = run({...input,stopPrice:before,worseFillPrice:input.stopPrice});
     assert.match(safe.stopCheck,/stop hits before liquidation/);
-    assert.doesNotMatch(safe.rows.find(row=>row[0]===selected).at(-1),/Liquidated/);
+    // The selected leverage can also be tagged as the maximum for this stop.
+    assert.ok(safe.selectedLeverageRow, 'selected leverage row exists before the boundary');
+    assert.ok(safe.selectedLeverageRow[0].startsWith(selected));
+    assert.match(safe.selectedLeverageRow.at(-1),/^−\$/);
     assert.match(safe.worseFill,/At or beyond estimated liquidation/);
     assert.match(run({...input,stopPrice:after}).stopCheck,/liquidation at or before stop/);
   }

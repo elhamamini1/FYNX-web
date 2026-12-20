@@ -344,3 +344,19 @@ test('obsolete capture failure does not report a failure on the new result', asy
   assert.equal(app.el('toast').textContent, '');
   assert.equal(app.el('rrOut').textContent, '4.00');
 });
+
+test('price differences below machine epsilon retain their ratio and do not display as zero', () => {
+  for (const [stop, target] of [
+    ['0.000000000000000011', '0.000000000000000023'],
+    ['0.000000000000000023', '0.000000000000000011']
+  ]) {
+    const { el, calculate } = boot();
+    calculate('0.000000000000000020', stop, target);
+    const short = Number(stop) > Number(target);
+    assert.equal(el('rrOut').textContent, short ? '3.00' : '0.33');
+    assert.equal(el('beOut').textContent, short ? '25.0%' : '75.0%');
+    assert.ok(Number(el('riskOut').textContent) > 0);
+    assert.ok(Number(el('rewardOut').textContent) > 0);
+    assert.ok(Number(el('entryOut').textContent) > 0);
+  }
+});
