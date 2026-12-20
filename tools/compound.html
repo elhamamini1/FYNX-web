@@ -1137,6 +1137,16 @@
                 magnitude + (difference < 0 ? " lower" : " higher");
               message = "Alternative ending balance: " + formatCurrency(value) + ". Compared with " +
                 formatCurrency(endingBalance) + " in the main projection: " + delta + ".";
+              const goal = optionalNumber("goalAmount");
+              if (Number.isFinite(goal) && goal > 0) {
+                const gap = value - goal;
+                const relation = gap === 0 ? "matches" : gap > 0 ? "exceeds" : "falls short of";
+                const gapText = gap === 0 ? "" : Math.abs(gap) < 0.005
+                  ? " by less than one cent"
+                  : " by " + formatCurrency(Math.abs(gap));
+                message += " This " + relation + " your " + formatCurrency(goal) +
+                  " savings goal" + gapText + " (before inflation).";
+              }
             }
           }
         }
