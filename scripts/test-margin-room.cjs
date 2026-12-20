@@ -478,14 +478,18 @@ test('an adverse scenario reports distance to a chosen threshold without roundin
     assert.doesNotMatch(output(),/Custom threshold/);
     set('customMarginLevel','100');
     assert.match(output(),/Margin level: 110\.00%.*10 pips of additional adverse move/);
+    assert.doesNotMatch(output(),/equity shortfall/);
     set('adverseMovePips','19.9999');
     assert.match(output(),/less than 0\.1 pip of additional adverse move/);
     set('adverseMovePips','20','change');
     assert.match(output(),/at the selected margin level/);
+    assert.doesNotMatch(output(),/equity shortfall/);
     set('adverseMovePips','20.0001');
     assert.match(output(),/less than 0\.1 pip past the selected level/);
+    assert.match(output(),/Modeled equity shortfall: less than \$0\.01 if used margin stays the same/);
     set('customMarginLevel','110','change');
     assert.match(output(),/10 pips past the selected level/);
+    assert.match(output(),/Modeled equity shortfall: \$100\.00 if used margin stays the same/);
     set('customMarginLevel','0');
     assert.doesNotMatch(output(),/Custom threshold/);
     set('customMarginLevel','100');
