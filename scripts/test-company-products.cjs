@@ -274,7 +274,7 @@ test('modified product link clicks preserve the open directory and native link b
   } finally {dom.window.close();}
 });
 
-test('Data and Enterprise each have a single searchable destination in the menu and directory', async () => {
+test('Data, API and Enterprise each have a single searchable destination in the menu and directory', async () => {
   const {dom,w} = await page();
   const directory = new JSDOM(read('products.html'));
   try {
@@ -282,7 +282,7 @@ test('Data and Enterprise each have a single searchable destination in the menu 
     const input = dialog.querySelector('[data-company-products-search]');
     const group = directory.window.document.querySelector('main [data-product-group]');
     assert.equal(group.id, 'products-data-enterprise');
-    for (const [search, destination] of [['public catalog','https://data.fynxfinanceworld.com/'],['enterprise console','/enterprise/']]) {
+    for (const [search, destination] of [['public catalog','https://data.fynxfinanceworld.com/'],['request builder','/api/'],['enterprise console','/enterprise/']]) {
       assert.equal(group.querySelectorAll('a[href="'+destination+'"]').length,1);
       input.value = search;
       input.dispatchEvent(new w.Event('input', {bubbles:true}));

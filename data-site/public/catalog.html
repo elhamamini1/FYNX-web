@@ -8,23 +8,24 @@
 <link rel="canonical" href="https://data.fynxfinanceworld.com/catalog">
 <meta name="theme-color" content="#f8faff">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/site.css?v=20261220">
-<script src="/assets/site.js?v=20261220-2" defer></script>
+<link rel="stylesheet" href="/assets/site.css?v=20261220-funds-1">
+<link rel="stylesheet" href="/assets/institutional.css?v=20261220-funds-1">
+<script src="/assets/site.js?v=20261220-funds-1" defer></script>
 </head>
-<body data-page="catalog">
+<body data-suite="data" data-page="catalog">
 <!-- header:start -->
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
-  <a class="brand" href="/" aria-label="FYNX Data home"><svg viewBox="0 0 34 34" aria-hidden="true"><path fill="currentColor" d="M3 3h30l-4 7H3zm0 11h23l-4 7H3zm0 11h14l-4 7H3z"/></svg>FYNX<span>Data</span></a>
+  <a class="brand" href="/" aria-label="FYNX Data home">FYNX<span>Data</span></a>
   <nav class="nav" aria-label="FYNX Data"><a href="/">Overview</a><a href="/catalog" aria-current="page">Catalog</a><a href="/sources">Sources</a><a href="/status">Status</a><a href="/docs">Docs</a></nav>
   <a class="btn primary" href="https://www.fynxfinanceworld.com/api/access">API access <span aria-hidden="true">↗</span></a>
-</div></header>
+</div></header><nav class="fynx-family" aria-label="FYNX platforms"><div><a href="https://www.fynxfinanceworld.com/">Finance World</a><a href="/" aria-current="location">Data</a><a href="https://www.fynxfinanceworld.com/api/">API</a><a href="https://www.fynxfinanceworld.com/enterprise/">Enterprise</a><a href="https://www.fynxfinanceworld.com/terminal">Terminal</a><a href="https://www.fynxfinanceworld.com/products">Products</a></div></nav>
 <!-- header:end -->
 <main id="main">
   <div class="wrap page-head">
     <p class="eyebrow">Catalog</p>
     <h1>Dataset catalog</h1>
-    <p class="lead">Filter by topic and access. Follow the source on a dataset to check how it can be used.</p>
+    <p class="lead">Compare up to four datasets. Review provider terms and confirm route availability in your workspace before integration.</p>
   </div>
   <section class="wrap">
     <div class="toolbar">
@@ -32,13 +33,16 @@
       <input id="q" type="search" placeholder="Search datasets or sources" aria-label="Search datasets or sources" autocomplete="off">
       <select id="status" aria-label="Filter by availability">
         <option value="all">All availability</option>
-        <option value="available">Available via API</option>
+        <option value="available">All API documentation</option>
+        <option value="standard">API routes</option>
+        <option value="preview">API previews</option>
         <option value="internal">Inside FYNX products</option>
         <option value="planned">Planned</option>
       </select>
     </div>
     <div class="chips" id="cats" role="group" aria-label="Filter by category" style="margin-bottom:16px"></div>
     <p class="muted" id="count" aria-live="polite" style="font-size:14px;margin:0 0 10px"></p>
+    <section id="selection" aria-label="Dataset comparison" hidden></section>
     <div class="list" id="list"></div>
   </section>
 </main>

@@ -1,0 +1,45 @@
+/* The Finance World masthead, type and page rules used by all three products. */
+body[data-suite]{
+ --fw-sans:Arial,Helvetica,sans-serif;--fw-ink:#111613;--fw-line:#d9dddb;--fw-muted:#5d6660;--fw-soft:#f4f6f4;--fw-green:#174c3b;
+ font-family:var(--fw-sans);-webkit-font-smoothing:antialiased
+}
+body[data-suite] :where(button,input,select,textarea){font-family:inherit}
+body[data-suite] :where(h1,h2,h3,h4){font-family:var(--fw-sans)}
+body[data-suite] :is(.ent-header,.top,.header,.ws-header){background:#050605;color:#fff;border-bottom:1px solid #303733;box-shadow:none}
+body[data-suite] :is(.ent-header .ent-wrap,.top .wrap,.header,.ws-header){min-height:68px}
+body[data-suite] :is(.top .brand,.header .brand,.ws-header .brand,.ent-header .ent-brand){display:flex;align-items:center;font:800 25px/1 var(--fw-sans);letter-spacing:-.06em;color:#fff;gap:11px;white-space:nowrap;text-decoration:none}
+body[data-suite] :is(.header,.ws-header,.top) .brand img{display:none}
+body[data-suite] .ent-brand b{font:inherit}
+body[data-suite] :is(.top .brand,.header .brand,.ws-header .brand,.ent-header .ent-brand) span{display:block;font:500 17px/1.15 var(--fw-sans);color:#d6e1da;letter-spacing:-.025em;text-transform:none;border-left:1px solid #47514b;padding-left:11px}
+body[data-suite] :is(.top .nav,.header nav,.ent-nav) a:not(.ent-nav-cta),body[data-suite] :is(.ws-header a:not(.brand),.header-signin,.ent-menu,.menu-toggle){color:#e7ece9;font:600 14px/1.3 var(--fw-sans);text-decoration:none}
+body[data-suite] :is(.top .nav,.header nav,.ent-nav) a:not(.ent-nav-cta):is(:hover,[aria-current]){color:#a1dbbc;background:transparent}
+body[data-suite] :is(.ent-nav .ent-nav-cta,.top .btn.primary,.header .api-start){color:#fff;background:#192b21;border:1px solid #7ca88f;border-radius:0;font:700 14px/1.3 var(--fw-sans)}
+body[data-suite] :is(.ent-nav .ent-nav-cta,.top .btn.primary,.header .api-start):hover{background:#22563f;color:white}
+body[data-suite] .fp-launch{background:#141714;border-color:#323733}
+body[data-suite] .fynx-family{display:block;background:#1d221f;border-bottom:1px solid #121613;margin:0;padding:0}
+body[data-suite] .fynx-family>div{max-width:1384px;padding:0 32px;margin:auto;display:flex;gap:32px;align-items:center}
+body[data-suite] .fynx-family a{display:flex;align-items:center;position:relative;color:#eff3f0;font:600 13px/1.2 var(--fw-sans);letter-spacing:.005em;min-height:44px;white-space:nowrap;text-decoration:none}
+body[data-suite] .fynx-family a:last-child{margin-left:auto}
+body[data-suite] .fynx-family a:is([aria-current],:hover){color:#a0d9ba}
+.fynx-family a[aria-current]:after{content:"";position:absolute;inset:auto 0 0;height:3px;background:#91d0ae}
+body[data-suite] :is(header,.fynx-family) :focus-visible{outline:2px solid #b0f2d1;outline-offset:-2px}
+body[data-suite] :is(.mast h1,.ent-hero h1,.hero h1){font:800 clamp(40px,4.2vw,62px)/1.01 var(--fw-sans);letter-spacing:-.055em;margin:0 0 20px;text-wrap:balance}
+body[data-suite] :is(.mast .lead,.ent-hero .ent-lead,.hero .lead){font:400 16px/1.6 var(--fw-sans);letter-spacing:-.01em;margin:0;max-width:580px}
+body[data-suite] :is(.mast .eyebrow,.ent-eyebrow,.hero .kicker,.section-head .eyebrow,.next small){font:700 11px/1.4 var(--fw-sans);text-transform:uppercase;letter-spacing:.12em;margin:0 0 16px}
+body[data-suite] :is(.btn,.ent-btn,.button){border-radius:0;font-family:var(--fw-sans);font-weight:700}
+body[data-suite] .fp-trigger{letter-spacing:normal}
+@media(max-width:900px){
+ body[data-suite] .fynx-family>div{gap:20px;padding:0 20px}
+ body[data-suite] :is(.mast h1,.ent-hero h1,.hero h1){font-size:clamp(35px,6.2vw,50px)}
+}
+@media(max-width:660px){
+ body[data-suite] .fynx-family>div{gap:0;justify-content:space-between;padding:0 17px}
+ body[data-suite] .fynx-family a{font-size:12px;min-height:41px}
+ body[data-suite] .fynx-family a:last-child{display:none}
+ body[data-suite] :is(.top .brand,.header .brand,.ws-header .brand,.ent-header .ent-brand){font-size:22px;gap:8px}
+ body[data-suite] :is(.top .brand,.header .brand,.ws-header .brand,.ent-header .ent-brand) span{font-size:15px;padding-left:8px}
+ body[data-suite] :is(.mast h1,.ent-hero h1,.hero h1){font-size:clamp(35px,9vw,46px)}
+ body[data-suite] :is(.mast .lead,.ent-hero .ent-lead,.hero .lead){font-size:15px}
+ body[data-suite] :is(.ent-header .ent-wrap,.header,.ws-header){min-height:61px}
+}
+@media(max-width:370px){body[data-suite] .fynx-family a{font-size:11px}}

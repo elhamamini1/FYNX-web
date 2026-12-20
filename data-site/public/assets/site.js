@@ -25,8 +25,8 @@
       return [(x*625 + y*138 - 45).toFixed(1), (262 + y*153 - x*58 - z).toFixed(1)].join(',');
     }
     let drawing = `<defs>
-      <linearGradient id="thread"><stop stop-color="#7baaf9"/><stop offset=".44" stop-color="#1154d8"/><stop offset=".77" stop-color="#173fbf"/><stop offset="1" stop-color="#309eda"/></linearGradient>
-      <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#b0c9ec"/></pattern>
+      <linearGradient id="thread"><stop stop-color="#80b79b"/><stop offset=".44" stop-color="#196848"/><stop offset=".77" stop-color="#134834"/><stop offset="1" stop-color="#29986a"/></linearGradient>
+      <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#bedacd"/></pattern>
       <radialGradient id="fade"><stop offset=".52" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
       <mask id="mask" x="-30%" y="-30%" width="160%" height="160%"><ellipse cx="350" cy="235" rx="435" ry="286" fill="url(#fade)"/></mask>
     </defs><g mask="url(#mask)"><rect x="-70" y="-45" width="880" height="565" fill="url(#dots)"/>`;
@@ -36,20 +36,33 @@
     }
     for (let j=0; j<=49; j++) {
       const points = Array.from({length:64},(_,i)=>point(j/49,i/63));
-      drawing += `<polyline points="${points.join(' ')}" stroke="#205ad0" stroke-opacity=".33" stroke-width=".7" fill="none"/>`;
+      drawing += `<polyline points="${points.join(' ')}" stroke="#187451" stroke-opacity=".33" stroke-width=".7" fill="none"/>`;
     }
     canvas.innerHTML = drawing + '</g>';
   }
   terrain();
 
   const STATUS = {
-    available: { label: 'Available via API', cls: 'b-ok' },
+    available: { label: 'API routes', cls: 'b-ok' },
+    standard: { label: 'API routes', cls: 'b-ok' },
+    preview: { label: 'API preview', cls: 'b-warn' },
     internal: { label: 'Inside FYNX products', cls: '' },
     planned: { label: 'Planned', cls: 'b-plain' }
   };
+  const mainSite = 'https://www.fynxfinanceworld.com';
+  const access = d => d.operations?.some(op => op.preview) ? 'preview' : d.status === 'available' ? 'standard' : d.status;
+  function detail(d, query='') {
+    const routes = d.operations || [];
+    if (!routes.length) return '';
+    const link = (op, label) => `<a class="detailslink" href="${mainSite}/api/?endpoint=${encodeURIComponent(op.route)}#request-builder">${esc(label)} →</a>`;
+    if (routes.length === 1) return link(routes[0], 'Build request');
+    const match = query && routes.filter(op => op.route.includes(query));
+    if (match && match.length === 1) return link(match[0], match[0].route);
+    return `<details class="routes"><summary>${routes.length} API examples</summary>${routes.map(op=>link(op,op.route)).join('')}</details>`;
+  }
   const LICENSE = {
-    open: { label: 'Open', cls: 'b-ok', text: 'Public domain or open license. May be redistributed with attribution.' },
-    conditional: { label: 'Conditional', cls: 'b-ok', text: 'Redistributed only under the conditions the provider sets, which FYNX Data enforces.' },
+    open: { label: 'Open', cls: 'b-ok', text: 'Check the original source for attribution and reuse requirements.' },
+    conditional: { label: 'Conditional', cls: 'b-ok', text: 'The provider limits reuse. Review its terms for the intended channel and audience.' },
     display: { label: 'Display only', cls: 'b-warn', text: 'Shown inside FYNX products with attribution. Never redistributed.' },
     restricted: { label: 'Restricted', cls: 'b-bad', text: 'No commercial license on current terms. Blocked from every external channel and scheduled for replacement.' },
     review: { label: 'In review', cls: 'b-warn', text: 'Terms not yet confirmed. Blocked externally until reviewed.' },
@@ -79,26 +92,29 @@
 
   // ---- Overview ----------------------------------------------------------------------
   async function overview() {
-    const c = await json('/data/catalog.json');
+    const c = await json('/data/catalog.json?v=funds-1');
     const available = c.datasets.filter(d => d.status === 'available');
+    const preview = available.filter(d=>access(d)==='preview').length;
+    $('#suggestions').innerHTML = c.datasets.map(d=>`<option value="${esc(d.name)}"></option>`).join('');
     $('#stats').innerHTML = [
       [c.datasets.length, 'Datasets in the catalog'],
-      [available.length, 'API datasets'],
+      [available.length-preview, 'API datasets'],
       [c.sources.length, 'Registered providers'],
-      [c.categories.length, 'Data categories']
+      [preview, 'Dataset previews']
     ].map(([n, l]) => `<div class="card stat"><div class="n">${esc(n)}</div><div class="l">${esc(l)}</div></div>`).join('');
     $('#verified').textContent = fmtDate(c.verified);
     const icons = ['M3 19V5m0 14h18M6 14l5-6 4 3 6-7','M4 20h16M6 16V9m6 7V9m6 7V9M2 7l10-5 10 5z','M4 21V3h11v18M8 7h3m-3 4h3m-3 4h3m4-5h5v11H3','M5 3h10l4 4v14H5zM9 11h6m-6 4h6M14 3v5h5'];
-    $('#available').innerHTML = available.slice(0,4).map((d,i) => `
+    $('#available').innerHTML = ['market-hours','filings','options-analytics','fx-reference-rates'].map(id=>available.find(d=>d.id===id)).filter(Boolean).map((d,i) => `
       <div class="row"><div class="dataset-name"><span class="dataset-icon" aria-hidden="true"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${icons[i]}"/></svg></span>
       <div><h3><a href="${esc(catalogLink(d.name))}">${esc(d.name)}</a></h3><div class="desc">${esc(d.description)}</div></div></div>
-      <div class="meta">${esc(d.frequency)}</div><div><code>${esc(d.api)}</code></div></div>`).join('');
+      <div class="meta">${esc(d.frequency)}</div><div class="badges">${badge(STATUS[access(d)].label, STATUS[access(d)].cls)}${detail(d)}</div></div>`).join('');
   }
 
   // ---- Catalog -----------------------------------------------------------------------
   async function catalogPage() {
-    const c = await json('/data/catalog.json');
+    const c = await json('/data/catalog.json?v=funds-1');
     const field = $('#q'), select = $('#status');
+    const selected = new Set((params.get('compare') || '').split(',').filter(id=>c.datasets.some(d=>d.id===id)).slice(0,4));
     let cat = c.categories.some(x => x.id === params.get('category')) ? params.get('category') : 'all';
     let status = Object.hasOwn(STATUS,params.get('status')) ? params.get('status') : 'all';
     field.value = params.get('q') || ''; select.value = status;
@@ -109,24 +125,86 @@
     const names = Object.fromEntries(c.categories.map(x => [x.id, x.name]));
     const src = Object.fromEntries(c.sources.map(s => [s.id, s.name]));
     function draw() {
-      remember({q:field.value.trim(),category:cat,status});
-      const rows = c.datasets.filter(d => (cat === 'all' || d.category === cat) && (status === 'all' || d.status === status) &&
-        (!q || [d.name, d.id, d.api, d.description, names[d.category], ...d.sources.map(s => src[s])].join(' ').toLowerCase().includes(q)));
+      remember({q:field.value.trim(),category:cat,status,compare:[...selected].join(',')});
+      compare();
+      const rows = c.datasets.filter(d => (cat === 'all' || d.category === cat) && (status === 'all' || d.status === status || access(d) === status) &&
+        (!q || [d.name, d.id, d.api, ...(d.operations || []).map(op=>op.route), d.description, names[d.category], ...d.sources.map(s => src[s])].join(' ').toLowerCase().includes(q)));
       $('#count').textContent = rows.length + (rows.length === 1 ? ' dataset' : ' datasets');
       $('#list').innerHTML = rows.length ? rows.map(d => {
-        const st = STATUS[d.status];
-        const from = d.sources.length ? 'From ' + d.sources.map(id => `<a href="/sources?provider=${encodeURIComponent(id)}">${esc(src[id])}</a>`).join(', ') : 'Computed by FYNX from your inputs';
+        const st = STATUS[access(d)];
+        const from = d.sources.length ? 'From ' + d.sources.map(id => `<a href="/sources?provider=${encodeURIComponent(id)}">${esc(src[id])}</a>`).join(', ') : 'FYNX calculation or schedule';
         return `<div class="row"><div><h3>${esc(d.name)}</h3><div class="desc">${esc(d.description)}</div><div class="meta">${from}</div></div>
           <div class="meta">${esc(names[d.category])}<br>${esc(d.frequency)}</div>
-          <div class="badges">${badge(st.label, st.cls)}${d.api ? `<code>${esc(d.api)}</code><a class="detailslink" href="/docs#request">Request guide →</a>` : ''}</div></div>`;
+          <div class="badges">${badge(st.label, st.cls)}${d.api ? `<code>${esc(d.api)}</code>${detail(d,q)}` : ''}<button class="compare-btn" data-pick="${esc(d.id)}" type="button" aria-label="Compare ${esc(d.name)}" aria-pressed="${selected.has(d.id)}" ${selected.size>=4&&!selected.has(d.id)?'disabled':''}>${selected.has(d.id)?'✓ Selected':'+ Compare'}</button></div></div>`;
       }).join('') : '<div class="empty">No datasets match. <a href="/catalog">Clear filters</a></div>';
     }
+    const box = $('#selection');
+    const review = document.createElement('a');
+    review.href = '#selection';
+    review.className = 'review-selection';
+    review.hidden = true;
+    box.after(review);
+    const observer = window.IntersectionObserver && new IntersectionObserver(([entry])=>{
+      review.hidden = !selected.size || entry.isIntersecting || entry.boundingClientRect.bottom > 0;
+    });
+    function compare() {
+      const entries = c.datasets.filter(d=>selected.has(d.id));
+      if (!entries.length) observer?.disconnect();
+      else if (box.hidden) observer?.observe(box);
+      box.hidden = !entries.length;
+      review.textContent = 'Review selection ('+entries.length+'/4) ↑';
+      if (!entries.length) review.hidden = true;
+      if (!entries.length) { box.replaceChildren(); return; }
+      const href = mainSite+'/enterprise/?datasets='+encodeURIComponent([...selected].join(','))+'#capacity';
+      box.innerHTML = `<div class="compare-head"><h2>Coverage comparison · ${entries.length}/4</h2><button type="button" data-clear>Clear all</button></div>
+        <div class="compare-grid">${entries.map(d=>{
+          const providers = d.sources.map(id=>c.sources.find(s=>s.id===id)).filter(Boolean);
+          const scopes=[...new Set((d.operations||[]).map(op=>op.scope))];
+          return `<article><h3>${esc(d.name)}</h3>
+            <p>${esc(STATUS[access(d)].label)} · ${esc(d.frequency)}</p>
+            <p>${providers.map(s=>`<a href="/sources?provider=${encodeURIComponent(s.id)}">${esc(s.name)} · ${esc(LICENSE[s.license].label)}</a>`).join('<br>') || 'FYNX calculation or schedule'}</p>
+            ${scopes.length ? '<code>'+esc(scopes.join(', '))+'</code>' : '<strong>No public API</strong>'}
+            <div>${detail(d,q)}</div><button type="button" data-pick="${esc(d.id)}" aria-label="Remove ${esc(d.name)}">Remove</button></article>`;
+        }).join('')}</div>
+        <div class="compare-footer"><a class="btn primary" href="${esc(href)}">Plan team access →</a><button class="btn" type="button" data-export>Download metadata</button><button class="btn" type="button" data-share>Copy comparison link</button></div>
+        <small>Metadata only. Review individual terms before using or distributing data.</small>`;
+    }
+    function change(id) {
+      if (selected.has(id)) selected.delete(id);
+      else if (selected.size<4) selected.add(id);
+      draw();
+      const target = Array.from($('#list').querySelectorAll('[data-pick]')).find(b=>b.dataset.pick===id);
+      if (target) target.focus({preventScroll:true});
+    }
+    $('#list').addEventListener('click', e=>{
+      const id = e.target.closest('[data-pick]')?.dataset.pick;
+      if(id) change(id);
+    });
+    box.addEventListener('click', async e=>{
+      const b=e.target.closest('button');
+      if (!b) return;
+      if (b.dataset.pick) change(b.dataset.pick);
+      if (b.hasAttribute('data-clear')) { selected.clear(); draw(); field.focus(); }
+      if (b.hasAttribute('data-share')) {
+        try { await navigator.clipboard.writeText(location.href); b.textContent='Link copied'; }
+        catch { b.textContent='Copy the address from your browser'; }
+      }
+      if (b.hasAttribute('data-export')) {
+        const datasets = c.datasets.filter(d=>selected.has(d.id));
+        const sources = c.sources.filter(s=>datasets.some(d=>d.sources.includes(s.id)));
+        const blob = new Blob([JSON.stringify({verified:c.verified,datasets,sources},null,2)],{type:'application/json'});
+        const a = document.createElement('a');
+        a.href=URL.createObjectURL(blob);a.download='fynx-coverage.json';a.click();
+        setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+      }
+    });
+
     draw();
   }
 
   // ---- Sources and licensing -----------------------------------------------------------
   async function sourcesPage() {
-    const c = await json('/data/catalog.json');
+    const c = await json('/data/catalog.json?v=funds-1');
     $('#verified').textContent = fmtDate(c.verified);
     const counts = {};
     c.sources.forEach(s => { counts[s.license] = (counts[s.license] || 0) + 1; });
