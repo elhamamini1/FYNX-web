@@ -113,6 +113,14 @@ const keywords = {
     ],
     "intent": "membership"
   },
+  "FYNX Data": {
+    "primaryKeyword": "financial dataset catalog",
+    "secondaryKeywords": [
+      "financial data sources and licensing",
+      "market data feed status"
+    ],
+    "intent": "external"
+  },
   "My accounts": {
     "primaryKeyword": "trading account analytics and statement import",
     "secondaryKeywords": [

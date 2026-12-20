@@ -18,7 +18,7 @@ module.exports = [
     item('FYNX Finance World Wallet','/wallet/','Follow wallet development and join the public waitlist.','Waitlist'),
     item('Fynx Money','https://ea-la.github.io/fynx-finance-world/','Follow money-management development for traders. Real bank connections are not available.','Early-access waitlist'),
     item('FYNX Pro','/pro.html','Explore advanced tools, membership features and plans.'),
-    item('FYNX Data','https://data.fynxfinanceworld.com/','The financial data layer behind FYNX: dataset catalog, sources and licensing, and live feed status.','New'),
+    item('FYNX Data','https://fynx-data.web.app/','Browse financial datasets, check feed status and review sources and licensing.','New'),
     item('My accounts','/profile/accounts/','Trading account analytics and statement imports. Connections await the account service.','Connections pending'),
   ]},
   {id:'research',title:'Markets & research',items:[
