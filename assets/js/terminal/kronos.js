@@ -183,6 +183,13 @@
     const year = timestamp.getUTCFullYear();
     return year >= 1 && year <= 9999 ? timestamp.toISOString() : '';
   }
+  function pastForecastMonth(B, interval, index) {
+    const stamp = pastBarStamp(B, interval, index);
+    return /^\d{4}-(?:0[1-9]|1[0-2])-/.test(stamp) ? stamp.slice(0, 7) : '';
+  }
+  function pastForecastMonths(B, interval, tests) {
+    return [...new Set(tests.map(x => pastForecastMonth(B, interval, x.e)).filter(Boolean))].sort().reverse();
+  }
   function pastBarDisplay(B, interval, i) {
     const stamp = pastBarStamp(B, interval, i);
     if (!stamp) return 'Unavailable';
@@ -399,6 +406,13 @@
       for (const [value, name] of [['all', 'Any median outcome'], ['above', 'Median above close'], ['below', 'Median below close'], ['exact', 'Exact close'], ['unavailable', 'Median comparison unavailable']]) {
         const option = el('option', '', name); option.value = value; medianFilter.append(option);
       }
+      const monthLabel = el('label', '', o.tf === '1h' ? 'Forecast month (UTC) ' : 'Forecast month ');
+      const monthFilter = el('select'); monthFilter.id = 'fx-kr-past-month-filter';
+      monthFilter.style.minHeight = '44px'; monthLabel.htmlFor = monthFilter.id; monthLabel.append(monthFilter);
+      const months = pastForecastMonths(B, o.tf, c.tests);
+      for (const [value, text] of [['all', 'All months'], ...months.map(month => [month, month])]) {
+        const option = el('option', '', text); option.value = value; monthFilter.append(option);
+      }
       const sortLabel = el('label', '', 'Sort past forecasts '), sort = el('select');
       sort.id = 'fx-kr-past-sort'; sort.style.minHeight = '44px'; sortLabel.htmlFor = sort.id; sortLabel.append(sort);
       for (const [value, text] of [['recent', 'Newest first'], ['miss', 'Largest range miss first']]) {
@@ -442,7 +456,8 @@
         const option = el('option', '', name); option.value = id; rangeFilter.append(option);
       }
       const shownWindows = () => {
-        const shown = c.tests.filter(x => pastCheckMatches(x, filter.value, rangeFilter.value, medianFilter.value));
+        const shown = c.tests.filter(x => pastCheckMatches(x, filter.value, rangeFilter.value, medianFilter.value)
+          && (monthFilter.value === 'all' || pastForecastMonth(B, o.tf, x.e) === monthFilter.value));
         return sort.value === 'miss' ? rankPastRangeMisses(shown) : shown;
       };
       const downloadStatus = el('span', 'fx-kr-status'); downloadStatus.setAttribute('role', 'status');
@@ -470,7 +485,7 @@
         for (const [window, row] of rowForWindow) row.hidden = !shown.has(window);
         for (const window of windows) tbody.append(rowForWindow.get(window));
         download.disabled = shown.size === 0; downloadStatus.textContent = '';
-        summary.textContent = `Showing ${shown.size} of ${c.m} windows. Kronos closer: ${totals.kronos}; no change closer: ${totals.flat}; same error: ${totals.tie}; unavailable: ${totals.unavailable}. Range totals: ${rangeTotals.inside} inside; ${rangeTotals.below} below; ${rangeTotals.above} above; ${rangeTotals.unavailable} unavailable.`;
+        summary.textContent = `Showing ${shown.size} of ${c.m} windows. Across all checked windows: Kronos closer: ${totals.kronos}; no change closer: ${totals.flat}; same error: ${totals.tie}; unavailable: ${totals.unavailable}. Range totals: ${rangeTotals.inside} inside; ${rangeTotals.below} below; ${rangeTotals.above} above; ${rangeTotals.unavailable} unavailable.`;
         summary.append(el('br'), el('span', '', pastBandLine(windows)),
           el('br'), el('span', '', pastMedianSideLine(windows)),
           el('br'), el('span', '', pastPairedMeanLine(windows)));
@@ -478,7 +493,10 @@
       filter.addEventListener('change', updateRows); rangeFilter.addEventListener('change', updateRows);
       medianFilter.addEventListener('change', updateRows);
       sort.addEventListener('change', updateRows);
-      updateRows(); controls.append(label, rangeLabel, medianLabel, sortLabel, download, downloadStatus);
+      monthFilter.addEventListener('change', updateRows);
+      updateRows(); controls.append(label, rangeLabel, medianLabel);
+      if (months.length) controls.append(monthLabel);
+      controls.append(sortLabel, download, downloadStatus);
       const s2 = el('div', 'fx-kr-scroll');
       s2.tabIndex = 0; s2.setAttribute('role', 'region'); s2.setAttribute('aria-label', 'Past forecast comparison');
       s2.append(rows); box.append(controls, summary, s2, note('Both errors are absolute differences from the actual closing price, as a percentage of the starting close. No change uses that starting close as its forecast. Closer and median vs actual close compare before rounding. Range miss is the distance beyond the nearest band edge, as a percentage of the starting close. The CSV follows the shown order and uses decimals for errors (0.02 = 2%) and UTC timestamps for hourly bars. These are past checks, not a performance guarantee.'));
@@ -598,5 +616,5 @@
   T.RENDER.kronos = renderPanel;
   const grp = T.EXTRA_GROUPS.find(g => g[0] === 'Strategy lab'); if (grp) grp[1].push('kronos'); else T.EXTRA_GROUPS.push(['Strategy lab', ['kronos']]);
   if (PG) { PG.add('kronos', 'Kronos AI forecast', renderPage); T.PAGE_NAMES.push('KRONOS'); }
-  T.Kronos = {futureBars, stampOf, summarize, sampledCloseTarget, pastCheckStarts, pastBenchmarkError, pastRangeOutcome, pastCheckMatches, pastChecksCsv, pastBarDisplay, pastRangeMiss, rankPastRangeMisses, pastBandStats, pastMedianSides, pastPairedMeans, MODELS};
+  T.Kronos = {futureBars, stampOf, summarize, sampledCloseTarget, pastCheckStarts, pastBenchmarkError, pastRangeOutcome, pastCheckMatches, pastChecksCsv, pastForecastMonth, pastForecastMonths, pastBarDisplay, pastRangeMiss, rankPastRangeMisses, pastBandStats, pastMedianSides, pastPairedMeans, MODELS};
 });
