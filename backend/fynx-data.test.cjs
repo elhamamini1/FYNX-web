@@ -262,3 +262,25 @@ test('deploy: permission check targets the same runtime account the functions ru
   assert.equal(require('./data/service.cjs')._test.RUNTIME_SERVICE_ACCOUNT, RUNTIME_SA);
   assert.equal(RUNTIME_SA, 'fynx-c7a28@appspot.gserviceaccount.com');
 });
+
+test('positioning snapshots follow the six-hour publisher schedule and respect upstream stale flags', () => {
+  const now = Date.parse('2026-12-20T12:00:00Z');
+  for (const id of ['terminal-cot', 'terminal-policy']) {
+    const feed = feeds.feeds.find(f => f.id === id);
+    const stamp = new Date(now - 6 * 3600000).toISOString();
+    assert.equal(feed.every, '6 hours');
+    assert.equal(feeds.grade(feed, stamp, now).state, 'fresh');
+    assert.equal(feeds.grade(feed, stamp, now, true).state, 'stale');
+    assert.equal(feeds.grade(feed, stamp, now + 2 * 3600000).state, 'late');
+  }
+});
+
+test('catalog and status responses vary by Origin even for non-browser clients', () => {
+  const {headers} = require('./data/service.cjs')._test;
+  for (const origin of [undefined,'https://example.invalid','https://fynx-data.web.app','https://data.fynxfinanceworld.com']) {
+    const values = {};
+    headers({get:()=>origin}, {set:(k,v)=>{values[k]=v;},vary:k=>{values.Vary=k;}});
+    assert.equal(values.Vary,'Origin');
+    assert.equal(values['Access-Control-Allow-Origin'],origin==='https://example.invalid' ? undefined : origin);
+  }
+});

@@ -163,11 +163,11 @@
   async function statusPage() {
     $('#list').textContent = 'Checking publication times…';
     $('#overall').textContent = ''; $('#stats').replaceChildren(); $('#checked').textContent = '—';
-    const f = await json('/data/feeds.json');
+    const f = await json('/data/feeds.json?v=20261220-2');
     // Use the small server summary. If it is unavailable, read the public snapshots.
     let checkedAt = Date.now(), snapshot = null;
     try {
-      const response = await json('https://us-central1-fynx-c7a28.cloudfunctions.net/fynxDataStatus');
+      const response = await json('https://us-central1-fynx-c7a28.cloudfunctions.net/fynxDataStatus?site=' + encodeURIComponent(location.hostname));
       const stamp = Date.parse(response.checkedAt);
       if (Number.isFinite(stamp) && Math.abs(Date.now() - stamp) < 600000 && Array.isArray(response.feeds)) {
         snapshot = new Map(response.feeds.map(feed => [feed.id, feed]));
@@ -179,10 +179,12 @@
       try {
         const result = snapshot?.get(feed.id);
         if (result?.state === 'unreachable') return { ...feed, state: 'unreachable' };
-        const t = Date.parse(result ? result.updatedAt : (await json(feed.url))[feed.field]);
+        const source = result || await json(feed.url);
+        const t = Date.parse(result ? result.updatedAt : source[feed.field]);
+        const stale = result ? result.state === 'stale' : source.stale === true;
         if (!Number.isFinite(t) || t > now + 300000) return { ...feed, state: 'unknown' };
         const age = Math.max(0, now - t);
-        return { ...feed, updated: new Date(t).toLocaleString(), age, state: age <= feed.maxAgeMs ? 'fresh' : age <= feed.maxAgeMs * 4 ? 'late' : 'stale' };
+        return { ...feed, updated: new Date(t).toLocaleString(), age, state: stale ? 'stale' : age <= feed.maxAgeMs ? 'fresh' : age <= feed.maxAgeMs * 4 ? 'late' : 'stale' };
       } catch { return { ...feed, state: 'unreachable' }; }
     }));
     const n = s => results.filter(r => r.state === s).length;

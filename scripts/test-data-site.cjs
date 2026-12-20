@@ -13,7 +13,7 @@ async function page(t, url, request) {
   const {window:w} = new JSDOM(read(target.pathname.slice(1)+'.html'), {url:target.href,runScripts:'outside-only'});
   t.after(() => w.close());
   w.AbortSignal = AbortSignal;
-  w.fetch = async resource => ({ok:true,json:async () => resource.startsWith('/data/') ? JSON.parse(read(resource)) : request(resource)});
+  w.fetch = async resource => ({ok:true,json:async () => resource.startsWith('/data/') ? JSON.parse(read(resource.split('?')[0])) : request(resource)});
   w.eval(read('assets/site.js'));
   await tick();
   return w;
@@ -37,7 +37,7 @@ test('catalog filters survive reload and link to a specific provider', async t =
 test('status rejects future timestamps, shows failures and can recheck via public snapshots', async t => {
   let offline = false, fallbacks = 0;
   const w = await page(t, '/status', url => {
-    if (url.endsWith('/fynxDataStatus')) {
+    if (url.endsWith('/fynxDataStatus?site=data.fynxfinanceworld.com')) {
       if (offline) throw Error('Offline');
       return {checkedAt:new Date().toISOString(),feeds:feeds.map(({id},i)=>({id,state:i===0?'unreachable':'fresh',updatedAt:new Date(Date.now()+(i===1?600000:0)).toISOString()}))};
     }

@@ -39,8 +39,8 @@
    "name": "Commitments of Traders",
    "url": "https://raw.githubusercontent.com/elhamamini1/FYNX-web/terminal-data/cot.json",
    "field": "generatedAt",
-   "every": "15 min",
-   "maxAgeMs": 2700000,
+   "every": "6 hours",
+   "maxAgeMs": 25200000,
    "products": [
     "Terminal"
    ]
@@ -50,8 +50,8 @@
    "name": "Policy rates",
    "url": "https://raw.githubusercontent.com/elhamamini1/FYNX-web/terminal-data/policy.json",
    "field": "generatedAt",
-   "every": "15 min",
-   "maxAgeMs": 2700000,
+   "every": "6 hours",
+   "maxAgeMs": 25200000,
    "products": [
     "Terminal"
    ]
