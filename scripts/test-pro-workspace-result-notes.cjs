@@ -396,12 +396,15 @@ test('paid Simulator reports the zero-expectancy win rate and margin for current
     change('rewardRisk',2);
     assert.equal(benchmark(),null,'editing inputs removes the old number');
     await runCurrent();
+    const changed=()=>[...document.querySelectorAll('[aria-label="Changed simulation inputs"] li')].map(li=>li.textContent);
+    assert.deepEqual(changed(),['Reward/risk: 1.5 → 2']);
     assert.match(benchmark().textContent,/Latest run: 40% assumed vs 33\.33% break-even; 6\.67 percentage points above\./);
     assert.match(benchmark().textContent,/Baseline: 40% assumed vs 40% break-even; at break-even\./);
     assert.match(benchmark().textContent,/excludes fees and slippage/);
     assert.match(benchmark().textContent,/not the chance of a profitable account/);
     change('winRate',0);
     await runCurrent();
+    assert.deepEqual(changed(),['Win rate: 40% → 0%','Reward/risk: 1.5 → 2']);
     assert.match(benchmark().textContent,/0% assumed vs 33\.33% break-even; 33\.33 percentage points below/);
     change('winRate',100);
     await runCurrent();
@@ -409,7 +412,16 @@ test('paid Simulator reports the zero-expectancy win rate and margin for current
     change('winRate',33.3334);
     await runCurrent();
     assert.match(benchmark().textContent,/less than 0\.01 percentage points above/);
-    assert.deepEqual(requests.map(r=>r.action),['status','list','run','run','run','run']);
+    change('rewardRisk',1.5);
+    change('winRate',40.00001);
+    await runCurrent();
+    assert.deepEqual(changed(),['Win rate: 40% → 40.00001%']);
+    change('winRate',40);
+    assert.equal(document.querySelector('[aria-label="Changed simulation inputs"]'),null);
+    await runCurrent();
+    assert.deepEqual(changed(),[]);
+    assert.match(document.querySelector('.simulation-compare').textContent,/All five recorded inputs match.*different model version/);
+    assert.deepEqual(requests.map(r=>r.action),['status','list','run','run','run','run','run','run']);
   }, 'pro', {list:()=>[saved]});
 });
 
