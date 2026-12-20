@@ -644,6 +644,7 @@
       riskOut: document.getElementById("riskOut"),
     };
     let hasCalculated = false;
+    let resultRevision = 0;
     const MOVE_STEPS = [1, 5, 10, 20, 50, 100];
     function pipsText(p){
       const t = Number.isInteger(p) ? String(p) : p.toFixed(1);
@@ -756,6 +757,7 @@
     }
 
     function resetResults(){
+      ++resultRevision;
       el.emptyHint.style.display = "block";
       el.resultsBox.style.display = "none";
       el.pipSizeOut.textContent = "—";
@@ -987,17 +989,21 @@
     }
 
     async function downloadPNG(){
+      if (el.resultsBox.style.display === "none") return;
+      const revision = resultRevision;
+      const current = () => revision === resultRevision && el.resultsBox.style.display !== "none";
       try{
         const canvas = await html2canvas(el.resultsCard, {
           backgroundColor: null,
           scale: 2
         });
+        if (!current()) return;
         const a = document.createElement("a");
         a.download = "fynx-pip-calculator.png";
         a.href = canvas.toDataURL("image/png");
         a.click();
       } catch {
-        showToast("Download failed");
+        if (current()) showToast("Download failed");
       }
     }
 
