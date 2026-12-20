@@ -24,7 +24,7 @@
   'use strict';
   const VERSION = '1.0.0';
   const DAY = 86400000;
-  const MIN_FACTORS = 7, MIN_WEIGHT = 0.7, REQUIRED = ['financialStrength', 'profitability', 'valuation'], MAX_FILING_AGE_DAYS = 550, MIN_PRICE_DAYS = 200, MAX_PRICE_AGE_DAYS = 7;
+  const MIN_FACTORS = 7, MIN_WEIGHT = 0.7, MIN_YEARS = 3, REQUIRED = ['financialStrength', 'profitability', 'valuation'], MAX_FILING_AGE_DAYS = 550, MIN_PRICE_DAYS = 200, MAX_PRICE_AGE_DAYS = 7;
   const finite = v => typeof v === 'number' && Number.isFinite(v);
   const round = (v, d = 1) => finite(v) ? Math.round(v * 10 ** d) / 10 ** d : null;
   const median = a => { const s = a.filter(finite).sort((p, q) => p - q); return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : null; };
@@ -177,6 +177,7 @@
     const blockers = [];
     if (!F.p0) blockers.push('No annual US-GAAP 10-K facts were available for this company.');
     else if (filingAge > MAX_FILING_AGE_DAYS) blockers.push(`The latest 10-K period (${F.p0}) is ${filingAge} days old, more than the ${MAX_FILING_AGE_DAYS}-day limit.`);
+    else if (F.periods.length < MIN_YEARS) blockers.push(`Only ${F.periods.length} annual report${F.periods.length === 1 ? '' : 's'} on file; at least ${MIN_YEARS} are needed to judge growth and consistency.`);
     if (scored.length < MIN_FACTORS) blockers.push(`Only ${scored.length} of ${FACTORS.filter(f => f.weight > 0).length} scoreable factors had data; at least ${MIN_FACTORS} are required.`);
     const missingCore = REQUIRED.filter(id => !finite(factors.find(f => f.id === id).score));
     if (missingCore.length) blockers.push(`Required factor${missingCore.length > 1 ? 's' : ''} not scored: ${missingCore.map(id => FACTORS.find(f => f.id === id).name.toLowerCase()).join(', ')}.`);
@@ -234,14 +235,14 @@
   /* ---------------------------------------- published methodology ---------------------------------------- */
   const fmtPt = (v, fmt) => fmt === 'pct' ? (v * 100).toFixed(0) + '%' : fmt === 'share' ? (v * 100).toFixed(0) + '%' : fmt === 'yrs' ? v + ' yrs' : v + '×';
   const METHOD = {
-    version: VERSION, required: REQUIRED, minFactors: MIN_FACTORS, minWeight: MIN_WEIGHT, maxFilingAgeDays: MAX_FILING_AGE_DAYS, minPriceDays: MIN_PRICE_DAYS, maxPriceAgeDays: MAX_PRICE_AGE_DAYS, bands: BANDS,
+    version: VERSION, required: REQUIRED, minYears: MIN_YEARS, minFactors: MIN_FACTORS, minWeight: MIN_WEIGHT, maxFilingAgeDays: MAX_FILING_AGE_DAYS, minPriceDays: MIN_PRICE_DAYS, maxPriceAgeDays: MAX_PRICE_AGE_DAYS, bands: BANDS,
     factors: FACTORS.map(f => ({id: f.id, name: f.name, weight: f.weight, structural: f.structural || null,
       metrics: (f.metrics || []).map(id => ({id, label: M[id].label, breakpoints: M[id].pts.map(([x, y]) => `${fmtPt(x, M[id].fmt)} → ${y}`).join(', ')}))})),
     steps: [
       'Each input is mapped to 0–100 by straight-line interpolation between the published breakpoints. Values beyond the ends take the end score.',
       'A factor is the average of its inputs that could be computed. An input that cannot be computed is left out, never counted as zero or as 50.',
       'The overall score is the weight-averaged mean of the scored factors (weights shown). Competitive position and management are listed but carry no weight until measurable public inputs exist.',
-      `No overall score is published when financial strength, profitability or valuation cannot be scored, when fewer than ${MIN_FACTORS} factors are scored, when the scored factors cover less than ${MIN_WEIGHT * 100}% of the weight, or when the latest 10-K period ended more than ${MAX_FILING_AGE_DAYS} days ago.`,
+      `No overall score is published when fewer than ${MIN_YEARS} annual reports are on file, when financial strength, profitability or valuation cannot be scored, when fewer than ${MIN_FACTORS} factors are scored, when the scored factors cover less than ${MIN_WEIGHT * 100}% of the weight, or when the latest 10-K period ended more than ${MAX_FILING_AGE_DAYS} days ago.`,
       'Debt against zero or negative equity, or against negative operating cash flow, takes the bottom of that scale. A loss gives a zero or negative earnings yield, which scores 0.',
       'Diluted share count is derived as net income ÷ diluted EPS from the same 10-K. Debt is long-term debt plus its current portion; leases and other borrowings may be missing. Free cash flow is operating cash flow minus purchases of property and equipment.',
       'Financial companies (banks, insurers) report differently; several inputs may be unavailable or less comparable for them.',

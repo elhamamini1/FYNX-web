@@ -78,7 +78,7 @@ function category(file) {
   if (/^(?:privacy|terms|cookie-policy|risk-disclosure|affiliate-disclosure|data-sources|accessibility)/.test(file)) return 'legal';
   if (/journal/.test(file)) return 'journal';
   if (/calendar|market-hours|market-holidays/.test(file)) return 'calendar';
-  if (/research|company-financials|company-screener|portfolio|strategy-backtester|price-alerts/.test(file)) return 'research';
+  if (/research|research-score|company-financials|company-screener|portfolio|strategy-backtester|price-alerts/.test(file)) return 'research';
   if (/^tools\//.test(file)) return 'tools';
   return 'company';
 }

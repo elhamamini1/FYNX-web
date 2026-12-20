@@ -65,6 +65,13 @@ test('a company with full filings and prices gets an overall score, factor score
   assert.match(r.disclaimer, /not a recommendation/);
 });
 
+test('one or two annual reports are not enough for an overall score, even with prices', () => {
+  const r = R.rate({fin: mkFin(healthyYears.slice(0, 2)), closes: stockCloses, spy: spyCloses, now: NOW});
+  assert.ok(r.coverage.factors >= 7, 'enough factors have data');
+  assert.equal(r.overall, null); assert.ok(r.blockers.some(b => /Only 2 annual reports on file/.test(b)), r.blockers.join(' '));
+  assert.ok(R.rate({fin: mkFin(healthyYears.slice(0, 3)), closes: stockCloses, spy: spyCloses, now: NOW}).overall !== null);
+});
+
 test('the score is deterministic for the same inputs', () => {
   const a = R.rate({fin: mkFin(healthyYears), closes: stockCloses, spy: spyCloses, now: NOW}), b = R.rate({fin: mkFin(healthyYears), closes: stockCloses, spy: spyCloses, now: NOW});
   assert.equal(a.overall, b.overall); assert.deepEqual(a.factors.map(f => f.score), b.factors.map(f => f.score));
