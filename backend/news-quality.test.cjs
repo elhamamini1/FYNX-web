@@ -164,7 +164,7 @@ test('metadata-only overlay observes a different instance durable selection with
 });
 
 test('late older negative metadata cannot erase a newer durable photo or shorten version lifetime',async()=>{
- const docs=new Map(),ref=id=>({id});const database={collection:()=>({doc:ref}),runTransaction:async job=>job({get:async r=>({exists:docs.has(r.id),data:()=>docs.get(r.id)}),set:(r,value)=>docs.set(r.id,value)})};
+ const docs=new Map(),ref=id=>({id});const database={collection:()=>({doc:ref}),runTransaction:async job=>job({getAll:async (...refs)=>refs.map(r=>({exists:docs.has(r.id),data:()=>docs.get(r.id)})),set:(r,value)=>docs.set(r.id,value)})};
  const store=Images._test.createFirestoreStorage({enabled:true,database}),id='a'.repeat(64),hash='b'.repeat(64),positive={id,imageHash:hash,imageURL:'https://publisher.example/photo.jpg',checkedAt:200,mappingUntil:700,error:null},negative={id,imageHash:null,imageURL:null,checkedAt:100,mappingUntil:150,error:'timeout'};
  await store.writeMany([positive]);const [retained]=await store.writeMany([negative]);assert.equal(retained.imageURL,positive.imageURL);assert.equal(docs.get(id).checkedAt,200);
  await store.writeMany([{...positive,checkedAt:50,mappingUntil:90}]);assert.equal(docs.get(id+'_'+hash).mappingUntil,700);
@@ -195,3 +195,59 @@ test('a durable invalidation winner cannot issue the older successful candidate 
  const [result]=await service.enrich([row],{now:later});assert.equal(result.imageUrl,null);assert.equal(result.imageError,'resolution_pending');
  const [cached]=await service.cached([result],{now:later});assert.equal(cached.imageUrl,null);
 });
+
+test('reader persistence and photo discovery overlap and both finish before publication',()=>isolated(async()=>{
+  let release,started=false,complete=false;
+  ReaderStore.persistRows=()=>new Promise(resolve=>{release=resolve;});
+  Images.enrich=async rows=>{started=true;return rows;};
+  const result=api.envelope('headlines','us','all',{items:[item('Current markets')],sources:[]},now)
+    .then(value=>{complete=true;return value;});
+  await new Promise(resolve=>setImmediate(resolve));
+  try{assert.equal(started,true);assert.equal(complete,false);}finally{release();}
+  assert.equal((await result).readerStorageStatus,'available');
+}));
+
+test('feed byte budget retains the same newest prefix with multibyte headlines and escaped quotes',()=>{
+  const key='headlines:us:all';
+  const records=Array.from({length:260},(_,i)=>item('Story '+i,i/60,{title:'金"'.repeat(590)+i}));
+  const input={items:records,sources:[],fetchedAt:new Date(now).toISOString()};
+  const saved=Store._test.normalize(key,input,now);
+  const size=value=>Buffer.byteLength(JSON.stringify(value));
+  assert(saved.items.length>0&&saved.items.length<records.length);
+  assert(size(saved)<=Store._test.MAX_BYTES);
+  assert.deepEqual(saved.items.map(i=>i.link),records.slice(0,saved.items.length).map(i=>i.link));
+  const next=Store._test.normalize(key,{...input,items:[records[saved.items.length]]},now).items[0];
+  assert(size({...saved,items:[...saved.items,next]})>Store._test.MAX_BYTES);
+});
+
+test('image transactions batch mixed photo and no-photo records while preserving the latest per article',async()=>{
+  const docs=new Map(),reads=[];
+  const db={collection:()=>({doc:id=>({id})}),runTransaction:async job=>job({
+    getAll:async(...refs)=>{reads.push(refs.length);return refs.map(r=>({exists:docs.has(r.id),data:()=>docs.get(r.id)}));},
+    set:(ref,data)=>docs.set(ref.id,data)
+  })};
+  const store=Images._test.createFirestoreStorage({enabled:true,database:db});
+  const rows=[0,1,2,3].map(n=>({id:String(n).repeat(64),imageURL:n%2?null:'https://publisher.example/'+n,imageHash:n%2?null:'c'.repeat(64),checkedAt:now,mappingUntil:now+HOUR}));
+  await store.writeMany(rows);
+  const next=await store.writeMany(rows.map(row=>({...row,checkedAt:now-100})));
+  assert.deepEqual(reads,[6,6]);assert.equal(docs.size,6);
+  assert.deepEqual(next.map(r=>r.id),rows.map(r=>r.id));
+  assert(next.every(r=>r.checkedAt===now));
+});
+
+test('topic checks exclude listings and misclassified snapshots, keeping relevant reports',()=>isolated(async()=>{
+  for (const [category,good,...bad] of [
+    ['industries','Manufacturing output rises at new factories','Gold prices today: check retail rates of silver','Inflation cools as the Fed meets'],
+    ['politics','Senate approves government spending bill','Governor | Political beliefs, education, biography'],
+    ['world','World trade climbs as global shipping recovers','World juice - Market Analysis, Forecast, Size, Trends and Insights']
+  ]) {
+    const items=[good,...bad].map(title=>item(title));
+    Store.read=async()=>({items,sources:[],fetchedAt:new Date(now).toISOString()});
+    global.fetch=async()=>{throw Error('offline');};
+    assert.deepEqual((await api.load(category)).items.map(x=>x.title),[good]);
+    api.cache.clear();
+    Store.read=async()=>({items:items.slice(1),sources:[],fetchedAt:new Date(now).toISOString()});
+    global.fetch=async()=>({ok:true,text:async()=>xml(items)});
+    assert.deepEqual((await api.load(category)).items.map(x=>x.title),[good]);
+  }
+}));

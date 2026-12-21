@@ -70,10 +70,22 @@ function isNewsworthy(item) {
   return !/\b(tvguide|tv guide|programme listings|press release distribution)\b/i.test(item.source||'')&&!/\b(stocks? to (?:buy|watch)|best stocks? to|insider[- ]owned stocks?|stocks? with high insider|top \d+ (?:stocks|picks)|stocks? (?:are )?buys|Jim Cramer says|raised (?:our|its) price target|sponsored content|paid partner|coupon code|horoscope)\b/i.test(item.title||'');
 }
 function rankHeadlines(items,now=Date.now(),limit=30) {
+  // Tokenize once per headline, including potential corroborating reports.
+  // The score saturates at three distinct other publishers.
+  const terms=new Map(items.map(item=>[item,tokens(item.title)]));
   const rows=items.filter(isNewsworthy).map(item=>{
-    const age=Math.max(0,(now-Date.parse(item.pubDate))/3600000),terms=tokens(item.title);
-    const corroborating=new Set(items.filter(other=>other!==item&&other.source!==item.source&&tokens(other.title).filter(t=>terms.includes(t)).length>=3).map(other=>other.source)).size;
-    const priorityScore=Math.round((24-age)*2+editorialTier(item)*7+(item.description?.length>55?5:0)+Math.min(3,corroborating)*4+(/\b(central bank|interest rate|inflation|GDP|earnings|election|tariff|oil|jobs|merger|acquisition)\b/i.test(item.title)?4:0));
+    const age=Math.max(0,(now-Date.parse(item.pubDate))/3600000);
+    const wanted=new Set(terms.get(item)),sources=new Set();
+    for(const other of items){
+      if(other.source===item.source || sources.has(other.source))continue;
+      let overlap=0;
+      for(const token of terms.get(other)){
+        if(wanted.has(token) && ++overlap===3){sources.add(other.source);break;}
+      }
+      if(sources.size===3)break;
+    }
+    const corroborating=sources.size;
+    const priorityScore=Math.round((24-age)*2+editorialTier(item)*7+(item.description?.length>55?5:0)+corroborating*4+(/\b(central bank|interest rate|inflation|GDP|earnings|election|tariff|oil|jobs|merger|acquisition)\b/i.test(item.title)?4:0));
     return {...item,priorityScore};
   }).sort((a,b)=>b.priorityScore-a.priorityScore||Date.parse(b.pubDate)-Date.parse(a.pubDate));
   const accepted=[];
@@ -150,7 +162,17 @@ function sourceEvidence(item,sourceText,coverageLevel) {
 }
 function relatedRows(item,pool,now=Date.now()) {
   const wanted=tokens(item.title+' '+(item.description||'')),seen=new Set(),out=[];
-  for(const other of pool){if(articleId(other.link||other.url)===articleId(item.link||item.url)||seen.has(other.source))continue;const overlap=tokens(other.title).filter(t=>wanted.includes(t));if(overlap.length<2)continue;seen.add(other.source);out.push({articleId:articleId(other.link||other.url),title:titleWithoutPublisher(other),source:other.source,sourceUrl:safeURL(other.link||other.url),readerUrl:readerUrl(other),publishedAt:other.pubDate,image:articleImage(other,{now})});if(out.length===5)break;}
+  const id=articleId(item.link||item.url);
+  for(const other of pool){
+    if(seen.has(other.source))continue;
+    const overlap=tokens(other.title).filter(t=>wanted.includes(t));
+    if(overlap.length<2)continue;
+    const otherId=articleId(other.link||other.url);
+    if(otherId===id)continue;
+    seen.add(other.source);
+    out.push({articleId:otherId,title:titleWithoutPublisher(other),source:other.source,sourceUrl:safeURL(other.link||other.url),readerUrl:readerUrl(other),publishedAt:other.pubDate,image:articleImage(other,{now})});
+    if(out.length===5)break;
+  }
   return out;
 }
 function createBrief(item,options={}) {

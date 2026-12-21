@@ -201,7 +201,12 @@ function createFirestoreStorage(options = {}) {
       return deadline(db.runTransaction(async tx=>{
         const entries=records.map(record=>({record,latest:db.collection(COLLECTION).doc(record.id),mapping:record.imageURL?db.collection(COLLECTION).doc(record.id+'_'+record.imageHash):null}));
         // Read every document before writing, as required by Firestore transactions.
-        const saved=await Promise.all(entries.map(async entry=>({latest:await tx.get(entry.latest),mapping:entry.mapping?await tx.get(entry.mapping):null})));
+        // Batch all reads under the same transaction snapshot. A separate
+        // round trip for each article can exhaust the image storage budget.
+        const refs=entries.flatMap(({latest,mapping})=>mapping?[latest,mapping]:[latest]);
+        const docs=await tx.getAll(...refs);
+        let cursor=0;
+        const saved=entries.map(({mapping})=>({latest:docs[cursor++],mapping:mapping?docs[cursor++]:null}));
         const newer=(old,next)=>Number.isFinite(old?.checkedAt)&&(old.checkedAt>next.checkedAt||(old.checkedAt===next.checkedAt&&(old.invalidated||!!old.imageURL&&!next.imageURL)));
         return entries.map((entry,i)=>{
           const data={...entry.record,expiresAt:new Date(entry.record.mappingUntil)},current=saved[i].latest.exists?saved[i].latest.data():null;
