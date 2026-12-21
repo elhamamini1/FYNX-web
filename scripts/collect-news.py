@@ -87,7 +87,7 @@ def relevant(title, desk):
             return False
     if strong:
         return True
-    if not rules:
+    if not rules or (not rules.get('strong') and not rules.get('weak')):
         return True
     weak_source = '|'.join(desks[d]['weak'] for d in RELEVANCE['families']['sports'] if desks.get(d, {}).get('weak')) if desk == 'sports' else rules.get('weak')
     weak = weak_source and _rx(weak_source).search(title)

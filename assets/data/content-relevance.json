@@ -241,10 +241,79 @@
    "veto": "business club|franchise ownership (?:opportunit|training)|nightclub|\\b4-h\\b|youth club|school club|political|investment club|book club|golf club membership"
   },
   "retirement": {
-   "weak": "ira",
-   "strong": "retire(?:ment|es|d)?|pension\\w*|401\\(k\\)|social security|roth|annuit\\w*|rmds?|required minimum distribution",
-   "context": "roth|traditional ira|ira (?:account|contribution|rollover|limit|withdrawal)|retire\\w*|savings|tax|401",
-   "veto": "irish republican army|\\bira (?:bomb|attack|member|ceasefire|prisoner|veteran)|inflation reduction act|sinn f[eé]in|retired from (?:football|soccer|cricket|tennis|boxing|nfl|nba)|retires? from (?:football|soccer|cricket|tennis|boxing|nfl|nba|international)"
+   "weak": "ira|retired|pensioners?",
+   "strong": "retire(?:ment|es)|pensions?|pension (?:funds?|plans?|schemes?|age|credit|reform)|401\\(k\\)|social security|roth|annuit\\w*|rmds?|required minimum distribution",
+   "context": "roth|traditional ira|ira (?:account|contribution|rollover|limit|withdrawal)|retire\\w*|savings|tax\\w*|income|benefits?|payments?|paid|pay|state|winter fuel|cost of living|fund\\w*|money|age|nest egg|dwp|hmrc|national insurance|reforms?|bonus|lose|early|£\\d[\\d,.]*|\\$\\d[\\d,.]*|at \\d\\d",
+   "veto": "announces? (?:his|her|their) retirement|considers retirement|retirement (?:from|after) (?:football|soccer|cricket|tennis|boxing|gymnastics|racing|the nfl|the nba|international)|retirement (?:homes?|village|community) plans?|irish republican army|\\bira (?:bomb|attack|member|ceasefire|prisoner|veteran)|inflation reduction act|sinn f[eé]in|retired from (?:football|soccer|cricket|tennis|boxing|nfl|nba)|retires? from (?:football|soccer|cricket|tennis|boxing|nfl|nba|international)|retired (?:police|army|navy|air force|officer|soldier|general|judge|teacher|nurse|firefighter|detective)"
+  },
+  "design": {
+   "strong": "interior design\\w*|interior designers?|graphic design\\w*|product design\\w*|fashion designers?|furniture (?:design|makers?|brands?|collections?)|design (?:week|awards?|museum|studios?|trends?|fair|biennale)|home decor|decorating (?:ideas|tips)|typography|furnishings?|furniture",
+   "weak": "design\\w*|designers?|decor\\w*|interiors?",
+   "context": "homes?|house|room|kitchen|bedroom|bathroom|garden|furniture|style|fashion|brands?|studio|architect\\w*|art|artists?|collection|museum|exhibition|living|wallpaper|paint|textiles?|ceramics?|lighting|craft\\w*|stylist|cozy|cosy|space|finds?|shel(?:f|ves)|nooks?",
+   "veto": "killed|dies|died|deaths?|fire at|suffocat\\w*|police|trial design|study design|interior minist\\w*|interior ministry|decorum|decorated (?:soldier|veteran|officer|war hero|police)|by design|designated|designer (?:drugs?|babies|outlet)|designer outlet|vehicle decorations?"
+  },
+  "architecture": {
+   "strong": "architects?|architectur(?:e|al)|skyscrapers?|historic buildings?|building design|urban planning|interior design|heritage (?:sites?|buildings?)|listed buildings?|restoration projects?",
+   "weak": "landmarks?|renovat\\w+|towers?",
+   "context": "buildings?|towers?|hotels?|museums?|church\\w*|cathedral|house|homes?|bridges?|stations?|theat(?:er|re)|library|school|historic\\w*|heritage|restor\\w*|design|construction|facade|reopen\\w*|tallest|storey|story",
+   "veto": "security architect|software architect|solutions? architect|chief architect of|architect of|architects? of (?:the|a|his|her)|peace architecture|financial architecture|security architecture|architecture of|landmark (?:day|victory|win|ruling|case|deal|decision|agreement|law|legislation|judgment|judgement|trial|settlement|moment|vote|verdict|report|study|agreement|accord|treaty|bill|reform|achievement)|attacks?|attacked|missiles?|airstrikes?|drones?"
+  },
+  "arts": {
+   "strong": "museums?|art (?:galler(?:y|ies)|exhibitions?|fairs?|auctions?|world|museum|collectors?|collections?|prize|history|basel|installation)|artists?|artworks?|exhibitions?|sculpt\\w+|paintings?|painters?|ballet|opera|orchestras?|symphony|theat(?:er|re)s?|performing arts|arts (?:council|centre|center|festival|funding|scene|venue)|biennale|playwrights?|choreograph\\w*",
+   "weak": "art|arts|galler(?:y|ies)|creative|murals?|concerts?|choirs?",
+   "context": "museum|exhibit\\w*|artists?|collection|festival|culture|cultural|theat\\w+|music|dance|film|craft\\w*|studio|design|painting|sculpture|heritage|show|performance|community|indigenous|local|students?",
+   "veto": "photo galler(?:y|ies)|^galler(?:y|ies):|galler(?:y|ies):|in pictures|box art|spray.painting|martial arts?|state.of.the.art|art of the deal|cover art|key art|nail art|fan art|ai art generator"
+  },
+  "travel": {
+   "strong": "travel(?:l?ers?|l?ing|s)?|tourism|tourists?|holidaymakers?|cruise (?:ships?|lines?|passengers?|holidays?)|cruises|vacations?|airlines?|airports?|passengers?|destinations?|hotels?|resorts?|itinerar\\w+|backpack\\w+|road trips?|sightseeing",
+   "weak": "flights?|visas?|trains?|trips?|cruise",
+   "context": "holidays?|christmas|passengers?|airports?|airlines?|delays?|delayed|cancel\\w*|routes?|bookings?|tickets?|fares?|travel\\w*|tourists?|destination\\w*|direct|new|winter|summer|weather|safety|europe|beach|divert\\w*|emergency landing|turbulence|pilots?|crew|boarding|baggage|luggage|terminals?",
+   "veto": "spacex|starship|rockets?|test flight|missiles?|honey.trap|robbery|murder\\w*|stabb\\w*|shooting|travel therapy|time travel|tom cruise|flight (?:attendant|risk) (?:charged|arrested)|flight of (?:capital|investors)|fled|fleeing|asylum seekers?|migrants? (?:boat|crossing)"
+  },
+  "lifestyle": {
+   "strong": "lifestyle|wellness|home decor|interiors?|recipes?|gift guides?|gift ideas|beauty (?:products?|routines?|tips|brands?|trends?)|skin ?care|self.care|dating|relationship (?:advice|tips|experts?)|family life|parenting|weddings?|fashion|style (?:tips|guide|icons?|edit)|wardrobe|outfits?|home tours?|hosting tips",
+   "weak": "holidays?|festive|style|beauty|relationships?|christmas",
+   "context": "gifts?|recipes?|decor\\w*|family|shopping|fashion|food|drinks?|beverages?|cocktails?|party|parties|travel\\w*|wellness|dress\\w*|outfits?|tips|ideas|traditions?|treats?|baking|cookies|desserts?|décor|lights|dogs?|pets?|bags?|jewel\\w*|make.?up|hair",
+   "veto": "senators?|senate|lawmakers|congress|parliament|police|arrest\\w*|crackdown|courts?|judge|blood donors?|sexual|killed|dies|died|death|shooting|stabb\\w*|wrestling|basketball|football|soccer|hockey|tournament|classic"
+  },
+  "nutrition": {
+   "strong": "nutrition\\w*|nutritionists?|dietitians?|dieticians?|healthy eating|vitamins?|nutrients?|superfoods?|calories?|weight loss|protein (?:bars?|powders?|intake|shakes?)|fib(?:er|re) intake|ultra.processed|mediterranean diet|keto\\w*|intermittent fasting|gut health|probiotics?",
+   "weak": "diet\\w*|protein\\w*|breakfasts?|meals?|foods?|eating|snacks?|sugar",
+   "context": "health\\w*|heart|cholesterol|blood pressure|weight|study|studies|eat\\w*|doctors?|science|gut|sugar|fats?|kids|children|cancer|diabet\\w*|workouts?|gym|fitness|energy|brain|sleep|ageing|aging|longevity|desserts?|recipes?|trends?|aisle|products?|packed|shoppers",
+   "veto": "falcons?|birds?|ornitholog\\w*|united nations|news diet|media diet|diet of (?:news|lies)|horror film|budget diet"
+  },
+  "green-living": {
+   "strong": "green living|sustainable living|recycl\\w+|compost\\w*|food waste|eco.friendly|energy efficien\\w*|plastic (?:waste|pollution|free)|single.use plastics?|zero waste|solar panels?|heat pumps?|sustainable fashion|second.hand|thrift\\w*|upcycl\\w+|reusable|refill\\w*|insulation|rewild\\w*",
+   "weak": "garden\\w*|green|sustainab\\w*",
+   "context": "plants?|planting|grow\\w*|wildlife|native|organic|sustainab\\w*|eco\\w*|climate|water|soil|seeds?|allotments?|vegetables?|bees?|birds?|trees?|waste|energy|households?|monty don|tips|winter|jobs?|greenery|time capsules?|packets?|flowers?|lawns?|hedges?",
+   "veto": "gardena|olive garden|franklin.s gardens|crash\\w*|shooting|injured|lee gardens?|madison square garden|garden city|garden state|beer gardens?|kindergarten|covent garden|garden party|green (?:card|bay|light|lit|day|jacket|zone)|greenland|green beret"
+  },
+  "automotive": {
+   "strong": "automakers?|automotive|carmakers?|car (?:makers?|sales|industry|market|prices|dealers?|dealerships?|recalls?|models?|brands?|of the year)|electric vehicles?|evs?|hybrids?|suvs?|sedans?|pickup trucks?|tesla|hyundai|toyota|volkswagen|ford motor|general motors|stellantis|honda|nissan|bmw|mercedes.benz|byd|kia|porsche|ferrari|jaguar land rover|vehicle (?:sales|recalls?|prices|makers?|registrations?|emissions)|recalls? (?:\\d[\\d,]*) (?:cars|vehicles|suvs|trucks)|charging (?:stations?|points?|network)|autonomous (?:cars?|vehicles?|driving)|self.driving|robotaxis?|motor shows?",
+   "weak": "cars?|motorists?|vehicles?|drivers?|road tax|fuel",
+   "context": "prices?|sales|models?|launch\\w*|engines?|battery|batteries|fuel|dealers?|insurance|tax\\w*|charging|makers?|brands?|reviews?|test drive|new|electric|petrol|diesel|registration|mpg|range|tariffs?|collect\\w*|classic|vintage|auctions?",
+   "veto": "car parks?|parking (?:lots?|garages?)|crash(?:es|ed)?|collisions?|killed|dies|died|dead|injured|stabb\\w*|police|arrest\\w*|stolen|theft|carjack\\w*|hit.and.run|car bomb|motorcade|toyota (?:arena|center|stadium)|honda (?:center|stadium)"
+  },
+  "healthcare-industry": {
+   "strong": "healthcare (?:industry|sector|system|providers?|workers?|costs?|compan(?:y|ies)|stocks?|spending|jobs|reform|policy)|health care (?:industry|sector|system|costs?|providers?|workers?|reform)|hospital (?:chains?|systems?|groups?|operators?|mergers?|staff\\w*|funding|budgets?|closures?|beds|trusts?|waiting (?:lists?|times?))|pharmaceutical\\w*|pharma|drugmakers?|biotech\\w*|nhs|medicare|medicaid|health insurers?|health insurance|medical devices?|fda (?:approv\\w*|clears?|clearance)|clinical trials?|drug pric\\w+|nurses? strike|doctors? strike|pharmac(?:y|ies|ists?)|medicine (?:supply|shortages?)|drug shortages?|ambulance (?:service|waits?|delays?|response times?)",
+   "weak": "hospitals?|healthcare|health care|medical|clinics?",
+   "context": "funding|staff\\w*|doctors?|nurses?|beds?|corridors?|waits?|a&e|ambulances?|emergency department|rates?|records?|data|outcomes?|waiting|services?|costs?|jobs|workers|strike\\w*|budgets?|investment|compan(?:y|ies)|mergers?|contracts?|plans?|policy|insurance|systems?|opens?|new|expansion|closes?|closure|shortage",
+   "veto": "rushed to hospital|taken to hospital|hospitali[sz]ed (?:after|following)|airlifted|in hospital after|critical condition|died in hospital|hospital after (?:crash|attack|stabbing|shooting|fall|fire)|seriously injured"
+  },
+  "health": {
+   "veto": "rushed to hospital|taken to hospital|hospitali[sz]ed (?:after|following)|airlifted|in hospital after (?:crash|attack|stabbing|shooting|fall|fire|rescue)|seriously injured|critical condition after"
+  },
+  "mental-health": {
+   "veto": "travel therapy|retail therapy"
+  },
+  "credit-scores": {
+   "strong": "credit scores?|credit histor(?:y|ies)|credit reports?|credit bureaus?|fico|vantagescore|experian|equifax|transunion|bad credit|good credit|credit repair|credit limits?|consumer credit|credit builder",
+   "weak": "creditworth\\w*|credit ratings?|credit",
+   "context": "consumers?|borrowers?|loans?|mortgages?|cards?|personal|households?|renters?|tenants?|buy now,? pay later|bnpl",
+   "veto": "creditworthiness (?:of|concerns?)|startups?|sovereign|credit rating (?:agency|agencies)|moody.s|fitch|s&p (?:global )?ratings?|bonds?|downgrad\\w*|openai|country.s credit|nation.s credit"
+  },
+  "commercial-real-estate": {
+   "veto": "front office|box office|oval office|post office|home office|office of the|foreign office|prime minister.s office|attorney.s office|sheriff.s office|coroner.s office|office holders?|in office|took office|left office|for office|run for office|office (?:hours|party|christmas party)"
   }
  }
 }
