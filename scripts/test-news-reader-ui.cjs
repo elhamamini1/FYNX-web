@@ -425,7 +425,7 @@ test('a cached headline fills in automatically after scrolling, keeps the correc
  const fresh=article({schemaVersion:2,imageUrl:'https://images.example.com/story.jpg',report:{version:1,additional:[credit,{...credit,source:'Expired source',publishedAt:iso(-2*86400000)}],comparisons:[price,{...price,text:'Expired price',asOf:iso(-5*86400000)}]}});
  const h=harness(t,{cached,setup:w=>{w.scrollY=400;},load:async()=>fresh});await tick();
  assert.match(h.q('[data-reader-summary]').textContent,/quarterly revenue/);
- assert.match(h.q('[data-reader-summary]').textContent,/Business Times/);
+ assert.match(h.q('[data-reader-summary]').textContent,/Later reporting · Business Times/);
  assert.match(h.q('[data-reader-summary]').textContent,/FYNX calculation/);
  assert.doesNotMatch(h.q('[data-reader-summary]').textContent,/Expired/);
  assert.equal(h.q('[data-reader-deck] a'),null);

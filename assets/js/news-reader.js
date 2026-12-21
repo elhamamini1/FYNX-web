@@ -276,7 +276,10 @@
     $('#reader-brief-title').textContent=limited?(alert?'News alert':'What we know'):'In brief';
     if(!limited)host.append(node('p',text(article.summary,2500)));
     for(const row of additional){
-      const credit=node('small','Additional reporting · '+text(row.source,160)+' · '+time(row.publishedAt));
+      // Intraday reports can refer to different readings of the same market.
+      const offset=Date.parse(row.publishedAt)-Date.parse(article.publishedAt);
+      const when=offset<=-60000?'Earlier reporting':offset>=60000?'Later reporting':'Additional reporting';
+      const credit=node('small',when+' · '+text(row.source,160)+' · '+time(row.publishedAt));
       host.append(credit,node('p',text(row.text,900)));
     }
     for(const row of comparisons){

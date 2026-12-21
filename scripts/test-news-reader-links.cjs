@@ -335,3 +335,13 @@ test('desk lookups use the indexed ID and refuse a different desk',async()=>{
  await assert.rejects(h.api.resolveArticle({...baseOptions,desk:'economics'}),/Section/);
  await assert.rejects(h.api.resolveArticle({...baseOptions,desk:'..'}),/Invalid/);
 });
+test('rendering a batch of feed cards caches the previews without starting deep article requests',async()=>{
+ const h=harness();
+ const batch=[ID,SECOND].map(id=>({...baseOptions,id,schemaVersion:2,reader:article({id,coverageLevel:'headline-only'})}));
+ h.api.prefetch(batch);await tick();
+ assert.equal(h.calls.length,0);
+ assert.equal(h.api.getCachedArticle(baseOptions).id,ID);
+ assert.equal(JSON.parse(h.storage.get('fynx_reader_cache_v2')).length,2);
+ await h.api.loadArticle(baseOptions);assert.equal(h.calls.length,1);
+ assert.equal(h.api.getCachedArticle(baseOptions).coverageLevel,'publisher-excerpt');
+});

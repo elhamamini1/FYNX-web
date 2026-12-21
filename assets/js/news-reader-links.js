@@ -96,10 +96,11 @@
     };
   }
   function persist() { try { root.sessionStorage?.setItem(storageKey,JSON.stringify([...records].slice(-MAX))); } catch {} }
-  function put(o, article, complete) {
+  function put(o, article, complete, batch=false) {
     records.delete(key(o)); records.set(key(o),{article,at:Date.now(),complete});
     while(records.size>MAX) records.delete(records.keys().next().value);
-    persist(); return article;
+    if(!batch)persist();
+    return article;
   }
   try {
     const raw=root.sessionStorage?.getItem(storageKey);
@@ -123,6 +124,7 @@
     const r=records.get(key(o)); return r&&Date.now()-r.at<FRESH ? r.article : null;
   }
   function remember(items) {
+    let changed=false;
     for(const item of (Array.isArray(items)?items:[]).slice(0,60)) {
       const o=options(item); if(!o||!item.reader)continue;
       try { const article=normalized({...item.reader,...canonicalImage(item)},o),old=records.get(key(o));
@@ -137,14 +139,15 @@
           if(incoming < previous)continue;
           if(old.complete && incoming === previous){
             if(Object.prototype.hasOwnProperty.call(item,'imageUrl')){
-              records.set(key(o),{...old,article:{...old.article,...canonicalImage(item)}});persist();
+              records.set(key(o),{...old,article:{...old.article,...canonicalImage(item)}});changed=true;
             }
             continue;
           }
         }
-        put(o,article,false);
+        put(o,article,false,true);changed=true;
       } catch {}
     }
+    if(changed)persist();
   }
   // Bound headers and body together, even when a WebView has no abort support
   // or a network implementation ignores cancellation. Only the winning result
@@ -226,6 +229,10 @@
   function prefetch(items) {
     remember(items);
     for(const item of (Array.isArray(items)?items:[]).slice(0,8)) {
+      // Feed cards already supply a preview. Starting a full publisher scan
+      // for every card competes with the page the reader actually chooses.
+      // An explicit ID (including hover or keyboard intent) can still warm it.
+      if(item?.schemaVersion===2||item?.reader)continue;
       const o=options(item);if(!o||queued.has(key(o)))continue;
       const saved=records.get(key(o));if(saved?.complete&&Date.now()-saved.at<FRESH)continue;
       if(queue.length>=16)break;queued.add(key(o));queue.push(o);
