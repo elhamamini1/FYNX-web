@@ -55,6 +55,10 @@ function localContent(root,slug){
     description:c.name+', '+c.state+' local news: politics, business, public safety, transportation, schools, housing, sports and events, with National Weather Service forecasts and alerts.',
     head,html:'<div class="ln-app" data-local-news="'+c.id+'"><noscript><p>Weather and city tools need JavaScript. Local stories are listed below.</p></noscript></div>'};
 }
+// Real Estate pages: property calculators (formulas and UI) and FRED housing indicators.
+const PROPERTY_VERSION='20261221-property-tools-2';
+const PROPERTY_HEAD='<link rel="stylesheet" href="/assets/css/property-tools.css?v='+PROPERTY_VERSION+'">\n'+
+  '<script defer src="/assets/js/property-calc.js?v='+PROPERTY_VERSION+'"></script>\n<script defer src="/assets/js/property-tools.js?v='+PROPERTY_VERSION+'"></script>\n';
 function build(root) {
   // Lightweight public resources retain their original links, controls and themes.
   // Use a single compact masthead for pages without the full newsroom shell.
@@ -121,7 +125,7 @@ function build(root) {
       '<script type="application/json" id="newsroom-config">'+JSON.stringify({id:slug,category:slug,title:label,section:true})+'</script>',
       '<script src="/assets/js/newsroom-page.js" defer></script>','</main>'
     ].join('\n');
-    write('news/'+slug,extra?.title||label,description,content,isSport?'sports':feature?'world-features':'',extra?.head||'');
+    write('news/'+slug,extra?.title||label,description,content,isSport?'sports':feature?'world-features':'',(extra?.head||'')+(feature==='property'?PROPERTY_HEAD:''));
   }
   for(const [file,title,description] of services){
     write(file,title,description,'<main class="newsroom-main" id="newsroom-main"><header class="newsroom-heading"><div><p class="newsroom-kicker">FYNX / Finance World</p><h1>'+title+'</h1><p class="newsroom-deck">'+description+'</p></div></header><div data-world-feature="'+file.split('/').pop()+'"></div><noscript>Enable JavaScript to use this interactive page.</noscript></main>',file==='weather'?'world-weather':'world-features');
