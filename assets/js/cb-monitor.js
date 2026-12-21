@@ -17,7 +17,8 @@
     ['CA', 'Bank of Canada', 'BOC', 'americas', 'https://www.bankofcanada.ca/core-functions/monetary-policy/key-interest-rate/', '/macro/'],
     ['AU', 'Reserve Bank of Australia', 'RBA', 'asia', 'https://www.rba.gov.au/schedules-events/board-meeting-schedules.html', '/macro/'],
     ['CH', 'Swiss National Bank', 'SNB', 'europe', 'https://www.snb.ch/en/the-snb/mandates-goals/monetary-policy/decisions', '/macro/'],
-    ['NZ', 'Reserve Bank of New Zealand', 'RBNZ', 'asia', 'https://www.rbnz.govt.nz/monetary-policy/official-cash-rate-decisions', '/macro/']
+    ['NZ', 'Reserve Bank of New Zealand', 'RBNZ', 'asia', 'https://www.rbnz.govt.nz/monetary-policy/official-cash-rate-decisions', '/macro/'],
+    ['CN', "People's Bank of China", 'PBOC', 'asia', 'https://www.chinamoney.com.cn/english/bmklpr', '/macro/']
   ];
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const month = ym => new Date(ym + '-15T12:00:00Z').toLocaleDateString('en-US', {month: 'short', year: 'numeric', timeZone: 'UTC'});
@@ -68,6 +69,8 @@
     host.querySelector('[data-cb-source]').textContent = 'The latest published policy-rate feed could not be verified. Retry or consult each central bank’s official calendar.';
   }
 
+  // Midpoints such as 3.875% keep their third decimal instead of rounding to 3.88%.
+  const rateText = v => v.toFixed(Math.abs(v * 100 - Math.round(v * 100)) > 1e-9 ? 3 : 2);
   function lastMove(h) { const v = h[h.length - 1][1]; for (let i = h.length - 2; i >= 0; i--) if (h[i][1] !== v) return {bp: Math.round((v - h[i][1]) * 100), at: h[i + 1][0]}; return null; }
   function spark(h) {
     const pts = h.filter(p => p[0] >= '2022-01'); if (pts.length < 2) return '';
@@ -93,8 +96,14 @@
         /^\d{4}-\d{2}-\d{2}$/.test(odds.meeting) && Number.isFinite(Date.parse(odds.meeting)) &&
         ['hike', 'hold', 'cut'].every(key => typeof odds[key] === 'number' &&
           Number.isFinite(odds[key]) && odds[key] >= 0 && odds[key] <= 100);
+      // The BIS month-end series lags a decision by up to a month. When the daily BIS observation in the macro
+      // snapshot is newer, it becomes the current value, so a December move is not shown as November's rate.
+      const thisMonth = new Date().toISOString().slice(0, 7);
+      const dailyFor = a => desk?.rates?.rows?.find(r => r && r.area === a && typeof r.value === 'number' && Number.isFinite(r.value) && /^\d{4}-\d{2}-\d{2}$/.test(r.observationDate || '') && r.observationDate.slice(0, 7) <= thisMonth);
       cards = available.map(([a, name, code, reg, url]) => {
-      const h = policy.areas[a].history, [asOf, v] = h[h.length - 1], mv = lastMove(h);
+      const monthly = policy.areas[a].history, daily = dailyFor(a);
+      const h = daily && daily.observationDate.slice(0, 7) > monthly[monthly.length - 1][0] ? [...monthly, [daily.observationDate.slice(0, 7), daily.value]] : monthly;
+      const [asOf, v] = h[h.length - 1], mv = lastMove(h), asOfLabel = h !== monthly ? day(daily.observationDate) + ', ' + asOf.slice(0, 4) : month(asOf);
       // A valid monthly series can skip observations. Compare the same calendar month last year.
       const referenceMonth = String(Number(asOf.slice(0, 4)) - 1).padStart(4, '0') + asOf.slice(4);
       const yr = h.find(([ym]) => ym === referenceMonth)?.[1];
@@ -107,12 +116,12 @@
         next = `<p class="cb-next"><span>Next FOMC ${esc(day(odds.meeting))}</span><b>${esc(lead[0])} ${Number(lead[1]).toFixed(0)}%</b><small>fed funds futures</small></p>`;
       }
       const effr = a === 'US' && Number.isFinite(fed?.effr?.targetFrom) && Number.isFinite(fed?.effr?.targetTo) ? ` · target ${esc(fed.effr.targetFrom)}–${esc(fed.effr.targetTo)}%` : '';
-      return {region: reg, html: `<a class="cb-card cb-${trend}" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(name)}: policy rate ${v.toFixed(2)} percent">
+      return {region: reg, html: `<a class="cb-card cb-${trend}" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(name)}: policy rate ${rateText(v)} percent">
         <span class="cb-code">${esc(code)}</span><span class="cb-name">${esc(name)}</span>
-        <span class="cb-rate">${v.toFixed(2)}<small>%</small></span>
+        <span class="cb-rate">${rateText(v)}<small>%</small></span>
         <span class="cb-move">${mv ? `${mv.bp > 0 ? '▲' : '▼'} ${mv.bp > 0 ? '+' : ''}${mv.bp} bp · ${esc(month(mv.at))}` : 'No change in available history'}${effr}</span>
         ${spark(h)}
-        <span class="cb-meta">12 months: ${ch12 == null ? 'Unavailable' : (ch12 > 0 ? '+' : '') + ch12 + ' bp'} · as of ${esc(month(asOf))}${olderCoverage ? ' · Older published coverage — verify current rate' : ''}</span>${next}</a>`};
+        <span class="cb-meta">12 months: ${ch12 == null ? 'Unavailable' : (ch12 > 0 ? '+' : '') + ch12 + ' bp'} · as of ${esc(asOfLabel)}${olderCoverage ? ' · Older published coverage — verify current rate' : ''}</span>${next}</a>`};
     });
       const partial = available.length < BANKS.length ? ` ${BANKS.length - available.length} banks omitted because their records could not be verified.` : '';
       const olderCount = available.filter(([area]) => monthsOld(policy.areas[area].history[policy.areas[area].history.length - 1][0]) >= 3).length;
