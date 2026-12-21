@@ -33,23 +33,7 @@ async function text(url, init = {}, limit = MAX_HTML, until = null) {
   return {url: res.url, body: Buffer.concat(parts).toString('utf8')};
 }
 
-// Google News RSS links point at an interstitial. Resolve them to the publisher article.
-async function resolveGoogle(url) {
-  const u = new URL(url);
-  const id = u.pathname.split('/').filter(Boolean).pop();
-  if (!/^[A-Za-z0-9_-]{20,}$/.test(id || '')) throw new Error('Unknown Google News link');
-  const page = await text(`https://news.google.com/rss/articles/${id}?hl=en-US&gl=US&ceid=US:en`, {timeout: 6000}, 1500000, /data-n-a-sg="[^"]+"[\s\S]*?data-n-a-ts="\d+"|data-n-a-ts="\d+"[\s\S]*?data-n-a-sg="[^"]+"/);
-  const sg = page.body.match(/data-n-a-sg="([^"]+)"/)?.[1], ts = page.body.match(/data-n-a-ts="([^"]+)"/)?.[1];
-  if (!sg || !ts) throw new Error('Google News signature missing');
-  const inner = `["garturlreq",[["X","X",["X","X"],null,null,1,1,"US:en",null,1,null,null,null,null,null,0,1],"X","X",1,[1,1,1],1,1,null,0,0,null,0],"${id}",${Number(ts)},"${sg}"]`;
-  const res = await fetch('https://news.google.com/_/DotsSplashUi/data/batchexecute', {method: 'POST', headers: {'User-Agent': AGENT, 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'}, body: 'f.req=' + encodeURIComponent(JSON.stringify([[['Fbv4je', inner]]])), signal: AbortSignal.timeout(6000)});
-  if (!res.ok) throw new Error('Google News decode HTTP ' + res.status);
-  const raw = await res.text();
-  const payload = JSON.parse(raw.split('\n\n')[1]);
-  const target = safeURL(JSON.parse(payload[0][2])[1]);
-  if (!target || new URL(target).hostname.endsWith('google.com')) throw new Error('Google News link did not resolve');
-  return target;
-}
+const {resolveGoogle} = require('../backend/google-news-link.cjs');
 
 function meta(html, names) {
   const head = html.slice(0, html.search(/<\/head>/i) > 0 ? html.search(/<\/head>/i) : html.length);
@@ -63,7 +47,10 @@ function meta(html, names) {
 async function preview(input) {
   let url = safeURL(input);
   if (!url) throw new Error('Invalid link');
-  if (/(^|\.)news\.google\.com$/.test(new URL(url).hostname)) url = await resolveGoogle(url);
+  if (/(^|\.)news\.google\.com$/.test(new URL(url).hostname)) {
+    url = safeURL(await resolveGoogle(url));
+    if (!url) throw new Error('Invalid publisher link');
+  }
   const page = await text(url);
   const image = meta(page.body, ['og:image:secure_url', 'og:image', 'twitter:image', 'twitter:image:src']);
   let imageURL = null;

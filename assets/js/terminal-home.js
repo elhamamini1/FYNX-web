@@ -11,7 +11,7 @@
   function safeURL(value) { try { const url = new URL(value); return url.protocol === 'https:' && !url.username && !url.password && (!url.port || url.port === '443') && url.hostname.includes('.') && !url.hostname.endsWith('.local') && !url.hostname.endsWith('.localhost') && !/^[\d.]+$/.test(url.hostname) && !url.hostname.includes(':') ? url.href : null; } catch { return null; } }
   function recent(items, code, span = day) {
     const seen = new Set(), titles = new Set(), now = Date.now();
-    if(Array.isArray(items)&&items.some(item=>item.schemaVersion===2))return items.filter(item=>now-Date.parse(item.publishedAt)<7*day&&Date.parse(item.publishedAt)<=now+300000);
+    if(Array.isArray(items)&&items.some(item=>item.schemaVersion===2))return items.filter(item=>(!code||!item.edition||item.edition===code||item.fromGlobal) && now-Date.parse(item.publishedAt)<7*day&&Date.parse(item.publishedAt)<=now+300000);
     const valid=(Array.isArray(items) ? items : []).filter(item => {
       const published = Date.parse(item?.publishedAt), url = safeURL(item?.url), title = typeof item?.title === 'string' ? item.title.trim() : '', key = title.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
       if (!url || !title || !item.source || !Number.isFinite(published) || published > now + 300000 || now - published > span || (code && item.edition && item.edition !== code) || seen.has(url) || titles.has(key)) return false;
@@ -19,13 +19,12 @@
     });
     return valid.some(item=>item.schemaVersion===2)?valid:valid.sort((a,b) => (a.rank||1000)-(b.rank||1000) || (b.priorityScore||0)-(a.priorityScore||0) || Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
   }
-  // Newest first, never empty: today's stories, then the latest from the past 3 days, week and month,
-  // then the same windows from any edition. Stories in "skip" (already shown elsewhere) are left out.
+  // Widen the date window within the selected edition only.
   function freshFirst(items, code, want, skip = new Set()) {
     const out = [], have = new Set(skip);
     if(Array.isArray(items)&&items.some(item=>item.schemaVersion===2))return recent(items,code).filter(item=>!have.has(item.url)).slice(0,want);
-    for (const ed of [code, null]) for (const span of [day, 3 * day, 7 * day, 30 * day]) {
-      const batch = recent(items, ed, span).filter(item => !have.has(item.url));
+    for (const span of [day, 3 * day, 7 * day, 30 * day]) {
+      const batch = recent(items, code, span).filter(item => !have.has(item.url));
       batch.forEach(item => have.add(item.url));
       out.push(...(out.length ? batch.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)) : batch));
       if (out.length >= want) return out.slice(0, want);
@@ -34,7 +33,7 @@
   }
   function leadImage(item, stories = []) {
     if(item&&Object.prototype.hasOwnProperty.call(item,'imageUrl'))return window.FYNXNewsroomMedia?.canonicalFigure(item,{className:'nr-story-image',loading:'eager'})||null;
-    const meta = item?.image, context = () => window.FYNXNewsroomMedia?.createFigure('markets', {loading:'eager',story:stories});
+    const meta = !item?.provisional && item?.image, context = () => window.FYNXNewsroomMedia?.createFigure('markets', {loading:'eager',story:stories});
     const permitted = meta && (meta.licensed === true || /^(cc0|cc[- ]by(?:[- ]sa)?(?:[ -][34]\.0)?|public domain|publisher[- ]licensed)$/i.test(meta.license));
     if (!permitted || !safeURL(meta.url) || !meta.credit || !meta.license) return context();
     const figure = node('figure',undefined,'nr-story-image'), img = node('img'); img.fetchPriority='high'; img.src=meta.url; img.alt=typeof meta.alt==='string'?meta.alt:''; img.loading='eager'; img.decoding='async'; img.referrerPolicy='no-referrer';
@@ -81,7 +80,7 @@
       let count = adjacent.length ? Math.max(7,Math.round(room / sample)) : 9;
       if (rows.length - count < 2) count = rows.length;
       const before = latest.children.length;
-      while (latest.children.length < count) latest.append(continuation.firstElementChild);
+      while (latest.children.length < count && continuation.firstElementChild) latest.append(continuation.firstElementChild);
       while (latest.children.length > count) continuation.prepend(latest.lastElementChild);
       continuation.parentElement.hidden = !continuation.childElementCount;
       if (before !== latest.children.length) try { document.dispatchEvent(new CustomEvent('fynx:home-briefing')); } catch (_) {}
@@ -96,13 +95,16 @@
     const items = result.filled ? result.items.filter(row=>Date.now()-Date.parse(row.publishedAt)<7*day).slice(0,40)
       : freshFirst(result.items, activeEdition, 40);
     const first = items[0];
+    briefingRows=items;
     const status = result.filled ? [editionLabel(activeEdition)+' edition',result.message,'Updates every 15 minutes.'].filter(Boolean).join(' · ') : editionLabel(activeEdition)+' edition · '+(result.message || (items.length ? 'Dated source coverage.' : 'Loading the latest coverage.'))+(result.fetchedAt?' Retrieved '+date(result.fetchedAt)+'.':'')+' Newest reporting first. Updates automatically every 15 minutes.';
     if ($('homeBriefingStatus').textContent !== status) $('homeBriefingStatus').textContent = status;
     const editionText = first?.desk ? 'Saved global coverage' : editionLabel(activeEdition)+' edition';
     if ($('homeEditionStatus').textContent !== editionText) $('homeEditionStatus').textContent = editionText;
     // A revalidated response may only change the retrieval time. Keep the
     // existing links and decoded images, but do render corrections to a story.
-    const signature = JSON.stringify(items);
+    const signature = JSON.stringify(items.map(item=>[item.id,item.articleId,item.url,item.title,item.source,
+      item.kind,item.publishedAt,item.edition,item.readerUrl,item.stale,item.provisional,item.image,item.imageUrl,
+      item.imageError,item.imageKind,item.imageCredit,item.imagePhotographerURL,item.imageProviderURL]));
     if (signature === briefingSignature && items.length) return;
     briefingSignature = signature;
     lead.replaceChildren(); latest.replaceChildren(); secondary.replaceChildren();
@@ -115,7 +117,7 @@
     lead.setAttribute('aria-busy','false'); latest.setAttribute('aria-busy','false');
     if(first)lead.dataset.articleId=first.articleId||first.id;else delete lead.dataset.articleId;
     window.FYNXNewsReaderData?.prefetch(items.slice(0,2).filter(i=>!i.desk));
-    const photograph = leadImage(first, items.slice(0,4)); if (photograph) lead.append(photograph);
+    const photograph = first && leadImage(first, [first]); if (photograph) lead.append(photograph);
     if (!first) {
       columnObserver?.disconnect();
       $('briefingSource').textContent = 'FYNX · Market intelligence';
@@ -146,16 +148,16 @@
     button.setAttribute('aria-disabled','true'); button.textContent = 'Refreshing…';
     const paint=result=>{
       if(request!==briefingRequest||code!==edition())return;
-      briefing=result;
-      renderBriefing(result);
-      if(topicResults.length)renderTopics();
+      if(briefing?.items?.length)return;
+      briefing={...result,items:result.items.map(item=>({...item,provisional:true}))};
+      renderBriefing(briefing);
     };
     try {
       const result = window.FynxCoverage?.briefing
         ? await window.FynxCoverage.briefing({edition:code,force,previous:briefing?.items,paint})
         : await window.FynxTerminalData.loadBriefing({edition:code,force});
       if (request !== briefingRequest || code !== edition()) return;
-      if (!result.filled && !result.items?.length && briefing?.items?.length) {
+      if (!result.filled && !result.items?.length && briefing?.items?.length && !briefing.items[0].provisional) {
         $('homeBriefingStatus').textContent = 'Showing previously loaded stories with their publication dates.';
         return;
       }
@@ -165,52 +167,55 @@
     } catch (_) {
       if (request !== briefingRequest || code !== edition()) return;
       if (!briefing) briefing = {items:[],message:'Check the Newsroom for more coverage.'};
-      else briefing = {...briefing, message:'Showing the latest saved coverage.'};
+      else briefing = {...briefing,items:briefing.items.map(({provisional,...row})=>row), message:'Showing the latest saved coverage.'};
       renderBriefing(briefing);
     } finally {
       if (request === briefingRequest) {briefingPending = ''; button.removeAttribute('aria-disabled'); button.textContent = '↻ Refresh';}
     }
   }
+  let briefingRows=[];
+  const topicNodes=new Map();
   function renderTopics() {
-    const host = $('homeTopicSections'); if (!host) return;
-    host.replaceChildren(); host.setAttribute('aria-busy','false');
-    topicSignature = topicResults.map(value=>value.id+':'+recent(value.result?.items,activeEdition).map(item=>item.url).join('|')).join(';');
-    const seen = new Set(), illustrations = new Set();
-    for (const [id,label] of topics) {
-      const result = topicResults.find(value => value.id === id)?.result;
-      const section = node('section',undefined,'nr-topic-section'), head = node('div',undefined,'nr-section-head'), title = node('h3'), link = node('a',label+' →');
-      link.href = '/news/'+id+'?edition='+encodeURIComponent(activeEdition); title.append(link); head.append(title); section.append(head);
-      const list = node('div',undefined,'nr-topic-stories');
-      // Newest first; a quiet desk shows its latest older stories, then the Global edition's, never an empty box.
-      let rows = freshFirst(result?.items, activeEdition, 3, seen);
-      if (rows.length < 3 && result?.fallback) rows = [...rows, ...freshFirst(result.fallback, null, 3 - rows.length, new Set([...seen, ...rows.map(r => r.url)]))];
-      // Never an empty desk: borrow matching (then simply the latest) stories from the main briefing.
-      if (rows.length < 3 && briefing?.items?.length) {
-        const have = new Set([...seen, ...rows.map(r => r.url)]), pool = briefing.items.filter(item => !have.has(item.url) && item.kind !== 'official-release');
-        const words = DESK[id], match = pool.filter(item => words && words.test(item.title || ''));
-        rows = [...rows, ...match, ...pool.filter(item => !match.includes(item))].slice(0, 3);
-      }
-      // Still nothing new to show: repeat this desk's (or the briefing's) best-matching stories rather than leave it empty.
-      if (!rows.length) {
-        const pool = [...(result?.items || []), ...(briefing?.items || [])].filter(item => item.kind !== 'official-release'), words = DESK[id];
-        const unique = pool.filter((item, i) => pool.findIndex(other => other.url === item.url) === i), match = unique.filter(item => words && words.test(item.title || ''));
-        rows = [...match, ...unique.filter(item => !match.includes(item))].slice(0, 3);
-      }
-      const media = window.FYNXNewsroomMedia;
-      if (media?.contextPhoto) {
-        const local = new Set();
-        for (const row of rows) {
-          const choice = media.contextPhoto(row,id,local,illustrations);
-          local.add(choice);
-          illustrations.add(choice);
-        }
-      }
-      const photo = media?.createFigure(id,{story:rows}); if(photo) section.append(photo);
+    const host=$('homeTopicSections');if(!host)return;
+    if(!topicNodes.size)host.replaceChildren();
+    host.setAttribute('aria-busy',String(topicResults.length<topics.length));
+    topicSignature=topicResults.map(value=>value.id+':'+recent(value.result?.items,activeEdition).map(item=>item.url).join('|')).join(';');
+    const shown=briefingRows.filter(row=>!row.provisional);
+    for(const [id,label] of topics){
+      const result=topicResults.find(value=>value.id===id)?.result;
+      const matches=row=>row && row.kind!=='official-release' && (window.FynxRelevance?.matchesTopic?.(row,id) ?? DESK[id].test(row.title));
+      // Reuse the same URL, story-id and normalized-headline checks across
+      // the briefing and all desks. Never pad a quiet desk with other news.
+      const pool=result ? [
+        ...recent(result.items,activeEdition), ...recent(result.supplement,activeEdition),
+        ...recent(briefing?.items,activeEdition)
+      ].filter(row=>!row.provisional && matches(row)) : [];
+      const distinct=window.FynxCoverage?.unique || (list=>list.filter((row,i)=>list.findIndex(r=>r.url===row.url)===i));
+      const prior=distinct(shown);
+      const available=distinct([...prior,...pool]).slice(prior.length);
+      // These six sections are curated, unlike the chronological Latest list.
+      // Feature a recent illustrated *story* with all its own metadata. Never
+      // attach a different row's image to the first headline.
+      const feature=available.find(row=>!row.provisional && !row.stale && row.imageUrl &&
+        row.imageKind!=='illustrative' && Date.now()-Date.parse(row.publishedAt)<day);
+      const rows=feature ? [feature,...available.filter(row=>row!==feature).slice(0,2)] : available.slice(0,3);
+      shown.push(...rows);
+      const signature=JSON.stringify([activeEdition,!!result,rows.map(r=>[r.id,r.url,r.title,r.source,r.publishedAt,r.imageUrl,r.imageError,r.stale])]);
+      const old=topicNodes.get(id);
+      const scope=rows[0]?.desk?'Saved global coverage':editionLabel(rows[0]?.edition||activeEdition)+' edition';
+      const note=scope+(result?.fetchedAt?' · Updated '+date(result.fetchedAt):'');
+      if(old?.signature===signature){old.note.textContent=note;continue;}
+      const section=node('section',undefined,'nr-topic-section'), head=node('div',undefined,'nr-section-head'), title=node('h3'), link=node('a',label+' →');
+      link.href='/news/'+id+'?edition='+encodeURIComponent(activeEdition);title.append(link);head.append(title);section.append(head);
+      const list=node('div',undefined,'nr-topic-stories');
+      const photo=rows.length && window.FYNXNewsroomMedia?.createFigure(id,{story:rows[0]});
+      if(photo)section.append(photo);
       window.FYNXNewsReaderData?.prefetch(rows.slice(0,1).filter(i=>!i.desk));
-      rows.forEach((item,index) => {seen.add(item.url);list.append(miniStory(item, index>0 || !photo));});
-      if (!rows.length) list.append(node('p', result ? 'No recent reporting available. Open the desk for more coverage.' : 'Loading the latest reporting…', 'nr-empty'));
-      section.append(list,node('p',(result?.items?.[0]?.desk?'Saved global coverage':editionLabel(activeEdition)+' edition')+(result?.fetchedAt?' · Updated '+date(result.fetchedAt):''), 'nr-source-note'));
-      host.append(section);
+      rows.forEach((item,index)=>list.append(miniStory(item,index>0||!photo)));
+      if(!rows.length)list.append(node('p',result?'No additional reports available. Open the desk for more coverage.':'Loading the latest reporting…','nr-empty'));
+      const stamp=node('p',note,'nr-source-note');section.append(list,stamp);
+      if(old)old.section.replaceWith(section);else host.append(section);
+      topicNodes.set(id,{signature,section,note:stamp});
     }
   }
   let topicsVisible = false;
@@ -233,28 +238,40 @@
     const code=edition(); if(topicPending===code)return;
     const request=++topicRequest; topicPending=code;
     const service=window.FYNXMarketIntelligenceData;
-    const settle=(id,result)=>{if(request!==topicRequest || code!==edition())return;topicResults=[...topicResults.filter(value=>value.id!==id),{id,result}];renderTopics();
-      // A desk with fewer than three stories in this edition borrows the Global edition's latest.
-      if(code!=='global'&&result&&!result.fallback&&freshFirst(result.items,null,3).length<3&&typeof service?.loadHeadlines==='function')Promise.resolve(service.loadHeadlines(id,{edition:'global',timeoutMs:6500})).then(g=>{if(request!==topicRequest||code!==edition()||!Array.isArray(g?.items))return;const cur=topicResults.find(value=>value.id===id);if(cur&&cur.result===result){cur.result={...result,fallback:g.items};renderTopics();}}).catch(()=>{});};
-    // Show saved coverage at once, then replace each desk as its refresh lands.
-    for(const [id] of topics){const saved=!force&&service?.getCachedHeadlines?.(id,{edition:code});if(saved&&!topicResults.some(value=>value.id===id))settle(id,saved);}
-    let deadline;
-    const guard=new Promise(resolve=>{deadline=setTimeout(resolve,8000);});
+    const current=()=>request===topicRequest && code===edition();
+    const settle=(id,result)=>{
+      if(!current())return;
+      topicResults=[...topicResults.filter(value=>value.id!==id),{id,result}];
+      renderTopics();
+    };
     try {
       await Promise.all(topics.map(async ([id])=>{
-        if(!topicResults.some(value=>value.id===id && value.result.items?.length)) {
-          window.FynxCoverage?.starter?.(id,code).then(saved=>{
-            if(saved && !topicResults.some(value=>value.id===id && value.result.items?.length))settle(id,saved);
-          });
-        }
+        const previous=topicResults.find(v=>v.id===id)?.result;
         let result;
-        try {result=await Promise.race([service?.loadHeadlines(id,{edition:code,force,timeoutMs:6500}),guard.then(()=>null)]);}catch{result=null;}
-        settle(id,result?.items?.length && (!result.edition || result.edition===code)?result:(topicResults.find(value=>value.id===id)?.result||{items:[],status:'unavailable'}));
+        try {result=await service?.loadHeadlines(id,{edition:code,force});}catch{}
+        if(!current())return;
+        if(!result?.items?.length || (result.edition && result.edition!==code)){
+          result=previous?.items?.length ? previous : {items:[],status:'unavailable'};
+        }
+        if(result.borrowed)result={...result,items:result.items.map(row=>row.edition==='global'?{...row,fromGlobal:true}:row)};
+        settle(id,result);
+        // An archive belongs to this named desk. Never race an older snapshot
+        // against a live answer or repaint other desks as it arrives.
+        if(topicNodes.get(id).section.querySelectorAll('article').length<3 && window.FynxCoverage?.archive){
+          try{
+            const extra=await window.FynxCoverage.archive(id,code).first(force);
+            if(extra.items.length)settle(id,{...result,supplement:extra.items.map(row=>({...row,stale:true}))});
+          }catch{}
+        }
       }));
-    } finally {clearTimeout(deadline);if(request===topicRequest)topicPending='';}
+    }finally{if(request===topicRequest)topicPending='';}
     if(!force&&request===topicRequest&&topicResults.some(value=>!recent(value.result?.items,code).length&&value.result?.status==='unavailable'))setTimeout(()=>{if(request===topicRequest&&!document.hidden)refreshTopics(true);},45000);
   }
   function switchEdition() {
+    columnObserver?.disconnect();
+    briefingRows=[];
+    $('homeMoreStories')?.replaceChildren();
+    delete $('homeLeadStory').dataset.articleId;
     activeEdition=edition(); briefing=null;topicResults=[];briefingSignature='';topicSignature='';
     ++briefingRequest;++topicRequest;briefingPending='';topicPending='';
     $('homeLeadStory').replaceChildren(node('h2','Checking '+editionLabel(activeEdition)+' reporting…'));
@@ -345,7 +362,11 @@
     resume();
     window.addEventListener('pagehide',suspend);
     window.addEventListener('pageshow',e=>{if(e.persisted){resume();checkCoverage();mirrorSessions();}});
-    window.addEventListener('fynx:news-updated',()=>{if(!document.hidden){refreshBriefing();refreshTopics();}});
+    window.addEventListener('fynx:news-updated',event=>{
+      if(document.hidden || event.detail?.official || (event.detail?.edition && event.detail.edition!==edition()))return;
+      if(!event.detail?.category || event.detail.category==='all')refreshBriefing();
+      else refreshTopics();
+    });
     document.addEventListener('visibilitychange',()=>{resume();if(!document.hidden){checkCoverage();mirrorSessions();}});
     let theme=document.documentElement.dataset.theme;
     new MutationObserver(()=>{if(theme!==document.documentElement.dataset.theme){theme=document.documentElement.dataset.theme;mountCalendar();}}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});

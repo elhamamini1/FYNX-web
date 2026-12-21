@@ -57,17 +57,24 @@ test('Culture, health and science desks keep finance-only headlines out but acce
   assert.equal(R.accepts('Nasdaq climbs as chip stocks rally', 'markets'), true);
 });
 
-test('Finance photographs never illustrate sports desks or sports stories; finance desks keep them', () => {
-  delete require.cache[require.resolve('../assets/js/newsroom-media.js')];
-  globalThis.FynxRelevance = R;
-  try {
-    const media = require('../assets/js/newsroom-media.js');
-    for (const desk of ['mma', 'cricket', 'basketball', 'college-sports', 'sports', 'tennis', 'health', 'movies', 'real-estate', 'taxes'])
-      assert.equal(media.contextPhoto({title:'Any story', url:'https://example.com/' + desk, desk}, desk), null, desk);
-    assert.equal(media.contextPhoto({title:'Lakers beat Celtics 112-108', url:'https://example.com/a'}, 'all'), null, 'sports story on the all-markets desk');
-    const finance = media.contextPhoto({title:'Nasdaq climbs as chip stocks rally', url:'https://example.com/b'}, 'markets');
-    assert.ok(finance && /stock|exchange|wall|nasdaq|trad/i.test(finance.subject), 'markets desk keeps its library');
-  } finally { delete globalThis.FynxRelevance; }
+test('named desks require subject evidence and Opinion needs relevant analysis', () => {
+  for(const [title,desk,expected] of [
+    ['Tom Hayes column: Charminster Library re-opens to the public','opinion',false],
+    ['Opinion: Arsenal must build on Manchester United victory','opinion',false],
+    ['Why does Nvidia matter? It is a pillar of the AI industry','opinion',true],
+    ['Student loan discount deadline approaches. Here’s how to get it','opinion',false],
+    ['How central banks affect mortgage rates','opinion',true],
+    ['What bond yields tell investors about interest rates','opinion',true],
+    ['Power outage interrupts a speech','energy',false],
+    ['Power outage leaves thousands of households without service','energy',true],
+    ['Government seeks to use Bank of Korea profits for low-income support','politics',true],
+    ['Nasdaq rises on tech rebound','politics',false],
+    ['Interest rates hold steady','technology',false],
+    ['Factories boost manufacturing output','industries',true],
+    ['Oil futures end little changed','energy',true],
+    ['Gold rises ahead of US inflation data','economics',true],
+    ['Banks review mortgage lending','finance',true]
+  ])assert.equal(R.matchesTopic({title},desk),expected,title);
 });
 
 test('Without a verified publisher photo, a sports card shows the section tile instead of a stock photo', () => {

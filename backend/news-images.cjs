@@ -227,6 +227,8 @@ function validRecord(record, now) {
 }
 
 function createService(options = {}) {
+  const resolveGoogle=options.resolveGoogle || require('./google-news-link.cjs').resolveGoogle;
+  let previewDisabledUntil=0, googleRetryAt=0;
   const request=options.request||createTransport(), storage=options.storage===undefined?createFirestoreStorage():options.storage;
   const clock=options.clock||Date.now, metadataTimeoutMs=options.metadataTimeoutMs||METADATA_TIMEOUT_MS, illustrations=options.illustrations||Illustrations;
   const cache=new Map(), mappings=new Map(), pending=new Map(), bytes=new Map(), imagePending=new Map();
@@ -253,24 +255,46 @@ function createService(options = {}) {
     };
     if(row.feedPreview?.url){try{return await attempt({...row.feedPreview,origin:'feed'});}catch(error){base.error=errorCode(error);}}
     try{
+      let publisherURL=sourceURL;
       if(new URL(sourceURL).hostname==='news.google.com'){
-        // This existing, fixed FYNX service resolves Google's interstitial to
-        // publisher share metadata. The canonical story identity stays Google;
-        // neither a caller nor the resolver can choose a proxy destination
-        // without passing the same DNS, raster signature and size checks.
-        const endpoint=GOOGLE_PREVIEW_BASE+'?'+new URLSearchParams({u:sourceURL});
-        const result=await fetch(endpoint,{maxBytes:64000,headers:{Accept:'application/json'}});
-        if(!/^application\/json(?:;|$)/i.test(result.headers['content-type']||''))throw failure('invalid_content_type');
-        let preview;try{preview=JSON.parse(result.body.toString('utf8')).previews?.[sourceURL];}catch{throw failure('preview_unavailable');}
-        if(!preview||preview.error)throw failure(previewError(preview?.error));
-        if(!preview.image)return base;
-        if(!Reader.safeURL(preview.url)||new URL(preview.url).hostname==='news.google.com')throw failure('preview_unavailable');
-        return await attempt({url:preview.image,publisherURL:preview.url,origin:'publisher-preview'});
+        // A disabled preview deployment must not prevent the shared feed from
+        // resolving public metadata. Skip repeated failed hops for five minutes.
+        if(clock()>=previewDisabledUntil){
+          const endpoint=GOOGLE_PREVIEW_BASE+'?'+new URLSearchParams({u:sourceURL});
+          let result;
+          try {result=await fetch(endpoint,{maxBytes:64000,headers:{Accept:'application/json'}});}
+          catch(error){
+            if(error.httpStatus!==402 && !(error.httpStatus>=500)) throw error;
+            previewDisabledUntil=clock()+(error.httpStatus===402?300000:30000);
+          }
+          if(result){
+            if(!/^application\/json(?:;|$)/i.test(result.headers['content-type']||''))throw failure('invalid_content_type');
+            let preview;try{preview=JSON.parse(result.body.toString('utf8')).previews?.[sourceURL];}catch{throw failure('preview_unavailable');}
+            if(!preview||preview.error)throw failure(previewError(preview?.error));
+            if(!preview.image)return base;
+            if(!Reader.safeURL(preview.url)||new URL(preview.url).hostname==='news.google.com')throw failure('preview_unavailable');
+            return await attempt({url:preview.image,publisherURL:preview.url,origin:'publisher-preview'});
+          }
+        }
+        if(budget.expired||end<=Date.now())throw failure('timeout');
+        if(clock()<googleRetryAt)throw failure('preview_http_429');
+        const remaining=Math.max(1,end-Date.now());
+        try{
+          publisherURL=await deadline(resolveGoogle(sourceURL,AbortSignal.timeout(remaining)),remaining);
+        }catch(error){
+          const reason=error.code==='timeout' || error.name==='TimeoutError'?'timeout':previewError(error.message);
+          if(reason.endsWith('_429'))googleRetryAt=clock()+60000;
+          throw failure(reason);
+        }
+        if(!Reader.safeURL(publisherURL)||!safeRemoteURL(publisherURL)||new URL(publisherURL).hostname==='news.google.com')throw failure('unsafe_url');
       }
-      const page=await fetch(sourceURL,{maxBytes:300000,prefix:true,headers:{Accept:'text/html,application/xhtml+xml'}});
+      const page=await fetch(publisherURL,{maxBytes:300000,prefix:true,headers:{Accept:'text/html,application/xhtml+xml'}});
       if(!/^(text\/html|application\/xhtml\+xml)(?:;|$)/i.test(page.headers['content-type']||''))throw failure('invalid_content_type');
-      const candidates=extractCandidates(page.body.toString('utf8'),page.url||sourceURL);
-      for(const candidate of candidates){try{return await attempt(candidate);}catch(error){base.error=errorCode(error);}}
+      const candidates=extractCandidates(page.body.toString('utf8'),page.url||publisherURL);
+      for(const candidate of candidates){
+        if(/(?:^|[\/_.-])(?:logo|favicon|placeholder|default[-_]?(?:share|image|og))(?:[\/_.?-]|$)/i.test(candidate.url))continue;
+        try{return await attempt({...candidate,publisherURL:page.url||publisherURL});}catch(error){base.error=errorCode(error);}
+      }
     }catch(error){base.error=errorCode(error);}
     return base;
   }

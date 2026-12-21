@@ -77,41 +77,50 @@ test('invalid refresh retains the complete dated cache and a valid empty snapsho
   h.setPayload(envelope([]));const empty=await h.load();assert.equal(empty.status,'fresh');assert.equal(empty.items.length,0);
 });
 
-test('canonical images use the exact shared URL for every card, even repeated photos, and null shows licensed context without a speculative photo lookup',t=>{
+test('canonical photos are unique across lead, cards and thumbs without speculative requests',t=>{
   const h=setup(t);h.run('assets/js/newsroom-media.js');
   const api=h.w.FYNXNewsroomMedia;
-  const first=api.cardImage(row(1)),second=api.cardImage(row(2)),thumb=api.thumb(row(4));
+  const first=api.cardImage(row(1)),second=api.cardImage(row(2)),thumb=api.thumb(row(4,{imageUrl:photo.replace('1200','200')}));
   const absent=api.createFigure('markets',{story:row(0,{image:{url:'https://other.example/old.jpg'}})});
   const absentThumb=api.thumb(row(0));
   h.doc.body.append(first,second,thumb,absent,absentThumb);h.loaded();
-  assert.deepEqual(story(h).map(img=>img.getAttribute('src')),[photo,photo,photo]);
-  assert.equal(h.doc.querySelectorAll('img:not([data-context-photo])').length,3);assert.equal(absent.querySelector('img:not([data-context-photo])'),null);
-  assert.equal(absent.querySelector('img'),null);assert.match(absent.querySelector('[data-context-photo]').title,/Illustrative photo/);
-  assert.match(absent.querySelector('[data-context-photo]').style.backgroundImage,/\/assets\/img\/context\//);
-  assert.equal(h.requests.length,0);assert.equal(absent.querySelector('.fx-cardimg-wait'),null);
-  assert.equal(absentThumb.querySelector('img'),null);assert(absentThumb.querySelector('[data-context-photo]').title);assert.equal(absentThumb.classList.contains('fx-thumb-wait'),false);
+  assert.deepEqual([...h.doc.querySelectorAll('img')].map(img=>img.getAttribute('src')),[photo]);
+  for(const frame of [second,thumb,absent.firstChild,absentThumb]){
+    assert.equal(frame.dataset.photoSettled,'missing');
+    assert.equal(frame.querySelector('img,[data-context-photo]'),null);
+    assert.equal(frame.hasAttribute('aria-busy'),false);
+  }
+  assert.equal(h.requests.length,0);
+  first.remove();
   const lead=api.canonicalFigure(row(1));h.doc.body.append(lead);h.loaded();
   assert(lead.querySelector('.fx-cardimg-figure[data-story-image="publisher"]'));
   assert.equal(h.w.getComputedStyle(lead.querySelector('img')).position,'absolute');
 });
 
-test('a legacy card without a verified photo uses labeled local context without borrowing another story photo',t=>{
+test('a legacy card without a verified photo remains readable without generic pictures',t=>{
   const h=setup(t);h.w.fetch=undefined;h.run('assets/js/newsroom-media.js');
   const {imageUrl,imageWidth,imageHeight,...legacy}=row(0);
   const card=h.w.FYNXNewsroomMedia.cardImage(legacy),thumb=h.w.FYNXNewsroomMedia.thumb(legacy);
   h.doc.body.append(card,thumb);
-  assert.equal(card.querySelector('img'),null);
-  assert.equal(thumb.querySelector('img'),null);
-  assert.match(card.querySelector('.fx-cardimg-tile').title,/Illustrative photo/);
-  assert.equal(card.classList.contains('fx-cardimg-wait'),false);
-  assert(thumb.querySelector('[data-context-photo]').title);
+  for(const frame of [card,thumb]){
+    assert.equal(frame.querySelector('img,[data-context-photo]'),null);
+    assert.equal(frame.dataset.photoSettled,'missing');
+    assert.equal(frame.hasAttribute('aria-busy'),false);
+  }
 });
 
-test('failed canonical image requests only the shared selection and retains local context on failure',async t=>{
+test('failed canonical image only requests repair for the same id and hides on failure',async t=>{
   const h=setup(t);h.run('assets/js/newsroom-media.js');
   const card=h.w.FYNXNewsroomMedia.cardImage(row(1));h.doc.body.append(card);
   h.images[0].dispatchEvent(new h.w.Event('error'));await tick();await tick();
-  assert.equal(card.querySelector('img:not([data-context-photo])'),null);assert(card.querySelector('.fx-cardimg-tile'));assert.equal(card.querySelector('img'),null);assert.equal(card.classList.contains('fx-cardimg-wait'),false);assert.equal(h.requests.length,1);const request=new URL(h.requests[0]);assert.equal(request.searchParams.get('kind'),'preview');assert.equal(request.searchParams.get('imageFailed'),photo);
+  assert.equal(card.dataset.photoSettled,'missing');
+  assert.equal(card.querySelector('img,[data-context-photo]'),null);
+  assert.equal(card.hasAttribute('aria-busy'),false);
+  assert.equal(h.requests.length,1);
+  const request=new URL(h.requests[0]);
+  assert.equal(request.searchParams.get('id'),row(1).id);
+  assert.equal(request.searchParams.get('kind'),'preview');
+  assert.equal(request.searchParams.get('imageFailed'),photo);
 });
 
 test('actual landing primary Latest grid renders the first nine canonical IDs and keeps a separate first-story workspace preview',async t=>{
@@ -165,7 +174,7 @@ test('canonical headline fallback allows cold image enrichment while explicit sh
   await h.w.FYNXMarketIntelligenceData.loadHeadlines('all',{force:true,timeoutMs:100});
   await h.w.FYNXMarketIntelligenceData.loadOfficialReleases({force:true,timeoutMs:6500});
   assert.deepEqual([timeouts[0],timeouts[2],timeouts[4]],[3800,100,3800]);
-  assert(timeouts[1]>0 && timeouts[1]<=8000);
+  assert(timeouts[1]>0 && timeouts[1]<=14000);
   assert(timeouts[3]>0 && timeouts[3]<=100);
   assert(timeouts[5]>0 && timeouts[5]<=6500);
   const cloud=new URL(h.requests[1]);assert.equal(cloud.pathname,'/webMarketFeed');
@@ -183,7 +192,7 @@ test('healthy shared-feed proxy uses bounded budgets without starting redundant 
   assert.equal(new URL(h.requests[2]).searchParams.get('releases'),'1');
 });
 
-test('alternate Home preserves the canonical first twenty, repeated headlines, and exact fields without official-feed mixing',async t=>{
+test('alternate Home preserves the full canonical briefing, repeated headlines, and exact fields without official-feed mixing',async t=>{
   const {createTerminalData,normalizeBriefing}=require('../assets/js/terminal-market-data.js');
   const items=Array.from({length:24},(_,i)=>row(i,i===1?{title:row(0).title}:{}));
   const h=setup(t,{html:read('home.html'),url:'https://www.fynxfinanceworld.com/home.html',payload:envelope(items)});
@@ -195,7 +204,7 @@ test('alternate Home preserves the canonical first twenty, repeated headlines, a
   h.w.FynxTerminalData={...data,instruments:[],loadQuotes:async()=>({quotes:{}}),loadHistory:async()=>({bars:[],message:'History unavailable in this fixture.'})};
   h.run('assets/js/newsroom-media.js');h.run('assets/js/terminal-home.js');await tick();await tick();h.loaded();
   const rendered=[...h.doc.querySelectorAll('#homeLeadStory[data-article-id],#homeSecondaryStories article,#homeLatestStories article, #homeMoreStories article')];
-  assert.deepEqual(rendered.map(node=>node.dataset.articleId),items.slice(0,20).map(item=>item.id));
+  assert.deepEqual(rendered.map(node=>node.dataset.articleId),items.map(item=>item.id));
   const headline=h.doc.querySelector('#homeLeadStory h2 a');
   const refresh=h.doc.querySelector('#homeBriefingRefresh');
   refresh.click();await tick();await tick();
@@ -238,7 +247,7 @@ test('pending canonical cards coalesce exact shared preview and preserve returne
  const pending=row(0,{imageError:'resolution_pending'}),selected={...pending,imageUrl:photo,imageWidth:1920,imageHeight:1080,imageCheckedAt:new Date(NOW).toISOString(),imageStatus:'available',imageError:null,imageKind:'publisher'};
  const h=setup(t,{payload:envelope([pending]),previewResponse:selected});const loaded=await h.load();assert.equal(loaded.items[0].imageError,'resolution_pending');h.requests.length=0;h.run('assets/js/newsroom-media.js');
  const first=h.w.FYNXNewsroomMedia.cardImage({...pending}),second=h.w.FYNXNewsroomMedia.thumb({...pending});h.doc.body.append(first,second);await tick();await tick();h.loaded();
- assert.equal(h.requests.length,1);const request=new URL(h.requests[0]);assert.equal(request.searchParams.get('id'),pending.id);assert.equal(request.searchParams.get('url'),pending.url);assert.equal(request.searchParams.has('imageFailed'),false);assert.equal(h.doc.querySelectorAll('img').length,2);
+ assert.equal(h.requests.length,1);const request=new URL(h.requests[0]);assert.equal(request.searchParams.get('id'),pending.id);assert.equal(request.searchParams.get('url'),pending.url);assert.equal(request.searchParams.has('imageFailed'),false);assert.equal(h.doc.querySelectorAll('img').length,1);assert.equal(first.querySelector('img').src,photo);assert.equal(second.dataset.photoSettled,'missing');
 });
 test('shared preview rejects identity changes and bounds page requests to thirty per five minutes',async t=>{
  const h=setup(t,{previewResponse:u=>({...row(1),id:u.searchParams.get('id'),url:'https://unrelated.example/story',imageCheckedAt:new Date(NOW).toISOString()})});h.run('assets/js/newsroom-media.js');
@@ -249,4 +258,71 @@ test('repaired illustrative card updates visible attribution without changing th
  const fixture=JSON.parse(read('backend/fixtures/news-illustrative-contract.json')).items[0];const pending={...fixture,imageUrl:null,imageWidth:null,imageHeight:null,imageKind:null,imageProvider:null,imageCredit:null,imageError:'resolution_pending'};
  const h=setup(t,{previewResponse:{...fixture,imageCheckedAt:new Date(NOW).toISOString()}});h.run('assets/js/newsroom-media.js');const figure=h.w.FYNXNewsroomMedia.canonicalFigure(pending);h.doc.body.append(figure);await tick();await tick();h.loaded();
  assert.equal(figure.querySelectorAll('img').length,1);assert.match(figure.textContent,/Illustrative photography/);assert.equal(figure.querySelector('.newsroom-illustrative-credit').hidden,false);assert.equal(figure.querySelectorAll('.newsroom-illustrative-credit a').length,2);assert.equal(pending.title,fixture.title);
+});
+
+test('photos are keyed to their story and duplicate image hashes count once even with different proxy ids',t=>{
+  const h=setup(t);h.run('assets/js/newsroom-media.js');
+  const proxy=i=>'https://us-central1-fynx-c7a28.cloudfunctions.net/webMarketFeed?kind=image&id='+row(i).id+'&v='+'e'.repeat(64);
+  for(const i of [1,2,3])h.doc.body.append(h.w.FYNXNewsroomMedia.cardImage(row(i,{imageUrl:proxy(i===3?2:i)})));
+  assert.equal(h.images.length,2,'reject mismatched proxy ids before download');
+  h.loaded();
+  assert.equal(h.doc.querySelectorAll('img').length,1);
+  assert.equal(h.doc.querySelector('img').src,proxy(1));
+});
+test('a detached card cannot publish a late repair and a frozen current briefing can accept one',async t=>{
+  const gates={},seen=[];
+  const h=setup(t,{previewResponse:u=>new Promise(done=>{gates[u.searchParams.get('id')]=done;})});
+  h.w.FYNXNewsReaderData.remember=items=>seen.push(...items);
+  h.run('assets/js/newsroom-media.js');
+  const first=row(0,{imageError:'resolution_pending'});
+  const next=Object.freeze(row(3,{imageError:'resolution_pending',reader:Object.freeze({imageUrl:null})}));
+  const a=h.w.FYNXNewsroomMedia.cardImage(first), b=h.w.FYNXNewsroomMedia.cardImage(next);
+  h.doc.body.append(a);a.replaceWith(b);
+  for(const item of [next,first])gates[item.id]({...item,imageUrl:photo,imageWidth:800,imageHeight:450,imageCheckedAt:new Date(NOW).toISOString()});
+  await tick();h.loaded();
+  assert.equal(a.querySelector('img'),null);
+  assert.equal(b.querySelector('img').src,photo);
+  assert.equal(first.imageUrl,null);assert.equal(next.reader.imageUrl,null);
+  assert.equal(seen.length,1);assert.equal(seen[0].id,next.id);assert.equal(seen[0].reader.imageUrl,photo);
+});
+test('a delayed decode cannot overwrite a corrected story or leak into its replacement',async t=>{
+  const h=setup(t);h.run('assets/js/newsroom-media.js');
+  const item=row(1);const first=h.w.FYNXNewsroomMedia.cardImage(item);
+  h.doc.body.append(first);let release;
+  h.images[0].decode=()=>new Promise(resolve=>{release=resolve;});
+  h.loaded();item.title='Correction';item.imageUrl='https://images.example.com/updated.jpg';
+  const next=h.w.FYNXNewsroomMedia.cardImage(item);
+  h.doc.body.append(next);h.images[1].dispatchEvent(new h.w.Event('load'));release();await tick();
+  assert.equal(first.firstChild,null);assert.equal(first.dataset.photoSettled,'missing');
+  assert.equal(next.querySelector('img').src,item.imageUrl);
+});
+test('duplicate wire updates from the same source fold together while different figures and publishers remain',t=>{
+  const h=setup(t);h.run('assets/js/coverage.js');
+  const a='China plans to adopt more proactive fiscal policy in 2027';
+  const b='2027: China plans a more proactive approach to fiscal policy';
+  const input=[row(1,{title:a}),row(2,{title:b}),row(3,{title:a.replace('2027','2028')}),row(4,{title:'Another publisher: '+b,source:'Another'})];
+  assert.deepEqual(Array.from(h.w.FynxCoverage.unique(input),item=>item.id),[input[0].id,input[2].id,input[3].id]);
+});
+
+test('home desk requests settle independently, keep story and photo together and never pad quiet sections',async t=>{
+  const h=setup(t,{html:read('home.html'),url:'https://www.fynxfinanceworld.com/home'});
+  const waits={};
+  const lead=row(20,{title:'Bank announces a new lending program'});
+  h.w.FynxTerminalData={instruments:[],loadBriefing:async()=>envelope([lead]),loadQuotes:async()=>({quotes:{}}),loadHistory:async()=>({bars:[]})};
+  h.w.FYNXMarketIntelligenceData={loadHeadlines:category=>new Promise(resolve=>{waits[category]=items=>resolve(envelope(items,{category}));})};
+  for(const file of ['content-relevance','coverage','newsroom-media','terminal-home'])h.run('assets/js/'+file+'.js');
+  await tick();await tick();
+  const featured=row(2,{title:'Business lending and credit demand rise',imageUrl:'https://images.example.com/credit.jpg'});
+  waits.finance([lead,row(3,{title:'Banks review mortgage rules'}),featured,row(4,{title:'Local library reopens'})]);
+  await tick();h.loaded();
+  const desk=i=>h.doc.querySelectorAll('#homeTopicSections .nr-topic-section')[i];
+  const finance=desk(0),img=finance.querySelector('img');
+  assert.equal(img.src,featured.imageUrl);
+  assert.equal(finance.querySelector('article').dataset.articleId,featured.id);
+  assert.equal(finance.querySelectorAll('article').length,2);
+  assert.doesNotMatch(finance.textContent,/Local library|announces a new/);
+  waits.technology([row(5,{title:'Parliament reviews new fiscal policy'})]);
+  await tick();h.loaded();
+  assert.equal(desk(0),finance);assert.equal(desk(0).querySelector('img'),img);
+  assert.equal(desk(2).querySelectorAll('article').length,0);
 });

@@ -1,5 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
+const {TAG:relevance} = require('./build-content-relevance.cjs');
 const sections = require('../content/newsroom-sections.cjs');
 const root = path.resolve(__dirname, '..');
 const esc = value => String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
@@ -8,7 +9,6 @@ const searchCoverage = item => {
   const name = item.name.replace(/ (?:newsroom|news|· Today in Energy)$/, '');
   return `<a href="/news/search?q=${encodeURIComponent(name)}"><strong>${esc(name)} <span aria-hidden="true">→</span></strong><span>${esc(item.detail)}</span></a>`;
 };
-const contextImage = item => item ? `<figure class="newsroom-context-image" data-context-image><img src="${esc(item.url)}" alt="${esc(item.alt)}" width="${item.width}" height="${item.height}" loading="lazy" decoding="async" referrerpolicy="no-referrer"><figcaption><strong>Illustrative photo · ${esc(item.subject)}. </strong><a href="${esc(item.sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(item.credit)}</a> · <a href="${esc(item.licenseUrl)}" target="_blank" rel="noopener noreferrer">${esc(item.license)}</a></figcaption></figure>` : '';
 fs.mkdirSync(path.join(root, 'news'), { recursive: true });
 for (const section of sections) {
   const url = `https://www.fynxfinanceworld.com/news/${section.id}.html`;
@@ -30,6 +30,7 @@ for (const section of sections) {
 <script src="/assets/js/newsroom-editions.js?v=20261030-r1" defer></script>
 <script src="/assets/js/news-preferences.js?v=20261103-r1" defer></script>
 <script src="/assets/js/news-reader-links.js?v=20261102-r1" defer></script>
+${relevance}
 <script src="/assets/js/market-intelligence-data.js?v=20261030-r1" defer></script>
 <script src="/assets/js/terminal-market-data.js?v=20261030-r1" defer></script>
 <script src="/assets/js/journal-theme.js?v=20260922-routing" defer></script>
@@ -50,7 +51,7 @@ for (const section of sections) {
 <div class="newsroom-toolbar"><div><span class="newsroom-status-label" data-newsroom-status-label>Checking sources</span><p data-newsroom-status role="status" aria-live="polite">Loading current ${esc(section.title.toLowerCase())} reporting.</p></div><div class="newsroom-toolbar-actions"><button type="button" data-newsroom-follow aria-pressed="false">Follow ${esc(section.title)}</button><button type="button" data-newsroom-refresh>Refresh coverage <span aria-hidden="true">↻</span></button></div></div>
 <div class="newsroom-layout">
 <div class="newsroom-reporting" data-newsroom-stories aria-busy="true">
-<section aria-label="Featured coverage" class="newsroom-featured"><div data-newsroom-lead>${contextImage(section.contextImage)}<div class="newsroom-feed-message"><h2>Checking the latest coverage.</h2><p>Publication dates and publishers appear with every report.</p></div></div><div class="newsroom-secondary" data-newsroom-secondary hidden></div></section>
+<section aria-label="Featured coverage" class="newsroom-featured"><div data-newsroom-lead><div class="newsroom-feed-message"><h2>Checking the latest coverage.</h2><p>Publication dates and publishers appear with every report.</p></div></div><div class="newsroom-secondary" data-newsroom-secondary hidden></div></section>
 <section class="newsroom-latest" data-newsroom-latest-section hidden><div class="newsroom-section-rule"><h2>Latest reporting</h2><span data-newsroom-count></span></div><div data-newsroom-latest></div><button type="button" class="newsroom-more" data-newsroom-more hidden>Show more reporting</button></section>
 </div>
 <aside class="newsroom-rail" aria-label="Sources and research tools"><section><div class="newsroom-section-rule"><h2>Follow the institutions</h2><span>FYNX search</span></div><p class="newsroom-rail-intro">Search for recent reporting on each institution.</p><div class="newsroom-source-list">${section.sources.map(searchCoverage).join('')}</div></section><section class="newsroom-workbench"><p class="newsroom-kicker">YOUR RESEARCH WORKSPACE</p><h2>Take the next step.</h2><div>${section.tools.map(item => `<a href="${item.href}"><strong>${esc(item.title)} <span aria-hidden="true">→</span></strong><span>${esc(item.detail)}</span></a>`).join('')}</div></section></aside>

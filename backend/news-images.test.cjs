@@ -314,3 +314,67 @@ test('JPEG and WebP header dimensions are extracted without trusting feed claims
   const webp=Buffer.alloc(30);webp.write('RIFF');webp.write('WEBP',8);webp.write('VP8X',12);webp.writeUIntLE(1919,24,3);webp.writeUIntLE(1079,27,3);
   assert.deepEqual(T.imageInfo(webp,'image/webp'),{mime:'image/webp',width:1920,height:1080});
 });
+
+function googleStory(slug){
+  const url='https://news.google.com/rss/articles/ABCDEFGHIJKLMNOPQRSTUVWX'+slug;
+  return {...row(slug),url,id:Reader.articleId(url)};
+}
+test('disabled preview deployment falls back to the same publisher, retains article identity and backs off',async()=>{
+  const first=googleStory('first'), second=googleStory('second'), calls=[], decoded=[];
+  const origin='https://publisher.example/';
+  const service=Images.createService({
+    clock:()=>NOW,storage:null,
+    resolveGoogle:async(url,signal)=>{decoded.push(url);assert.equal(signal.aborted,false);return origin+(url===first.url?'first':'second');},
+    request:async(url,opts)=>{
+      calls.push({url,opts});
+      if(url.startsWith('https://fynxfinanceworld.vercel.app/'))throw Object.assign(Error('Disabled'),{code:'http_error',httpStatus:402});
+      if(url.endsWith('.png'))return response(png,url,'image/png');
+      if(url.startsWith(origin))return response('<meta property="og:image" content="'+url+'.png">',url);
+      throw Error('Unexpected URL');
+    }
+  });
+  // Exercise real image validation and the full proxy with independent URLs.
+  for(const story of [first,second]){
+    const [value]=await service.enrich([story]);
+    assert.equal(value.id,story.id);assert.equal(value.url,story.url);
+    assert.equal(value.imageOrigin,'og');
+    const url=origin+(story===first?'first':'second');
+    assert.equal(new URL(value.imageUrl).searchParams.get('v'),digest(url+'.png'));
+    const reply=res();await service.imageHandler(imageRequest(value.imageUrl),reply);
+    assert.equal(reply.code,200);assert.deepEqual(reply.body,png);
+    assert.equal(calls.at(-1).opts.headers.Referer,url);
+  }
+  assert.deepEqual(decoded,[first.url,second.url]);
+  assert.equal(calls.filter(call=>call.url.includes('vercel.app')).length,1);
+});
+
+test('direct resolution stops at an unsafe destination, and pauses for a rate limit',async()=>{
+  let decoded=0,calls=0,now=NOW;
+  const service=Images.createService({storage:null,clock:()=>now,
+    request:async()=>{calls++;throw Object.assign(Error(),{code:'http_error',httpStatus:502});},
+    resolveGoogle:async()=>{if(++decoded===2)throw Error('HTTP 429');return 'https://127.0.0.1/private';}
+  });
+  for(const [slug,expected] of [['a','unsafe_url'],['b','preview_http_429'],['c','preview_http_429']]){
+    const [result]=await service.enrich([googleStory(slug)]);
+    assert.equal(result.imageUrl,null);assert.equal(result.imageError,expected);
+  }
+  assert.equal(decoded,2);assert.equal(calls,1);
+  now+=61000;
+  await service.enrich([googleStory('d')]);
+  assert.equal(decoded,3);assert.equal(calls,2);
+});
+
+test('Google link resolution is bounded to the expected HTTPS endpoints and rejects an unrelated input',async t=>{
+  const {resolveGoogle}=require('./google-news-link.cjs'),requests=[];
+  t.mock.method(global,'fetch',async(url,init)=>{
+    requests.push(url);
+    assert.equal(new URL(url).origin,'https://news.google.com');assert.equal(init.redirect,'error');
+    if(!init.method)return new Response('<div data-n-a-ts="123456" data-n-a-sg="sample">');
+    assert.equal(init.method,'POST');assert.match(decodeURIComponent(init.body),/ABCDEFGHIJKLMNOPQRSTUVWX/);
+    return new Response(")]}'\n\n"+JSON.stringify([['wrb.fr','Fbv4je',JSON.stringify(['garturlres','https://publisher.example/original#fragment'])]]));
+  });
+  await assert.rejects(resolveGoogle('https://unrelated.example/rss/articles/ABCDEFGHIJKLMNOPQRSTUVWX'));
+  assert.equal(requests.length,0);
+  assert.equal(await resolveGoogle(googleStory('id').url),'https://publisher.example/original');
+  assert.equal(requests.length,2);
+});

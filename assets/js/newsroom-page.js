@@ -61,9 +61,9 @@
       const canonical=item.schemaVersion===2;
       const url = canonical?item.url:safeURL(item.url || item.link), title = canonical?item.title:plain(item.title, 500), source = canonical?item.source:plain(item.source, 160);
       const published = Date.parse(item.publishedAt || item.pubDate);
-      if (!safeURL(url) || !title || !source || seen.has(url) || !Number.isFinite(published) || published > Date.now() + 300000 || Date.now() - published > (canonical?168:hours) * 60 * 60 * 1000 || (ed !== '*' && item.edition && item.edition !== ed)) return [];
+      if (!safeURL(url) || !title || !source || seen.has(url) || !Number.isFinite(published) || published > Date.now() + 300000 || Date.now() - published > (canonical?168:hours) * 60 * 60 * 1000 || (ed !== '*' && item.edition && item.edition !== ed && !(item.fromGlobal && item.edition==='global'))) return [];
       // Section pages show only stories whose subject belongs to the section (assets/js/content-relevance.js).
-      if (config.section && window.FynxRelevance && !window.FynxRelevance.accepts({title, url}, config.category)) return [];
+      if (window.FynxRelevance?.matchesTopic?.(item,config.category)===false) return [];
       seen.add(url);
       return [{ ...item, url, title, source, publishedAt: canonical?item.publishedAt:new Date(published).toISOString() }];
     });
@@ -83,7 +83,7 @@
     image.loading = lead?'eager':'lazy'; image.fetchPriority = lead?'high':'auto';
     image.decoding = 'async';
     image.referrerPolicy = 'no-referrer';
-    image.addEventListener('error', () => { const fallback = contextFigure(); if (fallback) figure.replaceWith(fallback); else figure.remove(); }, { once: true });
+    image.addEventListener('error', () => { const fallback = contextFigure(item); if (fallback) figure.replaceWith(fallback); else figure.remove(); }, { once: true });
     const caption = node('figcaption', '', credit + ' · ' + license);
     const licenseURL = safeURL(metadata.licenseUrl || metadata.licenseURL);
     if (licenseURL) { const link = node('a', '', 'Image license'); link.href = licenseURL; link.target = '_blank'; link.rel = 'noopener noreferrer'; caption.append(document.createTextNode(' · '), link); }
@@ -109,7 +109,7 @@
     const published = node('time', '', date(item.publishedAt)); published.dateTime = item.publishedAt;
     meta.append(published);
     if (item.status === 'cached' || item.stale === true) meta.append(node('span', 'newsroom-saved-label', 'Saved coverage'));
-    const photo = imageFor(item,kind==='lead') || window.FynxSports?.photo(item,kind) || (kind==='lead' ? contextFigure(item) : null)
+    const photo = item.provisional ? null : imageFor(item,kind==='lead') || window.FynxSports?.photo(item,kind) || (kind==='lead' ? contextFigure(item) : null)
       || window.FYNXNewsroomMedia?.canonicalFigure?.(item,{className:'newsroom-story-image',loading:kind==='lead'?'eager':'lazy',section:config.category});
     if (photo) article.append(photo);
     article.append(source, title, meta);
@@ -138,8 +138,6 @@
   }
   function message(title, detail) {
     const box = node('div', 'newsroom-feed-message');
-    const image = contextFigure();
-    if (image) box.append(image);
     box.append(node('p', 'newsroom-kicker', config.title.toUpperCase() + ' / ' + editionInfo(activeEdition).label.toUpperCase()), node('h2', '', title), node('p', '', detail));
     const sources = node('a', '', 'Search related coverage →');
     sources.href = '#newsroom-sources'; if(!config.section) box.append(sources);
@@ -162,9 +160,13 @@
     status.tabIndex = -1;
     status.focus({preventScroll: true});
   }
+  let painted='';
   function render() {
     // Every path into a section page (saved index, live feed, widened window) passes this subject check.
-    if (config.section && window.FynxRelevance) rows = rows.filter(item => window.FynxRelevance.accepts({title:item.title, url:item.url}, config.category));
+    if (window.FynxRelevance) rows = rows.filter(item => (window.FynxRelevance.matchesTopic || window.FynxRelevance.accepts)(item,config.category));
+    const signature=JSON.stringify([activeEdition,visibleLatest,rows.length,rows.slice(0,visibleLatest+4).map(row=>[row.id,row.url,row.title,row.source,row.publishedAt,row.imageUrl,row.imageError,row.stale,row.status,row.provisional,row.image])]);
+    if(rows.length && painted===signature){updateMore(Math.max(0,rows.length-4));return;}
+    painted=signature;
     if (!rows.length) {
       $('[data-newsroom-secondary]').hidden = true;
       $('[data-newsroom-latest-section]').hidden = true;
@@ -220,6 +222,7 @@
       if (stillFocused && more.hidden) focusFeedStatus();
       return;
     }
+    painted='';
     visibleLatest += additional.length;
     // Only add the newly revealed reports. Rebuilding the lead or prior list
     // restarts images and discards the reader's current place in the feed.
@@ -265,11 +268,12 @@
     lastAttempt = Date.now();
     $('[data-newsroom-edition]').textContent = editionInfo(activeEdition).label + ' edition';
     if (changedEdition || !rows.length) {
-      const focused = focusedHeadline();
-      rows = []; visibleLatest = 6; lastResult = null;
+      $('[data-newsroom-secondary]').replaceChildren();
+      $('[data-newsroom-latest]').replaceChildren();
+      painted=''; rows = []; visibleLatest = 6; lastResult = null;
       $('[data-newsroom-secondary]').hidden = true;
       $('[data-newsroom-latest-section]').hidden = true;
-      if (!savedLeads?.isConnected) $('[data-newsroom-lead]').replaceChildren(message('Checking the latest coverage.', 'Reading ' + config.title.toLowerCase() + ' reporting for the ' + editionInfo(activeEdition).label + ' edition.'));
+      if (!savedLeads?.isConnected || (changedEdition && run>1)) $('[data-newsroom-lead]').replaceChildren(message('Checking the latest coverage.', 'Reading ' + config.title.toLowerCase() + ' reporting for the ' + editionInfo(activeEdition).label + ' edition.'));
     }
     pruneCoverage();
     // Retain only recently validated coverage from this edition during a source outage.
@@ -284,10 +288,12 @@
     // Keep the focused refresh control in the tab order while fetching.
     $('[data-newsroom-refresh]').setAttribute('aria-disabled','true');
     $('[data-newsroom-stories]').setAttribute('aria-busy', 'true');
-    let starter;
-    if (!priorRows.length && source) coverage.starter?.(config.id,requestedEdition,!!config.opinion).then(saved=>{
+    let starter, pending=true;
+    const local = !priorRows.length && source ? coverage.starter?.(config.id,requestedEdition,!!config.opinion)?.catch(()=>null) : null;
+    local?.then(saved=>{
+      if(!pending)return;
       if (!saved || run!==requestNumber || requestedEdition!==edition() || rows.length)return;
-      starter=saved;lastResult=saved;rows=preferLanguage(saved.items,headlineLanguage);render();setStatus(saved);
+      starter=saved;lastResult=saved;rows=preferLanguage(saved.items,headlineLanguage).map(row=>({...row,provisional:true}));render();setStatus(saved);
     });
     let result;
     try {
@@ -297,16 +303,19 @@
         result = await window.FYNXMarketIntelligenceData.loadHeadlines(config.category, { edition: requestedEdition, force: force === true });
       }
       if (!result || !Array.isArray(result.items)) throw new Error('Invalid feed');
-      if (source && result.checkedRelated && result.message?.includes('related market coverage')) result={...result,items:[]};
+      if(result.edition && result.edition!==requestedEdition)throw new Error('Wrong feed edition');
+      if(result.borrowed && result.items[0]?.edition==='global')result={...result,items:result.items.map(row=>({...row,fromGlobal:true}))};
     } catch (_) {
       result = { items: [], status: 'unavailable', fetchedAt: null, message: 'Reporting could not be refreshed. Try again or use the primary sources and FYNX reading guide below.' };
     }
+    pending=false;
+    if(!result.items.length && local)starter=await local;
     // An old edition response must never replace the selection made afterwards.
     if (run !== requestNumber || requestedEdition !== edition()) return;
     // A failed refresh should not erase still-valid, source-checked stories.
     // Preserve the retrieval timestamp and show an explicit Saved coverage state;
     // a genuine successful empty response may still clear the previous list.
-    if (source && priorRows.length && !force) {
+    if (source && priorRows.length && !force && !priorRows.some(row=>row.provisional)) {
       // Never replace the reader's DOM or shrink an expanded archive on a timer.
       if (result.items.some(item=>!priorRows.some(i=>i.url===item.url))) {
         $('[data-newsroom-status]').textContent='New coverage available. Refresh when ready.';
@@ -344,7 +353,7 @@
     if (source) {
       const primary=coverage.unique(rows);
       let combined=preferLanguage(primary,headlineLanguage);
-      if (primary.length && primary.length<10 && !priorRows.length) {
+      if (primary.length && primary.length<10 && !priorRows.length && !headlineLanguage) {
         rows=combined;render();setStatus(result);
       }
       if (headlineLanguage && combined.slice(0,10).filter(item=>item.language===headlineLanguage).length < 10) {
@@ -406,6 +415,7 @@
     }
     if (rows.length) render();
     else {
+      painted='';
       const focused = focusedHeadline();
       $('[data-newsroom-secondary]').hidden = true;
       $('[data-newsroom-latest-section]').hidden = true;
@@ -422,7 +432,10 @@
     if (Date.now() - lastAttempt >= cadence) refresh(false);
   }
   function schedule() { clearInterval(timer); timer = window.setInterval(checkCoverage, 60000); }
-  window.addEventListener('fynx:news-updated', () => { if (!document.hidden) refresh(false); });
+  window.addEventListener('fynx:news-updated', event => {
+    if(event.detail?.official || (event.detail?.category && event.detail.category!==config.category))return;
+    if(!document.hidden && (!event.detail || $('[data-newsroom-stories]').getAttribute('aria-busy')!=='true'))refresh(false);
+  });
   const sources = app.querySelector('.newsroom-source-list');
   if (sources) sources.id = 'newsroom-sources';
   const follow = $('[data-newsroom-follow]');

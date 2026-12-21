@@ -35,12 +35,17 @@
   const edition = () => (window.FynxEdition && window.FynxEdition.get()) || 'us';
   async function headlines(category) {
     const D = window.FYNXMarketIntelligenceData; if (!D) return [];
-    try { const r = await D.loadHeadlines(category, {edition: edition()}); return (r && Array.isArray(r.items) ? r.items : []).filter(i => i && i.title && https(i.url || i.link)); } catch { return []; }
+    const code=edition();
+    try {
+      const r=await D.loadHeadlines(category,{edition:code});
+      if((r?.edition && r.edition!==code)||!Array.isArray(r?.items))return [];
+      return r.items.filter(i=>i?.title && https(i.url||i.link) && (category==='all'||window.FynxRelevance?.matchesTopic?.(i,category)!==false));
+    }catch{return [];}
   }
   function cached(category) { try { const r = window.FYNXMarketIntelligenceData?.getCachedHeadlines(category, {edition: edition()}); return r && Array.isArray(r.items) ? r.items : []; } catch { return []; } }
   function storyHref(item) { if(item.desk)return window.FynxCoverage.href(item); try { return window.FYNXNewsReaderData ? window.FYNXNewsReaderData.href(item) : https(item.url || item.link); } catch { return https(item.url || item.link); } }
-  function picture(item) {
-    const M = window.FYNXNewsroomMedia; const pic = M && M.cardImage ? M.cardImage(item) : null;
+  function picture(item,eager=false) {
+    const M = window.FYNXNewsroomMedia; const pic = M && M.cardImage ? M.cardImage(item,eager) : null;
     if (pic) return pic;
     const box = el('span', 'fx-cardimg'); return box;
   }
@@ -55,7 +60,7 @@
     const o = opts || {};
     const a = el('a', 'fxd-story' + (o.cls ? ' ' + o.cls : '')); a.href = storyHref(item);
     a.dataset.articleId = item.articleId || item.id || '';
-    if (o.image !== false) { const fig = el('div', 'fxd-media'); fig.append(picture(item)); a.append(fig); }
+    if (o.image !== false) { const fig = el('div', 'fxd-media'); fig.append(picture(item,!!o.big)); a.append(fig); }
     const body = el('div', 'fxd-story-body');
     if (o.kicker) body.append(el('span', 'fxd-kicker', o.kicker));
     body.append(el(o.big ? 'h2' : 'h3', 'fxd-headline', item.title));
@@ -452,10 +457,11 @@
     if(initial.length<10)add(10-initial.length);
   }
   function opinionPage() {
-    const TABS = [['All', 'analysis'], ['Business', 'industries'], ['Finance', 'finance'], ['Economics', 'economics'], ['Markets', 'stocks'], ['Politics & Policy', 'politics'], ['Technology & Ideas', 'technology'], ['Culture', 'world']];
+    const TABS = [['All', 'analysis'], ['Business', 'industries'], ['Finance', 'finance'], ['Economics', 'economics'], ['Markets', 'stocks'], ['Politics & Policy', 'politics'], ['Technology & Ideas', 'technology'], ['Culture', 'culture']];
     const tabs = main.querySelector('[data-opinion-tabs]'), lead = main.querySelector('[data-opinion-lead]'), more = main.querySelector('[data-opinion-more]');
     const mostRead = main.querySelector('[data-opinion-most]'), videos = main.querySelector('[data-opinion-videos]');
     let drawId = 0;
+    let selected='',signature='';
     let active = Math.max(0, TABS.findIndex(t => t[0].toLowerCase().replace(/[^a-z]+/g, '-') === new URL(location.href).searchParams.get('topic')));
     TABS.forEach(([label], i) => {
       const b = el('button', 'fxo-tab', label); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(i === active));
@@ -472,7 +478,7 @@
       const strip = el('div', 'fxo-strip'); items.slice(3, 6).forEach(i => strip.append(story(i, {cls: 'fxo-mini'}))); lead.append(strip);
       more.replaceChildren(sectionHead('More ' + (label === 'All' ? 'analysis & opinion' : label.toLowerCase() + ' opinion')));
       const grid = el('div', 'fxo-grid'); items.slice(6, 10).forEach(i => grid.append(story(i, {cls: 'fxo-card', summary: 110}))); more.append(grid);
-      extend(more,grid,active?TABS[active][1]:'opinion',items,[],!!active);
+      extend(more,grid,active?TABS[active][1]:'opinion',items,[],true);
       mostRead.replaceChildren(el('h2', '', 'Explore opinion'));
       const ol = el('ol', 'fxo-most');
       TABS.forEach(([topic],i)=>{
@@ -486,17 +492,21 @@
     async function draw() {
       const request = ++drawId;
       const [label, cat] = TABS[active];
-      const first = cached(cat);
-      if (first.length) paint(first, label);
-      else { skeleton(lead, 3, 'fxo-skel'); more.replaceChildren(); mostRead.replaceChildren(); }
-      let list = await headlines(cat);
-      if(coverage && !list.length) try{list=(await coverage.archive(active?cat:'opinion',edition(),!!active).first()).items;}catch{}
-      if (request !== drawId) return;
-      if (list.length) paint(list, label);
-      else if (!first.length) {
-        const fallback = first;
-        if (request === drawId) paint(fallback, label);
+      const key=edition()+'|'+cat;
+      if(selected!==key){
+        selected=key;signature='';
+        skeleton(lead,3,'fxo-skel');more.replaceChildren();mostRead.replaceChildren();
       }
+      const subject=active?cat:'opinion';
+      const matches=item=>window.FynxRelevance?.matchesTopic?.(item,subject,true) ?? OPINIONISH.test(item.title);
+      let list=cat==='culture'?[]:(await headlines(cat)).filter(matches);
+      if(request!==drawId)return;
+      if(!list.length && coverage){
+        try{list=(await coverage.archive(subject,edition(),true).first()).items.filter(matches);}catch{}
+      }
+      if(request!==drawId || selected!==key)return;
+      const next=JSON.stringify(list.map(i=>[i.id,i.title,i.url,i.source,i.publishedAt,i.imageUrl,i.imageError,i.summary]));
+      if(next!==signature){signature=next;paint(list,label);}
     }
     draw();
     // a small video rail: newest videos play on the Video page
@@ -508,7 +518,10 @@
       const all = el('a', 'fxd-more', 'All videos →'); all.href = '/video'; videos.append(all);
     })();
     setInterval(() => { if (!document.hidden && !window.scrollY && !main.querySelector('.world-more:focus')) draw(); }, REFRESH);
-    window.addEventListener('fynx:news-updated', () => { if (!document.hidden && !window.scrollY) draw(); });
+    window.addEventListener('fynx:news-updated', event => {
+      if(event.detail?.official || (event.detail?.category && event.detail.category!==TABS[active][1]))return;
+      if(!document.hidden && !window.scrollY)draw();
+    });
     document.addEventListener('fynx:edition-change', draw);
   }
 
@@ -568,13 +581,17 @@
       sec.append(track); watch.replaceChildren(sec);
     }
     let drawId = 0;
+    let coverEdition='';
     const extra=el('section','bw-section');
     sections.append(extra);
     async function draw() {
       const request=++drawId;
       const first=cached('all');
-      if(first.length)paintCover(first);
-      else if(!cover.children.length)skeleton(cover,1,'bw-skel');
+      if(coverEdition!==edition()){
+        coverEdition=edition();
+        skeleton(cover,1,'bw-skel');grid.replaceChildren();extra.replaceChildren();
+        slots.forEach(slot=>slot.replaceChildren());
+      }
       const [all,...feeds]=await Promise.all(['all',...DESKS.map(d=>d[1])].map(headlines));
       if(request!==drawId)return;
       const distinct=coverage?.unique || unique;
