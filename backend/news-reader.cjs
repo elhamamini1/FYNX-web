@@ -59,6 +59,9 @@ function titleWithoutPublisher(item) {
   const title=plain(item.title,500),source=plain(item.source,100);
   return source&&title.toLowerCase().endsWith(' - '+source.toLowerCase())?title.slice(0,-source.length-3).trim():title;
 }
+function headlineKey(item) {
+  return titleWithoutPublisher(item).toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+}
 const STOP=new Set('this that with from have into about after before when where will would could should their there these those more than over under says said news market markets stock stocks updates latest report reports business world company shares finance financial'.split(' '));
 function tokens(text) { return [...new Set(plain(text).toLowerCase().match(/[a-z][a-z\d-]{3,}/g)||[])].filter(t=>!STOP.has(t)); }
 const SOURCE_TIERS=[[/^(Reuters|Associated Press|AP News|Bloomberg(?:\.com)?|Financial Times|Wall Street Journal|WSJ|CNBC|BBC(?: News)?|The Economist|Nikkei Asia|Nikkei|CNA|CNN|The Guardian|The New York Times|New York Times|The Washington Post|Washington Post)$/i,3],[/^(Yahoo Finance|MarketWatch|The Straits Times|Al Jazeera|ABC News|ABC|CBC|CTV News|Sky News|The Business Times|Financial Post|BNN Bloomberg|The Globe and Mail|The Economic Times|The Hindu|Business Standard|South China Morning Post|SCMP|France 24|DW|RTE|RTÉ|FXStreet|CoinDesk|Cointelegraph|Investing.com|Fortune|Forbes|Barron's|Business Insider)$/i,2]];
@@ -89,7 +92,7 @@ function rankHeadlines(items,now=Date.now(),limit=30) {
     return {...item,priorityScore};
   }).sort((a,b)=>b.priorityScore-a.priorityScore||Date.parse(b.pubDate)-Date.parse(a.pubDate));
   const accepted=[];
-  for(const row of rows){const title=titleWithoutPublisher(row).toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');if(accepted.some(x=>x._key===title))continue;accepted.push({...row,_key:title});}
+  for(const row of rows){const title=headlineKey(row);if(accepted.some(x=>x._key===title))continue;accepted.push({...row,_key:title});}
   return accepted.slice(0,Math.min(200,Math.max(1,limit))).map(({_key,...item},i)=>({...item,rank:i+1}));
 }
 const EXPLAINERS = [
@@ -290,4 +293,4 @@ async function enhance(item,related=[]) {
   })();articlePending.set(id,task);return task;
 }
 function decorate(item,pool=[],now=Date.now()) { return {...item,articleId:articleId(item.link||item.url),readerUrl:readerUrl(item),reader:prime(item,pool,now)}; }
-module.exports={articleId,readerUrl,plain,safeURL,approvedImage,articleImage,rankHeadlines,editorialTier,isNewsworthy,createBrief,decorate,enhance,prime,restoreVerified,articleCache,articlePending,approvedPageURL,extractPage,robotsAllows,boundedFetch,relatedRows,MAX_HTML_BYTES,FETCH_TIMEOUT_MS,FRESH_MS};
+module.exports={titleWithoutPublisher,headlineKey,articleId,readerUrl,plain,safeURL,approvedImage,articleImage,rankHeadlines,editorialTier,isNewsworthy,createBrief,decorate,enhance,prime,restoreVerified,articleCache,articlePending,approvedPageURL,extractPage,robotsAllows,boundedFetch,relatedRows,MAX_HTML_BYTES,FETCH_TIMEOUT_MS,FRESH_MS};
