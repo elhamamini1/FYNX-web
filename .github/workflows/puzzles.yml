@@ -1,0 +1,25 @@
+name: Puzzles & Games
+on:
+  pull_request:
+    paths:
+      - 'assets/js/puzzles.js'
+      - 'assets/css/puzzles.css'
+      - 'assets/js/world-features.js'
+      - 'scripts/build-sections.cjs'
+      - 'scripts/test-puzzles.cjs'
+      - '.github/workflows/puzzles.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  puzzles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: node --test scripts/test-puzzles.cjs

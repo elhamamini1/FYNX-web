@@ -76,6 +76,8 @@
     document.addEventListener('fynx:edition-change',show);show();
   }
   function puzzle(){
+    // The full games (daily challenge, trivia, market math, sudoku, progress) live in puzzles.js.
+    if(window.FynxPuzzles){window.FynxPuzzles.mount(host);return;}
     const words=[['BOND','A debt security issued by a company or government.'],['YIELD','Income from an investment expressed as a percentage of its price.'],['EQUITY','Ownership interest in a company.'],['INFLATION','A sustained increase in the general price level.'],['INDEX','A measure tracking a basket of securities.'],['DIVIDEND','A distribution to shareholders.'],['LIQUIDITY','How easily you can trade without moving the market price.']];
     let i=Math.floor(Date.now()/86400000)%words.length;
     function draw(){
