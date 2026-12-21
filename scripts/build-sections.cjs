@@ -1,10 +1,10 @@
 'use strict';
 const fs=require('node:fs');
 const path=require('node:path');
+const sports=require('../assets/js/sports-data.js').desks;
 const {groups}=require('../assets/js/public-sections.js');
 const esc=value=>value.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
 const guides={
-  'Sports':'Follow fixtures, results and the business behind the game. Compare team announcements with the latest reporting.',
   'Earth & Science':'Explore discoveries and field reporting. Check where evidence was gathered and whether the findings have been replicated.',
   'Real Estate':'Follow listings, financing and development. Compare local prices and financing costs over the same period.',
   'Personal Finance':'Explore changes that affect household budgets. Check fees, eligibility and the rules in your country.',
@@ -65,6 +65,7 @@ function build(root) {
       '<link rel="stylesheet" href="/assets/css/sections.css">\n'+
       line('<!-- company-products:assets:start -->')+'\n'+
       '<script defer src="/assets/js/public-sections.js"></script>\n'+
+      (script==='sports'?'<link rel="stylesheet" href="/assets/css/sports.css"><script defer src="/assets/js/sports-data.js"></script><script defer src="/assets/js/sports-photos.js"></script>\n':'')+
       (script?'<script defer src="/assets/js/'+script+'.js"></script>\n':'')+
       '</head>\n'+line('<body ')+'\n'+line('<!-- company-products:launch:start -->')+'\n'+
       '<a class="newsroom-skip" href="#newsroom-main">Skip to content</a>\n'+
@@ -79,11 +80,13 @@ function build(root) {
     const {slug,label}=e;
     const title=esc(label), siblings=group.entries.filter(row=>row!==e);
     const extra=sectionContent(root,slug);
-    const description=extra?.description||label+' news and analysis from FYNX Finance World. '+guides[group.title];
-    const feature=['sports','soccer'].includes(slug)?'scores':group.title==='Real Estate'?'property':
+    const isSport=group.title==='Sports';
+    const guide=isSport?sports[slug][0]:guides[group.title];
+    const description=extra?.description||label+' news and analysis from FYNX Finance World. '+guide;
+    const feature=isSport?'sports':group.title==='Real Estate'?'property':
       /-edition$/.test(slug)?'edition':slug==='earth-documentaries'?'films':'';
     const titlebar='<nav class="newsroom-breadcrumb" aria-label="Breadcrumb"><a href="/news">News</a> / <span>'+esc(group.title)+'</span></nav>'+
-      '<header class="newsroom-heading"><div><p class="newsroom-kicker">FYNX / '+esc(group.title)+'</p><h1>'+title+'</h1><p class="newsroom-deck">'+esc(guides[group.title])+'</p></div>'+
+      '<header class="newsroom-heading"><div><p class="newsroom-kicker">FYNX / '+esc(group.title)+'</p><h1>'+title+'</h1><p class="newsroom-deck">'+esc(guide)+'</p></div>'+
       '<div class="newsroom-edition-context"><span data-newsroom-edition></span></div></header>';
     const content=[
       '<main class="newsroom-main" id="newsroom-main" data-newsroom-page="'+slug+'">',
@@ -101,7 +104,7 @@ function build(root) {
       '<script type="application/json" id="newsroom-config">'+JSON.stringify({id:slug,category:slug,title:label,section:true})+'</script>',
       '<script src="/assets/js/newsroom-page.js" defer></script>','</main>'
     ].join('\n');
-    write('news/'+slug,extra?.title||label,description,content,feature?'world-features':'',extra?.head||'');
+    write('news/'+slug,extra?.title||label,description,content,isSport?'sports':feature?'world-features':'',extra?.head||'');
   }
   for(const [file,title,description] of services){
     write(file,title,description,'<main class="newsroom-main" id="newsroom-main"><header class="newsroom-heading"><div><p class="newsroom-kicker">FYNX / Finance World</p><h1>'+title+'</h1><p class="newsroom-deck">'+description+'</p></div></header><div data-world-feature="'+file.split('/').pop()+'"></div><noscript>Enable JavaScript to use this interactive page.</noscript></main>',file==='weather'?'world-weather':'world-features');

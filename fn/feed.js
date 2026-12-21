@@ -119,19 +119,32 @@ async function library() {
 /** A channel's /live page → the stream that is on air now, or null (offline or only scheduled). */
 function parseLivePage(html, ch) {
   const text = String(html || '');
-  if (!/"isLiveNow"\s*:\s*true/.test(text)) return null;
-  const id = (text.match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})"/) || text.match(/"videoDetails"\s*:\s*\{\s*"videoId"\s*:\s*"([\w-]{11})"/) || [])[1];
-  if (!id) return null;
-  const title = decode((text.match(/<meta name="title" content="([^"]*)"/) || text.match(/<meta property="og:title" content="([^"]*)"/) || [])[1] || ch.show + ' live');
+  const canonical = text.match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})"/)?.[1];
+  // Inspect the selected player only. A recommendation or a completed
+  // broadcast with isLiveContent can appear on an otherwise offline page.
+  const raw = text.match(/var ytInitialPlayerResponse\s*=\s*(\{.+?\});\s*<\/script>/s)?.[1];
+  let player;
+  if (raw) {
+    try { player = JSON.parse(raw); } catch { return null; }
+    const details = player?.videoDetails, status = player?.playabilityStatus;
+    const broadcast = player?.microformat?.playerMicroformatRenderer?.liveBroadcastDetails;
+    if (!details || details.channelId !== ch.channel || (canonical && canonical !== details.videoId) ||
+        status?.status !== 'OK' || status.playableInEmbed === false || details.isUpcoming ||
+        broadcast?.endTimestamp || broadcast?.isLiveNow === false ||
+        !(broadcast?.isLiveNow === true || (details.isLive === true &&
+          status.liveStreamability?.liveStreamabilityRenderer?.videoId === details.videoId))) return null;
+  } else if (!/"liveBroadcastDetails"\s*:\s*\{[^}]*"isLiveNow"\s*:\s*true/.test(text)) return null;
+  const id = canonical || player?.videoDetails?.videoId;
+  if (!/^[\w-]{11}$/.test(id || '')) return null;
+  const title = player?.videoDetails?.title || decode((text.match(/<meta name="title" content="([^"]*)"/) || text.match(/<meta property="og:title" content="([^"]*)"/) || [])[1] || ch.show + ' live');
   const started = (text.match(/"startTimestamp"\s*:\s*"([^"]+)"/) || [])[1];
   return {id, title: title.slice(0, 300), url: 'https://www.youtube.com/watch?v=' + id, live: true,
     publishedAt: Number.isFinite(Date.parse(started)) ? new Date(started).toISOString() : new Date().toISOString(),
     thumbnail: 'https://i.ytimg.com/vi/' + id + '/hqdefault_live.jpg', publisher: ch.publisher, show: ch.show, source: ch.id, world: !!ch.world};
 }
 
-async function live() {
+async function live(recent = channelVideos(CHANNELS)) {
   const all = [...CHANNELS.filter(ch => ch.live), ...WORLD_LIVE];
-  const recent = channelVideos(CHANNELS);
   const checks = await Promise.allSettled(all.map(async ch => parseLivePage(await fetchText('https://www.youtube.com/channel/' + ch.channel + '/live', {timeout: 8000, accept: 'text/html', limit: 4e6}), ch)));
   let now = checks.map(r => r.status === 'fulfilled' ? r.value : null).filter(Boolean);
   // Markets channels first, then world news.
@@ -236,3 +249,10 @@ module.exports.parseYouTube = parseYouTube;
 module.exports.CHANNELS = CHANNELS;
 module.exports.parseLivePage = parseLivePage;
 module.exports.parsePodcast = parsePodcast;
+module.exports.videoChannels = [...CHANNELS, ...LIBRARY_EXTRA, ...WORLD_LIVE];
+module.exports.videoSnapshot = async () => {
+  const feeds = await channelVideos([...CHANNELS, ...LIBRARY_EXTRA]);
+  const library = uniqueVideos(feeds.lists.flatMap(r => r.status === 'fulfilled' ? r.value.slice(0,15) : []));
+  const streams = await live({lists:feeds.lists.slice(0,CHANNELS.length)});
+  return {library, streams};
+};
