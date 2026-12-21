@@ -156,9 +156,9 @@
       return await Promise.race([
         new Promise((_, reject) => {
           timeout = setTimeout(() => {
-            reject(new Error('The story request timed out. Please try again.'));
+            reject(Object.assign(new Error('The story request timed out. Please try again.'),{name:'TimeoutError'}));
             if (controller) controller.abort();
-          }, 14000);
+          }, 4500);
         }),
         (async () => {
           const response = await root.fetch(endpoint+'?'+new URLSearchParams(params),{
@@ -201,12 +201,17 @@
     if(value.url){const url=safeURL(value.url);if(!url)throw Error('Invalid source URL.');params.url=url;}
     else if(/^[a-f0-9]{64}$/.test(value.id||''))params.id=value.id;
     else throw Error('Invalid story identifier.');
+    if(value.desk){
+      if(!params.id||!/^[a-z][a-z0-9-]{0,47}$/.test(value.desk)||!editions.has(value.edition))throw Error('Invalid section.');
+      params.desk=value.desk;params.edition=value.edition;
+    }
     const raw=await fetchArticleText(params,180000,status=>{
       const error=Error(status===404||status===410?'This exact story is not available in the shared newsroom.':'The shared reader is temporarily unavailable.');
       error.status=status;return error;
     },'This story response is too large.');
     const result=JSON.parse(raw),article=result.article;
     if(result.kind!=='article'||!article||value.id&&article.id!==value.id)throw Error('The story identity could not be verified.');
+    if(params.desk&&(article.desk!==params.desk||article.edition!==params.edition))throw Error('Section does not match.');
     if(params.url&&canonicalSource(article.sourceUrl)!==canonicalSource(params.url))throw Error('The source does not match this story.');
     if(article.contentExpiresAt&&(!Number.isFinite(Date.parse(article.contentExpiresAt))||Date.parse(article.contentExpiresAt)<=Date.now()))throw Error('This story has expired.');
     return normalized(article,{id:article.id,edition:article.edition||'us',category:article.category||'all'});
@@ -228,7 +233,23 @@
     drain();
   }
   root.document?.addEventListener('visibilitychange',drain);
-  root.document?.addEventListener('pointerover',event=>{const a=event.target.closest?.('a[href*="/news/article"]');if(!a)return;try{prefetch([Object.fromEntries(new URL(a.href).searchParams)]);}catch{}},{passive:true});
-  root.document?.addEventListener('focusin',event=>{const a=event.target.closest?.('a[href*="/news/article"]');if(!a)return;try{prefetch([Object.fromEntries(new URL(a.href).searchParams)]);}catch{}});
+  // A tap fires pointerover and focus just before navigation. Only warm
+  // a link if the reader dwells on it, so taps issue one article request.
+  let intentTimer;
+  function cancelIntent(){clearTimeout(intentTimer);}
+  function intent(event){
+    const anchor=event.target.closest?.('a[href*="/news/article"]');
+    if(!anchor||event.pointerType==='touch')return;
+    cancelIntent();
+    intentTimer=setTimeout(()=>{
+      if(!anchor.isConnected)return;
+      try{
+        const url=new URL(anchor.href);
+        if(url.origin===root.location.origin&&!url.searchParams.has('desk'))prefetch([Object.fromEntries(url.searchParams)]);
+      }catch{}
+    },150);
+  }
+  for(const event of ['pointerover','focusin'])root.document?.addEventListener(event,intent,{passive:true});
+  for(const event of ['pointerout','focusout','pointerdown','click'])root.document?.addEventListener(event,cancelIntent,{passive:true,capture:true});
   root.FYNXNewsReaderData=Object.freeze({href,remember,prefetch,loadArticle,getCachedArticle,resolveArticle});
 })(typeof window==='undefined'?globalThis:window);

@@ -72,7 +72,7 @@ async function deadline(operation, milliseconds, code = 'timeout', onTimeout) {
 // DNS is checked on every redirect and pinned in the socket lookup callback.
 // A separate preflight followed by fetch(url) would permit DNS rebinding.
 function createTransport({lookup = dns.lookup.bind(dns), requestHTTP = http.request, requestHTTPS = https.request} = {}) {
-  return async function request(value, {timeoutMs = METADATA_TIMEOUT_MS, maxBytes = 300000, prefix = false, headers = {}} = {}) {
+  return async function request(value, {timeoutMs = METADATA_TIMEOUT_MS, maxBytes = 300000, prefix = false, headers = {}, redirects = true} = {}) {
     const end = Date.now() + timeoutMs;
     let target = value;
     for (let hop = 0; hop <= 3; hop++) {
@@ -124,7 +124,7 @@ function createTransport({lookup = dns.lookup.bind(dns), requestHTTP = http.requ
         } catch { finish(failure('network_error'));req?.destroy(); }
       });
       if (![301,302,303,307,308].includes(result.status)) return result;
-      if (hop === 3) throw failure('redirect_limit');
+      if (!redirects || hop === 3) throw failure('redirect_limit');
       target = safeRemoteURL(result.headers.location, href);
       if (!target) throw failure('unsafe_url');
     }
@@ -276,6 +276,9 @@ function createService(options = {}) {
             if(!/^application\/json(?:;|$)/i.test(result.headers['content-type']||''))throw failure('invalid_content_type');
             let preview;try{preview=JSON.parse(result.body.toString('utf8')).previews?.[sourceURL];}catch{throw failure('preview_unavailable');}
             if(!preview||preview.error)throw failure(previewError(preview?.error));
+            // Retain the exact resolved publisher even when it has no preview photo.
+            // The reader still has to verify permissions and the article title.
+            if(Reader.safeURL(preview.url))base.refererURL=Reader.safeURL(preview.url);
             if(!preview.image)return base;
             if(!Reader.safeURL(preview.url)||new URL(preview.url).hostname==='news.google.com')throw failure('preview_unavailable');
             return await attempt({url:preview.image,publisherURL:preview.url,origin:'publisher-preview'});
@@ -293,6 +296,7 @@ function createService(options = {}) {
         }
         if(!Reader.safeURL(publisherURL)||!safeRemoteURL(publisherURL)||new URL(publisherURL).hostname==='news.google.com')throw failure('unsafe_url');
       }
+      base.refererURL=Reader.safeURL(publisherURL)||sourceURL;
       const page=await fetch(publisherURL,{maxBytes:300000,prefix:true,headers:{Accept:'text/html,application/xhtml+xml'}});
       if(!/^(text\/html|application\/xhtml\+xml)(?:;|$)/i.test(page.headers['content-type']||''))throw failure('invalid_content_type');
       const candidates=extractCandidates(page.body.toString('utf8'),page.url||publisherURL);
@@ -454,8 +458,13 @@ function createService(options = {}) {
       return res.status(502).json({error:'Publisher image temporarily unavailable'});
     }
   }
-  return {enrich,cached,imageHandler,repair,preview};
+  function publisherFor(id,url) {
+    const row=cache.get(id),now=clock();
+    if(!permittedRecord(row,now)||row.sourceURL!==url||row.cacheUntil<=now||row.refererURL===url)return null;
+    return row.refererURL;
+  }
+  return {enrich,cached,imageHandler,repair,preview,publisherFor};
 }
 
 const service=createService();
-module.exports={...service,createService,_test:{safeRemoteURL,isPublicAddress,createTransport,extractCandidates,imageInfo,validRecord,createFirestoreStorage,SUCCESS_MS,MISS_MS,MAPPING_MS,COLLECTION,MAX_IMAGE_BYTES}};
+module.exports={...service,createService,createTransport,_test:{safeRemoteURL,isPublicAddress,createTransport,extractCandidates,imageInfo,validRecord,createFirestoreStorage,SUCCESS_MS,MISS_MS,MAPPING_MS,COLLECTION,MAX_IMAGE_BYTES}};

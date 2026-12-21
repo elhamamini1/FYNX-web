@@ -5,6 +5,8 @@ const Reader = require('./news-reader.cjs');
 const ReaderStore = require('./news-reader-store.cjs');
 const NewsImages = require('./news-images.cjs');
 const FeedStore = require('./news-feed-store.cjs');
+const Reports = require('./news-report.cjs');
+const DeskReader = require('./news-desk-reader.cjs');
 const HOUR_MS = 3600000;
 const FRESH_MS = 5 * 60000, HEADLINE_CACHE_MS = 24 * HOUR_MS, RELEASE_CACHE_MS = 7 * 24 * HOUR_MS;
 const MAX_XML_BYTES = 2000000, PROVIDER_TIMEOUT_MS = 4200, MAX_CACHE_ENTRIES = 256;
@@ -377,14 +379,37 @@ function canonicalRows(items) {
     imageUrl:null, imageWidth:null, imageHeight:null
   })).sort((a,b) => Date.parse(b.publishedAt)-Date.parse(a.publishedAt) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
-async function canonicalArticleResult(result,imageFailed) {
+async function reportPool(article) {
+  // A different function instance may have served the list. Use the existing
+  // public snapshots instead of refetching every feed or inventing matches.
+  const keys=new Set(['headlines:'+article.edition+':'+article.category,'headlines:'+article.edition+':all']);
+  if(/\b(?:ASX|S&P|Nikkei|Nasdaq|equities|stocks)\b/i.test(article.title))keys.add('headlines:'+article.edition+':stocks');
+  const lists=await Promise.all([...keys].map(async key=>{
+    const saved=cache.get(key);
+    if(saved&&Date.now()-Date.parse(saved.fetchedAt)<FRESH_MS)return saved.items;
+    return (await optionalWithin(()=>FeedStore.read(key),null,450))?.items||saved?.items||[];
+  }));
+  return lists.flat();
+}
+async function canonicalArticleResult(result,imageFailed,deadline=Date.now()+3150) {
   if (!result?.article) return result;
-  const article = result.article;
-  if(imageFailed)await NewsImages.repair({id:article.id,url:article.sourceUrl},imageFailed);
-  const [enriched] = await NewsImages.enrich([{
-    ...article, ...(editorialType({link:article.sourceUrl})?{editorialType:editorialType({link:article.sourceUrl})}:{}), schemaVersion:2, url:article.sourceUrl, imageUrl:null, imageWidth:null, imageHeight:null
-  }], {now:Date.now()});
-  return {...result,schemaVersion:2,article:enriched};
+  const {article,deskPool,...envelope}=result;
+  const row={...article,...(editorialType({link:article.sourceUrl})?{editorialType:editorialType({link:article.sourceUrl})}:{}),
+    schemaVersion:2,url:article.sourceUrl,imageUrl:null,imageWidth:null,imageHeight:null};
+  const media=(async()=>{
+    if(imageFailed)await NewsImages.repair({id:article.id,url:article.sourceUrl},imageFailed);
+    const [photo]=await NewsImages.enrich([row],{now:Date.now(),budgetMs:Math.max(100,Math.min(1900,deadline-Date.now()))});
+    return photo;
+  })();
+  const pool=article.category==='official'?[]:reportPool(article).then(rows=>[...(deskPool||[]),...rows]);
+  // Most photos are already in the shared store. Give that read a short
+  // head start so we can reuse the publisher mapping on cold instances.
+  await Reports.within(media,Math.min(deadline,Date.now()+120));
+  const [photo,brief]=await Promise.all([
+    Reports.within(media,deadline,row),
+    article.category==='official'?article:Reports.within(Reports.report(article,{pool,until:deadline-40}),deadline,article)
+  ]);
+  return {...envelope,schemaVersion:2,article:{...photo,...brief}};
 }
 async function load(category = 'all', edition = 'us', requestedWindow = 24) {
   validateSelectors(category, edition);
@@ -502,14 +527,14 @@ async function loadArticle(id, edition, category, symbol) {
   }
   if (!record) throw Object.assign(new Error('This article is no longer available in the selected feed. Open the latest news to choose a current story.'),{status:404});
   const pool = [...articleRecords.values()].map(value => value.item).filter(item => item.edition === edition && (category === 'official' ? item.kind === 'official-release' : item.category === category) && (!symbol || item.symbol === symbol) && validDate(item.pubDate,Date.now(),category === 'official' ? 720 : 24));
-  const article = await Reader.enhance(record.item,pool);
+  const article = await optionalWithin(()=>Reader.enhance(record.item,pool),Reader.prime(record.item,pool),2350);
   article.contentExpiresAt=new Date(Date.parse(record.item.pubDate)+(category==='official'?30:7)*24*HOUR_MS).toISOString();
   return {kind:'article',article,fetchedAt:article.updatedAt,freshForMs:FRESH_MS};
 }
 async function optionalWithin(operation,fallback,timeoutMs=4000){
   let timer;try{return await Promise.race([Promise.resolve().then(operation).catch(()=>fallback),new Promise(resolve=>{timer=setTimeout(()=>resolve(fallback),timeoutMs);})]);}finally{clearTimeout(timer);}
 }
-async function resolveArticle(query,{enrichmentTimeoutMs=4000}={}) {
+async function resolveArticle(query,{enrichmentTimeoutMs=2200}={}) {
   const id=query.url!==undefined?Reader.articleId(query.url):query.id;
   if(typeof id!=='string'||!/^[a-f0-9]{64}$/.test(id))throw Object.assign(new Error('Invalid article identifier'),{status:400});
   if(query.id!==undefined&&query.url!==undefined&&query.id!==id)throw Object.assign(new Error('The source URL does not match this article.'),{status:400});
@@ -531,7 +556,7 @@ async function resolveArticle(query,{enrichmentTimeoutMs=4000}={}) {
     if(!sameStored)try{await ReaderStore.persistRows([{...current.item,reader:base}],Date.now(),{timeoutMs:900,runCleanup:false});}catch{console.warn('FYNX verified news store unavailable',{stage:'resolve-write'});}
     const [article,context]=await Promise.all([
       optionalWithin(()=>Reader.enhance(current.item,current.pool),base,enrichmentTimeoutMs),
-      optionalWithin(()=>require('./published-intelligence.cjs').contextFor(current.item),[],enrichmentTimeoutMs)
+      new URL(current.item.link).hostname==='news.google.com'?[]:optionalWithin(()=>require('./published-intelligence.cjs').contextFor(current.item),[],Math.min(850,enrichmentTimeoutMs))
     ]);
     article.contentExpiresAt=new Date(current.expiresAt).toISOString();
     article.image=Reader.approvedImage(article.image,current.item,{expiresAt:current.expiresAt});
@@ -552,7 +577,7 @@ async function resolveArticle(query,{enrichmentTimeoutMs=4000}={}) {
   // Enrichment receives only a previously ingested exact record. Its existing
   // publisher allowlist, robots checks and paywall checks still apply.
   if(!Reader.articleCache.has(id))Reader.restoreVerified(record.item,record.brief);
-  const [enriched,context]=await Promise.all([optionalWithin(()=>Reader.enhance(record.item,[]),record.brief,enrichmentTimeoutMs),optionalWithin(()=>require('./published-intelligence.cjs').contextFor(record.item),[],enrichmentTimeoutMs)]);
+  const [enriched,context]=await Promise.all([optionalWithin(()=>Reader.enhance(record.item,[]),record.brief,enrichmentTimeoutMs),new URL(record.item.link).hostname==='news.google.com'?[]:optionalWithin(()=>require('./published-intelligence.cjs').contextFor(record.item),[],Math.min(850,enrichmentTimeoutMs))]);
   const article={...enriched,marketContext:context,intelligence:require('./story-evidence.cjs').sections(enriched)};
   article.context=article.intelligence.context.map(x=>({title:'Reported background',text:x.text,sourceURL:x.sourceURL}));article.questions=[];
   article.contentExpiresAt=new Date(record.expiresAt).toISOString();
@@ -560,6 +585,7 @@ async function resolveArticle(query,{enrichmentTimeoutMs=4000}={}) {
   return {kind:'article',article,fetchedAt:new Date(record.seenAt).toISOString(),freshForMs:FRESH_MS};
 }
 async function handler(req, res) {
+  const deadline=Date.now()+3650;
   res.set('Access-Control-Allow-Origin','*'); res.set('X-Content-Type-Options','nosniff');
   if (req.method === 'OPTIONS') { res.set('Access-Control-Allow-Methods','GET'); return res.status(204).send(''); }
   if (req.method !== 'GET') return res.status(405).json({error:'Use GET'});
@@ -573,6 +599,7 @@ async function handler(req, res) {
     if (query.limit !== undefined && (typeof query.limit !== 'string' || !/^[1-9][0-9]{0,2}$/.test(query.limit) || Number(query.limit)>(Number(query.windowHours)>24?200:50))) throw new Error('Invalid limit');
     validateSelectors(kind === 'article' && category === 'official' ? 'all' : category,edition);
     if(query.imageFailed!==undefined&&(typeof query.imageFailed!=='string'||query.imageFailed.length>4096||!NewsImages._test.safeRemoteURL(query.imageFailed)))throw new Error('Invalid failed image');
+    if(query.desk!==undefined&&(kind!=='resolve'||!DeskReader.validDesk(query.desk)||!query.id||query.url!==undefined))throw Error('Invalid desk');
     if(kind==='preview'&&(typeof query.id!=='string'||!query.url||Reader.articleId(query.url)!==query.id||Reader.safeURL(query.url)!==query.url))throw new Error('Invalid preview');
     if(kind==='resolve'&&((query.url!==undefined&&!Reader.safeURL(query.url))||(query.id!==undefined&&(typeof query.id!=='string'||!/^[a-f0-9]{64}$/.test(query.id)))||(query.url===undefined&&query.id===undefined)))throw new Error('Invalid source identifier');
     if (kind === 'symbol') require('./symbol-news')._test.queryFor(query.q);
@@ -581,8 +608,8 @@ async function handler(req, res) {
   } catch { return res.status(400).json({error:'Unknown feed selector or article identifier'}); }
   try {
     if(kind==='preview'){const data=await NewsImages.preview(query);res.set('Cache-Control','no-store');return res.json(data);}
-    let data = kind === 'resolve' ? await resolveArticle(query) : kind === 'article' ? await loadArticle(query.id,edition,category,query.symbol) : kind === 'symbol' ? await loadSymbol(query.q,historyWindow(query.windowHours)) : kind === 'releases' ? await loadOfficialReleases(edition,category) : await load(category,edition,historyWindow(query.windowHours));
-    if (data.article) data = await canonicalArticleResult(data,query.imageFailed);
+    let data = query.desk!==undefined ? await DeskReader.read(query.desk,query.id,edition) : kind === 'resolve' ? await resolveArticle(query) : kind === 'article' ? await loadArticle(query.id,edition,category,query.symbol) : kind === 'symbol' ? await loadSymbol(query.q,historyWindow(query.windowHours)) : kind === 'releases' ? await loadOfficialReleases(edition,category) : await load(category,edition,historyWindow(query.windowHours));
+    if (data.article) data = await canonicalArticleResult(data,query.imageFailed,Math.min(deadline,Date.now()+3150));
     if (Array.isArray(data.items) && query.limit !== undefined) data = {...data,items:data.items.slice(0,Number(query.limit))};
     // Instance cache and HTTP cache together never extend freshness past 5 min.
     const age = Date.now() - Date.parse(data.fetchedAt), contentTTL = data.article?.contentExpiresAt ? Math.max(0,Math.floor((Date.parse(data.article.contentExpiresAt)-Date.now())/1000)) : 60;

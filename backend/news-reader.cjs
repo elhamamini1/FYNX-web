@@ -6,7 +6,7 @@ const articleCache = new Map(), articlePending = new Map(), robotsCache = new Ma
 const MAX_ARTICLES = 768;
 // Only previously configured publishers and official sources can be scanned.
 // User query strings never provide a fetch target. Redirects and paywalls are
-// not followed. Google News aggregation URLs are not decoded or scraped.
+// not followed. Google News wrappers use the separate verified news-report pipeline.
 const PAGE_HOSTS = new Set(['www.cnbc.com','cnbc.com','www.coindesk.com','coindesk.com','www.fxstreet.com','fxstreet.com','www.federalreserve.gov','federalreserve.gov','www.bea.gov','bea.gov','apps.bea.gov','www.ecb.europa.eu','ecb.europa.eu','www.bankofengland.co.uk','bankofengland.co.uk','www.bankofcanada.ca','bankofcanada.ca','www.boj.or.jp','boj.or.jp','www.rba.gov.au','rba.gov.au']);
 const entities = {amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' ',ndash:'–',mdash:'—',lsquo:'‘',rsquo:'’',ldquo:'“',rdquo:'”',hellip:'…',pound:'£',euro:'€'};
 function plain(value, max=14000) {
@@ -145,9 +145,9 @@ function sentenceList(value) {
     return s.length>24&&!/^(?:what|how|why|when|where|who|here['’]s|here is what|read|watch|listen|see|find out|learn)\b/i.test(s)&&!/[?]["”’')\]]*$/.test(s)&&!/\b(subscribe|sign up|click here|read more|all rights reserved|cookie|javascript|advertisement|continue reading)\b/i.test(s);
   });
 }
-function sourceEvidence(item,sourceText,coverageLevel) {
+function sourceEvidence(item,sourceText,coverageLevel,preferLead=false) {
   const title=titleWithoutPublisher(item),terms=tokens(title);
-  const candidates=sentenceList(sourceText).filter(text=>/[.!][\"”’')]*$/.test(text)&&!/[\u2026]|\.\.\./.test(text)&&words(text).length<=35).map((text,index)=>({text,index,score:tokens(text).filter(t=>terms.includes(t)).length+( /(?:\d|%|\$|£|€)/.test(text)?1:0)})).filter(x=>x.score>0||coverageLevel==='publisher-excerpt');
+  const candidates=sentenceList(sourceText).filter(text=>/[.!][\"”’')]*$/.test(text)&&!/[\u2026]|\.\.\./.test(text)&&words(text).length<=35).map((text,index)=>({text,index,score:(preferLead&&index===0?10:0)+tokens(text).filter(t=>terms.includes(t)).length+( /(?:\d|%|\$|£|€)/.test(text)?1:0)})).filter(x=>x.score>0||coverageLevel==='publisher-excerpt');
   const sorted=candidates.sort((a,b)=>b.score-a.score||a.index-b.index).slice(0,3).sort((a,b)=>a.index-b.index);
   // Never publish full extracted article text. At most 90 source-derived words
   // across summary, key evidence and repeated number values; source paragraphs stay at source.
@@ -184,7 +184,7 @@ function createBrief(item,options={}) {
   const titleTerms=tokens(title),metadataTerms=new Set([...titleTerms,...tokens(item.source)]),sourceTerms=tokens(sourceText);
   const useful=sourceText.length>55&&sourceTerms.filter(t=>!metadataTerms.has(t)).length>=2&&sourceText!==title;
   let coverageLevel=useful?(options.coverageLevel==='source-text'?'source-text':'publisher-excerpt'):'headline-only';
-  const findings=useful?sourceEvidence(item,sourceText,coverageLevel):{summary:title,keyPoints:[],numbers:[]};
+  const findings=useful?sourceEvidence(item,sourceText,coverageLevel,options.preferLead):{summary:title,keyPoints:[],numbers:[]};
   if(findings.summary===title&&!findings.keyPoints.length)coverageLevel='headline-only';
   const glossary=explain(title,useful?sourceText:'',item.category);
   const intelligence=require('./story-evidence.cjs').sections({...findings,coverageLevel,sourceUrl},{now});
@@ -293,4 +293,4 @@ async function enhance(item,related=[]) {
   })();articlePending.set(id,task);return task;
 }
 function decorate(item,pool=[],now=Date.now()) { return {...item,articleId:articleId(item.link||item.url),readerUrl:readerUrl(item),reader:prime(item,pool,now)}; }
-module.exports={titleWithoutPublisher,headlineKey,articleId,readerUrl,plain,safeURL,approvedImage,articleImage,rankHeadlines,editorialTier,isNewsworthy,createBrief,decorate,enhance,prime,restoreVerified,articleCache,articlePending,approvedPageURL,extractPage,robotsAllows,boundedFetch,relatedRows,MAX_HTML_BYTES,FETCH_TIMEOUT_MS,FRESH_MS};
+module.exports={sentenceList,titleWithoutPublisher,headlineKey,articleId,readerUrl,plain,safeURL,approvedImage,articleImage,rankHeadlines,editorialTier,isNewsworthy,createBrief,decorate,enhance,prime,restoreVerified,articleCache,articlePending,approvedPageURL,extractPage,robotsAllows,boundedFetch,relatedRows,MAX_HTML_BYTES,FETCH_TIMEOUT_MS,FRESH_MS};

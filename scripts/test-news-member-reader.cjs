@@ -58,7 +58,7 @@ test('a short story identifier requires the same title, and research requires se
   assert.doesNotMatch(JSON.stringify(index),/never sent|example\.org/);
   const {w,q,requests,change}=page(t,'/news/article?id='+article.id,index);
   let opened=0;
-  w.FynxMembership.reader(article,()=>opened++);
+  w.FynxMembership.reader({...article,coverageLevel:'publisher-excerpt'},()=>opened++);
   await tick();
   assert.deepEqual(requests,[]);
   assert.equal(q('input:checked').value,'starter');
@@ -96,4 +96,26 @@ test('related reports collapse duplicate headlines and ignore generic market wor
   const links=q('[data-reader-research]').querySelectorAll('a');
   assert.equal(links.length,1);
   assert.equal(links[0].pathname,'/intelligence/first/');
+});
+
+test('only verified members can read while optional comparisons are slow, revoked access closes the reader',async t=>{
+ const {w,q,change}=page(t,'/news/article?id='+article.id);
+ let reject,opened=0;
+ w.FYNXPlan.server=()=>new Promise((resolve,fail)=>{reject=fail;});
+ w.FynxMembership.reader(article,()=>opened++);
+ await tick();
+ change({...member,checking:true});assert.equal(opened,0);
+ change({...member,verified:false});assert.equal(opened,0);
+ change(member);await tick();
+ assert.equal(opened,1);assert.equal(q('[data-reader-loaded]').hidden,false);
+ reject(Object.assign(Error(),{code:'permission-denied'}));await tick();
+ assert.equal(q('[data-reader-loaded]').hidden,true);
+ change(guest);assert.equal(q('[data-reader-loaded]').hidden,true);
+});
+
+test('a headline alone does not pitch a subscription or promise more reporting',async t=>{
+ const {w,q}=page(t,'/news/article?id='+article.id);
+ w.FynxMembership.reader(article,()=>assert.fail('guest'));await tick();
+ assert.match(q('main').textContent,/Only the headline/);assert.equal(q('.member-offers'),null);
+ assert.equal(q('.member-next').getAttribute('href'),'/news');
 });
