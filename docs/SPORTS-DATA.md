@@ -17,8 +17,8 @@ FYNX never fills a missing score with zero or invents a statistic: when a source
 
 | Provider | Coverage | Published price | Notes |
 | --- | --- | --- | --- |
-| API-SPORTS (api-football, api-basketball, api-nba, api-american-football…) | Fixtures, live scores, standings, teams, players, statistics | Free plan 100 requests/day; paid monthly plans per sport (for example API-Football Pro 7,500 requests/day) — see [api-football.com/pricing](https://www.api-football.com/pricing) and the [RapidAPI plan pages](https://rapidapi.com/api-sports/api/api-football/pricing) | Self-serve; one key per sport product |
-| Sportmonks | Football (2,300+ leagues), cricket | Football plans from €69/month with a 14-day trial — [sportmonks.com/football-api/plans-pricing](https://www.sportmonks.com/football-api/plans-pricing) | Self-serve; pick leagues |
+| API-SPORTS (api-football, api-basketball, api-nba, api-american-football…) | Fixtures, live scores, standings, teams, players, statistics | Free plan 100 requests/day; paid monthly plans per sport (API-Football Pro about $19/month for 7,500 requests/day) — see [api-football.com/pricing](https://www.api-football.com/pricing) and the [RapidAPI plan pages](https://rapidapi.com/api-sports/api/api-football/pricing) | Self-serve; one key per sport product |
+| Sportmonks | Football (2,200+ leagues), cricket, F1 | Football Starter €29/month (any 5 leagues), Growth €99 (30), Pro €249 (120), 14-day trial — [sportmonks.com/football-api/plans-pricing](https://www.sportmonks.com/football-api/plans-pricing) | Self-serve; pick leagues |
 | SportsDataIO | NFL, NBA, MLB, NHL, soccer, more; scores, stats, images | Quoted per client by leagues, feeds and use case — [sportsdata.io/help/data-rights-and-licensing-questions](https://sportsdata.io/help/data-rights-and-licensing-questions); free last-season data in [Discovery Lab](https://discoverylab.sportsdata.io/) | Sales contact; commercial licence |
 | Sportradar | Official data partner of major leagues | Not published | Enterprise contract |
 
