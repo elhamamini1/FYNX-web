@@ -18,7 +18,9 @@ for (const [panel, slug, title, description, instructions] of pages) {
   doc.querySelector('.desk-lead').textContent = description;
   for (const section of doc.querySelectorAll('.desk-panel')) section.hidden = section.id !== `panel-${panel}`;
   for (const link of doc.querySelectorAll('#desk-nav a')) {
-    link.href = `/tools/${pages.find(p => p[0] === link.dataset.panel)[1]}.html`;
+    // Links to standalone tools (e.g. the research score) keep their own address.
+    const known = pages.find(p => p[0] === link.dataset.panel);
+    if (known) link.href = `/tools/${known[1]}.html`;
     if (link.dataset.panel === panel) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }

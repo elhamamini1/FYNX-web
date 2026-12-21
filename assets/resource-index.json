@@ -54,6 +54,14 @@
     "keywords": "company financial statements"
   },
   {
+    "url": "/tools/research-score",
+    "title": "FYNX Research Score: Company Ratings from SEC Filings",
+    "description": "Rate any US-listed company from 0 to 100 across twelve factors from SEC 10-K filings and prices, with every input, its source and the full methodology.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "stock rating research score"
+  },
+  {
     "url": "/tools/financial-research-assistant",
     "title": "Company Research Assistant with Sourced Financial Briefs",
     "description": "Prepare a company research brief from SEC financial facts, with optional browser-supported on-device AI.",
