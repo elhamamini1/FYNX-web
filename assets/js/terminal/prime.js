@@ -37,6 +37,7 @@
       index: hi > lo ? (n - lo) / (hi - lo) * 100 : 50, weeks: h.length, nets: net, dates: h.map(r => r.date), max: hi, min: lo};
   }
   const extreme = ix => ix >= 90 ? 'Extreme long' : ix <= 10 ? 'Extreme short' : ix >= 75 ? 'Stretched long' : ix <= 25 ? 'Stretched short' : 'Neutral';
+  T.loadCot = () => load('cot'); // shared with the Studio COT grid (one request, one cache)
   T.PANELS.cot = ['COT', 'Hedge fund positioning', 'cot'];
   T.PANEL_DESC.cot = 'CFTC Commitments of Traders: hedge fund net positions, weekly change and 3-year extremes';
   T.LINK_LABEL.cot = 'All markets';
