@@ -351,7 +351,7 @@
       const p = el('p','hd-note','');
       const a = el('a','','Sign in'); a.href = '/auth/login?returnTo=%2Fhome.html';
       p.append(a, doc.createTextNode(' to include today\'s journal results.')); out.append(p);
-    } else if (journal.state === 'unavailable') out.append(el('p','hd-note','Journal sync is unavailable, so today\'s results are not included.'));
+    } else if (journal.state === 'unavailable') out.append(el('p','hd-note','Journal sync is unavailable right now, so today\'s results are not included until it reconnects.'));
     else if (journal.state === 'waiting') out.append(el('p','hd-note','Checking your journal…'));
     drawSize();
   }
@@ -691,8 +691,9 @@
     doc.getElementById('hdWatchEdit')?.addEventListener('click', () => { editingWatch = !editingWatch; alertMessage = ''; drawWatchlist(); if (editingWatch) doc.getElementById('hdWatchAdd')?.focus(); });
     doc.getElementById('hdCheckEdit')?.addEventListener('click', () => { editingChecklist = !editingChecklist; drawChecklist(); if (editingChecklist) doc.getElementById('hdCheckNew')?.focus(); });
     function receiveJournal(d = {}) {
-      journal.state = ['synced','signed-out','unavailable','waiting'].includes(d.state) ? d.state : 'waiting';
-      journal.trades = Array.isArray(d.trades) ? d.trades : [];
+      // 'retrying' keeps the last verified trades but cannot vouch for today's total, so the rail treats it as unavailable.
+      journal.state = d.state === 'retrying' ? 'unavailable' : ['synced','signed-out','unavailable','waiting'].includes(d.state) ? d.state : 'waiting';
+      journal.trades = journal.state === 'synced' && Array.isArray(d.trades) ? d.trades : [];
       drawRisk(); emitDesk();
     }
     doc.addEventListener('fynx:home-journal', e => receiveJournal(e.detail));
