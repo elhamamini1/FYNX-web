@@ -191,6 +191,7 @@
   }
   const weatherBox = el('section', 'ln-weather'); weatherBox.setAttribute('aria-label', current.name + ' weather');
   async function weather() {
+    weatherBox.classList.add('is-loading');
     weatherBox.replaceChildren(el('h2', '', current.name + ' weather'), el('p', 'ln-note', 'Loading the National Weather Service forecast…'));
     const point = await getJSON(`https://api.weather.gov/points/${current.lat},${current.lon}`);
     const [daily, hourly, alerts] = await Promise.all([
@@ -199,6 +200,7 @@
       getJSON(`https://api.weather.gov/alerts/active?point=${current.lat},${current.lon}`)
     ]);
     weatherBox.replaceChildren(el('h2', '', current.name + ' weather'));
+    weatherBox.classList.remove('is-loading');
     const active = (alerts?.features || []).map(f => f.properties).filter(p => p && p.event);
     if (active.length) {
       const box = el('div', 'ln-alerts'); box.setAttribute('role', 'alert');
@@ -230,13 +232,18 @@
     }
     for (const b of filters.children) b.setAttribute('aria-pressed', String(b.dataset.topic === topic));
     const label = (TOPICS.find(([k]) => k === topic) || [])[1];
-    filters.hidden = !total;
+    // Keep the filter row while stories are loading (no shift when they arrive); hide it only for an empty desk.
+    filters.hidden = !total && doc.querySelector('[data-newsroom-stories]')?.getAttribute('aria-busy') === 'false';
     empty.hidden = topic === 'all' || !total || shown > 0;
     empty.textContent = label ? `No ${current.name} stories about ${label.toLowerCase()} in the current index. Choose All local to see every story.` : '';
   }
   for (const [k, label] of [['all', 'All local'], ...TOPICS.map(([k, l]) => [k, l])]) { const b = el('button', 'ln-topic', label); b.type = 'button'; b.dataset.topic = k; b.addEventListener('click', () => { topic = k; applyTopic(); }); filters.append(b); }
   const stories = doc.querySelector('[data-newsroom-stories]');
-  if (stories && typeof MutationObserver === 'function') new MutationObserver(() => applyTopic()).observe(stories, {childList: true, subtree: true});
-  function draw() { prefs = load(); host.replaceChildren(...toolbar(), weatherBox, filters, empty); applyTopic(); }
+  if (stories && typeof MutationObserver === 'function') new MutationObserver(() => applyTopic()).observe(stories, {childList: true, subtree: true, attributes: true, attributeFilter: ['aria-busy']});
+  // Weather sits at the top of the right rail (below the stories on phones), so loading it never pushes the
+  // city tools or the story list down. Without a rail it follows the tools.
+  const rail = root.matchMedia?.('(min-width: 801px)').matches ? doc.querySelector('.newsroom-rail') : null;
+  if (rail) { weatherBox.classList.add('ln-weather-rail'); rail.prepend(weatherBox); }
+  function draw() { prefs = load(); host.replaceChildren(...toolbar(), ...(rail ? [] : [weatherBox]), filters, empty); applyTopic(); }
   draw(); weather();
 })(typeof window === 'undefined' ? globalThis : window);
