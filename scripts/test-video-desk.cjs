@@ -121,3 +121,18 @@ test('a published stream expires while the page stays open, without losing the a
   assert.equal(stale.querySelector('[data-video-results] .fxv-card'),null);
   assert.ok(stale.querySelector('[data-video-results] a[href$="/live"]'));
 });
+
+test('opened videos appear under Recently watched on this device and can be cleared', async t => {
+  const {w, doc, finish} = await setup(t);
+  finish(); await tick();
+  assert.equal(doc.querySelector('[aria-label="Recently watched"]'), null);
+  [...doc.querySelectorAll('.fxv-card')].find(b => b.textContent.includes(story.title)).click();
+  doc.querySelector('.fxv-dialog').close();
+  const shelf = doc.querySelector('[aria-label="Recently watched"]');
+  assert.ok(shelf);
+  assert.deepEqual([...shelf.querySelectorAll('.fxv-title')].map(n => n.textContent), [story.title]);
+  assert.equal(JSON.parse(w.localStorage.getItem('fynx_video_recent_v1')).length, 1);
+  shelf.querySelector('.fxv-clear').click();
+  assert.equal(doc.querySelector('[aria-label="Recently watched"]'), null);
+  assert.equal(w.localStorage.getItem('fynx_video_recent_v1'), null);
+});
