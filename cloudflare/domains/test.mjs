@@ -1,0 +1,64 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {rewrite,handle} from './worker.mjs';
+import {legacy} from './legacy.mjs';
+const env={MOVE:'enabled'},main='https://fynxnews.com';
+test('Permanent links keep query and fold the document alias',async()=>{
+ for(const h of ['https://www.fynxfinanceworld.com','http://fynxfinanceworld.com']){
+ const r=await legacy(new Request(h+'/terminal.html?ref=go'));
+ assert.equal(r.status,301);
+ assert.equal(r.headers.get('Location'),main+'/terminal?ref=go');
+ assert.match(r.headers.get('cache-control'),/no-store/);
+ }
+ assert.equal((await legacy(new Request('https://blog.fynxfinanceworld.com/journal/'))).headers.get('Location'),'https://blog.fynxnews.com/journal/');
+ assert.equal(new URL((await legacy(new Request('https://www.fynxfinanceworld.com//external.example'))).headers.get('Location')).origin,main);
+});
+test('Do not redirect private traffic, files that prove ownership or service endpoints',async()=>{
+ for(const p of ['/__/auth/handler','/api/private','/v1/results','/.well-known/apple-app-site-association','/google123.html','/fn/search.js']){
+ const r=new Request('https://www.fynxfinanceworld.com'+p);
+ assert.equal(await legacy(r,x=>x),r);
+ }
+ const r=new Request('https://www.fynxfinanceworld.com/',{method:'POST'});
+ assert.equal(await legacy(r,x=>x),r);
+});
+test('Deliver public content without disclosing visitor credentials or forwarding personal query values',async()=>{
+ const r=await handle(new Request(main+'/auth/action?oobCode=TEST',{headers:{Cookie:'test',Authorization:'test'}}),env,async q=>{
+ assert.equal(q.url,'https://www.fynxfinanceworld.com/auth/action');
+ assert.equal(q.headers.get('Cookie'),null);assert.equal(q.headers.get('Authorization'),null);
+ return legacy(q,()=>new Response('FYNX Finance World https://www.fynxfinanceworld.com/terminal',{headers:{'content-type':'text/html','set-cookie':'not-needed','etag':'stale'}}));
+ });
+ assert.equal(r.status,200);assert.equal(r.headers.get('set-cookie'),null);assert.equal(r.headers.get('etag'),null);assert.equal(r.headers.get('X-Robots-Tag'),null);
+ assert.match(r.headers.get('cache-control'),/no-store/);
+ assert.equal(await r.text(),'FYNX '+main+'/terminal');
+});
+test('Keep support addresses, legal names, separate services and verification intact',()=>{
+ const raw='support@fynxfinanceworld.com https://accounts.fynxfinanceworld.com FYNX Finance World LLC https://fynxfinanceworld.vercel.app';
+ assert.equal(rewrite(raw),raw);
+ assert.ok(JSON.parse(rewrite('["https://www.fynxfinanceworld.com","https://fynxfinanceworld.com"]')).includes(main));
+});
+test('New search files and non-public deployment',async()=>{
+ const m=await handle(new Request('https://data.fynxnews.com/sitemap.xml'),env);
+ assert.equal(m.headers.get('location'),'https://www.fynxfinanceworld.com/sitemap-data.xml');
+ const r=await handle(new Request(main),{MOVE:'preview'},()=>new Response('page'));
+ assert.equal(r.headers.get('x-robots-tag'),'noindex');
+ assert.equal((await handle(new Request(main,{method:'POST'}),env)).status,405);
+});
+import {readFileSync} from 'node:fs';
+import {business,stays,sitemap,businessHTML} from './sections.mjs';
+test('Finance World services do not move. New aliases forward once. Auth return stays local.',async()=>{
+  for(const path of ['/api/','/api/access','/enterprise/','/enterprise/console','/data-sources','/profile/accounts/','/auth/signup?returnTo=%2Fenterprise%2Fconsole']){
+   const r=await handle(new Request(main+path),env);
+   assert.equal(r.headers.get('location'),business+path);
+   const original=await legacy(new Request(business+path),()=>new Response('ok'));
+   assert.equal(original.status,200);
+  }
+  assert.equal((await handle(new Request('https://data.fynxnews.com/catalog?q=fx'),env)).headers.get('location'),'https://data.fynxfinanceworld.com/catalog?q=fx');
+});
+test('Each site has its own links, brand and search listing',async()=>{
+ const input='<urlset><url><loc>'+business+'/api/</loc></url><url><loc>'+business+'/terminal</loc></url></urlset>';
+ assert.equal(sitemap(input,true),'<urlset><url><loc>'+business+'/api/</loc></url></urlset>');
+ assert.equal(rewrite(sitemap(input,false)),'<urlset><url><loc>'+main+'/terminal</loc></url></urlset>');
+ assert.equal(rewrite('<a href="/api/">API</a>'),'<a href="'+business+'/api/">API</a>');
+ assert.equal(rewrite('https://data.fynxfinanceworld.com/'),'https://data.fynxfinanceworld.com/');
+ assert.equal(businessHTML('<a href="/terminal">Terminal</a>'),'<a href="'+main+'/terminal">Terminal</a>');
+});

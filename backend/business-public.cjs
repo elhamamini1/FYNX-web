@@ -4,7 +4,7 @@ const admin = require('firebase-admin');
 const {createHash} = require('node:crypto');
 const hash = value => createHash('sha256').update(value).digest('hex');
 const idPattern = /^FYNX-[A-F0-9]{8}$/;
-const origins = new Set(['https://www.fynxfinanceworld.com','https://fynxfinanceworld.com','https://site.fynxfinanceworld.com','https://ea-la.github.io']);
+const origins = new Set(['https://www.fynxfinanceworld.com','https://fynxfinanceworld.com','https://fynxnews.com','https://site.fynxnews.com','https://site.fynxfinanceworld.com','https://ea-la.github.io']);
 const runtime = functions.runWith({timeoutSeconds:20,memory:'256MB',maxInstances:2});
 function fail(code,message) { throw new functions.https.HttpsError(code,message); }
 function waitlistInput(data) {

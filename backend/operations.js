@@ -7,7 +7,7 @@ function sanitize(d){if(!d||!OPS[d.category]?.includes(d.operation))return null;
 function recordFailure(data,origin='server'){const safe=sanitize(data);if(safe)logger.write({severity:safe.category==='auth'?'WARNING':'ERROR',message:'FYNX operational failure',monitor:'fynx-web',origin,...safe});}
 const buckets=new Map();
 exports.webOperationalEvent=functions.runWith({timeoutSeconds:10,memory:'256MB',maxInstances:2}).https.onRequest((req,res)=>{
- const origin=req.get('origin');if(!['https://www.fynxfinanceworld.com','https://fynxfinanceworld.com'].includes(origin))return res.status(403).end();
+ const origin=req.get('origin');if(!['https://www.fynxfinanceworld.com','https://fynxfinanceworld.com','https://fynxnews.com'].includes(origin))return res.status(403).end();
  res.set('Access-Control-Allow-Origin',origin);res.set('Vary','Origin');res.set('Cache-Control','no-store');
  if(req.method==='OPTIONS'){res.set('Access-Control-Allow-Methods','POST');res.set('Access-Control-Allow-Headers','Content-Type');return res.status(204).end();}
  if(req.method!=='POST')return res.status(405).end();const safe=sanitize(req.body);if(!safe)return res.status(400).json({error:'Invalid event'});
