@@ -3368,3 +3368,31 @@ test('saved Pro stress comparisons show largest gross symbol share without rerun
   assert.deepEqual(h.calls.map(c=>c.action),['status','list']);
  }finally{h.close();}
 });
+
+test('paid Run Analysis retains keyboard focus during a failed request and retry',async()=>{
+ let rejectRun;
+ const h=await load({user:true,tier:'starter',query:'?tool=risk',handler:data=>{
+  if(data.action==='run'&&!rejectRun)return new Promise((_,reject)=>{rejectRun=reject;});
+  if(data.action==='run')return {result:{positionUnits:42}};
+ }});
+ try{
+  const d=h.document, run=d.getElementById('runTool'), form=d.getElementById('toolForm');
+  const calls=()=>h.calls.filter(x=>x.action==='run').length;
+  const submit=()=>form.onsubmit({preventDefault(){}});
+  const ready=()=>new Promise(resolve=>setImmediate(resolve));
+  run.focus();submit();await ready();
+  assert.equal(d.activeElement,run);
+  assert.equal(run.disabled,false);
+  assert.equal(run.getAttribute('aria-disabled'),'true');
+  assert.equal(d.getElementById('saveTool').disabled,true);
+  submit();await ready();assert.equal(calls(),1);
+  rejectRun(Error('Analysis temporarily unavailable'));await ready();
+  assert.equal(d.activeElement,run);
+  assert.equal(run.hasAttribute('aria-disabled'),false);
+  assert.match(d.getElementById('status').textContent,/Analysis temporarily unavailable/);
+  submit();await ready();assert.equal(calls(),2);
+  assert.equal(d.activeElement,run);
+  assert.equal(run.hasAttribute('aria-disabled'),false);
+  assert.match(d.getElementById('status').textContent,/Analysis complete/);
+ }finally{h.close();}
+});

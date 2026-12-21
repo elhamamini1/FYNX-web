@@ -151,8 +151,14 @@ test('Terminal backlog refresh pins only selected build-managed assets and rewri
  });
  assert.ok(navigationPins.every(([src])=>loaded.includes(src)) || navigationPins.every(([,src])=>loaded.includes(src)),
   'Expected both navigation sources or both released versions');
+ // Terminal also loads the shared coverage script, which is versioned independently.
+ const coverage='assets/js/coverage.js';
+ assert.ok(SCOPED_ASSET_VERSIONS[coverage],coverage);
+ const coverageSource='/'+coverage+'?v=20261215-briefing-2';
+ const coveragePublished='/'+coverage+'?v='+SCOPED_ASSET_VERSIONS[coverage];
+ assert.ok(loaded.includes(coverageSource)||loaded.includes(coveragePublished),'Expected coverage source or release version');
  let source=page,published=page;
- for(const [oldUrl,newUrl] of [[earningsSource,earningsPublished],...previousBoot,...pinnedBoot,...navigationPins]){
+ for(const [oldUrl,newUrl] of [[earningsSource,earningsPublished],[coverageSource,coveragePublished],...previousBoot,...pinnedBoot,...navigationPins]){
   const asset=oldUrl.split('?')[0];
   assert.equal(loaded.filter(url=>url.split('?')[0]===asset).length,1,asset);
   source=source.replace(`src="${newUrl}"`,`src="${oldUrl}"`);

@@ -2030,6 +2030,8 @@
     if (params.get('cmp')) setCompare(params.get('cmp').split(',').filter(Boolean).slice(0, 8), {quiet: true});
     else if (params.get('sym')) setSymbol({symbol: params.get('sym')});
     PG?.fromLocation();
+    // Public pages hand off to a Terminal page: /terminal?page=rate&arg=AAPL (whitelisted pages only).
+    { const page = params.get('page'), arg = (params.get('arg') || '').toUpperCase(); if (PG && page === 'rate' && /^[A-Z][A-Z.\-]{0,9}$/.test(arg)) PG.open('rate', arg); }
     const d = D();
     await Promise.allSettled([loadQuotes(), loadMarkets(), loadDesk(), loadSchedule(), loadEdge(), loadCalendar(), loadBriefing(), loadVix(), loadCorr(), loadBooks(getSlots().includes('books') ? ['BTC-USD', 'ETH-USD'] : ['BTC-USD', 'ETH-USD']), loadOptions(), loadEarnings(), d.news !== 'all' ? loadNews(d.news) : null]);
     await loadSeries(S.focus);

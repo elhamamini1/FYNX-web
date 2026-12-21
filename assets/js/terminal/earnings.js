@@ -241,13 +241,17 @@
   /* ------------------------------------------------- page ------------------------------------------------- */
   const EV = (() => { let s = {}; try { s = JSON.parse(store.get('earnings') || '{}') || {}; } catch (_) {} return {sym: SYM_RE.test(s.sym || '') ? s.sym : 'AAPL'}; })();
   const save = () => store.set('earnings', JSON.stringify(EV));
+  let previewGeneration = 0;
   async function renderPanel() {
+    const generation = ++previewGeneration;
     const own = T.S?.sym && !T.S.cmp ? T.S.sym.symbol : null, sym = own || EV.sym;
     const host = panel('earnprev');
+    setText('n-earnprev', '');
     if (own && T.S.sym.cls !== 'stock') return empty(host, `Earnings previews cover US-listed companies. ${own} does not report earnings.`);
+    const current = () => generation === previewGeneration && host.isConnected && $('b-earnprev') === host;
     empty(host, `Reading ${sym}’s earnings filings…`);
-    let r; try { r = await get(sym); } catch (e) { report('earnings', e); return empty(host, e.message); }
-    if (!$('tp-earnprev')) return; host.replaceChildren(); setText('n-earnprev', `${sym} · ${r.next ? fmtDay(r.next.date) : 'no date'}`);
+    let r; try { r = await get(sym); } catch (e) { if (current()) { report('earnings', e); empty(host, e.message); } return; }
+    if (!current()) return; host.replaceChildren(); setText('n-earnprev', `${sym} · ${r.next ? fmtDay(r.next.date) : 'no date'}`);
     const w = el('div', 'fx-ql'); host.append(w);
     kpis(w, [['NEXT REPORT', r.next ? fmtDay(r.next.date) : '—', r.next ? (r.next.confirmed ? r.next.time || 'scheduled' : 'estimated') : 'not scheduled'], ['OPTIONS PRICE', r.opt?.post ? '±' + pct(r.opt.post.move, 1) : '—', r.opt?.post ? 'move priced for the report' : r.opt?.beyond ? 'report after listed expiries' : 'not available'], ['PAST AVERAGE', '±' + pct(r.s.avgMove, 1), `${r.s.rows.length} releases`]]);
     const cb = el('div', 'fx-ql-chart'); w.append(cb); requestAnimationFrame(() => barsChart(cb, r.s.rows));

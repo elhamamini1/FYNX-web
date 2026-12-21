@@ -24,20 +24,8 @@ fs.writeFileSync(path.join(oldCredits,'index.html'),'<!doctype html><html lang="
 const snapshot = require('./news-seed.json');
 const newsDir = path.join(out, 'assets/world/news');
 fs.mkdirSync(newsDir, {recursive:true});
-// Local News city desks: until the hourly collector publishes them, derive them from the packaged snapshot with
-// the same place rules (assets/js/local-news.js), so city pages show the dated local stories the snapshot holds.
-const localDesks=(()=>{
-  const {CITIES,accepts}=require('../assets/js/local-news.js'),desks={};
-  const order=snapshot.reports.map((row,i)=>[row,i]).filter(([row])=>row[3]==='en').sort((a,b)=>String(b[0][0]).localeCompare(String(a[0][0])));
-  for(const c of CITIES){
-    const key='local-'+c.id;
-    if(snapshot.desks[key])continue;
-    desks[key]=order.filter(([row])=>accepts({title:row[1],url:row[2]},c.id)).slice(0,80).map(([,i])=>i);
-  }
-  if(!snapshot.desks['local-news'])desks['local-news']=[...new Set(Object.values(desks).flat())].sort((a,b)=>String(snapshot.reports[b][0]).localeCompare(String(snapshot.reports[a][0]))).slice(0,120);
-  return desks;
-})();
-for(const [desk,indices] of [...Object.entries(snapshot.desks),...Object.entries(localDesks)]){
+const {newsDesks} = require('./news-desks.cjs');
+for(const [desk,indices] of Object.entries(newsDesks(snapshot))){
   if(!/^[a-z0-9-]+$/.test(desk))throw Error('Invalid news desk');
   const reports=indices.map(i=>{
     const row=snapshot.reports[i];

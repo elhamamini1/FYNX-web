@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {publicSiteFiles} = require('./public-site-files.cjs');
 
-const VERSION = '20261220-local-news-1';
+const VERSION = '20261221-local-news-1';
 const TAG = `<script src="/assets/js/content-relevance.js?v=${VERSION}" defer></script>`;
 const CONSUMERS = /<script\b[^>]*\bsrc="[^"]*\/assets\/js\/(?:coverage|newsroom-media|newsroom-page|fx-desks|terminal-home|your-news|news-intelligence)\.js[^"]*"[^>]*>/;
 

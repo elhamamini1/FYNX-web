@@ -2,7 +2,9 @@ name: Public news and Weather regression
 on:
   pull_request:
     paths:
+      - 'scripts/news-desks.cjs'
       - 'assets/js/coverage.js'
+      - 'assets/js/local-news.js'
       - 'assets/js/public-sections.js'
       - 'assets/js/world-weather.js'
       - 'fn/search.js'

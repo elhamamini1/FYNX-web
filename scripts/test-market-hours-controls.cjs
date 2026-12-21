@@ -287,6 +287,18 @@ console.log('Market Hours control semantics and stable renderer: PASS');
     assert.match(res.fields.MODE, /Christmas Day observed/);
     assert.equal(res.bar, undefined);
   });
+  at('2027-12-31T17:00:00Z','America/New_York',res=>{
+    is(res,'OPEN');assert.equal(res.fields.LOCAL,'09:30 → 16:00');
+  });
+  at('2028-07-03T16:59:59Z','America/Boise',res=>{
+    is(res,'OPEN');assert.equal(res.fields.LOCAL,'07:30 → 11:00');
+  });
+  at('2028-07-03T17:00:00Z','America/New_York',res=>{
+    is(res,'CLOSED');assert.match(res.fields.MODE,/13:00 ET/);
+  });
+  at('2028-07-04T16:00:00Z','America/New_York',res=>{
+    is(res,'CLOSED');assert.match(res.fields.MODE,/Independence Day/);assert.equal(res.bar,undefined);
+  });
   console.log('NYSE core schedule: ordinary day, closure, early cutoff, weekend and cross-timezone UI pass');
 }
 
