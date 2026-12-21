@@ -291,6 +291,15 @@ function matchesCategory(item, category) {
   }
   return !!categoryWords[category]?.test(item.title);
 }
+// Aggregation also returns price tables, profiles and product catalogues
+// tagged with desk keywords. Apply the same checks to older saved results.
+function matchesNewsDesk(item,category,edition) {
+  const title=item.title||'';
+  if (/\bmarket analysis,\s*forecast,\s*size,\s*trends (?:and|&) insights\b/i.test(title)) return false;
+  if (category==='politics' && /\|.*\bbiography\s*$/i.test(title)) return false;
+  if (category==='industries' && /\b(?:gold|silver|bullion)\b/i.test(title) && /\b(?:check retail rates?|retail prices? today)\b/i.test(title)) return false;
+  return matchesCategory(item,category) && matchesEdition(item,edition);
+}
 function trimItems(items, now, hours) { return (items || []).filter(item => validDate(item.pubDate, now, hours)); }
 function setCache(key, value) {
   if(!cache.size){cacheSizes.clear();cacheBytes=0;}
@@ -315,13 +324,16 @@ async function envelope(kind, edition, category, data, now = Date.now()) {
   const hours = retentionHours(category, kind === 'official-releases', data.windowHours || 24);
   const retained = trimItems(data.items, now, hours);
   const decorated = publicRows(retained,edition,category,kind,now);
-  let readerStorageStatus='available';
-  try {await ReaderStore.persistRows(decorated,now);}catch {readerStorageStatus='unavailable';}
+  // Reader persistence and image discovery use independent collections.
+  // Await both before returning so a reader can open a newly served story.
+  const persisted=Promise.resolve().then(()=>ReaderStore.persistRows(decorated,now))
+    .then(()=>'available',()=>'unavailable');
   // A public publisher feed remains usable during an optional reader-store outage.
   // Official releases are a separate, thirty-day reference feature. Preserve
   // its existing payload and latency instead of forcing news-photo enrichment
   // into central-bank calendars and historical release lists.
   if (kind === 'official-releases') {
+    await persisted;
     const items = decorated.map(({feedPreview, ...row}) => row);
     return {...data,kind,edition,category,language:'en',freshForMs:FRESH_MS,retentionHours:hours,cutoffAt:new Date(now-hours*HOUR_MS).toISOString(),items,publishedAt:items[0]?.pubDate || null};
   }
@@ -330,7 +342,9 @@ async function envelope(kind, edition, category, data, now = Date.now()) {
   const canonical = canonicalRows(decorated).slice(0, hours>24?200:50);
   // Keep cold metadata work bounded. Unfinished rows carry resolution_pending
   // so visible cards can complete their own preview without delaying the feed.
-  const enriched = await NewsImages.enrich(canonical, {now,maxRows:hours>24?200:50,budgetMs:hours>24?6000:3000});
+  const [readerStorageStatus,enriched]=await Promise.all([
+    persisted,NewsImages.enrich(canonical,{now,maxRows:hours>24?200:50,budgetMs:hours>24?6000:3000})
+  ]);
   const items = enriched.map(({feedPreview, ...row}) => ({...row,
     ...(row.reader ? {reader:{...row.reader,schemaVersion:2,
       imageUrl:row.imageUrl,imageWidth:row.imageWidth,imageHeight:row.imageHeight,
@@ -375,13 +389,20 @@ async function load(category = 'all', edition = 'us', requestedWindow = 24) {
   if(old&&now-Date.parse(old.fetchedAt)<FRESH_MS)return render(old);
   if(pending.has(key))return render(await pending.get(key));
   const task=(async()=>{
-    if(!old)try{old=await FeedStore.read(key);if(old)setCache(key,old);}catch{}
+    if(!old)try{
+      const saved=await FeedStore.read(key);
+      if(saved){
+        old={...saved,items:saved.items.filter(item=>matchesNewsDesk(item,category,edition))};
+        if(old.items.length || !saved.items.length)setCache(key,old);
+        else old=null;
+      }
+    }catch{}
     if(old&&Date.now()-Date.parse(old.fetchedAt)<FRESH_MS)return old;
     const sources=newsSources(category,edition,indexHours);
     const results=await Promise.allSettled(sources.map(async source=>{
       const rows=parseFeed(await fetchXML(source.url),Date.now(),{category,windowHours:indexHours,via:source.via,source:source.via?undefined:source.name});
       const fetchedAt=new Date().toISOString();
-      return {fetchedAt,items:rows.filter(item=>matchesCategory(item,category)&&matchesEdition(item,edition)).map(item=>({...item,sourceId:source.id,via:source.via||null,edition,category,kind:category==='analysis'?'analysis':'headline',sourceFetchedAt:fetchedAt,sourceCached:false}))};
+      return {fetchedAt,items:rows.filter(item=>matchesNewsDesk(item,category,edition)).map(item=>({...item,sourceId:source.id,via:source.via||null,edition,category,kind:category==='analysis'?'analysis':'headline',sourceFetchedAt:fetchedAt,sourceCached:false}))};
     }));
     const current=results.flatMap(result=>result.status==='fulfilled'?result.value.items:[]);
     const retained=trimItems(old?.items,Date.now(),indexHours).map(item=>({...item,sourceCached:true}));

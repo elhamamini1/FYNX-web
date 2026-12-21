@@ -171,7 +171,7 @@ test('Firestore adapter transactionally writes current and immutable mappings ac
   const database={
     collection(name){assert.equal(name,T.COLLECTION);return {doc,where(field,operator,before){assert.equal(field,'expiresAt');assert.equal(operator,'<=');return {limit(count){assert.equal(count,20);return {async get(){return {docs:[...documents].filter(([,value])=>value.expiresAt<=before).slice(0,count).map(([id])=>({ref:doc(id)}))};}};}};}};},
     async getAll(...refs){return Promise.all(refs.map(ref=>ref.get()));},
-    async runTransaction(job){const operations=[],result=await job({get:ref=>ref.get(),set:(ref,value)=>operations.push(['set',ref.id,structuredClone(value)])});commits.push(operations);for(const [,id,value]of operations)documents.set(id,value);return result;},
+    async runTransaction(job){const operations=[],result=await job({getAll:(...refs)=>database.getAll(...refs),get:ref=>ref.get(),set:(ref,value)=>operations.push(['set',ref.id,structuredClone(value)])});commits.push(operations);for(const [,id,value]of operations)documents.set(id,value);return result;},
     batch(){const operations=[];return {set(ref,value){operations.push(['set',ref.id,structuredClone(value)]);},delete(ref){operations.push(['delete',ref.id]);},async commit(){commits.push(operations);for(const [kind,id,value] of operations){if(kind==='set')documents.set(id,value);else documents.delete(id);}}};}
   };
   const store=T.createFirestoreStorage({enabled:true,database}),source=row('firestore',{feedPreview:{url:picture}}),request=async url=>response(png,url,'image/png');

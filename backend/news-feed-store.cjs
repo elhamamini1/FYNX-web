@@ -28,8 +28,10 @@ function cleanItem(row,now){
   if(!link||!Number.isFinite(published)||published>now+300000||published<=now-7*DAY||typeof row.title!=='string'||!row.title.trim())return null;
   const item={title:Reader.plain(row.title,1200),link,pubDate:new Date(published).toISOString(),source:Reader.plain(row.source,160)||'Publisher',description:'',sourceCached:row.sourceCached===true,sourceId:Reader.plain(row.sourceId,80),via:row.via==='Google News'?'Google News':null,edition:Reader.plain(row.edition,24),category:Reader.plain(row.category,24),kind:row.kind==='analysis'?'analysis':'headline'};
   // Reuse the reader's already bounded extract; never archive raw RSS bodies.
-  const brief=Reader.createBrief(row,{now});
-  if(brief.coverageLevel!=='headline-only')item.description=[brief.summary,...(brief.keyPoints||[]).map(x=>x.text)].filter(Boolean).join(' ').split(/\s+/).slice(0,78).join(' ');
+  if(row.description){
+    const brief=Reader.createBrief(row,{now});
+    if(brief.coverageLevel!=='headline-only')item.description=[brief.summary,...(brief.keyPoints||[]).map(x=>x.text)].filter(Boolean).join(' ').split(/\s+/).slice(0,78).join(' ');
+  }
   if(typeof row.symbol==='string')item.symbol=row.symbol.slice(0,80);
   if(Number.isFinite(sourceFetchedAt)&&sourceFetchedAt<=now+300000)item.sourceFetchedAt=new Date(sourceFetchedAt).toISOString();
   if(['editorial','letter','guest-essay','briefing','obituary','opinion'].includes(row.editorialType))item.editorialType=row.editorialType;
@@ -40,10 +42,28 @@ function normalize(key,data,now=Date.now()){
   if(!validKey(key)||!data||!Array.isArray(data.items)||!Array.isArray(data.sources))return null;
   const fetched=Date.parse(data.fetchedAt);if(!Number.isFinite(fetched)||fetched>now+300000||fetched<=now-7*DAY)return null;
   const [kind,edition,desk]=key.split(':'),category=kind==='symbol'?'stocks':desk;
-  const seen=new Set(),items=data.items.filter(x=>x&&(!x.edition||x.edition===edition)&&(!x.category||x.category===category)).map(x=>cleanItem({...x,edition,category},now)).filter(Boolean).sort((a,b)=>Date.parse(b.pubDate)-Date.parse(a.pubDate)).filter(row=>{const id=Reader.articleId(row.link);if(seen.has(id))return false;seen.add(id);return true;}).slice(0,MAX_ITEMS);
+  const items=data.items.filter(x=>x&&(!x.edition||x.edition===edition)&&(!x.category||x.category===category)).map(x=>cleanItem({...x,edition,category},now)).filter(Boolean);
   const sources=data.sources.slice(0,20).filter(x=>x&&typeof x.id==='string').map(x=>({id:Reader.plain(x.id,80),name:Reader.plain(x.name,160),website:Reader.safeURL(x.website),status:['fresh','cached','unavailable'].includes(x.status)?x.status:'unavailable',fetchedAt:Number.isFinite(Date.parse(x.fetchedAt))&&Date.parse(x.fetchedAt)<=now+300000?new Date(x.fetchedAt).toISOString():null,message:Reader.plain(x.message,180)}));
-  const result={schemaVersion:1,key,items,sources,fetchedAt:new Date(fetched).toISOString(),stale:!!data.stale,windowHours:data.windowHours===168?168:24};
-  while(Buffer.byteLength(JSON.stringify(result))>MAX_BYTES&&result.items.length)result.items.pop();
+  return packSnapshot({schemaVersion:1,key,items,sources,fetchedAt:new Date(fetched).toISOString(),stale:!!data.stale,windowHours:data.windowHours===168?168:24});
+}
+// Input rows were already sanitized by normalize. A transaction merging two
+// snapshots only needs to reapply ordering, uniqueness and the shared limits.
+function packSnapshot(snapshot){
+  const seen=new Set(),items=snapshot.items
+    .sort((a,b)=>Date.parse(b.pubDate)-Date.parse(a.pubDate))
+    .filter(row=>{
+      const id=Reader.articleId(row.link);
+      if(seen.has(id))return false;
+      seen.add(id);
+      return true;
+    }).slice(0,MAX_ITEMS);
+  const result={...snapshot,items};
+  // Keep the longest newest-first prefix that fits, counting each row once.
+  let size=Buffer.byteLength(JSON.stringify({...result,items:[]}));
+  for(let i=0;i<items.length;i++){
+    size+=Buffer.byteLength(JSON.stringify(items[i]))+(i?1:0);
+    if(size>MAX_BYTES){items.length=i;break;}
+  }
   return result;
 }
 async function read(key,now=Date.now()){
@@ -60,7 +80,7 @@ async function write(key,data,now=Date.now()){
   await bounded(db.runTransaction(async transaction=>{
     const ref=db.collection(COLLECTION).doc(keyFor(key)),old=await transaction.get(ref),prior=old.exists&&old.data().key===key&&old.data().schemaVersion===1?normalize(key,old.data(),now):null;
     const newest=prior&&Date.parse(prior.fetchedAt)>Date.parse(record.fetchedAt)?prior:record;
-    const combined=normalize(key,{...newest,items:[...newest.items,...(newest===record?prior?.items||[]:record.items)]},now);
+    const combined=prior?packSnapshot({...newest,items:[...newest.items,...(newest===record?prior.items:record.items)]}):record;
     transaction.set(ref,{...combined,expiresAt:new Date(now+7*DAY)});
   }));
 }
