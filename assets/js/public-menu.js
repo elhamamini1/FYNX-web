@@ -138,7 +138,7 @@ export function mount() {
   }
   const dialog = make('dialog');
   dialog.id = 'fw-dialog';
-  dialog.setAttribute('aria-label','Finance World menu');
+  dialog.setAttribute('aria-label','FYNX menu');
   const line = make('div','fw-menu-line');
   const close = make('button','','×');
   close.setAttribute('aria-label','Close menu');

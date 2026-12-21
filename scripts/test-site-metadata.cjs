@@ -151,3 +151,18 @@ test('learning runtime metadata uses the same page branding as its static head',
   assert.ok(result.includes('[\'meta[name="twitter:title"]\', document.title]'));
   assert.equal(transformPage('learn/forex-howto.html',result).html,result);
 });
+
+test('the homepage publishes one FYNX site name on the current verified domain', () => {
+  const source = fs.readFileSync(path.join(root,'index.html'),'utf8');
+  for (const html of [source, transformPage('index.html',source).html]) {
+    const data = inspect(html);
+    const sites = data.schemas.flatMap(s => s['@graph'] || [s]).filter(s => s['@type'] === 'WebSite');
+    assert.equal(sites.length, 1);
+    assert.equal(sites[0].name, 'FYNX');
+    assert.equal(sites[0].url, SITE + '/');
+    assert.equal(sites[0].publisher['@id'], SITE + '/#organization');
+    assert.equal(data.meta['og:site_name'], sites[0].name);
+    assert.equal(data.meta['application-name'], sites[0].name);
+    assert.equal(data.canonical, sites[0].url);
+  }
+});

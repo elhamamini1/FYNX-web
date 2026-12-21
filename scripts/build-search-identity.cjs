@@ -25,7 +25,7 @@ for (const url of urls) {
   const dom = new JSDOM(html), doc = dom.window.document;
   const title = doc.title, description = doc.querySelector('meta[name=description]').content;
   const webpage = {'@type':route==='/founder.html'?'ProfilePage':route==='/about.html'?'AboutPage':route==='/contact.html'?'ContactPage':'WebPage','@id':url+'#webpage',url,name:title,description,inLanguage:'en',isPartOf:{'@id':base+'/#website'},publisher:{'@id':organization['@id']}};
-  const graph = [organization,person,{'@type':'WebSite','@id':base+'/#website',url:base+'/',name:'FYNX Finance World',publisher:{'@id':organization['@id']}},webpage];
+  const graph = [organization,person,{'@type':'WebSite','@id':base+'/#website',url:base+'/',name:'FYNX',publisher:{'@id':organization['@id']}},webpage];
   if (route==='/founder.html') webpage.mainEntity={'@id':person['@id']};
   if (route==='/about.html') webpage.about={'@id':organization['@id']};
   if (route.startsWith('/tools/')) {
