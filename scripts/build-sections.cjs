@@ -18,6 +18,26 @@ const services=[
   ['news/newsletters','Newsletters','Create a personal briefing from the sections you follow and read it here each morning.'],
   ['news/puzzles','Puzzles & Games','Test your knowledge of finance and markets with a daily word puzzle.']
 ];
+// Destinations with their own pre-rendered knowledge content (content/sections/<slug>.html), rendered into the
+// page at build time so it is crawlable without JavaScript, plus the scripts and styles that power it.
+const SECTION_CONTENT={
+  taxes:{title:'Tax Center: 2026 Tax Brackets, How to File & Tax Calculators',
+    description:'Tax year 2026 brackets, standard deduction and capital gains rates from the IRS, a 20-step filing guide, where to file free, key dates, common forms and federal tax, capital gains, self-employment, paycheck and quarterly estimate calculators.',
+    scripts:['tax-engine','tax-center'],css:'tax-center',version:'20261220-tax-center-1',
+    faq:[['When can I file my 2026 return?','The IRS normally starts accepting returns in late January and announces the exact date in January. The deadline is April 15, 2027.'],
+      ['Does a raise push all my income into a higher bracket?','No. Only the dollars above a bracket threshold are taxed at the higher rate.'],
+      ['Can FYNX file my taxes?','No. FYNX explains the rules and estimates your tax; file through IRS Free File, VITA or TCE, tax software or a paid preparer.']]}
+};
+function sectionContent(root,slug){
+  const meta=SECTION_CONTENT[slug];
+  const file=path.join(root,'content/sections/'+slug+'.html');
+  if(!meta||!fs.existsSync(file))return null;
+  const v='?v='+meta.version;
+  const head=(meta.css?'<link rel="stylesheet" href="/assets/css/'+meta.css+'.css'+v+'">\n':'')+
+    meta.scripts.map(s=>'<script defer src="/assets/js/'+s+'.js'+v+'"></script>').join('\n')+'\n'+
+    (meta.faq?'<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@type':'FAQPage',mainEntity:meta.faq.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))})+'</script>\n':'');
+  return {...meta,head,html:fs.readFileSync(file,'utf8')};
+}
 function build(root) {
   // Lightweight public resources retain their original links, controls and themes.
   // Use a single compact masthead for pages without the full newsroom shell.
@@ -38,9 +58,9 @@ function build(root) {
     return found;
   }
   const head=template.slice(0,template.indexOf('<script type="application/ld+json">'));
-  function write(file,title,description,content,script) {
+  function write(file,title,description,content,script,extraHead='') {
     const out=head.replace(/<script src="\/assets\/js\/newsroom-page\.js[^>]+><\/script>/,'')+
-      '<title>'+esc(title)+' | FYNX Finance World</title>\n<meta name="description" content="'+esc(description)+'">\n'+
+      '<title>'+esc(title)+' | FYNX Finance World</title>\n<meta name="description" content="'+esc(description)+'">\n'+extraHead+
       '<link rel="canonical" href="https://www.fynxfinanceworld.com/'+file+'">\n'+
       '<link rel="stylesheet" href="/assets/css/sections.css">\n'+
       line('<!-- company-products:assets:start -->')+'\n'+
@@ -59,9 +79,10 @@ function build(root) {
   for(const group of groups)for(const e of group.entries.filter(row=>row.build)){
     const {slug,label}=e;
     const title=esc(label), siblings=group.entries.filter(row=>row!==e);
+    const extra=sectionContent(root,slug);
     const isSport=group.title==='Sports';
     const guide=isSport?sports[slug][0]:guides[group.title];
-    const description=label+' news and analysis from FYNX Finance World. '+guide;
+    const description=extra?.description||label+' news and analysis from FYNX Finance World. '+guide;
     const feature=isSport?'sports':group.title==='Real Estate'?'property':
       /-edition$/.test(slug)?'edition':slug==='earth-documentaries'?'films':'';
     const titlebar='<nav class="newsroom-breadcrumb" aria-label="Breadcrumb"><a href="/news">News</a> / <span>'+esc(group.title)+'</span></nav>'+
@@ -71,6 +92,8 @@ function build(root) {
       '<main class="newsroom-main" id="newsroom-main" data-newsroom-page="'+slug+'">',
       titlebar,
       '<details class="world-topics"><summary>Explore '+esc(group.title)+'</summary><nav>'+links(siblings)+'</nav></details>',
+      extra?extra.html:'',
+      extra?'<h2 class="newsroom-section-label" id="latest-'+slug+'-news">Latest '+esc(label.toLowerCase())+' news</h2>':'',
       feature?'<div data-world-feature="'+feature+'"></div>':'',
       line('<div class="newsroom-toolbar">').replace(/<button[^>]+data-newsroom-follow[^>]*>.*?<\/button>/,'').replace('economics reporting','reporting'),
       '<div class="newsroom-layout"><div class="newsroom-reporting" data-newsroom-stories aria-busy="true">',
@@ -81,7 +104,7 @@ function build(root) {
       '<script type="application/json" id="newsroom-config">'+JSON.stringify({id:slug,category:slug,title:label,section:true})+'</script>',
       '<script src="/assets/js/newsroom-page.js" defer></script>','</main>'
     ].join('\n');
-    write('news/'+slug,label,description,content,isSport?'sports':feature?'world-features':'');
+    write('news/'+slug,extra?.title||label,description,content,isSport?'sports':feature?'world-features':'',extra?.head||'');
   }
   for(const [file,title,description] of services){
     write(file,title,description,'<main class="newsroom-main" id="newsroom-main"><header class="newsroom-heading"><div><p class="newsroom-kicker">FYNX / Finance World</p><h1>'+title+'</h1><p class="newsroom-deck">'+description+'</p></div></header><div data-world-feature="'+file.split('/').pop()+'"></div><noscript>Enable JavaScript to use this interactive page.</noscript></main>',file==='weather'?'world-weather':'world-features');
