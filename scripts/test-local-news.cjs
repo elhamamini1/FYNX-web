@@ -62,6 +62,34 @@ print(json.dumps([c in m.local_cities(t,u) for t,u,c in json.loads(sys.stdin.rea
   assert.deepEqual(JSON.parse(run.stdout), CASES.map(([t, u, c]) => L.accepts({title: t, url: u}, c)));
 });
 
+test('The hourly collector runs end to end and writes city desks next to the topic desks', () => {
+  // Regression: a name clash in collect-news.py once crashed the collector on its first record, so the
+  // world-data job kept republishing an old index. Run the whole collector on a small GDELT GKG archive.
+  const os = require('node:os');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fynx-gkg-'));
+  const stamp = new Date(Date.now() - 3600e3).toISOString().replace(/\D/g, '').slice(0, 14);
+  const rows = [
+    ['https://www.nbcchicago.com/news/local/council-budget/1/', 'nbcchicago.com', 'Chicago City Council approves 2027 budget after long debate'],
+    ['https://www.idahostatesman.com/news/local/article1.html', 'idahostatesman.com', 'Idaho lawmakers debate the state budget for schools and roads'],
+    ['https://www.reuters.com/markets/us/fed-holds-rates/', 'reuters.com', 'Fed holds rates steady as inflation cools and markets rally']
+  ].map(([url, domain, title]) => { const c = Array(27).fill(''); c[2] = '1'; c[3] = domain; c[4] = url; c[26] = `<PAGE_TITLE>${title}</PAGE_TITLE><PAGE_PRECISEPUBTIMESTAMP>${stamp}</PAGE_PRECISEPUBTIMESTAMP>`; return c.join('\t'); });
+  const script = `import sys,zipfile
+with zipfile.ZipFile(sys.argv[1],'w') as z: z.writestr(sys.argv[2],sys.stdin.read())`;
+  const zip = spawnSync('python3', ['-c', script, path.join(dir, stamp + '.gkg.csv.zip'), stamp + '.gkg.csv'], {input: rows.join('\n') + '\n', encoding: 'utf8'});
+  if (zip.error?.code === 'ENOENT') return;
+  assert.equal(zip.status, 0, zip.stderr);
+  const out = path.join(dir, 'out');
+  const run = spawnSync('python3', [path.join(root, 'scripts/collect-news.py'), out, '--source', dir], {encoding: 'utf8', timeout: 120000});
+  assert.equal(run.status, 0, run.stderr.slice(-1500));
+  const desk = name => JSON.parse(fs.readFileSync(path.join(out, `news-${name}.json`), 'utf8')).reports.map(r => r[1]);
+  assert.ok(desk('local-chicago').includes('Chicago City Council approves 2027 budget after long debate'));
+  assert.ok(desk('local-boise').includes('Idaho lawmakers debate the state budget for schools and roads'));
+  assert.ok(!desk('local-chicago').some(t => /Fed holds rates/.test(t)));
+  assert.equal(desk('local-news').filter(t => /Chicago City Council|Idaho lawmakers/.test(t)).length, 2);
+  assert.ok(desk('economics').some(t => /Fed holds rates/.test(t)), 'topic desks still classify');
+  fs.rmSync(dir, {recursive: true, force: true});
+});
+
 test('City registry, exported rules, Sections menu and content relevance stay in sync', () => {
   const exported = JSON.parse(fs.readFileSync(path.join(root, 'assets/data/local-cities.json'), 'utf8'));
   assert.deepEqual(exported, JSON.parse(JSON.stringify(L.rules())), 'run node scripts/build-content-relevance.cjs');

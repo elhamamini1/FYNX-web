@@ -167,7 +167,8 @@ def classify(title, lang):
 # city or a place in its metro area, or a local publisher's headline that names the city's state or region.
 LOCAL_FILE = ROOT.parent / 'assets' / 'data' / 'local-cities.json'
 _LOCAL_RULES = json.loads(LOCAL_FILE.read_text()) if LOCAL_FILE.is_file() else {'cities': [], 'localTopics': ''}
-LOCAL = _LOCAL_RULES['cities']
+# Named CITY_DESKS: LOCAL above holds the per-language local-desk patterns used by classify().
+CITY_DESKS = _LOCAL_RULES['cities']
 
 
 def _top_level(source):
@@ -193,7 +194,7 @@ def _local_rx(source, case_sensitive=False):
     return re.compile(r'(?:^|(?<=[^\w]))(?:' + source + r')(?=$|[^\w])', 0 if case_sensitive else re.I) if source else None
 
 
-for _c in LOCAL:
+for _c in CITY_DESKS:
     _terms = _top_level(_c['strong'])
     _upper = [t for t in _terms if re.match(r"^[A-Z][A-Z.\-' ]+(?:\s\(|$)", t) or re.match(r'^[A-Z]{2,}', t)]
     _c['_lower'] = _local_rx('|'.join(t for t in _terms if t not in _upper))
@@ -226,7 +227,7 @@ def local_cities(title, url):
     title = local_headline(title)
     host = re.sub(r'^www\.', '', urllib.parse.urlsplit(url).hostname or '') if url else ''
     found = []
-    for c in LOCAL:
+    for c in CITY_DESKS:
         if c['_veto'] and c['_veto'].search(title):
             continue
         if (c['_lower'] and c['_lower'].search(title)) or (c['_upper'] and c['_upper'].search(title)):
@@ -301,7 +302,7 @@ def select(records, limit):
 
 
 def build(args):
-    pools={k:[] for k in [*RULES,*ALIASES,*('local-'+c['id'] for c in LOCAL),*(['local-news'] if LOCAL else [])]}
+    pools={k:[] for k in [*RULES,*ALIASES,*('local-'+c['id'] for c in CITY_DESKS),*(['local-news'] if CITY_DESKS else [])]}
     if args.source:
         files=sorted(args.source.glob('*.gkg.csv.zip'))
     else:
