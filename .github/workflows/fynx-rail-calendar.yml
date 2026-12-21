@@ -1,0 +1,25 @@
+name: Calendar rail
+on:
+  pull_request:
+    paths:
+      - 'assets/js/fynx-rail.js'
+      - 'assets/css/fynx-rail.css'
+      - 'calendar.html'
+      - 'scripts/test-fynx-rail-calendar.cjs'
+      - '.github/workflows/fynx-rail-calendar.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rail:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: node --check assets/js/fynx-rail.js
+      - run: node --test scripts/test-fynx-rail-calendar.cjs
