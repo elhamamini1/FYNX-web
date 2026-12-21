@@ -848,7 +848,11 @@ html.phone-boot body[data-fynx-terminal] .terminal-navigation {visibility:hidden
    server-rendered logo and links after public-menu.css loads; until then they keep their space but are not shown.
    masthead-boot is set in site-theme-init.js and cleared by terminal-header.js (or after 2.5s). */
 html.masthead-boot :is(.discovery-header,.terminal-public-masthead):not(.fw-header) > *,
-html.masthead-boot body:not(.fw-public) .terminal-navigation > * {visibility:hidden}
+html.masthead-boot body:not(.fw-public) .terminal-navigation > *,
+html.masthead-boot body[data-fynx-terminal]:not(.fw-public) :is(.top-bar,.nav-logo) {visibility:hidden}
+/* Terminal-style public pages (/news, /home, /calendar): before the shared header mounts, the phone top bar wraps
+   to two rows (about 121px) and then settles at 56px, pushing the page up. Hold it at its final height meanwhile. */
+@media (max-width:767px){html.masthead-boot body[data-fynx-terminal] .top-bar:not(.fw-header){height:56px;max-height:56px;overflow:hidden}}
 html.phone-boot body[data-fynx-terminal].terminal-masthead-ready .dashboard-container .content-area {grid-row:3}
 html.phone-boot body[data-fynx-terminal].terminal-masthead-ready .terminal-ticker-host {display:none}
 html body[data-fynx-terminal] .terminal-utility {min-height:28px}
