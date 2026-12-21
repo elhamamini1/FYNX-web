@@ -190,7 +190,7 @@
       lastContent = contentKey;
       content.dataset.rtTitle = title; delete content.dataset.rtNone;
       content.querySelector('.rt-affects')?.remove();
-      const topics = topicsFor(title, body);
+      const topics = main.hasAttribute('data-source-report') ? [] : topicsFor(title, body);
       const after = document.getElementById('reader-key-points') || document.getElementById('reader-brief');
       if (topics.length && after) after.after(affectsSection(topics)); else content.dataset.rtNone = title;
       const tools = main.querySelector('[data-reader-text-size]')?.closest('label')?.parentElement;

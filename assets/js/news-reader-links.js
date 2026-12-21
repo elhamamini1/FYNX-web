@@ -96,10 +96,11 @@
     };
   }
   function persist() { try { root.sessionStorage?.setItem(storageKey,JSON.stringify([...records].slice(-MAX))); } catch {} }
-  function put(o, article, complete) {
+  function put(o, article, complete, batch=false) {
     records.delete(key(o)); records.set(key(o),{article,at:Date.now(),complete});
     while(records.size>MAX) records.delete(records.keys().next().value);
-    persist(); return article;
+    if(!batch)persist();
+    return article;
   }
   try {
     const raw=root.sessionStorage?.getItem(storageKey);
@@ -123,6 +124,7 @@
     const r=records.get(key(o)); return r&&Date.now()-r.at<FRESH ? r.article : null;
   }
   function remember(items) {
+    let changed=false;
     for(const item of (Array.isArray(items)?items:[]).slice(0,60)) {
       const o=options(item); if(!o||!item.reader)continue;
       try { const article=normalized({...item.reader,...canonicalImage(item)},o),old=records.get(key(o));
@@ -137,14 +139,15 @@
           if(incoming < previous)continue;
           if(old.complete && incoming === previous){
             if(Object.prototype.hasOwnProperty.call(item,'imageUrl')){
-              records.set(key(o),{...old,article:{...old.article,...canonicalImage(item)}});persist();
+              records.set(key(o),{...old,article:{...old.article,...canonicalImage(item)}});changed=true;
             }
             continue;
           }
         }
-        put(o,article,false);
+        put(o,article,false,true);changed=true;
       } catch {}
     }
+    if(changed)persist();
   }
   // Bound headers and body together, even when a WebView has no abort support
   // or a network implementation ignores cancellation. Only the winning result
@@ -156,9 +159,9 @@
       return await Promise.race([
         new Promise((_, reject) => {
           timeout = setTimeout(() => {
-            reject(new Error('The story request timed out. Please try again.'));
+            reject(Object.assign(new Error('The story request timed out. Please try again.'),{name:'TimeoutError'}));
             if (controller) controller.abort();
-          }, 14000);
+          }, 4500);
         }),
         (async () => {
           const response = await root.fetch(endpoint+'?'+new URLSearchParams(params),{
@@ -201,12 +204,17 @@
     if(value.url){const url=safeURL(value.url);if(!url)throw Error('Invalid source URL.');params.url=url;}
     else if(/^[a-f0-9]{64}$/.test(value.id||''))params.id=value.id;
     else throw Error('Invalid story identifier.');
+    if(value.desk){
+      if(!params.id||!/^[a-z][a-z0-9-]{0,47}$/.test(value.desk)||!editions.has(value.edition))throw Error('Invalid section.');
+      params.desk=value.desk;params.edition=value.edition;
+    }
     const raw=await fetchArticleText(params,180000,status=>{
       const error=Error(status===404||status===410?'This exact story is not available in the shared newsroom.':'The shared reader is temporarily unavailable.');
       error.status=status;return error;
     },'This story response is too large.');
     const result=JSON.parse(raw),article=result.article;
     if(result.kind!=='article'||!article||value.id&&article.id!==value.id)throw Error('The story identity could not be verified.');
+    if(params.desk&&(article.desk!==params.desk||article.edition!==params.edition))throw Error('Section does not match.');
     if(params.url&&canonicalSource(article.sourceUrl)!==canonicalSource(params.url))throw Error('The source does not match this story.');
     if(article.contentExpiresAt&&(!Number.isFinite(Date.parse(article.contentExpiresAt))||Date.parse(article.contentExpiresAt)<=Date.now()))throw Error('This story has expired.');
     return normalized(article,{id:article.id,edition:article.edition||'us',category:article.category||'all'});
@@ -221,6 +229,10 @@
   function prefetch(items) {
     remember(items);
     for(const item of (Array.isArray(items)?items:[]).slice(0,8)) {
+      // Feed cards already supply a preview. Starting a full publisher scan
+      // for every card competes with the page the reader actually chooses.
+      // An explicit ID (including hover or keyboard intent) can still warm it.
+      if(item?.schemaVersion===2||item?.reader)continue;
       const o=options(item);if(!o||queued.has(key(o)))continue;
       const saved=records.get(key(o));if(saved?.complete&&Date.now()-saved.at<FRESH)continue;
       if(queue.length>=16)break;queued.add(key(o));queue.push(o);
@@ -228,7 +240,23 @@
     drain();
   }
   root.document?.addEventListener('visibilitychange',drain);
-  root.document?.addEventListener('pointerover',event=>{const a=event.target.closest?.('a[href*="/news/article"]');if(!a)return;try{prefetch([Object.fromEntries(new URL(a.href).searchParams)]);}catch{}},{passive:true});
-  root.document?.addEventListener('focusin',event=>{const a=event.target.closest?.('a[href*="/news/article"]');if(!a)return;try{prefetch([Object.fromEntries(new URL(a.href).searchParams)]);}catch{}});
+  // A tap fires pointerover and focus just before navigation. Only warm
+  // a link if the reader dwells on it, so taps issue one article request.
+  let intentTimer;
+  function cancelIntent(){clearTimeout(intentTimer);}
+  function intent(event){
+    const anchor=event.target.closest?.('a[href*="/news/article"]');
+    if(!anchor||event.pointerType==='touch')return;
+    cancelIntent();
+    intentTimer=setTimeout(()=>{
+      if(!anchor.isConnected)return;
+      try{
+        const url=new URL(anchor.href);
+        if(url.origin===root.location.origin&&!url.searchParams.has('desk'))prefetch([Object.fromEntries(url.searchParams)]);
+      }catch{}
+    },150);
+  }
+  for(const event of ['pointerover','focusin'])root.document?.addEventListener(event,intent,{passive:true});
+  for(const event of ['pointerout','focusout','pointerdown','click'])root.document?.addEventListener(event,cancelIntent,{passive:true,capture:true});
   root.FYNXNewsReaderData=Object.freeze({href,remember,prefetch,loadArticle,getCachedArticle,resolveArticle});
 })(typeof window==='undefined'?globalThis:window);

@@ -22,7 +22,7 @@ function harness({fetch,stored,hostname='www.fynxfinanceworld.com',intelMap,inte
  const timers=new Map();let nextTimer=0;
  const context=vm.createContext({window,URL,URLSearchParams,AbortController:noAbort?undefined:AbortController,Date:Clock,setTimeout:(fn,ms)=>{if(manualTimers){const id=++nextTimer;timers.set(id,{fn,ms});return id;}const timer=setTimeout(fn,ms);timer.unref();return timer;},clearTimeout:id=>manualTimers?timers.delete(id):clearTimeout(id),console});
  vm.runInContext(script,context);
- return {api:window.FYNXNewsReaderData,calls,storage,expire:()=>{for(const [id,{fn,ms}] of [...timers]){assert.equal(ms,14000);timers.delete(id);fn();}},timerCount:()=>timers.size,advance:ms=>{now+=ms;},hidden:value=>{hidden=value;},emit:(name,event={})=>{for(const fn of listeners[name]||[])fn(event);}};
+ return {api:window.FYNXNewsReaderData,calls,storage,expire:(expected=4500)=>{for(const [id,{fn,ms}] of [...timers]){assert.equal(ms,expected);timers.delete(id);fn();}},timerCount:()=>timers.size,advance:ms=>{now+=ms;},hidden:value=>{hidden=value;},emit:(name,event={})=>{for(const fn of listeners[name]||[])fn(event);}};
 }
 
 test('a cached Intelligence map redirects dynamically rendered report links without an intermediate reader page',()=>{
@@ -316,4 +316,32 @@ test('legacy and clean reader links remain compatible after URL publication', as
  const link={href:'/news/article'+'.html?id='+ID+'&edition=us&category=all',getAttribute(){return this.href;},setAttribute(_,value){this.href=value;}};
  redirect.emit('click',{target:{closest:()=>link}});
  assert.equal(link.href,'/intelligence/verified-legacy-story/');
+});
+
+test('a tap makes no duplicate navigation request and real dwell warms only internal links',async()=>{
+ const h=harness({manualTimers:true}),anchor={isConnected:true,getAttribute(){return this.href;},href:'https://www.fynxfinanceworld.com/news/article?id='+ID+'&edition=us&category=all'};
+ const target={closest:()=>anchor};
+ h.emit('pointerover',{target,pointerType:'touch'});assert.equal(h.timerCount(),0);
+ h.emit('pointerover',{target});h.emit('focusin',{target});assert.equal(h.timerCount(),1);
+ h.emit('click',{target});assert.equal(h.timerCount(),0);assert.equal(h.calls.length,0);
+ h.emit('focusin',{target});h.expire(150);await tick();assert.equal(h.calls.length,1);
+ assert.equal(h.timerCount(),0);
+});
+test('desk lookups use the indexed ID and refuse a different desk',async()=>{
+ const h=harness({fetch:async()=>response(article({desk:'technology'}))});
+ assert.equal((await h.api.resolveArticle({...baseOptions,desk:'technology'})).desk,'technology');
+ const query=new URL(h.calls[0].url).searchParams;
+ assert.equal(query.get('desk'),'technology');assert.equal(query.get('url'),null);
+ await assert.rejects(h.api.resolveArticle({...baseOptions,desk:'economics'}),/Section/);
+ await assert.rejects(h.api.resolveArticle({...baseOptions,desk:'..'}),/Invalid/);
+});
+test('rendering a batch of feed cards caches the previews without starting deep article requests',async()=>{
+ const h=harness();
+ const batch=[ID,SECOND].map(id=>({...baseOptions,id,schemaVersion:2,reader:article({id,coverageLevel:'headline-only'})}));
+ h.api.prefetch(batch);await tick();
+ assert.equal(h.calls.length,0);
+ assert.equal(h.api.getCachedArticle(baseOptions).id,ID);
+ assert.equal(JSON.parse(h.storage.get('fynx_reader_cache_v2')).length,2);
+ await h.api.loadArticle(baseOptions);assert.equal(h.calls.length,1);
+ assert.equal(h.api.getCachedArticle(baseOptions).coverageLevel,'publisher-excerpt');
 });

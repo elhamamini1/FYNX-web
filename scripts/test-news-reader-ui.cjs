@@ -57,11 +57,10 @@ test('explicit canonical null and failed preview never restore legacy or indepen
 test('headline-only coverage never claims the complete article was reviewed',async t=>{
  const h=harness(t,{load:async()=>article({coverageLevel:'headline-only',coverageNote:'Only the headline was available.',summary:'Only the publisher headline is available.',keyPoints:[],numbers:[],context:[],questions:[],terms:[]})});await tick();
  const publisher=h.q('[data-reader-deck] a');
- assert.equal(publisher.href,article().sourceUrl);
- assert.match(publisher.textContent,/Read at Fixture Publisher/);
- assert.equal(publisher.rel,'noopener noreferrer');
+ assert.equal(publisher,null);
+ assert.match(h.q('[data-reader-deck]').textContent,/Fixture Publisher/);
  assert.equal(h.q('[data-reader-coverage]').hidden,true);
- assert.equal(h.q('[data-reader-summary]').textContent,'');
+ assert.match(h.q('[data-reader-summary]').textContent,/only the headline/);
  assert.doesNotMatch(h.q('[data-reader-deck]').textContent,/unavailable/i);
  assert.match(h.q('[data-reader-check-note]').textContent,/Only the headline and publication details/);
  assert.equal(h.q('[data-reader-points-section]').hidden,true);assert.equal(h.q('[data-reader-context-section]').hidden,true);assert.equal(h.q('[data-reader-numbers-section]').hidden,true);
@@ -377,7 +376,7 @@ test('a headline can only be expanded by the same report and stays inside the re
   assert.equal(h.q('[data-reader-title]').textContent,raw.title);
   assert.equal(h.q('[data-reader-access]').textContent,Object.keys(change).length?'Headline only':'Source text reviewed');
   const source=h.q('.reader-publisher');
-  assert.equal(source?.href,Object.keys(change).length?raw.sourceUrl:undefined);
+  assert.equal(source,null);
   assert.equal(h.q('a[href^="https://other.example"]'),null);
  }
 });
@@ -403,7 +402,7 @@ test('a phone keeps story tools accessible without pushing the source off the fi
  const tools=h.q('details.reader-tools');
  assert.equal(tools.open,false);
  assert.ok(tools.querySelector('[data-reader-copy]'));
- assert.equal(h.q('.reader-publisher').href,article().sourceUrl);
+ assert.equal(h.q('.reader-publisher'),null);
  assert.equal(h.q('[data-reader-title]').closest('details'),null);
 });
 
@@ -417,4 +416,48 @@ test('the cached reader waits for its own updated photography while text stays r
  resolve({...old,imageUrl});await tick();
  assert.equal(h.q('[data-reader-image] img').src,imageUrl);
  assert.equal(h.q('[data-reader-title]').textContent,old.title);
+});
+
+test('a cached headline fills in automatically after scrolling, keeps the correct image and attributes each source',async t=>{
+ const cached=article({coverageLevel:'headline-only',summary:article().title,keyPoints:[],numbers:[]});
+ const credit={id:'c'.repeat(64),source:'Business Times',sourceUrl:'https://other.example/news',publishedAt:iso(-900000),text:'The other publisher reported a separate update on the earnings call.'};
+ const price={symbol:'^GSPC',name:'S&P 500',asOf:iso(-7200000),source:'Yahoo Finance (delayed)',text:'The dated index reading rose by 1%.'};
+ const fresh=article({schemaVersion:2,imageUrl:'https://images.example.com/story.jpg',report:{version:1,additional:[credit,{...credit,source:'Expired source',publishedAt:iso(-2*86400000)}],comparisons:[price,{...price,text:'Expired price',asOf:iso(-5*86400000)}]}});
+ const h=harness(t,{cached,setup:w=>{w.scrollY=400;},load:async()=>fresh});await tick();
+ assert.match(h.q('[data-reader-summary]').textContent,/quarterly revenue/);
+ assert.match(h.q('[data-reader-summary]').textContent,/Later reporting · Business Times/);
+ assert.match(h.q('[data-reader-summary]').textContent,/FYNX calculation/);
+ assert.doesNotMatch(h.q('[data-reader-summary]').textContent,/Expired/);
+ assert.equal(h.q('[data-reader-deck] a'),null);
+ assert.equal(h.q('[data-reader-image] img').getAttribute('src'),fresh.imageUrl);
+ assert.equal(h.q('[data-reader-refresh]').hasAttribute('data-reader-update-available'),false);
+});
+
+test('a completed alert never sends the reader off-site or launches a duplicate source lookup',async t=>{
+ let duplicates=0;
+ const alert=article({coverageLevel:'headline-only',summary:article().title,keyPoints:[],numbers:[],report:{version:1,additional:[],comparisons:[]}});
+ const h=harness(t,{load:async()=>alert,setup:w=>{w.FYNXNewsReaderData.resolveArticle=async()=>{duplicates++;return alert;};}});await tick();
+ assert.equal(duplicates,0);assert.equal(h.q('[data-reader-content] a[href^="https:"]'),null);
+ assert.match(h.q('[data-reader-summary]').textContent,/only the headline/);
+ assert.equal(h.q('.reader-more'),null);
+});
+test('a missing photo can show a dated FYNX calculation without an image request, inconsistent observations cannot',async t=>{
+ const observations=[29,30,31].map((day,i)=>({date:'2026-10-'+day,close:100+i})).concat({date:'2026-11-02',close:104});
+ const quote={symbol:'^GSPC',name:'S&P 500',source:'Yahoo Finance (delayed)',asOf:iso(-1000),text:'The index rose during the last three sessions.',from:observations[0].date,to:observations[3].date,base:100,previous:102,price:104,observations};
+ const sample=q=>article({imageUrl:null,report:{version:1,comparisons:[q],additional:[]}});
+ const h=harness(t,{load:async()=>sample(quote)});await tick();
+ const graphic=h.q('[data-reader-image] svg');
+ assert.match(graphic.getAttribute('aria-label'),/S&P 500.*Oct 29 100.00.*Nov 2 104.00/);
+ assert.equal(graphic.querySelectorAll('circle').length,4);assert.equal(h.q('[data-reader-image] img'),null);
+ const invalid=harness(t,{load:async()=>sample({...quote,price:9999})});await tick();
+ assert.equal(invalid.q('[data-reader-image] svg'),null);
+});
+test('feed metadata stays a loading headline until the first report is ready',async t=>{
+ const cached=article({coverageLevel:'headline-only',summary:article().title,keyPoints:[],numbers:[]});
+ let finish;const h=harness(t,{cached,load:()=>new Promise(resolve=>{finish=resolve;})});await tick();
+ assert.equal(h.q('[data-reader-title]').textContent,cached.title);
+ assert.equal(h.q('[data-reader-loaded]').hidden,true);
+ assert.doesNotMatch(h.q('[data-reader-summary]').textContent,/only the headline/);
+ finish(article());await tick();assert.equal(h.q('[data-reader-loaded]').hidden,false);
+ assert.match(h.q('[data-reader-summary]').textContent,/quarterly revenue/);
 });
