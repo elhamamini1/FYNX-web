@@ -355,6 +355,34 @@
       if (staleMarket(quotes[bench])) box.append(el('p','mw-warn','Historical benchmark · check its timestamp.'));
       return box;
     }
+    function benchmarkRelationships() {
+      const panel = el('details','mw-benchmark-relationships');
+      panel.append(el('summary','','Rank relationships with '+shortOf(bench)));
+      const pairs = available.filter(id => id !== bench).map(id => ({
+        id, risk: A.risk(A.common(rows(id), rows(bench)), n)
+      })).filter(d => finite(d.risk?.corr)).sort((a,b) =>
+        Math.abs(b.risk.corr)-Math.abs(a.risk.corr) || a.id.localeCompare(b.id));
+      if (!pairs.length) {
+        panel.append(muted('No other board markets have enough matching history and variation for this benchmark.'));
+        return panel;
+      }
+      const list = el('table','mw-matrix'), header = el('tr');
+      list.setAttribute('aria-label','Board markets ranked by absolute correlation with '+shortOf(bench));
+      for (const h of ['Market','Correlation','Shared date range']) {
+        const cell = el('th','',h); cell.setAttribute('scope','col'); header.append(cell);
+      }
+      list.append(header);
+      for (const {id,risk} of pairs) {
+        const row = el('tr'), symbol = el('th'), c = el('td','',fmt(risk.corr,2));
+        symbol.setAttribute('scope','row');
+        const b = action(shortOf(id), () => { state.benchmarkListOpen = true; pick(id); }, 'Compare '+id+' with '+bench);
+        symbol.append(b); row.append(symbol,c,el('td','',risk.points[0][0]+' to '+risk.points.at(-1)[0])); list.append(row);
+      }
+      panel.append(muted('Strongest relationships first by absolute correlation. Signs and each pair’s own dates are shown. This is not a live signal.'),group('scroll',list));
+      panel.open = state.benchmarkListOpen === true;
+      panel.addEventListener('toggle', () => { if (panel.isConnected) state.benchmarkListOpen = panel.open; });
+      return panel;
+    }
     function correlation() {
       const box=card('Return correlation',el('small','',n+' MATCHED INTERVALS'));
       const grid=el('table','mw-matrix'), header=el('tr'); header.append(el('th'));
@@ -375,7 +403,7 @@
         }
         grid.append(tr);
       }
-      box.append(detail,group('scroll',grid),muted('Pearson correlation of price returns between shared dates. Each pair can cover a different period. Green is positive, red is negative. A dash indicates missing history or no variation.'));
+      box.append(benchmarkRelationships(),detail,group('scroll',grid),muted('Pearson correlation of price returns between shared dates. Each pair can cover a different period. Green is positive, red is negative. A dash indicates missing history or no variation.'));
       return box;
     }
     function volatility(large) {
