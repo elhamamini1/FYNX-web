@@ -115,7 +115,8 @@ for(const file of allHTML()) {
   html=html.replace(anchor,`$1\n<!-- discovery-crumb:start -->${breadcrumb}<!-- discovery-crumb:end -->`);
  }
  const crumbs=companyFiles.has(file)?[{'@type':'ListItem',position:1,name:'Home',item:base+'/'},{'@type':'ListItem',position:2,name,item:base+route}]:[{'@type':'ListItem',position:1,name:'Home',item:base+'/'},{'@type':'ListItem',position:2,name:group,item:base+'/explore.html?category='+encodeURIComponent(group)},{'@type':'ListItem',position:3,name,item:base+route}];
- html=replaceBlock(html,'discovery-schema',`<script type="application/ld+json">${json({'@context':'https://schema.org','@type':file==='index.html'?'WebSite':'BreadcrumbList',...(file==='index.html'?{name:'FYNX Finance World',alternateName:'FYNX',url:base+'/'}:{itemListElement:crumbs})})}</script>`,'</head>');
+ // Use the homepage WebSite from the publisher graph, without a second identity.
+ html=replaceBlock(html,'discovery-schema',file==='index.html'?'':`<script type="application/ld+json">${json({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:crumbs})}</script>`,'</head>');
  write(file,html);dom.window.close();
 }
 const categories=['Tools','Learning','Markets','News & events','Developers','Resources'];

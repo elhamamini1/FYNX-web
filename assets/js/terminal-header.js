@@ -52,7 +52,7 @@
     form.action = '/explore';
     form.method = 'get';
     form.setAttribute('role', 'search');
-    form.setAttribute('aria-label', 'Search Finance World');
+    form.setAttribute('aria-label', 'Search FYNX');
     const input = element('input');
     input.type = 'search';
     input.name = 'q';
@@ -311,11 +311,10 @@
     left.append(searchForm());
     if (!left.isConnected) topBar.prepend(left);
     const brand = link('', '/', 'terminal-brand');
-    brand.setAttribute('aria-label', 'FYNX Finance World home');
+    brand.setAttribute('aria-label', 'FYNX home');
     const existingWordmark = logo.querySelector('h1');
     if (existingWordmark) brand.append(existingWordmark);
     else brand.append(element('strong', '', 'FYNX'));
-    brand.append(element('span', 'terminal-brand-subtitle', 'FINANCE WORLD'));
     brandMark(brand);
     logo.append(brand);
     topBar.prepend(logo);
@@ -382,10 +381,9 @@
       if (subtitle) subtitle.classList.add('terminal-brand-subtitle');
     }
     if (brand.classList.contains('logo')) {
-      brand.append(element('small', 'terminal-brand-subtitle', 'FINANCE WORLD'));
       brand.setAttribute('role', 'link');
       brand.setAttribute('tabindex', '0');
-      brand.setAttribute('aria-label', 'FYNX Finance World home');
+      brand.setAttribute('aria-label', 'FYNX home');
       brand.addEventListener('keydown', function (event) {
         if (event.key === 'Enter') brand.click();
       });

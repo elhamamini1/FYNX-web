@@ -11,6 +11,7 @@ const pages = require('./site-page-metadata.json');
 const productPages = new Map(require('../content/product-seo.cjs').products.map(p=>[p.file,p]));
 const SITE = 'https://www.fynxfinanceworld.com';
 const BRAND = 'FYNX Finance World';
+const SITE_NAME = 'FYNX';
 const ALIASES = Object.freeze({
   'directory.html': '/explore', 'news/news.html':'/news', 'learn/risk-management.html': '/risk-management',
   'learn/trading-psychology.html': '/trading-psychology', 'resources/market-analysis.html': '/market-analysis',
@@ -106,6 +107,7 @@ function rewriteSchema(value, meta) {
   if (Array.isArray(value)) return value.map(v=>rewriteSchema(v,meta));
   if (!value || typeof value !== 'object') return value;
   const out = Object.fromEntries(Object.entries(value).map(([k,v])=>[k,rewriteSchema(v,meta)]));
+  if (out['@type'] === 'WebSite' && out.url === SITE + '/') out.name = SITE_NAME;
   if (['WebPage','AboutPage','ContactPage','ProfilePage','CollectionPage'].includes(out['@type'])) {
     out.url = meta.canonical; out.name = meta.title; out.description = meta.description;
     if (out['@id']) out['@id'] = meta.canonical + '#webpage';
@@ -121,12 +123,12 @@ function metadataBlock(meta) {
   const rows = [
     `<title>${escape(meta.title)}</title>`, tag('description',meta.description), tag('robots',meta.robots),
     `<link rel="canonical" href="${escape(meta.canonical)}">`,
-    tag('application-name',BRAND),tag('apple-mobile-web-app-title','FYNX'),
+    tag('application-name',SITE_NAME),tag('apple-mobile-web-app-title','FYNX'),
     '<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">',
     '<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">',
     '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">'
   ];
-  for (const [key,value] of Object.entries({type:meta.type,site_name:BRAND,locale:'en_US',title:meta.title,description:meta.description,url:meta.canonical,image:meta.image,'image:secure_url':meta.image,'image:type':meta.imageType,'image:width':meta.imageWidth,'image:height':meta.imageHeight,'image:alt':meta.imageAlt})) if (value) rows.push(tag('og:'+key,value,true));
+  for (const [key,value] of Object.entries({type:meta.type,site_name:SITE_NAME,locale:'en_US',title:meta.title,description:meta.description,url:meta.canonical,image:meta.image,'image:secure_url':meta.image,'image:type':meta.imageType,'image:width':meta.imageWidth,'image:height':meta.imageHeight,'image:alt':meta.imageAlt})) if (value) rows.push(tag('og:'+key,value,true));
   for (const [key,value] of Object.entries({card:'summary_large_image',title:meta.title,description:meta.description,url:meta.canonical,image:meta.image,'image:alt':meta.imageAlt})) rows.push(tag('twitter:'+key,value));
   return `<!-- site-metadata:start -->\n${rows.join('\n')}\n<!-- site-metadata:end -->`;
 }

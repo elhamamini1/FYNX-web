@@ -136,12 +136,11 @@
     if (special) foot.after(shared);
     shared.id = 'fynx-footer';
     const wrap = create('div','ff-wrap'), brand = create('a','ff-brand','FYNX');
-    brand.href = '/'; brand.dir = 'ltr'; brand.setAttribute('aria-label','FYNX Finance World home');
+    brand.href = '/'; brand.dir = 'ltr'; brand.setAttribute('aria-label','FYNX home');
     const mark = create('img'); mark.src = '/apple-touch-icon.png'; mark.width = mark.height = 36; mark.alt = ''; mark.loading = 'lazy';
     brand.prepend(mark);
-    brand.append(create('span','','Finance World'));
     const nav = create('nav','ff-nav');
-    nav.setAttribute('aria-label','Browse Finance World');
+    nav.setAttribute('aria-label','Browse FYNX');
     const seen = new Set(['/']);
     const key = a => a.origin === location.origin ? a.pathname.replace(/\.html$/, '') + a.search + a.hash : a.href;
     for (const [name, links] of groups) {
