@@ -7,7 +7,7 @@ const main = 'https://www.fynxfinanceworld.com';
 const data = 'https://data.fynxfinanceworld.com';
 function navigation(active) {
   const site = active === 'Data' ? main : '';
-  const entries = [['Finance World',site+'/'],['Data',active==='Data'?'/':data+'/'],['API',site+'/api/'],['Enterprise',site+'/enterprise/'],['Terminal',site+'/terminal'],['Products',site+'/products']];
+  const entries = [['FYNX',site+'/'],['Data',active==='Data'?'/':data+'/'],['API',site+'/api/'],['Enterprise',site+'/enterprise/'],['Terminal',site+'/terminal'],['Products',site+'/products']];
   return '<nav class="fynx-family" aria-label="FYNX platforms"><div>'+entries.map(([name,href]) =>
     '<a href="'+href+'"'+(name===active?' aria-current="location"':'')+'>'+name+'</a>').join('')+'</div></nav>';
 }
