@@ -178,7 +178,7 @@
       }
       const rows=calendar.events.filter(e=>e.title && Date.parse(e.date)+86400000>now)
         .map(e=>({title:e.title,date:e.date,time:true,phase:'Fight card',lines:[],url:D.safe(e.url,['www.cageside.nl'])}));
-      return {rows,stamp:(saved?'Saved calendar · ':'Calendar · ')+date(calendar.fetchedAt)};
+      return {rows,stamp:(saved || calendar.stale?'Saved calendar · ':'Calendar · ')+date(calendar.fetchedAt)};
     }
     const path=D.leagues[key][1];
     const query=view==='board'?'':'?dates='+view;

@@ -7,7 +7,7 @@ const {JSDOM} = require('jsdom');
 const D = require('../assets/js/sports-data.js');
 const directory = require('../assets/js/public-sections.js');
 const R = require('../assets/js/content-relevance.js');
-const {parse} = require('./boxing-calendar.cjs');
+const {parse,refresh} = require('./boxing-calendar.cjs');
 const read = file => fs.readFileSync(path.join(__dirname,'..',file),'utf8');
 const desks = directory.groups.find(g=>g.title==='Sports').entries.map(e=>e.slug);
 const day = '2026-01-03T05:00Z';
@@ -82,6 +82,35 @@ test('The boxing calendar unfolds names and rejects canceled events and untruste
   const event='BEGIN:VEVENT\r\nDTSTART;VALUE=DATE:20270101\r\nSUMMARY:A vs.\r\n  B\r\nURL:https://www.cageside.nl/event/boxing-a-b\r\nEND:VEVENT\r\n';
   const rows=parse(event+event.replace('SUMMARY','STATUS:CANCELLED\r\nSUMMARY')+event.replace('www.cageside.nl','example.com'));
   assert.deepEqual(rows,[{date:'2027-01-01',title:'A vs. B',url:'https://www.cageside.nl/event/boxing-a-b'}]);
+});
+test('Boxing publishes a dated backup on first failure, keeps later snapshots and resumes on recovery',async t=>{
+  const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'fynx-boxing-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const target=path.join(dir,'boxing.json');
+  const contents=()=>JSON.parse(fs.readFileSync(target,'utf8'));
+  const seed=JSON.parse(read('assets/world/boxing.json'));
+  const unavailable=async()=>({ok:false,status:503});
+  await refresh(target,target,unavailable);
+  assert.deepEqual(contents(),{...seed,stale:true});
+  const w=open('boxing',()=>contents());
+  try {
+    await wait();
+    assert.match(w.document.querySelector('.sport-credit').textContent,/Saved calendar|No events listed/);
+  } finally {w.close();}
+  const previous={...seed,fetchedAt:new Date(Date.now()-86400000).toISOString(),events:seed.events.slice(-1)};
+  fs.writeFileSync(target,JSON.stringify(previous));
+  await refresh(target,target,async()=>({ok:true,text:async()=>'<html>Unavailable</html>'}));
+  assert.deepEqual(contents(),{...previous,stale:true});
+  await refresh(target,target,async()=>({ok:true,text:async()=>
+    'BEGIN:VEVENT\nSUMMARY:A vs. B\nDTSTART;VALUE=DATE:20270101\nURL:https://www.cageside.nl/event/boxing-a-b\nEND:VEVENT'}));
+  const fresh=contents();
+  assert.equal(fresh.stale,undefined);
+  assert.equal(fresh.events[0].title,'A vs. B');
+  assert.ok(Date.parse(fresh.fetchedAt)>Date.parse(previous.fetchedAt));
+  let calls=0;
+  await refresh(target,target,async()=>{calls++;return unavailable();});
+  assert.equal(calls,0);
+  assert.deepEqual(contents(),fresh);
 });
 test('Search retains older matching clips and news during an audio outage and ignores a late prior search',async()=>{
   let release;
