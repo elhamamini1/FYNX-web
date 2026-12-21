@@ -127,3 +127,27 @@ for (const [width, timezoneId] of [[1365,'Pacific/Kiritimati'],[390,'Pacific/Auc
   } finally {await ctx.close();}
  });
 }
+
+test('STR exports the selected ranking with partial history or quote provenance', async () => {
+ const {ctx,page,errors,calls}=await boot(390,false,8);
+ try {
+  const section=page.locator('.fx-str-page');
+  const link=section.getByRole('link',{name:'Download selected ranking (CSV)'});
+  await link.waitFor();
+  const before=[...calls];
+  const rows=async()=>decodeURIComponent((await link.getAttribute('href')).split(',')[1]).trim().split('\r\n').slice(1).map(line=>line.split(','));
+  const month=await rows();
+  assert.equal(month.length,8);
+  assert.equal(new Set(month.map(row=>row[0])).size,8);
+  assert.deepEqual(month.map(row=>row[1]),['1','2','3','4','5','6','7','8']);
+  assert.ok(month.every((row,i)=>i===0||Number(month[i-1][2])>=Number(row[2])));
+  assert.ok(month.every(row=>row.slice(3).join(',')==='1M,partial,2026-11-30,2026-12-07,'));
+  assert.equal(await link.getAttribute('download'),'fynx-currency-strength-1m.csv');
+  await page.getByRole('button',{name:'TD',exact:true}).tap();
+  await page.clock.runFor(100);
+  assert.equal(await link.getAttribute('download'),'fynx-currency-strength-td.csv');
+  assert.ok((await rows()).every(row=>row.slice(3).join(',')==='TD,day_change,,,'+asOf));
+  assert.deepEqual(calls,before);
+  assert.deepEqual(errors,[]);
+ }finally{await ctx.close();}
+});

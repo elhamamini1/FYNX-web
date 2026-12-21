@@ -185,6 +185,20 @@
   }
   function compute(w) { return w === 'td' ? today() : series(w); }
 
+  // Export only the selected, already-rendered ranking; a partial window is not a full one.
+  function rankingCsv(data, windowKey) {
+    const label = WINDOWS.find(([key]) => key === windowKey)?.[1];
+    if (!label || !data?.now || !CCY.every(([c]) => Number.isFinite(data.now[c]))) return null;
+    const daily = windowKey !== 'td';
+    const coverage = daily ? (data.partial ? 'partial' : 'full') : 'day_change';
+    const header = 'currency,rank,strength_vs_basket_pct,window,coverage,first_close,last_close,oldest_source_quote_utc';
+    return [header, ...rank(data.now).map((c, i) => [
+      c, i + 1, data.now[c], label, coverage, daily ? data.from : '',
+      daily ? data.to : '', daily ? '' : data.asOf || ''
+    ].join(','))].join('\r\n') + '\r\n';
+  }
+
+
   /* --- panel ------------------------------------------------------------------------------------- */
   let ro = null;
   function renderPanel() {
@@ -230,6 +244,14 @@
       tr.append(el('td', '', `${order.indexOf(c) + 1} of 8`)); table.append(tr);
     }
     page.append(table);
+    const csv = rankingCsv(data, win);
+    if (csv !== null) {
+      const download = el('a', 'fx-ql-btn', 'Download selected ranking (CSV)');
+      download.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+      download.download = 'fynx-currency-strength-' + WINDOWS.find(([key]) => key === win)[1].toLowerCase() + '.csv';
+      download.style.cssText = 'display:inline-flex;align-items:center;min-height:44px;max-width:100%;white-space:normal';
+      page.append(download);
+    }
     page.append(el('p', 'fx-str-note', 'How it is calculated: each currency is valued in US dollars from the seven USD majors. Its strength is its return over the window minus the average return of all eight currencies, so the eight values always add up to zero. Above zero means the currency outperformed the basket. TD uses the live day change; other windows use daily closes from the markets snapshot (Yahoo Finance, may be delayed). Strength describes what already happened; it is not a forecast or a trade signal.'));
   }
 
