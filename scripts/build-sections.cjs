@@ -11,7 +11,8 @@ const guides={
   'Health':'Research, policy and public health reporting. Check study design, population and limitations with the original source.',
   'Lifestyle & Culture':'Discover new releases, reviews and the people shaping culture around the world.',
   'Top stories':'Track the latest developments and compare coverage across publishers.',
-  'Editions & more':'Read a selection of reporting with dated sources and links to the full coverage.'
+  'Editions & more':'Read a selection of reporting with dated sources and links to the full coverage.',
+  'Local News':'Reporting from your city and its metro area, with National Weather Service forecasts and alerts.'
 };
 const services=[
   ['weather','Weather','Explore a city on the globe, compare forecasts and check local conditions.'],
@@ -37,6 +38,22 @@ function sectionContent(root,slug){
     meta.scripts.map(s=>'<script defer src="/assets/js/'+s+'.js'+v+'"></script>').join('\n')+'\n'+
     (meta.faq?'<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@type':'FAQPage',mainEntity:meta.faq.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))})+'</script>\n':'');
   return {...meta,head,html:fs.readFileSync(file,'utf8')};
+}
+const LOCAL_VERSION='20261220-local-news-1';
+function localContent(root,slug){
+  if(!slug.startsWith('local-'))return null;
+  const {CITIES}=require(path.join(root,'assets/js/local-news.js'));
+  const head='<link rel="stylesheet" href="/assets/css/local-news.css?v='+LOCAL_VERSION+'">\n<script defer src="/assets/js/local-news.js?v='+LOCAL_VERSION+'"></script>\n';
+  if(slug==='local-news'){
+    const cards=CITIES.map(c=>'<li><a href="/news/local-'+c.id+'"><strong>'+esc(c.name)+'</strong><span>'+esc(c.state)+' · local news, weather and alerts</span></a></li>').join('');
+    return {title:'Local News: San Francisco, Philadelphia, Chicago, Houston, Los Angeles, New York and more',
+      description:'Local news, National Weather Service forecasts and alerts for '+CITIES.map(c=>c.name).join(', ')+'. Save your cities and set a default.',
+      head,html:'<section class="ln-hub" data-local-hub aria-labelledby="lnHubTitle"><h2 id="lnHubTitle">Choose a city</h2><ul class="ln-cities">'+cards+'</ul><p class="ln-note">Stories appear here when the headline names the city or a place in its metro area, or when a local newsroom reports on its state. Weather and alerts come from the National Weather Service. More cities are being added.</p></section>'};
+  }
+  const c=CITIES.find(x=>'local-'+x.id===slug); if(!c)return null;
+  return {title:c.name+' Local News, Weather & Alerts',
+    description:c.name+', '+c.state+' local news: politics, business, public safety, transportation, schools, housing, sports and events, with National Weather Service forecasts and alerts.',
+    head,html:'<div class="ln-app" data-local-news="'+c.id+'"><noscript><p>Weather and city tools need JavaScript. Local stories are listed below.</p></noscript></div>'};
 }
 function build(root) {
   // Lightweight public resources retain their original links, controls and themes.
@@ -78,7 +95,7 @@ function build(root) {
   for(const group of groups)for(const e of group.entries.filter(row=>row.build)){
     const {slug,label}=e;
     const title=esc(label), siblings=group.entries.filter(row=>row!==e);
-    const extra=sectionContent(root,slug);
+    const extra=sectionContent(root,slug)||localContent(root,slug);
     const description=extra?.description||label+' news and analysis from FYNX Finance World. '+guides[group.title];
     const feature=['sports','soccer'].includes(slug)?'scores':group.title==='Real Estate'?'property':
       /-edition$/.test(slug)?'edition':slug==='earth-documentaries'?'films':'';

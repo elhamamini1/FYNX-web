@@ -1,0 +1,176 @@
+{
+ "version": 1,
+ "localTopics": "weather|forecast|storm|snow(?:fall)?|rain(?:fall)?|heat wave|freeze warning|wildfire|smoke|air quality|traffic|road closures?|power outages?|school district|school board|city council|county board|mayor",
+ "cities": [
+  {
+   "id": "san-francisco",
+   "name": "San Francisco",
+   "state": "CA",
+   "strong": "san francisco|bay area|oakland|berkeley|san jose|silicon valley|palo alto|marin county|alameda county|daly city|south san francisco|sausalito|BART|SFO airport|Muni (?:bus|metro|riders|service)|Golden Gate|Tenderloin|SoMa",
+   "regional": "california|calif\\.|newsom|sacramento|49ers|warriors|giants|sharks|valkyries|east bay|south bay|peninsula|contra costa|san mateo|santa clara|fremont|hayward|walnut creek|santa rosa|napa|sonoma|richmond,? calif",
+   "veto": "bart de wever",
+   "publishers": [
+    "sfchronicle.com",
+    "sfgate.com",
+    "sfstandard.com",
+    "sfexaminer.com",
+    "kqed.org",
+    "abc7news.com",
+    "nbcbayarea.com",
+    "kron4.com",
+    "ktvu.com",
+    "missionlocal.org",
+    "sfist.com",
+    "mercurynews.com"
+   ]
+  },
+  {
+   "id": "philadelphia",
+   "name": "Philadelphia",
+   "state": "PA",
+   "strong": "philadelphia|philly|SEPTA|delaware county|montgomery county,? pa|bucks county|chester county|camden,? n\\.?j|south jersey",
+   "regional": "pennsylvania|harrisburg|shapiro|sixers|76ers|phillies|flyers|eagles|villanova|temple university|delco|norristown|cherry hill|wilmington|new jersey|parker",
+   "veto": "philadelphia experiment|cream cheese",
+   "publishers": [
+    "inquirer.com",
+    "phillyvoice.com",
+    "6abc.com",
+    "nbcphiladelphia.com",
+    "whyy.org",
+    "billypenn.com",
+    "phillymag.com",
+    "philadelphiaweekly.com"
+   ]
+  },
+  {
+   "id": "chicago",
+   "name": "Chicago",
+   "state": "IL",
+   "strong": "chicago|cook county|evanston|naperville|aurora,? ill|joliet|CTA (?:bus|train|riders|service)|O.Hare|Midway airport|Lake Michigan",
+   "regional": "illinois|springfield,? ill|pritzker|bears|bulls|cubs|white sox|blackhawks|chicago sky|elgin|aurora|kankakee|schaumburg|oak park|cicero|skokie|waukegan|northwest indiana|CPS|brandon johnson",
+   "veto": "chicago (?:fire|med|p\\.?d\\.?) (?:season|episode|star|cast)",
+   "publishers": [
+    "chicagotribune.com",
+    "suntimes.com",
+    "wttw.com",
+    "abc7chicago.com",
+    "nbcchicago.com",
+    "blockclubchicago.org",
+    "wgntv.com",
+    "chicagobusiness.com",
+    "wbez.org"
+   ]
+  },
+  {
+   "id": "fresno",
+   "name": "Fresno",
+   "state": "CA",
+   "strong": "fresno|clovis|madera|visalia|tulare|central valley|san joaquin valley|kings county|sanger|selma,? calif",
+   "regional": "california|calif\\.|sacramento|newsom|merced|hanford|porterville|kerman|reedley|sierra|yosemite|kings river|bulldogs",
+   "veto": "",
+   "publishers": [
+    "fresnobee.com",
+    "abc30.com",
+    "kmph.com",
+    "yourcentralvalley.com",
+    "gvwire.com",
+    "kvpr.org",
+    "fresnoland.org"
+   ]
+  },
+  {
+   "id": "houston",
+   "name": "Houston",
+   "state": "TX",
+   "strong": "houston|harris county|fort bend|sugar land|pasadena,? texas|the woodlands|katy,? (?:texas|tx)|katy ISD|galveston|pearland|HISD|METRO (?:bus|rail)|Hobby airport|Bush (?:airport|intercontinental)",
+   "regional": "texas|austin|abbott|texans|astros|rockets|dynamo|cougars|baytown|conroe|humble|kingwood|league city|friendswood|whitmire",
+   "veto": "whitney houston|houston,? we have a problem",
+   "publishers": [
+    "houstonchronicle.com",
+    "chron.com",
+    "houstonpublicmedia.org",
+    "abc13.com",
+    "click2houston.com",
+    "khou.com",
+    "fox26houston.com",
+    "houstonlanding.org"
+   ]
+  },
+  {
+   "id": "los-angeles",
+   "name": "Los Angeles",
+   "state": "CA",
+   "strong": "los angeles|L\\.A\\.|LAPD|LAUSD|LAX|hollywood hills|west hollywood|north hollywood|hollywood (?:boulevard|blvd)|long beach|santa monica|pasadena|burbank|inglewood|san fernando valley|orange county|anaheim|malibu|compton",
+   "regional": "california|calif\\.|newsom|sacramento|lakers|dodgers|rams|chargers|clippers|kings|galaxy|LAFC|angels|ducks|sparks|USC|UCLA|ventura|riverside|san bernardino|inland empire|torrance|el monte|whittier|altadena|eaton fire|palisades|bass",
+   "veto": "",
+   "publishers": [
+    "latimes.com",
+    "laist.com",
+    "abc7.com",
+    "nbclosangeles.com",
+    "ktla.com",
+    "dailynews.com",
+    "kcrw.com",
+    "dailybreeze.com",
+    "pasadenastarnews.com"
+   ]
+  },
+  {
+   "id": "new-york",
+   "name": "New York",
+   "state": "NY",
+   "strong": "new york city|NYC|manhattan|brooklyn|queens|the bronx|bronx|staten island|NYPD|MTA|subway (?:station|line|train|riders?|car)s?|harlem|long island|westchester|jersey city|hoboken|new york(?! times| post| magazine| stock exchange| fed)",
+   "regional": "new york state|albany|hochul|new jersey|knicks|nets|yankees|mets|rangers|islanders|giants|jets|ny liberty|mamdani|yonkers|newark|nassau|suffolk",
+   "veto": "new york times|new york post|new york magazine",
+   "publishers": [
+    "nydailynews.com",
+    "ny1.com",
+    "gothamist.com",
+    "thecity.nyc",
+    "abc7ny.com",
+    "nbcnewyork.com",
+    "silive.com",
+    "amny.com",
+    "pix11.com",
+    "brooklynpaper.com",
+    "qns.com"
+   ]
+  },
+  {
+   "id": "raleigh",
+   "name": "Raleigh",
+   "state": "NC",
+   "strong": "raleigh|durham,? (?:n\\.?c|north carolina)|durham (?:county|police|city council|public schools)|chapel hill|cary,? (?:n\\.?c|north carolina)|town of cary|wake county|research triangle|RDU|apex,? n\\.?c",
+   "regional": "north carolina|n\\.c\\.|hurricanes|canes|wolfpack|n\\.?c\\.? state|duke|tar heels|UNC|durham|wake forest|fayetteville|greensboro|stein",
+   "veto": "sir walter raleigh|raleigh (?:bike|bicycle)s?|durham university",
+   "publishers": [
+    "newsobserver.com",
+    "wral.com",
+    "abc11.com",
+    "wunc.org",
+    "cbs17.com",
+    "indyweek.com",
+    "heraldsun.com",
+    "triangle.news"
+   ]
+  },
+  {
+   "id": "boise",
+   "name": "Boise",
+   "state": "ID",
+   "strong": "boise|treasure valley|meridian,? idaho|nampa|caldwell,? idaho|eagle,? idaho|ada county|canyon county|garden city,? idaho|boise state",
+   "regional": "idaho|gov\\.? (?:brad )?little|broncos|steelheads|twin falls|pocatello|idaho falls|coeur d.alene|mountain home|kuna",
+   "veto": "",
+   "publishers": [
+    "idahostatesman.com",
+    "boisedev.com",
+    "ktvb.com",
+    "kivitv.com",
+    "idahopress.com",
+    "boisestatepublicradio.org",
+    "idahocapitalsun.com",
+    "kboi.com"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+name: Local News
+on:
+  pull_request:
+    paths:
+      - 'assets/js/local-news.js'
+      - 'assets/css/local-news.css'
+      - 'assets/data/local-cities.json'
+      - 'assets/js/content-relevance.js'
+      - 'assets/js/public-sections.js'
+      - 'scripts/build-sections.cjs'
+      - 'scripts/build-content-relevance.cjs'
+      - 'scripts/collect-news.py'
+      - 'scripts/package-static.cjs'
+      - 'scripts/test-local-news.cjs'
+      - '.github/workflows/local-news.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  local:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: node --test scripts/test-local-news.cjs scripts/test-content-relevance.cjs
+      - run: npm run build:site && grep -q 'data-local-news="chicago"' news/local-chicago.html && npm run test:seo

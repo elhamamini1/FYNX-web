@@ -66,7 +66,7 @@
   }
   const familyByDesk = new Map();
   for (const [family, desks] of Object.entries(FAMILIES)) for (const desk of desks) familyByDesk.set(desk, family);
-  function familyOf(desk) { return familyByDesk.get(String(desk || '').toLowerCase()) || null; }
+  function familyOf(desk) { const key = String(desk || '').toLowerCase(); return familyByDesk.get(key) || (key.startsWith('local-') ? 'local' : null); }
   const textOf = item => typeof item === 'string' ? item : [item?.title, item?.description || item?.summary || ''].filter(Boolean).join(' — ');
 
   /** Decide whether a headline belongs on a section. Returns {accepted, reason, signals}. */
@@ -76,6 +76,16 @@
     const family = familyOf(key);
     const rules = DESKS[key];
     if (!text.trim()) return {accepted:false, reason:'empty', signals:[]};
+    // City desks (local-<city>) use the Local News place rules, which also consider the publisher.
+    if (key.startsWith('local-') && root.FynxLocal?.evaluate) {
+      const story = typeof item === 'string' ? {title:item} : item;
+      if (key === 'local-news') {
+        const hit = root.FynxLocal.CITIES.find(c => root.FynxLocal.evaluate(story, c.id).accepted);
+        return {accepted:!!hit, reason:hit ? 'local:' + hit.id : 'local:no-city', signals:[]};
+      }
+      const local = root.FynxLocal.evaluate(story, key.slice(6));
+      return {accepted:local.accepted, reason:'local:' + local.reason, signals:[]};
+    }
     if (!rules && !OFF_TOPIC[family]) return {accepted:true, reason:'no-rules', signals:[]};
     const strong = rules?.strong && rx(rules.strong).exec(text);
     const veto = rules?.veto && rx(rules.veto).exec(text);

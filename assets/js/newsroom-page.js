@@ -63,7 +63,7 @@
       const published = Date.parse(item.publishedAt || item.pubDate);
       if (!safeURL(url) || !title || !source || seen.has(url) || !Number.isFinite(published) || published > Date.now() + 300000 || Date.now() - published > (canonical?168:hours) * 60 * 60 * 1000 || (ed !== '*' && item.edition && item.edition !== ed)) return [];
       // Section pages show only stories whose subject belongs to the section (assets/js/content-relevance.js).
-      if (config.section && window.FynxRelevance && !window.FynxRelevance.accepts(title, config.category)) return [];
+      if (config.section && window.FynxRelevance && !window.FynxRelevance.accepts({title, url}, config.category)) return [];
       seen.add(url);
       return [{ ...item, url, title, source, publishedAt: canonical?item.publishedAt:new Date(published).toISOString() }];
     });
@@ -164,7 +164,7 @@
   }
   function render() {
     // Every path into a section page (saved index, live feed, widened window) passes this subject check.
-    if (config.section && window.FynxRelevance) rows = rows.filter(item => window.FynxRelevance.accepts(item.title, config.category));
+    if (config.section && window.FynxRelevance) rows = rows.filter(item => window.FynxRelevance.accepts({title:item.title, url:item.url}, config.category));
     if (!rows.length) {
       $('[data-newsroom-secondary]').hidden = true;
       $('[data-newsroom-latest-section]').hidden = true;
