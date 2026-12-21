@@ -174,6 +174,7 @@
     const doc = root.document;
     const item = photosFor(section).length && contextPhoto(first || {title:section,desk:section}, section);
     if (!item || !doc) return null;
+    // (contextPhoto returns null for desks and stories that must not carry a finance photograph.)
     const settings = options || {};
     const figure = doc.createElement('figure');
     figure.className = 'newsroom-context-image' + (settings.className ? ' ' + settings.className : '');
@@ -433,8 +434,18 @@
     technology:['technology','industries'], economics:['economics','finance'],
     finance:['finance','markets'], markets:['markets','finance'], fed:['fed','finance']
   };
+  // Finance and business photographs illustrate finance and business desks only. A sports, health, culture,
+  // science, property or personal-finance story without its own verified photo gets a typographic section tile.
+  const FINANCE_DESKS = new Set(['all','markets','finance','economics','industries','technology','artificial-intelligence','energy','automotive','business','businessweek','politics','world','united-states','breaking','live-coverage','opinion','analysis','macro','stocks','forex','commodities','crypto','fed']);
+  function mayUseFinancePhoto(item, section) {
+    const desk = [section, item?.desk, item?.category].find(k => typeof k === 'string' && k && k !== 'all') || '';
+    const R = root.FynxRelevance;
+    if (R) return R.mayUseFinancePhoto(item, desk || 'all');
+    return !desk || FINANCE_DESKS.has(desk);
+  }
   function contextPhoto(item, section, used, board) {
     const title=item?.title||'', id=item?.url||item?.link||item?.articleId||title;
+    if (!mayUseFinancePhoto(item, section)) return null;
     if (!used && assigned.has(id)) return assigned.get(id);
     const topic=TOPIC_SECTION[topicOf(title).label];
     const desk=[section,item?.desk,item?.category].find(k=>photosFor(k).length);
@@ -471,7 +482,15 @@
     return photo;
   }
   function contextTile(doc, item, section) {
-    const tile = doc.createElement('span'), photo = contextPhoto(item, section);
+    const photo = contextPhoto(item, section);
+    if (!photo) {
+      const desk = [section, item?.desk, item?.category].find(k => typeof k === 'string' && k && k !== 'all') || '';
+      const tile = root.FynxRelevance?.sectionTile?.(doc, desk, item);
+      if (tile) return tile;
+      const plain = doc.createElement('span'); plain.className = 'fx-cardimg-tile'; plain.setAttribute('aria-hidden', 'true');
+      return plain;
+    }
+    const tile = doc.createElement('span');
     tile.className = 'fx-cardimg-tile';
     tile.dataset.contextPhoto = localPhoto(photo);
     tile.title = 'Illustrative photo · ' + photo.subject + ' · ' + photo.credit + ' · ' + photo.license;
