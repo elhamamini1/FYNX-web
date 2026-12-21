@@ -150,3 +150,39 @@ function breadthRegression() {
 }
 
 test('Terminal Monitor breadth filters direction without changing the board or heat scale', breadthRegression);
+
+test('Terminal correlation ranks board peers against the benchmark, with pair dates', () => {
+  const source = fs.readFileSync(path.join(__dirname, '../assets/js/terminal/monitor.js'), 'utf8');
+  const start = source.indexOf('    function benchmarkRelationships()'), end = source.indexOf('    function correlation()', start);
+  assert.ok(start >= 0 && end > start);
+  const render = new Function('el','shortOf','bench','available','A','rows','n','finite','muted','action','state','pick','fmt','group',
+    source.slice(start,end)+'; return benchmarkRelationships();');
+  const el = (tag,cls,textContent='') => ({tag,cls,textContent,children:[],attrs:{},isConnected:true,
+    append(...kids){this.children.push(...kids);},setAttribute(k,v){this.attrs[k]=v;},addEventListener(k,cb){this[k]=cb;}});
+  const state={}, selected=[];
+  const draw = available => render(el,x=>x,'BASE',available,A,id=>history[id] || [],5,Number.isFinite,
+    x=>el('p','',x),(label,click,aria)=>Object.assign(el('button','',label),{click,aria}),state,id=>selected.push(id),
+    x=>x.toFixed(2),(cls,kid)=>{const e=el('div',cls);e.append(kid);return e;});
+  const d = ['2026-12-01','2026-12-02','2026-12-03','2026-12-04','2026-12-07','2026-12-08','2026-12-09'];
+  const values = (moves, offset=0) => { let price = 100; return [100,...moves.map(m => price *= 1+m)].map((p,i)=>[d[i+offset],p]); };
+  const history = {
+    BASE:values([.02,-.01,.04,-.02,.03,-.015]),
+    NEG:values([-.01,.04,-.02,.03,-.015].map(x=>-x),1),
+    WEAK:values([.01,.02,.03,-.015,.021,-.025]),
+    FLAT:values([0,0,0,0,0,0]), SHORT:values([.01])
+  };
+  const panel=draw(['BASE','WEAK','NEG','SHORT','FLAT']);
+  assert.equal(panel.open,false);
+  assert.match(panel.children[0].textContent,/BASE/);
+  const table=panel.children.at(-1).children[0], pairs=table.children.slice(1);
+  assert.equal(table.children[0].children[2].textContent,'Shared date range');
+  assert.deepEqual(pairs.map(x=>x.children[0].children[0].textContent),['NEG','WEAK']);
+  assert.equal(pairs[0].children[1].textContent,'-1.00');
+  assert.equal(pairs[0].children[2].textContent,'2026-12-02 to 2026-12-09');
+  assert.equal(pairs[0].children[0].children[0].aria,'Compare NEG with BASE');
+  pairs[0].children[0].children[0].click();
+  assert.deepEqual(selected,['NEG']);
+  assert.equal(draw(['BASE','WEAK']).open,true);
+  panel.open=false; panel.toggle(); assert.equal(state.benchmarkListOpen,false);
+  assert.match(draw(['BASE','FLAT','SHORT']).children[1].textContent,/No other board markets/);
+});
