@@ -39,10 +39,6 @@ function sectionContent(root,slug){
     (meta.faq?'<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@type':'FAQPage',mainEntity:meta.faq.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))})+'</script>\n':'');
   return {...meta,head,html:fs.readFileSync(file,'utf8')};
 }
-// Real Estate pages: property calculators (formulas and UI) and FRED housing indicators.
-const PROPERTY_VERSION='20261221-property-tools-1';
-const PROPERTY_HEAD='<link rel="stylesheet" href="/assets/css/property-tools.css?v='+PROPERTY_VERSION+'">\n'+
-  '<script defer src="/assets/js/property-calc.js?v='+PROPERTY_VERSION+'"></script>\n<script defer src="/assets/js/property-tools.js?v='+PROPERTY_VERSION+'"></script>\n';
 const LOCAL_VERSION='20261221-local-news-1';
 function localContent(root,slug){
   if(!slug.startsWith('local-'))return null;
@@ -59,6 +55,10 @@ function localContent(root,slug){
     description:c.name+', '+c.state+' local news: politics, business, public safety, transportation, schools, housing, sports and events, with National Weather Service forecasts and alerts.',
     head,html:'<div class="ln-app" data-local-news="'+c.id+'"><noscript><p>Weather and city tools need JavaScript. Local stories are listed below.</p></noscript></div>'};
 }
+// Real Estate pages: property calculators (formulas and UI) and FRED housing indicators.
+const PROPERTY_VERSION='20261221-property-tools-2';
+const PROPERTY_HEAD='<link rel="stylesheet" href="/assets/css/property-tools.css?v='+PROPERTY_VERSION+'">\n'+
+  '<script defer src="/assets/js/property-calc.js?v='+PROPERTY_VERSION+'"></script>\n<script defer src="/assets/js/property-tools.js?v='+PROPERTY_VERSION+'"></script>\n';
 function build(root) {
   // Lightweight public resources retain their original links, controls and themes.
   // Use a single compact masthead for pages without the full newsroom shell.
