@@ -29,7 +29,7 @@
     box.setAttribute('aria-label','Membership access');
     if(headlineOnly&&!issue&&!verify){
       box.append(node('strong','News alert','member-label'),
-        node('p','Only the headline is available so far. This page checks for updates while it’s open.','member-lead'),
+        node('p',headlineOnly==='prices'?'Only the headline and a dated market comparison are available. This page checks for updates while it’s open.':'Only the headline is available so far. This page checks for updates while it’s open.','member-lead'),
         link('More news on FYNX','/news','member-next'));
       host.replaceChildren(box);
       return;
@@ -212,7 +212,8 @@
     host.replaceChildren(node('p','Checking membership…','member-loading'));
     if(s?.checking)return;
     if(!s?.signedIn||!s.uid||!s.verified||s.verificationRequired||!s.access?.reading){
-      wall(host,s,false,false,article?.coverageLevel==='headline-only'&&!article.report?.additional?.length&&!article.report?.comparisons?.length);
+      const limited=article?.coverageLevel==='headline-only'&&!article.report?.additional?.length;
+      wall(host,s,false,false,limited&&(article.report?.comparisons?.length?'prices':true));
       return;
     }
     (async()=>{

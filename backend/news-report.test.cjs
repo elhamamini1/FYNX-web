@@ -107,3 +107,15 @@ test('a stalled second publisher cannot discard useful reporting from another so
   const output=await report(a,{now,pool:peers,until:Date.now()+700,expand:row=>row.link===other.link?new Promise(()=>{}):null});
   assert.equal(output.report.additional.length,1);assert.equal(output.report.additional[0].source,row.source);
 });
+test('syndicated coverage can add a credited fact without sending the reader back to the same headline',async()=>{
+ const article=fixture(),row={...item,link:url,source:'Second edition',description:desc};
+ const output=await report(article,{now,pool:[row],expand:async()=>null,getChart:async()=>null});
+ assert.equal(output.report.additional[0].text,desc);assert.equal(output.report.additional[0].source,row.source);
+ assert.equal(output.related.length,0);
+});
+test('only specific company and exchange names add benchmarks',()=>{
+ assert.deepEqual(benchmarksFor('Apple farmers report higher prices in Washington'),[]);
+ assert.equal(benchmarksFor('Nvidia reveals new chip designs')[0][1],'NVDA');
+ assert.equal(benchmarksFor('Tokyo stocks open higher')[0][1],'^N225');
+ assert.deepEqual(benchmarksFor('Tokyo opens a new train station'),[]);
+});

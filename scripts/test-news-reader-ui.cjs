@@ -441,3 +441,23 @@ test('a completed alert never sends the reader off-site or launches a duplicate 
  assert.match(h.q('[data-reader-summary]').textContent,/only the headline/);
  assert.equal(h.q('.reader-more'),null);
 });
+test('a missing photo can show a dated FYNX calculation without an image request, inconsistent observations cannot',async t=>{
+ const observations=[29,30,31].map((day,i)=>({date:'2026-10-'+day,close:100+i})).concat({date:'2026-11-02',close:104});
+ const quote={symbol:'^GSPC',name:'S&P 500',source:'Yahoo Finance (delayed)',asOf:iso(-1000),text:'The index rose during the last three sessions.',from:observations[0].date,to:observations[3].date,base:100,previous:102,price:104,observations};
+ const sample=q=>article({imageUrl:null,report:{version:1,comparisons:[q],additional:[]}});
+ const h=harness(t,{load:async()=>sample(quote)});await tick();
+ const graphic=h.q('[data-reader-image] svg');
+ assert.match(graphic.getAttribute('aria-label'),/S&P 500.*Oct 29 100.00.*Nov 2 104.00/);
+ assert.equal(graphic.querySelectorAll('circle').length,4);assert.equal(h.q('[data-reader-image] img'),null);
+ const invalid=harness(t,{load:async()=>sample({...quote,price:9999})});await tick();
+ assert.equal(invalid.q('[data-reader-image] svg'),null);
+});
+test('feed metadata stays a loading headline until the first report is ready',async t=>{
+ const cached=article({coverageLevel:'headline-only',summary:article().title,keyPoints:[],numbers:[]});
+ let finish;const h=harness(t,{cached,load:()=>new Promise(resolve=>{finish=resolve;})});await tick();
+ assert.equal(h.q('[data-reader-title]').textContent,cached.title);
+ assert.equal(h.q('[data-reader-loaded]').hidden,true);
+ assert.doesNotMatch(h.q('[data-reader-summary]').textContent,/only the headline/);
+ finish(article());await tick();assert.equal(h.q('[data-reader-loaded]').hidden,false);
+ assert.match(h.q('[data-reader-summary]').textContent,/quarterly revenue/);
+});

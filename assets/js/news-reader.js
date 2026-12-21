@@ -195,11 +195,52 @@
     img.addEventListener('error',()=>{figure.remove();scheduleImageExpiry();},{once:true});
     img.src=image.url;figure.append(img,caption);return figure;
   }
+  // Use the same validated observations as the brief. This makes the
+  // comparison readable without waiting for another image or chart service.
+  function marketFigure(article) {
+    const quote=reportDetails(article).comparisons[0],rows=quote?.observations;
+    if(!Array.isArray(rows)||rows.length!==4||rows[0]?.date!==quote.from||rows[3]?.date!==quote.to||
+      rows[0]?.close!==quote.base||rows[2]?.close!==quote.previous||rows[3]?.close!==quote.price||
+      rows.some((r,i)=>!Number.isFinite(r?.close)||r.close<=0||!/^\d{4}-\d\d-\d\d$/.test(r.date)||
+        !Number.isFinite(Date.parse(r.date))||i>0&&r.date<=rows[i-1].date))return null;
+    const values=rows.map(r=>r.close),low=Math.min(...values),high=Math.max(...values);
+    const unit=quote.symbol.startsWith('^')?'':'$';
+    const labels=rows.map(r=>({date:new Date(r.date).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}),
+      value:unit+r.close.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}));
+    const svg=(tag,attrs,value)=>{
+      const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+      for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+      if(value!==undefined)el.textContent=value;
+      return el;
+    };
+    const figure=node('figure'),name=text(quote.name,120);
+    figure.dataset.readerImageExpiry=String(Math.min(contentExpiry(article),Date.parse(quote.asOf)+(/-USD$/.test(quote.symbol)?1:96)*HOUR));
+    const plot=svg('svg',{viewBox:'0 0 600 234',width:'100%',role:'img',fill:'currentColor',
+      'aria-label':name+' · '+labels.map(x=>x.date+' '+x.value).join(', ')});
+    plot.append(svg('text',{x:6,y:25,'font-weight':700,'font-size':22},name),
+      svg('text',{x:594,y:25,'text-anchor':'end','font-size':18},'3 sessions'));
+    const positions=values.map((v,i)=>[66+i*156,high===low?132:180-94*(v-low)/(high-low)]);
+    for(const y of [86,133,180])plot.append(svg('line',{x1:6,x2:594,y1:y,y2:y,stroke:'currentColor',opacity:.12}));
+    plot.append(svg('polyline',{points:positions.map(p=>p.join(',')).join(' '),fill:'none',stroke:'currentColor','stroke-width':3}));
+    positions.forEach(([x,y],i)=>{
+      plot.append(svg('circle',{cx:x,cy:y,r:5}),
+        svg('text',{x,y:y-16,'text-anchor':'middle','font-size':21,'font-weight':600},labels[i].value),
+        svg('text',{x,y:222,'text-anchor':'middle','font-size':19},labels[i].date));
+    });
+    figure.append(plot,node('figcaption','FYNX · '+quote.source+' · '+time(quote.asOf)));
+    return figure;
+  }
   function photograph(article) {
     const host=$('[data-reader-image]');host.replaceChildren();
-    const figure=imageFigure(article);if(figure)host.append(figure);
-    // Missing permission or failed imagery keeps a clean, readable text layout.
-    // Do not ask the newsroom preview helper to retrieve an unlicensed OG image.
+    const fallback=()=>{
+      if(current!==article||!retained(article))return;
+      const chart=marketFigure(article);
+      if(chart){host.append(chart);scheduleImageExpiry();}
+    };
+    const figure=imageFigure(article);
+    if(!figure){fallback();return;}
+    figure.querySelector('img')?.addEventListener('error',fallback,{once:true});
+    host.append(figure);
   }
   function clearExpiredImages() {
     root.querySelectorAll('[data-reader-image-expiry]').forEach(figure=>{
@@ -491,7 +532,18 @@
   async function start() {
     syncBackLinks();
     if(!sourceURL&&!/^[a-f0-9]{64}$/.test(options.id)){fail('Open a story from the FYNX newsroom to see its source-backed brief. This address does not identify a verified story.');$('[data-reader-refresh]').disabled=true;return;}
-    try {const saved=resolveShared||desk?null:await window.FYNXNewsReaderData?.getCachedArticle(options);if(saved&&retained(saved))render(validate(saved),true);}catch{}
+    try {
+      const saved=resolveShared||desk?null:await window.FYNXNewsReaderData?.getCachedArticle(options);
+      if(saved&&retained(validate(saved))){
+        // Feed metadata can paint the correct headline immediately. Do not
+        // open a provisional alert, paywall or comparison request while the
+        // server is still preparing the first actual report.
+        if(saved.coverageLevel==='headline-only'&&!saved.report){
+          $('[data-reader-title]').textContent=text(saved.title,600);
+          $('[data-reader-deck]').textContent=text(saved.source,150)+' · Checking reports…';
+        }else render(saved,true);
+      }
+    }catch{}
     refresh();schedule();
   }
   $('[data-reader-refresh]').addEventListener('click',()=>{if(pendingUpdate&&retained(pendingUpdate)){render(pendingUpdate);$('[data-reader-refresh]').textContent='Check for updates ↻';}else {pendingUpdate=null;clearExpired();refresh(true);}});
