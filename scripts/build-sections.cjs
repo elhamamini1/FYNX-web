@@ -83,6 +83,7 @@ function build(root) {
   }
   const head=template.slice(0,template.indexOf('<script type="application/ld+json">'));
   function write(file,title,description,content,script,extraHead='') {
+    if(content.includes('<div data-world-feature="edition">'))extraHead+=EDITION_HEAD;
     const out=head.replace(/<script src="\/assets\/js\/newsroom-page\.js[^>]+><\/script>/,'')+
       '<title>'+esc(title)+' | FYNX Finance World</title>\n<meta name="description" content="'+esc(description)+'">\n'+extraHead+
       '<link rel="canonical" href="https://www.fynxfinanceworld.com/'+file+'">\n'+
@@ -128,7 +129,7 @@ function build(root) {
       '<script type="application/json" id="newsroom-config">'+JSON.stringify({id:slug,category:slug,title:label,section:true})+'</script>',
       '<script src="/assets/js/newsroom-page.js" defer></script>','</main>'
     ].join('\n');
-    write('news/'+slug,extra?.title||label,description,content,isSport?'sports':feature?'world-features':'',(extra?.head||'')+(feature==='property'?PROPERTY_HEAD:'')+(feature==='edition'?EDITION_HEAD:''));
+    write('news/'+slug,extra?.title||label,description,content,isSport?'sports':feature?'world-features':'',(extra?.head||'')+(feature==='property'?PROPERTY_HEAD:''));
   }
   for(const [file,title,description] of services){
     write(file,title,description,'<main class="newsroom-main" id="newsroom-main"><header class="newsroom-heading"><div><p class="newsroom-kicker">FYNX / Finance World</p><h1>'+title+'</h1><p class="newsroom-deck">'+description+'</p></div></header><div data-world-feature="'+file.split('/').pop()+'"></div><noscript>Enable JavaScript to use this interactive page.</noscript></main>',file==='weather'?'world-weather':'world-features');
