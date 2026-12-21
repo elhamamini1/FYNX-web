@@ -20,7 +20,7 @@ const queries = Object.freeze({
   politics: 'politics OR government OR election OR parliament OR fiscal policy',
   industries: 'industry OR manufacturing OR aviation OR automotive OR pharmaceuticals OR retail',
   energy: 'energy OR crude oil OR natural gas OR electricity OR renewables',
-  analysis: 'financial analysis OR economic analysis OR market outlook OR market explainer'
+  analysis: 'intitle:opinion OR intitle:analysis OR intitle:commentary OR intitle:why OR intitle:explainer'
 });
 // Google locale and regional query are separate: English reporting about Japan or
 // Latin America must not silently become the default US finance feed. Google
@@ -294,11 +294,23 @@ function matchesCategory(item, category) {
 // Aggregation also returns price tables, profiles and product catalogues
 // tagged with desk keywords. Apply the same checks to older saved results.
 function matchesNewsDesk(item,category,edition) {
-  const title=item.title||'';
+  // RSS aggregators append the outlet, e.g. " - ET Retail". Its name
+  // cannot establish the subject or location of the actual article.
+  const title=Reader.titleWithoutPublisher(item);
+  if(!title)return false;
   if (/\bmarket analysis,\s*forecast,\s*size,\s*trends (?:and|&) insights\b/i.test(title)) return false;
   if (category==='politics' && /\|.*\bbiography\s*$/i.test(title)) return false;
   if (category==='industries' && /\b(?:gold|silver|bullion)\b/i.test(title) && /\b(?:check retail rates?|retail prices? today)\b/i.test(title)) return false;
-  return matchesCategory(item,category) && matchesEdition(item,edition);
+  if (category==='industries' && /\b(retail (?:investors?|traders?|banking|credit|loans?)|CBDCs?|central bank digital currenc(?:y|ies))\b/i.test(title)
+      && !/\b(retailers?|stores?|merchants?|manufactur\w*|industr\w*|supply chains?)\b/i.test(title)) return false;
+  if (category==='energy' && /\b(power outages?|blackouts?)\b/i.test(title)
+      && /\b(speech(?:es)?|games?|concerts?|match(?:es)?|shows?|performances?|events?)\b/i.test(title)
+      && !/\b(grids?|utilities|service|customers?|homes?|households?|residents?|infrastructure|transmission|substations?|restor\w*|widespread|nationwide|electricity|energy)\b/i.test(title)) return false;
+  if (category==='analysis') {
+    if (/\b(stock price,? chart|stock market analysis \(|investor analysis \||how to )|\)\s*[-–—]\s*stock analysis$/i.test(title)) return false;
+    if (/^(?:encyclop(?:a?e|æ)dia )?(?:britannica|wikipedia)(?:\.com)?$/i.test(item.source||'')) return false;
+  }
+  return matchesCategory({title,editorialType:item.editorialType},category) && matchesEdition({title},edition);
 }
 function trimItems(items, now, hours) { return (items || []).filter(item => validDate(item.pubDate, now, hours)); }
 function setCache(key, value) {
@@ -392,7 +404,17 @@ async function load(category = 'all', edition = 'us', requestedWindow = 24) {
     if(!old)try{
       const saved=await FeedStore.read(key);
       if(saved){
-        old={...saved,items:saved.items.filter(item=>matchesNewsDesk(item,category,edition))};
+        // The durable history merges by URL. Syndication and aggregator
+        // redirects can reintroduce the same headline under multiple URLs.
+        const seen=new Set();
+        const items=saved.items.filter(item=>{
+          if(!matchesNewsDesk(item,category,edition))return false;
+          const headline=Reader.headlineKey(item);
+          if(!headline||seen.has(headline))return false;
+          seen.add(headline);
+          return true;
+        });
+        old={...saved,items};
         if(old.items.length || !saved.items.length)setCache(key,old);
         else old=null;
       }

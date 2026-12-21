@@ -251,3 +251,32 @@ test('topic checks exclude listings and misclassified snapshots, keeping relevan
     assert.deepEqual((await api.load(category)).items.map(x=>x.title),[good]);
   }
 }));
+
+test('outlet suffixes do not establish subject or edition and saved redirects cannot repeat a story',()=>isolated(async()=>{
+  const good=item('Manufacturing expands in London, UK - ET Retail',2,{source:'ET Retail'});
+  const items=[good,{...good,link:good.link+'-other'},
+    item('UK inflation cools as the Fed meets - ET Retail',1,{source:'ET Retail'}),
+    item('Manufacturing expands abroad - UK Daily',1,{source:'UK Daily'}),
+    item('UK retail investors return to the bond market'),
+    item('UK CBDC plans stall in retail banking')];
+  Store.read=async()=>({items,sources:[],fetchedAt:new Date(now).toISOString()});
+  global.fetch=async()=>{throw Error('offline');};
+  assert.deepEqual((await api.load('industries','uk')).items.map(i=>i.title),['Manufacturing expands in London, UK']);
+}));
+test('fresh aggregation matches the headline alone and searches for opinion by title',()=>isolated(async()=>{
+  const testRows=[
+    ['politics','Senate election heads to recount','Governor | Political beliefs, education, biography - Britannica','Britannica'],
+    ['industries','Retail stores plan new openings','Fed keeps rates unchanged - ET Retail','ET Retail'],
+    ['energy','Widespread power outage affects utilities','Power outage interrupts a speech','Daily'],
+    ['analysis','Why stocks fell','New Company (NASDAQ:TEST) - Stock Analysis','Quote service'],
+    ['analysis','Opinion: Why government debt matters','A local school reopens - Financial Analysis','Financial Analysis']
+  ];
+  for(const [category,good,bad,source] of testRows){
+    api.cache.clear();
+    global.fetch=async url=>({ok:true,text:async()=>url.includes('news.google')?
+      xml([item(good),item(bad)]).replaceAll('</item>','<source>'+source+'</source></item>'):xml([])});
+    assert.deepEqual((await api.load(category,'us')).items.map(x=>x.title),[good]);
+  }
+  const q=new URL(api.newsSources('analysis','uk')[0].url).searchParams.get('q');
+  assert.match(q,/intitle:opinion/);assert.match(q,/Britain/);assert.match(q,/when:1d/);
+}));
