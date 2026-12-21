@@ -46,3 +46,4 @@ a.fr-row:hover,button.fr-row:hover,.fr-row:focus-visible{background:rgba(127,127
 .fr-rail .fr-row small{font-size:10px}
 .fr-rail .fr-when{flex-basis:76px;font-size:11px}
 .fr-rail .fr-when small{font-family:Inter,Arial,sans-serif;font-weight:500}
+.fr-tag{display:inline-block;margin-right:6px;padding:0 5px;border:1px solid currentColor;font:700 9px/1.6 Inter,Arial,sans-serif;font-style:normal;letter-spacing:.06em;text-transform:uppercase;vertical-align:1px}
