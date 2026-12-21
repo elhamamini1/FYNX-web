@@ -109,7 +109,7 @@
     const published = node('time', '', date(item.publishedAt)); published.dateTime = item.publishedAt;
     meta.append(published);
     if (item.status === 'cached' || item.stale === true) meta.append(node('span', 'newsroom-saved-label', 'Saved coverage'));
-    const photo = imageFor(item,kind==='lead') || (kind==='lead' ? contextFigure(item) : null)
+    const photo = imageFor(item,kind==='lead') || window.FynxSports?.photo(item,kind) || (kind==='lead' ? contextFigure(item) : null)
       || window.FYNXNewsroomMedia?.canonicalFigure?.(item,{className:'newsroom-story-image',loading:kind==='lead'?'eager':'lazy',section:config.category});
     if (photo) article.append(photo);
     article.append(source, title, meta);
