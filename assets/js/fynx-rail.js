@@ -89,7 +89,11 @@
   }
   function week() {
     if (!cal) return panel('This week at a glance', waiting('Loading the economic calendar…'));
-    const now = new Date(), start = new Date(now); start.setHours(0, 0, 0, 0); start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+    // On a weekend the useful week is the one ahead, not the one that just ended.
+    const now = new Date(), start = new Date(now); start.setHours(0, 0, 0, 0);
+    const weekend = start.getDay() === 6 || start.getDay() === 0;
+    if (weekend) start.setDate(start.getDate() + (start.getDay() === 6 ? 2 : 1));
+    else start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
     const days = Array.from({length: 5}, (_, i) => { const d = new Date(start); d.setDate(start.getDate() + i); return d; });
     const counts = days.map(d => {
       const end = d.getTime() + 864e5;
@@ -99,7 +103,7 @@
     const max = Math.max(1, ...counts.map(c => c.n)), today = now.toDateString();
     const bars = counts.map(c => '<div class="fr-day' + (c.d.toDateString() === today ? ' is-today' : '') + '"><span class="fr-day-n">' + c.n + '</span><span class="fr-bar"><i style="height:' + Math.round(c.n / max * 100) + '%"></i></span><span class="fr-day-l">' + esc(c.d.toLocaleDateString([], {weekday: 'short'})) + '</span><small>' + esc(c.top.join(' ')) + '</small></div>').join('');
     const total = counts.reduce((a, c) => a + c.n, 0);
-    return panel('This week at a glance', '<div class="fr-week" role="img" aria-label="' + esc(total + ' high-impact releases this week: ' + counts.map(c => c.d.toLocaleDateString([], {weekday: 'long'}) + ' ' + c.n).join(', ')) + '">' + bars + '</div><p class="fr-note">High-impact releases per day, with the currencies they move.</p>');
+    return panel(weekend ? 'Next week at a glance' : 'This week at a glance', '<div class="fr-week" role="img" aria-label="' + esc(total + ' high-impact releases ' + (weekend ? 'next week' : 'this week') + ': ' + counts.map(c => c.d.toLocaleDateString([], {weekday: 'long'}) + ' ' + c.n).join(', ')) + '">' + bars + '</div><p class="fr-note">High-impact releases per day, with the currencies they move.</p>');
   }
 
   /* ---- Trading sessions (computed locally; no network) ---- */
@@ -141,8 +145,8 @@
   }
   const fresh = items => (items || []).filter(i => i && i.title && i.kind !== 'official-release');
   const href = item => window.FYNXNewsReaderData?.href?.(item) || '/news#headlines';
-  function headlines() {
-    const items = fresh(heads.macro || heads.all).slice(0, 5);
+  function headlines(m) {
+    const items = fresh(heads.macro || heads.all).slice(0, 5 + Math.min(7, m?.extra || 0));
     if (!items.length) return panel('Macro headlines', waiting('Loading the latest macro coverage…'));
     return panel('Macro headlines', items.map(i => '<a class="fr-row fr-head" href="' + esc(href(i)) + '"><span>' + esc(i.title) + '<small>' + esc(i.source || '') + (Number.isFinite(Date.parse(i.publishedAt)) ? ' · ' + esc(new Date(i.publishedAt).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'})) : '') + '</small></span></a>').join('') + '<a class="fr-link" href="/news">All headlines →</a>');
   }
@@ -160,20 +164,99 @@
   }
 
   /* ---- FYNX TV ---- */
-  function tv() {
+  const mins = s => { const n = Number(s); if (!Number.isFinite(n) || n <= 0) return ''; const m = Math.round(n / 60); return m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : Math.max(1, m) + ' min'; };
+  const videoRow = (x, label) => '<button type="button" class="fr-row fr-video" data-ftv-play="videos:' + esc(x.id) + '"><span class="fr-thumb"><img src="https://i.ytimg.com/vi/' + esc(x.id) + '/mqdefault.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><span>' + (label ? '<em class="fr-tag">' + esc(label) + '</em>' : '') + esc(x.title) + '<small>' + esc(x.show || x.publisher) + (Number.isFinite(Date.parse(x.publishedAt)) ? ' · ' + esc(new Date(x.publishedAt).toLocaleDateString([], {month: 'short', day: 'numeric'})) : '') + (mins(x.duration) ? ' · ' + esc(mins(x.duration)) : '') + '</small></span></button>';
+  const shownVideos = new Set();
+  function tv(m) {
     const t = window.FynxTV; if (!t) return '';
     const v = t.cached('videos'); t.load('videos');
     const hours = document.querySelector('#calendar-panel-hours.active');
-    const list = (v?.items || []).slice(0, hours ? 10 : 4);
+    const list = (v?.items || []).filter(x => !shownVideos.has(x.id)).slice(0, (hours ? 10 : 4) + (m?.extra || 0));
     if (!list.length) return panel('On FYNX TV', waiting('Loading the latest programmes…'));
-    return panel('On FYNX TV', list.map(x => '<button type="button" class="fr-row fr-video" data-ftv-play="videos:' + esc(x.id) + '"><span class="fr-thumb"><img src="https://i.ytimg.com/vi/' + esc(x.id) + '/mqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"></span><span>' + esc(x.title) + '<small>' + esc(x.show || x.publisher) + '</small></span></button>').join('') + '<a class="fr-link" href="/news#watch-listen">More videos, live coverage and podcasts →</a>');
+    return panel('On FYNX TV', list.map(x => videoRow(x)).join('') + '<a class="fr-link" href="/news#watch-listen">More videos, live coverage and podcasts →</a>');
+  }
+  /* ---- Coverage matched to this week's calendar ---- */
+  const THEMES = [
+    ['Fed', /\b(fomc|fed(?:eral reserve)?|powell|fed chair|fed funds)\b/i, /\b(fed|fomc|powell|federal reserve|rate (?:cut|hike|decision))\b/i, '/learn/lessons/economy/policy-cycle-mapping', 'Map the central bank policy cycle'],
+    ['ECB', /\b(ecb|lagarde|main refinancing|deposit facility)\b/i, /\b(ecb|lagarde|european central bank|euro ?zone rates?)\b/i, '/learn/lessons/bonds/rates-cross-asset-impact', 'How rate decisions move other markets'],
+    ['BoE', /\b(boe|bank of england|bailey|mpc|official bank rate)\b/i, /\b(bank of england|boe|bailey)\b/i, '/learn/lessons/bonds/rates-cross-asset-impact', 'How rate decisions move other markets'],
+    ['BoJ', /\b(boj|bank of japan|ueda)\b/i, /\b(bank of japan|boj|ueda|yen)\b/i, '/learn/lessons/bonds/yield-curve-signals', 'Reading yield-curve signals'],
+    ['Inflation', /\b(cpi|pce|ppi|inflation|price index)\b/i, /\b(inflation|cpi|pce|prices?)\b/i, '/learn/lessons/bonds/trading-around-inflation-data', 'Trading around inflation data'],
+    ['Jobs', /\b(payrolls?|nfp|employment|unemployment|jobless|jolts|labou?r)\b/i, /\b(jobs?|payrolls?|unemployment|labou?r market|hiring)\b/i, '/learn/lessons/economy/how-markets-react-to-data-surprises', 'How markets react to data surprises'],
+    ['Growth', /\b(gdp|retail sales|pmi|ism|industrial production|consumer confidence|sentiment)\b/i, /\b(gdp|economy|recession|growth|consumer|retail|spending)\b/i, '/learn/lessons/economy/macro-dashboard-for-traders', 'Build a macro dashboard'],
+    ['Housing', /\b(home sales|housing starts|building permits|pending home|case-shiller|house price)\b/i, /\b(housing|home sales|mortgage|real estate)\b/i, '/news/housing-market', 'Housing market coverage']
+  ];
+  function weekThemes() {
+    if (!cal) return [];
+    const now = Date.now(), soon = now + 8 * 864e5;
+    const events = cal.list.filter(e => e && typeof e.title === 'string' && ['high', 'medium'].includes(e.impact) && Date.parse(e.time) > now - 864e5 && Date.parse(e.time) < soon);
+    return THEMES.map(([label, eventRe, videoRe, link, linkText]) => {
+      const hits = events.filter(e => eventRe.test(e.title));
+      return hits.length ? {label, videoRe, link, linkText, first: hits.sort((a, b) => Date.parse(a.time) - Date.parse(b.time))[0], count: hits.length} : null;
+    }).filter(Boolean);
+  }
+  function eventtv(m) {
+    const t = window.FynxTV; if (!t) return '';
+    const v = t.cached('videos'); t.load('videos');
+    const themes = weekThemes();
+    if (!cal) return panel('Coverage for this week’s events', waiting('Matching programmes to the calendar…'));
+    if (!themes.length) return '';
+    const picked = [], used = new Set();
+    // Up to two programmes per theme, newest first, never repeating a video shown in "On FYNX TV".
+    for (const th of themes) for (const x of (v?.items || []).filter(x => th.videoRe.test(x.title || '') && !used.has(x.id) && !shownVideos.has(x.id)).slice(0, 2)) { picked.push([x, th.label]); used.add(x.id); }
+    const list = picked.slice(0, 6 + (m?.extra || 0));
+    list.forEach(([x]) => shownVideos.add(x.id));
+    const events = themes.slice(0, 4).map(th => '<a class="fr-row fr-event" href="' + esc(eventHref(th.first)) + '"><span class="fr-what"><b>' + esc(th.label) + '</b> ' + esc(th.first.title) + '<small>' + esc(new Date(th.first.time).toLocaleString([], {weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'})) + (th.count > 1 ? ' · ' + th.count + ' related releases this week' : '') + '</small></span></a>').join('');
+    return panel('Coverage for this week’s events', events + (list.length ? list.map(([x, label]) => videoRow(x, label)).join('') : '<p class="fr-wait">No recent programme matches these releases yet.</p>'));
+  }
+  /* ---- Central bank decisions ahead (official calendars) ---- */
+  let banks = null, bankLoad = null;
+  function loadBanks() {
+    if (banks || bankLoad) return bankLoad || Promise.resolve(banks);
+    bankLoad = fetch('/assets/data/macro/central-banks.json', {credentials: 'omit'}).then(r => r.ok ? r.json() : null).then(d => { if (Array.isArray(d?.banks)) banks = d; return banks; }).catch(() => null).finally(() => { bankLoad = null; });
+    return bankLoad;
+  }
+  function policy() {
+    if (!banks) return panel('Central bank decisions ahead', waiting('Loading official meeting calendars…'));
+    const today = new Date().toISOString().slice(0, 10);
+    const next = banks.banks.map(b => ({b, d: (b.decisions || []).find(d => d > today)})).filter(x => x.d).sort((a, b) => a.d.localeCompare(b.d)).slice(0, 6);
+    if (!next.length) return '';
+    const rows = next.map(({b, d}) => '<a class="fr-row fr-event" href="' + esc(b.calendarURL) + '" target="_blank" rel="noopener noreferrer"><span class="fr-when">' + esc(until(Date.parse(d + 'T12:00:00Z') - Date.now()).replace(/ \d+h$/, '')) + '<small>' + esc(new Date(d + 'T12:00:00Z').toLocaleDateString([], {weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC'})) + '</small></span><span class="fr-what"><b>' + esc(b.short) + '</b> ' + esc(b.name) + '<small>' + esc(b.instrument || 'Policy decision') + (b.time ? ' · ' + esc(b.time) + ' ' + esc((b.timeZone || '').split('/').pop().replace('_', ' ')) : '') + '</small></span></a>').join('');
+    return panel('Central bank decisions ahead', rows + '<p class="fr-note">Scheduled dates from each bank’s official calendar' + (banks.verifiedAt ? ', checked ' + esc(new Date(banks.verifiedAt + 'T12:00:00Z').toLocaleDateString([], {month: 'short', day: 'numeric', timeZone: 'UTC'})) : '') + '. Opens the bank’s calendar.</p><a class="fr-link" href="/news#official-sources">Rates, outcomes and targets →</a>');
+  }
+  /* ---- Explainers matched to the week ---- */
+  function explain() {
+    const themes = weekThemes();
+    const links = (themes.length ? themes : THEMES.slice(4, 7).map(([label, , , link, linkText]) => ({label, link, linkText}))).filter((th, i, a) => a.findIndex(x => x.link === th.link) === i).slice(0, 5);
+    const rows = links.map(th => '<a class="fr-row fr-head" href="' + esc(th.link) + '"><span>' + esc(th.linkText) + '<small>' + esc(th.label) + (th.count ? ' · on this week’s calendar' : '') + '</small></span></a>').join('');
+    return panel('Understand the releases', rows + '<a class="fr-row fr-head" href="/learn/economy-glossary"><span>Economy glossary<small>Terms used in release headlines</small></span></a><a class="fr-row fr-head" href="/learn/lessons/economy/scenario-planning-before-releases"><span>Plan scenarios before a release<small>Lesson with a worked example</small></span></a>');
   }
 
-  const PANELS = {snapshot, releases, week, sessions, trending, headlines, tv};
+  const PANELS = {snapshot, releases, week, sessions, trending, headlines, tv, eventtv, policy, explain};
   const mounts = [];
   function draw(m) {
-    const html = m.kinds.map(k => PANELS[k] ? PANELS[k]() : '').join('');
+    shownVideos.clear();
+    // Matched coverage claims its videos first, so "On FYNX TV" never repeats them.
+    const order = m.kinds.includes('eventtv') ? ['eventtv', ...m.kinds.filter(k => k !== 'eventtv')] : m.kinds;
+    const parts = Object.fromEntries(order.map(k => [k, PANELS[k] ? PANELS[k](m) : '']));
+    const html = m.kinds.map(k => parts[k]).join('');
     if (html !== m.html) { m.html = html; m.host.innerHTML = html; }
+    fit(m);
+  }
+  /* A rail beside a long main column (the Calendar) adds programmes until it reaches the column's end,
+   * instead of leaving empty space below "On FYNX TV". */
+  function fit(m) {
+    if (!m.column || typeof ResizeObserver !== 'function') return;
+    if (!m.watch) {
+      m.watch = new ResizeObserver(() => { cancelAnimationFrame(m.frame); m.frame = requestAnimationFrame(() => fit(m)); });
+      m.watch.observe(m.column);
+    }
+    const gap = m.column.getBoundingClientRect().bottom - m.host.getBoundingClientRect().bottom;
+    const want = Math.max(0, Math.min(24, (m.extra || 0) + Math.floor(gap / 70)));
+    // Only grow while there is something left to show (videos or headlines), and shrink when the column shrinks.
+    const have = Math.max((window.FynxTV?.cached('videos')?.items || []).length - 4, Math.min(7, fresh(heads.macro || heads.all).length - 5), 0);
+    const capped = Math.min(want, have);
+    if (capped !== (m.extra || 0) && Math.abs(gap) > 70) { m.extra = capped; m.html = ''; draw(m); }
   }
   function refresh() {
     if (document.hidden || !mounts.length) return;
@@ -183,13 +266,15 @@
     if (need.has('releases') || need.has('week')) jobs.push(loadCal());
     if (need.has('trending')) jobs.push(loadHeads('all'));
     if (need.has('headlines')) jobs.push(loadHeads('macro'));
+    if (need.has('policy')) jobs.push(loadBanks());
+    if (need.has('eventtv') || need.has('explain')) jobs.push(loadCal());
     mounts.forEach(draw);
     jobs.forEach(j => j.then(() => mounts.forEach(draw)));
   }
-  function mount(host, kinds) {
+  function mount(host, kinds, column) {
     if (!host || host.dataset.frMounted) return;
     host.dataset.frMounted = '1'; host.classList.add('fr-rail');
-    const m = {host, kinds: kinds.filter(k => PANELS[k]), html: ''};
+    const m = {host, kinds: kinds.filter(k => PANELS[k]), html: '', column: column || null, extra: 0};
     mounts.push(m); draw(m);
     host.addEventListener('click', e => {
       const b = e.target.closest('[data-fr-topic]'); if (!b) return;
@@ -220,7 +305,8 @@
         const rail = calWrap.querySelector('.terminal-calendar-rail') || (tries > 20 ? calWrap.querySelector('.hub-directory')?.parentElement : null);
         if (!rail) { tries++; return setTimeout(place, 150); }
         if (rail.querySelector('.fr-rail')) return;
-        const h = document.createElement('div'); rail.append(h); mount(h, ['sessions', 'releases', 'week', 'snapshot', 'headlines', 'tv']);
+        const h = document.createElement('div'); rail.append(h);
+        mount(h, ['sessions', 'releases', 'week', 'eventtv', 'policy', 'snapshot', 'headlines', 'explain', 'tv'], calWrap.querySelector('.terminal-calendar-main'));
         const hours = calWrap.querySelector('#calendar-panel-hours');
         if(hours && typeof MutationObserver==='function'){
           new MutationObserver(()=>{const target=mounts.find(m=>m.host===h);if(target)draw(target);})

@@ -7,7 +7,7 @@ FYNX Data is the central financial data layer for every FYNX product.
 - **FYNX Intelligence:** analysis built on FYNX Data.
 - **FYNX Enterprise:** institutional sales.
 
-Phase 1 is in this pull request. It adds a layer on top of the current system and replaces nothing. The public website (www.fynxfinanceworld.com) works and looks exactly as before.
+On December 20, 2026, Firebase Hosting and the public fynxDataCatalog and fynxDataStatus functions went live. The [catalog](https://data.fynxfinanceworld.com/catalog) uses a generated snapshot. The [status page](https://data.fynxfinanceworld.com/status) reads the status service with a fallback to public snapshots. This release excludes paid FX.
 
 ## What already existed (reused, not rebuilt)
 

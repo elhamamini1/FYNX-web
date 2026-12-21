@@ -1,0 +1,28 @@
+name: Home edge journal states
+on:
+  pull_request:
+    paths:
+      - 'assets/js/home-edge.js'
+      - 'assets/js/home-journal.js'
+      - 'assets/js/home-desk.js'
+      - 'assets/css/home-edge.css'
+      - 'home.html'
+      - 'scripts/test-home-edge-journal.cjs'
+      - 'scripts/test-home-journal-recovery.cjs'
+      - '.github/workflows/home-edge-journal.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  journal-states:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: node --check assets/js/home-edge.js && node --check assets/js/home-journal.js
+      - run: node --test scripts/test-home-edge-journal.cjs scripts/test-home-journal-recovery.cjs scripts/test-home-desk-size.cjs

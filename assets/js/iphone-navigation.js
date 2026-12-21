@@ -120,7 +120,7 @@ export function mount({ element, link, brandMark, workspaceNav }) {
   function brand() {
     const home = link('FYNX', masthead.id === 'header' ? '#home' : '/', 'phone-brand');
     home.dir = 'ltr';
-    home.setAttribute('aria-label', 'FYNX Finance World home');
+    home.setAttribute('aria-label', 'FYNX home');
     brandMark(home);
     return home;
   }
@@ -147,7 +147,7 @@ export function mount({ element, link, brandMark, workspaceNav }) {
   const nav = element('nav', 'phone-list');
   nav.setAttribute('aria-label', 'Main navigation');
   const prefs = element('div', 'phone-prefs');
-  search.querySelector('input').placeholder = 'Search Finance World';
+  search.querySelector('input').placeholder = 'Search FYNX';
   drawer.replaceChildren(search, prefs, nav);
   dialog.append(top, drawer);
 

@@ -1,0 +1,250 @@
+{
+ "version": 1,
+ "families": {
+  "sports": [
+   "sports",
+   "soccer",
+   "american-football",
+   "basketball",
+   "baseball",
+   "tennis",
+   "golf",
+   "hockey",
+   "boxing",
+   "mma",
+   "formula-1",
+   "cricket",
+   "olympics",
+   "college-sports",
+   "international-sports",
+   "sports-business",
+   "transfers",
+   "teams-players",
+   "sports-investment"
+  ],
+  "real-estate": [
+   "real-estate",
+   "housing-market",
+   "residential",
+   "commercial-real-estate",
+   "luxury-real-estate",
+   "international-real-estate",
+   "mortgage-rates",
+   "renting",
+   "property-investment",
+   "construction",
+   "real-estate-companies",
+   "reits",
+   "housing-analysis"
+  ],
+  "earth": [
+   "earth",
+   "science",
+   "climate",
+   "natural-wonders",
+   "climate-solutions",
+   "sustainable-business",
+   "green-living",
+   "space",
+   "oceans",
+   "wildlife",
+   "natural-disasters",
+   "environmental-research",
+   "earth-documentaries",
+   "weather"
+  ],
+  "health": [
+   "health",
+   "medical-research",
+   "nutrition",
+   "fitness",
+   "mental-health",
+   "healthcare-industry",
+   "public-health"
+  ],
+  "culture": [
+   "culture",
+   "life-arts",
+   "travel",
+   "arts",
+   "lifestyle",
+   "style",
+   "entertainment",
+   "fashion",
+   "luxury",
+   "food",
+   "books",
+   "movies",
+   "music",
+   "architecture",
+   "design"
+  ],
+  "personal-finance": [
+   "personal-finance",
+   "saving",
+   "banking",
+   "credit-cards",
+   "credit-scores",
+   "taxes",
+   "retirement",
+   "insurance",
+   "investing",
+   "debt",
+   "financial-education"
+  ],
+  "local": [
+   "local-news"
+  ],
+  "business": [
+   "all",
+   "markets",
+   "finance",
+   "economics",
+   "industries",
+   "technology",
+   "artificial-intelligence",
+   "energy",
+   "automotive",
+   "business",
+   "businessweek",
+   "politics",
+   "world",
+   "united-states",
+   "breaking",
+   "live-coverage",
+   "opinion",
+   "analysis",
+   "macro",
+   "stocks",
+   "forex",
+   "commodities",
+   "crypto",
+   "education",
+   "free-expression",
+   "daily-edition",
+   "weekly-edition"
+  ]
+ },
+ "offTopic": {
+  "sports": [
+   "nasdaq|stock market|stocks? (?:rise|rises|rose|fall|falls|fell|slide|slides|rally|rallies|surge|surges|tumble|tumbles)|shares? (?:rise|rises|rose|fall|falls|fell|jump|jumps|jumped|slump|slumped|surge|surged)|s&p 500|dow jones|wall street|treasury yields?|bond yields?|earnings (?:call|report|beat|miss)|quarterly (?:results|earnings|profit)|ipo|price target|dividend|market cap(?:italisation|italization)?|forex|cryptocurrenc(?:y|ies)|bitcoin|interest rates?|central bank|inflation data",
+   "biodiversity|conservation|benefit-sharing|species|wildlife|ecosystem|forest department|national biodiversity authority",
+   "executive order|bill into law|legislation|parliament|senate vote|election results|prime minister|ballot"
+  ],
+  "health": [
+   "nasdaq|stock market|stocks? (?:rise|rises|rose|fall|falls|fell|slide|slides|rally|rallies|surge|surges|tumble|tumbles)|shares? (?:rise|rises|rose|fall|falls|fell|jump|jumps|jumped|slump|slumped|surge|surged)|s&p 500|dow jones|wall street|treasury yields?|bond yields?|earnings (?:call|report|beat|miss)|quarterly (?:results|earnings|profit)|ipo|price target|dividend|market cap(?:italisation|italization)?|forex|cryptocurrenc(?:y|ies)|bitcoin|interest rates?|central bank|inflation data"
+  ],
+  "culture": [
+   "nasdaq|stock market|stocks? (?:rise|rises|rose|fall|falls|fell|slide|slides|rally|rallies|surge|surges|tumble|tumbles)|shares? (?:rise|rises|rose|fall|falls|fell|jump|jumps|jumped|slump|slumped|surge|surged)|s&p 500|dow jones|wall street|treasury yields?|bond yields?|earnings (?:call|report|beat|miss)|quarterly (?:results|earnings|profit)|ipo|price target|dividend|market cap(?:italisation|italization)?|forex|cryptocurrenc(?:y|ies)|bitcoin|interest rates?|central bank|inflation data"
+  ],
+  "earth": [
+   "nasdaq|stock market|stocks? (?:rise|rises|rose|fall|falls|fell|slide|slides|rally|rallies|surge|surges|tumble|tumbles)|shares? (?:rise|rises|rose|fall|falls|fell|jump|jumps|jumped|slump|slumped|surge|surged)|s&p 500|dow jones|wall street|treasury yields?|bond yields?|earnings (?:call|report|beat|miss)|quarterly (?:results|earnings|profit)|ipo|price target|dividend|market cap(?:italisation|italization)?|forex|cryptocurrenc(?:y|ies)|bitcoin|interest rates?|central bank|inflation data"
+  ]
+ },
+ "context": {
+  "sports": "game|games|match(?:es)?|season|playoffs?|postseason|league|team|teams|coach(?:es)?|players?|rookie|roster|draft(?:ed)?|trade[sd]?|injur(?:y|ies|ed)|win|wins|won|beat|beats|defeat(?:s|ed)?|loss to|score[sd]?|scoring|points|goals?|assists?|rebounds?|tournaments?|championships?|champions?|titles?|fighters?|face-?off|opener|wrestl\\w*|swimm\\w*|sprint(?:er)?s?|expansion (?:bid|team|franchise)|front office|general manager|free agen\\w*|contract extension|preseason|finals?|semifinals?|semi-finals?|quarterfinals?|fight|fights|bout|round|race|lap|pole|innings|wickets?|runs|series|cup|vs\\.?|v\\.|athletes?|olympians?|medals?|stadium|arena|fans|mvp|all-star|halftime|overtime|quarterback|pitcher|striker|goalkeeper|forward|guard|referee|umpire|squad|lineup|kickoff|tip-off|knockout|ko|tko|submission|weigh-in|ranking|seed(?:ed)?|grand slam|nba|wnba|nfl|mlb|nhl|ufc|ncaa|fifa|uefa|premier league|draw|drew|tactics|manager|boss|star|stars|prediction|primetime|practice(?: squad)?|questionable|hall of fame\\w*|tenure|rumou?rs?|cb|qb|wr|rb|dc|oc|\\d+-\\d+"
+ },
+ "desks": {
+  "sports": {
+   "strong": "basketball|wnba|lakers|celtics|knicks|lebron|soccer|premier league|champions league|world cup|fifa|uefa|la liga|serie a|bundesliga|nfl|super bowl|touchdowns?|quarterbacks?|baseball|mlb|world series|home run|tennis|wimbledon|us open tennis|atp tour|wta tour|golf|pga tour|lpga|ryder cup|hockey|nhl|stanley cup|boxing(?! (?:day|week|sales?|deals?))|heavyweight|ufc|mixed martial arts|formula (?:1|one)|grand prix|cricket|ipl|test match|olympics?|olympic games|paralympics?|ncaa|march madness|college football|sports",
+   "weak": "nba|mma|f1|fia|icc|ioc|mls|wbc|odi|t20|ashes|athletes?|players?|coach(?:es)?|stadium"
+  },
+  "soccer": {
+   "strong": "soccer|premier league|champions league|europa league|world cup qualif\\w*|fifa|uefa|la liga|serie a|bundesliga|ligue 1|arsenal|manchester (?:united|city)|liverpool fc|chelsea fc|real madrid|fc barcelona|tottenham|lionel messi|cristiano ronaldo|kylian mbapp[eé]|erling haaland|goalkeeper|striker|penalty shootout|ballon d.or",
+   "weak": "mls|world cup|liverpool|chelsea|barcelona|inter miami|messi|ronaldo|football",
+   "veto": "veterinar(?:y|ian)|vet warns|multiple listing|real estate|realtor|home listings?"
+  },
+  "american-football": {
+   "strong": "american football|nfl|super bowl|quarterbacks?|touchdowns?|kansas city chiefs|green bay packers|dallas cowboys|philadelphia eagles|san francisco 49ers|buffalo bills|baltimore ravens|patrick mahomes|josh allen|lamar jackson|wide receiver|running back|tight end|linebacker|nfl draft",
+   "weak": "patriots|49ers|chiefs|packers|cowboys|eagles|bills|ravens|jets|giants|steelers|football|playoffs?",
+   "veto": "soccer|premier league|fifa|uefa"
+  },
+  "basketball": {
+   "strong": "basketball|wnba|lakers|celtics|knicks|warriors|bulls|mavericks|mavs|nuggets|bucks|76ers|sixers|timberwolves|grizzlies|pistons|cavaliers|lebron|stephen curry|giannis|nikola joki[cć]|luka don[cč]i[cć]|victor wembanyama|cooper flagg|slam dunk|buzzer.beater|three-pointer|nba (?:finals|draft|playoffs|season|game|all-star|cup|roundup|trade|team|star|player|coach|fans?)",
+   "weak": "nba|heat|suns|nets|hawks|kings|magic|thunder|spurs|rockets|clippers|pelicans|pacers|raptors|hornets|jazz|blazers",
+   "veto": "national biodiversity|biodiversity|benefit-sharing|conservation|crore under"
+  },
+  "baseball": {
+   "strong": "baseball|mlb|world series|yankees|dodgers|red sox|mets|cubs|astros|blue jays|shohei ohtani|aaron judge|home runs?|innings pitched|pitcher|batting average|spring training|bullpen|no-hitter",
+   "weak": "ohtani|innings|braves|phillies|padres|mariners|orioles|guardians|tigers|twins|royals|rangers|cardinals|giants|rays|reds|pirates|brewers|rockies|nationals|marlins|angels|athletics|white sox|wbc",
+   "veto": "cricket|wickets?|white blood"
+  },
+  "tennis": {
+   "strong": "tennis|wimbledon|roland garros|french open|australian open|us open tennis|atp (?:tour|finals|rankings?|masters)|wta (?:tour|finals|rankings?)|carlos alcaraz|novak djokovic|jannik sinner|coco gauff|iga [sś]wi[aą]tek|aryna sabalenka|rafael nadal|davis cup|billie jean king cup|united cup|grand slam (?:title|final|champion)",
+   "weak": "atp|wta|djokovic|alcaraz|sinner|gauff|sabalenka|swiatek|nadal|federer|osaka|raducanu|zverev|medvedev|grand slam",
+   "veto": "table tennis|tennis shoes|tennis court (?:home|house)|swimming pool|bedrooms?|cricket|kohli|mlb|baseball|basketball|wnba"
+  },
+  "golf": {
+   "strong": "golf(?!\\s+cart)|pga tour|lpga|ryder cup|masters tournament|the masters|open championship|liv golf|rory mcilroy|scottie scheffler|tiger woods|birdies?|bogey|hole-in-one|fairway",
+   "weak": "pga|scheffler|mcilroy|masters|woods",
+   "veto": "golf carts?|volkswagen golf|vw golf|gulf"
+  },
+  "hockey": {
+   "strong": "hockey|nhl|stanley cup|ice hockey|maple leafs|edmonton oilers|vegas golden knights|vancouver canucks|montreal canadiens|boston bruins|new york rangers|connor mcdavid|power play goal|hat trick",
+   "weak": "oilers|bruins|penguins|capitals|lightning|panthers|avalanche|flyers|islanders|sabres|senators|jets|wild|blackhawks|kraken|predators|stars|ducks|sharks|flames|canucks",
+   "veto": "field hockey(?! world)|oil price|crude"
+  },
+  "boxing": {
+   "strong": "boxing|boxer|heavyweight (?:boxing|champion\\w*|bout|title|fight)|welterweight|middleweight|lightweight title|title bout|undisputed champion|tyson fury|oleksandr usyk|canelo|anthony joshua|naoya inoue|knockout (?:win|punch|blow)",
+   "weak": "wbc|wba|ibf|wbo|fight night|knockout|ko|tko|fury|usyk|joshua",
+   "veto": "boxing (?:day|week|sales?|deals?)|unboxing|boxer (?:dog|puppy|shorts|briefs|rebellion)|box office|white blood|kickboxing class"
+  },
+  "mma": {
+   "strong": "ufc|mixed martial arts|bellator|cage warriors|one championship|pfl|octagon|jon jones|conor mcgregor|islam makhachev|alex pereira|dana white",
+   "weak": "mma|fight night|submission|knockout|tko",
+   "veto": "container|shipping|port of|crane|maine maritime"
+  },
+  "formula-1": {
+   "strong": "formula (?:1|one)|grand prix|max verstappen|lando norris|lewis hamilton|charles leclerc|oscar piastri|george russell|scuderia ferrari|red bull racing|mclaren f1|mercedes f1|pole position|f1 (?:race|season|team|driver|championship|calendar|qualifying|grand prix|title)",
+   "weak": "f1|fia|verstappen|norris|hamilton|leclerc|piastri|pit stop|qualifying",
+   "context": "mercedes|ferrari|mclaren|red bull|williams|alpine|haas|aston martin|sauber|audi|cadillac|racing|kart\\w*|motorsport|crowned|drivers?|power units?|engines?|honda|abu dhabi|monaco|silverstone|monza|las vegas|circuit",
+   "veto": "f1 visa|student visa|federal investigation agency|fia (?:arrests?|raids?|case|probe|official|team arrested)|pakistan.{0,30}fia|f1 key|f1 score|ferrari (?:shares|stock|earnings)"
+  },
+  "cricket": {
+   "strong": "cricket\\w*|ipl|test match|t20is?|odis? series|ashes (?:test|series)|virat kohli|rohit sharma|jasprit bumrah|ben stokes|pat cummins|steve smith|babar azam|t20 world cup|odi series|run chase|unbeaten century|wickets?|innings victory",
+   "weak": "odi|t20|ashes|icc|bcci|kohli|batters?|bowlers?|innings",
+   "veto": "human ashes|ashes of |scattering|cremat|funeral|batteries|battery|icc (?:judges?|prosecutor|arrest warrant|war crimes)|international criminal court|nasdaq|stock market"
+  },
+  "olympics": {
+   "strong": "olympics?|olympic games|paralympics?|la28|winter games|summer games|team usa|olympian|gold medal(?:ist)?|international olympic committee",
+   "weak": "ioc|medals?|milan cortina|brisbane 2032",
+   "veto": "indian oil|ioc (?:shares|stock|results|refinery|petrol|fuel|q[1-4])|oil corporation|refinery"
+  },
+  "college-sports": {
+   "strong": "college (?:football|sports|basketball|baseball|softball|hockey|gameday)|ncaa|heisman|big ten (?:football|basketball|championship|title)|sec (?:football|championship)|acc (?:football|championship)|big 12 (?:football|championship)|march madness|college football playoff|bowl game|bowl season|final four|transfer portal|nil deal",
+   "weak": "big ten|sec|acc|big 12|bowl|playoff|university|state university|crimson tide|buckeyes|wolverines|longhorns|bulldogs|tigers|wildcats",
+   "veto": "sec filing|securities and exchange|sec (?:charges|probe|lawsuit|fine|investigation|chair)|nasdaq|wall street|stock market|bitcoin"
+  },
+  "international-sports": {
+   "strong": "world cup|world championships?|world athletics|olympics?|asian games|commonwealth games|pan american games|national team|international football|davis cup|fifa|uefa|icc (?:world cup|champions trophy|rankings|t20|odi|test)",
+   "weak": "icc|world tour|grand prix|athletics",
+   "veto": "international criminal court|icc (?:judges?|prosecutor|arrest warrant|war crimes|ruling|case)|chess olympiad(?! team)"
+  },
+  "sports-business": {
+   "strong": "sports (?:business|betting|rights|media|industry|marketing|franchise|economy)|(?:olympic|nfl|nba|fifa|world cup|team|club|league|jersey|kit) sponsorship|stadium contract|naming rights|broadcast rights|media rights|tv rights|salary cap|transfer fee|franchise valu\\w*|stadium (?:deal|funding|revenue|financing|naming|redevelopment)|league revenue|team sale|club takeover",
+   "weak": "sponsor\\w*|franchise|stadium|club|league|team|athlete",
+   "veto": "restaurant franchise|fast-food franchise|hotel franchise|movie franchise|film franchise|game franchise"
+  },
+  "transfers": {
+   "strong": "transfer (?:window|news|rumou?rs?|target|deal|talks|fee|gossip|portal|saga|update|request)|loan move|free agency|free agent|deadline day|signs (?:for|with) (?:the )?[A-Z]|trade deadline|traded to",
+   "weak": "signing|signs|signed|trade|traded|move to|joins",
+   "veto": "bill signing|signs (?:bill|law|executive order|agreement|deal with (?:china|russia|ukraine|iran))|signing ceremony|executive order|wire transfer|money transfer|bank transfer|technology transfer|transfer of power|prisoner transfer|book signing"
+  },
+  "teams-players": {
+   "strong": "head coach|team news|lineups?|injury (?:update|report)|starting xi|squad (?:announced|named|list)|captain(?:s|cy)? (?:named|armband)|roster (?:move|cut|update)|depth chart|player ratings",
+   "weak": "players?|athletes?|coach(?:es)?|captain|squad|striker|football|rookie|veteran",
+   "veto": "market players|key players|industry players|video game|gamers?|esports? (?:market|company)|media players?|music players?|record players?"
+  },
+  "sports-investment": {
+   "strong": "(?:town|united|city|fc|afc|team|club|sports|football|stadium|soccer|nfl|nba|mlb|nhl|cricket|ipl)\\b.{0,45}\\b(?:owners?|ownership|invest(?:or|ment)s?|invests?|takeover|sale|valuation|valued at|funding|purchase|stake|private equity)|(?:billionaire|private equity|consortium|sovereign wealth|investment group).{0,50}(?:franchise|football club|soccer club|sports team|stadium|nfl|nba|mlb|nhl|team|club)",
+   "weak": "owners?|ownership|stake|takeover|valuation",
+   "veto": "business club|franchise ownership (?:opportunit|training)|nightclub|\\b4-h\\b|youth club|school club|political|investment club|book club|golf club membership"
+  },
+  "retirement": {
+   "weak": "ira",
+   "strong": "retire(?:ment|es|d)?|pension\\w*|401\\(k\\)|social security|roth|annuit\\w*|rmds?|required minimum distribution",
+   "context": "roth|traditional ira|ira (?:account|contribution|rollover|limit|withdrawal)|retire\\w*|savings|tax|401",
+   "veto": "irish republican army|\\bira (?:bomb|attack|member|ceasefire|prisoner|veteran)|inflation reduction act|sinn f[eé]in|retired from (?:football|soccer|cricket|tennis|boxing|nfl|nba)|retires? from (?:football|soccer|cricket|tennis|boxing|nfl|nba|international)"
+  }
+ }
+}

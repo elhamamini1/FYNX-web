@@ -80,17 +80,21 @@
       const room = Math.max(...adjacent.map(rect=>rect.bottom-top));
       let count = adjacent.length ? Math.max(7,Math.round(room / sample)) : 9;
       if (rows.length - count < 2) count = rows.length;
+      const before = latest.children.length;
       while (latest.children.length < count) latest.append(continuation.firstElementChild);
       while (latest.children.length > count) continuation.prepend(latest.lastElementChild);
       continuation.parentElement.hidden = !continuation.childElementCount;
+      if (before !== latest.children.length) try { document.dispatchEvent(new CustomEvent('fynx:home-briefing')); } catch (_) {}
     });
     columnObserver.observe(lead);
     columnObserver.observe(side);
   }
   function renderBriefing(result) {
     const lead = $('homeLeadStory'), latest = $('homeLatestStories'), secondary = $('homeSecondaryStories');
-    const items = result.filled ? result.items.filter(row=>Date.now()-Date.parse(row.publishedAt)<7*day).slice(0,20)
-      : freshFirst(result.items, activeEdition, result.schemaVersion===2?20:10);
+    // Enough stories for the Latest column to run the full height of the lead column (balanceLatest moves the
+    // rest into "More reporting" below), instead of stopping after ten and leaving an empty block.
+    const items = result.filled ? result.items.filter(row=>Date.now()-Date.parse(row.publishedAt)<7*day).slice(0,40)
+      : freshFirst(result.items, activeEdition, 40);
     const first = items[0];
     const status = result.filled ? [editionLabel(activeEdition)+' edition',result.message,'Updates every 15 minutes.'].filter(Boolean).join(' · ') : editionLabel(activeEdition)+' edition · '+(result.message || (items.length ? 'Dated source coverage.' : 'Loading the latest coverage.'))+(result.fetchedAt?' Retrieved '+date(result.fetchedAt)+'.':'')+' Newest reporting first. Updates automatically every 15 minutes.';
     if ($('homeBriefingStatus').textContent !== status) $('homeBriefingStatus').textContent = status;
@@ -132,6 +136,7 @@
       });
       balanceLatest(latest,continuation);
       if (items.length <= 3) latest.append(node('p','You’re up to date with the available coverage.','nr-empty'));
+      try { document.dispatchEvent(new CustomEvent('fynx:home-briefing')); } catch (_) {}
     }
   }
   async function refreshBriefing(force = false) {

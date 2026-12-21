@@ -491,6 +491,11 @@
             </div>
 
             <div class="result-item">
+              <div class="result-label">Unused Risk Budget After Rounding</div>
+              <div class="result-value" id="unusedRiskValue">—</div>
+            </div>
+
+            <div class="result-item">
               <div class="result-label">Notes</div>
               <div class="result-value" id="notesValue">—</div>
             </div>
@@ -548,6 +553,7 @@
     const sharesValue = document.getElementById("sharesValue");
     const capitalNeededValue = document.getElementById("capitalNeededValue");
     const maxLossValue = document.getElementById("maxLossValue");
+    const unusedRiskValue = document.getElementById("unusedRiskValue");
     const notesValue = document.getElementById("notesValue");
 
     function formatCurrency(value) {
@@ -570,6 +576,7 @@
       sharesValue.textContent = "0 shares";
       capitalNeededValue.textContent = "$0.00";
       maxLossValue.textContent = "$0.00";
+      unusedRiskValue.textContent = "—";
       notesValue.textContent = "—";
       if (window.FynxStockPlan) window.FynxStockPlan.clear();
     }
@@ -617,9 +624,11 @@
       const budgetUnits = account.units * percent.units;
       const budgetScale = account.scale + percent.scale - 2;
       const shift = budgetScale - priceScale;
-      const sharesExact = shift >= 0
-        ? budgetUnits * 10n ** BigInt(shift) / perShareUnits
-        : budgetUnits / (perShareUnits * 10n ** BigInt(-shift));
+      const dividend = shift >= 0 ? budgetUnits * 10n ** BigInt(shift) : budgetUnits;
+      const divisor = shift >= 0 ? perShareUnits : perShareUnits * 10n ** BigInt(-shift);
+      const sharesExact = dividend / divisor;
+      const remainder = dividend % divisor;
+      const unusedRisk = Number(remainder + "e" + Math.min(priceScale, budgetScale));
 
       const shares = Number(sharesExact);
       const riskAmount = Number(budgetUnits + "e" + budgetScale);
@@ -657,6 +666,8 @@
       sharesValue.textContent = `${shares} ${shares === 1 ? "share" : "shares"}`;
       capitalNeededValue.textContent = formatCurrency(capitalNeeded);
       maxLossValue.textContent = formatCurrency(maxLoss);
+      // This is the unused portion of the modeled stop-loss budget, not free cash.
+      unusedRiskValue.textContent = remainder > 0n && unusedRisk < 0.01 ? "< $0.01" : formatCurrency(unusedRisk);
       notesValue.textContent = notes.join(" • ");
 
       emptyState.style.display = "none";

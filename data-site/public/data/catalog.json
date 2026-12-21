@@ -59,7 +59,14 @@
     "api": true,
     "mcp": true,
     "download": true
-   }
+   },
+   "operations": [
+    {
+     "route": "markets/fx",
+     "scope": "markets:read",
+     "preview": true
+    }
+   ]
   },
   {
    "id": "fx-quotes",
@@ -78,7 +85,8 @@
     "api": false,
     "mcp": false,
     "download": false
-   }
+   },
+   "operations": []
   },
   {
    "id": "quotes",
@@ -98,7 +106,8 @@
     "api": false,
     "mcp": false,
     "download": false
-   }
+   },
+   "operations": []
   },
   {
    "id": "crypto-quotes",
@@ -117,7 +126,8 @@
     "api": false,
     "mcp": false,
     "download": false
-   }
+   },
+   "operations": []
   },
   {
    "id": "yield-curve",
@@ -135,7 +145,8 @@
     "api": true,
     "mcp": true,
     "download": true
-   }
+   },
+   "operations": []
   },
   {
    "id": "treasury-records",
@@ -153,7 +164,14 @@
     "api": true,
     "mcp": true,
     "download": true
-   }
+   },
+   "operations": [
+    {
+     "route": "markets/treasury",
+     "scope": "markets:read",
+     "preview": true
+    }
+   ]
   },
   {
    "id": "fx-history",
@@ -171,7 +189,8 @@
     "api": false,
     "mcp": false,
     "download": false
-   }
+   },
+   "operations": []
   },
   {
    "id": "companies",
@@ -189,7 +208,14 @@
     "api": true,
     "mcp": true,
     "download": true
-   }
+   },
+   "operations": [
+    {
+     "route": "markets/companies",
+     "scope": "markets:read",
+     "preview": true
+    }
+   ]
   },
   {
    "id": "filings",
@@ -207,7 +233,14 @@
     "api": true,
     "mcp": true,
     "download": true
-   }
+   },
+   "operations": [
+    {
+     "route": "markets/filings",
+     "scope": "markets:read",
+     "preview": true
+    }
+   ]
   },
   {
    "id": "financials",
@@ -225,7 +258,14 @@
     "api": true,
     "mcp": true,
     "download": true
-   }
+   },
+   "operations": [
+    {
+     "route": "markets/financials",
+     "scope": "markets:read",
+     "preview": true
+    }
+   ]
   },
   {
    "id": "revenue",
@@ -243,7 +283,14 @@
     "api": true,
     "mcp": true,
     "download": true
-   }
+   },
+   "operations": [
+    {
+     "route": "markets/revenue",
+     "scope": "markets:read",
+     "preview": true
+    }
+   ]
   },
   {
    "id": "macro-indicators",
@@ -261,7 +308,8 @@
     "api": true,
     "mcp": true,
     "download": true
-   }
+   },
+   "operations": []
   },
   {
    "id": "us-labor",
@@ -280,7 +328,8 @@
     "api": true,
     "mcp": true,
     "download": true
-   }
+   },
+   "operations": []
   },
   {
    "id": "policy-rates",
@@ -298,7 +347,8 @@
     "api": false,
     "mcp": false,
     "download": false
-   }
+   },
+   "operations": []
   },
   {
    "id": "reference-rates",
@@ -316,7 +366,8 @@
     "api": true,
     "mcp": true,
     "download": false
-   }
+   },
+   "operations": []
   },
   {
    "id": "official-releases",
@@ -336,7 +387,8 @@
     "api": true,
     "mcp": true,
     "download": true
-   }
+   },
+   "operations": []
   },
   {
    "id": "cot",
@@ -354,7 +406,8 @@
     "api": true,
     "mcp": true,
     "download": true
-   }
+   },
+   "operations": []
   },
   {
    "id": "institutional-ownership",
@@ -371,7 +424,8 @@
     "api": true,
     "mcp": true,
     "download": true
-   }
+   },
+   "operations": []
   },
   {
    "id": "insider-transactions",
@@ -388,7 +442,8 @@
     "api": true,
     "mcp": true,
     "download": true
-   }
+   },
+   "operations": []
   },
   {
    "id": "headlines",
@@ -407,7 +462,8 @@
     "api": false,
     "mcp": false,
     "download": false
-   }
+   },
+   "operations": []
   },
   {
    "id": "world-events",
@@ -425,7 +481,8 @@
     "api": true,
     "mcp": true,
     "download": true
-   }
+   },
+   "operations": []
   },
   {
    "id": "vix",
@@ -443,7 +500,8 @@
     "api": false,
     "mcp": false,
     "download": false
-   }
+   },
+   "operations": []
   },
   {
    "id": "options-chains",
@@ -461,7 +519,8 @@
     "api": false,
     "mcp": false,
     "download": false
-   }
+   },
+   "operations": []
   },
   {
    "id": "options-analytics",
@@ -477,7 +536,34 @@
     "api": true,
     "mcp": true,
     "download": true
-   }
+   },
+   "operations": [
+    {
+     "route": "options/price",
+     "scope": "options:calculate",
+     "preview": false
+    },
+    {
+     "route": "options/implied-volatility",
+     "scope": "options:calculate",
+     "preview": false
+    },
+    {
+     "route": "options/payoff",
+     "scope": "options:calculate",
+     "preview": false
+    },
+    {
+     "route": "options/probability",
+     "scope": "options:calculate",
+     "preview": false
+    },
+    {
+     "route": "options/expected-move",
+     "scope": "options:calculate",
+     "preview": false
+    }
+   ]
   },
   {
    "id": "risk-analytics",
@@ -493,7 +579,54 @@
     "api": true,
     "mcp": true,
     "download": true
-   }
+   },
+   "operations": [
+    {
+     "route": "risk/position-size",
+     "scope": "risk:calculate",
+     "preview": false
+    },
+    {
+     "route": "risk/risk-reward",
+     "scope": "risk:calculate",
+     "preview": false
+    },
+    {
+     "route": "risk/pip-value",
+     "scope": "risk:calculate",
+     "preview": false
+    },
+    {
+     "route": "risk/margin",
+     "scope": "risk:calculate",
+     "preview": false
+    },
+    {
+     "route": "risk/break-even",
+     "scope": "risk:calculate",
+     "preview": false
+    },
+    {
+     "route": "risk/atr-stop",
+     "scope": "risk:calculate",
+     "preview": false
+    },
+    {
+     "route": "portfolio/performance",
+     "scope": "portfolio:calculate",
+     "preview": false
+    },
+    {
+     "route": "portfolio/drawdown",
+     "scope": "portfolio:calculate",
+     "preview": false
+    },
+    {
+     "route": "portfolio/exposure",
+     "scope": "portfolio:calculate",
+     "preview": false
+    }
+   ]
   },
   {
    "id": "indicators",
@@ -509,7 +642,54 @@
     "api": true,
     "mcp": true,
     "download": true
-   }
+   },
+   "operations": [
+    {
+     "route": "indicators/sma",
+     "scope": "indicators:calculate",
+     "preview": false
+    },
+    {
+     "route": "indicators/ema",
+     "scope": "indicators:calculate",
+     "preview": false
+    },
+    {
+     "route": "indicators/rsi",
+     "scope": "indicators:calculate",
+     "preview": false
+    },
+    {
+     "route": "indicators/macd",
+     "scope": "indicators:calculate",
+     "preview": false
+    },
+    {
+     "route": "indicators/bollinger",
+     "scope": "indicators:calculate",
+     "preview": false
+    },
+    {
+     "route": "indicators/atr",
+     "scope": "indicators:calculate",
+     "preview": false
+    },
+    {
+     "route": "indicators/stochastic",
+     "scope": "indicators:calculate",
+     "preview": false
+    },
+    {
+     "route": "indicators/vwap",
+     "scope": "indicators:calculate",
+     "preview": false
+    },
+    {
+     "route": "indicators/screen",
+     "scope": "indicators:calculate",
+     "preview": false
+    }
+   ]
   },
   {
    "id": "market-hours",
@@ -525,7 +705,24 @@
     "api": true,
     "mcp": true,
     "download": true
-   }
+   },
+   "operations": [
+    {
+     "route": "markets/status",
+     "scope": "markets:read",
+     "preview": false
+    },
+    {
+     "route": "markets/holidays",
+     "scope": "markets:read",
+     "preview": false
+    },
+    {
+     "route": "markets/sessions",
+     "scope": "markets:read",
+     "preview": false
+    }
+   ]
   },
   {
    "id": "fynx-scores",
@@ -540,7 +737,8 @@
     "api": true,
     "mcp": true,
     "download": true
-   }
+   },
+   "operations": []
   }
  ],
  "sources": [

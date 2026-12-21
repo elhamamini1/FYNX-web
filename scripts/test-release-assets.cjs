@@ -158,6 +158,12 @@ test('Terminal backlog refresh pins only selected build-managed assets and rewri
   source=source.replace(`src="${newUrl}"`,`src="${oldUrl}"`);
   published=published.replace(`src="${oldUrl}"`,`src="${newUrl}"`);
  }
+ const style='assets/css/company-products.css';
+ const oldStyle='/'+style+'?v=20261212-quality-1';
+ const newStyle='/'+style+'?v='+SCOPED_ASSET_VERSIONS[style];
+ assert.ok(page.includes('href="'+oldStyle+'"')||page.includes('href="'+newStyle+'"'));
+ source=source.replace('href="'+newStyle+'"','href="'+oldStyle+'"');
+ published=published.replace('href="'+oldStyle+'"','href="'+newStyle+'"');
  const sourceScripts=scripts(source);
  assert.deepEqual(scripts(published).filter(src=>expected.includes(src)).sort(),expected);
  for(const src of expected){

@@ -760,7 +760,8 @@
       if (!check) {
         return `<div class="cx-card"><h3>Cost of your rate</h3><p>Enter a reference rate greater than 0 (${to} per 1 ${from}) to compare, or leave it blank. Check that the conversion is within the calculator’s numeric range.</p></div>`;
       }
-      const pct = formatNumber(Math.abs(check.markupPct), 2);
+      const magnitude = Math.abs(check.markupPct);
+      const pct = formatNumber(magnitude, magnitude < 0.005 ? 6 : 2);
       let body;
       if (check.farApart) {
         body = "";

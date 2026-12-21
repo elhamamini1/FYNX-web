@@ -3350,3 +3350,49 @@ test('paid result disclosure targets stay large without changing ordinary summar
   }finally{h.close();}
  }
 });
+
+test('saved Pro stress comparisons show largest gross symbol share without reruns or new exports',async()=>{
+ const {run}=require('../backend/consumer-core.cjs');
+ const seed=(id,positions)=>{const input={balance:10000,shock:-10,positions};
+  return {id,name:id,product:'portfolio',createdAt:Date.UTC(2025,1,1),input,result:run('portfolio',input)};};
+ const items=[seed('grouped',[{symbol:'EURUSD',value:100},{symbol:' eurusd ',value:-100},{symbol:'JPY',value:50}]),
+  seed('spread',[{symbol:'A',value:50},{symbol:'B',value:-50}]),seed('zero',[{symbol:'A',value:0}])];
+ const h=await load({user:true,tier:'plus',query:'?tool=portfolio',handler:data=>data.action==='list'?{items,limit:25}:undefined});
+ try{
+  const panel=h.document.querySelector(portfolioCompareSelector);assert.ok(panel);
+  const amounts=()=>[...panel.querySelectorAll('section p')].map(p=>p.textContent).filter(s=>s.startsWith('Largest symbol share'));
+  choosePortfolioCompare(panel,'grouped','spread');
+  assert.deepEqual(amounts(),['Largest symbol share of gross exposure: 80%.','Largest symbol share of gross exposure: 50%.']);
+  choosePortfolioCompare(panel,'zero','spread');
+  assert.match(amounts()[0],/Not applicable \(no gross exposure\)/);
+  assert.deepEqual(h.calls.map(c=>c.action),['status','list']);
+ }finally{h.close();}
+});
+
+test('paid Run Analysis retains keyboard focus during a failed request and retry',async()=>{
+ let rejectRun;
+ const h=await load({user:true,tier:'starter',query:'?tool=risk',handler:data=>{
+  if(data.action==='run'&&!rejectRun)return new Promise((_,reject)=>{rejectRun=reject;});
+  if(data.action==='run')return {result:{positionUnits:42}};
+ }});
+ try{
+  const d=h.document, run=d.getElementById('runTool'), form=d.getElementById('toolForm');
+  const calls=()=>h.calls.filter(x=>x.action==='run').length;
+  const submit=()=>form.onsubmit({preventDefault(){}});
+  const ready=()=>new Promise(resolve=>setImmediate(resolve));
+  run.focus();submit();await ready();
+  assert.equal(d.activeElement,run);
+  assert.equal(run.disabled,false);
+  assert.equal(run.getAttribute('aria-disabled'),'true');
+  assert.equal(d.getElementById('saveTool').disabled,true);
+  submit();await ready();assert.equal(calls(),1);
+  rejectRun(Error('Analysis temporarily unavailable'));await ready();
+  assert.equal(d.activeElement,run);
+  assert.equal(run.hasAttribute('aria-disabled'),false);
+  assert.match(d.getElementById('status').textContent,/Analysis temporarily unavailable/);
+  submit();await ready();assert.equal(calls(),2);
+  assert.equal(d.activeElement,run);
+  assert.equal(run.hasAttribute('aria-disabled'),false);
+  assert.match(d.getElementById('status').textContent,/Analysis complete/);
+ }finally{h.close();}
+});

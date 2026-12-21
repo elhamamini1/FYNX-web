@@ -33,7 +33,48 @@
   const desk = () => root.FynxHomeDesk;
   const sync = () => root.FynxAccountSync;
   let journal = {state:'waiting', trades:[]};
+  let heardFromJournal = false, waitingSince = Date.now();
   let poll = {available:false};
+  // A trade's calendar day: the journal's own 'date' (YYYY-MM-DD), else its timestamp (number, ISO text or
+  // Firestore Timestamp). Older and imported records sometimes carry only one of the two.
+  function tradeDay(t) {
+    if (typeof t?.date === 'string' && /^\d{4}-\d{2}-\d{2}/.test(t.date)) return t.date.slice(0, 10);
+    const ts = t?.dateTs;
+    const ms = typeof ts === 'number' ? ts : typeof ts === 'string' ? Date.parse(ts) : typeof ts?.toMillis === 'function' ? ts.toMillis() : finite(ts?.seconds) ? ts.seconds * 1000 : NaN;
+    return Number.isFinite(ms) && ms > 0 ? dayKey(ms) : null;
+  }
+  const withDay = list => list.map(t => { const d = tradeDay(t); return d && t.date !== d ? {...t, date:d} : t; }).filter(t => typeof t.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t.date.slice(0, 10)));
+  /* What the journal panels may show. Last verified trades stay usable through a dropped connection,
+   * labelled with their age, instead of being replaced by an error. */
+  function journalView() {
+    const s = journal.state;
+    if (s === 'synced') return {usable:true, stale:journal.fromCache ? 'Showing the copy saved on this device while offline.' : ''};
+    if ((s === 'retrying' || s === 'unavailable') && journal.syncedAt) {
+      const mins = Math.max(1, Math.round((Date.now() - journal.syncedAt) / 60000));
+      return {usable:true, stale:`Connection dropped — figures from your last sync ${mins} min ago.${s === 'retrying' ? ' Reconnecting…' : ''}`};
+    }
+    return {usable:false};
+  }
+  function journalStatus(host, loading) {
+    const s = journal.state;
+    const p = el('p', 'he-muted');
+    if (s === 'retrying') p.textContent = 'Reconnecting to your journal…';
+    else if (s === 'unavailable') {
+      p.textContent = journal.code === 'permission-denied' || journal.code === 'unauthenticated'
+        ? 'Your sign-in could not be confirmed, so your journal is not shown. Sign out and back in, then retry.'
+        : 'Your journal could not be reached just now. Your trades are safe in your account.';
+    } else if (s === 'no-module') p.textContent = 'This page could not start its connection to your journal. A content blocker or strict privacy setting may be blocking Google Firebase (gstatic.com and firestore.googleapis.com). Your trades are safe; you can still open them in Journal.';
+    else p.textContent = Date.now() - waitingSince > 20000 ? 'Still connecting to your journal…' : loading;
+    host.append(p);
+    if (s === 'unavailable' || s === 'retrying' || s === 'no-module' || Date.now() - waitingSince > 20000) {
+      const row = el('p', 'he-links');
+      const b = el('button', 'he-retry', s === 'no-module' ? 'Reload page' : 'Retry now'); b.type = 'button';
+      b.addEventListener('click', () => { if (s === 'no-module') root.location.reload(); else { b.disabled = true; b.textContent = 'Reconnecting…'; doc.dispatchEvent(new CustomEvent('fynx:retry-home-journal')); } });
+      const a = el('a', '', 'Open Journal →'); a.href = '/journal';
+      row.append(b, a); host.append(row);
+    }
+  }
+  function staleNote(host, view) { if (view.stale) host.append(el('p', 'he-stale', view.stale)); }
   let plan = {tier:'guest', owner:false, known:false};
 
   /* ================= 1. FYNX Mood Index ================= */
@@ -42,7 +83,7 @@
   let headlines = [];
   async function loadHeadlines() {
     try { const data = await root.FynxTerminalData?.loadBriefing({}); if (Array.isArray(data?.items)) headlines = data.items; } catch {}
-    drawMood();
+    safeDraw('mood', drawMood);
   }
   function newsTone() {
     const now = Date.now(); let pos = 0, neg = 0, scored = 0;
@@ -111,10 +152,11 @@
   function drawStreaks() {
     const host = doc.getElementById('heStreaks');
     if (!host) return;
-    const tradeDays = journal.state === 'synced' ? [...new Set(journal.trades.map(t => typeof t?.date === 'string' ? t.date.slice(0, 10) : '').filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)))] : [];
+    const view = journalView();
+    const tradeDays = view.usable ? [...new Set(journal.trades.map(tradeDay).filter(Boolean))] : [];
     const checklist = desk()?.state?.checklist?.history || [];
     const rows = [
-      ['Journal', journal.state === 'synced' ? streak(tradeDays, {weekdaysOnly:true}) : null, 'trading days in a row with a logged trade', '/journal', journal.state === 'signed-out' ? 'Sign in to count' : journal.state === 'unavailable' ? 'Sync unavailable' : 'Loading…'],
+      ['Journal', view.usable ? streak(tradeDays, {weekdaysOnly:true}) : null, 'trading days in a row with a logged trade', '/journal', journal.state === 'signed-out' ? 'Sign in to count' : journal.state === 'retrying' ? 'Reconnecting…' : journal.state === 'unavailable' || journal.state === 'no-module' ? 'Not connected' : 'Loading…'],
       ['Learning', streak(learningDays()), 'days in a row with a lesson or quiz', '#heLessonTitle', ''],
       ['Checklist', streak(checklist, {weekdaysOnly:true}), 'trading days in a row with every rule checked', '#hdCheckTitle', '']
     ];
@@ -169,7 +211,7 @@
       b.addEventListener('click', async () => {
         if (local.lessons[today]) return;
         local.lessons[today] = {picked:opt.term, correct:opt.term === answer.term, at:Date.now()}; saveLocal();
-        show(opt.term); drawStreaks();
+        show(opt.term); safeDraw('streaks', drawStreaks);
         await recordLesson(today, opt.term === answer.term);
       });
       list.append(b);
@@ -192,7 +234,7 @@
   /* ================= 4. Discipline score ================= */
   function tradesWithin(days) {
     const cutoff = dayKey(Date.now() - days * DAY);
-    return journal.trades.filter(t => typeof t?.date === 'string' && t.date.slice(0, 10) >= cutoff && num(t.pl ?? t.pnl) !== null);
+    return withDay(journal.trades).filter(t => t.date.slice(0, 10) >= cutoff && num(t.pl ?? t.pnl) !== null);
   }
   const byOrder = (a, b) => String(a.date).localeCompare(String(b.date)) || (Date.parse(a.createdAt) || a.dateTs || 0) - (Date.parse(b.createdAt) || b.dateTs || 0);
   function groupDays(trades) { const m = new Map(); for (const t of trades.slice().sort(byOrder)) { const d = t.date.slice(0, 10); if (!m.has(d)) m.set(d, []); m.get(d).push(t); } return m; }
@@ -201,9 +243,16 @@
     if (!host) return;
     host.replaceChildren();
     if (journal.state === 'signed-out') { host.append(signInNote('to score your last 30 days of trading.')); return; }
-    if (journal.state !== 'synced') { host.append(el('p', 'he-muted', journal.state === 'unavailable' ? 'Journal sync is unavailable right now.' : 'Loading your journal…')); return; }
+    const view = journalView();
+    if (!view.usable) { journalStatus(host, 'Loading your journal…'); return; }
+    staleNote(host, view);
     const trades = tradesWithin(30);
-    if (trades.length < 5) { host.append(el('p', 'he-muted', `Log at least 5 trades in the last 30 days to get a score (${trades.length} so far).`), link('/journal', 'Open journal →')); return; }
+    if (trades.length < 5) {
+      host.append(el('p', 'he-muted', journal.trades.length
+        ? `Log at least 5 trades with a result in the last 30 days to get a score (${trades.length} so far).`
+        : 'Your journal has no trades yet. Log 5 trades with a result to get your first discipline score.'), link('/journal', 'Open journal →'), disciplineHelp());
+      return;
+    }
     const parts = [];
     const planned = trades.filter(t => [t.entry, t.sl, t.tp].every(v => num(v) !== null));
     if (planned.length) { const ok = planned.filter(t => Math.abs(num(t.tp) - num(t.entry)) >= Math.abs(num(t.entry) - num(t.sl))).length; parts.push(['Reward at least the risk', ok / planned.length, `${ok} of ${planned.length} trades planned 1:1 or better`]); }
@@ -231,7 +280,20 @@
       li.append(el('span', 'he-bar-name', name), bar, el('b', '', Math.round(value * 100) + '%'), el('small', '', note));
       list.append(li);
     }
-    host.append(head, list, el('p', 'he-note', `Average of ${parts.length} habits across ${plural(trades.length, 'trade')} in the last 30 days.`));
+    host.append(head, list, el('p', 'he-note', `Average of ${parts.length} habits across ${plural(trades.length, 'trade')} in the last 30 days.`), disciplineHelp());
+  }
+  function disciplineHelp() {
+    const d = el('details', 'he-how'); d.append(el('summary', '', 'How this score is calculated'));
+    const ul = el('ul');
+    for (const line of [
+      'Reward at least the risk: share of trades whose planned target is at least as far from entry as the stop (needs entry, stop and target).',
+      'Daily loss limit kept: share of trading days whose net result stayed within the daily loss limit you set in the Home risk plan.',
+      'Stopped after 2 losses: share of days with back-to-back losses on which you placed no further trade that day.',
+      'Trades with notes: share of trades with at least 15 characters explaining the decision.',
+      'Checklist before trading: share of trading days, since you started the checklist, with every rule ticked.',
+      'The score is the plain average of the habits that apply to you, on trades with a recorded result from the last 30 days. Habits without data are left out, not counted as zero.'
+    ]) ul.append(el('li', '', line));
+    d.append(ul); return d;
   }
 
   /* ================= 5. Coach (Professional) ================= */
@@ -243,18 +305,18 @@
     const out = [];
     const bucket = (keyOf) => { const m = new Map(); for (const t of rows) { const k = keyOf(t); if (!k) continue; const b = m.get(k) || {n:0, sum:0, wins:0}; b.n++; b.sum += t.v; if (t.v > 0) b.wins++; m.set(k, b); } return [...m.entries()].filter(([, b]) => b.n >= 3); };
     const day = bucket(t => WEEKDAYS[parseDay(t.date.slice(0, 10)).getDay()]).sort((a, b) => a[1].sum - b[1].sum);
-    if (day.length >= 2 && day[0][1].sum < 0) out.push({kind:'warn', text:`You lose most on ${day[0][0]}: ${signed(day[0][1].sum, cur)} across ${plural(day[0][1].n, 'trade')}. Your best day is ${day[day.length - 1][0]} (${signed(day[day.length - 1][1].sum, cur)}).`});
+    if (day.length >= 2 && day[0][1].sum < 0) out.push({kind:'warn', learn:['/journal', 'Review those days →'], text:`You lose most on ${day[0][0]}: ${signed(day[0][1].sum, cur)} across ${plural(day[0][1].n, 'trade')}. Your best day is ${day[day.length - 1][0]} (${signed(day[day.length - 1][1].sum, cur)}).`});
     const sorted = rows.slice().sort(byOrder); let after = {n:0, wins:0, sum:0};
     const daysMap = groupDays(sorted);
     for (const list of daysMap.values()) { let losses = 0; for (const t of list) { if (losses >= 2) { after.n++; after.sum += t.v; if (t.v > 0) after.wins++; } losses = t.v < 0 ? losses + 1 : 0; } }
     const overallWin = rows.filter(t => t.v > 0).length / rows.length;
-    if (after.n >= 3) out.push({kind:after.wins / after.n < overallWin ? 'warn' : 'good', text:`After 2 losses in a row on the same day you win ${Math.round(after.wins / after.n * 100)}% of the next trades (${after.n} trades, ${signed(after.sum, cur)}), against ${Math.round(overallWin * 100)}% overall.`});
+    if (after.n >= 3) out.push({kind:after.wins / after.n < overallWin ? 'warn' : 'good', learn:after.wins / after.n < overallWin ? ['/trading-psychology', 'Learn about tilt →'] : null, text:`After 2 losses in a row on the same day you win ${Math.round(after.wins / after.n * 100)}% of the next trades (${after.n} trades, ${signed(after.sum, cur)}), against ${Math.round(overallWin * 100)}% overall.`});
     const session = bucket(t => typeof t.session === 'string' && t.session.trim() ? t.session.trim() : null).sort((a, b) => a[1].sum - b[1].sum);
     if (session.length >= 2) out.push({kind:'info', text:`Your strongest session is ${session[session.length - 1][0]} (${signed(session[session.length - 1][1].sum, cur)}, ${plural(session[session.length - 1][1].n, 'trade')}); your weakest is ${session[0][0]} (${signed(session[0][1].sum, cur)}).`});
     const symbol = bucket(t => typeof t.symbol === 'string' ? t.symbol.trim().toUpperCase() : null).sort((a, b) => a[1].sum - b[1].sum);
     if (symbol.length >= 2) out.push({kind:symbol[0][1].sum < 0 ? 'warn' : 'info', text:`${symbol[0][0]} costs you the most (${signed(symbol[0][1].sum, cur)} over ${plural(symbol[0][1].n, 'trade')}); ${symbol[symbol.length - 1][0]} earns the most (${signed(symbol[symbol.length - 1][1].sum, cur)}).`});
     const wins = rows.filter(t => t.v > 0), losses = rows.filter(t => t.v < 0);
-    if (wins.length >= 3 && losses.length >= 3) { const aw = wins.reduce((a, t) => a + t.v, 0) / wins.length, al = Math.abs(losses.reduce((a, t) => a + t.v, 0) / losses.length); out.push({kind:aw >= al ? 'good' : 'warn', text:`Your average win is ${money(aw, cur)} and your average loss is ${money(al, cur)} — ${aw >= al ? 'winners pay for losers' : `you need to win ${Math.round(al / (aw + al) * 100)}% of trades just to break even`}.`}); }
+    if (wins.length >= 3 && losses.length >= 3) { const aw = wins.reduce((a, t) => a + t.v, 0) / wins.length, al = Math.abs(losses.reduce((a, t) => a + t.v, 0) / losses.length); out.push({kind:aw >= al ? 'good' : 'warn', learn:aw >= al ? null : ['/tools/risk-reward', 'Plan risk / reward →'], text:`Your average win is ${money(aw, cur)} and your average loss is ${money(al, cur)} — ${aw >= al ? 'winners pay for losers' : `you need to win ${Math.round(al / (aw + al) * 100)}% of trades just to break even`}.`}); }
     if (sorted.length >= 20) { const recent = sorted.slice(-10), before = sorted.slice(-20, -10); const r = recent.filter(t => t.v > 0).length, b = before.filter(t => t.v > 0).length; if (r !== b) out.push({kind:r > b ? 'good' : 'warn', text:`Your last 10 trades won ${r} times, against ${b} in the 10 before — ${r > b ? 'improving' : 'slipping'}.`}); }
     return {out, cur, n:rows.length, other:trades.length - rows.length};
   }
@@ -263,9 +325,16 @@
     if (!host) return;
     host.replaceChildren();
     if (journal.state === 'signed-out') { host.append(signInNote('and log trades to get coaching from your own journal.')); return; }
-    if (journal.state !== 'synced') { host.append(el('p', 'he-muted', journal.state === 'unavailable' ? 'Journal sync is unavailable right now.' : 'Reading your journal…')); return; }
-    const trades = journal.trades.filter(t => typeof t?.date === 'string' && /^\d{4}-\d{2}-\d{2}/.test(t.date) && num(t.pl ?? t.pnl) !== null && t.date.slice(0, 10) >= dayKey(Date.now() - 90 * DAY));
-    if (trades.length < 10) { host.append(el('p', 'he-muted', `The coach needs at least 10 trades from the last 90 days (${trades.length} so far).`), link('/journal', 'Log a trade →')); return; }
+    const view = journalView();
+    if (!view.usable) { journalStatus(host, 'Reading your journal…'); return; }
+    staleNote(host, view);
+    const trades = withDay(journal.trades).filter(t => num(t.pl ?? t.pnl) !== null && t.date.slice(0, 10) >= dayKey(Date.now() - 90 * DAY));
+    if (trades.length < 10) {
+      host.append(el('p', 'he-muted', journal.trades.length
+        ? `The coach needs at least 10 trades with a result from the last 90 days (${trades.length} so far).`
+        : 'Your journal has no trades yet. After 10 trades with a result, the coach looks for patterns by weekday, session, instrument and losing streaks.'), link('/journal', 'Log a trade →'));
+      return;
+    }
     const {out, cur, n, other} = coachInsights(trades);
     if (!out.length) { host.append(el('p', 'he-muted', 'No clear pattern yet. Each finding needs at least 3 trades in a group.')); return; }
     const pro = plan.owner || plan.tier === 'pro';
@@ -273,7 +342,10 @@
     out.forEach((item, i) => {
       const li = el('li', 'he-coach-' + item.kind);
       if (!pro && i > 0) { li.classList.add('is-locked'); li.append(el('span', '', 'Locked insight')); li.setAttribute('aria-hidden', 'true'); }
-      else li.textContent = item.text;
+      else {
+        li.append(el('span', 'he-coach-kind', item.kind === 'warn' ? 'Weakness' : item.kind === 'good' ? 'Strength' : 'Pattern'), doc.createTextNode(' ' + item.text));
+        if (item.learn) { const a = el('a', 'he-coach-learn', item.learn[1]); a.href = item.learn[0]; li.append(doc.createTextNode(' '), a); }
+      }
       list.append(li);
     });
     host.append(list);
@@ -287,13 +359,30 @@
     if (!host) return;
     host.replaceChildren();
     if (journal.state === 'signed-out') { host.append(signInNote('to see what your trading costs.')); return; }
-    if (journal.state !== 'synced') { host.append(el('p', 'he-muted', journal.state === 'unavailable' ? 'Journal sync is unavailable right now.' : 'Reading your journal…')); return; }
-    const cost = t => { const f = num(t.fees), s = num(t.swap); return f === null && s === null ? null : {fees:Math.abs(f || 0), swap:s || 0}; };
-    const between = (from, to) => journal.trades.filter(t => typeof t?.date === 'string' && t.date.slice(0, 10) >= from && t.date.slice(0, 10) < to);
-    const today = shiftDay(dayKey(), 1), recent = between(shiftDay(today, -30), today), prior = between(shiftDay(today, -60), shiftDay(today, -30));
+    const view = journalView();
+    if (!view.usable) { journalStatus(host, 'Reading your journal…'); return; }
+    staleNote(host, view);
+    // Fees and swap are counted only where recorded; a missing value is never treated as a zero charge.
+    const cost = t => { const f = num(t.fees ?? t.commission), s = num(t.swap); return f === null && s === null ? null : {fees:f === null ? 0 : Math.abs(f), swap:s || 0, hasFees:f !== null, hasSwap:s !== null}; };
+    const all = withDay(journal.trades);
+    const between = (from, to) => all.filter(t => t.date.slice(0, 10) >= from && t.date.slice(0, 10) < to);
+    const span = COST_PERIODS.find(p => p[0] === costPeriod) || COST_PERIODS[0];
+    const today = shiftDay(dayKey(), 1);
+    const first = all.reduce((a, t) => !a || t.date < a ? t.date.slice(0, 10) : a, null) || dayKey();
+    const days = span[0] || Math.max(1, Math.round((parseDay(today) - parseDay(first)) / DAY));
+    const recent = between(shiftDay(today, -days), today), prior = span[0] ? between(shiftDay(today, -2 * days), shiftDay(today, -days)) : [];
+    const picker = el('div', 'he-periods'); picker.setAttribute('role', 'group'); picker.setAttribute('aria-label', 'Cost period');
+    for (const [d, label] of COST_PERIODS) {
+      const b = el('button', 'he-period', label); b.type = 'button'; b.setAttribute('aria-pressed', String(d === span[0]));
+      b.addEventListener('click', () => { costPeriod = d; try { root.localStorage.setItem(LOCAL + '.costPeriod', String(d)); } catch {} safeDraw('costs', drawCosts); });
+      picker.append(b);
+    }
+    host.append(picker);
     const withCost = recent.filter(t => cost(t));
     if (!withCost.length) {
-      host.append(el('p', 'he-muted', 'Record fees and swap on your journal trades to see where your trading money goes.'), link('/journal#fFees', 'Add costs in Journal →'));
+      host.append(el('p', 'he-muted', recent.length
+        ? `None of your ${plural(recent.length, 'trade')} in this period has fees or swap recorded, so FYNX cannot total your costs. Missing costs are not counted as zero.`
+        : journal.trades.length ? 'No trades in this period.' : 'Your journal has no trades yet. Record fees and swap on each trade to see where your trading money goes.'), link('/journal#fFees', 'Add costs in Journal →'));
       return;
     }
     const counts = new Map(); for (const t of withCost) { const c = (t.currency || 'USD').toUpperCase(); counts.set(c, (counts.get(c) || 0) + 1); }
@@ -303,20 +392,22 @@
     const now = sum(recent), before = sum(prior);
     const paid = now.fees + Math.max(0, -now.swap), earned = Math.max(0, now.swap);
     const priorPaid = before.fees + Math.max(0, -before.swap);
-    const head = el('div', 'he-mood-head'); head.append(el('strong', 'he-big he-money', money(paid, cur)), el('span', 'he-of', 'paid in 30 days'));
+    const head = el('div', 'he-mood-head'); head.append(el('strong', 'he-big he-money', money(paid, cur)), el('span', 'he-of', span[0] ? `paid in ${span[1].toLowerCase()}` : 'paid since your first trade'));
     const stats = el('dl', 'he-stats');
     const stat = (k, v) => { const d = el('div'); d.append(el('dt', '', k), el('dd', '', v)); stats.append(d); };
     stat('Fees and commissions', money(now.fees, cur));
     stat('Swap and financing', (now.swap >= 0 ? '+' : '−') + money(Math.abs(now.swap), cur));
     stat('Per trade', money(paid / same(recent).length, cur));
-    stat('Previous 30 days', priorPaid ? `${money(priorPaid, cur)} (${paid >= priorPaid ? '▲' : '▼'} ${Math.round(Math.abs(paid - priorPaid) / priorPaid * 100)}%)` : '—');
+    if (span[0]) stat('Previous ' + span[1].toLowerCase(), priorPaid ? `${money(priorPaid, cur)} (${paid >= priorPaid ? '▲' : '▼'} ${Math.round(Math.abs(paid - priorPaid) / priorPaid * 100)}%)` : '—');
     const bySymbol = new Map(); for (const t of same(recent)) { const k = String(t.symbol || '?').toUpperCase(), c = cost(t); bySymbol.set(k, (bySymbol.get(k) || 0) + c.fees + Math.max(0, -c.swap)); }
     const top = [...bySymbol.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
     const list = el('ol', 'he-cost-list');
     for (const [k, v] of top) { const li = el('li'); li.append(el('span', '', k), el('b', '', money(v, cur))); list.append(li); }
     host.append(head, stats, el('p', 'he-mini-head', 'Most expensive instruments'), list,
-      el('p', 'he-note', `Documented charges you recorded on ${same(recent).length} of ${recent.length} trades in the last 30 days${earned ? `; swap credits of ${money(earned, cur)} are shown separately` : ''}. Trades without costs are not estimated.`));
+      el('p', 'he-note', `Documented charges you recorded on ${same(recent).length} of ${recent.length} trades${span[0] ? ' in the ' + span[1].toLowerCase() : ''} (fees on ${same(recent).filter(t => cost(t).hasFees).length}, swap on ${same(recent).filter(t => cost(t).hasSwap).length})${earned ? `; swap credits of ${money(earned, cur)} are shown separately` : ''}. Spreads are not in journal records, and trades without costs are not estimated.${withCost.length > same(recent).length ? ` ${withCost.length - same(recent).length} trades in other currencies are not mixed in.` : ''}`));
   }
+  const COST_PERIODS = [[30, '30 days'], [90, '90 days'], [365, '12 months'], [0, 'All']];
+  let costPeriod = (() => { try { const raw = root.localStorage.getItem(LOCAL + '.costPeriod'), v = Number(raw); return raw !== null && raw !== '' && COST_PERIODS.some(p => p[0] === v) ? v : 30; } catch { return 30; } })();
 
   /* ================= 7. Market views summary ================= */
   function drawViews() {
@@ -344,37 +435,51 @@
   /* ================= helpers + wiring ================= */
   function link(href, text) { const p = el('p', 'he-links'); const a = el('a', '', text); a.href = href; p.append(a); return p; }
   function signInNote(text) { const p = el('p', 'he-muted'); const a = el('a', 'he-inline', 'Sign in'); a.href = '/auth/login?returnTo=%2Fhome.html'; p.append(a, doc.createTextNode(' ' + text)); return p; }
-  function drawAll() { drawMood(); drawStreaks(); drawDiscipline(); drawCoach(); drawCosts(); drawViews(); }
+  // One panel's problem must never stop the others from drawing.
+  function safeDraw(name, fn) {
+    try { fn(); }
+    catch (error) {
+      try { root.FynxMonitor?.report?.('runtime', 'home-edge-' + name, error); } catch {}
+      const host = doc.getElementById({mood:'heMood', streaks:'heStreaks', discipline:'heDiscipline', coach:'heCoach', costs:'heCosts', views:'heViews'}[name]);
+      if (host) host.replaceChildren(el('p', 'he-muted', 'This panel could not be drawn from your data. Reload the page to try again.'));
+    }
+  }
+  const drawJournalPanels = () => { safeDraw('streaks', drawStreaks); safeDraw('discipline', drawDiscipline); safeDraw('coach', drawCoach); safeDraw('costs', drawCosts); };
+  function drawAll() { safeDraw('mood', drawMood); drawJournalPanels(); safeDraw('views', drawViews); }
   function init() {
     if (!doc.getElementById('heBand')) return;
     let waitTimer;
-    function receiveJournal(snapshot) {
+    function receiveJournal(snapshot, fromModule = false) {
       clearTimeout(waitTimer);
-      journal = {state: snapshot?.state || 'waiting', trades: Array.isArray(snapshot?.trades) ? snapshot.trades : []};
-      if (journal.state === 'waiting') {
-        // A blocked or slow account SDK can leave the module unable to emit a snapshot.
-        waitTimer = setTimeout(() => receiveJournal({state:'unavailable'}), 15000);
+      if (fromModule) heardFromJournal = true;
+      const state = snapshot?.state || 'waiting';
+      if (state === 'waiting' && journal.state !== 'waiting') waitingSince = Date.now();
+      journal = {state, trades: Array.isArray(snapshot?.trades) ? snapshot.trades : [], code:snapshot?.code || null, syncedAt:finite(snapshot?.syncedAt) ? snapshot.syncedAt : null, fromCache:!!snapshot?.fromCache};
+      if (state === 'waiting') {
+        // Waiting is not a failure: show "still connecting" with a retry after 20 seconds. Only when the journal
+        // module never started at all (a blocked SDK download) does the band say the connection could not start.
+        waitTimer = setTimeout(() => { if (!heardFromJournal) receiveJournal({state:'no-module'}); else drawJournalPanels(); }, 20000);
       }
-      drawStreaks(); drawDiscipline(); drawCoach(); drawCosts();
+      drawJournalPanels();
     }
-    doc.addEventListener('fynx:home-journal', e => receiveJournal(e.detail));
+    doc.addEventListener('fynx:home-journal', e => receiveJournal(e.detail, true));
     receiveJournal();
     doc.dispatchEvent?.(new CustomEvent('fynx:request-home-journal'));
-    doc.addEventListener('fynx:desk-quotes', drawMood);
-    doc.addEventListener('fynx:desk-state', () => { drawStreaks(); drawDiscipline(); });
-    doc.addEventListener('fynx:community-poll', e => { poll = e.detail || {available:false}; drawMood(); });
-    doc.addEventListener('fynx:market-views', drawViews);
-    root.addEventListener('fynx:account-sync', () => { drawStreaks(); drawViews(); });
-    root.FYNXPlan?.ready?.().then(s => { plan = {tier:s?.tier || 'guest', owner:!!s?.owner, known:true}; drawCoach(); }).catch(() => {});
-    root.FYNXPlan?.onChange?.(() => { plan = {tier:root.FYNXPlan.tier, owner:root.FYNXPlan.owner, known:true}; drawCoach(); });
+    doc.addEventListener('fynx:desk-quotes', () => safeDraw('mood', drawMood));
+    doc.addEventListener('fynx:desk-state', () => { safeDraw('streaks', drawStreaks); safeDraw('discipline', drawDiscipline); });
+    doc.addEventListener('fynx:community-poll', e => { poll = e.detail || {available:false}; safeDraw('mood', drawMood); });
+    doc.addEventListener('fynx:market-views', () => safeDraw('views', drawViews));
+    root.addEventListener('fynx:account-sync', () => { safeDraw('streaks', drawStreaks); safeDraw('views', drawViews); });
+    root.FYNXPlan?.ready?.().then(s => { plan = {tier:s?.tier || 'guest', owner:!!s?.owner, known:true}; safeDraw('coach', drawCoach); }).catch(() => {});
+    root.FYNXPlan?.onChange?.(() => { plan = {tier:root.FYNXPlan.tier, owner:root.FYNXPlan.owner, known:true}; safeDraw('coach', drawCoach); });
     drawAll(); drawLesson();
     setTimeout(loadHeadlines, 800);
     setInterval(() => { if (doc.visibilityState !== 'hidden') loadHeadlines(); }, 15 * 60000);
     window.addEventListener('fynx:news-updated', () => { if (doc.visibilityState !== 'hidden') loadHeadlines(); });
     // A new day resets the lesson and streak views for anyone who keeps the page open overnight.
     let shown = dayKey();
-    setInterval(() => { if (dayKey() !== shown) { shown = dayKey(); drawLesson(); drawStreaks(); } }, 60000);
+    setInterval(() => { if (dayKey() !== shown) { shown = dayKey(); drawLesson(); safeDraw('streaks', drawStreaks); } }, 60000);
   }
-  root.FynxHomeEdge = {streak, newsTone, coachInsights};
+  root.FynxHomeEdge = {streak, newsTone, coachInsights, tradeDay};
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init); else init();
 })(window);

@@ -174,6 +174,7 @@
     const doc = root.document;
     const item = photosFor(section).length && contextPhoto(first || {title:section,desk:section}, section);
     if (!item || !doc) return null;
+    // (contextPhoto returns null for desks and stories that must not carry a finance photograph.)
     const settings = options || {};
     const figure = doc.createElement('figure');
     figure.className = 'newsroom-context-image' + (settings.className ? ' ' + settings.className : '');
@@ -323,7 +324,7 @@
     st.textContent = '.fx-thumb{float:right;flex:0 0 auto;width:112px;height:74px;margin:2px 0 8px 16px;border-radius:8px;overflow:hidden;position:relative;display:grid;place-items:center;background:linear-gradient(135deg,rgba(31,90,63,.14),rgba(31,90,63,.04));border:1px solid rgba(127,127,127,.18);font:800 12px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.08em;color:#1f5a3f}'
       + '.fx-thumb img{width:100%;height:100%;object-fit:cover;display:block;animation:fx-thumb-in .35s ease}'
       + '.fx-thumb.fx-thumb-photo{background:#0d1210;border-color:transparent}'
-      + '.fx-thumb-wait{color:transparent!important;background:linear-gradient(100deg,rgba(127,127,127,.10) 30%,rgba(127,127,127,.22) 50%,rgba(127,127,127,.10) 70%);background-size:300% 100%;animation:fynx-photo-wait 1.4s ease-in-out infinite}'
+      + '.fx-thumb-wait{color:transparent!important;background:linear-gradient(100deg,rgba(127,127,127,.10) 30%,rgba(127,127,127,.22) 50%,rgba(127,127,127,.10) 70%);background-size:300% 100%;animation:fynx-photo-wait 1.4s ease-in-out 5}'
       + '.nr-latest-story.has-thumb{grid-template-columns:42px minmax(0,1fr) auto}.nr-latest-story .fx-thumb{float:none;width:76px;height:52px;margin:0}'
       + '#homeSecondaryStories .fx-thumb{width:84px;height:58px}'
       + 'html[data-theme=dark] .fx-thumb,body.dark-mode .fx-thumb,.terminal-shell .fx-thumb{color:#7fd3a6}'
@@ -345,6 +346,8 @@
     };
     if (canonical(item)) box.dataset.imageContract = 'shared-v2';
     scheduleImage(box,false,()=> {
+      // Stop the loading shimmer if the preview service never answers; the section artwork stays.
+      if (typeof root.setTimeout === 'function') root.setTimeout(() => { if (!done) { box.classList.remove('fx-thumb-wait'); } }, 9000);
       if (canonical(item)) return loadCanonical(item,settle);
       loadLegacy(item, url, settle, 80, 45);
     });
@@ -433,8 +436,18 @@
     technology:['technology','industries'], economics:['economics','finance'],
     finance:['finance','markets'], markets:['markets','finance'], fed:['fed','finance']
   };
+  // Finance and business photographs illustrate finance and business desks only. A sports, health, culture,
+  // science, property or personal-finance story without its own verified photo gets a typographic section tile.
+  const FINANCE_DESKS = new Set(['all','markets','finance','economics','industries','technology','artificial-intelligence','energy','automotive','business','businessweek','politics','world','united-states','breaking','live-coverage','opinion','analysis','macro','stocks','forex','commodities','crypto','fed']);
+  function mayUseFinancePhoto(item, section) {
+    const desk = [section, item?.desk, item?.category].find(k => typeof k === 'string' && k && k !== 'all') || '';
+    const R = root.FynxRelevance;
+    if (R) return R.mayUseFinancePhoto(item, desk || 'all');
+    return !desk || FINANCE_DESKS.has(desk);
+  }
   function contextPhoto(item, section, used, board) {
     const title=item?.title||'', id=item?.url||item?.link||item?.articleId||title;
+    if (!mayUseFinancePhoto(item, section)) return null;
     if (!used && assigned.has(id)) return assigned.get(id);
     const topic=TOPIC_SECTION[topicOf(title).label];
     const desk=[section,item?.desk,item?.category].find(k=>photosFor(k).length);
@@ -471,7 +484,15 @@
     return photo;
   }
   function contextTile(doc, item, section) {
-    const tile = doc.createElement('span'), photo = contextPhoto(item, section);
+    const photo = contextPhoto(item, section);
+    if (!photo) {
+      const desk = [section, item?.desk, item?.category].find(k => typeof k === 'string' && k && k !== 'all') || '';
+      const tile = root.FynxRelevance?.sectionTile?.(doc, desk, item);
+      if (tile) return tile;
+      const plain = doc.createElement('span'); plain.className = 'fx-cardimg-tile'; plain.setAttribute('aria-hidden', 'true');
+      return plain;
+    }
+    const tile = doc.createElement('span');
     tile.className = 'fx-cardimg-tile';
     tile.dataset.contextPhoto = localPhoto(photo);
     tile.title = 'Illustrative photo · ' + photo.subject + ' · ' + photo.credit + ' · ' + photo.license;
@@ -510,6 +531,7 @@
     };
     if (canonical(item)) fig.dataset.imageContract = 'shared-v2';
     scheduleImage(fig,eager,()=> {
+      if (typeof root.setTimeout === 'function') root.setTimeout(() => fig.classList.remove('fx-cardimg-wait'), 9000);
       if (canonical(item)) return loadCanonical(item,settle,eager);
       loadLegacy(item,safe(item.url || item.link),settle,240,120);
     });

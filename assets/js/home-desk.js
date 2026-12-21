@@ -351,7 +351,7 @@
       const p = el('p','hd-note','');
       const a = el('a','','Sign in'); a.href = '/auth/login?returnTo=%2Fhome.html';
       p.append(a, doc.createTextNode(' to include today\'s journal results.')); out.append(p);
-    } else if (journal.state === 'unavailable') out.append(el('p','hd-note','Journal sync is unavailable, so today\'s results are not included.'));
+    } else if (journal.state === 'unavailable') out.append(el('p','hd-note','Journal sync is unavailable right now, so today\'s results are not included until it reconnects.'));
     else if (journal.state === 'waiting') out.append(el('p','hd-note','Checking your journal…'));
     drawSize();
   }
@@ -620,7 +620,30 @@
     } catch { newsStatus = newsItems.length ? 'ready' : 'unavailable'; }
     drawNews();
   }
+  /* The side column runs beside the lead column. Show as many watchlist headlines as fit next to it (6 minimum,
+   * 24 maximum) so the column ends near the lead column instead of leaving an empty block above the Edge band. */
+  let newsRowHeight = 92, newsFit = 6, newsObserver = null;
+  function newsCapacity() {
+    const host = doc.getElementById('hdNews'), lead = doc.querySelector('#home-front .nr-lead'), side = host?.closest('.nr-side');
+    if (!host || !lead || !side) return 6;
+    const leadRect = lead.getBoundingClientRect(), sideRect = side.getBoundingClientRect();
+    // Stacked (phone/tablet) layouts have no neighbouring column to match.
+    if (Math.abs(leadRect.top - sideRect.top) > 8) return 6;
+    const room = leadRect.bottom - host.getBoundingClientRect().top - 60;
+    return Math.max(6, Math.min(24, Math.floor(room / Math.max(56, newsRowHeight))));
+  }
+  function watchNewsRoom() {
+    const lead = doc.querySelector('#home-front .nr-lead');
+    if (newsObserver || !lead || typeof ResizeObserver !== 'function') return;
+    let frame = 0;
+    newsObserver = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => { const fit = newsCapacity(); if (fit !== newsFit) { newsFit = fit; drawNews(); } });
+    });
+    newsObserver.observe(lead);
+  }
   function drawNews() {
+    watchNewsRoom();
     const host = doc.getElementById('hdNews');
     if (!host) return;
     const title = doc.getElementById('hdNewsTitle');
@@ -628,7 +651,8 @@
     if (!newsItems.length) { host.append(el('p','hd-muted', newsStatus === 'loading' ? 'Matching headlines to your watchlist…' : 'Headlines are unavailable right now.')); return; }
     const linkFor = item => root.FYNXNewsReaderData?.href?.(item) || item.url;
     // Skip stories the page already shows above.
-    const shown = new Set([...doc.querySelectorAll('#homeLeadStory a[href], #homeSecondaryStories a[href], #homeLatestStories a[href]')].map(a => a.getAttribute('href')));
+    const shown = new Set([...doc.querySelectorAll('#homeLeadStory a[href], #homeSecondaryStories a[href], #homeLatestStories a[href], #homeMoreStories a[href]')].map(a => a.getAttribute('href')));
+    const want = newsCapacity();
     const valid = newsItems.filter(item => item && item.title);
     let fresh = valid.filter(item => !shown.has(linkFor(item)) && !shown.has(item.url));
     // A short feed may already be on the page; then repeat the watchlist matches rather than leave a gap.
@@ -637,9 +661,9 @@
     for (const item of fresh) {
       const hits = state.watch.filter(symbol => NEWS_TERMS[symbol]?.test(item.title));
       if (hits.length) { matched.push({item, hits}); used.add(item); }
-      if (matched.length >= 6) break;
+      if (matched.length >= want) break;
     }
-    const extra = fresh.filter(item => !used.has(item)).slice(0, Math.max(0, 6 - matched.length)).map(item => ({item, hits:[]}));
+    const extra = fresh.filter(item => !used.has(item)).slice(0, Math.max(0, want - matched.length)).map(item => ({item, hits:[]}));
     if (title) title.textContent = matched.length ? 'Your watchlist in the news' : 'More headlines';
     const list = el('ol','hd-news');
     for (const {item, hits} of [...matched, ...extra]) {
@@ -655,6 +679,8 @@
     }
     if (!list.children.length) { host.append(el('p','hd-muted','No headlines are available right now.')); return; }
     host.append(list);
+    const rows = [...list.children];
+    if (rows.length) newsRowHeight = rows.reduce((a, li) => a + li.getBoundingClientRect().height, 0) / rows.length || newsRowHeight;
     host.append(el('p','hd-note', matched.length ? `Headlines mentioning your watchlist${extra.length ? ', then the next newest stories' : ''}. Edit the watchlist to change the match.` : 'No current headline mentions your watchlist, so these are the next newest stories.'));
   }
 
@@ -691,11 +717,13 @@
     doc.getElementById('hdWatchEdit')?.addEventListener('click', () => { editingWatch = !editingWatch; alertMessage = ''; drawWatchlist(); if (editingWatch) doc.getElementById('hdWatchAdd')?.focus(); });
     doc.getElementById('hdCheckEdit')?.addEventListener('click', () => { editingChecklist = !editingChecklist; drawChecklist(); if (editingChecklist) doc.getElementById('hdCheckNew')?.focus(); });
     function receiveJournal(d = {}) {
-      journal.state = ['synced','signed-out','unavailable','waiting'].includes(d.state) ? d.state : 'waiting';
-      journal.trades = Array.isArray(d.trades) ? d.trades : [];
+      // 'retrying' keeps the last verified trades but cannot vouch for today's total, so the rail treats it as unavailable.
+      journal.state = d.state === 'retrying' ? 'unavailable' : ['synced','signed-out','unavailable','waiting'].includes(d.state) ? d.state : 'waiting';
+      journal.trades = journal.state === 'synced' && Array.isArray(d.trades) ? d.trades : [];
       drawRisk(); emitDesk();
     }
     doc.addEventListener('fynx:home-journal', e => receiveJournal(e.detail));
+    doc.addEventListener('fynx:home-briefing', () => { if (newsItems.length) drawNews(); });
     doc.dispatchEvent?.(new CustomEvent('fynx:request-home-journal'));
     root.addEventListener('storage', e => { if (e.key === STORE) { Object.assign(state, loadState()); syncInputs(); drawWatchlist(); drawRisk(); drawChecklist(); drawEvents(); } });
     restoreQuotes();

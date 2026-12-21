@@ -16,56 +16,6 @@
     return bar;
   }
   const clock=t=>new Date(t).toLocaleString([], {dateStyle:'medium',timeStyle:'short'});
-  function scores(){
-    let matches,view=0,serial=0,league='bl1';
-    const leagueSelect=node('select');
-    leagueSelect.setAttribute('aria-label','League');
-    for(const [slug,name] of [['bl1','Bundesliga'],['bl2','2. Bundesliga'],['bl3','3. Liga']])leagueSelect.add(new Option(name,slug));
-    const heading=node('div','','world-heading');
-    heading.append(node('h2','Match centre'),leagueSelect);
-    const body=node('div','','scoreboard'), status=node('p','','world-note');
-    status.setAttribute('role','status');
-    const credit=node('div','','world-note');
-    credit.append(link('OpenLigaDB','https://www.openligadb.de/'),' · ',link('ODbL','https://opendatacommons.org/licenses/odbl/1-0/'),' · Community updates may be delayed. Times shown locally.');
-    function paint(){
-      if(!matches)return;
-      body.replaceChildren();
-      const {games,table,competition,asOf}=matches;
-      status.textContent=competition+' · Checked '+clock(asOf);
-      const tableEl=node('table'),columns=view===3?['Team','P','W','D','L','GD','Pts']:['Kickoff','Home','Score','Away','Status'];
-      const header=tableEl.createTHead().insertRow();
-      columns.forEach(t=>header.append(node('th',t)));
-      const data=tableEl.createTBody();
-      const now=Date.now();
-      const live=games.filter(g=>!g.finished&&g.date<=now&&now-g.date<3*3600000);
-      const next=games.filter(g=>g.date>now&&!g.finished);
-      const past=games.filter(g=>g.finished).reverse();
-      const rows=view===3?table:(view===0?[...live,...past.slice(0,3),...next.slice(0,3)]:view===1?next.slice(0,18):past.slice(0,18))
-        .map(g=>[clock(g.date),g.home,g.score?g.score.join(' – '):'—',g.away,g.finished?'Final':g.date>now?'Upcoming':g.score?'In progress':'Awaiting update']);
-      for(const row of rows){
-        const tr=data.insertRow();
-        for(const value of row)tr.insertCell().textContent=value??'—';
-      }
-      body.append(rows.length?tableEl:node('p','The provider has no confirmed records for this view.'));
-    }
-    async function check(){
-      const run=++serial;
-      if(!matches)status.textContent='Checking fixtures…';
-      try{
-        const result=await window.FynxCoverage.load({kind:'football',league});
-        if(run!==serial)return;
-        matches=result;paint();
-      }catch{
-        if(run!==serial)return;
-        status.textContent=matches?'Updates unavailable. Last checked '+clock(matches.asOf):'Scores currently unavailable. News remains available below.';
-        status.append(button('Retry',check));
-      }
-    }
-    leagueSelect.onchange=()=>{league=leagueSelect.value;matches=null;body.replaceChildren();check();};
-    host.append(heading,selectGroup(['Scores','Fixtures','Results','Standings'],i=>{view=i;paint();}),status,body,credit);
-    check();
-    setInterval(()=>{if(!document.hidden)check();},60000);
-  }
   function property(){
     const tools=node('details','','world-tools');tools.id='calculators';
     tools.open=location.hash==='#calculators';
@@ -225,5 +175,5 @@
       }
     }catch{title.hidden=true;}
   }
-  ({scores,property,newsletters:newsletter,puzzles:puzzle,edition,films})[host.dataset.worldFeature]?.();
+  ({property,newsletters:newsletter,puzzles:puzzle,edition,films})[host.dataset.worldFeature]?.();
 })();

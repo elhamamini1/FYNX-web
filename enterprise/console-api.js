@@ -16,6 +16,13 @@ export async function call(action, data = {}) {
   if (uid !== auth.currentUser?.uid) throw Object.assign(new Error('Your account changed. Reload the page.'), { code: 'aborted' });
   return result;
 }
-export async function refreshUser() { if (auth.currentUser) await reload(auth.currentUser); return auth.currentUser?.emailVerified === true; }
-export async function resendVerification() { if (auth.currentUser) await sendEmailVerification(auth.currentUser, { url: location.origin + '/auth/verify?returnTo=' + encodeURIComponent('/enterprise/console') }); }
+export async function refreshUser() {
+  const user = auth.currentUser;
+  if (!user) return false;
+  await reload(user);
+  if (!user.emailVerified || user.uid !== auth.currentUser?.uid) return false;
+  await user.getIdToken(true);
+  return user.uid === auth.currentUser?.uid;
+}
+export async function resendVerification() { if (auth.currentUser) await sendEmailVerification(auth.currentUser, { url: location.origin + '/auth/verify?returnTo=' + encodeURIComponent('/enterprise/console' + location.search) }); }
 export function logout() { return signOut(auth); }

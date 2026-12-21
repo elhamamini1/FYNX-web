@@ -270,3 +270,22 @@ test('a delayed unchanged event preserves a current validation error', () => {
     assert.match(el('conversionStatus').textContent, /Inputs changed/);
   } finally { dom.window.close(); }
 });
+
+test('a small nonzero reference-rate difference does not render as zero percent', () => {
+  const {dom, el, change, calculate} = setup();
+  try {
+    dom.window.eval(fs.readFileSync(path.join(__dirname,'../assets/js/currency-check.js'),'utf8'));
+    change('amount', '100000');
+    change('referenceRate', '1');
+    for (const [rate, expected] of [
+      ['0.99999', /0\.001% markup/], ['1.00001', /0\.001% better/],
+      ['0.99999999', /0\.000001% markup/], ['0.99', /1% markup/],
+      ['1', /matches the reference/]
+    ]) {
+      change('customRate', rate); calculate();
+      assert.match(el('resultArea').textContent, expected);
+    }
+  } finally {
+    dom.window.close();
+  }
+});

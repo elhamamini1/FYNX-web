@@ -43,6 +43,63 @@ def compile_rules():
 
 
 RULES = compile_rules()
+
+# Shared section relevance (assets/js/content-relevance.js, exported to assets/data/content-relevance.json):
+# an ambiguous keyword ("NBA", "FIA", "ICC") needs sports context, and finance-only headlines stay off
+# sports, health, culture and science desks. The browser applies the same rules when it renders a desk.
+RELEVANCE_FILE = ROOT.parent / 'assets' / 'data' / 'content-relevance.json'
+RELEVANCE = json.loads(RELEVANCE_FILE.read_text()) if RELEVANCE_FILE.is_file() else None
+_RX = {}
+
+
+def _rx(source):
+    if not source:
+        return None
+    if source not in _RX:
+        _RX[source] = re.compile(r'(?:^|(?<=[^\w]))(?:' + source + r')(?=$|[^\w])', re.I)
+    return _RX[source]
+
+
+def _family(desk):
+    for family, desks in (RELEVANCE or {}).get('families', {}).items():
+        if desk in desks:
+            return family
+    return None
+
+
+def relevant(title, desk):
+    """Python twin of FynxRelevance.evaluate(...).accepted (see scripts/test-content-relevance.cjs)."""
+    if not RELEVANCE:
+        return True
+    desks, family = RELEVANCE['desks'], _family(desk)
+    rules, off = desks.get(desk), RELEVANCE['offTopic'].get(family or '')
+    if not rules and not off:
+        return True
+    strong = rules and rules.get('strong') and _rx(rules['strong']).search(title)
+    if rules and rules.get('veto') and _rx(rules['veto']).search(title):
+        return False
+    if desk == 'sports' and not strong:
+        for child in RELEVANCE['families']['sports']:
+            if child != 'sports' and desks.get(child, {}).get('strong') and _rx(desks[child]['strong']).search(title) and relevant(title, child):
+                return True
+    if not strong and off:
+        if any(_rx(bad).search(title) for bad in off):
+            return False
+    if strong:
+        return True
+    if not rules:
+        return True
+    weak_source = '|'.join(desks[d]['weak'] for d in RELEVANCE['families']['sports'] if desks.get(d, {}).get('weak')) if desk == 'sports' else rules.get('weak')
+    weak = weak_source and _rx(weak_source).search(title)
+    if not weak:
+        return False
+    siblings = ''
+    if family == 'sports':
+        siblings = '|'.join(desks[d]['strong'] for d in RELEVANCE['families']['sports']
+                            if d not in (desk, 'sports', 'sports-business', 'sports-investment', 'transfers', 'teams-players') and desks.get(d, {}).get('strong'))
+    context = '|'.join(x for x in [rules.get('context'), RELEVANCE['context'].get(family or ''), siblings] if x)
+    rest = title[:weak.start()] + ' ' + title[weak.end():]
+    return bool((context and _rx(context).search(rest)) or _rx(weak_source).search(rest) or (rules.get('strong') and _rx(rules['strong']).search(rest)))
 LOCAL = {
     'es': {
         'soccer': 'fútbol|liga|barcelona|real madrid|selección|mundial', 'basketball':'baloncesto|básquet',
@@ -99,6 +156,7 @@ def classify(title, lang):
             topics.discard(topic)
     if 'sports-business' in topics and not re.search(r'sport|franchise|football|soccer|stadium|cup|squad|club|nba|nfl|league|team|cricket|baseball|olympic|fifa|player|athlete|athletic|mlb|f1|basketball|premier', title, re.I):
         topics.discard('sports-business')
+    topics = {t for t in topics if relevant(title, t)}
     for group, children in ALIASES.items():
         if topics.intersection(children.split()):
             topics.add(group)

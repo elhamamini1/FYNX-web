@@ -63,7 +63,9 @@
         }finally{clearTimeout(timer);}
       }
       let result;
-      try{result=await get(archiveSource+file,1800);}
+      // Sports has a larger index and no separate primary live feed.
+      const sports=window.FynxRelevance?.familyOf?.(desk)==='sports';
+      try{result=await get(archiveSource+file,sports?6500:1800);}
       catch(error){
         if(hostedOnly)throw error;
         result=await get('/assets/world/news/'+file,5500);result.packaged=true;
@@ -89,6 +91,8 @@
       if(!Number.isFinite(at)||at>now||now-at>366*86400000||typeof title!=='string'||!title.trim()||
           !/^[a-f0-9]{64}$/.test(id)||!['en','es','fr'].includes(language)||!['en',lang].includes(language))continue;
       if(!reader && desk==='all' && !marketSubject.test(title.split(/ [-–|] /)[0]))continue;
+      // Section desks keep only stories whose subject belongs there (assets/js/content-relevance.js).
+      if(!reader && desk!=='all' && window.FynxRelevance && !window.FynxRelevance.accepts(title,desk))continue;
       if(opinion&&!/\b(?:opinion|commentary|analysis|column|editorial|essay|análisis|analyse|avis)\b/i.test(title))continue;
       let host;
       try{
