@@ -1,0 +1,43 @@
+{
+  "name": "fynx-public-site",
+  "main": "worker.mjs",
+  "workers_dev": false,
+  "preview_urls": false,
+  "compatibility_date": "2026-12-01",
+  "observability": {
+    "enabled": false
+  },
+  "vars": {
+    "MOVE": "enabled"
+  },
+  "routes": [
+    {
+      "pattern": "fynxnews.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.fynxnews.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "site.fynxnews.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "blog.fynxnews.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "roadmap.fynxnews.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "data.fynxnews.com",
+      "custom_domain": true
+    }
+  ],
+  "assets": {
+    "directory": "./static",
+    "html_handling": "none"
+  }
+}
