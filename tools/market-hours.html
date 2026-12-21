@@ -780,7 +780,7 @@
 
       <div class="footerHint">
         <div>
-          Time-zone conversion uses <code>IANA time zones</code>. NYSE uses core equity hours, including late-2026 holiday exceptions and the published 2027 core equities calendar; this does not cover extended hours, options, or unscheduled closures.
+          Time-zone conversion uses <code>IANA time zones</code>. NYSE uses core equity hours, including late-2026 holiday exceptions and the published 2027 and 2028 core equities calendars; this does not cover extended hours, options, or unscheduled closures.
         </div>
         <div>
           Your selected timezone is remembered in this browser when storage is available. Select the device timezone to follow your device again.
@@ -1237,7 +1237,18 @@ const NYSE_CORE_EXCEPTIONS = {
   '2027-09-06': {note:'Labor Day: closed (ET)'},
   '2027-11-25': {note:'Thanksgiving: closed (ET)'},
   '2027-11-26': {endHour:13, note:'Early close: 13:00 ET'},
-  '2027-12-24': {note:'Christmas Day observed: closed (ET)'}
+  '2027-12-24': {note:'Christmas Day observed: closed (ET)'},
+  '2028-01-17': {note:'Martin Luther King Jr. Day: closed (ET)'},
+  '2028-02-21': {note:'Washington’s Birthday: closed (ET)'},
+  '2028-04-14': {note:'Good Friday: closed (ET)'},
+  '2028-05-29': {note:'Memorial Day: closed (ET)'},
+  '2028-06-19': {note:'Juneteenth: closed (ET)'},
+  '2028-07-03': {endHour:13, note:'Early close: 13:00 ET'},
+  '2028-07-04': {note:'Independence Day: closed (ET)'},
+  '2028-09-04': {note:'Labor Day: closed (ET)'},
+  '2028-11-23': {note:'Thanksgiving: closed (ET)'},
+  '2028-11-24': {endHour:13, note:'Early close: 13:00 ET'},
+  '2028-12-25': {note:'Christmas Day: closed (ET)'}
 };
 const DAY_MS = 86400000;
 
