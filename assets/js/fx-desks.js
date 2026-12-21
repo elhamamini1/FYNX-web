@@ -77,7 +77,17 @@
 
   /* ---------- video data ---------- */
   const VKEY = 'fynx_video_library_v1', LKEY = 'fynx_video_live_v1';
-  function cleanVideos(list) { return (Array.isArray(list) ? list : []).filter(v => ytId(v) && v.title && Number.isFinite(Date.parse(v.publishedAt))); }
+  function cleanVideos(list) { return (Array.isArray(list) ? list : []).filter(v => ytId(v) && typeof v.title === 'string' && v.title.trim() && Number.isFinite(Date.parse(v.publishedAt))); }
+  // Pages has no serverless feed handler. Use the independently published
+  // channel index, then the copy shipped with this release on a cold visit.
+  const published = FEED !== '/fn/feed.js';
+  const videoIndex = 'https://raw.githubusercontent.com/elhamamini1/FYNX-web/world-data/video.json';
+  async function readVideoIndex() {
+    const data = await getJSON(videoIndex, 3500);
+    if (cleanVideos(data?.items).some(v=>!v.live)) return data;
+    if (cleanVideos(saved(VKEY, 7 * 864e5)).some(v=>!v.live)) return null;
+    return getJSON('/assets/world/video.json', 3000);
+  }
   async function library() {
     const recent = cleanVideos(saved(VKEY, 10 * 60000));
     if (recent.length) return recent;
@@ -112,6 +122,7 @@
     }
     let queue = readQueue();
     let librarySignature, liveSignature;
+    let expireLive;
     const archive = el('div'), onAir = el('div');
     onAir.id = 'broadcasts';
     rows.replaceChildren(onAir, archive);
@@ -173,7 +184,13 @@
       hero.querySelector('.fxv-hero-desc').textContent = String(v.description || '').slice(0, 220);
       const poster = hero.querySelector('.fxv-hero-player');
       poster.setAttribute('aria-label', 'Play ' + v.title);
-      poster.firstChild.src = thumb(v);
+      const image = poster.firstChild;
+      const high = 'https://i.ytimg.com/vi/' + ytId(v) + '/maxresdefault.jpg';
+      if (image.dataset.video !== v.id) {
+        image.dataset.video = v.id;
+        image.onerror = () => { image.onerror = null; image.src = thumb(v); };
+        image.src = high;
+      }
     }
     function buildHero() {
       const available = unique([...live.items, ...live.broadcasts, ...all]);
@@ -289,6 +306,15 @@
       const grid = el('div', 'fxv-grid'); list.slice(0, 60).forEach(v => grid.append(card(v, {list})));
       if (!list.length) grid.append(el('p', 'fxd-empty', rx === 'saved' && !queue.length ? 'Select Watch later in a video player to save it on this device.' : rx === 'live' && !live.items.length ? 'No confirmed live streams right now.' : 'No matching videos. Try another company, show or topic.'));
       results.append(grid);
+      if (rx === 'live' && !live.items.length && !q) {
+        const channels = el('div','fxv-chips');
+        for (const [name,id] of [['Bloomberg','UCIALMKvObZNtJ6AmdCLP7Lg'],['Yahoo Finance','UCEAZeUIeJs0IjQiqTCdVSIg'],['CNBC','UCrp_UI8XtuYfpiqluWLD7Lw'],['DW News','UCknLrEdhRCp1aegoMqRaCZg'],['Sky News','UCoMdktPbSTixAyNGwb-UYkQ']]) {
+          const a = el('a','fxv-chip','Check '+name+' ↗');
+          a.href = 'https://www.youtube.com/channel/'+id+'/live';
+          a.target = '_blank'; a.rel = 'noopener noreferrer'; channels.append(a);
+        }
+        results.append(channels);
+      }
     }
     let chipIndex = 0;
     function setChip(i) { chipIndex = i; chips.querySelectorAll('button').forEach((b, n) => b.setAttribute('aria-pressed', String(n === i))); }
@@ -308,8 +334,11 @@
 
     function updateLive(data) {
       // Older streams can still be useful as replays, but cannot establish who is on air.
-      const fresh = Date.now() - Date.parse(data?.fetchedAt) < REFRESH;
-      const next = {items: fresh ? cleanVideos(data?.items).filter(v => v.live) : [], broadcasts: cleanVideos(data?.broadcasts)};
+      clearTimeout(expireLive);
+      const age = Date.now() - Date.parse(data?.fetchedAt);
+      const fresh = age >= 0 && age < REFRESH;
+      const next = {items: fresh ? cleanVideos(data?.items).filter(v => v.live === true) : [], broadcasts: cleanVideos(data?.broadcasts).filter(v=>!v.live)};
+      if (next.items.length) expireLive = setTimeout(() => updateLive({...data,items:[]}), REFRESH-age);
       const signature = JSON.stringify(next);
       if (signature === liveSignature) return;
       liveSignature = signature; live = next;
@@ -323,7 +352,7 @@
       if (requestedBroadcasts) { requestedBroadcasts=false; onAir.scrollIntoView?.({block:'start'}); }
     }
     function updateLibrary(items) {
-      const next = cleanVideos(items);
+      const next = cleanVideos(items).filter(v=>!v.live);
       const signature = JSON.stringify(next);
       if (signature === librarySignature) return;
       if (!next.length && all.length) return;
@@ -337,8 +366,23 @@
     async function refresh() {
       if (loading) return;
       loading = true;
-      await Promise.all([library().then(updateLibrary), liveNow().then(updateLive)]);
-      loading = false;
+      try {
+        if (published) {
+          const data = await readVideoIndex();
+          const videos = cleanVideos(data?.items).filter(v=>!v.live);
+          if (videos.length) {
+            const streams = {items:cleanVideos(data.live), broadcasts:cleanVideos(data.broadcasts), fetchedAt:data.liveCheckedAt};
+            store(VKEY, videos); store(LKEY, streams);
+            updateLive(streams);
+            updateLibrary(videos);
+          } else {
+            updateLive(saved(LKEY, 6 * 36e5));
+            updateLibrary(saved(VKEY, 7 * 864e5));
+          }
+        } else {
+          await Promise.all([library().then(updateLibrary), liveNow().then(updateLive)]);
+        }
+      } finally { loading = false; }
       if (!all.length && !live.items.length && !live.broadcasts.length) {
         const retry = el('button', 'fxv-clear', 'Retry video feed');
         retry.type = 'button'; retry.addEventListener('click', () => { retry.disabled = true; retry.textContent = 'Checking…'; refresh(); });
@@ -369,7 +413,11 @@
         control.textContent = saved ? 'Saved to Watch later' : 'Watch later';
       }
     });
-    setInterval(() => { if (!document.hidden && !dialog.open && !loading) liveNow().then(updateLive); }, REFRESH);
+    setInterval(() => {
+      if (!document.hidden && !dialog.open && !loading) {
+        if (published) refresh(); else liveNow().then(updateLive);
+      }
+    }, published ? 5 * 60000 : REFRESH);
   }
 
   /* =====================================================================

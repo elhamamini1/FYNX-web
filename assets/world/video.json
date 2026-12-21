@@ -1,0 +1,855 @@
+{
+  "fetchedAt": "2026-12-21T04:10:58.906Z",
+  "liveCheckedAt": null,
+  "live": [],
+  "broadcasts": [
+    {
+      "id": "Ibo84_C9-tg",
+      "source": "schwab-network",
+      "show": "Schwab Network",
+      "publisher": "Schwab Network",
+      "title": "Rob Thummel Sees \"Record\" Energy Demand in 2027, AI Biggest Tailwind",
+      "publishedAt": "2026-12-20T21:00:28.000Z",
+      "description": "There are many uncertainties surrounding the energy trade, though Rob Thummel sees one certainty in that 2027 will show record demand. He anticipates oil to remain the most in-demand energy source and makes a bear and bu"
+    },
+    {
+      "id": "yHOvJPbnCis",
+      "source": "bloomberg-tv",
+      "show": "Bloomberg Television",
+      "publisher": "Bloomberg",
+      "title": "GOP Unity Tested After Trump’s Epstein Veto",
+      "publishedAt": "2026-12-20T17:09:01.000Z",
+      "description": "Republican Strategist Leslie Shedd and Democratic Strategist Ravi Gupta join Bloomberg This Weekend to debate the political implications of Congress overriding President Donald Trump’s veto of Epstein-related legislation"
+    },
+    {
+      "id": "4aQkz_C2Xrc",
+      "source": "bloomberg-tv",
+      "show": "Bloomberg Television",
+      "publisher": "Bloomberg",
+      "title": "Bookmarked: News Stories On Our Reading List",
+      "publishedAt": "2026-12-20T17:04:01.000Z",
+      "description": "Declining mistletoe sales in the UK, L’Oréal’s expansion into cosmetic injectables, American Airlines’ plans for a new entry-level loyalty tier and a recent outage at restaurant reservation platform Resy. Join hosts Davi"
+    },
+    {
+      "id": "FaUnR3r_WG8",
+      "source": "bloomberg-tv",
+      "show": "Bloomberg Television",
+      "publisher": "Bloomberg",
+      "title": "JD Vance Criticized for Midterm Losses, Market Looking Ahead for 2027",
+      "publishedAt": "2026-12-20T17:02:25.000Z",
+      "description": "The news doesn’t stop when markets close. Hosts David Gura, Christina Ruffini and Lisa Mateo bring clarity, context and a bit of humor to the weekend’s biggest headlines, LIVE from New York. Joined by Jorge Perez, Relate"
+    },
+    {
+      "id": "wsJU_rx_mno",
+      "source": "bloomberg-tv",
+      "show": "Bloomberg Television",
+      "publisher": "Bloomberg",
+      "title": "Lutnick ‘Needs to Go,’ Treasury Needs Better Leadership, says Rep. Ivey",
+      "publishedAt": "2026-12-20T16:41:01.000Z",
+      "description": "Rep. Glenn Ivey (D-MD) joins Bloomberg This Weekend to call for Commerce Secretary Howard Lutnick’s departure, stronger AI chip export controls and greater corporate accountability amid the Nvidia controversy. Speaking w"
+    },
+    {
+      "id": "GgUe0NLdB-4",
+      "source": "schwab-network",
+      "show": "Schwab Network",
+      "publisher": "Schwab Network",
+      "title": "From Investing to Building the Tech: Quantum Computing's Path to Profits",
+      "publishedAt": "2026-12-20T14:30:36.000Z",
+      "description": "Quantum computing has been in the headlines as the tech creates headwinds for Bitcoin and other cryptocurrencies. Jim Worden with the Wealth Consulting Group explains how his firm is adding exposure in the space. He's ke"
+    },
+    {
+      "id": "yb8F9znDjXY",
+      "source": "schwab-network",
+      "show": "Schwab Network",
+      "publisher": "Schwab Network",
+      "title": "LIS Technologies (LIS) CEO on \"Holy Grail\" of Nuclear Enrichment, AI & Energy Security",
+      "publishedAt": "2026-12-19T21:00:29.000Z",
+      "description": "Jay Yu, co-founder and CEO of LIS Technologies (LIS), talks about how the company is working on the \"holy grail\" of nuclear enrichment through laser tech. He walks investors through the company's enrichment process and p"
+    },
+    {
+      "id": "BcNZU-X3qHU",
+      "source": "schwab-network",
+      "show": "Schwab Network",
+      "publisher": "Schwab Network",
+      "title": "Tech Corner: ORCL Cloud Growth Shows AI ROI, Massive CapEx Looms",
+      "publishedAt": "2026-12-19T18:00:37.000Z",
+      "description": "Earnings for Oracle (ORCL) shows signs that massive AI CapEx is starting to pay dividends. George Tsilis turns to the company's financial picture and points out how cloud's robust growth adds investor confidence Oracle w"
+    },
+    {
+      "id": "JKpwh_oWNpg",
+      "source": "yahoo-finance",
+      "show": "Yahoo Finance",
+      "publisher": "Yahoo Finance",
+      "title": "Should resale ticket prices be capped? | The 8:30",
+      "publishedAt": "2026-12-19T15:00:00.000Z",
+      "description": "Massachusetts lawmakers are weighing a bill to cap resale charges on ticket prices, and musicians have backed it. Our hosts explain what the versions of the bill have in common, argue the free market case against the art"
+    }
+  ],
+  "items": [
+    {
+      "id": "Ibo84_C9-tg",
+      "source": "schwab-network",
+      "show": "Schwab Network",
+      "publisher": "Schwab Network",
+      "title": "Rob Thummel Sees \"Record\" Energy Demand in 2027, AI Biggest Tailwind",
+      "publishedAt": "2026-12-20T21:00:28.000Z",
+      "description": "There are many uncertainties surrounding the energy trade, though Rob Thummel sees one certainty in that 2027 will show record demand. He anticipates oil to remain the most in-demand energy source and makes a bear and bu"
+    },
+    {
+      "id": "88KCQxzUtKU",
+      "source": "reuters",
+      "show": "Reuters",
+      "publisher": "Reuters",
+      "title": "Some young US conservatives want a harder line on immigration",
+      "publishedAt": "2026-12-20T19:54:11.000Z",
+      "description": "The Trump administration's hard-line immigration policies drew a voter backlash in November's midterm elections. But at the first major gathering of young conservatives since, many have urged the administration to get to"
+    },
+    {
+      "id": "IVMYLs6b3ds",
+      "source": "reuters",
+      "show": "Reuters",
+      "publisher": "Reuters",
+      "title": "Peruvians bury landslide victims as search goes on",
+      "publishedAt": "2026-12-20T19:00:56.000Z",
+      "description": "Rescuers searched for bodies in Huancavelica, Peru after a landslide killed at least 21 people. The country is in a state of emergency to address the effects of El Niño. #News #Reuters #Newsfeed #elnino #peru Read the st"
+    },
+    {
+      "id": "LKDKReGdDeo",
+      "source": "the-economist",
+      "show": "The Economist",
+      "publisher": "The Economist",
+      "title": "The biggest dangers to the world economy in 2027",
+      "publishedAt": "2026-12-20T18:00:22.000Z",
+      "description": "What are the biggest dangers to the world economy in 2027? Subscribe: https://www.youtube.com/@TheEconomist?sub_confirmation=1 The global economy has been hit with multiple shocks in 2026. But despite the disruption, glo"
+    },
+    {
+      "id": "VQCkMKFAzdk",
+      "source": "reuters",
+      "show": "Reuters",
+      "publisher": "Reuters",
+      "title": "Mine executives in custody over deadly India blast",
+      "publishedAt": "2026-12-20T17:54:28.000Z",
+      "description": "Indian authorities urged families of miners missing a week after an explosion at a coal mine to prepare for the worst as army divers joined the recovery. Three executives from the mine's operator are in custody. #News #R"
+    },
+    {
+      "id": "wyuoUg62Ml4",
+      "source": "reuters",
+      "show": "Reuters",
+      "publisher": "Reuters",
+      "title": "WARNING: GRAPHIC CONTENT: Eisenkot condemns violent protests in Tel Aviv",
+      "publishedAt": "2026-12-20T17:48:35.000Z",
+      "description": "THIS VIDEO CONTAINS SENSITIVE FOOTAGE THAT MAY DISTURB SOME VIEWERS: Israeli Prime Minister Gadi Eisenkot condemned violent protests that erupted in Tel Aviv and urged the opposition to 'act responsibly.' Former PM Benja"
+    },
+    {
+      "id": "yHOvJPbnCis",
+      "source": "bloomberg-tv",
+      "show": "Bloomberg Television",
+      "publisher": "Bloomberg",
+      "title": "GOP Unity Tested After Trump’s Epstein Veto",
+      "publishedAt": "2026-12-20T17:09:01.000Z",
+      "description": "Republican Strategist Leslie Shedd and Democratic Strategist Ravi Gupta join Bloomberg This Weekend to debate the political implications of Congress overriding President Donald Trump’s veto of Epstein-related legislation"
+    },
+    {
+      "id": "4aQkz_C2Xrc",
+      "source": "bloomberg-tv",
+      "show": "Bloomberg Television",
+      "publisher": "Bloomberg",
+      "title": "Bookmarked: News Stories On Our Reading List",
+      "publishedAt": "2026-12-20T17:04:01.000Z",
+      "description": "Declining mistletoe sales in the UK, L’Oréal’s expansion into cosmetic injectables, American Airlines’ plans for a new entry-level loyalty tier and a recent outage at restaurant reservation platform Resy. Join hosts Davi"
+    },
+    {
+      "id": "FaUnR3r_WG8",
+      "source": "bloomberg-tv",
+      "show": "Bloomberg Television",
+      "publisher": "Bloomberg",
+      "title": "JD Vance Criticized for Midterm Losses, Market Looking Ahead for 2027",
+      "publishedAt": "2026-12-20T17:02:25.000Z",
+      "description": "The news doesn’t stop when markets close. Hosts David Gura, Christina Ruffini and Lisa Mateo bring clarity, context and a bit of humor to the weekend’s biggest headlines, LIVE from New York. Joined by Jorge Perez, Relate"
+    },
+    {
+      "id": "wsJU_rx_mno",
+      "source": "bloomberg-tv",
+      "show": "Bloomberg Television",
+      "publisher": "Bloomberg",
+      "title": "Lutnick ‘Needs to Go,’ Treasury Needs Better Leadership, says Rep. Ivey",
+      "publishedAt": "2026-12-20T16:41:01.000Z",
+      "description": "Rep. Glenn Ivey (D-MD) joins Bloomberg This Weekend to call for Commerce Secretary Howard Lutnick’s departure, stronger AI chip export controls and greater corporate accountability amid the Nvidia controversy. Speaking w"
+    },
+    {
+      "id": "39LCzNnrquw",
+      "source": "bloomberg-tv",
+      "show": "Bloomberg Television",
+      "publisher": "Bloomberg",
+      "title": "Senate Passes Chip Security Act to Tighten AI Chip Export Controls",
+      "publishedAt": "2026-12-20T16:32:28.000Z",
+      "description": "Bloomberg News Senior Editor Mike Shepard joins Bloomberg This Weekend to discuss the Senate’s passage of legislation that would strengthen semiconductor export controls and restrict China’s access to advanced AI chips a"
+    },
+    {
+      "id": "KcbmX31qCz4",
+      "source": "bloomberg-tv",
+      "show": "Bloomberg Television",
+      "publisher": "Bloomberg",
+      "title": "US Employers Scale Back Spousal Health Benefits",
+      "publishedAt": "2026-12-20T16:20:00.000Z",
+      "description": "Bloomberg’s Taylor Nicole Rogers joins Bloomberg This Weekend to discuss how rising health care costs are prompting nearly a third of large US employers to impose surcharges or restrict coverage for spouses who have acce"
+    },
+    {
+      "id": "uuDM1MI-Nj8",
+      "source": "reuters",
+      "show": "Reuters",
+      "publisher": "Reuters",
+      "title": "WARNING: GRAPHIC CONTENT: Clashes erupt between Bangladesh forces and Hasina supporters",
+      "publishedAt": "2026-12-20T16:13:05.000Z",
+      "description": "THIS VIDEO CONTAINS SENSITIVE FOOTAGE THAT MAY DISTURB SOME VIEWERS: At least six people were killed and more than 50 injured in clashes between security forces and supporters of ousted Prime Minister Sheikh Hasina in Ba"
+    },
+    {
+      "id": "yPU2XfiIhio",
+      "source": "bloomberg-tv",
+      "show": "Bloomberg Television",
+      "publisher": "Bloomberg",
+      "title": "What It Takes to Rebuild Black Wall Street",
+      "publishedAt": "2026-12-20T16:00:37.000Z",
+      "description": "More than a century after the destruction of Black Wall Street, North Tulsa is trying to reverse generations of disinvestment through housing, business development, philanthropy and entrepreneurship. The Greenwood Trust"
+    },
+    {
+      "id": "8UPhYm2xsdQ",
+      "source": "bloomberg-tv",
+      "show": "Bloomberg Television",
+      "publisher": "Bloomberg",
+      "title": "PIMCO Sees Favorable Outlook for Bonds in 2027",
+      "publishedAt": "2026-12-20T15:46:53.000Z",
+      "description": "PIMCO Executive Vice President and Portfolio Manager Tony Crescenzi joins Bloomberg This Weekend to discuss his favorable outlook for bonds in 2027, citing expectations for slower economic growth, easing inflation and co"
+    },
+    {
+      "id": "EGdlh9bypEs",
+      "source": "bloomberg-tv",
+      "show": "Bloomberg Television",
+      "publisher": "Bloomberg",
+      "title": "Jeeves of New York on the Luxury Fashion's Durability Problem",
+      "publishedAt": "2026-12-20T15:29:50.000Z",
+      "description": "Jeeves of New York’s Jerry and Zach Pozniak join Bloomberg This Weekend to discuss declining garment durability, the challenges of cleaning increasingly complex luxury clothing and why higher prices don’t necessarily tra"
+    },
+    {
+      "id": "BDUolT_D_As",
+      "source": "bloomberg-tv",
+      "show": "Bloomberg Television",
+      "publisher": "Bloomberg",
+      "title": "Is the AI Boom Facing A Dot-Com Reckoning?",
+      "publishedAt": "2026-12-20T15:00:21.000Z",
+      "description": "From unprecedented spending to market volatility and growing fears of a bubble, 2026 was a topsy-turvy year in AI. Harvard Economics Professor Jason Furman explains why he’s getting nervous about the US jobs market and w"
+    },
+    {
+      "id": "GgUe0NLdB-4",
+      "source": "schwab-network",
+      "show": "Schwab Network",
+      "publisher": "Schwab Network",
+      "title": "From Investing to Building the Tech: Quantum Computing's Path to Profits",
+      "publishedAt": "2026-12-20T14:30:36.000Z",
+      "description": "Quantum computing has been in the headlines as the tech creates headwinds for Bitcoin and other cryptocurrencies. Jim Worden with the Wealth Consulting Group explains how his firm is adding exposure in the space. He's ke"
+    },
+    {
+      "id": "e2SmmEuo1No",
+      "source": "bloomberg-tv",
+      "show": "Bloomberg Television",
+      "publisher": "Bloomberg",
+      "title": "Vance Struggles to Distinguish Himself From Trump",
+      "publishedAt": "2026-12-20T14:26:13.000Z",
+      "description": "Bloomberg Opinion Columnist and Yale School of Management Executive Fellow Gautam Mukunda joins Bloomberg This Weekend to discuss Vice President JD Vance’s populist messaging and the challenges of distinguishing himself"
+    },
+    {
+      "id": "mS-EawMhB20",
+      "source": "reuters",
+      "show": "Reuters",
+      "publisher": "Reuters",
+      "title": "Israel protests turn violent as Netanyahu calls to topple government | Reuters World News",
+      "publishedAt": "2026-12-20T14:24:09.000Z",
+      "description": "Protests encouraged by Israel's former Prime Minister Benjamin Netanyahu turn violent again in Tel Aviv. US Vice President JD Vance is heckled at Turning Point USA's AmericaFest. And how Mexican waterways are being choke"
+    },
+    {
+      "id": "TOO35T-zt1Y",
+      "source": "bloomberg-tv",
+      "show": "Bloomberg Television",
+      "publisher": "Bloomberg",
+      "title": "BTW: Headlines You May Have Missed",
+      "publishedAt": "2026-12-20T14:12:30.000Z",
+      "description": "The opening of the Guggenheim Abu Dhabi, the growing popularity of old fashioned cocktails in airport lounges, Pop Mart’s New York City retail expansion amid questions about Labubu’s staying power and the challenges pare"
+    },
+    {
+      "id": "_vtXpjiWt44",
+      "source": "bloomberg-tv",
+      "show": "Bloomberg Television",
+      "publisher": "Bloomberg",
+      "title": "Netanyahu Vows to Fight On as Right-Wing Protest Rocks Tel Aviv",
+      "publishedAt": "2026-12-20T13:40:53.000Z",
+      "description": "Thousands of right-wing protesters, including freshly-ousted members of Benjamin Netanyahu’s former government, faced off with riot police and shut down a Tel Aviv highway after he promised a “relentless struggle” to bri"
+    },
+    {
+      "id": "Qk6GBoCwlCM",
+      "source": "bloomberg-tv",
+      "show": "Bloomberg Television",
+      "publisher": "Bloomberg",
+      "title": "Miami’s Luxury Condo Boom Pricing the Middle Class Out",
+      "publishedAt": "2026-12-20T13:08:27.000Z",
+      "description": "Related Group Founder and Executive Chairman Jorge Pérez joins Bloomberg This Weekend to discuss Miami’s resilient luxury condo market and how rising construction costs, higher interest rates and declining affordability"
+    },
+    {
+      "id": "VLiK9vU5jiI",
+      "source": "reuters",
+      "show": "Reuters",
+      "publisher": "Reuters",
+      "title": "Vance confronts heckler at Turning Point event",
+      "publishedAt": "2026-12-20T13:04:44.000Z",
+      "description": "“I hear the few ankle biters out there.” JD Vance challenged a heckler to join him onstage after being interrupted during a speech at a Turning Point USA event in Phoenix. #News #Reuters #Newsfeed #jdvance #uspolitics #t"
+    },
+    {
+      "id": "KaPExdehGRY",
+      "source": "bloomberg-originals",
+      "show": "Bloomberg Originals",
+      "publisher": "Bloomberg",
+      "title": "Former NATO Chief on Putin, Trump and Europe’s War Readiness | Leaders with Francine Lacqua",
+      "publishedAt": "2026-12-20T09:00:27.000Z",
+      "description": "Jens Stoltenberg spent a decade leading NATO through some of its biggest challenges since the Cold War, including Russia’s full-scale invasion of Ukraine. Today, he’s Norway’s finance minister as Europe boosts its securi"
+    },
+    {
+      "id": "yb8F9znDjXY",
+      "source": "schwab-network",
+      "show": "Schwab Network",
+      "publisher": "Schwab Network",
+      "title": "LIS Technologies (LIS) CEO on \"Holy Grail\" of Nuclear Enrichment, AI & Energy Security",
+      "publishedAt": "2026-12-19T21:00:29.000Z",
+      "description": "Jay Yu, co-founder and CEO of LIS Technologies (LIS), talks about how the company is working on the \"holy grail\" of nuclear enrichment through laser tech. He walks investors through the company's enrichment process and p"
+    },
+    {
+      "id": "B7sQ7NmZ0pU",
+      "source": "reuters",
+      "show": "Reuters",
+      "publisher": "Reuters",
+      "title": "Young people fear AI is taking their jobs",
+      "publishedAt": "2026-12-19T20:20:57.000Z",
+      "description": "As AI does more jobs that junior white-collar entry-level workers used to do, discontent is growing in many countries that already are wrestling with high levels of youth unemployment. #News #Reuters #Newsfeed #ai #artif"
+    },
+    {
+      "id": "TDjvB7FZRrw",
+      "source": "reuters",
+      "show": "Reuters",
+      "publisher": "Reuters",
+      "title": "Suspected drug trafficking ringleader extradited to US from Costa Rica",
+      "publishedAt": "2026-12-19T19:41:41.000Z",
+      "description": "Guobin Tam Zhang, a naturalized citizen arrested in October, was extradited to the United States on suspicion of leading an international cocaine trafficking and money laundering network. #News #Reuters #Newsfeed #drugtr"
+    },
+    {
+      "id": "rZZlxHvSV2U",
+      "source": "reuters",
+      "show": "Reuters",
+      "publisher": "Reuters",
+      "title": "WARNING: GRAPHIC CONTENT: Witness video captures fireball in suspected Nigerian gas blast",
+      "publishedAt": "2026-12-19T19:41:34.000Z",
+      "description": "THIS VIDEO CONTAINS SENSITIVE FOOTAGE THAT MAY DISTURB SOME VIEWERS: Witness footage verified by Reuters captured the moment a large fireball rose from the Festac Town area of Lagos as an explosion and a blaze tore throu"
+    },
+    {
+      "id": "BcNZU-X3qHU",
+      "source": "schwab-network",
+      "show": "Schwab Network",
+      "publisher": "Schwab Network",
+      "title": "Tech Corner: ORCL Cloud Growth Shows AI ROI, Massive CapEx Looms",
+      "publishedAt": "2026-12-19T18:00:37.000Z",
+      "description": "Earnings for Oracle (ORCL) shows signs that massive AI CapEx is starting to pay dividends. George Tsilis turns to the company's financial picture and points out how cloud's robust growth adds investor confidence Oracle w"
+    },
+    {
+      "id": "9ujhkycicVw",
+      "source": "reuters",
+      "show": "Reuters",
+      "publisher": "Reuters",
+      "title": "How Mexico's tequila belt is leaving behind a trail of waste",
+      "publishedAt": "2026-12-19T17:39:21.000Z",
+      "description": "A massive spill of tequila waste in Mexico's Jalisco state has put a spotlight on a wider pollution problem. Residents allege many treatment plants illegal dump vinasse, a tequila waste product, with few consequences fro"
+    },
+    {
+      "id": "O-fKK2aVkPk",
+      "source": "reuters",
+      "show": "Reuters",
+      "publisher": "Reuters",
+      "title": "South Korean 'grandfather' mountaineers mark Christmas",
+      "publishedAt": "2026-12-19T16:36:27.000Z",
+      "description": "Christmas came early to a popular hill in Seoul as South Korean mountaineers in Santa costumes scaled the rocks. #News #Reuters #Newsfeed #southkorea #santaclaus #christmas 👉 Subscribe: https://reut.rs/4b8fRGn Keep up w"
+    },
+    {
+      "id": "JKpwh_oWNpg",
+      "source": "yahoo-finance",
+      "show": "Yahoo Finance",
+      "publisher": "Yahoo Finance",
+      "title": "Should resale ticket prices be capped? | The 8:30",
+      "publishedAt": "2026-12-19T15:00:00.000Z",
+      "description": "Massachusetts lawmakers are weighing a bill to cap resale charges on ticket prices, and musicians have backed it. Our hosts explain what the versions of the bill have in common, argue the free market case against the art"
+    },
+    {
+      "id": "ck0lnpQXkz8",
+      "source": "schwab-network",
+      "show": "Schwab Network",
+      "publisher": "Schwab Network",
+      "title": "Martin: Howard Lutnick Testimony Has \"More Questions\" for NVDA Than Answers",
+      "publishedAt": "2026-12-19T14:30:36.000Z",
+      "description": "\"We actually ended up with more questions\" surrounding Nvidia (NVDA) following Commerce Secretary Howard Lutnick's testimony to the Senate Banking Committee, says Lisa Martin. She breaks down the \"five-layer cake\" Lutnic"
+    },
+    {
+      "id": "s6bx0hQoE10",
+      "source": "yahoo-finance",
+      "show": "Yahoo Finance",
+      "publisher": "Yahoo Finance",
+      "title": "The Nvidia Saga Isn't Over",
+      "publishedAt": "2026-12-19T14:00:32.000Z",
+      "description": "Nvidia's board told Senator Cory Booker that Jensen Huang \"was the right person to lead Nvidia,\" according to The New York Times, which reports the board began talking with the administration about bringing him back the"
+    },
+    {
+      "id": "34OYXdWbH-g",
+      "source": "schwab-network",
+      "show": "Schwab Network",
+      "publisher": "Schwab Network",
+      "title": "AMZN Rising as SPCX Competitor, AWS & Ecommerce Offer Long-Term Leverage",
+      "publishedAt": "2026-12-19T01:00:14.000Z",
+      "description": "A space race is taking place between Amazon (AMZN) and SpaceX (SPCX) as each seek to expand satellite capabilities. Eclipse Space CEO Derek Huerta explains how Amazon is looking to become a key competitor to Elon Musk's"
+    },
+    {
+      "id": "EpNlvYtcTaQ",
+      "source": "schwab-network",
+      "show": "Schwab Network",
+      "publisher": "Schwab Network",
+      "title": "NYSE President Lynn Martin on 23-Hour Trading, Tokenization & 2027 IPOs",
+      "publishedAt": "2026-12-18T23:00:34.000Z",
+      "description": "@NYSEofficial President Lynn Martin highlights higher trading volumes since the extension to a 23-hour trading day and awaits additional companies to extend market access. She also outlines NYSE Group's plan to roll out"
+    },
+    {
+      "id": "Qzo59AD9Etk",
+      "source": "cnbc-tv",
+      "show": "CNBC Television",
+      "publisher": "CNBC",
+      "title": "Market Close: Stocks Rally, UnitedHealth CEO Killer Gets 35 Years, Carnival Bookings Hit Record",
+      "publishedAt": "2026-12-18T22:14:16.000Z",
+      "description": "CNBC Business News Update with Jessica Ettinger - Markets & Business News With Expert Analysis From Top Business Names. Visit CNBC.com For More. For access to live and exclusive video from CNBC subscribe to CNBC PRO: htt"
+    },
+    {
+      "id": "5xST-WI7iww",
+      "source": "schwab-network",
+      "show": "Schwab Network",
+      "publisher": "Schwab Network",
+      "title": "Friday's Final Takeaways: CCL Earnings Reinforce Strong Travel Demand",
+      "publishedAt": "2026-12-18T22:00:14.000Z",
+      "description": "Alison Kosik turns to the travel sector for her final takeaways to close 2026's last full trading week. She highlights an earnings beat and rally in Carnival (CCL) that she believes adds to a bigger resurgence in travel"
+    },
+    {
+      "id": "RfkMwXTVQAY",
+      "source": "yahoo-finance",
+      "show": "Yahoo Finance",
+      "publisher": "Yahoo Finance",
+      "title": "Stocks Rally for a Third Day as Micron and Nike Slide",
+      "publishedAt": "2026-12-18T21:34:16.000Z",
+      "description": "Stocks rallied for a third straight day, with the Nasdaq up nearly 2%. Jake Conley and Brooke DiPalma break down the close, including the chip stocks' rare back-to-back surge, last seen during the dot-com era, the latest"
+    },
+    {
+      "id": "mcWMuHxNkUU",
+      "source": "schwab-network",
+      "show": "Schwab Network",
+      "publisher": "Schwab Network",
+      "title": "Wall Street \"Short-Sighted\" on MU? Hatem Dhiab Sees Bull Case After Earnings",
+      "publishedAt": "2026-12-18T21:00:07.000Z",
+      "description": "\"The memory business is no longer cyclical,\" argues Hatem Dhiab when discussing Micron (MU) earnings, who believes investors are \"short-sighted\" on the company. 87% margins back when he considers a strong financial set-u"
+    },
+    {
+      "id": "zBSRH-h4AQ8",
+      "source": "yahoo-finance",
+      "show": "Yahoo Finance",
+      "publisher": "Yahoo Finance",
+      "title": "What Wall Street Is Watching Before the Holidays | Market Hang",
+      "publishedAt": "2026-12-18T20:12:57.000Z",
+      "description": "Kenny Polcari and the Market Hang panel break down what Wall Street is watching before the holidays, starting with why Micron's stock fell after a record quarter and whether AI demand is as strong as the bulls say. Plus,"
+    },
+    {
+      "id": "knHD7ax4lBE",
+      "source": "yahoo-finance",
+      "show": "Yahoo Finance",
+      "publisher": "Yahoo Finance",
+      "title": "Why did Micron's stock fall after a good quarter? | The 8:30",
+      "publishedAt": "2026-12-18T20:00:11.000Z",
+      "description": "Micron reported a quarter the hosts call pretty good on sales and adjusted earnings, yet investors did not like it. Wedbush's Matt Bryson explains why: softer demand tied to China, new US rules on cloud sites in Southeas"
+    },
+    {
+      "id": "K3IGLYe2Zik",
+      "source": "schwab-network",
+      "show": "Schwab Network",
+      "publisher": "Schwab Network",
+      "title": "Bull v. Bear: NVDA Weathering Legal Storm as Mag 7 Stock Bounces Off 19-Month Low",
+      "publishedAt": "2026-12-18T20:00:03.000Z",
+      "description": "Characteristics and Risks of Standardized Options: https://bit.ly/2v9tH6D. The theme for the next couple months in Nvidia (NVDA) will be to \"weather the storm,\" says Kevin Hincks. He points to testimonies from CEO Jensen"
+    },
+    {
+      "id": "d7o2e-WG3aI",
+      "source": "cnbc-tv",
+      "show": "CNBC Television",
+      "publisher": "CNBC",
+      "title": "BlackBerry CEO: QNX is on fire thanks to transition to high-performance compute architecture",
+      "publishedAt": "2026-12-18T19:43:10.000Z",
+      "description": "John Giamatteo, BlackBerry CEO, joins 'Power Lunch' to discuss Q3 earnings, the company's best year since 2003. Giamatteo discusses QNX software driving growth."
+    },
+    {
+      "id": "LRTcvG24iaM",
+      "source": "cnbc-tv",
+      "show": "CNBC Television",
+      "publisher": "CNBC",
+      "title": "How durable is the rebound rally? The Investment Committee weighs in",
+      "publishedAt": "2026-12-18T19:24:57.000Z",
+      "description": "The Investment Committee debate how to play the bounce as stocks rebound after a rough week."
+    },
+    {
+      "id": "Xq59DCmyBVI",
+      "source": "cnbc-tv",
+      "show": "CNBC Television",
+      "publisher": "CNBC",
+      "title": "Consumer spending on entertainment remains strong, says G Squared Private Wealth's Victoria Greene",
+      "publishedAt": "2026-12-18T19:22:15.000Z",
+      "description": "Victoria Greene, G Squared Private Wealth CIO, joins 'The Exchange' to discuss why it's a huge fourth quarter for movie theaters."
+    },
+    {
+      "id": "7B9m5RwW2f8",
+      "source": "cnbc-tv",
+      "show": "CNBC Television",
+      "publisher": "CNBC",
+      "title": "Sotheby's CEO Charles Stewart on 2026 performance, growth of U.S. luxury markets",
+      "publishedAt": "2026-12-18T19:20:22.000Z",
+      "description": "Charles Stewart, CEO of Sotheby’s, joins 'Squawk on the Street' to discuss the company's record 2026 performance, the growth of the luxury market, and more."
+    },
+    {
+      "id": "gkNZSlbIQkk",
+      "source": "cnbc-tv",
+      "show": "CNBC Television",
+      "publisher": "CNBC",
+      "title": "Carnival CEO Josh Weinstein: People are spending their money on experiences in force",
+      "publishedAt": "2026-12-18T19:19:36.000Z",
+      "description": "Carnival Corporation CEO Josh Weinstein joins 'Squawk on the Street' to discuss consumers' demand for travel, the company's latest earnings report, and more."
+    },
+    {
+      "id": "Cgx4-8A6gxc",
+      "source": "yahoo-finance",
+      "show": "Yahoo Finance",
+      "publisher": "Yahoo Finance",
+      "title": "Why Nike may need to sell fewer Jordans",
+      "publishedAt": "2026-12-18T19:00:13.000Z",
+      "description": "Could Nike strengthen the Jordan brand by selling fewer pairs? On Sozzi Unleashed, Brian Sozzi asks Guggenheim Securities analyst Simeon Siegel what’s holding Nike’s turnaround back. Siegel explains how chasing volume ca"
+    },
+    {
+      "id": "rFW7fbAsmic",
+      "source": "schwab-network",
+      "show": "Schwab Network",
+      "publisher": "Schwab Network",
+      "title": "Ca$htag$: ANT, OpenAI Competition Ramps, Claude Pulls Ahead in Coding",
+      "publishedAt": "2026-12-18T19:00:12.000Z",
+      "description": "Megan Brantley is looking at market share for Anthropic (ANT) as a key indicator for the Claude parent company's health. @LikeFolio's data shows OpenAI's ChatGPT pulling ahead of Claude, though Megan points out that Anth"
+    },
+    {
+      "id": "Qj3TAPCA7OI",
+      "source": "yahoo-finance",
+      "show": "Yahoo Finance",
+      "publisher": "Yahoo Finance",
+      "title": "Sozzi's seven awful Nike earnings takeaways, and why Micron is under pressure | Sozzi Unleashed",
+      "publishedAt": "2026-12-18T18:54:15.000Z",
+      "description": "Brian Sozzi, host of Sozzi Unleashed, lists seven awful things he sees in Nike's earnings and says Micron's stock is under pressure after its CEO pointed to weak demand in China. Simeon Siegel, Managing Director and Seni"
+    },
+    {
+      "id": "zvK-lAX90jU",
+      "source": "schwab-network",
+      "show": "Schwab Network",
+      "publisher": "Schwab Network",
+      "title": "MU Earnings Need \"More Clear Signals\" for Growth, Competitors Offer Sign",
+      "publishedAt": "2026-12-18T18:30:02.000Z",
+      "description": "Memory becoming more expensive is a hinderance for consumers but a sign of strength for Micron (MU), argues Yael Ossowski. As the AI buildout continues, he's watching for \"more clear signals\" that the buildout will conti"
+    },
+    {
+      "id": "658zjdcPblM",
+      "source": "yahoo-finance",
+      "show": "Yahoo Finance",
+      "publisher": "Yahoo Finance",
+      "title": "We finally know why Bitcoin kept falling",
+      "publishedAt": "2026-12-18T18:00:14.000Z",
+      "description": "CleanSpark sold about 7,442 Bitcoin since September 30 for roughly $372 million, averaging close to $49,990 a coin, and put the money into its Texas data center sites. Its holdings fell 44%, from 13,530 Bitcoin at the fi"
+    },
+    {
+      "id": "jUiR0yvQyjA",
+      "source": "the-economist",
+      "show": "The Economist",
+      "publisher": "The Economist",
+      "title": "Why Hungary is The Economist's country of the year 2026",
+      "publishedAt": "2026-12-18T15:00:09.000Z",
+      "description": "Hungary is The Economist’s country of the year for 2026. Subscribe: https://www.youtube.com/@TheEconomist?sub_confirmation=1 Adam Roberts, The Economist’s foreign editor, joins Zanny Minton Beddoes, the editor-in-chief,"
+    },
+    {
+      "id": "_01NWbcOxhU",
+      "source": "yahoo-finance",
+      "show": "Yahoo Finance",
+      "publisher": "Yahoo Finance",
+      "title": "Who is to blame for Nvidia chips reaching China? | The 8:30",
+      "publishedAt": "2026-12-18T14:52:26.000Z",
+      "description": "The hosts take on Thursday's Senate hearing with the Commerce Secretary and ask who was responsible for stopping chips from being smuggled to China. Wedbush's Matt Bryson explains why Micron fell after a good quarter, an"
+    },
+    {
+      "id": "YcCJWjSHEwM",
+      "source": "bloomberg-originals",
+      "show": "Bloomberg Originals",
+      "publisher": "Bloomberg",
+      "title": "How Lab-Grown Diamonds Pushed a Nation to the Brink",
+      "publishedAt": "2026-12-18T09:00:01.000Z",
+      "description": "Botswana was built on diamonds. The African nation leveraged mineral wealth to transform itself into one of the continent’s greatest economic success stories. But falling prices and competition from lab-grown alternative"
+    },
+    {
+      "id": "MpaUnwvFTvc",
+      "source": "yahoo-finance",
+      "show": "Yahoo Finance",
+      "publisher": "Yahoo Finance",
+      "title": "Are Companies Deploying Too Many AI Agents?",
+      "publishedAt": "2026-12-18T00:30:22.000Z",
+      "description": "Always-on AI agents are taking off so fast that Cognition is holding some of them back. Cognition President Jeff Wang tells Deirdre Bosa why the company scopes every agent rollout around ROI, how persistent Devin Bots ar"
+    },
+    {
+      "id": "3ePjkOLZTaE",
+      "source": "cnbc-international",
+      "show": "CNBC International",
+      "publisher": "CNBC",
+      "title": "Why Hollywood is turning to the Middle East",
+      "publishedAt": "2026-12-17T12:30:19.000Z",
+      "description": "When a blockbuster films abroad, a government often picks up part of the bill. Abu Dhabi pays productions back between 35% and 50% of what they spend there. Mission: Impossible, F1 and all three Dune films have taken the"
+    },
+    {
+      "id": "y7kJq2NPyUM",
+      "source": "cnbc-international",
+      "show": "CNBC International",
+      "publisher": "CNBC",
+      "title": "AI’s $100 Trillion Future? An Investor’s 2027 Outlook",
+      "publishedAt": "2026-12-17T05:00:18.000Z",
+      "description": "Is the AI boom entering a more difficult phase — or is it only just beginning? Shaires CEO Vick Seth joins CNBC’s Arjun Kharpal for a look ahead at the AI investment landscape in 2027. Seth argues that AI remains an “epi"
+    },
+    {
+      "id": "oqKlMSxGU0Y",
+      "source": "wsj",
+      "show": "The Wall Street Journal",
+      "publisher": "The Wall Street Journal",
+      "title": "How Japan’s New Tech Could Change How We Age | WSJ",
+      "publishedAt": "2026-12-16T19:30:11.000Z",
+      "description": "Japan has reached a remarkable milestone: more than 100,000 people are now aged 100 or older. But living longer doesn’t necessarily mean living independently. Robotic caregivers, wearable exoskeletons and autofocusing ey"
+    },
+    {
+      "id": "FDueQHp7oCU",
+      "source": "wsj",
+      "show": "The Wall Street Journal",
+      "publisher": "The Wall Street Journal",
+      "title": "This Could Be the World’s First Commercial Psychedelic Drug | WSJ",
+      "publishedAt": "2026-12-15T20:00:28.000Z",
+      "description": "British pharmaceutical company Compass Pathways is hoping to soon bring the first federally approved psychedelic drug to the U.S. In November, the publicly traded company submitted a new drug application to the FDA for a"
+    },
+    {
+      "id": "dX2Tk0NDMuE",
+      "source": "bloomberg-originals",
+      "show": "Bloomberg Originals",
+      "publisher": "Bloomberg",
+      "title": "When Employees Turn AI Against the Company",
+      "publishedAt": "2026-12-15T00:00:25.000Z",
+      "description": "Early in 2026, executives at Danish energy-tech startup Float discovered one of their employees was using artificial intelligence to download the company’s intellectual property. With the use of chat logs, Bloomberg reve"
+    },
+    {
+      "id": "VTf3PI3Gips",
+      "source": "the-economist",
+      "show": "The Economist",
+      "publisher": "The Economist",
+      "title": "Putin's war in Ukraine is wrecking Russia | The Economist",
+      "publishedAt": "2026-12-12T17:00:02.000Z",
+      "description": "Russia’s war in Ukraine is the bloodiest in decades. Is Vladimir Putin losing his grip? Subscribe: https://www.youtube.com/@TheEconomist?sub_confirmation=1 Since September Ukraine has taken more ground than it has ceded"
+    },
+    {
+      "id": "89zWzCfmu1Q",
+      "source": "cnbc-international",
+      "show": "CNBC International",
+      "publisher": "CNBC",
+      "title": "Inside Talabat's $120 Million Bet Beyond Food",
+      "publishedAt": "2026-12-12T02:00:19.000Z",
+      "description": "Talabat built its business on food delivery. Now it's investing $120 million to become an everyday app, with groceries at the centre of its next phase of growth. CEO Toon Gyssels tells CNBC's Dan Murphy why groceries cou"
+    },
+    {
+      "id": "SWKQIBD2AQc",
+      "source": "the-economist",
+      "show": "The Economist",
+      "publisher": "The Economist",
+      "title": "Anduril CEO: Who's responsible when AI weapons kill?",
+      "publishedAt": "2026-12-11T18:39:52.000Z",
+      "description": "Autonomous weapons are changing who makes decisions in war. Subscribe: https://www.youtube.com/@TheEconomist?sub_confirmation=1 Brian Schimpf is the co-founder and chief executive of Anduril, a defence-technology firm. H"
+    },
+    {
+      "id": "rXipBpQDQBM",
+      "source": "bloomberg-originals",
+      "show": "Bloomberg Originals",
+      "publisher": "Bloomberg",
+      "title": "How China Is Trying to Catch Up on AI Chips",
+      "publishedAt": "2026-12-11T09:00:17.000Z",
+      "description": "The Jensen Huang saga has put China’s quest for advanced artificial intelligence chips under new scrutiny. While Beijing has made rapid progress in AI, particularly through competitive models such as DeepSeek, its inabil"
+    },
+    {
+      "id": "AMhMZsPBm-g",
+      "source": "the-economist",
+      "show": "The Economist",
+      "publisher": "The Economist",
+      "title": "The full Bill Gates interview: the AI risks no government is ready for | The Economist",
+      "publishedAt": "2026-12-10T21:11:29.000Z",
+      "description": "Artificial intelligence will cause “periods of unbelievable turmoil”, says Bill Gates. Subscribe: https://www.youtube.com/@TheEconomist?sub_confirmation=1 The Microsoft co-founder is feeling AI angst. He believes the tec"
+    },
+    {
+      "id": "I8buV4e5Fus",
+      "source": "wsj",
+      "show": "The Wall Street Journal",
+      "publisher": "The Wall Street Journal",
+      "title": "What North Korea’s Massive Hacker Army Reveals About the Regime | WSJ",
+      "publishedAt": "2026-12-10T17:30:29.000Z",
+      "description": "North Korea has built a sophisticated cybercrime operation capable of stealing billions of dollars. From identifying gifted students at an early age to deploying hackers overseas, Kim Jong Un’s cyberwarfare operation has"
+    },
+    {
+      "id": "Y2Fxu1t4zL0",
+      "source": "cnbc-international",
+      "show": "CNBC International",
+      "publisher": "CNBC",
+      "title": "Understanding What Really Drives You | Voyager CEO Dylan Taylor",
+      "publishedAt": "2026-12-08T05:00:25.000Z",
+      "description": "For much of his career, Dylan Taylor was driven by a fear of failure. But a conversation with a Tibetan monk at Davos in 2008 challenged his understanding of leadership and the motivations behind his ambition. Despite ri"
+    },
+    {
+      "id": "whnnj_DhTF4",
+      "source": "bloomberg-originals",
+      "show": "Bloomberg Originals",
+      "publisher": "Bloomberg",
+      "title": "Russia, Europe's Future and the Lessons of War With Kaja Kallas | Leaders with Lacqua",
+      "publishedAt": "2026-12-06T09:00:28.000Z",
+      "description": "Kaja Kallas was born under Soviet rule in Estonia. Today, she's a vice president of the European Commission, known for her tough stance against Russia. In this episode of Leaders, she tells Francine Lacqua about her expe"
+    },
+    {
+      "id": "1tREDjL07KA",
+      "source": "bloomberg-originals",
+      "show": "Bloomberg Originals",
+      "publisher": "Bloomberg",
+      "title": "Why Ukraine Is Bracing For Its Toughest Winter",
+      "publishedAt": "2026-12-04T09:00:21.000Z",
+      "description": "Having killed tens of thousands of Ukrainians across 12 years of conflict and targeting infrastructure in what the United Nations deems a war crime, Russia’s Vladimir Putin is trying to break Ukraine just as the US under"
+    },
+    {
+      "id": "kVsceHZkgBA",
+      "source": "bloomberg-originals",
+      "show": "Bloomberg Originals",
+      "publisher": "Bloomberg",
+      "title": "Inside Hong Kong's Deadly Fire | Bloomberg Investigates",
+      "publishedAt": "2026-12-03T09:00:27.000Z",
+      "description": "On November 26, 2025, Hong Kong firefighters were called to Wang Fuk Court, a complex of eight 31-story residential towers. What followed was the city’s deadliest fire in almost eight decades, an inferno that claimed 168"
+    },
+    {
+      "id": "guz2FMkmowQ",
+      "source": "cnbc-international",
+      "show": "CNBC International",
+      "publisher": "CNBC",
+      "title": "Can A Pipeline Win Back The World’s Trust In Gulf Oil?",
+      "publishedAt": "2026-12-01T13:30:28.000Z",
+      "description": "The Strait of Hormuz carries about a fifth of the world's oil. When war closed it in 2026, the UAE's pipeline to the eastern Emirate of Fujairah became one of the few ways around it. But can any bypass replace an open st"
+    },
+    {
+      "id": "zXwDIKyZloA",
+      "source": "cnbc-international",
+      "show": "CNBC International",
+      "publisher": "CNBC",
+      "title": "China’s EV Makers Are Becoming AI Companies",
+      "publishedAt": "2026-12-01T05:00:35.000Z",
+      "description": "Chinese electric-vehicle makers are evolving into AI companies. Xpeng President Brian Gu joins CNBC’s Arjun Kharpal to discuss China’s fast-growing EV market, the company’s global expansion and why AI is now at the centr"
+    },
+    {
+      "id": "_HY_xI6C4Xk",
+      "source": "cnbc-international",
+      "show": "CNBC International",
+      "publisher": "CNBC",
+      "title": "How the Middle East Conflict Is Changing Global Trade Routes",
+      "publishedAt": "2026-11-28T02:00:11.000Z",
+      "description": "Geopolitical tensions are disrupting established trade routes, forcing logistics companies to find new ways to move goods while managing rising costs and limited shipping capacity. For Aramex, that means exploring altern"
+    },
+    {
+      "id": "7xqlbqXpx3c",
+      "source": "bloomberg-originals",
+      "show": "Bloomberg Originals",
+      "publisher": "Bloomberg",
+      "title": "How Canada May Be Winning Trump’s Trade War",
+      "publishedAt": "2026-11-27T09:00:23.000Z",
+      "description": "Donald Trump’s tariffs exposed a vulnerability Canada can no longer ignore: its deep dependence on the US. Now, Prime Minister Mark Carney is using the US president’s trade war as a vehicle to cut that reliance, diversif"
+    },
+    {
+      "id": "XrdT5fABZto",
+      "source": "cnbc-international",
+      "show": "CNBC International",
+      "publisher": "CNBC",
+      "title": "Why AI Agents Orchestrators Are In High Demand",
+      "publishedAt": "2026-11-26T14:00:16.000Z",
+      "description": "The hottest new job didn’t exist 2 years ago, and most people still can’t explain what it is. AI orchestration is the fastest-growing cluster of skills involving AI agents on job posts, according to AI specialist recruit"
+    },
+    {
+      "id": "-SsucWWqCjM",
+      "source": "cnbc-international",
+      "show": "CNBC International",
+      "publisher": "CNBC",
+      "title": "Why You Need to Put Yourself in Luck's Way | IFS CEO Mark Moffat",
+      "publishedAt": "2026-11-24T05:00:24.000Z",
+      "description": "Mark Moffat was on track for a successful career at PwC when a senior executive told him something unexpected: he would make a great partner, but he'd never reach his full potential. The remark stayed with him. Moffat we"
+    },
+    {
+      "id": "gleqEIsAvVg",
+      "source": "cnbc-international",
+      "show": "CNBC International",
+      "publisher": "CNBC",
+      "title": "How Foxconn is moving beyond Apple's iPhone empire with AI",
+      "publishedAt": "2026-11-20T22:00:10.000Z",
+      "description": "Hon Hai Technology Group, better known as Foxconn, is betting on AI infrastructure to drive its next phase of growth. Chairman Young Liu tells Christine Tan that AI infrastructure could account for more than 60% to 65% o"
+    },
+    {
+      "id": "2dvmA3vlfj0",
+      "source": "cnbc-international",
+      "show": "CNBC International",
+      "publisher": "CNBC",
+      "title": "He Built A Unicorn. It Nearly Cost Him His Life.",
+      "publishedAt": "2026-11-19T14:00:24.000Z",
+      "description": "When Mohamad Ballout applied for banking jobs in 2008, the year the global financial system came close to collapse, he was rejected by all of them. He started a business instead. With his brother, and later his cousin, h"
+    },
+    {
+      "id": "R4d6u74DgcY",
+      "source": "cnbc-international",
+      "show": "CNBC International",
+      "publisher": "CNBC",
+      "title": "What happens when stocks start trading like crypto?",
+      "publishedAt": "2026-11-17T05:00:24.000Z",
+      "description": "Payward co-CEO Dave Ripley joins CNBC’s Arjun Kharpal to discuss how tokenized equities could reshape financial markets. He explains why global investors are using blockchain-based versions of public stocks, why traditio"
+    },
+    {
+      "id": "G8iVQfRAw6M",
+      "source": "cnbc-international",
+      "show": "CNBC International",
+      "publisher": "CNBC",
+      "title": "Why the Hormuz Crisis Could Trigger a Global Food Price Shock",
+      "publishedAt": "2026-11-14T02:00:37.000Z",
+      "description": "Disruption to the Strait of Hormuz is raising concerns about global fertilizer supplies and the potential impact on food prices. Fertiglobe CEO Ahmed El-Hoshy says around 30% of global urea exports pass through the strat"
+    },
+    {
+      "id": "byil0yzD-Bw",
+      "source": "cnbc-international",
+      "show": "CNBC International",
+      "publisher": "CNBC",
+      "title": "Learning When to Question Your Assumptions | Former BP CEO Lord John Browne",
+      "publishedAt": "2026-11-10T05:00:08.000Z",
+      "description": "Lord John Browne was one of Britain's most influential business leaders, transforming BP through a series of major acquisitions and publicly challenging the oil industry's approach to climate change. But throughout his c"
+    },
+    {
+      "id": "iPEPUT_sCFA",
+      "source": "cnbc-international",
+      "show": "CNBC International",
+      "publisher": "CNBC",
+      "title": "How An $8.8 Billion Deal Transformed Resonac For The AI Boom",
+      "publishedAt": "2026-11-06T22:00:33.000Z",
+      "description": "Japanese materials company Resonac is betting that increasingly powerful artificial intelligence chips will drive demand for the specialized materials needed to connect, protect and cool them. The company was formed afte"
+    }
+  ]
+}
