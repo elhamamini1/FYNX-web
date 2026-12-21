@@ -113,6 +113,14 @@ const keywords = {
     ],
     "intent": "membership"
   },
+  "FYNX Data": {
+    "primaryKeyword": "financial dataset catalog",
+    "secondaryKeywords": [
+      "financial data sources and licensing",
+      "market data feed status"
+    ],
+    "intent": "external"
+  },
   "My accounts": {
     "primaryKeyword": "trading account analytics and statement import",
     "secondaryKeywords": [
@@ -695,7 +703,7 @@ add({file:'partnerships.html',h1:'Financial Tools Advertising and Partnership In
  section('Keep product claims reviewable','Explain the service’s real availability and material restrictions. A waitlist should remain a waitlist, an illustrative calculation should not be presented as a guaranteed result, and a paid relationship needs a clear description. Supporting links help the team assess what can accurately be said to readers.')],faq:[qa('Does sending an inquiry reserve advertising space?','No. Scope, availability, terms and approval must be agreed for the specific proposal.'),qa('Where should customer support questions go?','Use the general Contact & support page for product assistance. The partnership route is intended for business proposals.')],related:['/about','/contact','/affiliate-disclosure']});
 
 const hubs = [
- ['index.html','Financial Market Research and Trading Tools','Explore market research, financial news, trading calculators, lessons and account tools from the FYNX Finance World public directory.',['Finance World'],'information','Overview','home','People choosing the right starting point for a financial research task.',
+ ['index.html','Financial Market Research and Trading Tools','Explore market research, financial news, trading calculators, lessons and account tools from the FYNX public directory.',['Finance World'],'information','Overview','home','People choosing the right starting point for a financial research task.',
   [['Choose a task before a workspace','Use calculators for a defined numerical question, research tools for source-backed investigation, and learning pages for concepts and practice. The public pages explain inputs and limitations before a private account workflow is needed.'],['From information to a recorded decision','For a hypothetical forex plan, read the relevant lesson, calculate pip value and position size, check the event calendar, and record the plan in a journal. Each step answers a separate question; linking them does not establish that a trade is appropriate.']],
   [['Which tools can I read without an account?','Public calculator pages, product guides, lessons and API documentation are available without opening private account data. Saving and syncing supported records requires sign-in.'],['Are all products currently available?','No. The directory distinguishes free tools, account features, paid products, developer previews, waitlists and paused purchases. Read the status on the specific product page.']],['/calculator','/tools/research-desk','/learn','/financial-terminal']],
  ['about.html','Financial Research, Trading Tools and Education at FYNX','Learn what FYNX Finance World provides, how its tools fit together and where to find product availability and support.',['About FYNX'],'information','Company','company','Readers checking the company and scope behind the tools.',

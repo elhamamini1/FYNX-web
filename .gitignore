@@ -8,6 +8,7 @@ output/playwright/
 output/
 .playwright-cli/
 firebase-debug.log
+data-site/.firebase/
 .deploy-work/
 
 # Private Quant provider cache, saved user records and credentials
@@ -27,3 +28,4 @@ firebase-debug.log
 assets/config/satellite.json
 .deploy-data/
 .deploy-enterprise/
+__pycache__/

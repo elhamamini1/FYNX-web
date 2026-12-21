@@ -99,3 +99,54 @@ if (dir) test('published Cboe nodes match actual strike, side and expiration and
   assert.equal(A.surface(u,today).find(s=>s.date===slice.date).nodes.has(k),false);
   assert.ok(!A.surface(u,slice.date).some(s=>s.date===slice.date));
 });
+
+function breadthRegression() {
+  const source = fs.readFileSync(path.join(__dirname, '../assets/js/terminal/monitor.js'), 'utf8');
+  const start = source.indexOf('    function movers()'), end = source.indexOf('    function rotation(', start);
+  assert.ok(start >= 0 && end > start);
+  const el = (tag, cls, text = '') => ({tag, cls, textContent:text, children:[], style:{}, attrs:{},
+    setAttribute(k,v){this.attrs[k]=v;},append(...n){this.children.push(...n);},replaceChildren(...n){this.children=n;}});
+  const exec = new Function('ranked','breadthDirection','card','jump','muted','group','el','btn','T','pick','shortOf','percent','full','select','breadthDates','data','bench','rows','n','staleMarket','quotes',
+    source.slice(start,end)+'; return movers();');
+  function draw(ranked, direction='all', data=ranked) {
+    const picked=[];
+    const b=exec(ranked,direction,(title,link)=>{const n=el('card','',title);n.append(link);return n;},()=>el('a'),
+      text=>el('p','',text),(cls,...kids)=>{const n=el('div',cls);n.append(...kids);return n;},
+      el,(_text,cls,click,aria)=>Object.assign(el('button',cls,aria),{click}),
+      {heatColor:(_r,v)=>String(v)},id=>picked.push(id),x=>x,x=>String(x)+'%',x=>x,
+      (aria,items,value,change)=>Object.assign(el('select','',aria),{items,value,change}), 'all', data, 'UP', ()=>[], 1, ()=>true, {});
+    return {b,picked};
+  }
+  const {b,picked}=draw([{id:'UP',ret:2},{id:'FLAT',ret:0},{id:'DN',ret:-1}]);
+  const locate=tag=>b.children.find(n=>n.tag===tag), filter=locate('select');
+  const grid=b.children.find(n=>n.cls==='heat'), summary=b.children.find(n=>n.cls==='pair');
+  const status=b.children.find(n=>n.attrs.role==='status'), labels=()=>grid.children.map(n=>n.textContent);
+  assert.deepEqual(labels(),['Inspect UP','Inspect FLAT','Inspect DN']);
+  const previous=grid.children[2].style.backgroundColor;
+  filter.change('down'); assert.deepEqual(labels(),['Inspect DN']);
+  assert.equal(grid.children[0].style.backgroundColor,previous);
+  grid.children[0].click(); assert.deepEqual(picked,['DN']);
+  assert.equal(locate('select'),filter);
+  assert.equal(status.textContent,'Showing 1 of 3 ranked markets.');
+  assert.deepEqual(summary.children.map(n=>n.textContent),['1 rising','1 flat','1 falling']);
+  filter.change('flat'); assert.deepEqual(labels(),['Inspect FLAT']);
+  filter.change('up'); assert.deepEqual(labels(),['Inspect UP']);
+  filter.change('all'); assert.deepEqual(labels(),['Inspect UP','Inspect FLAT','Inspect DN']);
+  const empty=draw([{id:'ONLYUP',ret:1}],'down').b;
+  assert.equal(empty.children.find(n=>n.attrs.role==='status').textContent,'No ranked markets match this direction.');
+  assert.equal(draw([]).b.children.some(n=>n.tag==='select'),false);
+  const close=(from,to)=>[[from,1],[to,2]], dates=close('2026-12-18','2026-12-20');
+  const sample=[{id:'UP',ret:2,points:dates},{id:'DOWN',ret:-1,points:dates},
+    {id:'DIFF',ret:1,points:close('2026-12-17','2026-12-20')},{id:'OTHER',ret:-2,points:close('2026-12-18','2026-12-19')}];
+  const m=draw(sample).b, choices=m.children.filter(x=>x.tag==='select'), box=m.children.find(x=>x.cls==='heat');
+  const visible=()=>box.children.map(x=>x.textContent);
+  choices[1].change('matched'); assert.deepEqual(visible(),['Inspect UP','Inspect DOWN']);
+  assert.match(m.children.find(x=>x.attrs.role==='status').textContent,/2 of 2 markets with benchmark dates 2026-12-18 to 2026-12-20/);
+  choices[0].change('down'); assert.deepEqual(visible(),['Inspect DOWN']);
+  choices[1].change('all'); assert.deepEqual(visible(),['Inspect DOWN','Inspect OTHER']);
+  const stale=draw(sample,'all',[{...sample[0],old:true},...sample.slice(1)]).b;
+  stale.children.filter(x=>x.tag==='select')[1].change('matched');
+  assert.match(stale.children.find(x=>x.attrs.role==='status').textContent,/Benchmark dates unavailable/);
+}
+
+test('Terminal Monitor breadth filters direction without changing the board or heat scale', breadthRegression);

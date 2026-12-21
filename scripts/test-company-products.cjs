@@ -44,6 +44,19 @@ test('company catalog uses real public destinations and distinguishes unavailabl
   }
 });
 
+test('the FYNX Data link shares the existing Resources section on public information pages', () => {
+  const href = products.find(item => item.name === 'FYNX Data').href;
+  for (const slug of ['affiliate-disclosure', 'contact', 'cookie-policy', 'data-sources', 'partners', 'privacy', 'risk-disclosure', 'terms']) {
+    const dom = new JSDOM(read(slug + '.html').match(/<footer>[\s\S]*?<\/footer>/)[0]);
+    const footer = dom.window.document.querySelector('footer');
+    const sections = [...footer.querySelectorAll('.footer-section')].filter(section => section.querySelector('h3')?.textContent === 'Resources');
+    assert.equal(sections.length, 1, slug);
+    assert.deepEqual([...sections[0].querySelectorAll('a')].map(link => link.getAttribute('href')),
+      ['/partners', href, '/risk-disclosure', '/affiliate-disclosure'], slug);
+    dom.window.close();
+  }
+});
+
 async function page() {
   const errors = [], vc = new VirtualConsole();
   vc.on('jsdomError', error => errors.push(error.message));
@@ -259,4 +272,22 @@ test('modified product link clicks preserve the open directory and native link b
     assert.equal(dialog.open,false,'Ordinary same-tab navigation closes the directory');
     assert.equal(trigger.getAttribute('aria-expanded'),'false');
   } finally {dom.window.close();}
+});
+
+test('Data, API and Enterprise each have a single searchable destination in the menu and directory', async () => {
+  const {dom,w} = await page();
+  const directory = new JSDOM(read('products.html'));
+  try {
+    const {dialog} = openDirectory(w); await tick();
+    const input = dialog.querySelector('[data-company-products-search]');
+    const group = directory.window.document.querySelector('main [data-product-group]');
+    assert.equal(group.id, 'products-data-enterprise');
+    for (const [search, destination] of [['public catalog','https://data.fynxfinanceworld.com/'],['request builder','/api/'],['enterprise console','/enterprise/']]) {
+      assert.equal(group.querySelectorAll('a[href="'+destination+'"]').length,1);
+      input.value = search;
+      input.dispatchEvent(new w.Event('input', {bubbles:true}));
+      const visible = [...dialog.querySelectorAll('[data-product-item]')].filter(item => !item.closest('[hidden]'));
+      assert.deepEqual(visible.map(item => item.querySelector('a').getAttribute('href')), [destination]);
+    }
+  } finally { w.close(); directory.window.close(); }
 });

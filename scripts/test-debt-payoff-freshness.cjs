@@ -624,3 +624,37 @@ test('invalid fees and unknown payoff savings preserve the original principal co
   assert.equal(el('upfrontFee').attributes.get('aria-invalid'),undefined);
   assert.match(el('upfrontResult').textContent,/Net savings after the fee cannot be estimated/);
 });
+
+test('editing the first payment month clears only status for the previous dated CSV', () => {
+  const {el, fire, files} = boot();
+  const edit = (month,event='input') => {el('payoffStartMonth').value=month;fire('payoffStartMonth',event);};
+  const status = el('scheduleExportStatus');
+  edit('2026-12');
+  fire('datedExportBtn','click');
+  assert.match(status.textContent,/CSV prepared/);
+  edit(' 2026-12 ','change');
+  assert.match(status.textContent,/CSV prepared/);
+  edit('');
+  assert.equal(status.textContent,'');
+  assert.equal(el('datedExportBtn').disabled,true);
+  assert.equal(files.length,1);
+  fire('scheduleExportBtn','click');
+  edit('2027-04');
+  assert.match(status.textContent,/CSV prepared/);
+  fire('datedExportBtn','click');
+  assert.match(files.at(-1).body,/2027-04,1,/);
+  edit('2027-13');
+  assert.equal(status.textContent,'');
+  assert.equal(el('datedExportBtn').disabled,true);
+});
+
+test('editing the month clears an outdated dated CSV download failure', () => {
+  const {el, fire} = boot({downloadsSupported:false});
+  el('payoffStartMonth').value='2026-12';
+  fire('payoffStartMonth','input');
+  fire('datedExportBtn','click');
+  assert.match(el('scheduleExportStatus').textContent,/couldn’t prepare/);
+  el('payoffStartMonth').value='2027-01';
+  fire('payoffStartMonth','change');
+  assert.equal(el('scheduleExportStatus').textContent,'');
+});

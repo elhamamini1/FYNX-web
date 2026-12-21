@@ -100,7 +100,7 @@
       }
     }
     state.seeded = true;
-    let ids, data, available, stats, ranked;
+    let ids, data, available, stats, ranked, breadthDirection = 'all', breadthDates = 'all';
     const series = new Map(), rows = id => {
       if (!series.has(id)) series.set(id,A.history(quotes[id]));
       return series.get(id);
@@ -259,12 +259,33 @@
         const s = el('span'); s.style.flex=String(count); s.style.background=color; bar.append(s);
       }
       const grid = group('heat'), max = Math.max(...ranked.map(d => Math.abs(d.ret)));
-      ranked.forEach(d => {
-        const b = btn('','mw-cell',() => pick(d.id),'Inspect '+d.id);
-        b.style.backgroundColor = d.ret === 0 ? 'var(--p2)' : T.heatColor(d.ret, 0.15 + 0.64 * Math.sqrt(Math.abs(d.ret) / max));
-        b.append(el('b','',shortOf(d.id)),el('span','',percent(d.ret))); b.title=full(d.id); grid.append(b);
-      });
-      box.append(bar,grid,muted('Ranked by price change · dates can differ by market.')); return box;
+      const count = muted(''); count.setAttribute('role','status');
+      const filter = select('Market breadth direction', [['all','All changes'],['up','Rising only'],['flat','Flat only'],['down','Falling only']],
+        breadthDirection, value => { breadthDirection = value; paint(); });
+      const benchmark = data.find(d => d.id === bench) || {points: rows(bench).slice(-n-1), old: staleMarket(quotes[bench])};
+      const bounds = !benchmark.old && benchmark.points?.length === n + 1
+        ? [benchmark.points[0][0], benchmark.points.at(-1)[0]] : null;
+      const dateFilter = select('Market breadth date coverage', [['all','All date windows'],['matched','Same start/end as benchmark']],
+        breadthDates, value => { breadthDates = value; paint(); });
+      function paint() {
+        const eligible = breadthDates === 'matched' ? ranked.filter(d => bounds &&
+          d.points?.[0]?.[0] === bounds[0] && d.points?.at(-1)?.[0] === bounds[1]) : ranked;
+        const visible = eligible.filter(d => breadthDirection === 'up' ? d.ret > 0 :
+          breadthDirection === 'flat' ? d.ret === 0 : breadthDirection === 'down' ? d.ret < 0 : true);
+        grid.replaceChildren();
+        visible.forEach(d => {
+          const b = btn('','mw-cell',() => pick(d.id),'Inspect '+d.id);
+          b.style.backgroundColor = d.ret === 0 ? 'var(--p2)' : T.heatColor(d.ret, 0.15 + 0.64 * Math.sqrt(Math.abs(d.ret) / max));
+          b.append(el('b','',shortOf(d.id)),el('span','',percent(d.ret))); b.title=full(d.id); grid.append(b);
+        });
+        count.textContent = breadthDates === 'matched' ? (bounds
+          ? 'Showing '+visible.length+' of '+eligible.length+' markets with benchmark dates '+bounds[0]+' to '+bounds[1]+'.'
+          : 'Benchmark dates unavailable. Choose all date windows or another benchmark.') : visible.length
+          ? 'Showing '+visible.length+' of '+ranked.length+' ranked markets.'
+          : 'No ranked markets match this direction.';
+      }
+      paint();
+      box.append(bar,filter,dateFilter,count,grid,muted('Ranked by price change. Matching dates compares start and end only; intermediate sessions may differ.')); return box;
     }
     function rotation(large) {
       const box = card('Rotation vs '+ shortOf(bench),large ? jump('Matrix','matrix') : jump('Replay','rotation'));

@@ -376,7 +376,7 @@
 <script src="/assets/vendor/decimal.js" defer></script>
 <script src="/assets/js/stock-two-exit.js?v=20261205-first-target-minimum-1" defer></script>
 <script src="/assets/js/calculator-decimal-input.js?v=20261129-1" defer></script>
-<script src="/assets/js/stock-purchase-budget.js?v=20261216-stock-cash-budget-1" defer></script>
+<script src="/assets/js/stock-purchase-budget.js?v=20261220-stock-budget-extra-cash-1" defer></script>
 <script src="/assets/js/stock-average-entry.js?v=20261209-sale-preview-1" defer></script>
 <script src="/assets/js/scenario-link.js?v=20261111-scenario-privacy-4" defer></script>
 
@@ -514,6 +514,11 @@
             </div>
 
             <div class="result-item">
+              <div class="result-label">Unused Risk Budget After Rounding</div>
+              <div class="result-value" id="unusedRiskValue">—</div>
+            </div>
+
+            <div class="result-item">
               <div class="result-label">Notes</div>
               <div class="result-value" id="notesValue">—</div>
             </div>
@@ -529,7 +534,7 @@
     </section>
   <section class="tool-explainer" id="stock-purchase-budget" aria-labelledby="stock-purchase-budget-title">
   <h2 id="stock-purchase-budget-title">How many whole shares fit my budget?</h2>
-  <p>Use your own price and an optional one-time purchase fee in USD. This estimate does not use a live quote, include partial shares, or place an order.</p>
+  <p>Use your own price and an optional one-time purchase fee in USD. Extra cash is rounded up to the nearest cent and assumes the same price and one fee for the whole purchase. This estimate does not use a live quote, include partial shares, or place an order.</p>
   <form id="stock-budget-form">
     <div class="form-grid">
       <div class="field"><label for="stock-budget-cash">Cash available (USD)</label><input id="stock-budget-cash" type="text" inputmode="decimal" autocomplete="off" maxlength="32" placeholder="e.g. 1500"></div>
@@ -545,6 +550,7 @@
       <dt>Whole shares</dt><dd id="stock-budget-shares"></dd>
       <dt>Total cost including fee</dt><dd id="stock-budget-spend"></dd>
       <dt>Cash remaining</dt><dd id="stock-budget-left"></dd>
+      <dt>Extra cash to fit at least one more share</dt><dd id="stock-budget-extra"></dd>
     </dl>
   </form>
 </section>
@@ -680,6 +686,7 @@
     const sharesValue = document.getElementById("sharesValue");
     const capitalNeededValue = document.getElementById("capitalNeededValue");
     const maxLossValue = document.getElementById("maxLossValue");
+    const unusedRiskValue = document.getElementById("unusedRiskValue");
     const notesValue = document.getElementById("notesValue");
 
     function formatCurrency(value) {
@@ -702,6 +709,7 @@
       sharesValue.textContent = "0 shares";
       capitalNeededValue.textContent = "$0.00";
       maxLossValue.textContent = "$0.00";
+      unusedRiskValue.textContent = "—";
       notesValue.textContent = "—";
       if (window.FynxStockPlan) window.FynxStockPlan.clear();
     }
@@ -749,9 +757,11 @@
       const budgetUnits = account.units * percent.units;
       const budgetScale = account.scale + percent.scale - 2;
       const shift = budgetScale - priceScale;
-      const sharesExact = shift >= 0
-        ? budgetUnits * 10n ** BigInt(shift) / perShareUnits
-        : budgetUnits / (perShareUnits * 10n ** BigInt(-shift));
+      const dividend = shift >= 0 ? budgetUnits * 10n ** BigInt(shift) : budgetUnits;
+      const divisor = shift >= 0 ? perShareUnits : perShareUnits * 10n ** BigInt(-shift);
+      const sharesExact = dividend / divisor;
+      const remainder = dividend % divisor;
+      const unusedRisk = Number(remainder + "e" + Math.min(priceScale, budgetScale));
 
       const shares = Number(sharesExact);
       const riskAmount = Number(budgetUnits + "e" + budgetScale);
@@ -789,6 +799,8 @@
       sharesValue.textContent = `${shares} ${shares === 1 ? "share" : "shares"}`;
       capitalNeededValue.textContent = formatCurrency(capitalNeeded);
       maxLossValue.textContent = formatCurrency(maxLoss);
+      // This is the unused portion of the modeled stop-loss budget, not free cash.
+      unusedRiskValue.textContent = remainder > 0n && unusedRisk < 0.01 ? "< $0.01" : formatCurrency(unusedRisk);
       notesValue.textContent = notes.join(" • ");
 
       emptyState.style.display = "none";

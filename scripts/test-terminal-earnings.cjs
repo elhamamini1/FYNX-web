@@ -224,5 +224,65 @@ ok(rankedIds('recent') === 'new-missing,new-high,zero,low,old-missing,old-high',
 ok(rankedIds('highest') === 'new-high,old-high,zero,low,new-missing,old-missing','rank signed reactions highest first with newest ties and missing last');
 ok(rankedIds('lowest') === 'low,zero,new-high,old-high,new-missing,old-missing','rank signed reactions lowest first with newest ties and missing last');
 ok(rankedIds('invalid') === rankedIds('recent'),'invalid order keeps the default');
-console.log(fail ? `${fail} earnings check(s) failed` : 'Earnings event study: sessions, abnormal returns, surprises, next date and implied move checks passed');
-process.exit(fail ? 1 : 0);
+
+const guidanceFixtures = [
+ {id:'old',filed:'2025-01-01',session:'before open',react:.02,tone:{guidance:'raised'}},
+ {id:'raised',filed:'2025-05-01',session:'before open',react:.02,tone:{guidance:'raised'},surprise:{surprisePct:5}},
+ {id:'lowered',filed:'2025-08-01',session:'after close',react:-.02,tone:{guidance:'lowered'}},
+ {id:'none',filed:'2025-12-01',tone:{guidance:'none'}},
+ {id:'unknown',filed:'2026-03-02'},
+ {id:'invalid',filed:'2026-03-02',tone:{guidance:'not-an-output'}},
+ {id:'given',filed:'2026-03-02',tone:{guidance:'given'}},
+ {id:'maintained',filed:'2026-03-02',tone:{guidance:'maintained'}}
+];
+const guideRows = (guidance,eps='all',reaction='all',session='all',window='all') =>
+ E.filterReleaseHistory(guidanceFixtures,eps,reaction,session,window,guidance);
+const guideIds=(...args)=>guideRows(...args).map(r=>r.id).join(',');
+ok(guideIds('raised','beat','above','before open','latest4') === 'raised', 'guidance combines with all existing filters and the fixed date window');
+ok(guideIds('raised','all','all','all','latest4') === 'raised', 'guidance does not shift the latest filing window');
+ok(guideIds('none') === 'none' && guideIds('unknown') === 'unknown,invalid', 'none detected and unavailable never get conflated');
+ok(guideIds('lowered') === 'lowered' && guideIds('given') === 'given' && guideIds('maintained') === 'maintained', 'recognized categories remain distinct');
+ok(guideRows('all').length === guidanceFixtures.length && guideIds('lowered','all','above') === '', 'all preserves history, conflicting filters remain empty');
+const guideCsv = E.releaseHistoryCsv('AAPL', guideRows('lowered'));
+ok(guideCsv.includes('2025-08-01') && !guideCsv.includes('2025-05-01'), 'CSV receives only releases in the selected guidance cohort');
+
+
+async function previewRace(source){
+ const start=source.indexOf('  let previewGeneration = 0;');
+ const oldStart=source.indexOf('  async function renderPanel()');
+ const end=source.indexOf('  async function renderPage',oldStart);
+ for(const mode of ['newer','oldError','newError','nonstock','detached']){
+  const stub=()=>({isConnected:true,replaceChildren(){},append(){}});
+  let host=stub(),status='',badge='Previous symbol',reports=[];
+  const pending=new Map(),T={S:{sym:{symbol:'AAPL',cls:'stock'}}};
+  const ctx={T,EV:{sym:'AAPL'},panel:()=>host,empty:(_,value)=>{status=value;},
+   get:s=>new Promise((resolve,reject)=>pending.set(s,{resolve,reject})),report:(_,e)=>reports.push(e.message),
+   $:()=>host,setText:(_,v)=>{badge=v;},el:stub,kpis(){},requestAnimationFrame(){},pct:()=>''};
+  const render=Function(...Object.keys(ctx),source.slice(start<0?oldStart:start,end)+'\nreturn renderPanel;')(...Object.values(ctx));
+  const first=render();
+  ok(badge==='', 'starting an Earnings Preview clears the prior symbol badge');
+  T.S.sym=mode==='nonstock'?{symbol:'EURUSD',cls:'fx'}:{symbol:'NVDA',cls:'stock'};
+  let second;
+  if(mode==='detached'){host.isConnected=false;host=stub();}
+  else second=render();
+  const data={next:null,s:{rows:[]}};
+  if(pending.has('NVDA')){
+   if(mode==='newError')pending.get('NVDA').reject(Error('NVDA unavailable'));
+   else pending.get('NVDA').resolve(data);
+   await second;
+  }
+  if(mode==='oldError')pending.get('AAPL').reject(Error('stale error'));
+  else pending.get('AAPL').resolve(data);
+  await first;
+  const latest=mode==='newer'||mode==='oldError';
+  ok(badge===(latest?'NVDA · no date':''), mode+': only the current Earnings Preview can write the badge');
+  ok(!reports.includes('stale error'), mode+': no stale error is reported');
+  if(mode==='newError')ok(status==='NVDA unavailable'&&reports.length===1,'current error is still reported');
+  if(mode==='nonstock')ok(status.includes('EURUSD does not report earnings'),'non-stock message stays visible');
+ }
+}
+
+previewRace(fs.readFileSync(path.join(__dirname,'../assets/js/terminal/earnings.js'),'utf8')).then(()=>{
+ console.log(fail ? `${fail} earnings check(s) failed` : 'Earnings event study and preview navigation checks passed');
+ process.exitCode=fail?1:0;
+}).catch(error=>{console.error(error);process.exitCode=1;});

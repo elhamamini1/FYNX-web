@@ -1,6 +1,79 @@
 {
- "generatedAt": "2026-12-20T18:32:58.862Z",
+ "generatedAt": "2026-12-20T23:39:11.485Z",
  "items": [
+  {
+   "reason": "sensitive subject",
+   "title": "Senate Passes AI Chip Export Controls Targeting China",
+   "sources": [
+    "cwibc.co.id",
+    "BeritaJejaring.co.id",
+    "Demokratis.co.id",
+    "Crypto Briefing",
+    "아시아경제",
+    "Bloomberg.com",
+    "CONAN Daily",
+    "The Business Times",
+    "The Times of India"
+   ],
+   "at": "2026-12-20T23:39:11.485Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "title": "Nigel Farage accused Bank of England of turning its back on crypto",
+   "sources": [
+    "The Times",
+    "LBC"
+   ],
+   "at": "2026-12-20T23:39:11.485Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "title": "US lawmakers move to stop China getting advanced AI chips after Nvidia scandal",
+   "sources": [
+    "AOL.co.uk"
+   ],
+   "at": "2026-12-20T23:39:11.485Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "title": "Senate approves AI chip export control bills amid Nvidia scandal, sends to House",
+   "sources": [
+    "CNBC"
+   ],
+   "at": "2026-12-20T23:39:11.485Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "title": "A Crypto Billionaire’s Sudden Death Has Left His Fortune and Company in Limbo",
+   "sources": [
+    "WSJ"
+   ],
+   "at": "2026-12-20T23:39:11.485Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "title": "'I'm Scared To Death’—Leak Fuels Bank Collapse Fears After Serious Warning Sparked Bitcoin Price Panic",
+   "sources": [
+    "Forbes"
+   ],
+   "at": "2026-12-20T23:39:11.485Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "title": "Crypto, bots & dead drops… Inside Putin’s frontline drugs crisis as troops get high on pills ordered to trenches by app",
+   "sources": [
+    "The Sun"
+   ],
+   "at": "2026-12-20T23:39:11.485Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "title": "CRYPTO FRAUD Operation Atlantic freezes $12 million in international cryptocurrency fraud crackdown",
+   "sources": [
+    "UKNIP"
+   ],
+   "at": "2026-12-20T23:39:11.485Z"
+  },
   {
    "reason": "sensitive subject",
    "title": "Senate approves chip export control bills amid Nvidia scandal, sends to House",
@@ -168,22 +241,6 @@
     "Cryptonews.net"
    ],
    "at": "2026-12-19T08:00:26.109Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "Tom Sosnoff Says There's No World Where Bitcoin Dies, But Could Strategy Stock Fail?",
-   "sources": [
-    "Benzinga"
-   ],
-   "at": "2026-12-17T22:12:21.991Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "Trump says he spoke to Xi about allegations against Nvidia CEO Jensen Huang",
-   "sources": [
-    "CNBC"
-   ],
-   "at": "2026-12-17T22:12:21.991Z"
   }
  ]
 }

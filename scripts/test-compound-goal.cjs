@@ -319,3 +319,42 @@ test("goal return separates 0%, unsupported and cleared targets", () => {
   p.get("goalAmount").value = ""; p.run();
   assert.doesNotMatch(p.get("goalList").innerHTML, /data-goal-return/);
 });
+
+test("alternative return compares against the nominal savings goal without changing the main projection", () => {
+  const { run, get } = projectionHarness(html);
+  for (const [id, value] of Object.entries({
+    startingBalance: "1000", monthlyDeposit: "0", years: "1", compoundFrequency: "1",
+    annualRate: "20", alternateReturnRate: "0", goalAmount: "1100", inflationRate: "10"
+  })) get(id).value = value;
+  run();
+  assert.match(get("alternateReturnResult").textContent, /falls short of your \$1,100\.00 savings goal by \$100\.00 \(before inflation\)/);
+  assert.equal(get("endingBalance").textContent, "$1,200.00");
+  assert.equal(get("downloadCompoundCsv").disabled, false);
+  get("alternateReturnRate").value = "15";
+  run();
+  assert.match(get("alternateReturnResult").textContent, /exceeds your \$1,100\.00 savings goal by \$50\.00/);
+  get("alternateReturnRate").value = "0";
+  get("goalAmount").value = "1000";
+  run();
+  assert.match(get("alternateReturnResult").textContent, /matches your \$1,000\.00 savings goal/);
+  get("goalAmount").value = "1000.004";
+  run();
+  assert.match(get("alternateReturnResult").textContent, /falls short.*by less than one cent/);
+});
+
+test("alternative result does not keep a removed, invalid or stale savings goal", () => {
+  const { run, get } = projectionHarness(html);
+  get("alternateReturnRate").value = "0";
+  for (const invalid of ["", "0", "-1", "1e309"]) {
+    get("goalAmount").value = "30000"; run();
+    assert.match(get("alternateReturnResult").textContent, /savings goal/);
+    get("goalAmount").value = invalid; run();
+    assert.match(get("alternateReturnResult").textContent, /Alternative ending balance/);
+    assert.doesNotMatch(get("alternateReturnResult").textContent, /savings goal/);
+  }
+  get("goalAmount").value = "30000";
+  get("annualRate").value = ""; run();
+  assert.equal(get("alternateReturnResult").textContent, "Calculate your main projection first.");
+  get("alternateReturnRate").value = ""; run();
+  assert.equal(get("alternateReturnResult").textContent, "");
+});

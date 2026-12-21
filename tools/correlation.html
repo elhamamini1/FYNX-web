@@ -829,6 +829,7 @@
               <ul class="rel-list" id="pairSensitivityResults" hidden>
                 <li><span class="rel-k">Pearson r with all pairs</span><span class="rel-v" id="pairSensitivityOverall">—</span></li>
                 <li><span class="rel-k">Lowest to highest r without one pair</span><span class="rel-v" id="pairSensitivityRange">—</span></li>
+          <li><span class="rel-k">Direction after leaving one pair out</span><span class="rel-v" id="pairSensitivityDirection">—</span></li>
                 <li><span class="rel-k">Biggest change when one pair is left out</span><span class="rel-v" id="pairSensitivityMax">—</span></li>
               </ul>
               <div class="rel-note">A large change means this sample is sensitive to one observation. It does not mean the observation is wrong or should be removed. Your inputs and original result stay unchanged.</div>
@@ -1035,18 +1036,20 @@
     function correlationPairSensitivity(x, y, overall){
       if(x.length < 4 || x.length > 500 || x.length !== y.length || !Number.isFinite(overall)) return null;
       let min = Infinity, max = -Infinity, most = null, valid = 0;
+      const direction = {positive:0, nearZero:0, negative:0};
       for(let i = 0; i < x.length; i++){
         // Recompute on the remaining data instead of subtracting moments;
         // subtraction would lose precision when one pair dominates variance.
         const r = pearsonCorrelation(x.slice(0,i).concat(x.slice(i+1)), y.slice(0,i).concat(y.slice(i+1)));
         if(r === null) continue;
         valid++;
+        direction[Math.abs(r) < 0.00005 ? 'nearZero' : r > 0 ? 'positive' : 'negative']++;
         min = Math.min(min,r);
         max = Math.max(max,r);
         const change = Math.abs(r-overall);
         if(!most || change > most.change + 1e-12) most = {index:i+1,r,change};
       }
-      return {valid, skipped:x.length-valid, min:valid ? min : null, max:valid ? max : null, most};
+      return {valid, skipped:x.length-valid, min:valid ? min : null, max:valid ? max : null, most, direction};
     }
 
     function getStrengthLabel(corr){
@@ -1193,6 +1196,8 @@
       setRel("pairSensitivityStatus", `${result.valid} of ${seriesA.length} checks gave a result.${omissions}`);
       setRel("pairSensitivityOverall",fmt(overall));
       setRel("pairSensitivityRange",`${fmt(result.min)} to ${fmt(result.max)}`);
+      const {positive, nearZero, negative} = result.direction;
+      setRel("pairSensitivityDirection", `${positive} positive · ${nearZero} round to zero · ${negative} negative`);
       // Use the same apparent precision as the original calculator, without calling a tiny change zero.
       setRel("pairSensitivityMax",result.most.change < 0.0001
         ? "Less than 0.0001"

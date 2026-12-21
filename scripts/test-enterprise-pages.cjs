@@ -67,3 +67,90 @@ test('console is private, uses the server for every decision and never writes da
   for (const a of used) assert(ACTIONS.includes(a), 'Console calls unknown action ' + a);
   for (const a of ACTIONS) assert(used.has(a), 'Console never offers action ' + a);
 });
+
+test('Enterprise preview, deep links and delivery states work without sending a real inquiry', async () => {
+  const dom = new JSDOM(read('enterprise/index.html'), {runScripts:'outside-only', url:'https://www.fynxfinanceworld.com/enterprise/?for=fintech'});
+  const w = dom.window, d = w.document, get = selector => d.querySelector(selector);
+  let replies = [202, 503, 200], requests = 0;
+  w.AbortSignal = AbortSignal;
+  w.fetch = async () => {
+    const status = replies[requests++];
+    return {ok: status < 300, status, json: async () => ({received: status < 300, delayed: status === 202, reference:'local-123'})};
+  };
+  try {
+    w.eval(read('enterprise/enterprise.js'));
+    await new Promise(resolve => w.addEventListener('load', resolve, {once:true}));
+    assert.equal(get('#inq-type').value, 'fintech');
+    assert.equal(get('#panel-fintech').hidden, false);
+    for (const button of d.querySelectorAll('.preview-tabs button')) {
+      button.click();
+      assert.equal(button.getAttribute('aria-pressed'), 'true');
+      assert.equal(get('.ent-demo:not([hidden])').id, button.getAttribute('aria-controls'));
+      assert.equal(d.querySelectorAll('.ent-demo:not([hidden])').length, 1);
+    }
+    const submit = async () => {
+      get('[data-ent-submit]').click();
+      await new Promise(resolve => setImmediate(resolve));
+      assert.equal(get('[data-ent-submit]').disabled, false);
+      return get('[data-ent-status]').textContent;
+    };
+    assert.match(await submit(), /valid work email/);
+    assert.equal(requests, 0);
+    const form = get('[data-ent-inquiry]');
+    for (const [name,value] of Object.entries({name:'Test User', email:'test@example.invalid', company:'Example', message:'Example message for local testing.'})) {
+      form.elements.namedItem(name).value = value;
+    }
+    get('[name=interests]').checked = get('[name=consent]').checked = true;
+    assert.match(await submit(), /local-123.*delayed/);
+    assert.match(await submit(), /could not be confirmed/);
+    assert.match(get('[data-ent-status] a').href, /^mailto:/);
+    assert.equal(get('#inq-name').value, 'Test User');
+    assert.match(await submit(), /was sent.*local-123/);
+    assert.equal(get('#inq-name').value, '');
+    assert.equal(requests, 3);
+  } finally { w.close(); }
+});
+
+test('capacity estimates preserve selected coverage, inquiry text and explicit consent', async t=>{
+  const url='https://www.fynxfinanceworld.com/enterprise/?operation=markets%2Ffx&datasets=fx-reference-rates,not-a-dataset';
+  const {window:w}=new JSDOM(read('enterprise/index.html'),{runScripts:'outside-only',url});
+  t.after(()=>w.close());
+  const get=selector=>w.document.querySelector(selector);
+  let sent=0;
+  w.fetch=async()=>{sent++;};
+  w.eval(read('assets/js/coverage-index.js'));
+  w.eval(read('enterprise/enterprise.js'));
+  await new Promise(resolve=>w.addEventListener('load',resolve,{once:true}));
+  assert.match(get('#coverage-notes').textContent,/FX reference rates/);
+  assert.doesNotMatch(get('#coverage-notes').textContent,/not-a-dataset/);
+  assert.equal(new URL(get('#plan-example').href).searchParams.get('endpoint'),'markets/fx');
+  assert.equal(get('[data-mode=custom]').getAttribute('aria-pressed'),'true');
+  const input=(name,value)=>{
+    const field=get('#plan-'+name);
+    field.value=value;
+    field.dispatchEvent(new w.Event('input'));
+  };
+  input('items',1000);
+  input('days',20);
+  input('runs',3);
+  input('calls',2);
+  assert.equal(get('#plan-total').textContent,'120,000');
+  input('seconds',40000);
+  assert.ok(get('#plan-save').disabled && get('#plan-add').disabled);
+  input('seconds',20);
+  assert.equal(get('#plan-rate').textContent,'100');
+  input('days',32);
+  assert.ok(get('#plan-save').disabled);
+  input('days',20);
+  get('#inq-message').value='Our existing research process.';
+  get('#plan-add').click();
+  input('items',500);
+  get('#plan-add').click();
+  const draft=get('#inq-message').value;
+  assert.match(draft,/^Our existing research process/);
+  assert.match(draft,/60,000 requests/);
+  assert.doesNotMatch(draft,/120,000/);
+  assert.match(draft,/markets\/fx/);
+  assert.equal(get('[name=consent]').checked,false);
+  assert.equal(sent,0);
+});

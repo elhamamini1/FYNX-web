@@ -1,6 +1,6 @@
 // FYNX Enterprise organization console.
 // Every permission shown here is enforced again on the server; the browser only hides controls a role cannot use.
-import { watchUser, call, refreshUser, resendVerification, logout } from '/enterprise/console-api.js?v=20261217-enterprise-1';
+import { watchUser, call, refreshUser, resendVerification, logout } from '/enterprise/console-api.js?v=20261220-enterprise-2';
 
 const ROLE_LABELS = { owner: 'Owner', admin: 'Administrator', billing: 'Billing manager', developer: 'Developer', analyst: 'Analyst', viewer: 'Viewer' };
 const AUDIT_LABELS = {
@@ -95,7 +95,7 @@ async function copy(text) { try { await navigator.clipboard.writeText(text); toa
 // ---------- account header ----------
 function renderAccount() {
   const u = state.user;
-  if (!u) { accountEl.replaceChildren(h('a', { href: '/auth/login?returnTo=' + encodeURIComponent('/enterprise/console'), text: 'Sign in' })); return; }
+  if (!u) { accountEl.replaceChildren(h('a', { href: '/auth/login?returnTo=' + encodeURIComponent('/enterprise/console' + location.search), text: 'Sign in' })); return; }
   accountEl.replaceChildren(h('span', { class: 'who', text: u.email }), h('button', { type: 'button', text: 'Sign out', onclick: async () => { await logout(); } }));
 }
 
@@ -103,11 +103,11 @@ function renderAccount() {
 function renderSignedOut() {
   sideEl.hidden = true;
   const back = encodeURIComponent('/enterprise/console' + location.search);
-  setView(h('div', { class: 'app-card', style: 'max-width:640px' },
+  setView(h('div', { class: 'app-card access-card' },
     h('p', { class: 'ent-eyebrow', text: 'Organization console' }), h('h1', { text: 'Sign in to FYNX Enterprise', style: 'font-size:34px;margin-bottom:12px' }),
     h('p', { text: 'Use your FYNX account to create an organization or accept an invitation. If you were invited, sign in with the email address the invitation was sent to.' }),
     h('div', { class: 'ent-actions', style: 'margin-top:20px' }, h('a', { class: 'ent-btn', href: '/auth/login?returnTo=' + back, text: 'Sign in' }), h('a', { class: 'ent-btn ghost', href: '/auth/signup?returnTo=' + back, text: 'Create a FYNX account' })),
-    h('p', { class: 'app-note' }, 'New to FYNX Enterprise? ', h('a', { href: '/enterprise/', text: 'See what it includes' }), '.')));
+    h('p', { class: 'app-note' }, 'Verify your email, then create a team or accept your invitation. ', h('a', { href: '/enterprise/', text: 'Explore Enterprise' }), '.')));
 }
 function renderVerify() {
   sideEl.hidden = true;
@@ -199,7 +199,7 @@ async function viewOverview() {
     can('quotas.view') && u ? kpi('Calls allocated', fmt(u.allocatedCalls), `of ${fmt(u.contractedCalls)} contracted per month`, u.contractedCalls ? u.allocatedCalls / u.contractedCalls : 0) : null,
     u ? kpi('Live calls this month', fmt(u.liveCalls), `${u.month} · UTC`, can('quotas.view') && u.allocatedCalls ? u.liveCalls / u.allocatedCalls : undefined) : null);
   const agreement = status === 'pending'
-    ? h('div', { class: 'app-card black' }, h('h2', { text: 'Your agreement is not active yet' }), h('p', { text: 'You can invite up to 5 people and set up roles now. API volume, more seats and white label start once FYNX and your organization agree the terms.' }), h('a', { class: 'ent-btn', href: '/enterprise/#contact', text: 'Talk to FYNX', style: 'margin-top:8px' }))
+    ? h('div', { class: 'app-card black' }, h('h2', { text: 'Your agreement is not active yet' }), h('p', { text: 'Your five seats include you and up to four teammates. Contact FYNX about extra seats, API volume and white label.' }), h('a', { class: 'ent-btn', href: '/enterprise/#contact', text: 'Talk to FYNX', style: 'margin-top:8px' }))
     : status === 'suspended'
       ? h('div', { class: 'app-error', role: 'alert' }, h('h2', { text: 'This organization is suspended' }), h('p', { text: 'API allocations are paused. Contact FYNX to restore access.' }))
       : h('div', { class: 'app-card' }, h('h2', { text: 'Agreement active' }), h('p', { text: `${fmt(c.seats)} seats · ${fmt(c.monthlyCalls)} API calls per month · ${fmt(c.rps)} requests per second · white label ${c.whiteLabel ? 'included' : 'not included'}.` }));
@@ -274,7 +274,7 @@ async function viewQuotas() {
   const u = state.usage && !state.usage.error ? state.usage : null;
   const used = Object.fromEntries((u?.rows || []).map(r => [r.uid, r.liveCalls]));
   const allocated = (b.members || []).reduce((s, m) => s + (m.allocation || 0), 0);
-  const out = [title('API quotas', 'Split the monthly calls in your agreement between members. The total can never go above your agreement. Each member uses their share through their own API keys.'),
+  const out = [title('API quotas', 'Split the monthly calls in your agreement between members. The total can never go above your agreement. Existing limits on personal API keys apply until FYNX confirms activation.'),
     h('div', { class: 'app-kpis' }, kpi('Contracted per month', fmt(c.monthlyCalls), `${fmt(c.rps)} requests per second`), kpi('Allocated', fmt(allocated), null, c.monthlyCalls ? allocated / c.monthlyCalls : 0), kpi('Unallocated', fmt(Math.max(0, c.monthlyCalls - allocated))), u ? kpi('Live calls this month', fmt(u.liveCalls), u.month) : null)];
   if (!c.monthlyCalls) out.push(h('div', { class: 'app-card black' }, h('h2', { text: 'No API volume yet' }), h('p', { text: 'API volume is set when FYNX activates your agreement. Until then, each member can use their personal free test allowance in the FYNX API workspace.' }), h('a', { class: 'ent-btn', href: '/api/workspace', text: 'Open API workspace', style: 'margin-top:8px' })));
   const rows = (b.members || []).map(m => {
@@ -301,7 +301,7 @@ async function viewAudit() {
     const next = await act(() => call('audit', { before: last.at }), { reload: false });
     if (next) { state.audit = { items: [...a.items, ...next.items], more: next.more }; render(); }
   } }) : null;
-  return [title('Audit log', 'Every change in this organization, newest first. Entries are kept for 400 days.'),
+  return [title('Audit log', 'Every change in this organization, newest first. Entries have a 400-day expiry date.'),
     a?.error ? h('div', { class: 'app-error', role: 'alert' }, h('p', { text: a.error })) : !a?.items?.length ? h('div', { class: 'app-empty', text: 'No entries yet.' }) :
       h('div', { class: 'app-scroll' }, h('table', { class: 'app-table' }, h('thead', {}, h('tr', {}, ['Time', 'Who', 'Action', 'Subject', 'Details'].map(t => h('th', { scope: 'col', text: t })))),
         h('tbody', {}, a.items.map(e => h('tr', {}, h('td', { text: dateTime(e.at) }), h('td', {}, e.actor?.email || 'FYNX', h('span', { class: 'sub', text: e.actor?.role === 'fynx' ? 'FYNX' : roleLabel(e.actor?.role) })),

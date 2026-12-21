@@ -405,7 +405,7 @@ test('changing temperature units preserves forecast controls and converts all re
 
 test('the generated public Weather script receives its own release cache identity',()=>{
   const {ASSETS,ASSET_VERSIONS,rewriteReferences}=require('./build-release-assets.cjs');
-  const asset='assets/js/world-weather.js',version='20261217-weather-saved-focus-1';
+  const asset='assets/js/world-weather.js',version='20261219-weather-forecast-disclosure-1';
   assert.ok(ASSETS.includes(asset));
   assert.equal(ASSET_VERSIONS[asset],version);
   const source='<script defer src="/'+asset+'"></script><script src="/assets/js/newsroom-page.js?v=existing"></script>';
@@ -552,4 +552,31 @@ test('choosing a saved Weather city preserves focused favorite controls until th
     assert.deepEqual(JSON.parse(doc.defaultView.localStorage.getItem('fynx-weather-v1')),state);
     assert.deepEqual(requests,[false,false,false]);
   },[],async()=>({ok:true,json:async()=>[paris,london,rome]}),state);
+});
+
+
+test('weather daily forecast disclosure exposes its expanded state and controlled region',async()=>{
+  for(const days of [1,7,9]){
+    const hours=Array.from({length:days},(_,i)=>weatherHour(30+i*1440));
+    await weatherFixture({hours},async(doc,requests)=>{
+      const more=doc.querySelector('.wx-outlook button'),daily=doc.querySelector('.wx-days');
+      assert.equal(more.hidden,days<=7);
+      assert.equal(more.getAttribute('aria-expanded'),'false');
+      assert.equal(doc.getElementById(more.getAttribute('aria-controls')),daily);
+      if(days<=7)return;
+      more.focus();more.click();
+      assert.equal(doc.activeElement,more);
+      assert.equal(more.getAttribute('aria-expanded'),'true');
+      assert.ok(daily.classList.contains('extended'));
+      const fahrenheit=Array.from(doc.querySelectorAll('.wx-tools button')).find(b=>b.textContent==='°F');
+      fahrenheit.click();
+      assert.equal(doc.querySelector('.wx-outlook button'),more);
+      assert.equal(more.getAttribute('aria-expanded'),'true');
+      more.focus();more.click();
+      assert.equal(doc.activeElement,more);
+      assert.equal(more.getAttribute('aria-expanded'),'false');
+      assert.ok(!daily.classList.contains('extended'));
+      assert.deepEqual(requests,[false]);
+    });
+  }
 });

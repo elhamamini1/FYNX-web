@@ -2,6 +2,10 @@
 
 Public page: `/enterprise/` · Organization console: `/enterprise/console` (noindex, signed in).
 
+## Production status on December 20, 2026
+
+Firebase CLI deployed only enterpriseConsole and enterpriseInquiry to fynx-c7a28. Signed-out requests to the console are rejected. The website origin passed preflight and an empty inquiry returned 422. No test email was sent. The production gateway and workspace were last updated on December 5, before the Enterprise allocation changes. Keep existing API limits in effect until the separate API rollout is verified.
+
 ## What it does
 
 | Capability | Where | Enforced by |
@@ -11,7 +15,7 @@ Public page: `/enterprise/` · Organization console: `/enterprise/console` (noin
 | Administrative controls: invite (7-day expiry), revoke, change role, remove, leave, transfer ownership, close | Console → Members / Settings | service actions |
 | Custom API quotas: contracted monthly calls split between members; total can never exceed the agreement | Console → API quotas | `allocate`, `core.allocation()` |
 | Enterprise dashboard: seats, allocations, each member's live API calls this month | Console → Overview / API quotas | `usage` (reads `fynxDevelopers/{uid}/environments/live/usage/{YYYY-MM}`) |
-| Audit log: every change, 400-day retention | Console → Audit log | `core.auditEntry()` |
+| Audit log: every change, 400-day expiry field | Console → Audit log | `core.auditEntry()` |
 | White-label settings: brand, colors, logo, support email, custom domain | Console → White label | `saveWhiteLabel`; live only when the agreement includes white label and is active |
 | Enterprise contact | `/enterprise/#contact` | `enterpriseInquiry` HTTPS function → plain-text email |
 | FYNX owner administration: list organizations, set agreement (status, seats, monthly calls, rps, white label, reference) | Console → FYNX administration | `adminList`, `adminContract`; `owner-access.cjs` verified owner only |
@@ -50,7 +54,7 @@ fynxEnterpriseInquiries/{reference}          expireAt (TTL) — only written if 
 
 Queries use equality filters and single-field ordering only, so no composite index is required.
 
-TTL policies to enable (Firestore console → TTL): collection group `audit` field `expireAt` (the developer API already uses the same group and field, so this may already be on), `fynxEnterpriseInquiryRate.expireAt`, `fynxEnterpriseInquiries.expireAt`.
+Firestore cleanup was requested on December 20 for the expireAt field on fynxEnterpriseInquiryRate (one day) and fynxEnterpriseInquiries (30 days). The audit group is shared with the developer API. No automatic cleanup was enabled on that group. Review retention across products before changing it.
 
 ## Deployment
 
@@ -66,9 +70,9 @@ assertion.repository_id == '1115347907' && assertion.repository_owner == 'elhama
 
 This also unblocks the existing "Deploy FYNX API backend" and "Deploy FYNX Data" workflows. If the permission check then lists missing roles, grant them to `github-deploy@fynx-c7a28.iam.gserviceaccount.com`.
 
-After deploying, enable the TTL policies above, and run **Deploy FYNX API backend (keyless)** with `mode=deploy` so the gateway enforces Enterprise allocations.
+Once the owner confirms PayPal secret rotation and deployment readiness, run **Deploy FYNX API backend (keyless)** with `mode=deploy` so the gateway enforces Enterprise allocations.
 
-Until the functions are deployed, the public page works and the inquiry form falls back to a pre-filled email; the console shows "The organization service is not available right now."
+The inquiry page offers a manual email draft if delivery fails. A 202 response means the inquiry was saved but email delivery failed. The page keeps the reference and the form contents visible.
 
 ## API gateway enforcement
 

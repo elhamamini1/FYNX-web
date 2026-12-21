@@ -448,3 +448,23 @@ test('growth milestone uses the first qualifying yearly row, and clears when inp
   assert.equal(el('interestMilestone').hidden, true);
   assert.equal(el('interestMilestoneResult').textContent, '');
 });
+
+test('effective annual rate reflects the selected compounding without changing the balance', () => {
+  const {el,fire}=boot();
+  assert.match(el('summaryText').textContent,/Effective annual rate: 12\.6825%/);
+  assert.equal(el('endingBalance').textContent,'$49,308.12');
+  el('monthlyDeposit').value='800'; fire('monthlyDeposit','input'); fire('calculateBtn','click');
+  assert.match(el('summaryText').textContent,/Effective annual rate: 12\.6825%/);
+  el('compoundFrequency').value='1'; fire('compoundFrequency','change');
+  assert.doesNotMatch(el('summaryText').textContent,/Effective annual rate/);
+  fire('calculateBtn','click');
+  assert.match(el('summaryText').textContent,/Effective annual rate: 12%/);
+  el('annualRate').value='-12'; fire('annualRate','input'); fire('calculateBtn','click');
+  assert.match(el('summaryText').textContent,/Effective annual rate: -12%/);
+  el('annualRate').value='0'; fire('annualRate','input'); fire('calculateBtn','click');
+  assert.match(el('summaryText').textContent,/Effective annual rate: 0%/);
+  el('annualRate').value='-100'; fire('annualRate','input'); fire('calculateBtn','click');
+  assert.doesNotMatch(el('summaryText').textContent,/Effective annual rate/);
+  fire('resetBtn','click');
+  assert.doesNotMatch(el('summaryText').textContent,/Effective annual rate/);
+});

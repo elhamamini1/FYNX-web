@@ -92,7 +92,15 @@
     function redraw() {
       if (!box.isConnected) return ro.disconnect();
       const s = sizeOf(box), k = s.w + 'x' + s.h;
-      if (k !== last) { last = k; draw(s); }
+      if (k === last) return;
+      last = k;
+      // A resize replaces the SVG, including any keyboard-focused tile.
+      const doc = box.ownerDocument, active = doc?.activeElement;
+      const label = active?.matches?.('.hm-tile[tabindex]') && box.contains(active) && active.getAttribute('aria-label');
+      draw(s);
+      if (!label || active.isConnected || (doc.activeElement !== doc.body && doc.activeElement !== active)) return;
+      const matches = [...box.querySelectorAll('.hm-tile[tabindex]')].filter(tile => tile.getAttribute('aria-label') === label);
+      if (matches.length === 1) matches[0].focus({preventScroll:true});
     }
     const ro = new ResizeObserver(redraw);
     // Size and paint the first frame before WebKit observes the new iPhone grid.

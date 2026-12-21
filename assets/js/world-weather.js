@@ -166,7 +166,14 @@
       cell.append(node('small',time(h.time)),node('span',icon(h.icon)),temperatureNode('b',()=>temp(h.temp)),node('small',percent(h.rain)));
       hourly.append(cell);
     }
-    const more=button('Extended forecast',()=>{daily.classList.toggle('extended');more.textContent=daily.classList.contains('extended')?'Seven days':'Extended forecast';});
+    daily.id='weather-daily-forecast';
+    const more=button('Extended forecast',()=>{
+      const expanded=daily.classList.toggle('extended');
+      more.setAttribute('aria-expanded',String(expanded));
+      more.textContent=expanded?'Seven days':'Extended forecast';
+    });
+    more.setAttribute('aria-expanded','false');
+    more.setAttribute('aria-controls',daily.id);
     for(const hours of days.values()){
       const row=node('div'),mid=hours[Math.floor(hours.length/2)],temps=hours.map(h=>h.temp),rain=hours.map(h=>h.rain).filter(validPercent);
       const low=Math.min(...temps),high=Math.max(...temps);

@@ -26,7 +26,8 @@ assert.match(html, /\.fynx-skip-link:focus,\s*\.fynx-skip-link:focus-visible/);
 // Keep the landing footer destinations and responsive keyboard navigation intact.
 const footer = html.match(/<footer>[\s\S]*?<\/footer>/);
 assert.ok(footer, 'Landing footer must exist');
-assert.equal([...footer[0].matchAll(/<a href="/g)].length, 36);
+assert.equal([...footer[0].matchAll(/<a href="/g)].length, 37);
+assert.equal(footer[0].split('<a href="https://data.fynxfinanceworld.com/">FYNX Data</a>').length - 1, 1);
 assert.match(footer[0], /data-fynx-legal/, 'Landing footer carries the risk warning and legal links');
 assert.equal([...footer[0].matchAll(/class="footer-section"/g)].length, 4);
 assert.match(html, /footer \.footer-section a\s*\{[^}]*font-size: \.875rem;[^}]*overflow-wrap: anywhere;/);

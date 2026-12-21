@@ -3,6 +3,11 @@
 'use strict';
 const item = (name, href, description, status) => ({name, href, description, ...(status ? {status} : {})});
 module.exports = [
+  {id:'data-enterprise',title:'Institutional products',items:[
+    item('FYNX Data','https://data.fynxfinanceworld.com/','Compare financial datasets, check feed status and review sources and licensing.','Public catalog'),
+    item('FYNX API','/api/','Build a request from an API example, check the required scope and test enabled routes.','Request builder'),
+    item('FYNX Enterprise','/enterprise/','Plan API capacity, open your organization console and manage team permissions.','Sign in with FYNX'),
+  ]},
   {id:'company',title:'The company',items:[
     item('About FYNX','/about.html','Our story, purpose and the ecosystem we are building.'),
     item('Meet the founder','/founder.html','The person and thinking behind FYNX.'),
@@ -57,8 +62,6 @@ module.exports = [
     item('Trading psychology','/trading-psychology.html','Explore the habits behind trading decisions.'),
   ]},
   {id:'business',title:'Developers & business',items:[
-    item('FYNX API','/api/','Explore five core API families with test access and additional families documented in preview.','Test access & previews'),
-    item('FYNX Enterprise','/enterprise/','Organization accounts, team permissions, custom API quotas, audit logs and white-label options for institutions.','Terms agreed before activation'),
     item('Risk API','/api/risk.html','Forex position sizing and risk calculations using caller-supplied contract metadata.','Developer beta'),
     item('Indicators & Screening API','/api/indicators.html','Technical indicators and screens calculated from the price series you supply.','Developer beta'),
     item('Market Hours & Holidays API','/api/markets.html','Supported exchange schedules, holiday coverage and indicative forex sessions.','Developer beta'),

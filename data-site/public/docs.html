@@ -6,25 +6,26 @@
 <title>Docs — FYNX Data</title>
 <meta name="description" content="How to use FYNX Data through the FYNX Developer API: keys, requests, licensing, limits and status.">
 <link rel="canonical" href="https://data.fynxfinanceworld.com/docs">
-<meta name="theme-color" content="#0b0c0c">
+<meta name="theme-color" content="#f8faff">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/site.css">
-<script src="/assets/site.js" defer></script>
+<link rel="stylesheet" href="/assets/site.css?v=20261220-funds-1">
+<link rel="stylesheet" href="/assets/institutional.css?v=20261220-funds-1">
+<script src="/assets/site.js?v=20261220-funds-1" defer></script>
 </head>
-<body data-page="docs">
+<body data-suite="data" data-page="docs">
 <!-- header:start -->
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
-  <a class="brand" href="/" aria-label="FYNX Data home"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="10" fill="currentColor"/><g transform="translate(7 4)" fill="none" stroke="var(--bg)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 32C3 18 11 3 17 3c9 0 8 15-1 24L7 34M14 5c-3 10 0 20 12 28"/></g></svg>FYNX <span>Data</span></a>
+  <a class="brand" href="/" aria-label="FYNX Data home">FYNX<span>Data</span></a>
   <nav class="nav" aria-label="FYNX Data"><a href="/">Overview</a><a href="/catalog">Catalog</a><a href="/sources">Sources</a><a href="/status">Status</a><a href="/docs" aria-current="page">Docs</a></nav>
-  <a class="btn primary" href="https://www.fynxfinanceworld.com/api/access">Get an API key</a>
-</div></header>
+  <a class="btn primary" href="https://www.fynxfinanceworld.com/api/access">API access <span aria-hidden="true">↗</span></a>
+</div></header><nav class="fynx-family" aria-label="FYNX platforms"><div><a href="https://www.fynxfinanceworld.com/">FYNX</a><a href="/" aria-current="location">Data</a><a href="https://www.fynxfinanceworld.com/api/">API</a><a href="https://www.fynxfinanceworld.com/enterprise/">Enterprise</a><a href="https://www.fynxfinanceworld.com/terminal">Terminal</a><a href="https://www.fynxfinanceworld.com/products">Products</a></div></nav>
 <!-- header:end -->
 <main id="main">
   <div class="wrap page-head">
     <p class="eyebrow">Docs</p>
     <h1>Using FYNX Data</h1>
-    <p class="lead">FYNX Data is delivered through the FYNX Developer API. One key, one bill, one set of limits.</p>
+    <p class="lead">Browse the public catalog without a key. Use your FYNX Developer account to request API access.</p>
   </div>
   <div class="wrap docs">
     <nav aria-label="On this page">
@@ -42,13 +43,13 @@
         <h2>Get started</h2>
         <ol>
           <li>Sign in at <a href="https://www.fynxfinanceworld.com/api/access">FYNX Developer</a> with your FYNX account.</li>
-          <li>Create a <code>test</code> key. Test keys are free and use the same data.</li>
+          <li>Create a <code>test</code> key. Check your workspace for the routes and limits available to that key.</li>
           <li>Send the key as a bearer token on every request.</li>
         </ol>
       </section>
       <section id="request">
         <h2>Make a request</h2>
-        <p>Euro reference rates from the European Central Bank:</p>
+        <p>This example uses the ECB reference rates preview. Check that your workspace enables this route and that your key has <code>markets:read</code>. <a href="https://www.fynxfinanceworld.com/api/?endpoint=markets%2Ffx#request-builder">Open the request builder →</a></p>
 <pre>curl https://us-central1-fynx-c7a28.cloudfunctions.net/developerGateway/v1/markets/fx \
   -H "Authorization: Bearer $FYNX_API_KEY" \
   -H "Content-Type: application/json" \
@@ -57,7 +58,7 @@
       </section>
       <section id="response">
         <h2>Read the response</h2>
-        <p>Every data response names its source, when it was retrieved, and the license notice you must keep when you show the data.</p>
+        <p>This illustrative response shows where to look for a source and retrieval time. Fields vary by route. Check the provider terms before publishing results.</p>
 <pre>{
   "request_id": "…",
   "status": 200,
@@ -79,11 +80,11 @@
       </section>
       <section id="datasets">
         <h2>Datasets</h2>
-        <p>Browse the <a href="/catalog">catalog</a>, or read it as JSON at <code>https://data.fynxfinanceworld.com/data/catalog.json</code>. Each dataset lists its sources, update frequency, API route and the channels its license allows.</p>
+        <p>Browse the <a href="/catalog">catalog</a>, or read it as JSON in <a href="/data/catalog.json">catalog.json</a>. Each entry lists its sources, update schedule and access. The <a href="https://us-central1-fynx-c7a28.cloudfunctions.net/fynxDataCatalog">public catalog endpoint</a> includes source notices.</p>
       </section>
       <section id="licensing">
         <h2>Licensing</h2>
-        <p>FYNX Data checks every source against its license before data leaves FYNX. If a source is not cleared for the API, the API does not serve it, even when FYNX products display it.</p>
+        <p>Availability inside a FYNX product does not grant redistribution rights. Review each provider’s terms for your intended use.</p>
         <ul>
           <li>Keep the <code>attribution</code> text next to any data you display.</li>
           <li>Follow the provider terms linked in <code>terms</code>.</li>
@@ -93,23 +94,23 @@
       </section>
       <section id="limits">
         <h2>Limits and caching</h2>
-        <p>Your plan sets your per-second rate and monthly calls. Responses include <code>X-RateLimit-Limit</code> and <code>X-RateLimit-Remaining</code>. FYNX Data caches each dataset centrally, so repeated requests are answered from the cache and providers are not called twice. Each request still counts toward your plan.</p>
+        <p>Your plan sets your per-second rate and monthly calls. Responses include <code>X-RateLimit-Limit</code> and <code>X-RateLimit-Remaining</code>. Cached responses may count toward your allowance. Check usage in your developer workspace.</p>
       </section>
       <section id="status">
         <h2>Status</h2>
-        <p>The <a href="/status">status page</a> checks every FYNX feed against its schedule, live.</p>
+        <p>The <a href="/status">status page</a> compares published timestamps with the expected schedule of each monitored feed. The <a href="https://us-central1-fynx-c7a28.cloudfunctions.net/fynxDataStatus">status endpoint</a> returns a cached summary as JSON.</p>
       </section>
       <section id="mcp">
         <h2>AI assistants (MCP)</h2>
-        <p>The FYNX MCP server will expose the same license-checked datasets to AI assistants. Only datasets cleared for the MCP channel will be available. Details will be published here when it opens.</p>
+        <p>A source marked for MCP is eligible under the listed terms. This does not guarantee access through a particular assistant.</p>
       </section>
     </article>
   </div>
 </main>
 <!-- footer:start -->
 <footer><div class="wrap">
-  <div>© FYNX. Data is provided for information only and is not investment advice.</div>
-  <nav aria-label="FYNX"><a href="https://www.fynxfinanceworld.com/">FYNX Finance World</a><a href="https://www.fynxfinanceworld.com/api/">Developer API</a><a href="https://www.fynxfinanceworld.com/terminal">Terminal</a><a href="https://www.fynxfinanceworld.com/data-sources">Data sources</a><a href="https://www.fynxfinanceworld.com/terms">Terms</a><a href="https://www.fynxfinanceworld.com/privacy">Privacy</a></nav>
+  <div>© FYNX Finance World · For informational use only.</div>
+  <nav aria-label="FYNX"><a href="https://www.fynxfinanceworld.com/">FYNX Finance World</a><a href="https://www.fynxfinanceworld.com/api/">Developer API</a><a href="https://www.fynxfinanceworld.com/enterprise/">Enterprise</a><a href="https://www.fynxfinanceworld.com/products">Products</a><a href="https://www.fynxfinanceworld.com/data-sources">Data sources</a><a href="https://www.fynxfinanceworld.com/terms">Terms</a><a href="https://www.fynxfinanceworld.com/privacy">Privacy</a></nav>
 </div></footer>
 <!-- footer:end -->
 </body>

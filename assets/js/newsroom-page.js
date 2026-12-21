@@ -62,6 +62,8 @@
       const url = canonical?item.url:safeURL(item.url || item.link), title = canonical?item.title:plain(item.title, 500), source = canonical?item.source:plain(item.source, 160);
       const published = Date.parse(item.publishedAt || item.pubDate);
       if (!safeURL(url) || !title || !source || seen.has(url) || !Number.isFinite(published) || published > Date.now() + 300000 || Date.now() - published > (canonical?168:hours) * 60 * 60 * 1000 || (ed !== '*' && item.edition && item.edition !== ed)) return [];
+      // Section pages show only stories whose subject belongs to the section (assets/js/content-relevance.js).
+      if (config.section && window.FynxRelevance && !window.FynxRelevance.accepts(title, config.category)) return [];
       seen.add(url);
       return [{ ...item, url, title, source, publishedAt: canonical?item.publishedAt:new Date(published).toISOString() }];
     });
@@ -107,8 +109,8 @@
     const published = node('time', '', date(item.publishedAt)); published.dateTime = item.publishedAt;
     meta.append(published);
     if (item.status === 'cached' || item.stale === true) meta.append(node('span', 'newsroom-saved-label', 'Saved coverage'));
-    const photo = imageFor(item,kind==='lead') || (kind==='lead' ? contextFigure(item) : null)
-      || window.FYNXNewsroomMedia?.canonicalFigure?.(item,{className:'newsroom-story-image',loading:kind==='lead'?'eager':'lazy'});
+    const photo = imageFor(item,kind==='lead') || window.FynxSports?.photo(item,kind) || (kind==='lead' ? contextFigure(item) : null)
+      || window.FYNXNewsroomMedia?.canonicalFigure?.(item,{className:'newsroom-story-image',loading:kind==='lead'?'eager':'lazy',section:config.category});
     if (photo) article.append(photo);
     article.append(source, title, meta);
     if (kind === 'lead') {
@@ -128,7 +130,8 @@
         context.append(study);
         article.append(context);
       } else if (Date.now() - Date.parse(item.publishedAt) > 86400000) {
-        article.append(node('p', 'newsroom-story-access', 'Published over 24 hours ago. Check the report date before comparing it with current prices.'));
+        const business = !config.section || ['business', null].includes(window.FynxRelevance?.familyOf?.(config.category) ?? null);
+        article.append(node('p', 'newsroom-story-access', business ? 'Published over 24 hours ago. Check the report date before comparing it with current prices.' : 'Published over 24 hours ago. Check the report date; events may have moved on since.'));
       }
     }
     return article;
@@ -160,6 +163,14 @@
     status.focus({preventScroll: true});
   }
   function render() {
+    // Every path into a section page (saved index, live feed, widened window) passes this subject check.
+    if (config.section && window.FynxRelevance) rows = rows.filter(item => window.FynxRelevance.accepts(item.title, config.category));
+    if (!rows.length) {
+      $('[data-newsroom-secondary]').hidden = true;
+      $('[data-newsroom-latest-section]').hidden = true;
+      $('[data-newsroom-lead]').replaceChildren(message('No ' + config.title + ' reporting in the current index.', 'Stories that only mention the topic in passing are left out. Use Refresh to check again or browse the related sections.'));
+      return;
+    }
     const focused = focusedHeadline();
     window.FYNXNewsReaderData?.prefetch(rows.slice(0,6).filter(i=>!i.desk));
     $('[data-newsroom-lead]').replaceChildren(story(rows[0], 'lead'));

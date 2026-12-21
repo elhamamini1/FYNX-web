@@ -758,6 +758,7 @@
     const csvHeader = "Month,Starting Balance (USD),Interest (USD),Payment (USD),Principal Paid (USD),Ending Balance (USD)";
     const yearlyCsvHeader = "Payment Year,First Payment Month,Last Payment Month,Total Paid (USD),Principal Paid (USD),Interest Paid (USD),Ending Balance (USD)";
     let scheduleExport = null;
+    let datedExportStatusMonth = null;
     let alternateDebtBase = null;
 
     function setScheduleExport(rows = null, years = []) {
@@ -771,6 +772,7 @@
       datedExportButton.disabled = true;
       if (yearlyExportButton) yearlyExportButton.disabled = !scheduleExport?.yearlyRows.length;
       scheduleExportStatus.textContent = "";
+      datedExportStatusMonth = null;
     }
 
     function downloadPayoffCsv(yearly = false, dated = false) {
@@ -779,6 +781,8 @@
         scheduleExportStatus.textContent = "Calculate again before downloading the current schedule.";
         return;
       }
+      // A dated download status describes the month that went into that file.
+      datedExportStatusMonth = dated ? document.getElementById("payoffStartMonth").value.trim() : null;
       const rows = yearly ? scheduleExport.yearlyRows : scheduleExport.rows;
       const start = dated ? readPayoffStart() : null;
       if (dated && (!start || !paymentMonthKey(start, rows.length))) {
@@ -852,6 +856,10 @@
       const input = document.getElementById("payoffStartMonth");
       const out = document.getElementById("payoffCalendarResult");
       datedExportButton.disabled = true;
+      if (datedExportStatusMonth !== null && datedExportStatusMonth !== input.value.trim()) {
+        if (scheduleExportStatus) scheduleExportStatus.textContent = "";
+        datedExportStatusMonth = null;
+      }
       input.removeAttribute("aria-invalid");
       if (!input.value.trim()) {
         out.textContent = "Enter a starting month to see the calendar estimate.";
