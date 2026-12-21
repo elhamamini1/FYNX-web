@@ -63,7 +63,7 @@ const PROPERTY_HEAD='<link rel="stylesheet" href="/assets/css/property-tools.css
 // the stories so they never move the page while loading.
 const DESK_MODULES=new Set(['earth','natural-disasters','oceans','climate','climate-solutions','environmental-research','sustainable-business',
   'green-living','space','science','health','medical-research','public-health','healthcare-industry','nutrition','fitness','mental-health',
-  'arts','architecture','design','fashion','style','books','travel']);
+  'arts','architecture','design','fashion','style','books','travel','basketball','american-football','baseball','hockey','teams-players']);
 const DESK_VERSION='20261221-desk-modules-1';
 const DESK_HEAD='<link rel="stylesheet" href="/assets/css/desk-modules.css?v='+DESK_VERSION+'">\n<script defer src="/assets/js/desk-modules.js?v='+DESK_VERSION+'"></script>\n';
 function build(root) {
@@ -131,6 +131,15 @@ function build(root) {
       '<section><div class="newsroom-section-rule"><h2>About this coverage</h2></div><p class="newsroom-rail-intro">Publisher headlines come from a global index. Check each source and publication date. Earlier reports may describe conditions that have changed.</p></section></aside></div>',
       DESK_MODULES.has(slug)?'<div class="dm" data-desk-module="'+slug+'" aria-label="'+esc(label)+' reference data"></div>':'',
       '<script type="application/json" id="newsroom-config">'+JSON.stringify({id:slug,category:slug,title:label,section:true})+'</script>',
+      // Structured data: where the page sits (BreadcrumbList) and what it is (a collection of reporting on one subject).
+      '<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':[
+        {'@type':'BreadcrumbList',itemListElement:[
+          {'@type':'ListItem',position:1,name:'News',item:'https://fynxnews.com/news'},
+          {'@type':'ListItem',position:2,name:group.title,item:'https://fynxnews.com/news/'+(group.entries.find(row=>row.build)?.slug||slug)},
+          {'@type':'ListItem',position:3,name:label,item:'https://fynxnews.com/news/'+slug}]},
+        {'@type':'CollectionPage',name:extra?.title||label,description,url:'https://fynxnews.com/news/'+slug,inLanguage:'en',
+          isPartOf:{'@type':'WebSite',name:'FYNX',url:'https://fynxnews.com/'},
+          ...(slug.startsWith('local-')&&slug!=='local-news'?{about:{'@type':'City',name:label}}:{})}]}).replace(/</g,'\\u003c')+'</script>',
       '<script src="/assets/js/newsroom-page.js" defer></script>','</main>'
     ].join('\n');
     write('news/'+slug,extra?.title||label,description,content,isSport?'sports':feature?'world-features':'',(extra?.head||'')+(feature==='property'?PROPERTY_HEAD:'')+(DESK_MODULES.has(slug)?DESK_HEAD:''));

@@ -26,3 +26,8 @@
 .dm-books .dm-card img{aspect-ratio:2/3}
 .dm-card figcaption{margin-top:6px;font-size:13px;line-height:1.35}
 .dm-level-4{font-weight:800}
+.dm-filter input{width:100%;max-width:320px;min-height:40px;margin:4px 0 8px;padding:8px 10px;border:1px solid currentColor;background:transparent;color:inherit;font:500 14px/1.2 Inter,Arial,sans-serif}
+.dm-teams{list-style:none;margin:0;padding:0;max-height:520px;overflow:auto;columns:2 260px;column-gap:24px}
+.dm-teams li{break-inside:avoid;padding:8px 0;border-bottom:1px solid var(--newsroom-line,rgba(127,127,127,.28));font-size:14px}
+.dm-teams li a,.dm-teams li strong{font-weight:700;color:inherit}
+.dm-teams .dm-meta{display:block}

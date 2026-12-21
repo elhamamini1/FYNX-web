@@ -12,10 +12,12 @@
     health: ['recalls', 'research:general'], 'medical-research': ['research:general'], 'public-health': ['recalls'],
     'healthcare-industry': ['recalls'], nutrition: ['research:nutrition', 'recalls:food'], fitness: ['research:fitness'],
     'mental-health': ['support', 'research:mental'], arts: ['art:arts'], architecture: ['art:architecture'], design: ['art:design'],
-    fashion: ['art:textiles'], style: ['art:textiles'], books: ['books'], travel: ['travel']
+    fashion: ['art:textiles'], style: ['art:textiles'], books: ['books'], travel: ['travel'],
+    basketball: ['teams:nba'], 'american-football': ['teams:nfl'], baseball: ['teams:mlb'], hockey: ['teams:nhl'],
+    'teams-players': ['teams:nba', 'teams:nfl', 'teams:mlb', 'teams:nhl']
   };
   const FILE = {hazards: 'hazards', temperature: 'earth', co2: 'earth', storms: 'earth', launches: 'earth', spaceWeather: 'earth',
-    recalls: 'health', research: 'health', art: 'culture', books: 'culture', travel: 'culture'};
+    recalls: 'health', research: 'health', art: 'culture', books: 'culture', travel: 'culture', teams: 'teams'};
   const doc = root.document;
   const el = (tag, cls, txt) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
   const link = (txt, href) => { const a = el('a', '', txt); a.href = href; a.rel = 'noopener'; return a; };
@@ -162,6 +164,21 @@
     box.append(ul); source(box, s); return box;
   };
 
+  R.teams = (s, league) => {
+    const list = s.data[league] || [];
+    const name = {nba: 'NBA', nfl: 'NFL', mlb: 'MLB', nhl: 'NHL'}[league] || league.toUpperCase();
+    const box = panel(`${name} teams`, null, `${list.length} current teams with city, home venue, founding year and head coach. From Wikidata, an open community database: details can lag recent changes, so check the team’s official site.`);
+    const label = el('label', 'dm-filter'); const input = el('input'); input.type = 'search'; input.placeholder = `Find a ${name} team`; input.setAttribute('aria-label', `Find a ${name} team`); label.append(input);
+    const ul = el('ul', 'dm-teams');
+    for (const t of list) {
+      const li = el('li'); li.dataset.name = (t.name + ' ' + (t.city || '')).toLowerCase();
+      li.append(t.website ? link(t.name, t.website) : el('strong', '', t.name), el('span', 'dm-meta', [t.city, t.venue, t.founded ? 'founded ' + t.founded : '', t.coach ? 'head coach ' + t.coach : ''].filter(Boolean).join(' · ')));
+      const more = el('span', 'dm-meta dm-links'); if (t.wikipedia) more.append(link('Wikipedia', t.wikipedia), ' · '); more.append(link('Wikidata', 'https://www.wikidata.org/wiki/' + t.id)); li.append(more);
+      ul.append(li);
+    }
+    input.addEventListener('input', () => { const q = input.value.trim().toLowerCase(); for (const li of ul.children) li.hidden = !!q && !li.dataset.name.includes(q); });
+    box.append(label, ul); source(box, s); return box;
+  };
   async function getJSON(url) {
     const ctl = typeof AbortController === 'function' ? new AbortController() : null;
     const t = setTimeout(() => ctl?.abort(), 9000);
@@ -181,9 +198,9 @@
       try {
         if (kind === 'support') box = R.support();
         else if (kind === 'hazards') box = data.hazards ? R.hazards(data.hazards) : null;
-        else { const s = data[FILE[kind]]?.[kind === 'art' ? 'artworks' : kind]; box = s?.data ? R[kind](s, part) : null; }
+        else { const s = data[FILE[kind]]?.[{art: 'artworks', teams: 'leagues'}[kind] || kind]; box = s?.data ? R[kind](s, part) : null; }
       } catch (e) { box = null; }
-      if (!box) { box = panel({launches: 'Upcoming rocket launches', spaceWeather: 'Space weather', co2: 'Atmospheric carbon dioxide', temperature: 'Global surface temperature', storms: 'Active tropical storms', hazards: 'Earthquakes and disaster alerts', recalls: 'FDA recalls', research: 'New research', art: 'From a public-domain collection', books: 'Trending books', travel: 'Travel advisories'}[kind] || 'Reference data'); box.append(el('p', 'dm-note', 'This data is unavailable right now. It updates hourly; please check again later.')); }
+      if (!box) { box = panel({launches: 'Upcoming rocket launches', spaceWeather: 'Space weather', co2: 'Atmospheric carbon dioxide', temperature: 'Global surface temperature', storms: 'Active tropical storms', hazards: 'Earthquakes and disaster alerts', recalls: 'FDA recalls', research: 'New research', art: 'From a public-domain collection', books: 'Trending books', travel: 'Travel advisories', teams: 'Teams'}[kind] || 'Reference data'); box.append(el('p', 'dm-note', 'This data is unavailable right now. It updates hourly; please check again later.')); }
       host.append(box);
     }
   }

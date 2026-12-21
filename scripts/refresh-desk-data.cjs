@@ -5,6 +5,7 @@
 //   earth.json   launches (The Space Devs), space weather (NOAA SWPC), CO2 (NOAA GML), global temperature
 //                (NASA GISS), active tropical storms (NOAA NHC)
 //   health.json  research (Europe PMC: peer-reviewed trials and reviews, and preprints kept apart), recalls (openFDA)
+//   teams.json   current NBA, NFL, MLB and NHL teams with venue, city, founding year and head coach (Wikidata)
 //   culture.json public-domain artworks (Art Institute of Chicago), trending books (Open Library),
 //                travel advisories (U.S. Department of State)
 const fs = require('node:fs');
@@ -119,6 +120,31 @@ function books(json) {
     cover: `https://covers.openlibrary.org/b/id/${w.cover_i}-M.jpg`, url: `https://openlibrary.org${w.key}`
   })).slice(0, 10);
 }
+function teams(json) {
+  const seen = new Set();
+  return (json?.results?.bindings || []).map(b => ({
+    id: (b.team?.value || '').split('/').pop(), name: text(b.teamLabel?.value, 80),
+    founded: num(String(b.founded?.value || '').slice(0, 4)), venue: text(b.venue?.value, 80) || null, city: text(b.city?.value, 60) || null,
+    website: /^https?:\/\//.test(b.website?.value || '') ? b.website.value.replace(/^http:/, 'https:') : null,
+    coach: text(b.coach?.value, 60) || null, wikipedia: b.wikipedia?.value || null
+  })).filter(t => /^Q\d+$/.test(t.id) && t.name && (t.venue || t.website) && !seen.has(t.id) && seen.add(t.id))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+// Current members of a league (league statement without an end date), not dissolved, typed as a sports team; venue and
+// head coach only from statements without an end date.
+const TEAM_QUERY = league => `SELECT ?team ?teamLabel (SAMPLE(?inception) AS ?founded) (SAMPLE(?venueLabel) AS ?venue) (SAMPLE(?cityLabel) AS ?city) (SAMPLE(?site) AS ?website) (SAMPLE(?coachLabel) AS ?coach) (SAMPLE(?article) AS ?wikipedia) WHERE {
+  ?team p:P118 ?st . ?st ps:P118 wd:${league} . FILTER NOT EXISTS { ?st pq:P582 ?end }
+  FILTER NOT EXISTS { ?team wdt:P576 ?dissolved }
+  ?team wdt:P31/wdt:P279* wd:Q12973014 .
+  OPTIONAL { ?team wdt:P571 ?inception }
+  OPTIONAL { ?team p:P115 ?vs . ?vs ps:P115 ?v . FILTER NOT EXISTS { ?vs pq:P582 ?vend } ?v rdfs:label ?venueLabel . FILTER(LANG(?venueLabel) = "en") }
+  OPTIONAL { ?team wdt:P159 ?c . ?c rdfs:label ?cityLabel . FILTER(LANG(?cityLabel) = "en") }
+  OPTIONAL { ?team wdt:P856 ?site }
+  OPTIONAL { ?team p:P286 ?hs . ?hs ps:P286 ?h . FILTER NOT EXISTS { ?hs pq:P582 ?hend } ?h rdfs:label ?coachLabel . FILTER(LANG(?coachLabel) = "en") }
+  OPTIONAL { ?article schema:about ?team ; schema:isPartOf <https://en.wikipedia.org/> }
+  ?team rdfs:label ?teamLabel . FILTER(LANG(?teamLabel) = "en")
+} GROUP BY ?team ?teamLabel`;
+const LEAGUES = {nba: 'Q155223', nfl: 'Q1215884', mlb: 'Q1163715', nhl: 'Q1215892'};
 function advisories(json) {
   return (Array.isArray(json) ? json : []).map(a => {
     const title = text(a.Title, 160), level = num((/Level (\d)/i.exec(title) || [])[1]);
@@ -171,6 +197,18 @@ const SECTIONS = {
         return out;
       }}
   },
+  teams: {
+    leagues: {every: 7 * DAY, source: 'Wikidata (community-maintained, CC0)', link: 'https://www.wikidata.org/',
+      run: async get => {
+        const out = {};
+        for (const [k, q] of Object.entries(LEAGUES)) {
+          const list = teams(await get('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(TEAM_QUERY(q))));
+          if (list.length < 20) throw Error(`Wikidata: only ${list.length} ${k} teams`);
+          out[k] = list;
+        }
+        return out;
+      }}
+  },
   culture: {
     artworks: {every: DAY, source: 'Art Institute of Chicago (public-domain works, CC0)', link: 'https://www.artic.edu/open-access/open-access-images',
       run: async get => {
@@ -215,7 +253,7 @@ async function refresh(outDir, prevDir, request = fetch, now = Date.now()) {
   return report;
 }
 
-module.exports = {launches, kp, scales, spaceAlerts, co2, gistemp, storms, research, recalls, artworks, books, advisories, refresh, SECTIONS};
+module.exports = {launches, kp, scales, spaceAlerts, co2, gistemp, storms, research, recalls, artworks, books, advisories, teams, TEAM_QUERY, LEAGUES, refresh, SECTIONS};
 if (require.main === module) {
   const [outDir, prevDir] = process.argv.slice(2);
   refresh(outDir, prevDir).then(r => console.log('desk data', JSON.stringify(r))).catch(e => { console.error(e.message); process.exit(1); });

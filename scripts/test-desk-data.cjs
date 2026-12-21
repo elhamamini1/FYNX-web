@@ -33,6 +33,11 @@ const FIX = {
   fda: {results: [{recall_number: 'D-0123-2027', reason_for_recall: 'Lack of sterility assurance.', product_description: 'Saline flush syringes, 10 mL', recalling_firm: 'Acme Medical Inc.', classification: 'Class I', status: 'Ongoing', report_date: '20261217', distribution_pattern: 'Nationwide'}, {recall_number: 'x', recalling_firm: '', report_date: '20261217'}]},
   aic: {config: {iiif_url: 'https://www.artic.edu/iiif/2'}, data: [{id: 27992, title: 'A Sunday on La Grande Jatte — 1884', artist_display: 'Georges Seurat\nFrench, 1859–1891', date_display: '1884–86', image_id: '2d484387-2509-5e8e-2c43-22f9981972eb', medium_display: 'Oil on canvas', is_public_domain: true, thumbnail: {alt_text: 'Painting of people in a park by a river.', width: 3000, height: 2000}}, {id: 1, title: 'No image', image_id: null}]},
   ol: {works: [{key: '/works/OL82563W', title: "Harry Potter and the Philosopher's Stone", author_name: ['J. K. Rowling'], first_publish_year: 1997, cover_i: 10521270}, {key: '/works/OL1W', title: 'No cover'}]},
+  wikidata: {head: {vars: ['team', 'teamLabel']}, results: {bindings: [
+    ...Array.from({length: 29}, (_, i) => ({team: {type: 'uri', value: `http://www.wikidata.org/entity/Q${1000 + i}`}, teamLabel: {value: `Team ${String(i).padStart(2, '0')}`}, founded: {value: '1946-01-01T00:00:00Z'}, venue: {value: `Arena ${i}`}, city: {value: `City ${i}`}, website: {type: 'uri', value: `http://team${i}.example.com/`}, wikipedia: {value: `https://en.wikipedia.org/wiki/Team_${i}`}})),
+    {team: {value: 'http://www.wikidata.org/entity/Q131371'}, teamLabel: {value: 'Boston Celtics'}, founded: {value: '1946-01-01T00:00:00Z'}, venue: {value: 'TD Garden'}, city: {value: 'Boston'}, website: {value: 'http://www.celtics.com/'}, coach: {value: 'Joe Mazzulla'}, wikipedia: {value: 'https://en.wikipedia.org/wiki/Boston_Celtics'}},
+    {team: {value: 'http://www.wikidata.org/entity/Q131371'}, teamLabel: {value: 'Boston Celtics'}, venue: {value: 'TD Garden'}},
+    {team: {value: 'http://www.wikidata.org/entity/Q999'}, teamLabel: {value: 'St. Louis Stallions'}}]}},
   state: [{Title: 'Mexico - Level 2: Exercise Increased Caution', Link: 'https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories/mexico-travel-advisory.html', Category: ['MX'], Summary: '<p>Exercise increased caution.</p>', id: '1', Published: '2026-01-02T00:00:00-05:00', Updated: '2026-12-19T10:00:00-05:00'}, {Title: 'Japan - Level 1: Exercise Normal Precautions', Link: 'https://travel.state.gov/japan', Updated: '2026-12-20T10:00:00-05:00'}, {Title: 'Garbage', Updated: 'never'}]
 };
 
@@ -100,6 +105,7 @@ function fakeFetch(fail = new Set()) {
     if (/artic\.edu/.test(url)) return FIX.aic;
     if (/openlibrary/.test(url)) return FIX.ol;
     if (/state\.gov/.test(url)) return FIX.state;
+    if (/wikidata/.test(url)) return FIX.wikidata;
     return null;
   };
   const fn = async url => {
@@ -112,6 +118,17 @@ function fakeFetch(fail = new Set()) {
   fn.calls = calls;
   return fn;
 }
+
+test('Team profiles: current league members from Wikidata, one row per team, proposals without a venue or site dropped', () => {
+  const t = D.teams(FIX.wikidata);
+  assert.equal(t.length, 30);
+  const celtics = t.find(x => x.id === 'Q131371');
+  assert.deepEqual(celtics, {id: 'Q131371', name: 'Boston Celtics', founded: 1946, venue: 'TD Garden', city: 'Boston', website: 'https://www.celtics.com/', coach: 'Joe Mazzulla', wikipedia: 'https://en.wikipedia.org/wiki/Boston_Celtics'});
+  assert.ok(!t.some(x => x.name === 'St. Louis Stallions'));
+  const q = D.TEAM_QUERY(D.LEAGUES.nba);
+  assert.match(q, /wd:Q155223/);
+  for (const guard of ['FILTER NOT EXISTS { ?st pq:P582 ?end }', 'FILTER NOT EXISTS { ?team wdt:P576 ?dissolved }', 'wd:Q12973014', 'FILTER NOT EXISTS { ?hs pq:P582 ?hend }', 'FILTER NOT EXISTS { ?vs pq:P582 ?vend }']) assert.ok(q.includes(guard), guard);
+});
 
 test('Collector writes earth, health and culture files, refreshes on schedule and keeps old values on failure', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fynx-desk-'));
@@ -160,7 +177,7 @@ async function render(desk, files) {
 test('Each desk shows its panels with sources and retrieval times, and says when data is unavailable', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fynx-desk-ui-'));
   await D.refresh(dir, null, fakeFetch(), Date.now());
-  const files = Object.fromEntries(['earth', 'health', 'culture'].map(f => [f, JSON.parse(fs.readFileSync(path.join(dir, f + '.json'), 'utf8'))]));
+  const files = Object.fromEntries(['earth', 'health', 'culture', 'teams'].map(f => [f, JSON.parse(fs.readFileSync(path.join(dir, f + '.json'), 'utf8'))]));
   files.hazards = {generatedAt: '2026-12-21T15:00:00Z', quakes: [{mag: 7.1, place: 'East of Hokkaido, Japan', time: '2026-12-18T12:54:45.853Z', depth: 80, tsunami: true, url: 'https://earthquake.usgs.gov/earthquakes/eventpage/us7000u727'}], alerts: [{src: 'GDACS', type: 'flood', title: 'Flood in Italy', level: 'low', from: '2026-12-17T01:00:00.000Z', url: 'https://www.gdacs.org/report.aspx?eventid=1104328'}]};
   // Launch times in the fixture are in the past for a real clock; give the panel one ahead.
   files.earth.launches.data[0].net = new Date(Date.now() + 86400e3).toISOString();
@@ -173,7 +190,8 @@ test('Each desk shows its panels with sources and retrieval times, and says when
     health: [/FDA recalls/, /Drugs/, /Medical devices/],
     arts: [/From a public-domain collection/, /A Sunday on La Grande Jatte/],
     books: [/Trending books today/, /Harry Potter/],
-    travel: [/Latest U\.S\. travel advisory changes/, /Level 1/, /Japan/]
+    travel: [/Latest U\.S\. travel advisory changes/, /Level 1/, /Japan/],
+    basketball: [/NBA teams/, /30 current teams/, /Boston Celtics/, /head coach Joe Mazzulla/, /Wikidata/]
   };
   for (const [desk, patterns] of Object.entries(expect)) {
     const {w, host} = await render(desk, files);
@@ -184,6 +202,12 @@ test('Each desk shows its panels with sources and retrieval times, and says when
     for (const img of host.querySelectorAll('img')) assert.ok(img.alt && img.width && img.height && img.loading === 'lazy', desk + ' image has alt text and size');
     w.close();
   }
+  const team = await render('teams-players', files);
+  assert.equal(team.host.querySelectorAll('.dm-panel').length, 4);
+  const input = team.host.querySelector('.dm-filter input');
+  input.value = 'celtics'; input.dispatchEvent(new team.w.Event('input'));
+  assert.deepEqual([...team.host.querySelectorAll('.dm-panel')[0].querySelectorAll('.dm-teams li')].filter(li => !li.hidden).map(li => li.querySelector('a,strong').textContent), ['Boston Celtics']);
+  team.w.close();
   const {w, host} = await render('space', {});
   assert.equal(host.querySelectorAll('.dm-panel').length, 2);
   assert.match(host.textContent, /unavailable right now/);
@@ -204,7 +228,7 @@ test('The build places panels under the stories on the mapped desks only', () =>
     assert.ok(html.indexOf('data-desk-module="' + desk + '"') > html.indexOf('class="newsroom-layout"'), desk + ' panel under the stories');
     assert.match(html, /desk-modules\.js\?v=/);
   }
-  for (const other of ['basketball', 'markets', 'taxes', 'wildlife']) {
+  for (const other of ['markets', 'taxes', 'wildlife', 'tennis']) {
     const f = path.join(tmp, `news/${other}.html`);
     if (fs.existsSync(f)) assert.doesNotMatch(fs.readFileSync(f, 'utf8'), /data-desk-module/, other);
   }
