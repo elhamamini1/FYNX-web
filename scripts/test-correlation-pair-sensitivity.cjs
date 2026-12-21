@@ -34,3 +34,11 @@ test('bounds: keeps 3 pairs after omission and caps optional work at 500',()=>{
  assert.equal(check(x.slice(0,4),x.slice(0,3),1),null);
  assert.equal(check(x.slice(0,4),x.slice(0,4),NaN),null);
 });
+
+test('omission direction counts keep sign changes, displayed zeros and skipped fits separate',()=>{
+ const fixture = (x,y)=>check(x,y,pearson(x,y)).direction;
+ assert.deepEqual({...fixture([-3,-2,-1,1,2,3,80],[3,2,1,-1,-2,-3,80])},{positive:6,nearZero:0,negative:1});
+ assert.deepEqual({...fixture([-2,-1,0,1,2,50],[1,-2,2,-2,1,50])},{positive:5,nearZero:1,negative:0});
+ assert.deepEqual({...fixture([1,1,1,1,9],[9,9,9,9,1])},{positive:0,nearZero:0,negative:4});
+ assert.match(source,/id="pairSensitivityDirection"/);
+});
