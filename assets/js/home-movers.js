@@ -58,7 +58,7 @@
       + '.fx-mv-ch{min-width:66px;text-align:center;font:800 12px "IBM Plex Mono",ui-monospace,monospace;padding:5px 7px;border-radius:6px}'
       + '.fx-mv-up .fx-mv-ch{background:rgba(18,122,72,.12);color:#127a48}.fx-mv-down .fx-mv-ch{background:rgba(196,40,40,.11);color:#c42828}'
       + '.fx-movers-foot{font-size:10px;opacity:.65;margin:8px 0 0}'
-      + '.fx-mv-skel{height:44px;border-radius:6px;margin:4px 0;background:linear-gradient(100deg,rgba(127,127,127,.10) 30%,rgba(127,127,127,.2) 50%,rgba(127,127,127,.10) 70%);background-size:300% 100%;animation:fynx-photo-wait 1.4s ease-in-out infinite}'
+      + '.fx-mv-skel{height:44px;border-radius:6px;margin:4px 0;background:linear-gradient(100deg,rgba(127,127,127,.10) 30%,rgba(127,127,127,.2) 50%,rgba(127,127,127,.10) 70%);background-size:300% 100%;animation:fynx-photo-wait 1.4s ease-in-out 5}'
       + '@keyframes fynx-photo-wait{0%{background-position:100% 0}100%{background-position:0 0}}'
       + '.fx-live.is-stale{opacity:.3}'
       + '.fx-movers-error{font-size:12px;line-height:1.6;opacity:.85;padding:12px 4px}.fx-movers-retry{border:1px solid currentColor;border-radius:6px;background:transparent;color:inherit;padding:7px 12px;margin-left:8px;min-height:44px;cursor:pointer;font:inherit}'

@@ -20,8 +20,8 @@ body[data-view="news"],body.fn-standalone{margin:0}
 .fn-cb-monitor{margin-top:14px}
 .fn-cb-monitor .cb-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;margin:0 0 12px}.fn-cb-monitor .cb-head b{font-size:15px;letter-spacing:-.01em}
 .fn-cb-monitor .cb-sub{font-size:12px;color:#5f6b64}
-.fn-cb-monitor .cb-live{width:8px;height:8px;border-radius:50%;background:#1f8a5a;box-shadow:0 0 0 0 rgba(31,138,90,.5);animation:cb-pulse 2s infinite;align-self:center}
-@keyframes cb-pulse{0%{box-shadow:0 0 0 0 rgba(31,138,90,.45)}70%{box-shadow:0 0 0 8px rgba(31,138,90,0)}100%{box-shadow:0 0 0 0 rgba(31,138,90,0)}}
+.fn-cb-monitor .cb-live{width:8px;height:8px;border-radius:50%;background:#1f8a5a;box-shadow:0 0 0 3px rgba(31,138,90,.18);animation:cb-pulse 2s infinite;align-self:center}
+@keyframes cb-pulse{0%,100%{opacity:1}50%{opacity:.35}}
 .fn-cb-monitor .cb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
 .fn-cb-monitor .cb-card{position:relative;display:grid;gap:3px;padding:14px 14px 12px;border:1px solid #d9dfdb;border-radius:12px;background:#fff;color:#0f1512;text-decoration:none;transition:border-color .15s,transform .15s,box-shadow .15s;overflow:hidden}
 .fn-cb-monitor .cb-card:hover{border-color:#1f5a3f;transform:translateY(-1px);box-shadow:0 6px 18px rgba(15,21,18,.08)}
@@ -36,7 +36,7 @@ body[data-view="news"],body.fn-standalone{margin:0}
 .fn-cb-monitor .cb-meta{font-size:11px;color:#7a857f}
 .fn-cb-monitor .cb-next{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:6px 0 0;padding-top:8px;border-top:1px dashed #d9dfdb;font-size:12px}.fn-cb-monitor .cb-next b{text-transform:uppercase;color:#0f1512}.fn-cb-monitor .cb-next small{color:#7a857f}
 .fn-cb-monitor .cb-note{margin:10px 0 0;font-size:12px;color:#5f6b64}
-.fn-cb-monitor .cb-skel{height:150px;border-radius:12px;background:linear-gradient(100deg,#eef1ef 30%,#f6f8f7 50%,#eef1ef 70%);background-size:300% 100%;animation:fynx-photo-wait 1.4s ease-in-out infinite}
+.fn-cb-monitor .cb-skel{height:150px;border-radius:12px;background:linear-gradient(100deg,#eef1ef 30%,#f6f8f7 50%,#eef1ef 70%);background-size:300% 100%;animation:fynx-photo-wait 1.4s ease-in-out 5}
 @keyframes fynx-photo-wait{0%{background-position:100% 0}100%{background-position:0 0}}
 @media (prefers-reduced-motion:reduce){.fn-cb-monitor .cb-live,.fn-cb-monitor .cb-skel{animation:none}}
 html[data-theme=dark] .fn-cb-monitor .cb-card,body.dark-mode .fn-cb-monitor .cb-card{background:#0f1412;border-color:#26302b;color:#e8ece9}
@@ -64,7 +64,7 @@ html[data-theme=dark] .fn-cb-monitor .cb-card,body.dark-mode .fn-cb-monitor .cb-
 .fn-tv-action{margin-top:auto;padding:14px 20px 20px;font:600 14px/1.2 Inter,Arial,sans-serif;color:var(--fynx-ink,#111)}
 .fn-tv-subhead{margin:6px 0 14px;font:700 13px/1.2 Inter,Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--fynx-muted,#6b746f)}
 .fn-tv-skeleton{cursor:default;pointer-events:none}
-.fn-tv-skeleton .fn-tv-thumb,.fn-tv-line{background:linear-gradient(100deg,rgba(127,127,127,.10) 30%,rgba(127,127,127,.22) 50%,rgba(127,127,127,.10) 70%);background-size:300% 100%;animation:fynx-photo-wait 1.4s ease-in-out infinite}
+.fn-tv-skeleton .fn-tv-thumb,.fn-tv-line{background:linear-gradient(100deg,rgba(127,127,127,.10) 30%,rgba(127,127,127,.22) 50%,rgba(127,127,127,.10) 70%);background-size:300% 100%;animation:fynx-photo-wait 1.4s ease-in-out 5}
 .fn-tv-line{display:block;height:14px;margin:18px 20px 0;border-radius:6px}.fn-tv-line.short{width:55%;margin-bottom:22px}
 @keyframes fynx-photo-wait{0%{background-position:100% 0}100%{background-position:0 0}}
 .fn-tv-dialog{width:min(960px,calc(100vw - 32px));max-height:calc(100vh - 32px);padding:0;border:0;border-radius:18px;overflow:hidden;background:#0b0f0e;color:#fff}
@@ -126,3 +126,12 @@ html body[data-fynx-terminal][data-view=news] .fn-news-page > .news-mode-toggle 
   }
   html body[data-fynx-terminal][data-view=news] .fn-news-page > .news-mode-toggle .news-mode-btn:nth-last-child(-n+2) {grid-column:span 3}
 }
+
+/* Scrolling performance (News): skip rendering for sections far below the viewport until they approach it.
+   contain-intrinsic-size 'auto' remembers each section's real height after first render, so the scroll bar and
+   anchors (#watch-listen, #official-sources) stay stable. */
+.fn-app > .fn-section:not(#headlines), .fn-app > .fn-next { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+.fn-news-page .resource-related, .fn-news-page .hub-directory, .fn-news-page .product-seo-content { content-visibility: auto; contain-intrinsic-size: auto 1100px; }
+/* The long headline list renders story by story: rows far off screen are skipped. */
+.fn-news-page #headlines article:not(.fn-lead) { content-visibility: auto; contain-intrinsic-size: auto 132px; }
+@media (prefers-reduced-motion: reduce) { .fn-cb-monitor .cb-live { animation: none; } }

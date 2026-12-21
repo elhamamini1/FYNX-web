@@ -643,7 +643,7 @@ html body[data-fynx-terminal] .terminal-utility-actions > a.terminal-utility-ter
 html body[data-fynx-terminal] .terminal-utility-actions > a.terminal-utility-terminal[aria-current=page] { text-decoration:underline; text-underline-offset:3px; }
 .terminal-utility-terminal-icon { display:inline-flex; }
 .terminal-utility-terminal-dot { width:6px; height:6px; border-radius:50%; background:#2fd47a; box-shadow:0 0 0 0 rgba(47,212,122,.6); animation:terminal-utility-pulse 2s infinite; }
-@keyframes terminal-utility-pulse { 0%{box-shadow:0 0 0 0 rgba(47,212,122,.55)} 70%{box-shadow:0 0 0 6px rgba(47,212,122,0)} 100%{box-shadow:0 0 0 0 rgba(47,212,122,0)} }
+@keyframes terminal-utility-pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
 @media (prefers-reduced-motion:reduce){ .terminal-utility-terminal-dot { animation:none; } }
 /* Utility links hide on phones; the Terminal entry stays. */
 @media (max-width:600px){ html body[data-fynx-terminal] .terminal-utility-actions > a.terminal-utility-terminal { display:inline-flex !important; font-size:10px !important; } }
@@ -758,7 +758,7 @@ html body[data-fynx-terminal].terminal-masthead-ready .terminal-public-masthead 
 /* 2026-12-11 feature desks in the section row: Video carries a red live dot like a broadcast tab. */
 html body[data-fynx-terminal] .terminal-topic-inner > .terminal-topic-video::before { content:''; width:7px; height:7px; margin-right:7px; border-radius:50%; background:#ff4d4d; box-shadow:0 0 0 0 rgba(255,77,77,.6); animation:fx-live-dot 2s infinite; }
 html body[data-fynx-terminal] .terminal-topic-inner > .terminal-topic-bw { font-weight:800 !important; }
-@keyframes fx-live-dot { 0%{box-shadow:0 0 0 0 rgba(255,77,77,.55)} 70%{box-shadow:0 0 0 7px rgba(255,77,77,0)} 100%{box-shadow:0 0 0 0 rgba(255,77,77,0)} }
+@keyframes fx-live-dot { 0%,100%{opacity:1} 50%{opacity:.35} }
 @media (prefers-reduced-motion:reduce){ html body[data-fynx-terminal] .terminal-topic-inner > .terminal-topic-video::before { animation:none; } }
 @media(max-width:600px){html body[data-fynx-terminal]:not(#fx-boost) .terminal-topic-inner > :is(.terminal-topic-video,.terminal-topic-bw,.terminal-topic-opinion){order:-1}}
 /* three desk links added: tighter spacing keeps the row inside the page at laptop widths */
@@ -866,3 +866,5 @@ html body[data-fynx-terminal] .terminal-utility .terminal-utility-actions {flex-
 @media(min-width:951px){
  html body[data-fynx-terminal] .terminal-utility .terminal-header-clock {min-width:0;flex-shrink:1;overflow:hidden}
 }
+
+@media (prefers-reduced-motion: reduce) { .terminal-utility-terminal-dot, html body[data-fynx-terminal] .terminal-topic-inner > .terminal-topic-video::before { animation: none !important; } }
