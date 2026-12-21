@@ -115,3 +115,19 @@ html[data-theme=dark] .he-lesson-result.is-right { color: #72d5a5; } html[data-t
   .he-option { min-height: 46px; font-size: .875rem; }
 }
 @media (max-width: 640px), (pointer: coarse) { .he-links { gap: 0 18px; margin-top: 4px; } .he-links a { display: inline-flex; align-items: center; min-height: 44px; } }
+/* Journal connection states, score explanation and cost periods */
+.he-retry { padding: 6px 12px; min-height: 32px; border: 1px solid var(--terminal-text); background: var(--terminal-bg); color: var(--terminal-text); font: 700 11px/1 inherit; cursor: pointer; }
+.he-retry:hover { background: var(--terminal-text); color: var(--terminal-bg); }
+.he-retry:disabled { opacity: .55; cursor: progress; }
+.he-retry:focus-visible, .he-period:focus-visible, .he-how summary:focus-visible { outline: 2px solid var(--terminal-text); outline-offset: 2px; }
+.he-stale { margin: 0 0 8px; padding: 5px 8px; border-left: 3px solid #d79a12; background: var(--terminal-panel); color: var(--terminal-muted); font-size: 11px; line-height: 1.4; }
+.he-how { margin: 8px 0 0; font-size: 11px; color: var(--terminal-muted); }
+.he-how summary { cursor: pointer; font-weight: 700; color: var(--terminal-text); }
+.he-how ul { margin: 6px 0 0; padding-left: 16px; }
+.he-how li { margin: 0 0 4px; line-height: 1.45; }
+.he-periods { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 8px; }
+.he-period { padding: 3px 8px; border: 1px solid var(--terminal-line); background: none; color: var(--terminal-muted); font: 700 10.5px/1.4 inherit; cursor: pointer; }
+.he-period[aria-pressed=true] { border-color: var(--terminal-text); background: var(--terminal-text); color: var(--terminal-bg); }
+.he-coach-kind { font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--terminal-muted); }
+.he-coach-learn { color: var(--terminal-green) !important; font-weight: 700; text-decoration: underline !important; text-underline-offset: 3px; white-space: nowrap; }
+@media (max-width: 640px), (pointer: coarse) { .he-retry, .he-period { min-height: 44px; } .he-how summary { display: flex; align-items: center; min-height: 44px; } }

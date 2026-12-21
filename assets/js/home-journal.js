@@ -15,8 +15,10 @@ function render(trades,available=false){
  const mixedCurrency=new Set(currencies.filter(Boolean)).size>1;
  // A win is still positive within its own unit, but the amounts cannot be added across units.
  const pnl=complete&&currency&&!missingCurrency&&!mixedCurrency?values.reduce((sum,value)=>sum+Number(value),0):null;
- document.getElementById('homePnl').textContent=Number.isFinite(pnl)
-  ?pnl.toLocaleString('en-US',{style:'currency',currency,currencyDisplay:currency==='USD'?'symbol':'code'}):'—';
+ let shown='—';
+ try{if(Number.isFinite(pnl))shown=pnl.toLocaleString('en-US',{style:'currency',currency,currencyDisplay:currency==='USD'?'symbol':'code'});}
+ catch{shown=currency+' '+pnl.toFixed(2);}
+ document.getElementById('homePnl').textContent=shown;
  document.getElementById('homeTrades').textContent=trades.length;
  document.getElementById('homeWinRate').textContent=complete&&trades.length?(values.filter(value=>Number(value)>0).length/trades.length*100).toFixed(1)+'%':'—';
  if(!complete)return 'Some trades have no recorded realized P/L. Complete those records in Journal to view your results.';
@@ -24,18 +26,34 @@ function render(trades,available=false){
  if(mixedCurrency)return 'Trades use different currencies. Combined P/L is unavailable. Review your trades in Journal.';
  return null;
 }
-// Shares the same snapshot with the Home desk rail so it never opens a second subscription.
+// Errors that clear on their own: the client retries these with backoff before asking the person to act.
+const TRANSIENT=new Set(['unavailable','deadline-exceeded','internal','aborted','cancelled','unknown','resource-exhausted']);
+// Errors caused by an expired or not-yet-refreshed ID token: refresh the token once, then resubscribe.
+const AUTH_ERRORS=new Set(['permission-denied','unauthenticated']);
+const BACKOFF=[2000,5000,10000,20000,30000];
+const errorCode=error=>typeof error?.code==='string'?error.code.replace(/^firestore\//,''):'unknown';
+const timers=typeof setTimeout==='function'?{set:setTimeout,clear:clearTimeout}:null;
+function report(error){try{globalThis.FynxMonitor?.report?.('save','home-journal-sync',error);}catch{}}
+
+// Shares one snapshot with the Home edge band and desk rail so neither opens a second subscription.
+// detail: {state, trades, code?, stale?, attempt?, retryAt?, syncedAt?, fromCache?}
+//   waiting     the account is known and the first snapshot has not arrived yet
+//   synced      trades came from the journal (fromCache marks a snapshot the device served while offline)
+//   retrying    a temporary error; the client reconnects on its own at retryAt
+//   unavailable automatic retries ran out or the error needs a manual retry; trades are the last verified copy
+//   signed-out  no account
 let latest = {state:'waiting', trades:[]};
 function announce() {
  if (typeof CustomEvent === 'function') document.dispatchEvent(new CustomEvent('fynx:home-journal',{detail:latest}));
 }
-function share(state,trades=[]){
- latest = {state,trades};
+function share(state,trades=[],extra={}){
+ latest = {state,trades,...extra};
  announce();
 }
 document.addEventListener?.('fynx:request-home-journal', announce);
 const retry = document.getElementById('homeJournalRetry');
-let stop, epoch = 0, userForView = null, verifiedUid = null;
+let stop, epoch = 0, userForView = null, verifiedUid = null, verifiedTrades = [], verifiedAt = 0;
+let attempt = 0, retryTimer = null, refreshedToken = false;
 
 function showRetry(visible, loading = false) {
  if (!retry) return;
@@ -43,12 +61,15 @@ function showRetry(visible, loading = false) {
  retry.disabled = loading;
  retry.textContent = loading ? 'Reconnecting…' : 'Retry journal sync';
 }
+function cancelRetry(){ if (retryTimer && timers) timers.clear(retryTimer); retryTimer = null; }
 
 function connect(user, manual = false) {
  // Every new subscription invalidates callbacks from the prior user or attempt.
  const request = ++epoch;
+ cancelRetry();
  stop?.();
  stop = null;
+ if (manual) attempt = 0;
  showRetry(manual && !!user, manual && !!user);
  // Keep the last verified figures visible during a same-account retry.
  // Clear them immediately on sign-out or whenever the account changes.
@@ -56,6 +77,10 @@ function connect(user, manual = false) {
  if (!preserve) {
   render([]);
   verifiedUid = null;
+  verifiedTrades = [];
+  verifiedAt = 0;
+  refreshedToken = false;
+  attempt = 0;
   if (user) share('waiting');
  }
  if (!user) {
@@ -66,31 +91,65 @@ function connect(user, manual = false) {
  status.textContent = manual
   ? preserve ? 'Reconnecting to your saved journal… Showing previously synced figures until updated.' : 'Reconnecting to your saved journal…'
   : preserve ? 'Refreshing your saved journal… Showing previously synced figures until updated.' : 'Loading your saved journal…';
- const failed = () => {
+ const failed = error => {
   if (request !== epoch) return;
   stop?.();
   stop = null;
-  // Preserve the last verified figures, but label them as potentially stale.
-  status.textContent = 'Journal sync unavailable. Displayed figures may be out of date. Retry to reconnect.';
-  showRetry(true);
-  share('unavailable');
+  const code = errorCode(error);
+  report(error);
+  // An ID token that has not been refreshed since a password change, email verification or a long sleep
+  // makes the rules reject the read. Refresh it once and resubscribe before reporting a failure.
+  if (AUTH_ERRORS.has(code) && !refreshedToken && typeof user.getIdToken === 'function' && auth.currentUser?.uid === user.uid) {
+   refreshedToken = true;
+   status.textContent = 'Refreshing your sign-in to reach your journal…';
+   Promise.resolve().then(() => user.getIdToken(true)).then(() => { if (request === epoch) connect(user); }, () => { if (request === epoch) giveUp(code); });
+   return;
+  }
+  if (TRANSIENT.has(code) && timers && attempt < BACKOFF.length) {
+   const wait = BACKOFF[attempt++];
+   const stale = !!verifiedTrades.length || verifiedUid === user.uid;
+   status.textContent = stale
+    ? 'Connection to your journal dropped. Showing your last synced figures while FYNX reconnects.'
+    : 'Connection to your journal dropped. Reconnecting…';
+   showRetry(true);
+   share('retrying', verifiedTrades, {code, attempt, retryAt: Date.now() + wait, stale, syncedAt: verifiedAt || null});
+   retryTimer = timers.set(() => { retryTimer = null; if (request === epoch && auth.currentUser?.uid === user.uid) connect(user); }, wait);
+   return;
+  }
+  giveUp(code);
  };
+ function giveUp(code) {
+  // Preserve the last verified figures, but label them as potentially stale.
+  status.textContent = AUTH_ERRORS.has(code)
+   ? 'Journal sync unavailable: your sign-in could not be confirmed. Sign out and back in, then retry.'
+   : 'Journal sync unavailable. Displayed figures may be out of date. Retry to reconnect.';
+  showRetry(true);
+  share('unavailable', verifiedTrades, {code, stale: !!verifiedAt, syncedAt: verifiedAt || null});
+ }
  try {
   stop = onSnapshot(
    collection(getFirestore(app), 'users', user.uid, 'trades'),
    snapshot => {
     if (request !== epoch) return;
     const trades = snapshot.docs.map(d => d.data());
-    const note = render(trades, true);
-    share('synced', trades);
+    const fromCache = !!snapshot.metadata?.fromCache;
     verifiedUid = user.uid;
-    status.textContent = note || (snapshot.empty ? 'Record your first trade in Journal.' : 'Synced with your saved journal');
+    attempt = 0;
+    refreshedToken = false;
+    if (!fromCache) { verifiedTrades = trades; verifiedAt = Date.now(); }
+    // Share before drawing: a drawing problem on this page must never leave the other panels waiting.
+    share('synced', trades, {fromCache, syncedAt: verifiedAt || null});
+    let note = null;
+    try { note = render(trades, true); } catch (error) { report(error); }
+    status.textContent = fromCache
+     ? 'Showing the copy of your journal saved on this device. FYNX will update it when the connection returns.'
+     : note || (snapshot.empty ? 'Record your first trade in Journal.' : 'Synced with your saved journal');
     showRetry(false);
    },
    failed
   );
- } catch {
-  failed();
+ } catch (error) {
+  failed(error);
  }
 }
 
@@ -100,7 +159,7 @@ onAuthStateChanged(auth, user => {
  userForView = user;
  connect(user);
 });
-retry?.addEventListener('click', () => {
+function manualRetry() {
  const user = auth.currentUser;
  if (!user || user.uid !== userForView?.uid) {
   // Do not reconnect the old account while Firebase is changing sessions.
@@ -109,4 +168,9 @@ retry?.addEventListener('click', () => {
   return;
  }
  connect(user, true);
-});
+}
+retry?.addEventListener('click', manualRetry);
+// The Home edge band offers its own retry button; it routes here so there is only one subscription.
+document.addEventListener?.('fynx:retry-home-journal', manualRetry);
+// Coming back online or back to the tab reconnects a journal that gave up.
+globalThis.addEventListener?.('online', () => { if (['retrying','unavailable'].includes(latest.state) && auth.currentUser) connect(auth.currentUser); });
