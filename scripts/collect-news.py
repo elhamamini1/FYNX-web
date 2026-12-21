@@ -163,6 +163,81 @@ def classify(title, lang):
     return topics
 
 
+# Local News desks (assets/js/local-news.js, exported to assets/data/local-cities.json): a headline that names the
+# city or a place in its metro area, or a local publisher's headline that names the city's state or region.
+LOCAL_FILE = ROOT.parent / 'assets' / 'data' / 'local-cities.json'
+_LOCAL_RULES = json.loads(LOCAL_FILE.read_text()) if LOCAL_FILE.is_file() else {'cities': [], 'localTopics': ''}
+LOCAL = _LOCAL_RULES['cities']
+
+
+def _top_level(source):
+    out, depth, start, i = [], 0, 0, 0
+    while i < len(source):
+        ch = source[i]
+        if ch == '\\':
+            i += 2
+            continue
+        if ch == '(':
+            depth += 1
+        elif ch == ')':
+            depth -= 1
+        elif ch == '|' and depth == 0:
+            out.append(source[start:i])
+            start = i + 1
+        i += 1
+    out.append(source[start:])
+    return out
+
+
+def _local_rx(source, case_sensitive=False):
+    return re.compile(r'(?:^|(?<=[^\w]))(?:' + source + r')(?=$|[^\w])', 0 if case_sensitive else re.I) if source else None
+
+
+for _c in LOCAL:
+    _terms = _top_level(_c['strong'])
+    _upper = [t for t in _terms if re.match(r"^[A-Z][A-Z.\-' ]+(?:\s\(|$)", t) or re.match(r'^[A-Z]{2,}', t)]
+    _c['_lower'] = _local_rx('|'.join(t for t in _terms if t not in _upper))
+    _c['_upper'] = _local_rx('|'.join(_upper), True)
+    _c['_regional'] = _local_rx(_c.get('regional'))
+    _c['_veto'] = _local_rx(_c.get('veto'))
+
+
+_LOCAL_TOPICS = _local_rx(_LOCAL_RULES.get('localTopics'))
+_SMALL = re.compile(r'^(?:of|the|and|&|de|la|el|on|at|for|in|a)$', re.I)
+
+
+def local_headline(title):
+    """Drop a trailing publisher name ("… – NBC Bay Area"), as FynxLocal.headline does."""
+    text = re.sub(r'\s+', ' ', str(title or '')).strip()
+    for _ in range(2):
+        m = re.match(r'^(.{12,}?)\s+[–—|-]\s+([^–—|]{1,60})$', text)
+        if not m:
+            break
+        tail = m.group(2).strip()
+        words = tail.split(' ')
+        if len(words) > 6 or re.search(r'[?!.:,]$', tail) or not all((w[:1].isupper() or w[:1].isdigit() or w[:1] in "&'’.(") or _SMALL.match(w) for w in words):
+            break
+        text = m.group(1).strip()
+    return text
+
+
+def local_cities(title, url):
+    """Python twin of FynxLocal.evaluate(...).accepted (see scripts/test-local-news.cjs)."""
+    title = local_headline(title)
+    host = re.sub(r'^www\.', '', urllib.parse.urlsplit(url).hostname or '') if url else ''
+    found = []
+    for c in LOCAL:
+        if c['_veto'] and c['_veto'].search(title):
+            continue
+        if (c['_lower'] and c['_lower'].search(title)) or (c['_upper'] and c['_upper'].search(title)):
+            found.append(c['id'])
+            continue
+        local = any(host == p or host.endswith('.' + p) for p in c['publishers'])
+        if local and ((c['_regional'] and c['_regional'].search(title)) or (_LOCAL_TOPICS and _LOCAL_TOPICS.search(title))):
+            found.append(c['id'])
+    return found
+
+
 def articles(blob):
     with zipfile.ZipFile(io.BytesIO(blob)) as archive:
         if len(archive.filelist) != 1 or archive.filelist[0].file_size > 220_000_000:
@@ -226,7 +301,7 @@ def select(records, limit):
 
 
 def build(args):
-    pools={k:[] for k in [*RULES,*ALIASES]}
+    pools={k:[] for k in [*RULES,*ALIASES,*('local-'+c['id'] for c in LOCAL),*(['local-news'] if LOCAL else [])]}
     if args.source:
         files=sorted(args.source.glob('*.gkg.csv.zip'))
     else:
@@ -254,6 +329,10 @@ def build(args):
             for row in articles(file.read_bytes() if args.source else download(file)):
                 for topic in classify(row[1],row[3]):
                     pools[topic].append(row)
+                if row[3] == 'en':
+                    for city in local_cities(row[1], row[2]):
+                        pools['local-'+city].append(row)
+                        pools['local-news'].append(row)
                 n+=1
         except (OSError,ValueError,zipfile.BadZipFile,subprocess.SubprocessError) as e:
             print('Unavailable',str(file), e.stderr.decode('utf8','replace')[:120] if isinstance(e,subprocess.CalledProcessError) else str(e))

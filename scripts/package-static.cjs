@@ -24,7 +24,8 @@ fs.writeFileSync(path.join(oldCredits,'index.html'),'<!doctype html><html lang="
 const snapshot = require('./news-seed.json');
 const newsDir = path.join(out, 'assets/world/news');
 fs.mkdirSync(newsDir, {recursive:true});
-for(const [desk,indices] of Object.entries(snapshot.desks)){
+const {newsDesks} = require('./news-desks.cjs');
+for(const [desk,indices] of Object.entries(newsDesks(snapshot))){
   if(!/^[a-z0-9-]+$/.test(desk))throw Error('Invalid news desk');
   const reports=indices.map(i=>{
     const row=snapshot.reports[i];

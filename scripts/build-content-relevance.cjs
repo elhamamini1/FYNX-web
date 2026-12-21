@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {publicSiteFiles} = require('./public-site-files.cjs');
 
-const VERSION = '20261221-sports-1';
+const VERSION = '20261221-local-news-1';
 const TAG = `<script src="/assets/js/content-relevance.js?v=${VERSION}" defer></script>`;
 const CONSUMERS = /<script\b[^>]*\bsrc="[^"]*\/assets\/js\/(?:coverage|newsroom-media|newsroom-page|fx-desks|terminal-home|your-news|news-intelligence)\.js[^"]*"[^>]*>/;
 
@@ -25,8 +25,15 @@ function exportRules(root) {
   return rules;
 }
 
+function exportLocal(root) {
+  const rules = require(path.join(root, 'assets/js/local-news.js')).rules();
+  const target = path.join(root, 'assets/data/local-cities.json');
+  const text = JSON.stringify(rules, null, 1) + '\n';
+  if (!fs.existsSync(target) || fs.readFileSync(target, 'utf8') !== text) fs.writeFileSync(target, text);
+}
 function build(root) {
   exportRules(root);
+  exportLocal(root);
   let changed = 0;
   for (const file of publicSiteFiles(root)) {
     const target = path.join(root, file);
@@ -37,5 +44,5 @@ function build(root) {
   return changed;
 }
 
-module.exports = {build, inject, exportRules, TAG, VERSION};
+module.exports = {build, inject, exportRules, exportLocal, TAG, VERSION};
 if (require.main === module) console.log('content relevance loaded on', build(path.resolve(__dirname, '..')), 'pages');

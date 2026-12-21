@@ -92,7 +92,7 @@
           !/^[a-f0-9]{64}$/.test(id)||!['en','es','fr'].includes(language)||!['en',lang].includes(language))continue;
       if(!reader && desk==='all' && !marketSubject.test(title.split(/ [-–|] /)[0]))continue;
       // Section desks keep only stories whose subject belongs there (assets/js/content-relevance.js).
-      if(!reader && desk!=='all' && window.FynxRelevance && !window.FynxRelevance.accepts(title,desk))continue;
+      if(!reader && desk!=='all' && window.FynxRelevance && !window.FynxRelevance.accepts({title,url},desk))continue;
       if(opinion&&!/\b(?:opinion|commentary|analysis|column|editorial|essay|análisis|analyse|avis)\b/i.test(title))continue;
       let host;
       try{

@@ -23,6 +23,7 @@ on:
       - 'fn/feed.js'
       - 'scripts/news-topics.txt'
       - 'scripts/news-seed.json'
+      - 'assets/data/local-cities.json'
       - '.github/workflows/refresh-world-data.yml'
 permissions:
   contents: write

@@ -1,0 +1,50 @@
+/* FYNX Local News (news/local-*): city tools, NWS weather and alerts, topic filters. Black-and-white newsroom style. */
+.ln-app,.ln-hub{margin:8px 0 26px;font-size:15px;line-height:1.55}
+.ln-app a,.ln-hub a{color:inherit}
+.ln-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ln-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.ln-search{display:flex;flex:1 1 260px;max-width:420px}
+.ln-search input{flex:1;min-width:0;min-height:42px;padding:8px 12px;border:1px solid currentColor;border-right:0;background:transparent;color:inherit;font:500 15px/1.2 Inter,Arial,sans-serif}
+.ln-search button,.ln-btn,.ln-topic{min-height:42px;padding:8px 14px;border:1px solid currentColor;background:none;color:inherit;font:700 13px/1.2 Inter,Arial,sans-serif;cursor:pointer}
+.ln-search button{background:#0b0b0b;color:#fff;border-color:#0b0b0b}
+html[data-theme=dark] .ln-search button{background:#fff;color:#0b0b0b;border-color:#fff}
+.ln-btn[aria-pressed=true],.ln-topic[aria-pressed=true]{background:#0b0b0b;color:#fff;border-color:#0b0b0b}
+html[data-theme=dark] .ln-btn[aria-pressed=true],html[data-theme=dark] .ln-topic[aria-pressed=true]{background:#fff;color:#0b0b0b;border-color:#fff}
+.ln-search input:focus-visible,.ln-search button:focus-visible,.ln-btn:focus-visible,.ln-topic:focus-visible,.ln-chips a:focus-visible,.ln-cities a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.ln-chips{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 6px;padding:8px 0;border-block:1px solid var(--newsroom-line,rgba(127,127,127,.3));font:700 12px/1.6 Inter,Arial,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.ln-chips a{text-decoration:none;padding:4px 0}
+.ln-chips a.is-current{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.ln-chips .ln-all{opacity:.7}
+.ln-status{min-height:1.2em;margin:4px 0 12px;font-size:13px}
+.ln-status:empty{margin:0;min-height:0}
+.ln-weather{margin:0 0 22px;padding-top:12px;border-top:2px solid currentColor}
+.ln-weather h2{margin:0 0 8px;font-size:22px;line-height:1.15;letter-spacing:-.02em}
+.ln-now{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.ln-now strong{font-size:40px;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.ln-hours{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(58px,1fr);gap:0;overflow-x:auto;list-style:none;margin:0 0 12px;padding:0;border-block:1px solid var(--newsroom-line,rgba(127,127,127,.3))}
+.ln-hours li{display:flex;flex-direction:column;align-items:center;padding:8px 4px;font-variant-numeric:tabular-nums}
+.ln-hours span,.ln-hours small{font-size:11px;opacity:.75}
+.ln-hours b{font-size:16px}
+.ln-days{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0 18px;list-style:none;margin:0 0 8px;padding:0}
+.ln-days li{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:8px 0;border-bottom:1px solid var(--newsroom-line,rgba(127,127,127,.3))}
+.ln-days span{font-weight:700;font-size:13px}
+.ln-days b{font-variant-numeric:tabular-nums}
+.ln-days small{grid-column:1/-1;font-size:12px;opacity:.75}
+.ln-alerts{margin:0 0 12px;border:2px solid currentColor}
+.ln-alerts details{border-bottom:1px solid var(--newsroom-line,rgba(127,127,127,.3))}
+.ln-alerts details:last-child{border-bottom:0}
+.ln-alerts summary{cursor:pointer;padding:10px 12px;font-weight:800;min-height:44px}
+.ln-alerts p{margin:0 12px 10px}
+.ln-ok{margin:0 0 10px;font-size:13px;font-weight:700}
+.ln-note{margin:6px 0;font-size:12px;opacity:.75}
+.ln-topics{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin:0 0 6px;scrollbar-width:thin}
+.ln-topic{flex:0 0 auto;min-height:36px;padding:6px 12px;font-size:12px}
+.ln-empty{margin:14px 0;font-size:14px}
+.ln-cities{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 24px;list-style:none;margin:10px 0;padding:0}
+.ln-cities a{display:flex;flex-direction:column;gap:2px;padding:12px 0;border-bottom:1px solid var(--newsroom-line,rgba(127,127,127,.3));text-decoration:none;min-height:44px}
+.ln-cities strong{font-size:19px;letter-spacing:-.01em}
+.ln-cities span{font-size:12px;opacity:.75}
+.ln-cities a:hover strong{text-decoration:underline;text-underline-offset:4px}
+.ln-hub h2{margin:0 0 4px;padding-top:12px;border-top:2px solid currentColor;font-size:22px}
+.ln-mine{margin:0 0 12px;font-weight:700}
+@media (max-width:640px){.ln-bar>.ln-btn{flex:1 1 auto}.ln-now strong{font-size:34px}}

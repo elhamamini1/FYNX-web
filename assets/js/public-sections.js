@@ -15,6 +15,11 @@
       ['Automotive','automotive'], ['Education','education'],
       ['Opinion','/opinion'], ['Free Expression','free-expression']
     ]],
+    ['Local News', [
+      ['All cities','local-news'], ['San Francisco','local-san-francisco'], ['Philadelphia','local-philadelphia'],
+      ['Chicago','local-chicago'], ['Fresno','local-fresno'], ['Houston','local-houston'],
+      ['Los Angeles','local-los-angeles'], ['New York','local-new-york'], ['Raleigh','local-raleigh'], ['Boise','local-boise']
+    ]],
     ['Watch & listen', [
       ['FYNX TV','/video#tv'], ['Live TV','/video#live'], ['Video','/video'], ['Audio','/audio'],
       ['Podcasts','/audio#podcasts'], ['Documentaries','/video#documentaries'], ['Interviews','/video#interviews'],

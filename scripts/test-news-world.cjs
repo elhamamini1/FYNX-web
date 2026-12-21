@@ -6,13 +6,17 @@ const {readFileSync}=require('node:fs');
 const {createHash}=require('node:crypto');
 const {groups,desks}=require('../assets/js/public-sections.js');
 const snapshot=require('./news-seed.json');
+const {newsDesks}=require('./news-desks.cjs');
+const {CITIES,accepts}=require('../assets/js/local-news.js');
+const packagedDesks=newsDesks(snapshot);
 const {matchReports}=require('../fn/search.js');
 const handler=require('../fn/world.js');
 const sha=url=>createHash('sha256').update(url).digest('hex');
 const source=readFileSync(require.resolve('../assets/js/coverage.js'),'utf8');
 const at=Date.parse(snapshot.fetchedAt);
 function feed(desk){
-  const reports=snapshot.desks[desk].map(i=>snapshot.reports[i]).map(r=>[...r,sha(r[2])]);
+  assert.ok(Array.isArray(packagedDesks[desk]),'Missing packaged desk: '+desk);
+  const reports=packagedDesks[desk].map(i=>snapshot.reports[i]).map(r=>[...r,sha(r[2])]);
   return {reports,source:snapshot.source,fetchedAt:snapshot.fetchedAt};
 }
 function setup(fetch){
@@ -93,8 +97,31 @@ test('every newsroom destination has dated, credited, unique source records',()=
       assert.ok(!seen.has(url));
       seen.add(url);
     }
-    assert.ok(seen.size,slug);
+    const city=CITIES.find(c=>'local-'+c.id===slug);
+    if(city && !seen.size){
+      // Never fill an empty city with unrelated stories just to meet a quota.
+      assert.ok(!snapshot.reports.some(([,title,url,lang])=>lang==='en' && accepts({title,url},city.id)),
+        'Missing matching reports for '+slug);
+    }else assert.ok(seen.size,slug);
   }
+});
+test('packaged city feeds match by location and the hub combines collected and derived stories once',()=>{
+  const reports=CITIES.map(({id,name})=>[snapshot.fetchedAt,(id==='new-york'?'New York City':name)+' city council meeting','https://example.org/'+id,'en']);
+  reports.push([snapshot.fetchedAt,'Chicago and Boise councils meet','https://example.org/both','en']);
+  const shared=CITIES.length;
+  const derived=newsDesks({desks:{},reports});
+  CITIES.forEach(({id},i)=>{
+    const expected=['chicago','boise'].includes(id)?[i,shared]:[i];
+    assert.deepEqual(derived['local-'+id],expected,id);
+  });
+  const collected={'local-chicago':[2],'local-boise':[]};
+  const mixed=newsDesks({desks:collected,reports});
+  assert.deepEqual(mixed['local-chicago'],[2]);
+  assert.deepEqual(mixed['local-boise'],[]);
+  assert.ok(mixed['local-news'].includes(2));
+  assert.ok(!mixed['local-news'].includes(shared));
+  assert.deepEqual(derived['local-news'].slice().sort((a,b)=>a-b),reports.map((_,i)=>i));
+  assert.deepEqual(newsDesks({desks:{'local-news':[shared]},reports})['local-news'],[shared]);
 });
 test('one in-flight request, no repeated tracking links, same internal story when reopened',async()=>{
   let count=0;
