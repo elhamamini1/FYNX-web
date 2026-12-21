@@ -1,0 +1,27 @@
+name: Tax Center
+on:
+  pull_request:
+    paths:
+      - 'assets/js/tax-engine.js'
+      - 'assets/js/tax-center.js'
+      - 'assets/css/tax-center.css'
+      - 'content/sections/**'
+      - 'scripts/build-sections.cjs'
+      - 'scripts/test-tax-center.cjs'
+      - '.github/workflows/tax-center.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tax:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: node --test scripts/test-tax-center.cjs
+      - run: npm run build:site && grep -q 'data-tax-calculators' news/taxes.html && npm run test:seo
