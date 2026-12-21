@@ -1,5 +1,7 @@
 /* FYNX Real Estate: property calculators and housing indicators (black-and-white newsroom style). */
 .pt-tools{scroll-margin-top:90px}
+/* Reserve the closed calculator row until world-features.js mounts it (no shift on load). */
+[data-world-feature="property"]:empty{min-height:55px}
 .pt-pick{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 8px}
 .pt-pick-label{font-weight:700;font-size:14px}
 .pt-pick select{min-height:44px;min-width:min(320px,100%);padding:8px 12px;border:1px solid currentColor;background:transparent;color:inherit;font:600 15px/1.2 Inter,Arial,sans-serif}

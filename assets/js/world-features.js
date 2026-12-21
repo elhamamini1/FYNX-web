@@ -20,7 +20,10 @@
     // Calculators and housing indicators live in property-calc.js and property-tools.js (loaded on Real Estate pages).
     const tools=node('details','','world-tools pt-tools');tools.id='calculators';
     const data=node('section','','pt-housing');data.id='housing-data';data.setAttribute('aria-label','US housing rates and prices');
-    host.append(tools,data);
+    // Indicators load after the stories' column so their arrival never pushes the page down; #housing-data links still land on them.
+    host.append(tools);
+    const layout=document.querySelector('.newsroom-layout');
+    if(layout)layout.after(data);else host.append(data);
     const T=window.FynxPropertyTools;
     if(!T||!window.FynxPropertyCalc){tools.append(node('summary','Property calculators'),node('p','The calculators could not load. Refresh the page to try again.','world-note'));return;}
     T.mountCalculators(tools);T.mountHousing(data);
