@@ -1,0 +1,25 @@
+name: Desk modules
+on:
+  pull_request:
+    paths:
+      - 'assets/js/desk-modules.js'
+      - 'assets/css/desk-modules.css'
+      - 'scripts/refresh-desk-data.cjs'
+      - 'scripts/build-sections.cjs'
+      - 'scripts/test-desk-data.cjs'
+      - '.github/workflows/desk-modules.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  desk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: node --test scripts/test-desk-data.cjs scripts/test-property-calc.cjs scripts/test-local-news.cjs
