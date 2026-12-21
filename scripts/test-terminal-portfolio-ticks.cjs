@@ -13,7 +13,7 @@ const settle = async () => { for (let i = 0; i < 8; i++) await tick(); };
 
 function element(_tag, className = '', text = '') {
   const node = {
-    className, style: {}, children: [], dataset: {}, clientWidth: 390, textContent: text, isConnected: true, parent: null,
+    tagName: _tag.toUpperCase(), className, style: {}, children: [], dataset: {}, clientWidth: 390, textContent: text, isConnected: true, parent: null,
     classList: {set: new Set(), add(c) { this.set.add(c); }, remove(...c) { c.forEach(x => this.set.delete(x)); }},
     append(...kids) { for (const k of kids) if (k) { k.parent = node; node.children.push(k); } },
     replaceChildren(...kids) { node.children = []; node.append(...kids); },
@@ -52,6 +52,7 @@ function setup(holdings, {page = false} = {}) {
     finite: Number.isFinite, signed: n => Number.isFinite(n) ? String(Math.round(n)) : '—', fmt: n => String(n), day: d => d, tone: () => '',
     shortOf: String, nameOf: String, digitsOf: () => 2, quoteFor: s => Object.hasOwn(quotes, s) ? quotes[s] : {price: 200, previousClose: 198, symbol: s, changePercent: 1.01},
     symHistory: async s => {
+      counts.history = (counts.history || 0) + 1;
       const n = histories[s] ?? 0, result = n ? {rows: Array.isArray(n) ? n : rows(n), currency: Object.hasOwn(currencies, s) ? currencies[s] : 'USD'} : null;
       if (!gated) return result;
       return new Promise(r => gates.push(() => r(result)));
@@ -60,9 +61,9 @@ function setup(holdings, {page = false} = {}) {
     panel: () => { panelHost.replaceChildren(); return panelHost; },
     PANEL_DESC: {}, PANELS: {}, RENDER: {}, EXTRA_GROUPS: [], PAGE_NAMES: []
   };
-  const pages = {};
+  const pages = {}, view = {};
   const PG = {
-    add: (k, _l, fn) => { pages[k] = fn; }, setHead() {}, section: () => element('section'), grid: () => element('div'),
+    pageState: () => view, add: (k, _l, fn) => { pages[k] = fn; }, setHead() {}, section: () => element('section'), grid: () => element('div'),
     sourceNote: t => element('p', 'note', t), chips: () => element('div'), go: () => element('a'), pageTabs: () => element('div'),
     cards: list => { const c = element('div', 'cards'); for (const [k, v, , , t] of list) { const d = element('div'); d.append(element('span', '', k), t ? window.FynxTick.mark(element('b', '', v), t.key, t.value) : element('b', '', v)); c.append(d); } return c; },
     refresh: name => { if (name === 'port') { counts.pageRefresh++; return openPage(); } }, rerender() {}
@@ -380,4 +381,24 @@ test('mismatched price, unknown basis and invalid returns do not borrow a snapsh
   delete t.liveQuotes['EURUSD=X'];
   await t.ticks();
   assert.equal(card(t.panelHost,'port:day'),'20','a direct non-merged snapshot keeps its own valid close');
+});
+
+test('Portfolio risk table sorts the existing snapshot and keeps the selection on redraw',async()=>{
+ const f=setup([{symbol:'MSFT',qty:2},{symbol:'AAPL',qty:1}],{page:true});
+ f.histories.AAPL=60;f.histories.MSFT=60;
+ await f.openPage();
+ const find=tag=>all(f.pageHost).find(n=>n.tagName===tag);
+ const symbols=()=>find('TBODY').children.map(row=>row.children[0].children[0].textContent);
+ const control=find('SELECT'),requests=f.counts.history;
+ assert.equal(control.value,'risk');
+ assert.deepEqual(symbols(),['MSFT','AAPL']);
+ control.value='symbol';control.onchange();
+ assert.deepEqual(symbols(),['AAPL','MSFT']);
+ assert.equal(f.counts.history,requests);
+ assert.equal(find('SELECT'),control);
+ await f.openPage();
+ assert.equal(find('SELECT').value,'symbol');
+ assert.deepEqual(symbols(),['AAPL','MSFT']);
+ find('SELECT').value='weight';find('SELECT').onchange();
+ assert.deepEqual(symbols(),['MSFT','AAPL']);
 });

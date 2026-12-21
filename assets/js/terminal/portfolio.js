@@ -500,14 +500,37 @@
       c1.append(T.compareChart([{label: 'Portfolio', rows: a.curve}, {label: 'SPY', rows: a.bench}], (host.clientWidth || innerWidth) < 700 ? {W: 640, H: 440, scale: 2} : {W: 620, H: 260}));
       g.append(c1);
     }
-    const c2 = PG.section('Where the risk comes from'), t2 = el('table', 'fx-table pg-table'), h2 = el('tr'); ['HOLDING', 'WEIGHT', 'VOL / YR', 'SHARE OF RISK'].forEach(x => h2.append(el('th', '', x))); t2.append(h2);
-    a.series.map((h, i) => ({h, i})).sort((x, y) => (finite(a.contrib[y.i]) ? a.contrib[y.i] : -Infinity) - (finite(a.contrib[x.i]) ? a.contrib[x.i] : -Infinity)).forEach(({h, i}) => {
-      const tr = el('tr', 'pg-click'), select = () => T.setSymbol({symbol: h.symbol});
-      tr.addEventListener('click', select);
-      const symbol = el('th'); symbol.scope = 'row';
-      symbol.append(btn(shortOf(h.symbol), 'fx-chip fx-chip-link', e => { e.stopPropagation(); select(); }, `Select ${h.symbol} in Terminal`));
-      tr.append(symbol, el('td', 'fx-num', metric(a.weights[i] * 100, 1, '%')), el('td', 'fx-num', metric(a.vols[i], 1, '%')), el('td', 'fx-num', metric(a.contrib[i], 1, '%'))); t2.append(tr);
-    });
+    const c2 = PG.section('Where the risk comes from'), t2 = el('table', 'fx-table pg-table'), head = el('thead'), h2 = el('tr'), riskRows = el('tbody');
+    for (const text of ['HOLDING', 'WEIGHT', 'VOL / YR', 'SHARE OF RISK']) { const th = el('th', '', text); th.scope = 'col'; h2.append(th); }
+    head.append(h2); t2.append(head, riskRows);
+    const view = PG.pageState?.('port') || {};
+    const options = {risk: 'Largest share of risk', weight: 'Largest weight', volatility: 'Highest volatility', symbol: 'Symbol A–Z'};
+    const sort = el('select', 'fx-input'), label = el('label', '', 'Sort holdings ');
+    sort.setAttribute('aria-label', 'Sort holdings in portfolio risk');
+    sort.style.minHeight = '44px';
+    for (const [key, text] of Object.entries(options)) { const option = el('option', '', text); option.value = key; sort.append(option); }
+    sort.value = Object.hasOwn(options, view.riskSort) ? view.riskSort : 'risk';
+    label.append(sort);
+    const drawRiskRows = () => {
+      const order = a.series.map((h, i) => ({h, i}));
+      const sortKey = sort.value;
+      const scores = sortKey === 'weight' ? a.weights : sortKey === 'volatility' ? a.vols : a.contrib;
+      const rank = i => finite(scores[i]) ? scores[i] : -Infinity;
+      order.sort(sortKey === 'symbol' ? (x, y) => shortOf(x.h.symbol).localeCompare(shortOf(y.h.symbol)) :
+        (x, y) => rank(x.i) === rank(y.i) ? 0 : rank(y.i) - rank(x.i));
+      const rows = order.map(({h, i}) => {
+        const tr = el('tr', 'pg-click'), select = () => T.setSymbol({symbol: h.symbol});
+        tr.addEventListener('click', select);
+        const symbol = el('th'); symbol.scope = 'row';
+        symbol.append(btn(shortOf(h.symbol), 'fx-chip fx-chip-link', e => { e.stopPropagation(); select(); }, `Select ${h.symbol} in Terminal`));
+        tr.append(symbol, el('td', 'fx-num', metric(a.weights[i] * 100, 1, '%')), el('td', 'fx-num', metric(a.vols[i], 1, '%')), el('td', 'fx-num', metric(a.contrib[i], 1, '%')));
+        return tr;
+      });
+      riskRows.replaceChildren(...rows);
+    };
+    sort.onchange = () => { if (alive()) { view.riskSort = sort.value; drawRiskRows(); } };
+    drawRiskRows();
+    if (a.series.length > 1) c2.append(label);
     c2.append(t2, PG.sourceNote('Share of risk = each holding’s contribution to portfolio variance. It can exceed its weight when a holding is volatile or moves with the rest.')); g.append(c2); res.append(g);
     if (a.hasRisk && a.series.length >= 2 && a.series.length <= 14) {
       const c3 = PG.section('Correlation of daily returns · up to 1 year'), grid = el('div', 'fx-corr pg-corr'); grid.style.gridTemplateColumns = `64px repeat(${a.series.length}, minmax(0,1fr))`;
