@@ -87,6 +87,56 @@ test('Without a verified publisher photo, a sports card shows the section tile i
   assert.ok(dom.window.document.getElementById('fx-section-tile-style'));
 });
 
+// Off-topic leads found on the live Sections pages on Dec 21, 2026, with stories that must stay.
+const DESK_AUDIT = [
+  ['NeOnc (NTHI) Reports FDA Alignment On NEO212 Trial Design And Accelerated Approval Pathway', 'design', false],
+  ['Om Birla urges members to uphold parliamentary decorum, make Winter Session productive', 'design', false],
+  ['Nine workers die of suffocation after fire at furniture warehouse in Gujarat', 'design', false],
+  ['Interior design: An ode to the lived-in home', 'design', true],
+  ['IKEA Australia names the top five best-selling furniture items of 2026', 'design', true],
+  ["'Landmark day' as drivers given more protection from parking firms", 'architecture', false],
+  ['San Diego State beats No. 24 BYU, logging a landmark victory', 'architecture', false],
+  ['MI6 seeks AI security architect amid mission critical push', 'architecture', false],
+  ['Historic Scarborough landmark could get new lease of life as a museum', 'architecture', true],
+  ["Miami's new 100-story skyscraper officially becomes Florida's tallest", 'architecture', true],
+  ['Dad Dies in Gold Coast Garage Blast While Spray-Painting Car for Teenage Son', 'arts', false],
+  ["Photo gallery from the Lions' road win over the Vikings in Week 15", 'arts', false],
+  ['Goodwood to host major Rebecca Warren exhibition in 2027', 'arts', true],
+  ['SpaceX: Flight 16 Of Starship To Launch On Monday', 'travel', false],
+  ['Heather Locklear reveals she hid in a closet to avoid Tom Cruise', 'travel', false],
+  ['US warns of Christmas travel disruptions as storm looms', 'travel', true],
+  ['Delta Flight DL1188 Diverts to Denver, Colorado, After Signaling Emergency', 'travel', true],
+  ["'Let's Change That Tonight': Republicans & Democrats Unite to Ban US Senators' Sexual Relationships With Staff", 'lifestyle', false],
+  ['Police arrest 4,721 road users in festive traffic crackdown', 'lifestyle', false],
+  ["Taylor Swift Rewears Her Favorite Dior Cigale Bag for Brittany Mahomes's Holiday Party", 'lifestyle', true],
+  ["Eleonora's Falcon diet: Chicken-wings all year round? - British Ornithologists' Union", 'nutrition', false],
+  ['Waltz Says Trump Has Put the United Nations on Its First Diet in 81 Years', 'nutrition', false],
+  ['The Healthiest Cut of Beef for Your Heart, According to a Dietitian', 'nutrition', true],
+  ['Alo Opens Second Hong Kong Store at Lee Garden Two', 'green-living', false],
+  ['No. 10 UVA outplays No. 16 UConn at Madison Square Garden', 'green-living', false],
+  ['How to recycle your Christmas tree', 'green-living', true],
+  ['Two car crashes on the Border bring quick emergency response', 'automotive', false],
+  ['Kia to reveal four body-swapping concept cars at CES', 'automotive', true],
+  ['Man in his 20s rushed to hospital after Frazer Park rescue', 'healthcare-industry', false],
+  ['Man in his 20s rushed to hospital after Frazer Park rescue', 'health', false],
+  ['Medicine supply crisis putting patients at risk in England, pharmacists warn', 'healthcare-industry', true],
+  ["PYMNTS | OpenAI Lenders Concerned About Startup's Creditworthiness", 'credit-scores', false],
+  ['What Happens to Your Credit Score When You Apply for a New Card?', 'credit-scores', true],
+  ['Angels Interested In Dodgers AGM Billy Gasparino For Front Office Vacancy', 'commercial-real-estate', false],
+  ['Office vacancy rates climb in downtown Chicago', 'commercial-real-estate', true],
+  ['Darlington pensioner gets hospital letter eight days late', 'retirement', false],
+  ['Gymnast Abiodun considers retirement after NSF postponement', 'retirement', false],
+  ['DWP confirms state pensioners paid £965 up to five days early - plus £10 bonus', 'retirement', true],
+  ['3 Overlooked Costs of Claiming Social Security at 62', 'retirement', true],
+  ["Escape Plan spotlights 'Travel Therapy' with Hrithik Roshan in new HRX campaign", 'mental-health', false]
+];
+
+test('Lifestyle, culture, health and finance desks reject the off-topic leads found in the live audit', () => {
+  for (const [title, desk, expected] of DESK_AUDIT) assert.equal(R.accepts(title, desk), expected, `${desk}: ${title}`);
+  // A desk with only a veto keeps its other stories.
+  assert.equal(R.evaluate('Wellness IV clinics spread across the US', 'health').accepted, true);
+});
+
 test('The Python news collector applies the same decisions as the browser', () => {
   const cases = [
     ['NBA disburses Rs 13.97 crore under benefit-sharing mechanism for biodiversity conservation', 'basketball'],
@@ -102,7 +152,8 @@ test('The Python news collector applies the same decisions as the browser', () =
     ['Trump signing executive order on tariffs', 'transfers'],
     ['Roth IRA contribution limits rise for 2027', 'retirement'],
     ['Netflix shares jump after earnings beat', 'movies'],
-    ['Lakers beat Celtics 112-108 behind LeBron James', 'sports']
+    ['Lakers beat Celtics 112-108 behind LeBron James', 'sports'],
+    ...DESK_AUDIT.map(([t, d]) => [t, d])
   ];
   const script = `import importlib.util,json,sys
 spec=importlib.util.spec_from_file_location('cn',${JSON.stringify(path.join(root, 'scripts/collect-news.py'))})
