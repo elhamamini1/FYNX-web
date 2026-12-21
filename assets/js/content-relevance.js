@@ -133,7 +133,7 @@
     technology: /\b(tech|technolog\w*|artificial intelligence|ai|a\.i\.|chips?|semiconductors?|machine learning|digital|internet|computers?|software|hardware|robot\w*|smartphones?|cloud computing|data cent(?:er|re)s?|microsoft|nvidia|alphabet|openai|anthropic|google|meta|amazon|tesla|apple|iphone|android|cyber\w*|quantum|computing|5g|ia|logiciels?|tecnolog\w*)\b|tecnología/i,
     politics: /\b(government|governors?|elections?|politic\w*|parliament|trump|president|white house|senat\w*|congress\w*|prime minister|lawmakers?|legislat\w*|regulat\w*|tariffs?|sanctions?|public policy|fiscal|trade policy|supreme court|ministr\w*|ministers?|democrats?|republicans?|voters?|gobierno|gouvernement|politique|elecciones)\b|política|élection|président/i,
     industries: /\b(industr(?:ial\w*|ies|y)|manufactur\w*|aviation|auto(?:s|motive|makers?)|retail\w*|supply chains?|ship(?:ping|yards?)|steel|pharma\w*|biotech|airlines?|aircraft|aerospace|logistics|factories|factory|mergers?|acquisitions?|boeing|airbus|mining|construction|fabricaci[oó]n|industria\w*|usines?)\b/i,
-    energy: /\b(oil|crude|opec|lng|brent|wti|natural gas|gas (prices?|supply|shortage|pipeline)|energy|electric\w*|renewables?|nuclear (power|plants?|reactors?)|power (plants?|grids?|supply|outages?|demand|generation|prices?)|solar|wind (farms?|turbines?|power)|coal|refiner\w*|petroleum|gasoline|utilities|energía|petróleo|pétrole)\b|énergie|électricité/i,
+    energy: /\b(oil|crude|opec|lng|brent|wti|natural gas|gas (prices?|supply|shortage|pipelines?|companies|company|producers?)|energy|electric\w*|renewables?|nuclear (power|plants?|reactors?)|power (plants?|grids?|supply|demand|generation|prices?)|solar|wind (farms?|turbines?|power)|coal|refiner\w*|petroleum|gasoline|utilities|energía|petróleo|pétrole)\b|énergie|électricité/i,
     stocks: /\b(shares?|stocks?|equities|equity markets?|earnings|wall street|nasdaq|s&p|dow jones|ipos?|ftse|dax|cac|stoxx|topix|tsx|ibovespa|nikkei|sensex|nifty|asx|hang seng|stoxx|bourse|bolsa|acciones)\b/i,
     forex: /\b(forex|fx|foreign exchange|currenc\w*|dollars?|sterling|pounds?|euros?|yen|yuan|franc|peso|rupee|usd|gbp|eur|jpy|eurusd|usdjpy|gbpusd|divisas?|devises?)\b/i,
     crypto: /\b(crypto\w*|bitcoin|btc|ether(?:eum)?|eth|stablecoins?|blockchain|solana|xrp|tokens?|coinbase|binance|criptomonedas?)\b/i,
@@ -143,7 +143,7 @@
   subjects.markets=subjects.stocks;
   subjects.macro=subjects.economics;
   const business=/\b(business\w*|compan(?:y|ies)|ceos?|profits?|revenue|startups?|corporate|markets?|exports?|imports?|trade deals?|sales|entreprises?|empresas?)\b/i;
-  const commentary=/\b(opinion|commentary|editorial|op-ed|columns?|analysis|outlook for|perspective|my view|guest essay|explainer|explained|case (?:for|against)|why|how|should|what .+ means?|opinión|análisis|analyse|avis|tribune)\b/i;
+  const commentary=/\b(opinion|commentary|editorial|op-ed|columns?|analysis|outlook for|perspective|my view|guest essay|explainer|explained|case (?:for|against)|why|how(?![ -]to\b)|should|what .+ (?:means?|teach(?:es)?|signals?|reveals?|tells?)|opinión|análisis|analyse|avis|tribune)\b/i;
   function matchesTopic(item,desk,opinion=false) {
     const title=String(item?.title||'').trim();
     if(!title)return false;
@@ -153,6 +153,10 @@
     if(!analysis && !subjects[desk])return accepts(item,desk);
     if(subjectFamily(title) && !/\b(earnings|ipo|acquisition|broadcast rights|revenue|shares|sponsorship|merger)\b/i.test(title))return false;
     if(desk==='opinion'||desk==='analysis')return business.test(title)||Object.values(subjects).some(rx=>rx.test(title)&&rx!==subjects.world);
+    // An event interrupted by a blackout can be about the event alone.
+    // Keep outage coverage when the headline discusses the system or its users.
+    if(desk==='energy' && /\b(power outages?|blackouts?)\b/i.test(title)
+      && /\b(grids?|utilities|service|customers?|homes?|households?|residents?|infrastructure|transmission|substations?|restor\w*|widespread|nationwide)\b/i.test(title))return true;
     if(desk==='industries' && opinion && business.test(title))return true;
     return subjects[desk]?.test(title) || false;
   }
