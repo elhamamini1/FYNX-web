@@ -1,8 +1,12 @@
 /* Sports shares the newsroom type, theme and column grid. */
-.newsroom-main:has(.sport-tools) .newsroom-heading{margin:12px 0 14px}
-.newsroom-main:has(.sport-tools) .newsroom-heading h1{margin:4px 0 6px;font-size:clamp(36px,3.6vw,52px)}
-.newsroom-main:has(.sport-tools) .newsroom-toolbar{margin:10px 0 16px}
+/* Match on the server-rendered sports container, not on .sport-tools (added by sports.js), so the heading keeps the same
+   size before and after the script runs; reserve the tools and board height until then (no layout shift on load). */
+.newsroom-main:has([data-world-feature="sports"]) .newsroom-heading{margin:12px 0 14px}
+.newsroom-main:has([data-world-feature="sports"]) .newsroom-heading h1{margin:4px 0 6px;font-size:clamp(36px,3.6vw,52px)}
+.newsroom-main:has([data-world-feature="sports"]) .newsroom-toolbar{margin:10px 0 16px}
 [data-world-feature="sports"]{margin:12px 0 16px;overflow-wrap:anywhere}
+[data-world-feature="sports"]:empty{min-height:140px}
+@media (max-width:640px){[data-world-feature="sports"]:empty{min-height:236px}}
 .sport-tools,.sport-bar,.sport-credit,.sport-controls,.sport-profile,.sport-examples{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .sport-tools{gap:8px 20px}
 .sport-search{display:flex;flex:1 1 340px;max-width:560px;min-width:0}

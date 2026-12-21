@@ -844,6 +844,11 @@ html.phone-boot body[data-fynx-terminal] :is(.nav-menu,.terminal-navigation) {he
    failure, or after the 2.5s fallback in site-theme-init.js. */
 html.phone-boot body[data-fynx-terminal] :is(#header,.nav-logo,.pro-nav,.discovery-header,.terminal-navigation) > * {visibility:hidden!important}
 html.phone-boot body[data-fynx-terminal] .terminal-navigation {visibility:hidden!important}
+/* Public pages on other devices: the same idea for the desktop and Android masthead. The shared header replaces the
+   server-rendered logo and links after public-menu.css loads; until then they keep their space but are not shown.
+   masthead-boot is set in site-theme-init.js and cleared by terminal-header.js (or after 2.5s). */
+html.masthead-boot :is(.discovery-header,.terminal-public-masthead):not(.fw-header) > *,
+html.masthead-boot body:not(.fw-public) .terminal-navigation > * {visibility:hidden}
 html.phone-boot body[data-fynx-terminal].terminal-masthead-ready .dashboard-container .content-area {grid-row:3}
 html.phone-boot body[data-fynx-terminal].terminal-masthead-ready .terminal-ticker-host {display:none}
 html body[data-fynx-terminal] .terminal-utility {min-height:28px}

@@ -23,12 +23,17 @@
   }
   const phone = phoneNavigation();
   const publicSite = !/^\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?(?:pro|terminal|funded)(?:[./-]|$)/i.test(location.pathname);
+  // site-theme-init.js hides the server-rendered masthead's contents (masthead-boot) until the public header has
+  // mounted and its stylesheet has loaded, so the logo and links appear once, in place.
+  let publicCss = !publicSite, publicMounted = false;
+  const revealMasthead = () => { if (publicCss && publicMounted) document.documentElement?.classList?.remove('masthead-boot'); };
   if (publicSite) {
     const style = document.createElement('link');
     style.rel = 'stylesheet';
     style.href = '/assets/css/public-menu.css';
+    style.onload = style.onerror = () => { publicCss = true; revealMasthead(); };
     document.head.append(style);
-  }
+  } else document.documentElement?.classList?.remove('masthead-boot');
 
   let clockInterval;
   let quickAddTimer;
@@ -492,7 +497,8 @@
     }
 
     document.dispatchEvent(new CustomEvent('fynx:terminal-header', { bubbles: true }));
-    if (publicSite) import('/assets/js/public-menu.js').then(menu => menu.mount()).catch(() => {});
+    if (publicSite) import('/assets/js/public-menu.js').then(menu => menu.mount()).catch(() => {})
+      .finally(() => { publicMounted = true; revealMasthead(); });
     phone?.then(navigation => navigation?.mount({ element, link, brandMark, workspaceNav }))
       .finally(()=>document.documentElement.classList.remove('phone-boot'));
   }
