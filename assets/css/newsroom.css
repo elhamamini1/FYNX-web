@@ -17,6 +17,7 @@ html body.newsroom-page .newsroom-main { width: min(100%, 1320px); max-width: 13
 .newsroom-deck { max-width: 680px; color: var(--terminal-muted); font-size: 14px; line-height: 1.65; }
 .newsroom-edition-context { padding: 0 0 2px 24px; border-left: 1px solid var(--terminal-line); }
 .newsroom-edition-context > span { display: block; font-size: 11px; font-weight: 700; line-height: 1.5; }
+.newsroom-edition-context > span:empty { min-height: 16.5px; } /* filled by newsroom-editions.js; keep the line so the page does not shift */
 .newsroom-edition-context p { margin-top: 8px; color: var(--terminal-muted); font-size: 11px; line-height: 1.65; }
 .newsroom-focus { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 20px; padding: 10px 0; border-top: 2px solid var(--terminal-text); border-bottom: 1px solid var(--terminal-line); font-size: 11px; line-height: 1.5; }
 .newsroom-focus > span:first-child { color: var(--terminal-green); font-size: 9px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }

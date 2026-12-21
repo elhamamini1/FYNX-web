@@ -11,6 +11,11 @@
       link.href = '/assets/'+type+'/iphone-navigation.'+type+'?v=20261212-phone-1';
       document.head.append(link);
     }
+  } else if (!/^\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?(?:pro|terminal|funded)(?:[./-]|$)/i.test(location.pathname)) {
+    // Public pages: keep the server-rendered masthead's contents invisible (same size) until the shared header
+    // mounts, so the logo and links do not jump on load. terminal-header.js clears this; the timer is a fallback.
+    document.documentElement.classList.add('masthead-boot');
+    setTimeout(()=>document.documentElement.classList.remove('masthead-boot'),2500);
   }
   window.FynxPreferences = {
     getItem(key) { try { return localStorage.getItem(key); } catch { return null; } },
