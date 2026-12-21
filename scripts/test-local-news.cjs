@@ -150,11 +150,13 @@ function nws() {
   };
 }
 
-async function page({responses = nws(), storage = {}} = {}) {
+async function page({responses = nws(), storage = {}, wide = false} = {}) {
   const html = `<!doctype html><main data-newsroom-page="local-boise"><div class="ln-app" data-local-news="boise"></div>
-    <div data-newsroom-stories><article><h2><a>Boise council approves housing plan</a></h2></article><article><h3><a>Boise State wins bowl game in overtime</a></h3></article></div></main>`;
+    <div class="newsroom-layout"><div data-newsroom-stories><article><h2><a>Boise council approves housing plan</a></h2></article><article><h3><a>Boise State wins bowl game in overtime</a></h3></article></div>
+    <aside class="newsroom-rail"><section>More in Local News</section></aside></div></main>`;
   const dom = new JSDOM(html, {url: 'https://fynxnews.com/news/local-boise', runScripts: 'outside-only', pretendToBeVisual: true});
   const w = dom.window;
+  w.matchMedia = query => ({matches: wide && /min-width: 801px/.test(query)});
   for (const [k, v] of Object.entries(storage)) w.localStorage.setItem(k, v);
   const calls = [];
   w.fetch = async url => { calls.push(String(url)); const body = responses[String(url)]; return {ok: !!body, status: body ? 200 : 503, json: async () => body}; };
@@ -212,5 +214,22 @@ test('Readers save cities and choose a default; topics filter the story list; lo
   button('Use my location').click();
   assert.equal(located(), 1);
   assert.equal(went, '/news/local-boise', 'nearest covered city');
+  w.close();
+});
+
+test('Weather loads in the side rail on wide screens and in place with reserved space on phones (no layout shift)', async () => {
+  let {doc, w} = await page({wide: true});
+  assert.equal(doc.querySelector('.newsroom-rail').firstElementChild, doc.querySelector('.ln-weather'));
+  assert.ok(doc.querySelector('.ln-weather').classList.contains('ln-weather-rail'));
+  assert.equal(doc.querySelector('.ln-app .ln-weather'), null);
+  w.close();
+  ({doc, w} = await page({responses: {}}));
+  const box = doc.querySelector('.ln-app .ln-weather');
+  assert.ok(box, 'phones keep weather with the city tools');
+  for (let i = 0; i < 20 && box.classList.contains('is-loading'); i++) await new Promise(r => setTimeout(r, 10));
+  assert.equal(box.classList.contains('is-loading'), false, 'reserved height is released once NWS answers');
+  const css = fs.readFileSync(path.join(root, 'assets/css/local-news.css'), 'utf8');
+  assert.match(css, /\.ln-app:not\(:has\(\.ln-bar\)\)\{min-height:150px\}/);
+  assert.match(css, /\.ln-weather\.is-loading:not\(\.ln-weather-rail\)\{min-height:\d+px\}/);
   w.close();
 });

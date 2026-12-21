@@ -39,7 +39,7 @@ function sectionContent(root,slug){
     (meta.faq?'<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@type':'FAQPage',mainEntity:meta.faq.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))})+'</script>\n':'');
   return {...meta,head,html:fs.readFileSync(file,'utf8')};
 }
-const LOCAL_VERSION='20261221-local-news-1';
+const LOCAL_VERSION='20261221-local-cls-1';
 function localContent(root,slug){
   if(!slug.startsWith('local-'))return null;
   const {CITIES}=require(path.join(root,'assets/js/local-news.js'));

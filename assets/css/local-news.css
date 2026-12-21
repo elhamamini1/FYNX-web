@@ -1,5 +1,11 @@
 /* FYNX Local News (news/local-*): city tools, NWS weather and alerts, topic filters. Black-and-white newsroom style. */
 .ln-app,.ln-hub{margin:8px 0 26px;font-size:15px;line-height:1.55}
+/* Reserve the city tools' height until local-news.js fills them (no shift on load): tools, city row and topic row,
+   plus the weather box on narrower screens where it sits here instead of in the side rail. */
+.ln-app:not(:has(.ln-bar)){min-height:150px}
+@media (max-width:1023px){.ln-app:not(:has(.ln-bar)){min-height:180px}}
+@media (max-width:800px){.ln-app:not(:has(.ln-bar)){min-height:680px}}
+@media (max-width:540px){.ln-app:not(:has(.ln-bar)){min-height:760px}}
 .ln-app a,.ln-hub a{color:inherit}
 .ln-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .ln-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
@@ -19,6 +25,12 @@ html[data-theme=dark] .ln-btn[aria-pressed=true],html[data-theme=dark] .ln-topic
 .ln-status:empty{margin:0;min-height:0}
 .ln-weather{margin:0 0 22px;padding-top:12px;border-top:2px solid currentColor}
 .ln-weather h2{margin:0 0 8px;font-size:22px;line-height:1.15;letter-spacing:-.02em}
+.ln-weather.is-loading:not(.ln-weather-rail){min-height:460px}
+.ln-weather-rail{margin:0 0 24px}
+.ln-weather-rail h2{font-size:18px}
+.ln-weather-rail .ln-now strong{font-size:34px}
+.ln-weather-rail .ln-days{grid-template-columns:1fr}
+.ln-weather-rail .ln-days li{grid-template-columns:1fr auto}
 .ln-now{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:0 0 10px}
 .ln-now strong{font-size:40px;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .ln-hours{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(58px,1fr);gap:0;overflow-x:auto;list-style:none;margin:0 0 12px;padding:0;border-block:1px solid var(--newsroom-line,rgba(127,127,127,.3))}
