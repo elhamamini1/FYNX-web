@@ -65,7 +65,7 @@ test('video and live endpoints deduplicate upstream videos and keep on-air items
   const priorFetch = global.fetch;
   const timestamp = '2026-12-03T20:00:00Z';
   const xml = '<feed>' + entry('AbCdEfGhIj0', 'Full show', timestamp) + entry('AbCdEfGhIj0', 'Full show duplicate', timestamp) + entry('AbCdEfGhIj1', 'Market update', timestamp) + entry('AbCdEfGhIj2', 'Another update', timestamp) + '</feed>';
-  global.fetch = async url => ({ok: true, text: async () => String(url).includes('/live') ? '<link rel="canonical" href="https://www.youtube.com/watch?v=AbCdEfGhIj0">"isLiveNow":true' : xml});
+  global.fetch = async url => ({ok: true, text: async () => String(url).includes('/live') ? '<link rel="canonical" href="https://www.youtube.com/watch?v=AbCdEfGhIj0">"liveBroadcastDetails":{"isLiveNow":true}' : xml});
   const request = async kind => {
     const response = {setHeader() {}, status(code) { this.code = code; return this; }, json(body) { this.body = body; return this; }};
     await handler({method: 'GET', query: {kind}}, response);
@@ -79,4 +79,38 @@ test('video and live endpoints deduplicate upstream videos and keep on-air items
     assert.deepEqual(live.items.map(v => v.id), ['AbCdEfGhIj0']);
     assert.deepEqual(live.broadcasts.map(v => v.id), ['AbCdEfGhIj1', 'AbCdEfGhIj2']);
   } finally { global.fetch = priorFetch; }
+});
+
+test('current live player metadata identifies only the active, embeddable channel stream', () => {
+  const {parseLivePage, CHANNELS} = require('../fn/feed.js');
+  const ch = CHANNELS[0], videoId = 'AbCdEfGhIj7';
+  const page = (details={}, status={}) => '<script>var ytInitialPlayerResponse = '+JSON.stringify({
+    videoDetails:{videoId,title:'Markets TV',channelId:ch.channel,isLive:true,...details},
+    playabilityStatus:{status:'OK',playableInEmbed:true,liveStreamability:{liveStreamabilityRenderer:{videoId}},...status}
+  })+';</script>';
+  assert.equal(parseLivePage(page(),ch).id,videoId);
+  assert.equal(parseLivePage(page({isLive:false,isLiveContent:true}),ch),null);
+  assert.equal(parseLivePage(page({isUpcoming:true}),ch),null);
+  assert.equal(parseLivePage(page({channelId:'other'}),ch),null);
+  assert.equal(parseLivePage(page({}, {playableInEmbed:false}),ch),null);
+  assert.equal(parseLivePage(page({}, {status:'UNPLAYABLE'}),ch),null);
+  assert.equal(parseLivePage(page({}, {liveStreamability:{}}),ch),null);
+});
+
+test('channel outages keep the library but cannot renew a live badge or an old publication date', () => {
+  const {build} = require('./refresh-video.cjs');
+  const now=Date.now(), publishedAt=new Date(now-86400000).toISOString();
+  const first={id:'AbCdEfGhIj1',source:'cnbc-tv',title:'First',publishedAt};
+  const second={...first,id:'AbCdEfGhIj2',source:'bloomberg-tv',title:'Second'};
+  const streams={items:[{...first,live:true}],broadcasts:[first,second],fetchedAt:publishedAt};
+  const prior=build({library:[first,second],streams},null,now);
+  assert.deepEqual(prior.live.map(v=>v.id),[first.id]);
+  assert.deepEqual(prior.broadcasts.map(v=>v.id),[second.id]);
+  const partial=build({library:[first, first, {...second,id:'invalid'}],streams:{}},prior,now+1000);
+  assert.deepEqual(partial.items.map(v=>v.id).sort(),[first.id,second.id]);
+  assert.deepEqual(partial.live,[]);
+  const offline=build({library:[],streams:{}},partial,now+2000);
+  assert.equal(offline.liveCheckedAt,null);
+  assert.equal(offline.fetchedAt,partial.fetchedAt);
+  assert.deepEqual(offline.items,partial.items);
 });

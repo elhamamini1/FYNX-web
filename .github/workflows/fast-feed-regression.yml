@@ -3,6 +3,10 @@ on:
   pull_request:
     paths:
       - 'fn/feed.js'
+      - 'scripts/refresh-video.cjs'
+      - 'assets/world/video.json'
+      - 'assets/js/fx-desks.js'
+      - 'scripts/test-video-desk.cjs'
       - 'scripts/test-fast-feed.cjs'
       - '.github/workflows/fast-feed-regression.yml'
   push:
@@ -22,4 +26,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test scripts/test-fast-feed.cjs
+      - run: npm ci --no-audit --no-fund --ignore-scripts
+      - run: node --test scripts/test-fast-feed.cjs scripts/test-video-desk.cjs

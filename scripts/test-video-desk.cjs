@@ -70,3 +70,54 @@ test('retry recovers an empty feed without a page reload', async t => {
   assert.equal(doc.querySelector('.fxv-hero-title').textContent, story.title);
   assert.equal(doc.querySelector('.fxv-hero iframe'), null);
 });
+
+async function publicPage(t, respond, prepare) {
+  const dom = new JSDOM(html,{url:'https://fynxnews.com/video',runScripts:'outside-only'});
+  const w = dom.window;
+  t.after(()=>w.close());
+  prepare?.(w);
+  const calls = [];
+  w.fetch = async url => {
+    calls.push(url);
+    const data = respond(url);
+    return {ok:!!data, json:async()=>data};
+  };
+  w.eval(script);
+  await tick();
+  return {doc:w.document,calls};
+}
+
+test('a first visit to the public Video page survives an unreachable feed and empty storage', async t => {
+  const packaged = JSON.parse(fs.readFileSync(path.join(root,'assets/world/video.json'),'utf8'));
+  assert.ok(packaged.items.length > 10);
+  assert.equal(packaged.live.length,0);
+  const {doc,calls} = await publicPage(t,url=>url.startsWith('/') ? packaged : null);
+  assert.match(calls[0],/world-data\/video\.json$/);
+  assert.equal(calls[1],'/assets/world/video.json');
+  assert.equal(calls.length,2);
+  assert.ok(doc.querySelector('.fxv-hero-title')?.textContent);
+  assert.ok(doc.querySelector('[aria-label="Latest broadcasts"] .fxv-card'));
+  assert.ok(doc.querySelector('[aria-label="Top videos"] .fxv-card'));
+  assert.equal(doc.querySelector('.fxv-hero-live').hidden,true);
+});
+
+test('a published stream expires while the page stays open, without losing the archive', async t => {
+  const data={items:[story],broadcasts:[replay],live:[stream],liveCheckedAt:new Date().toISOString()};
+  let expire;
+  const {doc,calls}=await publicPage(t,()=>data,w=>{
+    const timer=w.setTimeout.bind(w);
+    w.setTimeout=(callback,ms)=>ms>890000 ? (expire=callback, 12345) : timer(callback,ms);
+  });
+  assert.equal(calls.length,1);
+  assert.equal(doc.querySelector('.fxv-hero-title').textContent,stream.title);
+  assert.equal(doc.querySelectorAll('[aria-label="Live now"] .fxv-card').length,1);
+  expire();
+  assert.equal(doc.querySelector('[aria-label="Live now"]'),null);
+  assert.equal(doc.querySelector('.fxv-hero-title').textContent,replay.title);
+  const {doc:stale}=await publicPage(t,()=>({...data,liveCheckedAt:new Date(Date.now()-910000).toISOString()}));
+  assert.equal(stale.querySelector('[aria-label="Live now"]'),null);
+  assert.equal(stale.querySelector('.fxv-hero-title').textContent,replay.title);
+  [...stale.querySelectorAll('.fxv-chip')].find(b=>b.textContent==='Live').click();
+  assert.equal(stale.querySelector('[data-video-results] .fxv-card'),null);
+  assert.ok(stale.querySelector('[data-video-results] a[href$="/live"]'));
+});
