@@ -1,0 +1,31 @@
+name: Content relevance
+on:
+  pull_request:
+    paths:
+      - 'assets/js/content-relevance.js'
+      - 'assets/data/content-relevance.json'
+      - 'assets/js/newsroom-media.js'
+      - 'assets/js/newsroom-page.js'
+      - 'scripts/collect-news.py'
+      - 'scripts/news-topics.txt'
+      - 'scripts/build-content-relevance.cjs'
+      - 'scripts/test-content-relevance.cjs'
+      - '.github/workflows/content-relevance.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  relevance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci --no-audit --no-fund
+      - run: node --test scripts/test-content-relevance.cjs

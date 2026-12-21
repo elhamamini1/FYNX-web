@@ -14,5 +14,6 @@ require('./build-calculator-guides.cjs').build(root);
 require('./build-adsense-verification.cjs').build(root);
 require('./build-clean-urls.cjs').build(root);
 require('./build-discovery-links.cjs').build(root);
+require('./build-content-relevance.cjs').build(root);
 require('./build-release-assets.cjs').build(root);
 require('./build-seo-inventory.cjs').build(root);
