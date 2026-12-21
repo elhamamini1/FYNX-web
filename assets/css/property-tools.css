@@ -1,0 +1,48 @@
+/* FYNX Real Estate: property calculators and housing indicators (black-and-white newsroom style). */
+.pt-tools{scroll-margin-top:90px}
+.pt-pick{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 8px}
+.pt-pick-label{font-weight:700;font-size:14px}
+.pt-pick select{min-height:44px;min-width:min(320px,100%);padding:8px 12px;border:1px solid currentColor;background:transparent;color:inherit;font:600 15px/1.2 Inter,Arial,sans-serif}
+.pt-explain{margin:4px 0 0;font-size:15px;line-height:1.55;max-width:72ch}
+.pt-form{margin:14px 0 6px}
+.pt-field{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600}
+.pt-field input{min-height:42px;padding:8px 10px;border:1px solid var(--terminal-line,rgba(127,127,127,.45));background:transparent;color:inherit;font:500 15px/1.2 Inter,Arial,sans-serif;font-variant-numeric:tabular-nums}
+.pt-field input:focus-visible,.pt-pick select:focus-visible,.pt-actions button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.pt-field input[aria-invalid=true]{border-color:currentColor;border-width:2px}
+.pt-error{min-height:1em;font-weight:700;font-size:12px}
+.pt-error:empty{min-height:0}
+.pt-form .pt-check{display:flex;flex-direction:row;gap:10px;align-items:center;font-size:14px;grid-column:1/-1;min-height:44px}
+.pt-form .pt-check input{width:20px;height:20px;margin:0;flex:none}
+.pt-actions{display:flex;flex-wrap:wrap;gap:8px;grid-column:1/-1}
+.pt-actions button{min-height:44px;padding:9px 16px;border:1px solid currentColor;font:700 14px/1.2 Inter,Arial,sans-serif;cursor:pointer}
+.pt-actions .pt-primary{background:#0b0b0b;color:#fff;border-color:#0b0b0b}
+html[data-theme=dark] .pt-actions .pt-primary{background:#fff;color:#0b0b0b;border-color:#fff}
+.pt-actions .pt-secondary,.pt-actions .pt-secondary:focus,.pt-actions .pt-secondary:active{background:transparent;color:inherit;border-color:currentColor}
+.pt-status{min-height:1.2em;margin:6px 0;font-size:13px;font-weight:600}
+.pt-status:empty{min-height:0;margin:0}
+.pt-figures{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 22px;margin:10px 0}
+.pt-figures div{padding:10px 0;border-bottom:1px solid var(--terminal-line,rgba(127,127,127,.3))}
+.pt-figures dt{font-size:12px;letter-spacing:.02em;opacity:.8}
+.pt-figures dd{margin:2px 0 0;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.pt-figures .is-lead{grid-column:1/-1;border-bottom:2px solid currentColor}
+.pt-figures .is-lead dd{font-size:30px;letter-spacing:-.02em}
+.pt-assume{max-width:80ch}
+.pt-schedule{margin:8px 0}
+.pt-schedule summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.pt-table-wrap{max-height:360px;overflow:auto;border:1px solid var(--terminal-line,rgba(127,127,127,.3))}
+.pt-table-wrap table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.pt-table-wrap th,.pt-table-wrap td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--terminal-line,rgba(127,127,127,.2))}
+.pt-table-wrap th:first-child,.pt-table-wrap td:first-child{text-align:left}
+.pt-table-wrap thead th{position:sticky;top:0;background:var(--terminal-panel,#fff)}
+.pt-housing{margin:18px 0 22px;padding-top:12px;border-top:2px solid currentColor;scroll-margin-top:90px}
+.pt-h{margin:0 0 10px;font-size:22px;line-height:1.15;letter-spacing:-.02em}
+.pt-indicators{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:0 22px}
+.pt-ind{padding:12px 0;border-bottom:1px solid var(--terminal-line,rgba(127,127,127,.3));min-width:0}
+.pt-ind h3{margin:0;font-size:13px;font-weight:700}
+.pt-val{margin:4px 0 0;font-size:26px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.pt-when,.pt-change,.pt-src{margin:2px 0 0;font-size:12px;opacity:.8}
+.pt-change{font-variant-numeric:tabular-nums}
+.pt-src a{color:inherit}
+.pt-spark{display:block;width:100%;max-width:220px;height:36px;margin-top:6px}
+.pt-spark path{fill:none;stroke:currentColor;stroke-width:1.5;vector-effect:non-scaling-stroke}
+@media (max-width:640px){.pt-figures .is-lead dd{font-size:26px}.pt-actions button{flex:1 1 auto}}

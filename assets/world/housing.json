@@ -1,0 +1,217 @@
+{
+ "source": "FRED, Federal Reserve Bank of St. Louis",
+ "location": "United States",
+ "fetchedAt": "2026-12-21T06:40:00.000Z",
+ "packaged": true,
+ "series": {
+  "MORTGAGE30US": {
+   "id": "MORTGAGE30US",
+   "label": "30-year fixed mortgage rate",
+   "unit": "percent",
+   "frequency": "Weekly",
+   "source": "Freddie Mac Primary Mortgage Market Survey",
+   "url": "https://fred.stlouisfed.org/series/MORTGAGE30US",
+   "fetchedAt": "2026-12-21T06:40:00.000Z",
+   "points": [
+    [
+     "2025-12-18",
+     6.21
+    ],
+    [
+     "2026-12-10",
+     7.23
+    ],
+    [
+     "2026-12-17",
+     7.15
+    ]
+   ]
+  },
+  "MORTGAGE15US": {
+   "id": "MORTGAGE15US",
+   "label": "15-year fixed mortgage rate",
+   "unit": "percent",
+   "frequency": "Weekly",
+   "source": "Freddie Mac Primary Mortgage Market Survey",
+   "url": "https://fred.stlouisfed.org/series/MORTGAGE15US",
+   "fetchedAt": "2026-12-21T06:40:00.000Z",
+   "points": [
+    [
+     "2025-12-18",
+     5.47
+    ],
+    [
+     "2026-12-10",
+     6.51
+    ],
+    [
+     "2026-12-17",
+     6.55
+    ]
+   ]
+  },
+  "MSPUS": {
+   "id": "MSPUS",
+   "label": "Median sales price of houses sold",
+   "unit": "usd",
+   "frequency": "Quarterly",
+   "source": "U.S. Census Bureau and HUD",
+   "url": "https://fred.stlouisfed.org/series/MSPUS",
+   "fetchedAt": "2026-12-21T06:40:00.000Z",
+   "points": [
+    [
+     "2025-07-01",
+     410100
+    ],
+    [
+     "2026-04-01",
+     413500
+    ],
+    [
+     "2026-07-01",
+     393300
+    ]
+   ]
+  },
+  "USSTHPI": {
+   "id": "USSTHPI",
+   "label": "House price index (all transactions)",
+   "unit": "index",
+   "frequency": "Quarterly",
+   "source": "Federal Housing Finance Agency",
+   "base": "1980 Q1 = 100",
+   "url": "https://fred.stlouisfed.org/series/USSTHPI",
+   "fetchedAt": "2026-12-21T06:40:00.000Z",
+   "points": [
+    [
+     "2025-07-01",
+     702.65
+    ],
+    [
+     "2026-04-01",
+     720.02
+    ],
+    [
+     "2026-07-01",
+     723.22
+    ]
+   ]
+  },
+  "HOUST": {
+   "id": "HOUST",
+   "label": "Housing starts",
+   "unit": "thousand-saar",
+   "frequency": "Monthly",
+   "source": "U.S. Census Bureau and HUD",
+   "url": "https://fred.stlouisfed.org/series/HOUST",
+   "fetchedAt": "2026-12-21T06:40:00.000Z",
+   "points": [
+    [
+     "2025-11-01",
+     1319
+    ],
+    [
+     "2026-10-01",
+     1282
+    ],
+    [
+     "2026-11-01",
+     1191
+    ]
+   ]
+  },
+  "PERMIT": {
+   "id": "PERMIT",
+   "label": "Building permits",
+   "unit": "thousand-saar",
+   "frequency": "Monthly",
+   "source": "U.S. Census Bureau and HUD",
+   "url": "https://fred.stlouisfed.org/series/PERMIT",
+   "fetchedAt": "2026-12-21T06:40:00.000Z",
+   "points": [
+    [
+     "2025-11-01",
+     1414
+    ],
+    [
+     "2026-10-01",
+     1297
+    ],
+    [
+     "2026-11-01",
+     1191
+    ]
+   ]
+  },
+  "MSACSR": {
+   "id": "MSACSR",
+   "label": "Months’ supply of new houses",
+   "unit": "months",
+   "frequency": "Monthly",
+   "source": "U.S. Census Bureau and HUD",
+   "url": "https://fred.stlouisfed.org/series/MSACSR",
+   "fetchedAt": "2026-12-21T06:40:00.000Z",
+   "points": [
+    [
+     "2025-10-01",
+     9
+    ],
+    [
+     "2026-09-01",
+     9.3
+    ],
+    [
+     "2026-10-01",
+     8
+    ]
+   ]
+  },
+  "RRVRUSQ156N": {
+   "id": "RRVRUSQ156N",
+   "label": "Rental vacancy rate",
+   "unit": "percent",
+   "frequency": "Quarterly",
+   "source": "U.S. Census Bureau",
+   "url": "https://fred.stlouisfed.org/series/RRVRUSQ156N",
+   "fetchedAt": "2026-12-21T06:40:00.000Z",
+   "points": [
+    [
+     "2025-07-01",
+     7.1
+    ],
+    [
+     "2026-04-01",
+     7.3
+    ],
+    [
+     "2026-07-01",
+     7.6
+    ]
+   ]
+  },
+  "CUSR0000SEHA": {
+   "id": "CUSR0000SEHA",
+   "label": "Rent of primary residence (CPI)",
+   "unit": "index",
+   "frequency": "Monthly",
+   "source": "U.S. Bureau of Labor Statistics",
+   "base": "1982–84 = 100",
+   "url": "https://fred.stlouisfed.org/series/CUSR0000SEHA",
+   "fetchedAt": "2026-12-21T06:40:00.000Z",
+   "points": [
+    [
+     "2025-11-01",
+     439.002
+    ],
+    [
+     "2026-10-01",
+     451.337
+    ],
+    [
+     "2026-11-01",
+     452.315
+    ]
+   ]
+  }
+ }
+}

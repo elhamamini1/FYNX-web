@@ -1,0 +1,28 @@
+name: Real Estate tools
+on:
+  pull_request:
+    paths:
+      - 'assets/js/property-calc.js'
+      - 'assets/js/property-tools.js'
+      - 'assets/css/property-tools.css'
+      - 'assets/js/world-features.js'
+      - 'assets/world/housing.json'
+      - 'scripts/refresh-housing.cjs'
+      - 'scripts/build-sections.cjs'
+      - 'scripts/test-property-calc.cjs'
+      - '.github/workflows/real-estate-tools.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  property:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: node --test scripts/test-property-calc.cjs scripts/test-newsletter-selection.cjs

@@ -23,6 +23,7 @@ on:
       - 'fn/feed.js'
       - 'scripts/news-topics.txt'
       - 'scripts/news-seed.json'
+      - 'scripts/refresh-housing.cjs'
       - 'assets/data/local-cities.json'
       - '.github/workflows/refresh-world-data.yml'
 permissions:
@@ -45,7 +46,7 @@ jobs:
           set -uo pipefail
           mkdir -p "$RUNNER_TEMP/previous"
           if git fetch --depth=1 origin refs/heads/world-data 2>/dev/null; then
-            for f in countries.json states.json symbols.json ships.json shipreg.json hazards.json boxing.json video.json; do git show "FETCH_HEAD:$f" > "$RUNNER_TEMP/previous/$f" 2>/dev/null || rm -f "$RUNNER_TEMP/previous/$f"; done
+            for f in countries.json states.json symbols.json ships.json shipreg.json hazards.json boxing.json video.json housing.json; do git show "FETCH_HEAD:$f" > "$RUNNER_TEMP/previous/$f" 2>/dev/null || rm -f "$RUNNER_TEMP/previous/$f"; done
             git archive FETCH_HEAD -- 'news-*.json' 2>/dev/null | tar -x -C "$RUNNER_TEMP/previous" || true
           fi
       - name: Fetch public sources
@@ -66,6 +67,9 @@ jobs:
       - name: Update boxing schedule
         continue-on-error: true
         run: node scripts/boxing-calendar.cjs "$RUNNER_TEMP/out/boxing.json" "$RUNNER_TEMP/previous/boxing.json"
+      - name: Refresh US housing indicators
+        continue-on-error: true
+        run: timeout 150 node scripts/refresh-housing.cjs "$RUNNER_TEMP/out/housing.json" "$RUNNER_TEMP/previous/housing.json" || cp "$RUNNER_TEMP/previous/housing.json" "$RUNNER_TEMP/out/housing.json" || true
       - name: Refresh publisher video metadata
         shell: bash
         run: |

@@ -17,67 +17,13 @@
   }
   const clock=t=>new Date(t).toLocaleString([], {dateStyle:'medium',timeStyle:'short'});
   function property(){
-    const tools=node('details','','world-tools');tools.id='calculators';
-    tools.open=location.hash==='#calculators';
-    const defs={
-      price:'Purchase price',down:'Down payment',apr:'Fixed annual interest (%)',years:'Loan term (years)',
-      income:'Gross monthly income',debt:'Other monthly debt',ratio:'Maximum debt to income (%)',
-      costs:'Monthly ownership costs excluding loan',rent:'Monthly rent',setup:'Purchase and sale costs combined',
-      horizon:'Years before sale',sale:'Expected sale price',expenses:'Annual operating expenses',capital:'Initial cash invested',
-      flow:'Net cash flow over holding period',net:'Sale proceeds after debt and costs'
-    };
-    const names=['Mortgage','Affordability','Rent versus buy','Rental yield','Investment return'];
-    const fields=['price down apr years','income debt ratio costs down apr years','price down apr years costs rent setup horizon sale','price rent expenses','capital flow net'];
-    const notes=['Principal and interest only. Taxes, insurance and fees are excluded.',
-      'Uses your monthly debt ceiling after other debts and ownership costs. This estimate does not determine loan eligibility.',
-      'Compares constant rent with ownership costs, interest, transaction costs and the change in home value. Excludes taxes on sale, inflation and returns on savings.',
-      'Gross yield uses annual rent. Net yield deducts annual expenses before financing and taxes.',
-      'Cumulative cash return on the amount invested. Enter losses as negative cash flow. This return is not annualized.'];
-    const form=node('form','','world-form'), answer=node('output'), note=node('p','','world-note');
-    const format=n=>n.toLocaleString(undefined,{maximumFractionDigits:2});
-    const money=n=>n.toLocaleString(undefined,{style:'currency',currency:'USD'});
-    function draw(index){
-      form.replaceChildren();answer.textContent='';note.textContent=notes[index];
-      for(const f of fields[index].split(' ')){
-        const label=node('label',defs[f]),input=node('input');
-        input.name=f;input.type='number';input.step=['years','horizon'].includes(f)?'1':'any';
-        input.inputMode=input.step==='1'?'numeric':'decimal';input.required=true;
-        if(!['flow','net'].includes(f))input.min=['years','horizon','price','capital'].includes(f)?'1':'0';
-        if(f==='ratio')input.max='100';
-        label.append(input);form.append(label);
-      }
-      form.append(node('button','Calculate'));
-      form.oninput=()=>{answer.textContent='';};
-      form.onsubmit=event=>{
-        event.preventDefault();
-        const v=Object.fromEntries([...new FormData(form)].map(([k,n])=>[k,Number(n)]));
-        const rate=v.apr/1200,months=v.years*12,principal=v.price-v.down;
-        const factor=n=>rate?-Math.expm1(-n*Math.log1p(rate))/rate:n;
-        const payment=principal/factor(months);
-        if(principal<0){answer.textContent='Down payment exceeds the price.';return;}
-        let result;
-        if(index===0)result='Monthly payment '+money(payment)+' · Total interest '+money(payment*months-principal);
-        if(index===1){
-          const budget=v.income*v.ratio/100-v.debt-v.costs;
-          result=budget<0?'Monthly costs exceed your debt ceiling.':'Estimated maximum price '+money(v.down+budget*factor(months))+' · Monthly loan budget '+money(budget);
-        }
-        if(index===2){
-          const length=v.horizon*12, paid=Math.min(length,months),balance=payment*factor(months-paid);
-          const own=v.down+paid*payment+balance+length*v.costs+v.setup-v.sale,rent=length*v.rent;
-          result='Rent '+money(rent)+' · Buy '+money(own)+' · Difference (buy minus rent) '+money(own-rent);
-        }
-        if(index===3) result='Gross yield '+format(1200*v.rent/v.price)+'% · Net yield '+format(100*(12*v.rent-v.expenses)/v.price)+'%';
-        if(index===4)result='Net gain '+money(v.net+v.flow-v.capital)+' · Return '+format(100*(v.net+v.flow-v.capital)/v.capital)+'%';
-        answer.textContent=/NaN|∞/.test(result)?'Check the size of the inputs.':result;
-      };
-    }
-    tools.append(node('summary','Property calculators · USD'),selectGroup(names,draw),form,answer,note);draw(0);
-    const data=node('div','','world-resources');data.id='housing-data';
-    data.append(link('Mortgage rate history · Freddie Mac via FRED ↗','https://fred.stlouisfed.org/series/MORTGAGE30US'),
-      link('US house price trends · FHFA via FRED ↗','https://fred.stlouisfed.org/series/USSTHPI'));
-    const open=()=>{if(location.hash==='#calculators')tools.open=true;};
-    window.addEventListener('hashchange',open);
+    // Calculators and housing indicators live in property-calc.js and property-tools.js (loaded on Real Estate pages).
+    const tools=node('details','','world-tools pt-tools');tools.id='calculators';
+    const data=node('section','','pt-housing');data.id='housing-data';data.setAttribute('aria-label','US housing rates and prices');
     host.append(tools,data);
+    const T=window.FynxPropertyTools;
+    if(!T||!window.FynxPropertyCalc){tools.append(node('summary','Property calculators'),node('p','The calculators could not load. Refresh the page to try again.','world-note'));return;}
+    T.mountCalculators(tools);T.mountHousing(data);
   }
   function newsletter(){
     const form=node('form','','world-subscribe'),info=node('p','','world-note'),out=node('div','','world-briefs');
