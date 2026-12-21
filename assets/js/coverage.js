@@ -25,7 +25,7 @@
     return request;
   }
   function unique(list) {
-    const seen = new Set();
+    const seen = new Set(), bySource=new Map();
     return list.filter(row=>{
       if (!row?.title || !row.source || !row.url || !Number.isFinite(Date.parse(row.publishedAt))) return false;
       let url;
@@ -37,6 +37,24 @@
       } catch {return false;}
       const keys=[url.href,row.articleId||row.id,row.title.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')].filter(Boolean);
       if (keys.some(key=>seen.has(key))) return false;
+      // Some wires republish a headline with very small wording changes.
+      // Keep different numbers, different publishers and distinct updates.
+      const words=new Set(row.title.toLowerCase().match(/[\p{L}\p{N}]+/gu)?.filter(word=>!/^(a|an|and|the|in|on|for|of|to|at|by|with|as)$/i.test(word)));
+      if(words.size>=6){
+        const prior=bySource.get(row.source)||[];
+        const time=Date.parse(row.publishedAt);
+        if(prior.some(p=>{
+          if(Math.abs(p.time-time)>=1800000 || p.words.size!==words.size)return false;
+          const changed=[...words].filter(w=>!p.words.has(w));
+          if(!changed.length)return true;
+          // Only fold a one-word paraphrase of a long headline. Preserve
+          // changes in figures, direction or negation as separate updates.
+          const important=/[0-9]|^(no|not|never|more|less|up|down|cuts?|hikes?|raises?|rises?|falls?|drops?|gains?|loses?|adds?|wins?|beats?|misses?)$/i;
+          return words.size>=8 && changed.length===1 && !important.test(changed[0]) &&
+            [...p.words].every(w=>words.has(w)||!important.test(w));
+        }))return false;
+        prior.push({time,words});bySource.set(row.source,prior);
+      }
       keys.forEach(key=>seen.add(key));
       return true;
     });
@@ -92,8 +110,8 @@
           !/^[a-f0-9]{64}$/.test(id)||!['en','es','fr'].includes(language)||!['en',lang].includes(language))continue;
       if(!reader && desk==='all' && !marketSubject.test(title.split(/ [-–|] /)[0]))continue;
       // Section desks keep only stories whose subject belongs there (assets/js/content-relevance.js).
-      if(!reader && desk!=='all' && window.FynxRelevance && !window.FynxRelevance.accepts({title,url},desk))continue;
-      if(opinion&&!/\b(?:opinion|commentary|analysis|column|editorial|essay|análisis|analyse|avis)\b/i.test(title))continue;
+      if(!reader && desk!=='all' && window.FynxRelevance && !(window.FynxRelevance.matchesTopic || window.FynxRelevance.accepts)({title,url},desk,opinion))continue;
+      if(opinion&&!window.FynxRelevance?.matchesTopic&&!/\b(?:opinion|commentary|analysis|column|editorial|essay|análisis|analyse|avis)\b/i.test(title))continue;
       let host;
       try{
         const u=new URL(url);

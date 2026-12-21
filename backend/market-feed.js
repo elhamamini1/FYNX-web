@@ -256,13 +256,13 @@ const categoryWords = {
   macro:/\b(inflation|Fed|Federal Reserve|ECB|Bank of England|Bank of Japan|BoJ|BoE|monetary policy|interest rates?|rate (?:cut|hike|decision)s?|econom\w*|jobs|central banks?|GDP)\b/i,
   commodities:/\b(gold|oil|commodit\w*|silver|energy|copper|natural gas|crude|bullion|wheat|metals?)\b/i,
   world:/\b(global|world|china|europe|asia|trade|international)\b/i,
-  finance:/\b(financ\w*|banks?|banking|bonds?|invest\w*|funds?|credit|loans?|capital|markets?|profits?|revenue|debt|lending|mortgages?|funding|valuation)\b/i,
-  economics:/\b(econom\w*|inflation|GDP|jobs|employment|unemployment|growth|recession)\b/i,
-  technology:/\b(tech|technolog\w*|AI|artificial intelligence|machine learning|semiconductor\w*|software|hardware|chips?|internet|cyber\w*|digital|data cent(?:er|re)s?|cloud computing|computers?|computing|robotics|robots?|quantum|5G|6G)\b/i,
-  politics:/\b(politic\w*|government|election\w*|parliament|president|minister|congress|senate|fiscal|tariffs?)\b/i,
+  finance:/\b(financ\w*|banks?|banking|bonds?|invest\w*|funds?|credit|loans?|capital|markets?|profits?|revenue|debt|lending|mortgages?|funding|valuation|etfs?|treasur(?:y|ies)|yields?|insurers?)\b/i,
+  economics:/\b(econom\w*|inflation|GDP|jobs|employment|unemployment|growth|recession|monetary policy|central banks?|interest rates?|rate (?:cuts?|hikes?)|fed|fomc|ecb|boj|boe|wages?|payrolls?|cpi|pce)\b/i,
+  technology:/\b(tech|technolog\w*|AI|artificial intelligence|machine learning|semiconductor\w*|software|hardware|chips?|internet|cyber\w*|digital|data cent(?:er|re)s?|cloud computing|computers?|computing|robotics|robots?|quantum|5G|6G|nvidia|microsoft|apple|openai|anthropic|google|iphone|android)\b/i,
+  politics:/\b(politic\w*|government|election\w*|parliament|president|minister|congress|senate|fiscal|tariffs?|regulators?|regulation|sanctions?|white house|lawmakers?|legislation|supreme court)\b/i,
   industries:/\b(indust\w*|manufactur\w*|aviation|aerospace|automotive|pharmaceutical\w*|retail|airlines?|factories|factory|logistics|shipping|construction|automakers?)\b/i,
   energy:/\b(energy|oil|gas|electric\w*|renewables?|solar|wind|power|crude|OPEC)\b/i,
-  analysis:/\b(analysis|explainer|outlook|opinion)\b/i
+  analysis:/\b(analysis|explainer|outlook|opinion|commentary|editorial|op-ed|column|why|what .+ means?)\b/i
 };
 // Search can match a passing mention in article bodies. Require a regional
 // signal in non-US headlines so a generic US/global story cannot fill an edition.
@@ -285,6 +285,10 @@ function matchesCategory(item, category) {
   // Aggregators can match navigation text or passing body mentions. Every
   // source must provide a headline signal for the selected desk; fewer relevant
   // records are preferable to filling a technology desk with unrelated news.
+  if(category==='analysis'){
+    const commentary=categoryWords.analysis.test(item.title)||/^(opinion|editorial|guest-essay)$/.test(item.editorialType||'');
+    return commentary && Object.entries(categoryWords).some(([key,rx])=>key!=='analysis' && key!=='world' && rx.test(item.title));
+  }
   return !!categoryWords[category]?.test(item.title);
 }
 function trimItems(items, now, hours) { return (items || []).filter(item => validDate(item.pubDate, now, hours)); }
@@ -324,7 +328,9 @@ async function envelope(kind, edition, category, data, now = Date.now()) {
   // One publication order, one title, one image selection. Legacy reader aliases
   // remain for old app versions and internal-reader links during rollout.
   const canonical = canonicalRows(decorated).slice(0, hours>24?200:50);
-  const enriched = await NewsImages.enrich(canonical, {now,maxRows:hours>24?200:50});
+  // Keep cold metadata work bounded. Unfinished rows carry resolution_pending
+  // so visible cards can complete their own preview without delaying the feed.
+  const enriched = await NewsImages.enrich(canonical, {now,maxRows:hours>24?200:50,budgetMs:hours>24?6000:3000});
   const items = enriched.map(({feedPreview, ...row}) => ({...row,
     ...(row.reader ? {reader:{...row.reader,schemaVersion:2,
       imageUrl:row.imageUrl,imageWidth:row.imageWidth,imageHeight:row.imageHeight,

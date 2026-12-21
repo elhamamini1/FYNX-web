@@ -479,26 +479,27 @@ test('open pages prune expired 24-hour headlines and analysis, plus thirty-day o
   assert.equal(h.calls.headlines.length,1);assert.equal(h.calls.releases.length,1);
 });
 
-test('licensed source images preserve attribution and alt text and fall back to labeled local context if unavailable', async t => {
+test('licensed source images preserve attribution and alt text and disappear cleanly on load failure', async t => {
   const item={...story('image','Source image headline'),image:{url:'https://images.publisher.example/report.jpg',sourceURL:'https://publisher.example/report',credit:'Source photographer',source:'Publisher',license:'CC BY 4.0',licenseURL:'https://creativecommons.org/licenses/by/4.0/',alt:'A shipping crane beside a container terminal'}};
   const h=harness(t,{headlines:()=>Promise.resolve(result([item])),media:true});await tick();
   const figure=h.query('.fn-source-image');assert(figure);assert.equal(figure.querySelector('img').alt,item.image.alt);assert.equal(figure.querySelector('img').getAttribute('src'),item.image.url);
   assert.match(figure.querySelector('figcaption').textContent,/Source image · Source photographer · CC BY 4.0/);assert.equal(h.all('.newsroom-context-image').length,0);
   figure.querySelector('img').dispatchEvent(new h.win.Event('error'));
   assert.equal(h.all('.fn-source-image').length,0);
-  assert.match(h.query('.fn-lead-image img').getAttribute('src'),/^\/assets\/img\/context\/[\w-]+\.jpg$/);
-  assert.match(h.query('.fn-lead-image figcaption').textContent,/Illustrative photo/);
+  assert.equal(h.query('.fn-lead-image img,[data-context-photo]'),null);
+  assert.match(h.query('.fn-story').textContent,/Source image headline/);
 });
 
-test('context images stay visibly labeled and avoid geographic false associations for non-US editions', async t => {
+test('a Japanese report without photography never receives a generic US picture', async t => {
   const h=harness(t,{edition:'japan',media:true,headlines:()=>Promise.resolve(result([{...story('japan','Nikkei market report'),edition:'japan'}],{edition:'japan'})),releases:()=>Promise.resolve(result([],{edition:'japan'}))});await tick();
-  const figure=h.query('.newsroom-context-image');assert(figure);assert.equal(figure.dataset.contextImage,'markets');assert.match(figure.querySelector('figcaption').textContent,/Illustrative photo/);assert.match(figure.querySelector('img').alt,/trading floor/i);assert.doesNotMatch(figure.querySelector('img').alt,/Nikkei market report|New York/);
+  assert.equal(h.query('.fn-lead-image img,[data-context-photo]'),null);
+  assert.match(h.query('.fn-story').textContent,/Nikkei market report/);
 });
 
-test('unsafe and noncommercial source images fall back to labeled context rather than executable markup', async t => {
+test('unsafe and noncommercial source images cannot inject markup or an unrelated photo', async t => {
   const item={...story('bad-image'),image:{url:'javascript:alert(1)',sourceURL:'https://publisher.example/story',credit:'<img onerror=alert(2)>',license:'CC BY-NC 4.0',licenseURL:'https://creativecommons.org/licenses/by-nc/4.0/'}};
   const h=harness(t,{media:true,headlines:()=>Promise.resolve(result([item]))});await tick();
-  assert.equal(h.all('.fn-source-image').length,0);assert.equal(h.all('.newsroom-context-image').length,1);assert.equal(h.all('[onerror]').length,0);assert.match(h.query('.fn-lead-image figcaption').textContent,/Illustrative photo/);
+  assert.equal(h.query('.fn-source-image,.fn-lead-image img,[data-context-photo],[onerror]'),null);
 });
 
 test('with FYNX TV running, media plays in FYNX: no publisher directory cards, no off-site links, and more videos on demand', t => {

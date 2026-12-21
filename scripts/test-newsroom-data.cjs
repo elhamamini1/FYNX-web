@@ -267,3 +267,31 @@ test('topic pages retain ranked leads, open verified internal readers, expire ol
   clock=NOW+900000;intervals[0].callback();await tick();assert.equal(calls.length,2);
   assert.equal(calls[1].edition,'us');assert.match(w.document.querySelector('[data-newsroom-status]').textContent,/Past 24 hours.*every 15 minutes/);
 });
+
+test('a disabled proxy is skipped across topic changes and retried after five minutes',async t=>{
+  const h=harness(t,{fetcher:({url})=>url.pathname==='/fn/feed.js'
+    ?{ok:false,status:402}
+    :response(headlines('us',url.searchParams.get('category')))});
+  await h.D.loadHeadlines('finance');
+  await h.D.loadHeadlines('technology');
+  assert.deepEqual(h.calls.map(r=>r.url.pathname),['/fn/feed.js','/webMarketFeed','/webMarketFeed']);
+  h.setNow(NOW+301000);
+  await h.D.loadHeadlines('finance',{force:true});
+  assert.deepEqual(h.calls.slice(-2).map(r=>r.url.pathname),['/fn/feed.js','/webMarketFeed']);
+});
+
+test('a thin live desk and a cached empty desk only borrow matching related coverage',async t=>{
+  const items=[headline('us',{title:'Central banks consider interest rate cuts'}),
+    headline('us',{title:'Oil futures rally after OPEC meeting',link:'https://www.reuters.com/energy/oil'})];
+  const h=harness(t,{fetcher:({url})=>{
+    const cat=url.searchParams.get('category');
+    return response(headlines('us',cat,{items:cat==='all'?items:[]}));
+  }});
+  h.w.eval(read('assets/js/content-relevance.js'));
+  for(let i=0;i<2;i++){
+    const value=await h.D.loadHeadlines('energy');
+    assert.equal(value.borrowed,true);
+    assert.deepEqual(Array.from(value.items,item=>item.title),[items[1].title]);
+    assert.equal(h.D.getCachedHeadlines('energy').items.length,0);
+  }
+});

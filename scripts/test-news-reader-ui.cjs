@@ -406,3 +406,15 @@ test('a phone keeps story tools accessible without pushing the source off the fi
  assert.equal(h.q('.reader-publisher').href,article().sourceUrl);
  assert.equal(h.q('[data-reader-title]').closest('details'),null);
 });
+
+test('the cached reader waits for its own updated photography while text stays readable',async t=>{
+ let resolve;
+ const old=article({schemaVersion:2,imageUrl:'https://images.example.com/old.jpg'});
+ const h=harness(t,{cached:old,load:()=>new Promise(done=>{resolve=done;})});await tick();
+ assert.equal(h.q('[data-reader-title]').textContent,old.title);
+ assert.equal(h.q('[data-reader-image] img'),null);
+ const imageUrl='https://images.example.com/correct.jpg';
+ resolve({...old,imageUrl});await tick();
+ assert.equal(h.q('[data-reader-image] img').src,imageUrl);
+ assert.equal(h.q('[data-reader-title]').textContent,old.title);
+});

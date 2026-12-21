@@ -9,8 +9,8 @@
  * and none of the section's VETO patterns or the family's off-topic patterns (unless a strong term is present).
  * Sections without rules here keep their existing behaviour.
  *
- * Pictures: only finance and business desks may fall back to the FYNX finance photo library. Every other
- * section uses the publisher's own photo when one is verified, otherwise a section tile. Sports pages can supply labeled Commons illustrations. */
+ * The shared newsroom renderer only shows the current story's verified photo.
+ * Legacy eligibility helpers remain available for other specialized surfaces. Sports pages can supply labeled Commons illustrations. */
 (function (root) {
   'use strict';
   const SPORT_CONTEXT = 'game|games|match(?:es)?|season|playoffs?|postseason|league|team|teams|coach(?:es)?|players?|rookie|roster|draft(?:ed)?|trade[sd]?|injur(?:y|ies|ed)|win|wins|won|beat|beats|defeat(?:s|ed)?|loss to|score[sd]?|scoring|points|goals?|assists?|rebounds?|tournaments?|championships?|champions?|titles?|fighters?|face-?off|opener|wrestl\\w*|swimm\\w*|sprint(?:er)?s?|expansion (?:bid|team|franchise)|front office|general manager|free agen\\w*|contract extension|preseason|finals?|semifinals?|semi-finals?|quarterfinals?|fight|fights|bout|round|race|lap|pole|innings|wickets?|runs|series|cup|vs\\.?|v\\.|athletes?|olympians?|medals?|stadium|arena|fans|mvp|all-star|halftime|overtime|quarterback|pitcher|striker|goalkeeper|forward|guard|referee|umpire|squad|lineup|kickoff|tip-off|knockout|ko|tko|submission|weigh-in|ranking|seed(?:ed)?|grand slam|nba|wnba|nfl|mlb|nhl|ufc|ncaa|fifa|uefa|premier league|draw|drew|tactics|manager|boss|star|stars|prediction|primetime|practice(?: squad)?|questionable|hall of fame\\w*|tenure|rumou?rs?|cb|qb|wr|rb|dc|oc|\\d+-\\d+';
@@ -125,6 +125,38 @@
     for (const desk of FAMILIES.sports) if (desk !== 'sports' && DESKS[desk]?.strong && rx(DESKS[desk].strong).test(text) && !(DESKS[desk].veto && rx(DESKS[desk].veto).test(text))) return 'sports';
     return null;
   }
+  // Public feed and archive categories are search queries. Require evidence
+  // in the headline itself, including when supplementing a sparse desk.
+  const subjects = {
+    finance: /\b(financ\w*|banks?|banking|lenders?|lending|loans?|credit|debt|mortgages?|bonds?|treasur(?:y|ies)|yields?|insurers?|insurance|funds?|invest(?:ments?|ing|ors?)|etfs?|capital markets?|funding|valuation|dividends?|private equity|venture capital|asset manag\w*|wealth management|bancos?|banques?|bonos|fonds|inversi[oó]n)\b/i,
+    economics: /\b(econom\w*|inflation|gdp|cpi|pce|payrolls?|labor market|labour market|jobs|wages?|employment|unemployment|jobless|recession|fed|fomc|ecb|boj|boe|central banks?|interest rates?|rate (cuts?|hikes?|decisions?)|trade (deficit|surplus|balance)|tariffs?|pib|empleo|ch[oô]mage|inflaci[oó]n|taux|bce)\b|economía|économi/i,
+    technology: /\b(tech|technolog\w*|artificial intelligence|ai|a\.i\.|chips?|semiconductors?|machine learning|digital|internet|computers?|software|hardware|robot\w*|smartphones?|cloud computing|data cent(?:er|re)s?|microsoft|nvidia|alphabet|openai|anthropic|google|meta|amazon|tesla|apple|iphone|android|cyber\w*|quantum|computing|5g|ia|logiciels?|tecnolog\w*)\b|tecnología/i,
+    politics: /\b(government|governors?|elections?|politic\w*|parliament|trump|president|white house|senat\w*|congress\w*|prime minister|lawmakers?|legislat\w*|regulat\w*|tariffs?|sanctions?|public policy|fiscal|trade policy|supreme court|ministr\w*|ministers?|democrats?|republicans?|voters?|gobierno|gouvernement|politique|elecciones)\b|política|élection|président/i,
+    industries: /\b(industr(?:ial\w*|ies|y)|manufactur\w*|aviation|auto(?:s|motive|makers?)|retail\w*|supply chains?|ship(?:ping|yards?)|steel|pharma\w*|biotech|airlines?|aircraft|aerospace|logistics|factories|factory|mergers?|acquisitions?|boeing|airbus|mining|construction|fabricaci[oó]n|industria\w*|usines?)\b/i,
+    energy: /\b(oil|crude|opec|lng|brent|wti|natural gas|gas (prices?|supply|shortage|pipeline)|energy|electric\w*|renewables?|nuclear (power|plants?|reactors?)|power (plants?|grids?|supply|outages?|demand|generation|prices?)|solar|wind (farms?|turbines?|power)|coal|refiner\w*|petroleum|gasoline|utilities|energía|petróleo|pétrole)\b|énergie|électricité/i,
+    stocks: /\b(shares?|stocks?|equities|equity markets?|earnings|wall street|nasdaq|s&p|dow jones|ipos?|ftse|dax|cac|stoxx|topix|tsx|ibovespa|nikkei|sensex|nifty|asx|hang seng|stoxx|bourse|bolsa|acciones)\b/i,
+    forex: /\b(forex|fx|foreign exchange|currenc\w*|dollars?|sterling|pounds?|euros?|yen|yuan|franc|peso|rupee|usd|gbp|eur|jpy|eurusd|usdjpy|gbpusd|divisas?|devises?)\b/i,
+    crypto: /\b(crypto\w*|bitcoin|btc|ether(?:eum)?|eth|stablecoins?|blockchain|solana|xrp|tokens?|coinbase|binance|criptomonedas?)\b/i,
+    commodities: /\b(commodit\w*|gold|silver|oil|crude|brent|wti|copper|wheat|corn|metals?|natural gas|opec|bullion|oro|plata|petróleo|pétrole)\b/i,
+    world: /\b(global|world|international|war|geopolitic\w*|trade|diploma\w*|united nations|nato|sanctions?|summit|humanitarian|ceasefire|treaty|embassy|foreign minister|china|russia|iran|israel|ukraine|india|asia|europe|africa|middle east|monde|mundo|guerre|guerra)\b/i
+  };
+  subjects.markets=subjects.stocks;
+  subjects.macro=subjects.economics;
+  const business=/\b(business\w*|compan(?:y|ies)|ceos?|profits?|revenue|startups?|corporate|markets?|exports?|imports?|trade deals?|sales|entreprises?|empresas?)\b/i;
+  const commentary=/\b(opinion|commentary|editorial|op-ed|columns?|analysis|outlook for|perspective|my view|guest essay|explainer|explained|case (?:for|against)|why|how|should|what .+ means?|opinión|análisis|analyse|avis|tribune)\b/i;
+  function matchesTopic(item,desk,opinion=false) {
+    const title=String(item?.title||'').trim();
+    if(!title)return false;
+    const analysis=opinion || desk==='opinion' || desk==='analysis';
+    if(analysis && !commentary.test(title) && !/^(analysis|opinion|commentary|editorial|guest-essay)$/i.test(item.editorialType||''))return false;
+    if(desk==='culture' && opinion)return accepts(item,desk);
+    if(!analysis && !subjects[desk])return accepts(item,desk);
+    if(subjectFamily(title) && !/\b(earnings|ipo|acquisition|broadcast rights|revenue|shares|sponsorship|merger)\b/i.test(title))return false;
+    if(desk==='opinion'||desk==='analysis')return business.test(title)||Object.values(subjects).some(rx=>rx.test(title)&&rx!==subjects.world);
+    if(desk==='industries' && opinion && business.test(title))return true;
+    return subjects[desk]?.test(title) || false;
+  }
+
   // Desks whose context photographs come from the FYNX finance and business library.
   const PHOTO_FAMILIES = new Set(['business']);
   /** May a finance/business context photo illustrate this story on this desk? */
@@ -163,7 +195,7 @@
     }
     return tile;
   }
-  const api = Object.freeze({FAMILIES, DESKS, OFF_TOPIC, CONTEXT, evaluate, accepts, familyOf, subjectFamily, mayUseFinancePhoto, sectionTile, deskLabel,
+  const api = Object.freeze({FAMILIES, DESKS, OFF_TOPIC, CONTEXT, evaluate, accepts, matchesTopic, familyOf, subjectFamily, mayUseFinancePhoto, sectionTile, deskLabel,
     rules: () => ({version:1, families:FAMILIES, offTopic:OFF_TOPIC, context:CONTEXT, desks:DESKS})});
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.FynxRelevance = api;

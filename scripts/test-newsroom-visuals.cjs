@@ -42,29 +42,14 @@ test('the calculator, Terminal, and related cards point to real local WebP previ
   } finally { dom.window.close(); }
 });
 
-test('nearby context art is stable, labeled, credited and distinct on adjacent market cards',()=>{
-  const dom=new JSDOM('<main></main>',{url:'https://www.fynxfinanceworld.com/news',runScripts:'outside-only'});
-  try {
-    const w=dom.window;
-    w.eval(read('assets/js/newsroom-media.js'));
-    const api=w.FYNXNewsroomMedia;
-    const credits=read('assets/img/context/credits.txt');
-    const photos=['Stocks close higher','Weekly stock report','Bitcoin prices','Fed decision'].map((title,i)=>{
-      const row={title,url:'https://publisher.example/story/'+i,imageUrl:null};
-      const tile=api.cardImage(row).querySelector('[data-context-photo]');
-      assert.equal(tile.textContent,'');
-      assert.match(tile.getAttribute('aria-label'),/^Illustrative photo · /);
-      const file=tile.dataset.contextPhoto;
-      const photo=api.contextPhoto(row);
-      assert.ok(credits.includes(photo.credit));
-      assert.ok(credits.includes(photo.licenseUrl));
-      assert.ok(fs.statSync(path.join(root,file)).size>1024);
-      assert.equal(api.thumb(row).querySelector('[data-context-photo]').dataset.contextPhoto,file);
-      return file;
-    });
-    assert.equal(new Set(photos).size,4);
-    assert.equal(w.document.querySelectorAll('a[href*=\"credits.txt\"]').length,0);
-  } finally { dom.window.close(); }
+test('topic pages never embed a stock photograph while checking sources',()=>{
+  for (const desk of ['markets','finance','economics','technology','politics','industries','energy','world']){
+    const dom=new JSDOM(read('news/'+desk+'.html'));
+    const stories=dom.window.document.querySelector('[data-newsroom-stories]');
+    assert.ok(stories, desk);
+    assert.equal(stories.querySelector('img,[data-context-photo]'),null,desk);
+    dom.window.close();
+  }
 });
 
 test('the old credits URL leads to the photo gallery with every local licence', async t => {
@@ -88,22 +73,21 @@ test('the old credits URL leads to the photo gallery with every local licence', 
   }
 });
 
-test('different World and sector stories use rotating local photos before any publisher response',()=>{
+test('a provisional story reserves its slot without loading cached photography',()=>{
   const dom=new JSDOM('<main></main>',{runScripts:'outside-only'});
   try{
     const w=dom.window;
     w.eval(read('assets/js/newsroom-media.js'));
-    const sources=['Parliament convenes','Oil and gas update','Asia report','Global trade','Global outlook'].map((title,i)=>{
-      const story={title,desk:'world',imageUrl:null,url:'https://example.com/'+i};
-      return w.FYNXNewsroomMedia.cardImage(story).querySelector('[data-context-photo]').dataset.contextPhoto;
-    });
-    assert.match(sources[1],/energy/);
-    assert.equal(new Set(sources).size,5);
-    assert.equal(sources.some(src=>src.endsWith('/world0.jpg')),false);
+    const story={title:'Old story',provisional:true,imageUrl:'https://example.com/old.jpg',url:'https://example.com/a'};
+    const frame=w.FYNXNewsroomMedia.cardImage(story,true);
+    w.document.body.append(frame);
+    assert.equal(frame.getAttribute('aria-busy'),'true');
+    assert.equal(frame.querySelector('img,[data-context-photo]'),null);
+    assert.doesNotMatch(frame.outerHTML,/old.jpg|background-image/);
   }finally{dom.window.close();}
 });
 
-test('late photos only replace the matching fallback once the image loads',async()=>{
+test('late photos only appear on the matching story once decoded',async()=>{
   const dom=new JSDOM('<main></main>',{runScripts:'outside-only'});
   try {
     const w=dom.window, pending=[], images=[];
@@ -121,19 +105,22 @@ test('late photos only replace the matching fallback once the image loads',async
     }));
     const cards=stories.map(story=>w.FYNXNewsroomMedia.cardImage(story,true));
     w.document.querySelector('main').append(...cards);
-    const fallback=cards.map(card=>card.querySelector('[data-context-photo]'));
-    assert.notEqual(fallback[0].dataset.contextPhoto,fallback[1].dataset.contextPhoto);
+    assert(cards.every(card=>card.getAttribute('aria-busy')==='true' && !card.childElementCount));
     const reply={...stories[0],imageUrl:'https://example.org/report.jpg',imageWidth:640,imageHeight:360,imageCheckedAt:new Date().toISOString()};
     pending[1](reply);
     pending[0](reply);
     await new Promise(resolve=>setImmediate(resolve));
     assert.equal(images.length,1);
-    assert.ok(cards[0].contains(fallback[0]));
-    Object.defineProperty(images[0],'naturalWidth',{value:640});
+    assert.equal(cards[0].firstChild,null);
+    Object.defineProperties(images[0],{naturalWidth:{value:640},naturalHeight:{value:360}});
+    let decode;
+    images[0].decode=()=>new Promise(resolve=>{decode=resolve;});
     images[0].dispatchEvent(new w.Event('load'));
+    assert.equal(cards[0].firstChild,null);
+    decode();await new Promise(resolve=>setImmediate(resolve));
     assert.equal(cards[0].firstChild,images[0]);
     assert.equal(stories[0].reader.imageUrl,reply.imageUrl);
-    assert.ok(cards[1].contains(fallback[1]));
+    assert.equal(cards[1].dataset.photoSettled,'missing');assert.equal(cards[1].firstChild,null);
     assert.equal(stories[1].imageUrl,null);
   } finally { dom.window.close(); }
 });

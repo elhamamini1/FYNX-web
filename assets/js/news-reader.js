@@ -39,7 +39,13 @@
     if(!Object.hasOwn(coverageLabels,article.coverageLevel))throw new Error('The available source material could not be verified.');
     return article;
   }
-  function fingerprint(article) {return JSON.stringify([article.id,article.title,article.sourceUrl,article.publishedAt,article.coverageLevel,article.coverageNote,article.summary,article.keyPoints,article.numbers,article.context,article.questions,article.terms,article.image,article.imageUrl,article.imageWidth,article.imageHeight,article.imageOrigin,article.imageStatus,article.imageKind,article.imageProvider,article.imageCredit,article.imagePhotographerURL,article.imageProviderURL,article.related,article.intelligence,article.marketContext]);}
+  function fingerprint(article,withPhoto=true) {
+    const photo=withPhoto?[article.image,article.imageUrl,article.imageWidth,article.imageHeight,article.imageOrigin,
+      article.imageStatus,article.imageKind,article.imageProvider,article.imageCredit,article.imagePhotographerURL,article.imageProviderURL]:null;
+    return JSON.stringify([article.id,article.title,article.sourceUrl,article.publishedAt,article.coverageLevel,
+      article.coverageNote,article.summary,article.keyPoints,article.numbers,article.context,article.questions,
+      article.terms,photo,article.related,article.intelligence,article.marketContext]);
+  }
   function currentStory(article) {const age=Date.now()-Date.parse(article.publishedAt);return article.isCurrent!==false&&age>=-300000&&age<=24*HOUR;}
   function contentExpiry(article) {
     if(!article)return NaN;
@@ -175,6 +181,10 @@
   }
   function imageFigure(article, {compact=false,parentExpiry=Infinity}={}) {
     const image=approvedImage(article,parentExpiry);if(!image)return null;
+    const media=window.FYNXNewsroomMedia;
+    if(media?.storyPhoto && !media.storyPhoto(image.url,article.id||article.articleId))return null;
+    const key=media?.photoKey?.(image.url)||image.url;
+    if(compact && [...root.querySelectorAll('[data-reader-image-expiry] img')].some(img=>(media?.photoKey?.(img.src)||img.src)===key))return null;
     const figure=node('figure',undefined,compact?'reader-related-photo':'reader-approved-photo'),img=node('img');
     figure.dataset.readerImageExpiry=String(image.expires);
     img.src=image.url;img.alt=image.alt;img.loading=compact?'lazy':'eager';img.decoding='async';img.referrerPolicy='no-referrer';
@@ -341,16 +351,33 @@
     },{rootMargin:'300px'});
     panelObserver.observe(host);
   }
-  function render(article) {
+  // A saved brief can supply text immediately. Release photos only after
+  // both the membership callback and the current source check have finished.
+  let confirmPhotos=null;
+  function render(article, checking=false) {
     current=validate(article);pendingUpdate=null;refreshUnavailable=article.refreshUnavailable===true;
     $('[data-reader-error]').hidden=true;$('[data-reader-content]').hidden=false;$('[data-reader-content]').setAttribute('aria-busy','false');$('[data-reader-loading]').hidden=true;$('[data-reader-loaded]').hidden=true;
     $('[data-reader-title]').textContent=text(article.title,600);document.title='FYNX Finance World | '+text(article.title,150);
     $('[data-reader-copy]').disabled=false;
     $('[data-reader-share]').disabled=sharing;
     metadata(article);syncBackLinks();updateStatus();
+    $('[data-reader-image]').replaceChildren();
+    const drawPhotos=()=>{
+      if(current!==article||!retained(article))return;
+      photograph(article);related(article);scheduleImageExpiry();
+    };
+    let allowed=false;
+    confirmPhotos=checking?confirmed=>{
+      checking=false;
+      confirmPhotos=null;
+      current=article=confirmed;
+      if(allowed)drawPhotos();
+    }:null;
     const full=()=>{
       if(current!==article||!retained(article))return;
-      photograph(article);summary(article);points(article);context(article);rail(article);sources(article);related(article);relatedVideos(article);scheduleImageExpiry();
+      allowed=true;
+      summary(article);points(article);context(article);rail(article);sources(article);relatedVideos(article);
+      if(!checking)drawPhotos();
     };
     if(window.FynxMembership)window.FynxMembership.reader(article,full);
     else status('Membership could not load. Refresh the page to retry.');
@@ -433,6 +460,9 @@
         // A later successful check may withdraw a previously offered revision.
         const thinner=current.coverageLevel!=='headline-only'&&article.coverageLevel==='headline-only'&&
           current.title===article.title&&current.sourceUrl===article.sourceUrl;
+        // A photo-only refresh can complete the existing brief in place.
+        // Corrected text still waits for the reader to accept the revision.
+        if(confirmPhotos && !thinner && fingerprint(article,false)===fingerprint(current,false))confirmPhotos(article);
         pendingUpdate=!thinner&&fingerprint(article)!==fingerprint(current)?article:null;
         updateStatus();
       }
@@ -444,7 +474,7 @@
   async function start() {
     syncBackLinks();
     if(!sourceURL&&!/^[a-f0-9]{64}$/.test(options.id)){fail('Open a story from the FYNX newsroom to see its source-backed brief. This address does not identify a verified story.');$('[data-reader-refresh]').disabled=true;return;}
-    try {const saved=resolveShared||desk?null:await window.FYNXNewsReaderData?.getCachedArticle(options);if(saved&&retained(saved))render(validate(saved));}catch{}
+    try {const saved=resolveShared||desk?null:await window.FYNXNewsReaderData?.getCachedArticle(options);if(saved&&retained(saved))render(validate(saved),true);}catch{}
     refresh();schedule();
   }
   $('[data-reader-refresh]').addEventListener('click',()=>{if(pendingUpdate&&retained(pendingUpdate)){render(pendingUpdate);$('[data-reader-refresh]').textContent='Check for updates ↻';}else {pendingUpdate=null;clearExpired();refresh(true);}});
