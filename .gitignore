@@ -28,3 +28,4 @@ data-site/.firebase/
 assets/config/satellite.json
 .deploy-data/
 .deploy-enterprise/
+__pycache__/

@@ -324,7 +324,7 @@
     st.textContent = '.fx-thumb{float:right;flex:0 0 auto;width:112px;height:74px;margin:2px 0 8px 16px;border-radius:8px;overflow:hidden;position:relative;display:grid;place-items:center;background:linear-gradient(135deg,rgba(31,90,63,.14),rgba(31,90,63,.04));border:1px solid rgba(127,127,127,.18);font:800 12px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.08em;color:#1f5a3f}'
       + '.fx-thumb img{width:100%;height:100%;object-fit:cover;display:block;animation:fx-thumb-in .35s ease}'
       + '.fx-thumb.fx-thumb-photo{background:#0d1210;border-color:transparent}'
-      + '.fx-thumb-wait{color:transparent!important;background:linear-gradient(100deg,rgba(127,127,127,.10) 30%,rgba(127,127,127,.22) 50%,rgba(127,127,127,.10) 70%);background-size:300% 100%;animation:fynx-photo-wait 1.4s ease-in-out infinite}'
+      + '.fx-thumb-wait{color:transparent!important;background:linear-gradient(100deg,rgba(127,127,127,.10) 30%,rgba(127,127,127,.22) 50%,rgba(127,127,127,.10) 70%);background-size:300% 100%;animation:fynx-photo-wait 1.4s ease-in-out 5}'
       + '.nr-latest-story.has-thumb{grid-template-columns:42px minmax(0,1fr) auto}.nr-latest-story .fx-thumb{float:none;width:76px;height:52px;margin:0}'
       + '#homeSecondaryStories .fx-thumb{width:84px;height:58px}'
       + 'html[data-theme=dark] .fx-thumb,body.dark-mode .fx-thumb,.terminal-shell .fx-thumb{color:#7fd3a6}'
@@ -346,6 +346,8 @@
     };
     if (canonical(item)) box.dataset.imageContract = 'shared-v2';
     scheduleImage(box,false,()=> {
+      // Stop the loading shimmer if the preview service never answers; the section artwork stays.
+      if (typeof root.setTimeout === 'function') root.setTimeout(() => { if (!done) { box.classList.remove('fx-thumb-wait'); } }, 9000);
       if (canonical(item)) return loadCanonical(item,settle);
       loadLegacy(item, url, settle, 80, 45);
     });
@@ -529,6 +531,7 @@
     };
     if (canonical(item)) fig.dataset.imageContract = 'shared-v2';
     scheduleImage(fig,eager,()=> {
+      if (typeof root.setTimeout === 'function') root.setTimeout(() => fig.classList.remove('fx-cardimg-wait'), 9000);
       if (canonical(item)) return loadCanonical(item,settle,eager);
       loadLegacy(item,safe(item.url || item.link),settle,240,120);
     });
