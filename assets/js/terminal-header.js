@@ -49,15 +49,16 @@
 
   function searchForm() {
     const form = element('form', 'terminal-header-search');
-    form.action = '/explore';
+    const sports = !!document.querySelector('[data-world-feature="sports"]');
+    form.action = sports ? location.pathname : '/explore';
     form.method = 'get';
     form.setAttribute('role', 'search');
-    form.setAttribute('aria-label', 'Search FYNX');
+    form.setAttribute('aria-label', sports ? 'Search Sports' : 'Search FYNX');
     const input = element('input');
     input.type = 'search';
     input.name = 'q';
-    input.placeholder = 'Search tools, lessons, market topics';
-    input.setAttribute('aria-label', 'Search tools, lessons and market topics');
+    input.placeholder = sports ? 'Search players and teams' : 'Search tools, lessons, market topics';
+    input.setAttribute('aria-label', sports ? input.placeholder : 'Search tools, lessons and market topics');
     const submit = element('button');
     submit.type = 'submit';
     submit.setAttribute('aria-label', 'Search');

@@ -142,17 +142,17 @@
   ]
  },
  "context": {
-  "sports": "game|games|match(?:es)?|season|playoffs?|postseason|league|team|teams|coach(?:es)?|players?|rookie|roster|draft(?:ed)?|trade[sd]?|injur(?:y|ies|ed)|win|wins|won|beat|beats|defeat(?:s|ed)?|loss to|score[sd]?|scoring|points|goals?|assists?|rebounds?|tournaments?|championships?|champions?|titles?|fighters?|face-?off|opener|wrestl\\w*|swimm\\w*|sprint(?:er)?s?|expansion (?:bid|team|franchise)|front office|general manager|free agen\\w*|contract extension|preseason|finals?|semifinals?|semi-finals?|quarterfinals?|fight|fights|bout|round|race|lap|pole|innings|wickets?|runs|series|cup|vs\\.?|v\\.|athletes?|olympians?|medals?|stadium|arena|fans|franchise|mvp|all-star|halftime|overtime|quarterback|pitcher|striker|goalkeeper|forward|guard|referee|umpire|squad|lineup|kickoff|tip-off|knockout|ko|tko|submission|weigh-in|ranking|seed(?:ed)?|grand slam|nba|wnba|nfl|mlb|nhl|ufc|ncaa|fifa|uefa|premier league|draw|drew|tactics|manager|boss|star|stars|prediction|primetime|practice(?: squad)?|questionable|hall of fame\\w*|tenure|rumou?rs?|cb|qb|wr|rb|dc|oc|\\d+-\\d+"
+  "sports": "game|games|match(?:es)?|season|playoffs?|postseason|league|team|teams|coach(?:es)?|players?|rookie|roster|draft(?:ed)?|trade[sd]?|injur(?:y|ies|ed)|win|wins|won|beat|beats|defeat(?:s|ed)?|loss to|score[sd]?|scoring|points|goals?|assists?|rebounds?|tournaments?|championships?|champions?|titles?|fighters?|face-?off|opener|wrestl\\w*|swimm\\w*|sprint(?:er)?s?|expansion (?:bid|team|franchise)|front office|general manager|free agen\\w*|contract extension|preseason|finals?|semifinals?|semi-finals?|quarterfinals?|fight|fights|bout|round|race|lap|pole|innings|wickets?|runs|series|cup|vs\\.?|v\\.|athletes?|olympians?|medals?|stadium|arena|fans|mvp|all-star|halftime|overtime|quarterback|pitcher|striker|goalkeeper|forward|guard|referee|umpire|squad|lineup|kickoff|tip-off|knockout|ko|tko|submission|weigh-in|ranking|seed(?:ed)?|grand slam|nba|wnba|nfl|mlb|nhl|ufc|ncaa|fifa|uefa|premier league|draw|drew|tactics|manager|boss|star|stars|prediction|primetime|practice(?: squad)?|questionable|hall of fame\\w*|tenure|rumou?rs?|cb|qb|wr|rb|dc|oc|\\d+-\\d+"
  },
  "desks": {
   "sports": {
-   "strong": "basketball|wnba|lakers|celtics|knicks|lebron|soccer|premier league|champions league|world cup|fifa|uefa|la liga|serie a|bundesliga|nfl|super bowl|touchdowns?|quarterbacks?|baseball|mlb|world series|home run|tennis|wimbledon|us open tennis|atp tour|wta tour|golf|pga tour|lpga|ryder cup|hockey|nhl|stanley cup|boxing|heavyweight|ufc|mixed martial arts|formula (?:1|one)|grand prix|cricket|ipl|test match|olympics?|olympic games|paralympics?|ncaa|march madness|college football|sports",
+   "strong": "basketball|wnba|lakers|celtics|knicks|lebron|soccer|premier league|champions league|world cup|fifa|uefa|la liga|serie a|bundesliga|nfl|super bowl|touchdowns?|quarterbacks?|baseball|mlb|world series|home run|tennis|wimbledon|us open tennis|atp tour|wta tour|golf|pga tour|lpga|ryder cup|hockey|nhl|stanley cup|boxing(?! (?:day|week|sales?|deals?))|heavyweight|ufc|mixed martial arts|formula (?:1|one)|grand prix|cricket|ipl|test match|olympics?|olympic games|paralympics?|ncaa|march madness|college football|sports",
    "weak": "nba|mma|f1|fia|icc|ioc|mls|wbc|odi|t20|ashes|athletes?|players?|coach(?:es)?|stadium"
   },
   "soccer": {
    "strong": "soccer|premier league|champions league|europa league|world cup qualif\\w*|fifa|uefa|la liga|serie a|bundesliga|ligue 1|arsenal|manchester (?:united|city)|liverpool fc|chelsea fc|real madrid|fc barcelona|tottenham|lionel messi|cristiano ronaldo|kylian mbapp[eé]|erling haaland|goalkeeper|striker|penalty shootout|ballon d.or",
    "weak": "mls|world cup|liverpool|chelsea|barcelona|inter miami|messi|ronaldo|football",
-   "veto": "multiple listing|real estate|realtor|home listings?"
+   "veto": "veterinar(?:y|ian)|vet warns|multiple listing|real estate|realtor|home listings?"
   },
   "american-football": {
    "strong": "american football|nfl|super bowl|quarterbacks?|touchdowns?|kansas city chiefs|green bay packers|dallas cowboys|philadelphia eagles|san francisco 49ers|buffalo bills|baltimore ravens|patrick mahomes|josh allen|lamar jackson|wide receiver|running back|tight end|linebacker|nfl draft",
@@ -176,7 +176,7 @@
   },
   "golf": {
    "strong": "golf(?!\\s+cart)|pga tour|lpga|ryder cup|masters tournament|the masters|open championship|liv golf|rory mcilroy|scottie scheffler|tiger woods|birdies?|bogey|hole-in-one|fairway",
-   "weak": "pga|masters|scheffler|mcilroy|woods",
+   "weak": "pga|scheffler|mcilroy|masters|woods",
    "veto": "golf carts?|volkswagen golf|vw golf|gulf"
   },
   "hockey": {
@@ -187,7 +187,7 @@
   "boxing": {
    "strong": "boxing|boxer|heavyweight (?:boxing|champion\\w*|bout|title|fight)|welterweight|middleweight|lightweight title|title bout|undisputed champion|tyson fury|oleksandr usyk|canelo|anthony joshua|naoya inoue|knockout (?:win|punch|blow)",
    "weak": "wbc|wba|ibf|wbo|fight night|knockout|ko|tko|fury|usyk|joshua",
-   "veto": "boxing day|unboxing|boxer (?:dog|puppy|shorts|briefs|rebellion)|box office|white blood|kickboxing class"
+   "veto": "boxing (?:day|week|sales?|deals?)|unboxing|boxer (?:dog|puppy|shorts|briefs|rebellion)|box office|white blood|kickboxing class"
   },
   "mma": {
    "strong": "ufc|mixed martial arts|bellator|cage warriors|one championship|pfl|octagon|jon jones|conor mcgregor|islam makhachev|alex pereira|dana white",
@@ -201,8 +201,8 @@
    "veto": "f1 visa|student visa|federal investigation agency|fia (?:arrests?|raids?|case|probe|official|team arrested)|pakistan.{0,30}fia|f1 key|f1 score|ferrari (?:shares|stock|earnings)"
   },
   "cricket": {
-   "strong": "cricket\\w*|ipl|bcci|test match|t20is?|odis? series|ashes (?:test|series)|virat kohli|rohit sharma|jasprit bumrah|ben stokes|pat cummins|steve smith|babar azam|t20 world cup|odi series|run chase|century|wickets?|innings victory",
-   "weak": "odi|t20|ashes|icc|kohli|batters?|bowlers?|innings",
+   "strong": "cricket\\w*|ipl|test match|t20is?|odis? series|ashes (?:test|series)|virat kohli|rohit sharma|jasprit bumrah|ben stokes|pat cummins|steve smith|babar azam|t20 world cup|odi series|run chase|unbeaten century|wickets?|innings victory",
+   "weak": "odi|t20|ashes|icc|bcci|kohli|batters?|bowlers?|innings",
    "veto": "human ashes|ashes of |scattering|cremat|funeral|batteries|battery|icc (?:judges?|prosecutor|arrest warrant|war crimes)|international criminal court|nasdaq|stock market"
   },
   "olympics": {
@@ -236,9 +236,9 @@
    "veto": "market players|key players|industry players|video game|gamers?|esports? (?:market|company)|media players?|music players?|record players?"
   },
   "sports-investment": {
-   "strong": "(?:town|united|city|fc|afc|team|franchise|club|sports|football|stadium|soccer|nfl|nba|mlb|nhl|cricket|ipl).{0,45}(?:owner\\w*|invest\\w*|takeover|sale|bid|valu\\w*|funding|purchase|stake|private equity)|(?:billionaire|private equity|consortium|sovereign wealth|investment group).{0,50}(?:franchise|football club|soccer club|sports team|stadium|nfl|nba|mlb|nhl|team|club)",
-   "weak": "owner|ownership|stake|takeover|valuation",
-   "veto": "nightclub|\\b4-h\\b|youth club|school club|political|investment club|book club|golf club membership"
+   "strong": "(?:town|united|city|fc|afc|team|club|sports|football|stadium|soccer|nfl|nba|mlb|nhl|cricket|ipl)\\b.{0,45}\\b(?:owners?|ownership|invest(?:or|ment)s?|invests?|takeover|sale|valuation|valued at|funding|purchase|stake|private equity)|(?:billionaire|private equity|consortium|sovereign wealth|investment group).{0,50}(?:franchise|football club|soccer club|sports team|stadium|nfl|nba|mlb|nhl|team|club)",
+   "weak": "owners?|ownership|stake|takeover|valuation",
+   "veto": "business club|franchise ownership (?:opportunit|training)|nightclub|\\b4-h\\b|youth club|school club|political|investment club|book club|golf club membership"
   },
   "retirement": {
    "weak": "ira",

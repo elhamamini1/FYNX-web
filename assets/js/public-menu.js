@@ -55,9 +55,10 @@ function populate(drawer, form, original) {
   }
   const panels = [...news.children];
   const input = form.querySelector('input');
-  form.action = '/news/search';
+  const sports = groups.find(g=>g.title==='Sports').entries.some(e=>e.path===page);
+  form.action = sports ? location.pathname : '/news/search';
   input.name = 'q';
-  input.placeholder = 'Search news, topics and sections';
+  input.placeholder = sports ? 'Search players, teams and sections' : 'Search news, topics and sections';
   input.setAttribute('aria-label', input.placeholder);
   function show(personal) {
     news.hidden = personal;
@@ -81,7 +82,7 @@ function populate(drawer, form, original) {
       panel.hidden = !panel.querySelector('a:not([hidden])');
       panel.open = q ? !panel.hidden : panel === selected;
     }
-    status.textContent = count ? 'Press Enter to search all reporting.' : 'No matching section. Press Enter to search the news.';
+    status.textContent = sports ? 'Press Enter to search Sports.' : count ? 'Press Enter to search all reporting.' : 'No matching section. Press Enter to search the news.';
     show(false);
   }
   input.addEventListener('input',filter);

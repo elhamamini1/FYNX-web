@@ -1,0 +1,56 @@
+{
+  "source": "https://www.cageside.nl/calendar/boxing.ics",
+  "fetchedAt": "2026-12-21T03:16:07.540Z",
+  "events": [
+    {
+      "title": "Anthony Cacace vs. Nick Ball",
+      "date": "2026-12-19",
+      "url": "https://www.cageside.nl/event/boxing-anthony-cacace-vs-nick-ball"
+    },
+    {
+      "title": "Devin Haney vs. Liam Paro",
+      "date": "2026-12-20T01:00:00Z",
+      "url": "https://www.cageside.nl/event/boxing-devin-haney-vs-liam-paro"
+    },
+    {
+      "title": "Jake Paul vs. Cédric Doumbè",
+      "date": "2026-12-24T19:00:00Z",
+      "url": "https://www.cageside.nl/event/boxing-jake-paul-vs-cedric-doumbe"
+    },
+    {
+      "title": "Amanda Serrano vs. Skye Falzon",
+      "date": "2027-01-09",
+      "url": "https://www.cageside.nl/event/boxing-amanda-serrano-vs-skye-falzon"
+    },
+    {
+      "title": "Jacob Bank vs. Zhanibek Alimkhanuly",
+      "date": "2027-01-23",
+      "url": "https://www.cageside.nl/event/boxing-jacob-bank-vs-zhanibek-alimkhanuly"
+    },
+    {
+      "title": "Daniel Dubois vs. Joseph Parker",
+      "date": "2027-01-30",
+      "url": "https://www.cageside.nl/event/boxing-daniel-dubois-vs-joseph-parker"
+    },
+    {
+      "title": "Ryan Garcia vs. Teofimo Lopez",
+      "date": "2027-02-06",
+      "url": "https://www.cageside.nl/event/boxing-ryan-garcia-vs-teofimo-lopez"
+    },
+    {
+      "title": "Caroline Dubois vs. Stephanie Han",
+      "date": "2027-02-20",
+      "url": "https://www.cageside.nl/event/boxing-caroline-dubois-vs-stephanie-han"
+    },
+    {
+      "title": "Jaron Ennis vs. Josh Kelly",
+      "date": "2027-02-27",
+      "url": "https://www.cageside.nl/event/boxing-jaron-ennis-vs-josh-kelly"
+    },
+    {
+      "title": "William Zepeda vs. Jadier Herrera",
+      "date": "2027-03-13",
+      "url": "https://www.cageside.nl/event/boxing-william-zepeda-vs-jadier-herrera"
+    }
+  ]
+}

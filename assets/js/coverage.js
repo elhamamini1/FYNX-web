@@ -63,7 +63,9 @@
         }finally{clearTimeout(timer);}
       }
       let result;
-      try{result=await get(archiveSource+file,1800);}
+      // Sports has a larger index and no separate primary live feed.
+      const sports=window.FynxRelevance?.familyOf?.(desk)==='sports';
+      try{result=await get(archiveSource+file,sports?6500:1800);}
       catch(error){
         if(hostedOnly)throw error;
         result=await get('/assets/world/news/'+file,5500);result.packaged=true;

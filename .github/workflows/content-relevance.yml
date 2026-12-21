@@ -3,6 +3,12 @@ on:
   pull_request:
     paths:
       - 'assets/js/content-relevance.js'
+      - 'assets/js/sports*.js'
+      - 'assets/img/sports/**'
+      - 'assets/css/sports.css'
+      - 'scripts/boxing-calendar.cjs'
+      - 'scripts/build-sections.cjs'
+      - 'scripts/test-sports.cjs'
       - 'assets/data/content-relevance.json'
       - 'assets/js/newsroom-media.js'
       - 'assets/js/newsroom-page.js'
@@ -28,4 +34,4 @@ jobs:
         with:
           python-version: '3.12'
       - run: npm ci --no-audit --no-fund
-      - run: node --test scripts/test-content-relevance.cjs
+      - run: node --test scripts/test-content-relevance.cjs scripts/test-sports.cjs

@@ -18,6 +18,7 @@ on:
     paths:
       - 'scripts/refresh-world-data.cjs'
       - 'scripts/collect-news.py'
+      - 'scripts/boxing-calendar.cjs'
       - 'scripts/news-topics.txt'
       - 'scripts/news-seed.json'
       - '.github/workflows/refresh-world-data.yml'
@@ -41,7 +42,7 @@ jobs:
           set -uo pipefail
           mkdir -p "$RUNNER_TEMP/previous"
           if git fetch --depth=1 origin refs/heads/world-data 2>/dev/null; then
-            for f in countries.json states.json symbols.json ships.json shipreg.json hazards.json; do git show "FETCH_HEAD:$f" > "$RUNNER_TEMP/previous/$f" 2>/dev/null || rm -f "$RUNNER_TEMP/previous/$f"; done
+            for f in countries.json states.json symbols.json ships.json shipreg.json hazards.json boxing.json; do git show "FETCH_HEAD:$f" > "$RUNNER_TEMP/previous/$f" 2>/dev/null || rm -f "$RUNNER_TEMP/previous/$f"; done
             git archive FETCH_HEAD -- 'news-*.json' 2>/dev/null | tar -x -C "$RUNNER_TEMP/previous" || true
           fi
       - name: Fetch public sources
@@ -59,6 +60,9 @@ jobs:
             echo "::warning::Keeping the last published news index"
             cp "$RUNNER_TEMP"/previous/news-*.json "$RUNNER_TEMP/out/" || true
           fi
+      - name: Update boxing schedule
+        continue-on-error: true
+        run: node scripts/boxing-calendar.cjs "$RUNNER_TEMP/out/boxing.json" "$RUNNER_TEMP/previous/boxing.json"
       - name: Publish snapshot
         shell: bash
         run: |
