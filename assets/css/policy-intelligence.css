@@ -1,0 +1,35 @@
+/* Global Monetary Policy Intelligence, beside the Central Bank Monitor on News */
+.fn-official-layout > .fn-official-side { align-self: start; min-width: 0; display: grid; gap: 22px; }
+.fn-policy-intel { min-width: 0; border-top: 2px solid var(--fynx-ink, currentColor); padding-top: 12px; font-size: 12px; line-height: 1.45; color: inherit; }
+.fn-policy-intel .pi-kicker { margin: 0 0 2px; font: 800 10px/1.2 Inter, Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase; opacity: .65; }
+.fn-policy-intel h3 { margin: 0 0 12px; font-size: 17px; line-height: 1.2; font-weight: 800; letter-spacing: -.01em; }
+.fn-policy-intel h4 { margin: 0 0 6px; font: 800 11px/1.3 Inter, Arial, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+.fn-policy-intel .pi-block { margin: 0 0 16px; }
+.fn-policy-intel .pi-code { display: inline-block; min-width: 40px; font: 700 11px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.fn-policy-intel small { display: block; opacity: .68; font-size: 10.5px; }
+.fn-policy-intel a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.fn-policy-intel ol { list-style: none; margin: 0; padding: 0; }
+.pi-next li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto 20px; gap: 2px 10px; align-items: baseline; padding: 5px 0; border-bottom: 1px solid var(--fynx-line, rgba(127,127,127,.25)); }
+.pi-next .pi-time, .pi-table .pi-date { opacity: .68; font-size: 10.5px; white-space: nowrap; }
+.pi-next a { text-decoration: none !important; text-align: right; }
+.pi-next .pi-in { font: 600 11px/1.3 ui-monospace, monospace; white-space: nowrap; }
+.pi-next a { font-size: 11px; white-space: nowrap; }
+.pi-table-wrap { overflow-x: auto; }
+.pi-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.pi-table th, .pi-table td { text-align: left; vertical-align: baseline; padding: 5px 8px 5px 0; border-bottom: 1px solid var(--fynx-line, rgba(127,127,127,.25)); }
+.pi-table thead th { font: 700 10px/1.2 Inter, Arial, sans-serif; letter-spacing: .06em; text-transform: uppercase; opacity: .7; }
+.pi-table tbody th { font-weight: 400; }
+.pi-table b { font: 700 13px/1.2 ui-monospace, monospace; }
+.pi-talks li { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 2px 10px; padding: 6px 0; border-bottom: 1px solid var(--fynx-line, rgba(127,127,127,.25)); }
+.pi-talks time { font: 600 11px/1.4 ui-monospace, monospace; }
+.pi-talks small { grid-column: 2; }
+.fn-policy-intel .pi-note, .fn-policy-intel .pi-source { margin: 0; opacity: .75; font-size: 11px; }
+.fn-policy-intel .pi-source a { margin-left: 6px; font-weight: 700; }
+.fn-policy-intel button { min-height: 32px; padding: 4px 10px; border: 1px solid currentColor; background: none; color: inherit; font: inherit; cursor: pointer; }
+@media (max-width: 700px) {
+  .pi-next li { grid-template-columns: 44px minmax(0, 1fr) auto; }
+  .pi-next a { grid-column: 2 / -1; }
+  .pi-talks li { grid-template-columns: 1fr; }
+  .pi-talks small { grid-column: 1; }
+  .fn-policy-intel a, .fn-policy-intel button { min-height: 44px; display: inline-flex; align-items: center; }
+}

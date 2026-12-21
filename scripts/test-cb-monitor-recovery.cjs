@@ -89,7 +89,7 @@ async function settle() {
   await settle();
   assert.match(partial.grid.innerHTML, /Federal Reserve/);
   assert.doesNotMatch(partial.grid.innerHTML, /Bank of England/);
-  assert.match(partial.note.textContent, /7 banks omitted/);
+  assert.match(partial.note.textContent, /8 banks omitted/); // eight of nine banks (PBoC added) have no valid record here
   console.log('ok 3 - malformed bank series is isolated');
 
   // Unordered, missing and non-finite records must not be shown as live rates.
