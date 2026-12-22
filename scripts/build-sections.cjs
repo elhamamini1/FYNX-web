@@ -56,6 +56,9 @@ function localContent(root,slug){
     head,html:'<div class="ln-app" data-local-news="'+c.id+'"><noscript><p>Weather and city tools need JavaScript. Local stories are listed below.</p></noscript></div>'};
 }
 // Real Estate pages: property calculators (formulas and UI) and FRED housing indicators.
+const EDITION_VERSION='20261221-editions-1';
+const EDITION_HEAD='<link rel="stylesheet" href="/assets/css/editions.css?v='+EDITION_VERSION+'">\n'+
+  '<script defer src="/assets/js/editions.js?v='+EDITION_VERSION+'"></script>\n';
 const PROPERTY_VERSION='20261221-property-tools-2';
 const PROPERTY_HEAD='<link rel="stylesheet" href="/assets/css/property-tools.css?v='+PROPERTY_VERSION+'">\n'+
   '<script defer src="/assets/js/property-calc.js?v='+PROPERTY_VERSION+'"></script>\n<script defer src="/assets/js/property-tools.js?v='+PROPERTY_VERSION+'"></script>\n';
@@ -87,6 +90,7 @@ function build(root) {
   }
   const head=template.slice(0,template.indexOf('<script type="application/ld+json">'));
   function write(file,title,description,content,script,extraHead='') {
+    if(content.includes('<div data-world-feature="edition">'))extraHead+=EDITION_HEAD;
     const out=head.replace(/<script src="\/assets\/js\/newsroom-page\.js[^>]+><\/script>/,'')+
       '<title>'+esc(title)+' | FYNX Finance World</title>\n<meta name="description" content="'+esc(description)+'">\n'+extraHead+
       '<link rel="canonical" href="https://www.fynxfinanceworld.com/'+file+'">\n'+

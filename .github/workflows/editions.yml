@@ -1,0 +1,26 @@
+name: Daily and Weekly Editions
+on:
+  pull_request:
+    paths:
+      - 'assets/js/editions.js'
+      - 'assets/css/editions.css'
+      - 'assets/js/world-features.js'
+      - 'scripts/build-editions.cjs'
+      - 'scripts/build-sections.cjs'
+      - 'scripts/test-editions.cjs'
+      - '.github/workflows/editions.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  editions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: node --test scripts/test-editions.cjs

@@ -20,6 +20,7 @@ on:
       - 'scripts/collect-news.py'
       - 'scripts/boxing-calendar.cjs'
       - 'scripts/refresh-video.cjs'
+      - 'scripts/build-editions.cjs'
       - 'fn/feed.js'
       - 'scripts/news-topics.txt'
       - 'scripts/news-seed.json'
@@ -49,6 +50,7 @@ jobs:
           if git fetch --depth=1 origin refs/heads/world-data 2>/dev/null; then
             for f in countries.json states.json symbols.json ships.json shipreg.json hazards.json boxing.json video.json housing.json earth.json health.json culture.json teams.json; do git show "FETCH_HEAD:$f" > "$RUNNER_TEMP/previous/$f" 2>/dev/null || rm -f "$RUNNER_TEMP/previous/$f"; done
             git archive FETCH_HEAD -- 'news-*.json' 2>/dev/null | tar -x -C "$RUNNER_TEMP/previous" || true
+            git show "FETCH_HEAD:editions.json" > "$RUNNER_TEMP/previous/editions.json" 2>/dev/null || rm -f "$RUNNER_TEMP/previous/editions.json"
           fi
       - name: Fetch public sources
         env:
@@ -65,6 +67,10 @@ jobs:
             echo "::warning::Keeping the last published news index"
             cp "$RUNNER_TEMP"/previous/news-*.json "$RUNNER_TEMP/out/" || true
           fi
+      - name: Build Daily and Weekly Editions
+        continue-on-error: true
+        # Rebuilds today's edition from the desk feeds above; earlier editions are carried forward unchanged.
+        run: timeout 200 node scripts/build-editions.cjs "$RUNNER_TEMP/out" "$RUNNER_TEMP/previous/editions.json" "$RUNNER_TEMP/out/editions.json" || cp "$RUNNER_TEMP/previous/editions.json" "$RUNNER_TEMP/out/editions.json" || true
       - name: Update boxing schedule
         continue-on-error: true
         run: node scripts/boxing-calendar.cjs "$RUNNER_TEMP/out/boxing.json" "$RUNNER_TEMP/previous/boxing.json"
