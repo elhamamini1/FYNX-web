@@ -1,5 +1,5 @@
 'use strict';
-const C=require('./research-core.cjs'),E=require('./earnings-core.cjs'),F=require('./filings-core.cjs'),K=require('./investor-kit-core.cjs');
+const C=require('./research-core.cjs'),E=require('./earnings-core.cjs'),F=require('./filings-core.cjs'),K=require('./investor-kit-core.cjs'),I=require('./insiders-core.cjs');
 const SEC_AGENT='FYNX Finance World Research https://www.fynxfinanceworld.com/contact.html';
 
 function createResearchService({fetcher=fetch,now=()=>Date.now()}={}) {
@@ -113,6 +113,16 @@ function createResearchService({fetcher=fetch,now=()=>Date.now()}={}) {
       if(!/^\d{1,10}$/.test(String(params.cik))||Number(params.cik)<1)throw Object.assign(Error('Choose a valid SEC company.'),{status:400});
       const cik=Number(params.cik);
       return cached('filings:'+cik,3600000,async()=>({...F.recentFilings(await json(`https://data.sec.gov/submissions/CIK${String(cik).padStart(10,'0')}.json`,8000000),cik),source:'SEC EDGAR submissions',fetchedAt:new Date(now()).toISOString()}));
+    }
+    if(action==='insiders') {
+      if(!/^\d{1,10}$/.test(String(params.cik))||Number(params.cik)<1)throw Object.assign(Error('Choose a valid SEC company.'),{status:400});
+      const cik=Number(params.cik);
+      return cached('insiders:'+cik,3600000,async()=>{
+        const sub=await json(`https://data.sec.gov/submissions/CIK${String(cik).padStart(10,'0')}.json`,8000000),list=I.form4List(sub,cik,10),forms=[];let unread=0;
+        for(const {xml,...f} of list){try{const d=I.parseForm4(await body(xml,2000000,'application/xml,text/xml'));if(d&&d.issuerCik===cik)forms.push({...f,owners:d.owners,planned:d.planned,trades:d.trades});}catch(_){unread++;}}
+        if(list.length&&unread===list.length)throw Error('SEC data is temporarily unavailable. Try again later or open SEC directly.');
+        return {cik,name:String(sub.name||'').slice(0,160),forms,unread,source:'SEC EDGAR Form 4 filings',fetchedAt:new Date(now()).toISOString()};
+      });
     }
     if(action==='macro') {
       // FRED public CSV download (no key). Ten years of monthly data plus one year to compute year-over-year inflation.

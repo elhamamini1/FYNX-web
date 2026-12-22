@@ -1,0 +1,51 @@
+/* Small additions for the free desk pages. Colours, type and components come from research-desk.css. */
+.dk-tool button{min-height:44px}
+.dk-tool .research-table th.dk-rowhead{background:none;font-size:11px;letter-spacing:0;color:var(--fynx-text);border-top:1px solid var(--fynx-line);white-space:normal}
+.dk-tool .research-table th.dk-rowhead small{display:block;font-size:9px;font-weight:400;color:var(--fynx-muted);margin-top:3px}
+.dk-tool .strategy-inputs{align-items:end}
+.dk-map{border:1px solid var(--fynx-line);border-radius:5px;background:var(--desk-soft);padding:8px;margin:16px 0}
+.dk-map svg{display:block;width:100%;height:auto}
+.dk-map path.c{stroke:var(--fynx-bg);stroke-width:.5;cursor:pointer;fill:var(--fynx-line)}
+.dk-map path.c:hover,.dk-map path.c[data-on]{stroke:var(--fynx-text);stroke-width:1.4}
+.dk-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:10px;color:var(--fynx-muted);margin:10px 0}
+.dk-legend span{display:flex;align-items:center;gap:6px}
+.dk-legend i{width:14px;height:10px;border:1px solid var(--fynx-line);display:inline-block}
+.dk-news{list-style:none;margin:0;padding:0}
+.dk-news li{border-top:1px solid var(--fynx-line);padding:11px 0;font-size:12px;line-height:1.55}
+.dk-news small{display:block;color:var(--fynx-muted);font-size:10px;margin-top:3px}
+.dk-steps{list-style:none;margin:0;padding:0;counter-reset:step}
+.dk-steps>li{border-top:1px solid var(--fynx-line);padding:15px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:start}
+.dk-steps h4{margin:0 0 4px;font-size:14px;font-weight:550}
+.dk-steps p{margin:0 0 6px;font-size:12px;line-height:1.7;color:var(--fynx-muted)}
+.dk-steps details{grid-column:1/-1;font-size:12px;line-height:1.75}
+.dk-steps details p{color:var(--fynx-text)}
+.dk-steps summary{cursor:pointer;min-height:30px}
+.dk-progress{height:8px;border:1px solid var(--fynx-line);border-radius:4px;overflow:hidden;background:var(--desk-soft);margin:10px 0}
+.dk-progress i{display:block;height:100%;background:var(--desk-positive)}
+.dk-quiz fieldset{border:0;border-top:1px solid var(--fynx-line);padding:14px 0;margin:0}
+.dk-quiz legend{font-size:13px;font-weight:550;padding:0;float:left;width:100%;margin-bottom:8px}
+.dk-quiz fieldset label{clear:both}
+.dk-quiz label,.dk-choice label{flex-direction:row;align-items:center;gap:10px;min-height:44px;font-size:12px;color:var(--fynx-text)}
+.research-page .dk-quiz input[type=radio],.research-page .dk-choice input[type=radio]{width:18px;height:18px;min-height:18px;flex:none;accent-color:var(--fynx-accent)}
+.dk-choice{border:0;border-top:1px solid var(--fynx-line);margin:0;padding:14px 0}
+.dk-choice legend{font-size:13px;padding:0;float:left;width:100%;margin-bottom:4px}
+.dk-choice small{clear:both;display:block;font-size:11px;color:var(--fynx-muted);margin-bottom:4px}
+.dk-choice>div{display:flex;flex-wrap:wrap;gap:0 24px;clear:both}
+.dk-chart svg{display:block;width:100%;height:auto;overflow:visible}
+.dk-chart text{font-size:11px;fill:var(--fynx-muted)}
+.dk-session{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:1px;margin:12px 0 4px}
+.dk-session i{height:28px;background:var(--fynx-line)}
+.dk-session i.night{background:var(--desk-down-bg)}.dk-session i.regular{background:var(--desk-up-bg)}.dk-session i.extended{background:var(--fynx-panel-2)}.dk-session i.closed{background:none;border:1px dashed var(--fynx-line)}
+.dk-session i.now{outline:2px solid var(--fynx-text);outline-offset:1px}
+.dk-large .dk-tool{font-size:19px}
+.dk-large .dk-tool :is(p,li,label,button,summary,small,.metric-label,.metric-foot,.eyebrow){font-size:18px!important;line-height:1.75}
+.dk-large .dk-tool h2{font-size:32px}.dk-large .dk-tool :is(h3,h4,legend){font-size:22px}
+.dk-certificate{border:2px solid var(--fynx-text);padding:36px 24px;text-align:center;margin:20px 0;background:var(--fynx-panel)}
+.dk-certificate h3{font-size:26px}
+.dk-tip{border:0;border-bottom:1px dotted currentColor;background:none;color:inherit;font:inherit;letter-spacing:inherit;padding:0;margin:0;cursor:help;min-height:0;display:inline;text-align:inherit}
+.dk-tipbox{position:absolute;z-index:60;max-width:min(320px,calc(100vw - 24px));padding:12px 14px;border:1px solid var(--fynx-line,#ccc);border-radius:5px;background:var(--fynx-panel,#fff);color:var(--fynx-text,#111);font:13px/1.55 Inter,-apple-system,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.14)}
+.dk-tipbox strong{display:block;margin-bottom:3px}.dk-tipbox a{color:inherit}
+@media(max-width:700px){.dk-tool .research-table{min-width:0}.dk-tool .research-table :is(th,td){padding:11px 8px}.dk-tool .dk-wide .research-table{min-width:620px}.dk-steps>li{grid-template-columns:minmax(0,1fr)}.dk-tool .metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dk-tool .strategy-inputs{grid-template-columns:minmax(0,1fr)}}
+@media print{body.dk-print *{visibility:hidden!important}body.dk-print .dk-certificate,body.dk-print .dk-certificate *{visibility:visible!important}html body.dk-print .dk-certificate{position:fixed;inset:10mm;margin:0;color:#000;background:#fff}}
+html body[data-fynx-terminal] .dk-tool .research-table tbody th.dk-rowhead,html body[data-fynx-terminal] .dk-tool .research-table tbody th.dk-rowhead *{text-transform:none;letter-spacing:0}
+.dk-tool .metric-grid .metric{border:0;box-shadow:0 0 0 .5px var(--fynx-line)}

@@ -1086,6 +1086,14 @@
     "keywords": "yield curve move and bond exposure calculator name a curve move and see what it does to two holdings"
   },
   {
+    "url": "/learn/paths",
+    "title": "Learn Paths: Free Step-by-Step Finance Courses",
+    "description": "Follow six free courses on investing, retirement, the economy, day trading risk, options and financial statements, with quizzes and a printable certificate.",
+    "category": "Learning",
+    "topic": "",
+    "keywords": "free investing course beginners retirement options economy certificate"
+  },
+  {
     "url": "/markets/cot",
     "title": "CFTC Commitments of Traders Positioning Data",
     "description": "Explore weekly reported futures positions, net contracts and open-interest context with source dates and filtering.",
@@ -1172,6 +1180,46 @@
     "category": "Markets",
     "topic": "",
     "keywords": "chart pattern guide"
+  },
+  {
+    "url": "/earnings",
+    "title": "Earnings Calendar and Reported Results",
+    "description": "See which large US companies report soon, with each date marked estimated or confirmed, and open the SEC filing behind reported results.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "earnings calendar results EPS 8-K dates"
+  },
+  {
+    "url": "/insiders",
+    "title": "Insider Trades from SEC Form 4 Filings",
+    "description": "Look up recent share trades by a US company’s directors, officers and large owners, read straight from SEC Form 4 filings, in plain English.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "insider buying selling SEC Form 4 directors officers"
+  },
+  {
+    "url": "/world",
+    "title": "World Monitor: Growth, Inflation, Rates and Debt by Country",
+    "description": "Compare growth, inflation, central bank rates, unemployment and debt on a world map, with a plain explanation of why each one matters for markets.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "world map economy GDP inflation interest rates unemployment debt by country"
+  },
+  {
+    "url": "/markets/overnight",
+    "title": "Overnight Stock Trading Hours and Night Session Desk",
+    "description": "See which US stock session is open now, when the night session runs this week, and how far an overnight price has moved from the regular close.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "overnight trading 23/5 night session hours Nasdaq NYSE Arca"
+  },
+  {
+    "url": "/prop-index",
+    "title": "Prop Firm Rules and Closures, with Sources and Dates",
+    "description": "Compare prop firm challenge rules checked on each firm’s own page, see which firms closed or paused in 2026, and read what changed and when.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "prop firm rules comparison drawdown profit target closed paused firms"
   },
   {
     "url": "/news/sentiment",
@@ -1553,5 +1601,37 @@
     "category": "Tools",
     "topic": "",
     "keywords": "trading tools and research directory"
+  },
+  {
+    "url": "/screener",
+    "title": "Stock and ETF Screener for Every US Listing",
+    "description": "Filter every US-listed stock and ETF by sector, size, price move and annual SEC figures. Save screens and see the source and time of every number.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "stock screener ETF screener sector market cap dividend yield P/E"
+  },
+  {
+    "url": "/paper-trading",
+    "title": "Paper Trading Simulator with $100,000 in Practice Money",
+    "description": "Practice buying and selling US stocks, ETFs and crypto with a simulated $100,000. Use market, limit and stop orders at delayed prices, with no real money.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "paper trading simulator practice virtual stock crypto stop loss"
+  },
+  {
+    "url": "/tools/retirement",
+    "title": "Retirement Calculator: How Long Will My Money Last?",
+    "description": "Project retirement savings with inflation, Social Security or a pension and yearly spending, and see the age your money could run out.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "retirement calculator savings inflation social security withdrawal rate how long will money last"
+  },
+  {
+    "url": "/tools/cme-professional-checker",
+    "title": "CME Professional or Non-Professional Data Checker for 2027",
+    "description": "Answer seven questions to see whether CME’s stricter non-professional definition, in force from March 1, 2027, is likely to fit how you trade.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "CME non-professional professional market data fee March 2027 prop trader funded account"
   }
 ]

@@ -51,7 +51,9 @@
           "backend/research-data.cjs",
           "backend/research-core.cjs",
           "backend/earnings-core.cjs",
-          "backend/investor-kit-core.cjs"
+          "backend/investor-kit-core.cjs",
+          "backend/filings-core.cjs",
+          "backend/insiders-core.cjs"
         ]
       }
     }

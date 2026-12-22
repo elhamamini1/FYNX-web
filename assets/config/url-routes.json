@@ -894,5 +894,15 @@
   "/views.html": "/views",
   "/waitlist.html": "/waitlist",
   "/welcome.html": "/welcome",
-  "/workspace.html": "/workspace"
+  "/workspace.html": "/workspace",
+  "/screener.html": "/screener",
+  "/earnings.html": "/earnings",
+  "/insiders.html": "/insiders",
+  "/world.html": "/world",
+  "/markets/overnight.html": "/markets/overnight",
+  "/paper-trading.html": "/paper-trading",
+  "/learn/paths.html": "/learn/paths",
+  "/tools/retirement.html": "/tools/retirement",
+  "/prop-index.html": "/prop-index",
+  "/tools/cme-professional-checker.html": "/tools/cme-professional-checker"
 }

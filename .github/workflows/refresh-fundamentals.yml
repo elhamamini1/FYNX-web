@@ -1,0 +1,42 @@
+name: Refresh Screener fundamentals
+# Publishes fundamentals.json (annual SEC figures for the public Screener) to its own `fundamentals-data` branch, once a
+# day. The branch holds a single commit. It never writes to main or to any other data branch.
+on:
+  schedule:
+    - cron: '23 9 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publish-fundamentals-data
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Read SEC annual figures
+        run: node scripts/refresh-fundamentals.cjs "$RUNNER_TEMP/out"
+      - name: Publish snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Nothing new was read: keep the last good file that is already published.
+          [ -f "$RUNNER_TEMP/out/fundamentals.json" ] || { echo '::warning::SEC figures were not refreshed'; exit 0; }
+          publish="$RUNNER_TEMP/fundamentals-data"
+          git worktree add --detach "$publish" HEAD
+          cd "$publish"
+          git switch --quiet --orphan fundamentals-data-snapshot
+          git rm -rf --quiet . >/dev/null 2>&1 || true
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp "$RUNNER_TEMP/out/fundamentals.json" .
+          git config user.name 'FYNX fundamentals publisher'
+          git config user.email 'actions@users.noreply.github.com'
+          printf '{"git":{"deploymentEnabled":false}}\n' > vercel.json
+          git add -- *.json
+          git commit --quiet -m "Fundamentals snapshot $(date -u +%FT%RZ)"
+          git push --force origin HEAD:refs/heads/fundamentals-data

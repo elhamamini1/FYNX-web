@@ -99,3 +99,5 @@
   const go = () => { article(); hub(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
+// Plain-word definitions on published stories, loaded after the page has finished.
+if (document.querySelector('article.fx-article')) { const tips = document.createElement('script'); tips.src = '/assets/js/desk/glossary-tips.js?v=20261222-desk-1'; tips.async = true; document.head.append(tips); }

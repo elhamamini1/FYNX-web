@@ -1,0 +1,17 @@
+{
+  "programs": [
+    {"firm": "FTMO", "plan": "2-Step", "targets": "10%, then 5%", "daily": "5% of starting balance", "maximum": "10%, fixed", "days": "4 trading days per phase", "note": "News trading limits and weekend closing apply to standard funded accounts.", "checked": "2026-11-03", "source": "https://ftmo.com/en/trading-objectives/", "config": "ftmo-2-step"},
+    {"firm": "FundedNext", "plan": "Stellar 2-Step", "targets": "8%, then 5%", "daily": "5% of starting balance, resets at 0:00 server time", "maximum": "10%, fixed", "days": "5 trading days per phase", "note": "The firm states no time limit, and allows news trading and weekend holding.", "checked": "2026-12-21", "source": "https://fundednext.com/cfds/stellar-2-step"},
+    {"firm": "The5ers", "plan": "High Stakes", "targets": "10%, then 5%", "daily": "5%", "maximum": "10%", "days": "3 profitable days per step", "note": "The firm states an unlimited trading period and an 80% to 100% profit share.", "checked": "2026-12-21", "source": "https://the5ers.com/high-stakes/"}
+  ],
+  "closures": [
+    {"firm": "FundedSeat", "status": "Closed", "when": "September 28, 2026", "what": "Announced its closure, citing limits set by large trading platforms.", "source": "https://propfirmbriefing.com/prop-firm-closure-tracker/", "publisher": "Prop Firm Briefing"},
+    {"firm": "ATFunded (ATFX)", "status": "Paused", "when": "June 6, 2026", "what": "Broker ATFX paused its prop trading unit for a review.", "source": "https://setupbook.io/blog/prop-firm-closures-2026", "publisher": "SetupBook"},
+    {"firm": "OANDA Prop Trader", "status": "Closed", "when": "March 31, 2026", "what": "A notice set this date as the end of the program.", "source": "https://setupbook.io/blog/prop-firm-closures-2026", "publisher": "SetupBook"},
+    {"firm": "Seacrest (formerly MyFundedFX)", "status": "Closed", "when": "February 6, 2026", "what": "Closed its prop accounts. The broker itself continued.", "source": "https://setupbook.io/blog/prop-firm-closures-2026", "publisher": "SetupBook"},
+    {"firm": "FundingTicks", "status": "Closed", "when": "January 2026", "what": "Announced that it was winding down.", "source": "https://setupbook.io/blog/prop-firm-closures-2026", "publisher": "SetupBook"}
+  ],
+  "changelog": [
+    {"date": "2026-12-21", "text": "First version. Three programs checked on the firms’ own pages. Five closures or pauses recorded from published trackers."}
+  ]
+}
