@@ -59,6 +59,13 @@ function localContent(root,slug){
 const PROPERTY_VERSION='20261221-property-tools-2';
 const PROPERTY_HEAD='<link rel="stylesheet" href="/assets/css/property-tools.css?v='+PROPERTY_VERSION+'">\n'+
   '<script defer src="/assets/js/property-calc.js?v='+PROPERTY_VERSION+'"></script>\n<script defer src="/assets/js/property-tools.js?v='+PROPERTY_VERSION+'"></script>\n';
+// Earth & Science, Health and Lifestyle & Culture desks with reference panels (assets/js/desk-modules.js), placed under
+// the stories so they never move the page while loading.
+const DESK_MODULES=new Set(['earth','natural-disasters','oceans','climate','climate-solutions','environmental-research','sustainable-business',
+  'green-living','space','science','health','medical-research','public-health','healthcare-industry','nutrition','fitness','mental-health',
+  'arts','architecture','design','fashion','style','books','travel','basketball','american-football','baseball','hockey','teams-players']);
+const DESK_VERSION='20261221-desk-modules-1';
+const DESK_HEAD='<link rel="stylesheet" href="/assets/css/desk-modules.css?v='+DESK_VERSION+'">\n<script defer src="/assets/js/desk-modules.js?v='+DESK_VERSION+'"></script>\n';
 function build(root) {
   // Lightweight public resources retain their original links, controls and themes.
   // Use a single compact masthead for pages without the full newsroom shell.
@@ -122,10 +129,20 @@ function build(root) {
       line('<section class="newsroom-latest"'),'</div>',
       '<aside class="newsroom-rail"><section><div class="newsroom-section-rule"><h2>More in '+esc(group.title)+'</h2></div><nav class="world-rail">'+links(siblings)+'</nav></section>',
       '<section><div class="newsroom-section-rule"><h2>About this coverage</h2></div><p class="newsroom-rail-intro">Publisher headlines come from a global index. Check each source and publication date. Earlier reports may describe conditions that have changed.</p></section></aside></div>',
+      DESK_MODULES.has(slug)?'<div class="dm" data-desk-module="'+slug+'" aria-label="'+esc(label)+' reference data"></div>':'',
       '<script type="application/json" id="newsroom-config">'+JSON.stringify({id:slug,category:slug,title:label,section:true})+'</script>',
+      // Structured data: where the page sits (BreadcrumbList) and what it is (a collection of reporting on one subject).
+      '<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':[
+        {'@type':'BreadcrumbList',itemListElement:[
+          {'@type':'ListItem',position:1,name:'News',item:'https://fynxnews.com/news'},
+          {'@type':'ListItem',position:2,name:group.title,item:'https://fynxnews.com/news/'+(group.entries.find(row=>row.build)?.slug||slug)},
+          {'@type':'ListItem',position:3,name:label,item:'https://fynxnews.com/news/'+slug}]},
+        {'@type':'CollectionPage',name:extra?.title||label,description,url:'https://fynxnews.com/news/'+slug,inLanguage:'en',
+          isPartOf:{'@type':'WebSite',name:'FYNX',url:'https://fynxnews.com/'},
+          ...(slug.startsWith('local-')&&slug!=='local-news'?{about:{'@type':'City',name:label}}:{})}]}).replace(/</g,'\\u003c')+'</script>',
       '<script src="/assets/js/newsroom-page.js" defer></script>','</main>'
     ].join('\n');
-    write('news/'+slug,extra?.title||label,description,content,isSport?'sports':feature?'world-features':'',(extra?.head||'')+(feature==='property'?PROPERTY_HEAD:''));
+    write('news/'+slug,extra?.title||label,description,content,isSport?'sports':feature?'world-features':'',(extra?.head||'')+(feature==='property'?PROPERTY_HEAD:'')+(DESK_MODULES.has(slug)?DESK_HEAD:''));
   }
   for(const [file,title,description] of services){
     write(file,title,description,'<main class="newsroom-main" id="newsroom-main"><header class="newsroom-heading"><div><p class="newsroom-kicker">FYNX / Finance World</p><h1>'+title+'</h1><p class="newsroom-deck">'+description+'</p></div></header><div data-world-feature="'+file.split('/').pop()+'"></div><noscript>Enable JavaScript to use this interactive page.</noscript></main>',file==='weather'?'world-weather':'world-features');

@@ -1,0 +1,33 @@
+/* FYNX desk modules (Earth & Science, Health, Lifestyle & Culture): reference panels below the stories. */
+.dm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 32px;margin:28px 0 8px;scroll-margin-top:90px}
+.dm-panel{padding:14px 0 18px;border-top:2px solid currentColor;min-width:0}
+.dm-h{margin:0 0 6px;font-size:20px;line-height:1.2;letter-spacing:-.01em}
+.dm-sub{margin:14px 0 4px;font-size:13px;letter-spacing:.03em;text-transform:uppercase}
+.dm-note{margin:0 0 8px;font-size:13px;line-height:1.5;opacity:.8;max-width:70ch}
+.dm-list{list-style:none;margin:0;padding:0}
+.dm-list li{padding:8px 0;border-bottom:1px solid var(--newsroom-line,rgba(127,127,127,.28));font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.dm-list a,.dm-card a{color:inherit;font-weight:600}
+.dm-num{font-variant-numeric:tabular-nums;margin-right:2px}
+.dm-tag{display:inline-block;padding:1px 6px;border:1px solid currentColor;font-size:11px;letter-spacing:.02em;margin-right:2px}
+.dm-meta{font-size:12px;opacity:.75}
+.dm-figcaption .dm-meta,.dm-card .dm-meta{display:block;margin-top:2px}
+.dm-src{margin:10px 0 0;font-size:12px;opacity:.8}
+.dm-src a{color:inherit}
+.dm-spark{display:block;width:100%;max-width:420px;height:70px;margin:6px 0 0}
+.dm-spark path{fill:none;stroke:currentColor;stroke-width:1.6;vector-effect:non-scaling-stroke}
+.dm-axis{margin:2px 0 0;font-size:11px;opacity:.7;max-width:420px;display:flex;justify-content:space-between}
+.dm-scales{display:flex;gap:10px;margin:8px 0}
+.dm-scale{flex:1;border:1px solid var(--newsroom-line,rgba(127,127,127,.35));padding:8px 10px}
+.dm-scale b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.dm-scale span{font-size:12px;opacity:.8;text-transform:capitalize}
+.dm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;margin:8px 0}
+.dm-card{margin:0;min-width:0}
+.dm-card img{display:block;width:100%;height:auto;aspect-ratio:auto;background:var(--newsroom-line,rgba(127,127,127,.15));object-fit:cover}
+.dm-books .dm-card img{aspect-ratio:2/3}
+.dm-card figcaption{margin-top:6px;font-size:13px;line-height:1.35}
+.dm-level-4{font-weight:800}
+.dm-filter input{width:100%;max-width:320px;min-height:40px;margin:4px 0 8px;padding:8px 10px;border:1px solid currentColor;background:transparent;color:inherit;font:500 14px/1.2 Inter,Arial,sans-serif}
+.dm-teams{list-style:none;margin:0;padding:0;max-height:520px;overflow:auto;columns:2 260px;column-gap:24px}
+.dm-teams li{break-inside:avoid;padding:8px 0;border-bottom:1px solid var(--newsroom-line,rgba(127,127,127,.28));font-size:14px}
+.dm-teams li a,.dm-teams li strong{font-weight:700;color:inherit}
+.dm-teams .dm-meta{display:block}
