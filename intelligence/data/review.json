@@ -1,6 +1,39 @@
 {
- "generatedAt": "2026-12-21T23:04:52.459Z",
+ "generatedAt": "2026-12-22T06:49:05.904Z",
  "items": [
+  {
+   "reason": "sensitive subject",
+   "title": "A Crypto Billionaire’s Sudden Death Has Left His Fortune and Company in Limbo",
+   "sources": [
+    "WSJ",
+    "New York Post"
+   ],
+   "at": "2026-12-22T06:49:05.904Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "title": "Rubio halts White House push for UAE firm's Venezuela gold mine stake amid $1.2 billion lawsuit",
+   "sources": [
+    "PrimeXBT"
+   ],
+   "at": "2026-12-22T06:49:05.904Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "title": "US Justice Department Shuts Down 48 Websites Tied to Alleged Crypto Ponzi Scheme, Stepping Up International Fraud Crackdown",
+   "sources": [
+    "bloomingbit"
+   ],
+   "at": "2026-12-22T06:49:05.904Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "title": "US House votes to tighten AI chip exports to China amid Nvidia scandal",
+   "sources": [
+    "Al Jazeera"
+   ],
+   "at": "2026-12-22T06:49:05.904Z"
+  },
   {
    "reason": "sensitive subject",
    "title": "US Justice Department Shuts Down 48 Websites Tied to Alleged Crypto Ponzi Scheme, Stepping Up International Fraud Crackdown",
