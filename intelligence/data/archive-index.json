@@ -5829,7 +5829,7 @@
       "publishedAt": "2026-12-01T06:58:49.990Z",
       "updatedAt": "2026-12-01T06:58:49.990Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "anthropics-claude-discovers-major-cryptography-breakthrough-but-9bb514",
@@ -5839,7 +5839,7 @@
       "publishedAt": "2026-12-01T06:58:49.990Z",
       "updatedAt": "2026-12-01T06:58:49.990Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "asian-shares-trade-mixed-after-technology-stocks-led-gains-on-wall-5ae0d8",
@@ -5849,7 +5849,7 @@
       "publishedAt": "2026-12-01T06:58:49.990Z",
       "updatedAt": "2026-12-01T06:58:49.990Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "bitcoin-on-course-to-close-worst-month-since-june-58e2d4",
@@ -5869,7 +5869,7 @@
       "publishedAt": "2026-12-01T06:58:49.990Z",
       "updatedAt": "2026-12-01T06:58:49.990Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "british-pound-weakens-against-us-dollar-amid-hawkish-fed-bets-ai-de4eb6",
@@ -5889,7 +5889,7 @@
       "publishedAt": "2026-12-01T06:58:49.990Z",
       "updatedAt": "2026-12-01T06:58:49.990Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "china-hong-kong-stocks-lose-steam-as-investors-seek-more-18b89b",
@@ -5899,7 +5899,7 @@
       "publishedAt": "2026-12-01T06:58:49.990Z",
       "updatedAt": "2026-12-01T06:58:49.990Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "china-tightens-cross-border-gambling-rules-targets-crypto-payments-in-c7ea33",
@@ -5909,7 +5909,7 @@
       "publishedAt": "2026-12-01T06:58:49.990Z",
       "updatedAt": "2026-12-01T06:58:49.990Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "crypto-powers-daily-payments-across-latin-america-frequently-without-246b58",
@@ -5939,7 +5939,7 @@
       "publishedAt": "2026-12-01T06:58:49.990Z",
       "updatedAt": "2026-12-01T06:58:49.990Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "forex-today-eurozone-inflation-comes-ahead-of-us-ism-and-jolts-5177a3",
@@ -5949,7 +5949,7 @@
       "publishedAt": "2026-12-01T06:58:49.990Z",
       "updatedAt": "2026-12-01T06:58:49.990Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "india-stocks-roar-back-as-foreign-cash-earnings-revive-6a0716",
@@ -5959,7 +5959,7 @@
       "publishedAt": "2026-12-01T06:58:49.990Z",
       "updatedAt": "2026-12-01T06:58:49.990Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "japan-expects-little-change-in-middle-east-crude-share-for-087f1c",
@@ -5969,7 +5969,7 @@
       "publishedAt": "2026-12-01T06:58:49.990Z",
       "updatedAt": "2026-12-01T06:58:49.990Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "japanese-energy-firm-shizuoka-gas-expands-operations-to-india-to-0871b7",
@@ -5979,7 +5979,7 @@
       "publishedAt": "2026-12-01T06:58:49.990Z",
       "updatedAt": "2026-12-01T06:58:49.990Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "late-2027-fitch-expects-uk-easing-to-resume-after-another-boe-rate-467557",
@@ -6029,7 +6029,7 @@
       "publishedAt": "2026-12-01T06:58:49.990Z",
       "updatedAt": "2026-12-02T05:53:06.967Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "quantum-resistant-signatures-for-bitcoin-wallets-proposed-by-e9a297",
@@ -6069,7 +6069,7 @@
       "publishedAt": "2026-12-01T06:58:49.990Z",
       "updatedAt": "2026-12-01T06:58:49.990Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "uaes-oil-storage-capacity-in-japan-to-increase-by-16m-barrels-japan-to-5f20cd",
@@ -6079,7 +6079,7 @@
       "publishedAt": "2026-12-01T06:58:49.990Z",
       "updatedAt": "2026-12-01T06:58:49.990Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "uk-publics-inflation-expectations-rise-in-november-citiyougov-survey-4a065f",
@@ -6089,7 +6089,7 @@
       "publishedAt": "2026-12-01T06:58:49.990Z",
       "updatedAt": "2026-12-14T05:53:21.493Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "us-crude-oil-posts-biggest-monthly-loss-since-march-cef52c",
@@ -6099,7 +6099,7 @@
       "publishedAt": "2026-12-01T06:58:49.990Z",
       "updatedAt": "2026-12-01T06:58:49.990Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "us-jobs-strategy-exits-msci-nasdaq-extends-hours-crypto-week-3a095e",
@@ -6119,7 +6119,7 @@
       "publishedAt": "2026-12-01T06:58:49.990Z",
       "updatedAt": "2026-12-02T05:53:06.967Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "3-artificial-intelligence-stocks-id-buy-before-nvidia-even-after-jensen-a9e7dc",

@@ -1,6 +1,33 @@
 {
- "generatedAt": "2026-12-22T06:49:05.904Z",
+ "generatedAt": "2026-12-22T15:56:23.788Z",
  "items": [
+  {
+   "reason": "sensitive subject",
+   "title": "US Congress passes stricter AI chip export controls: Nvidia sales to China face tighter scrutiny",
+   "sources": [
+    "Zee Business",
+    "Yen News",
+    "varindia"
+   ],
+   "at": "2026-12-22T15:56:23.788Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "title": "House passes AI export control bills, sending them to Trump amid Nvidia scandal fallout",
+   "sources": [
+    "CNBC",
+    "TVC News"
+   ],
+   "at": "2026-12-22T15:56:23.788Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "title": "Rubio halts White House push for UAE firm's Venezuela gold mine stake amid $1.2 billion lawsuit",
+   "sources": [
+    "PrimeXBT"
+   ],
+   "at": "2026-12-22T15:56:23.788Z"
+  },
   {
    "reason": "sensitive subject",
    "title": "A Crypto Billionaire’s Sudden Death Has Left His Fortune and Company in Limbo",
@@ -406,38 +433,6 @@
     "Cryptonews.net"
    ],
    "at": "2026-12-19T18:31:59.458Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "India’s Bilaspur Police Arrest 2 in Goa Over Suspected ₹100 Crore YOEX Crypto Fraud",
-   "sources": [
-    "The Crypto Times"
-   ],
-   "at": "2026-12-19T14:16:34.708Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "Saylor's Bitcoin Bet: From Predicting BTC's Death to Spending $64 Billion",
-   "sources": [
-    "Cryptonews.net"
-   ],
-   "at": "2026-12-19T14:16:34.708Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "India’s Bilaspur Police Arrest 2 in Goa Over Suspected ₹100 Crore YOEX Crypto Fraud",
-   "sources": [
-    "The Crypto Times"
-   ],
-   "at": "2026-12-19T08:00:26.109Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "Saylor's Bitcoin Bet: From Predicting BTC's Death to Spending $64 Billion",
-   "sources": [
-    "Cryptonews.net"
-   ],
-   "at": "2026-12-19T08:00:26.109Z"
   }
  ]
 }
