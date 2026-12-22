@@ -317,8 +317,9 @@ window.FynxMarketsDesk = function (uid) {
   home.dataset.panel='mkts';
   bar.append(home);
   const desks=[
-    ['DASHBOARD','Arrange your markets, performance and risk panels in one workspace.'],
+    ['STUDIO','Watch FYNX TV beside your charts, market breadth, watchlists and notes.'],
     ['MONITOR','Track more symbols side by side and watch for changes across markets.'],
+    ['DASHBOARD','Arrange your markets, performance and risk panels in one workspace.'],
     ['WORLD','Follow global markets by region and compare sessions.'],
     ['QUANT','Explore correlations and spot groups of assets moving together in a sell-off.','panic'],
     ['STRATEGY','Test entry and exit rules on historical prices and inspect each trade.','btest'],
