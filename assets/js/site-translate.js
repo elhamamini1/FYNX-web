@@ -28,7 +28,7 @@
   }
   const requested = byCode(current.searchParams.get('lang'));
   const saved = byCode(store.get());
-  const entry = originalPath==='/' || originalPath==='/index.html';
+  const entry = originalPath==='/' || originalPath==='/';
   // An explicit locale never writes account preferences. English stays independently addressable.
   let lang = pageLang || requested?.code || (!entry && saved?.code) || 'en';
   const suggested = entry && !pageLang && !requested ? saved || (navigator.languages || [navigator.language]).map(tag => {
@@ -97,6 +97,13 @@ html[dir=rtl] :is(.fx-table-wrap,canvas,[data-price],[data-symbol],.fx-chips b,.
 html[dir=rtl] .fx-btn{white-space:normal}html[dir=rtl] .fx-article{overflow-wrap:anywhere}
 html:is([lang^="ar"],[lang^="fa"]) body *{letter-spacing:normal!important}`;
   function addStyle() { if (document.getElementById('fynx-lang-css')) return; const st = document.createElement('style'); st.id = 'fynx-lang-css'; st.textContent = CSS; (document.head || document.documentElement).appendChild(st); }
+
+  const FALLBACK_PAGES = /^\/(?:$|home$|video$|audio$|about$|news(?:\/|$)|intelligence\/|calendar$|market-memory$|learn(?:\/|$)|tools\/|markets(?:\/|$))/;
+  // Every way a reader can open or copy a link: pointer, keyboard, middle click and the context menu.
+  function onLinkUse(target, handler) {
+    for (const type of ['pointerdown','click','auxclick','contextmenu']) target.addEventListener(type, handler, true);
+    target.addEventListener('keydown', event => { if (event.key==='Enter') handler(event); }, true);
+  }
 
   let status = pageLang ? 'ready' : lang==='en' ? 'idle' : 'partial';
   const listeners = new Set();
@@ -195,6 +202,19 @@ html:is([lang^="ar"],[lang^="fa"]) body *{letter-spacing:normal!important}`;
     try {embedded=JSON.parse(document.getElementById('fynx-ui-strings')?.textContent || '{}');} catch {}
     const data=await pack(), dict=Object.assign(labels,embedded,data?.labels);
     const l=byCode(lang), routes=new Set(data?.routes||[]), stories=new Map((data?.stories||[]).map(s=>[s.original,s]));
+    // A shared edition can differ from the saved account preference. Carry the
+    // current reading language to an English fallback until the reader changes it.
+    // Add it only when a reader uses the link: a crawler that renders this page must
+    // find the canonical address, not one ?lang= copy of it per language.
+    const carryLanguage = event => {
+      const el=event.target.closest?.('a[href]');
+      if (!el || el.closest('.fynx-lang,.fynx-lang-fallback,[data-original-language]') || el.getAttribute('href').startsWith('#')) return;
+      const u=new URL(el.href,location.href), path=u.pathname.replace(/\.html$/,'').replace(/\/index$/,'/');
+      if (u.origin!==location.origin || routes.has(path) || u.searchParams.has('lang') || !FALLBACK_PAGES.test(path)) return;
+      u.searchParams.set('lang',lang);
+      el.setAttribute('href',u.pathname+u.search+u.hash);
+    };
+    onLinkUse(document,carryLanguage);
     const localizeLink = el => {
       if (el.tagName!=='A' || !el.getAttribute('href') || el.closest('noscript,.fynx-lang,[data-original-language]')) return;
       const u=new URL(el.href,location.href);
@@ -202,12 +222,6 @@ html:is([lang^="ar"],[lang^="fa"]) body *{letter-spacing:normal!important}`;
       const path=u.pathname.replace(/\.html$/,'').replace(/\/index$/,'/');
       if (!routes.has(path) && (path==='/news/article' || /^\/intelligence\/[^/]+-[a-f0-9]{6}\/$/.test(path)) && el.textContent.trim() && !el.closest('.fx-actions')) {
         el.dataset.sourceLanguageLabel=dict['Original version']||'Original version';
-      }
-      // A shared edition can differ from the saved account preference. Carry the
-      // current reading language to an English fallback until the reader changes it.
-      if (!routes.has(path) && !u.searchParams.has('lang') && /^\/(?:$|home$|video$|audio$|about$|news(?:\/|$)|intelligence\/|calendar$|market-memory$|learn(?:\/|$)|tools\/|markets(?:\/|$))/.test(path)) {
-        u.searchParams.set('lang',lang);
-        el.setAttribute('href',u.pathname+u.search+u.hash);
       }
       if(routes.has(path)){
         el.setAttribute('href','/'+l.path+path+u.search+u.hash);
@@ -263,8 +277,9 @@ html:is([lang^="ar"],[lang^="fa"]) body *{letter-spacing:normal!important}`;
       const box=document.createElement('aside');box.className='fynx-lang-fallback';box.lang='en';box.dataset.originalLanguage='en';
       const labels=(await pack())?.labels||{};box.lang=byCode(lang).hreflang;box.dir=byCode(lang).dir;
       box.append((labels['Full translation unavailable.']||'Full translation unavailable.')+' ');
-      const a=document.createElement('a');const u=new URL(equivalent(originalPath));u.searchParams.set('lang','en');
-      a.href=u.href;a.textContent=labels['Read the English original']||'Read the English original';box.append(a);
+      const a=document.createElement('a');const u=new URL(equivalent(originalPath));
+      // The clean address stays in the markup. ?lang=en, which overrides a saved preference, is added on use.
+      a.href=u.href;onLinkUse(a,()=>{const next=new URL(u);next.searchParams.set('lang','en');a.href=next.href;});a.textContent=labels['Read the English original']||'Read the English original';box.append(a);
       // Offer the existing external translation service only for public canonical documents.
       // This link transmits a public path after a click. It carries no query, account or form values.
       if (/^\/(?:learn\/|news\/(?:finance|economics|markets|energy|world|technology)$|intelligence\/(?:[a-z0-9-]+\/)?$|about$|video$|audio$)/.test(originalPath)) {

@@ -10,3 +10,22 @@
 
 /* Touch screens: one-line FAQ questions were 26px tall; padding brings them to 44px. */
 @media(pointer:coarse){.product-seo-content summary{padding-block:9px}}
+
+/* Worked examples beside a tool. Tables scroll inside their own region on narrow screens. */
+.worked-table-wrap{overflow-x:auto;max-width:760px;margin:0 0 20px}.worked-table-wrap:focus-visible{outline:2px solid var(--fynx-accent,currentColor);outline-offset:3px}
+.worked-table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;color:var(--fynx-text,var(--text))}
+.worked-table th,.worked-table td{padding:11px 10px 11px 0;text-align:right;border-bottom:1px solid var(--fynx-line,var(--line));white-space:nowrap}
+.worked-table thead th{font-size:12px;font-weight:600;color:var(--fynx-muted,var(--muted));white-space:normal;vertical-align:bottom}
+.worked-table th:first-child{text-align:left}.worked-table th:last-child,.worked-table td:last-child{padding-right:0}
+html body .worked-load{min-height:44px;width:auto;max-width:100%;padding:10px 18px;border:1px solid var(--fynx-text,currentColor);border-radius:5px;background:none;color:var(--fynx-text,inherit);font:600 14px/1.4 Inter,system-ui,sans-serif;cursor:pointer}
+html body .worked-load:focus-visible{outline:2px solid var(--fynx-accent,currentColor);outline-offset:3px}
+.worked-example .worked-note{font-size:13px;margin:16px 0 0;max-width:80ch}
+.journal-sample{scroll-margin-top:24px}.tool-profile .journal-sample{margin:0 0 40px;padding-top:32px}
+.journal-sample-card{max-width:900px;box-sizing:border-box;padding:24px;border:1px solid var(--fynx-line);border-radius:6px;background:var(--fynx-panel-2)}
+.journal-sample-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0 0 18px}
+.journal-sample-fields :is(label,.sample-label){display:block;font-size:13px;margin:0 0 6px;color:var(--fynx-muted)}
+html body .journal-sample-fields input{box-sizing:border-box;width:100%;min-height:44px;padding:9px 11px;border:1px solid var(--fynx-line);border-radius:5px;background:var(--fynx-bg);color:var(--fynx-text);font:500 16px/1.3 Inter,system-ui,sans-serif}
+.journal-sample-fields .wide{grid-column:1/-1}.tool-profile .journal-sample-fields output,.journal-sample-fields .fixed{display:block;font-size:15px;line-height:1.6;color:var(--fynx-text)}
+.tool-explainer .journal-sample-result{min-height:3.7em;margin:0 0 6px;color:var(--fynx-text)!important;font-weight:500}
+.tool-explainer.journal-sample h3{margin:32px 0 10px}
+@media(max-width:600px){.journal-sample-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.journal-sample-card{padding:18px}.worked-table{font-size:13px}.worked-table th,.worked-table td{padding-right:8px}}

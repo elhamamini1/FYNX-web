@@ -25,6 +25,8 @@ jobs:
           node scripts/test-adsense-verification.cjs
           node scripts/build-i18n-pages.cjs
           node scripts/test-i18n-release.cjs dist
+      - name: Crawl the package through the public domain Workers
+        run: npm run test:edge-publication
       - name: Exercise the protected package with disposable test keys
         run: node scripts/test-web-membership-browser.cjs
       - run: node scripts/audit-publication.cjs dist

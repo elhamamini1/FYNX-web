@@ -106,16 +106,22 @@ module.exports = {
     related: ['compound', 'portfolio-stress-test', 'journal-analytics']
   },
   journal: {
-    title: 'Free Trading Journal: Record Trades & Review Realized Results',
-    intro: 'Keep your plan, actual realized result and review notes together. A free FYNX account lets you save trades and return to your history across signed-in sessions.',
+    title: 'Free Trading Journal: Try a Sample Entry First',
+    intro: 'Record what you planned, what happened and what you learned. Try the sample entry below without an account. A free FYNX account saves your trades and syncs them across your devices.',
     sections: [
       ['Record a trade with enough context', 'The Journal entry includes symbol, date, entry, stop, target, realized P/L, session and notes. Enter the actual closed-trade result in your account currency. The distance between entry and stop describes planned price risk; it cannot replace a realized result that includes what actually happened during execution. Use notes to record the original thesis and any deviation from the plan.'],
       ['Review the history you have recorded', 'The Journal dashboard includes trade count, win rate, realized P/L, session summaries, streaks, a calendar and trade-by-trade review. Date-range controls let you examine the recorded period. The cumulative curve reflects entered results rather than a live broker account. A free account is required to save and synchronize entries; optional Pro products add separate advanced analysis and CSV export.']
     ],
     inputs: [['Trade context', 'Symbol, date and trading session'], ['Plan', 'Entry, stop and target prices'], ['Outcome', 'Actual realized P/L and review notes']],
-    example: 'Suppose a planned long entry is 100 with a stop at 98 and target at 104. The planned price ratio is 2:1. If the actual closed trade returned $75 after your chosen accounting treatment, record $75 as realized P/L rather than substituting the hypothetical target profit.',
+    // One entry and one short review, using the same fields and formulas as the Journal page.
+    // scripts/test-search-examples.cjs runs these numbers through journal.html.
+    sample: {
+      symbol: 'EURUSD', date: '2026-01-12', session: 'London', entry: '1.0800', stop: '1.0780', target: '1.0840', planned: '50', result: '75', fees: '2.50',
+      notes: 'Bought the retest of 1.0800. Closed by hand at 1.0831, nine pips before the target. Next time, let the stop or the target end the trade.',
+      trades: [['2026-01-12', 'EURUSD', 'London', 75], ['2026-01-13', 'GBPUSD', 'London', -50], ['2026-01-14', 'USDJPY', 'New York', -50], ['2026-01-15', 'EURUSD', 'London', 100], ['2026-01-16', 'XAUUSD', 'New York', -30]]
+    },
     outputs: [['Trade record', 'Plan, actual result and notes'], ['Review', 'History, calendar and session summaries'], ['Account access', 'Free account for saving and sync']],
-    limitations: 'The Journal relies on what you enter. It does not execute trades or automatically reconcile broker statements. Read the worked example without signing in. Sign in to open your own journal and see performance based only on your saved, realized trade results.',
+    limitations: 'The Journal relies on what you enter. It does not execute trades or automatically reconcile broker statements. Try the worked example without signing in. Sign in to open your own journal and see performance based only on your saved, realized trade results.',
     related: ['journal-analytics', 'journal-export', 'trading-process-review']
   }
 };
