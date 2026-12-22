@@ -1,6 +1,15 @@
 {
- "generatedAt": "2026-12-22T15:56:23.788Z",
+ "generatedAt": "2026-12-22T21:31:59.142Z",
  "items": [
+  {
+   "reason": "sensitive subject",
+   "title": "US Congress Passes Sweeping AI chip Export Restrictions Amid Nvidia Scandal",
+   "sources": [
+    "TVC News",
+    "Yen News"
+   ],
+   "at": "2026-12-22T21:31:59.142Z"
+  },
   {
    "reason": "sensitive subject",
    "title": "US Congress passes stricter AI chip export controls: Nvidia sales to China face tighter scrutiny",
@@ -409,30 +418,6 @@
     "The Crypto Times"
    ],
    "at": "2026-12-19T23:08:36.669Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "Exclusive | Ex-crypto CEO accused of stealing $5M fires back, claims successor funneled $3M through his own firm",
-   "sources": [
-    "New York Post"
-   ],
-   "at": "2026-12-19T18:31:59.458Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "India’s Bilaspur Police Arrest 2 in Goa Over Suspected ₹100 Crore YOEX Crypto Fraud",
-   "sources": [
-    "The Crypto Times"
-   ],
-   "at": "2026-12-19T18:31:59.458Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "Saylor's Bitcoin Bet: From Predicting BTC's Death to Spending $64 Billion",
-   "sources": [
-    "Cryptonews.net"
-   ],
-   "at": "2026-12-19T18:31:59.458Z"
   }
  ]
 }
