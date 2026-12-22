@@ -17,8 +17,10 @@ const guides={
 const services=[
   ['weather','Weather','Explore a city on the globe, compare forecasts and check local conditions.'],
   ['news/newsletters','Newsletters','Create a personal briefing from the sections you follow and read it here each morning.'],
-  ['news/puzzles','Puzzles & Games','Test your knowledge of finance and markets with a daily word puzzle.']
+  ['news/puzzles','Puzzles & Games','A daily finance challenge, word clues, trivia, market math and sudoku, with scores and streaks saved in your browser.']
 ];
+const PUZZLES_VERSION='20261221-puzzles-1';
+const PUZZLES_HEAD='<link rel="stylesheet" href="/assets/css/puzzles.css?v='+PUZZLES_VERSION+'">\n<script defer src="/assets/js/puzzles.js?v='+PUZZLES_VERSION+'"></script>\n';
 // Destinations with their own pre-rendered knowledge content (content/sections/<slug>.html), rendered into the
 // page at build time so it is crawlable without JavaScript, plus the scripts and styles that power it.
 const SECTION_CONTENT={
@@ -149,7 +151,7 @@ function build(root) {
     write('news/'+slug,extra?.title||label,description,content,isSport?'sports':feature?'world-features':'',(extra?.head||'')+(feature==='property'?PROPERTY_HEAD:'')+(DESK_MODULES.has(slug)?DESK_HEAD:''));
   }
   for(const [file,title,description] of services){
-    write(file,title,description,'<main class="newsroom-main" id="newsroom-main"><header class="newsroom-heading"><div><p class="newsroom-kicker">FYNX / Finance World</p><h1>'+title+'</h1><p class="newsroom-deck">'+description+'</p></div></header><div data-world-feature="'+file.split('/').pop()+'"></div><noscript>Enable JavaScript to use this interactive page.</noscript></main>',file==='weather'?'world-weather':'world-features');
+    write(file,title,description,'<main class="newsroom-main" id="newsroom-main"><header class="newsroom-heading"><div><p class="newsroom-kicker">FYNX / Finance World</p><h1>'+title+'</h1><p class="newsroom-deck">'+description+'</p></div></header><div data-world-feature="'+file.split('/').pop()+'"></div><noscript>Enable JavaScript to use this interactive page.</noscript></main>',file==='weather'?'world-weather':'world-features',file==='news/puzzles'?PUZZLES_HEAD:'');
   }
 }
 module.exports={build};

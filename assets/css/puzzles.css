@@ -1,0 +1,39 @@
+/* FYNX Puzzles & Games */
+[data-world-feature="puzzles"]:empty{min-height:640px}
+.pz{max-width:860px}
+.pz-stats{margin:0 0 14px;padding:10px 0;border-top:1px solid var(--newsroom-line,rgba(127,127,127,.28));border-bottom:1px solid var(--newsroom-line,rgba(127,127,127,.28));font-size:13px;opacity:.85;min-height:1.5em}
+.pz-tabs,.pz-levels,.pz-actions,.pz-options{display:flex;flex-wrap:wrap;gap:8px}
+.pz-tabs{margin-bottom:18px}
+.pz :is(button,input){font:inherit;border-radius:0}
+.pz button{min-height:40px;padding:8px 14px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+.pz button[aria-pressed=true]{background:var(--terminal-text,#111);color:var(--terminal-bg,#fff)}
+.pz button:disabled{cursor:default}
+.pz-stage{min-height:420px}
+.pz-stage h2{margin:0 0 8px;font-size:clamp(22px,3vw,30px);letter-spacing:-.01em}
+.pz-stage h3{margin:18px 0 12px;font-family:Georgia,"Times New Roman",serif;font-size:clamp(20px,2.6vw,26px);line-height:1.25;max-width:40ch}
+.pz-levels{margin:6px 0 10px}
+.pz-levels button{min-height:34px;padding:5px 12px;font-size:13px}
+.pz-lead{font-size:16px;line-height:1.5;margin:6px 0 10px;max-width:62ch}
+.pz-note{font-size:13px;opacity:.78;margin:4px 0 10px;max-width:62ch}
+.pz-progress{font-size:13px;letter-spacing:.02em;font-variant-numeric:tabular-nums;margin:10px 0 0;opacity:.85}
+.pz-options{flex-direction:column;align-items:stretch;max-width:560px}
+.pz-options button{text-align:left;font-size:15px;line-height:1.35}
+[data-world-feature] .pz-options button.is-right{background:var(--terminal-text,#111);color:var(--terminal-bg,#fff);opacity:1;border-color:var(--terminal-text,#111)}
+[data-world-feature] .pz-options button.is-wrong{text-decoration:line-through;opacity:.7}
+[data-world-feature] .pz-options button:disabled:not(.is-right):hover{background:transparent;color:inherit}
+.pz-form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px}
+.pz-form label{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.pz-form input{min-height:42px;padding:8px 10px;border:1px solid currentColor;background:transparent;color:inherit;font-size:17px;letter-spacing:.06em;width:min(320px,80vw)}
+.pz-result{min-height:1.5em;margin:12px 0 0;font-size:15px;line-height:1.5;max-width:62ch}
+.pz-next{margin-top:12px}
+.pz-sudoku{display:grid;gap:0;width:min(100%,468px);border:2px solid currentColor;margin:12px 0}
+.pz-row{display:grid;grid-template-columns:repeat(9,1fr)}
+[data-world-feature] .pz input.pz-cell{aspect-ratio:1;width:100%;min-width:0;min-height:0;height:auto;padding:0;font-weight:400;line-height:1;text-align:center;font-size:clamp(17px,4.4vw,24px);font-variant-numeric:tabular-nums;border:1px solid var(--newsroom-line,rgba(127,127,127,.35));background:transparent;color:inherit;caret-color:currentColor}
+[data-world-feature] .pz .pz-row input.pz-cell:nth-child(3n){border-right:2px solid currentColor}
+[data-world-feature] .pz .pz-row input.pz-cell:nth-child(9){border-right:1px solid var(--newsroom-line,rgba(127,127,127,.35))}
+[data-world-feature] .pz .pz-row:nth-child(3n):not(:last-child) input.pz-cell{border-bottom:2px solid currentColor}
+[data-world-feature] .pz input.pz-cell.is-given{font-weight:700}
+[data-world-feature] .pz input.pz-cell:not(.is-given){font-weight:400;opacity:.92}
+[data-world-feature] .pz input.pz-cell:focus{outline:2px solid currentColor;outline-offset:-3px}
+[data-world-feature] .pz input.pz-cell.is-bad{text-decoration:underline wavy;text-decoration-thickness:1px;background:rgba(127,127,127,.18)}
+@media (max-width:640px){.pz-tabs button{flex:1 1 calc(50% - 8px)}}
