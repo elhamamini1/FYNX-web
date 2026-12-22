@@ -21,47 +21,49 @@ async function page(url, {localized = false, body = '', saved} = {}) {
   if (window.document.readyState === 'loading') await new Promise(resolve => window.document.addEventListener('DOMContentLoaded', resolve));
   for (let i = 0; i < 10; i++) await new Promise(resolve => setTimeout(resolve, 0));
   const fire = (node, type, init = {}) => node.dispatchEvent(new window[type.startsWith('key') ? 'KeyboardEvent' : 'MouseEvent'](type, {bubbles:true, cancelable:true, ...init}));
-  return {dom, window, doc:window.document, fire};
+  // Let the page's mutation observers finish before the window goes away.
+  const close = async () => { await new Promise(resolve => setTimeout(resolve, 0)); window.close(); };
+  return {window, doc:window.document, fire, close};
 }
 const body = '<a id="fallback" href="/tools/position-size?utm_source=a#guide"><span>Size</span></a><a id="translated" href="/calendar">Calendar</a><a id="private" href="/journal">Journal</a><a id="outside" href="https://example.com/tools/x">Out</a>';
 
 test('a rendered translation exposes canonical addresses to crawlers', async () => {
-  const {dom, doc} = await page('/es/tools/pip', {localized:true, body});
+  const {close, doc} = await page('/es/tools/pip', {localized:true, body});
   assert.equal(doc.getElementById('fallback').getAttribute('href'), '/tools/position-size?utm_source=a#guide');
   assert.equal(doc.getElementById('translated').getAttribute('href'), '/es/calendar');
   assert.deepEqual([...doc.querySelectorAll('a[href*="lang="]')].map(a => a.href), []);
-  dom.window.close();
+  await close();
 });
 
 for (const [name, type, init] of [['a click','click'],['a middle click','auxclick',{button:1}],['a tap or drag','pointerdown'],['the context menu','contextmenu'],['the keyboard','keydown',{key:'Enter'}]]) {
   test('the reading language still carries over with ' + name, async () => {
-    const {dom, doc, fire} = await page('/es/tools/pip', {localized:true, body});
+    const {close, doc, fire} = await page('/es/tools/pip', {localized:true, body});
     fire(type === 'keydown' ? doc.getElementById('fallback') : doc.querySelector('#fallback span'), type, init);
     assert.equal(doc.getElementById('fallback').getAttribute('href'), '/tools/position-size?utm_source=a&lang=es#guide');
     for (const id of ['translated','private','outside']) fire(doc.getElementById(id), type, init);
     assert.equal(doc.getElementById('translated').getAttribute('href'), '/es/calendar');
     assert.equal(doc.getElementById('private').getAttribute('href'), '/journal');
     assert.equal(doc.getElementById('outside').href, 'https://example.com/tools/x');
-    dom.window.close();
+    await close();
   });
 }
 
 test('the English fallback link is canonical until used, then overrides the saved language', async () => {
-  const {dom, doc, fire} = await page('/tools/position-size?lang=es', {body});
+  const {close, doc, fire} = await page('/tools/position-size?lang=es', {body});
   const link = doc.querySelector('.fynx-lang-fallback a');
   assert.equal(link.href, site + '/tools/position-size');
   assert.equal(doc.getElementById('fallback').getAttribute('href').includes('lang='), false);
   fire(link, 'click');
   assert.equal(link.href, site + '/tools/position-size?lang=en');
-  dom.window.close();
+  await close();
 });
 
 test('English pages leave their links alone', async () => {
-  const {dom, doc, fire} = await page('/tools/position-size?lang=en', {body, saved:'es'});
+  const {close, doc, fire} = await page('/tools/position-size?lang=en', {body, saved:'es'});
   fire(doc.getElementById('fallback'), 'click');
   assert.equal(doc.getElementById('fallback').getAttribute('href'), '/tools/position-size?utm_source=a#guide');
   assert.equal(doc.querySelector('.fynx-lang-fallback'), null);
-  dom.window.close();
+  await close();
 });
 
 test('every packaged directory gets clean links, including Enterprise', () => {
