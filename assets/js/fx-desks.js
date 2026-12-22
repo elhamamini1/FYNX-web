@@ -126,11 +126,37 @@
       } catch { return []; }
     }
     let queue = readQueue();
+    // Videos opened on this device, newest first. The embedded player does not report how far a video
+    // played, so this is labelled "Recently watched" rather than promising to resume a position.
+    const recentKey = 'fynx_video_recent_v1';
+    function readRecent() {
+      try {
+        const entries = JSON.parse(localStorage.getItem(recentKey));
+        return Array.isArray(entries) ? entries.filter(v => ytId(v) && v.title).slice(0, 20) : [];
+      } catch { return []; }
+    }
+    function remember(v) {
+      const next = [{...v, live: false}, ...readRecent().filter(x => ytId(x) !== ytId(v))].slice(0, 20);
+      try { localStorage.setItem(recentKey, JSON.stringify(next)); } catch {}
+    }
+    const recentSlot = el('div');
+    function renderRecent() {
+      const list = readRecent();
+      const section = row('Recently watched', list);
+      if (section) {
+        const clear = el('button', 'fxv-clear', 'Clear'); clear.type = 'button';
+        clear.setAttribute('aria-label', 'Clear recently watched videos on this device');
+        clear.addEventListener('click', () => { try { localStorage.removeItem(recentKey); } catch {} renderRecent(); });
+        section.querySelector('.fxv-row-head').append(clear);
+      }
+      recentSlot.replaceChildren(...(section ? [section] : []));
+    }
     let librarySignature, liveSignature;
     let expireLive;
     const archive = el('div'), onAir = el('div');
     onAir.id = 'broadcasts';
-    rows.replaceChildren(onAir, archive);
+    rows.replaceChildren(recentSlot, onAir, archive);
+    renderRecent();
     let requestedBroadcasts = location.hash === '#broadcasts';
     const activeFilters = () => showResults(search.value.trim(), FILTERS[chipIndex][1], FILTERS[chipIndex][0]);
     const scrollMode = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
@@ -238,10 +264,11 @@
 
     /* player: theatre dialog with up-next list */
     const dialog = el('dialog', 'fxv-dialog'); dialog.setAttribute('aria-label', 'Video player'); document.body.append(dialog);
-    dialog.addEventListener('close', () => { dialog.replaceChildren(); try { const u = new URL(location.href); u.searchParams.delete('v'); history.replaceState(history.state, '', u); } catch {} });
+    dialog.addEventListener('close', () => { dialog.replaceChildren(); renderRecent(); try { const u = new URL(location.href); u.searchParams.delete('v'); history.replaceState(history.state, '', u); } catch {} });
     dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
     function openPlayer(v, list) {
       if (!ytId(v)) return;
+      if (!v.live) remember(v);
       dialog.replaceChildren();
       const shell = el('div', 'fxv-dialog-shell');
       const close = el('button', 'fxv-close', '×'); close.type = 'button'; close.setAttribute('aria-label', 'Close video'); close.addEventListener('click', () => dialog.close());
