@@ -1,0 +1,402 @@
+[
+ {
+  "term": "A/D Line",
+  "text": "Advance-decline indicator for market participation.",
+  "href": "/learn/indices-glossary#term-a-d-line"
+ },
+ {
+  "term": "Ask Price",
+  "text": "The price at which a seller is willing to sell an asset. In trading platforms, this is usually the price you buy at.",
+  "href": "/trading-glossary"
+ },
+ {
+  "term": "Assignment Risk",
+  "text": "Early exercise risk for short option positions.",
+  "href": "/learn/options-glossary#term-assignment-risk"
+ },
+ {
+  "term": "ATR",
+  "text": "Average True Range, measuring recent volatility.",
+  "href": "/learn/stocks-glossary#term-atr"
+ },
+ {
+  "term": "AUM",
+  "text": "Assets under management.",
+  "href": "/learn/funds-glossary#term-aum"
+ },
+ {
+  "term": "Backwardation",
+  "text": "Futures curve shape where distant contracts trade lower than spot.",
+  "href": "/learn/futures-glossary#term-backwardation"
+ },
+ {
+  "term": "Base Currency",
+  "text": "First currency in pair notation.",
+  "href": "/learn/forex-glossary#term-base-currency"
+ },
+ {
+  "term": "Bearish",
+  "text": "A view that price is likely to move lower. A bearish trader expects weakness or downside continuation.",
+  "href": "/trading-glossary"
+ },
+ {
+  "term": "Bid Price",
+  "text": "The price a buyer is willing to pay for an asset. In many platforms, this is the price you sell at.",
+  "href": "/trading-glossary"
+ },
+ {
+  "term": "Bullish",
+  "text": "A view that price is likely to move higher. A bullish trader expects strength or upside continuation.",
+  "href": "/trading-glossary"
+ },
+ {
+  "term": "Candlestick",
+  "text": "A price bar showing open, high, low, and close for a time period. Candles help traders read momentum and structure.",
+  "href": "/trading-glossary"
+ },
+ {
+  "term": "Catalyst",
+  "text": "Event likely to trigger a repricing (earnings, guidance, news).",
+  "href": "/learn/stocks-glossary#term-catalyst"
+ },
+ {
+  "term": "Confluence",
+  "text": "When multiple reasons support the same trade idea, such as structure, trend, session, and indicator agreement.",
+  "href": "/trading-glossary"
+ },
+ {
+  "term": "Contango",
+  "text": "Futures curve shape where distant contracts trade higher than spot.",
+  "href": "/learn/futures-glossary#term-contango"
+ },
+ {
+  "term": "Correlation",
+  "text": "Relationship between two assets moving together or opposite.",
+  "href": "/learn/forex-glossary#term-correlation"
+ },
+ {
+  "term": "CPI",
+  "text": "Consumer Price Index, key inflation measure.",
+  "href": "/learn/economy-glossary#term-cpi"
+ },
+ {
+  "term": "Creation/Redemption",
+  "text": "Mechanism market makers use to align ETF price and NAV.",
+  "href": "/learn/funds-glossary#term-creation-redemption"
+ },
+ {
+  "term": "Credit Spread",
+  "text": "Premium-selling structure with capped risk.",
+  "href": "/learn/options-glossary#term-credit-spread"
+ },
+ {
+  "term": "Debit Spread",
+  "text": "Premium-buying structure with capped risk.",
+  "href": "/learn/options-glossary#term-debit-spread"
+ },
+ {
+  "term": "Drawdown",
+  "text": "Peak-to-trough decline in strategy equity.",
+  "href": "/learn/stocks-glossary#term-drawdown"
+ },
+ {
+  "term": "DXY",
+  "text": "US Dollar Index used as broad USD benchmark.",
+  "href": "/learn/forex-glossary#term-dxy"
+ },
+ {
+  "term": "Expense Ratio",
+  "text": "Annual management fee as percentage of assets.",
+  "href": "/learn/funds-glossary#term-expense-ratio"
+ },
+ {
+  "term": "Fundamental Analysis",
+  "text": "Analyzing markets using economic data, company performance, rates, inflation, and broader financial conditions.",
+  "href": "/trading-glossary"
+ },
+ {
+  "term": "Funding Rate",
+  "text": "Payment between long/short sides to anchor perp price to spot.",
+  "href": "/learn/crypto-glossary#term-funding-rate"
+ },
+ {
+  "term": "Futures",
+  "text": "Contracts that allow traders to speculate on or hedge the future price of an asset such as indices, oil, or gold.",
+  "href": "/trading-glossary"
+ },
+ {
+  "term": "GDP",
+  "text": "Gross Domestic Product, overall economic output.",
+  "href": "/learn/economy-glossary#term-gdp"
+ },
+ {
+  "term": "Hedging",
+  "text": "Taking another position to reduce or offset existing market risk.",
+  "href": "/trading-glossary"
+ },
+ {
+  "term": "Higher High",
+  "text": "A price high that is above the previous high, often used to confirm upward trend structure.",
+  "href": "/trading-glossary"
+ },
+ {
+  "term": "Initial Margin",
+  "text": "Capital required to open a futures position.",
+  "href": "/learn/futures-glossary#term-initial-margin"
+ },
+ {
+  "term": "IV Rank",
+  "text": "Current implied volatility versus historical range.",
+  "href": "/learn/options-glossary#term-iv-rank"
+ },
+ {
+  "term": "Leverage",
+  "text": "Borrowed buying power that allows a trader to control a larger position with less capital. It increases both opportunity and danger.",
+  "href": "/trading-glossary"
+ },
+ {
+  "term": "Liquidity",
+  "text": "How easily an asset can be bought or sold without causing large price movement.",
+  "href": "/trading-glossary"
+ },
+ {
+  "term": "Lot Size",
+  "text": "The unit size used in forex trading to define position volume.",
+  "href": "/trading-glossary"
+ },
+ {
+  "term": "Lower Low",
+  "text": "A price low that is below the previous low, often used to confirm downward trend structure.",
+  "href": "/trading-glossary"
+ },
+ {
+  "term": "Maintenance Margin",
+  "text": "Minimum equity needed to keep position open.",
+  "href": "/learn/futures-glossary#term-maintenance-margin"
+ },
+ {
+  "term": "Market Cap",
+  "text": "Total market value of a company or cryptocurrency, usually calculated by price multiplied by supply or shares outstanding.",
+  "href": "/trading-glossary"
+ },
+ {
+  "term": "Moving Average",
+  "text": "An indicator that smooths price over time to help identify trend direction.",
+  "href": "/trading-glossary"
+ },
+ {
+  "term": "NAV",
+  "text": "Net asset value per share of fund holdings.",
+  "href": "/learn/funds-glossary#term-nav"
+ },
+ {
+  "term": "NFP",
+  "text": "US Non-Farm Payrolls employment report.",
+  "href": "/learn/economy-glossary#term-nfp"
+ },
+ {
+  "term": "On-Chain",
+  "text": "Blockchain transaction/wallet behavior data.",
+  "href": "/learn/crypto-glossary#term-on-chain"
+ },
+ {
+  "term": "Open Interest",
+  "text": "Number of outstanding contracts not yet closed.",
+  "href": "/learn/futures-glossary#term-open-interest"
+ },
+ {
+  "term": "Opening Range",
+  "text": "Initial session high/low reference zone.",
+  "href": "/learn/indices-glossary#term-opening-range"
+ },
+ {
+  "term": "Order Block",
+  "text": "A price area some traders view as a zone of institutional activity or strong historical reaction.",
+  "href": "/trading-glossary"
+ },
+ {
+  "term": "Order Book Imbalance",
+  "text": "Difference in visible bid/ask depth.",
+  "href": "/learn/crypto-glossary#term-order-book-imbalance"
+ },
+ {
+  "term": "Overlap Risk",
+  "text": "Hidden concentration from similar holdings across funds.",
+  "href": "/learn/funds-glossary#term-overlap-risk"
+ },
+ {
+  "term": "PCE",
+  "text": "Personal Consumption Expenditures inflation metric.",
+  "href": "/learn/economy-glossary#term-pce"
+ },
+ {
+  "term": "Perpetual Futures",
+  "text": "Futures contract with no expiration; uses funding rate.",
+  "href": "/learn/crypto-glossary#term-perpetual-futures"
+ },
+ {
+  "term": "Pip",
+  "text": "Standardized smallest FX price movement unit for most pairs.",
+  "href": "/learn/forex-glossary#term-pip"
+ },
+ {
+  "term": "PMI",
+  "text": "Purchasing Managers Index for business activity.",
+  "href": "/learn/economy-glossary#term-pmi"
+ },
+ {
+  "term": "Policy Guidance",
+  "text": "Forward-looking central bank communication.",
+  "href": "/learn/economy-glossary#term-policy-guidance"
+ },
+ {
+  "term": "Position Size",
+  "text": "The amount of an asset you trade, based on account size, stop loss distance, and accepted risk.",
+  "href": "/trading-glossary"
+ },
+ {
+  "term": "Profit Target",
+  "text": "A planned price level where a trader expects to take profit.",
+  "href": "/trading-glossary"
+ },
+ {
+  "term": "Quote Currency",
+  "text": "Second currency in pair notation.",
+  "href": "/learn/forex-glossary#term-quote-currency"
+ },
+ {
+  "term": "R-Multiple",
+  "text": "Profit/loss expressed as units of initial risk.",
+  "href": "/learn/stocks-glossary#term-r-multiple"
+ },
+ {
+  "term": "Real Yield",
+  "text": "Nominal yield adjusted for inflation expectations.",
+  "href": "/learn/bonds-glossary#term-real-yield"
+ },
+ {
+  "term": "Rebalance",
+  "text": "Periodic portfolio reset to target weights.",
+  "href": "/learn/funds-glossary#term-rebalance"
+ },
+ {
+  "term": "Relative Strength",
+  "text": "Performance of a stock versus index/sector.",
+  "href": "/learn/stocks-glossary#term-relative-strength"
+ },
+ {
+  "term": "Retracement",
+  "text": "A temporary move against the main trend that does not necessarily change the overall direction.",
+  "href": "/trading-glossary"
+ },
+ {
+  "term": "Revenge Trading",
+  "text": "Emotional trading after a loss, usually driven by the desire to win money back immediately.",
+  "href": "/trading-glossary"
+ },
+ {
+  "term": "Revision Risk",
+  "text": "Past data adjustments that alter macro interpretation.",
+  "href": "/learn/economy-glossary#term-revision-risk"
+ },
+ {
+  "term": "Risk-On/Risk-Off",
+  "text": "Market appetite for higher vs lower risk assets.",
+  "href": "/learn/indices-glossary#term-risk-on-risk-off"
+ },
+ {
+  "term": "Risk-to-Reward Ratio",
+  "text": "The comparison between how much you are risking and how much you aim to make on a trade.",
+  "href": "/trading-glossary"
+ },
+ {
+  "term": "Rollover",
+  "text": "Switching exposure to next active contract month.",
+  "href": "/learn/futures-glossary#term-rollover"
+ },
+ {
+  "term": "Scalping",
+  "text": "A fast trading style focused on small price moves and short holding times.",
+  "href": "/trading-glossary"
+ },
+ {
+  "term": "Slippage",
+  "text": "Difference between expected and actual execution price.",
+  "href": "/learn/crypto-glossary#term-slippage"
+ },
+ {
+  "term": "Smart Beta",
+  "text": "Rule-based factor investing approach.",
+  "href": "/learn/funds-glossary#term-smart-beta"
+ },
+ {
+  "term": "Stablecoin Flow",
+  "text": "Movement of stablecoins often linked to risk appetite.",
+  "href": "/learn/crypto-glossary#term-stablecoin-flow"
+ },
+ {
+  "term": "Stop Loss",
+  "text": "A protective order or predefined level where the trade is closed to limit loss.",
+  "href": "/trading-glossary"
+ },
+ {
+  "term": "Swing Trading",
+  "text": "A trading style focused on multi-day to multi-week price moves.",
+  "href": "/trading-glossary"
+ },
+ {
+  "term": "Take Profit",
+  "text": "A target order used to close a trade in profit at a planned level.",
+  "href": "/trading-glossary"
+ },
+ {
+  "term": "Technical Analysis",
+  "text": "Analyzing charts, patterns, structure, and indicators to make trading decisions.",
+  "href": "/trading-glossary"
+ },
+ {
+  "term": "Term Premium",
+  "text": "Extra yield demanded for longer maturity exposure.",
+  "href": "/learn/bonds-glossary#term-term-premium"
+ },
+ {
+  "term": "Tick Value",
+  "text": "Dollar value of one tick movement.",
+  "href": "/learn/futures-glossary#term-tick-value"
+ },
+ {
+  "term": "Tracking Error",
+  "text": "Deviation of fund returns from benchmark returns.",
+  "href": "/learn/funds-glossary#term-tracking-error"
+ },
+ {
+  "term": "Trend Day",
+  "text": "Session with sustained directional bias.",
+  "href": "/learn/indices-glossary#term-trend-day"
+ },
+ {
+  "term": "Trendline",
+  "text": "A line drawn on a chart to connect key highs or lows and visualize direction or structure.",
+  "href": "/trading-glossary"
+ },
+ {
+  "term": "VIX",
+  "text": "Implied volatility index derived from S&P 500 options.",
+  "href": "/learn/indices-glossary#term-vix"
+ },
+ {
+  "term": "Volatility",
+  "text": "The speed and size of price movement. Higher volatility means price is moving more aggressively.",
+  "href": "/trading-glossary"
+ },
+ {
+  "term": "VWAP",
+  "text": "Volume-weighted average price benchmark used for execution quality.",
+  "href": "/learn/stocks-glossary#term-vwap"
+ },
+ {
+  "term": "Yield Curve",
+  "text": "Plot of yields across maturities.",
+  "href": "/learn/bonds-glossary#term-yield-curve"
+ }
+]

@@ -423,5 +423,55 @@
     "page": "edge-radar/index.html",
     "layout": "standalone",
     "section": "Edge Radar"
+  },
+  {
+    "page": "screener.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "earnings.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "insiders.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "world.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "markets/overnight.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "paper-trading.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "learn/paths.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "tools/retirement.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "prop-index.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "tools/cme-professional-checker.html",
+    "layout": "standalone",
+    "section": "TOOLS"
   }
 ]

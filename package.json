@@ -26,6 +26,8 @@
     "typecheck:accounts": "tsc --noEmit --target ES2022 --module ESNext --moduleResolution bundler --strict --skipLibCheck --resolveJsonModule lib/accounts/index.ts",
     "lint:accounts": "node scripts/edge-lint/node_modules/eslint/bin/eslint.js --config eslint.accounts.config.mjs lib/accounts assets/js/accounts backend/accounts scripts/build-accounts.cjs",
     "dev:accounts:qa": "node tests/accounts/browser-server.cjs",
+    "build:desk": "node scripts/build-glossary-tips.cjs && node scripts/build-desk-pages.cjs",
+    "test:desk": "node --test tests/desk/*.test.cjs backend/filings.test.cjs backend/research.test.cjs",
     "test:macro": "node --test tests/macro/*.test.cjs",
     "build:social": "node scripts/build-social-images.cjs",
     "test:social": "node --test scripts/test-social-images.cjs",
@@ -48,9 +50,12 @@
   "dependencies": {
     "dukascopy-node": "^1.51.1",
     "firebase-admin": "^13.10.0",
-    "parse5": "^7.3.0",
+    "parse5": "^8.1.1",
     "plotly.js-dist-min": "^4.2.0",
     "stripe": "^18.5.0",
     "zod": "^4.6.7"
+  },
+  "overrides": {
+    "parse5": "$parse5"
   }
 }
