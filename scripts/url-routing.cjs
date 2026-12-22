@@ -1,9 +1,10 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const { publicSiteFiles } = require('./public-site-files.cjs');
+const { publicSiteFiles, PUBLIC_DIRECTORIES: SITE_DIRECTORIES } = require('./public-site-files.cjs');
 const ORIGIN = 'https://www.fynxfinanceworld.com';
-const PUBLIC_DIRECTORIES = ['api', 'assets', 'auth', 'edge-radar', 'home', 'intelligence', 'learn', 'markets', 'news', 'profile', 'resources', 'tools', '.well-known'];
+// Every packaged directory gets clean links. A separate list here once left /enterprise/ out.
+const PUBLIC_DIRECTORIES = [...SITE_DIRECTORIES, '.well-known'];
 function canonicalPath(sourcePath) {
   const pathname = '/' + String(sourcePath).replace(/^\/+/, '');
   return pathname.replace(/\/index\.html$/i, '/').replace(/\.html$/i, '');
