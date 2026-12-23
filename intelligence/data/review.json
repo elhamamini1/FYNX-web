@@ -1,6 +1,22 @@
 {
- "generatedAt": "2026-12-23T02:31:49.239Z",
+ "generatedAt": "2026-12-23T11:35:34.113Z",
  "items": [
+  {
+   "reason": "sensitive subject",
+   "title": "US Extradites Chinese National From Japan in Crypto Fraud Case",
+   "sources": [
+    "TOKENPOST"
+   ],
+   "at": "2026-12-23T11:35:34.113Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "title": "China accused the United States of undermining international rules and threatened \"countermeasures\" after US lawmakers passed legislation to tighten export controls on chips crucial to AI. | via ANC 24/7 Link to the full story in the comments section.",
+   "sources": [
+    "Facebook"
+   ],
+   "at": "2026-12-23T11:35:34.113Z"
+  },
   {
    "reason": "sensitive subject",
    "title": "US Congress Passes AI Chip Export Law After Nvidia Scandal, China and EU Push Back",
@@ -386,30 +402,6 @@
     "BBN Times"
    ],
    "at": "2026-12-20T12:31:54.969Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "US Intensifies AI Chip Export Controls as China Smuggling Allegations Raise National Security Concerns",
-   "sources": [
-    "BBN Times"
-   ],
-   "at": "2026-12-20T05:13:54.669Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "Exclusive | Ex-crypto CEO accused of stealing $5M fires back, claims successor funneled $3M through his own firm",
-   "sources": [
-    "New York Post"
-   ],
-   "at": "2026-12-20T05:13:54.669Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "India’s Bilaspur Police Arrest 2 in Goa Over Suspected ₹100 Crore YOEX Crypto Fraud",
-   "sources": [
-    "The Crypto Times"
-   ],
-   "at": "2026-12-20T05:13:54.669Z"
   }
  ]
 }
