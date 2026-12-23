@@ -518,10 +518,11 @@ for (const width of [1365, 390]) test(`Terminal header names its NYSE-based hour
   ]) {
     const {ctx, page, errors} = await boot({time: Date.parse(time), width, height: 900, phone: width === 390});
     try {
-      const badge = page.locator('#fx-mstat');
+      // The desktop top bar shows the same status on its button; the full scope stays in the title.
+      const phone = width === 390, badge = page.locator(phone ? '#fx-mstat' : '#fx-tb-status');
       assert.ok(await badge.isVisible());
       assert.equal(await badge.getAttribute('data-s'), state);
-      assert.match((await badge.innerText()).replace(/\s+/g, ' '), new RegExp('^NYSE-BASED HOURS ' + label));
+      assert.match((await badge.innerText()).replace(/\s+/g, ' '), new RegExp(phone ? '^NYSE-BASED HOURS ' + label : '^NYSE ' + label.toLowerCase()));
       assert.doesNotMatch(await badge.innerText(), /US MARKET/);
       assert.match(await badge.getAttribute('title'), /does not track overnight or other venues/i);
       assert.ok(await badge.evaluate(el => {
@@ -819,7 +820,7 @@ test('Terminal menu places a late Plan first and restores original full-size hea
   try {
     const menu = page.locator('#fx-mmenu'), edit = page.locator('#fx-edit');
     assert.equal(await menu.isVisible(),false);
-    await edit.waitFor();
+    await edit.waitFor({state:'attached'}); // on desktop it is pressed from the Account menu
     await page.evaluate(() => {
       window.__restoredControls = {};
       for (const id of ['fx-live','fx-build','fx-edit','fx-classic']) {

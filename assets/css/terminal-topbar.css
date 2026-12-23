@@ -1,0 +1,99 @@
+/* FYNX Terminal · two-row top bar (topbar.js). Everything is scoped to body.fx-topbar, which the script sets only on
+ * windows 761px and wider, so phones and FYNX Plus keep their own headers. Amber marks where you are and the Trader button. */
+.fx-tb{display:none}
+.fx-terminal:not(.fx-topbar) .fx-tb-ic{display:none}
+html body.fx-topbar{--tb-ln:#232826;--tb-hi:#171b1a}
+html body.fx-topbar .fx-tb{display:inline-flex}
+html body.fx-topbar .fx-tb[hidden]{display:none}
+/* originals that the new buttons press */
+html body.fx-terminal.fx-topbar>header.fx-top>:is(#fx-clocks,#fx-live,#fx-mood,#fx-mstat,#fx-plan,#fx-build,#fx-edit,#fx-tour-btn,#fx-classic),
+html body.fx-terminal.fx-topbar :is(.fx-deskbar-label,.fx-deskbar-note,.fx-desk.fx-tb-in),html body.fx-terminal.fx-topbar>#tr-nav{display:none!important}
+/* the language button keeps a place under Account so its list opens there */
+html body.fx-topbar>header.fx-top>.fynx-lang-term{position:absolute;right:10px;bottom:0;height:0;margin:0;visibility:hidden}
+
+/* row 1 */
+html body.fx-terminal.fx-topbar>header.fx-top{flex-wrap:nowrap!important;gap:8px;min-height:50px!important;padding:6px 12px!important;border-bottom:1px solid var(--tb-ln)!important}
+html body.fx-topbar .fx-brand{order:0;margin-right:10px}
+html body.fx-topbar .fx-brand b{font-size:19px;letter-spacing:0}
+html body.fx-topbar .fx-brand span{font-size:0;letter-spacing:0}
+html body.fx-topbar .fx-brand span::after{content:'Terminal';font:500 13px Inter,Arial,sans-serif;color:var(--mu)}
+html body.fx-terminal.fx-topbar .fx-cmd{order:1;flex:0 1 560px;min-width:200px;height:36px;gap:0;padding:0 10px 0 4px;border:1px solid #2f3633;border-radius:8px}
+html body.fx-topbar .fx-cmd:focus-within{border-color:var(--am)}
+html body.fx-topbar .fx-cmd>span{display:none}
+html body.fx-terminal.fx-topbar .fx-cmd input{font:400 13.5px Inter,Arial,sans-serif!important}
+html body.fx-terminal.fx-topbar .fx-cmd input:focus-visible{outline:none!important}
+html body.fx-topbar .fx-cmd input::placeholder{color:var(--mu);opacity:1}
+html body.fx-terminal.fx-topbar .fx-cmd button[type=submit]{position:absolute;width:1px;height:1px;padding:0!important;overflow:hidden;clip-path:inset(50%)}
+html body.fx-terminal.fx-topbar .fx-cmd button[type=submit]:focus-visible{position:static;width:auto;height:26px;padding:0 10px!important;margin-right:8px;border-radius:5px!important;clip-path:none}
+html body.fx-topbar .fx-cmd #fx-find-btn{flex:none;justify-content:center;width:32px;height:30px;min-width:0;margin:0;padding:0;border:0;border-radius:6px;background:transparent;color:var(--mu)}
+html body.fx-topbar .fx-cmd #fx-find-btn:hover{color:var(--tx);background:var(--tb-hi)}
+html body.fx-topbar .fx-cmd #fx-find-btn span{display:none}
+html body.fx-topbar .fx-tb-kbd{flex:none;padding:3px 7px;border-radius:5px;background:var(--tb-hi);color:var(--mu);font:500 11.5px/1.2 Inter,Arial,sans-serif}
+html body.fx-topbar .fx-cmd:focus-within .fx-tb-kbd{visibility:hidden}
+html body.fx-terminal.fx-topbar .fx-cmd-msg{position:absolute;top:calc(100% - 4px);z-index:65;max-width:min(560px,60vw);padding:8px 12px;border:1px solid #333a37;border-radius:8px;background:#0e1110;box-shadow:0 12px 30px rgba(0,0,0,.6);color:var(--am);font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s}
+html body.fx-topbar .fx-cmd-msg.fx-tb-say{opacity:1}
+html body.fx-topbar .fx-tb-status{order:3;flex:0 1 auto;min-width:0;margin-left:auto}html body.fx-topbar #fx-tb-feeds{order:4}html body.fx-topbar .fx-bellwrap{order:5}html body.fx-topbar .fx-fullbtn{order:6}html body.fx-topbar .fx-tb-account{order:7}
+
+/* buttons */
+html body.fx-topbar .fx-tb-menu{position:relative;flex:none}
+html body.fx-topbar :is(.fx-tb-btn,.fx-bell,.fx-fullbtn,.fx-findbtn){display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--tx);font:500 13.5px Inter,Arial,sans-serif;letter-spacing:0;white-space:nowrap}
+html body.fx-topbar :is(.fx-bell,.fx-fullbtn){width:38px;padding:0}
+html body.fx-topbar :is(.fx-tb-btn,.fx-bell,.fx-fullbtn,.fx-findbtn):hover,html body.fx-topbar :is(.fx-tb-btn,.fx-bell)[aria-expanded=true]{background:var(--tb-hi);color:var(--tx)}
+html body.fx-topbar .fx-tb-btn>svg:last-child{color:var(--mu)}
+html body.fx-topbar .fx-tb-status .fx-tb-btn{max-width:100%}html body.fx-topbar .fx-tb-when{min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--mu);font-weight:400}
+html body.fx-topbar .fx-tb-btn>svg{flex:none}
+html body.fx-topbar .fx-tb-dot{width:8px;height:8px;border:2px solid var(--mu);border-radius:50%}
+html body.fx-topbar [data-s=open] .fx-tb-dot{border-color:var(--up);background:var(--up)}
+html body.fx-topbar :is([data-s=pre],[data-s=post]) .fx-tb-dot{border-color:var(--am)}
+html body.fx-topbar .fx-tb-tag{align-items:center;height:24px;margin-right:4px;padding:0 8px;border:0;border-radius:5px;background:var(--tb-hi);color:var(--mu);font:500 12px Inter,Arial,sans-serif;white-space:nowrap}
+html body.fx-topbar .fx-tb-tag:hover{color:var(--tx)}html body.fx-topbar .fx-tb-tag.warn{color:var(--am)}
+html body.fx-topbar .fx-bellbadge{top:0;right:0;background:var(--tx);color:#000;font:600 10.5px/16px Inter,Arial,sans-serif}
+
+/* row 2 */
+html body.fx-terminal.fx-topbar .fx-deskbar{flex-wrap:wrap;height:auto;min-height:42px;gap:0;padding:0 12px 0 2px;border-bottom:1px solid var(--tb-ln)}
+html body.fx-terminal.fx-topbar .fx-deskbar .fx-deskbar-list{order:0;flex:none;gap:0;overflow:visible}
+html body.fx-topbar .fx-tb-group{order:1}html body.fx-topbar #fx-scan-btn{order:3;margin:0 8px 0 auto;height:32px}html body.fx-topbar .fx-modebar{order:4}html body.fx-topbar .fx-findbtn[data-tb]{gap:4px}html body.fx-topbar .fx-tb-trader{order:5;margin-left:10px}
+html body.fx-topbar .fx-tb-group:has(#fx-tb-markets){margin-left:9px}
+html body.fx-topbar .fx-tb-group:has(#fx-tb-markets)::before{content:'';position:absolute;left:-5px;top:13px;width:1px;height:16px;background:#363d3a}
+html body.fx-topbar :is(.fx-desk,.fx-tb-group .fx-tb-btn){height:42px;min-width:0;padding:2px 11px 0;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--mu)}
+html body.fx-topbar .fx-tb-group .fx-tb-btn{gap:5px}
+html body.fx-topbar :is(.fx-desk,.fx-mode,.fx-findbtn)[data-tb]{font-size:0;letter-spacing:0}
+html body.fx-topbar :is(.fx-desk,.fx-mode,.fx-findbtn)[data-tb]::after{content:attr(data-tb);font:500 13.5px Inter,Arial,sans-serif}
+html body.fx-topbar :is(.fx-desk,.fx-tb-group .fx-tb-btn):is(:hover,[aria-expanded=true]){background:transparent;color:var(--tx)}
+html body.fx-topbar :is(.fx-desk,.fx-tb-group .fx-tb-btn).on{background:transparent;color:var(--tx);border-bottom-color:var(--am)}
+html body.fx-topbar :is(.fx-desk,.fx-tb-group .fx-tb-btn).base{border-bottom-color:#4a524e}
+html body.fx-topbar .fx-modebar{height:32px;padding:3px;gap:2px;border:1px solid var(--tb-ln);border-radius:8px}
+html body.fx-topbar .fx-mode{height:100%;padding:0 10px;border:0;border-radius:5px;color:var(--mu)}
+html body.fx-topbar .fx-mode[data-tb]::after{font-size:12.5px}
+html body.fx-topbar .fx-mode:hover{color:var(--tx)}html body.fx-topbar .fx-mode.on{background:#262c2a;color:var(--tx)}
+html body.fx-topbar .fx-tb-trader .fx-tb-btn{height:32px;padding:0 12px;background:var(--am);color:#000;font-weight:600}
+html body.fx-topbar .fx-tb-trader .fx-tb-btn:is(:hover,[aria-expanded=true]){background:#ffc23d;color:#000}
+html body.fx-topbar .fx-tb-trader .fx-tb-btn>svg:last-child{color:#000}
+html body.fx-topbar .fx-tb-today{font-weight:500}.fx-tb-today:empty{display:none}
+html body.fx-topbar .fx-tb-trader .fx-tb-btn.stop{background:var(--dn)}
+/* a focused market or a comparison gets its own row */
+html body.fx-terminal.fx-topbar .fx-deskbar .fx-symchip:not([hidden]){order:9;flex:0 1 auto;max-width:100%;height:28px;margin:0 0 7px 10px;border:1px solid #2f3633;border-radius:6px;background:transparent}
+html body.fx-topbar .fx-deskbar:has(.fx-symchip:not([hidden]))::after{content:'';order:8;flex:0 0 100%;height:0}
+
+/* menus */
+html body.fx-topbar .fx-tb-pop{position:absolute;left:0;top:calc(100% + 6px);z-index:70;min-width:200px;max-height:calc(100vh - 120px);overflow-y:auto;padding:6px;border:1px solid #333a37;border-radius:10px;background:#0e1110;box-shadow:0 16px 40px rgba(0,0,0,.7)}
+html body.fx-topbar .fx-tb-pop[hidden]{display:none}
+html body.fx-topbar .end>.fx-tb-pop{left:auto;right:0}
+html body.fx-topbar :is(.fx-tb-status,.fx-tb-account)>.fx-tb-pop{width:290px}
+html body.fx-topbar .fx-tb-group:has(#fx-tb-markets)>.fx-tb-pop{width:310px}
+html body.fx-topbar .fx-tb-row{display:flex;align-items:center;gap:12px;width:100%;min-height:36px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:var(--tx);font:500 13.5px Inter,Arial,sans-serif;text-align:left;text-decoration:none;white-space:nowrap}
+html body.fx-topbar .fx-tb-row>span:first-child{flex:1}
+html body.fx-topbar :is(button,a).fx-tb-row:is(:hover,:focus-visible){background:#1d2321}
+html body.fx-topbar .fx-tb-row.on>span:first-child{color:var(--am)}
+html body.fx-topbar .fx-tb-row.line{position:relative;margin-top:9px}
+html body.fx-topbar .fx-tb-row.line::before{content:'';position:absolute;left:4px;right:4px;top:-5px;height:1px;background:#2c3330}
+html body.fx-topbar .fx-tb-row.note{gap:0;color:var(--mu);white-space:pre-wrap}html body.fx-topbar .fx-tb-row.note>span:first-child{flex:none}
+html body.fx-topbar .fx-tb-head{padding:6px 10px 4px;color:var(--mu);font-size:12px}
+html body.fx-topbar .fx-tb-val{color:var(--mu);font-weight:400}html body.fx-topbar .fx-tb-val.gold{color:var(--am);font-weight:600}
+html body.fx-topbar .fx-tb-num{min-width:58px;font:500 12.5px 'IBM Plex Mono',ui-monospace,monospace;text-align:right}
+
+/* smaller windows: shed the least important words first, then wrap */
+@media (max-width:1240px){html body.fx-topbar .fx-tb-when,html body.fx-topbar .fx-tb-kbd{display:none}}
+@media (max-width:1000px){html body.fx-terminal.fx-topbar>header.fx-top{gap:4px}html body.fx-topbar .fx-tb-trader{margin-bottom:6px}html body.fx-topbar .fx-brand span,html body.fx-topbar .fx-tb-account .fx-tb-label{display:none}html body.fx-topbar .fx-tb-group:has(#fx-tb-markets)::before{display:none}}
+@media (pointer:coarse){html body.fx-topbar :is(.fx-tb-btn,.fx-bell,.fx-fullbtn,.fx-findbtn,.fx-desk,.fx-tb-group .fx-tb-btn,.fx-tb-tag,.fx-tb-row,.fx-cmd,.fx-tb-trader .fx-tb-btn){min-height:44px}html body.fx-topbar .fx-modebar{height:46px}html body.fx-topbar .fx-mode{min-width:44px}}
+@media (prefers-reduced-motion:reduce){html body.fx-topbar .fx-cmd-msg{transition:none}}
