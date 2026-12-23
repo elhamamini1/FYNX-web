@@ -29,8 +29,8 @@ async function iphoneMenu(page, base, tier, opened) {
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'fit workspace at '+width);
    await page.tap('#fx-mmenu');
    assert.ok(await menu.evaluate(n=>n.matches(':modal')));
-   assert.equal(await menu.locator('#fx-deskbar-list .fx-desk:visible').count(),19);
-   assert.equal(await menu.locator('#fx-deskbar-list .fx-pro-tab').count(),plus?18:0);
+   assert.equal(await menu.locator('#fx-deskbar-list .fx-desk:visible').count(),20);
+   assert.equal(await menu.locator('#fx-deskbar-list .fx-pro-tab').count(),plus?19:0);
    assert.ok(await menu.locator('.fi-scroll').evaluate(n=>n.scrollWidth<=n.clientWidth+1),'fit menu at '+width);
    await page.tap('#fi-account');
    assert.ok(await menu.locator('#fx-plan').isVisible());
@@ -156,7 +156,7 @@ async function exercise(browser,base,privateKey,story,tier,iphone=false){
        assert.equal(await page.locator('#fx-page,#fx-picker,#fx-editbar').count(),0);
        assert.equal(await page.evaluate(()=>typeof window.FynxTerminalPlugins),'undefined');
        plusControls=await navigation();
-       assert.deepEqual(plusControls.map(row=>row.length),[19,11,3,14]);
+       assert.deepEqual(plusControls.map(row=>row.length),[20,11,3,14]);
        const locks=page.locator('.fx-pro-tab');
        assert.equal(await page.locator('#fx-build.fx-pro-tab,#fx-edit.fx-pro-tab,#fx-find-btn.fx-pro-tab,#fx-scan-btn.fx-pro-tab').count(),4);
        await locks.evaluateAll(buttons=>{
