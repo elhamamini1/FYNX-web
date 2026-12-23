@@ -112,6 +112,7 @@
     const foot = el('div', 'st-foot');
     foot.append(btn('+ Add market', 'st-lnk on', addFlow), btn('Lists', 'st-lnk', manageLists), msg ? el('span', 'st-msg', msg) : '', X.saveChip());
     host.append(foot);
+    const seen = X.Watch?.forMarkets(items.map(x => x.s)); if (seen) host.append(seen);
     T.setText('n-mywl', `${l.items.length} markets`);
   }
   PG?.add('mywl', 'My watchlists', (host, arg, alive) => {

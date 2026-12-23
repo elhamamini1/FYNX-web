@@ -39,10 +39,18 @@ function parseChart(symbol, data, intraday) {
     price: r6(m.regularMarketPrice), previousClose: r6(prev), dayHigh: r6(m.regularMarketDayHigh), dayLow: r6(m.regularMarketDayLow), volume: finite(m.regularMarketVolume) ? m.regularMarketVolume : null,
     high52: r6(m.fiftyTwoWeekHigh), low52: r6(m.fiftyTwoWeekLow), asOf: finite(m.regularMarketTime) ? new Date(m.regularMarketTime * 1000).toISOString() : null, rows};
 }
-async function chart(symbol, range) {
-  const interval = RANGES[range];
+/* The close before the current session, from daily bars. Yahoo's own previousClose on a multi-day range can be the close
+ * before the range starts (NVDA, 22 Dec 2026: 119.22 from a week earlier instead of 141.44), so it is not used here. */
+function priorClose(data) {
+  const r = data?.chart?.result?.[0], m = r?.meta; if (!Array.isArray(r?.timestamp) || !finite(m?.regularMarketTime)) return null;
+  const day = ts => Math.floor((ts + (m.gmtoffset || 0)) / 86400), today = day(m.regularMarketTime), c = r.indicators?.quote?.[0]?.close || [];
+  for (let i = r.timestamp.length - 1; i >= 0; i--) if (day(r.timestamp[i]) < today && finite(c[i]) && c[i] > 0) return r6(c[i]);
+  return null;
+}
+async function chart(symbol, range, interval = RANGES[range]) {
   const data = await yahoo(`/v8/finance/chart/${encodeURIComponent(symbol)}?range=${range}&interval=${interval}&includePrePost=false&events=div%2Csplit`);
   const out = parseChart(symbol, data, interval.endsWith('m'));
+  if (interval === '1d' || range === '5d') out.previousClose = priorClose(data) ?? out.previousClose;
   // Daily ranges: compute the day change from the last two sessions when Yahoo omits previousClose.
   if (!out.previousClose && out.rows.length > 1 && !interval.endsWith('m')) out.previousClose = out.rows.at(-2).close;
   out.changePercent = out.previousClose ? r6((out.price / out.previousClose - 1) * 100) : null;
@@ -121,7 +129,7 @@ module.exports = async (req, res) => {
       const symbols = [...new Set(String(q.symbols || '').split(',').filter(Boolean))];
       if (!symbols.length || symbols.length > 25 || !symbols.every(s => SYMBOL.test(s))) return res.status(400).json({error: 'Choose 1 to 25 valid symbols.'});
       const quotes = {}, errors = {};
-      await Promise.all(symbols.map(async s => { try { const c = await chart(s, '5d'); delete c.rows; quotes[s] = c; } catch (e) { errors[s] = e.message; } }));
+      await Promise.all(symbols.map(async s => { try { const c = await chart(s, '5d', '1d'); delete c.rows; quotes[s] = c; } catch (e) { errors[s] = e.message; } }));
       body = {quotes, errors, source: 'Yahoo Finance (delayed)', fetchedAt: new Date().toISOString()};
       res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
     } else if (q.op === 'bars') {

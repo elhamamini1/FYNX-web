@@ -25,7 +25,7 @@
     const card = el('div', 'st-tile' + (q && finite(q.changePercent) ? (up ? ' up' : ' dn') : '') + (compact ? ' compact' : ''));
     const open = btn('', 'st-tile-b', () => T.openPage('des', sym), `${X.label(sym)}: open the full page`);
     const head = el('div', 'st-tile-h'); head.append(el('b', '', X.label(sym)));
-    if (q) head.append(el('span', 'fx-num ' + tone(q.changePercent), `${finite(a) ? signed(a, X.dp(sym)) : ''} ${signed(q.changePercent, 2, '%')}`.trim()));
+    if (q) { const c = el('span', 'fx-num ' + tone(q.changePercent)); if (finite(a)) c.append(el('i', '', signed(a, X.dp(sym)) + ' ')); c.append(signed(q.changePercent, 2, '%')); head.append(c); }
     const px = el('div', 'st-tile-p fx-num', q ? X.fmtPx(sym, q.price) : '—');
     const sp = el('div', 'st-tile-s');
     open.append(head, px, sp); card.append(open);
@@ -76,10 +76,16 @@
     card.append(head, body);
     return {card, body};
   }
+  // The line ends at the price in the header: today's quote replaces, or follows, the last daily close.
+  function withLast(sym, rows) {
+    const q = X.quote(sym), last = rows.at(-1), day = q?.asOf && Number.isFinite(Date.parse(q.asOf)) ? new Date(q.asOf).toLocaleDateString('en-CA', {timeZone: /-USD$/.test(sym) ? 'UTC' : 'America/New_York'}) : '';
+    if (!last || !finite(q?.price) || !day || day < last.date) return rows;
+    return [...(day === last.date ? rows.slice(0, -1) : rows), {date: day, close: q.price}];
+  }
   async function drawChart(sym, body, n, {big = false} = {}) {
     const d = await X.daily(sym, '2y'); if (!body.isConnected) return;
     body.replaceChildren();
-    const rows = (d?.rows || []).slice(-n);
+    const rows = withLast(sym, d?.rows || []).slice(-n);
     if (rows.length < 5) { body.append(el('p', 'fx-empty', 'No price history for this market.')); return; }
     const first = rows[0].close, last = rows.at(-1).close, W = Math.max(240, Math.round(body.clientWidth || 320)), H = Math.max(110, Math.round(body.clientHeight || 160));
     const color = last >= first ? '#3ecf8e' : '#ff6b5f';
@@ -161,6 +167,7 @@
     if (!host.childNodes.length) host.append(el('p', 'fx-empty', 'Loading breadth…'));
     const d = await breadthData(); if (!host.isConnected) return; host.replaceChildren();
     if (!d) { host.append(el('p', 'fx-empty', 'Breadth data is refreshing; check back shortly.')); return; }
+    const old = lag(d); if (old) { const t = document.querySelector('#brd-tabs button'); if (t) { t.textContent = old.toUpperCase(); t.title = 'The latest session this data covers. The next one appears when the screener updates.'; } }
     if (brdTab === 'today') {
       if (d.all) host.append(adBar(`ALL US · ${d.all.n.toLocaleString()}`, d.all));
       host.append(adBar('S&P 500', d.sp), adBar('NASDAQ 100', d.ndx), adBar('DOW 30', d.dow));
@@ -177,6 +184,12 @@
       host.append(t);
     } else host.append(adLine(d, {W: Math.max(300, host.clientWidth || 360), H: Math.max(140, (host.clientHeight || 200) - 30)}));
     T.setText('n-brd', d.all ? `${(pct(d.all.adv, d.all.adv + d.all.dec) ?? 0).toFixed(0)}% of US stocks up` : '');
+  }
+  /* The stock screener behind breadth can run one session behind the index quotes. Name the session it counts instead of
+   * calling it today: returns 'Dec 21 close' when the S&P 500 quote is from a later day, else ''. */
+  function lag(d) {
+    const q = X.quote('^GSPC'), day = q?.asOf && Number.isFinite(Date.parse(q.asOf)) ? new Date(q.asOf).toLocaleDateString('en-CA', {timeZone: 'America/New_York'}) : '';
+    return d?.lineDate && day > d.lineDate ? new Date(d.lineDate + 'T12:00:00Z').toLocaleDateString(undefined, {month: 'short', day: 'numeric', timeZone: 'UTC'}) + ' close' : '';
   }
   function adLine(d, {W = 600, H = 220} = {}) {
     const wrap = el('div', 'st-adl');
@@ -198,6 +211,7 @@
     host.append(el('p', 'fx-empty', 'Loading breadth…'));
     const d = await breadthData(); if (!alive()) return; host.replaceChildren();
     if (!d) { host.append(el('p', 'fx-empty', 'Breadth data is refreshing; check back shortly.')); return; }
+    if (lag(d)) host.append(el('p', 'st-msg', `These counts are from the ${lag(d)}. The latest session appears when the stock screener updates.`));
     const cards = [];
     if (d.all) cards.push([`ALL US STOCKS · ${d.all.n.toLocaleString()}`, `${d.all.adv.toLocaleString()} ▲ ${d.all.dec.toLocaleString()} ▼`, d.all.adv >= d.all.dec ? 'up' : 'dn', `${(pct(d.all.adv, d.all.adv + d.all.dec)).toFixed(0)}% advancing`]);
     for (const [k, o] of [['S&P 500', d.sp], ['NASDAQ 100', d.ndx], ['DOW 30', d.dow]]) cards.push([k, `${o.adv} ▲ ${o.dec} ▼`, o.adv >= o.dec ? 'up' : 'dn', `avg ${signed(o.avg, 2, '%')} · ${pct(o.above20, o.n20)?.toFixed(0) ?? '—'}% above 20-day avg`]);
@@ -366,7 +380,7 @@
     host.append(el('p', 'fx-empty', 'Loading CFTC positioning…'));
     const d = await loadCot(); if (!host.isConnected || cotSet() !== set) return; host.replaceChildren();
     if (!d?.markets) { host.append(el('p', 'fx-empty', 'CFTC positioning is being published; check back after the next data refresh.')); return; }
-    const grid = el('div', 'st-cotg');
+    const grid = el('div', 'st-cotg n' + COT_SETS[set].length);
     for (const key of COT_SETS[set]) {
       const m = d.markets[key]; if (!m) continue;
       const ser = netPct(m), last = ser.at(-1), prev = ser.at(-2);

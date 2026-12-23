@@ -10,11 +10,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {JSDOM} = require('jsdom');
 const root = path.join(__dirname, '..'), dir = path.join(root, 'assets/js/terminal');
-const FILES = ['studio-core', 'studio-markets', 'studio-mine', 'studio-tv'];
+const FILES = ['studio-core', 'studio-markets', 'studio-mine', 'studio-tv', 'studio-watch'];
 const windows = []; // the plugins start clocks and refresh timers: close every window so the run ends
 after(() => windows.forEach(w => w.close()));
 
-function boot({storage = {}} = {}) {
+function boot({storage = {}, json = null} = {}) {
   const dom = new JSDOM('<!doctype html><html><body class="fx-terminal"><main id="fx-main"></main><aside id="fx-inspect" hidden><h2 id="fx-inspect-title"></h2><div id="fx-inspect-body"></div></aside></body></html>',
     {url: 'https://www.fynxfinanceworld.com/terminal', runScripts: 'outside-only', pretendToBeVisual: true});
   const w = dom.window, doc = w.document; windows.push(w);
@@ -39,7 +39,7 @@ function boot({storage = {}} = {}) {
     inspect: (title, build) => { doc.getElementById('fx-inspect-title').textContent = title; const b = doc.getElementById('fx-inspect-body'); b.replaceChildren(); build(b); doc.getElementById('fx-inspect').hidden = false; },
     kv: (host, rows) => rows.forEach(([k, v]) => v && host.append(el('p', '', `${k}: ${v}`))),
     quoteFor: s => quotes[s] || null, nameOf: s => ({'^GSPC': 'S&P 500', NVDA: 'NVIDIA', AAPL: 'Apple'})[s] || s, shortOf: s => s === '^GSPC' ? 'SPX' : s.replace(/^\^|=X$|-USD$/g, ''), digitsOf: () => 2,
-    heatColor: (v, a) => v >= 0 ? `rgba(46,160,90,${a})` : `rgba(214,69,58,${a})`, report() {}, getJSON: async () => { throw new Error('offline'); }, fnMarket: async () => { throw new Error('offline'); }, symHistory: async () => null,
+    heatColor: (v, a) => v >= 0 ? `rgba(46,160,90,${a})` : `rgba(214,69,58,${a})`, report() {}, getJSON: json || (async () => { throw new Error('offline'); }), fnMarket: async () => { throw new Error('offline'); }, symHistory: async () => null,
     openPage: (n, a) => opened.push([n, a]), openFinder: ({onPick}) => onPick({symbol: 'AMD'}), setSymbol() {}, resolve: s => s.toUpperCase(),
     R: (...k) => { renders.push(...k); for (const x of k) if (doc.getElementById('b-' + x)) T.RENDER[x]?.(); }, MKQ: () => ({}), periodReturn: () => null,
     PANELS: {top: ['TOP', 'Latest headlines', 'news']}, PANEL_DESC: {}, LINK_LABEL: {}, RENDER: {top() {}}, TABBED: new Set(), EXTRA_GROUPS: [], PAGE_NAMES: [],
@@ -61,7 +61,7 @@ test('terminal.html loads the Studio plugins before app.js and after the feeds t
   const html = fs.readFileSync(path.join(root, 'terminal.html'), 'utf8'), at = f => html.indexOf('/assets/js/terminal/' + f + '.js');
   const idx = FILES.map(at);
   assert.ok(idx.every(i => i > 0), 'every Studio plugin is linked');
-  assert.deepEqual([...idx].sort((a, b) => a - b), idx, 'core → markets → mine → tv');
+  assert.deepEqual([...idx].sort((a, b) => a - b), idx, 'core → markets → mine → tv → watch');
   assert.ok(at('prime') < idx[0] && at('markets-dash') < idx[0] && at('scanner') < idx[0], 'after the COT, equities and scanner plugins');
   assert.ok(idx.at(-1) < at('app'), 'before app.js, which consumes the plugins');
   assert.ok(FILES.every(f => new RegExp(`<script src="/assets/js/terminal/${f}\\.js\\?v=[^"]+" defer></script>`).test(html)), 'classic scripts (packaged into the member release)');
@@ -70,12 +70,12 @@ test('terminal.html loads the Studio plugins before app.js and after the feeds t
 
 test('every Studio panel and page registers, and the STUDIO desk uses only real panels', () => {
   const {T, pages} = boot();
-  for (const k of ['tv', 'mchart', 'tiles', 'brd', 'seas', 'wclk', 'cotg', 'mywl', 'notes']) {
+  for (const k of ['tv', 'mchart', 'tiles', 'brd', 'seas', 'wclk', 'cotg', 'mywl', 'notes', 'watch']) {
     assert.ok(Array.isArray(T.PANELS[k]) && typeof T.RENDER[k] === 'function' && T.PANEL_DESC[k], `panel ${k}`);
     const page = T.PANELS[k][2]; if (page) assert.equal(typeof pages[page], 'function', `${k} links to a registered page (${page})`);
   }
-  for (const p of ['tv', 'charts', 'breadth', 'seas', 'cotgrid', 'mywl', 'notes']) assert.equal(typeof pages[p], 'function', `page ${p}`);
-  for (const c of ['TV', 'CHARTS', 'BREADTH', 'SEAS', 'FXCOT', 'MYWL', 'NOTES']) assert.ok(T.PAGE_NAMES.includes(c), `command ${c}`);
+  for (const p of ['tv', 'charts', 'breadth', 'seas', 'cotgrid', 'mywl', 'notes', 'watch']) assert.equal(typeof pages[p], 'function', `page ${p}`);
+  for (const c of ['TV', 'CHARTS', 'BREADTH', 'SEAS', 'FXCOT', 'MYWL', 'NOTES', 'WATCH']) assert.ok(T.PAGE_NAMES.includes(c), `command ${c}`);
   const d = T.DESK_DEFS.studio;
   assert.ok(d && d.label === 'STUDIO');
   assert.equal(T.DESK_ORDER[1], 'studio', 'STUDIO sits right after ALL');
@@ -83,7 +83,7 @@ test('every Studio panel and page registers, and the STUDIO desk uses only real 
   const areas = new Set(d.grid.areas.join(' ').split(/\s+/));
   assert.equal(areas.size, d.slots.length, 'the grid has one area per slot');
   const group = T.EXTRA_GROUPS.find(g => g[0].startsWith('Studio'));
-  assert.deepEqual([...group[1]].sort(), ['brd', 'cotg', 'mchart', 'mywl', 'notes', 'seas', 'tiles', 'tv', 'wclk'], 'all appear in the Add-a-panel picker');
+  assert.deepEqual([...group[1]].sort(), ['brd', 'cotg', 'mchart', 'mywl', 'notes', 'seas', 'tiles', 'tv', 'watch', 'wclk'], 'all appear in the Add-a-panel picker');
 });
 
 test('watchlist: renders, adds a market, saves target and note under fx-term-mywl, survives a reload', () => {
@@ -157,7 +157,7 @@ test('FYNX TV: one player, a live-channel embed muted by default, stop clears it
   assert.equal(s.doc.querySelectorAll('#stv-player iframe').length, 0);
   assert.equal(tv.playing, null);
   assert.equal(JSON.parse(s.w.localStorage.getItem('fx-term-tv')).on, false);
-  assert.equal(tv.channels.length, 7);
+  assert.deepEqual([...tv.channels].map(c => [c.id, c.channel]).sort(), require('../fn/feed.js').LIVE_CHANNELS.map(c => [c.id, c.channel]).sort(), 'the player and the feed know the same channels');
 });
 
 test('seasonality: month-end closes become monthly returns from daily or monthly rows', () => {
@@ -205,4 +205,80 @@ test('the save chip tells guests their data stays on this device and signed-in u
   assert.match(s.X.saveChip().textContent, /Saved to your FYNX account/);
   s.w.FynxSavedSettings = {state: {signedIn: true, status: 'pending'}};
   assert.match(s.X.saveChip().textContent, /will retry/);
+});
+
+/* --- FYNX TV player feedback, search and topics ---------------------------------------------------------------------- */
+const vid = (n, title, source = 'cnbc-tv', hours = 1, more = {}) => ({id: 'vid' + String(n).padStart(8, '0'), title, source, show: source, publisher: {'cnbc-tv': 'CNBC', reuters: 'Reuters', 'schwab-network': 'Schwab Network'}[source] || source, publishedAt: new Date(Date.now() - hours * 3600000).toISOString(), ...more});
+const LIB = [vid(1, 'Nvidia slides after export rules', 'cnbc-tv', 1), vid(2, 'Where NVDA stands now', 'schwab-network', 3), vid(3, 'Bitcoin steadies near 47,000', 'reuters', 5), vid(4, 'Fed is one and done, says strategist', 'cnbc-tv', 8), vid(5, 'Ancient mosaic unearthed in Greece', 'reuters', 2), vid(6, 'Mad Money 12/22/26 | Audio Only', 'cnbc-tv', 1)];
+const feedOf = ({live = [], sources = [], watch = null, calls = []} = {}) => async url => {
+  calls.push(url);
+  if (/kind=live/.test(url)) return {kind: 'live', items: live, broadcasts: [], sources, fetchedAt: new Date().toISOString()};
+  if (/kind=library/.test(url)) return {kind: 'library', items: LIB};
+  if (/kind=watch/.test(url)) { if (!watch) throw new Error('HTTP 502'); return {kind: 'watch', items: watch}; }
+  throw new Error('offline');
+};
+// What YouTube's player posts to the page.
+const say = (s, data) => { const f = s.doc.querySelector('#stv-player iframe'); s.w.dispatchEvent(new s.w.MessageEvent('message', {data: JSON.stringify(data), origin: 'https://www.youtube.com', source: f.contentWindow})); };
+const onScreen = s => s.doc.querySelector('#stv-player iframe')?.src || '';
+
+test('FYNX TV: an ended video hands over to the next, a blocked one is skipped, and other pages cannot pretend to be the player', async () => {
+  const s = boot({json: feedOf()}), tv = s.X.TV; await tv.loadMedia();
+  assert.ok(!tv.library().some(v => /audio only/i.test(v.title)), 'audio-only uploads stay out');
+  tv.playQueue(LIB.slice(0, 3), {label: 'Test'});
+  assert.match(onScreen(s), /vid00000001/);
+  s.w.dispatchEvent(new s.w.MessageEvent('message', {data: '{"event":"onError","info":150}', origin: 'https://evil.example', source: s.doc.querySelector('#stv-player iframe').contentWindow}));
+  assert.match(onScreen(s), /vid00000001/, 'a message from another origin is ignored');
+  say(s, {event: 'onStateChange', info: 0}); assert.match(onScreen(s), /vid00000001/, 'ended before it ever played: ignored');
+  say(s, {event: 'onStateChange', info: 1}); say(s, {event: 'onStateChange', info: 0});
+  assert.match(onScreen(s), /vid00000002/);
+  say(s, {event: 'onError', info: 150}); assert.match(onScreen(s), /vid00000003/);
+  assert.equal(tv.current.ch.name, 'reuters', 'a publisher that is not a TV channel keeps its own name');
+  assert.equal(s.doc.querySelectorAll('#stv-player iframe').length, 1);
+  tv.options.auto = false; say(s, {event: 'onStateChange', info: 1}); say(s, {event: 'onStateChange', info: 0}); assert.match(onScreen(s), /vid00000003/, 'autoplay off');
+});
+
+test('FYNX TV: a channel with an unknown status tries its live stream, then falls back to its latest broadcast', async () => {
+  const s = boot({json: feedOf({sources: [{id: 'cnbc-tv', status: 'unknown'}]})}), tv = s.X.TV; await tv.loadMedia();
+  tv.play('cnbc-tv'); assert.match(onScreen(s), /live_stream\?channel=UCrp_UI8XtuYfpiqluWLD7Lw/);
+  say(s, {event: 'onError', info: 150});
+  assert.match(onScreen(s), /vid00000001/); assert.equal(tv.playing.kind, 'replay'); assert.equal(tv.status(tv.find('cnbc-tv')), 'offline');
+  const t = boot({json: feedOf({sources: [{id: 'cnbc-tv', status: 'unknown'}]})}); await t.X.TV.loadMedia(); t.X.TV.play('cnbc-tv');
+  say(t, {event: 'infoDelivery', info: {playerState: 1, videoData: {isLive: true, title: 'Squawk Box'}}});
+  assert.equal(t.X.TV.playing.kind, 'live'); assert.equal(t.X.TV.current.p.title, 'Squawk Box'); assert.equal(t.X.TV.status(t.X.TV.find('cnbc-tv')), 'live');
+});
+
+test('Watch: search understands tickers and names, and adds live and archive results from the FYNX search', async () => {
+  const live = vid(20, 'Nvidia earnings call LIVE', 'cnbc-tv', 0, {live: true, viewers: 1200}), old = vid(21, 'Nvidia CEO interview', 'bloomberg-tv', 24 * 40), calls = [];
+  const s = boot({json: feedOf({watch: [live, old], calls})}), W = s.X.Watch; await s.X.TV.loadMedia();
+  let r = W.results('NVDA'); assert.deepEqual(Array.from(r.recent, v => v.id), [LIB[0].id, LIB[1].id], 'NVDA also finds Nvidia');
+  assert.equal(W.results('mosaic').recent.length, 1); assert.equal(W.results('zzzz').recent.length, 0);
+  W.choose('NVDA'); await new Promise(f => setTimeout(f, 20));
+  assert.ok(calls.some(u => /kind=watch&q=nvidia$/.test(u)), 'a ticker searches by company name');
+  r = W.results('NVDA'); assert.equal(r.live[0].id, live.id); assert.equal(r.older[0].id, old.id);
+  assert.deepEqual([...W.kept().find], ['NVDA'], 'recent search kept');
+  assert.deepEqual([...W.markets('AMD Price Target Hike Raises Questions; CEO on AI and bitcoin')], ['AMD', 'BTC-USD'], 'names map to markets; CEO and AI are not tickers');
+});
+
+test('Watch: a topic plays its stream first, then its videos; follow, save and history persist under fx-term-watch', async () => {
+  const live = vid(30, 'LIVE: Bitcoin breaks 50,000', 'cnbc-tv', 0, {live: true});
+  const s = boot({json: feedOf({watch: [live]})}), W = s.X.Watch, TV = s.X.TV; await TV.loadMedia();
+  W.playSubject('crypto'); assert.match(onScreen(s), /vid00000003/, 'the library answers at once');
+  await new Promise(f => setTimeout(f, 20)); assert.equal(TV.queue.items[1].id, live.id, 'a stream found later is next');
+  W.playSubject('crypto'); assert.match(onScreen(s), /vid00000030/); assert.equal(TV.playing.kind, 'live');
+  TV.playQueue([LIB[3]]); let k = JSON.parse(s.w.localStorage.getItem('fx-term-watch')); assert.equal(k.hist[0].id, LIB[3].id);
+  say(s, {event: 'infoDelivery', info: {playerState: 1, currentTime: 95, duration: 300}}); TV.stop();
+  k = JSON.parse(s.w.localStorage.getItem('fx-term-watch')); assert.equal(k.hist[0].t, 95, 'resume point');
+  const again = boot({storage: {'fx-term-watch': JSON.stringify({topics: ['fed', 'uranium', 'fed', 7], later: [{id: 'bad', title: 'x'}, LIB[0]], hist: 'junk'})}});
+  assert.deepEqual([...again.X.Watch.kept().topics], ['fed', 'uranium', '7']); assert.equal(again.X.Watch.kept().later.length, 1); assert.equal(again.X.Watch.kept().hist.length, 0);
+});
+
+test('Watch: panel and page render, and a failed search still shows the library and says so', async () => {
+  const s = boot({json: feedOf()}), host = s.mount('tv'); await s.X.TV.loadMedia(); s.T.RENDER.tv();
+  assert.ok(host.querySelector('.stx-search input')); assert.ok(host.querySelectorAll('.stx-topic').length >= 18);
+  const i = host.querySelector('.stx-search input'); i.value = 'nvidia'; i.form.dispatchEvent(new s.w.Event('submit', {cancelable: true, bubbles: true}));
+  await new Promise(f => setTimeout(f, 80));
+  assert.equal(host.querySelectorAll('.stx-row').length, 2); assert.match(host.querySelector('.stx-msg').textContent, /library/);
+  host.querySelector('.stx-save').click(); await new Promise(f => setTimeout(f, 60)); assert.equal(s.X.Watch.kept().later.length, 1);
+  const page = s.doc.createElement('div'); page.className = 'fx-page-body'; s.doc.body.append(page); s.pages.watch(page, 'fed', () => true);
+  assert.match(page.textContent, /Fed & rates/); assert.ok(page.querySelector('.stx-main')); assert.ok(page.querySelectorAll('.stx-card').length >= 1);
 });

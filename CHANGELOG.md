@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-22 — Terminal Studio: search and watch anything in finance, live topics, and correct live status
+
+- New: a search box on FYNX TV (Studio desk, TV wall and the new WATCH page; command `WATCH nvidia`). Matches from the video library appear as you type; the FYNX search (`fn/feed.js?kind=watch`) adds live streams and publisher archives. Only the 24 news and market channels listed in `fn/feed.js` can appear, matched by channel ID.
+- New: 18 topics (Stocks today, AI & chips, Fed & rates, Crypto and more) and any search you follow. A topic plays non-stop: a stream about it when one is on air, then its newest videos; new ones join while it plays.
+- New: up next with autoplay, saved videos, recently watched with resume, the markets a video talks about with their quotes, coming-up events, and videos about the markets on your watchlist. Saved under `fx-term-watch`, synced to the FYNX account.
+- New channels: Fox Business, Bloomberg Podcasts, Kitco, CNBC-TV18, ET Now, Federal Reserve, Al Jazeera, CNA, France 24, Euronews, NBC News, ABC News.
+- Fixed: every channel was marked off air. YouTube shows data centres a bot check, and the feed read it as "offline", so Studio played replays while Bloomberg was live. The feed now reads the page around the player, and says "unknown" when it cannot tell; the player then tries the live stream and falls back to the latest broadcast.
+- Fixed: `fn/market.js?op=quotes` compared prices with the start of the five-day range (NVDA showed +13.18% on a −4.60% day). It now uses the previous session's close.
+- Fixed: breadth names the session it counts when the stock screener is a day behind, the TV wall's most-active list prefers the current quote, chart lines end at the price in their header, and the language button moves into the Terminal header instead of covering the function keys.
+- Design: the Terminal background is pure black (#000) on every desk and page, set in `assets/css/terminal-black.css`.
+- Design: dark note field, Terminal-style buttons, six clocks and nine positioning charts that fit their panels, full panel titles, Ask FYNX in the function-key bar, and 44px touch targets on phones.
+
 ## 2026-12-17 — FYNX Enterprise (organizations, roles, quotas, audit log, white label, contact)
 
 - New public page: https://www.fynxfinanceworld.com/enterprise/ — what FYNX Enterprise includes, how banks, hedge funds, asset managers, private equity, brokers, prop firms, fintech, research organizations, AI companies and software developers use it, the permissions table, security and governance (with planned items clearly marked as not yet available), a white-label preview and a "Talk to FYNX" form that emails the team (falls back to a pre-filled email if the service is unavailable). No customers or partners are named; the console picture is labelled as sample values.

@@ -114,3 +114,55 @@ test('channel outages keep the library but cannot renew a live badge or an old p
   assert.equal(offline.fetchedAt,partial.fetchedAt);
   assert.deepEqual(offline.items,partial.items);
 });
+
+/* --- Studio: bot checks, wider channel list and search ------------------------------------------------------------------ */
+const wallPage = (ch, {live = true, owner = ch.channel} = {}) => '<script>var ytInitialPlayerResponse = ' + JSON.stringify({playabilityStatus: {status: 'LOGIN_REQUIRED', reason: 'Sign in to confirm you’re not a bot'}}) + ';</script><script>var ytInitialData = ' +
+  JSON.stringify({currentVideoEndpoint: {watchEndpoint: {videoId: 'QB5BNdBFujE'}}, contents: [{videoPrimaryInfoRenderer: {title: {runs: [{text: 'Bloomberg Business News Live'}]}, viewCount: {videoViewCountRenderer: {viewCount: {runs: [{text: '2,233'}, {text: ' watching now'}]}, isLive: live}}}}, {videoSecondaryInfoRenderer: {owner: {videoOwnerRenderer: {navigationEndpoint: {browseEndpoint: {browseId: owner}}}}}}]}) + ';</script>';
+test('a bot check on the player no longer reads as off air', () => {
+  const {parseLivePage, liveState, CHANNELS} = require('../fn/feed.js'), ch = CHANNELS[1];
+  const v = parseLivePage(wallPage(ch), ch);
+  assert.equal(v.id, 'QB5BNdBFujE'); assert.equal(v.title, 'Bloomberg Business News Live'); assert.equal(v.viewers, 2233);
+  assert.equal(liveState(wallPage(ch), ch), 'live');
+  assert.equal(parseLivePage(wallPage(ch, {live: false}), ch), null); assert.equal(liveState(wallPage(ch, {live: false}), ch), 'unknown', 'never claims off air behind a check');
+  assert.equal(parseLivePage(wallPage(ch, {owner: 'UCsomebodyelse0000000000'}), ch), null, 'another channel’s stream is not this one');
+  assert.equal(liveState('<script>var ytInitialData = ' + JSON.stringify({metadata: {channelMetadataRenderer: {externalId: ch.channel}}}) + ';</script>', ch), 'offline', 'the channel page means nothing is on air');
+  assert.equal(liveState('<html>consent</html>', ch), 'unknown');
+});
+test('search results: both YouTube row formats, trusted channels only, no Shorts or scheduled streams', () => {
+  const {parseResults, CHANNELS} = require('../fn/feed.js'), [cnbc, bbg] = CHANNELS, now = Date.parse('2026-12-23T05:00:00Z');
+  const row = (id, title, channel, more) => ({videoRenderer: {videoId: id, title: {runs: [{text: title}]}, ownerText: {runs: [{text: 'x', navigationEndpoint: {browseEndpoint: {browseId: channel}}}]}, ...more}});
+  const page = d => '<script>var ytInitialData = ' + JSON.stringify(d) + ';</script>';
+  const rows = parseResults(page({contents: [
+    row('AbCdEfGhIj0', 'Nvidia live', cnbc.channel, {badges: [{metadataBadgeRenderer: {style: 'BADGE_STYLE_TYPE_LIVE_NOW', label: 'LIVE'}}], viewCountText: {runs: [{text: '2.1K'}, {text: ' watching'}]}}),
+    row('AbCdEfGhIj1', 'Nvidia falls', cnbc.channel, {publishedTimeText: {simpleText: '3 hours ago'}, lengthText: {simpleText: '6:21'}}),
+    row('AbCdEfGhIj2', 'FREE NVIDIA SIGNALS LIVE', 'UCscamscamscamscamscams0', {badges: [{metadataBadgeRenderer: {style: 'BADGE_STYLE_TYPE_LIVE_NOW'}}]}),
+    row('AbCdEfGhIj3', 'Later today', cnbc.channel, {upcomingEventData: {startTime: '1'}}),
+    {lockupViewModel: {contentId: 'AbCdEfGhIj4', contentType: 'LOCKUP_CONTENT_TYPE_VIDEO', contentImage: {thumbnailViewModel: {overlays: [{badges: [{thumbnailBadgeViewModel: {text: '5:02', badgeStyle: 'THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT'}}]}]}}, metadata: {lockupMetadataViewModel: {title: {content: 'Uranium demand'}, image: {x: {browseEndpoint: {browseId: bbg.channel}}}, metadata: {rows: [{text: {content: '17K views'}}, {text: {content: '8 months ago'}}]}}}}}
+  ]}), null, now);
+  assert.deepEqual(rows.map(v => v.id), ['AbCdEfGhIj0', 'AbCdEfGhIj1', 'AbCdEfGhIj4']);
+  assert.equal(rows[0].live, true); assert.equal(rows[0].viewers, 2100);
+  assert.equal(rows[1].publishedAt, '2026-12-23T02:00:00.000Z'); assert.equal(rows[1].length, '6:21');
+  assert.equal(rows[2].source, 'bloomberg-tv'); assert.equal(rows[2].publishedAt.slice(0, 7), '2026-04');
+  assert.equal(parseResults('<html>blocked</html>'), null);
+});
+test('kind=watch checks its input, merges searches, and reports an outage instead of an empty answer', async () => {
+  const handler = require('../fn/feed.js'), {CHANNELS} = handler, prior = global.fetch, urls = [];
+  const request = async query => { const r = {headers: {}, setHeader(k, v) { this.headers[k] = v; }, status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; }}; await handler({method: 'GET', query}, r); return r; };
+  const page = '<script>var ytInitialData = ' + JSON.stringify({a: {videoRenderer: {videoId: 'AbCdEfGhIj1', title: {simpleText: 'Uranium rally'}, publishedTimeText: {simpleText: '2 days ago'}, ownerText: {runs: [{navigationEndpoint: {browseEndpoint: {browseId: CHANNELS[0].channel}}}]}}}}) + ';</script>';
+  try {
+    global.fetch = async u => { urls.push(String(u)); return {ok: true, text: async () => page}; };
+    assert.equal((await request({kind: 'watch', q: ' '})).code, 400);
+    const ok = await request({kind: 'watch', q: '  Uranium <b>&& '});
+    assert.equal(ok.code, 200); assert.equal(ok.body.q, 'uranium b &&'); assert.deepEqual(ok.body.items.map(v => v.id), ['AbCdEfGhIj1']); assert.match(ok.headers['Cache-Control'], /s-maxage=600/);
+    assert.ok(urls.every(u => u.startsWith('https://www.youtube.com/')));
+    global.fetch = async () => ({ok: true, text: async () => '<html>blocked</html>'});
+    assert.equal((await request({kind: 'watch', q: 'uranium'})).code, 502);
+  } finally { global.fetch = prior; }
+});
+test('quotes compare with the previous session, not with the start of the range', async () => {
+  const handler = require('../fn/market.js'), prior = global.fetch, day = d => Date.parse(`2026-12-${d}T14:30:00Z`) / 1000;
+  const chart = {chart: {result: [{meta: {symbol: 'NVDA', regularMarketPrice: 134.93, regularMarketTime: Date.parse('2026-12-22T21:00:00Z') / 1000, gmtoffset: -18000, chartPreviousClose: 119.22, previousClose: 119.22}, timestamp: [16, 17, 18, 21, 22].map(day), indicators: {quote: [{close: [123.28, 137.77, 141.22, 141.44, 134.93]}]}}]}};
+  const r = {setHeader() {}, status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; }, send(b) { this.body = JSON.parse(b); return this; }};
+  try { global.fetch = async () => ({ok: true, json: async () => chart}); await handler({method: 'GET', query: {op: 'quotes', symbols: 'NVDA'}}, r); } finally { global.fetch = prior; }
+  assert.equal(r.body.quotes.NVDA.previousClose, 141.44); assert.ok(Math.abs(r.body.quotes.NVDA.changePercent + 4.6026) < 0.01);
+});
