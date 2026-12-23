@@ -60,3 +60,6 @@ test('terminal.html loads the desk before app.js, with its styles', () => {
   assert.ok(at('live-feed') > at('studio-tv') && at('live-desk') > at('live-feed') && at('app') > at('live-desk')); assert.ok(h.includes('/assets/css/terminal-live.css'));
 });
 test('the desk says the prices are not official exchange prices', () => assert.match(fs.readFileSync(path.join(root, 'assets/js/terminal/live-desk.js'), 'utf8'), /not the official exchange price/));
+test('no timer runs while the desk is closed', () => {
+  const s = fs.readFileSync(path.join(root, 'assets/js/terminal/live-desk.js'), 'utf8'); assert.deepEqual(s.match(/setInterval\([a-z]+/g), ['setInterval(loop', 'setInterval(second']); assert.ok(s.includes('clearInterval(painter)') && s.includes('clearInterval(seconds)'));
+});

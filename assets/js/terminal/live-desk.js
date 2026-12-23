@@ -229,10 +229,10 @@
     if (!items.length) v.list.append(el('p', 'fx-empty', opt.wire === 'alerts' ? `Watching for single trades over $${feed.alerts.min / 1000}K and sudden moves.` : 'Loading headlines…'));
   }
   // The wire reads itself: the highlight steps down the headlines every five seconds, unless someone is using the list.
-  setInterval(() => {
+  function readOn() {
     const v = built.get($('b-lvn')), l = v?.list; if (!l || !l.isConnected || document.hidden || reduced.matches || l.matches(':hover') || l.contains(document.activeElement)) return; const rows = l.querySelectorAll('.lv-n'); if (rows.length < 2) return;
     rows[v.cursor]?.classList.remove('read'); v.cursor = (v.cursor + 1) % rows.length; const r = rows[v.cursor]; r.classList.add('read'); l.scrollTo({top: Math.max(0, r.offsetTop - l.offsetTop - l.clientHeight / 3), behavior: 'smooth'});
-  }, 5000);
+  }
 
   /* --- the bar above the desk: clocks, status, alert, moving tape ------------------------------------------------ */
   const CITIES = [['New York', 'America/New_York', 'NYSE', 9.5, 16], ['London', 'Europe/London', 'LSE', 8, 16.5], ['Hong Kong', 'Asia/Hong_Kong', 'HKEX', 9.5, 16, 12, 13], ['Tokyo', 'Asia/Tokyo', 'TSE', 9, 15.5, 11.5, 12.5]];
@@ -291,17 +291,24 @@
     if (mine) headline(); if (beatNo % 2 === 0) tape(); if (due.book) { due.book = false; book(); } if (beatNo % 4 === 0) { top(); if (mine || due.candle) { draw(); } } if (due.candle || beatNo % 14 === 0) { due.candle = false; vwap(); }
     if (due.heat && beatNo % 7 === 0) { due.heat = false; heat(); } if (due.wire || beatNo % 70 === 0) { due.wire = false; wire(); }
   }
-  setInterval(() => { try { paint(); } catch (e) { T.report('live-desk', e); } }, 140);
+  const loop = () => { try { paint(); } catch (e) { T.report('live-desk', e); } };
+  let painter = 0, seconds = 0, count = 0; // both timers exist only while the desk (or its connection) is in use
   function sync() {
     const desk = main.dataset.desk === 'live', on = !document.hidden && onScreen();
     if (bar.hidden === desk) { bar.hidden = !desk; document.body.classList.toggle('fx-livedesk', desk); if (desk && !cells.size) buildTape(); }
     if (on) { gone = 0; if (feed.status === 'idle') { ink = null; feed.start(); wantQuotes(); } } else if (feed.status !== 'idle' && ++gone > 15) feed.stop(); // a short look away keeps the connection
+    if (on && !painter) painter = setInterval(loop, 140); else if (!on && painter) { clearInterval(painter); painter = 0; }
+    const busy = on || feed.status !== 'idle'; if (busy && !seconds) seconds = setInterval(second, 1000); else if (!busy && seconds) { clearInterval(seconds); seconds = 0; }
     paintBar();
   }
+  function second() {
+    count++; sync(); if (document.hidden) return; if (count % 5 === 0) readOn();
+    // Candles are re-read every ten minutes so a long session keeps exact figures.
+    if (count % 600 === 0 && feed.status === 'live') for (const r of new Set(['1D', opt.range])) feed.load(feed.selected, r, true).catch(() => {});
+  }
+  // Every desk change rebuilds the grid and sets data-desk, so this also sees panels added to other desks.
   new MutationObserver(() => { sync(); wantQuotes(); }).observe(main, {attributes: true, attributeFilter: ['data-desk']});
-  setInterval(sync, 1000); document.addEventListener('visibilitychange', sync); setTimeout(sync, 0);
-  // Candles are re-read every ten minutes so a long session keeps exact figures.
-  setInterval(() => { if (feed.status === 'live' && !document.hidden) for (const r of new Set(['1D', opt.range])) feed.load(feed.selected, r, true).catch(() => {}); }, 600000);
+  document.addEventListener('visibilitychange', sync); setTimeout(sync, 0);
 
   /* --- commands: LIVE TSLA anywhere; on this desk a plain market name switches the desk ------------------------------ */
   document.addEventListener('submit', e => {
