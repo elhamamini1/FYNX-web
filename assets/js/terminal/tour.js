@@ -86,10 +86,15 @@
   const HEADER = [
     ['#fx-command', 'Command bar', 'Type any market (EURUSD, AAPL, gold), a desk (FOREX) or a command such as NEWS, CAL, STR or HELP, then press Enter. Press / from anywhere to jump here.'],
     ['#fx-mmenu', 'Menu', 'On a phone, your plan, the data feeds, this tour, Build your own, Edit layout and Exit are in this menu.'],
+    ['#fx-tb-status', 'Market status', 'Whether the New York market is open and when that changes. Click it for the world’s trading sessions, the market mood and the data feeds.'],
     ['#fx-clocks', 'Market sessions', 'The world’s trading sessions at a glance — which are open now and which open next.'],
     ['#fx-live', 'Live status', 'Shows whether live data is connected. Click it to see every data source and how fresh it is.'],
     ['#fx-deskbar-list', 'Desks: ready-made layouts', 'Each desk is a ready-made layout for a style of trading — ALL, STOCKS, FOREX, BONDS, CRYPTO and more. Pick one and every panel reloads for it.'],
+    ['#fx-tb-markets', 'Markets', 'A desk for each kind of market: stocks, indices, forex, crypto, futures, commodities, bonds, options and funds.'],
+    ['#fx-tb-research', 'Research', 'The research desks: Quant, Strategy, the Qlib library and AI Lab.'],
+    ['#fx-tb-trader', 'Trader', 'Your own trading: overview, daily plan, trade validator, risk and results from your journal.'],
     ['#fx-find-btn', 'Find any market', 'Search markets worldwide. Choose one and every panel reloads for that market.'],
+    ['#fx-tb-account', 'Account', 'Your plan, Build your own, Edit layout, language, this tour and Exit are in this menu.'],
     ['#fx-edit', 'Edit your layout', 'Make the Terminal yours: move, swap, remove or add panels. Your layout is saved for each desk, and Reset to default brings the original back.'],
     ['#fx-build', 'Build your own', 'Create a private tool of your own and add it to your Terminal as a panel.'],
     ['#fx-quotes', 'Quote strip', 'Key markets with live prices and day change. Click any quote to chart it.'],
@@ -101,7 +106,7 @@
   ];
 
   function steps() {
-    const list = [{title: 'Welcome to FYNX Terminal', body: 'Here is a quick tour of everything on your screen: the controls along the top, then each panel one by one. Use Next to continue, or Skip tour at any time. You can replay it later from the Tour button.'}];
+    const list = [{title: 'Welcome to FYNX Terminal', body: 'Here is a quick tour of everything on your screen: the controls along the top, then each panel one by one. Use Next to continue, or Skip tour at any time. Type TOUR to replay it later.'}];
     for (const [sel, title, body] of HEADER) if (visible(document.querySelector(sel))) list.push({sel, title, body});
     for (const sec of document.querySelectorAll('#fx-main > section.tp:not(.tp-empty)')) {
       const kind = sec.id.replace(/^tp-/, ''), code = sec.querySelector('h2 b')?.textContent || '', name = sec.querySelector('h2 span')?.textContent || code;
@@ -110,7 +115,7 @@
       list.push({sel: '#' + sec.id, title: `${code ? code + ' · ' : ''}${name}`, body: body + (hasTabs || hasLink ? ' ' + [hasTabs && 'The small tabs change the view', hasLink && '▸ in the corner opens the full page'].filter(Boolean).join('; ') + '.' : '')});
     }
     for (const [sel, title, body] of FOOTER) if (visible(document.querySelector(sel))) list.push({sel, title, body});
-    list.push({title: 'You’re all set', body: 'That’s the whole Terminal. Start with a desk that matches how you trade, then press Edit to make it yours. Type HELP for every command, or press Tour to watch this again.'});
+    list.push({title: 'You’re all set', body: 'That’s the whole Terminal. Start with a desk that matches how you trade, then use Edit layout to make it yours. Type HELP for every command, or TOUR to watch this again.'});
     return list;
   }
   function visible(n) { if (!n) return false; const r = n.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(n).visibility !== 'hidden'; }

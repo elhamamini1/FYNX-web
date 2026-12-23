@@ -270,6 +270,8 @@ async function boot({time = NOW, width = 1600, height = 1100, filingsDown = fals
   if (phone) await page.waitForSelector('html.fi-ready');
   return {ctx, page, errors, seen};
 }
+// Edit layout is in the Account menu of the desktop top bar.
+async function editLayout(page) { await page.click('#fx-tb-account'); await page.click('#fx-tb-account-menu >> text=/Edit layout|Finish editing/'); }
 async function openCommands(page) {
   if (await page.locator('dialog#fx-msheet:not([open])').count()) await page.tap('#fx-mmenu');
 }
@@ -503,7 +505,7 @@ test('DES company snapshot: tags, performance vs S&P 500, financial overview fro
 
 test('Edit: rows are not capped at 28 boxes and "+ All panels" fits every panel on one desk', async () => {
   const {ctx, page, errors} = await boot();
-  await page.click('#fx-edit'); await page.clock.runFor(300);
+  await editLayout(page); await page.clock.runFor(300);
   const info = () => page.evaluate(() => ({boxes: document.querySelectorAll('#fx-main > section.tp').length, panels: document.querySelectorAll('#fx-main > section.tp:not(.tp-empty)').length}));
   const start = await info();
   for (let i = 0; i < 6; i++) { await page.click('#fx-ed-row'); await page.clock.runFor(200); }
@@ -549,7 +551,7 @@ test('CSENT and CFNG: crypto Fear & Greed, Altcoin Season, average RSI and the c
   await shot(page, 'crypto-sentiment.png');
   await command(page, 'SENTIMENT'); await page.waitForSelector('.cr-sec');
   await page.click('.fx-page-close').catch(() => {}); await page.keyboard.press('Escape'); await page.clock.runFor(300);
-  await page.click('#fx-deskbar-list >> text=CRYPTO'); await page.clock.runFor(1500);
+  await page.click('#fx-tb-markets'); await page.click('#fx-tb-markets-menu >> text=Crypto'); await page.clock.runFor(1500);
   await page.waitForSelector('#b-cfng .cr-card');
   assert.match(await page.textContent('#b-cfng'), /CRYPTO FEAR & GREED.*ALTCOIN SEASON.*AVERAGE CRYPTO RSI/);
   assert.deepEqual(errors, []);
@@ -744,13 +746,13 @@ test('Pro member: advanced industry analytics with rotation map and ranked table
 
 test('FYNX owner: lifetime unlimited badge, no limits on DOM/Order Flow, every premium page opens', async () => {
   const {ctx, page, errors} = await boot({plan: {tier: 'pro', owner: true, used: 10000, industries: industriesFixture()}});
-  await page.waitForSelector('#fx-plan.owner');
+  await page.waitForSelector('#fx-plan.owner', {state: 'attached'}); // shown in the Account menu
   assert.match(await page.textContent('#fx-plan'), /FYNX OWNER ∞/);
   assert.equal(await page.getAttribute('#fx-plan', 'title'), 'FYNX Owner — Lifetime Unlimited Access');
   for (const c of ['DOM', 'ORDERFLOW', 'OVERVIEW', 'HMAP', 'FILINGS AAPL', 'SENTIMENT', 'CSENT', 'HOURS', 'WIRE', 'VCLUST', 'ISEAS', 'BTEST', 'FCAST', 'OPTLAB', 'EARNPREV', 'COMPLY', 'FACTORLOOP', 'VALUE']) { await command(page, c); await page.clock.runFor(400); assert.equal(await page.$('.fxp-lock'), null, c + ' is open'); assert.equal(await page.$('.fxp-dlg'), null, c + ' shows no paywall'); }
   await command(page, 'INDUSTRIES'); await page.waitForSelector('.ia-table');
   const charged = await usageCharges(page); assert.ok(charged.length >= 8, 'premium pages still record usage on the server'); 
-  await page.click('#fx-plan'); await page.clock.runFor(200);
+  await page.click('#fx-tb-account'); await page.click('#fx-tb-account-menu >> text=Plan'); await page.clock.runFor(200);
   assert.equal(await page.$('.fxp-dlg'), null, 'the owner is never sent to checkout');
   assert.deepEqual(errors, []);
   await ctx.close();
@@ -1372,7 +1374,7 @@ test('account sync: a workspace customised on one device opens the same on a new
   // Device A: a big monitor. Customise the ALL desk with the real Edit controls.
   const A = await boot({width: 3440, height: 1440, account: {server, uid: 'alice'}});
   assert.ok(await synced(A.page), 'A connected to the account');
-  await A.page.click('#fx-edit'); await A.page.clock.runFor(300);
+  await editLayout(A.page); await A.page.clock.runFor(300);
   for (let i = 0; i < 2; i++) { await A.page.click('#fx-ed-row'); await A.page.clock.runFor(200); }
   await A.page.click('#fx-ed-all'); await A.page.clock.runFor(800);
   await A.page.click('#fx-ed-done'); await A.page.clock.runFor(300);
@@ -1405,17 +1407,17 @@ test('account sync: two devices open at once see each other’s changes without 
   assert.ok(await synced(B.page));
   const before = (await boxesOf(B.page)).length;
   // A adds every panel.
-  await A.page.click('#fx-edit'); await A.page.clock.runFor(300); await A.page.click('#fx-ed-all'); await A.page.clock.runFor(800); await A.page.click('#fx-ed-done');
+  await editLayout(A.page); await A.page.clock.runFor(300); await A.page.click('#fx-ed-all'); await A.page.clock.runFor(800); await A.page.click('#fx-ed-done');
   const want = (await boxesOf(A.page)).length; assert.ok(want > before);
   // B is in the middle of editing: its screen is not replaced under the user.
-  await B.page.click('#fx-edit'); await B.page.clock.runFor(300);
+  await editLayout(B.page); await B.page.clock.runFor(300);
   for (let i = 0; i < 30 && !(await server.settings('alice'))['fx-term-layout-all']; i++) { await A.page.clock.runFor(1000); await new Promise(r => setTimeout(r, 30)); }
   await B.page.evaluate(() => window.FynxSavedSettings.refresh()); await B.page.clock.runFor(2000);
   assert.equal((await boxesOf(B.page)).length, before, 'no change while B is editing');
   await B.page.click('#fx-ed-done');
   assert.ok(await until(B.page, n => document.querySelectorAll('#fx-main > section.tp:not(.tp-empty)').length === n, want), 'B shows A’s layout as soon as editing ends, without a reload');
   // A different desk changed on B reaches A live; A's own current desk choice is not hijacked.
-  await command(B.page, 'STOCKS'); await B.page.click('#fx-edit'); await B.page.clock.runFor(300); await B.page.click('#fx-ed-row'); await B.page.clock.runFor(300); await B.page.click('#fx-ed-done');
+  await command(B.page, 'STOCKS'); await editLayout(B.page); await B.page.clock.runFor(300); await B.page.click('#fx-ed-row'); await B.page.clock.runFor(300); await B.page.click('#fx-ed-done');
   const stocksB = await B.page.evaluate(() => localStorage.getItem('fx-term-layout-stocks'));
   assert.ok(await until(A.page, () => window.FynxSavedSettings.refresh().then(() => true)) || true);
   let got = null; for (let i = 0; i < 40 && got !== stocksB; i++) { await B.page.clock.runFor(1000); await A.page.evaluate(() => window.FynxSavedSettings.refresh()); await A.page.clock.runFor(1000); got = await A.page.evaluate(() => localStorage.getItem('fx-term-layout-stocks')); }
@@ -2501,3 +2503,54 @@ for (const [zone, width, bank, time, date, clock, next] of BANK_CLOCK_CASES) {
     } finally { await ctx.close(); }
   });
 }
+
+/* ---------- two-row top bar (topbar.js) ---------- */
+const TOP_BELL = {items: [{id: 'a', title: 'AAPL +5.10% today', category: 'market_alerts', read: false, timestamp: new Date(NOW).toISOString(), sourceUrl: '/terminal.html?sym=AAPL', metadata: {symbol: 'AAPL'}}]};
+test('top bar: every original button is still reachable, and each menu entry presses the original', async () => {
+  const {ctx, page, errors} = await boot({width: 1440, height: 900, bridge: TOP_BELL, plan: {tier: 'pro', used: 0}, url: '?desk=studio'});
+  try {
+    await page.clock.runFor(4000);
+    const names = sel => page.$$eval(sel, n => n.filter(x => x.getClientRects().length).map(x => x.dataset.tb || x.querySelector('span')?.textContent || x.textContent));
+    const menu = async id => { await page.click('#' + id); await page.clock.runFor(50); assert.equal(await page.getAttribute('#' + id, 'aria-expanded'), 'true'); return names(`#${id}-menu .fx-tb-row`); };
+    await shot(page, 'topbar-1440.png');
+    // Every desk is in the row or in one menu, once.
+    const all = await page.$$eval('#fx-deskbar-list .fx-desk', b => b.map(x => x.dataset.tb));
+    const row = await names('#fx-deskbar-list .fx-desk'), markets = await menu('fx-tb-markets'); await shot(page, 'topbar-markets.png');
+    const research = await menu('fx-tb-research');
+    assert.deepEqual([...row, ...markets, ...research].sort(), [...all].sort()); assert.equal(all.length, 19);
+    assert.deepEqual(row, ['All desks', 'Studio', 'Monitor', 'Dashboard', 'World', 'Economy']);
+    await page.keyboard.press('Escape'); assert.equal(await page.isHidden('#fx-tb-research-menu'), true, 'Esc closes the menu'); assert.equal(await page.evaluate(() => document.activeElement.id), 'fx-tb-research');
+    // A desk from a menu loads that desk and names it on the button.
+    await menu('fx-tb-markets'); await page.click('#fx-tb-markets-menu >> text=Crypto'); await page.clock.runFor(1200);
+    assert.match(page.url(), /desk=crypto/); assert.equal(await page.textContent('.fx-desk.on'), 'CRYPTO'); assert.match(await page.textContent('#fx-tb-markets'), /Markets: Crypto/);
+    assert.deepEqual((await menu('fx-tb-status')).slice(0, 4), ['Sydney', 'Tokyo', 'London', 'New York']); await shot(page, 'topbar-status.png');
+    await page.click('#fx-tb-status-menu >> text=Data feeds'); await page.clock.runFor(500); assert.match(page.url(), /#sources/); await page.keyboard.press('Escape'); await page.clock.runFor(500);
+    const items = await menu('fx-tb-account'); await shot(page, 'topbar-account.png');
+    for (const x of ['Plan', 'Build your own', 'Edit layout', 'Take the tour', 'Exit to website']) assert.ok(items.includes(x), x + ' in Account');
+    await page.click('#fx-tb-account-menu >> text=Edit layout'); await page.clock.runFor(300); assert.ok(await page.isVisible('#fx-editbar'));
+    await menu('fx-tb-account'); await page.click('#fx-tb-account-menu >> text=Finish editing'); await page.clock.runFor(300); assert.ok(await page.isHidden('#fx-editbar'));
+    const trader = await menu('fx-tb-trader'); await shot(page, 'topbar-trader.png');
+    assert.deepEqual(trader.filter(x => /^(Overview|Daily Plan|Validator|Risk|Probability|Analytics|Discipline|Scanner|Backtest)$/.test(x)).length, 9);
+    assert.equal(trader.length - (await page.$('#fx-tb-trader-menu .note') ? 1 : 0), await page.$$eval('.tr-nav-btn', b => b.length), 'every Trader page is listed');
+    await page.click('#fx-tb-trader-menu >> text=Daily Plan'); await page.clock.runFor(500); assert.match(page.url(), /#tplan/); await page.keyboard.press('Escape'); await page.clock.runFor(500);
+    await page.keyboard.press('Control+k'); assert.equal(await page.evaluate(() => document.activeElement.id), 'fx-command');
+    assert.deepEqual(errors, []);
+  } finally { await ctx.close(); }
+});
+
+test('top bar: fits every desktop width, and a phone width gets the original header back', async () => {
+  const {ctx, page, errors} = await boot({width: 1710, height: 1000, bridge: TOP_BELL, plan: {tier: 'pro', used: 0}});
+  try {
+    await command(page, 'AAPL NVDA MSFT'); await page.clock.runFor(1500);
+    for (const w of [2560, 1710, 1440, 1280, 1100, 900, 761]) {
+      await page.setViewportSize({width: w, height: 900}); await page.clock.runFor(200);
+      const r = await page.evaluate(() => { const vw = document.documentElement.clientWidth, out = [], items = [...document.querySelectorAll('header.fx-top>*,.fx-deskbar>*,#fx-deskbar-list>*')].filter(n => !['fx-deskbar-list', 'fx-cmd-msg'].includes(n.id) && getComputedStyle(n).visibility !== 'hidden' && n.getClientRects().length && n.textContent + n.innerHTML);
+        const box = items.map(n => [n.id || n.className, n.getBoundingClientRect()]).filter(([, b]) => b.width > 1); for (const [k, b] of box) if (b.left < -1 || b.right > vw + 1) out.push(k + ' off screen');
+        box.forEach(([k, a], i) => box.slice(i + 1).forEach(([j, b]) => { if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) out.push(k + ' over ' + j); })); return {out, sw: document.documentElement.scrollWidth - vw}; });
+      assert.deepEqual(r.out, [], w + 'px'); assert.ok(r.sw <= 1, `${w}px: no sideways scroll`); await shot(page, `topbar-w${w}.png`);
+    }
+    await page.setViewportSize({width: 393, height: 852}); await page.clock.runFor(400);
+    assert.equal(await page.$$eval('.fx-tb', n => n.filter(x => x.getClientRects().length).length), 0); assert.equal(await page.$eval('#fx-find-btn', n => n.parentElement.className), 'fx-deskbar');
+    assert.deepEqual(errors, []);
+  } finally { await ctx.close(); }
+});

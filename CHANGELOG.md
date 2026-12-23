@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-22 — Terminal: a simpler two-row top bar
+
+- Design: the top of the Terminal is now two rows instead of four on computers and tablets. Row 1 has the search, the market status, alerts, full screen and Account. Row 2 has the desks, Scanner, the panel view and Trader.
+- Every button is still there. The market desks (stocks, indices, forex, crypto, futures, commodities, bonds, options, funds) are in the Markets menu and Quant, Strategy, Qlib and AI Lab are in Research. Plan, Build your own, Edit layout, language, tour and Exit are in Account. The session clocks, market mood and data feeds are under the market status. The Trader pages are in the Trader menu.
+- New: Command K (Ctrl K on Windows) goes to the search. `/` still works.
+- Phones, FYNX Plus and everything below the top bar are unchanged. The new files are `assets/js/terminal/topbar.js` and `assets/css/terminal-topbar.css`; removing their two tags from `terminal.html` brings the old bar back.
+
 ## 2026-12-23 — Google and Apple sign-in stay in the sign-in window
 
 - Changed: choosing Google or Apple in the sign-in window no longer moves the reader to the full white sign-in page. The page behind the window opens the provider, the window stays in place, and the reader returns to the same page signed in. Cancelling returns to the window with a message.
