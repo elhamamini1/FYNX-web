@@ -1,6 +1,38 @@
 {
- "generatedAt": "2026-12-23T11:35:34.113Z",
+ "generatedAt": "2026-12-23T19:05:14.684Z",
  "items": [
+  {
+   "reason": "sensitive subject",
+   "title": "Trump Crypto Scandal Deepens as $45M Investor Payment Is Followed by SEC Reprieve in Fraud Case",
+   "sources": [
+    "International Business Times UK"
+   ],
+   "at": "2026-12-23T19:05:14.684Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "title": "US charges alleged head of Myanmar crypto scam network after extradition from Japan",
+   "sources": [
+    "Antigua News"
+   ],
+   "at": "2026-12-23T19:05:14.684Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "title": "US Extradites Chinese National From Japan in Crypto Fraud Case",
+   "sources": [
+    "TOKENPOST"
+   ],
+   "at": "2026-12-23T19:05:14.684Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "title": "China accused the United States of undermining international rules and threatened \"countermeasures\" after US lawmakers passed legislation to tighten export controls on chips crucial to AI. | via ANC 24/7 Link to the full story in the comments section.",
+   "sources": [
+    "Facebook"
+   ],
+   "at": "2026-12-23T19:05:14.684Z"
+  },
   {
    "reason": "sensitive subject",
    "title": "US Extradites Chinese National From Japan in Crypto Fraud Case",
@@ -330,78 +362,6 @@
     "UKNIP"
    ],
    "at": "2026-12-20T23:39:11.485Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "Senate approves chip export control bills amid Nvidia scandal, sends to House",
-   "sources": [
-    "CNBC"
-   ],
-   "at": "2026-12-20T18:32:58.862Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "A Crypto Billionaire’s Sudden Death Has Left His Fortune and Company in Limbo",
-   "sources": [
-    "WSJ"
-   ],
-   "at": "2026-12-20T18:32:58.862Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "'I'm Scared To Death’—Leak Fuels Bank Collapse Fears After Serious Warning Sparked Bitcoin Price Panic",
-   "sources": [
-    "Forbes"
-   ],
-   "at": "2026-12-20T18:32:58.862Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "Crypto, bots & dead drops… Inside Putin’s frontline drugs crisis as troops get high on pills ordered to trenches by app",
-   "sources": [
-    "The Sun"
-   ],
-   "at": "2026-12-20T18:32:58.862Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "CRYPTO FRAUD Operation Atlantic freezes $12 million in international cryptocurrency fraud crackdown",
-   "sources": [
-    "UKNIP"
-   ],
-   "at": "2026-12-20T18:32:58.862Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "‘60 Minutes’ Investigates How a Secret Affair Unraveled a Massive AI Chip Scandal Involving China and Nvidia",
-   "sources": [
-    "JubileeCast"
-   ],
-   "at": "2026-12-20T18:32:58.862Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "CRYPTO FRAUD Operation Atlantic freezes $12 million in international cryptocurrency fraud crackdown",
-   "sources": [
-    "UKNIP"
-   ],
-   "at": "2026-12-20T12:31:54.969Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "‘60 Minutes’ Investigates How a Secret Affair Unraveled a Massive AI Chip Scandal Involving China and Nvidia",
-   "sources": [
-    "JubileeCast"
-   ],
-   "at": "2026-12-20T12:31:54.969Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "US Intensifies AI Chip Export Controls as China Smuggling Allegations Raise National Security Concerns",
-   "sources": [
-    "BBN Times"
-   ],
-   "at": "2026-12-20T12:31:54.969Z"
   }
  ]
 }
