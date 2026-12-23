@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-23 — Google and Apple sign-in stay in the sign-in window
+
+- Changed: choosing Google or Apple in the sign-in window no longer moves the reader to the full white sign-in page. The page behind the window opens the provider, the window stays in place, and the reader returns to the same page signed in. Cancelling returns to the window with a message.
+- Fixed: signing in from an address with a #section reloads the page instead of leaving the window open.
+- `/auth/login` and `/auth/signup` remain for direct links, email links and browsers without JavaScript.
+
 ## 2026-12-22 — Terminal full screen
 
 - New: a full screen icon beside Exit in the Terminal. It fills the screen with the open desk or page and hides every bar and button. Esc, or the icon that appears when the mouse moves, brings them back.
