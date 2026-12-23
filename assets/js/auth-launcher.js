@@ -21,6 +21,31 @@
     }
     outsideInert.clear();
   }
+  // Google and Apple open from this page, not from inside the sign-in frame: Safari restricts pop-ups
+  // that belong to a frame. The window stays on screen while the reader confirms with the provider.
+  let sdkPromise;
+  function loadSdk() {
+    if (!sdkPromise) sdkPromise = Promise.all([
+      import('/auth/firebase.js?v=20261206-clean-urls-1'),
+      import('https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js')
+    ]).then(async ([config, api]) => { await config.authPersistenceReady; return {config, api}; })
+      .catch(error => { sdkPromise = null; throw Object.assign(new Error('Sign-in could not load.', {cause: error}), {code: 'auth/network-request-failed'}); });
+    return sdkPromise;
+  }
+  // Called by auth/auth-form.js inside the frame. Resolves with the signed-in user; errors keep their Firebase code.
+  async function provider(name) {
+    const {config, api} = await loadSdk();
+    await config.prepareSignIn?.({popup: true});
+    const instance = name === 'apple' ? new api.OAuthProvider('apple.com') : new api.GoogleAuthProvider();
+    try { return (await api.signInWithPopup(config.auth, instance)).user; }
+    catch (error) {
+      if (error?.code !== 'auth/multi-factor-auth-required') throw error;
+      const {withMfa} = await import('/assets/js/mfa.js?v=20261206-clean-urls-1');
+      return (await withMfa(() => Promise.reject(error))).user;
+    }
+  }
+  // The two-step code prompt is a native dialog shown above this window; it manages its own focus and Escape.
+  const inPrompt = target => !!target?.closest?.('dialog[open]');
   const PAGES = {login: '/auth/login', signup: '/auth/signup', forgot: '/auth/forgot'};
   function style() {
     if (document.getElementById('fx-signin-style')) return;
@@ -58,9 +83,9 @@
     box.append(close, wait, frame); overlay.append(box); document.body.append(overlay);
     close.addEventListener('click', hide);
     overlay.addEventListener('mousedown', e => { if (e.target === overlay) hide(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && overlay && !overlay.hidden) { e.preventDefault(); hide(); } });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && overlay && !overlay.hidden && !inPrompt(e.target)) { e.preventDefault(); hide(); } });
     document.addEventListener('focusin', e => {
-      if (overlay && !overlay.hidden && !overlay.contains(e.target)) {
+      if (overlay && !overlay.hidden && !overlay.contains(e.target) && !inPrompt(e.target)) {
         overlay.querySelector('.fx-signin-close')?.focus();
       }
     }, true);
@@ -68,12 +93,14 @@
       if (e.origin !== location.origin || !e.data || !e.data.fynxAuth) return;
       if (e.data.fynxAuth === 'size' && e.data.height) frame.style.height = Math.min(Math.max(e.data.height, 360), 1200) + 'px';
       if (e.data.fynxAuth === 'close') hide();
-      // Google and Apple continue on the full sign-in page (pop-ups from inside a frame are unreliable).
+      // Only a sign-in form cached before the provider() hand-off still asks for the full page.
       if (e.data.fynxAuth === 'navigate' && typeof e.data.url === 'string' && /^\/auth\/(login|signup)(?:\.html)?\?/.test(e.data.url)) location.assign(e.data.url);
     });
   }
   function open(mode, returnTo) {
     if (!overlay) build();
+    // Ready before the first tap, so the provider window opens while the tap still counts.
+    loadSdk().catch(() => {});
     const page = PAGES[mode] || PAGES.login;
     const url = new URL(page, location.origin); url.searchParams.set('embed', '1');
     url.searchParams.set('returnTo', returnTo || (location.pathname + location.search + location.hash));
@@ -91,7 +118,7 @@
     unlockPage();
     frame.src = 'about:blank'; lastFocus?.focus?.();
   }
-  window.FynxAuth = {open, close: hide};
+  window.FynxAuth = {open, close: hide, provider};
   document.addEventListener('click', e => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const a = e.target.closest && e.target.closest('a[href]'); if (!a || a.target === '_blank') return;

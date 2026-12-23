@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'assets/js/auth-launcher.js'
+      - 'auth/auth-form.js'
       - 'scripts/test-auth-launcher-modal.cjs'
       - '.github/workflows/auth-launcher-modal.yml'
   workflow_dispatch:
