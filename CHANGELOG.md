@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-23 — Terminal: the LIVE desk
+
+- New: a LIVE desk beside All desks, with prices that move on screen around the clock. Watchlist (20 stocks, 12 indices and commodities, 12 coins), line or candle chart, order book, every trade as it happens, the biggest trades, VWAP and volume at price, a live heat map with movers, and alerts with the news wire. Every panel can be added to any other desk with Edit layout.
+- New: a bar on that desk with New York, London, Hong Kong and Tokyo clocks, large-trade and sudden-move alerts (optional sound) and a moving price tape.
+- Commands: `LIVE` opens the desk (it opened the TV wall before; use `TV`), `LIVE TSLA` opens it on Tesla. On the desk, typing TSLA, GOLD or BTC switches it.
+- Data: Hyperliquid's public feed, read by the browser, no key or server. Stocks, indices and commodities there are 24/7 perpetual contracts, not official exchange prices; the desk says so, and shows the delayed exchange quote beside the live price. The connection closes when the desk is off screen.
+- Files: `assets/js/terminal/live-feed.js`, `assets/js/terminal/live-desk.js`, `assets/css/terminal-live.css`. Removing their three tags from `terminal.html` removes the desk.
+
 ## 2026-12-22 — Terminal: a simpler two-row top bar
 
 - Design: the top of the Terminal is now two rows instead of four on computers and tablets. Row 1 has the search, the market status, alerts, full screen and Account. Row 2 has the desks, Scanner, the panel view and Trader.
