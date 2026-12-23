@@ -91,3 +91,58 @@ test('Escape in the same-origin sign-in iframe closes the dialog', () => {
     assert.equal(ui.page.hasAttribute('inert'), false);
   } finally { ui.close(); }
 });
+
+// Google and Apple must open from the page itself, with the sign-in window left in place.
+function mountProvider(signInWithPopup) {
+  const dom = new JSDOM('<!doctype html><html><head></head><body><main id="page"></main></body></html>', {
+    url: 'https://fynxnews.com/news', runScripts: 'outside-only', pretendToBeVisual: true
+  });
+  const { window } = dom, loaded = [];
+  class GoogleAuthProvider { constructor() { this.id = 'google.com'; } }
+  class OAuthProvider { constructor(id) { this.id = id; } }
+  window.loadTestModule = async url => {
+    loaded.push(url);
+    if (url.includes('gstatic')) return { GoogleAuthProvider, OAuthProvider, signInWithPopup };
+    if (url.includes('mfa.js')) return { withMfa: async operation => { try { return await operation(); } catch { return { user: { uid: 'two-step' } }; } } };
+    return { auth: { page: true }, authPersistenceReady: Promise.resolve(), prepareSignIn: async options => { assert.equal(options.popup, true); } };
+  };
+  window.eval(source.replaceAll('import(', 'loadTestModule('));
+  return { window, loaded, close: () => window.close() };
+}
+
+test('the page behind the window opens Google and Apple and the window stays open', async () => {
+  const used = [];
+  const ui = mountProvider(async (auth, provider) => { assert.equal(auth.page, true); used.push(provider.id); return { user: { uid: 'reader' } }; });
+  try {
+    ui.window.FynxAuth.open('login');
+    assert.equal(ui.loaded.length, 2, 'the sign-in SDK is ready before the first tap');
+    assert.equal((await ui.window.FynxAuth.provider('google')).uid, 'reader');
+    assert.equal((await ui.window.FynxAuth.provider('apple')).uid, 'reader');
+    assert.deepEqual(used, ['google.com', 'apple.com']);
+    assert.equal(ui.window.document.querySelector('.fx-signin').hidden, false);
+    assert.equal(ui.window.location.pathname, '/news');
+  } finally { ui.close(); }
+});
+
+test('provider errors keep their code and two-step accounts are asked for their code', async () => {
+  let code = 'auth/popup-closed-by-user';
+  const ui = mountProvider(async () => { throw Object.assign(new Error('stopped'), { code }); });
+  try {
+    await assert.rejects(ui.window.FynxAuth.provider('google'), { code: 'auth/popup-closed-by-user' });
+    code = 'auth/multi-factor-auth-required';
+    assert.equal((await ui.window.FynxAuth.provider('google')).uid, 'two-step');
+  } finally { ui.close(); }
+});
+
+test('the two-step prompt keeps focus and Escape does not close the sign-in window', () => {
+  const ui = mount();
+  try {
+    ui.window.FynxAuth.open('login');
+    const prompt = ui.window.document.createElement('dialog'); prompt.setAttribute('open', '');
+    const code = ui.window.document.createElement('input'); prompt.append(code); ui.window.document.body.append(prompt);
+    code.focus();
+    assert.equal(ui.window.document.activeElement, code);
+    code.dispatchEvent(new ui.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    assert.equal(ui.window.document.querySelector('.fx-signin').hidden, false);
+  } finally { ui.close(); }
+});

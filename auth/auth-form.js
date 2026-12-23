@@ -112,14 +112,19 @@
       form.removeAttribute('aria-busy');
     }
   }
-  function enter(sdk) {
-    try { localStorage.setItem('mode', 'live'); localStorage.setItem('fynx_auth_email', sdk.auth.currentUser?.email || ''); } catch {}
+  function enter(sdk, user = sdk.auth.currentUser) {
+    try { localStorage.setItem('mode', 'live'); localStorage.setItem('fynx_auth_email', user?.email || ''); } catch {}
     sdk.security?.clearFailedSignIns?.();
     // Email accounts confirm their address before they can use FYNX.
-    const target = sdk.security?.needsVerification?.(sdk.auth.currentUser) ? sdk.security.verifyUrl(sdk.safeReturnTo(returnTo)) : sdk.safeReturnTo(returnTo);
+    const target = sdk.security?.needsVerification?.(user) ? sdk.security.verifyUrl(sdk.safeReturnTo(returnTo)) : sdk.safeReturnTo(returnTo);
     // Inside the site-wide sign-in window: continue on the page the reader was on.
     let framed = false; try { framed = window.top !== window && window.top.location.origin === location.origin; } catch {}
-    if (framed) { window.top.location.assign(target); return; }
+    if (framed) {
+      const page = window.top.location;
+      // Assigning the same address with a #section only scrolls, which would leave this window open.
+      if (target === page.pathname + page.search + page.hash) page.reload(); else page.assign(target);
+      return;
+    }
     location.assign(target);
   }
   form.addEventListener('submit', event => {
@@ -154,20 +159,25 @@
   });
   for (const provider of ['Google', 'Apple']) {
     const button = document.getElementById((signup ? 'signup' : 'login') + provider);
-    button?.addEventListener('click', event => {
-      // Safari and other browsers restrict sign-in pop-ups opened from inside a frame, so the
-      // site-wide sign-in window hands Google and Apple to the full sign-in page.
-      if (!embedded) return;
-      event.stopImmediatePropagation();
-      const full = new URL(location.pathname, location.origin);
-      if (returnTo) full.searchParams.set('returnTo', returnTo);
-      full.searchParams.set('provider', provider.toLowerCase());
-      window.parent.postMessage({fynxAuth: 'navigate', url: full.pathname + full.search}, location.origin);
-    }, true);
-    button?.addEventListener('click', () => run(button, async sdk => {
-      const instance = provider === 'Google' ? new sdk.api.GoogleAuthProvider() : new sdk.api.OAuthProvider('apple.com');
-      await sdk.withMfa(() => sdk.api.signInWithPopup(sdk.auth, instance)); enter(sdk);
-    }, true));
+    button?.addEventListener('click', () => {
+      const id = provider.toLowerCase();
+      if (embedded) {
+        // Safari restricts sign-in pop-ups opened by a frame, so the page behind this window opens it
+        // and this window stays in place.
+        const host = window.parent.FynxAuth;
+        if (host?.provider) { run(button, async sdk => enter(sdk, await host.provider(id)), true); return; }
+        // A page still running a cached launcher can only hand over to the full sign-in page.
+        const full = new URL(location.pathname, location.origin);
+        if (returnTo) full.searchParams.set('returnTo', returnTo);
+        full.searchParams.set('provider', id);
+        window.parent.postMessage({fynxAuth: 'navigate', url: full.pathname + full.search}, location.origin);
+        return;
+      }
+      run(button, async sdk => {
+        const instance = provider === 'Google' ? new sdk.api.GoogleAuthProvider() : new sdk.api.OAuthProvider('apple.com');
+        await sdk.withMfa(() => sdk.api.signInWithPopup(sdk.auth, instance)); enter(sdk);
+      }, true);
+    });
   }
   const wanted = new URLSearchParams(location.search).get('provider');
   if (!embedded && ['google', 'apple'].includes(wanted)) {
