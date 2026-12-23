@@ -164,6 +164,15 @@
   const fmtPx = (sym, v) => T.fmt(v, dp(sym));
   const chgAbs = q => finite(q?.price) && finite(q?.previousClose) ? q.price - q.previousClose : finite(q?.price) && finite(q?.changePercent) ? q.price - q.price / (1 + q.changePercent / 100) : null;
 
+  /* --- icons: one stroke set for the Studio controls ----------------------------------------------------------- */
+  const ICON = {search: 'M7 2a5 5 0 1 0 0 10A5 5 0 0 0 7 2zM11 11l3.5 3.5', play: 'M4 2.5v11l9-5.5z', stop: 'M3.5 3.5h9v9h-9z', next: 'M3 3v10l7-5zM12.5 3v10', close: 'M3.5 3.5l9 9M12.5 3.5l-9 9',
+    sound: 'M2 6v4h3l4 3V3L5 6zM11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.5a6 6 0 0 1 0 9', mute: 'M2 6v4h3l4 3V3L5 6zM11 6l4 4M15 6l-4 4', wall: 'M2 2.5h12v11H2zM8 2.5v11M2 8h12', save: 'M4 2h8v12l-4-3-4 3z',
+    star: 'M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z', list: 'M2 4h9M2 8h9M2 12h6M13 3.5v7M13 10.5a1.5 1.5 0 1 1-3 0', out: 'M6 3H3v10h10v-3M9 2.5h4.5V7M13 3L7.5 8.5', corner: 'M2 3h12v10H2zM8 8h5v4H8z', check: 'M3 8.5l3.5 3.5L13 4.5'};
+  function icon(name, size = 13) {
+    const s = svg('svg', {viewBox: '0 0 16 16', width: size, height: size, class: 'st-ic', 'aria-hidden': 'true'});
+    s.append(svg('path', {d: ICON[name] || '', fill: ['play'].includes(name) ? 'currentColor' : 'none', stroke: 'currentColor', 'stroke-width': 1.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'})); return s;
+  }
+
   /* --- times ------------------------------------------------------------------------------------------------ */
   const clockFmt = new Map();
   function at(tz, t = Date.now(), opts = {hour: 'numeric', minute: '2-digit'}) {
@@ -179,7 +188,15 @@
   function every(ms, fn, test = () => true) { return setInterval(() => { if (!document.hidden && test()) { try { const r = fn(); if (r?.catch) r.catch(e => T.report('studio-timer', e)); } catch (e) { T.report('studio-timer', e); } } }, ms); }
   const on = id => !!document.getElementById(id);
 
-  T.Studio = {read, write, saveChip, saveState, SYNC_LIMIT, label, isYield, quote, wantQuotes, intraday, sessionPoints, daily, spark, area, dp, fmtPx, chgAbs, at, triTime, every, on};
+  /* The language button waits 3 seconds for the header, then floats in the corner (site-translate.js). A signed-in
+   * Terminal often opens later than that, which left the button on top of the function keys: put it in the header. */
+  (function dockLanguage(tries) {
+    const f = document.querySelector('.fynx-lang-float'), exit = document.getElementById('fx-classic');
+    if (f && exit?.closest('header.fx-top') && !matchMedia('(max-width:760px)').matches) { f.classList.replace('fynx-lang-float', 'fynx-lang-term'); exit.before(f); return; }
+    if (tries > 0 && !document.querySelector('.fynx-lang-term')) setTimeout(dockLanguage, 1000, tries - 1);
+  })(12);
+
+  T.Studio = {read, write, saveChip, saveState, SYNC_LIMIT, label, isYield, quote, wantQuotes, intraday, sessionPoints, daily, spark, area, dp, fmtPx, chgAbs, at, triTime, every, on, icon};
   T.EXTRA_GROUPS.push(['Studio · live TV, charts & your lists', []]);
   T.Studio.group = kind => T.EXTRA_GROUPS.find(g => g[0].startsWith('Studio'))[1].push(kind);
 });

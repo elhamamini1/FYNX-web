@@ -1,0 +1,24 @@
+/* FYNX Terminal · pure black theme. Loads last. Every surface is #000; panels are separated by their border lines, and
+ * only controls (buttons, chips, hover) sit one step up at --p2 so they still read as something to press.
+ * To change the Terminal's background, change it here. */
+html:has(body.fx-terminal){background:#000!important}
+html body.fx-terminal{--bg:#000;--p:#000;--p2:#0d1110;--fynx-panel:#000;--fynx-bg:#000}
+html.fi-ready body.fx-terminal{--p:#000;--p2:#0d1110}
+/* bars across the top and the news strip */
+html body.fx-terminal :is(header.fx-top,.fx-deskbar,.fx-strip,.fx-news,.tr-nav,.fx-keys,.fx-editbar,.fx-page,.fx-page-head,.fx-page-body,.fx-dialog,.fx-dialog-head,.fx-inspect,.fx-inspect>header){background-color:#000!important}
+html body.fx-terminal :is(.fx-news>button,.fx-desk:not(.on),.tr-nav-toggle,.fx-cmd,.fx-findbtn,.fx-editbtn,.pm-mood,.fx-page-back,.fx-page-close,.pg-tabs button:not(.on),.pg-card,.pg-desk,.pg-statebtn){background-color:#000}
+/* panels: header, body and the bars inside them */
+html body.fx-terminal .tp>header{background:#000!important}
+html body.fx-terminal :is(.tp,.fx-th,.stv-bar,.stv-rail,.stv-now,.stx-bar,.stx-tabs,.st-ct-h,.st-kpi,.stw-lt-news,.stx-search,.stx-th,.stx-save,.nw-h,.oc-head,.oc-table thead th,.ql-metrics>div){background-color:#000}
+html body.fx-terminal .tp-empty{background:repeating-linear-gradient(135deg,#000 0 8px,#0a0d0c 8px 16px)}
+/* phone cards and the menu sheet */
+html.fi-ready body.fx-terminal :is(.tp,.tp>header,.fx-msheet,.fx-strip,.fx-news){background:#000!important}
+/* FYNX Builder */
+html body.fx-terminal #fx-page-body .fxb{--fxb-bg:#000;--fxb-panel:#000;--fxb-field:#000}
+html body.fx-terminal #fx-page-body .fxb :is(.fxb-screen,.fxb-screen iframe){background:#000!important}
+/* stat cards, filters and the code editor */
+html body.fx-terminal :is(.pg-cards>div,.cs-stats div,.cr-look span,.stv-dockbar){background-color:#000}
+html body.fx-terminal :is(.fx-wfilter,.fx-ilp-search,#fx-page-body input){background-color:#000}
+html body.fx-terminal #fx-page-body .fxb :is(.fxb-cmhost,.CodeMirror,.CodeMirror-gutters){background:#000!important}
+html body.fx-terminal .stx-row .stx-save{background:transparent}
+html.fi-ready body.fx-terminal .fx-grid .tp>header,html.fi-ready body.fx-terminal .fx-grid .tp>header .tp-tabs{background:#000!important}
