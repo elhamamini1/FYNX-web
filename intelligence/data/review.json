@@ -1,6 +1,14 @@
 {
- "generatedAt": "2026-12-22T21:31:59.142Z",
+ "generatedAt": "2026-12-23T02:31:49.239Z",
  "items": [
+  {
+   "reason": "sensitive subject",
+   "title": "US Congress Passes AI Chip Export Law After Nvidia Scandal, China and EU Push Back",
+   "sources": [
+    "Yen News"
+   ],
+   "at": "2026-12-23T02:31:49.239Z"
+  },
   {
    "reason": "sensitive subject",
    "title": "US Congress Passes Sweeping AI chip Export Restrictions Amid Nvidia Scandal",
@@ -402,22 +410,6 @@
     "The Crypto Times"
    ],
    "at": "2026-12-20T05:13:54.669Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "Exclusive | Ex-crypto CEO accused of stealing $5M fires back, claims successor funneled $3M through his own firm",
-   "sources": [
-    "New York Post"
-   ],
-   "at": "2026-12-19T23:08:36.669Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "India’s Bilaspur Police Arrest 2 in Goa Over Suspected ₹100 Crore YOEX Crypto Fraud",
-   "sources": [
-    "The Crypto Times"
-   ],
-   "at": "2026-12-19T23:08:36.669Z"
   }
  ]
 }
