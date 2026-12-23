@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-22 — Terminal full screen
+
+- New: a full screen icon beside Exit in the Terminal. It fills the screen with the open desk or page and hides every bar and button. Esc, or the icon that appears when the mouse moves, brings them back.
+
 ## 2026-12-22 — Terminal Studio: search and watch anything in finance, live topics, and correct live status
 
 - New: a search box on FYNX TV (Studio desk, TV wall and the new WATCH page; command `WATCH nvidia`). Matches from the video library appear as you type; the FYNX search (`fn/feed.js?kind=watch`) adds live streams and publisher archives. Only the 24 news and market channels listed in `fn/feed.js` can appear, matched by channel ID.
