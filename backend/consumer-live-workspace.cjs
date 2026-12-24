@@ -6,9 +6,12 @@ const {PRODUCT,CATALOG,LEGACY_PRICES,PRICES,priceMatches,planForSubscription}=re
 const {appleValid}=require('./account-sync-membership.cjs');
 const {isOwnerRecord,ownerMembership}=require('./owner-access.cjs');
 const industries=require('./industry-analytics.cjs');
-const SITE='https://www.fynxfinanceworld.com/pro.html';
+const SITE='https://fynxnews.com/pro';
+// Checkout attempts opened before the domain move sent this address to Stripe. A retry must repeat the same
+// payload under the same idempotency key, so an attempt keeps the address it started with (it forwards).
+const LEGACY_SITE='https://www.fynxfinanceworld.com/pro.html';
 const TOOLS=new Set(Object.values(PLANS).flatMap(plan=>plan.products));
-function returnUrl(tool,outcome){const url=new URL(SITE);url.searchParams.set('tool',TOOLS.has(tool)?tool:'analytics');if(outcome)url.searchParams.set('checkout',outcome);return url.href;}
+function returnUrl(tool,outcome,site=SITE){const url=new URL(site);url.searchParams.set('tool',TOOLS.has(tool)?tool:'analytics');if(outcome)url.searchParams.set('checkout',outcome);return url.href;}
 const fail=(code,message)=>{throw new functions.https.HttpsError(code,message);};
 function stable(value){if(Array.isArray(value))return value.map(stable);if(value&&typeof value==='object')return Object.fromEntries(Object.keys(value).sort().map(key=>[key,stable(value[key])]));return value;}
 function stripe(){const key=(process.env.FYNX_CONSUMER_STRIPE_SECRET_KEY||'').trim();if(!/^(sk|rk)_live_/.test(key))fail('failed-precondition','Live checkout is not configured. Please contact support.');return new Stripe(key,{maxNetworkRetries:2,timeout:12000});}
@@ -221,10 +224,11 @@ async function handler(data,ctx){
    if(attempt?.session!==reusable.id)await ref.set({checkoutAttempt:{tier,at:Date.now(),session:reusable.id}},{mergeFields:['checkoutAttempt']});
    return {url:reusable.url,mode:'live'};
   }
-  if(!attempt||attempt.priceId!==priceId||attempt.tier!==tier||Date.now()-attempt.at>23*60*60*1000){attempt={tier,priceId,tool,at:Date.now(),key:'fynx-consumer-live-checkout-'+require('crypto').randomUUID()};// Replace the attempt map: a merged write would retain an expired session from the previous attempt.
+  if(!attempt||attempt.priceId!==priceId||attempt.tier!==tier||Date.now()-attempt.at>23*60*60*1000){attempt={tier,priceId,tool,site:SITE,at:Date.now(),key:'fynx-consumer-live-checkout-'+require('crypto').randomUUID()};// Replace the attempt map: a merged write would retain an expired session from the previous attempt.
    await ref.set({checkoutAttempt:attempt},{mergeFields:['checkoutAttempt']});}
   // Keep retry payloads identical, including attempts created before tool returns existed.
-  const outcomeUrl=outcome=>Object.hasOwn(attempt,'tool')?returnUrl(attempt.tool,outcome):SITE+'?checkout='+outcome;
+  const site=attempt.site===SITE?SITE:LEGACY_SITE;
+  const outcomeUrl=outcome=>Object.hasOwn(attempt,'tool')?returnUrl(attempt.tool,outcome,site):site+'?checkout='+outcome;
   const meta={product:PRODUCT,fynx_uid:uid,tier,priceId};
   const session=await s.checkout.sessions.create({mode:'subscription',customer,client_reference_id:uid,success_url:outcomeUrl('complete'),cancel_url:outcomeUrl('cancelled'),metadata:meta,subscription_data:{metadata:meta},payment_method_types:['card'],line_items:[{quantity:1,price:priceId}]},{idempotencyKey:attempt.key});
   await ref.set({checkoutAttempt:{...attempt,session:session.id}},{mergeFields:['checkoutAttempt']});

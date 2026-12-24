@@ -75,7 +75,7 @@ test('subscription lookup outage preserves billing management without granting a
 test('checkout return paths preserve only known tools on the fixed FYNX origin',async()=>{
  for(const [tool,expected] of [['risk','risk'],['https://attacker.invalid','analytics'],['__proto__','analytics']]){
   const h=harness();await h.call({action:'checkout',tier:'plus',tool});const args=h.calls.find(c=>c[0]==='checkout')[1];
-  for(const field of ['success_url','cancel_url']){const url=new URL(args[field]);assert.equal(url.origin,'https://www.fynxfinanceworld.com');assert.equal(url.pathname,'/pro.html');assert.equal(url.searchParams.get('tool'),expected);}
+  for(const field of ['success_url','cancel_url']){const url=new URL(args[field]);assert.equal(url.origin,'https://fynxnews.com');assert.equal(url.pathname,'/pro');assert.equal(url.searchParams.get('tool'),expected);}
   assert.equal(new URL(args.success_url).searchParams.get('checkout'),'complete');assert.equal(new URL(args.cancel_url).searchParams.get('checkout'),'cancelled');
  }
 });
@@ -88,7 +88,13 @@ test('ambiguous retries retain their original return URLs even after choosing an
 test('a prior price cannot carry an ambiguous checkout key or old return URLs into the new catalog',async()=>{
  const h=harness({customer:true});h.data.set('fynxConsumerLive/owner',{customer:'cus_owner',checkoutAttempt:{tier:'starter',at:Date.now(),key:'legacy-attempt'}});
  await h.call({action:'checkout',tier:'starter',tool:'risk'});const attempt=h.calls.find(c=>c[0]==='checkout');
- assert.notEqual(attempt[2].idempotencyKey,'legacy-attempt');assert.equal(attempt[1].line_items[0].price,PRICES.starter);assert.equal(attempt[1].success_url,'https://www.fynxfinanceworld.com/pro.html?tool=risk&checkout=complete');assert.equal(attempt[1].cancel_url,'https://www.fynxfinanceworld.com/pro.html?tool=risk&checkout=cancelled');
+ assert.notEqual(attempt[2].idempotencyKey,'legacy-attempt');assert.equal(attempt[1].line_items[0].price,PRICES.starter);assert.equal(attempt[1].success_url,'https://fynxnews.com/pro?tool=risk&checkout=complete');assert.equal(attempt[1].cancel_url,'https://fynxnews.com/pro?tool=risk&checkout=cancelled');
+});
+test('a checkout started before the domain move is retried with exactly the addresses it began with',async()=>{
+ const h=harness({customer:true});h.data.set('fynxConsumerLive/owner',{customer:'cus_owner',checkoutAttempt:{tier:'plus',priceId:PRICES.plus,tool:'risk',at:Date.now(),key:'before-move'}});
+ await h.call({action:'checkout',tier:'plus',tool:'watchlist'});const attempt=h.calls.find(c=>c[0]==='checkout');
+ assert.equal(attempt[2].idempotencyKey,'before-move');
+ assert.equal(attempt[1].success_url,'https://www.fynxfinanceworld.com/pro.html?tool=risk&checkout=complete');
 });
 
 
