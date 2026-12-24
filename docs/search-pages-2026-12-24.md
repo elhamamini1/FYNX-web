@@ -19,7 +19,7 @@ Estimates: `content/seo-keyword-measurements.json`, United States, 10 December 2
 
 ## Yearly upkeep
 
-When Nasdaq publishes 2028, change the year limit in `buildUSHolidays`, the coverage in `assets/js/exchange-holidays.js` and the QA baseline. Move the title in `content/product-seo.cjs` to the new years each autumn, before searches for the next year peak.
+When Nasdaq publishes 2028, change the year limit in `buildUSHolidays`, the coverage in `assets/js/exchange-holidays.js`, the API copy in `backend/developer-markets-data.cjs` and the QA baseline. Move the title in `content/product-seo.cjs` to the new years each autumn, before searches for the next year peak.
 
 ## Measure
 

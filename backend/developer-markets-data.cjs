@@ -312,6 +312,24 @@ const HOLIDAYS={
     "12-24"
    ],
    "source": "Nasdaq holiday schedule"
+  },
+  "2027": {
+   "closed": [
+    "01-01",
+    "01-18",
+    "02-15",
+    "03-26",
+    "05-31",
+    "06-18",
+    "07-05",
+    "09-06",
+    "11-25",
+    "12-24"
+   ],
+   "early": [
+    "11-26"
+   ],
+   "source": "Nasdaq holiday schedule"
   }
  }
 };
@@ -323,7 +341,7 @@ const COVERAGE={
  },
  "NASDAQ": {
   "start": "2025-01-01",
-  "end": "2026-12-31"
+  "end": "2027-12-31"
  },
  "TSX": {
   "start": "2025-01-01",
