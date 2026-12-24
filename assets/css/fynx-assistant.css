@@ -111,7 +111,7 @@ html:not([data-theme=dark]) body:not(.dark-mode) .fa-panel::backdrop {background
 .fa-root .fr-row {overflow-wrap:anywhere}
 .fa-root :focus-visible {outline:2px solid var(--fa-accent);outline-offset:2px}
 .fa-root .fa-head :focus-visible {outline-color:white}
-.fa-root.fa-docked .fa-launch,body:has(dialog[open]:not(.fa-panel)) .fa-launch {display:none}
+body:has(dialog[open]:not(.fa-panel)) .fa-launch {display:none}
 #fynx-footer .ff-head {display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;padding-block:10px}
 #fynx-footer .ff-head .ff-brand {min-height:54px!important}
 #fynx-footer .ff-ask {display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 14px;border:1px solid #57736a;background:transparent;color:#fff;font:650 14px system-ui;cursor:pointer;border-radius:6px}
@@ -123,3 +123,39 @@ html:not([data-theme=dark]) body:not(.dark-mode) .fa-panel::backdrop {background
 .fa-root .fr-quote .fr-name,.fa-root .fr-quote .fr-name small {white-space:normal;overflow:visible}
 .fa-root .fr-quote {flex-wrap:wrap}
 .fa-root .fa-form {margin:0}
+
+/* Launcher motion. It holds one spot, shows its name at the top of a page and folds into a round icon while reading. */
+.fa-label {display:inline-grid;grid-template-columns:1fr;font:inherit;transition:grid-template-columns .32s cubic-bezier(.3,.7,.2,1),opacity .2s ease}
+.fa-label > b {min-width:0;overflow:hidden;font:inherit;white-space:nowrap}
+body:not(.fx-terminal) > .fa-root .fa-launch {
+  gap:0;min-width:48px;min-height:48px;padding:0 18px;justify-content:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  box-shadow:0 0 0 1px rgba(255,255,255,.14),0 8px 24px rgba(0,0,0,.28);
+  transition:padding .32s cubic-bezier(.3,.7,.2,1),transform .28s cubic-bezier(.3,.7,.2,1),scale .2s ease,opacity .2s ease,visibility .2s,background .15s
+}
+body:not(.fx-terminal) > .fa-root .fa-launch > span {display:inline-block;width:18px;font-size:17px;line-height:1;text-align:center}
+body:not(.fx-terminal) > .fa-root .fa-label > b {padding-inline-start:8px}
+.fa-root.fa-mini .fa-launch {padding-inline:15px!important}
+.fa-root.fa-mini .fa-label {grid-template-columns:0fr;opacity:0}
+.fa-root.fa-mini .fa-label > b {padding-inline-start:0!important}
+body:not(.fx-terminal) > .fa-root .fa-launch:active {scale:.94}
+/* The footer has its own Ask FYNX button: fade this one away instead of blinking. */
+.fa-root.fa-docked .fa-launch {opacity:0;visibility:hidden;scale:.8;pointer-events:none}
+/* With a mouse or keyboard, the icon opens to its name before it is pressed. */
+@media (hover:hover) and (pointer:fine) {
+  .fa-root.fa-mini .fa-launch:is(:hover,:focus-visible) {padding-inline:18px!important}
+  .fa-root.fa-mini .fa-launch:is(:hover,:focus-visible) .fa-label {grid-template-columns:1fr;opacity:1}
+  .fa-root.fa-mini .fa-launch:is(:hover,:focus-visible) .fa-label > b {padding-inline-start:8px!important}
+}
+@media (max-width:760px) {.api-home .fa-root .fa-label > b {padding:0!important}}
+/* Phones: measure from the top of the smallest visible area, so Safari's address bar opening and closing cannot move it. */
+@supports (height:1svh) {
+  @media (max-width:560px) {
+    body:not(.fx-terminal) > .fa-root:not(.is-open):not(.fa-lifted) {top:calc(100svh - 62px);bottom:auto}
+  }
+  @media (max-width:560px) and (display-mode:standalone) {
+    body:not(.fx-terminal) > .fa-root:not(.is-open):not(.fa-lifted) {top:calc(100svh - 62px - env(safe-area-inset-bottom))}
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .fa-label,body:not(.fx-terminal) > .fa-root .fa-launch {transition:none}
+}

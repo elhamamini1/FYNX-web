@@ -415,7 +415,7 @@
     if (root) return;
     loadCss('/assets/css/fynx-assistant.css?v=20261212-quality-1');
     root = document.createElement('div'); root.className = 'fa-root';
-    root.innerHTML = '<button type="button" class="fa-launch" aria-expanded="false" aria-controls="fa-panel"><span aria-hidden="true">✦</span> Ask FYNX</button>'
+    root.innerHTML = '<button type="button" class="fa-launch" aria-expanded="false" aria-controls="fa-panel"><span aria-hidden="true">✦</span> <b class="fa-label"><b>Ask FYNX</b></b></button>'
       + '<dialog id="fa-panel" class="fa-panel" aria-labelledby="fa-title" hidden><div class="fa-head"><div><strong id="fa-title">FYNX Assistant</strong><small>Markets, news and site help</small></div><div class="fa-head-actions"><button type="button" class="fa-new" aria-label="Start a new chat" title="New chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button type="button" class="fa-close" aria-label="Close assistant" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div></div>'
       + '<div class="fa-body" role="log" aria-label="Conversation" aria-live="polite"></div>'
       + '<form class="fa-form"><label class="fa-sr" for="fa-input">Ask FYNX</label><textarea rows="1" id="fa-input" autocomplete="off" maxlength="500" placeholder="Ask about markets, finance or FYNX…" enterkeyhint="send"></textarea><button type="submit" aria-label="Send">↑</button></form>'
@@ -518,29 +518,63 @@
     const lift = () => {
       const d = document.getElementById('fynxDownload');
       const r = d && !d.classList.contains('is-hidden') && getComputedStyle(d).display !== 'none' && getComputedStyle(d).visibility !== 'hidden' ? d.getBoundingClientRect() : null;
-      root.style.setProperty('--fa-lift', r && r.height > 0 ? Math.round(window.innerHeight - r.top + 12) + 'px' : '');
+      const lifted = !!r && r.height > 0;
+      root.style.setProperty('--fa-lift', lifted ? Math.round(window.innerHeight - r.top + 12) + 'px' : '');
+      root.classList.toggle('fa-lifted', lifted);
     };
     const card = document.getElementById('fynxDownload');
     if (card) { new MutationObserver(lift).observe(card, {attributes: true, attributeFilter: ['class', 'style']}); window.addEventListener('resize', lift, {passive: true}); lift(); setTimeout(lift, 1500); }
-    // Check the small area behind the launcher once scrolling settles.
-    // Leave enough room for the action underneath, including sticky players.
+    // The launcher keeps one spot on the screen. It shows its name at the top of a page and folds into a
+    // round icon while people read, so it neither jumps around nor covers the story. The Terminal has its own bar.
+    const folds = !document.body.classList.contains('fx-terminal');
+    let foldFrame = 0, pillWidth = 0;
+    const CONTROLS = 'button,a[href],summary,label,input,select,textarea,audio,video,iframe,[role="button"],[role="tab"]';
+    // Controls behind a box measured from the launcher's right edge.
+    function controlsBehind(right, top, width, height) {
+      const found = new Set();
+      for (const x of [8,width/2,width-8]) for (const y of [6,height/2,height-6]) {
+        for (const n of document.elementsFromPoint(right-width+x,top+y)) if (!root.contains(n) && n.matches(CONTROLS)) found.add(n);
+      }
+      return [...found];
+    }
+    // Sticky players and bars stay put while the page scrolls, so they are the only things worth moving for.
+    function staysPut(node) {
+      for (let n = node; n && n !== document.body; n = n.parentElement) if (/fixed|sticky/.test(getComputedStyle(n).position)) return true;
+      return false;
+    }
+    function fold() {
+      foldFrame = 0;
+      if (!folds || panel.open || document.documentElement.classList.contains('fa-locked')) return;
+      const y = window.scrollY, folded = root.classList.contains('fa-mini');
+      if (!folded && launch.offsetWidth) pillWidth = launch.offsetWidth;
+      // Two thresholds, so a small nudge or Safari's bounce at the top cannot make it flicker.
+      if (!folded && y > 72) root.classList.add('fa-mini');
+      else if (folded && y < 12 && !root.classList.contains('fa-crowded')) root.classList.remove('fa-mini');
+    }
+    window.addEventListener('scroll', () => { foldFrame ||= requestAnimationFrame(fold); }, {passive: true});
     if (!audioTools && document.elementsFromPoint) {
       let check;
       function placeLauncher() {
-        if (panel.open || !launch.offsetWidth || document.activeElement === launch) return;
+        if (panel.open || !launch.offsetWidth || root.classList.contains('fa-docked') || document.activeElement === launch) return;
         const r = launch.getBoundingClientRect();
         const base = r.top + (Number(launch.dataset.raise) || 0);
-        const blocked = y => [8,r.width/2,r.width-8].some(x =>
-          [6,r.height/2,r.height-6].some(d => document.elementsFromPoint(r.left+x,y+d)
-            .some(n => !root.contains(n) && n.matches('button,a[href],summary,label,input,select,textarea,audio,video,iframe,[role="button"],[role="tab"]'))));
+        const page = document.scrollingElement || document.documentElement;
+        // At the end of a page people cannot scroll a covered control clear, so make room there too.
+        const atEnd = window.scrollY + window.innerHeight >= page.scrollHeight - 4;
+        const blocked = y => controlsBehind(r.right,y,r.width,r.height).some(n => !folds || atEnd || staysPut(n));
         const room = [0,56,112,168].find(offset => base-offset>72 && !blocked(base-offset));
         const raise = room ?? 0;
         launch.dataset.raise = String(raise);
         launch.style.transform = raise ? 'translateY(-'+raise+'px)' : '';
+        // On arrival, start as the icon when the full name would sit on a button or field.
+        if (folds && window.scrollY < 12) {
+          root.classList.toggle('fa-crowded', controlsBehind(r.right,base-raise,pillWidth || r.width,r.height).length > 0);
+          root.classList.toggle('fa-mini', root.classList.contains('fa-crowded'));
+        }
       }
       function schedulePlacement() {
         clearTimeout(check);
-        check = setTimeout(placeLauncher,120);
+        check = setTimeout(placeLauncher,160);
       }
       for (const event of ['scroll','resize','pageshow','load']) window.addEventListener(event,schedulePlacement,{passive:true});
       // Embedded calendar and calculator frames already resize their hosts
@@ -551,6 +585,7 @@
       document.addEventListener('click',schedulePlacement);
       schedulePlacement();
     }
+    fold();
     launch.addEventListener('click', open);
     closeButton.addEventListener('click', () => panel.close());
     root.querySelector('.fa-new').addEventListener('click', () => { ++turn; controller?.abort(); busy = false; input.value = ''; syncSend(); log = []; save(); body.replaceChildren(); welcome(); });
