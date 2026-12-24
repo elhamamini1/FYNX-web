@@ -1,0 +1,25 @@
+/* Dashboard set-up and first steps. Uses the dashboard's own colours in light and dark. */
+.ob{margin:0 0 22px;padding:20px 0 22px;border-block:1px solid var(--terminal-line,currentColor);color:var(--terminal-text,inherit);font-family:Inter,system-ui,sans-serif}
+.ob h2{margin:0!important;font:700 20px/1.3 Inter,system-ui,sans-serif!important;letter-spacing:-.01em!important;text-transform:none!important}
+.ob h2:focus{outline:none}
+.ob-lead{margin:6px 0 18px;font-size:14px;line-height:1.55;opacity:.8}
+.ob fieldset{min-width:0;margin:0 0 18px;padding:0;border:0}
+.ob legend{padding:0;margin:0 0 10px;font-size:14px;font-weight:600}
+.ob-options{display:flex;flex-wrap:wrap;gap:8px}
+.ob-options label{position:relative;cursor:pointer}
+.ob-options input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.ob-options span{display:flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--terminal-line,currentColor);border-radius:5px;font-size:14px}
+.ob-options input:checked+span{background:var(--terminal-text,#111);color:var(--terminal-bg,#fff);border-color:var(--terminal-text,#111)}
+.ob-options input:focus-visible+span,.ob button:focus-visible,.ob-list a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.ob-actions,.ob-tools{display:flex;flex-wrap:wrap;gap:10px}
+.ob-actions button{min-height:44px;padding:0 20px;border:1px solid var(--terminal-text,#111);border-radius:5px;background:none;color:inherit;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
+.ob-actions .ob-save{background:var(--terminal-text,#111);color:var(--terminal-bg,#fff)}
+.ob-note{margin:10px 0 0;font-size:13px}.ob-note:empty{display:none}
+.ob-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;margin:0 0 12px}
+.ob-link{min-height:44px;padding:0 4px;border:0;background:none;color:inherit;font:600 13px Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ob-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 24px;margin:0;padding:0;list-style:none}
+.ob-list a{display:grid;gap:4px;height:100%;padding:12px 0;border-top:1px solid var(--terminal-line,currentColor);color:inherit;text-decoration:none}
+.ob-list a:hover strong{text-decoration:underline;text-underline-offset:3px}
+.ob-list strong{font-size:15px;line-height:1.35}.ob-list span{font-size:13px;line-height:1.45;opacity:.75}
+@media(max-width:1000px){.ob-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.ob-list{grid-template-columns:minmax(0,1fr)}}

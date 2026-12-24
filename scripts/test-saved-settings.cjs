@@ -132,7 +132,7 @@ test('site-theme-init applies the account copy before the page reads its setting
     'fx-term-desk': 'stocks', 'fx-term-layout-all': '["old"]'
   });
   const appended = [];
-  const ctx = {localStorage: ls, window: {addEventListener() {}}, setTimeout, document: {readyState: 'loading', head: {appendChild: n => appended.push(n)}, createElement: () => ({style: {}, dataset: {}}), querySelector: () => null, documentElement: {dataset: {}, style: {}}}};
+  const ctx = {localStorage: ls, navigator: {}, location: {hostname: 'fynxnews.com', pathname: '/home', search: ''}, window: {addEventListener() {}}, setTimeout, document: {readyState: 'loading', head: {appendChild: n => appended.push(n)}, createElement: () => ({style: {}, dataset: {}}), querySelector: () => null, documentElement: {dataset: {}, style: {}}}};
   ctx.window.requestIdleCallback = null;
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'assets/js/site-theme-init.js'), 'utf8'), ctx);
   assert.equal(ls.getItem('fx-term-layout-all'), '["acct"]', 'newer account layout applied before the Terminal reads it');

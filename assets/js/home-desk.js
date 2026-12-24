@@ -687,7 +687,13 @@
 
   /* ---------- shared with the top "Your FYNX edge" band ---------- */
   function emitDesk() { try { doc.dispatchEvent(new CustomEvent('fynx:desk-state')); } catch {} }
-  root.FynxHomeDesk = Object.freeze({
+  // Dashboard set-up (onboarding.js) may choose the first watchlist. A list the reader has changed is never replaced.
+  function setFirstWatchlist(symbols) {
+    if (JSON.stringify(state.watch) !== JSON.stringify(defaults().watch) || Object.keys(state.alerts).length) return false;
+    const next = [...new Set(symbols)].filter(s => BY_SYMBOL.has(s)).slice(0, MAX_WATCH); if (!next.length) return false;
+    state.watch = next; save(); drawWatchlist(); drawEvents(); drawNews(); loadQuotes(); return true;
+  }
+  root.FynxHomeDesk = Object.freeze({ setFirstWatchlist,
     get state() { return JSON.parse(JSON.stringify(state)); },
     get tone() { return lastTone; },
     get quotes() { return {...quotes, data:{...quotes.data}}; },
