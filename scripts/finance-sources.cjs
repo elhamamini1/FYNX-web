@@ -20,7 +20,7 @@ async function banks(o = {}) {
   const known = new Map(names.data.map(r => [r.data.CERT, r.data]));
   const rows = money.data.map(({data: d}) => { const n = known.get(d.CERT); return [d.CERT, n?.NAME || d.NAME, n?.CITY || d.CITY, d.STALP, d.SPECGRP, (n?.WEBADDR || '').replace(/^https?:\/\//i, '').replace(/\/$/, '').toLowerCase(), d.ASSET, d.DEP, d.DEPUNA ?? null, d.LNLSNET, d.NETINC, two(d.ROA), two(d.ROE), two(d.NIMY), two(d.EEFFR), two(d.RBC1AAJ), two(d.RBCRWAJ), two(d.NCLNLSR), two(d.NTLNLSR), d.OFFTOT, d.NUMEMP]; });
   // The failure list comes back in the order of the search index, so it is sorted by date here.
-  const failures = failed.data.map(({data: d}) => { const [m, day, y] = d.FAILDATE.split('/'); return [`${y}-${m.padStart(2, '0')}-${day.padStart(2, '0')}`, d.NAME, d.CITYST, d.QBFASSET, d.COST ?? null]; }).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 25);
+  const failures = failed.data.map(({data: d}) => { const [m, day, y] = d.FAILDATE.split('/'); return [`${y}-${m.padStart(2, '0')}-${day.padStart(2, '0')}`, title(d.NAME), title(d.CITYST).replace(/, (\w\w)$/, (_, x) => ', ' + x.toUpperCase()), d.QBFASSET, d.COST ?? null]; }).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 25);
   if (rows.length < 3000) throw Error(`FDIC: only ${rows.length} banks`); return {version: 1, asOf: isoDate(latest), source: 'FDIC BankFind Suite', columns: BANK_COLUMNS, rows, failures};
 }
 
@@ -28,7 +28,7 @@ async function banks(o = {}) {
 const UNION_COLUMNS = ['id', 'name', 'city', 'state', 'assets', 'deposits', 'loans', 'members', 'income', 'roa', 'capital', 'badLoans'];
 function csv(text) { const out = []; let row = [], cell = '', quoted = false; for (let i = 0; i < text.length; i++) { const c = text[i]; if (quoted) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else quoted = false; } else cell += c; } else if (c === '"') quoted = true; else if (c === ',') { row.push(cell); cell = ''; } else if (c === '\n') { row.push(cell.replace(/\r$/, '')); out.push(row); row = []; cell = ''; } else cell += c; } if (cell || row.length) { row.push(cell); out.push(row); } return out; }
 const records = text => { const [head, ...rows] = csv(text), keys = head.map(h => h.trim().toUpperCase()); return rows.filter(r => r.length === keys.length).map(r => Object.fromEntries(keys.map((k, i) => [k, r[i].trim()]))); };
-const title = s => s.toLowerCase().replace(/(^|[\s\-/&.(])([a-z])/g, (_, a, b) => a + b.toUpperCase()).replace(/\b(Of|And|The|For|In|At)\b/g, (w, _, i) => i ? w.toLowerCase() : w).replace(/\b(Fcu|Cu|Usa|Us|Ibew|Afl-Cio|Tva|Usps|Nasa|Uaw|Ii|Iii)\b/gi, w => w.toUpperCase());
+const title = s => s.toLowerCase().replace(/(^|[\s\-/&.(])([a-z])/g, (_, a, b) => a + b.toUpperCase()).replace(/\b(Of|And|The|For|In|At)\b/g, (w, _, i) => i ? w.toLowerCase() : w).replace(/\b(Fcu|Cu|Usa|Us|Ibew|Afl-Cio|Tva|Usps|Nasa|Uaw|Aes|Dte|Ii|Iii)\b/gi, w => w.toUpperCase()).replace(/\b[b-df-hj-np-tv-xz]{2,4}\b/gi, w => /^(ltd|st|ft|dr|mt|mfg|mgmt|bros|sch|schl|nd|rd|th|s)$/i.test(w) ? w : w.toUpperCase());
 function unionRows(profile, first, second, quarter) {
   const a = new Map(first.map(r => [r.CU_NUMBER, r])), b = new Map(second.map(r => [r.CU_NUMBER, r])), n = v => v === '' || v == null ? null : +v;
   return profile.map(p => { const x = a.get(p.CU_NUMBER), y = b.get(p.CU_NUMBER); if (!x || !y) return null; const assets = n(x.ACCT_010), loans = n(x.ACCT_025B), income = n(y.ACCT_661A), worth = n(y.ACCT_997); if (!assets) return null; return [+p.CU_NUMBER, title(p.CU_NAME), title(p.CITY), p.STATE, assets, n(x.ACCT_018), loans, n(x.ACCT_083), income, income === null ? null : two(income * 4 / quarter / assets * 100), worth === null ? null : two(worth / assets * 100), loans ? two((n(x.ACCT_041B) || 0) / loans * 100) : null]; }).filter(Boolean).sort((x, y) => y[4] - x[4]);
@@ -56,7 +56,7 @@ async function hedge(o = {}) {
 
 /* Greenhouse gases released by large US facilities, added up by parent company and its share of ownership. Metric tons of CO2 equivalent.
  * Counts only what facilities release themselves. Fuel suppliers and CO2 from burning wood and other biomass are left out, as in EPA totals. */
-const owners = text => String(text || '').split(';').map(s => s.trim()).filter(Boolean).map(s => { const m = s.match(/^(.*?)\s*\(\s*([\d.]+)\s*%\s*\)$/); return m ? {name: m[1].trim(), share: Math.min(1, m[2] / 100)} : {name: s, share: null}; });
+const owners = text => String(text || '').split(';').map(s => s.trim()).filter(Boolean).map(s => { const m = s.match(/^(.*?)\s*\(\s*([\d.]*)\s*%\s*\)$/); return m ? {name: m[1].trim(), share: m[2] ? Math.min(1, m[2] / 100) : null} : {name: s, share: null}; });
 const keyOf = name => name.toUpperCase().replace(/&/g, ' AND ').replace(/[.,'’]/g, '').replace(/\b(THE|INC|INCORPORATED|CORP|CORPORATION|CO|COMPANY|COS|COMPANIES|LLC|LP|LTD|PLC)\b/g, ' ').replace(/[^A-Z0-9]+/g, ' ').trim() || name.toUpperCase();
 function companies(years, sectors, skipGas) {
   const all = new Map(), last = Math.max(...Object.keys(years).map(Number)), totals = {}, bySector = {}; let unnamed = 0;

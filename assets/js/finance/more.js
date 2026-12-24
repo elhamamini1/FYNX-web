@@ -20,7 +20,7 @@
       rated.forEach((n, i) => { const late = Math.min(n.owed, cash); n.owed -= late; cash -= late; const pay = Math.min(n.left, cash); n.left -= pay; cash -= pay; got[i] += late + pay; });
       got[list.length - 1] += interest + cash; last.left = Math.max(0, balance - sum(rated, n => n.left)); list.forEach((n, i) => n.flows.push(got[i])); path.push({year: y, balance, notes: list.map(n => n.left)});
     }
-    const rows = list.map(n => { const paid = sum(n.flows.slice(1)); return {name: n.name, start: n.start, coupon: n.coupon, paid, loss: n === last ? Math.max(0, n.start - paid) : n.left + n.owed, yield: paid > 0 ? F.irr(n.flows)[0] ?? null : -100, life: n === last ? null : lifeOf(n.flows, n.coupon, n.start)}; });
+    const rows = list.map(n => { const paid = sum(n.flows.slice(1)); return {name: n.name, start: n.start, coupon: n.coupon, paid, loss: n === last ? Math.max(0, n.start - paid) : n.left, yield: paid > 0 ? F.irr(n.flows)[0] ?? null : -100, life: n === last ? null : lifeOf(n.flows, n.coupon, n.start)}; });
     return {rows, path, lost, lostShare: lost / pool * 100, paidIn, paidOut: fees + sum(rows, r => r.paid), fees};
   }
   /* Average years until principal is repaid, weighted by the amount. */
@@ -97,7 +97,7 @@
   function landedCost({units, price, freight, insurance, duty, port, inland, rate}) { const goods = units * price, value = goods + freight + insurance, tax = value * duty / 100, all = value + tax + port + inland; return {goods, value, tax, all, each: all / units * (rate || 1), over: (all / goods - 1) * 100}; }
 
   // ==== Insurance and pensions ======================================================================================
-  const underwriting = ({earned, written, losses, adjust, expenses, invested}) => { const loss = (losses + adjust) / earned * 100, cost = expenses / written * 100, c = loss + cost; return {loss, cost, combined: c, profit: earned - losses - adjust - expenses, total: earned - losses - adjust - expenses + invested, fair: earned * (100 - cost) / 100}; };
+  const underwriting = ({earned, losses, adjust, expenses, invested}) => { const loss = (losses + adjust) / earned * 100, cost = expenses / earned * 100, c = loss + cost; return {loss, cost, combined: c, profit: earned - losses - adjust - expenses, total: earned - losses - adjust - expenses + invested, fair: earned - expenses}; };
   function reinsure(claims, {share, keep, limit}) { const rows = claims.map(c => { const own = c.amount * (1 - share / 100), covered = clamp(own - keep, 0, limit); return {...c, ceded: c.amount - own, covered, kept: own - covered}; }); return {rows, total: sum(rows, r => r.amount), ceded: sum(rows, r => r.ceded), covered: sum(rows, r => r.covered), kept: sum(rows, r => r.kept)}; }
   function catBond({amount, coupon, trigger, lost, years, safe}) { const el = trigger * lost / 100, keep = 1 - trigger / 100; return {loss: el, multiple: el ? coupon / el : null, gain: safe + coupon - el, survive: pow(keep, years) * 100, good: amount * (safe + coupon) / 100, bad: -amount * lost / 100, over: coupon - el}; }
   /* What an insurer pays on one damage claim, in the usual order: value, coinsurance, deductible, limit. */

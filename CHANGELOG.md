@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-24 — Finance tools: every topic has a tool
+
+- New: 20 free pages. Compare every US bank and credit union, hedge funds and private credit, company emissions and ESG scorecard, size of the financial system, development aid, public projects, budget tracker with property tax, raising capital, deal structures, risk and governance, cost of advice, and nine specialist tools (securitization, structured notes, trade finance, insurance and pensions, trading costs, arbitrage, market history, private funds, industry analysis).
+- Finance Map: all 691 topic pages now have a button to a tool or data page.
+- Data job: adds FDIC, NCUA, Office of Financial Research and EPA files, and 42 more FRED series. All free, no key.
+- Bank statements: OFX, QFX and QIF files work as well as CSV.
+- Existing pages: state and local finances, defense, cash in circulation, freight, coffee, cotton and sugar, SDR value, Altman Z-score, tokenized assets.
+- Fixed: charts over more than a year gave the last two years too much width. The Finance API page now links back to the library, which fixes the discovery check.
+
 ## 2026-12-24 — Finance tools: the remaining phases
 
 - New: 33 free pages. Personal finance (credit, fraud checkup, risk profile, 401(k), IRA and pension, estate records), `/corporate-finance` (9 workspaces), investing and specialized tools under `/tools` (bonds, performance and risk, funds, options, forwards and swaps, bias check, transfers, crypto yield, Islamic finance), `/public-finance` and `/financial-system`.
