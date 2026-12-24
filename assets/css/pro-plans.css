@@ -131,3 +131,4 @@ html body[data-web-catalog] .fxm-plan.pro .fxm-btn:enabled {background:var(--ter
 @media(max-width:640px){.fxm-compare :is(th):first-child{width:132px;min-width:132px}}
 html body .fxm-compare :is(table,.fxm-scroll){border:0;border-radius:0}
 html body .fxm-compare tbody tr:last-child :is(th,td){font-weight:400}
+.fxm-film{margin:0 0 26px;max-width:860px}.fxm-film video{display:block;width:100%;height:auto;border-radius:8px;background:#0d1f18}.fxm .fxm-film figcaption{margin:8px 0 0;font-size:14px;line-height:1.5;color:var(--ink)}

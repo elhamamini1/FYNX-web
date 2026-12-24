@@ -17,6 +17,9 @@ on:
       - 'ops/prepare-growth-functions.cjs'
       - 'assets/js/auth-launcher.js'
       - 'assets/js/invite.js'
+      - 'assets/js/home-briefing.js'
+      - 'assets/js/home-desk.js'
+      - 'scripts/test-home-briefing.cjs'
       - 'assets/js/owner-growth.js'
       - 'assets/js/site-theme-init.js'
       - 'assets/js/company-products.js'
@@ -50,4 +53,4 @@ jobs:
       - run: npm ci --prefix backend --no-audit --no-fund
       - run: |
           shopt -s nullglob
-          node --test scripts/test-growth*.cjs scripts/test-onboarding.cjs* scripts/test-search-examples.cjs backend/growth*.test.cjs
+          node --test scripts/test-growth*.cjs scripts/test-onboarding.cjs* scripts/test-home-briefing.cjs scripts/test-search-examples.cjs backend/growth*.test.cjs
