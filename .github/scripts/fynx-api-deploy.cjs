@@ -21,7 +21,7 @@ const WORK=path.resolve(process.env.WORK_DIR||'.deploy-work'),ROOT=path.resolve(
 // package.json and package-lock.json. Nothing else from backend/ is shipped.
 function requiresOf(code){return [...code.matchAll(/require\(\s*['"]\.\/([^'"]+)['"]\s*\)/g)].map(m=>m[1]);}
 // Source module that exports each deployable function.
-const ENTRY={developerGateway:'developer-api.cjs',developerWorkspace:'developer-api.cjs',developerBilling:'developer-billing.cjs',developerBillingWebhook:'developer-billing-events.cjs'};
+const ENTRY={developerGateway:'developer-api.cjs',developerWorkspace:'developer-api.cjs',developerBilling:'developer-billing.cjs',developerBillingWebhook:'developer-billing-events.cjs',consumerLiveWorkspace:'consumer-live-workspace.cjs',consumerLiveWebhook:'consumer-live-events.cjs'};
 function closure(dir,entries=[...new Set(TARGETS.map(t=>ENTRY[t]).filter(Boolean))]){
  const seen=new Set(),missing=new Set(),stack=[...entries];
  while(stack.length){const f=stack.pop();if(seen.has(f))continue;const p=path.join(dir,f);if(!fs.existsSync(p)){missing.add(f);continue;}seen.add(f);for(const r of requiresOf(fs.readFileSync(p,'utf8')))stack.push(path.posix.join(path.posix.dirname(f),r));}
@@ -368,6 +368,9 @@ async function report(){
 }
 
 const commands={inventory:()=>inventory(),fetch:fetchSources,compare,bundle,readiness,deploy,verify,rollback,endpoints:endpointTests,report};
+module.exports={inventory,fetchSources,compare,bundle,verify,rollback,uploadAndPatch,scanTree,gcf,fnName,load,save,TARGETS,WORK,PROJECT};
+if(require.main===module){
 const cmd=process.argv[2];
 if(!commands[cmd]){console.error(`Usage: node fynx-api-deploy.cjs ${Object.keys(commands).join('|')}`);process.exit(2);}
 Promise.resolve(commands[cmd]()).catch(e=>{console.error(`::error::${e.message}`);process.exit(1);});
+}

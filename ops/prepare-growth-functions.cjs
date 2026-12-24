@@ -4,7 +4,11 @@
 const fs = require('node:fs'), path = require('node:path');
 const root = path.resolve(__dirname, '..');
 // Each entry: the exported functions and the module that holds them.
-const EXPORTS = {'growth-events.js': ['webGrowthEvent'], 'growth-mail.js': ['webMailConsent', 'webMailStop', 'growthMailDelivery', 'growthMailForget'], 'growth-report.js': ['webOwnerGrowth', 'growthReportDaily'], 'growth-invites.js': ['webInvite', 'growthInviteReview', 'growthInviteForget']};
+const ALL = {'growth-events.js': ['webGrowthEvent'], 'growth-mail.js': ['webMailConsent', 'webMailStop', 'growthMailDelivery', 'growthMailForget'], 'growth-report.js': ['webOwnerGrowth', 'growthReportDaily'], 'growth-invites.js': ['webInvite', 'growthInviteReview', 'growthInviteForget']};
+// FYNX_GROWTH_PARTS=analytics,dashboard deploys only those parts. Everything is prepared when it is not set.
+const PARTS = {analytics: 'growth-events.js', dashboard: 'growth-report.js', mail: 'growth-mail.js', invites: 'growth-invites.js'};
+function chosen(value) { const names = String(value || Object.keys(PARTS).join()).split(',').map(x => x.trim()).filter(Boolean); for (const n of names) if (!Object.hasOwn(PARTS, n)) throw Error('Unknown part: ' + n); return Object.fromEntries([...new Set(names)].map(n => [PARTS[n], ALL[PARTS[n]]])); }
+const EXPORTS = chosen(process.env.FYNX_GROWTH_PARTS);
 function localFiles(entry, found = new Set()) {
   if (found.has(entry)) return found; found.add(entry);
   const source = fs.readFileSync(path.join(root, 'backend', entry), 'utf8');
@@ -31,5 +35,5 @@ function prepare(target) {
   const names = Object.values(EXPORTS).flat();
   return {files: [...files].sort(), names, command: `cd ${target} && npm install --prefix functions && firebase deploy --only ${names.map(n => 'functions:growth:' + n).join(',')} --project fynx-c7a28`};
 }
-module.exports = {prepare, EXPORTS};
+module.exports = {prepare, EXPORTS, ALL, PARTS, chosen};
 if (require.main === module) { const result = prepare(path.resolve(process.argv[2] || path.join(require('node:os').tmpdir(), 'fynx-growth-' + Date.now()))); console.log(`Prepared ${result.names.join(', ')} from ${result.files.length} files.\n\n${result.command}`); }

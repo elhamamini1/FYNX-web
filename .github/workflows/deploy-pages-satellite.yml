@@ -26,8 +26,10 @@ permissions:
   pages: write
   id-token: write
 
+# GitHub keeps one waiting run per group and cancels the others. A follow-up of an unsuccessful or skipped
+# translation run publishes nothing, so it gets its own group and cannot push a real deployment out of the queue.
 concurrency:
-  group: pages
+  group: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'success' && format('pages-nothing-{0}', github.run_id) || 'pages' }}
   cancel-in-progress: false
 
 jobs:

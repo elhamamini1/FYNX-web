@@ -1,0 +1,45 @@
+#!/usr/bin/env node
+'use strict';
+// Helper for .github/workflows/deploy-growth-backend.yml.
+//   permissions   Read-only: which Google Cloud permissions the deploy account still needs for the chosen parts.
+//   prepare       Builds .deploy-growth/ with only the chosen growth functions (separate Firebase codebase "growth").
+//   probe         Calls the deployed functions from outside and checks that nobody can read the private collections.
+//   membership    inventory | deploy | rollback for the two existing membership functions, source code only.
+// No secret value is ever printed.
+const fs = require('node:fs'), path = require('node:path');
+const ROOT = path.resolve(__dirname, '../..'), OUT = path.join(ROOT, '.deploy-growth'), PROJECT = process.env.PROJECT_ID || 'fynx-c7a28', REGION = 'us-central1', RUNTIME = PROJECT + '@appspot.gserviceaccount.com';
+const names = () => Object.keys(require('../../ops/prepare-growth-functions.cjs').EXPORTS), functionsOf = () => Object.values(require('../../ops/prepare-growth-functions.cjs').EXPORTS).flat();
+const say = text => { console.log(text); if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, text + '\n'); };
+async function granted(url, permissions) { const r = await fetch(url + ':testIamPermissions', {method: 'POST', headers: {Authorization: 'Bearer ' + process.env.ACCESS_TOKEN, 'Content-Type': 'application/json'}, body: JSON.stringify({permissions})}); if (!r.ok) return {error: r.status, have: []}; return {have: (await r.json()).permissions || []}; }
+async function permissions() {
+  const used = names(), scheduled = used.some(f => /report|mail|invites/.test(f)), secrets = [...(used.includes('growth-report.js') ? ['FYNX_CONSUMER_STRIPE_SECRET_KEY'] : []), ...(used.includes('growth-mail.js') ? ['MAILGUN_API_KEY'] : [])]; let missing = 0;
+  const check = async (label, url, want, role) => { const {have, error} = await granted(url, want), lost = want.filter(p => !have.includes(p)); missing += lost.length; say(`${lost.length ? 'MISSING' : 'OK     '} ${label}${error ? ` (HTTP ${error})` : ''}${lost.length ? `: ${lost.join(', ')}\n        Grant: ${role}` : ''}`); };
+  await check('project functions', `https://cloudresourcemanager.googleapis.com/v1/projects/${PROJECT}`, ['cloudfunctions.functions.create', 'cloudfunctions.functions.update', 'cloudfunctions.functions.get', 'cloudfunctions.functions.list', 'cloudfunctions.functions.setIamPolicy', 'cloudfunctions.operations.get', 'serviceusage.services.get', 'firebase.projects.get'], 'Cloud Functions Admin, Service Usage Consumer and Firebase Viewer on the project');
+  if (scheduled) await check('daily jobs', `https://cloudresourcemanager.googleapis.com/v1/projects/${PROJECT}`, ['cloudscheduler.jobs.create', 'cloudscheduler.jobs.get', 'cloudscheduler.jobs.update', 'pubsub.topics.create', 'pubsub.topics.get'], 'Cloud Scheduler Admin and Pub/Sub Editor on the project');
+  await check('runtime account', `https://iam.googleapis.com/v1/projects/${PROJECT}/serviceAccounts/${encodeURIComponent(RUNTIME)}`, ['iam.serviceAccounts.actAs'], `Service Account User on ${RUNTIME} only`);
+  for (const name of secrets) await check('secret ' + name, `https://secretmanager.googleapis.com/v1/projects/${PROJECT}/secrets/${name}`, ['secretmanager.secrets.get', 'secretmanager.secrets.getIamPolicy', 'secretmanager.versions.get'], `Secret Manager Viewer on the ${name} secret only (names, not values)`);
+  say(missing ? `\n${missing} permission(s) missing. Nothing was changed.` : '\nReady to deploy: ' + functionsOf().join(', ')); if (missing) process.exitCode = 1;
+}
+function prepare() {
+  fs.rmSync(OUT, {recursive: true, force: true}); const result = require('../../ops/prepare-growth-functions.cjs').prepare(OUT), only = result.names.map(n => 'functions:growth:' + n).join(',');
+  say(`Prepared ${result.names.join(', ')} from ${result.files.length} files.`); if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'only=' + only + '\n');
+}
+async function probe() {
+  const base = `https://${REGION}-${PROJECT}.cloudfunctions.net/`, used = functionsOf(), results = []; let failed = 0;
+  const call = async (url, options = {}) => { try { const r = await fetch(url, {...options, signal: AbortSignal.timeout(20000), redirect: 'manual'}); return {status: r.status, text: (await r.text()).slice(0, 2000)}; } catch (error) { return {status: error.name, text: ''}; } };
+  const post = (name, data, headers = {}) => call(base + name, {method: 'POST', headers: {'Content-Type': 'application/json', Origin: 'https://fynxnews.com', ...headers}, body: JSON.stringify(data)});
+  const expect = async (label, work, ok) => { let r; for (let i = 0; i < 5; i++) { r = await work(); if (ok(r)) break; await new Promise(x => setTimeout(x, 8000)); } const pass = ok(r); if (!pass) failed++; results.push(`${pass ? 'PASS' : 'FAIL'} ${label} (${r.status})`); };
+  if (used.includes('webGrowthEvent')) { await expect('visit counter refuses a made-up event', () => post('webGrowthEvent', {v: 1, source: 'google', device: 'phone', events: [{e: 'made_up', p: 'home'}]}), r => r.status === 400); await expect('visit counter refuses other websites', () => post('webGrowthEvent', {v: 1, source: 'google', device: 'phone', events: [{e: 'visit', p: 'home'}]}, {Origin: 'https://example.com'}), r => r.status === 403); }
+  for (const name of ['webOwnerGrowth', 'webInvite', 'webMailConsent']) if (used.includes(name)) await expect(name + ' refuses signed-out calls', () => post(name, {data: {owner: true, action: 'status'}}), r => r.status === 401 && /UNAUTHENTICATED/.test(r.text));
+  if (used.includes('webMailStop')) await expect('stop link needs a valid key', () => call(base + 'webMailStop?u=x&k=y'), r => r.status === 400);
+  for (const name of ['fynxGrowthDaily', 'fynxGrowthReports', 'fynxGrowthContacts', 'fynxInviters', 'fynxInvites', 'fynxConsumerLive']) await expect(`database refuses public reads of ${name}`, () => call(`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/${name}?pageSize=1`), r => r.status === 403);
+  say(results.join('\n')); if (failed) process.exitCode = 1;
+}
+async function membership(step) {
+  process.env.TARGETS = 'consumerLiveWorkspace,consumerLiveWebhook'; const D = require('./fynx-api-deploy.cjs');
+  if (step === 'inventory') { await D.inventory(); await D.fetchSources(); D.compare(); D.bundle(); const hits = D.scanTree(path.join(D.WORK, 'bundle')); if (hits.length) throw Error('Possible credential in the package: ' + hits.map(h => h.file).join(', ')); const cmp = D.load('compare.json'); say(cmp.ok ? 'Membership functions: live code is in Git, package ready, previous code saved for rollback.' : 'Membership functions: live code differs from Git. Not deploying over it.'); return; }
+  if (step === 'deploy') { const cmp = D.load('compare.json'), inv = D.load('inventory.json'), b = D.load('bundle.json'); if (!cmp?.ok || !b) throw Error('Run inventory first; live code must match Git.'); const done = []; try { for (const t of D.TARGETS) { if (inv.targets[t]?.status !== 'ACTIVE') throw Error(t + ' is not active'); await D.uploadAndPatch(t, b.zip, 'Deploy'); done.push(t); } } finally { D.save('deployed.json', {deployed: done}); } return D.verify(); }
+  if (step === 'rollback') return D.rollback(); throw Error('Unknown step');
+}
+if (require.main === module) { const [cmd, arg] = process.argv.slice(2), run = {permissions, prepare, probe, membership}[cmd]; if (!run) { console.error('Usage: permissions | prepare | probe | membership <step>'); process.exit(2); } Promise.resolve(run(arg)).catch(error => { console.error('::error::' + error.message); process.exit(1); }); }
+module.exports = {permissions, prepare, probe, membership};
