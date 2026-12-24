@@ -41,7 +41,7 @@
   monitor.defer = true;
   document.head.appendChild(monitor);
   // Growth features that need their server part deployed first (docs/growth). Each stays invisible while false.
-  const GROWTH = window.FYNX_GROWTH = Object.freeze({visits: false, mail: false});
+  const GROWTH = window.FYNX_GROWTH = Object.freeze({visits: false, mail: false, invites: false});
   // Visit counts, only after the visitor says yes (growth.js).
   if (GROWTH.visits && ['fynxnews.com', 'www.fynxfinanceworld.com'].includes(location.hostname)) {
     const growth = document.createElement('script');
@@ -49,6 +49,8 @@
     growth.defer = true;
     document.head.appendChild(growth);
   }
+  // Invitation links (invite.js): on every page, because a link can lead anywhere on the site.
+  if (GROWTH.invites) import('/assets/js/invite.js?v=20261224-invite-1').catch(() => {});
   // FYNX Assistant (site help and market information from FYNX's own data) on every top-level page.
   // Embedded tool frames and pages that opt out with <body data-no-assistant> do not load it.
   let topLevel = false;

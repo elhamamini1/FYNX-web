@@ -42,7 +42,8 @@ async function handler(data, context) {
   const days = [7, 30, 90].includes(data?.days) ? data.days : 30, now = Date.now(), snap = await reports().doc(dayOf(now)).get(); let report = snap.data();
   if (!report || data?.refresh === true && now - report.at > 10 * 60000) report = await collect(now);
   const [current, previous] = await visits(days, now), history = (await reports().orderBy('at', 'desc').limit(90).get()).docs.map(d => ({day: d.id, members: d.data().members?.members ?? null, mrrCents: d.data().members?.mrrCents ?? null, accounts: d.data().accounts?.total ?? null, pageviews: d.data().traffic?.daily?.at(-2)?.pageviews ?? null})).reverse();
-  return {days, at: report.at, ...report, visits: current, previous: {visits: previous.steps[0].count, signups: previous.steps[3].count, signupRate: previous.signupRate}, history, insights: insights({visits: current, accounts: report.accounts, members: report.members, traffic: report.traffic})};
+  const joined = (await admin.firestore().collection('fynxGrowthTotals').doc('invites').get()).data() || null;
+  return {days, at: report.at, ...report, invites: joined && {joined: joined.joined || 0, confirmed: joined.confirmed || 0}, visits: current, previous: {visits: previous.steps[0].count, signups: previous.steps[3].count, signupRate: previous.signupRate}, history, insights: insights({visits: current, accounts: report.accounts, members: report.members, traffic: report.traffic})};
 }
 const secrets = ['FYNX_CONSUMER_STRIPE_SECRET_KEY', ...(process.env.FYNX_CLOUDFLARE_ZONES ? ['CLOUDFLARE_ANALYTICS_TOKEN'] : [])];
 exports.webOwnerGrowth = functions.runWith({secrets, timeoutSeconds: 120, memory: '512MB', maxInstances: 1}).https.onCall(handler);

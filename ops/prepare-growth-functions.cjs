@@ -4,7 +4,7 @@
 const fs = require('node:fs'), path = require('node:path');
 const root = path.resolve(__dirname, '..');
 // Each entry: the exported functions and the module that holds them.
-const EXPORTS = {'growth-events.js': ['webGrowthEvent'], 'growth-mail.js': ['webMailConsent', 'webMailStop', 'growthMailDelivery', 'growthMailForget'], 'growth-report.js': ['webOwnerGrowth', 'growthReportDaily']};
+const EXPORTS = {'growth-events.js': ['webGrowthEvent'], 'growth-mail.js': ['webMailConsent', 'webMailStop', 'growthMailDelivery', 'growthMailForget'], 'growth-report.js': ['webOwnerGrowth', 'growthReportDaily'], 'growth-invites.js': ['webInvite', 'growthInviteReview', 'growthInviteForget']};
 function localFiles(entry, found = new Set()) {
   if (found.has(entry)) return found; found.add(entry);
   const source = fs.readFileSync(path.join(root, 'backend', entry), 'utf8');
