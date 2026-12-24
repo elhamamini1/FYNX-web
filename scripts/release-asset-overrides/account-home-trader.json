@@ -1,9 +1,9 @@
 {
-  "assets/css/edge-radar.css": "20261213-visuals-1",
+  "assets/css/edge-radar.css": "20261224-black-1",
   "assets/css/profile-v2.css": "20261210-account-home-trader-1",
-  "assets/css/settings.css": "20261210-account-home-trader-1",
+  "assets/css/settings.css": "20261224-black-1",
   "assets/css/terminal-trader.css": "20261210-account-home-trader-1",
-  "assets/discovery.css": "20261213-visuals-1",
+  "assets/discovery.css": "20261224-black-1",
   "assets/js/account-system.js": "20261210-account-home-trader-1",
   "assets/js/account-ui.js": "20261212-phone-1",
   "assets/js/auto-news-ingest.js": "20261210-account-home-trader-1",
@@ -26,5 +26,5 @@
   "assets/js/shared-story.js": "20261210-account-home-trader-1",
   "assets/js/terminal/notify-bridge.js": "20261210-account-home-trader-1",
   "assets/js/terminal/trader-math.js": "20261210-account-home-trader-1",
-  "fynx-nav.js": "20261212-phone-1"
+  "fynx-nav.js": "20261224-black-1"
 }

@@ -371,7 +371,7 @@
     import('/assets/js/account-identity.js?v=20261206-clean-urls-1').catch(function () {});
     if (!document.querySelector('script[data-fx-account-menu]')) {
       const menu = document.createElement('script');
-      menu.src = '/assets/js/account-menu.js?v=20261212-phone-1';
+      menu.src = '/assets/js/account-menu.js?v=20261224-black-1';
       menu.defer = true;
       menu.dataset.fxAccountMenu = '1';
       document.head.append(menu);
