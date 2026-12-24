@@ -129,31 +129,43 @@
     return {predict: r => { let z = b2; for (let a = 0; a < h; a++) { let s = b1[a]; for (let j = 0; j < p; j++) s += W1[a * p + j] * r[j]; z += W2[a] * Math.tanh(s); } return 1 / (1 + Math.exp(-z)); }};
   }
   // Regression net: one or two tanh hidden layers, linear output, mean squared error, Adam with a decaying step.
-  function mlpRegFit(X, y, {hidden = [16, 16], epochs = 300, lr = 0.01, l2 = 1e-5, batch = 32, seed = 1} = {}) {
+  // Written as steps (one per epoch) so a page can pause between them; mlpRegFit runs them all at once.
+  // Buffers are reused: this used to allocate several arrays for every training row.
+  function* mlpRegSteps(X, y, {hidden = [16, 16], epochs = 300, lr = 0.01, l2 = 1e-5, batch = 32, seed = 1} = {}) {
     const n = X.length, sizes = [X[0].length, ...hidden, 1], rand = rng(seed), L = sizes.length - 1;
     const W = [], B = [];
     for (let l = 0; l < L; l++) { W.push(Float64Array.from({length: sizes[l + 1] * sizes[l]}, () => gauss(rand) * Math.sqrt(1 / sizes[l]))); B.push(new Float64Array(sizes[l + 1])); }
-    const P = [...W, ...B], M1 = P.map(a => new Float64Array(a.length)), M2 = P.map(a => new Float64Array(a.length)), order = Array.from({length: n}, (_, i) => i); let step = 0;
-    const forward = r => { const acts = [Float64Array.from(r)]; for (let l = 0; l < L; l++) { const a = acts[l], o = new Float64Array(sizes[l + 1]); for (let j = 0; j < sizes[l + 1]; j++) { let z = B[l][j]; for (let i = 0; i < sizes[l]; i++) z += W[l][j * sizes[l] + i] * a[i]; o[j] = l < L - 1 ? Math.tanh(z) : z; } acts.push(o); } return acts; };
+    const P = [...W, ...B], zeros = () => P.map(a => new Float64Array(a.length)), M1 = zeros(), M2 = zeros(), G = zeros(), order = Array.from({length: n}, (_, i) => i); let step = 0;
+    const acts = sizes.map(k => new Float64Array(k)), deltas = sizes.map(k => new Float64Array(k));
+    const forward = r => {
+      acts[0].set(r);
+      for (let l = 0; l < L; l++) { const a = acts[l], o = acts[l + 1], w = W[l], b = B[l], m = sizes[l], last = l === L - 1; for (let j = 0, at = 0; j < o.length; j++) { let z = b[j]; for (let i = 0; i < m; i++, at++) z += w[at] * a[i]; o[j] = last ? z : Math.tanh(z); } }
+      return acts[L][0];
+    };
     for (let ep = 0; ep < epochs; ep++) {
       for (let i = n - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
       const rate = lr * (0.1 + 0.9 * (1 - ep / epochs));
       for (let s0 = 0; s0 < n; s0 += batch) {
-        const G = P.map(a => new Float64Array(a.length)), bs = Math.min(batch, n - s0);
+        const bs = Math.min(batch, n - s0); for (const g of G) g.fill(0);
         for (let k = s0; k < s0 + bs; k++) {
-          const acts = forward(X[order[k]]); let delta = Float64Array.of(acts[L][0] - y[order[k]]);
+          deltas[L][0] = forward(X[order[k]]) - y[order[k]];
           for (let l = L - 1; l >= 0; l--) {
-            const a = acts[l], gW = G[l], gB = G[L + l], prev = new Float64Array(sizes[l]);
-            for (let j = 0; j < sizes[l + 1]; j++) { gB[j] += delta[j]; for (let i = 0; i < sizes[l]; i++) { gW[j * sizes[l] + i] += delta[j] * a[i]; prev[i] += W[l][j * sizes[l] + i] * delta[j]; } }
-            if (l > 0) { for (let i = 0; i < sizes[l]; i++) prev[i] *= 1 - a[i] * a[i]; delta = prev; }
+            const a = acts[l], w = W[l], gW = G[l], gB = G[L + l], delta = deltas[l + 1], prev = deltas[l], m = sizes[l]; prev.fill(0);
+            for (let j = 0, at = 0; j < delta.length; j++) { const d = delta[j]; gB[j] += d; for (let i = 0; i < m; i++, at++) { gW[at] += d * a[i]; prev[i] += w[at] * d; } }
+            if (l > 0) for (let i = 0; i < m; i++) prev[i] *= 1 - a[i] * a[i];
           }
         }
         step++; const c1 = 1 - 0.9 ** step, c2 = 1 - 0.999 ** step;
-        P.forEach((w, q) => { for (let i = 0; i < w.length; i++) { const g = G[q][i] / bs + (q < L ? l2 * w[i] : 0); M1[q][i] = 0.9 * M1[q][i] + 0.1 * g; M2[q][i] = 0.999 * M2[q][i] + 0.001 * g * g; w[i] -= rate * (M1[q][i] / c1) / (Math.sqrt(M2[q][i] / c2) + 1e-8); } });
+        for (let q = 0; q < P.length; q++) { const w = P[q], gq = G[q], m1 = M1[q], m2 = M2[q]; for (let i = 0; i < w.length; i++) { const g = gq[i] / bs + (q < L ? l2 * w[i] : 0); m1[i] = 0.9 * m1[i] + 0.1 * g; m2[i] = 0.999 * m2[i] + 0.001 * g * g; w[i] -= rate * (m1[i] / c1) / (Math.sqrt(m2[i] / c2) + 1e-8); } }
       }
+      yield;
     }
-    return {predict: r => forward(r)[L][0]};
+    return {predict: forward};
   }
+  const finish = steps => { for (;;) { const r = steps.next(); if (r.done) return r.value; } };
+  // Runs steps in slices of about 30 ms and lets the page answer clicks and scrolling in between.
+  const paced = async steps => { for (;;) { const until = Date.now() + 30; for (;;) { const r = steps.next(); if (r.done) return r.value; if (Date.now() > until) break; } await new Promise(next => setTimeout(next, 0)); } };
+  const mlpRegFit = (X, y, options) => finish(mlpRegSteps(X, y, options));
   // Gradient-boosted regression trees (squared error).
   function gbmFit(X, y, {rounds = 80, depth = 3, lr = 0.08, minLeaf = 30, q = 12, seed = 1} = {}) {
     const n = X.length, all = Array.from({length: n}, (_, i) => i), thr = thresholds(X, all, q), bins = binned(X, thr), rand = rng(seed), f0 = mean(y), F = new Float64Array(n).fill(f0), T = [];
@@ -324,6 +336,6 @@
   }
   const sharpe = (r, ann = 252) => { const s = sd(r); return s > 0 ? mean(r) / s * Math.sqrt(ann) : 0; };
 
-  const api = {rng, gauss, mean, sd, ncdf, binomTail, standardizer, solve, logisticFit, forestFit, mlpFit, mlpRegFit, gbmFit, growTree, treePredict, gmmFit, eigSym, pca, engleGranger, adf, egNull, pFromNull, bh, isolationForest, qLearn, runPolicy, sharpe, finite};
+  const api = {rng, gauss, mean, sd, ncdf, binomTail, standardizer, solve, logisticFit, forestFit, mlpFit, mlpRegFit, mlpRegSteps, finish, paced, gbmFit, growTree, treePredict, gmmFit, eigSym, pca, engleGranger, adf, egNull, pFromNull, bh, isolationForest, qLearn, runPolicy, sharpe, finite};
   if (typeof module === 'object' && module.exports) module.exports = api; else root.FynxMLCore = api;
 })(typeof self !== 'undefined' ? self : this);

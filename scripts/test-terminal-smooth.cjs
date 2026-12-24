@@ -38,6 +38,13 @@ test('nothing piles up: page-wide listeners of map controls let go once their pa
   assert.ok(read('assets/js/terminal/markets-dash.js').includes('R[k]()?.catch?.('), 'panels that draw at once return nothing');
 });
 
+test('release: changed files get a new address on the live site, so nobody keeps the slow ones from their cache', () => {
+  const {ASSETS, rewriteReferences} = require('./build-release-assets.cjs'), page = rewriteReferences(read('terminal.html'), 'terminal.html', new Set(ASSETS));
+  for (const f of ['css/terminal-all.css', 'css/terminal-phone.css', 'js/macro-desk/model.js', ...['app', 'heatmaps', 'investor-kit', 'live-desk', 'markets-dash', 'mllab-core', 'mllab', 'optlab', 'pages', 'quantlab-strategy', 'satellite-map', 'studio-core', 'world'].map(n => `js/terminal/${n}.js`)]) {
+    const pin = page.match(new RegExp(`/assets/${f.replace(/\./g, '\\.')}\\?v=([^"]+)`))?.[1]; assert.ok(pin >= '20261224-smooth-1', `${f} ${pin}`);
+  }
+});
+
 test('trade job: a source that refuses is reported apart from a real fault', {skip: process.platform === 'win32'}, () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fynx-trade-')); fs.writeFileSync(path.join(dir, 'curl'), '#!/bin/sh\necho "curl: (22) error: 403" >&2\nexit 22\n', {mode: 0o755});
   const run = spawnSync(process.execPath, [path.join(root, 'scripts/refresh-trade-flows.cjs'), path.join(dir, 'out')], {env: {...process.env, PATH: dir + path.delimiter + process.env.PATH}, encoding: 'utf8'});

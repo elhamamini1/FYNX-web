@@ -205,7 +205,7 @@ test('resize restores focus to the same news tile without taking focus from outs
 
 test('Terminal boot page requests the fixed heatmap JavaScript rather than a cached version', () => {
   const html = readFileSync(path.join(__dirname, '..', 'terminal.html'), 'utf8');
-  const asset = 'assets/js/terminal/heatmaps.js', expected = '20261219-heatmap-resize-focus-1';
+  const asset = 'assets/js/terminal/heatmaps.js', expected = '20261224-smooth-1';
   assert.equal(ASSET_VERSIONS[asset], expected);
   const rewritten = rewriteReferences(html, 'terminal.html', new Set([asset]));
   assert.equal(rewritten, html.replace(asset + '?v=20261212-terminal-iphone-1', asset + '?v=' + expected));

@@ -8,6 +8,8 @@
 - Phones: list rows were 24px too wide, so the last column was pushed off its card and did not line up with its title. Breadth, volatility clusters, RL trader, strength and volatility forecast pages no longer slide sideways.
 - Computers: the last column of the calendar, movers, options, options monitor, yields and economies panels was cut off in narrow panels. Trading sessions had picked up the style of a small badge.
 - A page that waits for its first data says so instead of staying blank. The World globe offers Try again when the map cannot be loaded. The Dashboard's three quote panels no longer report an error on every refresh.
+- The options pricing lab trains its neural net twice as fast and in steps, so the page no longer freezes for more than a second.
+- Release list: changed Terminal files now get a new address on the live site. The FLOOR release had missed `markets-dash.js`, so a returning visitor could keep an old copy without the most-traded data.
 - Trade data job: when CEPII turns a request away, the published figures are kept with a warning, and there are three tries a month in February and March.
 
 ## 2026-12-23 — Terminal: the FLOOR desk
