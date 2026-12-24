@@ -113,6 +113,9 @@
     }
   }
   function enter(sdk, user = sdk.auth.currentUser) {
+    // A provider sign-in can create the account too, so go by the account's own dates.
+    const made = Date.parse(user?.metadata?.creationTime || '');
+    if (Number.isFinite(made) && Math.abs(Date.parse(user.metadata.lastSignInTime || '') - made) < 5000) { window.FynxGrowth?.track('signup_done'); window.FynxGrowth?.flush(); }
     try { localStorage.setItem('mode', 'live'); localStorage.setItem('fynx_auth_email', user?.email || ''); } catch {}
     sdk.security?.clearFailedSignIns?.();
     // Email accounts confirm their address before they can use FYNX.

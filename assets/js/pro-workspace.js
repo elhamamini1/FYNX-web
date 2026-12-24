@@ -1619,6 +1619,7 @@ async function openBilling(action,tier){
  }
  const d=(await call({action,accountUid:uid,tool,...(action==='checkout'?{tier,catalog:state.catalog,...(state.accessProvider==='tester'?{convertComplimentary:true}:{})}:{})})).data;
  if(!current())throw Error('Account changed. Please retry.');
+ if(action==='checkout'){window.FynxGrowth?.track('checkout_start',{t:tier});window.FynxGrowth?.flush();}
  navigateStripe(d.url,action==='checkout'?tool:undefined);
 }
 document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>perform(async()=>{if(!user){if(billingAuth?.currentUser)throw Error('Account changed. Please retry.');location.href='/auth/login?returnTo='+encodeURIComponent('/pro?tool='+selected+'&plan='+b.dataset.plan+'#plans');return;}await openBilling('checkout',b.dataset.plan);}));

@@ -1,0 +1,38 @@
+name: Growth features
+# Visit counts, onboarding, offers and other growth work. Runs on every pull request that touches them.
+on:
+  pull_request:
+    paths:
+      - 'assets/js/growth.js'
+      - 'assets/js/onboarding.js'
+      - 'assets/js/promotions.js'
+      - 'assets/js/auth-launcher.js'
+      - 'assets/js/invite.js'
+      - 'assets/js/owner-growth.js'
+      - 'assets/js/site-theme-init.js'
+      - 'assets/js/company-products.js'
+      - 'assets/js/saved-settings-core.js'
+      - 'content/promotions.json'
+      - 'cookie-policy.html'
+      - 'privacy.html'
+      - 'backend/growth*'
+      - 'scripts/test-growth*.cjs'
+      - 'scripts/test-onboarding.cjs'
+      - '.github/workflows/growth.yml'
+permissions:
+  contents: read
+jobs:
+  growth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm ci --prefix backend --no-audit --no-fund
+      - run: |
+          shopt -s nullglob
+          node --test scripts/test-growth*.cjs scripts/test-onboarding.cjs* backend/growth*.test.cjs

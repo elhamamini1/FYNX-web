@@ -177,6 +177,7 @@
     const url = new URL(d.url);
     if (url.protocol !== 'https:' || url.hostname !== 'checkout.stripe.com') throw new Error('Invalid checkout destination.');
     rememberReturn();
+    root.FynxGrowth?.track('checkout_start', {t: tier}); root.FynxGrowth?.flush();
     root.location.href = url.href;
   }
 

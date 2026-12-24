@@ -1,0 +1,31 @@
+'use strict';
+// Builds a small, separate Firebase codebase holding only the growth functions, so deploying them cannot touch any
+// other function. Usage: node ops/prepare-growth-functions.cjs [folder]   then follow the printed command.
+const fs = require('node:fs'), path = require('node:path');
+const root = path.resolve(__dirname, '..');
+// Each entry: the exported functions and the module that holds them.
+const EXPORTS = {'growth-events.js': ['webGrowthEvent']};
+function localFiles(entry, found = new Set()) {
+  if (found.has(entry)) return found; found.add(entry);
+  const source = fs.readFileSync(path.join(root, 'backend', entry), 'utf8');
+  if (/\.json$/.test(entry)) return found;
+  for (const [, name] of source.matchAll(/require\('\.\/([^']+)'\)/g)) { const file = [name, name + '.js', name + '.cjs', name + '.json'].find(f => fs.existsSync(path.join(root, 'backend', f)) && fs.statSync(path.join(root, 'backend', f)).isFile()); if (!file) throw Error('Missing backend/' + name); localFiles(file, found); }
+  return found;
+}
+function prepare(target) {
+  if (fs.existsSync(target) && fs.readdirSync(target).length) throw Error('Choose an empty folder: ' + target);
+  const functions = path.join(target, 'functions'); fs.mkdirSync(functions, {recursive: true});
+  const files = new Set(); for (const entry of Object.keys(EXPORTS)) localFiles(entry, files);
+  for (const file of files) { fs.mkdirSync(path.dirname(path.join(functions, file)), {recursive: true}); fs.copyFileSync(path.join(root, 'backend', file), path.join(functions, file)); }
+  // The published tools at this moment, so the counter names new ones after each deployment.
+  if (files.has('growth-tools.json')) fs.writeFileSync(path.join(functions, 'growth-tools.json'), JSON.stringify(fs.readdirSync(path.join(root, 'tools')).filter(f => f.endsWith('.html')).map(f => f.slice(0, -5)).sort()) + '\n');
+  const {dependencies} = JSON.parse(fs.readFileSync(path.join(root, 'backend/package.json'), 'utf8')), used = ['firebase-admin', 'firebase-functions', 'stripe'].filter(name => [...files].some(f => fs.readFileSync(path.join(functions, f), 'utf8').includes(`require('${name}`)));
+  fs.writeFileSync(path.join(functions, 'package.json'), JSON.stringify({name: 'fynx-growth', private: true, main: 'index.js', engines: {node: '22'}, dependencies: Object.fromEntries(used.map(name => [name, dependencies[name]]))}, null, 2) + '\n');
+  fs.writeFileSync(path.join(functions, 'index.js'), "'use strict';\nrequire('firebase-admin').initializeApp();\n" + Object.entries(EXPORTS).flatMap(([file, names]) => names.map(name => `exports.${name} = require('./${file}').${name};`)).join('\n') + '\n');
+  fs.writeFileSync(path.join(target, 'firebase.json'), JSON.stringify({functions: [{source: 'functions', codebase: 'growth', runtime: 'nodejs22'}]}, null, 2) + '\n');
+  fs.writeFileSync(path.join(target, '.firebaserc'), JSON.stringify({projects: {default: 'fynx-c7a28'}}, null, 2) + '\n');
+  const names = Object.values(EXPORTS).flat();
+  return {files: [...files].sort(), names, command: `cd ${target} && npm install --prefix functions && firebase deploy --only ${names.map(n => 'functions:growth:' + n).join(',')} --project fynx-c7a28`};
+}
+module.exports = {prepare, EXPORTS};
+if (require.main === module) { const result = prepare(path.resolve(process.argv[2] || path.join(require('node:os').tmpdir(), 'fynx-growth-' + Date.now()))); console.log(`Prepared ${result.names.join(', ')} from ${result.files.length} files.\n\n${result.command}`); }
