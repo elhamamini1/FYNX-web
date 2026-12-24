@@ -11,7 +11,7 @@
 (window.FynxTerminalPlugins = window.FynxTerminalPlugins || []).push((T, PG) => {
   'use strict';
   const P = window.FynxProMath; if (!P || !T.DESK_DEFS || T.DESK_DEFS.floor) return;
-  const {el, btn, svg, finite, tone, store, S} = T, signed = (v, d = 2, u = '') => T.signed(Number(v.toFixed(d)) || 0, d, u).replace(/^\+(?=0(\.0+)?(\D|$))/, ''), $ = id => document.getElementById(id), main = $('fx-main'), NY = 'America/New_York';
+  const {el, btn, svg, finite, tone, store, S} = T, signed = (v, d = 2, u = '') => T.signed(Number(v.toFixed(d)) || 0, d, u).replace(/^\+(?=0(\.0+)?([^\d.]|$))/, ''), $ = id => document.getElementById(id), main = $('fx-main'), NY = 'America/New_York';
   const get = (k, d, ok) => { const v = store.get('floor-' + k); return v !== null && (!ok || ok.includes(v)) ? v : d; }, save = (k, v) => store.set('floor-' + k, String(v));
   const put = (n, t) => { if (n && n.textContent !== t) n.textContent = t; }, cls = (n, c) => { if (n.className !== c) n.className = c; };
   const pct = (v, d = 2) => finite(v) ? signed(v, d, '%') : '—', now = () => Date.now();
