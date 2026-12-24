@@ -1697,5 +1697,85 @@
     "category": "Tools",
     "topic": "",
     "keywords": "SEC filings search What the index covers market tools SEC filings  SEC 8-K 10-K 10-Q S-1 IPO EDGAR"
+  },
+  {
+    "url": "/personal-finance",
+    "title": "Personal Finance Dashboard: Budget, Net Worth and Debts",
+    "description": "See your income, spending, bills, net worth, debts and savings goals in one free dashboard. No bank login. Your numbers stay in your browser.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "personal finance dashboard money tracker budget net worth debt savings goals bills free no bank login"
+  },
+  {
+    "url": "/personal-finance/budgeting",
+    "title": "Free Budget Planner: Monthly and Yearly Budget",
+    "description": "Set monthly or yearly limits by category and see what is left to spend. Free budget planner with CSV download. No bank login or sign-up needed.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "budget planner free monthly budget yearly budget spending limits categories budget calculator"
+  },
+  {
+    "url": "/personal-finance/income-and-expenses",
+    "title": "Income and Expense Tracker with Cash Flow and Bills",
+    "description": "Track salary, business, rental, interest and dividend income against spending. See cash flow by month, manage recurring bills and import a bank CSV. Free.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "income tracker expense tracker cash flow recurring bills salary rental dividend interest income import bank csv"
+  },
+  {
+    "url": "/personal-finance/net-worth",
+    "title": "Net Worth Tracker: Assets, Liabilities and History",
+    "description": "Add what you own and what you owe to see your net worth, what it is made of and how it changes over time. Free tracker with history and CSV download.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "net worth calculator net worth tracker assets liabilities balance history free"
+  },
+  {
+    "url": "/personal-finance/debt-planner",
+    "title": "Debt Snowball vs Avalanche Planner and DTI Ratio",
+    "description": "Put all your debts in one plan. Compare snowball, avalanche and current payments by payoff date and interest, and work out your debt-to-income ratio.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "debt snowball calculator debt avalanche calculator multiple debts payoff planner debt to income ratio"
+  },
+  {
+    "url": "/personal-finance/savings-goals",
+    "title": "Savings Goal Tracker and Emergency Fund Calculator",
+    "description": "Work out how big your emergency fund should be, set savings goals, and see how much to put away each month to reach them on time. Free, no sign-up.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "savings goal calculator emergency fund calculator how much to save each month goal tracker"
+  },
+  {
+    "url": "/personal-finance/loan-calculator",
+    "title": "Loan Calculator: Payments, Amortization and Refinancing",
+    "description": "Work out the monthly payment, total interest and full amortization schedule for any loan. Compare two offers with fees and check if refinancing pays off.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "loan calculator amortization schedule auto loan personal loan student loan refinance calculator compare loans extra payments"
+  },
+  {
+    "url": "/personal-finance/deposit-calculator",
+    "title": "CD, Fixed Deposit and Recurring Deposit Calculator",
+    "description": "Calculate interest and yield on a CD, fixed deposit or recurring deposit. Compare up to three banks, include tax and inflation, and track maturity dates.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "CD calculator fixed deposit calculator FD calculator recurring deposit RD calculator APY compare bank rates"
+  },
+  {
+    "url": "/personal-finance/insurance",
+    "title": "Insurance Manager and Life Insurance Needs Calculator",
+    "description": "Keep every policy, premium and renewal date in one list. Estimate how much life cover your family needs and compare the yearly cost of two health plans.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "insurance policy manager life insurance needs calculator compare health plans disability insurance gap renewal reminders"
+  },
+  {
+    "url": "/personal-finance/investment-allocation",
+    "title": "Portfolio Rebalancing and Asset Allocation Calculator",
+    "description": "Compare your investments with your target mix and see what to buy or sell to rebalance, or where to put new money. Work out what yearly fees cost you.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "asset allocation calculator portfolio rebalancing calculator investment fee calculator expense ratio cost"
   }
 ]

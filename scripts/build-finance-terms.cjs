@@ -3,8 +3,8 @@
 /* Write one page per meaning, /finance-map/<slug>, at build time (the folder is not committed).
  * Content: content/finance-terms/. Metadata, sitemap and clean links are added by the later site build steps. */
 const fs = require('node:fs'), path = require('node:path');
-const map = require('../content/finance-map.cjs'), {load, url} = require('./finance-terms.cjs');
-const SITE = 'https://www.fynxfinanceworld.com', V = '20261224-terms-1', UPDATED = ['2026-12-24', 'December 24, 2026'];
+const map = require('../content/finance-map.cjs'), {load, url} = require('./finance-terms.cjs'), {product} = require('../content/topic-products.cjs');
+const SITE = 'https://www.fynxfinanceworld.com', V = '20261224-money-1', UPDATED = ['2026-12-24', 'December 24, 2026'];
 const esc = v => String(v).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const plain = t => t.replace(/ \(.*\)$/, ''), cap = s => s[0].toUpperCase() + s.slice(1);
 const json = v => JSON.stringify(v).replace(/</g, '\\u003c');
@@ -69,7 +69,7 @@ function renderer() {
 <!-- discovery-crumb:start --><div class="resource-wayfinding"><nav aria-label="Breadcrumb"><a href="/">Home</a>${crumbs.map(([n, p]) => `<span>/</span><a href="${p}">${esc(n)}</a>`).join('')}</nav><div><a href="/explore">Find a resource</a><button type="button" data-save-resource>Save resource</button></div></div><!-- discovery-crumb:end -->
 <div class="ft-grid"><article class="ft-text" id="desk-tool" tabindex="-1"><h1>${esc(t.title)}</h1>
 <p class="ft-definition">${esc(t.definition)}</p>
-<p class="ft-go"><a class="ft-button" href="${map.path}#${home}">See it on the map</a></p>
+<p class="ft-go">${product(t.slug) ? `<a class="ft-button ft-do" href="${product(t.slug).url}">${esc(product(t.slug).action)}</a>` : ''}<a class="ft-button" href="${map.path}#${home}">See it on the map</a></p>
 ${section('how', 'How it works', link(t.how))}
 ${section('why', 'Why it matters', link(t.why))}
 <section class="ft-example" aria-labelledby="example"><h2 id="example">Example</h2><p>${link(t.example)}</p></section>
