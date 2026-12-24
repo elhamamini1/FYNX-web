@@ -1,0 +1,56 @@
+/* FYNX Terminal: INSIDERS page and panel. Uses the Terminal's own tokens, tables, tabs and chips. */
+html body.fx-terminal #fx-page-body .ins-table,html body.fx-terminal .ins-table{width:100%;min-width:0!important}
+html body.fx-terminal .ins-table td,html body.fx-terminal .ins-table th{vertical-align:top;padding-top:6px;padding-bottom:6px}
+html body.fx-terminal .ins-table th:first-child,html body.fx-terminal .ins-table .ins-tkc,html body.fx-terminal .ins-table tr:first-child th:nth-child(2){text-align:left!important}
+html body.fx-terminal .ins-ft tr:first-child th:nth-child(2){text-align:right!important}
+html body.fx-terminal th.ins-who{color:var(--tx);white-space:normal;min-width:150px}
+.ins-who b{display:block;font-weight:600}
+.ins-who small{display:block;color:var(--mu);font-size:10.5px;font-weight:400;margin-top:1px}
+html body.fx-terminal .ins-tk{background:none;border:0;padding:0;color:var(--am);font:700 12px 'IBM Plex Mono',monospace;text-align:left}
+html body.fx-terminal .ins-tk:hover{text-decoration:underline}
+.ins-cl{display:block;width:max-content;margin-top:3px;padding:0 5px;border:1px solid var(--up);color:var(--up);font:700 9.5px/15px 'IBM Plex Mono',monospace}
+.ins-usd{color:var(--tx);font-weight:700!important}
+.ins-na{white-space:normal!important}
+.ins-table .ins-link{margin-right:0}
+html body.fx-terminal .ins-mark>*{background:#1c1600}
+.ins-bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 18px;margin:10px 0}
+.ins-g{display:flex;flex-direction:column;gap:3px}.ins-g .pg-tabs{margin:0}
+.ins-gl{font:600 9.5px 'IBM Plex Mono',monospace;color:var(--mu)}
+html body.fx-terminal .ins-bar .ov-find{min-height:26px;background:#000!important;color:var(--tx)!important;border:1px solid var(--ln2)!important;font:11px 'IBM Plex Mono',monospace;padding:0 8px;flex:1 1 180px;max-width:280px}
+.ins-clg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:12px;margin:10px 0}
+.ins-card{border:1px solid var(--ln);border-top:2px solid var(--up);padding:9px 10px;min-width:0}
+.ins-ch{display:flex;align-items:baseline;gap:9px}.ins-ch .ins-tk{font-size:17px!important}
+.ins-cn{flex:1;min-width:0;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ins-cb{font:700 11px 'IBM Plex Mono',monospace;color:var(--up);white-space:nowrap}
+html body.fx-terminal .ins-cs{margin:3px 0 7px;font-size:12px}
+.ins-form{max-width:680px}
+.ins-set{padding:12px 0;border-top:1px solid var(--ln)}.ins-set:first-child{border-top:0}
+html body.fx-terminal .ins-set h3{font-size:13px;font-weight:600;margin:0 0 5px}
+.ins-set .pg-tabs{margin:0}
+html body.fx-terminal .ins-help{margin:5px 0 0;color:var(--mu);font-size:11.5px}
+.ins-lab{display:block;margin-top:8px;font-size:11.5px;color:var(--mu)}
+html body.fx-terminal .ins-in{display:block;width:100%;min-height:34px;margin-top:4px;padding:0 10px!important;background:#000!important;color:var(--tx)!important;border:1px solid var(--ln2)!important;border-radius:0!important;font:13px 'IBM Plex Mono',monospace!important}
+.ins-act{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--ln)}
+html body.fx-terminal .ins-act .ins-help{margin:0}
+html body.fx-terminal .ins-go{min-height:34px;padding:0 16px;background:var(--am);color:#000;border:0;font-weight:800}
+html body.fx-terminal .ins-go:disabled{opacity:.6;cursor:default}
+@media (pointer:coarse){
+ html body.fx-terminal .ins-tk{min-height:44px;min-width:44px;margin:-6px 0;display:inline-flex;align-items:center}
+ html body.fx-terminal .ins-tkc .ins-cl{margin-top:-6px}
+ html body.fx-terminal .ins-table .ins-link{min-height:44px}
+ html body.fx-terminal .ins-bar .ov-find,html body.fx-terminal .ins-in{min-height:44px;font-size:16px!important}
+ html body.fx-terminal .ins-go,html body.fx-terminal .ins-act .fx-chip{min-height:44px}
+}
+@media (max-width:760px){
+ .ins-bar{gap:10px}.ins-g{flex:1 1 100%}
+ html body.fx-terminal .ins-bar .ov-find{max-width:none;flex:1 1 100%}
+ html body.fx-terminal th.ins-who{min-width:0}
+ .ins-who b,.ins-who small{overflow-wrap:break-word}
+ /* Phone: the name gets the room; the link becomes an arrow button (its full label is read out by screen readers). */
+ html body.fx-terminal .ins-list{table-layout:fixed}
+ html body.fx-terminal .ins-list td,html body.fx-terminal .ins-list th{padding-left:3px;padding-right:3px}
+ .ins-list tr:first-child th:nth-child(2){width:17%}.ins-list tr:first-child th:nth-child(3){width:19%}.ins-list tr:first-child th:nth-child(4){width:17%}.ins-list tr:first-child th:nth-child(5){width:50px}
+ .ins-list .ins-link span{display:none}
+ html body.fx-terminal .ins-list .ins-link{width:44px;padding:0;justify-content:center}
+ .ins-list .ins-cl{padding:0 3px;letter-spacing:-.3px}
+}

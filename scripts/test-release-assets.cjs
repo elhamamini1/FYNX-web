@@ -126,7 +126,7 @@ test('Terminal backlog refresh pins only selected build-managed assets and rewri
   ['orderflow','20261208-terminal-queue-1'],
   ['mllab','20261210-pairs-validation-export-1'],
   ['investor-kit','20261214-rivals-revenue-rank-1'],
-  ['pages','20261224-smooth-1'],
+  ['pages','20261224-tracker-1'],
   ['market-panels','20261214-terminal-3'],
   ['factorloop','20261213-factor-shown-csv-1'],
   ['optlab','20261213-optlab-evaluation-csv-1'],
