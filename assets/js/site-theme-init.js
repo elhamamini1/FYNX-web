@@ -40,6 +40,14 @@
   monitor.src = '/assets/js/monitoring.js?v=20261206-clean-urls-1';
   monitor.defer = true;
   document.head.appendChild(monitor);
+  // Visit counts, only after the visitor says yes (growth.js). Set to true once webGrowthEvent is deployed.
+  const COUNT_VISITS = false;
+  if (COUNT_VISITS && ['fynxnews.com', 'www.fynxfinanceworld.com'].includes(location.hostname)) {
+    const growth = document.createElement('script');
+    growth.src = '/assets/js/growth.js?v=20261224-growth-1';
+    growth.defer = true;
+    document.head.appendChild(growth);
+  }
   // FYNX Assistant (site help and market information from FYNX's own data) on every top-level page.
   // Embedded tool frames and pages that opt out with <body data-no-assistant> do not load it.
   let topLevel = false;
