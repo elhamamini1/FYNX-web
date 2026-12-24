@@ -26,7 +26,7 @@
   let sdkPromise;
   function loadSdk() {
     if (!sdkPromise) sdkPromise = Promise.all([
-      import('/auth/firebase.js?v=20261206-clean-urls-1'),
+      import('/auth/firebase.js?v=20261214-terminal-2'),
       import('https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js')
     ]).then(async ([config, api]) => { await config.authPersistenceReady; return {config, api}; })
       .catch(error => { sdkPromise = null; throw Object.assign(new Error('Sign-in could not load.', {cause: error}), {code: 'auth/network-request-failed'}); });

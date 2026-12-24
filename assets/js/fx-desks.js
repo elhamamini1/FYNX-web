@@ -1,7 +1,7 @@
-/* FYNX desks (2026-12-11): the Video, Opinion and Businessweek pages.
+/* FYNX desks (2026-12-11): the Video, Opinion and Business Review pages.
  * Video: publisher videos and live streams from YouTube (FYNX feed, fn/feed.js), played inside FYNX with YouTube's
  *        privacy-enhanced player. Nothing is downloaded or re-hosted.
- * Opinion and Businessweek: the shared FYNX news feed arranged by topic, each story opening its FYNX brief.
+ * Opinion and Business Review: the shared FYNX news feed arranged by topic, each story opening its FYNX brief.
  * Every text value is written with textContent; links are checked to be https before use. */
 (function () {
   'use strict';
@@ -31,7 +31,7 @@
   }
   function skeleton(container, n, cls) { container.replaceChildren(); for (let i = 0; i < n; i++) container.append(el('div', 'fxd-skel ' + (cls || ''))); }
 
-  /* ---------- news (Opinion, Businessweek) ---------- */
+  /* ---------- news (Opinion, Business Review) ---------- */
   const edition = () => (window.FynxEdition && window.FynxEdition.get()) || 'us';
   async function headlines(category) {
     const D = window.FYNXMarketIntelligenceData; if (!D) return [];
@@ -553,9 +553,9 @@
   }
 
   /* =====================================================================
-     BUSINESSWEEK
+     BUSINESS REVIEW
      ===================================================================== */
-  function businessweekPage() {
+  function businessReviewPage() {
     const cover = main.querySelector('[data-bw-cover]'), grid = main.querySelector('[data-bw-grid]'), sections = main.querySelector('[data-bw-sections]'), issue = main.querySelector('[data-bw-issue]');
     const monday = new Date(); monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
     if (issue) issue.textContent = 'Week of ' + monday.toLocaleDateString(undefined, {month: 'long', day: 'numeric', year: 'numeric'});
@@ -563,7 +563,7 @@
     function magazineCover(items) {
       const c = el('a', 'bw-cover'); c.href = storyHref(items[0]);
       const pic = el('div', 'bw-cover-photo'); pic.append(picture(items[0])); c.append(pic);
-      const mast = el('div', 'bw-cover-mast'); mast.append(el('span', 'bw-mast-fynx', 'FYNX'), el('span', 'bw-mast-name', 'Businessweek'));
+      const mast = el('div', 'bw-cover-mast'); mast.append(el('span', 'bw-mast-fynx', 'FYNX'), el('span', 'bw-mast-name', 'Business Review'));
       c.append(mast, el('p', 'bw-cover-line', items[0].title));
       const list = el('div', 'bw-cover-inside'); list.append(el('b', '', 'In this issue'));
       items.slice(1, 4).forEach(i => list.append(el('span', '', i.title)));
@@ -623,7 +623,7 @@
       if(request!==drawId)return;
       const distinct=coverage?.unique || unique;
       let items=distinct(all.length?all:first);
-      if(coverage && items.length<11)try{items=await coverage.archive('businessweek',edition()).fill(items,11);}catch{}
+      if(coverage && items.length<11)try{items=await coverage.archive('businessweek' /* story archive key, never shown */,edition()).fill(items,11);}catch{}
       if(request!==drawId)return;
       const picked=items.slice(0,11);
       paintCover(picked);
@@ -634,7 +634,7 @@
       });
       const remaining=distinct([...picked,...items,...feeds.flat()]).slice(picked.length);
       const archiveGrid=el('div','fxo-grid');
-      extra.replaceChildren(sectionHead('More from Businessweek'),archiveGrid);
+      extra.replaceChildren(sectionHead('More from Business Review'),archiveGrid);
       const batch=remaining.slice(0,10);
       for(const item of batch)archiveGrid.append(story(item,{cls:'fxo-card',summary:110}));
       extend(extra,archiveGrid,'businessweek',remaining,picked);
@@ -645,6 +645,6 @@
     document.addEventListener('fynx:edition-change', draw);
   }
 
-  function start() { if (desk === 'video') videoPage(); else if (desk === 'opinion') opinionPage(); else if (desk === 'businessweek') businessweekPage(); }
+  function start() { if (desk === 'video') videoPage(); else if (desk === 'opinion') opinionPage(); else if (desk === 'business-review') businessReviewPage(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once: true}); else start();
 })();

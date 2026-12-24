@@ -1,6 +1,6 @@
 /* FYNX guest gate for personal tools.
    The website and dashboard are open to everyone. Personal tools ask for an account:
-     <script src="/assets/js/guest-gate.js?v=20261206-clean-urls-1" data-mode="required" data-tool="journal" defer></script>
+     <script src="/assets/js/guest-gate.js?v=20261224-black-1" data-mode="required" data-tool="journal" defer></script>
        required: the tool stays covered until the visitor signs in (Journal).
      data-mode="ask": a dismissable invitation, shown once per browser session (Your News).
    The panel disappears by itself as soon as a session appears (for example, sign-in in another tab). */
@@ -117,7 +117,7 @@ html[data-theme=dark] .fx-gg-x,body.dark-mode .fx-gg-x{color:#a6b4ab}
   }
   async function start() {
     try {
-      const [{auth}, {onAuthStateChanged}] = await Promise.all([import('/auth/firebase.js?v=20261206-clean-urls-1'), import('https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js')]);
+      const [{auth}, {onAuthStateChanged}] = await Promise.all([import('/auth/firebase.js?v=20261214-terminal-2'), import('https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js')]);
       await auth.authStateReady?.();
       onAuthStateChanged(auth, user => { if (user) close(); else show(); });
     } catch (_) {

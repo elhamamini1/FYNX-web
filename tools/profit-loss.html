@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script src="/assets/js/site-theme-init.js?v=20261212-international-2"></script>
+  <script src="/assets/js/site-theme-init.js?v=20261224-invite-1"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="stylesheet" href="/assets/vendor/fontawesome/css/all.min.css">
@@ -363,27 +363,29 @@
   </style>
   <link rel="stylesheet" href="../assets/css/mobile-fixes.css">
   <script type="module" src="../assets/js/protect-route.js?v=20261206-clean-urls-1"></script>
-  <link rel="stylesheet" href="/assets/funded-system.css?v=20260915-global">
-  <script src="/assets/js/journal-theme.js?v=20260922-routing" defer></script>
-  <link rel="stylesheet" href="/assets/site-design.css?v=20261206-clean-urls-1">
+  <link rel="stylesheet" href="/assets/funded-system.css?v=20261224-black-1">
+  <script src="/assets/js/journal-theme.js?v=20261224-black-1" defer></script>
+  <link rel="stylesheet" href="/assets/site-design.css?v=20261224-black-1">
 
 <style>.scenario-link-status{margin:10px 0 0;font-size:13px;line-height:1.5;color:inherit;opacity:.85}.scenario-link-status:empty{display:none}.scenario-link-box{display:block;width:100%;box-sizing:border-box;margin-top:6px;font-size:16px;padding:10px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit}</style>
 <script src="/assets/js/stock-plan.js?v=20261206-clean-urls-1" defer></script>
 <script src="/assets/js/scenario-link.js?v=20261111-scenario-privacy-4" defer></script>
 
-<!-- company-products:assets:start --><link rel="stylesheet" href="/assets/css/company-products.css?v=20261127-visuals-1"><script src="/assets/js/company-products-data.js?v=20261210-product-seo-1" defer></script><script src="/assets/js/company-products.js?v=20261206-clean-urls-1" defer></script><!-- company-products:assets:end -->
+<!-- company-products:assets:start --><link rel="stylesheet" href="/assets/css/company-products.css?v=20261224-black-1"><script src="/assets/js/company-products-data.js?v=20261220-funds-1" defer></script><script src="/assets/js/company-products.js?v=20261224-business-review-1" defer></script><!-- company-products:assets:end -->
+
+<link rel="stylesheet" href="/assets/css/public-menu.css?v=20261224-map-1"><script type="module">import { mount } from "/assets/js/public-menu.js?v=20261224-discovery-1";mount();</script>
 <!-- site-metadata:start -->
 <title>FYNX Finance World | Stock Trade Risk &amp; Position Calculator</title>
 <meta name="description" content="Estimate stock position size, risk amount and per-share risk using account balance, entry price and stop-loss inputs.">
 <meta name="robots" content="noindex,follow">
 <link rel="canonical" href="https://www.fynxfinanceworld.com/tools/stock">
-<meta name="application-name" content="FYNX Finance World">
+<meta name="application-name" content="FYNX">
 <meta name="apple-mobile-web-app-title" content="FYNX">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="FYNX Finance World">
+<meta property="og:site_name" content="FYNX">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="FYNX Finance World | Stock Trade Risk &amp; Position Calculator">
 <meta property="og:description" content="Estimate stock position size, risk amount and per-share risk using account balance, entry price and stop-loss inputs.">
@@ -401,7 +403,7 @@
 <meta name="twitter:image" content="https://www.fynxfinanceworld.com/assets/social/fynx-tools.png">
 <meta name="twitter:image:alt" content="FYNX Finance World — Stock Trade Risk &amp; Position Calculator">
 <!-- site-metadata:end -->
-</head>
+<link rel="stylesheet" href="/assets/discovery.css?v=20261224-black-1"></head>
 <body data-fynx-layout="standalone" data-fynx-section="TOOLS">
 <!-- company-products:launch:start --><div id="fynx-products-launch" class="fp-launch"><a class="fp-trigger" data-company-products-open href="/products" aria-label="FYNX: Company & Products"><span class="fp-trigger-full">FYNX Products</span><span class="fp-trigger-short">Products</span><span aria-hidden="true">⌄</span></a></div><!-- company-products:launch:end -->
 <div class="animated-bg">
@@ -410,7 +412,7 @@
     <div class="gradient-orb orb-2"></div>
   </div>
 
-  <header>
+  <div class="fw-compact" role="banner"><a class="terminal-brand" href="/" aria-label="FYNX Finance World home">FYNX</a><a class="terminal-account-profile" href="/profile">My Account</a></div><header>
     <div class="nav">
       <div class="brand"><i class="fas fa-chart-line"></i> FYNX Tools</div>
       <div style="display:flex;gap:.6rem;flex-wrap:wrap;justify-content:flex-end">
@@ -509,7 +511,14 @@
 
       <div class="hint">Shares round down to whole shares. Results are before commissions and slippage, and a price gap through your stop can make the loss larger. The cash check assumes no margin.</div>
     </section>
-  </main>
+  <!-- tool-guide:start --><section class="tool-explainer" aria-labelledby="tool-guide-title">
+      <div class="discovery-kicker">HOW TO USE THIS TOOL</div><h2 id="tool-guide-title">Connect stock position size with price risk</h2>
+      <div class="tool-explainer-grid"><div><h3>Start with your inputs</h3><p>Enter the account value, risk percentage, planned entry and stop. Read the whole-share result. Keep the planned loss separate from the cash required to purchase the position.</p><h3>The calculation or concept</h3><p>Risk budget = account size × risk percentage ÷ 100. Divide by the absolute gap between entry and stop and round down for whole shares.</p></div>
+      <div class="tool-example"><h3>Worked example</h3><p>A $10,000 account at 1% risk allows $100 of planned loss. An entry of $50 and a stop of $48 give $2 per share, so the result is 50 shares.</p><small>Hypothetical example, not a current quote.</small></div></div>
+      <h3>Check your result</h3><p>Compare capital required with cash available. The example uses $2,500 of buying power to model $100 at risk. A gap through the stop can produce a larger loss.</p><details><summary>Assumptions and limitations</summary><p>A stop does not cap gap risk. Short sales can create losses exceeding the initial proceeds and may incur borrow fees.</p></details>
+      <p><a href="/learn#earnings-cash">Earnings and cash flow</a> · <a href="/tools/stock">Work out a share quantity before entering</a> · <a href="/tools/position-size">Size a position from the loss you can plan for</a></p>
+    </section><!-- tool-guide:end -->
+</main>
 
   <script>
     const THEME_KEY = "fynx_theme";

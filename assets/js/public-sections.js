@@ -106,7 +106,7 @@
     ]],
     ['Editions & more', [
       ['Daily Edition','daily-edition'], ['Weekly Edition','weekly-edition'],
-      ['Digital Print Edition','/news/daily-edition#print'], ['FYNX Businessweek','/businessweek'],
+      ['Digital Print Edition','/news/daily-edition#print'], ['FYNX Business Review','/business-review'],
       ['Newsletters','/news/newsletters'], ['Puzzles & Games','/news/puzzles'], ['Explore FYNX Products','/products']
     ]],
     ['My Account', [
@@ -118,7 +118,7 @@
     const path = build ? '/news/' + route : route;
     return {label, path, build, slug:path.split('/').pop()};
   })}));
-  const desks = Object.fromEntries(groups.flatMap(g => g.entries).filter(e => e.build || /^\/(?:opinion|businessweek|news\/(?:world|politics|economics|markets|finance|industries|technology|energy))$/.test(e.path)).map(e => [e.slug,e]));
+  const desks = Object.fromEntries(groups.flatMap(g => g.entries).filter(e => e.build || /^\/(?:opinion|business-review|news\/(?:world|politics|economics|markets|finance|industries|technology|energy))$/.test(e.path)).map(e => [e.slug,e]));
   const directory = {groups, desks};
   if (typeof module === 'object') module.exports = directory;
   else root.FynxSections = directory;
