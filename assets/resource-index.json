@@ -1717,7 +1717,7 @@
   {
     "url": "/personal-finance/income-and-expenses",
     "title": "Income and Expense Tracker with Cash Flow and Bills",
-    "description": "Track salary, business, rental, interest and dividend income against spending. See cash flow by month, manage recurring bills and import a bank CSV. Free.",
+    "description": "Track salary, business, rental, interest and dividend income against spending. See cash flow by month, manage bills and import bank files (CSV, OFX, QIF).",
     "category": "Tools",
     "topic": "",
     "keywords": "income tracker expense tracker cash flow recurring bills salary rental dividend interest income import bank csv"
@@ -2041,5 +2041,165 @@
     "category": "Tools",
     "topic": "",
     "keywords": "list of financial regulators central banks directory official websites SEC FCA ECB RBI"
+  },
+  {
+    "url": "/personal-finance/advisor-costs",
+    "title": "Financial Advisor Fee Calculator: Advisor vs Robo",
+    "description": "See what a financial advisor, a robo-advisor and doing it yourself cost over the years. Test a loan against your investments and a family office.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "financial advisor fee calculator robo advisor vs financial advisor wealth management fees securities based loan family office cost"
+  },
+  {
+    "url": "/corporate-finance/raising-capital",
+    "title": "IPO, Rights Issue and Loan Cost Calculator",
+    "description": "Compare the real yearly cost of loans, bonds and private placements. Work out IPO proceeds, rights, warrants, stock options and preferred stock yield.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "cost of raising capital IPO proceeds calculator rights issue calculator TERP warrant value employee stock options calculator revolving credit"
+  },
+  {
+    "url": "/corporate-finance/deal-structures",
+    "title": "Real Options, Spin-Off, Lease vs Buy Calculator",
+    "description": "Value the right to wait, add up the parts of a company, check if a joint venture split is fair, compare leasing with buying and size project debt.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "real options calculator sum of the parts valuation joint venture lease vs buy calculator project finance DSCR debt sizing"
+  },
+  {
+    "url": "/corporate-finance/risk-and-governance",
+    "title": "Risk Register Template and Governance Checklist",
+    "description": "Score risks and see what to fix first, estimate losses from fraud and outages, test how long cash lasts in a squeeze and check governance.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "risk register template operational risk calculator liquidity stress test corporate governance checklist model risk"
+  },
+  {
+    "url": "/tools/securitization-calculator",
+    "title": "Tranche Calculator for MBS, ABS, CDO and CLO Deals",
+    "description": "See how home loans, car loans or company loans become notes, who is paid first, and how many loans must fail before each tranche loses money.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "tranche calculator securitization waterfall mortgage backed securities ABS CDO CLO CMBS subordination loss"
+  },
+  {
+    "url": "/tools/structured-notes",
+    "title": "Structured Note Calculator: Fees, Risk and Payoff",
+    "description": "Take a principal-protected note, reverse convertible, CoCo bond or ETN apart to see its fees, its payoff and the chance of losing money.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "structured note calculator principal protected note reverse convertible CoCo bond ETN vs ETF credit linked note variance swap total return swap"
+  },
+  {
+    "url": "/tools/trade-finance-calculator",
+    "title": "Letter of Credit Cost and Landed Cost Calculator",
+    "description": "Work out letter of credit fees, sell a trade bill early, compare dollar deposits, find the landed cost of an import and price a guarantee.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "letter of credit cost calculator bankers acceptance discount calculator landed cost calculator eurodollar deposit bank guarantee fee"
+  },
+  {
+    "url": "/tools/insurance-and-pension-math",
+    "title": "Combined Ratio, Claim and Pension Funding Calculator",
+    "description": "Calculate combined ratio, reinsurance, cat bond return, a property claim after wear and deductible, pension funded ratio and a takaful surplus.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "combined ratio calculator reinsurance calculator actual cash value claim calculator pension funded ratio catastrophe bond takaful"
+  },
+  {
+    "url": "/tools/trading-costs",
+    "title": "Trading Cost Calculator: Brokers, Spread, Slippage",
+    "description": "Compare brokers on your own trading, estimate spread and slippage, check if scalping pays, price a short sale and find the settlement date.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "trading cost calculator broker comparison slippage calculator short selling cost borrow fee settlement date calculator T+1 market maker"
+  },
+  {
+    "url": "/tools/arbitrage-calculator",
+    "title": "Arbitrage Calculator: Currency, Merger and Pairs",
+    "description": "Check three currency quotes, read cross rates, price a takeover spread, compare an ADR with its home share and test if two stocks move together.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "arbitrage calculator triangular arbitrage cross rate calculator merger arbitrage calculator ADR premium pairs trading long short"
+  },
+  {
+    "url": "/tools/market-history-lab",
+    "title": "Stock Factor, Drawdown and Seasonality Tester",
+    "description": "Load a US stock or fund and test it: falls and recoveries, factor exposure, seasonality, volatility, and whether a trading rule works on new data.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "factor exposure calculator stock drawdown analysis seasonality test autocorrelation volatility forecast EWMA moving average overfitting"
+  },
+  {
+    "url": "/tools/private-fund-returns",
+    "title": "Private Equity Fund Calculator: TVPI, IRR and Carry",
+    "description": "Work out TVPI, DPI, IRR and how a private fund did against stocks, split profit with the manager, and see what hedge fund fees leave you.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "TVPI calculator DPI RVPI IRR carried interest calculator waterfall hedge fund fees 2 and 20 fund of funds NAV calculator PME"
+  },
+  {
+    "url": "/tools/industry-analysis",
+    "title": "HHI Calculator and Five Forces Industry Analysis",
+    "description": "Calculate market concentration (HHI) before and after a merger, score the five forces and see how large a company can get in its market.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "HHI calculator Herfindahl index market concentration five forces analysis template market size growth calculator"
+  },
+  {
+    "url": "/tools/carbon-and-esg",
+    "title": "Company Emissions Lookup and Portfolio Carbon Footprint",
+    "description": "Look up US greenhouse gas emissions by company from EPA data, measure your portfolio’s carbon footprint, test a carbon price and build an ESG score.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "company carbon emissions lookup portfolio carbon footprint calculator financed emissions WACI ESG scorecard template social return on investment"
+  },
+  {
+    "url": "/financial-system/bank-comparison",
+    "title": "Compare US Banks and Credit Unions Side by Side",
+    "description": "Search every FDIC-insured bank and NCUA-insured credit union. Compare size, capital, bad loans and profit side by side, rank them and see failures.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "compare banks compare credit unions bank financial health check bank capital ratio largest banks by assets credit union comparison bank failures"
+  },
+  {
+    "url": "/financial-system/hedge-funds-and-private-credit",
+    "title": "Hedge Fund and Private Credit Statistics",
+    "description": "Follow the size, leverage and strategies of US hedge funds from SEC filings, bank lending to private credit, and what a private loan pays after losses.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "hedge fund industry size hedge fund leverage by strategy private credit market size bank loans to nondepository financial institutions"
+  },
+  {
+    "url": "/financial-system/size-of-the-system",
+    "title": "US Financial System by Size: Banks, Insurers and Funds",
+    "description": "Compare the assets of US banks, credit unions, insurers, pension plans, mutual funds, ETFs, hedge funds and brokers, now and ten years ago.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "largest financial institutions by type US financial system assets pension fund assets insurance company assets mutual fund assets asset backed securities outstanding"
+  },
+  {
+    "url": "/public-finance/development-aid",
+    "title": "Development Aid by Country: Aid, Poverty and Progress",
+    "description": "See how much aid each country receives, beside poverty, schooling, child deaths and electricity since 1980. World Bank data with a ranking.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "development aid by country official development assistance foreign aid received poverty rate development banks"
+  },
+  {
+    "url": "/public-finance/public-projects",
+    "title": "Cost-Benefit Analysis and PPP Calculator",
+    "description": "Test if a public project is worth its cost, compare public building with a private partner (PPP), and find a fair price for a public company.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "cost benefit analysis calculator benefit cost ratio public private partnership value for money calculator privatization valuation"
+  },
+  {
+    "url": "/public-finance/budget-tracker",
+    "title": "Budget Tracker, Mill Rate and Property Tax Calculator",
+    "description": "Check if departments stay within budget, follow the US federal budget calendar, work out a property tax bill and test how long a public fund can last.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "property tax calculator mill rate calculator government budget calendar budget vs actual tracker endowment spending rule sovereign wealth fund"
   }
 ]

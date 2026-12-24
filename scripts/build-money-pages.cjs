@@ -6,11 +6,11 @@
 const fs = require('node:fs'), path = require('node:path');
 const {render: shell, register} = require('./build-desk-pages.cjs'), money = require('../content/money-pages.cjs'), finance = require('../content/finance-pages.cjs');
 const institutions = require('../content/institutions.cjs'), {load, url: topic} = require('./finance-terms.cjs');
-const root = path.resolve(__dirname, '..'), V = '20261224-finance-1', SITE = 'https://www.fynxfinanceworld.com';
+const root = path.resolve(__dirname, '..'), V = '20261224-finance-2', SITE = 'https://www.fynxfinanceworld.com';
 const url = p => '/' + p.file.replace(/\.html$/, ''), esc = v => String(v).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const groups = [{menu: 'PERSONAL FINANCE', label: 'Personal finance', home: ['My Money', '/personal-finance'], pages: [...money, ...finance.personal]}, ...finance.groups].map(g => ({...g, eyebrow: '', url}));
 const pages = groups.flatMap(g => g.pages), BASE = ['property-calc.js', 'desk/common.js', 'money/core.js', 'money/store.js', 'money/ui.js', 'finance/core.js'];
-const scripts = p => [...BASE, ...(p.app ? ['finance/workspace.js', `finance/${p.app}.js`] : ['money/pages.js'])].map(f => `<script src="/assets/js/${f}?v=${V}" defer></script>`).join('\n');
+const scripts = p => [...BASE, ...(p.app ? [...(p.uses?.includes('more') || ['specialist', 'planning'].includes(p.app) ? ['finance/more.js'] : []), 'finance/workspace.js', ...(p.uses?.includes('official') ? ['finance/official.js'] : []), `finance/${p.app}.js`] : ['money/pages.js'])].map(f => `<script src="/assets/js/${f}?v=${V}" defer></script>`).join('\n');
 /* The directory is written into the page, so it can be read and searched without JavaScript. */
 function directory() {
   const {terms} = load(), rows = Object.entries(institutions).map(([slug, [kind, place, site]]) => { const t = terms.get(slug); if (!t) throw Error('No topic for ' + slug); return {slug, kind, place, site, title: t.title, text: t.definition}; }).sort((a, b) => a.place.localeCompare(b.place) || a.title.localeCompare(b.title));

@@ -728,5 +728,105 @@
     "page": "financial-system.html",
     "layout": "standalone",
     "section": "TOOLS"
+  },
+  {
+    "page": "personal-finance/advisor-costs.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "corporate-finance/raising-capital.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "corporate-finance/deal-structures.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "corporate-finance/risk-and-governance.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "tools/securitization-calculator.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "tools/structured-notes.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "tools/trade-finance-calculator.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "tools/insurance-and-pension-math.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "tools/trading-costs.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "tools/arbitrage-calculator.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "tools/market-history-lab.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "tools/private-fund-returns.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "tools/industry-analysis.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "tools/carbon-and-esg.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "financial-system/bank-comparison.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "financial-system/hedge-funds-and-private-credit.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "financial-system/size-of-the-system.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "public-finance/development-aid.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "public-finance/public-projects.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "public-finance/budget-tracker.html",
+    "layout": "standalone",
+    "section": "TOOLS"
   }
 ]

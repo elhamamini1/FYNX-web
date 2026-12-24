@@ -68,9 +68,9 @@ test('payments, crypto, Islamic finance, public debt and retirement', () => {
 
 const {pages, groups, url} = require('../../scripts/build-money-pages.cjs'), topics = require('../../content/topic-products.cjs'), sets = require('../../content/country-data.cjs');
 test('every page has its script, section links lead to real sections, and menus list every page', () => {
-  const code = Object.fromEntries(['personal', 'corporate', 'markets', 'economy'].map(a => [a, read(`assets/js/finance/${a}.js`)])), dirs = read('scripts/package-static.cjs') + read('scripts/public-site-files.cjs'); for (const d of ['corporate-finance', 'public-finance', 'financial-system']) assert.equal(dirs.split(`'${d}'`).length, 3);
+  const code = Object.fromEntries(['personal', 'corporate', 'markets', 'economy', 'specialist', 'planning'].map(a => [a, read(`assets/js/finance/${a}.js`) + (a === 'economy' ? read('assets/js/finance/official.js') : '')])), dirs = read('scripts/package-static.cjs') + read('scripts/public-site-files.cjs'); for (const d of ['corporate-finance', 'public-finance', 'financial-system']) assert.equal(dirs.split(`'${d}'`).length, 3);
   for (const g of groups) for (const p of g.pages) { const html = read(p.file); assert.equal((html.match(/id="desk-nav"[\s\S]*?<\/nav>/)[0].match(/<a /g) || []).length, g.pages.length); if (p.app) { assert.ok(new RegExp(`pages(\\.${p.run}|\\['${p.run}'\\]) = `).test(code[p.app]), p.run); assert.ok(html.includes(`finance/${p.app}.js`)); } }
-  for (const l of topics.live) { const [u, hash] = l.url.split('#'), p = pages.find(x => url(x) === u); if (hash && p) assert.ok(code[p.app].includes(`key: '${hash}'`), l.url); }
+  for (const l of topics.live) { const [u, hash] = l.url.split('#'), p = pages.find(x => url(x) === u); if (hash && p) assert.ok([`key: '${hash}'`, `block('${hash}'`, `id: '${hash}'`].some(t => code[p.app].includes(t)), l.url); }
 });
 test('country pages use only openly licensed series, and the directory is complete', () => {
   const open = new Set(JSON.parse(read('assets/config/market-wdi.json')).indicators); for (const s of Object.values(sets)) { assert.ok(s.series[s.pick]); for (const c of [...Object.keys(s.series), ...(s.parts || []).flatMap(p => Object.keys(p[1]))]) assert.ok(open.has(c), c); }
@@ -88,4 +88,4 @@ test('data collector: keeps good data, refuses short files, thins old points', a
   console.warn = () => {}; const kept = await world(good, {...quiet, request: async u => u.includes('GC.TAX.TOTL') ? new Response('{}') : new Response(JSON.stringify(reply(u)))}); console.warn = warn; assert.ok(kept['public-finance'].series['GC.TAX.TOTL.GD.ZS'].stale);
   assert.deepEqual(thin([['2010-01-05', 1], ['2010-01-29', 2], ['2010-02-10', 3], ['2026-12-01', 4], ['2026-12-02', 5]], now).map(p => p[1]), [2, 3, 4, 5]);
 });
-test('finance pages never write record text as markup', () => { for (const f of ['workspace', 'personal', 'corporate', 'markets', 'economy']) assert.doesNotMatch(read(`assets/js/finance/${f}.js`), /innerHTML|insertAdjacentHTML|outerHTML|document\.write|eval\(/); });
+test('finance pages never write record text as markup', () => { for (const f of ['workspace', 'personal', 'corporate', 'markets', 'economy', 'specialist', 'planning', 'official', 'more']) assert.doesNotMatch(read(`assets/js/finance/${f}.js`), /innerHTML|insertAdjacentHTML|outerHTML|document\.write|eval\(/); });

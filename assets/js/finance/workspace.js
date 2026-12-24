@@ -6,6 +6,16 @@
   const today = M.today(), file = name => `fynx-${name}-${today}`;
   const num = (v, d = 2) => D.finite(v) ? D.num(v, d).replace('-', '−') : '—', times = (v, d = 1) => D.finite(v) ? num(v, d) + '×' : '—';
   const csvButton = (name, rows) => button('Download as CSV', () => D.download(file(name) + '.csv', D.csv(rows())));
+  // Short names for the field kinds most tools use.
+  const {field} = U, rate = (l, v, o) => field(l, v, {max: 100, ...o}), signed = (l, v, o) => field(l, v, {min: -99, max: 1000, ...o}), whole = (l, v, o) => field(l, v, {whole: true, ...o}), opt = {req: false}, col = (label, t = 'n', o = {}) => ({label, t, ...o}), pick = (label, options, value) => ({label, t: 'c', options, value}), grid = (label, cols, rows, o = {}) => ({label, t: 'g', cols, rows, ...o});
+  const sign = (v, d = 1) => D.finite(v) ? (v > 0 ? '+' : '') + U.pct(v, d) : '—', kit = {rate, signed, whole, opt, col, pick, grid, sign};
+  /* Two years of daily closes, adjusted for dividends and splits. Kept for this visit only. */
+  const history = new Map(); async function closes(symbols) { const out = []; for (const s of symbols) { if (!history.has(s)) { const d = await D.research('?action=history&symbol=' + encodeURIComponent(s)); if (!d.bars?.length) throw Error(s); history.set(s, d.bars); } out.push(history.get(s)); } return out; }
+  const symbolOf = s => { const x = s.trim().toUpperCase(); return /^[A-Z0-9^][A-Z0-9.\-=^]{0,11}$/.test(x) ? x : null; };
+  const priceSource = dates => note(`Daily prices from Yahoo Finance, adjusted for dividends and splits, ${U.day(dates[0])} to ${U.day(dates.at(-1))}. Prices can be delayed or corrected later. The past does not predict the future.`);
+  const priceProblem = e => `Prices could not be loaded${/^[A-Z0-9.^=-]+$/.test(e.message) ? ` for ${e.message}` : ''}. Check the ticker, or try again in a minute. No substitute figures are shown. Only prices in US dollars are supported.`;
+  /* Files our collector publishes twice a day (scripts/refresh-finance-data.cjs). */
+  const DATA = ['https://raw.githubusercontent.com/elhamamini1/FYNX-web/finance-data/', 'https://cdn.jsdelivr.net/gh/elhamamini1/FYNX-web@finance-data/'], published = (path, wait) => D.getJSON(DATA.map(d => d + path), wait || 20000);
   /* One calculator. compute(values) returns the result, or {error}. view(result, values) returns what to show.
    * summary(result, values) returns [[label, text]] and is what saved scenarios are compared by. */
   function tool(page, {key, title, intro, fields, compute, view, summary, csv, presets, extra}) {
@@ -51,5 +61,5 @@
     if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
     const connect = () => { if (window.FynxAccountSync && !store.remote) { store.connect(window.FynxAccountSync); return true; } return false; }; if (!connect()) window.addEventListener('fynx:account-sync', connect);
   }
-  window.FynxWorkspace = {tool, matrix, ranges, examples, start, num, times, csvButton, file, today, F};
+  window.FynxWorkspace = {kit, closes, symbolOf, priceSource, priceProblem, published, tool, matrix, ranges, examples, start, num, times, csvButton, file, today, F};
 })();

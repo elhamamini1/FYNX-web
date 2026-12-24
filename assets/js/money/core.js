@@ -224,6 +224,13 @@
   }
   const amountOf = v => { let s = String(v ?? '').trim(); if (!s) return null; const minus = /^\(.*\)$/.test(s) || /-/.test(s); s = s.replace(/[^\d.,]/g, ''); if (/,\d{1,2}$/.test(s) && (!s.includes('.') || s.lastIndexOf('.') < s.lastIndexOf(','))) s = s.replace(/\./g, '').replace(',', '.'); else s = s.replace(/,/g, ''); const n = s ? Number(s) : NaN; return isNum(n) ? (minus ? -n : n) : null; };
   const dateOf = (v, order) => { const s = String(v ?? '').trim(); let m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/), y, mo, d; if (m) [, y, mo, d] = m; else if ((m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4}|\d{2})/))) { y = m[3].length === 2 ? '20' + m[3] : m[3]; [mo, d] = order === 'dmy' ? [m[2], m[1]] : [m[1], m[2]]; } else return null; const out = `${y}-${pad(+mo)}-${pad(+d)}`; return isDate(out) ? out : null; };
+  /* Files banks offer besides CSV: OFX and QFX (Quicken Web Connect), and QIF. They become the same rows as a CSV file. */
+  function parseBankFile(source) {
+    const text = String(source).replace(/^\uFEFF/, ''), head = ['Date', 'Description', 'Amount'], plain = s => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;|&#39;/g, '’').replace(/\s+/g, ' ').trim();
+    if (/<OFX>/i.test(text)) { const tag = (block, name) => plain(block.match(new RegExp(`<${name}>([^<\\r\\n]*)`, 'i'))?.[1] || ''), rows = text.split(/<STMTTRN>/i).slice(1).map(part => part.split(/<\/STMTTRN>|<\/BANKTRANLIST>/i)[0]).map(b => { const d = tag(b, 'DTPOSTED'), name = tag(b, 'NAME') || tag(b, 'PAYEE'), memo = tag(b, 'MEMO'); return [/^\d{8}/.test(d) ? `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}` : d, memo && memo.toLowerCase() !== name.toLowerCase() ? `${name} ${memo}`.trim() : name, tag(b, 'TRNAMT')]; }); return {kind: 'OFX', rows: [head, ...rows]}; }
+    if (/^!Type:(Bank|Cash|CCard|Oth)/im.test(text)) { const rows = text.split(/^\^\s*$/m).map(b => { const get = k => b.split(/\r?\n/).filter(l => l[0] === k && !l.startsWith('!')).map(l => l.slice(1).trim())[0] || ''; return [get('D').replace(/'\s*(\d\d)$/, '/20$1').replace(/'\s*(\d{4})$/, '/$1').replace(/\s+/g, ''), [get('P'), get('M')].filter((x, i, l) => x && l.indexOf(x) === i).join(' '), get('T') || get('U')]; }).filter(r => r[0] && r[2]); return {kind: 'QIF', rows: [head, ...rows]}; }
+    return {kind: 'CSV', rows: parseCSV(text)};
+  }
   /* Guess which column is which from the first row. A day above 12 settles the date order. */
   function guessColumns(rows) {
     const head = (rows[0] || []).map(h => h.toLowerCase()), find = (...words) => head.findIndex(h => words.some(w => h.includes(w)));
@@ -258,6 +265,6 @@
     return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//FYNX//Money//EN', ...events.flatMap(e => ['BEGIN:VEVENT', `UID:${e.id}@fynx-money`, `DTSTAMP:${t}`, `DTSTART;VALUE=DATE:${e.date.replace(/-/g, '')}`, `SUMMARY:${safe(e.what)}`, ...(repeat(e) ? [repeat(e)] : []), 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${safe(e.what)}`, `TRIGGER:-P${e.before ?? 2}D`, 'END:VALARM', 'END:VEVENT']), 'END:VCALENDAR', ''].map(fold).join('\r\n');
   }
 
-  const api = {KINDS, INCOME, SPENDING, ESSENTIAL, ASSETS, DEBTS, POLICIES, CLASSES, COMPOUND, DOCUMENTS, EVERY, CURRENCIES, categories, clean, cents, today, isDate, addDays, addMonths, daysBetween, monthOf, shiftMonth, next, perMonth, month, history, budget, recurringMonthly, typicalSpending, upcoming, netWorth, debtPlan, dti, loan, effectiveRate, refinance, goal, deposit, afterTax, lifeNeeds, disability, healthPlan, allocation, feeCost, parseCSV, amountOf, dateOf, guessColumns, fromStatement, calendar};
+  const api = {KINDS, INCOME, SPENDING, ESSENTIAL, ASSETS, DEBTS, POLICIES, CLASSES, COMPOUND, DOCUMENTS, EVERY, CURRENCIES, categories, clean, cents, today, isDate, addDays, addMonths, daysBetween, monthOf, shiftMonth, next, perMonth, month, history, budget, recurringMonthly, typicalSpending, upcoming, netWorth, debtPlan, dti, loan, effectiveRate, refinance, goal, deposit, afterTax, lifeNeeds, disability, healthPlan, allocation, feeCost, parseCSV, parseBankFile, amountOf, dateOf, guessColumns, fromStatement, calendar};
   root.FynxMoney = api; if (node) module.exports = api;
 })(typeof window === 'undefined' ? globalThis : window);

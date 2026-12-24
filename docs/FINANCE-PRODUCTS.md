@@ -1,13 +1,14 @@
 # Finance products
 
-43 free pages in four groups that share one frame, one set of private records and one library of formulas. The status of all 691 Finance Map topics is in `FINANCE-COVERAGE.md`.
+63 free pages in five groups that share one frame, one set of private records and one library of formulas. Every one of the 691 Finance Map topics has a button to a tool or data page: see `FINANCE-COVERAGE.md`.
 
 | Group | Pages | Script |
 |---|---|---|
-| Personal finance, `/personal-finance` | 15 | `money/pages.js`, `finance/personal.js` |
-| Corporate finance, `/corporate-finance` | 10 | `finance/corporate.js` |
-| Investing and specialized, `/tools/...` | 9 | `finance/markets.js` |
-| Economy and financial system, `/public-finance`, `/financial-system` | 9 | `finance/economy.js` |
+| Personal finance, `/personal-finance` | 16 | `money/pages.js`, `finance/personal.js`, `finance/planning.js` |
+| Corporate finance, `/corporate-finance` | 13 | `finance/corporate.js`, `finance/planning.js` |
+| Investing, `/tools/...` | 9 | `finance/markets.js` |
+| Specialist tools, `/tools/...` | 10 | `finance/specialist.js`, `finance/official.js` |
+| Economy and financial system, `/public-finance`, `/financial-system` | 15 | `finance/economy.js`, `finance/official.js`, `finance/planning.js` |
 
 ## Personal Finance, first part
 
@@ -15,7 +16,7 @@
 |---|---|
 | `/personal-finance` | Dashboard: net worth, month, bills due, budget, goals, debts. Records, backup, delete, currency |
 | `/personal-finance/budgeting` | Monthly and yearly limits by category, against real spending |
-| `/personal-finance/income-and-expenses` | Entries, cash flow by month, bills and regular income, bank CSV import |
+| `/personal-finance/income-and-expenses` | Entries, cash flow by month, bills and regular income, bank file import (CSV, OFX, QFX, QIF) |
 | `/personal-finance/net-worth` | Assets, debts, history |
 | `/personal-finance/debt-planner` | Snowball, avalanche and current payments, debt-to-income ratio |
 | `/personal-finance/savings-goals` | Emergency fund, goals, monthly amount needed |
@@ -30,7 +31,7 @@
 - **Missing before this change**: budget, income and expenses, bills, net worth, several debts together, debt-to-income, refinancing, savings goals, deposits, insurance, allocation. There were also no corporate finance or public finance workspaces.
 - **Search**: topic pages answer "what is"; product pages answer "calculate" or "track". Titles differ so the two do not compete. No existing address changed, so no redirects were needed.
 - **Titles**: the site build puts "FYNX Finance World | " in front of every title, which uses 21 of the roughly 60 characters Google shows. Moving the brand to the end would help every page, but it is a sitewide change, so it was left alone.
-- **Navigation**: topic pages had no link to a tool. 487 of them now have a button.
+- **Navigation**: topic pages had no link to a tool. All of them now have a button.
 - **Paid tool**: `/tools/portfolio-stress-test` needs the Plus plan, and its topic button says so.
 
 ## Code
@@ -40,7 +41,8 @@
 - `assets/js/money/ui.js`, `pages.js`: forms, lists, charts and the ten pages.
 - `content/money-pages.cjs`: titles, text, sources. `content/topic-products.cjs`: which topic uses which product.
 - `assets/js/finance/core.js`: all other formulas. `workspace.js`: inputs, results, saved scenarios, CSV and print for every calculator. A new calculator needs `fields`, `compute`, `view` and `summary`.
-- `content/finance-pages.cjs`: titles, text and sources of the 33 newer pages. `content/country-data.cjs`: World Bank indicators. `content/institutions.cjs`: official sites.
+- `assets/js/finance/more.js`: formulas for the specialist, planning and official data pages. Loaded only where needed. `official.js` adds its pages to `economy.js`.
+- `content/finance-pages.cjs`: titles, text and sources of the 53 newer pages. `content/country-data.cjs`: World Bank indicators. `content/institutions.cjs`: official sites.
 - `npm run build:money` after a content change, then `npm run test:desk`.
 
 ## Records and privacy
@@ -60,6 +62,8 @@
 - **SEC EDGAR**: company valuation, only when a ticker is loaded, through the existing research service.
 - **Yahoo Finance daily closes**: performance and fund comparison, only when the button is pressed, through the same service the Strategy Lab uses. US dollar prices only.
 - **FRED and World Bank**: `scripts/refresh-finance-data.cjs`, twice a day, published to the `finance-data` branch. A series that fails keeps its last good copy and is marked. On a pull request the job only checks the sources and prints each FRED title next to our label.
+- **FDIC, NCUA, Office of Financial Research, EPA**: `scripts/finance-sources.cjs`, same job and branch. Banks and credit unions by quarter, hedge fund totals from SEC Form PF, and emissions of large US plants added up by owner. All are free US government services without a key. Five years of history for one bank is read from the FDIC directly in the browser, only when asked for.
+- SDR currency amounts are fixed by the IMF until July 31, 2027. **Update `SDR` in `more.js` then.**
 - Yearly limits from the IRS are in `LIMITS` in `assets/js/finance/core.js`. **Update them each November.**
 
 ## Known limits
@@ -69,9 +73,13 @@
 - Country figures are mostly central government, one to three years behind, and some countries report little. Germany, for example, last reported central government debt to this series in 1990.
 - FYNX Legacy is not in this repository, so the estate page does not link to it.
 
+- Emissions: large US plants only, latest year 2023. Companies are matched by legal name, so a renamed owner starts a new history.
+- Hedge funds: totals only, because the law keeps single filings secret. Private credit has no official total, so the page shows what banks lend to such funds.
+- ESG: the page shows measured emissions and a scorecard the reader fills in. FYNX does not publish ESG ratings.
+- After a merge to main, the new data files take up to about half an hour to appear. Until then the pages say that the figures are not available.
+
 ## Needs the owner's decision
 
-1. Bank connections (for example Plaid): paid, and needs a security and legal review.
+1. Live bank connections (for example Plaid): paid, and needs a security and legal review. Until then readers import bank files.
 2. Email or push reminders: need a server job. Reminders today are the 30-day list and a calendar file.
-3. Fund holdings, hedge fund and ESG data: need a paid license.
-4. Any Pro limits. Everything here is free, and no plan or entitlement changed.
+3. Any Pro limits. Everything here is free, and no plan or entitlement changed.
