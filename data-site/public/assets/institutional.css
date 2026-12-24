@@ -5,18 +5,18 @@ body[data-suite]{
 }
 body[data-suite] :where(button,input,select,textarea){font-family:inherit}
 body[data-suite] :where(h1,h2,h3,h4){font-family:var(--fw-sans)}
-body[data-suite] :is(.ent-header,.top,.header,.ws-header){background:#050605;color:#fff;border-bottom:1px solid #303733;box-shadow:none}
+body[data-suite] :is(.ent-header,.top,.header,.ws-header){background:var(--dk-050605,#050605);color:#fff;border-bottom:1px solid var(--dk-303733,#303733);box-shadow:none}
 body[data-suite] :is(.ent-header .ent-wrap,.top .wrap,.header,.ws-header){min-height:68px}
 body[data-suite] :is(.top .brand,.header .brand,.ws-header .brand,.ent-header .ent-brand){display:flex;align-items:center;font:800 25px/1 var(--fw-sans);letter-spacing:-.06em;color:#fff;gap:11px;white-space:nowrap;text-decoration:none}
 body[data-suite] :is(.header,.ws-header,.top) .brand img{display:none}
 body[data-suite] .ent-brand b{font:inherit}
-body[data-suite] :is(.top .brand,.header .brand,.ws-header .brand,.ent-header .ent-brand) span{display:block;font:500 17px/1.15 var(--fw-sans);color:#d6e1da;letter-spacing:-.025em;text-transform:none;border-left:1px solid #47514b;padding-left:11px}
+body[data-suite] :is(.top .brand,.header .brand,.ws-header .brand,.ent-header .ent-brand) span{display:block;font:500 17px/1.15 var(--fw-sans);color:#d6e1da;letter-spacing:-.025em;text-transform:none;border-left:1px solid var(--dk-47514b,#47514b);padding-left:11px}
 body[data-suite] :is(.top .nav,.header nav,.ent-nav) a:not(.ent-nav-cta),body[data-suite] :is(.ws-header a:not(.brand),.header-signin,.ent-menu,.menu-toggle){color:#e7ece9;font:600 14px/1.3 var(--fw-sans);text-decoration:none}
 body[data-suite] :is(.top .nav,.header nav,.ent-nav) a:not(.ent-nav-cta):is(:hover,[aria-current]){color:#a1dbbc;background:transparent}
 body[data-suite] :is(.ent-nav .ent-nav-cta,.top .btn.primary,.header .api-start){color:#fff;background:#192b21;border:1px solid #7ca88f;border-radius:0;font:700 14px/1.3 var(--fw-sans)}
 body[data-suite] :is(.ent-nav .ent-nav-cta,.top .btn.primary,.header .api-start):hover{background:#22563f;color:white}
-body[data-suite] .fp-launch{background:#141714;border-color:#323733}
-body[data-suite] .fynx-family{display:block;background:#1d221f;border-bottom:1px solid #121613;margin:0;padding:0}
+body[data-suite] .fp-launch{background:var(--dk-141714,#141714);border-color:var(--dk-323733,#323733)}
+body[data-suite] .fynx-family{display:block;background:var(--dk-1d221f,#1d221f);border-bottom:1px solid var(--dk-121613,#121613);margin:0;padding:0}
 body[data-suite] .fynx-family>div{max-width:1384px;padding:0 32px;margin:auto;display:flex;gap:32px;align-items:center}
 body[data-suite] .fynx-family a{display:flex;align-items:center;position:relative;color:#eff3f0;font:600 13px/1.2 var(--fw-sans);letter-spacing:.005em;min-height:44px;white-space:nowrap;text-decoration:none}
 body[data-suite] .fynx-family a:last-child{margin-left:auto}
@@ -43,3 +43,6 @@ body[data-suite] .fp-trigger{letter-spacing:normal}
  body[data-suite] :is(.ent-header .ent-wrap,.header,.ws-header){min-height:61px}
 }
 @media(max-width:370px){body[data-suite] .fynx-family a{font-size:11px}}
+
+/* Black dark theme: these surfaces are shared with the white theme, which keeps the fallback value written in each rule. */
+html[data-theme=dark]{--dk-050605:#000000;--dk-121613:#262626;--dk-141714:#0a0a0a;--dk-1d221f:#121212;--dk-303733:#2e2e2e;--dk-323733:#333333;--dk-47514b:#484848}
