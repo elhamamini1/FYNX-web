@@ -97,12 +97,13 @@
   function detail(r) {
     if(!r){details.replaceChildren();set({symbol:''});return;}
     views[r.symbol]=(Number(views[r.symbol])||0)+1;store('views',views);set({symbol:r.symbol});
+    const unit=r.kind==='market'?(r.currency||'native units'):'USD';
     const prices=dated(r),graph=div('md-graph'),reports=div('md-reports');
     const nav=tools(link('Compare',compareURL([r.symbol,'SPY'])),link('Headlines','/tools/symbol-news?q='+encodeURIComponent(r.symbol)));
     if(r.kind==='stock') for(const [label,url] of [['SEC filings','/markets/filings'],['Earnings','/earnings'],['Insider trades','/insiders'],['Research score','/tools/research-score']])nav.append(link(label,url+'?symbol='+encodeURIComponent(r.symbol)));
     function draw(n) {
-      graph.replaceChildren(div('md-between',el('h3',null,'Daily prices · USD'),chipBar('History length',[['22','1M'],['64','3M'],['126','6M'],['260','1Y']],String(n),s=>draw(+s))),
-        chart([{name:r.symbol,data:prices.slice(-n)}],'USD','Daily price of '+r.symbol),p('Yahoo Finance · '+prices.at(-1)[0]+' · delayed. The quote can reflect another session.'));
+      graph.replaceChildren(div('md-between',el('h3',null,'Daily prices · '+unit),chipBar('History length',[['22','1M'],['64','3M'],['126','6M'],['260','1Y']],String(n),s=>draw(+s))),
+        chart([{name:r.symbol,data:prices.slice(-n)}],unit,'Daily price of '+r.symbol),p('Yahoo Finance · '+prices.at(-1)[0]+' · delayed. The quote can reflect another session.'));
     }
     if(prices.length>1)draw(64);
     else graph.append(el('h3',null,'Listing details'),p([r.sector,r.industry,r.country].filter(Boolean).join(' · ')||r.name),p('Daily history is unavailable for this listing. Compare reported figures or open its news.'));
@@ -139,24 +140,25 @@
   }
   function tiles(rows,k) {
     const box=div('md-map');
-    function layout(group,x,y,w,h) {
-      if(group.length===1) {
-        const r=group[0],value=r[k],opacity=Math.min(1,.42+Math.abs(value)/(k==='day'?5:18));
+    const picked=C.issuers(rows.filter(r=>r.cap>0 && finite(r[k]))).sort((a,b)=>b.cap-a.cap).slice(0,28);
+    if(!picked.length)return p('No companies with both a market value and this measure.');
+    const caption=p('');
+    const observer=new ResizeObserver(()=>{
+      if(!box.isConnected){observer.disconnect();return;}
+      const tiles=C.tileLayout(picked,box.clientWidth,box.clientHeight);
+      const focus=[...box.children].indexOf(document.activeElement);
+      box.replaceChildren(...tiles.map(({row:r,x,y,w,h})=>{
+        const value=r[k],opacity=Math.min(1,.42+Math.abs(value)/(k==='day'?5:18));
         const b=btn(el('b',null,r.symbol),()=>{detail(symbols.get(r.symbol)||r);details.scrollIntoView({block:'start'});},'',{title:r.name+' · '+D.pct(value),'aria-label':r.symbol+' '+D.pct(value)});
         b.append(el('small',null,D.pct(value,1)));
-        Object.assign(b.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%',backgroundColor:!value?'#505f61':value>0?`hsl(158 62% ${36-18*opacity}%)`:`hsl(351 59% ${53-18*opacity}%)`});
-        box.append(b);return;
-      }
-      const total=group.reduce((sum,r)=>sum+r.cap,0);
-      let i=1,sum=group[0].cap;
-      while(i<group.length-1 && Math.abs(sum+group[i].cap-total/2)<Math.abs(sum-total/2))sum+=group[i++].cap;
-      const p=sum/total;
-      if(w*1.9>=h){layout(group.slice(0,i),x,y,w*p,h);layout(group.slice(i),x+w*p,y,w*(1-p),h);}
-      else{layout(group.slice(0,i),x,y,w,h*p);layout(group.slice(i),x,y+h*p,w,h*(1-p));}
-    }
-    const picked=C.issuers(rows.filter(r=>r.cap>0 && finite(r[k]))).sort((a,b)=>b.cap-a.cap).slice(0,28);
-    if(picked.length)layout(picked,0,0,100,100);else return p('No companies with both a market value and this measure.');
-    return box;
+        Object.assign(b.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px',backgroundColor:!value?'#505f61':value>0?`hsl(158 62% ${36-18*opacity}%)`:`hsl(351 59% ${53-18*opacity}%)`});
+        return b;
+      }));
+      caption.textContent='Showing '+tiles.length+' companies by market value. Select a tile for its price history and news.';
+      if(focus>=0)box.children[Math.min(focus,tiles.length-1)]?.focus({preventScroll:true});
+    });
+    observer.observe(box);
+    return div('',box,caption);
   }
   function breadthBoard(rows,k,change) {
     const summaries=div('md-measures');

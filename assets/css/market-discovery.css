@@ -84,7 +84,7 @@ html[data-theme=dark] body main.md{--green:#63d6a9;--red:#ff8b97;--active:#18654
 .md .md-measure strong{color:var(--green);font-size:19px}
 .md .md-bar{display:flex;justify-content:space-between;background:var(--line);margin:8px 0 6px;height:8px}
 .md .md-bar i{background:var(--green)}.md .md-bar i+i{background:var(--red)}
-.md .md-map{position:relative;height:clamp(305px,32vw,440px);margin-top:12px}
+.md .md-map{position:relative;height:clamp(305px,32vw,440px);margin:12px 0 8px}
 .md .md-map button{position:absolute;border:1px solid var(--paper);border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;overflow:hidden;min-height:0;padding:0;container-type:size}
 .md .md-map button:hover,.md .md-map button:focus-visible{z-index:1;outline:3px solid #edbb4e;outline-offset:-3px}
 .md .md-map button b{font-size:clamp(9px,16cqw,22px);letter-spacing:-.02em}

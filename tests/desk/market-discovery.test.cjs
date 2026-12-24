@@ -80,3 +80,17 @@ test('All discovery links have clean routes, page titles, search results and a w
     assert.equal(doc.querySelector('.md-nav [aria-current=page]').getAttribute('href'),url);
   }
 });
+
+test('A narrower stock map preserves relative areas without squeezing labels',()=>{
+  const ranked=Array.from({length:28},(_,i)=>({symbol:'ABCD'+i,cap:1000/(i+1)}));
+  const mobile=C.tileLayout(ranked,252,340),desktop=C.tileLayout(ranked,780,440);
+  assert.ok(desktop.length>mobile.length && mobile.length>1);
+  for(const tiles of [mobile,desktop]){
+    const ratio=tiles[0].w*tiles[0].h/tiles[0].row.cap;
+    for(const {w,h,row} of tiles){
+      assert.ok(w>=row.symbol.length*8+5 && h>=36);
+      assert.ok(Math.abs(w*h/row.cap-ratio)<1e-8);
+    }
+  }
+  assert.deepEqual(C.tileLayout([],320,340),[]);
+});

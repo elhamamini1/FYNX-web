@@ -81,5 +81,25 @@
     const market=positions.reduce((t,r)=>t+r.market,0), basis=positions.reduce((t,r)=>t+r.basis,0);
     return {positions,market,basis,gain:market-basis,change:move(market,basis)};
   }
-  return {move,technical,breadth,issuers,common,transform,secLinks,portfolio};
+  // Keep each tile proportional to capitalization. Reduce the displayed
+  // prefix of a descending ranking until all labels and tap targets fit.
+  function tileLayout(ranked,width,height) {
+    if(!(width>0 && height>0))return [];
+    function split(rows,x,y,w,h) {
+      if(rows.length===1)return [{row:rows[0],x,y,w,h}];
+      const total=rows.reduce((sum,r)=>sum+r.cap,0);
+      let i=1,sum=rows[0].cap;
+      while(i<rows.length-1 && Math.abs(sum+rows[i].cap-total/2)<Math.abs(sum-total/2))sum+=rows[i++].cap;
+      const share=sum/total, a=rows.slice(0,i),b=rows.slice(i);
+      return w>=h
+        ? [...split(a,x,y,w*share,h),...split(b,x+w*share,y,w*(1-share),h)]
+        : [...split(a,x,y,w,h*share),...split(b,x,y+h*share,w,h*(1-share))];
+    }
+    for(let n=ranked.length;n>0;n--){
+      const tiles=split(ranked.slice(0,n),0,0,width,height);
+      if(n===1 || tiles.every(t=>t.w>=Math.max(38,t.row.symbol.length*8+5) && t.h>=36))return tiles;
+    }
+    return [];
+  }
+  return {tileLayout,move,technical,breadth,issuers,common,transform,secLinks,portfolio};
 });
