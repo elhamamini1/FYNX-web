@@ -1641,5 +1641,61 @@
     "category": "Tools",
     "topic": "",
     "keywords": "CME non-professional professional market data fee March 2027 prop trader funded account"
+  },
+  {
+    "url": "/markets/trending",
+    "title": "Trending stocks – Most active, gainers and losers",
+    "description": "Rank US-listed stocks by trading activity, volume or price movement. Follow a ticker for the next session and open the reports behind the move.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "Trending stocks Trading activity market tools Trending"
+  },
+  {
+    "url": "/markets/rankings",
+    "title": "Company rankings – Market cap and financial results",
+    "description": "Rank US-listed companies by market value, earnings, sales or profitability. Compare sectors and countries, then open the individual filings.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "Company rankings How companies are counted market tools Rankings"
+  },
+  {
+    "url": "/markets/breadth",
+    "title": "Market breadth – Moving averages and sector heat map",
+    "description": "See which stocks are gaining ground, moving above their 50-day and 200-day averages or setting new closing highs. Explore each sector and its members.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "Market breadth Which prices count market tools Breadth"
+  },
+  {
+    "url": "/markets/compare",
+    "title": "Compare investments – Stocks, funds and benchmarks",
+    "description": "Compare the price performance of stocks, ETFs, indexes, currencies and commodities over shared dates, alongside size, earnings and market ratios.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "Compare investments Reading the comparison market tools Compare"
+  },
+  {
+    "url": "/markets/watchlist",
+    "title": "My market watchlist – Stocks, ETFs and positions",
+    "description": "Track stocks and funds, set price levels and check how each holding contributes to the value and gain of your portfolio.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "My market watchlist Private to this browser market tools Watchlist"
+  },
+  {
+    "url": "/markets/economic-data",
+    "title": "Economic data explorer – US prices, jobs and yields",
+    "description": "Chart US inflation, labor markets and interest rates. Compare series, change the date range and download observations from the original agencies.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "Economic data explorer Working with economic data market tools Economic data FRED BLS CPI UNRATE SOFR treasury yields"
+  },
+  {
+    "url": "/markets/filings",
+    "title": "SEC filings search – EDGAR reports and disclosures",
+    "description": "Search recent EDGAR filings by company, ticker, form or SEC identifier. Read an issuer’s filing history and open the original documents.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "SEC filings search What the index covers market tools SEC filings  SEC 8-K 10-K 10-Q S-1 IPO EDGAR"
   }
 ]
