@@ -71,6 +71,7 @@ function harness({saved = {}, headlines = [], desks = {}, failScanner = false, f
   };
   const context = {
     window: dom.window, document, innerWidth: 375,
+    setTimeout: fn => fn(),
     ResizeObserver: class {constructor(cb) {observers.push(cb);} observe() {} disconnect() {}},
     setInterval() {return 0;}
   };

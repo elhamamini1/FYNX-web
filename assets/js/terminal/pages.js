@@ -133,7 +133,12 @@ window.FynxTerminalPages = T => {
     root.hidden = false; main.hidden = true; document.body.classList.add('fx-paging');
     body.replaceChildren(); body.scrollTop = 0; crumbs();
     const my = ++token;
-    try { const r = PAGES[top.name](body, top.arg, () => my === token); if (r?.catch) r.catch(e => { if (my === token) body.append(el('p', 'fx-empty', 'This page could not load: ' + e.message)); }); }
+    // While a page waits for its first data and has written nothing yet, the stylesheet says so (an empty busy page looked broken).
+    body.removeAttribute('aria-busy');
+    try {
+      const r = PAGES[top.name](body, top.arg, () => my === token);
+      if (r?.then) { body.setAttribute('aria-busy', 'true'); r.then(null, e => { if (my === token) body.append(el('p', 'fx-empty', 'This page could not load: ' + e.message)); }).then(() => { if (my === token) body.removeAttribute('aria-busy'); }); }
+    }
     catch (e) { body.append(el('p', 'fx-empty', 'This page could not load.')); console.error(e); }
     $('fx-page-back').focus({preventScroll: true});
   }

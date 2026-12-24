@@ -433,7 +433,7 @@ html body.fx-terminal .fx-pickgrp h3{margin:6px 0;font:700 10.5px 'IBM Plex Mono
 .fx-pill{display:inline-block;font:700 10.5px 'IBM Plex Mono',monospace;padding:2px 7px;color:#000;letter-spacing:.5px}
 .fx-pill-red{background:var(--dn)}.fx-pill-yellow{background:var(--am)}.fx-pill-green{background:var(--up)}.fx-pill-grey{background:#56635c;color:#fff}
 .fx-wfilter{display:block;width:calc(100% - 16px);margin:6px 8px;min-height:30px;background:#030405!important;border:1px solid var(--ln2)!important;color:var(--tx)!important;padding:0 8px!important;font:12px 'IBM Plex Mono',monospace!important;border-radius:0!important}
-.fx-wrow{grid-template-columns:10px 26px 1fr 26px;align-items:start}
+.fx-wrow{grid-template-columns:10px 26px minmax(0,1fr) auto;align-items:start}
 .fx-wrow>i{width:10px;height:10px;border-radius:50%;margin-top:4px}
 .fx-wiso{font:700 11px 'IBM Plex Mono',monospace;color:var(--mu);padding-top:2px}
 .fx-wrow .fx-sym small{white-space:normal}
@@ -730,7 +730,7 @@ html body.fx-terminal .ia-table tr:not(:first-child) th{text-align:left!importan
 .fx-bellprefs .fx-belllink{margin-left:auto}
 .fx-bellfoot{margin:0;padding:5px 10px 8px;font:10.5px 'IBM Plex Mono',monospace;color:var(--mu)}
 .fx-follow{color:var(--mu)}.fx-follow.on{color:var(--am)}
-.fx-sess{display:inline-block;margin-left:6px;padding:0 5px;border:1px solid var(--ln2);font:700 9.5px 'IBM Plex Mono',monospace;letter-spacing:.5px;color:var(--mu);vertical-align:middle}
+:where(small).fx-sess{display:inline-block;margin-left:6px;padding:0 5px;border:1px solid var(--ln2);font:700 9.5px 'IBM Plex Mono',monospace;letter-spacing:.5px;color:var(--mu);vertical-align:middle}
 .fx-sess-open{color:var(--up);border-color:var(--up)}.fx-sess-closed{color:var(--dn);border-color:var(--dn)}.fx-sess-ext{color:var(--am);border-color:var(--am)}
 /* Tablets and small laptops: the header row (clocks, feeds, plan, tour, build, bell, edit, exit) is wider than
    the screen, which made the whole Terminal scroll sideways. Let it wrap to a second row and trim the clocks. */
@@ -740,3 +740,25 @@ html body.fx-terminal .ia-table tr:not(:first-child) th{text-align:left!importan
 .fx-syncnote>span{flex:1 1 320px}
 /* [qa-overnight] Panel headers: the title shrinks first and the action link (Full ▸, Board ▸, Macro Desk ▸) always stays inside its panel; notes ellipsize and tab rows scroll sideways. Before this, narrow panels at 1366-1440px pushed the link past the panel edge (hidden behind the next panel) and widened the page by up to 38px. */
 .tp>header>h2{flex:1 1 auto;flex-shrink:50;min-width:3.2em}.tp-right{flex:0 1 auto;min-width:0}.tp-right>.tp-note{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.tp-right>.tp-link,.tp-right>button.tp-link{flex:none}.tp-right>.tp-tabs{flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}.tp-right>.tp-tabs::-webkit-scrollbar{display:none}
+/* Narrow panels (six across on a 1720px screen, about 260px each): the last column was cut off and the panel scrolled
+   sideways. The calendar title takes its own line there; the other lists use tighter columns. */
+.fx-terminal :is(#b-eco,#b-movers,#b-opt,#b-optlist,#b-gov,#b-cdata){container-type:inline-size}
+.fx-eco{grid-template-columns:66px 30px 8px minmax(0,1fr) auto auto}.fx-omon{grid-template-columns:44px minmax(0,1fr) 40px 40px 52px}.fx-movers{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@container (max-width:320px){
+ .fx-terminal .fx-eco>.fx-ht{grid-column:1/-1;grid-row:2}.fx-terminal .fx-eco>.fx-num:nth-last-child(2){grid-column:5}.fx-terminal .fx-eco>.fx-num:last-child{grid-column:6}
+ .fx-terminal .fx-exp{grid-template-columns:minmax(0,1fr) 38px 46px 30px 32px;gap:4px;padding-left:6px;padding-right:6px;font-size:11px;letter-spacing:-.02em}
+ .fx-terminal .fx-omon{grid-template-columns:36px minmax(0,1fr) 34px 34px 42px;gap:4px;padding-left:6px;padding-right:6px;font-size:11px}
+ .fx-terminal .fx-movers .fx-row{grid-template-columns:minmax(0,1fr) auto 24px;gap:3px;padding-left:4px;padding-right:4px;font-size:11px}.fx-terminal .fx-movers .fx-row>*{letter-spacing:-.03em}
+ .fx-terminal .fx-table th,.fx-terminal .fx-table td{padding-left:3px;padding-right:3px}.fx-terminal #b-cdata .fx-table{font-size:10px}.fx-terminal #b-cdata :is(th,td){padding-left:2px;padding-right:2px}.fx-terminal #b-cdata tr:first-child th{font-size:9px}
+}
+/* A page that is still waiting for its first data says so instead of staying blank. */
+.fx-terminal #fx-page-body[aria-busy=true]:empty::before{content:'Loading live data…';display:block;padding:14px 12px;color:var(--mu);font-size:12.5px}
+/* Touch screens give the sort button 44px: centre the other titles beside it. */
+@media (pointer:coarse){.fx-terminal .fx-th:has(>.fx-sort){align-items:center}}
+/* The second column of these lists is left-aligned, so its title is too. */
+.fx-terminal .fx-th.fx-c4>:nth-child(2){text-align:left}
+/* Phones: a wide table or chart scrolls inside its own card; the page itself never slides sideways. */
+@media (max-width:760px){
+ .fx-terminal #fx-page-body .fx-ml-grid>*{min-width:0}
+ .fx-terminal #fx-page-body :is(.pg-sec,.fx-ql-card,.fx-str-page):has(>table){overflow-x:auto;-webkit-overflow-scrolling:touch}
+}

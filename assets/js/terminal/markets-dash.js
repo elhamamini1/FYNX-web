@@ -402,7 +402,7 @@
     if (!host.querySelector('.fx-qrow')) host.append(el('p', 'fx-empty', 'Loading world markets…'));
   };
 
-  const P = (k, code, title, page, desc) => { T.PANELS[k] = [code, title, page]; T.PANEL_DESC[k] = desc; T.RENDER[k] = () => R[k]().catch?.(e => T.report('dash-' + k, e)); };
+  const P = (k, code, title, page, desc) => { T.PANELS[k] = [code, title, page]; T.PANEL_DESC[k] = desc; T.RENDER[k] = () => R[k]()?.catch?.(e => T.report('dash-' + k, e)); };
   P('idxc', 'IDX', 'Index funds · extended hours', 'des', 'SPY, QQQ, IWM, DIA with pre-market and after-hours prices');
   P('nperf', 'NPERF', 'Normalized market performance', null, 'SPY, QQQ, DIA and IWM in % — today with extended hours to 5 years');
   P('dsect', 'SECT', 'Sectors', 'hmap', 'The 11 S&P 500 sectors sized by market value, coloured by their move');

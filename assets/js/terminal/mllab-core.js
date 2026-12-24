@@ -61,8 +61,9 @@
   // Candidate split thresholds: q quantiles of each feature.
   function thresholds(X, idx, q) { const p = X[0].length, out = []; for (let f = 0; f < p; f++) { const v = idx.map(i => X[i][f]).sort((a, b) => a - b), t = new Set(); for (let k = 1; k < q; k++) t.add(v[Math.floor(k * v.length / q)]); out.push([...t]); } return out; }
   // Regression/classification tree on y (squared error = Gini for 0/1 labels). Nodes: [feature, threshold, left, right] or [value].
-  function growTree(X, y, idx, {depth, minLeaf, mtry, thr, rand}) {
-    const nodes = [];
+  // `bins` (from binned) turns each split search into one pass per feature instead of one pass per threshold.
+  function growTree(X, y, idx, {depth, minLeaf, mtry, thr, rand, bins = binned(X, thr)}) {
+    const nodes = [], wide = Math.max(1, ...thr.map(t => t.length + 1)), cnt = new Int32Array(wide), sums = new Float64Array(wide);
     const build = (ids, d) => {
       let sum = 0; for (const i of ids) sum += y[i];
       const me = nodes.length; nodes.push([sum / ids.length]);
@@ -70,11 +71,17 @@
       const p = X[0].length, feats = [];
       if (mtry >= p) for (let f = 0; f < p; f++) feats.push(f); else { const pool = Array.from({length: p}, (_, f) => f); for (let k = 0; k < mtry; k++) { const j = k + Math.floor(rand() * (p - k)); [pool[k], pool[j]] = [pool[j], pool[k]]; feats.push(pool[k]); } }
       let best = null, bestGain = 1e-12; const n = ids.length, base = sum * sum / n;
-      for (const f of feats) for (const t of thr[f]) {
-        let nl = 0, sl = 0; for (const i of ids) if (X[i][f] <= t) { nl++; sl += y[i]; }
-        const nr = n - nl; if (nl < minLeaf || nr < minLeaf) continue;
-        const gain = sl * sl / nl + (sum - sl) * (sum - sl) / nr - base;
-        if (gain > bestGain) { bestGain = gain; best = [f, t]; }
+      for (const f of feats) {
+        const t = thr[f], b = bins[f]; cnt.fill(0); sums.fill(0);
+        for (let k = 0; k < n; k++) { const i = ids[k], q = b[i]; cnt[q]++; sums[q] += y[i]; }
+        let nl = 0, sl = 0;
+        for (let q = 0; q < t.length; q++) {
+          nl += cnt[q]; sl += sums[q];
+          const nr = n - nl; if (nl < minLeaf || nr < minLeaf) continue;
+          const gain = sl * sl / nl + (sum - sl) * (sum - sl) / nr - base;
+          // Two features can cut the data identically: rounding must not decide, the first one keeps the split.
+          if (gain > bestGain * (1 + 1e-9)) { bestGain = gain; best = [f, t[q]]; }
+        }
       }
       if (!best) return me;
       const L = [], R = []; for (const i of ids) (X[i][best[0]] <= best[1] ? L : R).push(i);
@@ -84,12 +91,16 @@
     build(idx, 0);
     return nodes;
   }
+  // For each feature, the number of the threshold interval every row falls in (thresholds are sorted; a value equal to one belongs left of it).
+  function binned(X, thr) {
+    return thr.map((t, f) => { const out = new Uint16Array(X.length); for (let i = 0; i < X.length; i++) { const v = X[i][f]; let lo = 0, hi = t.length; while (lo < hi) { const m = (lo + hi) >> 1; if (v <= t[m]) hi = m; else lo = m + 1; } out[i] = lo; } return out; });
+  }
   const treePredict = (nodes, r) => { let k = 0; for (;;) { const nd = nodes[k]; if (nd.length === 1) return nd[0]; k = r[nd[0]] <= nd[1] ? nd[2] : nd[3]; } };
   function forestFit(X, y, {trees = 40, depth = 4, minLeaf = 25, mtry, q = 12, seed = 1} = {}) {
-    const n = X.length, p = X[0].length, rand = rng(seed), all = Array.from({length: n}, (_, i) => i), thr = thresholds(X, all, q), T = [], imp = new Float64Array(p);
+    const n = X.length, p = X[0].length, rand = rng(seed), all = Array.from({length: n}, (_, i) => i), thr = thresholds(X, all, q), bins = binned(X, thr), T = [], imp = new Float64Array(p);
     for (let k = 0; k < trees; k++) {
       const boot = Array.from({length: n}, () => Math.floor(rand() * n));
-      const t = growTree(X, y, boot, {depth, minLeaf, mtry: mtry || Math.max(1, Math.round(Math.sqrt(p))), thr, rand}); T.push(t);
+      const t = growTree(X, y, boot, {depth, minLeaf, mtry: mtry || Math.max(1, Math.round(Math.sqrt(p))), thr, rand, bins}); T.push(t);
       for (const nd of t) if (nd.length === 4) imp[nd[0]]++;
     }
     return {trees: T, importance: Array.from(imp, v => v / Math.max(1, imp.reduce((a, b) => a + b, 0))), predict: r => { let s = 0; for (const t of T) s += treePredict(t, r); return s / T.length; }};
@@ -145,10 +156,10 @@
   }
   // Gradient-boosted regression trees (squared error).
   function gbmFit(X, y, {rounds = 80, depth = 3, lr = 0.08, minLeaf = 30, q = 12, seed = 1} = {}) {
-    const n = X.length, all = Array.from({length: n}, (_, i) => i), thr = thresholds(X, all, q), rand = rng(seed), f0 = mean(y), F = new Float64Array(n).fill(f0), T = [];
+    const n = X.length, all = Array.from({length: n}, (_, i) => i), thr = thresholds(X, all, q), bins = binned(X, thr), rand = rng(seed), f0 = mean(y), F = new Float64Array(n).fill(f0), T = [];
     for (let k = 0; k < rounds; k++) {
       const res = Array.from({length: n}, (_, i) => y[i] - F[i]);
-      const t = growTree(X, res, all, {depth, minLeaf, mtry: X[0].length, thr, rand}); T.push(t);
+      const t = growTree(X, res, all, {depth, minLeaf, mtry: X[0].length, thr, rand, bins}); T.push(t);
       for (let i = 0; i < n; i++) F[i] += lr * treePredict(t, X[i]);
     }
     return {predict: r => { let s = f0; for (const t of T) s += lr * treePredict(t, r); return s; }};
@@ -165,11 +176,11 @@
     let S = Array.from({length: K}, () => Float64Array.from(cov0));
     const R = Array.from({length: n}, () => new Float64Array(K)); let ll = -Infinity;
     const chol = A => { const L = new Float64Array(d * d); for (let i = 0; i < d; i++) for (let j = 0; j <= i; j++) { let s = A[i * d + j]; for (let k = 0; k < j; k++) s -= L[i * d + k] * L[j * d + k]; if (i === j) { if (s <= 0) return null; L[i * d + i] = Math.sqrt(s); } else L[i * d + j] = s / L[j * d + j]; } return L; };
-    const logpdf = (r, m, L) => { const z = new Float64Array(d); let q = 0, ld = 0; for (let i = 0; i < d; i++) { let s = r[i] - m[i]; for (let k = 0; k < i; k++) s -= L[i * d + k] * z[k]; z[i] = s / L[i * d + i]; q += z[i] * z[i]; ld += Math.log(L[i * d + i]); } return -0.5 * q - ld - 0.5 * d * Math.log(2 * Math.PI); };
+    const zz = new Float64Array(d), lp = new Float64Array(K), logpdf = (r, m, L, z = zz) => { let q = 0, ld = 0; for (let i = 0; i < d; i++) { let s = r[i] - m[i]; for (let k = 0; k < i; k++) s -= L[i * d + k] * z[k]; z[i] = s / L[i * d + i]; q += z[i] * z[i]; ld += Math.log(L[i * d + i]); } return -0.5 * q - ld - 0.5 * d * Math.log(2 * Math.PI); };
     for (let it = 0; it < iters; it++) {
       const Ls = S.map(C => chol(C) || chol(C.map((v, i) => v + (i % (d + 1) === 0 ? 1e-6 : 0))));
-      let tot = 0;
-      for (let i = 0; i < n; i++) { const lp = mu.map((m, k) => Math.log(w[k] + 1e-300) + logpdf(X[i], m, Ls[k])), mx = Math.max(...lp); let z = 0; for (let k = 0; k < K; k++) { R[i][k] = Math.exp(lp[k] - mx); z += R[i][k]; } for (let k = 0; k < K; k++) R[i][k] /= z; tot += mx + Math.log(z); }
+      const lw = w.map(v => Math.log(v + 1e-300)); let tot = 0;
+      for (let i = 0; i < n; i++) { let mx = -Infinity; for (let k = 0; k < K; k++) { lp[k] = lw[k] + logpdf(X[i], mu[k], Ls[k]); if (lp[k] > mx) mx = lp[k]; } let z = 0; for (let k = 0; k < K; k++) { R[i][k] = Math.exp(lp[k] - mx); z += R[i][k]; } for (let k = 0; k < K; k++) R[i][k] /= z; tot += mx + Math.log(z); }
       for (let k = 0; k < K; k++) {
         let nk = 0; const m = new Float64Array(d); for (let i = 0; i < n; i++) { nk += R[i][k]; for (let j = 0; j < d; j++) m[j] += R[i][k] * X[i][j]; }
         for (let j = 0; j < d; j++) m[j] /= nk || 1;
