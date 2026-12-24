@@ -226,6 +226,12 @@
     "description": "Manage sign-in security and protection for your FYNX account.",
     "image": "accounts"
   },
+  "owner-growth.html": {
+    "name": "Growth",
+    "description": "Restricted FYNX owner growth figures.",
+    "image": "accounts",
+    "noindex": true
+  },
   "owner.html": {
     "name": "Owner Workspace",
     "description": "Open the restricted FYNX owner administration workspace.",
