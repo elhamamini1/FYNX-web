@@ -1,5 +1,5 @@
 name: Refresh finance data
-# Publishes us.json (US series from FRED) and world-*.json (World Bank indicators) to the separate `finance-data` branch.
+# Publishes us.json (FRED), world-*.json (World Bank), banks.json (FDIC), credit-unions.json (NCUA), hedge-funds.json (OFR) and emissions.json (EPA) to the separate `finance-data` branch.
 # The branch always holds a single commit, and nothing is written to main. On a pull request it only checks that the sources can be read.
 on:
   schedule:
@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['scripts/refresh-finance-data.cjs', '.github/workflows/refresh-finance-data.yml']
+    paths: ['scripts/refresh-finance-data.cjs', 'scripts/finance-sources.cjs', 'content/country-data.cjs', '.github/workflows/refresh-finance-data.yml']
   pull_request:
-    paths: ['scripts/refresh-finance-data.cjs', 'content/country-data.cjs', '.github/workflows/refresh-finance-data.yml']
+    paths: ['scripts/refresh-finance-data.cjs', 'scripts/finance-sources.cjs', 'content/country-data.cjs', '.github/workflows/refresh-finance-data.yml']
 permissions:
   contents: read
 concurrency:
@@ -19,7 +19,7 @@ jobs:
   check:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
@@ -29,7 +29,7 @@ jobs:
   publish:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     permissions:
       contents: write
     steps:
