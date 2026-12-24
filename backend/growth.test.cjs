@@ -1,6 +1,6 @@
 'use strict';
-const {test} = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
-const {countsFor, mergeCounts, compareRates, isBot, TOOLS, GROUPS, EVENTS} = require('./growth-core.cjs');
+const {test} = require('node:test'), assert = require('node:assert/strict'), path = require('node:path');
+const {countsFor, mergeCounts, compareRates, isBot, TOOLS} = require('./growth-core.cjs');
 const {createFirestore, loadWith, firebaseStubs} = require('./test-support/memory-firestore.cjs');
 const CHROME = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1';
 const batch = (events, extra) => ({v: 1, source: 'google', device: 'phone', events, ...extra});
@@ -9,14 +9,15 @@ test('only listed words become counters', () => {
   assert.deepEqual(countsFor(batch([{e: 'visit', p: 'tools/crypto'}, {e: 'page', p: 'tools/crypto'}, {e: 'upgrade_click', p: 'news', t: 'plus'}]), {country: 'US'}), {
     'event|visit': 1, 'source|visit|google': 1, 'device|visit|phone': 1, 'country|visit|US': 1, 'event|page': 1, 'page|tools/crypto': 1,
     'event|upgrade_click': 1, 'from|upgrade_click|news': 1, 'tier|upgrade_click|plus': 1});
-  for (const bad of [batch([{e: 'visit', p: '/profile?email=a@b.c'}]), batch([{e: 'visit', p: 'tools/not-a-tool'}]), batch([{e: 'purchase', p: 'pro'}]), batch([{e: 'visit', p: 'home'}], {source: 'my@email.com'}),
+  for (const bad of [batch([{e: 'visit', p: '/profile?email=a@b.c'}]), batch([{e: 'purchase', p: 'pro'}]), batch([{e: 'visit', p: 'home'}], {source: 'my@email.com'}),
     batch([]), batch(Array(21).fill({e: 'page', p: 'home'})), batch([{e: 'promo_click', p: 'home', k: 'Balance 10000'}]), batch([{e: 'visit', p: 'home', x: ['a']}]), {...batch([{e: 'page', p: 'home'}]), v: 2}, null, [], 'x']) assert.equal(countsFor(bad), null);
   assert.equal(countsFor(batch([{e: 'visit', p: 'home'}]), {country: 'Boise'})['country|visit|unknown'], 1);
   assert(!JSON.stringify(countsFor(batch([{e: 'page', p: 'home', email: 'a@b.c', amount: 5000}]))).match(/a@b|5000/), 'extra fields are dropped');
 });
-test('the tool list matches the published tools', () => {
-  const published = fs.readdirSync(path.join(__dirname, '../tools')).filter(f => f.endsWith('.html')).map(f => f.slice(0, -5)).sort();
-  assert.deepEqual([...TOOLS].sort(), published, 'update backend/growth-tools.json');
+test('a tool newer than the last deployment is counted without opening the list to anything', () => {
+  assert.equal(countsFor(batch([{e: 'page', p: 'tools/brand-new-tool'}]))['page|tools/other'], 1);
+  for (const p of ['tools/', 'tools/A B', 'tools/x/y', 'tools/' + 'a'.repeat(61)]) assert.equal(countsFor(batch([{e: 'page', p}])), null);
+  assert(TOOLS.size > 40 && [...TOOLS].every(name => /^[a-z0-9-]{1,60}$/.test(name)));
 });
 test('declared bots are recognised and ordinary browsers are not', () => {
   for (const agent of ['Googlebot/2.1 (+http://www.google.com/bot.html)', 'Mozilla/5.0 HeadlessChrome/130.0', 'curl/8.4.0', '', undefined]) assert.equal(isBot(agent), true, String(agent));
@@ -45,4 +46,3 @@ test('a test result is not called early and reports a real difference with its r
   assert.equal(compareRates({visits: 5000, conversions: 100}, {visits: 5000, conversions: 108}).status, 'no-clear-difference');
   assert.equal(compareRates({visits: 0, conversions: 0}, {visits: 10, conversions: 1}).status, 'no-data');
 });
-module.exports = {GROUPS, EVENTS};

@@ -13,7 +13,8 @@ const MAX_EVENTS = 20;
 const BOT = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|monitor|curl|wget|python|java\/|okhttp|axios|node-fetch|scrapy|phantom|puppeteer|playwright|facebookexternalhit|embedly/i;
 
 const isBot = agent => typeof agent !== 'string' || agent.length < 20 || BOT.test(agent);
-const pageKey = value => typeof value !== 'string' ? null : GROUPS.has(value) ? value : value.startsWith('tools/') && TOOLS.has(value.slice(6)) ? value : null;
+// A tool published after the last deployment is counted as tools/other until the list is refreshed.
+const pageKey = value => typeof value !== 'string' ? null : GROUPS.has(value) ? value : /^tools\/[a-z0-9-]{1,60}$/.test(value) ? TOOLS.has(value.slice(6)) ? value : 'tools/other' : null;
 
 // Turns one browser batch into counter names. Returns null when anything outside the lists is sent.
 function countsFor(body, {country} = {}) {

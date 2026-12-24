@@ -17,6 +17,8 @@ function prepare(target) {
   const functions = path.join(target, 'functions'); fs.mkdirSync(functions, {recursive: true});
   const files = new Set(); for (const entry of Object.keys(EXPORTS)) localFiles(entry, files);
   for (const file of files) { fs.mkdirSync(path.dirname(path.join(functions, file)), {recursive: true}); fs.copyFileSync(path.join(root, 'backend', file), path.join(functions, file)); }
+  // The published tools at this moment, so the counter names new ones after each deployment.
+  if (files.has('growth-tools.json')) fs.writeFileSync(path.join(functions, 'growth-tools.json'), JSON.stringify(fs.readdirSync(path.join(root, 'tools')).filter(f => f.endsWith('.html')).map(f => f.slice(0, -5)).sort()) + '\n');
   const {dependencies} = JSON.parse(fs.readFileSync(path.join(root, 'backend/package.json'), 'utf8')), used = ['firebase-admin', 'firebase-functions', 'stripe'].filter(name => [...files].some(f => fs.readFileSync(path.join(functions, f), 'utf8').includes(`require('${name}`)));
   fs.writeFileSync(path.join(functions, 'package.json'), JSON.stringify({name: 'fynx-growth', private: true, main: 'index.js', engines: {node: '22'}, dependencies: Object.fromEntries(used.map(name => [name, dependencies[name]]))}, null, 2) + '\n');
   fs.writeFileSync(path.join(functions, 'index.js'), "'use strict';\nrequire('firebase-admin').initializeApp();\n" + Object.entries(EXPORTS).flatMap(([file, names]) => names.map(name => `exports.${name} = require('./${file}').${name};`)).join('\n') + '\n');
