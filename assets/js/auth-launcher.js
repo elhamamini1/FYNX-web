@@ -97,8 +97,37 @@
       if (e.data.fynxAuth === 'navigate' && typeof e.data.url === 'string' && /^\/auth\/(login|signup)(?:\.html)?\?/.test(e.data.url)) location.assign(e.data.url);
     });
   }
+  // What a visitor typed into a tool survives creating an account or signing in. It stays in this tab only, is used
+  // once, expires after an hour, and never includes passwords, codes, files or an address with the values in it.
+  const DRAFT = 'fynx.signin.draft', DRAFT_MS = 60 * 60 * 1000;
+  const draftable = el => el.id && !el.disabled && !el.readOnly && !/^(?:password|file|hidden|submit|button|reset|image|search|email|tel)$/.test(el.type) && !/password|one-time-code|cc-/.test(el.autocomplete || '') && !el.closest('[data-no-draft]');
+  const toolFields = () => [...document.querySelectorAll('main :is(input,select,textarea)')].filter(draftable);
+  const original = el => el.tagName === 'SELECT' ? ([...el.options].find(o => o.defaultSelected) || el.options[0])?.value : /^(?:checkbox|radio)$/.test(el.type) ? el.defaultChecked : el.defaultValue;
+  const value = el => /^(?:checkbox|radio)$/.test(el.type) ? el.checked : el.value;
+  function keepDraft() {
+    try {
+      const values = {}; for (const el of toolFields()) if (value(el) !== original(el) && String(value(el)).length <= 5000) values[el.id] = value(el);
+      if (Object.keys(values).length) sessionStorage.setItem(DRAFT, JSON.stringify({path: location.pathname, at: Date.now(), values})); else sessionStorage.removeItem(DRAFT);
+    } catch (_) {}
+  }
+  function returnDraft() {
+    let draft; try { draft = JSON.parse(sessionStorage.getItem(DRAFT)); } catch (_) { return; }
+    if (!draft || draft.path !== location.pathname) return;
+    try { sessionStorage.removeItem(DRAFT); } catch (_) {}
+    if (!(Date.now() - draft.at < DRAFT_MS) || !draft.values) return;
+    const changed = toolFields().filter(el => Object.hasOwn(draft.values, el.id) && value(el) === original(el) && typeof draft.values[el.id] === typeof value(el));
+    for (const el of changed) { if (typeof draft.values[el.id] === 'boolean') el.checked = draft.values[el.id]; else el.value = draft.values[el.id]; }
+    if (!changed.length) return;
+    for (const el of changed) for (const type of ['input', 'change']) el.dispatchEvent(new Event(type, {bubbles: true}));
+    // Tools with a Calculate button name it for shared links; use it so the results match the entries again.
+    const run = document.getElementById(document.querySelector('[data-scenario-run]')?.getAttribute('data-scenario-run') || ''); run?.click();
+    const note = document.createElement('p'); note.className = 'fx-draft-note'; note.setAttribute('role', 'status'); note.style.cssText = 'margin:0 0 14px;font:600 14px/1.5 Inter,system-ui,sans-serif';
+    note.textContent = 'Your entries are back.' + (run ? '' : ' Calculate again to refresh the results.'); (changed[0].closest('form,section,.panel,.card') || changed[0].parentElement).prepend(note);
+  }
+  if (document.readyState === 'complete') setTimeout(returnDraft, 0); else addEventListener('load', () => setTimeout(returnDraft, 0), {once: true});
   function open(mode, returnTo) {
     if (!overlay) build();
+    if (mode !== 'forgot') keepDraft();
     // Ready before the first tap, so the provider window opens while the tap still counts.
     loadSdk().catch(() => {});
     const page = PAGES[mode] || PAGES.login;

@@ -119,7 +119,7 @@
         let changed = false;
         for (const [k, r] of Object.entries(keys)) {
           if (!r || !Number.isFinite(r.t) || (r.v !== null && typeof r.v !== 'string') || k.length > 120) continue;
-          if (!/^(fx-term-|fynx_progress_|fynx_quiz_|fynx_saved_)|^(fynx_theme|fynx-cal-filters|fynx:cot:saved-contract-codes:v1|fynx-edge-focus|fynx_sidebar_collapsed|fynx\.welcome\.seen|fynx_study_mode|fynx_intel_saved_v1|fynx_calendar_alerts|fynx\.saved-resources\.v1|fynx\.recent-resources\.v1|fynx_news_edition_v1|fynx-map-mode)$/.test(k) || /^fx-term-builder-(v1|tour):/.test(k)) continue;
+          if (!/^(fx-term-|fynx_progress_|fynx_quiz_|fynx_saved_)|^(fynx_theme|fynx-cal-filters|fynx:cot:saved-contract-codes:v1|fynx-edge-focus|fynx_sidebar_collapsed|fynx\.welcome\.seen|fynx_study_mode|fynx_intel_saved_v1|fynx_calendar_alerts|fynx\.saved-resources\.v1|fynx\.recent-resources\.v1|fynx_news_edition_v1|fynx-map-mode|fynx\.onboarding\.v1)$/.test(k) || /^fx-term-builder-(v1|tour):/.test(k)) continue;
           const known = meta.up[k] || 0, dirty = (meta.t[k] || 0) > known && !(meta.prov || {})[k];
           if (r.t <= known || dirty) continue;
           if (localStorage.getItem(k) !== r.v) { if (r.v === null) localStorage.removeItem(k); else localStorage.setItem(k, r.v); }

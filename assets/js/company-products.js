@@ -97,11 +97,16 @@
 })();
 
 /* The free-account line on tool guides is for visitors. Hide it once a session is known, and on language
-   editions, where it is not translated yet. */
+   editions, where it is not translated yet. Tool pages know the reader through account-sync.js, not FynxIdentity;
+   the sign-in hint covers the first moments and is cleared at sign-out. */
 (function () {
  if (typeof document === 'undefined') return;
- const paint = () => { const hide = !!window.FynxIdentity?.uid || !/^en\b/i.test(document.documentElement.lang || 'en'); document.querySelectorAll('[data-account-invite]').forEach(el => { el.hidden = hide; }); };
+ const hinted = () => { try { return !!localStorage.getItem('fynx_auth_email'); } catch (_) { return false; } };
+ const signedIn = () => { const known = window.FynxIdentity || (window.FynxAccountSync?.settled && window.FynxAccountSync.sync); return known ? !!known.uid : hinted(); };
+ const paint = () => { const hide = signedIn() || !/^en\b/i.test(document.documentElement.lang || 'en'); document.querySelectorAll('[data-account-invite]').forEach(el => { el.hidden = hide; }); };
  window.addEventListener('fynx:identity', paint);
+ // account-sync.js is a module, so it is ready by the load event. Follow it from then on.
+ window.addEventListener('load', () => { const account = window.FynxAccountSync; if (!account) return; account.connected?.then(() => { account.settled = true; account.subscribe(paint); paint(); }).catch(() => {}); }, {once: true});
  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint, {once: true}); else paint();
 })();
 
