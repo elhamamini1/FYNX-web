@@ -395,7 +395,7 @@
   },
   "personal-finance/income-and-expenses.html": {
     "name": "Income and Expense Tracker with Cash Flow and Bills",
-    "description": "Track salary, business, rental, interest and dividend income against spending. See cash flow by month, manage recurring bills and import a bank CSV. Free.",
+    "description": "Track salary, business, rental, interest and dividend income against spending. See cash flow by month, manage bills and import bank files (CSV, OFX, QIF).",
     "image": "research"
   },
   "personal-finance/net-worth.html": {
@@ -596,6 +596,106 @@
   "financial-system.html": {
     "name": "Financial Regulators and Central Banks Directory",
     "description": "Find the official site of central banks, regulators and standard setters in 12 countries and regions, with a plain explanation of what each one does.",
+    "image": "research"
+  },
+  "personal-finance/advisor-costs.html": {
+    "name": "Financial Advisor Fee Calculator: Advisor vs Robo",
+    "description": "See what a financial advisor, a robo-advisor and doing it yourself cost over the years. Test a loan against your investments and a family office.",
+    "image": "research"
+  },
+  "corporate-finance/raising-capital.html": {
+    "name": "IPO, Rights Issue and Loan Cost Calculator",
+    "description": "Compare the real yearly cost of loans, bonds and private placements. Work out IPO proceeds, rights, warrants, stock options and preferred stock yield.",
+    "image": "research"
+  },
+  "corporate-finance/deal-structures.html": {
+    "name": "Real Options, Spin-Off, Lease vs Buy Calculator",
+    "description": "Value the right to wait, add up the parts of a company, check if a joint venture split is fair, compare leasing with buying and size project debt.",
+    "image": "research"
+  },
+  "corporate-finance/risk-and-governance.html": {
+    "name": "Risk Register Template and Governance Checklist",
+    "description": "Score risks and see what to fix first, estimate losses from fraud and outages, test how long cash lasts in a squeeze and check governance.",
+    "image": "research"
+  },
+  "tools/securitization-calculator.html": {
+    "name": "Tranche Calculator for MBS, ABS, CDO and CLO Deals",
+    "description": "See how home loans, car loans or company loans become notes, who is paid first, and how many loans must fail before each tranche loses money.",
+    "image": "research"
+  },
+  "tools/structured-notes.html": {
+    "name": "Structured Note Calculator: Fees, Risk and Payoff",
+    "description": "Take a principal-protected note, reverse convertible, CoCo bond or ETN apart to see its fees, its payoff and the chance of losing money.",
+    "image": "research"
+  },
+  "tools/trade-finance-calculator.html": {
+    "name": "Letter of Credit Cost and Landed Cost Calculator",
+    "description": "Work out letter of credit fees, sell a trade bill early, compare dollar deposits, find the landed cost of an import and price a guarantee.",
+    "image": "research"
+  },
+  "tools/insurance-and-pension-math.html": {
+    "name": "Combined Ratio, Claim and Pension Funding Calculator",
+    "description": "Calculate combined ratio, reinsurance, cat bond return, a property claim after wear and deductible, pension funded ratio and a takaful surplus.",
+    "image": "research"
+  },
+  "tools/trading-costs.html": {
+    "name": "Trading Cost Calculator: Brokers, Spread, Slippage",
+    "description": "Compare brokers on your own trading, estimate spread and slippage, check if scalping pays, price a short sale and find the settlement date.",
+    "image": "research"
+  },
+  "tools/arbitrage-calculator.html": {
+    "name": "Arbitrage Calculator: Currency, Merger and Pairs",
+    "description": "Check three currency quotes, read cross rates, price a takeover spread, compare an ADR with its home share and test if two stocks move together.",
+    "image": "research"
+  },
+  "tools/market-history-lab.html": {
+    "name": "Stock Factor, Drawdown and Seasonality Tester",
+    "description": "Load a US stock or fund and test it: falls and recoveries, factor exposure, seasonality, volatility, and whether a trading rule works on new data.",
+    "image": "research"
+  },
+  "tools/private-fund-returns.html": {
+    "name": "Private Equity Fund Calculator: TVPI, IRR and Carry",
+    "description": "Work out TVPI, DPI, IRR and how a private fund did against stocks, split profit with the manager, and see what hedge fund fees leave you.",
+    "image": "research"
+  },
+  "tools/industry-analysis.html": {
+    "name": "HHI Calculator and Five Forces Industry Analysis",
+    "description": "Calculate market concentration (HHI) before and after a merger, score the five forces and see how large a company can get in its market.",
+    "image": "research"
+  },
+  "tools/carbon-and-esg.html": {
+    "name": "Company Emissions Lookup and Portfolio Carbon Footprint",
+    "description": "Look up US greenhouse gas emissions by company from EPA data, measure your portfolio’s carbon footprint, test a carbon price and build an ESG score.",
+    "image": "research"
+  },
+  "financial-system/bank-comparison.html": {
+    "name": "Compare US Banks and Credit Unions Side by Side",
+    "description": "Search every FDIC-insured bank and NCUA-insured credit union. Compare size, capital, bad loans and profit side by side, rank them and see failures.",
+    "image": "research"
+  },
+  "financial-system/hedge-funds-and-private-credit.html": {
+    "name": "Hedge Fund and Private Credit Statistics",
+    "description": "Follow the size, leverage and strategies of US hedge funds from SEC filings, bank lending to private credit, and what a private loan pays after losses.",
+    "image": "research"
+  },
+  "financial-system/size-of-the-system.html": {
+    "name": "US Financial System by Size: Banks, Insurers and Funds",
+    "description": "Compare the assets of US banks, credit unions, insurers, pension plans, mutual funds, ETFs, hedge funds and brokers, now and ten years ago.",
+    "image": "research"
+  },
+  "public-finance/development-aid.html": {
+    "name": "Development Aid by Country: Aid, Poverty and Progress",
+    "description": "See how much aid each country receives, beside poverty, schooling, child deaths and electricity since 1980. World Bank data with a ranking.",
+    "image": "research"
+  },
+  "public-finance/public-projects.html": {
+    "name": "Cost-Benefit Analysis and PPP Calculator",
+    "description": "Test if a public project is worth its cost, compare public building with a private partner (PPP), and find a fair price for a public company.",
+    "image": "research"
+  },
+  "public-finance/budget-tracker.html": {
+    "name": "Budget Tracker, Mill Rate and Property Tax Calculator",
+    "description": "Check if departments stay within budget, follow the US federal budget calendar, work out a property tax bill and test how long a public fund can last.",
     "image": "research"
   }
 }

@@ -83,13 +83,15 @@
     ['Business & investing tools', [
       ['Corporate finance models','/corporate-finance'], ['Company valuation','/corporate-finance/company-valuation'], ['NPV and IRR','/corporate-finance/investment-appraisal'],
       ['Business budget','/corporate-finance/business-budget'], ['Startup cap table','/corporate-finance/startup-funding'], ['Bond calculator','/tools/bond-calculator'],
-      ['Performance and risk','/tools/performance-analytics'], ['Compare funds','/tools/fund-comparison'], ['Option pricing','/tools/option-pricing'],
+      ['Performance and risk','/tools/performance-analytics'], ['Compare funds','/tools/fund-comparison'], ['Option pricing','/tools/option-pricing'], ['Raising capital','/corporate-finance/raising-capital'], ['Risk register','/corporate-finance/risk-and-governance'],
+      ['Trading costs','/tools/trading-costs'], ['Market history lab','/tools/market-history-lab'], ['Company emissions','/tools/carbon-and-esg'],
       ['Money transfer cost','/tools/money-transfer-cost'], ['Islamic finance','/tools/islamic-finance']
     ]],
     ['Governments & financial system', [
       ['Compare governments','/public-finance'], ['US debt and deficit','/public-finance/us-government'], ['Banking indicators','/financial-system/banking-indicators'],
       ['Money and rates','/financial-system/money-and-rates'], ['Capital flows','/financial-system/capital-flows'], ['Commodity prices','/financial-system/commodity-prices'],
-      ['Regulators and central banks','/financial-system']
+      ['Compare banks','/financial-system/bank-comparison'], ['Hedge funds and private credit','/financial-system/hedge-funds-and-private-credit'],
+      ['Property tax and budgets','/public-finance/budget-tracker'], ['Regulators and central banks','/financial-system']
     ]],
     ['Stocks & economic data', [
       ['Trending stocks','/markets/trending'], ['Company rankings','/markets/rankings'], ['Market breadth','/markets/breadth'],

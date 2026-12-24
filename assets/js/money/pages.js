@@ -103,20 +103,20 @@
     };
     return render;
   };
-  /* Bank statement CSV, read in the browser. Nothing is saved until the reader has seen the rows and confirmed. */
+  /* A bank statement (CSV, OFX, QFX or QIF), read in the browser. Nothing is saved until the reader has seen the rows and confirmed. */
   function statementImport() {
-    const input = el('input', {type: 'file', accept: '.csv,text/csv,text/plain', id: 'mn-csv'}), out = el('div'), box = el('section', {class: 'mn-block'}, heading('Bring in a bank statement'), note('Download a CSV file from your bank’s website, then choose it here. The file is read on this device and is never uploaded. Importing the same file twice does not create duplicates.'), el('label', {for: 'mn-csv', class: 'mn-file'}, 'CSV file', input), out);
+    const input = el('input', {type: 'file', accept: '.csv,.ofx,.qfx,.qif,text/csv,text/plain,application/x-ofx,application/vnd.intu.qfx', id: 'mn-csv'}), out = el('div'), box = el('section', {class: 'mn-block'}, heading('Bring in a bank statement'), note('Download your entries from your bank’s website, then choose the file here. CSV, OFX, QFX (Quicken) and QIF files work. The file is read on this device and is never uploaded. Importing the same file twice does not create duplicates.'), el('label', {for: 'mn-csv', class: 'mn-file'}, 'Statement file', input), out);
     input.addEventListener('change', async () => {
       const f = input.files[0]; if (!f) return; if (f.size > 3e6) return replace(out, note('That file is larger than 3 MB. Download a shorter period from your bank.'));
-      const rows = M.parseCSV(await f.text()); if (rows.length < 2 || rows[0].length < 2) return replace(out, note('No rows were found. The file needs a first row with column names, then one row for each entry.'));
-      const g = M.guessColumns(rows), cols = {'-1': 'Not in this file', ...Object.fromEntries(rows[0].map((h, i) => [i, h || `Column ${i + 1}`]))}, pick = (label, options, value) => ({label, t: 'c', options, value: String(value)}), preview = el('div');
+      const {kind, rows} = M.parseBankFile(await f.text()); if (rows.length < 2 || rows[0].length < 2) return replace(out, note('No rows were found. The file needs a first row with column names, then one row for each entry.'));
+      const g = M.guessColumns(rows), known = kind === 'OFX', cols = {'-1': 'Not in this file', ...Object.fromEntries(rows[0].map((h, i) => [i, h || `Column ${i + 1}`]))}, pick = (label, options, value) => ({label, t: 'c', options, value: String(value)}), preview = el('div');
       const form = calculator({date: pick('Date column', cols, g.date), order: pick('Date order', {mdy: 'Month / day / year', dmy: 'Day / month / year'}, g.order), note: pick('Description column', cols, g.note), amount: pick('Amount column', cols, g.amount), debit: pick('Money out column', cols, g.debit), credit: pick('Money in column', cols, g.credit), flip: pick('Amounts are', {no: 'Negative for spending', yes: 'Positive for spending'}, 'no')}, v => {
         const map = {date: +v.date, order: v.order, note: +v.note, amount: +v.amount, debit: +v.debit, credit: +v.credit, flip: v.flip === 'yes'}, {items, bad} = M.fromStatement(rows, map, list('tx')), have = new Set(list('tx').map(t => t.id)), fresh = items.filter(t => !have.has(t.id));
-        replace(preview, el('p', {role: 'status'}, `${plural(fresh.length, 'new entry', 'new entries')}. ${items.length - fresh.length ? `${items.length - fresh.length} already here. ` : ''}${bad.length ? `${plural(bad.length, 'row')} could not be read and will be left out (first: line ${bad[0]}). ` : ''}`), g.sure ? null : note('Every day in this file is 12 or lower, so please check that the dates below are right.'),
+        replace(preview, el('p', {role: 'status'}, `${plural(fresh.length, 'new entry', 'new entries')}. ${items.length - fresh.length ? `${items.length - fresh.length} already here. ` : ''}${bad.length ? `${plural(bad.length, 'row')} could not be read and will be left out (first: line ${bad[0]}). ` : ''}`), g.sure || known ? null : note('Every day in this file is 12 or lower, so please check that the dates below are right.'),
           fresh.length ? table('Preview of the first entries', [['Entry'], ['Amount', true]], fresh.slice(0, 6).map(t => [el('span', null, t.note || '—', el('small', null, `${t.cat}, ${day(t.date)}`)), (t.type === 'in' ? '+' : '−') + money(t.amount)])) : null,
           fresh.length ? el('div', {class: 'actions'}, button(`Add ${plural(fresh.length, 'entry', 'entries')}`, async e => { e.target.disabled = true; const done = await attempt(() => store.save(fresh.map(t => ({kind: 'tx', id: t.id, data: t}))), `${plural(fresh.length, 'entry', 'entries')} added.`); if (done) { input.value = ''; replace(out); } else e.target.disabled = false; }, 'primary'), button('Cancel', () => { input.value = ''; replace(out); })) : null);
       });
-      replace(out, form, preview); form.run();
+      form.hidden = known; replace(out, form, preview); form.run();
     });
     return box;
   }

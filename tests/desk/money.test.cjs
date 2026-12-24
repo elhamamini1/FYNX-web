@@ -65,6 +65,11 @@ test('bank statements: formats, date order, signs and repeat imports', () => {
   const split = M.parseCSV('Date,Details,Debit,Credit\n1/2/2026,Coffee,4.00,\n1/2/2026,Coffee,4.00,\n1/3/2026,Refund,,9'), out = M.fromStatement(split, M.guessColumns(split), [{date: '2025-01-01', type: 'out', note: 'coffee', cat: 'Eating out'}]).items;
   assert.equal(new Set(out.map(t => t.id)).size, 3, 'two equal purchases on one day are both kept'); assert.equal(out[0].cat, 'Eating out'); assert.equal(out[2].type, 'in'); for (const t of out) assert.ok(M.clean('tx', t).value);
 });
+test('OFX, QFX and QIF statements become the same rows as CSV', () => {
+  const ofx = M.parseBankFile('OFXHEADER:100\nDATA:OFXSGML\n<OFX><BANKTRANLIST>\n<STMTTRN><TRNTYPE>DEBIT<DTPOSTED>20260131120000[-5:EST]<TRNAMT>-12.50<FITID>1<NAME>COFFEE &amp; CO<MEMO>Card 12\n</STMTTRN><STMTTRN><DTPOSTED>20260201<TRNAMT>2500.00<FITID>2<NAME>Salary</STMTTRN></BANKTRANLIST></OFX>'); assert.equal(ofx.kind, 'OFX');
+  const got = M.fromStatement(ofx.rows, M.guessColumns(ofx.rows)); assert.deepEqual(got.bad, []); assert.deepEqual(got.items.map(t => [t.date, t.type, t.amount, t.note]), [['2026-01-31', 'out', 12.5, 'COFFEE & CO Card 12'], ['2026-02-01', 'in', 2500, 'Salary']]);
+  const qif = M.parseBankFile("!Type:Bank\nD01/31'26\nT-12.50\nPCoffee\n^\nD2/ 1/2026\nT2,500.00\nPSalary\n^\n"), q = M.fromStatement(qif.rows, M.guessColumns(qif.rows)); assert.equal(qif.kind, 'QIF'); assert.deepEqual(q.items.map(t => [t.date, t.type, t.amount, t.note]), [['2026-01-31', 'out', 12.5, 'Coffee'], ['2026-02-01', 'in', 2500, 'Salary']]); assert.equal(M.parseBankFile('Date,Amount\n1/2/2026,4').kind, 'CSV');
+});
 test('calendar file is valid and never skips short months', () => {
   const ics = M.calendar([{id: 'a', date: '2026-01-31', what: 'Rent, flat; 2', every: 'month', day: 31}, {id: 'b', date: '2026-05-01', what: 'Policy', every: null}], new Date(0));
   assert.match(ics, /RRULE:FREQ=MONTHLY;BYMONTHDAY=28,29,30,31;BYSETPOS=-1\r\n/); assert.match(ics, /SUMMARY:Rent\\, flat\\; 2/); assert.equal((ics.match(/RRULE/g) || []).length, 1); assert.ok(ics.split('\r\n').every(l => Buffer.byteLength(l) <= 75));
@@ -126,11 +131,11 @@ test('every page is registered, has its own title and is served by the page code
   for (const p of pages) { const u = url(p), html = read(p.file); assert.equal(routes['/' + p.file], u); assert.ok(index.some(e => e.url === u)); assert.ok(sitemap.includes(`${u}</loc>`)); assert.equal((html.match(/<h1/g) || []).length, 1); assert.match(html, /aria-current="page"/); assert.equal(JSON.parse(html.match(/ld\+json">(.*?)<\/script>/)[1])['@graph'][1].name, p.h1); if (p.money) assert.ok(code.includes(`pages.${p.money} = `), p.money); assert.ok(p.description.length <= 160 && p.description.length >= 110, `${p.file} ${p.description.length}`); assert.ok(p.name.length <= 58, p.name); }
   assert.equal(new Set(pages.map(p => p.name)).size, pages.length); assert.equal(new Set(pages.map(p => p.h1)).size, pages.length);
 });
-test('every topic has a status, every button leads to a real page', () => {
+test('every topic has a tool, every button leads to a real page and section', () => {
   const {terms} = load(), index = new Set(JSON.parse(read('assets/resource-index.json')).map(e => e.url));
-  for (const l of [...topics.live, ...topics.planned]) for (const t of l.terms) if (!t.endsWith('.')) assert.ok(terms.has(t), `unknown topic ${t}`);
-  for (const {url: u} of topics.live) { const file = u.split('#')[0]; assert.ok(index.has(file) || fs.existsSync(path.join(root, file.slice(1) + '.html')) || /^\/news\/(taxes|real-estate)$/.test(file), file); }
-  assert.ok([...terms.values()].every(t => ['live', 'planned', 'reference'].includes(topics.coverage(t).status))); assert.equal(read('docs/FINANCE-COVERAGE.md'), require('../../scripts/build-coverage.cjs').report(), 'run npm run build:money');
+  for (const l of topics.live) for (const t of l.terms) if (!t.endsWith('.')) assert.ok(terms.has(t), `unknown topic ${t}`);
+  for (const {url: u} of topics.live) { const file = u.split(/[#?]/)[0]; assert.ok(index.has(file) || fs.existsSync(path.join(root, file.slice(1) + '.html')) || /^\/news\/(taxes|real-estate)$/.test(file), file); }
+  assert.deepEqual([...terms.values()].filter(t => topics.coverage(t).status !== 'live').map(t => t.slug), []); assert.equal(read('docs/FINANCE-COVERAGE.md'), require('../../scripts/build-coverage.cjs').report(), 'run npm run build:money');
 });
 test('record text never reaches the page as markup', () => { for (const f of ['ui.js', 'pages.js', 'store.js']) assert.doesNotMatch(read('assets/js/money/' + f), /innerHTML|insertAdjacentHTML|outerHTML|document\.write|eval\(/); });
 test('My workspace leaves money records alone', () => { assert.match(read('assets/js/shared-workspace.js'), /startsWith\('money\.'\)/); });

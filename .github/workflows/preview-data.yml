@@ -1,0 +1,22 @@
+name: Preview data (temporary)
+on:
+  push:
+    branches: [finance-complete]
+    paths: ['.github/workflows/preview-data.yml']
+permissions:
+  contents: write
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: |
+          set -e
+          mkdir -p "$RUNNER_TEMP/d"
+          node -e "const s=require('./scripts/finance-sources.cjs'),r=require('./scripts/refresh-finance-data.cjs'),fs=require('fs'),d=process.env.RUNNER_TEMP+'/d/';(async()=>{for(const [n,f] of [['banks',s.banks],['credit-unions',s.unions],['hedge-funds',s.hedge],['emissions',s.emissions],['us',()=>r.collect(null)]]){const v=await f();fs.writeFileSync(d+n+'.json',JSON.stringify(v));console.log(n)}})()"
+          cd "$RUNNER_TEMP/d"; printf '{"git":{"deploymentEnabled":false}}\n' > vercel.json
+          export GIT_INDEX_FILE="$RUNNER_TEMP/ix"; g="git --git-dir=$GITHUB_WORKSPACE/.git"
+          $g --work-tree=. add -- .; t=$($g write-tree); c=$($g -c user.name=fynx -c user.email=actions@users.noreply.github.com commit-tree $t -m preview); $g push --force origin $c:refs/heads/finance-data-preview
