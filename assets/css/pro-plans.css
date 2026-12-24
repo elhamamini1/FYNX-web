@@ -129,3 +129,5 @@ html body[data-web-catalog] .fxm-plan.pro .fxm-btn:enabled {background:var(--ter
 .fxm-compare :is(th,td){padding:13px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-weight:400;color:var(--ink)}
 .fxm-compare thead th{font-weight:700}.fxm-compare :is(th):first-child{position:sticky;left:0;padding-left:0;background:var(--bg)}
 @media(max-width:640px){.fxm-compare :is(th):first-child{width:132px;min-width:132px}}
+html body .fxm-compare :is(table,.fxm-scroll){border:0;border-radius:0}
+html body .fxm-compare tbody tr:last-child :is(th,td){font-weight:400}
