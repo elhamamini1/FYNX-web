@@ -76,7 +76,7 @@
       ['Financial Education','financial-education']
     ]],
     ['Free market tools', [
-      ['Screener','/screener'], ['Earnings','/earnings'], ['Insider trades','/insiders'],
+      ['Finance Map','/finance-map'], ['Screener','/screener'], ['Earnings','/earnings'], ['Insider trades','/insiders'],
       ['World Monitor','/world'], ['Overnight Desk','/markets/overnight'], ['Paper Trading','/paper-trading'],
       ['Learn Paths','/learn/paths'], ['Retirement Planner','/tools/retirement'], ['Prop Firm Rules','/prop-index'],
       ['CME Data Checker','/tools/cme-professional-checker'], ['Ask FYNX AI','/tools/financial-research-assistant'], ['My FYNX','/workspace']

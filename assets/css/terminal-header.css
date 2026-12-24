@@ -638,9 +638,9 @@ html body[data-fynx-terminal]:not(#fx-boost) .terminal-edition-face { display:no
 }
 
 /* FYNX Terminal in the utility row: same type as API / Pro tools, highlighted (amber + live dot). */
-html body[data-fynx-terminal] .terminal-utility-actions > a.terminal-utility-terminal { gap:6px; color:#f5b301 !important; font-weight:700 !important; }
-html body[data-fynx-terminal] .terminal-utility-actions > a.terminal-utility-terminal:hover { color:#ffd25e !important; }
-html body[data-fynx-terminal] .terminal-utility-actions > a.terminal-utility-terminal[aria-current=page] { text-decoration:underline; text-underline-offset:3px; }
+html body[data-fynx-terminal] .terminal-utility-actions > a:is(.terminal-utility-terminal,.terminal-utility-map) { gap:6px; color:#f5b301 !important; font-weight:700 !important; }
+html body[data-fynx-terminal] .terminal-utility-actions > a:is(.terminal-utility-terminal,.terminal-utility-map):hover { color:#ffd25e !important; }
+html body[data-fynx-terminal] .terminal-utility-actions > a:is(.terminal-utility-terminal,.terminal-utility-map)[aria-current=page] { text-decoration:underline; text-underline-offset:3px; }
 .terminal-utility-terminal-icon { display:inline-flex; }
 .terminal-utility-terminal-dot { width:6px; height:6px; border-radius:50%; background:#2fd47a; box-shadow:0 0 0 0 rgba(47,212,122,.6); animation:terminal-utility-pulse 2s infinite; }
 @keyframes terminal-utility-pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
@@ -877,3 +877,11 @@ html body[data-fynx-terminal] .terminal-utility .terminal-utility-actions {flex-
 }
 
 @media (prefers-reduced-motion: reduce) { .terminal-utility-terminal-dot, html body[data-fynx-terminal] .terminal-topic-inner > .terminal-topic-video::before { animation: none !important; } }
+
+/* Tablets: the strip holds the Terminal and the Finance Map, so it drops the time (the device shows it) and the map's icon. */
+@media (min-width:601px) and (max-width:980px){
+  html body[data-fynx-terminal] .terminal-utility :is(.terminal-clock-separator,[data-terminal-time]) { display:none !important; }
+  html body[data-fynx-terminal] .terminal-utility-actions > a.terminal-utility-map .terminal-utility-terminal-icon { display:none; }
+}
+/* Narrow tablets also leave API and Pro to the menu, as phones do. */
+@media (min-width:601px) and (max-width:860px){ html body[data-fynx-terminal] .terminal-utility-actions > a:not([class]) { display:none !important; } }

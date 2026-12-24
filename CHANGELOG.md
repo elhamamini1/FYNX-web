@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-24 — FYNX Finance Map
+
+- New page: `/finance-map`. All of finance as one tree (6 divisions), and a second, deeper tree for the global financial system (5 divisions). 853 names. Drag, pinch, search, list view and full screen; choosing a name traces its way back to the top and gives it its own link.
+- Menus: FYNX Finance Map sits under FYNX Terminal in the same amber, on phones and computers. It is also under Free market tools.
+- Tablets: the top strip drops the clock time, and on narrow tablets API and Pro tools, so the new link fits.
+- To change a branch: edit `content/finance-map.cjs`, then `npm run build:map` and `npm run test:desk`.
+
 ## 2026-12-24 — Terminal: faster and steadier (no new features)
 
 - Faster: opening All desks no longer freezes. Heatmap labels were measured one at a time (over a second of blocked page); they are now measured together, one map at a time. Tab rows are measured once per desk.
