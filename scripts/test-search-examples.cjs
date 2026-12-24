@@ -163,3 +163,93 @@ test('the three pages open with distinct, specific search titles', () => {
   assert.equal(title('tools/trading-journal.html'), 'Free Trading Journal: Try a Sample Entry First | FYNX');
   for (const p of products) assert(p.description.length <= 170 || !['tools/crypto.html','tools/position-size.html','tools/trading-journal.html'].includes(p.file), p.file);
 });
+
+test('US holiday tables match the holiday dataset and the overnight desk calendar', () => {
+  const html = read('tools/market-holidays.html'), doc = new JSDOM(html).window.document;
+  const context = require('node:vm').createContext({window:{}});
+  const run = code => require('node:vm').runInContext(code, context);
+  run(read('assets/js/exchange-holidays.js'));
+  run(html.slice(html.indexOf('    const MS_DAY'), html.indexOf('    /* ------------------------------ UI helpers')));
+  const sessions = require('../assets/js/desk/sessions-core.js');
+  const iso = d => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+  for (const [id, status, reviewed] of [['usHolidayTable','closed',sessions.CLOSED], ['usEarlyCloseTable','early',sessions.EARLY]]) {
+    const rows = cells(doc.getElementById(id));
+    [2026, 2027, 2028].forEach((year, i) => {
+      const printed = rows.map(row => row[i + 1]).filter(text => text !== '—').map(text => {
+        const date = new Date(text.replace(/^\w+, /, '') + ', ' + year);
+        assert.equal(new Intl.DateTimeFormat('en-US', {weekday:'short', month:'short', day:'numeric'}).format(date), text, 'weekday matches the date');
+        return iso(date);
+      }).sort();
+      assert.deepEqual(printed, Array.from(context.buildUSHolidays(year)).filter(h => h.status === status).map(h => iso(h.date)).sort(), `${year} ${status}`);
+      for (const date of printed.filter(date => date >= '2026-11-26')) assert(reviewed.includes(date), date);
+    });
+  }
+  // The live sentence uses New York's date, whatever the reader's clock says.
+  run(html.slice(html.indexOf('    function describeUSMarketDay'), html.indexOf('    function renderUSMarketToday')));
+  const say = time => context.describeUSMarketDay(new Date(time));
+  assert.match(say('2026-12-24T20:00:00Z'), /Thursday, December 24, the NYSE and Nasdaq are scheduled to close early.*Next full closure: Friday, December 25 \(Christmas Day\)/);
+  assert.match(say('2026-12-25T03:00:00Z'), /Today, Thursday, December 24/);
+  assert.match(say('2026-12-25T18:00:00Z'), /are closed for Christmas Day.*Next full closure: Friday, January 1/);
+  assert.match(say('2026-12-26T18:00:00Z'), /closed for the weekend/);
+  assert.match(say('2026-12-28T18:00:00Z'), /scheduled for regular hours/);
+  assert.match(say('2028-11-24T18:00:00Z'), /the NYSE is scheduled to close early/);
+  assert.equal(say('2029-01-02T18:00:00Z'), '', 'no claim outside the published calendar');
+});
+
+test('market hours tables match the page sessions and the overnight desk', () => {
+  const html = read('tools/market-hours.html'), doc = new JSDOM(html).window.document;
+  const minutes = text => { const [, h, m, half] = text.match(/^(\d+):(\d\d) ([ap])\.m\.$/); return h % 12 * 60 + Number(m) + (half === 'p' ? 720 : 0); };
+  const session = id => { const block = html.slice(html.indexOf(`id:"${id}"`)); return ['open', 'close'].map(key => { const [, h, m] = block.match(new RegExp(key + ':\\{h:(\\d+), m:(\\d+)\\}')); return h * 60 + Number(m); }); };
+  const zones = cells(doc.getElementById('usZoneHours'));
+  zones.forEach(([zone, open, close], hoursBehind) => assert.deepEqual([minutes(open), minutes(close)].map(m => m + hoursBehind * 60), session('nyse'), zone));
+  const world = cells(doc.getElementById('worldHours'));
+  ['lse', 'hkex'].forEach((id, i) => assert.deepEqual(world[i].slice(1).map(minutes), session(id), id));
+  const {sessionAt} = require('../assets/js/desk/sessions-core.js');
+  const extended = cells(doc.getElementById('extendedHours'));
+  // Tuesday to Wednesday, 12 to 13 January 2027: two ordinary trading days.
+  ['night', 'pre', 'regular', 'post'].forEach((name, i) => {
+    const [start, end] = extended[i].slice(1).map(minutes);
+    assert.equal(sessionAt('2027-01-12', start), name);
+    assert.notEqual(sessionAt('2027-01-12', start - 1), name);
+    assert.notEqual(sessionAt('2027-01-12', end), name);
+    assert.equal(sessionAt('2027-01-12', end - 1), name);
+  });
+});
+
+test('extra payment table matches the debt payoff calculator', () => {
+  const html = read('tools/debt-payoff.html');
+  const dom = new JSDOM(html, {url:'https://www.fynxfinanceworld.com/tools/debt-payoff', runScripts:'outside-only'});
+  const doc = dom.window.document, text = id => doc.getElementById(id).textContent.trim();
+  dom.window.eval(inlineScript(html, 'function calculatePayoff()'));
+  const money = value => Number(value.replace(/[$,]/g, ''));
+  let base;
+  for (const [extra, months, interest, saved] of cells(doc.getElementById('extraPaymentTable'))) {
+    doc.getElementById('extraPayment').value = money(extra) || '';
+    doc.getElementById('calculateBtn').click();
+    assert.match(text('monthsValue'), new RegExp('^' + parseInt(months, 10) + '\\b'), extra);
+    assert.equal(text('interestValue'), interest, extra);
+    base ??= money(interest);
+    if (money(extra)) assert(Math.abs(base - money(interest) - money(saved)) < 0.011, extra);
+  }
+  dom.window.close();
+});
+
+test('free tools invite visitors to an account, paid and signed-in views do not', () => {
+  const {accountInvite} = require('./product-seo-content.cjs'), {products} = require('../content/product-seo.cjs');
+  assert.match(accountInvite(products.find(p => p.file === 'tools/debt-payoff.html')), /href="\/auth\/signup\?returnTo=%2Ftools%2Fdebt-payoff"/);
+  const holidays = new JSDOM(read('tools/market-holidays.html')).window.document;
+  assert.equal(holidays.querySelectorAll('[data-account-invite]').length, 1, 'the long holidays page has one copy, beside the dates');
+  for (const p of products) if (p.availability !== 'free' || !p.file.startsWith('tools/')) assert.equal(accountInvite(p), '', p.file);
+  const code = read('assets/js/company-products.js');
+  const start = code.indexOf('/* The free-account line'), end = code.indexOf('/* Publishing pages share one directory.');
+  const dom = new JSDOM('<aside data-account-invite></aside>', {runScripts:'outside-only'}), {window} = dom, line = window.document.querySelector('aside');
+  window.eval(code.slice(start, end));
+  assert.equal(line.hidden, false);
+  window.FynxIdentity = {uid:'reader'}; window.dispatchEvent(new window.Event('fynx:identity'));
+  assert.equal(line.hidden, true);
+  window.FynxIdentity = {uid:null}; window.dispatchEvent(new window.Event('fynx:identity'));
+  assert.equal(line.hidden, false);
+  window.document.documentElement.lang = 'es'; window.dispatchEvent(new window.Event('fynx:identity'));
+  assert.equal(line.hidden, true, 'not shown untranslated on a language edition');
+  dom.window.close();
+});

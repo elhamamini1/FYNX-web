@@ -12,7 +12,7 @@ window.FynxExchangeHolidays.TSXV=window.FynxExchangeHolidays.TSX;
 window.FynxExchangeHolidays.LSE[2029]={closed:['01-01'],early:[],source:'LSE business days (January 1 only)'};
 window.FynxHolidayCoverage={
  NYSE:{start:'2025-01-01',end:'2028-12-31'},
- NASDAQ:{start:'2025-01-01',end:'2026-12-31'},
+ NASDAQ:{start:'2025-01-01',end:'2027-12-31'},
  TSX:{start:'2025-01-01',end:'2026-12-31'},
  TSXV:{start:'2025-01-01',end:'2026-12-31'},
  LSE:{start:'2026-08-31',end:'2029-01-01'},

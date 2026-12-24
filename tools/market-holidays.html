@@ -407,6 +407,7 @@
     body:not(.dark-mode) .rightNote{color:rgba(0, 0, 0, .50)}
     /* Simple hide/show */
     .hidden{display:none!important}
+    .hero .us-market-today{margin:0 0 1rem;font-size:1.05rem;font-weight:600;line-height:1.55;max-width:75ch}
     .holiday-date-check{margin:1rem 0;padding:1rem;border:1px solid rgba(255,255,255,.16);border-radius:16px;background:rgba(255,255,255,.04)}
     .holiday-date-check h2{font-size:1.15rem;margin:0 0 .3rem}
     .holiday-date-check p{line-height:1.5;margin:0 0 .45rem}
@@ -516,8 +517,8 @@
   <main>
 <!-- discovery-crumb:start --><div class="resource-wayfinding"><nav aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/explore?category=Tools">Tools</a></nav><div><a href="/explore">Find a resource</a><button type="button" data-save-resource>Save resource</button></div></div><!-- discovery-crumb:end -->
 <div class="hero">
-      <h1>Stock Market Holiday and Early Close Calendar</h1><p class="site-data-notice">Planning reference · Published exchange schedules and US holiday rules for 2025–2029 (partial). Coverage is partial; confirm closures and early closes with your exchange.</p>
-      <div class="sub">2025–2029 (partial) · Market closures, early closes, and liquidity-impact days</div>
+      <h1>Stock Market Holiday and Early Close Calendar</h1><p id="usMarketToday" class="us-market-today" role="status">Regular hours are 9:30 a.m. to 4:00 p.m. ET, Monday to Friday, except on the <a href="#us-holidays">dates below</a>.</p><p class="site-data-notice">Planning reference · Published exchange schedules and US holiday rules for 2025–2029 (partial). Coverage is partial; confirm closures and early closes with your exchange.</p>
+      <div class="sub">NYSE and Nasdaq dates first, then London, Toronto, Hong Kong and Tokyo</div>
       <div class="note">
         Forex is generally open 24/5 and Crypto is 24/7. “Liquidity Warning” entries represent periods where participation
         often drops and spreads/slippage risk rises. For exchange-perfect calendars, always confirm official notices.
@@ -540,6 +541,20 @@
       </div>
     </div>
 
+<section class="tool-explainer worked-example" id="us-holidays" aria-labelledby="us-holidays-title">
+    <h2 id="us-holidays-title">When the US stock market is closed</h2>
+    <div class="worked-table-wrap" role="region" tabindex="0" aria-label="US stock market holidays"><table class="worked-table" id="usHolidayTable">
+      <thead><tr><th scope="col">Closed all day</th><th scope="col">2026</th><th scope="col">2027</th><th scope="col">2028</th></tr></thead>
+      <tbody><tr><th scope="row">New Year’s Day</th><td>Thu, Jan 1</td><td>Fri, Jan 1</td><td>—</td></tr><tr><th scope="row">Martin Luther King Jr. Day</th><td>Mon, Jan 19</td><td>Mon, Jan 18</td><td>Mon, Jan 17</td></tr><tr><th scope="row">Presidents’ Day</th><td>Mon, Feb 16</td><td>Mon, Feb 15</td><td>Mon, Feb 21</td></tr><tr><th scope="row">Good Friday</th><td>Fri, Apr 3</td><td>Fri, Mar 26</td><td>Fri, Apr 14</td></tr><tr><th scope="row">Memorial Day</th><td>Mon, May 25</td><td>Mon, May 31</td><td>Mon, May 29</td></tr><tr><th scope="row">Juneteenth</th><td>Fri, Jun 19</td><td>Fri, Jun 18</td><td>Mon, Jun 19</td></tr><tr><th scope="row">Independence Day</th><td>Fri, Jul 3</td><td>Mon, Jul 5</td><td>Tue, Jul 4</td></tr><tr><th scope="row">Labor Day</th><td>Mon, Sep 7</td><td>Mon, Sep 6</td><td>Mon, Sep 4</td></tr><tr><th scope="row">Thanksgiving Day</th><td>Thu, Nov 26</td><td>Thu, Nov 25</td><td>Thu, Nov 23</td></tr><tr><th scope="row">Christmas Day</th><td>Fri, Dec 25</td><td>Fri, Dec 24</td><td>Mon, Dec 25</td></tr></tbody>
+    </table></div>
+    <div class="worked-table-wrap" role="region" tabindex="0" aria-label="US stock market early closes"><table class="worked-table" id="usEarlyCloseTable">
+      <thead><tr><th scope="col">Closes at 1:00 p.m. ET</th><th scope="col">2026</th><th scope="col">2027</th><th scope="col">2028</th></tr></thead>
+      <tbody><tr><th scope="row">Day before Independence Day</th><td>—</td><td>—</td><td>Mon, Jul 3</td></tr><tr><th scope="row">Day after Thanksgiving</th><td>Fri, Nov 27</td><td>Fri, Nov 26</td><td>Fri, Nov 24</td></tr><tr><th scope="row">Christmas Eve</th><td>Thu, Dec 24</td><td>—</td><td>—</td></tr></tbody>
+    </table></div>
+    <p>A holiday on a Saturday is usually observed on Friday, and one on a Sunday on Monday. New Year’s Day 2028 is the exception: it falls on a Saturday and the NYSE has no replacement closure. On December 24, 2027 the market is closed all day, because Christmas falls on a Saturday.</p>
+    <p class="worked-note">Checked December 24, 2026 against the <a href="https://www.nyse.com/trade/hours-calendars" target="_blank" rel="noopener">NYSE</a> and <a href="https://www.nasdaq.com/market-activity/stock-market-holiday-schedule" target="_blank" rel="noopener">Nasdaq</a> calendars. The 2028 dates are for the NYSE only; Nasdaq has not published 2028. Eligible options can close at 1:15 p.m. ET on early-close days.</p>
+  </section>
+    <aside class="product-seo-account" data-account-invite data-i18n-skip aria-label="Free FYNX account"><p><strong>Plan around the closed days.</strong> A free FYNX account saves your watchlists, research notes and saved results, and shows them on every device you sign in to.</p><a href="/auth/signup?returnTo=%2Ftools%2Fmarket-holidays">Create a free account</a></aside>
     <p id="coverageStatus" role="status" style="padding:12px 0;font-size:14px"></p>
     <p style="padding:12px 0;font-size:14px">Coverage varies by exchange and year. LSE coverage starts August 31, 2026. See the source and coverage notes below; missing entries do not indicate an open market.</p>
     <div class="bar">
@@ -720,7 +735,7 @@
           </div>
         </div>
         <div class="rightNote">
-          Coverage reviewed September 28, 2026: TSX and TSXV 2025–2026; NYSE 2025–2029 (partial); Nasdaq 2025–2026; HKEX securities 2026–2027; TSE cash equities 2026–2027. LSE from August 31, 2026 through 2028, plus January 1, 2029 only. Unlisted dates or years do not mean a market is open. Weekends, emergency notices and product-specific sessions must also be checked.
+          Coverage reviewed September 28, 2026: TSX and TSXV 2025–2026; NYSE 2025–2029 (partial); Nasdaq 2025–2027 (2027 added December 24, 2026); HKEX securities 2026–2027; TSE cash equities 2026–2027. LSE from August 31, 2026 through 2028, plus January 1, 2029 only. Unlisted dates or years do not mean a market is open. Weekends, emergency notices and product-specific sessions must also be checked.
           <p><a href="https://www.nyse.com/trade/hours-calendars" target="_blank" rel="noopener">NYSE</a> · <a href="https://www.nasdaq.com/market-activity/stock-market-holiday-schedule" target="_blank" rel="noopener">Nasdaq</a> · <a href="https://www.londonstockexchange.com/trade/trading-access/business-days" target="_blank" rel="noopener">LSE</a> · <a href="https://www.hkex.com.hk/News/HKEX-Calendar?sc_lang=en" target="_blank" rel="noopener">HKEX</a> · <a href="https://www.jpx.co.jp/english/corporate/about-jpx/calendar/" target="_blank" rel="noopener">JPX</a></p>
         </div>
       </div>
@@ -740,7 +755,7 @@
 <!-- product-seo:end -->
 </main>
 
-  <script src="/assets/js/exchange-holidays.js?v=20260928-audit"></script>
+  <script src="/assets/js/exchange-holidays.js?v=20261224-nasdaq-2027-1"></script>
   <script src="/assets/js/holiday-calendar-export.js?v=20261212-holiday-csv-1"></script>
   <script>
     /* ----------------------------- Theme sync ----------------------------- */
@@ -911,7 +926,7 @@
       }));
       if([2025,2028].includes(year)) list.push(mkHoliday({name:'Pre-Independence Day (Early Close)',date:new Date(year,6,3),status:'early',impact:'medium',regions:['Americas'],exchanges:['NYSE',...(year===2025?['NASDAQ']:[])],markets:['Stocks','Options'],notes:'Cash equities close at 13:00 America/New_York; eligible options may close at 13:15.'}));
       if(year===2025)list.push(mkHoliday({name:'National Day of Mourning — Jimmy Carter',date:new Date(2025,0,9),status:'closed',impact:'high',regions:['Americas'],exchanges:['NYSE','NASDAQ'],markets:['Stocks','Options'],notes:'One-off US market closure on January 9, 2025.'}));
-      if(year>=2027)list.forEach(h=>{h.exchanges=h.exchanges.filter(e=>e!=='NASDAQ');});
+      if(year>=2028)list.forEach(h=>{h.exchanges=h.exchanges.filter(e=>e!=='NASDAQ');});
       return list;
     }
 
@@ -1170,6 +1185,32 @@
       nextMeta.textContent = `${n.exchanges.join(", ")} · ${n.markets.join(", ")}`;
       nextDate.textContent = formatExchangeDate(n.date, { month:"short", day:"numeric" });
       nextBadge.textContent = statusLabel(n.status);
+    }
+
+    /* ------------------------------ US market today ------------------------------ */
+    // Scheduled hours only, on the exchange's own date. The static sentence stays if the date is outside the calendar.
+    function describeUSMarketDay(now) {
+      const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone:"America/New_York", year:"numeric", month:"numeric", day:"numeric" })
+        .formatToParts(now).map(x => [x.type, Number(x.value)]));
+      const day = new Date(p.year, p.month - 1, p.day);
+      const events = [...buildUSHolidays(p.year), ...buildUSHolidays(p.year + 1)].sort((a,b) => a.date - b.date);
+      if (!buildUSHolidays(p.year).length) return "";
+      const label = d => formatExchangeDate(d, { weekday:"long", month:"long", day:"numeric" });
+      const title = h => h.name.replace(" (Early Close)", "");
+      const who = p.year >= 2028 ? "the NYSE" : "the NYSE and Nasdaq";
+      const verb = p.year >= 2028 ? "is" : "are";
+      const event = events.find(h => h.date.getTime() === day.getTime());
+      let text = `Today, ${label(day)}, ${who} ${verb} scheduled for regular hours, 9:30 a.m. to 4:00 p.m. ET.`;
+      if (event?.status === "closed") text = `Today, ${label(day)}, ${who} ${verb} closed for ${title(event)}.`;
+      else if (event) text = `Today, ${label(day)}, ${who} ${verb} scheduled to close early, at 1:00 p.m. ET.`;
+      else if ([0,6].includes(day.getDay())) text = `Today, ${label(day)}, ${who} ${verb} closed for the weekend.`;
+      const next = events.find(h => h.date > day);
+      if (next) text += ` Next ${next.status === "closed" ? "full closure" : "early close"}: ${label(next.date)} (${title(next)}).`;
+      return text;
+    }
+    function renderUSMarketToday() {
+      const text = describeUSMarketDay(new Date()), target = document.getElementById("usMarketToday");
+      if (text && target && target.textContent !== text) target.textContent = text;
     }
 
     /* ------------------------------ Render: list ------------------------------ */
@@ -1433,7 +1474,7 @@
         .replaceAll("<","&lt;")
         .replaceAll(">","&gt;")
         .replaceAll('"',"&quot;")
-        .replaceAll("'","&#222;");
+        .replaceAll("'","&#39;");
     }
 
     /* ------------------------------ Init ------------------------------ */
@@ -1461,7 +1502,8 @@
       setView("list");
       render();
 
-      setInterval(renderNext, 15000);
+      renderUSMarketToday();
+      setInterval(() => { renderNext(); renderUSMarketToday(); }, 15000);
     }
     init();
   </script>
