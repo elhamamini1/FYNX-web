@@ -35,7 +35,7 @@ function fixture(t, moves) {
   const routes = new Map(), PG = {add:(id,name,fn) => routes.set(id,fn),setHead(){},pageTabs:() => el('div')};
   const window = {};
   class ResizeObserver { constructor(callback) { this.callback=callback; } observe() { this.callback(); } }
-  vm.runInNewContext(source,{window,innerWidth:1365,ResizeObserver,setInterval(){}});
+  vm.runInNewContext(source,{window,innerWidth:1365,ResizeObserver,setInterval(){},setTimeout:fn=>fn()});
   window.FynxTerminalPlugins[0](T,PG);
   return {host,T,values,full:arg => {host.replaceChildren(); return routes.get('heatmaps')(host,arg);}};
 }

@@ -257,7 +257,8 @@
       {x: rev.map(r => r.end), y: rev.map(r => r.value / 1e9), name: 'Quarterly revenue ($B)', type: 'bar', yaxis: 'y2', marker: {color: rev.map(r => r.derived ? '#4b5b54' : '#3a6b58')}, hovertemplate: 'Quarter to %{x}<br>$%{y:.2f}B<extra></extra>'}],
     layout: {paper_bgcolor: '#0b0f0e', plot_bgcolor: '#0b0f0e', font: {color: '#c9d2cd', family: 'IBM Plex Mono, monospace', size: 11}, margin: {l: 56, r: 16, t: 40, b: 36}, hovermode: 'x unified', legend: {orientation: 'h', y: 1.08},
       title: {text: `${sym} vs S&P 500 (rebased to 100, dividends reinvested) · quarterly revenue`, font: {size: 13}},
-      xaxis: {gridcolor: '#1b2421', rangeslider: {visible: true, thickness: 0.06}, type: 'date'}, yaxis: {domain: [0.38, 1], gridcolor: '#1b2421', title: 'Growth of 100'}, yaxis2: {domain: [0, 0.28], gridcolor: '#1b2421', title: 'Revenue $B'}}};
+      // 'allow': without it the library measures every label again and again, which froze the page for most of a second.
+      xaxis: {ticklabeloverflow: 'allow', gridcolor: '#1b2421', rangeslider: {visible: true, thickness: 0.06}, type: 'date'}, yaxis: {ticklabeloverflow: 'allow', domain: [0.38, 1], gridcolor: '#1b2421', title: 'Growth of 100'}, yaxis2: {ticklabeloverflow: 'allow', domain: [0, 0.28], gridcolor: '#1b2421', title: 'Revenue $B'}}};
   }
   async function renderPrc(host, arg) {
     const S = state('prc', {sym: 'NVDA', range: '5y'}); if (typeof arg === 'string' && SYM_RE.test(arg.toUpperCase())) { S.sym = arg.toUpperCase(); save('prc', S); }

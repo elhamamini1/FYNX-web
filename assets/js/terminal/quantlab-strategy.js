@@ -283,18 +283,20 @@
     for (let i = from + 1; i <= to; i++) if (finite(eq[i]) && finite(eq[i - 1]) && eq[i - 1] > 0 && finite(bh[i]) && finite(bh[i - 1]) && bh[i - 1] > 0) { rs.push(eq[i] / eq[i - 1] - 1); rb.push(bh[i] / bh[i - 1] - 1); P.push(pos[i - 1] || 0); }
     const n = rs.length; if (n < 60) return null;
     let s = (seed >>> 0) || 1; const rand = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-    const sr = r => { const m = mean(r), v = sd(r); return v > 0 ? m / v * Math.sqrt(ann) : 0; };
+    // Plain loops over reused buffers: this runs 4,500 times per backtest. Same arithmetic, in the same order, as mean() and sd().
+    const avg = r => { let t = 0; for (let i = 0; i < n; i++) t += r[i]; return t / n; };
+    const sr = r => { const m = avg(r); let q = 0; for (let i = 0; i < n; i++) q += (r[i] - m) ** 2; const v = Math.sqrt(q / Math.max(1, n - 1)); return v > 0 ? m / v * Math.sqrt(ann) : 0; };
     const d = rs.map((v, i) => v - rb[i]), md = mean(d), gap = sr(rs) - sr(rb);
     let beatMean = 0, gapLE0 = 0; const gaps = new Float64Array(sims);
+    const a = new Float64Array(n), b = new Float64Array(n), e = new Float64Array(n), rot = new Float64Array(n);
     for (let k = 0; k < sims; k++) {
-      const a = [], b = [], e = [];
-      while (a.length < n) { const st = Math.floor(rand() * n); for (let j = 0; j < block && a.length < n; j++) { const q = (st + j) % n; a.push(rs[q]); b.push(rb[q]); e.push(d[q] - md); } }
-      if (mean(e) >= md) beatMean++;
+      for (let at = 0; at < n;) { const st = Math.floor(rand() * n); for (let j = 0; j < block && at < n; j++, at++) { const q = (st + j) % n; a[at] = rs[q]; b[at] = rb[q]; e[at] = d[q] - md; } }
+      if (avg(e) >= md) beatMean++;
       gaps[k] = sr(a) - sr(b); if (gaps[k] <= 0) gapLE0++;
     }
     gaps.sort();
     // random timing: same position path shifted to a random start (gross of costs, compared like for like)
-    const gross = sh => { const r = new Array(n); for (let i = 0; i < n; i++) r[i] = P[(i + sh) % n] * rb[i]; return sr(r); };
+    const gross = sh => { for (let i = 0; i < n; i++) rot[i] = P[(i + sh) % n] * rb[i]; return sr(rot); };
     const own = gross(0), shifts = []; for (let k = 0; k < 500; k++) shifts.push(gross(1 + Math.floor(rand() * (n - 1))));
     const exposure = P.filter(v => v).length / n;
     return {n, years: n / ann, excess: md * ann, pExcess: (beatMean + 1) / (sims + 1), gap, gapLo: gaps[Math.floor(0.05 * sims)], gapHi: gaps[Math.floor(0.95 * sims)], pGap: (gapLE0 + 1) / (sims + 1), randPct: shifts.filter(v => v < own).length / shifts.length, ownGross: own, exposure};
@@ -334,7 +336,7 @@
     if (!B.o) throw new Error('This data source has no open/high/low prices yet. Try again after the update deploys.');
     const ann = annFor(B, settings.sym);
     const options = {feeBps: settings.feeBps, slipBps: settings.slipBps, spreadBps: settings.spreadBps, sizing: settings.sizing, volTarget: 0.15, maxLev: 1.5, ann, allowShort: settings.allowShort};
-    const res = backtest(B, R, options);
+    const res = backtest(B, R, options); await new Promise(done => setTimeout(done, 0)); // answer clicks before the 2,000 resamples
     const N = B.c.length, s0 = res.start, cut = Math.floor(s0 + (N - 1 - s0) * settings.split);
     const bh = Float64Array.from(B.c, (v, i) => i < s0 ? NaN : v / B.c[s0]);
     const closed = res.trades.filter(t => !t.open), wins = closed.filter(t => t.ret > 0), losses = closed.filter(t => t.ret <= 0);
@@ -920,13 +922,13 @@
     const {S, mu, delta} = covEstimate(win(T_), OV.cov);
     const requestedCap = OV.cap, fr = frontier(S, mu, requestedCap);
     const now = Object.fromEntries(METHODS.map(([k]) => [k, weightsFor(k, S, mu, requestedCap, fr)]));
-    const hr = hrp(S);
+    const hr = hrp(S); await new Promise(res => setTimeout(res, 0));
     // walk-forward: re-optimise every 21 days on the trailing window, pay costs on turnover, measure what happened next
     const curves = Object.fromEntries(METHODS.map(([k]) => [k, []])), turn = Object.fromEntries(METHODS.map(([k]) => [k, []])), w0 = Object.fromEntries(METHODS.map(([k]) => [k, null]));
     const eqv = Object.fromEntries(METHODS.map(([k]) => [k, 1]));
     const rebalanceDates = [];
     for (let t = LOOK; t < T_; t++) {
-      if ((t - LOOK) % 105 === 0) await new Promise(res => setTimeout(res, 0));
+      if ((t - LOOK) % 63 === 0) await new Promise(res => setTimeout(res, 0));
       if ((t - LOOK) % 21 === 0) { rebalanceDates.push(A.dates[t]); const e = covEstimate(win(t), OV.cov), f = frontier(e.S, e.mu, OV.cap); for (const [k] of METHODS) { const w = weightsFor(k, e.S, e.mu, OV.cap, f), prev = w0[k]; const to = prev ? w.reduce((a, v, i) => a + Math.abs(v - prev[i]), 0) : 1; turn[k].push(to); eqv[k] *= 1 - to * OV.costBps / 1e4; w0[k] = w; } }
       for (const [k] of METHODS) { const w = w0[k]; let r = 0; for (let i = 0; i < n; i++) r += w[i] * R[i][t]; eqv[k] *= 1 + r; curves[k].push(eqv[k]); const g = w.map((v, i) => v * (1 + R[i][t])), s = g.reduce((a, b) => a + b, 0); w0[k] = g.map(v => v / s); }
     }

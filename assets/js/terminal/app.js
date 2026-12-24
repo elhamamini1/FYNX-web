@@ -191,8 +191,19 @@
     const host = $(hostId); if (!host) return; host.replaceChildren();
     for (const [value, label] of items) { const b = btn(label, value === current ? 'on' : '', () => onPick(value)); b.setAttribute('aria-pressed', String(value === current)); host.append(b); }
     // Narrow screens scroll the tab row sideways; keep the selected tab fully visible (row only, never the page).
-    const on = host.querySelector('.on');
-    if (on && host.scrollWidth > host.clientWidth) { const h = host.getBoundingClientRect(), o = on.getBoundingClientRect(); if (o.right > h.right) host.scrollLeft += o.right - h.right; else if (o.left < h.left) host.scrollLeft -= h.left - o.left; }
+    // Measured once after the whole desk is written: measuring here made every tab row re-lay out the page.
+    if (!tabRows.size) queueMicrotask(revealTabs);
+    tabRows.add(host);
+  }
+  const tabRows = new Set();
+  function revealTabs() {
+    const rows = [...tabRows]; tabRows.clear();
+    const moves = rows.map(host => {
+      const on = host.querySelector('.on'); if (!on || host.scrollWidth <= host.clientWidth) return null;
+      const h = host.getBoundingClientRect(), o = on.getBoundingClientRect();
+      return o.right > h.right ? [host, o.right - h.right] : o.left < h.left ? [host, o.left - h.left] : null;
+    });
+    for (const m of moves) if (m) m[0].scrollLeft += m[1];
   }
   function rowButton(cls, onClick, label) { const r = el('button', 'fx-row ' + (cls || '')); r.type = 'button'; if (label) r.setAttribute('aria-label', label); r.addEventListener('click', onClick); return r; }
   const empty = (host, text) => host.append(el('p', 'fx-empty', text));

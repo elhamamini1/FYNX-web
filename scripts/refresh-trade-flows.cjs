@@ -39,7 +39,7 @@ function check(d) {
 }
 function main(out) {
   if (!out) throw new Error('Usage: refresh-trade-flows.cjs <output-dir>');
-  fs.mkdirSync(out, {recursive: true}); const big = {encoding: 'utf8', maxBuffer: 256e6}, curl = (...a) => execFileSync('curl', ['-fsSL', '--retry', '4', '--retry-delay', '10', ...a], big);
+  fs.mkdirSync(out, {recursive: true}); const big = {encoding: 'utf8', maxBuffer: 256e6}, curl = (...a) => { try { return execFileSync('curl', ['-fsSL', '--retry', '4', '--retry-delay', '10', ...a], big); } catch (e) { throw Object.assign(new Error('CEPII did not answer this request: ' + String(e.stderr || e.message).trim().split('\n').at(-1)), {sourceDown: true}); } };
   const release = latestRelease(curl('--max-time', '60', PAGE)); if (!release) throw new Error('No BACI release found on ' + PAGE);
   const zip = path.join(out, 'baci.zip'); curl('--max-time', '2400', '-o', zip, `${DATA}BACI_${HS}_V${release}.zip`);
   const files = execFileSync('unzip', ['-Z1', zip], big).split('\n').filter(Boolean), names = countries(execFileSync('unzip', ['-p', zip, files.find(f => /country_codes/.test(f))], big)), sums = {}, years = [];
@@ -53,4 +53,7 @@ function main(out) {
   fs.writeFileSync(path.join(out, 'trade.json'), JSON.stringify(d)); console.log(`[trade] release ${release}: ${Object.keys(d.countries).length} countries, ${d.flows.length} pairs, world exports ${world.map(w => w.toFixed(1)).join(', ')} trillion`);
 }
 module.exports = {latestRelease, countries, build, check};
-if (require.main === module) { try { main(process.argv[2]); } catch (e) { console.error(e.message); process.exit(1); } }
+if (require.main === module) { try { main(process.argv[2]); } catch (e) {
+  // The source refusing or being offline is not a fault in this job: 75 tells the workflow to keep the last published file.
+  console.error(e.message); process.exit(e.sourceDown ? 75 : 1);
+} }

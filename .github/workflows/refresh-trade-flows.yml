@@ -1,9 +1,9 @@
 name: Refresh trade flows
 # Publishes trade.json (yearly trade between countries, CEPII BACI) to its own `trade-data` branch. CEPII releases once a year,
-# in January, so this runs in February and March. The branch holds a single commit. It never writes to main.
+# in January, so this runs a few times in February and March (CEPII sometimes turns a request away; the next date tries again). The branch holds a single commit. It never writes to main.
 on:
   schedule:
-    - cron: '23 9 5 2,3 *'
+    - cron: '23 9 5,12,19 2,3 *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -25,7 +25,12 @@ jobs:
         with:
           node-version: '22'
       - name: Add up yearly trade by country pair
-        run: node scripts/refresh-trade-flows.cjs "$RUNNER_TEMP/out"
+        shell: bash
+        run: |
+          code=0; node scripts/refresh-trade-flows.cjs "$RUNNER_TEMP/out" || code=$?
+          # 75: CEPII could not be read. That is fine while an earlier file is published; anything else is a real fault.
+          if [ "$code" = 75 ] && git ls-remote --exit-code --heads origin trade-data >/dev/null; then echo '::warning::CEPII could not be read; keeping the published trade figures'; exit 0; fi
+          exit "$code"
       - name: Publish snapshot
         shell: bash
         run: |

@@ -15,14 +15,17 @@
   const save = (k, v) => { opt[k] = v; store.set('live-' + k, v === true ? '1' : v === false ? '0' : String(v)); };
 
   /* --- words and numbers ------------------------------------------------------------------------------------ */
-  const px = (v, d) => finite(v) ? v.toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d}) : '—';
+  // Formatters are kept: building one per price, hundreds of times a second, was the busiest part of the desk.
+  const styles = {}, styleFor = d => styles[d] ||= new Intl.NumberFormat('en-US', {minimumFractionDigits: d, maximumFractionDigits: d}), hms = new Intl.DateTimeFormat([], {hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'});
+  const px = (v, d) => finite(v) ? styleFor(d).format(v) : '—';
   const show = (id, v) => px(v, Q[id]?.digits ?? 2);
   const short = v => !finite(v) ? '—' : v >= 1e9 ? (v / 1e9).toFixed(2) + 'B' : v >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : v >= 1e4 ? (v / 1e3).toFixed(1) + 'K' : v >= 1e3 ? (v / 1e3).toFixed(2) + 'K' : v >= 100 ? v.toFixed(0) : v.toFixed(v >= 1 ? 1 : 3);
   const cash = v => !finite(v) ? '—' : '$' + (v >= 1e9 ? (v / 1e9).toFixed(2) + 'B' : v >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : v >= 1e3 ? (v / 1e3).toFixed(1) + 'K' : v.toFixed(0));
   const diff = (v, d) => finite(v) ? (v > 0 ? '+' : v < 0 ? '−' : '') + px(Math.abs(v), d) : '—';
-  const clock = t => new Date(t).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'});
+  const clock = t => hms.format(t);
   const nameOf = id => feed.market(id)?.name || id;
-  const put = (n, text) => { if (n && n.textContent !== text) n.textContent = text; };
+  // The text itself is changed, not the element's children: replacing children makes the browser re-check the whole page's styles.
+  const put = (n, text) => { if (!n) return; const t = n.firstChild; if (t && t === n.lastChild && t.nodeType === 3) { if (t.data !== text) t.data = text; } else if (n.textContent !== text) n.textContent = text; };
   const cls = (n, c) => { if (n.className !== c) n.className = c; };
   // Text that changes in place, and flashes the way the rest of the Terminal does (Settings: Market Data Display).
   const tick = (n, key, value, text, d) => { put(n, text); if (!finite(value)) return; if (TK) TK.update(n, 'lv:' + key, value, {digits: d}); };

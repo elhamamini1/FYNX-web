@@ -86,6 +86,10 @@
   }
   function stage(host, h) { const box = el('div', 'hm-stage'); box.style.height = h + 'px'; host.append(box); return box; }
   const sizeOf = box => ({w: Math.max(120, box.clientWidth || box.parentElement?.clientWidth || 300), h: Math.max(110, box.clientHeight || 200)});
+  // A desk shows up to four maps at once: draw one per task, so scrolling and clicks are answered in between.
+  const mapQueue = []; let mapBusy = false;
+  function nextMap() { const job = mapQueue.shift(); if (!job) { mapBusy = false; return; } setTimeout(nextMap, 0); job(); }
+  function queueMap(job) { if (mapBusy) { if (!mapQueue.includes(job)) mapQueue.push(job); return; } mapBusy = true; setTimeout(nextMap, 0); job(); }
   // Redraw when the panel resizes (only while it is on screen).
   function onResize(box, draw) {
     let last = '';
@@ -102,23 +106,30 @@
       const matches = [...box.querySelectorAll('.hm-tile[tabindex]')].filter(tile => tile.getAttribute('aria-label') === label);
       if (matches.length === 1) matches[0].focus({preventScroll:true});
     }
-    const ro = new ResizeObserver(redraw);
+    const ro = new ResizeObserver(() => queueMap(redraw));
     // Size and paint the first frame before WebKit observes the new iPhone grid.
     if (box.closest?.('html.fi-ready')) redraw();
     ro.observe(box);
   }
   // Labels never spill out of their tile: after the SVG is on screen, each text marked data-fit shrinks to its
   // width (down to 7 px) and is then shortened with an ellipsis; a label that still cannot fit is hidden.
+  // Every pass reads all lengths first and writes afterwards, so the browser lays the map out a few times in total
+  // instead of once per label (that froze the All desks view for more than a second).
   function fitText(sv) {
-    for (const t of sv.querySelectorAll('text[data-fit]')) {
-      const max = Number(t.dataset.fit); if (!(max > 0)) continue;
-      let len = t.getComputedTextLength(); if (len <= max) continue;
-      const fs = Number(t.getAttribute('font-size')) || 10, nfs = Math.max(7, fs * max / len);
-      t.setAttribute('font-size', nfs.toFixed(1)); len = t.getComputedTextLength(); if (len <= max) continue;
-      const full = t.textContent; let lo = 0, hi = full.length;
-      while (lo < hi) { const mid = (lo + hi + 1) >> 1; t.textContent = full.slice(0, mid) + '…'; if (t.getComputedTextLength() <= max) lo = mid; else hi = mid - 1; }
+    let open = [...sv.querySelectorAll('text[data-fit]')].map(t => ({t, max: Number(t.dataset.fit)})).filter(x => x.max > 0);
+    const measure = () => { for (const x of open) x.len = x.t.getComputedTextLength(); open = open.filter(x => x.len > x.max); };
+    measure();
+    for (const {t, max, len} of open) t.setAttribute('font-size', Math.max(7, (Number(t.getAttribute('font-size')) || 10) * max / len).toFixed(1));
+    if (open.length) measure();
+    for (const x of open) { x.full = x.t.textContent; x.lo = 0; x.hi = x.full.length; }
+    for (let live = open; (live = live.filter(x => x.lo < x.hi)).length;) {
+      for (const x of live) { x.mid = (x.lo + x.hi + 1) >> 1; x.t.textContent = x.full.slice(0, x.mid) + '…'; }
+      for (const x of live) x.fits = x.t.getComputedTextLength() <= x.max;
+      for (const x of live) if (x.fits) x.lo = x.mid; else x.hi = x.mid - 1;
+    }
+    for (const {t, full, lo} of open) {
       if (lo < 2) t.style.display = 'none'; else t.textContent = full.slice(0, lo) + '…';
-      if (!t.querySelector('title')) { const tt = svg('title'); tt.textContent = full; t.append(tt); }
+      const tt = svg('title'); tt.textContent = full; t.append(tt);
     }
   }
   function tileSVG(w, h) { const sv = svg('svg', {viewBox: `0 0 ${w} ${h}`, width: '100%', height: '100%', class: 'hm-svg', role: 'img'}); return sv; }

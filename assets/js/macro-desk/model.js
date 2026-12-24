@@ -37,8 +37,15 @@
   const WEIGHTS = Object.freeze({trend: 0.35, yields: 0.3, carry: 0.2, positioning: 0.15});
 
   /* --- Dates and schedules ------------------------------------------------ */
+  // Building a date formatter is slow and the desks ask for the same few zones hundreds of times: keep one per zone.
+  const zoneFormats = new Map();
+  function zoneFormat(timeZone) {
+    let format = zoneFormats.get(timeZone);
+    if (!format) zoneFormats.set(timeZone, format = new Intl.DateTimeFormat('en-US', {timeZone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit'}));
+    return format;
+  }
   function zoneOffsetMs(ms, timeZone) {
-    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit'}).formatToParts(new Date(ms)).map(p => [p.type, p.value]));
+    const parts = Object.fromEntries(zoneFormat(timeZone).formatToParts(new Date(ms)).map(p => [p.type, p.value]));
     return Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour, +parts.minute, +parts.second) - ms;
   }
   /* Local wall-clock time in an IANA zone -> UTC epoch ms (DST-safe). */

@@ -61,8 +61,9 @@
   // Candidate split thresholds: q quantiles of each feature.
   function thresholds(X, idx, q) { const p = X[0].length, out = []; for (let f = 0; f < p; f++) { const v = idx.map(i => X[i][f]).sort((a, b) => a - b), t = new Set(); for (let k = 1; k < q; k++) t.add(v[Math.floor(k * v.length / q)]); out.push([...t]); } return out; }
   // Regression/classification tree on y (squared error = Gini for 0/1 labels). Nodes: [feature, threshold, left, right] or [value].
-  function growTree(X, y, idx, {depth, minLeaf, mtry, thr, rand}) {
-    const nodes = [];
+  // `bins` (from binned) turns each split search into one pass per feature instead of one pass per threshold.
+  function growTree(X, y, idx, {depth, minLeaf, mtry, thr, rand, bins = binned(X, thr)}) {
+    const nodes = [], wide = Math.max(1, ...thr.map(t => t.length + 1)), cnt = new Int32Array(wide), sums = new Float64Array(wide);
     const build = (ids, d) => {
       let sum = 0; for (const i of ids) sum += y[i];
       const me = nodes.length; nodes.push([sum / ids.length]);
@@ -70,11 +71,17 @@
       const p = X[0].length, feats = [];
       if (mtry >= p) for (let f = 0; f < p; f++) feats.push(f); else { const pool = Array.from({length: p}, (_, f) => f); for (let k = 0; k < mtry; k++) { const j = k + Math.floor(rand() * (p - k)); [pool[k], pool[j]] = [pool[j], pool[k]]; feats.push(pool[k]); } }
       let best = null, bestGain = 1e-12; const n = ids.length, base = sum * sum / n;
-      for (const f of feats) for (const t of thr[f]) {
-        let nl = 0, sl = 0; for (const i of ids) if (X[i][f] <= t) { nl++; sl += y[i]; }
-        const nr = n - nl; if (nl < minLeaf || nr < minLeaf) continue;
-        const gain = sl * sl / nl + (sum - sl) * (sum - sl) / nr - base;
-        if (gain > bestGain) { bestGain = gain; best = [f, t]; }
+      for (const f of feats) {
+        const t = thr[f], b = bins[f]; cnt.fill(0); sums.fill(0);
+        for (let k = 0; k < n; k++) { const i = ids[k], q = b[i]; cnt[q]++; sums[q] += y[i]; }
+        let nl = 0, sl = 0;
+        for (let q = 0; q < t.length; q++) {
+          nl += cnt[q]; sl += sums[q];
+          const nr = n - nl; if (nl < minLeaf || nr < minLeaf) continue;
+          const gain = sl * sl / nl + (sum - sl) * (sum - sl) / nr - base;
+          // Two features can cut the data identically: rounding must not decide, the first one keeps the split.
+          if (gain > bestGain * (1 + 1e-9)) { bestGain = gain; best = [f, t[q]]; }
+        }
       }
       if (!best) return me;
       const L = [], R = []; for (const i of ids) (X[i][best[0]] <= best[1] ? L : R).push(i);
@@ -84,12 +91,16 @@
     build(idx, 0);
     return nodes;
   }
+  // For each feature, the number of the threshold interval every row falls in (thresholds are sorted; a value equal to one belongs left of it).
+  function binned(X, thr) {
+    return thr.map((t, f) => { const out = new Uint16Array(X.length); for (let i = 0; i < X.length; i++) { const v = X[i][f]; let lo = 0, hi = t.length; while (lo < hi) { const m = (lo + hi) >> 1; if (v <= t[m]) hi = m; else lo = m + 1; } out[i] = lo; } return out; });
+  }
   const treePredict = (nodes, r) => { let k = 0; for (;;) { const nd = nodes[k]; if (nd.length === 1) return nd[0]; k = r[nd[0]] <= nd[1] ? nd[2] : nd[3]; } };
   function forestFit(X, y, {trees = 40, depth = 4, minLeaf = 25, mtry, q = 12, seed = 1} = {}) {
-    const n = X.length, p = X[0].length, rand = rng(seed), all = Array.from({length: n}, (_, i) => i), thr = thresholds(X, all, q), T = [], imp = new Float64Array(p);
+    const n = X.length, p = X[0].length, rand = rng(seed), all = Array.from({length: n}, (_, i) => i), thr = thresholds(X, all, q), bins = binned(X, thr), T = [], imp = new Float64Array(p);
     for (let k = 0; k < trees; k++) {
       const boot = Array.from({length: n}, () => Math.floor(rand() * n));
-      const t = growTree(X, y, boot, {depth, minLeaf, mtry: mtry || Math.max(1, Math.round(Math.sqrt(p))), thr, rand}); T.push(t);
+      const t = growTree(X, y, boot, {depth, minLeaf, mtry: mtry || Math.max(1, Math.round(Math.sqrt(p))), thr, rand, bins}); T.push(t);
       for (const nd of t) if (nd.length === 4) imp[nd[0]]++;
     }
     return {trees: T, importance: Array.from(imp, v => v / Math.max(1, imp.reduce((a, b) => a + b, 0))), predict: r => { let s = 0; for (const t of T) s += treePredict(t, r); return s / T.length; }};
@@ -118,37 +129,49 @@
     return {predict: r => { let z = b2; for (let a = 0; a < h; a++) { let s = b1[a]; for (let j = 0; j < p; j++) s += W1[a * p + j] * r[j]; z += W2[a] * Math.tanh(s); } return 1 / (1 + Math.exp(-z)); }};
   }
   // Regression net: one or two tanh hidden layers, linear output, mean squared error, Adam with a decaying step.
-  function mlpRegFit(X, y, {hidden = [16, 16], epochs = 300, lr = 0.01, l2 = 1e-5, batch = 32, seed = 1} = {}) {
+  // Written as steps (one per epoch) so a page can pause between them; mlpRegFit runs them all at once.
+  // Buffers are reused: this used to allocate several arrays for every training row.
+  function* mlpRegSteps(X, y, {hidden = [16, 16], epochs = 300, lr = 0.01, l2 = 1e-5, batch = 32, seed = 1} = {}) {
     const n = X.length, sizes = [X[0].length, ...hidden, 1], rand = rng(seed), L = sizes.length - 1;
     const W = [], B = [];
     for (let l = 0; l < L; l++) { W.push(Float64Array.from({length: sizes[l + 1] * sizes[l]}, () => gauss(rand) * Math.sqrt(1 / sizes[l]))); B.push(new Float64Array(sizes[l + 1])); }
-    const P = [...W, ...B], M1 = P.map(a => new Float64Array(a.length)), M2 = P.map(a => new Float64Array(a.length)), order = Array.from({length: n}, (_, i) => i); let step = 0;
-    const forward = r => { const acts = [Float64Array.from(r)]; for (let l = 0; l < L; l++) { const a = acts[l], o = new Float64Array(sizes[l + 1]); for (let j = 0; j < sizes[l + 1]; j++) { let z = B[l][j]; for (let i = 0; i < sizes[l]; i++) z += W[l][j * sizes[l] + i] * a[i]; o[j] = l < L - 1 ? Math.tanh(z) : z; } acts.push(o); } return acts; };
+    const P = [...W, ...B], zeros = () => P.map(a => new Float64Array(a.length)), M1 = zeros(), M2 = zeros(), G = zeros(), order = Array.from({length: n}, (_, i) => i); let step = 0;
+    const acts = sizes.map(k => new Float64Array(k)), deltas = sizes.map(k => new Float64Array(k));
+    const forward = r => {
+      acts[0].set(r);
+      for (let l = 0; l < L; l++) { const a = acts[l], o = acts[l + 1], w = W[l], b = B[l], m = sizes[l], last = l === L - 1; for (let j = 0, at = 0; j < o.length; j++) { let z = b[j]; for (let i = 0; i < m; i++, at++) z += w[at] * a[i]; o[j] = last ? z : Math.tanh(z); } }
+      return acts[L][0];
+    };
     for (let ep = 0; ep < epochs; ep++) {
       for (let i = n - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
       const rate = lr * (0.1 + 0.9 * (1 - ep / epochs));
       for (let s0 = 0; s0 < n; s0 += batch) {
-        const G = P.map(a => new Float64Array(a.length)), bs = Math.min(batch, n - s0);
+        const bs = Math.min(batch, n - s0); for (const g of G) g.fill(0);
         for (let k = s0; k < s0 + bs; k++) {
-          const acts = forward(X[order[k]]); let delta = Float64Array.of(acts[L][0] - y[order[k]]);
+          deltas[L][0] = forward(X[order[k]]) - y[order[k]];
           for (let l = L - 1; l >= 0; l--) {
-            const a = acts[l], gW = G[l], gB = G[L + l], prev = new Float64Array(sizes[l]);
-            for (let j = 0; j < sizes[l + 1]; j++) { gB[j] += delta[j]; for (let i = 0; i < sizes[l]; i++) { gW[j * sizes[l] + i] += delta[j] * a[i]; prev[i] += W[l][j * sizes[l] + i] * delta[j]; } }
-            if (l > 0) { for (let i = 0; i < sizes[l]; i++) prev[i] *= 1 - a[i] * a[i]; delta = prev; }
+            const a = acts[l], w = W[l], gW = G[l], gB = G[L + l], delta = deltas[l + 1], prev = deltas[l], m = sizes[l]; prev.fill(0);
+            for (let j = 0, at = 0; j < delta.length; j++) { const d = delta[j]; gB[j] += d; for (let i = 0; i < m; i++, at++) { gW[at] += d * a[i]; prev[i] += w[at] * d; } }
+            if (l > 0) for (let i = 0; i < m; i++) prev[i] *= 1 - a[i] * a[i];
           }
         }
         step++; const c1 = 1 - 0.9 ** step, c2 = 1 - 0.999 ** step;
-        P.forEach((w, q) => { for (let i = 0; i < w.length; i++) { const g = G[q][i] / bs + (q < L ? l2 * w[i] : 0); M1[q][i] = 0.9 * M1[q][i] + 0.1 * g; M2[q][i] = 0.999 * M2[q][i] + 0.001 * g * g; w[i] -= rate * (M1[q][i] / c1) / (Math.sqrt(M2[q][i] / c2) + 1e-8); } });
+        for (let q = 0; q < P.length; q++) { const w = P[q], gq = G[q], m1 = M1[q], m2 = M2[q]; for (let i = 0; i < w.length; i++) { const g = gq[i] / bs + (q < L ? l2 * w[i] : 0); m1[i] = 0.9 * m1[i] + 0.1 * g; m2[i] = 0.999 * m2[i] + 0.001 * g * g; w[i] -= rate * (m1[i] / c1) / (Math.sqrt(m2[i] / c2) + 1e-8); } }
       }
+      yield;
     }
-    return {predict: r => forward(r)[L][0]};
+    return {predict: forward};
   }
+  const finish = steps => { for (;;) { const r = steps.next(); if (r.done) return r.value; } };
+  // Runs steps in slices of about 30 ms and lets the page answer clicks and scrolling in between.
+  const paced = async steps => { for (;;) { const until = Date.now() + 30; for (;;) { const r = steps.next(); if (r.done) return r.value; if (Date.now() > until) break; } await new Promise(next => setTimeout(next, 0)); } };
+  const mlpRegFit = (X, y, options) => finish(mlpRegSteps(X, y, options));
   // Gradient-boosted regression trees (squared error).
   function gbmFit(X, y, {rounds = 80, depth = 3, lr = 0.08, minLeaf = 30, q = 12, seed = 1} = {}) {
-    const n = X.length, all = Array.from({length: n}, (_, i) => i), thr = thresholds(X, all, q), rand = rng(seed), f0 = mean(y), F = new Float64Array(n).fill(f0), T = [];
+    const n = X.length, all = Array.from({length: n}, (_, i) => i), thr = thresholds(X, all, q), bins = binned(X, thr), rand = rng(seed), f0 = mean(y), F = new Float64Array(n).fill(f0), T = [];
     for (let k = 0; k < rounds; k++) {
       const res = Array.from({length: n}, (_, i) => y[i] - F[i]);
-      const t = growTree(X, res, all, {depth, minLeaf, mtry: X[0].length, thr, rand}); T.push(t);
+      const t = growTree(X, res, all, {depth, minLeaf, mtry: X[0].length, thr, rand, bins}); T.push(t);
       for (let i = 0; i < n; i++) F[i] += lr * treePredict(t, X[i]);
     }
     return {predict: r => { let s = f0; for (const t of T) s += lr * treePredict(t, r); return s; }};
@@ -165,11 +188,11 @@
     let S = Array.from({length: K}, () => Float64Array.from(cov0));
     const R = Array.from({length: n}, () => new Float64Array(K)); let ll = -Infinity;
     const chol = A => { const L = new Float64Array(d * d); for (let i = 0; i < d; i++) for (let j = 0; j <= i; j++) { let s = A[i * d + j]; for (let k = 0; k < j; k++) s -= L[i * d + k] * L[j * d + k]; if (i === j) { if (s <= 0) return null; L[i * d + i] = Math.sqrt(s); } else L[i * d + j] = s / L[j * d + j]; } return L; };
-    const logpdf = (r, m, L) => { const z = new Float64Array(d); let q = 0, ld = 0; for (let i = 0; i < d; i++) { let s = r[i] - m[i]; for (let k = 0; k < i; k++) s -= L[i * d + k] * z[k]; z[i] = s / L[i * d + i]; q += z[i] * z[i]; ld += Math.log(L[i * d + i]); } return -0.5 * q - ld - 0.5 * d * Math.log(2 * Math.PI); };
+    const zz = new Float64Array(d), lp = new Float64Array(K), logpdf = (r, m, L, z = zz) => { let q = 0, ld = 0; for (let i = 0; i < d; i++) { let s = r[i] - m[i]; for (let k = 0; k < i; k++) s -= L[i * d + k] * z[k]; z[i] = s / L[i * d + i]; q += z[i] * z[i]; ld += Math.log(L[i * d + i]); } return -0.5 * q - ld - 0.5 * d * Math.log(2 * Math.PI); };
     for (let it = 0; it < iters; it++) {
       const Ls = S.map(C => chol(C) || chol(C.map((v, i) => v + (i % (d + 1) === 0 ? 1e-6 : 0))));
-      let tot = 0;
-      for (let i = 0; i < n; i++) { const lp = mu.map((m, k) => Math.log(w[k] + 1e-300) + logpdf(X[i], m, Ls[k])), mx = Math.max(...lp); let z = 0; for (let k = 0; k < K; k++) { R[i][k] = Math.exp(lp[k] - mx); z += R[i][k]; } for (let k = 0; k < K; k++) R[i][k] /= z; tot += mx + Math.log(z); }
+      const lw = w.map(v => Math.log(v + 1e-300)); let tot = 0;
+      for (let i = 0; i < n; i++) { let mx = -Infinity; for (let k = 0; k < K; k++) { lp[k] = lw[k] + logpdf(X[i], mu[k], Ls[k]); if (lp[k] > mx) mx = lp[k]; } let z = 0; for (let k = 0; k < K; k++) { R[i][k] = Math.exp(lp[k] - mx); z += R[i][k]; } for (let k = 0; k < K; k++) R[i][k] /= z; tot += mx + Math.log(z); }
       for (let k = 0; k < K; k++) {
         let nk = 0; const m = new Float64Array(d); for (let i = 0; i < n; i++) { nk += R[i][k]; for (let j = 0; j < d; j++) m[j] += R[i][k] * X[i][j]; }
         for (let j = 0; j < d; j++) m[j] /= nk || 1;
@@ -313,6 +336,6 @@
   }
   const sharpe = (r, ann = 252) => { const s = sd(r); return s > 0 ? mean(r) / s * Math.sqrt(ann) : 0; };
 
-  const api = {rng, gauss, mean, sd, ncdf, binomTail, standardizer, solve, logisticFit, forestFit, mlpFit, mlpRegFit, gbmFit, growTree, treePredict, gmmFit, eigSym, pca, engleGranger, adf, egNull, pFromNull, bh, isolationForest, qLearn, runPolicy, sharpe, finite};
+  const api = {rng, gauss, mean, sd, ncdf, binomTail, standardizer, solve, logisticFit, forestFit, mlpFit, mlpRegFit, mlpRegSteps, finish, paced, gbmFit, growTree, treePredict, gmmFit, eigSym, pca, engleGranger, adf, egNull, pFromNull, bh, isolationForest, qLearn, runPolicy, sharpe, finite};
   if (typeof module === 'object' && module.exports) module.exports = api; else root.FynxMLCore = api;
 })(typeof self !== 'undefined' ? self : this);

@@ -108,6 +108,7 @@
     T.setText('t-globe', 'Live world · global intelligence');
     host.append(el('p', 'fx-empty', 'Loading the globe…'));
     await loadWorld(); if (!host.isConnected) return; host.replaceChildren();
+    if (!W.feats) { const again = btn('Try again', 'fx-chip', renderGlobe); return host.append(el('p', 'fx-empty', 'The map could not be loaded. Check your connection.'), again); }
     const stage = el('div', 'fx-gstage'), card = el('div', 'fx-gcard'), scard = el('div', 'fx-gcard fx-scard'); card.hidden = true; scard.hidden = true;
     const tools = el('div', 'fx-gtools');
     tools.append(btn(W.flat ? 'Globe' : 'Flat map', 'fx-gbtn', () => { W.flat = !W.flat; W.scale = 1; renderGlobe(); }), btn('+', 'fx-gbtn', () => { W.scale = Math.min(8, W.scale * 1.4); draw?.(); }, 'Zoom in'), btn('−', 'fx-gbtn', () => { W.scale = Math.max(0.7, W.scale / 1.4); draw?.(); }, 'Zoom out'), btn('Reset', 'fx-gbtn', () => { W.rot = [20, -22]; W.scale = 1; draw?.(); }));
@@ -258,7 +259,9 @@
     W.focusOn = iso => { const f = W.feats.find(x => x.properties.iso2 === iso); if (!f) return; const ll = centroid(f); W.rot = W.flat ? [-ll[0], 0] : [-ll[0], -ll[1]]; W.scale = Math.max(W.scale, 1.6); draw(); select(iso); };
     W.focusPoint = ll => { W.rot = W.flat ? [-ll[0], 0] : [-ll[0], -ll[1]]; W.scale = 5; draw(); };
     W.intel?.mount({sv, stage, legend, gZones, gPipes, gIntel, redraw: () => draw?.()});
-    new ResizeObserver(() => draw?.()).observe(sv);
+    // Only a real size change needs a new projection: hiding the desk behind a page, or the first report, does not.
+    let drawn = `${sv.clientWidth}x${sv.clientHeight}`;
+    new ResizeObserver(() => { const size = `${sv.clientWidth}x${sv.clientHeight}`; if (!sv.clientWidth || size === drawn) return; drawn = size; draw?.(); }).observe(sv);
     draw();
     if (W.sel) select(W.sel);
   }

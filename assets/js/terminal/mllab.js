@@ -222,7 +222,8 @@
     const res = MODELS.map((m, k) => ({name: m[0], color: m[1], ...evalModel(probs[k]), calibration: probabilityCalibration(probs[k], F.y, test), probabilityError: probabilityError(probs[k], F.y, test), trainingRateError: trainingRateProbabilityError(trainingRates, probs[k], F.y, test), direction: directionCallCounts(probs[k], F.y, test)}));
     const bh = test.map(i => F.nxt[i]);
     // tomorrow: refit on everything
-    const z = ML.standardizer(F.X), Xall = F.X.map(z), now = MODELS.map(m => m[2](Xall, F.y).predict(z(F.last)));
+    const z = ML.standardizer(F.X), Xall = F.X.map(z), now = [];
+    for (const m of MODELS) { now.push(m[2](Xall, F.y).predict(z(F.last))); await tick(); }
     const forest = ML.forestFit(Xall, F.y, {trees: 60, depth: 4, minLeaf: 30, seed: 9});
     return {B, F, n, start, test, base, ups, res, bh, bhSharpe: ML.sharpe(bh), now, imp: forest.importance, step};
   }
@@ -303,9 +304,10 @@
     for (let t0 = start; t0 < n; t0 += step) {
       const end = Math.min(n, t0 + step), iTrain = idx[t0 - 1] - H; // only returns known at the time
       const fit = garch(Array.from(r.slice(1, iTrain + 1))); lastFit = fit;
+      await tick();
       const G = garchPath({...fit, mean: fit.mean}, N - 1);
       const har = ols(y.slice(0, t0 - H), [0, 1, 2].map(j => Xh.slice(0, t0 - H).map(row => row[j])), 0);
-      const gb = ML.gbmFit(X.slice(0, t0 - H), y.slice(0, t0 - H), GBP);
+      const gb = ML.gbmFit(X.slice(0, t0 - H), y.slice(0, t0 - H), GBP); await tick();
       // Estimate the correction on a held-out year without overlapping its first target.
       const bG = gbmHeldoutBias(X, y, idx, H, t0 - H, GBP);
       const harF = row => har.beta[0] + har.beta[1] * row[0] + har.beta[2] * row[1] + har.beta[3] * row[2];
@@ -318,8 +320,10 @@
     const M = {naive: metrics(k => P.naive[k]), garch: metrics(k => P.garch[k]), har: metrics(k => P.har[k]), gbm: metrics(k => P.gbm[k])};
     const dm = (a, b) => { const d = M[a].sq.map((v, i) => v - M[b].sq[i]), o = ols(d, [], H); return o ? {t: o.t[0], p: 2 * (1 - ML.ncdf(Math.abs(o.t[0])))} : {t: NaN, p: NaN}; };
     // forecasts for the next H days, fitted on everything
-    const fitAll = garch(Array.from(r.slice(1))), Gall = garchPath(fitAll, N - 1), lastRow = [L(park[N - 1]), L(rv5[N - 1]), L(rv22[N - 1]), L(rv66[N - 1]), L(park5[N - 1]), Math.log(B.c[N - 1] / B.c[N - 6]), Math.log(B.c[N - 1] / B.c[N - 23])];
+    const fitAll = garch(Array.from(r.slice(1))); await tick();
+    const Gall = garchPath(fitAll, N - 1), lastRow = [L(park[N - 1]), L(rv5[N - 1]), L(rv22[N - 1]), L(rv66[N - 1]), L(park5[N - 1]), Math.log(B.c[N - 1] / B.c[N - 6]), Math.log(B.c[N - 1] / B.c[N - 23])];
     const harAll = ols(y, [0, 1, 2].map(j => Xh.map(row => row[j])), 0), gbAll = ML.gbmFit(X, y, GBP), harF = row => harAll.beta[0] + harAll.beta[1] * row[0] + harAll.beta[2] * row[1] + harAll.beta[3] * row[2];
+    await tick();
     const now = {naive: Math.exp(lastRow[2] + biasOf(y, naive.map(v => [v]), row => row[0], n)), garch: Math.exp(garchFc(Gall, N - 1)), har: Math.exp(harAll ? harF(lastRow) + biasOf(y, Xh, harF, n) : lastRow[2]), gbm: Math.exp(gbAll.predict(lastRow) + gbmHeldoutBias(X, y, idx, H, n, GBP))};
     return {B, H, n, start, test, y, naive, P, M, dm: {gbmNaive: dm('gbm', 'naive'), gbmHar: dm('gbm', 'har'), garchNaive: dm('garch', 'naive')}, now, idx, garchFit: lastFit, longRun: Math.sqrt(fitAll.omega / (1 - fitAll.alpha - fitAll.beta)) / 100 * ann};
   }
@@ -436,8 +440,9 @@
     const B = await dailyBars(sym, 1000), c = B.c, r = returns(c), v20 = rollSd(r, 20), rows = [], idx = [];
     for (let i = 21; i < c.length; i++) { const f = [Math.log(c[i] / c[i - 20]), Math.log(v20[i] * Math.sqrt(252) + 1e-4)]; if (f.every(finite)) { rows.push(f); idx.push(i); } }
     const z = ML.standardizer(rows), Z = rows.map(z);
-    const bic = [2, 3, 4].map(k => ML.gmmFit(Z, k, {seed: 5}).bic);
-    const fit = ML.gmmFit(Z, K, {seed: 5});
+    const fits = {};
+    for (const k of [2, 3, 4]) { fits[k] = ML.gmmFit(Z, k, {seed: 5}); await tick(); }
+    const bic = [2, 3, 4].map(k => fits[k].bic), fit = fits[K] || ML.gmmFit(Z, K, {seed: 5});
     // order regimes by average volatility
     const raw = Array.from({length: K}, (_, k) => { let w = 0, a = 0, b = 0; Z.forEach((_, i) => { const p = fit.post[i][k]; w += p; a += p * rows[i][0]; b += p * rows[i][1]; }); return {k, trend: a / w, vol: Math.exp(b / w)}; }).sort((x, y) => x.vol - y.vol);
     const rank = new Map(raw.map((x, j) => [x.k, j])), state = Z.map((_, i) => rank.get(fit.post[i].indexOf(Math.max(...fit.post[i]))));
@@ -449,6 +454,7 @@
     });
     const transitions = regimeTransitions(state, K), trans = transitions.rates;
     const nowP = raw.map(x => fit.post[Z.length - 1][x.k]);
+    await tick();
     const {cut, stats: oos} = regimeHoldout(rows, idx, r, K);
     const enough = oos.every(x => finite(x.nextVol));
     const oosOrdered = enough ? oos.every((x, j) => !j || x.nextVol >= oos[j - 1].nextVol * 0.9) : null;
@@ -658,7 +664,8 @@
     const d = await loadCloses(syms, '5y'), A = alignedReturns(d.series, syms);
     if (!A || A.symbols.length < 4 || A.dates.length < 600) throw new Error('Not enough common price history for these symbols.');
     const S = A.symbols, T = A.prices[0].length, cut = Math.floor(T * 0.6), lp = A.prices.map(p => p.map(Math.log));
-    const nul = ML.egNull(cut, 1000, 21), nulTest = ML.egNull(T - cut, 1000, 22), pairs = [];
+    const nul = ML.egNull(cut, 1000, 21); await tick();
+    const nulTest = ML.egNull(T - cut, 1000, 22), pairs = []; await tick();
     for (let i = 0; i < S.length; i++) for (let j = i + 1; j < S.length; j++) {
       const eg = ML.engleGranger(lp[i].slice(0, cut), lp[j].slice(0, cut)), p = ML.pFromNull(eg.tau, nul);
       pairs.push({a: S[i], b: S[j], i, j, tau: eg.tau, p, beta: eg.b, alpha: eg.a, sdE: eg.sd, half: eg.halfLife});
@@ -975,8 +982,7 @@
     const states = new Int32Array(N), rets = new Float64Array(N);
     for (let t = first; t < N; t++) { states[t] = (c[t] > s50[t] ? 4 : 0) + (c[t] > c[t - 20] ? 2 : 0) + (v20[t] > vMed ? 1 : 0); rets[t] = t + 1 < N ? r[t + 1] : 0; }
     const cost = costBp / 1e4, runs = [];
-    for (const seed of [5, 6, 7, 8, 9]) runs.push(ML.qLearn(states, rets, 8, {from: first, to: cut, epochs: 120, gamma: 0.9, cost, seed}));
-    await tick();
+    for (const seed of [5, 6, 7, 8, 9]) { runs.push(ML.qLearn(states, rets, 8, {from: first, to: cut, epochs: 120, gamma: 0.9, cost, seed})); await tick(); }
     // majority vote across 5 seeds for stability
     const act = s => { const v = [0, 0, 0]; runs.forEach(q => v[q.act(s)]++); return v.indexOf(Math.max(...v)); };
     const ins = ML.runPolicy(states, rets, act, first, cut, cost), oos = ML.runPolicy(states, rets, act, cut, N - 1, cost);

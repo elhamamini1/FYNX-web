@@ -127,8 +127,9 @@
   /* Panel notes (counts, dates) get their own quiet line so the title is never squeezed. */
   html body.fx-terminal .tp>header .tp-right>:not(.tp-link):not(.tp-tabs):not(button):not(select){order:4;flex:1 1 100%;margin:-4px 0 0;color:var(--mu);font-size:11px;white-space:normal}
   html body.fx-terminal .tp>header .tp-right>:empty{display:none}
-  html body.fx-terminal .tp-b>button:not(.tp-link):not(.fx-chip),html body.fx-terminal .tp-b>p:not(.fx-empty):not(.fx-readout):not(.fx-story),html body.fx-terminal .tp-b>h4{margin-left:12px;margin-right:12px}
-  html body.fx-terminal .tp-b>button:not(.tp-link):not(.fx-chip){margin-bottom:12px;min-height:38px;padding:0 14px;border-radius:10px}
+  html body.fx-terminal .tp-b>button:not(.tp-link):not(.fx-chip):not(.fx-row):not(.fx-mood):not(.fx-odds),html body.fx-terminal .tp-b>p:not(.fx-empty):not(.fx-readout):not(.fx-story),html body.fx-terminal .tp-b>h4{margin-left:12px;margin-right:12px}
+  /* Lists are full-width rows, not action buttons: a side margin on them pushed the last column off the card. */
+  html body.fx-terminal .tp-b>button:not(.tp-link):not(.fx-chip):not(.fx-row):not(.fx-mood):not(.fx-odds){margin-bottom:12px;min-height:38px;padding:0 14px;border-radius:10px}
   /* Pages grid: an even last row whatever the number of pages. */
   html body.fx-terminal .fx-keys:not([hidden]){grid-template-columns:repeat(6,minmax(0,1fr))}
   /* Retry and other lone action buttons sit inside the card's padding. */

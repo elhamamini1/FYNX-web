@@ -46,7 +46,7 @@
     }
     return {quotes, exps};
   }
-  function fitModels(train, exps) {
+  function* fitSteps(train, exps) {
     const atmOf = Tm => { const s = [...exps].sort((a, b) => a.Tm - b.Tm); if (Tm <= s[0].Tm) return s[0].atmIV; for (let i = 1; i < s.length; i++) if (Tm <= s[i].Tm) { const w = (Tm - s[i - 1].Tm) / (s[i].Tm - s[i - 1].Tm); return s[i - 1].atmIV * (1 - w) + s[i].atmIV * w; } return s[s.length - 1].atmIV; };
     const near = train.filter(q => Math.abs(q.k) < 0.03).map(q => q.iv).sort((a, b) => a - b), flat = near.length ? near[Math.floor(near.length / 2)] : exps[0].atmIV;
     // per-expiry quadratic smile by least squares on the training quotes
@@ -61,7 +61,7 @@
     // the level itself); predicting the level and the shape at once would make it underfit both.
     const fx = q => [q.k / Math.sqrt(q.Tm), q.k, Math.sqrt(q.Tm), atmOf(q.Tm)];
     const X = train.map(fx), z = ML.standardizer(X), ys = train.map(q => q.iv - atmOf(q.Tm)), ym = ys.reduce((a, b) => a + b, 0) / ys.length, ysd = Math.sqrt(ys.reduce((a, b) => a + (b - ym) ** 2, 0) / ys.length) || 0.01;
-    const net = ML.mlpRegFit(X.map(z), ys.map(v => (v - ym) / ysd), {hidden: [24, 24], epochs: 500, lr: 0.008, batch: 16, seed: 7});
+    const net = yield* ML.mlpRegSteps(X.map(z), ys.map(v => (v - ym) / ysd), {hidden: [24, 24], epochs: 500, lr: 0.008, batch: 16, seed: 7});
     return {
       flat: () => flat,
       term: q => atmOf(q.Tm),
@@ -69,6 +69,7 @@
       nn: q => Math.max(0.01, atmOf(q.Tm) + ym + ysd * net.predict(z(fx(q))))
     };
   }
+  const fitModels = (train, exps) => ML.finish(fitSteps(train, exps));
   const MODELS = [['flat', 'Black–Scholes, one volatility', GREY], ['term', 'Black–Scholes + term structure', BLUE], ['quad', 'Quadratic smile per expiry', VIOLET], ['nn', 'Neural-net volatility surface', AMBER]];
   // Export aggregate statistics from the current evaluation, not individual quotes or the all-quotes refit.
   // A fair spread comparison uses only held-out quotes priced by both models.
@@ -187,13 +188,13 @@
     }
     return out;
   }
-  function analyse(u) {
+  function* analyseSteps(u) {
     const {quotes, exps} = prepare(u);
     if (quotes.length < 30 || exps.length < 2) throw new Error(`Not enough two-sided quotes for ${u.symbol} right now.`);
     let s = 12345; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
     const train = [], test = []; quotes.forEach(q => (rnd() < 0.7 ? train : test).push(q));
     if (!train.length || !test.length) throw new Error('Not enough distinct quotes for a model evaluation.');
-    const models = fitModels(train, exps), sc = score(models, test), full = fitModels(quotes, exps);
+    const models = yield* fitSteps(train, exps), sc = score(models, test), full = yield* fitSteps(quotes, exps);
     const evalRow = quotes => quotes.length ? {n: quotes.length, scores: score(models, quotes, true)} : null;
     const evaluation = new Map(exps.map(({date}) => {
       const selected = test.filter(q => q.exp === date);
@@ -203,6 +204,7 @@
     }));
     return {u, quotes, exps, train, test, sc, evaluation, full, best: MODELS.map(m => m[0]).sort((a, b) => sc[b].inside - sc[a].inside || sc[a].rmse - sc[b].rmse)[0]};
   }
+  const analyse = u => ML.finish(analyseSteps(u));
 
   /* ------------------------------------------------ charts ------------------------------------------------ */
   const ivColor = t => { const c = [[59, 76, 192], [91, 141, 239], [62, 207, 142], [255, 176, 0], [255, 90, 79]], x = Math.max(0, Math.min(1, t)) * 4, i = Math.min(3, Math.floor(x)), f = x - i, m = (a, b) => Math.round(a + (b - a) * f); return `rgb(${m(c[i][0], c[i + 1][0])},${m(c[i][1], c[i + 1][1])},${m(c[i][2], c[i + 1][2])})`; };
@@ -247,7 +249,7 @@
   const getU = async () => { for (let k = 0; k < 40 && !T.S.opts; k++) await new Promise(r => setTimeout(r, 250)); const U = T.S.opts?.underlyings; if (!U) throw new Error('Option chains are still loading. Try again in a moment.'); return U; };
   const exactUnderlying = (chains, sym) => Object.hasOwn(chains, sym) && chains[sym]?.symbol === sym ? chains[sym] : null;
   const unavailable = sym => `No option chain for ${sym} in the current snapshot.`;
-  const get = async sym => { const U = await getU(), u = exactUnderlying(U, sym); if (!u) throw new Error(unavailable(sym)); const snapshot = T.S.opts.generatedAt, key = u.symbol + '|' + (snapshot || ''); if (!memo.has(key)) memo.set(key, {...analyse(u), snapshot}); return memo.get(key); };
+  const get = async sym => { const U = await getU(), u = exactUnderlying(U, sym); if (!u) throw new Error(unavailable(sym)); const snapshot = T.S.opts.generatedAt, key = u.symbol + '|' + (snapshot || ''); if (!memo.has(key)) memo.set(key, ML.paced(analyseSteps(u)).then(r => ({...r, snapshot}), e => { memo.delete(key); throw e; })); return memo.get(key); };
   async function renderPanel() {
     const host = panel('optlab'); empty(host, 'Fitting the volatility surface…');
     let a; try { a = await get(OV.sym); } catch (e) { report('optlab', e); return empty(host, e.message); }

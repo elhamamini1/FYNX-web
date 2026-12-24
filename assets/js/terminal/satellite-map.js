@@ -628,7 +628,8 @@
       list.append(o);
     }
     b.addEventListener('click', e => { e.stopPropagation(); list.hidden = !list.hidden; b.setAttribute('aria-expanded', list.hidden ? 'false' : 'true'); });
-    document.addEventListener('click', e => { if (!styleMenu.contains(e.target)) { list.hidden = true; b.setAttribute('aria-expanded', 'false'); } });
+    // Each visit to a desk with the map builds new controls: the old ones must let go of the page, or they pile up in memory.
+    document.addEventListener('click', function away(e) { if (!styleMenu.isConnected) return document.removeEventListener('click', away); if (!styleMenu.contains(e.target)) { list.hidden = true; b.setAttribute('aria-expanded', 'false'); } });
     styleMenu.append(b, list);
     tools.querySelector('.fx-sat-modes')?.after(styleMenu);
     readConfig().then(paintStyleMenu);
@@ -772,7 +773,7 @@
       else if (e.key === 'Escape') { close(); input.blur(); }
       e.stopPropagation();
     });
-    document.addEventListener('click', e => { if (!box.contains(e.target)) close(); });
+    document.addEventListener('click', function away(e) { if (!box.isConnected) return document.removeEventListener('click', away); if (!box.contains(e.target)) close(); });
   }
 
   /* --- toolbar --------------------------------------------------------------------------------------- */

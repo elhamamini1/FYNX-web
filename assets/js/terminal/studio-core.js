@@ -27,17 +27,20 @@
     if (s.status === 'saving' || s.status === 'waiting') return {cls: 'busy', text: 'Saving to your FYNX account…'};
     return {cls: 'ok', text: 'Saved to your FYNX account'};
   }
+  // One pair of listeners for every chip on screen; chips whose panel is gone are dropped, so desk changes do not pile up.
+  const chips = new Map(); let chipSweep = 0;
+  const chipEvent = e => { for (const [chip, on] of chips) if (chip.isConnected) on(e); else chips.delete(chip); };
+  window.addEventListener('fynx:saved-settings-status', chipEvent); window.addEventListener('fynx:studio-saved', chipEvent);
   function saveChip() {
     const chip = el('span', 'st-save'); chip.setAttribute('role', 'status');
     const paint = s => { chip.className = 'st-save st-save-' + s.cls; chip.textContent = (s.cls === 'ok' ? '✓ ' : s.cls === 'busy' ? '◌ ' : '● ') + s.text; };
     paint(saveState());
     // A change was just written: a signed-in account uploads it within a few seconds (saved-settings.js).
     const on = e => {
-      if (!chip.isConnected) { window.removeEventListener('fynx:saved-settings-status', on); window.removeEventListener('fynx:studio-saved', on); return; }
       if (e.type === 'fynx:studio-saved' && e.detail?.tooBig) return paint({cls: 'warn', text: 'Saved on this device · too large to sync, remove a few items'});
       paint(e.type === 'fynx:studio-saved' && window.FynxSavedSettings?.state?.signedIn ? {cls: 'busy', text: 'Saving to your FYNX account…'} : saveState());
     };
-    window.addEventListener('fynx:saved-settings-status', on); window.addEventListener('fynx:studio-saved', on);
+    chips.set(chip, on); clearTimeout(chipSweep); chipSweep = setTimeout(() => { for (const c of chips.keys()) if (!c.isConnected) chips.delete(c); }, 3000);
     return chip;
   }
 
