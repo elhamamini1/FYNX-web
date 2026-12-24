@@ -185,5 +185,45 @@
       host.replaceChildren(p('We couldn’t load this source. Check your connection or try again.'),btn('Try again',()=>location.reload(),'md-primary'));
     });
   }
+  // Translate only interface labels. Never send names, holdings or file data to a translator.
+  async function localize(){
+    let lang=get('lang')||window.FynxTranslate?.language||document.querySelector('meta[name="fynx-page-language"]')?.content;
+    if(!lang)try{lang=localStorage.getItem('fynx-lang');}catch{}
+    if(!lang||lang==='en')return;
+    const labels=await D.getJSON('/assets/config/market-labels.json');
+    if(!Object.hasOwn(labels,lang))return;
+    const row=labels[lang],dict=new Map(labels.en.map((v,i)=>[v,row[i]]));
+    const use=(node,label)=>{
+      if(!node||node.childElementCount||node.textContent===label)return;
+      node.textContent=label;node.lang=lang;node.dir='auto';
+    };
+    const main=$('main.md');
+    for(const [i,a] of Array.from(nav.querySelectorAll('a')).entries()){
+      use(a,row[i]);
+      const u=new URL(a.href);u.searchParams.set('lang',lang);a.href=u;
+      if(a.hasAttribute('aria-current')&&!get('market')&&!get('source')&&!get('chart'))use($('.md-title h1'),row[i]);
+    }
+    use($('#md-share'),row[7]);use($('#md-refresh'),row[8]+' ↻');
+    if(selected)nav.scrollLeft=selected.offsetLeft-nav.offsetLeft-(nav.clientWidth-selected.offsetWidth)/2;
+    const selector='.md-tools>button,.md-tools>label>span,.md-pager>button,.md-tools>form>button,.md-graph>button';
+    function apply(root){
+      if(root.nodeType!==1)return;
+      const controls=[...root.querySelectorAll(selector)];
+      if(root.matches(selector))controls.push(root);
+      for(const control of controls)if(!control.closest('tbody')&&dict.has(control.textContent))use(control,dict.get(control.textContent));
+    }
+    apply(main);
+    new MutationObserver(mutations=>{for(const m of mutations)for(const n of m.addedNodes)apply(n);}).observe(host,{childList:true,subtree:true});
+  }
+  const explanations={
+    watchlist:['On this device','Positions and price levels stay in this browser. You can make an encrypted backup or turn on device notifications. Gains exclude dividends, taxes, fees and realized trades.'],
+    rankings:['US company rankings','Each SEC identifier counts once, using the largest listing. Unmatched listings remain separate. Country follows the Nasdaq classification. For local listings use International stocks.'],
+    filings:['EDGAR coverage','Recent filings include five daily indexes and up to 400 records per company. Search the quarterly archive from 2001 by filer or accession. Document text searches open at the SEC.']
+  };
+  if(Object.hasOwn(explanations,page)){
+    const [title,text]=explanations[page];
+    $('.md-notes>div:first-child').replaceChildren(el('h2',null,title),p(text));
+  }
+  localize().catch(()=>{});
   window.FynxDiscovery={D,C,el,$,finite,div,p,btn,link,field,count,get,set,status,select,search,tools,chipBar,amount,tone,pct,note,csv,table,spark,chart,source,boot,page,host};
 })();

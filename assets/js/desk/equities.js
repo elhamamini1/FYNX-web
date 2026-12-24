@@ -100,6 +100,7 @@
     const unit=r.kind==='market'?(r.currency||'native units'):'USD';
     const prices=dated(r),graph=div('md-graph'),reports=div('md-reports');
     const nav=tools(link('Compare',compareURL([r.symbol,'SPY'])),link('Headlines','/tools/symbol-news?q='+encodeURIComponent(r.symbol)));
+    if(r.kind!=='market' && /^[A-Z0-9.]+$/.test(r.symbol))nav.append(link('Intraday chart','/markets/compare?chart='+encodeURIComponent(r.symbol)));
     if(r.kind==='stock') for(const [label,url] of [['SEC filings','/markets/filings'],['Earnings','/earnings'],['Insider trades','/insiders'],['Research score','/tools/research-score']])nav.append(link(label,url+'?symbol='+encodeURIComponent(r.symbol)));
     function draw(n) {
       graph.replaceChildren(div('md-between',el('h3',null,'Daily prices · '+unit),chipBar('History length',[['22','1M'],['64','3M'],['126','6M'],['260','1Y']],String(n),s=>draw(+s))),
@@ -114,17 +115,19 @@
     news(reports,r);
   }
   const configs={
-    trending:[['turnover','Trading value'],['volume','Most active'],['gainers','Gainers'],['losers','Losers'],['views','My most viewed'],['etfs','ETFs']],
+    trending:[['turnover','Trading value'],['volume','Most active'],['gainers','Gainers'],['losers','Losers'],['filings','Most filings'],['views','My most viewed'],['etfs','ETFs']],
     rankings:[['cap','Market cap'],['income','Earnings'],['revenue','Revenue'],['growth','Sales growth'],['margin','Margin'],['pe','P/E'],['yield','Dividend yield'],['debt','Debt'],['equity','Equity']],
-    breadth:[['day','Day'],['week','Week'],['month','Month'],['ma50','vs. 50-day'],['ma200','vs. 200-day'],['high','20-day highs'],['low','20-day lows']]
+    breadth:[['day','Day'],['week','Week'],['month','Month'],['ma50','vs. 50-day'],['ma200','vs. 200-day'],['high','20-day highs'],['low','20-day lows'],['over','RSI ≥ 70'],['under','RSI ≤ 30']]
   };
-  const labels={price:'Price',change:'Change',volume:'Volume',turnover:'Est. value',cap:'Market cap',sector:'Sector',country:'Country',income:'Net income',revenue:'Revenue',growth:'Sales growth',margin:'Net margin',pe:'P/E',yield:'Div. yield',debt:'Debt',equity:'Equity',views:'Views here',year:'1 year',day:'Day',week:'Week',month:'Month',ma50:'vs. SMA 50',ma200:'vs. SMA 200',last:'Latest · USD'};
+  const labels={filings:'Filings',rsi:'RSI (14)',price:'Price',change:'Change',volume:'Volume',turnover:'Est. value',cap:'Market cap',sector:'Sector',country:'Country',income:'Net income',revenue:'Revenue',growth:'Sales growth',margin:'Net margin',pe:'P/E',yield:'Div. yield',debt:'Debt',equity:'Equity',views:'Views here',year:'1 year',day:'Day',week:'Week',month:'Month',ma50:'vs. SMA 50',ma200:'vs. SMA 200',last:'Latest · USD'};
   function format(r,k) {
     if(['sector','country'].includes(k))return r[k]||'—';
     if(['change','day','week','month','ma50','ma200','growth','year'].includes(k))return pct(r[k]);
     if(k==='price'&&r.kind==='market')return D.price(r[k]);
     if(['price','last'].includes(k))return usd(r[k]);
     if(['margin','yield'].includes(k))return finite(r[k])?D.num(r[k])+'%':'—';
+    if(k==='rsi')return finite(r[k])?D.num(r[k],1):'—';
+    if(k==='filings')return link(count(r.filings),'/markets/filings?cik='+r.issuer);
     if(k==='pe')return finite(r[k])?D.num(r[k],1)+'×':'—';
     if(['volume','views'].includes(k))return D.compact(r[k],2);
     return amount(r[k]);
@@ -167,7 +170,7 @@
       const bar=div('md-bar',el('i',{style:'width:'+ratio+'%'}),el('i',{style:'width:'+(b.total?b.down/b.total*100:0)+'%'}));
       summaries.append(div('md-measure',div('md-between',el('b',null,name),el('strong',null,b.total?D.num(ratio,1)+'%':'—')),bar,p(`${b.up} above · ${b.down} below · ${b.flat} flat · ${b.total} measured`)));
     }
-    const metric=['high','low'].includes(k)?'day':k;
+    const metric=['high','low','over','under'].includes(k)?'day':k;
     const groups=new Map();
     for(const r of rows)if(finite(r[metric])) {
       if(!groups.has(r.sector))groups.set(r.sector,[]);
@@ -200,6 +203,18 @@
       }
       filters.append(btn('Reset',()=>{q=sector=country=group='';mode=modes[0][0];view='summary';index='sp500';controls();draw();}));
     }
+    let activity,checking=false;
+    async function readActivity(){
+      if(checking)return;
+      checking=true;
+      try{
+        const data=await source('filings');
+        activity={stamp:data.generatedAt,days:Object.keys(data.days).sort(),results:C.filingActivity(data)};
+        if(mode==='filings')draw(true);
+      }catch{
+        if(mode==='filings')output.replaceChildren(p('Could not load the SEC index.'),btn('Retry',readActivity));
+      }finally{checking=false;}
+    }
     const historyRows=breadth?Object.entries(hist.prices).map(([s,v])=>{
       const id=s.replace('-','.'), r=symbols.get(id)||symbols.get(s);
       return {...(r || {symbol:id,name:s,kind:'stock',sector:'Not classified'}),sector:r?.sector||'Not classified',id:s,...C.technical(v)};
@@ -213,13 +228,26 @@
       let rows=universeRows.filter(r=>(!q||(r.symbol+' '+r.name).toUpperCase().includes(q.toUpperCase())) &&
         (etf||(!sector||r.sector===sector)&&(!country||r.country===country))&&(!breadth||index==='all'||universe.has(r.id)));
       if(ranks) rows=C.issuers(rows);
-      let k=({gainers:'change',losers:'change',etfs:'year',high:'day',low:'day'})[mode]||mode;
+      let k=({over:'rsi',under:'rsi',gainers:'change',losers:'change',etfs:'year',high:'day',low:'day'})[mode]||mode;
       output.replaceChildren();
+      if(mode==='filings'){
+        if(!activity){output.append(p('Checking SEC filing activity…'));readActivity();return;}
+        const seen=new Set();
+        rows=rows.filter(r=>activity.results.has(r.symbol)).sort((a,b)=>(b.cap||0)-(a.cap||0)).map(r=>({...r,...activity.results.get(r.symbol)})).filter(r=>{
+          if(seen.has(r.issuer))return false;
+          seen.add(r.issuer);return true;
+        });
+        output.append(note('SEC EDGAR',activity.stamp,false,48),p('Distinct accessions for each CIK during '+activity.days[0]+' to '+activity.days.at(-1)+'. One listing per issuer. Select a count to see that filer’s history.'));
+      }
+      if(['over','under'].includes(mode)){
+        rows=rows.filter(r=>finite(r.rsi)&&(mode==='over'?r.rsi>=70:r.rsi<=30));
+        output.append(p('14-session relative strength index using Wilder smoothing. The map and sector averages show daily returns for the matching stocks. A reading alone does not predict a reversal.'));
+      }
       if(breadth && rows.length) output.append(breadthBoard(rows,mode,v=>{sector=sector===v?'':v;controls();draw();}));
       if(mode==='views') rows=rows.map(r=>({...r,views:available(views,r.symbol)}));
       if(mode==='high'||mode==='low')rows=rows.filter(r=>r[mode]);
       if(mode==='gainers'||mode==='losers')rows=rows.filter(r=>mode==='gainers'?r.change>0:r.change<0);
-      const asc=['losers','low','pe'].includes(mode);
+      const asc=['losers','low','pe','under'].includes(mode);
       rows=S.sort(rows.filter(r=>finite(r[k])),k,asc?1:-1);
       if(!rows.length) {
         output.append(p(mode==='views'?'Open a stock symbol to see your most viewed stocks here.':ranks&&!facts&&k!=='cap'?'Annual SEC figures could not be loaded. Refresh to retry.':'No matching listings with this measure. Try another filter.','md-empty'));
@@ -245,7 +273,7 @@
             {key:'valued',label:'With market cap',num:true},{label:'Leader',show:a=>tick(a.first)},{label:labels[k],num:true,show:a=>format(a.first,k)}],list,'Company groups'));
         return;
       }
-      const cols=[...new Set([k,...(etf?['price','change']:breadth?['last','day','week','month','ma50','ma200']:
+      const cols=[...new Set([k,...(etf?['price','change']:breadth?['last','day','week','month','ma50','ma200','rsi']:
         view==='profile'?['country','sector','cap','price','change']:view==='financials'?['revenue','income','margin','growth','pe','yield']:
         ranks?['cap','price','change','country']:['price','change','volume','cap'])])];
       const stamp=breadth?hist.dates.at(-1):etf?scan.etfs.asOf:scan.stocks.asOf;
@@ -300,10 +328,128 @@
 
     draw();
   }
+  function alerts(){
+    const area=el('details',{class:'md-extend'},el('summary',null,'Price notifications on this device'));
+    if(!('Notification' in window)||!('serviceWorker' in navigator)||!isSecureContext||!('indexedDB' in window)){
+      area.append(p('This browser does not support device alerts here. Check the target column for the latest snapshot.'));
+      return {area,update(){}};
+    }
+    const scope='/assets/js/desk/market-alerts/',task='fynx-market-levels',message=el('p',{class:'md-meta',role:'status'});
+    const enable=btn('Enable notifications',()=>send(true),'md-primary');
+    const stop=btn('Turn off',disable);
+    let timer,busy=false,enabled=D.store.get(key('notifications'),false)===true,reg;
+    const updateUI=()=>{enable.textContent=enabled?'Check now':'Enable notifications';stop.hidden=!enabled;enable.disabled=busy;stop.disabled=busy;};
+    area.append(p('Uses delayed stock and ETF snapshots. The first check includes targets already met. Later checks notify on a new crossing. Snapshots over 36 hours old are skipped. Notifications may show tickers and prices on your lock screen.'),
+      tools(enable,stop),message,p('Checks every five minutes while this watchlist is running. An installed app may also get periodic checks when the browser permits. Delivery and timing depend on your device.'));
+    async function post(type,rules){
+      if(!reg)reg=await navigator.serviceWorker.register('/assets/js/desk/market-alert-worker.js',{scope,updateViaCache:'none'});
+      const worker=reg.active||reg.installing||reg.waiting;
+      if(!worker)throw Error();
+      if(worker.state!=='activated')await new Promise((resolve,reject)=>{
+        const timeout=setTimeout(reject,12000);
+        worker.addEventListener('statechange',()=>{if(worker.state==='activated'){clearTimeout(timeout);resolve();}else if(worker.state==='redundant')reject();});
+      });
+      return new Promise((resolve,reject)=>{
+        const channel=new MessageChannel(),timeout=setTimeout(()=>{channel.port1.close();reject();},30000);
+        channel.port1.onmessage=e=>{clearTimeout(timeout);channel.port1.close();e.data?.error?reject():resolve(e.data);};
+        worker.postMessage({type,rules},[channel.port2]);
+      });
+    }
+    let pending=false;
+    async function send(explicit=false){
+      if(!explicit&&!enabled)return;
+      if(busy){pending=true;return;}
+      if(!enabled&&!Object.keys(targets).length){message.textContent='Set a price level with Edit before enabling notifications.';return;}
+      busy=true;enable.disabled=stop.disabled=true;
+      try{
+        if(explicit&&Notification.permission==='default')await Notification.requestPermission();
+        if(Notification.permission!=='granted'){message.textContent='Notifications are blocked. Check site permissions in your browser.';return;}
+        if(!D.store.set(key('notifications'),true))throw Error();
+        enabled=true;
+        clearInterval(timer);timer=setInterval(()=>send(),300000);
+        const result=await post('configure',saved('targets'));
+        let background=false;
+        if(reg.periodicSync){
+          try{await reg.periodicSync.register(task,{minInterval:12*3600000});background=true;}catch{}
+        }
+        message.textContent=result.idle?'Waiting for a price target.':('Checked '+result.checked+' of '+result.total+' targets at '+new Date().toLocaleTimeString()+'. '+(background?'Periodic background checks registered.':'Keep this page open for checks.'));
+      }catch{message.textContent='Could not verify the alert check. Check browser storage, connection and permissions, then retry.';}
+      finally{busy=false;updateUI();if(explicit)area.open=true;if(pending){pending=false;send();}}
+    }
+    async function disable(){
+      busy=true;enable.disabled=stop.disabled=true;
+      clearInterval(timer);
+      try{
+        await post('stop');
+        if(reg.periodicSync)await reg.periodicSync.unregister(task).catch(()=>{});
+        if(!D.store.set(key('notifications'),false))throw Error();
+        enabled=false;message.textContent='Price notifications are off.';
+      }catch{message.textContent='Could not confirm deactivation. Retry or block notifications in your browser.';}
+      finally{busy=false;updateUI();area.open=true;}
+    }
+    window.addEventListener('storage',e=>{
+      if(e.key===key('notifications')&&!D.store.get(key('notifications'),false)){clearInterval(timer);enabled=false;message.textContent='';updateUI();}
+    });
+    updateUI();if(enabled)send();
+    return {area,update:()=>send()};
+  }
+  function transfer(refresh){
+    const area=el('details',{class:'md-extend'},el('summary',null,'Move a private watchlist between devices'));
+    if(!window.crypto?.subtle){area.append(p('Encrypted transfers require a secure browser.'));return area;}
+    const password=el('input',{type:'password',autocomplete:'new-password',maxlength:256,placeholder:'12 or more characters'});
+    const file=el('input',{type:'file',accept:'application/json,.json'});
+    const message=el('p',{role:'status',class:'md-meta'});
+    const save=btn('Save encrypted backup',()=>run(false)),open=btn('Import backup',()=>run(true));
+    const bytes=n=>crypto.getRandomValues(new Uint8Array(n));
+    const encoder=new TextEncoder();
+    async function run(read){
+      const pass=password.value;
+      if(pass.length<12){message.textContent='Choose a passphrase of at least 12 characters.';return;}
+      open.disabled=save.disabled=true;
+      try{
+        const source=file.files?.[0];
+        if(read&&(!source||source.size>3e6)){message.textContent='Choose a FYNX backup under 3 MB.';return;}
+        const packet=read?JSON.parse(await source.text()):{v:1,salt:[...bytes(16)],iv:[...bytes(12)]};
+        if(packet.v!==1||!Array.isArray(packet.salt)||packet.salt.length!==16||!Array.isArray(packet.iv)||packet.iv.length!==12)throw Error();
+        const material=await crypto.subtle.importKey('raw',encoder.encode(pass),'PBKDF2',false,['deriveKey']);
+        const secret=await crypto.subtle.deriveKey({name:'PBKDF2',salt:new Uint8Array(packet.salt),iterations:600000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+        const algorithm={name:'AES-GCM',iv:new Uint8Array(packet.iv)};
+        if(!read){
+          const plain=encoder.encode(JSON.stringify({stars:[...stars],positions,targets}));
+          const cipher=new Uint8Array(await crypto.subtle.encrypt(algorithm,secret,plain));
+          packet.data=btoa(Array.from(cipher,b=>String.fromCharCode(b)).join(''));
+          const text=JSON.stringify(packet);
+          if(text.length>3e6)throw Error();
+          D.download('fynx-watchlist.json',text,'application/json');
+          message.textContent='Backup created. Keep the passphrase separate. FYNX cannot recover it.';
+        }else{
+          const ciphertext=Uint8Array.from(atob(packet.data),c=>c.charCodeAt(0));
+          const data=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt(algorithm,secret,ciphertext)));
+          if(!Array.isArray(data.stars)||!data.positions||!data.targets)throw Error();
+          const valid=s=>typeof s==='string'&&/^[A-Z0-9.-]{1,16}$/.test(s);
+          const numeric=v=>Number.isFinite(v)&&v>=0&&v<=1e12;
+          if(!data.stars.every(valid)||Object.entries(data.positions).some(([s,v])=>!valid(s)||!numeric(v.units)||!v.units||!numeric(v.cost))||
+            Object.entries(data.targets).some(([s,v])=>!valid(s)||!numeric(v.price)||!v.price||!['above','below'].includes(v.side)))throw Error();
+          const duplicate=Object.keys(data.positions).some(k=>Object.hasOwn(positions,k))||Object.keys(data.targets).some(k=>Object.hasOwn(targets,k));
+          if(!window.confirm('Add '+data.stars.length+' stars, '+Object.keys(data.positions).length+' positions and '+Object.keys(data.targets).length+' targets to this browser? '+(duplicate?'Matching positions and targets will be replaced. ':'')+'Enabled device alerts will use these targets.'))return;
+          for(const s of data.stars)stars.add(s);
+          Object.assign(positions,data.positions);Object.assign(targets,data.targets);
+          store('stars',[...stars]);store('positions',positions);store('targets',targets);refresh();
+          message.textContent='Backup merged in this browser.';file.value='';
+        }
+        password.value='';
+      }catch{message.textContent=read?'Could not open that file. Verify the passphrase and backup.':'Could not create a backup in this browser.';}
+      finally{open.disabled=save.disabled=false;}
+    }
+    area.append(p('Download your stars, positions and price levels in an encrypted file. On another device, choose the file and enter the same passphrase. It never goes to a server.'),
+      tools(field('Passphrase',password),save,field('Existing backup',file),open),message);
+    return area;
+  }
   function watchlist() {
+    const notices=alerts();
     const body=div('md-watch');
     const input=picker(r=>{stars.add(r.symbol);store('stars',[...stars]);draw();},r=>r.kind!=='market','Add a stock or ETF');
-    host.append(tools(input,link('Browse stocks','/markets/trending'),link('Portfolio tools','/tools/portfolio-tracker')),body);
+    host.append(tools(input,link('Browse stocks','/markets/trending'),link('Portfolio tools','/tools/portfolio-tracker')),notices.area,transfer(()=>{draw();notices.update();}),body);
     function editor(r) {
       const pos=available(positions,r.symbol), target=available(targets,r.symbol);
       const num=(v,min)=>el('input',{type:'number',min,max:'1000000000000',step:'any',inputmode:'decimal',value:v??''});
@@ -316,7 +462,7 @@
         if(Boolean(units.value)!==Boolean(cost.value))return status('Enter both shares and cost, or clear both to remove a position.');
         if(units.value)positions[r.symbol]={units:+units.value,cost:+cost.value};else delete positions[r.symbol];
         if(price.value)targets[r.symbol]={side:side.value,price:+price.value};else delete targets[r.symbol];
-        status('Updated '+r.symbol+' in this browser.');store('positions',positions);store('targets',targets);draw();
+        status('Updated '+r.symbol+' in this browser.');store('positions',positions);store('targets',targets);draw();notices.update();
       };
       const panel=div('md-panel',el('h3',null,r.symbol+' · '+r.name),form,p('Clear a target or both position fields and save to remove them. No order will be placed.'));
       body.querySelector('.md-editor').replaceChildren(panel);
@@ -347,7 +493,64 @@
     }
     watchRender=draw;draw();
   }
+  // Keep provider prices, display rights, delays and attribution inside TradingView.
+  // Only offer markets confirmed to return local listings and local currencies.
+  const venues=[
+    ['argentina','Argentina','ARS'],['australia','Australia','AUD'],['brazil','Brazil','BRL'],['canada','Canada','CAD'],
+    ['chile','Chile','CLP'],['china','China','CNY'],['colombia','Colombia','COP'],['germany','Germany','EUR'],
+    ['greece','Greece','EUR'],['hungary','Hungary','HUF'],['india','India','INR'],['indonesia','Indonesia','IDR'],
+    ['italy','Italy','EUR'],['mexico','Mexico','MXN'],['poland','Poland','PLN'],['romania','Romania','RON'],
+    ['switzerland','Switzerland','CHF'],['taiwan','Taiwan','TWD'],['turkey','Türkiye','TRY'],['uae','United Arab Emirates','AED'],
+    ['america','United States','USD'],['vietnam','Vietnam','VND']
+  ];
+  const worldPath='/markets/rankings?market=germany',chartPath='/markets/compare?chart=NASDAQ:AAPL';
+  function providerView(isChart) {
+    const box=div('md-provider'),settings=div('md-tools');
+    const choices=venues.map(([id,title,ccy])=>[id,title+' · '+ccy]);
+    let market=choices.some(([k])=>k===get('market'))?get('market'):'germany';
+    let symbol=get('chart').toUpperCase();
+    const valid=s=>/^(?:[A-Z0-9_]{1,20}:)?[A-Z0-9][A-Z0-9._!-]{0,25}$/.test(s);
+    if(!valid(symbol))symbol='NASDAQ:AAPL';
+    const dark=document.documentElement.dataset.theme==='dark'?'dark':'light';
+    const src='https://www.tradingview.com/'+(isChart?'chart/':'screener/');
+    function draw() {
+      const venue=choices.find(([k])=>k===market)[1];
+      const config={width:'100%',height:'100%',locale:'en',...(isChart?
+        {symbol,interval:'15',timezone:'exchange',theme:dark,style:'1',allow_symbol_change:true,hide_side_toolbar:false,withdateranges:true}:
+        {market,defaultColumn:'overview',defaultScreen:'most_capitalized',showToolbar:true,colorTheme:dark})};
+      const type=isChart?'advanced-chart':'screener';
+      const title=isChart?'Interactive chart · '+symbol:'Listed companies · '+venue;
+      set(isChart?{chart:symbol}:{market});
+      const frame=el('iframe',{title,referrerpolicy:'strict-origin-when-cross-origin',allowfullscreen:true,
+        sandbox:'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms',
+        src:'https://www.tradingview-widget.com/embed-widget/'+type+'/?locale=en#'+encodeURIComponent(JSON.stringify(config))});
+      const credit=link(isChart?'Track all markets on TradingView ↗':'Stock screener by TradingView ↗',src,true);
+      box.replaceChildren(div('md-between',el('h2',null,title),credit),
+        p(isChart?'Check the exchange, currency and delay shown in the chart. Use the symbol and interval menus to change the view.':'Sorted initially by market value. Use Filters for a narrower list. Quotes can be delayed or unavailable by exchange. Check the venue before comparing currencies.'),
+        frame,div('md-between',p('Embedded by TradingView. The FYNX download and target tools use separate snapshots.'),link('Open in TradingView ↗',src+(isChart?'?symbol='+encodeURIComponent(symbol):''),true)));
+    }
+    if(isChart){
+      const input=el('input',{type:'search',value:symbol,maxlength:47,placeholder:'NASDAQ:AAPL',required:true});
+      const form=el('form',{class:'md-tools'},field('Exchange and ticker',input),el('button',{type:'submit',class:'md-primary'},'Load chart'));
+      form.onsubmit=e=>{e.preventDefault();const id=input.value.trim().toUpperCase();
+        if(!valid(id)){status('Enter a ticker or a symbol such as NASDAQ:AAPL.');return;}
+        symbol=id;status('');draw();
+      };
+      settings.append(form);
+      for(const [name,ticker] of [['Apple','NASDAQ:AAPL'],['Bitcoin','COINBASE:BTCUSD'],['Euro','FX:EURUSD'],['Gold','OANDA:XAUUSD']]){
+        settings.append(btn(name,()=>{symbol=input.value=ticker;status('');draw();}));
+      }
+    }else settings.append(field('Listing market',select(choices,market,v=>{market=v;draw();})),link('Economic indicators by country →','/markets/economic-data?source=world'));
+    $('.md-title h1').textContent=isChart?'Interactive market chart':'International stocks';
+    $('.md-title p').textContent=isChart?'Explore price bars, volume and technical studies. A chart can use a different venue and time period from a closing-price comparison.':'Explore companies on 22 markets in their trading currencies. Choose a market, then sort by market value, price or performance.';
+    $('.md-notes>div:first-child').replaceChildren(el('h2',null,'Data coverage'),p('TradingView controls instrument availability and quote timing. The share link saves the starting '+(isChart?'symbol':'market')+' only. Edits inside the widget stay there.'));
+    host.replaceChildren(tools(link('← '+(isChart?'Compare investments':'US company rankings'),location.pathname),
+      link(isChart?'International stocks':'Interactive chart',isChart?worldPath:chartPath)),settings,box);
+    draw();
+  }
   boot(async()=>{
+    if(page==='rankings'&&get('market'))return providerView(false);
+    if(page==='compare'&&get('chart'))return providerView(true);
     const [s,f,h,m]=await Promise.all([D.snapshot('terminal-data','scanner.json'),page==='watchlist'?null:D.snapshot('fundamentals-data','fundamentals.json').catch(()=>null),
       page==='watchlist'?null:source('history').catch(()=>null),['compare','trending','breadth'].includes(page)?D.snapshot('terminal-data','markets.json').catch(()=>null):null]);
     if(!s?.stocks?.rows?.length)throw Error('Missing stock data');
@@ -363,6 +566,7 @@
     }
     host.replaceChildren();
     if(page==='trending'||page==='breadth')marketStrip();
+    if(page!=='watchlist')host.append(tools(link('International stocks · 22 markets →',worldPath),link('Interactive chart →',chartPath)));
     metadata();
     if((!facts&&page!=='watchlist')||(!hist && page!=='watchlist')||(!markets && ['compare','trending','breadth'].includes(page))) host.append(p('Some secondary sources are unavailable. Refresh to retry.','md-warn'));
     if(page==='compare')return compare();

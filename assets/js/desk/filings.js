@@ -12,10 +12,87 @@
     if(typeof r.url==='string' && r.url.startsWith(paths.index.slice(0,paths.index.lastIndexOf('/')+1)) && /^[\w.-]+$/.test(r.url.split('/').at(-1))) { url=r.url;label='Document ↗'; }
     return tools(link('Index ↗',paths.index,true),link(label,url,true));
   }
+  const archiveBase='https://raw.githubusercontent.com/elhamamini1/FYNX-web/market-filings-index/';
+  const cdn='https://cdn.jsdelivr.net/gh/elhamamini1/FYNX-web@market-filings-index/';
+  const seed='https://raw.githubusercontent.com/elhamamini1/FYNX-web/2d0299fe652a779f9d526d0fa559bdc9ccec2b0e/';
+  function fullText(){
+    const query=el('input',{type:'search',placeholder:'Phrase or keywords',maxlength:160,required:true}),
+      form=el('input',{type:'text',placeholder:'10-K',maxlength:24}),
+      from=el('input',{type:'date',min:'2001-01-01'}),to=el('input',{type:'date',min:'2001-01-01'});
+    const box=el('form',{class:'md-tools'},field('Document text',query),field('Form (optional)',form),field('From',from),field('Through',to),el('button',{type:'submit'},'Search SEC ↗'));
+    box.onsubmit=e=>{
+      e.preventDefault();
+      if(!query.value.trim())return query.focus();
+      const today=new Date().toISOString().slice(0,10),start=from.value||'2001-01-01',end=to.value||today;
+      if(start>end||end>today){status('Select a valid date range ending today or earlier.');return;}
+      const params=new URLSearchParams({q:query.value.trim(),dateRange:'custom',startdt:start,enddt:end});
+      if(form.value.trim())params.set('forms',form.value.trim().toUpperCase());
+      status('');window.open('https://www.sec.gov/edgar/search/#/'+params.toString().replace(/\+/g,'%20'),'_blank','noopener,noreferrer');
+    };
+    return el('details',{class:'md-extend'},el('summary',null,'Search inside filing documents'),box,p('Opens the official SEC full-text results. Use quotation marks for an exact phrase.'));
+  }
+  async function archive(doc,tickerIndex) {
+    const back=link('← Recent filings','/markets/filings'),controls=div('md-tools'),output=div('md-output'),meta=div('md-panel');
+    host.replaceChildren(tools(back,link('SEC master indexes ↗','https://www.sec.gov/Archives/edgar/full-index/',true)),fullText(),meta,controls,output);
+    const {quarters}=await D.getJSON([archiveBase,cdn,seed].map(base=>base+'manifest.json'),12000);
+    const keys=Object.keys(quarters).filter(k=>/^\d{4}Q[1-4]$/.test(k)).sort().reverse();
+    const total=keys.reduce((n,k)=>n+quarters[k].count,0);
+    let key=keys.includes(get('quarter'))?get('quarter'):keys[0],q=get('q'),form=get('form'),token=0;
+    const selector=select(keys,key,v=>{key=v;load();});
+    const find=search('Company, ticker, CIK or accession',q,v=>{q=v;filter();});
+    let rows=[],filter=()=>{};
+    controls.append(field('Quarter',selector),field('Search archive',find));
+    async function load(){
+      const id=++token,info=quarters[key];
+      rows=[];filter=()=>{};controls.querySelector('.md-form')?.remove();
+      set({quarter:key,q,form});status('');
+      meta.replaceChildren(el('h2',null,'EDGAR archive · '+count(total)+' entries'),p(keys.at(-1)+' through '+keys[0]+' · Search one quarter at a time. Tickers identify current CIKs. Historical filer names may differ.'),
+        tools(link('SEC source · '+key+' ↗',info.url,true),p('Through '+(info.asOf||key)+' · '+count(info.count)+' entries')));
+      output.replaceChildren(p('Loading '+key+' · '+(info.bytes/1e6).toFixed(1)+' MB…'));
+      try {
+        let r;
+        for(const base of [archiveBase,cdn]){
+          r=await fetch(base+key+'.json.gz',{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(22000)}).catch(()=>null);
+          if(r?.ok)break;
+        }
+        if(!r?.ok)throw Error('Index unavailable');
+        const blob=await r.blob(),compressed=new Uint8Array(await blob.slice(0,2).arrayBuffer())[0]===31;
+        const data=await new Response(compressed?blob.stream().pipeThrough(new DecompressionStream('gzip')):blob.stream()).json();
+        if(id!==token)return;
+        const names=data.names.map(([cik,name])=>({cik,name,tickers:(doc.tickers[cik]||[]).join(', '),upper:name.toUpperCase()}));
+        const forms=new Set();
+        rows=data.rows.split('\n').map(line=>{
+          const [i,form,filed,accession]=line.split('|');forms.add(form);
+          return {filer:names[i],filed,form,accession};
+        });
+        if(info.count!==rows.length && key!==keys[0])throw Error('Incomplete index');
+        rows.sort((a,b)=>a.filed<b.filed?1:a.filed>b.filed?-1:0);
+        const options=select([['','All forms'],...[...forms].sort()],form,v=>{form=v;filter();});
+        const formField=field('Form',options);formField.classList.add('md-form');controls.append(formField);
+        if(!forms.has(form)&&form)options.append(el('option',{value:form,selected:true},form+' (0)'));
+        filter=()=>{
+          const term=q.toUpperCase(),cik=tickerIndex.get(norm(term))||(+term||0);
+          set({quarter:key,q,form});
+          const found=rows.filter(r=>(!form||form===r.form)&&(!term||r.filer.cik===cik||(!cik&&r.filer.upper.includes(term))||r.accession===term));
+          const download=()=>csv('filings-'+key,[['Filed','Form','Filer','CIK','Accession','SEC index'],...found.map(r=>[r.filed,r.form,r.filer.name,r.filer.cik,r.accession,C.secLinks(r.filer.cik,r.accession)?.index])]);
+          output.replaceChildren(div('md-between',el('h2',null,count(found.length)+' results · '+key),
+            tools(btn('Clear filters',()=>{find.value=q=form=options.value='';filter();}),btn('Download CSV',download,'',{disabled:!found.length||found.length>25000}))));
+          if(found.length>25000)output.append(p('Filter to 25,000 entries or fewer for a CSV download.'));
+          if(!found.length){output.append(p('No matching filing in this quarter. Try a different quarter, name or CIK.','md-empty'));return;}
+          output.append(table([{key:'filed',label:'Filed'},{key:'form',label:'Form'},{label:'Filer',show:({filer:f})=>div('md-filer',link(f.name,'/markets/filings?cik='+f.cik),el('small',null,[f.tickers,'CIK '+f.cik].filter(Boolean).join(' · ')))},{key:'accession',label:'Accession'},{label:'SEC originals',show:r=>docLink({...r,cik:r.filer.cik})}],found,'Historical filings'));
+        };
+        filter();
+      } catch{
+        if(id===token)output.replaceChildren(p('Could not load this quarter. Check the SEC source above or retry with a browser supporting gzip decompression.'),btn('Retry',load));
+      }
+    }
+    await load();
+  }
   boot(async()=>{
     const doc=await source('filings'),days=Object.keys(doc.days).sort().reverse(),tickerIndex=new Map();
     if(!days.length)throw Error('Missing daily indexes');
     for(const [id,list] of Object.entries(doc.tickers))for(const s of list)tickerIndex.set(norm(s),+id);
+    if(get("quarter"))return archive(doc,tickerIndex);
     const daily=days.flatMap(day=>doc.days[day].map(([cik,name,form,group,accession])=>({cik,name,form,group,accession,filed:day,tickers:(doc.tickers[cik]||[]).join(', ')})));
     let company=null, generation=0,group=get('group'),q=get('q'),form=get('form'),date=get('date'),from=get('from'),to=get('to');
     if(!groups.some(([v])=>v===group))group='';
@@ -25,7 +102,7 @@
     const searchForm=el('form',{class:'md-tools'},lookup,el('button',{type:'submit',class:'md-primary'},'Company history'));
     searchForm.onsubmit=e=>{e.preventDefault();openCompany(lookup.value.trim(),true);};
     const dailyBtn=btn('Daily index',()=>{generation++;company=null;lookup.value='';reset();status('');draw();});
-    host.replaceChildren(div('md-between',tools(dailyBtn,searchForm),tools(link('EDGAR full text ↗','https://www.sec.gov/edgar/search/',true),link('SEC rulemaking ↗','https://www.sec.gov/rules-regulations',true))),hero,tabs,filters,output);
+    host.replaceChildren(div('md-between',tools(dailyBtn,link('Historical index · 2001 onward','/markets/filings?quarter=latest'),searchForm),tools(link('EDGAR full text ↗','https://www.sec.gov/edgar/search/',true),link('SEC rulemaking ↗','https://www.sec.gov/rules-regulations',true))),fullText(),hero,tabs,filters,output);
     function reset(){group=q=form=date=from=to='';}
     function draw(){
       const sourceRows=company?company.filings:daily;
@@ -35,6 +112,7 @@
         const {cik,name,tickers,industry,fetchedAt}=company;
         hero.replaceChildren(div('md-between',el('h2',null,name),link('All records at SEC ↗',secURL(cik),true)),
           p([tickers,'CIK '+cik,industry].filter(Boolean).join(' · ')),note('EDGAR submissions',fetchedAt,false,48));
+        hero.append(link('Search earlier filings for this CIK →','/markets/filings?quarter=latest&q='+cik));
         const sym=tickers.split(',')[0];
         if(sym && /^[A-Z.-]+$/.test(sym)) hero.append(tools(link('Earnings','/earnings?symbol='+sym),link('Insider activity','/insiders?symbol='+sym),link('Headlines','/tools/symbol-news?q='+sym)));
       } else {

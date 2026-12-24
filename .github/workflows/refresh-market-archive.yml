@@ -1,0 +1,39 @@
+name: Refresh SEC filing archive
+on:
+  schedule:
+    - cron: '28 6 * * 2-6'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: market-filings-index
+  cancel-in-progress: false
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Refresh recent quarters and publish filing metadata
+        run: |
+          set -euo pipefail
+          ref=refs/heads/market-filings-index
+          dir="$RUNNER_TEMP/archive"
+          mkdir -p "$dir"
+          git fetch --depth=1 origin "$ref"
+          previous=$(git rev-parse FETCH_HEAD)
+          git archive "$previous" | tar -x -C "$dir"
+          node scripts/market-archive.cjs "$dir"
+          cd "$dir"
+          repo="$GITHUB_WORKSPACE/.git"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/archive-index"
+          git --git-dir="$repo" --work-tree=. add -- *.json.gz manifest.json vercel.json
+          tree=$(git --git-dir="$repo" write-tree)
+          if [ "$tree" = "$(git --git-dir="$repo" rev-parse "$previous^{tree}")" ]; then exit 0; fi
+          sha=$(git --git-dir="$repo" -c user.name='FYNX Market Discovery' -c user.email='actions@users.noreply.github.com' commit-tree "$tree" -m "EDGAR metadata $(date -u +%F)")
+          git --git-dir="$repo" push --force-with-lease="$ref:$previous" origin "${sha}:$ref"

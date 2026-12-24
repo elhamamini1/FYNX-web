@@ -7,6 +7,32 @@
   'use strict';
   const finite = Number.isFinite;
   const move = (last, first) => finite(last) && finite(first) && first > 0 ? (last / first - 1) * 100 : null;
+  // Wilder smoothing. Restart after a gap, require 14 consecutive price changes.
+  function rsi(values){
+    let pos=0,neg=0,n=0;
+    for(let i=1;i<values.length;i++){
+      if(!finite(values[i])||!finite(values[i-1])){n=pos=neg=0;continue;}
+      const diff=values[i]-values[i-1],g=Math.max(0,diff),l=Math.max(0,-diff);
+      if(n<14){
+        pos+=g;neg+=l;
+        if(++n===14){pos/=14;neg/=14;}
+      }else{pos=(pos*13+g)/14;neg=(neg*13+l)/14;}
+    }
+    return n<14||!(pos+neg)?null:100*pos/(pos+neg);
+  }
+  function filingActivity(doc){
+    const records=new Map();
+    for(const entries of Object.values(doc.days)){
+      for(const [cik,,,,accession] of entries){
+        if(!doc.tickers[cik])continue;
+        if(!records.has(cik))records.set(cik,new Set());
+        records.get(cik).add(accession);
+      }
+    }
+    const bySymbol=new Map();
+    for(const [cik,set] of records)for(const sym of doc.tickers[cik])bySymbol.set(sym.replace('-','.'),{filings:set.size,issuer:cik});
+    return bySymbol;
+  }
   function technical(values) {
     const last = values.at(-1);
     if (!finite(last)) return {};
@@ -16,7 +42,7 @@
     }
     const mean = v => v && v.reduce((a,b) => a+b,0) / v.length;
     const band = window(20), m50 = mean(window(50)), m200 = mean(window(200));
-    return {last, day:move(last,values.at(-2)), week:move(last,values.at(-6)), month:move(last,values.at(-22)),
+    return {last,rsi:rsi(values), day:move(last,values.at(-2)), week:move(last,values.at(-6)), month:move(last,values.at(-22)),
       ma50:move(last,m50), ma200:move(last,m200), high:band && last === Math.max(...band) && last > Math.min(...band),
       low:band && last === Math.min(...band) && last < Math.max(...band)};
   }
@@ -101,5 +127,30 @@
     }
     return [];
   }
-  return {tileLayout,move,technical,breadth,issuers,common,transform,secLinks,portfolio};
+  function parseFred(text){
+    const lines=text.trim().split(/\r?\n/);
+    const split=line=>line.split(',').map(x=>x.trim().replace(/^"([^"]*)"$/,'$1'));
+    const [date,...headers]=split(lines.shift());
+    if(!/^(?:observation_)?date$/i.test(date)||!headers.length||headers.length>12||new Set(headers).size!==headers.length||headers.some(h=>!/^[a-z0-9][a-z0-9._ ()%-]{0,79}$/i.test(h)))
+      throw Error('Select a FRED CSV with a DATE or observation_date column and unique series codes.');
+    if(lines.length>40000)throw Error('Select a shorter file with up to 40,000 observations.');
+    const items=headers.map((name,i)=>({id:String(i),name,data:[]}));
+    const dates=new Set();
+    for(const line of lines){
+      if(!line.trim())continue;
+      const [day,...values]=split(line);
+      if(!/^\d{4}-\d\d-\d\d$/.test(day)||!Number.isFinite(Date.parse(day))||new Date(day).toISOString().slice(0,10)!==day||dates.has(day)||values.length!==items.length)
+        throw Error('Check the ISO dates, duplicate rows and number of columns in the file.');
+      dates.add(day);
+      values.forEach((v,i)=>{
+        if(v===''||v==='.'||v==='NA')return;
+        if(!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(v)||!Number.isFinite(+v))throw Error('The file contains a non-numeric observation.');
+        items[i].data.push([day,+v]);
+      });
+    }
+    const valid=items.filter(s=>s.data.length>=2);
+    if(!valid.length)throw Error('At least two numeric observations are required.');
+    return valid;
+  }
+  return {filingActivity,rsi,parseFred,tileLayout,move,technical,breadth,issuers,common,transform,secLinks,portfolio};
 });
