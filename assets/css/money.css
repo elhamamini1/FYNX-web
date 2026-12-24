@@ -113,7 +113,7 @@ html body .mn .research-table.research-table .num+:not(.num){padding-left:18px}
 .mn-checks input{margin:3px 0 0}.mn-checks small{display:block;font-size:13px;color:var(--fynx-muted);line-height:1.55}
 .research-page .mn-checks input[type=checkbox]{width:20px;height:20px}
 .mn-quiz fieldset{border:0;border-top:1px solid var(--fynx-line);margin:0;padding:16px 0}.mn-quiz legend{float:left;width:100%;font-size:15px;margin-bottom:6px;padding:0}
-.research-page .mn .mn-quiz label{clear:both;display:flex;gap:12px;align-items:center;min-height:44px;font-size:14px}.research-page .mn-quiz input[type=radio]{width:20px;height:20px;min-height:20px;flex:none;accent-color:var(--fynx-accent)}
+.research-page .mn .mn-quiz label{clear:both;display:flex!important;flex-direction:row!important;justify-content:flex-start!important;text-align:left;gap:12px;align-items:center;min-height:44px;font-size:14px}.research-page .mn .mn-quiz input[type=radio]{width:20px!important;margin:0!important;padding:0;height:20px;min-height:20px;flex:none;accent-color:var(--fynx-accent)}
 .mn-range{list-style:none;margin:0 0 16px;padding:0}.mn-range li{padding:9px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px}
 .mn-span{grid-column:1/-1;position:relative;height:8px;border-radius:4px;background:var(--fynx-line)}.mn-span i{position:absolute;top:0;bottom:0;min-width:3px;border-radius:4px;background:var(--mn-a)}.mn-span b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--fynx-text)}
 .mn-people{display:grid;gap:0;margin:0 0 14px;padding:0;list-style:none}
@@ -124,3 +124,4 @@ html body .mn .research-table.research-table .num+:not(.num){padding-left:18px}
 .mn-directory{list-style:none;margin:8px 0 0;padding:0}.mn-directory li{border-top:1px solid var(--fynx-line);padding:16px 0}.mn-directory li[hidden]{display:none}
 .mn-directory h3{margin:0 0 4px!important}.mn-directory h3 a{color:var(--fynx-text)}.mn-directory p{margin:0 0 4px}
 .mn-pickers{margin-bottom:18px}
+@media(max-width:700px){html body .mn .mn-matrix .research-table.research-table :is(td,th,th.dk-rowhead,th[scope=col]){font-size:12px;padding-right:7px}}

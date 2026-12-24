@@ -14,7 +14,7 @@ permissions:
   contents: read
 concurrency:
   group: finance-data-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   check:
     if: github.event_name == 'pull_request'
@@ -25,9 +25,11 @@ jobs:
         with: {persist-credentials: false}
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
-      - run: node scripts/check-world-bank.cjs
       - run: node scripts/refresh-finance-data.cjs "$RUNNER_TEMP/us.json" --titles
+      - run: node scripts/check-world-bank.cjs
+        if: always()
       - uses: actions/upload-artifact@v4
+        if: always()
         with: {name: finance-data, path: '${{ runner.temp }}/us.json', retention-days: 5}
   publish:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

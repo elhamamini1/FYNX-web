@@ -20,7 +20,7 @@ function render(base, p, group) {
   const config = p.set ? `<script type="application/json" id="fx-config">${JSON.stringify({set: p.set}).replace(/</g, '\\u003c')}</script>` : '';
   const body = `<div class="mn" ${p.app ? `data-finance="${p.run}"` : `data-money="${p.money}"`}><p class="loading" role="status">Opening…</p>${p.directory ? directory() : ''}</div>${config}`;
   const faq = `<section class="desk-sources tool-explainer mn-faq"><div><h2>Questions</h2></div>${p.faq.map(([q, a]) => `<div><h3>${q}</h3><p>${a}</p></div>`).join('')}</section>`;
-  const [homeName, homeUrl] = group.home, inner = url(p) !== homeUrl, trail = [['FYNX', '/'], ...(homeUrl.includes('?') ? [] : [[homeName, homeUrl]]), ...(inner ? [[p.h1, url(p)]] : [])];
+  const [homeName, homeUrl] = p.file.startsWith('financial-system') ? ['Financial System', '/financial-system'] : group.home, inner = url(p) !== homeUrl, trail = [['FYNX', '/'], ...(homeUrl.includes('?') ? [] : [[homeName, homeUrl]]), ...(inner ? [[p.h1, url(p)]] : [])];
   const schema = {'@context': 'https://schema.org', '@graph': [
     {'@type': 'BreadcrumbList', itemListElement: trail.map(([name, to], i) => ({'@type': 'ListItem', position: i + 1, name, item: SITE + to}))},
     {'@type': 'WebApplication', name: p.h1, description: p.description, url: SITE + url(p), applicationCategory: 'FinanceApplication', operatingSystem: 'Any', isAccessibleForFree: true, offers: {'@type': 'Offer', price: '0', priceCurrency: 'USD'}}]};

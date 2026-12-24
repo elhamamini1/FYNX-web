@@ -100,5 +100,5 @@
     const draw = () => { const q = search.value.trim().toLowerCase(); let n = 0; for (const i of items) { const on = (!place || i.dataset.place === place) && (!kind || i.dataset.kind === kind) && (!q || i.textContent.toLowerCase().includes(q)); i.hidden = !on; n += on; } count.textContent = n ? plural(n, 'institution') : 'Nothing matches. Try another word.'; };
     root.append(el('section', {class: 'mn-block'}, heading('Find an institution'), el('div', {class: 'mn-fields'}, el('div', {class: 'mn-field'}, el('label', {for: 'fx-search'}, 'Search'), search), select('Place', [['', 'Everywhere'], ...uniq('place').map(x => [x, x])], '', v => { place = v; draw(); }), select('Kind', [['', 'All kinds'], ...uniq('kind').map(x => [x, x])], '', v => { kind = v; draw(); })), count)); list.hidden = false; root.append(list); draw();
   };
-  W.start(pages);
+  W.start(pages, 'Official figures, loaded when you open the page.');
 })();

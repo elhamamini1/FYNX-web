@@ -72,12 +72,24 @@
       ['My Money dashboard','/personal-finance'], ['Budget planner','/personal-finance/budgeting'], ['Income and spending','/personal-finance/income-and-expenses'],
       ['Net worth tracker','/personal-finance/net-worth'], ['Debt planner','/personal-finance/debt-planner'], ['Savings goals','/personal-finance/savings-goals'],
       ['Loan calculator','/personal-finance/loan-calculator'], ['Deposit calculator','/personal-finance/deposit-calculator'], ['Insurance manager','/personal-finance/insurance'],
-      ['Investment allocation','/personal-finance/investment-allocation'],
+      ['Investment allocation','/personal-finance/investment-allocation'], ['Credit score planner','/personal-finance/credit-score'], ['Fraud checkup','/personal-finance/security-checkup'],
+      ['Risk profile','/personal-finance/risk-profile'], ['401(k), IRA and pension','/personal-finance/retirement-accounts'], ['Estate records','/personal-finance/estate-planner'],
       ['Personal Finance','personal-finance'], ['Saving Money','saving'],
       ['Banking','banking'], ['Credit Cards','credit-cards'], ['Credit Scores','credit-scores'],
       ['Taxes','taxes'], ['Retirement','retirement'],
       ['Insurance','insurance'], ['Investing','investing'], ['Debt Management','debt'],
       ['Financial Education','financial-education']
+    ]],
+    ['Business & investing tools', [
+      ['Corporate finance models','/corporate-finance'], ['Company valuation','/corporate-finance/company-valuation'], ['NPV and IRR','/corporate-finance/investment-appraisal'],
+      ['Business budget','/corporate-finance/business-budget'], ['Startup cap table','/corporate-finance/startup-funding'], ['Bond calculator','/tools/bond-calculator'],
+      ['Performance and risk','/tools/performance-analytics'], ['Compare funds','/tools/fund-comparison'], ['Option pricing','/tools/option-pricing'],
+      ['Money transfer cost','/tools/money-transfer-cost'], ['Islamic finance','/tools/islamic-finance']
+    ]],
+    ['Governments & financial system', [
+      ['Compare governments','/public-finance'], ['US debt and deficit','/public-finance/us-government'], ['Banking indicators','/financial-system/banking-indicators'],
+      ['Money and rates','/financial-system/money-and-rates'], ['Capital flows','/financial-system/capital-flows'], ['Commodity prices','/financial-system/commodity-prices'],
+      ['Regulators and central banks','/financial-system']
     ]],
     ['Stocks & economic data', [
       ['Trending stocks','/markets/trending'], ['Company rankings','/markets/rankings'], ['Market breadth','/markets/breadth'],

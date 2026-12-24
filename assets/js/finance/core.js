@@ -110,7 +110,7 @@
   function monteCarlo(o, {kind = 'european', barrier = 0, paths = 20000, steps = 50, seed = 7} = {}) {
     const {spot, strike, years, rate, yield: q = 0, vol, type} = o, dt = years / steps, v = vol / 100, drift = ((rate - q) / 100 - v * v / 2) * dt, wave = v * Math.sqrt(dt), s = type === 'call' ? 1 : -1, disc = Math.exp(-rate / 100 * years), r = random(seed), ends = [], samples = []; let total = 0, square = 0;
     for (let i = 0; i < paths / 2; i++) { const z = Array.from({length: steps}, () => gauss(r)); let pair = 0; for (const sign of [1, -1]) { let x = spot, avg = 0, hit = false; const keep = i < 12 && sign === 1 ? [spot] : null; for (const g of z) { x *= Math.exp(drift + sign * wave * g); avg += x; if (barrier && (barrier > spot ? x >= barrier : x <= barrier)) hit = true; keep?.push(x); } if (keep) samples.push(keep); ends.push(x); const end = kind === 'asian' ? avg / steps : x; pair += kind === 'barrier' && hit ? 0 : Math.max(0, s * (end - strike)); } pair = pair / 2 * disc; total += pair; square += pair * pair; }
-    const n = paths / 2, price = total / n; return {price, error: Math.sqrt((square / n - price * price) / n) * 1.96, ends: ends.sort((a, b) => a - b), samples};
+    const n = paths / 2, price = total / n; return {price, margin: Math.sqrt((square / n - price * price) / n) * 1.96, ends: ends.sort((a, b) => a - b), samples};
   }
   const forward = ({spot, rate, income, storage, years}) => spot * Math.exp((rate - income + storage) / 100 * years);
   const currencyForward = ({spot, home, abroad, days}) => spot * (1 + home / 100 * days / 360) / (1 + abroad / 100 * days / 360);

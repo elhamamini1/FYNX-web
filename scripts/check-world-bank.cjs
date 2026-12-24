@@ -1,15 +1,18 @@
 #!/usr/bin/env node
 'use strict';
-/* Ask the World Bank for every indicator the country pages use, the same way the pages do, and report coverage. Run in CI. */
-const sets = require('../content/country-data.cjs');
+/* Ask the World Bank for everything the country pages need, with the same requests, and report coverage and speed. Run in CI. */
+const sets = require('../content/country-data.cjs'), WB = 'https://api.worldbank.org/v2/', since = Date.now(), log = (...a) => console.log(((Date.now() - since) / 1000).toFixed(1) + 's', ...a);
+const get = async url => { const t = Date.now(), r = await fetch(WB + url, {signal: AbortSignal.timeout(45000)}), d = await r.json(); return {d, ms: Date.now() - t, cors: r.headers.get('access-control-allow-origin')}; };
 (async () => {
-  let bad = 0; const codes = new Set(Object.values(sets).flatMap(s => [...Object.keys(s.series), ...(s.parts || []).flatMap(p => Object.keys(p[1]))]));
-  for (const code of codes) {
-    try { const r = await fetch(`https://api.worldbank.org/v2/country/all/indicator/${code}?format=json&source=2&mrnev=1&per_page=400`, {signal: AbortSignal.timeout(30000)}), [, rows] = await r.json(), years = rows.map(x => +x.date).sort(); console.log(code, rows[0]?.indicator?.value, '|', rows.length, 'places, middle year', years[years.length >> 1], '| CORS', r.headers.get('access-control-allow-origin')); if (rows.length < 40) bad++; }
-    catch (e) { bad++; console.log(code, 'FAILED', e.message); }
-    await new Promise(r => setTimeout(r, 300));
+  let bad = 0;
+  for (const [name, set] of Object.entries(sets)) {
+    const all = [...Object.keys(set.series), ...(set.parts || []).flatMap(p => Object.keys(p[1]))];
+    try {
+      const {d: [meta, rows], ms, cors} = await get(`country/USA;DEU;BRA/indicator/${all.join(';')}?format=json&source=2&date=1980:2026&per_page=20000`), has = rows.filter(r => r.value !== null), last = {};
+      for (const r of has) (last[r.indicator.id] ||= {})[r.countryiso3code] ||= `${r.date}=${(+r.value).toFixed(1)}`;
+      log(name, `${ms} ms, CORS ${cors}, ${meta.total} rows, ${has.length} with values, pages ${meta.pages}`); for (const c of all) { console.log('  ', c, rows.find(r => r.indicator.id === c)?.indicator.value, JSON.stringify(last[c] || {})); if (!last[c]) bad++; }
+      const rank = await get(`country/all/indicator/${set.pick}?format=json&source=2&mrnev=1&per_page=400`); log('  ranking', set.pick, `${rank.ms} ms`, rank.d[1].length, 'places');
+    } catch (e) { bad++; log(name, 'FAILED', e.message); }
   }
-  const list = Object.keys(sets['public-finance'].series).join(';'), [meta, rows] = await (await fetch(`https://api.worldbank.org/v2/country/USA;DEU;BRA/indicator/${list}?format=json&source=2&date=1990:2026&per_page=20000`)).json();
-  console.log('several at once:', meta.total, 'rows', new Set(rows.map(r => r.indicator.id)).size, 'indicators', JSON.stringify(rows.find(r => r.value !== null)));
-  if (bad) { console.error(bad + ' indicators need a look'); process.exit(1); }
+  if (bad) { console.error(`${bad} series or requests need a look`); process.exit(1); }
 })();
