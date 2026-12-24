@@ -3,6 +3,8 @@
 // Helper for .github/workflows/deploy-growth-backend.yml.
 //   permissions   Read-only: which Google Cloud permissions the deploy account still needs for the chosen parts.
 //   prepare       Builds .deploy-growth/ with only the chosen growth functions (separate Firebase codebase "growth").
+//   publish       Creates or updates the chosen functions that are plain web addresses (no secret, no schedule) through
+//                 the Cloud Functions API. Never deletes, and stops if a function of that name belongs to something else.
 //   probe         Calls the deployed functions from outside and checks that nobody can read the private collections.
 //   membership    inventory | deploy | rollback for the two existing membership functions, source code only.
 // No secret value is ever printed.
@@ -24,6 +26,21 @@ function prepare() {
   fs.rmSync(OUT, {recursive: true, force: true}); const result = require('../../ops/prepare-growth-functions.cjs').prepare(OUT), only = result.names.map(n => 'functions:growth:' + n).join(',');
   say(`Prepared ${result.names.join(', ')} from ${result.files.length} files.`); if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'only=' + only + '\n');
 }
+async function publish({D = require('./fynx-api-deploy.cjs'), dir = path.join(OUT, 'functions')} = {}) {
+  const {execFileSync} = require('node:child_process'), zip = path.join(OUT, 'growth.zip'), code = require(path.join(dir, 'index.js')), base = `/v1/projects/${PROJECT}/locations/${REGION}/functions`, wanted = functionsOf();
+  const env = Object.fromEntries(fs.readFileSync(path.join(dir, '.env'), 'utf8').split('\n').filter(Boolean).map(l => { const i = l.indexOf('='); return [l.slice(0, i), l.slice(i + 1).replace(/^"|"$/g, '')]; }));
+  const specs = wanted.map(name => { const e = code[name].__endpoint || {}; if (e.scheduleTrigger || e.eventTrigger || (e.secretEnvironmentVariables || []).length) throw Error(name + ' needs a schedule, an event or a secret. Deploy it with the Firebase CLI: docs/growth/DEPLOY.md.'); return {name, labels: {'deployment-tool': 'cli-firebase', 'firebase-functions-codebase': 'growth', ...(e.callableTrigger ? {'deployment-callable': 'true'} : {})}, availableMemoryMb: e.availableMemoryMb || 256, timeout: (e.timeoutSeconds || 60) + 's', maxInstances: e.maxInstances || 2}; });
+  const live = new Map(); for (const s of specs) { try { const f = await D.gcf('GET', `${base}/${s.name}`); if (f.labels?.['firebase-functions-codebase'] !== 'growth') throw Error(s.name + ' already exists and is not part of growth. Stopping.'); live.set(s.name, f); } catch (error) { if (error.status !== 404) throw error; } }
+  fs.rmSync(zip, {force: true}); execFileSync('zip', ['-q', '-r', '-X', zip, '.', '-x', 'node_modules/*', '.env'], {cwd: dir}); const hits = D.scanTree(dir).filter(h => h.file !== '.env'); if (hits.length) throw Error('Possible credential in the package: ' + hits.map(h => h.file).join(', '));
+  const wait = async (op, label) => { for (let i = 0; i < 120; i++) { if (op.done) { if (op.error) throw Error(`${label}: ${op.error.message}`); return; } await new Promise(r => setTimeout(r, 5000)); op = await D.gcf('GET', '/v1/' + op.name); } throw Error(label + ' took too long'); };
+  for (const s of specs) {
+    const {uploadUrl} = await D.gcf('POST', base + ':generateUploadUrl', {}), put = await fetch(uploadUrl, {method: 'PUT', headers: {'Content-Type': 'application/zip', 'x-goog-content-length-range': '0,104857600'}, body: fs.readFileSync(zip)}); if (!put.ok) throw Error('Upload failed: ' + put.status);
+    const body = {...s, name: `projects/${PROJECT}/locations/${REGION}/functions/${s.name}`, entryPoint: s.name, runtime: 'nodejs22', serviceAccountEmail: RUNTIME, httpsTrigger: {securityLevel: 'SECURE_ALWAYS'}, sourceUploadUrl: uploadUrl, environmentVariables: {...env, GCLOUD_PROJECT: PROJECT, FIREBASE_CONFIG: JSON.stringify({projectId: PROJECT})}};
+    if (live.has(s.name)) await wait(await D.gcf('PATCH', `${base}/${s.name}?updateMask=sourceUploadUrl,environmentVariables,availableMemoryMb,timeout,maxInstances,labels`, body), s.name); else await wait(await D.gcf('POST', base, body), s.name);
+    // Browsers call these addresses directly, so anyone may reach them; each function decides who gets an answer.
+    await D.gcf('POST', `${base}/${s.name}:setIamPolicy`, {policy: {bindings: [{role: 'roles/cloudfunctions.invoker', members: ['allUsers']}]}}); say(`${live.has(s.name) ? 'Updated' : 'Created'} ${s.name}`);
+  }
+}
 async function probe() {
   const base = `https://${REGION}-${PROJECT}.cloudfunctions.net/`, used = functionsOf(), results = []; let failed = 0;
   const call = async (url, options = {}) => { try { const r = await fetch(url, {...options, signal: AbortSignal.timeout(20000), redirect: 'manual'}); return {status: r.status, text: (await r.text()).slice(0, 2000)}; } catch (error) { return {status: error.name, text: ''}; } };
@@ -41,5 +58,5 @@ async function membership(step) {
   if (step === 'deploy') { const cmp = D.load('compare.json'), inv = D.load('inventory.json'), b = D.load('bundle.json'); if (!cmp?.ok || !b) throw Error('Run inventory first; live code must match Git.'); const done = []; try { for (const t of D.TARGETS) { if (inv.targets[t]?.status !== 'ACTIVE') throw Error(t + ' is not active'); await D.uploadAndPatch(t, b.zip, 'Deploy'); done.push(t); } } finally { D.save('deployed.json', {deployed: done}); } return D.verify(); }
   if (step === 'rollback') return D.rollback(); throw Error('Unknown step');
 }
-if (require.main === module) { const [cmd, arg] = process.argv.slice(2), run = {permissions, prepare, probe, membership}[cmd]; if (!run) { console.error('Usage: permissions | prepare | probe | membership <step>'); process.exit(2); } Promise.resolve(run(arg)).catch(error => { console.error('::error::' + error.message); process.exit(1); }); }
-module.exports = {permissions, prepare, probe, membership};
+if (require.main === module) { const [cmd, arg] = process.argv.slice(2), run = {permissions, prepare, publish: () => publish(), probe, membership}[cmd]; if (!run) { console.error('Usage: permissions | prepare | probe | membership <step>'); process.exit(2); } Promise.resolve(run(arg)).catch(error => { console.error('::error::' + error.message); process.exit(1); }); }
+module.exports = {permissions, prepare, publish, probe, membership};

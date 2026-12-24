@@ -81,12 +81,10 @@ jobs:
         run: |
           node .github/scripts/fynx-growth-deploy.cjs prepare
           npm install --prefix .deploy-growth/functions --omit=dev --ignore-scripts --no-audit --no-fund
-          npm install --global --ignore-scripts firebase-tools@15
       - name: Deploy growth functions
         if: inputs.mode == 'growth'
-        working-directory: .deploy-growth
-        # No --force: the CLI may not delete anything.
-        run: firebase deploy --only "${{ steps.bundle.outputs.only }}" --project "$PROJECT_ID" --non-interactive
+        env: {ACCESS_TOKEN: '${{ steps.auth.outputs.access_token }}'}
+        run: node .github/scripts/fynx-growth-deploy.cjs publish
       - name: Deploy membership code
         id: membership
         if: inputs.mode == 'membership'
