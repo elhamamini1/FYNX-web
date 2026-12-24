@@ -6,7 +6,7 @@ on:
     - cron: '23 9 5 2,3 *'
   workflow_dispatch:
   push:
-    branches: [main, terminal-pro-charts]
+    branches: [main]
     paths:
       - 'scripts/refresh-trade-flows.cjs'
       - '.github/workflows/refresh-trade-flows.yml'

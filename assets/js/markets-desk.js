@@ -319,6 +319,7 @@ window.FynxMarketsDesk = function (uid) {
   const desks=[
     ['LIVE','Watch prices, trades and order books move in real time, with alerts for large trades.'],
     ['MONITOR','Track more symbols side by side and watch for changes across markets.'],
+    ['FLOOR','See futures, metals and crypto on one timeline, chart studies, a market map and world trade flows.'],
     ['STUDIO','Watch FYNX TV beside your charts, market breadth, watchlists and notes.'],
     ['DASHBOARD','Arrange your markets, performance and risk panels in one workspace.'],
     ['WORLD','Follow global markets by region and compare sessions.'],

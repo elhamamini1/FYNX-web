@@ -1,0 +1,82 @@
+/* FYNX Terminal · FLOOR desk (pro-charts.js). Uses the Terminal's own colours and type; adds only layout. */
+.fx-terminal .fl-clocks{flex:none;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;padding:4px 4px 0}
+.fx-terminal .fl-clocks[hidden]{display:none}
+.fx-terminal .fl-clocks>div{display:flex;flex-direction:column;padding:4px 10px 5px;background:var(--p);border:1px solid var(--ln);border-top:3px solid var(--ln2)}
+.fx-terminal .fl-clocks>.day{border-top-color:var(--am)}
+.fx-terminal .fl-clocks b{font-size:21px;font-weight:500;line-height:1.15;color:var(--mu)}.fx-terminal .fl-clocks .day b{color:var(--tx)}
+.fx-terminal .fl-clocks span{color:var(--am);font-size:11.5px;white-space:nowrap}.fx-terminal .fl-clocks em{color:var(--mu);font-style:normal}
+
+/* canvases fill what is left of their box */
+.fx-terminal :is(#b-flall,#b-flstudy,#b-flmap,#b-fltrade,.fl-page){display:flex;flex-direction:column;overflow:hidden}
+.fx-terminal .fl-cv{position:relative;flex:1;min-height:0;min-width:0}.fx-terminal .fl-cv[hidden]{display:none}
+.fx-terminal .fl-cv canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:pan-y}
+.fx-terminal :is(#b-flall,#b-flstudy,#b-flmap,#b-fltrade)>:is(.fx-foot,.fx-readout){flex:none}
+
+/* market comparison */
+.fx-terminal .fl-all{flex:1;min-height:0;display:flex;flex-direction:column}
+.fx-terminal .fl-pane{min-height:0;display:flex;flex-direction:column;border-bottom:1px solid var(--ln2)}
+.fx-terminal .fl-leg{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;padding:2px 8px;background:var(--p2);font-size:11px}
+.fx-terminal .fl-leg>b{margin-right:8px;color:var(--mu);font-size:11px;font-weight:500}
+.fx-terminal .fl-key{display:inline-flex;align-items:center;gap:6px;min-height:21px;padding:0 7px;border:0;background:none;color:var(--tx);font:inherit;cursor:pointer}
+.fx-terminal .fl-key:hover{background:var(--ln)}.fx-terminal .fl-key.off{opacity:.5;text-decoration:line-through}
+.fx-terminal .fl-key i{width:9px;height:9px}.fx-terminal .fl-key em{min-width:52px;font-style:normal;text-align:right}
+
+/* chart studies */
+.fx-terminal .fl-sym{padding:0;border:0;background:none;color:var(--am);font:inherit;font-size:20px;font-weight:700;cursor:pointer}.fx-terminal .fl-sym:hover{text-decoration:underline}
+.fx-terminal .fl-tools{flex:none;padding:0 8px 6px}.fx-terminal .fl-tools .fx-chip[aria-pressed=true]{border-color:var(--am);color:var(--am)}
+.fx-terminal .fl-grow{border-top:1px solid var(--ln)}.fx-terminal .fl-rsi{flex:0 0 21%;min-height:60px;border-top:1px solid var(--ln2)}
+
+/* most active: a bar behind each figure */
+.fx-terminal .fl-most{grid-template-columns:minmax(52px,.8fr) .9fr .9fr 1.5fr 1.1fr}.fx-terminal .fl-most>:not(:first-child){text-align:right}
+.fx-terminal .fx-row.fl-most{min-height:24px;padding-top:1px;padding-bottom:1px}.fx-terminal .fx-row.fl-most[hidden]{display:none}.fx-terminal .fl-most b{color:var(--am);font-weight:600}
+.fx-terminal .fl-bar{justify-content:flex-end;padding:2px 4px;background:linear-gradient(rgba(91,141,239,.5),rgba(91,141,239,.5)) left/var(--w,0) 100% no-repeat}.fx-terminal .fl-bar.vol{background-image:linear-gradient(rgba(91,141,239,.24),rgba(91,141,239,.24))}
+
+/* market map */
+.fx-terminal .fl-mtitle{flex:none;padding:5px 8px;font-size:13px;font-weight:600}.fx-terminal .fl-mtitle span{margin-left:12px;color:var(--mu);font-size:11px;font-weight:400}
+.fx-terminal .fl-map{position:relative;flex:1;min-height:0;overflow:hidden}
+.fx-terminal :is(.fl-sec,.fl-ind){position:absolute;overflow:hidden}.fx-terminal .fl-sec{border:1px solid #000;background:#000}
+.fx-terminal .fl-sech{display:flex;gap:7px;height:17px;align-items:center;padding:0 5px;background:var(--p2);font-size:11px;font-weight:600;white-space:nowrap}.fx-terminal .fl-sech span{overflow:hidden;text-overflow:ellipsis}.fx-terminal .fl-sech em{margin-left:auto;font-style:normal;font-size:10.5px}
+.fx-terminal .fl-indh{position:absolute;inset:0 2px auto;height:12px;overflow:hidden;color:var(--mu);font-size:9.5px;line-height:12px;text-overflow:ellipsis;white-space:nowrap}
+html body.fx-terminal .fl-tile{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:0;margin:0;padding:0;overflow:hidden;border:0;border-radius:0;box-shadow:inset 0 0 0 .5px #000;color:#fff;font-family:Inter,Arial,sans-serif;line-height:1.12;text-shadow:0 1px 1px rgba(0,0,0,.45);cursor:pointer}
+.fx-terminal .fl-tile b{font-weight:700}.fx-terminal .fl-tile span{font-size:.72em}.fx-terminal .fl-tile:is(:hover,:focus-visible){outline:2px solid #fff;outline-offset:-2px}
+.fx-terminal .fl-scale{flex:none;display:flex;align-items:center;gap:7px;padding:4px 8px;color:var(--mu);font-size:10.5px}.fx-terminal .fl-scale i{width:150px;height:8px}.fx-terminal .fl-src{margin-left:auto;font-family:Inter,Arial,sans-serif}
+
+/* trade flows */
+.fx-terminal .fl-ctl{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:6px 8px;border-bottom:1px solid var(--ln)}.fx-terminal .fl-ctl[hidden]{display:none}
+html body.fx-terminal .fl-ctl select{width:auto;max-width:190px;min-height:26px;padding:2px 6px!important;border:1px solid var(--ln2)!important;border-radius:0!important;background:#000!important;color:var(--am)!important;font:600 12px Inter,Arial,sans-serif!important}
+.fx-terminal .fl-sum{margin-left:auto;color:var(--mu);font-size:11.5px;white-space:pre-wrap}.fx-terminal .fl-sum b{color:var(--tx);font-weight:500}.fx-terminal .fl-sum b.fx-up{color:var(--up)}.fx-terminal .fl-sum b.fx-down{color:var(--dn)}
+.fx-terminal .fl-trade{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.fx-terminal .fl-art{position:relative;min-height:0;display:flex;align-items:center;justify-content:center}.fx-terminal .fl-chord{width:100%;height:100%;max-height:100%}
+.fx-terminal .fl-chord text{fill:var(--tx);font:12.5px Inter,Arial,sans-serif}.fx-terminal .fl-chord .me-t{fill:var(--am);font-size:17px;font-weight:700}
+.fx-terminal .fl-chord .ring{fill:none;stroke:var(--ln);stroke-dasharray:2 3}.fx-terminal .fl-chord .rim{fill:none;stroke:var(--mu)}.fx-terminal .fl-chord .me{fill:var(--am)}
+.fx-terminal .fl-rib{cursor:pointer}.fx-terminal .fl-rib path:first-child{opacity:.42}.fx-terminal .fl-rib.hot path:first-child{opacity:.95}.fx-terminal .fl-rib.cold{opacity:.28}
+.fx-terminal .fl-tl{position:absolute;left:8px;top:6px;display:flex;flex-direction:column;gap:2px;color:var(--mu);font-size:10.5px}.fx-terminal .fl-tl span{display:flex;align-items:center;gap:6px}.fx-terminal .fl-tl i{width:9px;height:9px}
+.fx-terminal .fl-tt{min-height:0;overflow:auto;border-left:1px solid var(--ln);scrollbar-width:thin;scrollbar-color:var(--ln2) transparent}
+.fx-terminal .fl-tr{grid-template-columns:20px minmax(0,1.5fr) 1fr 1fr 1fr}.fx-terminal .fl-tr>:nth-child(n+3){text-align:right}.fx-terminal .fx-th.fl-tr>:nth-child(2){text-align:left}
+.fx-terminal .fx-row.fl-tr{min-height:25px;padding-top:1px;padding-bottom:1px;background:linear-gradient(rgba(91,141,239,.17),rgba(91,141,239,.17)) left/var(--w,0) 100% no-repeat}.fx-terminal .fl-tr b{overflow:hidden;font-family:Inter,Arial,sans-serif;font-weight:500;text-overflow:ellipsis;white-space:nowrap}.fx-terminal .fl-tr.hot{outline:1px solid var(--am);outline-offset:-1px}
+
+/* bond yields */
+.fx-terminal .fl-bond{grid-template-columns:38px 1fr .7fr .7fr 1.9fr}.fx-terminal .fl-bond>:nth-child(n+2){text-align:right}.fx-terminal #b-flbond .fx-row{min-height:23px;padding-top:1px;padding-bottom:1px;cursor:default}
+.fx-terminal #b-flbond .lv-sub{border-top:1px solid var(--ln)}.fx-terminal .fl-bond b{color:var(--am);font-weight:600}
+.fx-terminal .fl-range{display:flex;align-items:center;gap:5px}.fx-terminal .fl-range small{color:var(--mu);font-size:9.5px}.fx-terminal .fl-range span{position:relative;flex:1;height:2px;margin:0 3px;background:var(--mu)}.fx-terminal .fl-range i{position:absolute;top:-3px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--am)}
+
+/* full pages */
+.fx-terminal .fx-page-body>.fl-page{max-width:none;height:max(540px,calc(100vh - 345px))}.fx-terminal .fl-page-tradeflow .fl-tt{font-size:13px}
+.fx-terminal .st-cgrid.big:is(.n12,.n15){grid-template-columns:repeat(4,minmax(0,1fr))}.fx-terminal .st-cgrid.big.n15{grid-template-columns:repeat(5,minmax(0,1fr))}
+
+@media (max-width:1280px),(max-height:700px){
+ .fx-terminal .fl-clocks{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .fx-terminal .fx-grid[data-desk=floor]>:is(#tp-flall,#tp-flstudy,#tp-flmap,#tp-fltrade){grid-column:1/-1!important;max-height:none;height:560px}
+}
+@media (max-width:1100px){.fx-terminal .st-cgrid.big:is(.n12,.n15){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){
+ .fx-terminal .fl-clocks{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 0;scrollbar-width:none}.fx-terminal .fl-clocks>div{flex:none;min-width:104px}
+ html body.fx-terminal .fx-grid[data-desk=floor]>.tp:is(#tp-flall,#tp-flstudy,#tp-flmap,#tp-fltrade){height:auto;min-height:0!important}
+ html body.fx-terminal :is(#tp-flall,#tp-flstudy,#tp-flmap,#tp-fltrade) .tp-b{max-height:none;overflow:visible}
+ .fx-terminal .fl-pane{flex:none!important}.fx-terminal .fl-pane .fl-cv{flex:none;height:190px}.fx-terminal .fl-key{min-height:36px}.fx-terminal .fl-leg>b{flex:1 1 100%;padding-top:6px}
+ .fx-terminal .fl-grow{flex:none;height:320px}.fx-terminal .fl-rsi{flex:none;height:90px}.fx-terminal .fl-map{flex:none;height:560px}.fx-terminal .fl-src{display:none}
+ .fx-terminal .fl-trade{display:block}.fx-terminal .fl-art{display:block}.fx-terminal .fl-chord{height:auto}.fx-terminal .fl-tl{position:static;flex-flow:wrap;gap:4px 14px;padding:0 12px 10px}.fx-terminal .fl-tt{max-height:none;border-left:0;border-top:1px solid var(--ln)}
+ html body.fx-terminal .fl-ctl select{min-height:44px;font-size:16px!important}.fx-terminal .fl-sum{margin:0}
+ .fx-terminal .fx-row:is(.fl-most,.fl-tr){min-height:42px}.fx-terminal .fl-chord text{font-size:17px}.fx-terminal .fl-chord .me-t{font-size:22px}
+ .fx-terminal .fx-page-body>.fl-page{height:auto;overflow:visible}.fx-terminal .st-cgrid.big:is(.n12,.n15){grid-template-columns:minmax(0,1fr)}
+}
