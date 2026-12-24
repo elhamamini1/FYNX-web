@@ -1,7 +1,7 @@
 {
  "schema": 2,
- "updatedAt": "2026-12-24T17:22:22.335Z",
- "cursor": 142,
+ "updatedAt": "2026-12-24T17:28:37.284Z",
+ "cursor": 143,
  "cursors": {
   "es": 6,
   "fr": 6,
@@ -13,7 +13,7 @@
   "ar": 6,
   "fa": 6,
   "hi": 6,
-  "zh-CN": 5,
+  "zh-CN": 6,
   "ja": 5,
   "nl": 2,
   "sv": 2,
