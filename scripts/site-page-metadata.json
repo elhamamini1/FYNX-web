@@ -347,5 +347,40 @@
     "name": "Finance Map: All of Finance on One Page",
     "description": "See all of finance as one tree: personal, corporate and public finance, investing, the global financial system and regulators. Search any name and trace it.",
     "image": "learn"
+  },
+  "markets/trending.html": {
+    "name": "Trending stocks – Most active, gainers and losers",
+    "description": "Rank US-listed stocks by trading activity, volume or price movement. Follow a ticker for the next session and open the reports behind the move.",
+    "image": "research"
+  },
+  "markets/rankings.html": {
+    "name": "Company rankings – Market cap and financial results",
+    "description": "Rank US-listed companies by market value, earnings, sales or profitability. Compare sectors and countries, then open the individual filings.",
+    "image": "research"
+  },
+  "markets/breadth.html": {
+    "name": "Market breadth – Moving averages and sector heat map",
+    "description": "See which stocks are gaining ground, moving above their 50-day and 200-day averages or setting new closing highs. Explore each sector and its members.",
+    "image": "research"
+  },
+  "markets/compare.html": {
+    "name": "Compare investments – Stocks, funds and benchmarks",
+    "description": "Compare the price performance of stocks, ETFs, indexes, currencies and commodities over shared dates, alongside size, earnings and market ratios.",
+    "image": "research"
+  },
+  "markets/watchlist.html": {
+    "name": "My market watchlist – Stocks, ETFs and positions",
+    "description": "Track stocks and funds, set price levels and check how each holding contributes to the value and gain of your portfolio.",
+    "image": "research"
+  },
+  "markets/economic-data.html": {
+    "name": "Economic data explorer – US prices, jobs and yields",
+    "description": "Chart US inflation, labor markets and interest rates. Compare series, change the date range and download observations from the original agencies.",
+    "image": "research"
+  },
+  "markets/filings.html": {
+    "name": "SEC filings search – EDGAR reports and disclosures",
+    "description": "Search recent EDGAR filings by company, ticker, form or SEC identifier. Read an issuer’s filing history and open the original documents.",
+    "image": "research"
   }
 }

@@ -1,0 +1,48 @@
+name: Refresh Market Discovery
+on:
+  schedule:
+    - cron: '41 5,16,22 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/refresh-market-discovery.cjs'
+      - '.github/workflows/refresh-market-discovery.yml'
+permissions:
+  contents: write
+concurrency:
+  group: market-discovery-data
+  cancel-in-progress: false
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Refresh observations and preserve source dates
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/previous"
+          if git fetch --depth=1 origin refs/heads/market-discovery-data; then
+            git rev-parse FETCH_HEAD > "$RUNNER_TEMP/previous-sha"
+            for f in history economy filings; do
+              git show "FETCH_HEAD:$f.json" > "$RUNNER_TEMP/previous/$f.json"
+            done
+          fi
+          node scripts/refresh-market-discovery.cjs "$RUNNER_TEMP/data" "$RUNNER_TEMP/previous"
+      - name: Publish only the three data files to the dedicated snapshot branch
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/data"
+          printf '{"git":{"deploymentEnabled":false}}\n' > vercel.json
+          export GIT_INDEX_FILE="$RUNNER_TEMP/snapshot-index"
+          repo="$GITHUB_WORKSPACE/.git"
+          git --git-dir="$repo" --work-tree=. add -- history.json filings.json economy.json vercel.json
+          tree=$(git --git-dir="$repo" write-tree)
+          sha=$(git --git-dir="$repo" -c user.name='FYNX Market Discovery' -c user.email='actions@users.noreply.github.com' commit-tree "$tree" -m "Market data $(date -u +%FT%RZ)")
+          ref=refs/heads/market-discovery-data
+          previous=$(cat "$RUNNER_TEMP/previous-sha" 2>/dev/null || true)
+          git --git-dir="$repo" push --force-with-lease="$ref:$previous" origin "${sha}:$ref"

@@ -189,7 +189,7 @@
     const anchor = document.getElementById('homeSecondaryStories'); if (!anchor || document.querySelector('.fx-movers')) return;
     style();
     const host = document.createElement('section'); host.className = 'fx-movers'; host.setAttribute('aria-labelledby', 'fx-movers-title');
-    host.innerHTML = '<div class="fx-movers-head"><h2 id="fx-movers-title"><span class="fx-live" aria-hidden="true"></span>Market movers</h2><div class="fx-movers-actions"><button type="button" class="fx-movers-refresh" data-movers-refresh aria-controls="fx-movers-panel" aria-disabled="false" title="Check for a newly published market snapshot">Refresh snapshot</button><a href="/terminal#scan">Full scanner →</a></div></div>'
+    host.innerHTML = '<div class="fx-movers-head"><h2 id="fx-movers-title"><span class="fx-live" aria-hidden="true"></span>Market movers</h2><div class="fx-movers-actions"><button type="button" class="fx-movers-refresh" data-movers-refresh aria-controls="fx-movers-panel" aria-disabled="false" title="Check for a newly published market snapshot">Refresh snapshot</button><a href="/markets/trending">Trending stocks →</a><a href="/markets/rankings">Rankings →</a><a href="/terminal#scan">Full scanner →</a></div></div>'
       + '<div class="fx-movers-tabs" role="tablist" aria-label="Market mover categories">' + TABS.map(t => '<button type="button" role="tab" id="fx-movers-tab-' + t[0] + '" aria-controls="fx-movers-panel" tabindex="-1" data-tab="' + t[0] + '" aria-selected="false">' + t[1] + '</button>').join('') + '</div>'
       + '<div class="fx-movers-body" id="fx-movers-panel" role="tabpanel" aria-labelledby="fx-movers-tab-gainers" tabindex="0"></div>';
     anchor.after(host);

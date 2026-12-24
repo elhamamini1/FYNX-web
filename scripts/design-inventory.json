@@ -478,5 +478,40 @@
     "page": "finance-map.html",
     "layout": "standalone",
     "section": "LEARN"
+  },
+  {
+    "page": "markets/trending.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "markets/rankings.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "markets/breadth.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "markets/compare.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "markets/watchlist.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "markets/economic-data.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "markets/filings.html",
+    "layout": "standalone",
+    "section": "TOOLS"
   }
 ]

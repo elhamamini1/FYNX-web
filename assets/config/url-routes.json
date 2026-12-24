@@ -905,5 +905,12 @@
   "/tools/retirement.html": "/tools/retirement",
   "/prop-index.html": "/prop-index",
   "/tools/cme-professional-checker.html": "/tools/cme-professional-checker",
-  "/finance-map.html": "/finance-map"
+  "/finance-map.html": "/finance-map",
+  "/markets/trending.html": "/markets/trending",
+  "/markets/rankings.html": "/markets/rankings",
+  "/markets/breadth.html": "/markets/breadth",
+  "/markets/compare.html": "/markets/compare",
+  "/markets/watchlist.html": "/markets/watchlist",
+  "/markets/economic-data.html": "/markets/economic-data",
+  "/markets/filings.html": "/markets/filings"
 }
