@@ -27,6 +27,7 @@
     "lint:accounts": "node scripts/edge-lint/node_modules/eslint/bin/eslint.js --config eslint.accounts.config.mjs lib/accounts assets/js/accounts backend/accounts scripts/build-accounts.cjs",
     "dev:accounts:qa": "node tests/accounts/browser-server.cjs",
     "build:desk": "node scripts/build-glossary-tips.cjs && node scripts/build-desk-pages.cjs",
+    "build:map": "node scripts/build-finance-map.cjs",
     "test:desk": "node --test tests/desk/*.test.cjs backend/filings.test.cjs backend/research.test.cjs",
     "test:macro": "node --test tests/macro/*.test.cjs",
     "build:social": "node scripts/build-social-images.cjs",

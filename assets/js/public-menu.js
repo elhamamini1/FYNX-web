@@ -100,7 +100,7 @@ function phone() {
   if (!list || drawer.querySelector('.fw-directory')) return;
   const known = new Set(groups.flatMap(g => g.entries.map(e => e.path)));
   for (const a of list.querySelectorAll(':scope > a,#phone-news a')) {
-    if (known.has(a.pathname+a.hash) && !a.classList.contains('terminal-account-bell')) a.remove();
+    if (known.has(a.pathname+a.hash) && !a.matches('.terminal-account-bell, .phone-terminal')) a.remove();
   }
   const extras = list.querySelector('#phone-news');
   if (extras) extras.previousElementSibling.textContent = 'More financial tools';

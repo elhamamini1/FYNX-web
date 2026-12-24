@@ -246,6 +246,8 @@ export function mount({ element, link, brandMark, workspaceNav }) {
   }
   const terminal = utility.querySelector('.terminal-utility-terminal');
   if (terminal) { nav.append(row(terminal)); terminal.classList.add('phone-terminal'); }
+  const financeMap = utility.querySelector('.terminal-utility-map');
+  if (financeMap) { nav.append(row(financeMap)); financeMap.classList.add('phone-terminal'); }
   const sections = group('news', 'News sections');
   // The Newsroom tab uses /news too. Keep the separate /news/news route,
   // every section from More, and the two fragments under Watch & listen.

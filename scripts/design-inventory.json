@@ -473,5 +473,10 @@
     "page": "tools/cme-professional-checker.html",
     "layout": "standalone",
     "section": "TOOLS"
+  },
+  {
+    "page": "finance-map.html",
+    "layout": "standalone",
+    "section": "LEARN"
   }
 ]

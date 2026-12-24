@@ -18,7 +18,7 @@
       css.onerror = reject;
     });
     document.head.append(css);
-    return Promise.all([import('/assets/js/iphone-navigation.js?v=20261212-world-1'), styled])
+    return Promise.all([import('/assets/js/iphone-navigation.js?v=20261224-map-1'), styled])
       .then(([navigation]) => navigation).catch(() => null);
   }
   const phone = phoneNavigation();
@@ -104,6 +104,17 @@
     return action;
   }
 
+  /* The Finance Map sits beside the Terminal in the same amber. */
+  function mapUtility() {
+    const action = link('', '/finance-map', 'terminal-utility-map');
+    action.setAttribute('aria-label', 'FYNX Finance Map: all of finance on one page');
+    const icon = element('span', 'terminal-utility-terminal-icon'); icon.setAttribute('aria-hidden', 'true');
+    icon.innerHTML = '<svg width="13" height="11" viewBox="0 0 13 11" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="4.4" y=".7" width="4.2" height="3" rx=".7"/><rect x=".7" y="7.3" width="3.6" height="3" rx=".7"/><rect x="8.7" y="7.3" width="3.6" height="3" rx=".7"/><path d="M6.5 3.7v1.8M2.5 7.3V5.5h8v1.8"/></svg>';
+    action.append(icon, document.createTextNode('FYNX Finance Map'));
+    if (location.pathname.replace(/\.html$/, '') === '/finance-map') action.setAttribute('aria-current', 'page');
+    return action;
+  }
+
   function cancelQuickAdd() {
     window.clearTimeout(quickAddTimer);
     quickAddTimer = undefined;
@@ -166,7 +177,7 @@
     const sessions = element('div', 'terminal-header-sessions');
     sessions.dataset.terminalSessions = '';
     const actions = element('div', 'terminal-utility-actions');
-    actions.append(terminalUtility(), link('API', '/api/'), link('Pro tools & plans', '/pro'));
+    actions.append(terminalUtility(), mapUtility(), link('API', '/api/'), link('Pro tools & plans', '/pro'));
     if (window.FynxEdition) {
       const label = element('label','terminal-edition');
       const select = element('select'); select.dataset.editionSelect = '';

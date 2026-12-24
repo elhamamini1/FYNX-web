@@ -342,5 +342,10 @@
     "name": "CME Professional or Non-Professional Data Checker for 2027",
     "description": "Answer seven questions to see whether CME’s stricter non-professional definition, in force from March 1, 2027, is likely to fit how you trade.",
     "image": "tools"
+  },
+  "finance-map.html": {
+    "name": "Finance Map: All of Finance on One Page",
+    "description": "See all of finance as one tree: personal, corporate and public finance, investing, the global financial system and regulators. Search any name and trace it.",
+    "image": "learn"
   }
 }

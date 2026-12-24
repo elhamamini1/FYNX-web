@@ -112,3 +112,5 @@ html body.fw-public #phone-menu .fw-switch button[aria-pressed=true]{color:white
     grid-column:4!important;grid-row:1!important;
   }
 }
+/* The Finance Map keeps the Terminal's amber wherever it is listed. */
+html body.fw-public .fw-directory .fw-links a[href$="/finance-map"]{color:#ffc45a!important}
