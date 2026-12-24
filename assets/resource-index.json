@@ -1777,5 +1777,269 @@
     "category": "Tools",
     "topic": "",
     "keywords": "asset allocation calculator portfolio rebalancing calculator investment fee calculator expense ratio cost"
+  },
+  {
+    "url": "/personal-finance/credit-score",
+    "title": "Credit Utilization Calculator and Credit Score Planner",
+    "description": "See how much of each credit limit you use, what to pay on each card to reach 30% or 10%, and which habits build a FICO Score. Free, with no credit check.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "credit utilization calculator credit score planner improve credit score pay down cards FICO factors"
+  },
+  {
+    "url": "/personal-finance/security-checkup",
+    "title": "Fraud Protection Checklist and Scam Check",
+    "description": "Protect your money in eight steps, find accounts with weak sign-in, check a message for scam signs and see what to do first if money is already gone.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "fraud protection checklist identity theft scam check credit freeze account security two factor"
+  },
+  {
+    "url": "/personal-finance/risk-profile",
+    "title": "Investment Risk Tolerance Questionnaire",
+    "description": "Answer eight questions to see the loss you can afford and the loss you can live with, then see what a market fall would cost you in money.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "risk tolerance questionnaire investment risk profile risk capacity quiz loss"
+  },
+  {
+    "url": "/personal-finance/retirement-accounts",
+    "title": "401(k) and IRA Contribution Calculator 2027",
+    "description": "Check 2027 and 2026 IRS limits, see if you miss employer match, compare Roth with traditional, and judge a pension lump sum or annuity offer.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "401k contribution calculator 2027 employer match IRA limit Roth vs traditional pension lump sum annuity calculator"
+  },
+  {
+    "url": "/personal-finance/estate-planner",
+    "title": "Estate Planning Checklist and Beneficiary Tracker",
+    "description": "Track your will, trust and powers of attorney, where each paper is kept, and who receives each account. Shows shares that do not add up to 100%.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "estate planning checklist beneficiary tracker will trust power of attorney organizer"
+  },
+  {
+    "url": "/corporate-finance",
+    "title": "Corporate Finance Tools: Valuation, WACC, NPV, LBO",
+    "description": "Free corporate finance models: NPV and IRR, WACC, DCF valuation, mergers and LBO, working capital, cash forecast and startup cap table. Save scenarios.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "corporate finance tools valuation NPV IRR WACC DCF LBO cap table working capital cash forecast"
+  },
+  {
+    "url": "/corporate-finance/investment-appraisal",
+    "title": "NPV and IRR Calculator with Payback and Sensitivity",
+    "description": "Calculate net present value, IRR, modified IRR, payback and profitability index. Compare two projects and test which input matters most. Free.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "NPV calculator IRR calculator payback period profitability index MIRR capital budgeting sensitivity analysis"
+  },
+  {
+    "url": "/corporate-finance/cost-of-capital",
+    "title": "WACC Calculator with Cost of Equity and Debt Mix",
+    "description": "Work out WACC and cost of equity with CAPM, test beta and premium, and find the debt level with the lowest cost of capital. Free calculator.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "WACC calculator cost of equity CAPM beta unlevered relevered optimal capital structure"
+  },
+  {
+    "url": "/corporate-finance/leverage",
+    "title": "Operating and Financial Leverage Calculator",
+    "description": "Find your break-even, see how a fall in sales hits profit, compare raising debt with selling shares, and see who is paid if a company fails.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "operating leverage financial leverage break even calculator interest coverage EBIT EPS debt vs equity recovery waterfall"
+  },
+  {
+    "url": "/corporate-finance/working-capital",
+    "title": "Working Capital and Cash Conversion Cycle Calculator",
+    "description": "Measure how long cash is tied up, see what faster payment frees, sort unpaid invoices by age, size stock orders and price invoice factoring.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "cash conversion cycle calculator DSO DIO DPO accounts receivable aging EOQ factoring cost"
+  },
+  {
+    "url": "/corporate-finance/company-valuation",
+    "title": "DCF Calculator and Company Valuation",
+    "description": "Value a company with discounted cash flow, similar companies and assets. Fill in US company figures from SEC filings and see the growth a price implies.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "DCF calculator company valuation intrinsic value multiples EV EBITDA asset based valuation reverse DCF"
+  },
+  {
+    "url": "/corporate-finance/dividends-and-buybacks",
+    "title": "Dividend Payout Ratio and Share Buyback Calculator",
+    "description": "Check if a dividend is covered by earnings and cash, see how a buyback changes earnings per share, and work out a stock split or stock dividend.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "dividend payout ratio calculator dividend coverage sustainable growth share buyback calculator EPS stock split"
+  },
+  {
+    "url": "/corporate-finance/mergers-and-lbo",
+    "title": "LBO Calculator and Merger Accretion Dilution Model",
+    "description": "Test if an acquisition raises earnings per share and how much savings it needs. Model a leveraged buyout with yearly debt, IRR and exit multiples.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "LBO calculator leveraged buyout model merger model accretion dilution synergies IRR"
+  },
+  {
+    "url": "/corporate-finance/business-budget",
+    "title": "Cash Flow Forecast and Business Budget Planner",
+    "description": "Forecast cash month by month, see when it runs out, compare results with the plan and test how a hedge protects you from a currency or price change.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "cash flow forecast template business budget runway calculator budget vs actual variance currency hedge"
+  },
+  {
+    "url": "/corporate-finance/startup-funding",
+    "title": "Cap Table Calculator with SAFE and Dilution",
+    "description": "See who owns what after a funding round with SAFEs and an option pool, and what founders receive at different sale prices. Free cap table calculator.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "cap table calculator SAFE calculator dilution startup funding round option pool exit waterfall liquidation preference"
+  },
+  {
+    "url": "/tools/bond-calculator",
+    "title": "Bond Yield Calculator: Price, YTM and Duration",
+    "description": "Calculate bond price, yield to maturity, duration and convexity, and see what a rate change does. Compare tax-free, inflation-linked and convertible bonds.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "bond calculator yield to maturity calculator bond price duration convexity tax equivalent yield convertible bond"
+  },
+  {
+    "url": "/tools/performance-analytics",
+    "title": "Sharpe Ratio, Beta and Value at Risk Calculator",
+    "description": "Measure a mix of US stocks and funds with real daily prices: return, Sharpe, Sortino, beta, alpha, largest fall and value at risk. Or use your own returns.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "Sharpe ratio calculator Sortino ratio beta calculator alpha value at risk calculator max drawdown portfolio"
+  },
+  {
+    "url": "/tools/fund-comparison",
+    "title": "ETF and Mutual Fund Comparison: Returns and Fees",
+    "description": "Compare up to 8 US ETFs or mutual funds by return, risk, largest fall and how closely they move together, then see what each fee costs you over time.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "ETF comparison tool mutual fund comparison expense ratio calculator fund overlap correlation"
+  },
+  {
+    "url": "/tools/option-pricing",
+    "title": "Black-Scholes Calculator with Greeks and Monte Carlo",
+    "description": "Price calls and puts with Black-Scholes and a binomial tree, see the Greeks and implied volatility, and simulate Asian and barrier options.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "Black-Scholes calculator option pricing calculator Greeks implied volatility binomial Monte Carlo barrier Asian option"
+  },
+  {
+    "url": "/tools/forwards-and-swaps",
+    "title": "Forward, Futures and Interest Rate Swap Calculator",
+    "description": "Work out a fair futures price, currency forward points, the value of an interest rate swap, a forward rate agreement and the risk in a credit default swap.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "futures fair value calculator currency forward calculator interest rate swap calculator FRA credit default swap"
+  },
+  {
+    "url": "/tools/trading-bias-check",
+    "title": "Trading Psychology Test: Loss Aversion and Bias Check",
+    "description": "Answer 12 questions about your trading habits, then check them against your own numbers: average win and loss, holding time and the win rate you need.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "trading psychology test loss aversion overconfidence herd behavior trading bias check expectancy"
+  },
+  {
+    "url": "/tools/money-transfer-cost",
+    "title": "Money Transfer Fee Calculator and Card Processing Cost",
+    "description": "Compare money transfer offers by what arrives, including the cost hidden in the exchange rate, and work out what card payments cost your business.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "money transfer fee calculator remittance cost exchange rate markup card processing fee calculator"
+  },
+  {
+    "url": "/tools/defi-calculator",
+    "title": "Impermanent Loss Calculator with Staking Yield",
+    "description": "See if a liquidity pool beats holding, what a staking rate is worth after fees and price changes, and how far collateral can fall before a crypto loan is sold.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "impermanent loss calculator DeFi calculator staking calculator APR to APY crypto loan liquidation"
+  },
+  {
+    "url": "/tools/islamic-finance",
+    "title": "Islamic Finance Calculator: Murabaha, Home and Sukuk",
+    "description": "Calculate a murabaha payment and compare it with a loan, plan a home purchase by shared ownership, and work out the expected return on sukuk.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "murabaha calculator Islamic mortgage calculator diminishing musharaka sukuk yield calculator"
+  },
+  {
+    "url": "/public-finance",
+    "title": "Government Finances by Country: Revenue, Debt, Deficit",
+    "description": "Compare revenue, tax, spending, deficit, debt and interest for more than 100 countries, with charts since 1980 and a ranking. World Bank data.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "government finances by country government revenue spending debt to GDP deficit comparison"
+  },
+  {
+    "url": "/public-finance/government-debt",
+    "title": "Government Debt by Country and Debt-to-GDP Calculator",
+    "description": "Compare government debt, interest cost and external debt by country, then test how interest, growth and deficits change debt to GDP over time.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "government debt by country debt to GDP ratio calculator debt sustainability external debt"
+  },
+  {
+    "url": "/public-finance/government-budget",
+    "title": "Government Budget by Country: Taxes and Spending",
+    "description": "See where a government’s money comes from and where it goes: income tax, sales tax, trade tax, wages, interest and transfers. World Bank data by country.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "government budget by country tax revenue breakdown government spending breakdown budget deficit"
+  },
+  {
+    "url": "/public-finance/us-government",
+    "title": "US National Debt, Deficit and Interest Tracker",
+    "description": "Follow US federal debt, monthly receipts and spending, the deficit and interest payments, with charts and official sources. Updated twice a day.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "US national debt tracker federal deficit monthly interest on national debt receipts outlays"
+  },
+  {
+    "url": "/financial-system/banking-indicators",
+    "title": "Banking System Indicators: Capital, Loans and Deposits",
+    "description": "Follow US bank deposits, loans and late payments, and compare bank capital, bad loans, credit and interest rates by country. Official data.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "bank capital ratio non performing loans by country US bank deposits credit card delinquency rate"
+  },
+  {
+    "url": "/financial-system/money-and-rates",
+    "title": "Money Supply (M2), Fed Balance Sheet and Money Rates",
+    "description": "Charts of US money market rates, the Federal Reserve’s balance sheet, reverse repo and money supply (M1 and M2), with official sources.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "M2 money supply chart Fed balance sheet chart money market rates commercial paper reverse repo"
+  },
+  {
+    "url": "/financial-system/capital-flows",
+    "title": "Balance of Payments by Country: Trade and Investment",
+    "description": "Compare current accounts, trade, foreign investment, remittances and central bank reserves by country, with charts since 1980 and a ranking.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "balance of payments by country current account foreign direct investment reserves remittances external debt"
+  },
+  {
+    "url": "/financial-system/commodity-prices",
+    "title": "Commodity Prices: Oil, Gas, Metals and Farm Goods",
+    "description": "Charts of oil, natural gas, gasoline, diesel and electricity prices, with US price indexes for metals, grains, cattle, coal and lumber. Official data.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "commodity prices chart crude oil price natural gas price gasoline price corn cattle steel lumber index"
+  },
+  {
+    "url": "/financial-system",
+    "title": "Financial Regulators and Central Banks Directory",
+    "description": "Find the official site of central banks, regulators and standard setters in 12 countries and regions, with a plain explanation of what each one does.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "list of financial regulators central banks directory official websites SEC FCA ECB RBI"
   }
 ]

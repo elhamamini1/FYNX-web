@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-24 — Finance tools: the remaining phases
+
+- New: 33 free pages. Personal finance (credit, fraud checkup, risk profile, 401(k), IRA and pension, estate records), `/corporate-finance` (9 workspaces), investing and specialized tools under `/tools` (bonds, performance and risk, funds, options, forwards and swaps, bias check, transfers, crypto yield, Islamic finance), `/public-finance` and `/financial-system`.
+- Every calculator can save scenarios, compare them, and print. Most tables download as CSV.
+- New data job: `refresh-finance-data.yml` publishes US series (FRED) and World Bank indicators to the `finance-data` branch twice a day. Nothing is written to main.
+- Finance Map: 487 of 691 topic pages now have a button to a tool. The other pages are reference only, or need a paid data license (listed in `docs/FINANCE-COVERAGE.md`).
+- Fixed: editing a debt in one tool keeps details that only another tool shows.
+- Details and open decisions: `docs/FINANCE-PRODUCTS.md`.
+
 ## 2026-12-24 — Personal Finance products (phase 1)
 
 - New: ten free pages under `/personal-finance`: dashboard, budget, income and expenses, net worth, debt planner, savings goals, loans, deposits, insurance and investment allocation. An entry made on one page is used by the others.

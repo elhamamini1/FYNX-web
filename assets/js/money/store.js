@@ -3,16 +3,17 @@
  * existing account sync service, only after they choose it). Nothing is copied between the two without a click.
  *
  * In the account, records use the calculatorPresets domain because the sync server accepts a fixed list of domains.
- * Ids start with "money.": one record for each kind, and one for each month of income and spending, so records stay small. */
+ * Ids start with "money.": one record for each kind, one for each month of income and spending,
+ * and one for each page with saved scenarios, so records stay small. */
 (function (root) {
   'use strict';
   const node = typeof module === 'object' && module.exports;
   const M = root.FynxMoney || (node && require('./core.js'));
   const KEY = 'fynx_money_v1', DOMAIN = 'calculatorPresets', PREFIX = 'money.', RECORD_LIMIT = 115000, DEVICE_LIMIT = 4e6;
-  const KINDS = Object.keys(M.KINDS), LABELS = {tx: 'Income and spending', recurring: 'Bills and regular income', budgets: 'Budget', assets: 'Assets', debts: 'Debts', goals: 'Savings goals', deposits: 'Deposits', policies: 'Insurance policies', holdings: 'Investments', targets: 'Investment targets', snapshots: 'Net worth history', settings: 'Settings'};
+  const KINDS = Object.keys(M.KINDS), LABELS = {tx: 'Income and spending', recurring: 'Bills and regular income', budgets: 'Budget', assets: 'Assets', debts: 'Debts', goals: 'Savings goals', deposits: 'Deposits', policies: 'Insurance policies', holdings: 'Investments', targets: 'Investment targets', snapshots: 'Net worth history', settings: 'Settings', projects: 'Saved scenarios', checks: 'Checklists', accounts: 'Account security', documents: 'Estate documents', beneficiaries: 'Beneficiaries'};
   const ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$/, bytes = v => new TextEncoder().encode(JSON.stringify(v)).length;
-  const chunkOf = (kind, id) => kind === 'tx' ? PREFIX + 'tx.' + id.slice(0, 7) : PREFIX + kind;
-  const kindOf = id => id.startsWith(PREFIX + 'tx.') ? 'tx' : id.slice(PREFIX.length);
+  const chunkOf = (kind, id) => kind === 'tx' ? PREFIX + 'tx.' + id.slice(0, 7) : kind === 'projects' ? PREFIX + 'projects.' + id.split('.')[0] : PREFIX + kind;
+  const kindOf = id => id.slice(PREFIX.length).split('.')[0];
   /* The newer edit of each item wins, so two devices can add different items at the same time. A deletion is an edit too. */
   function mergeItems(a, b) { const by = new Map(); for (const x of [...(a || []), ...(b || [])]) { const old = by.get(x.id); if (!old || (x.u || 0) >= (old.u || 0)) by.set(x.id, x); } return [...by.values()]; }
   /* Records from storage or a backup are checked with the same rules as the forms. */
