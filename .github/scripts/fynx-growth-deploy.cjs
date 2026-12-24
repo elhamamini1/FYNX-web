@@ -27,6 +27,7 @@ function prepare() {
   say(`Prepared ${result.names.join(', ')} from ${result.files.length} files.`); if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'only=' + only + '\n');
 }
 async function publish({D = require('./fynx-api-deploy.cjs'), dir = path.join(OUT, 'functions')} = {}) {
+  process.env.GCLOUD_PROJECT ||= PROJECT;
   const {execFileSync} = require('node:child_process'), zip = path.join(OUT, 'growth.zip'), code = require(path.join(dir, 'index.js')), base = `/v1/projects/${PROJECT}/locations/${REGION}/functions`, wanted = functionsOf();
   const env = Object.fromEntries(fs.readFileSync(path.join(dir, '.env'), 'utf8').split('\n').filter(Boolean).map(l => { const i = l.indexOf('='); return [l.slice(0, i), l.slice(i + 1).replace(/^"|"$/g, '')]; }));
   const specs = wanted.map(name => { const e = code[name].__endpoint || {}; if (e.scheduleTrigger || e.eventTrigger || (e.secretEnvironmentVariables || []).length) throw Error(name + ' needs a schedule, an event or a secret. Deploy it with the Firebase CLI: docs/growth/DEPLOY.md.'); return {name, labels: {'deployment-tool': 'cli-firebase', 'firebase-functions-codebase': 'growth', ...(e.callableTrigger ? {'deployment-callable': 'true'} : {})}, availableMemoryMb: e.availableMemoryMb || 256, timeout: (e.timeoutSeconds || 60) + 's', maxInstances: e.maxInstances || 2}; });
