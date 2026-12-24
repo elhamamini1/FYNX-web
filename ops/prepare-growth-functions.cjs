@@ -4,7 +4,7 @@
 const fs = require('node:fs'), path = require('node:path');
 const root = path.resolve(__dirname, '..');
 // Each entry: the exported functions and the module that holds them.
-const EXPORTS = {'growth-events.js': ['webGrowthEvent']};
+const EXPORTS = {'growth-events.js': ['webGrowthEvent'], 'growth-mail.js': ['webMailConsent', 'webMailStop', 'growthMailDelivery', 'growthMailForget']};
 function localFiles(entry, found = new Set()) {
   if (found.has(entry)) return found; found.add(entry);
   const source = fs.readFileSync(path.join(root, 'backend', entry), 'utf8');
@@ -22,6 +22,10 @@ function prepare(target) {
   const {dependencies} = JSON.parse(fs.readFileSync(path.join(root, 'backend/package.json'), 'utf8')), used = ['firebase-admin', 'firebase-functions', 'stripe'].filter(name => [...files].some(f => fs.readFileSync(path.join(functions, f), 'utf8').includes(`require('${name}`)));
   fs.writeFileSync(path.join(functions, 'package.json'), JSON.stringify({name: 'fynx-growth', private: true, main: 'index.js', engines: {node: '22'}, dependencies: Object.fromEntries(used.map(name => [name, dependencies[name]]))}, null, 2) + '\n');
   fs.writeFileSync(path.join(functions, 'index.js'), "'use strict';\nrequire('firebase-admin').initializeApp();\n" + Object.entries(EXPORTS).flatMap(([file, names]) => names.map(name => `exports.${name} = require('./${file}').${name};`)).join('\n') + '\n');
+  // Settings, not secrets. Email stays off unless both values are given when preparing the package.
+  const env = {FYNX_LIFECYCLE_MAIL: process.env.FYNX_LIFECYCLE_MAIL === 'on' ? 'on' : 'off', FYNX_MAIL_POSTAL_ADDRESS: (process.env.FYNX_MAIL_POSTAL_ADDRESS || '').replace(/["\r\n]/g, ' ').trim(), FYNX_MAIL_DAILY_LIMIT: String(Number(process.env.FYNX_MAIL_DAILY_LIMIT) || 100)};
+  if (env.FYNX_LIFECYCLE_MAIL === 'on' && env.FYNX_MAIL_POSTAL_ADDRESS.length < 10) throw Error('Marketing email needs a postal address: set FYNX_MAIL_POSTAL_ADDRESS.');
+  fs.writeFileSync(path.join(functions, '.env'), Object.entries(env).map(([k, v]) => `${k}="${v}"`).join('\n') + '\n');
   fs.writeFileSync(path.join(target, 'firebase.json'), JSON.stringify({functions: [{source: 'functions', codebase: 'growth', runtime: 'nodejs22'}]}, null, 2) + '\n');
   fs.writeFileSync(path.join(target, '.firebaserc'), JSON.stringify({projects: {default: 'fynx-c7a28'}}, null, 2) + '\n');
   const names = Object.values(EXPORTS).flat();

@@ -26,7 +26,7 @@ First-party daily totals, collected only after a visitor says yes. No outside pr
 
 1. `node ops/prepare-growth-functions.cjs` and run the command it prints. It deploys a separate `growth` codebase, so existing functions are not touched.
 2. Read the new wording in `cookie-policy.html` and `privacy.html`. Both are accurate whether counting is on or off.
-3. Set `COUNT_VISITS` to `true` in `assets/js/site-theme-init.js`, raise its version in `scripts/release-asset-overrides/design-polish-20261211.json`, and publish.
+3. Set `visits` to `true` in `FYNX_GROWTH` in `assets/js/site-theme-init.js`, raise its version in `scripts/release-asset-overrides/design-polish-20261211.json`, and publish.
 
 Until step 3 no visitor is asked and nothing is sent.
 
@@ -36,4 +36,4 @@ Add an approved test to `TESTS` in `assets/js/growth.js`, for example `{'signup-
 
 ## Rollback
 
-Set `COUNT_VISITS` to `false` and publish. Collection stops at once for new page loads. Totals are in `fynxGrowthDaily` and hold no personal data.
+Set `visits` to `false` and publish. Collection stops at once for new page loads. Totals are in `fynxGrowthDaily` and hold no personal data.

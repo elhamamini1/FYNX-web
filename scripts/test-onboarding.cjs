@@ -17,9 +17,9 @@ test('steps follow the interests in turn and beginners start with learning', () 
   assert.equal(O.plan(done(Object.keys(O.INTERESTS), 'advanced')).steps.length, 4); assert(O.plan(done(Object.keys(O.INTERESTS))).watch.length <= 8);
   assert.deepEqual(O.plan(null), {topics: [], watch: [], steps: []}); assert.equal(O.clean({v: 1, interests: ['<script>'], level: 'root'}).interests.length, 0);
 });
-function open({user = 'u1', record, search = '', topics = ['stocks', 'economics', 'technology']} = {}) {
+function open({mail = false, user = 'u1', record, search = '', topics = ['stocks', 'economics', 'technology']} = {}) {
   const dom = new JSDOM('<main><div id="fynx-home-content" tabindex="-1"><h1 id="fynx-home-briefing">Briefing</h1></div></main>', {url: 'https://fynxnews.com/home' + search, runScripts: 'outside-only'}), {window} = dom, calls = [];
-  window.setTimeout = fn => { fn(); return 1; }; if (record) window.localStorage.setItem(O.KEY, JSON.stringify(record)); if (user) window.FynxIdentity = {uid: user};
+  window.setTimeout = fn => { fn(); return 1; }; if (mail) { window.FYNX_GROWTH = {mail: true}; window.FynxSetMail = v => calls.push(['mail', v]); } if (record) window.localStorage.setItem(O.KEY, JSON.stringify(record)); if (user) window.FynxIdentity = {uid: user};
   window.FYNXYourNews = {getTopics: () => topics, setTopics: t => calls.push(['topics', t])}; window.FynxHomeDesk = {setFirstWatchlist: w => calls.push(['watch', w])};
   window.eval(read('assets/js/onboarding.js')); return {window, doc: window.document, calls, saved: () => JSON.parse(window.localStorage.getItem(O.KEY)), submit: () => window.document.querySelector('form.ob').dispatchEvent(new window.Event('submit', {cancelable: true}))};
 }
@@ -29,6 +29,10 @@ test('a new member answers once and gets topics, a watchlist and next steps', ()
   assert.deepEqual(JSON.parse(JSON.stringify(p.calls)), [['topics', ['cryptocurrency', 'blockchain']], ['watch', ['BTC-USD', 'ETH-USD', 'SOL-USD']]]); assert.equal(p.saved().done, true);
   assert.equal(p.doc.querySelector('.ob-list a').getAttribute('href'), '/learn/lessons/crypto/crypto-market-structure-in-24-7-markets');
   p.doc.addEventListener('click', e => e.preventDefault()); p.doc.querySelector('.ob-list a').click(); assert.equal(p.saved().opened.length, 1);
+});
+test('email is offered only when switched on, unticked, and sent only after a yes', () => {
+  assert.equal(open().doc.querySelector('[name=mail]'), null); const no = open({mail: true}); assert.equal(no.doc.querySelector('[name=mail]').checked, false); no.doc.querySelector('[value=stocks]').checked = true; no.submit(); assert.equal(no.calls.some(c => c[0] === 'mail'), false);
+  const yes = open({mail: true}); yes.doc.querySelector('[name=mail]').checked = true; yes.submit(); assert.deepEqual(yes.calls.filter(c => c[0] === 'mail').map(c => c[1]), [true]);
 });
 test('topics a reader already chose are kept', () => { const p = open({topics: ['world']}); p.doc.querySelector('[value=crypto]').checked = true; p.submit(); assert.deepEqual([...p.calls[0][1]], ['world', 'cryptocurrency', 'blockchain']); });
 test('topics wait for a new account that is still loading, and are set once', () => {
