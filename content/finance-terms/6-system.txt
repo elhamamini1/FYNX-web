@@ -1,0 +1,454 @@
+# finance | Finance | @=finance
+Finance is the management of money: how people, companies and governments raise it, spend it, save it, invest it and protect it over time.
+It connects those who have money to spare with those who need it. Savers, borrowers and investors meet through banks, markets and funds. Three ideas run through all of it: time, risk and value.
+Almost every plan has a money side, from buying a home to building a railway or paying for a retirement.
+A family saves in a bank, the bank lends to a bakery, the bakery hires staff, and the government taxes and spends part of what is earned. That whole loop is finance.
+Finance can help growth, but it can also spread trouble. Debt that no one understands has caused many crises.
+
+# financial-system | Financial System | @=system, @=financial-system
+The financial system is the network of markets, institutions, instruments, services and regulators that moves money through an economy.
+It takes savings from households and companies and channels them to borrowers and investors. It also carries payments, shares out risk and sets prices such as interest rates.
+Without it, every business would have to grow from its own savings and every payment would need cash by hand.
+You deposit $1,000. Your bank lends part of it to a farmer, who pays a supplier through a card network, while a regulator checks that the bank is sound.
+Because everything is linked, one failure can spread. The crisis of 2008 began with US mortgages and reached almost every country.
+
+# financial-markets | Financial Markets | Financial markets, @financial-system.markets
+A financial market is any place or network where people buy and sell financial assets such as shares, bonds, currencies and derivatives.
+Some are exchanges with central order books; others are networks of dealers. Primary markets sell new assets; secondary markets trade existing ones.
+Markets set prices, help companies and governments raise money and let investors sell when they need cash.
+A company sells new shares for $20 in the primary market. A week later investors trade them at $23 among themselves, and the company receives nothing more.
+Prices reflect opinion as well as fact. Markets can be wrong for a long time, and they can stop working under stress.
+
+# money-market | Money Market | Money, Money market
+The money market is where banks, companies and governments borrow and lend for short periods, usually up to one year.
+Main instruments are Treasury bills, commercial paper, certificates of deposit and repo. Amounts are large and risk is generally low. Central banks work here to steer short-term rates.
+It lets organizations cover brief gaps and put spare cash to work overnight.
+A company has $20 million that it needs in 30 days. It buys Treasury bills instead of leaving the cash idle and earns about $65,000 at 4%.
+It looks calm until trust disappears. In 2008 and again in March 2020, parts of it froze and central banks had to step in.
+
+# capital-market | Capital Market | Capital market
+The capital market is where companies and governments raise long-term money by selling shares and bonds.
+It has an equity side, for shares, and a debt side, for bonds and long loans. New issues are sold in the primary market and then traded in the secondary market.
+It pays for factories, technology and infrastructure that short-term loans could not support.
+A power company needs $500 million for a wind farm. It sells $300 million of 20-year bonds and $200 million of new shares.
+Prices move with interest rates and mood. A window that is wide open this month can be closed the next.
+
+# stock-market | Stock Market (Equity Market) | @markets.capital-equity, @capital-market.equity
+The stock market, or equity market, is where shares of companies are issued, bought and sold.
+Shares trade on exchanges and other venues. An index such as the S&P 500 tracks a group of them. Prices follow expected profits, interest rates and sentiment.
+It lets companies raise money without debt and lets ordinary people own part of large businesses.
+An index moves from 4,000 to 4,200, a gain of 5%. A $10,000 index fund grows to about $10,500, before dividends and fees.
+It is only one part of finance, although it gets most of the headlines. It can fall by half, and it does not always reflect how the economy is doing.
+
+# bond-market | Bond Market (Debt Market) | @markets.capital-debt, @capital-market.debt
+The bond market, or debt market, is where governments and companies borrow by selling bonds and where investors trade them.
+Most trading takes place between dealers rather than on an exchange. Prices and yields move in opposite directions. The market includes government, municipal, corporate and securitized debt.
+Its yields set the cost of mortgages, company loans and government borrowing.
+A bond with a $50 coupon trades at $950 instead of $1,000. Its current yield is 5.26%, not 5%.
+Many bonds trade rarely, so a quoted price may not be one you can get. Losses are real when rates rise.
+
+# forex-market | Forex Market (Foreign Exchange) | Forex, Forex market
+The forex market is the global network where currencies are exchanged for one another.
+It has no central building. Banks, companies, funds and individuals trade electronically, 24 hours a day from Monday to Friday. Trillions of dollars change hands daily, which makes it the largest financial market.
+It makes international trade, travel and investment possible.
+A French firm needs $1 million to pay a US supplier. At 1.10 dollars per euro, it sells about 909,000 euros.
+Retail traders often use high leverage, and brokers in many countries must publish that most of these accounts lose money.
+
+# derivatives | Derivatives | @markets.derivatives, @instruments.derivatives, @financial-instruments.derivatives
+A derivative is a contract whose value depends on something else, such as a share, currency, interest rate or commodity.
+The main types are forwards, futures, options and swaps. Some trade on exchanges; others are agreed privately. They usually need little money up front compared with the exposure they create.
+They let companies pass on risks they do not want and let traders take a view cheaply.
+An airline fixes its fuel cost with futures. A trader on the other side accepts the risk in the hope of profit.
+Small deposits mean big gains and big losses. Some positions can lose more than the money put in.
+
+# derivatives-market | Derivatives Market
+The derivatives market is where contracts such as futures, options and swaps are traded.
+One part is on exchanges, with standard contracts and a clearing house. The other is over the counter, with terms agreed between two parties, often through a bank.
+It is where the world's interest rate, currency and commodity risks are shared out.
+A pension fund swaps floating payments for fixed ones with a bank. The bank offsets its risk with futures on an exchange.
+Totals quoted in the hundreds of trillions are notional amounts, used to calculate payments. The money actually at risk is far smaller, though still large.
+
+# commodity-market | Commodity Market | @markets.commodity, Commodity market
+A commodity market is where raw materials such as oil, metals and crops are bought and sold.
+Physical markets deal in real goods for delivery. Futures markets deal in contracts for later dates, most of which are closed before delivery. Quality and location affect the price.
+Producers and users get a public price and a way to protect themselves against changes.
+A farmer sells futures on 5,000 bushels of corn at $4.50 in spring. Whatever the harvest price, she has fixed about $22,500.
+Prices can swing wildly. In April 2020, one US oil contract fell below zero because there was nowhere left to store the oil.
+
+# private-markets | Private Markets
+Private markets are where companies, loans and property are bought and sold without a public exchange.
+They include private equity, venture capital, private credit and real assets. Deals are negotiated, and money is usually invested through funds that last about ten years.
+More companies now stay private for longer, so some growth happens before the public can buy.
+A fund buys 40% of a software firm for $20 million after three months of checks and holds it for six years.
+There is no daily price and no quick exit. Access is often limited to wealthy or professional investors.
+
+# financial-institutions | Financial Institutions | Financial institutions, @financial-system.institutions
+A financial institution is an organization whose business is handling money, such as a bank, insurer, fund, broker or exchange.
+Some take deposits and lend. Others invest pooled savings, cover risk or run the systems that trades and payments pass through. Most need a license.
+They gather many small sums, check borrowers and spread risk in ways individuals cannot.
+A million customers deposit $2,000 each. The bank can then make thousands of loans of different sizes and lengths.
+Institutions can fail. Check who regulates yours and what protection you would have.
+
+# central-banks | Central Banks
+A central bank is the public institution that manages a country's money, interest rates and often the safety of its banks.
+It issues currency, sets a policy rate, holds reserves and lends to banks in a crisis. Examples are the US Federal Reserve, the European Central Bank and the Bank of England.
+Its decisions affect mortgage costs, jobs, prices and the exchange rate.
+Inflation is 6% against a target of 2%. The central bank raises its rate from 2% to 4%, loans become dearer and spending slows.
+Its tools work with long delays. Many countries keep it independent so that politicians cannot push for cheap money before elections.
+
+# multilateral-institutions | Multilateral Financial Institutions | Multilateral bodies, Global bodies, Central and multilateral
+Multilateral financial institutions are organizations owned by many countries that lend, advise or coordinate on money and development.
+Members provide capital and vote, often in proportion to their share. The IMF helps countries in payment trouble, the World Bank funds development, and the BIS serves central banks.
+Some problems, such as a currency crisis, cross borders and need more than one country to solve.
+A small country runs out of foreign reserves. The IMF lends $2 billion, and the World Bank funds a power project.
+Critics say richer members have too much influence and that loan conditions can hurt poor households.
+
+# deposit-taking-institutions | Deposit-Taking Institutions | Deposit-taking, Deposit taking
+A deposit-taking institution accepts money from the public, keeps it available and uses much of it to make loans.
+The group includes commercial banks, savings banks, credit unions and building societies. They need a license, must hold capital and are closely supervised.
+They turn small, short-term deposits into larger, longer loans, which is one of the basic jobs of finance.
+Deposits of $100 million fund $80 million of loans at 7% while depositors are paid 3%. The difference pays costs and profit.
+Loans cannot be recalled overnight, so if everyone withdraws at once, even a healthy bank has a problem. Deposit insurance reduces that fear.
+
+# investment-funds | Investment Funds | Funds
+An investment fund collects money from many investors and invests it as one portfolio.
+Each investor owns units and shares the gains and losses. Funds can be public, such as mutual funds and ETFs, or private, such as hedge and private equity funds.
+A small sum can own a slice of hundreds of assets, managed by professionals.
+Ten thousand people invest $1,000 each. The $10 million fund buys 200 companies, and each person owns a tiny part of all of them.
+Look at total yearly cost, what the fund holds and how quickly you can take money out.
+
+# financial-intermediaries | Financial Intermediaries | Intermediaries, Other intermediaries
+A financial intermediary stands between those who have money and those who need it, or between buyers and sellers.
+Banks, brokers, funds, insurers and finance companies are all intermediaries. They match amounts and time periods, check risk and handle paperwork.
+Finding, trusting and paying a stranger directly would be slow and dangerous.
+A saver wants to lend $5,000 for one year. A business wants $500,000 for ten. A bank makes both possible.
+Every link in the chain takes a fee. Ask what each one adds.
+
+# financial-market-infrastructure | Financial Market Infrastructure | @institutions.infrastructure, @auxiliary-and-captive.infrastructure
+Financial market infrastructure is the set of systems that let trades and payments be completed safely.
+It includes exchanges, clearing houses, securities depositories, payment systems and trade databases. They record who owns what and make sure both sides of a deal are carried out.
+It is invisible when it works. When it stops, markets and wages stop too.
+You buy a share. The exchange matches the order, the clearing house guarantees it, and the depository records you as owner.
+A few systems carry enormous amounts, so regulators require backups and strong finances.
+
+# captive-finance | Captive Financial Companies | Captives, Captive
+A captive is a financial company that serves mainly its own parent group.
+A captive finance company, such as a carmaker's lending arm, helps customers buy the parent's products. A captive insurer covers the parent's own risks instead of buying cover outside.
+It can raise sales, lower insurance costs and keep profit inside the group.
+A truck maker's finance arm offers 3% loans when banks charge 7%. More trucks are sold, which is worth more than the lost interest.
+If the parent gets into trouble, the captive often does too. Tax authorities look closely at captive insurers.
+
+# special-purpose-vehicle | Special Purpose Vehicle (SPV) | SPVs
+A special purpose vehicle is a separate legal company created for one task, such as holding a building or a pool of loans.
+Its assets and debts are kept apart from the parent, so if one fails the other may be protected. It is common in securitization, project finance and joint investments.
+Investors can judge one asset without worrying about the rest of the business.
+Four partners set up an SPV to own a $50 million solar farm. The bank's loan is secured only on that farm.
+SPVs can also be used to hide debt. Enron's collapse in 2001 is the best-known warning.
+
+# financial-instruments | Financial Instruments | Financial instruments, @financial-system.instruments
+A financial instrument is a contract that is an asset for one side and a debt or ownership claim for the other.
+Cash, deposits, loans, bonds, shares, fund units and derivatives are all instruments. Each sets out who pays whom, when and on what conditions.
+They are the things people actually buy, sell and hold in finance.
+A bond is an asset for the investor who holds it and a liability for the company that issued it. Same paper, two sides.
+Read the terms before the name. Two products both called notes can carry completely different risks.
+
+# debt | Debt | @instruments.debt, @financial-instruments.debt
+Debt is money borrowed that must be paid back, usually with interest.
+As an instrument it includes loans, bonds, bills and credit. Terms set the amount, the rate, the dates, the security and the order of payment if the borrower fails. Lenders are paid before owners.
+It lets people and companies use future income today.
+A company with $4 million of debt at 6% must pay $240,000 a year, whether it makes a profit or not.
+Useful debt pays for something that earns more than it costs. Dangerous debt grows faster than the income that supports it.
+
+# fund-units | Fund Units
+A fund unit is one equal share in an investment fund. Its value is the fund's net assets divided by the number of units.
+When you invest, you receive units; when you sell, they are redeemed or traded. The unit price moves with the value of what the fund owns.
+Units let people of very different means own the same portfolio.
+A fund has assets of $50 million, debts of $1 million and 2 million units. Each unit is worth $24.50.
+A low unit price does not mean a cheap fund. What matters is what it holds and what it costs.
+
+# hybrid-securities | Hybrid Securities | Hybrid
+A hybrid security mixes features of debt and equity in one instrument.
+Convertible bonds pay interest but can become shares. Preference shares pay a set dividend but rank below debt. Perpetual bonds have no end date.
+Issuers get flexible funding, and investors get more income than ordinary bonds or some chance to share in growth.
+A $1,000 convertible pays 3% and can be exchanged for 20 shares. If the share price goes above $50, converting is worth more than the $1,000.
+In a crisis, hybrids often behave like shares, just when you want them to behave like bonds.
+
+# securitized-products | Securitized Products | Securitized
+A securitized product is a security backed by a pool of loans, such as mortgages, car loans or card debts.
+The loans are moved to a special company, which sells securities paid from the borrowers' payments. It is usually split into layers: the safest is paid first, the riskiest takes the first losses.
+Lenders get their money back sooner and can lend again, while investors choose the risk they want.
+A $100 million pool has an $80 million senior layer, a $15 million middle layer and a $5 million bottom layer. The first $5 million of losses hits only the bottom.
+Poor loans inside a safe-looking wrapper were at the center of the 2008 crisis.
+
+# structured-products | Structured Products | Structured
+A structured product is a ready-made investment that combines a bond or deposit with derivatives to give a specific payoff.
+It might return your money plus part of any rise in an index, or pay a high coupon unless a share falls too far. It is a promise by the bank that issues it.
+It offers a result that ordinary shares or bonds cannot give on their own.
+You invest $1,000 for five years. You get back at least $1,000, plus 60% of any index gain. If the index rises 40%, you receive $1,240.
+Costs are hidden in the terms, selling early is hard, and if the bank fails you can lose everything, even with protection.
+
+# forward-contract | Forward Contract | Forwards
+A forward is a private agreement to buy or sell something at a set price on a future date.
+The two sides choose the amount, date and price. No money usually changes hands at the start, and the contract is settled at the end by delivery or a cash payment.
+It fixes a future price exactly to the need of the user.
+A coffee roaster agrees to buy 10,000 kg at $5 in six months. If the price is $6 on that day, it has saved $10,000.
+There is no exchange behind it. If the other side fails, your protection disappears, and leaving early requires a new agreement.
+
+# futures | Futures
+A futures contract is a standard agreement, traded on an exchange, to buy or sell something at a set price on a future date.
+Both sides post a deposit called margin. Gains and losses are added or taken every day, and a clearing house stands in the middle. Most positions are closed before delivery.
+Futures offer a public price, low cost and little risk that the other side fails to pay.
+One crude oil contract covers 1,000 barrels. If the price rises by $2, the buyer gains $2,000, on a deposit that may be around $6,000.
+Leverage is built in. A small move against you can use up the deposit and bring a demand for more the same day.
+
+# options | Options | @derivatives.options, @exchange-traded.options
+An option gives its buyer the right, but not the obligation, to buy or sell something at a set price until or on a set date.
+A call is the right to buy; a put is the right to sell. The buyer pays a premium. The seller keeps it and must deliver if the buyer uses the right.
+Buyers can limit their loss to the premium. That makes options useful for insurance and for taking a view.
+You pay $200 for a call on 100 shares at $50. If the price reaches $55, the right is worth $500 and you gain $300. If it stays below $50, you lose $200.
+Time works against buyers. Sellers earn small, regular amounts and can face very large losses.
+
+# swaps | Swaps
+A swap is an agreement in which two parties exchange streams of payments for a set period.
+The most common is an interest rate swap, where one side pays a fixed rate and the other a floating rate on the same notional amount. Other kinds exchange currencies, returns or credit risk.
+It changes the nature of a debt or investment without selling it.
+A firm pays 5% fixed on $10 million and receives a floating rate that turns out to be 6%. The net receipt is $100,000 for the year.
+The value can swing far as rates move, and ending early may cost a lot.
+
+# insurance-claims | Insurance Claims
+An insurance claim is a request to an insurer to pay for a loss covered by a policy.
+The insured reports the event and gives proof. The insurer checks cover, estimates the damage and pays, less the deductible. As a financial instrument, a policy is a claim that pays only if something happens.
+The claim is the moment that shows whether the insurance was worth buying.
+Hail causes $8,000 of damage to a roof. The policy covers hail with a $1,000 deductible, so the insurer pays $7,000.
+Report quickly, take photographs and keep receipts. Late or incomplete claims are often reduced or refused.
+
+# financial-services | Financial Services | Financial services, @financial-system.services
+Financial services are the activities firms perform to help people and businesses handle money.
+They include banking, payments, lending, investment banking, trading, asset management, insurance, clearing and data. Firms earn fees, interest or commission.
+They save customers time and give them skills and access they would not have alone.
+A small exporter uses a bank account, a loan, currency exchange, cargo insurance and a payment service in a single sale.
+Prices are often unclear. Compare the total cost, including hidden margins on rates.
+
+# banking | Banking | @services.banking
+Banking is the business of taking deposits, making loans and moving money for customers.
+Banks earn the gap between the interest they receive and the interest they pay, plus fees. They hold only part of deposits as cash and lend the rest, so rules require capital and liquid assets.
+Banking keeps wages, bills and business running and creates much of the money we use when loans are made.
+A bank pays 2% on $50 million of deposits and earns 6% on $45 million of loans. That is $2.7 million in and $1 million out.
+A small share of bad loans can wipe out a bank's profit, because its own capital is thin.
+
+# payments | Payments | @services.payments, @banking-and-payments.payments
+A payment is the transfer of money from one person or organization to another in exchange for something owed.
+It can be made with cash, a card, a bank transfer or a phone. Behind a card payment, the shop's bank, the card network and your bank exchange messages, then settle the money later.
+Trade depends on payments being quick, cheap and trusted.
+A $100 card payment may bring the shop about $97.50, after fees to the banks, the network and the processor.
+Fees and fraud protection differ by method. Cards often allow a dispute; bank transfers and cash usually do not.
+
+# lending | Lending
+Lending is giving money to someone who promises to repay it, usually with interest.
+A lender checks income, credit history and security, sets a rate that covers its funding cost and expected losses, and watches the loan until it is repaid.
+It turns savings into homes, equipment and growth.
+A lender funds itself at 3%, spends 1.5% on costs and expects to lose 1% to defaults. It needs to charge more than 5.5% to make a profit.
+Easy lending feels good while it lasts. Loans made in good times often go bad together when the economy turns.
+
+# investment-banking | Investment Banking | Investment bank, Investment banking
+Investment banking helps companies and governments raise money and carry out large transactions.
+Bankers advise on mergers, sell new shares and bonds to investors, and arrange loans. They are paid mostly with fees on completed deals.
+Few organizations sell shares or buy a rival often enough to have that skill in-house.
+A company raises $300 million in a share sale and pays the banks 4%, or $12 million, for pricing, paperwork and finding buyers.
+Fees usually depend on closing, so advice can lean toward doing the deal.
+
+# trading | Trading
+Trading is buying and selling financial assets, for clients or for a firm's own account.
+Institutions trade to fill customer orders, manage risk or make a profit from price moves. Trades go through exchanges or directly between dealers.
+Active trading lets investors enter and leave positions and helps prices adjust to news.
+A dealer buys $5 million of bonds from a client at 99.50 and sells them to another at 99.60, earning $5,000.
+Every trade has costs and someone on the other side. Frequent trading without an advantage usually loses money.
+
+# brokerage | Brokerage (Broking) | @services.broking, @trading-and-broking.broking, Brokers
+Brokerage, or broking, is arranging the purchase or sale of investments for clients in return for a fee or commission.
+A broker sends your order to a market, holds or records your investments, and reports the result. Some also advise and lend. Many online brokers charge no commission and earn from spreads, interest or payments for order flow.
+Most people cannot trade directly on an exchange, so a broker is their door to the market.
+You place an order for 50 shares at up to $30. The broker finds a seller at $29.98, and the total is $1,499.
+Zero commission does not mean zero cost. Check the regulator's register before sending money, since fake brokers are common.
+
+# asset-management | Asset Management | @services.asset, Asset management, Asset managers
+Asset management is investing money on behalf of others, such as pension funds, insurers and individuals.
+Managers set a strategy, research and trade, control risk and report results. They usually charge a percentage of the money they look after.
+It gives clients professional skill, scale and diversification.
+A firm manages $2 billion for a fee of 0.5%, earning $10 million a year. If markets rise 10%, so does its fee.
+A manager's income depends on size, which can tempt it to grow too large for its strategy. Compare results after fees.
+
+# wealth-management | Wealth Management | @services.wealth, Wealth management
+Wealth management combines investment management with planning for tax, retirement, estates and borrowing, mainly for wealthier clients.
+A manager builds a full plan and brings in lawyers and tax experts when needed. Fees are often a yearly percentage of assets, falling as the amount grows.
+Large or complicated finances have parts that affect each other, and one plan can catch what separate advisers miss.
+A business owner sells her company for $5 million. Her adviser spreads the tax, sets up a trust and builds an income portfolio.
+Ask whether the adviser must act in your best interest and how they are paid for each product.
+
+# clearing | Clearing
+Clearing is the step between agreeing a trade and completing it, in which obligations are checked, netted and guaranteed.
+A clearing house works out what each member owes after offsetting trades. In many markets it becomes the buyer to every seller and the seller to every buyer.
+It greatly reduces the number of payments and the danger that one failure spreads.
+A bank buys 1,000 shares and sells 900 of the same share in one day. After netting, only 100 shares need to be delivered to it.
+Risk is gathered in one place, not removed. A clearing house has to be extremely strong.
+
+# custody | Custody | Custody, Custodians
+Custody is the safekeeping of investments on behalf of their owners.
+A custodian holds securities and cash apart from its own assets, settles trades, collects dividends and interest, and keeps records. For digital assets, it means looking after the private keys.
+If your manager or broker fails, assets held properly in custody should still belong to you.
+A fund with $1 billion uses a custodian bank. The manager can give trading orders but cannot simply take the money.
+Rules on separating client assets differ. In crypto, some platforms mixed customer funds with their own, and customers lost them.
+
+# credit-ratings | Credit Ratings | Ratings, Rating agencies
+A credit rating is an opinion on how likely a borrower, such as a company or government, is to repay its debt.
+Agencies such as S&P, Moody's and Fitch study finances and give a letter grade, from AAA at the top to D for default. Grades of BBB-/Baa3 and above are called investment grade.
+Ratings affect the interest a borrower pays, and many funds may hold only certain grades.
+A company is cut from BBB- to BB+. Some funds must sell its bonds, and its next loan costs 1.5 points more.
+The borrower usually pays for the rating, which creates a conflict. Many top-rated mortgage bonds failed in 2008.
+
+# market-data | Market Data | data, Market data
+Market data is the flow of information about prices, trades, volumes and quotes, along with company and economic figures.
+Exchanges and data companies collect and sell it. Real-time data costs more than data delayed by 15 minutes or so.
+Traders, risk systems, funds and apps cannot work without it.
+A fund values 400 holdings every evening. One wrong price could make every investor's unit value wrong.
+Free figures may be late or incomplete. Check the time stamp before you act on a price.
+
+# financial-regulators | Financial Regulators | Regulators
+A financial regulator is a public authority that sets and enforces rules for banks, markets, insurers and other financial firms.
+It gives licenses, checks capital and conduct, investigates and can fine or close firms. Some countries have one main regulator; others divide the work.
+Customers cannot inspect a bank's books, and one failure can hurt many people who had nothing to do with it.
+An online firm offers 12% a month. A regulator's website shows it has no license and has already been warned against.
+Regulation lowers risk but does not remove it. A licensed product can still lose money.
+
+# global-standard-setters | Global Financial Standard Setters | Global standards, Global standard setters
+Global standard setters are international bodies that write common rules for banks, markets, insurers, accounting and fighting money laundering.
+Examples are the Basel Committee, IOSCO, IAIS, FATF and the IASB. Most have no legal power; countries agree to put the standards into their own laws.
+Money crosses borders easily, so weak rules in one country can harm others.
+The Basel Committee agrees on minimum bank capital. Each country then writes its own version into law.
+Adoption is uneven. The same standard can be strict in one country and full of exceptions in another.
+
+# banking-regulation | Banking Regulation | @financial-system.regulators.banking, @global-standard-setters.banking, @united-states.banking, @india.banking
+Banking regulation is the set of rules that keeps banks safe and fair to customers.
+Banks need a license, must hold minimum capital and liquid assets, and face regular inspections. Deposit insurance and special procedures for failing banks protect customers.
+A bank uses other people's money with a thin layer of its own, so failure hurts depositors and the economy.
+A bank has $1 billion of risk-weighted loans and must hold 10% capital. If losses reduce its $100 million of capital to $80 million, it must raise money or shrink.
+Strict rules can push risky lending to firms outside the banking system.
+
+# securities-regulation | Securities Regulation | Securities
+Securities regulation is the set of rules for issuing and trading investments such as shares, bonds and funds.
+Companies must publish honest information, brokers need licenses, and insider trading and manipulation are illegal. Regulators can fine, ban and refer cases for prosecution.
+Investors will only risk their savings if they trust the information and the market.
+A director hears that a merger is coming and buys shares the day before the news. Trading records reveal it, and he must give up the profit and pay a penalty.
+Disclosure does not mean approval. A regulator checks that risks are stated, not that the investment is good.
+
+# derivatives-regulation | Derivatives Regulation | @financial-system.regulators.derivatives, @united-states.derivatives
+Derivatives regulation covers contracts such as futures, options and swaps.
+After 2008, many countries required standard swaps to go through clearing houses, trades to be reported and more collateral to be posted. Position limits can stop one trader from controlling a market.
+Hidden derivatives exposure turned the troubles of a few firms into a global crisis.
+Two banks agree on a swap. It is reported to a database and cleared, so a regulator can see who owes what.
+Rules differ between countries, and firms active in several must follow all of them.
+
+# insurance-regulation | Insurance Regulation | @financial-system.regulators.insurance, @global-standard-setters.insurance, @united-states.insurance, @india.insurance
+Insurance regulation makes sure that insurers can pay claims and treat customers fairly.
+Regulators license companies, check that reserves and capital are large enough, review policy wording and sometimes approve prices.
+A customer may pay premiums for 30 years before making a claim, so the insurer must still be strong then.
+An insurer expects $500 million of claims and must hold that much in reserves, plus extra capital for a bad year.
+Protection if an insurer fails varies by country and type of policy and has limits.
+
+# pension-regulation | Pension Regulation | @financial-system.regulators.pension, @india.pension
+Pension regulation protects the retirement savings of workers.
+Rules cover how contributions are collected, how money is invested, what fees may be charged and whether employers keep promised schemes properly funded.
+Members rarely choose the managers and may not notice a problem for decades.
+A company's scheme has $80 million for promises worth $100 million. The regulator requires a plan to fill the $20 million gap.
+Regulation does not guarantee a good return in a defined contribution plan. The investment risk is still yours.
+
+# self-regulatory-organizations | Self-Regulatory Organizations (SRO) | Self-regulatory
+A self-regulatory organization is an industry body that writes and enforces rules for its own members, usually under a government regulator.
+It can license people, inspect firms, settle disputes and issue fines. FINRA and the National Futures Association in the United States are examples.
+Practitioners know the details of their trade, and the members pay the cost instead of taxpayers.
+A broker pushes unsuitable products to retirees. The SRO fines the firm and bars the broker.
+An industry policing itself has a natural conflict of interest, which is why a public regulator watches over it.
+
+# monetary-policy | Monetary Policy
+Monetary policy is how a central bank influences interest rates and the amount of money to steer inflation and the economy.
+The main tool is a policy interest rate. Others are buying and selling bonds, reserve requirements and public guidance about future plans.
+It affects loans, savings, share prices, jobs and the exchange rate.
+Inflation is above target, so the central bank raises its rate by one point. Payments on a floating $300,000 loan go up by about $3,000 a year.
+Effects take a year or more to appear in full. Policy that is too tight brings recession; too loose, and inflation spreads.
+
+# monetary-policy-goals | Goals of Monetary Policy | @monetary-policy.goals
+The goals of monetary policy are the results a central bank is told to aim for, most often stable prices.
+Many target inflation of around 2%. Some, like the US Federal Reserve, also have a duty to support employment. Others look after the exchange rate or financial stability.
+A clear goal makes decisions predictable and lets the public judge the bank.
+Inflation is 4% and unemployment is rising. A bank with a single inflation goal may raise rates; one with two goals has to weigh both.
+Goals can conflict. No interest rate can fix high prices and weak growth at the same time.
+
+# price-stability | Price Stability
+Price stability means that the general level of prices changes slowly and predictably, so money keeps most of its value.
+Central banks usually define it as low positive inflation, often about 2% a year, not zero. A small cushion helps avoid falling prices.
+Families and companies can plan, save and sign long contracts without guessing what money will be worth.
+At 2% inflation, $100 of goods costs about $122 after ten years. At 8%, it costs about $216.
+Averages hide differences. Rent and food may rise far faster than the official figure for your household.
+
+# economic-growth | Economic Growth | Growth
+Economic growth is the increase in the value of goods and services an economy produces, usually measured by real GDP.
+Real figures remove inflation. Growth comes from more workers, more equipment and better ways of working. Central banks support it by keeping borrowing affordable when inflation allows.
+It tends to bring more jobs, higher incomes and more tax to pay for services.
+An economy of $1 trillion grows 3% a year. In 24 years, it is about twice as large.
+GDP does not show who benefits or what happens to nature. Population growth can hide stagnant income per person.
+
+# employment | Employment and Monetary Policy | jobs
+Employment is a goal of some central banks, which try to keep as many people in work as possible without causing high inflation.
+Low interest rates encourage companies to invest and hire. Officials watch unemployment, wages and job openings to judge how much slack is left.
+Work is most people's main income, and long unemployment can damage a career for years.
+Unemployment rises from 4% to 6% while inflation is low. The central bank cuts rates to encourage hiring.
+Nobody knows the exact level of full employment. Monetary policy cannot create skills or bring jobs to a particular town.
+
+# monetary-policy-tools | Monetary Policy Tools | @monetary-policy.tools
+Monetary policy tools are the instruments a central bank uses to influence interest rates and money in the economy.
+They include the policy rate, open market operations, reserve requirements, asset purchases and sales, and guidance about future decisions.
+Different situations need different tools. When rates are near zero, cutting them further has little effect.
+In a crash, a bank cuts its rate from 1.5% to 0.25%, then buys $500 billion of bonds and promises low rates for a year.
+Large tools have side effects, such as higher asset prices or losses for the central bank when rates rise.
+
+# policy-rate | Policy Interest Rate | Policy rate
+The policy rate is the interest rate a central bank sets to guide borrowing costs in the whole economy.
+Names differ: the federal funds target range in the United States, Bank Rate in the United Kingdom, the repo rate in India. Banks base many of their own rates on it.
+It is the most watched number in finance, because mortgages, savings, bonds and currencies react to it.
+The policy rate rises from 3% to 4%. A bank raises its variable business loan from 6% to 7%, and savings accounts pay a little more.
+Fixed mortgage rates follow long-term bond yields more than the policy rate, so they can move the other way.
+
+# open-market-operations | Open Market Operations | Open market ops
+Open market operations are a central bank's purchases and sales of securities, mostly government bonds, or repo deals, to steer short-term interest rates.
+Buying puts reserves into the banking system and tends to lower rates. Selling or reverse repos take reserves out and tend to raise them.
+They keep market rates close to the target from day to day.
+Overnight rates climb above target. The central bank lends $20 billion against bonds for one night, and rates settle.
+These routine actions are different from quantitative easing, which is much larger and aims at long-term rates.
+
+# reserve-requirements | Reserve Requirements (Reserve Ratio) | Reserve ratios
+A reserve requirement is the share of deposits that banks must keep as reserves at the central bank or as cash.
+A higher ratio leaves less to lend; a lower one frees money. China and India have used it actively. The United States set its requirement to zero in 2020, and several other countries have none.
+It is a direct way to influence lending and make sure that banks have some ready cash.
+Deposits are $100 billion and the ratio is 8%, so $8 billion is held. A cut to 7% frees $1 billion.
+Frequent changes disrupt banks. Many central banks now rely on interest rates and liquidity rules instead.
+
+# quantitative-easing | Quantitative Easing (QE) | QE
+Quantitative easing is when a central bank creates money to buy large amounts of bonds, in order to lower long-term interest rates.
+It is used when the policy rate is already near zero. Buying pushes bond prices up and yields down and fills banks with reserves.
+It aims to make mortgages and company borrowing cheaper when normal tools have run out. It was used widely after 2008 and in 2020.
+A central bank buys $1 trillion of bonds, and ten-year yields fall from 2.0% to 1.5%. Homeowners refinance.
+It tends to raise the price of shares and property, which benefits people who already own them. Ending it can unsettle markets.
+
+# quantitative-tightening | Quantitative Tightening (QT) | QT
+Quantitative tightening is when a central bank reduces the bonds it holds, taking money out of the banking system.
+It can let bonds mature without replacing them or sell them. Reserves fall, and long-term rates may face upward pressure. It reverses quantitative easing.
+It brings the central bank's holdings back toward normal and supports the fight against inflation.
+A bank holds $5 trillion of bonds and lets $60 billion a month run off. After a year it holds $4.28 trillion.
+Nobody knows exactly how low reserves can go. In September 2019, US overnight rates jumped when they became scarce.
+
+# money-supply | Money Supply
+The money supply is the total amount of money available in an economy, including cash and bank deposits.
+Narrow measures such as M1 count cash and spending accounts. Broad measures such as M2 add savings and similar deposits. Most money is created when banks make loans.
+Large changes can be linked to inflation and growth, so analysts watch it.
+A bank lends $10,000 by adding it to a customer's account. The money supply has grown by $10,000, though no notes were printed.
+The link with prices is loose in the short run. Money can grow quickly while people hold it instead of spending.

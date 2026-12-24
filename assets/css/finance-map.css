@@ -70,7 +70,8 @@ html[data-theme=dark] .fm-main{--fm-pale:#4b3a17;--fm-line:#7d8a82;--fm-paper:#0
 .fm .fm-path button{border:0;background:none;padding:0;min-height:30px!important;font-size:13px;font-weight:500;color:var(--fynx-muted);text-decoration:underline;text-underline-offset:3px;flex:none}
 .fm-path span{padding:0 7px}
 .fm .fm-info button.fm-close{padding:0;width:44px;font-size:22px;font-weight:400}
-.fm .fm-info button.fm-deeper{background:var(--fm-amber);border-color:var(--fm-amber);color:var(--fm-on)}
+a.fm-open{display:inline-flex;align-items:center;min-height:44px;padding:0 15px;border-radius:5px;background:var(--fm-amber);color:var(--fm-on)!important;font-size:14px;font-weight:600;text-decoration:none!important;white-space:nowrap}
+.fm .fm-info button.fm-deeper{}
 
 .fm.is-live .fm-tools{display:flex}
 .fm.is-live .fm-sheet[data-off]{display:none}

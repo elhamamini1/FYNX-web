@@ -1,0 +1,468 @@
+# corporate-finance | Corporate Finance
+Corporate finance is how companies raise money, decide what to spend it on, and return it to owners, with the aim of increasing the value of the business.
+Three decisions run through it: which projects to invest in, how to pay for them with debt or equity, and how much profit to pay out. Day-to-day cash management keeps the company alive in between.
+A company can sell a great product and still fail because it borrowed too much or ran out of cash.
+A furniture maker weighs a $2 million factory. It estimates the returns, compares them with its 9% cost of capital, funds half with a loan, and pauses its dividend for a year.
+Models look precise but rest on forecasts. Small changes in growth or interest assumptions can reverse a decision.
+
+# capital-budgeting | Capital Budgeting
+Capital budgeting is how a company chooses which long-term projects to spend money on, such as a new plant, a product or a computer system.
+Managers estimate each project's costs and future cash flows, discount them to today's value, and compare the results. Projects that earn more than the cost of capital add value; others destroy it.
+These decisions are large, last for years and are hard to undo.
+A $500,000 machine is expected to save $150,000 a year for five years. At a 10% discount rate those savings are worth about $568,600 today, so the project adds roughly $68,600.
+Sponsors tend to be optimistic about their own projects. Look back at how earlier forecasts turned out.
+
+# capital-budgeting-methods | Capital Budgeting Methods | @capital-budgeting.methods
+Capital budgeting methods are the calculations used to judge whether a long-term project is worth its cost.
+Net present value gives the value added in money. Internal rate of return gives a percentage. Payback shows how long until the cost is recovered. The profitability index ranks projects when money is limited, and real options value flexibility.
+Each answers a different question, so companies usually look at two or three together.
+Project A adds $80,000 and pays back in six years. Project B adds $30,000 and pays back in two. A company short of cash may choose B even though A creates more value.
+When methods disagree, net present value is normally the one to trust, because it measures value directly.
+
+# net-present-value | Net Present Value (NPV) | NPV
+Net present value is what a project's future cash flows are worth today, minus what the project costs.
+Each future amount is divided by (1 + discount rate) raised to the number of years away. Add the results and subtract the cost. A positive figure means the project should earn more than the required return.
+It allows for the fact that money later is worth less than money now, and it shows the gain in dollars.
+Spend $1,000 today to receive $600 in one year and $600 in two. At 10%, those are worth $545 and $496. NPV is $41, so the project adds value.
+The answer depends heavily on the discount rate and distant cash flows. At 15% the same project has an NPV of about minus $25.
+
+# internal-rate-of-return | Internal Rate of Return (IRR) | IRR
+The internal rate of return is the discount rate at which a project's net present value is exactly zero. It can be read as the project's yearly return.
+There is no simple formula for several years of cash flow; a spreadsheet finds the rate by trial. A project looks attractive when its IRR is higher than the company's required return.
+A percentage is easy to compare and explain, so investors and private equity firms use it widely.
+Spend $1,000 and receive $600 at the end of each of two years. The IRR is about 13.1%. If capital costs 10%, the project passes.
+IRR ignores size, can give more than one answer when cash flows change sign, and assumes money received can be reinvested at the same rate.
+
+# payback-period | Payback Period | Payback
+The payback period is how long it takes for a project to earn back what it cost.
+With equal yearly cash flows, divide the cost by the yearly amount. The discounted version uses present values, which gives a longer and more realistic answer.
+It is simple, and it speaks to a real worry: how long is our money at risk?
+Solar panels cost $12,000 and save $1,500 a year. Payback is eight years.
+It ignores everything after the payback date. A project that returns its cost in three years and then stops can look better than one that takes four years and earns for twenty.
+
+# profitability-index | Profitability Index
+The profitability index is the present value of a project's future cash flows divided by its initial cost.
+A result above 1 means the project creates value; below 1 means it loses value. It shows the value gained for each dollar invested.
+It is most useful when a company has more good projects than money, because it ranks them by efficiency.
+Project A costs $100,000 with inflows worth $130,000, an index of 1.3. Project B costs $400,000 with inflows worth $480,000, an index of 1.2. A is more efficient, though B adds $80,000 against A's $30,000.
+Ranking by the index alone can favor small projects over larger ones that add more total value.
+
+# real-options | Real Options
+A real option is the right, but not the obligation, to change a business project later: to expand, delay, switch or stop.
+Ordinary valuation assumes a fixed plan. Real options analysis adds the value of being able to react when new information arrives, using ideas from financial options.
+Flexibility is worth most when the future is uncertain, as in mining, drug research and technology.
+A company opens one store as a test for $200,000. If it does well, it may open twenty more. The test may lose money by itself but still be worth doing for the option it creates.
+Options are easy to exaggerate. If a company would never really walk away, the option to abandon has no value.
+
+# project-risk | Project Risk
+Project risk is the chance that a project's results will be worse than planned, because of costs, delays, demand or other surprises.
+Analysts list the main uncertainties, change them one at a time or together, and see how the project's value responds. Riskier projects may be judged with a higher required return.
+Knowing which assumption can sink a project tells managers what to check before spending money.
+A bridge is worth building if traffic reaches 8,000 cars a day. The forecast is 9,000. A 12% miss removes the whole gain, so the team pays for a second traffic study.
+A single best guess hides the risk. Ask for a range and for what would have to go wrong.
+
+# sensitivity-analysis | Sensitivity Analysis | Sensitivity
+Sensitivity analysis changes one input of a financial model at a time to see how much the result moves.
+Pick a variable such as price, volume or interest rate, move it up and down by a set amount, and record the effect. The variables that move the result most deserve the most attention.
+It shows where a forecast is fragile and where precision does not matter.
+A project's NPV is $100,000. A 5% fall in price takes it to $10,000. A 5% rise in rent takes it to $95,000. The team should worry about price, not rent.
+In reality several things change together. Sensitivity analysis misses that, which is why it is paired with scenarios.
+
+# scenario-analysis | Scenario Analysis | Scenarios
+Scenario analysis tests a plan against a few complete stories of the future, such as a base case, a good case and a bad case.
+Each scenario changes several inputs together in a way that makes sense. In a recession case, for example, sales fall, customers pay late and borrowing costs move. The model is run for each.
+It shows whether a company or project could survive a bad but believable year.
+Base case profit is $2 million and the good case is $3.5 million. In a recession case the company loses $1 million and breaks a loan condition. It arranges a backup credit line now.
+A bad case that is only slightly worse than the base case is a comfort, not a test.
+
+# cost-of-capital | Cost of Capital
+The cost of capital is the return a company must earn to satisfy the people who fund it, both lenders and shareholders.
+Lenders want interest. Shareholders want a higher return because they are paid last. Combining the two by weight gives the weighted average cost of capital, which is used as the hurdle for new projects.
+Growth only helps owners when a project earns more than its funding costs.
+A company's capital costs 9%. A project expected to earn 7% may show a profit in the accounts, but it still makes shareholders poorer.
+Use a rate that fits the project's risk. One company-wide rate makes risky projects look too good and safe ones too poor.
+
+# wacc | Weighted Average Cost of Capital (WACC) | WACC
+WACC is the average rate a company pays for its funding, weighting the cost of debt and the cost of equity by how much of each it uses.
+The formula is E/V times the cost of equity, plus D/V times the cost of debt times (1 minus the tax rate). Debt gets a tax adjustment because interest is usually deductible. Market values are used for the weights.
+It is the standard discount rate for valuing a whole company and judging average-risk projects.
+A company is 60% equity at 10% and 40% debt at 5%, with 25% tax. WACC is 6% + 1.5% = 7.5%.
+Adding cheap debt lowers WACC only up to a point. Too much raises the risk of failure and makes both debt and equity more expensive.
+
+# cost-of-equity | Cost of Equity
+The cost of equity is the return shareholders expect for owning a company's shares, given the risk.
+It cannot be read from a contract, so it is estimated. The most common method is CAPM: the risk-free rate plus beta times the equity risk premium. Another adds the dividend yield to expected dividend growth.
+It is a real cost even though no bill arrives. If a company earns less than this, investors would do better elsewhere.
+With a 4% risk-free rate, a beta of 1.2 and a 5% premium, the cost of equity is 10%.
+Different inputs give answers several points apart. Treat the result as a range.
+
+# cost-of-debt | Cost of Debt
+The cost of debt is the interest rate a company pays on its borrowing, usually shown after the tax saving.
+The best measure is the rate it would pay on new debt today, such as the yield on its bonds. After-tax cost is that rate times (1 minus the tax rate), because interest reduces taxable profit.
+Debt is usually cheaper than equity, since lenders are paid first and may hold collateral.
+A company can borrow at 6% and pays 25% tax. The after-tax cost is 4.5%.
+A company with no profit gets no tax saving, and old loans at low rates say little about what new money will cost.
+
+# capital-structure | Capital Structure
+Capital structure is the mix of debt and equity a company uses to pay for its assets.
+Debt brings fixed payments and a tax benefit. Equity has no required payments but shares ownership. Companies look for a mix that keeps costs low without risking failure in a bad year.
+It affects how much owners earn in good times and whether the company survives bad ones.
+Two companies each earn $100,000 on $1 million of assets. One has no debt. The other owes $500,000 at 6%, so its owners earn $70,000 before tax on $500,000, a 14% return against 10%.
+In a year when both earn only $20,000, the company with debt loses $10,000.
+
+# equity-funding | Equity Funding
+Equity funding is raising money by selling ownership in a company.
+Investors receive shares and a claim on future profits. They may be founders, angels, venture funds or the public. There is no repayment date and no interest.
+It suits young or fast-growing companies that cannot make steady loan payments, and it leaves cash free for growth.
+A startup sells 20% of its shares for $1 million. That values the company at $5 million after the investment.
+The cost is control and future profit. If the company is later worth $100 million, that 20% is worth $20 million, less any later dilution.
+
+# angel-investor | Angel Investor | Angel
+An angel investor is a wealthy individual who puts personal money into very young companies in return for shares.
+Angels often invest before a company has much revenue, in amounts from a few thousand dollars to several hundred thousand. Many also give advice and introductions. Some join groups to share research.
+They fill the gap between friends and family and the larger sums that venture funds invest.
+An angel puts $50,000 into a startup valued at $1 million for 5%. If it is later sold for $20 million and her stake has been diluted to 3%, she receives $600,000.
+Most young companies fail. Angels expect to lose money on many deals and rely on a few winners.
+
+# venture-capital | Venture Capital (VC) | Venture capital, VC
+Venture capital is money invested by professional funds in young companies with the potential to grow very fast, in exchange for shares.
+Funds raise money from institutions, invest in rounds called seed, Series A, B and so on, and usually take a board seat. They earn their return when a company is sold or lists on an exchange, often seven to ten years later.
+It pays for ideas that banks will not lend to, because there are no profits or assets yet.
+A $100 million fund backs 25 companies. Fifteen fail, eight return about what was invested, and two return 30 times the money. Those two make the fund.
+Founders give up control, and pressure to grow quickly does not suit every good business.
+
+# initial-public-offering | Initial Public Offering (IPO) | IPO
+An IPO is the first sale of a company's shares to the public, after which they trade on a stock exchange.
+Investment banks prepare the documents, test demand and set the price. New shares bring money to the company; existing owners may sell some of theirs too. The company then has to report regularly.
+It raises capital, gives early investors a way out, and makes the company's shares easy to value and use.
+A company sells 10 million new shares at $20 and raises $200 million before fees. If they open at $26, early buyers gain 30%, and the company could perhaps have charged more.
+First-day jumps get the headlines, but many IPOs trail the market in later years. Insiders often have to wait months before selling.
+
+# rights-issue | Rights Issue
+A rights issue lets existing shareholders buy new shares, usually at a discount, in proportion to what they already own.
+Shareholders can buy, sell the right if it is tradable, or let it lapse. The share price adjusts down because there are more shares, some sold cheaply.
+It raises money without favoring outsiders, and holders who take part keep their share of the company.
+You hold 100 shares at $10. A one-for-four issue at $8 lets you buy 25 more. The expected price afterward is $9.60. If you ignore the offer, your 100 shares are worth $960, not $1,000.
+Doing nothing can cost you money. Check whether the cash is for growth or to rescue a company in trouble.
+
+# debt-funding | Debt Funding
+Debt funding is raising money by borrowing it, with a promise to repay on agreed terms.
+Companies use bank loans, bonds, commercial paper and credit lines. Interest is due whether or not the year is good, and lenders often set conditions called covenants.
+Owners keep full control, and interest is usually tax-deductible, which lowers the real cost.
+A company borrows $1 million at 7% and pays 25% tax. Interest is $70,000 and saves $17,500 in tax, so the net cost is $52,500.
+Debt is unforgiving. Missing payments can hand the company to its lenders, even if the business itself is sound.
+
+# loans | Loans
+A loan is money given by a lender to a borrower, who agrees to repay it, normally with interest, by an agreed date.
+The agreement sets the amount, the rate, the schedule, any collateral and what happens if payments stop. Unlike most bonds, loans are usually negotiated directly between a borrower and one or a few lenders.
+They pay for homes, education, equipment and growth that cannot be paid from cash on hand.
+A company borrows $60,000 for a delivery van and repays it over five years from the extra income the van brings in.
+Read the conditions. Fees, early repayment charges and variable rates can make a cheap-looking loan expensive.
+
+# commercial-paper | Commercial Paper | Commercial paper, @money-market.corporate
+Commercial paper is a short-term, usually unsecured IOU sold by large, creditworthy companies to cover immediate needs such as payroll and stock.
+It is sold at a discount and repaid at face value. In the United States, terms are up to 270 days and are often much shorter. Many issuers pay off old paper by selling new paper.
+It is often cheaper and faster than a bank loan for strong companies, and gives money market funds somewhere to place cash.
+A company sells 90-day paper with a face value of $1,000,000 for $988,000. The buyer earns $12,000, about 4.9% a year.
+The market can close suddenly in a crisis, as in 2008, so issuers keep backup bank lines.
+
+# hybrid-funding | Hybrid Funding
+Hybrid funding is money raised with instruments that mix features of debt and equity.
+Examples are convertible bonds, preference shares, and mezzanine loans that carry a right to shares. They typically pay a set income like debt but rank lower in a failure or can turn into ownership.
+Companies use it when plain debt would be too heavy and plain equity would give away too much.
+A company issues a $5 million convertible note at 4% instead of a normal loan at 8%. It saves $200,000 a year in interest, and holders may convert to shares if the price rises.
+The terms can be complex. Work out who gets paid first and how many new shares could appear.
+
+# leverage | Leverage
+Leverage is using fixed costs or borrowed money to make results larger, in both directions.
+Financial leverage comes from debt. Operating leverage comes from fixed business costs such as rent and salaries. In both cases, a small change in sales or asset value causes a bigger change in profit.
+It lets a company or investor do more with less of their own money.
+You buy a $100,000 asset with $20,000 of your own and $80,000 borrowed. A 10% rise gives $10,000, or 50% on your money before interest. A 10% fall loses 50%.
+Leverage does not improve a bad investment. It makes the outcome arrive faster and bigger.
+
+# operating-leverage | Operating Leverage | @leverage.operating
+Operating leverage is how strongly a company's operating profit reacts to a change in sales, because some of its costs are fixed.
+A business with high fixed costs and low cost per unit, such as software or an airline, has high operating leverage. Once fixed costs are covered, most extra sales become profit.
+It explains why some companies' profits soar in good years and collapse in weak ones.
+Sales are $1 million, variable costs $300,000 and fixed costs $500,000, so profit is $200,000. If sales rise 10%, profit rises $70,000, or 35%.
+It works the same way going down. Adding heavy debt to a business with high fixed costs doubles the danger.
+
+# financial-leverage | Financial Leverage | @leverage.financial
+Financial leverage is using borrowed money to raise the return on the owners' own money.
+Interest is a fixed charge. When the business earns more on its assets than it pays in interest, the extra goes to shareholders. When it earns less, shareholders take the whole shortfall. Common measures are debt-to-equity and interest cover.
+It can improve returns and lower tax, which is why most large companies use some.
+A business earns 10% on $1 million and borrows half at 6%. Owners earn $70,000 on $500,000, or 14%. If assets earn only 4%, they earn 2%.
+Lenders look at cash, not profit. A leveraged company that is profitable on paper can still miss a payment.
+
+# working-capital | Working Capital | @corporate-finance.working-capital
+Working capital is current assets minus current liabilities: the money a business has to run day to day.
+Cash, stock and customer invoices count as current assets. Supplier bills and short-term loans are current liabilities. The cash conversion cycle measures how many days money is tied up between paying suppliers and being paid by customers.
+Profitable companies fail when cash is stuck in stock and unpaid invoices.
+A wholesaler has $50,000 cash, $120,000 in stock and $80,000 owed by customers. It owes $150,000 within the year. Working capital is $100,000.
+Fast growth uses up working capital. Sales can double while the bank account empties.
+
+# cash | Cash and Cash Equivalents | Cash
+Cash is money available right now, in notes or bank accounts. Cash equivalents are very safe investments that turn into cash within about three months.
+Companies hold cash to pay bills and handle surprises; investors hold it for safety and to be ready to buy. Equivalents include Treasury bills and money market funds.
+Nothing else pays wages or a loan installment. It also does not fall when markets do.
+A company with $300,000 in cash and monthly costs of $100,000 can last three months without any income. Investors call that three months of runway.
+Too much cash has a cost too. It usually earns little and loses buying power when prices rise.
+
+# inventory | Inventory
+Inventory is the goods a business holds to sell, plus the materials and half-finished items used to make them.
+It is recorded as a current asset, usually at the lower of cost or what it can be sold for. Inventory turnover, cost of goods sold divided by average inventory, shows how fast stock is sold.
+Too little loses sales. Too much ties up cash and risks damage, theft or going out of fashion.
+A shop's yearly cost of goods sold is $600,000 and it holds $100,000 of stock on average. It turns over six times a year, or about every 61 days.
+Rising inventory with flat sales is an early warning that products are not selling.
+
+# accounts-receivable | Accounts Receivable | Receivables
+Accounts receivable is money customers owe a business for goods or services already delivered.
+When a sale is made on credit, the company records revenue at once but gets cash later. Days sales outstanding measures the average wait. Companies set aside an allowance for customers who will never pay.
+It is often a company's biggest short-term asset, and the gap between a sale and the cash can be dangerous.
+A supplier sells $365,000 a year on credit and is owed $45,000. Customers take about 45 days to pay.
+If receivables grow much faster than sales, customers may be struggling, or the company may be pushing sales too hard.
+
+# accounts-payable | Accounts Payable | Payables
+Accounts payable is money a business owes its suppliers for things it has received but not yet paid for.
+It is recorded as a current liability. Terms such as "net 30" mean payment is due in 30 days. Supplier credit is a form of short-term funding that usually has no stated interest.
+Paying on the due date, not early, keeps cash in the business.
+Terms are 2/10, net 30: a 2% discount for paying within ten days. On a $10,000 invoice, paying early saves $200. Skipping it is like borrowing at about 37% a year.
+Stretching suppliers too far damages trust and can stop deliveries when you need them most.
+
+# short-term-funding | Short-Term Funding
+Short-term funding is money a business borrows for less than a year to cover everyday gaps between paying and being paid.
+Common forms are overdrafts, credit lines, supplier credit, commercial paper and selling invoices. It should match short-term needs such as seasonal stock, not long-lived assets.
+Many healthy businesses have uneven cash flow. This keeps them running through the quiet months.
+A toy maker borrows $200,000 in August to build stock at 8% and repays it in January. Five months of interest costs about $6,667.
+Using short-term loans to buy a building is risky, because the lender may refuse to renew.
+
+# payout-policy | Payout Policy
+Payout policy is how a company decides how much profit to return to shareholders, and in what form.
+It can pay cash dividends, issue stock dividends, buy back its own shares, or keep everything to reinvest. The payout ratio is dividends divided by net profit.
+It signals how confident managers are and what they think they can earn by keeping the money.
+A company earns $10 million. It pays $4 million in dividends, buys back $2 million of shares and keeps $4 million for new stores. The dividend payout ratio is 40%.
+Paying out more than the business earns cannot last. Check payouts against free cash flow, not only profit.
+
+# cash-dividend | Cash Dividend
+A cash dividend is money a company pays to shareholders for each share they own.
+The board announces the amount and dates. Anyone who owns the share before the ex-dividend date receives it. On that date the price tends to drop by about the dividend, because the cash is leaving the company.
+It gives owners income they can spend without selling anything.
+A company with 50 million shares pays $0.30 each, or $15 million in total. An investor with 400 shares gets $120.
+Buying just before the ex-dividend date is not free money. The price adjusts, and the dividend may be taxed.
+
+# stock-dividend | Stock Dividend
+A stock dividend pays shareholders with extra shares instead of cash.
+Everyone receives new shares in proportion to their holding, so each person's percentage of the company stays the same. The price per share falls to reflect the larger number of shares.
+Companies use it to reward owners while keeping cash, or to make each share cheaper.
+You own 200 shares at $55, worth $11,000. After a 10% stock dividend you have 220 shares at about $50, still worth $11,000.
+Nothing of value has been added. More shares of the same company are like a pizza cut into more slices.
+
+# share-buyback | Share Buyback
+A share buyback is when a company uses its cash to buy its own shares, usually canceling them or holding them in treasury.
+Fewer shares remain, so each one represents a larger part of the company and of its earnings. Buybacks happen in the open market or through an offer to shareholders.
+It is a flexible way to return money, and in some countries it is taxed more lightly than dividends.
+A company earns $10 million with 10 million shares, or $1.00 a share. It buys back 1 million shares. Earnings per share become $1.11 with no change in profit.
+Buying at a high price destroys value. Buybacks can also simply offset new shares given to employees.
+
+# retained-earnings | Retained Earnings
+Retained earnings are the profits a company has kept over its life instead of paying them out as dividends.
+Each year, net profit is added and dividends are subtracted. The total sits in shareholders' equity on the balance sheet. It is usually already invested in equipment, stock or paying off debt.
+It is the most common source of funding for growth and does not dilute owners.
+A company starts the year with $500,000, earns $120,000 and pays $40,000 in dividends. Retained earnings end at $580,000.
+It is not a pile of cash. A company can show large retained earnings and have an almost empty bank account.
+
+# valuation-and-deals | Valuation and Deals
+This is the part of corporate finance that works out what a business is worth and carries out transactions such as mergers, buyouts and spin-offs.
+Advisers value the company with several methods, look into its accounts and contracts, negotiate price and terms, and arrange the money. Lawyers and tax specialists turn the agreement into a contract.
+A deal can change a company more in one day than ten years of normal work.
+A buyer values a target at $40 million to $48 million, offers $42 million, finds an unpaid tax bill during its checks, and signs at $41 million.
+Many acquisitions fail to earn back the price. Excitement and fees push toward closing, so someone should argue against the deal.
+
+# business-valuation | Business Valuation | @valuation-and-deals.valuation
+Business valuation is estimating what a company, or part of one, is worth.
+There are three main approaches: discount its future cash flows, compare it with similar companies using multiples, or add up its assets. Most valuations use more than one and arrive at a range.
+It is needed to buy or sell a company, bring in a partner, settle a divorce or tax bill, or judge a share price.
+A bakery earns $150,000 a year. Similar bakeries sell for three times earnings, suggesting $450,000. A cash flow model gives $420,000 to $500,000.
+Value is not price. A seller in a hurry or a buyer with a special reason can move the final number far from the estimate.
+
+# discounted-cash-flow | Discounted Cash Flow (DCF) | DCF
+Discounted cash flow values a business or investment by adding up the cash it is expected to produce, with each amount reduced to today's value.
+Forecast free cash flow for five to ten years, estimate a terminal value for the years after, and discount everything at a rate that reflects risk, often WACC.
+It forces you to state what you believe about growth, margins and risk.
+A company is expected to produce $1 million next year, growing 3% forever, with a 9% discount rate. Its value is $1 million divided by 6%, about $16.7 million.
+At 4% growth, the same company is worth $20 million. Small changes in long-run assumptions drive most of the result.
+
+# valuation-multiples | Valuation Multiples | Multiples
+A valuation multiple compares a company's price with something it produces, such as earnings, sales or book value.
+Common ones are price to earnings (P/E), enterprise value to EBITDA, and price to sales. Find the usual multiple for similar companies and apply it to the one you are valuing.
+It is quick and based on what buyers actually pay today.
+Similar companies trade at 15 times earnings. A company earning $2 a share would be worth about $30 a share.
+The companies must truly be similar in growth, risk and debt. If the whole sector is overpriced, multiples will tell you an overpriced company is fair.
+
+# asset-based-valuation | Asset-Based Valuation | @valuation.asset-based
+Asset-based valuation says a company is worth its assets minus its liabilities.
+Book value takes figures from the balance sheet. Adjusted value updates them to market prices. Liquidation value assumes a quick sale. Analysts use whichever fits the situation.
+It suits companies that own a lot of property or investments, and those that are losing money or closing.
+A company owns land worth $3 million, equipment worth $1 million and has $1.5 million in debt. Its asset-based value is $2.5 million.
+It misses what cannot be touched. A software company with few physical assets can be worth many times its book value.
+
+# corporate-deals | Corporate Deals (Transactions) | @valuation-and-deals.deals
+A corporate deal is a transaction that changes who owns or controls a business or part of it.
+The main types are mergers and acquisitions, leveraged buyouts, joint ventures and spin-offs. Most follow similar steps: approach, valuation, due diligence, negotiation, signing and closing, sometimes with approval from regulators.
+Companies use deals to grow faster than they could alone, to enter new markets or to drop units that do not fit.
+A drinks company buys a small tea brand for $30 million to reach younger customers in a year, instead of spending five building its own.
+Signing is not closing. Deals can collapse over funding, competition rules or problems found late.
+
+# mergers-and-acquisitions | Mergers and Acquisitions (M&A) | M&A
+Mergers and acquisitions are deals that combine companies. In a merger two join into one; in an acquisition one buys the other.
+The buyer pays with cash, shares, debt or a mix, usually at a premium over the current price. It hopes for synergies: savings or extra sales that neither company could reach alone.
+It is the fastest way to gain customers, technology, staff or scale.
+A company worth $100 million is bought for $130 million. The $30 million premium only pays off if savings and new sales are worth more than $30 million today.
+Combining two cultures and computer systems is where many deals lose their value. Large deals can also be blocked by competition authorities.
+
+# leveraged-buyout | Leveraged Buyout (LBO) | LBO
+A leveraged buyout is the purchase of a company mostly with borrowed money, which the company itself is then expected to repay.
+A private equity firm puts in a minority of the price as equity. Lenders provide the rest, secured on the target's assets and cash flow. Over several years, cash pays down debt, and the firm sells.
+Heavy borrowing increases the owners' return when things go well.
+A firm buys a company for $100 million with $40 million of its own. Five years later debt has fallen from $60 million to $30 million and the company sells for $120 million. The owners receive $90 million.
+The same debt can crush the company in a downturn, with staff and suppliers paying part of the cost.
+
+# joint-venture | Joint Venture
+A joint venture is a business set up and shared by two or more companies for a specific purpose.
+Each partner contributes money, technology, staff or market access, and they share profits, losses and control under an agreement. The parent companies otherwise stay separate.
+It splits the cost and risk of large projects and helps a company enter a country where a local partner knows the rules.
+A carmaker and a battery company each put $200 million into a shared factory and own half of it. Both use its batteries.
+Partners' goals can drift apart. Agree at the start on who decides when you disagree and how either side can leave.
+
+# spin-off | Spin-Off
+A spin-off is when a company separates one of its businesses into a new, independent company and gives the shares to its existing shareholders.
+Shareholders end up owning both companies. No money changes hands with outsiders. Related deals are a carve-out, where part is sold to the public, and a sale to another company.
+Separate companies can focus, and investors can value each one clearly.
+You own 100 shares of a food group. It spins off its snack business at one new share for every five held. You now have 100 group shares and 20 snack shares.
+Early trading can be rough, because some funds must sell shares that do not fit their rules. Check how much debt the new company was given.
+
+# corporate-restructuring | Corporate Restructuring | @valuation-and-deals.restructuring, @advisory.restructuring
+Corporate restructuring is a major change to a company's debts, operations or ownership, often because it is in financial trouble.
+Operational restructuring closes units and cuts costs. Financial restructuring changes debt: longer terms, lower interest or swapping debt for shares. It can be agreed privately or take place under court protection.
+If the business is worth more running than closed, lenders often recover more by helping it survive.
+A retailer owes $80 million but can support only $50 million. Lenders swap $30 million of loans for 70% of the shares, and 40 weak stores close.
+Existing shareholders usually lose most or all of their stake. Delay makes the outcome worse, because cash runs out while options shrink.
+
+# debt-restructuring | Debt Restructuring | @restructuring.debt
+Debt restructuring is changing the terms of existing debt because the borrower cannot keep up with the original deal.
+Lenders may extend the term, cut the rate, forgive part of the balance or accept shares instead. All or most of them must agree, and those who refuse can hold up the process.
+It can avoid bankruptcy, which is slower, costs more and often leaves lenders with less.
+A company owes $10 million due next year. Lenders agree to spread it over five years and cut interest from 9% to 6%, in return for security over its warehouse.
+Credit ratings usually fall, and forgiven debt may be taxed as income. The new terms only help if the business itself can earn money.
+
+# bankruptcy | Bankruptcy
+Bankruptcy is a legal process for people or companies that cannot pay their debts.
+In a liquidation, assets are sold and creditors are paid in a set order: secured lenders first, shareholders last. In a reorganization, the company keeps operating while a court approves a plan. US company cases use Chapter 7 and Chapter 11 for these.
+It stops creditors from racing each other and gives honest debtors a way to start again.
+A company with $6 million of assets owes $5 million to secured lenders and $4 million to suppliers. The lenders are paid in full, and suppliers share $1 million, or 25 cents per dollar.
+Costs and legal fees come out early, so real recoveries are lower. Shareholders usually receive nothing.
+
+# control-and-treasury | Financial Control and Treasury | Control and treasury
+Financial control and treasury is the part of a company that plans, tracks and protects its money.
+Control covers budgets, forecasts, reports and checks against errors and fraud. Treasury manages cash, bank relationships, funding and risks such as currency moves.
+Leaders cannot steer without reliable numbers, and a company cannot operate for a day without cash in the right account.
+The controller sees sales running 8% under budget. Treasury checks that the credit line covers the gap and postpones a loan repayment by agreement.
+The same person should not approve and make payments. Many frauds start where duties are not separated.
+
+# fp-and-a | Financial Planning and Analysis (FP&A) | Planning (FP&A)
+FP&A is the team or process that builds a company's budget and forecasts and explains why results differ from them.
+It gathers plans from each department, builds a financial model, tracks actual results each month and advises managers on decisions such as pricing or hiring.
+It links strategy with money, so leaders see the cost of a plan before they commit.
+Marketing asks for ten new hires at $900,000 a year. FP&A shows they must bring in $3 million of sales to pay for themselves, and proposes starting with four.
+A model is only as good as its assumptions. Teams that only report the past add little.
+
+# financial-forecast | Financial Forecast | Forecast
+A financial forecast is an estimate of future sales, costs, profit and cash, based on the latest information.
+A budget is set once and used as a target. A forecast is updated during the year as facts change. A rolling forecast always looks the same distance ahead, for example twelve months.
+It gives early warning of cash shortages and lets managers act before the year is over.
+The budget said $12 million of sales. After six months at $5.4 million, the forecast is cut to $11 million and hiring is paused.
+Forecasts tend to be optimistic, and one number suggests certainty that does not exist. Use a range.
+
+# corporate-budget | Corporate Budget | @planning-fp-and-a.budget
+A corporate budget is a company's money plan for the coming year, showing expected sales, costs, investment and cash.
+Departments propose numbers, managers challenge them, and the board approves the total. Actual results are compared each month, and differences, called variances, are explained.
+It sets limits, coordinates departments and gives people a target to be measured by.
+Travel was budgeted at $50,000 and came in at $65,000. The $15,000 variance leads to a question: more customers visited, or poor control?
+Budgets invite games. Teams may ask for more than they need or rush to spend what is left in December.
+
+# financial-analysis | Financial Analysis | @control-and-treasury.analysis
+Financial analysis is studying a company's statements and other data to judge how healthy it is and what is changing.
+Analysts read the income statement, balance sheet and cash flow statement together, calculate ratios, and compare with past years and similar companies.
+Managers use it to fix problems, lenders to decide on loans and investors to choose shares.
+Profit rose 10%, but receivables rose 40% and operating cash flow fell. The company may be selling to customers who are slow to pay.
+One year or one ratio says little. Look for trends, and read the notes to the accounts, where the awkward details are.
+
+# financial-ratios | Financial Ratios | Ratios
+A financial ratio divides one figure from a company's accounts by another, to make companies and years comparable.
+Liquidity ratios test short-term bills, leverage ratios test debt, profitability ratios test margins and returns, and efficiency ratios test how well assets are used.
+A raw figure such as $5 million of profit means little until you know the sales or capital behind it.
+Current assets of $300,000 against current liabilities of $200,000 give a current ratio of 1.5. Net profit of $50,000 on $1 million of sales is a 5% margin.
+Normal levels differ by industry. A supermarket lives on a thin margin that would alarm a software company.
+
+# cash-flow-analysis | Cash Flow Analysis | @analysis.cash-flow
+Cash flow analysis looks at the money actually moving in and out of a business, as opposed to the profit it reports.
+The cash flow statement has three parts: operating, investing and financing. Free cash flow is operating cash flow minus spending on equipment and other long-term assets.
+Profit includes items that are not cash, such as sales not yet paid for. Cash is what pays staff, lenders and dividends.
+A company reports $2 million profit, but operating cash flow is $500,000 and it spends $800,000 on machines. Free cash flow is minus $300,000.
+One negative year can be healthy investment. Years of profit without cash are a warning sign.
+
+# corporate-treasury | Corporate Treasury | @control-and-treasury.treasury
+Corporate treasury is the function that makes sure a company has the right money, in the right place and currency, at the right time.
+It forecasts cash, moves money between accounts, invests surpluses safely, arranges loans and manages exposure to interest rates and currencies.
+Even a profitable company fails if it cannot pay on the day a bill is due.
+A group has $3 million idle in Germany and borrows $2 million in Spain at 7%. Treasury links the accounts and saves $140,000 a year in interest.
+Treasury is there to protect the business. Trouble starts when it is treated as a way to make trading profits.
+
+# liquidity-management | Liquidity Management | @treasury.liquidity
+Liquidity management is making sure a company can always meet its payments without selling assets in a rush or borrowing at painful rates.
+Treasurers forecast daily and weekly cash, keep a buffer, hold unused credit lines and invest spare cash where it can be reached quickly.
+Suppliers, staff and banks lose confidence fast when a payment is late.
+A company pays $1.2 million a month and keeps two months in cash and bills, plus a $2 million credit line. When a big customer pays six weeks late, nothing stops.
+Credit lines may be cut exactly when you need them. Check the conditions before relying on one.
+
+# corporate-funding | Corporate Funding | @treasury.funding
+Corporate funding is arranging the money a company needs, from the right sources, at a cost and length it can live with.
+Treasury matches long-lived assets with long-term money and spreads repayment dates so that not everything falls due at once. It keeps several lenders and both bank and market sources available.
+A company that depends on one lender or one date is exposed if conditions change.
+A company has $90 million of debt. It arranges $30 million due in each of three different years, so no single refinancing is overwhelming.
+The cheapest money today is often short-term. It becomes a problem if rates rise or lenders pull back at renewal.
+
+# hedging | Hedging
+Hedging is taking a position that gains when something you already hold or owe loses, so the total result changes less.
+Companies hedge currencies, interest rates and raw materials. Investors hedge portfolios. Tools include forwards, futures, options and swaps, or natural hedges such as borrowing in the currency you earn.
+It makes costs and income more predictable, so the business can plan.
+An airline fears higher fuel prices and buys fuel futures. Prices rise and its fuel bill goes up $2 million, but the futures gain about $1.9 million.
+A hedge also gives up the benefit when prices move your way, and it costs money. An imperfect match, called basis risk, can leave a gap.
+
+# currency-hedging | Currency Hedging | @hedging.fx
+Currency hedging is protecting income, costs or investments from changes in exchange rates.
+A forward contract fixes a rate for a future date. An option sets a worst case for a fee. A natural hedge matches income and costs in the same currency.
+A move of a few percent can wipe out the profit on an international sale.
+A US exporter will receive 1 million euros in three months. A forward fixes 1.10 dollars per euro, so it will get $1.1 million. If the euro falls to 1.02, it has avoided losing $80,000.
+If the euro rises to 1.18, the company misses that gain. Hedging removes surprise in both directions.
+
+# interest-rate-hedging | Interest Rate Hedging | @hedging.rates
+Interest rate hedging is protecting a borrower or investor from changes in interest rates.
+A company with a variable loan can use a swap to pay a fixed rate, or a cap to limit how high its rate can go. Banks hedge the gap between long loans and short deposits.
+A rise of a few points can turn a comfortable debt into a crisis.
+A company owes $10 million at a floating rate now at 5%. It swaps into a fixed 5.3%. If the floating rate rises to 8%, it saves $270,000 a year.
+Ending a swap early can be expensive. Match the hedge to the size and length of the loan.
+
+# commodity-hedging | Commodity Hedging | @hedging.commodity
+Commodity hedging is locking in or limiting the price of raw materials such as fuel, wheat or copper.
+Buyers use futures, swaps or options to protect against rises. Producers use them to protect against falls. Both give up some possible gain for certainty.
+Raw materials can be a company's largest and least controllable cost.
+A baker needs 50,000 bushels of wheat in June and buys futures at $6. The price climbs to $7. The wheat costs $50,000 more, and the futures gain about $50,000.
+Futures need cash deposits and daily settlement. A hedge that is right in the end can still drain cash along the way.
+
+# corporate-governance | Corporate Governance | Governance
+Corporate governance is the system of rules and people that directs a company and holds its managers to account.
+Shareholders elect a board. The board hires and oversees the chief executive, sets pay and checks risk. Independent directors, outside auditors and public reporting are meant to keep power in balance.
+Managers spend other people's money. Good governance reduces waste, fraud and decisions that serve only insiders.
+A chief executive wants to buy a company owned by his brother. Independent directors order an outside valuation and vote without him.
+A tidy organization chart proves little. Look for directors who really disagree, clear accounts and pay linked to long-term results.

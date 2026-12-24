@@ -9,7 +9,7 @@ test('the published page holds every name in the outline, once, in order', () =>
   assert.deepEqual(names.map(a => a.id + '|' + a.textContent), [...fresh.querySelectorAll('.fm-n')].map(a => a.id + '|' + a.textContent), 'run npm run build:map');
   assert.equal(names.length, count() + map.maps.length);
   const ids = [...doc.querySelectorAll('[id]')].map(n => n.id); assert.equal(new Set(ids).size, ids.length, 'unique ids');
-  for (const a of names) { assert.equal(a.getAttribute('href'), '#' + a.id); assert.ok(a.textContent.trim()); }
+  for (const a of names) { assert.match(a.getAttribute('href'), /^\/finance-map\/[a-z0-9-]+$/); assert.ok(a.textContent.trim()); }
 });
 test('the tree keeps its shape: 6 and 5 divisions of 6 boxes, none empty', () => {
   assert.deepEqual(map.maps.map(m => m.divisions.length), [6, 5]);

@@ -5,6 +5,7 @@
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 require('./build-sections.cjs').build(root);
+require('./build-finance-terms.cjs').build(root);
 require('./build-news-seo.cjs').build(root);
 require('./build-product-seo.cjs').build(root);
 require('./build-catalog-presentation.cjs').build(root);

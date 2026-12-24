@@ -1,0 +1,475 @@
+# investment-and-trading | Investment and Trading
+Investing is putting money into assets to grow over years. Trading is buying and selling more often to profit from shorter price moves.
+Both use the same markets but differ in time, cost and what drives the result. Investors rely on growth, income and compounding. Traders rely on being right about price more often, or by more, than they are wrong.
+Knowing which one you are doing decides how you choose, how much you risk and when you sell.
+One person buys an index fund and holds it for 20 years. Another buys the same fund at 10:00 and sells at 14:00. Same product, different activity.
+A trade that loses and is then called a long-term investment is a common and costly mistake. Studies of retail day traders have repeatedly found that most lose money.
+
+# asset-classes | Asset Classes
+An asset class is a group of investments that behave in similar ways and follow similar rules.
+The main ones are equities, fixed income and cash. Many lists add currencies, commodities, real estate and alternatives such as private equity. Each reacts differently to growth, inflation and interest rates.
+Combining classes that do not move together makes a portfolio steadier.
+In a year of rising inflation, commodities gain 15%, shares lose 10% and bonds lose 8%. An investor holding all three has a much smaller loss than one holding only shares.
+Links between classes change. In a panic, many things that normally move apart fall together.
+
+# equity | Equity | @asset-classes.equity, @instruments.equity
+Equity is ownership. In a company it means shares; in a home it is the value minus the mortgage.
+Shareholders have the last claim: they get what is left after lenders, staff and taxes are paid. That makes equity the riskiest part of a company's funding and the part with no upper limit on gains.
+As an asset class, equities have had some of the highest long-term returns, along with some of the deepest falls.
+A company has $10 million of assets and $6 million of debt, so equity is $4 million. If assets grow to $12 million, equity rises 50% to $6 million.
+Being last in line cuts both ways. If assets fall to $6 million, equity is zero.
+
+# fixed-income | Fixed Income
+Fixed income is the asset class of investments that pay set amounts on set dates, mainly bonds and loans.
+You lend money and receive interest plus the original amount at maturity. The main risks are that rates rise, which lowers prices, and that the borrower fails to pay.
+It is used for regular income and to balance the swings of shares.
+A $50,000 bond portfolio yielding 4.5% pays about $2,250 a year. With a duration of 5, a one-point rise in rates would lower its value by roughly 5%.
+Fixed payments do not mean fixed value. In 2022, broad bond markets in many countries had one of their worst years on record.
+
+# currency-asset-class | Currency as an Asset Class | @asset-classes.currency
+Currency as an asset class means holding foreign money, or contracts on it, to gain from changes in exchange rates or interest differences.
+Every position is a pair: you own one currency and are short another. Returns come from the exchange rate and from the gap in interest rates between the two countries.
+Anyone who owns foreign shares already has currency exposure, wanted or not.
+A US investor's European fund rises 5% in euros, but the euro falls 6% against the dollar. In dollars the investment loses about 1.3%.
+Currencies do not grow profits as companies do. Over time, one side's gain is the other side's loss, before costs.
+
+# commodities | Commodities
+Commodities are basic goods that are largely the same whoever produces them, such as oil, gold, copper, wheat and coffee.
+Prices follow supply and demand: weather, wars, mine closures and economic growth. Investors usually gain exposure through futures or funds, because storing barrels and grain is not practical.
+They can rise when inflation hurts shares and bonds, and companies use these markets to lock in costs.
+A drought cuts the wheat harvest by 10% and the price rises 30%. A cereal maker's costs jump, while a commodity fund gains.
+Commodities pay no income. Funds that roll futures from month to month can lose money even when the spot price is flat.
+
+# alternative-investments | Alternative Investments | Alternatives
+Alternative investments are anything outside ordinary shares, bonds and cash, such as private equity, hedge funds, private credit, property and collectibles.
+They are often held in private funds with high minimums, long lock-up periods and performance fees. Values may be estimated a few times a year instead of being set daily by a market.
+Large investors use them to seek extra return or returns that do not follow the stock market.
+A pension fund holds 50% shares, 30% bonds and 20% alternatives.
+Smooth reported returns can come from infrequent pricing rather than low risk. Fees and the gap between good and bad managers are large.
+
+# hedge-funds | Hedge Funds | Hedge funds, Hedge fund
+A hedge fund is a private investment fund that can use a wide range of strategies, including borrowing, short selling and derivatives.
+It is usually open only to wealthy or professional investors. Managers often charge a yearly fee plus a share of profits, traditionally called two and twenty. Withdrawals may be limited to certain dates.
+Many aim for returns that do not depend on the market going up.
+A $100 million fund gains 10%. With a 2% fee and 20% of the profit, investors pay about $4 million and keep about $6 million.
+The name does not mean the fund is hedged or safe. Some have failed quickly because of heavy borrowing.
+
+# private-equity | Private Equity
+Private equity is investing in companies that are not listed on a stock exchange, usually to improve them and sell them later.
+A firm raises a fund, buys companies, often with borrowed money, and holds them for roughly three to seven years. Investors commit money for about ten years and pay a management fee plus a share of profit.
+Owners who control a company can make changes that public shareholders cannot.
+A fund buys a chain of clinics for $50 million, opens new sites, and sells it for $90 million five years later.
+Your money is locked up, reported values are estimates, and results differ greatly between managers. Heavy debt can harm the company.
+
+# private-credit | Private Credit
+Private credit is lending to companies by funds instead of banks or public bond markets.
+A fund collects money from investors and negotiates loans directly, often to mid-sized firms or private equity buyouts. Rates are usually floating and higher than on bank loans.
+Borrowers get speed and flexible terms. Investors get income above that of most listed bonds.
+A fund lends $40 million to a software company at 5 points above the reference rate. If that rate is 4%, investors earn about 9% before fees and losses.
+These loans are hard to sell and rarely have public prices, so problems can stay hidden. The market has grown quickly and has not been tested by every kind of downturn.
+
+# digital-assets | Digital Assets
+Digital assets are items of value that exist as electronic records, usually on a blockchain, such as cryptocurrencies, stablecoins and tokens.
+Ownership is controlled by a private key instead of a bank's records. Some act as money, some give rights to a service, and some represent ordinary assets such as bonds or property.
+They can move at any hour and across borders without a traditional bank in the middle.
+A person sends $500 in a stablecoin to a relative abroad. It arrives in minutes for a small network fee.
+Prices can fall by more than half in months. Lost keys usually mean lost money, fraud is common, and rules differ by country.
+
+# investment-analysis | Investment Analysis | @investment-and-trading.analysis
+Investment analysis is studying an asset to judge what it is worth, what could go wrong and whether to buy or sell.
+The main approaches are fundamental analysis of the business, technical analysis of price behavior, and quantitative analysis with statistics. Many professionals mix them.
+It replaces tips and feelings with reasons you can check later.
+An analyst likes a company's growth, sees that its price is 40 times earnings, estimates a fair value 20% below today's price and decides to wait.
+More data does not always mean a better decision. Write down what would prove you wrong before you buy.
+
+# fundamental-analysis | Fundamental Analysis | Fundamental
+Fundamental analysis estimates what an investment is really worth by studying the business, its industry and the economy.
+It reads financial statements, judges products and management, and values future cash flows. The estimate is compared with the market price.
+It rests on the idea that price and value can differ for a while but tend to meet over time.
+A share trades at $40. Your model of future cash flow says $55. If your assumptions hold, there is room for a 37% gain.
+The market can disagree with you for years. The model may also be wrong, because everyone sees the same accounts.
+
+# company-analysis | Company Analysis | Company
+Company analysis is studying one business in depth: how it makes money, how strong it is and what its shares are worth.
+You look at sales growth, margins, debt, cash flow, management and competitive advantages. Then you value it and list the main risks.
+A good industry can still contain bad companies, and price matters even for great ones.
+Two airlines grow at the same speed. One has debt equal to twice its yearly operating profit, the other eight times. In a weak year only the first is safe.
+A story you love can hide poor numbers. Read the risk section and the notes, not just the letter from the chief executive.
+
+# industry-analysis | Industry Analysis | Industry
+Industry analysis studies the market a company operates in: its size, growth, rivals and rules.
+A common framework is Porter's five forces: rivalry, new entrants, substitutes, and the power of suppliers and customers. The stage of the industry, from young to declining, matters too.
+In some industries even average companies earn well; in others almost nobody does.
+A town with one cement plant and high transport costs allows good profits. Ten similar cafes on one street do not.
+Industries change. A strong position built on a law or a technology can vanish when either does.
+
+# economic-analysis | Economic Analysis for Investors | Economy
+Economic analysis looks at the big picture, such as growth, inflation, interest rates and jobs, to see how it may affect investments.
+Analysts follow data releases and central bank decisions and ask which industries and assets gain or lose. Working from the economy down to single companies is called top-down investing.
+Interest rates and growth affect nearly every asset price.
+Rates rise two points. Home builders suffer as mortgages get more expensive, while a bank may earn more on its loans.
+Forecasting the economy is hard, and markets often move before the data. Being right about growth does not guarantee being right about prices.
+
+# technical-analysis | Technical Analysis | Technical
+Technical analysis studies past prices and trading volume to judge where a price may go next.
+Users look at trends, support and resistance levels, chart patterns and indicators such as moving averages. The idea is that crowds repeat behavior and that price already reflects what is known.
+Many traders use it to choose entry, exit and stop levels, whatever they believe about value.
+A share has bounced from $50 three times. A trader buys at $51, places a stop at $48 and targets $60, risking $3 to make $9.
+Patterns are easy to see afterward. Research on whether they beat the market after costs is mixed, so test a rule before trusting it.
+
+# price | Price Action | @technical.price
+Price action is reading a market's movement directly from its price, without relying on many indicators.
+Traders watch highs, lows, closes and candlestick shapes. A series of higher highs and higher lows is called an uptrend. Areas where price has often turned are called support and resistance.
+Price is the one figure every participant agrees on, and it moves before most reports appear.
+A coin makes lows of $20, $23 and $26, each higher than the last. A trader treats the trend as intact while price stays above $26.
+Two people can read the same chart differently. Decide your exit before you enter, not after.
+
+# trading-volume | Trading Volume | @technical.volume
+Trading volume is the number of shares, contracts or coins traded in a period.
+High volume means many participants are active, which usually makes it easier to trade without moving the price. Analysts compare volume with its average to judge how much interest is behind a move.
+A price rise on heavy volume is often taken more seriously than one on a quiet day.
+A share normally trades 1 million times a day. After earnings it rises 8% on 6 million, which shows broad interest.
+Every trade has a buyer and a seller, so volume alone does not say who is right. In currencies there is no single total, only partial data.
+
+# technical-indicators | Technical Indicators | Indicators
+A technical indicator is a calculation based on price or volume that is drawn on or below a chart.
+Trend indicators, such as moving averages, smooth direction. Momentum indicators, such as RSI, measure the speed of a move. Volatility indicators, such as Bollinger Bands, show how wide the swings are.
+They turn a noisy chart into a rule that can be tested.
+A trader buys only when price is above its 200-day average and RSI has dropped below 30, which filters out many trades.
+Most indicators come from the same price data, so five of them may be one opinion repeated. They describe the past and lag behind sudden changes.
+
+# quantitative-analysis | Quantitative Analysis | Quantitative
+Quantitative analysis uses mathematics, statistics and computers to study markets and make investment decisions.
+Researchers collect data, form a hypothesis, test it on history and estimate risk. If it holds up, the rule may be traded automatically across many assets.
+It removes some emotion and can examine thousands of securities at once.
+A test finds that cheap, profitable companies beat the average by 2% a year over 30 years. A fund builds a portfolio of 300 such companies.
+With enough attempts, chance alone produces a rule that looks brilliant. An edge can also fade once others use it.
+
+# statistics-in-finance | Statistics in Finance | Statistics
+Statistics in finance is using data to describe returns, measure risk and test whether a pattern is real or luck.
+Averages, standard deviation, correlation and regression are the basic tools. A test estimates how likely a result would be if there were no real effect.
+Markets are noisy, so short records say little about skill.
+A strategy earns 0.5% a month with a standard deviation of 4%. Over 24 months, that is well within what luck could produce.
+Market returns have more extreme days than the familiar bell curve suggests. Models that assume a normal distribution understate disasters.
+
+# backtesting | Backtesting
+Backtesting is applying a trading or investment rule to past data to see how it would have performed.
+You define exact rules, run them over history, subtract realistic costs, and study profit, losses and the worst fall. Part of the data is kept aside to check the rule on numbers it has not seen.
+It can reject bad ideas for free, before real money is at stake.
+A rule shows 18% a year before costs. After $5 of cost per trade and 400 trades a year on a $20,000 account, 10 points of that disappear.
+Tuning a rule until the past looks perfect is called overfitting. Such rules often fail as soon as they are used.
+
+# alternative-data | Alternative Data
+Alternative data is information used for investing that comes from outside company reports and official statistics.
+Examples are card spending, satellite pictures of parking lots, app downloads, web prices and shipping records. Firms buy it, clean it and look for links to sales or prices.
+It can show what is happening weeks before a company reports.
+Card data shows a restaurant chain's sales up 12% while analysts expect 6%. A fund buys before the earnings report.
+It is expensive, messy and may cover only some customers. Privacy law and rules on inside information apply, so the source matters.
+
+# portfolio-management | Portfolio Management
+Portfolio management is choosing and looking after a group of investments to meet a goal within an accepted level of risk.
+The manager sets a target mix, selects holdings, controls costs, rebalances and measures results. It can be active, trying to beat a benchmark, or passive, trying to match one.
+What matters is how investments work together, not whether each one wins.
+A client needs 5% a year and can accept a 15% fall. The manager builds 50% shares, 45% bonds and 5% cash and reviews it twice a year.
+More holdings do not always mean more safety. Thirty technology shares are still one bet.
+
+# diversification | Diversification
+Diversification is spreading money across different investments so that one failure does not ruin the whole.
+It works because assets do not all move together. Spread across companies, industries, countries and asset classes. It removes much of the risk tied to single names but not the risk of the market as a whole.
+It is one of the few ways to lower risk without giving up the same amount of expected return.
+You put $10,000 in one company and it fails: you lose $10,000. Spread over 100 companies, one failure costs $100.
+Owning five funds that hold the same large companies is not diversification. Look at what is inside.
+
+# active-investing | Active Investing | Active
+Active investing means choosing investments in the hope of beating the market average.
+Managers research companies, time purchases or tilt toward certain factors. They trade more and charge more than index funds.
+If someone has real skill, the extra return can be worth the cost. Active investors also help set fair prices for everyone.
+The index returns 8%. An active fund earns 8.7% before a 1% fee, so its clients get 7.7% and fall behind.
+Over long periods, most active funds have trailed their benchmark after fees, and past winners often do not repeat.
+
+# passive-investing | Passive Investing | Passive
+Passive investing means buying a fund that copies a market index and holding it, instead of trying to beat the market.
+The fund owns all or most of the index in the same proportions. There is little trading, so costs and taxes tend to be low.
+It guarantees you nearly the market's return, which has beaten most professionals over long periods after fees.
+$10,000 growing 7% a year for 30 years reaches about $76,100. With a 0.05% fee it is about $75,100; with a 1% fee, about $57,400.
+You also get every fall in full. An index weighted by size can become heavily tilted toward a few giant companies.
+
+# factor-investing | Factor Investing
+Factor investing chooses securities by characteristics that have been linked to higher returns or lower risk.
+Well-known factors are value (cheap), size (small), momentum (recent winners), quality (profitable) and low volatility. Funds rank companies by these measures and hold those that score best.
+It sits between active and passive: rules based, but different from the plain market.
+A value fund buys the cheapest 30% of companies by price to book and updates its list twice a year.
+A factor can lag the market for ten years or more. Some published factors have weakened or never worked outside the original study.
+
+# rebalancing | Rebalancing
+Rebalancing is bringing a portfolio back to its target mix after markets have moved it.
+You sell some of what has grown and buy what has fallen behind, or direct new money to the smaller part. It can be done on a date, such as once a year, or when a holding drifts by a set amount.
+It keeps risk where you chose it and makes you sell high and buy low without having to guess.
+A $100,000 portfolio at 60/40 becomes $84,000 in shares and $44,000 in bonds. The target for $128,000 is $76,800 and $51,200, so $7,200 moves from shares to bonds.
+Doing it too often adds costs and tax. Use new contributions first where you can.
+
+# investment-performance | Investment Performance | @portfolio-management.performance
+Investment performance is how well an investment did, judged against its risk, its costs and a fair comparison.
+Total return includes price changes and income. It should be measured after fees and against a benchmark that matches the holdings. Risk-adjusted measures such as the Sharpe ratio show how bumpy the ride was.
+A return means nothing alone. A 10% gain is poor if the same market rose 20%.
+Fund A earned 9% with swings of 8%. Fund B earned 10% with swings of 20%. For most people A did the better job.
+Be careful with cherry-picked start dates and with lists that leave out funds that closed.
+
+# sharpe-ratio | Sharpe Ratio | Sharpe
+The Sharpe ratio measures how much extra return an investment earned for each unit of risk.
+It is the return minus the risk-free rate, divided by the standard deviation of returns. A higher number means more reward for the same amount of variation.
+It lets you compare investments with different levels of risk.
+A fund returned 10%, the risk-free rate was 4% and volatility was 12%. The Sharpe ratio is 0.5. Another returned 8% with 5% volatility, a ratio of 0.8.
+It treats upward and downward swings the same and can flatter strategies that earn small steady gains until they suffer one huge loss.
+
+# sortino-ratio | Sortino Ratio | Sortino
+The Sortino ratio is like the Sharpe ratio, but it counts only harmful volatility, the returns below a target.
+It is the return minus the target, divided by downside deviation. Gains that are larger than usual do not count against the investment.
+Investors rarely complain about upward surprises, so this can match their view of risk better.
+A fund earns 12% against a 4% target, with a downside deviation of 8%. The Sortino ratio is 1.0. Its total volatility of 16% gives a Sharpe ratio of 0.5.
+With few losing periods in the data, the number can look wonderful and mean little.
+
+# alpha | Alpha | @performance.alpha
+Alpha is the return an investment earned beyond what its level of market risk would explain.
+Using CAPM, expected return is the risk-free rate plus beta times the market's extra return. Alpha is the actual return minus that figure.
+It tries to separate a manager's skill from simply taking more risk.
+The risk-free rate is 3%, the market returned 9% and a fund has a beta of 1.2. Expected return is 10.2%. The fund earned 11.5%, so alpha is 1.3%.
+Positive alpha in one year is often luck. It should be measured after fees and over a long period.
+
+# beta | Beta | @performance.beta
+Beta shows how much an investment tends to move when the whole market moves.
+The market has a beta of 1. A share with a beta of 1.5 has typically moved 1.5% for each 1% move in the market; one with 0.5 has moved half as much. It is estimated from past returns.
+It measures the part of risk that diversification cannot remove, and it is used to estimate the cost of equity.
+A portfolio with a beta of 0.8 would be expected to lose about 16% if the market falls 20%.
+Beta changes over time and says nothing about risks unique to a company. A low-beta share can still go bankrupt.
+
+# drawdown | Drawdown
+A drawdown is how far an investment has fallen from its highest point before reaching a new high.
+It is shown as a percentage. The maximum drawdown is the worst such fall in a period. Recovery time shows how long it took to get back.
+It describes the loss an investor actually had to live through, better than an average does.
+An account grows to $50,000 and drops to $35,000. The drawdown is 30%. It needs a gain of about 43% to recover.
+Losses hurt more than equal gains help: a 50% fall needs a 100% gain. The worst drawdown so far is not the worst possible.
+
+# trading-styles | Trading Styles
+A trading style is the time frame and method a trader uses, from seconds to months.
+Scalpers hold for seconds or minutes, day traders for hours, swing traders for days or weeks, and position traders for months. Systematic traders follow coded rules; discretionary traders use judgment.
+The right style depends on time, temperament, capital and costs more than on which one sounds most exciting.
+Someone with an office job cannot watch a screen all day, so swing trading with orders placed in the evening fits better than scalping.
+The shorter the time frame, the larger costs become compared with each trade's profit.
+
+# scalping | Scalping
+Scalping is a trading style that aims for many very small profits, holding each position for seconds or minutes.
+Scalpers trade very liquid markets, use tight stops and close everything quickly. Success depends on speed, low costs and discipline.
+Short holding times avoid overnight surprises and offer many opportunities in a day.
+A trader gains 3 pips on EUR/USD at $10 a pip, or $30. The spread and commission cost $10, so a third of the profit is gone before any losing trades.
+Spreads and commissions eat most of the edge, and professional firms with faster systems compete for the same pennies.
+
+# day-trading | Day Trading (Intraday Trading) | Intraday
+Day trading, or intraday trading, is buying and selling within the same day so that no position is held overnight.
+Traders look for moves caused by news, volume or chart levels, and often use borrowed money. In the United States, brokers apply special margin rules to intraday activity.
+It avoids overnight gaps and gives a clear result each day.
+A trader with $30,000 risks 0.5%, or $150, on each trade. Ten losing trades in a row cost about $1,500, or 5%.
+Studies in several countries have found that the large majority of day traders lose money after costs. Treat it as a hard business, not a source of quick income.
+
+# swing-trading | Swing Trading | Swing
+Swing trading aims to catch price moves that last from a few days to a few weeks.
+Traders look for a pause within a trend or a turn at a price level, enter with a stop and take profit into the next swing. Analysis is often done after the market closes.
+It takes less screen time than day trading, and costs matter less because each move is larger.
+A share in an uptrend dips from $60 to $55. A trader buys at $56, stops at $53 and sells at $62, making $6 for $3 of risk.
+Positions are held overnight, so bad news can open the price far below your stop.
+
+# position-trading | Position Trading | @trading-styles.position
+Position trading means holding for weeks, months or longer to profit from a major trend.
+Decisions rest on big themes such as interest rates or earnings growth, often with a weekly chart to time entry. Short-term noise is ignored, so stops are wide and positions smaller.
+Few trades mean low costs and little screen time.
+A trader expects a long rise in copper, buys in March with a stop 15% lower, and sells in November after a 35% gain.
+It needs patience through deep pullbacks. Financing costs on leveraged positions add up over months.
+
+# systematic-trading | Systematic Trading | Systematic
+Systematic trading follows fixed rules for what to buy, when to sell and how much to risk.
+The rules are written down, tested on past data and applied the same way each time, by hand or by computer. People still design, supervise and sometimes stop the system.
+It removes many emotional mistakes and makes results measurable.
+A rule buys any of 50 futures markets that reaches a 100-day high and sells at a 50-day low, risking 0.5% each time.
+Every system has losing streaks. Changing the rules after each one means you no longer have a system.
+
+# algorithmic-trading | Algorithmic Trading | Algorithmic, algo
+Algorithmic trading uses computer programs to decide on or carry out trades according to set instructions.
+Some algorithms look for opportunities. Others only execute, splitting a large order into small pieces to avoid moving the price; VWAP and TWAP are common examples.
+Computers react faster than people, do not tire and can handle many markets at once.
+A fund must buy 1 million shares. An algorithm spreads the order over six hours in line with normal volume, so the average price stays close to the market's.
+A coding error can lose money very quickly. In 2012, Knight Capital lost over $400 million in under an hour because of faulty software.
+
+# high-frequency-trading | High-Frequency Trading (HFT) | High-frequency
+High-frequency trading is algorithmic trading that places huge numbers of orders in fractions of a second and holds positions very briefly.
+Firms put computers next to the exchange and pay for the fastest connections. Many act as market makers or profit from tiny price gaps between venues.
+It accounts for a large share of trading in major stock markets and has generally been linked to narrower spreads.
+A firm earns $0.001 a share. On 500 million shares a day, that is $500,000.
+Critics point to unfair speed advantages and to liquidity that vanishes under stress, as in the 2010 US flash crash.
+
+# discretionary-trading | Discretionary Trading | Discretionary
+Discretionary trading relies on a person's judgment for each decision instead of fixed rules.
+The trader weighs charts, news and experience, and can adapt when something unusual happens. Most use guidelines on risk even if entries are flexible.
+People can understand situations no model has seen, such as a sudden political event.
+A trader's setup says buy, but a central bank speech is due in ten minutes. She skips the trade.
+It is hard to test and easy to spoil with fear, greed or revenge after a loss. A written journal is the best check.
+
+# trading-strategies | Trading and Investment Strategies | Strategies
+A trading strategy is a defined way of trying to make money in markets, with a reason it should work and rules for risk.
+Examples are long-short, arbitrage, trend following, mean reversion, market making and carry. Each earns in certain conditions and loses in others.
+Knowing where the profit comes from tells you when it is likely to disappear.
+Trend following did well in many long crises, while mean reversion tends to do better in calm, sideways markets. A fund may combine both.
+If you cannot say who is on the other side and why they would lose, be careful.
+
+# long-short | Long-Short Strategy | Long-short
+A long-short strategy buys assets expected to do well and sells short those expected to do badly.
+Short selling means borrowing a security, selling it and hoping to buy it back cheaper. When the two sides are equal in size, the portfolio is close to market neutral and depends on choosing well.
+It can earn money in falling markets and isolates skill from the market's direction.
+You buy $100 of company A and short $100 of company B. The market drops: A falls 5%, B falls 12%. You make $7 before costs.
+A short can lose more than the amount sold, because there is no limit to how high a price can go.
+
+# arbitrage | Arbitrage
+Arbitrage is profiting from a price difference for the same or closely related things in different places, with little risk.
+The trader buys where it is cheap and sells where it is expensive at the same moment. This pushes prices back together, so gaps are small and brief.
+It keeps prices consistent across markets.
+Gold trades at $2,000 in one market and $2,004 in another. Buying 100 ounces and selling them earns $400 before costs of moving and trading.
+True risk-free gaps are rare. Many trades called arbitrage carry real risk: one side fails, funding dries up or the gap widens first.
+
+# trend-following | Trend Following
+Trend following buys what has been rising and sells what has been falling, and stays in until the direction changes.
+Rules often use moving averages or new highs. Losses are cut quickly and winners are held, so a few big trends pay for many small losses.
+It can do well in long market moves, including some crises, when ordinary portfolios suffer.
+A system has 40% winners averaging $900 and 60% losers averaging $350. Over 100 trades it makes $36,000 minus $21,000, or $15,000 before costs.
+In markets that go sideways it loses again and again. Many people give up just before a trend begins.
+
+# mean-reversion | Mean Reversion
+Mean reversion is the idea that prices or returns that have moved far from their average tend to come back toward it.
+Traders buy after unusual falls and sell after unusual rises, measured with tools such as standard deviations or spreads between related assets.
+Short-term overreactions are common, and some relationships, such as those between similar shares, do pull back together.
+Two bank shares usually trade at a $5 gap. It widens to $9. A trader buys the cheap one and shorts the other, aiming for $4.
+Sometimes the average itself has changed. A share down 40% may be on its way to zero, not back to normal.
+
+# market-making | Market Making
+Market making is continuously offering to buy and sell an asset, earning the small difference between the two prices.
+The market maker posts a bid and an ask, trades with whoever arrives and tries to keep its own holding small. Spreads widen when risk rises.
+It lets everyone else trade at once instead of waiting for a matching person.
+A firm bids $20.00 and offers $20.02. Buying and selling 1 million shares a day at that spread brings in up to $20,000 before losses.
+Its danger is trading with someone who knows more, or being left with a large position when price jumps.
+
+# event-driven | Event-Driven Investing | Event-driven
+Event-driven investing tries to profit from specific corporate events, such as takeovers, bankruptcies, spin-offs or legal rulings.
+Merger arbitrage is the best-known form: buy the target after a bid is announced, below the offer price, and earn the gap if the deal closes.
+Returns depend more on the event than on the overall market.
+A company agrees to be bought for $50 in cash and trades at $48. If the deal closes in six months, the gain is 4.2%.
+If the deal is blocked, the share may fall back to $35. Many small gains can be wiped out by one failure.
+
+# global-macro | Global Macro
+Global macro is a strategy that trades on big economic and political trends across countries and asset classes.
+Managers form views on interest rates, currencies, growth or elections and express them with futures, bonds, currencies and options.
+It can go anywhere and make money in rising or falling markets.
+A manager expects one country to cut rates and another to raise them. She sells the first currency and buys the second.
+Being right on the economy is not enough. Timing and position size decide the outcome, and a correct idea can lose for a year first.
+
+# volatility-trading | Volatility Trading | Volatility
+Volatility trading is taking a position on how much a price will move, not on which direction it will go.
+Traders compare implied volatility, which is built into option prices, with the movement they expect. They use options, variance swaps and futures on indexes such as the VIX.
+Large investors use it as crash insurance, and others earn a premium by selling that insurance.
+A share trades at $100. Buying both a call and a put costs $8. The trade profits at expiry if the price ends above $108 or below $92.
+Selling volatility earns steady small sums and can then lose years of profit in a day, as some funds found in February 2018.
+
+# options-strategies | Options Strategies | @strategies.options
+An options strategy combines options, or options and shares, to shape the possible gains and losses.
+Covered calls earn income on shares you own. Protective puts limit losses. Spreads buy one option and sell another to lower the cost. Straddles profit from big moves either way.
+They let you choose what you pay for and which risk you keep.
+You own 100 shares at $50 and sell a call at $55 for $1.50. You collect $150. If the share ends above $55, you must sell at $55.
+Complex positions carry several costs and can be closed out early by the other side. Draw the payoff before you trade.
+
+# carry-trade | Carry Trade | Carry
+A carry trade borrows where interest rates are low and invests where they are higher, keeping the difference.
+In currencies, a trader might borrow yen and buy a higher-yielding currency. The same idea applies to bonds and commodities. The profit is the carry, as long as prices do not move against you.
+It earns money when nothing much happens, which is most of the time.
+Borrow at 1% and invest at 5%: a $100,000 position earns $4,000 a year if the exchange rate stays the same.
+Gains arrive slowly and losses suddenly. When fear rises, everyone exits together and one week can erase several years.
+
+# risk-management | Risk Management | Risk management, Risk
+Risk management is finding out what could cause losses, measuring it and deciding how much to accept.
+The steps are to identify, measure, limit, monitor and respond. Responses are to avoid the risk, reduce it, transfer it through insurance or hedging, or accept it knowingly.
+Staying in the game matters more than any single win. Large losses are hard to recover from.
+A trader limits each trade to 1% of a $20,000 account. Ten losses in a row cost about 10%, which is painful but survivable. At 10% each, the same streak costs 65%.
+Risk moved out of sight has not gone away. The dangerous risks are often those that nobody measures.
+
+# types-of-financial-risk | Types of Financial Risk | Risk types
+Financial risk is the chance of losing money, and it comes in several types: market, credit, liquidity, operational and model risk.
+Market risk comes from prices, credit risk from borrowers, liquidity risk from being unable to sell or fund, operational risk from errors and failures, and model risk from wrong calculations.
+Naming the type helps you pick the right defense. Diversification does nothing for a stolen password.
+A bank's bonds fall in value (market), customers withdraw at once (liquidity), and its model had assumed they would not (model).
+In real crises, risks feed each other. Limits set for each one alone can miss the combination.
+
+# market-risk | Market Risk | @risk-types.market
+Market risk is the chance of losing money because prices move: shares, interest rates, currencies or commodities.
+It affects many investments at once, so it cannot be diversified away completely. It is measured with volatility, beta, value at risk and stress tests.
+Anyone who owns an investment carries it, including people who only hold a pension.
+A $200,000 portfolio with 70% in shares meets a 30% market fall. If the rest does not move, it loses $42,000.
+Low recent volatility can make risk look small just before it grows.
+
+# credit-risk | Credit Risk | @risk-types.credit
+Credit risk is the chance that a borrower or trading partner will not pay what they owe.
+Lenders estimate the probability of default, how much would be owed, and how much would be lost after recovery. They respond with limits, collateral, higher rates and diversification.
+It is the main risk for most banks and for anyone who owns company bonds.
+A bank lends $1 million. The chance of default is 2% and it would recover 60%. Expected loss is 2% of $400,000, or $8,000.
+Expected loss is only an average. Defaults come in clusters during recessions, when collateral is also worth less.
+
+# liquidity-risk | Liquidity Risk | @risk-types.liquidity
+Liquidity risk is the chance that you cannot sell an asset quickly at a fair price, or cannot find cash when payments are due.
+The first kind is market liquidity, the second is funding liquidity. They are linked: someone short of cash is forced to sell, which pushes prices down.
+Sound companies and banks can fail from it even when their assets are worth more than their debts.
+An investor needs $50,000 this week and owns a house worth $400,000. The wealth is real, but it cannot be used by Friday.
+Liquidity is plentiful until everyone wants it. Do not judge it by a calm day.
+
+# operational-risk | Operational Risk | @risk-types.operational
+Operational risk is the chance of loss from failed processes, people, systems or outside events.
+It covers mistakes, fraud, computer failures, cyberattacks, lawsuits and natural disasters. Controls include separating duties, backups, training and insurance.
+It has destroyed firms that had good investments. Barings Bank collapsed in 1995 after one trader hid losses.
+A clerk types 10,000 instead of 1,000 in an order. A second approval step catches it before it is sent.
+It is hard to measure, because severe events are rare. Few past problems may mean good luck, not good control.
+
+# model-risk | Model Risk | @risk-types.model
+Model risk is the chance of losing money because a financial model is wrong or is used in the wrong way.
+Errors can come from bad data, false assumptions, coding mistakes or conditions the model never saw. Independent checks and simple backup methods reduce the danger.
+Banks and funds rely on models for prices, loans and risk limits, so one error can spread widely.
+Before 2008, many models assumed house prices would not fall across a whole country at once. When they did, bonds rated very safe lost heavily.
+Precise output creates false confidence. Ask what the model leaves out.
+
+# risk-management-tools | Risk Management Tools | @risk-management.tools
+Risk management tools are the methods used to measure and control possible losses, such as value at risk, stress tests, position sizing and hedging.
+Some estimate normal losses, others examine extreme ones, and others limit damage in advance. They work best together.
+A number on a page changes nothing. These tools turn concern into a limit or an action.
+A desk has a daily value at risk of $1 million and a stress loss of $15 million. The second number leads it to cut the position by half.
+Every tool has a blind spot, and all of them depend on people obeying the limits.
+
+# value-at-risk | Value at Risk (VaR) | VaR
+Value at risk estimates the loss that should not be exceeded over a set time, with a given level of confidence.
+For example, a one-day 95% VaR of $10,000 means losses should be larger than that on about one day in twenty. It is calculated from history, from a formula or by simulation.
+It puts the risk of very different positions into one number that managers can compare and limit.
+A $1 million portfolio has a daily volatility of 1%. Its one-day 95% VaR is about 1.65% of value, or $16,500.
+It says nothing about how bad the worst days are. A loss beyond VaR may be slightly larger or ten times larger.
+
+# conditional-value-at-risk | Conditional Value at Risk (CVaR) | CVaR
+Conditional value at risk, also called expected shortfall, is the average loss on the days when losses go beyond VaR.
+If VaR marks the edge of the bad zone, CVaR describes what it is like inside. It is always at least as large as VaR.
+Bank capital rules for trading risk have moved toward it, because it captures extreme losses better.
+Over 100 days, the five worst losses were $12,000, $14,000, $17,000, $25,000 and $42,000. The 95% CVaR is their average, $22,000.
+It rests on very few observations, so the estimate can jump when one extreme day enters or leaves the data.
+
+# stress-test | Stress Test
+A stress test asks what would happen to a portfolio, bank or company in a severe but possible situation.
+It can replay a past crisis, such as 2008, or use an invented scenario, such as rates up three points and shares down 40%. Regulators run them on large banks and may limit payouts if results are weak.
+It looks beyond normal days, where most risk measures stop.
+A bank with $50 billion of capital loses $22 billion in the scenario. The remaining $28 billion is above the minimum of $20 billion, so it passes.
+The next crisis rarely looks like the last one. A test is only as useful as the scenario is honest.
+
+# position-sizing | Position Sizing
+Position sizing is deciding how much money to put into one trade or investment.
+A common method risks a fixed share of the account on each trade. Size equals the amount at risk divided by the distance between entry and stop.
+It decides whether a run of losses is an annoyance or the end. Many traders consider it more important than the entry.
+You have $25,000 and risk 1%, or $250. You buy at $40 with a stop at $38, a $2 risk per share. You can buy 125 shares.
+A price can jump past your stop, so the real loss may be larger. Several similar positions add up to one big one.

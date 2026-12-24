@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-24 — A page for every name on the Finance Map
+
+- New: 691 pages at `/finance-map/<name>`, such as `/finance-map/net-present-value`. Each has a definition, how it works, why it matters, an example, what to watch out for, related terms and its own branch of the map.
+- Changed: a tap on a name on the map opens its page. Back returns to the same place. Search still traces the path, now with an Open page button, and also finds full names such as "home loan".
+- The map shows 853 names. Names with the same meaning share one page, so pages do not compete with each other in search results.
+- Search: every page has its own title, description, clean address, breadcrumb and DefinedTerm data, and is in the sitemap.
+- The pages are written during the site build and are not committed. Text: `content/finance-terms/`. After an edit: `npm run build:map`, then `npm run test:desk`.
+
 ## 2026-12-24 — FYNX Finance Map
 
 - New page: `/finance-map`. All of finance as one tree (6 divisions), and a second, deeper tree for the global financial system (5 divisions). 853 names. Drag, pinch, search, list view and full screen; choosing a name traces its way back to the top and gives it its own link.

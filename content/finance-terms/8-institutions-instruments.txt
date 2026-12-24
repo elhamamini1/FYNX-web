@@ -1,0 +1,804 @@
+# imf | International Monetary Fund (IMF) | IMF
+The IMF is an organization of about 190 countries that works to keep the world's money system stable.
+Members pay in amounts called quotas, which also set their votes. The IMF reviews economies, gives technical help and lends to countries that cannot pay for imports or debts.
+It is often the lender of last resort for governments, and its approval can bring other lenders back.
+A country with three weeks of import cover borrows $3 billion in stages. Each stage depends on steps such as cutting a deficit.
+Loan conditions can be painful and are widely debated. IMF money buys time; it does not fix the causes by itself.
+
+# world-bank-group | World Bank Group
+The World Bank Group is a set of five institutions, owned by member countries, that fund development and work to reduce poverty.
+The IBRD lends to middle-income countries, IDA gives grants and cheap loans to the poorest, and the IFC invests in private companies. MIGA offers guarantees, and ICSID settles disputes.
+It supports projects such as roads, schools and clean water that private lenders avoid.
+A low-income country receives $200 million from IDA for rural clinics, to be repaid over decades at little or no interest.
+Large projects can displace people or harm nature. Results depend on how well the local government carries them out.
+
+# bank-for-international-settlements | Bank for International Settlements (BIS) | BIS
+The Bank for International Settlements is a bank for central banks, based in Basel, Switzerland, and founded in 1930.
+It hosts meetings of central bankers, publishes research and statistics, holds reserves for members and is home to groups such as the Basel Committee.
+It lets the people who run the world's money compare notes and agree on common standards.
+A central bank places part of its reserves with the BIS in short-term deposits.
+It does not serve the public. Messages claiming that the BIS is holding money for you are scams.
+
+# development-banks | Development Banks
+A development bank is a public lender that funds projects meant to help an economy grow, such as infrastructure, farming or small business.
+Some are owned by many countries, others by one. They raise money cheaply because governments stand behind them, and lend for longer than commercial banks would.
+They fill gaps where a project is useful but the return is too slow or uncertain for private lenders.
+A private bank offers a dam project eight years. A development bank lends for 25, which matches the time it earns money.
+Political pressure can steer loans to favored projects. Losses eventually fall on taxpayers.
+
+# multilateral-development-banks | Multilateral Development Banks | @development-banks.multilateral
+A multilateral development bank is a development lender owned by many countries.
+Examples are the World Bank, the Asian Development Bank, the African Development Bank and the Inter-American Development Bank. Members provide capital, and the bank issues highly rated bonds to raise more.
+Pooled support lets poorer countries borrow at rates close to those of the richest.
+With $20 billion of paid-in capital and strong backing, a bank can safely support a much larger amount of loans.
+Decisions can be slow, and big shareholders have the most influence.
+
+# national-development-banks | National Development Banks | National
+A national development bank is owned by one country's government and lends to support its own priorities.
+Germany's KfW, Brazil's BNDES and the China Development Bank are well-known examples. They fund housing, exports, green energy or small firms, often through ordinary banks.
+They can act quickly in a crisis and support projects that take decades to pay off.
+A government wants homes insulated. Its development bank funds loans at 2% through local banks that would normally charge 6%.
+Cheap state loans can prop up weak companies and compete unfairly with private lenders.
+
+# commercial-banks | Commercial Banks
+A commercial bank takes deposits, makes loans and offers everyday banking to people and businesses, with the aim of making a profit.
+It earns interest on loans, pays less on deposits and charges fees for services such as cards and transfers.
+It is the kind of bank most people use, and the main source of loans for small companies.
+A bank offers a shop a checking account, card payments and a $50,000 loan, and earns from all three.
+Accounts and fees differ widely. Confirm that your deposits are covered by the national insurance scheme.
+
+# retail-banking | Retail Banking | @commercial-banks.retail
+Retail banking is banking for individuals: accounts, cards, mortgages, personal loans and savings.
+Banks serve millions of customers with standard products through branches, websites and apps.
+It is where most people meet the financial system, and it gives banks a steady base of deposits.
+One customer has a checking account, a $5,000 savings balance, a credit card and a $180,000 mortgage with the same bank.
+Staying loyal can cost you. Banks often give their best rates to new customers.
+
+# corporate-banking | Corporate Banking | @commercial-banks.corporate
+Corporate banking serves companies with loans, payments, cash management and currency services.
+A relationship manager looks after each client. Products are larger and more tailored than in retail banking, from credit lines to trade finance.
+Businesses need a bank that can handle payroll, supplier payments and big borrowing in one place.
+A food producer uses a $10 million credit line, pays 600 staff through the bank and exchanges euros each month.
+Relying on a single bank is risky. If it cuts lending or fails, daily operations are at stake.
+
+# universal-banks | Universal Banks | Universal
+A universal bank offers commercial banking, investment banking and often insurance and asset management in one group.
+The model is common in Europe. In the United States, rules kept these activities apart from 1933 until 1999.
+Customers get many services in one place, and the bank earns from several sources.
+A group lends to a company, sells its bonds, manages its pension fund and insures its offices.
+Conflicts of interest are real, and trouble in the trading arm can threaten ordinary depositors.
+
+# savings-banks | Savings Banks
+A savings bank is a bank whose main purpose is to collect savings from ordinary people and lend, traditionally for homes.
+Many began in the 19th century to help workers save. Some are owned by local communities or foundations, as with Germany's Sparkassen.
+They serve towns and customers that large banks may ignore and keep money in the local area.
+A town's savings bank uses deposits from 20,000 residents to fund 1,500 local mortgages.
+Being local means being exposed to one area. If the main employer closes, savings fall and loans go bad together.
+
+# cooperative-finance | Cooperative Financial Institutions | Cooperative
+A cooperative financial institution is owned by its members, who are also its customers.
+Each member usually has one vote, however much money they hold. Profits improve rates, build reserves or are shared. Cooperative banks and credit unions are the main forms.
+The aim is to serve members instead of outside shareholders.
+A cooperative earns $2 million. It keeps $1.5 million as reserves and uses $500,000 to lower loan rates for members.
+Raising new capital is harder without shareholders, and members who rarely vote leave managers with little oversight.
+
+# cooperative-banks | Cooperative Banks | Coop banks
+A cooperative bank is a full-service bank owned by its customers or members.
+Many are linked in national networks that share technology and support each other. Rabobank in the Netherlands and Crédit Agricole in France grew out of farming cooperatives.
+They have long served farmers and small firms that other banks found too small.
+Forty local cooperative banks share one computer system and a common safety fund.
+In some countries small cooperative banks are more loosely supervised. Check the deposit protection before moving large sums.
+
+# credit-unions | Credit Unions
+A credit union is a nonprofit financial cooperative that takes savings from its members and lends to them.
+Members usually share a bond, such as an employer, a profession or a place. Each has one vote. US federal credit unions are supervised by the NCUA, which also insures deposits up to a limit.
+Without shareholders to pay, they can often offer lower loan rates and fees.
+A member borrows $15,000 for a car at 6.5%, while a nearby bank offers 7.75%. Over five years, that saves about $530.
+You must qualify to join, and smaller ones may have fewer branches or simpler apps.
+
+# building-societies | Building Societies
+A building society is a member-owned institution that takes savings and lends mainly for homes. The term is used in the United Kingdom and some other countries.
+Savers and borrowers are members and can vote. In the UK, most funding must come from members' savings and most lending must be on homes.
+It connects local savers with people who want to buy a house, without outside shareholders.
+A society holds $2 billion of savings and has 12,000 mortgages.
+Concentration on housing means a fall in home prices hits it harder than a bank with varied lending.
+
+# islamic-banks | Islamic Banks
+An Islamic bank offers banking that follows Islamic law, so it does not charge or pay interest.
+It earns through trade, leasing and profit sharing. Savings may receive a share of profit that is not fixed in advance. A board of scholars reviews its products.
+It allows Muslims to use modern banking in line with their beliefs and is open to others too.
+For a $200,000 home, the bank buys the property with the customer, who pays rent on the bank's share and buys it out over 20 years.
+Compare the total cost with a normal mortgage. Profit on savings is expected, not promised.
+
+# digital-banks | Digital Banks | Digital banks
+A digital bank provides its services through an app or website, with few or no branches.
+Some have their own banking license. Others are technology companies that rely on a partner bank to hold deposits. They often add tools such as instant alerts and savings pots.
+Lower costs can mean lower fees, better rates and quick account opening.
+A traveler opens an account in ten minutes and pays abroad at close to the market rate instead of losing 3%.
+Find out who legally holds your money. If a partner arrangement breaks down, access can be delayed, as some US customers learned in 2024.
+
+# private-banks | Private Banking | Private banks
+Private banking is personal banking and investment service for wealthy clients.
+A dedicated banker arranges investments, loans, tax advice and estate planning. Minimums are often several hundred thousand dollars or more.
+Clients with complex affairs want one person who knows the whole picture.
+A client with $3 million in investments borrows $500,000 against them within days to buy a holiday home.
+Service can hide high costs. The bank may favor its own products, so ask for all fees in writing.
+
+# money-market-funds | Money Market Funds
+A money market fund invests in very short-term, high-quality debt, such as Treasury bills and repo, and aims to keep its value steady.
+Many try to hold a unit price of exactly $1 and pay out interest daily. You can usually take your money out the same or next day.
+They let people and companies earn more than a basic bank account on idle cash.
+$50,000 in a fund yielding 4.2% earns about $175 a month.
+They are not bank deposits and are not covered by deposit insurance. In 2008, one large US fund fell below $1 and caused a run.
+
+# publicly-offered-funds | Publicly Offered Funds | @funds.public-funds
+A publicly offered fund is an investment fund that anyone can buy, such as a mutual fund, index fund, ETF or REIT.
+It must follow strict rules on disclosure, diversification and borrowing. Prices or values are published regularly, usually every day.
+Small investors get access with low minimums and strong protections.
+You put $50 a month into an index fund that owns 3,000 companies and can sell any business day.
+Rules prevent some abuses but not losses. A legal fund can still be expensive or badly invested.
+
+# index-fund | Index Fund | @public-funds.index
+An index fund is a fund that holds the same investments as a market index, aiming to match its return and not to beat it.
+It buys all or a sample of the index's members in proportion. With little research and trading, costs can be very low. It can be a mutual fund or an ETF.
+Most active managers fail to beat their index over long periods after costs, so matching it is a strong result.
+An S&P 500 fund charging 0.04% costs $4 a year on $10,000. An active fund at 0.9% costs $90.
+It falls as much as the market does. Some indexes are narrow, so an index fund is not automatically diversified.
+
+# reit | Real Estate Investment Trust (REIT) | REIT
+A REIT is a company that owns or finances property and pays most of its income to shareholders.
+In the United States, it must pay out at least 90% of taxable income and in return pays little or no company tax. Many REITs trade on stock exchanges. They may own offices, homes, warehouses or data centers.
+You can invest in large buildings with the price of one share and sell in seconds.
+A REIT trades at $40 and pays $2 a year, a yield of 5%. An investor with $4,000 receives $200.
+Prices react to interest rates and can fall like shares. High payouts leave little cash for growth.
+
+# private-funds | Private Funds
+A private fund is an investment fund not offered to the general public, such as a hedge, private equity, venture or private credit fund.
+Only investors who meet wealth or knowledge tests can take part. Rules are lighter, strategies are freer, and money is often locked up.
+Managers can use borrowing and hold assets that cannot be sold quickly.
+A pension fund commits $50 million to a buyout fund. The money is called over four years and returned over the following six.
+Fees are high and information is limited. Being invited is not a sign of quality.
+
+# fund-of-funds | Fund of Funds
+A fund of funds invests in other funds instead of buying shares or bonds itself.
+The manager selects and monitors underlying funds. Target-date retirement funds often work this way, as do products that give access to hedge or private equity funds.
+One investment provides many managers and strategies.
+A target-date fund holds four funds: US shares, foreign shares, bonds and cash. It moves slowly toward bonds as 2050 approaches.
+You may pay twice: once for the outer fund and once for those inside. Check the total cost.
+
+# insurance-and-pension-institutions | Insurance and Pension Institutions | Insurance and pension
+Insurers and pension funds collect money now in return for payments later, and they invest it in the meantime.
+Because their promises stretch over decades, they buy long-term bonds, shares, property and infrastructure. They are among the largest investors in the world.
+They protect households from big losses and poverty in old age, and they supply long-term money to the economy.
+A pension fund with $80 billion lends to a railway for 30 years, matching payments it owes to members.
+Falling interest rates raise the value of their promises, which can open a gap even in good years for shares.
+
+# life-insurers | Life Insurance Companies | Life insurers
+A life insurance company sells policies that pay on death or survival, along with annuities and savings products.
+It uses mortality tables to predict how many customers will die each year, sets premiums and invests them, mainly in bonds.
+It turns uncertain individual events into fairly predictable totals.
+Of 100,000 customers aged 40, about 200 may be expected to die within the year. With $100,000 policies, claims would be about $20 million.
+A promise may run 50 years, so the insurer's financial strength matters more than a small difference in price.
+
+# non-life-insurers | Non-Life (General) Insurance Companies | Non-life insurers
+A non-life insurer covers risks other than death, such as cars, homes, travel, liability and business losses.
+Contracts usually last one year, so prices can be adjusted often. The combined ratio, claims plus costs divided by premiums, shows whether insurance itself makes money.
+It lets people drive, own homes and run companies without facing ruin from one accident.
+Premiums are $100 million, claims $68 million and costs $27 million. The combined ratio is 95%, so underwriting earns $5 million.
+One storm season can turn a good year into a loss. Cheap premiums may be a sign of slow claims service.
+
+# health-insurers | Health Insurance Companies | Health insurers
+A health insurer collects premiums and pays for medical care for its members.
+It negotiates prices with hospitals and doctors, decides which treatments are covered and processes claims. Depending on the country, insurers may be private, public or nonprofit.
+It spreads the high cost of illness across a large group.
+Of $1 billion in premiums, an insurer spends $860 million on care, $100 million on administration and keeps $40 million.
+Approval rules and limited networks can delay treatment. Check that your doctor and medicines are included.
+
+# pension-funds | Pension Funds
+A pension fund collects and invests contributions so that workers can be paid an income in retirement.
+It can be run by an employer, an industry, a government or a private provider. Money is spread across shares, bonds, property and private assets.
+Pension funds hold a large part of the world's savings, so they influence markets and companies.
+A fund receives $400 million in contributions, earns $600 million on its investments and pays $700 million in pensions. It grows by $300 million.
+When a fund has less than it has promised, someone must pay more or accept less.
+
+# defined-benefit-pension | Defined Benefit Pension | Defined benefit
+A defined benefit pension promises a set income in retirement, usually based on salary and years worked.
+The employer carries the investment risk and must top up the fund if it falls short. Payments normally last for life and may rise with prices.
+Workers know what to expect and do not have to make investment choices.
+At 1/60 of final salary for each year, 30 years on $60,000 gives $30,000 a year.
+These plans are becoming rare in private companies. If the employer fails, a protection scheme may pay less than was promised.
+
+# defined-contribution-pension | Defined Contribution Pension | Defined contribution
+A defined contribution pension is a personal pot built from payments by you and often your employer, then invested.
+The amount going in is known; the final value is not. It depends on contributions, returns and fees. US 401(k) plans are the best-known example.
+It is easy to take from job to job, and you can see your own balance.
+You pay 5% of a $50,000 salary and your employer matches it. $5,000 a year at 6% for 30 years grows to about $395,000.
+You carry the risk of poor markets and of outliving the money. Not paying enough to get the full match is giving up pay.
+
+# investment-banks | Investment Banks | Investment banks
+An investment bank is a firm that helps clients raise capital, trade securities and carry out mergers.
+Large ones have three parts: advisory, sales and trading, and asset management. Smaller boutique firms focus on advice. Unlike commercial banks, they traditionally do not take ordinary deposits.
+They connect companies that need large sums with investors all over the world.
+In one year a bank advises on 40 mergers, helps 25 companies list and trades billions in bonds every day.
+Their income swings with markets. Several famous names disappeared in 2008, including Lehman Brothers and Bear Stearns.
+
+# broker-dealers | Broker-Dealers
+A broker-dealer is a firm that trades securities both for customers and for itself.
+As a broker it carries out clients' orders for a fee. As a dealer it buys and sells from its own stock, earning the spread. In the United States, it must register with the SEC and join FINRA.
+It keeps markets moving by standing ready to trade when no natural buyer is there.
+A client sells $1 million of bonds to a dealer at 98.5. The dealer sells them a day later at 98.8 and earns $3,000.
+Ask which role the firm is playing with you. A dealer sets its own price and may profit from your trade.
+
+# market-makers | Market Makers
+A market maker is a firm that always offers to buy and sell a security, so others can trade at any time.
+It earns the spread between its two prices and manages the risk of the stock it holds. Some have formal duties to an exchange; others do it because it pays.
+Without them, small shares, options and ETFs would be much harder to trade.
+A firm quotes 100 options contracts at $2.40 to $2.46. It sells to one trader and buys from another, earning $0.06 a share.
+In a panic they widen their prices or step back, just when others most want to trade.
+
+# proprietary-trading-firms | Proprietary Trading Firms | Prop
+A proprietary trading firm trades with its own money to make a profit, instead of managing money for clients.
+Many use computers, options or arbitrage. A newer kind, online funded trader programs, charge a fee for a test and share profits with those who pass, often on simulated accounts.
+Traders get capital, technology and training they could not afford alone.
+A firm gives a trader a $100,000 limit and lets her keep 70% of profits. A gain of $10,000 pays her $7,000.
+Online programs vary widely. Many earn mostly from test fees, some have closed without paying, and few are regulated.
+
+# hft-firms | High-Frequency Trading Firms | HFT firms
+A high-frequency trading firm uses very fast computers to trade thousands of times a day, usually with its own money.
+Most act as market makers or look for tiny price gaps between venues. They spend heavily on engineers, data and connections close to exchanges.
+Competition between them has helped narrow the cost of trading for many investors.
+A firm trades 200 million shares a day with an average profit of $0.0008 a share, or $160,000.
+Only the fastest earn much, so the race is expensive. Regulators watch for tricks such as placing orders never meant to be filled.
+
+# non-bank-lenders | Non-Bank Lenders | Lenders
+A non-bank lender makes loans without taking deposits from the public.
+Examples are finance companies, leasing firms, factoring companies, microfinance institutions and online platforms. They fund themselves by borrowing from banks or investors.
+They serve borrowers whom banks turn away and are often quicker.
+A delivery driver with a short credit history gets a $9,000 van loan at 14% after two banks refuse.
+They usually face lighter rules than banks and charge more. Funding can dry up suddenly in a crisis.
+
+# finance-companies | Finance Companies
+A finance company lends money to people and businesses for purchases such as cars, equipment and appliances, but does not accept deposits.
+It raises money by issuing bonds or borrowing from banks, then lends at a higher rate. In India, similar firms are called NBFCs.
+It offers credit at the point of sale and to people with limited histories.
+A firm borrows at 6% and lends at 13%. After 3% in losses and 2% in costs, it keeps 2%.
+If it funds five-year loans with three-month borrowing, one market freeze can bring it down.
+
+# leasing | Leasing | Leasing
+Leasing is paying to use an asset, such as a car, machine or aircraft, for a set period without buying it.
+The owner, called the lessor, keeps the title. The user pays regular rent and returns, renews or buys the asset at the end. A finance lease passes on most of the risks of ownership; an operating lease does not.
+It saves cash up front and makes it easier to replace equipment.
+A clinic leases a $100,000 scanner for $2,200 a month for four years. It pays $105,600 and returns it.
+Leaving early is expensive, and you can end up paying more than the price without owning anything.
+
+# factoring | Factoring | Factoring
+Factoring is selling your unpaid customer invoices to another company for cash today.
+The factor pays most of the amount at once, collects from the customer and pays the rest minus a fee. With recourse, you carry the loss if the customer does not pay; without recourse, the factor does.
+It turns sales into cash quickly without adding an ordinary loan.
+A supplier sells a $50,000 invoice, gets $42,500 the same day and $6,500 when the customer pays. The fee is $1,000.
+A 2% fee for 30 days is over 24% a year. Customers may also notice that someone else is collecting.
+
+# peer-to-peer-lending | Peer-to-Peer (P2P) Lending | P2P
+Peer-to-peer lending connects people who want to lend with people or businesses that want to borrow, through an online platform.
+The platform checks borrowers, sets rates, moves payments and charges fees. Lenders usually spread money across many small loans.
+Borrowers may pay less than on a card, and lenders may earn more than in a savings account.
+You lend $2,000 in 80 pieces of $25 at an average 10%. If 4% of the money is lost and fees are 1%, you earn about 5%.
+There is no deposit insurance. Losses rise in recessions, and several platforms have closed or stopped accepting small investors.
+
+# securitization-vehicles | Securitization Vehicles
+A securitization vehicle is a separate company set up to buy a pool of loans and sell securities backed by them.
+It has no staff or business of its own. Payments from the loans pass through it to investors in a set order. If the original lender fails, the pool should stay out of reach of its creditors.
+It lets lenders turn long loans into cash and make new ones.
+A bank sells $500 million of car loans to a vehicle, which issues $480 million of securities and keeps a cushion of $20 million.
+Investors must judge the loans inside, not the name on the wrapper.
+
+# central-counterparty | Central Counterparty (CCP, Clearing House) | Clearing houses (CCP)
+A central counterparty is a clearing house that becomes the buyer to every seller and the seller to every buyer in a market.
+It collects margin from both sides, updates it daily and holds a fund paid in by members for emergencies. If one member fails, the CCP completes its trades.
+Traders no longer need to worry about who is on the other side.
+A member fails owing $300 million. Its margin covers $280 million, and its share of the default fund covers the rest.
+So much risk in one place makes a CCP itself critical. Its failure would be extremely serious.
+
+# auxiliary-and-captive-institutions | Auxiliary and Captive Financial Institutions | Auxiliary and captive
+Auxiliary financial institutions support the system without lending or investing on their own account, while captives serve mainly their own group.
+Auxiliaries include exchanges, advisers, administrators and rating agencies. Captives include holding companies, special purpose vehicles and family offices. The terms come from official economic statistics.
+Counting them separately shows how much finance happens outside ordinary banks.
+A fund uses a custodian, an administrator and a rating agency. None of them owns its investments, but it could not operate without them.
+Money passing through captives can make a country's foreign investment look far larger than its real activity.
+
+# securities-depositories | Securities Depositories | Depositories
+A securities depository keeps the official electronic record of who owns shares and bonds.
+When a trade settles, it moves ownership from one account to another without paper. The DTCC in the United States, Euroclear in Europe and NSDL and CDSL in India are examples.
+It ended the slow and risky business of posting paper certificates.
+You sell 100 shares. Your broker's account at the depository goes down by 100 and the buyer's broker goes up by 100.
+In some countries your name is on the record; in others your broker's is. That matters if the broker fails.
+
+# payment-systems | Payment Systems
+A payment system is the network and rules that move money between banks and other providers.
+Large-value systems, such as Fedwire and T2 in the euro area, settle big payments one by one. Retail systems handle wages, bills and cards in batches or instantly.
+Every salary, purchase and trade ends with a payment, so a failure stops the economy.
+A retail system collects 10 million payments. After netting, Bank A owes Bank B just $4 million.
+Outages, cyberattacks and access for new companies are the main concerns of the central banks that oversee them.
+
+# financial-auxiliaries | Financial Support Services | Support
+Financial support services are the firms that help investors and institutions do their work, such as managers, brokers, custodians, administrators and rating agencies.
+They usually earn fees and do not put their own money at risk in the investments.
+Splitting tasks between independent firms creates checks that make fraud harder.
+In a sound fund, one company invests, another holds the assets, a third calculates the value and a fourth audits.
+When one firm does everything, nobody checks. Bernard Madoff's fraud went on for years partly for that reason.
+
+# financial-advisor | Financial Advisor | advisors, Human, @asset-and-wealth.advisory
+A financial advisor helps people make decisions about saving, investing, retirement, insurance and tax.
+Payment may be a flat fee, an hourly rate, a percentage of assets or commission on products sold. Some must legally act in the client's best interest; others follow weaker standards.
+Good advice can prevent expensive mistakes and help you stay calm in a falling market.
+An advisor charges $1,500 for a full plan. She finds $900 a year in unnecessary fees and an old pension the client had forgotten.
+Ask how they are paid, check their registration and be careful with anyone who promises high returns.
+
+# holding-companies | Holding Companies
+A holding company exists mainly to own shares in other companies and control them.
+It may set strategy and raise money while the subsidiaries run the businesses. Many banks and insurers are organized this way. Berkshire Hathaway is a famous example that also owns operating businesses.
+It separates risks: trouble in one subsidiary does not automatically reach the others.
+A holding company owns 100% of a hotel chain and 60% of a restaurant group. The restaurants fail, but the hotels are not liable for their debts.
+Complex layers can hide debt and make it hard to see where profit is really made.
+
+# family-offices | Family Offices
+A family office is a private company that manages the money and affairs of one wealthy family, or of several.
+It handles investments, tax, estates, giving and sometimes staff and property. A single-family office usually makes sense only with at least $100 million or so.
+It gives the family privacy, control and a team working only for them.
+A family sells a business for $400 million and hires eight people, at a cost of $3 million a year, to manage it.
+Rules are light. In 2021, the collapse of the family office Archegos cost banks more than $10 billion.
+
+# cash-and-deposits | Cash and Deposits
+Cash and deposits are the simplest financial instruments: notes and coins, and money held at a bank.
+Cash is a claim on the central bank. A deposit is a claim on your bank, which promises to pay you on demand or on a set date.
+They are what other assets are measured in and what bills are paid with.
+You hold $80 in your wallet, $2,000 in checking and $6,000 in a one-year deposit. Only the deposit has to wait.
+Both lose buying power when prices rise. Deposits above the insurance limit depend on the bank's strength.
+
+# currency | Currency (Money) | @cash-and-deposits.currency
+Currency is the money a country uses, issued by its central bank or government as notes, coins and digital balances.
+Money serves three purposes: a way to pay, a unit to measure prices, and a store of value. Modern currencies are not backed by gold; their value rests on trust, law and limited supply.
+A shared currency makes trade far easier than swapping goods.
+A farmer sells wheat for dollars and buys shoes with them. He does not need to find a shoemaker who wants wheat.
+When trust breaks, money can become nearly worthless within months, as in Zimbabwe in 2008.
+
+# banknotes | Banknotes | Notes
+A banknote is paper or plastic money issued by a central bank, or by banks it authorizes.
+It is legal tender with security features such as watermarks, threads and holograms. A note costs only a few cents to make, but is accepted at its printed value.
+It works without electricity, a phone or a bank account, and payments are final.
+Printing a note may cost 10 cents. If it says $20, a shop accepts it as $20.
+Lost cash is gone, it earns nothing, and large notes attract counterfeiters. Old series can be withdrawn, so do not store them forever.
+
+# coins | Coins
+A coin is a piece of metal issued by a government as money, usually for small values.
+Coins last for decades, much longer than notes. Today's coins are worth more as money than as metal, and the difference, called seigniorage, is profit for the issuer.
+They make small payments and vending machines possible.
+A coin costs 12 cents to make and is worth 25 cents. On 1 billion coins, the issuer gains $130 million.
+Inflation can push the cost above the value. The US cent cost more than a cent to make for many years before production for circulation ended in 2025.
+
+# demand-deposits | Demand Deposits
+A demand deposit is money in a bank that you can take out or spend at any time without notice.
+Checking and most savings accounts belong here. Payments by card, transfer or check move money directly from the balance.
+It is how most money is held and spent in modern economies.
+You have $1,800 in checking. You pay $950 in rent by transfer at noon and still take out $100 that evening.
+Interest is usually low or zero. Keeping far more than you need there has a hidden cost.
+
+# checking-account | Checking Account (Current Account) | @demand-deposits.current, @deposit-taking.current
+A checking account, called a current account in many countries, is a bank account for everyday money coming in and going out.
+It comes with a card, transfers and automatic payments. Some accounts allow an overdraft, which is a short loan when the balance goes below zero.
+It is the center of daily finances: wages arrive there, and bills leave from there.
+Wages of $3,000 arrive on the 1st. Rent, power and phone go out by the 5th, and $1,400 remains for the month.
+Overdraft fees add up quickly. Turn on low-balance alerts and compare monthly charges.
+
+# time-deposits | Time Deposits
+A time deposit is money placed with a bank for an agreed period in return for a set interest rate.
+Fixed deposits, recurring deposits and certificates of deposit are the common forms. Longer terms often, but not always, pay more.
+Banks like money they can count on, and savers get a known return.
+$20,000 for one year at 4.8% earns $960. The same amount in a checking account might earn nothing.
+You pay a penalty for early withdrawal. Splitting the money across several end dates, called laddering, keeps some of it within reach.
+
+# notice-deposit | Notice Deposit
+A notice deposit is a bank account from which you can take money only after warning the bank in advance, for example 30 or 90 days.
+It sits between a savings account and a fixed deposit: no final date, but no instant access. The rate is usually variable.
+It pays a bit more in return for a short wait.
+A company keeps $200,000 on 60 days' notice at 4.3% instead of 3.6% in an instant account, earning $1,400 more a year.
+Giving no notice may cost a penalty or not be allowed. Never use it for emergency money.
+
+# reserve-assets | Reserve Assets
+Reserve assets are foreign money and other international assets that a central bank holds and can use quickly.
+They include foreign currencies, government bonds of other countries, gold, SDRs and a position at the IMF.
+They pay for imports and debts in a crisis and help support the exchange rate.
+A country imports $10 billion a month and has $45 billion in reserves, enough for four and a half months. Three months is a common minimum.
+Reserves can be used up quickly when defending a currency. Assets held abroad can also be frozen, as Russia's were in 2022.
+
+# monetary-gold | Monetary Gold
+Monetary gold is gold owned by a central bank or government as part of its official reserves.
+It is held as bars, often in New York or London vaults. It is nobody else's debt, unlike a bond or a deposit.
+It keeps value when trust in currencies or governments is low, and several countries have added to their holdings in recent years.
+A central bank with 200 tons owns about 6.4 million ounces. At $2,000 an ounce, that is about $12.9 billion.
+Gold pays no interest and its price swings. Selling a lot at once would push the price down.
+
+# special-drawing-rights | Special Drawing Rights (SDR) | SDR (IMF)
+Special drawing rights are a reserve asset created by the IMF, whose value is based on a basket of major currencies.
+The basket contains the dollar, euro, yuan, yen and pound. Countries receive SDRs in proportion to their IMF quota and can exchange them for real currency with other members.
+They add to countries' reserves without new debt in the ordinary sense.
+In 2021 the IMF created SDRs worth about $650 billion. A country with 1% of quotas received about $6.5 billion.
+Individuals cannot buy or spend them. Most go to rich countries, because quotas follow the size of the economy.
+
+# short-term-debt | Short-Term Debt Instruments | @debt.short-term
+Short-term debt is borrowing that must be repaid within a year.
+Treasury bills, commercial paper and certificates of deposit are the main tradable types. Many are sold below face value instead of paying regular interest.
+Borrowers cover brief needs; investors get safety and quick access to their money.
+An investor puts $1 million into six-month paper and gets back $1,022,000, a yield of about 4.4% a year.
+Borrowers must keep renewing it. When buyers disappear, even strong companies can run short of cash.
+
+# covered-bonds | Covered Bonds | covered
+A covered bond is a bond issued by a bank and backed by a separate pool of assets, usually mortgages.
+Investors have two protections: the bank's own promise, and a claim on the pool if the bank fails. The loans stay on the bank's books, so it keeps an interest in their quality.
+They give banks cheap long-term funding for home loans and have a very strong record in Europe.
+A bank issues $1 billion of covered bonds backed by $1.2 billion of mortgages. If some loans go bad, it must replace them.
+They depend on property values and local law. Other creditors of the bank are left with fewer assets.
+
+# coupon-types | Bond Coupon Types | Coupon type
+A bond's coupon type describes how its interest is worked out: fixed, floating, zero or linked to inflation.
+Fixed coupons never change. Floating ones follow a reference rate. Zero coupons pay nothing until the end. Inflation-linked bonds adjust with prices.
+The type decides which risk you carry: rising rates, falling rates or inflation.
+If rates go up two points, a fixed bond falls in price, while a floating one pays more and stays close to its face value.
+Choose it according to your need, not according to which rate looks highest today.
+
+# fixed-rate-bond | Fixed-Rate Bond | @coupon-type.fixed
+A fixed-rate bond pays the same interest every period until it matures.
+The coupon is set when the bond is issued. If market rates later change, the payments stay the same and the price moves instead.
+Investors know their income in advance, and borrowers know their cost.
+A $10,000 bond at 4.5% pays $450 a year for ten years. If new bonds pay 5.5%, its price falls to about $9,246.
+The longer the bond, the more its price moves. Inflation quietly reduces the value of each payment.
+
+# floating-rate-note | Floating-Rate Note (Floater) | @coupon-type.floating
+A floating-rate note pays interest that is reset regularly, based on a reference rate plus a fixed margin.
+For example, it may pay SOFR plus 1%, updated every three months. Because the coupon follows the market, the price stays fairly stable.
+It protects investors when rates rise and suits banks that lend at floating rates.
+The reference rate goes from 3% to 4.5%. The coupon rises from 4% to 5.5%, or from $400 to $550 a year on $10,000.
+Income falls when rates are cut. The price can still drop if the issuer's credit gets worse.
+
+# zero-coupon-bond | Zero-Coupon Bond | Zero
+A zero-coupon bond pays no interest along the way. It is sold well below face value and repaid in full at the end.
+The return is the difference between the two. With no payments to reinvest, the final result is known on day one if you hold it to maturity.
+It suits a goal with a fixed date, such as school fees in ten years.
+At a 5% yield, a bond that pays $1,000 in ten years costs about $614 today.
+Its price reacts strongly to interest rates. In some countries, tax is due each year on income you have not yet received.
+
+# inflation-linked-bonds | Inflation-Linked Bonds | inflation-linked
+An inflation-linked bond adjusts its payments to changes in consumer prices, so its buying power is protected.
+In US TIPS, the principal rises with inflation, and the fixed coupon is paid on the new amount. The yield quoted is therefore a real yield, above inflation.
+Ordinary bonds lose value when prices jump. These are built for that risk.
+You own $10,000 with a 2% coupon. After 5% inflation, the principal is $10,500 and the yearly interest $210.
+The price can still fall when real yields rise, as happened in 2022. If prices fall, payments can shrink.
+
+# term-loan | Term Loan | @loans.term, @business.term-loan
+A term loan is a sum borrowed all at once and repaid over an agreed period, usually in regular installments.
+It may have a fixed or floating rate. Businesses use it for equipment, buildings or buying another company. Large ones may leave most of the balance to the last payment.
+It matches the cost of a long-lived asset with the years it is used.
+A printer borrows $120,000 for five years at 8% to buy a press and pays about $2,433 a month.
+Once repaid, the money cannot be borrowed again without a new loan. Breaking a condition can make the whole amount due.
+
+# revolving-credit | Revolving Credit | revolving
+Revolving credit lets you borrow, repay and borrow again up to a limit.
+Credit cards and business credit lines work this way. You pay interest only on what you use, and businesses often pay a small fee on the unused part.
+It suits needs that come and go, such as seasonal stock.
+A shop has a $50,000 line. It uses $30,000 in October, repays it in January and pays interest for only three months.
+The limit can be cut when times get hard. Using it for permanent needs leads to a debt that never ends.
+
+# trade-credit | Trade Credit
+Trade credit is when a supplier lets a business receive goods now and pay later, commonly in 30, 60 or 90 days.
+No bank is involved. The invoice sets the date and may offer a discount for early payment.
+It is one of the most important sources of short-term funding for small companies.
+A cafe receives $4,000 of coffee and pays 30 days later, after most of it has been sold.
+Late payment damages relationships and may bring fees. For the supplier, one customer who does not pay can wipe out the profit on many who do.
+
+# equity-and-fund-units | Equity and Fund Units
+Equity and fund units are instruments that give a share in ownership: of a company in the case of shares, or of a pool of investments in the case of fund units.
+Neither promises a set return or a repayment date. Value depends on how the company or the fund's holdings perform.
+They let people share in growth, not only receive interest.
+$1,000 buys 20 shares of one company at $50, or 10 units of a fund that holds 500 companies.
+Owners take losses first. A fund spreads that risk; a single share does not.
+
+# common-stock | Common Stock | Common
+Common stock is the ordinary form of company ownership, with voting rights and a share of whatever profit is left after others are paid.
+Holders usually have one vote per share and may receive dividends that can change or stop. If the company is closed, they are last in line.
+It has the most potential for growth, which is why it is what people usually mean by shares.
+A company earns $10 million and pays $1 million to preference holders. The remaining $9 million belongs to 9 million common shares, or $1 each.
+Some companies have classes with different votes, so founders can keep control with a small part of the shares.
+
+# preferred-stock | Preferred Stock (Preference Shares) | Preference
+Preferred stock is a type of share that pays a set dividend before common shareholders receive anything.
+Holders usually have no vote. If a cumulative dividend is missed, it must be made up later. In a failure, preferred ranks above common stock and below debt.
+It gives steadier income than common shares and lets companies raise money without giving up control.
+A $25 share with a 6% dividend pays $1.50 a year. Common holders wait until that is paid.
+Its price falls when interest rates rise, and the company can often buy it back when that suits it, not you.
+
+# unlisted-equity | Unlisted Equity
+Unlisted equity is shares in companies that do not trade on a stock exchange.
+It ranges from a family bakery to a large startup. Value is estimated from recent deals, similar companies or cash flow. Sales are private and may need the approval of other owners.
+Most companies in the world are unlisted, so this is where most business ownership sits.
+An employee holds options in a startup valued at $15 a share in the last round. There is no market where she can sell them today.
+A valuation is not cash. Small holdings may be hard to sell and are often priced at a discount.
+
+# depositary-receipts | Depositary Receipts | Depository receipts
+A depositary receipt is a certificate that represents shares of a foreign company and trades on a local exchange.
+A bank holds the original shares abroad and issues receipts in local currency. One receipt may stand for one share, several or part of one.
+Investors can own foreign companies without a foreign broker or currency account.
+A receipt equals two shares priced at 1,000 yen each. At 150 yen per dollar, it should trade at about $13.33.
+You still carry currency risk. The bank may charge fees, and a program can be ended.
+
+# american-depositary-receipt | American Depositary Receipt (ADR) | ADR
+An American depositary receipt is a US-traded certificate that represents shares in a non-US company.
+A US bank issues it, it is priced in dollars, and dividends are paid in dollars. Some ADRs trade on the NYSE or Nasdaq, others over the counter with less information.
+Americans can buy companies such as Toyota or Novo Nordisk as easily as a domestic share.
+You buy 50 ADRs at $90 for $4,500. If the home currency falls 10% and the local price does not move, your ADRs lose about 10%.
+Dividends may have foreign tax taken off, and political disputes can lead to delisting.
+
+# global-depositary-receipt | Global Depositary Receipt (GDR) | GDR
+A global depositary receipt represents shares in a foreign company and is sold in several countries at once, often listed in London or Luxembourg.
+It works like an ADR but is not limited to the United States. It is usually priced in dollars or euros and aimed at institutions.
+Companies from emerging markets use it to reach international money in one step.
+An Indian bank sells 20 million GDRs at $12 each and raises $240 million.
+Trading can be thin. Sanctions or law changes may block conversion into the underlying shares, as with Russian GDRs in 2022.
+
+# share-entitlements | Share Entitlements | Entitlements
+A share entitlement is a right that gives its holder the chance to receive or buy shares on set terms.
+Rights are given to existing shareholders for a few weeks. Warrants last for years and are often added to bonds. Both may trade on their own.
+They reward or protect holders and help companies raise money later.
+You receive rights to buy 50 shares at $6 while the price is $8. Each right is worth something, even if you do not want the shares.
+They expire. Ignoring a letter from your broker can mean losing real money.
+
+# subscription-rights | Subscription Rights | Rights
+Subscription rights let existing shareholders buy new shares at a set price, usually below the market, before others can.
+They are issued during a rights offering, in proportion to what you hold. You may use them, sell them if they are transferable, or let them lapse.
+They protect you from having your stake reduced without your consent.
+One new share at $16 is offered for every four held at $20. The expected price afterward is $19.20, so the right attached to four shares is worth about $3.20.
+The window is often only two or three weeks. Check the deadline at your broker.
+
+# warrants | Warrants
+A warrant gives the holder the right to buy shares from the company at a fixed price until a certain date.
+It resembles a call option, but the company issues it and creates new shares when it is used. Warrants often last several years and are attached to bonds or special offerings.
+They make an investment more attractive without costing the company cash today.
+A warrant allows purchase at $15 for five years. If the share reaches $24, the warrant is worth at least $9.
+If the price never rises above the set level, it expires worthless. New shares dilute the other owners.
+
+# hybrid-and-structured-instruments | Hybrid and Structured Instruments | Hybrid and structured
+Hybrid and structured instruments combine features of different investments or repackage many loans into new securities.
+This family includes convertible bonds, contingent capital, asset-backed securities, collateralized debt and structured notes.
+They let issuers and investors choose very specific mixes of income, risk and protection.
+A pension fund wants safe income and buys the top layer of a mortgage pool. A hedge fund wants higher return and buys the bottom layer of the same pool.
+Complexity hides risk and cost. If you cannot explain how it might lose money, do not buy it.
+
+# convertible-bond | Convertible Bond | Convertible
+A convertible bond is a company bond that the holder can exchange for a set number of shares.
+It pays a lower coupon than an ordinary bond because of that right. If the share does well, holders convert; if not, they keep the bond.
+Companies borrow cheaply, and investors get income with a chance of growth.
+A $1,000 bond converts into 25 shares, so the conversion price is $40. If the share rises to $52, the shares are worth $1,300.
+Many issuers are young or weak companies. If one fails, the right to convert is worth nothing.
+
+# exchangeable-bond | Exchangeable Bond | Exchangeable
+An exchangeable bond can be swapped for shares of a company other than the one that issued it.
+The issuer usually owns a stake in that other company and uses the bond to raise money or to sell the stake gradually.
+It raises cash now and may get a better price than selling the shares at once.
+A holding company owns shares in a brewer. It issues bonds that can be exchanged for brewery shares at 25% above today's price.
+You face two risks: the issuer's credit and the other company's share price.
+
+# perpetual-bond | Perpetual Bond | Perpetual
+A perpetual bond has no maturity date. It pays interest for as long as it exists, and the issuer does not have to repay the principal.
+Issuers normally have the right to redeem it after some years. Banks use perpetuals because regulators may count them as capital.
+Value is simple to estimate: yearly payment divided by the required yield.
+A bond paying $50 a year is worth $1,000 at a 5% yield but only $833 at 6%.
+Prices are very sensitive to rates. The issuer decides whether to redeem, so you may have to sell to get your money back.
+
+# contingent-convertible-bond | Contingent Convertible Bond (CoCo, AT1) | CoCo (AT1)
+A contingent convertible bond is a bank bond that turns into shares or loses its value if the bank's capital falls too low.
+It counts as Additional Tier 1 capital. Coupons are high but can be canceled. The trigger may be a capital ratio or a decision by the regulator.
+It makes investors, not taxpayers, absorb losses when a bank is in trouble.
+A CoCo pays 8% and is written off if the bank's core capital ratio drops below 5.125%.
+In 2023, about $17 billion of Credit Suisse AT1 bonds were written down to zero while shareholders still received something. Read the terms closely.
+
+# rmbs | Residential Mortgage-Backed Security (RMBS) | RMBS
+A residential mortgage-backed security is a bond paid from the monthly payments on a pool of home loans.
+Thousands of mortgages are combined, and payments pass to investors. In the United States, many carry a guarantee from Fannie Mae, Freddie Mac or Ginnie Mae; others do not.
+It lets lenders sell mortgages and make new ones, which lowers borrowing costs.
+A pool of 2,000 loans worth $500 million pays investors 5% after fees, along with principal as homeowners repay.
+When rates fall, people refinance and return your money early. Unguaranteed pools can suffer heavy defaults, as in 2008.
+
+# cmbs | Commercial Mortgage-Backed Security (CMBS) | CMBS
+A commercial mortgage-backed security is a bond backed by loans on business property such as offices, malls, hotels and warehouses.
+A pool may contain only a few dozen large loans. Investors buy layers with different risk. Many loans leave most of the balance to be paid at the end.
+It gives property owners access to capital markets as well as banks.
+A $700 million deal contains 45 loans. The largest, on one office tower, is 10% of the pool.
+One big failure can hurt. Empty offices after 2020 pushed defaults up and prices of some layers sharply down.
+
+# asset-backed-security | Asset-Backed Security (ABS) | ABS
+An asset-backed security is a bond paid from a pool of loans or other income, such as car loans, credit cards or student loans.
+Payments from borrowers go to investors in order of seniority. Extra collateral and a bottom layer absorb early losses.
+It turns thousands of small loans into something large investors can buy.
+A pool of $1 billion in car loans expects 3% losses. A 10% cushion protects the senior holders.
+It is only as good as the loans inside. Weaker lending standards show up a year or two later.
+
+# collateralized-debt-obligation | Collateralized Debt Obligation (CDO) | CDO
+A collateralized debt obligation is a security backed by a pool of debt, such as bonds, loans or other asset-backed securities, and divided into layers.
+Senior layers are paid first and earn least. The equity layer takes the first losses and may earn the most.
+The structure creates highly rated pieces out of lower-rated debt.
+A pool of BBB bonds is cut up, and the top 70% receives an AAA rating because many bonds must fail before it is touched.
+Before 2008, many CDOs held risky mortgage bonds that failed together. Even top-rated layers lost most of their value.
+
+# collateralized-loan-obligation | Collateralized Loan Obligation (CLO) | CLO
+A collateralized loan obligation is a security backed by a managed pool of company loans, usually to businesses with below-investment-grade ratings.
+A manager buys 150 to 300 loans and trades them within set rules. Tests redirect cash to the senior layers if the pool gets weaker.
+CLOs are the largest buyers of leveraged loans and provide money for many company buyouts.
+A $500 million CLO earns 8% on its loans, pays its debt layers an average of 6% and passes the rest to the equity layer.
+Senior layers held up well in past crises, but lower layers can lose a lot when many companies default at once.
+
+# equity-linked-note | Equity-Linked Note | Equity-linked
+An equity-linked note is a debt security whose return depends on a share, a group of shares or an index.
+It often combines a bond with an option. Some protect your principal and give part of the upside; others pay high income but expose you to losses.
+It allows a tailored view on the stock market in a single product.
+A two-year note pays 10% a year unless the share ends more than 30% lower. If it ends 40% lower, you lose 40% of your money.
+A high coupon is payment for risk. You also depend on the bank that issued the note.
+
+# credit-linked-note | Credit-Linked Note | Credit-linked
+A credit-linked note is a bond whose repayment depends on whether a named borrower defaults.
+It is a bond with a credit default swap built in. The investor earns extra interest and in return takes the loss if the credit event happens.
+Banks use it to pass on credit risk, and investors use it to gain exposure they could not buy directly.
+A bank issues a note linked to an airline and pays 7%. If the airline defaults and recovers 40%, the investor gets back $400 of each $1,000.
+You carry two risks at once: the named borrower and the bank that issued the note.
+
+# principal-protected-note | Principal-Protected Note | Principal protected
+A principal-protected note promises to return at least your original money at maturity and adds a return linked to a market.
+The bank puts most of your money into something like a zero-coupon bond and uses the rest to buy options.
+It appeals to people who want some market exposure without the fear of a loss.
+Of $1,000, about $800 grows back to $1,000 in five years, and $200 buys options and pays the bank's costs.
+Protection depends on the bank surviving and on you holding to the end. Getting back only $1,000 after five years is a loss after inflation.
+
+# exchange-traded-note | Exchange-Traded Note (ETN) | ETN
+An exchange-traded note is an unsecured debt security from a bank that trades like a share and promises the return of an index.
+Unlike an ETF, it holds no assets. The bank simply owes you the index return minus fees.
+It can follow markets that are hard to hold in a fund, with little difference from the index.
+An ETN on a commodity index rises 12% when the index does, less a 0.75% fee.
+If the bank fails, you may lose your money even if the index went up. Banks can also stop issuing or redeem notes early, which distorts prices.
+
+# forward-rate-agreement | Forward Rate Agreement (FRA) | FRA
+A forward rate agreement fixes an interest rate today for a loan or deposit that begins in the future.
+No loan is made. On the start date, one side pays the other the difference between the agreed and the actual rate on a notional amount.
+Companies and banks use it to remove doubt about one future interest period.
+A firm will borrow $10 million for six months starting in June and locks in 5%. The market rate turns out to be 6%, so it receives about $50,000 before discounting.
+If rates fall, you pay the difference. It covers one period, not a long loan.
+
+# call-option | Call Option | Call
+A call option gives its buyer the right to buy something at a set price, called the strike, until or on a certain date.
+The buyer pays a premium and profits if the price rises far enough. The seller earns the premium and must sell at the strike if asked.
+It offers a share in gains for a small and limited cost.
+You pay $3 a share for a call with a $50 strike. At expiry the price is $58. The option is worth $8, a profit of $5, or $500 on 100 shares.
+Many calls expire worthless. Being right about direction but late in time still loses the premium.
+
+# put-option | Put Option | put
+A put option gives its buyer the right to sell something at a set price until or on a certain date.
+It gains when the price falls. Investors buy puts to protect shares they own, much like insurance. The seller earns the premium and must buy at the strike if asked.
+It sets a floor under losses without selling the investment.
+You own 100 shares at $80 and pay $2 each for a put at $75. If the price drops to $60, you can still sell at $75. Your loss is $7 a share, not $20.
+Constantly buying protection is costly. Sellers of puts can face large losses in a crash.
+
+# swaption | Swaption
+A swaption is an option to enter into an interest rate swap on a future date at a rate fixed today.
+A payer swaption gives the right to pay fixed; a receiver swaption gives the right to receive fixed. The buyer pays a premium.
+It suits a company that may or may not need a swap later.
+A builder may borrow $50 million in a year. It pays $400,000 for the right to swap into 5%. If rates are 6.5% then, it uses the right.
+The premium is lost if it is not needed. Pricing depends on expected rate swings, which are hard for outsiders to check.
+
+# interest-rate-cap | Interest Rate Cap | Cap
+An interest rate cap is a contract that limits how high the cost of a floating-rate loan can go.
+The buyer pays a premium. Whenever the reference rate is above the agreed level, the seller pays the difference on the notional amount.
+Borrowers keep the benefit of low rates and are protected from very high ones.
+A $5 million loan has a cap at 6%. The reference rate averages 7.5% for a year, so the cap pays $75,000.
+The premium is paid even if rates never reach the limit. When it expires, protection ends, and a new cap may cost far more.
+
+# interest-rate-floor | Interest Rate Floor | floor
+An interest rate floor is a contract that pays its buyer when a reference rate falls below an agreed level.
+Lenders and investors with floating income use it to protect a minimum return. Many loans include a floor, so the rate never drops below a set level.
+It is the mirror image of a cap: one protects borrowers, the other protects lenders.
+An investor holds $10 million of floating notes and a floor at 3%. If the rate falls to 1%, the floor pays $200,000 a year.
+As a borrower, check whether your loan has a floor. You may not benefit fully when rates fall.
+
+# interest-rate-swap | Interest Rate Swap | Interest rate
+An interest rate swap is an agreement to exchange fixed interest payments for floating ones on the same notional amount.
+The notional is never exchanged; only the net difference is paid. It is the most widely used over-the-counter derivative.
+Borrowers change a floating loan into a fixed one, or the reverse, without a new loan.
+A company owes $20 million at a floating rate. It agrees to pay 4.5% fixed and receive floating. When floating is 5.5%, it receives $200,000 a year.
+If rates fall, you still pay the fixed rate, and leaving early can mean a large payment.
+
+# credit-default-swap | Credit Default Swap (CDS) | Credit default
+A credit default swap is a contract that pays its buyer if a named borrower defaults.
+The buyer pays a regular premium, called the spread. If a defined credit event happens, the seller covers the loss. The spread shows how risky the market thinks the borrower is.
+Lenders use it as protection, and investors use it to take a view on credit.
+Protection on $10 million of a company's debt costs 2%, or $200,000 a year. The company defaults and bonds recover 35%, so the seller pays $6.5 million.
+The seller may be unable to pay when many defaults come at once. That fear was central to the 2008 crisis.
+
+# total-return-swap | Total Return Swap | Total return
+A total return swap passes all the gains, losses and income of an asset from one party to another in exchange for regular interest-like payments.
+One side owns the asset. The other gets the economic result without owning it and pays financing costs.
+Funds use it to gain exposure with little cash; banks earn a fee for financing.
+A fund takes the return on $50 million of shares and pays 6%. The shares rise 10%, so it receives $5 million and pays $3 million.
+It creates hidden leverage. Archegos used such swaps to build huge positions that few people knew about before it failed in 2021.
+
+# variance-swap | Variance Swap | Variance
+A variance swap is a contract that pays the difference between how much a price actually moved and a level agreed at the start.
+Variance is volatility squared. The buyer gains if the market swings more than expected, whichever direction it goes.
+It is a direct way to trade volatility without managing options every day.
+The agreed level is 20% volatility and the real figure is 30%. The payoff depends on 900 minus 400, or 500 variance points, times the agreed amount per point.
+Because of the squaring, extreme moves create enormous losses for sellers. Many contracts now include a maximum.
+
+# contract-for-difference | Contract for Difference (CFD) | CFD
+A contract for difference is an agreement with a broker to exchange the change in an asset's price between opening and closing a position.
+You never own the asset. You put down a deposit and may go long or short. Holding overnight usually costs a financing fee.
+It gives access to many markets from one account with little money up front.
+You buy 200 CFDs on a share at $25 with a 20% deposit of $1,000. The price falls to $23, and you lose $400, or 40% of the deposit.
+Most retail accounts lose money. CFDs are not allowed for retail customers in the United States, and leverage is limited in many other countries.
+
+# employee-stock-options | Employee Stock Options | Employee options
+An employee stock option gives a worker the right to buy the company's shares at a fixed price after a waiting period.
+Options usually vest over about four years. If the share price rises above the exercise price, the worker can buy cheaply and keep the difference.
+Companies use them to attract staff and link their pay to success without spending cash.
+You receive 5,000 options at $4. After four years the shares are worth $20. Exercising costs $20,000 and gives you shares worth $100,000.
+They can end up worthless. Tax may be due before you can sell, and leaving the company often starts a short deadline.
+
+# insurance-pension-and-digital-instruments | Insurance, Pension and Digital Instruments | Insurance, pension, digital
+This group covers claims on insurers and pension schemes, guarantees, and digital assets such as crypto and tokens.
+Insurance and pension claims pay when an event or age is reached. Digital assets exist as entries on a blockchain and may or may not represent something else.
+Together they include some of the largest and some of the newest assets people own.
+A 50-year-old may have a pension right worth $300,000, a life policy and $1,000 in crypto. The pension matters most and is noticed least.
+The strength of the promise differs greatly. Ask who has to pay you, and what happens if they cannot.
+
+# non-life-policy | Non-Life Insurance Policy | Non-life policy
+A non-life policy is an insurance contract that covers property, vehicles, travel, health costs or liability instead of death.
+It normally lasts a year and pays for actual losses up to a limit, not a fixed sum. Price and terms can change at renewal.
+It protects what you own and earn from accidents and disasters.
+A shop pays $1,800 a year. A burst pipe ruins $25,000 of stock, and the policy pays $24,000 after a $1,000 deductible.
+Insuring for too little can reduce every claim. Update the insured value when your property changes.
+
+# pension-rights | Pension Rights (Entitlements) | Pension rights
+Pension rights are the benefits you have already earned in a pension scheme and will receive in the future.
+In a defined benefit plan they are a promised income. In a defined contribution plan they are your share of the pot. They become fully yours after a vesting period.
+For many people they are worth more than their savings, yet they are often forgotten after changing jobs.
+You worked six years at a company that owes you $4,000 a year from age 67. Over 20 years, that is $80,000.
+Keep records and update your address. Lost pensions are common, and offers to unlock one early are often scams.
+
+# financial-guarantee | Guarantee (Bank Guarantee) | Guarantees, Guarantee
+A guarantee is a promise by one party, often a bank, to pay if another party does not meet its obligation.
+In a bank guarantee, the bank pays the beneficiary when the conditions are met and then recovers the money from its customer. The customer pays a yearly fee and may give security.
+It lets a company win trust from strangers without handing over cash.
+A builder wins a $2 million job and must provide a 10% guarantee. The bank charges 1.5% on $200,000, or $3,000 a year.
+Some guarantees must be paid on first demand, even if you disagree. Guaranteeing a friend's loan makes the debt yours if they stop paying.
+
+# digital-instruments | Digital Financial Instruments | Digital
+Digital financial instruments are assets that exist and move as entries on a digital ledger, such as cryptocurrencies, stablecoins and tokenized assets.
+Some have no issuer, like bitcoin. Others are claims on a company or on a real asset. A wallet with a private key controls them.
+They can be traded at any hour and programmed to act automatically.
+A company pays a supplier $10,000 in a stablecoin on a Sunday, when banks are closed.
+The label covers very different things. Find out whether there is a claim behind the token and who must honor it.
+
+# cryptocurrency | Cryptocurrency | Crypto
+A cryptocurrency is a digital asset that uses cryptography and a blockchain to record ownership without a central bank.
+Bitcoin, launched in 2009, has a limit of 21 million coins. Others, such as ether, run networks for applications. Prices come only from supply and demand.
+Supporters value its independence and limited supply. Critics point to wild swings and few everyday uses.
+You buy $500 of bitcoin. In past cycles it has lost more than 70% from its peak, which would leave $150.
+Transfers cannot be reversed, scams are common, and lost keys cannot be recovered. Risk only what you can afford to lose.
+
+# stablecoins | Stablecoins
+A stablecoin is a digital token designed to keep a steady value, usually one US dollar.
+Most hold reserves such as cash and Treasury bills and promise to redeem tokens at face value. Others rely on crypto collateral or algorithms.
+It gives crypto markets a dollar-like unit and can move money across borders quickly.
+An issuer has 1 billion tokens in circulation and holds $1 billion in short-term reserves. The interest on them is its income.
+A peg can break. TerraUSD, an algorithmic coin, fell to almost zero in May 2022. Check the reserves and your right to redeem.
+
+# tokenized-assets | Tokenized Assets
+A tokenized asset is a traditional asset, such as a bond, fund or building, represented by a digital token on a blockchain.
+Holding the token gives rights to the asset through a legal structure. Tokenized Treasury and money market funds have been among the fastest-growing kinds.
+Trades can settle within minutes, and large assets can be divided into small pieces.
+A fund of Treasury bills issues tokens worth $1 each that pay interest daily and can be moved at the weekend.
+Your rights depend on contracts and local law. Many tokens have few buyers, so easy selling is a hope, not a fact.

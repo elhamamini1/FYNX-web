@@ -3,6 +3,9 @@ node_modules/
 
 dist/
 
+# One page per Finance Map name, written by scripts/build-finance-terms.cjs during the site build
+/finance-map/
+
 output/playwright/
 
 output/

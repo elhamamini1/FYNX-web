@@ -1,0 +1,867 @@
+# banking-and-payments | Banking and Payments
+Banking and payments covers the everyday services of holding money safely and moving it: deposits, cards, transfers, trade finance, currency exchange and cash management.
+Banks hold the accounts, and payment networks connect them. Technology firms increasingly provide the app on top.
+Nearly every other financial service starts from an account and a payment.
+A freelancer is paid by card, moves the money to savings, sends some abroad and pays taxes, all within one app.
+Fees hide in small places: exchange margins, instant transfer charges and monthly minimums.
+
+# card-payments | Card Payments | Cards
+A card payment moves money from your bank account or credit line to a shop through a card network such as Visa or Mastercard.
+A debit card takes money you have. A credit card borrows. The card's bank approves the payment in seconds, and the shop receives the money, less fees, within a day or a few.
+It is fast, accepted almost everywhere and often gives you a way to dispute a charge.
+On a $200 purchase, a shop pays about $4 to $5 in fees. Many build this into their prices.
+Never share your PIN or one-time code. Some terminals abroad offer to charge in your home currency, usually at a poor rate.
+
+# digital-wallets | Digital Wallets | wallets
+A digital wallet is an app that stores payment details or money so that you can pay with a phone, watch or website.
+Some, like Apple Pay, pass on a coded version of your card. Others, like PayPal or M-Pesa, hold a balance. Crypto wallets hold the keys to digital assets.
+They are quick and can be safer than showing your real card number.
+You tap your phone for a $6 coffee. The shop receives a one-time code, not your card number.
+Money kept in an app balance may not have the same protection as a bank deposit. Lock your phone well.
+
+# bank-transfer | Bank Transfer
+A bank transfer sends money directly from one bank account to another.
+Common systems are ACH and wires in the United States, SEPA in Europe and UPI in India. Some are instant, others take a day or more.
+It is cheap, works for large amounts and does not need a card.
+You send $1,200 in rent with the landlord's account number. It arrives the next morning at no cost.
+Transfers are hard to reverse. Check the details, and confirm any changed account number by calling a number you already know.
+
+# cross-border-payments | Cross-Border Payments | Cross-border
+A cross-border payment is money sent from a person or business in one country to someone in another.
+It may pass through several banks linked by messages such as SWIFT, each adding time and fees. Newer services keep local accounts in many countries and settle inside their own network.
+Trade, travel and family support all depend on it.
+Sending $1,000 through a bank costs a $30 fee plus a 3% margin on the rate, or $60 in total. A specialist charges $8.
+Compare the amount that arrives. A zero-fee offer often hides its cost in the exchange rate.
+
+# letter-of-credit | Letter of Credit
+A letter of credit is a bank's promise to pay a seller once documents prove that the goods were shipped as agreed.
+The buyer's bank issues it, often through a second bank in the seller's country. Payment depends on the documents matching the terms exactly.
+It lets two companies trade even if they have never met.
+An importer orders $80,000 of tiles. The bank pays the exporter after it receives the bill of lading, the invoice and the insurance certificate.
+A small typing error can delay payment. Banks check papers, not the goods in the container.
+
+# foreign-exchange-services | Foreign Exchange (FX) Services | @banking-and-payments.fx
+Foreign exchange services let customers change one currency into another for travel, trade or investment.
+Banks, brokers, apps and exchange counters offer them. They earn a fee, a margin on the rate or both.
+Anyone who buys, sells or travels across borders needs them.
+The market rate is 1.10 dollars per euro. A counter sells euros at 1.20, so 500 euros cost $600 in place of $550.
+Airport counters tend to be the most expensive. Look at the total cost, not the word "commission-free".
+
+# remittances | Remittances | remittance
+A remittance is money that people working abroad send home to their families.
+It moves through banks, money transfer companies, apps and informal networks. The cost has two parts: a fee and an exchange margin. The World Bank has tracked average costs of around 6% of the amount.
+For many low- and middle-income countries it brings in more money than aid and pays for food, school and health.
+A worker sends $300 a month. At 6%, the family loses $18 each time, or $216 a year. At 2%, it loses $72.
+Compare a few services before each transfer, and use only licensed ones.
+
+# cash-management | Cash Management
+Cash management is a set of services that help companies collect, pay and keep track of their money.
+It includes payroll, bulk payments, collecting from customers, moving balances between accounts automatically and investing the surplus overnight.
+Seeing and using all cash in one place cuts borrowing and prevents missed payments.
+A chain of 60 shops moves each day's takings into one main account every night and uses the total to pay down its credit line.
+Linking everything to one system increases the harm a hacker could do. Two people should approve large payments.
+
+# lending-and-credit | Lending and Credit Services | Lending and credit
+Lending and credit services provide money now in return for repayment later, to people, businesses and investors.
+They range from credit cards and mortgages to equipment leases, invoice finance and loans against shares. Price depends on risk, security and length.
+Credit lets people buy homes and lets firms grow before profits arrive.
+A bank offers one customer 5% on a mortgage, 9% on a car and 20% on a card. The security behind each explains the gap.
+Borrow for the shortest time you can comfortably afford, and know what happens if you miss a payment.
+
+# retail-lending | Retail Lending | @lending-and-credit.retail
+Retail lending is lending to individuals, mainly mortgages, car loans, personal loans and credit cards.
+Decisions are largely automatic, based on credit scores, income and existing debts. Many small loans spread the lender's risk.
+It lets families spread the cost of large purchases.
+A bank approves 10,000 loans of $8,000 and expects about 300 to fail. The interest on the rest must cover that.
+Lenders may offer more than is wise. A common guide is to keep all debt payments below about 36% of gross income.
+
+# business-loans | Business Loans | @lending-and-credit.business
+A business loan is money borrowed by a company to start, run or expand.
+Types include term loans, credit lines, equipment loans and government-backed loans. Lenders look at cash flow, security, credit history and the owner's experience.
+It funds growth without giving up a share of the company.
+A bakery borrows $75,000 for ovens. Payments are $1,500 a month, and new sales are expected to bring in $4,000.
+Owners of small firms often sign a personal guarantee, which puts their own home and savings at risk.
+
+# working-capital-loan | Working Capital Loan | @business.working-capital
+A working capital loan pays for everyday costs such as wages, stock and rent, not long-term assets.
+It is usually short, from a few months to a year or two, and may be a credit line, an overdraft or a loan against invoices.
+It covers the gap between paying costs and receiving money from sales.
+A clothing shop borrows $30,000 in October for holiday stock and repays it in January, paying $750 in interest at 10% a year.
+If you need it every month, the problem may be prices or costs, not timing. Daily-repayment cash advances can be extremely expensive.
+
+# project-finance | Project Finance
+Project finance funds a large project mainly from the income the project itself will produce.
+A separate company is created to own it. Lenders have little or no claim on the sponsors' other assets, so contracts for building, supply and sales are checked with great care.
+It makes huge projects possible without putting the whole parent company at risk.
+A $1 billion wind farm is funded with $750 million of loans and $250 million of equity. A 20-year contract to sell power repays the loans.
+Arranging it takes a long time and costs a lot. Building delays are the most dangerous stage.
+
+# asset-based-lending | Asset-Based Lending | @lending-and-credit.asset-based
+Asset-based lending is lending to a business against specific assets, such as invoices, stock or machines.
+The amount available, the borrowing base, is a percentage of each asset's value and is updated often. As sales grow, the limit grows too.
+It suits companies with good assets but uneven profit.
+A distributor has $2 million of invoices and $1 million of stock. At 85% and 50%, it can borrow up to $2.2 million.
+Lenders watch closely, and the limit shrinks quickly if stock ages or customers pay late.
+
+# securities-based-lending | Securities-Based Lending | Securities-based
+Securities-based lending is borrowing against investments such as shares, bonds and funds, without selling them.
+The portfolio is the security. The amount depends on the type of asset, and the rate is usually floating. Margin loans and Lombard loans are the main kinds.
+It gives quick access to cash and can delay tax on gains.
+A $400,000 portfolio supports a $200,000 loan. The owner uses it as a bridge until her old house is sold.
+If markets fall, you must add money or see your investments sold at the worst moment.
+
+# margin-loan | Margin Loan | Margin
+A margin loan is money borrowed from a broker to buy more investments, with the account as security.
+In the United States, investors can generally borrow up to 50% of the price of eligible shares. They must then keep their own share above a minimum. Falling below it triggers a margin call.
+It increases buying power and makes both gains and losses larger.
+You put in $10,000, borrow $10,000 and buy $20,000 of shares. They fall 30% to $14,000. Your own money is down to $4,000, a loss of 60%.
+The broker can sell without asking you. Losses can exceed what you put in.
+
+# lombard-loan | Lombard Loan
+A Lombard loan is a loan secured by a portfolio of liquid investments, offered mainly by private banks in Europe.
+The bank gives each asset a lending value, for example 90% for government bonds and 50% for shares. The client can use the money for almost anything.
+It gives cash without disturbing long-term investments.
+A client has $1 million of bonds and $1 million of shares. She could borrow up to $1.4 million, and takes $600,000 for a property.
+Using the money to buy more investments builds leverage quietly. A sharp fall can force sales.
+
+# capital-raising | Capital Raising
+Capital raising is getting money from investors or lenders to start, grow or refinance a company.
+Early companies use friends, angels and venture funds. Larger ones sell shares, bonds or loans, often through investment banks. Each source has its price in ownership, interest or conditions.
+Few companies can grow quickly on profit alone.
+A firm needs $50 million. It sells $20 million of shares to a fund and borrows $30 million from banks.
+Raise before you are desperate. Money raised in a hurry comes with the worst terms.
+
+# equity-capital-markets | Equity Capital Markets (ECM) | ECM
+Equity capital markets is the part of investment banking that helps companies raise money by selling shares.
+Teams handle IPOs, follow-on offerings, rights issues and convertible bonds. They advise on timing, build a book of investor orders and set the price.
+Good pricing decides whether the company raises enough and whether investors come back next time.
+Orders arrive for $900 million on a $300 million IPO. The bank sets the price near the top of the range.
+Banks serve both issuers and investors, whose interests differ on price. Demand can vanish within a day.
+
+# debt-capital-markets | Debt Capital Markets (DCM) | DCM
+Debt capital markets is the part of investment banking that helps companies and governments borrow by selling bonds.
+Teams advise on length, currency and timing, prepare for ratings and find investors. Fees are lower than for shares, but volumes are much larger.
+It gives large borrowers access to thousands of lenders at once.
+A utility sells $500 million of ten-year bonds at 1.4 points above government bonds. The bank earns 0.45%, or $2.25 million.
+Windows open and close quickly with interest rates and news. Waiting a week can change the cost for ten years.
+
+# loan-syndication | Loan Syndication
+Loan syndication is the process of organizing several lenders to share one large loan.
+The lead arranger negotiates with the borrower, prepares information and sells parts to other banks and funds. In an underwritten deal, it promises the full amount even if others do not join.
+It spreads risk among lenders and gives the borrower one agreement to deal with.
+A bank underwrites $400 million, sells $320 million to 12 others and keeps $80 million.
+If markets turn before the sale is complete, the arranger is stuck with loans it must sell at a loss.
+
+# securities-underwriting | Securities Underwriting | @investment-banking.underwriting
+Securities underwriting is when an investment bank takes responsibility for selling a new issue of shares or bonds.
+In a firm commitment, the bank buys the whole issue and resells it, taking the risk that it will not sell. In a best-efforts deal, it only promises to try.
+The issuer knows how much money it will receive, and investors benefit from the bank's checks.
+Banks buy 10 million shares at $19 and sell them at $20. If all are sold, they earn $10 million.
+An underwriter's name does not guarantee quality. Read what the prospectus says about risk.
+
+# corporate-finance-advisory | Corporate Finance Advisory | @investment-banking.advisory
+Corporate finance advisory is professional advice to companies on mergers, sales, fundraising and restructuring.
+Advisers value the business, find buyers or targets, run the process and negotiate. Fees often combine a monthly retainer with a success fee.
+Owners may sell a company only once in their lives, while the buyer does it every year.
+A founder expects $20 million. The adviser brings in five bidders, and the sale closes at $27 million, for a fee of $700,000.
+A success fee rewards closing, not walking away. Ask for a clear view of the reasons not to do the deal.
+
+# securitization | Securitization
+Securitization is turning a pool of loans or other income into securities that can be sold to investors.
+A lender sells the loans to a special vehicle. The vehicle issues notes in layers and pays investors from the borrowers' payments.
+The lender gets cash to make new loans, and investors get access to types of credit they could not buy directly.
+A card company sells $300 million of balances yielding 18%. After losses, costs and interest to investors, the remainder comes back to it.
+When lenders do not keep any risk, they may care less about quality. Many countries now require them to hold on to a part.
+
+# leveraged-finance | Leveraged Finance
+Leveraged finance is providing loans and high-yield bonds to companies that already have, or will have, a lot of debt.
+It mainly funds buyouts, acquisitions and refinancing. Interest is higher to pay for higher risk, and debt is often measured as a multiple of yearly EBITDA.
+It allows deals that ordinary bank lending would not support.
+A company with $100 million of EBITDA borrows $550 million, or 5.5 times. At 9%, interest is $49.5 million a year.
+Little room is left for a bad year. Protection for lenders has become weaker in many recent deals.
+
+# trading-and-brokerage-services | Trading and Brokerage Services | Trading and broking
+Trading and brokerage services give investors access to markets: placing orders, lending shares or money, and providing research.
+Firms range from phone apps for small investors to prime brokers for hedge funds. They earn commission, spreads, interest and fees.
+They are the link between a decision to invest and an actual position.
+A fund uses one broker for research, another to trade a large order quietly and a third to borrow shares.
+Your assets should be held separately from the broker's own. Check which compensation scheme covers you and up to what limit.
+
+# full-service-broker | Full-Service Broker | Full service
+A full-service broker carries out trades and also gives advice, research, retirement planning and personal service.
+Clients usually pay higher commissions or a yearly percentage of their assets.
+It suits people who want guidance or whose affairs are complicated.
+On $300,000, a 1% fee is $3,000 a year. In return, the client gets a plan, tax ideas and a person to call.
+Find out whether advice is truly in your interest or linked to products that pay the broker.
+
+# discount-broker | Discount Broker | Discount
+A discount broker carries out trades at low or no commission and leaves the decisions to you.
+Service is mainly through an app or website. Income comes from interest on idle cash, margin loans, subscriptions and, in some countries, payment for order flow.
+It made investing cheap enough for people with small sums.
+Investing $100 a month at a $7 commission would cost 7%. At zero commission, all of it goes to work.
+Easy apps can encourage too much trading. Look at the interest you receive on cash, which is often close to nothing.
+
+# prime-brokerage | Prime Brokerage
+Prime brokerage is a package of services for hedge funds and other large traders, provided by major banks.
+It includes lending money and shares, holding assets, clearing trades and reporting everything in one place. Some prime brokers also introduce funds to investors.
+A small fund team can run a complex strategy without building its own back office.
+A fund with $200 million borrows $300 million from its prime broker and shorts $150 million of borrowed shares.
+If the broker fails, client assets can be frozen, as happened with Lehman in 2008. Many funds use two or more.
+
+# trade-execution | Trade Execution | @trading-and-broking.execution
+Trade execution is the actual carrying out of an order to buy or sell.
+A broker chooses where and how to send it: an exchange, a market maker or a dark pool, all at once or in pieces. Quality is judged by price, speed, cost and whether the order is completed.
+A few cents a share add up to large sums over many trades.
+You want 5,000 shares quoted at $20.00 to $20.05. A market order fills at an average of $20.07; a patient limit order gets $20.02 and saves $250.
+A market order in a thinly traded share can fill at a terrible price. Limit orders protect you but may not be filled.
+
+# direct-market-access | Direct Market Access (DMA) | DMA
+Direct market access lets a trader send orders straight into an exchange's order book using a broker's connection.
+You see the queue of orders and can place your own price in it, instead of accepting a dealer's quote. The broker still checks limits.
+It gives more control, more transparency and often a better price.
+The spread is $10.00 to $10.04. A DMA trader joins at $10.01 and is filled when a seller arrives.
+You need to understand order types, and data fees apply. Mistakes go to the market instantly.
+
+# securities-lending | Securities Lending
+Securities lending is lending shares or bonds to someone for a fee, with collateral as protection.
+Borrowers are mostly funds that sell short or need to deliver securities. Lenders are pension funds, ETFs and brokers. Collateral is usually worth more than the loan and is updated daily.
+It earns extra income for long-term holders and helps markets work smoothly.
+A fund lends $10 million of shares at 0.5% and holds $10.2 million in collateral. It earns $50,000 a year.
+You normally lose the vote while shares are on loan. If the borrower fails in a crash, collateral may not cover everything.
+
+# investment-research | Investment Research | Research
+Investment research is the study of companies, sectors and economies to support investment decisions.
+Analysts at banks and independent firms publish models, target prices and ratings such as buy, hold and sell. Funds also do their own.
+It saves time and points out facts that an individual could easily miss.
+A report values a share at $60 against a price of $48 and lists three risks that would change the view.
+Sell ratings are rare, partly because banks want business from the companies they cover. Use the facts and question the conclusion.
+
+# asset-and-wealth-services | Asset and Wealth Services | Asset and wealth
+Asset and wealth services look after money for institutions and individuals, from single funds to complete family plans.
+Asset managers run portfolios. Wealth managers and advisers fit those portfolios to one person's goals, tax and family. Pension managers serve retirement schemes.
+Skill, time and discipline are hard to keep up alone over 40 years.
+A family uses an adviser at 0.8%, who places its money in index funds costing 0.1%, a total of 0.9%.
+On $500,000, that is $4,500 a year. Ask what you receive for it, every year.
+
+# portfolio-service | Portfolio Management Service | @wealth-management.portfolio
+A portfolio management service runs your investments for you, according to a plan you agree on.
+In a discretionary service, the manager decides and acts. In an advisory service, you approve each change. You receive regular reports and pay a percentage of assets, sometimes with a performance fee.
+It suits people with substantial savings and little time or interest in managing them.
+A client hands over $250,000 with limits: no more than 60% shares and no tobacco. The fee is 0.9%, or $2,250 a year.
+Compare results after fees with a simple index portfolio of the same risk.
+
+# pension-management | Pension Management
+Pension management is running retirement schemes: investing contributions, calculating benefits and paying pensioners.
+Managers match investments to the dates when money must be paid, follow funding rules and keep records for every member.
+Small differences in cost and return, repeated over 40 years, decide how people live in old age.
+A fund of $5 billion cuts yearly costs from 0.6% to 0.4% and saves its members $10 million a year.
+Members should read the yearly statement. Mistakes in service dates or salary are easier to correct early.
+
+# insurance-and-support-services | Insurance and Financial Support Services | Insurance and support
+This group covers insurance services and the work behind the scenes that keeps investments running: clearing, custody, fund administration, information and compliance.
+Customers rarely see it, but every trade, policy and fund depends on it.
+Accurate records and independent checks are what make finance trustworthy.
+You buy a fund unit. Behind that, an administrator prices it, a custodian holds the assets, and an auditor checks the accounts.
+Problems here can stay hidden for a long time and then appear all at once.
+
+# insurance-underwriting | Insurance Underwriting | @insurance.underwriting
+Insurance underwriting is judging a risk and deciding whether to insure it, on what terms and at what price.
+Underwriters use data on age, location, claims history and more. Simple policies are approved by software; unusual ones go to a specialist.
+Fair pricing keeps an insurer able to pay and stops careful customers from paying for careless ones.
+Two similar warehouses ask for cover. One has sprinklers and pays $8,000; the other pays $13,000.
+Answer every question honestly. A wrong answer can cancel your cover when you need it.
+
+# claims-handling | Claims Handling | Claims
+Claims handling is how an insurer receives, checks and pays a request after a loss.
+An adjuster confirms that the event is covered, estimates the cost and agrees on the payment. Simple claims may be paid automatically; large ones need experts.
+It is the service people are really buying when they buy insurance.
+A storm brings 4,000 claims. An insurer pays small ones from photographs within three days and sends engineers to the largest.
+Keep notes of every call. If an offer looks low, ask for the reasons in writing and use the complaint process.
+
+# insurance-broker | Insurance Broking | @insurance.broking
+Insurance broking is finding and arranging insurance on behalf of a customer.
+A broker compares insurers, explains cover and often helps with claims. An agent, by contrast, usually represents one or a few insurers. Most are paid by commission, some by fee.
+Businesses and people with unusual risks benefit from someone who knows the market.
+A factory pays $60,000 a year. A broker approaches six insurers and finds the same cover for $48,000.
+Ask how many insurers were compared and how much commission is included.
+
+# post-trade-services | Post-Trade Services | Post-trade
+Post-trade services are everything that happens after a deal is agreed: confirming, clearing, settling and keeping records.
+Several firms take part, including clearing houses, depositories and custodians. Most of it is automatic.
+A trade is only a promise until money and securities have changed hands.
+You buy shares at 10:00 on Monday. In the United States, you become the settled owner on Tuesday, one business day later.
+Failed deliveries cost money and can spread. A shorter cycle lowers risk but leaves less time to fix errors.
+
+# settlement | Settlement
+Settlement is the moment when a trade is completed: the buyer receives the securities and the seller receives the money.
+Safe systems do both at the same instant, called delivery versus payment. US shares settle one business day after the trade (T+1), as do many other markets; some still take two.
+Until then, each side depends on the other.
+You sell $3,000 of shares on Thursday. On Friday the shares leave your account and the cash arrives.
+Weekends and holidays delay it. Selling something before you have paid for it can break account rules.
+
+# fund-services | Fund Services
+Fund services are the support functions a fund needs besides choosing investments, such as valuation, record keeping, reporting and audit.
+Specialist companies usually provide them, which separates those who manage the money from those who count it.
+Independent valuation protects investors from mistakes and fraud.
+A manager reports a gain of 2%. The administrator prices the holdings itself, finds 1.4% and uses that figure.
+A fund that does its own valuation and refuses to name its administrator deserves caution.
+
+# fund-administration | Fund Administration | Administration, Fund admins
+Fund administration is the daily accounting and record keeping of an investment fund.
+The administrator calculates the net asset value, records investors' purchases and withdrawals, pays expenses and prepares reports.
+It lets the manager focus on investing and gives investors an independent set of books.
+Assets are $82.4 million, expenses owed $0.4 million and units 4.1 million. The administrator publishes a value of $20.00 a unit.
+An error in one price affects everyone who bought or sold that day and may have to be repaid.
+
+# fund-audit | Fund Audit | Audit
+A fund audit is an independent check of a fund's yearly accounts by an outside accounting firm.
+Auditors confirm that the assets exist, test valuations and check that fees were charged correctly. Their opinion is included in the annual report.
+It gives investors more confidence that the figures are real.
+Auditors ask the custodian directly for a list of holdings and find that it matches the fund's own records.
+An audit looks at samples and can miss clever fraud. Be suspicious of a large fund with an unknown auditor.
+
+# financial-information-services | Financial Information Services | Information
+Financial information services supply the data, ratings, indexes and news that investors and firms rely on.
+Large providers include Bloomberg, LSEG, S&P Global and MSCI. Customers pay for terminals, data feeds and licenses.
+Prices and decisions are only as good as the information behind them.
+A fund pays $40,000 a year for an index license so that it can use the index's name and list of companies.
+A few companies control much of the market, so prices are high. Errors spread to everyone who uses them.
+
+# market-index | Market Index | @information.index
+A market index is a number that tracks the combined value of a chosen group of investments.
+Rules decide which members belong and how much each counts. In most, larger companies weigh more. Examples are the S&P 500, the FTSE 100 and the Nikkei 225.
+It shows how a market is doing, serves as a benchmark and is the basis for index funds.
+An index stands at 5,000 and its members rise 2% on average by weight. It moves to 5,100.
+A few giants can move the whole number while most shares fall. You cannot buy an index itself, only a product that follows it.
+
+# compliance | Compliance | compliance
+Compliance is making sure that a financial firm follows the laws, rules and its own standards.
+Teams write policies, train staff, watch transactions, check customers' identity and report problems to regulators.
+Breaking rules can mean huge fines, the loss of a license or prison, and it harms customers.
+A system flags 15 payments of $9,500 sent within a week. Staff investigate and file a report.
+Ticking boxes is not the same as good behavior. Compliance only works if it can say no to people who bring in money.
+
+# financial-stability | Financial Stability | Stability
+Financial stability means that banks, markets and payment systems keep working even when something goes wrong.
+Authorities watch for warning signs such as fast credit growth, rising house prices and heavy borrowing. They respond with stronger capital rules, lending limits and emergency support.
+A financial crisis destroys jobs and savings far from where it started.
+House prices rise 40% in three years. The central bank limits loans to 80% of value to slow borrowing.
+Long calm periods can encourage more risk. Protection that seems too strict in good years is what saves the system in bad ones.
+
+# financial-stability-board | Financial Stability Board (FSB) | FSB
+The Financial Stability Board is an international body that watches for risks to the global financial system and recommends rules.
+It was set up in 2009 by the G20, is hosted by the BIS in Basel and brings together finance ministries, central banks and regulators. It publishes a list of globally important banks.
+Large banks operate in dozens of countries, and no single regulator sees everything.
+A bank on its list must hold extra capital, often between 1% and 2.5% of risk-weighted assets.
+Its recommendations are not law. Each member country decides how to apply them.
+
+# basel-committee | Basel Committee on Banking Supervision | Basel Committee
+The Basel Committee sets global standards for how banks are supervised and how much capital they should hold.
+Its members are central banks and bank regulators from around 28 jurisdictions. Basel III, written after the 2008 crisis, raised capital requirements and added rules on liquidity and leverage.
+Common minimums stop countries from competing by making their banks less safe.
+Under Basel III, a bank must hold common equity of at least 4.5% of risk-weighted assets, plus a buffer of 2.5%, a total of 7%.
+The standards take effect only through national law, and countries differ in timing and strictness.
+
+# iosco | International Organization of Securities Commissions (IOSCO) | IOSCO
+IOSCO is the global association of securities regulators, such as the US SEC and India's SEBI.
+It sets principles for fair markets, helps members share information across borders and issues warnings on new risks. Its office is in Madrid.
+Fraud and trading are international, but each regulator's power stops at its border.
+A regulator tracing an insider asks another country for trading records under an IOSCO agreement.
+It does not license firms or handle complaints from the public. Contact your national regulator for that.
+
+# iais | International Association of Insurance Supervisors (IAIS) | IAIS
+The IAIS is the international body that sets standards for supervising insurance companies.
+Its members are insurance regulators from more than 200 jurisdictions. It is based in Basel and has developed common capital standards for large international insurers.
+Insurers make promises across borders and over decades, so weak supervision in one place can hurt customers in another.
+A group active in 40 countries is reviewed by a college of supervisors, who share what each of them sees.
+Its standards are voluntary until a country adopts them.
+
+# payment-system-oversight | Payment System Oversight | @global-standard-setters.payments
+Payment system oversight is the work of making sure that systems moving money are safe, efficient and open to fair access.
+Central banks usually lead it. They set standards for risk, backups, cybersecurity and what happens when a member fails.
+If a large payment system stops for one day, wages, trades and bills stop as well.
+An overseer requires a system to restart within two hours after a failure and to test this every year.
+Technology firms and stablecoins now move large sums outside older systems, which makes the boundary harder to draw.
+
+# cpmi | Committee on Payments and Market Infrastructures (CPMI) | CPMI
+The CPMI is a committee of central banks that sets global standards for payment, clearing and settlement systems.
+It is hosted by the BIS in Basel. Together with IOSCO it wrote the Principles for Financial Market Infrastructures, which clearing houses and major payment systems are expected to meet.
+The world's trades pass through a small number of systems, so their safety is everyone's concern.
+Under its principles, a large clearing house must be able to survive the failure of its two biggest members.
+It writes standards but does not supervise systems itself. National authorities do that.
+
+# anti-money-laundering | Anti-Money Laundering (AML) | Anti-money laundering
+Anti-money laundering is the set of laws and checks that stop criminals from hiding where their money came from.
+Laundering usually has three stages: placing dirty money in the system, layering it through many transactions and integrating it as if it were clean. Firms must identify customers, watch transactions and report suspicion.
+It makes crime less profitable and helps police follow the money.
+A cafe with ten seats deposits $90,000 in cash a week. The bank asks questions and files a report.
+Checks can delay honest customers or close their accounts. Never let anyone move money through your account; it can make you a criminal.
+
+# fatf | Financial Action Task Force (FATF) | FATF
+The Financial Action Task Force is the intergovernmental body that sets global standards against money laundering and terrorist financing.
+It was founded in 1989 and is based in Paris. It issues recommendations, reviews countries and keeps public lists of those with serious weaknesses, often called the grey and black lists.
+Dirty money looks for the weakest country, so standards must be shared.
+A country is added to the grey list. Foreign banks run extra checks, and payments become slower and more expensive.
+It cannot fine anyone. Its strength is reputation and the reaction of banks and investors.
+
+# accounting-standards | Accounting Standards | Accounting
+Accounting standards are the rules for how companies record and report their money.
+Two systems dominate: IFRS, used in more than 140 jurisdictions, and US GAAP. They set when sales are counted, how assets are valued and what must be disclosed.
+Investors can compare companies only if all of them measure in the same way.
+A gym sells a $1,200 yearly membership in December. It may count only $100 as revenue that year; the rest is earned over the following months.
+Standards leave room for judgment, and some companies use it to look better. The notes explain the choices.
+
+# iasb | International Accounting Standards Board (IASB, IFRS) | IASB (IFRS)
+The IASB is the independent body that writes IFRS Accounting Standards, used by companies in most of the world.
+It is part of the IFRS Foundation, which is based in London. Each new standard goes through research, public comment and a vote.
+One accounting language lets an investor in Canada read the accounts of a company in Korea.
+IFRS 16 required companies to show most leases on their balance sheets. An airline renting 100 aircraft suddenly showed billions more in debt.
+The United States uses its own system, US GAAP, for domestic companies, so comparisons across the Atlantic need care.
+
+# financial-regulation-united-states | Financial Regulation in the United States | United States
+US financial regulation is divided among many federal and state agencies, each covering certain firms or products.
+The Federal Reserve, OCC and FDIC oversee banks, the NCUA credit unions, the SEC securities, the CFTC derivatives and the CFPB consumer products. States regulate insurance.
+The dollar and US markets are central to world finance, so these rules reach far beyond the country.
+A large bank may be examined by the Fed, the OCC, the FDIC and the CFPB, while its brokerage answers to the SEC and FINRA.
+Responsibilities overlap and change with politics. To check a firm, find out which agency covers it first.
+
+# federal-reserve | Federal Reserve (the Fed) | Federal Reserve
+The Federal Reserve is the central bank of the United States, created in 1913.
+It has a Board of Governors in Washington and 12 regional banks. Its Federal Open Market Committee sets the target range for the federal funds rate, usually at eight meetings a year. It also supervises banks and runs payment systems.
+Congress gave it goals of maximum employment and stable prices, and its decisions move markets worldwide.
+The Fed raises its target range by 0.25 points. Card rates rise soon after, and the dollar may strengthen.
+It works with long delays and imperfect data. It does not set mortgage rates directly.
+
+# occ | Office of the Comptroller of the Currency (OCC) | OCC
+The OCC is the US agency that licenses and supervises national banks and federal savings associations.
+It is an independent bureau of the Treasury, founded in 1863. Its examiners work inside the largest banks. Banks with "National" or "N.A." in their names are usually under its watch.
+It checks that banks are sound, follow the law and treat customers fairly.
+Examiners find that a bank's fraud controls are weak and order it to fix them before it opens new branches.
+State-chartered banks have other supervisors. The OCC website helps you find out who regulates yours.
+
+# fdic | Federal Deposit Insurance Corporation (FDIC) | FDIC
+The FDIC is the US agency that insures bank deposits and handles failed banks.
+Created in 1933, it protects up to $250,000 per depositor, per insured bank, for each ownership category. It is funded by premiums from banks, not by taxes.
+It stops panic. If people know they will be paid, they have no reason to run.
+You have $300,000 in savings in your name at one bank, and it fails. $250,000 is insured, and $50,000 depends on what the bank's assets bring.
+Shares, funds and crypto are not covered, even if bought at a bank. Look for the FDIC sign and check the name in its database.
+
+# ncua | National Credit Union Administration (NCUA) | NCUA
+The NCUA is the US agency that charters and supervises federal credit unions and insures deposits at most credit unions.
+Its share insurance fund protects up to $250,000 per member, per credit union, for each ownership category, similar to FDIC cover at banks.
+Members of credit unions get protection comparable to that of bank customers.
+A member with $90,000 in shares and certificates loses nothing when her credit union closes; another takes over the next day.
+A few state-chartered credit unions use private insurance, which has no federal backing. Check before you deposit.
+
+# sec | US Securities and Exchange Commission (SEC) | SEC
+The SEC is the US regulator of securities markets, created in 1934 after the crash of 1929.
+It requires companies to publish information, oversees exchanges, brokers, advisers and funds, and takes action against fraud and insider trading. Company reports are free on its EDGAR database.
+Its mission is to protect investors, keep markets fair and help companies raise capital.
+You want to check a company. Its yearly 10-K report on EDGAR lists its risks, debts and audited results.
+It does not approve investments as good. Anyone who says an offer is "SEC approved" is misleading you.
+
+# finra | Financial Industry Regulatory Authority (FINRA) | FINRA (self-reg.)
+FINRA is a private, nonprofit organization that regulates brokerage firms and their employees in the United States.
+Overseen by the SEC, it writes rules, runs exams such as the Series 7, inspects firms and settles disputes between investors and brokers.
+It sets the daily standards for the people who sell investments to the public.
+Before investing, you look up a broker on BrokerCheck and see two complaints and a suspension.
+It is funded by the industry it regulates. Investment advisers are covered by the SEC or states, not by FINRA.
+
+# cftc | Commodity Futures Trading Commission (CFTC) | CFTC
+The CFTC is the US regulator of futures, options on futures and most swaps.
+Created in 1974, it oversees exchanges, clearing houses and brokers and fights manipulation and fraud. It also publishes the weekly Commitments of Traders report.
+Prices of food, fuel and interest rates are partly set in these markets, so honest trading matters to everyone.
+The weekly report shows that funds hold record long positions in gold. Some traders read that as a crowded market.
+Its boundary with the SEC, especially for digital assets, has been debated for years and continues to change.
+
+# nfa | National Futures Association (NFA) | NFA (self-reg.)
+The NFA is the self-regulatory organization for the US derivatives industry.
+Firms and professionals who deal with the public in futures, options on futures and retail forex must generally be members. The CFTC oversees it.
+It screens members, audits them and can fine or ban those who break its rules.
+A website offers forex accounts. You search its name in the NFA's BASIC database and find no registration, so you stay away.
+A copied or false registration number is a common trick. Match the name, address and website, not just the number.
+
+# consumer-financial-protection | Consumer Financial Protection | Consumer
+Consumer financial protection is the set of laws and agencies that stop banks and lenders from treating customers unfairly.
+It covers clear information on costs, limits on fees, privacy, protection from abusive debt collection and the right to correct credit reports.
+One customer has little power against a large company and may not understand a complex contract.
+A lender must show the yearly rate and the total cost before you sign, so two offers can be compared.
+Rights exist only if you use them. Complain to the company first in writing, then to the authority.
+
+# cfpb | Consumer Financial Protection Bureau (CFPB) | CFPB
+The CFPB is the US agency created after the 2008 crisis to protect consumers in products such as mortgages, credit cards and loans.
+It opened in 2011, writes rules, supervises larger firms and takes complaints from the public. It is funded through the Federal Reserve.
+It brought consumer protection, which had been split among several agencies, into one place.
+You find a wrong debt on your credit report, and the bureau passes your complaint to the company, which must normally respond.
+Its powers, staff and funding have been fought over in court and politics, including in 2025 and 2026, so check what it currently does.
+
+# state-insurance-regulators | US State Insurance Regulators | State regulators
+In the United States, insurance is regulated mainly by each state, through a department led by a commissioner.
+States license insurers and agents, review policies and some prices, check financial strength and handle complaints. The NAIC helps them coordinate.
+Risks and laws differ from place to place, from hurricanes in Florida to earthquakes in California.
+An insurer wants to raise home premiums by 18%. The state reviews its claims and allows 11%.
+Rules and guaranty fund limits vary by state. Use your own state's website to check a company or file a complaint.
+
+# financial-regulation-uk-and-europe | Financial Regulation in the UK and Europe | UK and Europe
+Financial regulation in the UK and Europe combines national authorities with EU-wide bodies and, since Brexit, a separate British system.
+In the EU, the ECB supervises the largest euro area banks, and agencies write common rules for banks, markets and insurers. The UK and Switzerland have their own regulators.
+Hundreds of millions of customers and many global banks operate under these rules.
+A bank in Paris may serve clients across the EU with one license. To serve London, it needs British permission.
+The systems were once almost the same and are slowly moving apart, so do not assume that UK and EU rules match.
+
+# financial-regulation-uk | Financial Regulation in the United Kingdom | UK
+UK financial regulation is built on two main authorities: one for the safety of large firms and one for conduct.
+The Prudential Regulation Authority, part of the Bank of England, looks after banks and insurers. The Financial Conduct Authority covers behavior, markets and most other firms.
+Separating the two gives each a clear job, in one of the world's largest financial centers.
+A bank is checked by the PRA for capital and by the FCA for how it treats customers.
+Search the FCA register before dealing with any firm, and check whether the compensation scheme covers the product.
+
+# bank-of-england | Bank of England | Bank of England
+The Bank of England is the central bank of the United Kingdom, founded in 1694.
+Its Monetary Policy Committee sets Bank Rate to meet a 2% inflation target set by the government. It also issues banknotes, watches over the financial system and supervises banks through the PRA.
+Its decisions affect mortgages, savings and the pound.
+Bank Rate goes up by 0.25 points. A tracker mortgage of 200,000 pounds costs about 500 pounds more a year.
+It has been independent in setting interest rates only since 1997. The government still chooses the target.
+
+# prudential-regulation-authority | Prudential Regulation Authority (PRA) | PRA
+The PRA is the part of the Bank of England that supervises UK banks, building societies, credit unions, insurers and major investment firms for safety.
+It sets rules on capital, liquidity and risk control and works to ensure that a failing firm can close without wider harm.
+Depositors and policyholders rely on promises these firms may have to keep for many years.
+The PRA decides that a bank's property loans are riskier than it claims and tells it to hold 300 million pounds more capital.
+It does not promise that no firm will fail, and it does not handle customer complaints.
+
+# financial-conduct-authority | Financial Conduct Authority (FCA) | FCA
+The FCA is the UK regulator for how financial firms behave toward customers and in markets.
+It authorizes firms, sets conduct rules, fights scams and market abuse, and can fine or ban. Under its Consumer Duty, firms must act to deliver good outcomes for retail customers.
+It protects people from unfair products and keeps markets honest.
+You get an offer of a 15% guaranteed bond. The firm is not on the FCA register and is on its warning list.
+Clones copy the names of real firms. Use the contact details on the register, not those in the message.
+
+# payment-systems-regulator | Payment Systems Regulator (PSR) | PSR (to join FCA)
+The Payment Systems Regulator is the UK body that oversees payment systems such as Faster Payments and card networks.
+It has worked since 2015 on competition, fees and protection from scams, including rules that make banks refund many victims of payment fraud. The government has decided to merge it into the FCA, which needs new legislation.
+Payment systems have few competitors, so users need someone to watch prices and access.
+A customer is tricked into sending 3,000 pounds. Under the reimbursement rules, the banks normally have to pay it back.
+Its role is moving. Check the current position before relying on older guidance.
+
+# the-pensions-regulator | The Pensions Regulator (UK) | Pensions Regulator
+The Pensions Regulator is the UK public body that oversees workplace pension schemes.
+It makes sure that employers enroll staff and pay contributions, that trustees run schemes properly and that defined benefit plans have a realistic funding plan.
+Workers cannot easily see whether their pension is safe until it is too late.
+An employer skips three months of contributions. The regulator orders payment and issues a fine.
+It does not trace lost pensions or give personal guidance. Other free UK services do that.
+
+# financial-regulation-european-union | Financial Regulation in the European Union | European Union
+EU financial regulation sets common rules for banks, insurers, funds and markets in all member states.
+Laws are agreed at EU level. National authorities apply many of them, helped by the ECB and the agencies EBA, ESMA, EIOPA and AMLA. A license in one country can often be used in the others.
+One set of rules makes a single market possible and avoids a race to the lowest standard.
+An investment firm licensed in Ireland serves clients in Spain and Poland without separate licenses.
+Enforcement and tax still differ by country, and complaints usually go to the national authority.
+
+# european-central-bank | European Central Bank (ECB) | ECB (banks)
+The European Central Bank is the central bank of the euro area, based in Frankfurt.
+It sets interest rates for countries using the euro, with the aim of 2% inflation over the medium term. Since 2014 it has also directly supervised the largest euro area banks.
+One policy covers hundreds of millions of people in very different economies.
+The ECB raises its deposit rate by 0.25 points. Variable mortgages in Spain and company loans in Germany soon cost more.
+A single rate cannot suit every country at once. What cools one economy may hurt another.
+
+# european-banking-authority | European Banking Authority (EBA) | EBA
+The European Banking Authority is the EU agency that writes detailed technical rules for banks and coordinates national supervisors.
+Based in Paris, it runs EU-wide stress tests and publishes comparable figures on banks. It also has duties under EU rules on crypto-assets, such as large stablecoins.
+It helps ensure that a bank in one country follows the same rulebook as a bank in another.
+A stress test covering dozens of banks shows how much capital each would lose in a deep recession.
+It does not supervise ordinary banks day to day. The ECB and national authorities do.
+
+# esma | European Securities and Markets Authority (ESMA) | ESMA (securities)
+ESMA is the EU agency for securities markets, based in Paris.
+It writes technical standards, coordinates national regulators and directly supervises credit rating agencies, trade repositories and some clearing houses outside the EU.
+It works to protect investors and keep markets orderly in the whole union.
+In 2018, ESMA limited leverage on CFDs for retail clients to between 30:1 and 2:1, depending on the asset.
+For a complaint about a broker, go to the national regulator that licensed it.
+
+# eiopa | European Insurance and Occupational Pensions Authority (EIOPA) | EIOPA (insurance)
+EIOPA is the EU agency for insurance and workplace pensions, based in Frankfurt.
+It develops rules under the Solvency II system, runs stress tests and warns about products that harm consumers. National authorities supervise individual companies.
+It aims for the same level of protection wherever in the EU a policy is sold.
+A stress test shows how insurers would cope with a pandemic and falling bond yields at the same time.
+It cannot settle your claim. Use the insurer's complaint process and then your national ombudsman.
+
+# amla | Anti-Money Laundering Authority (AMLA) | AMLA
+AMLA is the EU agency created to fight money laundering and terrorist financing, based in Frankfurt.
+It began work in 2025, coordinates national authorities and develops common rules. From 2028 it is due to directly supervise a group of about 40 high-risk financial firms that operate across borders.
+Earlier scandals showed that criminals used gaps between national systems.
+A payment company active in nine countries could answer to one European supervisor in place of nine separate ones.
+It is still being built up, so national authorities remain the main contact for most firms.
+
+# financial-regulation-switzerland | Financial Regulation in Switzerland | Switzerland
+Switzerland has its own financial regulation, centered on one supervisor, FINMA, and the central bank, the Swiss National Bank.
+It is not in the EU but adjusts many rules so that its banks can serve foreign clients. Special rules apply to banks considered too big to fail.
+Swiss banks look after a large share of the world's cross-border private wealth.
+After Credit Suisse nearly collapsed in 2023 and was taken over by UBS, the country began to review its rules for large banks.
+The old idea of total Swiss bank secrecy is outdated. Switzerland exchanges account information with many countries.
+
+# finma | Swiss Financial Market Supervisory Authority (FINMA) | FINMA
+FINMA is Switzerland's independent regulator of banks, insurers, exchanges, funds and other financial firms.
+It gives licenses, supervises and can withdraw permission or close a firm. It is based in Bern and paid for by the firms it oversees.
+One authority sees across banking, insurance and markets.
+A company offers Swiss accounts online. It is not on FINMA's list of licensed institutions but does appear on its warning list.
+FINMA does not settle private disputes. Banks have a separate ombudsman.
+
+# financial-regulation-middle-east | Financial Regulation in the Middle East | Middle East
+Financial regulation in the Middle East combines national central banks and market authorities with special financial centers that have their own laws.
+In the UAE, for example, federal bodies cover the country, while the DIFC in Dubai and the ADGM in Abu Dhabi have separate regulators based on common law. Islamic finance rules are important across the region.
+Gulf states are growing as centers for investment, wealth and digital assets.
+A fund manager in Dubai may choose between a federal license and one from the DIFC, with different clients and rules.
+A license in one zone may not allow business in another. Check exactly which authority issued it.
+
+# financial-regulation-uae | Financial Regulation in the UAE (Federal) | UAE federal
+Federal financial regulation in the United Arab Emirates covers the country outside its financial free zones.
+The Central Bank supervises banks, insurers and payment firms, and the Capital Market Authority supervises securities. The DIFC and ADGM have their own regulators.
+It protects residents and supports a fast-growing financial sector.
+A bank serving customers across the emirates needs a Central Bank license; a firm selling investments to the public deals with the Capital Market Authority.
+Ask which regulator covers a firm before you invest. The word "Dubai" on a website proves nothing.
+
+# central-bank-of-the-uae | Central Bank of the UAE (CBUAE) | Central Bank (CBUAE)
+The Central Bank of the UAE issues the dirham and supervises banks, insurers, exchange houses and payment companies.
+It keeps the dirham fixed at about 3.67 per US dollar, so its interest rates largely follow those of the US Federal Reserve.
+A steady currency makes trade and investment easier in an economy built on both.
+The Fed raises rates by 0.25 points, and the CBUAE usually follows on the same day, even if the local economy is slow.
+The peg means that the country gives up most of its freedom to set its own rates.
+
+# uae-capital-market-authority | UAE Capital Market Authority (CMA, formerly SCA) | CMA (earlier SCA)
+The Capital Market Authority is the federal regulator of securities and investment business in the UAE.
+It replaced the Securities and Commodities Authority on January 1, 2026, under new federal laws, with wider powers. It licenses brokers, funds and exchanges and oversees listed companies.
+Fair and open markets help local companies raise money and protect small investors.
+A broker offers UAE shares. You check that it is licensed by the CMA; older documents may still say SCA.
+It does not cover firms regulated within the DIFC or ADGM financial centers.
+
+# difc | Dubai International Financial Centre (DIFC) | Dubai DIFC
+The DIFC is a financial free zone in Dubai with its own civil and commercial laws, courts and regulator.
+Opened in 2004, it uses a system based on English common law. Banks, funds, insurers and technology firms work there under the Dubai Financial Services Authority.
+International companies get familiar law and a base for the Middle East, Africa and South Asia.
+A London law firm drafts a contract under DIFC law. A dispute is heard in English in the DIFC Courts.
+Activities outside the zone may need federal permission. An office address there is not the same as a license.
+
+# dfsa | Dubai Financial Services Authority (DFSA) | DFSA
+The DFSA is the independent regulator of financial services in the Dubai International Financial Centre.
+It licenses and supervises banks, asset managers, insurers and exchanges in the zone and publishes a public register and alerts.
+International investors need rules and enforcement they can trust.
+You receive an offer from a DIFC company. You look it up in the DFSA register and see that it is not allowed to deal with retail clients.
+Its authority ends at the border of the zone. Scammers often use its name and logo.
+
+# adgm | Abu Dhabi Global Market (ADGM) | Abu Dhabi ADGM
+ADGM is an international financial center in Abu Dhabi with its own laws, courts and regulator.
+It opened in 2015 on Al Maryah Island and later grew to include Al Reem Island. English common law applies directly. It has attracted hedge funds, private equity and digital asset firms.
+It links global managers with Abu Dhabi's large pools of investment money.
+A hedge fund moves a team of 20 to ADGM to be close to sovereign investors.
+It is separate from the DIFC, with different rules. A license from one does not cover the other.
+
+# fsra | Financial Services Regulatory Authority (FSRA, ADGM) | FSRA
+The FSRA is the regulator of financial services in Abu Dhabi Global Market.
+It authorizes banks, funds, brokers and advisers. In 2018 it introduced one of the first complete sets of rules for crypto-asset businesses.
+Clear rules bring in serious firms and keep out weak ones.
+An exchange for digital assets must show how it stores client coins before the FSRA lets it open.
+Regulators in other places use the same initials, including one in Ontario, Canada, so check the country and the web address.
+
+# dubai-crypto-regulation | Crypto Regulation in Dubai | Dubai crypto
+Dubai regulates crypto businesses through a dedicated authority, VARA, that covers the emirate except for the DIFC.
+Firms need a license for each activity, such as exchange, custody or advice, and must follow rules on marketing and client assets. The DIFC has its own regime under the DFSA.
+Dubai wants to attract the industry while limiting fraud.
+An exchange gets a license for trading but not for lending, so it may not offer interest on deposits.
+A trade license from a free zone is not a crypto license. Rules here change often.
+
+# vara | Virtual Assets Regulatory Authority (VARA) | VARA
+VARA is Dubai's regulator for virtual assets such as cryptocurrencies, set up in 2022.
+It licenses exchanges, brokers, custodians and advisers in the emirate outside the DIFC and publishes a list of licensed firms. It can fine and stop companies.
+It was one of the first authorities in the world created only for this sector.
+A wallet company advertises on a billboard without approval. VARA fines it and orders the campaign to stop.
+A VARA license does not make a coin a good investment. Prices can still fall to zero.
+
+# financial-regulation-saudi-arabia | Financial Regulation in Saudi Arabia | Saudi Arabia
+Saudi Arabia regulates finance through its central bank, SAMA, and its Capital Market Authority.
+SAMA covers banks, payments and finance companies, and the CMA covers shares, bonds and funds. Many products follow Islamic law. An economic program called Vision 2030 aims to deepen the sector.
+It is home to the largest stock market in the Middle East.
+A foreign fund that wants Saudi shares deals with CMA rules; a new payment app applies to SAMA.
+Rules for foreign investors have been opened step by step. Check the current version before you act.
+
+# saudi-central-bank | Saudi Central Bank (SAMA) | SAMA
+The Saudi Central Bank, still known by its old initials SAMA, issues the riyal and supervises banks and payment firms.
+It keeps the riyal fixed at 3.75 per US dollar and manages the country's foreign reserves.
+The fixed rate brings stability to an economy that earns much of its income from oil sold in dollars.
+Oil income falls for a year. SAMA uses $30 billion of its reserves to support the riyal.
+To hold the peg, it must keep interest rates close to those in the United States.
+
+# saudi-capital-market-authority | Saudi Capital Market Authority (CMA) | @saudi-arabia.cma
+The Capital Market Authority is Saudi Arabia's regulator of securities, established in 2003.
+It oversees the Saudi Exchange, known as Tadawul, approves share offerings and funds, licenses firms and punishes manipulation.
+Trust in the market helps companies raise money and draws foreign investors.
+A family company wants to list. The CMA reviews its accounts and prospectus before the shares can be sold.
+The UAE and other countries also have bodies called CMA. Make sure that you are on the right website.
+
+# financial-regulation-asia-pacific | Financial Regulation in Asia-Pacific | Asia-Pacific
+Asia-Pacific has no common regulator. Each country has its own system, from single authorities to several specialized ones.
+Singapore uses one institution for almost everything. Hong Kong, Japan, China, Australia and India divide the work.
+The region includes some of the largest and fastest-growing financial markets.
+A payment company wanting to work in five countries needs five approvals and meets different rules on data and capital.
+Investor protection varies widely. A license from one country gives you no rights in another.
+
+# financial-regulation-singapore | Financial Regulation in Singapore | Singapore
+Singapore regulates its whole financial sector through one body, the Monetary Authority of Singapore.
+MAS supervises banks, insurers, markets, funds and payment firms and also acts as the central bank.
+A single, predictable regulator helped a small country become one of the world's main financial centers.
+A digital bank deals with one authority for its license, its payment services and its investment products.
+Strict rules apply to selling crypto to the public. Check the MAS directory and its investor alert list.
+
+# monetary-authority-of-singapore | Monetary Authority of Singapore (MAS) | MAS
+The Monetary Authority of Singapore is the country's central bank and its single financial regulator, founded in 1971.
+Unusually, it manages monetary policy through the exchange rate, guiding the Singapore dollar against a basket of currencies in place of setting an interest rate.
+Singapore imports most of what it uses, so the exchange rate has a strong effect on prices.
+Import prices rise. MAS lets the currency strengthen a little faster, which makes foreign goods cheaper.
+MAS keeps the size and center of its currency band private, so traders have to estimate them.
+
+# financial-regulation-hong-kong | Financial Regulation in Hong Kong | Hong Kong
+Hong Kong divides financial regulation among several authorities under its own laws, separate from mainland China.
+The HKMA covers banks and the currency, the SFC securities and futures, and the Insurance Authority insurers. A separate body oversees mandatory pensions.
+The city is a main gateway for money moving into and out of China.
+A Chinese company lists in Hong Kong. The exchange and the SFC review the offering, and banks regulated by the HKMA handle the cash.
+Some products from the mainland are available only through special links with limits.
+
+# hong-kong-monetary-authority | Hong Kong Monetary Authority (HKMA) | HKMA
+The HKMA is Hong Kong's central banking institution and bank regulator, formed in 1993.
+Its main task is to keep the Hong Kong dollar within a band of 7.75 to 7.85 per US dollar. It also supervises banks and manages the Exchange Fund.
+The link gives businesses certainty about the currency.
+The rate reaches 7.85. The HKMA buys Hong Kong dollars and sells US dollars, which pushes local interest rates up.
+Because of the link, Hong Kong largely imports US interest rates, whether or not they suit its economy.
+
+# securities-and-futures-commission | Securities and Futures Commission (SFC, Hong Kong) | SFC
+The SFC is Hong Kong's independent regulator of securities and futures markets, set up in 1989.
+It licenses brokers, advisers and fund managers, oversees the stock exchange, authorizes funds for the public and licenses crypto trading platforms.
+Trust in its rules supports one of the world's largest stock markets.
+A chat group pushes a small share. The SFC freezes accounts linked to the scheme and warns the public.
+Check its public register and alert list. Social media investment groups are a frequent source of fraud.
+
+# insurance-authority | Insurance Authority (Hong Kong) | IA
+The Insurance Authority is Hong Kong's independent regulator of insurance companies, agents and brokers.
+It took over from a government office in 2017 and has licensed intermediaries directly since 2019. It checks solvency and conduct.
+Hong Kong has a high share of people with life insurance, including many visitors from mainland China.
+An agent promises unrealistic returns. After a complaint, the Authority suspends his license.
+Illustrated bonuses in savings policies are not guaranteed. Look at the guaranteed column first.
+
+# financial-regulation-japan | Financial Regulation in Japan | Japan
+Japan regulates finance mainly through the Financial Services Agency, supported by a surveillance commission, while the Bank of Japan runs monetary policy.
+The FSA covers banks, insurers, securities and crypto exchanges. The Securities and Exchange Surveillance Commission investigates wrongdoing in the markets.
+Japan is one of the world's largest economies and holds enormous household savings.
+A foreign broker wants to serve Japanese customers and must register with the FSA and follow its limits on leverage.
+Unregistered offshore firms often target Japanese residents. Check the FSA's list.
+
+# financial-services-agency | Financial Services Agency (FSA, Japan) | FSA
+The Financial Services Agency is Japan's main regulator of banks, insurers, securities firms and crypto exchanges.
+It was set up around 2000, after a banking crisis, and reports to the government. It writes rules, inspects firms and can suspend business.
+It brought supervision together after years in which bad loans had been hidden.
+After thefts from crypto exchanges, the FSA required stricter storage of customers' coins.
+Several countries have an authority called FSA. Make sure that a claimed license comes from Japan's agency if that is what you were told.
+
+# sesc-japan | Securities and Exchange Surveillance Commission (SESC, Japan) | SESC
+The SESC is the Japanese body that watches securities markets for insider trading, manipulation and false reporting.
+It works under the FSA, inspects firms, investigates and recommends fines or criminal charges. It does not impose most penalties itself.
+Watching markets is a specialist job that needs data and independence.
+The SESC finds that an employee told a friend about a takeover. It recommends a fine, and the FSA decides.
+It does not recover investors' losses. Those who are harmed must seek compensation separately.
+
+# financial-regulation-china | Financial Regulation in China | China
+China regulates finance through a central bank, a broad financial regulator and a securities commission, all under strong state and party direction.
+The People's Bank of China runs monetary policy, the National Financial Regulatory Administration supervises banks and insurers, and the CSRC covers securities. A reform in 2023 set up this structure.
+China has the world's largest banking system by assets.
+A foreign investor buying mainland shares meets rules on access, quotas and moving money out.
+Policy can change quickly, as private tutoring and technology companies found in 2021.
+
+# peoples-bank-of-china | People's Bank of China (PBOC) | PBOC
+The People's Bank of China is the central bank of China, responsible for monetary policy, the currency and payment systems.
+It uses several tools at once, including short-term lending rates, reserve requirements and guidance to banks. Every morning it sets a midpoint for the yuan, which may move 2% either side during the day.
+Its choices affect world demand for goods, commodity prices and other currencies.
+It cuts reserve requirements by 0.5 points and frees about 1 trillion yuan for lending.
+It is not independent of the government in the way the Fed or the ECB is.
+
+# nfra-china | National Financial Regulatory Administration (NFRA, China) | NFRA
+The National Financial Regulatory Administration is China's supervisor of banks, insurers and most financial activity other than securities.
+It was created in 2023, replacing the earlier banking and insurance regulator and taking over some consumer protection duties.
+Bringing tasks together was meant to close gaps that risky companies had used.
+A regional bank hides bad loans to property developers. The NFRA orders it to increase its reserves and replaces managers.
+Older documents mention its predecessors, the CBRC, CIRC and CBIRC. The current name applies to new rules.
+
+# csrc | China Securities Regulatory Commission (CSRC) | CSRC
+The CSRC is China's regulator of stocks, bonds and futures, founded in 1992.
+It oversees the exchanges in Shanghai, Shenzhen and Beijing, regulates share offerings, supervises brokers and funds and also reviews overseas listings by Chinese companies.
+Small investors do a large part of the trading in Chinese shares, so protection and stability get much attention.
+In a sharp fall, the CSRC may slow new listings and limit certain kinds of short selling.
+Official action can move prices as much as company news does.
+
+# financial-regulation-australia | Financial Regulation in Australia | Australia
+Australia uses a "twin peaks" system: one regulator for conduct and markets, another for safety.
+ASIC looks after companies, markets and consumer protection. APRA supervises banks, insurers and pension funds. The Reserve Bank of Australia handles monetary policy and payments.
+The model, set up in 1998, has been copied in other countries, including the UK.
+A bank with weak capital hears from APRA; a bank that misleads its customers hears from ASIC.
+Both were criticized by a public inquiry in 2018 and 2019 for being too soft. Complaints go to a separate body, AFCA.
+
+# asic | Australian Securities and Investments Commission (ASIC) | ASIC
+ASIC is Australia's regulator of companies, financial markets, financial services and consumer credit.
+It licenses financial firms, keeps the company register, takes legal action and runs the Moneysmart website for the public.
+It aims to keep markets fair and customers properly informed.
+ASIC limits leverage on retail CFDs to 30:1 for major currencies after finding large losses among customers.
+An Australian company number is not a financial services license. Look for the AFSL number in its register.
+
+# apra | Australian Prudential Regulation Authority (APRA) | APRA
+APRA is the Australian authority that supervises banks, insurers and most pension funds, known locally as superannuation funds.
+It sets rules on capital, risk and governance and can step in early when a firm looks weak. It is paid for largely by the firms it oversees.
+Australians save a large share of their pay for retirement, so the safety of these funds matters to nearly everyone.
+APRA publishes a yearly performance test. A superannuation fund that fails twice in a row may not accept new members.
+It does not handle complaints or guarantee investment returns.
+
+# financial-regulation-india | Financial Regulation in India | India
+India has separate regulators for banking, securities, insurance, pensions and its international financial center.
+The RBI covers banks and money, SEBI the securities markets, IRDAI insurance and PFRDA pensions. IFSCA is a single regulator for GIFT City.
+Hundreds of millions of people have entered the formal financial system in recent years, helped by digital payments.
+An app that sells mutual funds, insurance and loans may have to follow three different regulators.
+Products can fall between authorities. Find out which one is responsible before you pay.
+
+# reserve-bank-of-india | Reserve Bank of India (RBI) | RBI
+The Reserve Bank of India is the country's central bank, founded in 1935.
+Its Monetary Policy Committee sets the repo rate to keep consumer price inflation at 4%, within a range of 2 percentage points either way. It issues the rupee and supervises banks, finance companies and payment systems.
+It influences loan costs and prices for more than a billion people.
+The repo rate falls by 0.25 points. On a floating home loan of 5 million rupees over 20 years, the monthly payment drops by roughly 800 rupees.
+The RBI never calls to ask for your PIN or offers prizes. Such messages are fraud.
+
+# sebi | Securities and Exchange Board of India (SEBI) | SEBI
+SEBI is India's regulator of securities markets, set up in 1988 and given legal powers in 1992.
+It oversees exchanges, brokers, mutual funds, listed companies and advisers and investigates insider trading and manipulation.
+It protects a fast-growing number of small investors and helps companies raise money openly.
+A social media figure sells share tips without registration. SEBI orders him to stop and return the fees.
+In its own studies, SEBI has found that around nine in ten individual traders in equity futures and options lost money. Check the registration of any adviser.
+
+# irdai | Insurance Regulatory and Development Authority of India (IRDAI) | IRDAI
+IRDAI is the regulator of insurance in India, established in 1999 and based in Hyderabad.
+It licenses insurers and agents, sets solvency rules, reviews products and works to extend insurance to more people.
+Many Indian families still have little cover, so one illness can use up their savings.
+A health claim is refused without a clear reason. The customer complains through IRDAI's system, and the insurer must respond.
+Calls that promise a bonus on an old policy in return for a payment are a common fraud. IRDAI does not sell policies.
+
+# pfrda | Pension Fund Regulatory and Development Authority (PFRDA) | PFRDA
+PFRDA is India's pension regulator, responsible for the National Pension System and the Atal Pension Yojana.
+It approves fund managers, sets investment rules, keeps costs low and promotes saving for old age. It received its legal powers through an act passed in 2013.
+Most workers in India have no employer pension, so a voluntary system matters.
+A shop owner pays 3,000 rupees a month into the National Pension System and chooses how much goes into shares and bonds.
+Withdrawals before retirement are limited, and part of the pot normally has to buy an annuity. Rules are updated from time to time.
+
+# gift-city | GIFT City (Gujarat International Finance Tec-City) | GIFT City
+GIFT City is a planned business district in the Indian state of Gujarat that includes the country's first international financial services center.
+Firms there can deal in foreign currencies under special tax and regulatory rules. Banks, exchanges, funds and aircraft leasing companies have set up there.
+India wants to bring home business that would otherwise go to Singapore or Dubai.
+An airline leases aircraft through a company in GIFT City in place of one in Ireland.
+Special benefits depend on law and can change. Rules for Indian residents differ from those for foreigners.
+
+# ifsca | International Financial Services Centres Authority (IFSCA) | IFSCA
+IFSCA is the single regulator for international financial services centers in India, at present GIFT City.
+Established in 2020, it combines there the powers that the RBI, SEBI, IRDAI and PFRDA hold in the rest of the country.
+One authority makes it quicker for international firms to start.
+A fund manager applies once to IFSCA for permissions that would need several regulators elsewhere in India.
+Its rules apply only inside these centers. A license from it does not allow normal business in the rest of India.
