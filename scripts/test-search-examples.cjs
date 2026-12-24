@@ -274,5 +274,6 @@ test('example numbers also hold when worked out by hand', () => {
 
 test('search titles are short, unique and lead with the page topic', () => {
   const meta = JSON.parse(read('scripts/site-page-metadata.json')), {metadataFor} = require('./build-site-metadata.cjs'), files = [...Object.keys(meta).filter(f => meta[f].title), ...['margin', 'risk-reward', 'compound', 'pivot', 'fibonacci', 'pip', 'stock', 'options', 'liquidation-guard', 'forex'].map(t => `tools/${t}.html`)], seen = new Set();
+  assert.equal(metadataFor('tools/bond-calculator.html', read('tools/bond-calculator.html')).title, 'Bond Yield Calculator: Price, YTM and Duration | FYNX');
   for (const file of files) { const {title} = metadataFor(file, read(file)); assert.match(title, / \| FYNX$/, file); assert(title.length <= 65, title); assert(!seen.has(title), title); seen.add(title); }
 });

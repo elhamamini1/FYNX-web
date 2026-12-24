@@ -83,6 +83,9 @@ function category(file) {
   if (/^tools\//.test(file)) return 'tools';
   return 'company';
 }
+// Search results cut titles at about 60 characters. On product pages the topic goes first when the full brand would push it out.
+const PRODUCT_PAGES = /^(?:tools|markets|personal-finance|corporate-finance|public-finance|financial-system)(?:\/|\.html)/;
+const brandTitle = (file, name) => PRODUCT_PAGES.test(file) && `${BRAND} | ${name}`.length > 60 ? `${name} | FYNX` : `${BRAND} | ${name}`;
 function metadataFor(file, html) {
   const old = inspect(html), product = productPages.get(file), custom = {...(pages[file] || {}), ...(product || {})}, name = custom.name || pageName(file, old.title);
   const edgeDescription = /^edge-radar\/[^/]+\/index\.html$/.test(file) ? `Explore ${name.replace(/ Edge Radar$/, '')} market regimes, historical strategy fit, positioning and event risk. Review sources, sample sizes and assumptions.` : null;
@@ -95,7 +98,7 @@ function metadataFor(file, html) {
   // Keep an explicitly supplied article photo. Brand cards cover page hubs and
   // articles with no image; this does not modify publisher photos in page bodies.
   const articleImage = article && /^https:\/\//.test(old.meta['og:image'] || '') && !/\/assets\/social\//.test(old.meta['og:image']) ? old.meta['og:image'] : null;
-  return {file, name, title:product?.title || custom.title || (file.startsWith('finance-map/') ? `${name} | ${SITE_NAME}` : `${BRAND} | ${name}`), description, canonical, noindex,
+  return {file, name, title:product?.title || custom.title || (file.startsWith('finance-map/') ? `${name} | ${SITE_NAME}` : brandTitle(file, name)), description, canonical, noindex,
     robots:noindex ? (/\bnofollow\b/i.test(old.meta.robots || '') ? 'noindex,nofollow' : 'noindex,follow') : 'index,follow,max-image-preview:large',
     type:article ? 'article' : 'website', image:articleImage || image,
     imageAlt:articleImage ? (old.meta['og:image:alt'] || name) : `${BRAND} — ${name}`,
