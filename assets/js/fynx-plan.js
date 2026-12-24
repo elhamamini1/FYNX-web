@@ -66,6 +66,9 @@
     services = {config, authSDK, call: async data => (await callable(data)).data};
     return services;
   }
+  // A subscription exists but its payment did not go through. A second checkout would be refused, so say what fixes it.
+  const issueOf = s => ['payment-failed', 'payment-incomplete', 'paused'].includes(s?.billingIssue?.reason) && PRICES[s.billingIssue.tier] ? {reason: s.billingIssue.reason, tier: s.billingIssue.tier} : null;
+  const issueText = issue => issue.reason === 'paused' ? `Your ${NAMES[issue.tier]} plan is paused.` : issue.reason === 'payment-incomplete' ? `Your first payment for ${NAMES[issue.tier]} was not completed.` : `Your last payment for ${NAMES[issue.tier]} did not go through.`;
   async function verify(user) {
     const revision = ++verificationRevision;
     if (!user) { state = {tier: 'guest', uid: null, signedIn: false, verified: true, owner: false}; emit(); return; }
@@ -81,7 +84,7 @@
       const tier = owner ? 'pro' : s && s.mode === 'live' && !s.billingUnavailable && ['starter', 'plus', 'pro'].includes(s.tier) ? s.tier : 'free';
       state = {tier, uid: user.uid, signedIn: true, verified: s?.mode==='live'&&!s.billingUnavailable, owner,
         access:s?.access, tester:s?.accessProvider==='tester', verificationRequired:s?.verificationRequired===true,
-        catalog:s?.catalog,subscription:s?.subscription};
+        catalog:s?.catalog,subscription:s?.subscription,billingIssue:issueOf(s)};
       try { root.sessionStorage.setItem(CACHE, JSON.stringify({uid: user.uid, tier, owner, at: Date.now()})); } catch (_) {}
     } catch (_) {
       if (revision !== verificationRevision) return;
@@ -262,8 +265,20 @@
   // Navigating to another page or desk closes an open paywall, so it never covers a page it does not belong to.
   let closeOpen = null;
   function closePaywall() { if (open && closeOpen) closeOpen(); open = null; closeOpen = null; }
+  // One clear way forward for a member whose payment failed, instead of plan buttons that cannot work.
+  function issueDialog(issue) {
+    const back = doc.activeElement, wrap = el('div', 'fxp-dlg'), box = el('div', 'fxp-box'), x = el('button', 'fxp-x', '×'), h = el('h2', '', issueText(issue)), fix = el('a', 'fxp-cta', 'Manage subscription');
+    wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-labelledby', 'fxp-title'); h.id = 'fxp-title';
+    x.type = 'button'; x.setAttribute('aria-label', 'Close'); fix.href = '/pro#plans'; fix.style.cssText = 'display:inline-flex;align-items:center;min-height:44px;padding:0 18px;text-decoration:none';
+    box.append(x, el('div', 'fxp-kick', 'FYNX MEMBERSHIP'), h, el('p', 'fxp-lead', issue.reason === 'paused' ? 'Open Manage subscription, or contact support, to start it again.' : 'Update your card in Manage subscription. Access returns once the payment is confirmed.'), fix); wrap.append(box);
+    const close = () => { wrap.remove(); open = null; doc.removeEventListener('keydown', onKey); if (back?.isConnected) back.focus?.({preventScroll: true}); };
+    const onKey = e => { if (e.key === 'Escape') close(); else if (e.key === 'Tab') { e.preventDefault(); (doc.activeElement === fix ? x : fix).focus(); } };
+    x.addEventListener('click', close); wrap.addEventListener('click', e => { if (e.target === wrap) close(); }); doc.addEventListener('keydown', onKey);
+    doc.body.append(wrap); open = wrap; closeOpen = close; setTimeout(() => fix.focus({preventScroll: true}), 30); return close;
+  }
   function paywall({cat = 'analysis', feature = '', reason = 'limit', title, lead} = {}) {
     style(); if (open) closePaywall();
+    if (state.billingIssue) return issueDialog(state.billingIssue);
     const back = doc.activeElement;
     const m = meter(cat), wrap = el('div', 'fxp-dlg'), box = el('div', 'fxp-box');
     wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-labelledby', 'fxp-title');
@@ -308,6 +323,10 @@
   function lockedCard({cat = 'analysis', feature = 'This analysis', what = ''} = {}) {
     style(); const m = meter(cat), c = el('div', 'fxp-lock');
     c.append(el('div', 'fxp-kick', `${NAMES[state.tier].toUpperCase()} · ${m.used}/${Number.isFinite(m.limit) ? m.limit : '∞'} ${WHAT[cat].toUpperCase()} USED TODAY`));
+    if (state.billingIssue) {
+      const fix = el('button', 'fxp-cta', 'See how to restore access'); fix.type = 'button'; fix.addEventListener('click', () => paywall({cat, feature}));
+      c.append(el('h3', '', issueText(state.billingIssue)), el('p', '', 'Your saved work is kept. Access returns once your membership is active again.'), fix); return c;
+    }
     c.append(el('h3', '', `${feature} is ready. Unlock it to see the result.`));
     const resets = resetText().charAt(0).toLowerCase() + resetText().slice(1);
     const upgrade = state.tier === 'plus' && !state.owner
@@ -331,7 +350,7 @@
     paint(); listeners.add(paint); return c;
   }
 
-  root.FYNXPlan = {ready, refresh, charge, server, closePaywall, meter, paywall, lockedCard, chip, checkout, onChange: fn => { listeners.add(fn); return () => listeners.delete(fn); },
+  root.FYNXPlan = {issueText, ready, refresh, charge, server, closePaywall, meter, paywall, lockedCard, chip, checkout, onChange: fn => { listeners.add(fn); return () => listeners.delete(fn); },
     resetText, get tier() { return state.tier; }, get name() { return nameOf(); }, get owner() { return state.owner; }, get label() { return state.owner ? OWNER_LABEL : NAMES[state.tier]; }, OWNER_LABEL, LIMITS, NAMES, PRICES, PERKS, limitOf};
   // Test hook (scripts/test-fynx-plan-usage.cjs only): inject a fake server and account.
   if (root.__FYNX_PLAN_TEST__) root.FYNXPlan._test = {set(svc, st) { services = svc; state = {...state, ...st}; readyPromise = Promise.resolve(state); }};

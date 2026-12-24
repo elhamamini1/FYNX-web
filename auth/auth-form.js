@@ -40,7 +40,7 @@
     'auth/user-not-found': 'The email or password is incorrect. Please try again or reset your password.',
     'auth/invalid-email': 'Enter a valid email address, such as you@example.com.',
     'auth/email-already-in-use': 'An account already uses this email. Sign in or reset your password.',
-    'auth/weak-password': 'Choose a stronger password with at least 8 characters.',
+    'auth/weak-password': 'Choose a stronger password with at least 10 characters.',
     'auth/password-does-not-meet-requirements': 'This password does not meet the account requirements. Use a longer password with uppercase and lowercase letters, a number, and a symbol.',
     'auth/network-request-failed': 'We couldn’t connect. Check your internet connection and try again.',
     'auth/too-many-requests': 'Too many attempts. Please wait a few minutes, then try again.',

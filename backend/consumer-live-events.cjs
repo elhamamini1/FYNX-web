@@ -23,7 +23,7 @@ async function processEvent(event,s){
   if(current?.customer!==customerId)return 'ignored';
   if((await tx.get(eventRef)).exists)return 'duplicate';
   const now=Date.now();
-  tx.set(ref,{billingObservedAt:now,billingTier:state.tier,billingSubscription:state.subscription||null},{merge:true});
+  tx.set(ref,{billingObservedAt:now,billingTier:state.tier,billingSubscription:state.subscription||null,billingIssue:state.billingIssue||null},{merge:true});
   tx.set(eventRef,{type:event.type,stripeCreated:event.created,processedAt:now});
   return 'processed';
  });

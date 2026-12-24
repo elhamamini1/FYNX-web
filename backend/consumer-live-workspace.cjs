@@ -2,7 +2,8 @@
 const functions=require('firebase-functions/v1'),admin=require('firebase-admin'),Stripe=require('stripe');
 const {PLANS,run}=require('./consumer-core.cjs');
 const {testPlan,access,unlock}=require('./web-access.cjs');
-const {PRODUCT,CATALOG,LEGACY_PRICES,PRICES,priceMatches,planForSubscription}=require('./consumer-live-policy.cjs');
+const {PRODUCT,CATALOG,LEGACY_PRICES,PRICES,priceMatches,planForSubscription,billingIssue}=require('./consumer-live-policy.cjs');
+const {OFFERS,offerFor,checkoutFields,valid:offerValid}=require('./consumer-offers.cjs');
 const {appleValid}=require('./account-sync-membership.cjs');
 const {isOwnerRecord,ownerMembership}=require('./owner-access.cjs');
 const industries=require('./industry-analytics.cjs');
@@ -60,8 +61,8 @@ async function entitlement(uid,s){const profile=(await root(uid).get()).data()||
   const verified=planForSubscription(candidate,uid,profile.customer);
   if(verified&&(!tier||PLANS[verified].products.length>PLANS[tier].products.length)){sub=candidate;tier=verified;}
  }
- const price=sub?.items.data[0].price;
- return {tier,...(tier&&price.id===LEGACY_PRICES[tier]?{legacy:true}:{}),hasBillingAccount:true,subscription:sub?{interval:price.recurring.interval,cents:price.unit_amount,status:sub.status,cancelAtPeriodEnd:sub.cancel_at_period_end,currentPeriodEnd:sub.items.data[0]?.current_period_end||sub.current_period_end||null}:null};}
+ const price=sub?.items.data[0].price,issue=tier?null:billingIssue(list,uid,profile.customer);
+ return {tier,...(issue?{billingIssue:issue}:{}),...(tier&&price.id===LEGACY_PRICES[tier]?{legacy:true}:{}),hasBillingAccount:true,subscription:sub?{interval:price.recurring.interval,cents:price.unit_amount,status:sub.status,cancelAtPeriodEnd:sub.cancel_at_period_end,currentPeriodEnd:sub.items.data[0]?.current_period_end||sub.current_period_end||null}:null};}
 async function appleBridge(uid){if(process.env.FYNX_ACCOUNT_MEMBERSHIP_BRIDGE!=='pro-equivalent')return false;return appleValid((await admin.firestore().collection('intelligenceEntitlements').doc(uid).get()).data(),Date.now());}
 // Use the Journal's recorded session label, not a session inferred from the trade time.
 function journalSessionRows(history,unit){
@@ -224,13 +225,16 @@ async function handler(data,ctx){
    if(attempt?.session!==reusable.id)await ref.set({checkoutAttempt:{tier,at:Date.now(),session:reusable.id}},{mergeFields:['checkoutAttempt']});
    return {url:reusable.url,mode:'live'};
   }
-  if(!attempt||attempt.priceId!==priceId||attempt.tier!==tier||Date.now()-attempt.at>23*60*60*1000){attempt={tier,priceId,tool,site:SITE,at:Date.now(),key:'fynx-consumer-live-checkout-'+require('crypto').randomUUID()};// Replace the attempt map: a merged write would retain an expired session from the previous attempt.
+  if(!attempt||(attempt.offer&&!OFFERS.some(o=>o.id===attempt.offer&&offerValid(o)))||attempt.priceId!==priceId||attempt.tier!==tier||Date.now()-attempt.at>23*60*60*1000){const offer=offerFor({tier,previousSubscriptions:subs.filter(x=>x.metadata?.product===PRODUCT)});
+   attempt={tier,priceId,tool,site:SITE,...(offer?{offer:offer.id}:{}),at:Date.now(),key:'fynx-consumer-live-checkout-'+require('crypto').randomUUID()};// Replace the attempt map: a merged write would retain an expired session from the previous attempt.
    await ref.set({checkoutAttempt:attempt},{mergeFields:['checkoutAttempt']});}
   // Keep retry payloads identical, including attempts created before tool returns existed.
   const site=attempt.site===SITE?SITE:LEGACY_SITE;
   const outcomeUrl=outcome=>Object.hasOwn(attempt,'tool')?returnUrl(attempt.tool,outcome,site):site+'?checkout='+outcome;
-  const meta={product:PRODUCT,fynx_uid:uid,tier,priceId};
-  const session=await s.checkout.sessions.create({mode:'subscription',customer,client_reference_id:uid,success_url:outcomeUrl('complete'),cancel_url:outcomeUrl('cancelled'),metadata:meta,subscription_data:{metadata:meta},payment_method_types:['card'],line_items:[{quantity:1,price:priceId}]},{idempotencyKey:attempt.key});
+  // An offer is fixed when the attempt starts, so a retry sends Stripe the same request.
+  const extra=attempt.offer?checkoutFields(OFFERS.find(o=>o.id===attempt.offer)):{};
+  const meta={product:PRODUCT,fynx_uid:uid,tier,priceId,...(attempt.offer?{offer:attempt.offer}:{})};
+  const session=await s.checkout.sessions.create({mode:'subscription',customer,client_reference_id:uid,success_url:outcomeUrl('complete'),cancel_url:outcomeUrl('cancelled'),...extra,metadata:meta,subscription_data:{...extra.subscription_data,metadata:meta},payment_method_types:['card'],line_items:[{quantity:1,price:priceId}]},{idempotencyKey:attempt.key});
   await ref.set({checkoutAttempt:{...attempt,session:session.id}},{mergeFields:['checkoutAttempt']});
   return {url:session.url,mode:'live'};
   } finally { await ref.set({checkoutLockUntil:0},{merge:true}); }
