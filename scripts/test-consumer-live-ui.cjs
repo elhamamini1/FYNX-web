@@ -1424,6 +1424,8 @@ test('paid workspace duplicate action names keep stable ordinals through filteri
  }finally{h.close();}
 });
 
+// The control that started a request keeps keyboard focus, so it is locked with aria-disabled instead of disabled.
+const locked=control=>control.disabled||control.getAttribute('aria-disabled')==='true';
 test('a pending paid run does not lock the next account or unlock its in-flight run',async()=>{
  const pending=new Map();
  const h=await load({user:true,tier:'starter',query:'?tool=risk',handler:d=>{
@@ -1434,21 +1436,21 @@ test('a pending paid run does not lock the next account or unlock its in-flight 
   const submit=()=>doc.getElementById('toolForm').onsubmit({preventDefault(){}});
   const tick=()=>new Promise(resolve=>setImmediate(resolve));
   submit();await tick();
-  assert.equal(run.disabled,true);
+  assert.equal(locked(run),true);
   assert.equal(typeof pending.get('owner'),'function');
   await h.changeUser({uid:'next-account'});
-  assert.equal(run.disabled,false,'new account must not wait for an old request');
+  assert.equal(locked(run),false,'new account must not wait for an old request');
   submit();await tick();
   assert.equal(typeof pending.get('next-account'),'function');
-  assert.equal(run.disabled,true);
+  assert.equal(locked(run),true);
   pending.get('owner')({result:{positionUnits:777}});await tick();
-  assert.equal(run.disabled,true,'old completion cannot unlock the current operation');
+  assert.equal(locked(run),true,'old completion cannot unlock the current operation');
   assert.doesNotMatch(doc.getElementById('result').textContent,/777/);
   assert.equal(doc.getElementById('status').textContent,'Working…');
   submit();await tick();
   assert.equal(h.calls.filter(d=>d.action==='run').length,2,'current account still prevents overlapping runs');
   pending.get('next-account')({result:{positionUnits:321}});await tick();
-  assert.equal(run.disabled,false);
+  assert.equal(locked(run),false);
   assert.match(doc.getElementById('result').textContent,/321/);
   assert.equal(doc.getElementById('status').textContent,'Analysis complete.');
  }finally{for(const finish of pending.values())finish({result:{}});h.close();}
@@ -1463,13 +1465,13 @@ test('sign-out releases an old paid operation without publishing its error',asyn
   const doc=h.document,run=doc.getElementById('runTool');
   doc.getElementById('toolForm').onsubmit({preventDefault(){}});
   await new Promise(resolve=>setImmediate(resolve));
-  assert.equal(run.disabled,true);
+  assert.equal(locked(run),true);
   await h.changeUser(null);
-  assert.equal(run.disabled,false);
+  assert.equal(locked(run),false);
   assert.equal(doc.getElementById('membershipTitle').textContent,'Free to explore');
   fail(Error('Old account request failed'));
   await new Promise(resolve=>setImmediate(resolve));
-  assert.equal(run.disabled,false);
+  assert.equal(locked(run),false);
   assert.doesNotMatch(doc.getElementById('status').textContent,/Old account request failed|Account changed/);
   assert.doesNotMatch(doc.getElementById('accessMessage').textContent,/Included/);
  }finally{if(fail)fail(Error('cleanup'));h.close();}
