@@ -282,7 +282,7 @@
   if (PG) PG.add('filings', 'SEC filings', async (host, arg, alive) => {
     const ticker = String(arg || S.sym?.symbol || S.focus || 'AAPL').toUpperCase();
     PG.setHead('FILINGS', `${ticker} · SEC filings`, 'Every recent filing on SEC EDGAR, linked to the document');
-    const box = el('div'); box.append(el('p', 'fx-empty', 'Loading SEC EDGAR filings…')); host.append(PG.chips([PG.go('Security page', 'des', ticker), PG.go('Financial statements', 'fa', ticker)]), box);
+    const box = el('div'); box.append(el('p', 'fx-empty', 'Loading SEC EDGAR filings…')); host.append(PG.chips([PG.go('Security page', 'des', ticker), PG.go('Financial statements', 'fa', ticker), T.PAGE_NAMES.includes('INSIDERS') ? PG.go('Insider buys', 'insiders', ticker.replace('-', '.')) : null]), box);
     let d; try { d = await loadFilings(ticker); } catch (e) { if (!alive()) return; box.replaceChildren(el('p', 'fx-empty', e.notFound ? `${ticker} is not an SEC-registered company (funds, crypto, FX and many foreign listings file elsewhere).` : 'SEC EDGAR is not answering right now. Try again in a minute.')); if (!e.notFound) report('filings', e); return; }
     if (!alive()) return; box.replaceChildren();
     const id = PG.section('COMPANY'); const kvs = [['Name', d.name], ['Tickers', (d.tickers || []).join(', ')], ['Exchanges', (d.exchanges || []).join(', ')], ['SEC industry', d.industry ? `${d.industry} (SIC ${d.sic})` : null], ['Headquarters', [d.city, d.state].filter(Boolean).join(', ')], ['Incorporated', d.incorporated], ['Fiscal year ends', d.fiscalYearEnd ? new Date(`2001-${d.fiscalYearEnd}T12:00:00Z`).toLocaleDateString('en-US', {month: 'long', day: 'numeric', timeZone: 'UTC'}) : null], ['Filer status', d.category], ['CIK', String(d.cik)]];

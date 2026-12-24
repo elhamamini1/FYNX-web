@@ -99,6 +99,9 @@
     function openItem(i) {
       if (A.bridge && !i.read) A.bridge.markRead(i.id).catch(() => {});
       i.read = true; paintBadge();
+      // Insider alerts open the filing itself (SEC or House Clerk addresses only).
+      const filing = i.metadata?.filingUrl;
+      if (root.FynxInsidersCore?.FILING.test(filing || '')) { window.open(filing, '_blank', 'noopener'); return; }
       let u; try { u = new URL(i.sourceUrl || '/notifications', location.href); } catch { return; }
       if (u.origin !== location.origin) return;
       // Terminal destinations open inside this Terminal (no reload); FYNX articles and pages open in a new tab.
@@ -111,6 +114,9 @@
         if (p.get('cmp')) return T.setCompare(p.get('cmp').split(','));
         if (p.get('sym')) return T.setSymbol({symbol: p.get('sym')});
         if (p.get('desk')) return T.setDesk(p.get('desk'));
+        // A Terminal page, for example /terminal#insiders
+        const page = /^#([a-z]+)(?:\/(.+))?$/.exec(u.hash);
+        if (page && T.PAGE_NAMES.includes(page[1].toUpperCase())) T.openPage(page[1], page[2] ? decodeURIComponent(page[2]) : undefined);
         return;
       }
       window.open(u.href, '_blank', 'noopener');
@@ -179,7 +185,7 @@
         focusKeys.set(r, 'item:' + i.id);
         const sym = SYM_OF(i), line = el('span', 'fx-belltop');
         if (sym) line.append(el('em', 'fx-bellsym', shortOf(sym)));
-        line.append(el('span', 'fx-bellcat', ({market_alerts: 'MARKET', breaking_news: 'BREAKING', market_news: 'NEWS', economic_calendar: 'CALENDAR', account_security: 'SECURITY', platform_updates: 'FYNX'})[i.category] || 'FYNX'), el('time', '', when(i.timestamp)));
+        line.append(el('span', 'fx-bellcat', ({market_alerts: 'MARKET', breaking_news: 'BREAKING', market_news: 'NEWS', economic_calendar: 'CALENDAR', account_security: 'SECURITY', platform_updates: 'FYNX'})[i.type === 'market.insider' ? 'insider' : i.category] || (i.type === 'market.insider' ? 'INSIDER' : 'FYNX')), el('time', '', when(i.timestamp)));
         r.append(line, el('strong', '', i.title), i.message ? el('small', '', i.message) : '');
         list.append(r);
       }

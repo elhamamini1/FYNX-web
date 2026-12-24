@@ -8,7 +8,7 @@ To change copy or add a page: edit the content file, run `npm run build:desk`, t
 | F1 Screener | `/tools/company-screener` (up to 30 chosen companies), Terminal scanner | `/screener`: every US stock and ETF, saved screens |
 | F2 Company pages | `/tools/company-financials`, `/tools/research-score`, Terminal `RISKS` (10-K diff) | Nothing: improve those pages next |
 | F3 Earnings | Terminal `EARNINGS` | `/earnings`: public calendar and SEC results lookup |
-| F4 Insiders and funds | Terminal `FILINGS` (links only) | `/insiders`: Form 4 trades. 13F is not built |
+| F4 Insiders and funds | Terminal `FILINGS` (links only) | `/insiders`: Form 4 trades. Terminal `INSIDERS`: market-wide purchases, clusters, 13F and alerts (docs/INSIDER-TRACKER.md) |
 | F5 World Monitor | Terminal world desk | `/world`: public country map |
 | F7 Paper trading | None | `/paper-trading`: closed trades export to the Journal's CSV import |
 | F8 Learn paths | Lessons, quizzes, glossaries | `/learn/paths`: six courses, quiz, certificate, large text |
