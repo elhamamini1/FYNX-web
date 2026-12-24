@@ -57,7 +57,7 @@ async function hedge(o = {}) {
 /* Greenhouse gases released by large US facilities, added up by parent company and its share of ownership. Metric tons of CO2 equivalent.
  * Counts only what facilities release themselves. Fuel suppliers and CO2 from burning wood and other biomass are left out, as in EPA totals. */
 const owners = text => String(text || '').split(';').map(s => s.trim()).filter(Boolean).map(s => { const m = s.match(/^(.*?)\s*\(\s*([\d.]+)\s*%\s*\)$/); return m ? {name: m[1].trim(), share: Math.min(1, m[2] / 100)} : {name: s, share: null}; });
-const keyOf = name => name.toUpperCase().replace(/&/g, ' AND ').replace(/[.,'’]/g, '').replace(/\b(THE|INC|INCORPORATED|CORP|CORPORATION|CO|COMPANY|COS|COMPANIES|LLC|LP|LTD|PLC|HOLDINGS?|GROUP|US|USA)\b/g, ' ').replace(/[^A-Z0-9]+/g, ' ').trim() || name.toUpperCase();
+const keyOf = name => name.toUpperCase().replace(/&/g, ' AND ').replace(/[.,'’]/g, '').replace(/\b(THE|INC|INCORPORATED|CORP|CORPORATION|CO|COMPANY|COS|COMPANIES|LLC|LP|LTD|PLC)\b/g, ' ').replace(/[^A-Z0-9]+/g, ' ').trim() || name.toUpperCase();
 function companies(years, sectors, skipGas) {
   const all = new Map(), last = Math.max(...Object.keys(years).map(Number)), totals = {}, bySector = {}; let unnamed = 0;
   for (const [year, {facilities, facts}] of Object.entries(years)) {
