@@ -3,7 +3,9 @@ const functions=require('firebase-functions/v1'),admin=require('firebase-admin')
 const {PLANS,run}=require('./consumer-core.cjs');
 const {testPlan,access,unlock}=require('./web-access.cjs');
 const {PRODUCT,CATALOG,LEGACY_PRICES,PRICES,priceMatches,planForSubscription,billingIssue}=require('./consumer-live-policy.cjs');
-const {OFFERS,offerFor,checkoutFields,valid:offerValid}=require('./consumer-offers.cjs');
+const catalog=require('./consumer-catalog.cjs');
+const {OFFERS,offerFor,checkoutFields,announced,valid:offerValid}=require('./consumer-offers.cjs');
+const {mailboxFree}=require('./consumer-trials.cjs');
 const {appleValid}=require('./account-sync-membership.cjs');
 const {isOwnerRecord,ownerMembership}=require('./owner-access.cjs');
 const industries=require('./industry-analytics.cjs');
@@ -12,6 +14,8 @@ const SITE='https://fynxnews.com/pro';
 // payload under the same idempotency key, so an attempt keeps the address it started with (it forwards).
 const LEGACY_SITE='https://www.fynxfinanceworld.com/pro.html';
 const TOOLS=new Set(Object.values(PLANS).flatMap(plan=>plan.products));
+// What the website may show: name, tools and the prices on sale. Weekly, monthly and yearly come from the catalog.
+function plansOnSale(){return Object.fromEntries(Object.entries(PLANS).map(([tier,plan])=>{const main=catalog.offered(tier),all=catalog.active.prices.filter(p=>p.tier===tier);return [tier,{...plan,...(main?{cents:main.cents,interval:main.interval}:{}),...(all.length>1?{prices:Object.fromEntries(all.map(p=>[p.interval,p.cents]))}:{})}];}));}
 function returnUrl(tool,outcome,site=SITE){const url=new URL(site);url.searchParams.set('tool',TOOLS.has(tool)?tool:'analytics');if(outcome)url.searchParams.set('checkout',outcome);return url.href;}
 const fail=(code,message)=>{throw new functions.https.HttpsError(code,message);};
 function stable(value){if(Array.isArray(value))return value.map(stable);if(value&&typeof value==='object')return Object.fromEntries(Object.keys(value).sort().map(key=>[key,stable(value[key])]));return value;}
@@ -62,7 +66,7 @@ async function entitlement(uid,s){const profile=(await root(uid).get()).data()||
   if(verified&&(!tier||PLANS[verified].products.length>PLANS[tier].products.length)){sub=candidate;tier=verified;}
  }
  const price=sub?.items.data[0].price,issue=tier?null:billingIssue(list,uid,profile.customer);
- return {tier,...(issue?{billingIssue:issue}:{}),...(tier&&price.id===LEGACY_PRICES[tier]?{legacy:true}:{}),hasBillingAccount:true,subscription:sub?{interval:price.recurring.interval,cents:price.unit_amount,status:sub.status,cancelAtPeriodEnd:sub.cancel_at_period_end,currentPeriodEnd:sub.items.data[0]?.current_period_end||sub.current_period_end||null}:null};}
+ return {tier,...(issue?{billingIssue:issue}:{}),...(!tier&&!issue&&profile.trialRefused?{trialUsed:true}:{}),...(tier&&price.id===LEGACY_PRICES[tier]?{legacy:true}:{}),hasBillingAccount:true,subscription:sub?{interval:price.recurring.interval,cents:price.unit_amount,status:sub.status,cancelAtPeriodEnd:sub.cancel_at_period_end,currentPeriodEnd:sub.items.data[0]?.current_period_end||sub.current_period_end||null}:null};}
 async function appleBridge(uid){if(process.env.FYNX_ACCOUNT_MEMBERSHIP_BRIDGE!=='pro-equivalent')return false;return appleValid((await admin.firestore().collection('intelligenceEntitlements').doc(uid).get()).data(),Date.now());}
 // Use the Journal's recorded session label, not a session inferred from the trade time.
 function journalSessionRows(history,unit){
@@ -139,7 +143,7 @@ async function handler(data,ctx){
   return {url:(await s.billingPortal.sessions.create({customer,configuration:config.id,return_url:returnUrl(data.tool)})).url,mode:'live'};
  }
  if(user.emailVerified!==true){
-  if(data.action==='status')return {mode:'live',tier:null,plans:PLANS,verificationRequired:true,hasBillingAccount:!!(await ref.get()).data()?.customer};
+  if(data.action==='status')return {mode:'live',tier:null,plans:plansOnSale(),verificationRequired:true,hasBillingAccount:!!(await ref.get()).data()?.customer};
   fail('failed-precondition','Verify your email before using membership features.');
  }
  let state,s;
@@ -168,7 +172,7 @@ async function handler(data,ctx){
   const {billingUnavailable,...verified}=state;
   state={...verified,tier:'pro',accessProvider:'apple',stripeTier:state.tier,...(billingUnavailable?{stripeBillingUnavailable:true}:{})};
  }
- if(data?.action==='status')return {mode:'live',...state,plans:PLANS,catalog:CATALOG,access:access(state),features:{researchNotesVersion:1,...(state.accessProvider==='tester'?{complimentaryCheckout:!ownerRecord&&!state.stripeBillingUnavailable}:{})}};
+ if(data?.action==='status')return {mode:'live',...state,plans:plansOnSale(),catalog:CATALOG,...(!state.tier&&announced().length?{offers:announced()}:{}),access:access(state),features:{researchNotesVersion:1,...(state.accessProvider==='tester'?{complimentaryCheckout:!ownerRecord&&!state.stripeBillingUnavailable}:{})}};
  if(data.action==='unlock'){
   const key=unlock(state,data,process.env);
   if(!key)fail('permission-denied','This content requires a verified membership and a current page. Refresh and try again.');
@@ -186,12 +190,13 @@ async function handler(data,ctx){
   if(state.tier)fail('already-exists','A subscription is already active. Manage it before starting another.');
   const legacy=data.catalog===undefined;
   if(legacy?!await legacyStorefront():data.catalog!==CATALOG)fail('failed-precondition','Refresh the plans page to see current prices.');
-  const prices=legacy?LEGACY_PRICES:PRICES;
   await admin.firestore().runTransaction(async tx=>{const d=(await tx.get(ref)).data()||{};if(d.checkoutLockUntil>Date.now())fail('aborted','Checkout is already opening. Please retry shortly.');tx.set(ref,{checkoutLockUntil:Date.now()+120000},{merge:true});});
   try {
   const tier=data.tier,plan=Object.hasOwn(PLANS,tier)?PLANS[tier]:null;if(!plan)fail('invalid-argument','Choose a valid membership.');
-  const priceId=prices[tier];
-  const price=await s.prices.retrieve(priceId);if(!priceMatches(price,tier,legacy)||!price.active)fail('failed-precondition','This plan is temporarily unavailable. No payment was taken.');
+  if(data.interval!==undefined&&!['week','month','year'].includes(data.interval))fail('invalid-argument','Choose monthly or yearly billing.');
+  const chosen=legacy?catalog.LEGACY.find(p=>p.tier===tier):catalog.offered(tier,data.interval);if(!chosen)fail('invalid-argument','That billing period is not available for this plan.');
+  const priceId=chosen.price;
+  const price=await s.prices.retrieve(priceId);if(price?.id!==priceId||!priceMatches(price,tier,legacy)||!price.active)fail('failed-precondition','This plan is temporarily unavailable. No payment was taken.');
   if(!user.email)fail('failed-precondition','An active account with an email is required.');
   let customer=(await ref.get()).data()?.customer;
   if(!customer){const c=await s.customers.create({email:user.email,metadata:{product:PRODUCT,fynx_uid:uid}},{idempotencyKey:'fynx-consumer-live-customer-'+uid});customer=c.id;await ref.set({customer},{merge:true});}
@@ -225,7 +230,8 @@ async function handler(data,ctx){
    if(attempt?.session!==reusable.id)await ref.set({checkoutAttempt:{tier,at:Date.now(),session:reusable.id}},{mergeFields:['checkoutAttempt']});
    return {url:reusable.url,mode:'live'};
   }
-  if(!attempt||(attempt.offer&&!OFFERS.some(o=>o.id===attempt.offer&&offerValid(o)))||attempt.priceId!==priceId||attempt.tier!==tier||Date.now()-attempt.at>23*60*60*1000){const offer=offerFor({tier,previousSubscriptions:subs.filter(x=>x.metadata?.product===PRODUCT)});
+  if(!attempt||(attempt.offer&&!OFFERS.some(o=>o.id===attempt.offer&&offerValid(o)))||attempt.priceId!==priceId||attempt.tier!==tier||Date.now()-attempt.at>23*60*60*1000){let offer=offerFor({tier,previousSubscriptions:subs.filter(x=>x.metadata?.product===PRODUCT)});
+   if(offer?.kind==='trial'&&!await mailboxFree(admin.firestore(),uid,user.email))offer=null;
    attempt={tier,priceId,tool,site:SITE,...(offer?{offer:offer.id}:{}),at:Date.now(),key:'fynx-consumer-live-checkout-'+require('crypto').randomUUID()};// Replace the attempt map: a merged write would retain an expired session from the previous attempt.
    await ref.set({checkoutAttempt:attempt},{mergeFields:['checkoutAttempt']});}
   // Keep retry payloads identical, including attempts created before tool returns existed.

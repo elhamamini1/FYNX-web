@@ -1,9 +1,9 @@
 'use strict';
 // Trials and introductory discounts for web memberships. Everything here is OFF. An offer runs only when the owner
 // has approved it in a reviewed change that sets approved to true, with its dates. Prices are never defined here.
-//   {id:'trial-7',approved:false,kind:'trial',tiers:['plus'],days:7,starts:'2027-02-01',ends:'2027-03-01'}
 //   {id:'intro-1',approved:false,kind:'coupon',tiers:['plus','pro'],coupon:'<Stripe coupon ID>',starts:'…',ends:'…'}
-const OFFERS = Object.freeze([]);
+// The 7-day trial below is ready and switched off. The dates are placeholders for the owner to choose.
+const OFFERS = Object.freeze([{id: 'trial-7', approved: false, kind: 'trial', tiers: ['starter', 'plus'], days: 7, starts: '2027-01-15', ends: '2027-04-15'}]);
 const DAY = /^\d{4}-\d{2}-\d{2}$/, TIERS = ['starter', 'plus', 'pro'];
 function valid(offer) {
   return !!offer && /^[a-z0-9-]{3,40}$/.test(offer.id || '') && offer.approved === true && Array.isArray(offer.tiers) && offer.tiers.length > 0 && offer.tiers.every(t => TIERS.includes(t))
@@ -24,4 +24,6 @@ function checkoutFields(offer) {
 // A trialing subscription opens access only if it came from an approved trial of that exact plan.
 const trialAccepted = (sub, now = Date.now(), offers = OFFERS) => sub?.status === 'trialing' && Number.isFinite(sub.trial_end) && sub.trial_end * 1000 > now
   && offers.some(o => valid(o) && o.kind === 'trial' && o.id === sub.metadata?.offer && o.tiers.includes(sub.metadata?.tier));
-module.exports = {OFFERS, valid, offerFor, checkoutFields, trialAccepted};
+// What the plans page may announce today. Eligibility is still decided at checkout.
+const announced = (now = Date.now(), offers = OFFERS) => { const today = new Date(now).toISOString().slice(0, 10); return offers.filter(o => valid(o) && o.starts <= today && today < o.ends).map(o => ({kind: o.kind, tiers: o.tiers, ...(o.kind === 'trial' ? {days: o.days} : {})})); };
+module.exports = {OFFERS, announced, valid, offerFor, checkoutFields, trialAccepted};

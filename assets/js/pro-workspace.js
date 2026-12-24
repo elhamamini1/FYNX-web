@@ -1599,6 +1599,8 @@ $('saveTool').onclick=()=>perform(async()=>{if(!entitled())throw Error('Sign in 
  }
 },entitled()&&document.activeElement===$('saveTool')?$('saveTool'):null);
 function navigateStripe(url,checkoutTool){const u=new URL(url);if(u.protocol!=='https:'||!['checkout.stripe.com','billing.stripe.com'].includes(u.hostname))throw Error('Invalid checkout destination.');if(checkoutTool)rememberTool(checkoutTool);location.href=u.href;}
+// Monthly or yearly, when the page offers a choice (assets/js/plan-period.js sets it on the button).
+const periodOf=tier=>document.querySelector('[data-plan="'+tier+'"]')?.dataset.interval;
 async function openBilling(action,tier){
  const uid=user?.uid,epoch=authEpoch,tool=selected;
  // Firebase can change currentUser before its observer updates the workbench.
@@ -1615,14 +1617,14 @@ async function openBilling(action,tier){
    if(!window.confirm('Continue to Stripe for '+plan.name+' at $'+(plan.cents/100).toFixed(2)+' per '+plan.interval+'? After payment, this subscription replaces your complimentary access and renews until canceled.'))return;
    if(!current())throw Error('Account changed. Please retry.');
   }else if(state.tier){if(state.hasBillingAccount)return openBilling('portal');location.href='/contact';return;}
-  if(state.catalog!=='web-202612'||state.billingUnavailable)throw Error('Refresh membership to confirm the current price before checkout.');
+  if(state.catalog!==document.body.dataset.webCatalog||state.billingUnavailable)throw Error('Refresh membership to confirm the current price before checkout.');
  }
- const d=(await call({action,accountUid:uid,tool,...(action==='checkout'?{tier,catalog:state.catalog,...(state.accessProvider==='tester'?{convertComplimentary:true}:{})}:{})})).data;
+ const d=(await call({action,accountUid:uid,tool,...(action==='checkout'?{tier,catalog:state.catalog,...(periodOf(tier)?{interval:periodOf(tier)}:{}),...(state.accessProvider==='tester'?{convertComplimentary:true}:{})}:{})})).data;
  if(!current())throw Error('Account changed. Please retry.');
  if(action==='checkout'){window.FynxGrowth?.track('checkout_start',{t:tier});window.FynxGrowth?.flush();}
  navigateStripe(d.url,action==='checkout'?tool:undefined);
 }
-document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>perform(async()=>{if(!user){if(billingAuth?.currentUser)throw Error('Account changed. Please retry.');let known=false;try{known=!!localStorage.getItem('fynx.saved-settings.owner');}catch{}location.href='/auth/'+(known?'login':'signup')+'?returnTo='+encodeURIComponent('/pro?tool='+selected+'&plan='+b.dataset.plan+'#plans');return;}await openBilling('checkout',b.dataset.plan);}));
+document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>perform(async()=>{if(!user){if(billingAuth?.currentUser)throw Error('Account changed. Please retry.');let known=false;try{known=!!localStorage.getItem('fynx.saved-settings.owner');}catch{}location.href='/auth/'+(known?'login':'signup')+'?returnTo='+encodeURIComponent('/pro?tool='+selected+'&plan='+b.dataset.plan+(b.dataset.interval?'&billing='+b.dataset.interval:'')+'#plans');return;}await openBilling('checkout',b.dataset.plan);}));
 $('manageBilling').onclick=()=>perform(()=>openBilling('portal'));
 const refreshWorkspaces=$('loadSaved');
 refreshWorkspaces.textContent='Refresh membership and saved workspaces';

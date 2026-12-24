@@ -8,7 +8,7 @@ const price = (tier, legacy) => ({id: (legacy ? LEGACY_PRICES : PRICES)[tier], l
 const sub = (tier, extra = {}) => ({livemode: true, status: 'active', customer: 'cus_' + tier, start_date: sec(60), created: sec(60), metadata: {product: PRODUCT, tier}, items: {data: [{price: price(tier, extra.legacy)}]}, ...extra});
 test('monthly revenue turns weekly plans into months and keeps old prices', () => {
   const s = C.subscriptionStats([sub('starter'), sub('plus'), sub('pro'), sub('plus', {legacy: true}), sub('plus', {livemode: false}), sub('plus', {metadata: {product: 'other', tier: 'plus'}}), sub('pro', {status: 'trialing'}), sub('plus', {status: 'past_due'}), sub('pro', {items: {data: [{price: {...price('pro'), unit_amount: 1}}]}})], NOW);
-  assert.equal(s.mrrCents, Math.round(299 * 365.25 / 84 + 999 + 2099 + 1099)); assert.equal(s.members, 5); assert.equal(s.trialing, 1); assert.equal(s.problem, 1); assert.equal(s.unrecognized, 1); assert.equal(s.lifetimeCents, null); assert.equal(s.churn30, null, 'too few members to state a rate');
+  assert.equal(s.mrrCents, Math.round((PLANS.starter.interval === 'week' ? 299 * 365.25 / 84 : PLANS.starter.cents) + 999 + 2099 + 1099)); assert.equal(s.members, 5); assert.equal(s.trialing, 1); assert.equal(s.problem, 1); assert.equal(s.unrecognized, 1); assert.equal(s.lifetimeCents, null); assert.equal(s.churn30, null, 'too few members to state a rate');
 });
 test('churn and lifetime value wait for enough members, then add up', () => {
   const many = [...Array(38).fill(0).map(() => sub('plus')), sub('plus', {status: 'canceled', ended_at: sec(10)}), sub('plus', {status: 'canceled', ended_at: sec(5)}), sub('plus', {status: 'canceled', ended_at: sec(50)})], s = C.subscriptionStats(many, NOW);

@@ -1,6 +1,7 @@
 'use strict';
 const functions=require('firebase-functions/v1');
 const logger=require('firebase-functions/logger');
+const {reviewTrials}=require('./consumer-trials.cjs');
 const {stripe,root,entitlement}=require('./consumer-live-workspace.cjs');
 const EVENTS=new Set(['checkout.session.completed','invoice.paid','invoice.payment_failed','customer.subscription.created','customer.subscription.updated','customer.subscription.deleted']);
 async function processEvent(event,s){
@@ -15,6 +16,8 @@ async function processEvent(event,s){
  if(profile?.customer!==customerId)return 'ignored';
  const eventRef=ref.collection('billingEvents').doc(event.id);
  if((await eventRef.get()).exists)return 'duplicate';
+ const trial=await reviewTrials(ref.firestore,s,{uid,customer:customerId,email:customer.email,product:'fynx_consumer_live'});
+ if(trial==='refused')await ref.set({trialRefused:true},{merge:true});
  const state=await entitlement(uid,s);
  // Commit the observation and event marker together. Concurrent deliveries can
  // both reach Stripe, but only one may write; recheck the customer binding too.
@@ -23,7 +26,7 @@ async function processEvent(event,s){
   if(current?.customer!==customerId)return 'ignored';
   if((await tx.get(eventRef)).exists)return 'duplicate';
   const now=Date.now();
-  tx.set(ref,{billingObservedAt:now,billingTier:state.tier,billingSubscription:state.subscription||null,billingIssue:state.billingIssue||null},{merge:true});
+  tx.set(ref,{billingObservedAt:now,billingTier:state.tier,billingSubscription:state.subscription||null,billingIssue:state.billingIssue||null,...(state.tier&&current.trialRefused?{trialRefused:null}:{})},{merge:true});
   tx.set(eventRef,{type:event.type,stripeCreated:event.created,processedAt:now});
   return 'processed';
  });

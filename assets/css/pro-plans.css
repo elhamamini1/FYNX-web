@@ -131,3 +131,15 @@ html body[data-web-catalog] .fxm-plan.pro .fxm-btn:enabled {background:var(--ter
 @media(max-width:640px){.fxm-compare :is(th):first-child{width:132px;min-width:132px}}
 html body .fxm-compare :is(table,.fxm-scroll){border:0;border-radius:0}
 html body .fxm-compare tbody tr:last-child :is(th,td){font-weight:400}
+/* Three plans with a monthly or yearly choice (content/plans-section.cjs). */
+.fxm-3 .fxm-plans{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fxm [hidden]{display:none!important}
+.fxm-period{display:inline-flex;margin:22px 0 0;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.fxm-period button{min-height:44px;padding:0 20px;border:0;border-radius:7px;background:none;color:var(--ink);font:700 14.5px Inter,Arial,sans-serif;cursor:pointer}
+.fxm-period button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.fxm-period button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.fxm-saving{margin:-4px 0 0;font-size:13.5px;font-weight:600;color:var(--ink)}
+.fxm-trial{max-width:68ch;margin:12px 0 0;font-size:15px}
+.fxm-pro-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px;margin:28px 0 0;padding:20px 0;border-block:1px solid var(--line)}
+.fxm-pro-line h3{margin:0 0 4px;font-size:19px;color:var(--ink)}.fxm-pro-line p{margin:0;max-width:68ch}
+@media (max-width:900px){.fxm-3 .fxm-plans{grid-template-columns:1fr}}

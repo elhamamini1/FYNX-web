@@ -1,13 +1,11 @@
 'use strict';
 // Invitations. An invitation counts once a new, confirmed account is still in use days later. No reward is given:
 // rewards with a money value need the owner's approval first (docs/growth/8-invites.md).
-const functions = require('firebase-functions/v1'), logger = require('firebase-functions/logger'), admin = require('firebase-admin'), {randomInt} = require('node:crypto');
+const functions = require('firebase-functions/v1'), logger = require('firebase-functions/logger'), admin = require('firebase-admin'), {randomInt} = require('node:crypto'), mailbox = require('./mailbox.cjs');
 const DAY = 86400000, NEW_ACCOUNT_DAYS = 7, CONFIRM_DAYS = 7, RETURN_DAYS = 3, EXPIRE_DAYS = 45, DAILY_LIMIT = 20, LETTERS = 'abcdefghjkmnpqrstuvwxyz23456789', CODE = /^[a-hjkmnp-z2-9]{10}$/;
 const fail = (code, message) => { throw new functions.https.HttpsError(code, message); };
 const db = () => admin.firestore(), people = () => db().collection('fynxInviters'), codes = () => db().collection('fynxInviteCodes'), invites = () => db().collection('fynxInvites'), totals = () => db().collection('fynxGrowthTotals').doc('invites');
 const newCode = () => Array.from({length: 10}, () => LETTERS[randomInt(LETTERS.length)]).join('');
-// One mailbox can have many spellings: capitals, +tags, and dots at Gmail.
-function mailbox(email) { let [name, host] = String(email || '').trim().toLowerCase().split('@'); if (!host) return ''; if (host === 'googlemail.com') host = 'gmail.com'; name = name.split('+')[0]; return (host === 'gmail.com' ? name.replace(/\./g, '') : name) + '@' + host; }
 async function account(context) {
   if (!context.auth) fail('unauthenticated', 'Sign in first.');
   const user = await admin.auth().getUser(context.auth.uid); if (user.disabled) fail('permission-denied', 'This account is disabled.');
