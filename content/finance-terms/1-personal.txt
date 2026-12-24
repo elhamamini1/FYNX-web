@@ -1,0 +1,468 @@
+# personal-finance | Personal Finance
+Personal finance is how a person or household manages money: earning it, spending it, saving it, borrowing it, protecting it and investing it.
+It starts with income and a budget. Money left over builds savings and pays down debt, insurance guards against large losses, and investing grows what you will need years from now. Each part affects the others, so a change in one, such as a new loan, shows up everywhere.
+Most big life choices are money choices too: where to live, when to have children, when to stop working. A plan turns them into numbers you can compare.
+Ana takes home $4,000 a month. She spends $3,200, puts $400 into an emergency fund, $250 into a retirement account and $150 toward a credit card. That one page is her personal finance plan.
+Rules on tax, pensions and insurance differ by country and change over time. Advice written for one country may not fit another.
+
+# income-and-budget | Income and Budget
+Income is the money coming in, and a budget is the plan for where it goes. Together they show whether a household is moving forward or falling behind.
+List every source of income after tax, then every regular cost, then the irregular ones such as car repairs and gifts. Income minus spending is the surplus or the gap. The plan is reviewed each month because real life rarely matches it exactly.
+You cannot save, invest or repay debt with money you have not located. The budget finds it.
+A couple earns $5,500 after tax and spends $5,300. The surplus is $200. Cutting two unused subscriptions and one weekly takeaway raises it to $380.
+People often budget with gross pay instead of take-home pay, and forget yearly bills. Divide annual costs by 12 and include them.
+
+# income | Income
+Income is money a person or business receives in a period, from work, business, property or investments.
+Earned income comes from a job or business. Passive or investment income comes from things you own, such as rent, interest and dividends. Gross income is the total before deductions; net income is what is left after tax and other deductions.
+Income sets the ceiling on what you can spend and save without borrowing. Lenders use it to decide how much you can repay.
+A nurse earns $5,000 a month gross. After tax and pension contributions, $3,900 reaches her account. A rented room adds $500, so her net income is about $4,400 before tax on the rent.
+A high income is not the same as wealth. Someone who earns $200,000 and spends $205,000 is getting poorer each year.
+
+# salary | Salary
+A salary is a fixed amount an employer pays for a job, usually quoted per year and paid monthly or every two weeks.
+The employer takes off tax and other required contributions before paying, so take-home pay is lower than the quoted figure. Unlike an hourly wage, a salary usually stays the same however many hours are worked in a given week.
+It is the main source of income for most households, and its predictability makes it easier to budget, rent a home or get a loan.
+A salary of $60,000 a year is $5,000 a month before deductions. If deductions take 25%, the worker receives $3,750.
+Compare whole offers, not just salaries. Health cover, pension contributions, bonuses and paid leave can be worth thousands a year.
+
+# business-income | Business Income | @income.business
+Business income is the money an owner earns from running a business, after the costs of running it are taken off.
+Sales come in, costs such as stock, rent and wages go out, and what remains is profit. A sole trader's profit is usually taxed as personal income. A company owner may take money as salary, as dividends, or both.
+It has no upper limit and can build something you can later sell. It also swings more than a salary, so owners need larger cash reserves.
+A baker sells $9,000 of cakes in a month and spends $5,500 on ingredients, rent and help. Her business income is $3,500 before tax.
+Sales are not income. Money in the business account may already be owed to suppliers or the tax office, so keep it separate from personal money.
+
+# rental-income | Rental Income | Rent
+Rental income is money received from letting someone else use a property you own, such as a house, a room or a shop.
+The owner collects rent and pays the running costs: repairs, insurance, property tax, management fees and often a mortgage. Net rental income is what is left. Dividing the yearly net amount by the property's value gives the net yield.
+It can provide regular income while you still own an asset that may rise in value, which is why property is a common retirement plan.
+A flat worth $200,000 rents for $1,200 a month, or $14,400 a year. Costs are $4,400. Net income is $10,000, a net yield of 5%.
+Empty months, unpaid rent and a new roof are normal parts of owning property. Leave room for them before you count the profit.
+
+# interest-income | Interest Income | @income.interest
+Interest income is money you earn for lending your money to someone else, usually a bank, a government or a company.
+A savings account, a fixed deposit and a bond all pay interest. The rate is a percentage of the amount lent. When interest is added to the balance and earns interest itself, it is called compound interest.
+It is one of the most predictable kinds of investment income, so people use it for short-term savings and for steady income in retirement.
+$10,000 in an account paying 4% a year earns $400 in the first year. Left in place, it earns 4% on $10,400 in the second year, or $416.
+Compare the rate with inflation. At 4% interest and 5% inflation, the balance grows but buys less.
+
+# dividends | Dividends
+A dividend is a payment a company makes to its shareholders, usually from its profits.
+The board decides whether to pay, how much and when. Cash dividends are paid per share, often every quarter or twice a year. To receive one, you must own the share before the ex-dividend date. Dividend yield is the yearly dividend divided by the share price.
+Dividends give shareholders income without selling shares, and reinvesting them can be a large part of long-term returns.
+You own 100 shares priced at $50. The company pays $0.50 a share each quarter, so you receive $200 a year, a yield of 4%.
+Dividends are not guaranteed. A very high yield often means the share price has fallen because investors expect a cut.
+
+# budgeting | Budgeting
+Budgeting is deciding in advance how you will use your income, then checking whether you did.
+Common methods include 50/30/20 (needs, wants, saving), zero-based budgeting (every dollar gets a job) and envelopes (a fixed amount for each category). They all compare a plan with actual spending and adjust.
+It shows problems while they are small and frees money for goals. It also reduces the stress of not knowing.
+On $3,000 of take-home pay, 50/30/20 gives $1,500 for needs, $900 for wants and $600 for saving and debt. If rent alone is $1,400, the split must change, and the budget shows it.
+A budget that is too strict usually fails in a month. Include some fun money and expect to correct the numbers.
+
+# spending-plan | Spending Plan
+A spending plan is a budget that starts from your priorities: you choose what matters, fund it first, and spend the rest freely.
+Fixed costs are listed first. Next come savings and debt payments, often moved automatically on payday. Whatever remains is safe to spend without tracking every coffee.
+Many people quit budgets because they feel like a list of restrictions. A spending plan asks the same questions in a way that is easier to keep up.
+Take-home pay is $3,600. Bills are $2,000, savings $500 and a loan payment $200. The remaining $900 is about $225 a week for everything else.
+It only works if the fixed costs are complete. A forgotten insurance bill can wipe out a month of free spending.
+
+# personal-cash-flow | Personal Cash Flow | @budgeting.cash-flow
+Personal cash flow is the movement of money into and out of your accounts over a period, usually a month.
+Add everything that came in, subtract everything that went out. A positive result means you can save or repay debt. A negative one means you are using savings or borrowing. Timing counts too: rent may be due before payday even when the month balances.
+It shows whether your way of living is sustainable, which a single account balance cannot.
+Sam receives $4,200 and spends $4,450. His cash flow is minus $250. His account still shows $1,000, but at this pace it will be empty in four months.
+Credit cards can hide negative cash flow, because spending feels free until the balance grows.
+
+# net-worth | Net Worth
+Net worth is everything you own minus everything you owe.
+Add up assets such as cash, investments, pensions and property at today's value. Subtract debts such as mortgages, loans and card balances. The result can be negative, which is common for recent graduates and new homeowners.
+It is the clearest single measure of financial progress, because it captures saving, debt repayment and investment growth together.
+A family owns a $300,000 home, $40,000 in retirement accounts and $10,000 in cash. They owe $220,000 on the mortgage and $15,000 on a car. Net worth is $115,000.
+Do not overvalue possessions. Cars and furniture lose value fast, and a home is only worth what a buyer will pay.
+
+# assets | Assets
+An asset is something you own that has value, or that can bring in money in the future.
+Liquid assets, such as cash, can be used at once. Others, such as property, take time to sell. Some assets tend to grow or pay income, such as shares and rental property. Others lose value with use, such as cars.
+Assets are what you live on when you are not working, and what lenders look at when you borrow.
+Lee owns $5,000 in cash, $20,000 in index funds, a $12,000 car and a $250,000 home. Total assets are $287,000, but only $25,000 could be turned into cash quickly.
+Owning an asset with a loan attached means you own only part of it. Look at its value minus the debt.
+
+# liabilities | Liabilities
+A liability is money you owe to someone else.
+Short-term liabilities are due within a year, such as card balances and utility bills. Long-term ones run for years, such as a mortgage or student loan. Each has a balance, an interest rate and a payment schedule.
+Liabilities reduce net worth and claim part of your future income, so they limit your choices until they are repaid.
+Mia owes $180,000 on a mortgage at 5%, $8,000 on a car at 7% and $3,000 on a card at 22%. The card is her smallest debt and by far her most expensive one per dollar.
+Watch for liabilities that do not look like debt: tax owed on side income, or a loan you guaranteed for a relative.
+
+# saving | Saving
+Saving is keeping part of your income for later instead of spending it now, usually somewhere safe and easy to reach.
+Savings normally sit in bank accounts or deposits, where the balance does not fall and earns interest. That is the difference from investing, where the value can go down in exchange for higher expected growth.
+Savings pay for surprises and near-term goals without borrowing. They also give you time to choose, for example to leave a bad job.
+Moving $75 a week on payday builds $3,900 in a year, before interest.
+Money needed within a few years usually belongs in savings. Money not needed for decades may lose buying power there, because prices tend to rise.
+
+# emergency-fund | Emergency Fund
+An emergency fund is money set aside only for unexpected costs, such as losing a job, a medical bill or a car repair.
+It is kept in an account you can reach within a day or two, separate from daily spending. A common target is three to six months of essential costs, and more if your income is irregular. Many people start with a first goal of $1,000 or one month of costs.
+Without it, a surprise often becomes expensive debt or forces you to sell investments at a bad moment.
+Essential costs are $2,500 a month. A three-month fund is $7,500. Saving $300 a month gets there in 25 months.
+Do not invest this money in shares to earn more. Emergencies often arrive in recessions, when share prices are down.
+
+# goal-saving | Goal-Based Saving | Goal saving
+Goal-based saving means giving each target its own amount, its own date and often its own account.
+Divide the amount still needed by the months left to get a monthly figure. The date decides where the money goes: deposits for goals that are close, and investments for goals many years away.
+A clear target makes saving easier to keep up and stops one goal from quietly using another goal's money.
+A $6,000 trip in 20 months needs $300 a month. A $30,000 home deposit in five years needs $500 a month before interest.
+Too many goals at once means slow progress on all of them. Rank them and fund the top two or three.
+
+# short-term-savings-goals | Short-Term Savings Goals | @goal-saving.short-term
+A short-term savings goal is something you plan to pay for within about three years, such as a holiday, a course or a car.
+Because the date is near, safety matters more than return. The usual homes are savings accounts, fixed deposits that mature in time, and money market funds.
+Paying from savings avoids loan interest, and the money is there on the day you need it.
+You want a $4,800 car in 24 months. That is $200 a month. A loan for the same car at 9% over two years would cost roughly $460 in interest.
+Avoid putting the money in shares. A 20% fall six months before the date would leave you no time to recover.
+
+# long-term-savings-goals | Long-Term Savings Goals | @goal-saving.long-term
+A long-term savings goal is one that is many years away, usually more than five to ten, such as retirement or a child's education.
+Time allows the money to be invested, because there are years to recover from falls. Compounding does much of the work: returns earn returns. As the date gets close, money is usually moved to safer places.
+Starting early matters more than saving a lot. Ten extra years can beat a much larger monthly amount.
+$200 a month for 30 years at an average 6% a year grows to about $200,000, of which $72,000 was paid in. For 15 years, the same plan reaches about $58,000.
+Average returns are not promised returns. Real years go up and down, and inflation reduces what the final amount buys.
+
+# bank-deposits | Bank Deposits | Bank deposits, deposits
+A bank deposit is money you place with a bank, which the bank owes back to you on demand or on an agreed date.
+Demand deposits, such as checking accounts, can be used at any time. Time deposits lock money for a set term in return for a higher rate. The bank lends much of the money out and pays you interest.
+Deposits are the usual place for money you cannot afford to lose. In many countries a deposit insurance scheme protects them up to a limit if the bank fails.
+A saver with $20,000 keeps $5,000 in a checking account for bills and $15,000 in a one-year deposit at 4%, which earns $600.
+Protection has a limit per person and per bank, and it differs by country. Check yours before keeping a large sum in one place.
+
+# savings-account | Savings Account | Savings account, Savings
+A savings account is a bank account for money you do not need today. It pays interest and lets you withdraw when you want.
+The bank pays a variable rate, which it can change at any time, on your balance. Some accounts limit withdrawals or ask for a minimum balance. Online banks often pay more than large branch networks.
+It is a natural home for an emergency fund and short-term goals, because the balance does not fall and the money stays within reach.
+$8,000 at 4% earns about $320 in a year. At 0.5%, it earns $40. Moving the money takes an hour and is worth $280.
+Opening rates often drop after a few months. Check yours once or twice a year.
+
+# fixed-deposit | Fixed Deposit (FD) | FD, Fixed (FD)
+A fixed deposit is a sum placed with a bank for a set time at a set interest rate. In the United States it is called a certificate of deposit, or CD.
+You choose the amount and the term, from a few weeks to several years. The rate is locked on day one. Interest is paid along the way or at the end, when the original amount is returned.
+It suits money with a known date. You know exactly what you will receive, even if market rates fall.
+$10,000 for two years at 5%, compounded yearly, returns $11,025.
+Taking the money out early usually costs part of the interest. If rates rise, you are stuck with the old one until the term ends.
+
+# recurring-deposit | Recurring Deposit (RD) | RD, Recurring (RD)
+A recurring deposit is an account where you pay in the same amount every month for a fixed term and earn a fixed interest rate.
+It works like a fixed deposit built from small steps. Each payment earns interest from the day it arrives, so early payments earn the most. The product is especially common in India; elsewhere banks sell similar regular savers.
+It turns saving into a habit and suits people who have a monthly surplus but no lump sum.
+$100 a month for 12 months at 6% a year pays in $1,200 and returns roughly $1,239.
+The interest looks smaller than the headline rate suggests, because most of the money is not there for the full year. Missed payments may bring a penalty.
+
+# borrowing | Borrowing
+Borrowing is using someone else's money now and paying it back later, usually with interest.
+The lender sets the amount, the rate, the term and the fees. The yearly percentage rate, often shown as APR, combines interest with many of the fees so loans can be compared. A longer term lowers each payment but raises the total interest.
+It lets people buy things they could not pay for at once, such as a home or a degree, and spread the cost over the years they use them.
+$10,000 at 8% costs about $313 a month over three years, $1,281 in total interest. Over five years it is about $203 a month and $2,166 in interest.
+Judge a loan by its total cost, not the monthly payment.
+
+# secured-loans | Secured Loans
+A secured loan is one backed by something you own, called collateral. If you stop paying, the lender can take it and sell it.
+Homes, cars, gold and savings are common collateral. Because the lender has something to fall back on, secured loans usually have lower rates, larger amounts and longer terms than unsecured ones.
+They make big purchases possible and can cost far less than card debt.
+A bank lends $20,000 against a $25,000 car at 7%. The same person might pay 14% without collateral. If payments stop, the bank can repossess the car.
+Never treat a lower rate as free money. Using a home to pay off cards turns a debt that could hurt your credit into one that could cost you the house.
+
+# mortgage | Mortgage (Home Loan) | Home, Mortgage
+A mortgage is a loan used to buy property, with the property itself as security.
+The buyer pays a deposit and borrows the rest over a long term, often 15 to 30 years. Each payment covers interest and part of the balance. Early payments are mostly interest. The rate may be fixed for the whole term, fixed for a few years, or variable.
+Few people can buy a home with cash. A mortgage spreads the cost over the years they live there.
+$240,000 over 30 years at 6% costs about $1,439 a month. Total interest is about $278,000, more than the loan itself.
+Budget for property tax, insurance, repairs and closing fees too. If the rate can change, test whether you could still pay at a rate 2 points higher.
+
+# auto-loan | Auto Loan | Auto
+An auto loan is money borrowed to buy a car, with the car as security, repaid in monthly installments.
+The rate depends on your credit, the deposit, the term and whether the car is new or used. Dealers, banks and credit unions all lend, and their offers can differ widely for the same buyer.
+It lets people get to work now and pay as they go, usually at a lower rate than an unsecured loan.
+$24,000 at 7% over four years is about $575 a month, with $3,586 in interest. Over six years it is $409 a month but $5,461 in interest.
+Cars lose value quickly. With a small deposit and a long term, you can owe more than the car is worth, which hurts if it is stolen or written off.
+
+# gold-loan | Gold Loan | @secured-loans.gold
+A gold loan is a short-term loan secured by gold jewelry, coins or bars that the lender keeps until you repay.
+The lender tests the gold's purity, values it and lends a percentage of that value. Repay the loan with interest and the gold comes back. It is widely used in India and other countries where households hold gold.
+It is quick, needs little paperwork and does not depend heavily on a credit score.
+Gold worth $4,000 supports a loan of $3,000 if the lender allows 75%. At 12% a year for six months, interest is $180.
+If gold prices fall, the lender may ask for more gold or part of the money back. If you cannot repay, the jewelry is sold.
+
+# loan-against-property | Loan Against Property | @secured-loans.property
+A loan against property lets an owner borrow using a home, office or land they already own, while continuing to use it.
+The lender values the property and lends part of that value, less any existing mortgage. The money can go toward a business, education or other needs. In the United States, home equity loans and lines of credit do a similar job.
+It gives access to large sums at lower rates than unsecured credit, without selling the property.
+A shop worth $300,000 with no debt could support a $150,000 loan at a 50% limit, paid over 15 years.
+The property is at risk for a purpose that may have nothing to do with it. A failed business plan could cost the family home.
+
+# unsecured-loans | Unsecured Loans
+An unsecured loan is given on your promise to repay, with no collateral behind it.
+The lender relies on your income, existing debts and credit history. Personal loans, credit cards and most student loans are unsecured. The lender's risk is higher, so rates are higher and amounts smaller.
+There is no asset to lose directly, and approval can be fast because nothing has to be valued.
+Two people ask for $5,000 over three years. One has strong credit and pays 9%, about $724 in interest. The other pays 24%, about $2,062.
+Not paying still has consequences: a damaged credit record, collection calls and, in many places, court action against your wages or savings.
+
+# personal-loan | Personal Loan | Personal
+A personal loan is a fixed sum borrowed for almost any purpose and repaid in equal monthly installments, usually without collateral.
+You receive the money at once. The rate and term, often two to seven years, are set at the start, so you know the final payment date. Some lenders take an origination fee out of the amount.
+People use it for repairs, medical costs or to combine several card debts into one cheaper payment.
+$8,000 of card debt at 23% costs about $1,840 a year in interest. A three-year personal loan at 11% costs about $1,429 in total.
+Combining debt only helps if the cards stay empty afterward. Many borrowers end up with both the loan and new balances.
+
+# credit-card | Credit Card
+A credit card lets you spend up to a limit now and pay later. If you clear the full balance by the due date, most purchases cost no interest.
+The issuer sends a statement each month with a minimum payment. Any amount you carry over is charged interest, often at one of the highest rates in consumer lending. Cash withdrawals usually cost interest from the first day.
+Cards are convenient, often protect purchases, and build a credit history when used well.
+A $3,000 balance at 22% with payments of $75 a month takes about six years to clear and costs roughly $2,500 in interest.
+The minimum payment is designed to keep you in debt for a long time. Paying a fixed, larger amount changes the result completely.
+
+# education-loan | Education Loan
+An education loan pays for study costs such as tuition, books and living expenses, and is repaid after the course.
+Governments and banks both lend. Repayment often starts some months after graduation. Some government plans set payments as a share of income, and some subsidize the interest while you study.
+It lets students invest in skills before they have earnings, when the course should raise their future income.
+$25,000 at 5.5% over ten years costs about $271 a month, or $7,558 in total interest.
+Compare the payment with a realistic starting salary for that field. Interest often builds while you study, so the balance on graduation can be higher than what you borrowed.
+
+# credit-score | Credit Score
+A credit score is a number that estimates how likely you are to repay borrowed money on time, based on your credit history.
+Credit bureaus collect records from lenders. Scoring models weigh things like payment history, how much of your limits you use, the age of your accounts and recent applications. Scales differ by country; common US scores run from 300 to 850.
+It affects whether you are approved and what rate you pay. Landlords and some insurers may look at it too.
+On a $250,000, 30-year mortgage, 6% costs about $1,499 a month and 7% about $1,663. A better score that earns the lower rate saves about $59,000 over the full term.
+Check your reports for errors. One wrongly recorded late payment can cost you for years.
+
+# debt-repayment | Debt Repayment
+Debt repayment is paying back what you owe, on schedule or faster, until the balance is zero.
+Pay every minimum first, then put any extra toward one debt. The avalanche method targets the highest interest rate and costs the least. The snowball method targets the smallest balance and gives quicker wins.
+Every dollar of expensive debt you clear earns you a certain saving equal to its interest rate, which is hard to match by investing.
+You have $200 extra a month, a $1,000 loan at 6% and a $4,000 card at 21%. Avalanche starts with the card. Snowball clears the loan in about five months, then attacks the card.
+Check for early repayment fees, and keep a small emergency fund so the next surprise does not go back on the card.
+
+# protection | Financial Protection | @personal-finance.protection
+Financial protection means arranging things so that one bad event does not undo years of work.
+It combines insurance for losses you could not cover, an emergency fund for those you could, and habits that keep accounts and identity safe. The usual rule is to insure what would be ruinous and pay small losses yourself.
+A long illness, a house fire or a stolen identity can cost more than a lifetime of careful saving.
+A parent earning the family's only income buys life and disability cover first, and skips the extended warranty on a phone.
+Review cover after big changes: marriage, a child, a new home. Old policies often protect a life you no longer have.
+
+# insurance | Insurance
+Insurance is a contract in which many people each pay a small, known amount, called a premium, so that the few who suffer a large loss are paid.
+The insurer estimates how often losses happen and sets premiums to cover claims, costs and profit. The policy says what is covered, what is excluded, the limit and the deductible, which is the part you pay yourself.
+It lets people and companies take on things they could not risk alone, such as owning a home, driving or shipping goods.
+If 1 in 1,000 homes has a $200,000 fire each year, the average loss is $200 a home. An insurer might charge $300 to cover claims and costs.
+The exclusions matter as much as the price. Read what the policy will not pay for before you need it.
+
+# life-insurance | Life Insurance | Life, Life policy
+Life insurance pays a sum of money to people you choose when you die, or in some policies when you reach a certain age.
+Term insurance covers a set number of years and pays only if you die in that time. Whole life and similar policies last for life and build a cash value, so they cost far more. Premiums depend on age, health and the amount.
+It replaces your income for people who rely on it, such as children, a partner or a business partner.
+A 35-year-old with two children buys a 20-year term policy for $500,000. If she dies in year eight, the family receives $500,000 to clear the mortgage and live on.
+If nobody depends on your income, you may not need it. Hiding a health condition on the form can lead to a refused claim.
+
+# health-insurance | Health Insurance | Health
+Health insurance pays some or all of the cost of medical care in return for a premium.
+Most plans share costs with you: a deductible you pay first, then a fixed fee or a percentage, up to a yearly maximum. Plans may limit which doctors and hospitals you can use. Some countries provide cover through the state, others mainly through employers or private plans.
+One hospital stay can cost more than a year's income where care is not publicly funded.
+A plan has a $1,500 deductible, 20% cost sharing and a $5,000 yearly maximum. For a $30,000 operation, the patient pays $5,000 and the plan pays $25,000.
+A low premium often means a high deductible. Compare the total you would pay in a bad year, not only the monthly price.
+
+# disability-insurance | Disability Insurance | Disability
+Disability insurance pays part of your income if illness or injury stops you from working.
+Policies usually replace a share of earnings, often around 60%, after a waiting period of weeks or months, for a set time or until retirement age. The definition matters: some pay if you cannot do your own job, others only if you cannot do any job.
+For most working people, future earnings are their largest asset, and a long illness is more likely than an early death.
+Someone earning $4,000 a month has a policy that pays 60% after 90 days. A back injury keeps her off work for a year, and she receives $2,400 a month for nine months.
+Cover through an employer often ends when you leave, and the benefit may be taxable depending on who paid the premium.
+
+# property-insurance | Property Insurance | @insurance.property
+Property insurance pays to repair or replace a building or its contents after damage such as fire, storm or theft.
+Homeowners cover both the structure and belongings. Renters cover only belongings. Policies pay either replacement cost, which buys a new item, or actual cash value, which takes off wear and age.
+A home is often the biggest thing a family owns, and lenders usually require cover for as long as there is a mortgage.
+A kitchen fire causes $40,000 of damage. With a $1,000 deductible, the insurer pays $39,000.
+Floods and earthquakes are often excluded and need separate cover. Insure the cost of rebuilding, not the market price, which includes the land.
+
+# motor-insurance | Motor Insurance | Motor
+Motor insurance covers losses linked to a vehicle: damage you cause to others, and often damage to or theft of your own car.
+Liability cover for injury and damage to others is required by law in most places. Collision and comprehensive cover protect your own vehicle. Price depends on the driver, the car, the area and past claims.
+One serious accident can lead to claims far larger than most people could ever pay.
+A driver causes a crash with $60,000 of injuries and $15,000 of damage. His liability limits are $50,000 and $25,000, so he personally owes $10,000.
+Legal minimum limits are often low. Raising them usually costs little compared with the risk.
+
+# liability-insurance | Liability Insurance | Liability
+Liability insurance pays when you are legally responsible for injury to other people or damage to their property.
+It covers legal defense and compensation up to a limit. Home and car policies include some. An umbrella policy adds a higher limit on top. Businesses buy forms such as public, product and professional liability.
+Lawsuits have no natural ceiling, so this cover protects savings and future income rather than an object.
+A visitor slips on icy steps and wins $120,000. The home policy covers liability up to $300,000, so it pays the claim and the lawyer.
+It does not cover deliberate harm, and business activity at home is often excluded from personal policies.
+
+# fraud-protection | Fraud Protection
+Fraud protection is the set of habits and tools that stop criminals from stealing your money or using your identity.
+Strong unique passwords, two-step login, account alerts and a credit freeze block most attacks. Banks add monitoring and, in many countries, limits on what you lose if you report card fraud quickly.
+Stolen money is often hard to get back, especially when you were tricked into sending it yourself.
+A caller says he is from your bank and asks you to move money to a safe account. You hang up and call the number on your card. The bank confirms it never called.
+Urgency, secrecy and payment by gift card, crypto or bank transfer are warning signs. No real bank asks for your password or code.
+
+# personal-investing | Personal Investing
+Personal investing is putting your own money into assets such as shares, bonds and property so that it can grow over many years.
+You choose how much risk you can accept, split money between asset types, buy suitable products and review them from time to time. Broad funds make it possible to own thousands of companies with a small amount.
+Inflation slowly reduces the value of cash. Investing gives long-term money a chance to grow faster than prices.
+$300 a month for 25 years at an average 6% a year grows to about $208,000, of which $90,000 was paid in.
+Values fall, sometimes by a third or more. Invest only money you can leave alone for years, and clear expensive debt first.
+
+# risk-profile | Risk Profile
+A risk profile describes how much investment risk suits a person, given how much loss they can afford and how much they can live with.
+Capacity is about facts: income, savings, time and dependents. Tolerance is about feelings: whether a 30% fall would make you sell. Advisers use questionnaires to estimate both, then match them to a mix of assets.
+A plan you abandon in a crash is worse than a calmer plan you keep.
+A 28-year-old saving for retirement has decades to recover and may hold mostly shares. A 63-year-old about to retire has less time, so the same mix could force her to sell at a loss.
+People overestimate their tolerance when markets are rising. Look at what you actually did in the last big fall.
+
+# asset-allocation | Asset Allocation
+Asset allocation is how a portfolio is divided between types of assets, mainly shares, bonds, property and cash.
+Shares have higher expected growth and bigger swings. Bonds and cash are steadier. The mix is chosen from the goal, the time available and the risk you can accept, and it usually becomes safer as the goal gets near.
+For a diversified investor, the mix explains most of how much the portfolio moves from year to year, more than which individual shares are picked.
+A portfolio of 60% shares and 40% bonds faces a year when shares fall 25% and bonds rise 3%. It loses 13.8%. An all-share portfolio loses 25%.
+Left alone, the mix drifts. After strong years for shares, a 60/40 portfolio can quietly become 75/25.
+
+# investment-products | Investment Products | @personal-investing.products
+Investment products are the packages people buy to invest, such as shares, bonds, funds, gold and property.
+Some are direct, like owning one company's shares. Others are pooled, like a fund that owns hundreds. They differ in risk, cost, tax treatment and how fast you can sell.
+Picking a product is the last step. The goal, the time and the asset mix come first and decide what the product needs to do.
+An investor who wants 70% shares and 30% bonds can buy two broad ETFs instead of choosing 40 separate securities.
+Ask three questions before buying: how does it make money, what does it cost each year, and how do I get out? If the answers are unclear, wait.
+
+# stocks | Stocks (Shares) | Stocks, Shares
+A stock, or share, is a small piece of ownership in a company.
+Shareholders can gain in two ways: the price rises, or the company pays dividends. Prices move with profits, interest rates and expectations. Listed shares trade on exchanges and can be sold within seconds on most days.
+Over long periods, broad share markets have grown faster than cash or bonds in many countries, which is why shares are used for long-term goals.
+You buy 10 shares at $80. A year later they trade at $92 and paid $2 each in dividends. Your gain is $140 on $800, or 17.5%.
+A single company can fall to zero. If it fails, lenders are paid before shareholders, who often receive nothing.
+
+# bonds | Bonds
+A bond is a loan you make to a government or company. It pays interest and returns the original amount on a set date.
+The face value is the amount repaid, the coupon is the interest, and the maturity is the end date. Bonds can be sold before then. When market interest rates rise, existing bonds with lower coupons fall in price, and the reverse.
+Issuers use bonds to raise large sums. Investors use them for income and to steady a portfolio of shares.
+A $1,000 bond pays 5%, or $50 a year. New bonds then pay 6%. Yours must sell for less than $1,000, so that a buyer earns about 6% too.
+The issuer may fail to pay, inflation can eat the fixed payments, and long bonds can fall sharply when rates rise.
+
+# mutual-funds | Mutual Funds | Mutual funds, Mutual, Mutual fund
+A mutual fund pools money from many investors and uses it to buy a portfolio of shares, bonds or other assets.
+You buy units from the fund company at the net asset value, which is worked out once a day. A manager picks the holdings, or the fund copies an index. Costs are taken from the fund each year as an expense ratio.
+Small investors get diversification and professional management that would be hard to build alone.
+You invest $1,000 when the value is $20 a unit and receive 50 units. If the holdings rise 10%, your units are worth $1,100, less costs.
+Fees compound against you. On $10,000 growing 6% for 30 years, a 1.5% fee instead of 0.2% leaves you with about $17,000 less.
+
+# etf | Exchange-Traded Fund (ETF) | ETF
+An ETF is a fund that holds many investments and trades on a stock exchange like a single share.
+Most ETFs follow an index, so costs are low. You can buy or sell at market prices all day. Specialist firms create and redeem large blocks of units, which normally keeps the ETF's price close to the value of what it holds.
+One purchase can give you a slice of hundreds or thousands of companies, bonds or commodities.
+An ETF tracking 500 companies costs $400 a unit and charges 0.03% a year. On a $4,000 holding, that is $1.20 a year.
+Not all ETFs are simple. Leveraged, inverse and single-theme ETFs can behave in surprising ways, and thinly traded ones cost more to buy and sell.
+
+# gold | Gold as an Investment | @products.gold
+Gold is a precious metal people hold as a store of value and as protection when they distrust currencies or markets.
+You can own bars and coins, gold ETFs, mining shares or futures. Gold pays no interest or dividend, so the only return is a change in price. That price often reacts to real interest rates, the dollar and fear.
+It has at times moved differently from shares, so some investors hold a small amount to spread risk.
+$5,000 in a gold ETF is about 5% of a $100,000 portfolio. If shares fall 20% and gold rises 10%, the gold offsets $500 of the loss.
+Gold can go nowhere for many years. Physical gold also has costs: dealer markups, storage and insurance.
+
+# real-estate | Real Estate
+Real estate is land and the buildings on it. As an investment, it can earn rent and may rise in value.
+Residential, office, retail and industrial property each follow their own cycle. Investors buy directly, often with a mortgage, or indirectly through REITs and funds. Location, interest rates and local supply drive prices.
+It combines income with a physical asset, and rents often rise over time along with prices in general.
+A buyer pays $250,000 with $50,000 down. The property rises 10% to $275,000. The gain of $25,000 is 50% of the deposit, before costs. A 10% fall would cost the same share.
+Direct property is slow and expensive to sell, and one building in one town is the opposite of diversification.
+
+# portfolio-review | Portfolio Review
+A portfolio review is a regular check that your investments still match your goals, your time frame and the risk you chose.
+Once or twice a year, compare the current mix with the target, look at costs and results against a fair benchmark, and note changes in your life. Then rebalance or simplify if needed.
+Portfolios drift, fees creep up and goals change. A review catches this before it becomes expensive.
+The target is 60% shares and 40% bonds. After a strong year it stands at 68/32. Selling 8% of shares and buying bonds restores it.
+Checking every day is not a review. Frequent looking tends to lead to frequent trading, which usually costs money.
+
+# long-term-planning | Long-Term Financial Planning | Long-term planning
+Long-term financial planning is preparing for events that are decades away or certain to come: retirement, tax over a lifetime, and what happens to your money when you die.
+You estimate what future needs will cost, allow for inflation, and work back to what must be saved and how it should be held. Wills and beneficiary forms decide who receives it.
+These are the largest sums most people will ever handle, and early decisions are far cheaper than late ones.
+Someone who needs $2,000 a month in today's money in 25 years will need about $4,200 a month if prices rise 3% a year.
+Plans rest on guesses about returns, health and lifespan. Update them every few years instead of trusting the first version.
+
+# retirement | Retirement Planning | Retirement
+Retirement planning is working out how you will pay for life after you stop working, and saving toward it.
+Income usually comes from several sources: a state pension, a workplace or private pension, and personal savings. You estimate yearly spending, subtract guaranteed income, and save enough to cover the gap for as long as you may live.
+Retirement can last 30 years. Starting in your twenties or thirties lets compounding do much of the work.
+Spending will be $36,000 a year and a state pension pays $16,000. The gap is $20,000. At a 4% yearly withdrawal, that needs about $500,000 in savings.
+The 4% figure is a rough rule from historical US data, not a guarantee. Living longer than planned is a real risk.
+
+# pension | Pension | @retirement.pension, @institutions.pension
+A pension is an arrangement that pays you an income in retirement, built up while you work.
+Defined benefit pensions promise an amount based on salary and years of service. Defined contribution pensions build a pot from payments by you and your employer, and the income depends on how it grows. Many countries also pay a basic state pension.
+It is often a household's largest asset besides a home, and employer contributions are part of your pay.
+A plan pays 1.5% of final salary for each year worked. After 30 years on a final salary of $50,000, the pension is $22,500 a year.
+Leaving early can reduce what you receive, and not joining a plan with employer matching means giving up money.
+
+# provident-fund | Provident Fund
+A provident fund is a retirement savings scheme, often required by law, where employee and employer both pay in every month.
+Contributions are a percentage of pay. The fund invests or credits interest, and the worker receives the balance at retirement, or earlier for approved reasons such as buying a home. India, Singapore and Malaysia run well-known schemes.
+It builds savings automatically for people who might otherwise reach retirement with nothing.
+A worker earns $1,000 a month. She pays 10% and her employer pays 10%, so $200 goes in each month, or $2,400 a year plus growth.
+Rates, tax treatment and withdrawal rules differ by country and change. Money taken out early for other uses is missing later, when it is hardest to replace.
+
+# annuity | Annuity
+An annuity is a contract, usually with an insurance company, that turns a sum of money into regular payments, often for life.
+An immediate annuity starts paying soon after you buy it. A deferred one starts later. Fixed annuities pay a set amount; variable ones depend on investments. Buyers who live long are supported by those who die earlier.
+It covers a risk that savings alone cannot: outliving your money.
+A 65-year-old pays $100,000 and receives $550 a month for life. After about 15 years she has been paid back what she put in, and payments continue.
+The decision is hard to reverse, and payments that do not rise lose value to inflation. Some types carry high fees that are difficult to spot.
+
+# tax-planning | Tax Planning
+Tax planning is arranging your finances within the law so you pay the tax you owe and no more.
+It uses allowances, deductions, credits, tax-favored accounts and timing. For example, contributing to a pension before year-end or holding an investment long enough to qualify for a lower rate.
+Tax is often one of a household's biggest costs, and unused allowances are usually lost for good.
+A worker who pays 24% on her top slice of income puts $5,000 into a deductible retirement account and lowers this year's tax by $1,200.
+Legal planning is different from evasion, which is hiding income. Do not make a poor investment just because it saves tax.
+
+# tax-deductions | Tax Deductions | Deductions
+A tax deduction is an expense or amount the law lets you subtract from your income before tax is calculated.
+Its value depends on your tax rate. A credit is stronger, because it comes off the tax bill itself. Many systems offer a standard amount or the option to list actual expenses, whichever is better.
+Deductions lower the bill and often reward things a government wants to encourage, such as retirement saving or giving to charity.
+A $2,000 deduction at a 22% rate saves $440. A $2,000 credit saves $2,000.
+Spending $1,000 to save $220 still costs you $780. Keep receipts, because a deduction you cannot prove can be refused.
+
+# capital-gains | Capital Gains
+A capital gain is the profit made when you sell an asset for more than you paid for it.
+The gain is the sale price minus the purchase price and allowable costs. It is unrealized while you still hold the asset and becomes realized when you sell, which is usually when tax applies. Many countries tax long-held gains at lower rates.
+It is the main source of return on growth assets, and timing a sale can change the tax due.
+You buy shares for $3,000 and sell for $5,000 with $20 in costs. The gain is $1,980. At a 15% rate, the tax is $297.
+Losses can often offset gains, but rules may block the loss if you buy the same thing back too soon.
+
+# estate-planning | Estate Planning | Estate planning, Estate
+Estate planning is deciding who will receive your money and property when you die, and who can act for you if you cannot.
+It usually includes a will, up-to-date beneficiaries on pensions and insurance, powers of attorney, and sometimes trusts. Guardians for young children are named in the will.
+Without a plan, the law decides who inherits, which may not match your wishes and can be slow and costly for the family.
+A father with two children from an earlier marriage writes a will that gives his house to his wife for life and then to the children. Without it, local law might divide it differently.
+Beneficiary forms often override a will. An old form naming a former partner can send money to the wrong person.
+
+# will | Will
+A will is a legal document that says who receives your property after you die and who carries out your instructions.
+It names an executor, lists gifts and beneficiaries, and can name guardians for children. It must meet local rules, such as being signed before witnesses, to be valid. Courts usually confirm it in a process called probate.
+Dying without one, called intestacy, leaves the decision to a legal formula that may leave out unmarried partners, stepchildren and friends.
+Rosa leaves $10,000 to a charity, her car to her nephew and the rest to her partner. Her sister is the executor.
+Update it after marriage, divorce, children or a move abroad. In some places marriage or divorce can cancel all or part of an earlier will.
+
+# trust | Trust
+A trust is a legal arrangement in which one person holds and manages property for the benefit of another.
+The settlor puts assets in, the trustee manages them under written rules, and the beneficiaries receive the income or capital. A revocable trust can be changed during life; an irrevocable one generally cannot.
+It can protect children until they are old enough, care for a disabled relative, or avoid delays after death.
+Grandparents place $80,000 in a trust that pays for a grandchild's studies and gives her what remains at 25.
+Trusts cost money to set up and run, and tax rules can be strict. For simple estates, a will may do the job.
+
+# nomination | Nomination
+A nomination is a form that names the person who should receive an account, policy or investment when the owner dies.
+The bank, insurer or fund pays or transfers the asset to the nominee after seeing proof of death. In some countries, including India, a nominee may only hold the money for the legal heirs instead of owning it. Elsewhere, a named beneficiary usually becomes the owner.
+It speeds up payment at a difficult time and can avoid a long legal process.
+A saver names her husband on a fixed deposit. After her death, the bank releases it to him within weeks.
+Check what a nomination means where you live, and make sure it agrees with your will. Review it after any family change.

@@ -74,7 +74,7 @@ function category(file) {
   if (file.startsWith('api/')) return 'api';
   if (file.startsWith('intelligence/')) return 'intelligence';
   if (file.startsWith('edge-radar/')) return 'edge';
-  if (/^(?:learn|trading-|risk-management)/.test(file)) return 'learn';
+  if (/^(?:learn|finance-map|trading-|risk-management)/.test(file)) return 'learn';
   if (/^(?:news|markets)/.test(file)) return file.startsWith('news') ? 'news' : 'markets';
   if (/^(?:privacy|terms|cookie-policy|risk-disclosure|affiliate-disclosure|data-sources|accessibility)/.test(file)) return 'legal';
   if (/journal/.test(file)) return 'journal';
@@ -95,7 +95,7 @@ function metadataFor(file, html) {
   // Keep an explicitly supplied article photo. Brand cards cover page hubs and
   // articles with no image; this does not modify publisher photos in page bodies.
   const articleImage = article && /^https:\/\//.test(old.meta['og:image'] || '') && !/\/assets\/social\//.test(old.meta['og:image']) ? old.meta['og:image'] : null;
-  return {file, name, title:product?.title || `${BRAND} | ${name}`, description, canonical, noindex,
+  return {file, name, title:product?.title || (file.startsWith('finance-map/') ? `${name} | ${SITE_NAME}` : `${BRAND} | ${name}`), description, canonical, noindex,
     robots:noindex ? (/\bnofollow\b/i.test(old.meta.robots || '') ? 'noindex,nofollow' : 'noindex,follow') : 'index,follow,max-image-preview:large',
     type:article ? 'article' : 'website', image:articleImage || image,
     imageAlt:articleImage ? (old.meta['og:image:alt'] || name) : `${BRAND} — ${name}`,

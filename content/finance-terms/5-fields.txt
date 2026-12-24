@@ -1,0 +1,405 @@
+# specialized-fields | Specialized Fields of Finance | Specialized fields
+Specialized fields are areas of finance with their own theories and tools: international, quantitative, behavioral, theoretical, digital and ethical finance.
+Each grew from a question the main branches could not fully answer, such as why investors panic, how to price an option, or how to invest within religious principles.
+They supply many of the ideas that later become normal practice in banks, funds and apps.
+A bank launching a payment app abroad may need all of them: exchange rates, fraud models, user psychology, digital payments and lending to poor customers.
+New fields attract hype. Judge each idea by its evidence and not by how modern it sounds.
+
+# international-finance | International Finance
+International finance studies money moving between countries: exchange rates, trade, investment and debt across borders.
+It explains why currencies rise and fall, how countries record their dealings with the world, and how companies handle foreign currencies and political risk.
+Few prices are purely local. A phone may be designed in one country, made in another and paid for in a third currency.
+A Japanese carmaker sells in the United States. When the yen falls 10% against the dollar, each dollar of sales becomes more yen.
+Rules, taxes and legal protection change at the border. A good investment at home can fail abroad for reasons unrelated to business.
+
+# exchange-rates | Exchange Rates
+An exchange rate is the price of one currency in terms of another.
+If one euro costs $1.10, a 100-euro item costs $110. Rates may move freely, be managed or be fixed by a central bank. They react to interest rates, inflation, trade and confidence.
+They affect the price of imports, holidays, foreign debt and the profit of companies that trade.
+The euro goes from $1.10 to $1.21. The dollar price of a 1,000-euro machine rises from $1,100 to $1,210, though nothing changed in Europe.
+The rate you see on the news is between banks. Shops and banks add a margin, so compare the amount you actually receive.
+
+# fixed-exchange-rate | Fixed Exchange Rate | @exchange-rates.fixed
+A fixed exchange rate is one a government or central bank holds at a set value against another currency or a basket.
+The central bank buys or sells its own currency, using foreign reserves, to keep the rate in place. Hong Kong and several Gulf states peg to the US dollar.
+It gives traders and investors certainty and can help keep inflation low.
+A currency is fixed at 4 per dollar. If people sell it, the central bank buys it with dollars. If its reserves run low, it must raise rates or give up the peg.
+A peg that no longer fits the economy can break suddenly, with large losses for anyone who relied on it.
+
+# floating-exchange-rate | Floating Exchange Rate | @exchange-rates.floating
+A floating exchange rate is set by supply and demand in the currency market, without an official target.
+The dollar, euro, yen and pound float. Central banks may still step in at times, which is called a managed float.
+It lets a country set its own interest rates, and the currency can absorb shocks by adjusting.
+A country's main export falls in price and its currency drops 15%. Its other goods become cheaper abroad, which softens the blow.
+Swings can be large and fast. Companies and travelers carry the uncertainty that a fixed rate would remove.
+
+# parity-theories | Parity Theories (PPP and Interest Rate Parity) | Parity theories
+Parity theories explain how exchange rates should relate to prices and interest rates in two countries.
+Purchasing power parity says the same goods should cost the same everywhere once converted. Interest rate parity says the difference in interest rates should match the gap between the spot and forward exchange rates.
+They give a baseline for judging whether a currency looks cheap, expensive or fairly priced.
+A burger costs $6 in the US and 4 pounds in the UK. Parity suggests $1.50 per pound. If the market rate is $1.30, the pound looks cheap by this measure.
+Purchasing power parity can fail for years, because rent, services and tariffs differ. Covered interest parity usually holds much more closely.
+
+# balance-of-payments | Balance of Payments | Payments balance
+The balance of payments is a record of all money transactions between one country and the rest of the world in a period.
+It has a current account for trade, income and transfers, and a capital and financial account for investment and loans. In principle the two sides offset each other.
+It shows how a country pays for what it buys abroad.
+A country imports $50 billion more than it exports. The gap is covered by foreigners buying $50 billion of its bonds, companies and property.
+A current account deficit is not automatically bad. It becomes a problem when it relies on short-term money that can leave quickly.
+
+# current-account-balance | Current Account (Balance of Payments) | @payments-balance.current-account
+The current account records a country's trade in goods and services, its income from abroad and transfers such as money sent home by workers.
+A surplus means the country earns more from the world than it spends. A deficit means the reverse, and it must borrow or sell assets to cover the gap.
+It shows whether a country is, on balance, lending to or borrowing from others.
+Exports are $200 billion and imports $230 billion. Net foreign income is $5 billion and transfers are $10 billion. The current account is minus $15 billion.
+This is different from a current account at a bank. A deficit can reflect strong investment, not only overspending.
+
+# capital-account | Capital Account
+The capital account records movements of ownership of assets between a country and the rest of the world.
+In everyday use it covers foreign investment in factories, shares, bonds and loans. Official statistics now call most of this the financial account and keep "capital account" for smaller items such as debt forgiveness.
+It shows how a country funds a trade gap or invests its surplus.
+Foreigners invest $40 billion in a country and its residents invest $25 billion abroad. The net inflow is $15 billion.
+Free movement of capital brings investment but also sudden exits. Some countries keep controls for that reason.
+
+# capital-flows | Capital Flows
+Capital flows are movements of money between countries for investment, trade or business.
+Foreign direct investment builds or buys companies and tends to stay. Portfolio flows into shares and bonds can reverse in days. Bank lending lies somewhere in between.
+They can pay for growth that local savings could not support.
+When US interest rates rise, some investors sell emerging market bonds and buy Treasuries. Those countries' currencies fall and their borrowing costs climb.
+A sudden stop, when money stops arriving all at once, has started many crises. The mix of flows matters more than the total.
+
+# trade-finance | Trade Finance
+Trade finance is the set of bank services that help importers and exporters pay and get paid safely.
+The seller worries about not being paid; the buyer worries about not receiving the goods. Banks step in with letters of credit, guarantees, collections and short-term loans, using shipping documents as proof.
+A large share of world trade relies on some form of trade credit, insurance or guarantee.
+A Kenyan importer buys $100,000 of machines. Its bank promises to pay the German seller when documents show they were shipped.
+Banks deal with documents, not goods. Forged papers and goods that do not match the description are real risks.
+
+# country-risk | Country Risk
+Country risk is the chance that events in a country will hurt an investment or loan, whatever the quality of the company.
+It includes political change, war, currency collapse, limits on taking money out, seizure of property and government default. Investors use ratings, research and higher required returns.
+A strong company in an unstable country can still be a bad investment.
+Two similar power projects offer 9% and 15%. The second is in a country that has frozen foreign transfers twice in ten years.
+Ratings often change after trouble starts. Political risk insurance can cover part of the danger.
+
+# quantitative-finance | Quantitative Finance
+Quantitative finance uses mathematics, statistics and programming to price assets, measure risk and find trading opportunities.
+Its tools include probability, stochastic calculus, optimization and machine learning. The people who do it are often called quants.
+Modern markets for options, mortgages and automated trading could not work without it.
+A bank uses a model to price a contract that pays if oil goes above $100 at any time this year, then works out how to hedge it each day.
+Elegant mathematics can rest on poor assumptions. Several famous losses came from models that ignored rare events.
+
+# pricing-models | Option Pricing Models | Pricing models
+An option pricing model calculates a fair value for an option from inputs such as the share price, strike, time, interest rate and volatility.
+Black-Scholes uses a formula, the binomial model uses a tree of possible prices, and Monte Carlo uses thousands of simulated paths. Each suits different contracts.
+They give traders a common language and show how a value changes when an input moves.
+All three models value a simple one-year option at close to $10. For an option that depends on an average price, only simulation or special methods are practical.
+Volatility is a guess, and it drives the answer. Market prices show that real traders adjust the models.
+
+# black-scholes | Black-Scholes Model | Black-Scholes
+The Black-Scholes model is a formula for the fair price of a European option, which can be exercised only at expiry.
+It uses five inputs: share price, strike price, time, risk-free rate and volatility. It assumes prices move smoothly, with constant volatility and no trading costs.
+Published in 1973, it helped options markets grow and led to a Nobel Memorial Prize for Scholes and Merton in 1997.
+A share at $100, a strike of $100, one year, a 5% rate and 20% volatility give a call price of about $10.45.
+Real prices jump, and volatility changes. Traders use the formula mostly to translate prices into implied volatility.
+
+# binomial-model | Binomial Option Pricing Model | Binomial
+The binomial model values an option by assuming that the price can only move up or down in each small step of time.
+It builds a tree of possible prices, works out the option's value at the end and steps backward to today. More steps give a more accurate answer.
+It handles American options, which can be exercised early, something the basic Black-Scholes formula cannot.
+A share at $100 may go to $110 or $90 with a zero interest rate. A call with a $100 strike pays $10 or nothing. The fair price is $5.
+Many steps take more computing, and results still depend on the volatility you choose.
+
+# monte-carlo-simulation | Monte Carlo Simulation | Monte Carlo
+Monte Carlo simulation estimates an outcome by running thousands of random trials and looking at the spread of results.
+Each trial draws random values for uncertain inputs, such as yearly returns, and calculates the result. The average gives a value; the spread shows the risk.
+It handles problems too complex for a formula, from exotic options to retirement plans.
+A retiree with $600,000 plans to spend $30,000 a year. In 10,000 simulated lives, the money lasts 30 years in 8,300 of them, an 83% success rate.
+Random numbers do not fix wrong assumptions. If average returns are set too high, every result is too hopeful.
+
+# stochastic-calculus | Stochastic Calculus
+Stochastic calculus is the branch of mathematics that deals with quantities that change randomly over time.
+Ordinary calculus describes smooth curves. Prices are jagged, so a different set of rules is needed, the best known being Ito's lemma. A common model treats price as a steady drift plus random shocks.
+It is the foundation of modern option pricing and interest rate models.
+In the standard model, a share with 8% drift and 20% volatility has a daily random move of about 1.26%, far larger than its daily drift of about 0.03%.
+The mathematics is exact but the model is not. Real markets have jumps and changing volatility.
+
+# time-series-analysis | Time Series Analysis | Time series
+Time series analysis studies data recorded in order over time, such as daily prices or monthly inflation, to understand patterns and make forecasts.
+It separates trend, seasonal effects and noise. Common models include ARIMA for levels and GARCH for changing volatility.
+Most financial data comes in this form, and the order of the observations matters.
+Ice cream sales rise every July. Removing the seasonal effect shows that the underlying trend is actually falling 2% a year.
+Two series that both rise over time can look related when they are not. Test changes, not just levels.
+
+# machine-learning-in-finance | Machine Learning in Finance | Machine learning
+Machine learning in finance uses programs that learn patterns from data for tasks such as spotting fraud, scoring loans and forecasting.
+A model is trained on past examples, tested on data it has not seen and updated as behavior changes. Methods range from simple decision trees to neural networks.
+It can find links in huge amounts of data that a person would never see.
+A card company's model checks 200 details of each payment in milliseconds and stops one that does not match your habits.
+Market data is noisy, so models easily learn noise. Loan models can repeat past discrimination and must be checked for it.
+
+# market-microstructure | Market Microstructure | Microstructure
+Market microstructure studies how trades actually happen: order books, spreads, speed and the behavior of buyers and sellers.
+It looks at how orders are matched, why the bid and ask differ, and how a large order moves the price.
+Small costs add up, and the design of a market affects how fair and stable it is.
+A share is quoted at $30.00 to $30.04. Buying 100 shares and selling at once costs $4. Buying 50,000 shares may push the price to $30.15.
+Rules differ between exchanges and change often. A strategy that works in one venue may fail in another.
+
+# behavioral-finance | Behavioral Finance
+Behavioral finance studies how psychology affects financial decisions and market prices.
+Traditional theory assumes people are rational. Behavioral research shows predictable mistakes: we fear losses more than we enjoy gains, follow crowds and trust our own judgment too much.
+Knowing the patterns helps you design habits that protect you from yourself.
+People asked to join a pension plan often put it off. When they are enrolled automatically and may opt out, participation jumps.
+Spotting a bias in others is easy. Simple rules decided in advance work better than promising to be rational.
+
+# behavioral-biases | Behavioral Biases in Investing | Biases
+A behavioral bias is a regular error in judgment that leads people to make poor money decisions.
+Common ones are loss aversion, overconfidence, herding, anchoring on a past price and giving too much weight to recent events. They come from mental shortcuts that work well in daily life but badly in markets.
+Biases cost money through late selling, excess trading and buying at the top.
+An investor refuses to sell at $30 a share bought at $50, waiting to get back to even. The company's future does not depend on what he paid.
+Checklists, automatic investing and a cooling-off day before big decisions reduce the damage.
+
+# loss-aversion | Loss Aversion
+Loss aversion is the tendency to feel a loss more strongly than a gain of the same size.
+Research by Daniel Kahneman and Amos Tversky suggested that losses weigh roughly twice as much. The exact figure varies with the situation.
+It leads people to hold losing investments, sell winners too soon or avoid sensible risks.
+Many people refuse a coin toss that pays $150 for heads and costs $100 for tails, though on average it earns $25 a toss.
+Checking a portfolio daily shows many small losses and makes this worse. Looking less often can lead to better decisions.
+
+# overconfidence-bias | Overconfidence Bias | Overconfidence
+Overconfidence is believing that your knowledge or skill is better than it really is.
+In investing it shows up as too much trading, too few holdings and forecasts that are too precise. A few early wins often feed it.
+Studies of brokerage accounts have found that people who trade most tend to earn less, mainly because of costs.
+A trader has eight winners in ten and doubles his size. The market had been rising for everyone. The next two losses erase all the gains.
+Keep a record of your predictions and how they turned out. It is the fastest cure.
+
+# herding | Herding
+Herding is copying what other people are doing instead of relying on your own analysis.
+It can come from fear of missing out, from trust in others' information, or from professionals who feel safer being wrong together. It pushes prices up in booms and down in panics.
+It helps explain why bubbles grow and why crashes are so fast.
+Friends talk about a coin that has tripled. You buy near the top without knowing what it does, and it falls 70% as the crowd leaves.
+A popular idea is not always wrong, but its price may already include all the good news.
+
+# market-anomalies | Market Anomalies
+A market anomaly is a pattern in returns that standard theory does not explain.
+Examples are momentum, the small-company effect, the value effect and the tendency of prices to keep drifting after earnings surprises. Explanations include hidden risk, behavior and chance.
+Anomalies challenge the idea that markets are fully efficient and are the source of many strategies.
+Shares with the best past-year returns have, on average, kept beating the worst for some months in many markets.
+Many anomalies shrink after they are published, once costs are counted, or when tested on new data.
+
+# financial-bubbles | Financial Bubbles | Bubbles
+A financial bubble is when an asset's price rises far above any reasonable value because people expect to sell it to someone else for more.
+It often starts with a real innovation, grows with easy credit and stories, and ends when buyers run out. Tulips in the 1630s, internet shares in 2000 and US housing before 2008 are well-known examples.
+Bubbles move money into poor investments and can damage the whole economy when they end.
+A company with no profit rises from $10 to $200 on excitement and falls to $5. It would need a gain of 3,900% to return to its peak.
+They are obvious only afterward. Betting against one too early can cost as much as joining it.
+
+# market-crashes | Market Crashes | crashes
+A market crash is a sudden, steep fall in prices across a market, often in a few days.
+Fear, forced selling by borrowers and disappearing buyers feed each other. Exchanges use circuit breakers to pause trading. On October 19, 1987, the Dow fell 22.6% in one day.
+A crash can spread to banks, jobs and pensions, although not every crash causes a recession.
+A portfolio of $100,000 falls 35% to $65,000. An investor who sells locks in the loss; one who has time may recover, though it can take years.
+Nobody can time them reliably. Money needed soon should not depend on the stock market.
+
+# finance-theory | Finance Theory
+Finance theory is the set of ideas that explain how money, risk and value should relate to each other.
+Its main pieces are the time value of money, the link between risk and return, portfolio theory, asset pricing models, market efficiency and agency theory.
+These ideas sit beneath practical tools such as loan tables, index funds and company valuations.
+The rule that money today is worth more than money later explains mortgage payments, bond prices and pension costs at the same time.
+Theories simplify. They are most useful when you know which assumption is likely to break.
+
+# time-value-of-money | Time Value of Money (TVM) | Time value (TVM)
+The time value of money is the idea that a sum today is worth more than the same sum in the future, because today's money can earn a return.
+Future value is present value times (1 + rate) to the power of the number of periods. Present value reverses the calculation, which is called discounting.
+It allows a fair comparison between amounts paid at different times.
+At 6%, $1,000 today becomes $1,338 in five years. A promise of $1,000 in five years is worth $747 today.
+The result depends on the rate you choose. A small difference in rate becomes huge over decades.
+
+# risk-and-return | Risk and Return
+Risk and return describes the trade-off in investing: higher expected returns usually come with a greater chance of loss.
+Investors want to be paid for uncertainty. That is why shares are expected to earn more than bonds, and bonds more than cash, over long periods.
+It is a quick test for any offer. High return with no risk usually means the risk is hidden.
+Cash pays 3%. A share fund is expected to average 7% but could lose 35% in a year. The extra 4 points are payment for that chance.
+Risk raises the expected return, not the guaranteed one. Some risks, such as betting on one company, are not rewarded at all.
+
+# modern-portfolio-theory | Modern Portfolio Theory | Portfolio theory
+Modern portfolio theory shows how to combine investments to get the highest expected return for a given level of risk.
+Introduced by Harry Markowitz in 1952, it says that what counts is how each holding affects the whole portfolio. The best combinations form a curve called the efficient frontier.
+It turned diversification from a saying into a calculation.
+Two funds each have 20% volatility and a correlation of zero. Held half and half, volatility drops to about 14% with the same expected return.
+It depends on estimates of return and correlation that change over time. Small errors can produce extreme portfolios.
+
+# capm | Capital Asset Pricing Model (CAPM) | CAPM
+CAPM is a formula for the return an investor should expect from an asset, given its market risk.
+Expected return equals the risk-free rate plus beta times the market's expected return above the risk-free rate. Only market risk is rewarded, because other risk can be diversified away.
+Companies use it to estimate the cost of equity, and investors use it to judge performance.
+The risk-free rate is 4%, the market is expected to return 9% and beta is 1.3. Expected return is 4% + 1.3 × 5% = 10.5%.
+Actual returns do not fit it very well, which is why models with more factors were developed.
+
+# arbitrage-pricing-theory | Arbitrage Pricing Theory (APT) | APT
+Arbitrage pricing theory says that an asset's expected return depends on its sensitivity to several economic factors, not only the market.
+Stephen Ross introduced it in 1976. Factors might be inflation, growth or interest rates. If prices drift from what the factors imply, traders should push them back.
+It is more flexible than CAPM and led to today's multi-factor models.
+A share has a sensitivity of 1.2 to growth, which pays 3%, and 0.5 to inflation, which pays 2%. With a 4% risk-free rate, expected return is 8.6%.
+The theory does not say which factors to use, so different analysts can reach different answers.
+
+# market-efficiency | Efficient Market Hypothesis (Market Efficiency) | Market efficiency
+Market efficiency is the idea that prices already reflect available information, so it is hard to beat the market consistently.
+The weak form covers past prices, the semi-strong form all public information, and the strong form private information too. Eugene Fama developed the framework.
+It is the main argument for low-cost index funds.
+A company announces record profit and the price jumps within seconds. By the time you read the news, the gain is gone.
+Efficient does not mean always right. Bubbles and anomalies suggest that markets are mostly, not perfectly, efficient.
+
+# agency-theory | Agency Theory
+Agency theory studies the conflicts that appear when one person, the agent, makes decisions for another, the principal.
+Managers act for shareholders, fund managers for savers, brokers for clients. The agent usually knows more and may have different goals. Contracts, monitoring and incentives try to line up their interests.
+It explains bonuses, boards, audits and many scandals.
+A manager paid on company size buys a rival at too high a price. Shareholders lose value while his pay rises.
+Incentives can backfire. Paying only for a rising share price can encourage short-term tricks.
+
+# fintech | Fintech (Financial Technology) | Fintech and digital, fintech
+Fintech is the use of technology to provide financial services in new ways.
+It covers payment apps, online lenders, robo-advisers, digital banks, blockchain and tools behind the scenes for insurers and regulators. Some firms compete with banks; many work with them.
+It can lower costs, save time and reach people whom banks have ignored.
+Sending $200 abroad through a bank might cost $25 and take three days. An app does it for $3 in an hour.
+A friendly app is not necessarily a bank. Check who holds your money and whether deposit protection applies.
+
+# digital-payments | Digital Payments
+A digital payment is a transfer of money made electronically, without cash or a paper check.
+It includes cards, phone wallets, instant bank transfers and QR codes. Behind one tap, several companies check the account, approve the payment and settle between banks.
+It is fast, leaves a record and lets people without a nearby bank branch take part in the economy.
+India's UPI and Brazil's Pix let people send money between banks in seconds with a phone, often free for individuals.
+Instant payments are hard to reverse. Check the name and be suspicious of anyone who rushes you.
+
+# digital-lending | Digital Lending
+Digital lending is offering loans through a website or app, with most steps from application to payment done automatically.
+Software checks identity, reads bank data and scores the borrower in minutes. Lenders may be banks, fintech companies or marketplaces that connect investors with borrowers.
+It speeds up small loans and can serve people with a short credit history.
+A shop owner applies at 9:00, links her bank account and receives $5,000 by noon.
+Easy credit can become a trap. Check the yearly rate, the fees and whether the lender is licensed, and beware of apps that ask for your contacts.
+
+# robo-advisor | Robo-Advisor | Robo-advisory, robo
+A robo-advisor is an online service that builds and manages an investment portfolio for you using software.
+You answer questions about goals, time and risk. It picks a mix of low-cost funds, invests your deposits and rebalances automatically.
+It brings basic portfolio management to people with small sums, at a lower fee than most human advisers.
+On $20,000, a 0.25% robo fee is $50 a year. A traditional adviser at 1% would charge $200. Fund costs come on top of both.
+It follows your answers, so poor answers give a poor plan. Complicated tax or family situations may need a person.
+
+# blockchain | Blockchain
+A blockchain is a shared digital record of transactions, kept by many computers, that is very hard to change afterward.
+Transactions are grouped into blocks. Each block contains a code linking it to the one before, so altering an old entry would break everything after it. The network agrees on new blocks by set rules.
+It allows people who do not trust each other to share one record without a central keeper.
+Ten banks record trades on one shared ledger instead of each keeping and comparing its own copy.
+It does not check whether the information entered is true. For many uses, an ordinary database is faster and cheaper.
+
+# defi | Decentralized Finance (DeFi) | DeFi
+Decentralized finance is a set of financial services, such as lending and trading, that run on blockchains through software instead of companies.
+Programs called smart contracts hold assets and apply the rules automatically. Users connect a digital wallet and keep control of their own keys.
+It is open at all hours to anyone with an internet connection, and its rules can be read by all.
+A user locks $1,500 of ether and borrows $1,000 in stablecoins. If the ether falls too far, the program sells it at once.
+Bugs and hacks have cost users billions of dollars. There is usually no support line, no deposit insurance and no way to reverse a mistake.
+
+# tokenization | Tokenization
+Tokenization is turning ownership of an asset into a digital token that can be held and transferred on a blockchain.
+The token may represent a share, a bond, a fund or part of a building. A legal structure must link the token to the real asset.
+It promises faster settlement, trading at any hour and smaller minimum amounts.
+A $10 million building is divided into 100,000 tokens of $100. Each holder receives a share of the rent.
+A token is only as good as the legal claim behind it. If the issuer fails, a court decides what you own, not the blockchain.
+
+# cbdc | Central Bank Digital Currency (CBDC) | CBDC
+A central bank digital currency is a digital form of a country's official money, issued directly by the central bank.
+Unlike a bank deposit, it is a claim on the central bank, as cash is. Retail versions are for the public; wholesale versions are for banks. The Bahamas and Nigeria have launched retail versions, and China has run large trials.
+Supporters expect cheaper payments, wider access and a public choice alongside private money.
+A government sends flood relief of $200 to every resident's digital wallet the same day, including people without a bank account.
+Concerns include privacy, state control and people moving deposits out of banks in a crisis. Several countries have paused or rejected plans.
+
+# insurtech | Insurtech
+Insurtech is the use of technology to improve how insurance is sold, priced and paid.
+Examples are apps that sell cover in minutes, car devices that price by driving, drones that inspect roofs and software that pays simple claims automatically.
+It can cut costs, reward careful behavior and offer cover for short periods or small amounts.
+A driver who covers 4,000 miles a year pays per mile and spends $480 instead of $900.
+Detailed tracking raises privacy questions. A quick purchase is no help if you never read what is excluded.
+
+# regtech | Regtech
+Regtech is technology that helps financial firms follow rules and helps regulators watch over them.
+It automates tasks such as checking customers' identity, screening payments for crime, filing reports and tracking changes in the law.
+Following rules is one of the largest costs in banking, and manual checks miss a lot.
+A bank reviews 10,000 payment alerts a month by hand, and 95% are false. New software cuts the number to 3,000 while finding more real cases.
+The firm remains responsible even if the software fails. Automated systems can also block innocent customers.
+
+# ethical-and-social-finance | Ethical and Social Finance | Ethical and social
+Ethical and social finance uses money in line with values or to achieve social good, as well as to earn a return.
+It includes Islamic finance, sustainable investing, microfinance, impact investing and development aid. Some branches exclude harmful activities; others aim for a measurable result.
+It lets people avoid profiting from what they object to and sends money to needs that markets neglect.
+A saver chooses a fund that avoids weapons and tobacco, and a bond that pays for clean water.
+Labels are not always reliable. Look for clear rules and reported results, because "ethical" means different things to different people.
+
+# islamic-finance | Islamic Finance
+Islamic finance is finance that follows Islamic law, which forbids charging interest and investing in activities such as alcohol and gambling.
+Returns come from trade, rent or shared profit instead of interest. Common contracts are murabaha (sale at a markup), ijara (lease) and mudaraba (profit sharing). Scholars review whether products comply.
+It serves Muslims who want finance consistent with their faith and is open to anyone.
+A bank buys a car for $20,000 and sells it to a customer for $23,000, paid over three years. The markup is agreed at the start and does not grow.
+Scholars and countries may disagree on what is allowed. The cost can be similar to a normal loan, so compare totals.
+
+# sukuk | Sukuk
+A sukuk is an Islamic investment certificate that gives holders a share in an asset and the income it produces, in place of interest.
+The issuer places an asset, such as a building, into a special vehicle. Investors buy certificates and receive rent or profit. At the end, the asset is bought back and investors get their money.
+Governments and companies use it to raise money from investors who avoid ordinary bonds.
+A $100 million sukuk is backed by an airport terminal. Holders receive 4% a year from the lease payments for five years.
+Many sukuk rely mainly on the issuer's promise to buy back the asset. In a default, holders may not be able to take the building.
+
+# takaful | Takaful
+Takaful is a form of insurance that follows Islamic principles, in which members pay into a shared pool and support each other when losses happen.
+Contributions are treated as donations to the pool. An operator manages it for a fee or a share of investment profit. A surplus may be returned to members, and investments avoid interest.
+It offers protection to people who see ordinary insurance as involving uncertainty or interest that their faith forbids.
+One thousand drivers pay $300 each. The pool of $300,000 pays claims of $220,000 and costs of $50,000, leaving a $30,000 surplus.
+Check what happens if claims exceed the pool. The operator usually lends money, which later contributions repay.
+
+# sustainable-finance | Sustainable Finance | Sustainable
+Sustainable finance takes environmental, social and governance matters into account when money is lent or invested.
+Tools include ESG funds, green bonds, loans whose rate depends on meeting targets, and carbon markets. Regulators in several regions set disclosure rules.
+Climate damage and social problems can become financial losses, and large sums are needed for cleaner energy.
+A company's loan costs 5%. If it cuts emissions 30% by a set date, the rate drops to 4.9%.
+Greenwashing is common: claims sound better than the facts. Check what the money pays for and who verifies it.
+
+# esg | ESG (Environmental, Social and Governance) | ESG
+ESG is a way of judging a company by how it handles environmental, social and governance matters alongside its finances.
+Environmental covers emissions and waste, social covers workers and communities, and governance covers boards and ethics. Rating firms give scores that funds use to choose companies.
+Supporters say it reveals risks that accounts miss. Others argue it mixes politics with investing.
+Two mining companies earn the same profit. One has had three dam failures. An ESG review would flag the risk before the next lawsuit.
+Rating firms often disagree about the same company. Research on whether ESG improves returns is mixed.
+
+# green-bonds | Green Bonds | Green bonds, Green
+A green bond is a bond whose money is set aside for projects with environmental benefits, such as wind farms or efficient buildings.
+It pays interest and is repaid like an ordinary bond, and the issuer's credit stands behind it. Issuers usually follow voluntary principles and report how the money was used.
+It connects investors who want climate-friendly holdings with projects that need funding.
+A city issues $200 million of green bonds to buy electric buses and reports each year how much fuel was saved.
+In most cases nothing forces repayment if the project disappoints. The bond is only as green as its reporting is honest.
+
+# carbon-finance | Carbon Finance | Carbon finance, Carbon
+Carbon finance puts a price on greenhouse gas emissions and trades permits or credits to reduce them.
+In a cap-and-trade system, the government limits total emissions and issues allowances that companies can buy and sell. Separately, voluntary credits come from projects such as forest protection.
+A price gives polluters a reason to cut where it is cheapest.
+A plant emits 100,000 tons and holds 80,000 allowances. At $70 a ton, buying the rest costs $1.4 million. Cutting 20,000 tons for $1 million is cheaper.
+Some voluntary credits have been shown to reduce far less than they claimed. Quality differs greatly.
+
+# microfinance | Microfinance
+Microfinance provides small loans, savings and insurance to people who are too poor or too remote for ordinary banks.
+Loans may be as small as $50. Many programs lend to groups whose members support each other. Muhammad Yunus and Grameen Bank won the 2006 Nobel Peace Prize for this work.
+It gives people an alternative to local moneylenders and helps small businesses begin.
+A woman borrows $150 for a sewing machine and repays $6 a week for 27 weeks, $162 in total.
+Interest rates can be high because small loans cost a lot to manage. Studies find modest benefits on average, and some borrowers end up in too much debt.
+
+# impact-investing | Impact Investing
+Impact investing puts money into companies or projects with the aim of measurable social or environmental good along with a financial return.
+Unlike simply avoiding harmful companies, it seeks a result, such as homes built or tons of carbon avoided, and tracks it. Returns may be at market level or deliberately lower.
+It can fund solutions that are too commercial for charity and too unusual for banks.
+A fund invests $2 million in a firm selling solar lamps to villages. It targets a 6% return and 100,000 homes with light.
+Impact is hard to measure. Ask what would have happened without the investment.
+
+# development-aid | Development Aid
+Development aid is money, goods or expertise that governments and organizations give to help poorer countries grow and reduce poverty.
+It may come from one country to another, through bodies such as the World Bank and UN agencies, or from charities. It can be a grant or a loan on easy terms.
+It pays for vaccines, schools and roads that a poor country could not afford alone.
+A donor gives $50 million to vaccinate 5 million children, or $10 a child.
+Aid can be wasted, tied to the donor's own companies or stop suddenly. Local control and honest evaluation make a difference.

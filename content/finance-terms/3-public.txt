@@ -1,0 +1,426 @@
+# public-finance | Public Finance
+Public finance is how governments raise money, spend it, borrow it and manage the effect on the economy.
+Money comes from taxes, fees and borrowing. It goes to services such as health, schools and defense, to benefits, and to interest on past debt. A budget brings both sides together each year.
+Its decisions touch everyone: what is taken from your pay, which roads are built, and how a country gets through a recession.
+A government collects $900 billion and spends $1 trillion. It borrows the $100 billion gap by selling bonds.
+Rules, shares and names differ widely between countries, so compare like with like. Figures are usually shown as a share of GDP for that reason.
+
+# government-revenue | Government Revenue
+Government revenue is all the money a government receives, mostly from taxes, plus fees, fines, dividends and asset sales.
+Direct taxes fall on income and profit, indirect taxes on spending. Revenue rises and falls with the economy, because people earn and buy more in good years.
+It sets how much can be spent without borrowing.
+A country takes in $400 billion in income tax, $250 billion in sales tax, $100 billion in company tax and $50 billion from other sources: $800 billion in total.
+Money from selling assets comes once. Using it to pay for yearly costs leaves a hole the next year.
+
+# direct-tax | Direct Tax
+A direct tax is paid straight to the government by the person or company it is charged on, usually based on income, profit or property.
+Income tax, corporate tax and property tax are the main examples. Many are progressive, meaning the rate rises with income.
+It can be adjusted to ability to pay, which is harder with taxes on shopping.
+Two workers earn $30,000 and $120,000. With 10% on the first $30,000 and 25% above it, they pay $3,000 and $25,500, or 10% and 21% of income.
+Who hands over the money and who really bears the cost can differ. Part of a company tax may end up in wages or prices.
+
+# income-tax | Income Tax
+Income tax is a tax on what people earn from work, business, savings and investments.
+Income minus allowances and deductions gives taxable income. Rates are usually applied in bands, so a higher rate applies only to the part above each threshold. Employers often withhold it from pay.
+It is a major source of revenue in many countries and the main tool for asking higher earners to pay a larger share.
+Taxable income is $50,000, with 10% on the first $20,000 and 20% on the rest. The tax is $2,000 plus $6,000, or $8,000. The average rate is 16%.
+Moving into a higher band does not raise tax on all your income. Rates and bands change, so check the current ones for your country.
+
+# corporate-tax | Corporate Tax
+Corporate tax is a tax on company profits.
+Taxable profit is revenue minus allowed costs, including interest and depreciation. Incentives can lower the bill, so the effective rate a company pays often differs from the official rate.
+It raises revenue and influences where companies invest and how they fund themselves.
+A company has $5 million in revenue and $4 million in allowed costs. At a 25% rate, it owes $250,000 on $1 million of profit.
+Profit in the accounts and profit for tax are calculated under different rules. Large groups also face rules on how profit is split between countries.
+
+# property-tax | Property Tax
+Property tax is a yearly tax on land and buildings, usually charged by local government.
+An assessor estimates the property's value, and a rate is applied. In some places only part of the value is taxed, or owners who live in the home get a reduction.
+It is a steady source of money for schools, police and local roads, because property cannot move away.
+A home is assessed at $300,000 and the rate is 1.2%. The yearly bill is $3,600, or $300 a month.
+The bill can rise with the assessment even if your income does not. Owners can often appeal a value that is too high.
+
+# indirect-tax | Indirect Tax
+An indirect tax is charged on goods and services. The seller collects it, but the customer usually pays it through a higher price.
+VAT or GST, sales tax, customs duty and excise are the main types. The shop or importer passes the money to the government.
+It is hard to avoid and brings in revenue even from people with no declared income.
+A $100 jacket with 15% tax costs $115. The shop sends $15 to the government.
+Lower-income households spend more of what they earn, so these taxes can weigh on them more. Many countries tax basic food lightly or not at all.
+
+# goods-and-services-tax | Goods and Services Tax (GST) | GST
+GST is a tax on most goods and services, collected in small steps at each stage from producer to shop.
+Each business charges GST on its sales and claims back the GST it paid on purchases, so only the value it adds is taxed. The final customer bears the full amount. India, Australia, Canada and Singapore use the name GST.
+It replaces taxes that pile up on each other and leaves a clear paper trail.
+A carpenter buys wood for $100 plus 10% GST and sells a table for $300 plus 10%. He collects $30, claims back $10 and sends $20 to the government.
+Some items are taxed at different rates or exempt. Rates and registration limits differ by country and change.
+
+# value-added-tax | Value-Added Tax (VAT) | VAT
+VAT is a tax on spending, collected at every stage of production on the value each business adds. It works in essentially the same way as GST.
+Businesses charge VAT on sales and deduct the VAT on their purchases. It is used across Europe and in more than 150 countries. The United States uses state and local sales taxes instead, charged once at the final sale.
+Because it is collected in stages, less is lost if one seller fails to pay.
+A price of 120 euros including 20% VAT contains 20 euros of tax, not 24. The price before tax is 100.
+Small businesses below a threshold may not have to register, but they also cannot claim back VAT on their costs.
+
+# customs-duty | Customs Duty (Tariff) | Customs
+A customs duty, or tariff, is a tax on goods when they cross a border, usually on imports.
+It may be a percentage of value, a fixed amount per unit, or both. The rate depends on the product's code and the country it comes from. Importers pay it to customs before the goods are released.
+Governments use it to raise money, protect local producers or put pressure on other countries.
+A $20,000 shipment of shoes faces a 10% duty. The importer pays $2,000 and may add it to the shop price.
+The importer pays the tariff, not the foreign government. Costs are often passed to customers, and other countries may respond with tariffs of their own.
+
+# excise-tax | Excise Tax | Excise
+An excise tax is a tax on specific products, such as fuel, alcohol, tobacco and sometimes sugary drinks.
+It is usually a fixed amount per unit, like cents per liter, charged to the producer or importer and built into the price. Sales tax or VAT may be added on top.
+It raises steady revenue and discourages things that cause harm or cost to others.
+Fuel carries an excise of $0.50 a liter. Filling a 50-liter tank includes $25 of excise.
+A fixed amount per unit loses value as prices rise unless it is updated. Very high rates can feed smuggling.
+
+# non-tax-revenue | Non-Tax Revenue | Non-tax
+Non-tax revenue is money a government receives from sources other than taxes.
+It includes fees, fines, dividends from state-owned companies, royalties from oil and minerals, interest and sales of assets.
+It can reduce the need for taxes, and in resource-rich countries it may pay for most of the budget.
+A government earns $10 billion in oil royalties, $4 billion from state companies and $1 billion in fees. That is $15 billion it does not need to raise in tax.
+Royalties swing with world prices. Budgets built on high oil prices often break when the price falls.
+
+# government-fees | Government Fees and Charges | Fees
+A government fee is a payment for a specific service, such as a passport, a license, a court filing or a road toll.
+Unlike a tax, it is tied to something you receive. Fees are often set to cover the cost of providing the service.
+The person who uses a service pays for it, instead of every taxpayer.
+A city issues 5,000 building permits at $200 each. The $1 million pays the inspectors.
+A fee set far above cost is a tax by another name. High fees can also keep poorer people away from basic services.
+
+# government-fines | Government Fines and Penalties | Fines
+A fine is money charged as a punishment for breaking a law or rule.
+Examples are speeding tickets, late tax penalties and large penalties on companies for pollution or misconduct. The amount may be fixed or linked to the harm or to the offender's income or sales.
+The purpose is to change behavior. Revenue is a side effect.
+A bank fails to report suspicious transfers and is fined $50 million, more than it earned from the accounts.
+If a fine is smaller than the profit from breaking the rule, it becomes a cost of doing business. Budgets that rely on fines create a bad incentive.
+
+# psu-dividends | PSU Dividends (State-Owned Company Dividends) | PSU dividends
+PSU dividends are the share of profit that public sector undertakings, which are companies owned mainly by the state, pay to the government. The term is used in India.
+The government is a shareholder and receives dividends like any other owner. Oil, power, banking and mining companies are common payers.
+They give the budget income without raising taxes.
+A state oil company earns $2 billion and pays out 40%. The government owns 60% of the shares and receives $480 million.
+Taking too much starves the company of money to invest. Demands for higher dividends often rise when the budget is short.
+
+# government-asset-sales | Government Asset Sales | Asset sales
+A government asset sale is when the state sells something it owns, such as land, buildings, licenses or shares in a company.
+Sales can be by auction, by stock market listing or directly to a buyer. In India, selling shares in state companies is called disinvestment.
+It raises money quickly and can move assets to owners who use them better.
+A government auctions mobile phone frequencies and raises $6 billion in one week.
+It can only be sold once. If the asset was earning $300 million a year, the state gives up that income forever.
+
+# government-spending | Government Spending
+Government spending is all the money a government uses on services, investment, benefits and interest.
+It is often split into revenue or current spending, which is used up within the year, and capital spending, which builds lasting assets. Transfers move money to people without buying anything in return.
+It provides things markets supply poorly, such as defense and basic research, and it can support jobs in a recession.
+A budget of $500 billion has $200 billion for benefits, $180 billion for salaries and services, $70 billion for projects and $50 billion for interest.
+Bigger spending is not automatically better service. Look at what was delivered, not only what was announced.
+
+# revenue-expenditure | Revenue Expenditure (Current Spending) | Revenue spending
+Revenue expenditure, or current spending, is government money used for day-to-day running costs that create no lasting asset.
+It includes salaries, pensions, interest on debt, subsidies and supplies. The need for it returns every year.
+It keeps schools, hospitals and courts open. Without it, new buildings would stand empty.
+A new hospital costs $100 million once. Its doctors, medicine and electricity cost $40 million every year after that.
+Borrowing to cover daily costs means future taxpayers pay for services used today.
+
+# public-sector-salaries | Public Sector Salaries | Salaries
+Public sector salaries are the wages governments pay to teachers, nurses, police, soldiers and other staff.
+Pay is usually set by grade and agreed yearly or through a pay commission. Pension promises often come on top.
+It is one of the largest items in most budgets, and the quality of public services depends on the people it attracts.
+A state employs 200,000 people at an average cost of $50,000, or $10 billion a year. A 3% raise adds $300 million, every year.
+The bill is easy to increase and hard to cut. Freezing pay for years can drive skilled staff away.
+
+# government-interest-payments | Government Interest Payments | @revenue-spending.interest
+Government interest payments are what a state pays each year to the people and institutions that lent it money.
+The cost depends on the size of the debt and the average rate. When old bonds mature, they are replaced at today's rates, so higher rates feed through slowly.
+Money spent on interest cannot be spent on services, and it must be paid before almost anything else.
+A country owes $1 trillion at an average 3% and pays $30 billion. If the average rate rises to 5%, the cost is $50 billion.
+Watch interest as a share of revenue. When it grows faster than income, debt can start to feed on itself.
+
+# subsidies | Subsidies
+A subsidy is money or a tax break from the government that makes something cheaper to buy or more profitable to produce.
+It can go to consumers, like cheaper cooking gas, or producers, like payments to farmers. Some are direct payments; others are hidden in low prices or cheap loans.
+Governments use it to protect poorer households, support an industry or encourage things like clean energy.
+Bread costs $1.20 to make and sells for $0.80. The government pays $0.40 a loaf. At 100 million loaves, the bill is $40 million.
+Subsidies are easy to start and hard to end. Untargeted ones often help richer people most, because they buy more.
+
+# capital-expenditure | Capital Expenditure by Government | Capital spending
+Government capital expenditure is money spent on assets that last for years, such as roads, schools, power lines and equipment.
+Projects are planned over several years and are often paid for by borrowing, since future users will benefit too.
+Good projects raise what an economy can produce long after the money is spent.
+A $2 billion rail line saves commuters and freight firms an estimated $150 million a year for 40 years.
+Large projects often run late and over budget. Maintenance must be funded too, or the new asset decays.
+
+# public-infrastructure | Public Infrastructure | @capital-spending.infrastructure
+Public infrastructure is the basic systems a society runs on: roads, railways, water, power, ports, and internet networks.
+Governments build it directly, pay contractors or share the work with private companies. Money comes from taxes, borrowing and user charges such as tolls.
+Businesses can only grow where goods, people, power and data can move.
+A bridge costs $80 million and cuts a truck route by one hour. With 1,000 trucks a day at $60 an hour, the saving is about $22 million a year.
+A project can be politically attractive and still have poor returns. Ask who will use it and who will maintain it.
+
+# defense-assets | Defense Assets
+Defense assets are the long-lasting equipment and facilities a government buys for national security, such as ships, aircraft, radar and bases.
+They are bought through multi-year contracts, often with few possible suppliers. The purchase price is only part of the cost; fuel, training and repairs follow for decades.
+Protecting a country is a service no private market can sell person by person, so the state pays.
+A ship costs $1 billion to buy and $50 million a year to run. Over 30 years, it costs $2.5 billion.
+Limited competition and secrecy make overspending harder to see. Budgets often show only the purchase, not the lifetime bill.
+
+# government-transfers | Government Transfers | Transfers
+A government transfer is a payment made to people, companies or other governments without receiving goods or services in return.
+Pensions, unemployment benefits, child payments and grants to local councils are examples. Some depend on income; others go to everyone who qualifies.
+Transfers reduce poverty and steady the economy, because people who lose income keep spending.
+In a recession 500,000 people lose jobs and receive $1,000 a month. That puts $500 million a month back into shops and rents.
+Rules that take away benefits quickly as earnings rise can leave people little better off for working more.
+
+# welfare | Welfare
+Welfare is government help for people who need support with income, food, housing or health.
+Programs may be means-tested, going only to those below an income limit, or universal. Help can be cash, vouchers or services.
+It protects people from poverty after bad luck, illness or job loss, and gives children a fairer start.
+A family of four earns $1,400 a month where the program tops income up to $2,000. It receives $600.
+Programs that are hard to apply for miss people who qualify. Design matters as much as the amount.
+
+# government-grants | Government Grants | Grants
+A government grant is money given for a specific purpose that does not have to be repaid if the conditions are met.
+Recipients include local governments, charities, researchers, students and businesses. They apply, are selected, and report how the money was used.
+It pays for useful things that would not make a profit, such as basic research or a rural bus.
+A university receives $500,000 over three years to study crop disease and must publish its results.
+Breaking the conditions can mean paying it back. Never pay someone who promises a guaranteed grant; that is a common scam.
+
+# government-budget | Government Budget | @public-finance.budget
+A government budget is the yearly plan of what the state expects to collect and spend.
+The government proposes it, the legislature debates and approves it, ministries spend it, and auditors check the result. If spending is higher than revenue, the plan shows how much will be borrowed.
+It turns political promises into numbers and shows what a government really treats as important.
+Revenue is planned at $300 billion and spending at $320 billion. The $20 billion deficit is 2% of a $1 trillion economy.
+Forecasts may be hopeful. Compare last year's plan with what actually happened before trusting this year's.
+
+# budget-balance | Budget Balance | @budget.balance
+The budget balance is government revenue minus government spending over a period, usually a year.
+A positive number is a surplus, a negative one a deficit, and zero is a balanced budget. The primary balance leaves out interest on debt, showing whether today's policies pay for themselves.
+It shows whether public debt is growing or shrinking.
+Revenue is $400 billion and spending $430 billion, including $40 billion of interest. The balance is minus $30 billion, but the primary balance is plus $10 billion.
+Recessions create deficits automatically, as tax falls and benefits rise. One bad year does not prove bad management.
+
+# budget-surplus | Budget Surplus | Surplus
+A budget surplus is when a government collects more than it spends in a year.
+The extra can repay debt, go into a reserve fund, pay for tax cuts or be spent later. Surpluses usually appear in strong economies or when natural resource income is high.
+It lowers debt and leaves room to act in the next crisis.
+A country collects $210 billion and spends $200 billion. It uses the $10 billion to retire bonds, saving about $400 million a year in interest at 4%.
+A surplus is not always good news. It can come from cutting repairs or investment that will cost more later.
+
+# balanced-budget | Balanced Budget | Balanced
+A balanced budget is one where government revenue equals government spending.
+Some states and countries require it by law, sometimes every year and sometimes over the economic cycle. A cyclical rule allows deficits in bad years if surpluses follow in good ones.
+It stops debt from growing and forces choices between priorities.
+Most US states have some form of balanced budget requirement. When sales tax falls short by $200 million, a state must cut spending, raise taxes or use its reserve.
+A strict yearly rule can deepen a recession, because it forces cuts just as people lose jobs.
+
+# budget-deficit | Budget Deficit | Deficit
+A budget deficit is the amount by which a government spends more than it collects in a year.
+It is covered by borrowing, mostly by selling bonds. Each year's deficit adds to the total public debt. It is usually measured as a percentage of GDP.
+Deficits can support an economy in a recession or pay for long-lived projects, but they must be financed.
+Spending is $550 billion and revenue $500 billion. The $50 billion deficit is 5% of a $1 trillion economy and raises debt by about that much.
+The deficit is a yearly flow; the debt is the total. A falling deficit still means rising debt.
+
+# budget-process | Budget Process | @budget.process
+The budget process is the yearly cycle a government follows to plan, approve, spend and check public money.
+Ministries submit requests, the finance ministry builds a proposal, lawmakers amend and vote, departments spend within limits, and auditors report afterward.
+Clear steps stop a few people from spending public money as they like.
+Requests arrive in September, the proposal is presented in February, lawmakers vote in March, and the new fiscal year starts in April. Dates vary by country.
+If lawmakers miss the deadline, some countries continue at last year's level. Others, such as the United States, can face a partial shutdown.
+
+# budget-planning | Budget Planning | @process.planning
+Budget planning is the stage where a government estimates its revenue and decides how to divide it.
+Economists forecast growth and tax. Ministries bid for money, usually starting from last year's figures. The finance ministry sets ceilings and settles arguments.
+Most of the real choices are made here, before the public sees a document.
+A forecast of 2% growth suggests $10 billion of extra tax. Health asks for $8 billion and education for $5 billion. Planners must find $3 billion or say no.
+Starting from last year's budget protects old programs that may no longer be useful.
+
+# budget-approval | Budget Approval | @process.approval
+Budget approval is when lawmakers debate, change and vote on the government's spending plan, giving legal permission to spend.
+Committees question ministers, amendments are proposed, and a final vote passes the law. In parliamentary systems, losing this vote can bring down a government.
+It is the point where elected representatives control public money.
+The government asks for $90 billion for transport. A committee moves $2 billion from roads to rail before the vote.
+Money hidden in off-budget funds or guarantees may escape this scrutiny.
+
+# budget-execution | Budget Execution | @process.execution
+Budget execution is the stage where ministries actually spend the approved money.
+Funds are released, contracts are signed, salaries are paid, and spending is tracked against limits. Changes above a certain size normally need new approval.
+A good plan is worth nothing if the money arrives late, is spent on something else or disappears.
+A ministry was given $100 million for clinics. By the ninth month it has spent $30 million, because permits are delayed.
+Rushed spending in the last weeks of the year is a classic sign of poor execution.
+
+# public-audit | Public Audit
+A public audit is an independent check of whether government money was spent legally, recorded correctly and used well.
+A national audit office examines accounts, tests payments and may study whether a program reached its goals. Reports go to lawmakers and usually to the public.
+It discourages fraud and shows voters what their taxes achieved.
+Auditors find that a $20 million school computer program delivered 8,000 of 20,000 machines. A committee calls the minister to explain.
+Auditors can only report. Without lawmakers, courts or the press acting on it, a finding changes nothing.
+
+# public-debt | Public Debt (Government Debt) | Public debt
+Public debt is the total a government owes to lenders at home and abroad, built up from past borrowing.
+Governments sell Treasury bills and bonds, and some borrow from institutions such as the IMF. Debt is usually compared with GDP, because a larger economy can support more.
+Borrowing spreads the cost of wars, crises and infrastructure over time. It also commits future taxes.
+A country with $600 billion of debt and a $1 trillion economy has a debt ratio of 60%. If the economy grows faster than the debt, the ratio falls.
+There is no single safe level. The currency, who holds the debt, when it matures and trust in the government all matter.
+
+# domestic-debt | Domestic Debt
+Domestic debt is money a government has borrowed from lenders inside its own country, usually in its own currency.
+Banks, pension funds, insurers and households buy the bonds and bills. Interest stays largely within the country.
+It avoids currency risk: the state can always obtain the money it needs in its own currency.
+A government owes $300 billion to local investors at 6%. The $18 billion of yearly interest goes to local banks, pension funds and savers.
+Heavy borrowing at home can leave less for companies. Creating money to pay it can cause inflation.
+
+# government-bonds | Government Bonds | @domestic-debt.bonds, @bonds.government, Sovereign
+A government bond is a loan to a national government that pays interest and returns the original amount at a set date.
+Terms run from about two to thirty years or more. Bonds are sold at auction and then traded. Yields move with expected inflation, interest rates and trust in the government.
+They fund public spending, and their yields are the base for mortgage, company and loan rates.
+You buy a ten-year bond for $10,000 at 4%. It pays $400 a year and returns $10,000 at the end.
+Safe from default does not mean safe from loss. If you sell after yields rise, you may get less than you paid, and inflation can shrink the payments.
+
+# treasury-bills | Treasury Bills (T-Bills) | Treasury bills, T-bills, @money-market.government
+A Treasury bill is a short-term government IOU, repaid within a year or less.
+It pays no regular interest. You buy it below face value and receive the full amount at maturity; the difference is your return. Terms such as 4, 13, 26 and 52 weeks are common.
+It is among the safest short-term investments, so banks, companies and funds use it to hold cash.
+You buy a 26-week bill with a $10,000 face value for $9,800. Six months later you receive $10,000, a gain of $200, or about 4.1% a year.
+When it matures, you may have to reinvest at a lower rate. Inflation can be higher than the yield.
+
+# external-debt | External Debt
+External debt is money a country owes to lenders in other countries, including governments, banks, investors and global institutions.
+It can be owed by the government or by companies, often in a foreign currency such as the US dollar. Repaying it requires foreign currency from exports, investment or reserves.
+It gives access to more money than local savers can provide.
+A country owes $50 billion in dollars. If its currency loses 20% against the dollar, the debt costs 25% more in local money, with nothing new borrowed.
+Many debt crises follow this path. Compare debt with exports and reserves as well as GDP.
+
+# multilateral-debt | Multilateral Debt | @external-debt.multilateral
+Multilateral debt is money a country owes to institutions owned by many governments, such as the World Bank, the IMF and regional development banks.
+Loans often have longer terms and lower rates than markets offer, and they come with conditions about how the money is used or how policy must change.
+It helps countries that private lenders avoid or charge heavily.
+A country borrows $500 million for water systems over 30 years at a low rate, with no repayment in the first five years.
+These lenders are normally repaid before others, so a missed payment is serious. Conditions such as spending cuts can be politically painful.
+
+# foreign-bonds | Foreign Bonds | Foreign bonds, @debt.foreign
+A foreign bond is a bond that an issuer from one country sells in another country's market, in that market's currency and under its rules.
+Nicknames are common: Yankee bonds in the United States, Samurai bonds in Japan, Bulldog bonds in the United Kingdom.
+It gives issuers access to a larger group of investors, and gives local investors foreign names without currency risk.
+A Brazilian company sells $500 million of bonds in New York, in dollars, registered under US rules.
+The issuer carries the currency risk if it earns in another currency. A foreign bond is different from a Eurobond, which is sold outside the home market of its currency.
+
+# debt-sustainability | Debt Sustainability
+Debt sustainability is whether a government can keep paying its debts without a crisis, extreme policy changes or a bailout.
+Analysts compare the interest rate on debt with economic growth, look at the primary balance and test bad scenarios. If growth is above the interest rate, debt can shrink as a share of GDP even with small deficits.
+Lenders who doubt it demand higher rates, which can bring about the very problem they fear.
+Debt is 100% of GDP, the average rate is 5% and nominal growth 3%. The country needs a primary surplus of about 2% of GDP just to keep the ratio steady.
+Judgments change fast. A country can look stable for years and lose the market's trust in weeks.
+
+# sovereign-default | Sovereign Default
+A sovereign default is when a national government fails to pay its debt as promised.
+It may miss a payment, or force lenders to accept less money or more time. There is no bankruptcy court for countries, so the government negotiates with its creditors, often with IMF support.
+It cuts a country off from borrowing, weakens the currency and can bring banks and living standards down with it.
+A government owes $40 billion and offers new bonds worth 60 cents per dollar. Holders lose 40% but receive something.
+Defaults are more common in foreign currency debt, but they happen in local currency too. High yields are often the market's early warning.
+
+# fiscal-policy | Fiscal Policy
+Fiscal policy is how a government uses taxes and spending to influence the economy.
+Spending more or taxing less adds demand; the reverse removes it. Some effects are automatic, others need new laws. It is run by governments, while monetary policy is run by central banks.
+It can protect jobs in a recession, cool an overheated economy and decide who gains and who pays.
+In a downturn a government sends households $20 billion. If they spend 70% of it, shops receive $14 billion, part of which is spent again.
+Timing is hard. Laws take months, and help often arrives when recovery has already started.
+
+# expansionary-fiscal-policy | Expansionary Fiscal Policy | Expansionary
+Expansionary fiscal policy is when a government spends more or taxes less to boost the economy.
+Extra income or public work raises demand, companies hire, and part of the new income is spent again. This is called the multiplier effect.
+It is mainly used in recessions, when people and companies are cutting back at the same time.
+A government spends $10 billion on repairs. With a multiplier of 1.3, total output rises by about $13 billion.
+When the economy is already at full speed, the same policy mostly raises prices. It also adds to debt.
+
+# contractionary-fiscal-policy | Contractionary Fiscal Policy | Contractionary
+Contractionary fiscal policy is when a government spends less or taxes more to slow demand or reduce its deficit.
+Less money flows to households and companies, so spending and price pressure ease. Large programs of cuts are often called austerity.
+It can help bring down inflation and restore trust in public finances.
+A government raises taxes by $5 billion and cuts spending by $5 billion. The deficit falls, though by less than $10 billion, because slower growth reduces tax income.
+Done in a weak economy, it can deepen a recession. Cuts often fall hardest on people with the least room to adjust.
+
+# automatic-stabilizers | Automatic Stabilizers
+Automatic stabilizers are parts of the tax and benefit system that support the economy without any new decision.
+When incomes fall, people pay less tax and more of them receive benefits. When incomes rise, the reverse happens. The budget balance moves by itself.
+They act at once, while new laws take months.
+A worker who loses a $4,000 monthly job stops paying $700 of tax and receives $1,500 in benefits. Her income drops, but far less than $4,000.
+Their strength depends on the system. Countries with small benefits and low taxes get less protection.
+
+# fiscal-rules | Fiscal Rules
+A fiscal rule is a lasting limit a government sets on its own budget, such as a cap on the deficit, debt or spending growth.
+Rules can be written in law, a constitution or a treaty. European Union rules, for example, use reference values of 3% of GDP for deficits and 60% for debt.
+Politicians gain from spending now and leaving the bill for later. A rule makes that harder.
+A rule limits spending growth to 3% a year. With $200 billion this year, next year's budget cannot exceed $206 billion.
+Too strict, and it blocks help in a crisis. Too loose, and it is ignored. Creative accounting is common in both cases.
+
+# levels-of-government-and-public-funds | Levels of Government and Public Funds | Levels and funds
+This branch covers who holds public money: central, state and local governments, and special funds such as sovereign wealth and social security.
+Each level has its own taxes, duties and debts, and higher levels often send money to lower ones. Special funds are kept apart for a long-term purpose.
+Knowing who is responsible explains why your road is broken while the country reports a surplus.
+A pothole is the city's job, a highway the state's, and the army the central government's. Each is paid from a different budget.
+Adding up only the central government's debt can hide large sums owed by states, cities and funds.
+
+# levels-of-government | Levels of Government in Public Finance | @levels-and-funds.levels
+Levels of government are the layers, usually central, state or regional, and local, that share the work of taxing and spending.
+Central governments tend to handle defense, pensions and the largest taxes. States and cities often run schools, police and local roads. Transfers fill gaps between what a level must do and what it can raise.
+Local decisions can fit local needs, while national funding evens out differences between rich and poor areas.
+A town raises $30 million and needs $50 million. The state sends $15 million and the central government $5 million.
+Orders without funding are a common complaint: a higher level sets a duty, and a lower one gets the bill.
+
+# central-government-finance | Central Government Finance | @levels.central
+Central government finance is the money of the national government: its taxes, spending and borrowing.
+It usually collects income tax, company tax and VAT or customs, and pays for defense, national benefits and interest. It can borrow more cheaply than states or cities.
+It is the only level able to respond to a national crisis at full scale.
+A central government collects 65% of all taxes but directly spends 50% of public money. The other 15% is sent to states and cities.
+Headline deficits may cover only this level. "General government" figures include all levels.
+
+# state-government-finance | State Government Finance | @levels.state
+State government finance is how states, provinces or regions raise and spend money.
+Sources include sales or income taxes, fees and transfers from the central government. Typical duties are schools, health services, police and highways.
+In federal countries such as the United States, India and Germany, states deliver many of the services people use every day.
+A state raises $40 billion itself, receives $20 billion from the center, and spends $25 billion of the total on education.
+States cannot create their own currency, and many must balance their budgets, so recessions hit their services quickly.
+
+# local-government-finance | Local Government Finance | @levels.local
+Local government finance is the money of cities, towns and counties.
+Property tax, fees, local sales tax and grants pay for schools, water, waste, parks and local police. Large projects are often funded with municipal bonds.
+It is the level closest to daily life, and the one where a few voters can make a difference.
+A city collects $80 million in property tax and $20 million in fees, receives $30 million in grants, and spends the $130 million on services.
+A single closed factory can cut a town's tax base sharply, while its pensions and pipes still need paying for.
+
+# government-public-funds | Public Funds (Government) | @levels-and-funds.public-funds
+Public funds are pools of government money set aside for a specific purpose, apart from the normal yearly budget.
+Examples are sovereign wealth funds, social security funds and reserves for emergencies. They have their own rules on what comes in, how it is invested and when it can be used.
+Keeping the money separate protects long-term promises from short-term politics.
+A country puts 10% of oil income into a stabilization fund. When prices crash, it draws $5 billion to keep schools running.
+Money that is out of sight can also be out of control. Look for published accounts and independent management.
+
+# sovereign-wealth-fund | Sovereign Wealth Fund | Sovereign wealth, Sovereign funds
+A sovereign wealth fund is an investment fund owned by a government.
+Money comes from oil and gas income, trade surpluses or budget surpluses. It is invested in shares, bonds, property and companies, often abroad. Norway, Singapore and several Gulf states run some of the largest.
+It turns a resource that will run out into savings that can last for generations.
+A fund with $500 billion that earns 5% and pays 3% to the budget provides $15 billion a year and still grows by $10 billion.
+Host countries sometimes worry about political influence. Clear rules and public reports help answer that.
+
+# social-security | Social Security
+Social security is a government system that pays people when they are old, disabled, widowed or out of work, funded mainly by contributions from wages.
+Many systems are pay-as-you-go: today's workers pay for today's retirees. Benefits usually depend on past earnings and years of contributions. In the United States, the name refers mainly to the federal retirement and disability program.
+It protects people from poverty in old age and pays for as long as they live.
+Four workers each paying $500 a month support one retiree on $2,000. If there are only two workers, each must pay $1,000 or the benefit must fall.
+Aging populations put these systems under strain. Expect rules on age and contributions to change over a career.
+
+# public-private-partnership | Public-Private Partnership (PPP) | Public-private (PPP)
+A public-private partnership is a long-term contract in which a private company builds or runs a public service or asset.
+The company often designs, funds, builds and operates it for 20 to 30 years. It is paid by user fees, such as tolls, or by the government. Ownership usually returns to the state at the end.
+It can bring in private skill and money and give a builder a reason to care about long-term quality.
+A company builds a $300 million toll road, keeps the tolls for 25 years and then hands the road over.
+It is not free money. Private borrowing costs more than government borrowing, and a weak contract can leave the public with the risk.
+
+# privatization | Privatization
+Privatization is moving a business or service from government ownership to private owners.
+It may be a stock market sale, a sale to one company, or giving a private firm the contract to run a service. Airlines, telecoms and power companies are common examples.
+Supporters expect better efficiency, investment and a one-time gain for the budget.
+A state sells 70% of its phone company for $7 billion and keeps 30%. It gives up most of the dividends but gains the cash.
+Selling a monopoly without a strong regulator just creates a private monopoly. Results depend on competition, price and oversight.

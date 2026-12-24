@@ -21,7 +21,7 @@
   }
   const above = a => { const out = []; for (let p = parent(a); p; p = parent(p)) out.unshift(p); return out; };
   const label = a => { const t = a.textContent.replace(/^\d+\. /, ''); return t[0].toUpperCase() + t.slice(1); };
-  const all = sheets.flatMap(s => [...s.querySelectorAll('.fm-n')].map(a => ({a, text: label(a), path: above(a).map(label)})));
+  const all = sheets.flatMap(s => [...s.querySelectorAll('.fm-n')].map(a => ({a, text: label(a), title: a.dataset.title || '', path: above(a).map(label)})));
 
   /* View */
   const size = () => ({w: sheet.offsetWidth, h: sheet.offsetHeight, vw: view.clientWidth, vh: view.clientHeight});
@@ -103,9 +103,10 @@
     const n = inside(a), notes = [];
     if (a.dataset.alias) notes.push(`Also called ${a.dataset.alias}.`);
     if (n) notes.push(n === 1 ? '1 name inside.' : `${n} names inside.`);
-    text.append(el('strong', '', label(a)));
+    text.append(el('strong', '', a.dataset.title || label(a)));
     if (notes.length) text.append(el('p', '', notes.join(' ')));
     info.replaceChildren(path, text);
+    const page = el('a', 'fm-open', 'Open page'); page.href = a.href; info.append(page);
     const deeper = a.dataset.deeper && (document.getElementById(a.dataset.deeper) || document.querySelector(`#map-${a.dataset.deeper} .fm-root .fm-n`));
     if (deeper) info.append(press('Go deeper', () => choose(deeper), 'fm-deeper'));
     const close = press('×', clear, 'fm-close'); close.setAttribute('aria-label', 'Clear the selected name');
@@ -142,9 +143,9 @@
     results.hidden = !q;
     if (!q) return;
     const rank = t => { const s = t.toLowerCase(); return s === q ? 0 : s.startsWith(q) ? 1 : s.split(/[\s(]/).some(w => w.startsWith(q)) ? 2 : s.includes(q) ? 3 : 9; };
-    const hits = all.map(x => ({...x, r: Math.min(rank(x.text), x.a.dataset.alias ? rank(x.a.dataset.alias.replace('the ', '')) : 9)})).filter(x => x.r < 9).sort((a, b) => a.r - b.r || a.path.length - b.path.length).slice(0, 12);
+    const hits = all.map(x => ({...x, r: Math.min(rank(x.text), x.title ? rank(x.title) : 9, x.a.dataset.alias ? rank(x.a.dataset.alias.replace('the ', '')) : 9)})).filter(x => x.r < 9).sort((a, b) => a.r - b.r || a.path.length - b.path.length).slice(0, 12);
     results.replaceChildren(...(hits.length ? hits.map(x => {
-      const b = press(x.text, () => { results.hidden = true; search.value = ''; search.blur(); choose(x.a); });
+      const b = press(x.title && rank(x.title) < rank(x.text) ? x.title : x.text, () => { results.hidden = true; search.value = ''; search.blur(); choose(x.a); });
       if (x.path.length) b.append(el('small', '', x.path.join(' › ')));
       return b;
     }) : [el('p', '', 'No match. Try a shorter word.')]));
@@ -189,8 +190,8 @@
     const dragged = !listed() && moved > 6 && e.detail > 0, a = e.target.closest('.fm-n');
     moved = 0;
     if (dragged) return e.preventDefault();
-    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
-    e.preventDefault(); choose(a);
+    // A name opens its own page. Remember the place, so Back returns to it on the map.
+    if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey) history.replaceState(history.state, '', '#' + a.id);
   });
   // The page keeps its normal scroll. A trackpad pinch, Ctrl + wheel, or the wheel in full screen zooms the map.
   view.addEventListener('wheel', e => {

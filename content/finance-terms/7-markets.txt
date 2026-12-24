@@ -1,0 +1,461 @@
+# interbank-market | Interbank Market | @money-market.interbank
+The interbank market is where banks lend to and borrow from each other, usually for very short periods.
+At the end of a day some banks have extra reserves and others are short. They trade at rates close to the central bank's target. Loans may be unsecured or backed by securities.
+It moves cash to where it is needed, so each bank can meet payments and rules.
+Bank A has $50 million spare. Bank B needs it until morning and pays 4%. The interest for one night is about $5,556.
+It depends on trust. In 2008, banks stopped lending to each other, and central banks took over their role.
+
+# overnight-lending | Overnight Lending and Overnight Rates | Overnight
+Overnight lending is borrowing that is repaid the next business day.
+Banks use it to balance their accounts. The rates are published as benchmarks, such as SOFR in dollars, SONIA in pounds and the euro short-term rate. Many loans and derivatives now refer to them.
+The overnight rate is the first link in the chain from a central bank's decision to your loan.
+A company's loan costs SOFR plus 2%. If SOFR averages 4.2%, it pays 6.2%.
+A quiet rate can spike at the end of a quarter or in a panic, when everyone wants cash on the same day.
+
+# term-money | Term Money (Term Interbank Lending) | @interbank.term
+Term money is a loan between banks or large institutions for longer than one night, such as one week, three months or a year.
+The lender gives up access for a fixed time and usually asks for more than the overnight rate. LIBOR, once the main benchmark for these loans, was retired after rigging scandals.
+It gives borrowers certainty beyond tomorrow.
+Overnight costs 4.0% and three-month money 4.3%. A bank pays the extra 0.3% so it does not have to renew every day.
+A widening gap between term and overnight rates is a classic sign that banks are worried about each other.
+
+# eurodollar | Eurodollar (Offshore Dollar Market) | Offshore (Eurodollar)
+A Eurodollar is a US dollar deposit held in a bank outside the United States. Despite the name, it has nothing to do with the euro.
+The market grew from the 1950s as dollars collected in London and other centers, beyond some US rules. The same idea exists for other currencies.
+It is a huge source of dollar funding for companies and banks around the world.
+A Korean exporter keeps $5 million in a London bank. The bank lends those dollars to a Turkish importer.
+Deposits offshore may not have US deposit insurance, and foreign banks cannot always borrow dollars from the Federal Reserve in a crisis.
+
+# bank-paper | Bank Paper | Bank paper
+Bank paper is a general name for short-term debt issued or guaranteed by banks, mainly certificates of deposit and bankers' acceptances.
+It can usually be sold before it matures. Buyers include companies, funds and other banks looking for a safe place for cash.
+It gives banks funding beyond ordinary deposits and gives investors a little more yield than Treasury bills.
+A fund holds $10 million in 90-day bank paper at 4.4% instead of bills at 4.1%, earning about $7,500 more.
+It rests on the bank's strength. Large holdings are usually far above deposit insurance limits.
+
+# certificate-of-deposit | Certificate of Deposit (CD) | Certificate of deposit, CD
+A certificate of deposit is a bank deposit for a fixed time at a set interest rate.
+Retail CDs are held until they mature. Large negotiable CDs, often $100,000 or more, can be sold to other investors in the money market.
+It pays more than most ordinary accounts in return for leaving the money alone.
+$5,000 in an 18-month CD at 4.5% a year grows to about $5,341.
+Taking money out early normally costs several months of interest. Some CDs renew automatically at a new rate, so note the end date.
+
+# bankers-acceptance | Bankers' Acceptance | Bankers' acceptance
+A bankers' acceptance is a promise of future payment by a company that a bank has guaranteed by accepting it.
+It is mostly used in trade. The seller can hold it until the due date or sell it at a discount for cash today. The buyer of the paper relies on the bank, not the importer.
+It lets companies that do not know each other do business.
+An importer owes $500,000 in 90 days. Its bank accepts the draft, and the exporter sells it at once for $494,000.
+It is less common than it once was. If both the importer and the bank fail, the holder may lose money.
+
+# secured-money-market-funding | Secured Money Market Funding | @money-market.secured
+Secured money market funding is short-term borrowing backed by collateral, usually government bonds.
+Repo is the main form. The lender holds securities worth slightly more than the loan, a margin known as a haircut, so it is protected if the borrower fails.
+It is safer than lending on trust alone and stays available when unsecured markets dry up.
+A dealer borrows $98 million overnight against $100 million of Treasury bonds. The 2% haircut protects the lender.
+Collateral can fall in value just when it is needed. Rising haircuts force borrowers to sell, which spreads stress.
+
+# repo | Repurchase Agreement (Repo) | Repo
+A repo is a short-term loan in which one side sells securities and agrees to buy them back later at a slightly higher price.
+The difference is the interest. Most repos last one night and use government bonds as collateral. Dealers, money market funds and central banks are the main users.
+It keeps bond markets supplied with cash and is one of the largest short-term funding markets.
+A dealer sells bonds for $10,000,000 and buys them back the next day for $10,001,111. That is a rate of 4%.
+Funding that must be renewed every day can vanish overnight, as Lehman Brothers found in 2008.
+
+# reverse-repo | Reverse Repo | reverse repo
+A reverse repo is the same deal as a repo seen from the lender's side: you buy securities and agree to sell them back later at a higher price.
+The buyer is lending cash and holding collateral. Central banks also use reverse repos to take money out of the system and to put a floor under short-term rates.
+It is a safe way to earn interest on cash for a night.
+A money market fund places $200 million with the central bank at 4% overnight and earns about $22,222.
+Names are confusing: each deal is a repo for one side and a reverse repo for the other. Some central banks use the words the opposite way.
+
+# primary-market | Primary Market | Primary
+The primary market is where new securities are created and sold for the first time, with the money going to the issuer.
+Initial offerings, follow-on share sales, rights issues, private placements and new bonds all take place here. Investment banks usually set the price and find buyers.
+It is the part of the market that actually puts new money into companies and governments.
+A government sells $10 billion of new ten-year bonds at auction. The next day, investors trade them in the secondary market.
+Buyers have little trading history to judge by. Read the prospectus, especially what the money will be used for.
+
+# follow-on-offering | Follow-On Offering | follow-on
+A follow-on offering is a sale of shares by a company that is already listed.
+In a dilutive offering, the company issues new shares and receives the money. In a non-dilutive one, existing holders sell theirs. New shares are usually priced a little below the market.
+It raises money for growth, debt repayment or a purchase without a full IPO.
+A company with 100 million shares sells 10 million new ones at $19 and raises $190 million. A holder who had 1% now has about 0.91%.
+The price often falls on the news. A company that keeps selling shares may have trouble paying its way.
+
+# private-placement | Private Placement
+A private placement is a sale of shares or bonds directly to a small group of chosen investors instead of the public.
+Buyers are usually institutions or wealthy individuals. Fewer disclosures are required, so it is quicker and cheaper than a public offering.
+It suits companies that need money soon or do not want to publish their plans.
+A biotech firm sells $30 million of shares to four funds in three weeks at 8% below the market price.
+Buyers may not be able to resell for months. Fraudsters like to use the term, so check the sellers carefully.
+
+# secondary-market | Secondary Market | Secondary
+The secondary market is where investors buy and sell securities that already exist.
+Stock exchanges, trading platforms and dealer networks belong here. The original issuer receives no money from these trades.
+Investors are more willing to buy a new issue if they know they can sell it later.
+You sell 20 shares of a carmaker to a stranger for $900. The carmaker gets nothing, but the price tells it how the market sees it.
+Not every security has an active secondary market. For some bonds and funds, finding a buyer is slow and expensive.
+
+# stock-exchange | Stock Exchange | Exchange, Exchanges
+A stock exchange is a regulated marketplace where buyers and sellers trade shares and other securities.
+Computers match orders by price and then by time. Companies must meet listing rules and publish regular reports. The New York Stock Exchange, Nasdaq, London and Tokyo are among the best known.
+It gives a public price, fair rules and a quick way to trade.
+You offer $25.10 for 100 shares, and the lowest seller asks $25.10. The exchange matches you in milliseconds.
+A listing is not a seal of quality. Listed companies fail too.
+
+# over-the-counter | Over-the-Counter (OTC) Market | OTC
+Over-the-counter trading takes place directly between two parties, usually through dealers, instead of on an exchange.
+Most bonds, currencies and swaps trade this way, along with shares of small unlisted companies. Terms can be adjusted to each customer.
+It suits products that are too varied or too large for a standard order book.
+A fund calls three dealers for a price on $5 million of a rare bond. They quote 97.2, 97.4 and 97.1, and it sells to the highest.
+Prices are less visible, and you depend on the other side. Small OTC shares are a favorite of scams.
+
+# dark-pools | Dark Pools
+A dark pool is a private trading venue where orders are not shown to the public before they are carried out.
+Large investors use them to trade big blocks without alerting others. Trades are reported afterward. Many match at the midpoint between the public bid and ask.
+Showing a huge order can move the price against you before you finish.
+A pension fund needs to sell 2 million shares. In a dark pool it finds a buyer for 800,000 at the midpoint, without the market noticing.
+If too much trading moves out of sight, public prices become less reliable. Some operators have been fined for misleading clients.
+
+# agency-bonds | Agency Bonds | Agency
+An agency bond is debt issued by a government agency or a government-sponsored company, not directly by the national treasury.
+In the United States, issuers include the Federal Home Loan Banks, Fannie Mae and Freddie Mac. Some have an explicit government guarantee; many do not.
+They support areas such as housing and farming and usually pay a bit more than Treasury bonds.
+A ten-year Treasury yields 4.0% and an agency bond 4.2%. On $100,000, that is $200 more a year.
+Implied support is not a legal promise. Many can also be repaid early by the issuer.
+
+# municipal-bonds | Municipal Bonds | municipal
+A municipal bond is a loan to a state, city or other local authority, used to pay for things like schools, roads and water.
+General obligation bonds are backed by taxing power. Revenue bonds are repaid from one source, such as tolls. In the United States, interest is often free from federal income tax.
+They let towns build now and spread the cost over the people who will use the project.
+A tax-free bond pays 3%. For someone in a 32% bracket, that equals a taxable yield of about 4.41%.
+Defaults are rare but do happen, as in Detroit in 2013. Some small issues are hard to sell.
+
+# corporate-bonds | Corporate Bonds | @debt.corporate, @bonds.corporate
+A corporate bond is a loan investors make to a company in return for interest and repayment on a set date.
+Investment-grade bonds come from stronger companies. High-yield, or junk, bonds pay more because default is more likely. The extra yield over government bonds is called the credit spread.
+Companies can borrow large sums for long periods without giving up ownership.
+A government bond yields 4% and a company's bond of the same length 5.5%. The spread of 1.5 points pays investors for the added risk.
+Spreads jump in recessions, so prices fall just when the economy is weakest.
+
+# eurobond | Eurobond
+A Eurobond is an international bond issued in a currency different from that of the country where it is sold.
+A dollar bond sold in London to investors from many countries is one example. The name does not mean it is in euros. It is usually sold through a group of banks.
+Issuers reach investors worldwide with fewer local requirements.
+A Mexican company sells $750 million of dollar bonds to buyers in Europe and Asia, listed in Luxembourg.
+Currency risk falls on whichever side has income in another currency. The word is also used for a proposed joint euro area debt, which is something else.
+
+# syndicated-loans | Syndicated Loans | Syndicated loans, Syndicated
+A syndicated loan is one large loan provided by a group of lenders under a single agreement.
+A lead bank arranges the terms and invites others to take part. An agent handles payments. Parts of the loan can be traded later.
+It allows a borrower to raise more than one bank would risk alone.
+A telecom company borrows $2 billion from 15 banks. The lead bank takes $300 million and earns an arrangement fee.
+Changing the terms requires agreement from many lenders, which is slow when the borrower is in trouble.
+
+# forex-market-segments | Forex Market Segments | @forex-market.segment
+Forex market segments are the different ways to trade currencies: spot, forwards, FX swaps, currency swaps, options and NDFs.
+They differ mainly in when the money is exchanged and whether it must be. FX swaps are the largest by daily turnover, ahead of spot.
+Each fits a need: pay today, fix a future rate, borrow a currency briefly or insure against a bad move.
+An importer buys euros in the spot market for this week's bill, uses a forward for March and buys an option for an order that is not yet certain.
+Retail platforms often look like spot trading but are really leveraged contracts with the broker.
+
+# spot-market | Spot Market (Spot Forex) | Spot
+The spot market is where an asset is bought or sold for immediate delivery at today's price.
+In currencies, spot trades normally settle in two business days, or one for some pairs such as US dollar and Canadian dollar. The spot price is the base for forwards and futures.
+It is the price people mean when they ask what something costs now.
+A traveler's bank buys 100,000 euros at a spot rate of 1.1000 and pays $110,000.
+The quoted spot rate is for large professional deals. Your bank or card will add a margin.
+
+# fx-forward | FX Forward (Outright Forward) | Outright forward, @forwards.fx
+An FX forward is an agreement to exchange two currencies on a future date at a rate fixed today.
+The forward rate is not a forecast. It is the spot rate adjusted for the difference between the two countries' interest rates.
+Companies use it to know exactly what a future payment will cost.
+Spot is $1.1000 per euro. US rates are 5% and euro rates 3%. The one-year forward is about $1.1214.
+You are locked in. If the deal behind the payment is canceled, you still have to complete or close the forward.
+
+# fx-swap | FX Swap
+An FX swap exchanges two currencies now and reverses the exchange later at a rate agreed at the start.
+It joins a spot deal with a forward in the opposite direction. In effect, each side borrows one currency and lends the other.
+Banks and companies use it to get a currency for a short time without taking exchange rate risk.
+A Swiss bank has francs and needs dollars for a month. It swaps francs for $100 million and swaps back in 30 days at a set rate.
+Many institutions depend on renewing these deals. When dollars are scarce, the cost can jump sharply.
+
+# currency-swap | Currency Swap (Cross-Currency Swap) | Currency swap, @swaps.currency
+A currency swap is an agreement to exchange both the amounts and the interest payments of two loans in different currencies, usually for several years.
+The parties swap principal at the start, pay each other interest along the way, and return the principal at the end at the original rate.
+A company can borrow where it is best known and end up with the currency it needs.
+A US firm borrows $110 million and swaps it for 100 million euros for its German plant. It pays euro interest and receives dollar interest for five years.
+It is different from a short FX swap, which has no interest payments in between. The other side may fail during a long contract.
+
+# fx-options | FX Options (Currency Options)
+An FX option gives the right, but not the obligation, to exchange currencies at a set rate on or before a certain date.
+The buyer pays a premium. It works like insurance: a bad move is limited, while a good move can still be enjoyed.
+It suits payments that may or may not happen, such as a contract bid.
+A US firm bidding for a job in euros buys the right to sell 1 million euros at $1.10 for $15,000. If it loses the bid, the most it loses is the premium.
+Premiums rise with volatility and time. Complicated zero-cost versions can hide large obligations.
+
+# non-deliverable-forward | Non-Deliverable Forward (NDF) | NDF
+A non-deliverable forward is a currency contract settled in cash, usually US dollars, without exchanging the currency itself.
+It is used for currencies that are hard to trade abroad because of controls, such as the Indian rupee or Taiwan dollar. At the end, only the difference between the agreed rate and an official fixing is paid.
+It lets foreign companies and investors protect themselves against currencies they cannot freely hold.
+A firm agrees to 83 rupees per dollar on $1 million. The fixing is 85, so the difference is worth about $23,529, paid in dollars.
+The offshore rate can move away from the local one, leaving the hedge imperfect.
+
+# currency-pairs | Currency Pairs | Pairs
+A currency pair shows the price of one currency in terms of another, such as EUR/USD.
+The first is the base currency, the second the quote currency. EUR/USD at 1.10 means one euro costs 1.10 dollars. Pairs are grouped as majors, crosses and exotics.
+Every currency trade is two bets at once: you buy one and sell the other.
+You buy 10,000 EUR/USD at 1.1000 and sell at 1.1050. The gain is 50 pips, or $50.
+Watch the order of the pair. Confusing the base with the quote reverses the trade.
+
+# major-currency-pairs | Major Currency Pairs | Major
+Major currency pairs are the most traded pairs, and all of them include the US dollar.
+They are usually listed as EUR/USD, USD/JPY, GBP/USD, USD/CHF, AUD/USD, USD/CAD and NZD/USD. Heavy trading keeps the spread between buying and selling narrow.
+They are the cheapest to trade and the best covered by news and analysis.
+EUR/USD may have a spread of 1 pip. On 100,000 units, that costs $10 a trade.
+Easy to trade does not mean easy to predict. The world's largest banks compete here.
+
+# cross-currency-pairs | Cross Currency Pairs | cross
+A cross currency pair is one that does not include the US dollar, such as EUR/GBP or EUR/JPY.
+The rate can be worked out from two dollar pairs. If EUR/USD is 1.10 and GBP/USD is 1.25, EUR/GBP is 0.88.
+It allows a direct view on two economies without the dollar in the way.
+A trader thinks Britain will grow faster than the euro area and sells EUR/GBP instead of making two dollar trades.
+Spreads are often wider than for majors. Some crosses, such as those with the yen, can move violently in a panic.
+
+# exotic-currency-pairs | Exotic Currency Pairs | @pairs.exotic
+An exotic currency pair combines a major currency with that of a smaller or developing economy, such as USD/TRY or USD/ZAR.
+Trading is thinner, spreads are wider and interest rate differences can be large. Local politics and central bank action have a strong effect.
+Companies with business there need them, and some investors are drawn by high interest rates.
+A pair has a spread of 50 pips where a major has 1. The trade starts far behind before anything moves.
+Sudden falls of 10% or more happen. High interest is often payment for exactly that risk.
+
+# forex-market-participants | Forex Market Levels and Participants | @forex-market.level
+The forex market has levels: large banks at the center, institutions around them and retail customers at the edge.
+Banks trade with each other at the finest prices. Funds and companies trade through banks and platforms. Individuals trade through brokers, who add a margin.
+Your level decides the price you see and the speed at which you are served.
+The interbank spread on EUR/USD is 0.2 pips, a mid-sized company pays 2, and a tourist at an airport desk may pay 800.
+There is no single official price. Compare several sources before a large exchange.
+
+# interbank-forex-market | Interbank Forex Market | @level.interbank
+The interbank forex market is the top level of currency trading, where large banks deal with each other.
+Trades run through electronic platforms or directly, in amounts of millions. Credit lines between banks decide who can trade with whom.
+Prices here are the base for almost every other exchange rate in the world.
+A bank sells 50 million euros to another at 1.10012. It then quotes its customers rates a little worse than that.
+Ordinary traders cannot reach it directly, whatever an advertisement says. Brokers offer prices based on it.
+
+# institutional-forex | Institutional Forex Trading | Institutional
+Institutional forex trading is currency trading by organizations such as asset managers, hedge funds, companies and central banks.
+They trade to pay for foreign assets, protect income or make a profit, usually through several banks at once to get the best price.
+Their size means that their needs can move the market, especially at month-end.
+A fund buys $200 million of Japanese shares and asks five banks for a yen price at the same time.
+A large order leaks information. Institutions split trades or use algorithms to hide their intentions.
+
+# retail-forex | Retail Forex Trading | @level.retail
+Retail forex trading is currency trading by individuals through online brokers, usually with borrowed money.
+The trader puts up a small deposit, called margin, and controls a much larger position. Many brokers take the other side of the trade themselves. Leverage limits apply in many countries.
+It is open day and night on weekdays, and accounts can start small.
+With $1,000 and 30:1 leverage, you control $30,000. A 1% move against you loses $300, almost a third of the account.
+Most retail accounts lose money, according to figures brokers have to publish in Europe. Beware of paid signals and guaranteed profits.
+
+# exchange-traded-derivatives | Exchange-Traded Derivatives | Exchange-traded
+Exchange-traded derivatives are standard futures and options bought and sold on a regulated exchange.
+The exchange fixes the size, dates and rules. A clearing house guarantees both sides and collects margin every day.
+Prices are public, and you can leave a position without asking the original counterparty.
+An investor sells index futures on Monday and buys them back on Wednesday from someone else. The clearing house nets the two.
+Standard sizes may not fit your exact need, and daily margin calls demand cash at short notice.
+
+# exotic-options | Exotic Options | Exotic options, @options.exotic
+An exotic option has terms that go beyond a simple call or put, such as a barrier, an average price or several underlying assets.
+A barrier option starts or ends when a price is reached. An Asian option pays on the average price. A digital option pays a fixed sum or nothing.
+They can match a need more exactly or cost less than a plain option.
+An airline buys an option on the average fuel price over a month, because it buys fuel every day.
+They are hard to value and hard to sell. Around a barrier, a tiny price move can decide everything.
+
+# underlying-asset | Underlying Asset | Underlying
+An underlying asset is the thing a derivative's value is based on, such as a share, index, currency, interest rate or commodity.
+When the underlying moves, the derivative moves too, though not always by the same amount. It may be delivered at the end or only used to calculate a payment.
+You cannot judge a derivative without understanding what lies beneath it.
+A call option on a share at $100 has the share as its underlying. If the share rises $1, the option might rise $0.50.
+Some underlyings, such as weather or volatility, cannot be bought at all. That makes the contract harder to price.
+
+# equity-derivatives | Equity Derivatives | @underlying.equity
+Equity derivatives are contracts based on shares or share indexes, such as stock options, index futures and equity swaps.
+They let investors gain, reduce or reshape exposure to the stock market without trading the shares themselves.
+A manager can protect a whole portfolio in one trade in place of hundreds.
+A fund with $50 million in shares fears a fall. It sells index futures worth $25 million and cuts its market exposure in half.
+The hedge follows the index, not your exact shares, so gaps remain. Options lose value every day that nothing happens.
+
+# interest-rate-derivatives | Interest Rate Derivatives | @underlying.rates
+Interest rate derivatives are contracts whose value depends on interest rates, such as swaps, futures, caps and forward rate agreements.
+They form the largest group of over-the-counter derivatives. Banks, companies, insurers and governments use them to change or protect the rate they pay or receive.
+A small change in rates means millions on large loans and pensions.
+A builder with a floating loan of $20 million buys a cap at 6%. If rates reach 8%, the cap pays $400,000 a year.
+Positions can lose heavily when rates move fast, as many institutions learned in 2022.
+
+# currency-derivatives | Currency Derivatives | @underlying.currency
+Currency derivatives are contracts based on exchange rates, including forwards, futures, options and swaps.
+Exchange-traded versions have standard sizes; the rest are arranged with banks. They fix, limit or create exposure to a currency.
+They protect companies, investors and borrowers whose income and costs are in different currencies.
+An Indian software firm will receive $2 million in three months. It sells dollar futures so that a stronger rupee does not cut its income.
+Hedging more than you will actually receive turns protection into a bet.
+
+# credit-derivatives | Credit Derivatives | @underlying.credit
+A credit derivative is a contract that moves the risk of a borrower not paying from one party to another.
+The credit default swap is the main type. Others are total return swaps and credit-linked notes. The loan or bond itself can stay where it is.
+A bank can lower its exposure to one customer without selling the loan or damaging the relationship.
+A bank has lent $100 million to an airline and buys protection on $40 million for 1.5% a year, which costs $600,000.
+The seller of protection may fail as well. AIG needed a government rescue in 2008 largely because of such contracts.
+
+# commodity-derivatives | Commodity Derivatives | @underlying.commodity
+Commodity derivatives are futures, options and swaps based on goods such as oil, gas, metals and crops.
+Producers use them to fix selling prices, users to fix costs, and investors to gain exposure without storing anything.
+They make income predictable in businesses where the main price is outside anyone's control.
+A gold miner sells 10,000 ounces forward at $2,000. If gold drops to $1,800, it is $2 million better off than without the contract.
+Local price, quality and delivery place can differ from the contract, leaving some risk uncovered.
+
+# metals-market | Metals Market | Metals
+The metals market is where precious metals such as gold and base metals such as copper are traded.
+London is a center for physical gold and for base metals, and New York and Shanghai have large futures markets. Precious metals react to interest rates and fear, base metals to building and manufacturing.
+Metals go into everything from wiring to batteries, and central banks hold gold as a reserve.
+A car needs about 25 kg of copper. If copper rises $2 a kilogram, a maker of 1 million cars pays $50 million more.
+Prices can jump on strikes, export bans or a crowded trade. In 2022, nickel trading in London was suspended after a wild spike.
+
+# precious-metals | Precious Metals | Precious
+Precious metals are rare metals with high value: mainly gold, silver, platinum and palladium.
+Gold is held mostly as a store of value and jewelry. Silver, platinum and palladium also have large industrial uses, such as electronics and car exhaust systems.
+Investors use them to spread risk and protect against loss of trust in money.
+Gold costs $2,000 an ounce and silver $25. The gold to silver ratio is 80, a number some traders watch.
+They pay no income, and silver is much more volatile than gold. Dealers' margins on small coins can be high.
+
+# base-metals | Base Metals | Base
+Base metals are common industrial metals such as copper, aluminum, zinc, nickel, lead and tin.
+They are used in buildings, cars, cables and batteries, so demand rises and falls with industry. China is the largest user of most of them.
+Their prices are read as a sign of world growth. Copper is nicknamed Dr. Copper for that reason.
+A cable maker uses 1,000 tons of copper a month. A rise from $8,000 to $9,000 a ton costs it $1 million a month.
+New mines take ten years or more to open, so shortages can last. Price falls can be just as long.
+
+# energy-market | Energy Market | Energy
+The energy market is where oil, gas, electricity, coal and related products are traded.
+Prices depend on weather, production decisions, storage and politics. Oil is a world market; gas and power are more regional, because they are harder to move.
+Energy is a cost in almost everything, so its price feeds into inflation and growth.
+Oil rises from $70 to $100 a barrel. An economy importing 1 million barrels a day pays about $11 billion more a year.
+Supply shocks arrive without warning. Power can even trade at negative prices when wind and sun produce too much.
+
+# crude-oil | Crude Oil Market | Oil
+Crude oil is unrefined petroleum, the most traded energy commodity.
+Two main benchmarks are Brent and West Texas Intermediate (WTI). Lighter oil with less sulfur is usually worth more. Prices react to OPEC+ decisions, wars, inventories and world growth.
+It is turned into fuel, plastics and chemicals, so it touches transport, food and manufacturing.
+A 42-gallon barrel at $84 works out at $2 a gallon before refining, transport, tax and profit.
+Forecasts are often far off. The price has gone from over $140 to below $40 within six months, as it did in 2008.
+
+# refined-products | Refined Oil Products | @energy.products
+Refined products are fuels and materials made from crude oil, such as gasoline, diesel, jet fuel and heating oil.
+Refineries heat and separate crude into parts. The gap between product prices and crude is called the crack spread and shows how profitable refining is.
+These are what drivers, airlines and farmers actually buy.
+Three barrels of crude cost $240 and yield products sold for $300. The crack spread is $60, or $20 a barrel.
+Pump prices can rise even when crude is steady, if a refinery closes or the rules change for the season.
+
+# natural-gas | Natural Gas Market | Gas
+Natural gas is a fuel, mostly methane, used for heating, electricity and industry.
+It moves through pipelines or as liquefied gas on ships. Regional prices differ a lot: Henry Hub is the main US benchmark and TTF the main European one. Demand peaks in cold and very hot weather.
+It produces a large share of the world's power and is a raw material for fertilizer.
+A cold winter empties storage faster than usual, and the price doubles from $3 to $6 per million British thermal units.
+It is one of the most volatile commodities. Funds that hold futures often lose money when they roll contracts.
+
+# lng | Liquefied Natural Gas (LNG) | LNG
+Liquefied natural gas is natural gas cooled to about minus 162 degrees Celsius, so that it becomes liquid and can be shipped.
+As a liquid it takes up about 1/600 of its volume. Export plants cool it, special ships carry it, and import terminals warm it back into gas.
+It connects markets that no pipeline can reach, such as the United States or Qatar with Japan.
+Gas costs $3 at the source. Liquefying, shipping and regasifying add about $6, so a buyer in Asia must pay more than $9.
+Plants cost billions and take years. A problem at one large terminal can move prices across continents.
+
+# electricity-market | Electricity (Power) Market | Power
+The electricity market is where power is bought and sold by producers, suppliers and large users.
+Supply must match demand every second, because large-scale storage is limited. Prices are often set hourly by the most expensive plant needed at that time.
+It decides which power plants run and sends signals about where to build.
+Demand jumps on a hot evening. The price goes from $40 to $900 per megawatt-hour for two hours.
+Suppliers that sold fixed-price deals without protection have gone bankrupt during such spikes.
+
+# coal-market | Coal Market | coal
+The coal market trades coal for power stations (thermal coal) and for making steel (coking coal).
+Quality, energy content and sulfur affect the price. Major exporters include Indonesia, Australia and Russia. Much of it moves under long contracts by ship.
+It is still a major source of electricity in Asia, even as many countries reduce its use.
+A power plant burns 2 million tons a year. A rise of $30 a ton adds $60 million to its costs.
+Climate policy, lending limits and cheaper alternatives make long-term demand uncertain.
+
+# agricultural-commodities | Agricultural Commodities | Agriculture
+Agricultural commodities are goods from farms, such as wheat, corn, soybeans, coffee, sugar and cattle.
+They are often grouped as grains, softs and livestock. Weather, disease, fuel costs and trade policy drive prices, and harvest seasons matter.
+Food takes a large part of income in poorer countries, so price jumps can cause real hardship.
+A drought cuts a region's corn from 170 to 120 bushels an acre. Prices rise, and so does the cost of feeding animals.
+Governments often step in with export bans or subsidies, which can move prices overnight.
+
+# grains | Grain Market | Grains
+The grain market covers crops such as corn, wheat, rice and, by custom, oilseeds such as soybeans.
+Chicago is the main futures center. Prices depend on planting, weather, stocks and exports from regions such as the United States, Brazil and the Black Sea.
+Grain feeds people and animals and is turned into fuel, so it sits at the base of food prices.
+One corn futures contract is 5,000 bushels. A 10-cent move is worth $500.
+Official crop reports can cause sharp moves within seconds. A good harvest is good for eaters and often bad for farm income.
+
+# soft-commodities | Soft Commodities | softs
+Soft commodities are crops that are grown rather than mined, mainly coffee, cocoa, sugar, cotton and orange juice.
+Many come from a few tropical countries, so local weather, disease or politics can affect world supply. New trees take years to produce.
+They matter to millions of small farmers and to the makers of food and clothing.
+Disease hits cocoa farms in West Africa, which produces most of the world's crop. Prices double, and chocolate makers shrink their bars.
+Contracts are smaller and thinner than for oil or corn, so prices can jump suddenly.
+
+# livestock | Livestock Market | Livestock
+The livestock market trades animals for meat, mainly live cattle, feeder cattle and hogs.
+Prices depend on herd sizes, feed costs, disease and consumer demand. Futures let ranchers and meat packers plan ahead.
+Raising cattle takes about two years, so today's decision affects supply long after.
+Corn prices rise 40%. Ranchers sell animals early, so beef gets cheaper for a few months and then more expensive as herds shrink.
+Animals cannot be stored like metal. An outbreak of disease can close export markets in a day.
+
+# commodity-trading-types | Physical and Paper Commodity Trading | @commodity-market.trading-type
+Commodity trading takes two forms: physical, where real goods move, and paper, where only contracts change hands.
+Physical traders buy, store, ship and blend goods. Paper traders use futures and swaps to hedge or speculate. Most large trading houses do both.
+The two depend on each other. Paper contracts protect the profit on physical cargoes, and physical supply keeps paper prices honest.
+A trader buys a ship of wheat in Ukraine for delivery in Egypt and sells futures to protect against a fall on the way.
+Paper volume is usually many times larger than physical supply, so short-term prices may follow money flows more than need.
+
+# physical-commodity-trading | Physical Commodity Trading | Physical
+Physical commodity trading is buying and selling actual goods, such as oil cargoes, metal or grain, with delivery.
+Profit comes from differences in place, time and quality: buy where goods are plentiful, move or store them, and sell where they are scarce.
+It gets raw materials from producers to the people who need them.
+Oil is $80 now and $84 for delivery in six months. If storage and interest cost $3, storing it earns $1 a barrel.
+Ships are delayed, goods spoil, and buyers may refuse to pay. Margins are thin on very large sums.
+
+# paper-commodity-trading | Paper Commodity Trading | paper
+Paper commodity trading is trading contracts on commodities, such as futures, options and swaps, without intending to take delivery.
+Positions are closed or settled in cash before the contract ends. Hedgers, funds and speculators all take part.
+It adds liquidity and lets people without tanks or warehouses take a view or protect a cost.
+A trader buys ten gold contracts of 100 ounces and sells them after a $15 rise, making $15,000 without touching an ounce.
+Forgetting to close a position before the delivery period can create very expensive surprises.
+
+# other-financial-markets | Other Financial Markets | Other markets
+Beyond shares, bonds, currencies, derivatives and commodities, there are markets for private assets, insurance risk, property, carbon, freight and digital assets.
+They are often smaller, less standardized or newer. Some use exchanges; others work through brokers and private deals.
+They allow risks and assets to be traded that the main markets do not cover.
+An insurer sells hurricane risk to a pension fund through a catastrophe bond, while a shipping firm fixes freight costs for next year.
+Prices may be hard to find and buyers few. Specialist knowledge matters more here.
+
+# reinsurance | Reinsurance | Reinsurance, Reinsurers
+Reinsurance is insurance for insurance companies. A reinsurer takes on part of an insurer's risk in exchange for part of the premium.
+It can cover a share of every policy, or only losses above a certain size. Large reinsurers spread risk across many countries.
+It allows an insurer to cover a coastal city without being ruined by one storm.
+An insurer pays the first $50 million of a hurricane loss. Reinsurance pays the next $200 million. On a $180 million loss, the reinsurer pays $130 million.
+After several bad years reinsurance gets expensive, and home insurance prices follow.
+
+# catastrophe-bonds | Catastrophe Bonds (Cat Bonds, ILS) | Cat bonds (ILS)
+A catastrophe bond pays investors high interest, but they lose some or all of their money if a specified disaster happens.
+An insurer or government receives the money when the event, such as a major hurricane, meets the set conditions. It is the best-known insurance-linked security.
+It moves disaster risk to a much larger pool of investors, and results depend on nature more than on the economy.
+An investor puts $1 million into a three-year bond at 9%. If no storm qualifies, she earns $90,000 a year. If one does, she could lose the $1 million.
+Rare does not mean impossible. Climate change makes past storm records a weaker guide.
+
+# freight-market | Freight Market | freight
+The freight market is where the cost of moving goods, mainly by sea, is set and traded.
+Rates depend on demand for goods, the number of ships, fuel and blocked routes. The Baltic Dry Index tracks bulk shipping. Freight futures let companies fix costs.
+Most world trade by volume travels by ship, so freight rates feed into prices everywhere.
+Shipping one container costs $2,000 in a calm year. During the 2021 disruption, some routes cost over $15,000.
+New ships ordered in a boom arrive years later, often just as demand falls, so rates collapse.
