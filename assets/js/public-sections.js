@@ -75,6 +75,11 @@
       ['Insurance','insurance'], ['Investing','investing'], ['Debt Management','debt'],
       ['Financial Education','financial-education']
     ]],
+    ['Stocks & economic data', [
+      ['Trending stocks','/markets/trending'], ['Company rankings','/markets/rankings'], ['Market breadth','/markets/breadth'],
+      ['Compare investments','/markets/compare'], ['My market watchlist','/markets/watchlist'],
+      ['Economic data explorer','/markets/economic-data'], ['SEC filings','/markets/filings']
+    ]],
     ['Free market tools', [
       ['Finance Map','/finance-map'], ['Screener','/screener'], ['Earnings','/earnings'], ['Insider trades','/insiders'],
       ['World Monitor','/world'], ['Overnight Desk','/markets/overnight'], ['Paper Trading','/paper-trading'],
