@@ -1073,7 +1073,21 @@ const searchTitles = {
  'tools/position-size.html':'Forex Lot Size Calculator: Position Size by Stop Loss | FYNX',
  'tools/market-holidays.html':'Stock Market Holidays 2026–2027: NYSE and Nasdaq | FYNX',
  'tools/market-hours.html':'Stock Market Hours: Open and Close Times by Time Zone | FYNX',
- 'tools/research-heatmap.html':'Stock Market Heatmap: Stocks, ETFs, Crypto and Forex | FYNX'
+ 'tools/research-heatmap.html':'Stock Market Heatmap: Stocks, ETFs, Crypto and Forex | FYNX',
+ // The words people search for first, then what sets the page apart (content/seo-keyword-measurements.json).
+ // tools/forex, tools/pip, /video and /market-memory keep their wording: new text there would drop finished translations.
+ 'tools/margin.html':'Leverage and Forex Margin Calculator | FYNX',
+ 'tools/risk-reward.html':'Risk Reward Ratio Calculator with Break-Even Win Rate | FYNX',
+ 'tools/compound.html':'Compound Interest and Savings Goal Calculator | FYNX',
+ 'tools/pivot.html':'Pivot Point Calculator: Support and Resistance Levels | FYNX',
+ 'tools/fibonacci.html':'Fibonacci Retracement and Extension Calculator | FYNX',
+ 'tools/stock.html':'Stock Position Size Calculator: Shares by Risk | FYNX',
+ 'tools/options.html':'Options Payoff Calculator: Profit at Expiration | FYNX',
+ 'tools/liquidation-guard.html':'Liquidation Price Calculator by Leverage | FYNX',
+ 'tools/journal-analytics.html':'Trading Journal Analytics: Expectancy and Profit Factor | FYNX',
+ 'learn/options-howto.html':'Options Trading Lessons: Payoff, Greeks and Volatility | FYNX',
+ 'learn/futures-howto.html':'Futures Trading Lessons: Contracts, Ticks and Margin | FYNX',
+ 'learn/crypto-howto.html':'Crypto Trading Lessons: Structure, Funding and Risk | FYNX'
 };
 for(const p of products) {
  if(searchTitles[p.file])p.title=searchTitles[p.file];

@@ -19,6 +19,79 @@ const pages = [
   ['filings','SEC filings','SEC filings search','Search recent EDGAR filings by company, ticker, form or SEC identifier. Read an issuer’s filing history and open the original documents.',
     'What the index covers','EDGAR publishes the daily index after the filing day. A filing can appear under multiple entities. Search matches filing metadata, not document text. A company search opens up to 400 recent records, including filings outside the five daily indexes.']
 ];
+// Short answers for people who arrive from a search. General knowledge only: no live figures, so nothing goes stale.
+const guides = {
+  "trending": [
+    [
+      "What makes a stock trend?",
+      "Usually news: earnings, a forecast, a deal or a change in analyst view. Compare today’s volume with what is normal for that stock. A big move on heavy trading tells you more than the same move on a few shares."
+    ],
+    [
+      "Is a top gainer worth buying?",
+      "The list shows what already happened. Small companies appear often because a few trades can move them far. Find the reason in a filing or news report, and check the gap between the buy and sell price first."
+    ]
+  ],
+  "rankings": [
+    [
+      "What is market cap?",
+      "The share price times the number of shares. A $50 stock with 2 billion shares is worth $100 billion. A high share price does not mean a large company."
+    ],
+    [
+      "Why does the order change with each measure?",
+      "Market value is what investors pay for a company today. Sales and earnings are what it reported. A company can rank high on one and low on another, so compare more than one before drawing a conclusion."
+    ]
+  ],
+  "breadth": [
+    [
+      "What does breadth tell you?",
+      "An index can rise because a few very large companies rise. Breadth counts how many stocks take part. If the index is up while most stocks are down, the gain is narrow."
+    ],
+    [
+      "What does the 200-day average show?",
+      "It is the average closing price over about ten months. The share of stocks above their own average gives a rough picture of the long trend. It reacts late and is not a signal on its own."
+    ]
+  ],
+  "compare": [
+    [
+      "Why does every line start at zero?",
+      "Percent makes different prices comparable. A $10 rise is 10% on a $100 stock and 1% on a $1,000 stock."
+    ],
+    [
+      "Why can the winner change?",
+      "The start date decides a lot. A stock bought at a low looks better than the same stock bought at a high. Try more than one period. Dividends are left out here, so high payers look weaker than they were for their owners."
+    ]
+  ],
+  "watchlist": [
+    [
+      "What belongs on a watchlist?",
+      "Stocks and funds you follow for a reason. Write down the price you care about and what would change your mind. A short list is easier to keep up with than a long one."
+    ],
+    [
+      "How is the gain worked out?",
+      "Gain = (price now − average cost) × quantity. Ten shares bought at $40 and now at $46 show a gain of $60, before dividends, fees and tax."
+    ]
+  ],
+  "economic-data": [
+    [
+      "How is yearly inflation worked out?",
+      "Divide this month’s price index by the index a year earlier, then subtract one. If it went from 300 to 309, inflation is 3%."
+    ],
+    [
+      "Why did an old number change?",
+      "Agencies publish early estimates and correct them as more reports arrive. US job figures are revised in the two months after release, and again once a year."
+    ]
+  ],
+  "filings": [
+    [
+      "Which filing do you need?",
+      "10-K is the yearly report and 10-Q the quarterly one. 8-K reports an important event, usually within four business days. S-1 is filed before selling shares to the public. Form 4 shows trades by company insiders."
+    ],
+    [
+      "Where should you start in a 10-K?",
+      "Read the business description and risk factors, then management’s discussion of results. Check cash flow beside profit, and read the notes for debt and unusual items."
+    ]
+  ]
+};
 function build() {
   const read = f=>fs.readFileSync(path.join(root,f),'utf8'), write=(f,s)=>fs.writeFileSync(path.join(root,f),s);
   const registry = ['assets/resource-index.json','scripts/site-page-metadata.json','scripts/design-inventory.json','assets/config/url-routes.json'];
@@ -40,6 +113,7 @@ function build() {
   <section class="md-notes"><div><h2>${method}</h2><p>${note}</p></div><div><h2>Further research</h2>
     <nav aria-label="Further research"><a href="/screener">Stock and ETF screener</a><a href="/earnings">Earnings calendar</a><a href="/insiders">Insider trades</a><a href="/markets/overnight">Overnight desk</a><a href="/macro-desk">Macro Desk</a><a href="/data-sources">Data sources</a><a href="/risk-disclosure">Risk disclosure</a></nav>
   </div></section>
+  <section class="md-notes" aria-label="How to read this page">${guides[key].map(([q,a])=>'<div><h2>'+q+'</h2><p>'+a+'</p></div>').join('')}</section>
 </main>`;
     write(file,template.replace(/<main[\s\S]*<\/main>/,()=>main)
       .replace(/<link rel="stylesheet" href="\/assets\/css\/desk-pages.css[^>]*>/,'<link rel="stylesheet" href="/assets/css/market-discovery.css?v=20261224-1">')
@@ -57,4 +131,4 @@ function build() {
   write('sitemap.xml',sitemap);
 }
 if(require.main===module) build();
-module.exports={pages,build};
+module.exports={pages,guides,build};

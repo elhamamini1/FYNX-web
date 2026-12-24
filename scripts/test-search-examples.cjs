@@ -253,3 +253,26 @@ test('free tools invite visitors to an account, paid and signed-in views do not'
   assert.equal(line.hidden, true, 'not shown untranslated on a language edition');
   dom.window.close();
 });
+
+test('every calculator example matches its own calculator', () => {
+  const {examples, section} = require('./build-calculator-examples.cjs');
+  for (const slug of Object.keys(examples)) { const html = read(`tools/${slug}.html`), block = section(slug); assert(html.includes(block), `${slug}: run node scripts/build-calculator-examples.cjs`); assert.equal(html.split('calculator-example:start').length, 2, slug); }
+});
+
+test('example numbers also hold when worked out by hand', () => {
+  const table = slug => { const doc = new JSDOM(read(`tools/${slug}.html`)).window.document; return cells(doc.querySelector(`[aria-labelledby="example-${slug}"].worked-example table`)); }, n = s => Number(s.replace(/[$,%x]/g, '').replace('−', '-'));
+  for (const [lev, mini, lot] of table('margin')) { const x = Number(lev.split(':')[0]); assert(Math.abs(n(mini) - 11000 / x) < .006); assert(Math.abs(n(lot) - 110000 / x) < .006); }
+  for (const [target, reward, ratio, win] of table('risk-reward')) { const r = (n(target) - 100) / 2; assert.equal(n(reward), r * 2); assert.equal(Number(ratio.slice(2)), r); assert(Math.abs(n(win) - 100 / (1 + r)) < .051); }
+  for (const [years, paid, growth, total] of table('compound')) { const m = parseInt(years, 10) * 12, i = .05 / 12, value = 1000 * (1 + i) ** m + 200 * ((1 + i) ** m - 1) / i; assert.equal(n(paid), 1000 + 200 * m); assert(Math.abs(n(total) - value) < .01, years); assert(Math.abs(n(paid) + n(growth) - n(total)) < .011); }
+  const pivots = Object.fromEntries(table('pivot').map(r => [r[0], r.slice(1).map(Number)])), P = 317 / 3; assert.deepEqual(pivots.PP, [105.67, 105.67, 106, 105.67]); assert(Math.abs(pivots.R1[0] - (2 * P - 100)) < .006 && Math.abs(pivots.S1[1] - (P - 3.82)) < .006 && Math.abs(pivots.R3[3] - (107 + 11 / 4)) < .006);
+  for (const [level, up, down] of table('fibonacci')) { const x = parseFloat(level) / 100; assert(Math.abs(Number(up) - (/ext/.test(level) ? 100 + 20 * x : 120 - 20 * x)) < .006, level); assert(Math.abs(Number(down) - (/ext/.test(level) ? 120 - 20 * x : 100 + 20 * x)) < .006, level); }
+  for (const [stop, risk, shares, cost, loss] of table('stock')) { assert.equal(n(risk), 50 - n(stop)); assert.equal(n(shares), Math.floor(100 / n(risk))); assert.equal(n(cost), n(shares) * 50); assert(n(loss) <= 100); }
+  for (const [at, call, put] of table('options')) { assert.equal(n(call), Math.max(n(at) - 100, 0) * 100 - 300); assert.equal(n(put), Math.max(100 - n(at), 0) * 100 - 300); }
+  for (const [lev, size, price, fall] of table('liquidation-guard')) { const x = n(lev), move = 100 / x - .5; assert.equal(n(size), 250 * x); assert(Math.abs(n(fall) - move) < .006); assert(Math.abs(n(price) - (100 - move)) < .006); }
+});
+
+test('search titles are short, unique and lead with the page topic', () => {
+  const meta = JSON.parse(read('scripts/site-page-metadata.json')), {metadataFor} = require('./build-site-metadata.cjs'), files = [...Object.keys(meta).filter(f => meta[f].title && fs.existsSync(path.join(root, f))), ...['margin', 'risk-reward', 'compound', 'pivot', 'fibonacci', 'stock', 'options', 'liquidation-guard'].map(t => `tools/${t}.html`)], seen = new Set();
+  assert.equal(metadataFor('tools/bond-calculator.html', read('tools/bond-calculator.html')).title, 'Bond Yield Calculator: Price, YTM and Duration | FYNX');
+  for (const file of files) { const {title} = metadataFor(file, read(file)); assert.match(title, / \| FYNX$/, file); assert(title.length <= 65, title); assert(!seen.has(title), title); seen.add(title); }
+});
