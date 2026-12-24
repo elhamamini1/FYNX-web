@@ -4,7 +4,7 @@
 const ext = (href, text) => `<a href="${href}" target="_blank" rel="noopener noreferrer">${text} ↗︎</a>`;
 const ESTIMATE = ['Estimates', 'Results use only the numbers you enter and the assumptions stated on the page. They are educational information, not financial, investment, tax or legal advice.'];
 const SAVED = ['Your work', 'What you type stays in this browser. Save a scenario to compare it with others. Signed-in readers can keep scenarios in their FYNX account. <a href="/personal-finance#records">Manage, download or delete your records</a>.'];
-const WORLD = ['World Bank', `${ext('https://data.worldbank.org/', 'World Bank Open Data')}, ${ext('https://datacatalog.worldbank.org/public-licenses', 'CC BY 4.0')}. Yearly figures reported by each country, usually one to three years behind. Loaded from the World Bank when you open the page.`];
+const WORLD = ['World Bank', `${ext('https://data.worldbank.org/', 'World Bank Open Data')}, ${ext('https://datacatalog.worldbank.org/public-licenses', 'CC BY 4.0')}. Yearly figures reported by each country, usually one to three years behind. Collected twice a day.`];
 const FRED = ['US figures', `${ext('https://fred.stlouisfed.org/', 'FRED')}, from the agency named under each chart. Collected twice a day. If a source fails, the last good figure stays and is marked.`];
 const page = (dir, app) => (slug, o) => ({slug, app, run: o.run || slug || 'overview', file: `${dir}${slug ? (dir === '' ? '' : '/') + slug : ''}.html`, category: 'Tools', image: 'research', scripts: [], faq: [], ...o, sources: [...(o.sources || []), ...(app === 'economy' && !o.calc ? [] : [ESTIMATE]), ...(app === 'economy' && !o.calc ? [] : [SAVED])]});
 
