@@ -2,7 +2,7 @@
 // Only inventory-backed document aliases redirect; Firebase reserved routes,
 // API endpoints, assets and unknown paths pass through without a catch-all rewrite.
 // These addresses already forwarded in HTML; the edge preserves their original suffix.
-export const MOVED_ROUTES = Object.freeze({'/tools/options-payoff':'/tools/debt-payoff','/tools/heatmap':'/tools/research-heatmap','/waitlist':'/home'});
+export const MOVED_ROUTES = Object.freeze({'/businessweek':'/business-review','/tools/options-payoff':'/tools/debt-payoff','/tools/heatmap':'/tools/research-heatmap','/waitlist':'/home'});
 const CANONICAL_HOST = 'fynxnews.com';
 const PUBLIC_HOSTS = new Set([CANONICAL_HOST, 'www.fynxnews.com']);
 // The published manifest is immutable for an edge release. Reuse its index for
