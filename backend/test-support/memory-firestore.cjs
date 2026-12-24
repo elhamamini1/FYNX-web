@@ -21,7 +21,7 @@ function createFirestore() {
   const snap = path => ({exists: data.has(path), id: path.split('/').pop(), ref: doc(path), data: () => data.has(path) ? clone(data.get(path)) : undefined, get: key => data.get(path)?.[key]});
   function doc(path) {
     return {path, id: path.split('/').pop(), firestore: db, get: async () => snap(path), collection: name => collection(path + '/' + name),
-      set: async (value, options) => { writes++; data.set(path, apply(data.get(path), value, !!options?.merge)); },
+      set: async (value, options) => { writes++; if (options?.mergeFields) { const next = {...data.get(path)}; for (const f of options.mergeFields) next[f] = apply({}, {[f]: value[f]}, false)[f]; data.set(path, next); } else data.set(path, apply(data.get(path), value, !!options?.merge)); },
       create: async value => { if (data.has(path)) throw error('already-exists'); writes++; data.set(path, apply({}, value, false)); },
       update: async value => { if (!data.has(path)) throw error('not-found'); writes++; data.set(path, apply(data.get(path), value, true)); },
       delete: async () => { writes++; data.delete(path); }};

@@ -1,0 +1,43 @@
+name: Customer journey
+# Real website build and membership code, a sign-in emulator and a stand-in Stripe. No real account, card or charge.
+on:
+  pull_request:
+    paths:
+      - 'tests/journey/**'
+      - 'backend/consumer*.cjs'
+      - 'backend/mailbox.cjs'
+      - 'backend/web-access.cjs'
+      - 'content/plans-section.cjs'
+      - 'ops/activate-consumer-catalog.cjs'
+      - 'ops/create-consumer-prices.cjs'
+      - 'scripts/test-plans-proposal.cjs'
+      - 'pro.html'
+      - 'auth/**'
+      - 'assets/js/auth-launcher.js'
+      - 'assets/js/fynx-plan.js'
+      - 'assets/js/onboarding.js'
+      - 'assets/js/plan-period.js'
+      - 'assets/js/pro-plans.js'
+      - 'assets/js/pro-workspace.js'
+      - '.github/workflows/customer-journey.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  journey:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22', cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - run: npm ci --prefix backend --no-audit --no-fund
+      - run: node --test scripts/test-plans-proposal.cjs backend/consumer*.test.cjs
+      - run: npm run build:site && node scripts/package-static.cjs && node scripts/build-i18n-pages.cjs && node scripts/protect-membership.cjs dist
+      - run: npm install --prefix "$RUNNER_TEMP/tools" --no-audit --no-fund --ignore-scripts firebase-tools@15 playwright@1.56.1
+      - name: Walk the whole journey on phone and desktop
+        run: |
+          cd "$RUNNER_TEMP/tools"
+          echo '{"emulators":{"auth":{"host":"127.0.0.1","port":9099},"ui":{"enabled":false},"singleProjectMode":false}}' > firebase.json
+          PLAYWRIGHT="$RUNNER_TEMP/tools/node_modules/playwright" CHROME="$(command -v google-chrome)" DIST="$GITHUB_WORKSPACE/dist" npx firebase emulators:exec --only auth --project demo-fynx "node $GITHUB_WORKSPACE/tests/journey/run.cjs"

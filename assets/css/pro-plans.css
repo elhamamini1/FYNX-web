@@ -143,3 +143,4 @@ html body .fxm-compare tbody tr:last-child :is(th,td){font-weight:400}
 .fxm-pro-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px;margin:28px 0 0;padding:20px 0;border-block:1px solid var(--line)}
 .fxm-pro-line h3{margin:0 0 4px;font-size:19px;color:var(--ink)}.fxm-pro-line p{margin:0;max-width:68ch}
 @media (max-width:900px){.fxm-3 .fxm-plans{grid-template-columns:1fr}}
+@media (max-width:640px){.fxm-3 .fxm-compare table{min-width:0;font-size:14px}.fxm-3 .fxm-compare :is(th,td){padding-inline:0 8px;letter-spacing:0}}
