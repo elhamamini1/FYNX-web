@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-24 — Search pages: market holidays, market hours, debt payoff, heatmap
+
+- Market holidays: the page now answers "is the stock market open today" under the heading and prints every NYSE and Nasdaq closure for 2026 and 2027 (NYSE for 2028). Before, all dates were drawn by a script. Nasdaq 2027 is added from its published schedule.
+- Market hours: opening and closing times by US time zone, the night, pre-market and after-hours sessions, London and Hong Kong, all readable without a script.
+- Debt payoff: a table of what an extra monthly payment saves.
+- New search titles for these pages and for the market heatmap. Addresses are unchanged.
+- Free tools show one line about a free account. It opens the sign-in window over the page and is hidden when signed in and on language editions.
+- Fixed: straight apostrophes on the holidays page printed as another letter.
+- Checks: `scripts/test-search-examples.cjs` compares every printed date, hour and amount with the tool's own data. Details: `docs/search-pages-2026-12-24.md`.
+
 ## 2026-12-24 — Finance tools: the remaining phases
 
 - New: 33 free pages. Personal finance (credit, fraud checkup, risk profile, 401(k), IRA and pension, estate records), `/corporate-finance` (9 workspaces), investing and specialized tools under `/tools` (bonds, performance and risk, funds, options, forwards and swaps, bias check, transfers, crypto yield, Islamic finance), `/public-finance` and `/financial-system`.

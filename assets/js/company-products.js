@@ -96,6 +96,15 @@
  document.head.append(s);
 })();
 
+/* The free-account line on tool guides is for visitors. Hide it once a session is known, and on language
+   editions, where it is not translated yet. */
+(function () {
+ if (typeof document === 'undefined') return;
+ const paint = () => { const hide = !!window.FynxIdentity?.uid || !/^en\b/i.test(document.documentElement.lang || 'en'); document.querySelectorAll('[data-account-invite]').forEach(el => { el.hidden = hide; }); };
+ window.addEventListener('fynx:identity', paint);
+ if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint, {once: true}); else paint();
+})();
+
 /* Publishing pages share one directory. Embedded calculators and application
    panels keep their own chrome. The server-rendered legal notice is the fallback. */
 (function () {

@@ -19,6 +19,11 @@
 .worked-table th:first-child{text-align:left}.worked-table th:last-child,.worked-table td:last-child{padding-right:0}
 html body .worked-load{min-height:44px;width:auto;max-width:100%;padding:10px 18px;border:1px solid var(--fynx-text,currentColor);border-radius:5px;background:none;color:var(--fynx-text,inherit);font:600 14px/1.4 Inter,system-ui,sans-serif;cursor:pointer}
 html body .worked-load:focus-visible{outline:2px solid var(--fynx-accent,currentColor);outline-offset:3px}
+/* Tool pages style every table for their own data; keep these small ones readable and inside a phone screen. */
+html body .worked-example .worked-table{min-width:0}
+html body .worked-example .worked-table tbody th{font-size:14px;font-weight:600;letter-spacing:0;text-transform:none;white-space:normal;color:var(--fynx-text,var(--text,inherit))}
+html body .worked-example .worked-table thead th{letter-spacing:0;text-transform:none}
+@media(max-width:600px){html body .worked-example .worked-table :is(th,td){padding:10px 6px;font-size:13px}html body .worked-example .worked-table :is(th,td):first-child{padding-inline-start:4px}}
 .worked-example .worked-note{font-size:13px;margin:16px 0 0;max-width:80ch}
 .journal-sample{scroll-margin-top:24px}.tool-profile .journal-sample{margin:0 0 40px;padding-top:32px}
 .journal-sample-card{max-width:900px;box-sizing:border-box;padding:24px;border:1px solid var(--fynx-line);border-radius:6px;background:var(--fynx-panel-2)}
@@ -29,3 +34,11 @@ html body .journal-sample-fields input{box-sizing:border-box;width:100%;min-heig
 .tool-explainer .journal-sample-result{min-height:3.7em;margin:0 0 6px;color:var(--fynx-text)!important;font-weight:500}
 .tool-explainer.journal-sample h3{margin:32px 0 10px}
 @media(max-width:600px){.journal-sample-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.journal-sample-card{padding:18px}.worked-table{font-size:13px}.worked-table th,.worked-table td{padding-right:8px}}
+
+/* Free-account line between a free tool and its guide. */
+.product-seo-account{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 28px;max-width:1120px;margin:40px auto 0;padding:20px 0;border-block:1px solid var(--fynx-line,var(--line,currentColor));color:var(--fynx-text,var(--text,inherit));font:400 15px/1.6 Inter,system-ui,sans-serif}
+.product-seo-account[hidden]{display:none}
+.product-seo-account p{flex:1 1 320px;max-width:75ch;margin:0;color:inherit;font:inherit}
+.product-seo-account a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid currentColor;border-radius:5px;color:inherit;font-weight:600;text-decoration:none}
+.product-seo-account a:hover{text-decoration:underline}
+.product-seo-account a:focus-visible{outline:2px solid currentColor;outline-offset:3px}

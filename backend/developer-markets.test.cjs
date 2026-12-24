@@ -26,9 +26,15 @@ test('lunch breaks and Asian holidays',()=>{
  const tse=status('2026-11-03T01:00:00Z','TSE');assert.equal(tse.day_type,'holiday');assert.equal(tse.next_open,'2026-11-04T00:00:00Z');
  const half=status('2026-12-24T03:00:00Z','HKEX');assert.equal(half.day_type,'early_close');assert.equal(half.next_close,'2026-12-24T04:00:00Z');
 });
+test('Nasdaq 2027 follows its published schedule and matches the NYSE year',()=>{
+ for(const kind of ['closed','early'])assert.deepEqual(HOLIDAYS.NASDAQ[2027][kind],HOLIDAYS.NYSE[2027][kind]);
+ assert.equal(status('2026-12-31T21:30:00Z','NASDAQ').next_open,'2027-01-04T14:30:00Z');
+ assert.equal(status('2027-12-24T15:00:00Z','NASDAQ').day_type,'holiday');
+ assert.equal(status('2027-11-26T15:00:00Z','NASDAQ').next_close,'2027-11-26T18:00:00Z');
+});
 test('dates outside published coverage are unknown, never open',()=>{
  const u=status('2030-03-04T15:00:00Z','NASDAQ');assert.equal(u.status,'unknown');assert.ok(u.warnings.includes('date_outside_published_calendar_coverage'));
- const edge=status('2026-12-31T21:30:00Z','NASDAQ');assert.equal(edge.status,'closed');assert.equal(edge.next_open,null);assert.ok(edge.warnings.includes('next_session_beyond_calendar_coverage'));
+ const edge=status('2027-12-31T21:30:00Z','NASDAQ');assert.equal(edge.status,'closed');assert.equal(edge.next_open,null);assert.ok(edge.warnings.includes('next_session_beyond_calendar_coverage'));
 });
 test('holiday lists and coverage status',()=>{
  const ny=m.markets('holidays',{exchange:'nyse',year:2026});assert.equal(ny.coverage_status,'full_year');assert.equal(ny.days.filter(d=>d.type==='holiday').length,10);assert.deepEqual(ny.days.find(d=>d.date==='2026-11-27').sessions,['09:30-13:00']);

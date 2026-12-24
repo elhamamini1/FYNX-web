@@ -7,7 +7,7 @@ Scope: the seven cash-equity exchanges represented by the page, 2025 through the
 | Exchange | Verified coverage retained | Beyond 2027 |
 | --- | --- | --- |
 | NYSE | 2025–2028 | Full published 2028 schedule; no generated 2029 closures |
-| Nasdaq US | 2025–2026 | Later US schedules not verified; NYSE dates are not silently copied |
+| Nasdaq US | 2025–2027 | 2027 added December 24, 2026 from the published Nasdaq schedule; 2028 not published, NYSE dates are not silently copied |
 | TSX / TSXV | 2025–2026 | 2027–2029 not verified from the published source |
 | LSE | August 31, 2026–December 31, 2028 | Full 2028 plus January 1, 2029 only; 2029 is explicitly partial |
 | HKEX securities | 2026–2027 | 2028–2029 not verified; derivatives calendars are not substituted |
