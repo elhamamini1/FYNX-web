@@ -31,6 +31,11 @@ test('a new member answers once and gets topics, a watchlist and next steps', ()
   p.doc.addEventListener('click', e => e.preventDefault()); p.doc.querySelector('.ob-list a').click(); assert.equal(p.saved().opened.length, 1);
 });
 test('topics a reader already chose are kept', () => { const p = open({topics: ['world']}); p.doc.querySelector('[value=crypto]').checked = true; p.submit(); assert.deepEqual([...p.calls[0][1]], ['world', 'cryptocurrency', 'blockchain']); });
+test('topics wait for a new account that is still loading, and are set once', () => {
+  const p = open(), sync = {uid: 'u1', ready: false}; let tell; p.window.FynxAccountSync = {sync, subscribe: fn => { tell = fn; fn(sync); return () => {}; }};
+  p.doc.querySelector('[value=forex]').checked = true; p.submit(); assert.equal(p.calls.filter(c => c[0] === 'topics').length, 0);
+  sync.ready = true; tell(sync); tell(sync); assert.equal(p.calls.filter(c => c[0] === 'topics').length, 1);
+});
 test('skipping is remembered, visitors are not asked, and set-up can be reopened', () => {
   const p = open(); p.doc.querySelector('.ob-skip').click(); assert.equal(p.doc.querySelector('.ob'), null); assert.equal(p.saved().hidden, true); assert.equal(p.calls.length, 0);
   assert.equal(open({record: p.saved()}).doc.querySelector('.ob'), null); assert(open({record: p.saved(), search: '?setup=1'}).doc.querySelector('form.ob')); assert.equal(open({user: null}).doc.querySelector('.ob'), null);

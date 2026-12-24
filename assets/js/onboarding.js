@@ -49,7 +49,13 @@
     function place(node) { box?.remove(); box = node; if (node) (doc.getElementById('fynx-home-briefing') || host.firstElementChild).after(node); }
     function apply(record) {
       const p = plan(record), news = root.FYNXYourNews;
-      if (p.topics.length && news) { const before = news.getTopics(), untouched = before.length === 3 && ['stocks', 'economics', 'technology'].every(t => before.includes(t)); news.setTopics(untouched ? p.topics : [...new Set([...before, ...p.topics])]); }
+      const setTopics = () => { const before = news.getTopics(), untouched = before.length === 3 && ['stocks', 'economics', 'technology'].every(t => before.includes(t)); news.setTopics(untouched ? p.topics : [...new Set([...before, ...p.topics])]); };
+      // Topics belong to the account. Right after sign-up it may still be loading, so wait for it once.
+      const account = root.FynxAccountSync;
+      if (p.topics.length && news) {
+        if (!account?.sync?.uid || account.sync.ready) setTopics();
+        else { let waiting = true; const stop = account.subscribe(sync => { if (!waiting || !sync.ready) return; waiting = false; root.setTimeout(() => { stop?.(); setTopics(); }, 0); }); }
+      }
       if (p.watch.length) root.FynxHomeDesk?.setFirstWatchlist?.(p.watch);
     }
     function questions(old) {
