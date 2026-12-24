@@ -48,7 +48,7 @@ test('tests show the current version without a yes and stay put with one', () =>
   assert.equal(countsFor(p.sent[0])[`test|signup-line|${first}|signup_open`], 1); p.close();
 });
 test('counting is off until the endpoint is deployed, and the cookie page describes it', () => {
-  const init = read('assets/js/site-theme-init.js'); assert.match(init, /const COUNT_VISITS = (true|false);\n  if \(COUNT_VISITS && \['fynxnews\.com', 'www\.fynxfinanceworld\.com'\]/);
+  const init = read('assets/js/site-theme-init.js'); assert.match(init, /FYNX_GROWTH = Object\.freeze\(\{visits: (?:true|false)/); assert.match(init, /if \(GROWTH\.visits && \['fynxnews\.com', 'www\.fynxfinanceworld\.com'\]/);
   const cookie = read('cookie-policy.html'); assert.match(cookie, /id="visit-counts"/); assert.match(cookie, /data-measure="no"/); assert.doesNotMatch(cookie, /measure a site<\/td><td data-label="On FYNX">No</);
   assert.match(read('privacy.html'), /cookie-policy#visit-counts/);
 });

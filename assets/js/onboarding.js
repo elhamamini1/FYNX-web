@@ -65,11 +65,14 @@
       const options = (set, field, type, entries, on) => { const row = el('div', 'ob-options'); for (const [id, label] of entries) { const l = el('label'), i = el('input'); i.type = type; i.name = field; i.value = id; i.checked = on(id); l.append(i, el('span', '', label)); row.append(l); } set.append(row); };
       options(pick, 'interest', 'checkbox', Object.entries(INTERESTS).map(([id, v]) => [id, v[0]]), id => old?.interests.includes(id));
       options(how, 'level', 'radio', Object.entries(LEVELS), id => old?.level === id);
+      // Asked only when email is switched on. Never ticked in advance.
+      let mail = null; if (root.FYNX_GROWTH?.mail && !old?.done) { const l = el('label', 'ob-mail'); mail = el('input'); mail.type = 'checkbox'; mail.name = 'mail'; l.append(mail, el('span', '', 'Email me tips for getting started and a weekly summary. I can stop at any time.')); form._mail = l; }
       const row = el('div', 'ob-actions'), save = el('button', 'ob-save', 'Save'), skip = el('button', 'ob-skip', old?.done ? 'Cancel' : 'Skip'); save.type = 'submit'; skip.type = 'button';
-      row.append(save, skip); const note = el('p', 'ob-note'); note.setAttribute('role', 'status'); form.append(pick, how, row, note);
+      row.append(save, skip); const note = el('p', 'ob-note'); note.setAttribute('role', 'status'); form.append(pick, how, ...(form._mail ? [form._mail] : []), row, note);
       form.addEventListener('submit', e => {
         e.preventDefault(); const interests = [...form.querySelectorAll('[name=interest]:checked')].map(i => i.value), level = form.querySelector('[name=level]:checked')?.value || null;
-        if (!interests.length && !level) { note.textContent = 'Choose at least one, or select Skip.'; return; }
+        if (mail?.checked) root.FynxSetMail ? root.FynxSetMail(true) : import('/assets/js/mail-choice.js?v=20261224-mail-1').then(m => m.setMail(true)).catch(() => {});
+        if (!interests.length && !level && !mail?.checked) { note.textContent = 'Choose at least one, or select Skip.'; return; }
         const record = {v: 1, interests, level, done: true, hidden: false, opened: []}; const saved = write(record); apply(record); editing = false; root.FynxGrowth?.track('onboarding_done'); steps(record);
         box?.querySelector('h2')?.focus(); if (!saved) box?.append(el('p', 'ob-note', 'Your browser blocked saving, so these choices last until you leave this page.'));
       });

@@ -40,9 +40,10 @@
   monitor.src = '/assets/js/monitoring.js?v=20261206-clean-urls-1';
   monitor.defer = true;
   document.head.appendChild(monitor);
-  // Visit counts, only after the visitor says yes (growth.js). Set to true once webGrowthEvent is deployed.
-  const COUNT_VISITS = false;
-  if (COUNT_VISITS && ['fynxnews.com', 'www.fynxfinanceworld.com'].includes(location.hostname)) {
+  // Growth features that need their server part deployed first (docs/growth). Each stays invisible while false.
+  const GROWTH = window.FYNX_GROWTH = Object.freeze({visits: false, mail: false});
+  // Visit counts, only after the visitor says yes (growth.js).
+  if (GROWTH.visits && ['fynxnews.com', 'www.fynxfinanceworld.com'].includes(location.hostname)) {
     const growth = document.createElement('script');
     growth.src = '/assets/js/growth.js?v=20261224-growth-1';
     growth.defer = true;
