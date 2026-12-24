@@ -1,0 +1,47 @@
+name: Refresh trade flows
+# Publishes trade.json (yearly trade between countries, CEPII BACI) to its own `trade-data` branch. CEPII releases once a year,
+# in January, so this runs in February and March. The branch holds a single commit. It never writes to main.
+on:
+  schedule:
+    - cron: '23 9 5 2,3 *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/refresh-trade-flows.cjs'
+      - '.github/workflows/refresh-trade-flows.yml'
+permissions:
+  contents: write
+concurrency:
+  group: publish-trade-data
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Add up yearly trade by country pair
+        run: node scripts/refresh-trade-flows.cjs "$RUNNER_TEMP/out"
+      - name: Publish snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Nothing new was read: keep the last good file that is already published.
+          [ -f "$RUNNER_TEMP/out/trade.json" ] || { echo '::warning::Trade figures were not refreshed'; exit 0; }
+          publish="$RUNNER_TEMP/trade-data"
+          git worktree add --detach "$publish" HEAD
+          cd "$publish"
+          git switch --quiet --orphan trade-data-snapshot
+          git rm -rf --quiet . >/dev/null 2>&1 || true
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp "$RUNNER_TEMP/out/trade.json" .
+          git config user.name 'FYNX trade publisher'
+          git config user.email 'actions@users.noreply.github.com'
+          printf '{"git":{"deploymentEnabled":false}}\n' > vercel.json
+          git add -- *.json
+          git commit --quiet -m "Trade snapshot $(date -u +%FT%RZ)"
+          git push --force origin HEAD:refs/heads/trade-data

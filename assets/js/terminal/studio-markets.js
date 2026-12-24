@@ -1,5 +1,5 @@
 /* FYNX Terminal plugin: Studio market panels.
- *  CHARTS  multi-chart grid: any markets, with year-open and month-open lines; the page shows up to nine
+ *  CHARTS  multi-chart grid: any markets, with year-open and month-open lines; the page shows up to fifteen
  *  TILES   index tiles: last, change and today's intraday line (daily line when no intraday data)
  *  BRDTH   market breadth: advancers/decliners for all US stocks, S&P 500, Nasdaq-100 and Dow 30; % above the
  *          20-day average, 4-week and 52-week highs/lows, sector breadth and the advance/decline line
@@ -54,9 +54,9 @@
   }
 
   /* =================================================================================================== CHARTS */
-  const MC_DEF = ['^GSPC', '^IXIC', 'BTC-USD', 'GC=F', 'EURUSD=X', 'CL=F', '^TNX', 'DX-Y.NYB', 'NVDA'];
+  const MC_DEF = ['^GSPC', '^IXIC', 'BTC-USD', 'GC=F', 'EURUSD=X', 'CL=F', '^TNX', 'DX-Y.NYB', 'NVDA', '^N225', '^FTSE', 'ETH-USD', 'SI=F', '^VIX', 'JPY=X'], MC_LAYOUTS = [[4, '2 × 2'], [6, '3 × 2'], [9, '3 × 3'], [12, '4 × 3'], [15, '5 × 3']];
   const RANGES = [['1M', 22], ['3M', 63], ['6M', 126], ['1Y', 252], ['2Y', 504]];
-  const mcSet = () => { const v = X.read('mchart', {}); const syms = Array.isArray(v.syms) && v.syms.length === 9 ? v.syms : [...MC_DEF]; return {syms, range: RANGES.some(r => r[0] === v.range) ? v.range : '6M', layout: [4, 6, 9].includes(v.layout) ? v.layout : 9}; };
+  const mcSet = () => { const v = X.read('mchart', {}); const saved = Array.isArray(v.syms) && v.syms.length >= 9 ? v.syms.slice(0, 15) : [], syms = [...saved, ...MC_DEF.slice(saved.length)]; return {syms, range: RANGES.some(r => r[0] === v.range) ? v.range : '6M', layout: MC_LAYOUTS.some(l => l[0] === v.layout) ? v.layout : 9}; };
   const mcSave = patch => X.write('mchart', {...mcSet(), ...patch});
   function refLines(rows) {
     const last = rows.at(-1)?.date || '', y = last.slice(0, 4), m = last.slice(0, 7), refs = [];
@@ -108,7 +108,7 @@
     const cfg = mcSet(), n = RANGES.find(r => r[0] === cfg.range)[1];
     PG.setHead('CHARTS', 'Multi-chart', 'Daily closes with year-open and month-open lines · ⇄ changes a chart · saved to your terminal');
     const bar = el('div', 'st-pbar');
-    bar.append(PG.pageTabs(RANGES.map(r => [r[0], r[0]]), cfg.range, v => { mcSave({range: v}); PG.rerender(); }), PG.pageTabs([[4, '2 × 2'], [6, '3 × 2'], [9, '3 × 3']], cfg.layout, v => { mcSave({layout: v}); PG.rerender(); }), X.saveChip());
+    bar.append(PG.pageTabs(RANGES.map(r => [r[0], r[0]]), cfg.range, v => { mcSave({range: v}); PG.rerender(); }), PG.pageTabs(MC_LAYOUTS, cfg.layout, v => { mcSave({layout: v}); PG.rerender(); }), X.saveChip());
     host.append(bar);
     const grid = el('div', 'st-cgrid big n' + cfg.layout); host.append(grid);
     const draws = cfg.syms.slice(0, cfg.layout).map((sym, i) => {
@@ -425,7 +425,7 @@
   const reg = (k, code, title, page, desc, render, {tabbed = false, link} = {}) => {
     T.PANELS[k] = [code, title, page]; T.PANEL_DESC[k] = desc; T.RENDER[k] = render; if (tabbed) T.TABBED.add(k); if (page && link) T.LINK_LABEL[page] = link; X.group(k);
   };
-  reg('mchart', 'CHARTS', 'Multi-chart', 'charts', 'Four markets of your choice with year-open and month-open lines · nine on the full page', renderCharts, {tabbed: true, link: 'All charts'});
+  reg('mchart', 'CHARTS', 'Multi-chart', 'charts', 'Four markets of your choice with year-open and month-open lines · up to fifteen on the full page', renderCharts, {tabbed: true, link: 'All charts'});
   reg('tiles', 'TILES', 'Index tiles', null, 'Your markets as tiles: last, change and today’s line', renderTiles);
   reg('brd', 'BRDTH', 'Market breadth', 'breadth', 'Advancers vs decliners for all US stocks, S&P 500, Nasdaq-100, Dow; highs/lows; sectors; A/D line', renderBreadth, {tabbed: true, link: 'Breadth'});
   reg('seas', 'SEAS', 'Seasonality', 'seas', 'Monthly returns by year with the average month and how often it rose', renderSeas, {tabbed: true, link: 'Full'});

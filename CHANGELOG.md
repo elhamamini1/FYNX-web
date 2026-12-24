@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-23 — Terminal: the FLOOR desk
+
+- New desk, FLOOR, beside Live and Monitor, under a strip of eight city clocks:
+  - ALLIN: index futures, the dollar, metals and crypto on one timeline, each from 0%, with a shared crosshair (1D to 1Y). Full page: `ALLINONE`.
+  - STUDY: any market with Fibonacci levels, a trend channel, average, volume and RSI, as a line or candles (1D to 5Y). Full page: `STUDY GOLD`.
+  - MOSTV: US stocks by money traded, shares, gainers and losers, with bars.
+  - IMAP: the S&P 500 by sector, industry and company, with each sector's own move (`HMAP` stays the full page).
+  - TRADE: a country's exports, imports and balance with each partner, 2017 to 2024. Full page: `TRADEFLOW`.
+  - WBONDS: US, euro area, UK and Japan yields with day and month changes and their recent range.
+- `CHARTS` can now show 12 or 15 charts on one page (it stopped at nine).
+- Trade data: CEPII BACI (Etalab Open Licence 2.0, commercial use allowed with credit), published to the `trade-data` branch by `refresh-trade-flows.yml` in February and March, after CEPII's yearly release.
+- Files: `pro-math.js`, `pro-charts.js` (assets/js/terminal), `terminal-floor.css`. Removing their three tags from `terminal.html` removes the desk.
+
 ## 2026-12-23 — Terminal: the LIVE desk
 
 - New: a LIVE desk beside All desks, with prices that move on screen around the clock. Watchlist (20 stocks, 12 indices and commodities, 12 coins), line or candle chart, order book, every trade as it happens, the biggest trades, VWAP and volume at price, a live heat map with movers, and alerts with the news wire. Every panel can be added to any other desk with Edit layout.
