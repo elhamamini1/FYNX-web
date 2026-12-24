@@ -382,5 +382,55 @@
     "name": "SEC filings search – EDGAR reports and disclosures",
     "description": "Search recent EDGAR filings by company, ticker, form or SEC identifier. Read an issuer’s filing history and open the original documents.",
     "image": "research"
+  },
+  "personal-finance.html": {
+    "name": "Personal Finance Dashboard: Budget, Net Worth and Debts",
+    "description": "See your income, spending, bills, net worth, debts and savings goals in one free dashboard. No bank login. Your numbers stay in your browser.",
+    "image": "research"
+  },
+  "personal-finance/budgeting.html": {
+    "name": "Free Budget Planner: Monthly and Yearly Budget",
+    "description": "Set monthly or yearly limits by category and see what is left to spend. Free budget planner with CSV download. No bank login or sign-up needed.",
+    "image": "research"
+  },
+  "personal-finance/income-and-expenses.html": {
+    "name": "Income and Expense Tracker with Cash Flow and Bills",
+    "description": "Track salary, business, rental, interest and dividend income against spending. See cash flow by month, manage recurring bills and import a bank CSV. Free.",
+    "image": "research"
+  },
+  "personal-finance/net-worth.html": {
+    "name": "Net Worth Tracker: Assets, Liabilities and History",
+    "description": "Add what you own and what you owe to see your net worth, what it is made of and how it changes over time. Free tracker with history and CSV download.",
+    "image": "research"
+  },
+  "personal-finance/debt-planner.html": {
+    "name": "Debt Snowball vs Avalanche Planner and DTI Ratio",
+    "description": "Put all your debts in one plan. Compare snowball, avalanche and current payments by payoff date and interest, and work out your debt-to-income ratio.",
+    "image": "research"
+  },
+  "personal-finance/savings-goals.html": {
+    "name": "Savings Goal Tracker and Emergency Fund Calculator",
+    "description": "Work out how big your emergency fund should be, set savings goals, and see how much to put away each month to reach them on time. Free, no sign-up.",
+    "image": "research"
+  },
+  "personal-finance/loan-calculator.html": {
+    "name": "Loan Calculator: Payments, Amortization and Refinancing",
+    "description": "Work out the monthly payment, total interest and full amortization schedule for any loan. Compare two offers with fees and check if refinancing pays off.",
+    "image": "research"
+  },
+  "personal-finance/deposit-calculator.html": {
+    "name": "CD, Fixed Deposit and Recurring Deposit Calculator",
+    "description": "Calculate interest and yield on a CD, fixed deposit or recurring deposit. Compare up to three banks, include tax and inflation, and track maturity dates.",
+    "image": "research"
+  },
+  "personal-finance/insurance.html": {
+    "name": "Insurance Manager and Life Insurance Needs Calculator",
+    "description": "Keep every policy, premium and renewal date in one list. Estimate how much life cover your family needs and compare the yearly cost of two health plans.",
+    "image": "research"
+  },
+  "personal-finance/investment-allocation.html": {
+    "name": "Portfolio Rebalancing and Asset Allocation Calculator",
+    "description": "Compare your investments with your target mix and see what to buy or sell to rebalance, or where to put new money. Work out what yearly fees cost you.",
+    "image": "research"
   }
 }

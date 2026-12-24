@@ -912,5 +912,15 @@
   "/markets/compare.html": "/markets/compare",
   "/markets/watchlist.html": "/markets/watchlist",
   "/markets/economic-data.html": "/markets/economic-data",
-  "/markets/filings.html": "/markets/filings"
+  "/markets/filings.html": "/markets/filings",
+  "/personal-finance.html": "/personal-finance",
+  "/personal-finance/budgeting.html": "/personal-finance/budgeting",
+  "/personal-finance/income-and-expenses.html": "/personal-finance/income-and-expenses",
+  "/personal-finance/net-worth.html": "/personal-finance/net-worth",
+  "/personal-finance/debt-planner.html": "/personal-finance/debt-planner",
+  "/personal-finance/savings-goals.html": "/personal-finance/savings-goals",
+  "/personal-finance/loan-calculator.html": "/personal-finance/loan-calculator",
+  "/personal-finance/deposit-calculator.html": "/personal-finance/deposit-calculator",
+  "/personal-finance/insurance.html": "/personal-finance/insurance",
+  "/personal-finance/investment-allocation.html": "/personal-finance/investment-allocation"
 }

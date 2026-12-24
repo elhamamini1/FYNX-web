@@ -60,14 +60,16 @@ function storyCard(row){const data=row.data,card=node('article');card.className=
  const keep=node('button',data.saved?'Unsave':'Save');keep.type='button';keep.title=data.saved?'Move to recently read':'Keep in saved stories';keep.onclick=()=>work(()=>save('readingRecords',row.id,{saved:!data.saved}));actions.append(keep);
  const foot=node('div');foot.className='ws-card-foot';const more=node('button','Edit details');more.type='button';more.onclick=()=>editor(row);const del=node('button','Delete');del.type='button';del.className='ws-danger';del.onclick=()=>{if(confirm('Delete this story from your FYNX account on every device?'))work(()=>remove('readingRecords',row.id));};foot.append(more,del);
  card.append(actions,foot);return card;}
+/* FYNX Money keeps its records in this domain. They are not presets, and editing one here could damage it, so they are managed at /personal-finance. */
+const visible=domain=>sync.records(domain).filter(r=>!(domain==='calculatorPresets'&&r.id.startsWith('money.')));
 function render(){
  const d=definitions[active];$('workspace-heading').textContent=d.label;$('workspace-description').textContent=d.description;$('workspace-add').hidden=!d.fields.length||d.noCreate;$('workspace-add').disabled=!sync.uid||!sync.ready;
  document.querySelectorAll('#workspace-tabs button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.domain===active)));
- for(const [domain,count]of tabs){const n=sync.uid?sync.records(domain).length:0;count.textContent=n?String(n):'';}
+ for(const [domain,count]of tabs){const n=sync.uid?visible(domain).length:0;count.textContent=n?String(n):'';}
  const current=document.querySelector('#workspace-tabs button[aria-current=true]');if(current&&current.scrollIntoView&&!render.scrolled){render.scrolled=true;try{current.scrollIntoView({block:'nearest',inline:'center'});}catch{}}
  const list=$('workspace-list');list.replaceChildren();const old=document.querySelector('.ws-toolbar');if(old)old.remove();
  if(!sync.uid){list.append(emptyState('Sign in to see your saved work. Earlier browser data is available through the import controls.'));return;}
- const all=sync.records(active);if(!all.length){list.append(sync.ready?emptyState((EMPTY[active]||['Nothing saved here yet.'])[0]):node('p','Loading your shared account…'));return;}
+ const all=visible(active);if(!all.length){list.append(sync.ready?emptyState((EMPTY[active]||['Nothing saved here yet.'])[0]):node('p','Loading your shared account…'));return;}
  if(all.length>1||active==='readingRecords')list.before(toolbar(all));
  const q=filterText.trim().toLowerCase();
  let rows=all.filter(r=>active!=='readingRecords'||storyView==='all'||(storyView==='saved')===!!r.data.saved).filter(r=>!q||JSON.stringify([titleOf(r.data,d),r.data.source,r.data.symbols,r.data.market,r.data.question,r.data.notes,hostOf(r.data.url||'')]).toLowerCase().includes(q));

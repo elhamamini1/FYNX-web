@@ -513,5 +513,55 @@
     "page": "markets/filings.html",
     "layout": "standalone",
     "section": "TOOLS"
+  },
+  {
+    "page": "personal-finance.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "personal-finance/budgeting.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "personal-finance/income-and-expenses.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "personal-finance/net-worth.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "personal-finance/debt-planner.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "personal-finance/savings-goals.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "personal-finance/loan-calculator.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "personal-finance/deposit-calculator.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "personal-finance/insurance.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "personal-finance/investment-allocation.html",
+    "layout": "standalone",
+    "section": "TOOLS"
   }
 ]

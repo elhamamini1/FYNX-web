@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-24 — Personal Finance products (phase 1)
+
+- New: ten free pages under `/personal-finance`: dashboard, budget, income and expenses, net worth, debt planner, savings goals, loans, deposits, insurance and investment allocation. An entry made on one page is used by the others.
+- Records stay in the browser. A signed-in reader can choose to keep them in the FYNX account, download a copy, restore it or delete everything. No bank login, no prices, no transactions.
+- Finance Map: 164 topic pages have a button to the tool that serves them. `docs/FINANCE-COVERAGE.md` lists all 691 topics as live, planned or reference.
+- Menus: the Personal Finance group lists the new tools. My workspace keeps money records off the calculator presets list.
+- Details, limits and open decisions: `docs/FINANCE-PRODUCTS.md`. After an edit: `npm run build:money`, then `npm run test:desk`.
+
 ## 2026-12-24 — A page for every name on the Finance Map
 
 - New: 691 pages at `/finance-map/<name>`, such as `/finance-map/net-present-value`. Each has a definition, how it works, why it matters, an example, what to watch out for, related terms and its own branch of the map.

@@ -69,6 +69,10 @@
       ['Design','design']
     ]],
     ['Personal Finance', [
+      ['My Money dashboard','/personal-finance'], ['Budget planner','/personal-finance/budgeting'], ['Income and spending','/personal-finance/income-and-expenses'],
+      ['Net worth tracker','/personal-finance/net-worth'], ['Debt planner','/personal-finance/debt-planner'], ['Savings goals','/personal-finance/savings-goals'],
+      ['Loan calculator','/personal-finance/loan-calculator'], ['Deposit calculator','/personal-finance/deposit-calculator'], ['Insurance manager','/personal-finance/insurance'],
+      ['Investment allocation','/personal-finance/investment-allocation'],
       ['Personal Finance','personal-finance'], ['Saving Money','saving'],
       ['Banking','banking'], ['Credit Cards','credit-cards'], ['Credit Scores','credit-scores'],
       ['Taxes','taxes'], ['Retirement','retirement'],

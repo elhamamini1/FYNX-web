@@ -5,9 +5,10 @@
 .research-page .ft-text h1{font-size:clamp(32px,4vw,50px);line-height:1.1;font-weight:650;letter-spacing:-1.2px;margin:0 0 18px;text-wrap:balance}
 .ft .ft-text p:not(.ft-note):not(#x){color:var(--fynx-text)!important}
 .ft-text .ft-definition{font-size:clamp(19px,1.6vw,22px);line-height:1.5;margin:0 0 24px}
-.ft-go{margin:0 0 34px}
+.ft-go{margin:0 0 34px;display:flex;flex-wrap:wrap;gap:12px}
 .ft .ft-button{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:6px;background:var(--fm-amber);color:var(--fm-on)!important;font-size:16px;font-weight:650;text-decoration:none!important}
 .ft .ft-button:hover{background:#ffd27f}
+.ft .ft-do{background:var(--fynx-text);color:var(--fynx-bg)!important}.ft .ft-do:hover{background:var(--fynx-text);opacity:.86}
 .research-page .ft-text h2{font-size:23px;font-weight:650;letter-spacing:-.4px;margin:32px 0 8px}
 .ft-text section>p{font-size:17px;line-height:1.65;margin:0}
 .ft .ft-text section>p a:not(#x){display:inline!important;min-height:0!important;min-width:0!important;padding:0!important;color:inherit!important;text-decoration:underline;text-decoration-color:var(--fm-trace);text-decoration-thickness:2px;text-underline-offset:3px}
