@@ -15,4 +15,3 @@ Left alone on purpose: `/tools/forex`, `/tools/pip`, `/video` and `/market-memor
 
 - **Results are not known yet.** Search volumes are from 10 December 2026. Rankings and clicks need Google Search Console, which is not connected. Expect weeks, not days.
 - "Portfolio optimizer" (1,300 searches a month, easy) and "bloomberg terminal alternative" (480): FYNX has no optimizer, so no page claims one. It would be a good free tool to build.
-- `verify-discovery.cjs` reports a missing return path on `/finance-api`. It did so before this work.

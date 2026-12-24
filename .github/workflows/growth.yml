@@ -22,6 +22,12 @@ on:
       - 'assets/js/company-products.js'
       - 'assets/js/saved-settings-core.js'
       - 'content/promotions.json'
+      - 'content/calculator-examples.cjs'
+      - 'content/product-seo.cjs'
+      - 'scripts/site-page-metadata.json'
+      - 'scripts/build-site-metadata.cjs'
+      - 'scripts/test-search-examples.cjs'
+      - 'tools/*.html'
       - 'cookie-policy.html'
       - 'privacy.html'
       - 'backend/growth*'
@@ -44,4 +50,4 @@ jobs:
       - run: npm ci --prefix backend --no-audit --no-fund
       - run: |
           shopt -s nullglob
-          node --test scripts/test-growth*.cjs scripts/test-onboarding.cjs* backend/growth*.test.cjs
+          node --test scripts/test-growth*.cjs scripts/test-onboarding.cjs* scripts/test-search-examples.cjs backend/growth*.test.cjs
