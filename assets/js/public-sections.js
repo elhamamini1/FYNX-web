@@ -118,7 +118,7 @@
     const path = build ? '/news/' + route : route;
     return {label, path, build, slug:path.split('/').pop()};
   })}));
-  const desks = Object.fromEntries(groups.flatMap(g => g.entries).filter(e => e.build || /^\/(?:opinion|business-review|news\/(?:world|politics|economics|markets|finance|industries|technology|energy))$/.test(e.path)).map(e => [e.slug,e]));
+  const desks = Object.fromEntries(groups.flatMap(g => g.entries).filter(e => e.build || /^\/(?:opinion|business-review|news\/(?:world|politics|economics|markets|finance|industries|technology|energy))$/.test(e.path)).map(e => [e.path === '/business-review' ? 'businessweek' : e.slug,e])); // The story archive keeps its first name for this section.
   const directory = {groups, desks};
   if (typeof module === 'object') module.exports = directory;
   else root.FynxSections = directory;
