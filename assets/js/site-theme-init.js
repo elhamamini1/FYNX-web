@@ -95,6 +95,11 @@
     const nextSteps = () => { if (!document.querySelector('.resource-related') || document.querySelector('script[data-related-next]')) return; const s = document.createElement('script'); s.src = '/assets/js/related-next.js?v=20261210-account-home-trader-1'; s.defer = true; s.dataset.relatedNext = '1'; document.head.appendChild(s); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', nextSteps, {once: true}); else nextSteps();
   }
+  // One relevant product suggestion near the end of public pages, with strict limits (promotions.js).
+  if (typeof document.addEventListener === 'function' && !/^\/(?:auth|pro|welcome|owner|profile|account-settings|security|notifications|preferences|workspace|terminal|app-return|open-app|privacy|terms|cookie-policy|contact|invite)(?:[/.]|$)/.test(location.pathname)) {
+    const suggest = () => { if (document.querySelector('script[data-promotions]')) return; const s = document.createElement('script'); s.src = '/assets/js/promotions.js?v=20261224-promotions-1'; s.defer = true; s.dataset.promotions = '1'; document.head.appendChild(s); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', suggest, {once: true}); else suggest();
+  }
   // Long resource lists and product guides become compact, visual blocks (assets/js/page-polish.js).
   if (typeof document.addEventListener === 'function') {
     const polish = () => { if (!document.querySelector('.hub-directory, .product-seo-content') || document.querySelector('script[data-page-polish]')) return; const s = document.createElement('script'); s.src = '/assets/js/page-polish.js?v=20261211-polish-2'; s.defer = true; s.dataset.pagePolish = '1'; document.head.appendChild(s); };
