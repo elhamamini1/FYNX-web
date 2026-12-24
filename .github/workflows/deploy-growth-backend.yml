@@ -1,0 +1,96 @@
+name: Deploy FYNX growth backend
+
+# check       Read-only. Lists missing permissions and compares the live membership code with Git.
+# growth      Deploys the chosen growth functions as their own Firebase codebase. Cannot touch any other function.
+# membership  Updates the code of consumerLiveWorkspace and consumerLiveWebhook only. Settings, secrets and prices stay.
+#             Refuses if the live code is not in Git, verifies byte for byte, and rolls back by itself on failure.
+# probe       Calls the deployed functions from outside. Changes nothing.
+# Email, invitations and offers stay off: this workflow has no switch for them.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [check, growth, membership, probe]
+        default: check
+      parts:
+        description: 'Growth parts: analytics, dashboard, mail, invites'
+        type: string
+        default: 'analytics,dashboard'
+concurrency:
+  group: fynx-growth-production
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22', cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - run: npm ci --prefix backend --no-audit --no-fund
+      - run: node --test backend/growth*.test.cjs backend/consumer*.test.cjs
+  production:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment: firebase-api-deploy
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      PROJECT_ID: fynx-c7a28
+      WORK_DIR: .deploy-work
+      FYNX_GROWTH_PARTS: ${{ inputs.parts }}
+      FYNX_OWNER_UIDS: ${{ vars.FYNX_OWNER_UIDS }}
+      FYNX_CLOUDFLARE_ZONES: ${{ vars.FYNX_CLOUDFLARE_ZONES }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - id: auth
+        if: inputs.mode != 'probe'
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+          token_format: access_token
+          create_credentials_file: ${{ inputs.mode == 'growth' }}
+      - name: Growth permissions (read-only)
+        if: inputs.mode == 'check' || inputs.mode == 'growth'
+        continue-on-error: ${{ inputs.mode == 'check' }}
+        env: {ACCESS_TOKEN: '${{ steps.auth.outputs.access_token }}'}
+        run: node .github/scripts/fynx-growth-deploy.cjs permissions
+      - name: Compare live membership code with Git (read-only)
+        if: inputs.mode == 'check' || inputs.mode == 'membership'
+        env: {ACCESS_TOKEN: '${{ steps.auth.outputs.access_token }}'}
+        run: node .github/scripts/fynx-growth-deploy.cjs membership inventory
+      - name: Prepare growth functions
+        id: bundle
+        if: inputs.mode == 'growth'
+        run: |
+          node .github/scripts/fynx-growth-deploy.cjs prepare
+          npm install --prefix .deploy-growth/functions --omit=dev --ignore-scripts --no-audit --no-fund
+          npm install --global --ignore-scripts firebase-tools@15
+      - name: Deploy growth functions
+        if: inputs.mode == 'growth'
+        working-directory: .deploy-growth
+        # No --force: the CLI may not delete anything.
+        run: firebase deploy --only "${{ steps.bundle.outputs.only }}" --project "$PROJECT_ID" --non-interactive
+      - name: Deploy membership code
+        id: membership
+        if: inputs.mode == 'membership'
+        env: {ACCESS_TOKEN: '${{ steps.auth.outputs.access_token }}'}
+        run: node .github/scripts/fynx-growth-deploy.cjs membership deploy
+      - name: Roll back membership code
+        if: failure() && inputs.mode == 'membership' && steps.membership.outcome == 'failure'
+        env: {ACCESS_TOKEN: '${{ steps.auth.outputs.access_token }}'}
+        run: node .github/scripts/fynx-growth-deploy.cjs membership rollback
+      - name: Check from outside
+        if: inputs.mode == 'growth' || inputs.mode == 'probe'
+        run: node .github/scripts/fynx-growth-deploy.cjs probe

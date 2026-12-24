@@ -32,3 +32,6 @@ assets/config/satellite.json
 .deploy-data/
 .deploy-enterprise/
 __pycache__/
+
+.deploy-growth/
+.deploy-work/
