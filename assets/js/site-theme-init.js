@@ -143,5 +143,5 @@
   } catch {}
   document.documentElement.dataset.theme = theme;
   document.documentElement.style.colorScheme = theme;
-  document.documentElement.style.backgroundColor = theme === 'light' ? '#ffffff' : '#0b0c0c';
+  document.documentElement.style.backgroundColor = theme === 'light' ? '#ffffff' : '#000000';
 })();

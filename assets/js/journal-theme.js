@@ -6,7 +6,7 @@
     document.documentElement.dataset.theme = theme;
     document.documentElement.style.colorScheme = theme;
     document.documentElement.dataset.fynxTheme = theme;
-    document.documentElement.style.backgroundColor = theme === 'light' ? '#ffffff' : '#0b0c0c';
+    document.documentElement.style.backgroundColor = theme === 'light' ? '#ffffff' : '#000000';
     if (!document.body) return;
     document.body.classList.toggle('dark-mode', theme === 'dark');
     document.body.classList.toggle('light-mode', theme === 'light');

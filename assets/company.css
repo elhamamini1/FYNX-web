@@ -1,7 +1,7 @@
 /* Company stories: restrained editorial layouts, shared with the FYNX theme. */
 html {scroll-behavior:smooth;scroll-padding-top:30px}
 html body.company-page {margin:0;--story-paper:#f1f4ef;--story-ink:#1c3027;--story-soft:#dfe7df;line-height:1.65}
-html[data-theme=dark] body.company-page {--story-paper:#141c17;--story-ink:#d7e5d9;--story-soft:#293a2e}
+html[data-theme=dark] body.company-page {--story-paper:#0a0a0a;--story-ink:#d7e5d9;--story-soft:#1c1c1c}
 .company-page a {color:inherit;text-decoration:none}
 .company-page button {font:inherit;cursor:pointer}
 .company-page em {font-family:Georgia,'Times New Roman',serif;font-weight:400}

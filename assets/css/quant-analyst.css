@@ -1,7 +1,7 @@
 html[data-theme=dark] body.quant-page{
- --desk-bg:var(--terminal-bg,#101512);--desk-paper:var(--terminal-panel,#19221d);
+ --desk-bg:var(--terminal-bg,#000000);--desk-paper:var(--terminal-panel,#121212);
  --desk-ink:var(--terminal-text,#ecf2ee);--desk-muted:var(--terminal-muted,#a7b7ae);
- --desk-line:var(--terminal-line,#34433a);--desk-soft:#232f29;--desk-accent:#a5d2ba;
+ --desk-line:var(--terminal-line,#333333);--desk-soft:#1c1c1c;--desk-accent:#a5d2ba;
  --desk-good:#79dbab;--desk-bad:#ff9992;--desk-warn:#f2c46b;
  --desk-warm:#382e1d;--desk-cool:#17382b;--desk-red:#3b2425;
  --desk-blue:#93c1ff;--desk-orange:#feb575;

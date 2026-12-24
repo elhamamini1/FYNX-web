@@ -31,18 +31,18 @@ html body[data-fynx-layout="landing"] .workspace-resource:hover .workspace-icon,
 
 /* ---------- Tools: working calculator + calculator index ---------- */
 .fw-calc-wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:48px;align-items:start}
-.fw-calc{position:sticky;top:110px;padding:28px;border-radius:14px;background:#0e1512;color:#e8eee9;box-shadow:0 24px 60px #0b120e33;font-family:Inter,Arial,sans-serif}
-.fw-calc-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid #2a3830}
+.fw-calc{position:sticky;top:110px;padding:28px;border-radius:14px;background:var(--dk-0e1512,#0e1512);color:#e8eee9;box-shadow:0 24px 60px #0b120e33;font-family:Inter,Arial,sans-serif}
+.fw-calc-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--dk-2a3830,#2a3830)}
 .fw-calc .fw-wordmark{font-weight:800;letter-spacing:.02em;font-size:13px}.fw-calc .fw-wordmark span{color:#8fa198;font:500 11px ui-monospace,monospace;letter-spacing:.08em}
 .fw-calc-badge{display:inline-flex;align-items:center;gap:7px;color:#b4cfbd;font:600 11px/1 Inter,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase}
 .fw-calc-badge:before{content:"";width:7px;height:7px;border-radius:50%;background:#4cc38a}
 .fw-calc h3{margin:22px 0 18px;font-size:24px;line-height:1.2;letter-spacing:-.03em;color:#fff}
 .fw-calc-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .fw-calc label{display:flex;flex-direction:column;gap:7px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a2afa7}
-.fw-calc input,.fw-calc select{box-sizing:border-box;width:100%;min-height:46px;padding:0 13px;border:1px solid #2f3e35;border-radius:9px;background:#141d18;color:#fff;font:600 16px/1 ui-monospace,SFMono-Regular,Menlo,monospace;text-transform:none;letter-spacing:0}
+.fw-calc input,.fw-calc select{box-sizing:border-box;width:100%;min-height:46px;padding:0 13px;border:1px solid var(--dk-2f3e35,#2f3e35);border-radius:9px;background:var(--dk-141d18,#141d18);color:#fff;font:600 16px/1 ui-monospace,SFMono-Regular,Menlo,monospace;text-transform:none;letter-spacing:0}
 .fw-calc input:focus,.fw-calc select:focus{outline:2px solid #4cc38a;outline-offset:1px;border-color:transparent}
-.fw-calc-out{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:1px;margin:22px 0 14px;border-radius:10px;overflow:hidden;background:#2a3830}
-.fw-calc-out>div{display:flex;flex-direction:column;gap:6px;padding:16px;background:#121a16;min-width:0}
+.fw-calc-out{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:1px;margin:22px 0 14px;border-radius:10px;overflow:hidden;background:var(--dk-2a3830,#2a3830)}
+.fw-calc-out>div{display:flex;flex-direction:column;gap:6px;padding:16px;background:var(--dk-121a16,#121a16);min-width:0}
 .fw-calc-out span{font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:#8fa198}
 .fw-calc-out strong{font:700 19px/1.1 ui-monospace,SFMono-Regular,Menlo,monospace;color:#fff;overflow-wrap:anywhere}
 .fw-calc-main strong{font-size:27px;color:#7fe0ad}
@@ -83,8 +83,8 @@ html body[data-fynx-layout="landing"] .workspace-resource:hover .workspace-icon,
 @media(prefers-reduced-motion:reduce){.fw-tv-label i{animation:none}.fw-step,.fw-tool-row,.workspace-icon{transition:none}}
 
 /* Win over the site-wide form, heading and nav-pill rules inside the dark calculator and the calculator index. */
-html body .fw-calc :is(input,select){background:#141d18!important;color:#fff!important;border:1px solid #2f3e35!important;border-radius:9px!important}
-html body .fw-calc select option{background:#141d18;color:#fff}
+html body .fw-calc :is(input,select){background:var(--dk-141d18,#141d18)!important;color:#fff!important;border:1px solid var(--dk-2f3e35,#2f3e35)!important;border-radius:9px!important}
+html body .fw-calc select option{background:var(--dk-141d18,#141d18);color:#fff}
 html body[data-fynx-layout="landing"] .fw-calc h3{color:#fff!important}
 html body[data-fynx-layout="landing"] .fw-calc label{color:#a2afa7!important}
 html body .fw-tool-list .fw-tool-row{border-radius:0;font-size:inherit;font-weight:inherit;letter-spacing:normal;box-shadow:none}
@@ -127,3 +127,6 @@ html body[data-fynx-layout="landing"] :is(.fw-step,.fw-tool-row):focus-visible{o
 @media (max-height: 720px){
   html body[data-fynx-layout="landing"] .fw-calc{position:static}
 }
+
+/* Black dark theme: these surfaces are shared with the white theme, which keeps the fallback value written in each rule. */
+html[data-theme=dark]{--dk-0e1512:#0a0a0a;--dk-121a16:#0f0f0f;--dk-141d18:#141414;--dk-2a3830:#2e2e2e;--dk-2f3e35:#333333}

@@ -4,7 +4,7 @@
   font:16px/1.5 Inter,Arial,sans-serif;color:var(--ink);min-height:100vh;overflow-wrap:anywhere
 }
 html[data-theme=dark] .audio-library,body.dark-mode .audio-library {
-  --ink:#f4f7f4;--sub:#b1c4bc;--accent:#93dbb8;--rule:#33423b;--paper:#101914
+  --ink:#f4f7f4;--sub:#b1c4bc;--accent:#93dbb8;--rule:#333333;--paper:#000000
 }
 .audio-library .audio-title,.audio-filter,.audio-results {display:flex;justify-content:space-between;align-items:center;gap:16px}
 .audio-library h1 {margin:0;font-size:clamp(38px,6vw,68px);letter-spacing:-.055em;line-height:1.1;color:var(--ink)}

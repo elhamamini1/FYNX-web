@@ -4,7 +4,7 @@ html body[data-fynx-terminal][data-fynx-layout=landing] #header {
   z-index: 1000 !important;
 }
 html body[data-fynx-terminal][data-fynx-layout=landing] #header .fynx-menu-panel a:is(:hover, :focus-visible) {
-  background: #26382e !important;
+  background: var(--dk-26382e,#26382e) !important;
   color: #fff !important;
 }
 
@@ -15,7 +15,7 @@ html body[data-fynx-terminal] {
   --terminal-line: #d9dddb;
   --terminal-muted: #64716a;
   --terminal-green: #174c3b;
-  --terminal-header: #070b09;
+  --terminal-header: var(--dk-070b09,#070b09);
   --terminal-header-text: #f8faf9;
   --terminal-header-muted: #b2bcb6;
   --terminal-header-line: #303832;
@@ -69,10 +69,10 @@ html body[data-fynx-terminal] {
 }
 
 html[data-theme=dark] body[data-fynx-terminal] {
-  --terminal-bg: #101512;
-  --terminal-panel: #19211c;
+  --terminal-bg: #000000;
+  --terminal-panel: #121212;
   --terminal-text: #edf2ef;
-  --terminal-line: #354039;
+  --terminal-line: #333333;
   --terminal-muted: #a6b4ab;
   --terminal-green: #a5d2ba;
   --fynx-on-accent: #10291e;
@@ -358,7 +358,7 @@ html body[data-fynx-terminal][data-fynx-layout=workspace] .top-bar .icon-btn svg
 
 html body[data-fynx-terminal][data-fynx-layout=workspace] .nav-menu .nav-item:is(.active, [aria-current=page]) {
   color: #fff !important;
-  background: #16261c !important;
+  background: var(--dk-16261c,#16261c) !important;
   border-bottom-color: #9dcaaf !important;
 }
 
@@ -368,7 +368,7 @@ html body[data-fynx-terminal][data-fynx-layout=workspace] .nav-menu .nav-item::a
 
 html body[data-fynx-terminal][data-fynx-layout=workspace] .nav-menu .nav-item:hover {
   color: #fff !important;
-  background: #1c2520 !important;
+  background: var(--dk-1c2520,#1c2520) !important;
 }
 
 html body[data-fynx-terminal][data-fynx-layout=workspace] :is(.top-bar, .nav-menu) :focus-visible {
@@ -445,13 +445,13 @@ html body[data-fynx-terminal] > .terminal-navigation > a {
 
 html body[data-fynx-terminal] > .terminal-navigation > a[aria-current=page] {
   color: #fff !important;
-  background: #16261c;
+  background: var(--dk-16261c,#16261c);
   border-bottom-color: #9dcaaf;
 }
 
 html body[data-fynx-terminal] > .terminal-navigation > a:hover {
   color: #fff !important;
-  background: #1c2520;
+  background: var(--dk-1c2520,#1c2520);
 }
 
 html body[data-fynx-terminal] > .terminal-navigation > a:focus-visible {
@@ -566,9 +566,9 @@ html body[data-fynx-terminal] #header nav ul {
 }
 
 html body[data-fynx-terminal] :is(#header, .discovery-header, .pro-nav) :is(.fynx-menu-btn, .fynx-network-btn, .fynx-network-theme, .discovery-button) {
-  border: 1px solid #3a493f !important;
+  border: 1px solid var(--dk-3a493f,#3a493f) !important;
   border-radius: 1px !important;
-  background: #111a14 !important;
+  background: var(--dk-111a14,#111a14) !important;
   color: var(--terminal-header-text) !important;
   font-size: 11px;
   font-weight: 500;
@@ -576,8 +576,8 @@ html body[data-fynx-terminal] :is(#header, .discovery-header, .pro-nav) :is(.fyn
 }
 
 html body[data-fynx-terminal] :is(#header .fynx-menu-panel, #header .mobile-resources-panel) {
-  background: #111a14 !important;
-  border: 1px solid #3a493f !important;
+  background: var(--dk-111a14,#111a14) !important;
+  border: 1px solid var(--dk-3a493f,#3a493f) !important;
   border-radius: 0 !important;
   color: var(--terminal-header-text) !important;
 }
@@ -785,8 +785,8 @@ html body[data-fynx-terminal] :is(#header, .discovery-header, .pro-nav) :is(a, b
   }
   html body[data-fynx-terminal] #header :is(.mobile-menu, .mobile-resources-btn) {
     color: var(--terminal-header-text) !important;
-    background: #111a14 !important;
-    border-color: #3a493f !important;
+    background: var(--dk-111a14,#111a14) !important;
+    border-color: var(--dk-3a493f,#3a493f) !important;
     border-radius: 1px !important;
     min-height: 44px;
   }
@@ -797,3 +797,6 @@ html body[data-fynx-terminal] :is(#header, .discovery-header, .pro-nav) :is(a, b
     transition: none !important;
   }
 }
+
+/* Black dark theme: these surfaces are shared with the white theme, which keeps the fallback value written in each rule. */
+html[data-theme=dark]{--dk-070b09:#000000;--dk-111a14:#0f0f0f;--dk-16261c:#1a1a1a;--dk-1c2520:#1a1a1a;--dk-26382e:#1f1f1f;--dk-3a493f:#3a3a3a}

@@ -1,5 +1,5 @@
 /* Editorial layouts for the public resource pages. Kept separate from the homepage hero. */
-html:has(.editorial-page){--fynx-bg:#0b0c0c;--fynx-panel:#101212;--fynx-panel-2:#17201b;--fynx-line:#292d2c;--fynx-text:#f2f4f3;--fynx-muted:#a0a7a4;--fynx-accent:#c4dbd1;--fynx-shadow:none}
+html:has(.editorial-page){--fynx-bg:#000000;--fynx-panel:#0a0a0a;--fynx-panel-2:#121212;--fynx-line:#2a2a2a;--fynx-text:#f2f4f3;--fynx-muted:#a0a7a4;--fynx-accent:#c4dbd1;--fynx-shadow:none}
 html[data-theme=light]:has(.editorial-page){--fynx-bg:#fff;--fynx-panel:#fff;--fynx-panel-2:#f3f5f4;--fynx-line:#e0e5e2;--fynx-text:#171c19;--fynx-muted:#626b66;--fynx-accent:#345e49}
 html body.editorial-page{--text-muted:var(--fynx-muted);--text-soft:var(--fynx-muted);--text-faint:var(--fynx-muted);--panel-soft:var(--fynx-panel-2);--surface-3:var(--fynx-panel);--bg-2:var(--fynx-bg);line-height:1.65}
 .editorial-page *{box-sizing:border-box;min-width:0}

@@ -23,9 +23,9 @@ html body[data-fynx-layout="landing"] {
 html[data-theme="dark"] body[data-fynx-layout="landing"] {
   --landing-text: #f1f4f2;
   --landing-muted: #a8b0aa;
-  --landing-line: #303733;
-  --landing-panel: #101411;
-  --landing-soft: #191f1b;
+  --landing-line: #2a2a2a;
+  --landing-panel: #000000;
+  --landing-soft: #121212;
   --landing-accent: #a5d2bd;
   --fynx-on-accent: #10261d;
 }
@@ -321,13 +321,13 @@ html body[data-fynx-layout="landing"] .fw-link {
 html body[data-fynx-layout="landing"] .fw-showcase {
   --fw-text: #fff;
   --fw-muted: #b6bcb8;
-  --fw-line: #3a423d;
-  --fw-panel: #0c100d;
-  --fw-soft: #0c100d;
+  --fw-line: var(--dk-3a423d,#3a423d);
+  --fw-panel: var(--dk-0c100d,#0c100d);
+  --fw-soft: var(--dk-0c100d,#0c100d);
   --fw-accent: #b6d8c6;
   padding: 38px 32px;
-  border-block: 1px solid #0c100d;
-  background: #0c100d !important;
+  border-block: 1px solid var(--dk-0c100d,#0c100d);
+  background: var(--dk-0c100d,#0c100d) !important;
   color: #fff !important;
   font-family: inherit;
 }
@@ -388,11 +388,11 @@ html body[data-fynx-layout="landing"] .fw-terminal {
 html[data-theme="dark"] body[data-fynx-layout="landing"] .fw-terminal {
   --fw-text: #f1f4f2;
   --fw-muted: #a8b0aa;
-  --fw-line: #36443a;
-  --fw-panel: #1b241e;
-  --fw-soft: #253129;
+  --fw-line: #333333;
+  --fw-panel: #121212;
+  --fw-soft: #1c1c1c;
   --fw-accent: #a5d2bd;
-  border-color: #36443a;
+  border-color: #333333;
 }
 
 html body[data-fynx-layout="landing"] .fw-terminal-head {
@@ -461,8 +461,8 @@ html body[data-fynx-layout="landing"] .fynx-faq__a p { padding: 0 35px 18px 0; f
 html body[data-fynx-layout="landing"] > footer {
   margin: 0;
   padding: 32px 32px 18px;
-  border-top: 1px solid #0c100d;
-  background: #0c100d !important;
+  border-top: 1px solid var(--dk-0c100d,#0c100d);
+  background: var(--dk-0c100d,#0c100d) !important;
   color: #fff !important;
   box-shadow: none;
 }
@@ -569,3 +569,6 @@ html body[data-fynx-layout="landing"] .fynx-download .fynx-card { border-radius:
 html body[data-fynx-layout="landing"] .fynx-faq__item { overflow:hidden; margin-bottom:10px; }
 html body[data-fynx-layout="landing"] .fynx-faq__q { padding:12px 16px 12px 20px; }
 html body[data-fynx-layout="landing"] .fynx-faq__a p { padding:0 52px 18px 20px; }
+
+/* Black dark theme: these surfaces are shared with the white theme, which keeps the fallback value written in each rule. */
+html[data-theme=dark]{--dk-0c100d:#000000;--dk-3a423d:#333333}

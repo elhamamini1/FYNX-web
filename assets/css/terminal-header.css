@@ -1,16 +1,16 @@
 /* Compact Finance World masthead; activated only after enhancement succeeds. */
 html body[data-fynx-terminal].terminal-masthead-ready {
-  --terminal-header: #050605;
-  --terminal-header-line: #252a27;
+  --terminal-header: var(--dk-050605,#050605);
+  --terminal-header-line: var(--dk-252a27,#252a27);
 }
 
 html body[data-fynx-terminal] .terminal-utility {
   position: relative;
   z-index: 31;
   min-height: 25px;
-  background: #151715;
+  background: var(--dk-151715,#151715);
   color: #aeb6b1;
-  border-bottom: 1px solid #262b27;
+  border-bottom: 1px solid var(--dk-262b27,#262b27);
   font: 11px/1.4 Arial, Helvetica, sans-serif;
 }
 html body[data-fynx-terminal] .terminal-header-inner {
@@ -159,9 +159,9 @@ html body[data-fynx-terminal] .terminal-header-search {
   min-width: 0;
   min-height: 34px;
   margin: 0;
-  border: 1px solid #2b302c;
+  border: 1px solid var(--dk-2b302c,#2b302c);
   border-radius: 0;
-  background: #1a1d1a;
+  background: var(--dk-1a1d1a,#1a1d1a);
   box-sizing: border-box;
 }
 html body[data-fynx-terminal] .terminal-header-search:focus-within { border-color: #a5d2ba; }
@@ -206,7 +206,7 @@ html body[data-fynx-terminal] .terminal-quick-add {
   flex: 0 0 auto;
   min-height: 33px;
   padding: 7px 12px !important;
-  border: 1px solid #555e57 !important;
+  border: 1px solid var(--dk-555e57,#555e57) !important;
   border-radius: 0 !important;
   background: transparent !important;
   color: #fff !important;
@@ -232,8 +232,8 @@ html body[data-fynx-terminal].terminal-masthead-ready[data-fynx-layout=workspace
 html body[data-fynx-terminal].terminal-masthead-ready[data-fynx-layout=workspace] #publicAccountLinks a:last-child {
   min-height: 33px;
   padding: 7px 11px !important;
-  border: 1px solid #333e36;
-  background: #17231b;
+  border: 1px solid var(--dk-333e36,#333e36);
+  background: var(--dk-17231b,#17231b);
   color: #dce9e0 !important;
   font-size: 11px !important;
   line-height: 1.3;
@@ -269,7 +269,7 @@ html body[data-fynx-terminal].terminal-masthead-ready[data-fynx-layout=workspace
 html body[data-fynx-terminal].terminal-masthead-ready > .terminal-navigation {
   min-height: 38px;
   padding-inline: max(var(--terminal-gutter), calc((100vw - var(--terminal-width)) / 2 + var(--terminal-gutter))) !important;
-  border-top: 1px solid #202620 !important;
+  border-top: 1px solid var(--dk-202620,#202620) !important;
 }
 html body[data-fynx-terminal].terminal-masthead-ready[data-fynx-layout=workspace] .nav-menu .nav-item,
 html body[data-fynx-terminal].terminal-masthead-ready > .terminal-navigation > a {
@@ -416,16 +416,16 @@ html[data-theme=dark] .terminal-down { color: #ff8e96; }
 }
 
 /* News sections and a persistent, explicit regional reading preference. */
-html body[data-fynx-terminal] .terminal-edition select { max-width:165px; min-height:25px; padding:2px 22px 2px 8px; border:0; border-left:1px solid #41443f; border-radius:0; background:#171a17; color:#fff; font:600 11px Arial,Helvetica,sans-serif; cursor:pointer; }
-html body[data-fynx-terminal] .terminal-edition option { background:#171a17; color:#fff; }
-html body[data-fynx-terminal] .terminal-topic-nav { grid-column:1/-1; grid-row:2; min-width:0; background:#1d211e; color:#fff; border-top:1px solid #303630; position:relative; z-index:45; }
+html body[data-fynx-terminal] .terminal-edition select { max-width:165px; min-height:25px; padding:2px 22px 2px 8px; border:0; border-left:1px solid var(--dk-41443f,#41443f); border-radius:0; background:var(--dk-171a17,#171a17); color:#fff; font:600 11px Arial,Helvetica,sans-serif; cursor:pointer; }
+html body[data-fynx-terminal] .terminal-edition option { background:var(--dk-171a17,#171a17); color:#fff; }
+html body[data-fynx-terminal] .terminal-topic-nav { grid-column:1/-1; grid-row:2; min-width:0; background:var(--dk-1d211e,#1d211e); color:#fff; border-top:1px solid var(--dk-303630,#303630); position:relative; z-index:45; }
 html body[data-fynx-terminal] .terminal-topic-inner { max-width:var(--terminal-width); margin:auto; padding:0 var(--terminal-gutter); display:flex; align-items:center; gap:25px; min-height:42px; }
 html body[data-fynx-terminal] .terminal-topic-inner > a, html body[data-fynx-terminal] .terminal-topic-more > summary { display:flex; align-items:center; min-height:42px; color:#f5f7f5 !important; font:600 12px Arial,Helvetica,sans-serif; white-space:nowrap; text-decoration:none; cursor:pointer; }
 html body[data-fynx-terminal] .terminal-topic-inner > a:hover, html body[data-fynx-terminal] .terminal-topic-inner > a[aria-current=page] { color:#9fd8b9 !important; box-shadow:inset 0 -2px #9fd8b9; }
 html body[data-fynx-terminal] .terminal-topic-home { color:#fb7777 !important; }
 html body[data-fynx-terminal] .terminal-topic-more { position:relative; margin-left:auto; }
 html body[data-fynx-terminal] .terminal-topic-more > summary:after { content:'⌄'; margin-left:8px; }
-html body[data-fynx-terminal] .terminal-topic-menu { position:absolute; right:0; top:100%; width:190px; background:#202620; border:1px solid #414a42; box-shadow:0 10px 20px #0003; padding:8px; }
+html body[data-fynx-terminal] .terminal-topic-menu { position:absolute; right:0; top:100%; width:190px; background:var(--dk-202620,#202620); border:1px solid var(--dk-414a42,#414a42); box-shadow:0 10px 20px #0003; padding:8px; }
 html body[data-fynx-terminal] .terminal-topic-menu a { display:block; padding:12px; color:#fff !important; font-size:12px; text-decoration:none; }
 html body[data-fynx-terminal] .terminal-topic-menu a:hover { background:#354537; }
 html body[data-fynx-terminal].terminal-masthead-ready[data-fynx-layout=workspace] .dashboard-container { grid-template-rows:auto auto auto auto auto; }
@@ -490,10 +490,10 @@ html body[data-fynx-terminal] .terminal-topic-inner > .terminal-topic-personal {
 }
 
 /* [site-qa] Keep the header "edition" picker dark on every page; the shared form-field style was turning it into a light box on Calculator, Journal and other tool pages. */
-html body[data-fynx-terminal] .terminal-edition select { background:#171a17 !important; color:#fff !important; }
+html body[data-fynx-terminal] .terminal-edition select { background:var(--dk-171a17,#171a17) !important; color:#fff !important; }
 
 /* [site-qa] iPhone: Safari draws its own white dropdown style unless appearance is reset; keep the dark picker with a drawn arrow. */
-html body[data-fynx-terminal] .terminal-edition select { -webkit-appearance:none !important; appearance:none !important; background:#171a17 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 8px center !important; color:#fff !important; border-radius:0 !important; }
+html body[data-fynx-terminal] .terminal-edition select { -webkit-appearance:none !important; appearance:none !important; background:var(--dk-171a17,#171a17) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 8px center !important; color:#fff !important; border-radius:0 !important; }
 /* [site-qa] iPhone: the "More" topics menu opened off the left edge of the screen; open it from the left and keep it inside the screen. */
 @media(max-width:850px){
   html body[data-fynx-terminal] .terminal-topic-menu { left:0; right:auto; width:min(240px, calc(100vw - 32px)); max-height:min(70vh, 480px); overflow-y:auto; z-index:60; }
@@ -590,7 +590,7 @@ html body[data-fynx-terminal]:not(#fx-boost) .terminal-edition-face { display:no
   html body[data-fynx-terminal]:not(#fx-boost) .terminal-topic-inner > a, html body[data-fynx-terminal]:not(#fx-boost) .terminal-topic-more > summary { min-height:40px !important; font-size:12px !important; white-space:nowrap !important; padding-right:0 !important; flex:0 0 auto; }
   html body[data-fynx-terminal]:not(#fx-boost) .terminal-topic-inner > .terminal-topic-personal { order:-1; }
   html body[data-fynx-terminal]:not(#fx-boost) .terminal-topic-inner > .terminal-topic-home { order:-2; }
-  html body[data-fynx-terminal]:not(#fx-boost) .terminal-topic-more { position:sticky !important; right:0; margin-left:auto !important; flex:0 0 auto; padding:0 16px 0 18px; background:linear-gradient(90deg, rgba(29,33,30,0), #1d211e 14px); }
+  html body[data-fynx-terminal]:not(#fx-boost) .terminal-topic-more { position:sticky !important; right:0; margin-left:auto !important; flex:0 0 auto; padding:0 16px 0 18px; background:linear-gradient(90deg, var(--dk-1d211e-0,rgba(29,33,30,0)), var(--dk-1d211e,#1d211e) 14px); }
   html body[data-fynx-terminal]:not(#fx-boost) .terminal-topic-menu { position:fixed !important; left:auto !important; right:12px !important; width:220px !important; }
 
   /* Workspace row and ticker. */
@@ -684,9 +684,9 @@ html body[data-fynx-terminal] .terminal-utility-actions > a:is(.terminal-utility
 /* Account controls on pages whose original header had none (Edge Radar, Macro Desk, Quant Analyst, tools):
    same bell, photo menu and Profile button as Home and Journal, at every width. */
 html body[data-fynx-terminal].terminal-masthead-ready .terminal-public-masthead > nav > .terminal-account { display:inline-flex !important; align-items:center; gap:10px; margin-left:4px; }
-html body[data-fynx-terminal].terminal-masthead-ready .terminal-account > .terminal-account-bell { display:inline-flex !important; align-items:center; justify-content:center; width:32px !important; height:32px !important; min-height:32px !important; padding:0 !important; margin:0 !important; border:1px solid #252a27; border-radius:2px; background:transparent; color:#f8faf9 !important; position:relative; }
+html body[data-fynx-terminal].terminal-masthead-ready .terminal-account > .terminal-account-bell { display:inline-flex !important; align-items:center; justify-content:center; width:32px !important; height:32px !important; min-height:32px !important; padding:0 !important; margin:0 !important; border:1px solid var(--dk-252a27,#252a27); border-radius:2px; background:transparent; color:#f8faf9 !important; position:relative; }
 html body[data-fynx-terminal].terminal-masthead-ready .terminal-account > .terminal-account-bell::after { content:""; position:absolute; inset:-6px; }
-html body[data-fynx-terminal].terminal-masthead-ready .terminal-account > .terminal-account-profile { display:inline-flex !important; align-items:center; height:32px; min-height:32px !important; padding:0 11px !important; background:#17231b; border:1px solid #333e36; border-radius:1px; color:#dce9e0 !important; font:600 12px/1 Inter,Arial,sans-serif !important; text-decoration:none; white-space:nowrap; position:relative; }
+html body[data-fynx-terminal].terminal-masthead-ready .terminal-account > .terminal-account-profile { display:inline-flex !important; align-items:center; height:32px; min-height:32px !important; padding:0 11px !important; background:var(--dk-17231b,#17231b); border:1px solid var(--dk-333e36,#333e36); border-radius:1px; color:#dce9e0 !important; font:600 12px/1 Inter,Arial,sans-serif !important; text-decoration:none; white-space:nowrap; position:relative; }
 html body[data-fynx-terminal].terminal-masthead-ready .terminal-account > .terminal-account-profile::after { content:""; position:absolute; inset:-6px -1px; }
 html body[data-fynx-terminal].terminal-masthead-ready .terminal-account > :is(.user-avatar, .fx-acct) { margin:0 !important; height:auto !important; min-height:0 !important; }
 html body[data-fynx-terminal].terminal-masthead-ready .terminal-account > div.user-avatar { width:36px; height:36px !important; border-radius:50%; background:#cfeedd; }
@@ -885,3 +885,6 @@ html body[data-fynx-terminal] .terminal-utility .terminal-utility-actions {flex-
 }
 /* Narrow tablets also leave API and Pro to the menu, as phones do. */
 @media (min-width:601px) and (max-width:860px){ html body[data-fynx-terminal] .terminal-utility-actions > a:not([class]) { display:none !important; } }
+
+/* Black dark theme: these surfaces are shared with the white theme, which keeps the fallback value written in each rule. */
+html[data-theme=dark]{--dk-050605:#000000;--dk-151715:#0a0a0a;--dk-171a17:#0f0f0f;--dk-17231b:#141414;--dk-1a1d1a:#141414;--dk-1d211e:#121212;--dk-202620:#1a1a1a;--dk-252a27:#262626;--dk-262b27:#262626;--dk-2b302c:#2e2e2e;--dk-303630:#2e2e2e;--dk-333e36:#333333;--dk-41443f:#404040;--dk-414a42:#404040;--dk-555e57:#595959;--dk-1d211e-0:rgba(18,18,18,0)}

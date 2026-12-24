@@ -1,6 +1,6 @@
 /* Macro Desk. Scoped to body.macro-page; follows the terminal light/dark theme. */
 body.macro-page{--md-bg:var(--terminal-bg,#f6f6f3);--md-paper:var(--terminal-panel,#fff);--md-ink:var(--terminal-text,#0c0d0f);--md-muted:var(--terminal-muted,#595d5b);--md-line:var(--terminal-line,#e3e3df);--md-green:#1f4d3a;--md-up:#1d4ed8;--md-down:#b54708;--md-cut:#c2570c;--md-cut2:#8a3c05;--md-hold:#8d918c;--md-hike:#2563eb;--md-hike2:#1e3a8a;--md-soft:#eeefea;--md-warn:#8a5a00}
-html[data-theme=dark] body.macro-page{--md-green:#a5d2ba;--md-up:#8fb6ff;--md-down:#f4a261;--md-cut:#f4a261;--md-cut2:#e07a2f;--md-hold:#7d8a82;--md-hike:#8fb6ff;--md-hike2:#5b8def;--md-soft:#222b25;--md-warn:#f2c46b}
+html[data-theme=dark] body.macro-page{--md-green:#a5d2ba;--md-up:#8fb6ff;--md-down:#f4a261;--md-cut:#f4a261;--md-cut2:#e07a2f;--md-hold:#7d8a82;--md-hike:#8fb6ff;--md-hike2:#5b8def;--md-soft:#1c1c1c;--md-warn:#f2c46b}
 body.macro-page .md-workspace,body.macro-page .md-ticker{font-family:Inter,Arial,sans-serif;color:var(--md-ink)}
 .md-workspace{max-width:1420px;margin:0 auto;padding:32px 28px 64px;box-sizing:border-box;display:flex;flex-direction:column;gap:28px}
 .md-workspace *,.md-ticker *{box-sizing:border-box}
@@ -14,7 +14,7 @@ body.macro-page .md-workspace,body.macro-page .md-ticker{font-family:Inter,Arial
 .md-warn{display:block;color:var(--md-warn);font-size:12px;margin-top:4px}
 
 /* Headline ticker */
-.md-ticker{display:flex;align-items:stretch;background:#111412;color:#fff;border-bottom:1px solid #000;min-height:44px}
+.md-ticker{display:flex;align-items:stretch;background:var(--dk-111412,#111412);color:#fff;border-bottom:1px solid #000;min-height:44px}
 .md-live{flex:none;display:flex;align-items:center;gap:7px;padding:0 14px;background:#b42318;color:#fff;font-size:12px;font-weight:800;letter-spacing:.1em}
 .md-live-dot{width:8px;height:8px;border-radius:50%;background:#fff;animation:md-pulse 1.6s ease-in-out infinite}
 @keyframes md-pulse{50%{opacity:.35}}
@@ -29,7 +29,7 @@ body.macro-page .md-workspace,body.macro-page .md-ticker{font-family:Inter,Arial
 .md-ticker .md-headline .md-src{color:#b8beb9;font-size:12px}
 .md-dot{width:7px;height:7px;border-radius:50%;background:#f4a261;flex:none}.md-dot-official{background:#8fd1ad}
 .md-ticker-empty{padding:0 14px;color:#c9cec9;font-size:13px}
-.md-ticker-toggle{flex:none;min-width:64px;border:0;border-left:1px solid #333;background:#1c211e;color:#fff;font:600 12px Inter,Arial,sans-serif;cursor:pointer}
+.md-ticker-toggle{flex:none;min-width:64px;border:0;border-left:1px solid #333;background:var(--dk-1c211e,#1c211e);color:#fff;font:600 12px Inter,Arial,sans-serif;cursor:pointer}
 .md-ticker-toggle:hover{background:#29302b}
 @media (prefers-reduced-motion:reduce){.md-ticker-track.md-animate{animation:none}.md-ticker-window{overflow-x:auto}.md-live-dot{animation:none}}
 
@@ -187,3 +187,6 @@ body.macro-page .md-workspace,body.macro-page .md-ticker{font-family:Inter,Arial
 .md-path-spark path{fill:none;stroke:#1f5a3f;stroke-width:1.6;vector-effect:non-scaling-stroke}
 .md-path .md-up{color:#b4421f}.md-path .md-down{color:#127a48}
 .md-tiny{display:block;font-size:10.5px;margin-top:4px;opacity:.8}
+
+/* Black dark theme: these surfaces are shared with the white theme, which keeps the fallback value written in each rule. */
+html[data-theme=dark]{--dk-111412:#0a0a0a;--dk-1c211e:#161616}

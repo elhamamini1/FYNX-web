@@ -1,6 +1,6 @@
 /* Shared market workspace. Colors follow the site's light and dark modes. */
 body.research-page main.md{--green:#007452;--red:#b33447;--active:#064c39;--soft:#eff5f2;--paper:var(--fynx-panel,#fff);--line:var(--fynx-line,#d9dddc);--muted:var(--fynx-muted,#54615c);max-width:1512px;width:100%;margin:0 auto;padding:0 clamp(14px,3vw,44px) 32px!important;font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums;letter-spacing:normal}
-html[data-theme=dark] body main.md{--green:#63d6a9;--red:#ff8b97;--active:#18654f;--soft:#1a2924}
+html[data-theme=dark] body main.md{--green:#63d6a9;--red:#ff8b97;--active:#18654f;--soft:#1c1c1c}
 .md *{min-width:0}
 .md :is(.md-series,.md-scroll,.md-detail,#desk-tool,.md-panel){scroll-margin-top:180px}
 .md a,.md .md-ticker{color:var(--green)!important;font-weight:650;text-decoration:none!important}

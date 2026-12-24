@@ -211,7 +211,7 @@ html body.fxd-video {background:var(--video-bg)!important}
 
 /* dark theme for the light desks */
 html[data-theme=dark] .fxd-main{color:#eef2ef}
-html[data-theme=dark] .fxo-rail > section,html[data-theme=dark] .bw-cover-card,html[data-theme=dark] .bw-quick{background:#121714;border-color:#27302b}
+html[data-theme=dark] .fxo-rail > section,html[data-theme=dark] .bw-cover-card,html[data-theme=dark] .bw-quick{background:#0a0a0a;border-color:#2a2a2a}
 html[data-theme=dark] .fxd-summary{color:#c3ccc6}
 html[data-theme=dark] .fxd-section-head{border-top-color:#eef2ef}
 html[data-theme=dark] .fxo-tab[aria-selected=true]{color:#fff}

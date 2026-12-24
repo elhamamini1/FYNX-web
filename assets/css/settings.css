@@ -69,7 +69,7 @@ body[data-fynx-settings] .security-session-row{padding:12px 0!important}
   body[data-fynx-settings] .grid{grid-template-columns:1fr}
   body[data-fynx-settings] .card{padding:18px 16px!important}
 }
-html[data-theme=dark] body[data-fynx-settings] .card,body.dark-mode[data-fynx-settings] .card{background:#111614!important;border-color:#27302b!important}
+html[data-theme=dark] body[data-fynx-settings] .card,body.dark-mode[data-fynx-settings] .card{background:#0a0a0a!important;border-color:#2a2a2a!important}
 /* [site-qa run 82] Touch phones: fields at 16px so iOS Safari does not zoom on tap; 44px tap targets. */
 @media (max-width:760px) and (pointer:coarse){
   body[data-fynx-settings] .content-area input:not([type=checkbox]):not([type=radio]):not([type=file]),body[data-fynx-settings] .content-area select,body[data-fynx-settings] .content-area textarea{font-size:16px!important}
@@ -88,20 +88,20 @@ html[data-theme=dark] body[data-fynx-settings] .card,body.dark-mode[data-fynx-se
   body[data-fynx-settings] .st-tabs a[aria-current=page]{background:var(--st-green);border-color:var(--st-green);color:#fff}
 }
 /* 2026-12-10: dark theme legibility for every settings page, and the Edge Radar section moved here from Profile. */
-:is(html[data-theme=dark] body[data-fynx-settings],body.dark-mode[data-fynx-settings]){--st-ink:#eef2ef;--st-muted:#a6b4ab;--st-line:#2b352f;--st-soft:#18201b;--st-green:#7fd3a6}
+:is(html[data-theme=dark] body[data-fynx-settings],body.dark-mode[data-fynx-settings]){--st-ink:#eef2ef;--st-muted:#a6b4ab;--st-line:#2a2a2a;--st-soft:#121212;--st-green:#7fd3a6}
 :is(html[data-theme=dark] body[data-fynx-settings],body.dark-mode[data-fynx-settings]) .content-area :is(h2,h3,h4,.st-title){color:var(--st-ink)!important}
 :is(html[data-theme=dark] body[data-fynx-settings],body.dark-mode[data-fynx-settings]) .content-area :is(label,.field>label){color:#c9d3cd!important}
-:is(html[data-theme=dark] body[data-fynx-settings],body.dark-mode[data-fynx-settings]) .st-who{background:#111614;border-color:#2b352f}
+:is(html[data-theme=dark] body[data-fynx-settings],body.dark-mode[data-fynx-settings]) .st-who{background:#0a0a0a;border-color:#2a2a2a}
 :is(html[data-theme=dark] body[data-fynx-settings],body.dark-mode[data-fynx-settings]) .st-who-meta strong{color:var(--st-ink)}
 body[data-fynx-settings] .edge-settings-host:empty{display:none}
 body[data-fynx-settings] .edge-settings-host{scroll-margin-top:90px}
 body[data-fynx-settings] #edge-settings.edge-profile{margin:0 0 16px;padding:22px 24px;border:1px solid var(--st-line);border-left:4px solid var(--st-green-2);border-radius:16px;background:#fff;color:var(--st-ink);scroll-margin-top:90px}
 body[data-fynx-settings] #edge-settings.edge-profile h2{margin:0 0 6px;font:800 20px/1.2 Manrope,Inter,Arial,sans-serif;color:var(--st-ink)!important}
 body[data-fynx-settings] #edge-settings.edge-profile p{color:var(--st-muted)}
-:is(html[data-theme=dark] body[data-fynx-settings],body.dark-mode[data-fynx-settings]) #edge-settings.edge-profile{background:#111614;border-color:#27302b;border-left-color:#3aa775}
-:is(html[data-theme=dark] body[data-fynx-settings],body.dark-mode[data-fynx-settings]) #edge-settings.edge-profile :is(input:not([type=checkbox]),.edge-steps,code){background:#0b0f0d;color:var(--st-ink);border-color:#33403a}
-:is(html[data-theme=dark] body[data-fynx-settings],body.dark-mode[data-fynx-settings]) .content-area :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){background:#0b0f0d!important;color:#eef2ef!important;border-color:#33403a!important}
-:is(html[data-theme=dark] body[data-fynx-settings],body.dark-mode[data-fynx-settings]) .content-area :is(.btn:not(.primary),.market-pill:not(.on)){background:#151b18!important;color:#eef2ef!important;border-color:#33403a!important}
+:is(html[data-theme=dark] body[data-fynx-settings],body.dark-mode[data-fynx-settings]) #edge-settings.edge-profile{background:#0a0a0a;border-color:#2a2a2a;border-left-color:#3aa775}
+:is(html[data-theme=dark] body[data-fynx-settings],body.dark-mode[data-fynx-settings]) #edge-settings.edge-profile :is(input:not([type=checkbox]),.edge-steps,code){background:#000000;color:var(--st-ink);border-color:#333333}
+:is(html[data-theme=dark] body[data-fynx-settings],body.dark-mode[data-fynx-settings]) .content-area :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){background:#000000!important;color:#eef2ef!important;border-color:#333333!important}
+:is(html[data-theme=dark] body[data-fynx-settings],body.dark-mode[data-fynx-settings]) .content-area :is(.btn:not(.primary),.market-pill:not(.on)){background:#121212!important;color:#eef2ef!important;border-color:#333333!important}
 :is(html[data-theme=dark] body[data-fynx-settings],body.dark-mode[data-fynx-settings]) .content-area :is(.btn.primary,button[type=submit].primary,.market-pill.on){background:#2c6a4f!important;color:#fff!important;border-color:#2c6a4f!important}
 /* Human Performance Intelligence shortcut (account settings). */
 .hpi-shortcut{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;margin:18px 0 0;padding:18px;border:1px solid var(--line,#d9ded9);border-radius:12px}

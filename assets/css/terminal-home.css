@@ -14,7 +14,7 @@ html body[data-fynx-terminal] .newsroom-content { padding-top: 20px !important; 
 .nr-front > *, .nr-middle > *, .nr-resources > * { min-width: 0; }
 .nr-eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .065em; color: var(--terminal-green); margin-bottom: 8px; }
 .nr-red-label { display: inline-block; background: #e51b23; color: white; padding: 3px 6px; letter-spacing: .035em; line-height: 1.2; }
-.nr-chart { margin: 0 0 15px; padding: 13px 15px 10px; background: #080d0b; color: #fff; }
+.nr-chart { margin: 0 0 15px; padding: 13px 15px 10px; background: var(--dk-080d0b,#080d0b); color: #fff; }
 .nr-chart-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #a7b6af; font: 10px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
 .nr-chart-top span:last-child { color: #fff; font-size: 14px; }
 .nr-chart-canvas { height: 192px; display: grid; align-items: center; }
@@ -234,3 +234,6 @@ html body[data-fynx-terminal] .fw-live-terminal .fw-live-tools strong { color:va
 #homeMoreStories > article { min-width:0; align-items:start }
 #homeMoreStories .nr-kind { overflow-wrap:anywhere }
 @media(max-width:760px){#homeMoreStories {grid-template-columns:minmax(0,1fr)}}
+
+/* Black dark theme: these surfaces are shared with the white theme, which keeps the fallback value written in each rule. */
+html[data-theme=dark]{--dk-080d0b:#000000}

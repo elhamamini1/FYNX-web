@@ -300,7 +300,7 @@ html body[data-fynx-terminal][data-terminal-page=learn] #quiz-content .learning-
   html body[data-fynx-terminal][data-terminal-page=learn] .learning-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
   html body[data-fynx-terminal][data-terminal-page=learn] .learning-card:last-child:nth-child(odd) .learning-art { aspect-ratio: 640 / 260; }
 }
-html[data-theme=dark] body[data-fynx-terminal][data-terminal-page=learn] .learning-card { background: #121714; }
+html[data-theme=dark] body[data-fynx-terminal][data-terminal-page=learn] .learning-card { background: #0a0a0a; }
 
 /* 2026-12-11 Calculator: helper text under the basic calculator stays small instead of inheriting headline size. */
 html body[data-fynx-terminal][data-terminal-page=calculator] .quick-calc p { margin: 10px 2px 0 !important; font-size: 12px !important; font-weight: 400 !important; line-height: 1.5 !important; color: var(--terminal-muted) !important; opacity: 1 !important; }

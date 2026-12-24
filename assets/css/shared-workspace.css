@@ -96,10 +96,10 @@ body.workspace-page{background:#f4f5f2;color:#17191c}
 #editor-status:empty{display:none}
 
 /* Dark theme */
-body.workspace-page.dark-mode,html[data-theme=dark] body.workspace-page{background:#0b0e0c;color:#e8ece9}
-:is(body.dark-mode,html[data-theme=dark] body) .shared-workspace{--ws-ink:#eef2ef;--ws-muted:#9aa59e;--ws-line:#27302b;--ws-card:#121714;--ws-soft:#18201b}
+body.workspace-page.dark-mode,html[data-theme=dark] body.workspace-page{background:#000000;color:#e8ece9}
+:is(body.dark-mode,html[data-theme=dark] body) .shared-workspace{--ws-ink:#eef2ef;--ws-muted:#9aa59e;--ws-line:#2a2a2a;--ws-card:#0a0a0a;--ws-soft:#121212}
 :is(body.dark-mode,html[data-theme=dark] body) .ws-deck,:is(body.dark-mode,html[data-theme=dark] body) .workspace-card p{color:#c6cdc8}
-:is(body.dark-mode,html[data-theme=dark] body) .shared-workspace :is(button,.actions a,input,textarea,select,dialog){background:#121714;color:#eef2ef;border-color:#33403a}
+:is(body.dark-mode,html[data-theme=dark] body) .shared-workspace :is(button,.actions a,input,textarea,select,dialog){background:#0a0a0a;color:#eef2ef;border-color:#333333}
 :is(body.dark-mode,html[data-theme=dark] body) .shared-workspace :is(.ws-primary,#workspace-add,button[type=submit]){background:#2c6a4f;border-color:#2c6a4f;color:#fff}
 :is(body.dark-mode,html[data-theme=dark] body) .shared-workspace .workspace-tabs button{background:transparent;border-color:transparent}
 :is(body.dark-mode,html[data-theme=dark] body) .shared-workspace .workspace-tabs button[aria-current=true]{border-bottom-color:#7fd3a6}

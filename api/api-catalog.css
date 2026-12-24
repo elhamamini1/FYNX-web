@@ -37,7 +37,7 @@
 /* Trader intelligence spotlight */
 .spotlight .section-heading h2{max-width:none}
 .spot-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.spot-card{display:flex;flex-direction:column;gap:12px;padding:26px;border-radius:10px;background:#16201b;color:#e9efe9;text-decoration:none;box-shadow:0 30px 60px -45px #0b120e;transition:transform .2s}
+.spot-card{display:flex;flex-direction:column;gap:12px;padding:26px;border-radius:10px;background:var(--dk-16201b,#16201b);color:#e9efe9;text-decoration:none;box-shadow:0 30px 60px -45px #0b120e;transition:transform .2s}
 .spot-card:hover{transform:translateY(-4px)}
 .spot-card .card-number{color:#9fb6a6}
 .spot-card h3{margin:0;color:#fff;font-size:24px}
@@ -56,8 +56,8 @@
 .sev-low span,.st-pass span{background:#1f3b2a;color:#9be0b0}
 .spot-card .table-wrap{margin:0;border:0}
 .spot-table{width:100%;border-collapse:collapse;font:12px var(--mono);color:#d7e1da}
-.spot-table th{text-align:left;font-weight:500;color:#8fa59a;padding:6px 8px 6px 0;border-bottom:1px solid #2d3b33;background:none}
-.spot-table td{padding:6px 8px 6px 0;border-bottom:1px solid #222e27;background:none}
+.spot-table th{text-align:left;font-weight:500;color:#8fa59a;padding:6px 8px 6px 0;border-bottom:1px solid var(--dk-2d3b33,#2d3b33);background:none}
+.spot-table td{padding:6px 8px 6px 0;border-bottom:1px solid var(--dk-222e27,#222e27);background:none}
 .verdict{display:inline-block;padding:2px 10px;border-radius:6px;font-size:18px;letter-spacing:.02em;vertical-align:2px}
 .v-go{background:#1f3b2a;color:#9be0b0}.v-caution{background:#4e3d12;color:#f4d27a}.v-no_go{background:#5b1f1b;color:#ffb4a8}
 
@@ -117,3 +117,6 @@ html body .spot-card .spot-table th,html body .spot-card .spot-table td{min-widt
 /* Touch screens: code-language buttons and product filter chips reach 44px
    (the catalog's 36px/40px sizes loaded after api.css's touch rule). */
 @media(pointer:coarse){.hero-langs button,.catalog-filter button{min-height:44px}}
+
+/* Black dark theme: these surfaces are shared with the white theme, which keeps the fallback value written in each rule. */
+html[data-theme=dark]{--dk-16201b:#0a0a0a;--dk-222e27:#2a2a2a;--dk-2d3b33:#333333}

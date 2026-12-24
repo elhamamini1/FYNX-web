@@ -55,11 +55,11 @@
 .fx-gg-x{position:absolute;top:10px;right:10px;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:#4d5953;font-size:24px;line-height:1;cursor:pointer}
 .fx-gg-x:hover{background:#f0f3f1}
 html.fx-gg-lock,html.fx-gg-lock body{overflow:hidden!important}
-html[data-theme=dark] .fx-gg-card,body.dark-mode .fx-gg-card{background:#121815;color:#edf2ef;border-color:#2c3630}
+html[data-theme=dark] .fx-gg-card,body.dark-mode .fx-gg-card{background:#0a0a0a;color:#edf2ef;border-color:#2a2a2a}
 html[data-theme=dark] .fx-gg-card p,body.dark-mode .fx-gg-card p,html[data-theme=dark] .fx-gg-quiet,body.dark-mode .fx-gg-quiet{color:#a6b4ab}
 html[data-theme=dark] .fx-gg-card li,body.dark-mode .fx-gg-card li{color:#d7dfda}
 html[data-theme=dark] .fx-gg-kicker,body.dark-mode .fx-gg-kicker{color:#7fd3a6}
-html[data-theme=dark] .fx-gg-secondary,body.dark-mode .fx-gg-secondary{background:#19211c;border-color:#354039;color:#edf2ef}
+html[data-theme=dark] .fx-gg-secondary,body.dark-mode .fx-gg-secondary{background:#121212;border-color:#333333;color:#edf2ef}
 html[data-theme=dark] .fx-gg-x,body.dark-mode .fx-gg-x{color:#a6b4ab}
 @keyframes fxggIn{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.fx-gg{animation:none}.fx-gg-primary:hover{transform:none}}

@@ -1,6 +1,6 @@
 /* /finance-map: a tree of finance on a sheet that can be dragged and zoomed. Markup: scripts/build-finance-map.cjs */
 .fm-main{--fm-amber:#ffc45a;--fm-pale:#ffebc2;--fm-on:#17130a;--fm-line:#4b554f;--fm-paper:#fff;--fm-ink:#141a16;--fm-head:#eef1ef;--fm-trace:#c98a00}
-html[data-theme=dark] .fm-main{--fm-pale:#4b3a17;--fm-line:#7d8a82;--fm-paper:#0d100e;--fm-ink:#f0f3f1;--fm-head:#1f2622;--fm-trace:#ffc45a}
+html[data-theme=dark] .fm-main{--fm-pale:#4b3a17;--fm-line:#7d8a82;--fm-paper:#000000;--fm-ink:#f0f3f1;--fm-head:#1c1c1c;--fm-trace:#ffc45a}
 .fm-main .fm-heading{padding:24px 0 20px}
 .fm-main .fm-heading h1{margin:0 0 6px!important}.fm-main .fm-heading p{margin:0!important}
 .fm{position:relative;outline:none}

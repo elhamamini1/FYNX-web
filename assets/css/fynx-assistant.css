@@ -1,6 +1,6 @@
 /* FYNX Assistant chat (assets/js/fynx-assistant.js). Result panels reuse fynx-rail.css. */
 .fa-root{--fa-bg:var(--terminal-bg,var(--fynx-panel,#fff));--fa-ink:var(--terminal-text,var(--fynx-text,#111815));--fa-line:var(--terminal-line,var(--fynx-line,#d9dddb));--fa-muted:var(--terminal-muted,var(--fynx-muted,#64716a));--fa-accent:var(--terminal-green,#174c3b);position:fixed;right:20px;bottom:20px;z-index:2147483000;font:14px/1.5 Inter,"Helvetica Neue",Arial,sans-serif;color:var(--fa-ink)}
-html[data-theme=dark] .fa-root,body.dark-mode .fa-root{--fa-bg:#101613;--fa-ink:#edf2ef;--fa-line:#354039;--fa-muted:#a6b4ab;--fa-accent:#a5d2ba}
+html[data-theme=dark] .fa-root,body.dark-mode .fa-root{--fa-bg:#0a0a0a;--fa-ink:#edf2ef;--fa-line:#333333;--fa-muted:#a6b4ab;--fa-accent:#a5d2ba}
 .fa-launch{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border:0;border-radius:999px;background:#174c3b;color:#fff;font:700 14px Inter,Arial,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.22);cursor:pointer}
 .fa-launch:hover{background:#1d5e49}.fa-launch:focus-visible{outline:3px solid #7fd3a6;outline-offset:2px}
 .fa-root.is-open .fa-launch{display:none}

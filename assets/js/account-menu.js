@@ -59,7 +59,7 @@
 .fx-acct-error[hidden]{display:none}
 html[data-theme=dark] .fx-acct-error,body.dark-mode .fx-acct-error{background:#242424;color:#f5f5f5;border-color:#777}
  .fx-acct-out{min-height:44px;border:0;background:transparent;color:#c42828;font:700 13px Inter,Arial,sans-serif;padding:8px 10px;border-radius:8px;cursor:pointer}.fx-acct-out:hover{background:#fdeeee}
-html[data-theme=dark] .fx-acct-menu,body.dark-mode .fx-acct-menu{background:#111614;color:#e8ece9;border-color:#27302b}
+html[data-theme=dark] .fx-acct-menu,body.dark-mode .fx-acct-menu{background:#0a0a0a;color:#e8ece9;border-color:#2a2a2a}
 @media (max-width:600px){.fx-acct-menu{left:10px!important;right:10px!important;width:auto}}`;
     document.head.append(st);
   }

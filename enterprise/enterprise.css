@@ -2,7 +2,7 @@
    Shared by /enterprise (public) and /enterprise/console (signed in). */
 .ent{
   --ink:#111613; --paper:#fff; --muted:#5d6660; --faint:#5d6660; --line:#d9dddb; --line-strong:#d9dddb;
-  --panel:#f4f6f4; --black:#111613; --on-black:#fff; --on-black-muted:#d9e6de; --black-line:#1d221f;
+  --panel:#f4f6f4; --black:var(--dk-111613,#111613); --on-black:#fff; --on-black-muted:#d9e6de; --black-line:var(--dk-1d221f,#1d221f);
   --ok:#174c3b; --warn:#934619; --focus:#196e49;
   --sans:Arial,Helvetica,sans-serif;
   --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
@@ -233,14 +233,14 @@ html{scroll-padding-top:88px}
 .ent [hidden]{display:none!important}
 .ent :where(h1,h2,h3,p,a,button,td,dd){overflow-wrap:anywhere}
 .ent :where(button,a,input,select,textarea,summary):focus-visible{outline:3px solid #196e49;outline-offset:3px}
-.ent .fp-launch{background:#111613;border-bottom-color:#1d221f}
+.ent .fp-launch{background:var(--dk-111613,#111613);border-bottom-color:var(--dk-1d221f,#1d221f)}
 .ent .fp-trigger{background:transparent!important}
 .ent-brand svg{color:#9cd3b5;width:31px;height:31px}
 .ent-brand b{letter-spacing:-.045em;font-weight:800}
 .ent-brand span{font:400 19px/1.12 var(--sans);letter-spacing:-.02em}
 .ent-header .ent-wrap{min-height:74px}
 .ent-nav a{color:#d9e6de;font-weight:500;font-size:15px}
-.ent-nav a:hover{background:#1d221f}
+.ent-nav a:hover{background:var(--dk-1d221f,#1d221f)}
 .ent-nav .ent-nav-cta{color:#111613;background:white;border-radius:0}
 
 
@@ -259,7 +259,7 @@ html{scroll-padding-top:88px}
 
 .ent-access-note{margin:17px 0 0;color:#d9e6de;font-size:14px}
 .ent-access-note a{color:#fff;text-underline-offset:3px}
-.ent-preview{margin:0;background:#101713;border-top:3px solid #438861;color:white;min-width:0}
+.ent-preview{margin:0;background:var(--dk-101713,#101713);border-top:3px solid #438861;color:white;min-width:0}
 .ent-preview-top,.sample-line{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .ent-preview-top{padding:15px 5%;border-bottom:1px solid #ffffff21;font-size:16px;font-weight:600;letter-spacing:-.015em}
 .ent-preview-top i{display:inline-grid;place-items:center;font:800 16px var(--sans);background:#e1f3e9;color:#111613;width:28px;height:28px;margin-right:7px;border-radius:0}
@@ -273,7 +273,7 @@ html{scroll-padding-top:88px}
 .allocation{display:flex;gap:4px;margin:15px 0 19px}
 .allocation i{height:12px;border-radius:0;background:#8fc7a8;width:48%}
 .allocation i:nth-child(2){background:#3c8465;width:32%}
-.allocation i:last-child{background:#1d221f;width:20%}
+.allocation i:last-child{background:var(--dk-1d221f,#1d221f);width:20%}
 .sample-line{padding:7px 0;font:400 14px/1.45 var(--sans);border-top:1px solid #ffffff18}
 .marker{display:inline-block;height:9px;width:9px;border-radius:0;margin-right:10px;background:#8fc7a8}
 .marker.blue{background:#3c8465}.marker.gray{background:#5d6660}
@@ -311,7 +311,7 @@ html{scroll-padding-top:88px}
  .ent-hero-grid{grid-template-columns:minmax(0,1fr);padding-block:36px}
  .ent-hero-copy,.ent-preview{width:100%;max-width:600px;margin-inline:auto}
  .ent-hero h1{font-size:clamp(45px,10vw,70px)}
- .ent-nav{background:#111613}
+ .ent-nav{background:var(--dk-111613,#111613)}
  .access-strip .ent-wrap{grid-template-columns:1fr;gap:20px;padding-block:30px}
  .access-strip a{padding:20px 0 0;border:0;border-top:1px solid var(--line);gap:5px}
  .access-strip a:first-child{padding-top:0}
@@ -330,7 +330,7 @@ html{scroll-padding-top:88px}
  .ent-hero .ent-actions{gap:10px}
 }
 
-.ent-header{background:#050605}
+.ent-header{background:var(--dk-050605,#050605)}
 .ent-header .ent-wrap{min-height:68px}
 .ent-hero .ent-access-note{color:var(--muted);font-size:14px}
 .ent-hero .ent-access-note a{color:#174c3b;font-weight:700}
@@ -342,9 +342,9 @@ html{scroll-padding-top:88px}
 .ent-preview .marker.blue,.allocation i:nth-child(2){background:#daa962}
 .ent-preview .metric-amount{font-weight:700}
 .ent-preview .metric-title,.ent-preview-top span:last-child,.access-strip small{font:700 11px/1.45 var(--sans);letter-spacing:.1em}
-.ent-preview-note{background:#17211a}
+.ent-preview-note{background:var(--dk-17211a,#17211a)}
 #capacity .ent-head{margin-bottom:25px}
-.capacity-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:6%;padding-top:23px;border-top:2px solid #111613}
+.capacity-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:6%;padding-top:23px;border-top:2px solid var(--dk-111613,#111613)}
 .capacity-modes,.capacity-links{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .capacity-modes button{font:600 14px var(--sans);padding:10px 12px;min-height:42px;border:1px solid var(--line);color:var(--ink);background:white;cursor:pointer;border-radius:0}
 .capacity-modes button[aria-pressed=true]{background:#174c3b;border-color:#174c3b;color:white}
@@ -374,3 +374,6 @@ html{scroll-padding-top:88px}
  .ent-hero .ent-actions .ent-btn{padding:0 12px;font-size:14px}
  .ent-hero .ent-btn span{display:none}
 }
+
+/* Black dark theme: these surfaces are shared with the white theme, which keeps the fallback value written in each rule. */
+html[data-theme=dark]{--dk-050605:#000000;--dk-101713:#0a0a0a;--dk-111613:#000000;--dk-17211a:#121212;--dk-1d221f:#121212}

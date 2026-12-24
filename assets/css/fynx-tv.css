@@ -30,7 +30,7 @@
 .ftv-line{display:block;height:13px;margin:16px 18px 0;border-radius:6px}
 .ftv-line.short{width:55%;margin-bottom:20px}
 @keyframes ftv-shimmer{from{background-position:100% 0}to{background-position:0 0}}
-.ftv-dialog{width:min(960px,calc(100vw - 32px));max-height:calc(100vh - 32px);padding:0;border:0;border-radius:18px;overflow:hidden;background:#0b0f0e;color:#fff}
+.ftv-dialog{width:min(960px,calc(100vw - 32px));max-height:calc(100vh - 32px);padding:0;border:0;border-radius:18px;overflow:hidden;background:var(--dk-0b0f0e,#0b0f0e);color:#fff}
 .ftv-dialog::backdrop{background:rgba(4,8,6,.78)}
 .ftv-frame{aspect-ratio:16/9;background:#000}
 .ftv-frame iframe{width:100%;height:100%;border:0;display:block}
@@ -54,7 +54,7 @@
 .ftv-more:hover{background:rgba(127,127,127,.08)}
 .ftv-dialog-actions a{color:#7fd3a6;font-weight:600;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
 .ftv-dialog-actions button{min-height:44px;padding:0 20px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font:600 14px Inter,Arial,sans-serif;cursor:pointer}
-html[data-theme=dark] .ftv-card,body.dark-mode .ftv-card{background:#121816;border-color:rgba(255,255,255,.08)}
+html[data-theme=dark] .ftv-card,body.dark-mode .ftv-card{background:#0a0a0a;border-color:rgba(255,255,255,.08)}
 html[data-theme=dark] .ftv-source,html[data-theme=dark] .ftv-title,html[data-theme=dark] .ftv-action,body.dark-mode .ftv-source,body.dark-mode .ftv-title,body.dark-mode .ftv-action{color:#eef3f0}
 html[data-theme=dark] .ftv-time,body.dark-mode .ftv-time{color:#9fb0a8}
 @media(max-width:1100px){.ftv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ftv-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -77,5 +77,8 @@ html[data-theme=dark] .ftv-time,body.dark-mode .ftv-time{color:#9fb0a8}
 .ftv-speed :is(select,button),.ftv-retry {min-height:44px;padding:6px 12px;background:#193c30;color:#fff;border:1px solid #69917f;border-radius:6px;font-size:16px}
 .ftv-speed select {appearance:none;min-width:72px;text-align:center}
 .ftv-dialog .ftv-summary {margin-bottom:16px;font:400 15px/1.55 system-ui;overflow-wrap:anywhere;color:#ccdad3}
-.ftv-dialog .ftv-dialog-actions {position:sticky;bottom:0;background:#0b0f0e;padding-block:8px}
+.ftv-dialog .ftv-dialog-actions {position:sticky;bottom:0;background:var(--dk-0b0f0e,#0b0f0e);padding-block:8px}
 .ftv-dialog .ftv-episode {min-height:48px}
+
+/* Black dark theme: these surfaces are shared with the white theme, which keeps the fallback value written in each rule. */
+html[data-theme=dark]{--dk-0b0f0e:#000000}
