@@ -226,6 +226,12 @@
     "description": "Manage sign-in security and protection for your FYNX account.",
     "image": "accounts"
   },
+  "invite.html": {
+    "name": "Invite a Friend",
+    "description": "Get your own link to invite a friend to FYNX Finance World.",
+    "image": "accounts",
+    "noindex": true
+  },
   "owner-growth.html": {
     "name": "Growth",
     "description": "Restricted FYNX owner growth figures.",

@@ -9,6 +9,8 @@ on:
       - 'assets/js/mail-choice.js'
       - 'preferences.html'
       - 'owner-growth.html'
+      - 'invite.html'
+      - 'profile.html'
       - 'backend/consumer-core.cjs'
       - 'backend/consumer-live-policy.cjs'
       - 'backend/owner-access.cjs'

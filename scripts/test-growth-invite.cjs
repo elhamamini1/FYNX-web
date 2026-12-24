@@ -1,0 +1,21 @@
+'use strict';
+const {test} = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), {JSDOM} = require('jsdom'), root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8');
+const source = read('assets/js/invite.js').replace(/^export /gm, ''), CODE = 'abcdefghjk', DAY = 864e5;
+async function open({url = 'https://fynxnews.com/', stored, user = null, on = true, html = '<main></main>', reply = {result: 'joined'}} = {}) {
+  const dom = new JSDOM(html, {url, runScripts: 'outside-only'}), w = dom.window, calls = []; let loaded = 0; if (stored) w.localStorage.setItem('fynx.invite', JSON.stringify(stored)); w.FYNX_GROWTH = {invites: on};
+  const kit = {watch: next => next(user), call: async d => { calls.push(d); if (reply instanceof Error) throw reply; return {data: reply}; }}; Object.defineProperty(w, 'FynxInviteServices', {get() { loaded++; return kit; }});
+  w.eval(source); await new Promise(r => setTimeout(r, 20)); return {w, calls, doc: w.document, loaded: () => loaded, saved: () => JSON.parse(w.localStorage.getItem('fynx.invite')), close: () => w.close()};
+}
+const fresh = (extra = {}) => ({emailVerified: true, metadata: {creationTime: new Date().toUTCString()}, ...extra});
+test('without an invitation nothing is stored or loaded', async () => { const p = await open(); assert.equal(p.saved(), null); assert.equal(p.loaded(), 0); const bad = await open({url: 'https://fynxnews.com/?invite=<script>'}); assert.equal(bad.saved(), null); const off = await open({url: 'https://fynxnews.com/?invite=' + CODE, on: false}); assert.equal(off.saved(), null); });
+test('a code waits for a confirmed account and is used once', async () => {
+  const url = 'https://fynxnews.com/tools/crypto?invite=' + CODE; let p = await open({url}); assert.equal(p.saved().code, CODE); assert.equal(p.calls.length, 0); p = await open({url, user: fresh({emailVerified: false})}); assert.equal(p.calls.length, 0); assert(p.saved());
+  p = await open({url, user: fresh()}); assert.equal(JSON.stringify(p.calls), JSON.stringify([{action: 'claim', code: CODE}])); assert.equal(p.saved(), null); p = await open({url, user: fresh(), reply: Error('offline')}); assert(p.saved(), 'tried again later');
+  p = await open({url, user: fresh({metadata: {creationTime: new Date(Date.now() - 40 * DAY).toUTCString()}})}); assert.equal(p.calls.length, 0); assert.equal(p.saved(), null);
+});
+test('the first invitation stays for 30 days', async () => { const url = 'https://fynxnews.com/?invite=zzzzzzzzz2'; assert.equal((await open({url, stored: {code: CODE, at: Date.now() - DAY}})).saved().code, CODE); assert.equal((await open({url, stored: {code: CODE, at: Date.now() - 31 * DAY}})).saved().code, 'zzzzzzzzz2'); assert.equal((await open({stored: {code: CODE, at: Date.now() - 31 * DAY}})).saved(), null); });
+test('the invite page shows the link, the counts and what to do when signed out', async () => {
+  const html = read('invite.html').replace(/<script[\s\S]*?<\/script>/g, ''), url = 'https://fynxnews.com/invite'; let p = await open({html, url, user: fresh(), reply: {code: CODE, joined: 2, confirmed: 1}}); assert.equal(p.doc.querySelector('input').value, 'https://fynxnews.com/?invite=' + CODE); assert.match(p.doc.querySelector('[data-counts]').textContent, /2 people have joined with your link\. 1 still uses FYNX/); assert.equal(p.doc.querySelector('[data-invite-box]').hidden, false);
+  p = await open({html, url}); assert.equal(p.doc.querySelector('[data-sign-in]').hidden, false); p = await open({html, url, user: fresh(), reply: Error('x')}); assert.match(p.doc.querySelector('[role=status]').textContent, /could not be loaded/); p = await open({html, url, on: false}); assert.match(p.doc.querySelector('[role=status]').textContent, /not open yet/); assert.match(html, /There is no reward/);
+});
+test('invitations are off, hidden from search and named in the privacy page', () => { assert.match(read('assets/js/site-theme-init.js'), /invites: false/); assert.match(read('profile.html'), /data-invite-link hidden/); assert.match(read('invite.html'), /noindex/); assert.match(read('privacy.html'), /Your invitation link/); });
