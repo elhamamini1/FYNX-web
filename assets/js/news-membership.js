@@ -174,7 +174,7 @@
         const b = node('button', 'Retry membership check', 'news-member-secondary'); b.type = 'button'; b.onclick = () => refreshStatus(); area.prepend(b);
         addLink(area, 'Open my workspace', '/pro?tool=watchlist#workbench', 'news-member-secondary');
       } else {
-        const plans = addLink(area, 'Explore Essential' + (window.FYNXPlan?.PRICES ? ' · ' + window.FYNXPlan.PRICES.starter + ' / ' + window.FYNXPlan.PERIODS.starter : ''), PLANS_URL, 'news-member-primary'); plans.onclick = () => remember(!accountUid);
+        const plans = addLink(area, 'Explore Essential' + (win.FYNXPlan?.PRICES ? ' · ' + win.FYNXPlan.PRICES.starter + ' / ' + win.FYNXPlan.PERIODS.starter : ''), PLANS_URL, 'news-member-primary'); plans.onclick = () => remember(!accountUid);
         if (kind === 'guest') { const login = addLink(area, 'Already a member? Sign in', '/auth/login?returnTo=' + encodeURIComponent(draftPath() + '?resumeResearch=1'), 'news-member-secondary'); login.onclick = () => remember(true); }
         else addLink(area, 'Manage an existing membership', '/pro?tool=watchlist#plans', 'news-member-secondary');
       }
