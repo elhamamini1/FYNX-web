@@ -95,7 +95,7 @@ function metadataFor(file, html) {
   // Keep an explicitly supplied article photo. Brand cards cover page hubs and
   // articles with no image; this does not modify publisher photos in page bodies.
   const articleImage = article && /^https:\/\//.test(old.meta['og:image'] || '') && !/\/assets\/social\//.test(old.meta['og:image']) ? old.meta['og:image'] : null;
-  return {file, name, title:product?.title || (file.startsWith('finance-map/') ? `${name} | ${SITE_NAME}` : `${BRAND} | ${name}`), description, canonical, noindex,
+  return {file, name, title:product?.title || custom.title || (file.startsWith('finance-map/') ? `${name} | ${SITE_NAME}` : `${BRAND} | ${name}`), description, canonical, noindex,
     robots:noindex ? (/\bnofollow\b/i.test(old.meta.robots || '') ? 'noindex,nofollow' : 'noindex,follow') : 'index,follow,max-image-preview:large',
     type:article ? 'article' : 'website', image:articleImage || image,
     imageAlt:articleImage ? (old.meta['og:image:alt'] || name) : `${BRAND} — ${name}`,

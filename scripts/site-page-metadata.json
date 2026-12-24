@@ -1,4 +1,24 @@
 {
+  "market-memory.html": {
+    "name": "Market Memory: How Markets Reacted to Fed Decisions and Economic Releases",
+    "title": "How Markets Reacted to Fed Decisions and Data | FYNX"
+  },
+  "opinion.html": {
+    "name": "Opinion: Analysis and Commentary on Business, Markets and Policy",
+    "title": "Opinion: Business, Markets and Policy | FYNX"
+  },
+  "businessweek.html": {
+    "name": "Businessweek: Cover Stories, Big Takes and the Week in Business",
+    "title": "Businessweek: Cover Stories and the Week in Business | FYNX"
+  },
+  "video.html": {
+    "name": "Video: Live Markets TV, Shows and Documentaries",
+    "title": "Live Markets TV, Business Shows and Documentaries | FYNX"
+  },
+  "home/hub.html": {
+    "name": "Macro Research Hub: Rates, Indicators & Topics",
+    "title": "Macro Research: Rates, Indicators and Topics | FYNX"
+  },
   "index.html": {
     "name": "Markets, Research & Trading Tools",
     "description": "Explore FYNX Finance World: market research, financial news, trading calculators and learning resources for a more informed trading process.",
@@ -306,11 +326,13 @@
     "noindex": true
   },
   "screener.html": {
+    "title": "Stock and ETF Screener for Every US Listing | FYNX",
     "name": "Stock and ETF Screener for Every US Listing",
     "description": "Filter every US-listed stock and ETF by sector, size, price move and annual SEC figures. Save screens and see the source and time of every number.",
     "image": "research"
   },
   "earnings.html": {
+    "title": "Earnings Calendar and Reported Results | FYNX",
     "name": "Earnings Calendar and Reported Results",
     "description": "See which large US companies report soon, with each date marked estimated or confirmed, and open the SEC filing behind reported results.",
     "image": "calendar"
@@ -321,36 +343,43 @@
     "image": "research"
   },
   "world.html": {
+    "title": "World Map of Growth, Inflation, Rates and Debt | FYNX",
     "name": "World Monitor: Growth, Inflation, Rates and Debt by Country",
     "description": "Compare growth, inflation, central bank rates, unemployment and debt on a world map, with a plain explanation of why each one matters for markets.",
     "image": "markets"
   },
   "markets/overnight.html": {
+    "title": "Overnight Stock Trading Hours and Night Session | FYNX",
     "name": "Overnight Stock Trading Hours and Night Session Desk",
     "description": "See which US stock session is open now, when the night session runs this week, and how far an overnight price has moved from the regular close.",
     "image": "markets"
   },
   "paper-trading.html": {
+    "title": "Paper Trading Simulator with $100,000 Practice Money | FYNX",
     "name": "Paper Trading Simulator with $100,000 in Practice Money",
     "description": "Practice buying and selling US stocks, ETFs and crypto with a simulated $100,000. Use market, limit and stop orders at delayed prices, with no real money.",
     "image": "tools"
   },
   "learn/paths.html": {
+    "title": "Free Finance Courses, Step by Step | FYNX",
     "name": "Learn Paths: Free Step-by-Step Finance Courses",
     "description": "Follow six free courses on investing, retirement, the economy, day trading risk, options and financial statements, with quizzes and a printable certificate.",
     "image": "learn"
   },
   "tools/retirement.html": {
+    "title": "Retirement Calculator: How Long Will My Money Last? | FYNX",
     "name": "Retirement Calculator: How Long Will My Money Last?",
     "description": "Project retirement savings with inflation, Social Security or a pension and yearly spending, and see the age your money could run out.",
     "image": "tools"
   },
   "prop-index.html": {
+    "title": "Prop Firm Rules and Closures, with Sources | FYNX",
     "name": "Prop Firm Rules and Closures, with Sources and Dates",
     "description": "Compare prop firm challenge rules checked on each firm’s own page, see which firms closed or paused in 2026, and read what changed and when.",
     "image": "markets"
   },
   "tools/cme-professional-checker.html": {
+    "title": "CME Professional or Non-Professional Checker 2027 | FYNX",
     "name": "CME Professional or Non-Professional Data Checker for 2027",
     "description": "Answer seven questions to see whether CME’s stricter non-professional definition, in force from March 1, 2027, is likely to fit how you trade.",
     "image": "tools"
