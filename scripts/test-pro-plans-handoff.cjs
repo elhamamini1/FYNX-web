@@ -74,3 +74,10 @@ test('complimentary status after checkout waits for a paid membership before red
  assert.equal(complete.calls(),3);
  assert.deepEqual(complete.redirects,['/welcome?plan=pro']);
 });
+
+test('a failed payment is explained on the plans page with a way to fix it',async()=>{
+ let opened=0;const made=[],now={hidden:true,children:[],replaceChildren(){this.children=[];},append(...p){this.children.push(...p);}};
+ const issue={...paid(),tier:'free',billingIssue:{reason:'payment-failed',tier:'plus'}},P={issueText:i=>'Payment problem: '+i.tier,onChange(){},ready:()=>Promise.resolve(issue),refresh:async()=>issue};
+ vm.runInNewContext(source,{window:{FYNXPlan:P},document:{getElementById:id=>id==='manageBilling'?{click(){opened++;}}:now,createElement:()=>{const n={};made.push(n);return n;}},location:{search:'',replace(){}},URLSearchParams,setTimeout});
+ await tick();assert.equal(now.children[0].textContent,'Payment problem: plus');assert.match(now.children[1],/saved work is kept/);made.find(n=>n.onclick).onclick();assert.equal(opened,1);
+});

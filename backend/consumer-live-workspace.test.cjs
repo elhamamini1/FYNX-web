@@ -759,3 +759,13 @@ test('verified owner can enter all Terminal desks without a charge',async()=>{
  assert.equal(status.owner,true);assert.equal(status.access.terminal,'full');
  assert.equal(h.calls.length,0);
 });
+
+test('a member whose payment failed is told so, keeps the billing portal and gets no paid access',async()=>{
+ const h=harness({paid:true,tier:'plus'});h.state.subscriptions[0].status='past_due';
+ const status=await h.call({action:'status'});assert.equal(status.tier,null);assert.deepEqual(JSON.parse(JSON.stringify(status.billingIssue)),{reason:'payment-failed',tier:'plus'});
+ h.state.subscriptions[0].status='active';assert.equal(Object.hasOwn(await h.call({action:'status'}),'billingIssue'),false);
+});
+test('checkout sends no trial or discount while no offer is approved',async()=>{
+ const h=harness();await h.call({action:'checkout',tier:'plus'});const args=h.calls.find(c=>c[0]==='checkout')[1];
+ for(const field of ['discounts','payment_method_collection','allow_promotion_codes'])assert.equal(Object.hasOwn(args,field),false,field);assert.deepEqual(Object.keys(args.subscription_data),['metadata']);assert.equal(Object.hasOwn(args.metadata,'offer'),false);
+});

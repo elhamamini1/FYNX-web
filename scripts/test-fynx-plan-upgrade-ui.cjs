@@ -71,6 +71,13 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     assert.equal(card.querySelector('.fxp-cta').textContent, 'How to switch to Plus');
     assert.match(card.textContent, /Plus includes the Terminal Markets desk/);
   }
+  // A failed payment leads to the billing page. Plan buttons would only be refused.
+  for (const [reason, words] of [['payment-failed', /last payment for Plus did not go through/], ['payment-incomplete', /first payment for Plus was not completed/], ['paused', /Plus plan is paused/]]) {
+    let calls = 0; const {doc, P} = load({tier: 'free', uid: 'late', signedIn: true, verified: true, catalog: 'web-202612', billingIssue: {reason, tier: 'plus'}}, {call: async () => { calls++; return {}; }});
+    P.paywall({cat: 'ai'}); assert.match(doc.querySelector('.fxp-box').textContent, words); assert.equal(doc.querySelectorAll('.fxp-plan').length, 0); assert.equal(doc.querySelector('a.fxp-cta').getAttribute('href'), '/pro#plans');
+    doc.querySelector('.fxp-x').click(); assert.equal(doc.querySelector('.fxp-dlg'), null);
+    const card = P.lockedCard({cat: 'ai'}); assert.match(card.textContent, words); card.querySelector('.fxp-cta').click(); assert(doc.querySelector('.fxp-dlg')); P.closePaywall(); assert.equal(calls, 0);
+  }
   // Free member keeps the direct checkout path.
   {
     let requested = null;

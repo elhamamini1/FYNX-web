@@ -119,3 +119,5 @@ html body[data-web-catalog] .fxm-plan.pro .fxm-btn:enabled {background:var(--ter
   .fxm-capture{width:min(100%,400px);margin:auto}
   .fxm-capture span{font-size:11px;padding:10px}
 }
+.fxm-fix{min-height:44px;padding:0 14px;border:1px solid currentColor;border-radius:4px;background:none;color:inherit;font:700 13px Inter,system-ui,sans-serif;cursor:pointer}
+.fxm-fix:focus-visible{outline:2px solid currentColor;outline-offset:3px}

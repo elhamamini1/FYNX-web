@@ -1622,7 +1622,7 @@ async function openBilling(action,tier){
  if(action==='checkout'){window.FynxGrowth?.track('checkout_start',{t:tier});window.FynxGrowth?.flush();}
  navigateStripe(d.url,action==='checkout'?tool:undefined);
 }
-document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>perform(async()=>{if(!user){if(billingAuth?.currentUser)throw Error('Account changed. Please retry.');location.href='/auth/login?returnTo='+encodeURIComponent('/pro?tool='+selected+'&plan='+b.dataset.plan+'#plans');return;}await openBilling('checkout',b.dataset.plan);}));
+document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>perform(async()=>{if(!user){if(billingAuth?.currentUser)throw Error('Account changed. Please retry.');let known=false;try{known=!!localStorage.getItem('fynx.saved-settings.owner');}catch{}location.href='/auth/'+(known?'login':'signup')+'?returnTo='+encodeURIComponent('/pro?tool='+selected+'&plan='+b.dataset.plan+'#plans');return;}await openBilling('checkout',b.dataset.plan);}));
 $('manageBilling').onclick=()=>perform(()=>openBilling('portal'));
 const refreshWorkspaces=$('loadSaved');
 refreshWorkspaces.textContent='Refresh membership and saved workspaces';

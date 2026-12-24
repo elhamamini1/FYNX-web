@@ -20,6 +20,14 @@
       now.append('Membership verification pending. Reload this page to retry.');
       return;
     }
+    if (s.billingIssue && P.issueText) {
+      // Stripe refuses a second checkout while this subscription exists, so lead to the page that can fix it.
+      const text = document.createElement('b'), fix = document.createElement('button'); text.textContent = P.issueText(s.billingIssue);
+      fix.type = 'button'; fix.className = 'fxm-fix'; fix.textContent = s.billingIssue.reason === 'paused' ? 'Manage subscription' : 'Update card';
+      fix.onclick = () => document.getElementById('manageBilling')?.click();
+      now.append(text, s.billingIssue.reason === 'paused' ? ' Your saved work is kept. ' : ' Your saved work is kept, and access returns once the payment is confirmed. ', fix);
+      return;
+    }
     const b = document.createElement('b'); b.textContent = s.name + ' plan';
     now.append('Your account · ', b, s.tester ? ' · Complimentary access · No renewal' : s.verificationRequired ? ' · Verify your email before checkout' : s.access?.terminal==='full' ? ' · Full Terminal' : s.access?.terminal==='markets' ? ' · Terminal Markets' : s.access?.reading ? ' · Reading included' : ' · Explore headlines');
   };
