@@ -14,9 +14,13 @@ on:
         options: [check, growth, membership, probe]
         default: check
       parts:
-        description: 'Growth parts: analytics, dashboard, mail, invites'
+        description: 'Growth parts: analytics, dashboard, history, mail, invites'
         type: string
         default: 'analytics,dashboard'
+      dashboard_billing:
+        description: 'Dashboard reads Stripe totals (needs Secret Manager Viewer on the Stripe secret)'
+        type: boolean
+        default: false
 concurrency:
   group: fynx-growth-production
   cancel-in-progress: false
@@ -46,6 +50,7 @@ jobs:
       PROJECT_ID: fynx-c7a28
       WORK_DIR: .deploy-work
       FYNX_GROWTH_PARTS: ${{ inputs.parts }}
+      FYNX_DASHBOARD_BILLING: ${{ inputs.dashboard_billing && 'on' || 'off' }}
       FYNX_OWNER_UIDS: ${{ vars.FYNX_OWNER_UIDS }}
       FYNX_CLOUDFLARE_ZONES: ${{ vars.FYNX_CLOUDFLARE_ZONES }}
     steps:

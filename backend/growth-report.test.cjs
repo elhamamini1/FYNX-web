@@ -38,6 +38,9 @@ test('only the verified owner gets figures, whatever the request claims', async 
 test('a source that fails is marked unavailable instead of showing zero', async () => {
   const s = setup(), r = await s.call('own', {days: 7}); assert.equal(r.members.unavailable, true); assert.equal(r.payments.unavailable, true); assert.equal(r.accounts.total, 3); assert.equal(r.traffic.connected, false); assert.equal(r.visits.collected, false); assert.equal(r.visits.daily.length, 7); assert(!JSON.stringify(r).includes('@'), 'no addresses leave the server');
 });
+test('without the Stripe secret the report says so and never asks Stripe', async () => {
+  process.env.FYNX_DASHBOARD_BILLING = 'off'; try { const s = setup(), r = await s.call('own', {days: 7}); assert.deepEqual(r.members, {connected: false}); assert.deepEqual(r.payments, {connected: false}); assert.equal(r.accounts.total, 3); } finally { delete process.env.FYNX_DASHBOARD_BILLING; }
+});
 test('Cloudflare is optional and errors are not turned into numbers', async () => {
   const {api} = setup(), env = {FYNX_CLOUDFLARE_ZONES: 'a'.repeat(32) + ',' + 'b'.repeat(32), CLOUDFLARE_ANALYTICS_TOKEN: 't'}, zone = n => ({httpRequests1dGroups: [{dimensions: {date: '2027-01-19'}, sum: {pageViews: n, requests: n * 9}, uniq: {uniques: 1}}]});
   assert.deepEqual(await api._test.cloudflare(NOW, null, {}), {connected: false}); const ok = await api._test.cloudflare(NOW, async () => ({ok: true, json: async () => ({data: {viewer: {zones: [zone(10), zone(5)]}}})}), env); assert.equal(ok.pageviews, 15); assert.equal(Object.hasOwn(ok, 'uniques'), false, 'daily uniques cannot be added up');

@@ -11,6 +11,6 @@ test('the growth package holds every file it needs and only growth functions', (
     assert(result.command.split('--only ')[1].split(' ')[0].split(',').every(n => n.startsWith('functions:growth:')), 'no other function can be deployed or deleted');
     assert.match(fs.readFileSync(path.join(target, 'functions/.env'), 'utf8'), /FYNX_LIFECYCLE_MAIL="off"/, 'email is off by default');
     assert.throws(() => prepare(target), /empty folder/);
-    const {chosen} = require('../ops/prepare-growth-functions.cjs'); assert.deepEqual(Object.values(chosen('analytics,dashboard')).flat(), ['webGrowthEvent', 'webOwnerGrowth', 'growthReportDaily']); assert.throws(() => chosen('everything'), /Unknown part/);
+    const {chosen} = require('../ops/prepare-growth-functions.cjs'); assert.deepEqual(Object.values(chosen('analytics,dashboard')).flat(), ['webGrowthEvent', 'webOwnerGrowth']); assert.deepEqual(Object.values(chosen('dashboard,history')).flat(), ['webOwnerGrowth', 'growthReportDaily']); assert.throws(() => chosen('everything'), /Unknown part/);
   } finally { fs.rmSync(target, {recursive: true, force: true}); }
 });

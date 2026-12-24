@@ -24,8 +24,9 @@ async function cloudflare(now, fetcher = fetch, env = process.env) {
 }
 async function collect(now = Date.now(), sources = {billing, cloudflare, users: allUsers}) {
   const part = async (name, work) => { try { return {...await work(), at: now}; } catch (error) { logger.warn('FYNX growth report part unavailable', {name}); return {unavailable: true, at: now}; } };
-  const [accounts, money, traffic] = await Promise.all([part('accounts', async () => accountStats(await sources.users(), now)), part('billing', () => sources.billing(now)), part('traffic', () => sources.cloudflare(now))]);
-  const report = {accounts, members: money.unavailable ? {unavailable: true, at: now} : {...money.members, at: now}, payments: money.unavailable ? {unavailable: true, at: now} : {...money.payments, at: now}, traffic, at: now};
+  // Prepared without the Stripe secret, the report says so instead of trying and failing.
+  const [accounts, money, traffic] = await Promise.all([part('accounts', async () => accountStats(await sources.users(), now)), process.env.FYNX_DASHBOARD_BILLING === 'off' ? {off: true} : part('billing', () => sources.billing(now)), part('traffic', () => sources.cloudflare(now))]);
+  const report = {accounts, members: money.off ? {connected: false} : money.unavailable ? {unavailable: true, at: now} : {...money.members, at: now}, payments: money.off ? {connected: false} : money.unavailable ? {unavailable: true, at: now} : {...money.payments, at: now}, traffic, at: now};
   await reports().doc(dayOf(now)).set(report); return report;
 }
 async function visits(days, now) {
@@ -45,7 +46,7 @@ async function handler(data, context) {
   const joined = (await admin.firestore().collection('fynxGrowthTotals').doc('invites').get()).data() || null;
   return {days, at: report.at, ...report, invites: joined && {joined: joined.joined || 0, confirmed: joined.confirmed || 0}, visits: current, previous: {visits: previous.steps[0].count, signups: previous.steps[3].count, signupRate: previous.signupRate}, history, insights: insights({visits: current, accounts: report.accounts, members: report.members, traffic: report.traffic})};
 }
-const secrets = ['FYNX_CONSUMER_STRIPE_SECRET_KEY', ...(process.env.FYNX_CLOUDFLARE_ZONES ? ['CLOUDFLARE_ANALYTICS_TOKEN'] : [])];
+const secrets = [...(process.env.FYNX_DASHBOARD_BILLING === 'off' ? [] : ['FYNX_CONSUMER_STRIPE_SECRET_KEY']), ...(process.env.FYNX_CLOUDFLARE_ZONES ? ['CLOUDFLARE_ANALYTICS_TOKEN'] : [])];
 exports.webOwnerGrowth = functions.runWith({secrets, timeoutSeconds: 120, memory: '512MB', maxInstances: 1}).https.onCall(handler);
 exports.growthReportDaily = functions.runWith({secrets, timeoutSeconds: 300, memory: '512MB', maxInstances: 1}).pubsub.schedule('50 23 * * *').timeZone('Etc/UTC').onRun(() => collect());
 exports._test = {handler, collect, cloudflare, pages};
