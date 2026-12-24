@@ -33,6 +33,7 @@
   const DEBTS = {mortgage: 'Mortgage', auto: 'Auto loan', student: 'Student loan', card: 'Credit card', personal: 'Personal loan', secured: 'Other secured loan', other: 'Other debt'};
   const POLICIES = {life: 'Life', health: 'Health', disability: 'Disability', home: 'Home or renters', auto: 'Auto', liability: 'Liability or umbrella', other: 'Other'};
   const CLASSES = {stocks: 'Stocks', bonds: 'Bonds', funds: 'Mixed funds', gold: 'Gold and metals', realestate: 'Real estate', cash: 'Cash', crypto: 'Crypto', other: 'Other'};
+  const DOCUMENTS = {will: 'Will', trust: 'Trust', financial: 'Financial power of attorney', medical: 'Medical power of attorney', directive: 'Living will', guardian: 'Guardian for children', letter: 'Letter to my family', other: 'Other document'};
   const COMPOUND = {daily: ['Daily', 365], monthly: ['Monthly', 12], quarterly: ['Quarterly', 4], yearly: ['Yearly', 1], maturity: ['Paid at the end', 0]};
   const CURRENCIES = ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'NZD', 'CHF', 'JPY', 'INR', 'PKR', 'AED', 'SAR', 'QAR', 'KWD', 'EGP', 'MAD', 'TRY', 'ZAR', 'NGN', 'KES', 'BRL', 'MXN', 'SGD', 'HKD', 'CNY', 'KRW', 'IDR', 'MYR', 'PHP', 'THB', 'VND', 'BDT', 'LKR', 'SEK', 'NOK', 'DKK', 'PLN', 'CZK', 'HUF', 'ILS'];
   // t: text, n: number, d: date, c: choice. `req` fields must be filled in.
@@ -45,13 +46,19 @@
     recurring: {name: text('Name', 60, true), type: pick('Type', {out: 'Bill or spending', in: 'Income'}), amount: number('Amount', {over: true}), cat: pick('Category', null), every: pick('How often', periods), next: date('Next date'), day: number('Day', {req: false, hidden: true, min: 1, max: 31, whole: true})},
     budgets: {cat: pick('Category', null), amount: number('Limit', {over: true}), per: pick('For each', {month: 'Month', year: 'Year'})},
     assets: {name: text('Name', 60, true), kind: pick('Kind', ASSETS), value: number('Value today')},
-    debts: {name: text('Name', 60, true), kind: pick('Kind', DEBTS), balance: number('Balance owed'), apr: rate('Interest rate, % a year'), payment: number('Monthly payment')},
+    debts: {name: text('Name', 60, true), kind: pick('Kind', DEBTS), balance: number('Balance owed'), apr: rate('Interest rate, % a year'), payment: number('Monthly payment'), limit: number('Credit limit, for a card', {req: false})},
     goals: {name: text('Goal', 60, true), kind: pick('Kind', {emergency: 'Emergency fund', short: 'Within 3 years', long: 'More than 3 years away'}), target: number('Target amount', {over: true}), saved: number('Saved so far'), monthly: number('Added each month'), apr: rate('Interest earned, % a year', {req: false}), by: date('Wanted by', {req: false})},
     deposits: {name: text('Bank or account', 60, true), kind: pick('Kind', {fixed: 'Fixed deposit or CD', recurring: 'Recurring deposit'}), amount: number('Amount', {over: true}), apr: rate('Interest rate, % a year'), comp: pick('Interest is added', Object.fromEntries(Object.entries(COMPOUND).map(([k, v]) => [k, v[0]]))), start: date('Start date'), months: number('Term, months', {min: 1, max: 600, whole: true})},
     policies: {name: text('Policy', 60, true), kind: pick('Kind', POLICIES), insurer: text('Insurer', 60), cover: number('Cover amount', {req: false}), premium: number('Premium'), every: pick('Paid', periods), renews: date('Renewal date', {req: false}), note: text('Notes, such as the deductible', 200)},
     holdings: {name: text('Investment', 60, true), kind: pick('Kind', CLASSES), value: number('Value today'), fee: rate('Yearly fee, %', {req: false, max: 20})},
     targets: {kind: pick('Kind', CLASSES), pct: number('Target, %', {max: 100})},
     snapshots: {assets: number('Assets', {min: 0}), debts: number('Debts', {min: 0})},
+    // A saved set of inputs for one calculator. `data` is the form as JSON; it is checked again when it is opened.
+    projects: {name: text('Name', 60, true), data: text('Inputs', 20000, true)},
+    checks: {done: date('Done on')},
+    accounts: {name: text('Account', 60, true), kind: pick('Kind', {email: 'Email', bank: 'Bank or card', invest: 'Investing', phone: 'Phone company', other: 'Other'}), twofa: pick('Second step at sign-in', {no: 'No', text: 'Text message', app: 'App or passkey'}), unique: pick('Password used only here', {no: 'No', yes: 'Yes'})},
+    documents: {name: pick('Document', DOCUMENTS), state: pick('Status', {none: 'Not started', draft: 'In progress', done: 'Signed'}), where: text('Where it is kept', 120), reviewed: date('Last reviewed', {req: false})},
+    beneficiaries: {asset: text('Account or policy', 60, true), person: text('Who receives it', 60, true), rank: pick('Order', {first: 'First', backup: 'Backup'}), share: number('Share, %', {max: 100, over: true}), checked: date('Checked with the provider', {req: false})},
     settings: {currency: pick('Currency', same(CURRENCIES)), fund: number('Emergency fund months', {req: false, max: 36})}
   };
   const spec = kind => { if (!Object.hasOwn(KINDS, kind)) throw Error('Unknown record type.'); return KINDS[kind]; };
@@ -251,6 +258,6 @@
     return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//FYNX//Money//EN', ...events.flatMap(e => ['BEGIN:VEVENT', `UID:${e.id}@fynx-money`, `DTSTAMP:${t}`, `DTSTART;VALUE=DATE:${e.date.replace(/-/g, '')}`, `SUMMARY:${safe(e.what)}`, ...(repeat(e) ? [repeat(e)] : []), 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${safe(e.what)}`, `TRIGGER:-P${e.before ?? 2}D`, 'END:VALARM', 'END:VEVENT']), 'END:VCALENDAR', ''].map(fold).join('\r\n');
   }
 
-  const api = {KINDS, INCOME, SPENDING, ESSENTIAL, ASSETS, DEBTS, POLICIES, CLASSES, COMPOUND, EVERY, CURRENCIES, categories, clean, cents, today, isDate, addDays, addMonths, daysBetween, monthOf, shiftMonth, next, perMonth, month, history, budget, recurringMonthly, typicalSpending, upcoming, netWorth, debtPlan, dti, loan, effectiveRate, refinance, goal, deposit, afterTax, lifeNeeds, disability, healthPlan, allocation, feeCost, parseCSV, amountOf, dateOf, guessColumns, fromStatement, calendar};
+  const api = {KINDS, INCOME, SPENDING, ESSENTIAL, ASSETS, DEBTS, POLICIES, CLASSES, COMPOUND, DOCUMENTS, EVERY, CURRENCIES, categories, clean, cents, today, isDate, addDays, addMonths, daysBetween, monthOf, shiftMonth, next, perMonth, month, history, budget, recurringMonthly, typicalSpending, upcoming, netWorth, debtPlan, dti, loan, effectiveRate, refinance, goal, deposit, afterTax, lifeNeeds, disability, healthPlan, allocation, feeCost, parseCSV, amountOf, dateOf, guessColumns, fromStatement, calendar};
   root.FynxMoney = api; if (node) module.exports = api;
 })(typeof window === 'undefined' ? globalThis : window);

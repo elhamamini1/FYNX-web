@@ -563,5 +563,170 @@
     "page": "personal-finance/investment-allocation.html",
     "layout": "standalone",
     "section": "TOOLS"
+  },
+  {
+    "page": "personal-finance/credit-score.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "personal-finance/security-checkup.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "personal-finance/risk-profile.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "personal-finance/retirement-accounts.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "personal-finance/estate-planner.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "corporate-finance.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "corporate-finance/investment-appraisal.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "corporate-finance/cost-of-capital.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "corporate-finance/leverage.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "corporate-finance/working-capital.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "corporate-finance/company-valuation.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "corporate-finance/dividends-and-buybacks.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "corporate-finance/mergers-and-lbo.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "corporate-finance/business-budget.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "corporate-finance/startup-funding.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "tools/bond-calculator.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "tools/performance-analytics.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "tools/fund-comparison.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "tools/option-pricing.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "tools/forwards-and-swaps.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "tools/trading-bias-check.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "tools/money-transfer-cost.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "tools/defi-calculator.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "tools/islamic-finance.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "public-finance.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "public-finance/government-debt.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "public-finance/government-budget.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "public-finance/us-government.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "financial-system/banking-indicators.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "financial-system/money-and-rates.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "financial-system/capital-flows.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "financial-system/commodity-prices.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "financial-system.html",
+    "layout": "standalone",
+    "section": "TOOLS"
   }
 ]

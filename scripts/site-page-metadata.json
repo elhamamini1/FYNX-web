@@ -432,5 +432,170 @@
     "name": "Portfolio Rebalancing and Asset Allocation Calculator",
     "description": "Compare your investments with your target mix and see what to buy or sell to rebalance, or where to put new money. Work out what yearly fees cost you.",
     "image": "research"
+  },
+  "personal-finance/credit-score.html": {
+    "name": "Credit Utilization Calculator and Credit Score Planner",
+    "description": "See how much of each credit limit you use, what to pay on each card to reach 30% or 10%, and which habits build a FICO Score. Free, with no credit check.",
+    "image": "research"
+  },
+  "personal-finance/security-checkup.html": {
+    "name": "Fraud Protection Checklist and Scam Check",
+    "description": "Protect your money in eight steps, find accounts with weak sign-in, check a message for scam signs and see what to do first if money is already gone.",
+    "image": "research"
+  },
+  "personal-finance/risk-profile.html": {
+    "name": "Investment Risk Tolerance Questionnaire",
+    "description": "Answer eight questions to see the loss you can afford and the loss you can live with, then see what a market fall would cost you in money.",
+    "image": "research"
+  },
+  "personal-finance/retirement-accounts.html": {
+    "name": "401(k) and IRA Contribution Calculator 2027",
+    "description": "Check 2027 and 2026 IRS limits, see if you miss employer match, compare Roth with traditional, and judge a pension lump sum or annuity offer.",
+    "image": "research"
+  },
+  "personal-finance/estate-planner.html": {
+    "name": "Estate Planning Checklist and Beneficiary Tracker",
+    "description": "Track your will, trust and powers of attorney, where each paper is kept, and who receives each account. Shows shares that do not add up to 100%.",
+    "image": "research"
+  },
+  "corporate-finance.html": {
+    "name": "Corporate Finance Tools: Valuation, WACC, NPV, LBO",
+    "description": "Free corporate finance models: NPV and IRR, WACC, DCF valuation, mergers and LBO, working capital, cash forecast and startup cap table. Save scenarios.",
+    "image": "research"
+  },
+  "corporate-finance/investment-appraisal.html": {
+    "name": "NPV and IRR Calculator with Payback and Sensitivity",
+    "description": "Calculate net present value, IRR, modified IRR, payback and profitability index. Compare two projects and test which input matters most. Free.",
+    "image": "research"
+  },
+  "corporate-finance/cost-of-capital.html": {
+    "name": "WACC Calculator with Cost of Equity and Debt Mix",
+    "description": "Work out WACC and cost of equity with CAPM, test beta and premium, and find the debt level with the lowest cost of capital. Free calculator.",
+    "image": "research"
+  },
+  "corporate-finance/leverage.html": {
+    "name": "Operating and Financial Leverage Calculator",
+    "description": "Find your break-even, see how a fall in sales hits profit, compare raising debt with selling shares, and see who is paid if a company fails.",
+    "image": "research"
+  },
+  "corporate-finance/working-capital.html": {
+    "name": "Working Capital and Cash Conversion Cycle Calculator",
+    "description": "Measure how long cash is tied up, see what faster payment frees, sort unpaid invoices by age, size stock orders and price invoice factoring.",
+    "image": "research"
+  },
+  "corporate-finance/company-valuation.html": {
+    "name": "DCF Calculator and Company Valuation",
+    "description": "Value a company with discounted cash flow, similar companies and assets. Fill in US company figures from SEC filings and see the growth a price implies.",
+    "image": "research"
+  },
+  "corporate-finance/dividends-and-buybacks.html": {
+    "name": "Dividend Payout Ratio and Share Buyback Calculator",
+    "description": "Check if a dividend is covered by earnings and cash, see how a buyback changes earnings per share, and work out a stock split or stock dividend.",
+    "image": "research"
+  },
+  "corporate-finance/mergers-and-lbo.html": {
+    "name": "LBO Calculator and Merger Accretion Dilution Model",
+    "description": "Test if an acquisition raises earnings per share and how much savings it needs. Model a leveraged buyout with yearly debt, IRR and exit multiples.",
+    "image": "research"
+  },
+  "corporate-finance/business-budget.html": {
+    "name": "Cash Flow Forecast and Business Budget Planner",
+    "description": "Forecast cash month by month, see when it runs out, compare results with the plan and test how a hedge protects you from a currency or price change.",
+    "image": "research"
+  },
+  "corporate-finance/startup-funding.html": {
+    "name": "Cap Table Calculator with SAFE and Dilution",
+    "description": "See who owns what after a funding round with SAFEs and an option pool, and what founders receive at different sale prices. Free cap table calculator.",
+    "image": "research"
+  },
+  "tools/bond-calculator.html": {
+    "name": "Bond Yield Calculator: Price, YTM and Duration",
+    "description": "Calculate bond price, yield to maturity, duration and convexity, and see what a rate change does. Compare tax-free, inflation-linked and convertible bonds.",
+    "image": "research"
+  },
+  "tools/performance-analytics.html": {
+    "name": "Sharpe Ratio, Beta and Value at Risk Calculator",
+    "description": "Measure a mix of US stocks and funds with real daily prices: return, Sharpe, Sortino, beta, alpha, largest fall and value at risk. Or use your own returns.",
+    "image": "research"
+  },
+  "tools/fund-comparison.html": {
+    "name": "ETF and Mutual Fund Comparison: Returns and Fees",
+    "description": "Compare up to 8 US ETFs or mutual funds by return, risk, largest fall and how closely they move together, then see what each fee costs you over time.",
+    "image": "research"
+  },
+  "tools/option-pricing.html": {
+    "name": "Black-Scholes Calculator with Greeks and Monte Carlo",
+    "description": "Price calls and puts with Black-Scholes and a binomial tree, see the Greeks and implied volatility, and simulate Asian and barrier options.",
+    "image": "research"
+  },
+  "tools/forwards-and-swaps.html": {
+    "name": "Forward, Futures and Interest Rate Swap Calculator",
+    "description": "Work out a fair futures price, currency forward points, the value of an interest rate swap, a forward rate agreement and the risk in a credit default swap.",
+    "image": "research"
+  },
+  "tools/trading-bias-check.html": {
+    "name": "Trading Psychology Test: Loss Aversion and Bias Check",
+    "description": "Answer 12 questions about your trading habits, then check them against your own numbers: average win and loss, holding time and the win rate you need.",
+    "image": "research"
+  },
+  "tools/money-transfer-cost.html": {
+    "name": "Money Transfer Fee Calculator and Card Processing Cost",
+    "description": "Compare money transfer offers by what arrives, including the cost hidden in the exchange rate, and work out what card payments cost your business.",
+    "image": "research"
+  },
+  "tools/defi-calculator.html": {
+    "name": "Impermanent Loss Calculator with Staking Yield",
+    "description": "See if a liquidity pool beats holding, what a staking rate is worth after fees and price changes, and how far collateral can fall before a crypto loan is sold.",
+    "image": "research"
+  },
+  "tools/islamic-finance.html": {
+    "name": "Islamic Finance Calculator: Murabaha, Home and Sukuk",
+    "description": "Calculate a murabaha payment and compare it with a loan, plan a home purchase by shared ownership, and work out the expected return on sukuk.",
+    "image": "research"
+  },
+  "public-finance.html": {
+    "name": "Government Finances by Country: Revenue, Debt, Deficit",
+    "description": "Compare revenue, tax, spending, deficit, debt and interest for more than 100 countries, with charts since 1980 and a ranking. World Bank data.",
+    "image": "research"
+  },
+  "public-finance/government-debt.html": {
+    "name": "Government Debt by Country and Debt-to-GDP Calculator",
+    "description": "Compare government debt, interest cost and external debt by country, then test how interest, growth and deficits change debt to GDP over time.",
+    "image": "research"
+  },
+  "public-finance/government-budget.html": {
+    "name": "Government Budget by Country: Taxes and Spending",
+    "description": "See where a government’s money comes from and where it goes: income tax, sales tax, trade tax, wages, interest and transfers. World Bank data by country.",
+    "image": "research"
+  },
+  "public-finance/us-government.html": {
+    "name": "US National Debt, Deficit and Interest Tracker",
+    "description": "Follow US federal debt, monthly receipts and spending, the deficit and interest payments, with charts and official sources. Updated twice a day.",
+    "image": "research"
+  },
+  "financial-system/banking-indicators.html": {
+    "name": "Banking System Indicators: Capital, Loans and Deposits",
+    "description": "Follow US bank deposits, loans and late payments, and compare bank capital, bad loans, credit and interest rates by country. Official data.",
+    "image": "research"
+  },
+  "financial-system/money-and-rates.html": {
+    "name": "Money Supply (M2), Fed Balance Sheet and Money Rates",
+    "description": "Charts of US money market rates, the Federal Reserve’s balance sheet, reverse repo and money supply (M1 and M2), with official sources.",
+    "image": "research"
+  },
+  "financial-system/capital-flows.html": {
+    "name": "Balance of Payments by Country: Trade and Investment",
+    "description": "Compare current accounts, trade, foreign investment, remittances and central bank reserves by country, with charts since 1980 and a ranking.",
+    "image": "research"
+  },
+  "financial-system/commodity-prices.html": {
+    "name": "Commodity Prices: Oil, Gas, Metals and Farm Goods",
+    "description": "Charts of oil, natural gas, gasoline, diesel and electricity prices, with US price indexes for metals, grains, cattle, coal and lumber. Official data.",
+    "image": "research"
+  },
+  "financial-system.html": {
+    "name": "Financial Regulators and Central Banks Directory",
+    "description": "Find the official site of central banks, regulators and standard setters in 12 countries and regions, with a plain explanation of what each one does.",
+    "image": "research"
   }
 }

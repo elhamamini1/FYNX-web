@@ -94,3 +94,33 @@ html body .mn .research-table.research-table .num+:not(.num){padding-left:18px}
 @media print{body :is(.discovery-header,.terminal-navigation,.desk-sidebar,.resource-wayfinding,.discovery-footer,.desk-sources,.resource-related,.product-seo-content,.mn-form,.mn-where,.mn .actions,.mn-row-actions,.mn-month button,.mn-data,.mn-head button,#mn-toast,#account-sync-badge){display:none!important}.research-page{background:#fff!important;color:#000!important}.desk-layout{display:block!important}.mn-block{break-inside:avoid}}
 .mn-where+div>.mn-block:first-child,.mn-where+div>div:empty:first-child+.mn-block{border-top:0;margin-top:0}
 .dk-tool:has(.mn) .desk-layout{border-bottom:0}
+.research-page{--mn-c:#00a888}
+.mn-s2{fill:var(--mn-c)}.mn-l2{fill:none;stroke:var(--mn-c);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.mn-k2{background:var(--mn-c)}
+.mn-fields .mn-grid{grid-column:1/-1}
+.mn-grid-name{font-size:13px}.mn-grid-scroll{overflow-x:auto}
+.mn-grid table{border-collapse:collapse;width:100%}
+.mn-grid :is(th,td){padding:3px 8px 3px 0;text-align:left;font-weight:400;font-size:13px}
+.mn-grid thead th{color:var(--fynx-muted);vertical-align:bottom;padding-bottom:4px}
+.mn-grid tbody th{color:var(--fynx-muted);white-space:nowrap;padding-right:10px}
+.mn-grid td{min-width:104px}.mn-grid td:last-child{min-width:44px;width:44px;padding-right:0}
+.research-page .mn .mn-grid td button{width:44px;border:0;background:none;color:var(--fynx-muted);font-size:20px}
+.mn-grid>button{align-self:flex-start}
+.mn-save{margin:4px 0 0}.mn-save .mn-fields{align-items:end}
+.mn-tool>.mn-note:first-of-type{margin-top:-4px}
+.mn-matrix td.is-now{outline:2px solid var(--fynx-text);outline-offset:-2px}
+.mn-checks{list-style:none;margin:0 0 16px;padding:0}.mn-checks li{border-top:1px solid var(--fynx-line)}.mn-checks li:last-child{border-bottom:1px solid var(--fynx-line)}
+.research-page .mn .mn-checks label{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;padding:12px 0;min-height:44px;font-size:14px;cursor:pointer}
+.mn-checks input{margin:3px 0 0}.mn-checks small{display:block;font-size:13px;color:var(--fynx-muted);line-height:1.55}
+.research-page .mn-checks input[type=checkbox]{width:20px;height:20px}
+.mn-quiz fieldset{border:0;border-top:1px solid var(--fynx-line);margin:0;padding:16px 0}.mn-quiz legend{float:left;width:100%;font-size:15px;margin-bottom:6px;padding:0}
+.research-page .mn .mn-quiz label{clear:both;display:flex;gap:12px;align-items:center;min-height:44px;font-size:14px}.research-page .mn-quiz input[type=radio]{width:20px;height:20px;min-height:20px;flex:none;accent-color:var(--fynx-accent)}
+.mn-range{list-style:none;margin:0 0 16px;padding:0}.mn-range li{padding:9px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px}
+.mn-span{grid-column:1/-1;position:relative;height:8px;border-radius:4px;background:var(--fynx-line)}.mn-span i{position:absolute;top:0;bottom:0;min-width:3px;border-radius:4px;background:var(--mn-a)}.mn-span b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--fynx-text)}
+.mn-people{display:grid;gap:0;margin:0 0 14px;padding:0;list-style:none}
+.research-page .mn textarea{font-size:15px;line-height:1.6;min-height:104px}.mn-fields [data-field=returns]{grid-column:1/-1}
+.mn-answers{display:flex;flex-wrap:wrap;gap:0 24px;clear:both}
+.mn-steps{margin:0 0 14px;padding-left:22px;max-width:80ch}.mn-steps li{padding:5px 0}
+.mn-list{padding-top:0}.mn-list ul{margin-top:0}
+.mn-directory{list-style:none;margin:8px 0 0;padding:0}.mn-directory li{border-top:1px solid var(--fynx-line);padding:16px 0}.mn-directory li[hidden]{display:none}
+.mn-directory h3{margin:0 0 4px!important}.mn-directory h3 a{color:var(--fynx-text)}.mn-directory p{margin:0 0 4px}
+.mn-pickers{margin-bottom:18px}
