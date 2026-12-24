@@ -105,7 +105,7 @@ async function sendEmail(user, reminder, testMode = false) {
   const body = new URLSearchParams({
     from:'FYNX Finance World <notifications@mail.fynxfunded.com>', to:user.email,
     subject:`Reminder: ${reminder.name}`,
-    text:`${reminder.name}\n\nEvent time: ${new Date(reminder.eventAt).toUTCString()}\n${reminder.note || ''}\n\nYou requested this reminder in FYNX Finance World. Manage reminders: https://www.fynxfinanceworld.com/tools/calendar-alerts.html`,
+    text:`${reminder.name}\n\nEvent time: ${new Date(reminder.eventAt).toUTCString()}\n${reminder.note || ''}\n\nYou requested this reminder in FYNX Finance World. Manage reminders: https://fynxnews.com/tools/calendar-alerts`,
     'o:tag':'fynx-web-reminder'
   });
   if (testMode) body.set('o:testmode','yes');

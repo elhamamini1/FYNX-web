@@ -1,0 +1,39 @@
+name: Live domain and redirect check
+# Read-only requests to the public site. A failure means visitors or search engines are being sent the wrong way.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 9 * * *'
+  pull_request:
+    paths:
+      - 'scripts/check-live-domains.mjs'
+      - 'scripts/test-live-domain-check.mjs'
+      - 'cloudflare/domains/**'
+      - '.github/workflows/live-domain-check.yml'
+permissions:
+  contents: read
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Build the route list the Workers use
+        run: npm run build:site && node scripts/package-static.cjs && node cloudflare/domains/prepare.mjs
+      - run: node --test scripts/test-live-domain-check.mjs cloudflare/domains/test.mjs
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # A pull request cannot change the live site, so its result is information there and an alert on the schedule.
+    continue-on-error: ${{ github.event_name == 'pull_request' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/check-live-domains.mjs
