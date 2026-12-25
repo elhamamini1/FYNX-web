@@ -146,7 +146,7 @@
     // Judge generic terms against that same core library.
     const coreCount=new Map();
     coreRows.forEach(row=>new Set(row.words).forEach(w=>coreCount.set(w,(coreCount.get(w)||0)+1)));
-    const generic=coreRows.length*0.2,isGeneric=w=>(coreCount.get(w)||0)>generic;
+    const generic=coreRows.length*0.18,isGeneric=w=>(coreCount.get(w)||0)>generic;
     // Optimal string alignment distance: one typo, missing letter or swapped pair counts as 1.
     function distance(a,b,max){
       if(Math.abs(a.length-b.length)>max)return max+1;
