@@ -1,6 +1,6 @@
 # Quant library in FYNX Terminal
 
-Open `/terminal#qlib` or select **QLIB** beside **Strategy**. Type `QLIB pairs` to search. The desk editor also offers a Quant library panel. Only opening the library loads its reader, models, stylesheet and one language pack.
+Open `/terminal#qlib` or select **QLIB** beside **Strategy**. Type `QLIB pairs` to search. The desk editor also offers a Quant library panel. It holds 119 strategy guides from two collections. Only opening the library loads its reader, models, stylesheet and one language pack.
 
 ## Comparison and coverage
 
@@ -36,3 +36,47 @@ node scripts/test-terminal-strategy-lab.cjs
 The importer reads pinned Git blobs, strips badges and promotion, and converts reference prose to a small set of document elements. The reader creates DOM nodes with text and safe links. Templates and prompt text are inert. The optional Python download loads separately. Review the code, text, links, license and release pins before changing the upstream revision.
 
 The upstream [license](../assets/data/terminal-quant/LICENSE.txt) credits [RitOnchain](https://github.com/RitOnchain/awesome-claude-trading). The fork credits @MAXdeg0. Written material is adapted under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and source code under MIT.
+
+## 101 Quant Strategies collection
+
+Source: [101-Quant-Strategies at 9dea928](https://github.com/ruuOnChain/101-Quant-Strategies/tree/9dea928b75759a6ef97dc8b2dbb75900a7b5be1f) by @RuuOnChain, MIT ([license](../assets/data/terminal-quant/LICENSE-quant101.txt)).
+
+QLIB adds 75 of the 101 as guides with rules, failure modes, the author's test results, Python code and an install command pinned to that commit. Choose **101 Quant set** in the level filter to see only these. They are in English in every reading language and have no browser backtest. If `quant101.json` cannot load, the original 44 guides still open.
+
+The other 26 were skipped because the Terminal already covers the same rule. Some differ in lookback, universe or an extra filter.
+
+| # | Skipped strategy | Already covered by |
+| ---: | --- | --- |
+| 1 | Volatility-scaled time-series momentum | Time-series momentum (trend following) |
+| 6 | Ten-month moving-average allocation | Trend-filter asset allocation (10-month SMA) |
+| 15 | Twelve-minus-one momentum | Cross-sectional momentum |
+| 16 | Residual momentum | Residual momentum |
+| 17 | Sector rotation with an absolute filter | Industry / sector momentum |
+| 18 | Country momentum | Cross-sectional momentum |
+| 19 | Distance to the 52-week high | 52-week-high momentum |
+| 21 | Dual momentum | Dual momentum |
+| 23 | Betting against beta | Betting against beta |
+| 27 | Two-day RSI pullback | BTEST, RSI(2) dip buying preset |
+| 28 | Weekly cross-sectional reversal | Short-term reversal |
+| 41 | Cointegrated country pairs | PAIRS, cointegration test |
+| 43 | Eigenportfolio residual reversion | Statistical arbitrage with PCA |
+| 57 | Volatility-managed equity | Volatility-managed portfolios |
+| 58 | VIX curve carry | VIX futures basis |
+| 66 | Cash-secured put writing | Volatility risk premium (put writing) |
+| 74 | Turn of the month | Turn-of-the-month effect |
+| 75 | Winter equities, summer bonds | Halloween effect (“Sell in May”) |
+| 77 | Overnight hold | Overnight vs intraday returns |
+| 83 | Inverse volatility | Risk parity |
+| 84 | Equal risk contribution | OPTIM, same allocation method |
+| 85 | Minimum variance with a cap | OPTIM, same allocation method |
+| 86 | Hierarchical risk parity | OPTIM, same allocation method |
+| 87 | Maximum diversification | OPTIM, same allocation method |
+| 93 | Bitcoin trend | Crypto trend following |
+| 94 | Cross-sectional coin momentum | Crypto factors (size, momentum) |
+
+Guides show a **Code check** note where the pinned code differs from the author's written rules. These notes and the one-line summaries are FYNX text in the importer. Review them when changing the commit. The importer reads Git blobs and never runs upstream code.
+
+```sh
+python3 -I scripts/import-terminal-quant101.py /path/to/101-Quant-Strategies
+node --test scripts/test-terminal-quant-library.cjs
+```
