@@ -1,0 +1,2545 @@
+{
+ "source": "https://www.gdeltproject.org/",
+ "fetchedAt": "2026-12-25T19:53:24Z",
+ "desks": {
+  "pre-markets": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "prediction-markets": [
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14
+  ],
+  "options": [
+   15,
+   16,
+   17,
+   18,
+   19
+  ],
+  "analyst-calls": [
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29
+  ],
+  "federal-reserve": [
+   30,
+   31,
+   32,
+   33,
+   34,
+   35,
+   36,
+   37,
+   38,
+   39,
+   40,
+   41,
+   42,
+   43,
+   44,
+   45,
+   46,
+   47,
+   48,
+   49,
+   50,
+   51,
+   52,
+   53,
+   54,
+   55,
+   56,
+   57,
+   58,
+   59,
+   60,
+   61,
+   62,
+   63,
+   64,
+   65,
+   66,
+   67,
+   68,
+   69
+  ],
+  "buffett": [
+   70,
+   71,
+   72,
+   31,
+   73,
+   74,
+   75,
+   76,
+   24,
+   77,
+   78,
+   79
+  ],
+  "internet": [
+   80,
+   81,
+   82,
+   83,
+   84,
+   85,
+   86,
+   87,
+   88,
+   89,
+   90,
+   91,
+   92,
+   93,
+   94,
+   95,
+   96,
+   97,
+   98,
+   99,
+   100,
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109,
+   110,
+   111,
+   112,
+   113,
+   114,
+   115,
+   116,
+   117,
+   118,
+   119
+  ],
+  "mobile": [
+   120,
+   121,
+   122,
+   123,
+   124,
+   125,
+   126,
+   127,
+   128,
+   129,
+   130,
+   131,
+   132,
+   133,
+   134,
+   135,
+   136,
+   137,
+   138,
+   139,
+   140,
+   141,
+   142,
+   143,
+   144,
+   145,
+   146,
+   147,
+   148,
+   149,
+   150,
+   151,
+   152,
+   153,
+   154,
+   155,
+   156,
+   157,
+   158,
+   159
+  ],
+  "congress": [
+   160,
+   161,
+   162,
+   163,
+   164,
+   165,
+   166,
+   167,
+   168,
+   169,
+   170,
+   171,
+   172,
+   173,
+   174,
+   175,
+   176,
+   177,
+   178,
+   179,
+   180,
+   181,
+   182,
+   183,
+   184,
+   185,
+   186,
+   187,
+   188,
+   189,
+   190,
+   191,
+   192,
+   193,
+   194,
+   195,
+   196,
+   197,
+   198,
+   199
+  ],
+  "policy": [
+   200,
+   201,
+   202,
+   203,
+   204,
+   205,
+   206,
+   207,
+   208,
+   209,
+   210,
+   211,
+   212,
+   213,
+   214,
+   215,
+   216,
+   217,
+   218,
+   219,
+   220,
+   221,
+   222,
+   223,
+   224,
+   225,
+   226,
+   227,
+   228,
+   229,
+   230,
+   231,
+   232,
+   233,
+   234,
+   235,
+   236,
+   174,
+   237,
+   238
+  ],
+  "opportunity": [
+   239,
+   240,
+   241,
+   242,
+   243,
+   244,
+   245,
+   246,
+   247,
+   248,
+   249,
+   172,
+   234,
+   250,
+   251,
+   252,
+   253,
+   254,
+   255,
+   256,
+   257,
+   258,
+   259,
+   260,
+   261,
+   262,
+   263,
+   264,
+   265,
+   266,
+   267,
+   268,
+   269,
+   270,
+   271,
+   272,
+   273,
+   274,
+   275,
+   276
+  ],
+  "success": [
+   277,
+   278,
+   279,
+   280,
+   281
+  ],
+  "financial-advisors": [
+   282,
+   283,
+   284,
+   285,
+   286,
+   287,
+   288,
+   289,
+   290,
+   291,
+   292,
+   293,
+   294,
+   295,
+   296,
+   297,
+   298,
+   299,
+   300
+  ],
+  "loans": [
+   301,
+   302,
+   241,
+   303,
+   304,
+   305,
+   244,
+   306,
+   247,
+   248,
+   87,
+   172,
+   307,
+   250,
+   308,
+   309,
+   310,
+   260,
+   311,
+   267,
+   312,
+   271,
+   313,
+   314,
+   315,
+   316,
+   317,
+   318,
+   319,
+   320,
+   321,
+   322,
+   323,
+   324,
+   325,
+   326,
+   327,
+   328,
+   329,
+   330
+  ],
+  "rebuilding-credit": [
+   331,
+   332,
+   333,
+   334,
+   335,
+   336,
+   337,
+   338,
+   339,
+   340,
+   341,
+   342,
+   343,
+   344,
+   345,
+   346,
+   347,
+   348,
+   349,
+   350,
+   351,
+   352,
+   353,
+   354,
+   355
+  ]
+ },
+ "reports": [
+  [
+   "2026-12-24T14:05:00Z",
+   "4 stocks to watch on Thursday: GOOG, NVDA, AVGO, and SKHY",
+   "https://seekingalpha.com/news/4686606-4-stocks-to-watch-on-thursday-goog-nvda-avgo-and-skhy",
+   "en"
+  ],
+  [
+   "2026-12-24T05:05:00Z",
+   "Asian shares advance on US-China trade truce extension and a rally by US stocks",
+   "https://www.therecord.com/business/asian-shares-advance-on-us-china-trade-truce-extension-and-a-rally-by-us-stocks/article_21457395-a2af-5bd5-b8af-f2e9984b9c86.html",
+   "en"
+  ],
+  [
+   "2026-12-23T15:00:00Z",
+   "US stock futures steady before inflation data; AI worries in focus",
+   "https://www.mvariety.com/business/business_news/us-stock-futures-steady-before-inflation-data-ai-worries-in-focus/article_6a1b3518-80dd-4608-a759-d21e3a327b63.html",
+   "en"
+  ],
+  [
+   "2026-12-23T13:21:00Z",
+   "BEFORE THE BELL: World shares are mixed after chip stocks sank on Wall Street, while Brent crude falls 3%",
+   "https://www.wptf.com/2026/12/23/before-the-bell-world-shares-are-mixed-after-chip-stocks-sank-on-wall-street-while-brent-crude-falls-3/",
+   "en"
+  ],
+  [
+   "2026-12-23T10:51:00Z",
+   "US stock futures steady before inflation data; AI trade watched",
+   "https://www.aol.com/articles/us-stock-futures-steady-inflation-105125000.html",
+   "en"
+  ],
+  [
+   "2026-12-23T08:44:00Z",
+   "Asian Shares Mixed Ahead Of U.S. Inflation Data",
+   "https://www.rttnews.com/3725175/asian-shares-mixed-ahead-of-u-s-inflation-data.aspx",
+   "en"
+  ],
+  [
+   "2026-12-23T07:16:00Z",
+   "Asian shares are mixed after chip stocks sank on Wall Street",
+   "https://www.the-messenger.com/news/world/article_68595915-87c0-5899-a495-7ee84fa617d2.html",
+   "en"
+  ],
+  [
+   "2026-12-24T22:30:00Z",
+   "Prediction markets, greyfields and DDS: CT politics news",
+   "https://ctmirror.org/2026/12/24/prediction-markets-greyfields-dds-commissioner-ct-politics-news/",
+   "en"
+  ],
+  [
+   "2026-12-24T13:00:00Z",
+   "Polymarket y Kalshi convierten las elecciones y la economía de México en apuestas millonarias",
+   "https://www.eleconomista.com.mx/politica/polymarket-kalshi-convierten-elecciones-economia-mexico-apuestas-millonarias-20261224-849554.html",
+   "es"
+  ],
+  [
+   "2026-12-20T17:00:00Z",
+   "Supreme Court ruling on Kalshi sports betting likely to come in June",
+   "https://fortune.com/2026/12/20/kalshi-supreme-court/",
+   "en"
+  ],
+  [
+   "2026-12-18T23:41:00Z",
+   "Soldier Acquitted of Insider Trading Charges in Landmark Polymarket Case",
+   "https://www.wired.com/story/soldier-acquitted-of-insider-trading-charges-in-landmark-polymarket-case/",
+   "en"
+  ],
+  [
+   "2026-12-14T13:59:00Z",
+   "Polymarket Gives Bitcoin 71% Odds of Falling Below $45,000 by Year-End",
+   "https://247wallst.com/cards/xpost-01m9tdqmdgaver254cz1nyb44j",
+   "en"
+  ],
+  [
+   "2026-12-12T10:48:00Z",
+   "Polymarket US sues Utah, arguing its prediction market prices are free speech",
+   "https://readwrite.com/polymarket-us-sues-utah-arguing-its-prediction-market-prices-are-free-speech/",
+   "en"
+  ],
+  [
+   "2026-12-09T21:00:00Z",
+   "Polymarket Claims Gambling Is Free Speech in Utah Lawsuit",
+   "https://gizmodo.com/polymarket-is-now-arguing-that-gambling-is-free-speech-2000850919",
+   "en"
+  ],
+  [
+   "2026-12-09T20:25:00Z",
+   "Polymarket Is Mounting A First Amendment Defense Against A Ban In Utah",
+   "https://www.engadget.com/2341416/polymarket-is-mounting-a-first-amendment-defense-against-a-ban-in-utah/",
+   "en"
+  ],
+  [
+   "2026-12-25T16:15:00Z",
+   "Bitcoin Reaches $50,667 on Bitstamp After Options Expiry",
+   "https://econotimes.com/Bitcoin-Reaches-50-667-on-Bitstamp-After-Options-Expiry-1789814",
+   "en"
+  ],
+  [
+   "2026-12-22T16:02:00Z",
+   "Wall Street Fear Gauge VIX Jumps 3% as Chip Stocks Slide and Consumer Confidence Falls Before Inflation Data",
+   "https://www.ibtimes.com.au/vix-rises-chip-stocks-consumer-confidence-1881575",
+   "en"
+  ],
+  [
+   "2026-12-22T11:13:00Z",
+   "Bitcoin Leads Five Futures Markets With $5.26 Billion in Open Interest",
+   "https://econotimes.com/Bitcoin-Leads-Five-Futures-Markets-With-5-26-Billion-in-Open-Interest-1788758",
+   "en"
+  ],
+  [
+   "2026-12-19T11:14:00Z",
+   "Bitcoin Leads Five-Market Futures Snapshot With $5.42 Billion in Open Interest",
+   "https://econotimes.com/Bitcoin-Leads-Five-Market-Futures-Snapshot-With-5-42-Billion-in-Open-Interest-1788116",
+   "en"
+  ],
+  [
+   "2026-12-13T12:21:00Z",
+   "Bitcoin Options Open Interest Climbs to $29.73 Billion as Puts Lead Trading",
+   "https://econotimes.com/Bitcoin-Options-Open-Interest-Climbs-to-29-73-Billion-as-Puts-Lead-Trading-1786122",
+   "en"
+  ],
+  [
+   "2026-12-24T14:48:00Z",
+   "Wall Street Keeps Cutting Nvidia's Price Target. So Why Are Analysts Still Recommending the Stock?",
+   "https://www.aol.com/articles/wall-street-keeps-cutting-nvidias-144802000.html",
+   "en"
+  ],
+  [
+   "2026-12-24T07:03:00Z",
+   "ITC shares down 25% YTD: Will market share gains lift stock in 2027? Target price",
+   "https://www.businesstoday.in/markets/stocks/story/itc-shares-down-25-ytd-will-market-share-gains-lift-stock-in-2027-target-price-575473-2026-12-24",
+   "en"
+  ],
+  [
+   "2026-12-23T22:06:00Z",
+   "Stock Market Today, Dec. 23: Anthropic Rises on Bullish Sentiment from Wall Street Analysts",
+   "https://www.fool.com/coverage/stock-market-today/2026/12/23/stock-market-today-dec-23-anthropic-rises-on-bullish-sentiment-from-wall-street-analysts/?source=iedfolrf0000001",
+   "en"
+  ],
+  [
+   "2026-12-23T13:07:00Z",
+   "We Told You to Sell Exxon. The Stock Kept Climbing. Buy, Sell or Hold Now?",
+   "https://www.aol.com/articles/told-sell-exxon-stock-kept-130754000.html",
+   "en"
+  ],
+  [
+   "2026-12-23T12:28:00Z",
+   "Warren Buffett's Last Chapter: Surprise, Succession, Final Stock Pick",
+   "https://www.businessinsider.com/warren-buffett-death-will-succession-berkshire-stocks-investing-leadership-transition-2026-12",
+   "en"
+  ],
+  [
+   "2026-12-22T20:43:00Z",
+   "Three TD Cowen Stock Picks Close Above Their Price Targets",
+   "https://econotimes.com/Three-TD-Cowen-Stock-Picks-Close-Above-Their-Price-Targets-1788974",
+   "en"
+  ],
+  [
+   "2026-12-22T05:51:00Z",
+   "Ather Energy share price target raised at record highs: What will drive next leg of growth?",
+   "https://www.businesstoday.in/markets/stocks/story/ather-energy-share-price-target-raised-at-record-highs-what-will-drive-next-leg-of-growth-574901-2026-12-22",
+   "en"
+  ],
+  [
+   "2026-12-21T06:00:00Z",
+   "Mark Walter's Insurers Get Credit Ratings Downgraded by AM Best",
+   "https://www.claimsjournal.com/news/national/2026/12/21/341967.htm",
+   "en"
+  ],
+  [
+   "2026-12-18T14:33:00Z",
+   "Wayfair Stock Upgraded As Winner In Weak Housing Market | Investor's Business Daily",
+   "https://www.investors.com/news/wayfair-stock-upgrade-keybanc/",
+   "en"
+  ],
+  [
+   "2026-12-17T13:28:00Z",
+   "Thursday's top analyst calls on Wall Street include SpaceX & Nvidia",
+   "https://www.cnbc.com/2026/12/17/thursdays-top-analyst-calls-on-wall-street-include-spacex-nvidia.html",
+   "en"
+  ],
+  [
+   "2026-12-25T06:17:00Z",
+   "Is the Fed Fighting Inflation in the Wrong Economy?",
+   "https://cedarnews.net/newstasks/1338594/fed-fighting-inflation-wrong-economy/",
+   "en"
+  ],
+  [
+   "2026-12-25T03:50:00Z",
+   "Warren Buffett Compared Interest Rates to Gravity. Berkshire Hathaway Stock Still Rose in 2022 as the Fed Hiked 7 Times.",
+   "https://www.aol.com/articles/warren-buffett-compared-interest-rates-035002000.html",
+   "en"
+  ],
+  [
+   "2026-12-24T10:03:00Z",
+   "Investors eye Fed minutes to close out volatile US stocks year",
+   "https://www.aol.com/articles/investors-eye-fed-minutes-close-100330000.html",
+   "en"
+  ],
+  [
+   "2026-12-24T09:52:00Z",
+   "Trump says the Fed is a bigger problem than China in interest rates rant",
+   "https://www.independent.co.uk/news/world/americas/us-politics/trump-federal-reserve-china-truth-social-b3108046.html",
+   "en"
+  ],
+  [
+   "2026-12-24T09:21:00Z",
+   "Fed Chair Kevin Warsh Just Took a 7-Word Jab at President Donald Trump Over Interest Rates, and Wall Street Would Be Wise to Pay Attention",
+   "https://www.aol.com/articles/fed-chair-kevin-warsh-just-092101000.html",
+   "en"
+  ],
+  [
+   "2026-12-24T04:45:00Z",
+   "Fed chairman leads the Fed for Main Street, not Wall Street",
+   "https://www.newsitem.com/opinion/editorials/fed-chairman-leads-the-fed-for-main-street-not-wall-street/article_8035c059-7888-4843-90c5-ed883ed0fac1.html",
+   "en"
+  ],
+  [
+   "2026-12-24T02:03:00Z",
+   "US Economic Growth Gains Momentum. What Will the Fed Do in 2027?",
+   "https://www.actionforex.com/contributors/fundamental-analysis/665128-us-economic-growth-gains-momentum-what-will-the-fed-do-in-2027/",
+   "en"
+  ],
+  [
+   "2026-12-23T22:00:00Z",
+   "U.S. Dollar Inches Higher As Expectations Over Fed Rate Hike Continue To Strengthen",
+   "https://www.rttnews.com/3725336/u-s-dollar-inches-higher-as-expectations-over-fed-rate-hike-continue-to-strengthen.aspx",
+   "en"
+  ],
+  [
+   "2026-12-23T19:20:00Z",
+   "The Fed's Preferred Core Inflation Metric Just Hit a Three-Year High, Increasing the Odds of a Rate Hike in January",
+   "https://www.aol.com/articles/feds-preferred-core-inflation-metric-192015000.html",
+   "en"
+  ],
+  [
+   "2026-12-23T18:10:00Z",
+   "The Fed Raised Rates Twice in 2026 - The National Average Savings Rate Barely Moved",
+   "https://wlos.com/money/banking/fed-raised-rates-twice-national-average-savings",
+   "en"
+  ],
+  [
+   "2026-12-23T15:00:00Z",
+   "Fed's favored inflation measure shows prices climbed 3.8% last month, above central bank's target",
+   "https://www.wccbcharlotte.com/2026/12/23/feds-favored-inflation-measure-shows-prices-climbed-3-8-last-month-above-central-banks-target/",
+   "en"
+  ],
+  [
+   "2026-12-23T14:29:00Z",
+   "Prices climbed 3.8% last month, above Federal Reserve's inflation goal",
+   "https://www.standardspeaker.com/2026/12/23/inflation-rate-november-federal-reserve/",
+   "en"
+  ],
+  [
+   "2026-12-23T14:09:00Z",
+   "Fed's favored inflation measure shows prices climbed 3.8% last month",
+   "https://www.chicagotribune.com/2026/12/23/federal-reserve-inflation-cpe-report/",
+   "en"
+  ],
+  [
+   "2026-12-23T00:00:00Z",
+   "US Fed's Preferred Inflation Gauge Remains Near 3-Year High",
+   "https://www.industryweek.com/the-economy/news/55427034/us-feds-preferred-inflation-gauge-remains-near-3-year-high",
+   "en"
+  ],
+  [
+   "2026-12-22T18:40:00Z",
+   "Gold Slides As Crude Oil Price Surge Accelerates Fed Rate Hike Expectations",
+   "https://www.rttnews.com/story.aspx?Id=3725050",
+   "en"
+  ],
+  [
+   "2026-12-22T18:36:00Z",
+   "Loonie remains below 70¢ as Canada, U.S. interest rate outlooks continue to weigh – Winnipeg Free Press",
+   "https://www.winnipegfreepress.com/business/2026/12/22/loonie-remains-below-70%C2%A2-as-canada-u-s-interest-rate-outlooks-continue-to-weigh",
+   "en"
+  ],
+  [
+   "2026-12-22T18:23:00Z",
+   "Fed's Williams Says AI Demand May Require Higher Interest Rates",
+   "https://econotimes.com/Fed-s-Williams-Says-AI-Demand-May-Require-Higher-Interest-Rates-1788927",
+   "en"
+  ],
+  [
+   "2026-12-21T18:35:00Z",
+   "The Fed Now Pays Banks 4.15% on Their Reserves - Is Your Savings Rate Anywhere Close?",
+   "https://cnycentral.com/money/banking/fed-reserves-savings-rate-close",
+   "en"
+  ],
+  [
+   "2026-12-21T17:42:00Z",
+   "Bitcoin Falls as Iran Tensions, Fed Rate Hike Concerns Grow",
+   "https://cointelegraph.com/markets/bitcoin-falls-toward-45k-as-iran-vows-to-break-us-naval-blockade",
+   "en"
+  ],
+  [
+   "2026-12-21T13:11:00Z",
+   "New York Fed's Williams sees AI investment adding to inflation",
+   "https://econotimes.com/New-York-Fed-s-Williams-sees-AI-investment-adding-to-inflation-1788430",
+   "en"
+  ],
+  [
+   "2026-12-21T12:33:00Z",
+   "Gold prices decline amid expectations of further Fed rate hikes",
+   "https://www.azernews.az/business/269621.html",
+   "en"
+  ],
+  [
+   "2026-12-21T03:47:00Z",
+   "Gold Prices Fall in Thailand as Fed Rate Hike Bets Lift the Dollar – Thailand Business News",
+   "https://www.thailand-business-news.com/markets/346845-gold-prices-fall-in-thailand-as-fed-rate-hike-bets-lift-the-dollar",
+   "en"
+  ],
+  [
+   "2026-12-20T10:05:00Z",
+   "President Trump Picked Kevin Warsh to Cut Interest Rates. Instead, the Fed Has Raised Them Twice -- and Sees 2 More Hikes Coming.",
+   "https://www.fool.com/investing/2026/12/20/president-trump-picked-kevin-warsh-to-cut-interest-rates-instead-the-fed-has-raised-them-twice-and-sees-2-more-hikes-coming/?source=iedfolrf0000001",
+   "en"
+  ],
+  [
+   "2026-12-20T05:12:00Z",
+   "Trump renews calls to fire Lisa Cook, demands US have world's lowest interest rates",
+   "https://www.thenews.com.pk/latest/1428363-trump-renews-calls-to-fire-lisa-cook-demands-us-have-worlds-lowest-interest-rates",
+   "en"
+  ],
+  [
+   "2026-12-19T19:15:00Z",
+   "If the Fed Raises Interest Rates Again in 2027, History Says This Is the Best Move Investors Can Make",
+   "https://www.fool.com/investing/2026/12/19/if-the-fed-raises-interest-rates-again-in-2027-history-says-this-is-the-best-move-investors-can-make/",
+   "en"
+  ],
+  [
+   "2026-12-19T11:00:00Z",
+   "Credit Fed Chair Kevin Warsh for defying Donald Trump's interest-rate bluster (Editorial)",
+   "https://www.timescall.com/2026/12/19/fed-chair-kevin-warsh-defying-trump-interest-rate-bluster/",
+   "en"
+  ],
+  [
+   "2026-12-18T15:24:00Z",
+   "Trump lashes out at his hand-picked Fed chair Kevin Warsh and fumes over interest rate hikes: 'I'm very disappointed'",
+   "https://www.dailymail.com/yourmoney/article-16379371/trump-fed-chair-kevin-warsh-rates.html",
+   "en"
+  ],
+  [
+   "2026-12-18T11:06:00Z",
+   "Bitcoin rebounds amid a better risk sentiment, but the Fed remains a bigger problem",
+   "https://investinglive.com/cryptocurrency/bitcoin-rebounds-amid-a-better-risk-sentiment-but-the-fed-remains-a-bigger-problem/",
+   "en"
+  ],
+  [
+   "2026-12-16T17:00:00Z",
+   "The Federal Reserve Plans to Hike Interest Rates Again. What Does That Mean for the Crypto Market in 2027?",
+   "https://www.fool.com/investing/2026/12/16/the-federal-reserve-plans-to-hike-interest-rates-again-what-does-that-mean-for-the-crypto-market-in-2027/?source=iedfolrf0000001",
+   "en"
+  ],
+  [
+   "2026-12-11T14:30:00Z",
+   "How a Fed Rate Hike Affects Credit Card Interest Rates",
+   "https://gaininggreen.com/article/fed-rate-hike-credit-card-interest",
+   "en"
+  ],
+  [
+   "2026-12-11T12:00:00Z",
+   "Bitcoin (BTC) Price Today: DXY Strengthens After Fed Rate Hike as BTC Faces Fresh Downside Pressure",
+   "https://bravenewcoin.com/insights/bitcoin-btc-price-today-dxy-strengthens-after-fed-rate-hike-as-btc-faces-fresh-downside-pressure",
+   "en"
+  ],
+  [
+   "2026-12-10T11:32:00Z",
+   "UK Stocks Fall On Fed Rate Hike, House Price Decline",
+   "https://www.rttnews.com/3722165/uk-stocks-fall-on-fed-rate-hike-house-price-decline.aspx",
+   "en"
+  ],
+  [
+   "2026-12-10T00:33:00Z",
+   "Fed rate hike slows the Magic Valley housing market, local agent says",
+   "https://www.kmvt.com/news/local-news/fed-raises-interest-rates-and-experts-say-the-magic-valley-housing-market-is-already-feeling-the-slowdown",
+   "en"
+  ],
+  [
+   "2026-12-10T00:22:00Z",
+   "Why Cramer backs the Fed hike as good news for homebuilder stocks",
+   "https://247wallst.com/cards/cramer-is-telling-homebuilder-holders-to-read-the-hike-as-a-ba-podcast-episode-01m9etzgezpb3jcvtnmzxkq9nd",
+   "en"
+  ],
+  [
+   "2026-12-09T22:18:00Z",
+   "What's Next for Mortgage Rates in 2027 After Latest Fed Hike? | National",
+   "https://www.ktbs.com/news/national/what-s-next-for-mortgage-rates-in-2027-after-latest-fed-hike/article_da6e37c9-6fa5-5fa5-b40a-af4276b48933.html",
+   "en"
+  ],
+  [
+   "2026-12-09T21:50:00Z",
+   "Trump open to working with Democrats in the new year to cap credit card interest rates at 10%",
+   "https://www.fox32chicago.com/news/trump-open-working-democrats-new-year-cap-credit-card-interest-rates-10",
+   "en"
+  ],
+  [
+   "2026-12-09T20:27:00Z",
+   "A Fed rate hike will impact credit card users, but you can get proactive about it",
+   "https://www.starbeacon.com/region/a-fed-rate-hike-will-impact-credit-card-users-but-you-can-get-proactive-about/article_0b134533-8e2e-56ca-ba1a-3503b0abee74.html",
+   "en"
+  ],
+  [
+   "2026-12-09T19:53:00Z",
+   "Fed rate hike will impact credit card users, but you can get proactive",
+   "https://www.ocregister.com/2026/12/09/fed-rate-hike-credit-cards/",
+   "en"
+  ],
+  [
+   "2026-12-09T19:19:00Z",
+   "Fed raises interest rates: What it could mean for your mortgage or car loan",
+   "https://www.fox4news.com/news/fed-rate-decision-interest-hike",
+   "en"
+  ],
+  [
+   "2026-11-23T21:34:00Z",
+   "Trump finds unlikely Democratic allies in push to cap credit card interest rates at 10%",
+   "https://nbcmontana.com/news/nation-world/trump-finds-unlikely-democratic-allies-in-push-to-cap-credit-card-interest-rates-at-10-bankrate",
+   "en"
+  ],
+  [
+   "2026-12-25T18:35:00Z",
+   "Forget Alphabet: Berkshire Hathaway's Biggest AI Opportunity Might Be Hiding in Plain Sight",
+   "https://www.aol.com/articles/forget-alphabet-berkshire-hathaways-biggest-183502000.html",
+   "en"
+  ],
+  [
+   "2026-12-25T14:26:00Z",
+   "Is Berkshire Hathaway Stock a Buy Heading Into 2027?",
+   "https://www.fool.com/investing/2026/12/25/is-berkshire-hathaway-stock-a-buy-heading-into-2027/",
+   "en"
+  ],
+  [
+   "2026-12-25T14:25:00Z",
+   "'We'd spend it, whoo!': Why Warren Buffett swapped his family's $10,000 Christmas cash for stock",
+   "https://fortune.com/2026/12/25/how-ultrawealthy-give-holiday-gifts-warren-buffett-lucy-guo/",
+   "en"
+  ],
+  [
+   "2026-12-24T21:16:00Z",
+   "'I'm no Warren Buffett': I just sold a property for $2.5 million. How do I replace the $150,000-a-year rental income?",
+   "https://www.morningstar.com/news/marketwatch/20261224197/im-no-warren-buffett-i-just-sold-a-property-for-25-million-how-do-i-replace-the-150000-a-year-rental-income",
+   "en"
+  ],
+  [
+   "2026-12-24T17:35:00Z",
+   "Should You Buy Berkshire Hathaway Stock While Bank Stocks Are in a Bear Market?",
+   "https://www.aol.com/articles/buy-berkshire-hathaway-stock-while-173502000.html",
+   "en"
+  ],
+  [
+   "2026-12-24T15:05:00Z",
+   "Warren Buffett Said Big Market Declines \"Offer Extraordinary Opportunities.\" Berkshire Hathaway Stock Has Recovered From All 5 of Its 30% Drops Since 1980.",
+   "https://www.aol.com/articles/warren-buffett-said-big-market-150502000.html",
+   "en"
+  ],
+  [
+   "2026-12-24T01:00:00Z",
+   "Berkshire Hathaway After Buffett: Can Abel Hold the Stock Up at $500?",
+   "https://247wallst.com/cards/the-hosts-still-own-it-but-the-bull-case-now-rests-on-abel-axp-podcast-episode-01majwknt4y6wrbjff62gf71s5",
+   "en"
+  ],
+  [
+   "2026-12-18T22:45:00Z",
+   "Bitcoin Crashes Because AI Exposed This Major Flaw, Assessing Portfolio \"Dogs,\" and Lasting Lessons from Warren Buffett",
+   "https://www.fool.com/investing/2026/12/18/bitcoin-crashes-because-ai-exposed-this-major-flaw-assessing-portfolio-dogs-and-lasting-lessons-from-warren-buffett/?source=iedfolrf0000001",
+   "en"
+  ],
+  [
+   "2026-12-14T00:11:00Z",
+   "Warren Buffett Bought Mastercard 15 Years Ago and Sold All Of It This Year – $5,000 Invested Then is Now Worth This",
+   "https://247wallst.com/investing/2026/12/13/warren-buffett-bought-mastercard-15-years-ago-and-sold-all-of-it-this-year-5000-invested-then-is-now-worth-this-2/",
+   "en"
+  ],
+  [
+   "2026-12-04T19:00:00Z",
+   "How Warren Buffett's suits from China offer a lesson in fashion frugality",
+   "https://www.thestar.com.my/lifestyle/style/2026/12/04/how-warren-buffett039s-suits-from-china-offer-a-lesson-in-fashion-frugality",
+   "en"
+  ],
+  [
+   "2026-12-25T15:00:00Z",
+   "Elon's Epic Takedown of Democrat Who Flips Out Over Starlink and Ukraine",
+   "https://redstate.com/nick-arama/2026/12/25/elon-exchange-with-members-of-congress-on-starlink-n2210867",
+   "en"
+  ],
+  [
+   "2026-12-25T13:43:00Z",
+   "Exact Domain Finder Study: Exact Match Domains Reached Google's Top 10 for 43 of 1,000 Keywords",
+   "https://www.stratfordbeaconherald.com/press-releases/newsfile/exact-domain-finder-study-exact-match-domains-reached-googles-top-10-for-43-of-1000-keywords/",
+   "en"
+  ],
+  [
+   "2026-12-25T12:38:00Z",
+   "Musk Calls Rep Jimmy Panetta a 'Traitor' and Says 'Who Pays You' After House Demands Starlink Probe",
+   "https://www.ibtimes.co.uk/elon-musk-jimmy-panetta-starlink-ukraine-dispute-1840880",
+   "en"
+  ],
+  [
+   "2026-12-25T11:16:00Z",
+   "CAPPA demands sanctions as online platforms deliver cigarettes to minors",
+   "https://pmnewsnigeria.com/2026/12/25/cappa-demands-sanctions-as-online-platforms-deliver-cigarettes-to-minors/",
+   "en"
+  ],
+  [
+   "2026-12-25T07:53:00Z",
+   "Elon Musk attaque Jimmy Panetta sur l'enquête Starlink",
+   "https://www.linformatique.org/elon-musk-jimmy-panetta-traitre-enquete-starlink-ukraine-spacex/",
+   "fr"
+  ],
+  [
+   "2026-12-24T21:06:00Z",
+   "Cloudflare reports 3,000% rise in cyberattack response calls as AI attacks spread",
+   "https://americanbazaaronline.com/2026/12/24/cloudflare-reports-3000-rise-in-cyberattack-response-calls-as-ai-attacks-spread/",
+   "en"
+  ],
+  [
+   "2026-12-24T19:35:00Z",
+   "Elon Musk Blasts Dem Rep As 'Traitor to the United States' After Demand for Starlink Investigation",
+   "https://www.aol.com/articles/elon-musk-blasts-dem-rep-193536000.html",
+   "en"
+  ],
+  [
+   "2026-12-24T19:07:00Z",
+   "Green Bay based Bug Tussel misses broadband loan payment in Iowa County",
+   "https://wrco.com/news/2026/12/24/green-bay-based-bug-tussel-misses-broadband-loan-payment-in-iowa-county",
+   "en"
+  ],
+  [
+   "2026-12-24T17:59:00Z",
+   "SpaceX acknowledges slowing Starlink over Ukraine drone use",
+   "https://www.stripes.com/theaters/europe/2026-12-24/spacex-slowed-starlink-ukraine-drones-23852998.html",
+   "en"
+  ],
+  [
+   "2026-12-24T17:33:00Z",
+   "BJP MP Baijayant Panda introduces Bills on AI deepfakes, children's online safety",
+   "https://www.thehindu.com/news/national/bjp-mp-baijayant-panda-introduces-bills-on-ai-deepfakes-childrens-online-safety/article71853234.ece",
+   "en"
+  ],
+  [
+   "2026-12-24T17:00:00Z",
+   "Cette excellente extension vous permet de revenir à l'internet d'avant, quand les résumés IA de Google n'existaient pas",
+   "https://www.journaldugeek.com/2026/12/24/cette-excellente-extension-vous-permet-de-revenir-a-linternet-davant-quand-les-resumes-ia-de-google-nexistaient-pas/",
+   "fr"
+  ],
+  [
+   "2026-12-24T13:08:00Z",
+   "Demócratas van por Elon Musk y amenazan con citarlo por limitar Starlink en Ucrania",
+   "https://laopinion.com/2026/12/24/democratas-van-por-elon-musk-y-amenazan-con-citarlo-por-limitar-starlink-en-ucrania/",
+   "es"
+  ],
+  [
+   "2026-12-24T11:58:00Z",
+   "SpaceX imposes Starlink drone restrictions in Ukraine over unauthorised military use",
+   "https://developingtelecoms.com/telecom-technology/satellite-communications-networks/21332-spacex-imposes-starlink-drone-restrictions-in-ukraine-over-unauthorised-military-use.html",
+   "en"
+  ],
+  [
+   "2026-12-24T05:54:00Z",
+   "SpaceX: Starlink maker admits it throttled the service for Ukrainians",
+   "https://www.brisbanetimes.com.au/world/europe/spacex-admits-it-slowed-down-starlink-for-ukrainian-forces-20261224-p61opq.html",
+   "en"
+  ],
+  [
+   "2026-12-24T03:30:00Z",
+   "The conversion Google Ads never sees: How dealer-led brands can measure digital ROI",
+   "https://www.adgully.com/post/25399/the-conversion-google-ads-never-sees-how-dealer-led-brands-can-measure-digital-roi",
+   "en"
+  ],
+  [
+   "2026-12-24T01:20:00Z",
+   "Prediction: These Will Be Amazon's and Alphabet's Stock Prices by Year-End 2027 (Hint: Only 1 Is a Buy)",
+   "https://www.aol.com/articles/prediction-amazons-alphabets-stock-prices-012002000.html",
+   "en"
+  ],
+  [
+   "2026-12-24T00:29:00Z",
+   "SpaceX slowed Starlink in Ukraine over unauthorised use",
+   "https://www.dailyadvertiser.com.au/story/9413900/spacex-slowed-starlink-in-ukraine-over-unauthorised-use/",
+   "en"
+  ],
+  [
+   "2026-12-24T00:12:00Z",
+   "Musk's SpaceX says it restricted Starlink in Ukraine over drone use",
+   "https://cedarnews.net/newstasks/1330562/musks-spacex-it-says-restricted-starlink-ukraine/",
+   "en"
+  ],
+  [
+   "2026-12-24T00:09:00Z",
+   "Australians told to carry cash, avoid public wi-fi in new travel warnings",
+   "https://cedarnews.net/newstasks/1330552/australians-told-carry-cash-avoid-public-wi/",
+   "en"
+  ],
+  [
+   "2026-12-23T21:40:00Z",
+   "SpaceX says it deliberately slowed Starlink in Ukraine 'to prevent misuse'",
+   "https://www.theverge.com/news/1062395/spacex-starlink-ukraine-slowdown",
+   "en"
+  ],
+  [
+   "2026-12-23T21:23:00Z",
+   "SpaceX Confirms It Slowed Ukraine's Starlink Access",
+   "https://www.satellitetoday.com/government-military/2026/12/23/spacex-confirms-it-slowed-ukraines-starlink-access/",
+   "en"
+  ],
+  [
+   "2026-12-23T21:08:00Z",
+   "SpaceX confirms limiting Starlink, Starshield in Ukraine",
+   "https://www.freemalaysiatoday.com/category/highlight/2026/12/24/spacex-confirms-limiting-starlink-starshield-in-ukraine",
+   "en"
+  ],
+  [
+   "2026-12-23T21:00:00Z",
+   "Ways You Can Improve Your Google Search Results",
+   "https://www.engadget.com/2349483/google-search-tricks-to-improve-results/",
+   "en"
+  ],
+  [
+   "2026-12-23T21:00:00Z",
+   "The Browser Company shuts down Arc browser for Mac and Windows to focus on AI successor Dia",
+   "https://macdailynews.com/2026/12/23/the-browser-company-shuts-down-arc-browser-for-mac-and-windows-to-focus-on-ai-successor-dia/",
+   "en"
+  ],
+  [
+   "2026-12-23T20:40:00Z",
+   "SpaceX acknowledges it cut Ukraine's access to Starlink over lack of contracted aerial use",
+   "https://wset.com/news/nation-world/spacex-acknowledges-it-cut-ukraines-access-to-starlink-over-lack-of-contracted-aerial-use-elon-musk-donald-trump-russia-war-pete-hegseth-drone-attacks",
+   "en"
+  ],
+  [
+   "2026-12-23T19:58:00Z",
+   "Musk's SpaceX says it restricted Ukraine's use of Starlink over its use of attack drones on network against Russia | Politics",
+   "https://www.kten.com/news/politics/musk-s-spacex-says-it-restricted-ukraine-s-use-of-starlink-over-its-use-of/article_2dfb03f6-ec6a-55cf-81b6-90e9dc081d67.html",
+   "en"
+  ],
+  [
+   "2026-12-23T19:12:00Z",
+   "SpaceX says it slowed Starlink in Ukraine, claims unauthorized drone use",
+   "https://www.defensenews.com/industry/techwatch/2026/12/23/spacex-says-it-slowed-starlink-in-ukraine-claims-unauthorized-drone-use/",
+   "en"
+  ],
+  [
+   "2026-12-23T18:59:00Z",
+   "SpaceX reveals widespread unauthorised drone use of Starlink connections in Ukraine: Report",
+   "https://www.hindustantimes.com/world-news/us-news/spacex-says-widespread-unauthorised-drone-use-led-to-starlink-speed-limits-in-ukraine-report-101798051977765.html",
+   "en"
+  ],
+  [
+   "2026-12-23T18:03:00Z",
+   "SpaceX reveals that unauthorized drone use on Starlink in Ukraine was extensive",
+   "https://www.thenews.com.pk/latest/1428804-spacex-reveals-that-unauthorized-drone-use-on-starlink-in-ukraine-was-extensive",
+   "en"
+  ],
+  [
+   "2026-12-23T17:30:00Z",
+   "Severed fiber-optic line disrupts internet service to Springdale businesses, Town Hall",
+   "https://www.stgeorgeutah.com/news/severed-fiber-optic-line-disrupts-internet-service-to-springdale-businesses-town-hall/article_f54292b0-56c1-4e11-9087-d830e3423fad.html",
+   "en"
+  ],
+  [
+   "2026-12-23T16:39:00Z",
+   "Citi calls 2027 'the year of personal agents' — and Google, Meta, and Amazon could cash in",
+   "https://www.aol.com/articles/citi-calls-2027-personal-agents-163938000.html",
+   "en"
+  ],
+  [
+   "2026-12-23T16:05:00Z",
+   "SpaceX says unauthorized drone use on Starlink in Ukraine was extensive",
+   "https://www.933thedrive.com/2026/12/23/spacex-says-unauthorized-drone-use-on-starlink-in-ukraine-was-extensive/",
+   "en"
+  ],
+  [
+   "2026-12-23T15:20:00Z",
+   "Amazon vs. Alphabet: Which Is the Better AI Cloud Stock to Own for the Next 10 Years?",
+   "https://www.aol.com/articles/amazon-vs-alphabet-better-ai-152002000.html",
+   "en"
+  ],
+  [
+   "2026-12-23T12:09:00Z",
+   "Iowa County left to foot bill after broadband provider defaults on loan",
+   "https://www.channel3000.com/news/iowa-county-left-to-foot-bill-after-broadband-provider-defaults-on-loan/article_9ff75378-1796-4d4e-aef7-45ef9e5f69ea.html",
+   "en"
+  ],
+  [
+   "2026-12-23T12:02:00Z",
+   "TP-Link BE10000 Tri-Band Wi-Fi 7 Range Extender (RE653BE) Review: The New Speed King",
+   "https://www.pcmag.com/reviews/tp-link-be10000-tri-band-wi-fi-7-range-extender-re653be",
+   "en"
+  ],
+  [
+   "2026-12-23T12:01:00Z",
+   "Netgear Nighthawk WiFi 7 Dual-Band Extender (EXS27) Review: Easy Setup, Underwhelming Reach",
+   "https://www.pcmag.com/reviews/netgear-nighthawk-wifi-7-dual-band-extender-exs27",
+   "en"
+  ],
+  [
+   "2026-12-23T12:00:00Z",
+   "TP-Link BE3200 Dual-Band Wi-Fi 7 Range Extender (RE223BE) Review: Solid Reach Without the Tri-Band Price",
+   "https://www.pcmag.com/reviews/tp-link-be3200-dual-band-wi-fi-7-range-extender-re223be",
+   "en"
+  ],
+  [
+   "2026-12-23T10:00:00Z",
+   "SpaceX says it capped Starlink speeds over Ukraine drones | Honolulu Star-Advertiser",
+   "https://www.staradvertiser.com/2026/12/23/breaking-news/spacex-says-it-capped-starlink-speeds-over-ukraine-drones/",
+   "en"
+  ],
+  [
+   "2026-12-23T04:44:00Z",
+   "Starlink Said to Be in Talks With Mauritius",
+   "https://www.riotimesonline.com/starlink-talks-mauritius-icta-satellite-internet/",
+   "en"
+  ],
+  [
+   "2026-12-22T21:50:00Z",
+   "Google admite que la IA está reduciendo el tráfico web",
+   "https://hipertextual.com/inteligencia-artificial/google-ia-reduce-trafico-web/",
+   "es"
+  ],
+  [
+   "2026-12-25T18:22:00Z",
+   "YouTube now works on more Android Auto cars with this simple trick",
+   "https://www.thenews.com.pk/latest/1429147-youtube-now-works-on-more-android-auto-cars-with-this-simple-trick",
+   "en"
+  ],
+  [
+   "2026-12-25T16:14:00Z",
+   "En pleine effervescence des courses de Noël dans un Leclerc du Gers, ils tentent de dérober huit smartphones mais n'échappent pas à l'œil du vigile",
+   "https://cedarnews.net/francais/1341214/pleine-effervescence-courses-noel-leclerc-gers-ils/",
+   "fr"
+  ],
+  [
+   "2026-12-25T15:55:00Z",
+   "Apple Urges iPhone Users to Update Now After Security Flaw May Have Been Exploited in Sophisticated Attacks",
+   "https://www.ibtimes.com.au/apple-emergency-iphone-ipad-security-updates-zero-day-1881887",
+   "en"
+  ],
+  [
+   "2026-12-25T15:53:00Z",
+   "Google Pixel 11 Price Hike: Base Model Nears Rs 1 Lakh in India as Prices Rise Up to Rs 15,000 From January 1",
+   "https://www.ibtimes.com.au/google-pixel-11-price-increase-india-january-2027-1881883",
+   "en"
+  ],
+  [
+   "2026-12-25T14:31:00Z",
+   "WhatsApp rolls out holiday-themed chat features for iPhone users",
+   "https://www.thenews.com.pk/latest/1429029-whatsapp-rolls-out-holiday-themed-chat-features-for-iphone-users",
+   "en"
+  ],
+  [
+   "2026-12-25T13:34:00Z",
+   "AI could be the smartphone of new era, says Anand Mahindra",
+   "https://www.thehindubusinessline.com/info-tech/ai-could-be-the-smartphone-of-new-era-says-anand-mahindra/article71856181.ece",
+   "en"
+  ],
+  [
+   "2026-12-25T13:00:00Z",
+   "Apple's iOS 27.3 brings Face Unlock to iPhone Duo and Apple Intelligence to China",
+   "https://gcn.com/apple-ios-27-3-iphone-duo/24242/",
+   "en"
+  ],
+  [
+   "2026-12-25T12:49:00Z",
+   "AI could be the smartphone of the new era, says Anand Mahindra",
+   "https://www.thehindu.com/business/Industry/ai-could-be-the-smartphone-of-the-new-era-says-anand-mahindra/article71856385.ece",
+   "en"
+  ],
+  [
+   "2026-12-25T12:22:00Z",
+   "Apple's Rumoured March 2027 Shake-Up Sees iPhone 18, 18e and Air 2 Dummy Units Surface in Major New Leak",
+   "https://www.ibtimes.co.uk/apples-rumoured-march-2027-shake-sees-iphone-18-18e-air-2-dummy-units-surface-major-new-leak-1840888",
+   "en"
+  ],
+  [
+   "2026-12-25T07:48:00Z",
+   "iPhone 20 Pro, la rumeur de la vitre courbée Foxconn",
+   "https://www.linformatique.org/apple-iphone-20-pro-vitre-courbee-quatre-cotes-fuite-foxconn/",
+   "fr"
+  ],
+  [
+   "2026-12-25T07:13:00Z",
+   "Smartphones Launching in January 2027: Motorola Razr Flex 27, iQOO 16 Series, and More",
+   "https://themobileindian.com/picture-story/smartphones-launching-in-january-2027-motorola-razr-flex-27-iqoo-16-series-and-more",
+   "en"
+  ],
+  [
+   "2026-12-25T06:47:00Z",
+   "Phone bans have improved student wellbeing, study finds",
+   "https://www.publicradioeast.org/2026-12-25/phone-bans-have-improved-student-wellbeing-study-finds",
+   "en"
+  ],
+  [
+   "2026-12-25T05:04:00Z",
+   "Year-end smartphone deals 2026: Samsung Galaxy S26 Plus to iPhone Air, check best flagships under Rs 1 lakh",
+   "https://www.digit.in/news/mobile-phones/year-end-smartphone-deals-2026-from-samsung-galaxy-s26-plus-to-iphone-air-check-best-flagships-under-rs-1-lakh.html",
+   "en"
+  ],
+  [
+   "2026-12-25T03:55:00Z",
+   "Zegona se dispara un 50% en Bolsa en 2026 tras resucitar el negocio de Vodafone España",
+   "https://www.economiadigital.es/empresas/zegona-dispara-50-bolsa-2026-resucitar-negocio-vodafone-espana.html",
+   "es"
+  ],
+  [
+   "2026-12-25T02:52:00Z",
+   "iOS 27.3.1 Fixes an iPhone Flaw Hackers May Have Used. Which iPhones Are Still Exposed?",
+   "https://memeburn.com/ios-27-3-1-which-iphones-exposed/",
+   "en"
+  ],
+  [
+   "2026-12-25T01:00:00Z",
+   "Jaffna Teaching Hospital Security Officers Return Lost Wallet Containing Rs. 50,000 and iPhone to Owner",
+   "https://www.lankanewspapers.com/2026/12/25/jaffna-teaching-hospital-security-officers-return-lost-wallet-containing-rs-50-000-and-iphone-to-owner",
+   "en"
+  ],
+  [
+   "2026-12-24T23:43:00Z",
+   "Verizon Has Rarely Had a Year This Good. History Says What Its Stock Tends to Do Next.",
+   "https://www.fool.com/investing/2026/12/24/verizon-has-rarely-had-a-year-this-good-history-says-what-its-stock-tends-to-do-next/",
+   "en"
+  ],
+  [
+   "2026-12-24T23:12:00Z",
+   "Tout savoir sur l'iPhone 12 Pro et ses fonctionnalités",
+   "https://www.dac-presse.com/tout-savoir-iphone-12-pro/",
+   "fr"
+  ],
+  [
+   "2026-12-24T22:26:00Z",
+   "The iPhone 18 and 18e could be doppelgängers, and Apple might have a reason",
+   "https://www.digitaltrends.com/phones/the-iphone-18-and-18e-could-be-doppelgangers-and-apple-might-have-a-reason/",
+   "en"
+  ],
+  [
+   "2026-12-24T20:17:00Z",
+   "4 Common Problems With The Google Pixel 11",
+   "https://www.bgr.com/2350923/common-problems-with-google-pixel-11/",
+   "en"
+  ],
+  [
+   "2026-12-24T17:58:00Z",
+   "Ethio telecom opens fifth Ultra-Fast EV charging station",
+   "https://capitalethiopia.com/2026/12/24/ethio-telecom-opens-fifth-ultra-fast-ev-charging-station/",
+   "en"
+  ],
+  [
+   "2026-12-24T17:00:00Z",
+   "Year in review: Razing St. John's, phone ban, ESL among top education stories",
+   "https://www.standardspeaker.com/2026/12/24/year-in-review-razing-st-johns-phone-ban-esl-among-top-education-stories/",
+   "en"
+  ],
+  [
+   "2026-12-24T16:00:00Z",
+   "Les propriétaires de casques Bluetooth vont adorer cette nouveauté Android : Google veut faciliter leur connexion avec les écrans d'avion",
+   "https://www.journaldugeek.com/2026/12/24/les-proprietaires-de-casques-bluetooth-vont-adorer-cette-nouveaute-android-google-veut-faciliter-leur-connexion-avec-les-ecrans-davion/",
+   "fr"
+  ],
+  [
+   "2026-12-24T15:17:00Z",
+   "Want $2,000 a Month In Passive Income? Here's How Much AT&T Stock It Takes",
+   "https://247wallst.com/investing/2026/12/24/want-2000-a-month-in-passive-income-heres-how-much-att-stock-it-takes/",
+   "en"
+  ],
+  [
+   "2026-12-24T15:02:00Z",
+   "What Android's Advanced Protection Mode Changes and Who Should Turn It On",
+   "https://www.itechpost.com/articles/238098/20261224/what-androids-advanced-protection-mode-changes-who-should-turn-it.htm",
+   "en"
+  ],
+  [
+   "2026-12-24T12:56:00Z",
+   "Samsung Galaxy ecosystem tested: How well do the Z Fold 8, Tab S12 Ultra and Book 6 work together?",
+   "https://www.digit.in/features/general/samsung-galaxy-ecosystem-tested-how-well-do-the-z-fold-8-tab-s12-ultra-and-book-6-work-together.html",
+   "en"
+  ],
+  [
+   "2026-12-24T12:30:00Z",
+   "\"Se venderá como pan caliente\": el iPhone 18 apunta a éxito, a pesar de sus recortes",
+   "https://www.applesfera.com/rumores/se-vendera-como-pan-caliente-iphone-18-apunta-a-exito-a-pesar-sus-recortes",
+   "es"
+  ],
+  [
+   "2026-12-24T12:00:00Z",
+   "iPhone Duo 2 could borrow its camera design from the iPhone 18 Pro",
+   "https://phandroid.com/2026/12/24/iphone-duo-2-could-borrow-its-camera-design-from-the-iphone-18-pro/",
+   "en"
+  ],
+  [
+   "2026-12-24T11:02:00Z",
+   "When an iPhone App Replaces Itself, What Happens to Your Data?",
+   "https://www.itechpost.com/articles/238094/20261224/when-iphone-app-replaces-itself-what-happens-your-data.htm",
+   "en"
+  ],
+  [
+   "2026-12-24T09:09:00Z",
+   "El iPhone 20 Pro iba a ser de cristal. Los tornillos lo rompieron",
+   "https://www.applesfera.com/rumores/iphone-20-pro-iba-a-ser-cristal-tornillos-rompieron",
+   "es"
+  ],
+  [
+   "2026-12-24T06:29:00Z",
+   "Ce smartphone est livré avec six applications, à vous de créer les autres",
+   "https://www.journaldugeek.com/2026/12/24/ce-smartphone-est-livre-avec-six-applications-a-vous-de-creer-les-autres/",
+   "fr"
+  ],
+  [
+   "2026-12-24T02:30:00Z",
+   "Can India's smartphone market recover from its five-year funk?",
+   "https://www.livemint.com/newsletters/transformer/india-used-smartphone-market-sales-11798024959863.html",
+   "en"
+  ],
+  [
+   "2026-12-24T02:24:00Z",
+   "Netflix's The Age of Innocence remake slammed over actors with 'iPhone face' in the new period drama",
+   "https://www.dailymail.com/tvshowbiz/article-16392071/Netflixs-Age-Innocence-remake-slammed-actors-iPhone-face.html",
+   "en"
+  ],
+  [
+   "2026-12-24T00:00:00Z",
+   "Télécharger Scalapay - Paiement fractionné gratuitement - Android, iOS et Service en ligne | La bibliothèque de logiciels à télécharger",
+   "https://www.journaldugeek.com/telecharger/bureautique/finances-et-gestion/scalapay-paiement-fractionne.html",
+   "fr"
+  ],
+  [
+   "2026-12-23T22:00:00Z",
+   "Things 3 now lets AI assistants manage your to-do lists on iPhone, iPad, and Mac",
+   "https://macdailynews.com/2026/12/23/things-3-now-lets-ai-assistants-manage-your-to-do-lists-on-iphone-ipad-and-mac/",
+   "en"
+  ],
+  [
+   "2026-12-23T22:00:00Z",
+   "Digital detox this holiday season: How to disconnect from your smartphone and reconnect with family and friends",
+   "https://www.smh.com.au/technology/tis-the-season-to-stop-scrolling-how-to-cut-screen-time-over-the-holidays-20261224-p61nda.html",
+   "en"
+  ],
+  [
+   "2026-12-23T21:48:00Z",
+   "Apple's next iPhone Duo may look more like the iPhone 18 Pro, but your MagSafe wallet might look worse",
+   "https://www.digitaltrends.com/phones/apples-next-iphone-duo-may-look-more-like-the-iphone-18-pro-but-at-the-cost-of-some-magsafe-accessories/",
+   "en"
+  ],
+  [
+   "2026-12-23T21:00:00Z",
+   "The bored and the beautiful: How the smartphone killed boredom",
+   "https://www.wbur.org/onpoint/2026/12/23/smartphone-killed-boredom-science",
+   "en"
+  ],
+  [
+   "2026-12-23T18:31:00Z",
+   "Notre test complet du Signature 27, l'ambitieux smartphone de Motorola",
+   "https://www.phonandroid.com/test-motorola-signature-27.html",
+   "fr"
+  ],
+  [
+   "2026-12-23T18:06:00Z",
+   "Here Are 3 Google Play Perks That'll Smack Pixel 11 Phones With Huge Price Cuts",
+   "https://www.droid-life.com/2026/12/23/here-are-3-google-play-perks-thatll-smack-pixel-11-phones-with-huge-price-cuts/",
+   "en"
+  ],
+  [
+   "2026-12-25T19:00:00Z",
+   "Conservatives urge GOP break from Trump after midterm election losses",
+   "https://www.foxnews.com/politics/beyond-trump-how-conservatives-defining-gops-roadmap-back-power",
+   "en"
+  ],
+  [
+   "2026-12-25T18:31:00Z",
+   "Trump posts Christmas message focused on crime, immigration and midterm elections",
+   "https://www.aol.com/articles/trump-posts-christmas-message-focused-183156000.html",
+   "en"
+  ],
+  [
+   "2026-12-25T16:03:00Z",
+   "Here's What Senate Democrat Committee Chairs Have In Store For Next Congress",
+   "https://www.themainewire.com/2026/12/heres-what-senate-democrat-committee-chairs-have-in-store-for-next-congress/",
+   "en"
+  ],
+  [
+   "2026-12-25T11:45:00Z",
+   "Editorial: Schumer, Senate Democrats got it right",
+   "https://www.tribstar.com/opinion/editorials/editorial-schumer-senate-democrats-got-it-right/article_efe4b71f-d138-4deb-8793-0b36736eaf70.html",
+   "en"
+  ],
+  [
+   "2026-12-25T05:06:00Z",
+   "What has Trump said on bill passed by Congress to restrict China's access to AI chips?",
+   "https://lufkindailynews.com/news_reuters/top_news/what-has-trump-said-on-bill-passed-by-congress-to-restrict-chinas-access-to-ai/article_972fdcc5-5421-5e13-9f31-b792721240de.html",
+   "en"
+  ],
+  [
+   "2026-12-25T05:01:00Z",
+   "Democrats in Congress Are Planning to Wage War on the Supreme Court",
+   "https://townhall.com/columnists/joshhammer/2026/12/25/democrats-in-congress-are-planning-to-wage-war-on-the-supreme-court-n2688673",
+   "en"
+  ],
+  [
+   "2026-12-25T03:08:00Z",
+   "Midterm winners raise diversity | Northwest Arkansas Democrat-Gazette",
+   "https://www.nwaonline.com/news/2026/dec/25/midterm-winners-raise-diversity/",
+   "en"
+  ],
+  [
+   "2026-12-25T00:24:00Z",
+   "Elon Musk Hits Back at California Congressman Jimmy Panetta for Demanding SpaceX Investigation",
+   "https://theconservativetreehouse.com/blog/2026/12/24/elon-musk-hits-back-at-california-congressman-jimmy-panetta-for-demanding-spacex-investigation/comment-page-1/",
+   "en"
+  ],
+  [
+   "2026-12-24T21:21:00Z",
+   "Kansas Sen. David Haley charged with felony insurance fraud",
+   "https://www.kshb.com/news/local-news/kansas-state-sen-david-haley-charged-with-felony-insurance-fraud-court-documents-show",
+   "en"
+  ],
+  [
+   "2026-12-24T20:44:00Z",
+   "House Democrats hire new top lawyer to take on Trump's 'abuse of power'",
+   "https://www.spokesman.com/stories/2026/dec/23/house-democrats-hire-new-top-lawyer-to-take-on-tru/",
+   "en"
+  ],
+  [
+   "2026-12-24T20:13:00Z",
+   "Eisenkot, Hakeem Jeffries Discuss Gaza, Hamas Disarmament And West Bank Settler Violence",
+   "https://www.i24news.tv/en/news/israel/diplomacy/artc-eisenkot-hakeem-jeffries-discuss-gaza-hamas-disarmament-and-west-bank-settler-violence",
+   "en"
+  ],
+  [
+   "2026-12-24T19:28:00Z",
+   "Republicans Take the Fight Over Sharia Law From Capitol Hill to State Capitols",
+   "https://redstate.com/wardclark/2026/12/24/republicans-take-the-fight-over-sharia-law-from-capitol-hill-to-state-capitols-n2210858",
+   "en"
+  ],
+  [
+   "2026-12-24T17:16:00Z",
+   "What Congress can do about changes to higher education and student loans under Trump",
+   "https://www.ypradio.org/npr-news/2026-12-24/what-congress-can-do-about-changes-to-higher-education-and-student-loans-under-trump",
+   "en"
+  ],
+  [
+   "2026-12-24T16:50:00Z",
+   "Black Mississippi Senator Just Won His Seat—But Next Year He'll Need to Run Again After Republicans Erased His District – The Root",
+   "https://www.theroot.com/black-mississippi-senator-just-won-his-seat-but-next-ye-2000141683",
+   "en"
+  ],
+  [
+   "2026-12-24T15:03:00Z",
+   "US Congress sends sweeping chip export control bill to Trump with potential exception for South Korean plants in China",
+   "https://www.voanews.com/a/us-congress-sends-sweeping-chip-export-control-bill-to-trump-with-potential-exception-for-south-korean-plants-in-china/8239625.html",
+   "en"
+  ],
+  [
+   "2026-12-24T14:52:00Z",
+   "Kash Patel Reportedly Orders FBI To Speed up Congressional Responses Before Democrats Take Over",
+   "https://www.ibtimes.co.uk/kash-patel-reportedly-orders-fbi-speed-congressional-responses-before-democrats-take-over-1840819",
+   "en"
+  ],
+  [
+   "2026-12-24T14:50:00Z",
+   "US lawmakers prepare tougher chip export restrictions for next year: report",
+   "https://seekingalpha.com/news/4686625-us-lawmakers-prepare-tougher-chip-export-restrictions-for-next-year-report",
+   "en"
+  ],
+  [
+   "2026-12-24T13:00:00Z",
+   "US Congress Passes Bill to Redirect Airport Security Fees Into Faster Screening",
+   "https://www.rustourismnews.com/2026/12/24/us-congress-passes-bill-to-redirect-airport-security-fees-into-faster-screening/",
+   "en"
+  ],
+  [
+   "2026-12-24T10:45:00Z",
+   "Trump and Congress might be stumbling into a China trade war. Which stocks could get hurt.",
+   "https://www.livemint.com/global/trump-and-congress-might-be-stumbling-into-a-china-trade-war-which-stocks-could-get-hurt-11798102653002.html",
+   "en"
+  ],
+  [
+   "2026-12-24T10:32:00Z",
+   "MAGA Congressman's Christmas Family Photo Sparks Claims of 'Whitening Up' His Indian-American Wife",
+   "https://www.ibtimes.co.uk/brandon-gill-christmas-photo-skin-tone-claims-1840737",
+   "en"
+  ],
+  [
+   "2026-12-24T06:00:00Z",
+   "Top House Republican wants Maine's $52M heating aid package cut",
+   "https://www.bangordailynews.com/2026/12/24/politics/state-politics/top-house-republican-wants-maine-heating-aid-package-cut-joam40zk0w/",
+   "en"
+  ],
+  [
+   "2026-12-24T06:00:00Z",
+   "Letter: Supporting Chuck Schumer may benefit Republicans",
+   "https://www.bangordailynews.com/2026/12/24/opinion/letters/letter-supporting-chuck-schumer-may-benefit-republicans-joam40zk0w/",
+   "en"
+  ],
+  [
+   "2026-12-24T05:03:00Z",
+   "Progressive Rep. Ro Khanna is pitching a 21st-century 'New Deal' as he eyes a White House bid",
+   "https://www.therecord.com/news/world/united-states/progressive-rep-ro-khanna-is-pitching-a-21st-century-new-deal-as-he-eyes-a-white-house-bid/article_06c4daba-6d91-50c5-8fc1-4d73fd8aa3e3.html",
+   "en"
+  ],
+  [
+   "2026-12-24T01:39:00Z",
+   "Recount finds Texas House Republican beat Democrat by five votes",
+   "https://www.texastribune.org/2026/12/23/texas-house-district-61-keresa-richardson-brittany-black-recount/",
+   "en"
+  ],
+  [
+   "2026-12-24T00:15:00Z",
+   "White House, Democrats to clash over AI policy in 120th Congress",
+   "https://www.sanfordherald.com/news/national/white-house-democrats-to-clash-over-ai-policy-in-120th-congress/article_43846f7f-7f59-5ebe-8aa3-6c8427fb41cc.html",
+   "en"
+  ],
+  [
+   "2026-12-23T22:56:00Z",
+   "House Democrats confirm plans to push abortion bills in first 100 days",
+   "https://www.ewtnnews.com/world/us/house-democrats-confirm-plans-to-push-abortion-bills-in-first-100-days",
+   "en"
+  ],
+  [
+   "2026-12-23T22:03:00Z",
+   "​Inyo County Applauds Senators as Bipartisan FIRE SMART Wildfire Water Provisions Clear Congress - Sierra Wave: Eastern Sierra News",
+   "https://sierrawave.net/inyo-county-applauds-senators-as-bipartisan-fire-smart-wildfire-water-provisions-clear-congress/",
+   "en"
+  ],
+  [
+   "2026-12-23T21:53:00Z",
+   "Senate Dems seek GAO review of changes to federal statistics",
+   "https://www.americanbanker.com/news/senate-dems-seek-gao-review-of-changes-to-federal-statistics",
+   "en"
+  ],
+  [
+   "2026-12-23T21:36:00Z",
+   "Senate Democrats Seek Review of Federal Economic and Census Data",
+   "https://econotimes.com/Senate-Democrats-Seek-Review-of-Federal-Economic-and-Census-Data-1789396",
+   "en"
+  ],
+  [
+   "2026-12-23T21:19:00Z",
+   "US Rep. Grace Meng touts 'Get Home Safe' legislation in wake of NYC subway attack",
+   "https://www.republicanherald.com/2026/12/23/new-york-subway-attack-public-safety/",
+   "en"
+  ],
+  [
+   "2026-12-23T21:10:00Z",
+   "U.S. Sen. Kaine elected as senate budgetary committee chair",
+   "https://www.wmdt.com/news/u-s-sen-kaine-elected-as-senate-budgetary-committee-chair/article_7a75d5f0-ebe4-48c9-b86c-07b5020e48bf.html",
+   "en"
+  ],
+  [
+   "2026-12-23T21:00:00Z",
+   "MLB says it lost money 7 straight seasons in letter to Congress – NBC4 Washington",
+   "https://www.nbcwashington.com/mlb/mlb-lost-money-7-straight-seasons-letter-congress/4199685/",
+   "en"
+  ],
+  [
+   "2026-12-23T20:52:00Z",
+   "Lawmakers Urge Donald Trump To Unlock US Investment in Syria — Report",
+   "https://www.realitytea.com/2026/12/23/jeanne-shaheen-joe-wilson-syria-investment-warning/",
+   "en"
+  ],
+  [
+   "2026-12-23T20:39:00Z",
+   "White House stresses enforcement of existing laws as Congress seeks AI safeguards",
+   "https://wset.com/news/nation-world/white-house-stresses-enforcement-of-existing-laws-as-congress-seeks-ai-safeguards",
+   "en"
+  ],
+  [
+   "2026-12-23T20:35:00Z",
+   "Senate Leader Says CT Will Defend ICE Law From Second Trump Administration Lawsuit",
+   "https://ctnewsjunkie.com/2026/12/23/senate-leader-says-ct-will-defend-ice-law-from-second-trump-administration-lawsuit/",
+   "en"
+  ],
+  [
+   "2026-12-23T20:29:00Z",
+   "Senate Republican Ernst makes case for floated Hegseth replacement",
+   "https://nebraska.tv/news/nation-world/senate-republican-joni-ernst-makes-case-for-floated-pete-hegseth-replacement-defense-department-dan-sullivan-war-rrt",
+   "en"
+  ],
+  [
+   "2026-12-23T20:08:00Z",
+   "House Ways and Means Chair: Trump Economy Firing on All Cylinders",
+   "https://www.breitbart.com/politics/2026/12/23/house-ways-and-means-chair-trump-economy-firing-on-all-cylinders/",
+   "en"
+  ],
+  [
+   "2026-12-23T20:05:00Z",
+   "Ohio Lawmakers to Lead House, Senate Ag Committees",
+   "https://www.lancasterfarming.com/ohio-lawmakers-to-lead-house-senate-ag-committees/article_d67c5aa5-8a04-4967-a2eb-8cbd7a90d3da.html",
+   "en"
+  ],
+  [
+   "2026-12-23T19:57:00Z",
+   "Trump undecided on AI chip export control bill passed by Congress",
+   "https://signalscv.com/2026/12/trump-undecided-on-ai-chip-export-control-bill-passed-by-congress/",
+   "en"
+  ],
+  [
+   "2026-12-23T19:43:00Z",
+   "Kansas senator says Congress would have to authorize military action against Cuba amid growing tensions",
+   "https://www.kake.com/home/kansas-senator-says-congress-would-have-to-authorize-military-action-against-cuba-amid-growing-tensions/article_c7b59758-bbe4-4320-aa70-5295a4c4ee59.html",
+   "en"
+  ],
+  [
+   "2026-12-25T17:59:00Z",
+   "Rensselaer exec McLaughlin touts tax cuts as he says there's more to do in 2027 – Troy Record",
+   "https://www.troyrecord.com/2026/12/25/rensselaer-exec-mclaughlin-touts-tax-cuts-as-he-says-theres-more-to-do-in-2027/",
+   "en"
+  ],
+  [
+   "2026-12-25T17:47:00Z",
+   "Beijing vows to hit back at US over AI chip curbs, raising trade war fears",
+   "https://www.breakingnews.ie/world/beijing-vows-to-hit-back-at-us-over-ai-chip-curbs-raising-trade-war-fears-1144263832.html",
+   "en"
+  ],
+  [
+   "2026-12-25T17:17:00Z",
+   "Bird flu outbreak triggers new rules at LA poultry markets",
+   "https://www.aol.com/articles/bird-flu-outbreak-triggers-rules-171720000.html",
+   "en"
+  ],
+  [
+   "2026-12-25T17:05:00Z",
+   "King's speech warned of tech's 'great harm' – but his AI rules never mention online hate",
+   "https://www.thepinknews.com/2026/12/25/kings-speech-warned-of-techs-great-harm-but-his-ai-rules-never-mention-online-hate/",
+   "en"
+  ],
+  [
+   "2026-12-25T16:46:00Z",
+   "Industry insiders think Trump will not come through on his January 1 Canada auto tariff deadline: Report",
+   "https://www.hindustantimes.com/world-news/us-news/canada-auto-tariff-industry-insiders-think-trump-will-not-come-through-on-his-january-1-deadline-report-101798215123465.html",
+   "en"
+  ],
+  [
+   "2026-12-25T16:02:00Z",
+   "US Auto Industry Warns Trump's New Year's Day Canada Tariff Threat Could Be 'Catastrophic' for American Carmakers",
+   "https://www.ibtimes.co.uk/trump-canada-tariffs-us-auto-supply-chains-1840950",
+   "en"
+  ],
+  [
+   "2026-12-25T15:46:00Z",
+   "China vows to retaliate against US chip export controls",
+   "https://www.freemalaysiatoday.com/category/business/2026/12/25/china-vows-to-retaliate-against-us-chip-export-controls",
+   "en"
+  ],
+  [
+   "2026-12-25T15:20:00Z",
+   "What's Open and Closed in Maine on Christmas Day? Major Retailers Shut Down Under State Law",
+   "https://www.themainewire.com/2026/12/whats-open-and-closed-in-maine-on-christmas-day-major-retailers-shut-down-under-state-law/",
+   "en"
+  ],
+  [
+   "2026-12-25T14:58:00Z",
+   "Trump Sets 100% Anthracite Coal Tariff With Lower Rates for Allies",
+   "https://econotimes.com/Trump-Sets-100-Anthracite-Coal-Tariff-With-Lower-Rates-for-Allies-1789805",
+   "en"
+  ],
+  [
+   "2026-12-25T14:30:00Z",
+   "New rules from January 1, 2027: WhatsApp, banking, Aadhaar and vehicle-related changes you should know",
+   "https://www.digit.in/news/general/new-rules-from-january-1-2027-whatsapp-banking-aadhaar-and-vehicle-related-changes-you-should-know.html",
+   "en"
+  ],
+  [
+   "2026-12-25T14:10:00Z",
+   "Fury risks suspension, Â£34 million tax bill after Joshua defeat - Blueprint Newspapers Limited",
+   "https://blueprint.ng/fury-risks-suspension-34-million-tax-bill-after-joshua-defeat/",
+   "en"
+  ],
+  [
+   "2026-12-25T13:39:00Z",
+   "AI regulation paper: Industry, analysts have mixed reactions",
+   "https://www.thehindubusinessline.com/info-tech/ai-regulation-paper-industry-analysts-have-mixed-reactions/article71856581.ece",
+   "en"
+  ],
+  [
+   "2026-12-25T13:10:00Z",
+   "Trump Unleashes 100% Coal Tariff in Shock Christmas Move, Putting Foreign Suppliers on the Firing Line",
+   "https://www.ibtimes.co.uk/trump-anthracite-tariff-us-coal-production-1840907",
+   "en"
+  ],
+  [
+   "2026-12-25T12:59:00Z",
+   "Arab News | Turkiye's foreign policy balancing act leading into 2027",
+   "https://www.arabnews.com/opinion/turkiyes-foreign-policy-balancing-act-leading-into-2027-3017601",
+   "en"
+  ],
+  [
+   "2026-12-25T12:50:00Z",
+   "OpenAI CEO Sam Altman calls for new federal agency to regulate AI – NBC Los Angeles",
+   "https://www.nbclosangeles.com/news/national-international/openais-altman-warns-ai-has-reached-a-turning-point-urges-stronger-federal-oversight/3986284/",
+   "en"
+  ],
+  [
+   "2026-12-25T12:12:00Z",
+   "New law comes into force on Friday for all workers with '6 month rule' | Personal Finance | Finance",
+   "https://www.express.co.uk/finance/personalfinance/2277031/new-law-comes-into-force",
+   "en"
+  ],
+  [
+   "2026-12-25T11:15:00Z",
+   "Costco reveals price cuts on popular items after tariff refunds",
+   "https://americanbazaaronline.com/2026/12/25/costco-reveals-price-cuts-on-popular-items-after-tariff-refunds-495372/",
+   "en"
+  ],
+  [
+   "2026-12-25T10:56:00Z",
+   "AI goes mainstream, leaving businesses and policymakers playing catch-up",
+   "https://www.thehindubusinessline.com/info-tech/ai-goes-mainstream-leaving-businesses-and-policymakers-playing-catch-up/article71856184.ece",
+   "en"
+  ],
+  [
+   "2026-12-25T09:47:00Z",
+   "Newsom oversaw big changes to housing policy. What does California have to show for it?",
+   "https://www.ijpr.org/politics-government/2026-12-25/newsom-oversaw-big-changes-to-housing-policy-what-does-california-have-to-show-for-it",
+   "en"
+  ],
+  [
+   "2026-12-25T08:28:00Z",
+   "Kazakhstan considers basic mobile and internet tariff plans",
+   "https://www.trend.az/casia/kazakhstan/4261529.html",
+   "en"
+  ],
+  [
+   "2026-12-25T03:50:00Z",
+   "A Landmark Year of Active Diplomacy: Turkmenistan's Foreign Policy Triumphs in 2026",
+   "https://www.newscentralasia.net/2026/12/25/a-landmark-year-of-active-diplomacy-turkmenistans-foreign-policy-triumphs-in-2026/",
+   "en"
+  ],
+  [
+   "2026-12-25T03:29:00Z",
+   "Trump says will not veto US chip export control bill",
+   "https://www.manilatimes.net/2026/12/25/business/foreign-business/trump-says-will-not-veto-us-chip-export-control-bill/2497472",
+   "en"
+  ],
+  [
+   "2026-12-25T01:30:00Z",
+   "Three counts yielded three results in Albany County election, revealing limits of state law",
+   "https://www.wyomingnews.com/laramieboomerang/laramieboomerang/news/three-counts-yielded-three-results-in-albany-county-election-revealing-limits-of-state-law/article_db7b0955-05ae-4740-a9e3-ecd76668b6d6.html",
+   "en"
+  ],
+  [
+   "2026-12-25T00:28:00Z",
+   "Trump imposes 100% tariff on anthracite coal imports",
+   "https://bnonews.com/index.php/2026/12/trump-imposes-100-tariff-on-anthracite-coal-imports/",
+   "en"
+  ],
+  [
+   "2026-12-25T00:20:00Z",
+   "Ghana EPA launches air quality data hub to combat rising pollution – The New Statesman :: Ghana Oldest Mainstream Newspaper since 1949",
+   "https://thestatesmanonline.com/ghana-epa-launches-air-quality-data-hub-to-combat-rising-pollution/",
+   "en"
+  ],
+  [
+   "2026-12-25T00:03:00Z",
+   "California bans child marriage as new law takes effect, culminating decade-long push",
+   "https://www.santacruzsentinel.com/2026/12/24/california-bans-child-marriage-as-new-law-takes-effect-culminating-decade-long-push/",
+   "en"
+  ],
+  [
+   "2026-12-24T21:24:00Z",
+   "President Trump Says He Will Sign Export Control Act, Restricting Chip Sales",
+   "https://theconservativetreehouse.com/blog/2026/12/24/president-trump-says-he-will-sign-export-control-act-restricting-chip-sales/comment-page-1/",
+   "en"
+  ],
+  [
+   "2026-12-24T19:48:00Z",
+   "Trump says he will soon sign chip export control bill",
+   "https://www.latimes.com/business/story/2026-12-24/trump-says-he-will-soon-sign-chip-export-control-bill",
+   "en"
+  ],
+  [
+   "2026-12-24T17:58:00Z",
+   "Trump says he will sign sweeping chip export controls. US stocks move lower",
+   "https://investinglive.com/news/trump-says-he-will-sign-sweeping-chip-export-controls-us-stocks-move-lower/",
+   "en"
+  ],
+  [
+   "2026-12-24T17:55:00Z",
+   "IT Ministry puts out AI regulation consultation paper",
+   "https://www.thehindu.com/news/national/it-ministry-puts-out-ai-regulation-consultation-paper/article71853903.ece",
+   "en"
+  ],
+  [
+   "2026-12-24T17:15:00Z",
+   "Aviation Mental Health Reform Bill Signed Into Law",
+   "https://avweb.com/aviation-news/aviatiation-mental-health-reform-signed/",
+   "en"
+  ],
+  [
+   "2026-12-24T17:07:00Z",
+   "Weathering the storms: Northampton Survival Center expands food access despite pandemic, federal funding cuts",
+   "https://gazettenet.com/2026/12/24/weathering-the-storms-northampton-survival-center-expands-food-access-despite-pandemic-federal-funding-cuts/",
+   "en"
+  ],
+  [
+   "2026-12-24T17:03:00Z",
+   "Ontario watching closely as Jan. 1 tariff threat approaches",
+   "https://www.nugget.ca/news/ontario-watching-closely-as-jan-1-tariff-threat-approaches/",
+   "en"
+  ],
+  [
+   "2026-12-24T17:02:00Z",
+   "Walkinshaw Says He Will Push to End Iran War, Roll Back Tariffs and Restore ACA Tax Credits",
+   "https://newsroomamerica.com/a/DyPLanXMbtgvLTiQfg79vzZBPss/rep_james_walkinshaw_tells_fairfax_constituents_he_will_press_to_end_the_war_in_iran_roll_back_trump_s_tariffs_restore_expired_aca_tax_credits_and_reverse_snap_cuts.html",
+   "en"
+  ],
+  [
+   "2026-12-24T16:31:00Z",
+   "Gov. Healey Opts Massachusetts Into Federal Scholarship Tax Credit Program But Not Until 2028",
+   "https://www.cpapracticeadvisor.com/2026/12/24/gov-healey-opts-massachusetts-in-to-federal-scholarship-tax-credit-program-but-not-until-2028/196727/",
+   "en"
+  ],
+  [
+   "2026-12-24T16:00:00Z",
+   "How India's hat-trick trade deals hit Pakistan economy",
+   "https://organiser.org/2026/12/24/434436/world/how-hat-trick-trade-deals-by-india-could-hit-pakistans-fragile-economy-erode-competitive-edge-for-exports/",
+   "en"
+  ],
+  [
+   "2026-12-24T15:55:00Z",
+   "Little Theatre On The Square 2027 Season - Chicago EPA (01.25.27)",
+   "https://playbill.com/job/little-theatre-on-the-square-2027-season-chicago-epa-01-25-27/1404c977-b345-45ee-996c-b86b3d5ac486",
+   "en"
+  ],
+  [
+   "2026-12-24T15:00:00Z",
+   "As tariff hike looms over auto market, experts advise against rushing to buy new cars – Winnipeg Free Press",
+   "https://www.winnipegfreepress.com/business/2026/12/24/as-tariff-hike-looms-over-auto-market-experts-advise-against-rushing-to-buy-new-cars",
+   "en"
+  ],
+  [
+   "2026-12-24T14:31:00Z",
+   "EU criticises US chip export legislation, urging reconsideration for allies",
+   "https://www.aol.co.uk/articles/eu-criticises-us-chip-export-143115000.html",
+   "en"
+  ],
+  [
+   "2026-12-25T14:30:00Z",
+   "Indiana opens applications for $40,000 Next Generation Hoosier Educators Scholarship",
+   "https://www.wbiw.com/2026/12/25/indiana-opens-applications-for-40000-next-generation-hoosier-educators-scholarship-2/",
+   "en"
+  ],
+  [
+   "2026-12-25T13:18:00Z",
+   "Lance Scholarship opens doors for Montana Tech computer science student; applications open",
+   "https://nbcmontana.com/news/local/lance-scholarship-opens-doors-for-montana-tech-computer-science-student-applications-open",
+   "en"
+  ],
+  [
+   "2026-12-25T12:15:00Z",
+   "Ohio student loan borrowers face Dec. 31 deadline for interest rate reduction",
+   "https://www.journal-news.com/local/ohio-student-loan-borrowers-face-dec-31-deadline-for-interest-rate-reduction/article_4c0d211e-ccae-59b3-bd85-d061c2a786cd.html",
+   "en"
+  ],
+  [
+   "2026-12-25T10:00:00Z",
+   "Rochester senior wins Fulton County Lilly Scholarship",
+   "https://www.pharostribune.com/news/article_2165b340-d0e7-4d11-93b3-4c249b1b0f8f.html",
+   "en"
+  ],
+  [
+   "2026-12-25T06:18:00Z",
+   "Independence Bank accepting applications for scholarships worth up to $15,000",
+   "https://cedarnews.net/newstasks/1338598/independence-bank-accepting-applications-scholarships-worth-up/",
+   "en"
+  ],
+  [
+   "2026-12-24T22:47:00Z",
+   "US student loan firm Navient investigates alleged theft of 1.1 million records",
+   "https://www.933thedrive.com/2026/12/24/us-student-loan-firm-navient-investigates-alleged-theft-of-1-1-million-records/",
+   "en"
+  ],
+  [
+   "2026-12-24T22:12:00Z",
+   "Former Woodside town manager alleges he was pressured to slow-walk low-income housing projects",
+   "https://www.mercurynews.com/2026/12/24/whistleblower-retaliation-lawsuit-alleges-woodside-officials-tried-to-slow-affordable-housing/",
+   "en"
+  ],
+  [
+   "2026-12-24T21:30:00Z",
+   "Wasatch High School junior earns $30,000 Air Force Academy scholarship",
+   "https://www.parkrecord.com/2026/12/24/wasatch-county-high-school-junior-earns-30000-air-force-academy-scholarship/",
+   "en"
+  ],
+  [
+   "2026-12-24T20:24:00Z",
+   "Student loan borrowers have days to lock in bigger savings",
+   "https://www.aol.com/articles/student-loan-borrowers-days-lock-202411000.html",
+   "en"
+  ],
+  [
+   "2026-12-24T19:43:00Z",
+   "Paying back your federal student loans",
+   "https://www.wfmj.com/news/local-news/paying-back-your-federal-student-loans/article_9d663acd-fc68-42d5-8393-5c624615a7c4.html",
+   "en"
+  ],
+  [
+   "2026-12-24T18:03:00Z",
+   "South Brunswick Adopts New Affordable Housing Rules: What Changes",
+   "https://patch.com/new-jersey/southbrunswick/south-brunswick-adopts-new-affordable-housing-rules-what-changes",
+   "en"
+  ],
+  [
+   "2026-12-24T15:39:00Z",
+   "NSFAS has 533,000 employed debtors not repaying historical student loans",
+   "https://www.timeslive.co.za/news/south-africa/2026-12-24-nsfas-has-533000-employed-debtors-not-repaying-historical-student-loans/",
+   "en"
+  ],
+  [
+   "2026-12-24T14:17:00Z",
+   "Jamia Mosque launches scholarships for financially‑strained Grade 10 entrants in 2027",
+   "https://kenya-today.com/report-jamia-mosque-launches-scholarships-for-financiallystrained-grade-10-entrants-in-2027-47291/",
+   "en"
+  ],
+  [
+   "2026-12-24T07:16:00Z",
+   "BITS Pilani receives $1 million alumni pledge to fund women's scholarship, boost AI Research",
+   "https://www.hindustantimes.com/education/news/bits-pilani-receives-1-million-alumni-pledge-to-fund-women-s-scholarship-boost-ai-research-101798096432996.html",
+   "en"
+  ],
+  [
+   "2026-12-24T05:47:00Z",
+   "HEC announces 490 Hungarian scholarships for Pakistani students under 2027-28 sessions",
+   "https://en.dailypakistan.com.pk/24-Dec-2026/hec-announces-490-hungarian-scholarships-for-pakistani-students-under-2027-28-sessions",
+   "en"
+  ],
+  [
+   "2026-12-24T01:52:00Z",
+   "44% poverty in EJH despite 10 cement factories: KSU",
+   "https://theshillongtimes.com/2026/12/24/44-poverty-in-ejh-despite-10-cement-factories-ksu/",
+   "en"
+  ],
+  [
+   "2026-12-23T23:54:00Z",
+   "Head Start providers launch legal challenge to halt Trump overhaul of early education program",
+   "https://www.orlandosentinel.com/2026/12/23/trump-education-head-start-legal-challenge/",
+   "en"
+  ],
+  [
+   "2026-12-23T23:02:00Z",
+   "Washington-Area Leaders Split on Opting In to Federal Scholarship Tax Credit Program",
+   "https://washingtonjewishweek.com/washington-area-leaders-split-on-opting-in-to-federal-scholarship-tax-credit-program/",
+   "en"
+  ],
+  [
+   "2026-12-23T22:35:00Z",
+   "Taking the reins at Legal Services NYC, Carolyn Norton looks to expand habeas litigation and advocacy at the intersection of climate and poverty",
+   "https://www.amny.com/law/legal-services-nyc-carolyn-norton-profile/",
+   "en"
+  ],
+  [
+   "2026-12-23T22:24:00Z",
+   "Mass. delays federal scholarship program to ensure public school students benefit",
+   "https://www.thesunchronicle.com/news/local_news/mass-delays-federal-scholarship-program-to-ensure-public-school-students-benefit/article_dbec9b67-5ef0-4eb2-91f5-ef9223bbbbcc.html",
+   "en"
+  ],
+  [
+   "2026-12-23T21:40:00Z",
+   "Maura Healey opts Massachusetts in to Federal Scholarship Tax Credit Program",
+   "https://www.bostonherald.com/2026/12/23/maura-healey-opts-massachusetts-into-federal-scholarship-tax-credit-program/",
+   "en"
+  ],
+  [
+   "2026-12-23T21:34:00Z",
+   "Best Low-Income Personal Loans of 2027",
+   "https://www.cnbc.com/select/best-low-income-personal-loans/",
+   "en"
+  ],
+  [
+   "2026-12-23T21:23:00Z",
+   "Healey signs on to federal tax credit program for school choice scholarships",
+   "https://www.wbur.org/news/2026/12/23/massachusetts-healey-school-choice-trump-tax-credit",
+   "en"
+  ],
+  [
+   "2026-12-23T21:13:00Z",
+   "Editorial: Memos won't stop community college financial aid fraud – Whittier Daily News",
+   "https://www.whittierdailynews.com/2026/12/23/editorial-memos-wont-stop-community-college-financial-aid-fraud/",
+   "en"
+  ],
+  [
+   "2026-12-23T20:50:00Z",
+   "Lawsuit: New York Private School Teacher Assaulted Scholarship Student",
+   "https://nationalenquirer.com/lawsuit-accuses-new-york-private-school-teacher-of-assaulting-scholarship-student-as-punishment/",
+   "en"
+  ],
+  [
+   "2026-12-23T19:42:00Z",
+   "Gov. Wes Moore's Scholarship Tax Credit Decision Draws Praise, Criticism",
+   "https://washingtonjewishweek.com/gov-wes-moores-scholarship-tax-credit-decision-draws-praise-criticism/",
+   "en"
+  ],
+  [
+   "2026-12-23T19:28:00Z",
+   "Anti-poverty tax credits reduce alcohol purchases and improve reported health",
+   "https://www.news-medical.net/news/20261223/Anti-poverty-tax-credits-reduce-alcohol-purchases-and-improve-reported-health.aspx",
+   "en"
+  ],
+  [
+   "2026-12-23T19:06:00Z",
+   "MFM awards scholarships to 22 indigent students in four stat",
+   "https://punchng.com/mfm-awards-scholarships-to-22-indigent-students-across-four-states/",
+   "en"
+  ],
+  [
+   "2026-12-23T19:00:00Z",
+   "Student loan update: Democrats plan for major changes when they take power",
+   "https://www.aol.com/articles/student-loan-democrats-plan-major-190029000.html",
+   "en"
+  ],
+  [
+   "2026-12-23T18:38:00Z",
+   "Financial Inclusion Belongs at the Center of Washington's Crypto Debate",
+   "https://www.dailykos.com/stories/2026/12/23/800145972/community/financial-inclusion-belongs-at-the-center-of-washingtons-crypto-debate/",
+   "en"
+  ],
+  [
+   "2026-12-23T17:31:00Z",
+   "Hooksett, NH Welcomes Veteran-Owned Skyline Cafe On Riverside Street",
+   "https://shark1053.com/ixp/701/p/skyline-cafe-hooksett-nh-opening/",
+   "en"
+  ],
+  [
+   "2026-12-23T16:00:00Z",
+   "Standard Chartered deepens investment in women's economic empowerment",
+   "https://www.myjoyonline.com/standard-chartered-deepens-investment-in-womens-economic-empowerment/",
+   "en"
+  ],
+  [
+   "2026-12-23T14:47:00Z",
+   "Endowment funds student loans, 11 volunteer teams",
+   "https://www.omanobserver.om/article/1201587/oman/endowment-funds-student-loans-11-volunteer-teams",
+   "en"
+  ],
+  [
+   "2026-12-23T14:30:00Z",
+   "One of America's top community colleges is in Kings County — here's what Lemoore College does differently | Local News",
+   "https://hanfordsentinel.com/news/local/one-of-america-s-top-community-colleges-is-in-kings-county-here-s-what-lemoore/article_0ab0bbf4-95b2-438e-bcfa-8a4b44570ed0.html",
+   "en"
+  ],
+  [
+   "2026-12-23T14:00:00Z",
+   "Opinion: Community colleges have the most to lose from AI cheating",
+   "https://www.sandiegouniontribune.com/2026/12/23/opinion-community-colleges-have-the-most-to-lose-from-ai-cheating/",
+   "en"
+  ],
+  [
+   "2026-12-23T13:35:00Z",
+   "Businesses urged to join the fight against poverty across the West of England",
+   "https://www.thebusinessdesk.com/south-west/news/51215-firms-urged-to-join-the-fight-against-poverty-across-the-west-of-england",
+   "en"
+  ],
+  [
+   "2026-12-23T13:27:00Z",
+   "Is upskilling existing tech staff key to closing Ireland's skills gap?",
+   "https://www.siliconrepublic.com/careers/upskilling-existing-tech-staff-key-closing-irelands-skills-gap-ict",
+   "en"
+  ],
+  [
+   "2026-12-23T13:21:00Z",
+   "President Ilham Aliyev signs decree on one-time financial assistance for low-income families",
+   "https://www.trend.az/azerbaijan/4260948.html",
+   "en"
+  ],
+  [
+   "2026-12-24T01:00:00Z",
+   "Commentary: A Wonderful Life Lesson from Bedford Falls",
+   "https://www.thenewsguard.com/opinion/commentary-a-wonderful-life-lesson-from-bedford-falls/article_e3e76b3e-bf2b-4b66-b630-c4f2804b45e5.html",
+   "en"
+  ],
+  [
+   "2026-12-23T12:00:00Z",
+   "Top 5 tech New Year's resolutions for 2027",
+   "https://www.theblaze.com/tech/tech-new-years-resolutions-2026",
+   "en"
+  ],
+  [
+   "2026-12-22T21:00:00Z",
+   "I Asked ChatGPT: Is Early Retirement Worth It? Here's What 10 Years of Data Says",
+   "https://www.aol.com/articles/asked-chatgpt-early-retirement-worth-210020000.html",
+   "en"
+  ],
+  [
+   "2026-12-22T04:59:00Z",
+   "Dr. Elsa R. Flores on Why Mentorship Matters in Cancer Research Careers",
+   "https://www.universityherald.com/articles/80831/20261221/dr-elsa-r-flores-why-mentorship-matters-cancer-research-careers.htm",
+   "en"
+  ],
+  [
+   "2026-12-20T20:30:00Z",
+   "She Retired Early To Travel The World. Unexpected Challenges With Family Disrupted That.",
+   "https://www.yourtango.com/self/retired-early-travel-world-unexpected-family-challenges-disrupted-that",
+   "en"
+  ],
+  [
+   "2026-12-25T13:40:00Z",
+   "Experts warn of pitfalls of using AI for financial advice",
+   "https://www.aol.com/articles/experts-warn-pitfalls-using-ai-134029000.html",
+   "en"
+  ],
+  [
+   "2026-12-24T07:22:00Z",
+   "Jerroms Financial Planning passes £250m assets milestone as team expands",
+   "https://www.thebusinessdesk.com/westmidlands/news/2120849-jerroms-financial-planning-passes-250m-assets-milestone-as-team-expands",
+   "en"
+  ],
+  [
+   "2026-12-22T07:38:00Z",
+   "Intellect's eMACH.ai Wealth Recognized as a \"Strong Performer\" in \"The Digital Wealth Management Platforms, Q4 2026 Report\"",
+   "https://www.equitybulls.com/news/381042/intellect-s-emach-ai-wealth-recognized-strong-performer",
+   "en"
+  ],
+  [
+   "2026-12-20T23:21:00Z",
+   "Can you trust financial advice from AI?",
+   "https://www.nzherald.co.nz/business/can-you-trust-financial-advice-from-ai-the-prosperity-project/ZELRRIJVTZCPRFZPXVNZQREXVQ/",
+   "en"
+  ],
+  [
+   "2026-12-20T05:00:00Z",
+   "Droitwich financial planning firm unveils new brand identity",
+   "https://www.worcesternews.co.uk/news/26827794.droitwich-financial-planning-firm-unveils-new-brand-identity/",
+   "en"
+  ],
+  [
+   "2026-12-17T21:12:00Z",
+   "20 people who will shape wealth management in 2027",
+   "https://www.financial-planning.com/news/20-people-who-will-shape-wealth-management-in-2027",
+   "en"
+  ],
+  [
+   "2026-12-17T17:02:00Z",
+   "EXCLUSIVE! TV's Lakshman Arun Mandola On Financial Planning For Actors: There Is No Guarantee Of Success…",
+   "https://www.filmibeat.com/television/news/2026/exclusive-tvs-lakshman-arun-mandola-on-financial-planning-for-actors-there-is-no-guarantee-of-suc-541605.html",
+   "en"
+  ],
+  [
+   "2026-12-17T14:54:00Z",
+   "Conquest Powers More Than 2.5 Million Financial Plans in Landmark 2026 as Demand Surges for Auditable, Verifiable AI Financial Advice",
+   "https://www.simcoereformer.ca/press-releases/business-wire/conquest-powers-more-than-2-5-million-financial-plans-in-landmark-2026-as-demand-surges-for-auditable-verifiable-ai-financial-advice/",
+   "en"
+  ],
+  [
+   "2026-12-17T14:30:00Z",
+   "JPMorgan wealth management advisors get small army of AI agents",
+   "https://www.cnbc.com/2026/12/17/jpmorgan-wealth-management-ai-agents.html",
+   "en"
+  ],
+  [
+   "2026-12-17T11:02:00Z",
+   "DelphX Capital Markets Inc.: DelphX Launches Broker-Dealer Placement Program for Credit Rating Securities",
+   "https://www.finanznachrichten.de/nachrichten-2026-12/70412881-delphx-capital-markets-inc-delphx-launches-broker-dealer-placement-program-for-credit-rating-securities-296.htm",
+   "en"
+  ],
+  [
+   "2026-12-16T17:01:00Z",
+   "Bush Wealth Management contributes $50,000 to support SGMC Health Lanier",
+   "https://valdostadailytimes.com/2026/12/16/bush-wealth-management-contributes-50000-to-support-sgmc-health-lanier/",
+   "en"
+  ],
+  [
+   "2026-12-16T17:00:00Z",
+   "Trade NYSE and Nasdaq Stocks on Blockchain: NantX Gets FINRA OK",
+   "https://www.latimes.com/b2b/banking-finance/story/2026-12-16/trade-nyse-nasdaq-stocks-on-blockchain-nantx-gets-finra-ok",
+   "en"
+  ],
+  [
+   "2026-12-12T17:59:00Z",
+   "NBA star Tristan Thompson's brutal message for Wall Street: Financial advisers are lazy",
+   "https://www.aol.com/articles/nba-star-tristan-thompsons-brutal-175918000.html",
+   "en"
+  ],
+  [
+   "2026-12-08T15:45:00Z",
+   "UAPB to host Farm Loan and Financial Planning Workshop for producers",
+   "https://www.stuttgartdailyleader.com/uapb-to-host-farm-loan-and-financial-planning-workshop-for-producers/",
+   "en"
+  ],
+  [
+   "2026-12-05T17:49:00Z",
+   "Commercial Bank named 'Best Wealth Management Bank in Qatar'",
+   "https://www.gulf-times.com/article/739563/business/commercial-bank-named-best-wealth-management-bank-in-qatar",
+   "en"
+  ],
+  [
+   "2026-12-04T08:45:00Z",
+   "The Morning Briefing: What do clients really want from their financial adviser?",
+   "https://www.moneymarketing.co.uk/news/the-morning-briefing-what-do-clients-really-want-from-their-financial-adviser/",
+   "en"
+  ],
+  [
+   "2026-12-04T08:00:00Z",
+   "Chris Hogarth: What do clients really want from their financial adviser?",
+   "https://www.moneymarketing.co.uk/opinion/chris-hogarth-what-do-clients-really-want-from-their-financial-adviser/",
+   "en"
+  ],
+  [
+   "2026-12-02T01:45:00Z",
+   "Africa Finance Corporation wins African Financial Adviser of the Year at 2026 Infra Global Investor Awards",
+   "https://kenya-today.com/report-africa-finance-corporation-wins-african-financial-adviser-of-the-year-at-2026-infra-global-investor-awards-36338/",
+   "en"
+  ],
+  [
+   "2026-09-13T11:00:00Z",
+   "INVESTING IN YOURSELF: It's not too late to start; Why every dollar counts in financial planning | Opinion",
+   "https://www.mcalesternews.com/opinion/investing-in-yourself-it-s-not-too-late-to-start-why-every-dollar-counts-in/article_78161d95-afe4-4fa7-b1ef-59dba3c70554.html",
+   "en"
+  ],
+  [
+   "2026-12-25T13:20:00Z",
+   "Dimon Says 10% Credit Card Cap Would Cancel Cards and Push Borrowers to Payday Lenders",
+   "https://www.ibtimes.co.uk/jpmorgan-dimon-credit-card-interest-cap-1840911",
+   "en"
+  ],
+  [
+   "2026-12-25T12:25:00Z",
+   "Students Loan Trust disburses GH557.94 Million To 258,118 Beneficiaries",
+   "https://thechronicle.com.gh/students-loan-trust-disburses-gh557-94-million-to-258118-beneficiaries/",
+   "en"
+  ],
+  [
+   "2026-12-25T11:05:00Z",
+   "Startup loan scheme draws more than 13,000 applications",
+   "https://peoplesreview.com.np/2026/12/25/startup-loan-scheme-draws-more-than-13000-applications/",
+   "en"
+  ],
+  [
+   "2026-12-25T06:03:00Z",
+   "FG targets 10 million women for agro-business loans under renewed hope programme",
+   "https://blueprint.ng/fg-targets-10-million-women-for-agro-business-loans-under-renewed-hope-programme/",
+   "en"
+  ],
+  [
+   "2026-12-25T00:25:00Z",
+   "Central Florida man stuck paying 2 car loans after dealership fails to pay off trade-in",
+   "https://www.wftv.com/news/local/central-florida-man-stuck-paying-2-car-loans-after-dealership-fails-pay-off-trade-in/EEIZZLBCYRDA5NLC4PSJTQJPOU/",
+   "en"
+  ],
+  [
+   "2026-12-24T22:45:00Z",
+   "AffinityPlus reports strong interest in Christmas loans",
+   "https://www.cbc.bb/main-stories/affinityplus-reports-strong-interest-in-christmas-loans/",
+   "en"
+  ],
+  [
+   "2026-12-24T17:12:00Z",
+   "The Car Loan Is Paid Off Early, and Part of the GAP Coverage Rolled Into It May Be Refundable. The Refund Usually Has to Be Requested",
+   "https://www.aol.com/articles/car-loan-paid-off-early-171250000.html",
+   "en"
+  ],
+  [
+   "2026-12-24T15:00:00Z",
+   "Banks cannot cite low CIBIL scores to deny scheme loans: Mysuru DC",
+   "https://www.thehindu.com/news/national/karnataka/banks-cannot-cite-low-cibil-scores-to-deny-scheme-loans-mysuru-dc/article71852637.ece",
+   "en"
+  ],
+  [
+   "2026-12-24T06:10:00Z",
+   "Greece's public debt resilient in 2027, with less borrowing, ample cash reserves and faster bailout loan repayments",
+   "https://sofokleous10.gr/2026/12/24/greeces-public-debt-resilient-in-2027-with-less-borrowing-ample-cash-reserves-and-faster-bailout-loan-repayments/",
+   "en"
+  ],
+  [
+   "2026-12-24T03:01:00Z",
+   "Uniserve Announces $4 Million Loan Financing Update and Exercise of Warrants – IT Business Net",
+   "https://itbusinessnet.com/2026/12/uniserve-announces-4-million-loan-financing-update-and-exercise-of-warrants/",
+   "en"
+  ],
+  [
+   "2026-12-23T21:00:00Z",
+   "SAVE Plan borrowers face deadline to choose new repayment plan",
+   "https://wlos.com/news/local/federal-saving-valuable-education-save-student-loan-repayment-plan-scholarshipowl-borrowers-federal-student-aid-deadline-standard-tiered",
+   "en"
+  ],
+  [
+   "2026-12-23T14:54:00Z",
+   "What Are VA Loan Rates Today, Dec. 23, 2026 — and the Best Lenders",
+   "https://www.cnbc.com/select/what-are-va-loan-rates-today-dec-23-2026/",
+   "en"
+  ],
+  [
+   "2026-12-23T13:59:00Z",
+   "Special education loan camp in Erode on December 24",
+   "https://www.thehindu.com/news/cities/Coimbatore/special-education-loan-camp-in-erode-on-december-24/article71848599.ece",
+   "en"
+  ],
+  [
+   "2026-12-23T13:00:00Z",
+   "New loan program aims to help Altadena fire survivors as temporary housing funds dry out",
+   "https://laist.com/news/climate-environment/loan-program-altadena-fire-survivors",
+   "en"
+  ],
+  [
+   "2026-12-23T12:59:00Z",
+   "Mumbai Infra Boost: MMRDA Invites Banks And Financial Institutions To Offer ₹49,411 Crore In Long-Term Loans For Metro And Road Projects",
+   "https://www.freepressjournal.in/mumbai/mumbai-infra-boost-mmrda-invites-banks-and-financial-institutions-to-offer-49411-crore-in-long-term-loans-for-metro-and-road-projects",
+   "en"
+  ],
+  [
+   "2026-12-23T11:47:00Z",
+   "The ECB raises rates by a quarter of a point: the effects on mortgage and loan repayments",
+   "https://www.thevermilion.com/the-ecb-raises-rates-by-a-quarter-of-a-point-the-effects-on-mortgage-and-loan-repayments/article_24222/",
+   "en"
+  ],
+  [
+   "2026-12-23T11:00:00Z",
+   "Mortgage or building-society loan in Czechia: which fits the job?",
+   "https://praguemonitor.com/business-economy/mortgage-or-building-society-loan-in-czechia",
+   "en"
+  ],
+  [
+   "2026-12-23T11:00:00Z",
+   "American mortgage in Czechia: borrowing against a flat you own",
+   "https://praguemonitor.com/business-economy/american-mortgage-in-czechia-borrowing-against-a-flat-you-own",
+   "en"
+  ],
+  [
+   "2026-12-23T08:36:00Z",
+   "Indian Bank Restores Internet Banking After Days Of Disruption, Know What Forced The Lender To Suspend Services",
+   "https://www.freepressjournal.in/business/indian-bank-restores-internet-banking-after-days-of-disruption-know-what-forced-the-lender-to-suspend-services",
+   "en"
+  ],
+  [
+   "2026-12-23T01:54:00Z",
+   "Senegal secures $2 billion IMF loan as debt restructuring looms",
+   "https://www.aol.co.uk/articles/senegal-secures-2-billion-imf-015407000.html",
+   "en"
+  ],
+  [
+   "2026-12-22T22:26:00Z",
+   "'They're Scam Artists': Ramsey to Homeowner With $125,000 Mortgage Targeted by First Lien HELOC Ads",
+   "https://www.aol.com/articles/scam-artists-ramsey-homeowner-125-222643000.html",
+   "en"
+  ],
+  [
+   "2026-12-22T20:41:00Z",
+   "The Maltese Group - Cardinal Financial Highlights Mortgage Refinancing Options in Las Vegas",
+   "https://www.insightnews.com/online_features/press_releases/the-maltese-group---cardinal-financial-highlights-mortgage-refinancing-options-in-las-vegas/image_85056956-301e-5cc3-a624-bd4950f68286.html",
+   "en"
+  ],
+  [
+   "2026-12-22T19:59:00Z",
+   "Namibia Loan Relief May Cost Farmers More",
+   "https://www.riotimesonline.com/namibia-fmd-loan-moratorium-farmers-equity-2026/",
+   "en"
+  ],
+  [
+   "2026-12-22T19:00:00Z",
+   "Familia Torres alcanza un acuerdo para refinanciar una deuda bancaria de 71,8 millones",
+   "https://www.lavanguardia.com/economia/20261222/11714290/familia-torres-alcanza-acuerdo-refinanciar-deuda-bancaria-71-8-millones.html",
+   "es"
+  ],
+  [
+   "2026-12-22T17:42:00Z",
+   "15 lenders capitalizing on the home equity wave | National Mortgage News",
+   "https://www.nationalmortgagenews.com/news/15-lenders-capitalizing-on-the-home-equity-wave",
+   "en"
+  ],
+  [
+   "2026-12-22T15:13:00Z",
+   "All specialist lenders want for Christmas is... BTL clarity, confidence and lender speediness",
+   "https://www.mortgagesolutions.co.uk/specialist-lending/bridging/2026/12/22/all-specialist-lenders-want-for-christmas-is-btl-clarity-confidence-and-lender-speediness/",
+   "en"
+  ],
+  [
+   "2026-12-22T15:05:00Z",
+   "When Government Becomes the Biggest Borrower: Can Malawi Restore Credit to Businesses?",
+   "https://www.maravipost.com/when-government-becomes-the-biggest-borrower-can-malawi-restore-credit-to-businesses/",
+   "en"
+  ],
+  [
+   "2026-12-22T14:06:00Z",
+   "California fines 30 mortgage lenders $15.75 million over LA fire survivor insurance payouts",
+   "https://newsroomamerica.com/a/GCwkBh8dBUDedMYo7gG7qIR6iuA/governor_newsom_s_administration_fined_30_lenders_15_75_million_for_failing_to_report_on_insurance_payout_handling_for_los_angeles_fire_survivors_as_congress_leaves_recovery_funding_unfinished.html",
+   "en"
+  ],
+  [
+   "2026-12-22T10:00:00Z",
+   "Trump Is Working on Kicking Student-Loan Borrowers Off SAVE Plan",
+   "https://www.businessinsider.com/student-loan-borrowers-save-plan-repayment-transition-timeline-education-department-2026-12",
+   "en"
+  ],
+  [
+   "2026-12-22T09:57:00Z",
+   "RBI Has No Plan to Amend Gold Loan Rules, Sitharaman Tells Parliament - Trak.in - Indian Business of Tech, Mobile & Startups",
+   "https://trak.in/stories/rbi-no-plan-to-amend-gold-loan-rules-sitharaman-parliament/",
+   "en"
+  ],
+  [
+   "2026-12-24T22:30:00Z",
+   "American Express Stock: Are Credit Card Delinquencies Rising?",
+   "https://www.fool.com/investing/2026/12/24/american-express-stock-are-credit-card-delinquencies-rising/",
+   "en"
+  ],
+  [
+   "2026-12-24T16:47:00Z",
+   "Credit Card Delinquencies Hit a 2-Year Low and These 3 Dividend Stocks Could Benefit",
+   "https://www.aol.com/articles/credit-card-delinquencies-hit-2-164758000.html",
+   "en"
+  ],
+  [
+   "2026-12-23T22:52:00Z",
+   "Michigan wipes out $110M in medical debt for more than 83,000 residents",
+   "https://www.clickondetroit.com/news/local/2026/12/23/michigan-wipes-out-110m-in-medical-debt-for-more-than-83000-residents/",
+   "en"
+  ],
+  [
+   "2026-12-23T17:22:00Z",
+   "Meyer Admin wipes over $33 million in medical debt | News",
+   "https://www.wmdt.com/news/meyer-admin-eliminates-33-7-million-in-medical-debt/article_a3f5c554-f5fe-4e40-bfbb-ba48b10142aa.html",
+   "en"
+  ],
+  [
+   "2026-12-23T15:13:00Z",
+   "State program clears $118M in medical debt for 45,000 Kentuckians",
+   "https://wchstv.com/news/local/state-program-clears-118m-in-medical-debt-for-45000-kentuckians",
+   "en"
+  ],
+  [
+   "2026-12-23T13:30:00Z",
+   "Oakland apartment complex is seized through swift foreclosure deal",
+   "https://www.siliconvalley.com/2026/12/23/home-oakland-property-economy-apartment-loan-house-build-real-estate/",
+   "en"
+  ],
+  [
+   "2026-12-23T04:04:00Z",
+   "Minas Gerais Wins Court Deal on Debt Relief",
+   "https://www.riotimesonline.com/minas-gerais-propag-debt-relief-supreme-court-deal/",
+   "en"
+  ],
+  [
+   "2026-12-22T20:01:00Z",
+   "Livermore hotel project site defaults on delinquent real estate loan",
+   "https://www.siliconvalley.com/2026/12/22/hotel-livermore-wine-property-economy-real-estate-travel-build-loan/",
+   "en"
+  ],
+  [
+   "2026-12-22T19:43:00Z",
+   "Nearly 95% of insured Americans fear medical debt from emergencies",
+   "https://www.wxyz.com/life/money/nearly-95-of-insured-americans-fear-medical-debt-from-emergencies",
+   "en"
+  ],
+  [
+   "2026-12-21T16:30:00Z",
+   "Blackstone Launches Foreclosure Sale of Terminal Warehouse Office Conversion Project – Commercial Observer",
+   "https://commercialobserver.com/2026/12/blackstone-foreclosure-terminal-warehouse/",
+   "en"
+  ],
+  [
+   "2026-12-21T15:55:00Z",
+   "Ukraine's Front Line Now Runs Through Robert Fico's Slovakia",
+   "https://foreignpolicy.com/2026/12/21/slovakia-election-fico-ukraine-russia/?tpcc=recirc_trending062921",
+   "en"
+  ],
+  [
+   "2026-12-19T17:00:00Z",
+   "Auto Loan Delinquencies Just Blew Past Their 2010 Peak... And That's Only One Of Twelve Xmas Warning Signs",
+   "https://www.zerohedge.com/markets/auto-loan-delinquencies-just-blew-past-their-2010-peak-and-thats-only-one-twelve-xmas",
+   "en"
+  ],
+  [
+   "2026-12-18T22:51:00Z",
+   "More than 80,000 Arizonans to get medical debt relief letters",
+   "https://www.kvoa.com/news/arizona/more-than-80-000-arizonans-to-get-medical-debt-relief-letters/article_2b254991-75a4-4816-bfda-3fa2b337930e.html",
+   "en"
+  ],
+  [
+   "2026-12-18T17:37:00Z",
+   "Michigan wipes out $110 million in medical debt for nearly 83,000 residents",
+   "https://www.abc12.com/news/health/michigan-wipes-out-110-million-in-medical-debt-for-nearly-83-000-residents/article_3f2ced88-e775-5869-8b56-7e115e038253.html",
+   "en"
+  ],
+  [
+   "2026-12-18T14:51:00Z",
+   "After 42 Years of Marriage, She Found the Credit Card Statements He'd Been Hiding. At 69, With $1 Million Between Them, the Cleanup Starts With Three Credit Reports",
+   "https://www.aol.com/articles/42-years-marriage-she-found-145103000.html",
+   "en"
+  ],
+  [
+   "2026-12-18T11:21:00Z",
+   "Medical debt erased for over 16,800 Kalamazoo County residents",
+   "https://wkzo.com/2026/12/18/1000367/",
+   "en"
+  ],
+  [
+   "2026-12-17T11:56:00Z",
+   "5 things a good credit score quietly gets you, from cheaper mortgages to smaller rental deposits",
+   "https://www.aol.com/articles/5-things-good-credit-score-115600000.html",
+   "en"
+  ],
+  [
+   "2026-12-17T11:00:00Z",
+   "What Happens to Your Credit Score When You Apply for a New Card? What You Need to Know",
+   "https://www.fool.com/money/credit-cards/articles/what-happens-to-your-credit-score-when-you-apply-for-a-new-card-what-you-need-to-know/",
+   "en"
+  ],
+  [
+   "2026-12-16T14:30:00Z",
+   "District Court Dismisses Most of Challenge to Colorado Medical Debt Reporting Ban, Allows First Amendment Claim Against Collector Disclosure",
+   "https://www.insidearm.com/news/00096558-district-court-dismisses-most-of-challeng/",
+   "en"
+  ],
+  [
+   "2026-12-16T03:35:00Z",
+   "Mortgage delinquencies rise as higher rates bite",
+   "https://www.southernhighlandnews.com.au/story/9410582/mortgage-delinquencies-rise-as-higher-rates-bite/",
+   "en"
+  ],
+  [
+   "2026-12-13T11:50:00Z",
+   "Here's the Credit Score You Need to Get the Best Balance Transfer Cards",
+   "https://www.aol.com/articles/heres-credit-score-best-balance-115046000.html",
+   "en"
+  ],
+  [
+   "2026-12-11T00:00:00Z",
+   "Think your personal loan is harmless? These borrowing mistakes can come back to haunt your credit score",
+   "https://www.businesstoday.in/personal-finance/story/think-your-personal-loan-is-harmless-these-borrowing-mistakes-can-come-back-to-haunt-your-credit-score-572479-2026-12-11",
+   "en"
+  ],
+  [
+   "2026-12-07T18:45:00Z",
+   "Same car, same loan, $13,400 more: What a low credit score really costs",
+   "https://www.kono1011.com/news/same-car-same-loan/CYRRT7LYHA3S5FRQPRTFEFIQGY/",
+   "en"
+  ],
+  [
+   "2026-12-07T07:45:00Z",
+   "Experian Credit Report Now Easily Accessible to Maybank Customers in Malaysia via MAE App",
+   "https://businessdayghana.com/experian-credit-report-now-easily-accessible-to-maybank-customers-in-malaysia-via-mae-app/",
+   "en"
+  ],
+  [
+   "2026-07-11T12:29:00Z",
+   "What Borrowers Should Know About Bad Credit Loan Options",
+   "https://www.cuindependent.com/what-borrowers-should-know-about-bad-credit-loan-options/",
+   "en"
+  ]
+ ]
+}

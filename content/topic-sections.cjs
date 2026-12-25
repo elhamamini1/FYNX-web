@@ -455,5 +455,6 @@ module.exports = {
     terms: [['Indictment', 'A formal charge that starts a criminal case.'], ['Whistleblower', 'Someone who reports wrongdoing from inside an organization.'], ['Consent order', 'A settlement with an authority, often without admitting fault.'], ['Subpoena', 'A legal order to hand over records or give evidence.']],
     sources: [S.doj, ['SEC litigation releases', 'Civil cases brought by the securities regulator.', 'https://www.sec.gov/enforcement-litigation/litigation-releases'], ['Government Accountability Office', 'Audits and reports for the US Congress.', 'https://www.gao.gov/']],
     tools: [['Submit a tip', 'Tell the newsroom what you know.', '/submit-a-tip'], T.filings, ['Fraud checkup', 'Check how well your own accounts are protected.', '/personal-finance/security-checkup']]
-  }
+  },
+  ...require('./topic-sections-markets.cjs')(S, T)
 };

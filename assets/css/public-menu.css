@@ -90,7 +90,7 @@ html body.fw-public #phone-menu .fw-switch button[aria-pressed=true]{color:white
 .fw-compact .terminal-account-profile{justify-self:end;text-decoration:none}
 .fw-compact .terminal-brand{text-decoration:none}
 .fw-compact .fw-menu{color:white}
-.fw-public .fw-compact + header :is(.company-wordmark,.site-wordmark,.discovery-brand,.logo,.brand),
+.fw-public .fw-compact + header :is(.macro-brand,.company-wordmark,.site-wordmark,.discovery-brand,.logo,.brand),
 .fw-public .fw-compact + :is(.product-guide-header,.fp-directory-header)>a:first-child{display:none!important}
 .fw-public .fw-compact + header{position:static!important}
 @media (max-width:760px){
@@ -147,3 +147,6 @@ html body.fw-public #fw-dialog:not(#x) form input{background:none!important;colo
 html body.fw-public #fw-dialog:not(#x) form:focus-within{border-color:#a5d2ba}
 html body.fw-public #fw-dialog:not(#x) form input::placeholder{color:#b0b0b0;opacity:1;-webkit-text-fill-color:#b0b0b0}
 @media(max-width:760px){html body.fw-public:not(#x):not(#y) .fw-start button.fw-find{display:grid}html body.fw-public:not(#x):not(#y) .fw-header form.fw-search{display:none!important}}
+/* Some tool pages style every button. Keep the menu button level with the name. */
+html body.fw-public:not(#x):not(#y) .fw-compact .fw-menu{margin:0!important;width:44px!important}
+.fw-public .fw-compact + header:has(> .nav > div:only-child){display:none!important}

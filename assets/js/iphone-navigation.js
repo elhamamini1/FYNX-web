@@ -1,3 +1,4 @@
+import {namePage} from './page-name.js?v=20261225-menus-1';
 // Destinations unique to the entrance page. The inventory test compares these
 // with both of its menus, including the dynamic Learn topic actions.
 const markets = [
@@ -168,7 +169,8 @@ export function mount({ element, link, brandMark, workspaceNav }) {
   identity();
   if (account) new MutationObserver(identity).observe(account, { attributes: true, attributeFilter: ['href'] });
   window.addEventListener('fynx:identity', identity);
-  bar.append(trigger, brand(), member);
+  const pageBrand = brand();
+  bar.append(trigger, pageBrand, member);
   top.append(close, brand(), menuMember);
 
   function preference(label, select, icon) {
@@ -318,6 +320,7 @@ export function mount({ element, link, brandMark, workspaceNav }) {
   dashboard?.classList.add('phone-workspace');
   workspaceNav.closest('.nav-panel')?.setAttribute('role', 'presentation');
   (dashboard || (masthead.contains(utility) ? masthead : utility)).before(bar);
+  namePage(pageBrand);
   body.append(dialog);
   for (const old of [utility, masthead, workspaceNav, topicsNav, ...body.querySelectorAll(
     '#mobileOverlay, #homeSubnav, #homeMarketsSubnav, #learnSubnav, #learnDetailSubnav, #toolsSubnav, #newsSubnav'

@@ -18,7 +18,7 @@
       css.onerror = reject;
     });
     document.head.append(css);
-    return Promise.all([import('/assets/js/iphone-navigation.js?v=20261224-map-1'), styled])
+    return Promise.all([import('/assets/js/iphone-navigation.js?v=20261225-menus-1'), styled])
       .then(([navigation]) => navigation).catch(() => null);
   }
   const phone = phoneNavigation();
@@ -26,11 +26,11 @@
   // site-theme-init.js hides the server-rendered masthead's contents (masthead-boot) until the public header has
   // mounted and its stylesheet has loaded, so the logo and links appear once, in place.
   let publicCss = !publicSite, publicMounted = false;
-  const revealMasthead = () => { if (publicCss && publicMounted) document.documentElement?.classList?.remove('masthead-boot'); };
+  const revealMasthead = () => { if (publicCss && publicMounted) { document.documentElement?.classList?.remove('masthead-boot'); document.dispatchEvent(new Event('fynx:masthead-ready')); } };
   if (publicSite) {
     const style = document.createElement('link');
     style.rel = 'stylesheet';
-    style.href = '/assets/css/public-menu.css?v=20261225-boards-2';
+    style.href = '/assets/css/public-menu.css?v=20261225-menus-1';
     style.onload = style.onerror = () => { publicCss = true; revealMasthead(); };
     document.head.append(style);
   } else document.documentElement?.classList?.remove('masthead-boot');
@@ -71,7 +71,7 @@
     form.append(submit, input);
     // Topics and matches under the box (assets/js/header-search.js). The form keeps working by itself if that file cannot load.
     if (!sports && publicSite) input.addEventListener('focus', function () {
-      import('/assets/js/header-search.js?v=20261225-boards-2').then(panel => panel.attach(form, input)).catch(function () {});
+      import('/assets/js/header-search.js?v=20261225-menus-1').then(panel => panel.attach(form, input)).catch(function () {});
     }, {once: true});
     return form;
   }
@@ -443,6 +443,15 @@
       const subtitle = brand.querySelector('span');
       if (subtitle) subtitle.classList.add('terminal-brand-subtitle');
     }
+    // The plans page names itself like every public page: "FYNX Pro".
+    const word = brand.querySelector('strong');
+    if (word && word.textContent.trim() === 'FYNX' && /\/pro(?:\.html)?\/?$/.test(location.pathname)) {
+      const name = document.createElement('span');
+      name.textContent = ' Pro';
+      name.style.cssText = 'all:unset!important;font-weight:500!important;white-space:pre!important';
+      word.append(name);
+      brand.setAttribute('aria-label', 'FYNX Pro, go to the homepage');
+    }
     if (brand.classList.contains('logo')) {
       brand.setAttribute('role', 'link');
       brand.setAttribute('tabindex', '0');
@@ -554,7 +563,7 @@
     }
 
     document.dispatchEvent(new CustomEvent('fynx:terminal-header', { bubbles: true }));
-    if (publicSite) import('/assets/js/public-menu.js?v=20261225-boards-2').then(menu => menu.mount()).catch(() => {})
+    if (publicSite) import('/assets/js/public-menu.js?v=20261225-menus-1').then(menu => menu.mount()).catch(() => {})
       .finally(() => { publicMounted = true; revealMasthead(); });
     phone?.then(navigation => navigation?.mount({ element, link, brandMark, workspaceNav }))
       .finally(()=>document.documentElement.classList.remove('phone-boot'));

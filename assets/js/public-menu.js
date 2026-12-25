@@ -1,6 +1,7 @@
 /* Enhance the existing Finance World header. The phone drawer retains its
    focus handling, language controls and authenticated account actions. */
-import './public-sections.js?v=20261225-boards-2';
+import './public-sections.js?v=20261225-menus-1';
+import {namePage} from './page-name.js?v=20261225-menus-1';
 const {groups} = window.FynxSections;
 const make = (tag, cls, label) => {
   const el = document.createElement(tag);
@@ -129,6 +130,7 @@ export function mount() {
   document.body.classList.add('fw-public');
   header.classList.add('fw-header');
   brand.replaceChildren(make('strong','','FYNX'));
+  namePage(brand);
   const originalSignIn=header.querySelector('.fynx-network-btn[href*="auth/login"],.fynx-network-btn[href*="profile"]');
   if(originalSignIn)originalSignIn.classList.add('terminal-account-profile');
   const nativeAccount=header.querySelector('.terminal-account-profile');
@@ -159,7 +161,7 @@ export function mount() {
     go.setAttribute('aria-label','Search');
     go.innerHTML = LENS;
     search.append(go,box);
-    box.addEventListener('focus',() => import('/assets/js/header-search.js?v=20261225-boards-2').then(panel => panel.attach(search,box)).catch(() => {}),{once:true});
+    box.addEventListener('focus',() => import('/assets/js/header-search.js?v=20261225-menus-1').then(panel => panel.attach(search,box)).catch(() => {}),{once:true});
   }
   left.append(search);
   // On a narrow screen the box does not fit, so a button opens the menu with the cursor in its search.
