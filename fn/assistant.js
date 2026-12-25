@@ -6,6 +6,7 @@
  * Uses a free AI provider when its key is set in the Vercel project's environment variables:
  *   GROQ_API_KEY    (Groq free plan, OpenAI-compatible; model GROQ_MODEL, default llama-3.3-70b-versatile), tried first
  *   GEMINI_API_KEY  (Google Gemini API free tier; model GEMINI_MODEL, default gemini-2.5-flash), used if Groq is missing or fails
+ * mode: 'research' rewords facts from one research report; the page then rejects any answer with a figure that is not in them.
  * With no key set, it returns 503 and the site answers from FYNX's own pages and data, exactly as before.
  * The model is told to educate, use the FYNX data passed in, and never give personal buy/sell/hold advice. */
 'use strict';
@@ -38,6 +39,16 @@ Rules:
 - If the question is unrelated to trading performance, habits or well-being, say briefly what you can help with.
 - Format with "- " bullet lists where helpful. No headings, tables or links.`;
 
+// Institutional research reports. Used when the request sends mode: 'research' with the report's own fact-checked sentences.
+const RESEARCH = `You reword answers for the FYNX research assistant. You are given numbered facts taken from one published FYNX report and a reader's question.
+Rules:
+- Use only the facts given. If they do not answer the question, say so in one sentence.
+- Never add a number, date, name, cause, forecast or opinion that is not in the facts. Copy every figure exactly as written.
+- Do not say that one move caused another unless a fact says so. Say that they happened together.
+- 2 to 5 short, plain sentences. Put [n] after a sentence to show which fact it uses.
+- Never tell the reader to buy, sell or hold anything. Never predict prices or promise an outcome.
+- No headings, tables or links.`;
+
 const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, n);
 
 function contextText(ctx) {
@@ -62,6 +73,11 @@ function buildMessages(body) {
   if (!question) return null;
   const history = (Array.isArray(body.history) ? body.history : []).slice(-MAX_HISTORY)
     .map(m => ({role: m && m.role === 'assistant' ? 'assistant' : 'user', content: clean(m && m.text, 1200)})).filter(m => m.content);
+  if (body.mode === 'research') {
+    const facts = (Array.isArray(body.context && body.context.facts) ? body.context.facts : []).filter(f => typeof f === 'string').map(f => clean(f, 500)).filter(Boolean).slice(0, 16);
+    if (!facts.length) return null;
+    return [{role: 'system', content: RESEARCH}, {role: 'user', content: 'Facts:\n' + facts.map((f, i) => `[${i + 1}] ${f}`).join('\n').slice(0, MAX_CONTEXT) + '\n\nQuestion: ' + question}];
+  }
   const ctx = contextText(body.context);
   const now = new Date().toUTCString();
   const user = (ctx ? `FYNX data (current as of ${now}):\n${ctx}\n\n` : `Current time: ${now}\n\n`) + `Question: ${question}`;
@@ -110,7 +126,7 @@ module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   res.setHeader('Cache-Control', 'no-store');
   if (req.method === 'OPTIONS') return res.status(204).end();
-  if (req.method === 'GET') return res.status(200).json({enabled: providers().length > 0});
+  if (req.method === 'GET') return res.status(200).json({enabled: providers().length > 0, research: true});
   if (req.method !== 'POST') return res.status(405).json({error: 'Use POST.'});
   if (origin && !ORIGINS.test(origin)) return res.status(403).json({error: 'This assistant only answers on FYNX.'});
   const list = providers();
@@ -132,3 +148,4 @@ module.exports.buildMessages = buildMessages;
 module.exports.contextText = contextText;
 module.exports.SYSTEM = SYSTEM;
 module.exports.COACH = COACH;
+module.exports.RESEARCH = RESEARCH;

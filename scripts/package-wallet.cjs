@@ -88,5 +88,5 @@ function packageWallet(source, target, {paused = false} = {}) {
   console.log(paused ? 'Packaged Wallet pause notice' : 'Packaged wallet release ' + revision);
 }
 // Set paused to false to restore the pinned website. The CLI still imports releases verbatim.
-module.exports = (source, target) => packageWallet(source, target, {paused: true});
+module.exports = (source, target) => packageWallet(source, target, {paused: false});
 if (require.main === module) packageWallet(path.resolve(process.argv[2]), path.resolve(__dirname,'../wallet'));

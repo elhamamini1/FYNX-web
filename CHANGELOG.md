@@ -4,6 +4,16 @@
 - FYNX Trade (free demo) is in the product directory and menu, the shared footer, the phone menu, the homepage, About, and the platform bar of FYNX API, FYNX Data and FYNX Enterprise.
 - FYNX Funded now says "Purchases paused" instead of "Waitlist", because its site has no working waitlist form.
 
+## 2026-12-24 — FYNX Institutional Research
+
+- New: `/research` is a research dashboard with six products: Morning Note, Midday Market Brief, Closing Note, Weekly Global Outlook, Monthly Global Strategy and Special Research Reports. Each report has a permanent dated address, a source for every number and a PDF layout.
+- New: My Note (a note for the reader's own holdings and watchlist), an assistant on every report, an archive with search, a methodology page and a feed.
+- Reports are written from rules and checked number by number. A report that fails a check is not published, and an issue opens.
+- Pro opens the full reports with the existing membership. Summaries, snapshots and one full sample stay free.
+- Owner: `/owner-research` shows publications, failures, data age and corrections.
+- Moved: Market studies is now `/research/studies`. Old links still open it.
+- Not on until deployed: exact publication times, and alerts by email and browser. Steps, data rights and limits: `docs/INSTITUTIONAL-RESEARCH.md`.
+
 ## 2026-12-24 — Finance tools: every topic has a tool
 
 - New: 20 free pages. Compare every US bank and credit union, hedge funds and private credit, company emissions and ESG scorecard, size of the financial system, development aid, public projects, budget tracker with property tax, raising capital, deal structures, risk and governance, cost of advice, and nine specialist tools (securitization, structured notes, trade finance, insurance and pensions, trading costs, arbitrage, market history, private funds, industry analysis).

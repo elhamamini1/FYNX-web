@@ -10,7 +10,7 @@ const { chromium } = require('playwright-core');
 const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'output/playwright/site-quality');
 const base = process.env.FYNX_TEST_URL || 'http://127.0.0.1:8787';
-const routes = ['/', '/terminal', '/news', '/intelligence/', '/journal', '/calendar', '/research', '/tools/research-desk', '/pro', '/markets/', '/calculator', '/learn', '/explore', '/api/', '/auth/login'];
+const routes = ['/', '/terminal', '/news', '/intelligence/', '/journal', '/calendar', '/research', '/research/studies', '/tools/research-desk', '/pro', '/markets/', '/calculator', '/learn', '/explore', '/api/', '/auth/login'];
 
 (async () => {
   fs.mkdirSync(output, {recursive: true});
@@ -35,7 +35,7 @@ const routes = ['/', '/terminal', '/news', '/intelligence/', '/journal', '/calen
         const response = await page.goto(base + route, {waitUntil: 'load'});
         assert.equal(response.status(), 200, route);
         await page.waitForTimeout(150);
-        if (route === '/research') {
+        if (route === '/research/studies') {
           // External data is blocked. The bundled archive must still support the whole study.
           await page.waitForSelector('#daily:visible');
           assert.match(await page.innerText('#freshness'), /Bundled history/);
