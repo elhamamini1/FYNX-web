@@ -22,7 +22,7 @@
     if (/^\/tools\/[a-z0-9-]+$/.test(p)) return p.slice(1);
     const fixed = {'/': 'home', '/home': 'dashboard', '/pro': 'pro', '/welcome': 'welcome', '/terminal': 'terminal', '/calendar': 'calendar', '/calculator': 'calculator', '/journal': 'journal', '/invite': 'invite', '/auth/signup': 'signup', '/auth/login': 'login'};
     if (fixed[p]) return fixed[p];
-    for (const [start, name] of [['/news', 'news'], ['/intelligence', 'intelligence'], ['/learn', 'learn'], ['/markets', 'markets'], ['/finance-map', 'finance-map'], ['/personal-finance', 'money'], ['/corporate-finance', 'money'], ['/public-finance', 'money'], ['/financial-system', 'money']]) if (p === start || p.startsWith(start + '/')) return name;
+    for (const [start, name] of [['/news', 'news'], ['/intelligence', 'intelligence'], ['/learn', 'learn'], ['/markets', 'markets'], ['/finance-map', 'finance-map'], ['/research', 'research'], ['/personal-finance', 'money'], ['/corporate-finance', 'money'], ['/public-finance', 'money'], ['/financial-system', 'money']]) if (p === start || p.startsWith(start + '/')) return name;
     return 'other';
   }
   function sourceOf(referrer, search) {

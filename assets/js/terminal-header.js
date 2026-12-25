@@ -211,7 +211,7 @@
     const groups = [
       ['Coverage', [...window.FynxEdition.sections.slice(6).map(s => [s.label, s.href]), ['Opinion', '/opinion'], ['Business Review', '/business-review']]],
       ['Watch & listen', [['Video', '/video'], ['Audio & podcasts', '/audio'], ['Watch & listen', '/news#watch-listen'], ['Official sources', '/news#official-sources']]],
-      ['Your workspace', [['Your News', '/news/your-news'], ['Research desk', '/tools/research-desk'], ['Economic calendar', '/calendar'], ['Trading journal', '/journal']]]
+      ['Your workspace', [['Your News', '/news/your-news'], ['Market research', '/research'], ['Research desk', '/tools/research-desk'], ['Economic calendar', '/calendar'], ['Trading journal', '/journal']]]
     ];
     for (const [title, entries] of groups) {
       const group = element('div', 'terminal-topic-group');

@@ -1,0 +1,30 @@
+name: Institutional research checks
+on:
+  pull_request:
+    paths:
+      - 'research.html'
+      - 'research/**'
+      - 'content/institutional/**'
+      - 'scripts/institutional/**'
+      - 'assets/js/institutional/**'
+      - 'assets/css/institutional.css'
+      - 'tests/institutional/**'
+      - 'scripts/protect-membership.cjs'
+      - 'assets/js/desk/sessions-core.js'
+      - 'backend/research-alerts.js'
+      - '.github/workflows/institutional-research.yml'
+      - '.github/workflows/publish-research.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22', cache: npm}
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run test:institutional
+      - run: npm ci --prefix backend --no-audit --no-fund && node --test backend/research-alerts.test.cjs backend/growth-package.test.cjs backend/notification-delivery.test.cjs

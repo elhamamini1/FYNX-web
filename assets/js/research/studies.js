@@ -241,7 +241,7 @@
         threshold: r.threshold,
         omit: +r.omit
       });
-      link.href = '/research?' + query + '#events';
+      link.href = '/research/studies?' + query + '#events';
       link.textContent =
         S.names[r.market] +
         ' · ' +
@@ -472,7 +472,7 @@
         size +
         ' shared weekday intervals. Weekends, holidays and gaps can extend an interval.';
       $('asset').href = '/market-memory?market=' + S.keys[focus] + '&event=fomc';
-      $('permalink').href = '/research?date=' + d + '&window=' + size + '&focus=' + S.keys[focus] + '#brief';
+      $('permalink').href = '/research/studies?date=' + d + '&window=' + size + '&focus=' + S.keys[focus] + '#brief';
       $('snapshot').onclick = () =>
         download(
           'brief-' + d + '.json',
@@ -482,7 +482,7 @@
               intervals: size,
               symbols: S.keys,
               sources: data.sources,
-              method: 'https://www.fynxfinanceworld.com/research#methods',
+              method: 'https://www.fynxfinanceworld.com/research/studies#methods',
               ...b
             },
             null,
@@ -788,7 +788,7 @@
             );
           })
           .join('');
-        $('pair-link').href = '/research?left=' + ids[0] + '&right=' + ids[1] + '&length=' + n + '#markets';
+        $('pair-link').href = '/research/studies?left=' + ids[0] + '&right=' + ids[1] + '&length=' + n + '#markets';
         $('pair-file').onclick = () =>
           download(
             ids.join('-') + '-' + n + '.csv',

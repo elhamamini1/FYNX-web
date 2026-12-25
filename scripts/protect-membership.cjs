@@ -10,7 +10,7 @@ function seal(scope,text,key=publicKey){
  const wrapped=publicEncrypt({key,oaepHash:'sha256',oaepLabel:Buffer.from('fynx-web-v1/'+scope)},bytes);
  return {wrapped:wrapped.toString('base64'),payload:payload.toString('base64')};
 }
-const scripts='<link rel="stylesheet" href="/assets/css/membership.css?v=20261213-reader-2"><script defer src="/assets/js/fynx-plan.js?v=20261213-member-1"></script><script defer src="/assets/js/membership.js?v=20261213-reader-2"></script>';
+const scripts='<link rel="stylesheet" href="/assets/css/membership.css?v=20261213-reader-2"><script defer src="/assets/js/fynx-plan.js?v=20261213-member-1"></script><script defer src="/assets/js/membership.js?v=20261224-research-1"></script>';
 function addScripts(html){
  return html.includes('src="/assets/js/membership.js')?html:html.replace('</head>',scripts+'</head>');
 }
@@ -22,6 +22,29 @@ function article(html,key=publicKey){
  const record=seal('reading',html.slice(start,end),key);
  const gate='<div class="member-article" data-member-read><p>FYNX Intelligence · <a href="/pro#plans">View reading plans</a></p></div><script type="application/json" id="member-story">'+JSON.stringify(record)+'</script>';
  return addScripts(html.slice(0,start)+gate+html.slice(end)).replace(/"isAccessibleForFree"\s*:\s*true/g,'"isAccessibleForFree":false,"hasPart":{"@type":"WebPageElement","isAccessibleForFree":false,"cssSelector":".member-article"}');
+}
+const researchWall='data-label="FYNX Research" data-lead="Read the full report, build a note for your own assets and ask questions about any edition." data-offer="Full research reports, My Note, the research assistant and Intelligence briefs"';
+// Institutional research: everything between the member markers is sealed. Free sections, sources and corrections stay readable.
+function research(html,key=publicKey){
+ if(!html.includes('data-research-id='))return html;
+ const open='<!-- member:start -->',close='<!-- member:end -->',start=html.indexOf(open),end=html.indexOf(close);
+ if(start<0&&end<0){if(!html.includes('class="ir-open"')&&!html.includes('This report was withdrawn'))throw Error('Research report without member markers');return html;}
+ if(start<0||end<=start||html.indexOf(open,start+1)>=0||!html.slice(start,end).includes('id="ir-report"'))throw Error('Unrecognized research report');
+ const record=seal('reading',html.slice(start+open.length,end),key);
+ return addScripts(html.slice(0,start)+'<div class="member-article" data-member-read '+researchWall+'><p>FYNX Research · <a href="/pro#plans">View reading plans</a></p></div><script type="application/json" id="member-story">'+JSON.stringify(record)+'</script>'+html.slice(end+close.length));
+}
+function protectResearch(dir,key=publicKey){
+ const base=path.join(dir,'research');if(!fs.existsSync(base))return 0;
+ // Records and earlier versions hold the full text. Only the public index and dashboard snapshot are published.
+ for(const name of ['reports','versions'])fs.rmSync(path.join(base,'data',name),{recursive:true,force:true});
+ let count=0;
+ for(const entry of fs.readdirSync(dir,{recursive:true})){
+  if(!entry.endsWith('.html')||!/(?:^|\/)research\/[a-z-]+\/[^/]+\.html$/.test(entry))continue;
+  const name=path.join(dir,entry),html=fs.readFileSync(name,'utf8');
+  let next;try{next=research(html,key);}catch(e){throw Error(entry+': '+e.message);}
+  if(next!==html){fs.writeFileSync(name,next);count++;}
+ }
+ return count;
 }
 function plusShell(shell){
  // Only ship the shared navigation and the market renderers with Plus. Full desk
@@ -84,8 +107,9 @@ function protect(dir,key=publicKey){
   }else if(html.includes('data-intel-search'))fs.writeFileSync(name,addScripts(html));
  }
  if(!data.articles.length||count<data.articles.length)throw Error('Missing protected articles');
+ const reports=protectResearch(dir,key);
  terminal(dir,key);
- console.log('Protected '+count+' Intelligence pages and both Terminal experiences.');
+ console.log('Protected '+count+' Intelligence pages, '+reports+' research reports and both Terminal experiences.');
 }
 if(require.main===module)protect(path.resolve(process.argv[2]||'dist'));
-module.exports={seal,article,protect,plusShell};
+module.exports={researchWall,seal,article,research,protectResearch,protect,plusShell,scripts};

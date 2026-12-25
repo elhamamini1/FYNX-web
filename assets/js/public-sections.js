@@ -94,6 +94,7 @@
       ['Property tax and budgets','/public-finance/budget-tracker'], ['Regulators and central banks','/financial-system']
     ]],
     ['Stocks & economic data', [
+      ['Market research','/research'], ['Morning Note','/research/morning-note'], ['Weekly outlook','/research/weekly-outlook'],
       ['Trending stocks','/markets/trending'], ['Company rankings','/markets/rankings'], ['Market breadth','/markets/breadth'],
       ['Compare investments','/markets/compare'], ['My market watchlist','/markets/watchlist'],
       ['Economic data explorer','/markets/economic-data'], ['SEC filings','/markets/filings']

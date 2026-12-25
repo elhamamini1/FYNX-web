@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "note": "Settings for FYNX Institutional Research. docs/INSTITUTIONAL-RESEARCH.md explains each field. Times are New York time.",
+  "startDate": "2026-12-27",
+  "paused": false,
+  "blockedSources": [],
+  "products": {
+    "morning-note": {
+      "enabled": true,
+      "mode": "auto",
+      "time": "06:00",
+      "leadMinutes": 20,
+      "until": "11:00"
+    },
+    "midday-brief": {
+      "enabled": true,
+      "mode": "auto",
+      "time": "12:00",
+      "leadMinutes": 15,
+      "until": "15:00"
+    },
+    "closing-note": {
+      "enabled": true,
+      "mode": "auto",
+      "time": "16:30",
+      "earlyCloseTime": "13:30",
+      "leadMinutes": 10,
+      "until": "23:55"
+    },
+    "weekly-outlook": {
+      "enabled": true,
+      "mode": "auto",
+      "time": "16:00",
+      "leadMinutes": 20,
+      "until": "23:55"
+    },
+    "monthly-strategy": {
+      "enabled": true,
+      "mode": "auto",
+      "time": "08:00",
+      "leadMinutes": 20,
+      "until": "23:55"
+    },
+    "special-reports": {
+      "enabled": true,
+      "mode": "auto"
+    }
+  }
+}
