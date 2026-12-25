@@ -1,6 +1,22 @@
 {
- "generatedAt": "2026-12-25T14:01:23.837Z",
+ "generatedAt": "2026-12-25T19:55:47.498Z",
  "items": [
+  {
+   "reason": "sensitive subject",
+   "title": "World’s largest chip is wearing out far faster than Cerebras told investors, lawsuit alleges — short-seller pegs real lifespan at 1.5 to 2.5 years, wafer-scale system measured idling at 80% of its rated power, versus 20% for Nvidia GPUs",
+   "sources": [
+    "Tom's Hardware"
+   ],
+   "at": "2026-12-25T19:55:47.498Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "title": "UK High Court Rules on Cost-Sharing for Victims Seeking Return of Seized Bitcoin in China-Originated Investment Fraud Worth ¥800 Billion",
+   "sources": [
+    "BigGo Finance"
+   ],
+   "at": "2026-12-25T19:55:47.498Z"
+  },
   {
    "reason": "sensitive subject",
    "title": "UK High Court Rules on Cost-Sharing for Victims Seeking Return of Seized Bitcoin in China-Originated Investment Fraud Worth ¥800 Billion",
@@ -194,33 +210,6 @@
     "Yen News"
    ],
    "at": "2026-12-22T21:31:59.142Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "US Congress passes stricter AI chip export controls: Nvidia sales to China face tighter scrutiny",
-   "sources": [
-    "Zee Business",
-    "Yen News",
-    "varindia"
-   ],
-   "at": "2026-12-22T15:56:23.788Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "House passes AI export control bills, sending them to Trump amid Nvidia scandal fallout",
-   "sources": [
-    "CNBC",
-    "TVC News"
-   ],
-   "at": "2026-12-22T15:56:23.788Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "Rubio halts White House push for UAE firm's Venezuela gold mine stake amid $1.2 billion lawsuit",
-   "sources": [
-    "PrimeXBT"
-   ],
-   "at": "2026-12-22T15:56:23.788Z"
   }
  ]
 }
