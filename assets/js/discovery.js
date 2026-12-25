@@ -146,7 +146,7 @@
     // Judge generic terms against that same core library.
     const coreCount=new Map();
     coreRows.forEach(row=>new Set(row.words).forEach(w=>coreCount.set(w,(coreCount.get(w)||0)+1)));
-    const generic=coreRows.length*0.2,isGeneric=w=>(coreCount.get(w)||0)>generic;
+    const generic=coreRows.length*0.18,isGeneric=w=>(coreCount.get(w)||0)>generic;
     // Optimal string alignment distance: one typo, missing letter or swapped pair counts as 1.
     function distance(a,b,max){
       if(Math.abs(a.length-b.length)>max)return max+1;
@@ -191,6 +191,10 @@
       if(storyMessage)storyMessage.hidden=selected!=='All'&&selected!=='Saved'&&![...storyCards.keys()].some(card=>card.dataset.category===selected);
       const checking=checkingStories&&storyMessage&&!storyMessage.hidden&&count===0;
       if(checking)countEl.textContent='Checking Intelligence stories…';
+      // This library holds tools and lessons. Someone looking for a news subject gets a direct way to the news search.
+      const q=input.value.trim(), found=document.getElementById('discovery-news-search')||(()=>{const p=document.createElement('p');p.id='discovery-news-search';p.className='discovery-news-search';countEl.after(p);return p;})();
+      found.hidden=q.length<2;
+      if(q.length>1){const a=document.createElement('a');a.href='/news/search?q='+encodeURIComponent(q);a.textContent='Search the news for “'+q+'”';found.replaceChildren(a);}
       document.getElementById('discovery-empty').hidden=count!==0||checking;
       buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===selected)));
       if(cardFocus){

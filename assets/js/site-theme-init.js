@@ -52,7 +52,7 @@
     } catch { return false; }
   }};
   const consent = document.createElement('script');
-  consent.src = '/assets/js/consent.js?v=20261225-consent-1';
+  consent.src = '/assets/js/consent.js?v=20261225-boards-2';
   consent.defer = true; consent.dataset.fynxConsent = '1';
   document.head.appendChild(consent);
   // Invitation links (invite.js): on every page, because a link can lead anywhere on the site.

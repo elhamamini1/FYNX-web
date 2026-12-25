@@ -105,7 +105,7 @@ html body footer#fynx-footer {
 #fynx-footer .ff-wrap .ff-brand {gap:9px;min-height:84px!important; font:800 2rem/1 Arial,sans-serif!important;letter-spacing:-.065em}
 #fynx-footer .ff-brand img {width:36px;height:36px;border-radius:8px}
 #fynx-footer .ff-brand span {font:500 .76rem/1.35 ui-monospace,monospace;letter-spacing:.065em;text-transform:uppercase;color:#bbc6c0; border-left:1px solid #53605a; padding-left:12px;margin-left:4px}
-#fynx-footer nav.ff-nav {position:static;display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:24px 18px;inset:auto; width:100%;padding:26px 0!important; margin:0!important; background:none; border-block:1px solid var(--dk-38413c,#38413c);overflow:visible}
+#fynx-footer nav.ff-nav {position:static;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 24px;inset:auto; width:100%;padding:26px 0!important; margin:0!important; background:none; border-block:1px solid var(--dk-38413c,#38413c);overflow:visible}
 #fynx-footer .ff-group {display:block;min-width:0}
 #fynx-footer .ff-group h2 {color:#9cd8bc!important; font:650 .77rem/1.4 -apple-system,BlinkMacSystemFont,Arial,sans-serif; text-transform:uppercase;letter-spacing:.055em;margin:0 0 10px;padding:0;border:0;overflow-wrap:anywhere}
 #fynx-footer .ff-more, #fynx-footer .fynx-legal nav {display:flex!important;flex-wrap:wrap;justify-content:flex-start;gap:2px 22px;position:static!important; padding:0!important; background:none!important; margin:0!important; border:none;width:100%}

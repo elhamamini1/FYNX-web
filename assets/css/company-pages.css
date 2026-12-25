@@ -1,0 +1,63 @@
+/* Help, tips, events, graphics, explainers, originals, careers, press and updates. Base styles: market-discovery.css. */
+.cp #desk-tool{max-width:1120px;font-size:16px;line-height:1.6}
+.cp #desk-tool p{margin:0 0 14px;max-width:74ch}
+.cp #desk-tool a{text-decoration:underline!important;text-underline-offset:3px}
+.cp .cp-section{margin:0 0 34px;scroll-margin-top:180px}
+.cp .cp-section>h2,.cp .cp-two h2{margin:0 0 12px!important}
+.cp .cp-two h2:not(:first-child){margin-top:26px!important}
+.cp .cp-faq{border-top:1px solid var(--line)}
+.cp .cp-faq:last-child{border-bottom:1px solid var(--line)}
+.cp .cp-faq summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;cursor:pointer;font-weight:620;list-style:none}
+.cp .cp-faq summary::-webkit-details-marker{display:none}
+.cp .cp-faq summary::after{content:"";flex:none;width:8px;height:8px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg);margin:0 6px 4px}
+.cp .cp-faq[open] summary::after{transform:rotate(225deg);margin:6px 6px 0}
+.cp .cp-faq p{padding:0 34px 8px 0;color:var(--muted)}
+.cp .cp-search{margin-bottom:18px;max-width:560px}
+.cp .cp-search input{width:100%;font-size:16px;min-height:48px;margin-top:6px}
+.cp .cp-search p:empty{display:none}
+.cp .cp-search p{margin:8px 0 0!important;font-size:14px;color:var(--muted)}
+.cp .cp-jump{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+.cp #desk-tool .cp-jump a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:5px;text-decoration:none!important;color:var(--fynx-text)!important;font-size:14px}
+.cp #desk-tool .cp-jump a:hover{background:var(--soft)}
+.cp .cp-cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,255px),1fr));gap:12px}
+.cp #desk-tool .cp-cards a{display:block;height:100%;padding:16px;border:1px solid var(--line);border-radius:6px;color:var(--fynx-text)!important;text-decoration:none!important;background:var(--paper);box-sizing:border-box}
+.cp #desk-tool .cp-cards a:hover{border-color:var(--green);background:var(--soft)}
+.cp .cp-cards strong{display:block;font-size:16px;margin-bottom:4px}
+.cp .cp-cards span{display:block;font-size:14px;line-height:1.5;color:var(--muted);font-weight:450}
+.cp .cp-list{margin:0 0 16px;padding:0 0 0 20px}
+.cp .cp-list li{margin-bottom:10px;max-width:72ch}
+.cp .cp-two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:44px;align-items:start}
+.cp .cp-form label{display:block;font-weight:620;margin:0 0 6px;font-size:14px}
+.cp .cp-form :is(select,input,textarea){width:100%;font:inherit;font-size:16px;min-height:46px;margin-bottom:18px;box-sizing:border-box}
+.cp .cp-form textarea{border:1px solid var(--line);border-radius:5px;padding:12px;background:var(--paper);color:var(--fynx-text);resize:vertical}
+.cp .cp-form button{min-height:46px;margin:0 6px 10px 0}
+.cp #desk-tool #tip-error{color:var(--red);font-size:14px;margin:-10px 0 16px}.cp #tip-error:empty,.cp #tip-status:empty{display:none}
+.cp .cp-events,.cp .cp-updates{list-style:none;margin:0 0 16px;padding:0}
+.cp .cp-events li{display:grid;grid-template-columns:170px 62px minmax(0,1fr) auto;gap:16px;align-items:baseline;border-top:1px solid var(--line);padding:12px 0}
+.cp .cp-events time,.cp .cp-events small{color:var(--muted);font-size:14px}
+.cp .cp-events b{font-weight:620}
+.cp .cp-updates li{display:grid;grid-template-columns:170px minmax(0,1fr);gap:24px;border-top:1px solid var(--line);padding:20px 0}
+.cp .cp-updates time{color:var(--muted);font-size:14px;padding-top:3px}
+.cp .cp-updates h2{font-size:18px!important}
+.cp .cp-updates p{margin:4px 0 6px!important;color:var(--muted)}
+.cp .cp-facts{margin:0}.cp .cp-facts div{display:grid;grid-template-columns:190px minmax(0,1fr);gap:16px;border-top:1px solid var(--line);padding:11px 0}
+.cp .cp-facts dt{color:var(--muted)}.cp .cp-facts dd{margin:0}
+.cp .cp-bars{max-width:820px;margin-bottom:10px}
+.cp .cp-bars>div{display:grid;grid-template-columns:minmax(110px,210px) minmax(0,1fr) 74px;gap:14px;align-items:center;min-height:32px;font-size:14px}
+.cp .cp-bars i{position:relative;height:16px;background:linear-gradient(var(--line),var(--line)) var(--zero,50%) 0/1px 100% no-repeat}
+.cp .cp-bars i b{position:absolute;top:0;bottom:0;border-radius:2px;background:var(--green)}
+.cp .cp-bars i b.down{background:var(--red)}
+.cp .cp-bars strong{text-align:right;font-weight:620}
+.cp [hidden]{display:none!important}
+@media(max-width:760px){
+  .cp .cp-two{grid-template-columns:1fr;gap:28px}
+  .cp .cp-events li{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}.cp .cp-events li>:nth-child(3){grid-column:1/-1;grid-row:2}.cp .cp-events li>:nth-child(4){grid-column:1/-1}
+  .cp .cp-updates li{grid-template-columns:1fr;gap:4px}
+  .cp .cp-facts div{grid-template-columns:1fr;gap:2px}
+  .cp .cp-bars>div{grid-template-columns:minmax(0,118px) minmax(0,1fr) 62px;gap:10px;font-size:13px}
+}
+@media(max-width:700px){
+  /* One row of tabs that scrolls sideways, whatever their number or length. */
+  html body.research-page main.md:is([data-market-board],.cp) .md-nav{display:flex!important;flex-wrap:nowrap;gap:0 20px;overflow-x:auto;scrollbar-width:none}
+  html body.research-page main.md:is([data-market-board],.cp) .md-nav a{flex:none!important;width:auto!important;padding:14px 0 12px!important;background:none!important;min-height:44px;box-sizing:border-box;grid-column:auto!important}
+}

@@ -23,7 +23,7 @@ test('everything optional is off before an answer, and ignoring the banner chang
   const p = await open(); assert(p.bar()); assert.deepEqual({...p.api.get()}, {personalization: false, analytics: false, decided: false, signal: false}); assert.equal(p.growth(), false); assert.deepEqual(Object.keys(p.window.localStorage), []); p.close();
 });
 test('the banner offers three clear choices, with accept and reject equal', async () => {
-  const p = await open(), buttons = [...p.bar().querySelectorAll('button')]; assert.deepEqual(buttons.map(b => b.textContent || b.getAttribute('aria-label')), ['Reject optional cookies', 'Accept all cookies', 'Cookie settings', 'Close and keep optional cookies off']);
+  const p = await open(), buttons = [...p.bar().querySelectorAll('button')]; assert.deepEqual(buttons.map(b => b.textContent || b.getAttribute('aria-label')), ['Reject optional cookies', 'Accept all cookies', 'Manage preferences', 'Close and keep optional cookies off']);
   assert.equal(buttons[0].className, buttons[1].className); assert.equal(p.bar().getAttribute('role'), 'region'); assert.equal(p.bar().getAttribute('aria-modal'), null); assert.notEqual(p.doc.activeElement?.id, 'fynx-consent', 'focus is left alone'); p.close();
 });
 test('accept turns both on, starts counting and is remembered', async () => {
@@ -35,7 +35,7 @@ for (const [name, label, by] of [['reject', 'Reject optional cookies', 'reject']
   const again = await open({stored: {[KEY]: s}}); assert.equal(again.bar(), null); assert.equal(again.growth(), false); p.close(); again.close();
 });
 test('the settings start off, save each switch by itself, and closing them saves nothing', async () => {
-  const p = await open(); p.press(p.bar(), 'Cookie settings'); await p.run(); let d = p.dialog(); assert(d); const inputs = [...d.querySelectorAll('input[role=switch]')]; assert.equal(inputs.length, 2); assert(inputs.every(i => !i.checked && !i.disabled)); assert.match(d.textContent, /Always on/);
+  const p = await open(); p.press(p.bar(), 'Manage preferences'); await p.run(); let d = p.dialog(); assert(d); const inputs = [...d.querySelectorAll('input[role=switch]')]; assert.equal(inputs.length, 2); assert(inputs.every(i => !i.checked && !i.disabled)); assert.match(d.textContent, /Always on/);
   p.press(d, 'Close'); assert.equal(p.dialog(), null); assert.equal(p.window.localStorage.getItem(KEY), null); assert(p.bar(), 'the question is still open');
   p.doc.getElementById('s').click(); await p.run(); d = p.dialog(); d.querySelectorAll('input')[1].checked = true; p.press(d, 'Save choices'); assert.deepEqual({...p.api.get()}, {personalization: false, analytics: true, decided: true, signal: false}); assert.equal(p.bar(), null); assert.equal(p.dialog(), null); p.close();
 });

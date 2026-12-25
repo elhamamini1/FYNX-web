@@ -828,5 +828,95 @@
     "page": "public-finance/budget-tracker.html",
     "layout": "standalone",
     "section": "TOOLS"
+  },
+  {
+    "page": "markets/stocks.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "markets/indexes.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "markets/futures.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "markets/rates-bonds.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "markets/exchange-rates.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "markets/commodities.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "markets/energy.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "markets/sectors.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "markets/etfs.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "help.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "submit-a-tip.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "events.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "graphics.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "explainers.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "originals.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "careers.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "press.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "updates.html",
+    "layout": "standalone",
+    "section": "TOOLS"
   }
 ]

@@ -15,6 +15,13 @@
       ['Automotive','automotive'], ['Education','education'],
       ['Opinion','/opinion'], ['Free Expression','free-expression']
     ]],
+    ['Markets', [
+      ['Deals','deals'], ['Fixed Income','fixed-income'], ['FX','forex'], ['Stocks','stocks'], ['Commodities','commodities'],
+      ['Stock prices','/markets/stocks'], ['World indexes','/markets/indexes'], ['Futures prices','/markets/futures'],
+      ['Rates & Bonds','/markets/rates-bonds'], ['Exchange rates','/markets/exchange-rates'], ['Commodity futures','/markets/commodities'],
+      ['Energy prices','/markets/energy'], ['Sector performance','/markets/sectors'], ['ETF prices','/markets/etfs'],
+      ['Economic Calendar','/calendar'], ['Earnings Calendar','/earnings']
+    ]],
     // Topic sections with their own reference material (content/topic-sections.cjs).
     ['Politics & Government', [
       ['Congress','congress'], ['Policy & Regulation','policy'], ['Economic Opportunity','opportunity']
@@ -153,6 +160,9 @@
       ['Design','design'], ['Beauty','beauty'], ['Watches & Jewelry','watches'],
       ['Wine & Spirits','spirits'], ['Yachts & Private Jets','yachts-jets']
     ]],
+    ['Work & Life', [
+      ['Cities','cities'], ['Equality','equality'], ['Investigations','investigations'], ['Weekend','weekend']
+    ]],
     ['Personal Finance', [
       ['My Money dashboard','/personal-finance'], ['Budget planner','/personal-finance/budgeting'], ['Income and spending','/personal-finance/income-and-expenses'],
       ['Net worth tracker','/personal-finance/net-worth'], ['Debt planner','/personal-finance/debt-planner'], ['Savings goals','/personal-finance/savings-goals'],
@@ -188,12 +198,16 @@
       ['Economic data explorer','/markets/economic-data'], ['SEC filings','/markets/filings']
     ]],
     ['Free market tools', [
-      ['Finance Map','/finance-map'], ['Screener','/screener'], ['Earnings','/earnings'], ['Insider trades','/insiders'],
+      ['Finance Map','/finance-map'], ['Screener','/screener'], ['Insider trades','/insiders'],
       ['World Monitor','/world'], ['Overnight Desk','/markets/overnight'], ['Paper Trading','/paper-trading'],
       ['Learn Paths','/learn/paths'], ['Retirement Planner','/tools/retirement'], ['Prop Firm Rules','/prop-index'],
       ['CME Data Checker','/tools/cme-professional-checker'], ['Ask FYNX AI','/tools/financial-research-assistant'], ['My FYNX','/workspace'],
       ['Market directory','/markets'], ['Currencies','/markets/currencies'], ['Cryptocurrency prices','/markets/crypto'], ['Market heatmap','/news/heatmap'],
       ['Chart analysis','/market-analysis'], ['Portfolio tracker','/tools/portfolio-tracker'], ['Price alerts','/tools/price-alerts']
+    ]],
+    ['Explore & help', [
+      ['FYNX Originals','/originals'], ['Explainers','/explainers'], ['Graphics','/graphics'], ['Events and Q&A','/events'],
+      ['Submit a tip','/submit-a-tip'], ['Help Center','/help'], ['What’s new','/updates'], ['Press','/press'], ['Work at FYNX','/careers']
     ]],
     ['Editions & more', [
       ['Daily Edition','daily-edition'], ['Weekly Edition','weekly-edition'],

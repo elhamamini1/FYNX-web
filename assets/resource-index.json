@@ -1230,6 +1230,78 @@
     "keywords": "prop firm rules comparison drawdown profit target closed paused firms"
   },
   {
+    "url": "/markets/stocks",
+    "title": "Stock prices today: large US companies",
+    "description": "Prices for 30 large US companies, with the day’s move, changes over a week, a month and the year, and the 52-week range.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "Stocks Stocks prices quotes today market data Large US companies"
+  },
+  {
+    "url": "/markets/indexes",
+    "title": "World stock indexes today: Americas, Europe and Asia",
+    "description": "Follow the S&P 500, Nasdaq, Dow, FTSE 100, DAX, Nikkei, Hang Seng and other indexes, with volatility gauges beside them.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "World indexes Indexes prices quotes today market data Americas Europe Asia-Pacific Volatility"
+  },
+  {
+    "url": "/markets/futures",
+    "title": "Futures prices today: stock indexes, oil, gold, crops and bonds",
+    "description": "Front-month futures for US stock indexes, energy, metals, farm goods, Treasuries and currencies, from CME, ICE and other exchanges.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "Futures Futures prices quotes today market data Stock index futures Energy Metals Agriculture Interest rate futures Currency and Bitcoin futures"
+  },
+  {
+    "url": "/markets/rates-bonds",
+    "title": "US Treasury yields, bond futures and bond funds today",
+    "description": "US Treasury yields from three months to 30 years, the yield curve, Treasury futures and the main bond funds in one place.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "Rates and bonds Rates & Bonds prices quotes today market data US Treasury yields Treasury futures Bond funds Bond market volatility"
+  },
+  {
+    "url": "/markets/exchange-rates",
+    "title": "Exchange rates today: major, cross and emerging currencies",
+    "description": "Rates for the major currency pairs, crosses, emerging-market currencies and the US Dollar Index, with changes over a week, a month and the year.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "Currencies Currencies prices quotes today market data Major pairs Cross rates Emerging markets Dollar index"
+  },
+  {
+    "url": "/markets/commodities",
+    "title": "Commodity prices today: oil, gold, metals and crops",
+    "description": "Futures prices for energy, metals and farm goods, and the main commodity funds, with the day’s move and the 52-week range.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "Commodities Commodities prices quotes today market data Energy Metals Agriculture Commodity funds"
+  },
+  {
+    "url": "/markets/energy",
+    "title": "Energy prices today: oil, natural gas, gasoline and energy funds",
+    "description": "Crude oil, natural gas, gasoline and heating oil futures, with energy funds, large producers and oil volatility.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "Energy Energy prices quotes today market data Oil, gas and fuels Energy funds Energy companies Oil volatility"
+  },
+  {
+    "url": "/markets/sectors",
+    "title": "Stock market sectors today: S&P 500 sectors and themes",
+    "description": "See which parts of the stock market lead or lag, using the 11 S&P 500 sector funds and 16 funds for industries and themes.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "Sectors Sectors prices quotes today market data S&P 500 sectors Themes and industries"
+  },
+  {
+    "url": "/markets/etfs",
+    "title": "ETF prices today: stock, bond, commodity and theme funds",
+    "description": "Prices and changes for about 50 widely used US exchange-traded funds, grouped by what they hold.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "ETFs ETFs prices quotes today market data US stock funds International funds Factor and size funds Bond funds Commodity, Bitcoin and property funds Themes and industries"
+  },
+  {
     "url": "/news/sentiment",
     "title": "Bitcoin Fear & Greed and Market Sentiment",
     "description": "Track the dated daily Bitcoin Fear & Greed index from Alternative.me and explore weekly CFTC positioning and market volatility.",
@@ -1593,6 +1665,78 @@
     "category": "Resources",
     "topic": "",
     "keywords": "financial tools advertising and partnerships trading audience sponsorship finance product partnerships"
+  },
+  {
+    "url": "/help",
+    "title": "FYNX Help Center: accounts, billing, news and market data",
+    "description": "Answers about FYNX accounts, plans, cancelling, news sources, market data, saved work and privacy, and how to reach us.",
+    "category": "Resources",
+    "topic": "",
+    "keywords": "help support customer service faq contact cancel refund password"
+  },
+  {
+    "url": "/submit-a-tip",
+    "title": "Submit a news tip to FYNX",
+    "description": "Send FYNX a news tip, a document reference or a correction by email. Read what to include and what to leave out.",
+    "category": "Resources",
+    "topic": "",
+    "keywords": "news tip correction report whistleblower contact newsroom"
+  },
+  {
+    "url": "/events",
+    "title": "Market events this week, live coverage and questions",
+    "description": "Economic releases, central bank decisions and company reports coming up, live finance video, and how to send FYNX a question.",
+    "category": "Resources",
+    "topic": "",
+    "keywords": "live events q&a questions subscriber events calendar live tv this week"
+  },
+  {
+    "url": "/graphics",
+    "title": "Market graphics: charts, maps and heat maps",
+    "description": "See markets and the economy as pictures: sector bars, heat maps, a world monitor, the yield curve, correlations and the Finance Map.",
+    "category": "Resources",
+    "topic": "",
+    "keywords": "graphics charts maps heatmap visual data visualization"
+  },
+  {
+    "url": "/explainers",
+    "title": "Finance explained: short answers to common questions",
+    "description": "Plain answers about inflation, bonds, ETFs, IPOs, credit scores and more, each with a page that goes deeper.",
+    "category": "Resources",
+    "topic": "",
+    "keywords": "explainers what is explained basics definitions beginners"
+  },
+  {
+    "url": "/originals",
+    "title": "FYNX Originals: our own research, briefs and studies",
+    "description": "Work made by FYNX: market notes, intelligence briefs, long-term studies, daily regime research and puzzles.",
+    "category": "Resources",
+    "topic": "",
+    "keywords": "originals big reads deep dives magazine research studies"
+  },
+  {
+    "url": "/careers",
+    "title": "Careers at FYNX",
+    "description": "FYNX has no open positions right now. Read how the company works and how to introduce yourself.",
+    "category": "Resources",
+    "topic": "",
+    "keywords": "careers jobs hiring work at fynx"
+  },
+  {
+    "url": "/press",
+    "title": "FYNX press: company facts and media contact",
+    "description": "Facts about FYNX for journalists, recent announcements, the media contact and rules for using the FYNX name.",
+    "category": "Resources",
+    "topic": "",
+    "keywords": "press media contact announcements company facts logo"
+  },
+  {
+    "url": "/updates",
+    "title": "What’s new in FYNX: product updates",
+    "description": "New FYNX pages, tools and changes, newest first.",
+    "category": "Resources",
+    "topic": "",
+    "keywords": "updates release notes changelog what is new software updates"
   },
   {
     "url": "/",

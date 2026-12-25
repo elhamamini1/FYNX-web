@@ -527,6 +527,81 @@ const keywords = {
       "finance product partnerships"
     ],
     "intent": "support"
+  },
+  "Careers": {
+    "primaryKeyword": "fynx careers",
+    "secondaryKeywords": ["jobs at fynx", "work at a finance startup"],
+    "intent": "company"
+  },
+  "Press": {
+    "primaryKeyword": "fynx press contact",
+    "secondaryKeywords": ["fynx media contact", "fynx company facts"],
+    "intent": "company"
+  },
+  "Help Center": {
+    "primaryKeyword": "fynx help center",
+    "secondaryKeywords": ["cancel fynx subscription", "fynx account help"],
+    "intent": "support"
+  },
+  "Account settings": {
+    "primaryKeyword": "fynx account settings",
+    "secondaryKeywords": ["change fynx profile"],
+    "intent": "support"
+  },
+  "What’s new": {
+    "primaryKeyword": "fynx product updates",
+    "secondaryKeywords": ["fynx release notes"],
+    "intent": "support"
+  },
+  "Submit a tip": {
+    "primaryKeyword": "submit a finance news tip",
+    "secondaryKeywords": ["send a news tip", "report a news correction"],
+    "intent": "support"
+  },
+  "Connection help": {
+    "primaryKeyword": "open fynx on a school network",
+    "secondaryKeywords": ["fynx not loading"],
+    "intent": "support"
+  },
+  "Law & regulation": {
+    "primaryKeyword": "business law news",
+    "secondaryKeywords": ["court rulings companies", "financial regulation news"],
+    "intent": "news"
+  },
+  "Tax": {
+    "primaryKeyword": "2026 tax brackets",
+    "secondaryKeywords": ["tax filing guide", "tax calculators"],
+    "intent": "informational"
+  },
+  "Government": {
+    "primaryKeyword": "compare government debt by country",
+    "secondaryKeywords": ["public budgets", "government spending data"],
+    "intent": "informational"
+  },
+  "Energy": {
+    "primaryKeyword": "energy prices today",
+    "secondaryKeywords": ["oil price today", "natural gas price"],
+    "intent": "informational"
+  },
+  "Real estate": {
+    "primaryKeyword": "housing market news",
+    "secondaryKeywords": ["mortgage rates news", "property calculators"],
+    "intent": "news"
+  },
+  "FYNX Originals": {
+    "primaryKeyword": "market research reports free",
+    "secondaryKeywords": ["morning market note", "weekly market outlook"],
+    "intent": "informational"
+  },
+  "Events and Q&A": {
+    "primaryKeyword": "market events this week",
+    "secondaryKeywords": ["earnings this week", "economic releases this week"],
+    "intent": "informational"
+  },
+  "Market data": {
+    "primaryKeyword": "market data today",
+    "secondaryKeywords": ["stock prices delayed", "futures prices"],
+    "intent": "informational"
   }
 };
 const products = [];

@@ -31,6 +31,8 @@ function newsDesks({reports, desks}) {
       return relevance.accepts({title: reports[i][1]}, topic) && !seen.has(key) && seen.add(key);
     }).slice(0, 80);
   }
+  // Weekend gathers the slower desks, as the collector does.
+  result.weekend ??= [...new Set(['travel', 'food', 'books', 'movies', 'music', 'arts'].flatMap(key => result[key] || []))].sort(newestFirst).slice(0, 120);
   return result;
 }
 

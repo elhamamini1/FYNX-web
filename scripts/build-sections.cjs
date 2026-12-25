@@ -17,6 +17,8 @@ const guides={
   'Tech & Innovation':'Products, platforms and the money behind them. Check what has shipped and what is only planned.',
   'Leadership & Careers':'Work, pay and the people who run organizations. Check who was studied and when.',
   'Wealth & Investing':'Fortunes, funds and financial firms. Check fees, dates and who is paying for the advice.',
+  'Markets':'News on what moves prices, beside the prices themselves.',
+  'Work & Life':'How people live and are treated, and what it costs.',
   'Local News':'Reporting from your city and its metro area, with National Weather Service forecasts and alerts.',
   'Country News':'Headlines, videos, weather and key facts for the country or region you choose.'
 };
@@ -49,7 +51,7 @@ function sectionContent(root,slug){
 }
 const LOCAL_VERSION='20261225-places-1';
 // Topic sections: a reading guide, key terms, official sources and FYNX tools under the stories (content/topic-sections.cjs).
-const TOPICS=require('../content/topic-sections.cjs');
+const TOPICS={...require('../content/topic-sections.cjs'),...require('../content/market-sections.cjs')};
 function topicGuide(slug,label){
   const topic=Object.hasOwn(TOPICS,slug)&&TOPICS[slug]; if(!topic)return '';
   const list=(rows,outside)=>rows.map(([name,detail,url])=>'<a href="'+url+'"'+(outside?' rel="noopener"':'')+'><strong>'+esc(name)+' <span aria-hidden="true">'+(outside?'↗︎':'→')+'</span></strong><span>'+esc(detail)+'</span></a>').join('');

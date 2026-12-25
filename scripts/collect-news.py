@@ -27,6 +27,7 @@ ALIASES = {
     "health": "medical-research nutrition fitness mental-health healthcare-industry public-health",
     "culture": "arts entertainment books music movies",
     "life-arts": "culture lifestyle style travel food architecture design",
+    "weekend": "travel food books movies music arts",
     "personal-finance": "saving banking credit-cards credit-scores taxes retirement insurance investing debt financial-education",
     "businessweek": "business economics markets finance industries technology",
     "daily-edition": "world politics businessweek science sports health culture",
@@ -399,7 +400,7 @@ def build(args):
                 if row[3]=='en':
                     place_pools(list(row), pools)
         # First run of a new topic: file the stories already published on the other desks, once.
-        fresh=[k for k in RULES if args.previous and any(args.previous.glob('news-*.json')) and not (args.previous/('news-'+k+'.json')).is_file()]
+        fresh=[k for k in [*RULES,'weekend'] if args.previous and any(args.previous.glob('news-*.json')) and not (args.previous/('news-'+k+'.json')).is_file()]
         if fresh:
             known={tuple(r[:4]) for file in args.previous.glob('news-*.json') if file.name!='news-search-index.json' for r in json.loads(file.read_text())['reports']}
             for row in known:

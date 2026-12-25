@@ -421,5 +421,40 @@ module.exports = {
     sources: [['FDA medical devices', 'Clearances, approvals and safety notices.', 'https://www.fda.gov/medical-devices'], ['ClinicalTrials.gov', 'Registered studies and results.', 'https://clinicaltrials.gov/'], ['Medicare coverage database', 'What Medicare covers.', 'https://www.cms.gov/medicare-coverage-database/search.aspx']],
     tools: [T.financials, T.symbol, T.industry]
   },
+  deals: {
+    deck: 'Mergers, takeovers, share sales and spin-offs. Check whether a deal is agreed or only proposed, and who still has to approve it.',
+    points: [['Agreed or only proposed?', 'An offer can be rejected, raised or withdrawn. Look for a signed agreement and the date it was signed.'], ['Cash, shares or both?', 'A cash price is fixed. A price paid in shares moves with the buyer’s stock until the deal closes.'], ['Who can stop it?', 'Shareholders, competition authorities and national security reviews can delay or block a deal.']],
+    terms: [['Premium', 'How much the offer is above the share price before the news.'], ['Due diligence', 'The buyer’s inspection of the target before it commits.'], ['Break fee', 'Money one side pays if it walks away.'], ['Spin-off', 'Turning part of a company into a separate one owned by the same shareholders.']],
+    sources: [S.sec, S.ftc, S.doj],
+    tools: [T.valuation, T.raise, T.filings]
+  },
+  'fixed-income': {
+    deck: 'Government and company bonds, yields and credit. When yields rise, the prices of existing bonds fall.',
+    points: [['Price or yield?', 'They move in opposite directions. A headline that says bonds fell usually means yields rose.'], ['Which maturity?', 'Two-year yields follow expected policy rates. Thirty-year yields also reflect inflation and borrowing far ahead.'], ['Who is borrowing?', 'A government, a strong company and a weak company pay different rates. The gap between them shows how lenders see the risk.']],
+    terms: [['Basis point', 'One hundredth of a percentage point.'], ['Duration', 'How strongly a bond’s price reacts when yields change.'], ['Credit spread', 'The extra yield over a government bond of similar length.'], ['Auction', 'A sale in which investors bid for new government bonds.']],
+    sources: [['TreasuryDirect', 'Auction calendar, results and savings bonds.', 'https://www.treasurydirect.gov/'], ['US Treasury interest rates', 'Daily yields for every maturity.', 'https://home.treasury.gov/resource-center/data-chart-center/interest-rates'], ['FINRA bond data', 'Trades and prices of corporate bonds.', 'https://www.finra.org/finra-data/fixed-income']],
+    tools: [['Rates and bonds', 'Treasury yields, bond futures and bond funds.', '/markets/rates-bonds'], ['Bond calculator', 'Price, yield and duration of a bond.', '/tools/bond-calculator'], ['Money and rates', 'Fed, money supply and bill rates over time.', '/financial-system/money-and-rates']]
+  },
+  cities: {
+    deck: 'Housing, transport and planning in the places where people live and work.',
+    points: [['Plan, vote or shovel?', 'A proposal can take years to fund and approve. Check which stage a project has reached.'], ['Who pays?', 'Look for the split between local taxes, fares, national grants and private money.'], ['Which boundary?', 'A city, its metro area and its region can have very different numbers for the same subject.']],
+    terms: [['Zoning', 'Rules about what may be built and where.'], ['Affordable housing', 'Homes priced for a set share of local income. The definition differs by place.'], ['Transit-oriented development', 'Building homes and shops close to stations.'], ['Municipal bond', 'Debt a city or state sells to pay for roads, schools or water.']],
+    sources: [S.census, ['US Department of Housing', 'Housing programs, rents and vouchers.', 'https://www.hud.gov/'], ['Federal Transit Administration', 'Transit funding, projects and ridership.', 'https://www.transit.dot.gov/']],
+    tools: [['Local News', 'Headlines, weather and facts for each US state.', '/news/local-news'], ['Budget tracker', 'Public budgets and property tax.', '/public-finance/budget-tracker'], ['Housing Market', 'Prices, rates and supply.', '/news/housing-market']]
+  },
+  equality: {
+    deck: 'Pay, rights and access to opportunity. Check who was counted and what was compared.',
+    points: [['Raw or adjusted?', 'A raw pay gap compares everyone. An adjusted gap compares similar jobs and hours. Both can be true at once.'], ['Law, policy or proposal?', 'A bill, a company policy and a court ruling have different effects. Check which one the story describes.'], ['How large was the sample?', 'A survey of one company or city may not describe a country.']],
+    terms: [['Pay gap', 'The difference between typical earnings of two groups.'], ['Gini coefficient', 'A measure of income inequality from zero, fully equal, to one.'], ['Protected characteristic', 'A trait, such as race or disability, that the law shields from discrimination.'], ['Median', 'The middle value, which very high or low figures do not pull.']],
+    sources: [S.bls, ['Equal Employment Opportunity Commission', 'US workplace discrimination rules and cases.', 'https://www.eeoc.gov/'], ['ILO statistics', 'Work and pay data by country and group.', 'https://ilostat.ilo.org/']],
+    tools: [T.data, ['Compare governments', 'Public spending and debt by country.', '/public-finance'], T.income]
+  },
+  investigations: {
+    deck: 'Inquiries, whistleblowers and court cases. An investigation is not a finding of guilt.',
+    points: [['What stage is it?', 'An inquiry, a charge and a conviction are different things. Most inquiries end without a charge.'], ['Where is the document?', 'Look for the filing, the judgment or the official report behind the headline.'], ['Did they reply?', 'Fair reporting gives the people named a chance to answer. Read what they said.']],
+    terms: [['Indictment', 'A formal charge that starts a criminal case.'], ['Whistleblower', 'Someone who reports wrongdoing from inside an organization.'], ['Consent order', 'A settlement with an authority, often without admitting fault.'], ['Subpoena', 'A legal order to hand over records or give evidence.']],
+    sources: [S.doj, ['SEC litigation releases', 'Civil cases brought by the securities regulator.', 'https://www.sec.gov/enforcement-litigation/litigation-releases'], ['Government Accountability Office', 'Audits and reports for the US Congress.', 'https://www.gao.gov/']],
+    tools: [['Submit a tip', 'Tell the newsroom what you know.', '/submit-a-tip'], T.filings, ['Fraud checkup', 'Check how well your own accounts are protected.', '/personal-finance/security-checkup']]
+  },
   ...require('./topic-sections-markets.cjs')(S, T)
 };

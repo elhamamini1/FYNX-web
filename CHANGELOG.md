@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-25: Markets and Work & Life sections, market data pages, Help Center and search topics
+
+- New news sections: Deals, Fixed Income, FX, Stocks, Commodities, Cities, Equality, Investigations and Weekend, in the topic section design.
+- New market data pages: `/markets/stocks`, `indexes`, `futures`, `rates-bonds`, `exchange-rates`, `commodities`, `energy`, `sectors` and `etfs`. Delayed quotes, longer changes, 52-week range, 30-day line and news. The data job writes a small `boards.json`; until its next run the pages read `markets.json`.
+- New company and Explore pages: Help Center, Submit a tip, Events and Q&A, Graphics, Explainers, Originals, What's new, Press and Careers.
+- Header: Markets has its own menu with news, data and prices. More has six groups. The side menu, footer and products menu list the new pages.
+- Search: the header box shows topics to explore, then matching pages, tools and headlines. Fixed: a news subject such as "tesla" ended on "0 resources found". It now opens the news search.
+- Cookies: on a computer the notice is one bar across the bottom with Manage preferences, Reject and Accept. The rules are unchanged.
+- Privacy page: categories of information and "Do not sell or share". Cookie Policy: ad choices. Terms: trademarks. An owner or lawyer should read these texts.
+- Details: `docs/market-boards.md`.
+
 ## 2026-12-25: Page names beside FYNX, and 15 more topic sections
 - The top bar now names the page: "FYNX Business", "FYNX Markets", "FYNX Pip Value". It works on computers, tablets, iPhone and the language editions. Long names shrink to fit. The homepage keeps FYNX alone.
 - Wealth & Investing: Pre-Markets, Prediction Markets, Options, Analyst Calls, Federal Reserve and Warren Buffett.

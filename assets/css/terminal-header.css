@@ -888,3 +888,30 @@ html body[data-fynx-terminal] .terminal-utility .terminal-utility-actions {flex-
 
 /* Black dark theme: these surfaces are shared with the white theme, which keeps the fallback value written in each rule. */
 html[data-theme=dark]{--dk-050605:#000000;--dk-151715:#0a0a0a;--dk-171a17:#0f0f0f;--dk-17231b:#141414;--dk-1a1d1a:#141414;--dk-1d211e:#121212;--dk-202620:#1a1a1a;--dk-252a27:#262626;--dk-262b27:#262626;--dk-2b302c:#2e2e2e;--dk-303630:#2e2e2e;--dk-333e36:#333333;--dk-41443f:#404040;--dk-414a42:#404040;--dk-555e57:#595959;--dk-1d211e-0:rgba(18,18,18,0)}
+
+/* 2026-12-25 Markets and More menus: wide panels with one column per subject, and prices beside the market links. */
+html body[data-fynx-terminal] .terminal-topic-inner > .terminal-topic-markets { position:relative; margin-left:-15px; flex:none; }
+html body[data-fynx-terminal] .terminal-topic-markets > summary { display:grid; place-items:center; width:24px; min-height:42px; cursor:pointer; list-style:none; color:#f5f7f5; }
+html body[data-fynx-terminal] .terminal-topic-markets > summary::-webkit-details-marker { display:none; }
+html body[data-fynx-terminal] .terminal-topic-markets > summary::after { content:""; width:6px; height:6px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:translateY(-2px) rotate(45deg); }
+html body[data-fynx-terminal] .terminal-topic-markets[open] > summary::after { transform:translateY(1px) rotate(225deg); }
+html body[data-fynx-terminal] .terminal-topic-inner > details > summary:focus-visible { outline:2px solid #9fd8b9; outline-offset:-2px; }
+html body[data-fynx-terminal] .terminal-topic-menu a[aria-current=page] { color:#9fd8b9 !important; font-weight:700; }
+@media (min-width:851px) {
+  html body[data-fynx-terminal] .terminal-topic-inner { position:relative; }
+  html body[data-fynx-terminal] .terminal-topic-inner > .terminal-topic-more { position:static; }
+  html body[data-fynx-terminal] .terminal-topic-more .terminal-topic-menu { left:var(--terminal-gutter); right:var(--terminal-gutter); width:auto; grid-template-columns:repeat(6,minmax(0,1fr)); gap:0; padding:18px 0 20px; max-height:min(76vh,620px); }
+  html body[data-fynx-terminal] .terminal-topic-markets .terminal-topic-menu { left:-70px; right:auto; width:min(720px,80vw); grid-template-columns:1fr 1fr 1.35fr; gap:0; padding:18px 0 20px; max-height:min(76vh,620px); }
+  html body[data-fynx-terminal] .terminal-topic-menu .terminal-topic-group { padding:0 8px; border-left:1px solid var(--dk-414a42,#414a42); }
+  html body[data-fynx-terminal] .terminal-topic-menu .terminal-topic-group:first-child { border-left:0; }
+  html body[data-fynx-terminal] .terminal-topic-menu .terminal-topic-group a { font-size:13px; padding:8px 10px; }
+}
+html body[data-fynx-terminal] .terminal-topic-prices a { display:grid !important; grid-template-columns:minmax(0,1fr) auto 66px; gap:8px; align-items:baseline; }
+html body[data-fynx-terminal] .terminal-topic-prices b { font-weight:700; font-variant-numeric:tabular-nums; }
+html body[data-fynx-terminal] .terminal-topic-prices i { font-style:normal; text-align:right; font-variant-numeric:tabular-nums; color:#c9cec9; }
+html body[data-fynx-terminal] .terminal-topic-prices i.is-up { color:#6fdca6; }
+html body[data-fynx-terminal] .terminal-topic-prices i.is-down { color:#ff8f8f; }
+html body[data-fynx-terminal] .terminal-topic-prices small { display:block; padding:8px 10px 0; font:400 11px/1.4 Arial,Helvetica,sans-serif; color:#b5bdb6; }
+@media (max-width:850px) { html body[data-fynx-terminal] .terminal-topic-inner > .terminal-topic-markets { display:none; } }
+@media (max-width:600px) { html body[data-fynx-terminal] .terminal-topic-menu .terminal-topic-group:last-child { grid-column:auto; display:block; } }
+@media (min-width:851px) and (max-width:1100px) { html body[data-fynx-terminal] .terminal-topic-inner { gap:4px 11px; } html body[data-fynx-terminal] .terminal-topic-inner > .terminal-topic-markets { margin-left:-11px; } html body[data-fynx-terminal] .terminal-topic-inner > a, html body[data-fynx-terminal] .terminal-topic-more > summary { font-size:11px !important; } }

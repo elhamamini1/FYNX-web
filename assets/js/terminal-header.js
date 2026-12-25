@@ -18,7 +18,7 @@
       css.onerror = reject;
     });
     document.head.append(css);
-    return Promise.all([import('/assets/js/iphone-navigation.js?v=20261225-names-1'), styled])
+    return Promise.all([import('/assets/js/iphone-navigation.js?v=20261225-menus-1'), styled])
       .then(([navigation]) => navigation).catch(() => null);
   }
   const phone = phoneNavigation();
@@ -30,7 +30,7 @@
   if (publicSite) {
     const style = document.createElement('link');
     style.rel = 'stylesheet';
-    style.href = '/assets/css/public-menu.css?v=20261225-names-1';
+    style.href = '/assets/css/public-menu.css?v=20261225-menus-1';
     style.onload = style.onerror = () => { publicCss = true; revealMasthead(); };
     document.head.append(style);
   } else document.documentElement?.classList?.remove('masthead-boot');
@@ -62,13 +62,17 @@
     const input = element('input');
     input.type = 'search';
     input.name = 'q';
-    input.placeholder = sports ? 'Search players and teams' : 'Search tools, lessons, market topics';
-    input.setAttribute('aria-label', sports ? input.placeholder : 'Search tools, lessons and market topics');
+    input.placeholder = sports ? 'Search players and teams' : 'Search news, topics and tools';
+    input.setAttribute('aria-label', sports ? input.placeholder : 'Search news, topics and tools');
     const submit = element('button');
     submit.type = 'submit';
     submit.setAttribute('aria-label', 'Search');
     submit.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path></svg>';
     form.append(submit, input);
+    // Topics and matches under the box (assets/js/header-search.js). The form keeps working by itself if that file cannot load.
+    if (!sports && publicSite) input.addEventListener('focus', function () {
+      import('/assets/js/header-search.js?v=20261225-menus-1').then(panel => panel.attach(form, input)).catch(function () {});
+    }, {once: true});
     return form;
   }
 
@@ -195,6 +199,35 @@
     return { bar, actions };
   }
 
+  /* One dropdown of the section row: a native disclosure, so it works by click, tap and keyboard. A mouse can also open it by hovering. */
+  function menuButton(label,className,groups,quietLabel){
+    const box=element('details',className), summary=element('summary',quietLabel?'is-quiet':'',quietLabel?'':label), menu=element('div','terminal-topic-menu');
+    if(quietLabel)summary.setAttribute('aria-label',label);
+    for(const [title,entries] of groups){
+      const group=element('div','terminal-topic-group');group.append(element('strong','',title));
+      for(const [text,href] of entries){const a=link(text,href);if(location.pathname.replace(/\.html$/,'')===href)a.setAttribute('aria-current','page');group.append(a);}
+      menu.append(group);
+    }
+    box.append(summary,menu);
+    const wide=()=>window.matchMedia('(hover:hover) and (min-width:851px)').matches;
+    let timer, hovered=0;
+    const later=(run,ms)=>{window.clearTimeout(timer);timer=window.setTimeout(run,ms);};
+    const enter=event=>{if(event.pointerType!=='mouse'||!wide())return;later(()=>{if(!box.open){hovered=Date.now();box.open=true;}},140);};
+    box.addEventListener('pointerenter',enter);
+    box.addEventListener('pointerleave',event=>{if(event.pointerType==='mouse'&&wide())later(()=>{if(!box.contains(document.activeElement)||document.activeElement===summary)box.open=false;},260);});
+    // A click just after the hover opened the menu means "open it", not "close it again".
+    summary.addEventListener('click',event=>{window.clearTimeout(timer);if(box.open&&Date.now()-hovered<600)event.preventDefault();});
+    box.addEventListener('toggle',()=>{if(box.open)box.parentElement?.querySelectorAll(':scope > details[open]').forEach(other=>{if(other!==box)other.open=false;});});
+    box.hoverFrom=node=>{node.addEventListener('pointerenter',enter);node.addEventListener('pointerleave',()=>{if(wide())later(()=>{if(!box.matches(':hover'))box.open=false;},260);});};
+    document.addEventListener('click',event=>{if(box.open&&!box.contains(event.target))box.open=false;});
+    // Escape closes the menu without leaving focus inside a hidden disclosure.
+    box.addEventListener('keydown',event=>{
+      if(event.defaultPrevented||event.key!=='Escape'||!box.open)return;
+      event.preventDefault();event.stopPropagation();box.open=false;summary.focus();
+    });
+    return box;
+  }
+
   function mountTopics(body) {
     if (!window.FynxEdition || body.querySelector('.terminal-topic-nav')) return;
     const original=body.querySelector('.dashboard-container .nav-menu, :scope > .terminal-navigation');
@@ -206,20 +239,43 @@
     window.FynxEdition.sections.slice(0,6).forEach(function(section){const a=link(section.label,section.href);if(location.pathname===section.href)a.setAttribute('aria-current','page');inner.append(a);});
     // Feature desks beside the news sections: Business Review (long reads), Opinion (analysis by topic) and Video (live TV and shows).
     [['Business Review','/business-review','terminal-topic-bw'],['Opinion','/opinion','terminal-topic-opinion'],['Video','/video','terminal-topic-video']].forEach(function(item){const a=link(item[0],item[1],item[2]);if(location.pathname.replace(/\.html$/,'')===item[1])a.setAttribute('aria-current','page');inner.append(a);});
-    const more=element('details','terminal-topic-more');more.append(element('summary','','More'));
-    const menu=element('div','terminal-topic-menu');
-    const groups = [
-      ['Coverage', [...window.FynxEdition.sections.slice(6).map(s => [s.label, s.href]), ['Opinion', '/opinion'], ['Business Review', '/business-review']]],
-      ['Watch & listen', [['Video', '/video'], ['Audio & podcasts', '/audio'], ['Watch & listen', '/news#watch-listen'], ['Official sources', '/news#official-sources']]],
-      ['Your workspace', [['Your News', '/news/your-news'], ['Market research', '/research'], ['Research desk', '/tools/research-desk'], ['Economic calendar', '/calendar'], ['Trading journal', '/journal']]]
-    ];
-    for (const [title, entries] of groups) {
-      const group = element('div', 'terminal-topic-group');
-      group.append(element('strong', '', title));
-      for (const [label, href] of entries) group.append(link(label, href));
-      menu.append(group);
+    const more=menuButton('More','terminal-topic-more',[
+      ['News', [...window.FynxEdition.sections.map(s => [s.label, s.href]), ['Artificial Intelligence', '/news/artificial-intelligence'], ['Crypto', '/news/crypto-news'], ['Climate & Green', '/news/climate'], ['Local News', '/news/local-news'], ['Country News', '/news/country-news']]],
+      ['Work & Life', [['Personal Finance', '/news/personal-finance'], ['Wealth', '/news/wealth-management'], ['Future of Work', '/news/future-of-work'], ['Business Review', '/business-review'], ['Weekend', '/news/weekend'], ['Lifestyle', '/news/lifestyle'], ['Sports', '/news/sports'], ['Cities', '/news/cities'], ['Equality', '/news/equality'], ['Law & Courts', '/news/law'], ['Leadership', '/news/leadership']]],
+      ['Watch & listen', [['FYNX TV', '/video#tv'], ['Live TV', '/video#live'], ['Video', '/video'], ['Audio & podcasts', '/audio'], ['Documentaries', '/video#documentaries'], ['Events and Q&A', '/events'], ['Watch & listen', '/news#watch-listen'], ['Official sources', '/news#official-sources']]],
+      ['Explore', [['FYNX Originals', '/originals'], ['Newsletters', '/news/newsletters'], ['Explainers', '/explainers'], ['Graphics', '/graphics'], ['Investigations', '/news/investigations'], ['Opinion', '/opinion'], ['Puzzles & Games', '/news/puzzles'], ['Weekly Edition', '/news/weekly-edition'], ['Finance Map', '/finance-map']]],
+      ['Your workspace', [['Your News', '/news/your-news'], ['My watchlist', '/markets/watchlist'], ['Market research', '/research'], ['Research desk', '/tools/research-desk'], ['Economic calendar', '/calendar'], ['Trading journal', '/journal'], ['Market data', '/markets/stocks']]],
+      ['Help & company', [['Help Center', '/help'], ['Submit a tip', '/submit-a-tip'], ['What’s new', '/updates'], ['About FYNX', '/about'], ['Press', '/press'], ['Careers', '/careers'], ['Advertise & partner', '/partnerships'], ['Contact', '/contact']]]
+    ]), menu=more.querySelector('.terminal-topic-menu');
+    // Markets has its own menu: news on one side, prices on the other. The link itself still opens the section.
+    const marketsLink=inner.querySelector('a[href="/news/markets"]');
+    if(marketsLink){
+      const markets=menuButton('Markets menu','terminal-topic-markets',[
+        ['News', [['Markets', '/news/markets'], ['Deals', '/news/deals'], ['Fixed Income', '/news/fixed-income'], ['ETFs', '/news/etfs'], ['FX', '/news/forex'], ['Crypto', '/news/crypto-news'], ['Private Markets', '/news/private-equity'], ['Economic Calendar', '/calendar'], ['Earnings Calendar', '/earnings']]],
+        ['Data', [['Stocks', '/markets/stocks'], ['World indexes', '/markets/indexes'], ['Futures', '/markets/futures'], ['Rates & Bonds', '/markets/rates-bonds'], ['Currencies', '/markets/exchange-rates'], ['Commodities', '/markets/commodities'], ['Sectors', '/markets/sectors'], ['Energy', '/markets/energy'], ['ETFs', '/markets/etfs']]]
+      ],true);
+      marketsLink.after(markets);markets.hoverFrom(marketsLink);
+      const prices=element('div','terminal-topic-group terminal-topic-prices');prices.append(element('strong','','Top markets'));markets.querySelector('.terminal-topic-menu').append(prices);
+      let asked=false;
+      // The few prices are fetched the first time the menu opens, never with the page.
+      markets.addEventListener('toggle',function(){
+        if(!markets.open||asked)return;asked=true;
+        fetch('https://raw.githubusercontent.com/elhamamini1/FYNX-web/terminal-data/pulse.json',{credentials:'omit'}).then(r=>r.ok?r.json():Promise.reject()).then(function(d){
+          const wanted=[['^GSPC','/markets/indexes'],['^IXIC','/markets/indexes'],['^TNX','/markets/rates-bonds'],['CL=F','/markets/energy'],['GC=F','/markets/commodities'],['EURUSD=X','/markets/exchange-rates'],['BTC-USD','/markets/crypto']];
+          for(const [symbol,href] of wanted){
+            const q=(d.items||[]).find(x=>x.symbol===symbol);if(!q||typeof q.price!=='number')continue;
+            // A yield moves in basis points; a percent change of a percentage would mislead.
+            const yields=symbol==='^TNX', closes=Array.isArray(q.spark)?q.spark:[], move=yields?(closes.length>1?(closes.at(-1)-closes.at(-2))*100:null):q.changePercent;
+            const row=link('',href), up=move>0, down=move<0, digits=/=X$/.test(symbol)?4:2;
+            const change=typeof move==='number'?(up?'▲ ':down?'▼ ':'')+Math.abs(move).toFixed(yields?1:2)+(yields?' bp':'%'):'';
+            row.append(element('span','',q.label),element('b','',q.price.toLocaleString('en-US',{minimumFractionDigits:digits,maximumFractionDigits:digits})+(yields?'%':'')),element('i',up?'is-up':down?'is-down':'',change));
+            prices.append(row);
+          }
+          prices.append(element('small','','Delayed. '+new Date(d.generatedAt).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})));
+        }).catch(function(){asked=false;if(prices.children.length<2)prices.remove();});
+      });
     }
-    more.append(menu);inner.append(more);nav.append(inner);original.before(nav);
+    inner.append(more);nav.append(inner);original.before(nav);
     function positionMenu() {
       if (!more.open || !window.matchMedia('(max-width:600px)').matches) { menu.style.top=''; return; }
       const bottom = more.querySelector('summary').getBoundingClientRect().bottom;
@@ -229,16 +285,6 @@
     more.addEventListener('toggle', positionMenu);
     window.addEventListener('resize', positionMenu, {passive:true});
     window.addEventListener('scroll',function(){if(more.open&&window.matchMedia('(max-width:600px)').matches)more.open=false;},{passive:true});
-    document.addEventListener('click',function(e){if(more.open&&!more.contains(e.target))more.open=false;});
-    // Escape dismisses the expanded news sections without leaving focus inside
-    // a hidden disclosure. Keep the handler scoped to this menu.
-    more.addEventListener('keydown', function (event) {
-      if (event.defaultPrevented || event.key !== 'Escape' || !more.open) return;
-      event.preventDefault();
-      event.stopPropagation();
-      more.open = false;
-      more.querySelector('summary').focus();
-    });
   }
 
   // Only warm public navigation documents after intent. Browsers keep normal link
@@ -517,7 +563,7 @@
     }
 
     document.dispatchEvent(new CustomEvent('fynx:terminal-header', { bubbles: true }));
-    if (publicSite) import('/assets/js/public-menu.js?v=20261225-names-1').then(menu => menu.mount()).catch(() => {})
+    if (publicSite) import('/assets/js/public-menu.js?v=20261225-menus-1').then(menu => menu.mount()).catch(() => {})
       .finally(() => { publicMounted = true; revealMasthead(); });
     phone?.then(navigation => navigation?.mount({ element, link, brandMark, workspaceNav }))
       .finally(()=>document.documentElement.classList.remove('phone-boot'));

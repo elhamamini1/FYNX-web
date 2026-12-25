@@ -49,7 +49,7 @@
 
   const EN = {
     title: 'Your privacy choices', text: 'Essential cookies keep FYNX working. With your permission, we also count visits and remember what you viewed.', policy: 'Cookie Policy',
-    accept: 'Accept all cookies', reject: 'Reject optional cookies', settings: 'Cookie settings', close: 'Close and keep optional cookies off',
+    accept: 'Accept all cookies', reject: 'Reject optional cookies', settings: 'Cookie settings', manage: 'Manage preferences', close: 'Close and keep optional cookies off',
     intro: 'Choose what FYNX may use in this browser. You can change it any time from the bottom of the page.', always: 'Always on', shut: 'Close',
     essential: 'Essential', essentialText: 'Sign-in, security, checkout, and the settings and work you save. FYNX needs these to run.',
     personalization: 'Personalization', personalizationText: 'Remembers pages, videos, stories and searches you open, to show recent items and suggest a FYNX tool that fits.',
@@ -60,7 +60,7 @@
   const language = () => { const tag = (doc.documentElement.lang || 'en').toLowerCase(); return /^zh-(?:hant|tw|hk|mo)/.test(tag) ? 'zh-tw' : tag.split('-')[0]; };
   async function translate() {
     const lang = language(); if (lang === 'en') { text = EN; return; }
-    words ||= root.fetch('/assets/consent-text.json?v=20261225-1').then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    words ||= root.fetch('/assets/consent-text.json?v=20261225-2').then(r => r.ok ? r.json() : {}).catch(() => ({}));
     const found = (await words)[lang]; text = found ? {...EN, ...found} : EN;
   }
 
@@ -117,6 +117,15 @@ input:disabled,.switch:has(input:disabled){cursor:not-allowed}input:disabled+.tr
  dialog{inset:auto 0 0;margin:0;width:100%;max-width:none;max-height:88dvh;border-width:1px 0 0;border-radius:16px 16px 0 0}
  .head{padding-inline-start:20px}.scroll{padding-inline:20px}.foot{padding-inline:20px}
 }
+/* On a computer the notice is one bar across the bottom: the words on one side, the choices on the other. */
+@media (min-width:900px) and (min-height:481px){
+ .bar,.bar[dir=rtl]{left:0;right:0;bottom:var(--floor,0px);width:auto;max-width:none;border-width:1px 0 0;border-radius:0;box-shadow:0 -10px 30px rgba(0,0,0,.18);display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:2px 14px;padding:20px 76px 20px max(28px,calc((100vw - 1290px)/2))}
+ .bar[dir=rtl]{padding:20px max(28px,calc((100vw - 1290px)/2)) 20px 76px}
+ .bar h2{grid-column:1;padding:0}.bar p{grid-column:1;max-width:74ch;font-size:14px}
+ .main{grid-column:3;grid-row:1/3;margin:0;grid-template-columns:auto auto}.main button{padding:6px 20px;white-space:nowrap}
+ .quiet{grid-column:2;grid-row:1/3;width:auto;margin:0 0 0 24px;padding:6px 18px;border:1px solid #6b6b6b;border-radius:7px;text-decoration:none;white-space:nowrap}.quiet:hover{border-color:#fff}
+ .bar .x{top:50%;inset-inline-end:18px;transform:translateY(-50%)}
+}
 @media (max-height:480px) and (min-width:561px){.bar{width:min(660px,calc(100vw - 190px));max-width:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 20px;padding:12px 52px 12px 18px}.bar[dir=rtl]{padding:12px 18px 12px 52px}.main{grid-column:2;grid-row:1/3;margin:0;align-self:center;grid-template-columns:1fr}.quiet{grid-column:1;text-align:start;min-height:36px}.bar h2{display:none}.bar p{margin:0}}
 @media (prefers-reduced-motion:reduce){.bar,dialog[open]{animation:none}.track,.track::after{transition:none}}
 @media (forced-colors:active){.track::after{background:ButtonText}input:checked+.track::after{background:Highlight}}
@@ -171,7 +180,7 @@ input:disabled,.switch:has(input:disabled){cursor:not-allowed}input:disabled+.tr
     bar = el('section', 'bar'); bar.setAttribute('role', 'region'); bar.setAttribute('aria-labelledby', 'fxc-title'); direction(bar);
     const h = el('h2', '', text.title); h.id = 'fxc-title'; const p = el('p', '', text.text + ' '); p.append(policy());
     const main = el('div', 'main'); main.append(button('solid', text.reject, () => choose({}, 'reject')), button('solid', text.accept, () => choose({personalization: true, analytics: true}, 'accept')));
-    bar.append(h, p, main, button('quiet', text.settings, () => open()), cross('x', text.close, () => choose({}, 'closed'))); shell.append(bar);
+    bar.append(h, p, main, button('quiet', text.manage, () => open()), cross('x', text.close, () => choose({}, 'closed'))); shell.append(bar);
     spacer = el('div'); spacer.id = 'fynx-consent-room'; spacer.setAttribute('aria-hidden', 'true'); spacer.style.cssText = 'order:1000;flex:none;height:0'; doc.body.append(spacer);
     place(); root.addEventListener('resize', place, {passive: true}); setTimeout(place, 1500);
     // Some pages, like the Terminal while it checks a session, keep everything hidden at first.
