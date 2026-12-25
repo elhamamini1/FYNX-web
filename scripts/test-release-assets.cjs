@@ -183,7 +183,7 @@ test('Terminal backlog refresh pins only selected build-managed assets and rewri
 test('clean URL cache migration refreshes dependency importers while keeping scoped Terminal overrides',()=>{
  const root=path.join(__dirname,'..');
  const routingAssets=new Set(require('./routing-assets.json'));
- const discoveryPin='20261225-boards-2';
+ const discoveryPin='20261225-fit-1';
  assert.equal(ASSET_VERSIONS['assets/js/discovery.js'],discoveryPin);
  const productOverrides=new Set(['assets/js/company-products-data.js','assets/js/research/navigation.js','assets/js/research/routes.js']);
  for(const asset of routingAssets)assert.equal(ASSET_VERSIONS[asset],SCOPED_ASSET_VERSIONS[asset] || (productOverrides.has(asset)?'20261210-product-seo-1':asset==='assets/js/discovery.js'?discoveryPin:TERMINAL_MANIFEST_OVERRIDES.has(asset)?TERMINAL_QUEUE_PIN:VERSION),asset);

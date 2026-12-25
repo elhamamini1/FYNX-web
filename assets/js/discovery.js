@@ -143,10 +143,11 @@
     // Dated stories still participate in normal matching.
     const coreRows=info.filter((row,i)=>!/^\/intelligence\//.test(cards[i].dataset.resourceUrl||''));
     const topics=new Set();coreRows.forEach(row=>{const w=wordsOf(row.title);w.forEach((x,k)=>{topics.add(x);if(w[k+1])topics.add(x+w[k+1]);});});
-    // Judge generic terms against that same core library.
+    // Judge generic terms against that same core library. The fixed ceiling keeps everyday words such as "trading"
+    // generic however many pages the library gains.
     const coreCount=new Map();
     coreRows.forEach(row=>new Set(row.words).forEach(w=>coreCount.set(w,(coreCount.get(w)||0)+1)));
-    const generic=coreRows.length*0.18,isGeneric=w=>(coreCount.get(w)||0)>generic;
+    const generic=Math.min(coreRows.length*0.2,60),isGeneric=w=>(coreCount.get(w)||0)>generic;
     // Optimal string alignment distance: one typo, missing letter or swapped pair counts as 1.
     function distance(a,b,max){
       if(Math.abs(a.length-b.length)>max)return max+1;

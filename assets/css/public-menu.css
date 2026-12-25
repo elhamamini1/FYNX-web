@@ -150,3 +150,7 @@ html body.fw-public #fw-dialog:not(#x) form input::placeholder{color:#b0b0b0;opa
 /* Some tool pages style every button. Keep the menu button level with the name. */
 html body.fw-public:not(#x):not(#y) .fw-compact .fw-menu{margin:0!important;width:44px!important}
 .fw-public .fw-compact + header:has(> .nav > div:only-child){display:none!important}
+/* On phones the page name leaves room for the menu and search buttons; page-name.js shrinks or wraps it to fit. */
+@media(max-width:760px){html body:not(#x):not(#y):not(#z):not(#w) .fw-header:has(.fw-find) > .fx-named{max-width:calc(100vw - 176px)!important}
+ html body.fw-public:not(#x):not(#y):not(#z) .fw-header .fw-start{gap:12px}}
+@media(max-width:400px){html body.fw-public:not(#x):not(#y):not(#z) .fw-start button.fw-find{width:36px;min-width:36px;margin-inline-start:-14px}}
