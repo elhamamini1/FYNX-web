@@ -7,7 +7,7 @@ const {createHash}=require('node:crypto');
 const {groups,desks}=require('../assets/js/public-sections.js');
 const snapshot=require('./news-seed.json');
 const {newsDesks}=require('./news-desks.cjs');
-const {CITIES,accepts}=require('../assets/js/local-news.js');
+const {CITIES,PLACES,HUBS,accepts,placeOf}=require('../assets/js/local-news.js');
 const packagedDesks=newsDesks(snapshot);
 const {matchReports}=require('../fn/search.js');
 const handler=require('../fn/world.js');
@@ -97,10 +97,10 @@ test('every newsroom destination has dated, credited, unique source records',()=
       assert.ok(!seen.has(url));
       seen.add(url);
     }
-    const city=CITIES.find(c=>'local-'+c.id===slug);
-    if(city && !seen.size){
-      // Never fill an empty city with unrelated stories just to meet a quota.
-      assert.ok(!snapshot.reports.some(([,title,url,lang])=>lang==='en' && accepts({title,url},city.id)),
+    const place=placeOf(slug);
+    if(place && !seen.size){
+      // Never fill an empty place with unrelated stories just to meet a quota.
+      assert.ok(!snapshot.reports.some(([,title,url,lang])=>lang==='en' && accepts({title,url},place.key||place.id)),
         'Missing matching reports for '+slug);
     }else assert.ok(seen.size,slug);
   }
@@ -114,12 +114,14 @@ test('packaged city feeds match by location and the hub combines collected and d
     const expected=['chicago','boise'].includes(id)?[i,shared]:[i];
     assert.deepEqual(derived['local-'+id],expected,id);
   });
-  const collected={'local-chicago':[2],'local-boise':[]};
+  // The hub also reads the state desks, so both states are marked as collected here too.
+  const collected={'local-chicago':[2],'local-boise':[],'state-illinois':[2],'state-idaho':[]};
   const mixed=newsDesks({desks:collected,reports});
   assert.deepEqual(mixed['local-chicago'],[2]);
   assert.deepEqual(mixed['local-boise'],[]);
   assert.ok(mixed['local-news'].includes(2));
   assert.ok(!mixed['local-news'].includes(shared));
+  assert.equal(PLACES.length,HUBS['local-news'].length-CITIES.length+HUBS['country-news'].length);
   assert.deepEqual(derived['local-news'].slice().sort((a,b)=>a-b),reports.map((_,i)=>i));
   assert.deepEqual(newsDesks({desks:{'local-news':[shared]},reports})['local-news'],[shared]);
 });

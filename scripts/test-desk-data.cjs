@@ -218,7 +218,7 @@ test('Each desk shows its panels with sources and retrieval times, and says when
 test('The build places panels under the stories on the mapped desks only', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'fynx-dm-'));
   for (const d of ['assets/js', 'news', 'content/sections']) fs.mkdirSync(path.join(tmp, d), {recursive: true});
-  for (const f of ['assets/js/public-sections.js', 'assets/js/local-news.js']) fs.copyFileSync(path.join(root, f), path.join(tmp, f));
+  for (const f of ['assets/js/public-sections.js', 'assets/js/local-news.js', 'assets/js/places.js']) fs.copyFileSync(path.join(root, f), path.join(tmp, f));
   for (const f of fs.readdirSync(path.join(root, 'content/sections'))) fs.copyFileSync(path.join(root, 'content/sections', f), path.join(tmp, 'content/sections', f));
   fs.copyFileSync(path.join(root, 'news/economics.html'), path.join(tmp, 'news/economics.html'));
   require('./build-sections.cjs').build(tmp);

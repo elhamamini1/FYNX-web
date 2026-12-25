@@ -194,7 +194,12 @@ def _local_rx(source, case_sensitive=False):
     return re.compile(r'(?:^|(?<=[^\w]))(?:' + source + r')(?=$|[^\w])', 0 if case_sensitive else re.I) if source else None
 
 
-for _c in CITY_DESKS:
+# US states, countries and regions (assets/js/places.js) follow the same rules. A region holds its countries' stories.
+PLACE_DESKS = _LOCAL_RULES.get('places', [])
+STATE_DESKS = [p for p in PLACE_DESKS if p['kind'] == 'state']
+PLACE_KEYS = [p['key'] for p in PLACE_DESKS]
+PLACE_LIMIT = 200  # Stories kept per place and language; topic and city desks keep args.limit.
+for _c in CITY_DESKS + PLACE_DESKS:
     _terms = _top_level(_c['strong'])
     _upper = [t for t in _terms if re.match(r"^[A-Z][A-Z.\-' ]+(?:\s\(|$)", t) or re.match(r'^[A-Z]{2,}', t)]
     _c['_lower'] = _local_rx('|'.join(t for t in _terms if t not in _upper))
@@ -237,6 +242,46 @@ def local_cities(title, url):
         if local and ((c['_regional'] and c['_regional'].search(title)) or (_LOCAL_TOPICS and _LOCAL_TOPICS.search(title))):
             found.append(c['id'])
     return found
+
+
+def _names(title, place):
+    return bool((place['_lower'] and place['_lower'].search(title)) or (place['_upper'] and place['_upper'].search(title)))
+
+
+def local_places(title, url):
+    """Python twin of FynxLocal.evaluate(...).accepted for states, countries and regions; returns their desk keys."""
+    title = local_headline(title)
+    host = re.sub(r'^www\.', '', urllib.parse.urlsplit(url).hostname or '') if url else ''
+    named = {p['key'] for p in PLACE_DESKS if _names(title, p)}
+    found = set()
+    for p in PLACE_DESKS:
+        key = p['key']
+        if p['_veto'] and p['_veto'].search(title):
+            continue
+        if key in named or any(m in found for m in p.get('members', ())):
+            found.add(key)
+            continue
+        if not any(host == x or host.endswith('.' + x) for x in p['publishers']):
+            continue
+        if any(s['key'] != key and s['key'] in named for s in STATE_DESKS):
+            continue
+        if (p['_regional'] and p['_regional'].search(title)) or (_LOCAL_TOPICS and _LOCAL_TOPICS.search(title)):
+            found.add(key)
+    return [k for k in PLACE_KEYS if k in found]
+
+
+def place_pools(row, pools):
+    """File one English story on every city, state, country and region desk it belongs to."""
+    for city in local_cities(row[1], row[2]):
+        pools['local-'+city].append(row)
+        pools['local-news'].append(row)
+    keys = local_places(row[1], row[2])
+    for key in keys:
+        pools[key].append(row)
+    if any(k.startswith('state-') for k in keys):
+        pools['local-news'].append(row)
+    if any(not k.startswith('state-') for k in keys):
+        pools['country-news'].append(row)
 
 
 def articles(blob):
@@ -302,7 +347,7 @@ def select(records, limit):
 
 
 def build(args):
-    pools={k:[] for k in [*RULES,*ALIASES,*('local-'+c['id'] for c in CITY_DESKS),*(['local-news'] if CITY_DESKS else [])]}
+    pools={k:[] for k in [*RULES,*ALIASES,*('local-'+c['id'] for c in CITY_DESKS),*(['local-news'] if CITY_DESKS else []),*PLACE_KEYS,*(['country-news'] if PLACE_KEYS else [])]}
     if args.source:
         files=sorted(args.source.glob('*.gkg.csv.zip'))
     else:
@@ -331,9 +376,7 @@ def build(args):
                 for topic in classify(row[1],row[3]):
                     pools[topic].append(row)
                 if row[3] == 'en':
-                    for city in local_cities(row[1], row[2]):
-                        pools['local-'+city].append(row)
-                        pools['local-news'].append(row)
+                    place_pools(row, pools)
                 n+=1
         except (OSError,ValueError,zipfile.BadZipFile,subprocess.SubprocessError) as e:
             print('Unavailable',str(file), e.stderr.decode('utf8','replace')[:120] if isinstance(e,subprocess.CalledProcessError) else str(e))
@@ -345,16 +388,27 @@ def build(args):
     search={}
     if not args.seed:
         base=json.loads((ROOT/'news-seed.json').read_text())
+        if PLACE_KEYS and not (args.previous and (args.previous/'news-country-news.json').is_file()):
+            # First run with place desks: file the stories already published on the other desks, once.
+            known={tuple(r[:4]) for r in base['reports']}
+            for file in (args.previous.glob('news-*.json') if args.previous else []):
+                if file.name!='news-search-index.json':
+                    known.update(tuple(r[:4]) for r in json.loads(file.read_text())['reports'])
+            for row in known:
+                if row[3]=='en':
+                    place_pools(list(row), pools)
     for desk,rows in pools.items():
         name='news-'+desk+'.json'
         if args.previous and (args.previous/name).is_file():
             rows.extend(r[:4] for r in json.loads((args.previous/name).read_text())['reports'])
         if not args.seed:
             rows.extend(base["reports"][idx] for idx in base["desks"].get(desk,[]))
-        records=select(rows,args.limit)
+        place=desk in PLACE_KEYS or desk=='country-news'
+        records=select(rows,min(args.limit,PLACE_LIMIT) if place else args.limit)
         data={'source':CREDIT,'fetchedAt':stamp,'reports':records}
         for date,title,url,lang,digest in records:
-            if date>=(NOW-dt.timedelta(days=7)).isoformat():
+            # Place desks repeat stories from every subject; the site search index keeps its topic and city coverage.
+            if not place and date>=(NOW-dt.timedelta(days=7)).isoformat():
                 search.setdefault(url,[date,title,url,lang,desk])
         if args.seed:
             seed[desk]=[x[:4] for x in records]

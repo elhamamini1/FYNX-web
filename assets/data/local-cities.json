@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "localTopics": "weather|forecast|storm|snow(?:fall)?|rain(?:fall)?|heat wave|freeze warning|wildfire|smoke|air quality|traffic|road closures?|power outages?|school district|school board|city council|county board|mayor",
  "cities": [
   {
@@ -170,6 +170,1999 @@
     "boisestatepublicradio.org",
     "idahocapitalsun.com",
     "kboi.com"
+   ]
+  }
+ ],
+ "places": [
+  {
+   "key": "state-alabama",
+   "kind": "state",
+   "name": "Alabama",
+   "strong": "alabama(?! shakes)|birmingham,? ala(?:bama)?|huntsville(?!,? (?:texas|ont))|mobile,? ala|tuscaloosa|montgomery,? ala",
+   "regional": "ivey|crimson tide|auburn|birmingham|montgomery|dothan|decatur",
+   "veto": "",
+   "publishers": [
+    "al.com",
+    "montgomeryadvertiser.com",
+    "waff.com",
+    "wbrc.com",
+    "wsfa.com",
+    "alreporter.com",
+    "aldailynews.com"
+   ]
+  },
+  {
+   "key": "state-alaska",
+   "kind": "state",
+   "name": "Alaska",
+   "strong": "alaska(?! air(?:lines?)?)|alaskans?|anchorage|fairbanks|juneau|denali|iditarod|kodiak island",
+   "regional": "dunleavy|north slope|mat-su|wasilla|kenai|ketchikan|sitka|nome",
+   "veto": "",
+   "publishers": [
+    "adn.com",
+    "alaskapublic.org",
+    "newsminer.com",
+    "juneauempire.com",
+    "alaskasnewssource.com",
+    "alaskabeacon.com"
+   ]
+  },
+  {
+   "key": "state-arizona",
+   "kind": "state",
+   "name": "Arizona",
+   "strong": "arizona|phoenix(?! (?:rising|suns|labs))|tucson|scottsdale|tempe|maricopa county|flagstaff|chandler,? ariz|pima county",
+   "regional": "hobbs|diamondbacks|cardinals|suns|mesa|glendale|sedona|yuma|prescott",
+   "veto": "joaquin phoenix|river phoenix|arizona iced tea",
+   "publishers": [
+    "azcentral.com",
+    "tucson.com",
+    "azfamily.com",
+    "abc15.com",
+    "12news.com",
+    "kjzz.org",
+    "azmirror.com",
+    "ktar.com"
+   ]
+  },
+  {
+   "key": "state-arkansas",
+   "kind": "state",
+   "name": "Arkansas",
+   "strong": "arkansas|little rock|fayetteville,? ark|bentonville|razorbacks|fort smith,? ark",
+   "regional": "sanders|pulaski county|jonesboro|conway|rogers|springdale|fayetteville",
+   "veto": "",
+   "publishers": [
+    "arkansasonline.com",
+    "katv.com",
+    "kark.com",
+    "thv11.com",
+    "arktimes.com",
+    "arkansasadvocate.com",
+    "4029tv.com",
+    "nwaonline.com"
+   ]
+  },
+  {
+   "key": "state-california",
+   "kind": "state",
+   "name": "California",
+   "strong": "california(?! pizza)|calif\\.|los angeles|san francisco|san diego|sacramento|fresno|oakland,? calif|san jose(?!,? costa)|bay area|silicon valley|LAPD|newsom|central valley|orange county,? calif|riverside county|san bernardino|santa barbara|bakersfield|lake tahoe",
+   "regional": "dodgers|lakers|49ers|warriors|padres|chargers|rams|kings|long beach|anaheim|oakland|berkeley|stockton|modesto|santa cruz|monterey",
+   "veto": "hotel california",
+   "publishers": [
+    "latimes.com",
+    "sfchronicle.com",
+    "sfgate.com",
+    "sacbee.com",
+    "sandiegouniontribune.com",
+    "calmatters.org",
+    "kcra.com",
+    "10news.com",
+    "mercurynews.com",
+    "ocregister.com",
+    "ktla.com",
+    "fresnobee.com",
+    "kqed.org"
+   ]
+  },
+  {
+   "key": "state-colorado",
+   "kind": "state",
+   "name": "Colorado",
+   "strong": "colorado|denver|aurora,? colo|colorado springs|fort collins|aspen,? colo|vail,? colo|pueblo,? colo",
+   "regional": "polis|broncos|nuggets|rockies|avalanche|boulder|jefferson county|weld county|i-70|pueblo|aspen|vail",
+   "veto": "john denver|denver pyle",
+   "publishers": [
+    "denverpost.com",
+    "coloradosun.com",
+    "9news.com",
+    "gazette.com",
+    "kdvr.com",
+    "denver7.com",
+    "cpr.org",
+    "kktv.com"
+   ]
+  },
+  {
+   "key": "state-connecticut",
+   "kind": "state",
+   "name": "Connecticut",
+   "strong": "connecticut|hartford(?! (?:insurance|financial|city))|new haven|stamford,? conn|bridgeport,? conn|uconn|conn\\.",
+   "regional": "lamont|bridgeport|waterbury|stamford|norwalk|danbury|new london|greenwich|huskies",
+   "veto": "",
+   "publishers": [
+    "courant.com",
+    "ctpost.com",
+    "nhregister.com",
+    "ctmirror.org",
+    "wfsb.com",
+    "wtnh.com",
+    "ctinsider.com"
+   ]
+  },
+  {
+   "key": "state-delaware",
+   "kind": "state",
+   "name": "Delaware",
+   "strong": "delaware(?! (?:county|ohio|water gap))|wilmington,? del|dover,? del|rehoboth beach|dover air force base",
+   "regional": "wilmington|dover|newark|sussex county|kent county|new castle county|lewes|smyrna",
+   "veto": "",
+   "publishers": [
+    "delawareonline.com",
+    "baytobaynews.com",
+    "delawarepublic.org",
+    "spotlightdelaware.org",
+    "capegazette.com"
+   ]
+  },
+  {
+   "key": "state-florida",
+   "kind": "state",
+   "name": "Florida",
+   "strong": "florida(?! georgia line)|fla\\.|miami(?!,? ohio| (?:university|redhawks))|orlando(?! bloom)|tampa|jacksonville(?!,? n\\.?c)|fort lauderdale|tallahassee|palm beach|broward|st\\. petersburg,? fla|pensacola|fort myers|key west|everglades",
+   "regional": "desantis|dolphins|buccaneers|heat|lightning|gators|seminoles|sarasota|naples|gainesville|daytona|cape canaveral",
+   "veto": "miami vice",
+   "publishers": [
+    "miamiherald.com",
+    "tampabay.com",
+    "orlandosentinel.com",
+    "sun-sentinel.com",
+    "jacksonville.com",
+    "wfla.com",
+    "local10.com",
+    "clickorlando.com",
+    "palmbeachpost.com",
+    "floridaphoenix.com"
+   ]
+  },
+  {
+   "key": "state-georgia",
+   "kind": "state",
+   "name": "Georgia",
+   "strong": "georgia(?! (?:o.keeffe|meloni|southern))|atlanta|savannah,? ga|savannah (?:port|police|river|bananas)|augusta,? ga|fulton county|gwinnett|cobb county|dekalb county",
+   "regional": "kemp|falcons|braves|hawks|bulldogs|savannah|macon|augusta|athens|columbus|marta",
+   "veto": "visa-free|eu warns|geosteel|tbilisi|georgian dream|south ossetia|abkhazia|saakashvili|south georgia island|republic of georgia|jorja|caucasus",
+   "publishers": [
+    "ajc.com",
+    "savannahnow.com",
+    "11alive.com",
+    "fox5atlanta.com",
+    "wsbtv.com",
+    "gpb.org",
+    "georgiarecorder.com",
+    "wtoc.com"
+   ]
+  },
+  {
+   "key": "state-hawaii",
+   "kind": "state",
+   "name": "Hawaii",
+   "strong": "hawaii|hawai.i|honolulu|maui|oahu|kauai|waikiki|lahaina|kilauea|pearl harbor|hawaiian (?:islands?|volcano|electric|homes?)",
+   "regional": "hilo|kona|molokai|lanai|big island|rainbow warriors",
+   "veto": "hawaii five|hawaii bowl",
+   "publishers": [
+    "staradvertiser.com",
+    "civilbeat.org",
+    "hawaiinewsnow.com",
+    "khon2.com",
+    "kitv.com",
+    "mauinews.com"
+   ]
+  },
+  {
+   "key": "state-idaho",
+   "kind": "state",
+   "name": "Idaho",
+   "strong": "idaho|boise|treasure valley|nampa|pocatello|coeur d.alene|twin falls|ada county",
+   "regional": "gov\\.? (?:brad )?little|broncos|vandals|mountain home|kuna|meridian|caldwell|rexburg|sun valley|magic valley",
+   "veto": "",
+   "publishers": [
+    "idahostatesman.com",
+    "boisedev.com",
+    "ktvb.com",
+    "kivitv.com",
+    "idahopress.com",
+    "boisestatepublicradio.org",
+    "idahocapitalsun.com",
+    "eastidahonews.com",
+    "kmvt.com",
+    "cdapress.com",
+    "postregister.com"
+   ]
+  },
+  {
+   "key": "state-illinois",
+   "kind": "state",
+   "name": "Illinois",
+   "strong": "illinois|chicago|cook county|springfield,? ill|peoria(?!,? ariz)|rockford,? ill|naperville|champaign|pritzker",
+   "regional": "bears|bulls|cubs|white sox|blackhawks|illini|rockford|joliet|aurora|decatur|carbondale|quad cities",
+   "veto": "chicago (?:fire|med|p\\.?d\\.?) (?:season|episode|star|cast)",
+   "publishers": [
+    "chicagotribune.com",
+    "suntimes.com",
+    "wttw.com",
+    "abc7chicago.com",
+    "nbcchicago.com",
+    "blockclubchicago.org",
+    "wgntv.com",
+    "sj-r.com",
+    "capitolnewsillinois.com",
+    "pantagraph.com",
+    "pjstar.com"
+   ]
+  },
+  {
+   "key": "state-indiana",
+   "kind": "state",
+   "name": "Indiana",
+   "strong": "indiana(?! jones)|indianapolis|fort wayne|south bend|evansville(?!,? wis)|notre dame(?! (?:cathedral|de paris|academy|high))|hoosiers?|purdue|gary,? ind",
+   "regional": "braun|colts|pacers|fever|bloomington|lafayette|muncie|terre haute|marion county|lake county",
+   "veto": "",
+   "publishers": [
+    "indystar.com",
+    "wthr.com",
+    "wishtv.com",
+    "wrtv.com",
+    "journalgazette.net",
+    "southbendtribune.com",
+    "indianacapitalchronicle.com",
+    "courierpress.com"
+   ]
+  },
+  {
+   "key": "state-iowa",
+   "kind": "state",
+   "name": "Iowa",
+   "strong": "iowa|des moines|cedar rapids|sioux city|davenport,? iowa|hawkeyes|dubuque",
+   "regional": "polk county|linn county|cyclones|waterloo|ames|council bluffs|davenport",
+   "veto": "",
+   "publishers": [
+    "desmoinesregister.com",
+    "thegazette.com",
+    "kcci.com",
+    "iowacapitaldispatch.com",
+    "qctimes.com",
+    "who13.com",
+    "kcrg.com"
+   ]
+  },
+  {
+   "key": "state-kansas",
+   "kind": "state",
+   "name": "Kansas",
+   "strong": "kansas(?! city)|kansas city,? kan|wichita(?! falls)|topeka|overland park|jayhawks|johnson county,? kan",
+   "regional": "kelly|sedgwick county|lawrence|manhattan|salina|hutchinson|wildcats|shockers|olathe",
+   "veto": "",
+   "publishers": [
+    "cjonline.com",
+    "kansas.com",
+    "ksnt.com",
+    "kwch.com",
+    "kansasreflector.com",
+    "ljworld.com",
+    "kake.com"
+   ]
+  },
+  {
+   "key": "state-kentucky",
+   "kind": "state",
+   "name": "Kentucky",
+   "strong": "kentucky(?! fried)|louisville(?!,? (?:colo|miss|ohio))|lexington,? ky|frankfort,? ky|bowling green,? ky|beshear|churchill downs|bourbon trail",
+   "regional": "wildcats|cardinals|lexington|frankfort|bowling green|owensboro|paducah|covington|pikeville|fayette county",
+   "veto": "",
+   "publishers": [
+    "courier-journal.com",
+    "kentucky.com",
+    "wlky.com",
+    "wdrb.com",
+    "lex18.com",
+    "kentuckylantern.com",
+    "wkyt.com",
+    "lpm.org"
+   ]
+  },
+  {
+   "key": "state-louisiana",
+   "kind": "state",
+   "name": "Louisiana",
+   "strong": "louisiana|new orleans|baton rouge|shreveport|lafayette,? la|lake charles|LSU|jefferson parish|mardi gras",
+   "regional": "landry|saints|pelicans|tigers|orleans parish|parish|metairie|monroe|houma|bossier",
+   "veto": "",
+   "publishers": [
+    "nola.com",
+    "theadvocate.com",
+    "wwltv.com",
+    "wafb.com",
+    "lailluminator.com",
+    "shreveporttimes.com",
+    "ksla.com",
+    "fox8live.com"
+   ]
+  },
+  {
+   "key": "state-maine",
+   "kind": "state",
+   "name": "Maine",
+   "strong": "maine(?! coon)|portland,? (?:maine|me)|bangor(?!,? (?:wales|pa|northern))|lewiston,? maine|bar harbor|acadia national park",
+   "regional": "mills|portland|augusta|lewiston|aroostook|kennebec|brunswick|biddeford|mainers?",
+   "veto": "",
+   "publishers": [
+    "pressherald.com",
+    "bangordailynews.com",
+    "wgme.com",
+    "wmtw.com",
+    "mainepublic.org",
+    "sunjournal.com",
+    "newscentermaine.com",
+    "mainemorningstar.com"
+   ]
+  },
+  {
+   "key": "state-maryland",
+   "kind": "state",
+   "name": "Maryland",
+   "strong": "maryland|baltimore|annapolis|prince george.s county|montgomery county,? m(?:d|aryland)|ocean city,? md|chesapeake bay|terrapins",
+   "regional": "moore|ravens|orioles|howard county|anne arundel|frederick|hagerstown|bethesda|silver spring|rockville",
+   "veto": "",
+   "publishers": [
+    "baltimoresun.com",
+    "thebaltimorebanner.com",
+    "wbaltv.com",
+    "marylandmatters.org",
+    "capitalgazette.com",
+    "fredericknewspost.com",
+    "wmar2news.com"
+   ]
+  },
+  {
+   "key": "state-massachusetts",
+   "kind": "state",
+   "name": "Massachusetts",
+   "strong": "massachusetts|mass\\.|boston(?! (?:terrier|cream|dynamics|scientific|consulting|market|omaha))|worcester,? mass|springfield,? mass|cape cod|martha.s vineyard|nantucket|MBTA",
+   "regional": "healey|patriots|celtics|bruins|red sox|worcester|springfield|lowell|cambridge|quincy|brockton|new bedford",
+   "veto": "",
+   "publishers": [
+    "bostonglobe.com",
+    "bostonherald.com",
+    "masslive.com",
+    "wcvb.com",
+    "wbur.org",
+    "telegram.com",
+    "boston.com",
+    "universalhub.com"
+   ]
+  },
+  {
+   "key": "state-michigan",
+   "kind": "state",
+   "name": "Michigan",
+   "strong": "(?<!lake )michigan|detroit|grand rapids|ann arbor|lansing|flint,? mich|wayne county,? mich|mackinac|spartans|wolverines",
+   "regional": "whitmer|lions|tigers|pistons|red wings|kalamazoo|flint|saginaw|macomb county|oakland county|upper peninsula",
+   "veto": "",
+   "publishers": [
+    "freep.com",
+    "detroitnews.com",
+    "mlive.com",
+    "clickondetroit.com",
+    "wxyz.com",
+    "bridgemi.com",
+    "lansingstatejournal.com",
+    "woodtv.com"
+   ]
+  },
+  {
+   "key": "state-minnesota",
+   "kind": "state",
+   "name": "Minnesota",
+   "strong": "minnesota|minneapolis|st\\.? paul,? minn|twin cities|duluth(?!,? ga)|hennepin county|mayo clinic|rochester,? minn",
+   "regional": "walz|vikings|twins|timberwolves|wild|gophers|st\\. paul|rochester|bloomington|st\\. cloud|ramsey county|iron range",
+   "veto": "",
+   "publishers": [
+    "startribune.com",
+    "twincities.com",
+    "mprnews.org",
+    "kare11.com",
+    "kstp.com",
+    "minnpost.com",
+    "duluthnewstribune.com",
+    "fox9.com"
+   ]
+  },
+  {
+   "key": "state-mississippi",
+   "kind": "state",
+   "name": "Mississippi",
+   "strong": "mississippi(?! river)|jackson,? miss|biloxi|gulfport|hattiesburg|tupelo|ole miss",
+   "regional": "reeves|jackson|meridian|southaven|natchez|oxford|starkville|bulldogs|rebels|hinds county|delta",
+   "veto": "",
+   "publishers": [
+    "clarionledger.com",
+    "sunherald.com",
+    "wlbt.com",
+    "mississippitoday.org",
+    "wapt.com",
+    "djournal.com",
+    "wlox.com"
+   ]
+  },
+  {
+   "key": "state-missouri",
+   "kind": "state",
+   "name": "Missouri",
+   "strong": "missouri(?! river)|st\\.? louis|kansas city(?!,? kan)|springfield,? mo|branson,? mo|columbia,? mo|mizzou|ozarks?",
+   "regional": "kehoe|chiefs|royals|cardinals|blues|jackson county|joplin|springfield|branson|jefferson city|independence",
+   "veto": "st\\.? louis park",
+   "publishers": [
+    "stltoday.com",
+    "kansascity.com",
+    "ksdk.com",
+    "kctv5.com",
+    "news-leader.com",
+    "missouriindependent.com",
+    "kmbc.com",
+    "stlpr.org",
+    "fox4kc.com"
+   ]
+  },
+  {
+   "key": "state-montana",
+   "kind": "state",
+   "name": "Montana",
+   "strong": "montana|billings,? mont|missoula|bozeman|glacier national park|great falls,? mont|kalispell|helena,? mont",
+   "regional": "gianforte|grizzlies|bobcats|billings|helena|butte|great falls|flathead|yellowstone county|gallatin county",
+   "veto": "joe montana|hannah montana|tony montana|french montana|montana (?:black|brown|jones)",
+   "publishers": [
+    "billingsgazette.com",
+    "missoulian.com",
+    "kpax.com",
+    "ktvq.com",
+    "montanafreepress.org",
+    "greatfallstribune.com",
+    "helenair.com",
+    "bozemandailychronicle.com"
+   ]
+  },
+  {
+   "key": "state-nebraska",
+   "kind": "state",
+   "name": "Nebraska",
+   "strong": "nebraska|omaha(?! (?:beach|steaks|hi-lo))|lincoln,? neb|grand island,? neb|cornhuskers|huskers",
+   "regional": "pillen|douglas county|lancaster county|lincoln|kearney|bellevue|north platte|scottsbluff|creighton",
+   "veto": "",
+   "publishers": [
+    "omaha.com",
+    "journalstar.com",
+    "ketv.com",
+    "wowt.com",
+    "nebraskaexaminer.com",
+    "1011now.com",
+    "klkntv.com"
+   ]
+  },
+  {
+   "key": "state-nevada",
+   "kind": "state",
+   "name": "Nevada",
+   "strong": "nevada|las vegas(?!,? n\\.?m)|reno,? nev|clark county,? nev|henderson,? nev|carson city|UNLV|hoover dam|burning man",
+   "regional": "lombardo|raiders|golden knights|aces|the strip|reno|henderson|washoe county|clark county|sparks|elko",
+   "veto": "",
+   "publishers": [
+    "reviewjournal.com",
+    "lasvegassun.com",
+    "rgj.com",
+    "8newsnow.com",
+    "fox5vegas.com",
+    "thenevadaindependent.com",
+    "ktnv.com",
+    "kolotv.com"
+   ]
+  },
+  {
+   "key": "state-new-hampshire",
+   "kind": "state",
+   "name": "New Hampshire",
+   "strong": "new hampshire|n\\.h\\.|manchester,? n\\.?h|nashua|concord,? n\\.?h|portsmouth,? n\\.?h|white mountains|mount washington",
+   "regional": "ayotte|manchester|concord|keene|dover|laconia|hampton|portsmouth|rochester|executive council|dartmouth",
+   "veto": "",
+   "publishers": [
+    "unionleader.com",
+    "wmur.com",
+    "concordmonitor.com",
+    "nhpr.org",
+    "seacoastonline.com",
+    "newhampshirebulletin.com"
+   ]
+  },
+  {
+   "key": "state-new-jersey",
+   "kind": "state",
+   "name": "New Jersey",
+   "strong": "new jersey|N\\.J\\.|NJ|newark(?!,? (?:del|ohio|calif))|jersey city|atlantic city|trenton,? n\\.?j|jersey shore|hoboken|camden,? n\\.?j|rutgers",
+   "regional": "sherrill|devils|giants|jets|bergen county|essex county|hudson county|monmouth|ocean county|morristown|paterson|trenton|camden",
+   "veto": "",
+   "publishers": [
+    "nj.com",
+    "northjersey.com",
+    "app.com",
+    "newjerseymonitor.com",
+    "pressofatlanticcity.com",
+    "roi-nj.com",
+    "njspotlightnews.org"
+   ]
+  },
+  {
+   "key": "state-new-mexico",
+   "kind": "state",
+   "name": "New Mexico",
+   "strong": "new mexico|N\\.M\\.|albuquerque|santa fe,? n\\.?m|las cruces|los alamos|roswell,? n\\.?m|taos",
+   "regional": "lujan grisham|lobos|aggies|santa fe|rio rancho|roswell|gallup|farmington|bernalillo county",
+   "veto": "",
+   "publishers": [
+    "abqjournal.com",
+    "santafenewmexican.com",
+    "koat.com",
+    "krqe.com",
+    "kob.com",
+    "sourcenm.com",
+    "lcsun-news.com"
+   ]
+  },
+  {
+   "key": "state-new-york",
+   "kind": "state",
+   "name": "New York",
+   "strong": "new york(?! times| post| magazine| stock exchange| fed(?:eral reserve)?)|N\\.Y\\.|NYC|NYPD|MTA|manhattan(?! beach|,? kan)|brooklyn|the bronx|staten island|long island|buffalo,? n\\.?y|upstate|albany,? n\\.?y|syracuse|rochester,? n\\.?y|adirondacks?|niagara falls,? n\\.?y|hochul",
+   "regional": "buffalo|albany|rochester|bills|sabres|knicks|nets|yankees|mets|rangers|islanders|giants|jets|nassau|suffolk|westchester|queens|utica|erie county|mamdani",
+   "veto": "new york times|new york post|new york magazine",
+   "publishers": [
+    "nydailynews.com",
+    "ny1.com",
+    "gothamist.com",
+    "thecity.nyc",
+    "abc7ny.com",
+    "nbcnewyork.com",
+    "silive.com",
+    "amny.com",
+    "pix11.com",
+    "newsday.com",
+    "buffalonews.com",
+    "timesunion.com",
+    "syracuse.com",
+    "democratandchronicle.com",
+    "wgrz.com",
+    "wivb.com"
+   ]
+  },
+  {
+   "key": "state-north-carolina",
+   "kind": "state",
+   "name": "North Carolina",
+   "strong": "north carolina|n\\.c\\.|charlotte,? n\\.?c|charlotte (?:police|airport|city council|hornets|douglas)|charlotte-mecklenburg|raleigh|asheville|greensboro|winston-salem|chapel hill|outer banks|wake county|durham,? n\\.?c|wilmington,? n\\.?c",
+   "regional": "stein|panthers|hornets|hurricanes|tar heels|wolfpack|duke|charlotte|durham|fayetteville|wilmington|mecklenburg|buncombe",
+   "veto": "sir walter raleigh",
+   "publishers": [
+    "newsobserver.com",
+    "wral.com",
+    "abc11.com",
+    "wunc.org",
+    "cbs17.com",
+    "charlotteobserver.com",
+    "wsoctv.com",
+    "wcnc.com",
+    "greensboro.com",
+    "ncnewsline.com",
+    "citizen-times.com",
+    "starnewsonline.com"
+   ]
+  },
+  {
+   "key": "state-north-dakota",
+   "kind": "state",
+   "name": "North Dakota",
+   "strong": "north dakota|n\\.d\\.|(?<!wells )fargo(?!,? season)|bismarck,? n|grand forks|minot|bakken",
+   "regional": "armstrong|bison|fighting hawks|bismarck|mandan|williston|dickinson|cass county|burleigh county",
+   "veto": "",
+   "publishers": [
+    "inforum.com",
+    "bismarcktribune.com",
+    "kfyrtv.com",
+    "grandforksherald.com",
+    "northdakotamonitor.com",
+    "valleynewslive.com",
+    "kxnet.com"
+   ]
+  },
+  {
+   "key": "state-ohio",
+   "kind": "state",
+   "name": "Ohio",
+   "strong": "ohio(?! river)|cleveland(?!,? (?:tenn|miss|texas|ga))|cincinnati|columbus,? ohio|toledo(?!,? spain)|dayton(?!a)|akron|buckeyes|cuyahoga|youngstown",
+   "regional": "dewine|browns|bengals|cavaliers|cavs|guardians|reds|blue jackets|columbus|franklin county|hamilton county|canton|springfield|mansfield|hubbard",
+   "veto": "grover cleveland",
+   "publishers": [
+    "cleveland.com",
+    "dispatch.com",
+    "cincinnati.com",
+    "wcpo.com",
+    "news5cleveland.com",
+    "10tv.com",
+    "daytondailynews.com",
+    "toledoblade.com",
+    "ohiocapitaljournal.com",
+    "wfmj.com"
+   ]
+  },
+  {
+   "key": "state-oklahoma",
+   "kind": "state",
+   "name": "Oklahoma",
+   "strong": "oklahoma|tulsa|norman,? okla|sooners|okla\\.",
+   "regional": "stitt|thunder|cowboys|cherokee nation|norman|edmond|broken arrow|stillwater|lawton|moore|OKC|OSU",
+   "veto": "",
+   "publishers": [
+    "oklahoman.com",
+    "tulsaworld.com",
+    "kfor.com",
+    "news9.com",
+    "koco.com",
+    "newson6.com",
+    "oklahomavoice.com",
+    "kjrh.com"
+   ]
+  },
+  {
+   "key": "state-oregon",
+   "kind": "state",
+   "name": "Oregon",
+   "strong": "oregon(?! trail (?:game|generation))|portland(?!,? (?:maine|me|conn|tenn|texas)| press herald)|salem,? ore|eugene,? ore|bend,? ore|multnomah|crater lake|mount hood",
+   "regional": "kotek|trail blazers|blazers|timbers|ducks|beavers|eugene|salem|bend|medford|gresham|hillsboro|washington county",
+   "veto": "portland,? maine",
+   "publishers": [
+    "oregonlive.com",
+    "opb.org",
+    "kgw.com",
+    "katu.com",
+    "kptv.com",
+    "koin.com",
+    "statesmanjournal.com",
+    "registerguard.com",
+    "wweek.com"
+   ]
+  },
+  {
+   "key": "state-pennsylvania",
+   "kind": "state",
+   "name": "Pennsylvania",
+   "strong": "pennsylvania(?! avenue)|philadelphia|philly|pittsburgh|harrisburg|allentown|scranton|lancaster,? pa|erie,? pa|penn state|SEPTA|bucks county|lehigh valley|poconos?|shapiro",
+   "regional": "steelers|eagles|phillies|sixers|flyers|penguins|pirates|erie|reading|bethlehem|allegheny county|delaware county|chester county|york",
+   "veto": "philadelphia cream cheese|philadelphia experiment|ben shapiro",
+   "publishers": [
+    "inquirer.com",
+    "phillyvoice.com",
+    "6abc.com",
+    "nbcphiladelphia.com",
+    "whyy.org",
+    "billypenn.com",
+    "post-gazette.com",
+    "triblive.com",
+    "pennlive.com",
+    "wtae.com",
+    "lancasteronline.com",
+    "mcall.com",
+    "wgal.com"
+   ]
+  },
+  {
+   "key": "state-rhode-island",
+   "kind": "state",
+   "name": "Rhode Island",
+   "strong": "rhode island(?! red)|r\\.i\\.|providence,? r\\.?i|newport,? r\\.?i|pawtucket|narragansett|cranston,? r\\.?i",
+   "regional": "mckee|providence|cranston|warwick|newport|woonsocket|brown university|friars|bryant|washington bridge",
+   "veto": "",
+   "publishers": [
+    "providencejournal.com",
+    "wpri.com",
+    "turnto10.com",
+    "rhodeislandcurrent.com",
+    "golocalprov.com",
+    "valleybreeze.com"
+   ]
+  },
+  {
+   "key": "state-south-carolina",
+   "kind": "state",
+   "name": "South Carolina",
+   "strong": "south carolina|s\\.c\\.|charleston(?!,? (?:w|ill))|myrtle beach|greenville,? s\\.?c|columbia,? s\\.?c|hilton head|clemson|murdaugh",
+   "regional": "mcmaster|gamecocks|tigers|columbia|greenville|spartanburg|lexington county|horry county|rock hill|beaufort",
+   "veto": "",
+   "publishers": [
+    "postandcourier.com",
+    "thestate.com",
+    "greenvilleonline.com",
+    "wyff4.com",
+    "live5news.com",
+    "wistv.com",
+    "scdailygazette.com",
+    "counton2.com"
+   ]
+  },
+  {
+   "key": "state-south-dakota",
+   "kind": "state",
+   "name": "South Dakota",
+   "strong": "south dakota|s\\.d\\.|sioux falls|rapid city|mount rushmore|sturgis|black hills|pierre,? s\\.?d",
+   "regional": "rhoden|jackrabbits|coyotes|minnehaha|pennington county|aberdeen|brookings|deadwood|pine ridge",
+   "veto": "",
+   "publishers": [
+    "argusleader.com",
+    "rapidcityjournal.com",
+    "keloland.com",
+    "dakotanewsnow.com",
+    "southdakotasearchlight.com",
+    "sdpb.org",
+    "blackhillsfox.com"
+   ]
+  },
+  {
+   "key": "state-tennessee",
+   "kind": "state",
+   "name": "Tennessee",
+   "strong": "tennessee(?! williams)|nashville|memphis|knoxville|chattanooga|tenn\\.|great smoky mountains|gatlinburg|dollywood",
+   "regional": "lee|titans|grizzlies|predators|vols|volunteers|shelby county|davidson county|hamilton county|murfreesboro|clarksville|franklin|whitwell",
+   "veto": "memphis depay",
+   "publishers": [
+    "tennessean.com",
+    "commercialappeal.com",
+    "knoxnews.com",
+    "wkrn.com",
+    "wsmv.com",
+    "newschannel5.com",
+    "timesfreepress.com",
+    "tennesseelookout.com",
+    "local3news.com",
+    "wate.com"
+   ]
+  },
+  {
+   "key": "state-texas",
+   "kind": "state",
+   "name": "Texas",
+   "strong": "texas(?! hold)|texans|TX|houston|dallas(?! (?:goedert|clark|page|buyers|smith))|austin,? texas|austin (?:police|airport|city council|isd|energy)|san antonio|fort worth|el paso|corpus christi|lubbock|amarillo|uvalde|galveston|ERCOT|rio grande valley",
+   "regional": "abbott|paxton|cowboys|mavericks|spurs|rockets|astros|rangers|longhorns|aggies|austin|travis county|tarrant county|bexar county|plano|arlington|waco|midland|odessa",
+   "veto": "whitney houston|houston,? we have",
+   "publishers": [
+    "houstonchronicle.com",
+    "chron.com",
+    "abc13.com",
+    "click2houston.com",
+    "khou.com",
+    "dallasnews.com",
+    "statesman.com",
+    "expressnews.com",
+    "star-telegram.com",
+    "texastribune.org",
+    "kvue.com",
+    "wfaa.com",
+    "kxan.com",
+    "ksat.com",
+    "elpasotimes.com"
+   ]
+  },
+  {
+   "key": "state-utah",
+   "kind": "state",
+   "name": "Utah",
+   "strong": "utah|salt lake (?:city|county)|provo|ogden,? utah|park city,? utah|st\\. george,? utah|great salt lake|moab|zion national park",
+   "regional": "cox|jazz|mammoth|utes|cougars|BYU|ogden|orem|park city|davis county|weber county|latter-day saints",
+   "veto": "",
+   "publishers": [
+    "sltrib.com",
+    "deseret.com",
+    "ksl.com",
+    "kutv.com",
+    "fox13now.com",
+    "abc4.com",
+    "standard.net",
+    "utahnewsdispatch.com"
+   ]
+  },
+  {
+   "key": "state-vermont",
+   "kind": "state",
+   "name": "Vermont",
+   "strong": "vermont|burlington,? v(?:t|ermont)|montpelier,? v(?:t|ermont)|vt\\.|vermonters?",
+   "regional": "scott|burlington|montpelier|rutland|brattleboro|bennington|stowe|chittenden county|catamounts|barre",
+   "veto": "",
+   "publishers": [
+    "vtdigger.org",
+    "burlingtonfreepress.com",
+    "wcax.com",
+    "mynbc5.com",
+    "sevendaysvt.com",
+    "vermontpublic.org",
+    "rutlandherald.com",
+    "timesargus.com"
+   ]
+  },
+  {
+   "key": "state-virginia",
+   "kind": "state",
+   "name": "Virginia",
+   "strong": "(?<!west )virginia(?! (?:woolf|slims|giuffre|roberts|madsen|mcKenna|wade))|richmond,? va|norfolk,? va|fairfax county|loudoun county|arlington,? va|roanoke|charlottesville|hampton roads|newport news|shenandoah",
+   "regional": "spanberger|cavaliers|hokies|norfolk|richmond|alexandria|chesapeake|henrico|prince william county|lynchburg|commonwealth",
+   "veto": "yes,? virginia|k92",
+   "publishers": [
+    "richmond.com",
+    "pilotonline.com",
+    "wric.com",
+    "wtvr.com",
+    "wavy.com",
+    "roanoke.com",
+    "virginiamercury.com",
+    "wtkr.com",
+    "wsls.com",
+    "wdbj7.com",
+    "13newsnow.com"
+   ]
+  },
+  {
+   "key": "state-washington",
+   "kind": "state",
+   "name": "Washington",
+   "strong": "washington state(?!ment)|seattle|spokane|tacoma,? wash|tacoma (?:police|dome|narrows)|king county,? wash|bellevue,? wash|puget sound|olympia,? wash|mount rainier|wash\\.",
+   "regional": "ferguson|seahawks|mariners|kraken|sounders|huskies|cougars|tacoma|everett|olympia|yakima|vancouver|snohomish|pierce county|king county|bellevue",
+   "veto": "",
+   "publishers": [
+    "seattletimes.com",
+    "king5.com",
+    "komonews.com",
+    "kiro7.com",
+    "spokesman.com",
+    "thenewstribune.com",
+    "kuow.org",
+    "washingtonstatestandard.com",
+    "krem.com"
+   ]
+  },
+  {
+   "key": "state-west-virginia",
+   "kind": "state",
+   "name": "West Virginia",
+   "strong": "west virginia|w\\.\\s?va\\.?|WV|charleston,? w|morgantown|huntington,? w|new river gorge",
+   "regional": "morrisey|mountaineers|thundering herd|charleston|huntington|wheeling|parkersburg|beckley|kanawha county|cabell county",
+   "veto": "",
+   "publishers": [
+    "wvgazettemail.com",
+    "wvnews.com",
+    "wchstv.com",
+    "wsaz.com",
+    "wowktv.com",
+    "wvpublic.org",
+    "westvirginiawatch.com",
+    "wboy.com",
+    "wvmetronews.com"
+   ]
+  },
+  {
+   "key": "state-wisconsin",
+   "kind": "state",
+   "name": "Wisconsin",
+   "strong": "wisconsin|milwaukee|madison,? wis|green bay|kenosha|eau claire|wis\\.|dane county",
+   "regional": "packers|brewers|bucks|badgers|madison|racine|waukesha|appleton|oshkosh|la crosse|wausau|door county",
+   "veto": "",
+   "publishers": [
+    "jsonline.com",
+    "madison.com",
+    "wisn.com",
+    "tmj4.com",
+    "wpr.org",
+    "wbay.com",
+    "greenbaypressgazette.com",
+    "wisconsinexaminer.com",
+    "channel3000.com",
+    "wisconsinwatch.org"
+   ]
+  },
+  {
+   "key": "state-wyoming",
+   "kind": "state",
+   "name": "Wyoming",
+   "strong": "wyoming(?!,? (?:mich|ohio|minn|county))|cheyenne,? wyo|casper,? wyo|jackson hole|laramie|yellowstone(?! (?:season|star|episode|spinoff|cast))|grand teton|wyo\\.",
+   "regional": "gordon|cowboys|cheyenne|casper|gillette|sheridan|cody|rock springs|natrona county|teton county|campbell county",
+   "veto": "",
+   "publishers": [
+    "trib.com",
+    "wyomingnews.com",
+    "cowboystatedaily.com",
+    "wyofile.com",
+    "oilcitynews.com",
+    "wyomingpublicmedia.org",
+    "jhnewsandguide.com",
+    "county17.com"
+   ]
+  },
+  {
+   "key": "country-united-states",
+   "kind": "country",
+   "name": "United States",
+   "strong": "united states|U\\.S\\.|US(?!\\$)|(?<!south )(?<!latin )(?<!central )(?<!north )american(?! samoa| idol| airlines?| express| eagle| indian)s?|white house|capitol hill|washington,? d\\.?c|scotus|federal reserve|pentagon|(?<!world )(?<!national )(?<!party )(?<!youth )congress(?:ional)?|senate (?:democrats?|republicans?)|FEMA|FBI|medicare|medicaid",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-united-kingdom",
+   "kind": "country",
+   "name": "United Kingdom",
+   "strong": "united kingdom|U\\.K\\.|UK(?! (?:wildcats?|basketball|football|healthcare|health care|hospital|student|fans|coach|commit))|(?<!new )britain|british(?! columbia| virgin)|(?<!new )england(?! patriots)|london(?!,? (?:ont|ky|ohio|kentucky))|(?<!nova )scotland|scottish|(?<!new south )wales|welsh|northern ireland|belfast|edinburgh|glasgow|downing street|NHS|house of commons|brits|manchester (?:city|united|airport|arena)",
+   "regional": "",
+   "veto": "jack london|new london|london breed|brit(?:tany|ney)? spears|brit awards after",
+   "publishers": []
+  },
+  {
+   "key": "country-canada",
+   "kind": "country",
+   "name": "Canada",
+   "strong": "canada(?! goose| geese| dry)|canadians?|ottawa(?!,? (?:county|ill|kan|ohio))|toronto|montr[eé]al|vancouver(?!,? wash)|calgary|edmonton|winnipeg|qu[eé]bec|ontario(?!,? (?:calif|ore))|alberta|british columbia|saskatchewan|manitoba|nova scotia|new brunswick(?!,? n\\.?j)|newfoundland|RCMP|halifax",
+   "regional": "",
+   "veto": "canadian county",
+   "publishers": []
+  },
+  {
+   "key": "country-india",
+   "kind": "country",
+   "name": "India",
+   "strong": "india(?!na)|indian(?! (?:wells|river|ocean|hills|motorcycles?|trail|reservation|health service|affairs|casino|creek|gaming|child welfare|country))s?|new delhi|delhi|mumbai|bengaluru|bangalore|kolkata|chennai|hyderabad(?!,? pakistan)|gujarat|maharashtra|kerala|tamil nadu|uttar pradesh|karnataka|punjab(?!,? pakistan)|lok sabha|bjp|rajasthan|telangana|andhra pradesh|bihar",
+   "regional": "",
+   "veto": "american indian|west indian|indiana|cleveland indians|india(?: royale| arie|.arie)|indian(?:apolis)",
+   "publishers": []
+  },
+  {
+   "key": "country-japan",
+   "kind": "country",
+   "name": "Japan",
+   "strong": "japan(?!ese)|japanese(?! (?:restaurant|beetles?|maples?|knotweed|american))|tokyo|osaka|kyoto|hiroshima|nagasaki|okinawa|hokkaido|fukuoka|sapporo|fukushima|nikkei|bank of japan|BOJ",
+   "regional": "",
+   "veto": "naomi osaka|tokyo police club",
+   "publishers": []
+  },
+  {
+   "key": "country-australia",
+   "kind": "country",
+   "name": "Australia",
+   "strong": "australia|australians?|aussies?|sydney,? australia|sydney (?:airport|harbour|police|train|suburb|beach|man|woman)|bondi|melbourne(?!,? (?:fla|beach|international airport))|brisbane(?!,? calif)|canberra|queensland|tasmania|new south wales|NSW|northern territory|western australia|great barrier reef",
+   "regional": "",
+   "veto": "australian (?:shepherds?|cattle dog|labradoodle)",
+   "publishers": []
+  },
+  {
+   "key": "country-china",
+   "kind": "country",
+   "name": "China",
+   "strong": "china(?!town| cabinets?| shop| grove)|chinese(?! (?:restaurant|food|buffet|american|takeout|crested|checkers))|beijing|shanghai|shenzhen|guangzhou|wuhan|chengdu|tianjin|xinjiang|tibet(?:an)?(?! mastiff)|xi jinping|yuan|chongqing",
+   "regional": "",
+   "veto": "fine china|bone china|china,? (?:maine|texas)|china lake",
+   "publishers": []
+  },
+  {
+   "key": "country-hong-kong",
+   "kind": "country",
+   "name": "Hong Kong",
+   "strong": "hong ?kong(?:ers?)?|kowloon|hang seng|HKEX|cathay pacific",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-taiwan",
+   "kind": "country",
+   "name": "Taiwan",
+   "strong": "taiwan(?:ese)?|taipei|kaohsiung|TSMC|foxconn|taichung",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-south-korea",
+   "kind": "country",
+   "name": "South Korea",
+   "strong": "south korean?s?|s\\. korean?s?|seoul|busan|incheon|k-pop|k-drama|samsung electronics|kospi|jeju",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-north-korea",
+   "kind": "country",
+   "name": "North Korea",
+   "strong": "north korean?s?|n\\. korean?s?|pyongyang|kim jong[- ]un|DPRK",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-indonesia",
+   "kind": "country",
+   "name": "Indonesia",
+   "strong": "indonesian?s?|jakarta|bali|sumatra|surabaya|sulawesi|aceh",
+   "regional": "",
+   "veto": "vernon bali",
+   "publishers": []
+  },
+  {
+   "key": "country-malaysia",
+   "kind": "country",
+   "name": "Malaysia",
+   "strong": "malaysian?s?|kuala lumpur|penang|johor|sarawak|sabah|petronas",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-singapore",
+   "kind": "country",
+   "name": "Singapore",
+   "strong": "singapore(?:ans?)?|changi|temasek",
+   "regional": "",
+   "veto": "singapore sling",
+   "publishers": []
+  },
+  {
+   "key": "country-thailand",
+   "kind": "country",
+   "name": "Thailand",
+   "strong": "thailand|bangkok|phuket|chiang mai|pattaya|thai (?:government|police|prime minister|army|military|court|baht|king|cambodian|border|officials?)",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-vietnam",
+   "kind": "country",
+   "name": "Vietnam",
+   "strong": "vietnam(?! (?:war|vets?|veterans?|memorial|era))|vietnamese(?! restaurant| food)|hanoi|ho chi minh city|da nang",
+   "regional": "",
+   "veto": "vietnam war|vietnam veterans?",
+   "publishers": []
+  },
+  {
+   "key": "country-philippines",
+   "kind": "country",
+   "name": "Philippines",
+   "strong": "philippines?|filipin[oa]s?|manila(?! (?:envelope|folder))|cebu|mindanao|davao|duterte|marcos jr|luzon|quezon city",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-pakistan",
+   "kind": "country",
+   "name": "Pakistan",
+   "strong": "pakistan|pakistanis?|islamabad|karachi|lahore|peshawar|balochistan|khyber pakhtunkhwa|rawalpindi",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-bangladesh",
+   "kind": "country",
+   "name": "Bangladesh",
+   "strong": "bangladeshi?s?|dhaka|chittagong|chattogram|cox.s bazar",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-sri-lanka",
+   "kind": "country",
+   "name": "Sri Lanka",
+   "strong": "sri lankan?s?|colombo|jaffna",
+   "regional": "",
+   "veto": "bertoldi colombo",
+   "publishers": []
+  },
+  {
+   "key": "country-nepal",
+   "kind": "country",
+   "name": "Nepal",
+   "strong": "nepal(?:i|ese)?|kathmandu|mount everest|pokhara",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-afghanistan",
+   "kind": "country",
+   "name": "Afghanistan",
+   "strong": "afghanistan|afghans?|kabul|kandahar|taliban",
+   "regional": "",
+   "veto": "afghan hound",
+   "publishers": []
+  },
+  {
+   "key": "country-myanmar",
+   "kind": "country",
+   "name": "Myanmar",
+   "strong": "myanmar|burmese(?! python)|yangon|mandalay(?! bay)|naypyi ?taw|rohingya|aung san suu kyi",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-cambodia",
+   "kind": "country",
+   "name": "Cambodia",
+   "strong": "cambodian?s?|phnom penh|siem reap|angkor wat",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-kazakhstan",
+   "kind": "country",
+   "name": "Kazakhstan",
+   "strong": "kazakhstan|kazakhs?|kazakhstani|almaty|astana",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-new-zealand",
+   "kind": "country",
+   "name": "New Zealand",
+   "strong": "new zealand(?:ers?)?|auckland|christchurch|all blacks|m[aā]ori|NZ|jacinda ardern",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-germany",
+   "kind": "country",
+   "name": "Germany",
+   "strong": "germany|germans?(?! (?:shepherds?|chocolate|potato|shorthaired))|berlin(?!,? (?:conn|n\\.?h|vt|md|wis|ohio))|munich|frankfurt|hamburg(?!,? (?:n\\.?y|pa|mich|ark))|bundestag|cologne,? germany|volkswagen|bundesliga|bavarian?",
+   "regional": "",
+   "veto": "irving berlin|german township",
+   "publishers": []
+  },
+  {
+   "key": "country-france",
+   "kind": "country",
+   "name": "France",
+   "strong": "france|french (?:government|president|police|parliament|economy|court|minister|prime minister|open|alps|riviera|navy|army|farmers?|authorities|election|budget|bonds?|woman|man|lawmakers?)|paris(?! hilton| jackson|,? (?:texas|tx|tenn|ky|ill))|marseille|macron|toulouse|louvre|eiffel tower",
+   "regional": "",
+   "veto": "paris hilton|paris jackson|tori paris",
+   "publishers": []
+  },
+  {
+   "key": "country-italy",
+   "kind": "country",
+   "name": "Italy",
+   "strong": "italy|italians?(?! (?:restaurant|beef|sausage|dressing|americans?|ice|greyhound))|italian (?:government|police|prime minister)|rome(?!,? (?:ga|n\\.?y))|milan(?!,? (?:mich|ill|tenn|ohio))|venice(?! beach|,? (?:fla|calif))|meloni|serie a|sicily|sardinia|turin",
+   "regional": "",
+   "veto": "milan lucic|jerome",
+   "publishers": []
+  },
+  {
+   "key": "country-spain",
+   "kind": "country",
+   "name": "Spain",
+   "strong": "spain|spaniards?|spanish (?:government|police|prime minister|court|economy|king|authorities|parliament|civil guard|coast)|madrid(?!,? iowa)|barcelona|catalonia|valencia,? spain|canary islands|mallorca|la liga|seville",
+   "regional": "",
+   "veto": "spain park",
+   "publishers": []
+  },
+  {
+   "key": "country-portugal",
+   "kind": "country",
+   "name": "Portugal",
+   "strong": "portugal|portuguese(?! (?:water dog|man))|lisbon(?!,? (?:maine|ohio|n\\.?h|conn))|algarve|madeira",
+   "regional": "",
+   "veto": "madeira beach|portugal\\. the man",
+   "publishers": []
+  },
+  {
+   "key": "country-netherlands",
+   "kind": "country",
+   "name": "Netherlands",
+   "strong": "netherlands|dutch(?! (?:oven|bros|baby|treat))(?:man|woman)?|amsterdam(?!,? n\\.?y)|rotterdam|the hague|eindhoven|ASML",
+   "regional": "",
+   "veto": "dutch fork|pennsylvania dutch",
+   "publishers": []
+  },
+  {
+   "key": "country-belgium",
+   "kind": "country",
+   "name": "Belgium",
+   "strong": "belgium(?!,? wis)|belgians?(?! (?:malinois|waffles?))|antwerp|ghent|brussels (?:airport|police|region)|bruges",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-switzerland",
+   "kind": "country",
+   "name": "Switzerland",
+   "strong": "switzerland|swiss(?! (?:cheese|army|steak|chard))|zurich|geneva(?!,? (?:ill|n\\.?y|ohio|ala))|davos|UBS|lausanne",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-austria",
+   "kind": "country",
+   "name": "Austria",
+   "strong": "austria(?:ns?)?|vienna(?!,? (?:va|ga|w\\.?\\s?va|ohio)| sausages?)|salzburg|innsbruck",
+   "regional": "",
+   "veto": "vienna boys",
+   "publishers": []
+  },
+  {
+   "key": "country-ireland",
+   "kind": "country",
+   "name": "Ireland",
+   "strong": "(?<!northern )ireland(?! baldwin)|irish(?! (?:pub|coffee|cream|setter|wolfhound|stew|football|american|dance))|dublin(?!,? (?:ohio|calif|ga|texas))|taoiseach|d[aá]il|garda[ií]?|ryanair",
+   "regional": "",
+   "veto": "fighting irish|notre dame|kathy ireland",
+   "publishers": []
+  },
+  {
+   "key": "country-sweden",
+   "kind": "country",
+   "name": "Sweden",
+   "strong": "sweden|swedish(?! (?:fish|meatballs?|hospital|medical))|swedes?|stockholm|gothenburg|malm[oö]",
+   "regional": "",
+   "veto": "stockholm syndrome",
+   "publishers": []
+  },
+  {
+   "key": "country-norway",
+   "kind": "country",
+   "name": "Norway",
+   "strong": "norway(?!,? (?:maine|mich))|norwegians?(?! cruise| encore| bliss)|oslo|svalbard|equinor",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-denmark",
+   "kind": "country",
+   "name": "Denmark",
+   "strong": "denmark(?!,? (?:wis|s\\.?c))|danish(?! pastr(?:y|ies))|danes(?= )|copenhagen|greenland(?:ers?|ic)?|novo nordisk|maersk",
+   "regional": "",
+   "veto": "claire danes",
+   "publishers": []
+  },
+  {
+   "key": "country-finland",
+   "kind": "country",
+   "name": "Finland",
+   "strong": "finland|finnish|finns|helsinki|nokia|lapland",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-poland",
+   "kind": "country",
+   "name": "Poland",
+   "strong": "poland(?!,? (?:ohio|maine|ind)| spring)|polish (?:government|president|prime minister|army|military|parliament|police|zloty|border|troops|farmers?|authorities|officials?|court|airspace)|warsaw(?!,? (?:ind|n\\.?y|mo|ky))|krak[oó]w|gdansk",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-czechia",
+   "kind": "country",
+   "name": "Czechia",
+   "strong": "czechia|czech(?:s| republic| police| president| government| prime minister)?|prague|brno",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-hungary",
+   "kind": "country",
+   "name": "Hungary",
+   "strong": "hungary|hungarians?|budapest|orb[aá]n(?:.s)?",
+   "regional": "",
+   "veto": "hungary (?:for|like)",
+   "publishers": []
+  },
+  {
+   "key": "country-romania",
+   "kind": "country",
+   "name": "Romania",
+   "strong": "romanian?s?|bucharest|transylvania(?! (?:county|university))",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-bulgaria",
+   "kind": "country",
+   "name": "Bulgaria",
+   "strong": "bulgarian?s?|sofia,? bulgaria|plovdiv",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-greece",
+   "kind": "country",
+   "name": "Greece",
+   "strong": "greece(?!,? n\\.?y)|greeks?(?! (?:yogurt|life|salad|row|organizations?|festival|freak|orthodox))|athens(?!,? (?:ga|ala|ohio|tenn|texas|clarke))|thessaloniki|crete|santorini|mykonos",
+   "regional": "",
+   "veto": "crete,? (?:neb|ill)",
+   "publishers": []
+  },
+  {
+   "key": "country-croatia",
+   "kind": "country",
+   "name": "Croatia",
+   "strong": "croatian?s?|zagreb|dubrovnik",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-serbia",
+   "kind": "country",
+   "name": "Serbia",
+   "strong": "serbian?s?|serbs?|belgrade(?!,? (?:mont|maine))|novi sad",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-iceland",
+   "kind": "country",
+   "name": "Iceland",
+   "strong": "iceland(?:ic|ers?)?|reykjav[ií]k|grindav[ií]k",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-ukraine",
+   "kind": "country",
+   "name": "Ukraine",
+   "strong": "ukraine|ukrainians?|kyiv|kiev|kharkiv|odesa|lviv|donetsk|zaporizhzhia|zelensk+y+y?|kherson|crimean?",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-russia",
+   "kind": "country",
+   "name": "Russia",
+   "strong": "russia|russians?|moscow(?!,? (?:idaho|pa)| mules?)|kremlin|putin|siberian?(?! husk(?:y|ies))|gazprom|rosneft|belgorod",
+   "regional": "",
+   "veto": "kohberger|idaho (?:murders|student)",
+   "publishers": []
+  },
+  {
+   "key": "country-turkey",
+   "kind": "country",
+   "name": "Turkey",
+   "strong": "t[uü]rkiye|turkish(?! (?:delight|coffee|towels?))|turks(?! (?:and|&) caicos)|istanbul|ankara|erdo[gğ]an|turkey(?:.s)? (?:president|says?|central bank|earthquake|government|inflation|lira|syria|and (?:syria|russia|greece|israel|iran|egypt|the us)|to (?:host|send|buy|join|build)|arrests?|detains?)|(?:in|from|with|to|between) turkey(?! (?:day|creek|trot|hill|point|leg|farm|hunting|season|gravy|dinner))",
+   "regional": "",
+   "veto": "thanksgiving|recipes?|roast(?:ed|ing)?|stuffing|leftovers?|wild turkeys?|turkey (?:trot|drive|giveaway|legs?|breast|sandwich|bacon|hunt\\w*|farm\\w*|creek)|avian|bird flu",
+   "publishers": []
+  },
+  {
+   "key": "country-israel",
+   "kind": "country",
+   "name": "Israel",
+   "strong": "israel(?! adesanya)|israelis?|tel aviv|jerusalem|netanyahu|IDF|knesset|haifa",
+   "regional": "",
+   "veto": "israel adesanya",
+   "publishers": []
+  },
+  {
+   "key": "country-palestinian-territories",
+   "kind": "country",
+   "name": "Palestinian Territories",
+   "strong": "palestinians?|palestine(?!,? (?:texas|ohio|ill))|gaza|west bank|ramallah|rafah|khan younis|hamas|UNRWA",
+   "regional": "",
+   "veto": "east palestine",
+   "publishers": []
+  },
+  {
+   "key": "country-saudi-arabia",
+   "kind": "country",
+   "name": "Saudi Arabia",
+   "strong": "saudis?|saudi arabian?|riyadh|jeddah|mecca|aramco|neom",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-united-arab-emirates",
+   "kind": "country",
+   "name": "United Arab Emirates",
+   "strong": "united arab emirates|UAE|emirati|dubai|abu dhabi|sharjah|adnoc",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-qatar",
+   "kind": "country",
+   "name": "Qatar",
+   "strong": "qatar(?:i|is)?|doha",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-kuwait",
+   "kind": "country",
+   "name": "Kuwait",
+   "strong": "kuwait(?:i|is)?",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-oman",
+   "kind": "country",
+   "name": "Oman",
+   "strong": "oman|omanis?|muscat",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-bahrain",
+   "kind": "country",
+   "name": "Bahrain",
+   "strong": "bahrain(?:i|is)?|manama",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-iran",
+   "kind": "country",
+   "name": "Iran",
+   "strong": "iran|iranians?|tehran|IRGC|khamenei|strait of hormuz|isfahan",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-iraq",
+   "kind": "country",
+   "name": "Iraq",
+   "strong": "iraq|iraqis?|baghdad|basra|erbil|mosul|kurdistan",
+   "regional": "",
+   "veto": "iraq war veterans?",
+   "publishers": []
+  },
+  {
+   "key": "country-jordan",
+   "kind": "country",
+   "name": "Jordan",
+   "strong": "amman|jordanians?|king abdullah|kingdom of jordan|jordan valley|(?:in|from|with|to|between) jordan (?:and|over|border)|petra,? jordan|aqaba",
+   "regional": "",
+   "veto": "michael jordan|air jordan",
+   "publishers": []
+  },
+  {
+   "key": "country-lebanon",
+   "kind": "country",
+   "name": "Lebanon",
+   "strong": "lebanon(?!,? (?:pa|ohio|tenn|ind|n\\.?h|mo|ore|ky|county|high|valley|police|city))|lebanese|beirut|hezbollah",
+   "regional": "",
+   "veto": "lebanon (?:county|valley)",
+   "publishers": []
+  },
+  {
+   "key": "country-syria",
+   "kind": "country",
+   "name": "Syria",
+   "strong": "syrian?s?|damascus(?!,? (?:md|ore|va))|aleppo|idlib",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-yemen",
+   "kind": "country",
+   "name": "Yemen",
+   "strong": "yemen(?:i|is)?|houthis?|sanaa|hodeidah",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-egypt",
+   "kind": "country",
+   "name": "Egypt",
+   "strong": "egypt(?:ians?)?|cairo(?!,? (?:ill|ga|n\\.?y))|suez canal|giza|luxor(?! hotel| las vegas)|al-?sisi|sharm el-sheikh",
+   "regional": "",
+   "veto": "prince of egypt",
+   "publishers": []
+  },
+  {
+   "key": "country-south-africa",
+   "kind": "country",
+   "name": "South Africa",
+   "strong": "south africa(?:ns?)?|johannesburg|cape town|pretoria|durban|soweto|eskom|ramaphosa|springboks|proteas|gauteng|kwazulu-natal",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-nigeria",
+   "kind": "country",
+   "name": "Nigeria",
+   "strong": "nigerian?s?|lagos|abuja|naira|tinubu|kano|boko haram|super eagles|rivers state|kaduna|borno",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-kenya",
+   "kind": "country",
+   "name": "Kenya",
+   "strong": "kenyans?|kenya(?! moore| barris)|nairobi|mombasa|ruto|kisumu|maasai",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-ethiopia",
+   "kind": "country",
+   "name": "Ethiopia",
+   "strong": "ethiopian?s?|addis ababa|tigray|amhara|oromia",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-ghana",
+   "kind": "country",
+   "name": "Ghana",
+   "strong": "ghana(?:ians?)?|accra|kumasi|mahama|black stars",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-morocco",
+   "kind": "country",
+   "name": "Morocco",
+   "strong": "morocco|moroccans?|casablanca|marrakes?c?h|rabat|western sahara",
+   "regional": "",
+   "veto": "casablanca (?:film|movie)",
+   "publishers": []
+  },
+  {
+   "key": "country-algeria",
+   "kind": "country",
+   "name": "Algeria",
+   "strong": "algerian?s?|algiers",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-tunisia",
+   "kind": "country",
+   "name": "Tunisia",
+   "strong": "tunisian?s?|tunis",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-tanzania",
+   "kind": "country",
+   "name": "Tanzania",
+   "strong": "tanzanian?s?|dar es salaam|zanzibar|serengeti|kilimanjaro|dodoma",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-uganda",
+   "kind": "country",
+   "name": "Uganda",
+   "strong": "ugandan?s?|kampala|museveni|entebbe",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-rwanda",
+   "kind": "country",
+   "name": "Rwanda",
+   "strong": "rwandan?s?|kigali|kagame",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-dr-congo",
+   "kind": "country",
+   "name": "DR Congo",
+   "strong": "d\\.?r\\.? congo|DRC|congolese|kinshasa|(?:democratic republic of (?:the )?)?congo|goma|M23|tshisekedi",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-sudan",
+   "kind": "country",
+   "name": "Sudan",
+   "strong": "(?<!south )sudan|sudanese|khartoum|darfur|rapid support forces|el fasher|port sudan",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-senegal",
+   "kind": "country",
+   "name": "Senegal",
+   "strong": "senegal(?:ese)?|dakar(?! rally)",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-zimbabwe",
+   "kind": "country",
+   "name": "Zimbabwe",
+   "strong": "zimbabwe(?:ans?)?|harare|bulawayo|mnangagwa",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-mexico",
+   "kind": "country",
+   "name": "Mexico",
+   "strong": "(?<!new )mexico(?!,? (?:mo|maine))|mexicans?(?! (?:restaurant|food|americans?))|mexico city|guadalajara|monterrey|tijuana|canc[uú]n|sheinbaum|oaxaca|sinaloa|ciudad ju[aá]rez|pemex",
+   "regional": "",
+   "veto": "new mexico|gulf of mexico",
+   "publishers": []
+  },
+  {
+   "key": "country-brazil",
+   "kind": "country",
+   "name": "Brazil",
+   "strong": "brazil(?!,? ind| nuts?)|brazilians?(?! (?:butt|blowout|wax|jiu|steakhouse))|s[aã]o paulo|rio de janeiro|bras[ií]lia|bolsonaro|petrobras|amazon rainforest|lula",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-argentina",
+   "kind": "country",
+   "name": "Argentina",
+   "strong": "argentin(?:a|e|es|ian|ians)|buenos aires|milei|patagonia(?! (?:founder|inc|jacket|vest|clothing))|messi.s argentina",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-colombia",
+   "kind": "country",
+   "name": "Colombia",
+   "strong": "colombian?s?|bogot[aá]|medell[ií]n|cartagena|FARC|ecopetrol",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-chile",
+   "kind": "country",
+   "name": "Chile",
+   "strong": "chile(?!s| (?:verde|relleno|pepper|sauce|roast|festival|con|crisp|lime))|chileans?|santiago,? chile|codelco|atacama|valpara[ií]so",
+   "regional": "",
+   "veto": "green chile|red chile|chile peppers?|hatch chile",
+   "publishers": []
+  },
+  {
+   "key": "country-peru",
+   "kind": "country",
+   "name": "Peru",
+   "strong": "peru(?!,? (?:ind|ill|n\\.?y|neb|vt))|peruvians?|machu picchu|cusco|lima,? peru",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-venezuela",
+   "kind": "country",
+   "name": "Venezuela",
+   "strong": "venezuelan?s?|caracas|maduro|pdvsa|maracaibo",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-ecuador",
+   "kind": "country",
+   "name": "Ecuador",
+   "strong": "ecuador(?:ean|ian)?s?|quito|guayaquil|gal[aá]pagos|noboa",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-bolivia",
+   "kind": "country",
+   "name": "Bolivia",
+   "strong": "bolivian?s?|la paz,? bolivia|evo morales",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-uruguay",
+   "kind": "country",
+   "name": "Uruguay",
+   "strong": "uruguay(?:ans?)?|montevideo(?!,? minn)",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-cuba",
+   "kind": "country",
+   "name": "Cuba",
+   "strong": "cuba(?! gooding|,? (?:mo|n\\.?y|n\\.?m))|cubans?(?! (?:sandwich(?:es)?|cigars?|americans?|link|coffee))|havana(?!,? (?:fla|ill)| syndrome)|guantanamo",
+   "regional": "",
+   "veto": "mark cuban|cuba gooding",
+   "publishers": []
+  },
+  {
+   "key": "country-dominican-republic",
+   "kind": "country",
+   "name": "Dominican Republic",
+   "strong": "dominican republic|dominicans?(?! (?:university|sisters|friars?|college))|santo domingo|punta cana",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-haiti",
+   "kind": "country",
+   "name": "Haiti",
+   "strong": "haiti|haitians?|port-au-prince",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-jamaica",
+   "kind": "country",
+   "name": "Jamaica",
+   "strong": "jamaica(?!,? (?:queens|plain|bay|station|ave(?:nue)?|n\\.?y|center|hospital))|jamaicans?|kingston,? jamaica|montego bay",
+   "regional": "",
+   "veto": "jamaica,? queens",
+   "publishers": []
+  },
+  {
+   "key": "country-panama",
+   "kind": "country",
+   "name": "Panama",
+   "strong": "panama(?! city beach|,? fla|city,? fla)|panamanians?|panama canal",
+   "regional": "",
+   "veto": "panama city,? fla|panama papers",
+   "publishers": []
+  },
+  {
+   "key": "country-costa-rica",
+   "kind": "country",
+   "name": "Costa Rica",
+   "strong": "costa ricans?|costa rica|san jos[eé],? costa",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-guatemala",
+   "kind": "country",
+   "name": "Guatemala",
+   "strong": "guatemalan?s?",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-el-salvador",
+   "kind": "country",
+   "name": "El Salvador",
+   "strong": "el salvador|salvadorans?|bukele|san salvador|CECOT",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "country-honduras",
+   "kind": "country",
+   "name": "Honduras",
+   "strong": "honduras|hondurans?|tegucigalpa|san pedro sula",
+   "regional": "",
+   "veto": "",
+   "publishers": []
+  },
+  {
+   "key": "region-europe",
+   "kind": "region",
+   "name": "Europe",
+   "strong": "europe(?:ans?)?|EU|eurozone|NATO|ECB|brussels(?! sprouts)",
+   "regional": "",
+   "veto": "",
+   "publishers": [],
+   "members": [
+    "country-united-kingdom",
+    "country-germany",
+    "country-france",
+    "country-italy",
+    "country-spain",
+    "country-portugal",
+    "country-netherlands",
+    "country-belgium",
+    "country-switzerland",
+    "country-austria",
+    "country-ireland",
+    "country-sweden",
+    "country-norway",
+    "country-denmark",
+    "country-finland",
+    "country-poland",
+    "country-czechia",
+    "country-hungary",
+    "country-romania",
+    "country-bulgaria",
+    "country-greece",
+    "country-croatia",
+    "country-serbia",
+    "country-iceland",
+    "country-ukraine",
+    "country-russia",
+    "country-turkey"
+   ]
+  },
+  {
+   "key": "region-asia",
+   "kind": "region",
+   "name": "Asia",
+   "strong": "asia(?:-pacific)?|asian (?:markets?|stocks?|shares|games|cup|development bank|nations|countries|currencies|economies)|asean|south china sea",
+   "regional": "",
+   "veto": "",
+   "publishers": [],
+   "members": [
+    "country-india",
+    "country-japan",
+    "country-china",
+    "country-hong-kong",
+    "country-taiwan",
+    "country-south-korea",
+    "country-north-korea",
+    "country-indonesia",
+    "country-malaysia",
+    "country-singapore",
+    "country-thailand",
+    "country-vietnam",
+    "country-philippines",
+    "country-pakistan",
+    "country-bangladesh",
+    "country-sri-lanka",
+    "country-nepal",
+    "country-afghanistan",
+    "country-myanmar",
+    "country-cambodia",
+    "country-kazakhstan"
+   ]
+  },
+  {
+   "key": "region-middle-east",
+   "kind": "region",
+   "name": "Middle East",
+   "strong": "middle east(?:ern)?|mideast|persian gulf|gulf (?:states|countries|nations)|red sea|OPEC",
+   "regional": "",
+   "veto": "",
+   "publishers": [],
+   "members": [
+    "country-turkey",
+    "country-israel",
+    "country-palestinian-territories",
+    "country-saudi-arabia",
+    "country-united-arab-emirates",
+    "country-qatar",
+    "country-kuwait",
+    "country-oman",
+    "country-bahrain",
+    "country-iran",
+    "country-iraq",
+    "country-jordan",
+    "country-lebanon",
+    "country-syria",
+    "country-yemen",
+    "country-egypt"
+   ]
+  },
+  {
+   "key": "region-africa",
+   "kind": "region",
+   "name": "Africa",
+   "strong": "africa|(?<!south )african(?! americans?| violets?| grey| dance)s?|sahel",
+   "regional": "",
+   "veto": "",
+   "publishers": [],
+   "members": [
+    "country-egypt",
+    "country-south-africa",
+    "country-nigeria",
+    "country-kenya",
+    "country-ethiopia",
+    "country-ghana",
+    "country-morocco",
+    "country-algeria",
+    "country-tunisia",
+    "country-tanzania",
+    "country-uganda",
+    "country-rwanda",
+    "country-dr-congo",
+    "country-sudan",
+    "country-senegal",
+    "country-zimbabwe"
+   ]
+  },
+  {
+   "key": "region-latin-america",
+   "kind": "region",
+   "name": "Latin America",
+   "strong": "(?:latin|south|central) america|(?:latin|south|central) american (?:countries|nations|leaders|markets|economies|migrants)|caribbean|mercosur|amazon rainforest",
+   "regional": "",
+   "veto": "",
+   "publishers": [],
+   "members": [
+    "country-mexico",
+    "country-brazil",
+    "country-argentina",
+    "country-colombia",
+    "country-chile",
+    "country-peru",
+    "country-venezuela",
+    "country-ecuador",
+    "country-bolivia",
+    "country-uruguay",
+    "country-cuba",
+    "country-dominican-republic",
+    "country-haiti",
+    "country-jamaica",
+    "country-panama",
+    "country-costa-rica",
+    "country-guatemala",
+    "country-el-salvador",
+    "country-honduras"
    ]
   }
  ]

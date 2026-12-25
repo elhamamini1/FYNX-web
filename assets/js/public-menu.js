@@ -1,6 +1,6 @@
 /* Enhance the existing Finance World header. The phone drawer retains its
    focus handling, language controls and authenticated account actions. */
-import './public-sections.js?v=20261224-business-review-1';
+import './public-sections.js?v=20261225-places-1';
 const {groups} = window.FynxSections;
 const make = (tag, cls, label) => {
   const el = document.createElement(tag);
@@ -12,9 +12,11 @@ const page = location.pathname.replace(/\.html$/, '').replace(/^\/[a-z]{2}(?:-[A
 const account = groups.at(-1);
 function sectionList(group, host) {
   const list = make('div','fw-links');
-  for (const {label,path} of group.entries) {
+  for (const {label,path,searchOnly} of group.entries) {
     const a = make('a','',label);
     a.href = path;
+    // Listed only while the reader searches the menu, or when it is the page they are on.
+    if (searchOnly && page !== path) { a.dataset.searchOnly = ''; a.hidden = true; }
     if (page === path || page + location.hash === path && location.hash) {
       a.setAttribute('aria-current','page');
       host.classList.add('fw-current');
@@ -76,7 +78,7 @@ function populate(drawer, form, original) {
     for (const panel of panels) {
       const entire = panel.firstChild.textContent.toLocaleLowerCase().includes(q);
       for (const a of panel.querySelectorAll('a')) {
-        a.hidden = !entire && !a.textContent.toLocaleLowerCase().includes(q);
+        a.hidden = q && !a.textContent.toLocaleLowerCase().includes(q) ? !entire || 'searchOnly' in a.dataset : !q && 'searchOnly' in a.dataset;
         if (!a.hidden) count++;
       }
       panel.hidden = !panel.querySelector('a:not([hidden])');

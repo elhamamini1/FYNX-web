@@ -65,8 +65,8 @@ async function gdelt(name) {
 const ENT = {amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' '};
 const decode = t => String(t || '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/&(#\d+|#x[0-9a-f]+|[a-z]+);/gi, (m, e) => e[0] === '#' ? String.fromCodePoint(e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : Number(e.slice(1))) : ENT[e] ?? m).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
 // Google News RSS: headlines from many publishers, last 24 h. Each item keeps its publisher name.
-async function googleNews(name) {
-  const q = `"${name}" (economy OR markets OR inflation OR government OR "central bank" OR trade) when:1d`;
+async function googleNews(name, about = 'economy OR markets OR inflation OR government OR "central bank" OR trade') {
+  const q = `"${name}" (${about}) when:1d`;
   const xml = await fetchText(`https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=en-US&gl=US&ceid=US:en`, {timeout: 20000});
   const seen = new Set(), out = [];
   for (const m of xml.matchAll(/<item>([\s\S]*?)<\/item>/g)) {
@@ -282,6 +282,58 @@ async function hazards(now, prev) {
 }
 
 async function readJSON(file) { try { return JSON.parse(await fs.readFile(file, 'utf8')); } catch { return null; } }
+/* ---------- Local News and Country News pages: one small file per place, so a page never downloads countries.json ---------- */
+const PLACES = require('../assets/js/local-news.js');
+// These headlines come from a search for the place, so its plain name is enough ("Turkey", "Jordan") unless a veto matches.
+const isAbout = (item, p) => { if (!item?.title || !item.publishedAt) return false; const r = PLACES.evaluate({title: item.title}, p.key); return r.accepted || r.reason !== 'veto' && new RegExp(`(^|[^\\p{L}])${p.name}(?!\\p{L})`, 'u').test(item.title); };
+const ownNews = (news, p) => (news?.items || []).filter(i => isAbout(i, p));
+/** Files for the country and region pages, from the same records as countries.json. Returns {file name: value}. */
+function placeFiles(countries, {generatedAt, indicatorsAt}, extra = {}) {
+  const out = {};
+  for (const p of PLACES.COUNTRIES) {
+    const c = countries[p.iso2];
+    out[p.key + '.json'] = {version: 1, generatedAt, indicatorsAt, name: p.name, data: c?.data || {}, news: extra[p.key] || (c?.news ? {...c.news, items: ownNews(c.news, p)} : null)};
+  }
+  for (const r of PLACES.REGIONS) {
+    const places = PLACES.COUNTRIES.filter(p => r.members.includes(p.key)), members = {}, seen = new Set();
+    for (const p of places) { const d = countries[p.iso2]?.data; members[p.iso2] = {population: d?.population?.value ?? null, gdp: d?.gdp?.value ?? null}; }
+    // Newest first, at most two per country, so one busy country does not fill the region's list.
+    const items = places.flatMap(p => (out[p.key + '.json'].news?.items || []).slice(0, 2)).sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+      .filter(i => { const k = i.title.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 20);
+    out[r.key + '.json'] = {version: 1, generatedAt, indicatorsAt, name: r.name, members, news: {items, source: 'Google News'}};
+  }
+  return out;
+}
+/** World Bank names ("Congo, Dem. Rep.") find few headlines and some places are missing there: search those by their page name. */
+async function thinCountryNews(countries) {
+  const out = {};
+  for (const p of PLACES.COUNTRIES) {
+    const have = ownNews(countries[p.iso2]?.news, p); if (have.length >= 4) continue;
+    try {
+      const seen = new Set(have.map(i => i.title.toLowerCase())), more = (await googleNews(p.name, 'news OR government OR economy OR police OR people')).filter(i => isAbout(i, p) && !seen.has(i.title.toLowerCase()));
+      out[p.key] = {items: [...have, ...more].slice(0, 10), fetchedAt: iso(Date.now()), source: 'Google News'};
+    } catch (e) { console.warn(`[world] headlines ${p.key}: ${e.message}`); }
+    await sleep(400);
+  }
+  return out;
+}
+const STATE_QUERY = {georgia: 'Atlanta OR Savannah OR Augusta OR "Georgia governor"', washington: 'Seattle OR Spokane OR Tacoma OR Olympia'};
+/** Headlines for each US state page, last 24 h. A state that did not answer keeps its previous list. */
+async function stateNews(prevDir) {
+  const out = {}; let ok = 0;
+  for (let i = 0; i < PLACES.STATES.length; i += 3) {
+    await Promise.all(PLACES.STATES.slice(i, i + 3).map(async s => {
+      const file = s.key + '.json';
+      try {
+        const items = (await googleNews(s.name, STATE_QUERY[s.id] || 'news OR governor OR police OR schools OR weather OR city')).filter(n => isAbout(n, s));
+        out[file] = {version: 1, generatedAt: iso(Date.now()), name: s.name, news: {items, fetchedAt: iso(Date.now()), source: 'Google News'}}; ok++;
+      } catch (_) { const old = prevDir && await readJSON(path.join(prevDir, file)); if (old) out[file] = {...old, stale: true}; }
+    }));
+    await sleep(700);
+  }
+  console.log(`[world] headlines for ${ok}/${PLACES.STATES.length} states`);
+  return out;
+}
 async function write(dir, name, value) { const t = path.join(dir, name); await fs.writeFile(t + '.tmp', JSON.stringify(value) + '\n'); await fs.rename(t + '.tmp', t); }
 const fresh = (doc, ms) => doc?.generatedAt && Date.now() - Date.parse(doc.generatedAt) < ms;
 async function main() {
@@ -302,7 +354,10 @@ async function main() {
     const news = await countryNews(Object.fromEntries(Object.entries(countries).map(([k, c]) => [k, c.news]).filter(([, v]) => v)), countries);
     for (const [k, v] of Object.entries(news)) if (countries[k]) countries[k].news = v;
     await write(outDir, 'countries.json', {version: 1, generatedAt: iso(now), indicatorsAt, sources: {profile: 'World Bank Open Data (most recent value per indicator)', news: 'Google News RSS search per country (last 24 h; GDELT as backup)'}, countries});
+    for (const [file, value] of Object.entries(placeFiles(countries, {generatedAt: iso(now), indicatorsAt}, await thinCountryNews(countries)))) await write(outDir, file, value);
   }
+  try { for (const [file, value] of Object.entries(await stateNews(prevDir))) await write(outDir, file, value); }
+  catch (e) { console.warn('[world] state headlines failed:', e.message); }
 
   if (force || !fresh(prev.states, 20 * HOUR)) {
     try { await write(outDir, 'states.json', {version: 1, generatedAt: iso(now), sources: {unemployment: 'U.S. Bureau of Labor Statistics, Local Area Unemployment Statistics (seasonally adjusted)', disasters: 'FEMA OpenFEMA disaster declarations (last 120 days)'}, states: await states(now)}); console.log('[world] states refreshed'); }
@@ -331,4 +386,4 @@ async function main() {
   }
 }
 if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });
-module.exports = {hazards, pointOf, kmBetween, pipeTable, STATES, CHOKEPOINTS, INDICATORS, ships, pruneRegistry, etaText};
+module.exports = {placeFiles, hazards, pointOf, kmBetween, pipeTable, STATES, CHOKEPOINTS, INDICATORS, ships, pruneRegistry, etaText};
