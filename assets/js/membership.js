@@ -34,11 +34,11 @@
       host.replaceChildren(box);
       return;
     }
-    const label=terminal?'Terminal access':'FYNX Intelligence';
+    const label=terminal?'Terminal access':host.dataset?.label||'FYNX Intelligence';
     box.append(node('strong',label,'member-label'));
     const title=issue?'We couldn’t verify your access':verify?'Confirm your email':terminal?'Choose your Terminal':'Go deeper with FYNX';
     box.append(node(terminal?'h1':'h2',title));
-    const message=issue?'Your membership has not changed. Reload to try again.':verify?'Verify the address on your FYNX account to continue.':terminal?'Plus opens four market panels. Professional unlocks every desk and tool.':'Read the full FYNX brief and explore the data behind the story.';
+    const message=issue?'Your membership has not changed. Reload to try again.':verify?'Verify the address on your FYNX account to continue.':terminal?'Plus opens four market panels. Professional unlocks every desk and tool.':host.dataset?.lead||'Read the full FYNX brief and explore the data behind the story.';
     box.append(node('p',message,'member-lead'));
     if(issue||verify){
       box.append(link(issue?'Try again':'Verify email',issue?location.href:'/auth/verify?returnTo='+route(),'member-next'));
@@ -48,7 +48,7 @@
       grid.setAttribute('aria-label','Choose a subscription');
       const plus=['plus','Plus',P?.PRICES?.plus||'$9.99',P?.PERIODS?.plus||'month',terminal?'Watchlist, price charts, top movers and headlines':'Essential reading plus Terminal Markets'];
       const offers=terminal?[plus,['pro','Professional',P?.PRICES?.pro||'$20.99',P?.PERIODS?.pro||'month','All desks, strategy testing, risk models and AI labs']]:
-        [['starter','Essential',P?.PRICES?.starter||'$2.99',P?.PERIODS?.starter||'week','News briefs, Intelligence and market comparisons'],plus];
+        [['starter','Essential',P?.PRICES?.starter||'$2.99',P?.PERIODS?.starter||'week',host.dataset?.offer||'News briefs, Intelligence and market comparisons'],plus];
       // A deep link to a full Terminal tool should recommend the plan that opens it.
       const selected=terminal&&location.hash.length>1?1:0;
       offers.forEach(([tier,name,price,period,detail],index)=>{

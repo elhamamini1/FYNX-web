@@ -1,0 +1,20 @@
+{
+  "yahoo": {"name": "Yahoo Finance market data", "url": "https://finance.yahoo.com/", "timing": "Delayed", "rights": "review", "note": "Public web endpoint. Displaying it in a paid product needs a licensed market data agreement."},
+  "nasdaq": {"name": "Nasdaq stock screener and earnings calendar", "url": "https://www.nasdaq.com/market-activity/earnings", "timing": "Delayed", "rights": "review", "note": "Public web endpoint. Redistribution terms need review."},
+  "cboe": {"name": "Cboe delayed option quotes", "url": "https://www.cboe.com/delayed_quotes/", "timing": "Delayed 15 minutes or more", "rights": "review", "note": "Redistribution terms need review."},
+  "forexfactory": {"name": "Forex Factory economic calendar", "url": "https://www.forexfactory.com/calendar", "timing": "Checked several times a day", "rights": "review", "note": "Schedule, forecasts and previous values. Actual results are not supplied. Redistribution terms need review."},
+  "treasury": {"name": "US Treasury par yield curve", "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve", "timing": "Once a day after the close", "rights": "open"},
+  "bls": {"name": "US Bureau of Labor Statistics", "url": "https://www.bls.gov/data/", "timing": "Monthly", "rights": "open"},
+  "fred": {"name": "FRED, Federal Reserve Bank of St. Louis", "url": "https://fred.stlouisfed.org/", "timing": "Daily to quarterly", "rights": "open", "note": "Federal series only. Some FRED series belong to other publishers."},
+  "nyfed": {"name": "Federal Reserve Bank of New York reference rates", "url": "https://www.newyorkfed.org/markets/reference-rates/effr", "timing": "Once a day", "rights": "open"},
+  "bis": {"name": "Bank for International Settlements policy rates", "url": "https://data.bis.org/topics/CBPOL", "timing": "Weekly", "rights": "open"},
+  "centralbanks": {"name": "Central bank meeting calendars", "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm", "timing": "Checked by hand", "rights": "open"},
+  "cftc": {"name": "CFTC Commitments of Traders", "url": "https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm", "timing": "Weekly. Positions are as of Tuesday and published on Friday.", "rights": "open"},
+  "sec": {"name": "SEC EDGAR filings", "url": "https://www.sec.gov/search-filings", "timing": "Each business day", "rights": "open"},
+  "nyse": {"name": "NYSE trading calendar", "url": "https://www.nyse.com/markets/hours-calendars", "timing": "Checked by hand", "rights": "open"},
+  "ecb": {"name": "European Central Bank yield curve", "url": "https://data.ecb.europa.eu/data/datasets/YC", "timing": "Once a day", "rights": "open"},
+  "mof": {"name": "Japan Ministry of Finance bond yields", "url": "https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/index.htm", "timing": "Once a day", "rights": "open"},
+  "boe": {"name": "Bank of England gilt yields", "url": "https://www.bankofengland.co.uk/statistics/yield-curves", "timing": "Once a day, some days late", "rights": "open"},
+  "fynx-news": {"name": "FYNX Intelligence, linking the original publishers", "url": "https://www.fynxfinanceworld.com/intelligence/", "timing": "Several times a day", "rights": "open"},
+  "fynx": {"name": "FYNX calculation", "url": "https://www.fynxfinanceworld.com/research/methodology", "timing": "At publication", "rights": "open"}
+}

@@ -1,0 +1,163 @@
+name: Publish FYNX research
+# Collects current data, writes any research report that is due, checks it, commits it to main and starts the website release.
+# It also refreshes the research dashboard and the members' data file on the institutional-data branch (one commit, replaced each time).
+#
+# GitHub starts scheduled runs late, sometimes by hours. A report that starts after its time is published with its real time and
+# marked late, until the cut-off in content/institutional/config.json. For exact times deploy the clock: docs/INSTITUTIONAL-RESEARCH.md.
+#
+# action  run       write what is due now and refresh the dashboard
+#         correct   add a dated correction to a report (id and note)
+#         withdraw  replace a report with a notice (id and note)
+on:
+  schedule:
+    - cron: '35,55 9-22 * * 1-5'
+    - cron: '25,45 13,14,20,21 * * *'
+  workflow_dispatch:
+    inputs:
+      action:
+        type: choice
+        options: [run, correct, withdraw]
+        default: run
+      id:
+        description: 'For correct and withdraw: product/date, for example closing-note/2026-12-24'
+        type: string
+        default: ''
+      note:
+        description: 'For correct and withdraw: what was wrong, in one or two sentences'
+        type: string
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: publish-research
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write        # commits reports and the data branch
+      actions: write         # starts the website release
+      issues: write          # opens an alert when a report fails
+      pull-requests: write   # opens a review when a product is set to "review"
+    env:
+      GH_TOKEN: ${{ github.token }}
+      WORK: ${{ runner.temp }}/research
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22', cache: npm}
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: What is due
+        id: due
+        if: inputs.action != 'correct' && inputs.action != 'withdraw'
+        run: |
+          list=$(node scripts/institutional/cli.cjs due); echo "$list"
+          echo "count=$(node -p 'JSON.parse(process.argv[1]).due.length' "$list")" >> "$GITHUB_OUTPUT"
+      - name: Read the published data
+        if: steps.due.conclusion == 'success'
+        run: |
+          set -uo pipefail
+          mkdir -p "$WORK/fresh" "$WORK/branches" "$WORK/data" "$WORK/out"
+          for b in terminal-data macro-data market-discovery-data research-data finance-data fundamentals-data institutional-data; do
+            mkdir -p "$WORK/branches/$b"
+            if git fetch -q --depth=1 origin "refs/heads/$b" 2>/dev/null; then git archive FETCH_HEAD | tar -x -C "$WORK/branches/$b"; else echo "::warning::No $b branch"; fi
+          done
+      - name: Refresh prices, yields and the calendar
+        if: steps.due.conclusion == 'success'
+        run: |
+          set -uo pipefail
+          b="$WORK/branches"; f="$WORK/fresh"; mkdir -p "$f/calendar"
+          try() { echo "::group::$1"; shift; timeout 300 "$@" || echo "::warning::A data source did not refresh. The last published copy is used."; echo '::endgroup::'; }
+          try 'Futures, indexes, currencies and options' node scripts/refresh-terminal-markets.cjs "$f" "$b/terminal-data"
+          try 'Yields and Fed futures' node scripts/refresh-macro-desk.cjs "$f" "$b/macro-data/desk.json"
+          try 'S&P 500 members' node scripts/refresh-equities.cjs "$f" "$b/terminal-data"
+          try 'Sentiment' node scripts/refresh-sentiment.cjs "$f" "$b/terminal-data"
+          cp -R "$b/research-data/assets/data/research/." "$f/calendar/" 2>/dev/null || true
+          try 'Economic calendar' node scripts/refresh-public-research.cjs --calendar-only "$f/calendar"
+          cp "$f/calendar/calendar.json" "$f/calendar.json" 2>/dev/null || true
+      - name: Refresh filings, history, volume and positioning for a report
+        if: steps.due.outputs.count != '0' && steps.due.conclusion == 'success'
+        run: |
+          set -uo pipefail
+          b="$WORK/branches"; f="$WORK/fresh"
+          try() { echo "::group::$1"; shift; timeout 300 "$@" || echo "::warning::A data source did not refresh. The last published copy is used."; echo '::endgroup::'; }
+          try 'Futures positions' node scripts/refresh-positioning.cjs "$f" "$b/terminal-data"
+          try 'Volumes' node scripts/refresh-scanner.cjs "$f" "$b/terminal-data"
+          try 'Filings, US statistics and price history' node scripts/refresh-market-discovery.cjs "$f" "$b/market-discovery-data"
+      - name: Write, check and render the reports
+        id: write
+        if: steps.due.conclusion == 'success'
+        run: |
+          node scripts/institutional/gather.cjs "$WORK/data" "$WORK/fresh" "$WORK/branches"
+          code=0; node scripts/institutional/cli.cjs run --data "$WORK/data" --out "$WORK/out" --mode auto || code=$?
+          # Code 3 means a report failed its checks. Reports that passed are still published, and the alert below is raised.
+          if [ "$code" != 0 ] && [ "$code" != 3 ]; then exit "$code"; fi
+          if [ -f "$WORK/out/personal.json" ]; then node scripts/institutional/cli.cjs seal --from "$WORK/out/personal.json" --to "$WORK/out/personal.sealed.json"; fi
+      - name: Correct or withdraw a report
+        id: change
+        if: inputs.action == 'correct' || inputs.action == 'withdraw'
+        env:
+          ACTION: ${{ inputs.action }}
+          ID: ${{ inputs.id }}
+          NOTE: ${{ inputs.note }}
+        run: node scripts/institutional/cli.cjs "$ACTION" --id "$ID" --note "$NOTE"
+      - name: Check every research page
+        run: node --test tests/institutional/*.test.cjs
+      - name: Commit to main
+        id: commit
+        run: |
+          set -euo pipefail
+          git config user.name 'fynx-research[bot]'; git config user.email 'fynx-research@users.noreply.github.com'
+          git add research.html research
+          if git diff --cached --quiet; then echo 'Nothing new to publish.'; exit 0; fi
+          git commit -q -m "Research: $(date -u +%FT%RZ)"
+          for i in 1 2 3 4; do if git pull -q --rebase origin main && git push -q origin HEAD:main; then echo 'pushed=yes' >> "$GITHUB_OUTPUT"; exit 0; fi; sleep $((i * 4)); done
+          exit 1
+      - name: Release the website
+        # Commits made with the workflow token do not start other workflows, so the release is started here.
+        if: steps.commit.outputs.pushed == 'yes'
+        run: gh workflow run deploy-pages-satellite.yml --ref main
+      - name: Publish the dashboard and members' data
+        if: always() && steps.due.conclusion == 'success' && hashFiles('scripts/institutional/cli.cjs') != ''
+        run: |
+          set -euo pipefail
+          cd "$WORK/out"; [ -f status.json ] || exit 0
+          # Keep the last good files when this run could not collect.
+          for f in dashboard.json personal.sealed.json memory.json; do [ -f "$f" ] || cp "$WORK/branches/institutional-data/$f" . 2>/dev/null || true; done
+          rm -f personal.json; printf '{"git":{"deploymentEnabled":false}}\n' > vercel.json
+          export GIT_INDEX_FILE="$RUNNER_TEMP/research-index"; repo="$GITHUB_WORKSPACE/.git"
+          git --git-dir="$repo" --work-tree=. add -- .
+          tree=$(git --git-dir="$repo" write-tree)
+          sha=$(git --git-dir="$repo" -c user.name='FYNX research data' -c user.email='actions@users.noreply.github.com' commit-tree "$tree" -m "Research data $(date -u +%FT%RZ)")
+          git --git-dir="$repo" push -q --force origin "${sha}:refs/heads/institutional-data"
+      - name: Open a review for products set to "review"
+        if: steps.write.outcome == 'success'
+        run: |
+          set -euo pipefail
+          node -e 'const c=require("./content/institutional/config.json").products;process.exit(Object.values(c).some(p=>p.enabled&&p.mode==="review")?0:1)' || exit 0
+          git worktree add -q --detach "$WORK/review" HEAD; ln -s "$GITHUB_WORKSPACE/node_modules" "$WORK/review/node_modules"; cd "$WORK/review"
+          node scripts/institutional/cli.cjs run --data "$WORK/data" --out "$WORK/review-out" --mode review | tee "$WORK/review.json" || true
+          ids=$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).done.map(d=>d.id).join(" ")' "$WORK/review.json"); [ -n "$ids" ] || exit 0
+          branch="research-review/$(echo "$ids" | tr ' /' '--')"
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then echo "Review already open: $branch"; exit 0; fi
+          git config user.name 'fynx-research[bot]'; git config user.email 'fynx-research@users.noreply.github.com'
+          git add research.html research; git commit -q -m "Research for review: $ids"; git push -q origin "HEAD:refs/heads/$branch"
+          gh pr create --base main --head "$branch" --title "Research for review: $ids" --body "Merge to publish. Close to reject. The report passed its number and source checks." || echo "::warning::The review branch $branch is ready, but GitHub did not allow the workflow to open a pull request. Allow it under Settings, Actions, General."
+      - name: Raise or clear the alert
+        if: always() && (steps.due.conclusion == 'success' || failure())
+        env:
+          FAILED: ${{ steps.write.outputs.failed }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RESULT: ${{ job.status }}
+        run: |
+          set -uo pipefail
+          title='Research publishing needs attention'
+          open=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number // empty')
+          why=$(node -e 'try{const s=require(process.argv[1]);console.log([...s.failed.map(f=>"- "+f.id+": "+f.error),...(s.missed||[]).map(m=>"- "+m.product+"/"+m.date+": the publishing window passed")].join("\n"))}catch{}' "$WORK/out/status.json")
+          if [ "$RESULT" = failure ] || [ -n "${FAILED:-}" ]; then
+            body=$(printf 'A research run had a problem.\n\n%s\n\nRun: %s\nThe reports that passed were published. Nothing was published in place of a failed one.' "${why:-The run stopped before it could write a report.}" "$RUN")
+            if [ -n "$open" ]; then gh issue comment "$open" --body "$body"; else gh issue create --title "$title" --body "$body"; fi
+          elif [ -n "$open" ] && [ "${{ steps.due.outputs.count }}" != 0 ]; then gh issue close "$open" --comment "The latest report was published. $RUN"; fi

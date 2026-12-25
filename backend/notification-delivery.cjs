@@ -17,7 +17,7 @@ function validateSubscription(value){
  return {endpoint:url.href,keys:{p256dh:keys.p256dh,auth:keys.auth}};
 }
 function categoryEnabled(prefs,category){
- const key={market_news:'breakingNews',breaking_news:'breakingNews',economic_calendar:'highImpactEconomic',account_security:'accountSecurity',platform_updates:'platformUpdates',billing_challenges:'billingChallenges'}[category];
+ const key={market_news:'breakingNews',breaking_news:'breakingNews',economic_calendar:'highImpactEconomic',account_security:'accountSecurity',platform_updates:'platformUpdates',billing_challenges:'billingChallenges',market_research:'marketResearch'}[category];
  return Boolean(key) && prefs[key]!==false && (category!=='economic_calendar'||prefs.calendarReminders!==false);
 }
 function channelsFor(notification,prefs){
@@ -32,13 +32,14 @@ function quiet(prefs,now=Date.now()){
 }
 function articlePath(notification){
  const raw=String(notification.sourceUrl||notification.link||'');
+ if(/^\/research\/[a-z-]+\/[a-z0-9-]+$/.test(raw))return raw;
  if(raw.startsWith('/news/article.html'))return raw;
  if(/^https:\/\//.test(raw)&&!raw.includes('@'))return '/news/article.html?url='+encodeURIComponent(raw);
  return '/notifications.html';
 }
 function payloadFor(notification,id){return {title:String(notification.title||'FYNX notification').slice(0,120),body:String(notification.message||notification.body||'You have a new notification.').slice(0,600),url:origin+articlePath(notification),tag:'fynx-'+id};}
 async function sendEmail(user,payload,{testMode=false,fetcher=fetch}={}){
- const body=new URLSearchParams({from:'FYNX Finance World <notifications@mail.fynxfunded.com>',to:user.email,subject:payload.title.replace(/[\r\n]/g,' '),text:payload.body+'\n\nView and manage your notifications: '+origin+'/notifications.html\n\nYou enabled email alerts in FYNX. Turn them off in Notification Preferences.','o:tag':'fynx-web-notification'});
+ const body=new URLSearchParams({from:'FYNX Finance World <notifications@mail.fynxfunded.com>',to:user.email,subject:payload.title.replace(/[\r\n]/g,' '),text:payload.body+(payload.url&&payload.url.includes('/research/')?'\n\nRead the report: '+payload.url:'')+'\n\nView and manage your notifications: '+origin+'/notifications.html\n\nYou enabled email alerts in FYNX. Turn them off in Notification Preferences.','o:tag':'fynx-web-notification'});
  if(testMode)body.set('o:testmode','yes');
  const response=await fetcher('https://api.mailgun.net/v3/mail.fynxfunded.com/messages',{method:'POST',headers:{Authorization:'Basic '+Buffer.from('api:'+process.env.MAILGUN_API_KEY).toString('base64')},body,signal:AbortSignal.timeout(15000)});
  if(!response.ok)throw Error('Email provider HTTP '+response.status);
