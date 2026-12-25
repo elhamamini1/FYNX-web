@@ -95,7 +95,7 @@ test('lesson exercises are distinct and published research is linked from the ho
   const lessons = require('../content/product-seo.cjs').products.filter((p) => p.file.startsWith('learn/lessons/'));
   assert.equal(new Set(lessons.map((p) => p.audience)).size, lessons.length);
   const home = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
-  for (const id of ['events', 'lab', 'brief', 'methods']) assert.ok(home.includes('/research#' + id));
+  for (const id of ['events', 'lab', 'brief', 'methods']) assert.ok(home.includes('/research/studies#' + id));
 });
 
 test('all available instruments support the longest paired window and rebasing', () => {

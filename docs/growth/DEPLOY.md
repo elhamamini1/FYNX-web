@@ -34,6 +34,8 @@ git pull && firebase login && bash ops/deploy-growth.sh dashboard
 | --- | --- | --- |
 | Invitations | `bash ops/deploy-growth.sh invites` | `invites: true` |
 | Email | `FYNX_MAIL_POSTAL_ADDRESS="…" bash ops/deploy-growth.sh mail` | `mail: true` |
+| Research alerts | `bash ops/deploy-growth.sh research` | See [INSTITUTIONAL-RESEARCH.md](../INSTITUTIONAL-RESEARCH.md) |
+| Research clock | `bash ops/deploy-growth.sh clock` (needs `GITHUB_RESEARCH_TOKEN`) | Nothing |
 | Prices and trial | See [PRICING.md](PRICING.md) | |
 | Cloudflare totals | Create a token with Zone, Analytics, Read. `firebase functions:secrets:set CLOUDFLARE_ANALYTICS_TOKEN`, then step 2 with `FYNX_CLOUDFLARE_ZONES="id1,id2"` in front | |
 

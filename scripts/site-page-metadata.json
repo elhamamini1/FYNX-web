@@ -25,6 +25,12 @@
     "image": "home"
   },
   "research.html": {
+    "name": "Institutional Market Research",
+    "title": "Institutional Market Research: Daily, Weekly and Monthly | FYNX",
+    "description": "Global market research from FYNX: a Morning Note, midday brief and closing note, a weekly outlook, monthly strategy, sector heatmap, sentiment and catalysts.",
+    "image": "research"
+  },
+  "research/studies.html": {
     "name": "Market Studies and Daily Research",
     "description": "Compare gold, US equities and currency moves on Fed and jobless claims days. Replay historical closes and test portfolio drawdowns with FYNX.",
     "image": "research"
@@ -255,6 +261,12 @@
   "owner-growth.html": {
     "name": "Growth",
     "description": "Restricted FYNX owner growth figures.",
+    "image": "accounts",
+    "noindex": true
+  },
+  "owner-research.html": {
+    "name": "Research publishing",
+    "description": "Restricted FYNX owner page for research publishing.",
     "image": "accounts",
     "noindex": true
   },

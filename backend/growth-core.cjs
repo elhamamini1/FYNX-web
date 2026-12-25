@@ -2,7 +2,7 @@
 // Conversion counts for the website. Only fixed words and small numbers are accepted, and only daily totals are kept:
 // no account ID, address, cookie, page query, search text or money amount can reach storage.
 const TOOLS = new Set(require('./growth-tools.json'));
-const GROUPS = new Set(['home', 'dashboard', 'pro', 'welcome', 'terminal', 'news', 'intelligence', 'learn', 'markets', 'finance-map', 'money', 'calendar', 'calculator', 'signup', 'login', 'journal', 'invite', 'other']);
+const GROUPS = new Set(['home', 'dashboard', 'pro', 'welcome', 'terminal', 'news', 'intelligence', 'learn', 'markets', 'finance-map', 'money', 'research', 'calendar', 'calculator', 'signup', 'login', 'journal', 'invite', 'other']);
 const EVENTS = new Set(['visit', 'day', 'engaged', 'page', 'signup_open', 'signup_done', 'onboarding_done', 'onboarding_skip', 'pro_view', 'upgrade_click', 'checkout_start', 'checkout_cancel', 'checkout_return', 'promo_view', 'promo_click', 'promo_close']);
 const SOURCES = new Set(['direct', 'google', 'bing', 'search', 'ai', 'x', 'facebook', 'instagram', 'reddit', 'linkedin', 'youtube', 'tiktok', 'email', 'app', 'invite', 'referral']);
 const DEVICES = new Set(['phone', 'tablet', 'computer']);
