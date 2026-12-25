@@ -6,8 +6,8 @@ const {inspect,metadataFor,SITE}=require('./build-site-metadata.cjs');
 const {canonicalPath}=require('./url-routing.cjs');
 const {transform}=require('./build-product-seo.cjs');
 const root=path.resolve(__dirname,'..');
-test('all 61 catalog entries have an explicit discovery strategy without exposing private work',()=>{
- assert.equal(catalogStrategies.length,61);assert.equal(new Set(catalogStrategies.map(p=>p.name)).size,61);
+test('all 62 catalog entries have an explicit discovery strategy without exposing private work',()=>{
+ assert.equal(catalogStrategies.length,62);assert.equal(new Set(catalogStrategies.map(p=>p.name)).size,62);
  const data=catalogStrategies.find(p=>p.name==='FYNX Data');
  assert.equal(data.eligibility,'external-canonical');
  assert.equal(data.landingUrl,'https://data.fynxfinanceworld.com/');

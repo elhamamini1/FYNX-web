@@ -80,6 +80,14 @@ const keywords = {
     ],
     "intent": "external"
   },
+  "FYNX Trade": {
+    "primaryKeyword": "free demo trading account",
+    "secondaryKeywords": [
+      "online trading charts",
+      "practice trading platform"
+    ],
+    "intent": "external"
+  },
   "FYNX Funded": {
     "primaryKeyword": "simulated trading evaluation platform",
     "secondaryKeywords": [

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-25: FYNX Trade is listed on every FYNX platform
+- FYNX Trade (free demo) is in the product directory and menu, the shared footer, the phone menu, the homepage, About, and the platform bar of FYNX API, FYNX Data and FYNX Enterprise.
+- FYNX Funded now says "Purchases paused" instead of "Waitlist", because its site has no working waitlist form.
+
 ## 2026-12-24 — Finance tools: every topic has a tool
 
 - New: 20 free pages. Compare every US bank and credit union, hedge funds and private credit, company emissions and ESG scorecard, size of the financial system, development aid, public projects, budget tracker with property tax, raising capital, deal structures, risk and governance, cost of advice, and nine specialist tools (securitization, structured notes, trade finance, insurance and pensions, trading costs, arbitrage, market history, private funds, industry analysis).
