@@ -45,12 +45,16 @@ async function publish({D = require('./fynx-api-deploy.cjs'), dir = path.join(OU
 async function probe() {
   const base = `https://${REGION}-${PROJECT}.cloudfunctions.net/`, used = functionsOf(), results = []; let failed = 0;
   const call = async (url, options = {}) => { try { const r = await fetch(url, {...options, signal: AbortSignal.timeout(20000), redirect: 'manual'}); return {status: r.status, text: (await r.text()).slice(0, 2000)}; } catch (error) { return {status: error.name, text: ''}; } };
-  const post = (name, data, headers = {}) => call(base + name, {method: 'POST', headers: {'Content-Type': 'application/json', Origin: 'https://fynxnews.com', ...headers}, body: JSON.stringify(data)});
+  const post = (name, data, headers = {}) => call(base + name, {method: 'POST', headers: {'Content-Type': 'application/json', Origin: 'https://fynxnews.com', 'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36', ...headers}, body: JSON.stringify(data)});
+  const post2 = (url, data) => call(url, {method: 'POST', headers: {'Content-Type': 'application/json', Referer: 'https://fynxnews.com/auth/login'}, body: JSON.stringify(data)});
   const expect = async (label, work, ok) => { let r; for (let i = 0; i < 5; i++) { r = await work(); if (ok(r)) break; await new Promise(x => setTimeout(x, 8000)); } const pass = ok(r); if (!pass) failed++; results.push(`${pass ? 'PASS' : 'FAIL'} ${label} (${r.status})`); };
   if (used.includes('webGrowthEvent')) { await expect('visit counter refuses a made-up event', () => post('webGrowthEvent', {v: 1, source: 'google', device: 'phone', events: [{e: 'made_up', p: 'home'}]}), r => r.status === 400); await expect('visit counter refuses other websites', () => post('webGrowthEvent', {v: 1, source: 'google', device: 'phone', events: [{e: 'visit', p: 'home'}]}, {Origin: 'https://example.com'}), r => r.status === 403); }
   for (const name of ['webOwnerGrowth', 'webInvite', 'webMailConsent']) if (used.includes(name)) await expect(name + ' refuses signed-out calls', () => post(name, {data: {owner: true, action: 'status'}}), r => r.status === 401 && /UNAUTHENTICATED/.test(r.text));
   if (used.includes('webMailStop')) await expect('stop link needs a valid key', () => call(base + 'webMailStop?u=x&k=y'), r => r.status === 400);
   for (const name of ['fynxGrowthDaily', 'fynxGrowthReports', 'fynxGrowthContacts', 'fynxInviters', 'fynxInvites', 'fynxConsumerLive']) await expect(`database refuses public reads of ${name}`, () => call(`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/${name}?pageSize=1`), r => r.status === 403);
+  // Asks Google where sign-in would start. This shows that the provider is on for this site; it signs nobody in.
+  const key = fs.readFileSync(path.join(ROOT, 'auth/firebase.js'), 'utf8').match(/apiKey: "([^"]+)"/)[1];
+  for (const [name, host] of [['google.com', 'accounts.google.com'], ['apple.com', 'appleid.apple.com']]) await expect(`${name} sign-in can start from fynxnews.com`, () => post2(`https://identitytoolkit.googleapis.com/v1/accounts:createAuthUri?key=${key}`, {providerId: name, continueUri: 'https://fynx-c7a28.firebaseapp.com/__/auth/handler'}), r => r.status === 200 && r.text.includes(host));
   say(results.join('\n')); if (failed) process.exitCode = 1;
 }
 async function membership(step) {
