@@ -246,3 +246,35 @@ test('Terminal drawdown episode reports the first deepest session and recovery i
   assert.deepEqual(backtestDrawdownEpisode(view.dates, backtestDrawdownCurve(view.benchmark)),
     {depth:-.25,trough:dates[3],recovery:dates[4]});
 });
+
+test('101 Quant set adds only new strategies, with working links, sources and license', () => {
+  const {docs, overlap} = read('quant101'), core = read('en').docs;
+  const entries = Object.entries(docs);
+  assert.equal(entries.length, 75);
+  assert.equal(Object.keys(overlap).length, 26);
+  // Every upstream strategy is either imported or mapped to what the Terminal already had.
+  assert.deepEqual([...entries.map(([, d]) => d.number), ...Object.keys(overlap).map(Number)].sort((a, b) => a - b),
+    Array.from({length: 101}, (_, i) => i + 1));
+  for (const target of Object.values(overlap)) assert(Object.hasOwn(core, target) || ['BTEST', 'OPTIM', 'PAIRS'].includes(target), target);
+  const titles = new Set(Object.values(core).map(d => d.title.toLowerCase()));
+  for (const [key, d] of entries) {
+    assert(!Object.hasOwn(core, key) && !titles.has(d.title.toLowerCase()), key);
+    assert.equal(d.set, 'quant101');
+    assert(d.idea && d.markets && d.origin && !d.model, key);
+    assert.match(d.source, /^https:\/\/github\.com\/ruuOnChain\/101-Quant-Strategies\/blob\/[0-9a-f]{40}\/src\//);
+    assert.deepEqual(d.content.filter(x => x[0] === 'h2').map(x => x[1]), ['Why might it work?', 'The rules', 'Setup',
+      'How it fails (read this twice)', "Author's test results", 'Research source', 'Related strategies', 'Run it in Python', 'Strategy code']);
+    assert.match(JSON.stringify(d.content), /not independently verified by FYNX/);
+    // Search skips the last two blocks, which must stay the code.
+    assert.equal(d.content.at(-1)[0], 'pre');
+    (function visit(x) {
+      if (typeof x === 'string') { assert.doesNotMatch(x, /undefined|\bNone\b(?! of)/); return; }
+      if (x[0] === 'page') assert(Object.hasOwn(core, x[1]), x[1]);
+      x.slice(1).forEach(visit);
+    })(d.content.slice(0, -1));
+  }
+  assert.equal(new Set(entries.map(([, d]) => d.title)).size, 75);
+  assert.match(fs.readFileSync(path.join(__dirname, '../assets/data/terminal-quant/LICENSE-quant101.txt'), 'utf8'), /MIT License[\s\S]*RuuOnChain/);
+  const guides = Object.values(core).filter(d => d.idea).length + entries.length;
+  assert(fs.readFileSync(path.join(__dirname, '../assets/js/terminal/quantlab-strategy.js'), 'utf8').includes(guides + ' strategy guides'));
+});

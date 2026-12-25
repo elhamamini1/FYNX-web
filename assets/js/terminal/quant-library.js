@@ -2,7 +2,10 @@ import {models, practice, simulate, symbolsFor} from './quant-library-engine.js?
 
 const dataRoot = '/assets/data/terminal-quant/';
 const origin = 'https://github.com/maxdeg0/awesome-astra-trading/tree/081fcf4bf0979dd0bc5545ea2c28581e76f8d699';
+const quant101 = 'https://github.com/ruuOnChain/101-Quant-Strategies';
 const groups = {
+  trend: 'Trend following', momentum: 'Momentum', reversion: 'Mean reversion', statarb: 'Statistical arbitrage',
+  rates: 'Rates & carry', seasonality: 'Calendar effects', allocation: 'Portfolio construction', learning: 'Statistical learning',
   equities: 'Equities', 'multi-asset': 'Multi-asset', commodities: 'Commodities', currencies: 'Currencies',
   'options-volatility': 'Options & volatility', crypto: 'Crypto', 'market-microstructure': 'Microstructure',
   'learning-map': 'Learning map', foundations: 'Foundations', backtesting: 'Validation', onchain: 'On-chain',
@@ -16,7 +19,7 @@ const category = key => groups[key.split('/')[+key.startsWith('strategies/')]];
 const cache = new Map();
 async function data(name) {
   if (!cache.has(name)) {
-    const r = await fetch(dataRoot + name + '.json?v=20261213-qlib-1');
+    const r = await fetch(dataRoot + name + '.json?v=' + (name === 'quant101' ? '20261225-quant101-1' : '20261213-qlib-1'));
     if (!r.ok) throw Error('Library data unavailable');
     cache.set(name, await r.json());
   }
@@ -149,7 +152,10 @@ export async function mount(T, PG, root, arg) {
   const live = () => root.isConnected && PG.isOpen() && (account || 'guest') === scope;
   const requested = store.get('qlib-language') || document.documentElement.lang;
   const lang = Object.hasOwn(languages, requested) ? requested : 'en';
-  const {docs, prompts} = await data(lang);
+  // The second collection is English only. The original library still opens if it cannot load.
+  const [{docs: core, prompts}, added] = await Promise.all([data(lang), data('quant101').catch(() => null)]);
+  const docs = {...core, ...added?.docs};
+  const langOf = key => docs[key].set ? 'en' : lang;
   if (!live()) return;
   const guides = Object.keys(docs).filter(k => docs[k].idea);
   const lessons = Object.keys(docs).filter(k => !docs[k].idea);
@@ -205,6 +211,10 @@ export async function mount(T, PG, root, arg) {
   footer.append('Adapted and reformatted by FYNX from ', external('Awesome Astra Trading', origin),
     ' by @MAXdeg0 and ', external('awesome-claude-trading', 'https://github.com/RitOnchain/awesome-claude-trading'),
     ' by @RitOnchain · ', external('CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'), ' · ');
+  footer.append(external('101 Quant Strategies', quant101), ' by @RuuOnChain · ');
+  const mit = el('a', '', 'MIT license');
+  mit.href = dataRoot + 'LICENSE-quant101.txt'; mit.target = '_blank'; mit.rel = 'noopener';
+  footer.append(mit, ' · ');
   const license = el('a', '', 'Code license and credits');
   license.href = dataRoot + 'LICENSE.txt'; license.target = '_blank'; license.rel = 'noopener';
   footer.append(license, '. Educational material. Results are hypothetical and do not predict returns.');
@@ -252,10 +262,10 @@ export async function mount(T, PG, root, arg) {
 
   function reader(key) {
     const doc = docs[key], article = el('article', 'ql-article');
-    article.lang = lang;
+    article.lang = langOf(key);
     const actions = row();
     const title = el('h2', '', doc.title);
-    const meta = [category(key), doc.level, doc.period, doc.markets].filter(Boolean).join('  /  ');
+    const meta = [category(key), doc.level, doc.period, doc.origin, doc.markets].filter(Boolean).join('  /  ');
     article.append(el('div', 'ql-kicker', meta), title);
     if (doc.idea) {
       article.append(el('p', 'ql-idea', doc.idea));
@@ -328,7 +338,7 @@ export async function mount(T, PG, root, arg) {
     article.append(body);
     if (key === 'astra/templates/AGENTS.md') article.append(button('Download reference template', () =>
       download('research-template.txt', body.innerText)));
-    article.append(row(external('Original guide', origin.replace('/tree/', '/blob/') + '/' + (lang === 'en' ? '' : lang + '/') + key)));
+    article.append(row(external('Original guide', doc.source || origin.replace('/tree/', '/blob/') + '/' + (lang === 'en' ? '' : lang + '/') + key)));
     return article;
   }
 
@@ -348,8 +358,8 @@ export async function mount(T, PG, root, arg) {
     if (!study && arg && !selected && !Object.hasOwn(tabs, arg)) search.value = arg;
     const choices = [...new Set(keys.map(category))].sort();
     const filter = select('Topic', {'': 'All topics', ...Object.fromEntries(choices.map(s => [s, s]))}, view.filter);
-    const extra = select('Strategy level', {'': 'All levels', run: 'With model', ...Object.fromEntries(
-      [...new Set(keys.map(k => docs[k].level))].map(x => [x, x]))}, view.level);
+    const extra = select('Strategy level', {'': 'All levels', run: 'With model', ...(!study && added && {quant101: '101 Quant set'}),
+      ...Object.fromEntries([...new Set(keys.map(k => docs[k].level).filter(Boolean))].map(x => [x, x]))}, view.level);
     const wrap = el('div', 'ql-split' + (selected ? ' reading' : ''));
     const side = el('div', 'ql-index');
     const list = el('div', 'ql-list'), detail = el('div', 'ql-detail');
@@ -361,11 +371,13 @@ export async function mount(T, PG, root, arg) {
       const query = search.value.trim().toLowerCase();
       const byTitle = k => docs[k].title.toLowerCase().includes(query);
       const matches = keys.filter(k => (!filter.value || category(k) === filter.value) &&
-        (study || !extra.value || (extra.value === 'run' ? docs[k].model : docs[k].level === extra.value)) &&
+        (study || !extra.value || (extra.value === 'run' ? docs[k].model :
+          extra.value === 'quant101' ? docs[k].set : docs[k].level === extra.value)) &&
         (!query || (category(k) + ' ' + JSON.stringify(study ? docs[k] :
           {...docs[k], content: docs[k].content.slice(0, -2)})).toLowerCase().includes(query)))
         .sort((a, b) => Number(byTitle(b)) - Number(byTitle(a)));
       count.textContent = matches.length + ' / ' + keys.length + (study ? ' lessons' : ' strategies');
+      if (!study && !added) count.textContent += ' · 101 Quant set unavailable';
       list.replaceChildren();
       detail.replaceChildren();
       const current = matches.includes(selected) ? selected : matches[0];
@@ -375,8 +387,8 @@ export async function mount(T, PG, root, arg) {
       }
       for (const key of matches) {
         const d = docs[key], b = route('', key, 'ql-item');
-        b.lang = lang;
-        b.append(el('b', '', d.title), el('span', '', [category(key), d.level, d.period].filter(Boolean).join(' · ')));
+        b.lang = langOf(key);
+        b.append(el('b', '', d.title), el('span', '', [category(key), d.level, d.period, d.origin].filter(Boolean).join(' · ')));
         if (d.model) b.append(el('small', '', 'TEST'));
         if (current === key) b.setAttribute('aria-current', 'true');
         list.append(b);
