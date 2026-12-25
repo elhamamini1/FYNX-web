@@ -1358,7 +1358,7 @@
         document.head.append(css);
       }
       try {
-        const lib = await import('/assets/js/terminal/quant-library.js?v=20261213-qlib-drawdown-1');
+        const lib = await import('/assets/js/terminal/quant-library.js?v=20261218-qlib-drawdown-episodes-1');
         if (alive() && root.isConnected) await lib.mount(T, PG, root, arg);
       } catch (e) {
         T.report('qlib', e);

@@ -8,7 +8,7 @@ export function remember(search = location.search, now = Date.now()) {
   // The first invitation stays, so a later link cannot replace the friend who invited you.
   if (CODE.test(code) && !(old && now - old.at < 30 * DAY)) store({code, at: now}); return store()?.code || null;
 }
-const services = () => window.FynxInviteServices || Promise.all([import('/auth/firebase.js?v=20261206-clean-urls-1'), import('https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js'), import('https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js')]).then(([config, auth, fn]) => ({watch: next => auth.onAuthStateChanged(config.auth, next), call: fn.httpsCallable(fn.getFunctions(config.app, 'us-central1'), 'webInvite', {timeout: 20000})}));
+const services = () => window.FynxInviteServices || Promise.all([import('/auth/firebase.js?v=20261214-terminal-2'), import('https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js'), import('https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js')]).then(([config, auth, fn]) => ({watch: next => auth.onAuthStateChanged(config.auth, next), call: fn.httpsCallable(fn.getFunctions(config.app, 'us-central1'), 'webInvite', {timeout: 20000})}));
 export async function connect(user, call) {
   const code = store()?.code; if (!code || !user) return null;
   // Someone who already had an account was not invited to join.

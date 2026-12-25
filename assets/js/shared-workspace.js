@@ -1,5 +1,5 @@
 import {sync,subscribe,save,saveMany,remove,requireSync,accountData,imports,offerImport,stableID,storyID,membership} from './account-sync.js?v=20261210-sync-quota-1';
-import {auth} from '../../auth/firebase.js?v=20261206-clean-urls-1';
+import {auth} from '../../auth/firebase.js?v=20261214-terminal-2';
 const $=id=>document.getElementById(id),node=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
 const definitions={
  toolWorkspaces:{label:'Saved tool results',description:'The same verified calculations saved from your FYNX tools. Rename or delete a result here; open its tool to run a new calculation.',noCreate:true,fields:[['name','Saved result name']]},

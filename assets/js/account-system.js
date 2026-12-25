@@ -1,6 +1,6 @@
 import {save as saveSharedRecord, requireSync} from './account-sync.js?v=20261210-sync-quota-1';
 import { endAccountsSession } from './accounts/logout.js?v=20261206-clean-urls-1';
-import { auth, app } from "../../auth/firebase.js?v=20261206-clean-urls-1";
+import { auth, app } from "../../auth/firebase.js?v=20261214-terminal-2";
 import {
   getFirestore,
   doc,

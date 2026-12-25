@@ -1,6 +1,6 @@
 // FYNX Enterprise console: connection to Firebase Authentication and the enterpriseConsole function.
 // Kept separate from console.js so the interface can be tested without network access.
-import { app, auth } from '/auth/firebase.js?v=20261206-clean-urls-1';
+import { app, auth } from '/auth/firebase.js?v=20261214-terminal-2';
 import { onAuthStateChanged, reload, sendEmailVerification, signOut } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
 import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js';
 

@@ -126,7 +126,7 @@
   /* ------------------------------------------------------------------ data from FYNX pages */
   async function headlines(filterRe, limit = 4) {
     if (!window.FYNXMarketIntelligenceData) {
-      await Promise.all([loadScript('/assets/js/market-intelligence-data.js?v=20261212-quality-1'), loadScript('/assets/js/news-reader-links.js?v=20261206-clean-urls-1')]);
+      await Promise.all([loadScript('/assets/js/market-intelligence-data.js?v=20261221-story-photos-1'), loadScript('/assets/js/news-reader-links.js?v=20261221-report-1')]);
     }
     const D = window.FYNXMarketIntelligenceData; if (!D) return [];
     const edition = window.FynxEdition?.get?.() || 'us';
@@ -413,7 +413,7 @@
   }
   function build() {
     if (root) return;
-    loadCss('/assets/css/fynx-assistant.css?v=20261212-quality-1');
+    loadCss('/assets/css/fynx-assistant.css?v=20261224-ask-1');
     root = document.createElement('div'); root.className = 'fa-root';
     root.innerHTML = '<button type="button" class="fa-launch" aria-expanded="false" aria-controls="fa-panel"><span aria-hidden="true">✦</span> <b class="fa-label"><b>Ask FYNX</b></b></button>'
       + '<dialog id="fa-panel" class="fa-panel" aria-labelledby="fa-title" hidden><div class="fa-head"><div><strong id="fa-title">FYNX Assistant</strong><small>Markets, news and site help</small></div><div class="fa-head-actions"><button type="button" class="fa-new" aria-label="Start a new chat" title="New chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button type="button" class="fa-close" aria-label="Close assistant" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div></div>'
