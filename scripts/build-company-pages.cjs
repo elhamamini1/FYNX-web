@@ -3,7 +3,7 @@
 /* Write the company and Explore pages (content/company-pages.cjs) in the shared shell and register them. Safe to run again. */
 const fs = require('node:fs'), path = require('node:path');
 const {render, register} = require('./build-desk-pages.cjs');
-const pages = require('../content/company-pages.cjs'), root = path.resolve(__dirname, '..'), V = '20261225-boards-1';
+const pages = require('../content/company-pages.cjs'), root = path.resolve(__dirname, '..'), V = '20261225-boards-2';
 const read = f => fs.readFileSync(path.join(root, f), 'utf8'), write = (f, s) => fs.writeFileSync(path.join(root, f), s), url = p => '/' + p.key;
 const text = s => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 /* Structured data only where the page really shows questions with answers. */

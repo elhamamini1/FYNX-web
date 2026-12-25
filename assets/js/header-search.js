@@ -1,9 +1,9 @@
 /* The panel under the search box at the top of every page. Empty box: topics to explore. While typing: matching sections,
  * tools and lessons, and the newest headlines, then a full search of the news or the library. Enter goes to the library when
  * a tool or lesson matches, and to the news search when none does. What is typed stays in the browser until a search is opened. */
-import './public-sections.js?v=20261225-boards-1';
+import './public-sections.js?v=20261225-boards-2';
 
-const TOPICS = [['Latest', '/news'], ['AI', '/news/artificial-intelligence'], ['Crypto', '/news/crypto'], ['Stocks', '/news/stocks'], ['Fixed Income', '/news/fixed-income'], ['Management & Work', '/news/management-work'],
+const TOPICS = [['Latest', '/news'], ['AI', '/news/artificial-intelligence'], ['Crypto', '/news/crypto-news'], ['Stocks', '/news/stocks'], ['Fixed Income', '/news/fixed-income'], ['Future of Work', '/news/future-of-work'],
   ['ETFs', '/news/etfs'], ['Deals', '/news/deals'], ['Economics', '/news/economics'], ['Energy', '/news/energy'], ['Market prices', '/markets/stocks'], ['Help Center', '/help']];
 const INDEX = 'https://raw.githubusercontent.com/elhamamini1/FYNX-web/world-data/news-search-index.json';
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };

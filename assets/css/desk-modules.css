@@ -31,3 +31,11 @@
 .dm-teams li{break-inside:avoid;padding:8px 0;border-bottom:1px solid var(--newsroom-line,rgba(127,127,127,.28));font-size:14px}
 .dm-teams li a,.dm-teams li strong{font-weight:700;color:inherit}
 .dm-teams .dm-meta{display:block}
+.dm-big{margin:4px 0 2px}
+.dm-big b{font-size:30px;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.dm-terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0 32px;margin:0}
+.dm-terms div{padding:12px 0;border-bottom:1px solid var(--newsroom-line,rgba(127,127,127,.28))}
+.dm-terms dt{font-size:15px;font-weight:700}
+.dm-terms dd{margin:4px 0 0;font-size:14px;line-height:1.5;opacity:.85}
+.dm-guide{margin:40px 0 32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.dm-guide .newsroom-guide-points p,.dm-guide .newsroom-guide-intro>p:last-child{font-size:14px}

@@ -7,7 +7,7 @@
     ['Top stories', [
       ['Home','/'], ['Latest Headlines','/news'], ['Breaking News','breaking'],
       ['Live Coverage','live-coverage'], ['World','/news/world'],
-      ['United States','united-states'], ['Politics & Policy','/news/politics'],
+      ['United States','united-states'], ['White House','white-house'], ['Politics & Policy','/news/politics'],
       ['Business','business'], ['Economics','/news/economics'],
       ['Markets & Finance','/news/markets'], ['Finance','/news/finance'],
       ['Industries','/news/industries'], ['Technology','/news/technology'],
@@ -16,12 +16,31 @@
       ['Opinion','/opinion'], ['Free Expression','free-expression']
     ]],
     ['Markets', [
-      ['Deals','deals'], ['Fixed Income','fixed-income'], ['ETFs','etfs'], ['FX','forex'], ['Crypto','crypto'],
-      ['Stocks','stocks'], ['Commodities','commodities'], ['Private Markets','private-markets'],
+      ['Deals','deals'], ['Fixed Income','fixed-income'], ['FX','forex'], ['Stocks','stocks'], ['Commodities','commodities'],
       ['Stock prices','/markets/stocks'], ['World indexes','/markets/indexes'], ['Futures prices','/markets/futures'],
       ['Rates & Bonds','/markets/rates-bonds'], ['Exchange rates','/markets/exchange-rates'], ['Commodity futures','/markets/commodities'],
       ['Energy prices','/markets/energy'], ['Sector performance','/markets/sectors'], ['ETF prices','/markets/etfs'],
       ['Economic Calendar','/calendar'], ['Earnings Calendar','/earnings']
+    ]],
+    // Topic sections with their own reference material (content/topic-sections.cjs).
+    ['Business & Industries', [
+      ['Small Business','small-business'], ['Entrepreneurs','entrepreneurs'], ['Retail','retail'],
+      ['Manufacturing','manufacturing'], ['Aerospace & Defense','aerospace-defense'], ['Transportation','transportation'],
+      ['Food & Drink Business','food-business'], ['Media Industry','media-industry'], ['Advertising & Marketing','advertising'],
+      ['Law & Courts','law']
+    ]],
+    ['Tech & Innovation', [
+      ['Cybersecurity','cybersecurity'], ['Cloud & Data Centers','cloud-computing'], ['Enterprise Tech','enterprise-tech'],
+      ['Consumer Tech','consumer-tech'], ['Gaming','gaming'], ['Social Media','social-media'],
+      ['Creator Economy','creator-economy'], ['Venture Capital & IPOs','venture-capital']
+    ]],
+    ['Leadership & Careers', [
+      ['Leadership','leadership'], ['CEOs & Boardrooms','ceos'], ['Women in Business','women-in-business'],
+      ['Careers & Jobs','careers'], ['Future of Work','future-of-work'], ['Colleges & Universities','colleges']
+    ]],
+    ['Wealth & Investing', [
+      ['Billionaires','billionaires'], ['Wealth Management','wealth-management'], ['Money & Politics','money-politics'],
+      ['ETFs & Funds','etfs'], ['Hedge Funds & Private Equity','private-equity'], ['Fintech','fintech'], ['Crypto News','crypto-news']
     ]],
     // US states (assets/js/places.js). City pages stay out of the open list; menu search still finds them.
     ['Local News', [
@@ -122,7 +141,8 @@
     ['Health', [
       ['Health','health'], ['Medical Research','medical-research'],
       ['Nutrition','nutrition'], ['Fitness','fitness'], ['Mental Health','mental-health'],
-      ['Healthcare Industry','healthcare-industry'], ['Public Health','public-health']
+      ['Healthcare Industry','healthcare-industry'], ['Public Health','public-health'],
+      ['Medical Devices','medical-devices']
     ]],
     ['Lifestyle & Culture', [
       ['Travel','travel'], ['Culture','culture'], ['Arts','arts'],
@@ -130,11 +150,11 @@
       ['Entertainment','entertainment'], ['Fashion','fashion'], ['Luxury','luxury'],
       ['Food and Dining','food'], ['Books','books'],
       ['Movies','movies'], ['Music','music'], ['Architecture','architecture'],
-      ['Design','design']
+      ['Design','design'], ['Beauty','beauty'], ['Watches & Jewelry','watches'],
+      ['Wine & Spirits','spirits'], ['Yachts & Private Jets','yachts-jets']
     ]],
     ['Work & Life', [
-      ['Wealth','wealth'], ['Management & Work','management-work'], ['Cities','cities'], ['Equality','equality'],
-      ['Law & Regulation','law'], ['Investigations','investigations'], ['Weekend','weekend']
+      ['Cities','cities'], ['Equality','equality'], ['Investigations','investigations'], ['Weekend','weekend']
     ]],
     ['Personal Finance', [
       ['My Money dashboard','/personal-finance'], ['Budget planner','/personal-finance/budgeting'], ['Income and spending','/personal-finance/income-and-expenses'],
@@ -145,7 +165,7 @@
       ['Personal Finance','personal-finance'], ['Saving Money','saving'],
       ['Banking','banking'], ['Credit Cards','credit-cards'], ['Credit Scores','credit-scores'],
       ['Taxes','taxes'], ['Retirement','retirement'],
-      ['Insurance','insurance'], ['Investing','investing'], ['Debt Management','debt'],
+      ['Insurance','insurance'], ['Investing','investing'], ['Debt Management','debt'], ['Student Loans','student-loans'],
       ['Financial Education','financial-education']
     ]],
     ['Business & investing tools', [
@@ -175,7 +195,7 @@
     ]],
     ['Explore & help', [
       ['FYNX Originals','/originals'], ['Explainers','/explainers'], ['Graphics','/graphics'], ['Events and Q&A','/events'],
-      ['Submit a tip','/submit-a-tip'], ['Help Center','/help'], ['What’s new','/updates'], ['Press','/press'], ['Careers','/careers']
+      ['Submit a tip','/submit-a-tip'], ['Help Center','/help'], ['What’s new','/updates'], ['Press','/press'], ['Work at FYNX','/careers']
     ]],
     ['Editions & more', [
       ['Daily Edition','daily-edition'], ['Weekly Edition','weekly-edition'],

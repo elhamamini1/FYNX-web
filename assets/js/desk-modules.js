@@ -5,6 +5,7 @@
 (function (root) {
   'use strict';
   const BASE = 'https://raw.githubusercontent.com/elhamamini1/FYNX-web/world-data/';
+  const FINANCE = 'https://raw.githubusercontent.com/elhamamini1/FYNX-web/finance-data/us.json'; // scripts/refresh-finance-data.cjs, twice a day
   const DESKS = {
     earth: ['hazards', 'temperature', 'co2'], 'natural-disasters': ['hazards', 'storms'], oceans: ['storms', 'temperature'],
     climate: ['temperature', 'co2'], 'climate-solutions': ['co2', 'temperature'], 'environmental-research': ['co2', 'temperature'],
@@ -14,7 +15,17 @@
     'mental-health': ['support', 'research:mental'], arts: ['art:arts'], architecture: ['art:architecture'], design: ['art:design'],
     fashion: ['art:textiles'], style: ['art:textiles'], books: ['books'], travel: ['travel'],
     basketball: ['teams:nba'], 'american-football': ['teams:nfl'], baseball: ['teams:mlb'], hockey: ['teams:nhl'],
-    'teams-players': ['teams:nba', 'teams:nfl', 'teams:mlb', 'teams:nhl']
+    'teams-players': ['teams:nba', 'teams:nfl', 'teams:mlb', 'teams:nhl'],
+    // Topic sections: official US series (id from scripts/refresh-finance-data.cjs).
+    billionaires: ['series:WFRBSTP1300', 'series:WFRBSB50215'], 'wealth-management': ['series:WFRBST01134', 'series:BOGZ1LM654090000Q'],
+    'white-house': ['series:MTSDS133FMS', 'series:GFDEGDQ188S'], etfs: ['series:BOGZ1FL564090005Q', 'series:BOGZ1LM654090000Q', 'series:MMMFFAQ027S'],
+    'private-equity': ['series:BOGZ1FL624090005Q', 'series:LNFACBW027SBOG'], fintech: ['series:TERMCBCCALLNS', 'series:DRCCLACBS'],
+    careers: ['series:UNRATE', 'series:JTSJOL', 'series:JTSQUR', 'series:CES0500000003'], 'future-of-work': ['series:JTSQUR', 'series:CES0500000003'],
+    colleges: ['series:LNS14027662', 'series:UNRATE'], 'women-in-business': ['series:LNS11300002'], 'small-business': ['series:BABATOTALSAUS', 'series:DPRIME', 'series:BUSLOANS'],
+    entrepreneurs: ['series:BABATOTALSAUS', 'series:BAHBATOTALSAUS'], retail: ['series:RSXFS', 'series:ECOMPCTSA'], manufacturing: ['series:IPMAN', 'series:MANEMP', 'series:TLMFGCONS'],
+    'aerospace-defense': ['series:FDEFX', 'series:ADEFNO'], transportation: ['series:TSIFRGHT', 'series:CUSR0000SETG01', 'series:WPU3012', 'series:DJFUELUSGULF'],
+    'food-business': ['series:CUSR0000SAF11', 'series:CUSR0000SEFV', 'series:RSFSDP', 'series:APU0000717311'], 'media-industry': ['series:USINFO'],
+    'enterprise-tech': ['series:B985RC1Q027SBEA'], 'cloud-computing': ['series:APU000072610', 'series:B985RC1Q027SBEA'], law: ['series:CES6054110001']
   };
   const FILE = {hazards: 'hazards', temperature: 'earth', co2: 'earth', storms: 'earth', launches: 'earth', spaceWeather: 'earth',
     recalls: 'health', research: 'health', art: 'culture', books: 'culture', travel: 'culture', teams: 'teams'};
@@ -40,7 +51,7 @@
     const ys = points.map(p => p[1]), lo = Math.min(...ys), hi = Math.max(...ys), W = 320, H = 70, n = points.length;
     const d = points.map((p, i) => (i ? 'L' : 'M') + (4 + (W - 8) * i / (n - 1)).toFixed(1) + ' ' + (H - 4 - (H - 8) * (p[1] - lo) / (hi - lo || 1)).toFixed(1)).join('');
     const ns = 'http://www.w3.org/2000/svg', svg = doc.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('class', 'dm-spark'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', label);
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('class', 'dm-spark'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', label);
     const path = doc.createElementNS(ns, 'path'); path.setAttribute('d', d); svg.append(path);
     return svg;
   }
@@ -179,6 +190,34 @@
     input.addEventListener('input', () => { const q = input.value.trim().toLowerCase(); for (const li of ul.children) li.hidden = !!q && !li.dataset.name.includes(q); });
     box.append(label, ul); source(box, s); return box;
   };
+  // One official series: latest value, change on a year earlier and its history.
+  const whole = n => Math.round(n).toLocaleString('en-US'), dollars = (n, tail = '') => { const a = Math.abs(n), [v, u] = a >= 1e12 ? [n / 1e12, ' trillion'] : a >= 1e9 ? [n / 1e9, ' billion'] : [n / 1e6, ' million']; return `${v < 0 ? '−' : ''}$${Math.abs(v).toFixed(Math.abs(v) >= 100 ? 0 : 1)}${u}${tail}`; };
+  function amount(v, unit) {
+    if (unit === '%') return v.toFixed(1) + '%';
+    if (/^USD (millions|billions)/.test(unit)) return dollars(v * (unit.includes('millions') ? 1e6 : 1e9), unit.includes('a year') ? ' a year' : '');
+    if (unit === 'thousands') return v >= 1000 ? (v / 1000).toFixed(1) + ' million' : whole(v * 1000);
+    if (/^USD an? /.test(unit)) return '$' + v.toFixed(v < 1 ? 3 : 2) + unit.slice(3);
+    if (unit === 'index') return 'Index ' + v.toFixed(1);
+    return whole(v);
+  }
+  function period(d, every) {
+    const t = new Date(d + 'T12:00:00Z');
+    return every === 'Quarterly' ? `Q${Math.floor(t.getUTCMonth() / 3) + 1} ${t.getUTCFullYear()}` : every === 'Monthly' ? when(t, {month: 'long', year: 'numeric', timeZone: 'UTC'}) : every === 'Yearly' ? String(t.getUTCFullYear()) : dateOnly(d);
+  }
+  R.series = (s) => {
+    const points = s.points.filter(p => Number.isFinite(p[1])), [d, v] = points[points.length - 1];
+    const target = `${Number(d.slice(0, 4)) - 1}${d.slice(4)}`, before = points.filter(p => p[0] <= target).pop();
+    const box = panel(s.name, null, null), line = el('p', 'dm-big'), signed = points.some(p => p[1] < 0);
+    line.append(el('b', '', amount(v, s.unit)), el('span', 'dm-meta', ' ' + period(d, s.every))); box.append(line);
+    if (before && before[1] && !signed && Date.parse(target) - Date.parse(before[0]) < 45 * 864e5) {
+      const diff = s.unit === '%' ? v - before[1] : (v / before[1] - 1) * 100, text = Math.abs(diff).toFixed(1);
+      box.append(el('p', 'dm-note', text === '0.0' ? 'Almost unchanged from a year earlier.' : `${diff > 0 ? 'Up' : 'Down'} ${text}${s.unit === '%' ? ' percentage points' : '%'} from a year earlier.`));
+    }
+    const g = spark(points, `${s.name}, ${period(points[0][0], s.every)} to ${period(d, s.every)}`);
+    if (g) box.append(g, axis(period(points[0][0], s.every), period(d, s.every)));
+    const p = el('p', 'dm-src'); p.append('Source: ', link(`${s.publisher}, via FRED`, s.url), ` · ${s.every.toLowerCase()} · retrieved ${when(s.retrieved)}`, s.stale ? ' · last saved values (latest update failed)' : ''); box.append(p);
+    return box;
+  };
   async function getJSON(url) {
     const ctl = typeof AbortController === 'function' ? new AbortController() : null;
     const t = setTimeout(() => ctl?.abort(), 9000);
@@ -188,6 +227,7 @@
     const desk = host.dataset.deskModule, mods = DESKS[desk];
     if (!mods) return;
     const files = {};
+    if (mods.some(m => m.startsWith('series:'))) files.finance = getJSON(FINANCE);
     for (const m of mods) { const f = FILE[m.split(':')[0]]; if (f && !(f in files)) files[f] = getJSON(BASE + f + '.json'); }
     const data = {};
     for (const [f, p] of Object.entries(files)) data[f] = await p;
@@ -196,12 +236,14 @@
       const [kind, part] = m.split(':');
       let box = null;
       try {
-        if (kind === 'support') box = R.support();
+        if (kind === 'series') { const s = data.finance?.series?.[part]; if (!s && data.finance) continue; box = s ? R.series(s) : null; }
+        else if (kind === 'support') box = R.support();
         else if (kind === 'hazards') box = data.hazards ? R.hazards(data.hazards) : null;
         else { const s = data[FILE[kind]]?.[{art: 'artworks', teams: 'leagues'}[kind] || kind]; box = s?.data ? R[kind](s, part) : null; }
       } catch (e) { box = null; }
-      if (!box) { box = panel({launches: 'Upcoming rocket launches', spaceWeather: 'Space weather', co2: 'Atmospheric carbon dioxide', temperature: 'Global surface temperature', storms: 'Active tropical storms', hazards: 'Earthquakes and disaster alerts', recalls: 'FDA recalls', research: 'New research', art: 'From a public-domain collection', books: 'Trending books', travel: 'Travel advisories', teams: 'Teams'}[kind] || 'Reference data'); box.append(el('p', 'dm-note', 'This data is unavailable right now. It updates hourly; please check again later.')); }
+      if (!box) { box = panel({launches: 'Upcoming rocket launches', spaceWeather: 'Space weather', co2: 'Atmospheric carbon dioxide', temperature: 'Global surface temperature', storms: 'Active tropical storms', hazards: 'Earthquakes and disaster alerts', recalls: 'FDA recalls', research: 'New research', art: 'From a public-domain collection', books: 'Trending books', travel: 'Travel advisories', teams: 'Teams', series: 'Official figures'}[kind] || 'Reference data'); box.append(el('p', 'dm-note', kind === 'series' ? 'This data is unavailable right now. It updates twice a day; please check again later.' : 'This data is unavailable right now. It updates hourly; please check again later.')); }
       host.append(box);
+      if (kind === 'series' && !data.finance) break; // One message, not one for each series.
     }
   }
   const api = {DESKS, FILE, R, mount};

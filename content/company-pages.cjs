@@ -65,7 +65,7 @@ const EXPLAIN = [
 ];
 
 const UPDATES = [
-  ['December 25, 2026', 'New sections, market pages and search', 'Markets and Work &amp; Life sections, nine market data pages, this page, a Help Center, topic buttons in search and a clearer cookie notice.', '/markets/stocks', 'See market prices'],
+  ['December 25, 2026', 'New sections, market pages and search', 'Nine market data pages, new Markets and Work &amp; Life sections, this page, a Help Center, topic buttons in search and a clearer cookie notice.', '/markets/stocks', 'See market prices'],
   ['December 25, 2026', 'Local and country news', 'A page for every US state and for countries and regions around the world, with headlines, videos and weather.', '/news/local-news', 'Choose your state'],
   ['December 25, 2026', 'FYNX Trade in every menu', 'The free practice account for forex, stocks, gold and crypto is listed on every FYNX platform. Demo money has no value.', 'https://www.fynxfunded.com/trade', 'Open FYNX Trade'],
   ['December 24, 2026', 'FYNX Institutional Research', 'Six regular reports, from the Morning Note to the Monthly Global Strategy, with a source for every number.', '/research', 'Open research'],

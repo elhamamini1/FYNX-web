@@ -3,6 +3,13 @@ on:
   pull_request:
     paths:
       - 'scripts/news-desks.cjs'
+      - 'content/topic-sections.cjs'
+      - 'assets/js/content-relevance.js'
+      - 'assets/js/desk-modules.js'
+      - 'scripts/build-sections.cjs'
+      - 'scripts/collect-news.py'
+      - 'scripts/news-topics.txt'
+      - 'scripts/test-topic-sections.cjs'
       - 'assets/js/coverage.js'
       - 'assets/js/local-news.js'
       - 'assets/js/places.js'
@@ -38,3 +45,4 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: node --check scripts/test-news-world.cjs
       - run: node --test scripts/test-news-world.cjs
+      - run: node --test scripts/test-topic-sections.cjs

@@ -1,19 +1,10 @@
 'use strict';
-const fs = require('node:fs'), path = require('node:path');
-const {CITIES, PLACES, HUBS, accepts, deskOf} = require('../assets/js/local-news.js');
-
-const {accepts: relevant} = require('../assets/js/content-relevance.js');
-
-// Topic sections newer than the snapshot use the collector's own rules (scripts/news-topics.txt), with the relevance check.
-const NEW_TOPICS = ['deals', 'fixed-income', 'etfs', 'private-markets', 'wealth', 'management-work', 'cities', 'equality', 'investigations', 'law'];
-const WEEKEND = ['travel', 'food', 'books', 'movies', 'music', 'arts'];
-function topicRules() {
-  const lines = fs.readFileSync(path.join(__dirname, 'news-topics.txt'), 'utf8').trim().split('\n');
-  return new Map(lines.map(line => { const i = line.indexOf(': '); return [line.slice(0, i), new RegExp('(?<!\\w)(?:' + line.slice(i + 2) + ')(?!\\w)', 'i')]; }));
-}
+const {CITIES, PLACES, HUBS, accepts, deskOf, headline} = require('../assets/js/local-news.js');
+const relevance = require('../assets/js/content-relevance.js');
+const topics = Object.keys(require('../content/topic-sections.cjs'));
 
 // Older snapshots predate the place feeds (cities, US states, countries and
-// regions). Keep any collected desks, including explicit empty ones, and
+// regions) and the topic sections. Keep any collected desks, including explicit empty ones, and
 // derive only missing desks from the same snapshot.
 function newsDesks({reports, desks}) {
   const result = {...desks};
@@ -32,9 +23,16 @@ function newsDesks({reports, desks}) {
     const stories = new Set(places.flatMap(place => result[deskOf(place)]));
     result[hub] ??= [...stories].sort(newestFirst).slice(0, 120);
   }
-  const rules = topicRules();
-  for (const key of NEW_TOPICS) result[key] ??= english.filter(i => rules.get(key).test(reports[i][1]) && relevant({title: reports[i][1]}, key)).slice(0, 80);
-  result.weekend ??= [...new Set(WEEKEND.flatMap(key => result[key] || []))].sort(newestFirst).slice(0, 120);
+  for (const topic of topics) {
+    const seen = new Set();
+    result[topic] ??= english.filter(i => {
+      // The same agency story often appears under several mastheads. Keep the newest copy.
+      const key = headline(reports[i][1]).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+      return relevance.accepts({title: reports[i][1]}, topic) && !seen.has(key) && seen.add(key);
+    }).slice(0, 80);
+  }
+  // Weekend gathers the slower desks, as the collector does.
+  result.weekend ??= [...new Set(['travel', 'food', 'books', 'movies', 'music', 'arts'].flatMap(key => result[key] || []))].sort(newestFirst).slice(0, 120);
   return result;
 }
 

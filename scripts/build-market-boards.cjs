@@ -5,7 +5,7 @@
 const fs = require('node:fs'), path = require('node:path');
 const {render, register} = require('./build-desk-pages.cjs');
 const {BOARDS} = require('../assets/js/desk/board-core.js');
-const root = path.resolve(__dirname, '..'), V = '20261225-boards-1';
+const root = path.resolve(__dirname, '..'), V = '20261225-boards-2';
 const read = f => fs.readFileSync(path.join(root, f), 'utf8'), write = (f, s) => fs.writeFileSync(path.join(root, f), s);
 const esc = v => String(v).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 /* key, board, menu label, heading, title, description, news section, guides, further links */

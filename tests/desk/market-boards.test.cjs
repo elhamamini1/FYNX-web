@@ -36,15 +36,15 @@ test('company pages do not claim jobs, events or phone lines that do not exist',
   const all = company.map(p => p.body).join(' '); assert.doesNotMatch(all, /tel:|\+\d[\d ()-]{7,}/); assert.match(company.find(p => p.key === 'careers').lead, /no open positions/i); assert.match(company.find(p => p.key === 'events').body, /no live Q&amp;A session/);
 });
 test('new sections accept their subject and refuse the usual look-alikes', () => {
-  const yes = {deals: 'Lakeland Dairies and Tirlán explore potential merger', 'fixed-income': 'Treasury yields inch lower as investors weigh the economy', etfs: 'Bitcoin ETFs post $274 million in net outflows for the week', 'private-markets': 'Blackstone raises new private credit fund', 'management-work': 'Oracle layoffs: how many jobs could be at risk', cities: 'Sacramento plans new bike lanes along Bell Street', equality: 'Gender pay gap widens at large banks', law: 'Judge orders restoration of California clean energy grants', wealth: 'Wealth managers court the next generation', investigations: 'Founder sentenced for $2M Ponzi scheme'};
-  const no = {deals: 'New Frieren spinoff is finally available for fans', 'fixed-income': 'Judge sets bail, bond hearing set at noon', cities: 'Manchester City win at home', equality: 'Private equity is cashing in on autism therapy', wealth: 'A wealth of experience on the bench', 'private-markets': 'Apollo 11 anniversary marked in Houston'};
+  const yes = {deals: 'Lakeland Dairies and Tirlán explore potential merger', 'fixed-income': 'Treasury yields inch lower as investors weigh the economy', cities: 'Sacramento plans new bike lanes along Bell Street', equality: 'Gender pay gap widens at large banks', investigations: 'Founder sentenced for $2M Ponzi scheme', forex: 'Yen weakens as dollar climbs', stocks: 'Wall Street shares slip', commodities: 'Gold steadies as oil slides'};
+  const no = {deals: 'New Frieren spinoff is finally available for fans', 'fixed-income': 'Judge sets bail, bond hearing set at noon', cities: 'Manchester City win at home', equality: 'Private equity is cashing in on autism therapy'};
   for (const [desk, title] of Object.entries(yes)) assert(R.matchesTopic({title}, desk), desk); for (const [desk, title] of Object.entries(no)) assert(!R.matchesTopic({title}, desk), desk);
 });
 test('header search finds a subject by the start of a word and sends news subjects to the news', async () => {
   globalThis.window = {FynxSections: {groups}};
   const S = await import(pathToFileURL(path.join(root, 'assets/js/header-search.js')).href), library = JSON.parse(read('assets/resource-index.json'));
   assert(S.matches('Interest rates today', 'rat')); assert(!S.matches('Strategy', 'rat')); assert(!S.matches('anything', '  '));
-  assert.equal(S.findSections('fixed')[0].href, '/news/fixed-income'); assert(S.findSections('careers').some(s => s.href === '/careers'));
+  assert.equal(S.findSections('fixed')[0].href, '/news/fixed-income'); assert(S.findSections('careers').some(s => s.href === '/news/careers')); assert(S.findSections('graphics').some(s => s.href === '/graphics'));
   assert.equal(S.findTools(library, 'tesla').length, 0); assert(S.findTools(library, 'margin').length); assert.equal(S.findTools(library, 'position size')[0].href, '/tools/position-size');
   const rows = [['2026-12-25', 'Tesla sells a car', 'https://a.example/1', 'en', 'markets'], ['2026-12-25', 'Tesla sells a car', 'https://b.example/1', 'en', 'markets'], ['2026-12-25', 'Tesla vende', 'https://c.example/1', 'es', 'markets']]; assert.equal(S.findHeadlines(rows, 'tesla').length, 1);
 });

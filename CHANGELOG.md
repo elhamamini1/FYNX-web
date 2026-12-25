@@ -2,7 +2,7 @@
 
 ## 2026-12-25: Markets and Work & Life sections, market data pages, Help Center and search topics
 
-- New news sections: Deals, Fixed Income, ETFs, FX, Crypto, Stocks, Commodities, Private Markets, Wealth, Management & Work, Cities, Equality, Law & Regulation, Investigations and Weekend. Each has its own rules, introduction and matching tools.
+- New news sections: Deals, Fixed Income, FX, Stocks, Commodities, Cities, Equality, Investigations and Weekend, in the topic section design.
 - New market data pages: `/markets/stocks`, `indexes`, `futures`, `rates-bonds`, `exchange-rates`, `commodities`, `energy`, `sectors` and `etfs`. Delayed quotes, longer changes, 52-week range, 30-day line and news. The data job writes a small `boards.json`; until its next run the pages read `markets.json`.
 - New company and Explore pages: Help Center, Submit a tip, Events and Q&A, Graphics, Explainers, Originals, What's new, Press and Careers.
 - Header: Markets has its own menu with news, data and prices. More has six groups. The side menu, footer and products menu list the new pages.
@@ -10,6 +10,14 @@
 - Cookies: on a computer the notice is one bar across the bottom with Manage preferences, Reject and Accept. The rules are unchanged.
 - Privacy page: categories of information and "Do not sell or share". Cookie Policy: ad choices. Terms: trademarks. An owner or lawyer should read these texts.
 - Details: `docs/market-boards.md`.
+
+## 2026-12-25: 38 new topic sections
+- New: 38 news sections, in four new menu groups (Business & Industries, Tech & Innovation, Leadership & Careers, Wealth & Investing) and in Top stories, Health, Lifestyle & Culture and Personal Finance.
+- Each page has live stories, a reading guide, key terms, official sources and FYNX tools. 21 pages also show official US figures with the value, the change on a year earlier, a chart and the source.
+- Stories: each topic has its own matching rules (`assets/js/content-relevance.js`, `scripts/news-topics.txt`). The first hourly run fills the new pages from stories already published on other sections.
+- An agency story that runs under several mastheads is now listed once in a section.
+- Data job: 24 more FRED series. A chart appears after the job has collected its series.
+- Content: `content/topic-sections.cjs`. Checks: `scripts/test-topic-sections.cjs`.
 
 ## 2026-12-25: FYNX Trade is listed on every FYNX platform
 - FYNX Trade (free demo) is in the product directory and menu, the shared footer, the phone menu, the homepage, About, and the platform bar of FYNX API, FYNX Data and FYNX Enterprise.

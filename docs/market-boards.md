@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | Market data pages | `scripts/build-market-boards.cjs` (text), `assets/js/desk/board-core.js` (instruments) | `node scripts/build-market-boards.cjs` |
 | Help, tips, events, press, careers and the other company pages | `content/company-pages.cjs` | `node scripts/build-company-pages.cjs` |
-| News sections | `assets/js/public-sections.js` (menu), `scripts/news-topics.txt` (collector), `assets/js/content-relevance.js` (what belongs), `DESK_DETAILS` in `scripts/build-sections.cjs` (introduction and tools) | `npm run build:site` |
+| News sections | `assets/js/public-sections.js` (menu), `scripts/news-topics.txt` (collector), `assets/js/content-relevance.js` (what belongs), `content/topic-sections.cjs` or `content/market-sections.cjs` (guide, terms, sources, tools) | `npm run build:site` |
 | Header menus | `mountTopics` in `assets/js/terminal-header.js` | |
 | Search suggestions | `assets/js/header-search.js` | |
 
