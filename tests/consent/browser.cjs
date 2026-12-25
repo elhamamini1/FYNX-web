@@ -40,7 +40,8 @@ const layout = p => p.evaluate(() => {
       try {
         await go(p, url);
         // A page that asks visitors to sign in shows one question at a time; the banner follows when that is closed.
-        if (await p.locator('.fx-gg').waitFor({state: 'visible', timeout: ['/journal', '/news/your-news'].includes(url) ? 9000 : 1}).then(() => true, () => false)) { await p.waitForTimeout(2500); await p.locator('.fx-gg').getByRole('button').last().click(); }
+        if (await p.locator('.fx-gg').waitFor({state: 'visible', timeout: ['/journal', '/news/your-news'].includes(url) ? 9000 : 1}).then(() => true, () => false)) { await p.waitForTimeout(2500); const later = p.locator('.fx-gg').getByRole('button').last();
+          if (!await later.count()) { check(`${name}: members-only page stays uncounted`, !counted.length && !await saved(p)); clear++; continue; } await later.click(); }
         if (!check(`${name}: banner appears`, await waits(bar(p)))) continue; await p.waitForTimeout(1700);
         const l = await layout(p); check(`${name}: placed well`, l.top && l.inside && !l.ask && l.askInside && !l.head && !l.focus && !l.small && l.share < (size === 'phone sideways' ? .42 : size === 'small phone' ? .4 : .28), JSON.stringify(l));
         if (['/', '/pro', '/terminal', '/news', '/tools/pip', '/fa/calendar'].includes(url)) await shot(p, `banner ${name}`);
