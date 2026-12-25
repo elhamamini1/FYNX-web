@@ -7,13 +7,33 @@
     ['Top stories', [
       ['Home','/'], ['Latest Headlines','/news'], ['Breaking News','breaking'],
       ['Live Coverage','live-coverage'], ['World','/news/world'],
-      ['United States','united-states'], ['Politics & Policy','/news/politics'],
+      ['United States','united-states'], ['White House','white-house'], ['Politics & Policy','/news/politics'],
       ['Business','business'], ['Economics','/news/economics'],
       ['Markets & Finance','/news/markets'], ['Finance','/news/finance'],
       ['Industries','/news/industries'], ['Technology','/news/technology'],
       ['Artificial Intelligence','artificial-intelligence'], ['Energy','/news/energy'],
       ['Automotive','automotive'], ['Education','education'],
       ['Opinion','/opinion'], ['Free Expression','free-expression']
+    ]],
+    // Topic sections with their own reference material (content/topic-sections.cjs).
+    ['Business & Industries', [
+      ['Small Business','small-business'], ['Entrepreneurs','entrepreneurs'], ['Retail','retail'],
+      ['Manufacturing','manufacturing'], ['Aerospace & Defense','aerospace-defense'], ['Transportation','transportation'],
+      ['Food & Drink Business','food-business'], ['Media Industry','media-industry'], ['Advertising & Marketing','advertising'],
+      ['Law & Courts','law']
+    ]],
+    ['Tech & Innovation', [
+      ['Cybersecurity','cybersecurity'], ['Cloud & Data Centers','cloud-computing'], ['Enterprise Tech','enterprise-tech'],
+      ['Consumer Tech','consumer-tech'], ['Gaming','gaming'], ['Social Media','social-media'],
+      ['Creator Economy','creator-economy'], ['Venture Capital & IPOs','venture-capital']
+    ]],
+    ['Leadership & Careers', [
+      ['Leadership','leadership'], ['CEOs & Boardrooms','ceos'], ['Women in Business','women-in-business'],
+      ['Careers & Jobs','careers'], ['Future of Work','future-of-work'], ['Colleges & Universities','colleges']
+    ]],
+    ['Wealth & Investing', [
+      ['Billionaires','billionaires'], ['Wealth Management','wealth-management'], ['Money & Politics','money-politics'],
+      ['ETFs & Funds','etfs'], ['Hedge Funds & Private Equity','private-equity'], ['Fintech','fintech'], ['Crypto News','crypto-news']
     ]],
     // US states (assets/js/places.js). City pages stay out of the open list; menu search still finds them.
     ['Local News', [
@@ -114,7 +134,8 @@
     ['Health', [
       ['Health','health'], ['Medical Research','medical-research'],
       ['Nutrition','nutrition'], ['Fitness','fitness'], ['Mental Health','mental-health'],
-      ['Healthcare Industry','healthcare-industry'], ['Public Health','public-health']
+      ['Healthcare Industry','healthcare-industry'], ['Public Health','public-health'],
+      ['Medical Devices','medical-devices']
     ]],
     ['Lifestyle & Culture', [
       ['Travel','travel'], ['Culture','culture'], ['Arts','arts'],
@@ -122,7 +143,8 @@
       ['Entertainment','entertainment'], ['Fashion','fashion'], ['Luxury','luxury'],
       ['Food and Dining','food'], ['Books','books'],
       ['Movies','movies'], ['Music','music'], ['Architecture','architecture'],
-      ['Design','design']
+      ['Design','design'], ['Beauty','beauty'], ['Watches & Jewelry','watches'],
+      ['Wine & Spirits','spirits'], ['Yachts & Private Jets','yachts-jets']
     ]],
     ['Personal Finance', [
       ['My Money dashboard','/personal-finance'], ['Budget planner','/personal-finance/budgeting'], ['Income and spending','/personal-finance/income-and-expenses'],
@@ -133,7 +155,7 @@
       ['Personal Finance','personal-finance'], ['Saving Money','saving'],
       ['Banking','banking'], ['Credit Cards','credit-cards'], ['Credit Scores','credit-scores'],
       ['Taxes','taxes'], ['Retirement','retirement'],
-      ['Insurance','insurance'], ['Investing','investing'], ['Debt Management','debt'],
+      ['Insurance','insurance'], ['Investing','investing'], ['Debt Management','debt'], ['Student Loans','student-loans'],
       ['Financial Education','financial-education']
     ]],
     ['Business & investing tools', [

@@ -337,7 +337,8 @@ def select(records, limit):
     for date,title,url,lang in sorted(records,reverse=True):
         if date < (NOW-dt.timedelta(days=366)).isoformat() or counts.get(lang,0) >= limit:
             continue
-        key = re.sub(r'\W+', '', title.casefold())
+        # One agency story often runs under several mastheads ("… | The Advocate"). Keep the newest copy.
+        key = re.sub(r'\W+', '', local_headline(title).casefold())
         if url in seen or key in seen:
             continue
         seen.update((url,key))
@@ -397,6 +398,13 @@ def build(args):
             for row in known:
                 if row[3]=='en':
                     place_pools(list(row), pools)
+        # First run of a new topic: file the stories already published on the other desks, once.
+        fresh=[k for k in RULES if args.previous and any(args.previous.glob('news-*.json')) and not (args.previous/('news-'+k+'.json')).is_file()]
+        if fresh:
+            known={tuple(r[:4]) for file in args.previous.glob('news-*.json') if file.name!='news-search-index.json' for r in json.loads(file.read_text())['reports']}
+            for row in known:
+                for topic in classify(row[1],row[3]).intersection(fresh):
+                    pools[topic].append(list(row))
     for desk,rows in pools.items():
         name='news-'+desk+'.json'
         if args.previous and (args.previous/name).is_file():
