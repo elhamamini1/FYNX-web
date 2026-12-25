@@ -10,7 +10,9 @@ const LABEL = {fact: 'Reported', analysis: 'FYNX analysis', scenario: 'Hypotheti
 // The same membership files that the release adds to protected pages.
 const MEMBER = require('../protect-membership.cjs').scripts;
 const hash = f => createHash('sha256').update(fs.readFileSync(path.join(ROOT, f))).digest('hex').slice(0, 10);
-const asset = f => `/${f}?v=${hash(f)}`;
+// A file pinned in scripts/release-asset-overrides keeps that version; every other file uses a hash of its content.
+const PINNED = require('../release-asset-overrides.cjs').loadOverrides();
+const asset = f => `/${f}?v=${PINNED[f] || hash(f)}`;
 const json = v => JSON.stringify(v).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, '');
 const et = iso => C.stamp(Date.parse(iso)), nameOf = p => PRODUCTS[p].name, urlOf = r => `/research/${r.id}`;
 const cut = (s, n) => s.length <= n ? s : s.slice(0, n - 1).replace(/\s+\S*$/, '').replace(/[,;:.]$/, '') + '…';
@@ -32,7 +34,7 @@ function page(file, {title, description, body, schema = [], noindex = false, scr
 <meta name="robots" content="${noindex ? 'noindex,follow' : 'index,follow'}">
 <link rel="canonical" href="${canonical}">
 ${shellAssets()}
-<link rel="stylesheet" href="${asset('assets/css/institutional.css')}">
+<link rel="stylesheet" href="${asset('assets/css/research-notes.css')}">
 <link rel="alternate" type="application/rss+xml" title="FYNX Institutional Research" href="/research/feed.xml">
 ${scripts.map(s => `<script src="${asset('assets/js/institutional/' + s)}"${s === 'research.js' ? ` data-note="${asset('assets/js/institutional/my-note.js')}"` : ''} defer></script>`).join('\n')}${member ? '\n' + MEMBER : ''}
 ${graph.length ? `<script type="application/ld+json">${json({'@context': 'https://schema.org', '@graph': graph})}</script>` : ''}

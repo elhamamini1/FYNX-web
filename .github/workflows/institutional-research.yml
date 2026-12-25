@@ -7,7 +7,7 @@ on:
       - 'content/institutional/**'
       - 'scripts/institutional/**'
       - 'assets/js/institutional/**'
-      - 'assets/css/institutional.css'
+      - 'assets/css/research-notes.css'
       - 'tests/institutional/**'
       - 'scripts/protect-membership.cjs'
       - 'assets/js/desk/sessions-core.js'
