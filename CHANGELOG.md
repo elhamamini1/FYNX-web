@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-25: FYNX Trade is listed on every FYNX platform
+- FYNX Trade (free demo) is in the product directory and menu, the shared footer, the phone menu, the homepage, About, and the platform bar of FYNX API, FYNX Data and FYNX Enterprise.
+- FYNX Funded now says "Purchases paused" instead of "Waitlist", because its site has no working waitlist form.
+
 ## 2026-12-24 — FYNX Institutional Research
 
 - New: `/research` is a research dashboard with six products: Morning Note, Midday Market Brief, Closing Note, Weekly Global Outlook, Monthly Global Strategy and Special Research Reports. Each report has a permanent dated address, a source for every number and a PDF layout.
