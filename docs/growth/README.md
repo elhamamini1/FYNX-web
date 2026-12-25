@@ -1,40 +1,48 @@
-# Growth plan: where each part stands
+# Customer conversion: where each part stands
 
-24 December 2026. **Done** means built and tested. **Off** means it needs a deploy, a switch or a decision from the owner. Nothing here changed a price or added a charge.
+24 December 2026, evening. Five words, each with one meaning:
 
-| Part of the brief | State | Notes |
-| --- | --- | --- |
-| Domain move and redirects | Done | [1](1-domain-migration.md). A daily check runs in GitHub Actions |
-| Visit counts and conversion steps | Off | [2](2-conversion-analytics.md). Only visitors who agree |
-| Registration and sign-in | Done | [3](3-registration-onboarding.md). Google and Apple sign-in and real email delivery not tested |
-| Onboarding | Done | Topics, first watchlist, next steps |
-| Work kept through sign-up | Done | Typed entries return after registration |
-| Plans page and comparison | Done | [5](5-upgrades.md). Compared with the server's own access rules |
-| Contextual upgrades and internal promotions | Done | Once a day at most, never for members |
-| Product videos | Not done | No approved footage. Page previews are used instead |
-| Testimonials | Not done | None that can be verified |
-| Checkout and payment problems | Done | [4](4-checkout.md). No real purchase was made |
-| Trials, introductory offers | Off | Prepared, empty list. Needs approval |
-| Annual plans | Blocked | Needs approved Stripe prices |
-| Lifecycle email | Off | [6](6-lifecycle-email.md). Needs a postal address |
-| Personal briefing by email | Not done | The weekly email has general stories |
-| Owner dashboard | Off | [7](7-owner-dashboard.md). Not yet run against real Stripe data |
-| Cost to win a customer | Blocked | No advertising spend data |
-| Invitations | Off | [8](8-invites.md) |
-| Invitation and loyalty rewards | Blocked | They cost money, so they need approval |
-| Page tests (A/B) | Off | Built into the visit counts. No test is running |
-| Search | Done | [9](9-search.md) |
-| Cloudflare traffic drop | Blocked | Needs Cloudflare access. Likely cause: the move to a new domain on 21 December, because each domain is counted separately. Add both together |
+- **Implemented:** the code exists.
+- **Tested:** automated tests or the customer journey test pass. Stripe is a stand-in and sign-in is an emulator there.
+- **Deployed:** it runs in production.
+- **Verified:** it was checked on the live site after deployment.
+- **Blocked:** it waits for the named person or access.
 
-## Order
+| Part | Implemented | Tested | Deployed | Verified in production |
+| --- | --- | --- | --- | --- |
+| Permanent redirects, canonical addresses, sitemaps | Yes | Yes | Yes | Yes, by the daily live check |
+| Clear titles, calculator examples | Yes | Yes | Yes | Yes |
+| Registration, email check, onboarding, kept work | Yes | Yes | Yes | No. Needs one real sign-up |
+| Google and Apple sign-in | Yes | No | Yes | Only that both can start. Needs one real sign-in each |
+| Plans page with comparison table | Yes | Yes | Yes | Yes |
+| Upgrade suggestions | Yes | Yes | Yes | No |
+| Failed-payment messages, return to fynxnews.com | Yes | Yes | Website only | **Blocked: owner.** [DEPLOY.md](DEPLOY.md) step 1 |
+| Purchase, renewal, cancellation | Yes | Yes | Existing version | No. Needs one real purchase by the owner |
+| Visit counting, after a visitor says yes | Yes | Yes | Yes | Refuses bad calls. First counted visits still to be seen |
+| Owner page: accounts and visits | Yes | Yes | Yes | Refuses everyone else. The owner has not opened it yet |
+| Owner page: Stripe totals and nightly history | Yes | Yes | No | **Blocked: owner.** Step 2 |
+| Private collections closed to the public | Yes | Yes | Yes | Yes |
+| New monthly and yearly prices, 7-day trial | Yes, in #1458 | Yes | No | **Blocked: approval.** [PRICING.md](https://github.com/elhamamini1/FYNX-web/pull/1458) |
+| Invitations | Yes | Yes | No | **Blocked: approval** |
+| Lifecycle email | Yes | Yes | No | **Blocked: business mailing address** |
+| Dashboard briefing, product film | Yes | Yes | With #1460 | No |
+| Six still ads | Yes | | Not published | |
+| FYNX Business Review | Yes | Yes | Yes | Yes. The permanent redirect needs the Cloudflare Worker deployed |
 
-1. Merge the pull requests from first to last. Each contains the ones before it. The website deploys by itself.
-2. Deploy the server parts once: `node ops/prepare-growth-functions.cjs`, then the command it prints. The checkout changes are in the main backend and need its usual deploy.
-3. Open `/owner-growth`. Then switch on visit counts, email and invitations one at a time in `FYNX_GROWTH` (`assets/js/site-theme-init.js`).
+## Traffic
 
-## Decisions for the owner
+- **Redirects, canonical addresses and sitemaps** are correct on the live site.
+- **Search indexing is not verified.** It needs Google Search Console for both domains. Add `fynxnews.com`, submit its sitemap, and use Change of address from the old domain.
+- **Human traffic is not verified.** Cloudflare's 256,850 page views and 228,240 visits include automated requests. Its Security and Analytics pages split bots from people; compare both domains together, since the move on 21 December split the count.
+- **Registration conversion is not known yet.** Divide new accounts by counted visits on `/owner-growth` after about two weeks. Before that the numbers are too small.
 
-- **Essential costs more than Plus.** $2.99 a week is about $13 a month. Plus is $9.99 a month and includes everything in Essential.
-- Annual prices, trials, and rewards for invitations.
-- The postal address for marketing email.
-- Which wording to use for the "Businessweek" section. Bloomberg uses that name for its magazine, so ask a lawyer about it.
+## Not done
+
+- Testimonials: none that can be verified.
+- A briefing by email from each reader's own watchlist. The dashboard has one.
+- A switch between paid plans without cancelling first.
+- Payment tests in Stripe's own test mode: no test key is available to the tests.
+
+## Details
+
+[1 Domains](1-domain-migration.md), [2 Visit counts](2-conversion-analytics.md), [3 Registration](3-registration-onboarding.md), [4 Checkout](4-checkout.md), [5 Upgrades](5-upgrades.md), [6 Email](6-lifecycle-email.md), [7 Owner page](7-owner-dashboard.md), [8 Invitations](8-invites.md), [9 Search](9-search.md), [Deploying](DEPLOY.md)
