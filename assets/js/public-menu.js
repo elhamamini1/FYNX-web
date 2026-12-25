@@ -1,6 +1,7 @@
 /* Enhance the existing Finance World header. The phone drawer retains its
    focus handling, language controls and authenticated account actions. */
-import './public-sections.js?v=20261225-topics-1';
+import './public-sections.js?v=20261225-names-1';
+import {namePage} from './page-name.js?v=20261225-names-1';
 const {groups} = window.FynxSections;
 const make = (tag, cls, label) => {
   const el = document.createElement(tag);
@@ -118,6 +119,7 @@ export function mount() {
   document.body.classList.add('fw-public');
   header.classList.add('fw-header');
   brand.replaceChildren(make('strong','','FYNX'));
+  namePage(brand);
   const originalSignIn=header.querySelector('.fynx-network-btn[href*="auth/login"],.fynx-network-btn[href*="profile"]');
   if(originalSignIn)originalSignIn.classList.add('terminal-account-profile');
   const nativeAccount=header.querySelector('.terminal-account-profile');

@@ -9,12 +9,18 @@ const snapshot=require('./news-seed.json');
 const {newsDesks}=require('./news-desks.cjs');
 const {CITIES,PLACES,HUBS,accepts,placeOf}=require('../assets/js/local-news.js');
 const packagedDesks=newsDesks(snapshot);
+// Topics with a newer snapshot of their own (scripts/news-seed-topics.json).
+const topicSnapshot=require('./news-seed-topics.json');
 const {matchReports}=require('../fn/search.js');
 const handler=require('../fn/world.js');
 const sha=url=>createHash('sha256').update(url).digest('hex');
 const source=readFileSync(require.resolve('../assets/js/coverage.js'),'utf8');
 const at=Date.parse(snapshot.fetchedAt);
 function feed(desk){
+  if(topicSnapshot.desks[desk]){
+    const {source,fetchedAt}=topicSnapshot;
+    return {source,fetchedAt,reports:topicSnapshot.desks[desk].map(i=>topicSnapshot.reports[i]).map(r=>[...r,sha(r[2])])};
+  }
   assert.ok(Array.isArray(packagedDesks[desk]),'Missing packaged desk: '+desk);
   const reports=packagedDesks[desk].map(i=>snapshot.reports[i]).map(r=>[...r,sha(r[2])]);
   return {reports,source:snapshot.source,fetchedAt:snapshot.fetchedAt};
@@ -90,8 +96,9 @@ test('every newsroom destination has dated, credited, unique source records',()=
   assert.equal(snapshot.source,'https://www.gdeltproject.org/');
   for(const slug of Object.keys(desks)){
     const seen=new Set();
-    for(const [date,title,url,language] of feed(slug).reports){
-      assert.ok(Date.parse(date)<=at);
+    const {reports,fetchedAt}=feed(slug);
+    for(const [date,title,url,language] of reports){
+      assert.ok(Date.parse(date)<=Date.parse(fetchedAt));
       assert.ok(title.trim() && ['en','es','fr'].includes(language));
       assert.equal(new URL(url).protocol,'https:');
       assert.ok(!seen.has(url));

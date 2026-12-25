@@ -4,6 +4,10 @@ on:
     paths:
       - 'scripts/news-desks.cjs'
       - 'content/topic-sections.cjs'
+      - 'content/topic-sections-markets.cjs'
+      - 'assets/js/page-name.js'
+      - 'scripts/news-seed-topics.json'
+      - 'scripts/test-page-names.cjs'
       - 'assets/js/content-relevance.js'
       - 'assets/js/desk-modules.js'
       - 'scripts/build-sections.cjs'
@@ -45,4 +49,4 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: node --check scripts/test-news-world.cjs
       - run: node --test scripts/test-news-world.cjs
-      - run: node --test scripts/test-topic-sections.cjs
+      - run: node --test scripts/test-topic-sections.cjs scripts/test-page-names.cjs

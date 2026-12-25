@@ -12,6 +12,7 @@ const guides={
   'Lifestyle & Culture':'Discover new releases, reviews and the people shaping culture around the world.',
   'Top stories':'Track the latest developments and compare coverage across publishers.',
   'Editions & more':'Read a selection of reporting with dated sources and links to the full coverage.',
+  'Politics & Government':'Decisions in Washington and what they change. Compare coverage and read the official record.',
   'Business & Industries':'Companies, owners and the industries they work in. Compare the headline with filings and official figures.',
   'Tech & Innovation':'Products, platforms and the money behind them. Check what has shipped and what is only planned.',
   'Leadership & Careers':'Work, pay and the people who run organizations. Check who was studied and when.',
@@ -120,17 +121,20 @@ const DESK_MODULES=new Set(['earth','natural-disasters','oceans','climate','clim
 const DESK_VERSION='20261225-topics-1';
 const DESK_HEAD='<link rel="stylesheet" href="/assets/css/desk-modules.css?v='+DESK_VERSION+'">\n<script defer src="/assets/js/desk-modules.js?v='+DESK_VERSION+'"></script>\n';
 function build(root) {
+  // Pages with an older header, or none, get the same masthead as the other tools.
+  const LEGACY=new Set(['tools/breakeven.html','tools/interest-rates.html','tools/economic-indicators-heatmap.html','tools/market-hours.html','risk-management.html','trading-psychology.html']);
   // Lightweight public resources retain their original links, controls and themes.
   // Use a single compact masthead for pages without the full newsroom shell.
   for (const file of require('./public-site-files.cjs').publicSiteFiles(root)) {
     if (/^(?:api\/|profile\/|auth\/|terminal|pro(?:[.-]|\/)|funded|intelligence\/)/.test(file)) continue;
     const target=path.join(root,file);
     const html=fs.readFileSync(target,'utf8');
-    if (html.includes('terminal-header.js') || html.includes('fw-compact') ||
-      !/<header(?: class="(?:discovery-header|company-header|site-resource-header|product-guide-header|fp-directory-header)")?>/.test(html)) continue;
-    if (!/<(?:a|div)[^>]+(?:class="(?:logo|brand|company-wordmark|site-wordmark|discovery-brand)"|aria-label="FYNX Finance World home")/.test(html)) continue;
+    if (html.includes('terminal-header.js') || html.includes('fw-compact')) continue;
+    const legacy=LEGACY.has(file);
+    if (!legacy && !/<header(?: class="(?:discovery-header|company-header|site-resource-header|product-guide-header|fp-directory-header)")?>/.test(html)) continue;
+    if (!legacy && !/<(?:a|div)[^>]+(?:class="(?:logo|brand|company-wordmark|site-wordmark|discovery-brand)"|aria-label="FYNX Finance World home")/.test(html)) continue;
     const compact='<div class="fw-compact" role="banner"><a class="terminal-brand" href="/" aria-label="FYNX Finance World home">FYNX</a><a class="terminal-account-profile" href="/profile">My Account</a></div>';
-    fs.writeFileSync(target,html.replace('</head>','<link rel="stylesheet" href="/assets/css/public-menu.css"><script type="module">import { mount } from "/assets/js/public-menu.js";mount();</script></head>').replace(/<header(?=[ >])/,compact+'<header'));
+    fs.writeFileSync(target,html.replace('</head>','<link rel="stylesheet" href="/assets/css/public-menu.css"><script type="module">import { mount } from "/assets/js/public-menu.js";mount();</script></head>').replace(legacy?/(<!-- company-products:launch:end -->)/:/(?=<header[ >])/,'$1'+compact));
   }
   const template=fs.readFileSync(path.join(root,'news/economics.html'),'utf8');
   function line(prefix) {

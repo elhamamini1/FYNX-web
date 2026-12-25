@@ -864,6 +864,7 @@
   <url><loc>https://www.fynxfinanceworld.com/news/advertising</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/aerospace-defense</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/american-football</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/news/analyst-calls</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/architecture</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/artificial-intelligence</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/arts</loc></url>
@@ -876,6 +877,7 @@
   <url><loc>https://www.fynxfinanceworld.com/news/books</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/boxing</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/breaking</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/news/buffett</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/business</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/careers</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/ceos</loc></url>
@@ -886,6 +888,7 @@
   <url><loc>https://www.fynxfinanceworld.com/news/college-sports</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/colleges</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/commercial-real-estate</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/news/congress</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/construction</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/consumer-tech</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/country-afghanistan</loc></url>
@@ -1011,7 +1014,9 @@
   <url><loc>https://www.fynxfinanceworld.com/news/environmental-research</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/etfs</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/fashion</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/news/federal-reserve</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/finance</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/news/financial-advisors</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/financial-education</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/fintech</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/fitness</loc></url>
@@ -1033,12 +1038,14 @@
   <url><loc>https://www.fynxfinanceworld.com/news/insurance</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/international-real-estate</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/international-sports</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/news/internet</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/investing</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/law</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/leadership</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/life-arts</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/lifestyle</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/live-coverage</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/news/loans</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/local-boise</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/local-chicago</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/local-fresno</loc></url>
@@ -1058,6 +1065,7 @@
   <url><loc>https://www.fynxfinanceworld.com/news/medical-research</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/mental-health</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/mma</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/news/mobile</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/money-politics</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/mortgage-rates</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/movies</loc></url>
@@ -1068,15 +1076,21 @@
   <url><loc>https://www.fynxfinanceworld.com/news/nutrition</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/oceans</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/olympics</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/news/opportunity</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/news/options</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/personal-finance</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/personalized-financial-news</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/news/policy</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/politics</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/news/pre-markets</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/news/prediction-markets</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/private-equity</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/property-investment</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/public-health</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/puzzles</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/real-estate-companies</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/real-estate</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/news/rebuilding-credit</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/region-africa</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/region-asia</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/region-europe</loc></url>
@@ -1151,6 +1165,7 @@
   <url><loc>https://www.fynxfinanceworld.com/news/state-wyoming</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/student-loans</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/style</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/news/success</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/sustainable-business</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/taxes</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/teams-players</loc></url>

@@ -420,5 +420,6 @@ module.exports = {
       ['Remote monitoring', 'Sending readings from home to a care team.'], ['Reimbursement', 'Whether insurers agree to pay for a device, and how much.']],
     sources: [['FDA medical devices', 'Clearances, approvals and safety notices.', 'https://www.fda.gov/medical-devices'], ['ClinicalTrials.gov', 'Registered studies and results.', 'https://clinicaltrials.gov/'], ['Medicare coverage database', 'What Medicare covers.', 'https://www.cms.gov/medicare-coverage-database/search.aspx']],
     tools: [T.financials, T.symbol, T.industry]
-  }
+  },
+  ...require('./topic-sections-markets.cjs')(S, T)
 };
