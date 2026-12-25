@@ -1,0 +1,12 @@
+'use strict';
+const {test} = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), {JSDOM} = require('jsdom'), {lines} = require('../assets/js/home-briefing.js'), code = fs.readFileSync(path.join(__dirname, '../assets/js/home-briefing.js'), 'utf8');
+const now = Date.parse('2026-12-28T12:00:00Z'), w = (name, change) => ({symbol: name, short: name, name, change});
+test('the briefing says what moved, what is next and what was reported', () => {
+  const l = lines({watch: [w('Nvidia', 2.1), w('Apple', -0.4), w('SPY', 0.2), w('Gold', null)], events: [{title: 'CPI', at: now + 190 * 60000, currency: 'USD', affects: ['SPY', 'NVDA']}], news: [{title: 'Nvidia ships', href: '/news/x', source: 'FYNX', hits: ['NVDA']}]}, now);
+  assert.equal(l.watch, '2 up, 1 down. Biggest move: Nvidia, +2.10%. No price for 1 of 4.'); assert.deepEqual(l.event, {title: 'USD CPI', when: 'in 3 h 10 min', affects: 'Can move SPY and NVDA.'}); assert.equal(l.news.length, 1);
+});
+test('missing data is left out, never filled in', () => { assert.deepEqual(lines({watch: [w('Apple', null)], events: [], news: []}, now), {}); assert.deepEqual(lines(undefined, now), {}); assert.deepEqual(lines({watch: [], events: [{title: 'Old', at: now - 1, currency: 'USD'}, {title: 'Far', at: now + 9 * 86400000, currency: 'USD'}]}, now), {}); assert.equal(lines({watch: [w('Apple', 0), w('SPY', 0)]}, now).watch, '0 up, 0 down, 2 flat.'); });
+test('it appears with data, updates in place, disappears without, and ignores unsafe links', () => {
+  const dom = new JSDOM('<div id="home-front"></div>', {url: 'https://fynxnews.com/home', runScripts: 'outside-only'}), {window} = dom, d = window.document; let data = null; window.setInterval = () => 1; window.FynxHomeDesk = {get briefing() { return data; }}; window.eval(code); assert.equal(d.querySelector('.hb'), null);
+  const tell = () => d.dispatchEvent(new window.CustomEvent('fynx:desk-state')); data = {watch: [w('Apple', 1)], events: [], news: [{title: '<b>x</b>', href: 'javascript:alert(1)', source: 'S', hits: ['AAPL']}]}; tell(); tell(); assert.equal(d.querySelectorAll('.hb').length, 1); assert.equal(d.querySelector('.hb a'), null); assert.equal(d.querySelector('.hb b'), null); assert.equal(d.querySelector('.hb').nextElementSibling.id, 'home-front'); data = null; tell(); assert.equal(d.querySelector('.hb'), null); window.close();
+});

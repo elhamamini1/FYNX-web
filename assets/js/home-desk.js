@@ -494,7 +494,7 @@
       if (data && Array.isArray(data.list)) { calendar = data; calendarStatus = 'ready'; }
       else calendarStatus = calendar ? 'ready' : 'unavailable';
     } catch { calendarStatus = calendar ? 'ready' : 'unavailable'; }
-    drawEvents();
+    drawEvents(); emitDesk();
   }
   function until(ms) {
     const m = Math.max(0, Math.round(ms / 60000));
@@ -618,7 +618,7 @@
       if (data && Array.isArray(data.items)) { newsItems = data.items; newsStatus = data.items.length ? 'ready' : 'empty'; }
       else newsStatus = newsItems.length ? 'ready' : 'unavailable';
     } catch { newsStatus = newsItems.length ? 'ready' : 'unavailable'; }
-    drawNews();
+    drawNews(); emitDesk();
   }
   /* The side column runs beside the lead column. Show as many watchlist headlines as fit next to it (6 minimum,
    * 24 maximum) so the column ends near the lead column instead of leaving an empty block above the Edge band. */
@@ -698,6 +698,13 @@
     get tone() { return lastTone; },
     get quotes() { return {...quotes, data:{...quotes.data}}; },
     get journal() { return {state:journal.state, trades:journal.trades.slice()}; },
+    // What "Your briefing" (home-briefing.js) may use: current prices, the next high-impact releases and headlines that name a followed instrument.
+    get briefing() {
+      const now = Date.now();
+      return { watch: state.watch.map(symbol => ({symbol, short:short(symbol), name:BY_SYMBOL.get(symbol)?.name || symbol, change:Number.isFinite(quotes.data[symbol]?.changePercent) ? quotes.data[symbol].changePercent : null})),
+        events: (calendar?.list || []).filter(e => e && e.impact === 'high' && e.currency !== 'All' && Date.parse(e.time) > now).slice(0,3).map(e => ({title:String(e.title || 'Economic release').slice(0,90), at:Date.parse(e.time), currency:e.currency, affects:affects(e.currency).map(short)})),
+        news: newsItems.filter(i => i?.title).map(i => ({title:String(i.title).slice(0,160), href:root.FYNXNewsReaderData?.href?.(i) || i.url, source:String(i.source || '').slice(0,60), at:Date.parse(i.publishedAt), hits:state.watch.filter(symbol => NEWS_TERMS[symbol]?.test(i.title)).map(short)})).filter(i => i.hits.length && i.at > now - DAY).slice(0,3) };
+    },
     riskNumbers, localDay, short, symbols:SYMBOLS
   });
 
