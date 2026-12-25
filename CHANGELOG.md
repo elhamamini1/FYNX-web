@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-25: 38 new topic sections
+- New: 38 news sections, in four new menu groups (Business & Industries, Tech & Innovation, Leadership & Careers, Wealth & Investing) and in Top stories, Health, Lifestyle & Culture and Personal Finance.
+- Each page has live stories, a reading guide, key terms, official sources and FYNX tools. 21 pages also show official US figures with the value, the change on a year earlier, a chart and the source.
+- Stories: each topic has its own matching rules (`assets/js/content-relevance.js`, `scripts/news-topics.txt`). The first hourly run fills the new pages from stories already published on other sections.
+- An agency story that runs under several mastheads is now listed once in a section.
+- Data job: 24 more FRED series. A chart appears after the job has collected its series.
+- Content: `content/topic-sections.cjs`. Checks: `scripts/test-topic-sections.cjs`.
+
 ## 2026-12-25: FYNX Trade is listed on every FYNX platform
 - FYNX Trade (free demo) is in the product directory and menu, the shared footer, the phone menu, the homepage, About, and the platform bar of FYNX API, FYNX Data and FYNX Enterprise.
 - FYNX Funded now says "Purchases paused" instead of "Waitlist", because its site has no working waitlist form.

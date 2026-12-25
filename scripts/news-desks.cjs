@@ -1,8 +1,10 @@
 'use strict';
-const {CITIES, PLACES, HUBS, accepts, deskOf} = require('../assets/js/local-news.js');
+const {CITIES, PLACES, HUBS, accepts, deskOf, headline} = require('../assets/js/local-news.js');
+const relevance = require('../assets/js/content-relevance.js');
+const topics = Object.keys(require('../content/topic-sections.cjs'));
 
 // Older snapshots predate the place feeds (cities, US states, countries and
-// regions). Keep any collected desks, including explicit empty ones, and
+// regions) and the topic sections. Keep any collected desks, including explicit empty ones, and
 // derive only missing desks from the same snapshot.
 function newsDesks({reports, desks}) {
   const result = {...desks};
@@ -20,6 +22,14 @@ function newsDesks({reports, desks}) {
   for (const [hub, places] of Object.entries(HUBS)) {
     const stories = new Set(places.flatMap(place => result[deskOf(place)]));
     result[hub] ??= [...stories].sort(newestFirst).slice(0, 120);
+  }
+  for (const topic of topics) {
+    const seen = new Set();
+    result[topic] ??= english.filter(i => {
+      // The same agency story often appears under several mastheads. Keep the newest copy.
+      const key = headline(reports[i][1]).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+      return relevance.accepts({title: reports[i][1]}, topic) && !seen.has(key) && seen.add(key);
+    }).slice(0, 80);
   }
   return result;
 }

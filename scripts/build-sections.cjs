@@ -12,6 +12,10 @@ const guides={
   'Lifestyle & Culture':'Discover new releases, reviews and the people shaping culture around the world.',
   'Top stories':'Track the latest developments and compare coverage across publishers.',
   'Editions & more':'Read a selection of reporting with dated sources and links to the full coverage.',
+  'Business & Industries':'Companies, owners and the industries they work in. Compare the headline with filings and official figures.',
+  'Tech & Innovation':'Products, platforms and the money behind them. Check what has shipped and what is only planned.',
+  'Leadership & Careers':'Work, pay and the people who run organizations. Check who was studied and when.',
+  'Wealth & Investing':'Fortunes, funds and financial firms. Check fees, dates and who is paying for the advice.',
   'Local News':'Reporting from your city and its metro area, with National Weather Service forecasts and alerts.',
   'Country News':'Headlines, videos, weather and key facts for the country or region you choose.'
 };
@@ -43,6 +47,17 @@ function sectionContent(root,slug){
   return {...meta,head,html:fs.readFileSync(file,'utf8')};
 }
 const LOCAL_VERSION='20261225-places-1';
+// Topic sections: a reading guide, key terms, official sources and FYNX tools under the stories (content/topic-sections.cjs).
+const TOPICS=require('../content/topic-sections.cjs');
+function topicGuide(slug,label){
+  const topic=Object.hasOwn(TOPICS,slug)&&TOPICS[slug]; if(!topic)return '';
+  const list=(rows,outside)=>rows.map(([name,detail,url])=>'<a href="'+url+'"'+(outside?' rel="noopener"':'')+'><strong>'+esc(name)+' <span aria-hidden="true">'+(outside?'↗︎':'→')+'</span></strong><span>'+esc(detail)+'</span></a>').join('');
+  return '<section class="newsroom-guide" aria-labelledby="topic-guide-title"><div class="newsroom-guide-intro"><p class="newsroom-kicker">FYNX READING GUIDE</p><h2 id="topic-guide-title">Before you act on a headline</h2><p>Three checks for '+esc(label)+' stories.</p></div><div class="newsroom-guide-points">'+
+    topic.points.map(([title,text],i)=>'<article><span class="newsroom-guide-number">0'+(i+1)+'</span><h3>'+esc(title)+'</h3><p>'+esc(text)+'</p></article>').join('')+'</div></section>'+
+    '<div class="dm dm-guide"><section class="dm-panel"><h2 class="dm-h">Key terms</h2><dl class="dm-terms">'+topic.terms.map(([term,text])=>'<div><dt>'+esc(term)+'</dt><dd>'+esc(text)+'</dd></div>').join('')+'</dl></section>'+
+    '<section class="dm-panel"><h2 class="dm-h">Go to the source</h2><div class="newsroom-source-list">'+list(topic.sources,true)+'</div></section>'+
+    '<section class="dm-panel"><h2 class="dm-h">FYNX tools for this topic</h2><div class="newsroom-source-list">'+list(topic.tools)+'</div></section></div>';
+}
 const isPlacePage=slug=>/^(?:local|state|country|region)-/.test(slug);
 function localContent(root,slug){
   if(!isPlacePage(slug))return null;
@@ -99,8 +114,10 @@ const PROPERTY_HEAD='<link rel="stylesheet" href="/assets/css/property-tools.css
 // the stories so they never move the page while loading.
 const DESK_MODULES=new Set(['earth','natural-disasters','oceans','climate','climate-solutions','environmental-research','sustainable-business',
   'green-living','space','science','health','medical-research','public-health','healthcare-industry','nutrition','fitness','mental-health',
-  'arts','architecture','design','fashion','style','books','travel','basketball','american-football','baseball','hockey','teams-players']);
-const DESK_VERSION='20261221-desk-modules-1';
+  'arts','architecture','design','fashion','style','books','travel','basketball','american-football','baseball','hockey','teams-players',
+  'billionaires','wealth-management','white-house','etfs','private-equity','fintech','careers','future-of-work','colleges','women-in-business',
+  'small-business','entrepreneurs','retail','manufacturing','aerospace-defense','transportation','food-business','media-industry','enterprise-tech','cloud-computing','law']);
+const DESK_VERSION='20261225-topics-1';
 const DESK_HEAD='<link rel="stylesheet" href="/assets/css/desk-modules.css?v='+DESK_VERSION+'">\n<script defer src="/assets/js/desk-modules.js?v='+DESK_VERSION+'"></script>\n';
 function build(root) {
   // Lightweight public resources retain their original links, controls and themes.
@@ -147,8 +164,9 @@ function build(root) {
     // A place page links its hub and the places around it; the full list is on the hub and in the menu.
     const name=extra?.heading||label, title=esc(name), siblings=group.entries.filter(row=>row!==e&&(!extra?.related||row===group.entries[0]||extra.related.includes(row.slug)));
     const isSport=group.title==='Sports';
-    const guide=isSport?sports[slug][0]:guides[group.title];
-    const description=extra?.description||label+' news and analysis from FYNX Finance World. '+guide;
+    const topic=Object.hasOwn(TOPICS,slug)&&TOPICS[slug];
+    const guide=isSport?sports[slug][0]:topic?topic.deck:guides[group.title];
+    const description=extra?.description||(topic?label+' news: '+topic.deck[0].toLowerCase()+topic.deck.slice(1):label+' news and analysis from FYNX Finance World. '+guide);
     const feature=isSport?'sports':group.title==='Real Estate'?'property':
       /-edition$/.test(slug)?'edition':slug==='earth-documentaries'?'films':'';
     const titlebar='<nav class="newsroom-breadcrumb" aria-label="Breadcrumb"><a href="/news">News</a> / <span>'+esc(group.title)+'</span></nav>'+
@@ -168,6 +186,7 @@ function build(root) {
       '<aside class="newsroom-rail"><section><div class="newsroom-section-rule"><h2>More in '+esc(group.title)+'</h2></div><nav class="world-rail">'+links(siblings)+'</nav></section>',
       '<section><div class="newsroom-section-rule"><h2>About this coverage</h2></div><p class="newsroom-rail-intro">Publisher headlines come from a global index. Check each source and publication date. Earlier reports may describe conditions that have changed.</p></section></aside></div>',
       DESK_MODULES.has(slug)?'<div class="dm" data-desk-module="'+slug+'" aria-label="'+esc(label)+' reference data"></div>':'',
+      topicGuide(slug,label),
       '<script type="application/json" id="newsroom-config">'+JSON.stringify({id:slug,category:slug,title:name,section:true})+'</script>',
       // Structured data: where the page sits (BreadcrumbList) and what it is (a collection of reporting on one subject).
       '<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':[
@@ -180,7 +199,7 @@ function build(root) {
           ...(extra?.about?{about:extra.about}:{})}]}).replace(/</g,'\\u003c')+'</script>',
       '<script src="/assets/js/newsroom-page.js" defer></script>','</main>'
     ].join('\n');
-    write('news/'+slug,extra?.title||label,description,content,isSport?'sports':feature?'world-features':'',(extra?.head||'')+(feature==='property'?PROPERTY_HEAD:'')+(DESK_MODULES.has(slug)?DESK_HEAD:''));
+    write('news/'+slug,extra?.title||label,description,content,isSport?'sports':feature?'world-features':'',(extra?.head||'')+(feature==='property'?PROPERTY_HEAD:'')+(DESK_MODULES.has(slug)?DESK_HEAD:topic?DESK_HEAD.split('\n')[0]+'\n':''));
   }
   for(const [file,title,description] of services){
     write(file,title,description,'<main class="newsroom-main" id="newsroom-main"><header class="newsroom-heading"><div><p class="newsroom-kicker">FYNX / Finance World</p><h1>'+title+'</h1><p class="newsroom-deck">'+description+'</p></div></header><div data-world-feature="'+file.split('/').pop()+'"></div><noscript>Enable JavaScript to use this interactive page.</noscript></main>',file==='weather'?'world-weather':'world-features',file==='news/puzzles'?PUZZLES_HEAD:'');
