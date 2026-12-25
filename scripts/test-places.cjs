@@ -82,6 +82,14 @@ test('All 50 states and every news edition are in the menu, and the menu matches
   assert.deepEqual(EDITIONS.map(([label]) => label), editions, 'each edition of the site has a Country News page');
 });
 
+test('A menu change reaches every page: the header is versioned with the menu it loads', () => {
+  // Most pages get the menu as terminal-header.js -> public-menu.js -> public-sections.js. Browsers keep each file for
+  // hours under its version, so a newer list under an older header version would show the old menu on those pages.
+  const versions = require('./release-asset-overrides.cjs').loadOverrides(), day = f => Number(versions[`assets/js/${f}.js`].slice(0, 8));
+  assert.ok(day('public-menu') >= day('public-sections'), 'bump public-menu.js with public-sections.js');
+  assert.ok(day('terminal-header') >= day('public-menu'), 'bump terminal-header.js with public-menu.js');
+});
+
 test('The build writes both hubs and one page per place', () => {
   const tmp = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'fynx-places-'));
   for (const dir of ['assets/js', 'news']) fs.mkdirSync(path.join(tmp, dir), {recursive: true});
