@@ -1,5 +1,5 @@
 /* Native Web Push client for the existing webNotificationSettings callable. */
-import { app, auth } from '/auth/firebase.js?v=20261206-clean-urls-1';
+import { app, auth } from '/auth/firebase.js?v=20261214-terminal-2';
 import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js';
 const settings = httpsCallable(getFunctions(app, 'us-central1'), 'webNotificationSettings');
 const scope = '/fynx-web-push/';

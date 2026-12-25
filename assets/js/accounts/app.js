@@ -34,7 +34,7 @@ function showDialog(html){$('accounts-dialog-body').innerHTML=html;dialog.showMo
    The new sign-in refreshes your token, and the page then opens what you asked for. */
 const RECENT_CODES=['RECENT_LOGIN_REQUIRED','RECENT_AUTH_REQUIRED','AUTH_RECENT_REQUIRED'],esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 async function confirmIdentity(){
- let fb;try{fb=await Promise.all([import('/auth/firebase.js?v=20261206-clean-urls-1'),import('https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js')]);}catch{return location.assign('/auth/login?returnTo='+encodeURIComponent(location.pathname));}
+ let fb;try{fb=await Promise.all([import('/auth/firebase.js?v=20261214-terminal-2'),import('https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js')]);}catch{return location.assign('/auth/login?returnTo='+encodeURIComponent(location.pathname));}
  const [{auth},A]=fb,user=auth.currentUser;
  if(!user)return location.assign('/auth/login?returnTo='+encodeURIComponent(location.pathname));
  const ids=(user.providerData||[]).map(p=>p.providerId),provider=ids.includes('google.com')?'google.com':ids.includes('apple.com')?'apple.com':ids.includes('password')?'password':ids[0]||'';

@@ -1,5 +1,5 @@
 import { withMfa } from "../assets/js/mfa.js?v=20261206-clean-urls-1";
-import { auth, authPersistenceReady } from "./firebase.js?v=20261206-clean-urls-1";
+import { auth, authPersistenceReady } from "./firebase.js?v=20261214-terminal-2";
 import {
   GoogleAuthProvider,
   signInWithPopup,

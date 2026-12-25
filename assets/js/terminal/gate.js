@@ -1,6 +1,6 @@
 /* Route authentication through the same themed forms and verified session as
    News and Pro. Published Terminal code is delivered only after validation. */
-import {auth} from '/auth/firebase.js?v=20261206-clean-urls-1';
+import {auth} from '/auth/firebase.js?v=20261214-terminal-2';
 import {signOut} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
 window.FynxTerminalSignOut=()=>signOut(auth);
 const root=document.documentElement;

@@ -441,7 +441,7 @@
     $('storageStatus').textContent='Checking account identity…';
     identityTask=(async()=>{
       try{
-        const [{auth},{onAuthStateChanged}]=await Promise.all([import('/auth/firebase.js?v=20261206-clean-urls-1'),import('https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js')]);
+        const [{auth},{onAuthStateChanged}]=await Promise.all([import('/auth/firebase.js?v=20261214-terminal-2'),import('https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js')]);
         state.auth=auth;await auth.authStateReady();changeIdentity(auth.currentUser?.uid||null);
         onAuthStateChanged(auth,user=>{
           if(!identityReady||(user?.uid||null)!==state.uid){changeIdentity(user?.uid||null);const owner={uid:state.uid,version:identityVersion};syncSaved(owner).catch(e=>{if(owner.version===identityVersion)$('storageStatus').textContent=`Account workspace loaded on this device. Cloud sync unavailable: ${e.message}`;});}

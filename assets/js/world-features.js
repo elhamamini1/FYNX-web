@@ -94,7 +94,7 @@
     // The dated collection, archive and print layout live in editions.js (loaded on the edition pages).
     if(window.FynxEditions){window.FynxEditions.mount(host,/weekly/.test(location.pathname)?'weekly':'daily');return;}
     const bar=node('div','','world-resources');
-    bar.id='print';bar.append(button('Print edition / Save PDF',()=>window.print()),link('Daily Edition','/news/daily-edition'),link('Weekly Edition','/news/weekly-edition'),link('Businessweek','/businessweek'));
+    bar.id='print';bar.append(button('Print edition / Save PDF',()=>window.print()),link('Daily Edition','/news/daily-edition'),link('Weekly Edition','/news/weekly-edition'),link('Business Review','/business-review'));
     host.append(bar);
   }
   async function films(){

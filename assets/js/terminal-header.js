@@ -30,7 +30,7 @@
   if (publicSite) {
     const style = document.createElement('link');
     style.rel = 'stylesheet';
-    style.href = '/assets/css/public-menu.css';
+    style.href = '/assets/css/public-menu.css?v=20261224-map-1';
     style.onload = style.onerror = () => { publicCss = true; revealMasthead(); };
     document.head.append(style);
   } else document.documentElement?.classList?.remove('masthead-boot');
@@ -204,12 +204,12 @@
     inner.append(link('Intelligence','/intelligence/','terminal-topic-intel'));
     const personal = yourNews(); personal.classList.add('terminal-topic-personal'); inner.append(personal);
     window.FynxEdition.sections.slice(0,6).forEach(function(section){const a=link(section.label,section.href);if(location.pathname===section.href)a.setAttribute('aria-current','page');inner.append(a);});
-    // Feature desks beside the news sections: Businessweek (long reads), Opinion (analysis by topic) and Video (live TV and shows).
-    [['Businessweek','/businessweek','terminal-topic-bw'],['Opinion','/opinion','terminal-topic-opinion'],['Video','/video','terminal-topic-video']].forEach(function(item){const a=link(item[0],item[1],item[2]);if(location.pathname.replace(/\.html$/,'')===item[1])a.setAttribute('aria-current','page');inner.append(a);});
+    // Feature desks beside the news sections: Business Review (long reads), Opinion (analysis by topic) and Video (live TV and shows).
+    [['Business Review','/business-review','terminal-topic-bw'],['Opinion','/opinion','terminal-topic-opinion'],['Video','/video','terminal-topic-video']].forEach(function(item){const a=link(item[0],item[1],item[2]);if(location.pathname.replace(/\.html$/,'')===item[1])a.setAttribute('aria-current','page');inner.append(a);});
     const more=element('details','terminal-topic-more');more.append(element('summary','','More'));
     const menu=element('div','terminal-topic-menu');
     const groups = [
-      ['Coverage', [...window.FynxEdition.sections.slice(6).map(s => [s.label, s.href]), ['Opinion', '/opinion'], ['Businessweek', '/businessweek']]],
+      ['Coverage', [...window.FynxEdition.sections.slice(6).map(s => [s.label, s.href]), ['Opinion', '/opinion'], ['Business Review', '/business-review']]],
       ['Watch & listen', [['Video', '/video'], ['Audio & podcasts', '/audio'], ['Watch & listen', '/news#watch-listen'], ['Official sources', '/news#official-sources']]],
       ['Your workspace', [['Your News', '/news/your-news'], ['Research desk', '/tools/research-desk'], ['Economic calendar', '/calendar'], ['Trading journal', '/journal']]]
     ];
@@ -246,7 +246,7 @@
   function warmNavigation() {
     const connection = navigator.connection;
     if (window.matchMedia?.('(prefers-reduced-data: reduce)').matches || connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType || '')) return;
-    const destinations = new Set(['/home', '/news', '/video', '/opinion', '/businessweek', '/learn', '/calendar', '/calculator', '/explore', '/intelligence/', '/tools/research-desk',
+    const destinations = new Set(['/home', '/news', '/video', '/opinion', '/business-review', '/learn', '/calendar', '/calculator', '/explore', '/intelligence/', '/tools/research-desk',
       ...(window.FynxEdition?.sections || []).map(section => section.href)]);
     const warmed = new Set();
     let timer, candidate;
@@ -508,7 +508,7 @@
     }
 
     document.dispatchEvent(new CustomEvent('fynx:terminal-header', { bubbles: true }));
-    if (publicSite) import('/assets/js/public-menu.js').then(menu => menu.mount()).catch(() => {})
+    if (publicSite) import('/assets/js/public-menu.js?v=20261224-discovery-1').then(menu => menu.mount()).catch(() => {})
       .finally(() => { publicMounted = true; revealMasthead(); });
     phone?.then(navigation => navigation?.mount({ element, link, brandMark, workspaceNav }))
       .finally(()=>document.documentElement.classList.remove('phone-boot'));

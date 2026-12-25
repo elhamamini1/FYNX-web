@@ -1,5 +1,5 @@
 import { canUseApiPilot } from "./api-pilot-access.js?v=20261206-clean-urls-1";
-import { auth, app, authPersistenceReady } from "../../auth/firebase.js?v=20261206-clean-urls-1";
+import { auth, app, authPersistenceReady } from "../../auth/firebase.js?v=20261214-terminal-2";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 

@@ -1,7 +1,7 @@
 /* The reader's yes or no to FYNX emails, kept in their account (webMailConsent). Shown only when email is switched on. */
 let services;
 async function call(data) {
-  services ||= Promise.all([import('/auth/firebase.js?v=20261206-clean-urls-1'), import('https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js')]).then(([config, sdk]) => sdk.httpsCallable(sdk.getFunctions(config.app, 'us-central1'), 'webMailConsent', {timeout: 15000}));
+  services ||= Promise.all([import('/auth/firebase.js?v=20261214-terminal-2'), import('https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js')]).then(([config, sdk]) => sdk.httpsCallable(sdk.getFunctions(config.app, 'us-central1'), 'webMailConsent', {timeout: 15000}));
   try { return (await (await services)(data)).data; } catch (error) { services = null; throw error; }
 }
 export const setMail = consent => call({action: 'set', consent});

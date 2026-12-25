@@ -50,7 +50,7 @@
     document.head.appendChild(growth);
   }
   // Invitation links (invite.js): on every page, because a link can lead anywhere on the site.
-  if (GROWTH.invites) import('/assets/js/invite.js?v=20261224-invite-1').catch(() => {});
+  if (GROWTH.invites) import('/assets/js/invite.js?v=20261206-clean-urls-1').catch(() => {});
   // FYNX Assistant (site help and market information from FYNX's own data) on every top-level page.
   // Embedded tool frames and pages that opt out with <body data-no-assistant> do not load it.
   let topLevel = false;
@@ -58,19 +58,19 @@
   if (topLevel && typeof document.addEventListener === 'function') {
     const startAssistant = () => {
       if (document.body?.hasAttribute('data-no-assistant') || window.FynxAssistant) return;
-      const s = document.createElement('script'); s.src = '/assets/js/fynx-assistant.js?v=20261212-quality-1'; s.defer = true; document.head.appendChild(s);
+      const s = document.createElement('script'); s.src = '/assets/js/fynx-assistant.js?v=20261224-ask-1'; s.defer = true; document.head.appendChild(s);
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startAssistant, {once: true}); else startAssistant();
   }
   // One language choice translates every page (assets/js/site-translate.js; same picker and saved key as FYNX Funded).
-  if (typeof document.createElement === 'function' && !window.FynxTranslate && !document.querySelector('script[data-site-translate]')) { const t = document.createElement('script'); t.src = '/assets/js/site-translate.js?v=20261212-international-1'; t.dataset.siteTranslate = '1'; (document.head || document.documentElement).appendChild(t); }
+  if (typeof document.createElement === 'function' && !window.FynxTranslate && !document.querySelector('script[data-site-translate]')) { const t = document.createElement('script'); t.src = '/assets/js/site-translate.js?v=20261221-lang-links-1'; t.dataset.siteTranslate = '1'; (document.head || document.documentElement).appendChild(t); }
   // Reading tools on news stories: listen, text size, simple/full view, "How this affects you" (assets/js/reading-tools.js).
   if (typeof document.addEventListener === 'function') {
     const readingTools = () => {
       if (!document.querySelector('article.fx-article[data-intel-id], [data-news-reader]')) return;
       for (const [name, marker, src] of [
-        ['reading-tools', 'readingTools', '/assets/js/reading-tools.js?v=20261213-member-1'],
-        ['reading-guide', 'readingGuide', '/assets/js/reading-guide.js?v=20261211-reading-guide-1']
+        ['reading-tools', 'readingTools', '/assets/js/reading-tools.js?v=20261221-report-1'],
+        ['reading-guide', 'readingGuide', '/assets/js/reading-guide.js?v=20261213-member-2']
       ]) {
         if (document.querySelector('script[data-' + name + ']')) continue;
         const s = document.createElement('script');
@@ -95,7 +95,7 @@
   };
   // "Continue your research" blocks become a clear set of next steps (assets/js/related-next.js) once the page is ready.
   if (typeof document.addEventListener === 'function') {
-    const nextSteps = () => { if (!document.querySelector('.resource-related') || document.querySelector('script[data-related-next]')) return; const s = document.createElement('script'); s.src = '/assets/js/related-next.js?v=20261210-account-home-trader-1'; s.defer = true; s.dataset.relatedNext = '1'; document.head.appendChild(s); };
+    const nextSteps = () => { if (!document.querySelector('.resource-related') || document.querySelector('script[data-related-next]')) return; const s = document.createElement('script'); s.src = '/assets/js/related-next.js?v=20261213-visuals-1'; s.defer = true; s.dataset.relatedNext = '1'; document.head.appendChild(s); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', nextSteps, {once: true}); else nextSteps();
   }
   // One relevant product suggestion near the end of public pages, with strict limits (promotions.js).
@@ -105,7 +105,7 @@
   }
   // Long resource lists and product guides become compact, visual blocks (assets/js/page-polish.js).
   if (typeof document.addEventListener === 'function') {
-    const polish = () => { if (!document.querySelector('.hub-directory, .product-seo-content') || document.querySelector('script[data-page-polish]')) return; const s = document.createElement('script'); s.src = '/assets/js/page-polish.js?v=20261211-polish-2'; s.defer = true; s.dataset.pagePolish = '1'; document.head.appendChild(s); };
+    const polish = () => { if (!document.querySelector('.hub-directory, .product-seo-content') || document.querySelector('script[data-page-polish]')) return; const s = document.createElement('script'); s.src = '/assets/js/page-polish.js?v=20261213-visuals-1'; s.defer = true; s.dataset.pagePolish = '1'; document.head.appendChild(s); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', polish, {once: true}); else polish();
   }
   // Saved settings follow the FYNX account (saved-settings.js). Before this page reads any setting, apply the

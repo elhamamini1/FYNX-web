@@ -68,7 +68,7 @@
       let timer;
       const deadline = new Promise((_, reject) => { timer = setTimeout(() => reject({code: "auth/network-request-failed"}), 15000); });
       sdkPromise = Promise.race([Promise.all([
-      import('./firebase.js?v=20261206-clean-urls-1'),
+      import('./firebase.js?v=20261214-terminal-2'),
       import('https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js'),
       import('../assets/js/mfa.js?v=20261206-clean-urls-1'),
       import('../assets/js/route-utils.js?v=20261206-clean-urls-1'),

@@ -332,7 +332,7 @@ function bindPresenceListeners() {
 
 async function broadcastAndSignOut(reason = "manual", redirectTo = "/auth/login") {
   // Pages that never ran bootstrapSession still need a working sign-out.
-  const auth = currentAuth || (await import("../../auth/firebase.js?v=20261206-clean-urls-1")).auth;
+  const auth = currentAuth || (await import("../../auth/firebase.js?v=20261214-terminal-2")).auth;
   if (!auth) return;
 
   try { await endAccountsSession(); } catch (error) { console.warn("Accounts session cleanup failed", error); }
