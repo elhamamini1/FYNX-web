@@ -28,6 +28,8 @@
     return p;
   }
   function start(root) {
+    // Remembering pages to choose a suggestion is optional storage: only after a yes to personalization (consent.js).
+    if (!root.FynxConsent?.allows('personalization')) return;
     const doc = root.document, path = root.location.pathname.replace(/\.html$/, '').replace(/(.)\/$/, '$1');
     let memory = clean(null); const read = () => { try { return clean(JSON.parse(root.localStorage.getItem(KEY))); } catch (_) { return null; } }, write = m => { try { root.localStorage.setItem(KEY, JSON.stringify(m)); } catch (_) {} };
     const saved = read(); if (!saved || root.top !== root || !/^en\b/i.test(doc.documentElement.lang || 'en')) return;
@@ -38,7 +40,7 @@
       let hint = false; try { hint = !!root.localStorage.getItem('fynx_auth_email') || !!root.localStorage.getItem('fynx.saved-settings.owner'); } catch (_) {}
       if (!hint) return 'guest';
       // Someone who may be a member is asked nothing until the membership service has answered.
-      if (!root.FYNXPlan) await new Promise(done => { const s = doc.createElement('script'); s.src = '/assets/js/fynx-plan.js?v=20261224-checkout-1'; s.onload = done; s.onerror = done; doc.head.append(s); });
+      if (!root.FYNXPlan) await new Promise(done => { const s = doc.createElement('script'); s.src = '/assets/js/fynx-plan.js?v=20261224-catalog-1'; s.onload = done; s.onerror = done; doc.head.append(s); });
       const state = await root.FYNXPlan?.ready?.(); return !state || state.signedIn && !state.verified || state.tester || state.billingIssue ? null : state.tier;
     }
     function show(p) {

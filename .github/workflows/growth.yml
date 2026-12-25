@@ -4,6 +4,14 @@ on:
   pull_request:
     paths:
       - 'assets/js/growth.js'
+      - 'assets/js/consent.js'
+      - 'assets/consent-text.json'
+      - 'assets/js/discovery.js'
+      - 'assets/js/fx-desks.js'
+      - 'assets/js/news-preferences.js'
+      - 'assets/js/fynx-assistant.js'
+      - 'assets/js/site-translate.js'
+      - 'scripts/test-consent.cjs'
       - 'assets/js/onboarding.js'
       - 'assets/js/promotions.js'
       - 'assets/js/mail-choice.js'
@@ -56,4 +64,4 @@ jobs:
       - run: npm ci --prefix backend --no-audit --no-fund
       - run: |
           shopt -s nullglob
-          node --test scripts/test-growth*.cjs scripts/test-onboarding.cjs* scripts/test-home-briefing.cjs scripts/test-search-examples.cjs backend/growth*.test.cjs tests/deploy/*.test.cjs
+          node --test scripts/test-growth*.cjs scripts/test-consent.cjs scripts/test-your-news.cjs scripts/test-video-desk.cjs scripts/test-onboarding.cjs* scripts/test-home-briefing.cjs scripts/test-search-examples.cjs backend/growth*.test.cjs tests/deploy/*.test.cjs

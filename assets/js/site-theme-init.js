@@ -42,13 +42,19 @@
   document.head.appendChild(monitor);
   // Growth features that need their server part deployed first (docs/growth). Each stays invisible while false.
   const GROWTH = window.FYNX_GROWTH = Object.freeze({visits: true, mail: false, invites: false});
-  // Visit counts, only after the visitor says yes (growth.js).
-  if (GROWTH.visits && ['fynxnews.com', 'www.fynxfinanceworld.com'].includes(location.hostname)) {
-    const growth = document.createElement('script');
-    growth.src = '/assets/js/growth.js?v=20261224-growth-1';
-    growth.defer = true;
-    document.head.appendChild(growth);
-  }
+  // Optional storage is off until someone turns it on. consent.js asks, remembers the answer and starts visit counts.
+  // This short version answers scripts that run before it arrives.
+  window.FynxConsent ||= {allows(name) {
+    try {
+      const r = JSON.parse(localStorage.getItem('fynx.consent.v1')), age = Date.now() - Date.parse(r.at);
+      if (r.v !== 1 || !(age > -86400000 && age < 31536000000) || !['personalization', 'analytics'].includes(name) || r[name] !== true) return false;
+      return !(name === 'analytics' && (navigator.globalPrivacyControl === true || ['1', 'yes'].includes(navigator.doNotTrack)));
+    } catch { return false; }
+  }};
+  const consent = document.createElement('script');
+  consent.src = '/assets/js/consent.js?v=20261225-consent-1';
+  consent.defer = true; consent.dataset.fynxConsent = '1';
+  document.head.appendChild(consent);
   // Invitation links (invite.js): on every page, because a link can lead anywhere on the site.
   if (GROWTH.invites) import('/assets/js/invite.js?v=20261206-clean-urls-1').catch(() => {});
   // FYNX Assistant (site help and market information from FYNX's own data) on every top-level page.
@@ -58,12 +64,12 @@
   if (topLevel && typeof document.addEventListener === 'function') {
     const startAssistant = () => {
       if (document.body?.hasAttribute('data-no-assistant') || window.FynxAssistant) return;
-      const s = document.createElement('script'); s.src = '/assets/js/fynx-assistant.js?v=20261224-ask-1'; s.defer = true; document.head.appendChild(s);
+      const s = document.createElement('script'); s.src = '/assets/js/fynx-assistant.js?v=20261225-consent-1'; s.defer = true; document.head.appendChild(s);
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startAssistant, {once: true}); else startAssistant();
   }
   // One language choice translates every page (assets/js/site-translate.js; same picker and saved key as FYNX Funded).
-  if (typeof document.createElement === 'function' && !window.FynxTranslate && !document.querySelector('script[data-site-translate]')) { const t = document.createElement('script'); t.src = '/assets/js/site-translate.js?v=20261221-lang-links-1'; t.dataset.siteTranslate = '1'; (document.head || document.documentElement).appendChild(t); }
+  if (typeof document.createElement === 'function' && !window.FynxTranslate && !document.querySelector('script[data-site-translate]')) { const t = document.createElement('script'); t.src = '/assets/js/site-translate.js?v=20261225-consent-1'; t.dataset.siteTranslate = '1'; (document.head || document.documentElement).appendChild(t); }
   // Reading tools on news stories: listen, text size, simple/full view, "How this affects you" (assets/js/reading-tools.js).
   if (typeof document.addEventListener === 'function') {
     const readingTools = () => {
@@ -100,7 +106,7 @@
   }
   // One relevant product suggestion near the end of public pages, with strict limits (promotions.js).
   if (typeof document.addEventListener === 'function' && !/^\/(?:auth|pro|welcome|owner|profile|account-settings|security|notifications|preferences|workspace|terminal|app-return|open-app|privacy|terms|cookie-policy|contact|invite)(?:[/.]|$)/.test(location.pathname)) {
-    const suggest = () => { if (document.querySelector('script[data-promotions]')) return; const s = document.createElement('script'); s.src = '/assets/js/promotions.js?v=20261224-promotions-1'; s.defer = true; s.dataset.promotions = '1'; document.head.appendChild(s); };
+    const suggest = () => { if (document.querySelector('script[data-promotions]')) return; const s = document.createElement('script'); s.src = '/assets/js/promotions.js?v=20261225-consent-1'; s.defer = true; s.dataset.promotions = '1'; document.head.appendChild(s); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', suggest, {once: true}); else suggest();
   }
   // Long resource lists and product guides become compact, visual blocks (assets/js/page-polish.js).

@@ -369,6 +369,7 @@ async function verifyRecentPaths() {
         requests++;
         return {ok: true, json: async () => [{url, title: 'Fixture'}]};
       };
+      window.FynxConsent = {allows: name => name === 'personalization'};
       window.eval(code);
       await new Promise(resolve => setImmediate(resolve));
       assert.deepEqual(JSON.parse(window.localStorage.getItem(key)),

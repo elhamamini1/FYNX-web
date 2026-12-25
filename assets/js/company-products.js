@@ -120,7 +120,7 @@
     ['Watch & listen', [['Video','/video'],['Live & replays','/video#broadcasts'],['Audio & podcasts','/audio'],['Watch & listen','/news#watch-listen']]],
     ['Tools & learning', [['Calculators','/calculator'],['Economic calendar','/calendar'],['Trading journal','/journal'],['Learn','/learn'],['Research desk','/tools/research-desk'],['FYNX Data','https://data.fynxfinanceworld.com/'],['All resources','/explore']]],
     ['Products', [['FYNX Terminal','/terminal'],['FYNX Trade','https://www.fynxfunded.com/trade'],['Plans','/pro'],['FYNX API','/api/'],['iPhone app','https://site.fynxfinanceworld.com/'],['FYNX Funded','https://www.fynxfunded.com/'],['FYNX Data','https://data.fynxfinanceworld.com/'],['FYNX Enterprise','/enterprise/'],['All products','/products']]],
-    ['Company & help', [['About FYNX','/about'],['Founder','/founder'],['Contact & support','/contact'],['Accessibility','/accessibility'],['Data sources','/data-sources'],['Editorial policy','/intelligence/method'],['AI use','/intelligence/method#m4'],['Corrections','/intelligence/method#m5'],['Advertising','/affiliate-disclosure'],['Cookie controls','/cookie-policy#cookieTool'],['Partners','/partners']]]
+    ['Company & help', [['About FYNX','/about'],['Founder','/founder'],['Contact & support','/contact'],['Accessibility','/accessibility'],['Data sources','/data-sources'],['Editorial policy','/intelligence/method'],['AI use','/intelligence/method#m4'],['Corrections','/intelligence/method#m5'],['Advertising','/affiliate-disclosure'],['Cookie settings','/cookie-policy#cookie-settings'],['Partners','/partners']]]
   ];
   function create(tag, cls, label) {
     const n = document.createElement(tag);
@@ -188,4 +188,10 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add, {once:true});
   else add();
+})();
+
+/* Pages without site-theme-init.js still get the privacy choices (consent.js). */
+(function () {
+  if (typeof document === 'undefined' || !document.head || window.FynxConsent || document.querySelector('script[data-fynx-consent]')) return;
+  const s = document.createElement('script'); s.src = '/assets/js/consent.js?v=20261225-consent-1'; s.defer = true; s.dataset.fynxConsent = '1'; document.head.append(s);
 })();

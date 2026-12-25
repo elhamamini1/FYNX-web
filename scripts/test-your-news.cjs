@@ -259,3 +259,10 @@ test('legacy cached reader helpers and clean helpers both render clean links aft
   }finally{h.close();}
  }
 });
+
+test('reading history is written only after a yes to personalization, topics always',()=>{
+ const h=harness();h.api.markOpened(item());h.api.setTopics(['world']);let stored=JSON.parse(h.w.localStorage.getItem('fynx_your_news_v1'));assert.deepEqual(stored.topics,['world']);assert.deepEqual(stored.history,[]);
+ h.w.FynxConsent={allows:name=>name==='personalization'};h.api.markOpened(item());stored=JSON.parse(h.w.localStorage.getItem('fynx_your_news_v1'));assert.equal(stored.history.length,1);
+ h.w.FynxConsent={allows:()=>false};h.api.setTopics(['energy']);assert.equal(JSON.parse(h.w.localStorage.getItem('fynx_your_news_v1')).history.length,1,'an unanswered question deletes nothing');
+ h.api.clearHistory();assert.equal(JSON.parse(h.w.localStorage.getItem('fynx_your_news_v1')).history.length,0);h.close();
+});

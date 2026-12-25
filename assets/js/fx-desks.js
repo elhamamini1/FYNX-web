@@ -136,6 +136,7 @@
       } catch { return []; }
     }
     function remember(v) {
+      if (!window.FynxConsent?.allows('personalization')) return; // Optional storage (consent.js).
       const next = [{...v, live: false}, ...readRecent().filter(x => ytId(x) !== ytId(v))].slice(0, 20);
       try { localStorage.setItem(recentKey, JSON.stringify(next)); } catch {}
     }
@@ -157,6 +158,7 @@
     onAir.id = 'broadcasts';
     rows.replaceChildren(recentSlot, onAir, archive);
     renderRecent();
+    window.addEventListener('fynx:consent', renderRecent);
     let requestedBroadcasts = location.hash === '#broadcasts';
     const activeFilters = () => showResults(search.value.trim(), FILTERS[chipIndex][1], FILTERS[chipIndex][0]);
     const scrollMode = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';

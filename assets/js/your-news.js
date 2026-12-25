@@ -68,7 +68,11 @@
     const opened=preferences.getHistory(),host=$('[data-your-history]');
     $('[data-your-clear-history]').hidden=!opened.length;
     host.replaceChildren();
-    if(!opened.length)host.append(node('p','Open a story on the web or iPhone to build your reading history here.','your-news-empty-note'));
+    if(!opened.length){
+      const off=!window.FynxAccountSync?.sync?.uid&&!window.FynxConsent?.allows('personalization'),note=node('p',off?'Reading history is off in this browser. ':'Open a story on the web or iPhone to build your reading history here.','your-news-empty-note');
+      if(off){const a=node('a','Turn on Personalization in Cookie settings');a.href='/cookie-policy#cookie-settings';note.append(a);}
+      host.append(note);
+    }
     for(const item of opened){
       const entry=node('article',undefined,'your-news-history-item'),link=node('a',item.title);link.href=item.readerUrl.startsWith('/')?item.readerUrl:'/news/article?url='+encodeURIComponent(item.readerUrl);
       const label=node('p','Opened '+time(item.openedAt));
@@ -214,7 +218,7 @@
   $('[data-your-clear-history]').addEventListener('click',()=>{preferences.clearHistory();});
   let lastInterests='';document.addEventListener('fynx:news-preferences-change',()=>{const current=JSON.stringify([preferences.getTopics(),preferences.getRegions(),preferences.getCompanies(),preferences.getNewsSymbols(),preferences.coveragePlan()]);if(current!==lastInterests){lastInterests=current;refresh(false);}else{topicControls();history();}});
   document.addEventListener('fynx:edition-change',()=>refresh(false));
-  document.addEventListener('fynx:news-history-change',render);
+  document.addEventListener('fynx:news-history-change',render);window.addEventListener('fynx:consent',render);
   document.addEventListener('fynx:news-sync-error',event=>{$('[data-your-storage]').textContent=event.detail;});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(timer);timer=null;}else if(Date.now()-lastAttempt>=CADENCE)refresh(false);else{render();schedule();}});
   window.addEventListener('pagehide',()=>{clearTimeout(timer);timer=null;});

@@ -1,6 +1,6 @@
 # Conversion analytics
 
-First-party daily totals, collected only after a visitor says yes. No outside provider and no new cost beyond normal Firebase usage.
+First-party daily totals, collected only after a visitor turns on analytics ([cookie banner and settings](../privacy-choices.md)). No outside provider and no new cost beyond normal Firebase usage.
 
 | Step | Counter |
 | --- | --- |

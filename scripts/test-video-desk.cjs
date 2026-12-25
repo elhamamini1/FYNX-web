@@ -13,10 +13,11 @@ const stream = {...clip('AbCdEfGhIj2', 'Morning markets'), live:true};
 const story = clip('AbCdEfGhIj3', 'Latest earnings');
 const tick = () => new Promise(resolve => setImmediate(resolve));
 
-async function setup(t, {age = 0, url = '/video', fail = false} = {}) {
+async function setup(t, {age = 0, url = '/video', fail = false, consent = true} = {}) {
   const dom = new JSDOM(html, {url:'https://example.vercel.app'+url, runScripts:'outside-only'});
   const w = dom.window, doc = w.document;
   t.after(() => w.close());
+  w.FynxConsent = {allows: name => consent && name === 'personalization'};
   w.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
   w.HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new w.Event('close')); };
   let finishLive, unavailable = fail;
@@ -120,6 +121,15 @@ test('a published stream expires while the page stays open, without losing the a
   [...stale.querySelectorAll('.fxv-chip')].find(b=>b.textContent==='Live').click();
   assert.equal(stale.querySelector('[data-video-results] .fxv-card'),null);
   assert.ok(stale.querySelector('[data-video-results] a[href$="/live"]'));
+});
+
+test('without a yes to personalization, opened videos are not remembered', async t => {
+  const {w, doc, finish} = await setup(t, {consent: false});
+  finish(); await tick();
+  [...doc.querySelectorAll('.fxv-card')].find(b => b.textContent.includes(story.title)).click();
+  doc.querySelector('.fxv-dialog').close();
+  assert.equal(doc.querySelector('[aria-label="Recently watched"]'), null);
+  assert.equal(w.localStorage.getItem('fynx_video_recent_v1'), null);
 });
 
 test('opened videos appear under Recently watched on this device and can be cleared', async t => {
