@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-25: Page names beside FYNX, and 15 more topic sections
+- The top bar now names the page: "FYNX Business", "FYNX Markets", "FYNX Pip Value". It works on computers, tablets, iPhone and the language editions. Long names shrink to fit. The homepage keeps FYNX alone.
+- Wealth & Investing: Pre-Markets, Prediction Markets, Options, Analyst Calls, Federal Reserve and Warren Buffett.
+- New Politics & Government group: Congress, Policy & Regulation and Economic Opportunity.
+- Also new: Internet, Mobile, Success, Financial Advisors, Loans and Rebuilding Credit.
+- Pages that existed but were not in the menu are now listed: market directory, currencies, cryptocurrency prices, heatmap, chart analysis, portfolio tracker, price alerts, Midday Brief, Closing Note, My Note, Monthly strategy, Special Reports and Advertise with us.
+- Six older tool pages use the same top bar as the other tools.
+- Content: `content/topic-sections-markets.cjs`. Names: `nameFor` in `assets/js/public-sections.js`. Checks: `scripts/test-page-names.cjs`, `scripts/test-topic-sections.cjs`.
+
 ## 2026-12-25: 38 new topic sections
 - New: 38 news sections, in four new menu groups (Business & Industries, Tech & Innovation, Leadership & Careers, Wealth & Investing) and in Top stories, Health, Lifestyle & Culture and Personal Finance.
 - Each page has live stories, a reading guide, key terms, official sources and FYNX tools. 21 pages also show official US figures with the value, the change on a year earlier, a chart and the source.

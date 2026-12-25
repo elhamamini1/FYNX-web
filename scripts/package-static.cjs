@@ -25,14 +25,17 @@ const snapshot = require('./news-seed.json');
 const newsDir = path.join(out, 'assets/world/news');
 fs.mkdirSync(newsDir, {recursive:true});
 const {newsDesks} = require('./news-desks.cjs');
-for(const [desk,indices] of Object.entries(newsDesks(snapshot))){
-  if(!/^[a-z0-9-]+$/.test(desk))throw Error('Invalid news desk');
-  const reports=indices.map(i=>{
-    const row=snapshot.reports[i];
-    return [...row,require('node:crypto').createHash('sha256').update(row[2]).digest('hex')];
-  });
-  fs.writeFileSync(path.join(newsDir,'news-'+desk+'.json'),JSON.stringify({source:snapshot.source,fetchedAt:snapshot.fetchedAt,reports}));
+function writeDesks(desks,{reports,source,fetchedAt}){
+  for(const [desk,indices] of Object.entries(desks)){
+    if(!/^[a-z0-9-]+$/.test(desk))throw Error('Invalid news desk');
+    const rows=indices.map(i=>[...reports[i],require('node:crypto').createHash('sha256').update(reports[i][2]).digest('hex')]);
+    fs.writeFileSync(path.join(newsDir,'news-'+desk+'.json'),JSON.stringify({source,fetchedAt,reports:rows}));
+  }
 }
+writeDesks(newsDesks(snapshot),snapshot);
+// Topics that the older snapshot has little or nothing for keep a newer one, with its own retrieval time.
+const topicSnapshot = require('./news-seed-topics.json');
+writeDesks(topicSnapshot.desks,topicSnapshot);
 // Pages must publish these files verbatim, including the universal-link file.
 fs.writeFileSync(path.join(out, '.nojekyll'), '');
 for (const file of ['index.html', 'api/index.html', 'api/api.js', 'api/api.css', 'api/workspace.js', 'api/examples/quickstart.mjs', 'api/openapi.json', 'api/sdk/fynx.mjs', 'api/sdk/fynx.py']) {

@@ -16,6 +16,9 @@
       ['Opinion','/opinion'], ['Free Expression','free-expression']
     ]],
     // Topic sections with their own reference material (content/topic-sections.cjs).
+    ['Politics & Government', [
+      ['Congress','congress'], ['Policy & Regulation','policy'], ['Economic Opportunity','opportunity']
+    ]],
     ['Business & Industries', [
       ['Small Business','small-business'], ['Entrepreneurs','entrepreneurs'], ['Retail','retail'],
       ['Manufacturing','manufacturing'], ['Aerospace & Defense','aerospace-defense'], ['Transportation','transportation'],
@@ -25,15 +28,19 @@
     ['Tech & Innovation', [
       ['Cybersecurity','cybersecurity'], ['Cloud & Data Centers','cloud-computing'], ['Enterprise Tech','enterprise-tech'],
       ['Consumer Tech','consumer-tech'], ['Gaming','gaming'], ['Social Media','social-media'],
-      ['Creator Economy','creator-economy'], ['Venture Capital & IPOs','venture-capital']
+      ['Creator Economy','creator-economy'], ['Venture Capital & IPOs','venture-capital'],
+      ['Internet','internet'], ['Mobile','mobile']
     ]],
     ['Leadership & Careers', [
       ['Leadership','leadership'], ['CEOs & Boardrooms','ceos'], ['Women in Business','women-in-business'],
-      ['Careers & Jobs','careers'], ['Future of Work','future-of-work'], ['Colleges & Universities','colleges']
+      ['Careers & Jobs','careers'], ['Future of Work','future-of-work'], ['Colleges & Universities','colleges'],
+      ['Success','success']
     ]],
     ['Wealth & Investing', [
       ['Billionaires','billionaires'], ['Wealth Management','wealth-management'], ['Money & Politics','money-politics'],
-      ['ETFs & Funds','etfs'], ['Hedge Funds & Private Equity','private-equity'], ['Fintech','fintech'], ['Crypto News','crypto-news']
+      ['ETFs & Funds','etfs'], ['Hedge Funds & Private Equity','private-equity'], ['Fintech','fintech'], ['Crypto News','crypto-news'],
+      ['Pre-Markets','pre-markets'], ['Prediction Markets','prediction-markets'], ['Options','options'], ['Analyst Calls','analyst-calls'],
+      ['Federal Reserve','federal-reserve'], ['Warren Buffett','buffett']
     ]],
     // US states (assets/js/places.js). City pages stay out of the open list; menu search still finds them.
     ['Local News', [
@@ -156,6 +163,7 @@
       ['Banking','banking'], ['Credit Cards','credit-cards'], ['Credit Scores','credit-scores'],
       ['Taxes','taxes'], ['Retirement','retirement'],
       ['Insurance','insurance'], ['Investing','investing'], ['Debt Management','debt'], ['Student Loans','student-loans'],
+      ['Financial Advisors','financial-advisors'], ['Loans','loans'], ['Rebuilding Credit','rebuilding-credit'],
       ['Financial Education','financial-education']
     ]],
     ['Business & investing tools', [
@@ -173,6 +181,8 @@
     ]],
     ['Stocks & economic data', [
       ['Market research','/research'], ['Morning Note','/research/morning-note'], ['Weekly outlook','/research/weekly-outlook'],
+      ['Midday Brief','/research/midday-brief'], ['Closing Note','/research/closing-note'], ['My Note','/research/my-note'],
+      ['Monthly strategy','/research/monthly-strategy'], ['Special Reports','/research/special-reports'],
       ['Trending stocks','/markets/trending'], ['Company rankings','/markets/rankings'], ['Market breadth','/markets/breadth'],
       ['Compare investments','/markets/compare'], ['My market watchlist','/markets/watchlist'],
       ['Economic data explorer','/markets/economic-data'], ['SEC filings','/markets/filings']
@@ -181,12 +191,15 @@
       ['Finance Map','/finance-map'], ['Screener','/screener'], ['Earnings','/earnings'], ['Insider trades','/insiders'],
       ['World Monitor','/world'], ['Overnight Desk','/markets/overnight'], ['Paper Trading','/paper-trading'],
       ['Learn Paths','/learn/paths'], ['Retirement Planner','/tools/retirement'], ['Prop Firm Rules','/prop-index'],
-      ['CME Data Checker','/tools/cme-professional-checker'], ['Ask FYNX AI','/tools/financial-research-assistant'], ['My FYNX','/workspace']
+      ['CME Data Checker','/tools/cme-professional-checker'], ['Ask FYNX AI','/tools/financial-research-assistant'], ['My FYNX','/workspace'],
+      ['Market directory','/markets'], ['Currencies','/markets/currencies'], ['Cryptocurrency prices','/markets/crypto'], ['Market heatmap','/news/heatmap'],
+      ['Chart analysis','/market-analysis'], ['Portfolio tracker','/tools/portfolio-tracker'], ['Price alerts','/tools/price-alerts']
     ]],
     ['Editions & more', [
       ['Daily Edition','daily-edition'], ['Weekly Edition','weekly-edition'],
       ['Digital Print Edition','/news/daily-edition#print'], ['FYNX Business Review','/business-review'],
-      ['Newsletters','/news/newsletters'], ['Puzzles & Games','/news/puzzles'], ['Explore FYNX Products','/products']
+      ['Newsletters','/news/newsletters'], ['Puzzles & Games','/news/puzzles'], ['Explore FYNX Products','/products'],
+      ['Advertise with us','/partnerships']
     ]],
     ['My Account', [
       ['Your News','/news/your-news'], ['Saved Articles','/news/your-news#saved'], ['Reading History','/news/your-news#history'],
@@ -198,7 +211,51 @@
     return {label, path, build, slug:path.split('/').pop(), ...(mode === 'search' ? {searchOnly:true} : {})};
   })}));
   const desks = Object.fromEntries(groups.flatMap(g => g.entries).filter(e => e.build || /^\/(?:opinion|business-review|news\/(?:world|politics|economics|markets|finance|industries|technology|energy))$/.test(e.path)).map(e => [e.path === '/business-review' ? 'businessweek' : e.slug,e])); // The story archive keeps its first name for this section.
-  const directory = {groups, desks};
+  // The name shown beside FYNX at the top of a page ("FYNX Business"). Menu labels come first, then the
+  // address itself, then the area of the site when the address is too long to read in a phone header.
+  const NAMES = {
+    '/':'', '/home':'Home', '/dashboard':'Home', '/news':'News', '/news/news':'Market Headlines', '/profile':'Account', '/workspace':'Workspace',
+    '/products':'Products', '/pro':'Pro', '/partnerships':'Advertising', '/partners':'Partners', '/calendar':'Calendar', '/markets':'Markets',
+    '/research':'Research', '/public-finance':'Public Finance', '/financial-system':'Financial System',
+    '/corporate-finance':'Corporate Finance', '/personal-finance':'My Money', '/news/buffett':'Warren Buffett',
+    '/tools/financial-research-assistant':'AI Assistant', '/tools/cme-professional-checker':'CME Checker',
+    '/tools/retirement':'Retirement', '/financial-system/hedge-funds-and-private-credit':'Private Credit',
+    '/personal-finance/retirement-accounts':'Retirement', '/world':'World Monitor', '/market-memory':'Market Memory',
+    '/tools/pip':'Pip Value', '/tools/stock':'Stock Position Size', '/tools/forex':'Forex Calculator', '/tools/crypto':'Crypto Calculator',
+    '/tools/currency':'Currency Converter', '/tools/options':'Options Calculator', '/tools/pivot':'Pivot Points',
+    '/tools/breakeven':'Break-even', '/tools/compound':'Compound Growth', '/tools/margin':'Margin & Leverage',
+    '/tools/atr-stop':'ATR Stop', '/tools/risk-reward':'Risk / Reward', '/tools/profit-loss':'Profit & Loss',
+    '/tools/economic-indicators-heatmap':'Economic Heatmap', '/tools/insurance-and-pension-math':'Insurance Math',
+    '/tools/trading-account-analytics':'Account Analytics', '/tools/saved-research-workspace':'Saved Research',
+    '/tools/recent-topics-discussed':'Recent Topics', '/tools/securitization-calculator':'Securitization',
+    '/tools/trade-finance-calculator':'Trade Finance', '/tools/company-financials':'Company Financials',
+    '/markets/cot':'COT Report', '/accessibility':'Accessibility', '/prop-index':'Prop Firm Rules', '/open-app':'App',
+    '/news/article':'News', '/home/hub':'Home', '/learn/topic':'Learn', '/businessweek':'Business Review', '/views':'Saved Views',
+    '/markets/watchlist':'Watchlist', '/markets/crypto':'Crypto Markets', '/news/private-equity':'Private Equity', '/news/venture-capital':'Venture Capital', '/research/archive':'Research Archive', '/research/studies':'Market Studies', '/app-return':'Account',
+    '/account-settings':'Settings', '/tools/defi-calculator':'DeFi Calculator', '/news/personalized-financial-news':'Your News', '/404':''
+  };
+  const AREAS = {tools:'Tools', markets:'Markets', news:'News', learn:'Learn', research:'Research', intelligence:'Intelligence',
+    'finance-map':'Finance Map', 'edge-radar':'Edge Radar', resources:'Resources', profile:'Account', auth:'Account', api:'API',
+    'personal-finance':'Personal Finance', 'corporate-finance':'Corporate Finance', 'public-finance':'Public Finance',
+    'financial-system':'Financial System', wallet:'Wallet', enterprise:'Enterprise'};
+  const LIMIT = 26;
+  const labels = Object.fromEntries(groups.flatMap(g => g.entries).map(e => [e.path, e.label.replace(/^(?:Explore )?FYNX /, '')]));
+  const small = /^(?:and|of|the|to|in|for|with|by|or|a|an|on|from|at|as)$/;
+  const titled = label => label.split(' ').map((w, i) => i && small.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  const words = slug => slug.replace(/-howto$/, '-guide').split('-').map((w, i) => /^(?:ai|api|atr|cot|etfs?|esg|fx|gdp|ira|ipo|irr|npv|reits?|us|uk|cme|vix|wacc|lbo|fed)$/.test(w) ? w.toUpperCase().replace(/S$/, w.length > 3 ? 's' : 'S')
+    : i && small.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  function nameFor(pathname) {
+    const path = String(pathname || '/').replace(/(?:\/index)?(?:\.html)?\/?$/, '') || '/';
+    if (path in NAMES) return NAMES[path];
+    const label = labels[path];
+    if (label && label.length <= LIMIT) return titled(label);
+    const parts = path.split('/').filter(Boolean), area = AREAS[parts[0]];
+    // Article addresses and research on one symbol or date carry the name of their section.
+    if (/^(?:intelligence|edge-radar|auth|profile)$/.test(parts[0]) || parts.length > 2) return area || '';
+    const own = words(parts.at(-1));
+    return own.length <= LIMIT ? own : area || '';
+  }
+  const directory = {groups, desks, nameFor};
   if (typeof module === 'object') module.exports = directory;
   else root.FynxSections = directory;
 })(globalThis);
