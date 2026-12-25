@@ -23,6 +23,7 @@ async function boot(){
     root.classList.remove('ftg-checking');
     root.classList.add('ftg-locked');
     document.body.append(screen);
+    playPreview(preview);
   }
   async function update(state){
     // A new account must start with a fresh app, including when returning via Back.
@@ -69,11 +70,42 @@ async function boot(){
 if(document.readyState==='loading'||!window.FynxMembership)document.addEventListener('DOMContentLoaded',boot,{once:true});
 else boot();
 
-// Only the cover loads here. The full gallery also uses static captures only.
+// The cover film shows the Professional plan. It starts muted, because browsers
+// block autoplay with sound; the captions are part of the picture.
 function showPreview(host){
-  const image='/assets/img/previews/terminal-commodities-1214.png';
-  host.innerHTML='<div class="ftg-caption">Professional · Commodities <span>14 Dec 2026</span></div>'+
-    '<a href="/resources/terminal-screenshots/" target="_blank" rel="noopener" aria-label="Open full Terminal screenshots in a new tab">'+
-      '<img width="3420" height="1850" alt="FYNX Commodities desk with crude oil chart, futures heat map and market news" src="'+image+'">'+
-      '<span>Full screenshot ↗</span></a>';
+  const media='/assets/media/fynx-terminal-tour';
+  host.innerHTML='<div class="ftg-caption">See it in action <a href="/resources/terminal-screenshots/" target="_blank" rel="noopener">Screenshots ↗</a></div>'+
+    '<div class="ftg-film">'+
+      '<video muted loop playsinline preload="metadata" width="1280" height="720" poster="'+media+'.webp" aria-label="One-minute tour of FYNX Terminal on the Professional plan, with captions">'+
+        '<source src="'+media+'-720.mp4" type="video/mp4" media="(max-width:680px)">'+
+        '<source src="'+media+'.mp4" type="video/mp4"></video>'+
+      '<div class="ftg-controls"><button type="button" data-film="play" aria-label="Play video"><span aria-hidden="true">▶\uFE0E</span></button><button type="button" data-film="sound"><span>Tap for sound</span></button></div>'+
+    '</div>';
+  const film=host.querySelector('video'),play=host.querySelector('[data-film=play]'),sound=host.querySelector('[data-film=sound]');
+  film.muted=true;
+  const label=()=>{
+    play.firstChild.textContent=film.paused?'▶\uFE0E':'❚❚';
+    play.setAttribute('aria-label',film.paused?'Play video':'Pause video');
+    sound.firstChild.textContent=film.muted?'Tap for sound':'Mute';
+  };
+  const start=()=>film.play().catch(label);
+  const toggle=()=>{
+    if(film.paused){film.dataset.stopped='';start();}
+    else{film.dataset.stopped='yes';film.pause();}
+  };
+  play.addEventListener('click',toggle);
+  film.addEventListener('click',toggle);
+  sound.addEventListener('click',()=>{
+    film.muted=!film.muted;
+    // With sound, play the tour once from the beginning, then return to the silent loop.
+    film.loop=film.muted;
+    if(!film.muted){film.dataset.stopped='';film.currentTime=0;start();}
+  });
+  film.addEventListener('ended',()=>{film.muted=film.loop=true;start();});
+  for(const event of ['play','pause','volumechange'])film.addEventListener(event,label);
+}
+function playPreview(host){
+  const film=host.querySelector('video');
+  if(!film||film.dataset.stopped==='yes'||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  film.play().catch(()=>{});
 }

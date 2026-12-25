@@ -197,18 +197,22 @@ async function exercise(browser,base,privateKey,story,tier,iphone=false){
        await page.waitForSelector('dialog.fx-upgrade[open]');
        await page.keyboard.press('Escape');
      }else{
-       await page.waitForFunction(()=>document.querySelector('.ftg-preview img')?.naturalWidth===3420);
-       assert.equal(await page.locator('.ftg-preview img').count(),1);
+       const film=page.locator('.ftg-film video');
+       assert.equal(await film.count(),1);
+       assert.equal(await page.locator('.ftg-preview img').count(),0);
+       assert(await film.evaluate(v=>v.muted&&v.loop&&v.playsInline),'the cover film starts as a silent inline loop');
+       const files=await film.evaluate(v=>[v.getAttribute('poster'),...[...v.querySelectorAll('source')].map(n=>n.getAttribute('src'))]);
+       assert.equal(files.length,3);
+       for(const file of files)assert.equal((await page.request.get(base+file)).status(),200,file);
        if(!tier){
          const [gallery]=await Promise.all([
            page.waitForEvent('popup'),
-           page.locator('.ftg-preview a').click()
+           page.locator('.ftg-caption a').click()
          ]);
          try{
            await gallery.waitForLoadState();
            const images=gallery.locator('main img');
            assert.equal(await images.count(),7);
-           assert.equal(await images.first().getAttribute('src'),await page.locator('.ftg-preview img').getAttribute('src'));
            assert.equal(await gallery.locator('script[src],iframe').count(),0);
            for(const width of [390,1366]){
              await gallery.setViewportSize({width,height:844});
