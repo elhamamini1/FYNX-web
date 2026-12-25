@@ -1,0 +1,37 @@
+name: Privacy choices
+# The cookie banner and settings on the real website build, in Chrome, on five screen sizes. No live service is called.
+on:
+  pull_request:
+    paths:
+      - 'assets/js/consent.js'
+      - 'assets/consent-text.json'
+      - 'assets/js/growth.js'
+      - 'assets/js/site-theme-init.js'
+      - 'assets/js/site-translate.js'
+      - 'assets/js/company-products.js'
+      - 'assets/js/fynx-assistant.js'
+      - 'assets/css/fynx-assistant.css'
+      - 'assets/css/terminal-gate.css'
+      - 'cookie-policy.html'
+      - 'tests/consent/**'
+      - '.github/workflows/privacy-choices.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  banner:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        size: [phone, small phone, phone sideways, tablet, desktop]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22', cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - run: npm ci --prefix backend --no-audit --no-fund
+      - run: npm run build:site && node scripts/package-static.cjs && node scripts/build-i18n-pages.cjs && node scripts/protect-membership.cjs dist
+      - run: node tests/consent/browser.cjs
+        env: {ONLY: '${{ matrix.size }}', DIST: dist, VERBOSE: '1'}

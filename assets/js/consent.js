@@ -69,7 +69,7 @@
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
 .bar,dialog{font:400 14px/1.5 Inter,"Helvetica Neue",Arial,system-ui,sans-serif;color:#f5f5f5;background:#0a0a0a;border:1px solid #3a3a3a;text-align:start;-webkit-text-size-adjust:100%}
-.bar{position:fixed;z-index:4000;left:max(20px,env(safe-area-inset-left));bottom:calc(20px + var(--floor,0px) + env(safe-area-inset-bottom));width:404px;max-width:calc(100vw - 40px);max-height:calc(100vh - 40px);overflow:auto;padding:18px 20px 12px;border-radius:12px;box-shadow:0 16px 48px rgba(0,0,0,.35);animation:in .24s ease-out}
+.bar{position:fixed;z-index:var(--fynx-consent-layer,4000);left:max(20px,env(safe-area-inset-left));bottom:calc(20px + var(--floor,0px) + env(safe-area-inset-bottom));width:404px;max-width:calc(100vw - 40px);max-height:calc(100vh - 40px);overflow:auto;padding:18px 20px 12px;border-radius:12px;box-shadow:0 16px 48px rgba(0,0,0,.35);animation:in .24s ease-out}
 .bar[dir=rtl]{left:auto;right:max(20px,env(safe-area-inset-right))}
 @keyframes in{from{opacity:0;transform:translateY(8px)}}
 h2{font-size:16px;font-weight:650;line-height:1.3;letter-spacing:-.01em;color:#fff}
@@ -122,7 +122,7 @@ input:disabled,.switch:has(input:disabled){cursor:not-allowed}input:disabled+.tr
 @media (forced-colors:active){.track::after{background:ButtonText}input:checked+.track::after{background:Highlight}}
 @media print{.bar{display:none}}`;
 
-  let shell = null, bar = null, box = null, spacer = null;
+  let shell = null, bar = null, box = null, spacer = null, watcher = null;
   const el = (tag, cls, label) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (label) n.textContent = label; return n; };
   const button = (cls, label, act) => { const b = el('button', cls, label); b.type = 'button'; b.addEventListener('click', act); return b; };
   function cross(cls, label, act) { const b = button(cls, '', act); b.setAttribute('aria-label', label); b.innerHTML = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13"/></svg>'; return b; }
@@ -149,13 +149,13 @@ input:disabled,.switch:has(input:disabled){cursor:not-allowed}input:disabled+.tr
     if (!bar) return; bar.style.setProperty('--floor', '0px'); bottomBar = floor(); bar.style.setProperty('--floor', bottomBar + 'px');
     const r = bar.getBoundingClientRect(), wide = r.width > root.innerWidth * .6, room = Math.round(root.innerHeight - r.top + 12);
     // Room to scroll the last lines and buttons of the page clear of the banner, and to keep keyboard focus in view.
-    if (spacer) spacer.style.height = wide ? room + 'px' : '0';
+    if (spacer) spacer.style.height = room + 'px';
     doc.documentElement.style.setProperty('--fynx-consent-room', (wide || root.innerWidth < 1200 ? room : 0) + 'px');
-    doc.documentElement.style.scrollPaddingBottom = wide ? room + 'px' : '';
+    doc.documentElement.style.scrollPaddingBottom = room + 'px';
     root.dispatchEvent(new root.CustomEvent('fynx:consent-banner'));
   }
   function hideBanner() {
-    if (!bar) return; bar.remove(); bar = null; spacer?.remove(); spacer = null; root.removeEventListener('resize', place);
+    if (!bar) return; watcher?.disconnect(); watcher = null; bar.remove(); bar = null; spacer?.remove(); spacer = null; root.removeEventListener('resize', place);
     doc.documentElement.style.removeProperty('--fynx-consent-room'); doc.documentElement.style.scrollPaddingBottom = ''; root.dispatchEvent(new root.CustomEvent('fynx:consent-banner'));
   }
   // Signing in, setting up, returning from checkout, app pages, embedded pages and the policy itself are never interrupted.
@@ -171,8 +171,10 @@ input:disabled,.switch:has(input:disabled){cursor:not-allowed}input:disabled+.tr
     const h = el('h2', '', text.title); h.id = 'fxc-title'; const p = el('p', '', text.text + ' '); p.append(policy());
     const main = el('div', 'main'); main.append(button('solid', text.reject, () => choose({}, 'reject')), button('solid', text.accept, () => choose({personalization: true, analytics: true}, 'accept')));
     bar.append(h, p, main, button('quiet', text.settings, () => open()), cross('x', text.close, () => choose({}, 'closed'))); shell.append(bar);
-    spacer = el('div'); spacer.id = 'fynx-consent-room'; spacer.setAttribute('aria-hidden', 'true'); doc.body.append(spacer);
+    spacer = el('div'); spacer.id = 'fynx-consent-room'; spacer.setAttribute('aria-hidden', 'true'); spacer.style.cssText = 'order:1000;flex:none;height:0'; doc.body.append(spacer);
     place(); root.addEventListener('resize', place, {passive: true}); setTimeout(place, 1500);
+    // Some pages, like the Terminal while it checks a session, keep everything hidden at first.
+    if (root.ResizeObserver) { watcher = new root.ResizeObserver(place); watcher.observe(bar); }
   }
 
   let switches = {};
