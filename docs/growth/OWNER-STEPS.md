@@ -1,11 +1,11 @@
 # Steps only the owner can do
 
-Everything else is deployed. In order of value. Menu names were checked against each company's own help pages on 24 December 2026.
+In order of value. What is live and what is still switched off: [README.md](README.md). Menu names were checked against each company's own help pages on 24 December 2026.
 
 ## 1. Check the owner page (phone, 2 minutes)
 
 1. Open `https://fynxnews.com/owner-growth` and sign in with the owner account.
-2. Accounts and visits should show. Any other account sees "Owner access only".
+2. Accounts and visits should show. Any other account is refused.
 
 ## 2. Stripe totals in the owner page (phone or computer, 5 minutes)
 
