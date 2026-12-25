@@ -20,6 +20,8 @@ There is no advertising category because FYNX uses no advertising cookies. Add o
 - No banner on sign-in, set-up, checkout return, owner, cookie and privacy pages, or in embedded frames.
 - `fynxnews.com` and `www.fynxfinanceworld.com` are separate to browsers, so each remembers its own answer.
 
+- On a computer the notice is one bar across the bottom with **Manage preferences**, **Reject** and **Accept**. On phones it is a small card.
+
 ## Use it
 
 - Ask before optional storage: `window.FynxConsent?.allows('personalization')`. Listen for `fynx:consent`.

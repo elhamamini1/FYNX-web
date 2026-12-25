@@ -754,5 +754,95 @@
     "name": "Budget Tracker, Mill Rate and Property Tax Calculator",
     "description": "Check if departments stay within budget, follow the US federal budget calendar, work out a property tax bill and test how long a public fund can last.",
     "image": "research"
+  },
+  "markets/stocks.html": {
+    "name": "Stock prices today: large US companies",
+    "description": "Prices for 30 large US companies, with the day’s move, changes over a week, a month and the year, and the 52-week range.",
+    "image": "research"
+  },
+  "markets/indexes.html": {
+    "name": "World stock indexes today: Americas, Europe and Asia",
+    "description": "Follow the S&P 500, Nasdaq, Dow, FTSE 100, DAX, Nikkei, Hang Seng and other indexes, with volatility gauges beside them.",
+    "image": "research"
+  },
+  "markets/futures.html": {
+    "name": "Futures prices today: stock indexes, oil, gold, crops and bonds",
+    "description": "Front-month futures for US stock indexes, energy, metals, farm goods, Treasuries and currencies, from CME, ICE and other exchanges.",
+    "image": "research"
+  },
+  "markets/rates-bonds.html": {
+    "name": "US Treasury yields, bond futures and bond funds today",
+    "description": "US Treasury yields from three months to 30 years, the yield curve, Treasury futures and the main bond funds in one place.",
+    "image": "research"
+  },
+  "markets/exchange-rates.html": {
+    "name": "Exchange rates today: major, cross and emerging currencies",
+    "description": "Rates for the major currency pairs, crosses, emerging-market currencies and the US Dollar Index, with changes over a week, a month and the year.",
+    "image": "research"
+  },
+  "markets/commodities.html": {
+    "name": "Commodity prices today: oil, gold, metals and crops",
+    "description": "Futures prices for energy, metals and farm goods, and the main commodity funds, with the day’s move and the 52-week range.",
+    "image": "research"
+  },
+  "markets/energy.html": {
+    "name": "Energy prices today: oil, natural gas, gasoline and energy funds",
+    "description": "Crude oil, natural gas, gasoline and heating oil futures, with energy funds, large producers and oil volatility.",
+    "image": "research"
+  },
+  "markets/sectors.html": {
+    "name": "Stock market sectors today: S&P 500 sectors and themes",
+    "description": "See which parts of the stock market lead or lag, using the 11 S&P 500 sector funds and 16 funds for industries and themes.",
+    "image": "research"
+  },
+  "markets/etfs.html": {
+    "name": "ETF prices today: stock, bond, commodity and theme funds",
+    "description": "Prices and changes for about 50 widely used US exchange-traded funds, grouped by what they hold.",
+    "image": "research"
+  },
+  "help.html": {
+    "name": "FYNX Help Center: accounts, billing, news and market data",
+    "description": "Answers about FYNX accounts, plans, cancelling, news sources, market data, saved work and privacy, and how to reach us.",
+    "image": "company"
+  },
+  "submit-a-tip.html": {
+    "name": "Submit a news tip to FYNX",
+    "description": "Send FYNX a news tip, a document reference or a correction by email. Read what to include and what to leave out.",
+    "image": "company"
+  },
+  "events.html": {
+    "name": "Market events this week, live coverage and questions",
+    "description": "Economic releases, central bank decisions and company reports coming up, live finance video, and how to send FYNX a question.",
+    "image": "company"
+  },
+  "graphics.html": {
+    "name": "Market graphics: charts, maps and heat maps",
+    "description": "See markets and the economy as pictures: sector bars, heat maps, a world monitor, the yield curve, correlations and the Finance Map.",
+    "image": "company"
+  },
+  "explainers.html": {
+    "name": "Finance explained: short answers to common questions",
+    "description": "Plain answers about inflation, bonds, ETFs, IPOs, credit scores and more, each with a page that goes deeper.",
+    "image": "company"
+  },
+  "originals.html": {
+    "name": "FYNX Originals: our own research, briefs and studies",
+    "description": "Work made by FYNX: market notes, intelligence briefs, long-term studies, daily regime research and puzzles.",
+    "image": "company"
+  },
+  "careers.html": {
+    "name": "Careers at FYNX",
+    "description": "FYNX has no open positions right now. Read how the company works and how to introduce yourself.",
+    "image": "company"
+  },
+  "press.html": {
+    "name": "FYNX press: company facts and media contact",
+    "description": "Facts about FYNX for journalists, recent announcements, the media contact and rules for using the FYNX name.",
+    "image": "company"
+  },
+  "updates.html": {
+    "name": "What’s new in FYNX: product updates",
+    "description": "New FYNX pages, tools and changes, newest first.",
+    "image": "company"
   }
 }

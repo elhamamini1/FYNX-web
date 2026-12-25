@@ -77,7 +77,8 @@
    "movies",
    "music",
    "architecture",
-   "design"
+   "design",
+   "weekend"
   ],
   "personal-finance": [
    "personal-finance",
@@ -122,7 +123,17 @@
    "education",
    "free-expression",
    "daily-edition",
-   "weekly-edition"
+   "weekly-edition",
+   "deals",
+   "fixed-income",
+   "etfs",
+   "private-markets",
+   "wealth",
+   "management-work",
+   "cities",
+   "equality",
+   "investigations",
+   "law"
   ]
  },
  "offTopic": {
@@ -314,6 +325,46 @@
   },
   "commercial-real-estate": {
    "veto": "front office|box office|oval office|post office|home office|office of the|foreign office|prime minister.s office|attorney.s office|sheriff.s office|coroner.s office|office holders?|in office|took office|left office|for office|run for office|office (?:hours|party|christmas party)"
+  },
+  "deals": {
+   "strong": "mergers?|merger agreement|acquisitions?|takeovers?|buyouts?|hostile bid|takeover bid|(?:to|will|agrees? to|agreed to) (?:acquire|buy out)|acquires|completes acquisition|all-stock deal|all-cash deal|ipos?|initial public offering|goes public|going public|spin-?offs?|divest(?:s|ed|iture)?|(?:\\$|€|£)\\s?\\d[\\d.,]*\\s?(?:bn|billion|b|m|million) (?:deal|merger|takeover|acquisition|buyout|offer|bid)",
+   "veto": "video game|xbox|playstation|language acquisition|land acquisition|data acquisition|skill acquisition|talent acquisition|player acquisition|(?:transfer|trade) deadline|nfl|nba|mlb|nhl|quarterback|striker|midfielder|military coup|ipo pattern|anime|season|fans|combat aircraft|youth league|trailer|spin-?off (?:series|show|film|movie)|frieren|elections?|seats|coalition|political part(?:y|ies)|holdouts|fighter jets|arms deal"
+  },
+  "fixed-income": {
+   "strong": "bond (?:markets?|yields?|sales?|issuance|issue|funds?|investors?|traders?|rally|sell-?off|prices?|auctions?|offering|rout)|(?:treasury|government|corporate|municipal|sovereign|junk|green|high-yield|convertible|covered|catastrophe|savings|euro|panda) bonds?|treasur(?:y|ies) yields?|treasury (?:notes?|bills?|auctions?|market)|10-year yields?|30-year yields?|gilts?|bunds?|yield curve|fixed[- ]income|credit spreads?|debt sale|bondholders?|eurobonds?|sukuk|credit rating (?:upgrade|downgrade|cut|outlook)",
+   "veto": "james bond|bail bond|bond (?:hearing|set at|reduction|denied|revoked|street)|barry bonds|school bond|bond measure|net asset value|cash distributions?"
+  },
+  "etfs": {
+   "strong": "etfs?|exchange[- ]traded funds?|index funds?|ishares|spdr|vanguard (?:s&p|total|etf|fund|index)|invesco qqq|proshares|direxion|wisdomtree|(?:spot|leveraged|inverse|thematic|active|bitcoin|gold|bond) etfs?",
+   "veto": "eastern time|net asset value|cash distributions?|notional distributions?"
+  },
+  "private-markets": {
+   "strong": "private (?:equity|credit|markets?|capital|debt|assets?)|venture capital|growth equity|leveraged buyouts?|direct lending|secondaries market|series [a-f] (?:round|funding|financing)|(?:seed|funding|financing) round|unicorns?|pre-ipo|blackstone|kkr|apollo global|carlyle|ares management|brookfield|tpg|eqt|limited partners|family offices?|infrastructure funds?",
+   "veto": "apollo (?:\\d+|mission|theat(?:er|re)|hospitals?)|series [a-f] (?:recap|premiere|finale|standings|promotion)|unicorn (?:costume|onesie|cake)|net asset value"
+  },
+  "wealth": {
+   "strong": "billionaires?|millionaires?|net worth|wealth (?:management|managers?|gap|tax(?:es)?|transfer|advisers?|advisors?)|wealthiest|richest|super-?rich|ultra-?rich|ultra-?wealthy|high-net-worth|private bank(?:s|ing|ers?)?|family fortunes?|inheritance|inherited|heirs?|heiress|estate planning|trust funds?|philanthrop(?:y|ist|ists|ic)|donor-advised|family offices?|financial (?:advisers?|advisors?|planners?)|fortune of",
+   "veto": "heir to the throne|royal heir|wealth of (?:experience|knowledge|information|talent|data)|wheel of fortune|millionaire status|becoming a millionaire|lottery|celebrity|game show|slams|scam"
+  },
+  "management-work": {
+   "strong": "workplaces?|remote work(?:ers?|ing)?|hybrid work(?:ing|ers?)?|return[- ]to[- ](?:the[- ])?office|rto mandate|four-day (?:work)?week|layoffs?|laid off|job cuts?|hiring (?:freeze|plans?|slowdown|spree)|hr (?:leaders?|chiefs?|teams?)|human resources|burnout|work-life balance|employee (?:engagement|benefits|retention|morale|turnover)|career (?:advice|change|coach|growth|tips)|job (?:market|seekers?|interviews?|openings?|hunting)|leadership (?:lessons|style|skills|team)|middle managers?|new ceo|names (?:new )?ceo|ceo (?:succession|steps down|to step down|resigns|departs|appointed|ousted)|office workers?|labor unions?|trade unions?|minimum wage|pay (?:rises?|raises?|gap|transparency)",
+   "veto": "coach(?:ing)? staff|head coach|midfielder|quarterback|nfl|nba|transfer window|harry potter|cast of|pension worth|memorials"
+  },
+  "cities": {
+   "strong": "urban (?:planning|planners?|design|development|renewal|sprawl|transport|mobility|heat)|city (?:planners?|planning|council approves|budget|centre|center|streets|bus|transit)|public transit|mass transit|light rail|subway|metro (?:line|station|extension|rail|expansion)|bike lanes?|cycle lanes?|cycleways?|pedestrian(?:i[sz]ed|i[sz]ation)?|congestion (?:pricing|charge)|zoning|affordable housing|housing (?:crisis|shortage|policy)|homeless(?:ness)?|smart cit(?:y|ies)|walkable|downtown (?:revitali[sz]ation|redevelopment|plan)|high-speed rail|15-minute cit(?:y|ies)",
+   "veto": "subway (?:sandwich|surfers|menu|restaurant|franchise)|pedestrian (?:killed|dies|dead|struck|hit|injured)|manchester city|hotel mayor|stabb|shooting|homicide|murder\\w*|crash|crimes?|punch\\w*|killed|killing|beating|stomping|attack\\w*|charged|arrest\\w*|died|dies"
+  },
+  "equality": {
+   "strong": "gender (?:equality|gap|pay gap|parity|bias)|equal pay|pay gap|racial (?:equality|equity|justice|bias|discrimination|wealth gap)|racial inequality|civil rights|human rights|women.s rights|lgbtq?\\+?|gay rights|same-sex|transgender|diversity (?:programs?|policies|initiatives|efforts|targets)|dei (?:programs?|policies|rollback|efforts|cuts)|equity and inclusion|disabilit(?:y|ies) (?:rights|access|discrimination)|income inequality|inequality|affirmative action|discrimination|women in (?:leadership|business|tech|finance|boardrooms?)|female (?:ceos?|founders?|directors)|indigenous (?:rights|communities)|voting rights|maternity leave|paternity leave|parental leave",
+   "veto": "private equity|equity market|home equity"
+  },
+  "investigations": {
+   "strong": "investigat(?:ion|ions|es|ed|ive|ing) (?:finds?|found|reveals?|revealed|shows?|into|by|report|uncovers?|journalis\\w*|whether)|exclusive investigation|probe (?:into|finds?|reveals?|of)|whistle-?blowers?|fraud (?:scheme|charges|case|probe|ring|trial)|ponzi|money laundering|embezzl\\w*|insider trading|corruption (?:probe|scandal|case|charges|trial|inquiry)|bribery|leaked (?:documents|files|emails|memo)|secret (?:documents|recordings|files)|accounting (?:scandal|fraud|irregularities)|sec (?:charges|probe|investigation|lawsuit)|doj (?:probe|investigation|charges)|antitrust (?:probe|investigation)|cover-?up",
+   "veto": "crash investigation|homicide|murder|stabbing|shooting|fire investigat|death investigation|missing (?:girl|boy|woman|man|teen)|house fire|sarcoma|police investigat|christmas message"
+  },
+  "law": {
+   "strong": "lawsuits?|sues|sued|supreme court|federal (?:judge|court|appeals)|appeals court|court (?:rules?|ruling|orders?|blocks?|upholds?|rejects?|strikes)|class[- ]action|antitrust|settlement (?:with|over|deal|agreement|reached)|settles?(?: lawsuit| claims| charges| case)|regulators?|regulatory (?:approval|filing|crackdown|probe|review)|law firms?|legal (?:battle|challenge|action|fight|team)|attorneys? general|patent (?:lawsuit|dispute|case|infringement|ruling)|judge (?:rules?|orders?|blocks?|dismisses|rejects?|approves?)|injunction|litigation|privacy law|data protection|new law",
+   "veto": "murder|manslaughter|rape|sexual assault|stabbing|homicide|drug (?:charges|dealer)|tennis court|basketball court|judge judy|shooting|killed|murdered|child marriage|vehicles seized"
   }
  }
 }

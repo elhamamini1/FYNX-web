@@ -229,6 +229,8 @@ async function main() {
   // pulse.json: a few-KB slice of markets.json for the live strip on site pages (same data, no history bloat).
   const snap = markets.status === 'fulfilled' ? markets.value : prev.markets;
   if (snap && snap.quotes) { const pulse = buildPulse(snap.quotes); if (pulse.length) await write(outDir, 'pulse.json', {version: 1, generatedAt: iso(now), stale: markets.status !== 'fulfilled', source: 'Yahoo Finance chart data (delayed)', items: pulse}); }
+  // boards.json: the same quotes for the public market pages (/markets/stocks, /futures …), as one short row each.
+  if (snap && snap.quotes) { const items = require('../assets/js/desk/board-core.js').snapshot(snap.quotes); if (items.length) await write(outDir, 'boards.json', {version: 1, generatedAt: markets.status === 'fulfilled' ? iso(now) : prev.markets.generatedAt, source: 'Yahoo Finance chart data (delayed)', items}); }
   if (!published && !prev.markets) throw new Error('Every provider failed and no previous snapshot exists; nothing published.');
 }
 

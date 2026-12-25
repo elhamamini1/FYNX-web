@@ -1,6 +1,6 @@
 /* Enhance the existing Finance World header. The phone drawer retains its
    focus handling, language controls and authenticated account actions. */
-import './public-sections.js?v=20261225-places-1';
+import './public-sections.js?v=20261225-boards-1';
 const {groups} = window.FynxSections;
 const make = (tag, cls, label) => {
   const el = document.createElement(tag);
@@ -8,6 +8,7 @@ const make = (tag, cls, label) => {
   if (label) el.textContent = label;
   return el;
 };
+const LENS = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path></svg>';
 const page = location.pathname.replace(/\.html$/, '').replace(/^\/[a-z]{2}(?:-[A-Z]{2})?(?=\/)/, '');
 const account = groups.at(-1);
 function sectionList(group, host) {
@@ -32,6 +33,15 @@ function populate(drawer, form, original) {
   const controls = make('div','fw-switch');
   const sections = make('button','','Sections'), member = make('button','','My Account');
   controls.append(sections,member);
+  // Quick topics above the full list, the same ones the header search offers.
+  const chips = make('div','fw-chips');
+  chips.setAttribute('role','group');
+  chips.setAttribute('aria-label','Explore topics');
+  for (const [label, path] of [['Latest','/news'],['AI','/news/artificial-intelligence'],['Crypto','/news/crypto'],['Stocks','/news/stocks'],['Fixed Income','/news/fixed-income'],['Management & Work','/news/management-work']]) {
+    const a = make('a','',label);
+    a.href = path;
+    chips.append(a);
+  }
   const news = make('section','fw-sections'), user = make('section','fw-user');
   news.setAttribute('aria-label','Sections');
   user.setAttribute('aria-label','My Account');
@@ -64,6 +74,7 @@ function populate(drawer, form, original) {
   input.setAttribute('aria-label', input.placeholder);
   function show(personal) {
     news.hidden = personal;
+    chips.hidden = personal || !!input.value;
     user.hidden = !personal;
     member.setAttribute('aria-pressed',String(personal));
     sections.setAttribute('aria-pressed',String(!personal));
@@ -90,7 +101,7 @@ function populate(drawer, form, original) {
   input.addEventListener('input',filter);
   sections.onclick = () => show(false);
   member.onclick = () => show(true);
-  root.append(controls,status,news,user);
+  root.append(controls,status,chips,news,user);
   if (original) original.before(root);
   else drawer.append(root);
   show(false);
@@ -131,8 +142,32 @@ export function mount() {
   open.setAttribute('aria-haspopup','dialog');
   open.append(make('span'));
   left.append(open);
-  const search = header.querySelector('.terminal-header-search');
-  if (search) left.append(search);
+  let search = header.querySelector('.terminal-header-search');
+  if (!search) {
+    // Calculators and older pages use the compact masthead, which has no search of its own.
+    search = make('form','terminal-header-search fw-search');
+    search.action = '/explore';
+    search.method = 'get';
+    search.setAttribute('role','search');
+    search.setAttribute('aria-label','Search FYNX');
+    const box = make('input'), go = make('button');
+    box.type = 'search';
+    box.name = 'q';
+    box.placeholder = 'Search news, topics and tools';
+    box.setAttribute('aria-label',box.placeholder);
+    go.type = 'submit';
+    go.setAttribute('aria-label','Search');
+    go.innerHTML = LENS;
+    search.append(go,box);
+    box.addEventListener('focus',() => import('/assets/js/header-search.js?v=20261225-boards-1').then(panel => panel.attach(search,box)).catch(() => {}),{once:true});
+  }
+  left.append(search);
+  // On a narrow screen the box does not fit, so a button opens the menu with the cursor in its search.
+  const find = make('button','fw-find');
+  find.type = 'button';
+  find.setAttribute('aria-label','Search');
+  find.innerHTML = LENS;
+  left.append(find);
   header.prepend(left);
   if (!header.querySelector('.terminal-account-profile, #publicAccountLinks a,[data-account-compact],a[href="/profile"]')) {
     const link = make('a','terminal-account-profile','My Account');
@@ -158,6 +193,10 @@ export function mount() {
     dialog.showModal();
     open.setAttribute('aria-expanded','true');
     close.focus({preventScroll:true});
+  };
+  find.onclick = () => {
+    open.onclick();
+    input.focus({preventScroll:true});
   };
   close.onclick = () => dialog.close();
   dialog.addEventListener('click',e => {

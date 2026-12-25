@@ -15,6 +15,14 @@
       ['Automotive','automotive'], ['Education','education'],
       ['Opinion','/opinion'], ['Free Expression','free-expression']
     ]],
+    ['Markets', [
+      ['Deals','deals'], ['Fixed Income','fixed-income'], ['ETFs','etfs'], ['FX','forex'], ['Crypto','crypto'],
+      ['Stocks','stocks'], ['Commodities','commodities'], ['Private Markets','private-markets'],
+      ['Stock prices','/markets/stocks'], ['World indexes','/markets/indexes'], ['Futures prices','/markets/futures'],
+      ['Rates & Bonds','/markets/rates-bonds'], ['Exchange rates','/markets/exchange-rates'], ['Commodity futures','/markets/commodities'],
+      ['Energy prices','/markets/energy'], ['Sector performance','/markets/sectors'], ['ETF prices','/markets/etfs'],
+      ['Economic Calendar','/calendar'], ['Earnings Calendar','/earnings']
+    ]],
     // US states (assets/js/places.js). City pages stay out of the open list; menu search still finds them.
     ['Local News', [
       ['All states','local-news'],
@@ -124,6 +132,10 @@
       ['Movies','movies'], ['Music','music'], ['Architecture','architecture'],
       ['Design','design']
     ]],
+    ['Work & Life', [
+      ['Wealth','wealth'], ['Management & Work','management-work'], ['Cities','cities'], ['Equality','equality'],
+      ['Law & Regulation','law'], ['Investigations','investigations'], ['Weekend','weekend']
+    ]],
     ['Personal Finance', [
       ['My Money dashboard','/personal-finance'], ['Budget planner','/personal-finance/budgeting'], ['Income and spending','/personal-finance/income-and-expenses'],
       ['Net worth tracker','/personal-finance/net-worth'], ['Debt planner','/personal-finance/debt-planner'], ['Savings goals','/personal-finance/savings-goals'],
@@ -156,10 +168,14 @@
       ['Economic data explorer','/markets/economic-data'], ['SEC filings','/markets/filings']
     ]],
     ['Free market tools', [
-      ['Finance Map','/finance-map'], ['Screener','/screener'], ['Earnings','/earnings'], ['Insider trades','/insiders'],
+      ['Finance Map','/finance-map'], ['Screener','/screener'], ['Insider trades','/insiders'],
       ['World Monitor','/world'], ['Overnight Desk','/markets/overnight'], ['Paper Trading','/paper-trading'],
       ['Learn Paths','/learn/paths'], ['Retirement Planner','/tools/retirement'], ['Prop Firm Rules','/prop-index'],
       ['CME Data Checker','/tools/cme-professional-checker'], ['Ask FYNX AI','/tools/financial-research-assistant'], ['My FYNX','/workspace']
+    ]],
+    ['Explore & help', [
+      ['FYNX Originals','/originals'], ['Explainers','/explainers'], ['Graphics','/graphics'], ['Events and Q&A','/events'],
+      ['Submit a tip','/submit-a-tip'], ['Help Center','/help'], ['What’s new','/updates'], ['Press','/press'], ['Careers','/careers']
     ]],
     ['Editions & more', [
       ['Daily Edition','daily-edition'], ['Weekly Edition','weekly-edition'],

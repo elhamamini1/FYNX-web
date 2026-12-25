@@ -1,0 +1,42 @@
+/* Market boards. Tables, strip and colors come from market-discovery.css. */
+.md .mb-tools{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 18px;margin:4px 0 14px}
+.md .mb-tools label:has(input[type=search]){flex:0 1 340px}
+.md .mb-section{margin:26px 0 0;scroll-margin-top:180px}
+.md .mb-section>h2,.md .mb-curve>h2,.md #mb-movers>h2,.md #mb-news>h2{margin-bottom:10px!important}
+.md .mb-section tbody th{background:none;font-weight:600;color:var(--fynx-text);font-size:14px;padding-block:8px;min-width:150px;white-space:normal}
+.md .mb-section tbody th small{font-weight:450}
+.md .mb-section td .md-spark{width:104px;height:32px}
+.md .mb-section td>small{white-space:nowrap}
+.md .mb-range{display:inline-grid;grid-template-columns:auto 86px auto;gap:8px;align-items:center}
+.md .mb-range i{position:relative;height:4px;background:var(--line);border-radius:2px}
+.md .mb-range b{position:absolute;top:-4px;width:4px;height:12px;margin-left:-2px;background:var(--fynx-text);border-radius:1px}
+.md .mb-range small{white-space:nowrap}
+.md .mb-curve{margin:24px 0 0;border:1px solid var(--line);border-radius:6px;padding:18px;background:var(--paper)}
+.md .mb-bars{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:16px;height:190px;max-width:620px}
+.md .mb-bars>div{display:grid;grid-template-rows:auto 1fr auto;justify-items:center;gap:6px;min-height:0}
+.md .mb-bars i{align-self:end;width:100%;max-width:92px;background:var(--green);border-radius:3px 3px 0 0}
+.md .mb-bars span{font-size:12px;color:var(--muted)}
+.md #mb-movers,.md #mb-news{margin-top:30px}
+.md .mb-movers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px 30px}
+.md .mb-movers ul,.md #mb-news ul{list-style:none;margin:8px 0 12px;padding:0}
+.md .mb-movers li{display:grid;grid-template-columns:minmax(0,1fr) auto 66px;gap:12px;align-items:center;min-height:48px;border-top:1px solid var(--line)}
+.md .mb-movers li>span:last-child{text-align:right;font-weight:600}
+.md .mb-movers small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.md #mb-news ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:0 30px}
+.md #mb-news li{border-top:1px solid var(--line);padding:12px 0}
+.md #mb-news li a{color:var(--fynx-text)!important;font-size:15px;line-height:1.4}
+.md #mb-news small{margin-top:4px}
+@media(max-width:700px){
+  /* On a phone the first column stays in view while the numbers scroll. */
+  .md .mb-section tbody th,.md .mb-section thead th:first-child{position:sticky;left:0;z-index:1;background:var(--paper);min-width:122px;max-width:138px;box-shadow:1px 0 var(--line)}
+  .md .mb-section td,.md .mb-section th{padding-inline:9px}
+  .md .mb-tools label:has(input[type=search]){flex:1 1 100%}
+  .md .mb-section tbody th a,.md .mb-movers li a,.md #mb-news li a{display:block}
+  .md .mb-section tbody th{padding-block:11px}
+}
+@media(max-width:700px){
+  /* One row of tabs that scrolls sideways, whatever their number or length. */
+  html body.research-page main.md:is([data-market-board],.cp) .md-nav{display:flex!important;flex-wrap:nowrap;gap:0 20px;overflow-x:auto;scrollbar-width:none}
+  html body.research-page main.md:is([data-market-board],.cp) .md-nav a{flex:none!important;width:auto!important;padding:14px 0 12px!important;background:none!important;min-height:44px;box-sizing:border-box;grid-column:auto!important}
+}
+@media(max-width:700px){.md .mb-section tbody th small{margin-top:-12px}}

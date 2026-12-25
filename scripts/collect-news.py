@@ -27,6 +27,7 @@ ALIASES = {
     "health": "medical-research nutrition fitness mental-health healthcare-industry public-health",
     "culture": "arts entertainment books music movies",
     "life-arts": "culture lifestyle style travel food architecture design",
+    "weekend": "travel food books movies music arts",
     "personal-finance": "saving banking credit-cards credit-scores taxes retirement insurance investing debt financial-education",
     "businessweek": "business economics markets finance industries technology",
     "daily-edition": "world politics businessweek science sports health culture",
@@ -397,6 +398,17 @@ def build(args):
             for row in known:
                 if row[3]=='en':
                     place_pools(list(row), pools)
+        # A topic desk added since the last run has no file yet. Fill it once from the stories already published on the
+        # other desks, so a new section never opens almost empty.
+        fresh={k for k in [*RULES,*ALIASES] if args.previous and not (args.previous/('news-'+k+'.json')).is_file() and not base['desks'].get(k)}
+        if fresh:
+            known={tuple(r[:4]) for r in base['reports']}
+            for file in args.previous.glob('news-*.json'):
+                if file.name!='news-search-index.json':
+                    known.update(tuple(r[:4]) for r in json.loads(file.read_text())['reports'])
+            for row in known:
+                for topic in classify(row[1],row[3]) & fresh:
+                    pools[topic].append(list(row))
     for desk,rows in pools.items():
         name='news-'+desk+'.json'
         if args.previous and (args.previous/name).is_file():
