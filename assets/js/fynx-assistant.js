@@ -94,7 +94,7 @@
     {re: /\b(price|pricing|cost|plans?|subscription|upgrade|pro|plus|premium|membership|billing|cancel)\b/, title: 'FYNX plans', text: 'News, FYNX TV, the economic calendar, lessons and most calculators are free. FYNX Plus and Pro add saved research, journal intelligence and portfolio tools. Plans and billing are on the Pro page.', links: [['/pro#plans', 'Compare plans'], ['/account-settings', 'Account & billing']]},
     {re: /\b(sign ?in|log ?in|login|sign ?up|register|account|password|reset|email change|delete (my )?account)\b/, title: 'Your account', text: 'You can sign in or create a free account from the top of any page. Password, email, security and data controls live in Account settings.', links: [['/account-settings', 'Account settings'], ['/profile', 'Profile']]},
     {re: /\b(contact|support|help ?desk|email (you|fynx)|report (a )?(bug|problem)|feedback|customer service)\b/, title: 'Contact FYNX', text: 'The FYNX team reads every message. Use the contact page for support, bugs, data corrections or partnership questions.', links: [['/contact', 'Contact FYNX'], ['/data-sources', 'Data sources']]},
-    {re: /\b(privacy|cookies?|terms|legal|gdpr|my data)\b/, title: 'Privacy & terms', text: 'How FYNX handles your data and the site rules are set out on these pages.', links: [['/privacy', 'Privacy policy'], ['/cookie-policy', 'Cookie policy'], ['/terms', 'Terms']]},
+    {re: /\b(privacy|cookies?|terms|legal|gdpr|my data)\b/, title: 'Privacy & terms', text: 'How FYNX handles your data and the site rules are set out on these pages.', links: [['/cookie-policy#cookie-settings', 'Cookie settings'], ['/privacy', 'Privacy policy'], ['/cookie-policy', 'Cookie policy'], ['/terms', 'Terms']]},
     {re: /\b(journal|trade log|log (my )?trades?)\b/, title: 'Trading journal', text: 'Record trades, notes and screenshots in the FYNX Journal and review your statistics over time.', links: [['/journal', 'Open the Journal'], ['/trader-journal', 'How the journal works']]},
     {re: /\b(app|iphone|ios|android|mobile|download)\b/, title: 'FYNX on your phone', text: 'FYNX is available as an iOS app, and the website works on any phone browser.', links: [['/open-app', 'Get the app'], ['/products', 'All FYNX products']]},
     {re: /\b(where (do|does|can) (the )?data|data sources?|delayed|real[- ]?time)\b/, title: 'Where FYNX data comes from', text: 'Each FYNX page shows its data source and time. Market quotes are delayed public data; news credits and links its original publisher inside each FYNX brief.', links: [['/data-sources', 'Data sources']]}
@@ -514,16 +514,21 @@
     }
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',dock,{once:true});
     else dock();
-    // Never sit on top of the floating "Download FYNX" app card: lift the launcher just above it while it is showing.
+    // Never sit on top of the floating "Download FYNX" app card or the cookie banner: lift the launcher just above
+    // whichever of them reaches this corner while it is showing.
+    const card = document.getElementById('fynxDownload');
     const lift = () => {
-      const d = document.getElementById('fynxDownload');
-      const r = d && !d.classList.contains('is-hidden') && getComputedStyle(d).display !== 'none' && getComputedStyle(d).visibility !== 'hidden' ? d.getBoundingClientRect() : null;
-      const lifted = !!r && r.height > 0;
-      root.style.setProperty('--fa-lift', lifted ? Math.round(window.innerHeight - r.top + 12) + 'px' : '');
+      const banner = document.getElementById('fynx-consent')?.shadowRoot?.querySelector('.bar');
+      const tops = [card && !card.classList.contains('is-hidden') ? card : null, banner].map(n => {
+        const s = n && getComputedStyle(n); if (!s || s.display === 'none' || s.visibility === 'hidden') return null;
+        const r = n.getBoundingClientRect(); return r.height > 0 && r.right > window.innerWidth - 90 ? r.top : null;
+      }).filter(top => top !== null);
+      const lifted = tops.length > 0;
+      root.style.setProperty('--fa-lift', lifted ? Math.round(window.innerHeight - Math.min(...tops) + 12) + 'px' : '');
       root.classList.toggle('fa-lifted', lifted);
     };
-    const card = document.getElementById('fynxDownload');
-    if (card) { new MutationObserver(lift).observe(card, {attributes: true, attributeFilter: ['class', 'style']}); window.addEventListener('resize', lift, {passive: true}); lift(); setTimeout(lift, 1500); }
+    if (card) { new MutationObserver(lift).observe(card, {attributes: true, attributeFilter: ['class', 'style']}); setTimeout(lift, 1500); }
+    window.addEventListener('fynx:consent-banner', lift); window.addEventListener('resize', lift, {passive: true}); lift();
     // The launcher keeps one spot on the screen. It shows its name at the top of a page and folds into a
     // round icon while people read, so it neither jumps around nor covers the story. The Terminal has its own bar.
     const folds = !document.body.classList.contains('fx-terminal');

@@ -128,7 +128,7 @@ async function exerciseNewsSearch(source, evaluate, check) {
   const history = {pushState(state) { navigate(state.q); }};
   const localStorage = {getItem: k => saved.get(k), setItem: (k, v) => saved.set(k, v)};
   let rememberedFeeds = 0;
-  const window = {FYNXNewsReaderData: {href() {}, remember() { rememberedFeeds++; }}};
+  const window = {FynxConsent: {allows: name => name === 'personalization'}, FYNXNewsReaderData: {href() {}, remember() { rememberedFeeds++; }}};
   const fetch = url => new Promise(resolve => requests.push({url, resolve: body => resolve({ok: true, json: async () => body})}));
   // URL parsing is injected from the native Node environment when this fixture runs in CI.
   const globals = {document, location, history, localStorage, window, fetch,
@@ -229,7 +229,7 @@ test('public news search release keeps the corrected script cache identity', () 
   const fs = require('node:fs'), path = require('node:path');
   const {ASSET_VERSIONS, ASSETS, rewriteReferences} = require('./build-release-assets.cjs');
   const asset = 'assets/js/news-search.js';
-  const version = '20261213-reader-experience-1';
+  const version = '20261225-consent-1';
   const page = fs.readFileSync(path.join(__dirname, '../news/search.html'), 'utf8');
   const targets = new Set([asset]);
   assert.ok(ASSETS.includes(asset));
