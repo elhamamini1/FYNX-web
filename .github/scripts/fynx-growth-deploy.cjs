@@ -11,6 +11,7 @@
 const fs = require('node:fs'), path = require('node:path');
 const ROOT = path.resolve(__dirname, '../..'), OUT = path.join(ROOT, '.deploy-growth'), PROJECT = process.env.PROJECT_ID || 'fynx-c7a28', REGION = 'us-central1', RUNTIME = PROJECT + '@appspot.gserviceaccount.com';
 const names = () => Object.keys(require('../../ops/prepare-growth-functions.cjs').EXPORTS), functionsOf = () => Object.values(require('../../ops/prepare-growth-functions.cjs').EXPORTS).flat();
+const STRIPE_KEY = 'FYNX_CONSUMER_STRIPE_SECRET_KEY';
 const say = text => { console.log(text); if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, text + '\n'); };
 async function granted(url, permissions) { const r = await fetch(url + ':testIamPermissions', {method: 'POST', headers: {Authorization: 'Bearer ' + process.env.ACCESS_TOKEN, 'Content-Type': 'application/json'}, body: JSON.stringify({permissions})}); if (!r.ok) return {error: r.status, have: []}; return {have: (await r.json()).permissions || []}; }
 async function permissions() {
@@ -30,14 +31,22 @@ async function publish({D = require('./fynx-api-deploy.cjs'), dir = path.join(OU
   process.env.GCLOUD_PROJECT ||= PROJECT;
   const {execFileSync} = require('node:child_process'), zip = path.join(OUT, 'growth.zip'), code = require(path.join(dir, 'index.js')), base = `/v1/projects/${PROJECT}/locations/${REGION}/functions`, wanted = functionsOf();
   const env = Object.fromEntries(fs.readFileSync(path.join(dir, '.env'), 'utf8').split('\n').filter(Boolean).map(l => { const i = l.indexOf('='); return [l.slice(0, i), l.slice(i + 1).replace(/^"|"$/g, '')]; }));
-  const specs = wanted.map(name => { const e = code[name].__endpoint || {}; if (e.scheduleTrigger || e.eventTrigger || (e.secretEnvironmentVariables || []).length) throw Error(name + ' needs a schedule, an event or a secret. Deploy it with the Firebase CLI: docs/growth/DEPLOY.md.'); return {name, labels: {'deployment-tool': 'cli-firebase', 'firebase-functions-codebase': 'growth', ...(e.callableTrigger ? {'deployment-callable': 'true'} : {})}, availableMemoryMb: e.availableMemoryMb || 256, timeout: (e.timeoutSeconds || 60) + 's', maxInstances: e.maxInstances || 2}; });
+  const specs = wanted.map(name => { const e = code[name].__endpoint || {}; const need = (e.secretEnvironmentVariables || []).map(x => x.key); if (e.scheduleTrigger || e.eventTrigger || need.some(k => name !== 'webOwnerGrowth' || k !== STRIPE_KEY)) throw Error(name + ' needs a schedule, an event or a secret. Deploy it with the Firebase CLI: docs/growth/DEPLOY.md.'); return {name, need, labels: {'deployment-tool': 'cli-firebase', 'firebase-functions-codebase': 'growth', ...(e.callableTrigger ? {'deployment-callable': 'true'} : {})}, availableMemoryMb: e.availableMemoryMb || 256, timeout: (e.timeoutSeconds || 60) + 's', maxInstances: e.maxInstances || 2}; });
+  // Reading Stripe totals is the owner's decision. It needs Secret Manager Viewer on this one secret, granted to the deploy
+  // account in Google Cloud. Without it Google answers 403 and nothing is published. Never copy the secret from another function.
+  let binding = null; if (specs.some(s => s.need.length)) {
+    const denied = () => { throw Error(`The deploy account may not use ${STRIPE_KEY}. The owner grants Secret Manager Viewer on it first: docs/growth/OWNER-STEPS.md. Stopping.`); };
+    let version; try { version = await D.gcf('GET', `https://secretmanager.googleapis.com/v1/projects/${PROJECT}/secrets/${STRIPE_KEY}/versions/latest`); } catch (error) { if ([401, 403].includes(error.status) || /\b40[13]\b|PERMISSION_DENIED/.test(error.message)) denied(); throw error; }
+    if (version.state !== 'ENABLED') throw Error(STRIPE_KEY + ' has no enabled version. Stopping.');
+    binding = {key: STRIPE_KEY, projectId: PROJECT, secret: STRIPE_KEY, version: version.name.split('/').pop()};
+  }
   const live = new Map(); for (const s of specs) { try { const f = await D.gcf('GET', `${base}/${s.name}`); if (f.labels?.['firebase-functions-codebase'] !== 'growth') throw Error(s.name + ' already exists and is not part of growth. Stopping.'); live.set(s.name, f); } catch (error) { if (error.status !== 404) throw error; } }
   fs.rmSync(zip, {force: true}); execFileSync('zip', ['-q', '-r', '-X', zip, '.', '-x', 'node_modules/*', '.env'], {cwd: dir}); const hits = D.scanTree(dir).filter(h => h.file !== '.env'); if (hits.length) throw Error('Possible credential in the package: ' + hits.map(h => h.file).join(', '));
   const wait = async (op, label) => { for (let i = 0; i < 120; i++) { if (op.done) { if (op.error) throw Error(`${label}: ${op.error.message}`); return; } await new Promise(r => setTimeout(r, 5000)); op = await D.gcf('GET', '/v1/' + op.name); } throw Error(label + ' took too long'); };
   for (const s of specs) {
     const {uploadUrl} = await D.gcf('POST', base + ':generateUploadUrl', {}), put = await fetch(uploadUrl, {method: 'PUT', headers: {'Content-Type': 'application/zip', 'x-goog-content-length-range': '0,104857600'}, body: fs.readFileSync(zip)}); if (!put.ok) throw Error('Upload failed: ' + put.status);
-    const body = {...s, name: `projects/${PROJECT}/locations/${REGION}/functions/${s.name}`, entryPoint: s.name, runtime: 'nodejs22', serviceAccountEmail: RUNTIME, httpsTrigger: {securityLevel: 'SECURE_ALWAYS'}, sourceUploadUrl: uploadUrl, environmentVariables: {...env, GCLOUD_PROJECT: PROJECT, FIREBASE_CONFIG: JSON.stringify({projectId: PROJECT})}};
-    if (live.has(s.name)) await wait(await D.gcf('PATCH', `${base}/${s.name}?updateMask=sourceUploadUrl,environmentVariables,availableMemoryMb,timeout,maxInstances,labels`, body), s.name); else await wait(await D.gcf('POST', base, body), s.name);
+    const {need, ...rest} = s, body = {...rest, secretEnvironmentVariables: need.length ? [binding] : [], name: `projects/${PROJECT}/locations/${REGION}/functions/${s.name}`, entryPoint: s.name, runtime: 'nodejs22', serviceAccountEmail: RUNTIME, httpsTrigger: {securityLevel: 'SECURE_ALWAYS'}, sourceUploadUrl: uploadUrl, environmentVariables: {...env, GCLOUD_PROJECT: PROJECT, FIREBASE_CONFIG: JSON.stringify({projectId: PROJECT})}};
+    if (live.has(s.name)) await wait(await D.gcf('PATCH', `${base}/${s.name}?updateMask=sourceUploadUrl,environmentVariables,secretEnvironmentVariables,availableMemoryMb,timeout,maxInstances,labels`, body), s.name); else await wait(await D.gcf('POST', base, body), s.name);
     // Browsers call these addresses directly, so anyone may reach them; each function decides who gets an answer.
     await D.gcf('POST', `${base}/${s.name}:setIamPolicy`, {policy: {bindings: [{role: 'roles/cloudfunctions.invoker', members: ['allUsers']}]}}); say(`${live.has(s.name) ? 'Updated' : 'Created'} ${s.name}`);
   }

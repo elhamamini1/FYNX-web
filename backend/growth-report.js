@@ -1,7 +1,7 @@
 'use strict';
 const functions = require('firebase-functions/v1'), logger = require('firebase-functions/logger'), admin = require('firebase-admin'), Stripe = require('stripe');
 const {isOwnerRecord} = require('./owner-access.cjs'), {mergeCounts, dayOf} = require('./growth-core.cjs');
-const {accountStats, subscriptionStats, paymentStats, visitStats, insights, DAY} = require('./growth-report-core.cjs');
+const {accountStats, subscriptionStats, revenueHistory, paymentStats, visitStats, insights, DAY} = require('./growth-report-core.cjs');
 const fail = (code, message) => { throw new functions.https.HttpsError(code, message); };
 const reports = () => admin.firestore().collection('fynxGrowthReports');
 async function pages(list, params, max = 50) { const all = []; let after; for (let i = 0; i < max; i++) { const page = await list({...params, limit: 100, ...(after ? {starting_after: after} : {})}); all.push(...page.data); if (!page.has_more) return all; after = page.data.at(-1)?.id; if (!after) break; } throw Error('Incomplete list'); }
@@ -10,7 +10,7 @@ function stripeClient() { const key = (process.env.FYNX_CONSUMER_STRIPE_SECRET_K
 async function billing(now) {
   const s = stripeClient(), since = Math.floor((now - 30 * DAY) / 1000), subs = await pages(p => s.subscriptions.list(p), {status: 'all'}), mine = subs.filter(x => x.metadata?.product === 'fynx_consumer_live'), customers = mine.map(x => typeof x.customer === 'string' ? x.customer : x.customer?.id);
   const [invoices, refunds] = await Promise.all([pages(p => s.invoices.list(p), {created: {gte: since}}), pages(p => s.refunds.list(p), {created: {gte: since}, expand: ['data.charge']})]);
-  return {members: subscriptionStats(subs, now), payments: paymentStats(invoices, refunds, customers)};
+  return {members: {...subscriptionStats(subs, now), history: revenueHistory(subs, now)}, payments: paymentStats(invoices, refunds, customers)};
 }
 // Optional. Needs a Cloudflare token that can only read analytics, plus the two zone IDs.
 async function cloudflare(now, fetcher = fetch, env = process.env) {

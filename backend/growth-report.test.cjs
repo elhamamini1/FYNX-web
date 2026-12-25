@@ -14,6 +14,11 @@ test('churn and lifetime value wait for enough members, then add up', () => {
   const many = [...Array(38).fill(0).map(() => sub('plus')), sub('plus', {status: 'canceled', ended_at: sec(10)}), sub('plus', {status: 'canceled', ended_at: sec(5)}), sub('plus', {status: 'canceled', ended_at: sec(50)})], s = C.subscriptionStats(many, NOW);
   assert.equal(s.lost30, 2); assert.equal(s.churn30, 2 / 40); assert.equal(s.lifetimeCents, 999 / (2 / 40));
 });
+test('past revenue is rebuilt from real dates and ends at the figure shown today', () => {
+  const item = (t, start) => ({data: [{price: price(t), current_period_start: sec(start)}]});
+  const subs = [sub('plus', {start_date: sec(40)}), sub('pro', {start_date: sec(10)}), sub('plus', {status: 'canceled', start_date: sec(80), ended_at: sec(20)}), sub('plus', {status: 'past_due', start_date: sec(60), items: item('plus', 5)}), sub('pro', {status: 'trialing', start_date: sec(30)}), sub('pro', {status: 'incomplete', start_date: sec(30)}), sub('plus', {livemode: false})];
+  const h = C.revenueHistory(subs, NOW), on = d => h.find(x => x.day === iso(d).slice(0, 10)); assert.equal(h.length, 90); assert.equal(on(85).mrrCents, 0); assert.equal(on(70).mrrCents, 999); assert.equal(on(30).mrrCents, 999 * 3); assert.equal(on(15).mrrCents, 999 * 2); assert.equal(on(8).mrrCents, 999 * 2 + 2099); assert.equal(h.at(-1).mrrCents, C.subscriptionStats(subs, NOW).mrrCents); assert.equal(h.at(-1).mrrCents, 999 + 2099); assert.equal(h.at(-1).day, iso(0).slice(0, 10));
+});
 test('accounts, activity and return rates come from sign-in dates', () => {
   const a = C.accountStats([user(1, 0), user(10, 0), user(40, 35, {emailVerified: false, providerData: [{providerId: 'password'}]}), {metadata: {creationTime: iso(1)}, providerData: []}], NOW);
   assert.deepEqual([a.total, a.verified, a.active1, a.active30], [3, 2, 2, 2]); assert.deepEqual(a.providers, {Google: 2, Email: 1}); assert.equal(a.kept7.rate, null); assert.equal(a.kept7.joined, 2); assert.equal(a.created[iso(1).slice(0, 10)], 1);
