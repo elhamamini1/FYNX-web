@@ -4,6 +4,8 @@ Everything runs in Firebase project `fynx-c7a28`, region `us-central1`. The webs
 
 ## Step 1. Membership update (from GitHub, about 5 minutes)
 
+Done on 25 December 2026, 02:48 UTC. Run it again after any change to the membership code.
+
 GitHub, Actions, **Deploy FYNX growth backend**, Run workflow, mode **membership**. Or:
 
 ```
@@ -11,11 +13,13 @@ gh workflow run deploy-growth-backend.yml -R elhamamini1/FYNX-web --ref main -f 
 ```
 
 - **What it does:** updates the code of `consumerLiveWorkspace` and `consumerLiveWebhook`. Settings, secrets and prices stay.
-- **Safety:** stops if the live code is not in Git, compares every live file afterwards, and rolls back by itself on failure.
+- **Safety:** stops if the live code is not in Git, a secret is missing, or prices or offers were not approved. Afterwards it compares every live file, calls both functions from outside, and rolls back by itself on failure or cancellation.
 - **Check:** sign in at `/pro`, press Manage subscription, and return. The address should be `fynxnews.com/pro`.
 - **Undo:** revert the change in Git and run `membership` again.
 
-## Step 2. Stripe totals and nightly history in the dashboard (from a computer, about 10 minutes)
+## Step 2. Stripe totals and nightly history in the dashboard
+
+From GitHub, after the owner's grant: [OWNER-STEPS.md](OWNER-STEPS.md) step 2. Or from a computer, about 10 minutes:
 
 ```
 git pull && firebase login && bash ops/deploy-growth.sh dashboard

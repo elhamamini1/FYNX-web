@@ -29,6 +29,13 @@ function subscriptionStats(subs, now = Date.now()) {
     // Average monthly value divided by monthly loss. Meaningless for a handful of members, so it waits for enough.
     lifetimeCents: churn > 0 && members >= 30 ? round(out.mrrCents / members / churn) : null};
 }
+// Monthly revenue on each past day, rebuilt from when memberships started, ended and last renewed.
+function revenueHistory(subs, now = Date.now(), days = 90) {
+  const lines = subs.filter(s => s?.livemode === true && s.metadata?.product === PRODUCT && TIERS.includes(s.metadata.tier) && s.items?.data?.length === 1 && !['incomplete', 'incomplete_expired', 'trialing'].includes(s.status)).map(s => {
+    const item = s.items.data[0], known = priceMatches(item.price, s.metadata.tier) || priceMatches(item.price, s.metadata.tier, true), stopped = s.ended_at || (s.status === 'active' ? 0 : item.current_period_start || s.current_period_start || 0);
+    return known && {from: Math.max(s.start_date || s.created, s.trial_end || 0) * 1000, to: stopped ? stopped * 1000 : Infinity, cents: monthly(item.price)}; }).filter(Boolean);
+  return Array.from({length: days}, (_, i) => { const at = i === days - 1 ? now : Date.parse(dayOf(now - (days - 1 - i) * DAY)) + DAY - 1, on = lines.filter(l => l.from <= at && l.to > at); return {day: dayOf(at), members: on.length, mrrCents: round(on.reduce((n, l) => n + l.cents, 0))}; });
+}
 function paymentStats(invoices, refunds, customers) {
   const own = new Set(customers), mine = invoices.filter(i => own.has(typeof i.customer === 'string' ? i.customer : i.customer?.id) && i.livemode === true), paid = mine.filter(i => i.status === 'paid' && i.amount_paid > 0);
   const back = refunds.filter(r => r.status === 'succeeded' && own.has(typeof r.charge?.customer === 'string' ? r.charge.customer : r.charge?.customer?.id));
@@ -59,4 +66,4 @@ function insights({visits, accounts, members, traffic}) {
   if (traffic?.connected && visits?.collected && traffic.pageviews) list.push('Cloudflare counts every request, including bots. Use the consented visits below for behavior and Cloudflare for direction only.');
   return list;
 }
-module.exports = {accountStats, subscriptionStats, paymentStats, visitStats, insights, monthly, dayOf, rate, DAY, WEEKS_PER_MONTH, PLANS};
+module.exports = {accountStats, subscriptionStats, revenueHistory, paymentStats, visitStats, insights, monthly, dayOf, rate, DAY, WEEKS_PER_MONTH, PLANS};

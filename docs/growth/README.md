@@ -16,16 +16,16 @@
 | Google and Apple sign-in | Yes | No | Yes | Only that both can start. Needs one real sign-in each |
 | Plans page with comparison table | Yes | Yes | Yes | Yes |
 | Upgrade suggestions | Yes | Yes | Yes | No |
-| Failed-payment messages, return to fynxnews.com | Yes | Yes | Website only | **Blocked: owner.** [DEPLOY.md](DEPLOY.md) step 1 |
-| Purchase, renewal, cancellation | Yes | Yes | Existing version | No. Needs one real purchase by the owner |
+| Failed-payment messages, return to fynxnews.com | Yes | Yes | Yes, 25 December 02:48 UTC | Only that it answers and refuses false requests. Needs a real purchase |
+| Purchase, renewal, cancellation | Yes | Yes | Yes | No. Needs one real purchase by the owner |
 | Visit counting, after a visitor says yes | Yes | Yes | Yes | Refuses bad calls. First counted visits still to be seen |
 | Owner page: accounts and visits | Yes | Yes | Yes | Refuses everyone else. The owner has not opened it yet |
-| Owner page: Stripe totals and nightly history | Yes | Yes | No | **Blocked: owner.** Step 2 |
+| Owner page: Stripe totals and 90 days of past revenue | Yes | Yes | No | **Blocked: owner.** [OWNER-STEPS.md](OWNER-STEPS.md) step 2 |
 | Private collections closed to the public | Yes | Yes | Yes | Yes |
-| New monthly and yearly prices, 7-day trial | Yes, in #1458 | Yes | No | **Blocked: approval.** [PRICING.md](https://github.com/elhamamini1/FYNX-web/pull/1458) |
+| New monthly and yearly prices, 7-day trial | Yes | Yes | No | **Blocked: approval.** [PRICING.md](PRICING.md) |
 | Invitations | Yes | Yes | No | **Blocked: approval** |
 | Lifecycle email | Yes | Yes | No | **Blocked: business mailing address** |
-| Dashboard briefing, product film | Yes | Yes | With #1460 | No |
+| Dashboard briefing, product film | Yes | Yes | Yes | Film and comparison table: yes. Briefing: no |
 | Six still ads | Yes | | Not published | |
 | FYNX Business Review | Yes | Yes | Yes | Yes. The permanent redirect needs the Cloudflare Worker deployed |
 
@@ -44,5 +44,7 @@
 - Payment tests in Stripe's own test mode: no test key is available to the tests.
 
 ## Details
+
+What only the owner can do: [OWNER-STEPS.md](OWNER-STEPS.md).
 
 [1 Domains](1-domain-migration.md), [2 Visit counts](2-conversion-analytics.md), [3 Registration](3-registration-onboarding.md), [4 Checkout](4-checkout.md), [5 Upgrades](5-upgrades.md), [6 Email](6-lifecycle-email.md), [7 Owner page](7-owner-dashboard.md), [8 Invitations](8-invites.md), [9 Search](9-search.md), [Deploying](DEPLOY.md)
