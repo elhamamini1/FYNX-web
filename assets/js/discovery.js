@@ -226,7 +226,7 @@
   async function renderWorkspace(retryButton){
     const host=document.querySelector('[data-workspace-saved]');if(!host)return;
     const recent=document.querySelector('[data-workspace-recent]'), generation=++workspaceRender;
-    const savedURLs=[...saved], recentURLs=recent?read(recentKey):[];
+    const savedURLs=[...saved], recentURLs=recent&&window.FynxConsent?.allows('personalization')?read(recentKey):[];
     const rows=await index();const byURL=new Map(rows.map(r=>[r.url,r]));
     const hasStories=savedURLs.some(storyPath)||recentURLs.some(storyPath);
     const current=rows.length&&hasStories?await currentStoryPaths().catch(()=>null):null;
@@ -277,7 +277,8 @@
   }
   // Store resource paths only. Never record account pages, queries, inputs or trade data.
   const pathname=normalizeResource(location.pathname);
-  if(/^\/(tools|learn\/lessons|markets)\//.test(pathname))index().then(rows=>{if(rows.some(r=>r.url===pathname))write(recentKey,[pathname,...read(recentKey).filter(x=>x!==pathname)].slice(0,8));});
+  // Recent items are optional storage: only after a yes to personalization (consent.js).
+  if(window.FynxConsent?.allows('personalization')&&/^\/(tools|learn\/lessons|markets)\//.test(pathname))index().then(rows=>{if(rows.some(r=>r.url===pathname))write(recentKey,[pathname,...read(recentKey).filter(x=>x!==pathname)].slice(0,8));});
   window.addEventListener('storage',event=>{
     // clear() reports a null key; another tab can also update the recent list.
     // Re-read persisted state rather than leaving the workspace visually stale.
@@ -286,5 +287,6 @@
     }
     if(event.key===null||event.key===savedKey||event.key===recentKey)renderWorkspace();
   });
+  window.addEventListener('fynx:consent',()=>renderWorkspace());
   updateSaves();renderWorkspace();
 })();

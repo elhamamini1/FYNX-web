@@ -173,6 +173,7 @@ function setupWorkspace({ stored = true, savedPaths = [resource], recentPaths = 
   }
   const requests = [];
   dom.window.fetch = url => new Promise(resolve => requests.push({url, resolve}));
+  dom.window.FynxConsent = {allows: name => name === 'personalization'};
   dom.window.eval(source);
   return {dom, requests, saved: dom.window.document.querySelector('[data-workspace-saved]'),
     recent: dom.window.document.querySelector('[data-workspace-recent]')};

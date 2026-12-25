@@ -1,4 +1,4 @@
-html.ftg-checking body.fx-terminal>*:not(.ftg-wait),html.ftg-locked body.fx-terminal>*:not(.ftg-access),html:not(.ftg-checking) body.fx-terminal>.ftg-wait {display:none!important}
+html.ftg-checking body.fx-terminal>*:not(.ftg-wait),html.ftg-locked body.fx-terminal>*:not(.ftg-access,#fynx-consent,#fynx-consent-room),html:not(.ftg-checking) body.fx-terminal>.ftg-wait {display:none!important}
 html.ftg-locked,html.ftg-checking,html body.fx-terminal:has(.ftg-access){height:auto!important;min-height:100vh;overflow:auto!important;background:var(--fynx-bg)!important}
 html body .ftg-wait {position:fixed;inset:0;display:grid;place-items:center;background:var(--fynx-bg);color:var(--fynx-text)}
 html body .ftg-access {position:fixed!important;overflow:auto!important;inset:0;z-index:9999;background:var(--fynx-bg);color:var(--fynx-text);font:15px/1.5 Inter,Arial,sans-serif;padding:0 5vw 48px;box-sizing:border-box;white-space:normal}
@@ -14,6 +14,9 @@ html body .ftg-access.ftg-cover {
   padding:0!important;margin:0!important;background:var(--cover)!important;color:var(--type);
   overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;
 }
+/* The cookie banner sits above this cover, and every button here can be scrolled clear of it (consent.js). */
+html.ftg-locked #fynx-consent {--fynx-consent-layer:10000}
+html.ftg-locked body .ftg-access.ftg-cover {padding-bottom:var(--fynx-consent-room,0px)!important}
 html[data-theme=light] body .ftg-access.ftg-cover {--cover:#fff;--type:#141816;--muted:#4e605b;--grid:#dfe6e3}
 html body .ftg-cover>header {
   display:flex!important;flex:none;position:static!important;width:100%;max-width:none;margin:0!important;

@@ -19,14 +19,17 @@ test('limits: not on a first page, once a day, quiet after closing, never for me
   assert.equal(pick('guest', {...m, seen: {'risk-scenarios': {clicked: NOW - DAY}}}), null); assert.equal(pick('guest', {...m, seen: {'risk-scenarios': {shown: 4, at: NOW - 2 * DAY}}}), null);
   assert.equal(P.choose('/news', 'guest', m, NOW), null); assert.equal(P.choose(path, 'guest', 'broken', NOW), null);
 });
-async function open({memory = {pages: 5, last: 0, seen: {}}, plan, member = false, lang = 'en'} = {}) {
+async function open({memory = {pages: 5, last: 0, seen: {}}, plan, member = false, lang = 'en', consent = true} = {}) {
   const dom = new JSDOM(`<!doctype html><html lang="${lang}"><body><main><h1>Tool</h1><section class="resource-related"></section></main></body></html>`, {url: 'https://fynxnews.com/tools/position-size', runScripts: 'outside-only'}), {window} = dom;
   window.localStorage.setItem(P.KEY, JSON.stringify(memory)); if (member) window.localStorage.setItem('fynx_auth_email', 'reader@example.test'); if (plan) window.FYNXPlan = {ready: async () => plan};
-  await new Promise(r => window.document.readyState === 'complete' ? r() : window.addEventListener('load', r)); window.eval(read('assets/js/promotions.js')); await new Promise(r => setTimeout(r, 20)); return {window, doc: window.document, box: () => window.document.querySelector('.fx-promo'), memory: () => JSON.parse(window.localStorage.getItem(P.KEY))};
+  await new Promise(r => window.document.readyState === 'complete' ? r() : window.addEventListener('load', r)); window.FynxConsent = {allows: name => name === 'personalization' && consent}; window.eval(read('assets/js/promotions.js')); await new Promise(r => setTimeout(r, 20)); return {window, doc: window.document, box: () => window.document.querySelector('.fx-promo'), memory: () => JSON.parse(window.localStorage.getItem(P.KEY))};
 }
 test('the card sits before the related links, can be closed for good, and remembers a click', async () => {
   const p = await open(), box = p.box(); assert(box.nextElementSibling.classList.contains('resource-related')); assert.equal(box.querySelector('button').getAttribute('aria-label'), 'Hide this suggestion'); assert.equal(p.memory().seen['risk-scenarios'].shown, 1);
   assert.equal(box.querySelectorAll('a')[1].getAttribute('href'), '/pro?plan=starter#plans'); box.querySelector('button').click(); assert.equal(p.box(), null); assert(p.memory().seen['risk-scenarios'].closed);
+});
+test('without a yes to personalization, nothing is shown or remembered', async () => {
+  const memory = {pages: 5, last: 0, seen: {}}, p = await open({memory, consent: false}); assert.equal(p.box(), null); assert.deepEqual(p.memory(), memory);
 });
 test('nothing shows while a membership is unknown, for members, or on language editions', async () => {
   for (const plan of [{tier: 'free', signedIn: true, verified: false}, {tier: 'plus', signedIn: true, verified: true}, {tier: 'free', signedIn: true, verified: true, billingIssue: {}}, {tier: 'free', signedIn: true, verified: true, tester: true}]) assert.equal((await open({member: true, plan})).box(), null, JSON.stringify(plan));

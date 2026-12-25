@@ -57,9 +57,11 @@
     try { const raw=root.localStorage.getItem(KEY); return raw && raw.length<=120000 ? normalize(JSON.parse(raw)) : null; }
     catch { persistent=false; return null; }
   }
-  function persist() {
+  function persist(cleared=false) {
     if(shared?.sync.uid)return;
-    try {root.localStorage.setItem(KEY,JSON.stringify({version:1,...state}));persistent=true;}
+    // Topics are a setting people save. Reading history is optional storage: without a yes, nothing new is written (consent.js).
+    const history=root.FynxConsent?.allows('personalization')?state.history:cleared?[]:read()?.history||[];
+    try {root.localStorage.setItem(KEY,JSON.stringify({version:1,...state,history}));persistent=true;}
     catch {persistent=false;}
   }
   function emit(name) { document.dispatchEvent(new CustomEvent(name)); }
@@ -75,7 +77,7 @@
     if(shared?.sync.uid){if(!shared.sync.ready)return false;(async()=>{const id=next.url?await shared.storyID(next.url):next.id;await shared.save('readingRecords',id,{...next,id,webArticleId:next.id,openedAt:new Date(next.openedAt).toISOString()});})().catch(report);}
     state.history=[next,...history().filter(item=>item.id!==next.id)].slice(0,MAX_HISTORY);persist();emit('fynx:news-history-change');return true;
   }
-  function clearHistory() {if(shared?.sync.uid){for(const item of history())shared.save('readingRecords',item.recordId||item.id,{openedAt:null}).catch(report);}state.history=[];persist();emit('fynx:news-history-change');}
+  function clearHistory() {if(shared?.sync.uid){for(const item of history())shared.save('readingRecords',item.recordId||item.id,{openedAt:null}).catch(report);}state.history=[];persist(true);emit('fynx:news-history-change');}
   function setInterest(key,values) {const catalog=key==='regions'?regions:companies,next=[...new Set(values.filter(id=>catalog.some(c=>c.id===id)))];if(shared?.sync.uid){if(!shared.sync.ready){report(Error('Load your account before changing follows.'));return;}shared.save('newsInterests','default',{[key]:next}).catch(report);}state[key]=next;persist();emit('fynx:news-preferences-change');}
   // A leading boundary is sufficient for a boolean match; avoid Safari-incompatible lookbehind.
   const matches=(phrase,text)=>new RegExp('(?:^|[^\\p{L}\\p{N}])'+phrase.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\p{N}])','iu').test(text);

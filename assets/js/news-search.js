@@ -33,7 +33,7 @@
   const feedName = s => String(s || '').replace(/,?\s+(Inc\.?|Corp\.?|Corporation|Ltd\.?|LLC|plc|PLC|N\.V\.|S\.A\.|AG|SE|Holdings)$/i, '').replace(/[^\p{L}\p{N} .&/-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
 
   function recent() { try { return JSON.parse(localStorage.getItem(RECENT_KEY) || '[]').filter(x => typeof x === 'string').slice(0, 6); } catch { return []; } }
-  function remember(q) { try { localStorage.setItem(RECENT_KEY, JSON.stringify([q, ...recent().filter(x => x.toLowerCase() !== q.toLowerCase())].slice(0, 6))); } catch {} }
+  function remember(q) { if (!window.FynxConsent?.allows('personalization')) return; try { localStorage.setItem(RECENT_KEY, JSON.stringify([q, ...recent().filter(x => x.toLowerCase() !== q.toLowerCase())].slice(0, 6))); } catch {} }
   function paintChips() {
     const r = recent(), list = r.length ? r : SUGGEST;
     el.chips.innerHTML = `<span>${r.length ? 'Recent' : 'Try'}</span>` + list.map(q => `<a href="?q=${encodeURIComponent(q)}" data-q="${esc(q)}">${esc(q)}</a>`).join('') +
