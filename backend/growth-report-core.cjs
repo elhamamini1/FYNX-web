@@ -13,7 +13,7 @@ function accountStats(users, now = Date.now()) {
   const kept = days => { const group = people.filter(p => now - p.made >= days * DAY && now - p.made < (days + 60) * DAY), back = group.filter(p => p.seen - p.made >= days * DAY).length; return {joined: group.length, returned: back, rate: group.length >= 20 ? back / group.length : null}; };
   return {total: people.length, verified: people.filter(p => p.verified).length, active1: within(1), active7: within(7), active30: within(30), created, providers, kept7: kept(7), kept30: kept(30)};
 }
-const monthly = price => price.recurring.interval === 'week' ? price.unit_amount * WEEKS_PER_MONTH : price.unit_amount;
+const monthly = price => price.recurring.interval === 'week' ? price.unit_amount * WEEKS_PER_MONTH : price.recurring.interval === 'year' ? price.unit_amount / 12 : price.unit_amount;
 // Web memberships, from Stripe. Weekly plans are turned into a month. Trials bring no revenue until they are paid.
 function subscriptionStats(subs, now = Date.now()) {
   const mine = subs.filter(s => s?.livemode === true && s.metadata?.product === PRODUCT && TIERS.includes(s.metadata.tier) && s.items?.data?.length === 1), active = {starter: 0, plus: 0, pro: 0}, out = {active, trialing: 0, problem: 0, ending: 0, mrrCents: 0, revenueByPlan: {starter: 0, plus: 0, pro: 0}, unrecognized: 0};

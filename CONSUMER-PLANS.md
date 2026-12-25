@@ -8,7 +8,7 @@ News, calendar, learning, standard calculators and basic Journal remain free wit
 | Plus | $9.99 each month | Essential plus portfolio stress testing and Terminal Markets | 100 | `price_1UmIRUKF1DV2t1wMz83EX5oY` |
 | Professional | $20.99 each month | Plus plus 500-path drawdown simulation and the full Terminal | 500 | `price_1UmIRVKF1DV2t1wMpmR9ay95` |
 
-Source of truth: `backend/consumer-core.cjs` (amounts) and `backend/consumer-live-policy.cjs` (price IDs). Members who joined at the earlier monthly prices ($5.99, $10.99, $30.99) keep them.
+Source of truth: `backend/consumer-catalog.cjs`. Proposed monthly and yearly prices are prepared there and are not on sale: see `docs/growth/PRICING.md`. Members who joined at the earlier monthly prices ($5.99, $10.99, $30.99) keep them.
 
 The calculators use customer-entered assumptions. Simulation is hypothetical, not a prediction. Analytics and export use up to 1,000 dated cloud Journal records. Watchlists contain research links and notes, not a proprietary price feed. Paid Journal CSV exports append a Currency column after Notes: recorded three-letter currency labels are normalized to uppercase, and missing or malformed labels remain blank. Realized P/L amounts are not converted; do not sum different currencies without conversion. Existing column order is preserved.
 

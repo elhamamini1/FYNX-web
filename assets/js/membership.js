@@ -46,9 +46,9 @@
       const grid=node('div',null,'member-offers'),next=link('','#','member-next');
       grid.setAttribute('role','radiogroup');
       grid.setAttribute('aria-label','Choose a subscription');
-      const plus=['plus','Plus',P?.PRICES?.plus||'$9.99','month',terminal?'Watchlist, price charts, top movers and headlines':'Essential reading plus Terminal Markets'];
-      const offers=terminal?[plus,['pro','Professional',P?.PRICES?.pro||'$20.99','month','All desks, strategy testing, risk models and AI labs']]:
-        [['starter','Essential',P?.PRICES?.starter||'$2.99','week','News briefs, Intelligence and market comparisons'],plus];
+      const plus=['plus','Plus',P?.PRICES?.plus||'$9.99',P?.PERIODS?.plus||'month',terminal?'Watchlist, price charts, top movers and headlines':'Essential reading plus Terminal Markets'];
+      const offers=terminal?[plus,['pro','Professional',P?.PRICES?.pro||'$20.99',P?.PERIODS?.pro||'month','All desks, strategy testing, risk models and AI labs']]:
+        [['starter','Essential',P?.PRICES?.starter||'$2.99',P?.PERIODS?.starter||'week','News briefs, Intelligence and market comparisons'],plus];
       // A deep link to a full Terminal tool should recommend the plan that opens it.
       const selected=terminal&&location.hash.length>1?1:0;
       offers.forEach(([tier,name,price,period,detail],index)=>{
@@ -79,7 +79,7 @@
   }
   const hub=document.querySelector('.fx-hub [data-intel-search]');
   if(hub){
-    const msg=link('Unlock full Intelligence briefs and six Pro tools · $2.99 / week →','/pro?plan=starter#plans','member-promo');
+    const msg=link('Unlock full Intelligence briefs and six Pro tools'+(P?.PRICES?' · '+P.PRICES.starter+' / '+P.PERIODS.starter:'')+' →','/pro?plan=starter#plans','member-promo');
     document.querySelector('.fx-hub .fx-head')?.append(msg);
     P?.onChange(s=>{msg.hidden=!!s.access?.reading;});
     P?.ready();

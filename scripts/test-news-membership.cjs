@@ -16,6 +16,7 @@ function harness(options = {}) {
     if (data.action === 'status') return { mode: 'live', features: { researchNotesVersion: 1 }, tier: options.tier || null, plans: PLANS, billingUnavailable: !!options.unavailable };
     return { saved: true, id: 'saved-note' };
   } }; };
+  win.FYNXPlan = { PRICES: { starter: '$' + (PLANS.starter.cents / 100).toFixed(2) }, PERIODS: { starter: PLANS.starter.interval } };
   const api = create({ window: win, services });
   return { api, win, doc: win.document, calls, loads: () => loads, changeUser: next => { user = next; listener?.(next); }, open: () => api.saveResearch(article),
     submit: () => win.document.querySelector('form').dispatchEvent(new win.Event('submit', { bubbles: true, cancelable: true })), close: () => win.close() };
@@ -23,9 +24,9 @@ function harness(options = {}) {
 test('initial public rendering never imports account services', async () => {
   const h = harness(); await tick(); assert.equal(h.loads(), 0); assert.equal(h.calls.length, 0); assert.equal(h.doc.querySelector('dialog'), null); h.close();
 });
-test('guests can read the source and see honest weekly web membership pricing', async () => {
+test('guests can read the source and see the web membership price on sale', async () => {
   const h = harness(); await h.open(); assert.equal(h.calls.length, 0);
-  assert.match(h.doc.querySelector('.news-member-primary').textContent, /2\.99\/week/);
+  assert.match(h.doc.querySelector('.news-member-primary').textContent, new RegExp(`\\$${(PLANS.starter.cents / 100).toFixed(2)} / ${PLANS.starter.interval}`));
   assert.match(h.doc.body.textContent, /Publisher subscriptions are separate/);
   assert.match(h.doc.body.textContent, /Included features are verified for your signed-in FYNX account/);
   assert.match(h.doc.body.textContent, /Manage billing with the provider where you subscribed/);

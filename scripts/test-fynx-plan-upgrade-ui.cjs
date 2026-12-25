@@ -31,7 +31,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const note = box.querySelector('[role=status] .fxp-switch');
     assert.ok(note, 'switching guidance is announced');
     assert.match(note.textContent, /already have the Plus plan/);
-    assert.match(note.textContent, /Professional \(\$20\.99\/month\)/);
+    assert.match(note.textContent, /Professional \(\$20\.99 a month\)/);
     assert.deepEqual([...note.querySelectorAll('a')].map(a => a.getAttribute('href')), ['/pro', '/contact']);
     // Tab and Shift+Tab stay inside the dialog.
     const tab = shiftKey => doc.dispatchEvent(new doc.defaultView.KeyboardEvent('keydown', {key: 'Tab', shiftKey, bubbles: true, cancelable: true}));
@@ -65,7 +65,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     assert.doesNotMatch(doc.querySelector('.fxp-lead').textContent, /one click away/);
     doc.querySelectorAll('.fxp-cta')[1].click(); await wait(0);
     assert.equal(checkoutCalls, 0);
-    assert.match(doc.querySelector('.fxp-switch').textContent, /move to Plus \(\$9\.99\/month\)/);
+    assert.match(doc.querySelector('.fxp-switch').textContent, /move to Plus \(\$9\.99 a month\)/);
     P.closePaywall();
     const card = P.lockedCard({cat: 'backtest', feature: 'Backtester'});
     assert.equal(card.querySelector('.fxp-cta').textContent, 'How to switch to Plus');
@@ -73,7 +73,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   }
   // A failed payment leads to the billing page. Plan buttons would only be refused.
   for (const [reason, words] of [['payment-failed', /last payment for Plus did not go through/], ['payment-incomplete', /first payment for Plus was not completed/], ['paused', /Plus plan is paused/]]) {
-    let calls = 0; const {doc, P} = load({tier: 'free', uid: 'late', signedIn: true, verified: true, catalog: 'web-202612', billingIssue: {reason, tier: 'plus'}}, {call: async () => { calls++; return {}; }});
+    let calls = 0; const {doc, P} = load({tier: 'free', uid: 'late', signedIn: true, verified: true, catalog: require('../backend/consumer-live-policy.cjs').CATALOG, billingIssue: {reason, tier: 'plus'}}, {call: async () => { calls++; return {}; }});
     P.paywall({cat: 'ai'}); assert.match(doc.querySelector('.fxp-box').textContent, words); assert.equal(doc.querySelectorAll('.fxp-plan').length, 0); assert.equal(doc.querySelector('a.fxp-cta').getAttribute('href'), '/pro#plans');
     doc.querySelector('.fxp-x').click(); assert.equal(doc.querySelector('.fxp-dlg'), null);
     const card = P.lockedCard({cat: 'ai'}); assert.match(card.textContent, words); card.querySelector('.fxp-cta').click(); assert(doc.querySelector('.fxp-dlg')); P.closePaywall(); assert.equal(calls, 0);
@@ -81,7 +81,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   // Free member keeps the direct checkout path.
   {
     let requested = null;
-    const {doc, P} = load({tier: 'free', uid: 'free-user', signedIn: true, verified: true,catalog:'web-202612'}, {config: {auth: {currentUser: {uid: 'free-user'}}}, call: async d => { requested = d; throw new Error('stop before redirect'); }});
+    const {doc, P} = load({tier: 'free', uid: 'free-user', signedIn: true, verified: true,catalog: require('../backend/consumer-live-policy.cjs').CATALOG}, {config: {auth: {currentUser: {uid: 'free-user'}}}, call: async d => { requested = d; throw new Error('stop before redirect'); }});
     P.paywall({cat: 'ai', feature: 'Kronos'});
     const buttons = [...doc.querySelectorAll('.fxp-cta')].map(b => b.textContent);
     assert.deepEqual(buttons, ['Get Essential', 'Get Plus', 'Get Professional']);
@@ -94,7 +94,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     assert.match(doc.querySelector('.fxp-err').textContent, /stop before redirect/);
     P.closePaywall();
     const card = P.lockedCard({cat: 'ai'});
-    assert.equal(card.querySelector('.fxp-cta').textContent, 'Unlock with Plus · $9.99/mo');
+    assert.equal(card.querySelector('.fxp-cta').textContent, 'Unlock with Plus · $9.99 / month');
   }
   // Server-synced meters follow the server's UTC reset, not local midnight.
   {

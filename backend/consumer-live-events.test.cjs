@@ -17,7 +17,7 @@ function setup(options={}){
  }};
  const root=()=>({firestore,get:async()=>({data:()=>profile}),set:async value=>writes.push(value),collection:()=>({doc:id=>({get:async()=>({exists:entries.has(id)}),set:async value=>entries.set(id,value)})})});
  const s={customers:{retrieve:async()=>({id:'cus_owner',livemode:true,metadata:{product:'fynx_consumer_live',fynx_uid:'owner'},...options.customer})},webhooks:Stripe.webhooks};
- const modules={'firebase-functions/v1':{runWith:()=>({https:{onRequest:f=>f}})},'firebase-functions/logger':{info(){},error(){}},'./consumer-live-workspace.cjs':{stripe:()=>s,root,entitlement:async()=>{reconciles++;if(options.fail)throw Error('Stripe down');options.onReconcile?.(profile);return {tier:options.tier||null};}}};
+ const modules={'./consumer-trials.cjs':{reviewTrials:async()=>options.trial||null},'firebase-functions/v1':{runWith:()=>({https:{onRequest:f=>f}})},'firebase-functions/logger':{info(){},error(){}},'./consumer-live-workspace.cjs':{stripe:()=>s,root,entitlement:async()=>{reconciles++;if(options.fail)throw Error('Stripe down');options.onReconcile?.(profile);return {tier:options.tier||null};}}};
  const module={exports:{}};vm.runInNewContext(fs.readFileSync(__dirname+'/consumer-live-events.cjs','utf8'),{module,exports:module.exports,require:n=>modules[n],Date,process:{env:{FYNX_CONSUMER_STRIPE_WEBHOOK_SECRET:'whsec_UNIT_TEST_ONLY'}}});
  return {...module.exports._test,s,writes,get reconciles(){return reconciles;}};
 }
@@ -69,4 +69,8 @@ test('failed atomic commit leaves no observation or event marker and can be retr
  assert.equal(await h.processEvent(event(),h.s),'processed');
  assert.equal(h.writes.length,1);
  assert.equal(await h.processEvent(event(),h.s),'duplicate');
+});
+test('a refused trial is remembered so the plans page can explain it',async()=>{
+ const h=setup({trial:'refused'});assert.equal(await h.processEvent({id:'evt_trial',livemode:true,type:'customer.subscription.created',created:1,data:{object:{customer:'cus_owner'}}},h.s),'processed');
+ assert(h.writes.some(w=>w.trialRefused===true));
 });

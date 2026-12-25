@@ -131,7 +131,7 @@ function load() {
       if (d.action === 'checkout') return new Promise(resolve => { resolveCheckout = resolve; started(); });
       if (d.action === 'status') return Promise.resolve({mode: 'live', tier: 'starter'});
       return Promise.resolve({counts: {}});
-    }}, {catalog:'web-202612',tier: 'starter', uid: 'paid-a', signedIn: true, verified: true});
+    }}, {catalog: require('../backend/consumer-live-policy.cjs').CATALOG,tier: 'starter', uid: 'paid-a', signedIn: true, verified: true});
     const pending = P.checkout('plus');
     await startedPromise;
     auth.currentUser = change === 'sign-out' ? null : {uid: 'paid-b'};
@@ -146,7 +146,7 @@ function load() {
     const auth = {currentUser: {uid: 'paid-b'}};
     let checkoutCalls = 0;
     ({P, store, location} = load());
-    P._test.set({config: {auth}, call: async () => { checkoutCalls++; return {url: 'https://checkout.stripe.com/c/pay/session-a'}; }}, {catalog:'web-202612',tier: 'starter', uid: 'paid-a', signedIn: true, verified: true});
+    P._test.set({config: {auth}, call: async () => { checkoutCalls++; return {url: 'https://checkout.stripe.com/c/pay/session-a'}; }}, {catalog: require('../backend/consumer-live-policy.cjs').CATALOG,tier: 'starter', uid: 'paid-a', signedIn: true, verified: true});
     await assert.rejects(P.checkout('plus'), /account or membership changed/);
     assert.equal(checkoutCalls, 0, 'mismatched auth must not create a checkout');
     assert.equal(location.href, undefined);
@@ -156,13 +156,13 @@ function load() {
     const auth = {currentUser: {uid: 'paid-a'}};
     let requested;
     ({P, store, location} = load());
-    P._test.set({config: {auth}, call: async d => { requested = d; return {url: 'https://checkout.stripe.com/c/pay/session-a'}; }}, {catalog:'web-202612',tier: 'starter', uid: 'paid-a', signedIn: true, verified: true});
+    P._test.set({config: {auth}, call: async d => { requested = d; return {url: 'https://checkout.stripe.com/c/pay/session-a'}; }}, {catalog: require('../backend/consumer-live-policy.cjs').CATALOG,tier: 'starter', uid: 'paid-a', signedIn: true, verified: true});
     await P.checkout('plus');
     assert.equal(requested.tier, 'plus');
     assert.equal(location.href, 'https://checkout.stripe.com/c/pay/session-a');
     assert.equal(JSON.parse(store.get('fynx.plan.return')).path, '/terminal.html');
     ({P, store, location} = load());
-    P._test.set({config: {auth}, call: async () => ({url: 'https://example.com/pay'})}, {catalog:'web-202612',tier: 'starter', uid: 'paid-a', signedIn: true, verified: true});
+    P._test.set({config: {auth}, call: async () => ({url: 'https://example.com/pay'})}, {catalog: require('../backend/consumer-live-policy.cjs').CATALOG,tier: 'starter', uid: 'paid-a', signedIn: true, verified: true});
     await assert.rejects(P.checkout('plus'), /Invalid checkout destination/);
     assert.equal(location.href, undefined);
     assert.equal(store.has('fynx.plan.return'), false);

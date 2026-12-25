@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
-const {PRODUCT,PRICES}=require('./consumer-live-policy.cjs');
+const {PRODUCT,PRICES,CATALOG}=require('./consumer-live-policy.cjs');
 const {PLANS}=require('./consumer-core.cjs');
 function harness(options={}){
  const data=new Map(),calls=[];let serial=0;
@@ -18,7 +18,7 @@ function harness(options={}){
  const module={exports:{}};const stubs={'firebase-functions/v1':{https:{HttpsError},runWith:()=>({https:{onCall:f=>f}})},'firebase-admin':{firestore:()=>db,auth:()=>({getUser:async()=>({email:'owner@example.invalid',emailVerified:true,disabled:false,...options.user})})},stripe:function(){return stripe;}};
  vm.runInNewContext(fs.readFileSync(__dirname+'/consumer-live-workspace.cjs','utf8'),{module,exports:module.exports,process:{env:{FYNX_WEB_TEST_PLANS:options.testPlans,FYNX_CONSUMER_STRIPE_SECRET_KEY:options.key||'sk_live_UNIT_TEST_ONLY',FYNX_ACCOUNT_MEMBERSHIP_BRIDGE:options.bridge?'pro-equivalent':''}},require:n=>stubs[n]||require(n),Date,URL});
  if(options.customer||options.paid)data.set('fynxConsumerLive/owner',{customer:'cus_owner'});
- return {call:(d,uid='owner')=>module.exports._test.handler(d?.action==='checkout'?{catalog:'web-202612',...d}:d,uid?{auth:{uid,token:{auth_time:Math.floor(Date.now()/1000),...options.token}}}:{}),data,calls,state,sub};
+ return {call:(d,uid='owner')=>module.exports._test.handler(d?.action==='checkout'?{catalog:CATALOG,...d}:d,uid?{auth:{uid,token:{auth_time:Math.floor(Date.now()/1000),...options.token}}}:{}),data,calls,state,sub};
 }
 test('requires authentication and enabled account',async()=>{await assert.rejects(harness().call({action:'status'},null),{code:'unauthenticated'});await assert.rejects(harness({user:{disabled:true}}).call({action:'status'}),{code:'permission-denied'});});
 test('rejects sandbox keys and unknown actions',async()=>{await assert.rejects(harness({key:'sk_test_SAMPLE'}).call({action:'status'}),{code:'failed-precondition'});await assert.rejects(harness().call({action:'invent'}),{code:'invalid-argument'});});
@@ -741,7 +741,7 @@ test('complimentary Plus can start a deliberate Professional checkout and only v
 
 test('Terminal follows the verified subscription, including changes on one account',async()=>{
  const h=harness({customer:true});
- for(const [tier,cents,level] of [[null,0,null],['starter',299,null],['plus',999,'markets'],['pro',2099,'full'],['plus',999,'markets'],[null,0,null]]){
+ for(const [tier,cents,level] of [[null,0,null],['starter',PLANS.starter.cents,null],['plus',999,'markets'],['pro',2099,'full'],['plus',999,'markets'],[null,0,null]]){
   h.state.subscriptions=tier?[h.sub(tier)]:[];
   const status=await h.call({action:'status',tier:'pro',owner:true});
   assert.equal(status.subscription?.cents||0,cents);

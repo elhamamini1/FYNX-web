@@ -1,16 +1,16 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const {OFFERS,valid,offerFor,checkoutFields,trialAccepted}=require('./consumer-offers.cjs');
+const {OFFERS,announced,valid,offerFor,checkoutFields,trialAccepted}=require('./consumer-offers.cjs');
 const {billingIssue,planForSubscription,PRODUCT,PRICES}=require('./consumer-live-policy.cjs'),{PLANS}=require('./consumer-core.cjs');
 const trial={id:'trial-7',approved:true,kind:'trial',tiers:['plus'],days:7,starts:'2027-02-01',ends:'2027-03-01'},now=Date.parse('2027-02-10T12:00:00Z');
 test('no offer is active without a reviewed approval',()=>{
- assert.equal(OFFERS.length,0,'adding an offer needs the owner\u2019s approval');
+ assert(OFFERS.every(o=>o.approved===false),'switching an offer on needs the owner\u2019s approval');assert.deepEqual(announced(now),[]);
  for(const bad of [{...trial,approved:false},{...trial,approved:'yes'},{...trial,days:0},{...trial,days:365},{...trial,tiers:['free']},{...trial,ends:'2027-01-01'},{...trial,kind:'coupon'},null])assert.equal(valid(bad),false);
  assert.equal(offerFor({tier:'plus',previousSubscriptions:[],now}),null);assert.deepEqual(checkoutFields(null),{});
 });
 test('an approved offer reaches first-time members of that plan inside its dates only',()=>{
  const offers=[trial],ask=x=>offerFor({tier:'plus',previousSubscriptions:[],now,offers,...x});
- assert.equal(ask().id,'trial-7');assert.equal(ask({tier:'pro'}),null);assert.equal(ask({previousSubscriptions:[{}]}),null);assert.equal(ask({previousSubscriptions:undefined}),null);assert.equal(ask({now:Date.parse('2027-03-01T00:00:00Z')}),null);
+ assert.equal(ask().id,'trial-7');assert.deepEqual(announced(now,offers),[{kind:'trial',tiers:['plus'],days:7}]);assert.equal(ask({tier:'pro'}),null);assert.equal(ask({previousSubscriptions:[{}]}),null);assert.equal(ask({previousSubscriptions:undefined}),null);assert.equal(ask({now:Date.parse('2027-03-01T00:00:00Z')}),null);
  assert.equal(checkoutFields(trial).subscription_data.trial_period_days,7);assert.equal(checkoutFields(trial).payment_method_collection,'always');
  assert.deepEqual(checkoutFields({...trial,kind:'coupon',coupon:'WELCOME'}),{discounts:[{coupon:'WELCOME'}]});
 });

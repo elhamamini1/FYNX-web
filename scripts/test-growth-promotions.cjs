@@ -32,7 +32,8 @@ test('nothing shows while a membership is unknown, for members, or on language e
   for (const plan of [{tier: 'free', signedIn: true, verified: false}, {tier: 'plus', signedIn: true, verified: true}, {tier: 'free', signedIn: true, verified: true, billingIssue: {}}, {tier: 'free', signedIn: true, verified: true, tester: true}]) assert.equal((await open({member: true, plan})).box(), null, JSON.stringify(plan));
   assert((await open({member: true, plan: {tier: 'free', signedIn: true, verified: true}})).box()); assert.equal((await open({lang: 'es'})).box(), null); assert.equal((await open({memory: {pages: 0, last: 0, seen: {}}})).box(), null);
 });
-test('the plan table matches what the server gives each plan', () => {
+// After the switch to monthly and yearly prices, scripts/test-plans-proposal.cjs checks the new table instead.
+test('the plan table matches what the server gives each plan', {skip: read('pro.html').includes('data-period-choice') && 'three-plan table'}, () => {
   const doc = new JSDOM(read('pro.html')).window.document, row = name => [...doc.querySelector(`[data-row="${name}"]`).querySelectorAll('td')].map(c => c.textContent), order = [null, 'starter', 'plus', 'pro'];
   const each = f => order.map(t => t ? f(PLANS[t], t) : null), money = p => '$' + (p.cents / 100).toFixed(2) + ' / ' + p.interval;
   assert.deepEqual(row('price').slice(1), each(money).slice(1)); assert.deepEqual(row('tools').slice(1), each(p => String(p.products.length)).slice(1)); assert.deepEqual(row('saved').slice(1), each(p => String(p.saved)).slice(1));

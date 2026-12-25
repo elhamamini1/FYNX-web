@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),{JSDOM}=require('jsdom');
-const {PLANS}=require('../backend/consumer-core.cjs');
+const {PLANS}=require('../backend/consumer-core.cjs'),{CATALOG}=require('../backend/consumer-live-policy.cjs');
 async function load(options={}){
  const dom=new JSDOM(fs.readFileSync('pro.html','utf8'),{url:'https://www.fynxfinanceworld.com/pro.html'+(options.query||'')}),calls=[];let currentUrl=new URL(dom.window.location.href),ready,authChanged,statusCalls=0;
  const location={get href(){return currentUrl.href;},set href(value){currentUrl=new URL(value,currentUrl);},get search(){return currentUrl.search;},get searchParams(){return currentUrl.searchParams;},get hostname(){return currentUrl.hostname;}};
@@ -13,7 +13,7 @@ async function load(options={}){
   'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js':{onAuthStateChanged:(_,fn)=>{authChanged=u=>{auth.currentUser=u;return fn(u);};ready=authChanged(auth.currentUser);}},
   'https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js':{getFunctions:()=>({}),httpsCallable:(_,name)=>{assert.equal(name,'consumerLiveWorkspace');return async data=>{
    calls.push(data);if(options.handler){const result=await options.handler(data);if(result!==undefined)return {data:result};}
-   if(data.action==='status')return {data:{mode:'live',catalog:'web-202612',tier:options.statusTier?options.statusTier(++statusCalls):options.tier||null,hasBillingAccount:!!options.billing,billingUnavailable:!!options.unavailable,plans:PLANS}};
+   if(data.action==='status')return {data:{mode:'live',catalog:CATALOG,tier:options.statusTier?options.statusTier(++statusCalls):options.tier||null,hasBillingAccount:!!options.billing,billingUnavailable:!!options.unavailable,plans:PLANS}};
    if(data.action==='list')return {data:{items:[],limit:25}};
    return {data:{url:options.destination||'https://checkout.stripe.com/c/pay/qa'}};
   };}}
@@ -3257,7 +3257,7 @@ test('paid saved Stress exports only the currently selected same-shock summary',
 });
 
 test('complimentary Plus can opt in to a paid Professional subscription without a duplicate or automatic checkout',async()=>{
- const h=await load({user:true,handler:data=>data.action==='status'?{mode:'live',catalog:'web-202612',tier:'plus',plans:PLANS,accessProvider:'tester',features:{complimentaryCheckout:true}}:undefined});
+ const h=await load({user:true,handler:data=>data.action==='status'?{mode:'live',catalog:CATALOG,tier:'plus',plans:PLANS,accessProvider:'tester',features:{complimentaryCheckout:true}}:undefined});
  try{
   const button=h.document.querySelector('[data-plan="pro"]');
   assert.equal(button.textContent,'Subscribe to Professional');assert.equal(button.disabled,false);
