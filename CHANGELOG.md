@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-25: FYNX Trade is listed on every FYNX platform
+- FYNX Trade (free demo) is in the product directory and menu, the shared footer, the phone menu, the homepage, About, and the platform bar of FYNX API, FYNX Data and FYNX Enterprise.
+- FYNX Funded now says "Purchases paused" instead of "Waitlist", because its site has no working waitlist form.
+
 ## 2026-12-24 — Terminal paywall: a video replaces the screenshot
 
 - New: the Terminal access screen opens with a one-minute captioned tour of the Professional plan. It starts silent and loops. "Tap for sound" plays it once from the beginning with the voiceover.
