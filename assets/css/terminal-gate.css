@@ -7,7 +7,7 @@ html body .ftg-access>header {height:auto;min-height:70px;border-bottom:1px soli
 .ftg-access>header b {font-size:22px;color:var(--fynx-text);letter-spacing:-.05em}
 html body .ftg-access a {color:var(--fynx-accent);text-decoration:none;font-weight:600}
 html body .ftg-access a:hover {text-decoration:underline}
-/* The locked preview uses a dated capture of the Professional Commodities desk. */
+/* The locked preview is a short captioned film of the Professional plan. */
 html body .ftg-access.ftg-cover {
   --cover:#0a0e10;--type:#f6f8f7;--muted:#a4b1b4;--grid:#20282b;
   display:flex!important;flex-direction:column;max-width:none!important;width:100%!important;
@@ -24,15 +24,17 @@ html body.fx-terminal .ftg-cover>header a {display:flex;align-items:center;gap:9
 html body.fx-terminal .ftg-cover>header a.ftg-brand {font-size:18px;letter-spacing:-.035em;font-weight:450;text-transform:none}
 html body .ftg-cover>header b {font-size:27px;letter-spacing:-.06em;color:var(--type)}
 .ftg-brand img {border-radius:6px}
-html body .ftg-preview {flex:none;margin:0 auto;width:min(92%,1400px,max(920px,120vh));box-sizing:border-box;overflow:hidden;color:var(--type);font:12px/1.4 ui-monospace,monospace}
-html body .ftg-preview a {display:block;position:relative;background:#0b100f;overflow:hidden;border:1px solid var(--grid);border-radius:9px 9px 0 0}
-.ftg-preview img {display:block;width:100%;height:clamp(190px,32svh,410px);object-fit:cover;object-position:top left}
-.ftg-preview a span {position:absolute;right:12px;bottom:32px;z-index:2;padding:6px 10px;color:#fff;background:#0b100ff5;border:1px solid #59635d;border-radius:4px}
-.ftg-preview a:is(:hover,:focus-visible) span {color:#ffbc28;border-color:currentColor}
-@media(max-width:680px){.ftg-preview img{height:auto}.ftg-preview a span{bottom:14px;font-size:10px}}
+html body .ftg-preview {flex:none;margin:0 auto;width:min(92%,1100px,max(560px,85svh));box-sizing:border-box;color:var(--type);font:12px/1.4 ui-monospace,monospace}
+.ftg-film {position:relative;overflow:hidden;background:#040607;border:1px solid var(--grid);border-radius:9px}
+.ftg-film video {display:block;width:100%;height:auto;aspect-ratio:16/9;cursor:pointer}
+.ftg-controls {position:absolute;right:8px;top:4px;display:flex}
+html body .ftg-controls button {display:grid;place-items:center;min-width:44px;min-height:44px;padding:0;margin:0;color:#fff;background:none;border:0;cursor:pointer}
+.ftg-controls span {display:grid;place-items:center;min-width:30px;height:30px;padding:0 10px;box-sizing:border-box;background:#0b100fe0;border:1px solid #59635d;border-radius:4px;font:600 12px/1 Inter,Arial,sans-serif}
+.ftg-controls [data-film=play] span {padding:0;font-size:9px}
+.ftg-controls button:is(:hover,:focus-visible) span {color:#ffbc28;border-color:currentColor}
 .ftg-caption {display:flex;align-items:center;justify-content:space-between;text-transform:uppercase;color:var(--muted);font-size:11px;letter-spacing:.12em;padding:18px 0 12px}
-.ftg-caption span {letter-spacing:.03em}
-html body .ftg-cover .ftg-panel {background:#121514;flex:1 0 auto}
+html body.fx-terminal .ftg-cover .ftg-caption a {color:var(--muted)!important;letter-spacing:.03em;font-weight:450}
+html body .ftg-cover .ftg-panel {background:#121514;flex:1 0 auto;margin-top:24px}
 html[data-theme=light] body .ftg-cover .ftg-panel {background:#f6f7f5}
 html body .ftg-cover .member-wall {margin:0;padding-top:26px;clip-path:none;padding-bottom:max(22px,env(safe-area-inset-bottom))}
 html body.fx-terminal main.ftg-cover .member-wall h1 {
@@ -43,7 +45,7 @@ html body.fx-terminal main.ftg-cover .member-wall h1 {
 html body.fx-terminal main.ftg-cover .member-wall .member-note {color:var(--secondary)!important}
 html body.fx-terminal main.ftg-cover .member-actions a {color:var(--ink)!important}
 .ftg-cover .member-wall::after {display:none}
-.ftg-cover .member-wall::before {inset:-44px 0 auto;height:44px;pointer-events:none}
+.ftg-cover .member-wall::before {display:none}
 @media(max-width:680px){
   html body .ftg-cover>header {height:55px!important}
   html body.fx-terminal .ftg-cover>header a {font-size:12px;gap:5px}
@@ -51,8 +53,10 @@ html body.fx-terminal main.ftg-cover .member-actions a {color:var(--ink)!importa
   html body .ftg-cover>header b {font-size:22px}
   .ftg-brand img {width:22px;height:22px}
   html body .ftg-preview {width:min(94%,510px)}
-  .ftg-caption {font-size:9px;padding:10px 0;letter-spacing:.05em}
-  .ftg-cover .member-wall::before {inset:-18px 0 auto;height:18px}
+  .ftg-caption {font-size:10px;padding:10px 0;letter-spacing:.05em}
+  html body .ftg-cover .ftg-panel {margin-top:12px}
+  .ftg-controls {right:4px;top:0}
+  .ftg-controls span {height:26px;padding:0 8px;font-size:11px}
   html body .ftg-cover .member-wall {padding:18px 4vw 12px}
 }
 @media(max-height:845px) and (min-width:681px){

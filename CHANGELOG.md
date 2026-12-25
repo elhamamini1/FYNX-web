@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-24 — Terminal paywall: a video replaces the screenshot
+
+- New: the Terminal access screen opens with a one-minute captioned tour of the Professional plan. It starts silent and loops. "Tap for sound" plays it once from the beginning with the voiceover.
+- Phones load a smaller file. Visitors who ask for reduced motion see the opening frame and a play button.
+- The full screenshots page is still linked above the video.
+
 ## 2026-12-24 — FYNX Institutional Research
 
 - New: `/research` is a research dashboard with six products: Morning Note, Midday Market Brief, Closing Note, Weekly Global Outlook, Monthly Global Strategy and Special Research Reports. Each report has a permanent dated address, a source for every number and a PDF layout.
