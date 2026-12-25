@@ -1,6 +1,6 @@
 import {save as saveAccountState,saveMany as saveManyAccountState,requireSync,accountData,subscribe} from '../account-sync.js?v=20261210-sync-quota-1';
 import { safeNotificationUrl } from '../safe-content.js?v=20261206-clean-urls-1';
-import { app } from "../../../auth/firebase.js?v=20261206-clean-urls-1";
+import { app } from "../../../auth/firebase.js?v=20261214-terminal-2";
 import {
   addDoc,
   collection,

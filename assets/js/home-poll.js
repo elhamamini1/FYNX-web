@@ -3,7 +3,7 @@
 // the catalog below and vote on it too. One vote per signed-in account per market per New York day, changeable
 // until the day ends. Counts come from Firestore aggregate queries; only the market on screen is read.
 // The S&P 500 keeps its original path (communityVotes/{day}/votes) because its result feeds the FYNX Mood Index.
-import {auth, app} from '../../auth/firebase.js?v=20261206-clean-urls-1';
+import {auth, app} from '../../auth/firebase.js?v=20261214-terminal-2';
 import {onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
 import {getFirestore, collection, doc, getDoc, setDoc, serverTimestamp, query, where, getCountFromServer} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
 

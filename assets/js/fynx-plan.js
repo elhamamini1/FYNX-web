@@ -62,7 +62,7 @@
   async function loadServices() {
     if (services) return services;
     const [config, authSDK, functionsSDK] = await Promise.all([
-      import('/auth/firebase.js?v=20261206-clean-urls-1'), import('https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js'), import('https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js')
+      import('/auth/firebase.js?v=20261214-terminal-2'), import('https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js'), import('https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js')
     ]);
     await config.authPersistenceReady;
     const callable = functionsSDK.httpsCallable(functionsSDK.getFunctions(config.app, 'us-central1'), 'consumerLiveWorkspace', {timeout: 25000});

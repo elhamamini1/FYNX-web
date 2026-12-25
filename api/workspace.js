@@ -2,7 +2,7 @@
 if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.location.href);}catch(e){}throw new Error('FYNX workspace cannot run inside a frame.');}
 import {emailProblem,passwordProblem,lockedSeconds,clearFailedSignIns,noteFailedSignIn,sendVerification} from '/assets/js/account-security.js?v=20261206-clean-urls-1';
 import {withMfa} from '/assets/js/mfa.js?v=20261206-clean-urls-1';
-import {app,auth,authPersistenceReady,prepareSignIn} from '/auth/firebase.js?v=20261206-clean-urls-1';
+import {app,auth,authPersistenceReady,prepareSignIn} from '/auth/firebase.js?v=20261214-terminal-2';
 import {onAuthStateChanged,GoogleAuthProvider,OAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,updateProfile,signOut,reload} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
 import {getFunctions,httpsCallable} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js';
 const $=s=>document.querySelector(s),escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

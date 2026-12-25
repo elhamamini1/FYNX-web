@@ -2,7 +2,7 @@
 // It sends (and re-sends, at most once a minute) the Firebase verification email, notices
 // the confirmation by itself, refreshes the ID token so the server sees email_verified,
 // and then returns the person to the page they were on.
-import {auth, authPersistenceReady} from './firebase.js?v=20261206-clean-urls-1';
+import {auth, authPersistenceReady} from './firebase.js?v=20261214-terminal-2';
 import {onAuthStateChanged, sendEmailVerification, signOut} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
 import {needsVerification, sendVerification, resendWait} from '../assets/js/account-security.js?v=20261206-clean-urls-1';
 import {safeReturnTo} from '../assets/js/route-utils.js?v=20261206-clean-urls-1';

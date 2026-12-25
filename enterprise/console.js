@@ -1,6 +1,6 @@
 // FYNX Enterprise organization console.
 // Every permission shown here is enforced again on the server; the browser only hides controls a role cannot use.
-import { watchUser, call, refreshUser, resendVerification, logout } from '/enterprise/console-api.js?v=20261220-enterprise-2';
+import { watchUser, call, refreshUser, resendVerification, logout } from '/enterprise/console-api.js?v=20261206-clean-urls-1';
 
 const ROLE_LABELS = { owner: 'Owner', admin: 'Administrator', billing: 'Billing manager', developer: 'Developer', analyst: 'Analyst', viewer: 'Viewer' };
 const AUDIT_LABELS = {

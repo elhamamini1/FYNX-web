@@ -87,8 +87,8 @@
   },
   {
     "url": "/tools/crypto",
-    "title": "Crypto Profit and Loss Calculator with Fees",
-    "description": "Estimate spot crypto profit, net loss, target exit price and optional stop risk using entered prices and trading fees.",
+    "title": "Crypto Profit Calculator with Fees",
+    "description": "Work out crypto profit or loss after buy and sell fees. See both fees, your break-even price and the sell price for a target profit. Free, no sign-up.",
     "category": "Tools",
     "topic": "",
     "keywords": "crypto profit calculator crypto profit loss calculator target crypto price calculator"
@@ -111,8 +111,8 @@
   },
   {
     "url": "/tools/debt-payoff",
-    "title": "Debt Payoff and Extra Payment Calculator",
-    "description": "Compare payoff timing and interest using your balance, annual rate, recurring payment and extra-payment assumptions.",
+    "title": "Debt Payoff Calculator with Extra Payments",
+    "description": "See when your debt will be paid off, what it costs in interest and how much an extra payment saves. Includes a monthly schedule. Free, no sign-up.",
     "category": "Tools",
     "topic": "",
     "keywords": "debt payoff calculator extra payment payoff calculator loan payoff schedule"
@@ -196,7 +196,7 @@
   {
     "url": "/tools/position-size",
     "title": "Forex Position Size and Lot Size Calculator",
-    "description": "Calculate forex or gold position size from your account balance, risk budget, stop distance and contract assumptions.",
+    "description": "Get forex or gold lot size from your balance, risk and stop loss in pips. See lots, units and how a wider stop changes the size. Free, no sign-up.",
     "category": "Tools",
     "topic": "",
     "keywords": "forex position size calculator forex lot size calculator risk per trade calculator gold lot size calculator"
@@ -212,7 +212,7 @@
   {
     "url": "/tools/market-hours",
     "title": "Stock Market Hours and Forex Trading Sessions",
-    "description": "Check exchange sessions, indicative forex hours and timezone overlap before planning market research or a trading session.",
+    "description": "The US stock market opens at 9:30 a.m. and closes at 4:00 p.m. ET. See the hours in your time zone, extended sessions, London, Hong Kong and forex.",
     "category": "Tools",
     "topic": "",
     "keywords": "forex market hours market open close times forex session overlap exchange hours"
@@ -227,8 +227,8 @@
   },
   {
     "url": "/tools/trading-journal",
-    "title": "Free Trading Journal for Trade Records and Review",
-    "description": "Record trades, planned prices, realized results and review notes. Read the public example, then use a free account to save your journal.",
+    "title": "Free Trading Journal: Try a Sample Entry First",
+    "description": "Log entry, stop, target, result and notes for each trade. Try a sample entry here without signing up. A free account saves and syncs your own trades.",
     "category": "Tools",
     "access": "Free account",
     "topic": "",
@@ -283,7 +283,7 @@
   {
     "url": "/tools/market-holidays",
     "title": "Stock Market Holiday and Early Close Calendar",
-    "description": "Review exchange-specific market holidays and early closes with date, timezone and source context.",
+    "description": "See every day the NYSE and Nasdaq close in 2026 and 2027, plus the 1 p.m. early closes. Check any date or add the holidays to your calendar.",
     "category": "Tools",
     "topic": "",
     "keywords": "stock market holidays"
@@ -1339,39 +1339,39 @@
   {
     "url": "/api/finance",
     "title": "Finance Calculation API for Growth, Loans and Returns",
-    "description": "Preview compound growth, loan payment, CAGR, Kelly, drawdown recovery, trade P/L and real-return endpoints.",
+    "description": "Calculate compound growth, loan payment, CAGR, Kelly, drawdown recovery, trade P/L and real-return endpoints.",
     "category": "Developers",
     "topic": "",
     "keywords": "finance calculation API"
   },
   {
     "url": "/api/options",
-    "title": "Options Pricing, Greeks and Payoff API Preview",
-    "description": "Review preview endpoints for European option pricing, Greeks, implied volatility, expiration payoff and expected-move models.",
+    "title": "Options Pricing, Greeks and Payoff API",
+    "description": "Explore endpoints for European option pricing, Greeks, implied volatility, expiration payoff and expected-move models.",
     "category": "Developers",
     "topic": "",
     "keywords": "options pricing API"
   },
   {
     "url": "/api/journal",
-    "title": "Trade Journal Analytics API Preview",
-    "description": "Review planned journal summary, trade breakdown and behavior-check endpoints using closed trades and explicit accounting inputs.",
+    "title": "Trade Journal Analytics API",
+    "description": "Explore journal summary, trade breakdown and behavior-check endpoints using closed trades and explicit accounting inputs.",
     "category": "Developers",
     "topic": "",
     "keywords": "trading journal API"
   },
   {
     "url": "/api/strategy-lab",
-    "title": "Monte Carlo and Trading Risk Simulation API Preview",
-    "description": "Review preview Monte Carlo, risk-of-ruin and losing-streak endpoints with seeded runs and explicit outcome assumptions.",
+    "title": "Monte Carlo and Trading Risk Simulation API",
+    "description": "Explore Monte Carlo, risk-of-ruin and losing-streak endpoints with seeded runs and explicit outcome assumptions.",
     "category": "Developers",
     "topic": "",
     "keywords": "Monte Carlo simulation API"
   },
   {
     "url": "/api/pre-trade",
-    "title": "Pre-Trade Risk and Rule Check API Preview",
-    "description": "Review planned position sizing and rule checks for trade risk, daily limits and caller-supplied scheduled events.",
+    "title": "Pre-Trade Risk and Rule Check API",
+    "description": "Explore position sizing and rule checks for trade risk, daily limits and caller-supplied scheduled events.",
     "category": "Developers",
     "topic": "",
     "keywords": "pre trade risk API"
@@ -1418,8 +1418,8 @@
   },
   {
     "url": "/api/",
-    "title": "Financial Calculation and Trading Tools API",
-    "description": "Explore forex risk, indicators, market hours, portfolio and prop-rule APIs, plus documented preview families and integration examples.",
+    "title": "Financial data and analytics API",
+    "description": "Explore forex risk, indicators, market hours, portfolio and prop-rule APIs, plus options, finance and journal calculations with code examples.",
     "category": "Developers",
     "topic": "",
     "keywords": "financial calculation API trading tools API risk indicators market hours portfolio API"
@@ -1597,7 +1597,7 @@
   {
     "url": "/",
     "title": "Financial Market Research and Trading Tools",
-    "description": "Explore market research, financial news, trading calculators, lessons and account tools from the FYNX Finance World public directory.",
+    "description": "Explore market research, financial news, trading calculators, lessons and account tools from the FYNX public directory.",
     "category": "Tools",
     "topic": "",
     "keywords": "financial market research platform trading research dashboard financial tools and learning"
@@ -2201,5 +2201,13 @@
     "category": "Tools",
     "topic": "",
     "keywords": "property tax calculator mill rate calculator government budget calendar budget vs actual tracker endowment spending rule sovereign wealth fund"
+  },
+  {
+    "url": "/finance-api",
+    "title": "Finance API for Developers",
+    "description": "Build a finance API integration with FYNX. Calculate drawdown with Python, set key scopes and explore preview examples for ECB rates, SEC filings and Treasury data.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "finance API for developers"
   }
 ]

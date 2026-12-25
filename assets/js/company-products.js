@@ -92,7 +92,7 @@
 /* Site-wide: "Sign in" / "Create account" links open the sign-in window over the current page. */
 (function () {
  if (typeof document === 'undefined' || /^\/auth\//.test(location.pathname) || document.querySelector('script[data-fx-auth-launcher]')) return;
- const s = document.createElement('script'); s.src = '/assets/js/auth-launcher.js?v=20261206-clean-urls-1'; s.defer = true; s.dataset.fxAuthLauncher = '1';
+ const s = document.createElement('script'); s.src = '/assets/js/auth-launcher.js?v=20261224-onboarding-1'; s.defer = true; s.dataset.fxAuthLauncher = '1';
  document.head.append(s);
 })();
 
@@ -115,7 +115,7 @@
 (function () {
   'use strict';
   const groups = [
-    ['Explore', [['Workspace','/home'],['Newsroom','/news'],['Your News','/news/your-news'],['Intelligence','/intelligence/'],['Opinion','/opinion'],['Businessweek','/businessweek']]],
+    ['Explore', [['Workspace','/home'],['Newsroom','/news'],['Your News','/news/your-news'],['Intelligence','/intelligence/'],['Opinion','/opinion'],['Business Review','/business-review']]],
     ['Coverage', [['Markets','/news/markets'],['Economics','/news/economics'],['Finance','/news/finance'],['Technology','/news/technology'],['Politics','/news/politics'],['World','/news/world']]],
     ['Watch & listen', [['Video','/video'],['Live & replays','/video#broadcasts'],['Audio & podcasts','/audio'],['Watch & listen','/news#watch-listen']]],
     ['Tools & learning', [['Calculators','/calculator'],['Economic calendar','/calendar'],['Trading journal','/journal'],['Learn','/learn'],['Research desk','/tools/research-desk'],['FYNX Data','https://data.fynxfinanceworld.com/'],['All resources','/explore']]],

@@ -77,7 +77,7 @@
     "image": "/assets/social/products/tools-crypto.png",
     "width": 1200,
     "height": 630,
-    "alt": "FYNX Finance World — Crypto Profit and Loss Calculator with Fees"
+    "alt": "FYNX Finance World — Crypto Profit Calculator with Fees"
   },
   {
     "id": "tools-currency",
@@ -117,7 +117,7 @@
     "image": "/assets/social/products/tools-debt-payoff.png",
     "width": 1200,
     "height": 630,
-    "alt": "FYNX Finance World — Debt Payoff and Extra Payment Calculator"
+    "alt": "FYNX Finance World — Debt Payoff Calculator with Extra Payments"
   },
   {
     "id": "tools-stock",
@@ -277,7 +277,7 @@
     "image": "/assets/social/products/tools-trading-journal.png",
     "width": 1200,
     "height": 630,
-    "alt": "FYNX Finance World — Free Trading Journal for Trade Records and Review"
+    "alt": "FYNX Finance World — Free Trading Journal: Try a Sample Entry First"
   },
   {
     "id": "tools-company-financials",

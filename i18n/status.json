@@ -1,7 +1,7 @@
 {
  "schema": 2,
- "updatedAt": "2026-12-24T23:05:07.849Z",
- "cursor": 152,
+ "updatedAt": "2026-12-25T00:09:05.179Z",
+ "cursor": 154,
  "cursors": {
   "es": 6,
   "fr": 6,
@@ -23,8 +23,8 @@
   "pl": 3,
   "cs": 3,
   "sk": 3,
-  "hu": 2,
-  "ro": 2,
+  "hu": 3,
+  "ro": 3,
   "bg": 2,
   "el": 2,
   "uk": 2,
@@ -114,11 +114,11 @@
  "pendingSegments": 18414,
  "languages": {
   "es": {
-   "segments": 1097,
+   "segments": 1098,
    "pending": 17444
   },
   "fr": {
-   "segments": 854,
+   "segments": 855,
    "pending": 17669
   },
   "de": {

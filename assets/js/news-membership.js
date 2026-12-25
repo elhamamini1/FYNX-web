@@ -37,7 +37,7 @@
   }
   async function defaultServices() {
     const [config, authSDK, functionsSDK] = await Promise.all([
-      import('../../auth/firebase.js?v=20261206-clean-urls-1'), import('https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js'), import('https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js')
+      import('../../auth/firebase.js?v=20261214-terminal-2'), import('https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js'), import('https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js')
     ]);
     await config.authPersistenceReady;
     await new Promise(resolve => { let off; off = authSDK.onAuthStateChanged(config.auth, () => { resolve(); queueMicrotask(() => off?.()); }); });

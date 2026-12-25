@@ -16,6 +16,7 @@ const ALIASES = Object.freeze({
   'directory.html': '/explore', 'news/news.html':'/news', 'learn/risk-management.html': '/risk-management',
   'learn/trading-psychology.html': '/trading-psychology', 'resources/market-analysis.html': '/market-analysis',
   'resources/quizzes.html': '/trading-quizzes', 'resources/trading-glossary.html': '/trading-glossary',
+  'businessweek.html': '/business-review',
   'tools/heatmap.html': '/tools/research-heatmap', 'tools/options-payoff.html': '/tools/debt-payoff',
   'tools/profit-loss.html': '/tools/stock', 'trader-journal.html': '/journal', 'waitlist.html': '/home'
 });

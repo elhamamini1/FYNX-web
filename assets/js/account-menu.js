@@ -98,7 +98,7 @@ html[data-theme=dark] .fx-acct-menu,body.dark-mode .fx-acct-menu{background:#0a0
         // Firebase session on pages that bootstrapped it, so always finish with a direct sign-out too.
         try { const push = await import('/assets/js/fcm-client.js?v=20261206-clean-urls-1'); await push.removeFcmToken(); } catch (error) { console.warn('[FYNX] Push cleanup failed', error?.code || error?.name); }
         try { if (window.FynxSession?.logout) await window.FynxSession.logout('manual', '/'); } catch (_) {}
-        const m = await import('/auth/firebase.js?v=20261206-clean-urls-1'); const a = await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js');
+        const m = await import('/auth/firebase.js?v=20261214-terminal-2'); const a = await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js');
         await a.signOut(m.auth);
         location.replace('/');
       }

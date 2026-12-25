@@ -1,5 +1,5 @@
-import { auth } from "../../auth/firebase.js?v=20261206-clean-urls-1";
-import { bootstrapSession } from "./session-manager.js?v=20261206-clean-urls-1";
+import { auth } from "../../auth/firebase.js?v=20261214-terminal-2";
+import { bootstrapSession } from "./session-manager.js?v=20261214-reliable-1";
 
 // Public browsing is the default, including the dashboard. Personal account screens require a session.
 // Keep in sync with PRIVATE_PAGES in auth-gate.js (checked by scripts/test-auth-gate.cjs).
