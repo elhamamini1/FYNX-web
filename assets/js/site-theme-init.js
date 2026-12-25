@@ -41,7 +41,7 @@
   monitor.defer = true;
   document.head.appendChild(monitor);
   // Growth features that need their server part deployed first (docs/growth). Each stays invisible while false.
-  const GROWTH = window.FYNX_GROWTH = Object.freeze({visits: false, mail: false, invites: false});
+  const GROWTH = window.FYNX_GROWTH = Object.freeze({visits: true, mail: false, invites: false});
   // Visit counts, only after the visitor says yes (growth.js).
   if (GROWTH.visits && ['fynxnews.com', 'www.fynxfinanceworld.com'].includes(location.hostname)) {
     const growth = document.createElement('script');
