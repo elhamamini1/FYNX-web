@@ -23,7 +23,7 @@
 2. Create the live prices. This charges nobody: `STRIPE_KEY=sk_live_… node ops/create-consumer-prices.cjs --live`
 3. `node ops/activate-consumer-catalog.cjs --approved-by-owner` followed by the three IDs from step 2. It updates the server, the plans page and every price on the site together.
 4. Open a pull request. The customer journey test must pass.
-5. Merge, then run **Deploy FYNX growth backend** with mode `membership`. Between the two, buttons say "Refresh the plans page". Nobody can be charged a price they did not see.
+5. Merge, then run **Deploy FYNX growth backend** with mode `membership` and price list `web-202701`. It refuses any other price list than the one you type. Between the two, buttons say "Refresh the plans page". Nobody can be charged a price they did not see.
 6. Buy one plan yourself, check the receipt, access and Stripe, then cancel and refund it.
 
 **Undo:** revert the pull request and deploy `membership` again. People who bought in between keep their plan only if the new price IDs stay in the list, so keep those lines in `backend/consumer-catalog.cjs`.
@@ -32,7 +32,7 @@
 
 1. In Stripe, Settings, Subscriptions and emails: turn on the reminder before a trial ends. Card networks require it.
 2. In `backend/consumer-offers.cjs` set the dates and `approved: true`.
-3. `node ops/activate-consumer-catalog.cjs --page-only`, then a pull request and the `membership` deploy.
+3. `node ops/activate-consumer-catalog.cjs --page-only`, then a pull request and the `membership` deploy with **Allow an approved trial or discount** ticked.
 4. Add one line to the privacy page: a one-way code of the card and mailbox is kept to limit trials to one per person.
 
 One trial per account, mailbox and card. A card is needed. A second trial on the same card is cancelled before any charge.

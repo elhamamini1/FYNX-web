@@ -6,7 +6,7 @@
 //   publish       Creates or updates the chosen functions that are plain web addresses (no secret, no schedule) through
 //                 the Cloud Functions API. Never deletes, and stops if a function of that name belongs to something else.
 //   probe         Calls the deployed functions from outside and checks that nobody can read the private collections.
-//   membership    inventory | deploy | rollback for the two existing membership functions, source code only.
+//   membership    inventory | deploy | answers | rollback for the two existing membership functions, source code only.
 // No secret value is ever printed.
 const fs = require('node:fs'), path = require('node:path');
 const ROOT = path.resolve(__dirname, '../..'), OUT = path.join(ROOT, '.deploy-growth'), PROJECT = process.env.PROJECT_ID || 'fynx-c7a28', REGION = 'us-central1', RUNTIME = PROJECT + '@appspot.gserviceaccount.com';
@@ -55,13 +55,54 @@ async function probe() {
   // Asks Google where sign-in would start. This shows that the provider is on for this site; it signs nobody in.
   const key = fs.readFileSync(path.join(ROOT, 'auth/firebase.js'), 'utf8').match(/apiKey: "([^"]+)"/)[1];
   for (const [name, host] of [['google.com', 'accounts.google.com'], ['apple.com', 'appleid.apple.com']]) await expect(`${name} sign-in can start from fynxnews.com`, () => post2(`https://identitytoolkit.googleapis.com/v1/accounts:createAuthUri?key=${key}`, {providerId: name, continueUri: 'https://fynx-c7a28.firebaseapp.com/__/auth/handler'}), r => r.status === 200 && r.text.includes(host));
-  say(results.join('\n')); if (failed) process.exitCode = 1;
+  say(results.join('\n')); if (failed || (await membershipAnswers()).length) process.exitCode = 1;
+}
+// What membership code may not do without a separate approval: sell another price list, or start a trial or coupon.
+function sellsOnlyApproved(dir, expected = process.env.EXPECTED_CATALOG || 'web-202612', offers = process.env.ALLOW_OFFERS === 'true') {
+  const {active} = require(path.join(dir, 'consumer-catalog.cjs')), {OFFERS, valid} = require(path.join(dir, 'consumer-offers.cjs'));
+  if (active.id !== expected) throw Error(`This code would sell price list ${active.id}, not ${expected}. Stopping.`); if (!offers && OFFERS.some(valid)) throw Error('This code would start a trial or discount. Stopping.');
+}
+// Each function lists the secrets it needs. All of them must already be bound to the live function. Names only.
+const SOURCE = {consumerLiveWorkspace: 'consumer-live-workspace.cjs', consumerLiveWebhook: 'consumer-live-events.cjs'};
+function settingsMissing(dir, name, target) {
+  const list = fs.readFileSync(path.join(dir, SOURCE[name]), 'utf8').match(/secrets:\[([^\]]*)\]/); if (!list) throw Error('No secret list found for ' + name);
+  const have = new Set((target.secrets || []).map(x => x.key)); return [...list[1].matchAll(/'([A-Z0-9_]+)'/g)].map(m => m[1]).filter(key => !have.has(key));
+}
+// Proves that both functions start and still refuse what they should. Sends no payment and needs no account.
+async function membershipAnswers() {
+  const base = process.env.FUNCTIONS_BASE || `https://${REGION}-${PROJECT}.cloudfunctions.net/`, wait = Number(process.env.PROBE_WAIT_MS || 6000), problems = [];
+  const call = async (url, options) => { try { const r = await fetch(url, {...options, signal: AbortSignal.timeout(30000)}); return {status: r.status, text: (await r.text()).slice(0, 500)}; } catch (error) { return {status: error.name, text: ''}; } };
+  const post = (name, body, headers = {}) => call(base + name, {method: 'POST', headers: {'Content-Type': 'application/json', ...headers}, body});
+  for (const [label, work, ok] of [
+    ['membership refuses signed-out requests', () => post('consumerLiveWorkspace', JSON.stringify({data: {action: 'status'}})), r => r.status === 401 && /UNAUTHENTICATED/.test(r.text)],
+    ['membership refuses a made-up sign-in', () => post('consumerLiveWorkspace', JSON.stringify({data: {action: 'checkout', tier: 'pro'}}), {Authorization: 'Bearer made.up.token'}), r => r.status === 401],
+    ['Stripe messages with a false signature are refused', () => post('consumerLiveWebhook', JSON.stringify({id: 'evt_probe', type: 'invoice.paid', livemode: true}), {'Stripe-Signature': 't=1,v1=00'}), r => r.status === 400],
+    ['the Stripe address accepts messages only', () => call(base + 'consumerLiveWebhook', {method: 'GET'}), r => r.status === 405]]) {
+    let r; for (let i = 0; i < 4; i++) { r = await work(); if (ok(r)) break; await new Promise(x => setTimeout(x, wait)); } if (!ok(r)) problems.push(label); say(`${ok(r) ? 'PASS' : 'FAIL'} ${label} (${r.status})`);
+  }
+  return problems;
 }
 async function membership(step) {
   process.env.TARGETS = 'consumerLiveWorkspace,consumerLiveWebhook'; const D = require('./fynx-api-deploy.cjs');
-  if (step === 'inventory') { await D.inventory(); await D.fetchSources(); D.compare(); D.bundle(); const hits = D.scanTree(path.join(D.WORK, 'bundle')); if (hits.length) throw Error('Possible credential in the package: ' + hits.map(h => h.file).join(', ')); const cmp = D.load('compare.json'); say(cmp.ok ? 'Membership functions: live code is in Git, package ready, previous code saved for rollback.' : 'Membership functions: live code differs from Git. Not deploying over it.'); return; }
-  if (step === 'deploy') { const cmp = D.load('compare.json'), inv = D.load('inventory.json'), b = D.load('bundle.json'); if (!cmp?.ok || !b) throw Error('Run inventory first; live code must match Git.'); const done = []; try { for (const t of D.TARGETS) { if (inv.targets[t]?.status !== 'ACTIVE') throw Error(t + ' is not active'); await D.uploadAndPatch(t, b.zip, 'Deploy'); done.push(t); } } finally { D.save('deployed.json', {deployed: done}); } return D.verify(); }
-  if (step === 'rollback') return D.rollback(); throw Error('Unknown step');
+  if (step === 'answers') { if ((await membershipAnswers()).length) process.exitCode = 1; return; }
+  if (step === 'inventory') {
+    await D.inventory(); await D.fetchSources(); D.compare(); D.bundle(); const dir = path.join(D.WORK, 'bundle'), hits = D.scanTree(dir); if (hits.length) throw Error('Possible credential in the package: ' + hits.map(h => h.file).join(', '));
+    sellsOnlyApproved(dir); const inv = D.load('inventory.json'), gaps = D.TARGETS.flatMap(t => settingsMissing(dir, t, inv.targets[t] || {}).map(key => `${t}: ${key}`)); if (gaps.length) throw Error('Settings missing on the live functions: ' + gaps.join(', '));
+    const cmp = D.load('compare.json'); D.save('membership-ready.json', {ok: cmp.ok}); say(cmp.ok ? 'Membership functions: live code is in Git, every setting exists, prices and offers are unchanged, package ready, previous code saved for rollback.' : 'Membership functions: live code differs from Git. Not deploying over it.'); return;
+  }
+  if (step === 'deploy') {
+    const inv = D.load('inventory.json'), b = D.load('bundle.json'), src = D.load('sources.json'); if (!D.load('membership-ready.json')?.ok || !b) throw Error('Run inventory first; live code must match Git.');
+    for (const t of D.TARGETS) { if (inv.targets[t]?.status !== 'ACTIVE') throw Error(t + ' is not active'); if (!src?.sources?.[t]?.zip || !fs.existsSync(src.sources[t].zip)) throw Error('No saved copy of ' + t + ' to go back to'); }
+    // A function is listed before its update starts, so a half-finished update is rolled back too.
+    const started = []; for (const t of D.TARGETS) { started.push(t); D.save('deployed.json', {deployed: started}); await D.uploadAndPatch(t, b.zip, 'Deploy'); }
+    await D.verify(); const problems = await membershipAnswers(); if (problems.length) process.exitCode = 1; say(process.exitCode ? 'Membership update failed its checks. Rolling back.' : 'Membership update is live and verified.'); return;
+  }
+  if (step === 'rollback') {
+    await D.rollback(); const after = await D.inventory('inventory-rollback.json'), src = D.load('sources.json'), crypto = require('node:crypto'), hash = b => crypto.createHash('sha256').update(b).digest('hex');
+    for (const t of D.load('deployed.json', {deployed: []}).deployed) { if (after.targets[t]?.status !== 'ACTIVE') throw Error(t + ' is not active after the rollback'); const {downloadUrl} = await D.gcf('POST', `/v1/${D.fnName(t)}:generateDownloadUrl`, {}), live = Buffer.from(await (await fetch(downloadUrl)).arrayBuffer()); if (hash(live) !== src.sources[t].sha256) say(`Note: Google repacked the archive of ${t}; its version is ${after.targets[t].versionId}.`); }
+    const problems = await membershipAnswers(); if (problems.length) process.exitCode = 1; say(process.exitCode ? '::error::The rollback needs attention.' : 'Previous membership code is back and answering.'); return;
+  }
+  throw Error('Unknown step');
 }
 if (require.main === module) { const [cmd, arg] = process.argv.slice(2), run = {permissions, prepare, publish: () => publish(), probe, membership}[cmd]; if (!run) { console.error('Usage: permissions | prepare | probe | membership <step>'); process.exit(2); } Promise.resolve(run(arg)).catch(error => { console.error('::error::' + error.message); process.exit(1); }); }
-module.exports = {permissions, prepare, publish, probe, membership};
+module.exports = {permissions, prepare, publish, probe, membership, sellsOnlyApproved, settingsMissing};
