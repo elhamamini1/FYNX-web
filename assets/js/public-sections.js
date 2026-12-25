@@ -15,10 +15,66 @@
       ['Automotive','automotive'], ['Education','education'],
       ['Opinion','/opinion'], ['Free Expression','free-expression']
     ]],
+    // US states (assets/js/places.js). City pages stay out of the open list; menu search still finds them.
     ['Local News', [
-      ['All cities','local-news'], ['San Francisco','local-san-francisco'], ['Philadelphia','local-philadelphia'],
-      ['Chicago','local-chicago'], ['Fresno','local-fresno'], ['Houston','local-houston'],
-      ['Los Angeles','local-los-angeles'], ['New York','local-new-york'], ['Raleigh','local-raleigh'], ['Boise','local-boise']
+      ['All states','local-news'],
+      ['Alabama','state-alabama'], ['Alaska','state-alaska'], ['Arizona','state-arizona'], ['Arkansas','state-arkansas'],
+      ['California','state-california'], ['Colorado','state-colorado'], ['Connecticut','state-connecticut'],
+      ['Delaware','state-delaware'], ['Florida','state-florida'], ['Georgia','state-georgia'], ['Hawaii','state-hawaii'],
+      ['Idaho','state-idaho'], ['Illinois','state-illinois'], ['Indiana','state-indiana'], ['Iowa','state-iowa'],
+      ['Kansas','state-kansas'], ['Kentucky','state-kentucky'], ['Louisiana','state-louisiana'], ['Maine','state-maine'],
+      ['Maryland','state-maryland'], ['Massachusetts','state-massachusetts'], ['Michigan','state-michigan'],
+      ['Minnesota','state-minnesota'], ['Mississippi','state-mississippi'], ['Missouri','state-missouri'],
+      ['Montana','state-montana'], ['Nebraska','state-nebraska'], ['Nevada','state-nevada'],
+      ['New Hampshire','state-new-hampshire'], ['New Jersey','state-new-jersey'], ['New Mexico','state-new-mexico'],
+      ['New York','state-new-york'], ['North Carolina','state-north-carolina'], ['North Dakota','state-north-dakota'],
+      ['Ohio','state-ohio'], ['Oklahoma','state-oklahoma'], ['Oregon','state-oregon'], ['Pennsylvania','state-pennsylvania'],
+      ['Rhode Island','state-rhode-island'], ['South Carolina','state-south-carolina'], ['South Dakota','state-south-dakota'],
+      ['Tennessee','state-tennessee'], ['Texas','state-texas'], ['Utah','state-utah'], ['Vermont','state-vermont'],
+      ['Virginia','state-virginia'], ['Washington','state-washington'], ['West Virginia','state-west-virginia'],
+      ['Wisconsin','state-wisconsin'], ['Wyoming','state-wyoming'],
+      ['San Francisco','local-san-francisco','search'], ['Philadelphia','local-philadelphia','search'],
+      ['Chicago','local-chicago','search'], ['Fresno','local-fresno','search'], ['Houston','local-houston','search'],
+      ['Los Angeles','local-los-angeles','search'], ['New York City','local-new-york','search'],
+      ['Raleigh','local-raleigh','search'], ['Boise','local-boise','search']
+    ]],
+    // The site's news editions first, then the other countries A to Z (assets/js/places.js).
+    ['Country News', [
+      ['All countries','country-news'],
+      ['United States','country-united-states'], ['United Kingdom','country-united-kingdom'], ['Canada','country-canada'],
+      ['Europe','region-europe'], ['Asia','region-asia'], ['India','country-india'], ['Middle East','region-middle-east'],
+      ['Africa','region-africa'], ['Latin America','region-latin-america'], ['Japan','country-japan'],
+      ['Australia','country-australia'],
+      ['Afghanistan','country-afghanistan'], ['Algeria','country-algeria'], ['Argentina','country-argentina'],
+      ['Austria','country-austria'], ['Bahrain','country-bahrain'], ['Bangladesh','country-bangladesh'],
+      ['Belgium','country-belgium'], ['Bolivia','country-bolivia'], ['Brazil','country-brazil'],
+      ['Bulgaria','country-bulgaria'], ['Cambodia','country-cambodia'], ['Chile','country-chile'], ['China','country-china'],
+      ['Colombia','country-colombia'], ['Costa Rica','country-costa-rica'], ['Croatia','country-croatia'],
+      ['Cuba','country-cuba'], ['Czechia','country-czechia'], ['DR Congo','country-dr-congo'], ['Denmark','country-denmark'],
+      ['Dominican Republic','country-dominican-republic'], ['Ecuador','country-ecuador'], ['Egypt','country-egypt'],
+      ['El Salvador','country-el-salvador'], ['Ethiopia','country-ethiopia'], ['Finland','country-finland'],
+      ['France','country-france'], ['Germany','country-germany'], ['Ghana','country-ghana'], ['Greece','country-greece'],
+      ['Guatemala','country-guatemala'], ['Haiti','country-haiti'], ['Honduras','country-honduras'],
+      ['Hong Kong','country-hong-kong'], ['Hungary','country-hungary'], ['Iceland','country-iceland'],
+      ['Indonesia','country-indonesia'], ['Iran','country-iran'], ['Iraq','country-iraq'], ['Ireland','country-ireland'],
+      ['Israel','country-israel'], ['Italy','country-italy'], ['Jamaica','country-jamaica'], ['Jordan','country-jordan'],
+      ['Kazakhstan','country-kazakhstan'], ['Kenya','country-kenya'], ['Kuwait','country-kuwait'],
+      ['Lebanon','country-lebanon'], ['Malaysia','country-malaysia'], ['Mexico','country-mexico'],
+      ['Morocco','country-morocco'], ['Myanmar','country-myanmar'], ['Nepal','country-nepal'],
+      ['Netherlands','country-netherlands'], ['New Zealand','country-new-zealand'], ['Nigeria','country-nigeria'],
+      ['North Korea','country-north-korea'], ['Norway','country-norway'], ['Oman','country-oman'],
+      ['Pakistan','country-pakistan'], ['Palestinian Territories','country-palestinian-territories'],
+      ['Panama','country-panama'], ['Peru','country-peru'], ['Philippines','country-philippines'], ['Poland','country-poland'],
+      ['Portugal','country-portugal'], ['Qatar','country-qatar'], ['Romania','country-romania'], ['Russia','country-russia'],
+      ['Rwanda','country-rwanda'], ['Saudi Arabia','country-saudi-arabia'], ['Senegal','country-senegal'],
+      ['Serbia','country-serbia'], ['Singapore','country-singapore'], ['South Africa','country-south-africa'],
+      ['South Korea','country-south-korea'], ['Spain','country-spain'], ['Sri Lanka','country-sri-lanka'],
+      ['Sudan','country-sudan'], ['Sweden','country-sweden'], ['Switzerland','country-switzerland'], ['Syria','country-syria'],
+      ['Taiwan','country-taiwan'], ['Tanzania','country-tanzania'], ['Thailand','country-thailand'],
+      ['Tunisia','country-tunisia'], ['Turkey','country-turkey'], ['Uganda','country-uganda'], ['Ukraine','country-ukraine'],
+      ['United Arab Emirates','country-united-arab-emirates'], ['Uruguay','country-uruguay'],
+      ['Venezuela','country-venezuela'], ['Vietnam','country-vietnam'], ['Yemen','country-yemen'],
+      ['Zimbabwe','country-zimbabwe']
     ]],
     ['Watch & listen', [
       ['FYNX TV','/video#tv'], ['Live TV','/video#live'], ['Video','/video'], ['Audio','/audio'],
@@ -114,10 +170,10 @@
       ['Your News','/news/your-news'], ['Saved Articles','/news/your-news#saved'], ['Reading History','/news/your-news#history'],
       ['My Account','/profile'], ['Notifications','/notifications'], ['Plans & pricing','/pro']
     ]]
-  ].map(([title, entries]) => ({title, entries: entries.map(([label, route]) => {
+  ].map(([title, entries]) => ({title, entries: entries.map(([label, route, mode]) => {
     const build = !route.startsWith('/');
     const path = build ? '/news/' + route : route;
-    return {label, path, build, slug:path.split('/').pop()};
+    return {label, path, build, slug:path.split('/').pop(), ...(mode === 'search' ? {searchOnly:true} : {})};
   })}));
   const desks = Object.fromEntries(groups.flatMap(g => g.entries).filter(e => e.build || /^\/(?:opinion|business-review|news\/(?:world|politics|economics|markets|finance|industries|technology|energy))$/.test(e.path)).map(e => [e.path === '/business-review' ? 'businessweek' : e.slug,e])); // The story archive keeps its first name for this section.
   const directory = {groups, desks};

@@ -1,7 +1,11 @@
 {
   "news/local-news.html": {
-    "name": "Local News: San Francisco, Philadelphia, Chicago, Houston, Los Angeles, New York and more",
-    "title": "Local News: New York, Los Angeles, Chicago and More | FYNX"
+    "name": "Local News for All 50 US States: Headlines, Weather and Alerts",
+    "title": "Local News for All 50 US States | FYNX"
+  },
+  "news/country-news.html": {
+    "name": "Country News: Headlines, Videos and Weather by Country and Region",
+    "title": "Country News by Country and Region | FYNX"
   },
   "news/taxes.html": {
     "name": "Tax Center: 2026 Tax Brackets, How to File & Tax Calculators",

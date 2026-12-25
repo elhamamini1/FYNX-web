@@ -4,6 +4,9 @@ on:
     paths:
       - 'scripts/news-desks.cjs'
       - 'assets/js/local-news.js'
+      - 'assets/js/places.js'
+      - 'assets/js/public-menu.js'
+      - 'scripts/refresh-world-data.cjs'
       - 'assets/css/local-news.css'
       - 'assets/data/local-cities.json'
       - 'assets/js/content-relevance.js'
@@ -13,6 +16,7 @@ on:
       - 'scripts/collect-news.py'
       - 'scripts/package-static.cjs'
       - 'scripts/test-local-news.cjs'
+      - 'scripts/test-places.cjs'
       - '.github/workflows/local-news.yml'
   workflow_dispatch:
 permissions:
@@ -28,5 +32,5 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - run: node --test scripts/test-local-news.cjs scripts/test-content-relevance.cjs
-      - run: npm run build:site && grep -q 'data-local-news="chicago"' news/local-chicago.html && npm run test:seo
+      - run: node --test scripts/test-local-news.cjs scripts/test-places.cjs scripts/test-content-relevance.cjs
+      - run: npm run build:site && grep -q 'data-local-news="chicago"' news/local-chicago.html && grep -q 'data-local-news="state-idaho"' news/state-idaho.html && grep -q 'data-local-news="country-japan"' news/country-japan.html && npm run test:seo

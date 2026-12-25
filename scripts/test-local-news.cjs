@@ -101,7 +101,9 @@ test('City registry, exported rules, Sections menu and content relevance stay in
   const {groups} = require('../assets/js/public-sections.js');
   const local = groups.find(g => g.title === 'Local News');
   assert.ok(local, 'Local News group in the Sections menu');
-  assert.deepEqual(local.entries.map(e => e.slug), ['local-news', ...L.CITIES.map(c => 'local-' + c.id)]);
+  // States are listed; city pages stay in the group for the build and for menu search.
+  assert.deepEqual(local.entries.map(e => e.slug), ['local-news', ...L.STATES.map(s => s.key), ...L.CITIES.map(c => 'local-' + c.id)]);
+  assert.deepEqual(local.entries.filter(e => e.searchOnly).map(e => e.slug), L.CITIES.map(c => 'local-' + c.id));
   const source = fs.readFileSync(path.join(root, 'assets/js/public-sections.js'), 'utf8');
   for (const c of L.CITIES) assert.ok(source.includes(`'local-${c.id}'`), `Sections menu lists ${c.name}`);
   assert.ok(source.includes("['Local News', ["));
@@ -120,12 +122,12 @@ test('City registry, exported rules, Sections menu and content relevance stay in
 test('The build writes a hub and one page per city with the app, styles and SEO metadata', () => {
   const tmp = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'fynx-local-'));
   for (const dir of ['assets/js', 'news', 'content/sections']) fs.mkdirSync(path.join(tmp, dir), {recursive: true});
-  for (const file of ['assets/js/public-sections.js', 'assets/js/local-news.js']) fs.copyFileSync(path.join(root, file), path.join(tmp, file));
+  for (const file of ['assets/js/public-sections.js', 'assets/js/local-news.js', 'assets/js/places.js']) fs.copyFileSync(path.join(root, file), path.join(tmp, file));
   if (fs.existsSync(path.join(root, 'content/sections'))) for (const f of fs.readdirSync(path.join(root, 'content/sections'))) fs.copyFileSync(path.join(root, 'content/sections', f), path.join(tmp, 'content/sections', f));
   fs.copyFileSync(path.join(root, 'news/economics.html'), path.join(tmp, 'news/economics.html'));
   require('./build-sections.cjs').build(tmp);
   const hub = fs.readFileSync(path.join(tmp, 'news/local-news.html'), 'utf8');
-  assert.match(hub, /<title>Local News: San Francisco/);
+  assert.match(hub, /<title>Local News for All 50 US States/);
   assert.match(hub, /data-local-hub/);
   for (const c of L.CITIES) {
     assert.ok(hub.includes(`href="/news/local-${c.id}"`), 'hub links ' + c.id);

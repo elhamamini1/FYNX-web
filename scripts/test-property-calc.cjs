@@ -209,7 +209,7 @@ test('Housing panel shows dated national figures with changes and sources, and f
 test('Real Estate pages load the property tools; other sections do not', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'fynx-re-'));
   for (const dir of ['assets/js', 'news', 'content/sections']) fs.mkdirSync(path.join(tmp, dir), {recursive: true});
-  for (const file of ['assets/js/public-sections.js', 'assets/js/local-news.js']) fs.copyFileSync(path.join(root, file), path.join(tmp, file));
+  for (const file of ['assets/js/public-sections.js', 'assets/js/local-news.js', 'assets/js/places.js']) fs.copyFileSync(path.join(root, file), path.join(tmp, file));
   if (fs.existsSync(path.join(root, 'content/sections'))) for (const f of fs.readdirSync(path.join(root, 'content/sections'))) fs.copyFileSync(path.join(root, 'content/sections', f), path.join(tmp, 'content/sections', f));
   fs.copyFileSync(path.join(root, 'news/economics.html'), path.join(tmp, 'news/economics.html'));
   require('./build-sections.cjs').build(tmp);

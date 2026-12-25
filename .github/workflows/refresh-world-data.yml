@@ -27,6 +27,8 @@ on:
       - 'scripts/refresh-housing.cjs'
       - 'scripts/refresh-desk-data.cjs'
       - 'assets/data/local-cities.json'
+      - 'assets/js/local-news.js'
+      - 'assets/js/places.js'
       - '.github/workflows/refresh-world-data.yml'
 permissions:
   contents: write
@@ -50,6 +52,7 @@ jobs:
           if git fetch --depth=1 origin refs/heads/world-data 2>/dev/null; then
             for f in countries.json states.json symbols.json ships.json shipreg.json hazards.json boxing.json video.json housing.json earth.json health.json culture.json teams.json; do git show "FETCH_HEAD:$f" > "$RUNNER_TEMP/previous/$f" 2>/dev/null || rm -f "$RUNNER_TEMP/previous/$f"; done
             git archive FETCH_HEAD -- 'news-*.json' 2>/dev/null | tar -x -C "$RUNNER_TEMP/previous" || true
+            git archive FETCH_HEAD -- 'state-*.json' 2>/dev/null | tar -x -C "$RUNNER_TEMP/previous" || true
             git show "FETCH_HEAD:editions.json" > "$RUNNER_TEMP/previous/editions.json" 2>/dev/null || rm -f "$RUNNER_TEMP/previous/editions.json"
           fi
       - name: Fetch public sources
@@ -61,7 +64,7 @@ jobs:
         shell: bash
         continue-on-error: true
         run: |
-          if timeout 180 python3 scripts/collect-news.py "$RUNNER_TEMP/news" --previous "$RUNNER_TEMP/previous"; then
+          if timeout 300 python3 scripts/collect-news.py "$RUNNER_TEMP/news" --previous "$RUNNER_TEMP/previous"; then
             cp "$RUNNER_TEMP"/news/news-*.json "$RUNNER_TEMP/out/"
           else
             echo "::warning::Keeping the last published news index"
