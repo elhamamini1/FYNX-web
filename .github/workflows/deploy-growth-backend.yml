@@ -17,6 +17,14 @@ on:
         description: 'Growth parts: analytics, dashboard, history, mail, invites'
         type: string
         default: 'analytics,dashboard'
+      price_list:
+        description: 'Price list the membership code may sell. Change only after the owner approved new prices'
+        type: string
+        default: 'web-202612'
+      allow_offers:
+        description: 'Allow an approved trial or discount'
+        type: boolean
+        default: false
       dashboard_billing:
         description: 'Dashboard reads Stripe totals (needs Secret Manager Viewer on the Stripe secret)'
         type: boolean
@@ -32,11 +40,14 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
       - uses: actions/setup-node@v4
         with: {node-version: '22', cache: npm}
       - run: npm ci --no-audit --no-fund
       - run: npm ci --prefix backend --no-audit --no-fund
-      - run: node --test backend/growth*.test.cjs backend/consumer*.test.cjs
+      - run: node --test backend/growth*.test.cjs backend/consumer*.test.cjs backend/account-sync*.test.cjs scripts/test-plans-proposal.cjs
+      - name: Rehearse the membership deployment and its rollback against a stand-in Google Cloud
+        run: node --test tests/deploy/membership-deploy.test.cjs
   production:
     needs: test
     if: github.ref == 'refs/heads/main'
@@ -49,6 +60,8 @@ jobs:
     env:
       PROJECT_ID: fynx-c7a28
       WORK_DIR: .deploy-work
+      EXPECTED_CATALOG: ${{ inputs.price_list }}
+      ALLOW_OFFERS: ${{ inputs.allow_offers }}
       FYNX_GROWTH_PARTS: ${{ inputs.parts }}
       FYNX_DASHBOARD_BILLING: ${{ inputs.dashboard_billing && 'on' || 'off' }}
       FYNX_OWNER_UIDS: ${{ vars.FYNX_OWNER_UIDS }}
@@ -91,7 +104,7 @@ jobs:
         env: {ACCESS_TOKEN: '${{ steps.auth.outputs.access_token }}'}
         run: node .github/scripts/fynx-growth-deploy.cjs membership deploy
       - name: Roll back membership code
-        if: failure() && inputs.mode == 'membership' && steps.membership.outcome == 'failure'
+        if: always() && inputs.mode == 'membership' && (steps.membership.outcome == 'failure' || steps.membership.outcome == 'cancelled')
         env: {ACCESS_TOKEN: '${{ steps.auth.outputs.access_token }}'}
         run: node .github/scripts/fynx-growth-deploy.cjs membership rollback
       - name: Check from outside

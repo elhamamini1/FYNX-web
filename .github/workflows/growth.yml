@@ -34,6 +34,8 @@ on:
       - 'cookie-policy.html'
       - 'privacy.html'
       - 'backend/growth*'
+      - 'tests/deploy/**'
+      - '.github/scripts/fynx-growth-deploy.cjs'
       - 'scripts/test-growth*.cjs'
       - 'scripts/test-onboarding.cjs'
       - '.github/workflows/growth.yml'
@@ -45,6 +47,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -53,4 +56,4 @@ jobs:
       - run: npm ci --prefix backend --no-audit --no-fund
       - run: |
           shopt -s nullglob
-          node --test scripts/test-growth*.cjs scripts/test-onboarding.cjs* scripts/test-home-briefing.cjs scripts/test-search-examples.cjs backend/growth*.test.cjs
+          node --test scripts/test-growth*.cjs scripts/test-onboarding.cjs* scripts/test-home-briefing.cjs scripts/test-search-examples.cjs backend/growth*.test.cjs tests/deploy/*.test.cjs

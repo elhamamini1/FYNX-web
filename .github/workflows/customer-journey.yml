@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'tests/journey/**'
+      - '.github/scripts/fynx-growth-deploy.cjs'
       - 'backend/consumer*.cjs'
       - 'backend/mailbox.cjs'
       - 'backend/web-access.cjs'
