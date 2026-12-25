@@ -1,7 +1,7 @@
 /* Enhance the existing Finance World header. The phone drawer retains its
    focus handling, language controls and authenticated account actions. */
-import './public-sections.js?v=20261225-menus-1';
-import {namePage} from './page-name.js?v=20261225-menus-1';
+import './public-sections.js?v=20261225-plans-1';
+import {namePage} from './page-name.js?v=20261225-plans-1';
 const {groups} = window.FynxSections;
 const make = (tag, cls, label) => {
   const el = document.createElement(tag);
@@ -27,6 +27,17 @@ function sectionList(group, host) {
   }
   host.append(list);
   return list;
+}
+
+// The phone menu has the same row next to Quick Add (assets/js/iphone-navigation.js).
+function subscribe() {
+  const a = make('a','fw-plans','+ Quick Subscribe');
+  a.href = '/pro#plans';
+  a.addEventListener('click',event => {
+    event.preventDefault();
+    import('./quick-plans.js?v=20261225-plans-1').then(plans => plans.open()).catch(() => { location.href = a.href; });
+  });
+  return a;
 }
 
 function populate(drawer, form, original) {
@@ -104,7 +115,10 @@ function populate(drawer, form, original) {
   member.onclick = () => show(true);
   root.append(controls,status,chips,news,user);
   if (original) original.before(root);
-  else drawer.append(root);
+  else {
+    drawer.append(root);
+    if (page !== '/pro') drawer.append(subscribe());
+  }
   show(false);
 }
 
@@ -161,7 +175,7 @@ export function mount() {
     go.setAttribute('aria-label','Search');
     go.innerHTML = LENS;
     search.append(go,box);
-    box.addEventListener('focus',() => import('/assets/js/header-search.js?v=20261225-menus-1').then(panel => panel.attach(search,box)).catch(() => {}),{once:true});
+    box.addEventListener('focus',() => import('/assets/js/header-search.js?v=20261225-plans-1').then(panel => panel.attach(search,box)).catch(() => {}),{once:true});
   }
   left.append(search);
   // On a narrow screen the box does not fit, so a button opens the menu with the cursor in its search.

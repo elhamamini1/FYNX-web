@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-25: 43 more sections and Quick Subscribe
+
+- New World Affairs group: World Economy, Geopolitics, War in Ukraine, Middle East Conflict and The Year Ahead.
+- Politics & Government: Elections, Polls, Fact Checks, Immigration, Crime & Justice and Government Spending.
+- Business, technology and investing: Jobs & Employment, Bankruptcy, Airlines, Electric Vehicles, Biotech, Casinos, Hotels, Cruises, Future Tech, Health Tech, After-Hours and Mutual Funds.
+- Personal finance: 401(k) & IRA News, Social Security, Estate Planning and Product Recalls (with the FDA recall panel).
+- Health, culture and sport: Sleep, Mindfulness, Relationships, Celebrity, Television, Streaming, Home & Garden, Outdoors, Pets, History, Archaeology, Shopping, Product Reviews, Obituaries, Motorsport and WNBA.
+- Now listed in the menu: Market sentiment, Market hours, Market holidays, Trading glossary and Trading quizzes.
+- Quick Subscribe: a row at the bottom of the menus opens the plan window over the page. The Products page has a plan bar at the bottom with prices, renewal terms and checkout. Members do not see the bar, and closing it lasts for the visit.
+- Content: `content/topic-sections-life.cjs`. Plans: `assets/js/quick-plans.js`; prices come from `assets/js/fynx-plan.js`. Checks: `scripts/test-quick-plans.cjs`, `scripts/test-topic-sections.cjs`.
+
 ## 2026-12-25: Markets and Work & Life sections, market data pages, Help Center and search topics
 
 - New news sections: Deals, Fixed Income, FX, Stocks, Commodities, Cities, Equality, Investigations and Weekend, in the topic section design.

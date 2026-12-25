@@ -24,19 +24,27 @@
     ]],
     // Topic sections with their own reference material (content/topic-sections.cjs).
     ['Politics & Government', [
-      ['Congress','congress'], ['Policy & Regulation','policy'], ['Economic Opportunity','opportunity']
+      ['Congress','congress'], ['Policy & Regulation','policy'], ['Economic Opportunity','opportunity'],
+      ['Elections','elections'], ['Polls','polls'], ['Fact Checks','fact-check'], ['Immigration','immigration'],
+      ['Crime & Justice','crime-justice'], ['Government Spending','government-spending']
+    ]],
+    ['World Affairs', [
+      ['World Economy','world-economy'], ['Geopolitics','geopolitics'], ['War in Ukraine','ukraine-war'],
+      ['Middle East Conflict','middle-east-war'], ['The Year Ahead','year-ahead']
     ]],
     ['Business & Industries', [
       ['Small Business','small-business'], ['Entrepreneurs','entrepreneurs'], ['Retail','retail'],
       ['Manufacturing','manufacturing'], ['Aerospace & Defense','aerospace-defense'], ['Transportation','transportation'],
       ['Food & Drink Business','food-business'], ['Media Industry','media-industry'], ['Advertising & Marketing','advertising'],
-      ['Law & Courts','law']
+      ['Law & Courts','law'], ['Jobs & Employment','employment'], ['Bankruptcy','bankruptcy'],
+      ['Airlines & Aviation','airlines'], ['Electric Vehicles','electric-vehicles'], ['Biotech & Pharma','biotech'],
+      ['Casinos & Betting','casinos'], ['Hotels & Stays','hotels'], ['Cruises','cruises']
     ]],
     ['Tech & Innovation', [
       ['Cybersecurity','cybersecurity'], ['Cloud & Data Centers','cloud-computing'], ['Enterprise Tech','enterprise-tech'],
       ['Consumer Tech','consumer-tech'], ['Gaming','gaming'], ['Social Media','social-media'],
       ['Creator Economy','creator-economy'], ['Venture Capital & IPOs','venture-capital'],
-      ['Internet','internet'], ['Mobile','mobile']
+      ['Internet','internet'], ['Mobile','mobile'], ['Future Tech','future-tech'], ['Health Tech','health-tech']
     ]],
     ['Leadership & Careers', [
       ['Leadership','leadership'], ['CEOs & Boardrooms','ceos'], ['Women in Business','women-in-business'],
@@ -46,7 +54,7 @@
     ['Wealth & Investing', [
       ['Billionaires','billionaires'], ['Wealth Management','wealth-management'], ['Money & Politics','money-politics'],
       ['ETFs & Funds','etfs'], ['Hedge Funds & Private Equity','private-equity'], ['Fintech','fintech'], ['Crypto News','crypto-news'],
-      ['Pre-Markets','pre-markets'], ['Prediction Markets','prediction-markets'], ['Options','options'], ['Analyst Calls','analyst-calls'],
+      ['Pre-Markets','pre-markets'], ['After-Hours','after-hours'], ['Mutual Funds','mutual-funds'], ['Prediction Markets','prediction-markets'], ['Options','options'], ['Analyst Calls','analyst-calls'],
       ['Federal Reserve','federal-reserve'], ['Warren Buffett','buffett']
     ]],
     // US states (assets/js/places.js). City pages stay out of the open list; menu search still finds them.
@@ -120,7 +128,7 @@
       ['American Football','american-football'], ['Basketball','basketball'],
       ['Baseball','baseball'], ['Tennis','tennis'], ['Golf','golf'],
       ['Hockey','hockey'], ['Boxing','boxing'], ['UFC & MMA','mma'],
-      ['Formula 1','formula-1'], ['Cricket','cricket'],
+      ['Formula 1','formula-1'], ['Motorsport','motorsport'], ['WNBA','wnba'], ['Cricket','cricket'],
       ['Olympics','olympics'], ['College Sports','college-sports'],
       ['International Sports','international-sports'],
       ['Sports Business','sports-business'],
@@ -143,13 +151,15 @@
       ['Climate Solutions','climate-solutions'], ['Sustainable Business','sustainable-business'],
       ['Green Living','green-living'], ['Space','space'],
       ['Oceans','oceans'], ['Wildlife','wildlife'], ['Natural Disasters','natural-disasters'],
-      ['Environmental Research','environmental-research'], ['Earth Documentaries','earth-documentaries']
+      ['Environmental Research','environmental-research'], ['Earth Documentaries','earth-documentaries'],
+      ['Archaeology','archaeology']
     ]],
     ['Health', [
       ['Health','health'], ['Medical Research','medical-research'],
       ['Nutrition','nutrition'], ['Fitness','fitness'], ['Mental Health','mental-health'],
       ['Healthcare Industry','healthcare-industry'], ['Public Health','public-health'],
-      ['Medical Devices','medical-devices']
+      ['Medical Devices','medical-devices'], ['Sleep','sleep'], ['Mindfulness','mindfulness'],
+      ['Relationships','relationships']
     ]],
     ['Lifestyle & Culture', [
       ['Travel','travel'], ['Culture','culture'], ['Arts','arts'],
@@ -158,10 +168,14 @@
       ['Food and Dining','food'], ['Books','books'],
       ['Movies','movies'], ['Music','music'], ['Architecture','architecture'],
       ['Design','design'], ['Beauty','beauty'], ['Watches & Jewelry','watches'],
-      ['Wine & Spirits','spirits'], ['Yachts & Private Jets','yachts-jets']
+      ['Wine & Spirits','spirits'], ['Yachts & Private Jets','yachts-jets'],
+      ['Celebrity','celebrity'], ['Television','television'], ['Streaming','streaming'], ['Home & Garden','home-garden'],
+      ['Outdoors','outdoors'], ['Pets','pets'], ['History','history'], ['Shopping & Deals','shopping'],
+      ['Product Reviews','product-reviews']
     ]],
     ['Work & Life', [
-      ['Cities','cities'], ['Equality','equality'], ['Investigations','investigations'], ['Weekend','weekend']
+      ['Cities','cities'], ['Equality','equality'], ['Investigations','investigations'], ['Weekend','weekend'],
+      ['Obituaries','obituaries']
     ]],
     ['Personal Finance', [
       ['My Money dashboard','/personal-finance'], ['Budget planner','/personal-finance/budgeting'], ['Income and spending','/personal-finance/income-and-expenses'],
@@ -174,6 +188,8 @@
       ['Taxes','taxes'], ['Retirement','retirement'],
       ['Insurance','insurance'], ['Investing','investing'], ['Debt Management','debt'], ['Student Loans','student-loans'],
       ['Financial Advisors','financial-advisors'], ['Loans','loans'], ['Rebuilding Credit','rebuilding-credit'],
+      ['401(k) & IRA News','401k-ira'], ['Social Security','social-security'], ['Estate Planning','estate-planning'],
+      ['Product Recalls','product-recalls'],
       ['Financial Education','financial-education']
     ]],
     ['Business & investing tools', [
@@ -203,7 +219,9 @@
       ['Learn Paths','/learn/paths'], ['Retirement Planner','/tools/retirement'], ['Prop Firm Rules','/prop-index'],
       ['CME Data Checker','/tools/cme-professional-checker'], ['Ask FYNX AI','/tools/financial-research-assistant'], ['My FYNX','/workspace'],
       ['Market directory','/markets'], ['Currencies','/markets/currencies'], ['Cryptocurrency prices','/markets/crypto'], ['Market heatmap','/news/heatmap'],
-      ['Chart analysis','/market-analysis'], ['Portfolio tracker','/tools/portfolio-tracker'], ['Price alerts','/tools/price-alerts']
+      ['Chart analysis','/market-analysis'], ['Portfolio tracker','/tools/portfolio-tracker'], ['Price alerts','/tools/price-alerts'],
+      ['Market sentiment','/news/sentiment'], ['Market hours','/tools/market-hours'], ['Market holidays','/tools/market-holidays'],
+      ['Trading glossary','/trading-glossary'], ['Trading quizzes','/trading-quizzes']
     ]],
     ['Explore & help', [
       ['FYNX Originals','/originals'], ['Explainers','/explainers'], ['Graphics','/graphics'], ['Events and Q&A','/events'],

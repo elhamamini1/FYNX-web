@@ -33,6 +33,8 @@
     boxing:['Selected fight dates, title bouts and ringside reporting.',['boxing'],'Oleksandr Usyk','Katie Taylor'],
     mma:['Fight cards, results and news from the cage.',['ufc','pfl'],'Alex Pereira','Valentina Shevchenko'],
     'formula-1':['Grand Prix weekends, session results and driver news.',['f1'],'Max Verstappen','Lewis Hamilton'],
+    motorsport:['Races, teams and drivers from Formula 1 to NASCAR, IndyCar, MotoGP and endurance racing.',['f1'],'Max Verstappen','Kyle Larson'],
+    wnba:['Scores, trades and player news from the women’s league.',['wnba'],'A’ja Wilson','Caitlin Clark'],
     cricket:['Test matches, IPL fixtures and innings scores.',['tests','ipl'],'Virat Kohli','Ben Stokes'],
     olympics:['Upcoming Games, athletes and Olympic qualifying news.',['olympics'],'Simone Biles','Katie Ledecky'],
     'college-sports':['College games, postseason results and campus reporting.',['ncaaf','ncaam','ncaaw','ncaaBaseball','collegeHockey'],'Arch Manning','JuJu Watkins'],
@@ -48,7 +50,8 @@
     basketball:/basketball|wnba|nba\b/i, baseball:/baseball|mlb\b/i,
     tennis:/tennis/i, golf:/golf/i, hockey:/ice hockey|nhl\b/i, boxing:/boxer|boxing/i,
     mma:/mixed martial|ufc\b|mma fight/i, 'formula-1':/racing driver|formula (?:1|one)|auto racing|motorsport/i,
-    cricket:/cricket/i
+    cricket:/cricket/i,
+    motorsport:/racing driver|race car driver|formula (?:1|one)|auto racing|motorsport|motorcycle rac|stock car/i, wnba:/basketball|wnba/i
   };
   const normalize = value => String(value || '').normalize('NFKD').replace(/\p{M}/gu,'')
     .toLowerCase().replace(/['’’.]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();

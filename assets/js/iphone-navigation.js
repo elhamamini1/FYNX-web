@@ -1,4 +1,4 @@
-import {namePage} from './page-name.js?v=20261225-menus-1';
+import {namePage} from './page-name.js?v=20261225-plans-1';
 // Destinations unique to the entrance page. The inventory test compares these
 // with both of its menus, including the dynamic Learn topic actions.
 const markets = [
@@ -284,6 +284,13 @@ export function mount({ element, link, brandMark, workspaceNav }) {
 
   const quick = masthead.querySelector('.terminal-quick-add');
   if (quick) nav.append(row(quick));
+  // The plan window opens over the page (assets/js/quick-plans.js); without it the link opens the plans page.
+  const subscribe = link('+ Quick Subscribe', '/pro#plans', 'phone-row phone-subscribe');
+  subscribe.addEventListener('click', event => {
+    event.preventDefault();
+    import('./quick-plans.js?v=20261225-plans-1').then(plans => plans.open()).catch(() => { location.href = subscribe.href; });
+  });
+  if (route(location) !== '/pro') nav.append(subscribe);
   const bell = masthead.querySelector('a[href="/notifications"], .terminal-account-bell');
   if (bell) {
     bell.className = 'phone-row terminal-account-bell';

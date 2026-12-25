@@ -36,7 +36,19 @@ const CASES = [
   ['Tinubu cancels trip - Blueprint Newspapers Limited', 'media-industry', false],
   ['Milwaukee Brewers sign pitcher', 'spirits', false],
   ['Rolex Shanghai Masters final set', 'watches', false],
-  ['Who will succeed Sánchez as Spain’s Socialist leader?', 'leadership', false]
+  ['Who will succeed Sánchez as Spain’s Socialist leader?', 'leadership', false],
+  ['One person airlifted to hospital after Christmas morning crash', 'health-tech', false],
+  ['Georgia law requires human review of AI health insurance decisions', 'health-tech', true],
+  ['No. 21 Ole Miss cruises past Louisiana-Monroe 85-58', 'cruises', false],
+  ['Luxury cruise line set to launch first new ship class in a decade', 'cruises', true],
+  ['GOP House member tells journalist to "drop dead"', 'obituaries', false],
+  ['Veteran actor dies at 79 in West Hollywood', 'obituaries', true],
+  ['Township residents can pay real estate taxes online', 'estate-planning', false],
+  ['Inheritance Tax receipts hit record in seven months', 'estate-planning', true],
+  ['Kazakhstan’s used Visa cards rise 1.6%', 'immigration', false],
+  ['Protein chia oats sold at Costco recalled after injury report', 'product-recalls', true],
+  ['Goaltender recalled from minor league', 'product-recalls', false],
+  ['Households resort to using camping stove to save money', 'hotels', false]
 ];
 
 test('Every topic is in the menu once, with complete and unique reference material', () => {
@@ -94,7 +106,7 @@ test('Each topic page is built with its guide, terms, sources and tools', () => 
 });
 
 test('Data panels use collected series and show the value, change, date and source', async () => {
-  for (const slug of slugs) for (const m of modules.DESKS[slug] || []) assert.ok(SERIES[m.replace('series:', '')], m);
+  for (const slug of slugs) for (const m of (modules.DESKS[slug] || []).filter(x => x.startsWith('series:'))) assert.ok(SERIES[m.replace('series:', '')], m);
   const month = i => new Date(Date.UTC(2025, i, 1)).toISOString().slice(0, 10);
   const make = (id, value) => { const [name, unit, every, publisher] = SERIES[id]; return {name, unit, every, publisher, url: 'https://fred.stlouisfed.org/series/' + id, retrieved: '2026-12-25T16:45:07Z', points: Array.from({length: 23}, (_, i) => [month(i), value(i)])}; };
   const render = async (desk, body) => {

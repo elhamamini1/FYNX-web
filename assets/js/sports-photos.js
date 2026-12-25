@@ -290,3 +290,6 @@ window.FynxSportsPhotos = {
     }
   ]
 };
+// These sections share the pictures of the sport they belong to.
+window.FynxSportsPhotos.motorsport = window.FynxSportsPhotos['formula-1'];
+window.FynxSportsPhotos.wnba = window.FynxSportsPhotos.basketball;

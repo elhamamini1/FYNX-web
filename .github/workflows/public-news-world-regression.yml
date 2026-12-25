@@ -5,6 +5,9 @@ on:
       - 'scripts/news-desks.cjs'
       - 'content/topic-sections.cjs'
       - 'content/topic-sections-markets.cjs'
+      - 'content/topic-sections-life.cjs'
+      - 'assets/js/quick-plans.js'
+      - 'scripts/test-quick-plans.cjs'
       - 'assets/js/page-name.js'
       - 'scripts/news-seed-topics.json'
       - 'scripts/test-page-names.cjs'
@@ -49,4 +52,4 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: node --check scripts/test-news-world.cjs
       - run: node --test scripts/test-news-world.cjs
-      - run: node --test scripts/test-topic-sections.cjs scripts/test-page-names.cjs
+      - run: node --test scripts/test-topic-sections.cjs scripts/test-page-names.cjs scripts/test-quick-plans.cjs
