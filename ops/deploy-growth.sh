@@ -5,6 +5,7 @@
 #   FYNX_MAIL_POSTAL_ADDRESS="…" bash ops/deploy-growth.sh mail   lifecycle email (the website switch stays off)
 # Only functions in the "growth" codebase are touched. Nothing is deleted.
 set -euo pipefail
+: "${FYNX_MAIL_POSTAL_ADDRESS:=}"
 cd "$(dirname "$0")/.."
 case "${1:-}" in
   dashboard) export FYNX_GROWTH_PARTS=dashboard,history FYNX_DASHBOARD_BILLING=on ;;
