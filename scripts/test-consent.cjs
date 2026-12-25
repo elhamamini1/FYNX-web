@@ -12,7 +12,7 @@ async function open({url = 'https://fynxnews.com/tools/crypto', stored = {}, ses
   window.fetch = async () => ({ok: true, json: async () => JSON.parse(read('assets/consent-text.json'))}); const timers = []; window.setTimeout = (fn, ms) => { timers.push([ms || 0, fn]); return timers.length; }; window.clearTimeout = () => {};
   const events = []; window.addEventListener('fynx:consent', e => events.push(e.detail));
   if (window.document.readyState === 'loading') await new Promise(r => window.document.addEventListener('DOMContentLoaded', r, {once: true})); if (window.document.readyState !== 'complete') await new Promise(r => window.addEventListener('load', r, {once: true}));
-  window.eval(code); const run = async () => { while (timers.length) timers.shift()[1](); for (let i = 0; i < 6; i++) await tick(); }; await run(); await run();
+  window.eval(code); const run = async () => { for (const [, fn] of timers.splice(0)) fn(); for (let i = 0; i < 6; i++) await tick(); }; await run(); await run();
   const shadow = () => window.document.getElementById('fynx-consent')?.shadowRoot, bar = () => shadow()?.querySelector('.bar') || null, dialog = () => shadow()?.querySelector('dialog[open]') || null;
   const press = (scope, name) => { const b = [...scope.querySelectorAll('button')].find(x => x.textContent === name || x.getAttribute('aria-label') === name); assert(b, name); b.click(); };
   return {window, doc: window.document, events, run, bar, dialog, press, api: window.FynxConsent, saved: () => JSON.parse(window.localStorage.getItem(KEY)), growth: () => !!window.document.querySelector('script[data-fynx-growth]'), close: () => window.close()};
@@ -41,7 +41,7 @@ test('the settings start off, save each switch by itself, and closing them saves
 });
 test('taking analytics or personalization back removes what they stored, and nothing else', async () => {
   const keep = {fynx_theme: 'dark', fynx_trades: '[1]', 'fynx.saved-resources.v1': '["/tools/pip"]', 'fynx.plan.return': 'x'}, news = {version: 1, topics: ['energy'], history: [{id: 'a'}]};
-  const p = await open({stored: {...answer({analytics: true, personalization: true}), ...keep, 'fynx.measure.day': '2026-12-24', 'fynx.measure.test.a': 'b', 'fynx.recent-resources.v1': '["/tools/pip"]', 'fynx.promotions.v1': {}, fynx_video_recent_v1: '[]', 'fynx.newsSearch.recent.v1': '["x"]', fynx_your_news_v1: news}, session: {'fynx.measure.visit': '1'}});
+  const p = await open({stored: {...answer({analytics: true, personalization: true}), ...keep, 'fynx.measure.day': '2026-12-24', 'fynx.measure.test.a': 'b', 'fynx.recent-resources.v1': '["/tools/pip"]', 'fynx.promotions.v1': {}, 'fynx.research.seen.v1': '[]', fynx_video_recent_v1: '[]', 'fynx.newsSearch.recent.v1': '["x"]', fynx_your_news_v1: news}, session: {'fynx.measure.visit': '1'}});
   p.api.choose({}); assert.deepEqual(Object.keys(p.window.localStorage).sort(), [KEY, ...Object.keys(keep), 'fynx_your_news_v1'].sort()); assert.equal(p.window.sessionStorage.length, 0); assert.deepEqual(JSON.parse(p.window.localStorage.getItem('fynx_your_news_v1')), {...news, history: []}); p.close();
 });
 test('a member who says no keeps the recent pages stored in the account', async () => {
@@ -59,6 +59,9 @@ test('an answer lasts a year; broken or old ones count as no answer', async () =
 test('sign-in, checkout return, set-up, owner and policy pages are not interrupted, but keep an earlier yes', async () => {
   for (const url of ['/auth/signup', '/auth/login', '/welcome', '/pro?checkout=complete', '/owner', '/owner-growth', '/cookie-policy', '/privacy']) { const p = await open({url: 'https://fynxnews.com' + url}); assert.equal(p.bar(), null, url); p.close(); }
   const p = await open({url: 'https://fynxnews.com/auth/signup', stored: answer({analytics: true})}); assert.equal(p.growth(), true); p.close(); const other = await open({url: 'https://preview.example/'}); assert.equal(other.bar(), null); assert.equal(other.growth(), false); other.close();
+});
+test('the banner waits for a sign-in prompt to close', async () => {
+  const p = await open({body: '<div class="fx-gg"></div>'}); assert.equal(p.bar(), null); p.doc.querySelector('.fx-gg').remove(); await p.run(); assert(p.bar()); p.close();
 });
 test('a browser that cannot remember is not asked on every page', async () => { const p = await open({blocked: true}); assert.equal(p.bar(), null); assert.equal(p.api.allows('analytics'), false); p.close(); });
 test('every footer leads back to the settings', async () => {

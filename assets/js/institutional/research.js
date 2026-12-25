@@ -41,7 +41,8 @@
   /* Follow: which publications a reader wants to hear about on FYNX. Email and browser alerts are chosen in My Note. */
   const FOLLOW = 'fynx.research.follow.v1', SEEN = 'fynx.research.seen.v1', followed = () => store.get(FOLLOW, []);
   for (const b of $$('[data-ir-follow]')) { const id = b.dataset.irFollow, paint = () => { const on = followed().includes(id); b.setAttribute('aria-pressed', on); b.textContent = on ? 'Following' : 'Follow'; }; paint(); b.addEventListener('click', () => { const set = new Set(followed()); set.has(id) ? set.delete(id) : set.add(id); store.set(FOLLOW, [...set]); paint(); }); }
-  const article = $('[data-research-id]'); if (article) { const seen = store.get(SEEN, []); store.set(SEEN, [...new Set([article.dataset.researchId, ...seen])].slice(0, 200)); }
+  const article = $('[data-research-id]'); if (article && window.FynxConsent?.allows('personalization')) { // Optional storage (consent.js).
+    const seen = store.get(SEEN, []); store.set(SEEN, [...new Set([article.dataset.researchId, ...seen])].slice(0, 200)); }
   const getIndex = (() => { let p; return () => p ||= fetch('/research/data/index.json', {credentials: 'omit', signal: AbortSignal.timeout?.(9000)}).then(r => r.ok ? r.json() : Promise.reject()).catch(() => { p = null; return null; }); })();
   const NAMES = {'morning-note': 'Morning Note', 'midday-brief': 'Midday Market Brief', 'closing-note': 'Closing Note', 'weekly-outlook': 'Weekly Global Outlook', 'monthly-strategy': 'Monthly Global Strategy', 'special-reports': 'Special Research Reports'};
   function item(r, why) { const li = el('li', null, 'ir-item'), a = el('a'), m = el('small', `${NAMES[r.product]} · ${full(r.date)}${r.open ? ' · Free in full' : ''}${r.corrections ? ' · Corrected' : ''}${why ? ' · ' + why : ''}`); a.href = '/research/' + r.id; a.append(m, el('b', r.headline), el('span', r.summary)); li.append(a); return li; }

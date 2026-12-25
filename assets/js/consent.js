@@ -30,7 +30,7 @@
   function clear() {
     if (!allows('analytics')) { drop('localStorage', k => k.startsWith('fynx.measure.')); drop('sessionStorage', k => k.startsWith('fynx.measure.')); }
     if (record() && !allows('personalization')) {
-      drop('localStorage', k => ['fynx.promotions.v1', 'fynx_video_recent_v1', 'fynx.newsSearch.recent.v1'].includes(k));
+      drop('localStorage', k => ['fynx.promotions.v1', 'fynx.research.seen.v1', 'fynx_video_recent_v1', 'fynx.newsSearch.recent.v1'].includes(k));
       // Signed in, recent pages and stories belong to the account. A choice made in one browser does not delete them there.
       if (!get('fynx_auth_email') && !get('fynx.saved-settings.owner')) {
         drop('localStorage', k => k === 'fynx.recent-resources.v1');
@@ -117,7 +117,7 @@ input:disabled,.switch:has(input:disabled){cursor:not-allowed}input:disabled+.tr
  dialog{inset:auto 0 0;margin:0;width:100%;max-width:none;max-height:88dvh;border-width:1px 0 0;border-radius:16px 16px 0 0}
  .head{padding-inline-start:20px}.scroll{padding-inline:20px}.foot{padding-inline:20px}
 }
-@media (max-height:480px) and (min-width:561px){.bar{width:min(720px,calc(100vw - 110px));max-width:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 20px;padding:12px 52px 12px 18px}.bar[dir=rtl]{padding:12px 18px 12px 52px}.main{grid-column:2;grid-row:1/3;margin:0;align-self:center;grid-template-columns:1fr}.quiet{grid-column:1;text-align:start;min-height:36px}.bar h2{display:none}.bar p{margin:0}}
+@media (max-height:480px) and (min-width:561px){.bar{width:min(660px,calc(100vw - 190px));max-width:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 20px;padding:12px 52px 12px 18px}.bar[dir=rtl]{padding:12px 18px 12px 52px}.main{grid-column:2;grid-row:1/3;margin:0;align-self:center;grid-template-columns:1fr}.quiet{grid-column:1;text-align:start;min-height:36px}.bar h2{display:none}.bar p{margin:0}}
 @media (prefers-reduced-motion:reduce){.bar,dialog[open]{animation:none}.track,.track::after{transition:none}}
 @media (forced-colors:active){.track::after{background:ButtonText}input:checked+.track::after{background:Highlight}}
 @media print{.bar{display:none}}`;
@@ -165,7 +165,8 @@ input:disabled,.switch:has(input:disabled){cursor:not-allowed}input:disabled+.tr
   async function banner() {
     // A browser that cannot keep an answer would be asked on every page, so it is not asked. Optional storage stays off.
     if (bar || !needed() || !storable()) return;
-    if (doc.querySelector('dialog[open]')) { setTimeout(banner, 2000); return; }
+    // One question at a time: wait for an open window or sign-in prompt to close.
+    if (doc.querySelector('dialog[open],.fx-gg,.fx-signin')) { setTimeout(banner, 2000); return; }
     await translate(); if (bar || !needed()) return; mount();
     bar = el('section', 'bar'); bar.setAttribute('role', 'region'); bar.setAttribute('aria-labelledby', 'fxc-title'); direction(bar);
     const h = el('h2', '', text.title); h.id = 'fxc-title'; const p = el('p', '', text.text + ' '); p.append(policy());

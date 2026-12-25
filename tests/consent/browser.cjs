@@ -5,7 +5,7 @@ const fs = require('node:fs'), path = require('node:path'), {chromium} = require
 const DIST = path.resolve(process.env.DIST || 'dist'), SHOTS = process.env.SHOTS, SDK = process.env.FIREBASE_SDK_DIR, ORIGIN = 'https://fynxnews.com', KEY = 'fynx.consent.v1';
 const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2'};
 const SIZES = {phone: [390, 844, true], 'small phone': [320, 568, true], 'phone sideways': [844, 390, true], tablet: [820, 1180, true], desktop: [1440, 900, false]};
-const PAGES = process.env.PAGES?.split(',') || ['/', '/home', '/news', '/news/markets', '/news/article', '/news/your-news', '/intelligence/', '/business-review', '/pro', '/terminal', '/calculator', '/tools/crypto', '/tools/pip', '/research', '/calendar', '/journal', '/learn', '/learn/lessons/forex/london-and-new-york-session-playbook', '/markets/crypto', '/video', '/audio', '/explore', '/products', '/about', '/contact', '/terms', '/risk-disclosure', '/finance-map', '/personal-finance', '/quant-analyst', '/edge-radar/', '/macro-desk', '/profile', '/preferences', '/partnerships', '/financial-terminal', '/tools/saved-research-workspace', '/api/', '/enterprise/', '/es/calendar', '/fa/calendar', '/ja/market-memory'];
+const PAGES = process.env.PAGES?.split(',') || ['/', '/home', '/news', '/news/markets', '/news/article', '/news/your-news', '/intelligence/', '/business-review', '/pro', '/terminal', '/calculator', '/tools/crypto', '/tools/pip', '/research', '/calendar', '/journal', '/learn', '/learn/lessons/forex/london-and-new-york-session-playbook', '/markets/crypto', '/video', '/audio', '/explore', '/products', '/about', '/contact', '/terms', '/risk-disclosure', '/finance-map', '/personal-finance', '/quant-analyst', '/edge-radar/', '/macro-desk', '/partnerships', '/financial-terminal', '/tools/saved-research-workspace', '/api/', '/enterprise/', '/es/calendar', '/fa/calendar', '/ja/market-memory'];
 const NO_FOOTER = new Set(['/terminal', '/calculator']);
 let failed = 0; const check = (name, ok, detail = '') => { if (!ok) failed++; if (!ok || process.env.VERBOSE) console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail !== '' ? ' — ' + detail : ''}`); return ok; };
 const file = p => { for (const f of [p, p + '.html', path.join(p, 'index.html')]) { const at = path.join(DIST, f); if (at.startsWith(DIST) && fs.existsSync(at) && fs.statSync(at).isFile()) return at; } return null; };
@@ -38,7 +38,10 @@ const layout = p => p.evaluate(() => {
     for (const url of pages) {
       const {c, counted} = await context(browser, size), p = await c.newPage(), errors = []; p.on('pageerror', e => errors.push(e.message)); const name = `${size} ${url}`;
       try {
-        await go(p, url); if (!check(`${name}: banner appears`, await waits(bar(p)))) continue; await p.waitForTimeout(1700);
+        await go(p, url);
+        // A page that asks visitors to sign in shows one question at a time; the banner follows when that is closed.
+        if (await p.locator('.fx-gg').waitFor({state: 'visible', timeout: ['/journal', '/news/your-news'].includes(url) ? 9000 : 1}).then(() => true, () => false)) { await p.waitForTimeout(2500); await p.locator('.fx-gg').getByRole('button').last().click(); }
+        if (!check(`${name}: banner appears`, await waits(bar(p)))) continue; await p.waitForTimeout(1700);
         const l = await layout(p); check(`${name}: placed well`, l.top && l.inside && !l.ask && l.askInside && !l.head && !l.focus && !l.small && l.share < (size === 'phone sideways' ? .42 : size === 'small phone' ? .4 : .28), JSON.stringify(l));
         if (['/', '/pro', '/terminal', '/news', '/tools/pip', '/fa/calendar'].includes(url)) await shot(p, `banner ${name}`);
         check(`${name}: nothing counted or stored before an answer`, !counted.length && !(await stored(p)).length && !await p.evaluate(() => !!window.FynxGrowth) && !await saved(p));

@@ -521,7 +521,7 @@
       const banner = document.getElementById('fynx-consent')?.shadowRoot?.querySelector('.bar');
       const tops = [card && !card.classList.contains('is-hidden') ? card : null, banner].map(n => {
         const s = n && getComputedStyle(n); if (!s || s.display === 'none' || s.visibility === 'hidden') return null;
-        const r = n.getBoundingClientRect(); return r.height > 0 && r.right > window.innerWidth - 90 ? r.top : null;
+        const r = n.getBoundingClientRect(); return r.height > 0 && r.right > window.innerWidth - 160 ? r.top : null;
       }).filter(top => top !== null);
       const lifted = tops.length > 0;
       root.style.setProperty('--fa-lift', lifted ? Math.round(window.innerHeight - Math.min(...tops) + 12) + 'px' : '');
