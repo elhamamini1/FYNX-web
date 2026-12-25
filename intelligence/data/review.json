@@ -1,6 +1,46 @@
 {
- "generatedAt": "2026-12-24T23:03:01.025Z",
+ "generatedAt": "2026-12-25T06:19:52.333Z",
  "items": [
+  {
+   "reason": "sensitive subject",
+   "title": "Hayes: Bitcoin Could Reach $90,000 in Q1 Next Year, but It's Just a \"Dead-Cat Bounce\"",
+   "sources": [
+    "BigGo Finance"
+   ],
+   "at": "2026-12-25T06:19:52.333Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "title": "SRX Global faces securities lawsuit over crypto acquisition",
+   "sources": [
+    "grafa.com"
+   ],
+   "at": "2026-12-25T06:19:52.333Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "title": "Russian crypto bro plunges from high-rise apartment — as brutalized wife is found dead",
+   "sources": [
+    "New York Post"
+   ],
+   "at": "2026-12-25T06:19:52.333Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "title": "Russian crypto dealer linked to Kremlin falls to death from highrise in Dubai; new bride found battered,",
+   "sources": [
+    "The Times of India"
+   ],
+   "at": "2026-12-25T06:19:52.333Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "title": "Singapore takes aim at Megaspeed over alleged chip smuggling as global AI trade tensions escalate",
+   "sources": [
+    "mibolsillo.co"
+   ],
+   "at": "2026-12-25T06:19:52.333Z"
+  },
   {
    "reason": "sensitive subject",
    "title": "Russian crypto bro plunges from high-rise apartment — as brutalized wife is found dead",
@@ -198,38 +238,6 @@
     "Al Jazeera"
    ],
    "at": "2026-12-22T06:49:05.904Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "US Justice Department Shuts Down 48 Websites Tied to Alleged Crypto Ponzi Scheme, Stepping Up International Fraud Crackdown",
-   "sources": [
-    "bloomingbit"
-   ],
-   "at": "2026-12-21T23:04:52.459Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "Death Puts Crypto Firm In Limbo | The Wall Street Journal - newspaper",
-   "sources": [
-    "Magzter"
-   ],
-   "at": "2026-12-21T23:04:52.459Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "Italian woman jailed in Denmark for ordering murder online in bitcoin",
-   "sources": [
-    "Yeni Safak English"
-   ],
-   "at": "2026-12-21T23:04:52.459Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "Account Takeover Fraud Statistics 2026: FBI Losses, UK SIM Swaps and Crypto Exchange Cases",
-   "sources": [
-    "CoinLaw"
-   ],
-   "at": "2026-12-21T23:04:52.459Z"
   }
  ]
 }
