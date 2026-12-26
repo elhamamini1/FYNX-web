@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-26: Videos on the plans page
+
+- The Terminal picture at the top of the plans page is now the one-minute Terminal tour. It loops without sound; "Tap for sound" plays it from the beginning.
+- Seven tool cards have a narrated, captioned video of 28 to 38 seconds in place of a picture: market brief, Terminal Markets, panic detector, risk simulator, backtester, valuation workbench and options lab. Select a card to watch it with sound. The title under it still opens the tool.
+- The Terminal Markets video shows the Plus desk. Kronos keeps its picture until it has a recording.
+- Files: `assets/media/tools/`, `assets/js/plan-tour.js`, `assets/js/plan-clips.js`.
+
 ## 2026-12-26: Homepage search, news photos, menu icons and one theme switch
 
 - Homepage: the search box is back under the introduction, in place of the three ticker buttons.
