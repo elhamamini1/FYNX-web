@@ -22,7 +22,7 @@ const tools = [
 const resources = [
   ['Whitepaper', '/assets/docs/FYNX-Whitepaper.pdf', true], ['Blog', 'https://blog.fynxfinanceworld.com/', true],
   ['Main site', 'https://www.fynxfinanceworld.com/', true], ['App Store', 'https://apps.apple.com/app/id6752357210', true],
-  ['Roadmap', 'https://ea-la.github.io/RoadMap-FYNX/', true], ['FYNX Trade', 'https://www.fynxfunded.com/trade', true], ['FYNX Funded', 'https://fynxfunded.com', true],
+  ['Roadmap', 'https://roadmap.fynxnews.com/', true], ['FYNX Trade', 'https://www.fynxfunded.com/trade', true], ['FYNX Funded', 'https://fynxfunded.com', true],
   ['Partners', '/partners'], ['Risk disclosure', '/risk-disclosure'], ['Affiliate disclosure', '/affiliate-disclosure']
 ];
 const topics = ['Stocks', 'Funds', 'Futures', 'Forex', 'Crypto', 'Indices', 'Bonds', 'Economy', 'Options'];

@@ -24,7 +24,7 @@
         'curl --fail-with-body -X POST '+quote(url),
         '  -H "Authorization: Bearer $FYNX_API_KEY"',
         "  -H 'Content-Type: application/json'",
-        '  --data '+quote(compact)
+        '  --data '+quote(json)
       ].join(' '+String.fromCharCode(92,10)),
       python: [
         'import json, os, requests','',
