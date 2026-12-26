@@ -43,7 +43,9 @@
     "build:site": "node scripts/build-site-presentation.cjs",
     "test:site-http": "node scripts/test-site-http.cjs",
     "build:product-social": "node scripts/build-product-social.cjs",
-    "test:product-browser": "node scripts/test-product-seo-browser.cjs"
+    "test:product-browser": "node scripts/test-product-seo-browser.cjs",
+    "build:investing": "node scripts/build-investing-pages.cjs",
+    "test:investing": "node --test tests/investing/*.test.cjs"
   },
   "devDependencies": {
     "@resvg/resvg-js": "2.6.2",
