@@ -874,5 +874,50 @@
     "name": "FYNX for Schools: free finance lessons for teachers and students",
     "description": "Free lessons, quizzes, a glossary, practice trading and class activities about money and markets. No account is needed to read them.",
     "image": "company"
+  },
+  "markets/stock-ideas.html": {
+    "name": "Stock Ideas: Value, Quality and Dividend Screens",
+    "description": "Fourteen ready-made stock screens for value, quality, growth, dividends and warning signs. Every rule is written out and every figure comes from SEC filings.",
+    "image": "research"
+  },
+  "tools/fair-value.html": {
+    "name": "Fair Value Calculator for US Stocks: Five Methods",
+    "description": "Enter a US ticker to compare its price with five estimates of value, see the growth the price assumes and run twenty plain checks on SEC figures.",
+    "image": "research"
+  },
+  "markets/dividends.html": {
+    "name": "Dividend Stocks: Growth Records and Income Calculator",
+    "description": "Rank US companies by years of dividend increases, yield and how well profit covers the payment, then plan your income with a dividend reinvestment calculator.",
+    "image": "research"
+  },
+  "markets/big-investors.html": {
+    "name": "Big Investors: What Famous Funds Bought and Sold",
+    "description": "See the latest reported US stock holdings of Berkshire Hathaway, Bridgewater, Baupost and other well-known funds, with every purchase and sale since last quarter.",
+    "image": "research"
+  },
+  "markets/ipos.html": {
+    "name": "IPO Watch: Companies Filing to Go Public",
+    "description": "Follow companies registering shares with the SEC for the first time, from the first S-1 or F-1 filing to the final prospectus, with a link to every document.",
+    "image": "calendar"
+  },
+  "markets/market-valuation.html": {
+    "name": "Is the Stock Market Overvalued? Market Valuation",
+    "description": "Compare today’s US stock market with its own history: market value to GDP, profits, real yields, credit spreads, Fed net liquidity and the presidential cycle.",
+    "image": "research"
+  },
+  "tools/portfolio-checkup.html": {
+    "name": "Portfolio Checkup: Find Risks in Your Holdings",
+    "description": "Paste your holdings to see sector mix, concentration, combined P/E and dividend income, plus warnings about weak balance sheets. Nothing leaves your browser.",
+    "image": "research"
+  },
+  "tools/social-security.html": {
+    "name": "Social Security Calculator: When Should You Claim?",
+    "description": "Compare Social Security at every starting age from 62 to 70: the monthly amount, the total by any age and the break-even age between two choices.",
+    "image": "research"
+  },
+  "tools/required-withdrawals.html": {
+    "name": "RMD Calculator: Required Minimum Distributions",
+    "description": "Find when required minimum distributions start, how much you must take from a traditional IRA or 401(k) this year and what the next 25 years could look like.",
+    "image": "research"
   }
 }

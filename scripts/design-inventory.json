@@ -948,5 +948,50 @@
     "page": "schools.html",
     "layout": "standalone",
     "section": "TOOLS"
+  },
+  {
+    "page": "markets/stock-ideas.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "tools/fair-value.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "markets/dividends.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "markets/big-investors.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "markets/ipos.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "markets/market-valuation.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "tools/portfolio-checkup.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "tools/social-security.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "tools/required-withdrawals.html",
+    "layout": "standalone",
+    "section": "TOOLS"
   }
 ]

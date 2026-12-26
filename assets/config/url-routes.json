@@ -2243,5 +2243,14 @@
   "/weather.html": "/weather",
   "/welcome.html": "/welcome",
   "/workspace.html": "/workspace",
-  "/world.html": "/world"
+  "/world.html": "/world",
+  "/markets/stock-ideas.html": "/markets/stock-ideas",
+  "/tools/fair-value.html": "/tools/fair-value",
+  "/markets/dividends.html": "/markets/dividends",
+  "/markets/big-investors.html": "/markets/big-investors",
+  "/markets/ipos.html": "/markets/ipos",
+  "/markets/market-valuation.html": "/markets/market-valuation",
+  "/tools/portfolio-checkup.html": "/tools/portfolio-checkup",
+  "/tools/social-security.html": "/tools/social-security",
+  "/tools/required-withdrawals.html": "/tools/required-withdrawals"
 }

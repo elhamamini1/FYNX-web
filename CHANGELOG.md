@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-26: Investing tools
+
+- `/markets/stock-ideas`: 14 ready-made screens for value, quality, growth, income and warning signs. Every rule is written on the page.
+- `/tools/fair-value`: five estimates of value for a US stock, the growth its price assumes, and twenty yes-or-no checks.
+- `/markets/dividends`: years of dividend increases, yield and payout, with an income calculator.
+- `/markets/big-investors`: what well-known funds held, bought and sold last quarter (SEC Form 13F).
+- `/markets/ipos`: companies registering shares with the SEC for the first time.
+- `/markets/market-valuation`: the US market against its own history, and the presidential cycle.
+- `/tools/portfolio-checkup`: concentration, sector mix, combined P/E, income and warnings. The list stays in the browser.
+- `/tools/social-security` and `/tools/required-withdrawals`: claiming ages from 62 to 70, and IRS minimum withdrawals.
+- FYNX Terminal: `IDEAS`, `FAIR`, `DIVS`, `BIGMONEY`, `IPOS`, `GAUGES`, and an IDEAS panel for any desk.
+- Data: `.github/workflows/refresh-investing.yml` publishes to the `investing-data` branch once a day. No key is needed. Details: `docs/INVESTING-TOOLS.md`. Tests: `npm run test:investing`.
+
 ## 2026-12-25: World markets, law, sustainability, opinion and work sections
 
 - 34 new sections. World: Iran Conflict, US Economy. Markets: Asian, European, Emerging and Carbon Markets, Central Banks, Asset Management. Business: US Companies, Telecoms, Professional Services, Business Travel. Tech: Semiconductors, Startup Hubs. Work: People Moves, Recruitment & Hiring, Business Schools, Skills & Training, Business Books. Also Pictures, Athletics and Cycling.
