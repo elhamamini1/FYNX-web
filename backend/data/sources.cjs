@@ -34,7 +34,7 @@ const sources = [
   {
     id: 'sec-edgar', name: 'SEC EDGAR', provider: 'U.S. Securities and Exchange Commission', category: 'fundamentals',
     hosts: ['data.sec.gov', 'www.sec.gov'],
-    usedBy: ['backend/research-data.cjs', 'backend/developer-reference.cjs', 'backend/filings-core.cjs', 'assets/js/research/financials.js', 'assets/js/terminal/app.js'],
+    usedBy: ['backend/research-data.cjs', 'backend/developer-reference.cjs', 'backend/filings-core.cjs', 'assets/js/research/financials.js', 'assets/js/terminal/app.js', 'scripts/refresh-crypto-desk.cjs'],
     datasets: ['companies', 'filings', 'financials', 'revenue', 'insider-transactions', 'institutional-ownership'],
     license: { class: 'open', summary: 'U.S. federal government data in the public domain.', attribution: 'Source: U.S. SEC EDGAR',
       terms: 'https://www.sec.gov/os/accessing-edgar-data' },
@@ -215,6 +215,20 @@ const sources = [
     license: { class: 'restricted', summary: 'Demo plan requires attribution and has no commercial license. Commercial license starts on paid plans; redistribution needs Enterprise.',
       attribution: 'Data provided by CoinGecko', terms: 'https://www.coingecko.com/en/api/pricing' },
     channels: DISPLAY, replacement: { plan: 'CoinGecko Basic plan adds a commercial display license (paid; needs owner approval). Redistribution needs Enterprise.', cost: 'paid' }
+  },
+  {
+    id: 'bitview', name: 'Bitview on-chain bitcoin data', provider: 'Bitview', category: 'crypto',
+    hosts: ['bitview.space'], usedBy: ['scripts/refresh-crypto-desk.cjs'], datasets: ['crypto-onchain'], verified: '2026-12-26',
+    license: { class: 'open', summary: 'Data and charts under CC BY 4.0: any use, commercial included, with credit, a link to the license and a note of changes.',
+      attribution: 'On-chain data: Bitview (bitview.space), CC BY 4.0', terms: 'https://bitview.space/terms/' },
+    channels: DISPLAY
+  },
+  {
+    id: 'hyperliquid', name: 'Hyperliquid public info API', provider: 'Hyperliquid', category: 'crypto',
+    hosts: ['api.hyperliquid.xyz'], usedBy: ['scripts/refresh-crypto-desk.cjs'], datasets: ['crypto-futures'], verified: '2026-12-26',
+    license: { class: 'review', summary: 'Public API without a key. The documentation sets rate limits but does not address commercial display or redistribution; shown on the website only.',
+      attribution: 'Futures data: Hyperliquid public API', terms: 'https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/rate-limits-and-user-limits' },
+    channels: DISPLAY, rateLimit: { perMinute: 60, note: 'Weight limit of 1,200 a minute per address; most info requests weigh 20.' }
   },
   {
     id: 'alternative-me', name: 'Crypto Fear & Greed Index', provider: 'alternative.me', category: 'sentiment',

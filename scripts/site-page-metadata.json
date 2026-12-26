@@ -919,5 +919,65 @@
     "name": "Chart replay: practice trading on real past charts",
     "description": "Step through real daily charts one bar at a time, buy or sell with practice money, and compare your result with simply holding. The market and dates stay hidden until the end.",
     "image": "research"
+  },
+  "crypto.html": {
+    "name": "Crypto Desk: Bitcoin On-Chain Data and Market Score",
+    "description": "See the state of the crypto market in one score, with bitcoin on-chain data, funding, large holders, company treasuries and ETFs. Free, with sources.",
+    "image": "markets"
+  },
+  "crypto/on-chain.html": {
+    "name": "Bitcoin On-Chain Charts: MVRV, SOPR, NUPL and More",
+    "description": "Free bitcoin on-chain charts since 2011: MVRV, SOPR, NUPL, realized price, active addresses, hash rate and more, each explained in plain words.",
+    "image": "markets"
+  },
+  "crypto/cycle.html": {
+    "name": "Bitcoin Cycle Indicators Heatmap and Halving Chart",
+    "description": "Twelve bitcoin cycle indicators on one heatmap, ranked against their last four years, and the price after every halving compared day by day.",
+    "image": "markets"
+  },
+  "crypto/holders.html": {
+    "name": "Bitcoin Whale Tracker: Large Holders and Supply",
+    "description": "See how much bitcoin large addresses hold, who added or reduced this week, and how many coins long-term holders are keeping. Updated every day.",
+    "image": "markets"
+  },
+  "crypto/cost-basis.html": {
+    "name": "Bitcoin Cost Basis Distribution: Where Coins Were Bought",
+    "description": "See the prices at which every bitcoin last moved, how many coins are in profit, and how many would change side if the price rises or falls.",
+    "image": "markets"
+  },
+  "crypto/futures.html": {
+    "name": "Crypto Funding Rates and Open Interest Dashboard",
+    "description": "Compare funding rates and open interest for every perpetual future on Hyperliquid, with 30 days of funding history and rates on other exchanges.",
+    "image": "markets"
+  },
+  "crypto/liquidation-map.html": {
+    "name": "Bitcoin Liquidation Map: Estimated Levels by Price",
+    "description": "See estimated prices where leveraged bitcoin, ether and other futures would be closed by force, with the method and assumptions shown in full.",
+    "image": "markets"
+  },
+  "crypto/treasuries.html": {
+    "name": "Bitcoin and Crypto Treasury Companies: SEC Filings",
+    "description": "See which US-listed companies hold bitcoin and other crypto, how much they reported and what changed in a quarter, with a link to every SEC filing.",
+    "image": "markets"
+  },
+  "crypto/funds.html": {
+    "name": "Bitcoin ETF and Crypto ETF List: Assets and Returns",
+    "description": "Compare every US-listed bitcoin, ether, Solana and crypto ETF by price, one-year return and net assets from SEC reports. Filter by type of fund.",
+    "image": "markets"
+  },
+  "crypto/mining.html": {
+    "name": "Bitcoin Mining Calculator: Profit, Hash Price and Pools",
+    "description": "Work out bitcoin mining profit, break-even price and payback with live difficulty and fees. See hash price, mining pools and the next halving.",
+    "image": "markets"
+  },
+  "crypto/coins.html": {
+    "name": "Crypto Prices, Gainers, Losers and Coin Converter",
+    "description": "Rank 500 coins by market value, gainers, losers and volume. Filter by category, convert between coins, compare two coins and see bitcoin’s share.",
+    "image": "markets"
+  },
+  "crypto/my-board.html": {
+    "name": "My Crypto Board: Pin Bitcoin Charts and Set Levels",
+    "description": "Pin the bitcoin measures you follow to one board, set your own levels and see which were reached. No account needed; it stays in your browser.",
+    "image": "markets"
   }
 }

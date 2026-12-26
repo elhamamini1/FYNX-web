@@ -993,5 +993,65 @@
     "page": "markets/chart-replay.html",
     "layout": "standalone",
     "section": "TOOLS"
+  },
+  {
+    "page": "crypto.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "crypto/on-chain.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "crypto/cycle.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "crypto/holders.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "crypto/cost-basis.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "crypto/futures.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "crypto/liquidation-map.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "crypto/treasuries.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "crypto/funds.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "crypto/mining.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "crypto/coins.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "crypto/my-board.html",
+    "layout": "standalone",
+    "section": "TOOLS"
   }
 ]
