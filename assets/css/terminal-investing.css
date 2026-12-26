@@ -1,4 +1,4 @@
-/* FYNX Terminal: IDEAS, FAIR, DIVS, BIGMONEY, IPOS and GAUGES. Uses the Terminal's own tokens, tables, tabs and chips. */
+/* FYNX Terminal: IDEAS, FAIR, DIVS, BIGMONEY, and GAUGES. Uses the Terminal's own tokens, tables, tabs and chips. */
 html body.fx-terminal .iv-table{width:100%}
 html body.fx-terminal .iv-table :is(td,th){vertical-align:top;padding-top:6px;padding-bottom:6px}
 html body.fx-terminal .iv-table tr>:first-child{text-align:left!important}

@@ -85,7 +85,7 @@
   account.label.textContent = 'Account'; account.button.setAttribute('aria-label', 'Account'); account.button.prepend(icon('user'));
 
   /* --- row 2: desks ---------------------------------------------------------------------------------- */
-  const INVESTING = [['ideas', 'Stock ideas'], ['fair', 'Fair value'], ['divs', 'Dividend records'], ['bigmoney', 'Big investors'], ['ipos', 'IPO watch'], ['gauges', 'Market valuation']];
+  const INVESTING = [['ideas', 'Stock ideas'], ['fair', 'Fair value'], ['divs', 'Dividend records'], ['bigmoney', 'Big investors'], ['gauges', 'Market valuation']];
   const deskOf = name => [...list.children].find(b => text(b) === name);
   function group(id, name) {
     const m = menu('fx-tb-' + id, 'fx-tb-group', pop => {

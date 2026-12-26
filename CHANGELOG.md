@@ -10,7 +10,7 @@
 - `/markets/market-valuation`: the US market against its own history, and the presidential cycle.
 - `/tools/portfolio-checkup`: concentration, sector mix, combined P/E, income and warnings. The list stays in the browser.
 - `/tools/social-security` and `/tools/required-withdrawals`: claiming ages from 62 to 70, and IRS minimum withdrawals.
-- FYNX Terminal: `IDEAS`, `FAIR`, `DIVS`, `BIGMONEY`, `IPOS`, `GAUGES`, and an IDEAS panel for any desk.
+- FYNX Terminal: `IDEAS`, `FAIR`, `DIVS`, `BIGMONEY`, `GAUGES`, and an IDEAS panel for any desk.
 - Data: `.github/workflows/refresh-investing.yml` publishes to the `investing-data` branch once a day. No key is needed. Details: `docs/INVESTING-TOOLS.md`. Tests: `npm run test:investing`.
 
 ## 2026-12-25: World markets, law, sustainability, opinion and work sections

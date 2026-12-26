@@ -1,4 +1,4 @@
-/* FYNX Terminal plugin: IDEAS, FAIR, DIVS, BIGMONEY, IPOS and GAUGES.
+/* FYNX Terminal plugin: IDEAS, FAIR, DIVS, BIGMONEY and GAUGES.
  * The maths is assets/js/desk/investing-core.js, shared with the free pages, so both always show the same numbers.
  * Data: the investing-data branch (scripts/refresh-investing.cjs, daily) and the Terminal's market snapshot. */
 (function (root) {
@@ -82,12 +82,6 @@
       }; draw();
     });
 
-    /* --- IPOS --- */
-    const ipos = page('IPOS', 'IPO watch', 'Companies registering shares for the first time', 'The IPO list is', async (box, arg, alive) => {
-      const d = await inv('ipos.json'); if (!alive()) return; let stage = 'open', kind = 'Company';
-      const draw = () => { const rows = d.rows.filter(r => (stage === 'open' ? ['Filed', 'Updated'].includes(r.status) : r.status === stage) && (kind === 'all' || r.kind === kind)); box.replaceChildren(PG.pageTabs([['open', 'In progress'], ['Priced', 'Final prospectus'], ['Withdrawn', 'Withdrawn']], stage, v => { stage = v; draw(); }), PG.pageTabs([['Company', 'Operating companies'], ['Blank check', 'SPACs'], ['all', 'All']], kind, v => { kind = v; draw(); }), rows.length ? table(r => sym(null, [r.name, [r.ticker, r.exchange, r.place].filter(Boolean).join(' · ')].filter(Boolean).join(' · ')), [['BUSINESS', r => r.industry || '—', () => 'iv-text'], ['FIRST FILED', r => date(r.filed)], [stage === 'Priced' ? 'PROSPECTUS' : 'LAST FILING', r => date(stage === 'Priced' ? r.priced : r.updated)], ['UPDATES', r => r.updates], ['FILING', r => ext(r.form, r.url, `Open the filing of ${r.name}`)]], rows, 40) : none('No matches.'), PG.sourceNote(`SEC EDGAR, filings through ${date(d.asOf)}. A first filing is a request to sell shares, not a promise. Private drafts are not public.`)); }; draw();
-    });
-
     /* --- GAUGES --- */
     const gauges = page('GAUGES', 'Market valuation', 'The whole US market against its own history', 'The market gauges are', async (box, arg, alive) => {
       const [g, us, b] = await Promise.all([inv('gauges.json'), load('finance-data', 'us.json').catch(() => null), universe().catch(() => null)]); if (!alive()) return; const list = C.gauges(g, us), m = b && C.wholeMarket(b.list), text = x => `${x.prefix || ''}${num(x.last, x.digits)}${x.unit}`; box.replaceChildren();
@@ -97,7 +91,7 @@
       box.append(PG.sourceNote(`Federal Reserve Bank of St. Louis (FRED), SEC and Nasdaq. S&P 500 calendar years${g.cycle?.length ? ` ${g.cycle[0][0]} to ${g.cycle.at(-1)[0]}` : ''}, without dividends. These gauges say little about the next few months.`));
     });
 
-    for (const [names, label, render] of [[['ideas'], 'Stock ideas', ideas], [['fair'], 'Fair value', fair], [['divs'], 'Dividend records', divs], [['bigmoney'], 'Big investors', money], [['ipos'], 'IPO watch', ipos], [['gauges'], 'Market valuation', gauges]]) for (const n of names) { PG.add(n, label, render); T.PAGE_NAMES.push(n.toUpperCase()); }
+    for (const [names, label, render] of [[['ideas'], 'Stock ideas', ideas], [['fair'], 'Fair value', fair], [['divs'], 'Dividend records', divs], [['bigmoney'], 'Big investors', money], [['gauges'], 'Market valuation', gauges]]) for (const n of names) { PG.add(n, label, render); T.PAGE_NAMES.push(n.toUpperCase()); }
 
     // Panel for any desk: Edit → + → IDEAS.
     T.PANELS.ideas = ['IDEAS', 'Stock ideas', 'ideas']; T.PANEL_DESC.ideas = 'Good companies at low prices, from a ready-made screen'; T.LINK_LABEL.ideas = 'All 14 lists';

@@ -1,5 +1,5 @@
 'use strict';
-/* IDEAS, FAIR, DIVS, BIGMONEY, IPOS and GAUGES in the real Terminal in Chromium with small fixture files.
+/* IDEAS, FAIR, DIVS, BIGMONEY and GAUGES in the real Terminal in Chromium with small fixture files.
  * No request leaves the machine. $FYNX_DATA points at a folder with real snapshots, $FYNX_SHOTS saves screenshots.
  * Run: node --test scripts/test-terminal-investing.cjs */
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), root = path.resolve(__dirname, '..');
@@ -12,7 +12,6 @@ const FIX = {
   'terminal-data/scanner.json': {version: 1, generatedAt: RUN, sources: {}, themes: [], etfThemes: [], cryptoCategories: [], stocks: {asOf: RUN, rows: names.map((s, i) => [s, s + ' Inc', 40 + i * 2, 1, 1e6, (40 + i * 2) * 1e8, 'Industrials', 'Tools', 'United States', null, []])}, etfs: {asOf: RUN, rows: []}, crypto: {rows: []}},
   'investing-data/quality.json': {version: 1, year: 2026, generatedAt: RUN, companies: Object.fromEntries(names.map((s, i) => [s, facts(i + 1)]))}, 'investing-data/dividends.json': {version: 1, year: 2026, generatedAt: RUN, companies: Object.fromEntries(names.map(s => [s, [2025, ...Array.from({length: 13}, (_, i) => +(1 - i * .05).toFixed(2))]]))},
   'investing-data/investors.json': {version: 1, generatedAt: RUN, funds: [fund(1, 'Berkshire Hathaway', 'Warren Buffett’s company'), fund(2, 'Other Fund', 'Someone')], bought: [{t: 'AAA', n: 'AAA Inc', v: 1e9, held: 2, bought: 2, sold: 0, by: [['Berkshire Hathaway', 66]]}], sold: [], popular: []},
-  'investing-data/ipos.json': {version: 1, generatedAt: RUN, asOf: '2026-12-23', rows: [{cik: 9, name: 'NewCo Inc.', form: 'S-1', kind: 'Company', industry: 'Software', place: 'CA', ticker: null, exchange: null, filed: '2026-12-01', updated: '2026-12-10', updates: 1, status: 'Updated', priced: null, url: 'https://www.sec.gov/Archives/edgar/data/9/x-index.htm'}]},
   'investing-data/gauges.json': {version: 1, generatedAt: RUN, series: {equities: {id: 'E', rows: dates.map((d, i) => [d, 1e7 + i * 1e6])}, gdp: {id: 'G', rows: dates.map(d => [d, 20000])}}, cycle: [[2021, 27, 1], [2022, -19, 2], [2023, 24, 3], [2024, 23, 4]]}
 };
 let chromium, browser; try { ({chromium} = require('playwright')); } catch { ({chromium} = require('playwright-core')); }
@@ -30,8 +29,8 @@ async function boot(hash, {phone = false, down = false} = {}) {
   await page.goto(ORIGIN + '/terminal#' + hash); await page.clock.runFor(2500); await page.waitForFunction(() => document.querySelector('#fx-main')?.getAttribute('aria-busy') === 'false', null, {timeout: 20000}); await page.clock.runFor(1500); return {ctx, page, errors};
 }
 const shot = (page, name) => process.env.FYNX_SHOTS ? page.screenshot({path: path.join(process.env.FYNX_SHOTS, name)}) : null, fits = page => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), body = page => page.textContent('#fx-page-body');
-const PAGES = [['ideas', /Good and cheap[\s\S]*RETURN ON CAPITAL/], ['fair/' + (process.env.FYNX_DATA ? 'KO' : 'AAA'), /MIDDLE ESTIMATE[\s\S]*TWENTY CHECKS/], ['divs', /YEARS OF RISES/], ['bigmoney', /Most bought[\s\S]*OWNED BY/], ['ipos', /FIRST FILED/], ['gauges', /STOCK MARKET VALUE TO THE ECONOMY[\s\S]*PRESIDENTIAL TERM/]];
-for (const phone of [false, true]) test(`all six pages open ${phone ? 'on a phone' : 'on a desktop'}`, async () => {
+const PAGES = [['ideas', /Good and cheap[\s\S]*RETURN ON CAPITAL/], ['fair/' + (process.env.FYNX_DATA ? 'KO' : 'AAA'), /MIDDLE ESTIMATE[\s\S]*TWENTY CHECKS/], ['divs', /YEARS OF RISES/], ['bigmoney', /Most bought[\s\S]*OWNED BY/], ['gauges', /STOCK MARKET VALUE TO THE ECONOMY[\s\S]*PRESIDENTIAL TERM/]];
+for (const phone of [false, true]) test(`all five pages open ${phone ? 'on a phone' : 'on a desktop'}`, async () => {
   for (const [hash, want] of PAGES) { const {ctx, page, errors} = await boot(hash, {phone}); await page.waitForSelector('#fx-page-body .iv-page table, #fx-page-body .iv-meth', {timeout: 15000}); assert.match(await body(page), want, hash); assert.ok(await fits(page), hash + ' fits'); assert.deepEqual(errors, [], hash); await shot(page, `term-${phone ? 'p' : 'd'}-${hash.split('/')[0]}.png`); await ctx.close(); }
 });
 test('choices work, and names from filings never become markup', async () => {

@@ -4,7 +4,7 @@
 | --- | --- |
 | Maths, shared by the free pages and the Terminal | `assets/js/desk/investing-core.js` |
 | Free pages | `content/investing-pages.cjs` (text), `assets/js/desk/investing-pages.js` (behaviour), `assets/css/investing.css`, then `npm run build:investing` |
-| Terminal `IDEAS`, `FAIR`, `DIVS`, `BIGMONEY`, `IPOS`, `GAUGES` | `assets/js/terminal/investing.js`, `assets/css/terminal-investing.css` |
+| Terminal `IDEAS`, `FAIR`, `DIVS`, `BIGMONEY`, `GAUGES` | `assets/js/terminal/investing.js`, `assets/css/terminal-investing.css` |
 | Data job | `scripts/refresh-investing.cjs`, `.github/workflows/refresh-investing.yml` (daily, 10:47 UTC) to the `investing-data` branch |
 | Tests | `npm run test:investing` |
 
@@ -23,4 +23,6 @@
 - Analyst price targets and full call transcripts: they need a paid licence.
 - Short interest: check FINRA's terms for commercial use first.
 
-A review branch publishes its own copy to `investing-data-preview`. Delete that branch after the merge.
+A Terminal IPO page: `IPOCAL` (docs/PRO-DESK.md) covers it.
+
+Run the workflow by hand on another branch to publish a test copy to `investing-data-preview`. The site never reads that copy.

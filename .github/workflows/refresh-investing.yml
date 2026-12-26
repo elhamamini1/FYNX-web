@@ -5,7 +5,7 @@ on:
     - cron: '47 10 * * *'
   workflow_dispatch:
   push:
-    branches: [main, claude/investing-tools]
+    branches: [main]
     paths: ['scripts/refresh-investing.cjs', '.github/workflows/refresh-investing.yml']
 permissions:
   contents: write
