@@ -2753,5 +2753,37 @@
     "category": "Tools",
     "topic": "",
     "keywords": "trading journal analysis MT5 report analyzer revenge trading overtrading losing habits"
+  },
+  {
+    "url": "/company",
+    "title": "Company Intelligence",
+    "description": "Research a US stock in one view. Check price history, news, annual financials, quarterly earnings, insider trades and changes to SEC risk disclosures.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "ticker earnings insider transactions financial statements company research SEC filings supplier risk"
+  },
+  {
+    "url": "/research/notebook",
+    "title": "Portfolio Notebook",
+    "description": "Build a personal market brief from US holdings. Test rate assumptions, follow headlines, record investment theses and check forecasts against observed prices.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "interest rate scenario investment thesis news holdings forecasts"
+  },
+  {
+    "url": "/research/global-risk",
+    "title": "Global Risk Monitor",
+    "description": "Explore economic indicators by country, delayed volatility and rate data, global hazards and historical gold, equity and currency moves after Fed decisions.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "country intelligence market replay federal reserve decisions disruptions"
+  },
+  {
+    "url": "/tools/widgets",
+    "title": "Embeddable Finance Calculators",
+    "description": "Build a compound growth or share position size widget for your website. Choose a currency and theme, test the calculator and copy the iframe code.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "widgets for publishers compound interest position size"
   }
 ]

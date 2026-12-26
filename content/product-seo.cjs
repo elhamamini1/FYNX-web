@@ -8,6 +8,17 @@ const proCatalog = require('../assets/js/pro-catalog.js');
 const metric = () => ({monthlyVolume:null, competition:null, source:null});
 const clean = href => href.replace(/\/index\.html(?=$|[?#])/g,'/').replace(/\.html(?=$|[?#])/g,'');
 const keywords = {
+  "Company Intelligence": {"primaryKeyword": "stock research by ticker", "secondaryKeywords": ["SEC annual financials", "company earnings and insider trades"], "intent": "workspace"},
+  "Stock Ideas": {"primaryKeyword": "stock screening ideas", "secondaryKeywords": ["quality stock screens", "dividend stock screener"], "intent": "workspace"},
+  "Fair Value": {"primaryKeyword": "stock fair value calculator", "secondaryKeywords": ["valuation methods", "implied growth calculator"], "intent": "workspace"},
+  "Portfolio Notebook": {"primaryKeyword": "portfolio interest rate scenarios", "secondaryKeywords": ["investment thesis tracker", "portfolio news briefing"], "intent": "workspace"},
+  "Global Risk": {"primaryKeyword": "global risk monitor", "secondaryKeywords": ["country economic indicators", "Fed decision market replay"], "intent": "workspace"},
+  "Crypto Desk": {"primaryKeyword": "crypto market dashboard", "secondaryKeywords": ["bitcoin on chain indicators", "crypto cycle heatmap"], "intent": "workspace"},
+  "Macro Desk": {"primaryKeyword": "central bank policy dashboard", "secondaryKeywords": ["yield curve analysis", "currency rate differentials"], "intent": "workspace"},
+  "Market Studies": {"primaryKeyword": "historical market event studies", "secondaryKeywords": ["gold on Fed days", "portfolio recovery"], "intent": "workspace"},
+  "Technical Ratings": {"primaryKeyword": "market technical ratings", "secondaryKeywords": ["trend and momentum indicators", "technical stock ratings"], "intent": "workspace"},
+  "FYNX Widgets": {"primaryKeyword": "embeddable finance calculators", "secondaryKeywords": ["compound growth widget", "stock position size widget"], "intent": "workspace"},
+
   "FYNX Enterprise": {
     "primaryKeyword": "enterprise financial data api",
     "secondaryKeywords": [

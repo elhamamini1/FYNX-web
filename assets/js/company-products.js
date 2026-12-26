@@ -11,9 +11,11 @@
   const empty=scope.querySelector('[data-product-empty]');
   // The flagship feature mirrors an existing item; it must not inflate result counts.
   const featured=scope.querySelector('.fp-featured');
+  const shortcuts=scope.querySelector('.fp-shortcuts');
   const searchable=items.map(item=>({item,text:Array.from(item.querySelectorAll('.fp-item-title, .fp-status, .fp-description')).map(field=>field.textContent).join(' ').toLocaleLowerCase(),href:item.querySelector('a')?.getAttribute('href')}));
   function filter(){
    const terms=search.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+   if(shortcuts)shortcuts.hidden=terms.length>0;
    let matches=0;
    searchable.forEach(({item,text})=>{item.hidden=!terms.every(term=>text.includes(term));if(!item.hidden)matches++;});
    // The featured card is a duplicate of the catalog entry, not an independent search result.

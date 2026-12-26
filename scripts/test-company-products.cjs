@@ -291,3 +291,31 @@ test('Data, API and Enterprise each have a single searchable destination in the 
     }
   } finally { w.close(); directory.window.close(); }
 });
+
+test('research shortcuts work without script and the filter counts only real catalog entries', async () => {
+  const dom = new JSDOM(read('products.html'), {url:'https://fynxnews.com/products',runScripts:'outside-only'});
+  try {
+    const w = dom.window;
+    await new Promise(resolve => w.addEventListener('load',resolve,{once:true}));
+    const main = w.document.querySelector('main');
+    const shortcuts = main.querySelector('.fp-shortcuts');
+    const expected = products.filter(p => p.shortcut);
+    assert.deepEqual([...shortcuts.querySelectorAll('a')].map(a=>a.pathname), expected.map(p=>p.href));
+    for (const path of ['/company','/research/notebook','/research/global-risk','/markets/stock-ideas','/crypto']) {
+      assert(shortcuts.querySelector('a[href="'+path+'"]'), path);
+      assert.equal(main.querySelectorAll('[data-product-item] a[href="'+path+'"]').length, 1);
+    }
+    w.eval(read('assets/js/company-products.js'));
+    const input = main.querySelector('[data-company-products-search]');
+    for (const [query, href] of [['theses forecasts','/research/notebook'],['global disruptions','/research/global-risk'],['widgets embed','/tools/widgets']]) {
+      input.value = query;
+      input.dispatchEvent(new w.Event('input', {bubbles:true}));
+      assert(shortcuts.hidden);
+      assert.deepEqual([...main.querySelectorAll('[data-product-item]:not([hidden]) a')].map(a=>a.pathname), [href]);
+    }
+    input.value = '';
+    input.dispatchEvent(new w.Event('input', {bubbles:true}));
+    assert(!shortcuts.hidden);
+    assert.equal(main.querySelectorAll('[data-product-item]:not([hidden])').length, products.length);
+  } finally { dom.window.close(); }
+});

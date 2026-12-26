@@ -63,3 +63,12 @@ test('old, foreign and unneeded drafts are not used', async () => {
   const other = tool({draft: {path: '/tools/pip', at: Date.now(), values: {loan: '1'}}}); await other.load(); assert.equal(other.doc.getElementById('loan').value, '10000'); assert(other.window.sessionStorage.getItem('fynx.signin.draft'), 'kept for its own page');
   const plain = tool(); plain.doc.getElementById('join').click(); assert.equal(plain.window.sessionStorage.length, 0, 'an untouched tool leaves nothing');
 });
+
+test('research suggestions match the selected interests and retain the beginner path', () => {
+  const choices=['stocks','portfolio','economy'];
+  const advanced=O.plan(done(choices,'advanced')), beginner=O.plan(done(choices,'beginner'));
+  assert.deepEqual(advanced.steps.slice(0,3).map(s=>s[1]),['/company','/research/notebook','/research/global-risk']);
+  assert.match(beginner.steps[0][1],/^\/learn\//);
+  assert.deepEqual(advanced.watch,beginner.watch);
+  assert.deepEqual(advanced.topics,beginner.topics);
+});

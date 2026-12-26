@@ -30,7 +30,7 @@
   if (publicSite) {
     const style = document.createElement('link');
     style.rel = 'stylesheet';
-    style.href = '/assets/css/public-menu.css?v=20261226-steady-1';
+    style.href = '/assets/css/public-menu.css?v=20261226-primary-1';
     style.onload = style.onerror = () => { publicCss = true; revealMasthead(); };
     document.head.append(style);
   } else document.documentElement?.classList?.remove('masthead-boot');
@@ -62,8 +62,8 @@
     const input = element('input');
     input.type = 'search';
     input.name = 'q';
-    input.placeholder = sports ? 'Search players and teams' : 'Search news, topics and tools';
-    input.setAttribute('aria-label', sports ? input.placeholder : 'Search news, topics and tools');
+    input.placeholder = sports ? 'Search players and teams' : 'Search a ticker, news or tools';
+    input.setAttribute('aria-label', sports ? input.placeholder : 'Search a ticker, news or tools');
     const submit = element('button');
     submit.type = 'submit';
     submit.setAttribute('aria-label', 'Search');
@@ -71,7 +71,7 @@
     form.append(submit, input);
     // Topics and matches under the box (assets/js/header-search.js). The form keeps working by itself if that file cannot load.
     if (!sports && publicSite) input.addEventListener('focus', function () {
-      import('/assets/js/header-search.js?v=20261226-investing-2').then(panel => panel.attach(form, input)).catch(function () {});
+      import('/assets/js/header-search.js?v=20261226-search-3').then(panel => panel.attach(form, input)).catch(function () {});
     }, {once: true});
     return form;
   }
@@ -232,52 +232,120 @@
     if (!window.FynxEdition || body.querySelector('.terminal-topic-nav')) return;
     const original=body.querySelector('.dashboard-container .nav-menu, :scope > .terminal-navigation');
     if (!original) return;
-    const nav=element('nav','terminal-topic-nav'), inner=element('div','terminal-topic-inner');nav.setAttribute('aria-label','News sections');
-    inner.append(link('Newsroom','/news','terminal-topic-home'));
-    inner.append(link('Intelligence','/intelligence/','terminal-topic-intel'));
-    const personal = yourNews(); personal.classList.add('terminal-topic-personal'); inner.append(personal);
-    window.FynxEdition.sections.slice(0,6).forEach(function(section){const a=link(section.label,section.href);if(location.pathname===section.href)a.setAttribute('aria-current','page');inner.append(a);});
-    // Feature desks beside the news sections: Business Review (long reads), Opinion (analysis by topic) and Video (live TV and shows).
-    [['Business Review','/business-review','terminal-topic-bw'],['Opinion','/opinion','terminal-topic-opinion'],['Video','/video','terminal-topic-video']].forEach(function(item){const a=link(item[0],item[1],item[2]);if(location.pathname.replace(/\.html$/,'')===item[1])a.setAttribute('aria-current','page');inner.append(a);});
+    // One row for the products. Individual news desks stay in More and in the full directory.
+    const nav = element('nav', 'terminal-topic-nav');
+    const inner = element('div', 'terminal-topic-inner');
+    nav.setAttribute('aria-label', 'Main sections');
+    const path = location.pathname.replace(/\.html$/, '').replace(/^\/[a-z]{2}(?:-[A-Z]{2})?(?=\/)/, '');
+    const primary = [
+      ['News', '/news', /^\/news\//],
+      ['Markets', '/markets/stocks', /^\/markets\/(?!(?:dividends|big-investors|ipos|market-valuation)(?:\/|$))/],
+      ['Investing', '/markets/stock-ideas', /^\/(?:company|tools\/(?:fair-value|portfolio-checkup)|markets\/(?:dividends|big-investors|ipos|market-valuation))(?:\/|$)/],
+      ['Research', '/tools/research-desk', /^\/(?:research|quant-analyst|edge-radar|macro-desk|event-lab|rule-guard|trade-coach|intelligence)(?:\/|$)/],
+      ['Crypto', '/crypto', /^\/crypto\//],
+      ['Tools', '/calculator', /^\/tools\//],
+      ['Calendar', '/calendar'],
+      ['Journal', '/journal'],
+      ['TV', '/video']
+    ];
+    const exact = primary.find(([,href]) => path === href);
+    // Prefer the more specific section (e.g. Fair Value belongs to Investing).
+    const active = exact || primary.find(([, , match]) => match?.test(path));
+    for (const item of primary) {
+      const [title, href] = item;
+      const a = link(title, href);
+      if (item === active) a.setAttribute('aria-current', exact ? 'page' : 'location');
+      inner.append(a);
+    }
     const more=menuButton('More','terminal-topic-more',[
+      ['Your workspace', [['Dashboard', '/home'], ['Company Intelligence', '/company'], ['Your News', '/news/your-news'], ['My watchlist', '/markets/watchlist'], ['Economic calendar', '/calendar'], ['Trading journal', '/journal'], ['Calculators', '/calculator'], ['Learn', '/learn'], ['Explore', '/explore'], ['Profile', '/profile']]],
       ['News', [...window.FynxEdition.sections.map(s => [s.label, s.href]), ['Artificial Intelligence', '/news/artificial-intelligence'], ['Crypto', '/news/crypto-news'], ['Climate & Green', '/news/climate'], ['Local News', '/news/local-news'], ['Country News', '/news/country-news']]],
       ['Work & Life', [['Personal Finance', '/news/personal-finance'], ['Wealth', '/news/wealth-management'], ['Future of Work', '/news/future-of-work'], ['Business Review', '/business-review'], ['Weekend', '/news/weekend'], ['Lifestyle', '/news/lifestyle'], ['Sports', '/news/sports'], ['Cities', '/news/cities'], ['Equality', '/news/equality'], ['Law & Courts', '/news/law'], ['Leadership', '/news/leadership']]],
       ['Watch & listen', [['FYNX TV', '/video#tv'], ['Live TV', '/video#live'], ['Video', '/video'], ['Audio & podcasts', '/audio'], ['Documentaries', '/video#documentaries'], ['Events and Q&A', '/events'], ['Watch & listen', '/news#watch-listen'], ['Official sources', '/news#official-sources']]],
       ['Explore', [['FYNX Originals', '/originals'], ['Newsletters', '/news/newsletters'], ['Explainers', '/explainers'], ['Graphics', '/graphics'], ['Chart of the Week', '/chart-of-the-week'], ['Investigations', '/news/investigations'], ['Opinion', '/opinion'], ['Puzzles & Games', '/news/puzzles'], ['Weekly Edition', '/news/weekly-edition'], ['Finance Map', '/finance-map'], ['Crypto Desk', '/crypto'], ['Lists & Rankings', '/lists'], ['All topics A to Z', '/topics']]],
-      ['Your workspace', [['Your News', '/news/your-news'], ['My watchlist', '/markets/watchlist'], ['Market research', '/research'], ['Research desk', '/tools/research-desk'], ['Economic calendar', '/calendar'], ['Trading journal', '/journal'], ['Market data', '/markets/stocks']]],
+      ['Research', [['Portfolio notebook', '/research/notebook'], ['Global risk', '/research/global-risk'], ['Intelligence', '/intelligence/'], ['Research desk', '/tools/research-desk'], ['Quant Analyst', '/quant-analyst'], ['Edge Radar', '/edge-radar/'], ['Macro Desk', '/macro-desk'], ['Event Lab', '/event-lab'], ['Rule Guard', '/rule-guard'], ['Trade Coach', '/trade-coach'], ['Market studies', '/research/studies'], ['Market research', '/research'], ['Market data', '/markets/stocks'], ['Stock Ideas', '/markets/stock-ideas']]],
       ['Help & company', [['Help Center', '/help'], ['Submit a tip', '/submit-a-tip'], ['What’s new', '/updates'], ['About FYNX', '/about'], ['Press', '/press'], ['Careers', '/careers'], ['Advertise & partner', '/partnerships'], ['Contact', '/contact']]]
     ]), menu=more.querySelector('.terminal-topic-menu');
     // Markets has its own menu: news on one side, prices on the other. The link itself still opens the section.
-    const marketsLink=inner.querySelector('a[href="/news/markets"]');
+    const marketsLink=inner.querySelector('a[href="/markets/stocks"]');
     if(marketsLink){
       const markets=menuButton('Markets menu','terminal-topic-markets',[
         ['News', [['Markets', '/news/markets'], ['Deals', '/news/deals'], ['Fixed Income', '/news/fixed-income'], ['ETFs', '/news/etfs'], ['FX', '/news/forex'], ['Crypto', '/news/crypto-news'], ['Private Markets', '/news/private-equity'], ['Economic Calendar', '/calendar'], ['Earnings Calendar', '/earnings']]],
         ['Data', [['Stocks', '/markets/stocks'], ['World indexes', '/markets/indexes'], ['Futures', '/markets/futures'], ['Rates & Bonds', '/markets/rates-bonds'], ['Currencies', '/markets/exchange-rates'], ['Commodities', '/markets/commodities'], ['Sectors', '/markets/sectors'], ['Energy', '/markets/energy'], ['ETFs', '/markets/etfs']]],
-        ['Investing', [['Stock Ideas', '/markets/stock-ideas'], ['Fair Value', '/tools/fair-value'], ['Dividends', '/markets/dividends'], ['Big Investors', '/markets/big-investors'], ['IPO Watch', '/markets/ipos'], ['Market Valuation', '/markets/market-valuation'], ['Portfolio Checkup', '/tools/portfolio-checkup'], ['Screener', '/screener']]],
+        ['Investing', [['Company Intelligence', '/company'], ['Stock Ideas', '/markets/stock-ideas'], ['Fair Value', '/tools/fair-value'], ['Dividends', '/markets/dividends'], ['Big Investors', '/markets/big-investors'], ['IPO Watch', '/markets/ipos'], ['Market Valuation', '/markets/market-valuation'], ['Portfolio Checkup', '/tools/portfolio-checkup'], ['Screener', '/screener']]],
         ['Signals', [['Technical ratings', '/markets/technical-ratings'], ['Support and resistance', '/markets/technical-levels'], ['Options activity', '/markets/options-activity'], ['Seasonality', '/markets/seasonality'], ['Chart replay', '/markets/chart-replay'], ['Market ratios', '/markets/ratios'], ['Currency strength', '/markets/currency-strength'], ['Crypto sectors', '/markets/crypto-sectors'], ['Crypto what if', '/markets/crypto-what-if']]]
       ],true);
       marketsLink.after(markets);markets.hoverFrom(marketsLink);
       const prices=element('div','terminal-topic-group terminal-topic-prices');prices.append(element('strong','','Top markets'));markets.querySelector('.terminal-topic-menu').append(prices);
-      let asked=false;
-      // The few prices are fetched the first time the menu opens, never with the page.
-      markets.addEventListener('toggle',function(){
-        if(!markets.open||asked)return;asked=true;
-        fetch('https://raw.githubusercontent.com/elhamamini1/FYNX-web/terminal-data/pulse.json',{credentials:'omit'}).then(r=>r.ok?r.json():Promise.reject()).then(function(d){
-          const wanted=[['^GSPC','/markets/indexes'],['^IXIC','/markets/indexes'],['^TNX','/markets/rates-bonds'],['CL=F','/markets/energy'],['GC=F','/markets/commodities'],['EURUSD=X','/markets/exchange-rates'],['BTC-USD','/markets/crypto']];
-          for(const [symbol,href] of wanted){
-            const q=(d.items||[]).find(x=>x.symbol===symbol);if(!q||typeof q.price!=='number')continue;
-            // A yield moves in basis points; a percent change of a percentage would mislead.
-            const yields=symbol==='^TNX', closes=Array.isArray(q.spark)?q.spark:[], move=yields?(closes.length>1?(closes.at(-1)-closes.at(-2))*100:null):q.changePercent;
-            const row=link('',href), up=move>0, down=move<0, digits=/=X$/.test(symbol)?4:2;
-            const change=typeof move==='number'?(up?'▲ ':down?'▼ ':'')+Math.abs(move).toFixed(yields?1:2)+(yields?' bp':'%'):'';
-            row.append(element('span','',q.label),element('b','',q.price.toLocaleString('en-US',{minimumFractionDigits:digits,maximumFractionDigits:digits})+(yields?'%':'')),element('i',up?'is-up':down?'is-down':'',change));
-            prices.append(row);
-          }
-          prices.append(element('small','','Delayed. '+new Date(d.generatedAt).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})));
-        }).catch(function(){asked=false;if(prices.children.length<2)prices.remove();});
+      let loadingPrices=false, snapshot=null, checkedAt=0;
+      const note=element('small','','Checking market sources…');
+      prices.append(note);
+      function showPrices() {
+        if (!snapshot) return;
+        const wanted=[['^GSPC','/markets/indexes'],['^IXIC','/markets/indexes'],['^TNX','/markets/rates-bonds'],['CL=F','/markets/energy'],['GC=F','/markets/commodities'],['EURUSD=X','/markets/exchange-rates'],['BTC-USD','/markets/crypto']];
+        const oldRows = new Map(Array.from(prices.querySelectorAll('a'), a => [a.dataset.symbol, a]));
+        const generated=Date.parse(snapshot.generatedAt), now=Date.now();
+        let count=0, older=0, tickerCount=0;
+        for (const [symbol,href] of wanted) {
+          const original=snapshot.items.find(x=>x?.symbol===symbol);
+          if (!original || !original.label) continue;
+          const q=window.FynxQuoteDisplay?.observation(original) || original;
+          const observed=Date.parse(q.asOf);
+          if (!Number.isFinite(q.price) || !Number.isFinite(observed) ||
+              observed > (q.canonical ? now : Math.min(now,generated)) + 300000) continue;
+          // A yield moves in basis points, not percentage change in a percentage.
+          const yields=symbol==='^TNX', closes=Array.isArray(q.spark)?q.spark:[];
+          const move=yields?(closes.length>1 && closes.slice(-2).every(Number.isFinite)?(closes.at(-1)-closes.at(-2))*100:null):q.changePercent;
+          const row=oldRows.get(symbol) || link('',href), up=move>0, down=move<0, digits=/=X$/.test(symbol)?4:2;
+          const change=Number.isFinite(move)?(up?'▲ ':down?'▼ ':'')+Math.abs(move).toFixed(yields?1:2)+(yields?' bp':'%'):'—';
+          const stale=q.stale || (!q.canonical && snapshot.stale) || now-observed>45*60000;
+          const provider=q.canonical ? q.source : 'Yahoo Finance';
+          const status=stale?'Older':q.canonical && !q.delayed?'Indicative':'Delayed';
+          const date=new Date(observed).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+          const value=q.price.toLocaleString('en-US',{minimumFractionDigits:digits,maximumFractionDigits:digits})+(yields?'%':'');
+          count++;
+          if (stale) older++;
+          if (q.canonical) tickerCount++;
+          row.dataset.symbol=symbol;
+          row.title=[q.label,value,change,status,date,provider,q.canonical ? q.basis : 'Previous close'].filter(Boolean).join(' · ');
+          row.setAttribute('aria-label',row.title);
+          row.replaceChildren(element('span','',q.label+(stale?' *':'')),element('b','',value),element('i',up?'is-up':down?'is-down':'',change));
+          if (!row.parentNode) prices.insertBefore(row,note);
+          oldRows.delete(symbol);
+        }
+        for (const row of oldRows.values()) row.remove();
+        const stamp=new Date(generated).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+        note.textContent=count?'Delayed snapshot · '+stamp+(tickerCount?' · Ticker updates included':'')+(older?' · * Older quotes':''):'Quotes unavailable';
+      }
+      // Opening the menu never adds a request to first paint. Refresh an old
+      // snapshot on the next open and preserve focused links on ticker updates.
+      markets.addEventListener('toggle',async function(){
+        if(!markets.open){ document.removeEventListener('fynx:terminal-quotes',showPrices); return; }
+        document.addEventListener('fynx:terminal-quotes',showPrices);
+        showPrices();
+        if(loadingPrices || Date.now()-checkedAt<900000)return;
+        loadingPrices=true;
+        try {
+          const r=await fetch('https://raw.githubusercontent.com/elhamamini1/FYNX-web/terminal-data/pulse.json',{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(12000)});
+          const data=r.ok?await r.json():null;
+          if (!Array.isArray(data?.items) || !Number.isFinite(Date.parse(data.generatedAt)) || Date.parse(data.generatedAt)>Date.now()+300000) throw Error('Market timestamp unavailable');
+          snapshot=data;checkedAt=Date.now();showPrices();
+        } catch {
+          if (snapshot) { snapshot.stale=true; showPrices(); }
+          note.textContent=snapshot?'Update failed. '+note.textContent:'Quotes unavailable';
+        } finally { loadingPrices=false; }
       });
     }
-    inner.append(more);nav.append(inner);original.before(nav);
+    inner.append(more);
+    nav.append(inner);
+    original.before(nav);
+    // Keep the original links as a no-script fallback and for the iPhone menu.
+    // A page with custom controls or destinations keeps its own row, too.
+    const routes = new Set(Array.from(inner.querySelectorAll('a'), a => a.href));
+    if (!original.querySelector('button, input, select') &&
+        Array.from(original.querySelectorAll('a')).every(a => routes.has(a.href))) {
+      original.classList.add('terminal-nav-covered');
+    }
     function positionMenu() {
       if (!more.open || !window.matchMedia('(max-width:600px)').matches) { menu.style.top=''; return; }
       const bottom = more.querySelector('summary').getBoundingClientRect().bottom;
@@ -294,7 +362,7 @@
   function warmNavigation() {
     const connection = navigator.connection;
     if (window.matchMedia?.('(prefers-reduced-data: reduce)').matches || connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType || '')) return;
-    const destinations = new Set(['/home', '/news', '/video', '/opinion', '/business-review', '/learn', '/calendar', '/calculator', '/explore', '/intelligence/', '/tools/research-desk',
+    const destinations = new Set(['/home', '/news', '/video', '/opinion', '/business-review', '/learn', '/calendar', '/calculator', '/explore', '/intelligence/', '/tools/research-desk', '/markets/stocks', '/markets/stock-ideas', '/crypto',
       ...(window.FynxEdition?.sections || []).map(section => section.href)]);
     const warmed = new Set();
     let timer, candidate;
@@ -577,7 +645,7 @@
     }
 
     document.dispatchEvent(new CustomEvent('fynx:terminal-header', { bubbles: true }));
-    if (publicSite) import('/assets/js/public-menu.js?v=20261226-investing-2').then(menu => menu.mount()).catch(() => {})
+    if (publicSite) import('/assets/js/public-menu.js?v=20261226-primary-1').then(menu => menu.mount()).catch(() => {})
       .finally(() => { publicMounted = true; revealMasthead(); });
     phone?.then(navigation => navigation?.mount({ element, link, brandMark, workspaceNav }))
       .finally(()=>document.documentElement.classList.remove('phone-boot'));

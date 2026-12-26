@@ -330,6 +330,7 @@ html body[data-fynx-terminal].terminal-masthead-ready #header .terminal-category
 html body[data-fynx-terminal].terminal-masthead-ready #header .terminal-category-links a:hover { color: #fff !important; }
 
 @media (max-width: 1100px) {
+  html body[data-fynx-terminal].terminal-masthead-ready #header .terminal-category-links { display:none }
   html body[data-fynx-terminal].terminal-masthead-ready .terminal-public-masthead > .terminal-brand,
   html body[data-fynx-terminal].terminal-masthead-ready[data-fynx-layout=workspace] .top-bar .nav-logo { flex-basis: 134px !important; }
   html body[data-fynx-terminal].terminal-masthead-ready[data-fynx-layout=workspace] .top-bar.terminal-masthead,
@@ -340,7 +341,7 @@ html body[data-fynx-terminal].terminal-masthead-ready #header .terminal-category
 }
 
 @media (max-width: 900px) {
-  html body[data-fynx-terminal].terminal-masthead-ready #header .terminal-category-links { display: none; }
+
   html body[data-fynx-terminal].terminal-masthead-ready #header .fynx-top-actions .terminal-quick-add { display: none; }
   html body[data-fynx-terminal].terminal-masthead-ready[data-fynx-layout=workspace] .top-bar-left { min-width: 100px; }
 }
@@ -816,9 +817,9 @@ html body[data-fynx-terminal] .terminal-ticker-toggle {
 }
 /* Reserve the enhanced header's additional rows before deferred scripts run. */
 @media(min-width:1024px) {
-  html:not(.fynx-iphone) body[data-fynx-terminal]:not(.terminal-masthead-ready) .terminal-navigation {margin-block-start:38px!important;margin-block-end:36px!important}
+  html:not(.fynx-iphone) body[data-fynx-terminal]:not(.terminal-masthead-ready) .terminal-navigation {margin-block-start:7px!important;margin-block-end:36px!important}
   html:not(.fynx-iphone) body[data-fynx-terminal][data-fynx-layout=workspace]:not(.terminal-masthead-ready) .dashboard-container {
-    grid-template-rows:minmax(66px,auto) minmax(120px,auto) auto
+    grid-template-rows:minmax(66px,auto) minmax(82px,auto) auto
   }
   html:not(.fynx-iphone) body[data-fynx-terminal][data-fynx-layout=workspace]:not(.terminal-masthead-ready) .nav-menu {align-self:center}
   body[data-fynx-terminal]:has(>.pro-nav):not(.terminal-masthead-ready) .fp-launch {min-height:40px}
@@ -831,8 +832,8 @@ html body[data-fynx-terminal] .terminal-ticker-toggle {
   }
 
 }
-/* Public pages on Android phones and in narrow windows: hold the header at its final size, and leave room for the topic row
-   (45px) above the links and the quote strip (45px) below them, so the page does not jump while the shared header and its
+/* Public pages on Android phones and in narrow windows: hold the header at its final size, and reserve the quote strip
+   under the fallback navigation, so the page does not jump while the shared header and its
    menu load. fynx-public is set in site-theme-init.js, never on iPhone, Terminal, Pro or Funded pages. */
 @media(max-width:767px) {
   html.fynx-public body[data-fynx-terminal]:not(.terminal-masthead-ready) > .discovery-header,
@@ -840,7 +841,7 @@ html body[data-fynx-terminal] .terminal-ticker-toggle {
     height:65px!important;min-height:65px!important;max-height:65px!important;overflow:hidden!important
   }
   html.fynx-public body[data-fynx-terminal]:not(.terminal-masthead-ready) > .discovery-header + .terminal-navigation {
-    margin-block-start:45px!important;margin-block-end:46px!important
+    margin-block-start:0!important;margin-block-end:46px!important
   }
   /* Tool pages keep their own 14px gap under the header. Margins collapse, so it is added here. */
   html.fynx-public body[data-fynx-terminal]:has(> main.dk-tool):not(.terminal-masthead-ready) > .discovery-header + .terminal-navigation {margin-block-end:60px!important}
@@ -849,7 +850,7 @@ html body[data-fynx-terminal] .terminal-ticker-toggle {
     height:56px!important;min-height:56px!important;max-height:56px!important;overflow:hidden!important
   }
   html.fynx-public body[data-fynx-terminal][data-fynx-layout=workspace]:not(.terminal-masthead-ready) .nav-menu {
-    margin-block-start:33px!important;margin-block-end:45px!important
+    margin-block-start:0!important;margin-block-end:45px!important
   }
   html.fynx-public body.learning-workspace[data-fynx-terminal]:not(.terminal-masthead-ready) .content-area {margin-block-start:80px!important}
   /* The landing page keeps its utility row inside the header. */
@@ -860,7 +861,7 @@ html body[data-fynx-terminal] .terminal-ticker-toggle {
     height:110px!important;min-height:110px!important;max-height:110px!important;overflow:hidden!important;transition:none!important
   }
   html.fynx-public body[data-fynx-terminal][data-fynx-layout=landing]:not(.terminal-masthead-ready) > .terminal-navigation {
-    margin-block-start:45px!important;margin-block-end:46px!important
+    margin-block-start:0!important;margin-block-end:46px!important
   }
 }
 /* The delayed quotes strip (live-pulse.js) opens above the heading of a tool page. Keep its place. */
@@ -960,4 +961,65 @@ html body[data-fynx-terminal] .terminal-topic-prices small { display:block; padd
 /* The section row holds 14 links. Tighter side padding keeps them on one line on laptops instead of scrolling. */
 @media (min-width:1001px) and (max-width:1500px) {
   html body[data-fynx-terminal]:not(#fx-boost).terminal-masthead-ready > .terminal-navigation > a { padding-inline:clamp(7px, calc((100vw - 1000px) / 36), 13px) !important; }
+}
+
+/* One public navigation row replaces the fallback only after all its links are present. */
+html body[data-fynx-terminal].terminal-masthead-ready .terminal-topic-nav + .terminal-nav-covered {
+  display: none !important;
+}
+html body[data-fynx-terminal] .terminal-topic-inner > a { padding:0; border-radius:0; }
+html body[data-fynx-terminal] .terminal-topic-inner > a[aria-current=location] {
+  color:#9fd8b9 !important;
+  box-shadow:inset 0 -2px #9fd8b9;
+}
+html body[data-fynx-terminal] .terminal-topic-nav a:focus-visible {
+  outline:2px solid #9fd8b9;
+  outline-offset:-2px;
+}
+html body[data-fynx-terminal] .terminal-topic-menu .terminal-topic-group { min-width:0; overflow-wrap:anywhere; }
+html body[data-fynx-terminal] .terminal-topic-inner > .terminal-topic-more > summary { min-width:44px; list-style:none; }
+html body[data-fynx-terminal] .terminal-topic-more > summary::-webkit-details-marker { display:none; }
+@media(min-width:851px) {
+  html body[data-fynx-terminal] .terminal-topic-inner { gap:clamp(15px,2.15vw,36px); flex-wrap:wrap; }
+  html body[data-fynx-terminal] .terminal-topic-inner > a,
+  html body[data-fynx-terminal] .terminal-topic-inner > .terminal-topic-more > summary {
+    font-size:13px !important; min-height:44px;
+  }
+  html body[data-fynx-terminal] .terminal-topic-inner > .terminal-topic-markets {
+    margin-left:calc(3px - clamp(15px,2.15vw,36px));
+  }
+  html body[data-fynx-terminal] .terminal-topic-markets > summary { width:28px; min-height:44px; }
+  html body[data-fynx-terminal] .terminal-topic-more .terminal-topic-menu {
+    grid-template-columns:repeat(7,minmax(0,1fr));
+  }
+  html body[data-fynx-terminal] :is(#header,.terminal-utility) .terminal-utility-actions > a.terminal-utility-terminal {
+    background:#b9edcd !important; color:#0b2618 !important; padding:0 10px !important;
+  }
+  html body[data-fynx-terminal] .terminal-utility .terminal-utility-actions > a.terminal-utility-terminal:hover {
+    background:#e0fbe9 !important;
+  }
+  html body[data-fynx-terminal] .terminal-utility-terminal-dot { display:none; }
+}
+@media(min-width:851px) and (max-width:1230px) {
+  html body[data-fynx-terminal] .terminal-topic-more .terminal-topic-menu { grid-template-columns:repeat(4,minmax(0,1fr)); row-gap:18px; }
+}
+@media(max-width:600px) {
+  html body[data-fynx-terminal] .terminal-topic-inner { scroll-padding-inline:16px 90px; }
+  html body[data-fynx-terminal] .terminal-topic-more > summary { min-width:44px; }
+}
+@media(min-width:601px) and (max-width:760px) {
+  html body[data-fynx-terminal] .terminal-utility .terminal-header-clock { display:none !important; }
+}
+@media(max-width:850px) and (pointer:coarse) {
+  html body[data-fynx-terminal]:not(#fx-boost) .terminal-topic-inner > a,
+  html body[data-fynx-terminal]:not(#fx-boost) .terminal-topic-more > summary,
+  html body[data-fynx-terminal] .terminal-topic-menu .terminal-topic-group a { min-height:44px !important; display:flex; align-items:center; }
+}
+
+/* Match the Pro header and quote strip when the enhanced navigation arrives. */
+@media(max-width:720px) and (scripting:enabled) {
+  html:not(.fynx-iphone) body[data-web-catalog]:not(.terminal-masthead-ready) .pro-nav + .terminal-navigation{margin-block-end:72px!important}
+}
+@media(min-width:1024px) and (scripting:enabled) {
+  html:not(.fynx-iphone) body[data-web-catalog]:not(.terminal-masthead-ready) .pro-nav + .terminal-navigation{margin-block-start:0!important}
 }
