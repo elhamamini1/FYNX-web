@@ -1430,4 +1430,13 @@
   <url><loc>https://www.fynxfinanceworld.com/video</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/weather</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/world</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/markets/technical-ratings</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/markets/technical-levels</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/markets/options-activity</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/markets/seasonality</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/markets/ratios</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/markets/currency-strength</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/markets/crypto-sectors</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/markets/crypto-what-if</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/markets/chart-replay</loc></url>
 </urlset>

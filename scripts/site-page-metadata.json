@@ -874,5 +874,50 @@
     "name": "FYNX for Schools: free finance lessons for teachers and students",
     "description": "Free lessons, quizzes, a glossary, practice trading and class activities about money and markets. No account is needed to read them.",
     "image": "company"
+  },
+  "markets/technical-ratings.html": {
+    "name": "Technical ratings for stocks, currencies, crypto and commodities",
+    "description": "See whether price trends point up or down for about 670 markets, read every check behind the score, and see what followed the same rating in the past.",
+    "image": "research"
+  },
+  "markets/technical-levels.html": {
+    "name": "Support and resistance levels where several methods agree",
+    "description": "Find the price zones where averages, past highs and lows, Fibonacci, pivots and round numbers meet, with how often a move that size happened within a week.",
+    "image": "research"
+  },
+  "markets/options-activity.html": {
+    "name": "Unusual options activity, gamma exposure and expected moves",
+    "description": "See gamma by strike, the flip point, call and put walls, contracts trading above their open interest, and the move priced into each expiry for 18 US stocks and funds.",
+    "image": "research"
+  },
+  "markets/seasonality.html": {
+    "name": "Seasonality charts: how each month has gone for 17 markets",
+    "description": "Ten years of monthly changes for the S&P 500, gold, Bitcoin and the main currency pairs, with this year drawn against the average year.",
+    "image": "research"
+  },
+  "markets/ratios.html": {
+    "name": "Market ratios: gold to silver, Dow to gold, copper to gold and more",
+    "description": "Sixteen ratios that show which side of the market is winning, each with its place in its own history. Build your own from 180 markets.",
+    "image": "research"
+  },
+  "markets/currency-strength.html": {
+    "name": "Currency strength meter: eight major currencies ranked",
+    "description": "See which major currencies are strongest and weakest over a day, a week or a year, how they got there, and how every pair moved.",
+    "image": "research"
+  },
+  "markets/crypto-sectors.html": {
+    "name": "Crypto sectors: which parts of the market are moving",
+    "description": "Compare networks, finance tokens, AI, meme coins and six more groups by value, trading and change, then open the coins inside each one.",
+    "image": "research"
+  },
+  "markets/crypto-what-if.html": {
+    "name": "What if a coin had Bitcoin’s market cap? Crypto price calculator",
+    "description": "Work out a coin’s price if it reached the market value of Bitcoin, Ether or any other coin, and what your holding would be worth.",
+    "image": "research"
+  },
+  "markets/chart-replay.html": {
+    "name": "Chart replay: practice trading on real past charts",
+    "description": "Step through real daily charts one bar at a time, buy or sell with practice money, and compare your result with simply holding. The market and dates stay hidden until the end.",
+    "image": "research"
   }
 }

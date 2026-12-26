@@ -2243,5 +2243,14 @@
   "/weather.html": "/weather",
   "/welcome.html": "/welcome",
   "/workspace.html": "/workspace",
-  "/world.html": "/world"
+  "/world.html": "/world",
+  "/markets/technical-ratings.html": "/markets/technical-ratings",
+  "/markets/technical-levels.html": "/markets/technical-levels",
+  "/markets/options-activity.html": "/markets/options-activity",
+  "/markets/seasonality.html": "/markets/seasonality",
+  "/markets/ratios.html": "/markets/ratios",
+  "/markets/currency-strength.html": "/markets/currency-strength",
+  "/markets/crypto-sectors.html": "/markets/crypto-sectors",
+  "/markets/crypto-what-if.html": "/markets/crypto-what-if",
+  "/markets/chart-replay.html": "/markets/chart-replay"
 }

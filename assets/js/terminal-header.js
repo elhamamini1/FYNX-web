@@ -252,7 +252,8 @@
     if(marketsLink){
       const markets=menuButton('Markets menu','terminal-topic-markets',[
         ['News', [['Markets', '/news/markets'], ['Deals', '/news/deals'], ['Fixed Income', '/news/fixed-income'], ['ETFs', '/news/etfs'], ['FX', '/news/forex'], ['Crypto', '/news/crypto-news'], ['Private Markets', '/news/private-equity'], ['Economic Calendar', '/calendar'], ['Earnings Calendar', '/earnings']]],
-        ['Data', [['Stocks', '/markets/stocks'], ['World indexes', '/markets/indexes'], ['Futures', '/markets/futures'], ['Rates & Bonds', '/markets/rates-bonds'], ['Currencies', '/markets/exchange-rates'], ['Commodities', '/markets/commodities'], ['Sectors', '/markets/sectors'], ['Energy', '/markets/energy'], ['ETFs', '/markets/etfs']]]
+        ['Data', [['Stocks', '/markets/stocks'], ['World indexes', '/markets/indexes'], ['Futures', '/markets/futures'], ['Rates & Bonds', '/markets/rates-bonds'], ['Currencies', '/markets/exchange-rates'], ['Commodities', '/markets/commodities'], ['Sectors', '/markets/sectors'], ['Energy', '/markets/energy'], ['ETFs', '/markets/etfs']]],
+        ['Signals', [['Technical ratings', '/markets/technical-ratings'], ['Support and resistance', '/markets/technical-levels'], ['Options activity', '/markets/options-activity'], ['Seasonality', '/markets/seasonality'], ['Chart replay', '/markets/chart-replay'], ['Market ratios', '/markets/ratios'], ['Currency strength', '/markets/currency-strength'], ['Crypto sectors', '/markets/crypto-sectors'], ['Crypto what if', '/markets/crypto-what-if']]]
       ],true);
       marketsLink.after(markets);markets.hoverFrom(marketsLink);
       const prices=element('div','terminal-topic-group terminal-topic-prices');prices.append(element('strong','','Top markets'));markets.querySelector('.terminal-topic-menu').append(prices);

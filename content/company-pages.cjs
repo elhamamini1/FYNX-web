@@ -66,6 +66,7 @@ const EXPLAIN = [
 ];
 
 const UPDATES = [
+  ['December 26, 2026', 'Market signals: ratings, levels, options activity and more', 'Nine new pages: technical ratings for about 670 markets, support and resistance zones, chart replay, options activity and gamma, seasonality, market ratios, currency strength, crypto sectors and a crypto what-if calculator.', '/markets/technical-ratings', 'See the technical ratings'],
   ['December 25, 2026', 'World markets, law, sustainability and more', 'New news sections for Asian, European and emerging markets, law, energy, chips, careers and sport, plus a Chart of the Week and a page for schools.', '/chart-of-the-week', 'See the Chart of the Week'],
   ['December 25, 2026', 'More sections, lists and a daily crossword', 'New news sections, company lists by size and country, every topic from A to Z, and a crossword about money.', '/topics', 'See all topics'],
   ['December 25, 2026', 'New sections, market pages and search', 'Nine market data pages, new Markets and Work &amp; Life sections, this page, a Help Center, topic buttons in search and a clearer cookie notice.', '/markets/stocks', 'See market prices'],
