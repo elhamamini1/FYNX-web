@@ -1,6 +1,14 @@
 {
- "generatedAt": "2026-12-25T19:55:47.498Z",
+ "generatedAt": "2026-12-26T00:10:33.168Z",
  "items": [
+  {
+   "reason": "sensitive subject",
+   "title": "UK High Court Rules on Cost-Sharing for Victims Seeking Return of Seized Bitcoin in China-Originated Investment Fraud Worth ¥800 Billion",
+   "sources": [
+    "BigGo Finance"
+   ],
+   "at": "2026-12-26T00:10:33.168Z"
+  },
   {
    "reason": "sensitive subject",
    "title": "World’s largest chip is wearing out far faster than Cerebras told investors, lawsuit alleges — short-seller pegs real lifespan at 1.5 to 2.5 years, wafer-scale system measured idling at 80% of its rated power, versus 20% for Nvidia GPUs",
@@ -201,15 +209,6 @@
     "Yen News"
    ],
    "at": "2026-12-23T02:31:49.239Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "US Congress Passes Sweeping AI chip Export Restrictions Amid Nvidia Scandal",
-   "sources": [
-    "TVC News",
-    "Yen News"
-   ],
-   "at": "2026-12-22T21:31:59.142Z"
   }
  ]
 }
