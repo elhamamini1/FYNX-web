@@ -48,7 +48,15 @@ const CASES = [
   ['Kazakhstan’s used Visa cards rise 1.6%', 'immigration', false],
   ['Protein chia oats sold at Costco recalled after injury report', 'product-recalls', true],
   ['Goaltender recalled from minor league', 'product-recalls', false],
-  ['Households resort to using camping stove to save money', 'hotels', false]
+  ['Households resort to using camping stove to save money', 'hotels', false],
+  ['Navy beats Army in football rivalry', 'military', false],
+  ['Pentagon awards missile defense contract', 'military', true],
+  ['Best 4 stocks to own for the new year', 'stock-picks', true],
+  ['Five picks in the NFL mock draft', 'stock-picks', false],
+  ['Coach holds press conference before Big Ten conference game', 'conferences', false],
+  ['State pension payment dates | Personal Finance | Finance', 'financial-planning', false],
+  ['EU fines TikTok over addictive design', 'tech-regulation', true],
+  ['Things to do in Orange County this week', 'city-guides', true]
 ];
 
 test('Every topic is in the menu once, with complete and unique reference material', () => {

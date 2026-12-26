@@ -1581,6 +1581,332 @@
    1385,
    1386,
    1387
+  ],
+  "earnings-news": [
+   1388,
+   1389,
+   1390,
+   1391,
+   1392,
+   1393,
+   1394,
+   1395,
+   1396,
+   1397,
+   1398,
+   1399
+  ],
+  "stock-picks": [
+   1400,
+   1401,
+   1402,
+   1403,
+   1404,
+   1405,
+   1406,
+   1407,
+   1408,
+   1409,
+   1410,
+   0,
+   1411,
+   1412,
+   24,
+   1171,
+   1413,
+   1414,
+   1176,
+   1415,
+   1416,
+   1417
+  ],
+  "income-investing": [
+   1400,
+   1418,
+   1419,
+   1420,
+   1421,
+   1422,
+   1408,
+   648,
+   141,
+   1423,
+   1424,
+   1425,
+   1426,
+   1427,
+   1428,
+   1429,
+   1430,
+   1431,
+   1432,
+   1433,
+   1434,
+   1435,
+   1436,
+   1437,
+   1438
+  ],
+  "financial-planning": [
+   243,
+   1439,
+   1440,
+   244,
+   1441,
+   1442,
+   625,
+   1443,
+   1444,
+   239,
+   1445,
+   1446,
+   246,
+   1447,
+   247,
+   1448,
+   1449,
+   249,
+   250,
+   1450,
+   1451,
+   1452,
+   1453,
+   1454,
+   1455,
+   1456,
+   1457,
+   1458,
+   1459,
+   1460
+  ],
+  "military": [
+   418,
+   1461,
+   1462,
+   1463,
+   1464,
+   1465,
+   1466,
+   1467,
+   365,
+   426,
+   1468,
+   427,
+   1469,
+   1470,
+   1471,
+   484,
+   485,
+   1472,
+   1473,
+   1474,
+   1475,
+   1476,
+   1477,
+   1478,
+   1479,
+   1480,
+   1481,
+   1482,
+   369,
+   1483
+  ],
+  "workplace-culture": [
+   1484,
+   1485,
+   1486,
+   1272,
+   1487,
+   1488,
+   1489,
+   1490,
+   1491,
+   1492,
+   1493
+  ],
+  "asia-tech": [
+   859,
+   1494,
+   1495,
+   187,
+   1496,
+   1497,
+   1498,
+   1499,
+   127,
+   1500,
+   1501,
+   1502,
+   1503,
+   152,
+   1504,
+   1505,
+   1506,
+   1507,
+   1508,
+   1509,
+   1510,
+   729,
+   1511,
+   1512,
+   1513,
+   1514,
+   1515,
+   1516,
+   1517,
+   1518
+  ],
+  "city-guides": [
+   1519,
+   1520,
+   1521,
+   1522,
+   1523,
+   1524,
+   1525,
+   1526,
+   1527,
+   1528,
+   1529,
+   1530,
+   1531,
+   1532,
+   1533,
+   1534,
+   1535,
+   1536,
+   1537,
+   1538,
+   1539,
+   1540,
+   1541,
+   1542
+  ],
+  "tech-regulation": [
+   497,
+   184,
+   187,
+   192,
+   195,
+   1543,
+   1497,
+   1498,
+   202,
+   1544,
+   1545,
+   1510,
+   1546,
+   1511,
+   1547,
+   1548,
+   1549,
+   1550,
+   1551,
+   1552,
+   162,
+   1514,
+   502,
+   1516,
+   1517,
+   1553,
+   1554,
+   173,
+   1555,
+   1556
+  ],
+  "press-releases": [
+   177,
+   1557,
+   1558,
+   1559,
+   1560,
+   648,
+   1561,
+   1562,
+   1563,
+   752,
+   1564,
+   1565,
+   1566,
+   1567,
+   1568,
+   1569,
+   1570,
+   1571,
+   1572,
+   1573,
+   1574,
+   1575,
+   1576,
+   1577,
+   1578,
+   1579,
+   1580,
+   1581,
+   1582,
+   1583
+  ],
+  "wall-street": [
+   58,
+   1584,
+   1585,
+   725,
+   1586,
+   1587,
+   1588,
+   1589,
+   1590,
+   1591,
+   1592,
+   641,
+   1593,
+   642,
+   1594,
+   864,
+   1595,
+   1596,
+   20,
+   1597,
+   1598,
+   1599,
+   1600,
+   32,
+   1601,
+   33,
+   1602,
+   22,
+   1603,
+   1604
+  ],
+  "conferences": [
+   1605,
+   1606,
+   716,
+   1607,
+   1608,
+   1609,
+   1610,
+   1611,
+   1612,
+   1613,
+   1614,
+   1615,
+   1616,
+   1617,
+   1618,
+   1619,
+   1620,
+   1621,
+   1622,
+   1623,
+   1624,
+   1625,
+   1626,
+   1627,
+   1628,
+   1629,
+   1630,
+   1631
   ]
  },
  "reports": [
@@ -9910,6 +10236,1470 @@
    "2026-11-30T19:01:00Z",
    "Angel Reese Covers 'Bustle' And Spills Her Secrets On Finding Size 42 Designer Shoes",
    "https://kysdc.com/5743119/angel-reese-bustle/",
+   "en"
+  ],
+  [
+   "2026-12-25T20:08:00Z",
+   "Prediction: Nvidia Stock Will Make This Move After Its Next Earnings Report, According to History",
+   "https://www.fool.com/investing/2026/12/25/prediction-nvidia-stock-will-make-this-move-after-its-next-earnings-report-according-to-history/",
+   "en"
+  ],
+  [
+   "2026-12-24T02:21:00Z",
+   "3 Key Takeaways From LivaNova's Q3 Earnings Call",
+   "https://www.fool.com/earnings/takeaways/2026/12/23/livanova-3-key-takeaways-for-long-term-investors/?source=iedfolrf0000001",
+   "en"
+  ],
+  [
+   "2026-12-24T01:33:00Z",
+   "International General Insurance: 3 Takeaways From Q3 Earnings",
+   "https://www.fool.com/earnings/takeaways/2026/12/23/international-general-insurance-3-key-takeaways-for-long-term-investors/?source=iedfolrf0000001",
+   "en"
+  ],
+  [
+   "2026-12-23T21:38:00Z",
+   "SOL Strategies Inc.: SOL Strategies Files Fiscal 2026 Audited Financial Statements; Houdini Delivers 82% of Fourth Quarter Revenue",
+   "https://www.finanznachrichten.de/nachrichten-2026-12/70462159-sol-strategies-inc-sol-strategies-files-fiscal-2026-audited-financial-statements-houdini-delivers-82-of-fourth-quarter-revenue-296.htm",
+   "en"
+  ],
+  [
+   "2026-12-23T21:30:00Z",
+   "3 Trends to Watch From Criteo's Latest Earnings Call",
+   "https://www.fool.com/earnings/takeaways/2026/12/23/3-trends-to-watch-from-criteo-s-latest-earnings-call/?source=iedfolrf0000001",
+   "en"
+  ],
+  [
+   "2026-12-23T19:46:00Z",
+   "Nation Media Group projects 25% earnings drop in 2026 profit warning",
+   "https://hapakenya.com/2026/12/23/nation-media-group-projects-25-earnings-drop-in-2026-profit-warning/",
+   "en"
+  ],
+  [
+   "2026-12-23T16:42:00Z",
+   "Paychex (PAYX) Q2 2027 Earnings Call Transcript",
+   "https://www.aol.com/articles/paychex-payx-q2-2027-earnings-164259000.html",
+   "en"
+  ],
+  [
+   "2026-12-14T19:01:00Z",
+   "Property market gets fresh rate cut outlook from NAB",
+   "https://www.realestatebusiness.com.au/industry/32864-property-market-gets-fresh-rate-cut-outlook-from-nab",
+   "en"
+  ],
+  [
+   "2026-12-13T06:52:00Z",
+   "Jamaica Broilers returns to quarterly profit but margins narrow",
+   "https://jamaica-gleaner.com/article/business/20261213/jamaica-broilers-returns-quarterly-profit-margins-narrow",
+   "en"
+  ],
+  [
+   "2026-12-11T17:59:00Z",
+   "Luxury home furnishings retailer RH sees new downturn in housing market that's taken a toll on Q3 earnings",
+   "https://www.pressdemocrat.com/2026/12/11/rh-restoration-hardware-q3-2026/",
+   "en"
+  ],
+  [
+   "2026-11-13T10:56:00Z",
+   "Nagarro releases unaudited Q3 2026 results, posts 2.7% constant currency growth for 9 months ended September 2026",
+   "https://www.thehindu.com/brandhub/pr-release/nagarro-releases-unaudited-q3-2026-results-posts-27-constant-currency-growth-for-9-months-ended-september-2026/article71697482.ece",
+   "en"
+  ],
+  [
+   "2026-11-13T10:50:00Z",
+   "Gillette India Q2 profit jumps 11% to ₹159 crore as cost savings cushion commodity pressures",
+   "https://www.thehindubusinessline.com/companies/gillette-india-q2-profit-jumps-11-to-159-crore-as-cost-savings-cushion-commodity-pressures/article71697279.ece",
+   "en"
+  ],
+  [
+   "2026-12-25T21:36:00Z",
+   "Campbell's Cut Its Dividend by 36% to Pay Down Debt. Is the Stock Worth Buying With the Smaller Payout?",
+   "https://www.aol.com/articles/campbells-cut-dividend-36-pay-213602000.html",
+   "en"
+  ],
+  [
+   "2026-12-25T20:11:00Z",
+   "Should You Buy Amazon Stock After U.S. Retailers' Fastest Holiday Sales Growth Since 2022?",
+   "https://www.aol.com/articles/buy-amazon-stock-u-retailers-201101000.html",
+   "en"
+  ],
+  [
+   "2026-12-25T18:49:00Z",
+   "The 3 Best Stocks to Buy Before the New Year",
+   "https://www.aol.com/articles/3-best-stocks-buy-184901000.html",
+   "en"
+  ],
+  [
+   "2026-12-25T17:43:00Z",
+   "The Best 4 Stocks to Own for 2027 That Aren't Nvidia",
+   "https://www.fool.com/investing/2026/12/25/the-best-4-stocks-to-own-for-2027-that-aren-t-nvidia/",
+   "en"
+  ],
+  [
+   "2026-12-25T17:30:00Z",
+   "1 No-Brainer AI Memory Stock to Buy Hand Over Fist This Month",
+   "https://www.fool.com/investing/2026/12/25/1-no-brainer-ai-memory-stock-to-buy-hand-over-fist-this-month/",
+   "en"
+  ],
+  [
+   "2026-12-25T16:30:00Z",
+   "Dutch Bros vs. Chipotle Mexican Grill: Which Stock Is a Better Buy for 2027?",
+   "https://www.fool.com/coverage/better-buy/2026/12/25/dutch-bros-vs-chipotle-mexican-grill-which-stock-is-a-better-buy-for-2027/",
+   "en"
+  ],
+  [
+   "2026-12-25T16:08:00Z",
+   "ServiceNow vs. Palantir: Which AI Software Stock Is a Better Investment for 2027?",
+   "https://www.fool.com/coverage/better-buy/2026/12/25/servicenow-vs-palantir-which-ai-software-stock-is-a-better-investment-for-2027/",
+   "en"
+  ],
+  [
+   "2026-12-24T21:58:00Z",
+   "RH Stock Has Gone From $738 to $56. Is It Time to Buy the Dip?",
+   "https://247wallst.com/investing/2026/12/24/rh-stock-has-gone-from-738-to-56-is-it-time-to-buy-the-dip/",
+   "en"
+  ],
+  [
+   "2026-12-24T20:50:00Z",
+   "The Ultimate Set-It-and-Forget-It Dividend Stock for 2027",
+   "https://www.aol.com/articles/ultimate-set-forget-dividend-stock-205002000.html",
+   "en"
+  ],
+  [
+   "2026-12-24T19:28:00Z",
+   "Dow Jones Futures: Market Makes Bullish Move Into Christmas; Amazon, SpaceX, Visa Lead 10 Stocks Near Buy Points",
+   "https://www.investors.com/market-trend/stock-market-today/dow-jones-futures-bullish-move-into-christmas-amazon-spacex-visa-near-buy-points/",
+   "en"
+  ],
+  [
+   "2026-12-24T18:00:00Z",
+   "Silent Night, Unanimous Fight: Machines Buy The Dip, Congress Bans The Chips, & Santa's Sleigh Runs On A Gamma Flip",
+   "https://www.zerohedge.com/markets/silent-night-unanimous-fight-machines-buy-dip-congress-bans-chips-santas-sleigh-runs-gamma",
+   "en"
+  ],
+  [
+   "2026-12-23T18:17:00Z",
+   "HubSpot Stock Is at Its Lowest Since April 2020, and Its Profit Just Jumped Fivefold. Buy the Dip?",
+   "https://247wallst.com/investing/2026/12/23/hubspot-stock-is-at-its-lowest-since-april-2020-and-its-profit-just-jumped-fivefold-buy-the-dip/",
+   "en"
+  ],
+  [
+   "2026-12-23T16:02:00Z",
+   "Is Palantir a Good Stock to Buy in 2027?",
+   "https://www.markets.com/analysis/is-palantir-a-good-stock-to-buy",
+   "en"
+  ],
+  [
+   "2026-12-23T01:44:00Z",
+   "Stock Market Today Live, December 23: Stock to buy today: Cohance Lifesciences (₹575) – BUY",
+   "https://www.thehindubusinessline.com/markets/sensex-nifty50-today-stock-market-live-updates-23rd-december-2026/article71846269.ece",
+   "en"
+  ],
+  [
+   "2026-12-22T14:16:00Z",
+   "Citi expects REITs to deliver 10%-15% returns in 2027, names top picks",
+   "https://seekingalpha.com/news/4685702-citi-expects-reits-to-deliver-10-15-returns-in-2027-names-top-picks",
+   "en"
+  ],
+  [
+   "2026-12-18T13:03:00Z",
+   "Dolphins respond to fans wanting them to 'tank' for top pick",
+   "https://www.orlandosentinel.com/2026/12/18/stupidity-dolphins-players-sound-off-on-fans-wanting-them-to-tank-for-no-1-pick/",
+   "en"
+  ],
+  [
+   "2026-12-12T04:30:00Z",
+   "5 best BLDC ceiling fans in India: Top picks for power savings, airflow and features",
+   "https://www.digit.in/features/home-appliances/5-best-bldc-ceiling-fans-in-india-top-picks-for-power-savings-airflow-and-features.html",
+   "en"
+  ],
+  [
+   "2026-12-09T20:28:00Z",
+   "Rockies use top pick in MiLB Rule 5 Draft on Yankees prospect",
+   "https://www.nydailynews.com/2026/12/09/yankees-rule-5-draft-rockies-mlb-zach-messinger/",
+   "en"
+  ],
+  [
+   "2026-12-25T04:20:00Z",
+   "Treasuries Pay 5% and SCHD Yields 2.98%. Why Own the Dividend ETF?",
+   "https://www.aol.com/articles/treasuries-pay-5-schd-yields-042002000.html",
+   "en"
+  ],
+  [
+   "2026-12-24T23:00:00Z",
+   "Here's How Many Shares of Coca-Cola You'd Need for $10,000 in Yearly Dividends",
+   "https://www.fool.com/investing/2026/12/24/here-s-how-many-shares-of-coca-cola-you-d-need-for-usd10-000-in-yearly-dividends/",
+   "en"
+  ],
+  [
+   "2026-12-24T21:55:00Z",
+   "These 2 Dividend Stocks Cost Less Than $20 a Share, Yield Over 6% and Pay You More Than $4,300 a Year",
+   "https://247wallst.com/investing/2026/12/24/these-2-dividend-stocks-cost-less-than-20-a-share-yield-over-6-and-pay-you-more-than-4300-a-year/",
+   "en"
+  ],
+  [
+   "2026-12-24T21:48:00Z",
+   "Japan stock buybacks surpass dividends as Toyota leads surge",
+   "https://asia.nikkei.com/business/markets/equities/japan-stock-buybacks-surpass-dividends-as-toyota-leads-surge",
+   "en"
+  ],
+  [
+   "2026-12-24T21:05:00Z",
+   "Thirty Christmases Later, $1,000 in Mattel Is Still Worth Less Than $1,000, Even With Dividends Reinvested",
+   "https://www.aol.com/articles/thirty-christmases-later-1-000-210558000.html",
+   "en"
+  ],
+  [
+   "2026-12-24T15:05:00Z",
+   "Williams-Sonoma stock: Dividends and buybacks",
+   "https://www.cnbc.com/2026/12/24/williams-sonoma-stock-dividends-buybacks.html",
+   "en"
+  ],
+  [
+   "2026-12-24T14:36:00Z",
+   "BlackRock European Growth & Dividend Trust Plc - Net Asset Value(s)",
+   "https://www.finanznachrichten.de/nachrichten-2026-12/70466566-blackrock-european-growth-dividend-trust-plc-net-asset-value-s-008.htm",
+   "en"
+  ],
+  [
+   "2026-12-24T13:00:00Z",
+   "Dividend Roundup: Altria, Micron, American Tower, and more",
+   "https://seekingalpha.com/news/4686560-dividend-roundup-altria-micron-american-tower-and-more",
+   "en"
+  ],
+  [
+   "2026-12-23T19:05:00Z",
+   "All 4 of These Dividend Stocks Trade Under $100, Yield Over 3% and Pay More Than $5,100 a Year on $150,000",
+   "https://247wallst.com/investing/2026/12/23/all-4-of-these-dividend-stocks-trade-under-100-yield-over-3-and-pay-more-than-5100-a-year-on-150000/",
+   "en"
+  ],
+  [
+   "2026-12-23T18:38:00Z",
+   "These 2 Stocks Cut Their Dividends in Half but Still Yield Over 5% and Pay More Than $4,200 a Year on $80,000",
+   "https://247wallst.com/investing/2026/12/23/these-2-stocks-cut-their-dividends-in-half-but-still-yield-over-5-and-pay-more-than-4200-a-year-on-80000/",
+   "en"
+  ],
+  [
+   "2026-12-23T14:22:00Z",
+   "When Should I Buy an Annuity?",
+   "https://www.cnbc.com/select/when-should-i-buy-an-annuity/",
+   "en"
+  ],
+  [
+   "2026-12-22T21:19:00Z",
+   "Innovator ETFs® Announces Reorganization of Innovator S&P Investment Grade Preferred ETF Into Goldman Sachs Access U.S. Preferred Stock and Hybrid Securities ETF",
+   "https://www.nugget.ca/press-releases/business-wire/innovator-etfs-announces-reorganization-of-innovator-sp-investment-grade-preferred-etf-into-goldman-sachs-access-u-s-preferred-stock-and-hybrid-securities-etf/",
+   "en"
+  ],
+  [
+   "2026-12-22T15:23:00Z",
+   "Infrastructure Dividend Split Corp. Class A Distributions",
+   "https://www.simcoereformer.ca/press-releases/globe-newswire/infrastructure-dividend-split-corp-class-a-distributions-2/",
+   "en"
+  ],
+  [
+   "2026-12-21T14:00:00Z",
+   "Patriots' iffy Jared Wilson decision has already paid dividends this season",
+   "https://musketfire.com/patriots-iffy-jared-wilson-decision-has-already-paid-dividends-this-season-01ma9yarz870",
+   "en"
+  ],
+  [
+   "2026-12-19T04:50:00Z",
+   "Beyond fixed deposits and dividends: Can REITs become an income-generating investment avenue?",
+   "https://www.hindustantimes.com/real-estate/beyond-fixed-deposits-and-dividends-can-reits-become-an-income-generating-investment-avenue-101797655579908.html",
+   "en"
+  ],
+  [
+   "2026-12-18T10:30:00Z",
+   "Best High-Yield Savings Rates Today, Dec. 18, 2026: Up to 5.00% APY Available",
+   "https://www.fool.com/money/banks/articles/top-savings-account-rates-today-dec-18-2026/",
+   "en"
+  ],
+  [
+   "2026-12-17T12:30:00Z",
+   "Here's How Much $10,000 Could Earn in a High-Yield Savings Account in 2027",
+   "https://www.fool.com/money/banks/articles/heres-how-much-10000-could-earn-in-a-high-yield-savings-account-in-2027/",
+   "en"
+  ],
+  [
+   "2026-12-13T05:01:00Z",
+   "State pensioners could boost monthly income by £458 with key benefit - not means-tested",
+   "https://www.aol.co.uk/articles/state-pensioners-could-boost-monthly-050100000.html",
+   "en"
+  ],
+  [
+   "2026-12-11T17:05:00Z",
+   "Goldman Sachs Drops Bitcoin Income ETF as Crypto Portfolio Grows",
+   "https://cointelegraph.com/news/goldman-sachs-withdraws-bitcoin-income-etf-after-acquisitions",
+   "en"
+  ],
+  [
+   "2026-12-11T11:01:00Z",
+   "Top high-yield savings rates Dec. 11, 2026: Up to 4.70% APY",
+   "https://fortune.com/article/best-savings-account-rates-12-11-2026/",
+   "en"
+  ],
+  [
+   "2026-12-10T10:20:00Z",
+   "Pfizer, UPS, and Realty Income Yield Over 5.5%: Which High-Yield Dividend Is Safest in 2027?",
+   "https://www.fool.com/investing/2026/12/10/pfizer-ups-and-realty-income-yield-over-5-5-which-high-yield-dividend-is-safest-in-2027/?source=iedfolrf0000001",
+   "en"
+  ],
+  [
+   "2026-12-25T11:30:00Z",
+   "NJ teen fights for financial literacy study in high school",
+   "https://whyy.org/articles/new-jersey-financial-literacy-organization-tanisi-sahai-high-school/",
+   "en"
+  ],
+  [
+   "2026-12-25T11:28:00Z",
+   "Best budgeting apps to manage your expenses",
+   "https://phandroid.com/2026/12/25/best-budgeting-apps/",
+   "en"
+  ],
+  [
+   "2026-12-23T22:17:00Z",
+   "Don't Pay For A Budgeting App — Try These Free Alternatives Instead",
+   "https://www.bgr.com/2350824/dont-pay-for-budgeting-app-try-free-alternatives/",
+   "en"
+  ],
+  [
+   "2026-12-23T14:53:00Z",
+   "Why Kenya Should Strengthen Its Financial Security Framework : TechMoran",
+   "https://techmoran.com/2026/12/23/why-kenya-should-strengthen-its-financial-security-framework/",
+   "en"
+  ],
+  [
+   "2026-12-23T04:00:00Z",
+   "BNF eyes financial independence through property investment",
+   "https://www.mmegi.bw/news/bnf-eyes-financial-independence-through-property-investment/news",
+   "en"
+  ],
+  [
+   "2026-12-23T02:53:00Z",
+   "50 Cent Net Worth Explained as Kathy Hochul Grants Rapper Drug Pardon",
+   "https://www.newsweek.com/entertainment/50-cent-net-worth-explained-as-kathy-hochul-grants-rapper-drug-pardon-12857274",
+   "en"
+  ],
+  [
+   "2026-12-22T18:00:00Z",
+   "Financial resilience for your household budget explained, in case of unexpected job loss or economic change",
+   "https://www.afr.com/wealth/personal-finance/how-to-fortify-your-finances-as-the-risk-of-recession-edges-higher-20261223-p61jj1",
+   "en"
+  ],
+  [
+   "2026-12-21T05:35:00Z",
+   "Farah Faizi: Afghan Artist Pursues Financial Independence",
+   "https://www.khaama.com/farah-faizi-afghan-artist/",
+   "en"
+  ],
+  [
+   "2026-12-20T18:15:00Z",
+   "How Companies Are Budgeting for Generative AI After the Pilot Phase",
+   "https://marketbusinessnews.com/how-companies-are-budgeting-for-generative-ai-after-the-pilot-phase/458622/",
+   "en"
+  ],
+  [
+   "2026-12-18T07:40:00Z",
+   "The Hidden Dangers Of Online Loans: Protecting Indonesian Teenagers And Mothers From Digital Financial Exploitation; An Urgent Call for Legal Protection, Financial Literacy, and Responsible Fintech Governance -By H. Edy Rudyanto",
+   "https://www.opinionnigeria.com/the-hidden-dangers-of-online-loans-protecting-indonesian-teenagers-and-mothers-from-digital-financial-exploitation-an-urgent-call-for-legal-protection-financial-literacy-and-responsible-fintech-go/",
+   "en"
+  ],
+  [
+   "2026-12-17T20:00:00Z",
+   "Year-end money moves federal employees and retirees should make now",
+   "https://www.govexec.com/pay-benefits/2026/12/year-end-money-moves-federal-employees-and-retirees-should-make-now/417860/",
+   "en"
+  ],
+  [
+   "2026-12-17T12:15:00Z",
+   "Dave Ramsey: Kids' money mistakes at 18 cost 'a few thousand.' 4 lessons to teach before they leave home. Do yours know?",
+   "https://www.aol.com/articles/dave-ramsey-kids-money-mistakes-121500000.html",
+   "en"
+  ],
+  [
+   "2026-12-17T00:18:00Z",
+   "FG, MTN push local content and financial literacy",
+   "https://punchng.com/fg-mtn-push-local-content-financial-literacy/",
+   "en"
+  ],
+  [
+   "2026-12-16T17:15:00Z",
+   "Warren Buffett leaves $3M to his longtime assistant and gives CNBC anchor Becky Quick access to a $20M emergency fund — but she declines",
+   "https://www.aol.com/articles/warren-buffett-leaves-3m-longtime-171500000.html",
+   "en"
+  ],
+  [
+   "2026-12-16T17:00:00Z",
+   "Ogun pupil wins national financial literacy competition",
+   "https://www.premiumtimesng.com/regional/ssouth-west/932975-ogun-pupil-wins-national-financial-literacy-competition.html",
+   "en"
+  ],
+  [
+   "2026-12-16T05:05:00Z",
+   "Visa Brings Financial Literacy To Life For Young Malaysians Through Marvel Comics",
+   "https://www.therakyatpost.com/living/2026/12/16/visa-brings-financial-literacy-to-life-for-young-malaysians-through-marvel-comics/",
+   "en"
+  ],
+  [
+   "2026-12-15T11:36:00Z",
+   "Woman reveals the smart budgeting hacks that have helped her save £7,800 for Christmas - and the simple ways YOU can do it too",
+   "https://www.dailymail.com/lifestyle/article-16370671/Woman-reveals-smart-budgeting-hacks-save-money.html",
+   "en"
+  ],
+  [
+   "2026-12-14T22:01:00Z",
+   "Boulder could change budgeting cycle",
+   "https://www.dailycamera.com/2026/12/14/boulder-city-council-biennial-budget/",
+   "en"
+  ],
+  [
+   "2026-12-14T13:24:00Z",
+   "Five expert money tips to help get your finances in shape for 2027",
+   "https://www.dailyrecord.co.uk/lifestyle/money/five-new-year-money-tips-37976073",
+   "en"
+  ],
+  [
+   "2026-12-14T13:09:00Z",
+   "Save money in NJ in 2027: 8 money habits to break now",
+   "https://nj1015.com/new-jersey-money-habits-break/",
+   "en"
+  ],
+  [
+   "2026-12-12T03:00:00Z",
+   "Mississippi receives another A grade for financial literacy in high schools",
+   "https://www.wxxv25.com/mississippi-receives-another-a-grade-for-financial-literacy-in-high-schools/",
+   "en"
+  ],
+  [
+   "2026-12-11T20:05:00Z",
+   "Rep. Sheri Biggs says last-minute budgeting in Washington is 'very difficult'",
+   "https://cbs6albany.com/news/nation-world/rep-sheri-biggs-says-last-minute-budgeting-in-washington-is-very-difficult-republicans-democrats-trump-administration-government-shutdown-funding-bill-senator-john-thune-house-of-representatives-mike-johnson",
+   "en"
+  ],
+  [
+   "2026-12-25T21:33:00Z",
+   "Finland reports suspected airspace breach by Russian military plane",
+   "https://www.dailysabah.com/world/europe/finland-reports-suspected-airspace-breach-by-russian-military-plane",
+   "en"
+  ],
+  [
+   "2026-12-25T21:15:00Z",
+   "Arab News | Finland says airspace violated, suspects Russian military aircraft",
+   "https://www.arabnews.com/world/finland-says-airspace-violated-suspects-russian-military-aircraft-3017799",
+   "en"
+  ],
+  [
+   "2026-12-25T21:08:00Z",
+   "Pentagon Will Cover Up to Six ICE Flights a Week Inside the U.S., Leaked Military Memo Shows",
+   "https://www.latintimes.com/pentagon-authorizes-weekly-ice-flights-through-2027-603427",
+   "en"
+  ],
+  [
+   "2026-12-25T20:55:00Z",
+   "Iran designates Australian navy a terrorist organization",
+   "https://www.israelnationalnews.com/news/439568",
+   "en"
+  ],
+  [
+   "2026-12-25T20:44:00Z",
+   "Military Action Against Cuba: Is South Florida Prepared?",
+   "https://coralsprings.com/military-action-against-cuba-south-florida/",
+   "en"
+  ],
+  [
+   "2026-12-25T20:20:00Z",
+   "Boko Haram attack in Chad kills soldiers",
+   "https://punchng.com/boko-haram-attack-in-chad-kills-soldiers/",
+   "en"
+  ],
+  [
+   "2026-12-25T19:51:00Z",
+   "Japan to boost support for US military bases by 50%",
+   "https://www.wpsdlocal6.com/news/japan-to-boost-support-for-us-military-bases-by-50/article_f50c84b7-8b10-42ed-8c8f-2bbd80a2d821.html",
+   "en"
+  ],
+  [
+   "2026-12-25T18:47:00Z",
+   "Putin calls 286 thousand young people between 18 and 30 to arms: conscription decree for 2027 signed",
+   "https://www.thevermilion.com/putin-calls-286-thousand-young-people-between-18-and-30-to-arms-conscription-decree-for-2027-signed/article_24300/",
+   "en"
+  ],
+  [
+   "2026-12-25T17:43:00Z",
+   "Finland says fighter jets likely shot down Russian cruise missile",
+   "https://www.thenews.com.pk/latest/1429144-finland-says-fighter-jets-likely-shot-down-russian-cruise-missile",
+   "en"
+  ],
+  [
+   "2026-12-25T17:17:00Z",
+   "Trump Speaks With Children and US Troops During Christmas Eve Calls",
+   "https://www.wvlkam.com/2026/12/25/trump-speaks-with-children-and-us-troops-during-christmas-eve-calls/",
+   "en"
+  ],
+  [
+   "2026-12-25T16:47:00Z",
+   "Army veteran, former Memphis Fire deputy chief named new Shelby County fire chief",
+   "https://www.fox13memphis.com/news/army-veteran-former-memphis-fire-deputy-chief-named-new-shelby-county-fire-chief/article_242d584f-a532-4b04-a8e8-cb4c600f736c.html",
+   "en"
+  ],
+  [
+   "2026-12-25T16:02:00Z",
+   "Trump weighs military action vs Cuba",
+   "https://www.manilatimes.net/2026/12/26/world/americas-emea/trump-weighs-military-action-vs-cuba/2497527",
+   "en"
+  ],
+  [
+   "2026-12-25T16:01:00Z",
+   "Japan defense minister admits communication failures as army death scandal widens",
+   "https://www.caledonianrecord.com/news/national/japan-defense-minister-admits-communication-failures-as-army-death-scandal-widens/article_213b891c-555f-5a34-a9c5-f61e7e10007a.html",
+   "en"
+  ],
+  [
+   "2026-12-25T14:41:00Z",
+   "Russia May Have Lost More Than 700,000 Troops in Ukraine, but Putin Shows No Signs of Backing Down",
+   "https://www.ibtimes.com/russia-military-losses-putin-war-strategy-3811193",
+   "en"
+  ],
+  [
+   "2026-12-25T14:33:00Z",
+   "Türkiye, US reach key stage on F-35s, S-400s and sanctions, Duran says",
+   "https://www.dailysabah.com/politics/turkiye-us-reach-key-stage-on-f-35s-s-400s-and-sanctions-duran-says/news",
+   "en"
+  ],
+  [
+   "2026-12-25T14:28:00Z",
+   "Ukrainian Soldiers Find A Piece Of Home Near The Front Line",
+   "https://www.rferl.org/a/ukrainian-soldiers-find-a-piece-of-home-near-the-front-line/33925684.html",
+   "en"
+  ],
+  [
+   "2026-12-25T13:30:00Z",
+   "U.S. Forces Captured Venezuela's Maduro Nearly a Year Ago. Now Eyes Are on Cuba.",
+   "https://www.ibtimes.com/us-cuba-tensions-military-activity-caribbean-3811183",
+   "en"
+  ],
+  [
+   "2026-12-25T13:19:00Z",
+   "A Mystery Chinese Fighter Jet Has Been Spotted In Flight. Is Beijing Developing Its Own Version Of America's F-35B?",
+   "https://www.ibtimes.com/unidentified-chinese-fighter-jet-f-35b-capabilities-3811158",
+   "en"
+  ],
+  [
+   "2026-12-25T13:00:00Z",
+   "USS Arkansas officially delivered to U.S. Navy, ready to join submarine fleet",
+   "https://www.texarkanagazette.com/news/2026/dec/25/uss-arkansas-officially-delivered-to-us-navy/",
+   "en"
+  ],
+  [
+   "2026-12-25T12:46:00Z",
+   "Putin Orders Conscription of 286,000 New Recruits in 2027",
+   "https://www.themoscowtimes.com/2026/12/25/putin-orders-conscription-of-286-000-new-recruits-in-2027-a812618",
+   "en"
+  ],
+  [
+   "2026-12-25T12:27:00Z",
+   "Israel says soldier likely killed by Israeli strikes after abducted by Hamas, and other Mideast news",
+   "https://www.idahostatejournal.com/news/israel-says-soldier-likely-killed-by-israeli-strikes-after-abducted-by-hamas-and-other-mideast/article_88ec9bd7-fb9b-5351-a16e-32113e9084d0.html",
+   "en"
+  ],
+  [
+   "2026-12-25T12:11:00Z",
+   "Japan OKs record $82.8B defense budget to ramp up military buildup",
+   "https://www.dailysabah.com/business/economy/japan-oks-record-828b-defense-budget-to-ramp-up-military-buildup",
+   "en"
+  ],
+  [
+   "2026-12-25T12:00:00Z",
+   "Pentagon UFO files reveal black triangle, orbs and 1,650 mph radar track",
+   "https://www.foxnews.com/us/pentagons-biggest-2026-ufo-file-releases-silent-black-triangles-glowing-orbs",
+   "en"
+  ],
+  [
+   "2026-12-25T21:00:00Z",
+   "Workplace Stress and Harassment Fuel Record Mental Health Compensation Claims in Japan",
+   "https://www.nippon.com/en/articles/-/57946",
+   "en"
+  ],
+  [
+   "2026-12-25T16:33:00Z",
+   "ProPlus' vitamin drink with caffeine workers say gets them through 'colder months'",
+   "https://www.liverpoolecho.co.uk/whats-on/shopping/proplus-vitamin-drink-caffeine-workers-35084786",
+   "en"
+  ],
+  [
+   "2026-12-25T15:06:00Z",
+   "From 'Work From Hospital' to paid sabbaticals, India Inc rewrites workplace rules in 2026",
+   "https://www.thehindubusinessline.com/companies/from-work-from-hospital-to-paid-sabbaticals-india-inc-rewrites-workplace-rules-in-2026/article71856688.ece",
+   "en"
+  ],
+  [
+   "2026-12-21T18:20:00Z",
+   "EDITORIAL: Return-to-office change would have limited benefits",
+   "https://kelownacapnews.com/2026/12/21/editorial-return-to-office-change-would-have-limited-benefits/",
+   "en"
+  ],
+  [
+   "2026-12-20T04:00:00Z",
+   "Workplace Wellbeing: Redefining accomplishment during the holidays",
+   "https://www.yumasun.com/business/workplace-wellbeing-redefining-accomplishment-during-the-holidays/article_713f2cda-77c9-4418-8677-7f567542fca9.html",
+   "en"
+  ],
+  [
+   "2026-12-18T17:32:00Z",
+   "I am months away from retirement and my colleagues think I'm so lucky. But I have no husband, children or grandchildren and my health is failing. All I can see is years of loneliness and suffering ahead",
+   "https://www.dailymail.com/lifestyle/fitness-wellbeing/article-16373985/retirement-colleagues-husband-children-health-loneliness.html",
+   "en"
+  ],
+  [
+   "2026-12-11T00:51:00Z",
+   "Los Angeles Workers Want Airbnb Out of 2028 Olympics: Here's Why",
+   "https://www.newsweek.com/los-angeles-workers-want-airbnb-out-of-2028-olympics-heres-why-12814871",
+   "en"
+  ],
+  [
+   "2026-12-03T00:37:00Z",
+   "Technological confidence, perceived fairness shape acceptance of AI-assisted workplace conflict resolution: study",
+   "https://www.thehindu.com/news/national/kerala/technological-confidence-perceived-fairness-shape-acceptance-of-ai-assisted-workplace-conflict-resolution-study/article71768213.ece",
+   "en"
+  ],
+  [
+   "2026-12-01T23:18:00Z",
+   "B.C. government releases timeline for public servants to return to office | The Interior News",
+   "https://interior-news.com/2026/12/01/b-c-government-releases-timeline-for-public-servants-to-return-to-office/",
+   "en"
+  ],
+  [
+   "2026-11-23T19:01:00Z",
+   "TELUS Mental Health Index: A quarter of Australian workers squeezed by caregiving responsibilities and financial support as cost-of-living crisis hits workplace productivity",
+   "https://balticbusinessnews.com/telus-mental-health-index-a-quarter-of-australian-workers-squeezed-by-caregiving-responsibilities-and-financial-support-as-cost-of-living-crisis-hits-workplace-productivity/",
+   "en"
+  ],
+  [
+   "2026-12-25T16:04:00Z",
+   "Tencent restructures pioneering AI research lab Youtu to bring research closer to products · TechNode",
+   "https://technode.com/2026/12/26/tencent-restructures-pioneering-ai-research-lab-youtu-to-bring-research-closer-to-products/",
+   "en"
+  ],
+  [
+   "2026-12-25T16:03:00Z",
+   "Former ByteDance AI chief Wu Yonghui reportedly set to leave company · TechNode",
+   "https://technode.com/2026/12/26/former-bytedance-ai-chief-wu-yonghui-reportedly-set-to-leave-company/",
+   "en"
+  ],
+  [
+   "2026-12-25T15:05:00Z",
+   "Former Google, DeepMind AI chief Wu Yonghui exits ByteDance weeks after CEO takes over seed unit",
+   "https://www.thenews.com.pk/latest/1429036-former-google-deepmind-ai-chief-wu-yonghui-exits-bytedance-weeks-after-ceo-takes-over-seed-unit",
+   "en"
+  ],
+  [
+   "2026-12-25T12:17:00Z",
+   "\"I'm Going to Sign It\": Trump Folds on the China Chip Bill He Said Was Crashing Chip Stocks",
+   "https://247wallst.com/investing/2026/12/25/im-going-to-sign-it-trump-folds-on-the-china-chip-bill-he-said-was-crashing-chip-stocks/",
+   "en"
+  ],
+  [
+   "2026-12-25T10:52:00Z",
+   "China urges Trump to block US chip bill, warns of 'resolute' countermeasures",
+   "https://www.thehindubusinessline.com/news/world/china-urges-trump-to-block-us-chip-bill-warns-of-resolute-countermeasures/article71856189.ece",
+   "en"
+  ],
+  [
+   "2026-12-25T08:18:00Z",
+   "Trump to Sign Bill Restricting China's Access to AI Chips; Beijing Threatens Retaliation",
+   "https://english.aawsat.com/business/5356733-trump-sign-bill-restricting-china%E2%80%99s-access-ai-chips-beijing-threatens-retaliation",
+   "en"
+  ],
+  [
+   "2026-12-25T06:38:00Z",
+   "Trump To Sign China AI Chip Crackdown Bill Despite Retaliation Threat",
+   "https://leadership.ng/trump-to-sign-china-ai-chip-crackdown-bill-despite-retaliation-threat/",
+   "en"
+  ],
+  [
+   "2026-12-25T05:33:00Z",
+   "Trump to restrict China's access to advanced US AI chips – Pajhwok Afghan News",
+   "https://pajhwok.com/2026/12/25/trump-to-restrict-chinas-access-to-advanced-us-ai-chips/",
+   "en"
+  ],
+  [
+   "2026-12-25T05:14:00Z",
+   "Trump says he will sign bill limiting China's access to advanced chips",
+   "https://www.wokv.com/news/business/trump-says-he-will/DPFMUB6DKI75JIWX7IMN7V2EOQ/",
+   "en"
+  ],
+  [
+   "2026-12-25T05:14:00Z",
+   "Here's what's in the China chip curbs bill Trump will sign",
+   "https://www.thehindubusinessline.com/info-tech/heres-whats-in-the-china-chip-curbs-bill-trump-will-sign/article71855596.ece",
+   "en"
+  ],
+  [
+   "2026-12-25T04:06:00Z",
+   "Trump Says He Will Sign China Chip Curbs",
+   "https://www.riotimesonline.com/trump-sign-chip-export-controls-china-trade-war/",
+   "en"
+  ],
+  [
+   "2026-12-25T00:13:00Z",
+   "US, China in trade truce as AI chip access restricted",
+   "https://www.northerndailyleader.com.au/story/9414038/us-china-in-trade-truce-as-ai-chip-access-restricted/",
+   "en"
+  ],
+  [
+   "2026-12-25T00:00:00Z",
+   "Trump says he will sign bill restricting China's access to US AI chips",
+   "https://www.foxbusiness.com/politics/trump-ai-chip-export-bill-china-retaliation",
+   "en"
+  ],
+  [
+   "2026-12-25T00:00:00Z",
+   "Advierten represalias chinas en tierras raras por ley de chips de EU",
+   "https://forbes.com.mx/advierten-represalias-chinas-en-tierras-raras-por-ley-de-chips-de-eu/",
+   "es"
+  ],
+  [
+   "2026-12-24T22:58:00Z",
+   "Arab News | Trump to sign bill restricting China's access to AI chips; Beijing warns of countermeasures",
+   "https://www.arabnews.com/world/trump-to-sign-bill-restricting-chinas-access-to-ai-chips-beijing-warns-of-countermeasures-3017718",
+   "en"
+  ],
+  [
+   "2026-12-24T22:52:00Z",
+   "Intel Won Over China's AI Giants. Its Chip May Be Too Fast to Ship to Them",
+   "https://memeburn.com/intel-crescent-island-china-export-rules/",
+   "en"
+  ],
+  [
+   "2026-12-24T22:40:00Z",
+   "Trump to sign China AI chip bill as Beijing warns of countermeasures",
+   "https://www.thenews.com.pk/latest/1428954-trump-to-sign-china-ai-chip-bill-as-beijing-warns-of-countermeasures",
+   "en"
+  ],
+  [
+   "2026-12-24T20:13:00Z",
+   "Trump to sign China AI chip bill despite misgivings",
+   "https://www.perthnow.com.au/news/politics/trump-to-sign-china-ai-chip-bill-despite-misgivings-c-23340061",
+   "en"
+  ],
+  [
+   "2026-12-24T17:57:00Z",
+   "Trump to sign bill restricting China's access to AI chips; Beijing warns of countermeasures | WABX 107.5",
+   "https://wabx.net/2026/12/24/trump-to-sign-chip-export-controls-into-law-soon-nbc-news-reports/",
+   "en"
+  ],
+  [
+   "2026-12-24T17:43:00Z",
+   "Record IPO Year: Anthropic and SpaceX Are Winning, Cerebras and SK Hynix Are Losing",
+   "https://www.aol.com/articles/record-ipo-anthropic-spacex-winning-174339000.html",
+   "en"
+  ],
+  [
+   "2026-12-24T14:25:00Z",
+   "Dow Jones Today: China Trade Truce Lifts Tech, but Chip Bill Could Sink Stocks",
+   "https://www.aol.com/articles/dow-jones-today-china-trade-142538000.html",
+   "en"
+  ],
+  [
+   "2026-12-24T12:15:00Z",
+   "DeepSeek's AI turned out to be a fast and very cheap hacker",
+   "https://phandroid.com/2026/12/24/deepseeks-ai-turned-out-to-be-a-fast-and-very-cheap-hacker/",
+   "en"
+  ],
+  [
+   "2026-12-24T10:41:00Z",
+   "First Thing: US-China trade 'truce' extended amid chip law tension",
+   "https://www.aol.co.uk/articles/first-thing-us-china-trade-104157000.html",
+   "en"
+  ],
+  [
+   "2026-12-24T09:20:00Z",
+   "China warns US against new AI chip export controls, threatens countermeasures",
+   "https://www.hindustantimes.com/world-news/china-warns-us-against-new-ai-chip-export-controls-threatens-countermeasures-101798103592640.html",
+   "en"
+  ],
+  [
+   "2026-12-24T01:32:00Z",
+   "SK Hynix says it will invest $10 billion in AI, semiconductors",
+   "https://www.cnbc.com/2026/12/24/sk-hynix-says-it-will-invest-10-billion-in-ai-semiconductors.html",
+   "en"
+  ],
+  [
+   "2026-12-25T13:00:00Z",
+   "Happy Trails: A scenic, hidden gem in Colorado Springs neighborhood",
+   "https://gazette.com/2026/12/25/happy-trails-a-scenic-hidden-gem-in-colorado-springs-neighborhood/",
+   "en"
+  ],
+  [
+   "2026-12-25T12:00:00Z",
+   "One of Ontario's favourite places to visit is this town",
+   "https://www.toronto.com/things-to-do/travel/perth-ontario-winter/article_08aea88d-8bfa-578c-a507-0788d9eacb3b.html",
+   "en"
+  ],
+  [
+   "2026-12-25T09:00:00Z",
+   "18 best places to travel in 2027, according to Vogue",
+   "https://www.vogue.in/content/best-places-to-travel-in-2027-according-to-vogue",
+   "en"
+  ],
+  [
+   "2026-12-25T01:30:00Z",
+   "Telugu cinema 2026 in review: Best films, biggest misses and hidden gems",
+   "https://www.thehindu.com/entertainment/movies/telugu-cinema-2026-in-review-best-films-biggest-misses-and-hidden-gems/article71840271.ece",
+   "en"
+  ],
+  [
+   "2026-12-24T16:12:00Z",
+   "5 California destinations make list of best places to visit in 2027",
+   "https://www.aol.com/articles/5-california-destinations-list-best-161222000.html",
+   "en"
+  ],
+  [
+   "2026-12-24T10:00:00Z",
+   "Discover Darlington: Five fantastic places to eat, drink and enjoy",
+   "https://www.thenorthernecho.co.uk/news/26831053.discover-darlington-five-fantastic-places-eat-drink-enjoy/",
+   "en"
+  ],
+  [
+   "2026-12-23T19:52:00Z",
+   "Where to Eat in Germany in 2027: 4 Regions for Food and Wine",
+   "https://www.afar.com/magazine/where-to-eat-in-germany-in-2027-4-regions-for-food-and-wine",
+   "en"
+  ],
+  [
+   "2026-12-23T17:53:00Z",
+   "Things to Do in Orange County This Week, Dec. 23-29",
+   "https://orangecoast.com/arts-culture/o-c-events/top-things-to-do-in-o-c-this-week-december-23rd-through-29th/",
+   "en"
+  ],
+  [
+   "2026-12-22T21:00:00Z",
+   "Rutherglen travel guide: wineries, dining and where to stay | The Rural",
+   "https://www.therural.com.au/story/9410565/rutherglen-travel-guide-wineries-dining-and-where-to-stay/",
+   "en"
+  ],
+  [
+   "2026-12-22T15:30:00Z",
+   "Things to do in Sterling & Logan County – Dec. 22 – Dec. 28",
+   "https://www.journal-advocate.com/2026/12/22/things-to-do-in-sterling-logan-county-dec-22-dec-29-2/",
+   "en"
+  ],
+  [
+   "2026-12-22T14:45:00Z",
+   "Early Addition: Could you successfully follow an AI-generated NYC Christmas itinerary?",
+   "https://gothamist.com/news/early-addition-could-you-successfully-follow-an-ai-generated-nyc-christmas-itinerary",
+   "en"
+  ],
+  [
+   "2026-12-22T14:06:00Z",
+   "Things To Do in Naperville Christmas Weekend: Dec. 25–27",
+   "https://www.positivelynaperville.com/2026/12/22/things-to-do-in-naperville-christmas-weekend-dec-25-27/164099",
+   "en"
+  ],
+  [
+   "2026-12-22T14:00:00Z",
+   "Where to eat on Christmas Eve in Santa Monica and nearby neighborhoods",
+   "https://smmirror.com/where-to-eat-on-christmas-eve-in-santa-monica-and-the-westside/",
+   "en"
+  ],
+  [
+   "2026-12-20T22:38:00Z",
+   "Evelyn Inga gana medalla de plata en el World Athletics Race Walking Tour Dublin 2026",
+   "https://www.peruinforma.com/evelyn-inga-gana-medalla-de-plata-en-el-world-athletics-race-walking-tour-dublin-2026/",
+   "es"
+  ],
+  [
+   "2026-12-19T08:30:00Z",
+   "Things to do in Rouen: medieval streets and Gothic sights | Blue Mountains Gazette",
+   "https://www.bluemountainsgazette.com.au/story/9408737/things-to-do-in-rouen-medieval-streets-and-gothic-sights/",
+   "en"
+  ],
+  [
+   "2026-12-19T05:00:00Z",
+   "Belgium's most stylish city break, now with a direct train",
+   "https://www.thetimes.com/travel/advice/belgiums-most-stylish-city-break-now-with-a-direct-train-hzb57hqtj",
+   "en"
+  ],
+  [
+   "2026-12-12T20:33:00Z",
+   "Dr Amir Khan says you must see GP with this sleep symptom — cancer sign",
+   "https://www.mirror.co.uk/news/health/dr-amir-khan-says-you-37967675",
+   "en"
+  ],
+  [
+   "2026-12-12T08:00:00Z",
+   "What to see in Pleven, Bulgaria: museums, parks and wine | The North West Star",
+   "https://www.northweststar.com.au/story/9404636/what-to-see-in-pleven-bulgaria-museums-parks-and-wine/",
+   "en"
+  ],
+  [
+   "2026-12-11T12:14:00Z",
+   "Giant blue lobster statue becomes must-see Maine landmark",
+   "https://wgme.com/news/offbeat/giant-blue-lobster-statue-becomes-must-see-maine-landmark",
+   "en"
+  ],
+  [
+   "2026-12-01T21:13:00Z",
+   "The Best Things To Do in Seattle This Month: December 2026",
+   "https://www.thestranger.com/everout/the-best-things-to-do-in-seattle-this-month-december-2026/",
+   "en"
+  ],
+  [
+   "2026-11-28T08:00:00Z",
+   "What to see in Skagen on Denmark's northernmost coastline | The Scone Advocate",
+   "https://www.sconeadvocate.com.au/story/9396759/what-to-see-in-skagen-on-denmarks-northernmost-coastline/",
+   "en"
+  ],
+  [
+   "2026-11-21T05:00:00Z",
+   "Look up: Hull's post-war modernist landmarks celebrated in new walking tour",
+   "https://www.hulldailymail.co.uk/news/hull-east-yorkshire-news/look-up-hulls-post-war-11246557",
+   "en"
+  ],
+  [
+   "2026-11-20T15:00:00Z",
+   "The secret to cyclamen longevity and other things to do in the garden",
+   "https://www.dailybulletin.com/2026/11/20/the-secret-to-cyclamen-longevity-and-other-things-to-do-in-the-garden/",
+   "en"
+  ],
+  [
+   "2026-09-12T14:15:00Z",
+   "Toronto Hidden Gem Indigenous Hockey Team Succeeds Against Odds",
+   "https://www.hollywoodreporter.com/movies/movie-news/toronto-smudge-the-blades-1236683760/",
+   "en"
+  ],
+  [
+   "2026-12-25T12:32:00Z",
+   "Big Tech Nearly Doubled Its Capital Spending In 2026. Was The AI Gold Rush Worth It?",
+   "https://www.ibtimes.com/big-tech-ai-spending-free-cash-flow-decline-3811203",
+   "en"
+  ],
+  [
+   "2026-12-25T00:17:00Z",
+   "Standing up to AI, Big Tech in 2026",
+   "https://www.newsminer.com/standing-up-to-ai-big-tech-in-2026/article_12124d56-4727-4ddd-8119-215c303297db.html",
+   "en"
+  ],
+  [
+   "2026-12-24T22:58:00Z",
+   "Arab News | Trump says will not veto US chip export control bill",
+   "https://www.arabnews.com/world/trump-says-will-not-veto-us-chip-export-control-bill-3017718",
+   "en"
+  ],
+  [
+   "2026-12-24T21:24:00Z",
+   "President Trump Says He Will Sign Export Control Act, Restricting Chip Sales",
+   "https://theconservativetreehouse.com/blog/2026/12/24/president-trump-says-he-will-sign-export-control-act-restricting-chip-sales/comment-page-1/",
+   "en"
+  ],
+  [
+   "2026-12-24T19:48:00Z",
+   "Trump says he will soon sign chip export control bill",
+   "https://www.latimes.com/business/story/2026-12-24/trump-says-he-will-soon-sign-chip-export-control-bill",
+   "en"
+  ],
+  [
+   "2026-12-24T18:34:00Z",
+   "Fortnite Could Ban Players Who Use AI Agents in Matches",
+   "https://www.eteknix.com/fortnite-could-ban-players-who-use-ai-agents-in-matches/",
+   "en"
+  ],
+  [
+   "2026-12-24T17:58:00Z",
+   "Trump says he will sign sweeping chip export controls. US stocks move lower",
+   "https://investinglive.com/news/trump-says-he-will-sign-sweeping-chip-export-controls-us-stocks-move-lower/",
+   "en"
+  ],
+  [
+   "2026-12-24T17:55:00Z",
+   "IT Ministry puts out AI regulation consultation paper",
+   "https://www.thehindu.com/news/national/it-ministry-puts-out-ai-regulation-consultation-paper/article71853903.ece",
+   "en"
+  ],
+  [
+   "2026-12-24T17:32:00Z",
+   "Corporate policies not above Constitution: Govt says Big Tech must comply with law of land",
+   "https://www.hindustantimes.com/india-news/corporate-policies-not-above-constitution-govt-says-big-tech-must-comply-with-law-of-land-101798131826422.html",
+   "en"
+  ],
+  [
+   "2026-12-24T16:30:00Z",
+   "Heads Washington Wins, Tails Tokyo Loses: Who Actually Pays For The New Chip Bill?",
+   "https://www.zerohedge.com/markets/heads-washington-wins-tails-tokyo-loses-who-actually-pays-new-chip-bill",
+   "en"
+  ],
+  [
+   "2026-12-24T08:00:00Z",
+   "We'll soon find out if banning social media boosts children's mental health",
+   "https://www.newscientist.com/article/2602885-well-soon-find-out-if-banning-social-media-boosts-childrens-mental-health/",
+   "en"
+  ],
+  [
+   "2026-12-24T06:44:00Z",
+   "Sam Altman urges US government to set up agency for AI regulation",
+   "https://www.adgully.com/post/25417/sam-altman-urges-us-government-to-set-up-agency-for-ai-regulation",
+   "en"
+  ],
+  [
+   "2026-12-24T00:01:00Z",
+   "Beyond big tech: The three themes reshaping portfolios in 2027",
+   "https://www.cityam.com/beyond-big-tech-the-three-themes-reshaping-portfolios-in-2027/",
+   "en"
+  ],
+  [
+   "2026-12-23T22:48:00Z",
+   "OpenAI CEO proposes federal agency to limit AI progress",
+   "https://www.washingtonexaminer.com/policy/technology/4844060/sam-altman-proposes-federal-agency-limit-progress-artificial-intelligence/",
+   "en"
+  ],
+  [
+   "2026-12-25T13:58:00Z",
+   "Nebraska Cornerback Blye Hill Announces Plans to Enter the Transfer Portal",
+   "https://huskerstoday.com/nebraska-cornerback-blye-hill-to-enter-transfer-portal-dec-25-2026/",
+   "en"
+  ],
+  [
+   "2026-12-24T21:05:00Z",
+   "Zoro Marketing and Technology DWC-LLC Appoints Ammar Towir as Chief Executive Officer",
+   "https://www.elliotlakestandard.ca/press-releases/newsfile/zoro-marketing-and-technology-dwc-llc-appoints-ammar-towir-as-chief-executive-officer/",
+   "en"
+  ],
+  [
+   "2026-12-24T20:58:00Z",
+   "Nayax Announces Preliminary Results of Notes Offering in Israel to Qualified Investors",
+   "https://www.thesudburystar.com/press-releases/globe-newswire/nayax-announces-preliminary-results-of-notes-offering-in-israel-to-qualified-investors/",
+   "en"
+  ],
+  [
+   "2026-12-24T19:16:00Z",
+   "SILVER BULL ANNOUNCES CLOSING OF STRATEGIC INVESTMENT AND GRANT OF NSR ROYALTY OPTION ON SIERRA MOJADA PROJECT",
+   "https://www.cantechletter.com/newswires/silver-bull-announces-closing-of-strategic-investment-and-grant-of-nsr-royalty-option-on-sierra-mojada-project/",
+   "en"
+  ],
+  [
+   "2026-12-24T17:53:00Z",
+   "Aptech Ltd receives Work Order from the Ministry of Electronics and Information Technology, Government of India",
+   "https://www.equitybulls.com/news/381202/aptech-ltd-receives-work-order-ministry-electronics",
+   "en"
+  ],
+  [
+   "2026-12-24T17:51:00Z",
+   "Panacea Biotec Ltd receives LoA from UNICEF for supply of Pentavalent vaccine, Easyfive-TT®",
+   "https://www.equitybulls.com/news/381201/panacea-biotec-ltd-receives-loa-unicef-supply-pentavalent",
+   "en"
+  ],
+  [
+   "2026-12-24T16:54:00Z",
+   "KS Smart Technologies Reports Reduced Order Value of ₹57.85 Crore for Rajasthan Smart Classroom Project",
+   "https://www.equitybulls.com/news/381195/ks-smart-technologies-reports-reduced-order-value-57",
+   "en"
+  ],
+  [
+   "2026-12-24T14:12:00Z",
+   "Visionary Copper and Gold Mines Inc. Closes First Tranche of Private Placement Financing",
+   "https://www.simcoereformer.ca/press-releases/newsfile/visionary-copper-and-gold-mines-inc-closes-first-tranche-of-private-placement-financing/",
+   "en"
+  ],
+  [
+   "2026-12-24T14:04:00Z",
+   "LIS Technologies Inc. Receives Exemption Grant from the U.S. Nuclear Regulatory Commission for Early Environmental Report Submission for Its U.S.-Origin Laser Enrichment Technology Licensing",
+   "https://www.simcoereformer.ca/press-releases/newsfile/lis-technologies-inc-receives-exemption-grant-from-the-u-s-nuclear-regulatory-commission-for-early-environmental-report-submission-for-its-u-s-origin-laser-enrichment-technology-licensing/",
+   "en"
+  ],
+  [
+   "2026-12-24T13:05:00Z",
+   "Capstone Asset Management Inc. Announces 2026 Annual Notional Distributions for ETF Series of Capstone Funds",
+   "https://www.simcoereformer.ca/press-releases/globe-newswire/capstone-asset-management-inc-announces-2026-annual-notional-distributions-for-etf-series-of-capstone-funds/",
+   "en"
+  ],
+  [
+   "2026-12-24T09:31:00Z",
+   "ECM Partners completes strategic investment in Cyprus fintech payabl.",
+   "https://cyprus-mail.com/2026/12/24/ecm-partners-completes-strategic-investment-in-cyprus-fintech-payabl",
+   "en"
+  ],
+  [
+   "2026-12-24T08:03:00Z",
+   "Nathan Tinkler's White Energy to acquire Dartbrook mine near Muswellbrook",
+   "https://www.afr.com/companies/mining/nathan-tinkler-buys-nsw-coal-mine-for-second-time-in-11-years-20261224-p61oq4",
+   "en"
+  ],
+  [
+   "2026-12-24T00:46:00Z",
+   "The Citizens Bank announces merger",
+   "https://www.postandcourier.com/kingstree/kingstree/community-news/the-citizens-bank-announces-merger/article_626755c4-e946-41bd-896d-5d4bd018d1f1.html",
+   "en"
+  ],
+  [
+   "2026-12-24T00:00:00Z",
+   "Vaalco Energy - VAALCO Energy, Inc. Announces Positive...",
+   "https://www.euro-petrole.com/vaalco-energy-inc-announces-positive-drilling-update-in-cote-d-ivoire-n-i-31191",
+   "en"
+  ],
+  [
+   "2026-12-23T22:44:00Z",
+   "Arya Resources Closes $1.89 Million Private Placement Financing, Strengthening Treasury to Approximately $3.8 Million",
+   "https://www.cantechletter.com/newswires/arya-resources-closes-1-89-million-private-placement-financing-strengthening-treasury-to-approximately-3-8-million/",
+   "en"
+  ],
+  [
+   "2026-12-23T22:21:00Z",
+   "Ni-Co Energy Announces Closing of $1.42 Million Flow-Through Private Placement",
+   "https://www.theobserver.ca/press-releases/newsfile/ni-co-energy-announces-closing-of-1-42-million-flow-through-private-placement/",
+   "en"
+  ],
+  [
+   "2026-12-23T22:07:00Z",
+   "Avante Corp. completes acquisition of remaining 45% of North Star Support Group (NSSG)",
+   "https://www.timminspress.com/press-releases/globe-newswire/avante-corp-completes-acquisition-of-remaining-45-of-north-star-support-group-nssg/",
+   "en"
+  ],
+  [
+   "2026-12-23T21:34:00Z",
+   "Lion One and Majestic Gold Corp. Complete Strategic Joint Venture Transaction",
+   "https://www.timminspress.com/press-releases/globe-newswire/lion-one-and-majestic-gold-corp-complete-strategic-joint-venture-transaction/",
+   "en"
+  ],
+  [
+   "2026-12-23T19:02:00Z",
+   "PreveCeutical Medical Inc.: PreveCeutical Medical Inc. Announces Grant of Canadian Patent for Novel Disulfide-Based Compounds for Peptide Synthesis and Drug Delivery",
+   "https://www.finanznachrichten.de/nachrichten-2026-12/70461575-preveceutical-medical-inc-preveceutical-medical-inc-announces-grant-of-canadian-patent-for-novel-disulfide-based-compounds-for-peptide-synthesis-an-296.htm",
+   "en"
+  ],
+  [
+   "2026-12-23T19:02:00Z",
+   "PreveCeutical Medical Inc. Announces Grant of Canadian Patent for Novel Disulfide-Based Compounds for Peptide Synthesis and Drug Delivery",
+   "https://www.theobserver.ca/press-releases/newsfile/preveceutical-medical-inc-announces-grant-of-canadian-patent-for-novel-disulfide-based-compounds-for-peptide-synthesis-and-drug-delivery/",
+   "en"
+  ],
+  [
+   "2026-12-23T18:18:00Z",
+   "Woodbridge Ventures II Inc. Announces Second Amendment to Business Combination Agreement",
+   "https://www.theobserver.ca/press-releases/business-wire/woodbridge-ventures-ii-inc-announces-second-amendment-to-business-combination-agreement/",
+   "en"
+  ],
+  [
+   "2026-12-23T17:40:00Z",
+   "Epsilon Energy Ltd. Announces Borrowing Base Redetermination",
+   "https://www.theobserver.ca/press-releases/globe-newswire/epsilon-energy-ltd-announces-borrowing-base-redetermination/",
+   "en"
+  ],
+  [
+   "2026-12-23T16:14:00Z",
+   "Foremost Clean Energy Announces Results from AGM",
+   "https://www.simcoereformer.ca/press-releases/globe-newswire/foremost-clean-energy-announces-results-from-agm/",
+   "en"
+  ],
+  [
+   "2026-12-23T15:45:00Z",
+   "NSU Wolves Announce Contract Extension for HC Mike Schmidt",
+   "https://kxrb.com/ixp/535/p/northern-state-mike-schmidt-contract/",
+   "en"
+  ],
+  [
+   "2026-12-23T14:37:00Z",
+   "SSR Mining Announces the Closing of the Roxmore Resources Acquisition",
+   "https://www.standard-freeholder.com/press-releases/business-wire/ssr-mining-announces-the-closing-of-the-roxmore-resources-acquisition/",
+   "en"
+  ],
+  [
+   "2026-12-23T13:09:00Z",
+   "Monumental Energy Announces Receipt of Royalty Payments and Update on Waihapa/Ngaere",
+   "https://www.owensoundsuntimes.com/press-releases/business-wire/monumental-energy-announces-receipt-of-royalty-payments-and-update-on-waihapa-ngaere/",
+   "en"
+  ],
+  [
+   "2026-12-23T08:50:00Z",
+   "Mkdigiworld: A&M Canadian Immigration Law Corporation Expands Digits Speak With Launch of Free Canadian Immigration Case Law Library",
+   "https://www.finanznachrichten.de/nachrichten-2026-12/70456383-mkdigiworld-a-m-canadian-immigration-law-corporation-expands-digits-speak-with-launch-of-free-canadian-immigration-case-law-library-296.htm",
+   "en"
+  ],
+  [
+   "2026-12-25T18:00:00Z",
+   "Can Bitcoin Retain its Ethos in the Wall Street Era?",
+   "https://cointelegraph.com/magazine/bitcoin-went-mainstream-but-can-it-stay-revolutionary",
+   "en"
+  ],
+  [
+   "2026-12-25T15:58:00Z",
+   "Four Decades on Wall Street: Wealth and Compounding",
+   "https://indoamerican-news.com/four-decades-on-wall-street-the-power-of-compounding/",
+   "en"
+  ],
+  [
+   "2026-12-25T01:17:00Z",
+   "'A Lot of Cards Are Canceled,' Jamie Dimon Says of a 10% Credit Card Rate Cap. Here's the Math for a 68-Year-Old Who Pays in Full and Her Son Who Carries a Balance",
+   "https://247wallst.com/investing/2026/12/24/a-lot-of-cards-are-canceled-jamie-dimon-says-of-a-10-credit-card-rate-cap-heres-the-math-for-a-68-year-old-who-pays-in-full-and-her-son-who-carries-a-balance/",
+   "en"
+  ],
+  [
+   "2026-12-25T00:27:00Z",
+   "Dow Jones supera los 50.500 puntos y Wall Street se divide",
+   "https://www.negocios.com/mercados/dow-jones-supera-50500-puntos-wall-street-divide/20261225012754500345.html",
+   "es"
+  ],
+  [
+   "2026-12-24T22:24:00Z",
+   "Wall Street cierra al alza en la víspera de Navidad",
+   "https://www.dw.com/es/wall-street-cierra-al-alza-en-la-v%C3%ADspera-de-navidad/a-80293604",
+   "es"
+  ],
+  [
+   "2026-12-24T22:21:00Z",
+   "Hedge funds slash AI bets: chip exposure has halved from its 2026 peak",
+   "https://investinglive.com/stocks/hedge-funds-slash-ai-bets-chip-exposure-has-halved-from-its-2026-peak/",
+   "en"
+  ],
+  [
+   "2026-12-24T22:21:00Z",
+   "Crypto Market Today, Dec. 24: Bitcoin, Ethereum, and Solana Climb as Wall Street's Holiday Optimism Spills Into Crypto",
+   "https://www.fool.com/coverage/stock-market-today/2026/12/24/crypto-market-today-dec-24-bitcoin-ethereum-and-solana-climb-as-wall-street-s-holiday-optimism-spills-into-crypto/",
+   "en"
+  ],
+  [
+   "2026-12-24T21:10:00Z",
+   "Anthropic hits record high above $2T valuation on Claude 5.6 surge and Wall Street backing",
+   "https://www.thenews.com.pk/latest/1428944-anthropic-hits-record-high-above-2t-valuation-on-claude-56-surge-and-wall-street-backing",
+   "en"
+  ],
+  [
+   "2026-12-24T20:14:00Z",
+   "Wall Street cierra en verde en una jornada reducida previa a Navidad",
+   "https://forbes.com.mx/wall-street-cierra-en-verde-en-una-jornada-reducida-previa-a-navidad/",
+   "es"
+  ],
+  [
+   "2026-12-24T18:37:00Z",
+   "Wall Street cierra en verde la jornada de Nochebuena por impulso de acciones de gran capitalización",
+   "https://www.eleconomista.com.mx/mercados/wall-street-cierra-verde-jornada-nochebuena-impulso-acciones-gran-capitalizacion-20261224-850654.html",
+   "es"
+  ],
+  [
+   "2026-12-24T17:39:00Z",
+   "Goldman Sachs-backed firm to acquire Messi's ad agency VCCP",
+   "https://punchng.com/goldman-sachs-backed-firm-to-acquire-messis-advertising-agency/",
+   "en"
+  ],
+  [
+   "2026-12-24T15:15:00Z",
+   "La prolongation de la trêve commerciale soutient Wall Street",
+   "https://www.lalibre.be/economie/placements/2026/12/24/la-prolongation-de-la-treve-commerciale-soutient-wall-street-TERQTPIS3NFYTGU6IDTH6KTRFE/",
+   "fr"
+  ],
+  [
+   "2026-12-24T14:50:00Z",
+   "Wall Street Expects AMD Stock to Jump 33% by the End of 2027. Can It Deliver?",
+   "https://www.aol.com/articles/wall-street-expects-amd-stock-145002000.html",
+   "en"
+  ],
+  [
+   "2026-12-24T14:48:00Z",
+   "Is the Stock Market Open on Christmas Eve and Christmas Day? NYSE and Nasdaq Hours and Early Close Explained",
+   "https://www.ibtimes.com.au/us-stock-market-hours-christmas-eve-2026-1881772",
+   "en"
+  ],
+  [
+   "2026-12-24T14:44:00Z",
+   "Wall Street rises on Christmas Eve as the U.S. and China extend trade truce",
+   "https://seekingalpha.com/news/4686614-wall-street-rises-on-christmas-eve-as-the-us-and-china-extend-trade-truce",
+   "en"
+  ],
+  [
+   "2026-12-24T14:01:00Z",
+   "NASA Awards Voyager Approx. $160 Million Moon Base Contract: NYSE Content Update",
+   "https://www.simcoereformer.ca/press-releases/pr-newswire/nasa-awards-voyager-approx-160-million-moon-base-contract-nyse-content-update/",
+   "en"
+  ],
+  [
+   "2026-12-24T10:00:00Z",
+   "Blackstone Acquires Greece's Skroutz By Majority Stake",
+   "https://www.esmmagazine.com/technology/blackstone-acquires-majority-stake-in-greek-online-marketplace-skroutz-329002",
+   "en"
+  ],
+  [
+   "2026-12-24T07:20:00Z",
+   "Former Wall Street Analyst's ONYX Develops Software to Simplify Social Media Content Creation for Businesses",
+   "https://www.simcoereformer.ca/press-releases/newsfile/former-wall-street-analysts-onyx-develops-software-to-simplify-social-media-content-creation-for-businesses/",
+   "en"
+  ],
+  [
+   "2026-12-23T22:34:00Z",
+   "Wall Street rallies into Christmas as Aussie dollar finds its level",
+   "https://www.macrobusiness.com.au/2026/12/wall-street-rallies-into-christmas-as-aussie-dollar-finds-its-level/",
+   "en"
+  ],
+  [
+   "2026-12-23T21:45:00Z",
+   "US stocks rise, stoking 'Santa Claus rally' hopes despite high inflation",
+   "https://www.freemalaysiatoday.com/category/business/2026/12/24/us-stocks-rise-stoking-santa-claus-rally-hopes-despite-high-inflation",
+   "en"
+  ],
+  [
+   "2026-12-23T21:00:00Z",
+   "Morgan Stanley says mortgage rates stay above 7% through 2027, with little relief in sight",
+   "https://247wallst.com/cards/anyone-waiting-for-rate-relief-to-unlock-housing-affordabili-podcast-episode-01majes4xccpspwshhmg7c27zk",
+   "en"
+  ],
+  [
+   "2026-12-25T16:49:00Z",
+   "Ellips to Showcase Five AI-Powered Potato and Onion Grading Solutions at Potato Expo 2027",
+   "https://www.potatopro.com/news/2026/ellips-showcase-five-ai-powered-potato-and-onion-grading-solutions-potato-expo-2027",
+   "en"
+  ],
+  [
+   "2026-12-25T16:07:00Z",
+   "Dreame drops standalone CES 2027 booth amid financial troubles · TechNode",
+   "https://technode.com/2026/12/26/dreame-drops-standalone-ces-2027-booth-amid-financial-troubles/",
+   "en"
+  ],
+  [
+   "2026-12-24T15:23:00Z",
+   "Arab News | MWL head meets Indian PM, attends religious leaders summit in New Delhi",
+   "https://www.arabnews.com/saudi-arabia/mwl-head-meets-indian-pm-attends-religious-leaders-summit-in-new-delhi-3017666",
+   "en"
+  ],
+  [
+   "2026-12-23T15:23:00Z",
+   "Samsung mostrará sus nuevos electrodomésticos Bespoke AI en el CES 2027: un frigorífico de 702 litros y un horno con IA",
+   "https://www.notimerica.com/ciencia-tecnologia/noticia-samsung-mostrara-nuevos-electrodomesticos-bespoke-ai-ces-2027-frigorifico-702-litros-horno-ia-20261223162324.html",
+   "es"
+  ],
+  [
+   "2026-12-23T12:00:00Z",
+   "Google and LG's Big Car Tech Reveal is Set for CES 2027",
+   "https://phandroid.com/2026/12/23/google-and-lgs-big-car-tech-reveal-is-set-for-ces-2027/",
+   "en"
+  ],
+  [
+   "2026-12-23T08:35:00Z",
+   "Angelini Pharma to Present at the 45th Annual J.P. Morgan Healthcare Conference",
+   "https://www.elliotlakestandard.ca/press-releases/globe-newswire/angelini-pharma-to-present-at-the-45th-annual-j-p-morgan-healthcare-conference/",
+   "en"
+  ],
+  [
+   "2026-12-23T05:26:00Z",
+   "Gujarat will host the Global Drone Summit 2027 (GDS 2027) at the National Forensic Sciences University (NFSU), Gandhinagar, on January 11-12, alongside the Vibrant Gujarat Global Summit 2027.",
+   "https://www.thehindubusinessline.com/news/gujarat-to-host-global-drone-summit-alongside-vibrant-gujarat-on-jan-11-12-2027/article71847793.ece",
+   "en"
+  ],
+  [
+   "2026-12-23T05:00:00Z",
+   "British climber reaches Kilimanjaro summit in 10 hours",
+   "https://www.asianimage.co.uk/news/26839506.british-climber-reaches-kilimanjaro-summit-10-hours/",
+   "en"
+  ],
+  [
+   "2026-12-22T20:50:00Z",
+   "Kazakhstan Advances Strategic and Economic Partnerships at G20 Summit in Miami",
+   "https://www.finanznachrichten.de/nachrichten-2026-12/70452992-kazakhstan-advances-strategic-and-economic-partnerships-at-g20-summit-in-miami-296.htm",
+   "en"
+  ],
+  [
+   "2026-12-22T20:43:00Z",
+   "US-based non-profit Aspire ED Project to host Free AI Summit in Accra",
+   "https://www.myjoyonline.com/us-based-non-profit-aspire-ed-project-to-host-free-ai-summit-in-accra/",
+   "en"
+  ],
+  [
+   "2026-12-22T17:58:00Z",
+   "Analysis: What Did COP31 Mean For Human Health? – Global Climate and Health Alliance",
+   "https://thedailyblog.co.nz/analysis-what-did-cop31-mean-for-human-health-global-climate-and-health-alliance/",
+   "en"
+  ],
+  [
+   "2026-12-22T12:28:00Z",
+   "El America Business Forum cerró en Miami con Trump, Milei, Bessent y Shakira",
+   "https://mercado.com.ar/eventos/el-america-business-forum-cerro-en-miami-con-trump-milei-bessent-y-shakira",
+   "es"
+  ],
+  [
+   "2026-12-22T10:21:00Z",
+   "Gokongwei-led JG Summit to acquire 49% stake in DHL Supply Chain Philippines",
+   "https://www.rappler.com/business/jg-summit-stake-dhl-supply-chain/",
+   "en"
+  ],
+  [
+   "2026-12-22T06:51:00Z",
+   "Former Xiaomi executive Wang Teng's sleep tech startup ISHO to make global debut at CES 2027 · TechNode",
+   "https://technode.com/2026/12/22/former-xiaomi-executive-wang-tengs-sleep-tech-startup-isho-to-make-global-debut-at-ces-2027/",
+   "en"
+  ],
+  [
+   "2026-12-21T17:04:00Z",
+   "What's Next for Solar Power? The World's No.1 Solar Generator Brand Will Reveal It at CES 2027",
+   "https://www.timminspress.com/press-releases/globe-newswire/whats-next-for-solar-power-the-worlds-no-1-solar-generator-brand-will-reveal-it-at-ces-2027/",
+   "en"
+  ],
+  [
+   "2026-12-20T17:51:00Z",
+   "World Hindu Economic Forum Draws 4,800 Delegates From 61 Countries; BMC Outlines ₹81,000-Cr Infrastructure Push",
+   "https://www.freepressjournal.in/mumbai/world-hindu-economic-forum-draws-4800-delegates-from-61-countries-bmc-outlines-81000-cr-infrastructure-push",
+   "en"
+  ],
+  [
+   "2026-12-18T23:37:00Z",
+   "PRA Unveils Inaugural Retirement Summit to Position PH as Premier Retirement Destination — Business",
+   "https://asianjournal.com/business/business-news/pra-unveils-inaugural-retirement-summit-to-position-ph-as-premier-retirement-destination/",
+   "en"
+  ],
+  [
+   "2026-12-17T14:53:00Z",
+   "Media Advisory - Terrestar Solutions highlights Hybrid satellite-cellular IoT solutions at CES 2027 in Las Vegas",
+   "https://www.simcoereformer.ca/press-releases/pr-newswire/media-advisory-terrestar-solutions-highlights-hybrid-satellite-cellular-iot-solutions-at-ces-2027-in-las-vegas/",
+   "en"
+  ],
+  [
+   "2026-12-16T15:30:00Z",
+   "Sheikh Joaan attends 15th Olympic Summit in Switzerland",
+   "https://www.qatar-tribune.com/article/270108/latest-news/sheikh-joaan-attends-15th-olympic-summit-in-switzerland",
+   "en"
+  ],
+  [
+   "2026-12-14T20:16:00Z",
+   "Trump confirms signing of India-US trade deal at G20 Leaders' Summit in Miami",
+   "https://newsindiatimes.com/trump-confirms-signing-of-india-us-trade-deal-at-g20-leaders-summit-in-miami/",
+   "en"
+  ],
+  [
+   "2026-12-14T15:50:00Z",
+   "Trump convenes G20 summit in Miami at Trump National Doral Golf Club",
+   "https://pravdareport.com/news/world/176976-g20-summit-miami-2026/",
+   "en"
+  ],
+  [
+   "2026-12-14T14:45:00Z",
+   "Trump Hosts World Leaders in Florida for Economic Summit — G20 Live Updates",
+   "https://cedarnews.net/newstasks/1282515/trump-hosts-world-leaders-florida-economic-summit/",
+   "en"
+  ],
+  [
+   "2026-12-12T20:21:00Z",
+   "Svahn Wins Davos Sprint as Schmidt Lands First World Cup Podium",
+   "https://fasterskier.com/2026/12/svahn-schmidt-davos-sprint-2026",
+   "en"
+  ],
+  [
+   "2026-12-12T20:20:00Z",
+   "Trump's United States Excludes South Africa from 2026 G20 Summit in Miami",
+   "https://kenya-today.com/report-trumps-united-states-excludes-south-africa-from-2026-g20-summit-in-miami-42181/",
+   "en"
+  ],
+  [
+   "2026-12-12T16:58:00Z",
+   "Qatar Chamber participates in 7th Arab-French Economic Summit in Paris",
+   "https://www.gulf-times.com/article/740091/business/qatar-chamber-participates-in-7th-arab-french-economic-summit-in-paris",
+   "en"
+  ],
+  [
+   "2026-12-12T10:14:00Z",
+   "COP32: Ethiopia's Chance To Restore Trust In Global Climate Diplomacy",
+   "https://www.thereporterethiopia.com/54019/",
+   "en"
+  ],
+  [
+   "2026-11-28T05:57:00Z",
+   "COP31 outcome reality check for process not delivering at pace climate crisis demands: Scientists",
+   "https://www.thehindu.com/news/national/cop31-outcome-reality-check-for-process-not-delivering-at-pace-climate-crisis-demands-scientists/article71753615.ece",
    "en"
   ]
  ]

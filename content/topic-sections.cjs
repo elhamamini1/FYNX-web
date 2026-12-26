@@ -457,5 +457,6 @@ module.exports = {
     tools: [['Submit a tip', 'Tell the newsroom what you know.', '/submit-a-tip'], T.filings, ['Fraud checkup', 'Check how well your own accounts are protected.', '/personal-finance/security-checkup']]
   },
   ...require('./topic-sections-markets.cjs')(S, T),
-  ...require('./topic-sections-life.cjs')(S, T)
+  ...require('./topic-sections-life.cjs')(S, T),
+  ...require('./topic-sections-money.cjs')(S, T)
 };

@@ -1,4 +1,4 @@
-/* FYNX Puzzles & Games: a daily challenge, word clues, finance trivia, market math and sudoku, with difficulty
+/* FYNX Puzzles & Games: a daily challenge, word clues, finance trivia, market math, sudoku and a crossword (crossword.js), with difficulty
    levels, scoring and progress saved in this browser. Everything is original; answers are checked locally. */
 (function (root) {
   'use strict';
@@ -220,18 +220,19 @@
         'Daily challenge: ' + (done ? done.score + '/' + done.total + ' today' : 'not played today'),
         'Streak: ' + streak + (streak === 1 ? ' day' : ' days') + (s.best ? ' (best ' + s.best + ')' : ''),
         ...['trivia', 'word', 'math'].filter(g => t[g]?.played).map(g => ({trivia: 'Trivia', word: 'Words', math: 'Math'})[g] + ': ' + t[g].correct + '/' + t[g].played),
+        ...(data.crossword?.best ? ['Best crossword: ' + clock(data.crossword.best)] : []),
         ...Object.entries(data.best || {}).map(([level, sec]) => 'Best sudoku (' + level + '): ' + clock(sec))
       ];
       statsBar.textContent = parts.join(' · ');
     }
     const clock = sec => Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
 
-    const GAMES = [['daily', 'Daily challenge'], ['word', 'Word clues'], ['trivia', 'Finance trivia'], ['math', 'Market math'], ['sudoku', 'Sudoku']];
+    const GAMES = [['daily', 'Daily challenge'], ['word', 'Word clues'], ['trivia', 'Finance trivia'], ['math', 'Market math'], ['sudoku', 'Sudoku'], ...(root.FynxCrossword ? [['crossword', 'Crossword']] : [])];
     let timer = 0;
     function open(id) {
       clearInterval(timer);
       [...tabs.children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.game === id)));
-      ({daily, word, trivia, math, sudoku: sudokuGame})[id]();
+      ({daily, word, trivia, math, sudoku: sudokuGame, crossword})[id]();
       try { const u = new URL(root.location.href); u.hash = id === 'daily' ? '' : id; root.history.replaceState(root.history.state, '', u); } catch {}
     }
     GAMES.forEach(([id, label]) => { const b = btn(label, () => open(id)); b.dataset.game = id; tabs.append(b); });
@@ -296,7 +297,7 @@
       stage.replaceChildren(el('h2', 'Daily challenge · ' + new Intl.DateTimeFormat('en-US', {weekday: 'long', month: 'long', day: 'numeric'}).format(now())));
       if (past) {
         stage.append(el('p', 'You scored ' + past.score + ' out of ' + past.total + ' today. A new challenge starts at midnight your time.', 'pz-lead'),
-          el('p', 'Keep practising with word clues, trivia, market math or sudoku.', 'pz-note'));
+          el('p', 'Keep practising with word clues, trivia, market math, sudoku or the crossword.', 'pz-note'));
         return;
       }
       stage.append(el('p', 'Five questions: trivia, a word clue and market math. One try each; your score counts toward your streak.', 'pz-lead'));
@@ -405,9 +406,24 @@
       stage.append(el('p', 'Fill each row, column and 3×3 box with the digits 1 to 9. Use the arrow keys to move.', 'pz-note'), status, board, actions);
     }
 
+    // The daily crossword keeps its letters for the day; a random one does not.
+    function crossword(seed = null) {
+      const day = localDay(now()), today = seed == null, kept = data.crossword?.day === day ? data.crossword.letters : null;
+      stage.replaceChildren(el('h2', today ? 'Daily crossword' : 'Crossword'), el('p', 'A small grid about money and markets, new every day. Tap a square twice to switch between across and down.', 'pz-note'));
+      const tick = root.FynxCrossword.play(stage, today ? day : 'extra-' + seed, {el, btn, clock,
+        saved: today ? kept : null,
+        save: today ? letters => { data = {...data, crossword: {...data.crossword, day, letters}}; save(store, data); } : null,
+        solved: sec => { if (today && data.crossword?.solved === day) return; const best = data.crossword?.best; commit(tally({...data, crossword: {...data.crossword, ...(today ? {solved: day} : {}), ...(sec && (!best || sec < best) ? {best: sec} : {})}}, 'crossword', true)); },
+        another: [[today ? 'Play another' : 'New crossword', () => crossword(Date.now())], ...(today ? [] : [['Back to the daily crossword', () => crossword()]])]
+      });
+      timer = root.setInterval(tick, 1000);
+    }
+
     stats();
     const start = (root.location?.hash || '').slice(1);
     open(GAMES.some(([id]) => id === start) ? start : 'daily');
+    // A menu link to another game on this page changes only the address.
+    root.addEventListener?.('hashchange', () => { const id = root.location.hash.slice(1) || 'daily'; if (host.contains(app) && GAMES.some(([g]) => g === id) && tabs.querySelector('[aria-pressed=true]')?.dataset.game !== id) open(id); });
     return {open};
   }
 

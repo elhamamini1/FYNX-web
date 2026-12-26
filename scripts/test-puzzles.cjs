@@ -119,3 +119,33 @@ test('a wrong trivia answer is marked, the right one shown, and the tally saved;
   assert.equal(open.value, '7', 'only digits 1–9 are kept');
   assert.equal(w.document.querySelectorAll('[role=row]').length, 9);
 });
+
+const C = require('../assets/js/crossword.js');
+test('every daily crossword connects, and every run of letters is an answer with a clue', () => {
+  for (const {answer, clue} of C.WORDS) { assert.match(answer, /^[A-Z]{3,10}$/); assert.ok(!clue.toUpperCase().includes(answer), answer); }
+  for (let d = 0; d < 60; d++) {
+    const g = C.build('2027-' + d), runs = [];
+    for (const down of [false, true]) for (let a = 0; a < (down ? g.width : g.height); a++) {
+      let run = '';
+      for (let b = 0; b <= (down ? g.height : g.width); b++) { const c = b < (down ? g.height : g.width) ? g.cells[down ? b * g.width + a : a * g.width + b] : ''; if (c) run += c; else { if (run.length > 1) runs.push(run); run = ''; } }
+    }
+    assert.deepEqual(runs.sort(), g.words.map(w => w.answer).sort()); assert.ok(g.words.length >= 9 && g.width <= 10);
+    assert.deepEqual(C.build('2027-' + d).cells, g.cells);
+  }
+});
+
+test('the crossword opens from its link, keeps the letters of the day, checks them and records a finish', () => {
+  const day = new Date(2026, 11, 26, 9), g = C.build('2026-12-26');
+  const w = page('#crossword'); w.eval(fs.readFileSync(path.join(__dirname, '../assets/js/crossword.js'), 'utf8'));
+  const d = w.document, host = d.querySelector('[data-world-feature]'), start = () => w.FynxPuzzles.mount(host, {now: () => day});
+  const type = (input, v) => { input.value = v; input.dispatchEvent(new w.Event('input')); };
+  start(); assert.equal(d.querySelector('.pz-tabs [aria-pressed=true]').textContent, 'Crossword');
+  let boxes = [...d.querySelectorAll('.pz-square input')]; const letters = g.cells.filter(Boolean); assert.equal(boxes.length, letters.length);
+  type(boxes[0], letters[0] === 'Z' ? 'a' : 'z'); [...d.querySelectorAll('.pz-actions button')].find(b => b.textContent === 'Check').click();
+  assert.match(d.querySelector('.pz-progress').textContent, /^1 letter is wrong/); assert.ok(boxes[0].classList.contains('is-wrong'));
+  start(); boxes = [...d.querySelectorAll('.pz-square input')]; assert.ok(boxes[0].value, 'kept after coming back');
+  boxes.forEach((b, i) => type(b, letters[i].toLowerCase()));
+  assert.match(d.querySelector('.pz-progress').textContent, /^Solved in/);
+  const saved = JSON.parse(w.localStorage.getItem('fynx.puzzles.v1')); assert.equal(saved.totals.crossword.correct, 1);
+  start(); assert.equal(JSON.parse(w.localStorage.getItem('fynx.puzzles.v1')).totals.crossword.played, 1, 'counted once a day');
+});

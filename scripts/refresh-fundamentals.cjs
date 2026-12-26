@@ -24,6 +24,8 @@ function combine({tickers, revenue, revenuePrior, netIncome, equity, debtLong, d
     const i = revenue.findIndex(m => m.has(cik)), now = i < 0 ? null : revenue[i].get(cik), prior = i < 0 ? null : revenuePrior[i].get(cik) ?? null;
     const long = debtLong.get(cik), debt = finite(long) ? long + (debtCurrent.get(cik) || 0) : debtTotal.get(cik) ?? null;
     const row = {cik, revenue: now, revenuePrior: prior, netIncome: netIncome.get(cik) ?? null, equity: equity.get(cik) ?? null, debt, dividends: first(dividends, cik)};
+    // A profit filed in the wrong unit is left out; same rule as assets/js/desk/screener-core.js.
+    if (Math.abs(row.netIncome) > 1e10 && Math.abs(row.netIncome) > 5 * Math.max(row.revenue || 0, Math.abs(row.equity || 0))) row.netIncome = null;
     if ([row.revenue, row.netIncome, row.equity].some(finite)) companies[symbol.replace('-', '.')] = companies[symbol] = row;
   }
   return companies;

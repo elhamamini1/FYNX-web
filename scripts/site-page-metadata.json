@@ -844,5 +844,25 @@
     "name": "What’s new in FYNX: product updates",
     "description": "New FYNX pages, tools and changes, newest first.",
     "image": "company"
+  },
+  "lists.html": {
+    "name": "Company lists and rankings: largest, most profitable, by country",
+    "description": "Rank companies by market value, sales, profit or debt, by industry and by country, with live lists you can sort and download.",
+    "image": "company"
+  },
+  "topics.html": {
+    "name": "All FYNX topics, places and tools from A to Z",
+    "description": "Every FYNX news section, state, country, market page and tool in one alphabetical list you can search.",
+    "image": "company"
+  },
+  "apps.html": {
+    "name": "FYNX apps: iPhone, web and Terminal",
+    "description": "Get FYNX on iPhone, add the website to your Home Screen, or open FYNX Terminal on a computer.",
+    "image": "company"
+  },
+  "member-benefits.html": {
+    "name": "FYNX member benefits: what each plan includes",
+    "description": "What you get with a free FYNX account, Essential, Plus and Professional, with a link to each benefit.",
+    "image": "company"
   }
 }
