@@ -1032,7 +1032,7 @@
    "veto": "column (?:of (?:smoke|tanks|ash))|spinal column|steering column|ash column|legal opinion|second opinion|opinion polls?|public opinion|fifth column|voice:? (?:assistant|note)|letters? to the editor|editorial ?[:|]|\\| ?editorials?|poll:"
   },
   "editorials": {
-   "strong": "editorials?(?: ?[:|-]| board| roundup| comment| view)|\\| ?editorials?|- editorials?|our view ?[:|]?|the .{3,30} view on|editorial board|the guardian view|(?:times|post|herald|tribune|sun|globe|star|journal|gazette|news|telegraph|express) view(?: ?[:|])|(?:times|post|herald|tribune|globe|star|journal) editorial|editor.s (?:view|note|comment|desk)|leader ?: ",
+   "strong": "editorials?(?: ?[:|-]| board| roundup| comment| view)|\\| ?editorials?|- editorials?|our view ?[:|]?|the .{3,30} view on|editorial board|the guardian view|(?:times|post|herald|tribune|sun|globe|star|journal|gazette|news|telegraph|express) view(?: ?[:|])|(?:times|post|herald|tribune|globe|star|journal) editorial|editor.s (?:view|note|comment|desk)",
    "veto": "editorial (?:director|assistant|staff|team|independence|cartoons?|shoot|photo|intern|calendar|policy|policies)|editorials? director|magazine editorial shoot|pre-editorial"
   },
   "letters": {
