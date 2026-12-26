@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-26: More news, a Market Desk photo, fresher videos and research charts on the homepage
+
+- Latest news: a "More news" button adds six stories at a time. It uses the rest of the current feed, then the other desks (finance, technology, economics, energy, stocks, crypto, world, industries, politics). Every added story has its own article photo, and no story or photo repeats.
+- Market Desk: shows the next story with its own photo, which is not one of the cards above it.
+- FYNX TV on the homepage and workspace home: the newest video from each channel comes first, so one busy channel no longer fills the row. The rows also check for new videos when the reader returns to the tab. The homepage adds "More videos" and "More podcasts" buttons and the time of the last update.
+- What the numbers show: the three findings are charts with a choice of market or portfolio. `node scripts/build-landing-numbers.cjs` writes them into `index.html` from the research archive with the functions `/research/studies` uses; `--check` compares.
+- Test: `scripts/test-home-more.cjs`.
+
 ## 2026-12-26: Homepage search, news photos, menu icons and one theme switch
 
 - Homepage: the search box is back under the introduction, in place of the three ticker buttons.

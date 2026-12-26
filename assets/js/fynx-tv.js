@@ -223,24 +223,50 @@
 
   /* Compact rows for the workspace home and the landing page: <div data-fynx-tv-row="watch|listen"></div>.
      "watch" = live streams first, then the newest videos; "listen" = the newest podcast episodes. */
-  function rowHtml(type) {
-    if (type === 'listen') return grid('podcasts', {layout: 'row', limit: 4});
+  // The newest video from each channel comes first, so one busy channel cannot fill the row. The rest follow by date.
+  function mixed(list) {
+    const newest = list.slice().sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)), first = new Set(), seen = new Set();
+    for (const v of newest) { const key = v.source || v.show || v.publisher; if (!seen.has(key) && Date.now() - Date.parse(v.publishedAt) < 3 * 864e5) { seen.add(key); first.add(v); } }
+    return [...first, ...newest.filter(v => !first.has(v))];
+  }
+  const checked = d => Number.isFinite(Date.parse(d?.fetchedAt)) ? new Date(d.fetchedAt).toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit'}) : '';
+  /** A row that can grow: the button shows four more, and the line under it says when the list was last checked. */
+  function growing(html, row, total, shown, data) {
+    if (!row.dataset.ftvMore) return html;
+    const at = checked(data);
+    return html + '<div class="ftv-foot">' + (total > shown ? '<button type="button" class="ftv-more" data-ftv-grow>' + esc(row.dataset.ftvMore) + '</button>' : '')
+      + (at ? '<span>Updated ' + esc(at) + ' · checks for new ones every 15 minutes</span>' : '') + '</div>';
+  }
+  function rowHtml(row) {
+    const type = row.dataset.fynxTvRow, shown = Number(row.dataset.ftvShown) || 4;
+    if (type === 'listen') {
+      const d = state.podcasts?.data || cached('podcasts'), html = grid('podcasts', {layout: 'row', limit: shown});
+      return d ? growing(html, row, d.items.length, shown, d) : html;
+    }
     const live = state.live?.data || cached('live'), vids = state.videos?.data || cached('videos');
     if (!live && !vids && failures.has('videos') && failures.has('live')) return retry('videos');
     if (!live && !vids) return skeleton(4, 'ftv-row');
     const on = (onAir(live)?live.items:[]).filter(v => !v.world).slice(0, 2);
     const seen = new Set(on.map(v => v.id));
-    const rest = (vids?.items || live?.broadcasts || []).filter(v => !seen.has(v.id)).slice(0, 4 - on.length);
-    return '<div class="ftv-grid ftv-row">' + on.map(v => videoCard(v, 'live')).join('') + rest.map(v => videoCard(v, vids ? 'videos' : 'videos-live')).join('') + '</div>';
+    const all = mixed(vids?.items || live?.broadcasts || []).filter(v => !seen.has(v.id)), rest = all.slice(0, shown - on.length);
+    return growing('<div class="ftv-grid ftv-row">' + on.map(v => videoCard(v, 'live')).join('') + rest.map(v => videoCard(v, vids ? 'videos' : 'videos-live')).join('') + '</div>', row, on.length + all.length, shown, vids || live);
   }
   function mountRows() {
     const rows = Array.from(document.querySelectorAll('[data-fynx-tv-row]'));
     if (!rows.length) return;
-    const draw = () => rows.forEach(r => { const h = rowHtml(r.dataset.fynxTvRow); if (h && r.dataset.ftvHtml !== h) { r.innerHTML = h; r.dataset.ftvHtml = h; } });
+    const draw = () => rows.forEach(r => { const h = rowHtml(r); if (h && r.dataset.ftvHtml !== h) { r.innerHTML = h; r.dataset.ftvHtml = h; } });
     draw();
     const need = new Set(rows.flatMap(r => r.dataset.fynxTvRow === 'listen' ? ['podcasts'] : ['live', 'videos']));
     const refresh = () => { if (!document.hidden) need.forEach(k => load(k)); };
+    rows.forEach(r => r.addEventListener('click', e => {
+      if (!e.target.closest('[data-ftv-grow]')) return;
+      const before = r.querySelectorAll('.ftv-card').length;
+      r.dataset.ftvShown = (Number(r.dataset.ftvShown) || 4) + 4; draw();
+      r.querySelectorAll('.ftv-card')[before]?.focus({preventScroll: true});
+    }));
     let interval;
+    // Coming back to the tab shows what was published while it was in the background.
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && interval) refresh(); });
     function activate() { refresh(); clearInterval(interval); interval=setInterval(refresh,15*60000); }
     window.addEventListener('pagehide',()=>clearInterval(interval));
     window.addEventListener('pageshow',e=>{if(e.persisted && interval)activate();});
