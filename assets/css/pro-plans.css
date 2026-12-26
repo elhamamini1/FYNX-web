@@ -99,10 +99,15 @@ html body[data-web-catalog] .pro-hero .fxm-capture {
   text-decoration:none;color:var(--terminal-text);font:12px/1.5 ui-monospace,Menlo,monospace;
   border:1px solid var(--terminal-line);border-radius:9px;overflow:hidden;display:block;min-width:0;background:var(--terminal-panel)
 }
-.fxm-capture span {display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding:12px 16px}
-.fxm-capture span:last-child {color:var(--terminal-muted);font-size:11px}
-.fxm-capture:hover b {text-decoration:underline}
-.fxm-shot {aspect-ratio:3420/1850;background:#0b100f url('/assets/img/previews/terminal-commodities-1214.png') center/contain no-repeat}
+.fxm-capture > span {display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding:12px 16px}
+.fxm-capture > span:last-child {color:var(--terminal-muted);font-size:11px}
+.fxm-capture a:hover b {text-decoration:underline}
+.fxm-capture > span a {color:inherit;text-decoration:none}
+.fxm-tour {position:relative;background:#05080a}
+.fxm-tour video {display:block;width:100%;height:auto;aspect-ratio:16/9;cursor:pointer}
+.fxm-tour-controls {position:absolute;top:10px;right:10px;display:flex;gap:8px}
+html body[data-web-catalog] .fxm-tour-controls button {min-width:44px;min-height:44px;margin:0;padding:0 12px;border:1px solid #ffffff59;border-radius:6px;background:#0b100fd9;color:#fff;font:600 13px/1 Inter,system-ui,sans-serif;cursor:pointer}
+html body[data-web-catalog] .fxm-tour-controls button:focus-visible {outline:2px solid #fff;outline-offset:2px}
 .fxm-board-shot {aspect-ratio:2;background:#0b100f url('/assets/img/previews/terminal-plus-1214.png') top/cover no-repeat;border:1px solid var(--terminal-line);border-radius:4px}
 html body[data-web-catalog] .pro-hero aside.membership {
   grid-column:1/-1;display:flex;gap:8px 18px;flex-wrap:wrap;align-items:center;padding:16px 20px
@@ -117,7 +122,7 @@ html body[data-web-catalog] .fxm-plan.pro .fxm-btn:enabled {background:var(--ter
 @media(max-width:760px){
   html body[data-web-catalog][data-fynx-terminal] .pro-hero{grid-template-columns:minmax(0,1fr)}
   .fxm-capture{width:min(100%,400px);margin:auto}
-  .fxm-capture span{font-size:11px;padding:10px}
+  .fxm-capture > span{font-size:11px;padding:10px}
 }
 .fxm-fix{min-height:44px;padding:0 14px;border:1px solid currentColor;border-radius:4px;background:none;color:inherit;font:700 13px Inter,system-ui,sans-serif;cursor:pointer}
 .fxm-fix:focus-visible{outline:2px solid currentColor;outline-offset:3px}
