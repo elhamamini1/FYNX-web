@@ -85,4 +85,4 @@ html body[data-fynx-layout="landing"] :is(.fw-headline,.fw-study) { overflow-wra
 .fw-study>p:last-child { margin:0; color:var(--landing-muted); font-size:15px; line-height:1.55; }
 
 /* Black dark theme: these surfaces are shared with the white theme, which keeps the fallback value written in each rule. */
-html[data-theme=dark]{--dk-2a3830:#2e2e2e}
+:root{--dk-2a3830:#2e2e2e}
