@@ -189,4 +189,4 @@ body.macro-page .md-workspace,body.macro-page .md-ticker{font-family:Inter,Arial
 .md-tiny{display:block;font-size:10.5px;margin-top:4px;opacity:.8}
 
 /* Black dark theme: these surfaces are shared with the white theme, which keeps the fallback value written in each rule. */
-html[data-theme=dark]{--dk-111412:#0a0a0a;--dk-1c211e:#161616}
+:root{--dk-111412:#0a0a0a;--dk-1c211e:#161616}

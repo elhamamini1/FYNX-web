@@ -144,3 +144,17 @@ const sizing = require('../backend/developer-engine.cjs').risk('position-size', 
 assert.equal(sizing.position_size, '0.33');
 assert.equal(sizing.actual_risk_amount, '99.00');
 riskPage.window.close();
+
+// The home page example must give the engine's own answer for every risk it offers, and show the request that produced it.
+{
+  const page = new JSDOM(fs.readFileSync(path.join(root, 'api/index.html'), 'utf8'), {runScripts: 'outside-only'}), w = page.window, d = w.document, select = d.getElementById('risk-budget');
+  w.eval(fs.readFileSync(path.join(root, 'api/platform.js'), 'utf8'));
+  for (const option of select.options) {
+    select.value = option.value; select.onchange();
+    const sample = d.querySelector('[data-example="curl"] code').textContent, input = JSON.parse(sample.match(/-d '([\s\S]+)'/)[1]), real = require('../backend/developer-engine.cjs').risk('position-size', input), shown = JSON.parse(d.getElementById('risk-json').textContent).result;
+    assert.equal(input.risk_percent, String(parseFloat(option.value)));
+    for (const key of ['position_size', 'units', 'risk_amount', 'actual_risk_amount']) assert.equal(shown[key], real[key], `${option.value}: ${key} matches the engine`);
+    assert.equal(d.getElementById('risk-result').textContent, real.position_size + ' lots');
+  }
+  w.close();
+}

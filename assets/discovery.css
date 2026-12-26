@@ -132,4 +132,4 @@ main .product-seo-content.pp-compact{
 }
 
 /* Black dark theme: these surfaces are shared with the white theme, which keeps the fallback value written in each rule. */
-html[data-theme=dark]{--dk-0f1a15:#0a0a0a}
+:root{--dk-0f1a15:#0a0a0a}

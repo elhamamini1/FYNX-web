@@ -38,4 +38,4 @@ html[data-theme=dark] section.fxk .fxk-kicker,html[data-theme=dark] section.fxk 
 .fxk .fxk-card .fxk-meta{margin-top:auto}
 
 /* Black dark theme: these surfaces are shared with the white theme, which keeps the fallback value written in each rule. */
-html[data-theme=dark]{--dk-0b0f0e:#000000}
+:root{--dk-0b0f0e:#000000}
