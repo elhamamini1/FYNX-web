@@ -11,6 +11,7 @@ on:
     paths:
       - 'scripts/refresh-terminal-markets.cjs'
       - 'assets/js/desk/board-core.js'
+      - 'assets/js/desk/signals-core.js'
       - 'scripts/refresh-positioning.cjs'
       - 'scripts/refresh-scanner.cjs'
       - 'scripts/refresh-equities.cjs'

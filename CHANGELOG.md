@@ -7,6 +7,27 @@
 - The score, ranks, liquidation estimate and mining results are calculated in `assets/js/crypto/core.js`; every measure is described in `assets/js/crypto/metrics.js`. Robinhood is left out of the treasuries because its 10-Q says the coins belong to customers.
 - Content: `content/crypto-pages.cjs`. Build: `npm run build:crypto`, then `npm run build:site`. Check: `npm run test:crypto`.
 
+## 2026-12-26: Market signals, nine new pages
+
+- `/markets/technical-ratings`: a trend score for about 670 markets, every check behind it, and what followed the same rating over ten years.
+- `/markets/technical-levels`: support and resistance zones where several methods agree, with how often a move that size happened within a week.
+- `/markets/options-activity`: gamma by strike, flip point, call and put walls, contracts trading above their open interest, and the move priced into each expiry.
+- `/markets/chart-replay`: practice on past daily charts with the market and dates hidden, scored against holding.
+- `/markets/seasonality`, `/markets/ratios`, `/markets/currency-strength`, `/markets/crypto-sectors` and `/markets/crypto-what-if`.
+- Menus: a Signals column in the Markets menu, a Market signals group in the side menu and in FYNX Products.
+- Data job: `options.json` gains `flow` for each name, worked out from the whole option chain. Until the job runs, the page uses the published near strikes and says so.
+- Content and build: `node scripts/build-market-signals.cjs`. Arithmetic: `assets/js/desk/signals-core.js`. Checks: `tests/desk/market-signals.test.cjs`. Comparison with 13 platforms: `docs/PLATFORM-COMPARISON-2026-12-26.md`.
+
+## 2026-12-26: Terminal Pro Desk
+
+- 15 new Terminal functions. Companies: `STMT` (statements by year, quarter or trailing 12 months), `FCHART` (33 measures, up to six companies), `BANDS` (valuation against ten years of history), `RELVAL` (rank in the sector), `CREDIT` (Altman Z, Piotroski F, Beneish M, interest cover), `DVD` (dividends) and `REPORT` (a one-page report to print).
+- Markets and deals: `SCATTER`, `DEALS` (with a spread calculator), `PRIVATE` (SEC Form D rounds), `IPOCAL` and `FSEARCH` (search inside every SEC filing since 2001).
+- Portfolios: `STRESS` (past crises and your own shocks) and `ATTRIB` (sector choice against stock choice, versus the S&P 500).
+- `MENU` lists every function with a search box. The command bar suggests functions and markets while you type. Enter still runs exactly what was typed.
+- New DEAL FLOW desk and four panels: MAP, DEAL, PRIV and IPO. Stock pages link to the company functions.
+- Data: a new job, `refresh-private-markets.yml`, publishes Form D rounds and the IPO calendar twice a day. Until its first run, PRIVATE and IPOCAL read the SEC filing index.
+- Details, sources, formulas and limits: `docs/PRO-DESK.md`.
+
 ## 2026-12-25: World markets, law, sustainability, opinion and work sections
 
 - 34 new sections. World: Iran Conflict, US Economy. Markets: Asian, European, Emerging and Carbon Markets, Central Banks, Asset Management. Business: US Companies, Telecoms, Professional Services, Business Travel. Tech: Semiconductors, Startup Hubs. Work: People Moves, Recruitment & Hiring, Business Schools, Skills & Training, Business Books. Also Pictures, Athletics and Cycling.

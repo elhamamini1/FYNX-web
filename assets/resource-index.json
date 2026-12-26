@@ -1302,100 +1302,76 @@
     "keywords": "ETFs ETFs prices quotes today market data US stock funds International funds Factor and size funds Bond funds Commodity, Bitcoin and property funds Themes and industries"
   },
   {
-    "url": "/crypto",
-    "title": "Crypto Desk: Bitcoin On-Chain Data and Market Score",
-    "description": "See the state of the crypto market in one score, with bitcoin on-chain data, funding, large holders, company treasuries and ETFs. Free, with sources.",
+    "url": "/markets/technical-ratings",
+    "title": "Technical ratings for stocks, currencies, crypto and commodities",
+    "description": "See whether price trends point up or down for about 670 markets, read every check behind the score, and see what followed the same rating in the past.",
     "category": "Markets",
     "topic": "",
-    "keywords": "crypto dashboard bitcoin on-chain data crypto market score MVRV funding rates analytics"
+    "keywords": "Technical ratings technical analysis summary rating trend moving averages rsi macd buy sell signal scanner"
   },
   {
-    "url": "/crypto/on-chain",
-    "title": "Bitcoin On-Chain Charts: MVRV, SOPR, NUPL and More",
-    "description": "Free bitcoin on-chain charts since 2011: MVRV, SOPR, NUPL, realized price, active addresses, hash rate and more, each explained in plain words.",
+    "url": "/markets/technical-levels",
+    "title": "Support and resistance levels where several methods agree",
+    "description": "Find the price zones where averages, past highs and lows, Fibonacci, pivots and round numbers meet, with how often a move that size happened within a week.",
     "category": "Markets",
     "topic": "",
-    "keywords": "bitcoin on-chain charts MVRV SOPR NUPL realized price NVT Puell multiple active addresses hash rate long-term holders"
+    "keywords": "Support and resistance zones support resistance confluence pivot points fibonacci bollinger moving average levels"
   },
   {
-    "url": "/crypto/cycle",
-    "title": "Bitcoin Cycle Indicators Heatmap and Halving Chart",
-    "description": "Twelve bitcoin cycle indicators on one heatmap, ranked against their last four years, and the price after every halving compared day by day.",
+    "url": "/markets/options-activity",
+    "title": "Unusual options activity, gamma exposure and expected moves",
+    "description": "See gamma by strike, the flip point, call and put walls, contracts trading above their open interest, and the move priced into each expiry for 18 US stocks and funds.",
     "category": "Markets",
     "topic": "",
-    "keywords": "bitcoin cycle indicators heatmap bitcoin bull bear cycle halving chart market top bottom indicators"
+    "keywords": "Options activity and gamma unusual options activity gamma exposure gex max pain expected move put call ratio open interest skew"
   },
   {
-    "url": "/crypto/holders",
-    "title": "Bitcoin Whale Tracker: Large Holders and Supply",
-    "description": "See how much bitcoin large addresses hold, who added or reduced this week, and how many coins long-term holders are keeping. Updated every day.",
+    "url": "/markets/seasonality",
+    "title": "Seasonality charts: how each month has gone for 17 markets",
+    "description": "Ten years of monthly changes for the S&P 500, gold, Bitcoin and the main currency pairs, with this year drawn against the average year.",
     "category": "Markets",
     "topic": "",
-    "keywords": "bitcoin whale tracker large addresses long-term holder supply HODL waves bitcoin distribution by address balance"
+    "keywords": "Seasonality seasonals seasonality monthly returns best month worst month average year history"
   },
   {
-    "url": "/crypto/cost-basis",
-    "title": "Bitcoin Cost Basis Distribution: Where Coins Were Bought",
-    "description": "See the prices at which every bitcoin last moved, how many coins are in profit, and how many would change side if the price rises or falls.",
+    "url": "/markets/ratios",
+    "title": "Market ratios: gold to silver, Dow to gold, copper to gold and more",
+    "description": "Sixteen ratios that show which side of the market is winning, each with its place in its own history. Build your own from 180 markets.",
     "category": "Markets",
     "topic": "",
-    "keywords": "bitcoin cost basis distribution URPD bitcoin support resistance supply in profit average cost"
+    "keywords": "Market ratios gold silver ratio dow gold ratio copper gold ratio bitcoin gold ratio relative strength intermarket spread"
   },
   {
-    "url": "/crypto/futures",
-    "title": "Crypto Funding Rates and Open Interest Dashboard",
-    "description": "Compare funding rates and open interest for every perpetual future on Hyperliquid, with 30 days of funding history and rates on other exchanges.",
+    "url": "/markets/currency-strength",
+    "title": "Currency strength meter: eight major currencies ranked",
+    "description": "See which major currencies are strongest and weakest over a day, a week or a year, how they got there, and how every pair moved.",
     "category": "Markets",
     "topic": "",
-    "keywords": "crypto funding rates open interest perpetual futures funding rate history bitcoin funding compare exchanges"
+    "keywords": "Currency strength currency strength meter forex heat map strongest weakest currency matrix"
   },
   {
-    "url": "/crypto/liquidation-map",
-    "title": "Bitcoin Liquidation Map: Estimated Levels by Price",
-    "description": "See estimated prices where leveraged bitcoin, ether and other futures would be closed by force, with the method and assumptions shown in full.",
+    "url": "/markets/crypto-sectors",
+    "title": "Crypto sectors: which parts of the market are moving",
+    "description": "Compare networks, finance tokens, AI, meme coins and six more groups by value, trading and change, then open the coins inside each one.",
     "category": "Markets",
     "topic": "",
-    "keywords": "bitcoin liquidation map liquidation heatmap crypto liquidation levels leverage ETH SOL"
+    "keywords": "Crypto sectors crypto categories sectors heat map bitcoin dominance altcoin season defi ai meme layer 1 coins"
   },
   {
-    "url": "/crypto/treasuries",
-    "title": "Bitcoin and Crypto Treasury Companies: SEC Filings",
-    "description": "See which US-listed companies hold bitcoin and other crypto, how much they reported and what changed in a quarter, with a link to every SEC filing.",
+    "url": "/markets/crypto-what-if",
+    "title": "What if a coin had Bitcoin’s market cap? Crypto price calculator",
+    "description": "Work out a coin’s price if it reached the market value of Bitcoin, Ether or any other coin, and what your holding would be worth.",
     "category": "Markets",
     "topic": "",
-    "keywords": "bitcoin treasury companies companies that hold bitcoin crypto treasuries list Strategy MSTR holdings SEC filings"
+    "keywords": "Crypto market value calculator market cap calculator what if price coin with market cap of bitcoin ethereum potential"
   },
   {
-    "url": "/crypto/funds",
-    "title": "Bitcoin ETF and Crypto ETF List: Assets and Returns",
-    "description": "Compare every US-listed bitcoin, ether, Solana and crypto ETF by price, one-year return and net assets from SEC reports. Filter by type of fund.",
+    "url": "/markets/chart-replay",
+    "title": "Chart replay: practice trading on real past charts",
+    "description": "Step through real daily charts one bar at a time, buy or sell with practice money, and compare your result with simply holding. The market and dates stay hidden until the end.",
     "category": "Markets",
     "topic": "",
-    "keywords": "bitcoin ETF list crypto ETF ethereum ETF solana ETF net assets one year return leveraged bitcoin ETF"
-  },
-  {
-    "url": "/crypto/mining",
-    "title": "Bitcoin Mining Calculator: Profit, Hash Price and Pools",
-    "description": "Work out bitcoin mining profit, break-even price and payback with live difficulty and fees. See hash price, mining pools and the next halving.",
-    "category": "Markets",
-    "topic": "",
-    "keywords": "bitcoin mining calculator mining profitability hash price difficulty adjustment mining pools halving countdown"
-  },
-  {
-    "url": "/crypto/coins",
-    "title": "Crypto Prices, Gainers, Losers and Coin Converter",
-    "description": "Rank 500 coins by market value, gainers, losers and volume. Filter by category, convert between coins, compare two coins and see bitcoin’s share.",
-    "category": "Markets",
-    "topic": "",
-    "keywords": "crypto prices top gainers losers crypto market cap bitcoin dominance crypto converter compare coins categories"
-  },
-  {
-    "url": "/crypto/my-board",
-    "title": "My Crypto Board: Pin Bitcoin Charts and Set Levels",
-    "description": "Pin the bitcoin measures you follow to one board, set your own levels and see which were reached. No account needed; it stays in your browser.",
-    "category": "Markets",
-    "topic": "",
-    "keywords": "crypto dashboard custom bitcoin indicators watchlist on-chain levels"
+    "keywords": "Chart replay bar replay practice trading simulator backtest candlestick blind chart rewind history"
   },
   {
     "url": "/news/sentiment",
@@ -2497,5 +2473,101 @@
     "category": "Tools",
     "topic": "",
     "keywords": "finance API for developers"
+  },
+  {
+    "url": "/crypto",
+    "title": "Crypto Desk: Bitcoin On-Chain Data and Market Score",
+    "description": "See the state of the crypto market in one score, with bitcoin on-chain data, funding, large holders, company treasuries and ETFs. Free, with sources.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "crypto dashboard bitcoin on-chain data crypto market score MVRV funding rates analytics"
+  },
+  {
+    "url": "/crypto/on-chain",
+    "title": "Bitcoin On-Chain Charts: MVRV, SOPR, NUPL and More",
+    "description": "Free bitcoin on-chain charts since 2011: MVRV, SOPR, NUPL, realized price, active addresses, hash rate and more, each explained in plain words.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "bitcoin on-chain charts MVRV SOPR NUPL realized price NVT Puell multiple active addresses hash rate long-term holders"
+  },
+  {
+    "url": "/crypto/cycle",
+    "title": "Bitcoin Cycle Indicators Heatmap and Halving Chart",
+    "description": "Twelve bitcoin cycle indicators on one heatmap, ranked against their last four years, and the price after every halving compared day by day.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "bitcoin cycle indicators heatmap bitcoin bull bear cycle halving chart market top bottom indicators"
+  },
+  {
+    "url": "/crypto/holders",
+    "title": "Bitcoin Whale Tracker: Large Holders and Supply",
+    "description": "See how much bitcoin large addresses hold, who added or reduced this week, and how many coins long-term holders are keeping. Updated every day.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "bitcoin whale tracker large addresses long-term holder supply HODL waves bitcoin distribution by address balance"
+  },
+  {
+    "url": "/crypto/cost-basis",
+    "title": "Bitcoin Cost Basis Distribution: Where Coins Were Bought",
+    "description": "See the prices at which every bitcoin last moved, how many coins are in profit, and how many would change side if the price rises or falls.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "bitcoin cost basis distribution URPD bitcoin support resistance supply in profit average cost"
+  },
+  {
+    "url": "/crypto/futures",
+    "title": "Crypto Funding Rates and Open Interest Dashboard",
+    "description": "Compare funding rates and open interest for every perpetual future on Hyperliquid, with 30 days of funding history and rates on other exchanges.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "crypto funding rates open interest perpetual futures funding rate history bitcoin funding compare exchanges"
+  },
+  {
+    "url": "/crypto/liquidation-map",
+    "title": "Bitcoin Liquidation Map: Estimated Levels by Price",
+    "description": "See estimated prices where leveraged bitcoin, ether and other futures would be closed by force, with the method and assumptions shown in full.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "bitcoin liquidation map liquidation heatmap crypto liquidation levels leverage ETH SOL"
+  },
+  {
+    "url": "/crypto/treasuries",
+    "title": "Bitcoin and Crypto Treasury Companies: SEC Filings",
+    "description": "See which US-listed companies hold bitcoin and other crypto, how much they reported and what changed in a quarter, with a link to every SEC filing.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "bitcoin treasury companies companies that hold bitcoin crypto treasuries list Strategy MSTR holdings SEC filings"
+  },
+  {
+    "url": "/crypto/funds",
+    "title": "Bitcoin ETF and Crypto ETF List: Assets and Returns",
+    "description": "Compare every US-listed bitcoin, ether, Solana and crypto ETF by price, one-year return and net assets from SEC reports. Filter by type of fund.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "bitcoin ETF list crypto ETF ethereum ETF solana ETF net assets one year return leveraged bitcoin ETF"
+  },
+  {
+    "url": "/crypto/mining",
+    "title": "Bitcoin Mining Calculator: Profit, Hash Price and Pools",
+    "description": "Work out bitcoin mining profit, break-even price and payback with live difficulty and fees. See hash price, mining pools and the next halving.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "bitcoin mining calculator mining profitability hash price difficulty adjustment mining pools halving countdown"
+  },
+  {
+    "url": "/crypto/coins",
+    "title": "Crypto Prices, Gainers, Losers and Coin Converter",
+    "description": "Rank 500 coins by market value, gainers, losers and volume. Filter by category, convert between coins, compare two coins and see bitcoin’s share.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "crypto prices top gainers losers crypto market cap bitcoin dominance crypto converter compare coins categories"
+  },
+  {
+    "url": "/crypto/my-board",
+    "title": "My Crypto Board: Pin Bitcoin Charts and Set Levels",
+    "description": "Pin the bitcoin measures you follow to one board, set your own levels and see which were reached. No account needed; it stays in your browser.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "crypto dashboard custom bitcoin indicators watchlist on-chain levels"
   }
 ]

@@ -2517,7 +2517,7 @@ test('top bar: every original button is still reachable, and each menu entry pre
     const all = await page.$$eval('#fx-deskbar-list .fx-desk', b => b.map(x => x.dataset.tb));
     const row = await names('#fx-deskbar-list .fx-desk'), markets = await menu('fx-tb-markets'); await shot(page, 'topbar-markets.png');
     const research = await menu('fx-tb-research');
-    assert.deepEqual([...row, ...markets, ...research].sort(), [...all].sort()); assert.equal(all.length, 21);
+    assert.deepEqual([...row, ...markets, ...research].sort(), [...all].sort()); assert.equal(all.length, 22);
     assert.deepEqual(row, ['All desks', 'Live', 'Monitor', 'Floor', 'Studio', 'Dashboard', 'World', 'Economy']);
     await page.keyboard.press('Escape'); assert.equal(await page.isHidden('#fx-tb-research-menu'), true, 'Esc closes the menu'); assert.equal(await page.evaluate(() => document.activeElement.id), 'fx-tb-research');
     // A desk from a menu loads that desk and names it on the button.

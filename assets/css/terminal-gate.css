@@ -181,11 +181,12 @@ html .fx-plus .fx-get-pro {display:block;background:var(--am);color:#141410!impo
   html body.fx-terminal.fx-plus #tp-panic .fx-preview-link {padding-right:94px}
   .fx-plus .fx-deskbar .fx-deskbar-note {display:flex}
   .fx-plus .tr-nav {padding-block:3px}
-  html body.fx-terminal.fx-plus #fx-keys {display:grid;grid-template-columns:repeat(14,minmax(0,1fr));height:auto}
+  html body.fx-terminal.fx-plus #fx-keys {display:grid;grid-template-columns:repeat(15,minmax(0,1fr));height:auto}
   html body.fx-terminal.fx-plus #fx-keys .fx-key {padding:0;min-height:27px;white-space:nowrap}
 }
-@media(min-width:761px) and (max-width:1380px){
-  html body.fx-terminal.fx-plus #fx-keys {grid-template-columns:repeat(7,minmax(0,1fr))}
+@media(min-width:761px) and (max-width:1680px){
+  html body.fx-terminal.fx-plus #fx-keys {grid-template-columns:repeat(8,minmax(0,1fr))}
+  html body.fx-terminal.fx-plus #fx-keys .fx-key:last-child:nth-child(8n+7) {grid-column:span 2}
 }
 @media(max-width:760px){
   html body.fx-terminal.fx-plus .fx-top .fx-editbtn {display:inline-flex!important;align-items:center;justify-content:center;padding:0 7px;order:2;height:34px;font-size:11px}
@@ -200,5 +201,5 @@ html .fx-plus .fx-get-pro {display:block;background:var(--am);color:#141410!impo
   html body.fx-terminal.fx-plus #tr-nav {display:flex!important;overflow:hidden}
   .fx-plus .tr-nav .fx-plus-upgrade {display:none}
   html body.fx-terminal.fx-plus #fx-keys .fx-key {grid-column:span 2}
-  html body.fx-terminal.fx-plus #fx-keys .fx-key:nth-last-child(-n+2) {grid-column:span 3}
+  html body.fx-terminal.fx-plus #fx-keys .fx-key:is(:nth-last-child(2):nth-child(3n+1),:last-child:nth-child(3n+2)) {grid-column:span 3}
 }

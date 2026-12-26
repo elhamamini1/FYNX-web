@@ -8,6 +8,7 @@
 'use strict';
 const fs = require('node:fs/promises');
 const path = require('node:path');
+const Signals = require('../assets/js/desk/signals-core.js');
 
 const DAY = 86400000;
 const AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
@@ -167,6 +168,7 @@ function summarizeOptions(symbol, payload, now) {
     .map(c => ({contract: c.raw.option, type: c.type, strike: c.strike, expiry: c.expiry, ...contractRow(c.raw), volume: c.raw.volume}));
   return {symbol, price: round(spot, 4), change: round(d.price_change, 4), changePercent: round(d.price_change_percent, 3), bid: num(d.bid, 4), ask: num(d.ask, 4), bidSize: num(d.bid_size, 0), askSize: num(d.ask_size, 0), iv30: round(d.iv30, 3), iv30Change: round(d.iv30_change, 3),
     callVolume: callVol, putVolume: putVol, putCallVolume: callVol ? round(putVol / callVol, 3) : null, callOI, putOI, putCallOI: callOI ? round(putOI / callOI, 3) : null,
+    flow: Signals.flow(contracts.map(c => ({type: c.type, strike: c.strike, expiry: c.expiry, days: dte(c.expiry), iv: num(c.raw.iv, 4), gamma: num(c.raw.gamma, 6), delta: num(c.raw.delta, 3), oi: num(c.raw.open_interest, 0), volume: num(c.raw.volume, 0), last: num(c.raw.last_trade_price, 3)})), spot),
     asOf: payload.timestamp ? new Date(String(payload.timestamp).replace(' ', 'T') + (/[zZ+]/.test(String(payload.timestamp)) ? '' : 'Z')).toISOString() : iso(now), expiries: summary, mostActive: active, contracts: contracts.length};
 }
 async function fetchOptions(previous, now) {

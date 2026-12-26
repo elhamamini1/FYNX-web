@@ -328,6 +328,7 @@ window.FynxMarketsDesk = function (uid) {
     ['QLIB','Explore the strategy library and compare historical results.','btest'],
     ['AI LAB','Explore model forecasts and compare predictions with historical results.','mlpred'],
     ['STOCKS','Compare stocks, earnings and valuations.','value'],
+    ['DEAL FLOW','Follow mergers, private funding rounds and new listings from SEC filings.'],
     ['FOREX','Compare currency pairs, relative strength and economic releases.'],
     ['BONDS','Track yields and rate changes across maturities.'],
     ['CRYPTO','Compare digital assets, performance and volatility.'],
@@ -403,7 +404,8 @@ window.FynxMarketsDesk = function (uid) {
     ['F4','Macro',features.get('ECONOMY')],['F5','Edge',register('Edge Radar','Compare market regimes, volatility and positioning.','regime')],
     ['F6','Intel','/intelligence/'],['F7','Research','/pro?tool=watchlist#workbench'],['F8','Journal','/journal'],
     ['F9','Calc','/calculator'],['F10','Calendar','/calendar'],['F11','Options',features.get('OPTIONS')],['F12','World',features.get('WORLD')],
-    ['SET','Settings',register('Settings','Customize your Professional workspace and display preferences.')],['BLD','Build',build]
+    ['SET','Settings',register('Settings','Customize your Professional workspace and display preferences.')],
+    ['ALL','Functions',register('Every function','Search every Professional tool, from company statements and dividends to deals and stress tests.',null,'MENU','FUNCTIONS')],['BLD','Build',build]
   ];
   for (const [code,name,target] of keys) {
     const a=typeof target==='string'?link('',target,'fx-key'):typeof target==='function'?btn('','fx-key',target):locked('','fx-key',target);

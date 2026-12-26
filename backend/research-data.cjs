@@ -1,11 +1,11 @@
 'use strict';
-const C=require('./research-core.cjs'),E=require('./earnings-core.cjs'),F=require('./filings-core.cjs'),K=require('./investor-kit-core.cjs'),I=require('./insiders-core.cjs');
+const C=require('./research-core.cjs'),E=require('./earnings-core.cjs'),F=require('./filings-core.cjs'),K=require('./investor-kit-core.cjs'),I=require('./insiders-core.cjs'),S=require('./statements-core.cjs');
 const SEC_AGENT='FYNX Finance World Research https://www.fynxfinanceworld.com/contact.html';
 
 function createResearchService({fetcher=fetch,now=()=>Date.now()}={}) {
   const cache=new Map(),pending=new Map();let secTail=Promise.resolve(),lastSEC=0,secPause=0;
   async function body(url,limit=12000000,accept='application/json',extra={}) {
-    const sec=url.startsWith('https://data.sec.gov/')||url.startsWith('https://www.sec.gov/');
+    const sec=/^https:\/\/(data|www|efts)\.sec\.gov\//.test(url);
     if(sec) {
       if(now()<secPause)throw Error('SEC requested a pause. Please retry in a minute.');
       const turn=secTail.then(async()=>{const delay=Math.max(0,550-(now()-lastSEC));if(delay)await new Promise(resolve=>setTimeout(resolve,delay));lastSEC=now();});
@@ -123,6 +123,21 @@ function createResearchService({fetcher=fetch,now=()=>Date.now()}={}) {
         if(list.length&&unread===list.length)throw Error('SEC data is temporarily unavailable. Try again later or open SEC directly.');
         return {cik,name:String(sub.name||'').slice(0,160),forms,unread,source:'SEC EDGAR Form 4 filings',fetchedAt:new Date(now()).toISOString()};
       });
+    }
+    if(action==='statements') {
+      if(!/^\d{1,10}$/.test(String(params.cik))||Number(params.cik)<1)throw Object.assign(Error('Choose a valid SEC company.'),{status:400});
+      const cik=Number(params.cik);
+      return cached('statements:'+cik,12*3600000,async()=>S.statements(await json(`https://data.sec.gov/api/xbrl/companyfacts/CIK${String(cik).padStart(10,'0')}.json`,40000000),cik,now()));
+    }
+    if(action==='fulltext') {
+      const url=S.fullTextURL({q:params.q,forms:params.forms,from:params.from,to:params.to,offset:params.offset,cik:params.cik});
+      return cached('fts:'+url,1800000,async()=>({...S.fullText(await json(url,8000000)),source:'SEC EDGAR full-text search',fetchedAt:new Date(now()).toISOString()}));
+    }
+    if(action==='formd') {
+      const accession=String(params.accession||'');
+      if(!/^\d{1,10}$/.test(String(params.cik))||Number(params.cik)<1||!/^\d{10}-\d{2}-\d{6}$/.test(accession))throw Object.assign(Error('Choose a valid Form D filing.'),{status:400});
+      const url=S.formDURL(params.cik,accession);
+      return cached('formd:'+accession,7*86400000,async()=>{const round=S.formD(await body(url,2000000,'application/xml,text/xml'));if(!round)throw Error('This Form D notice could not be read.');return {round,url,source:'SEC EDGAR Form D',fetchedAt:new Date(now()).toISOString()};});
     }
     if(action==='macro') {
       // FRED public CSV download (no key). Ten years of monthly data plus one year to compute year-over-year inflation.

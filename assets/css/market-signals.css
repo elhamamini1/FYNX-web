@@ -1,0 +1,169 @@
+/* Market signals pages. Base type, tables, tiles and chart colors come from market-discovery.css. */
+.md #sg-out{min-height:420px}
+.md .sg-section{margin-top:34px;scroll-margin-top:180px}
+.md .sg-section>h2{margin-bottom:8px!important}
+.md .sg-note{color:var(--muted);font-size:14px;line-height:1.55;max-width:78ch;margin:0 0 12px}
+.md .sg-lead{font-size:16px;line-height:1.5;max-width:78ch;margin:12px 0}
+.md .sg-sub{margin:26px 0 10px!important}
+.md .sg-bar{margin:14px 0 16px}
+.md .sg-bar label{flex:0 1 240px}
+.md .sg-bar label:has(input[type=search]){flex:1 1 220px;max-width:360px}
+.md .sg-bar .md-tabs{padding-bottom:2px}
+.md .sg-bar>a{align-self:center;padding:10px 0}
+.md :is(.sg-table,.sg-map)+p{margin-top:10px}
+.md .sg-map+p{margin-bottom:14px}
+.md .sg-muted{color:var(--muted)}
+.md .sg-table tbody th,.md .sg-table tfoot th{background:none;font-weight:600;font-size:14px;color:var(--fynx-text);padding-block:9px;min-width:130px;white-space:normal}
+.md .sg-table tbody th small{font-weight:450}
+.md .sg-table .md-ticker{text-align:left;font-size:14px}
+.md .sg-table td{vertical-align:middle}
+.md .sg-stats .md-stat>strong{overflow-wrap:normal}
+.md .sg-stats .md-stat>small{line-height:1.4}
+
+/* Ratings */
+.md .sg-bands{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 18px}
+.md .sg-band{display:block;text-align:left;white-space:normal;padding:12px 14px;border-top:3px solid var(--tint)}
+.md .sg-band>*{display:block}
+.md .sg-band strong{font-size:25px;letter-spacing:-.03em;line-height:1.25}
+.md .sg-band i{height:4px;margin:6px 0;background:var(--line);border-radius:2px;overflow:hidden}
+.md .sg-band i b{display:block;height:100%;background:var(--tint)}
+.md .sg-band[aria-pressed=true]{background:var(--soft);box-shadow:inset 0 0 0 1px var(--fynx-text)}
+.md .sg-band.strong-up{--tint:var(--green)}.md .sg-band.up{--tint:color-mix(in srgb,var(--green) 55%,var(--line))}.md .sg-band.mixed{--tint:var(--muted)}
+.md .sg-band.down{--tint:color-mix(in srgb,var(--red) 55%,var(--line))}.md .sg-band.strong-down{--tint:var(--red)}
+.md .sg-rating{display:grid;grid-template-columns:128px 74px 34px;gap:10px;align-items:center}
+.md .sg-rating b{font-weight:620}
+.md .sg-rating small{text-align:right}
+.md .sg-meter,.md .sg-diverge{position:relative;display:block;height:6px;background:var(--line);border-radius:3px}
+.md .sg-meter::after,.md .sg-diverge::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--muted)}
+.md .sg-meter b,.md .sg-diverge b{position:absolute;top:0;bottom:0;border-radius:3px}
+.md :is(.sg-meter,.sg-diverge) b.up{background:var(--green)}.md :is(.sg-meter,.sg-diverge) b.down{background:var(--red)}
+.md .sg-term{font-size:13px;font-weight:560}
+.md .sg-flag{color:var(--fynx-text)!important;font-weight:600!important}
+.md .sg-detail{scroll-margin-top:180px;outline-offset:3px}
+.md .sg-detail .md-tools>a:empty{display:none}
+.md .sg-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px 34px}
+.md .sg-checks ul{list-style:none;margin:6px 0 0;padding:0}
+.md .sg-checks li{display:grid;grid-template-columns:minmax(0,1fr) auto 74px;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
+.md .sg-checks li b{text-align:right;font-weight:600}
+.md .sg-value{color:var(--muted)}
+
+/* Charts */
+.md .sg-chart .sg-mark{stroke:var(--muted);stroke-dasharray:3 4}
+.md .sg-chart .sg-marktext{fill:var(--fynx-text);font-weight:600}
+.md .sg-zone.up{fill:var(--red)}.md .sg-zone.down{fill:var(--green)}
+
+/* Chart replay */
+.md .sg-candles{border-block:1px solid var(--line);padding:10px 0;margin:4px 0 12px}
+.md .sg-candles svg{display:block;width:100%}
+.md .sg-candles text{font-size:11px;fill:var(--muted)}
+.md .sg-candles .up{fill:var(--green);stroke:var(--green)}.md .sg-candles .down{fill:var(--red);stroke:var(--red)}
+.md .sg-candles .entry{stroke:var(--fynx-text);stroke-dasharray:5 4}
+.md .sg-candles .entrytext{fill:var(--fynx-text);font-weight:650}
+.md .sg-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 6px}
+.md .sg-controls button{min-width:92px}
+.md .sg-controls .buy{border-color:var(--green);color:var(--green)}.md .sg-controls .sell{border-color:var(--red);color:var(--red)}
+.md .sg-controls .on.buy{background:var(--active);color:#fff}.md .sg-controls .on.sell{background:#a5323f;border-color:#a5323f;color:#fff}
+.md .sg-check{flex-direction:row!important;align-items:center!important;gap:8px!important;align-self:center;font-weight:600}
+.md .sg-check input{width:20px!important;height:20px;min-height:0!important;accent-color:var(--green)}
+
+/* Options */
+.md .sg-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:30px;align-items:start;margin:20px 0}
+.md .sg-pair.wide{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+.md .sg-pick{flex:0 1 260px}
+.md .sg-ladder{margin-top:10px;border-top:2px solid var(--fynx-text)}
+.md .sg-strike{display:grid;grid-template-columns:minmax(0,1fr) 92px minmax(0,1fr);align-items:center;min-height:25px;border-bottom:1px solid var(--line);font-size:13px}
+.md .sg-strike>b{text-align:center;font-weight:600}
+.md .sg-strike>b small{font-weight:600;line-height:1.2;color:var(--fynx-text)}
+.md .sg-strike.head{font-size:12px;color:var(--muted);min-height:32px}
+.md .sg-strike.head>span:first-child{text-align:right}
+.md .sg-side{display:flex;align-items:center;gap:7px}
+.md .sg-side.put{justify-content:flex-end}
+.md .sg-side i{height:13px;flex:0 1 auto;min-width:1px}
+.md .sg-side.put i{background:var(--red);border-radius:3px 0 0 3px}.md .sg-side.call i{background:var(--green);border-radius:0 3px 3px 0}
+.md .sg-side small{flex:none;font-size:11px}
+.md .sg-price{display:flex;justify-content:center;background:var(--fynx-text);color:var(--paper);font-size:12px;font-weight:650;padding:3px 0}
+.md .sg-split{display:grid;grid-template-columns:auto minmax(60px,1fr) auto;gap:12px;align-items:center;margin:4px 0 14px;font-weight:600;font-size:13px}
+.md .sg-split i{height:9px;background:var(--red);border-radius:3px;overflow:hidden}
+.md .sg-split i b{display:block;height:100%;background:var(--green);border-right:2px solid var(--paper)}
+
+/* Seasonality */
+.md .sg-months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin:14px 0;border-bottom:1px solid var(--line);padding-bottom:8px}
+.md .sg-months>div{display:grid;grid-template-rows:104px 78px auto;text-align:center;border-radius:5px}
+.md .sg-months>div.now{background:var(--soft)}
+.md .sg-months span{display:flex;flex-direction:column;align-items:center}
+.md .sg-up{justify-content:flex-end;border-bottom:1px solid var(--muted)}
+.md .sg-months i{width:min(100%,46px);min-height:2px}
+.md .sg-up i{background:var(--green);border-radius:3px 3px 0 0}.md .sg-down i{background:var(--red);border-radius:0 0 3px 3px}
+.md .sg-months b{font-size:12px;font-weight:600;padding:5px 0}
+.md .sg-season :is(td,th){padding:8px 9px}
+.md .sg-season tbody th,.md .sg-season tfoot th{min-width:64px}
+.md .sg-season tfoot :is(td,th){border-top:1px solid var(--line);font-weight:620}
+.md .sg-season td small{text-align:right}
+
+/* Ratios */
+.md .sg-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:10px;margin:14px 0 18px}
+.md .sg-card{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;text-align:left;white-space:normal;padding:13px 15px;line-height:1.35}
+.md .sg-card>*{display:block}
+.md .sg-card>span:first-child{font-size:13.5px}
+.md .sg-card strong{font-size:23px;letter-spacing:-.03em}
+.md .sg-card .sg-cardrow{display:flex;gap:6px;align-items:baseline;font-size:13px}
+.md .sg-card[aria-pressed=true]{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green);background:var(--soft)}
+.md .sg-place{position:relative;height:4px;background:var(--line);border-radius:2px;margin:11px 2px 6px}
+.md .sg-place b{position:absolute;top:-4px;width:4px;height:12px;margin-left:-2px;background:var(--fynx-text);border-radius:1px}
+
+/* Levels */
+.md .sg-zones{list-style:none;margin:10px 0 0;padding:0;border-top:2px solid var(--fynx-text)}
+.md .sg-zonerow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) 112px;gap:14px;align-items:center;padding:10px 0 10px 12px;border-bottom:1px solid var(--line);border-left:3px solid var(--green)}
+.md .sg-zonerow.up{border-left-color:var(--red)}
+.md .sg-zonerow strong{font-size:15px}
+.md .sg-strength{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:600}
+.md .sg-strength i{flex:0 0 70px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.md .sg-strength i b{display:block;height:100%;background:var(--fynx-text)}
+.md .sg-reach{text-align:right}
+.md .sg-pricerow{display:flex;gap:10px;align-items:baseline;justify-content:center;background:var(--fynx-text);color:var(--paper);padding:7px 12px;font-size:13px}
+.md .sg-pricerow strong{font-size:16px}
+
+/* Currency strength */
+.md .sg-rank{border-top:2px solid var(--fynx-text)}
+.md .sg-rank button{display:grid;grid-template-columns:22px 170px minmax(0,1fr) 74px;gap:14px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;min-height:46px;padding:7px 6px}
+.md .sg-rank button[aria-pressed=true]{background:var(--soft);box-shadow:inset 3px 0 #4777e5}
+.md .sg-rank .sg-diverge{height:14px;background:none}
+.md .sg-rank button>span:last-child{text-align:right;font-weight:650}
+.md .sg-pos{color:var(--muted)}
+.md .sg-cur b,.md .sg-cur small{display:inline;margin-right:7px}
+.md .sg-matrix tbody th{min-width:52px}
+
+/* Crypto */
+.md .sg-map{height:clamp(280px,27vw,380px)}
+@container (max-width:36px){.md .sg-map button b{writing-mode:vertical-rl}}
+.md .sg-answer>*{margin:0}
+.md .sg-answer>strong{display:block;font-size:clamp(30px,5vw,52px);letter-spacing:-.045em;line-height:1.2;overflow-wrap:anywhere}
+.md .sg-list{margin:0;padding-left:20px;max-width:78ch;line-height:1.6;font-size:15px}
+.md .sg-list li{margin:5px 0}
+.md .sg-form label[hidden]{display:none}
+
+@media(max-width:1000px){.md .sg-pair,.md .sg-pair.wide{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){
+  /* One row of tabs that scrolls sideways, as on the price boards. */
+  html body.research-page main.md[data-signals] .md-nav{display:flex!important;flex-wrap:nowrap;gap:0 20px;overflow-x:auto;scrollbar-width:none}
+  html body.research-page main.md[data-signals] .md-nav a{flex:none!important;width:auto!important;padding:14px 0 12px!important;background:none!important;min-height:44px;box-sizing:border-box;grid-column:auto!important}
+  .md .sg-table:not(.sg-matrix):not(.sg-season) :is(tbody th,thead th:first-child),.md :is(.sg-matrix,.sg-season) :is(tbody th,tfoot th,thead th:first-child){position:sticky;left:0;z-index:1;background:var(--paper);box-shadow:1px 0 var(--line)}
+  .md .sg-table tbody th{min-width:118px;max-width:146px}
+  .md .sg-season tbody th,.md .sg-matrix tbody th{min-width:52px}
+  .md .sg-bands{display:flex;overflow-x:auto;scrollbar-width:none;margin-inline:-14px;padding:0 14px}
+  .md .sg-band{flex:0 0 138px;padding:10px 12px}
+  .md .sg-bar label,.md .sg-pick,.md .sg-bar label:has(input[type=search]){flex:1 1 150px;max-width:none}
+  .md .sg-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.md .sg-controls button{min-width:0;padding-inline:6px}
+  .md .sg-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .md .sg-card{padding:11px 12px}.md .sg-card strong{font-size:20px}
+  .md .sg-strike{grid-template-columns:minmax(0,1fr) 74px minmax(0,1fr);font-size:12px}
+  .md .sg-zonerow{grid-template-columns:minmax(0,1fr) 78px;gap:4px 12px}
+  .md .sg-zonerow>div:nth-child(2){grid-column:1/-1;grid-row:2}
+  .md .sg-months{gap:2px}.md .sg-months small{font-size:10px}.md .sg-months b{font-size:10.5px}
+  .md .sg-rank button{grid-template-columns:14px 44px minmax(0,1fr) 62px;gap:10px}.md .sg-cur small{display:none}
+  .md .sg-rating{grid-template-columns:minmax(76px,auto) 34px}.md .sg-rating .sg-meter{display:none}.md .sg-rating b{white-space:normal}
+  .md .sg-table tbody th button+small{margin-top:-6px;padding-bottom:3px}
+  .md .sg-checks li{grid-template-columns:minmax(0,1fr) auto 66px}
+}
+@media(pointer:coarse){.md :is(.sg-ready,.md-commands) :is(button:not(.sg-map button),select,input:not([type=range])){min-height:44px}.md .sg-ready :is(input,select){font-size:16px}}
+@media(forced-colors:active){.md :is(.sg-side i,.sg-meter b,.sg-diverge b,.sg-months i,.sg-band i b){forced-color-adjust:none}}
