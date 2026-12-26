@@ -13,7 +13,9 @@
 .iv-bar{border-bottom:1px solid var(--fynx-line)}
 .iv-bar summary{display:grid;grid-template-columns:190px minmax(0,1fr) 120px;gap:14px;align-items:center;min-height:52px;cursor:pointer;list-style:none;font-size:13px}
 .iv-bar summary::-webkit-details-marker,.iv-gauge summary::-webkit-details-marker{display:none}
-.iv-bar-name::before,.iv-gauge-name::before{content:'+';display:inline-block;width:16px;color:var(--fynx-muted)}.iv-bar[open] .iv-bar-name::before,.iv-gauge[open] .iv-gauge-name::before{content:'−'}
+html body .dk-tool .iv-two .research-table{min-width:0}
+.iv-bar-name,.iv-gauge-name{padding-left:16px;text-indent:-16px}.iv-gauge-name small{text-indent:0}
+.iv-bar-name::before,.iv-gauge-name::before{content:'+';display:inline-block;width:16px;text-indent:0;color:var(--fynx-muted)}.iv-bar[open] .iv-bar-name::before,.iv-gauge[open] .iv-gauge-name::before{content:'−'}
 .iv-bar p{margin:0 0 14px 16px;font-size:12px;line-height:1.7;color:var(--fynx-muted);max-width:68ch}
 .iv-track{position:relative;height:18px;background:var(--desk-soft);border-radius:3px}
 .iv-track i{position:absolute;inset:0 auto 0 0;border-radius:3px;background:var(--desk-positive);opacity:.75}.iv-track i.down{background:var(--desk-negative,#b42318)}
@@ -32,7 +34,7 @@
 .iv-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.dk-tool .iv-two .card{min-width:0}
 .iv-gauge{border-top:1px solid var(--fynx-line)}.iv-gauge:last-child{border-bottom:1px solid var(--fynx-line)}
 .iv-gauge summary{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 150px;gap:18px;align-items:center;min-height:64px;padding:8px 0;cursor:pointer;list-style:none;font-size:13px}
-.iv-gauge-name small{display:block;margin-left:16px}.iv-gauge summary small{font-size:11px;color:var(--fynx-muted)}
+.iv-gauge-name small{display:block}.iv-gauge summary small{font-size:11px;color:var(--fynx-muted)}
 .iv-scale{position:relative;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--fynx-line),var(--fynx-muted))}.iv-scale i{position:absolute;top:-6px;width:4px;height:18px;margin-left:-2px;border-radius:2px;background:var(--fynx-text);box-shadow:0 0 0 2px var(--fynx-panel)}
 .iv-gauge-value{text-align:right;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}.iv-gauge-value small{display:block;font-weight:400}
 .iv-gauge-more{padding:4px 0 18px 16px}.iv-gauge-more p{font-size:12px;line-height:1.7;max-width:72ch}
@@ -40,5 +42,6 @@
 .iv-flag.risk>b{background:var(--desk-down-bg);color:var(--desk-negative,#b42318)}.iv-flag.good>b{background:var(--desk-up-bg);color:var(--desk-positive)}.dk-tool .iv-flag p{margin:3px 0 0;font-size:12px;line-height:1.6;color:var(--fynx-muted)}
 .research-page .dk-tool textarea{width:100%;min-height:170px;font:14px/1.7 'IBM Plex Mono',ui-monospace,monospace;padding:12px;border:1px solid var(--fynx-line);border-radius:5px;background:var(--fynx-panel);color:var(--fynx-text);resize:vertical}
 .dk-tool label.iv-tick{flex-direction:row;align-items:center;gap:10px;min-height:44px;font-size:12px}.research-page .dk-tool .iv-tick input{width:18px;height:18px;min-height:18px;flex:none;accent-color:var(--fynx-accent)}
+@media(min-width:1000px){.iv-menu{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 8px}.iv-group{grid-column:span var(--n)}.iv-cards{grid-template-columns:repeat(var(--n),minmax(0,1fr))}}
 @media(max-width:900px){.iv-two{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:700px){.iv-cards{grid-template-columns:minmax(0,1fr)}.iv-bar summary{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:10px 0}.iv-bar .iv-track{grid-column:1/-1;grid-row:2}.iv-weights>div{grid-template-columns:104px minmax(0,1fr) 72px;gap:9px}.iv-gauge summary{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}.iv-gauge .iv-scale{grid-column:1/-1;grid-row:2;margin:4px 0}.iv-gauge-more{padding-left:0}.research-page .dk-tool textarea{font-size:16px}}
+@media(max-width:700px){.iv-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.dk-tool .iv-card{padding:10px 11px}.dk-tool .iv-card span{display:none}.dk-tool .iv-card strong{font-size:13px}.iv-bar summary{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:10px 0}.iv-bar .iv-track{grid-column:1/-1;grid-row:2}.iv-weights>div{grid-template-columns:104px minmax(0,1fr) 72px;gap:9px}.iv-gauge summary{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}.iv-gauge .iv-scale{grid-column:1/-1;grid-row:2;margin:4px 0}.iv-gauge-more{padding-left:0}.research-page .dk-tool textarea{font-size:16px}}

@@ -24,7 +24,7 @@
   }
   /* r: a scanner row. f: a quality.json company. */
   function company(r, f, dps) {
-    const cap = r[5] > 0 ? r[5] : null, price = r[2], base = {symbol: r[0], name: r[1], price, change: r[3], volume: r[4], cap, sector: r[6] || 'Not classified', industry: r[7] || '', country: r[8] || '', facts: f || null, dps: dps || null};
+    const cap = r[5] > 0 ? r[5] : null, price = r[2], base = {symbol: r[0], name: String(r[1]).replace(/^(.*) \(The\)$/, 'The $1').replace(/ (Common|Ordinary) (Stock|Shares)\b.*$/, ''), price, change: r[3], volume: r[4], cap, sector: r[6] || 'Not classified', industry: r[7] || '', country: r[8] || '', facts: f || null, dps: dps || null};
     if (!f || !cap || !(price > 0)) return {...base, usable: false, streak: streak(dps?.slice(1))};
     const g = (k, i = 0) => finite(f[k]?.[i]) ? f[k][i] * 1000 : null, fin = FINANCIAL.has(base.sector), assets = g('assets'), equity = g('equity'), liabilities = g('liabilities') ?? (known(assets, equity) ? assets - equity : null);
     const ni = g('netIncome'), sales = g('revenue'), revenue = fin && sales > 0 && Math.abs(ni) > sales * .8 ? null : sales, ebit = g('operating'), cfo = g('cashFlow'), capex = g('capex'), long = g('debt'), debtNow = g('debtNow'), debt = long === null && debtNow === null ? null : (long || 0) + (debtNow || 0), cash = g('cash'), ca = g('current'), cl = g('currentDebts'), shares = g('shares');
@@ -126,7 +126,7 @@
   function checks(c, sectorPE) {
     const t = (v, f) => finite(v) ? f(v) : null, fin = FINANCIAL.has(c.sector);
     return [
-      ['Price', [['P/E below 20', c.ni <= 0 ? false : t(c.pe, v => v < 20)], [`P/E below the middle of its sector${finite(sectorPE) ? ` (${sectorPE.toFixed(0)})` : ''}`, c.ni <= 0 ? false : finite(sectorPE) ? t(c.pe, v => v < sectorPE) : null], ['Free cash flow yield above 5%', fin ? null : t(c.fcfYield, v => v > 5)], ['P/E no higher than profit growth', t(c.peg, v => v <= 1)]]],
+      ['Price', [['P/E below 20', finite(c.ni) && c.ni <= 0 ? false : t(c.pe, v => v < 20)], [`P/E below the middle of its sector${finite(sectorPE) ? ` (${sectorPE.toFixed(0)})` : ''}`, finite(c.ni) && c.ni <= 0 ? false : finite(sectorPE) ? t(c.pe, v => v < sectorPE) : null], ['Free cash flow yield above 5%', fin ? null : t(c.fcfYield, v => v > 5)], ['P/E no higher than profit growth', t(c.peg, v => v <= 1)]]],
       ['Growth', [['Sales grew last year', t(c.sales1, v => v > 0)], ['Sales grew 8% or more a year', t(c.sales5?.rate, v => v >= 8)], ['Profit grew 8% or more a year', t(c.profit5?.rate, v => v >= 8)], ['Gross margin held or rose', known(c.gross, c.grossWas) ? c.gross >= c.grossWas : null]]],
       ['Profit', [['Made a profit', t(c.ni, v => v > 0)], ['Five straight years of profit', c.profitable5], ['Return on equity above 15%', t(c.roe, v => v > 15)], ['Cash earned is more than profit', known(c.cfo, c.ni) ? c.cfo > c.ni : null]]],
       ['Financial health', [['Can cover short-term bills', t(c.currentRatio, v => v > 1)], ['Debt smaller than equity', c.debt === null ? null : t(c.debtEquity, v => v < 1) ?? false], ['Could repay debt from four years of free cash', c.debt === null || fin ? null : c.fcf > 0 ? c.debtYears <= 4 : false], ['Bankruptcy score in the safe zone', t(c.z, v => v > 3)]]],
@@ -154,8 +154,8 @@
     const say = (level, title, text) => flags.push({level, title, text}), names = rs => rs.slice(0, 6).map(r => r.symbol).join(', ') + (rs.length > 6 ? ` and ${rs.length - 6} more` : '');
     if (rows[0].weight > 20 && !rows[0].fund) say('watch', `${rows[0].symbol} is ${rows[0].weight.toFixed(0)}% of the total`, `If it fell by half, the whole portfolio would lose about ${(rows[0].weight / 2).toFixed(0)}%.`);
     const topSector = [...sectors].filter(s => s[0] !== 'Funds').sort((a, b) => b[1] - a[1])[0]; if (topSector?.[1] > 40) say('watch', `${topSector[1].toFixed(0)}% sits in ${topSector[0].toLowerCase()}`, 'Companies in one sector tend to fall together.');
-    if (effective < 8 && !rows.some(r => r.fund && r.weight > 40)) say('watch', `Moves like ${effective.toFixed(1)} equal holdings`, `You hold ${rows.length}, but the largest ones carry most of the weight.`);
-    const lose = ok.filter(r => r.ni < 0), strain = ok.filter(r => r.z !== null && r.z < 1.8 && !(r.fcf > 0)), rich = ok.filter(r => r.pe > 0 && sectorPE[r.sector] && r.pe > 2.5 * sectorPE[r.sector]), thin = ok.filter(r => r.yield > 0 && (r.payout > 100 || r.ni <= 0));
+    if (effective < 5 && rows.length > 1 && !rows.some(r => r.fund && r.weight > 40)) say('watch', `Moves like ${effective.toFixed(1)} equal holdings`, `You hold ${rows.length}, but the largest ones carry most of the weight.`);
+    const lose = ok.filter(r => r.ni < 0), strain = ok.filter(r => r.z !== null && r.z < 1.8 && !(r.fcf > 0)), rich = ok.filter(r => r.pe > 0 && sectorPE[r.sector] && r.pe > 2.5 * sectorPE[r.sector]), thin = ok.filter(r => r.yield > 0 && (r.payout > 100 || finite(r.ni) && r.ni <= 0));
     const share = rs => rs.reduce((a, r) => a + r.weight, 0).toFixed(0) + '% of the total';
     if (lose.length) say('watch', `${lose.length} lost money in the last annual report`, `${names(lose)} (${share(lose)}).`);
     if (strain.length) say('risk', `${strain.length} ${strain.length === 1 ? 'shows' : 'show'} balance-sheet strain`, `${names(strain)}: a low Altman Z-score and no free cash flow. Read the latest filing.`);

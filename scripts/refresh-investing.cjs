@@ -37,7 +37,7 @@ const YEARS = 6;
 // One tag is used for a company in every year, so a change of tag never looks like growth.
 const FLOWS = {
   revenue: ['RevenueFromContractWithCustomerExcludingAssessedTax', 'Revenues', 'SalesRevenueNet', 'RevenuesNetOfInterestExpense'],
-  netIncome: ['NetIncomeLoss'], operating: ['OperatingIncomeLoss'], gross: ['GrossProfit'],
+  netIncome: ['NetIncomeLoss', 'ProfitLoss', 'NetIncomeLossAvailableToCommonStockholdersBasic'], operating: ['OperatingIncomeLoss'], gross: ['GrossProfit'],
   cashFlow: ['NetCashProvidedByUsedInOperatingActivities'], capex: ['PaymentsToAcquirePropertyPlantAndEquipment', 'PaymentsToAcquireProductiveAssets'],
   dividends: ['PaymentsOfDividendsCommonStock', 'PaymentsOfDividends', 'PaymentsOfOrdinaryDividends', 'DividendsCommonStockCash', 'DividendsCommonStock', 'DividendsCash'], buybacks: ['PaymentsForRepurchaseOfCommonStock']
 };
@@ -148,15 +148,19 @@ function parseHoldings(xml) {
   }
   return {rows: [...out.values()], options};
 }
-const issuer = s => String(s).toUpperCase().replace(/&/g, ' AND ').replace(/\/[A-Z]{2,3}\/?$/, '').replace(/[.,'’()\-\/]/g, ' ').replace(/\b(THE|INC|INCORPORATED|CORP|CORPORATION|CO|COMPANY|COS|LTD|LIMITED|PLC|LLC|LP|NV|SA|AG|SE|HLDGS?|HOLDINGS?|GROUP|GRP|NEW|DEL|COM|CL|CLASS|ADR|SPONSORED|TR|TRUST)\b/g, ' ')
-  .replace(/\bINTL\b/g, 'INTERNATIONAL').replace(/\bFINL\b/g, 'FINANCIAL').replace(/\bPETE\b/g, 'PETROLEUM').replace(/\bAMER\b/g, 'AMERICA').replace(/\bTECHS?\b|\bTECHN\b|\bTECHNOLOGY\b/g, 'TECHNOLOGIES').replace(/\bSEMICONDUCTORS?\b/g, 'SEMICONDUCTOR').replace(/\bSYS\b/g, 'SYSTEMS').replace(/\bSVCS\b/g, 'SERVICES').replace(/\bRES\b/g, 'RESOURCES').replace(/\bPPTYS\b/g, 'PROPERTIES').replace(/\bINDS\b/g, 'INDUSTRIES').replace(/\bNATL\b/g, 'NATIONAL').replace(/\bPHARMACEUTICALS?\b/g, 'PHARMA').replace(/\bCOMMUNICATIONS?\b/g, 'COMM').replace(/\s+/g, ' ').trim();
+const SHORT = {INTL: 'INTERNATIONAL', FINL: 'FINANCIAL', PETE: 'PETROLEUM', AMER: 'AMERICA', TECH: 'TECHNOLOGIES', TECHS: 'TECHNOLOGIES', TECHN: 'TECHNOLOGIES', TECHNOLOGY: 'TECHNOLOGIES', PHARMACEUTICAL: 'PHARMA', PHARMACEUTICALS: 'PHARMA', COMMUNICATION: 'COMM', COMMUNICATIONS: 'COMM', SEMICONDUCTORS: 'SEMICONDUCTOR', SYS: 'SYSTEMS', SVCS: 'SERVICES', RES: 'RESOURCES', PPTYS: 'PROPERTIES', PPTY: 'PROPERTY', INDS: 'INDUSTRIES', INDL: 'INDUSTRIAL', NATL: 'NATIONAL', MATLS: 'MATERIALS', RLTY: 'REALTY', INSTRS: 'INSTRUMENTS', MTRS: 'MOTORS', LABS: 'LABORATORIES', MKTS: 'MARKETS', MGMT: 'MANAGEMENT', AIRLS: 'AIRLINES', SOUTHN: 'SOUTHERN', PAC: 'PACIFIC', RY: 'RAILWAY', PWR: 'POWER', ELEC: 'ELECTRIC', GEN: 'GENERAL', BK: 'BANK', BKG: 'BANKING', MNG: 'MINING', MFG: 'MANUFACTURING', CMNTYS: 'COMMUNITIES', APT: 'APARTMENT', UTILS: 'UTILITIES', PRODS: 'PRODUCTS', TRANSN: 'TRANSPORTATION', RESH: 'RESEARCH', RIV: 'RIVER', CTZNS: 'CITIZENS', NEV: 'NEVADA', ALUM: 'ALUMINUM', INS: 'INSURANCE', ENTMT: 'ENTERTAINMENT', HLTH: 'HEALTH'};
+const issuer = s => String(s).toUpperCase().replace(/&/g, ' AND ').replace(/\/[A-Z]{2,3}\/?$/, '').replace(/[.'’]/g, '').replace(/[,()\-\/]/g, ' ').replace(/\b(L P|N V|S A|A G)\b/g, ' ').replace(/\b(THE|INC|INCORPORATED|CORP|CORPORATION|CO|COMPANY|COS|COMPANIES|LTD|LIMITED|PLC|LLC|LP|NV|SA|AG|SE|HLDGS?|HOLDINGS?|GROUP|GRP|NEW|DEL|COM|CL|CLASS|ADR|SPONSORED|TR|TRUST)\b/g, ' ').replace(/[A-Z]+/g, w => SHORT[w] || w).replace(/\s+/g, ' ').trim();
+const shuffled = key => key.split(' ').sort().join(' '); // some forms write DISNEY WALT CO
+const ALIAS = {'GE AEROSPACE': 'GE', 'EXXON MOBIL': 'XOM'};
+const pretty = s => /[a-z]/.test(s) ? s : s.toLowerCase().replace(/(^|[\s\-&.(\/])([a-z])/g, (_, a, b) => a + b.toUpperCase()).replace(/\b(Plc|Llc|Lp|Nv|Sa|Ag|Se|Usa|Us|Etf|Spdr|Adr|Ii|Iii|Kkr|Ibm|Cvs|Tjx|Msci|Asml|Sap|Ubs|Bp|Crh|Cnh|Hca|Amc|Nrg|Slm|Rtx|Pnc|Kla|Ptc|Ppg|Cme|Csx|Cdw|Eqt|Adt)\b/g, w => w.toUpperCase());
 /* Filings name a company but not its ticker. A ticker is shown only when the cleaned name matches exactly one SEC registrant. */
 function tickerBook(tickers) {
   const byName = new Map();
   for (const t of Object.values(tickers || {})) { const s = symbolOf(t), key = issuer(t.title); if (!s || !key) continue; const e = byName.get(key); if (!e) byName.set(key, {cik: t.cik_str, list: [s]}); else if (e.cik === t.cik_str) e.list.push(s); else e.clash = true; }
+  const turned = new Map(); for (const [key, e] of byName) { const k = shuffled(key); turned.set(k, turned.has(k) ? null : e); }
   const names = [...byName.keys()];
   return (name, kind = '') => {
-    const key = issuer(name); let e = byName.get(key);
+    const key = issuer(name); if (ALIAS[key] && !/\b(PFD|WT|NOTE|UNIT)\b/i.test(kind)) return ALIAS[key]; let e = byName.get(key) || turned.get(shuffled(key));
     // The form cuts long names off. A cut-off name counts only when it is the start of exactly one registrant's name.
     if (!e && String(name).length >= 26 && key.length >= 12) { const m = names.filter(n => n.startsWith(key) || key.startsWith(n + ' ') && n.length >= 14); if (m.length === 1) e = byName.get(m[0]); }
     if (!e || e.clash || /\b(ETF|ETFS|SPDR|ISHARES|VANGUARD|INVESCO QQQ)\b/i.test(name)) return null;
@@ -168,8 +172,8 @@ function tickerBook(tickers) {
 /* Compare two quarter ends. The change is in shares, so a price move alone is never shown as buying. */
 function compare(now, before, ticker) {
   const was = new Map(before.map(r => [r.cusip, r])), total = now.reduce((a, r) => a + r.value, 0);
-  const rows = now.map(r => { const p = was.get(r.cusip); return {t: ticker(r.name, r.kind), n: r.name, v: Math.round(r.value), w: total ? +(r.value / total * 100).toFixed(2) : 0, s: r.shares, c: p && p.shares > 0 ? +((r.shares / p.shares - 1) * 100).toFixed(1) : null}; }).sort((a, b) => b.v - a.v);
-  const held = new Set(now.map(r => r.cusip)), sold = before.filter(r => !held.has(r.cusip)).map(r => ({t: ticker(r.name, r.kind), n: r.name, v: Math.round(r.value)})).sort((a, b) => b.v - a.v);
+  const rows = now.map(r => { const p = was.get(r.cusip); return {t: ticker(r.name, r.kind), n: pretty(r.name), v: Math.round(r.value), w: total ? +(r.value / total * 100).toFixed(2) : 0, s: r.shares, c: p && p.shares > 0 ? +((r.shares / p.shares - 1) * 100).toFixed(1) : null}; }).sort((a, b) => b.v - a.v);
+  const held = new Set(now.map(r => r.cusip)), sold = before.filter(r => !held.has(r.cusip)).map(r => ({t: ticker(r.name, r.kind), n: pretty(r.name), v: Math.round(r.value)})).sort((a, b) => b.v - a.v);
   return {total: Math.round(total), rows, sold};
 }
 async function holdings(get, cik, accession) {

@@ -851,6 +851,7 @@
   <url><loc>https://www.fynxfinanceworld.com/macro-desk</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/market-analysis</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/market-memory</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/markets/big-investors</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/breadth</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/commodities</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/compare</loc></url>
@@ -858,6 +859,7 @@
   <url><loc>https://www.fynxfinanceworld.com/markets/cot</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/crypto</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/currencies</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/markets/dividends</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/economic-data</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/energy</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/etfs</loc></url>
@@ -868,12 +870,15 @@
   <url><loc>https://www.fynxfinanceworld.com/markets/</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/indexes</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/indicators</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/markets/ipos</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/liquidity</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/markets/market-valuation</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/overnight</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/patterns</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/rankings</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/rates-bonds</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/sectors</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/markets/stock-ideas</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/stocks</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/trending</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/volatility</loc></url>
@@ -1374,6 +1379,7 @@
   <url><loc>https://www.fynxfinanceworld.com/tools/drawdown-simulator</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/tools/economic-calendar</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/tools/economic-indicators-heatmap</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/tools/fair-value</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/tools/fibonacci</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/tools/financial-research-assistant</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/tools/forex</loc></url>
@@ -1396,6 +1402,7 @@
   <url><loc>https://www.fynxfinanceworld.com/tools/performance-analytics</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/tools/pip</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/tools/pivot</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/tools/portfolio-checkup</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/tools/portfolio-stress-test</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/tools/portfolio-tracker</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/tools/position-risk-planner</loc></url>
@@ -1403,6 +1410,7 @@
   <url><loc>https://www.fynxfinanceworld.com/tools/price-alerts</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/tools/private-fund-returns</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/tools/recent-topics-discussed</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/tools/required-withdrawals</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/tools/research-desk</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/tools/research-heatmap</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/tools/research-score</loc></url>
@@ -1412,6 +1420,7 @@
   <url><loc>https://www.fynxfinanceworld.com/tools/saved-research-workspace</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/tools/scenario-comparison</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/tools/securitization-calculator</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/tools/social-security</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/tools/stock</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/tools/strategy-backtester</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/tools/structured-notes</loc></url>
@@ -1430,13 +1439,4 @@
   <url><loc>https://www.fynxfinanceworld.com/video</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/weather</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/world</loc></url>
-  <url><loc>https://www.fynxfinanceworld.com/markets/stock-ideas</loc></url>
-  <url><loc>https://www.fynxfinanceworld.com/tools/fair-value</loc></url>
-  <url><loc>https://www.fynxfinanceworld.com/markets/dividends</loc></url>
-  <url><loc>https://www.fynxfinanceworld.com/markets/big-investors</loc></url>
-  <url><loc>https://www.fynxfinanceworld.com/markets/ipos</loc></url>
-  <url><loc>https://www.fynxfinanceworld.com/markets/market-valuation</loc></url>
-  <url><loc>https://www.fynxfinanceworld.com/tools/portfolio-checkup</loc></url>
-  <url><loc>https://www.fynxfinanceworld.com/tools/social-security</loc></url>
-  <url><loc>https://www.fynxfinanceworld.com/tools/required-withdrawals</loc></url>
 </urlset>
