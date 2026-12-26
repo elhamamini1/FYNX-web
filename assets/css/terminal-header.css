@@ -901,7 +901,7 @@ html body[data-fynx-terminal] .terminal-topic-menu a[aria-current=page] { color:
   html body[data-fynx-terminal] .terminal-topic-inner { position:relative; }
   html body[data-fynx-terminal] .terminal-topic-inner > .terminal-topic-more { position:static; }
   html body[data-fynx-terminal] .terminal-topic-more .terminal-topic-menu { left:var(--terminal-gutter); right:var(--terminal-gutter); width:auto; grid-template-columns:repeat(6,minmax(0,1fr)); gap:0; padding:18px 0 20px; max-height:min(76vh,620px); }
-  html body[data-fynx-terminal] .terminal-topic-markets .terminal-topic-menu { left:-70px; right:auto; width:min(920px,calc(100vw - 260px)); grid-template-columns:1fr 1fr 1.15fr 1.4fr; gap:0; padding:18px 0 20px; max-height:min(76vh,620px); }
+  html body[data-fynx-terminal] .terminal-topic-markets .terminal-topic-menu { left:-70px; right:auto; width:min(1120px,calc(100vw - 290px)); grid-template-columns:1fr .85fr 1fr 1.15fr 1.5fr; gap:0; padding:18px 0 20px; max-height:min(76vh,620px); }
   html body[data-fynx-terminal] .terminal-topic-menu .terminal-topic-group { padding:0 8px; border-left:1px solid var(--dk-414a42,#414a42); }
   html body[data-fynx-terminal] .terminal-topic-menu .terminal-topic-group:first-child { border-left:0; }
   html body[data-fynx-terminal] .terminal-topic-menu .terminal-topic-group a { font-size:13px; padding:8px 10px; }
@@ -913,6 +913,12 @@ html body[data-fynx-terminal] .terminal-topic-prices i.is-up { color:#6fdca6; }
 html body[data-fynx-terminal] .terminal-topic-prices i.is-down { color:#ff8f8f; }
 html body[data-fynx-terminal] .terminal-topic-prices small { display:block; padding:8px 10px 0; font:400 11px/1.4 Arial,Helvetica,sans-serif; color:#b5bdb6; }
 @media (max-width:850px) { html body[data-fynx-terminal] .terminal-topic-inner > .terminal-topic-markets { display:none; } }
-@media (min-width:851px) and (max-width:1180px) { html body[data-fynx-terminal] .terminal-topic-markets .terminal-topic-menu { grid-template-columns:1fr 1fr 1.2fr; } html body[data-fynx-terminal] .terminal-topic-prices { grid-column:1 / -1; } }
+/* Five columns need a wide window. Below that the prices become a row under the four lists. */
+@media (min-width:851px) and (max-width:1360px) {
+  html body[data-fynx-terminal] .terminal-topic-markets .terminal-topic-menu { width:min(960px,calc(100vw - 250px)); grid-template-columns:1fr .85fr 1fr 1.15fr; }
+  html body[data-fynx-terminal] .terminal-topic-markets .terminal-topic-group.terminal-topic-prices { grid-column:1 / -1; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 10px; margin-top:12px; padding-top:12px; border-left:0; border-top:1px solid var(--dk-414a42,#414a42); }
+  html body[data-fynx-terminal] .terminal-topic-prices strong { grid-column:1 / -1; }
+}
+@media (min-width:851px) and (max-width:1000px) { html body[data-fynx-terminal] .terminal-topic-markets .terminal-topic-group.terminal-topic-prices { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width:600px) { html body[data-fynx-terminal] .terminal-topic-menu .terminal-topic-group:last-child { grid-column:auto; display:block; } }
 @media (min-width:851px) and (max-width:1100px) { html body[data-fynx-terminal] .terminal-topic-inner { gap:4px 11px; } html body[data-fynx-terminal] .terminal-topic-inner > .terminal-topic-markets { margin-left:-11px; } html body[data-fynx-terminal] .terminal-topic-inner > a, html body[data-fynx-terminal] .terminal-topic-more > summary { font-size:11px !important; } }
