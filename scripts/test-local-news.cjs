@@ -132,7 +132,7 @@ test('The build writes a hub and one page per city with the app, styles and SEO 
   for (const c of L.CITIES) {
     assert.ok(hub.includes(`href="/news/local-${c.id}"`), 'hub links ' + c.id);
     const page = fs.readFileSync(path.join(tmp, `news/local-${c.id}.html`), 'utf8');
-    assert.ok(page.includes(`<title>${c.name} Local News, Weather &amp; Alerts | FYNX Finance World</title>`), c.id + ' title');
+    assert.ok(page.includes(`<title>${c.name} News Today: Local Headlines &amp; Weather | FYNX Finance World</title>`), c.id + ' title');
     assert.ok(page.includes(`data-local-news="${c.id}"`));
     assert.match(page, /\/assets\/css\/local-news\.css\?v=/);
     assert.match(page, /\/assets\/js\/local-news\.js\?v=/);

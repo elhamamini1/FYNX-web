@@ -1,0 +1,1952 @@
+{
+ "languages": [
+  "es",
+  "fr"
+ ],
+ "text": {
+  "Before you act on a headline": [
+   "Antes de actuar por un titular",
+   "Avant d’agir sur un titre"
+  ],
+  "Occupied or leased?": [
+   "¿Ocupado o alquilado?",
+   "Occupé ou loué ?"
+  ],
+  "Space can be leased but empty. Tenants may not renew.": [
+   "Un espacio puede estar alquilado y vacío. Es posible que los inquilinos no renueven.",
+   "Un espace peut être loué mais vide. Les locataires peuvent ne pas renouveler leur bail."
+  ],
+  "When is the loan due?": [
+   "¿Cuándo vence el préstamo?",
+   "Quand le prêt arrive-t-il à échéance ?"
+  ],
+  "Buildings bought at low rates may need new loans at higher ones.": [
+   "Los edificios comprados con tipos bajos pueden necesitar préstamos nuevos a tipos más altos.",
+   "Les immeubles achetés à taux bas peuvent nécessiter de nouveaux prêts à des taux plus élevés."
+  ],
+  "Office is not everything": [
+   "Las oficinas no lo son todo",
+   "Les bureaux ne sont pas tout"
+  ],
+  "Warehouses and apartments can do well while offices struggle.": [
+   "Los almacenes y los apartamentos pueden ir bien mientras las oficinas pasan dificultades.",
+   "Les entrepôts et les appartements peuvent bien se porter pendant que les bureaux souffrent."
+  ],
+  "Key terms": [
+   "Términos clave",
+   "Termes clés"
+  ],
+  "Cap rate": [
+   "Tasa de capitalización",
+   "Taux de capitalisation"
+  ],
+  "Yearly income of a building divided by its price.": [
+   "Ingresos anuales de un edificio divididos entre su precio.",
+   "Revenu annuel d’un immeuble divisé par son prix."
+  ],
+  "Vacancy rate": [
+   "Tasa de desocupación",
+   "Taux de vacance"
+  ],
+  "The share of space with no tenant.": [
+   "La parte del espacio sin inquilino.",
+   "La part de l’espace sans locataire."
+  ],
+  "Net operating income": [
+   "Ingreso operativo neto",
+   "Revenu net d’exploitation"
+  ],
+  "Rent minus running costs, before loan payments.": [
+   "El alquiler menos los gastos de funcionamiento, antes de pagar el préstamo.",
+   "Le loyer moins les frais de fonctionnement, avant le remboursement du prêt."
+  ],
+  "Triple net lease": [
+   "Arrendamiento triple neto",
+   "Bail triple net"
+  ],
+  "The tenant pays tax, insurance and repairs.": [
+   "El inquilino paga los impuestos, el seguro y las reparaciones.",
+   "Le locataire paie les taxes, l’assurance et les réparations."
+  ],
+  "Interest rates, lending and household finances.": [
+   "Tipos de interés, crédito y finanzas de los hogares.",
+   "Taux d’intérêt, crédit et finances des ménages."
+  ],
+  "SEC EDGAR": [
+   "SEC EDGAR",
+   "SEC EDGAR"
+  ],
+  "Company filings and ownership reports.": [
+   "Documentos de las empresas e informes de propiedad.",
+   "Documents déposés par les entreprises et rapports sur leurs actionnaires."
+  ],
+  "US Census Bureau": [
+   "Oficina del Censo de EE. UU.",
+   "Bureau du recensement des États-Unis"
+  ],
+  "Housing, trade, population and business figures.": [
+   "Cifras de vivienda, comercio, población y empresas.",
+   "Chiffres du logement, du commerce, de la population et des entreprises."
+  ],
+  "FYNX tools for this topic": [
+   "Herramientas de FYNX para este tema",
+   "Outils FYNX sur ce sujet"
+  ],
+  "Listed companies that own property.": [
+   "Empresas cotizadas que poseen inmuebles.",
+   "Sociétés cotées qui possèdent des biens immobiliers."
+  ],
+  "Loan calculator": [
+   "Calculadora de préstamos",
+   "Calculateur de prêt"
+  ],
+  "Payments, total interest and refinancing.": [
+   "Pagos, intereses totales y refinanciación.",
+   "Mensualités, total des intérêts et refinancement."
+  ],
+  "Rates and bonds": [
+   "Tipos y bonos",
+   "Taux et obligations"
+  ],
+  "Treasury yields that home loans follow.": [
+   "Rendimientos del Tesoro que siguen las hipotecas.",
+   "Rendements du Trésor que suivent les prêts immobiliers."
+  ],
+  "Offices, warehouses, shops and apartments held as investments.": [
+   "Oficinas, almacenes, tiendas y apartamentos como inversión.",
+   "Bureaux, entrepôts, commerces et appartements détenus comme placements."
+  ],
+  "Permits come first": [
+   "Primero llegan los permisos",
+   "Les permis viennent d’abord"
+  ],
+  "A permit is a plan. A start is a hole in the ground.": [
+   "Un permiso es un plan. Un inicio de obra es un hoyo en el suelo.",
+   "Un permis est un projet. Une mise en chantier est un trou dans le sol."
+  ],
+  "Budget news": [
+   "Noticias de presupuesto",
+   "Annonces de budget"
+  ],
+  "Large projects often cost more and finish later than announced.": [
+   "Los grandes proyectos suelen costar más y terminar más tarde de lo anunciado.",
+   "Les grands projets coûtent souvent plus cher et finissent plus tard que prévu."
+  ],
+  "Materials move the bill": [
+   "Los materiales cambian la factura",
+   "Les matériaux font varier la facture"
+  ],
+  "Lumber, steel and copper prices feed into bids with a delay.": [
+   "Los precios de la madera, el acero y el cobre llegan a los presupuestos con retraso.",
+   "Les prix du bois, de l’acier et du cuivre se répercutent sur les devis avec un décalage."
+  ],
+  "Building permit": [
+   "Permiso de construcción",
+   "Permis de construire"
+  ],
+  "Official approval to build.": [
+   "Autorización oficial para construir.",
+   "Autorisation officielle de construire."
+  ],
+  "Housing starts": [
+   "Viviendas iniciadas",
+   "Mises en chantier"
+  ],
+  "New homes on which work has begun.": [
+   "Viviendas nuevas cuyas obras han comenzado.",
+   "Logements neufs dont les travaux ont commencé."
+  ],
+  "Backlog": [
+   "Cartera de pedidos",
+   "Carnet de commandes"
+  ],
+  "Work a builder has signed but not finished.": [
+   "Trabajo que un constructor ha firmado pero no ha terminado.",
+   "Travaux signés par un constructeur mais non terminés."
+  ],
+  "Change order": [
+   "Orden de cambio",
+   "Avenant"
+  ],
+  "An agreed change to the plan and the price.": [
+   "Un cambio acordado en el plan y en el precio.",
+   "Une modification convenue du projet et du prix."
+  ],
+  "Bureau of Labor Statistics": [
+   "Oficina de Estadísticas Laborales",
+   "Bureau des statistiques du travail"
+  ],
+  "US jobs, pay, prices and productivity.": [
+   "Empleo, salarios, precios y productividad en EE. UU.",
+   "Emploi, salaires, prix et productivité aux États-Unis."
+  ],
+  "Renting, buying and fair housing.": [
+   "Alquiler, compra y vivienda sin discriminación.",
+   "Location, achat et logement sans discrimination."
+  ],
+  "Commodity prices": [
+   "Precios de las materias primas",
+   "Prix des matières premières"
+  ],
+  "Metals, energy and crops.": [
+   "Metales, energía y cultivos.",
+   "Métaux, énergie et cultures."
+  ],
+  "Sectors": [
+   "Sectores",
+   "Secteurs"
+  ],
+  "How each part of the market is moving.": [
+   "Cómo se mueve cada parte del mercado.",
+   "L’évolution de chaque partie du marché."
+  ],
+  "Revenue, profit and cash flow from SEC filings.": [
+   "Ingresos, beneficio y flujo de caja según los documentos de la SEC.",
+   "Chiffre d’affaires, bénéfice et flux de trésorerie issus des documents de la SEC."
+  ],
+  "Building activity, materials, labor and the big projects under way.": [
+   "Actividad constructora, materiales, mano de obra y los grandes proyectos en marcha.",
+   "Activité du bâtiment, matériaux, main-d’œuvre et grands projets en cours."
+  ],
+  "Real or nominal?": [
+   "¿Real o nominal?",
+   "Réel ou nominal ?"
+  ],
+  "After inflation, a rise in prices may be small.": [
+   "Descontada la inflación, una subida de precios puede ser pequeña.",
+   "Une fois l’inflation déduite, une hausse des prix peut être faible."
+  ],
+  "Forecasts miss": [
+   "Las previsiones fallan",
+   "Les prévisions se trompent"
+  ],
+  "Compare last year’s forecast with what happened before trusting this one.": [
+   "Compara la previsión del año pasado con lo que ocurrió antes de fiarte de esta.",
+   "Comparez la prévision de l’an dernier avec ce qui s’est passé avant de vous fier à celle-ci."
+  ],
+  "Index or median?": [
+   "¿Índice o mediana?",
+   "Indice ou médiane ?"
+  ],
+  "An index follows the same homes over time. A median changes with what sells.": [
+   "Un índice sigue las mismas viviendas en el tiempo. Una mediana cambia según lo que se vende.",
+   "Un indice suit les mêmes logements dans le temps. Une médiane change selon ce qui se vend."
+  ],
+  "Repeat-sales index": [
+   "Índice de ventas repetidas",
+   "Indice des ventes répétées"
+  ],
+  "Tracks prices of homes that sold more than once.": [
+   "Sigue los precios de las viviendas vendidas más de una vez.",
+   "Suit les prix des logements vendus plus d’une fois."
+  ],
+  "Price-to-income ratio": [
+   "Relación precio-ingresos",
+   "Ratio prix-revenu"
+  ],
+  "Home prices divided by yearly incomes.": [
+   "Precios de la vivienda divididos entre los ingresos anuales.",
+   "Prix des logements divisés par les revenus annuels."
+  ],
+  "Underbuilding": [
+   "Falta de construcción",
+   "Construction insuffisante"
+  ],
+  "Fewer new homes than new households.": [
+   "Menos viviendas nuevas que hogares nuevos.",
+   "Moins de logements neufs que de nouveaux ménages."
+  ],
+  "Lock-in effect": [
+   "Efecto de bloqueo",
+   "Effet de verrouillage"
+  ],
+  "Owners with low-rate loans choose not to move.": [
+   "Los propietarios con préstamos a tipos bajos deciden no mudarse.",
+   "Les propriétaires dont le prêt est à taux bas choisissent de ne pas déménager."
+  ],
+  "US house price index and loan limits.": [
+   "Índice de precios de la vivienda y límites de préstamo en EE. UU.",
+   "Indice des prix des logements et plafonds de prêt aux États-Unis."
+  ],
+  "Economic data": [
+   "Datos económicos",
+   "Données économiques"
+  ],
+  "Prices, jobs and growth in charts.": [
+   "Precios, empleo y crecimiento en gráficos.",
+   "Prix, emploi et croissance en graphiques."
+  ],
+  "Deeper reading on home prices, supply, building and policy.": [
+   "Lecturas a fondo sobre precios, oferta, construcción y políticas de vivienda.",
+   "Lectures approfondies sur les prix, l’offre, la construction et les politiques du logement."
+  ],
+  "Sales or prices?": [
+   "¿Ventas o precios?",
+   "Ventes ou prix ?"
+  ],
+  "Fewer sales do not always mean lower prices. Owners may simply wait.": [
+   "Menos ventas no siempre significan precios más bajos. Los propietarios pueden simplemente esperar.",
+   "Moins de ventes ne signifie pas toujours des prix plus bas. Les propriétaires peuvent simplement attendre."
+  ],
+  "Season matters": [
+   "La temporada importa",
+   "La saison compte"
+  ],
+  "Spring is busier than winter. Compare with the same month last year.": [
+   "La primavera tiene más actividad que el invierno. Compara con el mismo mes del año pasado.",
+   "Le printemps est plus actif que l’hiver. Comparez avec le même mois de l’année précédente."
+  ],
+  "New or existing?": [
+   "¿Nueva o de segunda mano?",
+   "Neuf ou ancien ?"
+  ],
+  "New homes and older homes are counted by different sources.": [
+   "Las viviendas nuevas y las usadas se cuentan en fuentes distintas.",
+   "Les logements neufs et anciens sont recensés par des sources différentes."
+  ],
+  "Existing home sales": [
+   "Ventas de viviendas usadas",
+   "Ventes de logements anciens"
+  ],
+  "Completed sales of homes that had an owner before.": [
+   "Ventas cerradas de viviendas que ya tuvieron propietario.",
+   "Ventes conclues de logements qui ont déjà eu un propriétaire."
+  ],
+  "New homes on which building has begun.": [
+   "Viviendas nuevas cuya construcción ha comenzado.",
+   "Logements neufs dont la construction a commencé."
+  ],
+  "How a typical payment compares with a typical income.": [
+   "Cómo se compara una cuota típica con unos ingresos típicos.",
+   "Le rapport entre une mensualité type et un revenu type."
+  ],
+  "Pending sale": [
+   "Venta pendiente",
+   "Vente en cours"
+  ],
+  "A signed contract that has not closed yet.": [
+   "Un contrato firmado que aún no se ha cerrado.",
+   "Un contrat signé qui n’est pas encore conclu."
+  ],
+  "Freddie Mac": [
+   "Freddie Mac",
+   "Freddie Mac"
+  ],
+  "Weekly survey of US mortgage rates.": [
+   "Encuesta semanal de los tipos hipotecarios en EE. UU.",
+   "Enquête hebdomadaire sur les taux hypothécaires aux États-Unis."
+  ],
+  "Mortgage rates news": [
+   "Noticias sobre tipos hipotecarios",
+   "Actualité des taux hypothécaires"
+  ],
+  "What is moving the cost of a home loan.": [
+   "Qué mueve el coste de una hipoteca.",
+   "Ce qui fait bouger le coût d’un prêt immobilier."
+  ],
+  "Home prices, sales, supply and what buyers can afford.": [
+   "Precios, ventas, oferta y lo que pueden pagar los compradores.",
+   "Prix, ventes, offre et ce que les acheteurs peuvent payer."
+  ],
+  "Two prices move": [
+   "Se mueven dos precios",
+   "Deux prix bougent"
+  ],
+  "The home and the currency. A gain in one can be lost in the other.": [
+   "El de la vivienda y el de la moneda. Lo que se gana en uno puede perderse en el otro.",
+   "Celui du logement et celui de la monnaie. Un gain sur l’un peut être perdu sur l’autre."
+  ],
+  "Can you own it?": [
+   "¿Puedes ser propietario?",
+   "Pouvez-vous en être propriétaire ?"
+  ],
+  "Some countries limit what foreigners may buy, or tax them more.": [
+   "Algunos países limitan lo que pueden comprar los extranjeros o les cobran más impuestos.",
+   "Certains pays limitent ce que les étrangers peuvent acheter ou les taxent davantage."
+  ],
+  "Tax in two places": [
+   "Impuestos en dos lugares",
+   "Des impôts à deux endroits"
+  ],
+  "Rent and gains may be taxed where the home is and where you live.": [
+   "El alquiler y las ganancias pueden tributar donde está la vivienda y donde vives.",
+   "Les loyers et les gains peuvent être imposés là où se trouve le bien et là où vous vivez."
+  ],
+  "Freehold and leasehold": [
+   "Plena propiedad y arrendamiento a largo plazo",
+   "Pleine propriété et bail emphytéotique"
+  ],
+  "Owning the land, or owning the right to use it for a time.": [
+   "Ser dueño del terreno, o del derecho a usarlo durante un tiempo.",
+   "Posséder le terrain, ou le droit de l’utiliser pendant un temps."
+  ],
+  "Notary": [
+   "Notario",
+   "Notaire"
+  ],
+  "The official who completes a sale in many countries.": [
+   "El profesional que formaliza una venta en muchos países.",
+   "L’officier qui conclut une vente dans de nombreux pays."
+  ],
+  "Stamp duty": [
+   "Impuesto de transmisiones",
+   "Droits de mutation"
+  ],
+  "A tax on buying property.": [
+   "Un impuesto sobre la compra de inmuebles.",
+   "Une taxe sur l’achat d’un bien immobilier."
+  ],
+  "Golden visa": [
+   "Visado de oro",
+   "Visa doré"
+  ],
+  "A residence permit linked to an investment.": [
+   "Un permiso de residencia vinculado a una inversión.",
+   "Un titre de séjour lié à un investissement."
+  ],
+  "Tax rules, limits and forms.": [
+   "Normas, límites y formularios de impuestos.",
+   "Règles, plafonds et formulaires fiscaux."
+  ],
+  "US State Department": [
+   "Departamento de Estado de EE. UU.",
+   "Département d’État américain"
+  ],
+  "Travel advisories and entry rules.": [
+   "Avisos de viaje y normas de entrada.",
+   "Conseils aux voyageurs et règles d’entrée."
+  ],
+  "Exchange rates": [
+   "Tipos de cambio",
+   "Taux de change"
+  ],
+  "What the main currencies trade at.": [
+   "A cuánto cotizan las principales monedas.",
+   "Le cours des principales monnaies."
+  ],
+  "Transfer costs": [
+   "Costes de las transferencias",
+   "Coût des transferts"
+  ],
+  "What sending money abroad really costs.": [
+   "Lo que cuesta de verdad enviar dinero al extranjero.",
+   "Ce que coûte vraiment un envoi d’argent à l’étranger."
+  ],
+  "Country news": [
+   "Noticias por país",
+   "Actualités par pays"
+  ],
+  "Headlines and facts by country.": [
+   "Titulares y datos de cada país.",
+   "Titres et données de chaque pays."
+  ],
+  "Property markets around the world, buying abroad and the rules for foreign owners.": [
+   "Mercados inmobiliarios del mundo, compra en el extranjero y normas para propietarios extranjeros.",
+   "Marchés immobiliers du monde, achat à l’étranger et règles pour les propriétaires étrangers."
+  ],
+  "Listed for is not sold for": [
+   "El precio pedido no es el de venta",
+   "Le prix demandé n’est pas le prix de vente"
+  ],
+  "Record asking prices are common. Record sales are rare.": [
+   "Los precios pedidos récord son frecuentes. Las ventas récord son raras.",
+   "Les prix demandés records sont courants. Les ventes records sont rares."
+  ],
+  "One sale is not a market": [
+   "Una venta no es un mercado",
+   "Une vente n’est pas un marché"
+  ],
+  "A single deal can lift the figures for a whole area.": [
+   "Una sola operación puede elevar las cifras de toda una zona.",
+   "Une seule transaction peut faire monter les chiffres de tout un quartier."
+  ],
+  "Carrying costs": [
+   "Costes de mantenimiento",
+   "Frais de possession"
+  ],
+  "Tax, staff and insurance on a large home can cost more than a normal mortgage.": [
+   "Los impuestos, el personal y el seguro de una casa grande pueden costar más que una hipoteca normal.",
+   "Les taxes, le personnel et l’assurance d’une grande maison peuvent coûter plus qu’un prêt immobilier normal."
+  ],
+  "Off-market": [
+   "Fuera de mercado",
+   "Hors marché"
+  ],
+  "A home sold without a public listing.": [
+   "Una vivienda vendida sin anuncio público.",
+   "Un logement vendu sans annonce publique."
+  ],
+  "Trophy property": [
+   "Propiedad emblemática",
+   "Bien d’exception"
+  ],
+  "A rare home bought partly for its status.": [
+   "Una vivienda singular comprada en parte por prestigio.",
+   "Un logement rare acheté en partie pour son prestige."
+  ],
+  "Cash buyer": [
+   "Comprador al contado",
+   "Acheteur au comptant"
+  ],
+  "Someone who pays without a loan.": [
+   "Alguien que paga sin préstamo.",
+   "Une personne qui paie sans emprunter."
+  ],
+  "Price cut": [
+   "Rebaja de precio",
+   "Baisse de prix"
+  ],
+  "A lower asking price after no offers.": [
+   "Un precio pedido más bajo tras no recibir ofertas.",
+   "Un prix demandé plus bas faute d’offres."
+  ],
+  "Property tax calculator": [
+   "Calculadora del impuesto sobre la propiedad",
+   "Calculateur de taxe foncière"
+  ],
+  "Turn a mill rate into a yearly bill.": [
+   "Convierte una tasa por mil en una factura anual.",
+   "Convertissez un taux pour mille en facture annuelle."
+  ],
+  "Net worth tracker": [
+   "Registro del patrimonio neto",
+   "Suivi du patrimoine net"
+  ],
+  "What you own and owe in one list.": [
+   "Lo que tienes y lo que debes en una lista.",
+   "Ce que vous possédez et devez en une liste."
+  ],
+  "High-end homes and estates, record sales and who is buying.": [
+   "Viviendas y fincas de lujo, ventas récord y quién compra.",
+   "Maisons et domaines haut de gamme, ventes records et profil des acheteurs."
+  ],
+  "Rate or APR?": [
+   "¿Tipo de interés o TAE?",
+   "Taux nominal ou TAEG ?"
+  ],
+  "The APR includes fees. Compare offers with the APR and the fees side by side.": [
+   "La TAE incluye las comisiones. Compara las ofertas con la TAE y las comisiones a la vista.",
+   "Le TAEG inclut les frais. Comparez les offres avec le TAEG et les frais côte à côte."
+  ],
+  "An average is not your offer": [
+   "Una media no es tu oferta",
+   "Une moyenne n’est pas votre offre"
+  ],
+  "Your score, deposit and loan type change the rate you get.": [
+   "Tu puntuación, la entrada y el tipo de préstamo cambian el interés que te ofrecen.",
+   "Votre score, votre apport et le type de prêt changent le taux obtenu."
+  ],
+  "The Fed does not set it": [
+   "La Fed no lo fija",
+   "La Fed ne le fixe pas"
+  ],
+  "Long-term home loans follow bond yields more closely than the policy rate.": [
+   "Las hipotecas a largo plazo siguen más a los rendimientos de los bonos que al tipo oficial.",
+   "Les prêts immobiliers à long terme suivent davantage les rendements obligataires que le taux directeur."
+  ],
+  "Point": [
+   "Punto",
+   "Point"
+  ],
+  "A fee of 1% of the loan paid to lower the rate.": [
+   "Una comisión del 1% del préstamo que se paga para bajar el tipo.",
+   "Des frais de 1 % du prêt payés pour réduire le taux."
+  ],
+  "Rate lock": [
+   "Bloqueo del tipo",
+   "Blocage du taux"
+  ],
+  "A promise to hold a rate for a set time.": [
+   "La promesa de mantener un tipo durante un tiempo fijado.",
+   "La promesse de maintenir un taux pendant une durée fixée."
+  ],
+  "Fixed and adjustable": [
+   "Fijo y variable",
+   "Fixe et révisable"
+  ],
+  "A rate that never changes, or one that can after a first period.": [
+   "Un tipo que nunca cambia, o uno que puede cambiar tras un primer periodo.",
+   "Un taux qui ne change jamais, ou qui peut changer après une première période."
+  ],
+  "Refinance": [
+   "Refinanciar",
+   "Refinancer"
+  ],
+  "Replacing a loan with a new one.": [
+   "Sustituir un préstamo por otro nuevo.",
+   "Remplacer un prêt par un nouveau."
+  ],
+  "Consumer Financial Protection Bureau": [
+   "Oficina para la Protección Financiera del Consumidor",
+   "Bureau de protection financière des consommateurs"
+  ],
+  "Loans, cards and how to file a complaint.": [
+   "Préstamos, tarjetas y cómo presentar una queja.",
+   "Prêts, cartes et comment déposer une plainte."
+  ],
+  "Central bank rates": [
+   "Tipos de los bancos centrales",
+   "Taux des banques centrales"
+  ],
+  "Policy rates and the next decisions.": [
+   "Tipos oficiales y próximas decisiones.",
+   "Taux directeurs et prochaines décisions."
+  ],
+  "What home loans cost, why rates move and what a change means for a payment.": [
+   "Lo que cuestan las hipotecas, por qué se mueven los tipos y qué supone un cambio en la cuota.",
+   "Le coût des prêts immobiliers, pourquoi les taux bougent et l’effet d’un changement sur la mensualité."
+  ],
+  "Build Your Own News Briefing": [
+   "Crea tu propio resumen de noticias",
+   "Créez votre propre résumé de l’actualité"
+  ],
+  "Choose the news sections you follow and read one briefing each morning, with the top stories of each section. No email address needed.": [
+   "Elige las secciones que sigues y lee un resumen cada mañana con lo más importante de cada una. No hace falta correo electrónico.",
+   "Choisissez les rubriques que vous suivez et lisez un résumé chaque matin, avec l’essentiel de chacune. Aucune adresse e-mail nécessaire."
+  ],
+  "How the briefing works": [
+   "Cómo funciona el resumen",
+   "Comment fonctionne le résumé"
+  ],
+  "Choose your sections": [
+   "Elige tus secciones",
+   "Choisissez vos rubriques"
+  ],
+  "Tick the desks you care about, from finance and technology to health and sports. Your choice stays in this browser.": [
+   "Marca las secciones que te interesan, de finanzas y tecnología a salud y deportes. Tu elección se guarda en este navegador.",
+   "Cochez les rubriques qui vous intéressent, de la finance et la technologie à la santé et au sport. Votre choix reste dans ce navigateur."
+  ],
+  "Read it here": [
+   "Léelo aquí",
+   "Lisez-le ici"
+  ],
+  "Each desk shows its three latest stories, with the publisher and the time. A story that fits two desks appears once.": [
+   "Cada sección muestra sus tres últimas noticias, con el medio y la hora. Una noticia que encaja en dos secciones aparece una vez.",
+   "Chaque rubrique affiche ses trois derniers articles, avec l’éditeur et l’heure. Un article qui relève de deux rubriques n’apparaît qu’une fois."
+  ],
+  "No email needed": [
+   "Sin correo electrónico",
+   "Sans e-mail"
+  ],
+  "Nothing is sent to your inbox and no address is asked for. Come back to this page when you want the next briefing.": [
+   "No se envía nada a tu correo ni se pide ninguna dirección. Vuelve a esta página cuando quieras el próximo resumen.",
+   "Rien n’est envoyé dans votre boîte et aucune adresse n’est demandée. Revenez sur cette page pour le prochain résumé."
+  ],
+  "Keep going": [
+   "Sigue explorando",
+   "Continuer"
+  ],
+  "Follow topics and save stories.": [
+   "Sigue temas y guarda noticias.",
+   "Suivez des sujets et enregistrez des articles."
+  ],
+  "One short selection for today.": [
+   "Una breve selección para hoy.",
+   "Une courte sélection pour aujourd’hui."
+  ],
+  "Morning Note": [
+   "Nota de la mañana",
+   "Note du matin"
+  ],
+  "What changed overnight in the markets.": [
+   "Lo que cambió en los mercados durante la noche.",
+   "Ce qui a changé sur les marchés pendant la nuit."
+  ],
+  "Rent is not profit": [
+   "El alquiler no es beneficio",
+   "Le loyer n’est pas un bénéfice"
+  ],
+  "Take off tax, insurance, repairs, empty months and loan payments.": [
+   "Resta impuestos, seguro, reparaciones, meses vacíos y pagos del préstamo.",
+   "Retirez les taxes, l’assurance, les réparations, les mois vides et le remboursement du prêt."
+  ],
+  "Borrowing cuts both ways": [
+   "El préstamo actúa en ambos sentidos",
+   "L’emprunt joue dans les deux sens"
+  ],
+  "A loan makes gains and losses on your own money larger.": [
+   "Un préstamo aumenta las ganancias y las pérdidas sobre tu propio dinero.",
+   "Un prêt amplifie les gains et les pertes sur votre propre argent."
+  ],
+  "Hard to sell quickly": [
+   "Difícil de vender rápido",
+   "Difficile à vendre vite"
+  ],
+  "Selling a building can take months and cost several percent.": [
+   "Vender un edificio puede llevar meses y costar varios puntos del precio.",
+   "Vendre un immeuble peut prendre des mois et coûter une part sensible du prix."
+  ],
+  "Cash-on-cash return": [
+   "Rentabilidad sobre el efectivo invertido",
+   "Rendement sur fonds propres investis"
+  ],
+  "Yearly cash left after the loan, divided by the cash you put in.": [
+   "Efectivo anual que queda tras pagar el préstamo, dividido entre el efectivo que aportaste.",
+   "Liquidités annuelles restantes après le prêt, divisées par votre mise de départ."
+  ],
+  "Vacancy": [
+   "Desocupación",
+   "Vacance"
+  ],
+  "Time without a tenant.": [
+   "Tiempo sin inquilino.",
+   "Période sans locataire."
+  ],
+  "Depreciation": [
+   "Amortización",
+   "Amortissement"
+  ],
+  "A yearly tax deduction for wear on a building.": [
+   "Una deducción fiscal anual por el desgaste de un edificio.",
+   "Une déduction fiscale annuelle pour l’usure d’un immeuble."
+  ],
+  "Leverage": [
+   "Apalancamiento",
+   "Effet de levier"
+  ],
+  "Using borrowed money to buy more.": [
+   "Usar dinero prestado para comprar más.",
+   "Utiliser de l’argent emprunté pour acheter davantage."
+  ],
+  "Investor.gov": [
+   "Investor.gov",
+   "Investor.gov"
+  ],
+  "Plain explanations of investing from the SEC.": [
+   "Explicaciones sencillas de la SEC sobre inversión.",
+   "Explications simples de la SEC sur l’investissement."
+  ],
+  "Rental homes and buildings as investments: income, costs and risk.": [
+   "Viviendas y edificios de alquiler como inversión: ingresos, costes y riesgo.",
+   "Logements et immeubles locatifs comme placements : revenus, coûts et risques."
+  ],
+  "Which business is it?": [
+   "¿Qué tipo de negocio es?",
+   "De quelle activité s’agit-il ?"
+  ],
+  "A builder, a broker and a landlord earn money in very different ways.": [
+   "Un constructor, un agente y un arrendador ganan dinero de formas muy distintas.",
+   "Un constructeur, un agent et un bailleur gagnent de l’argent de façons très différentes."
+  ],
+  "Orders or closings?": [
+   "¿Pedidos o cierres?",
+   "Commandes ou ventes conclues ?"
+  ],
+  "Builders report new orders and completed sales. Orders show what comes next.": [
+   "Los constructores publican pedidos nuevos y ventas cerradas. Los pedidos muestran lo que viene después.",
+   "Les constructeurs publient les nouvelles commandes et les ventes conclues. Les commandes montrent la suite."
+  ],
+  "Check the debt": [
+   "Revisa la deuda",
+   "Vérifiez la dette"
+  ],
+  "Property firms borrow heavily, so rates hit them early.": [
+   "Las empresas inmobiliarias se endeudan mucho, así que los tipos les afectan pronto.",
+   "Les sociétés immobilières empruntent beaucoup, donc les taux les touchent tôt."
+  ],
+  "Commission": [
+   "Comisión",
+   "Commission"
+  ],
+  "What a broker earns on a sale.": [
+   "Lo que gana un agente en una venta.",
+   "Ce que gagne un agent sur une vente."
+  ],
+  "Cancellation rate": [
+   "Tasa de cancelación",
+   "Taux d’annulation"
+  ],
+  "The share of buyers who walk away from an order.": [
+   "La parte de los compradores que renuncia a un pedido.",
+   "La part des acheteurs qui renoncent à une commande."
+  ],
+  "Same-store growth": [
+   "Crecimiento comparable",
+   "Croissance à périmètre constant"
+  ],
+  "Change in income from buildings owned in both periods.": [
+   "Variación de los ingresos de los edificios que se tenían en ambos periodos.",
+   "Variation des revenus des immeubles détenus sur les deux périodes."
+  ],
+  "iBuyer": [
+   "iBuyer",
+   "iBuyer"
+  ],
+  "A company that buys homes directly and resells them.": [
+   "Una empresa que compra viviendas directamente y las revende.",
+   "Une entreprise qui achète directement des logements et les revend."
+  ],
+  "Company rankings": [
+   "Clasificación de empresas",
+   "Classement des entreprises"
+  ],
+  "Listed companies by size and results.": [
+   "Empresas cotizadas por tamaño y resultados.",
+   "Sociétés cotées selon leur taille et leurs résultats."
+  ],
+  "Builders, brokers, landlords and property technology firms.": [
+   "Constructoras, agencias, arrendadores y empresas de tecnología inmobiliaria.",
+   "Constructeurs, agences, bailleurs et entreprises de technologie immobilière."
+  ],
+  "Asking or sold?": [
+   "¿Precio pedido o de venta?",
+   "Prix demandé ou prix de vente ?"
+  ],
+  "Listing prices show hopes. Closed sales show what buyers paid.": [
+   "Los precios anunciados muestran deseos. Las ventas cerradas muestran lo que se pagó.",
+   "Les prix affichés montrent des espoirs. Les ventes conclues montrent ce qui a été payé."
+  ],
+  "Median or average?": [
+   "¿Mediana o media?",
+   "Médiane ou moyenne ?"
+  ],
+  "A few very expensive homes lift the average. The median is the middle sale.": [
+   "Unas pocas viviendas muy caras elevan la media. La mediana es la venta central.",
+   "Quelques logements très chers font monter la moyenne. La médiane est la vente du milieu."
+  ],
+  "Local first": [
+   "Primero, lo local",
+   "Le local d’abord"
+  ],
+  "A national figure can hide falling prices in one city and rising ones in another.": [
+   "Una cifra nacional puede ocultar bajadas de precios en una ciudad y subidas en otra.",
+   "Un chiffre national peut masquer des prix en baisse dans une ville et en hausse dans une autre."
+  ],
+  "Median price": [
+   "Precio mediano",
+   "Prix médian"
+  ],
+  "Half of the homes sold for more and half for less.": [
+   "La mitad de las viviendas se vendió por más y la otra mitad por menos.",
+   "La moitié des logements s’est vendue plus cher et l’autre moitié moins cher."
+  ],
+  "Months of supply": [
+   "Meses de oferta",
+   "Mois d’offre"
+  ],
+  "How long the homes for sale would last at the current pace.": [
+   "Cuánto durarían las viviendas en venta al ritmo actual.",
+   "Le temps qu’il faudrait pour écouler les logements en vente au rythme actuel."
+  ],
+  "Closing costs": [
+   "Gastos de cierre",
+   "Frais de clôture"
+  ],
+  "Fees paid to complete a purchase, on top of the price.": [
+   "Gastos para completar una compra, además del precio.",
+   "Frais payés pour conclure un achat, en plus du prix."
+  ],
+  "Equity": [
+   "Valor neto de la vivienda",
+   "Valeur nette du bien"
+  ],
+  "What a home is worth minus what is owed on it.": [
+   "Lo que vale una vivienda menos lo que se debe por ella.",
+   "La valeur d’un logement moins ce qui reste dû."
+  ],
+  "Homes, offices and the loans behind them, with calculators for your own numbers.": [
+   "Viviendas, oficinas y sus préstamos, con calculadoras para tus propias cifras.",
+   "Logements, bureaux et prêts associés, avec des calculateurs pour vos propres chiffres."
+  ],
+  "Use FFO, not profit": [
+   "Usa el FFO, no el beneficio",
+   "Utilisez le FFO, pas le bénéfice"
+  ],
+  "Depreciation makes REIT profit look low. Funds from operations is the usual measure.": [
+   "La amortización hace que el beneficio de un REIT parezca bajo. Los fondos de operaciones son la medida habitual.",
+   "L’amortissement fait paraître faible le bénéfice d’un REIT. Les fonds provenant de l’exploitation sont la mesure habituelle."
+  ],
+  "A high yield can warn": [
+   "Una rentabilidad alta puede ser un aviso",
+   "Un rendement élevé peut être un signal d’alerte"
+  ],
+  "The price may have fallen because a dividend cut is expected.": [
+   "El precio puede haber caído porque se espera un recorte del dividendo.",
+   "Le cours a peut-être baissé parce qu’une réduction du dividende est attendue."
+  ],
+  "What do they own?": [
+   "¿Qué poseen?",
+   "Que possèdent-ils ?"
+  ],
+  "Data centers, malls and hospitals face different risks.": [
+   "Los centros de datos, los centros comerciales y los hospitales afrontan riesgos distintos.",
+   "Les centres de données, les centres commerciaux et les hôpitaux font face à des risques différents."
+  ],
+  "A company that must pay out most of its taxable income as dividends.": [
+   "Una empresa que debe repartir como dividendos la mayor parte de sus ingresos imponibles.",
+   "Une société qui doit distribuer la plus grande partie de son revenu imposable en dividendes."
+  ],
+  "Profit with property depreciation added back and gains on sales removed.": [
+   "Beneficio sumando la amortización de los inmuebles y restando las ganancias por ventas.",
+   "Bénéfice auquel on rajoute l’amortissement des immeubles et dont on retire les plus-values de cession."
+  ],
+  "Occupancy": [
+   "Ocupación",
+   "Occupation"
+  ],
+  "The share of space that is rented.": [
+   "La parte del espacio que está alquilada.",
+   "La part de l’espace qui est louée."
+  ],
+  "Net asset value": [
+   "Valor liquidativo neto",
+   "Valeur nette d’inventaire"
+  ],
+  "The estimated worth of the buildings minus debt.": [
+   "El valor estimado de los edificios menos la deuda.",
+   "La valeur estimée des immeubles moins la dette."
+  ],
+  "Listed companies that own property and pay most of their income to shareholders.": [
+   "Empresas cotizadas que poseen inmuebles y reparten la mayor parte de sus ingresos a los accionistas.",
+   "Sociétés cotées qui possèdent des immeubles et versent l’essentiel de leurs revenus aux actionnaires."
+  ],
+  "New lease or all leases?": [
+   "¿Contratos nuevos o todos?",
+   "Nouveaux baux ou tous les baux ?"
+  ],
+  "Asking rents move first. The average that tenants pay follows months later.": [
+   "Los alquileres anunciados se mueven primero. La media que pagan los inquilinos los sigue meses después.",
+   "Les loyers affichés bougent en premier. La moyenne payée par les locataires suit des mois plus tard."
+  ],
+  "Add the fees": [
+   "Suma los gastos",
+   "Ajoutez les frais"
+  ],
+  "Parking, pets and utilities can change which home is cheaper.": [
+   "El aparcamiento, las mascotas y los suministros pueden cambiar qué vivienda es más barata.",
+   "Le parking, les animaux et les charges peuvent changer le logement le moins cher."
+  ],
+  "Rules are local": [
+   "Las normas son locales",
+   "Les règles sont locales"
+  ],
+  "Limits on rent and deposits depend on the state or city.": [
+   "Los límites al alquiler y a la fianza dependen del estado o de la ciudad.",
+   "Les plafonds de loyer et de dépôt dépendent de l’État ou de la ville."
+  ],
+  "Security deposit": [
+   "Fianza",
+   "Dépôt de garantie"
+  ],
+  "Money held against damage or unpaid rent.": [
+   "Dinero retenido por si hay daños o alquileres impagados.",
+   "Somme conservée en cas de dégâts ou de loyers impayés."
+  ],
+  "Rent stabilization": [
+   "Estabilización del alquiler",
+   "Stabilisation des loyers"
+  ],
+  "Local rules that limit yearly increases.": [
+   "Normas locales que limitan las subidas anuales.",
+   "Règles locales qui limitent les hausses annuelles."
+  ],
+  "Sublease": [
+   "Subarriendo",
+   "Sous-location"
+  ],
+  "A tenant rents the home to someone else.": [
+   "Un inquilino alquila la vivienda a otra persona.",
+   "Un locataire loue le logement à une autre personne."
+  ],
+  "Rent burden": [
+   "Carga del alquiler",
+   "Poids du loyer"
+  ],
+  "Rent as a share of income.": [
+   "El alquiler como parte de los ingresos.",
+   "Le loyer en proportion du revenu."
+  ],
+  "Budget planner": [
+   "Planificador de presupuesto",
+   "Planificateur de budget"
+  ],
+  "Set limits and see what is left.": [
+   "Fija límites y mira lo que queda.",
+   "Fixez des limites et voyez ce qu’il reste."
+  ],
+  "Rent or buy, returns and affordability.": [
+   "Alquilar o comprar, rentabilidad y capacidad de pago.",
+   "Louer ou acheter, rendement et capacité d’achat."
+  ],
+  "Local news": [
+   "Noticias locales",
+   "Actualités locales"
+  ],
+  "Choose your state.": [
+   "Elige tu estado.",
+   "Choisissez votre État."
+  ],
+  "Rents, tenant rights and whether it is cheaper to rent or buy.": [
+   "Alquileres, derechos del inquilino y si sale más barato alquilar o comprar.",
+   "Loyers, droits des locataires et choix entre louer et acheter."
+  ],
+  "Look at the full cost": [
+   "Mira el coste total",
+   "Regardez le coût total"
+  ],
+  "Tax, insurance, repairs and fees can add a large share to the loan payment.": [
+   "Los impuestos, el seguro, las reparaciones y las cuotas pueden sumar mucho al pago del préstamo.",
+   "Les taxes, l’assurance, les réparations et les frais peuvent alourdir nettement la mensualité."
+  ],
+  "Price per square foot": [
+   "Precio por pie cuadrado",
+   "Prix au pied carré"
+  ],
+  "Useful on the same street. Less useful between different kinds of homes.": [
+   "Útil en la misma calle. Menos útil entre viviendas de distinto tipo.",
+   "Utile dans une même rue. Moins utile entre des types de logements différents."
+  ],
+  "Read the fee history": [
+   "Consulta el historial de cuotas",
+   "Lisez l’historique des charges"
+  ],
+  "Condo and association fees can rise faster than prices.": [
+   "Las cuotas de comunidad pueden subir más rápido que los precios.",
+   "Les charges de copropriété peuvent augmenter plus vite que les prix."
+  ],
+  "Contingency": [
+   "Cláusula de contingencia",
+   "Condition suspensive"
+  ],
+  "A condition that lets a buyer leave a contract.": [
+   "Una condición que permite al comprador salir de un contrato.",
+   "Une condition qui permet à l’acheteur de se retirer d’un contrat."
+  ],
+  "Appraisal": [
+   "Tasación",
+   "Expertise"
+  ],
+  "A professional estimate of value for the lender.": [
+   "Una estimación profesional del valor para el prestamista.",
+   "Une estimation professionnelle de la valeur pour le prêteur."
+  ],
+  "HOA fee": [
+   "Cuota de la asociación de propietarios",
+   "Charges de l’association de propriétaires"
+  ],
+  "A regular charge for shared areas and services.": [
+   "Un pago periódico por zonas y servicios comunes.",
+   "Une charge régulière pour les espaces et services communs."
+  ],
+  "Title insurance": [
+   "Seguro de título",
+   "Assurance de titre"
+  ],
+  "Cover against claims on who owns the home.": [
+   "Cobertura frente a reclamaciones sobre la propiedad de la vivienda.",
+   "Couverture contre les litiges sur la propriété du logement."
+  ],
+  "Insurance planner": [
+   "Planificador de seguros",
+   "Planificateur d’assurance"
+  ],
+  "How much cover the numbers point to.": [
+   "Cuánta cobertura indican las cifras.",
+   "Le niveau de couverture qu’indiquent les chiffres."
+  ],
+  "Houses, apartments and condos: listings, sales and the cost of owning.": [
+   "Casas, apartamentos y condominios: anuncios, ventas y el coste de ser propietario.",
+   "Maisons, appartements et copropriétés : annonces, ventes et coût de la propriété."
+  ],
+  "World Weather Map: City Forecasts, Wind & Alerts": [
+   "Mapa mundial del tiempo: previsiones por ciudad, viento y alertas",
+   "Carte météo mondiale : prévisions par ville, vent et alertes"
+  ],
+  "Search any city for its forecast, hourly temperature, rain and wind. See conditions on a world map, and open the weather page of any US state or country.": [
+   "Busca cualquier ciudad para ver su previsión, la temperatura por horas, la lluvia y el viento. Mira las condiciones en un mapa mundial y abre la página de cualquier estado de EE. UU. o país.",
+   "Cherchez une ville pour voir ses prévisions, la température heure par heure, la pluie et le vent. Consultez une carte du monde et ouvrez la page de n’importe quel État américain ou pays."
+  ],
+  "Weather by state": [
+   "El tiempo por estado",
+   "Météo par État"
+  ],
+  "Weather by country": [
+   "El tiempo por país",
+   "Météo par pays"
+  ],
+  "Weather by city": [
+   "El tiempo por ciudad",
+   "Météo par ville"
+  ],
+  "FYNX READING GUIDE": [
+   "GUÍA DE LECTURA DE FYNX",
+   "GUIDE DE LECTURE FYNX"
+  ],
+  "Go to the source": [
+   "Ve a la fuente",
+   "Aller à la source"
+  ],
+  "Federal Reserve": [
+   "Reserva Federal",
+   "Réserve fédérale"
+  ],
+  "Company financials": [
+   "Finanzas de la empresa",
+   "Finances de l’entreprise"
+  ],
+  "Commercial Real Estate News | FYNX": [
+   "Noticias: Inmuebles comerciales | FYNX",
+   "Actualités : Immobilier commercial | FYNX"
+  ],
+  "FYNX Finance World — Commercial Real Estate News": [
+   "FYNX Finance World — Noticias: Inmuebles comerciales",
+   "FYNX Finance World — Actualités : Immobilier commercial"
+  ],
+  "Commercial Real Estate news: offices, warehouses, shops and apartments held as investments.": [
+   "Inmuebles comerciales, noticias: oficinas, almacenes, tiendas y apartamentos como inversión.",
+   "Immobilier commercial, actualités : bureaux, entrepôts, commerces et appartements détenus comme placements."
+  ],
+  "Three checks for Commercial Real Estate stories.": [
+   "Tres comprobaciones para las noticias sobre inmuebles comerciales.",
+   "Trois vérifications pour les articles sur ce sujet : immobilier commercial."
+  ],
+  "Construction News | FYNX": [
+   "Noticias: Construcción | FYNX",
+   "Actualités : Construction | FYNX"
+  ],
+  "FYNX Finance World — Construction News": [
+   "FYNX Finance World — Noticias: Construcción",
+   "FYNX Finance World — Actualités : Construction"
+  ],
+  "Construction news: building activity, materials, labor and the big projects under way.": [
+   "Construcción, noticias: actividad constructora, materiales, mano de obra y los grandes proyectos en marcha.",
+   "Construction, actualités : activité du bâtiment, matériaux, main-d’œuvre et grands projets en cours."
+  ],
+  "Three checks for Construction stories.": [
+   "Tres comprobaciones para las noticias sobre construcción.",
+   "Trois vérifications pour les articles sur ce sujet : construction."
+  ],
+  "Housing Market Analysis News | FYNX": [
+   "Noticias: Análisis del mercado de la vivienda | FYNX",
+   "Actualités : Analyse du marché du logement | FYNX"
+  ],
+  "FYNX Finance World — Housing Market Analysis News": [
+   "FYNX Finance World — Noticias: Análisis del mercado de la vivienda",
+   "FYNX Finance World — Actualités : Analyse du marché du logement"
+  ],
+  "Housing Market Analysis news: deeper reading on home prices, supply, building and policy.": [
+   "Análisis del mercado de la vivienda, noticias: lecturas a fondo sobre precios, oferta, construcción y políticas de vivienda.",
+   "Analyse du marché du logement, actualités : lectures approfondies sur les prix, l’offre, la construction et les politiques du logement."
+  ],
+  "Three checks for Housing Market Analysis stories.": [
+   "Tres comprobaciones para las noticias sobre análisis del mercado de la vivienda.",
+   "Trois vérifications pour les articles sur ce sujet : analyse du marché du logement."
+  ],
+  "Housing Market News | FYNX": [
+   "Noticias: Mercado de la vivienda | FYNX",
+   "Actualités : Marché du logement | FYNX"
+  ],
+  "FYNX Finance World — Housing Market News": [
+   "FYNX Finance World — Noticias: Mercado de la vivienda",
+   "FYNX Finance World — Actualités : Marché du logement"
+  ],
+  "Housing Market news: home prices, sales, supply and what buyers can afford.": [
+   "Mercado de la vivienda, noticias: precios, ventas, oferta y lo que pueden pagar los compradores.",
+   "Marché du logement, actualités : prix, ventes, offre et ce que les acheteurs peuvent payer."
+  ],
+  "Three checks for Housing Market stories.": [
+   "Tres comprobaciones para las noticias sobre mercado de la vivienda.",
+   "Trois vérifications pour les articles sur ce sujet : marché du logement."
+  ],
+  "International Real Estate News | FYNX": [
+   "Noticias: Inmuebles internacionales | FYNX",
+   "Actualités : Immobilier international | FYNX"
+  ],
+  "FYNX Finance World — International Real Estate News": [
+   "FYNX Finance World — Noticias: Inmuebles internacionales",
+   "FYNX Finance World — Actualités : Immobilier international"
+  ],
+  "International Real Estate news: property markets around the world, buying abroad and the rules for foreign owners.": [
+   "Inmuebles internacionales, noticias: mercados inmobiliarios del mundo, compra en el extranjero y normas para propietarios extranjeros.",
+   "Immobilier international, actualités : marchés immobiliers du monde, achat à l’étranger et règles pour les propriétaires étrangers."
+  ],
+  "Three checks for International Real Estate stories.": [
+   "Tres comprobaciones para las noticias sobre inmuebles internacionales.",
+   "Trois vérifications pour les articles sur ce sujet : immobilier international."
+  ],
+  "Luxury Real Estate News | FYNX": [
+   "Noticias: Inmuebles de lujo | FYNX",
+   "Actualités : Immobilier de luxe | FYNX"
+  ],
+  "FYNX Finance World — Luxury Real Estate News": [
+   "FYNX Finance World — Noticias: Inmuebles de lujo",
+   "FYNX Finance World — Actualités : Immobilier de luxe"
+  ],
+  "Luxury Real Estate news: high-end homes and estates, record sales and who is buying.": [
+   "Inmuebles de lujo, noticias: viviendas y fincas de lujo, ventas récord y quién compra.",
+   "Immobilier de luxe, actualités : maisons et domaines haut de gamme, ventes records et profil des acheteurs."
+  ],
+  "Three checks for Luxury Real Estate stories.": [
+   "Tres comprobaciones para las noticias sobre inmuebles de lujo.",
+   "Trois vérifications pour les articles sur ce sujet : immobilier de luxe."
+  ],
+  "Mortgage Rates News | FYNX": [
+   "Noticias: Tipos hipotecarios | FYNX",
+   "Actualités : Taux hypothécaires | FYNX"
+  ],
+  "FYNX Finance World — Mortgage Rates News": [
+   "FYNX Finance World — Noticias: Tipos hipotecarios",
+   "FYNX Finance World — Actualités : Taux hypothécaires"
+  ],
+  "Mortgage Rates news: what home loans cost, why rates move and what a change means for a payment.": [
+   "Tipos hipotecarios, noticias: lo que cuestan las hipotecas, por qué se mueven los tipos y qué supone un cambio en la cuota.",
+   "Taux hypothécaires, actualités : le coût des prêts immobiliers, pourquoi les taux bougent et l’effet d’un changement sur la mensualité."
+  ],
+  "Three checks for Mortgage Rates stories.": [
+   "Tres comprobaciones para las noticias sobre tipos hipotecarios.",
+   "Trois vérifications pour les articles sur ce sujet : taux hypothécaires."
+  ],
+  "Property Investment News | FYNX": [
+   "Noticias: Inversión inmobiliaria | FYNX",
+   "Actualités : Investissement immobilier | FYNX"
+  ],
+  "FYNX Finance World — Property Investment News": [
+   "FYNX Finance World — Noticias: Inversión inmobiliaria",
+   "FYNX Finance World — Actualités : Investissement immobilier"
+  ],
+  "Property Investment news: rental homes and buildings as investments: income, costs and risk.": [
+   "Inversión inmobiliaria, noticias: viviendas y edificios de alquiler como inversión: ingresos, costes y riesgo.",
+   "Investissement immobilier, actualités : logements et immeubles locatifs comme placements : revenus, coûts et risques."
+  ],
+  "Three checks for Property Investment stories.": [
+   "Tres comprobaciones para las noticias sobre inversión inmobiliaria.",
+   "Trois vérifications pour les articles sur ce sujet : investissement immobilier."
+  ],
+  "Real Estate Companies News | FYNX": [
+   "Noticias: Empresas inmobiliarias | FYNX",
+   "Actualités : Sociétés immobilières | FYNX"
+  ],
+  "FYNX Finance World — Real Estate Companies News": [
+   "FYNX Finance World — Noticias: Empresas inmobiliarias",
+   "FYNX Finance World — Actualités : Sociétés immobilières"
+  ],
+  "Real Estate Companies news: builders, brokers, landlords and property technology firms.": [
+   "Empresas inmobiliarias, noticias: constructoras, agencias, arrendadores y empresas de tecnología inmobiliaria.",
+   "Sociétés immobilières, actualités : constructeurs, agences, bailleurs et entreprises de technologie immobilière."
+  ],
+  "Three checks for Real Estate Companies stories.": [
+   "Tres comprobaciones para las noticias sobre empresas inmobiliarias.",
+   "Trois vérifications pour les articles sur ce sujet : sociétés immobilières."
+  ],
+  "Real Estate News | FYNX": [
+   "Noticias: Inmuebles | FYNX",
+   "Actualités : Immobilier | FYNX"
+  ],
+  "FYNX Finance World — Real Estate News": [
+   "FYNX Finance World — Noticias: Inmuebles",
+   "FYNX Finance World — Actualités : Immobilier"
+  ],
+  "Real Estate news: homes, offices and the loans behind them, with calculators for your own numbers.": [
+   "Inmuebles, noticias: viviendas, oficinas y sus préstamos, con calculadoras para tus propias cifras.",
+   "Immobilier, actualités : logements, bureaux et prêts associés, avec des calculateurs pour vos propres chiffres."
+  ],
+  "Three checks for Real Estate stories.": [
+   "Tres comprobaciones para las noticias sobre inmuebles.",
+   "Trois vérifications pour les articles sur ce sujet : immobilier."
+  ],
+  "REITs News | FYNX": [
+   "Noticias: REIT | FYNX",
+   "Actualités : REIT | FYNX"
+  ],
+  "FYNX Finance World — REITs News": [
+   "FYNX Finance World — Noticias: REIT",
+   "FYNX Finance World — Actualités : REIT"
+  ],
+  "REITs news: listed companies that own property and pay most of their income to shareholders.": [
+   "REIT, noticias: empresas cotizadas que poseen inmuebles y reparten la mayor parte de sus ingresos a los accionistas.",
+   "REIT, actualités : sociétés cotées qui possèdent des immeubles et versent l’essentiel de leurs revenus aux actionnaires."
+  ],
+  "Three checks for REITs stories.": [
+   "Tres comprobaciones para las noticias sobre REIT.",
+   "Trois vérifications pour les articles sur ce sujet : REIT."
+  ],
+  "Renting News | FYNX": [
+   "Noticias: Alquiler | FYNX",
+   "Actualités : Location | FYNX"
+  ],
+  "FYNX Finance World — Renting News": [
+   "FYNX Finance World — Noticias: Alquiler",
+   "FYNX Finance World — Actualités : Location"
+  ],
+  "Renting news: rents, tenant rights and whether it is cheaper to rent or buy.": [
+   "Alquiler, noticias: alquileres, derechos del inquilino y si sale más barato alquilar o comprar.",
+   "Location, actualités : loyers, droits des locataires et choix entre louer et acheter."
+  ],
+  "Three checks for Renting stories.": [
+   "Tres comprobaciones para las noticias sobre alquiler.",
+   "Trois vérifications pour les articles sur ce sujet : location."
+  ],
+  "Residential Properties News | FYNX": [
+   "Noticias: Viviendas | FYNX",
+   "Actualités : Logements | FYNX"
+  ],
+  "FYNX Finance World — Residential Properties News": [
+   "FYNX Finance World — Noticias: Viviendas",
+   "FYNX Finance World — Actualités : Logements"
+  ],
+  "Residential Properties news: houses, apartments and condos: listings, sales and the cost of owning.": [
+   "Viviendas, noticias: casas, apartamentos y condominios: anuncios, ventas y el coste de ser propietario.",
+   "Logements, actualités : maisons, appartements et copropriétés : annonces, ventes et coût de la propriété."
+  ],
+  "Three checks for Residential Properties stories.": [
+   "Tres comprobaciones para las noticias sobre viviendas.",
+   "Trois vérifications pour les articles sur ce sujet : logements."
+  ],
+  "Build Your Own News Briefing | FYNX": [
+   "Crea tu propio resumen de noticias | FYNX",
+   "Créez votre propre résumé de l’actualité | FYNX"
+  ],
+  "FYNX Finance World — Build Your Own News Briefing": [
+   "FYNX Finance World — Crea tu propio resumen de noticias",
+   "FYNX Finance World — Créez votre propre résumé de l’actualité"
+  ],
+  "World Weather Map: City Forecasts, Wind & Alerts | FYNX": [
+   "Mapa mundial del tiempo: previsiones por ciudad, viento y alertas | FYNX",
+   "Carte météo mondiale : prévisions par ville, vent et alertes | FYNX"
+  ],
+  "FYNX Finance World — World Weather Map: City Forecasts, Wind & Alerts": [
+   "FYNX Finance World — Mapa mundial del tiempo: previsiones por ciudad, viento y alertas",
+   "FYNX Finance World — Carte météo mondiale : prévisions par ville, vent et alertes"
+  ],
+  "United States": [
+   "Estados Unidos",
+   "États-Unis"
+  ],
+  "United Kingdom": [
+   "Reino Unido",
+   "Royaume-Uni"
+  ],
+  "Canada": [
+   "Canadá",
+   "Canada"
+  ],
+  "India": [
+   "India",
+   "Inde"
+  ],
+  "Japan": [
+   "Japón",
+   "Japon"
+  ],
+  "Australia": [
+   "Australia",
+   "Australie"
+  ],
+  "China": [
+   "China",
+   "Chine"
+  ],
+  "Hong Kong": [
+   "Hong Kong",
+   "Hong Kong"
+  ],
+  "Taiwan": [
+   "Taiwán",
+   "Taïwan"
+  ],
+  "South Korea": [
+   "Corea del Sur",
+   "Corée du Sud"
+  ],
+  "North Korea": [
+   "Corea del Norte",
+   "Corée du Nord"
+  ],
+  "Indonesia": [
+   "Indonesia",
+   "Indonésie"
+  ],
+  "Malaysia": [
+   "Malasia",
+   "Malaisie"
+  ],
+  "Singapore": [
+   "Singapur",
+   "Singapour"
+  ],
+  "Thailand": [
+   "Tailandia",
+   "Thaïlande"
+  ],
+  "Vietnam": [
+   "Vietnam",
+   "Viêt Nam"
+  ],
+  "Philippines": [
+   "Filipinas",
+   "Philippines"
+  ],
+  "Pakistan": [
+   "Pakistán",
+   "Pakistan"
+  ],
+  "Bangladesh": [
+   "Bangladés",
+   "Bangladesh"
+  ],
+  "Sri Lanka": [
+   "Sri Lanka",
+   "Sri Lanka"
+  ],
+  "Nepal": [
+   "Nepal",
+   "Népal"
+  ],
+  "Afghanistan": [
+   "Afganistán",
+   "Afghanistan"
+  ],
+  "Myanmar": [
+   "Myanmar",
+   "Birmanie"
+  ],
+  "Cambodia": [
+   "Camboya",
+   "Cambodge"
+  ],
+  "Kazakhstan": [
+   "Kazajistán",
+   "Kazakhstan"
+  ],
+  "New Zealand": [
+   "Nueva Zelanda",
+   "Nouvelle-Zélande"
+  ],
+  "Germany": [
+   "Alemania",
+   "Allemagne"
+  ],
+  "France": [
+   "Francia",
+   "France"
+  ],
+  "Italy": [
+   "Italia",
+   "Italie"
+  ],
+  "Spain": [
+   "España",
+   "Espagne"
+  ],
+  "Portugal": [
+   "Portugal",
+   "Portugal"
+  ],
+  "Netherlands": [
+   "Países Bajos",
+   "Pays-Bas"
+  ],
+  "Belgium": [
+   "Bélgica",
+   "Belgique"
+  ],
+  "Switzerland": [
+   "Suiza",
+   "Suisse"
+  ],
+  "Austria": [
+   "Austria",
+   "Autriche"
+  ],
+  "Ireland": [
+   "Irlanda",
+   "Irlande"
+  ],
+  "Sweden": [
+   "Suecia",
+   "Suède"
+  ],
+  "Norway": [
+   "Noruega",
+   "Norvège"
+  ],
+  "Denmark": [
+   "Dinamarca",
+   "Danemark"
+  ],
+  "Finland": [
+   "Finlandia",
+   "Finlande"
+  ],
+  "Poland": [
+   "Polonia",
+   "Pologne"
+  ],
+  "Czechia": [
+   "Chequia",
+   "Tchéquie"
+  ],
+  "Hungary": [
+   "Hungría",
+   "Hongrie"
+  ],
+  "Romania": [
+   "Rumanía",
+   "Roumanie"
+  ],
+  "Bulgaria": [
+   "Bulgaria",
+   "Bulgarie"
+  ],
+  "Greece": [
+   "Grecia",
+   "Grèce"
+  ],
+  "Croatia": [
+   "Croacia",
+   "Croatie"
+  ],
+  "Serbia": [
+   "Serbia",
+   "Serbie"
+  ],
+  "Iceland": [
+   "Islandia",
+   "Islande"
+  ],
+  "Ukraine": [
+   "Ucrania",
+   "Ukraine"
+  ],
+  "Russia": [
+   "Rusia",
+   "Russie"
+  ],
+  "Turkey": [
+   "Turquía",
+   "Turquie"
+  ],
+  "Israel": [
+   "Israel",
+   "Israël"
+  ],
+  "Palestinian Territories": [
+   "Territorios Palestinos",
+   "Territoires palestiniens"
+  ],
+  "Saudi Arabia": [
+   "Arabia Saudí",
+   "Arabie saoudite"
+  ],
+  "United Arab Emirates": [
+   "Emiratos Árabes Unidos",
+   "Émirats arabes unis"
+  ],
+  "Qatar": [
+   "Catar",
+   "Qatar"
+  ],
+  "Kuwait": [
+   "Kuwait",
+   "Koweït"
+  ],
+  "Oman": [
+   "Omán",
+   "Oman"
+  ],
+  "Bahrain": [
+   "Baréin",
+   "Bahreïn"
+  ],
+  "Iran": [
+   "Irán",
+   "Iran"
+  ],
+  "Iraq": [
+   "Irak",
+   "Irak"
+  ],
+  "Jordan": [
+   "Jordania",
+   "Jordanie"
+  ],
+  "Lebanon": [
+   "Líbano",
+   "Liban"
+  ],
+  "Syria": [
+   "Siria",
+   "Syrie"
+  ],
+  "Yemen": [
+   "Yemen",
+   "Yémen"
+  ],
+  "Egypt": [
+   "Egipto",
+   "Égypte"
+  ],
+  "South Africa": [
+   "Sudáfrica",
+   "Afrique du Sud"
+  ],
+  "Nigeria": [
+   "Nigeria",
+   "Nigeria"
+  ],
+  "Kenya": [
+   "Kenia",
+   "Kenya"
+  ],
+  "Ethiopia": [
+   "Etiopía",
+   "Éthiopie"
+  ],
+  "Ghana": [
+   "Ghana",
+   "Ghana"
+  ],
+  "Morocco": [
+   "Marruecos",
+   "Maroc"
+  ],
+  "Algeria": [
+   "Argelia",
+   "Algérie"
+  ],
+  "Tunisia": [
+   "Túnez",
+   "Tunisie"
+  ],
+  "Tanzania": [
+   "Tanzania",
+   "Tanzanie"
+  ],
+  "Uganda": [
+   "Uganda",
+   "Ouganda"
+  ],
+  "Rwanda": [
+   "Ruanda",
+   "Rwanda"
+  ],
+  "DR Congo": [
+   "RD del Congo",
+   "RD Congo"
+  ],
+  "Sudan": [
+   "Sudán",
+   "Soudan"
+  ],
+  "Senegal": [
+   "Senegal",
+   "Sénégal"
+  ],
+  "Zimbabwe": [
+   "Zimbabue",
+   "Zimbabwe"
+  ],
+  "Mexico": [
+   "México",
+   "Mexique"
+  ],
+  "Brazil": [
+   "Brasil",
+   "Brésil"
+  ],
+  "Argentina": [
+   "Argentina",
+   "Argentine"
+  ],
+  "Colombia": [
+   "Colombia",
+   "Colombie"
+  ],
+  "Chile": [
+   "Chile",
+   "Chili"
+  ],
+  "Peru": [
+   "Perú",
+   "Pérou"
+  ],
+  "Venezuela": [
+   "Venezuela",
+   "Venezuela"
+  ],
+  "Ecuador": [
+   "Ecuador",
+   "Équateur"
+  ],
+  "Bolivia": [
+   "Bolivia",
+   "Bolivie"
+  ],
+  "Uruguay": [
+   "Uruguay",
+   "Uruguay"
+  ],
+  "Cuba": [
+   "Cuba",
+   "Cuba"
+  ],
+  "Dominican Republic": [
+   "República Dominicana",
+   "République dominicaine"
+  ],
+  "Haiti": [
+   "Haití",
+   "Haïti"
+  ],
+  "Jamaica": [
+   "Jamaica",
+   "Jamaïque"
+  ],
+  "Panama": [
+   "Panamá",
+   "Panama"
+  ],
+  "Costa Rica": [
+   "Costa Rica",
+   "Costa Rica"
+  ],
+  "Guatemala": [
+   "Guatemala",
+   "Guatemala"
+  ],
+  "El Salvador": [
+   "El Salvador",
+   "Salvador"
+  ],
+  "Honduras": [
+   "Honduras",
+   "Honduras"
+  ],
+  "Alabama": [
+   "Alabama",
+   "Alabama"
+  ],
+  "Alaska": [
+   "Alaska",
+   "Alaska"
+  ],
+  "Arizona": [
+   "Arizona",
+   "Arizona"
+  ],
+  "Arkansas": [
+   "Arkansas",
+   "Arkansas"
+  ],
+  "California": [
+   "California",
+   "Californie"
+  ],
+  "Colorado": [
+   "Colorado",
+   "Colorado"
+  ],
+  "Connecticut": [
+   "Connecticut",
+   "Connecticut"
+  ],
+  "Delaware": [
+   "Delaware",
+   "Delaware"
+  ],
+  "Florida": [
+   "Florida",
+   "Floride"
+  ],
+  "Georgia": [
+   "Georgia",
+   "Géorgie"
+  ],
+  "Hawaii": [
+   "Hawái",
+   "Hawaï"
+  ],
+  "Idaho": [
+   "Idaho",
+   "Idaho"
+  ],
+  "Illinois": [
+   "Illinois",
+   "Illinois"
+  ],
+  "Indiana": [
+   "Indiana",
+   "Indiana"
+  ],
+  "Iowa": [
+   "Iowa",
+   "Iowa"
+  ],
+  "Kansas": [
+   "Kansas",
+   "Kansas"
+  ],
+  "Kentucky": [
+   "Kentucky",
+   "Kentucky"
+  ],
+  "Louisiana": [
+   "Luisiana",
+   "Louisiane"
+  ],
+  "Maine": [
+   "Maine",
+   "Maine"
+  ],
+  "Maryland": [
+   "Maryland",
+   "Maryland"
+  ],
+  "Massachusetts": [
+   "Massachusetts",
+   "Massachusetts"
+  ],
+  "Michigan": [
+   "Michigan",
+   "Michigan"
+  ],
+  "Minnesota": [
+   "Minnesota",
+   "Minnesota"
+  ],
+  "Mississippi": [
+   "Misisipi",
+   "Mississippi"
+  ],
+  "Missouri": [
+   "Misuri",
+   "Missouri"
+  ],
+  "Montana": [
+   "Montana",
+   "Montana"
+  ],
+  "Nebraska": [
+   "Nebraska",
+   "Nebraska"
+  ],
+  "Nevada": [
+   "Nevada",
+   "Nevada"
+  ],
+  "New Hampshire": [
+   "Nuevo Hampshire",
+   "New Hampshire"
+  ],
+  "New Jersey": [
+   "Nueva Jersey",
+   "New Jersey"
+  ],
+  "New Mexico": [
+   "Nuevo México",
+   "Nouveau-Mexique"
+  ],
+  "New York": [
+   "Nueva York",
+   "New York"
+  ],
+  "North Carolina": [
+   "Carolina del Norte",
+   "Caroline du Nord"
+  ],
+  "North Dakota": [
+   "Dakota del Norte",
+   "Dakota du Nord"
+  ],
+  "Ohio": [
+   "Ohio",
+   "Ohio"
+  ],
+  "Oklahoma": [
+   "Oklahoma",
+   "Oklahoma"
+  ],
+  "Oregon": [
+   "Oregón",
+   "Oregon"
+  ],
+  "Pennsylvania": [
+   "Pensilvania",
+   "Pennsylvanie"
+  ],
+  "Rhode Island": [
+   "Rhode Island",
+   "Rhode Island"
+  ],
+  "South Carolina": [
+   "Carolina del Sur",
+   "Caroline du Sud"
+  ],
+  "South Dakota": [
+   "Dakota del Sur",
+   "Dakota du Sud"
+  ],
+  "Tennessee": [
+   "Tennessee",
+   "Tennessee"
+  ],
+  "Texas": [
+   "Texas",
+   "Texas"
+  ],
+  "Utah": [
+   "Utah",
+   "Utah"
+  ],
+  "Vermont": [
+   "Vermont",
+   "Vermont"
+  ],
+  "Virginia": [
+   "Virginia",
+   "Virginie"
+  ],
+  "Washington": [
+   "Washington",
+   "Washington (État)"
+  ],
+  "West Virginia": [
+   "Virginia Occidental",
+   "Virginie-Occidentale"
+  ],
+  "Wisconsin": [
+   "Wisconsin",
+   "Wisconsin"
+  ],
+  "Wyoming": [
+   "Wyoming",
+   "Wyoming"
+  ],
+  "San Francisco": [
+   "San Francisco",
+   "San Francisco"
+  ],
+  "Philadelphia": [
+   "Filadelfia",
+   "Philadelphie"
+  ],
+  "Chicago": [
+   "Chicago",
+   "Chicago"
+  ],
+  "Fresno": [
+   "Fresno",
+   "Fresno"
+  ],
+  "Houston": [
+   "Houston",
+   "Houston"
+  ],
+  "Los Angeles": [
+   "Los Ángeles",
+   "Los Angeles"
+  ],
+  "Raleigh": [
+   "Raleigh",
+   "Raleigh"
+  ],
+  "Boise": [
+   "Boise",
+   "Boise"
+  ],
+  "FYNX / Explore": [
+   "FYNX / Explorar",
+   "FYNX / Explorer"
+  ]
+ }
+}

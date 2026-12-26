@@ -40,3 +40,6 @@
   html body.research-page main.md:is([data-market-board],.cp) .md-nav a{flex:none!important;width:auto!important;padding:14px 0 12px!important;background:none!important;min-height:44px;box-sizing:border-box;grid-column:auto!important}
 }
 @media(max-width:700px){.md .mb-section tbody th small{margin-top:-12px}}
+
+/* Keep the notes below the fold until the quote tables arrive. */
+#mb-tables:empty{min-height:900px}

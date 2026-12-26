@@ -38,7 +38,7 @@
     "build:social": "node scripts/build-social-images.cjs",
     "test:social": "node --test scripts/test-social-images.cjs",
     "test:reading": "node --test scripts/test-reading-tools.cjs scripts/test-reading-audio.cjs scripts/test-reading-guide.cjs",
-    "test:seo": "node --test scripts/test-clean-urls.cjs scripts/test-routing.cjs scripts/test-site-metadata.cjs scripts/test-social-images.cjs scripts/test-product-seo.cjs scripts/test-news-heading.cjs scripts/test-product-seo-technical.cjs scripts/test-campaign-attribution.cjs scripts/test-search-examples.cjs scripts/test-language-links.cjs tests/intelligence/*.test.cjs && node scripts/test-public-links.cjs",
+    "test:seo": "node --test scripts/test-clean-urls.cjs scripts/test-routing.cjs scripts/test-site-metadata.cjs scripts/test-social-images.cjs scripts/test-product-seo.cjs scripts/test-news-heading.cjs scripts/test-product-seo-technical.cjs scripts/test-campaign-attribution.cjs scripts/test-search-examples.cjs scripts/test-language-links.cjs scripts/test-page-content.cjs tests/intelligence/*.test.cjs && node scripts/test-public-links.cjs",
     "test:edge-publication": "node scripts/test-edge-publication.mjs",
     "test:site-browser": "node scripts/test-site-browser.cjs",
     "preview:site": "node scripts/serve-static-preview.cjs",
@@ -46,6 +46,7 @@
     "test:site-http": "node scripts/test-site-http.cjs",
     "build:product-social": "node scripts/build-product-social.cjs",
     "test:product-browser": "node scripts/test-product-seo-browser.cjs",
+    "refresh:places": "node scripts/refresh-place-facts.cjs",
     "build:investing": "node scripts/build-investing-pages.cjs",
     "test:investing": "node --test tests/investing/*.test.cjs"
   },

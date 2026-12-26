@@ -1,0 +1,55 @@
+'use strict';
+// Text that must be in the HTML before any script runs: place profiles, reading guides, worked examples and structured data.
+const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
+const root = path.resolve(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8');
+const {STATES, COUNTRIES, REGIONS, CITIES} = require('../assets/js/local-news.js');
+const {placeSummary, weatherLinks} = require('./place-summary.cjs'), {BORDERS, currency} = require('../content/place-context.cjs');
+const guides = require('../content/topic-guides-more.cjs'), examples = require('../content/finance-examples.cjs'), {groups} = require('../assets/js/public-sections.js');
+const exists = href => fs.existsSync(path.join(root, href.split('?')[0] + '.html'));
+const BAD = /undefined|NaN|null|Infinity|\[object/;
+
+test('State borders are complete and go both ways', () => {
+  assert.equal(Object.keys(BORDERS).length, 50);
+  for (const [a, list] of Object.entries(BORDERS)) for (const b of list.split(' ').filter(Boolean)) assert.ok(BORDERS[b]?.split(' ').includes(a), `${a} and ${b}`);
+});
+test('Every place has a profile with real text and working links', () => {
+  const texts = new Set();
+  for (const p of [...STATES, ...COUNTRIES, ...REGIONS, ...CITIES]) {
+    const slug = p.key || 'local-' + p.id, html = placeSummary(slug), text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    assert.ok(text.length > 180, slug); assert.doesNotMatch(text, BAD, slug); assert.ok(!texts.has(text), slug + ' repeats another place'); texts.add(text);
+    assert.ok(!html.includes(`href="/news/${slug}"`), slug + ' links itself');
+    for (const [, href] of html.matchAll(/href="(\/[^"]+)"/g)) assert.ok(exists(href), slug + ' ' + href);
+  }
+  for (const c of COUNTRIES) assert.match(currency(c.iso2) || '', /\([A-Z]{3}\)$/, c.id);
+  assert.equal([...weatherLinks().matchAll(/<a /g)].length, STATES.length + COUNTRIES.length + CITIES.length);
+});
+test('Each reading guide belongs to a section and is complete', () => {
+  const built = new Set(groups.flatMap(g => g.entries.filter(e => e.build).map(e => e.slug)));
+  for (const [slug, g] of Object.entries(guides)) {
+    assert.ok(built.has(slug), slug); assert.equal(g.points.length, 3, slug); assert.equal(g.terms.length, 4, slug); assert.equal(g.sources.length, 3, slug); assert.equal(g.tools.length, 3, slug);
+    for (const [, , href] of g.sources) assert.match(href, /^https:\/\//, slug); for (const [, , href] of g.tools) assert.ok(exists(href), `${slug} ${href}`);
+    assert.ok(g.deck.length <= 145, slug);
+  }
+});
+test('Worked examples on the calculators match the engine', () => {
+  const esc = v => String(v).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  for (const [key, e] of Object.entries(examples)) {
+    const html = read(key + '.html'), rows = e.rows(); assert.ok(html.includes(`id="example-${key.split('/').pop()}"`), key);
+    for (const r of rows) for (const c of r) { assert.doesNotMatch(c, BAD, key); assert.ok(html.includes(`>${esc(c)}</t`), `${key}: ${c}. Run node scripts/build-money-pages.cjs`); }
+  }
+  // Checked by hand with the textbook formulas.
+  assert.equal(examples['tools/option-pricing'].rows()[2][1], '$6.41'); assert.equal(examples['tools/bond-calculator'].rows()[3][2], '92.21'); assert.equal(examples['personal-finance/loan-calculator'].rows()[3][1], '$506.91');
+});
+test('Hand-written translations cover both languages', () => {
+  const {languages, text} = require('../i18n/editorial-guides.json'), C = require('./i18n/core.cjs');
+  for (const [en, row] of Object.entries(text)) { assert.equal(row.length, languages.length, en); row.forEach((t, i) => assert.deepEqual(C.validate(en, t, languages[i]), [], en)); }
+});
+test('A page without its own structured data gets a breadcrumb and a page record, once', () => {
+  const {transformPage, inspect} = require('./build-site-metadata.cjs'), page = '<!doctype html><html lang="en"><head><title>Energy</title><meta name="description" content="A description that is long enough."></head><body><h1>Energy</h1></body></html>';
+  const once = transformPage('markets/energy.html', page).html, twice = transformPage('markets/energy.html', once).html;
+  assert.equal(once, twice); const types = inspect(once).schemas.flatMap(s => s['@graph']).map(s => s['@type']); assert.deepEqual(types, ['BreadcrumbList', 'WebPage']);
+});
+test('Public pages hold the header at its final size on phones', () => {
+  assert.match(read('assets/js/site-theme-init.js'), /classList\.add\('masthead-boot','fynx-public'\)/);
+  assert.match(read('assets/css/terminal-header.css'), /html\.fynx-public body\[data-fynx-terminal\]:not\(\.terminal-masthead-ready\) > \.discovery-header/);
+});

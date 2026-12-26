@@ -106,8 +106,14 @@ const segFile = code => path.join(SEG_DIR, `${code}.json`);
 function loadSegments(code) {
   return fs.existsSync(segFile(code)) ? JSON.parse(fs.readFileSync(segFile(code), 'utf8')) : {};
 }
+// Translations written by hand for new guides. They fill gaps only, so a later entry in segments/ takes their place.
+function editorialGuides(code) {
+  if (process.env.I18N_SEGMENTS_DIR) return {};
+  const {languages, text} = require('../../i18n/editorial-guides.json'), at = languages.indexOf(code);
+  return at < 0 ? {} : Object.fromEntries(Object.entries(text).map(([en, row]) => [key(en), {en, t: row[at], src: 'editorial'}]));
+}
 function usableSegments(code) {
-  return Object.fromEntries(Object.entries(loadSegments(code)).filter(([id, entry]) =>
+  return Object.fromEntries(Object.entries({...editorialGuides(code), ...loadSegments(code)}).filter(([id, entry]) =>
     typeof entry.en === 'string' && key(entry.en) === id && !validate(entry.en, entry.t, code).length));
 }
 function writeJson(file, value) {

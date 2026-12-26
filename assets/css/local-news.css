@@ -108,3 +108,7 @@ html[data-theme=dark] .ln-spot[aria-pressed=true]{background:#fff;color:#0b0b0b;
 .ln-play:focus-visible,.ln-spot:focus-visible,.ln-jumps a:focus-visible,.ln-panel a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 @media (max-width:640px){.ln-hub [data-local-group] .ln-cities{grid-template-columns:1fr 1fr;gap:0 16px}.ln-hub [data-local-group] .ln-cities strong{font-size:15px;overflow-wrap:anywhere}}
 @media (pointer:coarse){.ln-spot,.ln-jumps a{min-height:44px}}
+/* Place links under the stories (scripts/place-summary.cjs). */
+.ln-profile p{margin:8px 0;line-height:1.6}
+.ln-profile .ln-chips{border-block-start:0}
+@media(max-width:700px),(pointer:coarse){.ln-profile .ln-chips{gap:0 18px}.ln-profile .ln-chips a{display:inline-flex;align-items:center;min-height:44px;padding:0}}

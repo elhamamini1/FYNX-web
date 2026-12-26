@@ -90,3 +90,7 @@
   html body.research-page main.md:is([data-market-board],.cp) .md-nav{display:flex!important;flex-wrap:nowrap;gap:0 20px;overflow-x:auto;scrollbar-width:none}
   html body.research-page main.md:is([data-market-board],.cp) .md-nav a{flex:none!important;width:auto!important;padding:14px 0 12px!important;background:none!important;min-height:44px;box-sizing:border-box;grid-column:auto!important}
 }
+
+/* Chart of the Week: keep the space of the chart and its list while the figures load. */
+#cp-chart{min-height:713px}#cp-chart-list{min-height:356px}@media(max-width:767px){#cp-chart{min-height:657px}#cp-chart-list{min-height:1139px}}
+.cp-chart-guide h3{margin:18px 0 2px;font-size:16px}.cp-chart-guide p{margin:0;max-width:80ch}

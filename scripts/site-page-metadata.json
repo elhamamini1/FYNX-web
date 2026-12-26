@@ -766,7 +766,7 @@
     "image": "research"
   },
   "markets/futures.html": {
-    "name": "Futures prices today: stock indexes, oil, gold, crops and bonds",
+    "name": "Futures prices today: indexes, oil, gold, crops, bonds",
     "description": "Front-month futures for US stock indexes, energy, metals, farm goods, Treasuries and currencies, from CME, ICE and other exchanges.",
     "image": "research"
   },
@@ -786,7 +786,7 @@
     "image": "research"
   },
   "markets/energy.html": {
-    "name": "Energy prices today: oil, natural gas, gasoline and energy funds",
+    "name": "Energy prices today: oil, natural gas and gasoline",
     "description": "Crude oil, natural gas, gasoline and heating oil futures, with energy funds, large producers and oil volatility.",
     "image": "research"
   },
@@ -842,11 +842,11 @@
   },
   "updates.html": {
     "name": "What’s new in FYNX: product updates",
-    "description": "New FYNX pages, tools and changes, newest first.",
+    "description": "See what changed on FYNX: new market tools, calculators, news sections and fixes, listed by date with the newest first.",
     "image": "company"
   },
   "lists.html": {
-    "name": "Company lists and rankings: largest, most profitable, by country",
+    "name": "Largest companies by market value, profit and country",
     "description": "Rank companies by market value, sales, profit or debt, by industry and by country, with live lists you can sort and download.",
     "image": "company"
   },
@@ -871,12 +871,12 @@
     "image": "company"
   },
   "schools.html": {
-    "name": "FYNX for Schools: free finance lessons for teachers and students",
+    "name": "Free finance lessons for teachers and students",
     "description": "Free lessons, quizzes, a glossary, practice trading and class activities about money and markets. No account is needed to read them.",
     "image": "company"
   },
   "markets/technical-ratings.html": {
-    "name": "Technical ratings for stocks, currencies, crypto and commodities",
+    "name": "Technical ratings: stocks, forex, crypto and commodities",
     "description": "See whether price trends point up or down for about 670 markets, read every check behind the score, and see what followed the same rating in the past.",
     "image": "research"
   },
@@ -886,8 +886,8 @@
     "image": "research"
   },
   "markets/options-activity.html": {
-    "name": "Unusual options activity, gamma exposure and expected moves",
-    "description": "See gamma by strike, the flip point, call and put walls, contracts trading above their open interest, and the move priced into each expiry for 18 US stocks and funds.",
+    "name": "Unusual options activity, gamma and expected moves",
+    "description": "See gamma by strike, the flip point, call and put walls, unusually busy contracts and the move priced into each expiry for 18 US stocks and funds.",
     "image": "research"
   },
   "markets/seasonality.html": {
@@ -896,7 +896,7 @@
     "image": "research"
   },
   "markets/ratios.html": {
-    "name": "Market ratios: gold to silver, Dow to gold, copper to gold and more",
+    "name": "Gold to silver ratio, Dow to gold and 14 more market ratios",
     "description": "Sixteen ratios that show which side of the market is winning, each with its place in its own history. Build your own from 180 markets.",
     "image": "research"
   },
@@ -911,13 +911,13 @@
     "image": "research"
   },
   "markets/crypto-what-if.html": {
-    "name": "What if a coin had Bitcoin’s market cap? Crypto price calculator",
+    "name": "Crypto market cap calculator: a coin’s price at Bitcoin’s size",
     "description": "Work out a coin’s price if it reached the market value of Bitcoin, Ether or any other coin, and what your holding would be worth.",
     "image": "research"
   },
   "markets/chart-replay.html": {
     "name": "Chart replay: practice trading on real past charts",
-    "description": "Step through real daily charts one bar at a time, buy or sell with practice money, and compare your result with simply holding. The market and dates stay hidden until the end.",
+    "description": "Step through real daily charts one bar at a time and trade with practice money. The market and dates stay hidden until the end.",
     "image": "research"
   },
   "crypto.html": {

@@ -86,7 +86,9 @@ function category(file) {
 }
 // Search results cut titles at about 60 characters. On product pages the topic goes first when the full brand would push it out.
 const PRODUCT_PAGES = /^(?:tools|markets|personal-finance|corporate-finance|public-finance|financial-system|crypto|research)(?:\/|\.html)/;
-const brandTitle = (file, name) => PRODUCT_PAGES.test(file) && `${BRAND} | ${name}`.length > 60 ? `${name} | FYNX` : `${BRAND} | ${name}`;
+// News sections and the Explore pages always start with the subject, because that is what people search for.
+const TOPIC_FIRST = /^(?:news\/(?!news\.html$|article\.html$|your-news\.html$)|(?:weather|lists|topics|explainers|schools|graphics|events|originals|updates|press|careers|chart-of-the-week|business-review)\.html$)/;
+const brandTitle = (file, name) => TOPIC_FIRST.test(file) || PRODUCT_PAGES.test(file) && `${BRAND} | ${name}`.length > 60 ? `${name} | FYNX` : `${BRAND} | ${name}`;
 function metadataFor(file, html) {
   const old = inspect(html), product = productPages.get(file), custom = {...(pages[file] || {}), ...(product || {})}, name = custom.name || pageName(file, old.title);
   const edgeDescription = /^edge-radar\/[^/]+\/index\.html$/.test(file) ? `Explore ${name.replace(/ Edge Radar$/, '')} market regimes, historical strategy fit, positioning and event risk. Review sources, sample sizes and assumptions.` : null;
@@ -137,7 +139,7 @@ function metadataBlock(meta) {
   return `<!-- site-metadata:start -->\n${rows.join('\n')}\n<!-- site-metadata:end -->`;
 }
 function transformPage(file, html) {
-  html=withFontResourceHints(html);
+  html=withFontResourceHints(html.replace(PAGE_SCHEMA,''));
   if(file==='news/news.html')html=withNewsHeading(html,file);
   const meta = metadataFor(file,html);
   let head = meta.old.head.replace(/<!-- site-metadata:(?:start|end) -->\n?/g,'');
@@ -153,7 +155,7 @@ function transformPage(file, html) {
     return token;
   });
   // Keep the visible product markup and executable scripts byte-for-byte intact.
-  let result = html.replace(/(<head\b[^>]*>)[\s\S]*?(<\/head\s*>)/i, (_,open,close)=>open+head.replace(/^[ \t]+$/gm,'').replace(/\n{3,}/g,'\n\n').trimEnd()+'\n'+metadataBlock(meta)+'\n'+close);
+  let result = html.replace(/(<head\b[^>]*>)[\s\S]*?(<\/head\s*>)/i, (_,open,close)=>open+head.replace(/^[ \t]+$/gm,'').replace(/\n{3,}/g,'\n\n').trimEnd()+'\n'+pageSchema(meta)+metadataBlock(meta)+'\n'+close);
   // The learning template updates its identity after choosing a topic. Keep that
   // metadata update aligned with the static head without changing rendered lessons.
   if (/^learn\/(?:topic|[a-z]+-(?:howto|quizzes|glossary))\.html$/.test(file)) {
@@ -183,6 +185,16 @@ function transformPage(file, html) {
     }
   }
   return {html:result, metadata:meta};
+}
+// Pages whose own generator writes no structured data still say what they are and where they sit.
+const PAGE_SCHEMA = /<!-- page-schema:start -->[\s\S]*?<!-- page-schema:end -->\n?/g;
+const PARENTS = [[/^news\//, 'News', '/news'], [/^markets\//, 'Market analysis', '/market-analysis'], [/^research\//, 'Research', '/research'], [/^crypto\//, 'Crypto Desk', '/crypto'], [/^tools\//, 'Calculators', '/calculator']];
+function pageSchema(meta) {
+  if (meta.noindex || meta.old.schemas.length || !/^(?:(?:news|markets|research|crypto|tools)\/)?[a-z0-9-]+\.html$/.test(meta.file) || ['index.html','home.html'].includes(meta.file)) return '';
+  const parent = PARENTS.find(([test]) => test.test(meta.file)), trail = [['FYNX', SITE + '/'], ...(parent ? [[parent[1], SITE + parent[2]]] : []), [meta.name, meta.canonical]];
+  const graph = [{'@type':'BreadcrumbList',itemListElement:trail.map(([name,item],i)=>({'@type':'ListItem',position:i+1,name,item}))},
+    {'@type':'WebPage','@id':meta.canonical+'#webpage',url:meta.canonical,name:meta.title,description:meta.description,inLanguage:'en',isAccessibleForFree:true,isPartOf:{'@type':'WebSite',name:SITE_NAME,url:SITE+'/'},publisher:{'@type':'Organization',name:SITE_NAME,url:SITE+'/',logo:SITE+'/apple-touch-icon.png'}}];
+  return `<!-- page-schema:start --><script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':graph}).replace(/</g,'\\u003c')}</script><!-- page-schema:end -->\n`;
 }
 function sitemap(rows) {
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+rows.map(row=>`  <url><loc>${escape(row.canonical)}</loc>${row.lastmod ? `<lastmod>${escape(row.lastmod)}</lastmod>` : ''}</url>`).join('\n')+'\n</urlset>\n';

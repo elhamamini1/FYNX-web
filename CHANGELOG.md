@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-26: Search and speed pass on the new pages
+
+- Phones: the header no longer moves while a public page loads. Android phones had no reserved space, which gave a layout shift of 0.25 to 0.3 on almost every page. New pages now measure 0.00 to 0.10 in a slow-phone test. `fynx-public` (set in `site-theme-init.js`) marks the pages; the rules are in `terminal-header.css`. iPhone, Terminal, Pro and Funded pages are unchanged.
+- State, country, region and city pages carry a profile in their HTML: people, output, prices, jobs, currency, newsrooms, and links to the places around them. Figures: World Bank and US Bureau of Labor Statistics, each with its date (`content/place-facts.json`, refresh with `npm run refresh:places`).
+- 91 older news sections have a reading guide, key terms, official sources and tools (`content/topic-guides-more.cjs`).
+- 40 calculators show a worked example in the HTML, computed by the calculator's own engine (`content/finance-examples.cjs`).
+- Search titles on news and Explore pages start with the subject. Long titles and descriptions are shorter. Every indexable page has structured data; pages without their own get a breadcrumb and a page record.
+- Weather links every state, country and city page. Newsletters, Puzzles and Chart of the Week say what they offer before their scripts run.
+- Spanish and French text for the 15 translated pages that changed: `i18n/editorial-guides.json`.
+- Tests: `scripts/test-page-content.cjs`, part of `npm run test:seo`.
+
 ## 2026-12-26: Investing tools
 
 - `/markets/stock-ideas`: 14 ready-made screens for value, quality, growth, income and warning signs. Every rule is written on the page.
