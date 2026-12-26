@@ -11,6 +11,8 @@
     document.body.classList.toggle('dark-mode', theme === 'dark');
     document.body.classList.toggle('light-mode', theme === 'light');
     document.querySelectorAll(selector).forEach(button => {
+      // The White / Black pair on the profile page: each button names its own theme and shows whether it is on.
+      if (button.dataset.themeSet) { button.setAttribute('aria-pressed', String(button.dataset.themeSet === theme)); return; }
       button.setAttribute('aria-label', `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`);
       button.setAttribute('aria-pressed', String(theme === 'light'));
       const label = button.querySelector('#themeLabel, #themeToggleText');
@@ -25,7 +27,7 @@
     if (!button || !button.matches('[data-theme-control]')) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+    const next = button.dataset.themeSet || (document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
     try { localStorage.setItem(key, next); } catch {}
     apply(next);
     // Notify legacy page widgets that already subscribe to storage changes.

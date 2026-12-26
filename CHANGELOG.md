@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-26: Homepage search, news photos, menu icons and one theme switch
+
+- Homepage: the search box is back under the introduction, in place of the three ticker buttons.
+- Homepage news: the Latest cards show the newest stories that carry their own article photo. A picture that several stories share is a publisher's general artwork and is skipped. If a photo fails to load, the next story with one takes the card's place. No stock, library or illustrative photos. Some publishers (Forbes, TheStreet and Investing.com on this date) refuse photo requests with a 403, so their stories stay on `/news` and are not in the homepage cards. If fewer than three stories have a photo, the newest stories are listed without pictures.
+- Menu: the nine section shortcuts have icons, are slightly smaller and fill each row. The tap area stays above 44px.
+- Theme: White and Black buttons with sun and moon icons at the top of the profile page. This is the only place the theme changes; the Theme mode field is gone from Preferences, and opening or saving Preferences no longer changes the theme.
+- Test: `scripts/test-home-photos-theme.cjs`.
+
 ## 2026-12-26: Search and speed pass on the new pages
 
 - Phones: the header no longer moves while a public page loads. Android phones had no reserved space, which gave a layout shift of 0.25 to 0.3 on almost every page. New pages now measure 0.00 to 0.10 in a slow-phone test. `fynx-public` (set in `site-theme-init.js`) marks the pages; the rules are in `terminal-header.css`. iPhone, Terminal, Pro and Funded pages are unchanged.
