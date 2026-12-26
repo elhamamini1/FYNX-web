@@ -2766,7 +2766,7 @@
     "url": "/research/notebook",
     "title": "Portfolio Notebook",
     "description": "Build a personal market brief from US holdings. Test rate assumptions, follow headlines, record investment theses and check forecasts against observed prices.",
-    "category": "Research",
+    "category": "Tools",
     "topic": "",
     "keywords": "interest rate scenario investment thesis news holdings forecasts"
   },
@@ -2774,7 +2774,7 @@
     "url": "/research/global-risk",
     "title": "Global Risk Monitor",
     "description": "Explore economic indicators by country, delayed volatility and rate data, global hazards and historical gold, equity and currency moves after Fed decisions.",
-    "category": "Research",
+    "category": "Markets",
     "topic": "",
     "keywords": "country intelligence market replay federal reserve decisions disruptions"
   },

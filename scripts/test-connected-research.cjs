@@ -1,6 +1,6 @@
 'use strict';
 // Use deterministic responses for third-party feeds and prevent accidental requests to production.
-const {chromium}=require('playwright');
+const {chromium}=require('playwright-core');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const {createServer}=require('./serve-static-preview.cjs');
@@ -23,7 +23,8 @@ const fixtures={
 (async()=>{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const origin='http://127.0.0.1:'+server.address().port;
-  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+  const browser=await chromium.launch(process.env.CHROMIUM_PATH || process.env.FYNX_CHROMIUM_PATH
+    ? {executablePath:process.env.CHROMIUM_PATH || process.env.FYNX_CHROMIUM_PATH} : {channel:'chrome'});
   try{
     const page=await browser.newPage({viewport:{width:1366,height:950}});
     page.setDefaultTimeout(6500);

@@ -1,5 +1,5 @@
 'use strict';
-const {chromium} = require('playwright');
+const {chromium} = require('playwright-core');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -7,7 +7,8 @@ const root = path.resolve(__dirname,'..');
 const origin = 'https://fynxnews.com';
 const publisher = 'https://publisher.example';
 (async () => {
-  const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+  const browser = await chromium.launch(process.env.CHROMIUM_PATH || process.env.FYNX_CHROMIUM_PATH
+    ? {executablePath:process.env.CHROMIUM_PATH || process.env.FYNX_CHROMIUM_PATH} : {channel:'chrome'});
   try {
     const page = await browser.newPage({viewport:{width:390,height:844}});
     page.setDefaultTimeout(4500);

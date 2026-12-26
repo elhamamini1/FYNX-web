@@ -1,7 +1,7 @@
 'use strict';
 // Exercise the real header, the compact drawer, and the iPhone navigation path.
 // No remote data, accounts or credentials.
-const {chromium,devices} = require('playwright');
+const {chromium,devices} = require('playwright-core');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -101,7 +101,8 @@ async function run(browser,{label,width,height,button,input,userAgent}) {
   } finally { await page.close(); }
 }
 (async()=>{
-  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+  const browser=await chromium.launch(process.env.CHROMIUM_PATH || process.env.FYNX_CHROMIUM_PATH
+    ? {executablePath:process.env.CHROMIUM_PATH || process.env.FYNX_CHROMIUM_PATH} : {channel:'chrome'});
   try { for(const test of fixtures) await run(browser,test); }
   finally { await browser.close(); }
 })().catch(error=>{console.error(error);process.exitCode=1;});
