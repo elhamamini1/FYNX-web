@@ -938,5 +938,15 @@
     "page": "member-benefits.html",
     "layout": "standalone",
     "section": "TOOLS"
+  },
+  {
+    "page": "chart-of-the-week.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "schools.html",
+    "layout": "standalone",
+    "section": "TOOLS"
   }
 ]

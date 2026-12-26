@@ -21,7 +21,7 @@ UTC = dt.timezone.utc
 FORMAT = "%Y%m%d%H%M%S"
 NOW = dt.datetime.now(UTC)
 ALIASES = {
-    "sports": "soccer american-football basketball baseball tennis golf hockey boxing mma formula-1 cricket olympics college-sports international-sports motorsport wnba",
+    "sports": "soccer american-football basketball baseball tennis golf hockey boxing mma formula-1 cricket olympics college-sports international-sports motorsport wnba athletics cycling",
     "real-estate": "housing-market residential commercial-real-estate luxury-real-estate international-real-estate mortgage-rates renting property-investment construction real-estate-companies reits housing-analysis",
     "earth": "climate natural-wonders climate-solutions green-living oceans wildlife natural-disasters environmental-research earth-documentaries",
     "health": "medical-research nutrition fitness mental-health healthcare-industry public-health",

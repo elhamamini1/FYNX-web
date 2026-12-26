@@ -2164,6 +2164,37 @@
     "country-el-salvador",
     "country-honduras"
    ]
+  },
+  {
+   "key": "region-americas",
+   "kind": "region",
+   "name": "Americas",
+   "strong": "the americas|organization of american states|western hemisphere|north american (?:trade|leaders|markets|economy)|USMCA",
+   "regional": "",
+   "veto": "",
+   "publishers": [],
+   "members": [
+    "country-canada",
+    "country-mexico",
+    "country-brazil",
+    "country-argentina",
+    "country-colombia",
+    "country-chile",
+    "country-peru",
+    "country-venezuela",
+    "country-ecuador",
+    "country-bolivia",
+    "country-uruguay",
+    "country-cuba",
+    "country-dominican-republic",
+    "country-haiti",
+    "country-jamaica",
+    "country-panama",
+    "country-costa-rica",
+    "country-guatemala",
+    "country-el-salvador",
+    "country-honduras"
+   ]
   }
  ]
 }

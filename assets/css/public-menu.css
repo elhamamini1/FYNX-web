@@ -83,6 +83,8 @@ html body.fw-public:not(#x):not(#y) .fw-header #avatarInitials.fx-acct .fx-acct-
  background:transparent!important;color:transparent!important;border:0!important;box-shadow:none!important;
  display:grid!important;place-items:center;width:44px!important;height:44px!important;font-size:0!important}
 .fw-public .fw-header #avatarInitials.fx-acct .fx-acct-btn > *{display:none!important}
+/* On touch screens account-menu.js uses ::before as a larger tap area. Here it is the icon, so it stays centered. */
+.fw-public .fw-header #avatarInitials.fx-acct .fx-acct-btn::before{position:static;inset:auto;border-radius:0}
 html body.fw-public .fw-header #avatarInitials.fx-acct{display:flex!important;background:transparent!important;width:44px!important;height:44px!important;order:10}
 html body.fw-public #phone-menu .fw-switch button{color:#aaa!important;border-bottom:3px solid transparent!important;text-align:center;font-weight:600}
 html body.fw-public #phone-menu .fw-switch button[aria-pressed=true]{color:white!important;border-color:white!important}

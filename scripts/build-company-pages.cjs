@@ -3,7 +3,7 @@
 /* Write the company and Explore pages (content/company-pages.cjs) in the shared shell and register them. Safe to run again. */
 const fs = require('node:fs'), path = require('node:path');
 const {render, register} = require('./build-desk-pages.cjs');
-const pages = require('../content/company-pages.cjs'), root = path.resolve(__dirname, '..'), V = '20261225-lists-1';
+const pages = require('../content/company-pages.cjs'), root = path.resolve(__dirname, '..'), V = '20261225-world-1';
 const read = f => fs.readFileSync(path.join(root, f), 'utf8'), write = (f, s) => fs.writeFileSync(path.join(root, f), s), url = p => '/' + p.key;
 const text = s => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 /* Structured data only where the page really shows questions with answers. */
@@ -12,7 +12,7 @@ function schema(p) {
   const items = [...p.body.matchAll(/<details class="cp-faq"><summary>([\s\S]*?)<\/summary><p>([\s\S]*?)<\/p><\/details>/g)].map(m => ({'@type': 'Question', name: text(m[1]), acceptedAnswer: {'@type': 'Answer', text: text(m[2])}}));
   return `<script type="application/ld+json">${JSON.stringify({'@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: items}).replace(/</g, '\\u003c')}</script>\n`;
 }
-const NAV = {help: 'Help', 'submit-a-tip': 'Submit a tip', events: 'Events and Q&amp;A', graphics: 'Graphics', explainers: 'Explainers', originals: 'Originals', updates: 'What’s new', press: 'Press', careers: 'Careers', lists: 'Lists', topics: 'All topics', apps: 'Apps', 'member-benefits': 'Member benefits'};
+const NAV = {help: 'Help', 'submit-a-tip': 'Submit a tip', events: 'Events and Q&amp;A', graphics: 'Graphics', 'chart-of-the-week': 'Chart of the Week', explainers: 'Explainers', schools: 'Schools', originals: 'Originals', updates: 'What’s new', press: 'Press', careers: 'Careers', lists: 'Lists', topics: 'All topics', apps: 'Apps', 'member-benefits': 'Member benefits'};
 function build() {
   const shell = read('tools/research-score.html');
   for (const p of pages) {

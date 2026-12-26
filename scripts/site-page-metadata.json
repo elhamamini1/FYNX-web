@@ -864,5 +864,15 @@
     "name": "FYNX member benefits: what each plan includes",
     "description": "What you get with a free FYNX account, Essential, Plus and Professional, with a link to each benefit.",
     "image": "company"
+  },
+  "chart-of-the-week.html": {
+    "name": "Chart of the Week: one chart about the economy, explained",
+    "description": "A new chart about prices, jobs, debt or energy each Monday, drawn from official US data, with a short explanation and the numbers behind it.",
+    "image": "company"
+  },
+  "schools.html": {
+    "name": "FYNX for Schools: free finance lessons for teachers and students",
+    "description": "Free lessons, quizzes, a glossary, practice trading and class activities about money and markets. No account is needed to read them.",
+    "image": "company"
   }
 }

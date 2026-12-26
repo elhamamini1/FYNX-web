@@ -582,7 +582,11 @@
       strong: 'africa|(?<!south )african(?! americans?| violets?| grey| dance)s?|sahel', veto: ''},
     {id: 'latin-america', name: 'Latin America',
       cities: [['Mexico City', 19.428, -99.128, 'America/Mexico_City'], ['São Paulo', -23.547, -46.636, 'America/Sao_Paulo'], ['Buenos Aires', -34.613, -58.377, 'America/Argentina/Buenos_Aires'], ['Bogotá', 4.61, -74.082, 'America/Bogota'], ['Lima', -12.043, -77.028, 'America/Lima']],
-      strong: '(?:latin|south|central) america|(?:latin|south|central) american (?:countries|nations|leaders|markets|economies|migrants)|caribbean|mercosur|amazon rainforest', veto: ''}
+      strong: '(?:latin|south|central) america|(?:latin|south|central) american (?:countries|nations|leaders|markets|economies|migrants)|caribbean|mercosur|amazon rainforest', veto: ''},
+    // Canada and Latin America together. The United States has its own page, or its headlines would fill this one.
+    {id: 'americas', name: 'Americas',
+      cities: [['Toronto', 43.7, -79.416, 'America/Toronto'], ['Mexico City', 19.428, -99.128, 'America/Mexico_City'], ['São Paulo', -23.547, -46.636, 'America/Sao_Paulo'], ['Buenos Aires', -34.613, -58.377, 'America/Argentina/Buenos_Aires'], ['Bogotá', 4.61, -74.082, 'America/Bogota']],
+      strong: 'the americas|organization of american states|western hemisphere|north american (?:trade|leaders|markets|economy)|USMCA', veto: ''}
   ];
   // The site's news editions, in the order of the edition menu, and the page each one opens in Country News.
   const EDITIONS = [['US', 'country-united-states'], ['UK', 'country-united-kingdom'], ['Canada', 'country-canada'], ['Europe', 'region-europe'],
@@ -590,7 +594,7 @@
     ['Latin America', 'region-latin-america'], ['Japan', 'country-japan'], ['Australia', 'country-australia']];
   for (const s of STATES) { s.kind = 'state'; s.key = 'state-' + s.id; }
   for (const c of COUNTRIES) { c.kind = 'country'; c.key = 'country-' + c.id; }
-  for (const r of REGIONS) { r.kind = 'region'; r.key = 'region-' + r.id; r.members = COUNTRIES.filter(c => c.regions.includes(r.id)).map(c => c.key); }
+  for (const r of REGIONS) { r.kind = 'region'; r.key = 'region-' + r.id; r.members = COUNTRIES.filter(c => r.id === 'americas' ? c.id === 'canada' || c.regions.includes('latin-america') : c.regions.includes(r.id)).map(c => c.key); }
   const api = {STATES, COUNTRIES, REGIONS, EDITIONS, PLACES: [...STATES, ...COUNTRIES, ...REGIONS]};
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.FynxPlaces = api;

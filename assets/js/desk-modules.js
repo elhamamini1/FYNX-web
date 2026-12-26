@@ -27,7 +27,11 @@
     'food-business': ['series:CUSR0000SAF11', 'series:CUSR0000SEFV', 'series:RSFSDP', 'series:APU0000717311'], 'media-industry': ['series:USINFO'],
     'enterprise-tech': ['series:B985RC1Q027SBEA'], 'cloud-computing': ['series:APU000072610', 'series:B985RC1Q027SBEA'], law: ['series:CES6054110001'],
     employment: ['series:UNRATE', 'series:JTSJOL', 'series:CES0500000003'], 'government-spending': ['series:MTSDS133FMS', 'series:GFDEGDQ188S'],
-    'product-recalls': ['recalls'], 'mutual-funds': ['series:BOGZ1LM654090000Q', 'series:MMMFFAQ027S'], airlines: ['travel'], hotels: ['travel'], cruises: ['travel']
+    'product-recalls': ['recalls'], 'mutual-funds': ['series:BOGZ1LM654090000Q', 'series:MMMFFAQ027S'], airlines: ['travel'], hotels: ['travel'], cruises: ['travel'],
+    'us-economy': ['series:UNRATE', 'series:CUSR0000SAF11', 'series:RSXFS', 'series:GFDEGDQ188S'], 'central-banks': ['series:FEDFUNDS', 'series:WALCL'], 'asset-management': ['series:BOGZ1LM654090000Q', 'series:BOGZ1FL564090005Q'],
+    telecom: ['series:USINFO'], 'legal-industry': ['series:CES6054110001'], recruitment: ['series:JTSJOL', 'series:JTSQUR'],
+    'energy-transition': ['series:APU000072610', 'series:DCOILBRENTEU'], 'iran-conflict': ['series:DCOILBRENTEU', 'series:GASREGW'], 'business-travel': ['series:CUSR0000SETG01'],
+    'startup-hubs': ['series:BABATOTALSAUS'], 'skills-training': ['series:CES0500000003']
   };
   const FILE = {hazards: 'hazards', temperature: 'earth', co2: 'earth', storms: 'earth', launches: 'earth', spaceWeather: 'earth',
     recalls: 'health', research: 'health', art: 'culture', books: 'culture', travel: 'culture', teams: 'teams'};

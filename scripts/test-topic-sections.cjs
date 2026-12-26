@@ -56,7 +56,27 @@ const CASES = [
   ['Coach holds press conference before Big Ten conference game', 'conferences', false],
   ['State pension payment dates | Personal Finance | Finance', 'financial-planning', false],
   ['EU fines TikTok over addictive design', 'tech-regulation', true],
-  ['Things to do in Orange County this week', 'city-guides', true]
+  ['Things to do in Orange County this week', 'city-guides', true],
+  ['Explosions reported aboard two oil tankers in Strait of Hormuz', 'iran-conflict', true],
+  ['Iran beats Japan in Asian Cup football semifinal', 'iran-conflict', false],
+  ['Supreme Court to hear appeal of defamation verdict', 'supreme-court', true],
+  ['Kerala High Court ruling upheld by Supreme Court of India', 'supreme-court', false],
+  ['Talon Metals reports nickel-copper assays', 'us-companies', false],
+  ['Costco cuts member prices as tariff refunds arrive', 'us-companies', true],
+  ['Nikkei 225 opens slightly higher ahead of rate decision', 'asian-markets', true],
+  ['She shares photos from her Japan trip', 'asian-markets', false],
+  ['Rupee closes higher against US dollar', 'us-economy', false],
+  ['EU leaders move to weaken carbon market', 'carbon-markets', true],
+  ['Family killed by carbon monoxide', 'carbon-markets', false],
+  ['ECB raises interest rates by a quarter point', 'central-banks', true],
+  ['ECB names squad for Ashes cricket series', 'central-banks', false],
+  ['Chocolate chip recipe for the holidays', 'semiconductors', false],
+  ['Congress sends chip export controls to president', 'semiconductors', true],
+  ['NFL playoff picture: what the tie means', 'pictures', false],
+  ['Letters to the editor: a new budget', 'letters', true],
+  ['Museum buys love letters from 1912', 'letters', false],
+  ['Apollo hires Dara Friedman as partner', 'people-moves', true],
+  ['Team names new head coach', 'people-moves', false]
 ];
 
 test('Every topic is in the menu once, with complete and unique reference material', () => {

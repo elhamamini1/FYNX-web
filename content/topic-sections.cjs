@@ -458,5 +458,6 @@ module.exports = {
   },
   ...require('./topic-sections-markets.cjs')(S, T),
   ...require('./topic-sections-life.cjs')(S, T),
-  ...require('./topic-sections-money.cjs')(S, T)
+  ...require('./topic-sections-money.cjs')(S, T),
+  ...require('./topic-sections-world.cjs')(S, T)
 };

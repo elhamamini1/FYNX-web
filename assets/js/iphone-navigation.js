@@ -1,4 +1,4 @@
-import {namePage} from './page-name.js?v=20261225-lists-1';
+import {namePage} from './page-name.js?v=20261225-world-1';
 // Destinations unique to the entrance page. The inventory test compares these
 // with both of its menus, including the dynamic Learn topic actions.
 const markets = [

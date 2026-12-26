@@ -7,6 +7,9 @@ on:
       - 'content/topic-sections-markets.cjs'
       - 'content/topic-sections-life.cjs'
       - 'content/topic-sections-money.cjs'
+      - 'content/topic-sections-world.cjs'
+      - 'assets/js/company-pages.js'
+      - 'scripts/test-chart-of-the-week.cjs'
       - 'content/company-pages.cjs'
       - 'scripts/test-company-lists.cjs'
       - 'assets/js/quick-plans.js'
@@ -55,4 +58,4 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: node --check scripts/test-news-world.cjs
       - run: node --test scripts/test-news-world.cjs
-      - run: node --test scripts/test-topic-sections.cjs scripts/test-page-names.cjs scripts/test-quick-plans.cjs scripts/test-company-lists.cjs
+      - run: node --test scripts/test-topic-sections.cjs scripts/test-page-names.cjs scripts/test-quick-plans.cjs scripts/test-company-lists.cjs scripts/test-chart-of-the-week.cjs
