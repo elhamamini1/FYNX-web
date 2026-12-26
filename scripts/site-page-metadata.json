@@ -875,6 +875,111 @@
     "description": "Free lessons, quizzes, a glossary, practice trading and class activities about money and markets. No account is needed to read them.",
     "image": "company"
   },
+  "markets/technical-ratings.html": {
+    "name": "Technical ratings for stocks, currencies, crypto and commodities",
+    "description": "See whether price trends point up or down for about 670 markets, read every check behind the score, and see what followed the same rating in the past.",
+    "image": "research"
+  },
+  "markets/technical-levels.html": {
+    "name": "Support and resistance levels where several methods agree",
+    "description": "Find the price zones where averages, past highs and lows, Fibonacci, pivots and round numbers meet, with how often a move that size happened within a week.",
+    "image": "research"
+  },
+  "markets/options-activity.html": {
+    "name": "Unusual options activity, gamma exposure and expected moves",
+    "description": "See gamma by strike, the flip point, call and put walls, contracts trading above their open interest, and the move priced into each expiry for 18 US stocks and funds.",
+    "image": "research"
+  },
+  "markets/seasonality.html": {
+    "name": "Seasonality charts: how each month has gone for 17 markets",
+    "description": "Ten years of monthly changes for the S&P 500, gold, Bitcoin and the main currency pairs, with this year drawn against the average year.",
+    "image": "research"
+  },
+  "markets/ratios.html": {
+    "name": "Market ratios: gold to silver, Dow to gold, copper to gold and more",
+    "description": "Sixteen ratios that show which side of the market is winning, each with its place in its own history. Build your own from 180 markets.",
+    "image": "research"
+  },
+  "markets/currency-strength.html": {
+    "name": "Currency strength meter: eight major currencies ranked",
+    "description": "See which major currencies are strongest and weakest over a day, a week or a year, how they got there, and how every pair moved.",
+    "image": "research"
+  },
+  "markets/crypto-sectors.html": {
+    "name": "Crypto sectors: which parts of the market are moving",
+    "description": "Compare networks, finance tokens, AI, meme coins and six more groups by value, trading and change, then open the coins inside each one.",
+    "image": "research"
+  },
+  "markets/crypto-what-if.html": {
+    "name": "What if a coin had Bitcoin’s market cap? Crypto price calculator",
+    "description": "Work out a coin’s price if it reached the market value of Bitcoin, Ether or any other coin, and what your holding would be worth.",
+    "image": "research"
+  },
+  "markets/chart-replay.html": {
+    "name": "Chart replay: practice trading on real past charts",
+    "description": "Step through real daily charts one bar at a time, buy or sell with practice money, and compare your result with simply holding. The market and dates stay hidden until the end.",
+    "image": "research"
+  },
+  "crypto.html": {
+    "name": "Crypto Desk: Bitcoin On-Chain Data and Market Score",
+    "description": "See the state of the crypto market in one score, with bitcoin on-chain data, funding, large holders, company treasuries and ETFs. Free, with sources.",
+    "image": "markets"
+  },
+  "crypto/on-chain.html": {
+    "name": "Bitcoin On-Chain Charts: MVRV, SOPR, NUPL and More",
+    "description": "Free bitcoin on-chain charts since 2011: MVRV, SOPR, NUPL, realized price, active addresses, hash rate and more, each explained in plain words.",
+    "image": "markets"
+  },
+  "crypto/cycle.html": {
+    "name": "Bitcoin Cycle Indicators Heatmap and Halving Chart",
+    "description": "Twelve bitcoin cycle indicators on one heatmap, ranked against their last four years, and the price after every halving compared day by day.",
+    "image": "markets"
+  },
+  "crypto/holders.html": {
+    "name": "Bitcoin Whale Tracker: Large Holders and Supply",
+    "description": "See how much bitcoin large addresses hold, who added or reduced this week, and how many coins long-term holders are keeping. Updated every day.",
+    "image": "markets"
+  },
+  "crypto/cost-basis.html": {
+    "name": "Bitcoin Cost Basis Distribution: Where Coins Were Bought",
+    "description": "See the prices at which every bitcoin last moved, how many coins are in profit, and how many would change side if the price rises or falls.",
+    "image": "markets"
+  },
+  "crypto/futures.html": {
+    "name": "Crypto Funding Rates and Open Interest Dashboard",
+    "description": "Compare funding rates and open interest for every perpetual future on Hyperliquid, with 30 days of funding history and rates on other exchanges.",
+    "image": "markets"
+  },
+  "crypto/liquidation-map.html": {
+    "name": "Bitcoin Liquidation Map: Estimated Levels by Price",
+    "description": "See estimated prices where leveraged bitcoin, ether and other futures would be closed by force, with the method and assumptions shown in full.",
+    "image": "markets"
+  },
+  "crypto/treasuries.html": {
+    "name": "Bitcoin and Crypto Treasury Companies: SEC Filings",
+    "description": "See which US-listed companies hold bitcoin and other crypto, how much they reported and what changed in a quarter, with a link to every SEC filing.",
+    "image": "markets"
+  },
+  "crypto/funds.html": {
+    "name": "Bitcoin ETF and Crypto ETF List: Assets and Returns",
+    "description": "Compare every US-listed bitcoin, ether, Solana and crypto ETF by price, one-year return and net assets from SEC reports. Filter by type of fund.",
+    "image": "markets"
+  },
+  "crypto/mining.html": {
+    "name": "Bitcoin Mining Calculator: Profit, Hash Price and Pools",
+    "description": "Work out bitcoin mining profit, break-even price and payback with live difficulty and fees. See hash price, mining pools and the next halving.",
+    "image": "markets"
+  },
+  "crypto/coins.html": {
+    "name": "Crypto Prices, Gainers, Losers and Coin Converter",
+    "description": "Rank 500 coins by market value, gainers, losers and volume. Filter by category, convert between coins, compare two coins and see bitcoin’s share.",
+    "image": "markets"
+  },
+  "crypto/my-board.html": {
+    "name": "My Crypto Board: Pin Bitcoin Charts and Set Levels",
+    "description": "Pin the bitcoin measures you follow to one board, set your own levels and see which were reached. No account needed; it stays in your browser.",
+    "image": "markets"
+  },
   "markets/stock-ideas.html": {
     "name": "Stock Ideas: Value, Quality and Dividend Screens",
     "description": "Fourteen ready-made stock screens for value, quality, growth, dividends and warning signs. Every rule is written out and every figure comes from SEC filings.",

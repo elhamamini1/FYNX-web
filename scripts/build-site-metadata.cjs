@@ -85,7 +85,7 @@ function category(file) {
   return 'company';
 }
 // Search results cut titles at about 60 characters. On product pages the topic goes first when the full brand would push it out.
-const PRODUCT_PAGES = /^(?:tools|markets|personal-finance|corporate-finance|public-finance|financial-system|research)(?:\/|\.html)/;
+const PRODUCT_PAGES = /^(?:tools|markets|personal-finance|corporate-finance|public-finance|financial-system|crypto|research)(?:\/|\.html)/;
 const brandTitle = (file, name) => PRODUCT_PAGES.test(file) && `${BRAND} | ${name}`.length > 60 ? `${name} | FYNX` : `${BRAND} | ${name}`;
 function metadataFor(file, html) {
   const old = inspect(html), product = productPages.get(file), custom = {...(pages[file] || {}), ...(product || {})}, name = custom.name || pageName(file, old.title);

@@ -28,6 +28,8 @@
     "dev:accounts:qa": "node tests/accounts/browser-server.cjs",
     "build:desk": "node scripts/build-glossary-tips.cjs && node scripts/build-desk-pages.cjs",
     "build:money": "node scripts/build-money-pages.cjs && node scripts/build-coverage.cjs",
+    "build:crypto": "node scripts/build-crypto-pages.cjs",
+    "test:crypto": "node --test tests/crypto/*.test.cjs",
     "build:map": "node scripts/build-finance-map.cjs && node scripts/build-finance-terms.cjs",
     "test:desk": "node --test tests/desk/*.test.cjs tests/investing/*.test.cjs backend/filings.test.cjs backend/research.test.cjs",
     "test:institutional": "node --test tests/institutional/*.test.cjs",

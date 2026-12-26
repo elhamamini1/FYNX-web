@@ -12,7 +12,7 @@
 
   // Desk button text → [name shown, menu it belongs to]. A desk that is not listed here stays in the row, so none can go missing.
   const DESKS = {ALL: ['All desks'], STUDIO: ['Studio'], MONITOR: ['Monitor'], DASHBOARD: ['Dashboard'], WORLD: ['World'], ECONOMY: ['Economy'],
-    STOCKS: ['Stocks', 'markets'], INDICES: ['Indices', 'markets'], FOREX: ['Forex', 'markets'], CRYPTO: ['Crypto', 'markets'], FUTURES: ['Futures', 'markets'],
+    STOCKS: ['Stocks', 'markets'], 'DEAL FLOW': ['Deal flow', 'research'], INDICES: ['Indices', 'markets'], FOREX: ['Forex', 'markets'], CRYPTO: ['Crypto', 'markets'], FUTURES: ['Futures', 'markets'],
     COMMODITIES: ['Commodities', 'markets'], BONDS: ['Bonds', 'markets'], OPTIONS: ['Options', 'markets'], FUNDS: ['Funds', 'markets'],
     QUANT: ['Quant', 'research'], STRATEGY: ['Strategy', 'research'], QLIB: ['Qlib', 'research'], 'AI LAB': ['AI Lab', 'research']};
   const LEAD = {STOCKS: ['NVDA', 'NVDA'], INDICES: ['S&P 500', '^GSPC'], FOREX: ['EUR/USD', 'EURUSD=X'], CRYPTO: ['BTC', 'BTC-USD'], FUTURES: ['S&P E-mini', 'ES=F'], COMMODITIES: ['Gold', 'GC=F'], OPTIONS: ['VIX', '^VIX']};

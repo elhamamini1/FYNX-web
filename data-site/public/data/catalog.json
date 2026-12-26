@@ -1168,6 +1168,40 @@
    "replacement": "CoinGecko Basic plan adds a commercial display license (paid; needs owner approval). Redistribution needs Enterprise."
   },
   {
+   "id": "bitview",
+   "name": "Bitview on-chain bitcoin data",
+   "provider": "Bitview",
+   "category": "crypto",
+   "license": "open",
+   "summary": "Data and charts under CC BY 4.0: any use, commercial included, with credit, a link to the license and a note of changes.",
+   "attribution": "On-chain data: Bitview (bitview.space), CC BY 4.0",
+   "terms": "https://bitview.space/terms/",
+   "channels": {
+    "internal": true,
+    "api": false,
+    "mcp": false,
+    "download": false
+   },
+   "replacement": null
+  },
+  {
+   "id": "hyperliquid",
+   "name": "Hyperliquid public info API",
+   "provider": "Hyperliquid",
+   "category": "crypto",
+   "license": "review",
+   "summary": "Public API without a key. The documentation sets rate limits but does not address commercial display or redistribution; shown on the website only.",
+   "attribution": "Futures data: Hyperliquid public API",
+   "terms": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/rate-limits-and-user-limits",
+   "channels": {
+    "internal": true,
+    "api": false,
+    "mcp": false,
+    "download": false
+   },
+   "replacement": null
+  },
+  {
    "id": "alternative-me",
    "name": "Crypto Fear & Greed Index",
    "provider": "alternative.me",

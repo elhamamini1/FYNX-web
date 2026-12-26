@@ -1,0 +1,27 @@
+/* /markets/currency-strength: eight currencies ranked by their average move against the other seven. */
+(function () {
+  'use strict';
+  const U = window.FynxSignalsUI; if (!U) return;
+  const {S, D, el, finite} = U, NAMES = {USD: 'US dollar', EUR: 'Euro', JPY: 'Japanese yen', GBP: 'British pound', AUD: 'Australian dollar', CAD: 'Canadian dollar', CHF: 'Swiss franc', NZD: 'New Zealand dollar'};
+  const SPANS = [['1', '1 day'], ['5', '1 week'], ['21', '1 month'], ['63', '3 months'], ['126', '6 months'], ['240', '1 year']], USUAL = ['EUR', 'GBP', 'AUD', 'NZD', 'USD', 'CAD', 'CHF', 'JPY'];
+  let dv, span = '21', marked = null;
+  const pair = (a, b) => USUAL.indexOf(a) < USUAL.indexOf(b) ? [a, b, 1] : [b, a, -1];
+  function draw() {
+    const n = +span, rank = S.strength(dv, n), text = SPANS.find(s => s[0] === span)[1], out = U.$('sg-body'); if (!rank) { out.replaceChildren(el('p', {class: 'md-empty', role: 'status'}, 'There is not enough history for this period.')); return; }
+    const top = rank[0], low = rank.at(-1), max = Math.max(...rank.map(r => Math.abs(r.value))), [base, quote] = pair(top.currency, low.currency), gap = S.cross(dv, base, quote, n), lit = new Set([top.currency, low.currency, marked].filter(Boolean)), path = S.strengthPath(dv, Math.max(n, 21)), colors = {[top.currency]: U.PALETTE[0], [low.currency]: U.PALETTE[2]}; if (marked && !colors[marked]) colors[marked] = U.PALETTE[1];
+    const now = c => S.strength(dv, 5).findIndex(r => r.currency === c) + 1, was = c => S.strength(dv, 63).findIndex(r => r.currency === c) + 1, full = Math.max(...S.CURRENCIES.flatMap(a => S.CURRENCIES.map(b => a === b ? 0 : Math.abs(S.cross(dv, a, b, n)))), .1);
+    out.replaceChildren(
+      U.stats([['Strongest', top.currency, NAMES[top.currency] + ' ' + U.signed(top.value)], ['Weakest', low.currency, NAMES[low.currency] + ' ' + U.signed(low.value)], ['Widest pair', base + '/' + quote, U.signed(gap) + ' over ' + text], ['Spread', U.signed(top.value - low.value, 2, ' pts').replace('+', ''), 'Strongest minus weakest']]),
+      U.section('Ranking over ' + text, null, el('div', {class: 'sg-rank'}, rank.map((r, i) => el('button', {type: 'button', 'aria-pressed': String(marked === r.currency), onclick: () => { marked = marked === r.currency ? null : r.currency; draw(); }, title: 'Show ' + NAMES[r.currency] + ' on the chart'}, el('span', {class: 'sg-pos'}, String(i + 1)), el('span', {class: 'sg-cur'}, el('b', null, r.currency), el('small', null, NAMES[r.currency])), el('i', {class: 'sg-diverge', 'aria-hidden': 'true'}, el('b', {class: r.value >= 0 ? 'up' : 'down', style: `${r.value >= 0 ? 'left' : 'right'}:50%;width:${(Math.abs(r.value) / max * 50).toFixed(1)}%`})), U.change(r.value))))),
+      U.section('How they got here', 'Each line starts at zero. The strongest and weakest are in color. Choose a currency in the ranking to add it.', U.chart({title: 'Currency strength over time', labels: path.USD.map(p => U.date(p[0])), zero: true, fmt: v => U.signed(v), axis: v => U.signed(v, 1), lines: S.CURRENCIES.map(c => ({name: c, color: colors[c], muted: !lit.has(c), values: path[c].map(p => p[1])}))})),
+      U.section('Every pair', 'Read across: the row’s currency against the column’s.', el('div', {class: 'md-scroll sg-table sg-matrix', tabindex: '0', role: 'region', 'aria-label': 'Change of every currency pair'}, el('table', null, el('thead', null, el('tr', null, el('th', {scope: 'col'}, ''), rank.map(r => el('th', {scope: 'col', class: 'md-num'}, r.currency)))), el('tbody', null, rank.map(a => el('tr', null, el('th', {scope: 'row'}, a.currency), rank.map(b => { const v = a === b ? null : S.cross(dv, a.currency, b.currency, n); return el('td', {class: 'md-num', style: U.heat(v, full)}, a === b ? '·' : U.signed(v)); }))))))),
+      U.section('Is the trend new or old?', null, U.table('Rank over a week and three months', [{label: 'Currency', cell: r => el('span', null, r.currency, el('small', null, NAMES[r.currency]))}, {label: 'Rank, 1 week', num: true, cell: r => String(now(r.currency))}, {label: 'Rank, 3 months', num: true, cell: r => String(was(r.currency))}, {label: 'Reading', cell: r => { const a = now(r.currency), b = was(r.currency); return a <= 3 && b <= 3 ? 'Strong in both' : a >= 6 && b >= 6 ? 'Weak in both' : a <= 3 && b >= 6 ? 'Weak, now recovering' : a >= 6 && b <= 3 ? 'Strong, now slipping' : 'No clear pattern'; }}], rank)),
+      el('p', {class: 'md-meta'}, `Yahoo Finance daily closes through ${U.date(dv.dates.at(-1))}. A currency’s figure is its own move minus the average move of the other seven, all measured against the dollar. Daily closes only, so it does not follow the market during the day.`),
+      el('div', {class: 'md-tools sg-bar'}, U.save('fynx-currency-strength.csv', () => [['Currency', ...SPANS.map(s => s[1])], ...S.CURRENCIES.map(c => [c, ...SPANS.map(s => S.strength(dv, +s[0])?.find(r => r.currency === c)?.value.toFixed(3) ?? '')])])));
+  }
+  const bar = () => U.$('sg-spans').replaceChildren(U.tabs('Period', SPANS.filter(s => +s[0] < dv.dates.length), span, k => { span = k; bar(); draw(); }));
+  U.boot(async () => {
+    const m = await U.snapshot('markets.json'), next = S.dollarValues(m.quotes); if (!next) throw new Error('empty'); dv = next; U.stamp(m.generatedAt);
+    if (!U.$('sg-body')) U.show(el('div', {id: 'sg-spans', class: 'md-tools sg-bar'}), el('div', {id: 'sg-body'})); if (+span >= dv.dates.length) span = '21'; bar(); draw();
+  });
+})();

@@ -23,6 +23,9 @@ This register is an engineering control. It is not legal advice. Before FYNX sel
 | NY Fed | Reference rates may be republished with the required notice |
 | GDELT | Unrestricted, including commercial; redistribution allowed with a citation and link |
 | CoinGecko Demo | Attribution required; no commercial license (paid plans add one; redistribution needs Enterprise) |
+| Bitview (checked Dec 26, 2026) | Data under CC BY 4.0; commercial use allowed with credit, a license link and a note of changes |
+| Hyperliquid (checked Dec 26, 2026) | Public API with rate limits; terms do not address commercial display. Website only until reviewed |
+| DefiLlama (checked Dec 26, 2026) | Not used. Terms allow personal, non-commercial use only |
 | alternative.me | Commercial use allowed with attribution next to the data |
 | ExchangeRate-API open | Commercial conversion use with attribution; no redistribution |
 | Twelve Data | Display with attribution; redistribution needs an Enterprise agreement or add-on |

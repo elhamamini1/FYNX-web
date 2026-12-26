@@ -950,6 +950,111 @@
     "section": "TOOLS"
   },
   {
+    "page": "markets/technical-ratings.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "markets/technical-levels.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "markets/options-activity.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "markets/seasonality.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "markets/ratios.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "markets/currency-strength.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "markets/crypto-sectors.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "markets/crypto-what-if.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "markets/chart-replay.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "crypto.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "crypto/on-chain.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "crypto/cycle.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "crypto/holders.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "crypto/cost-basis.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "crypto/futures.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "crypto/liquidation-map.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "crypto/treasuries.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "crypto/funds.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "crypto/mining.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "crypto/coins.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "crypto/my-board.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
     "page": "markets/stock-ideas.html",
     "layout": "standalone",
     "section": "TOOLS"
