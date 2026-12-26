@@ -1739,6 +1739,38 @@
     "keywords": "updates release notes changelog what is new software updates"
   },
   {
+    "url": "/lists",
+    "title": "Company lists and rankings: largest, most profitable, by country",
+    "description": "Rank companies by market value, sales, profit or debt, by industry and by country, with live lists you can sort and download.",
+    "category": "Resources",
+    "topic": "",
+    "keywords": "lists rankings largest companies top 500 revenue profit by country china europe asia best"
+  },
+  {
+    "url": "/topics",
+    "title": "All FYNX topics, places and tools from A to Z",
+    "description": "Every FYNX news section, state, country, market page and tool in one alphabetical list you can search.",
+    "category": "Resources",
+    "topic": "",
+    "keywords": "all topics a to z site map sitemap index sections list"
+  },
+  {
+    "url": "/apps",
+    "title": "FYNX apps: iPhone, web and Terminal",
+    "description": "Get FYNX on iPhone, add the website to your Home Screen, or open FYNX Terminal on a computer.",
+    "category": "Resources",
+    "topic": "",
+    "keywords": "apps iphone app store download home screen android terminal mobile"
+  },
+  {
+    "url": "/member-benefits",
+    "title": "FYNX member benefits: what each plan includes",
+    "description": "What you get with a free FYNX account, Essential, Plus and Professional, with a link to each benefit.",
+    "category": "Resources",
+    "topic": "",
+    "keywords": "member benefits subscriber perks plans essential plus professional subscription"
+  },
+  {
     "url": "/",
     "title": "Financial Market Research and Trading Tools",
     "description": "Explore market research, financial news, trading calculators, lessons and account tools from the FYNX public directory.",

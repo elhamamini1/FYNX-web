@@ -16,8 +16,11 @@
       yield: finite(f.dividends) && f.dividends >= 0 && cap > 0 ? f.dividends / cap * 100 : null
     };
   }
+  // A few companies file their profit in the wrong unit, a thousand times too large or more. Over $10B, and more than five
+  // times both sales and equity, is treated as unknown. The same rule runs when the file is made (refresh-fundamentals.cjs).
+  const checked = f => f && Math.abs(f.netIncome) > 1e10 && Math.abs(f.netIncome) > 5 * Math.max(f.revenue || 0, Math.abs(f.equity || 0)) ? {...f, netIncome: null} : f;
   function stocks(scan, fundamentals) {
-    const facts = fundamentals?.companies || {};
+    const source = fundamentals?.companies || {}, facts = Object.fromEntries((scan?.stocks?.rows || []).map(r => [r[0], checked(source[r[0]])]).filter(r => r[1]));
     return (scan?.stocks?.rows || []).map(r => { const cap = r[5] > 0 ? r[5] : null; return {kind: 'stock', symbol: r[0], name: r[1], price: r[2], change: r[3], volume: r[4], cap, sector: r[6] || 'Not classified', industry: r[7] || '', country: r[8] || '', themes: r[10] || [], facts: facts[r[0]] || null, ...ratios(facts[r[0]], cap)}; });
   }
   const etfs = scan => (scan?.etfs?.rows || []).map(r => ({kind: 'etf', symbol: r[0], name: r[1], price: r[2], change: r[3], year: r[4], themes: r[5] || []}));

@@ -20,13 +20,15 @@
       ['Stock prices','/markets/stocks'], ['World indexes','/markets/indexes'], ['Futures prices','/markets/futures'],
       ['Rates & Bonds','/markets/rates-bonds'], ['Exchange rates','/markets/exchange-rates'], ['Commodity futures','/markets/commodities'],
       ['Energy prices','/markets/energy'], ['Sector performance','/markets/sectors'], ['ETF prices','/markets/etfs'],
-      ['Economic Calendar','/calendar'], ['Earnings Calendar','/earnings']
+      ['Economic Calendar','/calendar'], ['Earnings Calendar','/earnings'],
+      ['Wall Street','wall-street'], ['Earnings News','earnings-news']
     ]],
     // Topic sections with their own reference material (content/topic-sections.cjs).
     ['Politics & Government', [
       ['Congress','congress'], ['Policy & Regulation','policy'], ['Economic Opportunity','opportunity'],
       ['Elections','elections'], ['Polls','polls'], ['Fact Checks','fact-check'], ['Immigration','immigration'],
-      ['Crime & Justice','crime-justice'], ['Government Spending','government-spending']
+      ['Crime & Justice','crime-justice'], ['Government Spending','government-spending'],
+      ['Military & Defense','military']
     ]],
     ['World Affairs', [
       ['World Economy','world-economy'], ['Geopolitics','geopolitics'], ['War in Ukraine','ukraine-war'],
@@ -38,23 +40,26 @@
       ['Food & Drink Business','food-business'], ['Media Industry','media-industry'], ['Advertising & Marketing','advertising'],
       ['Law & Courts','law'], ['Jobs & Employment','employment'], ['Bankruptcy','bankruptcy'],
       ['Airlines & Aviation','airlines'], ['Electric Vehicles','electric-vehicles'], ['Biotech & Pharma','biotech'],
-      ['Casinos & Betting','casinos'], ['Hotels & Stays','hotels'], ['Cruises','cruises']
+      ['Casinos & Betting','casinos'], ['Hotels & Stays','hotels'], ['Cruises','cruises'],
+      ['Summits & Conferences','conferences'], ['Press Releases','press-releases']
     ]],
     ['Tech & Innovation', [
       ['Cybersecurity','cybersecurity'], ['Cloud & Data Centers','cloud-computing'], ['Enterprise Tech','enterprise-tech'],
       ['Consumer Tech','consumer-tech'], ['Gaming','gaming'], ['Social Media','social-media'],
       ['Creator Economy','creator-economy'], ['Venture Capital & IPOs','venture-capital'],
-      ['Internet','internet'], ['Mobile','mobile'], ['Future Tech','future-tech'], ['Health Tech','health-tech']
+      ['Internet','internet'], ['Mobile','mobile'], ['Future Tech','future-tech'], ['Health Tech','health-tech'],
+      ['Asia Tech','asia-tech'], ['Tech Regulation','tech-regulation']
     ]],
     ['Leadership & Careers', [
       ['Leadership','leadership'], ['CEOs & Boardrooms','ceos'], ['Women in Business','women-in-business'],
       ['Careers & Jobs','careers'], ['Future of Work','future-of-work'], ['Colleges & Universities','colleges'],
-      ['Success','success']
+      ['Success','success'], ['Workplace Culture','workplace-culture'], ['Lists & Rankings','/lists']
     ]],
     ['Wealth & Investing', [
       ['Billionaires','billionaires'], ['Wealth Management','wealth-management'], ['Money & Politics','money-politics'],
       ['ETFs & Funds','etfs'], ['Hedge Funds & Private Equity','private-equity'], ['Fintech','fintech'], ['Crypto News','crypto-news'],
       ['Pre-Markets','pre-markets'], ['After-Hours','after-hours'], ['Mutual Funds','mutual-funds'], ['Prediction Markets','prediction-markets'], ['Options','options'], ['Analyst Calls','analyst-calls'],
+      ['Stock Picks','stock-picks'], ['Income Investing','income-investing'],
       ['Federal Reserve','federal-reserve'], ['Warren Buffett','buffett']
     ]],
     // US states (assets/js/places.js). City pages stay out of the open list; menu search still finds them.
@@ -162,7 +167,7 @@
       ['Relationships','relationships']
     ]],
     ['Lifestyle & Culture', [
-      ['Travel','travel'], ['Culture','culture'], ['Arts','arts'],
+      ['Travel','travel'], ['City Guides','city-guides'], ['Culture','culture'], ['Arts','arts'],
       ['Lifestyle','lifestyle'], ['Style','style'], ['Life & Arts','life-arts'],
       ['Entertainment','entertainment'], ['Fashion','fashion'], ['Luxury','luxury'],
       ['Food and Dining','food'], ['Books','books'],
@@ -189,7 +194,7 @@
       ['Insurance','insurance'], ['Investing','investing'], ['Debt Management','debt'], ['Student Loans','student-loans'],
       ['Financial Advisors','financial-advisors'], ['Loans','loans'], ['Rebuilding Credit','rebuilding-credit'],
       ['401(k) & IRA News','401k-ira'], ['Social Security','social-security'], ['Estate Planning','estate-planning'],
-      ['Product Recalls','product-recalls'],
+      ['Product Recalls','product-recalls'], ['Financial Planning','financial-planning'],
       ['Financial Education','financial-education']
     ]],
     ['Business & investing tools', [
@@ -224,18 +229,19 @@
       ['Trading glossary','/trading-glossary'], ['Trading quizzes','/trading-quizzes']
     ]],
     ['Explore & help', [
-      ['FYNX Originals','/originals'], ['Explainers','/explainers'], ['Graphics','/graphics'], ['Events and Q&A','/events'],
+      ['All topics A to Z','/topics'], ['Our apps','/apps'], ['FYNX Originals','/originals'], ['Explainers','/explainers'], ['Graphics','/graphics'], ['Events and Q&A','/events'],
       ['Submit a tip','/submit-a-tip'], ['Help Center','/help'], ['What’s new','/updates'], ['Press','/press'], ['Work at FYNX','/careers']
     ]],
     ['Editions & more', [
       ['Daily Edition','daily-edition'], ['Weekly Edition','weekly-edition'],
       ['Digital Print Edition','/news/daily-edition#print'], ['FYNX Business Review','/business-review'],
-      ['Newsletters','/news/newsletters'], ['Puzzles & Games','/news/puzzles'], ['Explore FYNX Products','/products'],
+      ['Newsletters','/news/newsletters'], ['Puzzles & Games','/news/puzzles'], ['Crossword','/news/puzzles#crossword'], ['Sudoku','/news/puzzles#sudoku'], ['Explore FYNX Products','/products'],
       ['Advertise with us','/partnerships']
     ]],
     ['My Account', [
       ['Your News','/news/your-news'], ['Saved Articles','/news/your-news#saved'], ['Reading History','/news/your-news#history'],
-      ['My Account','/profile'], ['Notifications','/notifications'], ['Plans & pricing','/pro']
+      ['My Account','/profile'], ['Notifications','/notifications'], ['Plans & pricing','/pro'],
+      ['Member benefits','/member-benefits'], ['FYNX for teams','/enterprise/']
     ]]
   ].map(([title, entries]) => ({title, entries: entries.map(([label, route, mode]) => {
     const build = !route.startsWith('/');
@@ -249,7 +255,7 @@
     '/':'', '/home':'Home', '/dashboard':'Home', '/news':'News', '/news/news':'Market Headlines', '/profile':'Account', '/workspace':'Workspace',
     '/products':'Products', '/pro':'Pro', '/partnerships':'Advertising', '/partners':'Partners', '/calendar':'Calendar', '/markets':'Markets',
     '/research':'Research', '/public-finance':'Public Finance', '/financial-system':'Financial System',
-    '/corporate-finance':'Corporate Finance', '/personal-finance':'My Money', '/news/buffett':'Warren Buffett',
+    '/corporate-finance':'Corporate Finance', '/personal-finance':'My Money', '/news/buffett':'Warren Buffett', '/topics':'All Topics', '/apps':'Apps',
     '/tools/financial-research-assistant':'AI Assistant', '/tools/cme-professional-checker':'CME Checker',
     '/tools/retirement':'Retirement', '/financial-system/hedge-funds-and-private-credit':'Private Credit',
     '/personal-finance/retirement-accounts':'Retirement', '/world':'World Monitor', '/market-memory':'Market Memory',

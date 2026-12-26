@@ -16,6 +16,17 @@
     });
   }
 
+  function topics() {
+    const input = $('cp-topic'), count = $('cp-topic-count'), all = [...document.querySelectorAll('#cp-topic-list li')], letters = document.querySelector('.cp-letters');
+    input.addEventListener('input', () => {
+      const terms = input.value.toLowerCase().split(/\s+/).filter(Boolean); let n = 0;
+      for (const row of all) { const hit = terms.every(t => row.textContent.toLowerCase().includes(t)); row.hidden = !hit; if (hit) n++; }
+      for (const s of document.querySelectorAll('#cp-topic-list .cp-section')) s.hidden = !s.querySelector('li:not([hidden])');
+      letters.hidden = terms.length > 0;
+      count.textContent = !terms.length ? '' : n ? n + (n === 1 ? ' result' : ' results') : 'Nothing matches. Try another word, or use the search at the top of the page.';
+    });
+  }
+
   function tip() {
     const form = $('cp-tip'), text = $('tip-text'), link = $('tip-link'), error = $('tip-error'), status = $('tip-status');
     const compose = () => [text.value.trim(), link.value.trim() && 'Link: ' + link.value.trim()].filter(Boolean).join('\n\n');
@@ -67,5 +78,5 @@
   }
   const tabs = document.querySelector('.md-nav'), here = tabs?.querySelector('[aria-current]');
   if (here) tabs.scrollLeft = here.offsetLeft - tabs.offsetLeft - (tabs.clientWidth - here.offsetWidth) / 2;
-  ({help, 'submit-a-tip': tip, events, graphics})[page]?.();
+  ({help, topics, 'submit-a-tip': tip, events, graphics})[page]?.();
 })();

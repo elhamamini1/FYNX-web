@@ -115,13 +115,13 @@
 (function () {
   'use strict';
   const groups = [
-    ['Explore', [['Workspace','/home'],['Newsroom','/news'],['Your News','/news/your-news'],['Intelligence','/intelligence/'],['FYNX Originals','/originals'],['Explainers','/explainers'],['Graphics','/graphics'],['Newsletters','/news/newsletters'],['Puzzles & Games','/news/puzzles'],['Opinion','/opinion']]],
+    ['Explore', [['Workspace','/home'],['Newsroom','/news'],['Your News','/news/your-news'],['Intelligence','/intelligence/'],['FYNX Originals','/originals'],['Explainers','/explainers'],['Graphics','/graphics'],['Newsletters','/news/newsletters'],['Puzzles & Games','/news/puzzles'],['Opinion','/opinion'],['All topics A to Z','/topics']]],
     ['News', [['Markets','/news/markets'],['Economics','/news/economics'],['Finance','/news/finance'],['Technology','/news/technology'],['Artificial Intelligence','/news/artificial-intelligence'],['Politics','/news/politics'],['Crypto','/news/crypto-news'],['Climate & Green','/news/climate'],['World','/news/world']]],
     ['Work & Life', [['Wealth','/news/wealth-management'],['Business Review','/business-review'],['Future of Work','/news/future-of-work'],['Cities','/news/cities'],['Equality','/news/equality'],['Sports','/news/sports'],['Weekend','/news/weekend']]],
-    ['Market data', [['Stocks','/markets/stocks'],['World indexes','/markets/indexes'],['Commodities','/markets/commodities'],['Rates & Bonds','/markets/rates-bonds'],['Currencies','/markets/exchange-rates'],['Futures','/markets/futures'],['Sectors','/markets/sectors'],['ETFs','/markets/etfs'],['Earnings calendar','/earnings']]],
+    ['Market data', [['Stocks','/markets/stocks'],['World indexes','/markets/indexes'],['Commodities','/markets/commodities'],['Rates & Bonds','/markets/rates-bonds'],['Currencies','/markets/exchange-rates'],['Futures','/markets/futures'],['Sectors','/markets/sectors'],['ETFs','/markets/etfs'],['Earnings calendar','/earnings'],['Lists & Rankings','/lists']]],
     ['Watch & listen', [['Video','/video'],['Live & replays','/video#broadcasts'],['Audio & podcasts','/audio'],['Events and Q&A','/events'],['Watch & listen','/news#watch-listen']]],
     ['Tools & learning', [['Calculators','/calculator'],['Economic calendar','/calendar'],['Trading journal','/journal'],['Learn','/learn'],['Research desk','/tools/research-desk'],['FYNX Data','https://data.fynxfinanceworld.com/'],['All resources','/explore']]],
-    ['Products', [['FYNX Terminal','/terminal'],['FYNX Trade','https://www.fynxfunded.com/trade'],['Plans','/pro'],['FYNX API','/api/'],['iPhone app','https://site.fynxfinanceworld.com/'],['FYNX Funded','https://www.fynxfunded.com/'],['FYNX Data','https://data.fynxfinanceworld.com/'],['FYNX Enterprise','/enterprise/'],['All products','/products']]],
+    ['Products', [['FYNX Terminal','/terminal'],['FYNX Trade','https://www.fynxfunded.com/trade'],['Plans','/pro'],['Member benefits','/member-benefits'],['Our apps','/apps'],['FYNX API','/api/'],['iPhone app','https://site.fynxfinanceworld.com/'],['FYNX Funded','https://www.fynxfunded.com/'],['FYNX Data','https://data.fynxfinanceworld.com/'],['FYNX Enterprise','/enterprise/'],['All products','/products']]],
     ['Company & help', [['Help Center','/help'],['Submit a tip','/submit-a-tip'],['What’s new','/updates'],['About FYNX','/about'],['Founder','/founder'],['Careers','/careers'],['Press','/press'],['Contact & support','/contact'],['Accessibility','/accessibility'],['Data sources','/data-sources'],['Editorial policy','/intelligence/method'],['AI use','/intelligence/method#m4'],['Corrections','/intelligence/method#m5'],['Advertising','/affiliate-disclosure'],['Cookie settings','/cookie-policy#cookie-settings'],['Partners','/partners']]]
   ];
   function create(tag, cls, label) {
@@ -201,5 +201,5 @@
 /* Pages without site-theme-init.js still get the privacy choices (consent.js). */
 (function () {
   if (typeof document === 'undefined' || !document.head || window.FynxConsent || document.querySelector('script[data-fynx-consent]')) return;
-  const s = document.createElement('script'); s.src = '/assets/js/consent.js?v=20261225-consent-1'; s.defer = true; s.dataset.fynxConsent = '1'; document.head.append(s);
+  const s = document.createElement('script'); s.src = '/assets/js/consent.js?v=20261225-boards-2'; s.defer = true; s.dataset.fynxConsent = '1'; document.head.append(s);
 })();

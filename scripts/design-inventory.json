@@ -918,5 +918,25 @@
     "page": "updates.html",
     "layout": "standalone",
     "section": "TOOLS"
+  },
+  {
+    "page": "lists.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "topics.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "apps.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "member-benefits.html",
+    "layout": "standalone",
+    "section": "TOOLS"
   }
 ]

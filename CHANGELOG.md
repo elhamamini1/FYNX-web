@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-25: 12 more sections, company lists, all topics and a daily crossword
+
+- New sections: Wall Street, Earnings News, Stock Picks, Income Investing, Financial Planning, Military & Defense, Workplace Culture, Asia Tech, Tech Regulation, Press Releases, Summits & Conferences and City Guides.
+- `/lists`: the largest and most profitable companies, by industry, by country and on 9 home exchanges. Each link opens the live ranking with that view chosen.
+- `/topics`: every section, place and tool from A to Z, with a search box. `/apps`: iPhone, web and Terminal. `/member-benefits`: what each plan adds.
+- Puzzles & Games has a daily crossword about money and markets. It keeps your letters for the day. Crossword and Sudoku are in the menu.
+- FYNX Enterprise is in the account menu.
+- Fixed: about a dozen companies filed profit with the SEC in the wrong unit (Medline showed $1.16 trillion). Rankings, P/E and margins now leave such a figure out.
+- Content: `content/topic-sections-money.cjs`, `content/company-pages.cjs`, `assets/js/crossword.js`. Run `node scripts/build-company-pages.cjs` after a menu change, so `/topics` stays complete. Checks: `scripts/test-company-lists.cjs`, `scripts/test-puzzles.cjs`.
+
 ## 2026-12-25: 43 more sections and Quick Subscribe
 
 - New World Affairs group: World Economy, Geopolitics, War in Ukraine, Middle East Conflict and The Year Ahead.

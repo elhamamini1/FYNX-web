@@ -48,9 +48,16 @@
 .cp .cp-bars i b{position:absolute;top:0;bottom:0;border-radius:2px;background:var(--green)}
 .cp .cp-bars i b.down{background:var(--red)}
 .cp .cp-bars strong{text-align:right;font-weight:620}
+.cp .cp-two h3{margin:0 0 8px;font-size:16px}
+.cp #desk-tool .cp-letters a{min-width:44px;padding:0 6px;justify-content:center}
+.cp .cp-az{list-style:none;margin:0;padding:0;columns:3 260px;column-gap:32px}
+.cp .cp-az li{break-inside:avoid;padding:5px 0;line-height:1.45}
+.cp .cp-az a{font-weight:620}
+.cp .cp-az small{color:var(--muted);font-size:13px}
 .cp [hidden]{display:none!important}
 @media(max-width:760px){
   .cp .cp-two{grid-template-columns:1fr;gap:28px}
+  .cp .cp-az li{padding:0}.cp .cp-az a{display:inline-block;padding:11px 0}
   .cp .cp-events li{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}.cp .cp-events li>:nth-child(3){grid-column:1/-1;grid-row:2}.cp .cp-events li>:nth-child(4){grid-column:1/-1}
   .cp .cp-updates li{grid-template-columns:1fr;gap:4px}
   .cp .cp-facts div{grid-template-columns:1fr;gap:2px}

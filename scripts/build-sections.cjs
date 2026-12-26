@@ -26,10 +26,10 @@ const guides={
 const services=[
   ['weather','Weather','Explore a city on the globe, compare forecasts and check local conditions.'],
   ['news/newsletters','Newsletters','Create a personal briefing from the sections you follow and read it here each morning.'],
-  ['news/puzzles','Puzzles & Games','A daily finance challenge, word clues, trivia, market math and sudoku, with scores and streaks saved in your browser.']
+  ['news/puzzles','Puzzles & Games','A daily finance challenge, word clues, trivia, market math, sudoku and a crossword, with scores and streaks saved in your browser.']
 ];
-const PUZZLES_VERSION='20261221-puzzles-1';
-const PUZZLES_HEAD='<link rel="stylesheet" href="/assets/css/puzzles.css?v='+PUZZLES_VERSION+'">\n<script defer src="/assets/js/puzzles.js?v='+PUZZLES_VERSION+'"></script>\n';
+const PUZZLES_VERSION='20261225-lists-1';
+const PUZZLES_HEAD='<link rel="stylesheet" href="/assets/css/puzzles.css?v='+PUZZLES_VERSION+'">\n<script defer src="/assets/js/crossword.js?v='+PUZZLES_VERSION+'"></script>\n<script defer src="/assets/js/puzzles.js?v='+PUZZLES_VERSION+'"></script>\n';
 // Destinations with their own pre-rendered knowledge content (content/sections/<slug>.html), rendered into the
 // page at build time so it is crawlable without JavaScript, plus the scripts and styles that power it.
 const SECTION_CONTENT={
