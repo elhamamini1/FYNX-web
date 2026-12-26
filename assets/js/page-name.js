@@ -1,6 +1,6 @@
 /* The page name beside the FYNX wordmark: "FYNX Business", "FYNX Markets". One source for the desktop
    masthead, the compact masthead and the iPhone bar. The landing page keeps the wordmark alone. */
-import './public-sections.js?v=20261225-menus-1';
+import './public-sections.js?v=20261225-plans-1';
 const CSS = `
 html body:not(#x):not(#y):not(#z) .fx-named{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:6px!important;
   max-width:min(440px,34vw)!important;min-width:0!important;white-space:nowrap;overflow:hidden;text-decoration:none}

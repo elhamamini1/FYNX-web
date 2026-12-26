@@ -13,6 +13,7 @@ const guides={
   'Top stories':'Track the latest developments and compare coverage across publishers.',
   'Editions & more':'Read a selection of reporting with dated sources and links to the full coverage.',
   'Politics & Government':'Decisions in Washington and what they change. Compare coverage and read the official record.',
+  'World Affairs':'Economies, alliances and conflicts between countries. Compare what each side says with independent reporting.',
   'Business & Industries':'Companies, owners and the industries they work in. Compare the headline with filings and official figures.',
   'Tech & Innovation':'Products, platforms and the money behind them. Check what has shipped and what is only planned.',
   'Leadership & Careers':'Work, pay and the people who run organizations. Check who was studied and when.',
@@ -119,8 +120,9 @@ const DESK_MODULES=new Set(['earth','natural-disasters','oceans','climate','clim
   'green-living','space','science','health','medical-research','public-health','healthcare-industry','nutrition','fitness','mental-health',
   'arts','architecture','design','fashion','style','books','travel','basketball','american-football','baseball','hockey','teams-players',
   'billionaires','wealth-management','white-house','etfs','private-equity','fintech','careers','future-of-work','colleges','women-in-business',
-  'small-business','entrepreneurs','retail','manufacturing','aerospace-defense','transportation','food-business','media-industry','enterprise-tech','cloud-computing','law']);
-const DESK_VERSION='20261225-topics-1';
+  'small-business','entrepreneurs','retail','manufacturing','aerospace-defense','transportation','food-business','media-industry','enterprise-tech','cloud-computing','law',
+  'employment','government-spending','product-recalls','mutual-funds','airlines','hotels','cruises']);
+const DESK_VERSION='20261225-topics-2';
 const DESK_HEAD='<link rel="stylesheet" href="/assets/css/desk-modules.css?v='+DESK_VERSION+'">\n<script defer src="/assets/js/desk-modules.js?v='+DESK_VERSION+'"></script>\n';
 function build(root) {
   // Pages with an older header, or none, get the same masthead as the other tools.

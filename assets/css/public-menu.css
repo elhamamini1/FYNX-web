@@ -154,3 +154,6 @@ html body.fw-public:not(#x):not(#y) .fw-compact .fw-menu{margin:0!important;widt
 @media(max-width:760px){html body:not(#x):not(#y):not(#z):not(#w) .fw-header:has(.fw-find) > .fx-named{max-width:calc(100vw - 176px)!important}
  html body.fw-public:not(#x):not(#y):not(#z) .fw-header .fw-start{gap:12px}}
 @media(max-width:400px){html body.fw-public:not(#x):not(#y):not(#z) .fw-start button.fw-find{width:36px;min-width:36px;margin-inline-start:-14px}}
+/* Quick Subscribe opens the plan window (assets/js/quick-plans.js). */
+#fw-dialog .fw-plans{display:flex;align-items:center;min-height:52px;margin:0 0 28px;color:#b7e9cb!important;font:700 17px/1.3 Arial,Helvetica,sans-serif;text-decoration:none}
+#phone-menu .phone-row.phone-subscribe{color:#b7e9cb!important}
