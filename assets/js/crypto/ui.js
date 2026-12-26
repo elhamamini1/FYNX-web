@@ -40,7 +40,7 @@
     const n = dates.length, days = C.between(dates[0], dates[n - 1]), out = []; let prev = null;
     const key = days > 1300 ? d => d.slice(0, 4) : days > 100 ? d => d.slice(0, 7) : null, label = days > 1300 ? d => d.slice(0, 4) : d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', days > 100 ? {month: 'short', year: '2-digit', timeZone: 'UTC'} : {month: 'short', day: 'numeric', timeZone: 'UTC'});
     if (key) dates.forEach((d, i) => { const k = key(d); if (prev !== null && k !== prev) out.push([i, label(d)]); prev = k; }); else for (let i = 0; i < n; i += Math.max(1, Math.round(n / 6))) out.push([i, label(dates[i])]);
-    const every = Math.ceil(out.length / Math.max(2, Math.floor(room / 74))); return out.filter((_, i) => i % every === 0);
+    const every = Math.ceil(out.length / Math.max(2, Math.floor(room / (days > 1300 ? 46 : 74)))); return out.filter((_, i) => i % every === 0);
   }
   /* Panels stacked on one time axis with one shared pointer. Two measures with different units get two panels, never two scales in one.
    * dates: one per value. panels: [{name, format, axis, log, height, type: 'line' | 'area' | 'columns', series: [{name, values, cls}], lines: [[v, text]], shade: [[from, to]], floor}]
@@ -88,6 +88,6 @@
   const BITVIEW = () => el('p', {class: 'mn-note'}, 'On-chain data: ', out('Bitview (bitview.space)', 'https://bitview.space/'), ', ', out('CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'), '. Calculated by FYNX where noted.');
 
   /* Start a page: show what is loading, then the page or a plain message with a way to try again. */
-  function start(run) { const go = async () => { host.replaceChildren(D.loading('Opening…')); try { await run(host); } catch (e) { console.warn('Crypto Desk:', e.message); host.replaceChildren(D.failed('This data', go)); } }; go(); }
+  function start(run) { const nav = document.getElementById('desk-nav'), now = nav?.querySelector('[aria-current]'); if (now && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = now.offsetLeft - nav.offsetLeft - 24; const go = async () => { host.replaceChildren(D.loading('Opening…')); try { await run(host); } catch (e) { console.warn('Crypto Desk:', e.message); host.replaceChildren(D.failed('This data', go)); } }; go(); }
   window.FynxCryptoUI = {D, C, M, el, svg, host, load, num, price, big, coins, pct, signed, tone, hash, compact, group, FORMAT, day, ago, button, heading, block, note, go, out, figures, table, select, chips, stale, where, replace, track, sparkline, chart, csv, daysOf, board, BITVIEW, start};
 })();

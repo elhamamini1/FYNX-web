@@ -2,7 +2,7 @@
  * This file adds only what those do not have: stacked charts, the heatmap, the chart list and the board. */
 .cd{--cd-grey:#8b908d;--cd-p:#8b5cc7;--cd-neutral:#e8eae8;--cd-ink:var(--mn-a)}
 html[data-theme="dark"] .cd{--cd-grey:#8d9390;--cd-p:#9a6fd6;--cd-neutral:#2a2d2b}
-.cd .cd-chart{margin:14px 0 12px}
+.cd .cd-chart{margin:14px 0 12px}.cd .mn-plot{min-height:0}
 .cd .cd-panel{font-size:13px;fill:var(--fynx-text);font-weight:500}
 .cd-level{stroke:var(--fynx-muted);stroke-width:1;stroke-dasharray:4 4}.cd .cd-level-text{font-size:11px;paint-order:stroke;stroke:var(--fynx-bg);stroke-width:4px;stroke-linejoin:round}
 .cd-shade{fill:var(--fynx-text);opacity:.07}

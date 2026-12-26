@@ -6,7 +6,7 @@ on:
     - cron: '11 * * * *'
   workflow_dispatch:
   push:
-    branches: [main, claude/crypto-desk]
+    branches: [main]
     paths: ['scripts/refresh-crypto-desk.cjs', 'assets/js/crypto/core.js', 'assets/js/crypto/metrics.js', '.github/workflows/refresh-crypto-desk.yml']
   pull_request:
     paths: ['scripts/refresh-crypto-desk.cjs', 'assets/js/crypto/**', 'content/crypto-pages.cjs', 'crypto.html', 'crypto/**', 'tests/crypto/**', '.github/workflows/refresh-crypto-desk.yml']
@@ -28,7 +28,7 @@ jobs:
       - run: node --test tests/crypto/*.test.cjs
       - run: node scripts/refresh-crypto-desk.cjs "$RUNNER_TEMP/data"
   publish:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
