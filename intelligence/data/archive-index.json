@@ -4329,7 +4329,7 @@
       "publishedAt": "2026-12-05T01:02:31.535Z",
       "updatedAt": "2026-12-11T23:41:35.126Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "asian-markets-extend-gains-as-tech-rebound-offsets-bitcoin-26542c",
@@ -4339,7 +4339,7 @@
       "publishedAt": "2026-12-05T01:02:31.535Z",
       "updatedAt": "2026-12-05T01:02:31.535Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "asian-shares-fall-after-us-stocks-zigzag-while-bitcoin-tumbles-to-a-2-ff92a8",
@@ -4349,7 +4349,7 @@
       "publishedAt": "2026-12-05T01:02:31.535Z",
       "updatedAt": "2026-12-05T01:02:31.535Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "asian-shares-rise-on-tech-rally-bitcoin-extends-fall-on-encryption-5e3ca4",
@@ -4359,7 +4359,7 @@
       "publishedAt": "2026-12-05T01:02:31.535Z",
       "updatedAt": "2026-12-05T01:02:31.535Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "bitcoin-faces-a-race-against-time-to-prepare-for-quantum-3a72ee",
@@ -4369,7 +4369,7 @@
       "publishedAt": "2026-12-05T01:02:31.535Z",
       "updatedAt": "2026-12-11T23:41:35.126Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "bitcoin-hits-two-year-low-over-ai-encryption-991b17",
@@ -4379,7 +4379,7 @@
       "publishedAt": "2026-12-05T01:02:31.535Z",
       "updatedAt": "2026-12-14T05:53:21.493Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "brent-crude-set-for-nearly-5-weekly-loss-as-supply-concerns-ea3734",
@@ -4389,7 +4389,7 @@
       "publishedAt": "2026-12-05T01:02:31.535Z",
       "updatedAt": "2026-12-05T10:51:42.131Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "christine-lagarde-picked-to-head-world-economic-forum-host-of-davos-48de0a",
@@ -4399,7 +4399,7 @@
       "publishedAt": "2026-12-05T01:02:31.535Z",
       "updatedAt": "2026-12-06T03:18:44.462Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "custody-firm-anchorage-says-it-was-never-trump-medias-bitcoin-custodian-ef209e",
@@ -4409,7 +4409,7 @@
       "publishedAt": "2026-12-05T01:02:31.535Z",
       "updatedAt": "2026-12-12T14:53:33.278Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "drops-for-nvidia-and-other-ai-stocks-erase-wall-streets-gain-for-the-760fd5",
@@ -4419,7 +4419,7 @@
       "publishedAt": "2026-12-05T01:02:31.535Z",
       "updatedAt": "2026-12-06T03:18:44.462Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "global-fx-market-summary-nonfarm-payrolls-whiplash-central-bank-rate-199fff",
@@ -4429,7 +4429,7 @@
       "publishedAt": "2026-12-05T01:02:31.535Z",
       "updatedAt": "2026-12-05T01:02:31.535Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "gold-pares-losses-after-us-payrolls-unexpectedly-fall-by-6000-in-050ada",
@@ -4439,7 +4439,7 @@
       "publishedAt": "2026-12-05T01:02:31.535Z",
       "updatedAt": "2026-12-05T10:51:42.131Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "india-uk-can-lead-global-efforts-to-shape-ai-for-good-strengthen-89f1e4",
@@ -4449,7 +4449,7 @@
       "publishedAt": "2026-12-05T01:02:31.535Z",
       "updatedAt": "2026-12-14T05:53:21.493Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "indias-forex-reserves-fall-below-700-billion-lowest-in-four-965195",
@@ -4459,7 +4459,7 @@
       "publishedAt": "2026-12-05T01:02:31.535Z",
       "updatedAt": "2026-12-06T03:18:44.462Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "jpmorgan-just-warned-wall-street-not-to-confuse-a-stock-market-bounce-f6e60d",
@@ -4469,7 +4469,7 @@
       "publishedAt": "2026-12-05T01:02:31.535Z",
       "updatedAt": "2026-12-05T01:02:31.535Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "junk-bond-yields-top-18-as-ccc-stress-grows-what-it-means-for-fund-8e1c1e",
@@ -4479,7 +4479,7 @@
       "publishedAt": "2026-12-05T01:02:31.535Z",
       "updatedAt": "2026-12-11T23:41:35.126Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "kraken-parent-payward-clears-key-hurdle-to-become-us-crypto-trust-5deadc",
@@ -4489,7 +4489,7 @@
       "publishedAt": "2026-12-05T01:02:31.535Z",
       "updatedAt": "2026-12-11T23:41:35.126Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "most-asian-stocks-build-on-gains-bitcoin-extends-losses-after-71496d",
@@ -4499,7 +4499,7 @@
       "publishedAt": "2026-12-05T01:02:31.535Z",
       "updatedAt": "2026-12-05T01:02:31.535Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "nasdaq-slides-as-nvidia-openai-fuel-fresh-ai-jitters-on-wall-387ec0",
@@ -4509,7 +4509,7 @@
       "publishedAt": "2026-12-05T01:02:31.535Z",
       "updatedAt": "2026-12-05T10:51:42.131Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "nvidia-and-other-ai-stocks-drag-down-wall-street-even-as-most-us-stocks-e98514",
@@ -4519,7 +4519,7 @@
       "publishedAt": "2026-12-05T01:02:31.535Z",
       "updatedAt": "2026-12-05T10:51:42.131Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "nvidia-delays-10-q-report-investigates-ex-sales-chief-for-relationship-09e90d",
@@ -4529,7 +4529,7 @@
       "publishedAt": "2026-12-05T01:02:31.535Z",
       "updatedAt": "2026-12-11T23:41:35.126Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "oil-falls-after-us-employment-declines-crude-inventories-f4f7ce",
@@ -4539,7 +4539,7 @@
       "publishedAt": "2026-12-05T01:02:31.535Z",
       "updatedAt": "2026-12-05T10:51:42.131Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "oil-rises-despite-growing-supply-buffer-against-middle-east-6816d5",
@@ -4549,7 +4549,7 @@
       "publishedAt": "2026-12-05T01:02:31.535Z",
       "updatedAt": "2026-12-05T01:02:31.535Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "outgoing-ecb-president-lagarde-picked-to-head-world-economic-784e11",
@@ -4559,7 +4559,7 @@
       "publishedAt": "2026-12-05T01:02:31.535Z",
       "updatedAt": "2026-12-05T10:51:42.131Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "sterling-heads-for-steepest-weekly-loss-against-dollar-since-45b4dc",
@@ -4569,7 +4569,7 @@
       "publishedAt": "2026-12-05T01:02:31.535Z",
       "updatedAt": "2026-12-05T10:51:42.131Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "the-federal-reserve-updates-its-interest-rate-policy-amid-inflation-and-79c958",
@@ -4579,7 +4579,7 @@
       "publishedAt": "2026-12-05T01:02:31.535Z",
       "updatedAt": "2026-12-14T05:53:21.493Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "tsmc-adds-100-billion-to-arizona-chipmaking-buildout-ahead-of-trump-61dc73",
@@ -4589,7 +4589,7 @@
       "publishedAt": "2026-12-05T01:02:31.535Z",
       "updatedAt": "2026-12-11T23:41:35.126Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "uk-inflation-forecast-to-hit-45-next-year-but-oecds-economic-growth-599a97",
@@ -4599,7 +4599,7 @@
       "publishedAt": "2026-12-05T01:02:31.535Z",
       "updatedAt": "2026-12-05T10:51:42.131Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "us-economy-unexpectedly-lost-6000-jobs-in-83b096",
@@ -4609,7 +4609,7 @@
       "publishedAt": "2026-12-05T01:02:31.535Z",
       "updatedAt": "2026-12-05T10:51:42.131Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "wall-street-to-launch-all-night-share-48ccda",
@@ -4619,7 +4619,7 @@
       "publishedAt": "2026-12-05T01:02:31.535Z",
       "updatedAt": "2026-12-05T10:51:42.131Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "ai-jitters-are-giving-this-victorian-market-an-edge-over-us-stocks-this-e9413e",

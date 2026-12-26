@@ -1,6 +1,14 @@
 {
- "generatedAt": "2026-12-26T00:10:33.168Z",
+ "generatedAt": "2026-12-26T06:06:59.782Z",
  "items": [
+  {
+   "reason": "sensitive subject",
+   "title": "UK High Court Rules on Cost-Sharing for Victims Seeking Return of Seized Bitcoin in China-Originated Investment Fraud Worth ¥800 Billion",
+   "sources": [
+    "BigGo Finance"
+   ],
+   "at": "2026-12-26T06:06:59.782Z"
+  },
   {
    "reason": "sensitive subject",
    "title": "UK High Court Rules on Cost-Sharing for Victims Seeking Return of Seized Bitcoin in China-Originated Investment Fraud Worth ¥800 Billion",
@@ -201,14 +209,6 @@
     "Facebook"
    ],
    "at": "2026-12-23T11:35:34.113Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "US Congress Passes AI Chip Export Law After Nvidia Scandal, China and EU Push Back",
-   "sources": [
-    "Yen News"
-   ],
-   "at": "2026-12-23T02:31:49.239Z"
   }
  ]
 }
