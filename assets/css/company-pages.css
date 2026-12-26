@@ -94,3 +94,8 @@
 /* Chart of the Week: keep the space of the chart and its list while the figures load. */
 #cp-chart{min-height:713px}#cp-chart-list{min-height:356px}@media(max-width:767px){#cp-chart{min-height:657px}#cp-chart-list{min-height:1139px}}
 .cp-chart-guide h3{margin:18px 0 2px;font-size:16px}.cp-chart-guide p{margin:0;max-width:80ch}
+
+/* Keep the exercise area in the layout while its event handlers attach. */
+@media (scripting: enabled) {
+  [data-company-page="schools"] #class-portfolio[hidden] {display:block!important;visibility:hidden}
+}

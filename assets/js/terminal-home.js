@@ -290,14 +290,16 @@
       name.append(node('strong',item.shortName),node('small',item.name));
       if (q) {
         const a = node('a',q.price.toLocaleString('en-US',{minimumFractionDigits:['EURUSD=X','GBPUSD=X'].includes(q.symbol)?4:2,maximumFractionDigits:['EURUSD=X','GBPUSD=X'].includes(q.symbol)?4:2})); a.href = q.sourceURL; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = q.source + ' · ' + q.currency;
-        price.append(a,node('small',(q.saved?'Saved · ':'')+new Date(q.asOf).toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})));
-        change.textContent = q.changePercent === null ? '—' : `${q.changePercent>0?'▲ ':q.changePercent<0?'▼ ':''}${Math.abs(q.changePercent).toFixed(2)}%`;
+        const time = node('time',window.FynxQuoteDisplay?.description(q,item,data.stale) || new Date(q.asOf).toLocaleString());
+        time.dateTime = q.asOf;
+        price.append(a,node('small',q.source),time);
+        change.textContent = q.changePercent === null ? '—' : `${q.changePercent>0?'▲ ':q.changePercent<0?'▼ ':''}${Math.abs(q.changePercent).toFixed(2)}%${q.basis==='24 hours'?' 24h':''}`;
         change.className = q.changePercent>0?'nr-positive':q.changePercent<0?'nr-negative':''; change.title = q.basis;
       } else {price.textContent = '—'; change.textContent = 'Unavailable';}
       row.append(name,price,change); rows.append(row);
     }
     const sources = [...new Set(Object.values(data.quotes).map(q => q.source))];
-    $('homeQuoteStatus').textContent = `${data.stale?'Saved quotes. ':''}Global instruments · Indicative · ${sources.join(' / ') || 'Source unavailable'}. ETFs are fund prices; changes use each source’s comparison period. Quote times are local. News edition does not change these global instruments.`;
+    $('homeQuoteStatus').textContent = `${data.stale?'Saved quotes. ':''}Global instruments · Indicative · ${sources.join(' / ') || 'Source unavailable'}. ETFs are fund prices. Changes follow each source’s comparison period. Quote times are local. Checks every 15 minutes. News edition does not change these global instruments.`;
   }
   function drawHistory(data) {
     const target = $('homeHistoryChart'); target.replaceChildren();

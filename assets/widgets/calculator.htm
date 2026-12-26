@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; form-action 'none'; base-uri 'none'">
+  <title>FYNX calculator</title>
+  <link rel="stylesheet" href="calculator.css?v=1">
+  <script defer src="calculator.js?v=1"></script>
+</head>
+<body>
+  <main>
+    <header><strong>FYNX</strong><span id="currency"></span></header>
+    <h1 id="title">Financial calculator</h1>
+    <div id="fields"></div>
+    <div class="answer" aria-live="polite" aria-atomic="true">
+      <span id="summary"></span>
+      <strong id="result"></strong>
+      <span id="detail"></span>
+    </div>
+    <p id="limits"></p>
+    <noscript>Enable JavaScript to run this calculator.</noscript>
+  </main>
+</body>
+</html>

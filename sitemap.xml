@@ -26,6 +26,7 @@
   <url><loc>https://www.fynxfinanceworld.com/calendar</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/careers</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/chart-of-the-week</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/company</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/contact</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/cookie-policy</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/corporate-finance/business-budget</loc></url>
@@ -74,6 +75,7 @@
   <url><loc>https://www.fynxfinanceworld.com/edge-radar/xagusd/</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/edge-radar/xauusd/</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/enterprise/</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/event-lab</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/events</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/explainers</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/explore</loc></url>
@@ -1365,17 +1367,20 @@
   <url><loc>https://www.fynxfinanceworld.com/research/archive</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/research/closing-note/2026-12-24</loc><lastmod>2026-12-25T03:30:56.000Z</lastmod></url>
   <url><loc>https://www.fynxfinanceworld.com/research/closing-note</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/research/global-risk</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/research/methodology</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/research/midday-brief</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/research/monthly-strategy/2026-12-24</loc><lastmod>2026-12-25T03:30:56.000Z</lastmod></url>
   <url><loc>https://www.fynxfinanceworld.com/research/monthly-strategy</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/research/morning-note</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/research/notebook</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/research/special-reports</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/research/studies</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/research/weekly-outlook</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/research</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/risk-disclosure</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/risk-management</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/rule-guard</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/schools</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/screener</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/submit-a-tip</loc></url>
@@ -1452,7 +1457,9 @@
   <url><loc>https://www.fynxfinanceworld.com/tools/trading-costs</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/tools/trading-journal</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/tools/trading-process-review</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/tools/widgets</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/topics</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/trade-coach</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/trading-glossary</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/trading-psychology</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/trading-quizzes</loc></url>
@@ -1460,7 +1467,4 @@
   <url><loc>https://www.fynxfinanceworld.com/video</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/weather</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/world</loc></url>
-  <url><loc>https://www.fynxfinanceworld.com/event-lab</loc></url>
-  <url><loc>https://www.fynxfinanceworld.com/rule-guard</loc></url>
-  <url><loc>https://www.fynxfinanceworld.com/trade-coach</loc></url>
 </urlset>

@@ -109,14 +109,14 @@
       name.append(node('strong',instrument.shortName),node('small',instrument.name));
       if(q){
         const a=node('a',q.price.toLocaleString('en-US',{minimumFractionDigits:['EURUSD=X','GBPUSD=X'].includes(q.symbol)?4:2,maximumFractionDigits:['EURUSD=X','GBPUSD=X'].includes(q.symbol)?4:2}));a.href=q.sourceURL;a.target='_blank';a.rel='noopener noreferrer';a.title=q.source+' · '+q.currency;
-        const time=node('time',new Date(q.asOf).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}));time.dateTime=q.asOf;
+        const time=node('time',window.FynxQuoteDisplay?.description(q,instrument,data.stale) || new Date(q.asOf).toLocaleString());time.dateTime=q.asOf;
         last.append(a,node('small',q.currency+' · '+q.source),time);
-        change.textContent=q.changePercent===null?'—':`${q.changePercent>0?'▲ ':q.changePercent<0?'▼ ':''}${Math.abs(q.changePercent).toFixed(2)}%`;change.className=q.changePercent>0?'nr-positive':q.changePercent<0?'nr-negative':'';change.title=q.basis;
+        change.textContent=q.changePercent===null?'—':`${q.changePercent>0?'▲ ':q.changePercent<0?'▼ ':''}${Math.abs(q.changePercent).toFixed(2)}%${q.basis==='24 hours'?' 24h':''}`;change.className=q.changePercent>0?'nr-positive':q.changePercent<0?'nr-negative':'';change.title=q.basis;
       }else{last.textContent='—';change.textContent='—';}
       row.append(name,last,change);target.append(row);
     }
     quoteSnapshotSeen = true;
-    $('landingQuoteStatus').textContent=(data.stale?'Saved quotes. ':'')+'Global indicative instruments, independent of your news edition. ETFs are fund prices. Changes use each source’s comparison period; quote times are local.';
+    $('landingQuoteStatus').textContent=(data.stale?'Saved quotes. ':'')+'Global indicative instruments, independent of your news edition. ETFs are fund prices. Quote times are local. Changes follow each source’s comparison period. Checks every 15 minutes.';
   }
   function start(){
     if(!$('landingLiveNews')||!window.FynxTerminalData)return;

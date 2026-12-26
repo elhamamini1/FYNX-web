@@ -1,0 +1,65 @@
+'use strict';
+const {chromium} = require('playwright-core');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname,'..');
+const origin = 'https://fynxnews.com';
+const publisher = 'https://publisher.example';
+(async () => {
+  const browser = await chromium.launch(process.env.CHROMIUM_PATH || process.env.FYNX_CHROMIUM_PATH
+    ? {executablePath:process.env.CHROMIUM_PATH || process.env.FYNX_CHROMIUM_PATH} : {channel:'chrome'});
+  try {
+    const page = await browser.newPage({viewport:{width:390,height:844}});
+    page.setDefaultTimeout(4500);
+    const frame = page.frameLocator('iframe[title^="FYNX "]');
+    const result = frame.locator('#result');
+    const requests = [];
+    let embed;
+    await page.route('**/*', route => {
+      const url = new URL(route.request().url());
+      if (url.origin === publisher) return route.fulfill({contentType:'text/html',body:'<main style="width:300px">'+embed+'</main>'});
+      if (url.origin !== origin) return route.abort();
+      let file = path.join(root,url.pathname === '/tools/widgets' ? 'tools/widgets.html' : url.pathname);
+      if (!file.startsWith(root+path.sep) || !/\.(js|css|json|htm|html)$/.test(file) || !fs.existsSync(file)) return route.abort();
+      if (url.pathname.startsWith('/assets/widgets/')) requests.push(url.href);
+      return route.fulfill({path:file});
+    });
+    await page.goto(origin+'/tools/widgets');
+    await page.locator('#widget-preview iframe').scrollIntoViewIfNeeded();
+    await frame.getByText('Compound growth',{exact:true}).waitFor();
+    await frame.getByLabel('Annual rate (%)').fill('0');
+    assert.equal(await result.innerText(),'$13,000.00');
+    await frame.getByLabel('Starting balance').fill('2000');
+    await frame.getByLabel('Annual rate (%)').fill('12');
+    await frame.getByLabel('Years').fill('1');
+    await frame.getByLabel('Monthly deposit').fill('0');
+    assert.equal(await result.innerText(),'$2,253.65');
+    await frame.getByLabel('Years').fill('2.4');
+    assert.equal(await result.innerText(),'');
+    assert.equal(await frame.getByLabel('Years').getAttribute('aria-invalid'),'true');
+    await page.locator('select[name=tool]').selectOption('position');
+    await page.locator('select[name=currency]').selectOption('EUR');
+    await page.locator('select[name=theme]').selectOption('dark');
+    embed = await page.locator('#widget-code').inputValue();
+    assert.match(embed,/sandbox="allow-scripts"/);
+    assert.match(embed,/referrerpolicy="no-referrer"/);
+    assert.match(embed,/currency=EUR/);
+    assert.doesNotMatch(embed,/2000|allow-same-origin/);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    await page.goto(publisher);
+    await frame.getByText('Share position size',{exact:true}).waitFor();
+    assert.equal(await frame.locator('html').getAttribute('class'),'dark');
+    assert.equal(await result.innerText(),'50');
+    assert.match(await frame.locator('#detail').innerText(),/€100\.00 loss/);
+    await frame.getByLabel('Stop price').fill('51');
+    assert.equal(await result.innerText(),'');
+    await frame.getByLabel('Stop price').fill('49.99');
+    assert.equal(await result.innerText(),'200');
+    await frame.getByLabel('Risk (%)').fill('0.01');
+    assert.equal(await result.innerText(),'100');
+    assert.equal(await frame.locator('html').evaluate(n=> n.scrollWidth<=n.clientWidth && n.scrollHeight<=n.clientHeight),true);
+    assert.ok(requests.every(r=>!r.includes('2000') && !r.includes('49.99')));
+    console.log('Widget settings, isolated third-party embed, size limits and arithmetic passed.');
+  } finally {await browser.close();}
+})().catch(err=>{console.error(err);process.exitCode=1;});

@@ -10,6 +10,53 @@ const cards = list => `<ul class="cp-cards">${list.map(card).join('')}</ul>`;
 const section = (title, body, id) => `<section class="cp-section"${id ? ` id="${id}"` : ''}><h2>${title}</h2>${body}</section>`;
 const faq = list => list.map(([q, a]) => `<details class="cp-faq"><summary>${q}</summary><p>${a}</p></details>`).join('');
 
+const classroom = `<section class="cp-section" id="classroom" aria-labelledby="school-assignment">
+  <h2 id="school-assignment">What happens to a $10,000 portfolio?</h2>
+  <div class="cp-two">
+    <div>
+      <p>Start with two fictional stocks and $2,000 in cash. Calculate each stock’s new value, then add the unchanged cash. Ignore fees, dividends and interest.</p>
+      <form id="class-portfolio" class="cp-form" autocomplete="off" hidden>
+        <label for="class-mix">Starting positions</label>
+        <select id="class-mix">
+          <option value="4000">A $4,000 · B $4,000</option>
+          <option value="6000">A $6,000 · B $2,000</option>
+          <option value="2000">A $2,000 · B $6,000</option>
+        </select>
+        <label for="class-move">One-day price changes</label>
+        <select id="class-move">
+          <option value="10,-5">A rises 10% · B falls 5%</option>
+          <option value="-15,5">A falls 15% · B rises 5%</option>
+          <option value="-10,-10">Both fall 10%</option>
+          <option value="5,-5">A rises 5% · B falls 5%</option>
+        </select>
+        <label for="class-first">Ending value of stock A (USD)</label>
+        <input id="class-first" type="number" min="0" step="1" required inputmode="numeric">
+        <label for="class-total">Ending portfolio including cash (USD)</label>
+        <input id="class-total" type="number" min="0" step="1" required inputmode="numeric">
+        <button type="submit" class="md-primary">Check answers</button>
+        <button type="reset">Reset</button>
+        <p id="class-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+        <small>Practice only. This exercise checks answers in your browser without saving or sending them.</small>
+      </form>
+      <noscript>Try this on paper. Start with $4,000 in A and $4,000 in B. A rises 10% while B falls 5%. What is A worth now? What is the portfolio worth including cash?</noscript>
+    </div>
+    <div>
+      <h3>Class assignment · 20 minutes</h3>
+      <ol class="cp-list">
+        <li>Keep the price changes fixed. Try two different starting positions and explain why the results differ or stay the same.</li>
+        <li>Choose two US stocks in <a href="/paper-trading">Paper Trading</a>. Use only $10,000 of the simulator’s $100,000. Record the quantity and delayed price of each simulated purchase.</li>
+        <li>Enter the same positions in the <a href="/research/notebook#classroom">Portfolio Notebook</a>. Note any unspent cash separately. Test a rate increase and a cut of 50 basis points each.</li>
+        <li>Give one reason for each choice using a <a href="/company">company filing</a>. Explain what evidence would change your mind. Download the notebook before leaving.</li>
+      </ol>
+      <details class="cp-faq"><summary>Teacher rubric · 5 points</summary>
+        <p>Give one point each for the calculation for A, the total including cash, the comparison between allocations, a simulated purchase record within budget, and a filing-backed explanation of the two rate scenarios. Grade reasoning independently of gains or losses.</p>
+      </details>
+    </div>
+  </div>
+</section>
+<script src="/assets/js/school-portfolio.js?v=20261226-classroom-1" defer></script>
+`;
+
 const HELP = [
   ['Account and sign-in', 'account', [
     ['Do I need an account?', 'No. News, calculators, market pages and lessons work without one. A free account keeps your journal, saved tools and watchlists in sync across devices.'],
@@ -155,7 +202,7 @@ module.exports = [
   {key: 'chart-of-the-week', h1: 'Chart of the Week', name: 'Chart of the Week and Economic Data Explorer', description: 'A new chart about prices, jobs, debt or energy each Monday, drawn from official US data, with a short explanation and the numbers behind it.', keywords: 'chart of the week graph economy data visual inflation jobs oil debt',
     lead: 'One chart about the economy, with a short explanation. It changes every Monday.', body: `<section class="cp-section cp-chart" id="cp-chart" aria-live="polite"><p role="status">Loading the chart…</p></section>${section('Pick another chart', '<nav class="cp-jump" id="cp-chart-list" aria-label="Charts"></nav>')}${section('What the charts show', chartGuide())}<p class="md-meta">The figures come from US government agencies and the Federal Reserve, through FRED. FYNX draws them as published and does not fill gaps.</p>`},
   {key: 'schools', h1: 'FYNX for Schools', name: 'Free finance lessons for teachers and students', description: 'Free lessons, quizzes, a glossary, practice trading and class activities about money and markets. No account is needed to read them.', keywords: 'schools teachers students classroom education lessons financial literacy free',
-    lead: 'Free material for teaching money and markets. Students can read it without an account.', body: `${section('Learn', cards([['Learn Paths', '/learn/paths', 'Courses that go from the basics to harder subjects.'], ['Explainers', '/explainers', 'Short answers to common questions.'], ['Trading glossary', '/trading-glossary', 'Plain meanings of finance words.'], ['Finance Map', '/finance-map', 'All of finance on one page, with a page for each of 691 subjects.']]))}${section('Practice', cards([['Quizzes', '/trading-quizzes', 'Check what the class remembers.'], ['Paper Trading', '/paper-trading', 'Practice with pretend money and delayed prices.'], ['Crossword and puzzles', '/news/puzzles', 'A new set about money every day.'], ['Compound growth calculator', '/tools/compound', 'See what time does to savings and debt.']]))}${section('Three activities for one lesson', '<ol class="cp-list"><li><strong>Read one headline two ways.</strong> Choose a story in <a href="/news/economics">Economics</a>. One group lists the facts, the other lists the opinions. Compare the lists.</li><li><strong>Plan a month.</strong> Give each group an invented income. Use the <a href="/personal-finance/budgeting">budget planner</a> to cover rent, food and travel, then add a surprise bill.</li><li><strong>Explain a chart.</strong> Open the <a href="/chart-of-the-week">Chart of the Week</a>. Ask what rose, over what period, and what the chart leaves out.</li></ol>', 'activities')}${section('Before you use it in class', `<ul class="cp-list"><li>Pages show headlines from other publishers. Open them first and check that they suit the age of your students.</li><li>Students should not enter real bank details or other private information in any tool.</li><li>FYNX teaches how markets work. It does not give investment advice.</li></ul><p>Questions from a school? Write to ${mail('FYNX for Schools')}.</p>`)}`},
+    lead: 'Free material for teaching money and markets. Students can read it without an account.', body: `${classroom}${section('Learn', cards([['Learn Paths', '/learn/paths', 'Courses that go from the basics to harder subjects.'], ['Explainers', '/explainers', 'Short answers to common questions.'], ['Trading glossary', '/trading-glossary', 'Plain meanings of finance words.'], ['Finance Map', '/finance-map', 'All of finance on one page, with a page for each of 691 subjects.']]))}${section('Practice', cards([['Quizzes', '/trading-quizzes', 'Check what the class remembers.'], ['Paper Trading', '/paper-trading', 'Practice with pretend money and delayed prices.'], ['Crossword and puzzles', '/news/puzzles', 'A new set about money every day.'], ['Compound growth calculator', '/tools/compound', 'See what time does to savings and debt.']]))}${section('Three activities for one lesson', '<ol class="cp-list"><li><strong>Read one headline two ways.</strong> Choose a story in <a href="/news/economics">Economics</a>. One group lists the facts, the other lists the opinions. Compare the lists.</li><li><strong>Plan a month.</strong> Give each group an invented income. Use the <a href="/personal-finance/budgeting">budget planner</a> to cover rent, food and travel, then add a surprise bill.</li><li><strong>Explain a chart.</strong> Open the <a href="/chart-of-the-week">Chart of the Week</a>. Ask what rose, over what period, and what the chart leaves out.</li></ol>', 'activities')}${section('Before you use it in class', `<ul class="cp-list"><li>Pages show headlines from other publishers. Open them first and check that they suit the age of your students.</li><li>Students should not enter real bank details or other private information in any tool.</li><li>FYNX teaches how markets work. It does not give investment advice.</li></ul><p>Questions from a school? Write to ${mail('FYNX for Schools')}.</p>`)}`},
   {key: 'member-benefits', h1: 'Member benefits', name: 'Membership Benefits and Plan Comparison', description: 'What you get with a free FYNX account, Essential, Plus and Professional, with a link to each benefit.', keywords: 'member benefits subscriber perks plans essential plus professional subscription',
     lead: 'What each plan adds, with a link to try it.', body: `${section('With a free account', cards([['Trading journal', '/journal', 'Record trades and review your results on every device.'], ['Your News', '/news/your-news', 'Follow topics, save stories and keep your reading history.'], ['Calculators and lessons', '/calculator', 'Open to everyone, with or without an account.']]))}${section('Essential adds', cards([['FYNX Intelligence', '/intelligence/', 'Briefs that connect reports from several publishers.'], ['Six Pro tools', '/pro#products', 'Risk, scenarios, process review, watchlists and more.'], ['25 saved workspaces', '/tools/saved-research-workspace', 'Keep your research and come back to it.']]))}${section('Plus adds', cards([['Terminal Markets desk', '/terminal', 'Watchlist, charts, movers and headlines.'], ['Portfolio stress test', '/tools/portfolio-stress-test', 'See what a market drop could do to what you hold.'], ['100 saved workspaces', '/tools/saved-research-workspace', 'More room for research.']]))}${section('Professional adds', cards([['The full Terminal', '/terminal', 'Every desk, with Quant, Strategy and AI labs.'], ['Drawdown simulator', '/tools/drawdown-simulator', '500 paths from your win rate, payoff and risk.'], ['500 saved workspaces', '/tools/saved-research-workspace', 'For large projects.']]))}${section('Choose or change a plan', '<p><a href="/pro#plans">Compare prices and plans</a> · <a href="/pro">Manage subscription</a> · <a href="/help#billing">Billing questions</a></p><p>For a company, school or team, see <a href="/enterprise/">FYNX Enterprise</a>.</p>')}`}
 ].map(p => ({...p, file: p.key + '.html', category: 'Resources', image: 'company', scripts: [], sources: [], how: ''}));

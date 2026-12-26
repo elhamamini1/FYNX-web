@@ -21,13 +21,25 @@
   // ==== Overview =====================================================================================================
   async function overview(host) {
     const s = await load('summary.json'), later = f => load(f).catch(() => null), S = s.score, m = s.metrics, word = C.band(S.now), move = S.now - S.month;
+    // The score uses daily Bitview observations. Substituting the ticker's
+    // intraday quote here would change the comparison and the interpretation.
+    const observed = Date.parse(s.asOf);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s.asOf) || !Number.isFinite(observed) ||
+        observed > Date.now() || new Date(observed).toISOString().slice(0, 10) !== s.asOf) {
+      throw new Error('The daily observation date could not be verified.');
+    }
+    const published = Date.parse(s.generatedAt);
+    const updated = Number.isFinite(published) && published <= Date.now() + 300000 && published >= observed
+      ? 'Snapshot generated ' + new Date(published).toLocaleString([], {month:'short', day:'numeric', hour:'numeric', minute:'2-digit', timeZoneName:'short'})
+      : 'Snapshot time unavailable';
     const lens = Object.entries(C.LENSES).map(([k, l]) => { const v = S.lenses[k]; return el('li', null, el('div', null, el('strong', null, l.name), el('b', null, Math.round(v.score))), track(v.score, `${l.name}: ${Math.round(v.score)} out of 100`, ['Defensive', 'Strong']), el('p', null, l.text), el('details', {class: 'mn-data'}, el('summary', null, 'What goes in'), el('ul', null, Object.entries(l.inputs).map(([p, name]) => el('li', null, `${name}: `, el('b', null, v.parts[p] ? `rank ${Math.round(v.parts[p].rank)} of 100` : 'not available')))))); });
     const context = el('div'), market = el('div'), chartBox = el('div');
     const draw = years => { const from = Math.max(0, S.history.length - years * 365); replace(chartBox, chart({dates: S.history.slice(from).map(h => h[0]), summary: 'FYNX Crypto Score over time', panels: [{name: 'Score, 0 to 100', axis: 'x', format: 'x', height: 200, floor: 0, lines: [[50, 'Middle']], series: [{name: 'Score', values: S.history.slice(from).map(h => h[1])}]}]})); };
     draw(1);
     const strongest = Object.entries(S.lenses).sort((a, b) => b[1].score - a[1].score), nameOf = k => C.LENSES[k].name.toLowerCase();
-    replace(host, where(`On-chain figures for ${day(s.asOf)}. Updated ${ago(s.generatedAt)}.`, go('My board', '/crypto/my-board')), stale(s),
-      block('Today’s read', figures([['FYNX Crypto Score', `${Math.round(S.now)} · ${word}`, `0 is defensive, 100 is strong. ${Math.abs(move) < 1 ? 'Little changed from' : `${move > 0 ? 'Up' : 'Down'} ${Math.round(Math.abs(move))} from`} a month ago.`], ['Bitcoin', price(m.price.now), signed(C.change(m.price.month, m.price.now)) + ' in 30 days', ''], ['Average holder', signed((m.mvrv.now - 1) * 100), 'paper gain or loss (MVRV)', tone(m.mvrv.now - 1)], ['Supply in profit', pct(m['in-profit'].now), `${pct(m['in-profit'].year)} a year ago`]]),
+    replace(host, where(`Bitview daily data · ${day(s.asOf)} · ${updated}`, go('My board', '/crypto/my-board')), stale(s),
+      block('Daily market read', figures([['FYNX Crypto Score', `${Math.round(S.now)} · ${word}`, `0 is defensive, 100 is strong. ${Math.abs(move) < 1 ? 'Little changed from' : `${move > 0 ? 'Up' : 'Down'} ${Math.round(Math.abs(move))} from`} a month ago.`], ['Bitcoin · historical reference', price(m.price.now), day(s.asOf) + ' · ' + signed(C.change(m.price.month, m.price.now)) + ' in 30 days', ''], ['Average holder', signed((m.mvrv.now - 1) * 100), 'paper gain or loss (MVRV)', tone(m.mvrv.now - 1)], ['Supply in profit', pct(m['in-profit'].now), `${pct(m['in-profit'].year)} a year ago`]]),
+        note('The score uses the Bitcoin price for the observation date above. The ticker uses a separate intraday feed and can show a different price.'),
         el('p', null, `The score is helped most by ${nameOf(strongest[0][0])} (${Math.round(strongest[0][1].score)}) and held back most by ${nameOf(strongest.at(-1)[0])} (${Math.round(strongest.at(-1)[1].score)}). `, m.mvrv.now < 1 ? 'The average bitcoin holder is at a loss, which has been rare outside deep bear markets.' : `The average bitcoin holder is ${pct((m.mvrv.now - 1) * 100, 0)} in profit.`, ` The price is ${pct(Math.abs(m.drawdown.now), 0)} below its record of ${price(m.price.high[0])}.`),
         el('ul', {class: 'cd-lenses'}, lens), note('Each input is ranked against its own last four years. A lens is the average of its inputs, and the score is the average of the four lenses. It describes conditions; it does not forecast the price.')),
       block(['Score over time', chips('Period', [['1', '1 year'], ['2', '2 years'], ['4', '4 years']], '1', v => draw(Number(v)))], chartBox), context, market,

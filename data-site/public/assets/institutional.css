@@ -45,4 +45,4 @@ body[data-suite] .fp-trigger{letter-spacing:normal}
 @media(max-width:370px){body[data-suite] .fynx-family a{font-size:11px}}
 
 /* Black dark theme: these surfaces are shared with the white theme, which keeps the fallback value written in each rule. */
-html[data-theme=dark]{--dk-050605:#000000;--dk-121613:#262626;--dk-141714:#0a0a0a;--dk-1d221f:#121212;--dk-303733:#2e2e2e;--dk-323733:#333333;--dk-47514b:#484848}
+:root{--dk-050605:#000000;--dk-121613:#262626;--dk-141714:#0a0a0a;--dk-1d221f:#121212;--dk-303733:#2e2e2e;--dk-323733:#333333;--dk-47514b:#484848}

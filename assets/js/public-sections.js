@@ -236,6 +236,7 @@
       ['Economic data explorer','/markets/economic-data'], ['SEC filings','/markets/filings']
     ]],
     ['Investing tools', [
+      ['Company Intelligence','/company'], ['Portfolio Notebook','/research/notebook'], ['Global Risk','/research/global-risk'],
       ['Stock Ideas','/markets/stock-ideas'], ['Fair Value','/tools/fair-value'], ['Dividends','/markets/dividends'],
       ['Big Investors','/markets/big-investors'], ['IPO Watch','/markets/ipos'], ['Market Valuation','/markets/market-valuation'],
       ['Portfolio Checkup','/tools/portfolio-checkup'], ['Social Security Calculator','/tools/social-security'], ['Required Withdrawals (RMD)','/tools/required-withdrawals']

@@ -27,6 +27,26 @@
     if (age > 45*60000) return 'As of';
     return q.delayed ? 'Delayed' : 'Indicative';
   }
+  // The ticker, market menu and overview must use one observation at a time.
+  // A source's comparison period and change always travel with its price.
+  function observation(row, data = latest) {
+    const q = data?.quotes?.[row?.symbol];
+    const at = typeof q?.asOf === 'string' ? Date.parse(q.asOf) : NaN;
+    const prior = Date.parse(row?.asOf);
+    if (!Number.isFinite(q?.price) || q.price <= 0 || !Number.isFinite(at) ||
+        at > Date.now() + 300000 || data.status === 'unavailable' ||
+        (Number.isFinite(prior) && (at < prior || (at === prior && (q.saved || data.stale))))) return row;
+    return {...row, price:q.price, asOf:q.asOf, changePercent:q.changePercent ?? null,
+      basis:q.basis, source:q.source, stale:!!(data.stale || q.saved || q.stale),
+      delayed:q.delayed === true, canonical:true};
+  }
+  function description(q, item, saved = false) {
+    const state = label(q, item);
+    const date = stamp.format(new Date(q.asOf));
+    const prefix = saved || q.saved || q.stale ? 'Saved · ' : '';
+    return prefix + state + ' ' + date + (state === 'As of' ? ' · Older' : '');
+  }
+  window.FynxQuoteDisplay = Object.freeze({observation, description, get latest() { return latest; }});
   function layout() {
     if (!track?.isConnected) return;
     const width = list.getBoundingClientRect().width;
@@ -66,7 +86,7 @@
   function mount(root) {
     observer?.disconnect(); motion?.cancel(); motion = null;
     host = root;
-    track = node('div','terminal-ticker-track'); track.dir = 'ltr'; track.tabIndex=0; track.setAttribute('aria-label','Global market quotes');
+    track = node('div','terminal-ticker-track'); track.dir = 'ltr'; track.tabIndex=0; track.setAttribute('aria-label','Global market quotes. Checks every 15 minutes while visible.');
     lane = node('div','terminal-ticker-lane');
     list = node('div','terminal-ticker-inner');
     toggle = node('button','terminal-ticker-toggle');
@@ -96,19 +116,19 @@
       old.delete(item.symbol);
       a.href = '/tools/research-heatmap'; a.dataset.symbol = item.symbol;
       const name = item.shortName + (item.group === 'ETF' ? ' ETF':'');
-      const status = (data.stale || q.saved ? 'Saved · ' : '') + label(q,item);
+      const status = description(q, item, data.stale);
       const digits = ['EURUSD=X','GBPUSD=X'].includes(item.symbol)?4:2;
       const price = q.price.toLocaleString('en-US',{minimumFractionDigits:digits,maximumFractionDigits:digits});
       const pct = q.changePercent;
       const change = Number.isFinite(pct) ? (pct>0?'▲ ':pct<0?'▼ ':'')+Math.abs(pct).toFixed(2)+'%' : '—';
-      const time = node('time','',status+' '+stamp.format(new Date(q.asOf)));
+      const time = node('time','',status + (item.group === 'Crypto' && q.source ? ' · ' + q.source : ''));
       time.dateTime = q.asOf;
       const title = [name,item.name,price,q.currency,change,q.basis,time.textContent,q.source,
         q.fetchedAt && 'Retrieved '+new Date(q.fetchedAt).toLocaleString()].filter(Boolean).join(' · ');
       if (title !== a.title) {
         a.title = title; a.setAttribute('aria-label', title);
         a.replaceChildren(node('strong','',name),node('span','',price),
-          node('span',pct>0?'terminal-up':pct<0?'terminal-down':'',change),time);
+          node('span',pct>0?'terminal-up':pct<0?'terminal-down':'',change + (Number.isFinite(pct) && q.basis === '24 hours' ? ' 24h' : '')),time);
       }
       if (list.children[i] !== a) list.insertBefore(a,list.children[i] || null);
       i++;
@@ -123,7 +143,7 @@
   }
   function start() {
     if (pending || document.hidden || !window.FynxTerminalData || !document.body?.hasAttribute('data-fynx-terminal')) return;
-    pending = window.FynxTerminalData.loadQuotes().then(data => {
+    pending = window.FynxTerminalData.loadQuotes().catch(() => ({quotes:{},status:'unavailable'})).then(data => {
       latest = data; render(data);
       document.dispatchEvent(new CustomEvent('fynx:terminal-quotes',{detail:data}));
     }).catch(() => render({quotes:{}})).finally(() => { pending = null; });

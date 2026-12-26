@@ -17,15 +17,15 @@
   const LEVELS = Object.freeze({beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced', professional: 'Professional'});
   // [title, address, what it does]. Every address is a free page; the first list is for people starting out.
   const STEPS = {
-    stocks: [['Learn how the stock market works', '/learn/lessons/stocks/a-beginners-guide-to-stock-market-structure', 'A short lesson with an exercise'], ['Read a company’s financials', '/tools/company-financials', 'Revenue, profit and cash flow from SEC filings']],
+    stocks: [['Learn how the stock market works', '/learn/lessons/stocks/a-beginners-guide-to-stock-market-structure', 'A short lesson with an exercise'], ['Research a stock', '/company', 'Compare the price move with headlines, earnings and SEC filings']],
     forex: [['Learn how currency pairs move', '/learn/lessons/forex/understanding-currency-pair-behavior', 'A short lesson with an exercise'], ['Size a forex trade', '/tools/position-size', 'Lot size from your balance, risk and stop']],
     crypto: [['Learn how crypto markets work', '/learn/lessons/crypto/crypto-market-structure-in-24-7-markets', 'A short lesson with an exercise'], ['Work out profit after fees', '/tools/crypto', 'Both fees, break-even and target price']],
     commodities: [['See commodity prices', '/financial-system/commodity-prices', 'Oil, gas, metals and farm goods'], ['See how traders are positioned', '/markets/cot', 'Weekly futures positions from the CFTC']],
-    economy: [['See this week’s releases', '/calendar', 'Times shown in your time zone'], ['Compare policy rates', '/tools/interest-rates', 'Central bank rates with dates and sources']],
+    economy: [['See this week’s releases', '/calendar', 'Times shown in your time zone'], ['Explore country risks', '/research/global-risk', 'Check country data and replay past Fed decisions']],
     trading: [['Practise with pretend money', '/paper-trading', 'A simulator with $100,000 in practice money'], ['Record a trade', '/journal', 'Your plan, result and notes']],
     investing: [['Learn how ETFs work', '/learn/lessons/funds/etf-basics-for-new-traders', 'A short lesson with an exercise'], ['Compare funds', '/tools/fund-comparison', 'Returns and fees side by side']],
     money: [['Build a budget', '/personal-finance/budgeting', 'Monthly and yearly, kept in your browser'], ['Plan paying off debt', '/personal-finance/debt-planner', 'Snowball and avalanche compared']],
-    portfolio: [['Check your allocation', '/personal-finance/investment-allocation', 'Targets and what to rebalance'], ['Track positions and cash', '/tools/portfolio-tracker', 'Marked with public quotes']],
+    portfolio: [['Check your allocation', '/personal-finance/investment-allocation', 'Targets and what to rebalance'], ['Build a portfolio briefing', '/research/notebook', 'Test a rate change and track a forecast for your US holdings']],
     research: [['Screen companies', '/tools/company-screener', 'Filter by revenue, margin and cash flow'], ['Search SEC filings', '/markets/filings', 'Annual reports and disclosures']]
   };
   const clean = value => {

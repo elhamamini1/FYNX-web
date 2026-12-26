@@ -43,6 +43,15 @@ module.exports = [
     item('My accounts','/profile/accounts/','Trading account analytics and statement imports. Connections await the account service.','Connections pending'),
   ]},
   {id:'research',title:'Markets & research',items:[
+    {...item('Company Intelligence','/company','Look up a US ticker for its chart, news, earnings, insider activity and SEC filings.'),shortcut:'Research a stock'},
+    {...item('Stock Ideas','/markets/stock-ideas','Screen companies by profitability, value, growth or dividends. Inspect the rules for every list.'),shortcut:'Screen companies'},
+    {...item('Fair Value','/tools/fair-value','Change growth assumptions and compare valuation estimates with a delayed stock price.'),shortcut:'Estimate fair value'},
+    {...item('Portfolio Notebook','/research/notebook','Build a personal market brief, test rate scenarios and track your investment theses and forecasts.'),shortcut:'Test a scenario'},
+    {...item('Global Risk','/research/global-risk','Check national indicators, rates and global disruptions. Replay market moves after a Fed decision.'),shortcut:'Explore global risk'},
+    {...item('Crypto Desk','/crypto','Review Bitcoin on-chain measures, market cycles, ETF holdings and futures funding.'),shortcut:'Study crypto'},
+    item('Macro Desk','/macro-desk','Compare central bank decisions, government bond yields and currencies.'),
+    item('Market Studies','/research/studies','Review historical moves around economic events, compare markets and test allocations.'),
+    item('Technical Ratings','/markets/technical-ratings','Compare trend and momentum readings across stocks, indexes, commodities and crypto.'),
     item('Edge Radar','/edge-radar/','Market regimes, positioning and strategy fits across 17 markets, with dated source evidence.','Daily research'),
     item('Quant Analyst','/quant-analyst.html','Backtest strategies on recorded market history, compare portfolios and run Monte Carlo simulations.','Historical research'),
     item('Research Desk','/tools/research-desk.html','Open the collection of market research tools.'),
@@ -82,6 +91,7 @@ module.exports = [
     item('Trading psychology','/trading-psychology.html','Explore the habits behind trading decisions.'),
   ]},
   {id:'business',title:'Developers & business',items:[
+    item('FYNX Widgets','/tools/widgets','Choose a theme and currency, then embed a compound growth or position size calculator on your website.'),
     item('Risk API','/api/risk.html','Forex position sizing and risk calculations using caller-supplied contract metadata.','Developer beta'),
     item('Indicators & Screening API','/api/indicators.html','Technical indicators and screens calculated from the price series you supply.','Developer beta'),
     item('Market Hours & Holidays API','/api/markets.html','Supported exchange schedules, holiday coverage and indicative forex sessions.','Developer beta'),

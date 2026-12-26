@@ -161,3 +161,14 @@ html body.fw-public:not(#x):not(#y) .fw-compact .fw-menu{margin:0!important;widt
 /* Quick Subscribe opens the plan window (assets/js/quick-plans.js). */
 #fw-dialog .fw-plans{display:flex;align-items:center;min-height:52px;margin:0 0 28px;color:#b7e9cb!important;font:700 17px/1.3 Arial,Helvetica,sans-serif;text-decoration:none}
 #phone-menu .phone-row.phone-subscribe{color:#b7e9cb!important}
+
+/* In the menu, keep results in the dialog's scrolling and keyboard context. */
+:is(#fw-dialog,#phone-menu) .fx-search-panel{position:static;margin-block:10px;box-shadow:none;max-width:100%}
+.fx-search-panel :is(h2,span,small){overflow-wrap:anywhere}
+.fx-search-panel ul a{min-height:44px;box-sizing:border-box}
+.fx-search-panel ul a small{flex:0 1 auto;max-width:45%;text-align:end}
+@media(max-width:540px){
+  html body :is(#fw-dialog,#phone-menu) .fx-search-panel{padding:12px 14px}
+  html body :is(#fw-dialog,#phone-menu) .fx-search-panel ul a{display:flex!important;flex-direction:column;align-items:flex-start;gap:2px;height:auto;white-space:normal}
+  html body :is(#fw-dialog,#phone-menu) .fx-search-panel ul a small{max-width:100%;text-align:start}
+}

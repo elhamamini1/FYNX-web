@@ -6,8 +6,11 @@ const {inspect,metadataFor,SITE}=require('./build-site-metadata.cjs');
 const {canonicalPath}=require('./url-routing.cjs');
 const {transform}=require('./build-product-seo.cjs');
 const root=path.resolve(__dirname,'..');
-test('all 77 catalog entries have an explicit discovery strategy without exposing private work',()=>{
- assert.equal(catalogStrategies.length,77);assert.equal(new Set(catalogStrategies.map(p=>p.name)).size,77);
+test('all catalog entries have an explicit discovery strategy without exposing private work',()=>{
+ const names=require('../content/company-products.cjs').flatMap(group=>group.items.map(item=>item.name));
+ assert(names.length>=87);
+ assert.deepEqual(catalogStrategies.map(p=>p.name).sort(),names.sort());
+ assert.equal(new Set(names).size,names.length);
  const data=catalogStrategies.find(p=>p.name==='FYNX Data');
  assert.equal(data.eligibility,'external-canonical');
  assert.equal(data.landingUrl,'https://data.fynxfinanceworld.com/');

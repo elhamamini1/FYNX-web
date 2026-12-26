@@ -116,3 +116,18 @@ test('Escape closes the expanded news sections and restores focus to its summary
     assert.equal(otherKey.defaultPrevented, false);
   } finally { f.close(); }
 });
+
+test('a single main row covers the workspace and retains the news and research destinations', async () => {
+  const f = await setup(true);
+  try {
+    const inner = f.d.querySelector('.terminal-topic-inner');
+    assert.deepEqual([...inner.querySelectorAll(':scope > a')].map(a => a.pathname),
+      ['/news','/markets/stocks','/markets/stock-ideas','/tools/research-desk','/crypto','/calculator','/calendar','/journal','/video']);
+    assert.equal(inner.querySelector(':scope > [aria-current=page]').pathname, '/journal');
+    for (const path of ['/home','/profile','/explore','/learn','/company','/intelligence/','/quant-analyst','/edge-radar/','/macro-desk','/research/notebook','/research/global-risk']) {
+      assert(inner.querySelector('.terminal-topic-more a[href="'+path+'"]'),path);
+    }
+    assert(inner.querySelector('.terminal-topic-markets a[href="/company"]'));
+    assert(f.d.querySelector('.terminal-topic-nav + .nav-menu.terminal-nav-covered'));
+  } finally { f.close(); }
+});
