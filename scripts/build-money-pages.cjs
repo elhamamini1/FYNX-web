@@ -5,7 +5,7 @@
  * Usage: npm run build:money, then npm run build:site for metadata and library cards. Safe to run again. */
 const fs = require('node:fs'), path = require('node:path');
 const {render: shell, register} = require('./build-desk-pages.cjs'), money = require('../content/money-pages.cjs'), finance = require('../content/finance-pages.cjs');
-const institutions = require('../content/institutions.cjs'), {load, url: topic} = require('./finance-terms.cjs');
+const examples = require('../content/finance-examples.cjs'), institutions = require('../content/institutions.cjs'), {load, url: topic} = require('./finance-terms.cjs');
 const root = path.resolve(__dirname, '..'), V = '20261224-finance-2', SITE = 'https://www.fynxfinanceworld.com';
 const url = p => '/' + p.file.replace(/\.html$/, ''), esc = v => String(v).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const groups = [{menu: 'PERSONAL FINANCE', label: 'Personal finance', home: ['My Money', '/personal-finance'], pages: [...money, ...finance.personal]}, ...finance.groups].map(g => ({...g, eyebrow: '', url}));
@@ -15,6 +15,13 @@ const scripts = p => [...BASE, ...(p.app ? [...(p.uses?.includes('more') || ['sp
 function directory() {
   const {terms} = load(), rows = Object.entries(institutions).map(([slug, [kind, place, site]]) => { const t = terms.get(slug); if (!t) throw Error('No topic for ' + slug); return {slug, kind, place, site, title: t.title, text: t.definition}; }).sort((a, b) => a.place.localeCompare(b.place) || a.title.localeCompare(b.title));
   return `<ul class="mn-directory" id="fx-directory">${rows.map(r => `<li data-place="${esc(r.place)}" data-kind="${esc(r.kind)}"><h3><a href="${topic(r.slug)}">${esc(r.title)}</a></h3><p>${esc(r.text)}</p><p class="mn-note">${esc(r.place)}, ${esc(r.kind.toLowerCase())} · <a href="${esc(r.site)}" target="_blank" rel="noopener noreferrer">Official site ↗︎</a></p></li>`).join('')}</ul>`;
+}
+/* A worked example in the HTML, computed by the page's own engine (content/finance-examples.cjs). */
+function example(p) {
+  const key = p.file.replace(/\.html$/, ''), e = examples[key]; if (!e) return '';
+  const rows = e.rows(), id = 'example-' + key.split('/').pop();
+  if (rows.length < 3 || rows.some(r => r.length !== e.head.length || r.some(c => !c || /undefined|NaN|null|Infinity/.test(c)))) throw Error('Incomplete example on ' + key);
+  return `<section class="tool-explainer worked-example" aria-labelledby="${id}"><div class="discovery-kicker">WORKED EXAMPLE</div><h2 id="${id}">${esc(e.title)}</h2><p>${esc(e.intro)}</p><div class="worked-table-wrap" role="region" tabindex="0" aria-labelledby="${id}"><table class="worked-table"><thead><tr>${e.head.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><th scope="row">${esc(r[0])}</th>${r.slice(1).map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="worked-note">${esc(e.note)}</p></section>\n`;
 }
 function render(base, p, group) {
   const config = p.set ? `<script type="application/json" id="fx-config">${JSON.stringify({set: p.set}).replace(/</g, '\\u003c')}</script>` : '';
@@ -29,6 +36,7 @@ function render(base, p, group) {
     .replace('<span class="status-dot"></span> Free to use. Not investment advice.', `<span class="status-dot"></span> ${p.app === 'economy' ? 'Free. Official sources.' : 'Free. No bank login.'}`)
     .replace(/(<p class="muted small" style="margin:24px 0">)/, () => `${faq}\n<p class="muted small" style="margin:24px 0">`)
     .replace(/<span>\/<\/span><a href="\/explore\?category=Tools">Tools<\/a>/, inner ? `<span>/</span><a href="${homeUrl}">${homeName}</a>` : '$&')
+    .replace('<section class="desk-sources tool-explainer">', open => example(p) + open)
     .replace(/(<link rel="stylesheet" href="\/assets\/css\/desk-pages\.css[^>]*>)/, `$1<link rel="stylesheet" href="/assets/css/money.css?v=${V}">`)
     .replace(/<script src="\/assets\/js\/desk\/common\.js[^\n]*\n?/, '')
     .replace(/(<script src="\/assets\/js\/live-pulse\.js)/, () => `${scripts(p)}\n<script src="/assets/js/live-pulse.js`);

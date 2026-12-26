@@ -831,6 +831,40 @@ html body[data-fynx-terminal] .terminal-ticker-toggle {
   }
 
 }
+/* Public pages on Android phones and in narrow windows: hold the header at its final size, and leave room for the topic row
+   (45px) above the links and the quote strip (45px) below them, so the page does not jump while the shared header and its
+   menu load. fynx-public is set in site-theme-init.js, never on iPhone, Terminal, Pro or Funded pages. */
+@media(max-width:767px) {
+  html.fynx-public body[data-fynx-terminal]:not(.terminal-masthead-ready) > .discovery-header,
+  html.fynx-public body[data-fynx-terminal].terminal-masthead-ready:not(.fw-public) > .discovery-header.terminal-public-masthead {
+    height:65px!important;min-height:65px!important;max-height:65px!important;overflow:hidden!important
+  }
+  html.fynx-public body[data-fynx-terminal]:not(.terminal-masthead-ready) > .discovery-header + .terminal-navigation {
+    margin-block-start:45px!important;margin-block-end:46px!important
+  }
+  /* Tool pages keep their own 14px gap under the header. Margins collapse, so it is added here. */
+  html.fynx-public body[data-fynx-terminal]:has(> main.dk-tool):not(.terminal-masthead-ready) > .discovery-header + .terminal-navigation {margin-block-end:60px!important}
+  /* Workspace pages (home, calculator, journal, learn) settle at a 56px bar. */
+  html.fynx-public body[data-fynx-terminal][data-fynx-layout=workspace]:not(.fw-public) .top-bar {
+    height:56px!important;min-height:56px!important;max-height:56px!important;overflow:hidden!important
+  }
+  html.fynx-public body[data-fynx-terminal][data-fynx-layout=workspace]:not(.terminal-masthead-ready) .nav-menu {
+    margin-block-start:33px!important;margin-block-end:45px!important
+  }
+  html.fynx-public body.learning-workspace[data-fynx-terminal]:not(.terminal-masthead-ready) .content-area {margin-block-start:80px!important}
+  /* The landing page keeps its utility row inside the header. */
+  html.fynx-public body[data-fynx-terminal][data-fynx-layout=landing]:not(.terminal-masthead-ready) > #header {
+    height:65px!important;min-height:65px!important;max-height:65px!important;overflow:hidden!important
+  }
+  html.fynx-public body[data-fynx-terminal][data-fynx-layout=landing].terminal-masthead-ready:not(.fw-public) > #header {
+    height:110px!important;min-height:110px!important;max-height:110px!important;overflow:hidden!important;transition:none!important
+  }
+  html.fynx-public body[data-fynx-terminal][data-fynx-layout=landing]:not(.terminal-masthead-ready) > .terminal-navigation {
+    margin-block-start:45px!important;margin-block-end:46px!important
+  }
+}
+/* The delayed quotes strip (live-pulse.js) opens above the heading of a tool page. Keep its place. */
+html.fynx-public:has(script[src*="/live-pulse.js"]) main.dk-tool:not(:has(> .lp-strip:not([hidden]))) > .desk-heading {margin-block-start:42px}
 /* Keep the initial two iPhone rows within the final masthead and strip.
    The short-lived class is cleared on navigation failure as well as success. */
 html.phone-boot body[data-fynx-terminal] :is(.fp-launch,.terminal-utility,.terminal-topic-nav) {display:none!important}

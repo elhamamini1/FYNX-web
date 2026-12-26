@@ -20,7 +20,7 @@ const pages = [
     ['What is the VIX?', 'It is worked out from S&P 500 option prices and shows how much movement traders expect over the next 30 days. A higher number means wider expected swings, not a falling market.'],
     ['Is the Dow the same as the market?', 'The Dow holds 30 companies and weights them by share price. The S&P 500 holds about 500 and weights them by size, so it describes the US market better.']],
     [['Market hours', '/tools/market-hours'], ['Market breadth', '/markets/breadth'], ['Volatility', '/markets/volatility'], ['World Monitor', '/world']]],
-  ['futures', 'futures', 'Futures', 'Futures', 'Futures prices today: stock indexes, oil, gold, crops and bonds', 'Front-month futures for US stock indexes, energy, metals, farm goods, Treasuries and currencies, from CME, ICE and other exchanges.', 'commodities', [
+  ['futures', 'futures', 'Futures', 'Futures', 'Futures prices today: indexes, oil, gold, crops, bonds', 'Front-month futures for US stock indexes, energy, metals, farm goods, Treasuries and currencies, from CME, ICE and other exchanges.', 'commodities', [
     ['What is a futures contract?', 'An agreement to buy or sell something at a set price on a set date. Most traders close the contract before that date and never touch the oil or the wheat.'],
     ['What does “front month” mean?', 'The contract that expires soonest. When it expires, the quote switches to the next one, and the price can jump without anything having happened in the market.'],
     ['Why are futures risky?', 'You post a small deposit, called margin, for a much larger position. A small move against you can cost more than the deposit.']],
@@ -40,7 +40,7 @@ const pages = [
     ['Why does gold rise when people worry?', 'Gold pays no interest and depends on nobody’s promise to pay. Buyers turn to it when they doubt currencies or expect lower real rates. It can still fall sharply.'],
     ['Is a commodity fund the same as the commodity?', 'Not quite. Funds such as USO hold futures and must keep replacing them, which can make the fund lag the price of oil over time.']],
     [['Official commodity series', '/financial-system/commodity-prices'], ['Energy prices', '/markets/energy'], ['Trader positions (COT)', '/markets/cot'], ['Commodities news', '/news/commodities']]],
-  ['energy', 'energy', 'Energy', 'Energy', 'Energy prices today: oil, natural gas, gasoline and energy funds', 'Crude oil, natural gas, gasoline and heating oil futures, with energy funds, large producers and oil volatility.', 'energy', [
+  ['energy', 'energy', 'Energy', 'Energy', 'Energy prices today: oil, natural gas and gasoline', 'Crude oil, natural gas, gasoline and heating oil futures, with energy funds, large producers and oil volatility.', 'energy', [
     ['What is the difference between WTI and Brent?', 'WTI is the US benchmark, delivered in Oklahoma. Brent comes from the North Sea and prices most of the oil sold worldwide. Brent is usually a few dollars higher.'],
     ['Why does natural gas move so much?', 'It is hard to store and heating demand depends on the weather. A change in the forecast can move the price by several percent in a day.'],
     ['When is US oil inventory data published?', 'The Energy Information Administration normally reports on Wednesday mornings, New York time. Holidays move it.']],
