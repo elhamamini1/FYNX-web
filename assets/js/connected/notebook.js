@@ -11,9 +11,82 @@ const fields={
 const textFields={thesis:'Investment thesis and evidence',counter:'Counterargument or reviewer feedback',relation:'Supplier or customer and supporting filing'};
 const problem=message=>{throw Error(message);};
 const value=input=>input.value===''?null:input.valueAsNumber;
+
+// Only this subset can leave a private notebook in an exported proposal or response.
+function proposal({symbol,thesis,counter,relation,target,due}){
+  return {symbol,thesis,counter,relation,target,due};
+}
+function sameDraft(a,b){
+  return JSON.stringify(proposal(a))===JSON.stringify(proposal(b));
+}
+const stances=['Support','Challenge','Need more evidence'];
+function checkedResponse(raw){
+  const reviewer=typeof raw?.reviewer==='string'?raw.reviewer.trim():'';
+  const note=typeof raw?.note==='string'?raw.note.trim():'';
+  if(!reviewer||reviewer.length>50||!note||note.length>500||!stances.includes(raw?.stance))
+    problem('Choose a view, enter a reviewer name and include a reason (up to 500 characters).');
+  return {reviewer,stance:raw.stance,note};
+}
+function checkedRound(raw,symbol){
+  const draft=proposal(validate(raw?.draft,true)), replies=raw?.replies;
+  if(draft.symbol!==symbol||!Array.isArray(replies)||!replies.length||replies.length>10)
+    problem('Invalid review round.');
+  const checked=replies.map(checkedResponse);
+  if(new Set(checked.map(r=>r.reviewer.toLowerCase())).size!==checked.length)
+    problem('Only one response per reviewer is allowed.');
+  return {draft,replies:checked};
+}
+function receiveResponse(data){
+  const draft=proposal(validate(data.draft,true)),p=positions.get(draft.symbol);
+  if(!p||!sameDraft(p,draft))problem('Open the original notebook with the matching '+draft.symbol+' thesis, notes, target and date first.');
+  if(p.round&&!sameDraft(p.round.draft,draft))problem('Archive the previous review in a private notebook file and clear the round before importing new responses.');
+  p.round=checkedRound({draft,replies:[...(p.round?.replies||[]),data.reply]},p.symbol);
+  p.showRound();
+  p.committee.open=true;
+  $('file-status').textContent='Added reviewer feedback for '+p.symbol+'. Download your notebook to keep it.';
+}
+function committee(p){
+  const reviewer=el('input',{maxlength:50,autocomplete:'off'});
+  const choice=el('select',null,el('option',{value:''},'Choose a view'),stances.map(t=>el('option',{value:t},t)));
+  const note=el('textarea',{rows:2,maxlength:500});
+  const status=el('p',{role:'status'}),results=el('div');
+  const download=button('Download response',()=>{
+    try{
+      if(!p.thesis.trim())problem('Enter a thesis or open a team review before responding.');
+      const reply=checkedResponse({reviewer:reviewer.value,stance:choice.value,note:note.value});
+      const data={format:'fynx-response-1',draft:proposal(p),reply};
+      window.FynxDesk.download('fynx-response-'+p.symbol+'-'+today()+'.json',JSON.stringify(data,null,2),'application/json');
+      status.textContent='Response downloaded. Return it to the person who provided the review file.';
+    }catch(error){status.textContent=error.message;}
+  });
+  const clear=button('Clear review round',()=>{
+    if(!confirm('Remove all responses for '+p.symbol+' from this notebook? Download a private copy first if you need a record.'))return;
+    p.round=null;p.showRound();
+  });
+  clear.className='ci-quiet';
+  p.showRound=()=>{
+    results.replaceChildren();
+    if(!p.round)return;
+    const {draft,replies}=p.round;
+    const summary=sameDraft(draft,p)?stances.map(t=>t+' '+replies.filter(r=>r.stance===t).length).join(' · '):
+      'These responses apply to an earlier draft. The current thesis has changed.';
+    results.append(el('p',null,summary),...replies.map(r=>row(el('strong',null,r.reviewer+' · '+r.stance),r.note)),clear);
+  };
+  p.showRound();
+  p.committee=el('details',null,el('summary',null,'Investment committee review'),
+    small('Responses are file based. Names are self-reported. Collect up to ten responses per draft.'),results,
+    el('div',{class:'ci-hide-print'},
+      el('p',null,'Review the thesis above. Your response file includes this ticker, the written research, target, date, your name and your feedback. Check these fields before sharing.'),
+      row(el('label',null,'Reviewer name or alias',reviewer),el('label',null,'Review stance',choice)),
+      el('label',null,'Reason and evidence',note),download,status));
+  return p.committee;
+}
 function validate(raw,review=false){
   if(!raw||typeof raw.symbol!=='string'||!ticker(raw.symbol))problem('Enter a valid US ticker.');
+  if(/[-.](?:USD|USDT|EUR|GBP|BTC|ETH|CAD|AUD|JPY)$/i.test(raw.symbol))
+    problem('Currency and crypto pairs are unsupported. Add individual US stocks or ETFs instead.');
   const p={symbol:normalize(raw.symbol)};
+  if(!review&&raw.round)p.round=checkedRound(raw.round,p.symbol);
   for(const [key,[label,min,max]] of Object.entries(fields)){
     const n=review&&key!=='target'?null:raw[key]??null;
     if(n!==null&&(!finite(n)||n<min||n>max))problem('Check '+label+' for '+p.symbol+'.');
@@ -53,7 +126,10 @@ function calculate(){
     p.result.textContent=(total===null?'Value unavailable':money(total)+' at '+(p.basis?'your price':'the displayed quote'))+
       (valid?' · Scenario '+money(impact)+' ('+pct(change)+')':change!==null&&change< -100?' · Loss exceeds 100%. Adjust the scenario.':' · Scenario incomplete');
     if(valid){sum+=total;delta+=impact;covered++;}
+    p.showRound?.();
     const q=p.quote;
+    p.impact.textContent=q&&p.units>0&&finite(q.previousClose)&&q.previousClose>0?
+      'Price move on '+p.units+' shares · '+money((q.price-q.previousClose)*p.units)+' since the prior close. Assumes unchanged shares and excludes dividends and fees.':'';
     let alert='Set a price and a minimum move to check both conditions on refresh.';
     if(p.threshold!=null&&p.move!=null){
       alert='No recent quote for this check.';
@@ -80,9 +156,10 @@ function numeric(p,key){
 }
 function render(p){
   const box=el('section'), symbol=p.symbol;
-  p.result=el('p'); p.alert=el('p'); p.review=el('p'); p.summary=el('p'); p.stories=el('div');
+  p.impact=el('small'); p.result=el('p'); p.alert=el('p'); p.review=el('p'); p.summary=el('p'); p.stories=el('div');
   const notes=Object.entries(textFields).map(([key,label])=>{
     const field=el('textarea',{rows:2,maxlength:1500,oninput:()=>{p[key]=field.value;}});
+    field.addEventListener('input',()=>p.showRound());
     field.value=p[key]; return el('label',null,label,field);
   });
   const direction=el('select',{onchange:()=>{p.direction=direction.value;calculate();}},
@@ -90,18 +167,18 @@ function render(p){
   direction.value=p.direction;
   const due=el('input',{type:'date',value:p.due,oninput:()=>{p.due=due.value;calculate();}});
   const remove=button('Remove '+symbol,()=>{
-    if(Object.keys(textFields).some(k=>p[k])&&!confirm('Remove '+symbol+' including the written notes?'))return;
+    if((p.round||Object.keys(textFields).some(k=>p[k]))&&!confirm('Remove '+symbol+' including the written notes?'))return;
     positions.delete(symbol);box.remove();calculate();$('notice').textContent=symbol+' removed.';
   });
   remove.className='ci-quiet';
   box.append(el('div',{class:'ci-bar'},el('h2',null,link(symbolURL('/company',symbol),symbol+' ↗')),remove),
-    p.summary,el('div',{class:'ci-row'},['units','basis','sensitivity'].map(k=>numeric(p,k))),p.result,
+    p.summary,p.impact,el('div',{class:'ci-row'},['units','basis','sensitivity'].map(k=>numeric(p,k))),p.result,
     el('details',null,el('summary',null,'Thesis, evidence and forecast'),notes,
       row(numeric(p,'target'),el('label',null,'Review date (UTC)',due)),p.review),
     el('details',null,el('summary',null,'Two-condition alert'),
-      small('Checked in this tab on refresh using delayed market data, never your manual price. Background alerts are separate.'),
+      small('Checked in this tab on refresh using delayed market data, never your manual price. No notifications run in the background.'),
       row(el('label',null,'Price rule',direction),numeric(p,'threshold'),numeric(p,'move')),p.alert),
-    p.stories);
+    committee(p),p.stories);
   $('positions').append(box);
 }
 let generation=0;
@@ -116,9 +193,10 @@ async function refresh(){
     for(const p of list){
       if(!current(p))continue;
       const q=data?.quotes?.[p.symbol];
-      if(usable(q,p.symbol)&&q.currency==='USD')p.quote=q;
+      const unsupported=q&&(q.currency&&q.currency!=='USD'||q.type&&!['EQUITY','ETF'].includes(q.type));
+      if(usable(q,p.symbol)&&!unsupported&&q.currency==='USD')p.quote=q;
       p.summary.textContent=p.quote?money(q.price)+' · '+pct(q.changePercent)+' vs prior close · Yahoo Finance · '+age(q)+' · '+stamp(q.asOf):
-        'USD quote unavailable. Enter a price for the scenario.';
+        unsupported?'Unsupported instrument. Only USD stock and ETF quotes are used.':'USD quote unavailable. Enter a price for the scenario.';
     }
     if(token===generation)$('archive').replaceChildren();
     calculate();
@@ -165,8 +243,7 @@ function save(review){
     if(!positions.size)problem('Add a position first.');
     if(document.querySelector('#positions :invalid')||!$('rate').checkValidity())problem('Correct invalid fields before downloading.');
     const items=[...positions.values()].map(p=>{
-      const {symbol,thesis,counter,relation,target,due}=p;
-      return review?{symbol,thesis,counter,relation,target,due}:validate(p);
+      return review?proposal(p):validate(p);
     });
     const file={format:'fynx-notebook-1',review,created:new Date().toISOString(),items};
     if(!review)file.rate=value($('rate'));
@@ -180,8 +257,9 @@ $('open-file').onchange=async event=>{
   const input=event.target,file=input.files[0];
   if(!file)return;
   try{
-    if(file.size>300000)problem('File exceeds 300 KB.');
+    if(file.size>1200000)problem('File exceeds 1.2 MB.');
     const d=JSON.parse(await file.text());
+    if(d?.format==='fynx-response-1'){receiveResponse(d);return;}
     if(d?.format!=='fynx-notebook-1'||typeof d.review!=='boolean'||!Array.isArray(d.items)||d.items.length>limit)problem('Invalid notebook format.');
     const empty=!positions.size;
     add(d.items.map(p=>validate(p,d.review)));

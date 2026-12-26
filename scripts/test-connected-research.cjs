@@ -8,7 +8,7 @@ const root=process.env.TEST_SITE_ROOT||require('node:path').resolve(__dirname,'.
 const server=createServer({root});
 const asOf=new Date().toISOString(), cik=1, symbol='NVDA', accession='0000000001-26-000001';
 const fact=value=>({value,accession});
-const quote={symbol,price:100,currency:'USD',changePercent:2,asOf};
+const quote={symbol,price:100,previousClose:98,type:"EQUITY",currency:'USD',changePercent:2,asOf};
 const fixtures={
   fulltext:{fetchedAt:asOf,hits:[{cik,form:'10-Q',date:'2025-08-01',url:'https://www.sec.gov/Archives/edgar/data/1/test.htm'},{cik:22,form:'10-K',url:'https://www.sec.gov/Archives/edgar/data/22/wrong.htm'}]},
   directory:{companies:[{cik,name:'Example company',symbol:'TEST, NVDA'}]},
@@ -16,7 +16,9 @@ const fixtures={
   insiders:{cik,forms:[{filed:'2026-01-01',owners:[{name:'Sample insider'}],trades:[{code:'P',date:'2025-12-30',value:200}]}]},
   earnings:{cik,fetchedAt:asOf,releases:[{filed:'2026-01-01',accession,eps:{eps:1},tone:{guidance:'maintained'}}]},
   risks:{cik,previous:{filed:'2024'},latest:{filed:'2025'},diff:{added:1,removed:0,rewritten:2,topicsBefore:{},topicsNow:{supply:2}}},
-  chart:{...quote,rows:[{close:80,date:'2025-12-30'},{close:100,date:'2025-12-31'}]},
+  chart:{...quote,rows:Array.from({length:22},(_,i)=>({
+    date:new Date(Date.UTC(2025,11,10+i)).toISOString().slice(0,10),close:i===21?100:80,volume:i===21?200:100
+  }))},
   quotes:{quotes:{NVDA:quote}},
   symbol:{items:[{title:'Quarterly update',link:'https://example.org/story',pubDate:asOf},{title:'Invalid link',link:'javascript:void(0)',pubDate:asOf}]}
 };
@@ -45,6 +47,9 @@ const fixtures={
     await go('/company?symbol=nvda');
     await show('#casebook','Revenue rose');await show('#casebook','Net income fell');await show('#headlines','Quarterly update');
     await show('#history','+25.00%');assert(!await page.getByText('Invalid link').count());
+    await show('#history','exceeded 20 of the prior 20 daily moves');
+    await show('#history','2.00× the prior 20-session average');
+    assert.equal(await page.locator('#history a[href="#headlines"]').count(),1);
     await page.click('#all-reports');
     await show('#earnings','maintained');await show('#insiders','Sample insider');await show('#risks','2 mentions');
     assert.equal(await page.locator('#ticker-tools a[href="/tools/fair-value?symbol=NVDA"]').count(),1);
@@ -59,6 +64,7 @@ const fixtures={
     await go('/research/notebook?symbol=NVDA');
     assert.equal(await page.inputValue('#symbol'),'NVDA');
     await page.fill('#units','10');await page.click('#add-position button');
+    await show('#positions','Price move on 10 shares · $20.00');
     await show('#positions','Quarterly update');await show('#positions','displayed quote');
     await page.getByLabel('Return per +100').fill('-8');
     await show('#scenario','980.00');await fits();await picture('notebook');
@@ -97,7 +103,32 @@ const fixtures={
     await page.evaluate(()=>window.onAccountChange({uid:null}));
     assert.equal(await page.locator('#positions section').count(),0);
     assert.equal(await page.locator('#archive details').count(),0);
+    await go('/research/notebook');
+    await upload(review);await show('#file-status','Imported 1');
+    await page.getByText('Investment committee review',{exact:true}).click();
+    await page.getByLabel('Reviewer name').fill('Analyst A');
+    await page.getByLabel('Review stance').selectOption('Challenge');
+    await page.getByLabel('Reason and evidence').fill('<b>Check costs</b>');
+    await fits();
+    const response=await download('button:text("Download response")');
+    assert.deepEqual(Object.keys(response).sort(),['draft','format','reply']);
+    assert.deepEqual(response.draft,review.items[0]);
     await go('/research/notebook');await upload(full);await show('#scenario','980.00');
+    await upload({...response,draft:{...response.draft,target:99}});
+    await show('#file-status','matching NVDA');
+    await upload(response);await show('#positions','Challenge 1');
+    await show('#positions','<b>Check costs</b>');
+    await upload(response);await show('#file-status','one response per reviewer');
+    const reviewed=await download('#save-file');
+    assert.equal(reviewed.items[0].round.replies.length,1);assert.equal(reviewed.items[0].units,10);
+    assert.deepEqual((await download('#share-file')).items,review.items);
+    await go('/research/notebook');await upload(reviewed);
+    await page.getByText('Investment committee review',{exact:true}).click();await show('#positions','Challenge 1');
+    await page.getByText('Thesis, evidence and forecast').click();
+    await page.getByLabel('Forecast price').fill('111');await show('#positions','earlier draft');
+    await page.getByText('Thesis, evidence and forecast').click();
+    await page.fill('#symbol','BTC-USD');await page.click('#add-position button');
+    await show('#notice','crypto pairs are unsupported');
     await page.getByText('Thesis, evidence and forecast').click();
     assert.equal(await page.getByLabel('Investment thesis').inputValue(),'<em>Private note</em>');
     await page.fill('#symbol','AAPL');await page.fill('#units','3');await page.click('#add-position button');
@@ -105,7 +136,11 @@ const fixtures={
     await page.getByLabel('My price (USD)').last().fill('50');await page.getByLabel('Return per +100').last().fill('4');
     await show('#scenario','1,131.50');
     offline=true;await go('/company?symbol=NVDA');await show('#history','unavailable');await show('#annual','unavailable');
-    offline=false;await page.click('#history button');await show('#history','+25.00%');
+    offline=false;fixtures.chart.rows[0].date=fixtures.chart.rows[1].date;
+    await page.click('#history button');await show('#history','Daily comparisons unavailable');
+    fixtures.chart.rows[0].date='2025-12-10';fixtures.chart.rows[7].volume=null;
+    await go('/company?symbol=NVDA');await show('#history','Volume comparison unavailable');
+    await show('#history','+25.00%');
     await go('/company?symbol=!!');await show('#company-message','Enter a US ticker');
     if(errors.length)console.log(errors.slice(0,5));
     assert.deepEqual(errors,[]);

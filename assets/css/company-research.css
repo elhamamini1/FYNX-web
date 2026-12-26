@@ -34,8 +34,12 @@ body.discovery-page>main.ci{width:min(1200px,94%);margin:0 auto;padding:18px 0 5
 .ci summary{cursor:pointer;font-weight:650;padding:10px 0}
 @media(max-width:780px){
   .ci .ci-grid{grid-template-columns:minmax(0,1fr)}
-  .ci .ci-tabs{flex-wrap:nowrap;overflow:auto;white-space:nowrap}
-  .ci .ci-tabs a{font-size:13px}
+  .ci :is(.ci-tabs,#ticker-tools){gap:0 12px;padding:3px 0}
+  .ci :is(.ci-tabs,#ticker-tools) a{
+    box-sizing:border-box;min-height:44px;min-width:0;white-space:normal;
+    font-size:13px;line-height:1.25;text-wrap:balance
+  }
+  .ci :is(.ci-tabs,#ticker-tools) a:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
   .ci form>label{flex:1 1 135px}
   .ci .ci-bar form{width:100%}
 }
@@ -61,6 +65,21 @@ body.discovery-page>main.ci:has(#company-work:not([hidden])){padding-top:6px!imp
 .ci:has(#company-work:not([hidden])) form{margin:0}
 .ci :is(#economy,#risk-markets,#risk-alerts,#replay){scroll-margin-top:190px}
 @media(max-width:780px){
-  .ci #ticker-tools{overflow-x:auto;flex-wrap:nowrap;white-space:nowrap}
+  .ci:has(#company-work:not([hidden])) > .ci-links:has(a[href^="/company?symbol="]){display:none}
+  .ci:has(#company-work:not([hidden])) .ci-bar{gap:4px 12px}
+  .ci:has(#company-work:not([hidden])) .ci-bar form{margin:0}
+  .ci:has(#company-work:not([hidden])) #issuer{margin:0}
   .ci .ci-bar h1{margin-bottom:4px}
+}
+
+/* Use two rows for narrow screens. Give the longer titles room to wrap within each tap target. */
+@media(max-width:560px){
+  .ci :is(.ci-tabs,#ticker-tools){display:grid;gap:2px 4px}
+  .ci :is(.ci-tabs,#ticker-tools) a{justify-content:center;text-align:center}
+  .ci .ci-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .ci .ci-tabs a{grid-column:span 2}
+  .ci .ci-tabs a:nth-child(-n+2){grid-column:span 3}
+  .ci .ci-tabs a[aria-current]{background:var(--fynx-panel)}
+  .ci #ticker-tools{grid-template-columns:1.2fr 1.05fr .86fr 1.27fr}
+  .ci #ticker-tools a:nth-child(6){grid-column:span 2}
 }

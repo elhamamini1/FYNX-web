@@ -52,21 +52,59 @@ function priceChart(bars) {
   svg.append(line);
   return svg;
 }
+// A chart can include an unfinished day. Check the source timestamp in Eastern time.
+function dailyContext(q) {
+  const bars = q.rows;
+  if (!Array.isArray(bars) || bars.length < 2 || bars.length > 120) return null;
+  const clock = new Intl.DateTimeFormat('en-US', {timeZone:'America/New_York',
+    year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'});
+  const {year,month,day,hour} = Object.fromEntries(
+    clock.formatToParts(new Date(q.asOf)).map(p => [p.type,p.value]));
+  const quoteDay = year+'-'+month+'-'+day;
+  // Never silently join two sessions across a malformed or duplicate bar.
+  if (bars.some((bar,i) => !finite(bar?.close) || bar.close <= 0 ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(bar.date) || !Number.isFinite(Date.parse(bar.date)) ||
+      new Date(bar.date).toISOString().slice(0,10) !== bar.date ||
+      bar.date > quoteDay || (i && bar.date <= bars[i-1].date))) return null;
+  const latest = bars.at(-1);
+  // For US listings a pre-16:00 Eastern print may still be partial, even if
+  // downloaded after hours. Withhold ratios on uncertain early closes too.
+  const partial = latest.date === quoteDay && (+hour < 16 ||
+    (!!q.timezone && q.timezone !== 'America/New_York' && q.timezone !== 'US/Eastern'));
+  const change = (latest.close / bars.at(-2).close - 1) * 100;
+  if (!finite(change)) return null;
+  const prior = bars.slice(-21,-1);
+  const complete = !partial && prior.length===20 && [...prior,latest].every(b=>finite(b.volume) && b.volume>0);
+  const average = complete ? prior.reduce((sum,b)=>sum+b.volume,0)/20 : null;
+  const ratio = finite(average) && average>0 ? latest.volume/average : null;
+  const parts = [el('h3',null,'How unusual was the move?'),
+    el('p',null,el('strong',null,latest.date+' · '+pct(change)),
+      partial ? ' so far. This session may still be in progress.' : ' from the previous adjusted close.')];
+  if(!partial && bars.length>=22) {
+    const sample = bars.slice(-22,-1);
+    const moves = sample.slice(1).map((b,i)=>Math.abs(b.close/sample[i].close-1)*100);
+    if(moves.every(finite)) {
+      const count = moves.filter(move=>move+1e-10<Math.abs(change)).length;
+      parts.push(el('p',null,'The absolute move exceeded '+count+' of the prior 20 daily moves.'));
+    }
+  }
+  parts.push(el('p',null,finite(ratio) ?
+    'Volume was '+num(ratio)+'× the prior 20-session average ('+compact(latest.volume)+' vs '+compact(average)+' shares).' :
+    'Volume comparison unavailable. It requires a completed session and 20 prior sessions with reported volume.'));
+  return {bars,parts,partial};
+}
 async function history() {
   const q=await market({op:'chart',symbol:normalize(symbol),range:'3mo'});
   if (!usable(q,symbol)) throw Error();
-  const bars=(q.rows||[]).filter(b=>finite(b.close)&&b.close>0&&/^\d{4}-\d{2}-\d{2}$/.test(b.date));
+  const daily=dailyContext(q);
   const parts=[row(el('strong',{class:'ci-price'},price(q)),finite(q.changePercent)?pct(q.changePercent)+' vs prior close':'Change unavailable'),
     small('Yahoo Finance · '+age(q)+' · '+stamp(q.asOf)+' · '+q.currency)];
-  if(bars.length>1){
-    const from=bars[0], to=bars.at(-1);
-    const changes=bars.slice(1).map((b,i)=>Math.abs(b.close/bars[i].close-1)).slice(-21);
-    const prior=changes.slice(0,-1);
-    if(prior.length===20){
-      const move=changes.at(-1),larger=prior.filter(x=>x<move).length;
-      parts.push(el('p',null,'The latest absolute move ('+num(move*100)+'%) exceeded '+larger+' of the prior 20 daily moves. Compare the timing with company reports and broader markets.'));
-    }
-    parts.push(priceChart(bars),row(from.date,to.date),small('Adjusted closes · '+pct((to.close/from.close-1)*100)+' over this period'));
+  if (daily) parts.push(...daily.parts);
+  else parts.push(small('Daily comparisons unavailable for this price history.'));
+  parts.push(el('p',null,link('#headlines','Compare dated headlines →'),' Timing alone cannot establish a cause. Check the filings and broader market too.'));
+  if(daily){
+    const {bars}=daily, from=bars[0], to=bars.at(-1);
+    parts.push(priceChart(bars),row(from.date,to.date),small((daily.partial?'Adjusted prices through a partial day':'Adjusted closes')+' · '+pct((to.close/from.close-1)*100)+' over this period'));
     const replay=el('input',{type:'range',min:0,max:bars.length-1,value:bars.length-1,'aria-label':'Replay daily closes'});
     const readout=el('output');
     function update(){
