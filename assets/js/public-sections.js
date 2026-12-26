@@ -235,6 +235,12 @@
       ['Compare investments','/markets/compare'], ['My market watchlist','/markets/watchlist'],
       ['Economic data explorer','/markets/economic-data'], ['SEC filings','/markets/filings']
     ]],
+    ['Crypto Desk', [
+      ['Crypto Desk overview','/crypto'], ['Bitcoin on-chain charts','/crypto/on-chain'], ['Bitcoin cycle heatmap','/crypto/cycle'],
+      ['Holders and whales','/crypto/holders'], ['Cost basis map','/crypto/cost-basis'], ['Futures and funding rates','/crypto/futures'],
+      ['Liquidation map','/crypto/liquidation-map'], ['Company crypto treasuries','/crypto/treasuries'], ['Crypto ETFs','/crypto/funds'],
+      ['Bitcoin mining calculator','/crypto/mining'], ['Coin prices and converter','/crypto/coins'], ['My crypto board','/crypto/my-board']
+    ]],
     ['Free market tools', [
       ['Finance Map','/finance-map'], ['Screener','/screener'], ['Insider trades','/insiders'],
       ['World Monitor','/world'], ['Overnight Desk','/markets/overnight'], ['Paper Trading','/paper-trading'],
@@ -274,6 +280,7 @@
     '/research':'Research', '/public-finance':'Public Finance', '/financial-system':'Financial System',
     '/corporate-finance':'Corporate Finance', '/personal-finance':'My Money', '/news/buffett':'Warren Buffett', '/topics':'All Topics', '/schools':'Schools', '/apps':'Apps',
     '/tools/financial-research-assistant':'AI Assistant', '/tools/cme-professional-checker':'CME Checker',
+    '/crypto':'Crypto Desk', '/crypto/on-chain':'On-Chain Charts', '/crypto/cycle':'Bitcoin Cycle', '/crypto/holders':'Bitcoin Holders', '/crypto/futures':'Crypto Futures', '/crypto/treasuries':'Crypto Treasuries', '/crypto/mining':'Bitcoin Mining', '/crypto/coins':'Coins', '/crypto/my-board':'My Crypto Board',
     '/tools/retirement':'Retirement', '/financial-system/hedge-funds-and-private-credit':'Private Credit',
     '/personal-finance/retirement-accounts':'Retirement', '/world':'World Monitor', '/market-memory':'Market Memory',
     '/tools/pip':'Pip Value', '/tools/stock':'Stock Position Size', '/tools/forex':'Forex Calculator', '/tools/crypto':'Crypto Calculator',
@@ -292,7 +299,7 @@
   const AREAS = {tools:'Tools', markets:'Markets', news:'News', learn:'Learn', research:'Research', intelligence:'Intelligence',
     'finance-map':'Finance Map', 'edge-radar':'Edge Radar', resources:'Resources', profile:'Account', auth:'Account', api:'API',
     'personal-finance':'Personal Finance', 'corporate-finance':'Corporate Finance', 'public-finance':'Public Finance',
-    'financial-system':'Financial System', wallet:'Wallet', enterprise:'Enterprise'};
+    'financial-system':'Financial System', crypto:'Crypto Desk', wallet:'Wallet', enterprise:'Enterprise'};
   const LIMIT = 26;
   const labels = Object.fromEntries(groups.flatMap(g => g.entries).map(e => [e.path, e.label.replace(/^(?:Explore )?FYNX /, '')]));
   const small = /^(?:and|of|the|to|in|for|with|by|or|a|an|on|from|at|as)$/;

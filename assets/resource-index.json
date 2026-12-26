@@ -1302,6 +1302,102 @@
     "keywords": "ETFs ETFs prices quotes today market data US stock funds International funds Factor and size funds Bond funds Commodity, Bitcoin and property funds Themes and industries"
   },
   {
+    "url": "/crypto",
+    "title": "Crypto Desk: Bitcoin On-Chain Data and Market Score",
+    "description": "See the state of the crypto market in one score, with bitcoin on-chain data, funding, large holders, company treasuries and ETFs. Free, with sources.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "crypto dashboard bitcoin on-chain data crypto market score MVRV funding rates analytics"
+  },
+  {
+    "url": "/crypto/on-chain",
+    "title": "Bitcoin On-Chain Charts: MVRV, SOPR, NUPL and More",
+    "description": "Free bitcoin on-chain charts since 2011: MVRV, SOPR, NUPL, realized price, active addresses, hash rate and more, each explained in plain words.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "bitcoin on-chain charts MVRV SOPR NUPL realized price NVT Puell multiple active addresses hash rate long-term holders"
+  },
+  {
+    "url": "/crypto/cycle",
+    "title": "Bitcoin Cycle Indicators Heatmap and Halving Chart",
+    "description": "Twelve bitcoin cycle indicators on one heatmap, ranked against their last four years, and the price after every halving compared day by day.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "bitcoin cycle indicators heatmap bitcoin bull bear cycle halving chart market top bottom indicators"
+  },
+  {
+    "url": "/crypto/holders",
+    "title": "Bitcoin Whale Tracker: Large Holders and Supply",
+    "description": "See how much bitcoin large addresses hold, who added or reduced this week, and how many coins long-term holders are keeping. Updated every day.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "bitcoin whale tracker large addresses long-term holder supply HODL waves bitcoin distribution by address balance"
+  },
+  {
+    "url": "/crypto/cost-basis",
+    "title": "Bitcoin Cost Basis Distribution: Where Coins Were Bought",
+    "description": "See the prices at which every bitcoin last moved, how many coins are in profit, and how many would change side if the price rises or falls.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "bitcoin cost basis distribution URPD bitcoin support resistance supply in profit average cost"
+  },
+  {
+    "url": "/crypto/futures",
+    "title": "Crypto Funding Rates and Open Interest Dashboard",
+    "description": "Compare funding rates and open interest for every perpetual future on Hyperliquid, with 30 days of funding history and rates on other exchanges.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "crypto funding rates open interest perpetual futures funding rate history bitcoin funding compare exchanges"
+  },
+  {
+    "url": "/crypto/liquidation-map",
+    "title": "Bitcoin Liquidation Map: Estimated Levels by Price",
+    "description": "See estimated prices where leveraged bitcoin, ether and other futures would be closed by force, with the method and assumptions shown in full.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "bitcoin liquidation map liquidation heatmap crypto liquidation levels leverage ETH SOL"
+  },
+  {
+    "url": "/crypto/treasuries",
+    "title": "Bitcoin and Crypto Treasury Companies: SEC Filings",
+    "description": "See which US-listed companies hold bitcoin and other crypto, how much they reported and what changed in a quarter, with a link to every SEC filing.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "bitcoin treasury companies companies that hold bitcoin crypto treasuries list Strategy MSTR holdings SEC filings"
+  },
+  {
+    "url": "/crypto/funds",
+    "title": "Bitcoin ETF and Crypto ETF List: Assets and Returns",
+    "description": "Compare every US-listed bitcoin, ether, Solana and crypto ETF by price, one-year return and net assets from SEC reports. Filter by type of fund.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "bitcoin ETF list crypto ETF ethereum ETF solana ETF net assets one year return leveraged bitcoin ETF"
+  },
+  {
+    "url": "/crypto/mining",
+    "title": "Bitcoin Mining Calculator: Profit, Hash Price and Pools",
+    "description": "Work out bitcoin mining profit, break-even price and payback with live difficulty and fees. See hash price, mining pools and the next halving.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "bitcoin mining calculator mining profitability hash price difficulty adjustment mining pools halving countdown"
+  },
+  {
+    "url": "/crypto/coins",
+    "title": "Crypto Prices, Gainers, Losers and Coin Converter",
+    "description": "Rank 500 coins by market value, gainers, losers and volume. Filter by category, convert between coins, compare two coins and see bitcoin’s share.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "crypto prices top gainers losers crypto market cap bitcoin dominance crypto converter compare coins categories"
+  },
+  {
+    "url": "/crypto/my-board",
+    "title": "My Crypto Board: Pin Bitcoin Charts and Set Levels",
+    "description": "Pin the bitcoin measures you follow to one board, set your own levels and see which were reached. No account needed; it stays in your browser.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "crypto dashboard custom bitcoin indicators watchlist on-chain levels"
+  },
+  {
     "url": "/news/sentiment",
     "title": "Bitcoin Fear & Greed and Market Sentiment",
     "description": "Track the dated daily Bitcoin Fear & Greed index from Alternative.me and explore weekly CFTC positioning and market volatility.",

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-26: Crypto Desk
+
+- 12 new pages under `/crypto`: a market score, 44 on-chain bitcoin charts, a cycle heatmap with halving comparison, large holders and coin age, cost basis, futures and funding, an estimated liquidation map, company treasuries, crypto ETFs, mining, 500 coins with a converter, and a personal board with levels.
+- Data: `scripts/refresh-crypto-desk.cjs`, published every hour to the `crypto-data` branch by `.github/workflows/refresh-crypto-desk.yml`. Sources: Bitview (CC BY 4.0), Hyperliquid, SEC EDGAR, and the coin and fund prices the site already publishes. No keys. Open interest has no public history, so the branch keeps its own from this date.
+- The score, ranks, liquidation estimate and mining results are calculated in `assets/js/crypto/core.js`; every measure is described in `assets/js/crypto/metrics.js`. Robinhood is left out of the treasuries because its 10-Q says the coins belong to customers.
+- Content: `content/crypto-pages.cjs`. Build: `npm run build:crypto`, then `npm run build:site`. Check: `npm run test:crypto`.
+
 ## 2026-12-25: World markets, law, sustainability, opinion and work sections
 
 - 34 new sections. World: Iran Conflict, US Economy. Markets: Asian, European, Emerging and Carbon Markets, Central Banks, Asset Management. Business: US Companies, Telecoms, Professional Services, Business Travel. Tech: Semiconductors, Startup Hubs. Work: People Moves, Recruitment & Hiring, Business Schools, Skills & Training, Business Books. Also Pictures, Athletics and Cycling.

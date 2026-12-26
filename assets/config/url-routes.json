@@ -2243,5 +2243,17 @@
   "/weather.html": "/weather",
   "/welcome.html": "/welcome",
   "/workspace.html": "/workspace",
-  "/world.html": "/world"
+  "/world.html": "/world",
+  "/crypto.html": "/crypto",
+  "/crypto/on-chain.html": "/crypto/on-chain",
+  "/crypto/cycle.html": "/crypto/cycle",
+  "/crypto/holders.html": "/crypto/holders",
+  "/crypto/cost-basis.html": "/crypto/cost-basis",
+  "/crypto/futures.html": "/crypto/futures",
+  "/crypto/liquidation-map.html": "/crypto/liquidation-map",
+  "/crypto/treasuries.html": "/crypto/treasuries",
+  "/crypto/funds.html": "/crypto/funds",
+  "/crypto/mining.html": "/crypto/mining",
+  "/crypto/coins.html": "/crypto/coins",
+  "/crypto/my-board.html": "/crypto/my-board"
 }
