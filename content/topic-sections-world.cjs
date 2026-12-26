@@ -96,7 +96,7 @@ module.exports = (S, T) => {
       terms: [['Cap and trade', 'A limit on total emissions, with permits companies can buy and sell.'], ['Offset', 'A credit for cutting emissions somewhere else.'],
         ['Border carbon tax', 'A charge on imports made with high emissions.'], ['Additionality', 'Proof that a cut would not have happened without the money.']],
       sources: [['World Bank carbon pricing', 'Carbon taxes and trading systems around the world.', 'https://carbonpricingdashboard.worldbank.org/'], ['EU Emissions Trading System', 'Rules and data for Europe’s carbon market.', 'https://climate.ec.europa.eu/eu-action/carbon-markets_en'], ['ICAP', 'How each emissions trading system works.', 'https://icapcarbonaction.com/en']],
-      tools: [esg, ['Commodity futures', 'Energy, metals and farm contracts.', '/markets/commodities'], ['Carbon finance', 'The subject in one short page.', '/finance-map/carbon-finance']]
+      tools: [esg, ['Commodity futures', 'Energy, metals and farm contracts.', '/markets/commodities'], energy]
     },
     'asset-management': {
       deck: 'The firms that invest other people’s money: funds, pensions, fees and results.',
@@ -209,7 +209,7 @@ module.exports = (S, T) => {
       terms: [['ESG', 'Environmental, social and governance: three kinds of risk beyond the accounts.'], ['Green bond', 'A bond whose money is meant for environmental projects.'],
         ['Greenwashing', 'Making something look better for the environment than it is.'], ['Taxonomy', 'An official list of activities that count as sustainable.']],
       sources: [['ISSB standards', 'The global rules for sustainability reports.', 'https://www.ifrs.org/groups/international-sustainability-standards-board/'], ['Climate Bonds Initiative', 'Definitions and data on green bonds.', 'https://www.climatebonds.net/'], investor],
-      tools: [esg, ['Bond calculator', 'Work out yield, price and duration.', '/tools/bond-calculator'], ['Sustainable finance', 'The subject in one short page.', '/finance-map/sustainable-finance']]
+      tools: [esg, ['Bond calculator', 'Work out yield, price and duration.', '/tools/bond-calculator'], ['Compare funds', 'Put fees and returns side by side.', '/tools/fund-comparison']]
     },
     'corporate-governance': {
       deck: 'Company boards, executive pay, shareholder votes and the rules that keep managers honest.',
@@ -219,7 +219,7 @@ module.exports = (S, T) => {
       terms: [['Proxy statement', 'The document sent before a shareholder meeting, with pay and director details.'], ['Activist investor', 'A shareholder who pushes a company to change.'],
         ['Clawback', 'Taking back pay after a mistake or misconduct.'], ['Poison pill', 'A defense that makes a hostile takeover more expensive.']],
       sources: [S.sec, ['OECD corporate governance', 'International principles and country comparisons.', 'https://www.oecd.org/en/topics/corporate-governance.html'], ['Harvard governance forum', 'Articles by lawyers, investors and researchers.', 'https://corpgov.law.harvard.edu/']],
-      tools: [T.insiders, T.filings, ['Corporate governance', 'The subject in one short page.', '/finance-map/corporate-governance']]
+      tools: [T.insiders, T.filings, T.risk]
     },
     'land-biodiversity': {
       deck: 'Forests, farms, wetlands and wildlife habitat: how land is used, lost and restored.',
