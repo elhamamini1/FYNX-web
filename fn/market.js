@@ -4,6 +4,7 @@
  *   ?op=quotes&symbols=NVDA,SAP.DE  up to 25 latest quotes
  *   ?op=closes&symbols=AAPL,MSFT&range=5y  up to 60 symbols of split/dividend-adjusted daily closes on shared dates
  *   ?op=bars&symbol=SPY&interval=5m        OHLCV bars (5m/15m: last 60 days, 1h: last 2 years, 1d: 10 years adjusted) with exchange-local time of day
+ *   ?op=actions&symbol=KO        ten years of weekly closes (split-adjusted, NOT dividend-adjusted) with every dividend and split
  * Source: Yahoo Finance public endpoints. Nothing is stored; responses are cached briefly at the edge. */
 'use strict';
 const AGENT = 'Mozilla/5.0 (compatible; FYNXFinanceWorld/1.0; +https://www.fynxfinanceworld.com/terminal.html)';
@@ -100,6 +101,24 @@ async function bars(symbol, interval, prepost = false) {
   const extra = prepost ? {previousClose: r6(m.chartPreviousClose ?? m.previousClose), regularPrice: r6(m.regularMarketPrice), regularTime: finite(m.regularMarketTime) ? m.regularMarketTime : null, sessions: p ? {pre: span(p.pre), regular: span(p.regular), post: span(p.post)} : null} : {};
   return {symbol: m.symbol || symbol, name: m.longName || m.shortName || symbol, timezone: tz, type: m.instrumentType || null, interval, ...extra, ...out};
 }
+// Prices as they traded (only splits undone) with the full dividend and split record. Dividend yield and price multiples need
+// this: the adjusted closes used elsewhere subtract later dividends, which would understate every old price.
+async function actions(symbol) {
+  const path = `/v8/finance/chart/${encodeURIComponent(symbol)}?includePrePost=false&events=div%2Csplit`;
+  const [week, all] = await Promise.all([yahoo(path + '&range=10y&interval=1wk'), yahoo(path + '&range=max&interval=1mo')]);
+  return parseActions(symbol, week, all);
+}
+function parseActions(symbol, week, all) {
+  const r = week?.chart?.result?.[0], m = r?.meta, long = all?.chart?.result?.[0];
+  if (!m || !finite(m.regularMarketPrice) || !Array.isArray(r.timestamp)) throw Object.assign(new Error('No price history for this symbol.'), {status: 404});
+  const date = ts => new Date((ts + (m.gmtoffset || 0)) * 1000).toISOString().slice(0, 10), c = r.indicators?.quote?.[0]?.close || [], rows = new Map();
+  r.timestamp.forEach((ts, i) => { if (finite(c[i]) && c[i] > 0) rows.set(date(ts), r6(c[i])); });
+  const events = k => Object.values({...(long?.events?.[k] || {}), ...(r.events?.[k] || {})}), uniq = list => [...new Map(list.map(x => [x.date, x])).values()].sort((a, b) => a.date.localeCompare(b.date));
+  return {symbol: m.symbol || symbol, name: m.longName || m.shortName || symbol, currency: m.currency || null, type: m.instrumentType || null, price: r6(m.regularMarketPrice), asOf: finite(m.regularMarketTime) ? new Date(m.regularMarketTime * 1000).toISOString() : null,
+    dates: [...rows.keys()], closes: [...rows.values()],
+    dividends: uniq(events('dividends').filter(d => finite(d.amount) && d.amount > 0 && finite(d.date)).map(d => ({date: date(d.date), amount: r6(d.amount)}))),
+    splits: uniq(events('splits').filter(s => finite(s.numerator) && finite(s.denominator) && s.numerator > 0 && s.denominator > 0 && finite(s.date)).map(s => ({date: date(s.date), ratio: r6(s.numerator / s.denominator)})))};
+}
 async function search(q) {
   const d = await yahoo(`/v1/finance/search?q=${encodeURIComponent(q)}&quotesCount=20&newsCount=10&enableFuzzyQuery=false&lang=en-US&region=US`);
   return {
@@ -137,15 +156,21 @@ module.exports = async (req, res) => {
       if (!SYMBOL.test(symbol)) return res.status(400).json({error: 'Invalid symbol.'});
       body = {...await bars(symbol, interval, prepost), source: `Yahoo Finance intraday bars${prepost ? ' with pre-market and after-hours' : ''} (delayed)`, fetchedAt: new Date().toISOString()};
       res.setHeader('Cache-Control', prepost ? 'public, s-maxage=120, stale-while-revalidate=600' : `public, s-maxage=${interval === '1d' ? 21600 : 1800}, stale-while-revalidate=${interval === '1d' ? 86400 : 7200}`);
+    } else if (q.op === 'actions') {
+      const symbol = String(q.symbol || '');
+      if (!SYMBOL.test(symbol)) return res.status(400).json({error: 'Choose a valid symbol.'});
+      body = {...await actions(symbol), source: 'Yahoo Finance weekly closes, dividends and splits (delayed)', fetchedAt: new Date().toISOString()};
+      res.setHeader('Cache-Control', 'public, s-maxage=21600, stale-while-revalidate=86400');
     } else if (q.op === 'closes') {
       const symbols = [...new Set(String(q.symbols || '').split(',').map(s => s.trim()).filter(Boolean))], range = ['1y', '2y', '5y', '10y'].includes(q.range) ? q.range : '5y';
       if (!symbols.length || symbols.length > 60 || !symbols.every(s => SYMBOL.test(s))) return res.status(400).json({error: 'Choose 1 to 60 valid symbols.'});
       body = {...await closes(symbols, range), range, source: 'Yahoo Finance daily adjusted closes (delayed)', fetchedAt: new Date().toISOString()};
       if (!body.dates.length) return res.status(502).json({error: 'Market data is temporarily unavailable.'});
       res.setHeader('Cache-Control', 'public, s-maxage=21600, stale-while-revalidate=86400');
-    } else return res.status(400).json({error: 'Choose op=search, chart, quotes or closes.'});
+    } else return res.status(400).json({error: 'Choose op=search, chart, quotes, bars, actions or closes.'});
     return res.status(200).json(body);
   } catch (e) {
     return res.status(e.status === 404 ? 404 : 502).json({error: e.status === 404 ? e.message : 'Market data is temporarily unavailable.'});
   }
 };
+module.exports.parseActions = parseActions;

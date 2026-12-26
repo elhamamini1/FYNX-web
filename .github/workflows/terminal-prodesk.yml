@@ -1,0 +1,28 @@
+name: Terminal Pro Desk regression
+
+on:
+  pull_request:
+    paths:
+      - 'assets/js/terminal/prodesk*.js'
+      - 'backend/statements-core.cjs'
+      - 'backend/statements.test.cjs'
+      - 'backend/research-data.cjs'
+      - 'fn/market.js'
+      - 'scripts/*prodesk*'
+      - 'scripts/*refresh-private-markets.cjs'
+      - '.github/workflows/terminal-prodesk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: for f in assets/js/terminal/prodesk*.js; do node --check "$f"; done
+      - run: node --test scripts/test-prodesk-core.cjs scripts/test-refresh-private-markets.cjs backend/statements.test.cjs
