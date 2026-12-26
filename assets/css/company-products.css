@@ -118,6 +118,11 @@ html body footer#fynx-footer {
 #fynx-footer .fynx-legal p a {display:inline-flex!important;color:#9cd8bc!important}
 #fynx-footer .copyright {padding:16px 0 0;margin:0;border-top:1px solid var(--dk-38413c,#38413c);color:#c0cbc5;font-size:.81rem;text-align:start}
 @media(max-width:1060px){#fynx-footer nav.ff-nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Nine groups: eight fill a 4 by 2 grid and the long last one (Company & help) runs beside both rows. */
+@media(min-width:1061px){
+ #fynx-footer nav.ff-nav {grid-template-columns:repeat(5,minmax(0,1fr))}
+ #fynx-footer .ff-group:last-child {grid-column:5;grid-row:1/span 2}
+}
 @media(max-width:700px),(pointer:coarse){#fynx-footer .ff-wrap a {min-height:44px!important}}
 @media(max-width:700px){
  #fynx-footer nav.ff-nav {grid-template-columns:repeat(2,minmax(0,1fr));gap:0;padding:0!important}
@@ -126,9 +131,13 @@ html body footer#fynx-footer {
  #fynx-footer .ff-group:nth-child(even){padding-inline-start:16px;border-inline-start:1px solid var(--dk-38413c,#38413c)}
  #fynx-footer .ff-group:nth-child(n+3){border-top:1px solid var(--dk-38413c,#38413c)}
  #fynx-footer .ff-wrap .ff-brand {min-height:74px!important}
+ /* The ninth group would leave half a row empty, so it takes the full width with its links in two columns. */
+ #fynx-footer .ff-group:last-child:nth-child(odd) {grid-column:1/-1;display:grid;grid-template-columns:calc(50% - 14px) minmax(0,1fr);column-gap:31px;padding-inline-end:0}
+ #fynx-footer .ff-group:last-child:nth-child(odd) h2 {grid-column:1/-1}
 }
 @media(max-width:21em){
  #fynx-footer nav.ff-nav {grid-template-columns:minmax(0,1fr)}
+ #fynx-footer .ff-group:last-child:nth-child(odd) {display:block}
  #fynx-footer nav.ff-nav .ff-group {padding-inline:0;border-inline:0}
  #fynx-footer .ff-group+.ff-group {border-top:1px solid var(--dk-38413c,#38413c)}
 }
