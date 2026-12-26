@@ -4109,7 +4109,7 @@
       "publishedAt": "2026-12-05T10:51:42.131Z",
       "updatedAt": "2026-12-11T23:41:35.126Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "binance-launches-10-million-programme-to-tackle-ai-crypto-58f35e",
@@ -4119,7 +4119,7 @@
       "publishedAt": "2026-12-05T10:51:42.131Z",
       "updatedAt": "2026-12-05T20:38:20.012Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "bitcoin-falls-below-42000-leaving-leveraged-traders-and-bitcoin-backed-88ed03",
@@ -4129,7 +4129,7 @@
       "publishedAt": "2026-12-05T10:51:42.131Z",
       "updatedAt": "2026-12-12T14:53:33.278Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "bitcoin-falls-below-us45000-amid-fears-ai-and-quantum-computing-97abea",
@@ -4139,7 +4139,7 @@
       "publishedAt": "2026-12-05T10:51:42.131Z",
       "updatedAt": "2026-12-14T05:53:21.493Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "bitcoin-slides-towards-us50000-ai-encryption-fears-rattle-crypto-9cd991",
@@ -4149,7 +4149,7 @@
       "publishedAt": "2026-12-05T10:51:42.131Z",
       "updatedAt": "2026-12-05T10:51:42.131Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "bitcoin-slumps-10-to-fall-below-50000-as-tech-doubts-cf5ff3",
@@ -4159,7 +4159,7 @@
       "publishedAt": "2026-12-05T10:51:42.131Z",
       "updatedAt": "2026-12-06T03:18:44.462Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "crypto-market-value-plunges-below-2-trillion-after-big-tech-encryption-0e4fa1",
@@ -4169,7 +4169,7 @@
       "publishedAt": "2026-12-05T10:51:42.131Z",
       "updatedAt": "2026-12-05T10:51:42.131Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "ftse-hits-record-set-for-best-performance-against-nasdaq-in-20-e128ee",
@@ -4179,7 +4179,7 @@
       "publishedAt": "2026-12-05T10:51:42.131Z",
       "updatedAt": "2026-12-05T10:51:42.131Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "in-the-wreckage-of-crypto-a-warning-for-wall-streets-tech-a13e91",
@@ -4189,7 +4189,7 @@
       "publishedAt": "2026-12-05T10:51:42.131Z",
       "updatedAt": "2026-12-05T10:51:42.131Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "india-bonds-steady-shrug-off-outsized-rbi-rate-613fed",
@@ -4199,7 +4199,7 @@
       "publishedAt": "2026-12-05T10:51:42.131Z",
       "updatedAt": "2026-12-05T10:51:42.131Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "india-to-get-plastic-currency-notes-from-april-2027-rbi-plans-polymer-14a783",
@@ -4209,7 +4209,7 @@
       "publishedAt": "2026-12-05T10:51:42.131Z",
       "updatedAt": "2026-12-05T10:51:42.131Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "indian-households-see-price-pressures-rising-food-inflation-clouds-056ab3",
@@ -4219,7 +4219,7 @@
       "publishedAt": "2026-12-05T10:51:42.131Z",
       "updatedAt": "2026-12-05T10:51:42.131Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "japan-isnt-desperate-yet-and-that-matters-for-ebc6c5",
@@ -4229,7 +4229,7 @@
       "publishedAt": "2026-12-05T10:51:42.131Z",
       "updatedAt": "2026-12-05T10:51:42.131Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "lottura-unveils-blockchain-based-transparent-global-lottery-powered-by-ce3fae",
@@ -4239,7 +4239,7 @@
       "publishedAt": "2026-12-05T10:51:42.131Z",
       "updatedAt": "2026-12-12T14:53:33.278Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "margin-calls-are-going-out-across-the-industry-as-bitcoin-nosedives-63f895",
@@ -4249,7 +4249,7 @@
       "publishedAt": "2026-12-05T10:51:42.131Z",
       "updatedAt": "2026-12-12T14:53:33.278Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "nasdaq-nyse-arca-and-more-5-us-stock-exchanges-to-trade-23-hours-a-day-eb7bc7",
@@ -4259,7 +4259,7 @@
       "publishedAt": "2026-12-05T10:51:42.131Z",
       "updatedAt": "2026-12-06T13:37:56.325Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "nvidia-stock-tumbles-as-a-fresh-filing-concern-rattles-wall-6595fd",
@@ -4269,7 +4269,7 @@
       "publishedAt": "2026-12-05T10:51:42.131Z",
       "updatedAt": "2026-12-14T05:53:21.493Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "oecd-sees-italys-growth-slowing-from-08-to-06-in-db7eb0",
@@ -4279,7 +4279,7 @@
       "publishedAt": "2026-12-05T10:51:42.131Z",
       "updatedAt": "2026-12-05T10:51:42.131Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "wall-st-week-ahead-fed-interest-rate-outlook-set-to-test-us-stocks-0bf355",
@@ -4289,7 +4289,7 @@
       "publishedAt": "2026-12-05T10:51:42.131Z",
       "updatedAt": "2026-12-06T03:18:44.462Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "wall-street-ends-week-flat-as-nasdaq-sinks-24-on-nvidia-oracle-197375",
@@ -4299,7 +4299,7 @@
       "publishedAt": "2026-12-05T10:51:42.131Z",
       "updatedAt": "2026-12-05T10:51:42.131Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "wall-street-is-moving-to-23-hour-trading-why-patient-investors-can-7cb38f",
@@ -4309,7 +4309,7 @@
       "publishedAt": "2026-12-05T10:51:42.131Z",
       "updatedAt": "2026-12-05T10:51:42.131Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "wall-street-records-sharp-drop-as-nvidia-sparks-fresh-ai-f2423c",
@@ -4319,7 +4319,7 @@
       "publishedAt": "2026-12-05T10:51:42.131Z",
       "updatedAt": "2026-12-05T20:38:20.012Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "as-bitcoin-price-falls-investors-can-get-a-tax-break-but-there-are-key-a76c16",

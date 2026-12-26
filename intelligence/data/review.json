@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-26T06:06:59.782Z",
+ "generatedAt": "2026-12-26T13:23:06.089Z",
  "items": [
   {
    "reason": "sensitive subject",
@@ -193,22 +193,6 @@
     "Facebook"
    ],
    "at": "2026-12-23T19:05:14.684Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "US Extradites Chinese National From Japan in Crypto Fraud Case",
-   "sources": [
-    "TOKENPOST"
-   ],
-   "at": "2026-12-23T11:35:34.113Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "China accused the United States of undermining international rules and threatened \"countermeasures\" after US lawmakers passed legislation to tighten export controls on chips crucial to AI. | via ANC 24/7 Link to the full story in the comments section.",
-   "sources": [
-    "Facebook"
-   ],
-   "at": "2026-12-23T11:35:34.113Z"
   }
  ]
 }
