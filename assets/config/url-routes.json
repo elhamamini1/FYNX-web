@@ -2273,5 +2273,8 @@
   "/weather.html": "/weather",
   "/welcome.html": "/welcome",
   "/workspace.html": "/workspace",
-  "/world.html": "/world"
+  "/world.html": "/world",
+  "/event-lab.html": "/event-lab",
+  "/rule-guard.html": "/rule-guard",
+  "/trade-coach.html": "/trade-coach"
 }

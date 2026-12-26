@@ -520,19 +520,31 @@
     const workspaceNav = body.querySelector('.dashboard-container .nav-menu, :scope > .terminal-navigation');
     if (workspaceNav && !workspaceNav.querySelector('a[href="/quant-analyst"]')) {
       const research = workspaceNav.querySelector('a[href="/tools/research-desk"]');
-      if (research) { const quant = link('Quant Analyst', '/quant-analyst', research.className.replace(/active/g, '').trim()); quant.append(element('span', 'quant-new-badge', 'NEW')); if (/^\/quant-analyst(?:\.html)?\/?$/.test(location.pathname)) quant.setAttribute('aria-current','page'); research.after(quant); }
+      if (research) { const quant = link('Quant Analyst', '/quant-analyst', research.className.replace(/active/g, '').trim()); if (/^\/quant-analyst(?:\.html)?\/?$/.test(location.pathname)) quant.setAttribute('aria-current','page'); research.after(quant); }
     }
     if (workspaceNav && !workspaceNav.querySelector('a[href="/edge-radar/"]')) {
       const quant=workspaceNav.querySelector('a[href="/quant-analyst"]');
-      if(quant){const edge=link('Edge Radar','/edge-radar/',quant.className.replace(/active/g,'').trim());edge.append(element('span','quant-new-badge','NEW'));if(location.pathname.startsWith('/edge-radar'))edge.setAttribute('aria-current','page');quant.after(edge);}
+      if(quant){const edge=link('Edge Radar','/edge-radar/',quant.className.replace(/active/g,'').trim());if(location.pathname.startsWith('/edge-radar'))edge.setAttribute('aria-current','page');quant.after(edge);}
     }
     if (workspaceNav && !workspaceNav.querySelector('a[href="/macro-desk"]')) {
       const edge=workspaceNav.querySelector('a[href="/edge-radar/"]');
-      if(edge){const macro=link('Macro Desk','/macro-desk',edge.className.replace(/active/g,'').trim());macro.append(element('span','quant-new-badge','NEW'));if(/^\/macro-desk(?:\.html)?\/?$/.test(location.pathname))macro.setAttribute('aria-current','page');edge.after(macro);}
+      if(edge){const macro=link('Macro Desk','/macro-desk',edge.className.replace(/active/g,'').trim());if(/^\/macro-desk(?:\.html)?\/?$/.test(location.pathname))macro.setAttribute('aria-current','page');edge.after(macro);}
+    }
+    // Trader tools follow Macro Desk in every section row, including pages whose static row is older.
+    if (workspaceNav) {
+      let before = workspaceNav.querySelector('a[href="/macro-desk"]');
+      for (const [label, href] of [['Event Lab', '/event-lab'], ['Rule Guard', '/rule-guard'], ['Trade Coach', '/trade-coach']]) {
+        let item = workspaceNav.querySelector('a[href="' + href + '"]');
+        if (!item && before) {
+          item = link(label, href, before.className.replace(/active/g, '').trim()); item.append(element('span', 'quant-new-badge', 'NEW')); before.after(item);
+          if (location.pathname.replace(/\.html$|\/$/g, '') === href) item.setAttribute('aria-current', 'page');
+        }
+        before = item || before;
+      }
     }
     mountTopics(body);
     mountTicker(body);
-    if(body.classList.contains('edge-page')&&window.matchMedia('(max-width:639px)').matches){const current=workspaceNav?.querySelector('[aria-current="page"]');if(current)workspaceNav.scrollLeft=current.offsetLeft-workspaceNav.offsetLeft-workspaceNav.clientWidth/2+current.clientWidth/2;}
+    if((body.classList.contains('edge-page')||/^\/(event-lab|rule-guard|trade-coach)(?:\.html)?\/?$/.test(location.pathname))&&window.matchMedia('(max-width:639px)').matches){const current=workspaceNav?.querySelector('[aria-current="page"]');if(current)workspaceNav.scrollLeft=current.offsetLeft-workspaceNav.offsetLeft-workspaceNav.clientWidth/2+current.clientWidth/2;}
     startClock();
     document.addEventListener('visibilitychange', updateClock);
     window.addEventListener('pagehide', function () { window.clearInterval(clockInterval); clockInterval = null; cancelQuickAdd(); });

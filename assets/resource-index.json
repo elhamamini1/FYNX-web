@@ -2729,5 +2729,29 @@
     "category": "Tools",
     "topic": "",
     "keywords": "RMD calculator required minimum distribution IRA 401k age 73 75 uniform lifetime table"
+  },
+  {
+    "url": "/event-lab",
+    "title": "Event Lab: How Markets Moved on Past Fed Decisions",
+    "description": "See how gold, stock indices, currencies and crypto moved on every past Fed decision and jobless claims release, and test your stop against those days.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "event study Fed decision FOMC jobless claims gold reaction stop distance volatility history"
+  },
+  {
+    "url": "/rule-guard",
+    "title": "Rule Guard: Prop Firm Drawdown and Loss Limit Calculator",
+    "description": "See how much you can still lose today before a prop firm limit is reached, the largest size for your next trade, and how many losses you can still take.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "prop firm drawdown calculator daily loss limit maximum loss trailing drawdown position size challenge"
+  },
+  {
+    "url": "/trade-coach",
+    "title": "Trade Coach: Find the Trading Habits That Cost You Money",
+    "description": "Open an MT4 or MT5 report, a CSV file or your FYNX Journal to see which trading habits, days and markets cost you the most, and what to change.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "trading journal analysis MT5 report analyzer revenge trading overtrading losing habits"
   }
 ]

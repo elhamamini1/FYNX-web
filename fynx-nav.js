@@ -12,6 +12,9 @@
     quant: '/quant-analyst',
     edge: '/edge-radar/',
     macro: '/macro-desk',
+    eventlab: '/event-lab',
+    ruleguard: '/rule-guard',
+    tradecoach: '/trade-coach',
     profile: '/profile',
   };
 
@@ -27,6 +30,9 @@
     quant: 'Quant Analyst',
     edge: 'Edge Radar',
     macro: 'Macro Desk',
+    eventlab: 'Event Lab',
+    ruleguard: 'Rule Guard',
+    tradecoach: 'Trade Coach',
     profile: 'Profile',
   };
 
@@ -47,6 +53,9 @@
     'profile': 'profile',
     'quant-analyst': 'quant',
     'macro-desk': 'macro',
+    'event-lab': 'eventlab',
+    'rule-guard': 'ruleguard',
+    'trade-coach': 'tradecoach',
   };
 
 
@@ -59,6 +68,9 @@
     learn: '<path d="M2 7l10-4 10 4-10 4-10-4z"></path><path d="M6 10v5c0 2.2 2.7 4 6 4s6-1.8 6-4v-5"></path><path d="M22 10v6"></path>',
     edge: '<circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle><path d="M12 12 20 4"></path>',
     macro: '<path d="M3 21h18M5 21V10M10 21V6M15 21v-8M20 21V3"></path>',
+    eventlab: '<path d="M3 12h18M6 12V6M10 12v6M14 12V4M18 12v4"></path>',
+    ruleguard: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"></path><path d="M9 12l2 2 4-4"></path>',
+    tradecoach: '<circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle>',
     quant: '<path d="M3 18l5-7 4 3 9-11M3 21h18"></path>',
     research: '<path d="M4 3h16v18H4zM8 8h8M8 12h8M8 16h5"></path>',
     explore: '<circle cx="10" cy="10" r="6"></circle><path d="m15 15 6 6"></path>',
@@ -147,7 +159,7 @@ function detectCurrentView() {
         return `
           <a class="nav-item${active}" href="${VIEW_PAGES[view]}" data-view="${view}"${active ? ' aria-current="page"' : ''}>
             <svg class="nav-icon" viewBox="0 0 24 24">${NAV_ICONS[view]}</svg>
-            <span class="nav-label">${VIEW_LABELS[view]}</span>${['quant','edge','macro'].includes(view) ? '<span class="quant-new-badge">NEW</span>' : ''}
+            <span class="nav-label">${VIEW_LABELS[view]}</span>${['eventlab','ruleguard','tradecoach'].includes(view) ? '<span class="quant-new-badge">NEW</span>' : ''}
           </a>
         `;
       })
