@@ -6,21 +6,27 @@
   const read = async url => { const r = await fetch(url, {credentials: 'omit', signal: AbortSignal.timeout(12000)}); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); };
   const RAW = 'https://raw.githubusercontent.com/elhamamini1/FYNX-web/';
 
+  // Match punctuation and accents the same way as the site search (401(k), São Paulo).
+  const normalize = text => text.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').replace(/[()]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   function help() {
     const input = $('cp-help'), count = $('cp-help-count'), all = [...document.querySelectorAll('#cp-help-list .cp-faq')];
     input.addEventListener('input', () => {
-      const terms = input.value.toLowerCase().split(/\s+/).filter(Boolean); let n = 0;
-      for (const d of all) { const hit = terms.every(t => d.textContent.toLowerCase().includes(t)); d.hidden = !hit; d.open = hit && terms.length > 0; if (hit) n++; }
+      const terms = normalize(input.value).split(' ').filter(Boolean); let n = 0;
+      for (const d of all) { const hit = terms.every(t => normalize(d.textContent).includes(t)); d.hidden = !hit; d.open = hit && terms.length > 0; if (hit) n++; }
       for (const s of document.querySelectorAll('#cp-help-list .cp-section')) s.hidden = !s.querySelector('.cp-faq:not([hidden])');
+      for (const link of document.querySelectorAll('.cp-jump a[href^="#"]')) link.hidden = !!$(link.hash.slice(1))?.hidden;
       count.textContent = !terms.length ? '' : n ? n + (n === 1 ? ' answer' : ' answers') : 'No answer matches. Try another word, or write to us below.';
     });
   }
 
   function topics() {
     const input = $('cp-topic'), count = $('cp-topic-count'), all = [...document.querySelectorAll('#cp-topic-list li')], letters = document.querySelector('.cp-letters');
+    // Slugs also cover common search spellings, e.g. “structured notes”
+    // for the singular “Structured Note Calculator” label.
+    const labels = new Map(all.map(row => [row, normalize(row.textContent + ' ' + row.querySelector('a').getAttribute('href'))]));
     input.addEventListener('input', () => {
-      const terms = input.value.toLowerCase().split(/\s+/).filter(Boolean); let n = 0;
-      for (const row of all) { const hit = terms.every(t => row.textContent.toLowerCase().includes(t)); row.hidden = !hit; if (hit) n++; }
+      const terms = normalize(input.value).split(' ').filter(Boolean); let n = 0;
+      for (const row of all) { const hit = terms.every(t => labels.get(row).includes(t)); row.hidden = !hit; if (hit) n++; }
       for (const s of document.querySelectorAll('#cp-topic-list .cp-section')) s.hidden = !s.querySelector('li:not([hidden])');
       letters.hidden = terms.length > 0;
       count.textContent = !terms.length ? '' : n ? n + (n === 1 ? ' result' : ' results') : 'Nothing matches. Try another word, or use the search at the top of the page.';
@@ -115,7 +121,17 @@
   }
   async function chartOfTheWeek() {
     const host = $('cp-chart'), list = $('cp-chart-list'), asked = new URLSearchParams(location.search).get('chart');
-    let all; try { all = (await read(RAW + 'finance-data/us.json')).series; } catch { host.replaceChildren(el('p', '', 'The figures could not be loaded. Reload the page to try again.')); return; }
+    let all;
+    try {
+      const data = await read(RAW + 'finance-data/us.json').catch(() => read('https://cdn.jsdelivr.net/gh/elhamamini1/FYNX-web@finance-data/us.json'));
+      if (!data?.series) throw Error('No series');
+      all = data.series;
+    } catch {
+      const retry = el('button', '', 'Try again'); retry.type = 'button';
+      retry.addEventListener('click', () => { retry.disabled = true; chartOfTheWeek(); }, {once: true});
+      host.replaceChildren(el('p', '', 'The figures could not be loaded. You can still read the chart guide below.'), retry);
+      return;
+    }
     const charts = CHARTS.filter(c => all[c[0]]?.points?.length > 12), week = Math.floor((Date.now() / 864e5 + 3) / 7), current = charts[week % charts.length];
     if (!current) { host.replaceChildren(el('p', '', 'The figures are not available right now.')); return; }
     const day = (d, every) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', every === 'Yearly' ? {year: 'numeric', timeZone: 'UTC'} : every === 'Quarterly' || every === 'Monthly' ? {month: 'long', year: 'numeric', timeZone: 'UTC'} : {dateStyle: 'medium', timeZone: 'UTC'});
@@ -129,7 +145,7 @@
     function show([id, title, note, href, more]) {
       const s = all[id], last = s.points.at(-1), back = new Date(last[0] + 'T12:00:00Z'); back.setUTCFullYear(back.getUTCFullYear() - 1);
       const before = s.points.filter(p => Date.parse(p[0] + 'T12:00:00Z') <= +back + 864e5 * 3).at(-1);
-      for (const a of list.children) a.toggleAttribute('aria-current', a.dataset.id === id);
+      for (const a of list.children) { if (a.dataset.id === id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }
       const change = before && last[1] - before[1], same = before && say(last[1], s) === say(before[1], s);
       const line = el('p', 'cp-chart-now'); line.append(el('strong', '', say(last[1], s)), el('span', '', label(last[0], s.every)));
       const then = el('p', '', !before ? '' : same ? 'Almost the same as a year earlier.' : (change > 0 ? 'Up from ' : 'Down from ') + say(before[1], s) + ' a year earlier.');

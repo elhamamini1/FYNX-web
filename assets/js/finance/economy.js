@@ -12,7 +12,10 @@
     try { const f = await published(`world-${name}.json`), rows = new Map(); for (const [code, s] of Object.entries(f.series)) for (const [c, v] of Object.entries(s.values)) rows.set(code + c, v.map((x, i) => [f.from + i, x]).filter(p => D.finite(p[1]))); return {names: Object.entries(f.places), rows, whole: true, collected: Object.values(f.series)[0].retrieved.slice(0, 10)}; }
     catch (_) { const year = new Date().getFullYear(), [names, list] = await Promise.all([wb('country?format=json&per_page=400'), wb(`country/${picked.join(';')}/indicator/${all.join(';')}?format=json&source=2&date=1980:${year}&per_page=20000`, 45000)]), rows = new Map(); for (const r of list) if (D.finite(r.value) && /^\d{4}$/.test(r.date)) { const k = r.indicator.id + r.countryiso3code; if (!rows.has(k)) rows.set(k, []); rows.get(k).push([+r.date, r.value]); } for (const s of rows.values()) s.sort((a, b) => a[0] - b[0]); return {names: names.filter(c => c.region?.id && c.region.id !== 'NA').map(c => [c.id, c.name]), rows, whole: false}; }
   }
-  const select = (label, options, now, onchange) => { const id = 'fx-' + label.toLowerCase().replace(/\W+/g, '-'), s = el('select', {id, onchange: () => onchange(s.value)}, options.map(([v, t]) => el('option', {value: v}, t))); s.value = now; return el('div', {class: 'mn-field'}, el('label', {for: id}, label), s); };
+  // Several independent data panels can have a Chart and Period selector.
+  // Each label must operate its own control, including after a panel redraw.
+  let selectId = 0;
+  const select = (label, options, now, onchange) => { const id = 'fx-' + label.toLowerCase().replace(/\W+/g, '-') + '-' + ++selectId, s = el('select', {id, onchange: () => onchange(s.value)}, options.map(([v, t]) => el('option', {value: v}, t))); s.value = now; return el('div', {class: 'mn-field'}, el('label', {for: id}, label), s); };
   const source = code => D.link('World Bank ' + code, 'https://data.worldbank.org/indicator/' + code, true);
 
   /* Up to three countries over time, their latest figures side by side, and a ranking of every country for one figure. */

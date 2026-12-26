@@ -4,8 +4,10 @@
  * Instruments: assets/js/desk/board-core.js. Quotes: terminal-data/boards.json. Safe to run again. */
 const fs = require('node:fs'), path = require('node:path');
 const {render, register} = require('./build-desk-pages.cjs');
-const {BOARDS} = require('../assets/js/desk/board-core.js');
-const root = path.resolve(__dirname, '..'), V = '20261225-boards-2';
+const {BOARDS, sections} = require('../assets/js/desk/board-core.js');
+const {UNIVERSE} = require('./refresh-terminal-markets.cjs');
+const instruments = UNIVERSE.map(([symbol, name, group]) => ({symbol, name, group}));
+const root = path.resolve(__dirname, '..'), V = '20261226-boards-3';
 const read = f => fs.readFileSync(path.join(root, f), 'utf8'), write = (f, s) => fs.writeFileSync(path.join(root, f), s);
 const esc = v => String(v).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 /* key, board, menu label, heading, title, description, news section, guides, further links */
@@ -14,7 +16,7 @@ const pages = [
     ['What moves a share price?', 'Results, forecasts and news about the company, but also interest rates and the mood of the whole market. Compare a stock with its sector before deciding the news is about the company.'],
     ['How do you read the 52-week range?', 'The marker shows where today’s price sits between the lowest and highest price of the past year. Near the top is not “expensive” and near the bottom is not “cheap”. That depends on earnings and growth.'],
     ['Does the change include dividends?', 'No. These are price changes only. A stock that pays dividends returned more than the figure shown.']],
-    [['Screener', '/screener'], ['Trending stocks', '/markets/trending'], ['Company rankings', '/markets/rankings'], ['Earnings calendar', '/earnings'], ['Company financials', '/tools/company-financials']]],
+    [['Screener', '/screener'], ['Stock ideas', '/markets/stock-ideas'], ['Trending stocks', '/markets/trending'], ['Company rankings', '/markets/rankings'], ['Earnings calendar', '/earnings'], ['Company financials', '/tools/company-financials']]],
   ['indexes', 'indexes', 'Indexes', 'World indexes', 'World stock indexes today: Americas, Europe and Asia', 'Follow the S&P 500, Nasdaq, Dow, FTSE 100, DAX, Nikkei, Hang Seng and other indexes, with volatility gauges beside them.', 'markets', [
     ['Why do indexes in different regions show different days?', 'Exchanges open and close at different hours. Tokyo has finished before New York opens. Check the time in the last column before comparing two moves.'],
     ['What is the VIX?', 'It is worked out from S&P 500 option prices and shows how much movement traders expect over the next 30 days. A higher number means wider expected swings, not a falling market.'],
@@ -34,7 +36,7 @@ const pages = [
     ['How do you read a pair?', 'EUR/USD at 1.10 means one euro costs 1.10 dollars. When the number rises, the first currency got stronger against the second.'],
     ['Can you trade at these rates?', 'No. They are delayed market rates. A bank, card or broker adds its own margin. The money transfer tool shows what a real transfer costs.'],
     ['What is the Dollar Index?', 'It measures the dollar against six currencies. The euro makes up more than half of it, so it often moves opposite to EUR/USD.']],
-    [['Currency converter', '/markets/currencies'], ['Money transfer cost', '/tools/money-transfer-cost'], ['Pip value', '/tools/pip'], ['Forex news', '/news/forex']]],
+    [['Currency converter', '/markets/currencies'], ['Currency strength meter', '/markets/currency-strength'], ['Money transfer cost', '/tools/money-transfer-cost'], ['Pip value', '/tools/pip'], ['Forex news', '/news/forex']]],
   ['commodities', 'commodities', 'Commodities', 'Commodities', 'Commodity prices today: oil, gold, metals and crops', 'Futures prices for energy, metals and farm goods, and the main commodity funds, with the day’s move and the 52-week range.', 'commodities', [
     ['Why are some prices in cents?', 'US exchanges quote grains, coffee, sugar and cattle in cents. Corn at 450 means $4.50 a bushel.'],
     ['Why does gold rise when people worry?', 'Gold pays no interest and depends on nobody’s promise to pay. Buyers turn to it when they doubt currencies or expect lower real rates. It can still fall sharply.'],
@@ -60,11 +62,14 @@ const pages = [
 const url = p => '/' + p.file.replace(/\.html$/, '');
 function main(p) {
   const nav = pages.map(x => `<a href="${url(x)}"${x === p ? ' aria-current="page"' : ''}>${esc(x.label)}</a>`).join('');
+  // Keep useful, price-free coverage in the document when the feed is slow or unavailable.
+  const coverage = sections(p.board, instruments).map(group =>
+    `<div><h2>${esc(group.title)}</h2><p>${group.rows.map(r => esc(r.name) + ' (' + esc(r.symbol) + ')').join(' · ')}</p></div>`).join('');
   return `<main id="main" class="research-main md" data-market-board="${p.board}">
   <nav class="md-nav" aria-label="Market data">${nav}</nav>
-  <div class="md-title"><div><h1>${esc(p.h1)}</h1><p>${esc(p.description)}</p></div><div class="md-commands"><button id="mb-refresh" type="button">Refresh ↻</button></div></div>
-  <div class="mb-tools" id="desk-tool" tabindex="-1"><label><span>Find on this page</span><input id="mb-filter" type="search" placeholder="Name or symbol" autocomplete="off" maxlength="60"></label><p id="mb-status" class="md-meta" role="status">Loading quotes…</p></div>
-  <div id="mb-tables"></div>
+  <div class="md-title"><div><h1>${esc(p.h1)}</h1><p>${esc(p.description)}</p></div><div class="md-commands"><button id="mb-refresh" type="button" disabled>Refresh ↻</button></div></div>
+  <div class="mb-tools" id="desk-tool" tabindex="-1"><label><span>Find on this page</span><input id="mb-filter" type="search" placeholder="Name or symbol" autocomplete="off" maxlength="60" disabled></label><p id="mb-status" class="md-meta" role="status"></p></div>
+  <div id="mb-tables"><section class="md-notes" aria-label="Instruments covered">${coverage}</section></div>
   <noscript>Enable JavaScript to see the latest quotes. <a href="/data-sources">View FYNX sources</a></noscript>${p.key === 'stocks' ? '\n  <section id="mb-movers" hidden></section>' : ''}
   <section id="mb-news" data-desk="${p.news}" hidden><h2>Latest news</h2><ul></ul><p class="md-meta"><a href="/news/${p.news}">More on this subject</a></p></section>
   <section class="md-notes" aria-label="How to read this page">${p.guides.map(([q, a]) => `<div><h2>${esc(q)}</h2><p>${esc(a)}</p></div>`).join('')}</section>

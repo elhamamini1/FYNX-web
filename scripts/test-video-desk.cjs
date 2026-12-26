@@ -146,3 +146,38 @@ test('opened videos appear under Recently watched on this device and can be clea
   assert.equal(doc.querySelector('[aria-label="Recently watched"]'), null);
   assert.equal(w.localStorage.getItem('fynx_video_recent_v1'), null);
 });
+
+test('video menu links clear stale search filters, including while the TV shelf is loading', async t => {
+  const {w, doc, finish} = await setup(t, {url: '/video#live'});
+  const current = () => doc.querySelector('.fxv-chip[aria-pressed=true]').textContent;
+  const search = doc.querySelector('#video-search');
+  const results = doc.querySelector('[data-video-results]');
+  const navigate = async hash => {
+    const changed = new Promise(resolve => w.addEventListener('hashchange', resolve, {once: true}));
+    w.location.hash = hash;
+    await changed;
+  };
+  assert.equal(current(), 'Live');
+  for (const label of ['Interviews', 'Documentaries']) {
+    search.value = 'unmatched';
+    await navigate(label.toLowerCase());
+    assert.equal(current(), label);
+    assert.equal(search.value, '');
+    assert.equal(results.hidden, false);
+  }
+  const scrolled = [];
+  w.HTMLElement.prototype.scrollIntoView = function () { scrolled.push(this.id); };
+  search.value = 'unmatched';
+  await navigate('tv');
+  assert.equal(current(), 'All');
+  assert.equal(doc.querySelector('[data-video-rows]').hidden, false);
+  finish(); await tick();
+  assert.deepEqual(scrolled, ['broadcasts']);
+  await navigate('live');
+  assert.equal(results.querySelector('.fxv-title').textContent, stream.title);
+  results.querySelector('.fxv-clear').click();
+  assert.equal(w.location.hash, '');
+  assert.equal(current(), 'All');
+  await navigate('live');
+  assert.equal(current(), 'Live');
+});

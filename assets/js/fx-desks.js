@@ -159,7 +159,7 @@
     rows.replaceChildren(recentSlot, onAir, archive);
     renderRecent();
     window.addEventListener('fynx:consent', renderRecent);
-    let requestedBroadcasts = location.hash === '#broadcasts';
+    let requestedBroadcasts = false;
     const activeFilters = () => showResults(search.value.trim(), FILTERS[chipIndex][1], FILTERS[chipIndex][0]);
     const scrollMode = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
     const TOPICS = [
@@ -351,14 +351,28 @@
       }
     }
     let chipIndex = 0;
-    function setChip(i) { chipIndex = i; chips.querySelectorAll('button').forEach((b, n) => b.setAttribute('aria-pressed', String(n === i))); }
+    function setChip(i, fromLink = false) {
+      requestedBroadcasts = false;
+      chipIndex = i;
+      chips.querySelectorAll('button').forEach((b, n) => b.setAttribute('aria-pressed', String(n === i)));
+      if (fromLink) return;
+      // Keep the current shelf shareable. Leaving it must let the same menu link work again.
+      const url = new URL(location.href), key = FILTERS[i][0].toLowerCase();
+      url.hash = i && /^[a-z]+$/.test(key) ? key : '';
+      if (url.hash !== location.hash) history.replaceState(history.state, '', url);
+    }
     FILTERS.forEach(([label, rx], i) => { const b = el('button', 'fxv-chip', label); b.type = 'button'; b.setAttribute('aria-pressed', String(i === 0)); b.addEventListener('click', () => { setChip(i); showResults(search.value.trim(), rx, label); }); chips.append(b); });
-    function openShelf(){
-      const key=location.hash.slice(1);
-      if(key==='tv'||key==='broadcasts'){setChip(0);activeFilters();onAir.scrollIntoView({block:'start'});return;}
-      const index=FILTERS.findIndex(([label])=>label.toLowerCase()===key);
-      if (index<0)return;
-      setChip(index);activeFilters();chips.scrollIntoView({block:'start'});
+    function openShelf() {
+      const key = location.hash.slice(1);
+      const broadcasts = key === 'tv' || key === 'broadcasts';
+      const index = broadcasts || !key ? 0 : FILTERS.findIndex(([label]) => label.toLowerCase() === key);
+      if (index < 0) return;
+      // A new menu destination must not inherit the previous search or hide the broadcast rows.
+      search.value = '';
+      setChip(index, true);
+      activeFilters();
+      requestedBroadcasts = broadcasts && !onAir.children.length;
+      if (!requestedBroadcasts && key) (broadcasts ? onAir : chips).scrollIntoView?.({block: 'start'});
     }
     window.addEventListener('hashchange',openShelf);
     if(location.hash) openShelf();

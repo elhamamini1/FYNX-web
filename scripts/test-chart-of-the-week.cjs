@@ -46,3 +46,15 @@ test('Large and small units read naturally, and missing data is said plainly', a
   }
   const w = await open(null); assert.match(w.document.getElementById('cp-chart').textContent, /could not be loaded/); w.close();
 });
+
+test('a failed chart request can recover without a page reload', async () => {
+  const w = await open(null);
+  try {
+    const host = w.document.getElementById('cp-chart');
+    w.fetch = async () => ({ok:true, json:async () => ({series})});
+    host.querySelector('button').click();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.ok(host.querySelector('svg'));
+    assert.equal(w.document.querySelectorAll('#cp-chart-list [aria-current="true"]').length, 1);
+  } finally { w.close(); }
+});

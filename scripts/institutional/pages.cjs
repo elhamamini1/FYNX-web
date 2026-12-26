@@ -78,7 +78,16 @@ function report(r, {newer, older, others = []} = {}) {
   const P = PRODUCTS[r.product], free = r.sections.filter(s => s.tier === 'free'), pro = r.sections.filter(s => s.tier !== 'free'), day = C.longDate(r.date), tables = pro.flatMap(s => s.blocks).filter(b => b.k === 'table').length, charts = pro.flatMap(s => s.blocks).filter(b => ['line', 'curve', 'heat', 'matrix'].includes(b.k)).length;
   const file = `research/${r.id}.html`, withdrawn = r.status === 'withdrawn', used = [...new Set([...r.summary.flatMap(x => x.refs), ...r.sections.flatMap(refsIn)].map(x => x.src))].filter(x => x !== 'fynx');
   const toc = r.sections.map(s => `<li><a href="#${s.id}">${esc(s.title)}</a>${!r.open && s.tier !== 'free' ? '<small>Pro</small>' : ''}</li>`).join('');
-  const lead = r.summary.map(x => x.text), description = cut(`${P.name} for ${C.shortDate(r.date)}. ${lead.join(' ')}`, 158);
+  // Use a complete headline clause when it fits. Keep the full headline in the report.
+  const edition = `${P.name}, ${C.shortDate(r.date)}, ${r.date.slice(0, 4)}`;
+  const specific = `${edition}: ${r.headline.split(/[;:]/)[0]}`;
+  const title = `${specific.length <= 61 ? specific : edition} | FYNX`;
+  let description = edition + '.';
+  for (const {text} of r.summary) {
+    if (description.length + text.length + 1 > 158) break;
+    description += ' ' + text;
+  }
+  if (description === edition + '.') description = cut(description + ' ' + (r.summary[0]?.text || r.headline), 158);
   const notes = [r.late ? `<p class="ir-alert">This edition was due at ${C.clock(Date.parse(r.scheduledFor))} and was published late.</p>` : '', r.backfilled ? '<p class="ir-alert">This is a first edition, prepared on the day the product was set up. It was not published on the regular schedule.</p>' : '', ...r.corrections.map(c => `<p class="ir-alert" id="corrections"><strong>${c.kind === 'revision' ? 'Data revision' : 'Correction'}, ${et(c.at)}.</strong> ${esc(c.note)}</p>`)].join('');
   const proBody = `${pro.map(section).join('\n')}<script type="application/json" id="ir-report">${json({id: r.id, product: r.product, name: P.name, date: r.date, publishedAt: r.publishedAt, summary: r.summary, sections: r.sections, metrics: r.metrics, session: r.session})}</script>`;
   const preview = pro.length && !r.open ? `<section class="ir-preview" data-ir-preview aria-labelledby="ir-preview-h"><h2 id="ir-preview-h">In the full report</h2><p>${pro.length} more sections with ${tables} tables${charts ? ` and ${charts} charts` : ''}, each with its sources.</p><ul>${pro.map(s => `<li>${esc(s.title)}</li>`).join('')}</ul><p>${others.sample ? `<a href="${urlOf(others.sample)}">Read a complete ${esc(nameOf(others.sample.product))} free</a>. ` : ''}Membership also opens My Note, the research assistant and every past report in full.</p></section>` : '';
@@ -100,7 +109,7 @@ ${r.versions.length > 1 ? `<h3>Versions</h3><ul class="ir-gaps">${r.versions.map
 <nav class="ir-pager" aria-label="Other editions">${older ? `<a href="${urlOf(older)}"><small>Previous ${esc(P.name)}</small><b>${esc(older.headline)}</b></a>` : ''}${newer ? `<a href="${urlOf(newer)}"><small>Next ${esc(P.name)}</small><b>${esc(newer.headline)}</b></a>` : ''}<a href="${P.path}"><small>All editions</small><b>${esc(P.name)} archive</b></a></nav>
 </article>`;
   const schema = [{'@type': 'Article', headline: cut(r.headline, 110), description, mainEntityOfPage: SITE + '/research/' + r.id, datePublished: r.publishedAt, dateModified: r.updatedAt, inLanguage: 'en', articleSection: P.name, image: SITE + '/assets/social/fynx-research.png', author: {'@type': 'Organization', name: 'FYNX Institutional Research', url: SITE + '/research/methodology'}, publisher: {'@type': 'Organization', name: 'FYNX Finance World', url: SITE + '/', logo: {'@type': 'ImageObject', url: SITE + '/apple-touch-icon.png', width: 180, height: 180}}, isAccessibleForFree: !!r.open, ...(r.open ? {} : {hasPart: {'@type': 'WebPageElement', isAccessibleForFree: false, cssSelector: '.member-article'}}), isBasedOn: used.map(id => SOURCES[id].url)}];
-  return {file, html: page(file, {title: `${P.name}, ${C.shortDate(r.date)}, ${r.date.slice(0, 4)}: ${cut(r.headline.split(/[;:]/)[0], 52)} | FYNX`, description, body, schema: withdrawn ? [] : schema, noindex: withdrawn, scripts: ['answers-core.js', 'personal-core.js', 'research.js'], crumbs: [[P.name, P.path], [C.shortDate(r.date), null]]})};
+  return {file, html: page(file, {title, description, body, schema: withdrawn ? [] : schema, noindex: withdrawn, scripts: ['answers-core.js', 'personal-core.js', 'research.js'], crumbs: [[P.name, P.path], [C.shortDate(r.date), null]]})};
 }
 
 /* ---- lists and product pages ---- */

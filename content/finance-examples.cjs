@@ -8,6 +8,24 @@ const years = m => { const y = Math.floor(m / 12), r = m % 12; return [y ? `${y}
 const eg = (title, intro, head, rows, note) => ({title, intro, head, rows, note});
 module.exports = {
   /* Personal finance */
+  'personal-finance/income-and-expenses': eg('How a one-time bill changes your monthly cash flow',
+    'Suppose you take home $3,200 and spend $2,700 most months. In February a $650 repair comes out of the same account.',
+    ['Month', 'Take-home pay', 'Spending', 'Cash left'],
+    () => ['January', 'February', 'March'].map((name, i) => {
+      const month = `2026-0${i + 1}`, date = month + '-01';
+      const tx = [{date, type: 'in', cat: 'Salary', amount: 3200}, {date, type: 'out', cat: 'Other spending', amount: 2700}];
+      if (i === 1) tx.push({date, type: 'out', cat: 'Transport', amount: 650});
+      const r = M.month(tx, month);
+      return [name, usd(r.income), usd(r.spent), usd(r.left)];
+    }), 'The repair used the usual $500 surplus and another $150 from savings. Enter it once in February so it stays out of your recurring bills.'),
+  'personal-finance/net-worth': eg('What happens when you pay a debt with savings?',
+    'Start with $8,000 in cash, $12,000 in investments and a $5,000 loan. Each row shows a different payment from the same starting point, with no fees or interest.',
+    ['Payment', 'Cash left', 'Total assets', 'Debt left', 'Net worth'],
+    () => [0, 1000, 5000].map(payment => {
+      const cash = 8000 - payment;
+      const r = M.netWorth({assets: [{kind: 'cash', value: cash}], holdings: [{value: 12000}], debts: [{kind: 'personal', balance: 5000 - payment}]});
+      return [usd(payment), usd(cash), usd(r.assets), usd(r.debts), usd(r.net)];
+    }), 'Cash and debt fall by the same amount, so net worth stays at $15,000. Count investments once, even if they appear on your bank statement.'),
   'personal-finance/budgeting': eg('What a monthly limit adds up to in a year', 'Small regular costs are easy to miss. Multiply a monthly limit by 12 to see what you are really deciding.', ['Monthly limit', 'In a year', 'In five years'], () => [50, 100, 250, 500, 1000].map(v => [usd(v), usd(v * 12), usd(v * 60)]), 'Try cutting one limit by $50 and look at the yearly figure again.'),
   'personal-finance/debt-planner': eg('How an extra payment changes the finish date', 'Two debts: a $6,000 card at 22% with a $180 payment, and a $9,000 loan at 9% with a $220 payment. Extra money goes to the highest rate first.', ['Extra a month', 'Debt-free in', 'Total interest'], () => [0, 50, 100, 200, 400].map(extra => { const r = M.debtPlan([{id: 'a', name: 'Card', apr: 22, balance: 6000, payment: 180}, {id: 'b', name: 'Loan', apr: 9, balance: 9000, payment: 220}], extra, 'avalanche'); return [usd(extra), years(r.months), usd(r.interest)]; }), 'Assumes fixed rates, no new spending and every payment on time.'),
   'personal-finance/savings-goals': eg('Months needed to save $10,000', 'Starting from zero, with 4% interest a year added monthly. The monthly amount matters far more than the rate at first.', ['You save a month', 'Goal reached in', 'You put in'], () => [150, 250, 400, 600, 1000].map(v => { const r = M.goal({target: 10000, saved: 0, monthly: v, apr: 4}, '2026-01-01'); return [usd(v), years(r.months), usd(v * r.months)]; }), 'Savings rates change, and tax on interest is left out.'),

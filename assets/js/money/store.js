@@ -29,7 +29,10 @@
     accountRows() { return this.remote.sync.records(DOMAIN).filter(r => r.id.startsWith(PREFIX) && KINDS.includes(kindOf(r.id))); }
     readDevice() {
       this.chunks = new Map(); this.unreadable = false; this.cache.clear();
-      try { const raw = this.storage.getItem(KEY); if (!raw) return; const saved = JSON.parse(raw); if (saved.version !== 1 || typeof saved.records !== 'object') throw Error();
+      let raw;
+      try { raw = this.storage.getItem(KEY); this.storageBlocked = false; }
+      catch (_) { this.storageBlocked = this.unreadable = true; return; }
+      try { if (!raw) return; const saved = JSON.parse(raw); if (saved.version !== 1 || typeof saved.records !== 'object') throw Error();
         for (const [id, items] of Object.entries(saved.records)) if (id.startsWith(PREFIX) && KINDS.includes(kindOf(id))) this.chunks.set(id, valid(kindOf(id), items)); }
       catch (_) { this.unreadable = true; }
     }
@@ -58,6 +61,7 @@
     }
     saveDevice(byChunk) {
       this.readDevice(); // Another tab may have saved since this page was opened.
+      if (this.storageBlocked) throw Error('This browser blocks storage. Enable site storage and reload to save your records.');
       if (this.unreadable) throw Error('The records saved in this browser cannot be read. Download them from My records before you save anything new.');
       const next = new Map(this.chunks); for (const [chunk, items] of byChunk) next.set(chunk, mergeItems(next.get(chunk), items).filter(x => !x.x)); this.writeDevice(next);
     }

@@ -166,3 +166,26 @@ test('the homepage publishes one FYNX site name on the current verified domain',
     assert.equal(data.canonical, sites[0].url);
   }
 });
+
+test('new library pages share their own preview and have one canonical breadcrumb trail', () => {
+  const cards = require('./catalog-social.cjs');
+  for (const file of ['personal-finance/budgeting.html','markets/options-activity.html','crypto/on-chain.html','research/morning-note.html','help.html','business-review.html']) {
+    assert.ok(cards.has(file), file);
+  }
+  assert.equal(new Set([...cards.values()].map(c => c.id)).size, cards.size);
+  for (const [file, card] of cards) {
+    const raw = fs.readFileSync(path.join(root, file), 'utf8');
+    const {html} = transformPage(file, raw);
+    const m = inspect(html), image = '/assets/social/products/' + card.id + '.png';
+    assert.doesNotMatch(m.meta.robots, /noindex/, file);
+    assert.equal(m.meta['og:image'], SITE + image, file);
+    assert.equal(m.meta['twitter:image'], SITE + image, file);
+    const bytes = fs.readFileSync(path.join(root, image));
+    assert.equal(bytes.readUInt32BE(16), 1200, file);
+    assert.equal(bytes.readUInt32BE(20), 630, file);
+    assert.ok((m.head.match(/href="\/assets\/css\/product-seo\.css/g) || []).length <= 1, file);
+    const trails = m.schemas.flatMap(s => s['@graph'] || [s]).filter(s => s['@type'] === 'BreadcrumbList');
+    assert.equal(trails.length, 1, file);
+    assert.equal(trails[0].itemListElement.at(-1).item, m.canonical, file);
+  }
+});

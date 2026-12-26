@@ -22,7 +22,9 @@ for (const file of pages) {
       if (url.origin !== 'https://www.fynxfinanceworld.com') continue;
       if (url.pathname.startsWith('/api/') && !/\.html$/.test(url.pathname) && !routes.has(url.pathname) && !fs.existsSync(path.join(root, url.pathname))) continue;
       checked++;
-      if (/\.html$/.test(url.pathname)) legacy.set(url.pathname, file);
+      // This historic URL looks like an options tool but goes to debt repayment.
+      // Keep the redirect for bookmarks and never advertise it as a calculator.
+      if (/\.html$/.test(url.pathname) || url.pathname === '/tools/options-payoff') legacy.set(url.pathname, file);
       const target = path.join(root, decodeURIComponent(url.pathname));
       if (!routes.has(url.pathname) && !(fs.existsSync(target) && fs.statSync(target).isFile())) broken.set(url.pathname, file);
     }

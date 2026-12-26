@@ -167,10 +167,10 @@ const SECTIONS = {
     launches: {every: 3 * HOUR, source: 'The Space Devs Launch Library 2', link: 'https://thespacedevs.com/llapi',
       run: async get => launches(await get('https://ll.thespacedevs.com/2.2.0/launch/upcoming/?limit=12&mode=normal&hide_recent_previous=true'))},
     spaceWeather: {every: HOUR, source: 'NOAA Space Weather Prediction Center', link: 'https://www.swpc.noaa.gov/',
-      run: async get => {
+      run: async (get, _getText, now) => {
         const [k, s, a] = await Promise.allSettled([get('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json'), get('https://services.swpc.noaa.gov/products/noaa-scales.json'), get('https://services.swpc.noaa.gov/products/alerts.json')]);
         if (k.status === 'rejected' && s.status === 'rejected') throw k.reason;
-        return {kp: k.status === 'fulfilled' ? kp(k.value) : [], scales: s.status === 'fulfilled' ? scales(s.value) : null, alerts: a.status === 'fulfilled' ? spaceAlerts(a.value) : []};
+        return {kp: k.status === 'fulfilled' ? kp(k.value) : [], scales: s.status === 'fulfilled' ? scales(s.value) : null, alerts: a.status === 'fulfilled' ? spaceAlerts(a.value, now) : []};
       }},
     co2: {every: DAY, source: 'NOAA Global Monitoring Laboratory, Mauna Loa Observatory', link: 'https://gml.noaa.gov/ccgg/trends/',
       run: async (get, getText) => ({unit: 'ppm', monthly: co2(await getText('https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_mm_mlo.csv'))})},
@@ -240,7 +240,7 @@ async function refresh(outDir, prevDir, request = fetch, now = Date.now()) {
       const old = prev[key];
       if (old?.data && now - Date.parse(old.fetchedAt) < s.every) { out[key] = old; report[`${file}.${key}`] = 'kept'; continue; }
       try {
-        out[key] = {source: s.source, link: s.link, fetchedAt: new Date(now).toISOString(), data: await s.run(get, getText)};
+        out[key] = {source: s.source, link: s.link, fetchedAt: new Date(now).toISOString(), data: await s.run(get, getText, now)};
         report[`${file}.${key}`] = 'fresh';
       } catch (e) {
         if (old?.data) out[key] = {...old, stale: true};

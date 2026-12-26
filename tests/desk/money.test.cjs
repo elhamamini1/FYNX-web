@@ -139,3 +139,72 @@ test('every topic has a tool, every button leads to a real page and section', ()
 });
 test('record text never reaches the page as markup', () => { for (const f of ['ui.js', 'pages.js', 'store.js']) assert.doesNotMatch(read('assets/js/money/' + f), /innerHTML|insertAdjacentHTML|outerHTML|document\.write|eval\(/); });
 test('My workspace leaves money records alone', () => { assert.match(read('assets/js/shared-workspace.js'), /startsWith\('money\.'\)/); });
+
+test('each public calculator has crawlable guides that lead back to the same tool', () => {
+  const {terms} = load();
+  for (const p of pages) {
+    const html = read(p.file);
+    const nav = html.match(/<nav class="mn-guides"[^>]*>(.*?)<\/nav>/)?.[1];
+    assert.ok(nav, p.file);
+    const slugs = [...nav.matchAll(/href="\/finance-map\/([a-z0-9-]+)"/g)].map(m => m[1]);
+    assert.ok(slugs.length && slugs.length <= 3, p.file);
+    for (const slug of slugs) {
+      assert.ok(terms.has(slug), slug);
+      assert.equal(topics.product(slug).url.split('#')[0], url(p), slug);
+    }
+    assert.ok(html.includes('href="#money-help"') && html.includes('id="money-help"'), p.file);
+  }
+});
+
+function moneyPage(t, page, blocked = false) {
+  const {JSDOM} = require('jsdom');
+  const {window} = new JSDOM(`<div class="mn" data-money="${page}"></div>`, {
+    url: 'https://www.fynxfinanceworld.com/personal-finance', runScripts: 'outside-only', pretendToBeVisual: true
+  });
+  t.after(() => window.close());
+  if (blocked) Object.defineProperty(window, 'localStorage', {get() { throw new Error('Storage disabled'); }});
+  for (const file of ['property-calc', 'desk/common', 'money/core', 'money/store', 'money/ui', 'finance/core', 'money/pages']) window.eval(read('assets/js/' + file + '.js'));
+  return window;
+}
+
+test('a loan can still be calculated when the browser blocks site storage', async t => {
+  const w = moneyPage(t, 'loans', true), form = w.document.querySelector('form');
+  const {store} = w.FynxMoneyUI;
+  assert.equal(store.storageBlocked, true);
+  await assert.rejects(store.save([{kind: 'settings', id: 'default', data: {currency: 'USD'}}]), /blocks storage/);
+  form.elements.amount.value = '1200';
+  form.elements.apr.value = '0';
+  form.elements.months.value = '12';
+  form.run();
+  assert.equal(w.document.querySelector('.mn-figures dd').textContent, '$100.00');
+});
+
+for (const [page, kind, category, amount, first, second, third] of [
+  ['budgeting', 'budgets', 'cat', 'amount', 'Housing', 'Utilities', 'Travel'],
+  ['investments', 'targets', 'kind', 'pct', 'stocks', 'bonds', 'gold']
+]) test(kind + ' prevent duplicate categories and move an edited record safely', async t => {
+  const w = moneyPage(t, page), {store} = w.FynxMoneyUI;
+  const block = [...w.document.querySelectorAll('form')].find(f => f.elements[category] && f.elements[amount] && !f.elements.type).closest('section');
+  const submit = async (cat, value) => {
+    const form = block.querySelector('form');
+    form.elements[category].value = cat;
+    form.elements[amount].value = value;
+    form.dispatchEvent(new w.Event('submit', {cancelable: true}));
+    await store.queue;
+    await new Promise(resolve => w.requestAnimationFrame(resolve));
+  };
+  await submit(first, '40');
+  await submit(second, '60');
+  await submit(first, '20');
+  assert.equal(store.list(kind).length, 2);
+  assert.equal(store.list(kind).find(r => r[category] === first)[amount], 40);
+  assert.ok(block.querySelector('[aria-invalid=true]'));
+  block.querySelector('button[aria-label^="Edit "]').click();
+  await submit(second, '50');
+  assert.ok(block.querySelector('[aria-invalid=true]'));
+  await submit(third, '30');
+  assert.equal(store.list(kind).length, 2);
+  assert.equal(store.list(kind).find(r => r[category] === third)[amount], 30);
+  assert.equal(store.list(kind).find(r => r[category] === second)[amount], 60);
+  assert.ok(!store.list(kind).some(r => r[category] === first));
+});

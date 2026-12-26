@@ -183,3 +183,18 @@ test('a linked earlier edition opens directly, the Weekly Edition renders, and a
   assert.match(w.document.querySelector('.ed-empty').textContent, /could not load/);
   assert.equal(w.document.querySelector('.ed-app').getAttribute('aria-busy'), null);
 });
+
+test('the print link targets the toolbar or a usable print button if the edition cannot load', async t => {
+  for (const ok of [true, false]) {
+    const w = page(sample, 'https://fynxnews.com/news/daily-edition#print', ok);
+    t.after(() => w.close());
+    let target;
+    w.HTMLElement.prototype.scrollIntoView = function () { target = this; };
+    await w.FynxEditions.mount(w.document.querySelector('[data-world-feature]'), 'daily');
+    assert.equal(w.document.querySelectorAll('#print').length, 1);
+    assert.equal(target, w.document.getElementById('print'));
+    assert.equal(w.printed, undefined);
+    w.document.querySelector('.ed-print').click();
+    assert.equal(w.printed, true);
+  }
+});
