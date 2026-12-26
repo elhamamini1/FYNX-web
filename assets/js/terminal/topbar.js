@@ -85,6 +85,7 @@
   account.label.textContent = 'Account'; account.button.setAttribute('aria-label', 'Account'); account.button.prepend(icon('user'));
 
   /* --- row 2: desks ---------------------------------------------------------------------------------- */
+  const INVESTING = [['ideas', 'Stock ideas'], ['fair', 'Fair value'], ['divs', 'Dividend records'], ['bigmoney', 'Big investors'], ['ipos', 'IPO watch'], ['gauges', 'Market valuation']];
   const deskOf = name => [...list.children].find(b => text(b) === name);
   function group(id, name) {
     const m = menu('fx-tb-' + id, 'fx-tb-group', pop => {
@@ -95,6 +96,7 @@
         if (finite(v)) r.append(el('span', 'fx-tb-val', ten ? 'US 10Y' : lead[0]), el('span', 'fx-tb-num ' + T.tone(v), T.signed(v, ten ? 1 : 2, ten ? 'bp' : '%')));
         pop.append(r);
       }
+      if (id === 'research') INVESTING.filter(x => T.PAGE_NAMES.includes(x[0].toUpperCase())).forEach(([page, label], i) => pop.append(row(label, '', () => T.openPage(page), i ? '' : 'line')));
     });
     m.paint = () => { const on = [...list.children].find(b => DESKS[text(b)]?.[1] === id && b.matches('.on,.base')); m.label.textContent = on ? `${name}: ${DESKS[text(on)][0]}` : name; m.button.classList.toggle('on', !!on?.classList.contains('on')); m.button.classList.toggle('base', !!on?.classList.contains('base')); m.wrap.hidden = ![...list.children].some(b => DESKS[text(b)]?.[1] === id); };
     return m;

@@ -6,9 +6,9 @@ html body.fx-terminal th.iv-co{min-width:150px;max-width:280px;white-space:norma
 .iv-co small{display:block;font-size:10.5px;font-weight:400;color:var(--mu)}.iv-co small.fx-warn{color:var(--am)}
 html body.fx-terminal .iv-tk{background:none;border:0;padding:0;color:var(--am);font:700 12px 'IBM Plex Mono',monospace;text-align:left}
 html body.fx-terminal .iv-tk:hover{text-decoration:underline}
-html body.fx-terminal .iv-table td.iv-text{white-space:normal;min-width:110px;text-align:left!important;font-family:inherit}
+html body.fx-terminal .iv-table :is(td,th).iv-text{white-space:normal;min-width:110px;text-align:left!important;font-family:inherit}
 html body.fx-terminal .iv-page .pg-tabs{flex-wrap:wrap;margin:8px 0}
-.iv-line{margin:12px 0 4px;font-size:14px;font-weight:600}
+.iv-line{color:var(--tx);margin:12px 0 4px;font-size:14px;font-weight:600}
 .iv-rule{margin:0 0 12px;max-width:86ch;color:var(--mu)}.iv-rule summary{cursor:pointer;font-size:11.5px;min-height:26px}
 .iv-meth{margin:12px 0;border-top:1px solid var(--ln);max-width:940px}.iv-meth details{border-bottom:1px solid var(--ln)}
 .iv-meth summary{display:grid;grid-template-columns:230px minmax(0,1fr) 170px;gap:14px;align-items:center;min-height:34px;cursor:pointer;list-style:none;font-size:12px}.iv-meth summary::-webkit-details-marker{display:none}
@@ -16,7 +16,7 @@ html body.fx-terminal .iv-page .pg-tabs{flex-wrap:wrap;margin:8px 0}
 .iv-tr{position:relative;height:12px;background:var(--ln)}.iv-tr i{position:absolute;inset:0 auto 0 0;background:var(--dn)}.iv-tr i.up{background:var(--up)}.iv-tr b{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--tx)}
 .iv-as{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin:14px 0}.iv-as label{display:flex;flex-direction:column;gap:3px;font-size:10.5px;color:var(--mu)}
 html body.fx-terminal :is(.iv-as input,.iv-sel){min-height:30px;padding:0 8px!important;background:#000!important;color:var(--tx)!important;border:1px solid var(--ln2)!important;border-radius:0!important;font:12px 'IBM Plex Mono',monospace}.iv-as input{width:110px}html body.fx-terminal .iv-sel{max-width:100%;margin:8px 0}
-html body.fx-terminal .iv-as button{min-height:30px;padding:0 14px;background:var(--am);color:#000;border:0;font-weight:800}
+html body.fx-terminal .iv-as button{min-height:30px;padding:0 14px;background:var(--am)!important;color:#000!important;border:0;font-weight:800}
 .iv-ck{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px 22px}html body.fx-terminal .iv-ck h3{font:700 11px 'IBM Plex Mono',monospace;color:var(--am);margin:0 0 4px}html body.fx-terminal .iv-ck p{margin:0;font-size:11.5px;line-height:1.65}.iv-ck p:not(.fx-dim) span{color:var(--tx)}
 html body.fx-terminal .iv-big{font:700 24px 'IBM Plex Mono',monospace;margin:2px 0}
 @media(max-width:700px){.iv-meth summary{grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;padding:9px 0}.iv-meth .iv-tr{grid-column:1/-1;grid-row:2}}
