@@ -70,6 +70,51 @@
   <nav class="md-nav" aria-label="Explore FYNX"><a href="/help">Help</a><a href="/submit-a-tip">Submit a tip</a><a href="/events">Events and Q&amp;A</a><a href="/graphics">Graphics</a><a href="/chart-of-the-week">Chart of the Week</a><a href="/explainers">Explainers</a><a href="/schools" aria-current="page">Schools</a><a href="/originals">Originals</a><a href="/updates">What’s new</a><a href="/press">Press</a><a href="/careers">Careers</a><a href="/lists">Lists</a><a href="/topics">All topics</a><a href="/apps">Apps</a><a href="/member-benefits">Member benefits</a></nav>
   <div class="md-title"><div><h1>FYNX for Schools</h1><p>Free material for teaching money and markets. Students can read it without an account.</p></div></div>
   <div id="desk-tool" tabindex="-1">
+<section class="cp-section" id="classroom" aria-labelledby="school-assignment">
+  <h2 id="school-assignment">What happens to a $10,000 portfolio?</h2>
+  <div class="cp-two">
+    <div>
+      <p>Start with two fictional stocks and $2,000 in cash. Calculate each stock’s new value, then add the unchanged cash. Ignore fees, dividends and interest.</p>
+      <form id="class-portfolio" class="cp-form" autocomplete="off" hidden>
+        <label for="class-mix">Starting positions</label>
+        <select id="class-mix">
+          <option value="4000">A $4,000 · B $4,000</option>
+          <option value="6000">A $6,000 · B $2,000</option>
+          <option value="2000">A $2,000 · B $6,000</option>
+        </select>
+        <label for="class-move">One-day price changes</label>
+        <select id="class-move">
+          <option value="10,-5">A rises 10% · B falls 5%</option>
+          <option value="-15,5">A falls 15% · B rises 5%</option>
+          <option value="-10,-10">Both fall 10%</option>
+          <option value="5,-5">A rises 5% · B falls 5%</option>
+        </select>
+        <label for="class-first">Ending value of stock A (USD)</label>
+        <input id="class-first" type="number" min="0" step="1" required inputmode="numeric">
+        <label for="class-total">Ending portfolio including cash (USD)</label>
+        <input id="class-total" type="number" min="0" step="1" required inputmode="numeric">
+        <button type="submit" class="md-primary">Check answers</button>
+        <button type="reset">Reset</button>
+        <p id="class-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+        <small>Practice only. This exercise checks answers in your browser without saving or sending them.</small>
+      </form>
+      <noscript>Try this on paper. Start with $4,000 in A and $4,000 in B. A rises 10% while B falls 5%. What is A worth now? What is the portfolio worth including cash?</noscript>
+    </div>
+    <div>
+      <h3>Class assignment · 20 minutes</h3>
+      <ol class="cp-list">
+        <li>Keep the price changes fixed. Try two different starting positions and explain why the results differ or stay the same.</li>
+        <li>Choose two US stocks in <a href="/paper-trading">Paper Trading</a>. Use only $10,000 of the simulator’s $100,000. Record the quantity and delayed price of each simulated purchase.</li>
+        <li>Enter the same positions in the <a href="/research/notebook#classroom">Portfolio Notebook</a>. Note any unspent cash separately. Test a rate increase and a cut of 50 basis points each.</li>
+        <li>Give one reason for each choice using a <a href="/company">company filing</a>. Explain what evidence would change your mind. Download the notebook before leaving.</li>
+      </ol>
+      <details class="cp-faq"><summary>Teacher rubric · 5 points</summary>
+        <p>Give one point each for the calculation for A, the total including cash, the comparison between allocations, a simulated purchase record within budget, and a filing-backed explanation of the two rate scenarios. Grade reasoning independently of gains or losses.</p>
+      </details>
+    </div>
+  </div>
+</section>
+<script src="/assets/js/school-portfolio.js?v=20261226-classroom-1" defer></script>
 <section class="cp-section"><h2>Learn</h2><ul class="cp-cards"><li><a href="/learn/paths"><strong>Learn Paths</strong><span>Courses that go from the basics to harder subjects.</span></a></li><li><a href="/explainers"><strong>Explainers</strong><span>Short answers to common questions.</span></a></li><li><a href="/trading-glossary"><strong>Trading glossary</strong><span>Plain meanings of finance words.</span></a></li><li><a href="/finance-map"><strong>Finance Map</strong><span>All of finance on one page, with a page for each of 691 subjects.</span></a></li></ul></section><section class="cp-section"><h2>Practice</h2><ul class="cp-cards"><li><a href="/trading-quizzes"><strong>Quizzes</strong><span>Check what the class remembers.</span></a></li><li><a href="/paper-trading"><strong>Paper Trading</strong><span>Practice with pretend money and delayed prices.</span></a></li><li><a href="/news/puzzles"><strong>Crossword and puzzles</strong><span>A new set about money every day.</span></a></li><li><a href="/tools/compound"><strong>Compound growth calculator</strong><span>See what time does to savings and debt.</span></a></li></ul></section><section class="cp-section" id="activities"><h2>Three activities for one lesson</h2><ol class="cp-list"><li><strong>Read one headline two ways.</strong> Choose a story in <a href="/news/economics">Economics</a>. One group lists the facts, the other lists the opinions. Compare the lists.</li><li><strong>Plan a month.</strong> Give each group an invented income. Use the <a href="/personal-finance/budgeting">budget planner</a> to cover rent, food and travel, then add a surprise bill.</li><li><strong>Explain a chart.</strong> Open the <a href="/chart-of-the-week">Chart of the Week</a>. Ask what rose, over what period, and what the chart leaves out.</li></ol></section><section class="cp-section"><h2>Before you use it in class</h2><ul class="cp-list"><li>Pages show headlines from other publishers. Open them first and check that they suit the age of your students.</li><li>Students should not enter real bank details or other private information in any tool.</li><li>FYNX teaches how markets work. It does not give investment advice.</li></ul><p>Questions from a school? Write to <a href="mailto:fynxteam5@gmail.com?subject=FYNX%20for%20Schools">fynxteam5@gmail.com</a>.</p></section>
   </div>
 </main><footer class="discovery-footer"><a href="/explore">All resources</a><a href="/contact">Contact</a><a href="/risk-disclosure">Risk disclosure</a><span>FYNX Finance World · Tools for your own research.</span></footer>

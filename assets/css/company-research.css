@@ -1,0 +1,66 @@
+body.discovery-page>main.ci{width:min(1200px,94%);margin:0 auto;padding:18px 0 55px;color:var(--fynx-text);font:15px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+.ci [hidden]{display:none!important}
+.ci :is(h1,h2,h3,p){margin:0 0 10px}
+.ci h1{font-size:clamp(32px,4vw,56px)!important;line-height:1.06;letter-spacing:-.045em}
+.ci h2{font-size:clamp(21px,2vw,28px);letter-spacing:-.025em;line-height:1.2}
+.ci .ci-label,.ci small,.ci-foot,.ci label{display:block;font-size:13px;color:var(--fynx-muted)}
+.ci .ci-label{color:var(--fynx-accent);letter-spacing:.1em;font-weight:700}
+.ci a{color:var(--fynx-accent);text-underline-offset:3px;text-decoration:underline}
+.ci :is(.ci-links,.ci-tabs,.ci-bar,form,.ci-row){display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.ci :is(.ci-bar,form){align-items:flex-end;margin:12px 0}
+.ci .ci-bar{justify-content:space-between;margin-top:24px}
+.ci .ci-tabs,.ci .ci-links{border-bottom:1px solid var(--fynx-line);padding:6px 0;font-size:14px}
+.ci .ci-links a,.ci .ci-tabs a{display:inline-flex;align-items:center;min-height:42px;text-decoration:none;font-weight:600}
+.ci .ci-tabs a{color:var(--fynx-muted);border-bottom:3px solid transparent}
+.ci .ci-tabs [aria-current],.ci .ci-tabs a:hover{color:var(--fynx-text);border-color:var(--fynx-accent)}
+.ci .ci-links a:hover{text-decoration:underline}
+.ci .ci-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0}
+.ci section,.ci .ci-panel{min-width:0;border:1px solid var(--fynx-line);background:var(--fynx-panel);padding:clamp(14px,2.2vw,28px)}
+.ci .ci-full{grid-column:1/-1}
+.ci :is(button,select,input,textarea){box-sizing:border-box;max-width:100%;padding:9px 12px;border:1px solid var(--fynx-line);border-radius:4px;min-height:44px;background:var(--fynx-bg);color:var(--fynx-text);font:inherit;font-size:16px}
+.ci :is(input,textarea,select){display:block;margin-top:4px;width:100%}
+.ci label{max-width:100%;min-width:0;font-weight:550}
+.ci button{cursor:pointer;color:var(--fynx-on-accent);background:var(--fynx-accent);font-size:14px;font-weight:650}
+.ci button:disabled{opacity:.6;cursor:wait}
+.ci button:hover{filter:brightness(.89)}
+.ci .ci-quiet{background:transparent;color:var(--fynx-text)}
+.ci :is(.ci-row,li){border-top:1px solid var(--fynx-line);padding:10px 0}
+.ci .ci-row{justify-content:space-between;font-variant-numeric:tabular-nums}
+.ci ul{list-style:none;padding:0}
+.ci svg{width:100%;display:block;color:var(--fynx-accent);margin:12px 0}
+.ci .ci-price{font-size:32px;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.ci .ci-foot{margin-top:30px;border-top:1px solid var(--fynx-line);padding-top:15px}
+.ci .ci-wide{flex:1 1 260px}
+.ci summary{cursor:pointer;font-weight:650;padding:10px 0}
+@media(max-width:780px){
+  .ci .ci-grid{grid-template-columns:minmax(0,1fr)}
+  .ci .ci-tabs{flex-wrap:nowrap;overflow:auto;white-space:nowrap}
+  .ci .ci-tabs a{font-size:13px}
+  .ci form>label{flex:1 1 135px}
+  .ci .ci-bar form{width:100%}
+}
+@media print{
+  html,html body,body .ci,body .ci *{color:black!important;background:white!important;box-shadow:none!important}
+  body:has(main.ci)>:not(main),body .ci :is(button,form,nav,.ci-hide-print){display:none!important}
+  body .ci .ci-grid{display:block}
+  body .ci section{break-inside:avoid;border:none;padding:10px 0}
+  body .ci a[href^="https"]:after{content:" (" attr(href) ")";font-size:10px}
+}
+.ci input[type=range]{accent-color:var(--fynx-accent);padding:0}
+.ci #annual .ci-row{display:grid;grid-template-columns:1.4fr repeat(2,1fr);gap:6px;font-size:clamp(12px,2vw,15px)}
+.ci #annual .ci-row>:not(:first-child){text-align:right}
+.ci #positions section{margin-top:16px}
+.ci :is(#scenario,#notice,#file-status){margin-top:12px;font-weight:600}
+.ci input:invalid:not(:placeholder-shown):focus{border-color:currentColor}
+.ci #annual,.ci #classroom{scroll-margin-top:180px}
+/* Once a ticker is open, put the company and its results above the fold. */
+body.discovery-page>main.ci:has(#company-work:not([hidden])){padding-top:6px!important}
+.ci:has(#company-work:not([hidden])) .ci-bar{margin:12px 0 0;align-items:center}
+.ci:has(#company-work:not([hidden])) h1{font-size:clamp(22px,3vw,32px)!important}
+.ci:has(#company-work:not([hidden])) :is(.ci-label,[aria-label="Company research examples"],#company-message:empty){display:none}
+.ci:has(#company-work:not([hidden])) form{margin:0}
+.ci :is(#economy,#risk-markets,#risk-alerts,#replay){scroll-margin-top:190px}
+@media(max-width:780px){
+  .ci #ticker-tools{overflow-x:auto;flex-wrap:nowrap;white-space:nowrap}
+  .ci .ci-bar h1{margin-bottom:4px}
+}

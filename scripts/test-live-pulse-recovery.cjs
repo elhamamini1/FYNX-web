@@ -401,3 +401,39 @@ test('ticker events cannot dismiss a failed pulse refresh or its retry action', 
     assert.equal(strip.classList.contains('is-stale'), false);
   } finally { app.close(); }
 });
+
+test('a ticker loaded before the strip keeps price, comparison and provider together', async () => {
+  const app = setup('different-symbol');
+  try {
+    const w = app.w;
+    await settle();
+    w.document.body.setAttribute('data-fynx-terminal', '');
+    const quote = {symbol:'BTC-USD',price:49354.51,asOf:new Date().toISOString(),
+      source:'Coinbase Exchange',currency:'USD',basis:'24 hours',changePercent:-0.04};
+    w.FynxTerminalData = {
+      instruments:[{symbol:'BTC-USD',name:'Bitcoin',shortName:'BTC',group:'Crypto'}],
+      loadQuotes: async () => ({status:'fresh',quotes:{'BTC-USD':quote}})
+    };
+    const ticker = w.document.createElement('div');
+    ticker.setAttribute('data-terminal-ticker','');
+    w.document.body.prepend(ticker);
+    w.eval(fs.readFileSync(path.join(__dirname,'../assets/js/terminal-market-ui.js'),'utf8'));
+    await settle();
+    // Recreate the pulse after it missed the initial ticker event.
+    app.strip().remove();
+    w.eval(source);
+    await settle();
+    for (const row of [ticker, app.strip().querySelector('.lp-item')]) {
+      assert.match(row.textContent,/49,354\.51/);
+      assert.match(row.textContent,/0\.04% 24h/);
+      assert.match(row.textContent,/Indicative.*Coinbase Exchange/);
+      assert.equal(row.querySelector('time').dateTime, quote.asOf);
+    }
+    const snapshot = {symbol:quote.symbol,price:49100,asOf:quote.asOf,changePercent:12};
+    const select = q => w.FynxQuoteDisplay.observation(snapshot,{quotes:{[quote.symbol]:q}});
+    assert.equal(select({...quote,changePercent:null}).changePercent,null);
+    assert.equal(select({...quote,asOf:new Date(Date.now()+3600000).toISOString()}),snapshot);
+    assert.equal(select({...quote,asOf:new Date(Date.now()-3600000).toISOString()}),snapshot);
+    assert.equal(select({...quote,saved:true}),snapshot);
+  } finally { app.close(); }
+});

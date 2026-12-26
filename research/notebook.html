@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script src="/assets/js/site-theme-init.js?v=20261225-boards-2"></script><link rel="stylesheet" href="/assets/funded-system.css?v=20261224-black-1"><link rel="stylesheet" href="/assets/site-design.css?v=20261224-black-1"><link rel="stylesheet" href="/assets/discovery.css?v=20261224-black-1"><link rel="stylesheet" href="/assets/research-desk.css?v=20261224-black-1"><script src="/assets/js/journal-theme.js?v=20261224-black-1" defer=""></script>
+
+<!-- discovery-schema:start --><!-- discovery-schema:end -->
+<!-- terminal-design:start -->
+<link rel="stylesheet" href="/assets/css/terminal-shell.css?v=20261224-black-1">
+<link rel="stylesheet" href="/assets/css/terminal-workspace.css?v=20261028">
+<script src="/assets/js/news-reader-links.js?v=20261221-report-1" defer></script>
+<script src="/assets/js/newsroom-editions.js?v=20261206-clean-urls-1" defer></script>
+<script src="/assets/js/news-preferences.js?v=20261225-consent-1" defer></script>
+<script src="/assets/js/content-relevance.js?v=20261225-world-1" defer></script><script src="/assets/js/newsroom-media.js?v=20261221-story-photos-1" defer></script>
+<link rel="stylesheet" href="/assets/css/terminal-header.css?v=20261226-signals-1">
+<script src="/assets/js/market-intelligence-data.js?v=20261221-story-photos-1" defer></script>
+<script src="/assets/js/terminal-market-data.js?v=20261212-quality-1" defer></script>
+<script src="/assets/js/terminal-header.js?v=20261226-investing-2" defer></script>
+<script src="/assets/js/terminal-market-ui.js?v=20261212-quality-1" defer></script>
+<link rel="stylesheet" href="/assets/css/terminal-pages.css?v=20261224-black-1">
+<script src="/assets/js/terminal-pages.js?v=20261224-black-1" defer></script>
+<!-- terminal-design:end -->
+<!-- company-products:assets:start --><link rel="stylesheet" href="/assets/css/company-products.css?v=20261225-boards-2"><script src="/assets/js/company-products-data.js?v=20261225-boards-2" defer></script><script src="/assets/js/company-products.js?v=20261226-signals-1" defer></script><!-- company-products:assets:end -->
+
+<title>Portfolio Notebook and Interest Rate Scenarios | FYNX</title>
+<meta name="description" content="Build a personal market brief from US holdings. Test rate assumptions, follow headlines, record investment theses and check forecasts against observed prices.">
+<link rel="stylesheet" href="/assets/css/company-research.css?v=1">
+<!-- FYNX ADSENSE VERIFICATION START -->
+<meta name="google-adsense-account" content="ca-pub-8416444551809049">
+<!-- FYNX ADSENSE VERIFICATION END -->
+</head>
+<body data-fynx-layout="standalone" class="discovery-page research-page" data-fynx-terminal="">
+<!-- company-products:launch:start --><div id="fynx-products-launch" class="fp-launch"><a class="fp-trigger" data-company-products-open href="/products" aria-label="FYNX: Company & Products"><span class="fp-trigger-full">FYNX Products</span><span class="fp-trigger-short">Products</span><span aria-hidden="true">⌄</span></a></div><!-- company-products:launch:end -->
+<a class="discovery-skip" href="#ci-main">Skip to the tool</a>
+<header class="discovery-header"><a class="discovery-brand" href="/" aria-label="FYNX Finance World home">↗︎ FYNX<span>FINANCE WORLD</span></a><nav aria-label="Main navigation"><a href="/explore">Explore</a><a href="/home">Workspace ↗︎</a><button type="button" id="theme-toggle" data-theme-control="" aria-label="Switch color theme">◐ <span>Theme</span></button></nav></header>
+<!-- terminal-navigation:start -->
+<nav class="terminal-navigation" aria-label="Workspace navigation"><a href="/home">Home</a><a href="/journal">Journal</a><a href="/calculator">Calculator</a><a href="/news">News</a><a href="/calendar">Calendar</a><a href="/learn">Learn</a><a href="/explore">Explore</a><a href="/tools/research-desk">Research</a><a href="/quant-analyst">Quant Analyst<span class="quant-new-badge">NEW</span></a><a href="/edge-radar/">Edge Radar<span class="quant-new-badge">NEW</span></a><a href="/macro-desk">Macro Desk<span class="quant-new-badge">NEW</span></a><a href="/profile">Profile</a></nav>
+<!-- terminal-navigation:end -->
+
+<main id="ci-main" class="ci" tabindex="-1">
+<nav class="ci-tabs" aria-label="Research tools"><a href="/company">Company intelligence</a><a href="/research/notebook" aria-current="page">Portfolio notebook</a><a href="/research/global-risk">Global risk</a><a href="/research/my-note">My morning note</a><a href="/tools/research-desk">Research Desk</a></nav>
+<noscript>Enable JavaScript for interactive research. Source and research links remain available below.</noscript>
+
+<div class="ci-bar"><div><p class="ci-label">FYNX / RESEARCH</p><h1>Portfolio notebook</h1></div><button data-print>Print or save PDF</button></div>
+<p>Start with one US stock or ETF. Add up to ten to compare price moves, coverage and your own scenarios.</p>
+<p><small>This page keeps notes in memory until you leave. Download a copy to continue later or save dated forecasts to your account. The market and news requests use ticker symbols. They exclude share counts and notes. Use fictional holdings for class or team reviews.</small></p>
+<section>
+<h2>Build a briefing</h2>
+<form id="add-position" autocomplete="off">
+<label>Ticker<input id="symbol" required maxlength="10" placeholder="NVDA" autocapitalize="characters"></label>
+<label>Shares<input id="units" type="number" step="any" min="0.000001" max="100000000" required value="1"></label>
+<label>USD price override (optional)<input id="basis" type="number" step="any" min="0.000001" max="100000000" placeholder="Auto"></label>
+<button>Add position</button>
+</form>
+<div class="ci-links"><button class="ci-quiet" id="import-portfolio">Read Research Desk holdings</button><button class="ci-quiet" id="refresh">Refresh brief</button><a href="/tools/portfolio-tracker">Portfolio tracker</a><a href="/research/my-note">Morning note</a><a href="/tools/price-alerts">Price alerts</a></div>
+<p id="notice" role="status"></p>
+</section>
+<div id="positions"></div>
+<div class="ci-grid">
+<section><h2>What if interest rates change?</h2>
+<p>Set each stock’s assumed percentage return for a 1 percentage point rate increase. A negative assumption reverses for a rate cut.</p>
+<label>Rate change in basis points<input id="rate" type="number" required min="-500" max="500" step="1" value="25"></label>
+<p id="scenario" role="status"></p>
+<small>Linear scenario using the prices shown. Excludes cash, dividends, fees and other assets. It does not predict returns. Check historical reactions in <a href="/research/studies">Market Studies</a>.</small></section>
+<section><h2>Research files</h2>
+<p>Download your private notebook with share counts and assumptions. For a group, export a review copy containing only tickers, written notes, targets and dates. Check your notes for personal details before sharing.</p>
+<div class="ci-links"><button id="save-file">Download notebook</button><button id="share-file" class="ci-quiet">Export team review</button></div>
+<label>Open a notebook or review file<input id="open-file" type="file" accept=".json,application/json"></label>
+<p id="file-status" role="status"></p>
+<small>Imports add new tickers only. Nothing is posted or shared automatically.</small></section>
+</div>
+<section>
+<h2>Forecast archive</h2>
+<p>Save new research notes for positions with a target and a future review date. Each entry includes your thesis, counterargument and supplier notes. Share quantities and rate assumptions stay out. Manage these editable notes in <a href="/workspace#research-notes">My workspace</a>.</p>
+<div class="ci-links"><button id="archive-save">Save forecasts to my account</button><button id="archive-read" class="ci-quiet">Compare saved forecasts</button></div>
+<p id="archive-status" role="status"></p><div id="archive" aria-live="polite"></div>
+</section>
+<details class="ci-panel" id="classroom"><summary>Classroom exercise and team review</summary>
+<p>Give each analyst a fictional $10,000 budget. Choose two companies, enter shares and prices, and check that the total stays within budget. Find one claim in a filing for each thesis. Record a target and a review date before looking at other forecasts.</p>
+<p>Exchange review files. In the counterargument field, explain what would change your view. Test a 50 basis point increase and a 50 basis point cut. At review time, compare the observed price to the target and explain which assumption mattered most.</p>
+<a href="/paper-trading">Open the trading simulator →</a></details>
+
+<footer class="ci-foot">For independent research. Quotes may be delayed. Missing figures are unavailable, never assumed to be zero. <a href="/data-sources">Sources and limits</a> · <a href="/risk-disclosure">Risk disclosure</a></footer>
+</main><footer class="discovery-footer"><a href="/explore">All resources</a><a href="/contact">Contact</a><a href="/risk-disclosure">Risk disclosure</a><span>FYNX Finance World · Tools for your own research.</span></footer>
+
+<script src="/assets/js/desk/common.js?v=20261226-investing-1" defer></script>
+<script type="module" src="/assets/js/connected/notebook.js?v=1"></script>
+<script type="module" src="/assets/js/account-sync.js?v=20261210-sync-quota-1"></script>
+</body></html>

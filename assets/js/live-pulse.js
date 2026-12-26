@@ -1,15 +1,15 @@
 /* FYNX live pulse: a slim market strip (index, rates, FX, commodities, crypto) with 30-day
    sparklines, placed at the top of a page's <main>. Reads terminal-data/pulse.json, published
    every 15 minutes from the same delayed Yahoo Finance chart data the Terminal uses.
-   If the snapshot cannot be read the strip is simply not shown: no placeholder numbers. */
+   Missing snapshots expose a Retry action. When available, use the page ticker’s newer quotes. */
 (function () {
   'use strict';
-  const SRC = 'https://raw.githubusercontent.com/EA-LA/FYNX-web/terminal-data/pulse.json';
+  const SRC = 'https://raw.githubusercontent.com/elhamamini1/FYNX-web/terminal-data/pulse.json';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const num = v => typeof v === 'number' && isFinite(v);
   function fmt(sym, v) {
     if (!num(v)) return '—';
-    const d = /=X$/.test(sym) ? (v < 20 ? 4 : 2) : sym === '^TNX' || sym === '^VIX' ? 2 : v >= 1000 ? 0 : 2;
+    const d = /=X$/.test(sym) && v < 20 ? 4 : 2;
     return v.toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d}) + (sym === '^TNX' ? '%' : '');
   }
   function spark(values, up) {
@@ -28,19 +28,20 @@
       + '.lp-viewport{flex:1 1 auto;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}'
       + '.lp-track{display:flex;width:max-content;animation:lp-scroll var(--lp-dur,60s) linear infinite}.lp-strip:hover .lp-track,.lp-strip:focus-within .lp-track{animation-play-state:paused}'
       + '@keyframes lp-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}'
-      + '.lp-item{display:flex;align-items:center;gap:9px;padding:9px 16px;border-right:1px solid rgba(127,127,127,.14);text-decoration:none;color:inherit;white-space:nowrap}.lp-item:hover{background:rgba(127,127,127,.08)}'
+      + '.lp-item{display:flex;align-items:center;gap:9px;padding:7px 14px;border-right:1px solid rgba(127,127,127,.14);text-decoration:none;color:inherit;white-space:nowrap}.lp-item:hover{background:rgba(127,127,127,.08)}'
       + '.lp-name{font-size:11px;font-weight:700;opacity:.75}.lp-px{font:700 12px "IBM Plex Mono",ui-monospace,monospace}.lp-ch{font:800 11px "IBM Plex Mono",ui-monospace,monospace}'
+      + '.lp-provenance{display:grid;gap:1px;font:500 10px/1.2 system-ui,sans-serif}.lp-provenance time{font-size:10px;opacity:.8}.lp-provenance .lp-age{font-size:10px}'
       + '.lp-age{border:1px solid rgba(127,127,127,.3);border-radius:4px;padding:2px 4px;font:700 9px/1.1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.03em}'
       + '.lp-pos{color:#127a48}.lp-neg{color:#c42828}'
       + '.lp-spark{width:52px;height:18px}.lp-spark polyline{fill:none;stroke-width:1.5;vector-effect:non-scaling-stroke}.lp-spark .lp-up{stroke:#127a48}.lp-spark .lp-down{stroke:#c42828}'
-      + '.lp-asof{flex:0 0 auto;display:flex;align-items:center;padding:0 12px;font-size:10px;opacity:.6;border-left:1px solid rgba(127,127,127,.22)}'
+      + '.lp-asof{flex:0 0 auto;display:flex;align-items:center;padding:4px 12px;max-width:30%;font-size:10px;line-height:1.3;opacity:.85;border-left:1px solid rgba(127,127,127,.22)}'
       + '.lp-tag-txt{display:grid;gap:3px}.lp-tag-sub{display:none;font:600 8px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.08em;opacity:.75}'
       + '.lp-feedback{display:flex;align-items:center;flex:1 1 200px;gap:10px;flex-wrap:wrap;padding:6px 12px;font:600 11px/1.4 "IBM Plex Mono",ui-monospace,monospace;min-width:0}'
       + '.lp-feedback-text{flex:1 1 150px}.lp-retry{min-height:44px;min-width:60px;padding:7px 12px;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer}.lp-retry:disabled{opacity:.5;cursor:wait}.lp-retry:focus-visible{outline:2px solid currentColor;outline-offset:2px}'
       + '.lp-strip.is-stale .lp-feedback{flex-basis:100%;border-top:1px solid rgba(127,127,127,.22)}.lp-feedback[hidden],.lp-viewport[hidden],.lp-asof[hidden]{display:none!important}'
-      + '@media (max-width:640px){.lp-asof{display:none}.lp-tag-sub{display:block}.lp-tag{padding:0 10px}.lp-item{padding:8px 12px}}'
+      + '@media (max-width:640px){.lp-asof{display:none}.lp-tag-sub{display:block}.lp-tag{padding:0 8px}.lp-item{display:grid;grid-template-columns:auto auto auto;align-content:center;gap:2px 7px;padding:6px 15px}.lp-provenance{grid-column:1/-1}.lp-provenance .lp-age{padding:0;border:0}.lp-spark{display:none}}'
       + '@media (pointer:coarse){.lp-item{min-height:44px}}'
-      + '@media (prefers-reduced-motion:reduce){.lp-track{animation:none}.lp-viewport{overflow-x:auto}.lp-dot{animation:none}}';
+      + '@media (prefers-reduced-motion:reduce){.lp-track{animation:none}.lp-item[aria-hidden="true"]{display:none}.lp-viewport{overflow-x:auto}.lp-dot{animation:none}}';
     document.head.append(st);
   }
   // A successful download is not proof of a fresh market quote. This feed
@@ -78,11 +79,13 @@
     // One canonical quote per instrument: when the page's market ticker (FynxTerminalData, refreshed every 15 minutes)
     // has a newer quote for the same symbol, the strip shows that one instead of its 15-minute snapshot, so the
     // same page never shows two different EUR/USD prices.
-    const canon = canonical?.quotes || {};
     const merged = rawItems.map(i => {
-      const c = i && canon[i.symbol];
-      if (!c || !num(c.price) || !(Date.parse(c.asOf) > quoteTime(i))) return i;
-      return {...i, price: c.price, changePercent: num(c.changePercent) ? c.changePercent : i.changePercent, asOf: c.asOf, stale: false, canonical: true};
+      if (window.FynxQuoteDisplay) return window.FynxQuoteDisplay.observation(i, canonical);
+      // Older cached headers can still publish quote events.
+      const c = canonical?.quotes?.[i?.symbol];
+      if (!num(c?.price) || c.price <= 0 || !(quoteTime(c) >= quoteTime(i)) || quoteTime(c) > Date.now() + FUTURE_SKEW_ALLOWANCE) return i;
+      return {...i, price:c.price, changePercent:c.changePercent, asOf:c.asOf, source:c.source, basis:c.basis,
+        delayed:c.delayed, stale:!!(canonical.stale || c.saved || c.stale), canonical:true};
     });
     const items = merged.filter(i => i && num(i.price) &&
       typeof i.symbol === 'string' && !!i.symbol.trim() &&
@@ -101,12 +104,18 @@
       const s = Array.isArray(i.spark) && i.spark.length <= 365 && i.spark.every(num) ? i.spark : [];
       const up = s.length > 1 ? s[s.length - 1] >= s[0] : (ch || 0) >= 0;
       const trendLabel = s.length > 1 ? ' · 30-day trend' : '';
-      const asOf = new Date(quoteTime(i)).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+      const asOf = new Date(quoteTime(i)).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
       const ageNote = i.canonical ? 'Same quote as the market ticker' : olderQuote(i) ? 'Older sourced quote' : 'Delayed sourced quote';
-      return '<a class="lp-item" href="/terminal?sym=' + encodeURIComponent(i.symbol) + '" title="' + esc(i.label) + trendLabel + ' · ' + ageNote + ' as of ' + esc(asOf) + ' · open in FYNX Terminal">'
+      const status = olderQuote(i) ? (i.stale || (!i.canonical && data.stale) ? 'Stale' : 'Older') : i.canonical && !i.delayed ? 'Indicative' : 'Delayed';
+      const provider = i.canonical ? i.source || 'Market ticker' : 'Yahoo Finance';
+      const basis = i.canonical ? i.basis : 'Previous close';
+      const detail = [i.label + trendLabel, ageNote + ' as of ' + asOf, provider, basis, 'Checks every 15 minutes', 'Open in FYNX Terminal'].filter(Boolean).join(' · ');
+      const change = num(ch) ? (ch > 0 ? '+' : '') + ch.toFixed(2) + '%' + (basis === '24 hours' ? ' 24h' : '') : '—';
+      return '<a class="lp-item" href="/terminal?sym=' + encodeURIComponent(i.symbol) + '" title="' + esc(detail) + '">'
         + '<span class="lp-name">' + esc(i.label) + '</span><span class="lp-px">' + fmt(i.symbol, i.price) + '</span>'
-        + '<span class="lp-ch ' + cls + '">' + (num(ch) ? (ch > 0 ? '+' : '') + ch.toFixed(2) + '%' : '') + '</span>'
-        + (olderQuote(i) ? '<span class="lp-age">Older</span>' : '') + spark(s, up) + '</a>';
+        + '<span class="lp-ch ' + cls + '">' + change + '</span>'
+        + '<span class="lp-provenance"><span' + (olderQuote(i) ? ' class="lp-age"' : '') + '>' + status + ' · ' + esc(provider) + '</span>'
+        + '<time datetime="' + esc(i.asOf) + '">' + esc(asOf) + '</time></span>' + spark(s, up) + '</a>';
     }).join('');
     const track = strip.querySelector('.lp-track');
     // A quote refresh replaces the links. Keep keyboard users on the same
@@ -138,7 +147,7 @@
     strip.querySelector('.lp-feedback').hidden = true;
     strip.hidden = false;
   }
-  let pending = null, lastSourceAt = null, lastData = null, lastStrip = null, canonical = null;
+  let pending = null, lastSourceAt = null, lastData = null, lastStrip = null, canonical = window.FynxQuoteDisplay?.latest || null;
   document.addEventListener('fynx:terminal-quotes', e => {
     canonical = e.detail && e.detail.status !== 'unavailable' ? e.detail : null;
     // A ticker event is not a successful refresh of this snapshot. Keep the
@@ -181,7 +190,13 @@
       strip.querySelector('.lp-tag-sub').textContent = previous ? 'Stale' : 'Unavailable';
       strip.querySelector('.lp-viewport').hidden = !previous;
       strip.querySelector('.lp-asof').hidden = !previous;
-      if (previous) strip.querySelector('.lp-asof').textContent = snapshotStatus(lastSourceAt, true).detail;
+      if (previous) {
+        strip.querySelector('.lp-asof').textContent = snapshotStatus(lastSourceAt, true).detail;
+        for (const state of strip.querySelectorAll('.lp-provenance > span')) {
+          state.classList.add('lp-age');
+          state.textContent = state.textContent.replace(/^[^·]+/, 'Stale ');
+        }
+      }
       strip.querySelector('.lp-feedback-text').textContent = previous
         ? 'Update failed. Showing the last sourced snapshot.'
         : 'Market pulse unavailable. No prices are estimated.';
@@ -198,7 +213,7 @@
     const host = document.querySelector('[data-live-pulse]'), crumb = document.querySelector('.resource-wayfinding'), main = document.querySelector('main');
     if (!host && !crumb && !main) return;
     style();
-    const strip = document.createElement('section'); strip.className = 'lp-strip'; strip.hidden = true; strip.setAttribute('aria-label', 'Delayed market snapshots, not live quotes');
+    const strip = document.createElement('section'); strip.className = 'lp-strip'; strip.hidden = true; strip.setAttribute('aria-label', 'Market snapshots with source times. Checks every 15 minutes while visible.');
     strip.innerHTML = '<span class="lp-tag"><span class="lp-dot" aria-hidden="true"></span><span class="lp-tag-txt">Markets<span class="lp-tag-sub">Delayed</span></span></span><div class="lp-viewport"><div class="lp-track"></div></div><span class="lp-asof"></span><div class="lp-feedback" role="status" hidden><span class="lp-feedback-text"></span><button class="lp-retry" type="button">Retry</button></div>';
     if (host) host.prepend(strip); else if (crumb) crumb.after(strip); else main.prepend(strip);
     strip.querySelector('.lp-retry').addEventListener('click', () => load(strip));

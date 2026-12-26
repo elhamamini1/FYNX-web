@@ -1,6 +1,5 @@
-/* The panel under the search box at the top of every page. Empty box: topics to explore. While typing: matching sections,
- * tools and lessons, and the newest headlines, then a full search of the news or the library. Enter goes to the library when
- * a tool or lesson matches, and to the news search when none does. What is typed stays in the browser until a search is opened. */
+/* Tickers, company research, people, sections, tools and reporting. Typing searches local indexes.
+ * Enter opens an exact company, then prefers the library for tool matches and news otherwise. */
 import './public-sections.js?v=20261226-investing-2';
 
 const TOPICS = [['Latest', '/news'], ['AI', '/news/artificial-intelligence'], ['Crypto', '/news/crypto-news'], ['Stocks', '/news/stocks'], ['Fixed Income', '/news/fixed-income'], ['Future of Work', '/news/future-of-work'],
@@ -16,9 +15,27 @@ const json = async (url, ms) => { const r = await fetch(url, {credentials: 'omit
 const loadLibrary = () => library ||= json('/assets/resource-index.json', 8000).then(d => Array.isArray(d) ? d : []).catch(() => { library = null; return []; });
 const loadHeadlines = () => headlines ||= navigator.connection?.saveData ? Promise.resolve([]) : json(INDEX, 15000).then(d => (Array.isArray(d.reports) ? d.reports : []).filter(r => Array.isArray(r) && typeof r[1] === 'string' && /^https:/.test(r[2]))).catch(() => { headlines = null; return []; });
 
+const productKeywords = {
+  '/company':'Company research stock profile US ticker',
+  '/research/notebook':'Investment thesis tracker portfolio news impact forecast archive rate scenario',
+  '/research/global-risk':'Country intelligence global risk monitor market replay',
+  '/tools/widgets':'Embed calculator widget builder',
+  '/tools/fair-value':'Valuation stock',
+  '/markets/stock-ideas':'Stock screener'
+};
 export function findSections(query) {
   const seen = new Set(), out = [];
   for (const g of window.FynxSections?.groups || []) for (const e of g.entries) if (!seen.has(e.path) && matches(e.label, query)) { seen.add(e.path); out.push({label: e.label, href: e.path, note: g.title}); }
+  // Reuse the live product directory so new research workspaces do not wait for a library rebuild.
+  for (const group of window.FynxCompanyProducts || []) for (const product of group.items) {
+    const href = product.href.replace(/\.html$/, '');
+    if (seen.has(href) || !/^\/[a-z0-9-]/i.test(href)) continue;
+    const terms = [product.name, product.shortcut, productKeywords[href]].filter(Boolean);
+    if (terms.some(term => matches(term, query))) {
+      seen.add(href);
+      out.push({label:product.name, href, note:group.title, product:true});
+    }
+  }
   const first = words(query)[0]; return out.sort((a, b) => (words(b.label)[0] || '').startsWith(first) - (words(a.label)[0] || '').startsWith(first) || a.label.length - b.label.length).slice(0, 5);
 }
 export function findTools(list, query, skip = new Set()) {
@@ -39,55 +56,244 @@ async function storyHref([, , url, , desk]) {
   return '/news/article?' + new URLSearchParams({id, edition: window.FynxEdition?.get() || 'us', category: 'all', desk});
 }
 
+// Always available, including on slow connections. No prices or forecasts are cached here.
+// Longer-tail companies are matched locally against the same SEC index as Research Desk.
+const POPULAR = [
+  ['NVDA','NVIDIA'], ['AAPL','Apple'], ['MSFT','Microsoft'], ['AMZN','Amazon'],
+  ['GOOGL','Alphabet','Google'], ['GOOG','Alphabet Class C'], ['META','Meta Platforms','Facebook'],
+  ['TSLA','Tesla'], ['BRK-B','Berkshire Hathaway'], ['JPM','JPMorgan Chase'], ['V','Visa'],
+  ['WMT','Walmart'], ['XOM','Exxon Mobil'], ['JNJ','Johnson & Johnson'], ['AVGO','Broadcom'],
+  ['COST','Costco'], ['NFLX','Netflix'], ['AMD','Advanced Micro Devices'], ['DIS','Disney'],
+  ['KO','Coca-Cola'], ['BAC','Bank of America'], ['PLTR','Palantir'], ['COIN','Coinbase'],
+  ['INTC','Intel'], ['SOUN','SoundHound AI'], ['SMR','NuScale Power'], ['TE','T1 Energy']
+];
+const PEOPLE = ['Jensen Huang','Elon Musk','Jerome Powell','Jamie Dimon','Tim Cook','Satya Nadella',
+  'Lisa Su','Christine Lagarde','Larry Fink','Jeff Bezos','Sundar Pichai','Mark Zuckerberg'];
+const aliases = new Map([['ai','Artificial Intelligence'],['usa','United States'],['us','United States'],
+  ['uk','United Kingdom'],['fed','Federal Reserve'],['btc','Crypto Desk'],['eth','Crypto Desk'],
+  ['company research','Company Intelligence'],['widget builder','FYNX Widgets'],
+  ['investment thesis','Portfolio Notebook'],['country intelligence','Global Risk']]);
+const destinations = [
+  ['Company overview','/company', / (?:stock|price|overview)$/i],
+  ['Fair value','/tools/fair-value', / (?:fair value|valuation)$/i],
+  ['Annual financials','/company', / (?:financials|financial statements)$/i, '#annual'],
+  ['Insider trades','/insiders', / (?:insiders|insider trades)$/i],
+  ['Company news','/tools/symbol-news', / (?:news|headlines)$/i]
+];
+function makeEntry(symbol, name, alias) {
+  return {symbol, name, key: words(name).join(' ').replace(/ (?:inc|corp|corporation|ltd|plc)$/, ''), alias: alias?.toLowerCase()};
+}
+const popular = POPULAR.map(row => makeEntry(...row));
+let directory, pending;
+function loadCompanies() {
+  if (directory || navigator.connection?.saveData) return Promise.resolve();
+  // Nothing the visitor types leaves the browser. Fetch once, only after typing.
+  return pending ||= import('./research/shared.js?v=20261226-search-3').then(m => m.api('directory')).then(data => {
+    if (!Array.isArray(data?.companies) || data.companies.length > 50000) return;
+    const seen = new Set(popular.map(c => c.symbol));
+    const all = [...popular];
+    for (const row of data.companies) {
+      if (typeof row?.name !== 'string' || !row.name.trim() || row.name.length > 500 ||
+          typeof row.symbol !== 'string' || row.symbol.length > 100) continue;
+      for (const symbol of row.symbol.split(/,\s*/)) {
+        if (!/^[A-Z][A-Z0-9-]{0,9}$/.test(symbol) || seen.has(symbol)) continue;
+        seen.add(symbol);
+        all.push(makeEntry(symbol, row.name));
+      }
+    }
+    directory = all;
+  }).catch(() => {}).finally(() => { pending = null; });
+}
+export function companyResults(query) {
+  const target = destinations.find(([, , pattern]) => pattern.test(query));
+  const name = (target ? query.replace(target[2], '') : query).replace(/^\$/, '').trim();
+  const key = words(name).join(' ').replace(/ (?:inc|corp|corporation|ltd|plc)$/, ''), ticker = name.toUpperCase().replace('.', '-');
+  if (!key) return [];
+  const ranked = [];
+  for (const entry of directory || popular) {
+    const exact = entry.symbol === ticker || entry.key === key || entry.alias === key;
+    const score = exact ? 3 : key.length < 2 ? 0 : entry.symbol.startsWith(ticker) ? 2 :
+      entry.key.startsWith(key) || entry.alias?.startsWith(key) ? 1 : 0;
+    if (score) ranked.push({entry, score});
+  }
+  ranked.sort((a,b) => b.score - a.score);
+  const best = ranked[0];
+  const canOpen = best?.score === 3 && (query.startsWith('$') || !aliases.has(key));
+  const link = (entry, [label, path,, hash]) => ({
+    label: path === '/company' && !hash ? entry.symbol + ' · ' + entry.name : entry.symbol + ' · ' + label,
+    href: path + (path === '/tools/symbol-news' ? '?q=' : '?symbol=') + encodeURIComponent(entry.symbol) + (hash || ''),
+    note: path === '/company' && !hash ? label : 'Research'
+  });
+  if (canOpen) {
+    const links = [target || destinations[0], ...destinations.filter(d => d !== (target || destinations[0]))];
+    return links.map((d, i) => ({...link(best.entry,d), exact: i === 0}));
+  }
+  return ranked.slice(0,3).map(r => link(r.entry, destinations[0]));
+}
+
+let serial = 0;
 export function attach(form, input) {
-  if (form.dataset.searchPanel) return; form.dataset.searchPanel = '1';
-  const panel = el('div', 'fx-search-panel'); panel.id = 'fx-search-panel'; panel.hidden = true; panel.setAttribute('role', 'region'); panel.setAttribute('aria-label', 'Search suggestions');
-  const live = el('p', 'fx-search-status'); live.setAttribute('role', 'status'); form.after(live); document.body.append(panel);
-  input.setAttribute('aria-controls', panel.id); input.setAttribute('aria-expanded', 'false'); input.autocomplete = 'off';
+  if (form.dataset.searchPanel) return;
+  form.dataset.searchPanel = '1';
+  const dialog = form.closest('dialog');
+  const panel = el('div', 'fx-search-panel');
+  panel.id = 'fx-search-panel-' + ++serial;
+  panel.hidden = true;
+  panel.setAttribute('role', 'region');
+  panel.setAttribute('aria-label', 'Search suggestions');
+  const live = el('p', 'fx-search-status');
+  live.setAttribute('role', 'status');
+  form.after(live);
+  // Modal dialogs make the rest of the document inert. Keep their links in the focus trap.
+  if (dialog) (form.closest('.fw-menu-line') || form).after(panel);
+  else document.body.append(panel);
+  input.setAttribute('aria-controls', panel.id);
+  input.setAttribute('aria-expanded', 'false');
+  input.autocomplete = 'off';
   let turn = 0, timer;
   function place() {
-    if (panel.hidden) return; const r = form.getBoundingClientRect(), width = Math.min(Math.max(r.width, 620), innerWidth - 24);
-    panel.style.width = width + 'px'; panel.style.left = Math.max(12, Math.min(r.left, innerWidth - width - 12)) + 'px'; panel.style.top = Math.round(r.bottom + 6) + 'px'; panel.style.maxHeight = Math.max(180, innerHeight - r.bottom - 24) + 'px';
+    if (panel.hidden || dialog) return;
+    const r = form.getBoundingClientRect(), width = Math.min(Math.max(r.width, 620), innerWidth - 24);
+    panel.style.width = width + 'px';
+    panel.style.left = Math.max(12, Math.min(r.left, innerWidth - width - 12)) + 'px';
+    panel.style.top = Math.round(r.bottom + 6) + 'px';
+    panel.style.maxHeight = Math.max(100, (window.visualViewport?.height || innerHeight) - r.bottom - 24) + 'px';
   }
   const show = () => { panel.hidden = false; input.setAttribute('aria-expanded', 'true'); place(); };
-  const hide = () => { panel.hidden = true; input.setAttribute('aria-expanded', 'false'); live.textContent = ''; turn++; };
+  const hide = () => {
+    clearTimeout(timer);
+    panel.hidden = true;
+    input.setAttribute('aria-expanded', 'false');
+    live.textContent = '';
+    turn++;
+  };
   function group(title, rows) {
-    const box = el('section'); box.append(el('h2', '', title)); const ul = el('ul');
-    for (const r of rows) { const li = el('li'), a = el('a'); a.href = r.href; a.append(el('span', '', r.label)); if (r.note) a.append(el('small', '', r.note)); li.append(a); ul.append(li); } box.append(ul); return box;
+    const box = el('section');
+    box.append(el('h2', '', title));
+    const ul = el('ul');
+    for (const r of rows) {
+      const li = el('li'), a = el('a');
+      a.href = r.href;
+      a.append(el('span', '', r.label));
+      if (r.note) a.append(el('small', '', r.note));
+      li.append(a);
+      ul.append(li);
+    }
+    box.append(ul);
+    return box;
   }
   function topics() {
-    const box = el('section'); box.append(el('h2', '', 'Explore topics')); const list = el('div', 'fx-search-topics');
-    for (const [label, href] of TOPICS) { const a = el('a', '', label); a.href = href; list.append(a); } box.append(list); panel.replaceChildren(box); show();
+    if (dialog) { hide(); return; } // The drawer already has topic buttons.
+    const box = el('section');
+    box.append(el('h2', '', 'Explore topics'));
+    const list = el('div', 'fx-search-topics');
+    for (const [label, href] of TOPICS) {
+      const a = el('a', '', label); a.href = href; list.append(a);
+    }
+    box.append(list);
+    panel.replaceChildren(box);
+    show();
   }
-  async function paint() {
+  function paint() {
+    clearTimeout(timer);
     const q = input.value.trim().slice(0, 100), my = ++turn;
-    if (q.length < 2) { topics(); live.textContent = ''; return; }
-    const sections = findSections(q), skip = new Set(sections.map(s => s.href));
-    const ends = group('Search for “' + q + '”', [{label: 'Search all news', href: newsSearch(q)}, {label: 'Search tools and lessons', href: librarySearch(q)}]); ends.classList.add('fx-search-all');
-    const draw = (tools, stories) => { panel.replaceChildren(...[stories?.length && group('Latest headlines', stories), sections.length && group('Sections and pages', sections), tools?.length && group('Tools and lessons', tools), ends].filter(Boolean)); show(); };
-    draw(); const tools = findTools(await loadLibrary(), q, skip).slice(0, 4); if (my !== turn) return; draw(tools);
-    const lang = (document.documentElement.lang || 'en').slice(0, 2), found = findHeadlines(await loadHeadlines(), q, ['es', 'fr'].includes(lang) ? lang : 'en');
-    const stories = (await Promise.all(found.map(async r => ({label: r[1], href: await storyHref(r) || newsSearch(q), note: new URL(r[2]).hostname.replace(/^www\./, '') + ' · ' + new Date(r[0]).toLocaleDateString([], {month: 'short', day: 'numeric'})}))));
-    if (my !== turn) return;
-    // Do not redraw under someone who has already moved into the list.
-    if (panel.contains(document.activeElement)) return;
-    draw(tools, stories); const n = stories.length + sections.length + tools.length; live.textContent = n ? n + ' suggestions' : 'No suggestions. Press Enter to search the news.';
+    if (!q) { topics(); live.textContent = ''; return; }
+    const sections = q.length > 1 ? findSections(aliases.get(q.toLowerCase()) || q) : [];
+    const people = q.length > 1 ? PEOPLE.filter(name => matches(name,q)).slice(0,3)
+      .map(name => ({label:name, href:newsSearch(name), note:'Search news'})) : [];
+    const skip = new Set(sections.map(s => s.href));
+    const ends = group('Search for “' + q + '”', [{label: 'Search all news', href: newsSearch(q)}, {label: 'Search tools and lessons', href: librarySearch(q)}]);
+    ends.classList.add('fx-search-all');
+    let companies = companyResults(q), tools = [], stories = [];
+    const current = () => my === turn && !panel.contains(document.activeElement);
+    function draw() {
+      if (!current()) return;
+      const companyGroup = companies.length && group('Companies', companies);
+      const direct = companies[0]?.exact;
+      const groups = [
+        direct && companyGroup,
+        sections.length && group('Sections and pages', sections),
+        people.length && group('People', people),
+        tools.length && group('Tools and lessons', tools),
+        !direct && companyGroup,
+        stories.length && group('Latest headlines', stories), ends
+      ];
+      panel.replaceChildren(...groups.filter(Boolean));
+      show();
+      const n = stories.length + sections.length + people.length + tools.length + companies.length;
+      live.textContent = direct ? 'Press Enter for ' + companies[0].label : n ? n + ' suggestions' : 'Search all news or tools and lessons.';
+    }
+    draw();
+    panel.scrollTop = 0;
+    if (q.length < 2) return;
+    // Fetch independently so a stalled feed cannot hold up tools or company results.
+    timer = setTimeout(() => {
+      if (!companies[0]?.exact && !directory) loadCompanies().then(() => {
+        if (!current()) return;
+        companies = companyResults(q);
+        draw();
+      });
+      loadLibrary().then(list => {
+        if (!current()) return;
+        tools = findTools(list, q, skip).slice(0, 4);
+        draw();
+      });
+      loadHeadlines().then(async list => {
+        if (!current()) return;
+        const lang = (document.documentElement.lang || 'en').slice(0, 2);
+        const found = findHeadlines(list, q, ['es', 'fr'].includes(lang) ? lang : 'en');
+        stories = (await Promise.all(found.map(async r => {
+          try {
+            return {label:r[1], href:await storyHref(r) || newsSearch(q), note:new URL(r[2]).hostname.replace(/^www\./,'') + ' · ' + new Date(r[0]).toLocaleDateString([], {month:'short',day:'numeric'})};
+          } catch { return null; }
+        }))).filter(Boolean);
+        draw();
+      });
+    }, 140);
   }
   input.addEventListener('focus', () => { if (panel.hidden) paint(); });
-  input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(paint, 140); });
+  input.addEventListener('input', paint);
   form.addEventListener('submit', async event => {
-    const q = input.value.trim(); if (event.defaultPrevented) return; event.preventDefault(); clearTimeout(timer);
+    if (event.defaultPrevented) return;
+    event.preventDefault();
+    clearTimeout(timer);
+    const q = input.value.trim();
     if (!q) { topics(); input.focus(); return; }
-    const tools = await loadLibrary().then(list => findTools(list, q)); location.href = tools.length ? librarySearch(q) : newsSearch(q);
+    const direct = companyResults(q)[0];
+    if (direct?.exact) { location.href = direct.href; return; }
+    const subject = aliases.get(q.toLowerCase()) || q;
+    const page = findSections(subject).find(r => (r.product || r.note === 'Country News' || subject !== q) &&
+      r.label.toLowerCase().replace(/^fynx /,'') === subject.toLowerCase().replace(/^fynx /,''));
+    if (page) { location.href = page.href; return; }
+    const list = loadLibrary();
+    // Give a cold directory a short chance to resolve a ticker, without blocking news.
+    if (!directory && q.length >= 2) await Promise.race([loadCompanies(), new Promise(resolve => setTimeout(resolve, 800))]);
+    if (input.value.trim() !== q) return;
+    const result = companyResults(q)[0];
+    if (result?.exact) { location.href = result.href; return; }
+    const tools = findTools(await list, q);
+    if (input.value.trim() === q) location.href = tools.length ? librarySearch(q) : newsSearch(q);
   });
   const keys = event => {
-    if (panel.hidden) return; if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); hide(); input.focus(); hide(); return; }
-    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return; const links = [...panel.querySelectorAll('a')], at = links.indexOf(document.activeElement);
-    event.preventDefault(); const next = at + (event.key === 'ArrowDown' ? 1 : -1); next < 0 ? input.focus() : links[Math.min(next, links.length - 1)]?.focus();
+    if (panel.hidden || event.isComposing) return;
+    if (event.key === 'Escape') {
+      event.preventDefault(); event.stopPropagation(); input.focus(); hide(); return;
+    }
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    const links = [...panel.querySelectorAll('a')], at = links.indexOf(document.activeElement);
+    event.preventDefault();
+    const next = at + (event.key === 'ArrowDown' ? 1 : -1);
+    next < 0 ? input.focus() : links[Math.min(next, links.length - 1)]?.focus();
   };
-  input.addEventListener('keydown', keys); panel.addEventListener('keydown', keys);
+  input.addEventListener('keydown', keys);
+  panel.addEventListener('keydown', keys);
   document.addEventListener('pointerdown', event => { if (!panel.hidden && !panel.contains(event.target) && !form.contains(event.target)) hide(); });
   document.addEventListener('focusin', event => { if (!panel.hidden && !panel.contains(event.target) && !form.contains(event.target)) hide(); });
-  addEventListener('resize', place, {passive: true}); addEventListener('scroll', place, {passive: true});
+  if (dialog) dialog.addEventListener('close', hide);
+  else {
+    addEventListener('resize', place, {passive:true});
+    addEventListener('scroll', place, {passive:true});
+    window.visualViewport?.addEventListener('resize',place,{passive:true});
+  }
   if (document.activeElement === input) paint();
 }

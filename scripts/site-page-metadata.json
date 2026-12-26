@@ -1,4 +1,20 @@
 {
+  "company.html": {
+    "name": "Company Intelligence",
+    "title": "Company Intelligence, Earnings and SEC Filings | FYNX"
+  },
+  "research/notebook.html": {
+    "name": "Portfolio Notebook",
+    "title": "Portfolio Notebook and Rate Scenarios | FYNX"
+  },
+  "research/global-risk.html": {
+    "name": "Global Risk Monitor",
+    "title": "Global Risk, Country Data and Market Replay | FYNX"
+  },
+  "tools/widgets.html": {
+    "name": "Embeddable Finance Calculators",
+    "title": "Embeddable Finance Calculators for Websites | FYNX"
+  },
   "news/local-news.html": {
     "name": "Local News for All 50 US States: Headlines, Weather and Alerts",
     "title": "Local News for All 50 US States | FYNX"

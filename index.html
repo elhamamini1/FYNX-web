@@ -889,7 +889,7 @@
 <script src="/assets/js/terminal-header.js?v=20261224-business-review-1" defer></script>
 <script src="/assets/js/terminal-market-ui.js?v=20261212-quality-1" defer></script>
 <link rel="stylesheet" href="/assets/css/terminal-home.css?v=20261224-black-1">
-<script src="/assets/js/terminal-landing-live.js?v=20261221-story-photos-1" defer></script>
+<script src="/assets/js/terminal-landing-live.js?v=20261226-quote-context-1" defer></script>
 <link rel="stylesheet" href="/assets/css/terminal-pages.css?v=20261224-black-1">
 <link rel="stylesheet" href="/assets/css/landing-media.css?v=20261207-app-prompt-dismiss-1">
 <link rel="stylesheet" href="/assets/css/landing-real.css?v=20261224-black-1"><link rel="stylesheet" href="/assets/css/fynx-tv.css?v=20261224-black-1"><script src="/assets/js/fynx-tv.js?v=20261212-quality-1" defer></script>
@@ -1294,23 +1294,23 @@
   <!-- Hero Section -->
   <section class="hero" id="home">
     <div class="hero-content">
-      <div class="launch-status-badge">YOUR MARKETS. YOUR PROCESS.</div>
-      <h1>A more deliberate<br>trading workspace.</h1>
-      <p>Your professional workspace for market analysis, risk management, trading education, and performance tracking. Explore the tools and build your trading routine.</p>
-      <form class="discovery-search" action="/explore" role="search"><label for="resource-query">Find a tool, lesson or market topic</label><div><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="resource-query" name="q" type="search" placeholder="Try margin, position size, bonds…"><button type="submit">Search</button></div></form><div class="discovery-popular"><span>Popular</span><a href="/tools/margin">Margin calculator</a><a href="/tools/position-size">Position size</a><a href="/learn/forex-howto">Learn forex</a></div>
+      <div class="launch-status-badge">FYNX FINANCE WORLD</div>
+      <h1>Global financial intelligence.<br>One platform.</h1>
+      <p>Follow breaking news, compare companies and see what market moves could mean for your portfolio.</p>
+      <nav class="discovery-popular" aria-label="Company research examples"><span>Research a stock</span><a href="/company?symbol=NVDA">NVDA</a><a href="/company?symbol=AAPL">AAPL</a><a href="/company?symbol=MSFT">MSFT</a></nav>
       <div class="cta-buttons">
         <a href="home" class="btn btn-primary"><span>Open Your Workspace</span></a>
-        <a href="explore" class="btn btn-secondary"><span>Explore Resources</span></a>
+        <a href="/terminal" class="btn btn-secondary"><span>Open Terminal</span></a>
       </div>
     </div>
-    <aside class="workspace-guide" aria-label="Explore the FYNX ecosystem"><div class="workspace-guide-header"><span>THE FYNX ECOSYSTEM</span><h2>Start with what you need.</h2></div><a class="workspace-resource" href="https://blog.fynxfinanceworld.com/"><span>01</span><span class="workspace-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M9 9h7M9 13h7M9 17h4"/></svg></span><div><strong>Read the FYNX Journal</strong><small>Product updates, evaluation preparation and trading routines.</small></div><span>↗︎</span></a><a class="workspace-resource" href="risk-management"><span>02</span><span class="workspace-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l9-4 9 4-9 4-9-4z"/><path d="M7 10v5c0 1.5 2.2 3 5 3s5-1.5 5-3v-5"/></svg></span><div><strong>Build your knowledge</strong><small>Explore risk management, trading psychology and market concepts.</small></div><span>→</span></a><a class="workspace-resource" href="https://www.fynxfunded.com/trade"><span>03</span><span class="workspace-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v3M7 15v4M5 7h4v8H5zM16 5v4M16 16v3M14 9h4v7h-4z"/></svg></span><div><strong>Practice on FYNX Trade</strong><small>Live charts and a free demo account for forex, stocks, gold and crypto.</small></div><span>↗︎</span></a><a class="workspace-resource" href="https://fynxfunded.com"><span>04</span><span class="workspace-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16"/><path d="M6 15l4-4 3 3 5-6"/><path d="M15 8h3v3"/></svg></span><div><strong>Explore FYNX Funded</strong><small>Review evaluation options and the rules behind each program.</small></div><span>↗︎</span></a></aside>
+    <aside class="workspace-guide" aria-label="Explore the FYNX ecosystem"><div class="workspace-guide-header"><span>THE FYNX ECOSYSTEM</span><h2>Start with what you need.</h2></div><a class="workspace-resource" href="/markets/stocks"><span>01</span><span class="workspace-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M9 9h7M9 13h7M9 17h4"/></svg></span><div><strong>Explore markets</strong><small>Compare prices, sector moves and market signals.</small></div><span aria-hidden="true">→</span></a><a class="workspace-resource" href="/company"><span>02</span><span class="workspace-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l9-4 9 4-9 4-9-4z"/><path d="M7 10v5c0 1.5 2.2 3 5 3s5-1.5 5-3v-5"/></svg></span><div><strong>Research a company</strong><small>Read the filings, check earnings and test a valuation.</small></div><span aria-hidden="true">→</span></a><a class="workspace-resource" href="/research/notebook"><span>03</span><span class="workspace-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v3M7 15v4M5 7h4v8H5zM16 5v4M16 16v3M14 9h4v7h-4z"/></svg></span><div><strong>Review your portfolio</strong><small>Check headlines, set conditions and test a rate change.</small></div><span aria-hidden="true">→</span></a><a class="workspace-resource" href="/crypto"><span>04</span><span class="workspace-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16"/><path d="M6 15l4-4 3 3 5-6"/><path d="M15 8h3v3"/></svg></span><div><strong>Track digital assets</strong><small>Explore on-chain activity, funding and market cycles.</small></div><span aria-hidden="true">→</span></a></aside>
     <div class="scroll-indicator">
       <i class="fas fa-chevron-down"></i>
     </div>
   </section>
 
   <nav class="free-research" aria-label="Free tools and lessons">
-    <span class="fw-eyebrow">FREE TO EXPLORE</span>
+    <a href="/explore">All tools and lessons</a>
     <a href="/learn#worked-cases">Work through a financial statement</a>
     <a href="/tools/compound">Model your savings</a>
     <a href="/tools/debt-payoff">Compare debt payments</a>

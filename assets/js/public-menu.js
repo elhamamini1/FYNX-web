@@ -45,11 +45,15 @@ function populate(drawer, form, original) {
   const controls = make('div','fw-switch');
   const sections = make('button','','Sections'), member = make('button','','My Account');
   controls.append(sections,member);
-  // Quick topics above the full list, the same ones the header search offers.
+  // Make the main desks immediately reachable on phones, including the compact iPhone menu.
   const chips = make('div','fw-chips');
   chips.setAttribute('role','group');
   chips.setAttribute('aria-label','Explore topics');
-  for (const [label, path] of [['Latest','/news'],['AI','/news/artificial-intelligence'],['Crypto','/news/crypto-news'],['Stocks','/news/stocks'],['Fixed Income','/news/fixed-income'],['Future of Work','/news/future-of-work']]) {
+  for (const [label, path] of [
+    ['News','/news'], ['Markets','/markets/stocks'], ['Investing','/markets/stock-ideas'],
+    ['Research','/tools/research-desk'], ['Crypto','/crypto'], ['Tools','/calculator'],
+    ['TV','/video'], ['Terminal','/terminal'], ['Company Intelligence','/company']
+  ]) {
     const a = make('a','',label);
     a.href = path;
     chips.append(a);
@@ -82,8 +86,11 @@ function populate(drawer, form, original) {
   const sports = groups.find(g=>g.title==='Sports').entries.some(e=>e.path===page);
   form.action = sports ? location.pathname : '/news/search';
   input.name = 'q';
-  input.placeholder = sports ? 'Search players, teams and sections' : 'Search news, topics and sections';
+  input.placeholder = sports ? 'Search players, teams and sections' : 'Search a ticker, news or tools';
   input.setAttribute('aria-label', input.placeholder);
+  if (!sports) input.addEventListener('focus', () => {
+    import('/assets/js/header-search.js?v=20261226-search-3').then(panel => panel.attach(form,input)).catch(() => {});
+  }, {once:true});
   function show(personal) {
     news.hidden = personal;
     chips.hidden = personal || !!input.value;
@@ -107,7 +114,7 @@ function populate(drawer, form, original) {
       panel.hidden = !panel.querySelector('a:not([hidden])');
       panel.open = q ? !panel.hidden : panel === selected;
     }
-    status.textContent = sports ? 'Press Enter to search Sports.' : count ? 'Press Enter to search all reporting.' : 'No matching section. Press Enter to search the news.';
+    status.textContent = sports ? 'Press Enter to search Sports.' : count ? 'Matching sections' : 'No matching section.';
     show(false);
   }
   input.addEventListener('input',filter);
@@ -169,13 +176,13 @@ export function mount() {
     const box = make('input'), go = make('button');
     box.type = 'search';
     box.name = 'q';
-    box.placeholder = 'Search news, topics and tools';
+    box.placeholder = 'Search a ticker, news or tools';
     box.setAttribute('aria-label',box.placeholder);
     go.type = 'submit';
     go.setAttribute('aria-label','Search');
     go.innerHTML = LENS;
     search.append(go,box);
-    box.addEventListener('focus',() => import('/assets/js/header-search.js?v=20261226-investing-2').then(panel => panel.attach(search,box)).catch(() => {}),{once:true});
+    box.addEventListener('focus',() => import('/assets/js/header-search.js?v=20261226-search-3').then(panel => panel.attach(search,box)).catch(() => {}),{once:true});
   }
   left.append(search);
   // On a narrow screen the box does not fit, so a button opens the menu with the cursor in its search.

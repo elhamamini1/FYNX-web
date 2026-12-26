@@ -1,0 +1,86 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script src="/assets/js/site-theme-init.js?v=20261225-boards-2"></script><link rel="stylesheet" href="/assets/funded-system.css?v=20261224-black-1"><link rel="stylesheet" href="/assets/site-design.css?v=20261224-black-1"><link rel="stylesheet" href="/assets/discovery.css?v=20261224-black-1"><link rel="stylesheet" href="/assets/research-desk.css?v=20261224-black-1"><script src="/assets/js/journal-theme.js?v=20261224-black-1" defer=""></script>
+
+<!-- discovery-schema:start --><!-- discovery-schema:end -->
+<!-- terminal-design:start -->
+<link rel="stylesheet" href="/assets/css/terminal-shell.css?v=20261224-black-1">
+<link rel="stylesheet" href="/assets/css/terminal-workspace.css?v=20261028">
+<script src="/assets/js/news-reader-links.js?v=20261221-report-1" defer></script>
+<script src="/assets/js/newsroom-editions.js?v=20261206-clean-urls-1" defer></script>
+<script src="/assets/js/news-preferences.js?v=20261225-consent-1" defer></script>
+<script src="/assets/js/content-relevance.js?v=20261225-world-1" defer></script><script src="/assets/js/newsroom-media.js?v=20261221-story-photos-1" defer></script>
+<link rel="stylesheet" href="/assets/css/terminal-header.css?v=20261226-signals-1">
+<script src="/assets/js/market-intelligence-data.js?v=20261221-story-photos-1" defer></script>
+<script src="/assets/js/terminal-market-data.js?v=20261212-quality-1" defer></script>
+<script src="/assets/js/terminal-header.js?v=20261226-investing-2" defer></script>
+<script src="/assets/js/terminal-market-ui.js?v=20261212-quality-1" defer></script>
+<link rel="stylesheet" href="/assets/css/terminal-pages.css?v=20261224-black-1">
+<script src="/assets/js/terminal-pages.js?v=20261224-black-1" defer></script>
+<!-- terminal-design:end -->
+<!-- company-products:assets:start --><link rel="stylesheet" href="/assets/css/company-products.css?v=20261225-boards-2"><script src="/assets/js/company-products-data.js?v=20261225-boards-2" defer></script><script src="/assets/js/company-products.js?v=20261226-signals-1" defer></script><!-- company-products:assets:end -->
+
+<title>Global Risk Monitor, Country Data and Market Replay | FYNX</title>
+<meta name="description" content="Explore economic indicators by country, delayed volatility and rate data, global hazards and historical gold, equity and currency moves after Fed decisions.">
+<link rel="stylesheet" href="/assets/css/company-research.css?v=1">
+<!-- FYNX ADSENSE VERIFICATION START -->
+<meta name="google-adsense-account" content="ca-pub-8416444551809049">
+<!-- FYNX ADSENSE VERIFICATION END -->
+</head>
+<body data-fynx-layout="standalone" class="discovery-page research-page" data-fynx-terminal="">
+<!-- company-products:launch:start --><div id="fynx-products-launch" class="fp-launch"><a class="fp-trigger" data-company-products-open href="/products" aria-label="FYNX: Company & Products"><span class="fp-trigger-full">FYNX Products</span><span class="fp-trigger-short">Products</span><span aria-hidden="true">⌄</span></a></div><!-- company-products:launch:end -->
+<a class="discovery-skip" href="#ci-main">Skip to the tool</a>
+<header class="discovery-header"><a class="discovery-brand" href="/" aria-label="FYNX Finance World home">↗︎ FYNX<span>FINANCE WORLD</span></a><nav aria-label="Main navigation"><a href="/explore">Explore</a><a href="/home">Workspace ↗︎</a><button type="button" id="theme-toggle" data-theme-control="" aria-label="Switch color theme">◐ <span>Theme</span></button></nav></header>
+<!-- terminal-navigation:start -->
+<nav class="terminal-navigation" aria-label="Workspace navigation"><a href="/home">Home</a><a href="/journal">Journal</a><a href="/calculator">Calculator</a><a href="/news">News</a><a href="/calendar">Calendar</a><a href="/learn">Learn</a><a href="/explore">Explore</a><a href="/tools/research-desk">Research</a><a href="/quant-analyst">Quant Analyst<span class="quant-new-badge">NEW</span></a><a href="/edge-radar/">Edge Radar<span class="quant-new-badge">NEW</span></a><a href="/macro-desk">Macro Desk<span class="quant-new-badge">NEW</span></a><a href="/profile">Profile</a></nav>
+<!-- terminal-navigation:end -->
+
+<main id="ci-main" class="ci" tabindex="-1">
+<nav class="ci-tabs" aria-label="Research tools"><a href="/company">Company intelligence</a><a href="/research/notebook">Portfolio notebook</a><a href="/research/global-risk" aria-current="page">Global risk</a><a href="/research/my-note">My morning note</a><a href="/tools/research-desk">Research Desk</a></nav>
+<noscript>Enable JavaScript for interactive research. Source and research links remain available below.</noscript>
+
+<div class="ci-bar"><div><p class="ci-label">FYNX / MACRO RESEARCH</p><h1>Global risk monitor</h1></div><button id="print-brief" class="ci-quiet">Print or save PDF</button></div>
+<p>Compare market conditions with a country’s economic indicators. Replay a past Fed decision one trading day at a time.</p>
+<nav class="ci-links" aria-label="Risk monitor sections">
+  <a href="#economy">Country profile</a><a href="#risk-markets">Market indicators</a><a href="#risk-alerts">Global disruptions</a><a href="#replay">Market replay</a>
+</nav>
+<div class="ci-grid">
+  <section id="economy">
+    <p class="ci-label">COUNTRY PROFILE</p>
+    <h2 id="country-title">Choose an economy</h2>
+    <label class="ci-hide-print">Country or territory<select id="country" disabled></select></label>
+    <div id="country-values" aria-live="polite">Checking indicators…</div>
+    <div class="ci-links"><a id="country-news" href="/news/country-news">Country news →</a><a href="/public-finance/government-debt" id="country-debt">Debt history →</a></div>
+    <div id="country-context"></div>
+  </section>
+  <section id="risk-markets">
+    <p class="ci-label">MARKET INDICATORS</p>
+    <h2>Volatility, rates and commodities</h2>
+    <div id="risk-prices" aria-live="polite">Checking the delayed snapshot…</div>
+    <div class="ci-links"><a href="/markets/indexes">World indexes →</a><a href="/macro-desk">Macro Desk →</a></div>
+    <p>Higher volatility can reflect uncertainty. Moves in borrowing costs, oil and the dollar can affect countries differently. Check the source dates before comparing markets.</p>
+  </section>
+  <section id="risk-alerts">
+    <p class="ci-label">GLOBAL DISRUPTIONS</p>
+    <h2>Weather and natural hazards</h2>
+    <p>Review events that could affect supply routes. The list covers all countries. A nearby hazard alone cannot confirm a disruption.</p>
+    <div id="hazards" aria-live="polite">Checking event reports…</div>
+    <div class="ci-links"><a href="/news/world">World news →</a><a href="/markets/energy">Energy markets →</a></div>
+  </section>
+  <section id="replay">
+    <p class="ci-label">HISTORICAL MARKET REPLAY</p>
+    <h2>After the Fed decision</h2>
+    <div id="replay-controls">Opening the historical archive…</div>
+    <div id="replay-result" aria-live="polite"></div>
+    <p>Each change starts at the last common close before the decision. A daily return includes trading before the release. Other events can also affect prices.</p>
+    <div class="ci-links"><a href="/research/studies">Compare event days →</a><a href="/markets/chart-replay">Chart replay →</a></div>
+  </section>
+</div>
+<footer class="ci-foot">For independent research. Data can be delayed or incomplete. <a href="https://data.worldbank.org/" rel="noopener noreferrer">World Bank Open Data</a> · <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">CC BY 4.0</a> · <a href="/data-sources">Sources and limits</a> · <a href="/risk-disclosure">Risk disclosure</a></footer>
+</main><footer class="discovery-footer"><a href="/explore">All resources</a><a href="/contact">Contact</a><a href="/risk-disclosure">Risk disclosure</a><span>FYNX Finance World · Tools for your own research.</span></footer>
+
+<script src="/assets/js/desk/common.js?v=20261226-investing-1" defer></script>
+<script src="/assets/js/places.js?v=20261225-world-1" defer></script>
+<script src="/assets/js/market-memory-core.js?v=20261210-memory-1" defer></script>
+<script src="/assets/js/research/studies-core.js?v=20261213-research-1" defer></script>
+<script src="/assets/js/connected/global-risk.js?v=1" defer></script>
+<script type="module" src="/assets/js/account-sync.js?v=20261210-sync-quota-1"></script>
+</body></html>
