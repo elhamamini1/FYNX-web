@@ -251,6 +251,9 @@
       ['Seasonality','/markets/seasonality'], ['Chart replay','/markets/chart-replay'], ['Market ratios','/markets/ratios'], ['Currency strength','/markets/currency-strength'],
       ['Crypto sectors','/markets/crypto-sectors'], ['Crypto what if','/markets/crypto-what-if']
     ]],
+    ['Trader tools', [
+      ['Event Lab','/event-lab'], ['Rule Guard','/rule-guard'], ['Trade Coach','/trade-coach']
+    ]],
     ['Free market tools', [
       ['Finance Map','/finance-map'], ['Screener','/screener'], ['Insider trades','/insiders'],
       ['World Monitor','/world'], ['Overnight Desk','/markets/overnight'], ['Paper Trading','/paper-trading'],

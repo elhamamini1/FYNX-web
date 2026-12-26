@@ -1098,5 +1098,20 @@
     "page": "tools/required-withdrawals.html",
     "layout": "standalone",
     "section": "TOOLS"
+  },
+  {
+    "page": "event-lab.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "rule-guard.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "trade-coach.html",
+    "layout": "standalone",
+    "section": "TOOLS"
   }
 ]

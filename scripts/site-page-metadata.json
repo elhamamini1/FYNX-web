@@ -1024,5 +1024,20 @@
     "name": "RMD Calculator: Required Minimum Distributions",
     "description": "Find when required minimum distributions start, how much you must take from a traditional IRA or 401(k) this year and what the next 25 years could look like.",
     "image": "research"
+  },
+  "event-lab.html": {
+    "name": "Event Lab: How Markets Moved on Past Fed Decisions",
+    "description": "See how gold, stock indices, currencies and crypto moved on every past Fed decision and jobless claims release, and test your stop against those days.",
+    "image": "markets"
+  },
+  "rule-guard.html": {
+    "name": "Rule Guard: Prop Firm Drawdown and Loss Limit Calculator",
+    "description": "See how much you can still lose today before a prop firm limit is reached, the largest size for your next trade, and how many losses you can still take.",
+    "image": "tools"
+  },
+  "trade-coach.html": {
+    "name": "Trade Coach: Find the Trading Habits That Cost You Money",
+    "description": "Open an MT4 or MT5 report, a CSV file or your FYNX Journal to see which trading habits, days and markets cost you the most, and what to change.",
+    "image": "tools"
   }
 }
