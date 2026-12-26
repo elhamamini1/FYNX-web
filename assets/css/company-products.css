@@ -200,3 +200,14 @@ html[data-theme=dark]{--dk-111513:#000000;--dk-151715:#0a0a0a;--dk-262b27:#26262
   .fp-directory .fp-shortcuts:not([hidden]) { grid-template-columns:minmax(0,1fr); }
   .fp-directory .fp-shortcuts a { min-height:56px; padding-block:8px; }
 }
+
+/* Keep the workspace link and the search field in place while the menu and filter attach. */
+.fp-directory .fp-directory-header a:last-child {margin-inline-start:auto}
+@media (scripting: enabled) {
+  .fp-directory .fw-compact:not(.fw-header) {display:flex;justify-content:space-between;align-items:center;min-height:60px}
+  .fp-directory .fw-compact + .fp-directory-header a:first-child {display:none}
+  .fp-directory .fp-directory-filter[hidden] {display:grid!important;visibility:hidden}
+}
+@media (scripting:enabled) and (max-width:767px){
+  .fp-directory .fw-compact:not(.fw-header) {min-height:56px}
+}

@@ -189,6 +189,7 @@ function supplierSearch() {
 }
 
 function start(){
+  delete document.documentElement.dataset.companyRequest;
   if(!symbol)return;
   if(!ticker(symbol)){ $('company-message').textContent='Enter a US ticker such as NVDA or BRK.B.'; return; }
   document.querySelector('#ci-main input').value=symbol;

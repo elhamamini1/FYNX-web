@@ -1015,3 +1015,11 @@ html body[data-fynx-terminal] .terminal-topic-more > summary::-webkit-details-ma
   html body[data-fynx-terminal]:not(#fx-boost) .terminal-topic-more > summary,
   html body[data-fynx-terminal] .terminal-topic-menu .terminal-topic-group a { min-height:44px !important; display:flex; align-items:center; }
 }
+
+/* Match the Pro header and quote strip when the enhanced navigation arrives. */
+@media(max-width:720px) and (scripting:enabled) {
+  html:not(.fynx-iphone) body[data-web-catalog]:not(.terminal-masthead-ready) .pro-nav + .terminal-navigation{margin-block-end:72px!important}
+}
+@media(min-width:1024px) and (scripting:enabled) {
+  html:not(.fynx-iphone) body[data-web-catalog]:not(.terminal-masthead-ready) .pro-nav + .terminal-navigation{margin-block-start:0!important}
+}

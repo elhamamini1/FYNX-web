@@ -83,3 +83,8 @@ body.discovery-page>main.ci:has(#company-work:not([hidden])){padding-top:6px!imp
   .ci #ticker-tools{grid-template-columns:1.2fr 1.05fr .86fr 1.27fr}
   .ci #ticker-tools a:nth-child(6){grid-column:span 2}
 }
+
+/* Reserve space for a requested report while the module starts. The static links remain usable. */
+html[data-company-request] .ci #company-empty:not([hidden]) {min-height:70svh;align-content:start}
+.ci #headlines {scroll-margin-top:200px}
+.ci #company-work #history {min-height:190px}
