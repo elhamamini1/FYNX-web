@@ -1,0 +1,34 @@
+[investing] quality 2766 KB refreshed 113s
+[investing] dividends 121 KB refreshed 20s
+[13F] Berkshire Hathaway 2026-09-30 30 matched 28
+[13F] Pershing Square now files as 2026053 PERSHING SQUARE INC.
+[13F] Pershing Square 2026-09-30 16 matched 15
+[13F] Baupost Group 2026-09-30 21 matched 21
+[13F] Appaloosa 2026-09-30 24 matched 21
+[13F] Third Point 2026-09-30 36 matched 34
+[13F] Greenlight / DME 2026-09-30 45 matched 43
+[13F] Duquesne Family Office 2026-09-30 60 matched 55
+[13F] Icahn Enterprises 2026-09-30 10 matched 8
+[13F] Tiger Global 2026-09-30 45 matched 43
+[13F] Coatue 2026-09-30 73 matched 72
+[13F] Lone Pine 2026-09-30 31 matched 31
+[13F] Viking Global 2026-09-30 79 matched 76
+[13F] Akre Capital 2026-09-30 20 matched 17
+[13F] Markel 2026-09-30 145 matched 134
+[13F] Himalaya Capital 2026-09-30 8 matched 7
+[13F] Dalal Street 2026-09-30 4 matched 2
+[13F] Bridgewater 2026-09-30 974 matched 870
+[13F] Renaissance Technologies 2026-09-30 3151 matched 2489
+[13F] Soros Fund Management 2026-09-30 234 matched 198
+[13F] Gates Foundation Trust 2026-09-30 25 matched 22
+[13F] ValueAct 2026-09-30 21 matched 20
+[13F] Elliott 2026-09-30 17 matched 17
+[13F] Trian 2026-09-30 8 matched 8
+[13F] TCI Fund 2026-09-30 12 matched 12
+[13F] Fundsmith 2026-09-30 42 matched 40
+[13F] Gotham 2026-09-30 1861 matched 1390
+[13F] Citadel 2026-09-30 6418 matched 3748
+[investing] investors 160 KB refreshed 39s
+[ipo] registrants 928 asked 259 first-time 259 failed 0
+[investing] ipos 99 KB refreshed 86s
+[investing] gauges 93 KB refreshed 3s
