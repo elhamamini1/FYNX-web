@@ -18,6 +18,9 @@ const guides={
   'Tech & Innovation':'Products, platforms and the money behind them. Check what has shipped and what is only planned.',
   'Leadership & Careers':'Work, pay and the people who run organizations. Check who was studied and when.',
   'Wealth & Investing':'Fortunes, funds and financial firms. Check fees, dates and who is paying for the advice.',
+  'Law':'Courts, cases and the lawyers who argue them. Check whether a ruling is final.',
+  'Sustainability':'Energy, land and climate money. Compare the promise with what was built or paid.',
+  'Opinion & Letters':'Arguments from writers, papers and readers. Check the facts behind the view.',
   'Markets':'News on what moves prices, beside the prices themselves.',
   'Work & Life':'How people live and are treated, and what it costs.',
   'Local News':'Reporting from your city and its metro area, with National Weather Service forecasts and alerts.',
@@ -50,7 +53,7 @@ function sectionContent(root,slug){
     (meta.faq?'<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@type':'FAQPage',mainEntity:meta.faq.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))})+'</script>\n':'');
   return {...meta,head,html:fs.readFileSync(file,'utf8')};
 }
-const LOCAL_VERSION='20261225-places-1';
+const LOCAL_VERSION='20261225-world-1';
 // Topic sections: a reading guide, key terms, official sources and FYNX tools under the stories (content/topic-sections.cjs).
 const TOPICS={...require('../content/topic-sections.cjs'),...require('../content/market-sections.cjs')};
 function topicGuide(slug,label){
@@ -86,16 +89,16 @@ function localContent(root,slug){
       heading:'Country News',related:REGIONS.map(r=>'region-'+r.id),
       head,html:'<section class="ln-hub" data-local-hub="world" aria-labelledby="lnHubTitle"><h2 id="lnHubTitle">Choose a country or region</h2>'+
         group('Regions',REGIONS.map(r=>card(r,r.members.length+' countries and territories')))+group('North America',rest(['united-states','canada']))+
-        REGIONS.map(r=>group(r.name,inRegion(r))).join('')+group('Oceania',rest(['australia','new-zealand']))+
+        REGIONS.filter(r=>r.id!=='americas').map(r=>group(r.name,inRegion(r))).join('')+group('Oceania',rest(['australia','new-zealand']))+
         '<p class="ln-note">A story appears on a page when its headline names the country, its people or one of its main cities. A region page collects the stories of its countries. Forecasts come from MET Norway and country facts from the World Bank.</p></section>'};
   }
   const place=find(slug);
   if(place){
-    const state=place.kind==='state', the=/^(?:United|Netherlands|Philippines|Middle|Palestinian|Dominican)/.test(place.name)?'the '+place.name:place.name;
+    const state=place.kind==='state', the=/^(?:United|Netherlands|Philippines|Middle|Palestinian|Dominican|Americas)/.test(place.name)?'the '+place.name:place.name;
     return {title:state?place.name+' State News, Weather & Alerts':place.name+' News, Videos & Weather',
       description:state?place.name+' news from across the state: politics, business, public safety, schools, housing, sports and events, with videos, National Weather Service forecasts for '+place.cities.map(c=>c[0]).join(', ')+', statewide alerts and state facts.'
         :'Latest news about '+the+': headlines, videos, weather in '+place.cities.map(c=>c[0]).join(', ')+' and '+(place.kind==='region'?'facts for each country in the region.':'key economic facts.'),
-      deck:state?'Reporting from across '+place.name+', with videos, National Weather Service forecasts and statewide alerts.':'Headlines about '+the+', with videos, city forecasts and key facts.',
+      deck:state?'Reporting from across '+place.name+', with videos, National Weather Service forecasts and statewide alerts.':slug==='region-americas'?'Headlines from Canada, Mexico, the Caribbean and Central and South America. The United States has its own page.':'Headlines about '+the+', with videos, city forecasts and key facts.',
       about:{'@type':state?'State':place.kind==='country'?'Country':'Place',name:place.name},
       related:state?CITIES.filter(c=>c.state===place.state).map(c=>'local-'+c.id):place.kind==='country'?place.regions.map(r=>'region-'+r):place.members,
       head,html:'<div class="ln-app" data-local-news="'+slug+'"><noscript><p>Weather, videos and facts need JavaScript. Stories are listed below.</p></noscript></div>'};
@@ -121,8 +124,9 @@ const DESK_MODULES=new Set(['earth','natural-disasters','oceans','climate','clim
   'arts','architecture','design','fashion','style','books','travel','basketball','american-football','baseball','hockey','teams-players',
   'billionaires','wealth-management','white-house','etfs','private-equity','fintech','careers','future-of-work','colleges','women-in-business',
   'small-business','entrepreneurs','retail','manufacturing','aerospace-defense','transportation','food-business','media-industry','enterprise-tech','cloud-computing','law',
-  'employment','government-spending','product-recalls','mutual-funds','airlines','hotels','cruises']);
-const DESK_VERSION='20261225-topics-2';
+  'employment','government-spending','product-recalls','mutual-funds','airlines','hotels','cruises',
+  'us-economy','central-banks','asset-management','telecom','legal-industry','recruitment','energy-transition','iran-conflict','business-travel','startup-hubs','skills-training']);
+const DESK_VERSION='20261225-world-1';
 const DESK_HEAD='<link rel="stylesheet" href="/assets/css/desk-modules.css?v='+DESK_VERSION+'">\n<script defer src="/assets/js/desk-modules.js?v='+DESK_VERSION+'"></script>\n';
 function build(root) {
   // Pages with an older header, or none, get the same masthead as the other tools.

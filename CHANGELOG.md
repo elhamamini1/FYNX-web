@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-25: World markets, law, sustainability, opinion and work sections
+
+- 34 new sections. World: Iran Conflict, US Economy. Markets: Asian, European, Emerging and Carbon Markets, Central Banks, Asset Management. Business: US Companies, Telecoms, Professional Services, Business Travel. Tech: Semiconductors, Startup Hubs. Work: People Moves, Recruitment & Hiring, Business Schools, Skills & Training, Business Books. Also Pictures, Athletics and Cycling.
+- New menu groups: Law (US Supreme Court, Litigation, Legal Industry, Deals & Antitrust Law), Sustainability (Energy Transition, Sustainable Finance, Corporate Governance, Land & Biodiversity, Climate Summits) and Opinion & Letters (Columns, Editorials, Letters to the Editor).
+- `/news/region-americas`: Canada and Latin America together. The United States keeps its own page.
+- `/chart-of-the-week`: one official US series explained, a new one each Monday, with its numbers and a CSV download. `/schools`: free lessons and class activities.
+- Content: `content/topic-sections-world.cjs`, `content/company-pages.cjs`, `assets/js/company-pages.js`. After a menu change run `node scripts/build-company-pages.cjs`. Check: `scripts/test-chart-of-the-week.cjs`.
+
 ## 2026-12-25: 12 more sections, company lists, all topics and a daily crossword
 
 - New sections: Wall Street, Earnings News, Stock Picks, Income Investing, Financial Planning, Military & Defense, Workplace Culture, Asia Tech, Tech Regulation, Press Releases, Summits & Conferences and City Guides.

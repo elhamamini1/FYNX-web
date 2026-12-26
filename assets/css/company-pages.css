@@ -54,6 +54,28 @@
 .cp .cp-az li{break-inside:avoid;padding:5px 0;line-height:1.45}
 .cp .cp-az a{font-weight:620}
 .cp .cp-az small{color:var(--muted);font-size:13px}
+.cp .cp-chart{max-width:900px;min-height:560px}
+.cp .cp-chart .cp-chart-now{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin:0!important}
+.cp .cp-chart-now strong{color:var(--fynx-text);font-size:30px;line-height:1.2;font-weight:680}
+.cp .cp-chart-now span{color:var(--muted);font-size:14px}
+.cp .cp-chart-range{display:flex;gap:8px;margin:0 0 12px}
+.cp .cp-chart-range button,.cp .cp-chart-table button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:5px;background:var(--paper);color:var(--fynx-text);font:inherit;font-size:14px;cursor:pointer}
+.cp .cp-chart-range button[aria-pressed=true]{border-color:currentColor;font-weight:680}
+.cp .cp-chart-plot{position:relative;min-height:240px;margin:0 0 16px}
+.cp .cp-chart-plot svg{display:block;touch-action:pan-y;overflow:visible}
+.cp .cp-chart-plot text{fill:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.cp .cp-chart-plot .grid{stroke:var(--line);stroke-width:1}
+.cp .cp-chart-plot .cross{stroke:var(--muted);stroke-width:1}
+.cp .cp-chart-plot .line{fill:none;stroke:var(--green);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.cp .cp-chart-plot .dot{fill:var(--green);stroke:var(--paper);stroke-width:2}
+.cp .cp-chart-tip{position:absolute;top:0;padding:6px 10px;border:1px solid var(--line);border-radius:5px;background:var(--paper);color:var(--fynx-text);font-size:13px;line-height:1.4;pointer-events:none;white-space:nowrap}
+.cp .cp-chart-tip strong,.cp .cp-chart-tip span{display:block}.cp .cp-chart-tip span{color:var(--muted)}
+.cp .cp-chart-table summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:620}
+.cp .cp-chart-scroll{max-height:320px;overflow:auto;margin-bottom:12px;border:1px solid var(--line);border-radius:5px}
+.cp .cp-chart-table table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.cp .cp-chart-table :is(th,td){text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+.cp .cp-chart-table :is(th,td):last-child{text-align:right}
+.cp #desk-tool #cp-chart-list a[aria-current]{border-color:currentColor;font-weight:680}
 .cp [hidden]{display:none!important}
 @media(max-width:760px){
   .cp .cp-two{grid-template-columns:1fr;gap:28px}

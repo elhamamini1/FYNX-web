@@ -36,6 +36,8 @@
     motorsport:['Races, teams and drivers from Formula 1 to NASCAR, IndyCar, MotoGP and endurance racing.',['f1'],'Max Verstappen','Kyle Larson'],
     wnba:['Scores, trades and player news from the women’s league.',['wnba'],'A’ja Wilson','Caitlin Clark'],
     cricket:['Test matches, IPL fixtures and innings scores.',['tests','ipl'],'Virat Kohli','Ben Stokes'],
+    athletics:['Track, field, marathons and road running, from local races to world championships.',[],'Noah Lyles','Faith Kipyegon'],
+    cycling:['Road, track, mountain and cyclo-cross racing, with teams, riders and results.',[],'Tadej Pogačar','Demi Vollering'],
     olympics:['Upcoming Games, athletes and Olympic qualifying news.',['olympics'],'Simone Biles','Katie Ledecky'],
     'college-sports':['College games, postseason results and campus reporting.',['ncaaf','ncaam','ncaaw','ncaaBaseball','collegeHockey'],'Arch Manning','JuJu Watkins'],
     'international-sports':['National teams, global competitions and individual events.',['tests','international','fifa','olympics','atp','wta','f1'],'Kylian Mbappé','Virat Kohli'],
@@ -51,6 +53,7 @@
     tennis:/tennis/i, golf:/golf/i, hockey:/ice hockey|nhl\b/i, boxing:/boxer|boxing/i,
     mma:/mixed martial|ufc\b|mma fight/i, 'formula-1':/racing driver|formula (?:1|one)|auto racing|motorsport/i,
     cricket:/cricket/i,
+    athletics:/sprinter|runner|marathon|hurdler|track and field|long jump|high jump|pole vault|athletics compet/i, cycling:/cyclist|cycling|bicycle rac/i,
     motorsport:/racing driver|race car driver|formula (?:1|one)|auto racing|motorsport|motorcycle rac|stock car/i, wnba:/basketball|wnba/i
   };
   const normalize = value => String(value || '').normalize('NFKD').replace(/\p{M}/gu,'')

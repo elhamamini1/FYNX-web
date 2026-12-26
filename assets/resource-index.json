@@ -1771,6 +1771,22 @@
     "keywords": "member benefits subscriber perks plans essential plus professional subscription"
   },
   {
+    "url": "/chart-of-the-week",
+    "title": "Chart of the Week: one chart about the economy, explained",
+    "description": "A new chart about prices, jobs, debt or energy each Monday, drawn from official US data, with a short explanation and the numbers behind it.",
+    "category": "Resources",
+    "topic": "",
+    "keywords": "chart of the week graph economy data visual inflation jobs oil debt"
+  },
+  {
+    "url": "/schools",
+    "title": "FYNX for Schools: free finance lessons for teachers and students",
+    "description": "Free lessons, quizzes, a glossary, practice trading and class activities about money and markets. No account is needed to read them.",
+    "category": "Resources",
+    "topic": "",
+    "keywords": "schools teachers students classroom education lessons financial literacy free"
+  },
+  {
     "url": "/",
     "title": "Financial Market Research and Trading Tools",
     "description": "Explore market research, financial news, trading calculators, lessons and account tools from the FYNX public directory.",
