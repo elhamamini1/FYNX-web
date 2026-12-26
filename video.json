@@ -1,0 +1,856 @@
+{
+  "fetchedAt": "2026-12-26T18:09:17.200Z",
+  "liveCheckedAt": "2026-12-26T18:09:17.199Z",
+  "live": [
+    {
+      "id": "cJTceLgZSyU",
+      "source": "bloomberg-tv",
+      "show": "Bloomberg Television",
+      "publisher": "Bloomberg",
+      "title": "An American Pope, Global Chip Race with China, |  Bloomberg This Weekend: Dec 26, 2026",
+      "publishedAt": "2026-12-26T18:09:17.068Z",
+      "live": true
+    },
+    {
+      "id": "KQp-e_XQnDE",
+      "source": "yahoo-finance",
+      "show": "Yahoo Finance",
+      "publisher": "Yahoo Finance",
+      "title": "Yahoo Finance 24/7 Stream: Daily Market Coverage & more",
+      "publishedAt": "2026-12-26T18:09:17.192Z",
+      "live": true
+    },
+    {
+      "id": "Sj1NLE3MRI8",
+      "source": "schwab-network",
+      "show": "Schwab Network",
+      "publisher": "Schwab Network",
+      "title": "🚨Watch Schwab Network LIVE 🚨",
+      "publishedAt": "2026-12-26T18:09:17.028Z",
+      "live": true
+    },
+    {
+      "id": "LuKwFajn37U",
+      "source": "dw-news",
+      "show": "DW News",
+      "publisher": "DW News",
+      "title": "DW News livestream | Headline news from around the world",
+      "publishedAt": "2026-12-26T18:09:16.994Z",
+      "live": true
+    },
+    {
+      "id": "53SxFKpbKDE",
+      "source": "sky-news",
+      "show": "Sky News",
+      "publisher": "Sky News",
+      "title": "Watch Sky News live",
+      "publishedAt": "2026-12-26T18:09:17.117Z",
+      "live": true
+    }
+  ],
+  "broadcasts": [
+    {
+      "id": "WVLODjlIDJ0",
+      "source": "cnbc-international",
+      "show": "CNBC International",
+      "publisher": "CNBC",
+      "title": "From Delivery Boy at 13 to Building a $1.2 Billion UAE Retailer",
+      "publishedAt": "2026-12-24T11:00:03.000Z",
+      "description": "Toufic Kreidieh grew up in Beirut. At 13, he went to work as a delivery boy to help support his family, and from his first pay, he has always shared what he earns with them. After seeing off-price retail on a trip to the"
+    },
+    {
+      "id": "lSjVBA8tn2U",
+      "source": "bloomberg-tv",
+      "show": "Bloomberg Television",
+      "publisher": "Bloomberg",
+      "title": "Christmas Saturday Special",
+      "publishedAt": "2026-12-26T17:52:51.000Z",
+      "description": "The news doesn’t stop when markets close. Hosts David Gura, Christina Ruffini and Lisa Mateo bring clarity, context and a bit of humor to the weekend’s biggest headlines, LIVE from New York. Joined by “American Pope” Aut"
+    },
+    {
+      "id": "siaje1891dg",
+      "source": "bloomberg-tv",
+      "show": "Bloomberg Television",
+      "publisher": "Bloomberg",
+      "title": "MLB Lockout Threatens 2027 Baseball Season",
+      "publishedAt": "2026-12-26T14:47:42.000Z",
+      "description": "Bloomberg Sports Reporters Randall Williams and Vanessa Perdomo join Bloomberg This Weekend to discuss how Major League Baseball’s lockout and dispute over a proposed salary cap could jeopardize the 2027 season while cre"
+    },
+    {
+      "id": "TzOJTHlV-pY",
+      "source": "schwab-network",
+      "show": "Schwab Network",
+      "publisher": "Schwab Network",
+      "title": "Fed's 2027 Rate Hike Dilemma: Rising Debt Meets AI Disruption",
+      "publishedAt": "2026-12-26T14:30:16.000Z",
+      "description": "Warren Pierson of Baird Funds highlights key Fed and bond market indicators to watch heading into 2027, echoing expectations that the Fed will tighten monetary policy in the coming year. He warns that rising debt-servici"
+    },
+    {
+      "id": "6bTarLo_M2Q",
+      "source": "cnbc-international",
+      "show": "CNBC International",
+      "publisher": "CNBC",
+      "title": "Marjan’s Big Bet on the UAE’s First Gaming Resort",
+      "publishedAt": "2026-12-26T02:00:21.000Z",
+      "description": "Marjan is the master developer behind the multibillion-dollar transformation of Ras Al Khaimah, one of the UAE’s seven emirates. Its projects include Al Marjan Island, Marjan Beach and RAK Central. With Wynn’s $5.7 billi"
+    },
+    {
+      "id": "hE9ULk66IoA",
+      "source": "schwab-network",
+      "show": "Schwab Network",
+      "publisher": "Schwab Network",
+      "title": "Why AI CapEx Slowdown Matters; 2027's Earnings, Inflation Backdrop | 2027 Schwab Market Outlook",
+      "publishedAt": "2026-12-25T21:00:12.000Z",
+      "description": "Any slowdown in AI CapEx growth still matters, says @CharlesSchwab 's Liz Ann Sonders. While spending on evolving tech remains astronomical, she believes a spending pullback indicates an equal pullback in AI's growth pot"
+    },
+    {
+      "id": "GGW9FNlCxp0",
+      "source": "schwab-network",
+      "show": "Schwab Network",
+      "publisher": "Schwab Network",
+      "title": "Doug Butler Loves AAPL, Hates the Price",
+      "publishedAt": "2026-12-25T18:00:02.000Z",
+      "description": "Doug Butler of Rockland Trust says he loves Apple (AAPL), but he's not bullish on the stock. He believes Apple's valuation is too high to justify investing, citing concerns over the company's ability to maintain profit m"
+    },
+    {
+      "id": "V5-OWC6dvRw",
+      "source": "schwab-network",
+      "show": "Schwab Network",
+      "publisher": "Schwab Network",
+      "title": "Wall Street Trapper's Leon Howard: NVDA \"Not Going Anywhere;\" AMD, MU Other Top Chips",
+      "publishedAt": "2026-12-25T14:30:20.000Z",
+      "description": "Nvidia (NVDA) causing so much volatility to the stock market in the last few weeks shows its importance to the AI trade and U.S. economy, argues Leon Howard of the @WallstreetTrapper. He makes the case that the company \""
+    },
+    {
+      "id": "G0hyTsI98Mw",
+      "source": "bloomberg-tv",
+      "show": "Bloomberg Television",
+      "publisher": "Bloomberg",
+      "title": "Imperial Brands Minded to Accept Takeover Bid | The Pulse 12/24/2026",
+      "publishedAt": "2026-12-24T12:59:57.000Z",
+      "description": "China agreed to extend a trade truce with the US, steadying ties for now even as its stern warnings over chip controls leave open the risk of a renewed showdown. Imperial Brands says it's inclined to agree to a £30 billi"
+    }
+  ],
+  "items": [
+    {
+      "id": "lSjVBA8tn2U",
+      "source": "bloomberg-tv",
+      "show": "Bloomberg Television",
+      "publisher": "Bloomberg",
+      "title": "Christmas Saturday Special",
+      "publishedAt": "2026-12-26T17:52:51.000Z",
+      "description": "The news doesn’t stop when markets close. Hosts David Gura, Christina Ruffini and Lisa Mateo bring clarity, context and a bit of humor to the weekend’s biggest headlines, LIVE from New York. Joined by “American Pope” Aut"
+    },
+    {
+      "id": "C0VVWhNSxGY",
+      "source": "reuters",
+      "show": "Reuters",
+      "publisher": "Reuters",
+      "title": "Supporters await Hasina's return to Bangladesh, cars torched",
+      "publishedAt": "2026-12-26T17:28:01.000Z",
+      "description": "Dark smoke billowed from a burning vehicle on an expressway in Bhanga as supporters of ousted Prime Minister Sheikh Hasina carried sticks and shouted slogans ahead of her planned return to Bangladesh. #News #Reuters #New"
+    },
+    {
+      "id": "N4oYA6DbTXw",
+      "source": "reuters",
+      "show": "Reuters",
+      "publisher": "Reuters",
+      "title": "Russia attacks leave Kyiv apartments damaged after ceasefire",
+      "publishedAt": "2026-12-26T16:08:59.000Z",
+      "description": "Russia attacked Kyiv with missiles and drones shortly after a Christmas ceasefire ended, killing at least one person, wounding at least 13 and cutting power to parts of the capital, Ukrainian officials said. #News #Reute"
+    },
+    {
+      "id": "sApBflDwXk8",
+      "source": "reuters",
+      "show": "Reuters",
+      "publisher": "Reuters",
+      "title": "Ukraine truce ends, US warship off Cuba and couriers in Russia’s coldest city",
+      "publishedAt": "2026-12-26T16:01:12.000Z",
+      "description": "Ukraine’s capital is attacked by Russian missiles and drones after a 48-hour Christmas truce ends. A US warship is spotted off the coast of Cuba as fears of a possible US military strike grips the island. Ousted Banglade"
+    },
+    {
+      "id": "TA-oKqoKSNk",
+      "source": "reuters",
+      "show": "Reuters",
+      "publisher": "Reuters",
+      "title": "US fire-truck prices double, deliveries lag",
+      "publishedAt": "2026-12-26T15:35:17.000Z",
+      "description": "Industry-wide orders for fire trucks have risen from 4,500 annually to a peak of 6,500 in 2022 according to the Fire Apparatus Manufacturer’s Association. Reuters’ Tim Aeppel toured an assembly plant to see how they are "
+    },
+    {
+      "id": "siaje1891dg",
+      "source": "bloomberg-tv",
+      "show": "Bloomberg Television",
+      "publisher": "Bloomberg",
+      "title": "MLB Lockout Threatens 2027 Baseball Season",
+      "publishedAt": "2026-12-26T14:47:42.000Z",
+      "description": "Bloomberg Sports Reporters Randall Williams and Vanessa Perdomo join Bloomberg This Weekend to discuss how Major League Baseball’s lockout and dispute over a proposed salary cap could jeopardize the 2027 season while cre"
+    },
+    {
+      "id": "TzOJTHlV-pY",
+      "source": "schwab-network",
+      "show": "Schwab Network",
+      "publisher": "Schwab Network",
+      "title": "Fed's 2027 Rate Hike Dilemma: Rising Debt Meets AI Disruption",
+      "publishedAt": "2026-12-26T14:30:16.000Z",
+      "description": "Warren Pierson of Baird Funds highlights key Fed and bond market indicators to watch heading into 2027, echoing expectations that the Fed will tighten monetary policy in the coming year. He warns that rising debt-servici"
+    },
+    {
+      "id": "aJDWBb1TQeU",
+      "source": "reuters",
+      "show": "Reuters",
+      "publisher": "Reuters",
+      "title": "Diving Santa graces Kuala Lumpur aquarium for Christmas",
+      "publishedAt": "2026-12-26T14:29:32.000Z",
+      "description": "For residents of Kuala Lumpur, Christmas arrived underwater alongside manta rays and fish as divers sporting Santa Claus and elf costumes swam in the KLCC aquarium. #News #Reuters #Newsfeed #christmas #kualalumpur 👉 Sub"
+    },
+    {
+      "id": "bHDczYEuGtA",
+      "source": "reuters",
+      "show": "Reuters",
+      "publisher": "Reuters",
+      "title": "Iranians hope for peace at Christmas time",
+      "publishedAt": "2026-12-26T14:25:18.000Z",
+      "description": "Christmas lights and decorations lit up parts of Tehran as Iranians expressed hope for peace in the new year. #News #Reuters #Newsfeed #iran #christmas 👉 Subscribe: https://reut.rs/4b8fRGn Keep up with the latest news f"
+    },
+    {
+      "id": "cSgj_kgxpw0",
+      "source": "reuters",
+      "show": "Reuters",
+      "publisher": "Reuters",
+      "title": "US Navy warship spotted off Cuba as tensions rise",
+      "publishedAt": "2026-12-26T14:07:54.000Z",
+      "description": "In a video shared on social media, the US warship Hershel ‘Woody’ Williams was spotted over the Christmas holiday off the coast of Cuba by passengers on a cruise ship as fears of a possible US military strike grip the is"
+    },
+    {
+      "id": "6bTarLo_M2Q",
+      "source": "cnbc-international",
+      "show": "CNBC International",
+      "publisher": "CNBC",
+      "title": "Marjan’s Big Bet on the UAE’s First Gaming Resort",
+      "publishedAt": "2026-12-26T02:00:21.000Z",
+      "description": "Marjan is the master developer behind the multibillion-dollar transformation of Ras Al Khaimah, one of the UAE’s seven emirates. Its projects include Al Marjan Island, Marjan Beach and RAK Central. With Wynn’s $5.7 billi"
+    },
+    {
+      "id": "zXQs1Qo6xU4",
+      "source": "reuters",
+      "show": "Reuters",
+      "publisher": "Reuters",
+      "title": "China's lab-grown diamond boom shakes global industry",
+      "publishedAt": "2026-12-26T01:27:38.000Z",
+      "description": "China is reshaping the global diamond industry, flooding the market with cheaper lab-grown stones as demand for natural diamonds weakens. The shift is putting pressure on an industry long built on rarity and luxury. #New"
+    },
+    {
+      "id": "hE9ULk66IoA",
+      "source": "schwab-network",
+      "show": "Schwab Network",
+      "publisher": "Schwab Network",
+      "title": "Why AI CapEx Slowdown Matters; 2027's Earnings, Inflation Backdrop | 2027 Schwab Market Outlook",
+      "publishedAt": "2026-12-25T21:00:12.000Z",
+      "description": "Any slowdown in AI CapEx growth still matters, says @CharlesSchwab 's Liz Ann Sonders. While spending on evolving tech remains astronomical, she believes a spending pullback indicates an equal pullback in AI's growth pot"
+    },
+    {
+      "id": "bQYoN4lqh9U",
+      "source": "reuters",
+      "show": "Reuters",
+      "publisher": "Reuters",
+      "title": "'A bit of healing': Lebanon's new politics give blast victims hope",
+      "publishedAt": "2026-12-25T20:34:59.000Z",
+      "description": "A Lebanese judge indicted more than 50 former officials over the 2020 Beirut port blast. Tatiana Hasrouty, whose father was killed in the explosion, said political changes have finally brought victims ‘a bit of healing t"
+    },
+    {
+      "id": "pm3qpjZoLsI",
+      "source": "reuters",
+      "show": "Reuters",
+      "publisher": "Reuters",
+      "title": "Ukrainian boy sees first Christmas tree amid holiday ceasefire",
+      "publishedAt": "2026-12-25T18:42:18.000Z",
+      "description": "Golden lights illuminated a towering Christmas tree beneath anti-drone netting in Ukraine's Zaporizhzhia. Six-year-old Davyd Kasianok gazed up in wonder at the glowing branches, seeing a sight unlike anything he had expe"
+    },
+    {
+      "id": "GGW9FNlCxp0",
+      "source": "schwab-network",
+      "show": "Schwab Network",
+      "publisher": "Schwab Network",
+      "title": "Doug Butler Loves AAPL, Hates the Price",
+      "publishedAt": "2026-12-25T18:00:02.000Z",
+      "description": "Doug Butler of Rockland Trust says he loves Apple (AAPL), but he's not bullish on the stock. He believes Apple's valuation is too high to justify investing, citing concerns over the company's ability to maintain profit m"
+    },
+    {
+      "id": "V5-OWC6dvRw",
+      "source": "schwab-network",
+      "show": "Schwab Network",
+      "publisher": "Schwab Network",
+      "title": "Wall Street Trapper's Leon Howard: NVDA \"Not Going Anywhere;\" AMD, MU Other Top Chips",
+      "publishedAt": "2026-12-25T14:30:20.000Z",
+      "description": "Nvidia (NVDA) causing so much volatility to the stock market in the last few weeks shows its importance to the AI trade and U.S. economy, argues Leon Howard of the @WallstreetTrapper. He makes the case that the company \""
+    },
+    {
+      "id": "Zwg7ylUnxuw",
+      "source": "cnbc-tv",
+      "show": "CNBC Television",
+      "publisher": "CNBC",
+      "title": "Crying Home Builders",
+      "publishedAt": "2026-12-25T08:00:29.000Z",
+      "description": "December 25, 2026: Your 60-second money minute. Today’s topic: Crying Home Builders For access to live and exclusive video from CNBC subscribe to CNBC PRO: https://cnb.cx/42d859g » Subscribe to CNBC TV: https://cnb.cx/Su"
+    },
+    {
+      "id": "D1oWsuYFpB8",
+      "source": "bloomberg-tv",
+      "show": "Bloomberg Television",
+      "publisher": "Bloomberg",
+      "title": "AI Trade Faces Test on Returns Says Troy Gayeski",
+      "publishedAt": "2026-12-25T04:06:36.000Z",
+      "description": "Troy Gayeski, chief market strategist at Future Standard, said that he's already looking ahead to 2028 to see how 'sustainable and durable' the capex spending on AI proves to be and if there will be good returns for the "
+    },
+    {
+      "id": "HLq-oaFJxj8",
+      "source": "wsj",
+      "show": "The Wall Street Journal",
+      "publisher": "The Wall Street Journal",
+      "title": "Why 100+ Ex-Astronauts Are Speaking Out About the U.S.’s Future | WSJ",
+      "publishedAt": "2026-12-25T02:00:27.000Z",
+      "description": "After a career pushing the boundaries of space exploration, a group of retired NASA astronauts launched a mission on Earth: a grassroots movement to preserve the American values they found most precious from space. WSJ d"
+    },
+    {
+      "id": "yki9mVN9xSs",
+      "source": "yahoo-finance",
+      "show": "Yahoo Finance",
+      "publisher": "Yahoo Finance",
+      "title": "SK Hynix Commits $10 Billion to AI Fund as Questions Grow Over 2028",
+      "publishedAt": "2026-12-24T21:30:28.000Z",
+      "description": "SK Hynix is committing $10 billion to an outside fund that will invest in chip and AI ventures, CNBC reports, as investors start asking whether the AI spending boom still holds up in 2028. Barron's Al Root joins Yahoo Fi"
+    },
+    {
+      "id": "uf_tc_a4Tac",
+      "source": "schwab-network",
+      "show": "Schwab Network",
+      "publisher": "Schwab Network",
+      "title": "Forget the AI Giants: Where Greg Halter Sees Opportunity in 2027",
+      "publishedAt": "2026-12-24T21:00:24.000Z",
+      "description": "Greg Halter, Director of Research at Carnegie Investment Counsel, shares his top stock picks for 2027, emphasizing long-term opportunities beyond the Mag 7. He highlights companies benefiting from AI infrastructure growt"
+    },
+    {
+      "id": "WIj96kJ0TUc",
+      "source": "yahoo-finance",
+      "show": "Yahoo Finance",
+      "publisher": "Yahoo Finance",
+      "title": "SpaceX's Secret Weapon: Orbital AI Data Centers & Starship's Future",
+      "publishedAt": "2026-12-24T20:34:59.000Z",
+      "description": "SpaceX caught both Starship and its Super Heavy booster for the first time, and Barron's Al Root says the rocket is the key to the company's plan to put AI data centers in orbit. He breaks down why orbital compute could "
+    },
+    {
+      "id": "Hr_pwAyuEa0",
+      "source": "yahoo-finance",
+      "show": "Yahoo Finance",
+      "publisher": "Yahoo Finance",
+      "title": "Former CFTC chairman says nothing you do with money is private anymore",
+      "publishedAt": "2026-12-24T20:00:06.000Z",
+      "description": "Chris Giancarlo, former chairman of the Commodity Futures Trading Commission, says nothing you do with money is private anymore. He says the Bank Secrecy Act is not about secrecy, it is about surveillance, and that he as"
+    },
+    {
+      "id": "_uxkXe05C20",
+      "source": "bloomberg-tv",
+      "show": "Bloomberg Television",
+      "publisher": "Bloomberg",
+      "title": "Christmas Eve: U.S.-China Trade Truce & Ukraine Ceasefire",
+      "publishedAt": "2026-12-24T19:52:35.000Z",
+      "description": "On today’s edition of Balance of Power, Bloomberg Washington Correspondent Joe Mathieu discusses the latest from DC. On today’s show, Former Acting White House Chief of Staff Mick Mulvaney, Center for Civil Liberties Hea"
+    },
+    {
+      "id": "gzBn5HX9-4I",
+      "source": "cnbc-tv",
+      "show": "CNBC Television",
+      "publisher": "CNBC",
+      "title": "Market Close: Stocks Higher, S&P 500 Posts First Back-to-Back Winning Weeks Since September",
+      "publishedAt": "2026-12-24T19:30:20.000Z",
+      "description": "CNBC Business News Update with Jessica Ettinger - Markets & Business News With Expert Analysis From Top Business Names. Visit CNBC.com For More. For access to live and exclusive video from CNBC subscribe to CNBC PRO: htt"
+    },
+    {
+      "id": "pccDsR82Ta0",
+      "source": "yahoo-finance",
+      "show": "Yahoo Finance",
+      "publisher": "Yahoo Finance",
+      "title": "Stocks Rally Into Christmas as Dow Tops 50,000 and Nvidia Rebounds",
+      "publishedAt": "2026-12-24T19:03:17.000Z",
+      "description": "Stocks rallied into Christmas, with the Dow back above 50,000 and Nvidia up about 14% in five days after the US and China extended their trade truce. In a special Christmas Eve edition, Brian Sozzi looks at the 10-year y"
+    },
+    {
+      "id": "MjfxvXNzsLc",
+      "source": "cnbc-tv",
+      "show": "CNBC Television",
+      "publisher": "CNBC",
+      "title": "Pres. Trump reportedly plans to sign sweeping exports bill despite reservations",
+      "publishedAt": "2026-12-24T18:54:27.000Z",
+      "description": "CNBC's Eamon Javers joins 'Closing Bell Overtime' to talk the latest report on teh AI chip export bill."
+    },
+    {
+      "id": "rwxsStPrFGo",
+      "source": "cnbc-tv",
+      "show": "CNBC Television",
+      "publisher": "CNBC",
+      "title": "Rally could leave market in overbought conditions entering January, says Sanctuary Wealth's Bartels",
+      "publishedAt": "2026-12-24T18:47:54.000Z",
+      "description": "Mary Ann Bartels, Sanctuary Wealth chief investment strategist, joins 'Closing Bell Overtime' to talk the day's market action and the set up going into 2027."
+    },
+    {
+      "id": "xDRBKVfdBgE",
+      "source": "schwab-network",
+      "show": "Schwab Network",
+      "publisher": "Schwab Network",
+      "title": "SKHY Takes on Samsung & MU in the AI Memory Boom",
+      "publishedAt": "2026-12-24T18:30:15.000Z",
+      "description": "George Tsilis examines SK Hynix's (SKHY) growing dominance in AI memory chips and its plans for a $10 billion AI investment fund. He discusses competition with Samsung and Micron (MU), strong memory demand and the risks "
+    },
+    {
+      "id": "ug9wBNxTMe8",
+      "source": "yahoo-finance",
+      "show": "Yahoo Finance",
+      "publisher": "Yahoo Finance",
+      "title": "Former CFTC Chair Chris Giancarlo Says Financial Privacy Is Disappearing | Sozzi Unleashed",
+      "publishedAt": "2026-12-24T18:16:49.000Z",
+      "description": "Brian Sozzi makes the case for why the Dow at 50,000 still matters, even with inflation sticky and the 10-year yield near 5%, and lays out what the Magnificent Seven need in 2027 after trailing the equal-weight S&P 500. "
+    },
+    {
+      "id": "8y4iN0CFrHg",
+      "source": "yahoo-finance",
+      "show": "Yahoo Finance",
+      "publisher": "Yahoo Finance",
+      "title": "What REALLY went wrong with Crypto in 2026?",
+      "publishedAt": "2026-12-24T18:00:15.000Z",
+      "description": "Crypto spent 2026 getting most of what it asked for over a decade. The SEC and CFTC issued real guidance in March, the New York Stock Exchange announced a tokenized securities platform in January, the OCC finalized GENIU"
+    },
+    {
+      "id": "VZhuAZn2s_Q",
+      "source": "schwab-network",
+      "show": "Schwab Network",
+      "publisher": "Schwab Network",
+      "title": "The Big 3: VZ, AMT, SPCX",
+      "publishedAt": "2026-12-24T18:00:15.000Z",
+      "description": "Dan Deming with KKM Financial is still bullish on AI leading the charge in 2027, but he's pleased to see other sectors like communications gaining some momentum. He highlights his stock picks appearing to rebound in Thur"
+    },
+    {
+      "id": "aKJ9QLnPGsU",
+      "source": "cnbc-tv",
+      "show": "CNBC Television",
+      "publisher": "CNBC",
+      "title": "Jobs that are repetitive in nature are most in danger due to AI, says Pelgo's Chieh Huang",
+      "publishedAt": "2026-12-24T17:11:34.000Z",
+      "description": "Chieh Huang, Pelgo founder and CEO, joins 'Squawk on the Street' to discuss how AI has already impacted employment and how AI will continue to impact employment."
+    },
+    {
+      "id": "MArt5ByIsWo",
+      "source": "schwab-network",
+      "show": "Schwab Network",
+      "publisher": "Schwab Network",
+      "title": "McCurdy: Why Bonds and TIPS Deserve a Closer Look Over AI",
+      "publishedAt": "2026-12-24T17:00:36.000Z",
+      "description": "Kasey McCurdy with @CharlesSchwab examines the S&P 500's (SPX) recent rebound and expects sector rotation to continue into 2027, though he warns that persistent inflation and uncertainty surrounding the AI trade could ch"
+    },
+    {
+      "id": "sJmhayCUvV4",
+      "source": "cnbc-tv",
+      "show": "CNBC Television",
+      "publisher": "CNBC",
+      "title": "OpenAI revises rogue AI account",
+      "publishedAt": "2026-12-24T16:44:38.000Z",
+      "description": "OpenAI said on Wednesday it would adopt tighter conditions in resuming internal use of an experimental AI model that built a virtual world ​for a group wedding after employee ​instructions contributed to the model’s ​pur"
+    },
+    {
+      "id": "h6Kg38OJ2k0",
+      "source": "cnbc-tv",
+      "show": "CNBC Television",
+      "publisher": "CNBC",
+      "title": "Peter Boockvar: AI capex may peak as he favors staples, energy hedges",
+      "publishedAt": "2026-12-24T16:42:45.000Z",
+      "description": "Peter Boockvar, OnePoint BFG Wealth Partners CIO, warns AI data-center capital spending growth could peak soon and suggests hedging with beaten-down consumer staples, energy and precious metals rather than expensive AI n"
+    },
+    {
+      "id": "Ve85raN1hXM",
+      "source": "schwab-network",
+      "show": "Schwab Network",
+      "publisher": "Schwab Network",
+      "title": "Oil Prices Fall, but AI Could Keep Energy Costs Climbing",
+      "publishedAt": "2026-12-24T16:30:09.000Z",
+      "description": "Tucker Perkins of the Propane Education and Research Council sees further relief ahead for oil and diesel prices, with diesel potentially falling below $4.50 per gallon by mid-2027. Despite improving fuel affordability, "
+    },
+    {
+      "id": "gv04_aSCzGs",
+      "source": "bloomberg-tv",
+      "show": "Bloomberg Television",
+      "publisher": "Bloomberg",
+      "title": "Stocks edge higher following US-China trade truce extension",
+      "publishedAt": "2026-12-24T16:12:28.000Z",
+      "description": "Jonathan Ferro, Lisa Abramowicz and Annmarie Hordern speak daily with leaders and decision makers from Wall Street to Washington and beyond. No other program better positions investors and executives for the trading day "
+    },
+    {
+      "id": "DiyZuDvvX30",
+      "source": "schwab-network",
+      "show": "Schwab Network",
+      "publisher": "Schwab Network",
+      "title": "Thursday's First Moves: SKHY Doubles Down on AI, ANT Valuation Rebounds",
+      "publishedAt": "2026-12-24T16:00:15.000Z",
+      "description": "Diane King Hall says AI capital expenditures show no signs of slowing as SK Hynix (SKHY) plans to invest $10 billion in an AI and semiconductor fund, expand production capacity, and return at least 50% of free cash flow "
+    },
+    {
+      "id": "9rR1K_RAeKA",
+      "source": "bloomberg-tv",
+      "show": "Bloomberg Television",
+      "publisher": "Bloomberg",
+      "title": "Chelsea Clock Company Bets on Market For Heritage Pieces",
+      "publishedAt": "2026-12-24T15:56:09.000Z",
+      "description": "Arthur Steinert, president of Chelsea Clock at Chelsea Holdings Group, said that there is still a market for the timepieces including with the US government and military and that it is still a 'premium American gift' eve"
+    },
+    {
+      "id": "va-eGieMjEg",
+      "source": "cnbc-tv",
+      "show": "CNBC Television",
+      "publisher": "CNBC",
+      "title": "Gas prices may not go up but they likely won't go lower, says GasBuddy's Patrick De Haan",
+      "publishedAt": "2026-12-24T15:38:56.000Z",
+      "description": "Patrick De Haan, GasBuddy head of petroleum analysis, joins 'Squawk on the Street' to discuss the outlook for fuel prices, including jet fuel prices."
+    },
+    {
+      "id": "k-aAINKJ62g",
+      "source": "cnbc-tv",
+      "show": "CNBC Television",
+      "publisher": "CNBC",
+      "title": "The idea of the Mag 7 has run its course, says Interactive Brokers Steve Sosnick",
+      "publishedAt": "2026-12-24T15:23:09.000Z",
+      "description": "Steve Sosnick, Interactive Brokers chief strategist, joins 'Squawk on the Street' to discuss the S&P trying for its first positive month in four months and why he says the idea of the Mag 7 has run its course."
+    },
+    {
+      "id": "CrwV9o_b6vc",
+      "source": "cnbc-tv",
+      "show": "CNBC Television",
+      "publisher": "CNBC",
+      "title": "Trivariate Research CEO on what investors should anticipate in 2027",
+      "publishedAt": "2026-12-24T15:08:41.000Z",
+      "description": "Trivariate Research founder and CEO Adam Parker joins 'Squawk on the Street' to discuss markets, what picks to watch and more."
+    },
+    {
+      "id": "RTTzzs-ZdH0",
+      "source": "cnbc-tv",
+      "show": "CNBC Television",
+      "publisher": "CNBC",
+      "title": "Market Open: Stocks Higher, Santa Claus Rally Begins, Media Predictions",
+      "publishedAt": "2026-12-24T15:06:47.000Z",
+      "description": "CNBC Business News Update with Jessica Ettinger - Markets & Business News With Expert Analysis From Top Business Names. Visit CNBC.com For More. For access to live and exclusive video from CNBC subscribe to CNBC PRO: htt"
+    },
+    {
+      "id": "tQ3PKkdB8Pk",
+      "source": "cnbc-tv",
+      "show": "CNBC Television",
+      "publisher": "CNBC",
+      "title": "Myles Garrett on life with the Rams, the NFL’s push for 18 games and his ambitions as a team owner",
+      "publishedAt": "2026-12-24T15:00:39.000Z",
+      "description": "In this week’s episode, CNBC’s Alex Sherman sits down with Los Angeles Rams defensive end, Myles Garrett. They discuss what he’s learned from Aaron Donald, why he’s against an 18-game NFL season, and where he wants to in"
+    },
+    {
+      "id": "yvzEDQB06kE",
+      "source": "schwab-network",
+      "show": "Schwab Network",
+      "publisher": "Schwab Network",
+      "title": "Options Corner: Rough Technicals on NVDA",
+      "publishedAt": "2026-12-24T15:00:38.000Z",
+      "description": "Nvidia (NVDA) is down nearly 25% on the year, and Rick Ducat says he couldn't imagine a bigger bombshell of headlines. He walks through key levels to watch on Nvidia and offers an example options trade. ======== Schwab N"
+    },
+    {
+      "id": "NcjogL087yU",
+      "source": "the-economist",
+      "show": "The Economist",
+      "publisher": "The Economist",
+      "title": "AI in 2027: faster than anyone expects | The Economist",
+      "publishedAt": "2026-12-24T15:00:19.000Z",
+      "description": "How dangerous is artificial intelligence becoming, and how fast? Subscribe: https://www.youtube.com/@TheEconomist?sub_confirmation=1 The Economist’s Zanny Minton Beddoes, Alex Hern, Charlotte Howard and Robert Guest look"
+    },
+    {
+      "id": "OMmmCr6GZZM",
+      "source": "yahoo-finance",
+      "show": "Yahoo Finance",
+      "publisher": "Yahoo Finance",
+      "title": "Rare Earth Stocks Are Trading on Headlines, Not Fundamentals | The 8:30",
+      "publishedAt": "2026-12-24T14:31:39.000Z",
+      "description": "On Christmas Eve, Barron's Al Root joins Yahoo Finance to break down the extended US-China trade truce, Beijing's warning over the chip export bill and why rare earth stocks keep whipsawing on headlines. Plus, SK Hynix's"
+    },
+    {
+      "id": "_EM6t1PK9O4",
+      "source": "cnbc-tv",
+      "show": "CNBC Television",
+      "publisher": "CNBC",
+      "title": "Fed won't bend to Trump's rate-cut demands: Former Dallas Fed president Fisher",
+      "publishedAt": "2026-12-24T14:14:14.000Z",
+      "description": "CNBC’s “Squawk Box” team discusses President Trump's recent commentary about the Federal Reserve and more with Richard Fisher, former Dallas Fed president."
+    },
+    {
+      "id": "WMKfm5q9lm8",
+      "source": "schwab-network",
+      "show": "Schwab Network",
+      "publisher": "Schwab Network",
+      "title": "SPX Eyes a Year-End Rally, But Thin Trading Raises Questions",
+      "publishedAt": "2026-12-24T13:45:28.000Z",
+      "description": "Kevin Green examines improving market momentum ahead of Christmas, though historically low trading volume could keep the S&P 500 (SPX) in a consolidation range. He also covers the extended U.S.-China trade truce, SK Hyni"
+    },
+    {
+      "id": "Q2_2XOMqYTI",
+      "source": "cnbc-tv",
+      "show": "CNBC Television",
+      "publisher": "CNBC",
+      "title": "AI boom looks like a bubble: Former SEC chair Gary Gensler",
+      "publishedAt": "2026-12-24T13:28:48.000Z",
+      "description": "CNBC’s “Squawk Box” team discusses the 2027 IPO pipeline, including OpenAI, hacking concerns and more with Gary Gensler, former SEC chair."
+    },
+    {
+      "id": "k7iA127Rk0M",
+      "source": "bloomberg-tv",
+      "show": "Bloomberg Television",
+      "publisher": "Bloomberg",
+      "title": "S&P 500 Set for Second Weekly Gain; US, China Extend Trade Truce; US Diesel Falls Below $5/Gallon",
+      "publishedAt": "2026-12-24T13:04:47.000Z",
+      "description": "US equity futures rise as the S&P 500 is on track for its first back-to-back weekly gains since early September. The US and China have agreed to extend their trade truce by six more months, giving both sides more time to"
+    },
+    {
+      "id": "WVLODjlIDJ0",
+      "source": "cnbc-international",
+      "show": "CNBC International",
+      "publisher": "CNBC",
+      "title": "From Delivery Boy at 13 to Building a $1.2 Billion UAE Retailer",
+      "publishedAt": "2026-12-24T11:00:03.000Z",
+      "description": "Toufic Kreidieh grew up in Beirut. At 13, he went to work as a delivery boy to help support his family, and from his first pay, he has always shared what he earns with them. After seeing off-price retail on a trip to the"
+    },
+    {
+      "id": "j7wnU8baEGE",
+      "source": "financial-times",
+      "show": "Financial Times",
+      "publisher": "Financial Times",
+      "title": "The SpaceX moonshot | FT Film",
+      "publishedAt": "2026-12-24T06:00:04.000Z",
+      "description": "The SpaceX IPO was Elon Musk's ultimate moonshot. Investors had to buy into a sci-fi strategy, overlook steep losses, an unprecedented valuation and a governance structure that gave Musk total control of the company. In "
+    },
+    {
+      "id": "QDxL5b0__sg",
+      "source": "yahoo-finance",
+      "show": "Yahoo Finance",
+      "publisher": "Yahoo Finance",
+      "title": "Are Malls Making a Comeback? Holiday Spending Data and Retail Nostalgia",
+      "publishedAt": "2026-12-24T00:16:56.000Z",
+      "description": "== AlphaSpace by Yahoo Finance: A Professional-Grade Investment Platform Built for Everyday Investors. 👉 https://finance.yahoo.com/about/promos/gold/alphaspace?ncid=100003571"
+    },
+    {
+      "id": "YaMt-5XAgF0",
+      "source": "bloomberg-originals",
+      "show": "Bloomberg Originals",
+      "publisher": "Bloomberg",
+      "title": "The Hidden Truth About Hiroshima and Nagasaki | Exclusive Preview",
+      "publishedAt": "2026-12-23T15:22:08.000Z",
+      "description": "Watch the full documentary: https://bloom.bg/3XZKwTn Eighty years after the US dropped atomic bombs on the Japanese cities of Hiroshima and Nagasaki, the true dangers of radiation are still being uncovered. Bloomberg Inv"
+    },
+    {
+      "id": "c0gE0DNfrsI",
+      "source": "wsj",
+      "show": "The Wall Street Journal",
+      "publisher": "The Wall Street Journal",
+      "title": "JetBlue Has $8B in Debt. Is the Airline Heading for Bankruptcy? | WSJ What Went Wrong",
+      "publishedAt": "2026-12-22T20:54:45.000Z",
+      "description": "JetBlue Airways was once an industry disrupter known for mixing premium comforts with affordable prices. But now, with roughly $8 billion in mounting debt, JetBlue has left some investors wondering whether bankruptcy is "
+    },
+    {
+      "id": "wzMM3m5YYcM",
+      "source": "cnbc-international",
+      "show": "CNBC International",
+      "publisher": "CNBC",
+      "title": "Can Abu Dhabi Build Fintech Talent as AI Changes the Jobs?",
+      "publishedAt": "2026-12-22T12:00:13.000Z",
+      "description": "Singapore has spent decades building a global financial centre, while Abu Dhabi is still developing its fintech ecosystem. CNBC Explains compares the two hubs and asks whether Abu Dhabi can train and retain the talent fi"
+    },
+    {
+      "id": "Dd0htNI1F-k",
+      "source": "bloomberg-originals",
+      "show": "Bloomberg Originals",
+      "publisher": "Bloomberg",
+      "title": "Inside Brazil’s Deadly Pesticide Black Market",
+      "publishedAt": "2026-12-21T09:00:13.000Z",
+      "description": "Brazil uses more pesticides than any other country. Some of the most dangerous ones are banned but still find their way into the nation and its water supply. Bloomberg Investigates follows the smuggling route, speaking t"
+    },
+    {
+      "id": "LKDKReGdDeo",
+      "source": "the-economist",
+      "show": "The Economist",
+      "publisher": "The Economist",
+      "title": "The biggest dangers to the world economy in 2027",
+      "publishedAt": "2026-12-20T18:00:22.000Z",
+      "description": "What are the biggest dangers to the world economy in 2027? Subscribe: https://www.youtube.com/@TheEconomist?sub_confirmation=1 The global economy has been hit with multiple shocks in 2026. But despite the disruption, glo"
+    },
+    {
+      "id": "KaPExdehGRY",
+      "source": "bloomberg-originals",
+      "show": "Bloomberg Originals",
+      "publisher": "Bloomberg",
+      "title": "Former NATO Chief on Putin, Trump and Europe’s War Readiness | Leaders with Francine Lacqua",
+      "publishedAt": "2026-12-20T09:00:27.000Z",
+      "description": "Jens Stoltenberg spent a decade leading NATO through some of its biggest challenges since the Cold War, including Russia’s full-scale invasion of Ukraine. Today, he’s Norway’s finance minister as Europe boosts its securi"
+    },
+    {
+      "id": "jUiR0yvQyjA",
+      "source": "the-economist",
+      "show": "The Economist",
+      "publisher": "The Economist",
+      "title": "Why Hungary is The Economist's country of the year 2026",
+      "publishedAt": "2026-12-18T15:00:09.000Z",
+      "description": "Hungary is The Economist’s country of the year for 2026. Subscribe: https://www.youtube.com/@TheEconomist?sub_confirmation=1 Adam Roberts, The Economist’s foreign editor, joins Zanny Minton Beddoes, the editor-in-chief, "
+    },
+    {
+      "id": "YcCJWjSHEwM",
+      "source": "bloomberg-originals",
+      "show": "Bloomberg Originals",
+      "publisher": "Bloomberg",
+      "title": "How Lab-Grown Diamonds Pushed a Nation to the Brink",
+      "publishedAt": "2026-12-18T09:00:01.000Z",
+      "description": "Botswana was built on diamonds. The African nation leveraged mineral wealth to transform itself into one of the continent’s greatest economic success stories. But falling prices and competition from lab-grown alternative"
+    },
+    {
+      "id": "3ePjkOLZTaE",
+      "source": "cnbc-international",
+      "show": "CNBC International",
+      "publisher": "CNBC",
+      "title": "Why Hollywood is turning to the Middle East",
+      "publishedAt": "2026-12-17T12:30:19.000Z",
+      "description": "When a blockbuster films abroad, a government often picks up part of the bill. Abu Dhabi pays productions back between 35% and 50% of what they spend there. Mission: Impossible, F1 and all three Dune films have taken the"
+    },
+    {
+      "id": "y7kJq2NPyUM",
+      "source": "cnbc-international",
+      "show": "CNBC International",
+      "publisher": "CNBC",
+      "title": "AI’s $100 Trillion Future? An Investor’s 2027 Outlook",
+      "publishedAt": "2026-12-17T05:00:18.000Z",
+      "description": "Is the AI boom entering a more difficult phase — or is it only just beginning? Shaires CEO Vick Seth joins CNBC’s Arjun Kharpal for a look ahead at the AI investment landscape in 2027. Seth argues that AI remains an “epi"
+    },
+    {
+      "id": "dX2Tk0NDMuE",
+      "source": "bloomberg-originals",
+      "show": "Bloomberg Originals",
+      "publisher": "Bloomberg",
+      "title": "When Employees Turn AI Against the Company",
+      "publishedAt": "2026-12-15T00:00:25.000Z",
+      "description": "Early in 2026, executives at Danish energy-tech startup Float discovered one of their employees was using artificial intelligence to download the company’s intellectual property. With the use of chat logs, Bloomberg reve"
+    },
+    {
+      "id": "VTf3PI3Gips",
+      "source": "the-economist",
+      "show": "The Economist",
+      "publisher": "The Economist",
+      "title": "Putin's war in Ukraine is wrecking Russia | The Economist",
+      "publishedAt": "2026-12-12T17:00:02.000Z",
+      "description": "Russia’s war in Ukraine is the bloodiest in decades. Is Vladimir Putin losing his grip? Subscribe: https://www.youtube.com/@TheEconomist?sub_confirmation=1 Since September Ukraine has taken more ground than it has ceded "
+    },
+    {
+      "id": "89zWzCfmu1Q",
+      "source": "cnbc-international",
+      "show": "CNBC International",
+      "publisher": "CNBC",
+      "title": "Inside Talabat's $120 Million Bet Beyond Food",
+      "publishedAt": "2026-12-12T02:00:19.000Z",
+      "description": "Talabat built its business on food delivery. Now it's investing $120 million to become an everyday app, with groceries at the centre of its next phase of growth. CEO Toon Gyssels tells CNBC's Dan Murphy why groceries cou"
+    },
+    {
+      "id": "SWKQIBD2AQc",
+      "source": "the-economist",
+      "show": "The Economist",
+      "publisher": "The Economist",
+      "title": "Anduril CEO: Who's responsible when AI weapons kill?",
+      "publishedAt": "2026-12-11T18:39:52.000Z",
+      "description": "Autonomous weapons are changing who makes decisions in war. Subscribe: https://www.youtube.com/@TheEconomist?sub_confirmation=1 Brian Schimpf is the co-founder and chief executive of Anduril, a defence-technology firm. H"
+    },
+    {
+      "id": "rXipBpQDQBM",
+      "source": "bloomberg-originals",
+      "show": "Bloomberg Originals",
+      "publisher": "Bloomberg",
+      "title": "How China Is Trying to Catch Up on AI Chips",
+      "publishedAt": "2026-12-11T09:00:17.000Z",
+      "description": "The Jensen Huang saga has put China’s quest for advanced artificial intelligence chips under new scrutiny. While Beijing has made rapid progress in AI, particularly through competitive models such as DeepSeek, its inabil"
+    },
+    {
+      "id": "Y2Fxu1t4zL0",
+      "source": "cnbc-international",
+      "show": "CNBC International",
+      "publisher": "CNBC",
+      "title": "Understanding What Really Drives You | Voyager CEO Dylan Taylor",
+      "publishedAt": "2026-12-08T05:00:25.000Z",
+      "description": "For much of his career, Dylan Taylor was driven by a fear of failure. But a conversation with a Tibetan monk at Davos in 2008 challenged his understanding of leadership and the motivations behind his ambition. Despite ri"
+    },
+    {
+      "id": "guz2FMkmowQ",
+      "source": "cnbc-international",
+      "show": "CNBC International",
+      "publisher": "CNBC",
+      "title": "Can A Pipeline Win Back The World’s Trust In Gulf Oil?",
+      "publishedAt": "2026-12-01T13:30:28.000Z",
+      "description": "The Strait of Hormuz carries about a fifth of the world's oil. When war closed it in 2026, the UAE's pipeline to the eastern Emirate of Fujairah became one of the few ways around it. But can any bypass replace an open st"
+    },
+    {
+      "id": "zXwDIKyZloA",
+      "source": "cnbc-international",
+      "show": "CNBC International",
+      "publisher": "CNBC",
+      "title": "China’s EV Makers Are Becoming AI Companies",
+      "publishedAt": "2026-12-01T05:00:35.000Z",
+      "description": "Chinese electric-vehicle makers are evolving into AI companies. Xpeng President Brian Gu joins CNBC’s Arjun Kharpal to discuss China’s fast-growing EV market, the company’s global expansion and why AI is now at the centr"
+    },
+    {
+      "id": "_HY_xI6C4Xk",
+      "source": "cnbc-international",
+      "show": "CNBC International",
+      "publisher": "CNBC",
+      "title": "How the Middle East Conflict Is Changing Global Trade Routes",
+      "publishedAt": "2026-11-28T02:00:11.000Z",
+      "description": "Geopolitical tensions are disrupting established trade routes, forcing logistics companies to find new ways to move goods while managing rising costs and limited shipping capacity. For Aramex, that means exploring altern"
+    },
+    {
+      "id": "XrdT5fABZto",
+      "source": "cnbc-international",
+      "show": "CNBC International",
+      "publisher": "CNBC",
+      "title": "Why AI Agents Orchestrators Are In High Demand",
+      "publishedAt": "2026-11-26T14:00:16.000Z",
+      "description": "The hottest new job didn’t exist 2 years ago, and most people still can’t explain what it is. AI orchestration is the fastest-growing cluster of skills involving AI agents on job posts, according to AI specialist recruit"
+    },
+    {
+      "id": "-SsucWWqCjM",
+      "source": "cnbc-international",
+      "show": "CNBC International",
+      "publisher": "CNBC",
+      "title": "Why You Need to Put Yourself in Luck's Way | IFS CEO Mark Moffat",
+      "publishedAt": "2026-11-24T05:00:24.000Z",
+      "description": "Mark Moffat was on track for a successful career at PwC when a senior executive told him something unexpected: he would make a great partner, but he'd never reach his full potential. The remark stayed with him. Moffat we"
+    },
+    {
+      "id": "gleqEIsAvVg",
+      "source": "cnbc-international",
+      "show": "CNBC International",
+      "publisher": "CNBC",
+      "title": "How Foxconn is moving beyond Apple's iPhone empire with AI",
+      "publishedAt": "2026-11-20T22:00:10.000Z",
+      "description": "Hon Hai Technology Group, better known as Foxconn, is betting on AI infrastructure to drive its next phase of growth. Chairman Young Liu tells Christine Tan that AI infrastructure could account for more than 60% to 65% o"
+    },
+    {
+      "id": "2dvmA3vlfj0",
+      "source": "cnbc-international",
+      "show": "CNBC International",
+      "publisher": "CNBC",
+      "title": "He Built A Unicorn. It Nearly Cost Him His Life.",
+      "publishedAt": "2026-11-19T14:00:24.000Z",
+      "description": "When Mohamad Ballout applied for banking jobs in 2008, the year the global financial system came close to collapse, he was rejected by all of them. He started a business instead. With his brother, and later his cousin, h"
+    },
+    {
+      "id": "R4d6u74DgcY",
+      "source": "cnbc-international",
+      "show": "CNBC International",
+      "publisher": "CNBC",
+      "title": "What happens when stocks start trading like crypto?",
+      "publishedAt": "2026-11-17T05:00:24.000Z",
+      "description": "Payward co-CEO Dave Ripley joins CNBC’s Arjun Kharpal to discuss how tokenized equities could reshape financial markets. He explains why global investors are using blockchain-based versions of public stocks, why traditio"
+    }
+  ]
+}
