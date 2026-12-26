@@ -852,12 +852,16 @@
   <url><loc>https://www.fynxfinanceworld.com/market-analysis</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/market-memory</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/breadth</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/markets/chart-replay</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/commodities</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/compare</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/correlation</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/cot</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/markets/crypto-sectors</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/markets/crypto-what-if</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/crypto</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/currencies</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/markets/currency-strength</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/economic-data</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/energy</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/etfs</loc></url>
@@ -869,12 +873,17 @@
   <url><loc>https://www.fynxfinanceworld.com/markets/indexes</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/indicators</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/liquidity</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/markets/options-activity</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/overnight</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/patterns</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/rankings</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/rates-bonds</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/markets/ratios</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/markets/seasonality</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/sectors</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/stocks</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/markets/technical-levels</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/markets/technical-ratings</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/trending</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/volatility</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/watchlist</loc></url>
@@ -1430,13 +1439,4 @@
   <url><loc>https://www.fynxfinanceworld.com/video</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/weather</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/world</loc></url>
-  <url><loc>https://www.fynxfinanceworld.com/markets/technical-ratings</loc></url>
-  <url><loc>https://www.fynxfinanceworld.com/markets/technical-levels</loc></url>
-  <url><loc>https://www.fynxfinanceworld.com/markets/options-activity</loc></url>
-  <url><loc>https://www.fynxfinanceworld.com/markets/seasonality</loc></url>
-  <url><loc>https://www.fynxfinanceworld.com/markets/ratios</loc></url>
-  <url><loc>https://www.fynxfinanceworld.com/markets/currency-strength</loc></url>
-  <url><loc>https://www.fynxfinanceworld.com/markets/crypto-sectors</loc></url>
-  <url><loc>https://www.fynxfinanceworld.com/markets/crypto-what-if</loc></url>
-  <url><loc>https://www.fynxfinanceworld.com/markets/chart-replay</loc></url>
 </urlset>
