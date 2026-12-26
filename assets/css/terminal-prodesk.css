@@ -85,3 +85,12 @@ html body.fx-terminal .pd-paper svg{display:block;width:100%;height:auto}html bo
  html body.fx-terminal .fx-ql.pd-page .fx-ql-btn{font-size:13px!important}
  .pd-sug li{min-height:44px;box-sizing:border-box}.pd-tbl button.pd-link,.pd-tbl a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
 }
+
+/* Fifteen function keys: share the bar by label length so none is cut off on a laptop. */
+@media(min-width:761px){
+  html body.fx-terminal:not(.fx-plus) #fx-keys .fx-key {flex:1 1 auto;gap:4px;padding-inline:2px}
+}
+@media(min-width:761px) and (max-width:1280px){
+  html body.fx-terminal:not(.fx-plus) #fx-keys .fx-key {font-size:10px;gap:3px;letter-spacing:0}
+  html body.fx-terminal:not(.fx-plus) #fx-keys .fx-key b {font-size:10px}
+}
