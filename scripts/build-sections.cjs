@@ -3,6 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const sports=require('../assets/js/sports-data.js').desks;
 const {groups}=require('../assets/js/public-sections.js');
+const {SITE}=require('./build-site-metadata.cjs');
 const esc=value=>value.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
 const guides={
   'Earth & Science':'Explore discoveries and field reporting. Check where evidence was gathered and whether the findings have been replicated.',
@@ -49,7 +50,7 @@ const PUZZLES_HEAD='<link rel="stylesheet" href="/assets/css/puzzles.css?v='+PUZ
 // page at build time so it is crawlable without JavaScript, plus the scripts and styles that power it.
 const SECTION_CONTENT={
   taxes:{title:'Tax Center: 2026 Tax Brackets, How to File & Tax Calculators',
-    description:'Tax year 2026 brackets, standard deduction and capital gains rates from the IRS, a 20-step filing guide, where to file free, key dates, common forms and federal tax, capital gains, self-employment, paycheck and quarterly estimate calculators.',
+    description:'Check 2026 federal tax brackets, deductions and filing dates. Estimate income tax, capital gains, self-employment tax and quarterly payments with FYNX calculators.',
     scripts:['tax-engine','tax-center'],css:'tax-center',version:'20261220-tax-center-1',
     faq:[['When can I file my 2026 return?','The IRS normally starts accepting returns in late January and announces the exact date in January. The deadline is April 15, 2027.'],
       ['Does a raise push all my income into a higher bracket?','No. Only the dollars above a bracket threshold are taxed at the higher rate.'],
@@ -101,6 +102,7 @@ function localContent(root,slug){
     return {title:'Country News: Headlines, Videos and Weather by Country and Region',
       description:'Latest headlines, videos, city forecasts and economic facts for '+COUNTRIES.length+' countries and territories, from Europe and Asia to Africa and Latin America.',
       heading:'Country News',related:REGIONS.map(r=>'region-'+r.id),
+      deck:'Choose a country or region for headlines, videos, local forecasts and economic data.',
       head,html:'<section class="ln-hub" data-local-hub="world" aria-labelledby="lnHubTitle"><h2 id="lnHubTitle">Choose a country or region</h2>'+
         group('Regions',REGIONS.map(r=>card(r,r.members.length+' countries and territories')))+group('North America',rest(['united-states','canada']))+
         REGIONS.filter(r=>r.id!=='americas').map(r=>group(r.name,inRegion(r))).join('')+group('Oceania',rest(['australia','new-zealand']))+
@@ -115,14 +117,15 @@ function localContent(root,slug){
       deck:state?'Reporting from across '+place.name+', with videos, National Weather Service forecasts and statewide alerts.':slug==='region-americas'?'Headlines from Canada, Mexico, the Caribbean and Central and South America. The United States has its own page.':'Headlines about '+the+', with videos, city forecasts and key facts.',
       about:{'@type':state?'State':place.kind==='country'?'Country':'Place',name:place.name},
       related:state?CITIES.filter(c=>c.state===place.state).map(c=>'local-'+c.id):place.kind==='country'?place.regions.map(r=>'region-'+r):place.members,
-      profile:placeSummary(slug),head:head+DM_CSS,html:'<div class="ln-app" data-local-news="'+slug+'"><noscript><p>Weather, videos and facts need JavaScript. Stories are listed below.</p></noscript></div>'};
+      profile:placeSummary(slug),head:head+DM_CSS,html:'<div class="ln-app" data-local-news="'+slug+'"></div>'};
   }
   const c=CITIES.find(x=>'local-'+x.id===slug); if(!c)return null;
   return {title:c.name+' News Today: Local Headlines & Weather',
     description:c.name+', '+c.state+' local news today: politics, business, safety, traffic, schools, housing and sports, with weather forecasts and alerts.',
+    deck:'Local reporting from '+c.name+', '+c.state+', with National Weather Service forecasts and alerts.',
     about:{'@type':'City',name:c.name},
     related:['state-'+STATES.find(s=>s.state===c.state).id,...CITIES.filter(x=>x!==c).map(x=>'local-'+x.id)],
-    profile:placeSummary(slug),head:head+DM_CSS,html:'<div class="ln-app" data-local-news="'+c.id+'"><noscript><p>Weather and city tools need JavaScript. Local stories are listed below.</p></noscript></div>'};
+    profile:placeSummary(slug),head:head+DM_CSS,html:'<div class="ln-app" data-local-news="'+c.id+'"></div>'};
 }
 // Real Estate pages: property calculators (formulas and UI) and FRED housing indicators.
 const EDITION_VERSION='20261221-editions-1';
@@ -144,6 +147,48 @@ const DESK_VERSION='20261225-world-1';
 const DESK_HEAD='<link rel="stylesheet" href="/assets/css/desk-modules.css?v='+DESK_VERSION+'">\n<script defer src="/assets/js/desk-modules.js?v='+DESK_VERSION+'"></script>\n';
 // "Watches & Jewelry" alone does not say what the page is. Search results show this title.
 const newsTitle=label=>/\b(?:news|edition|coverage|fact checks|letters|obituaries|press releases|documentaries|pictures|home|year ahead)\b/i.test(label)?label.replace(/ Home$/,' News'):label+' News';
+const SECTION_TITLES={
+  'united-states':'US National News, Politics & Economy',
+  forex:'Forex News & Currency Markets',
+  'live-coverage':'Live News Coverage & Breaking Updates',
+  'year-ahead':'The Year Ahead in Business & Markets',
+  pictures:'World News in Pictures & Photo Essays',
+  'daily-edition':'Daily News Edition',
+  'weekly-edition':'Weekly News Edition',
+  'home-garden':'Home & Garden News'
+};
+function sectionDescription(guide,topic){
+  if(guide.length>=80||!topic?.terms?.length)return guide;
+  const terms=topic.terms.slice(0,2).map(([term])=>'“'+term+'”').join(' and ');
+  const description=guide+' Find definitions for '+terms+'.';
+  return description.length<=160?description:guide;
+}
+// Menu groups mix tools, sibling desks and hubs. Only use an actual parent in the trail.
+const SECTION_HUBS={
+  Markets:['Markets','markets'], 'Politics & Government':['Politics & Policy','politics'],
+  'World Affairs':['World','world'], 'Business & Industries':['Business','business'],
+  Law:['Law & Courts','law'], 'Tech & Innovation':['Technology','technology'],
+  'Wealth & Investing':['Finance','finance'], 'Local News':['Local News','local-news'],
+  'Country News':['Country News','country-news'], Sports:['Sports','sports'],
+  'Real Estate':['Real Estate','real-estate'], Health:['Health','health'],
+  'Personal Finance':['Personal Finance','personal-finance']
+};
+function sectionTrail(group,slug,name){
+  const hub=SECTION_HUBS[group];
+  const trail=[['News','/news']];
+  if(hub&&hub[1]!==slug)trail.push([hub[0],'/news/'+hub[1]]);
+  trail.push([name,'/news/'+slug]);
+  return trail;
+}
+function sectionSchema(trail,title,description,about){
+  const graph=[
+    {'@type':'BreadcrumbList',itemListElement:trail.map(([name,url],i)=>({'@type':'ListItem',position:i+1,name,item:SITE+url}))},
+    {'@type':'CollectionPage',name:title,description,url:SITE+trail.at(-1)[1],inLanguage:'en',
+      isPartOf:{'@type':'WebSite',name:'FYNX',url:SITE+'/'},...(about?{about}:{})}
+  ];
+  // The metadata pass reads the head, so it can keep this graph in sync with the canonical and social tags.
+  return '<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':graph}).replace(/</g,'\\u003c')+'</script>\n';
+}
 const DM_CSS=DESK_HEAD.split('\n')[0]+'\n';
 function build(root) {
   // Pages with an older header, or none, get the same masthead as the other tools.
@@ -172,7 +217,7 @@ function build(root) {
     if(content.includes('<div data-world-feature="edition">'))extraHead+=EDITION_HEAD;
     const out=head.replace(/<script src="\/assets\/js\/newsroom-page\.js[^>]+><\/script>/,'')+
       '<title>'+esc(title)+' | FYNX Finance World</title>\n<meta name="description" content="'+esc(description)+'">\n'+extraHead+
-      '<link rel="canonical" href="https://www.fynxfinanceworld.com/'+file+'">\n'+
+      '<link rel="canonical" href="'+SITE+'/'+file+'">\n'+
       '<link rel="stylesheet" href="/assets/css/sections.css">\n'+
       line('<!-- company-products:assets:start -->')+'\n'+
       '<script defer src="/assets/js/public-sections.js"></script>\n'+
@@ -191,14 +236,18 @@ function build(root) {
     const {slug,label}=e;
     const extra=sectionContent(root,slug)||localContent(root,slug);
     // A place page links its hub and the places around it; the full list is on the hub and in the menu.
-    const name=extra?.heading||label, title=esc(name), siblings=group.entries.filter(row=>row!==e&&(!extra?.related||row===group.entries[0]||extra.related.includes(row.slug)));
+    const name=extra?.heading||(slug==='united-states'?'US National News':label), title=esc(name), siblings=group.entries.filter(row=>row!==e&&(!extra?.related||row===group.entries[0]||extra.related.includes(row.slug)));
     const isSport=group.title==='Sports';
     const topic=Object.hasOwn(TOPICS,slug)&&TOPICS[slug];
     const guide=isSport?sports[slug][0]:topic?topic.deck:guides[group.title];
-    const description=extra?.description||(topic?.deck?label.replace(/ Home$/,'')+' news: '+topic.deck[0].toLowerCase()+topic.deck.slice(1):label+' news and analysis from FYNX Finance World. '+guide);
+    // Keep the editorial copy intact, including proper names and acronyms such as UN and MBA.
+    const description=extra?.description||sectionDescription(guide,topic);
+    const searchTitle=extra?.title||SECTION_TITLES[slug]||newsTitle(label);
+    const trail=sectionTrail(group.title,slug,name);
+    const breadcrumb=trail.map(([text,url],i)=>i===trail.length-1?'<span aria-current="page">'+esc(text)+'</span>':'<a href="'+url+'">'+esc(text)+'</a>').join(' / ');
     const feature=isSport?'sports':group.title==='Real Estate'?'property':
       /-edition$/.test(slug)?'edition':slug==='earth-documentaries'?'films':'';
-    const titlebar='<nav class="newsroom-breadcrumb" aria-label="Breadcrumb"><a href="/news">News</a> / <span>'+esc(group.title)+'</span></nav>'+
+    const titlebar='<nav class="newsroom-breadcrumb" aria-label="Breadcrumb">'+breadcrumb+'</nav>'+
       '<header class="newsroom-heading"><div><p class="newsroom-kicker">FYNX / '+esc(group.title)+'</p><h1>'+title+'</h1><p class="newsroom-deck">'+esc(extra?.deck||guide)+'</p></div>'+
       '<div class="newsroom-edition-context"><span data-newsroom-edition></span></div></header>';
     const content=[
@@ -208,6 +257,7 @@ function build(root) {
       extra?extra.html:'',
       extra?'<h2 class="newsroom-section-label" id="latest-'+slug+'-news">Latest '+esc(extra.heading?extra.heading.toLowerCase().replace(/ news$/,''):extra.about?.name||label.toLowerCase())+' news</h2>':'',
       feature?'<div data-world-feature="'+feature+'"></div>':'',
+      '<noscript><p class="newsroom-rail-intro">Enable JavaScript for live coverage and interactive tools. You can still <a href="/topics">browse all topics</a> or <a href="/intelligence/">read published market briefs</a>.</p></noscript>',
       line('<div class="newsroom-toolbar">').replace(/<button[^>]+data-newsroom-follow[^>]*>.*?<\/button>/,'').replace('economics reporting','reporting'),
       '<div class="newsroom-layout"><div class="newsroom-reporting" data-newsroom-stories aria-busy="true">',
       '<section class="newsroom-featured" aria-label="Featured coverage"><div data-newsroom-lead></div><div class="newsroom-secondary" data-newsroom-secondary hidden></div></section>',
@@ -218,18 +268,11 @@ function build(root) {
       extra?.profile||'',
       topicGuide(slug,label),
       '<script type="application/json" id="newsroom-config">'+JSON.stringify({id:slug,category:slug,title:name,section:true})+'</script>',
-      // Structured data: where the page sits (BreadcrumbList) and what it is (a collection of reporting on one subject).
-      '<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':[
-        {'@type':'BreadcrumbList',itemListElement:[
-          {'@type':'ListItem',position:1,name:'News',item:'https://fynxnews.com/news'},
-          {'@type':'ListItem',position:2,name:group.title,item:'https://fynxnews.com/news/'+(group.entries.find(row=>row.build)?.slug||slug)},
-          {'@type':'ListItem',position:3,name:label,item:'https://fynxnews.com/news/'+slug}]},
-        {'@type':'CollectionPage',name:extra?.title||newsTitle(label),description,url:'https://fynxnews.com/news/'+slug,inLanguage:'en',
-          isPartOf:{'@type':'WebSite',name:'FYNX',url:'https://fynxnews.com/'},
-          ...(extra?.about?{about:extra.about}:{})}]}).replace(/</g,'\\u003c')+'</script>',
       '<script src="/assets/js/newsroom-page.js" defer></script>','</main>'
     ].join('\n');
-    write('news/'+slug,extra?.title||newsTitle(label),description,content,isSport?'sports':feature?'world-features':'',(extra?.head||'')+(feature==='property'?PROPERTY_HEAD:'')+(DESK_MODULES.has(slug)?DESK_HEAD:topic?DM_CSS:''));
+    const sectionHead=sectionSchema(trail,searchTitle,description,extra?.about)+
+      '<noscript><style>.newsroom-toolbar,[data-newsroom-stories]:not(:has([data-saved-leads])){display:none!important}.newsroom-layout{display:block}</style></noscript>\n';
+    write('news/'+slug,searchTitle,description,content,isSport?'sports':feature?'world-features':'',sectionHead+(extra?.head||'')+(feature==='property'?PROPERTY_HEAD:'')+(DESK_MODULES.has(slug)?DESK_HEAD:topic?DM_CSS:''));
   }
   for(const [file,title,name,description,after] of services){
     write(file,name,description,'<main class="newsroom-main" id="newsroom-main"><header class="newsroom-heading"><div><p class="newsroom-kicker">FYNX / Explore</p><h1>'+esc(title)+'</h1><p class="newsroom-deck">'+esc(description)+'</p></div></header><div data-world-feature="'+file.split('/').pop()+'"></div><noscript>Enable JavaScript to use this interactive page.</noscript>'+after()+'</main>',file==='weather'?'world-weather':'world-features',(file==='news/puzzles'?PUZZLES_HEAD:'')+DM_CSS+'<style>[data-world-feature]{min-height:'+SPACE[file][0]+'px}@media(max-width:767px){[data-world-feature]{min-height:'+SPACE[file][1]+'px}}</style>\n'+(file==='weather'?'<link rel="stylesheet" href="'+LOCAL_CSS+'">\n':''));

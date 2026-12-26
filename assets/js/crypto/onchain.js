@@ -3,7 +3,19 @@
   'use strict';
   const U = window.FynxCryptoUI, {C, D, M, el, load, num, price, big, coins, pct, signed, tone, FORMAT, day, ago, button, block, note, go, figures, table, select, chips, stale, where, replace, track, sparkline, chart, csv, daysOf, board, BITVIEW} = U;
   const RANGES = [['1', '1 year'], ['4', '4 years'], ['8', '8 years'], ['0', 'All']], cut = (n, years) => years === '0' ? 0 : Math.max(0, n - Math.round(Number(years) * 365.25));
-  const SOURCE = 'Bitview (bitview.space), CC BY 4.0', set = (k, v) => { const u = new URL(location.href); if (v == null || v === '') u.searchParams.delete(k); else u.searchParams.set(k, v); history.replaceState(null, '', u); }, get = k => new URL(location.href).searchParams.get(k);
+  const SOURCE = 'Bitview (bitview.space), CC BY 4.0';
+  const SMOOTHING = [['1', 'None'], ['7', '7 days'], ['30', '30 days'], ['90', '90 days']];
+  function chartLink(chart, other, years, smooth) {
+    const url = new URL(location.href);
+    const values = {chart: chart.id === 'mvrv' ? null : chart.id, with: other === 'price' ? null : other,
+      years: years === '4' ? null : years, smooth: smooth === (chart.smooth || 1) ? null : smooth};
+    for (const [key, value] of Object.entries(values)) {
+      if (value == null) url.searchParams.delete(key);
+      else url.searchParams.set(key, value);
+    }
+    // Browser privacy settings can block history changes. The chart still works in that case.
+    if (url.href !== location.href) try { history.replaceState(history.state, '', url); } catch (_) {}
+  }
   const place = r => !num(r) ? 'No history to compare' : r >= 97 ? 'Among the highest of the last four years' : r <= 3 ? 'Among the lowest of the last four years' : `Higher than ${Math.round(r)}% of days in the last four years`;
 
   // ==== Overview =====================================================================================================
@@ -30,7 +42,11 @@
 
   // ==== Charts =======================================================================================================
   async function charts(host) {
-    const s = await load('summary.json').catch(() => null); let id = M.byId[get('chart')] ? get('chart') : 'mvrv', other = M.byId[get('with')] ? get('with') : 'price', years = RANGES.some(r => r[0] === get('years')) ? get('years') : '4', smooth = null, turn = 0, query = '';
+    const s = await load('summary.json').catch(() => null), params = new URLSearchParams(location.search);
+    const metric = key => Object.hasOwn(M.byId, params.get(key)) ? params.get(key) : null;
+    let id = metric('chart') || 'mvrv', other = params.get('with') === 'none' ? 'none' : metric('with') || 'price';
+    let years = RANGES.some(r => r[0] === params.get('years')) ? params.get('years') : '4';
+    let smooth = SMOOTHING.some(r => r[0] === params.get('smooth')) ? Number(params.get('smooth')) : null, turn = 0, query = '';
     const list = el('div', {class: 'cd-list'}), view = el('div', {class: 'cd-view', tabindex: '-1'}), search = el('input', {type: 'search', placeholder: 'MVRV, whales, fees…', autocomplete: 'off', 'aria-label': 'Find a chart', maxlength: 40});
     search.addEventListener('input', () => { query = search.value.trim().toLowerCase(); menu(); });
     function menu() {
@@ -38,13 +54,28 @@
       replace(list, groups.map(([name, items]) => el('section', null, el('h3', null, name), items.map(x => { const v = s?.metrics[x.id]; return el('button', {type: 'button', 'aria-pressed': String(x.id === id), onclick: () => { id = x.id; smooth = null; if (other === id) other = 'price'; menu(); draw().then(() => { if (innerWidth < 900) view.scrollIntoView({block: 'start'}); }); }}, el('span', null, x.name), el('b', null, v ? FORMAT[x.unit](v.now) : '')); }))), groups.length ? null : note('No chart matches. Try a shorter word.'));
     }
     async function draw() {
-      const mine = ++turn, x = M.byId[id]; set('chart', id); set('with', other === 'price' ? '' : other); set('years', years === '4' ? '' : years); if (!view.children.length) replace(view, D.loading('Loading the chart…')); view.setAttribute('aria-busy', 'true');
+      const mine = ++turn, x = M.byId[id]; chartLink(x, other, years, smooth); if (!view.children.length) replace(view, D.loading('Loading the chart…')); view.setAttribute('aria-busy', 'true');
       let doc, second; try { [doc, second] = await Promise.all([load(`onchain/${id}.json`), other === 'none' || id === other ? null : load(`onchain/${other}.json`)]); } catch (e) { if (mine === turn) { view.removeAttribute('aria-busy'); replace(view, D.failed('This chart', draw)); } return; } if (mine !== turn) return; view.removeAttribute('aria-busy');
       const days = smooth ?? (x.smooth || 1), y = M.byId[other], dates = daysOf(doc), from = cut(dates.length, years), prep = (d, n) => C.average(d.values, n).slice(from), main = prep(doc, days), both = second ? (() => { const byDay = new Map(daysOf(second).map((d, i) => [d, i])), v = C.average(second.values, y.smooth || 1); return dates.slice(from).map(d => v[byDay.get(d)] ?? null); })() : null, v = s?.metrics[id];
       const together = x.withPrice && other === 'price' && both, panel = {name: x.name + (days > 1 ? `, ${days}-day average` : ''), axis: x.unit, log: x.log, lines: x.lines, height: together ? 340 : 250, series: [{name: x.name, values: main}, ...(together ? [{name: 'Bitcoin price', values: both}] : [])]}, panels = together || !both ? [panel] : [{name: y.name, axis: y.unit, log: y.log, height: 140, series: [{name: y.name, values: both, cls: 'cd-grey', line: 'cd-line-grey', dot: 'cd-dot-grey'}]}, panel];
-      const pinned = board.has(id), pin = button(pinned ? 'On my board' : 'Add to my board', () => { if (!board.toggle(id)) return; const on = board.has(id); pin.textContent = on ? 'On my board' : 'Add to my board'; pin.setAttribute('aria-pressed', String(on)); }, 'secondary', {'aria-pressed': String(pinned)});
-      replace(view, U.heading(x.name, pin), el('p', null, x.text), v ? figures([['Latest', FORMAT[x.unit](v.now), `${day(doc.asOf)}. ${place(v.rank)}.`], ['A month ago', FORMAT[x.unit](v.month)], ['A year ago', FORMAT[x.unit](v.year)], ['Highest since 2013', FORMAT[x.unit](v.high[0]), day(v.high[1])]]) : null,
-        el('div', {class: 'mn-fields cd-controls'}, select('Compare with', [['none', 'Nothing'], ...M.LIST.filter(q => q.id !== id).map(q => [q.id, q.name])], other === id ? 'none' : other, q => { other = q; draw(); }), select('Smoothing', [['1', 'None'], ['7', '7 days'], ['30', '30 days'], ['90', '90 days']], String(days), q => { smooth = Number(q); draw(); })), chips('Period', RANGES, years, q => { years = q; draw(); }),
+      const feedback = el('p', {class: 'mn-note', role: 'status', hidden: true});
+      const pinned = board.has(x.id), pin = button(pinned ? 'On my board' : 'Add to my board', () => {
+        feedback.hidden = false;
+        if (!board.has(x.id) && board.read()?.length >= 16) {
+          replace(feedback, 'Your board holds 16 charts. Remove a chart from ', go('My board', '/crypto/my-board'), ' to add another.');
+          return;
+        }
+        if (!board.toggle(x.id)) {
+          feedback.textContent = 'This browser could not save your board. Check your storage settings and try again.';
+          return;
+        }
+        const on = board.has(x.id);
+        feedback.textContent = on ? 'Chart added.' : 'Chart removed.';
+        pin.textContent = on ? 'On my board' : 'Add to my board';
+        pin.setAttribute('aria-pressed', String(on));
+      }, 'secondary', {'aria-pressed': String(pinned)});
+      replace(view, U.heading(x.name, pin), feedback, el('p', null, x.text), v ? figures([['Latest', FORMAT[x.unit](v.now), `${day(doc.asOf)}. ${place(v.rank)}.`], ['A month ago', FORMAT[x.unit](v.month)], ['A year ago', FORMAT[x.unit](v.year)], ['Highest since 2013', FORMAT[x.unit](v.high[0]), day(v.high[1])]]) : null,
+        el('div', {class: 'mn-fields cd-controls'}, select('Compare with', [['none', 'Nothing'], ...M.LIST.filter(q => q.id !== id).map(q => [q.id, q.name])], other === id ? 'none' : other, q => { other = q; draw(); }), select('Smoothing', SMOOTHING, String(days), q => { smooth = Number(q); draw(); })), chips('Period', RANGES, years, q => { years = q; draw(); }),
         chart({dates: dates.slice(from), panels, summary: x.name}), el('h3', null, 'How to read it'), el('p', null, x.read), stale(doc), el('div', {class: 'actions'}, button('Download the data (CSV)', () => csv(id, ['Date', x.name], dates.map((d, i) => [d, doc.values[i]]), `${SOURCE}, series ${x.series}`))), BITVIEW());
     }
     replace(host, where(s ? `${M.LIST.length} charts. Figures for ${day(s.asOf)}.` : `${M.LIST.length} charts.`, go('My board', '/crypto/my-board')), el('div', {class: 'cd-split'}, el('div', {class: 'cd-pick'}, search, list), view)); menu(); await draw();
@@ -107,7 +138,8 @@
   // ==== My board =====================================================================================================
   async function mine(host) {
     const s = await load('summary.json'), START = ['price', 'mvrv', 'sopr', 'lth-supply', 'active', 'hashprice'], body = el('div'); let items = board.read() || START.map(id => ({id, above: null, below: null}));
-    const save = () => { board.write(items); draw(); }, near = (x, v) => x.above != null && v >= x.above ? 'above' : x.below != null && v <= x.below ? 'below' : null, parse = t => { const v = Number(String(t).replace(/[,\s$%]/g, '')); return String(t).trim() === '' ? null : Number.isFinite(v) ? v : undefined; };
+    const storage = el('p', {class: 'notice', role: 'status', hidden: true}, 'This browser could not save your changes. They will be lost when you leave the page.');
+    const save = () => { storage.hidden = board.write(items); draw(); }, near = (x, v) => x.above != null && v >= x.above ? 'above' : x.below != null && v <= x.below ? 'below' : null, parse = t => { const v = Number(String(t).replace(/[,\s$%]/g, '')); return String(t).trim() === '' ? null : Number.isFinite(v) ? v : undefined; };
     function card(x, i) {
       const def = M.byId[x.id], v = s.metrics[x.id]; if (!v) return null; const hit = near(x, v.now), value = FORMAT[def.unit], scale = {hash: 1e18, diff: 1e12}[def.unit] || 1, unit = {hash: ' (EH/s)', diff: ' (T)'}[def.unit] || '';
       const level = (key, text) => { const input = el('input', {type: 'text', inputmode: 'text', maxlength: 20, value: x[key] == null ? '' : String(x[key] / scale), 'aria-label': `${def.name}: ${text}${unit}`, placeholder: 'none'}); input.addEventListener('change', () => { const n = parse(input.value); if (n === undefined) { input.setAttribute('aria-invalid', 'true'); return; } input.removeAttribute('aria-invalid'); items[i] = {...x, [key]: n === null ? null : n * scale}; save(); }); return el('label', null, text + unit, input); };
@@ -118,7 +150,7 @@
       const hits = items.filter(x => s.metrics[x.id] && near(x, s.metrics[x.id].now)), left = M.LIST.filter(m => s.metrics[m.id] && !items.some(x => x.id === m.id)), add = items.length < 16 && left.length ? select('Add a chart', [['', 'Choose…'], ...left.map(m => [m.id, m.name])], '', v => { if (v) { items.push({id: v, above: null, below: null}); save(); } }) : null;
       replace(body, hits.length ? el('p', {class: 'notice', role: 'status'}, `${hits.length === 1 ? 'One of your levels has' : hits.length + ' of your levels have'} been reached: ${hits.map(x => M.byId[x.id].name).join(', ')}.`) : null, items.length ? el('ul', {class: 'cd-board'}, items.map(card)) : note('Your board is empty. Add a chart to begin.'), el('div', {class: 'mn-fields cd-controls'}, add), el('div', {class: 'actions'}, button('Download (CSV)', () => csv('my-crypto-board', ['Measure', 'Latest', '30 days ago', 'A year ago', 'Four-year rank', 'Date'], items.map(x => { const v = s.metrics[x.id]; return [M.byId[x.id].name, v?.now, v?.month, v?.year, v?.rank, s.asOf]; }), SOURCE)), button('Reset the board', () => { items = START.map(id => ({id, above: null, below: null})); save(); })));
     }
-    draw(); replace(host, where(`Figures for ${day(s.asOf)}. Updated ${ago(s.generatedAt)}.`, go('All charts', '/crypto/on-chain')), stale(s), body, note('Levels are checked each time you open this page. For price levels that are watched while a page is open, use ', go('Price Alerts', '/tools/price-alerts'), '. Your board stays in this browser.'), BITVIEW());
+    draw(); replace(host, where(`Figures for ${day(s.asOf)}. Updated ${ago(s.generatedAt)}.`, go('All charts', '/crypto/on-chain')), stale(s), storage, body, note('Levels are checked each time you open this page. For price levels that are watched while a page is open, use ', go('Price Alerts', '/tools/price-alerts'), '. Your board stays in this browser.'), BITVIEW());
   }
   const run = {overview, 'on-chain': charts, cycle, holders, 'cost-basis': cost, 'my-board': mine}[U.host?.dataset.crypto]; if (run) U.start(run);
 })();

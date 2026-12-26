@@ -215,12 +215,13 @@
         };
         app.classList.remove('is-loading'); app.removeAttribute('aria-busy');
         (kind === 'daily' ? renderDaily : renderWeekly)(app, data, index, go);
-        if (location.hash === '#print') app.scrollIntoView({block: 'start'});
+        if (location.hash === '#print') app.querySelector('#print')?.scrollIntoView?.({block: 'start'});
       })
       .catch(() => {
         app.classList.remove('is-loading'); app.removeAttribute('aria-busy');
         app.replaceChildren(node('p', 'The edition could not load right now. It is rebuilt every hour; the latest reporting is below.', 'ed-empty'));
-        const p = node('button', 'Print this page', 'ed-print'); p.type = 'button'; p.onclick = () => root.print(); app.append(p);
+        const p = node('button', 'Print this page', 'ed-print'); p.id = 'print'; p.type = 'button'; p.onclick = () => root.print(); app.append(p);
+        if (location.hash === '#print') p.scrollIntoView?.({block: 'start'});
       });
   }
 

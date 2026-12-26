@@ -8,6 +8,7 @@ const {canonicalPath} = require('./url-routing.cjs');
 const {withFontResourceHints} = require('./site-performance.cjs');
 const {withNewsHeading} = require('./news-heading.cjs');
 const pages = require('./site-page-metadata.json');
+const catalogCards = require('./catalog-social.cjs');
 const productPages = new Map(require('../content/product-seo.cjs').products.map(p=>[p.file,p]));
 const SITE = 'https://www.fynxfinanceworld.com';
 const BRAND = 'FYNX Finance World';
@@ -87,7 +88,7 @@ function category(file) {
 // Search results cut titles at about 60 characters. On product pages the topic goes first when the full brand would push it out.
 const PRODUCT_PAGES = /^(?:tools|markets|personal-finance|corporate-finance|public-finance|financial-system|crypto|research)(?:\/|\.html)/;
 // News sections and the Explore pages always start with the subject, because that is what people search for.
-const TOPIC_FIRST = /^(?:news\/(?!news\.html$|article\.html$|your-news\.html$)|(?:weather|lists|topics|explainers|schools|graphics|events|originals|updates|press|careers|chart-of-the-week|business-review)\.html$)/;
+const TOPIC_FIRST = /^(?:news\/(?!news\.html$|article\.html$|your-news\.html$)|(?:apps|help|member-benefits|submit-a-tip|weather|lists|topics|explainers|schools|graphics|events|originals|updates|press|careers|chart-of-the-week|business-review)\.html$)/;
 const brandTitle = (file, name) => TOPIC_FIRST.test(file) || PRODUCT_PAGES.test(file) && `${BRAND} | ${name}`.length > 60 ? `${name} | FYNX` : `${BRAND} | ${name}`;
 function metadataFor(file, html) {
   const old = inspect(html), product = productPages.get(file), custom = {...(pages[file] || {}), ...(product || {})}, name = custom.name || pageName(file, old.title);
@@ -97,14 +98,15 @@ function metadataFor(file, html) {
   const canonical = SITE + (ALIASES[file] || canonicalPath(file));
   const schemas = old.schemas.flatMap(s => s['@graph'] || [s]);
   const article = schemas.some(s => ['NewsArticle','Article','BlogPosting'].includes(s['@type']));
-  const image = product ? `${SITE}/assets/social/products/${product.id}.png` : `${SITE}/assets/social/fynx-${custom.image || category(file)}.png`;
+  const card = product || (!noindex && catalogCards.get(file));
+  const image = card ? `${SITE}/assets/social/products/${card.id}.png` : `${SITE}/assets/social/fynx-${custom.image || category(file)}.png`;
   // Keep an explicitly supplied article photo. Brand cards cover page hubs and
   // articles with no image; this does not modify publisher photos in page bodies.
   const articleImage = article && /^https:\/\//.test(old.meta['og:image'] || '') && !/\/assets\/social\//.test(old.meta['og:image']) ? old.meta['og:image'] : null;
   return {file, name, title:product?.title || custom.title || (file.startsWith('finance-map/') ? `${name} | ${SITE_NAME}` : brandTitle(file, name)), description, canonical, noindex,
     robots:noindex ? (/\bnofollow\b/i.test(old.meta.robots || '') ? 'noindex,nofollow' : 'noindex,follow') : 'index,follow,max-image-preview:large',
     type:article ? 'article' : 'website', image:articleImage || image,
-    imageAlt:articleImage ? (old.meta['og:image:alt'] || name) : `${BRAND} — ${name}`,
+    imageAlt:articleImage ? (old.meta['og:image:alt'] || name) : `${BRAND} — ${card?.h1 || name}`,
     imageWidth:articleImage ? old.meta['og:image:width'] : '1200', imageHeight:articleImage ? old.meta['og:image:height'] : '630',
     imageType:articleImage ? old.meta['og:image:type'] : 'image/png', old};
 }
@@ -143,7 +145,12 @@ function transformPage(file, html) {
   if(file==='news/news.html')html=withNewsHeading(html,file);
   const meta = metadataFor(file,html);
   let head = meta.old.head.replace(/<!-- site-metadata:(?:start|end) -->\n?/g,'');
+  // Some calculator shells inherit this stylesheet as well as adding their own.
+  // Keep the final link so later styles still have their original precedence.
+  const productStyle = /^<link rel="stylesheet" href="\/assets\/css\/product-seo\.css(?:\?[^"]*)?">$/;
+  let copies = (head.match(HEAD_TOKENS) || []).filter(token => productStyle.test(token)).length;
   head = head.replace(HEAD_TOKENS, token => {
+    if (copies > 1 && productStyle.test(token)) { copies--; return ''; }
     const attrs = attributes(token.slice(0, token.indexOf('>') + 1));
     if (/^<title\b/i.test(token)) return '';
     if (/^<meta\b/i.test(token) && /^(?:description|robots|application-name|apple-mobile-web-app-title|og:.*|twitter:.*)$/.test((attrs.name || attrs.property || '').toLowerCase())) return '';
@@ -190,10 +197,14 @@ function transformPage(file, html) {
 const PAGE_SCHEMA = /<!-- page-schema:start -->[\s\S]*?<!-- page-schema:end -->\n?/g;
 const PARENTS = [[/^news\//, 'News', '/news'], [/^markets\//, 'Market analysis', '/market-analysis'], [/^research\//, 'Research', '/research'], [/^crypto\//, 'Crypto Desk', '/crypto'], [/^tools\//, 'Calculators', '/calculator']];
 function pageSchema(meta) {
-  if (meta.noindex || meta.old.schemas.length || !/^(?:(?:news|markets|research|crypto|tools)\/)?[a-z0-9-]+\.html$/.test(meta.file) || ['index.html','home.html'].includes(meta.file)) return '';
+  const existing = meta.old.schemas.flatMap(s => s['@graph'] || [s]);
+  const hasBreadcrumbs = existing.some(s => s['@type'] === 'BreadcrumbList');
+  // A FAQ or collection already describes the page, but doesn't describe a path to it.
+  const addTrailOnly = ['help.html','explainers.html','business-review.html'].includes(meta.file) && existing.length && !hasBreadcrumbs;
+  if (meta.noindex || (existing.length && !addTrailOnly) || !/^(?:(?:news|markets|research|crypto|tools)\/)?[a-z0-9-]+\.html$/.test(meta.file) || ['index.html','home.html'].includes(meta.file)) return '';
   const parent = PARENTS.find(([test]) => test.test(meta.file)), trail = [['FYNX', SITE + '/'], ...(parent ? [[parent[1], SITE + parent[2]]] : []), [meta.name, meta.canonical]];
-  const graph = [{'@type':'BreadcrumbList',itemListElement:trail.map(([name,item],i)=>({'@type':'ListItem',position:i+1,name,item}))},
-    {'@type':'WebPage','@id':meta.canonical+'#webpage',url:meta.canonical,name:meta.title,description:meta.description,inLanguage:'en',isAccessibleForFree:true,isPartOf:{'@type':'WebSite',name:SITE_NAME,url:SITE+'/'},publisher:{'@type':'Organization',name:SITE_NAME,url:SITE+'/',logo:SITE+'/apple-touch-icon.png'}}];
+  const graph = [{'@type':'BreadcrumbList',itemListElement:trail.map(([name,item],i)=>({'@type':'ListItem',position:i+1,name,item}))}];
+  if (!addTrailOnly) graph.push({'@type':'WebPage','@id':meta.canonical+'#webpage',url:meta.canonical,name:meta.title,description:meta.description,inLanguage:'en',isAccessibleForFree:true,isPartOf:{'@type':'WebSite',name:SITE_NAME,url:SITE+'/'},publisher:{'@type':'Organization',name:SITE_NAME,url:SITE+'/',logo:SITE+'/apple-touch-icon.png'}});
   return `<!-- page-schema:start --><script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':graph}).replace(/</g,'\\u003c')}</script><!-- page-schema:end -->\n`;
 }
 function sitemap(rows) {

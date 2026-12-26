@@ -801,12 +801,12 @@
     "image": "research"
   },
   "help.html": {
-    "name": "FYNX Help Center: accounts, billing, news and market data",
+    "name": "Help Center for Accounts, Billing and Market Data",
     "description": "Answers about FYNX accounts, plans, cancelling, news sources, market data, saved work and privacy, and how to reach us.",
     "image": "company"
   },
   "submit-a-tip.html": {
-    "name": "Submit a news tip to FYNX",
+    "name": "Submit a News Tip or Correction",
     "description": "Send FYNX a news tip, a document reference or a correction by email. Read what to include and what to leave out.",
     "image": "company"
   },
@@ -831,12 +831,12 @@
     "image": "company"
   },
   "careers.html": {
-    "name": "Careers at FYNX",
+    "name": "Careers and Open Positions",
     "description": "FYNX has no open positions right now. Read how the company works and how to introduce yourself.",
     "image": "company"
   },
   "press.html": {
-    "name": "FYNX press: company facts and media contact",
+    "name": "Press Information and Media Contact",
     "description": "Facts about FYNX for journalists, recent announcements, the media contact and rules for using the FYNX name.",
     "image": "company"
   },
@@ -856,17 +856,17 @@
     "image": "company"
   },
   "apps.html": {
-    "name": "FYNX apps: iPhone, web and Terminal",
+    "name": "Finance Apps for iPhone, Web and Desktop",
     "description": "Get FYNX on iPhone, add the website to your Home Screen, or open FYNX Terminal on a computer.",
     "image": "company"
   },
   "member-benefits.html": {
-    "name": "FYNX member benefits: what each plan includes",
+    "name": "Membership Benefits and Plan Comparison",
     "description": "What you get with a free FYNX account, Essential, Plus and Professional, with a link to each benefit.",
     "image": "company"
   },
   "chart-of-the-week.html": {
-    "name": "Chart of the Week: one chart about the economy, explained",
+    "name": "Chart of the Week and Economic Data Explorer",
     "description": "A new chart about prices, jobs, debt or energy each Monday, drawn from official US data, with a short explanation and the numbers behind it.",
     "image": "company"
   },

@@ -11,7 +11,10 @@ const page = key => new JSDOM(read(key + '.html')).window.document;
 
 test('All topics lists every menu destination once', () => {
   const links = [...page('topics').querySelectorAll('#cp-topic-list a')].map(a => a.getAttribute('href').replace(/(.)\/$/, '$1'));
-  const want = [...new Set(groups.flatMap(g => g.entries.map(e => e.path.replace(/(.)\/$/, '$1'))))].filter(p => p !== '/' && p !== '/topics');
+  const tools = require('../assets/resource-index.json').map(e => e.url)
+    .filter(url => /^\/(?:tools|personal-finance|corporate-finance|public-finance|financial-system|crypto|markets|research)\/[a-z0-9-]+$/.test(url) && url !== '/research/my-note');
+  const want = [...new Set(groups.flatMap(g => g.entries.map(e => e.path.replace(/(.)\/$/, '$1'))).concat(tools))].filter(p => p !== '/' && p !== '/topics');
+  for (const url of ['/tools/structured-notes','/corporate-finance/cost-of-capital','/personal-finance/advisor-costs','/research/studies']) assert.ok(links.includes(url),url);
   assert.deepEqual([...links].sort(), want.sort(), 'run: node scripts/build-company-pages.cjs');
 });
 test('Every ranking link opens a view that the rankings page knows', () => {
@@ -34,4 +37,24 @@ test('A profit filed in the wrong unit is left out, and real ones stay', () => {
   const [bad, big, loss] = S.stocks({stocks: {rows: ['BAD', 'BIG', 'LOSS'].map(row)}}, {companies});
   assert.equal(bad.facts.netIncome, null); assert.equal(bad.pe, null); assert.equal(bad.margin, null); assert.equal(bad.facts.revenue, 28432e6);
   assert.equal(big.facts.netIncome, 132170e6); assert.equal(loss.facts.netIncome, -30e6);
+});
+
+test('topics search accepts ordinary spellings, and clearing a filter restores navigation', () => {
+  const doc = new JSDOM(read('topics.html'), {runScripts:'outside-only'}).window.document;
+  try {
+    doc.defaultView.eval(read('assets/js/company-pages.js'));
+    const input = doc.getElementById('cp-topic');
+    const find = q => {
+      input.value = q;
+      input.dispatchEvent(new doc.defaultView.Event('input'));
+      return [...doc.querySelectorAll('#cp-topic-list li:not([hidden]) a')].map(a => a.getAttribute('href'));
+    };
+    assert.ok(find('401k').includes('/news/401k-ira'));
+    assert.ok(find('structured notes').includes('/tools/structured-notes'));
+    assert.ok(find('working capital').includes('/corporate-finance/working-capital'));
+    assert.ok(doc.querySelector('.cp-letters').hidden);
+    assert.deepEqual(find('impossibletermxyz'), []);
+    assert.equal(find('').length, doc.querySelectorAll('#cp-topic-list li').length);
+    assert.ok(!doc.querySelector('.cp-letters').hidden);
+  } finally { doc.defaultView.close(); }
 });

@@ -133,6 +133,43 @@ test('Each topic page is built with its guide, terms, sources and tools', () => 
   fs.rmSync(tmp, {recursive: true, force: true});
 });
 
+test('Every section has a single canonical breadcrumb trail, with a distinct title and description before JavaScript', t => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'fynx-section-seo-'));
+  t.after(() => fs.rmSync(tmp, {recursive: true, force: true}));
+  for (const file of ['assets/js/local-news.js', 'assets/js/places.js', 'news/economics.html', 'content/sections/taxes.html']) {
+    fs.mkdirSync(path.join(tmp, path.dirname(file)), {recursive: true});
+    fs.copyFileSync(path.join(root, file), path.join(tmp, file));
+  }
+  const {SITE, inspect, transformPage} = require('./build-site-metadata.cjs');
+  require('./build-sections.cjs').build(tmp);
+  const titles = new Set(), summaries = new Set();
+  for (const {slug} of groups.flatMap(g => g.entries).filter(e => e.build)) {
+    const file = 'news/' + slug + '.html', url = SITE + '/news/' + slug;
+    const {html} = transformPage(file, fs.readFileSync(path.join(tmp, file), 'utf8'));
+    const {title, meta, canonical, schemas} = inspect(html);
+    assert.equal(canonical, url, file);
+    assert.equal(meta['og:url'], url, file);
+    assert.equal(meta['twitter:url'], url, file);
+    assert.ok(title && !titles.has(title), file);
+    assert.ok(meta.description && !summaries.has(meta.description), file);
+    assert.doesNotMatch(meta.description, /\b[Nn]ews news\b|undefined|\bmBA\b|\buN\b/, file);
+    titles.add(title);
+    summaries.add(meta.description);
+    const graph = schemas.flatMap(s => s['@graph'] || [s]);
+    assert.deepEqual(graph.filter(s => s['@type'] === 'CollectionPage').map(s => [s.url, s.name, s.description]), [[url, title, meta.description]], file);
+    assert.equal((html.match(/"@type":"BreadcrumbList"/g) || []).length, 1, file);
+    const trail = graph.find(s => s['@type'] === 'BreadcrumbList').itemListElement;
+    assert.equal(trail[0].item, SITE + '/news', file);
+    assert.equal(trail.at(-1).item, url, file);
+    assert.equal(new Set(trail.map(s => s.item)).size, trail.length, file);
+    const nav = html.match(/<nav class="newsroom-breadcrumb"[^>]*>(.*?)<\/nav>/)[1];
+    assert.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map(m => SITE + m[1]), trail.slice(0, -1).map(s => s.item), file);
+    for (const {item} of trail) assert.ok(fs.existsSync(path.join(root, new URL(item).pathname + '.html')), item);
+    assert.ok(html.includes('<noscript><p class="newsroom-rail-intro">'), file);
+    assert.doesNotMatch(html, /Stories are listed below|Local stories are listed below/, file);
+  }
+});
+
 test('Data panels use collected series and show the value, change, date and source', async () => {
   for (const slug of slugs) for (const m of (modules.DESKS[slug] || []).filter(x => x.startsWith('series:'))) assert.ok(SERIES[m.replace('series:', '')], m);
   const month = i => new Date(Date.UTC(2025, i, 1)).toISOString().slice(0, 10);

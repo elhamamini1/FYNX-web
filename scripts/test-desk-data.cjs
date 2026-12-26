@@ -167,6 +167,8 @@ test('Collector writes earth, health and culture files, refreshes on schedule an
 async function render(desk, files) {
   const dom = new JSDOM(`<!doctype html><body><div class="dm" data-desk-module="${desk}"></div></body>`, {url: 'https://fynxnews.com/news/' + desk, runScripts: 'outside-only'});
   const w = dom.window;
+  // Keep the launch window and the three-day alert filter on the same clock as the fixtures.
+  w.Date.now = () => NOW;
   w.fetch = async url => { const name = String(url).split('/').pop().replace('.json', ''); const body = files[name]; return {ok: !!body, json: async () => body}; };
   w.eval(fs.readFileSync(path.join(root, 'assets/js/desk-modules.js'), 'utf8'));
   const host = w.document.querySelector('[data-desk-module]');
@@ -176,11 +178,9 @@ async function render(desk, files) {
 
 test('Each desk shows its panels with sources and retrieval times, and says when data is unavailable', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fynx-desk-ui-'));
-  await D.refresh(dir, null, fakeFetch(), Date.now());
+  await D.refresh(dir, null, fakeFetch(), NOW);
   const files = Object.fromEntries(['earth', 'health', 'culture', 'teams'].map(f => [f, JSON.parse(fs.readFileSync(path.join(dir, f + '.json'), 'utf8'))]));
   files.hazards = {generatedAt: '2026-12-21T15:00:00Z', quakes: [{mag: 7.1, place: 'East of Hokkaido, Japan', time: '2026-12-18T12:54:45.853Z', depth: 80, tsunami: true, url: 'https://earthquake.usgs.gov/earthquakes/eventpage/us7000u727'}], alerts: [{src: 'GDACS', type: 'flood', title: 'Flood in Italy', level: 'low', from: '2026-12-17T01:00:00.000Z', url: 'https://www.gdacs.org/report.aspx?eventid=1104328'}]};
-  // Launch times in the fixture are in the past for a real clock; give the panel one ahead.
-  files.earth.launches.data[0].net = new Date(Date.now() + 86400e3).toISOString();
   const expect = {
     earth: [/Earthquakes and disaster alerts now/, /M7\.1/, /tsunami flag/, /Global surface temperature/, /Atmospheric carbon dioxide/],
     space: [/Upcoming rocket launches/, /SpaceX · Cape Canaveral SFS, FL, USA · Low Earth Orbit · Go for Launch/, /Space weather/, /G1minor/, /WARNING: Geomagnetic K-index of 4 expected/],

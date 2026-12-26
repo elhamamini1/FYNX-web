@@ -1731,6 +1731,22 @@
     "keywords": "personalized financial news reader follow market news topics saved financial news reading history"
   },
   {
+    "url": "/business-review",
+    "title": "Business Review",
+    "description": "The week in business: cover stories, long reads on companies and deals, technology, economics and finance, plus documentaries and reporting to watch.",
+    "category": "News & events",
+    "topic": "",
+    "keywords": "week in business cover stories long reads companies deals"
+  },
+  {
+    "url": "/weather",
+    "title": "World Weather Map and City Forecasts",
+    "description": "Search any city for its forecast, hourly temperature, rain and wind. See conditions on a world map, and open the weather page of any US state or country.",
+    "category": "News & events",
+    "topic": "",
+    "keywords": "local weather hourly forecast wind rain alerts"
+  },
+  {
     "url": "/partnerships",
     "title": "Financial Tools Advertising and Partnership Inquiries",
     "description": "Contact FYNX about product partnerships, sponsorship and advertising. Share the proposed scope without assuming placement, audience size or approval.",
@@ -1740,7 +1756,7 @@
   },
   {
     "url": "/help",
-    "title": "FYNX Help Center: accounts, billing, news and market data",
+    "title": "Help Center for Accounts, Billing and Market Data",
     "description": "Answers about FYNX accounts, plans, cancelling, news sources, market data, saved work and privacy, and how to reach us.",
     "category": "Resources",
     "topic": "",
@@ -1748,7 +1764,7 @@
   },
   {
     "url": "/submit-a-tip",
-    "title": "Submit a news tip to FYNX",
+    "title": "Submit a News Tip or Correction",
     "description": "Send FYNX a news tip, a document reference or a correction by email. Read what to include and what to leave out.",
     "category": "Resources",
     "topic": "",
@@ -1788,7 +1804,7 @@
   },
   {
     "url": "/careers",
-    "title": "Careers at FYNX",
+    "title": "Careers and Open Positions",
     "description": "FYNX has no open positions right now. Read how the company works and how to introduce yourself.",
     "category": "Resources",
     "topic": "",
@@ -1796,7 +1812,7 @@
   },
   {
     "url": "/press",
-    "title": "FYNX press: company facts and media contact",
+    "title": "Press Information and Media Contact",
     "description": "Facts about FYNX for journalists, recent announcements, the media contact and rules for using the FYNX name.",
     "category": "Resources",
     "topic": "",
@@ -1828,7 +1844,7 @@
   },
   {
     "url": "/apps",
-    "title": "FYNX apps: iPhone, web and Terminal",
+    "title": "Finance Apps for iPhone, Web and Desktop",
     "description": "Get FYNX on iPhone, add the website to your Home Screen, or open FYNX Terminal on a computer.",
     "category": "Resources",
     "topic": "",
@@ -1836,7 +1852,7 @@
   },
   {
     "url": "/member-benefits",
-    "title": "FYNX member benefits: what each plan includes",
+    "title": "Membership Benefits and Plan Comparison",
     "description": "What you get with a free FYNX account, Essential, Plus and Professional, with a link to each benefit.",
     "category": "Resources",
     "topic": "",
@@ -1844,7 +1860,7 @@
   },
   {
     "url": "/chart-of-the-week",
-    "title": "Chart of the Week: one chart about the economy, explained",
+    "title": "Chart of the Week and Economic Data Explorer",
     "description": "A new chart about prices, jobs, debt or energy each Monday, drawn from official US data, with a short explanation and the numbers behind it.",
     "category": "Resources",
     "topic": "",
@@ -2609,6 +2625,78 @@
     "category": "Markets",
     "topic": "",
     "keywords": "Buffett indicator market cap to GDP is the stock market overvalued Fed net liquidity presidential cycle stock market"
+  },
+  {
+    "url": "/research/archive",
+    "title": "Research Archive",
+    "description": "Search every FYNX research report by date, product, company or topic. Morning, midday and closing notes, weekly outlooks, monthly strategy and special reports.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "past research notes historical reports publications"
+  },
+  {
+    "url": "/research/closing-note",
+    "title": "Closing Note",
+    "description": "How US markets closed: index performance, sector winners and losers, breadth, the largest moves, yields, filings and what to watch in the next session.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "us stock market close market recap after hours"
+  },
+  {
+    "url": "/research/methodology",
+    "title": "Research Methodology",
+    "description": "How FYNX research is collected, checked, measured and corrected: market regime, sector rotation, Fed expectations, positioning, valuation and data sources.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "sources corrections research data methods"
+  },
+  {
+    "url": "/research/midday-brief",
+    "title": "Midday Market Brief",
+    "description": "What has changed since the Morning Note: sector rotation, market breadth, unusual volume, major moves and the risks left in the US afternoon.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "intraday market update stocks lunch"
+  },
+  {
+    "url": "/research/monthly-strategy",
+    "title": "Monthly Global Strategy",
+    "description": "Monthly research on policy, inflation, growth, valuations, market trends and long-term themes, built from official data and dated market prices.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "economic outlook rates valuation macro research"
+  },
+  {
+    "url": "/research/morning-note",
+    "title": "Morning Note",
+    "description": "The FYNX Morning Note: index futures, Asia and Europe overnight, Treasury yields, the day’s economic releases and the risks for the US session.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "pre market briefing market open overnight futures"
+  },
+  {
+    "url": "/research/special-reports",
+    "title": "Special Research Reports",
+    "description": "FYNX reports on Federal Reserve decisions, large market moves and major earnings reactions, published when a written rule is met.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "policy earnings analysis market events"
+  },
+  {
+    "url": "/research/studies",
+    "title": "Market Studies and Daily Research",
+    "description": "Compare gold, US equities and currency moves on Fed and jobless claims days. Replay historical closes and test portfolio drawdowns with FYNX.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "replay historical returns fed jobs gold drawdown"
+  },
+  {
+    "url": "/research/weekly-outlook",
+    "title": "Weekly Global Outlook",
+    "description": "The week ahead in global markets: economic releases, central bank expectations, earnings, cross-asset trends, positioning and the main risks.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "week ahead markets calendar earnings research"
   },
   {
     "url": "/tools/fair-value",

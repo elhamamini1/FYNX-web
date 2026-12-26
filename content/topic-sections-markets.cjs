@@ -39,7 +39,7 @@ module.exports = (S, T) => {
       terms: [['Call', 'The right to buy at a set price until a set date.'], ['Put', 'The right to sell at a set price until a set date.'],
         ['Implied volatility', 'The size of move that option prices suggest.'], ['Premium', 'The price of the option. A standard US stock option covers 100 shares.']],
       sources: [['Options Industry Council', 'Free lessons on options and their risks.', 'https://www.optionseducation.org/'], ['Cboe', 'Volatility indexes and options market data.', 'https://www.cboe.com/'], ['Options Clearing Corporation', 'Volume, expiry dates and the official risk document.', 'https://www.theocc.com/']],
-      tools: [['Option pricing', 'Estimate a fair value and the Greeks.', '/tools/option-pricing'], ['Options payoff', 'Draw profit and loss at expiry.', '/tools/options-payoff'], ['Volatility', 'Follow volatility across markets.', '/markets/volatility']]
+      tools: [['Option pricing', 'Estimate a fair value and the Greeks.', '/tools/option-pricing'], ['Options payoff', 'Draw profit and loss at expiry.', '/tools/options'], ['Volatility', 'Follow volatility across markets.', '/markets/volatility']]
     },
     'analyst-calls': {
       deck: 'Upgrades, downgrades and price targets from research firms, with the publisher and date shown.',

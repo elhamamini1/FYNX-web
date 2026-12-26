@@ -5,7 +5,7 @@
   const C = window.FynxBoardCore, host = document.querySelector('[data-market-board]');
   if (!host || !C) return;
   const key = host.dataset.marketBoard, BASE = 'https://raw.githubusercontent.com/elhamamini1/FYNX-web/terminal-data/';
-  const status = document.getElementById('mb-status'), sorting = {};
+  const status = document.getElementById('mb-status'), refresh = document.getElementById('mb-refresh'), search = document.getElementById('mb-filter'), sorting = {};
   let rows = [], filter = '', busy = false;
   function el(tag, props, ...kids) {
     const n = document.createElement(tag);
@@ -45,7 +45,7 @@
       el('th', {scope: 'row'}, el('a', {href: '/terminal?sym=' + encodeURIComponent(row.symbol), title: 'Open ' + row.name + ' in FYNX Terminal'}, row.name), el('small', null, row.symbol.replace(/^\^/, '').replace(/=[FX]$/, ''))),
       el('td', {class: 'md-num'}, price(row)), el('td', {class: 'md-num'}, day(row)),
       // A percent change of a yield is easy to misread, so yields show every change in basis points.
-      ...['week', 'month', 'ytd'].map(k => el('td', {class: 'md-num'}, C.isYield(row) ? el('span', {class: tone(row[k])}, signed(row[k], 0, ' bp')) : pct(row[k]))), el('td', null, spark(row)), el('td', null, range(row)), el('td', null, el('small', {class: row.stale ? 'md-warn' : null}, stamp(row.asOf) + (row.stale ? ' · older' : '')))));
+      ...['week', 'month', 'ytd'].map(k => el('td', {class: 'md-num'}, C.isYield(row) ? el('span', {class: tone(row[k])}, signed(row[k], 1, ' bp')) : pct(row[k]))), el('td', null, spark(row)), el('td', null, range(row)), el('td', null, el('small', {class: row.stale ? 'md-warn' : null}, stamp(row.asOf) + (row.stale ? ' · older' : '')))));
     return el('div', {class: 'md-scroll', tabindex: '0', role: 'region', 'aria-label': section.title}, el('table', null, el('thead', null, el('tr', null, head)), el('tbody', null, body)));
   }
   const id = section => 'mb-' + section.title.toLowerCase().replace(/[^a-z]+/g, '-');
@@ -56,10 +56,16 @@
   function curve() {
     const points = [['^IRX', '3 months'], ['^FVX', '5 years'], ['^TNX', '10 years'], ['^TYX', '30 years']].map(([s, label]) => [label, rows.find(r => r.symbol === s)?.price]).filter(p => finite(p[1]));
     if (key !== 'rates-bonds' || points.length < 3) return null;
-    const max = Math.max(...points.map(p => p[1])), min = Math.min(...points.map(p => p[1])), spread = points.at(-1)[1] - points[0][1];
+    const max = Math.max(...points.map(p => p[1])), min = Math.min(...points.map(p => p[1]));
+    // Never substitute an intermediate maturity for a missing end of the curve.
+    const short = points.find(p => p[0] === '3 months'), long = points.find(p => p[0] === '30 years');
+    const spread = short && long ? (long[1] - short[1]) * 100 : null;
+    const comparison = spread == null ? 'The 30-year to 3-month spread is unavailable.' :
+      spread === 0 ? 'The 30-year and 3-month yields are equal.' :
+      `The 30-year yield is ${Math.abs(spread).toFixed(1)} bp ${spread > 0 ? 'above' : 'below'} the 3-month yield.`;
     return el('section', {class: 'mb-curve', 'aria-labelledby': 'mb-curve'}, el('h2', {id: 'mb-curve'}, 'US yield curve'),
       el('div', {class: 'mb-bars'}, points.map(([label, v]) => el('div', null, el('strong', null, v.toFixed(2) + '%'), el('i', {'aria-hidden': 'true', style: 'height:' + (30 + (v - min) / (max - min || 1) * 70).toFixed(0) + '%'}), el('span', null, label)))),
-      el('p', {class: 'md-meta'}, `The 30-year yield is ${Math.abs(spread).toFixed(2)} points ${spread >= 0 ? 'above' : 'below'} the 3-month yield. Bars start above zero, so compare the numbers, not the heights.`));
+      el('p', {class: 'md-meta'}, comparison + ' The bars start above zero. Compare the yields shown above each bar.'));
   }
   function draw() {
     const q = filter.toLowerCase(), all = C.sections(key, rows).map(x => ({...x, rows: q ? x.rows.filter(r => (r.name + ' ' + r.symbol).toLowerCase().includes(q)) : x.rows})).filter(x => x.rows.length);
@@ -71,25 +77,34 @@
     const r = await fetch(BASE + file, {credentials: 'omit', signal: AbortSignal.timeout(15000)});
     if (!r.ok) throw new Error('HTTP ' + r.status); return r.json();
   }
+  async function quotes(file) {
+    const data = await read(file);
+    const items = (Array.isArray(data.items) ? data.items : C.snapshot(data.quotes))
+      .filter(r => typeof r?.symbol === 'string' && typeof r.name === 'string' && finite(r.price) && r.price > 0);
+    if (!C.sections(key, items).length) throw new Error('No quotes for this board');
+    return {items, generatedAt: data.generatedAt};
+  }
   async function load() {
     if (busy) return; busy = true;
+    refresh.disabled = true;
+    if (!rows.length) status.textContent = 'Loading quotes…';
     try {
-      const data = await read('boards.json').catch(() => read('markets.json'));
-      const next = Array.isArray(data.items) ? data.items : C.snapshot(data.quotes);
-      if (!next.length) throw new Error('empty');
-      rows = next; const at = Date.parse(data.generatedAt), old = !(Date.now() - at < 90 * 60000);
-      status.textContent = 'Delayed quotes · updated ' + stamp(data.generatedAt) + (old ? ' · older snapshot' : ''); status.className = old ? 'md-meta md-warn' : 'md-meta'; draw();
+      const data = await quotes('boards.json').catch(() => quotes('markets.json'));
+      rows = data.items; search.disabled = false;
+      const age = Date.now() - Date.parse(data.generatedAt), old = !(age >= 0 && age < 90 * 60000);
+      status.textContent = 'Delayed quotes · collected ' + stamp(data.generatedAt) + (old ? ' · older snapshot' : '') + ' · see each row for quote time';
+      status.className = old ? 'md-meta md-warn' : 'md-meta'; draw();
     } catch {
-      status.textContent = rows.length ? 'Could not update. Showing the last quotes.' : ''; status.className = 'md-meta md-warn';
-      if (!rows.length) document.getElementById('mb-tables').replaceChildren(el('div', {class: 'md-empty'}, el('p', {role: 'status'}, 'The quotes could not be loaded.'), el('button', {type: 'button', onclick: load}, 'Try again')));
-    } finally { busy = false; }
+      status.textContent = rows.length ? 'Could not update. Showing the last quotes.' : 'Quotes unavailable. Showing the instruments covered. Select Refresh to retry.';
+      status.className = 'md-meta md-warn';
+    } finally { busy = false; refresh.disabled = false; }
   }
   async function movers() {
     const box = document.getElementById('mb-movers'); if (!box) return;
     try {
       const d = await read('movers.json'), lists = [['Biggest gains', d.gainers], ['Biggest falls', d.losers], ['Most traded', d.active]].filter(x => Array.isArray(x[1]) && x[1].length);
       if (!lists.length) return;
-      box.replaceChildren(el('h2', null, 'Moving today'), el('div', {class: 'mb-movers'}, lists.map(([title, list]) => el('div', null, el('h3', null, title), el('ul', null, list.filter(r => finite(r.price) && finite(r.changePct)).slice(0, 6).map(r => el('li', null, el('a', {href: '/terminal?sym=' + encodeURIComponent(r.symbol)}, el('b', null, r.symbol), el('small', null, r.name)), el('span', null, '$' + r.price.toFixed(2)), pct(r.changePct))))))),
+      box.replaceChildren(el('h2', null, 'US stock movers'), el('div', {class: 'mb-movers'}, lists.map(([title, list]) => el('div', null, el('h3', null, title), el('ul', null, list.filter(r => finite(r.price) && finite(r.changePct)).slice(0, 6).map(r => el('li', null, el('a', {href: '/terminal?sym=' + encodeURIComponent(r.symbol)}, el('b', null, r.symbol), el('small', null, r.name)), el('span', null, '$' + r.price.toFixed(2)), pct(r.changePct))))))),
         el('p', {class: 'md-meta'}, 'US companies worth more than $10 billion. Nasdaq screener, ' + stamp(d.stocksAsOf) + '. ', el('a', {href: '/markets/trending'}, 'All trending stocks')));
       box.hidden = false;
     } catch { box.hidden = true; }
@@ -104,8 +119,8 @@
   }
   const tabs = document.querySelector('.md-nav'), here = tabs?.querySelector('[aria-current]');
   if (here) tabs.scrollLeft = here.offsetLeft - tabs.offsetLeft - (tabs.clientWidth - here.offsetWidth) / 2;
-  document.getElementById('mb-filter')?.addEventListener('input', e => { filter = e.target.value.trim().slice(0, 60); draw(); });
-  document.getElementById('mb-refresh')?.addEventListener('click', load);
+  search.addEventListener('input', e => { filter = e.target.value.trim().slice(0, 60); draw(); });
+  refresh.addEventListener('click', load);
   // The site's shared 15-minute schedule presses Refresh (assets/js/auto-refresh.js), so there is no second timer here.
   load(); movers(); news();
 })();

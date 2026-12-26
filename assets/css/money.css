@@ -4,6 +4,12 @@
 .mn h2{font-size:19px!important;letter-spacing:-.4px!important;margin:0!important}
 .mn h3{font-size:15px;margin:0 0 10px}
 .mn p{margin:0 0 12px;max-width:80ch}
+.mn-guides{display:flex;align-items:center;flex-wrap:wrap;gap:0 20px;padding:12px 0;border-block:1px solid var(--fynx-line);font-size:14px}
+.mn-guides a,.mn-where a{color:var(--fynx-text);text-underline-offset:3px}
+.mn-guides a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
+#money-help{scroll-margin-top:90px}
+#money-help p,.mn-faq p{font-size:14px;line-height:1.6}
+#money-help h3,.mn-faq h3{font-size:15px}
 .mn-where{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:14px 0;border-bottom:1px solid var(--fynx-line);font-size:13px;color:var(--fynx-muted)}
 .mn-block{padding:26px 0 0;margin-top:30px;border-top:1px solid var(--fynx-line);scroll-margin-top:20px}
 .mn-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-bottom:14px;min-height:44px}

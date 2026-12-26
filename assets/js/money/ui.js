@@ -2,7 +2,11 @@
 (function () {
   'use strict';
   const M = window.FynxMoney, D = window.FynxDesk, {el} = D, S = window.FynxMoneyStore;
-  const store = new S.Store({storage: localStorage});
+  // Some privacy settings throw even when reading the localStorage property.
+  // Keep calculations usable and let Store explain why saving is unavailable.
+  let storage;
+  try { storage = window.localStorage; } catch (_) { }
+  const store = new S.Store({storage});
   window.addEventListener('storage', e => { if (e.key === S.KEY || e.key === null) { store.readDevice(); store.emit(); } });
   let count = 0; const uid = p => `mn-${p}-${++count}`;
 
@@ -75,7 +79,15 @@
     form.addEventListener('submit', async e => {
       e.preventDefault(); if (save.disabled) return; const data = {...(id ? value : {}), ...fixed, ...read(form)}; if (kind === 'recurring' && value.next === data.next && value.day) data.day = value.day;
       const {errors} = M.clean(kind, data); showErrors(form, errors); if (errors) return;
-      save.disabled = true; try { await store.save([{kind, id: id || onsave?.id?.(data), data}]); onsave?.done?.(data, form); } catch (err) { say(err.message); } finally { save.disabled = false; }
+      // Budget limits and allocation targets have one record per category.
+      // Changing a category must move the record without replacing an existing one.
+      const nextId = onsave?.id?.(data) || id;
+      if (onsave?.id && store.list(kind).some(item => item.id !== id && (item.id === nextId || onsave.id(item) === nextId))) {
+        return showErrors(form, {[keys[0]]: 'Already in use. Edit the existing row or choose a different category.'});
+      }
+      const changes = [{kind, id: nextId, data}];
+      if (id && id !== nextId) changes.unshift({kind, id, remove: true});
+      save.disabled = true; try { await store.save(changes); onsave?.done?.(data, form); } catch (err) { say(err.message); } finally { save.disabled = false; }
     });
     return form;
   }
@@ -147,7 +159,10 @@
       plot.replaceChildren(g, tip);
     }
     host.append(plot, el('details', {class: 'mn-data'}, el('summary', null, 'Show as a table'), table(summary, [[label], ...series.map(s => [s.name, true])], labels.map((l, i) => [l, ...series.map(s => D.finite(s.values[i]) ? format(s.values[i]) : '—')]))));
-    let width = 0; new ResizeObserver(([e]) => { const w = Math.round(e.contentRect.width); if (w && w !== width) { width = w; draw(); } }).observe(plot);
+    let width = 0;
+    if (typeof ResizeObserver === 'function') {
+      new ResizeObserver(([e]) => { const w = Math.round(e.contentRect.width); if (w && w !== width) { width = w; draw(); } }).observe(plot);
+    } else draw();
     return host;
   }
   /* A long monthly series on a phone: keep the first, the last and evenly spaced points between. */

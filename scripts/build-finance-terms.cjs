@@ -11,7 +11,8 @@ const json = v => JSON.stringify(v).replace(/</g, '\\u003c');
 // Google shows about 60 characters, so long names get a shorter ending.
 function heading(t) {
   const endings = /(^|\.)regulators\./.test(t.places[0]) ? ['What It Is and What It Does', 'What It Does'] : ['Definition, Use and Example', 'Definition and Example', 'Definition'];
-  return `${t.title}: ${endings.find(e => t.title.length + e.length + 9 <= 66) || endings.at(-1)}`;
+  const ending = endings.find(e => t.title.length + e.length + 9 <= 66);
+  return ending ? `${t.title}: ${ending}` : t.title;
 }
 function describe(text) {
   if (text.length <= 158) return text;
@@ -61,7 +62,12 @@ function renderer() {
     const siblings = up.length > 1 ? nodes.get(nodes.get(home).parent).children.flatMap(c => c.names).filter(n => page.get(n.id) !== t.slug) : [];
     const seen = new Set([t.slug]), related = [...nodes.get(home).children.flatMap(c => c.names), ...siblings].filter(n => { const s = page.get(n.id); return !seen.has(s) && seen.add(s); }).slice(0, 8);
     const crumbs = [['Finance Map', map.path], ...(division && division.id !== home ? [[label(division), url(page.get(division.id))]] : [])];
-    const title = heading(t);
+    const title = heading(t), tool = product(t.slug);
+    // A short definition has room for a specific next step. Mirror the real
+    // action on the page, without cutting a definition short to make it fit.
+    const action = tool?.action.replace(/\bmy\b/g, 'your');
+    const summary = action && t.definition.length + action.length + 2 <= 158
+      ? `${t.definition} ${action}${/[.?!]$/.test(action) ? '' : '.'}` : describe(t.definition);
     const schema = {'@context': 'https://schema.org', '@graph': [
       {'@type': 'BreadcrumbList', itemListElement: [['FYNX', '/'], ...crumbs, [t.title, url(t.slug)]].map(([name, p], i) => ({'@type': 'ListItem', position: i + 1, name, item: SITE + p}))},
       {'@type': 'DefinedTerm', '@id': SITE + url(t.slug) + '#term', name: short, ...(t.title !== short ? {alternateName: t.title.match(/\((.*)\)$/)[1]} : {}), description: t.definition, url: SITE + url(t.slug), inDefinedTermSet: {'@type': 'DefinedTermSet', name: map.name, url: SITE + map.path}}]};
@@ -69,7 +75,7 @@ function renderer() {
 <!-- discovery-crumb:start --><div class="resource-wayfinding"><nav aria-label="Breadcrumb"><a href="/">Home</a>${crumbs.map(([n, p]) => `<span>/</span><a href="${p}">${esc(n)}</a>`).join('')}</nav><div><a href="/explore">Find a resource</a><button type="button" data-save-resource>Save resource</button></div></div><!-- discovery-crumb:end -->
 <div class="ft-grid"><article class="ft-text" id="desk-tool" tabindex="-1"><h1>${esc(t.title)}</h1>
 <p class="ft-definition">${esc(t.definition)}</p>
-<p class="ft-go">${product(t.slug) ? `<a class="ft-button ft-do" href="${product(t.slug).url}">${esc(product(t.slug).action)}</a>` : ''}<a class="ft-button" href="${map.path}#${home}">See it on the map</a></p>
+<p class="ft-go">${tool ? `<a class="ft-button ft-do" href="${esc(tool.url)}">${esc(tool.action)}</a>` : ''}<a class="ft-button" href="${map.path}#${home}">See it on the map</a></p>
 ${section('how', 'How it works', link(t.how))}
 ${section('why', 'Why it matters', link(t.why))}
 <section class="ft-example" aria-labelledby="example"><h2 id="example">Example</h2><p>${link(t.example)}</p></section>
@@ -82,7 +88,7 @@ ${related.length ? `<section aria-labelledby="related"><h2 id="related">Related 
     return shell.replace(/<main[\s\S]*<\/main>/, () => main)
       .replace(/<!-- discovery-schema:start -->[\s\S]*?<!-- discovery-schema:end -->/, () => `<!-- discovery-schema:start --><script type="application/ld+json">${json(schema)}</script><!-- discovery-schema:end -->`)
       .replace(/<!-- search-identity:start -->[\s\S]*?<!-- search-identity:end -->/, '')
-      .replace(/<title>[^<]*<\/title>/, () => `<title>${esc(title)}</title>\n<meta name="description" content="${esc(describe(t.definition))}">\n<link rel="canonical" href="${SITE}${url(t.slug)}">`)
+      .replace(/<title>[^<]*<\/title>/, () => `<title>${esc(title)}</title>\n<meta name="description" content="${esc(summary)}">\n<link rel="canonical" href="${SITE}${url(t.slug)}">`)
       .replace(/<link rel="stylesheet" href="\/assets\/css\/finance-map\.css[^>]*>/, `<link rel="stylesheet" href="/assets/css/finance-map.css?v=${V}"><link rel="stylesheet" href="/assets/css/finance-terms.css?v=${V}">`)
       .replace(/<script src="\/assets\/js\/desk\/finance-map\.js[^>]*><\/script>\n?/, '').replace(' data-no-assistant', '')
       .replace('Skip to the map', 'Skip to the definition')
