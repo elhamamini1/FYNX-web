@@ -256,3 +256,144 @@ test('inquiry email goes to the configured inbox with the sender as reply-to and
   assert.equal(request.body.get('to'), 'sales@fynx.example');
   await assert.rejects(_test.sendInquiryEmail(q, { at: 0, reference: 'x', env: { MAILGUN_API_KEY: 'k' }, fetcher: async () => ({ ok: false, status: 500 }) }), /Mailgun HTTP 500/);
 });
+
+// Investment committee. These calls exercise the same membership records and transactions as the console.
+const draft = { symbol: 'brk.b', thesis: 'Written evidence', counter: 'Downside', relation: 'Supplier filing', target: 350, due: '2028-02-29' };
+const response = { stance: 'Challenge', note: 'Check the disclosures.' };
+const ref = item => ({ reviewId: item.id, version: item.version });
+async function committeeTeam() {
+  const t = await orgWithTeam();
+  const run = (user, action, data = {}) => t.call(user, action, {
+    expectedUid: user.uid, ...(action === 'listReviews' ? {} : { orgId: t.orgId }), ...data
+  });
+  return { ...t, run };
+}
+
+test('committee drafts and replies are allowlisted, with real dates, finite prices and plain text', async () => {
+  const { run } = await committeeTeam();
+  for (const changed of [
+    { symbol: 'BTC-USD' }, { symbol: 'NVDA/US' }, { symbol: 'BRK..B' }, { symbol: 'LONGER' }, { symbol: ['META'] },
+    { thesis: '  ' }, { thesis: 123 }, { thesis: 'bad\x00' }, { relation: 'a'.repeat(1501) }, { counter: {} },
+    { due: '2027-02-29' }, { target: '100' }, { target: Infinity }, { target: 0 }, { units: 1 }, { basis: 10 }, { replies: [] }
+  ]) await rejects(run(OWNER, 'createReview', { draft: { ...draft, ...changed } }), 'invalid-argument');
+  await rejects(run(OWNER, 'createReview', { draft, holdings: [] }), 'invalid-argument');
+  const [item] = (await run(ADMIN, 'createReview', { draft })).items;
+  assert.deepEqual(item.draft, { ...draft, symbol: 'BRK-B' });
+  for (const changed of [{ note: ' ' }, { note: 'x'.repeat(501) }, { note: [] }, { reviewer: 'Alice' }, { stance: 'Maybe' }, { uid: ADMIN.uid }]) {
+    await rejects(run(OWNER, 'respondReview', { ...ref(item), ...response, ...changed }), 'invalid-argument');
+  }
+  assert.deepEqual((await run(ADMIN, 'listReviews')).items, [item]);
+});
+
+test('only verified, current committee members see their own organization and submit as themselves', async () => {
+  const { run, call, orgId, db } = await committeeTeam();
+  await rejects(run(OUTSIDER, 'listReviews'), 'failed-precondition');
+  await rejects(run(FYNX, 'listReviews'), 'failed-precondition');
+  await rejects(run({ ...ADMIN, emailVerified: false }, 'listReviews'), 'failed-precondition');
+  await rejects(run({ ...ADMIN, email: 'new@fund.example' }, 'listReviews'), 'permission-denied');
+  await rejects(run(ADMIN, 'listReviews', { expectedUid: OWNER.uid }), 'failed-precondition');
+  await rejects(run(ADMIN, 'createReview', { draft, expectedUid: OWNER.uid }), 'failed-precondition');
+  await rejects(run(DEV, 'listReviews'), 'permission-denied');
+  await call(ADMIN, 'changeRole', { uid: DEV.uid, role: 'billing' });
+  await rejects(run(DEV, 'listReviews'), 'permission-denied');
+  const [item] = (await run(OWNER, 'createReview', { draft })).items;
+  const other = await call(OUTSIDER, 'createOrg', { settings: { name: 'Other firm', firmType: 'bank' } });
+  assert.deepEqual((await run(OUTSIDER, 'listReviews')).items, []);
+  await rejects(run(OUTSIDER, 'createReview', { draft, orgId }), 'failed-precondition');
+  await rejects(run(OUTSIDER, 'deleteReview', { ...ref(item), orgId: other.orgId }), 'not-found');
+  await rejects(run(OUTSIDER, 'respondReview', { ...ref(item), ...response }), 'failed-precondition');
+  await call(OWNER, 'changeRole', { uid: ADMIN.uid, role: 'viewer' });
+  db.seed('fynxUserOrgs/bob', { orgId, role: 'owner' }); // stale index cannot override the member document
+  const view = await run(ADMIN, 'listReviews');
+  assert.equal(view.role, 'viewer');
+  assert.ok(!view.canCreate && !view.canRespond && !view.items[0].canManage);
+  assert.doesNotMatch(JSON.stringify(view), /@fund|[Uu]id|alice|allocation|contract/);
+  await rejects(run(ADMIN, 'createReview', { draft }), 'permission-denied');
+  await rejects(run(ADMIN, 'respondReview', { ...ref(item), ...response }), 'permission-denied');
+  await call(OWNER, 'removeMember', { uid: ADMIN.uid });
+  await rejects(run(ADMIN, 'listReviews'), 'failed-precondition');
+  await call(FYNX, 'adminContract', { orgId, contract: { status: 'suspended', seats: 10, monthlyCalls: 0, rps: 10 } });
+  await rejects(run(OWNER, 'listReviews'), 'permission-denied');
+  await rejects(run(OWNER, 'createReview', { draft }), 'permission-denied');
+});
+
+test('committee responses replace only the caller’s vote and stale writes fail atomically', async () => {
+  const { run, call, tick } = await committeeTeam();
+  await call(ADMIN, 'changeRole', { uid: DEV.uid, role: 'analyst' });
+  const created = await run(DEV, 'createReview', { draft });
+  const [item] = created.items;
+  assert.ok(created.canCreate && created.canRespond && item.canManage && item.mine);
+  assert.equal(item.author, 'CAROL');
+  assert.equal(item.version, 1);
+  await rejects(run(ADMIN, 'closeReview', ref(item)), 'permission-denied');
+  await rejects(run(ADMIN, 'deleteReview', ref(item)), 'permission-denied');
+  tick(30);
+  const concurrent = await Promise.allSettled([OWNER, ADMIN].map(u => run(u, 'respondReview', { ...ref(item), ...response })));
+  assert.equal(concurrent.filter(r => r.status === 'fulfilled').length, 1);
+  assert.equal(concurrent.find(r => r.status === 'rejected').reason.code, 'failed-precondition');
+  const current = (await run(OWNER, 'listReviews')).items[0];
+  assert.equal(current.updatedAt, item.updatedAt + 30);
+  const initial = current.replies[0].mine ? OWNER : ADMIN, other = initial === OWNER ? ADMIN : OWNER;
+  const [second] = (await run(other, 'respondReview', { ...ref(current), ...response })).items;
+  const [revised] = (await run(initial, 'respondReview', { ...ref(second), stance: 'Support', note: 'New evidence' })).items;
+  assert.deepEqual(revised.replies.map(r => [r.mine, r.stance, r.note]), [[true, 'Support', 'New evidence'], [false, 'Challenge', response.note]]);
+  assert.equal(revised.version, 4);
+  await rejects(run(OWNER, 'deleteReview', ref(second)), 'failed-precondition');
+  await rejects(run(DEV, 'closeReview', ref(item)), 'failed-precondition');
+  const [closed] = (await run(DEV, 'closeReview', ref(revised))).items;
+  assert.equal(closed.closed, true);
+  await rejects(run(OWNER, 'respondReview', { ...ref(closed), ...response }), 'failed-precondition');
+  assert.deepEqual((await run(OWNER, 'deleteReview', ref(closed))).items, []);
+  await rejects(run(DEV, 'closeReview', ref(closed)), 'not-found');
+  const audit = (await call(OWNER, 'audit')).items.filter(x => x.action.startsWith('review.'));
+  assert.equal(audit.length, 6);
+  assert.doesNotMatch(JSON.stringify(audit), /BRK|evidence|disclosures|Challenge|Support/);
+});
+
+test('review capacity preserves earlier work, allows replacements and cleans up on organization closure', async () => {
+  const { run, call, db, orgId, tick } = await committeeTeam();
+  for (let i = 0; i < core.LIMITS.maxReviews; i++) { tick(1); await run(ADMIN, 'createReview', { draft }); }
+  await rejects(run(OWNER, 'createReview', { draft }), 'resource-exhausted');
+  const items = (await run(ADMIN, 'listReviews')).items;
+  assert.equal(items.length, core.LIMITS.maxReviews);
+  assert.ok(items[0].createdAt > items.at(-1).createdAt);
+  const path = 'fynxOrganizations/' + orgId + '/reviews/';
+  const record = db.read(path + items[0].id);
+  record.replies = Array.from({ length: core.LIMITS.maxReviewReplies }, (_, i) => ({
+    uid: i ? 'member' + i : ADMIN.uid, reviewer: 'Reviewer', updatedAt: record.createdAt, ...response
+  }));
+  db.seed(path + items[0].id, record);
+  await rejects(run(OWNER, 'respondReview', { ...ref(items[0]), ...response }), 'resource-exhausted');
+  const [updated] = (await run(ADMIN, 'respondReview', { ...ref(items[0]), ...response, note: 'Revised' })).items;
+  assert.equal(updated.replies.length, core.LIMITS.maxReviewReplies);
+  await run(ADMIN, 'deleteReview', ref(updated));
+  assert.equal((await run(OWNER, 'createReview', { draft })).items.length, core.LIMITS.maxReviews);
+  await call(OWNER, 'deleteOrg', { confirmName: 'Northwind Capital' });
+  assert.ok(![...db.data.keys()].some(key => key.startsWith(path)));
+});
+
+test('departed members lose access and identity, and extra stored fields never escape on reads', async () => {
+  const { run, call, db, orgId } = await committeeTeam();
+  const [created] = (await run(ADMIN, 'createReview', { draft })).items;
+  const [updated] = (await run(ADMIN, 'respondReview', { ...ref(created), ...response })).items;
+  const path = 'fynxOrganizations/' + orgId + '/reviews/' + created.id;
+  const record = db.read(path);
+  record.draft.units = 999;
+  record.replies[0].email = ADMIN.email;
+  db.seed(path, record);
+  await call(ADMIN, 'leave');
+  await rejects(run(ADMIN, 'listReviews'), 'failed-precondition');
+  const [former] = (await run(OWNER, 'listReviews')).items;
+  assert.equal(former.author, 'Former member');
+  assert.equal(former.replies[0].reviewer, 'Former member');
+  assert.equal(former.replies[0].note, response.note);
+  assert.ok(former.canManage);
+  assert.doesNotMatch(JSON.stringify(former), /BOB|bob|[Uu]id|email|units/);
+  await rejects(run(OWNER, 'closeReview', ref(updated)), 'failed-precondition');
+  await call(OWNER, 'changeRole', { uid: DEV.uid, role: 'analyst' });
+  await run(DEV, 'respondReview', { ...ref(former), ...response });
+  await call(OWNER, 'removeMember', { uid: DEV.uid });
+  const [removed] = (await run(OWNER, 'listReviews')).items;
+  assert.ok(removed.replies.every(r => r.reviewer === 'Former member' && !r.mine));
+  await rejects(run(DEV, 'listReviews'), 'failed-precondition');
+});

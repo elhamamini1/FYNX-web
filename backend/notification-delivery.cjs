@@ -22,6 +22,7 @@ function categoryEnabled(prefs,category){
 }
 function channelsFor(notification,prefs){
  if(!categoryEnabled(prefs,notification.category))return [];
+ if(notification.kind==='notebook'&&(prefs.inAppEnabled===false||prefs.marketAlerts===false))return [];
  const allowed=Array.isArray(notification.deliveryChannels)?notification.deliveryChannels:[];
  return ['email','push'].filter(channel=>allowed.includes(channel)&&prefs[channel+'Enabled']===true);
 }
@@ -30,16 +31,18 @@ function quiet(prefs,now=Date.now()){
  if(!/^\d{2}:\d{2}$/.test(q.start||'')||!/^\d{2}:\d{2}$/.test(q.end||''))return false;
  try{const time=new Intl.DateTimeFormat('en-GB',{timeZone:q.timezone||'UTC',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now);return q.start<q.end?time>=q.start&&time<q.end:q.start!==q.end&&(time>=q.start||time<q.end);}catch{return false;}
 }
+const companyLink=/^\/company\?symbol=[A-Z][A-Z0-9]{0,5}(?:-[A-Z])?$/;
 function articlePath(notification){
  const raw=String(notification.sourceUrl||notification.link||'');
+ if(notification.kind==='notebook')return companyLink.test(raw)?raw:'/notifications';
  if(/^\/research\/[a-z-]+\/[a-z0-9-]+$/.test(raw))return raw;
  if(raw.startsWith('/news/article.html'))return raw;
  if(/^https:\/\//.test(raw)&&!raw.includes('@'))return '/news/article.html?url='+encodeURIComponent(raw);
  return '/notifications.html';
 }
-function payloadFor(notification,id){return {title:String(notification.title||'FYNX notification').slice(0,120),body:String(notification.message||notification.body||'You have a new notification.').slice(0,600),url:origin+articlePath(notification),tag:'fynx-'+id};}
+function payloadFor(notification,id){return {title:String(notification.title||'FYNX notification').slice(0,120),body:String(notification.message||notification.body||'You have a new notification.').slice(0,600),url:(notification.kind==='notebook'?'':origin)+articlePath(notification),tag:'fynx-'+id};}
 async function sendEmail(user,payload,{testMode=false,fetcher=fetch}={}){
- const body=new URLSearchParams({from:'FYNX Finance World <notifications@mail.fynxfunded.com>',to:user.email,subject:payload.title.replace(/[\r\n]/g,' '),text:payload.body+(payload.url&&payload.url.includes('/research/')?'\n\nRead the report: '+payload.url:'')+'\n\nView and manage your notifications: '+origin+'/notifications.html\n\nYou enabled email alerts in FYNX. Turn them off in Notification Preferences.','o:tag':'fynx-web-notification'});
+ const body=new URLSearchParams({from:'FYNX Finance World <notifications@mail.fynxfunded.com>',to:user.email,subject:payload.title.replace(/[\r\n]/g,' '),text:payload.body+(companyLink.test(payload.url)?'\n\nOpen company research at '+origin+payload.url:'')+(payload.url&&payload.url.includes('/research/')?'\n\nRead the report: '+payload.url:'')+'\n\nView and manage your notifications: '+origin+'/notifications.html\n\nYou enabled email alerts in FYNX. Turn them off in Notification Preferences.','o:tag':'fynx-web-notification'});
  if(testMode)body.set('o:testmode','yes');
  const response=await fetcher('https://api.mailgun.net/v3/mail.fynxfunded.com/messages',{method:'POST',headers:{Authorization:'Basic '+Buffer.from('api:'+process.env.MAILGUN_API_KEY).toString('base64')},body,signal:AbortSignal.timeout(15000)});
  if(!response.ok)throw Error('Email provider HTTP '+response.status);
@@ -91,6 +94,11 @@ exports.webNotificationEnqueue=functions.runWith({timeoutSeconds:30,memory:'256M
   tx.create(ref,{uid,notificationId,channels,status:'pending',pendingAt:now,createdAt:now,results:{}});
  });
 });
+function expiredNotebook(item,now){
+ if(item.kind!=='notebook')return false;
+ const observed=Date.parse(item.asOf);
+ return !Number.isFinite(observed)||observed>now||now-observed>60*60000;
+}
 async function deliverJob(snap){
  const now=Date.now();
  const job=await db().runTransaction(async tx=>{
@@ -103,7 +111,7 @@ async function deliverJob(snap){
  try{
   const [user,pref,notification]=await Promise.all([admin.auth().getUser(job.uid),preferences(job.uid).get(),db().doc(`users/${job.uid}/notifications/${job.notificationId}`).get()]);
   const prefs=pref.data()||{},item=notification.data();
-  if(user.disabled||!item||item.archived||now-job.createdAt>86400000){await snap.ref.update({status:'skipped',pendingAt:admin.firestore.FieldValue.delete()});return;}
+  if(user.disabled||!item||item.archived||expiredNotebook(item,now)||now-job.createdAt>86400000){await snap.ref.update({status:'skipped',pendingAt:admin.firestore.FieldValue.delete()});return;}
   if(quiet(prefs,now)){await snap.ref.update({status:'pending',pendingAt:now+60000});return;}
   const channels=channelsFor(item,prefs).filter(c=>job.channels.includes(c)),payload={...payloadFor(item,job.notificationId),uid:job.uid};
   for(const channel of job.channels){
@@ -132,4 +140,4 @@ async function deliverJob(snap){
 exports.webNotificationDelivery=functions.runWith({timeoutSeconds:120,memory:'256MB',maxInstances:1,secrets:['MAILGUN_API_KEY','WEB_PUSH_VAPID']}).pubsub.schedule('every 1 minutes').onRun(async()=>{
  const jobs=await queue().where('pendingAt','<=',Date.now()).limit(10).get();await Promise.all(jobs.docs.map(deliverJob));
 });
-exports._test={validateSubscription,categoryEnabled,channelsFor,quiet,payloadFor,articlePath,sendEmail,deliverJob};
+exports._test={validateSubscription,categoryEnabled,channelsFor,quiet,payloadFor,articlePath,sendEmail,deliverJob,expiredNotebook};

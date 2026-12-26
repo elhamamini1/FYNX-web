@@ -45,6 +45,22 @@ The clock starts the job at about 5:40 AM, 11:45 AM and 4:20 PM.
 
 `bash ops/deploy-growth.sh research` deploys the alert functions. `webNotificationEnqueue` and `webNotificationDelivery` must be deployed again too, because they now know the research category. Until then readers can use on-site follow and the feed at `/research/feed.xml`. Each reader gets one alert per report.
 
+### Portfolio Notebook release
+
+The website and the three backend packages release separately. The website can still run a local scenario, check a quote on refresh and exchange review files without the new services. A successful website release alone does not enable shared reviews or delivery.
+
+| Owner | What to release | How to check it |
+| --- | --- | --- |
+| Enterprise | Run the existing **Deploy FYNX Enterprise** check, then its deployment from reviewed main. The updated `enterpriseConsole` handles team reviews. | In an isolated organization, use a verified analyst to publish a preview. A viewer can read it, a billing user cannot, and a second organization cannot access it. Try editing an outdated reply. |
+| Notifications | Run `node ops/prepare-notebook-notifications.cjs` with the locked backend dependencies installed. It prints a new temporary staging path. Use the existing queue release configuration and bindings for **only** `webNotificationEnqueue` and `webNotificationDelivery`. | Confirm the existing project, region, codebase, Firestore trigger, schedule and secret bindings match the deployed functions. The helper cannot select an environment or deploy. Avoid creating a second queue. Test opt-out and quiet hours with isolated accounts. |
+| Research | After updating the queue, use the authenticated Firebase workflow `bash ops/deploy-growth.sh research` from reviewed main. The growth package includes `webResearchAlerts`, `researchAlertDelivery`, `researchAlertsForget` and `notebookAlertDelivery`. | Confirm the project is `fynx-c7a28`, scheduled functions are supported and private collections deny direct client access. Check scheduler health and aggregate failure counts. Use a controlled test account and a valid quote during a trading session to verify a single in-app notice and rule removal. Never enroll existing users automatically. |
+
+The queue and scheduler use the existing account preferences. A rule requires opt-in, a USD stock or ETF, a price condition and a minimum absolute move from the previous close. Email and push are additional choices. The scheduler checks 25 accounts per batch, up to ten symbols per account, and rotates every five minutes. A specific account can wait longer. The shared exchange calendar covers dates through December 2028. Extend and test the calendar before expiry. Checks pause on holidays and outside the supported dates. Late quotes are eligible until 30 minutes beyond the close. External delivery skips observations older than one hour. No order is placed.
+
+The team panel is at `/research/notebook#team-workspace`. A shared snapshot contains one ticker, written research, optional target and due date. The author should remove sensitive information from free text. The workspace retains up to 20 snapshots with a maximum of 50 reviewers each. A new response by the same member replaces their previous one. Local review files remain separate and names in those files are self-reported.
+
+For rollback, pause the notebook scheduler first, keep the queue's consent checks in place for pending jobs, and restore the previous reviewed versions of the affected functions. Preserve saved rules and team records. Keep the read and removal controls available while delivery is paused.
+
 ## Owner controls
 
 `/owner-research` shows publications, failures, data age, corrections, and subscription and visit totals.

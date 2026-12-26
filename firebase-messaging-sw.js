@@ -3,6 +3,11 @@ function safeUrl(raw) {
   try {
     const u = new URL(raw || '/notifications', self.location.origin);
     const pathname = u.pathname.replace(/\.html$/, '');
+    // Resolve notebook targets against the origin where this browser opted in.
+    if (u.origin === self.location.origin && !u.username && !u.password && pathname === '/company'
+        && /^\?symbol=[A-Z][A-Z0-9]{0,5}(?:-[A-Z])?$/.test(u.search) && !u.hash) {
+      return self.location.origin + pathname + u.search;
+    }
     if (u.origin === self.location.origin && ['/notifications','/news/article'].includes(pathname)) {
       u.pathname = pathname;
       return u.href;

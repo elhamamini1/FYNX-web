@@ -20,7 +20,7 @@ esac
 command -v firebase >/dev/null || { echo "Install the Firebase CLI first: npm install -g firebase-tools"; exit 1; }
 firebase projects:list 2>/dev/null | grep -q fynx-c7a28 || { echo "Sign in first with: firebase login"; exit 1; }
 [ -d backend/node_modules ] || npm ci --prefix backend --no-audit --no-fund
-node --test backend/growth*.test.cjs backend/research-alerts.test.cjs
+node --test backend/growth*.test.cjs backend/research-alerts.test.cjs backend/notebook-alerts.test.cjs backend/notification-delivery.test.cjs
 node .github/scripts/fynx-growth-deploy.cjs prepare
 npm install --prefix .deploy-growth/functions --omit=dev --no-audit --no-fund
 NAMES=$(grep -o "^exports\.[A-Za-z]*" .deploy-growth/functions/index.js | sed 's/exports\./functions:growth:/' | paste -sd, -)

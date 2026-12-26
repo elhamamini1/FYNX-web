@@ -24,17 +24,17 @@ const PERMISSIONS = Object.freeze([
   'members.view', 'members.manage', 'members.manageAdmins',
   'quotas.view', 'quotas.manage',
   'usage.view', 'contract.view',
-  'audit.view',
+  'audit.view', 'reviews.view', 'reviews.create', 'reviews.respond', 'reviews.manageAll',
   'whitelabel.view', 'whitelabel.manage'
 ]);
 
 const GRANTS = Object.freeze({
   owner: PERMISSIONS,
-  admin: ['org.view', 'org.update', 'members.view', 'members.manage', 'quotas.view', 'quotas.manage', 'usage.view', 'contract.view', 'audit.view', 'whitelabel.view', 'whitelabel.manage'],
+  admin: ['org.view', 'org.update', 'members.view', 'members.manage', 'quotas.view', 'quotas.manage', 'usage.view', 'contract.view', 'audit.view', 'whitelabel.view', 'whitelabel.manage', 'reviews.view', 'reviews.create', 'reviews.respond'],
   billing: ['org.view', 'members.view', 'quotas.view', 'usage.view', 'contract.view', 'audit.view'],
   developer: ['org.view', 'members.view', 'quotas.view', 'usage.view'],
-  analyst: ['org.view', 'members.view', 'usage.view'],
-  viewer: ['org.view']
+  analyst: ['org.view', 'members.view', 'usage.view', 'reviews.view', 'reviews.create', 'reviews.respond'],
+  viewer: ['org.view', 'reviews.view']
 });
 
 const FIRM_TYPES = Object.freeze({
@@ -69,6 +69,8 @@ const LIMITS = Object.freeze({
   maxRps: 1000,
   inviteDays: 7,
   maxOpenInvites: 50,
+  maxReviews: 20,
+  maxReviewReplies: 50,
   auditRetentionDays: 400
 });
 
@@ -128,6 +130,48 @@ function wholeNumber(value, min, max, field) {
   const n = Number(value);
   if (!Number.isSafeInteger(n) || n < min || n > max) fail('invalid-argument', `${field} must be a whole number from ${min.toLocaleString('en-US')} to ${max.toLocaleString('en-US')}.`);
   return n;
+}
+
+// ---------- investment committee ----------
+// An allowlist keeps account-specific fields (shares, cost basis, alerts) out of both storage and audit.
+function reviewFields(value, fields) {
+  if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).some(key => !fields.includes(key))) {
+    fail('invalid-argument', 'Only the specified review fields may be shared.');
+  }
+}
+function reviewText(value, max, field, required = true) {
+  if (typeof value !== 'string' || value.length > max || (required && !value.trim()) ||
+      /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069\ud800-\udfff]/u.test(value)) {
+    fail('invalid-argument', field + ' must be plain text of ' + (required ? '1' : '0') + ' to ' + max + ' characters.');
+  }
+  return value.replace(/\r\n?/g, '\n').trim();
+}
+function reviewDraft(input) {
+  reviewFields(input, ['symbol', 'thesis', 'counter', 'relation', 'target', 'due']);
+  const { symbol, thesis, counter = '', relation = '', target = null, due = '' } = input;
+  // Validate ticker syntax only. A symbol is not proof of a listing or available price data.
+  if (typeof symbol !== 'string' || !/^[a-z]{1,5}(?:[.-][a-z])?$/i.test(symbol)) {
+    fail('invalid-argument', 'Enter a US stock or ETF ticker such as NVDA or BRK.B.');
+  }
+  if (target !== null && (!Number.isFinite(target) || target < 0.000001 || target > 1e8)) {
+    fail('invalid-argument', 'Enter a forecast price between 0.000001 and 100 million or leave it blank.');
+  }
+  if (due !== '' && (typeof due !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(due) ||
+      !Number.isFinite(Date.parse(due)) || new Date(due).toISOString().slice(0, 10) !== due)) {
+    fail('invalid-argument', 'Enter a valid review date or leave it blank.');
+  }
+  return {
+    symbol: symbol.toUpperCase().replace('.', '-'), thesis: reviewText(thesis, 1500, 'Thesis'),
+    counter: reviewText(counter, 1500, 'Counterargument', false),
+    relation: reviewText(relation, 1500, 'Supporting evidence', false), target, due
+  };
+}
+function reviewReply({ stance, note }) {
+  if (!['Support', 'Challenge', 'Need more evidence'].includes(stance)) fail('invalid-argument', 'Choose a review stance.');
+  return { stance, note: reviewText(note, 500, 'Review note') };
+}
+function canManageReview(role, isAuthor) {
+  return can(role, 'reviews.manageAll') || (isAuthor && can(role, 'reviews.create'));
 }
 
 // ---------- organization settings ----------
@@ -230,7 +274,8 @@ const AUDIT_ACTIONS = Object.freeze([
   'org.created', 'org.updated', 'org.transferred', 'org.deleted',
   'invite.created', 'invite.revoked', 'invite.accepted', 'invite.declined',
   'member.role_changed', 'member.removed', 'member.left',
-  'quota.allocated', 'whitelabel.updated', 'contract.updated'
+  'quota.allocated', 'whitelabel.updated', 'contract.updated',
+  'review.created', 'review.responded', 'review.closed', 'review.deleted'
 ]);
 function auditEntry({ at, actor, action, target = null, details = {} }) {
   if (!AUDIT_ACTIONS.includes(action)) throw new Error('Unknown audit action ' + action);
@@ -298,6 +343,7 @@ function inquiryEmail(q, { at, reference }) {
 module.exports = {
   ROLES, ROLE_LABELS, PERMISSIONS, GRANTS, FIRM_TYPES, INTERESTS, STATUSES, LIMITS, AUDIT_ACTIONS,
   EnterpriseError, fail, can, require: require_, assignableRoles, canManage,
+  reviewFields, reviewDraft, reviewReply, canManageReview,
   text, email, orgName, firmType, role, id, wholeNumber, orgSettings, domainOf, domainAllowed,
   contract, pendingContract, allocation, orgLimits, whiteLabel, contrast, auditEntry, inquiry, inquiryEmail
 };

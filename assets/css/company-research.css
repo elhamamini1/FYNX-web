@@ -88,3 +88,9 @@ body.discovery-page>main.ci:has(#company-work:not([hidden])){padding-top:6px!imp
 html[data-company-request] .ci #company-empty:not([hidden]) {min-height:70svh;align-content:start}
 .ci #headlines {scroll-margin-top:200px}
 .ci #company-work #history {min-height:190px}
+.ci :is(#team-workspace,#cloud-alerts) {margin:16px 0;scroll-margin-top:200px}
+.ci #team-status,.ci #team-board>h3 {margin-top:12px}
+.ci #team-board details {border-top:1px solid var(--fynx-line);margin:12px 0}
+.ci .team-text p {white-space:pre-wrap}
+.ci .team-preview {padding:16px;border:1px solid var(--fynx-line)}
+.ci #team-board form label {flex:1 1 220px}

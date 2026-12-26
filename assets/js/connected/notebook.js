@@ -1,6 +1,9 @@
 import {el, $, button, link, row, small, today, finite, ticker, money, pct, stamp, normalize, market, news,
   stories, symbolURL, usable, age} from './evidence.js?v=1';
 
+import {attachAlerts, ruleButton} from './alerts.js?v=1';
+import {attachTeam} from './team.js?v=1';
+
 const positions=new Map();
 const limit=10;
 const fields={
@@ -129,7 +132,7 @@ function calculate(){
     p.showRound?.();
     const q=p.quote;
     p.impact.textContent=q&&p.units>0&&finite(q.previousClose)&&q.previousClose>0?
-      'Price move on '+p.units+' shares · '+money((q.price-q.previousClose)*p.units)+' since the prior close. Assumes unchanged shares and excludes dividends and fees.':'';
+      'Price move on '+p.units+(p.units===1?' share · ':' shares · ')+money((q.price-q.previousClose)*p.units)+' since the prior close. Assumes unchanged shares and excludes dividends and fees.':'';
     let alert='Set a price and a minimum move to check both conditions on refresh.';
     if(p.threshold!=null&&p.move!=null){
       alert='No recent quote for this check.';
@@ -176,8 +179,8 @@ function render(p){
     el('details',null,el('summary',null,'Thesis, evidence and forecast'),notes,
       row(numeric(p,'target'),el('label',null,'Review date (UTC)',due)),p.review),
     el('details',null,el('summary',null,'Two-condition alert'),
-      small('Checked in this tab on refresh using delayed market data, never your manual price. No notifications run in the background.'),
-      row(el('label',null,'Price rule',direction),numeric(p,'threshold'),numeric(p,'move')),p.alert),
+      small('Checked in this tab on refresh using delayed market data, never your manual price. Save a separate background rule to receive notifications.'),
+      row(el('label',null,'Price rule',direction),numeric(p,'threshold'),numeric(p,'move')),p.alert,ruleButton(p)),
     committee(p),p.stories);
   $('positions').append(box);
 }
@@ -254,11 +257,13 @@ function save(review){
 $('save-file').onclick=()=>save(false);
 $('share-file').onclick=()=>save(true);
 $('open-file').onchange=async event=>{
-  const input=event.target,file=input.files[0];
+  const input=event.target,file=input.files[0], version=accountVersion;
   if(!file)return;
   try{
     if(file.size>1200000)problem('File exceeds 1.2 MB.');
-    const d=JSON.parse(await file.text());
+    const text=await file.text();
+    if(version!==accountVersion)return;
+    const d=JSON.parse(text);
     if(d?.format==='fynx-response-1'){receiveResponse(d);return;}
     if(d?.format!=='fynx-notebook-1'||typeof d.review!=='boolean'||!Array.isArray(d.items)||d.items.length>limit)problem('Invalid notebook format.');
     const empty=!positions.size;
@@ -273,27 +278,38 @@ if(requested&&ticker(requested))$('symbol').value=requested;
 calculate();
 
 // Forecast snapshots use ordinary, editable research notes, not private portfolio quantities.
-let observing=false;
+let observed, accountVersion=0;
+function clearPrivateData(){
+  ++accountVersion;
+  ++generation;
+  positions.clear();
+  $('positions').replaceChildren();
+  $('archive').replaceChildren();
+  $('archive-status').textContent='';
+  $('file-status').textContent='';
+  $('open-file').value='';
+  $('rate').value=$('rate').defaultValue;
+  $('add-position').reset();
+  $('notice').textContent='Account changed. The briefing has been cleared.';
+  calculate();
+}
+function observeAccount(api){
+  if(!api?.subscribe||api===observed)return;
+  observed=api;
+  let prior=api.sync.uid;
+  api.subscribe(s=>{
+    if(observed!==api)return;
+    if(prior&&s.uid!==prior)clearPrivateData();
+    prior=s.uid;
+  });
+}
+observeAccount(window.FynxAccountSync);
 async function activeAccount(){
   const api=window.FynxAccountSync;
   if(!api)problem('Account connection unavailable. You can still use local files.');
+  observeAccount(api);
   await api.connected;
   if(!api.sync.uid||!api.sync.ready)problem('Sign in and wait for workspace sync to finish.');
-  if(!observing){
-    observing=true;
-    const uid=api.sync.uid;
-    const stop=api.subscribe(s=>{
-      if(s.uid===uid)return;
-      ++generation;
-      positions.clear();
-      $('positions').replaceChildren();
-      $('archive').replaceChildren();
-      $('file-status').textContent='';
-      $('add-position').reset();
-      $('notice').textContent='Account changed. The briefing has been cleared.';
-      calculate();observing=false;stop();
-    });
-  }
   return api;
 }
 function showArchive(api){
@@ -341,3 +357,7 @@ $('archive-save').onclick=async event=>{
   }catch(error){$('archive-status').textContent=error.message;}
   finally{control.disabled=false;}
 };
+
+// Authentication can still work when the separate account sync module is offline.
+attachAlerts($('cloud-alerts'),()=>{if(!observed)clearPrivateData();});
+attachTeam(()=>[...positions.values()].map(proposal));

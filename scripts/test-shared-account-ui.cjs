@@ -52,7 +52,7 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
    mountNotificationBell(){},
    onAuthStateChanged:(_,callback)=>notificationAuthChanged=callback,
    countUnread:rows=>rows.filter(r=>!r.read).length,
-   bootstrapAccount:async()=>({notificationPreferences:{inAppEnabled:true,browserEnabled:false}}),
+   bootstrapAccount:async()=>({notificationPreferences:{inAppEnabled:true,browserEnabled:false,marketResearch:false}}),
    listenNotifications:()=>()=>{},
    saveNotificationPreferences:async(uid,payload)=>{preferenceWrites.push([uid,payload]);if(failPreferenceWrite)throw Error('offline');},
    requestBrowserNotificationPermission:async()=>({permission:'granted',supported:true}),
@@ -61,7 +61,10 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
  const source=[...fs.readFileSync('notifications.html','utf8').matchAll(/<script type="module">([\s\S]*?)<\/script>/g)].at(-1)[1];
  n.eval(strip(source));n.renderFeed([item]);assert.equal(n.document.querySelectorAll('#feed img').length,0);assert.equal(n.document.querySelector('.feed-title').textContent,hostile);assert.equal(n.document.querySelector('.feed-item').dataset.link,'');assert.equal(n.document.querySelector('.js-open'),null);
  const switches=[...n.document.querySelectorAll('button.switch[data-pref]')];
- assert.equal(switches.length,10,'Every notification preference uses an accessible switch');
+ assert.deepEqual(switches.map(sw=>sw.dataset.pref).sort(),[
+   'inAppEnabled','browserEnabled','emailEnabled','marketAlerts','marketResearch','breakingNews',
+   'highImpactEconomic','calendarReminders','platformUpdates','accountSecurity','billingChallenges','soundEnabled'
+ ].sort(),'Every notification preference uses exactly one accessible switch');
  for(const sw of switches){
    assert.equal(sw.getAttribute('role'),'switch');
    assert(sw.getAttribute('aria-label'),'A switch must have a screen-reader label');
@@ -69,6 +72,15 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
    assert.equal(sw.disabled,true,'Settings are unavailable until account bootstrap completes');
  }
  await notificationAuthChanged({uid:'A'});
+ for(const [key,initial] of [['marketAlerts',true],['marketResearch',false]]){
+   const category=n.document.querySelector('[data-pref="'+key+'"]');
+   assert.equal(category.getAttribute('aria-checked'),String(initial),'Honor saved opt-outs and default category settings');
+   category.click();
+   assert.equal(category.getAttribute('aria-checked'),String(initial),'Wait for the category save to finish');
+   await tick();
+   assert.deepEqual(preferenceWrites.at(-1),['A',{[key]:!initial}]);
+   assert.equal(category.getAttribute('aria-checked'),String(!initial));
+ }
  const inAppSwitch=n.document.querySelector('[data-pref="inAppEnabled"]');
  assert.equal(inAppSwitch.getAttribute('aria-checked'),'true');
  assert(inAppSwitch.classList.contains('on'));

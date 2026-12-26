@@ -10,8 +10,22 @@ function filing(cik,accession,title) {
 }
 async function research(params) {
   const q='?'+new URLSearchParams(params);
-  return getJSON(['https://us-central1-fynx-c7a28.cloudfunctions.net/webResearchData'+q,
-    'https://fynxfinanceworld.vercel.app/fn/research.js'+q],30000);
+  const cloud='https://us-central1-fynx-c7a28.cloudfunctions.net/webResearchData';
+  const web='https://fynxfinanceworld.vercel.app/fn/research.js';
+  // The two deployments may support different generations of research actions.
+  const sources=['insiders','risks','filings','fulltext'].includes(params.action)?[web,cloud]:[cloud,web];
+  let last;
+  for(const base of sources){
+    try {
+      const data=await getJSON(base+q,30000);
+      if(params.cik && params.action!=='fulltext' && data?.cik!==params.cik)throw Error('Issuer mismatch');
+      return data;
+    } catch(error) {
+      if(error.status===400 && error.message!=='Choose a supported research action.')throw error;
+      last=error;
+    }
+  }
+  throw last;
 }
 let lookup;
 async function issuer() {
@@ -30,13 +44,46 @@ async function report(action) {
   if (data.cik!==cik) throw Error('Issuer mismatch');
   return data;
 }
+// If a detailed parser cannot read an exhibit, keep the corresponding source documents usable.
+// Both reports share one SEC submissions lookup. Discard failed lookups so Retry can recover.
+let indexRequest;
+function filingIndex(){
+  if(!indexRequest)indexRequest=report('filings').then(data=>{
+    if(!Array.isArray(data.filings))throw Error('Invalid filings');
+    return data;
+  }).catch(()=>{indexRequest=null;return null;});
+  return indexRequest;
+}
+function sourceDocuments(id,data){
+  if(!data)return [];
+  const insider=id==='insiders';
+  const matches=data.filings.filter(f=>typeof f?.form==='string'&&
+    (insider?/^4(?:\/A)?$/:/^(?:10-K|20-F|40-F)(?:\/A)?$/).test(f.form)&&
+    /^\d{4}-\d{2}-\d{2}$/.test(f.filed)&&/^\d{10}-\d{2}-\d{6}$/.test(f.accession))
+    .slice(0,insider?6:3);
+  if(!matches.length)return [];
+  return [small('SEC EDGAR · Original filings · '+stamp(data.fetchedAt)),
+    ...matches.map(f=>row(filing(data.cik,f.accession,(insider?'Form ':'')+f.form+' · '+f.filed+' ↗')))];
+}
 function loader(id, task, label) {
   const target=$(id);
   async function run() {
+    const detailed=id==='insiders'||id==='risks';
+    const fallback=detailed?filingIndex():null;
     target.replaceChildren(el('p',{role:'status'},'Loading '+label+'…'));
     try { target.replaceChildren(...await task()); }
     catch {
-      target.replaceChildren(el('p',null,label+' unavailable for '+symbol+'. Check coverage or retry.'),button('Retry '+label,run));
+      const message=id==='insiders'?'Transaction details':id==='risks'?'Risk comparison':label;
+      target.replaceChildren(el('p',null,message+' unavailable for '+symbol+'. Check coverage or retry.'));
+      if(detailed){
+        const docs=sourceDocuments(id,await fallback);
+        if(docs.length)target.append(...docs);
+        else if(lookup){
+          const company=await lookup.catch(()=>null);
+          if(company)target.append(link('https://www.sec.gov/edgar/browse/?CIK='+company.cik,'Browse original filings for '+symbol+' ↗'));
+        }
+      }
+      target.append(button('Retry '+label,run));
     }
   }
   return run;
@@ -67,9 +114,10 @@ function dailyContext(q) {
       new Date(bar.date).toISOString().slice(0,10) !== bar.date ||
       bar.date > quoteDay || (i && bar.date <= bars[i-1].date))) return null;
   const latest = bars.at(-1);
-  // For US listings a pre-16:00 Eastern print may still be partial, even if
-  // downloaded after hours. Withhold ratios on uncertain early closes too.
-  const partial = latest.date === quoteDay && (+hour < 16 ||
+  // A known early close is a full session. A later download cannot complete a partial print.
+  const early = window.FynxSessions?.EARLY?.includes(quoteDay) && ['EQUITY','ETF'].includes(q.type)
+    && ['America/New_York','US/Eastern'].includes(q.timezone);
+  const partial = latest.date === quoteDay && (+hour < (early ? 13 : 16) ||
     (!!q.timezone && q.timezone !== 'America/New_York' && q.timezone !== 'US/Eastern'));
   const change = (latest.close / bars.at(-2).close - 1) * 100;
   if (!finite(change)) return null;
@@ -79,7 +127,7 @@ function dailyContext(q) {
   const ratio = finite(average) && average>0 ? latest.volume/average : null;
   const parts = [el('h3',null,'How unusual was the move?'),
     el('p',null,el('strong',null,latest.date+' · '+pct(change)),
-      partial ? ' so far. This session may still be in progress.' : ' from the previous adjusted close.')];
+      partial ? ' at the last observation. A closing price is unconfirmed.' : ' from the previous adjusted close.')];
   if(!partial && bars.length>=22) {
     const sample = bars.slice(-22,-1);
     const moves = sample.slice(1).map((b,i)=>Math.abs(b.close/sample[i].close-1)*100);
@@ -150,6 +198,7 @@ async function earnings(){
 }
 async function insiders(){
   const d=await report('insiders');
+  if(!d.forms?.length&&d.unread)throw Error('No readable forms');
   const trades=d.forms.flatMap(f=>f.trades.filter(t=>['P','S'].includes(t.code)).map(t=>({t,f})));
   return [small('SEC Form 4 · '+d.forms.length+' reports read · '+(d.unread??'—')+' unread'),
     ...trades.slice(0,6).map(({t,f})=>row(secURL(f.url,t.date),f.owners.map(o=>o.name).join(', '),(t.code==='P'?'Bought ':'Sold ')+money(t.value))),
@@ -158,6 +207,7 @@ async function insiders(){
 }
 async function risks(){
   const d=await report('risks'), x=d.diff;
+  if(!x||![x.added,x.rewritten,x.removed].every(n=>Number.isInteger(n)&&n>=0))throw Error('Missing comparison');
   const keys=[...new Set(['supply',...Object.keys(x.topicsNow),...Object.keys(x.topicsBefore)])];
   return [row(secURL(d.previous.url,'Previous filing · '+d.previous.filed),secURL(d.latest.url,'Latest filing · '+d.latest.filed)),
     el('p',null,'Item 1A · '+x.added+' new paragraphs, '+x.rewritten+' rewritten, '+x.removed+' removed.'),

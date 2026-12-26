@@ -9,12 +9,12 @@ const root = path.resolve(__dirname, '..');
 const origin = 'https://www.fynxfinanceworld.com';
 const source = fs.readFileSync(path.join(root, 'firebase-messaging-sw.js'), 'utf8');
 
-function worker(code) {
+function worker(code, workerOrigin=origin) {
   const handlers = new Map(), notifications = [], opened = [];
   vm.runInNewContext(code, {
     URL,
     self: {
-      location: { origin },
+      location: { origin:workerOrigin },
       addEventListener: (event, listener) => handlers.set(event, listener),
       registration: { showNotification: async (title, options) => notifications.push({ title, ...options }) }
     },
@@ -49,6 +49,19 @@ for (const [variant, code] of [
     }
   });
 
+  test(`${variant}: notebook push and click use only an exact ticker on the subscribing site`, async () => {
+    for(const site of [origin,'https://fynxnews.com']){
+      const w=worker(code,site);
+      for(const url of ['/company?symbol=NVDA','/company?symbol=BRK-B']){
+        await w.emit('push',{data:{json:()=>({url})}});
+        const data=w.notifications.at(-1).data;
+        assert.equal(data.url,site+url);
+        await w.emit('notificationclick',{notification:{data,close(){}}});
+        assert.equal(w.opened.at(-1),site+url);
+      }
+    }
+  });
+
   test(`${variant}: notification URL normalization preserves the destination allowlist`, async () => {
     const w = worker(code);
     for (const url of [
@@ -58,7 +71,11 @@ for (const [variant, code] of [
       '/auth/login.html?returnTo=/news/article',
       '/news/article.html/other',
       '/news/article.html.html',
-      '/notifications-untrusted'
+      '/notifications-untrusted',
+      '/company?symbol=SPY&next=evil',
+      '/company?symbol=SPY#x',
+      'https://example.org/company?symbol=SPY',
+      '/company?symbol=invalid'
     ]) {
       await w.emit('notificationclick', { notification: { data: { url }, close() {} } });
       assert.equal(w.opened.at(-1), origin + '/notifications', url);
