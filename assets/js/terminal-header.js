@@ -71,7 +71,7 @@
     form.append(submit, input);
     // Topics and matches under the box (assets/js/header-search.js). The form keeps working by itself if that file cannot load.
     if (!sports && publicSite) input.addEventListener('focus', function () {
-      import('/assets/js/header-search.js?v=20261225-world-1').then(panel => panel.attach(form, input)).catch(function () {});
+      import('/assets/js/header-search.js?v=20261226-signals-1').then(panel => panel.attach(form, input)).catch(function () {});
     }, {once: true});
     return form;
   }
