@@ -262,7 +262,7 @@ export function attach(form, input) {
     const direct = companyResults(q)[0];
     if (direct?.exact) { location.href = direct.href; return; }
     const subject = aliases.get(q.toLowerCase()) || q;
-    const page = findSections(subject).find(r => (r.product || r.note === 'Country News' || subject !== q) &&
+    const page = findSections(subject).find(r => (r.product || Object.hasOwn(productKeywords, r.href) || r.note === 'Country News' || subject !== q) &&
       r.label.toLowerCase().replace(/^fynx /,'') === subject.toLowerCase().replace(/^fynx /,''));
     if (page) { location.href = page.href; return; }
     const list = loadLibrary();

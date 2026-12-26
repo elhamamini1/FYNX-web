@@ -437,3 +437,25 @@ test('a ticker loaded before the strip keeps price, comparison and provider toge
     assert.equal(select({...quote,saved:true}),snapshot);
   } finally { app.close(); }
 });
+
+test('Bitcoin daily reference retains its own observation date, separate from the intraday feed', async t => {
+  const read = file => fs.readFileSync(path.resolve(__dirname,'..',file),'utf8');
+  const dom = new JSDOM('<div data-crypto="overview"></div>', {runScripts:'outside-only'});
+  t.after(()=>dom.window.close());
+  const w = dom.window;
+  w.ResizeObserver = class {observe() {}};
+  for (const file of ['desk/common','crypto/metrics','crypto/core']) w.eval(read('assets/js/'+file+'.js'));
+  const lenses = Object.fromEntries(Object.keys(w.FynxCrypto.LENSES).map(key=>[key,{score:30,parts:{}}]));
+  w.FynxDesk.snapshot = async (_, name) => name==='summary.json' ? {
+    asOf:'2025-06-18', generatedAt:'2025-06-19T11:05:00Z',
+    score:{now:30,month:31,lenses,history:[['2025-06-17',29],['2025-06-18',30]]},
+    metrics:{price:{now:49832,month:51000,high:[62000]},mvrv:{now:1.2},drawdown:{now:-10},'in-profit':{now:50,year:70}}
+  } : null;
+  w.eval(read('assets/js/crypto/ui.js'));
+  w.eval(read('assets/js/crypto/onchain.js'));
+  await new Promise(resolve=>setImmediate(resolve));
+  const body = w.document.body.textContent;
+  assert.match(body,/Bitview daily data · Jun 18, 2025/);
+  assert.match(body,/Bitcoin · historical reference\$49,832Jun 18, 2025/);
+  assert.match(body,/separate intraday feed/);
+});
