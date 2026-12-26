@@ -1,7 +1,7 @@
 {
   "assets/css/terminal-pages.css": "20261224-black-1",
   "assets/css/terminal-position-embed.css": "20261224-black-1",
-  "assets/discovery.css": "20261224-black-1",
+  "assets/discovery.css": "20261226-black-2",
   "assets/js/auto-refresh.js": "20261212-quality-1",
   "assets/js/fynx-rail.js": "20261220-calendar-rail-1",
   "assets/js/fynx-tv.js": "20261212-quality-1",
@@ -19,5 +19,5 @@
   "assets/js/terminal-pages.js": "20261224-black-1",
   "assets/js/your-news.js": "20261225-consent-1",
   "assets/js/terminal-header.js": "20261226-trader-tools-1",
-  "assets/css/terminal-header.css": "20261226-trader-tools-1"
+  "assets/css/terminal-header.css": "20261226-black-2"
 }

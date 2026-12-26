@@ -571,4 +571,4 @@ html body[data-fynx-layout="landing"] .fynx-faq__q { padding:12px 16px 12px 20px
 html body[data-fynx-layout="landing"] .fynx-faq__a p { padding:0 52px 18px 20px; }
 
 /* Black dark theme: these surfaces are shared with the white theme, which keeps the fallback value written in each rule. */
-html[data-theme=dark]{--dk-0c100d:#000000;--dk-3a423d:#333333}
+:root{--dk-0c100d:#000000;--dk-3a423d:#333333}

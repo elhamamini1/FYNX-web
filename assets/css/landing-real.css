@@ -129,4 +129,4 @@ html body[data-fynx-layout="landing"] :is(.fw-step,.fw-tool-row):focus-visible{o
 }
 
 /* Black dark theme: these surfaces are shared with the white theme, which keeps the fallback value written in each rule. */
-html[data-theme=dark]{--dk-0e1512:#0a0a0a;--dk-121a16:#0f0f0f;--dk-141d18:#141414;--dk-2a3830:#2e2e2e;--dk-2f3e35:#333333}
+:root{--dk-0e1512:#0a0a0a;--dk-121a16:#0f0f0f;--dk-141d18:#141414;--dk-2a3830:#2e2e2e;--dk-2f3e35:#333333}

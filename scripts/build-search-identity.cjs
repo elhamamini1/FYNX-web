@@ -3,7 +3,7 @@ const path = require('node:path');
 const { JSDOM } = require('jsdom');
 const root = path.resolve(__dirname, '..');
 const base = 'https://www.fynxfinanceworld.com';
-const person = {'@type':'Person','@id':'https://ea-la.github.io/#person',name:'Elham Amini',url:'https://ea-la.github.io/',jobTitle:'Founder of FYNX',sameAs:['https://www.linkedin.com/in/elham-amini-745560302/','https://www.instagram.com/___elham_amini___/'],worksFor:{'@id':base+'/#organization'}};
+const person = {'@type':'Person','@id':'https://www.fynxfinanceworld.com/founder#person',name:'Elham Amini',url:'https://www.fynxfinanceworld.com/founder',jobTitle:'Founder of FYNX',sameAs:['https://www.linkedin.com/in/elham-amini-745560302/','https://www.instagram.com/___elham_amini___/'],worksFor:{'@id':base+'/#organization'}};
 // One consistent identity on every page and in every language: an independent financial news, market intelligence
 // and financial technology publisher, with its logo, editorial principles, contact page and official profiles.
 const organization = {'@type':['Organization','NewsMediaOrganization'],'@id':base+'/#organization',name:'FYNX',alternateName:['FYNX Finance World','FYNX Finance'],url:base+'/',
