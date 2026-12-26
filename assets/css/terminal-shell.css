@@ -799,4 +799,4 @@ html body[data-fynx-terminal] :is(#header, .discovery-header, .pro-nav) :is(a, b
 }
 
 /* Black dark theme: these surfaces are shared with the white theme, which keeps the fallback value written in each rule. */
-html[data-theme=dark]{--dk-070b09:#000000;--dk-111a14:#0f0f0f;--dk-16261c:#1a1a1a;--dk-1c2520:#1a1a1a;--dk-26382e:#1f1f1f;--dk-3a493f:#3a3a3a}
+:root{--dk-070b09:#000000;--dk-111a14:#0f0f0f;--dk-16261c:#1a1a1a;--dk-1c2520:#1a1a1a;--dk-26382e:#1f1f1f;--dk-3a493f:#3a3a3a}
