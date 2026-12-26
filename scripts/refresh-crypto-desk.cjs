@@ -132,15 +132,17 @@ async function coins(before, scanner) {
     'funds.json': {asOf: scanner.etfs.asOf, rows: scanner.etfs.rows.filter(r => r[5]?.includes('crypto')).map(r => [r[0], r[1], r[2], round(r[3], 4), r[4], r[5].filter(t => t !== 'crypto')])}};
 }
 
+// Raise this after a change to how a file is made, so the next run rebuilds every part instead of keeping a recent copy.
+const REVISION = 2;
 async function main() {
   const [dir, before] = process.argv.slice(2), old = f => { try { return JSON.parse(fs.readFileSync(path.join(before, f), 'utf8')); } catch (_) { return null; } };
   const save = (f, v) => { fs.mkdirSync(path.dirname(path.join(dir, f)), {recursive: true}); fs.writeFileSync(path.join(dir, f), JSON.stringify(v)); }, scanner = await own('scanner.json').catch(e => { console.warn('::warning::' + e.message); return null; });
   const PARTS = [['on-chain', onchain, ['summary.json', 'cycle.json', 'holders.json', ...M.LIST.map(x => `onchain/${x.id}.json`)], 6], ['cost basis', costBasis, ['cost-basis.json'], 6], ['mining', mining, ['mining.json'], 1], ['futures', () => futures(old('futures.json')), ['futures.json', 'candles.json'], 0], ['SEC', () => sec(scanner), ['treasuries.json', 'funds-filed.json'], 24], ['coins', () => { if (!scanner) throw Error('no coin list'); return coins(old('coins.json'), scanner); }, ['coins.json', 'funds.json'], 0]];
   let good = 0; for (const [name, job, files, hours] of PARTS) {
     // Slow-moving parts are read less often than the hourly run.
-    const last = old(files[0]), fresh = last && !last.stale && now - Date.parse(last.generatedAt) < hours * 36e5 - 6e5;
+    const last = old(files[0]), fresh = last && !last.stale && last.revision === REVISION && now - Date.parse(last.generatedAt) < hours * 36e5 - 6e5;
     if (fresh) { for (const f of files) { const o = old(f); if (o) save(f, o); } good++; console.log(name, 'still fresh'); continue; }
-    try { const out = await job(); for (const [f, v] of Object.entries(out)) { save(f, {version: 1, generatedAt: stampNow, ...v}); if (!f.startsWith('onchain/')) console.log(name, f, Math.round(fs.statSync(path.join(dir, f)).size / 1024) + ' KB'); } good++; }
+    try { const out = await job(); for (const [f, v] of Object.entries(out)) { save(f, {version: 1, revision: REVISION, generatedAt: stampNow, ...v}); if (!f.startsWith('onchain/')) console.log(name, f, Math.round(fs.statSync(path.join(dir, f)).size / 1024) + ' KB'); } good++; }
     catch (e) { console.warn(`::warning::${name}: ${e.message}. ${last ? 'Keeping the last copy.' : 'Not available.'}`); for (const f of files) { const o = old(f); if (o) save(f, {...o, stale: true}); } }
   }
   if (!good) throw Error('No source could be read. Nothing was published.');

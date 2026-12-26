@@ -41,6 +41,18 @@
   <url><loc>https://www.fynxfinanceworld.com/corporate-finance/startup-funding</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/corporate-finance/working-capital</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/corporate-finance</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/crypto/coins</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/crypto/cost-basis</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/crypto/cycle</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/crypto/funds</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/crypto/futures</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/crypto/holders</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/crypto/liquidation-map</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/crypto/mining</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/crypto/my-board</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/crypto/on-chain</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/crypto/treasuries</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/crypto</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/data-sources</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/earnings</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/edge-radar/audusd/</loc></url>
@@ -1430,16 +1442,4 @@
   <url><loc>https://www.fynxfinanceworld.com/video</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/weather</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/world</loc></url>
-  <url><loc>https://www.fynxfinanceworld.com/crypto</loc></url>
-  <url><loc>https://www.fynxfinanceworld.com/crypto/on-chain</loc></url>
-  <url><loc>https://www.fynxfinanceworld.com/crypto/cycle</loc></url>
-  <url><loc>https://www.fynxfinanceworld.com/crypto/holders</loc></url>
-  <url><loc>https://www.fynxfinanceworld.com/crypto/cost-basis</loc></url>
-  <url><loc>https://www.fynxfinanceworld.com/crypto/futures</loc></url>
-  <url><loc>https://www.fynxfinanceworld.com/crypto/liquidation-map</loc></url>
-  <url><loc>https://www.fynxfinanceworld.com/crypto/treasuries</loc></url>
-  <url><loc>https://www.fynxfinanceworld.com/crypto/funds</loc></url>
-  <url><loc>https://www.fynxfinanceworld.com/crypto/mining</loc></url>
-  <url><loc>https://www.fynxfinanceworld.com/crypto/coins</loc></url>
-  <url><loc>https://www.fynxfinanceworld.com/crypto/my-board</loc></url>
 </urlset>
