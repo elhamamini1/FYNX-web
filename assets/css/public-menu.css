@@ -134,11 +134,19 @@ html body .fx-search-panel a{color:#fff}
 .fx-search-topics a:hover{background:#fff;color:#000;border-color:#fff}
 .fx-search-panel a:focus-visible{outline:2px solid #fff;outline-offset:1px}
 .fx-search-status{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.fw-chips{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 14px}
-.fw-public .fw-directory .fw-chips a{min-height:44px;padding:0 14px;border:1px solid #5a5a5a;border-radius:5px;font-weight:700;color:#fff}
+/* Section shortcuts at the top of the menu: an icon and a name, in rows that always reach both edges.
+   The visible button is 38px tall; ::after keeps the tap area at 46px. */
+html body.fw-public :is(#fw-dialog,#phone-menu):not(#x) .fw-directory .fw-chips{display:flex;flex-wrap:wrap;gap:8px;padding:14px 0 18px}
+html body.fw-public :is(#fw-dialog,#phone-menu):not(#x) .fw-directory .fw-chips a{
+  position:relative;display:inline-flex;flex:1 1 auto;align-items:center;justify-content:center;gap:7px;width:auto;height:38px;min-height:38px;
+  padding:0 11px!important;box-sizing:border-box;border:1px solid #383838!important;border-radius:8px;background:#1f1f1f;
+  color:#f4f4f4!important;font:600 13px/1 Arial,Helvetica,sans-serif;white-space:nowrap;transition:background .16s,border-color .16s}
+html body.fw-public :is(#fw-dialog,#phone-menu):not(#x) .fw-directory .fw-chips a::after{content:"";position:absolute;inset:-4px}
+html body.fw-public :is(#fw-dialog,#phone-menu):not(#x) .fw-chips svg{flex:none;width:16px;height:16px;color:#fff}
+html body.fw-public :is(#fw-dialog,#phone-menu):not(#x) .fw-directory .fw-chips a:is(:hover,:active){background:#2e2e2e;border-color:#fff!important}
+html body.fw-public :is(#fw-dialog,#phone-menu):not(#x) .fw-directory .fw-chips a[aria-current]{background:#fff;border-color:#fff!important;color:#111!important}
+html body.fw-public :is(#fw-dialog,#phone-menu):not(#x) .fw-chips a[aria-current] svg{color:inherit}
 html body.fw-public:not(#x):not(#y) .fw-start .terminal-header-search input{padding-inline-start:8px!important}
-html body.fw-public #phone-menu:not(#x) .fw-directory .fw-chips{padding:12px 0 16px;gap:8px}
-html body.fw-public #phone-menu:not(#x) .fw-directory .fw-chips a{border:1px solid #6a6a6a!important;border-radius:5px;padding:0 13px!important;font-weight:700;width:auto;min-height:44px}
 /* Page styles differ (calculators color every field and button), so the header search states its own look in full. */
 html body.fw-public:not(#x):not(#y) .fw-start button.fw-find{display:none;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;margin:0 0 0 -14px;padding:0;border:0!important;border-radius:0;background:none!important;color:#fff!important;box-shadow:none!important;cursor:pointer}
 html body.fw-public:not(#x):not(#y) .fw-start button.fw-find svg{display:block;width:21px;height:21px}

@@ -91,7 +91,6 @@ html[data-theme=dark] .fxp-chip,body.dark-mode .fxp-chip{color:var(--p-green)}
 .fx-profile .settings-value{margin-top:3px!important;font-size:12.5px!important;color:var(--p-muted)!important;line-height:1.4}
 
 /* Aside */
-.fxp-appearance .fxp-btn{margin-top:14px;width:100%}
 .fx-profile .fxp-pro{display:grid;gap:10px;padding:22px;background:#133b2b;color:#fff!important;text-decoration:none!important;transition:background .15s}
 .fx-profile .fxp-pro:hover{background:#174c3b}
 .fxp-pro span{font:700 10px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.14em;color:#a5d2ba}
@@ -127,5 +126,14 @@ html body[data-fynx-terminal] .fx-profile #profileDesc{font-size:15px;grid-colum
 html body[data-fynx-terminal] .fx-profile #profileName{font-size:30px;grid-column:auto;grid-row:auto}
 html body[data-fynx-terminal] .fx-profile #profileAvatarLarge{width:96px;height:96px;font-size:38px;grid-column:auto;grid-row:auto}
 .fx-profile .settings-list>.settings-item:last-child:nth-child(odd){grid-column:1/-1}
-.fx-profile .fxp-appearance .profile-appearance-control{display:inline-flex!important}
+/* Theme: the only place on the site where it changes. */
+.fxp-theme{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 18px;padding:12px 14px 12px 18px;border:1px solid var(--p-line);background:var(--p-bg)}
+.fx-profile .fxp-theme h3{margin:0!important;font-size:15px!important;font-weight:800!important;color:var(--p-text)}
+.fxp-theme p{margin:3px 0 0;font-size:12.5px;line-height:1.4;color:var(--p-muted)}
+.fxp-theme-choice{display:flex;flex:none;gap:4px;padding:4px;border:1px solid var(--p-line);border-radius:999px}
+html body .fx-profile .fxp-theme .profile-appearance-control{display:inline-flex!important;align-items:center;gap:7px;min-height:44px;margin:0;padding:0 14px;border:0!important;border-radius:999px!important;background:transparent!important;color:var(--p-muted)!important;box-shadow:none!important;font:700 13px/1 Inter,system-ui,sans-serif;cursor:pointer}
+html body .fx-profile .fxp-theme .profile-appearance-control[aria-pressed=true]{background:var(--p-text)!important;color:var(--p-bg)!important}
+html body .fx-profile .fxp-theme .profile-appearance-control:focus-visible{outline:2px solid var(--p-green);outline-offset:2px}
+.fx-profile .fxp-theme svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:360px){html body .fx-profile .fxp-theme .profile-appearance-control{padding:0 11px}.fxp-theme{padding-left:14px}}
 @media (max-width:640px){html body[data-fynx-terminal] .fx-profile #profileName{font-size:25px}html body[data-fynx-terminal] .fx-profile #profileAvatarLarge{width:76px;height:76px;font-size:30px}.fx-profile .settings-list>.settings-item:last-child:nth-child(odd){grid-column:auto}}

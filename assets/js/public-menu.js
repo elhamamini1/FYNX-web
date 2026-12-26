@@ -10,6 +10,18 @@ const make = (tag, cls, label) => {
   return el;
 };
 const LENS = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path></svg>';
+// Line icons for the section shortcuts in the menu.
+const CHIP_ICONS = {
+  News: '<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2h-1M7.5 9h6M7.5 12.5h6M7.5 16h4"/>',
+  Markets: '<path d="M4 4v16h16M7.5 15l4-4.5 3 3L20 7.5M16 7.5h4v4"/>',
+  Investing: '<path d="M12 3v18M16.5 7.5C16 6 14.3 5.5 12 5.5c-2.6 0-4.5 1-4.5 3.1 0 4.4 9.3 2.2 9.3 6.7 0 2.2-2.1 3.2-4.8 3.2-2.6 0-4.5-.8-5-2.7"/>',
+  Research: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M8 12.5v-2M10.5 12.5V8M13 12.5v-3"/>',
+  Crypto: '<path d="M12 2.5 20.5 7.3v9.4L12 21.5l-8.5-4.8V7.3zM3.5 7.3 12 12l8.5-4.7M12 12v9.5"/>',
+  Tools: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7h7M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 17.5h.01M12 17.5h3.5"/>',
+  TV: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 20.5h8M10.5 8.7v4.6l4-2.3z"/>',
+  Terminal: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M12.5 15H17"/>',
+  'Company Intelligence': '<path d="M4 21V5l9-2v18M13 9h7v12M2.5 21h19M7.5 8.5h2M7.5 12.5h2M7.5 16.5h2M16 13h1.5M16 17h1.5"/>'
+};
 const page = location.pathname.replace(/\.html$/, '').replace(/^\/[a-z]{2}(?:-[A-Z]{2})?(?=\/)/, '');
 const account = groups.at(-1);
 function sectionList(group, host) {
@@ -54,8 +66,11 @@ function populate(drawer, form, original) {
     ['Research','/tools/research-desk'], ['Crypto','/crypto'], ['Tools','/calculator'],
     ['TV','/video'], ['Terminal','/terminal'], ['Company Intelligence','/company']
   ]) {
-    const a = make('a','',label);
+    const a = make('a','');
     a.href = path;
+    if (page === path) a.setAttribute('aria-current','page');
+    a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+CHIP_ICONS[label]+'</svg>';
+    a.append(make('span','',label));
     chips.append(a);
   }
   const news = make('section','fw-sections'), user = make('section','fw-user');
