@@ -2569,5 +2569,77 @@
     "category": "Markets",
     "topic": "",
     "keywords": "crypto dashboard custom bitcoin indicators watchlist on-chain levels"
+  },
+  {
+    "url": "/markets/stock-ideas",
+    "title": "Stock Ideas: Value, Quality and Dividend Screens",
+    "description": "Fourteen ready-made stock screens for value, quality, growth, dividends and warning signs. Every rule is written out and every figure comes from SEC filings.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "value stocks screen magic formula Graham net-net Piotroski dividend growth cheap quality stocks"
+  },
+  {
+    "url": "/markets/dividends",
+    "title": "Dividend Stocks: Growth Records and Income Calculator",
+    "description": "Rank US companies by years of dividend increases, yield and how well profit covers the payment, then plan your income with a dividend reinvestment calculator.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "dividend calculator dividend growth stocks DRIP reinvest yield on cost payout ratio dividend aristocrats kings"
+  },
+  {
+    "url": "/markets/big-investors",
+    "title": "Big Investors: What Famous Funds Bought and Sold",
+    "description": "See the latest reported US stock holdings of Berkshire Hathaway, Bridgewater, Baupost and other well-known funds, with every purchase and sale since last quarter.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "13F filings Warren Buffett portfolio Berkshire holdings Bill Ackman Michael Burry hedge fund holdings superinvestors"
+  },
+  {
+    "url": "/markets/ipos",
+    "title": "IPO Watch: Companies Filing to Go Public",
+    "description": "Follow companies registering shares with the SEC for the first time, from the first S-1 or F-1 filing to the final prospectus, with a link to every document.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "upcoming IPO calendar new stock listings S-1 filings recently priced IPOs"
+  },
+  {
+    "url": "/markets/market-valuation",
+    "title": "Is the Stock Market Overvalued? Market Valuation",
+    "description": "Compare today’s US stock market with its own history: market value to GDP, profits, real yields, credit spreads, Fed net liquidity and the presidential cycle.",
+    "category": "Markets",
+    "topic": "",
+    "keywords": "Buffett indicator market cap to GDP is the stock market overvalued Fed net liquidity presidential cycle stock market"
+  },
+  {
+    "url": "/tools/fair-value",
+    "title": "Fair Value Calculator for US Stocks: Five Methods",
+    "description": "Enter a US ticker to compare its price with five estimates of value, see the growth the price assumes and run twenty plain checks on SEC figures.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "intrinsic value calculator fair value stock Graham number Peter Lynch reverse DCF overvalued undervalued"
+  },
+  {
+    "url": "/tools/portfolio-checkup",
+    "title": "Portfolio Checkup: Find Risks in Your Holdings",
+    "description": "Paste your holdings to see sector mix, concentration, combined P/E and dividend income, plus warnings about weak balance sheets. Nothing leaves your browser.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "portfolio analyzer portfolio health check diversification sector weight portfolio P/E dividend income"
+  },
+  {
+    "url": "/tools/social-security",
+    "title": "Social Security Calculator: When Should You Claim?",
+    "description": "Compare Social Security at every starting age from 62 to 70: the monthly amount, the total by any age and the break-even age between two choices.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "social security calculator when to claim 62 vs 67 vs 70 break-even age full retirement age"
+  },
+  {
+    "url": "/tools/required-withdrawals",
+    "title": "RMD Calculator: Required Minimum Distributions",
+    "description": "Find when required minimum distributions start, how much you must take from a traditional IRA or 401(k) this year and what the next 25 years could look like.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "RMD calculator required minimum distribution IRA 401k age 73 75 uniform lifetime table"
   }
 ]

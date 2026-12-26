@@ -18,7 +18,7 @@
       css.onerror = reject;
     });
     document.head.append(css);
-    return Promise.all([import('/assets/js/iphone-navigation.js?v=20261226-crypto-2'), styled])
+    return Promise.all([import('/assets/js/iphone-navigation.js?v=20261226-investing-2'), styled])
       .then(([navigation]) => navigation).catch(() => null);
   }
   const phone = phoneNavigation();
@@ -71,7 +71,7 @@
     form.append(submit, input);
     // Topics and matches under the box (assets/js/header-search.js). The form keeps working by itself if that file cannot load.
     if (!sports && publicSite) input.addEventListener('focus', function () {
-      import('/assets/js/header-search.js?v=20261226-crypto-2').then(panel => panel.attach(form, input)).catch(function () {});
+      import('/assets/js/header-search.js?v=20261226-investing-2').then(panel => panel.attach(form, input)).catch(function () {});
     }, {once: true});
     return form;
   }
@@ -253,6 +253,7 @@
       const markets=menuButton('Markets menu','terminal-topic-markets',[
         ['News', [['Markets', '/news/markets'], ['Deals', '/news/deals'], ['Fixed Income', '/news/fixed-income'], ['ETFs', '/news/etfs'], ['FX', '/news/forex'], ['Crypto', '/news/crypto-news'], ['Private Markets', '/news/private-equity'], ['Economic Calendar', '/calendar'], ['Earnings Calendar', '/earnings']]],
         ['Data', [['Stocks', '/markets/stocks'], ['World indexes', '/markets/indexes'], ['Futures', '/markets/futures'], ['Rates & Bonds', '/markets/rates-bonds'], ['Currencies', '/markets/exchange-rates'], ['Commodities', '/markets/commodities'], ['Sectors', '/markets/sectors'], ['Energy', '/markets/energy'], ['ETFs', '/markets/etfs']]],
+        ['Investing', [['Stock Ideas', '/markets/stock-ideas'], ['Fair Value', '/tools/fair-value'], ['Dividends', '/markets/dividends'], ['Big Investors', '/markets/big-investors'], ['IPO Watch', '/markets/ipos'], ['Market Valuation', '/markets/market-valuation'], ['Portfolio Checkup', '/tools/portfolio-checkup'], ['Screener', '/screener']]],
         ['Signals', [['Technical ratings', '/markets/technical-ratings'], ['Support and resistance', '/markets/technical-levels'], ['Options activity', '/markets/options-activity'], ['Seasonality', '/markets/seasonality'], ['Chart replay', '/markets/chart-replay'], ['Market ratios', '/markets/ratios'], ['Currency strength', '/markets/currency-strength'], ['Crypto sectors', '/markets/crypto-sectors'], ['Crypto what if', '/markets/crypto-what-if']]]
       ],true);
       marketsLink.after(markets);markets.hoverFrom(marketsLink);
@@ -564,7 +565,7 @@
     }
 
     document.dispatchEvent(new CustomEvent('fynx:terminal-header', { bubbles: true }));
-    if (publicSite) import('/assets/js/public-menu.js?v=20261226-crypto-2').then(menu => menu.mount()).catch(() => {})
+    if (publicSite) import('/assets/js/public-menu.js?v=20261226-investing-2').then(menu => menu.mount()).catch(() => {})
       .finally(() => { publicMounted = true; revealMasthead(); });
     phone?.then(navigation => navigation?.mount({ element, link, brandMark, workspaceNav }))
       .finally(()=>document.documentElement.classList.remove('phone-boot'));

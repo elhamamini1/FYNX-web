@@ -235,6 +235,11 @@
       ['Compare investments','/markets/compare'], ['My market watchlist','/markets/watchlist'],
       ['Economic data explorer','/markets/economic-data'], ['SEC filings','/markets/filings']
     ]],
+    ['Investing tools', [
+      ['Stock Ideas','/markets/stock-ideas'], ['Fair Value','/tools/fair-value'], ['Dividends','/markets/dividends'],
+      ['Big Investors','/markets/big-investors'], ['IPO Watch','/markets/ipos'], ['Market Valuation','/markets/market-valuation'],
+      ['Portfolio Checkup','/tools/portfolio-checkup'], ['Social Security Calculator','/tools/social-security'], ['Required Withdrawals (RMD)','/tools/required-withdrawals']
+    ]],
     ['Crypto Desk', [
       ['Crypto Desk overview','/crypto'], ['Bitcoin on-chain charts','/crypto/on-chain'], ['Bitcoin cycle heatmap','/crypto/cycle'],
       ['Holders and whales','/crypto/holders'], ['Cost basis map','/crypto/cost-basis'], ['Futures and funding rates','/crypto/futures'],

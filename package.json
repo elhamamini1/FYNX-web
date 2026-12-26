@@ -31,7 +31,7 @@
     "build:crypto": "node scripts/build-crypto-pages.cjs",
     "test:crypto": "node --test tests/crypto/*.test.cjs",
     "build:map": "node scripts/build-finance-map.cjs && node scripts/build-finance-terms.cjs",
-    "test:desk": "node --test tests/desk/*.test.cjs backend/filings.test.cjs backend/research.test.cjs",
+    "test:desk": "node --test tests/desk/*.test.cjs tests/investing/*.test.cjs backend/filings.test.cjs backend/research.test.cjs",
     "test:institutional": "node --test tests/institutional/*.test.cjs",
     "research:render": "node scripts/institutional/cli.cjs render",
     "test:macro": "node --test tests/macro/*.test.cjs",
@@ -45,7 +45,9 @@
     "build:site": "node scripts/build-site-presentation.cjs",
     "test:site-http": "node scripts/test-site-http.cjs",
     "build:product-social": "node scripts/build-product-social.cjs",
-    "test:product-browser": "node scripts/test-product-seo-browser.cjs"
+    "test:product-browser": "node scripts/test-product-seo-browser.cjs",
+    "build:investing": "node scripts/build-investing-pages.cjs",
+    "test:investing": "node --test tests/investing/*.test.cjs"
   },
   "devDependencies": {
     "@resvg/resvg-js": "2.6.2",

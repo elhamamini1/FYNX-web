@@ -1,0 +1,26 @@
+name: Investing tools checks
+on:
+  pull_request:
+    paths:
+      - 'assets/js/desk/investing-*.js'
+      - 'assets/js/terminal/investing.js'
+      - 'assets/css/*investing.css'
+      - 'content/investing-pages.cjs'
+      - 'scripts/*investing*.cjs'
+      - 'tests/investing/**'
+      - 'terminal.html'
+      - '.github/workflows/investing-tools.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22', cache: npm}
+      - run: npm ci --ignore-scripts --no-audit --no-fund && npm install --no-save --ignore-scripts playwright@1.56.1
+      - run: npm run test:investing
+      - run: node --test scripts/test-terminal-investing.cjs
