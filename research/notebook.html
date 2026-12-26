@@ -18,7 +18,7 @@
 <!-- terminal-design:end -->
 <!-- company-products:assets:start --><link rel="stylesheet" href="/assets/css/company-products.css?v=20261225-boards-2"><script src="/assets/js/company-products-data.js?v=20261225-boards-2" defer></script><script src="/assets/js/company-products.js?v=20261226-signals-1" defer></script><!-- company-products:assets:end -->
 
-<link rel="stylesheet" href="/assets/css/company-research.css?v=1">
+<link rel="stylesheet" href="/assets/css/company-research.css?v=2">
 <!-- FYNX ADSENSE VERIFICATION START -->
 <meta name="google-adsense-account" content="ca-pub-8416444551809049">
 <!-- FYNX ADSENSE VERIFICATION END -->
@@ -53,7 +53,7 @@
 <meta name="twitter:image:alt" content="FYNX Finance World — Portfolio Notebook">
 <!-- site-metadata:end -->
 </head>
-<body data-fynx-layout="standalone" class="discovery-page research-page" data-fynx-terminal="">
+<body data-no-assistant data-fynx-layout="standalone" class="discovery-page research-page" data-fynx-terminal="">
 <!-- company-products:launch:start --><div id="fynx-products-launch" class="fp-launch"><a class="fp-trigger" data-company-products-open href="/products" aria-label="FYNX: Company & Products"><span class="fp-trigger-full">FYNX Products</span><span class="fp-trigger-short">Products</span><span aria-hidden="true">⌄</span></a></div><!-- company-products:launch:end -->
 <a class="discovery-skip" href="#ci-main">Skip to the tool</a>
 <header class="discovery-header"><a class="discovery-brand" href="/" aria-label="FYNX Finance World home">↗︎ FYNX<span>FINANCE WORLD</span></a><nav aria-label="Main navigation"><a href="/explore">Explore</a><a href="/home">Workspace ↗︎</a><button type="button" id="theme-toggle" data-theme-control="" aria-label="Switch color theme">◐ <span>Theme</span></button></nav></header>
@@ -67,7 +67,7 @@
 
 <div class="ci-bar"><div><p class="ci-label">FYNX / RESEARCH</p><h1>Portfolio notebook</h1></div><button data-print>Print or save PDF</button></div>
 <p>Start with one US stock or ETF. Add up to ten to compare price moves, coverage and your own scenarios. Research Desk imports accept 1 to 10 unique tickers with 0.000001 to 100 million shares each. For mixed portfolios, enter the US holdings individually.</p>
-<p><small>This page keeps notes in memory until you leave. Download a copy to continue later or save dated forecasts to your account. The market and news requests use ticker symbols. They exclude share counts and notes. Use fictional holdings for class or team reviews.</small></p>
+<p><small>Your notebook stays in this tab unless you download it, save forecasts, set a background alert or explicitly share a thesis with your organization. The market and news requests use ticker symbols. They exclude share counts and notes. Keep personal details out of shared notes.</small></p>
 <section>
 <h2>Build a briefing</h2>
 <form id="add-position" autocomplete="off">
@@ -76,7 +76,7 @@
 <label>USD price override (optional)<input id="basis" type="number" step="any" min="0.000001" max="100000000" placeholder="Auto"></label>
 <button>Add position</button>
 </form>
-<div class="ci-links"><button class="ci-quiet" id="import-portfolio">Read Research Desk holdings</button><button class="ci-quiet" id="refresh">Refresh brief</button><a href="/tools/portfolio-tracker">Portfolio tracker</a><a href="/research/my-note">Morning note</a><a href="/tools/price-alerts">Price alerts</a></div>
+<div class="ci-links"><button class="ci-quiet" id="import-portfolio">Read Research Desk holdings</button><button class="ci-quiet" id="refresh">Refresh brief</button><a href="#cloud-alerts">Background alerts</a><a href="#team-workspace">Team reviews</a><a href="/tools/portfolio-tracker">Portfolio tracker</a><a href="/research/my-note">Morning note</a><a href="/tools/price-alerts">Price alerts</a></div>
 <p id="notice" role="status"></p>
 </section>
 <div id="positions"></div>
@@ -91,8 +91,15 @@
 <div class="ci-links"><button id="save-file">Download notebook</button><button id="share-file" class="ci-quiet">Export team review</button></div>
 <label>Open a notebook, team review or response<input id="open-file" type="file" accept=".json,application/json"></label>
 <p id="file-status" role="status"></p>
-<small>To review a thesis, open the team file and use Investment committee review under a ticker. Return the downloaded response to the author. Authors can open each response here to collect feedback on a matching draft. Sharing is manual.</small></section>
+<small>To review a thesis, open the team file and use Investment committee review under a ticker. Return the downloaded response to the author. Authors can open each response here to collect feedback on a matching draft. This file workflow works independently of the online team workspace.</small></section>
 </div>
+<section id="cloud-alerts" class="ci-hide-print"><h2>Background alerts</h2></section>
+<section id="team-workspace" class="ci-hide-print" aria-labelledby="team-title">
+<h2 id="team-title">Team reviews</h2>
+<p>Review a thesis with your FYNX Enterprise organization. Preview exactly what your team will see before you share. Share counts, entry prices, alert rules and scenarios stay private.</p>
+<div class="ci-links"><button id="team-connect">Open team workspace</button><button id="team-leave" class="ci-quiet" hidden>Close workspace</button><a href="/enterprise/console">Organization settings</a></div>
+<p role="status" id="team-status"></p><div id="team-board"></div>
+</section>
 <section>
 <h2>Forecast archive</h2>
 <p>Save new research notes for positions with a target and a future review date. Each entry includes your thesis, counterargument and supplier notes. Share quantities and rate assumptions stay out. Manage these editable notes in <a href="/workspace#research-notes">My workspace</a>.</p>
@@ -108,6 +115,6 @@
 </main><footer class="discovery-footer"><a href="/explore">All resources</a><a href="/contact">Contact</a><a href="/risk-disclosure">Risk disclosure</a><span>FYNX Finance World · Tools for your own research.</span></footer>
 
 <script src="/assets/js/desk/common.js?v=20261226-investing-1" defer></script>
-<script type="module" src="/assets/js/connected/notebook.js?v=2"></script>
+<script type="module" src="/assets/js/connected/notebook.js?v=3"></script>
 <script type="module" src="/assets/js/account-sync.js?v=20261210-sync-quota-1"></script>
 </body></html>

@@ -11,6 +11,10 @@ const fact=value=>({value,accession});
 const quote={symbol,price:100,previousClose:98,type:"EQUITY",currency:'USD',changePercent:2,asOf};
 const fixtures={
   fulltext:{fetchedAt:asOf,hits:[{cik,form:'10-Q',date:'2025-08-01',url:'https://www.sec.gov/Archives/edgar/data/1/test.htm'},{cik:22,form:'10-K',url:'https://www.sec.gov/Archives/edgar/data/22/wrong.htm'}]},
+  filings:{cik,fetchedAt:asOf,filings:[
+    {form:'4',filed:'2026-01-01',accession,url:'https://example.org/untrusted'},
+    {form:'10-K',filed:'2025-12-01',accession:'0000000001-25-000010'},
+    {form:'10-K',filed:'2024-12-01',accession:'bad/path'}]},
   directory:{companies:[{cik,name:'Example company',symbol:'TEST, NVDA'}]},
   financials:{cik,fetchedAt:asOf,periods:['2025-12-31','2024-12-31'],annual:{'2025-12-31':{revenue:fact(1000),income:fact(50)},'2024-12-31':{revenue:fact(500),income:fact(100)}}},
   insiders:{cik,forms:[{filed:'2026-01-01',owners:[{name:'Sample insider'}],trades:[{code:'P',date:'2025-12-30',value:200}]}]},
@@ -30,12 +34,19 @@ const fixtures={
   try{
     const page=await browser.newPage({viewport:{width:1366,height:950}});
     page.setDefaultTimeout(6500);
-    const errors=[];let offline=false;
+    const errors=[],requests=[];let offline=false, failure='';
     page.on('pageerror',e=>errors.push(e.message));
     await page.route('**/*',route=>{
       const url=new URL(route.request().url());
       if(url.origin===origin)return route.continue();
       const q=url.searchParams, name=q.get('action')||q.get('op')||q.get('kind');
+      requests.push([url.hostname,name]);
+      const respond=(status,json)=>route.fulfill({status,json,headers:{'access-control-allow-origin':'*'}});
+      if(failure && ['insiders','risks'].includes(name)){
+        if(failure==='legacy' && url.hostname.endsWith('vercel.app'))return respond(400,{error:'Choose a supported research action.'});
+        if(failure==='invalid')return respond(400,{error:'Choose a valid SEC company.'});
+        if(failure!=='legacy')return respond(502,{error:'Parser unavailable'});
+      }
       if(!offline&&Object.hasOwn(fixtures,name))return route.fulfill({json:fixtures[name],headers:{'access-control-allow-origin':'*'}});
       return route.abort();
     });
@@ -68,7 +79,7 @@ const fixtures={
     await show('#positions','Quarterly update');await show('#positions','displayed quote');
     await page.getByLabel('Return per +100').fill('-8');
     await show('#scenario','980.00');await fits();await picture('notebook');
-    await page.getByText('Two-condition alert').click();
+    await page.getByText('Two-condition alert',{exact:true}).click();
     await page.getByLabel('Alert price').fill('95');await page.getByLabel('Minimum absolute').fill('2');
     await show('#positions','Both conditions met');await page.getByLabel('Minimum absolute').fill('3');
     await show('#positions','Conditions not both met');
@@ -141,6 +152,30 @@ const fixtures={
     fixtures.chart.rows[0].date='2025-12-10';fixtures.chart.rows[7].volume=null;
     await go('/company?symbol=NVDA');await show('#history','Volume comparison unavailable');
     await show('#history','+25.00%');
+    // A known shortened session is complete at 1 p.m. New York time. Earlier prints stay provisional.
+    await page.clock.setFixedTime(new Date('2026-12-26T20:30:00Z'));
+    fixtures.chart.timezone='America/New_York';
+    fixtures.chart.asOf='2026-12-24T18:00:00Z';
+    fixtures.chart.rows.at(-1).date='2026-12-24';fixtures.chart.rows[7].volume=100;
+    failure='legacy';requests.length=0;
+    await go('/company?symbol=NVDA');await show('#history','2.00× the prior 20-session average');
+    await page.click('#all-reports');await show('#insiders','Sample insider');await show('#risks','2 mentions');
+    assert.deepEqual(requests.filter(([,name])=>name==='risks').map(([host])=>host),
+      ['fynxfinanceworld.vercel.app','us-central1-fynx-c7a28.cloudfunctions.net']);
+    fixtures.chart.asOf='2026-12-24T17:59:00Z';
+    failure='unavailable';requests.length=0;
+    await go('/company?symbol=NVDA');await show('#history','closing price is unconfirmed');
+    await page.click('#all-reports');await show('#insiders','Form 4 · 2026-01-01');await show('#risks','10-K · 2025-12-01');
+    assert.equal(requests.filter(([,name])=>name==='filings').length,1);
+    assert.equal(await page.locator('#risks a').count(),1);
+    assert.equal(await page.locator('#insiders a').getAttribute('href'),
+      'https://www.sec.gov/Archives/edgar/data/1/000000000126000001/0000000001-26-000001-index.htm');
+    failure='';await page.click('#risks button');await show('#risks','2 mentions');
+    fixtures.filings.cik=999;failure='invalid';requests.length=0;
+    await go('/company?symbol=NVDA');await page.click('#all-reports');
+    await show('#insiders','Retry Insider filings');await show('#risks','Retry Risk factors');
+    assert.equal(await page.locator('#insiders a[href*="Archives"], #risks a[href*="Archives"]').count(),0);
+    assert.equal(requests.filter(([,name])=>name==='insiders').length,1);
     await go('/company?symbol=!!');await show('#company-message','Enter a US ticker');
     if(errors.length)console.log(errors.slice(0,5));
     assert.deepEqual(errors,[]);

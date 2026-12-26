@@ -2,6 +2,7 @@
 /* Research alerts and the publishing clock (part of the separate "growth" Firebase codebase).
  *   webResearchAlerts       a signed-in reader chooses publications and channels
  *   researchAlertDelivery   every 5 minutes: one notification per reader and report, after the report is on the website
+ *   notebookAlertDelivery   checks explicitly opted-in one-time notebook conditions on delayed quotes
  *   researchAlertsForget    removes the choice when an account is deleted
  *   researchClock           starts the GitHub publishing workflow at the right New York time
  * Email and browser delivery use the existing notification queue, so its opt-ins, quiet hours and limits still apply. */
@@ -10,11 +11,16 @@ const PRODUCTS = Object.freeze({'morning-note': 'Morning Note', 'midday-brief': 
 const INDEX = 'https://fynxnews.com/research/data/index.json', ID = /^(?:morning-note|midday-brief|closing-note|weekly-outlook|monthly-strategy|special-reports)\/\d{4}-\d\d-\d\d(?:-[a-z]+)?$/, FRESH = 6 * 36e5;
 const followers = () => admin.firestore().collection('fynxResearchFollowers'), sent = () => admin.firestore().collection('fynxResearchAlerts');
 const fail = (code, message) => { throw new functions.https.HttpsError(code, message); };
+const notebook = require('./notebook-alerts.cjs')({admin, fail});
 const mask = email => email.replace(/^(.{1,2})[^@]*(@.*)$/, '$1…$2');
 
 async function alertsHandler(data, context) {
   if (!context.auth) fail('unauthenticated', 'Sign in to choose research alerts.');
   const uid = context.auth.uid, ref = followers().doc(uid), user = await admin.auth().getUser(uid); if (user.disabled) fail('permission-denied', 'This account is disabled.');
+  if (['notebookRead','notebookSet','notebookDelete'].includes(data?.action)) {
+    if (context.auth.token?.firebase?.sign_in_provider === 'anonymous') fail('unauthenticated', 'Sign in to save notebook alerts.');
+    return notebook.handle(data, uid, user);
+  }
   const prefs = (await admin.firestore().doc(`users/${uid}/account/notificationPreferences`).get()).data() || {}, verified = user.emailVerified === true && !!user.email;
   const view = d => ({products: d?.products || [], email: d?.email === true, push: d?.push === true, address: verified ? mask(user.email) : null, emailReady: verified && prefs.emailEnabled === true, pushReady: prefs.pushEnabled === true});
   if (data?.action === 'read') return view((await ref.get()).data());
@@ -57,9 +63,14 @@ async function clock({now = Date.now(), fetcher = fetch, env = process.env} = {}
   const response = await fetcher('https://api.github.com/repos/elhamamini1/FYNX-web/actions/workflows/publish-research.yml/dispatches', {method: 'POST', headers: {Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'fynx-research-clock'}, body: JSON.stringify({ref: 'main', inputs: {action: 'run'}}), signal: AbortSignal.timeout(20000)});
   if (response.status !== 204) throw Error('GitHub did not start the publisher: HTTP ' + response.status); logger.info('FYNX research publisher started'); return true;
 }
-const forget = user => followers().doc(user.uid).delete();
+const forget = user => Promise.all([followers().doc(user.uid).delete(), notebook.forget(user.uid)]);
 exports.webResearchAlerts = functions.runWith({timeoutSeconds: 20, memory: '256MB', maxInstances: 2}).https.onCall(alertsHandler);
 exports.researchAlertDelivery = functions.runWith({timeoutSeconds: 300, memory: '256MB', maxInstances: 1}).pubsub.schedule('*/5 * * * *').timeZone('America/New_York').onRun(() => deliver());
+exports.notebookAlertDelivery = functions.runWith({timeoutSeconds: 240, memory: '256MB', maxInstances: 1}).pubsub.schedule('*/5 9-16 * * 1-5').timeZone('America/New_York').onRun(async () => {
+  const out = await notebook.deliver();
+  if (out.accounts) logger.info('FYNX notebook alert checks', out);
+  return out;
+});
 exports.researchAlertsForget = functions.runWith({timeoutSeconds: 30, memory: '256MB', maxInstances: 1}).auth.user().onDelete(forget);
 exports.researchClock = functions.runWith({secrets: ['GITHUB_RESEARCH_TOKEN'], timeoutSeconds: 60, memory: '256MB', maxInstances: 1}).pubsub.schedule('*/5 5-19 * * *').timeZone('America/New_York').onRun(() => clock());
 exports._test = {alertsHandler, deliver, clock, shouldStart, notification, idOf, forget, PRODUCTS};

@@ -33,3 +33,33 @@ test('quiet hours respect timezone', () => {
   const always = { quietHours: { enabled: true, start: '00:00', end: '23:59', timezone: 'UTC' } };
   assert.equal(typeof _test.quiet(always), 'boolean');
 });
+
+test('notebook channels respect late opt-outs and only open a validated company path', () => {
+  const item = {category:'market_research', kind:'notebook', deliveryChannels:['push','email'], sourceUrl:'/company?symbol=BRK-B'};
+  const on = {pushEnabled:true,emailEnabled:true};
+  assert.deepEqual(_test.channelsFor(item,on), ['email','push']);
+  for (const key of ['marketResearch','inAppEnabled','marketAlerts']) {
+    assert.deepEqual(_test.channelsFor(item,{...on,[key]:false}), []);
+  }
+  assert.deepEqual(_test.channelsFor({...item,kind:'research'},{...on,marketAlerts:false}), ['email','push']);
+  assert.equal(_test.articlePath(item), item.sourceUrl);
+  assert.equal(_test.articlePath({...item,sourceUrl:'/company?symbol=BRK-B&next=evil'}), '/notifications');
+  assert.equal(_test.articlePath({...item,kind:'research'}), '/notifications.html');
+});
+
+test('notebook links follow the subscribing site and expire at delivery after an hour', async () => {
+  const now=Date.now(), item={kind:'notebook',sourceUrl:'/company?symbol=BRK-B',message:'Delayed quote',asOf:new Date(now).toISOString()};
+  const payload=_test.payloadFor(item,'n1');
+  assert.equal(payload.url,item.sourceUrl);
+  assert.equal(_test.expiredNotebook(item,now+60*60000),false);
+  assert.equal(_test.expiredNotebook(item,now+60*60000+1),true);
+  assert.equal(_test.expiredNotebook({...item,asOf:null},now),true);
+  assert.equal(_test.expiredNotebook({...item,kind:'research'},now+86400000),false);
+  let message;
+  await _test.sendEmail({email:'user@example.test'},payload,{testMode:true,fetcher:async(_url,opts)=>{
+    message=opts.body.get('text');
+    return {ok:true,json:async()=>({id:'fixture'})};
+  }});
+  assert(message.includes('https://www.fynxfinanceworld.com/company?symbol=BRK-B'));
+  assert.equal(_test.payloadFor({...item,sourceUrl:'https://example.org'},'n1').url,'/notifications');
+});

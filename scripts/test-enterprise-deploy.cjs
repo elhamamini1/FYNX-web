@@ -56,3 +56,12 @@ test('no access to the secret (403/404) fails the check instead of passing', asy
     assert.equal(r.missing.length, deploy.SECRET_PERMS.length);
   }
 });
+
+test('committee reviews are packaged under the existing authenticated callable only', () => {
+  const files = deploy.closure();
+  for (const file of ['enterprise-api.cjs', 'enterprise-core.cjs', 'enterprise-service.cjs']) {
+    assert.ok(files.includes(file), 'Missing enterprise module ' + file);
+  }
+  assert.deepEqual(deploy.FUNCTIONS, ['enterpriseConsole', 'enterpriseInquiry']);
+  assert.ok(!files.some(f => /\.test\.cjs$|test-support\//.test(f)));
+});

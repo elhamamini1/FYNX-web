@@ -8,6 +8,7 @@
 // Firestore layout (no direct client access; see docs/enterprise.md):
 //   fynxOrganizations/{orgId}                 settings, contract, whiteLabel, memberCount
 //   fynxOrganizations/{orgId}/members/{uid}   role, email, allocation
+//   fynxOrganizations/{orgId}/reviews/{id}    shared draft and committee responses only
 //   fynxOrganizations/{orgId}/audit/{id}      append-only, 400-day TTL on expireAt
 //   fynxOrgInvites/{inviteId}                 open invitations (orgId, email, role, expiresAt)
 //   fynxUserOrgs/{uid}                        which organization a user belongs to (one per user)
@@ -16,14 +17,17 @@ const core = require('./enterprise-core.cjs');
 const { randomUUID } = require('node:crypto');
 const { fail } = core;
 
-const ACTIONS = Object.freeze(['bootstrap', 'createOrg', 'updateOrg', 'invite', 'revokeInvite', 'acceptInvite', 'declineInvite',
+const CONSOLE_ACTIONS = Object.freeze(['bootstrap', 'createOrg', 'updateOrg', 'invite', 'revokeInvite', 'acceptInvite', 'declineInvite',
   'changeRole', 'removeMember', 'leave', 'transfer', 'allocate', 'saveWhiteLabel', 'audit', 'usage', 'deleteOrg',
   'adminList', 'adminContract']);
+const REVIEW_ACTIONS = Object.freeze(['listReviews', 'createReview', 'respondReview', 'closeReview', 'deleteReview']);
+const ACTIONS = Object.freeze([...CONSOLE_ACTIONS, ...REVIEW_ACTIONS]);
 
 function createEnterpriseService({ db, now = () => Date.now(), newId = () => randomUUID(), ownerOf = async () => false, usageFor = async () => null, rateLimit = 60 }) {
   const orgs = () => db.collection('fynxOrganizations');
   const orgRef = orgId => orgs().doc(orgId);
   const memberRef = (orgId, uid) => orgRef(orgId).collection('members').doc(uid);
+  const reviews = orgId => orgRef(orgId).collection('reviews');
   const auditRef = (orgId, entryId) => orgRef(orgId).collection('audit').doc(entryId);
   const invites = () => db.collection('fynxOrgInvites');
   const indexRef = uid => db.collection('fynxUserOrgs').doc(uid);
@@ -69,6 +73,121 @@ function createEnterpriseService({ db, now = () => Date.now(), newId = () => ran
       view.whiteLabel = { ...(org.whiteLabel || {}), configured: !!org.whiteLabel, entitled, live: entitled && org.contract?.status === 'active' && !!org.whiteLabel };
     }
     return view;
+  }
+
+  // Shared research belongs to the organization. Detach identity on departure, including the
+  // internal ownership key, so rejoining cannot restore control of the previous membership's work.
+  async function detachReviewer(tx, orgId, uid) {
+    const shared = await tx.get(reviews(orgId).limit(core.LIMITS.maxReviews));
+    for (const doc of shared.docs) {
+      const review = doc.data();
+      const author = review.authorUid === uid;
+      if (!author && !review.replies.some(reply => reply.uid === uid)) continue;
+      if (author) {
+        review.author = 'Former member';
+        review.authorUid = null;
+      }
+      for (const reply of review.replies) {
+        if (reply.uid !== uid) continue;
+        reply.reviewer = 'Former member';
+        reply.uid = null;
+      }
+      tx.set(doc.ref, { ...review, updatedAt: now(), version: review.version + 1 });
+    }
+  }
+
+  // Project only shared research and membership display names. UIDs are internal ownership keys.
+  function sharedDraft({ symbol, thesis, counter, relation, target, due }) {
+    return { symbol, thesis, counter, relation, target, due };
+  }
+  function reviewList(ctx, uid, items) {
+    const role = ctx.member.role;
+    return {
+      orgId: ctx.orgId, orgName: ctx.org.settings.name, role,
+      canCreate: core.can(role, 'reviews.create'), canRespond: core.can(role, 'reviews.respond'),
+      items: items.map(({ id, version, author, authorUid, createdAt, updatedAt, closed, draft, replies }) => ({
+        id, version, author, mine: authorUid === uid, canManage: core.canManageReview(role, authorUid === uid),
+        createdAt, updatedAt, closed, draft: sharedDraft(draft),
+        replies: replies.map(r => ({ reviewer: r.reviewer, mine: r.uid === uid, stance: r.stance, note: r.note, updatedAt: r.updatedAt }))
+      }))
+    };
+  }
+
+  async function committee(user, input) {
+    verified(user);
+    const { action, expectedUid } = input;
+    if (expectedUid !== user.uid) fail('failed-precondition', 'Your account changed. Reload the notebook before continuing.');
+    const list = action === 'listReviews', create = action === 'createReview', respond = action === 'respondReview';
+    const fields = ['action', 'expectedUid'];
+    if (!list) fields.push('orgId');
+    if (create) fields.push('draft');
+    if (!list && !create) fields.push('reviewId', 'version');
+    if (respond) fields.push('stance', 'note');
+    core.reviewFields(input, fields);
+
+    return db.runTransaction(async tx => {
+      const ctx = await membership(tx, user, 'reviews.view');
+      const { org, orgId, member } = ctx;
+      // Client IDs are preconditions only. Never select a collection or identity using them.
+      if (!list && input.orgId !== orgId) fail('failed-precondition', 'Your organization changed. Reload the reviews.');
+      if (member.uid !== user.uid || member.email !== user.email.toLowerCase() || !core.domainAllowed(org, user.email)) {
+        fail('permission-denied', 'Your verified address does not match this organization membership.');
+      }
+      if (!['active', 'pending'].includes(org.contract?.status)) fail('permission-denied', 'Reviews are unavailable for this organization.');
+      if (!list) core.require(member.role, respond ? 'reviews.respond' : 'reviews.create');
+      const collection = reviews(orgId);
+      const snap = await tx.get(collection.orderBy('createdAt', 'desc').limit(core.LIMITS.maxReviews));
+      const items = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+      if (list) return reviewList(ctx, user.uid, items);
+
+      const at = now(), name = member.name && !member.name.includes('@') ? member.name : core.ROLE_LABELS[member.role];
+      let review, event;
+      if (create) {
+        if (items.length >= core.LIMITS.maxReviews) fail('resource-exhausted', 'This organization has 20 reviews. Delete a review to make room.');
+        review = { id: newId(), version: 1, author: name, authorUid: user.uid, createdAt: at, updatedAt: at,
+          closed: false, draft: core.reviewDraft(input.draft), replies: [] };
+        items.unshift(review);
+        event = 'review.created';
+      } else {
+        const id = core.id(input.reviewId, 'review');
+        review = items.find(item => item.id === id);
+        if (!review) fail('not-found', 'Review not found. Reload the reviews.');
+        if (!respond && !core.canManageReview(member.role, review.authorUid === user.uid)) {
+          fail('permission-denied', 'Only the review author or organization owner can do that.');
+        }
+        if (!Number.isSafeInteger(input.version) || input.version !== review.version) {
+          fail('failed-precondition', 'This review changed. Reload the reviews before continuing.');
+        }
+        if (action === 'deleteReview') {
+          items.splice(items.indexOf(review), 1);
+          event = 'review.deleted';
+        } else {
+          if (review.closed) fail('failed-precondition', 'This review is closed.');
+          if (respond) {
+            const mine = review.replies.findIndex(reply => reply.uid === user.uid);
+            if (mine < 0 && review.replies.length >= core.LIMITS.maxReviewReplies) {
+              fail('resource-exhausted', 'This review has reached its limit of 50 reviewers.');
+            }
+            const reply = { uid: user.uid, reviewer: name, ...core.reviewReply(input), updatedAt: at };
+            if (mine < 0) review.replies.push(reply);
+            else review.replies[mine] = reply;
+            event = 'review.responded';
+          } else {
+            review.closed = true;
+            event = 'review.closed';
+          }
+          review.updatedAt = at;
+          review.version++;
+        }
+      }
+      const { id, ...record } = review;
+      if (action === 'deleteReview') tx.delete(collection.doc(id));
+      else tx.set(collection.doc(id), record);
+      // A shared parent write serializes concurrent creations even when the query was empty.
+      if (create || action === 'deleteReview') tx.set(orgRef(orgId), { reviewCount: items.length }, { merge: true });
+      writeAudit(tx, orgId, { actor: actor(user, member), action: event, target: id });
+      return reviewList(ctx, user.uid, items);
+    });
   }
 
   const actions = {
@@ -220,6 +339,7 @@ function createEnterpriseService({ db, now = () => Date.now(), newId = () => ran
         const other = data(await tx.get(memberRef(orgId, target)));
         if (!other) fail('not-found', 'Member not found.');
         if (!core.canManage(member.role, other.role)) fail('permission-denied', 'Your role cannot remove this member.');
+        await detachReviewer(tx, orgId, target);
         tx.delete(memberRef(orgId, target));
         tx.delete(indexRef(target));
         tx.set(orgRef(orgId), { ...stripId(org), memberCount: Math.max(0, (org.memberCount || 1) - 1), updatedAt: now() });
@@ -232,6 +352,7 @@ function createEnterpriseService({ db, now = () => Date.now(), newId = () => ran
       await db.runTransaction(async tx => {
         const { orgId, org, member } = await membership(tx, user, 'org.view');
         if (member.role === 'owner') fail('failed-precondition', 'Transfer ownership to another member before leaving.');
+        await detachReviewer(tx, orgId, user.uid);
         tx.delete(memberRef(orgId, user.uid));
         tx.delete(indexRef(user.uid));
         tx.set(orgRef(orgId), { ...stripId(org), memberCount: Math.max(0, (org.memberCount || 1) - 1), updatedAt: now() });
@@ -326,12 +447,16 @@ function createEnterpriseService({ db, now = () => Date.now(), newId = () => ran
         const { orgId, org, member } = await membership(tx, user, 'org.delete');
         if (org.contract?.status === 'active') fail('failed-precondition', 'This organization has an active FYNX agreement. Contact FYNX to close it.');
         if (core.text(input?.confirmName, 80) !== org.settings.name) fail('invalid-argument', 'Type the organization name exactly to confirm.');
-        const [membersSnap, open] = await Promise.all([tx.get(orgRef(orgId).collection('members').limit(core.LIMITS.maxSeats)), openInvitesFor(tx, orgId)]);
+        const [membersSnap, open, shared] = await Promise.all([
+          tx.get(orgRef(orgId).collection('members').limit(core.LIMITS.maxSeats)), openInvitesFor(tx, orgId),
+          tx.get(reviews(orgId).limit(core.LIMITS.maxReviews))
+        ]);
+        for (const d of shared.docs) tx.delete(d.ref);
         const t = now();
         for (const d of membersSnap.docs) { tx.delete(memberRef(orgId, d.id)); tx.delete(indexRef(d.id)); }
         for (const d of open.docs) tx.set(invites().doc(d.id), { ...d.data(), status: 'revoked', closedAt: t });
         // The organization record and its audit log are kept (closed) until the audit retention period ends.
-        tx.set(orgRef(orgId), { ...stripId(org), closed: true, closedAt: t, memberCount: 0, whiteLabel: null, updatedAt: t });
+        tx.set(orgRef(orgId), { ...stripId(org), closed: true, closedAt: t, memberCount: 0, reviewCount: 0, whiteLabel: null, updatedAt: t });
         writeAudit(tx, orgId, { actor: actor(user, member), action: 'org.deleted', target: org.settings.name, details: { members: membersSnap.size } });
       });
       return { deleted: true };
@@ -367,6 +492,7 @@ function createEnterpriseService({ db, now = () => Date.now(), newId = () => ran
     const action = input?.action;
     if (!ACTIONS.includes(action)) fail('invalid-argument', 'Unknown organization action.');
     await throttle(user.uid);
+    if (REVIEW_ACTIONS.includes(action)) return committee(user, input);
     return actions[action](user, input || {});
   }
   return { handle, ACTIONS };
@@ -374,4 +500,4 @@ function createEnterpriseService({ db, now = () => Date.now(), newId = () => ran
 function stripId(org) { const { id, ...rest } = org; return rest; }
 function stripUid(member) { return member; }
 
-module.exports = { createEnterpriseService, ACTIONS };
+module.exports = { createEnterpriseService, CONSOLE_ACTIONS, REVIEW_ACTIONS, ACTIONS };

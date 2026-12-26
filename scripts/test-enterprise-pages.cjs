@@ -63,9 +63,20 @@ test('console is private, uses the server for every decision and never writes da
   assert(d.body.hasAttribute('data-no-assistant'));
   assert.doesNotMatch(js, /innerHTML|insertAdjacentHTML|outerHTML|document\.write/);
   const used = new Set([...js.matchAll(/call\('([a-zA-Z]+)'/g)].map(m => m[1]));
-  const { ACTIONS } = require('../backend/enterprise-service.cjs');
-  for (const a of used) assert(ACTIONS.includes(a), 'Console calls unknown action ' + a);
-  for (const a of ACTIONS) assert(used.has(a), 'Console never offers action ' + a);
+  const { CONSOLE_ACTIONS } = require('../backend/enterprise-service.cjs');
+  for (const a of used) assert(CONSOLE_ACTIONS.includes(a), 'Console calls unknown action ' + a);
+  for (const a of CONSOLE_ACTIONS) assert(used.has(a), 'Console never offers action ' + a);
+});
+
+test('the research notebook and console cover exactly the actions exposed by the enterprise callable', () => {
+  const js = read('assets/js/connected/team.js');
+  const { ACTIONS, CONSOLE_ACTIONS, REVIEW_ACTIONS } = require('../backend/enterprise-service.cjs');
+  assert.deepEqual([...ACTIONS].sort(), [...CONSOLE_ACTIONS, ...REVIEW_ACTIONS].sort());
+  assert.doesNotMatch(js, /innerHTML|insertAdjacentHTML|outerHTML|document\.write/);
+  const calls = [...js.matchAll(/\brun\(\s*['"]([a-zA-Z]+)['"]/g)].map(m => m[1]);
+  const used = new Set(calls);
+  for (const a of used) assert(REVIEW_ACTIONS.includes(a), 'Notebook calls unknown action ' + a);
+  for (const a of REVIEW_ACTIONS) assert(used.has(a), 'Notebook never offers action ' + a);
 });
 
 test('Enterprise preview, deep links and delivery states work without sending a real inquiry', async () => {
