@@ -20,7 +20,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
-      - run: npm ci --no-audit --no-fund
-      - run: npx playwright install webkit
+      - run: npm install --no-save --no-audit --no-fund --no-package-lock playwright@1.66.1 && npx playwright install webkit
       - run: node scripts/test-video-webkit.cjs
