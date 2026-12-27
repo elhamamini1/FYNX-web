@@ -39,6 +39,8 @@
     v.addEventListener('timeupdate', () => { if (!root.isConnected) return v.pause(); if (current && v.currentTime > 5 && Math.abs((P.at[current] || 0) - v.currentTime) > 5 && !v.ended) { P.at[current] = Math.round(v.currentTime); save(); } });
     v.addEventListener('ended', () => { mark(current, true); });
     v.addEventListener('error', () => { if (v.getAttribute('src')) { ui.fail.textContent = 'This video could not load. The lesson is written out below.'; ui.fail.hidden = false; } });
+    v.addEventListener('fynx-video-loading', () => { ui.fail.textContent = 'Loading the video…'; ui.fail.hidden = false; });
+    v.addEventListener('fynx-video-ready', () => { ui.fail.hidden = true; });
     ui.prev = btn('Previous', 'crs-btn', () => go(current - 1)); ui.done = btn('', 'crs-btn crs-done', () => mark(current, !isDone(current))); ui.next = btn('Next lesson', 'crs-btn crs-next', () => go(current + 1, true));
     const nav = el('div', 'crs-nav'); nav.append(ui.prev, ui.done, ui.next);
     ui.notes = el('div', 'crs-notes');

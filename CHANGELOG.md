@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-26: Videos on iPhone
+
+- iPhone Safari shows a crossed-out play button when the server does not answer in byte ranges. If one of our own videos cannot stream, the page now downloads the whole file and plays that copy. This covers the course, the plans page and the Terminal front page. File: `assets/js/video-fallback.js`.
+- The daily live-domain check now asks for a small byte range of four videos on both domains.
+- Course: the lesson list uses the full width of a phone.
+
 ## 2026-12-26: Six more narrated videos
 
 - Terminal front page: Markets, World, AI Lab and Builder now play their own narrated, captioned video in the same player as the tour. They replace the still pictures. The control bar sits under the picture, so it no longer covers the captions.

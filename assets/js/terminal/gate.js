@@ -1,5 +1,6 @@
 /* Route authentication through the same themed forms and verified session as
    News and Pro. Published Terminal code is delivered only after validation. */
+import '/assets/js/video-fallback.js?v=20261226-video-1';
 import {createCover} from '/assets/js/terminal-cover.js?v=20261226-films-1';
 // Keep the public demo available if the authentication CDN is unavailable.
 const account = () => import('/auth/firebase.js?v=20261214-terminal-2');

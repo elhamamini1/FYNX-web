@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {judgeRedirect, judgePage, REDIRECTS, PRIMARY, BUSINESS} from './check-live-domains.mjs';
+import {judgeRedirect, judgePage, judgeRange, REDIRECTS, PRIMARY, BUSINESS} from './check-live-domains.mjs';
 import {legacy} from '../cloudflare/domains/legacy.mjs';
 import {handle} from '../cloudflare/domains/worker.mjs';
 
@@ -24,4 +24,11 @@ test('the Workers in this repository already answer every listed address with on
     const response = host.endsWith('fynxnews.com') ? await handle(request, {MOVE: 'enabled'}, () => assert.fail('origin read for ' + from)) : await legacy(request, () => assert.fail('origin read for ' + from));
     assert.equal(judgeRedirect({status: response.status, location: response.headers.get('location'), from}, to), null, from);
   }
+});
+test('a video that cannot be read in byte ranges is reported', async () => {
+  assert.equal(judgeRange({status: 206, range: 'bytes 0-1/6611669', length: '2', type: 'video/mp4'}), null);
+  assert.match(judgeRange({status: 200, length: '6611669', type: 'video/mp4'}), /iPhone Safari/);
+  let asked; const media = PRIMARY + '/assets/media/course/02.mp4';
+  const response = await handle(new Request(media, {headers: {Range: 'bytes=0-1'}}), {MOVE: 'enabled'}, async request => { asked = request.headers.get('Range'); return new Response('ab', {status: 206, headers: {'Content-Range': 'bytes 0-1/9', 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes'}}); });
+  assert.equal(asked, 'bytes=0-1'); assert.equal(response.status, 206); assert.equal(response.headers.get('Content-Range'), 'bytes 0-1/9');
 });
