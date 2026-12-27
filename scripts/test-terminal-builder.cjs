@@ -196,7 +196,7 @@ test('terminal page wires the builder without replacing desks, panels, or shortc
   assert.match(html, /assets\/vendor\/codemirror\/codemirror\.js\?v=20261117-builder-4/);
   assert.match(html, /assets\/vendor\/codemirror\/javascript\.js\?v=20261117-builder-4/);
   assert.match(html, /assets\/vendor\/codemirror\/searchcursor\.js\?v=20261117-builder-4/);
-  assert.match(html, /assets\/css\/terminal-builder\.css\?v=20261119-builder-5/);
+  assert.match(html, /assets\/css\/terminal-builder\.css\?v=20261226-builder-6/);
   assert.match(html, /assets\/js\/terminal\/builder-core\.js\?v=20261126-tick-1/);
   assert.ok(html.includes('assets/js/terminal/builder.js?v=' + (ASSET_VERSIONS['assets/js/terminal/builder.js'] || VERSION)));
   assert.doesNotMatch(html, /cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net\/npm\/codemirror|unpkg\.com\/codemirror/);

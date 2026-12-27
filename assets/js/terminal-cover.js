@@ -1,12 +1,13 @@
 /* Public cover. This module has no account, payment or protected desk API. */
 const media = '/assets/media/fynx-terminal-tour';
 const gallery = '/resources/terminal-screenshots/';
-const shots = [
-  ['Tour', '', ''],
-  ['Markets', 'market-board-1215', 'Compare asset classes on the market board'],
-  ['World', 'world-1215', 'Explore the world map and regional coverage'],
-  ['AI Lab', 'ai-lab-1215', 'Inspect a model and its historical results'],
-  ['Builder', 'builder-1215', 'Build a custom panel for your desk']
+// Each tab plays its own narrated video, with captions in the picture.
+const films = [
+  ['Tour', media, 'One-minute tour of FYNX Terminal Professional'],
+  ['Markets', '/assets/media/terminal/markets', 'Compare asset classes on the market board'],
+  ['World', '/assets/media/terminal/world', 'Explore the world map and regional coverage'],
+  ['AI Lab', '/assets/media/terminal/ai-lab', 'Inspect a model and its historical results'],
+  ['Builder', '/assets/media/terminal/builder', 'Build a custom panel for your desk']
 ];
 const icon = path => `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
 const arrow = icon('M4 12h16m-7-7 7 7-7 7');
@@ -49,25 +50,24 @@ const markup = String.raw`
 </section>
 <section class="ftg-preview" data-section="tour" aria-label="Explore the Professional workspace">
   <div class="ftg-caption">
-    <div role="group" aria-label="Product previews">${shots.map(([label],i) =>
-      `<button type="button" data-view="${i}" aria-pressed="${!i}">${i ? '' : play}${label}</button>`).join('')}</div>
+    <div role="group" aria-label="Product previews">${films.map(([label],i) =>
+      `<button type="button" data-view="${i}" aria-pressed="${!i}">${play}${label}</button>`).join('')}</div>
     <a href="${gallery}" target="_blank" rel="noopener">Screenshots ${icon('M6 18 18 6M6 6h12v12')}</a>
   </div>
   <div class="ftg-film">
-    <video muted loop playsinline preload="metadata" width="1280" height="720" poster="${media}.webp" aria-label="One-minute tour of FYNX Terminal Professional, with captions">
+    <video muted loop playsinline preload="metadata" width="1280" height="720" poster="${media}.webp" aria-label="${films[0][2]}, with captions">
       <source src="${media}-720.mp4" type="video/mp4" media="(max-width:680px)">
       <source src="${media}.mp4" type="video/mp4">
     </video>
     <div class="ftg-controls">
       <button data-film="play" aria-label="Play video">${play}</button>
-      <input type="range" min="0" max="100" value="0" step="0.1" aria-label="Seek in product tour">
+      <input type="range" min="0" max="100" value="0" step="0.1" aria-label="Seek in video">
       <span data-time></span>
       <button data-film="sound">Tap for sound</button>
       <button data-film="full" aria-label="Full screen">${icon('M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6')}</button>
     </div>
-    <p hidden role="status">Video unavailable. Choose a desk above to preview it.</p>
+    <p hidden role="status">Video unavailable. Choose another video above.</p>
   </div>
-  <div class="ftg-shot" hidden></div>
 </section>
 <div class="ftg-panel" data-section="plans"></div>
 <section class="ftg-desktop" data-section="desktop">
@@ -102,7 +102,7 @@ const markup = String.raw`
 
 function setupFilm(screen) {
   const get = selector => screen.querySelector(selector);
-  const frame = get('.ftg-film'), film = get('video'), shot = get('.ftg-shot');
+  const frame = get('.ftg-film'), film = get('video'), problem = get('.ftg-film p');
   const toggle = get('[data-film=play]'), sound = get('[data-film=sound]'), seek = get('[type=range]');
   let stopped = false, inView = false;
   const label = () => {
@@ -112,7 +112,7 @@ function setupFilm(screen) {
   };
   const start = () => film.play().catch(label);
   const sync = () => {
-    if (!inView || frame.hidden || screen.querySelector('dialog[open]') || document.hidden) film.pause();
+    if (!inView || screen.querySelector('dialog[open]') || document.hidden) film.pause();
     else if (!stopped && !reduced()) start();
   };
   const observer = new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; sync(); });
@@ -128,7 +128,7 @@ function setupFilm(screen) {
     if (!film.muted) { stopped = false; film.currentTime = 0; start(); }
   };
   film.onended = () => { film.muted = film.loop = true; if (!reduced()) start(); };
-  film.onerror = () => { get('.ftg-film p').hidden = false; };
+  film.onerror = () => { problem.hidden = false; };
   film.onplay = film.onpause = film.onvolumechange = label;
   const stamp = n => Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
   film.onloadedmetadata = film.ontimeupdate = () => {
@@ -148,13 +148,15 @@ function setupFilm(screen) {
   };
   for (const button of screen.querySelectorAll('[data-view]')) button.onclick = () => {
     const index = Number(button.dataset.view);
+    if (button.getAttribute('aria-pressed') === 'true') { if (film.paused) { stopped = false; start(); } return; }
     for (const tab of screen.querySelectorAll('[data-view]')) tab.setAttribute('aria-pressed',tab === button);
-    frame.hidden = !!index;
-    shot.hidden = !index;
-    if (index) {
-      const [,file,description] = shots[index];
-      shot.innerHTML = `<img src="/assets/img/previews/terminal-${file}.png" alt="${description}"><span>${description} · Dec 15, 2026</span>`;
-    } else shot.replaceChildren();
+    const [,file,description] = films[index];
+    problem.hidden = true;
+    film.poster = file + '.webp';
+    film.setAttribute('aria-label',description + ', with captions');
+    film.src = file + (matchMedia('(max-width:680px)').matches ? '-720.mp4' : '.mp4');
+    seek.value = 0;
+    stopped = false;
     sync();
   };
   return {sync, destroy() { observer.disconnect(); document.removeEventListener('visibilitychange',sync); film.pause(); }};

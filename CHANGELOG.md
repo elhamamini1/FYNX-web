@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-26: Videos on iPhone
+
+- A member's iPhone showed "This video could not load" in the course. The cause is not known: the same files play in WebKit from the public site, on a plain page and in the course page. If one of our own videos cannot stream, the page now downloads the whole file and plays that copy. This covers the course, the plans page and the Terminal front page. File: `assets/js/video-fallback.js`.
+- Course: if a video still fails, the message shows the browser's error code with "Try again" and "Open the video on its own".
+- `scripts/test-video-webkit.cjs` and `scripts/test-course-webkit.cjs` play the videos in WebKit on a Mac runner.
+- The daily live-domain check now asks for a small byte range of four videos on both domains.
+- Course: the lesson list uses the full width of a phone.
+
+## 2026-12-26: Six more narrated videos
+
+- Terminal front page: Markets, World, AI Lab and Builder now play their own narrated, captioned video in the same player as the tour. They replace the still pictures. The control bar sits under the picture, so it no longer covers the captions.
+- Plans page: the silent 23-second free tools film is now one minute long with narration, and the Kronos card has a video like the other seven.
+- Builder: a tool added to a desk now fills its panel. Before, it kept the browser's small default frame with a white border.
+- Files: `assets/media/terminal/`, `assets/media/tools/kronos*`, `assets/media/fynx-free-tools*`, `assets/js/terminal-cover.js`. Test: `scripts/test-terminal-demo.cjs`.
+
 ## 2026-12-26: Terminal course and start-up screen
 
 - COURSE is a new Terminal page: 35 narrated lessons in order from easy to hard, then the 12-minute tour. The first 31 lessons explain 155 panels and pages, five in each video: what it shows, how traders use it and what to watch out for. Four practice lessons put panels together.
