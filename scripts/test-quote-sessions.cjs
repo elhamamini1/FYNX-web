@@ -71,3 +71,20 @@ test('freshness survives neither a missed close nor an unavailable or simulated 
     assert.equal(w.FynxQuoteDisplay.observation(prior,data),prior);
   }
 });
+test('real Dec 24, 2026 closing prints stay valid through the holiday weekend',()=>{
+  // Observation times and exchange names exactly as the provider returned them.
+  for(const [symbol,asOf,exchange] of [['^GSPC','2026-12-24T18:41:06Z','SNP'],['^DJI','2026-12-24T18:50:51Z','DJI'],
+    ['^IXIC','2026-12-24T19:15:59Z','Nasdaq GIDS'],['AAPL','2026-12-24T18:00:01Z','NasdaqGS'],['SPY','2026-12-24T18:00:00Z','NYSEArca'],['BAC','2026-12-24T18:00:02Z','NYSE']]){
+    assert.match(at('2026-12-27T17:21Z',asOf,symbol,{exchange}),/^Market closed · Last close Dec 24/,symbol);
+    assert.match(at('2026-12-28T15:00Z',asOf,symbol,{exchange}),/Stale/,symbol+' after the next open');
+  }
+  assert.match(at('2026-12-27T17:21Z','2026-12-24T17:55Z','^GSPC',{exchange:'SNP'}),/Stale/,'a print before the bell is not a close');
+});
+test('the last currency quote of the week is not called stale until the market reopens',()=>{
+  const fri='2026-12-18T21:55Z';
+  assert.match(at('2026-12-20T17:00Z',fri,'EURUSD=X'),/^FX closed \(typical\) · Last quote/);
+  assert.match(at('2026-12-19T12:00Z',fri,'EURUSD=X'),/^FX closed \(typical\) · Last quote/);
+  assert.match(at('2026-12-21T02:00Z',fri,'EURUSD=X'),/Stale.*FX open/);
+  assert.match(at('2026-12-20T17:00Z','2026-12-17T21:55Z','EURUSD=X'),/Stale/);
+  assert.match(at('2026-12-20T17:00Z',fri,'EURUSD=X',{stale:true}),/Stale/);
+});

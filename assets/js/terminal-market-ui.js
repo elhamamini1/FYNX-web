@@ -20,6 +20,9 @@
     '2028-01-17','2028-02-21','2028-04-14','2028-05-29','2028-06-19','2028-07-04','2028-09-04','2028-11-23','2028-12-25'
   ]);
   const early = new Set(['2026-11-27','2026-12-24','2027-11-26','2028-07-03','2028-11-24']);
+  // Index calculations settle well after the bell. On Dec 24, 2026 the S&P 500,
+  // Dow and Nasdaq Composite closed out 41, 50 and 75 minutes after 1 PM.
+  const closing = 90;
   // The US equities in the desk's supported universe share these core hours.
   const core = new Set(['AAPL','MSFT','NVDA','AMZN','GOOGL','META','TSLA','JPM','V','WMT','XOM','JNJ','BRK-B','AVGO','COST','NFLX','AMD','DIS','KO','BAC',
     'SPY','DIA','QQQ','VTI','TLT','GLD','IWM','EFA','EEM','XLF','XLK','XLE','^GSPC','^DJI','^IXIC']);
@@ -41,7 +44,7 @@
     const unavailable=!q.source || q.status==='unavailable' || q.providerStatus==='unavailable';
     const impaired=!!(saved || q.saved || q.stale || unavailable);
     const venue=q.exchange || item.exchange || '';
-    const usVenue=!venue || /^(?:NYQ|NMS|NGM|NCM|PCX|NYSE(?: Arca| American)?|Nasdaq(?:GS|GM|CM)?|XNYS|XNAS|ARCX)$/i.test(venue);
+    const usVenue=!venue || /^(?:NYQ|NMS|NGM|NCM|PCX|SNP|DJI|NYSE(?: ?Arca| ?American)?|Nasdaq ?(?:GS|GM|CM|GIDS)?|XNYS|XNAS|ARCX)$/i.test(venue);
     if (usVenue && core.has(symbol) && t.date>='2026-01-01' && t.date<'2029-01-01') {
       const end=closeMinute(t.date), open=end!==null && t.minute>=570 && t.minute<end;
       market=open?'Market open':'Market closed';
@@ -50,7 +53,7 @@
         do { last=new Date(Date.parse(last)-86400000).toISOString().slice(0,10); } while (closeMinute(last)===null);
       }
       const due=open && t.minute>=570+(delay??15);
-      if (!impaired && last>='2026-01-01' && obs.date===last && obs.minute===closeMinute(last) && at<=now && !due)
+      if (!impaired && last>='2026-01-01' && obs.date===last && obs.minute>=closeMinute(last) && obs.minute<=closeMinute(last)+closing && at<=now && !due)
         return {label:market+(open?' · Awaiting update':'')+' · Last close',stale:false,feed};
       if (end!==null && t.minute>=end+(delay??15) && obs.date===t.date && obs.minute<end) stale=true;
       if (obs.date<last || (due && (obs.date<t.date || obs.minute<570))) stale=true;
@@ -58,7 +61,12 @@
     else if (/^(?:[A-Z]{3}){1,2}=X$/.test(symbol)) {
       const closed=t.weekday==='Sat' || (t.weekday==='Fri' && t.minute>=1020) || (t.weekday==='Sun' && t.minute<1020);
       market=closed?'FX closed (typical)':'FX open (typical)';
-      // Spot FX closing times vary by provider. Never certify a weekend close from a date alone.
+      // Providers end the week at slightly different times. A quote from Friday's
+      // final hour, or later, is the newest one that can exist until Sunday.
+      if (closed && !impaired) {
+        const since=t.weekday==='Fri' ? t.minute-1020 : t.weekday==='Sat' ? t.minute+420 : t.minute+1860;
+        if (at>=now-(since+60)*60000) return {label:market+' · Last quote',stale:false,feed};
+      }
     }
     return {label:stale || impaired?'As of':feed,market,feed:unavailable?'Provider unavailable':feed,stale:stale || impaired};
   }
