@@ -47,7 +47,10 @@ function measure() {
   const now = Date.parse('2026-12-13T23:00Z');
   const groups = B.cluster(titles.map((title,i)=>({title,link:'https://example.org/'+i,source:'Outlet '+i,pubDate:new Date(now).toISOString(),i})),now).map(g=>g.items.map(x=>x.i));
   summary.duplicateCards = groups.filter(g=>g.some(i=>i<3)).length - 1;
-  summary.wrongMerges = groups.reduce((a,g)=>a + new Set(g.map(i=>Math.max(i,2))).size-1,0);
+  // The first three rows are one transaction. A Q2 report that prints no amount
+  // may join one that does. Every other pair is a different event.
+  const same = (a,b) => (a<3 && b<3) || (a===6 && (b===8 || b===9));
+  summary.wrongMerges = groups.reduce((sum,g)=>sum + g.reduce((n,a,i)=>n + g.slice(i+1).filter(b=>!same(Math.min(a,b),Math.max(a,b))).length,0),0);
   return {summary,results,groups};
 }
 module.exports = measure;

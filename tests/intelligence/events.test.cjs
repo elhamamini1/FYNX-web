@@ -6,7 +6,7 @@ const B=require('../../scripts/build-intelligence.cjs');
 const P=require('../../scripts/intelligence/publication.cjs');
 const E=require('../../scripts/intelligence/entities.cjs');
 const R=require('../../scripts/intelligence/render.cjs');
-const {next}=require('../../scripts/intelligence/cycles.cjs');
+const {next,alert}=require('../../scripts/intelligence/cycles.cjs');
 const stamp='2026-12-09T07:45:00Z';
 const sources=['one','two'].map(publisher=>({title:publisher+' reports on an acquisition',url:'https://'+publisher+'.example/story',publisher,publishedAt:stamp}));
 
@@ -45,6 +45,14 @@ test('successful but empty cycles, failures, and recovery have separate counters
   const failed=next(next(empty,null,false),{created:1},false);
   assert.deepEqual(failed,{empty:0,failed:2});
   assert.deepEqual(next(failed,{created:1},true),{empty:0,failed:0});
+});
+test('a silent stall turns the run red about once a day instead of staying green',()=>{
+  let state={}; const red=[];
+  for (let i=1;i<=12;i++) { state=next(state,{created:0},true); if (alert(state)) red.push(i); }
+  assert.deepEqual(red,[6,12]);
+  assert.equal(alert(next(state,{created:1},true)),false);
+  assert.equal(alert({failed:1,empty:0}),false);
+  assert.equal(alert({failed:2,empty:0}),true);
 });
 test('archived automated correction is bound to its original evidence and remains dated',()=>{
   const corrections=require('../../scripts/intelligence/attribution-repair.json');

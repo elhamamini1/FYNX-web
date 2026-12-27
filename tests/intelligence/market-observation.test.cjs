@@ -121,7 +121,7 @@ test('instrument observations require a timestamp with a known offset', () => {
 
 test('publisher retains old article bookmarks, source IDs and first publication when the rolling feed expires', t => {
   const {root,run,write,articles,html}=publisherFixture(t);
-  const old={...articles[0],id:'archived-bookmark',slug:'archived-bookmark',articleIds:['saved-reader-id'],publishedAt:'2026-11-01T12:00:00Z'};
+  const old={...articles[0],id:'archived-bookmark',slug:'archived-bookmark',articleIds:['saved-reader-id'],publishedAt:'2026-10-01T12:00:00Z'}; // older than the current window and the gap allowance
   write('intelligence/data/articles.json',{articles:[...articles,old]});
   run();
   const current=JSON.parse(fs.readFileSync(path.join(root,'intelligence/data/articles.json'))).articles;

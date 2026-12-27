@@ -49,19 +49,26 @@ function signature(title) {
   const polarity = has(/\b(fall\w*|drop\w*|down|declin\w+|loss\w*|slip\w*|cut\w*|miss\w*|lower|decreas\w+|blocks?)\b/) ? -1 :
     has(/\b(growth|gain\w*|rise\w*|up|rally|profit\w*|jump\w*|beat\w*|higher|increas\w+|approv\w+)\b/) ? 1 : 0;
   const periods = t.match(/\b(?:q[1-4]|[1-4]q|(?:first|second|third|fourth) quarter|fy ?20\d\d|20\d\d)\b/g) || [];
+  const ordinal = {first:'q1',second:'q2',third:'q3',fourth:'q4'};
+  const period = p => ordinal[p.split(' ')[0]] || p.replace(/^([1-4])q$/,'q$1').replace(/^fy ?/,'');
   const amounts = [...title.toLowerCase().matchAll(/(?:[$€£]\s*\d[\d,.]*|\d[\d,.]*(?=\s*(?:million|billion|bn|trillion|%)))\s*(?:million|billion|bn|trillion|%|[mbt]\b)?/g)]
-    .map(m=>m[0].trim().replace(/[ ,]/g,'').replace(/billion|bn/g,'b').replace('million','m'));
+    .map(m=>m[0].trim().replace(/[ ,]/g,'').replace(/billion|bn/g,'b').replace(/trillion/,'t').replace('million','m').replace(/(\d)\.0+(?=\D|$)/,'$1'));
   const entities = [...new Set((title.match(/\b[A-Z][A-Z0-9]{1,9}\b/g)||[]).filter(w=>!/^([A-Z]{2,3}D|US|UK|CEO|Q\d|LNG|IPO|GDP|CPI|ETF|NYSE)$/.test(w)))];
   const companies=COMPANIES.filter(c=>c.re.test(title)).map(c=>c.ticker||c.name);
-  return {kind,polarity,periods,amounts,entities,companies,t};
+  return {kind,polarity,periods:[...new Set(periods.map(period))].sort(),amounts:[...new Set(amounts)].sort(),entities,companies,t};
 }
 const overlap=(a,b)=>a.filter(x=>b.includes(x));
+// One outlet printing the price or quarter that another leaves out is the same
+// report. Two different prices or quarters are not. Every member of a group is
+// compared, so a silent report can never bridge two that disagree.
+const conflict=(a,b)=>a.length>0 && b.length>0 && !overlap(a,b).length;
+const silent=(a,b)=>(a.length>0)!==(b.length>0);
 function sameEvent(a,b,similar) {
   if (Math.abs(Date.parse(a.publishedAt)-Date.parse(b.publishedAt))>=30*3600000) return false;
   const l=a.signature || signature(a.title), r=b.signature || signature(b.title);
   if (l.t===r.t && l.amounts.join()===r.amounts.join()) return true;
   if (l.kind!==r.kind && (l.kind && r.kind || ['regulatory','denial','correction','talks','completion'].includes(l.kind||r.kind))) return false;
-  if (l.polarity*r.polarity===-1 || l.periods.join()!==r.periods.join() || l.amounts.join()!==r.amounts.join()) return false;
+  if (l.polarity*r.polarity===-1 || conflict(l.periods,r.periods) || conflict(l.amounts,r.amounts)) return false;
   if (l.companies.length && r.companies.length && !overlap(l.companies,r.companies).length) return false;
   if (l.entities.length && r.entities.length && !overlap(l.entities,r.entities).length) return false;
   // A shared buyer or commodity alone does not identify the seller.
@@ -69,6 +76,11 @@ function sameEvent(a,b,similar) {
       r.entities.some(x=>!l.entities.includes(x))) return false;
   if (l.kind==='deal' && r.kind==='deal' && overlap(l.entities,r.entities).length>=1 &&
       overlap(a.terms,b.terms).filter(x=>!['deal','agreement','agrees','signs','reaches'].includes(x)).length>=2) return true;
+  // With a figure or period missing on one side there is less to check, so most
+  // of the wording must agree. A few shared topic words are not the same event.
+  if (silent(l.periods,r.periods) || silent(l.amounts,r.amounts)) {
+    if (overlap(a.terms,b.terms).length/Math.max(a.terms.length,b.terms.length)<0.5) return false;
+  }
   return similar(a,b);
 }
 function rank(items) {

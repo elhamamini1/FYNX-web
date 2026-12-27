@@ -65,7 +65,8 @@ function sanitizeStoredExcerpts(records, now = Date.now()) {
   return records;
 }
 // Not news events: quote pages, investor-conference notices and programme listings.
-const NOT_NEWS = /\b(stock price, news, quote|quote and history|stock quote|share price (?:today|chart)|to (?:participate|present) (?:in|at)|fireside chat|conference call|webcast|announces? (?:date|timing) (?:of|for)|rewind|podcast|live updates?:|market brief \(|newsletter|price targets?|upside for|analysts? (?:like|love|hate|bullish|bearish)|should you buy|is it a buy|best crypto to buy|at close of trade|convert \d+|price in (?:[A-Z]|british|us|singapore)|^economic outlook$|stocks? to (?:buy|watch)|undervalued)\b/i;
+// Quote pages, listicles and events are not reports of something that happened.
+const NOT_NEWS = /\b(stock price, news, quote|quote and history|stock quote|share price (?:today|chart)|to (?:participate|present) (?:in|at)|fireside chat|conference call|webcast|announces? (?:date|timing) (?:of|for)|rewind|podcast|live updates?:|market brief \(|newsletter|price targets?|upside for|analysts? (?:like|love|hate|bullish|bearish)|should you buy|is it a buy|(?:stock|shares?) could be worth|worth \$[\d,.]+ or \$|UCITS ETF|best crypto to buy|at close of trade|convert \d+|price in (?:[A-Z]|british|us|singapore)|^economic outlook$|stocks? to (?:buy|watch)|undervalued)\b|\([A-Z0-9]{2,6}\.[A-Z]{1,3}\)\s*$/i;
 const HOLD = /\b(killed|dead|death|dies|died|shooting|shot|murder|rape|sexual|abuse|assault|suicide|terror|bomb|massacre|accused|alleg(?:e|es|ed|ation|ations)|lawsuit|sued|indicted|charged with|arrested|fraud|scandal|investigat(?:ion|ed|ing) into)\b/i;
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -202,6 +203,20 @@ function whyLine(rec) {
   return parts.join(' ');
 }
 
+/* A brief is current for KEEP_DAYS. The window is measured from the newest brief when
+ * publishing has stopped, so a gap keeps the last verified edition, with its original
+ * dates, instead of emptying the page. While a new edition fills up, briefs from the
+ * gap's near side stay beside it. Input is newest publication first. */
+const MIN_EDITION = 60;
+function currentEdition(all, now) {
+  if (!all.length) return [];
+  const newest = Math.min(now, Date.parse(all[0].publishedAt));
+  const within = (end, days) => all.filter(r => end-Date.parse(r.publishedAt)<days*DAY);
+  const recent = within(newest, KEEP_DAYS);
+  if (recent.length >= MIN_EDITION) return recent.slice(0, MAX_RECORDS);
+  return within(newest, 2*KEEP_DAYS).slice(0, Math.max(MIN_EDITION, recent.length));
+}
+
 async function main() {
   const args = process.argv.slice(2), offline = args.includes('--offline') ? args[args.indexOf('--offline') + 1] : null;
   const now = Date.now(), nowISO = new Date(now).toISOString();
@@ -322,7 +337,7 @@ async function main() {
   // Preserve the historical class repair independently of quote retrieval.
   for (const r of records.values()) for (const st of r.stats || []) if (st.symbol && st.assetClass !== 'stocks') st.assetClass = E.classOf(st.symbol, quotes[st.symbol]);
   const all = [...records.values()].sort(P.byPublication);
-  let list = all.filter(r => now-Date.parse(r.publishedAt)<KEEP_DAYS*DAY).slice(0, MAX_RECORDS);
+  const list = currentEdition(all, now);
   for (const r of all) {
     // Refresh deterministic copy even when a saved record kept its original data.
     if (!Object.hasOwn(reviews,r.slug)) {
@@ -354,4 +369,4 @@ async function main() {
   console.log(`groups ${groups.length} · created ${created} · updated ${updated} · published ${list.length} · held for review ${review.length} · scheduled AI off`);
 }
 if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });
-module.exports = {snapshotFile,summaryLine,whyLine,cluster, slugify, relatedFor, cleanTitle, NOT_NEWS,excerptFromArticle,reusableExcerpt,sanitizeStoredExcerpts};
+module.exports = {currentEdition,MIN_EDITION,snapshotFile,summaryLine,whyLine,cluster, slugify, relatedFor, cleanTitle, NOT_NEWS,excerptFromArticle,reusableExcerpt,sanitizeStoredExcerpts};
