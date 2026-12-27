@@ -95,6 +95,9 @@
     let last = '';
     function redraw() {
       if (!box.isConnected) return ro.disconnect();
+      // Opening a full page hides the desk. Keep its last real size and
+      // fitted labels, so returning does not rebuild every SVG twice.
+      if (box.closest?.('[hidden]')) return;
       const s = sizeOf(box), k = s.w + 'x' + s.h;
       if (k === last) return;
       last = k;
@@ -106,7 +109,11 @@
       const matches = [...box.querySelectorAll('.hm-tile[tabindex]')].filter(tile => tile.getAttribute('aria-label') === label);
       if (matches.length === 1) matches[0].focus({preventScroll:true});
     }
-    const ro = new ResizeObserver(() => queueMap(redraw));
+    const ro = new ResizeObserver(entries => {
+      if (!box.isConnected) return ro.disconnect();
+      if (entries?.[0]?.contentRect?.width === 0) return;
+      queueMap(redraw);
+    });
     // Size and paint the first frame before WebKit observes the new iPhone grid.
     if (box.closest?.('html.fi-ready')) redraw();
     ro.observe(box);

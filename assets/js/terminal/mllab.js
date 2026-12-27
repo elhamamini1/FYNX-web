@@ -575,13 +575,20 @@
     await tick(check);
     const A = alignedReturns(d.series, UNIVERSE);
     if (!A || A.symbols.length < 20 || A.dates.length < 120) throw new Error('Not enough stock data right now.');
-    const P = ML.pca(A.rets.map(x => Array.from(x)));
+    const P = ML.pca(A.rets);
     const sectors = [...new Set(A.symbols.map(s => SECTOR_OF[s]?.name || 'Other'))];
     const bySector = [0, 1, 2, 3].map(k => sectors.map(sec => mean(A.symbols.map((s, i) => (SECTOR_OF[s]?.name || 'Other') === sec ? P.vectors[k][i] : NaN).filter(finite))));
     const top = k => { const o = A.symbols.map((s, i) => [s, P.vectors[k][i]]).sort((a, b) => b[1] - a[1]); return {pos: o.slice(0, 5), neg: o.slice(-5).reverse()}; };
     // rolling share of the first component (120-day windows)
     const roll = [], W = 120, T = A.dates.length;
-    for (let e = W; e <= T; e += 10) { const p = ML.pca(A.rets.map(x => Array.from(x.slice(e - W, e)))); roll.push([A.dates[e - 1], p.share[0]]); }
+    // The five-year view fits over a hundred windows. Give navigation and
+    // cancellation a turn between batches, keeping every observation.
+    let start = performance.now();
+    for (let e = W; e <= T; e += 10) {
+      if (performance.now() - start >= 12) { await tick(check); start = performance.now(); }
+      const p = ML.pca(A.rets.map(x => x.subarray ? x.subarray(e - W, e) : x.slice(e - W, e)));
+      roll.push([A.dates[e - 1], p.share[0]]);
+    }
     return {A, P, sectors, bySector, top, roll, names: d.names};
   }
   const pcaGet = host => QL.viewJob(memo, 'pca|' + CV.range, host, check => pcaRun(CV.range, check));

@@ -82,15 +82,29 @@
     if (!last || !finite(q?.price) || !day || day < last.date) return rows;
     return [...(day === last.date ? rows.slice(0, -1) : rows), {date: day, close: q.price}];
   }
+  // A grid of cached histories can resolve in the same turn. Measure all
+  // connected tiles before writing any SVGs to avoid a layout per chart.
+  const chartQueue = new Map();
+  function paintCharts() {
+    const ready = [];
+    for (const [body, draw] of chartQueue) {
+      if (body.isConnected) ready.push([draw, Math.max(240, Math.round(body.clientWidth || 320)), Math.max(110, Math.round(body.clientHeight || 160))]);
+    }
+    chartQueue.clear();
+    for (const [draw, width, height] of ready) draw(width, height);
+  }
   async function drawChart(sym, body, n, {big = false} = {}) {
     const d = await X.daily(sym, '2y'); if (!body.isConnected) return;
-    body.replaceChildren();
     const rows = withLast(sym, d?.rows || []).slice(-n);
-    if (rows.length < 5) { body.append(el('p', 'fx-empty', 'No price history for this market.')); return; }
-    const first = rows[0].close, last = rows.at(-1).close, W = Math.max(240, Math.round(body.clientWidth || 320)), H = Math.max(110, Math.round(body.clientHeight || 160));
-    const color = last >= first ? '#3ecf8e' : '#ff6b5f';
-    body.append(X.area(rows.map(r => [Date.parse(r.date + 'T12:00:00Z'), r.close]), {W, H, color, refs: refLines(rows), fmtV: v => T.fmt(v, X.dp(sym) > 2 && Math.abs(v) < 100 ? X.dp(sym) : Math.abs(v) >= 1000 ? 0 : 2), aria: `${X.label(sym)} price, ${rows.length} sessions`, compact: !big}));
-    const chg = (last / first - 1) * 100; body.append(el('span', 'st-ct-r fx-num ' + tone(chg), `${signed(chg, 1, '%')} · ${RANGES.find(r => r[1] === n)?.[0] || ''}`));
+    if (rows.length < 5) { body.replaceChildren(el('p', 'fx-empty', 'No price history for this market.')); return; }
+    if (!chartQueue.size) requestAnimationFrame(paintCharts);
+    chartQueue.set(body, (W, H) => {
+      const first = rows[0].close, last = rows.at(-1).close;
+      body.replaceChildren();
+      const color = last >= first ? '#3ecf8e' : '#ff6b5f';
+      body.append(X.area(rows.map(r => [Date.parse(r.date + 'T12:00:00Z'), r.close]), {W, H, color, refs: refLines(rows), fmtV: v => T.fmt(v, X.dp(sym) > 2 && Math.abs(v) < 100 ? X.dp(sym) : Math.abs(v) >= 1000 ? 0 : 2), aria: `${X.label(sym)} price, ${rows.length} sessions`, compact: !big}));
+      const chg = (last / first - 1) * 100; body.append(el('span', 'st-ct-r fx-num ' + tone(chg), `${signed(chg, 1, '%')} · ${RANGES.find(r => r[1] === n)?.[0] || ''}`));
+    });
   }
   function renderCharts() {
     const host = T.panel('mchart'), cfg = mcSet(), n = RANGES.find(r => r[0] === cfg.range)[1];
@@ -101,7 +115,7 @@
       grid.append(card); return () => drawChart(sym, body, n);
     });
     X.wantQuotes(cfg.syms.slice(0, 4)).then(got => { if (got && host.isConnected) T.R('mchart'); });
-    requestAnimationFrame(() => draws.forEach(f => f()));
+    draws.forEach(f => f());
     T.setText('n-mchart', 'Year & month open lines');
   }
   PG?.add('charts', 'Charts', (host, arg, alive) => {
@@ -116,7 +130,7 @@
       grid.append(card); return () => alive() && drawChart(sym, body, n, {big: true});
     });
     X.wantQuotes(cfg.syms.slice(0, cfg.layout)).then(got => { if (got && alive()) PG.rerender(); });
-    requestAnimationFrame(() => draws.forEach(f => f()));
+    draws.forEach(f => f());
     host.append(PG.sourceNote('Daily closes from Yahoo Finance via FYNX (delayed). Year open = first close of the calendar year; month open = first close of the month. Click a market’s name for its full page.'));
   });
 

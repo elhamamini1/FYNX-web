@@ -96,3 +96,47 @@ test('yielding between training steps preserves model outputs',async () => {
   }
   assert.deepEqual(await ML.egNull(60,42,7,()=>{}),ML.egNull(60,42,7));
 });
+
+test('Professional market requests share in-flight reads and retry after failure', async () => {
+  const app = read('assets/js/terminal/app.js');
+  const create = new Function('location', 'fetch', app.slice(app.indexOf('  const marketProxy ='), app.indexOf('  // One request per market and range')) + ';return fnMarket;');
+  const calls = [];
+  let fail = false;
+  const fetch = async url => {
+    calls.push(url);
+    if (fail) throw new Error('offline');
+    if (url.startsWith('/')) return new Response('static page', {status: 404});
+    return Response.json({rows: [1]});
+  };
+  const get = create({hostname: 'fynxnews.com'}, fetch);
+  const q = {op: 'chart', symbol: 'SPY'};
+  const a = get(q), b = get({symbol: 'SPY', op: 'chart'});
+  assert.equal(a, b);
+  await Promise.all([a, b, get({...q, symbol: 'AAPL'}), get(q, 9000)]);
+  assert.equal(calls.length, 3);
+  assert.ok(calls.every(u => u.startsWith('https://fynxfinanceworld.vercel.app/fn/market.js?')));
+  fail = true;
+  await assert.rejects(get(q), /offline/);
+  fail = false;
+  assert.deepEqual(await get(q), {rows: [1]});
+  assert.equal(calls.length, 5);
+  const hosted = create({hostname: 'localhost'}, fetch);
+  await hosted(q);
+  await hosted(q);
+  assert.deepEqual(calls.slice(5).map(url => url.startsWith('/')), [true, false, false]);
+});
+
+test('chart grids measure all attached tiles before painting any of them', () => {
+  const src = read('assets/js/terminal/studio-markets.js');
+  const {chartQueue, paintCharts} = new Function(src.slice(src.indexOf('  const chartQueue ='), src.indexOf('  async function drawChart(')) + ';return {chartQueue, paintCharts};')();
+  const log = [];
+  for (let i = 0; i < 4; i++) {
+    chartQueue.set({isConnected: i !== 1, get clientWidth() { log.push('read' + i); return 430; }, clientHeight: 222}, (w, h) => {
+      assert.deepEqual([w, h], [430, 222]);
+      log.push('paint' + i);
+    });
+  }
+  paintCharts();
+  assert.deepEqual(log, ['read0', 'read2', 'read3', 'paint0', 'paint2', 'paint3']);
+  assert.equal(chartQueue.size, 0);
+});
