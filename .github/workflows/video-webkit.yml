@@ -1,0 +1,26 @@
+name: Videos play in WebKit
+# iPhone Safari uses WebKit. Reads the public site only.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'assets/media/**'
+      - 'assets/js/terminal/course.js'
+      - 'assets/js/video-fallback.js'
+      - 'scripts/test-video-webkit.cjs'
+      - '.github/workflows/video-webkit.yml'
+permissions:
+  contents: read
+jobs:
+  webkit:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install webkit
+      - run: node scripts/test-video-webkit.cjs
