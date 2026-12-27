@@ -41,6 +41,696 @@ const T = {
   savings: ['Savings goals', 'Turn a target and a date into a monthly amount.', '/personal-finance/savings-goals']
 };
 module.exports = {
+  "asean-business": {
+    "deck": "Follow trade, investment and economic developments across Southeast Asia.",
+    "points": [
+      [
+        "Compare country exposure",
+        "A regional headline may affect only one country or trading partner."
+      ],
+      [
+        "Use comparable measures",
+        "Compare growth rates using the same period and currency basis."
+      ],
+      [
+        "Read the underlying release",
+        "Check the issuer and publication date before acting."
+      ]
+    ],
+    "terms": [
+      [
+        "ASEAN",
+        "Association of Southeast Asian Nations."
+      ],
+      [
+        "FDI",
+        "Investment in business assets in another economy."
+      ],
+      [
+        "Trade balance",
+        "Exports less imports."
+      ],
+      [
+        "Exchange rate",
+        "Price of one currency in another."
+      ]
+    ],
+    "sources": [
+      [
+        "ASEAN",
+        "Regional economic and policy information.",
+        "https://asean.org/"
+      ],
+      [
+        "World Bank Data",
+        "Country-level economic indicators.",
+        "https://data.worldbank.org/"
+      ],
+      [
+        "Asian Development Bank",
+        "Regional development and economic research.",
+        "https://www.adb.org/"
+      ]
+    ],
+    "tools": [
+      [
+        "Singapore",
+        "Read country coverage.",
+        "/news/country-singapore"
+      ],
+      [
+        "Vietnam",
+        "Read country coverage.",
+        "/news/country-vietnam"
+      ],
+      [
+        "Country news",
+        "Browse all available country desks.",
+        "/news/country-news"
+      ]
+    ]
+  },
+  "credit-unions": {
+    "deck": "Track cooperative lenders, member services, credit union regulation and consolidation.",
+    "points": [
+      [
+        "Ownership matters",
+        "Credit unions are member-owned cooperatives; membership criteria vary."
+      ],
+      [
+        "Separate rates from fees",
+        "Compare total borrowing costs and deposit terms rather than headline rates alone."
+      ],
+      [
+        "Check the institution",
+        "Look up charter, insurance and financial disclosures with the relevant regulator."
+      ]
+    ],
+    "terms": [
+      [
+        "Member share",
+        "A member’s ownership interest in a credit union."
+      ],
+      [
+        "Net worth ratio",
+        "Capital relative to total assets."
+      ],
+      [
+        "Delinquency",
+        "A loan payment that is past due."
+      ],
+      [
+        "Share insurance",
+        "Protection for qualifying deposits, subject to applicable limits."
+      ]
+    ],
+    "sources": [
+      [
+        "NCUA",
+        "Credit union research and supervision.",
+        "https://ncua.gov/"
+      ],
+      [
+        "CFPB",
+        "Consumer financial education and protection.",
+        "https://www.consumerfinance.gov/"
+      ],
+      [
+        "Federal Reserve",
+        "Financial sector data.",
+        "https://www.federalreserve.gov/data.htm"
+      ]
+    ],
+    "tools": [
+      [
+        "Bank comparison",
+        "Compare banking institutions.",
+        "/financial-system/bank-comparison"
+      ],
+      [
+        "Loan calculator",
+        "Estimate repayment costs.",
+        "/personal-finance/loan-calculator"
+      ],
+      [
+        "Banking indicators",
+        "Explore financial-sector measures.",
+        "/financial-system/banking-indicators"
+      ]
+    ]
+  },
+  "bank-regulation": {
+    "deck": "Follow prudential oversight, capital requirements, risk management and bank supervision.",
+    "points": [
+      [
+        "Distinguish drafts from rules",
+        "A proposal is not yet a binding requirement."
+      ],
+      [
+        "Watch the reporting scope",
+        "Capital measures differ across jurisdictions and institution types."
+      ],
+      [
+        "Read the official decision",
+        "Use the regulator’s original publication for requirements and dates."
+      ]
+    ],
+    "terms": [
+      [
+        "Capital buffer",
+        "Capital above a regulatory minimum."
+      ],
+      [
+        "Risk-weighted assets",
+        "Assets adjusted for regulatory risk weights."
+      ],
+      [
+        "Liquidity coverage",
+        "A measure of short-term liquidity resilience."
+      ],
+      [
+        "Stress test",
+        "A model of performance under adverse scenarios."
+      ]
+    ],
+    "sources": [
+      [
+        "Federal Reserve supervision",
+        "US bank supervision information.",
+        "https://www.federalreserve.gov/supervisionreg.htm"
+      ],
+      [
+        "FDIC",
+        "Banking supervision and research.",
+        "https://www.fdic.gov/"
+      ],
+      [
+        "OCC",
+        "National bank supervision.",
+        "https://www.occ.gov/"
+      ]
+    ],
+    "tools": [
+      [
+        "Banking indicators",
+        "Explore system-level measures.",
+        "/financial-system/banking-indicators"
+      ],
+      [
+        "Risk register",
+        "Record and score business risks.",
+        "/corporate-finance/risk-and-governance"
+      ],
+      [
+        "Bank comparison",
+        "Compare reported banking indicators.",
+        "/financial-system/bank-comparison"
+      ]
+    ]
+  },
+  "payments-industry": {
+    "deck": "Follow payment infrastructure, processing, settlement and cross-border money movement.",
+    "points": [
+      [
+        "Distinguish authorization and settlement",
+        "An approved transaction is not necessarily settled."
+      ],
+      [
+        "Measure the full cost",
+        "Compare exchange-rate markup, fees and settlement time."
+      ],
+      [
+        "Check provider disclosures",
+        "Availability and terms depend on the payment provider and jurisdiction."
+      ]
+    ],
+    "terms": [
+      [
+        "Settlement",
+        "Final exchange of funds."
+      ],
+      [
+        "Acquirer",
+        "Institution processing merchant card payments."
+      ],
+      [
+        "Interchange",
+        "A fee paid between parties in card processing."
+      ],
+      [
+        "Payment rail",
+        "Infrastructure used to move funds."
+      ]
+    ],
+    "sources": [
+      [
+        "BIS payments",
+        "International payment and settlement research.",
+        "https://www.bis.org/cpmi/"
+      ],
+      [
+        "Federal Reserve payments",
+        "US payment system information.",
+        "https://www.federalreserve.gov/paymentsystems.htm"
+      ],
+      [
+        "CFPB",
+        "Consumer payment information.",
+        "https://www.consumerfinance.gov/"
+      ]
+    ],
+    "tools": [
+      [
+        "Transfer cost",
+        "Compare money transfer costs.",
+        "/tools/money-transfer-cost"
+      ],
+      [
+        "Financial system",
+        "Explore the financial infrastructure.",
+        "/financial-system"
+      ],
+      [
+        "Currency converter",
+        "Compare exchange-rate scenarios.",
+        "/tools/currency"
+      ]
+    ]
+  },
+  "mortgage-origination": {
+    "deck": "Follow home-loan applications, underwriting, lending volumes and mortgage origination.",
+    "points": [
+      [
+        "Compare like loans",
+        "Rates depend on loan term, loan type, borrower profile and fees."
+      ],
+      [
+        "Separate applications from closings",
+        "An application count is not completed lending."
+      ],
+      [
+        "Review costs",
+        "Compare annual percentage rates and upfront charges using written disclosures."
+      ]
+    ],
+    "terms": [
+      [
+        "Origination",
+        "Creating and closing a new loan."
+      ],
+      [
+        "Underwriting",
+        "Assessment of borrower and collateral risks."
+      ],
+      [
+        "Loan-to-value",
+        "Loan amount relative to collateral value."
+      ],
+      [
+        "APR",
+        "Annualized borrowing cost including applicable fees."
+      ]
+    ],
+    "sources": [
+      [
+        "CFPB mortgage resources",
+        "Consumer mortgage information.",
+        "https://www.consumerfinance.gov/owning-a-home/"
+      ],
+      [
+        "FHFA",
+        "Housing finance data.",
+        "https://www.fhfa.gov/"
+      ],
+      [
+        "HUD",
+        "Housing resources.",
+        "https://www.hud.gov/"
+      ]
+    ],
+    "tools": [
+      [
+        "Mortgage rates",
+        "Read rate coverage.",
+        "/news/mortgage-rates"
+      ],
+      [
+        "Loan calculator",
+        "Compare payments.",
+        "/personal-finance/loan-calculator"
+      ],
+      [
+        "Budget planner",
+        "Estimate household monthly cash flow.",
+        "/personal-finance/budgeting"
+      ]
+    ]
+  },
+  "mortgage-servicing": {
+    "deck": "Follow loan servicing, payment administration, delinquency and servicing rights.",
+    "points": [
+      [
+        "Identify the servicer",
+        "The company collecting a payment can differ from the loan owner."
+      ],
+      [
+        "Separate servicing changes from loan changes",
+        "A transfer does not automatically alter the loan contract."
+      ],
+      [
+        "Check official help",
+        "Borrowers should review notices and speak to their servicer about available options."
+      ]
+    ],
+    "terms": [
+      [
+        "Servicer",
+        "Company that administers a loan."
+      ],
+      [
+        "Escrow",
+        "Funds held for specified obligations."
+      ],
+      [
+        "Forbearance",
+        "Temporary permitted change to payment obligations."
+      ],
+      [
+        "Servicing rights",
+        "Contractual rights to service loans."
+      ]
+    ],
+    "sources": [
+      [
+        "CFPB mortgage resources",
+        "Mortgage payment and servicing information.",
+        "https://www.consumerfinance.gov/consumer-tools/mortgages/"
+      ],
+      [
+        "HUD",
+        "Housing counseling resources.",
+        "https://www.hud.gov/"
+      ],
+      [
+        "FHFA",
+        "Housing finance data.",
+        "https://www.fhfa.gov/"
+      ]
+    ],
+    "tools": [
+      [
+        "Debt planner",
+        "Model repayment scenarios.",
+        "/personal-finance/debt-planner"
+      ],
+      [
+        "Housing news",
+        "Read property and lending context.",
+        "/news/housing-market"
+      ],
+      [
+        "Loan calculator",
+        "Model payment scenarios.",
+        "/personal-finance/loan-calculator"
+      ]
+    ]
+  },
+  "financial-fraud": {
+    "deck": "Track financial scams, fraud prevention and consumer protection reporting.",
+    "points": [
+      [
+        "Verify independently",
+        "Contact a financial provider through its established official channel."
+      ],
+      [
+        "Protect access",
+        "Never share passwords or one-time security codes with an unsolicited caller."
+      ],
+      [
+        "Act on suspicious activity",
+        "Contact the provider promptly and follow official reporting instructions."
+      ]
+    ],
+    "terms": [
+      [
+        "Account takeover",
+        "Unauthorized control of another person’s account."
+      ],
+      [
+        "Phishing",
+        "Deceptive attempts to obtain sensitive information."
+      ],
+      [
+        "Chargeback",
+        "A payment dispute processed through a card system."
+      ],
+      [
+        "Identity theft",
+        "Unauthorized use of another person’s identity."
+      ]
+    ],
+    "sources": [
+      [
+        "FTC ReportFraud",
+        "Official fraud reporting.",
+        "https://reportfraud.ftc.gov/"
+      ],
+      [
+        "IdentityTheft.gov",
+        "Recovery information.",
+        "https://www.identitytheft.gov/"
+      ],
+      [
+        "SEC Investor.gov",
+        "Investor protection education.",
+        "https://www.investor.gov/"
+      ]
+    ],
+    "tools": [
+      [
+        "Fraud checkup",
+        "Review your account security.",
+        "/personal-finance/security-checkup"
+      ],
+      [
+        "Cybersecurity",
+        "Read security coverage.",
+        "/news/cybersecurity"
+      ],
+      [
+        "Credit score planner",
+        "Review credit factors.",
+        "/personal-finance/credit-score"
+      ]
+    ]
+  },
+  "cfo-briefing": {
+    "deck": "Track corporate finance leadership, treasury, cash management and financial operations.",
+    "points": [
+      [
+        "Look beyond profit",
+        "Cash flow and working capital explain how operations are funded."
+      ],
+      [
+        "Compare reporting periods",
+        "Check whether movements are seasonal or structural."
+      ],
+      [
+        "Read disclosures",
+        "Review management commentary against official statements and filings."
+      ]
+    ],
+    "terms": [
+      [
+        "Working capital",
+        "Current assets less current liabilities."
+      ],
+      [
+        "Treasury",
+        "Management of an organization’s funds and financial risk."
+      ],
+      [
+        "Free cash flow",
+        "Cash remaining after relevant operating and investment outflows."
+      ],
+      [
+        "Cash conversion cycle",
+        "Time between funding inventory and collecting cash."
+      ]
+    ],
+    "sources": [
+      [
+        "SEC EDGAR",
+        "Public company filings.",
+        "https://www.sec.gov/search-filings"
+      ],
+      [
+        "BEA",
+        "Corporate profit and economic accounts.",
+        "https://www.bea.gov/"
+      ],
+      [
+        "Federal Reserve",
+        "Financial accounts.",
+        "https://www.federalreserve.gov/data.htm"
+      ]
+    ],
+    "tools": [
+      [
+        "Business budget",
+        "Plan operating cash.",
+        "/corporate-finance/business-budget"
+      ],
+      [
+        "Working capital",
+        "Model cash conversion.",
+        "/corporate-finance/working-capital"
+      ],
+      [
+        "Company valuation",
+        "Estimate valuation scenarios.",
+        "/corporate-finance/company-valuation"
+      ]
+    ]
+  },
+  "medicare": {
+    "deck": "Follow Medicare enrollment, coverage policy, premiums and household cost developments.",
+    "points": [
+      [
+        "Check enrollment information",
+        "Eligibility and enrollment depend on individual circumstances and program rules."
+      ],
+      [
+        "Compare total costs",
+        "Premiums are only one part of possible out-of-pocket costs."
+      ],
+      [
+        "Verify the plan year",
+        "Benefits and costs may change; consult the official program."
+      ]
+    ],
+    "terms": [
+      [
+        "Premium",
+        "Recurring payment for coverage."
+      ],
+      [
+        "Deductible",
+        "Amount paid before certain coverage starts."
+      ],
+      [
+        "Copayment",
+        "Specified charge for a covered service."
+      ],
+      [
+        "Enrollment period",
+        "A period when qualifying coverage changes may be made."
+      ]
+    ],
+    "sources": [
+      [
+        "Medicare",
+        "Official US Medicare information.",
+        "https://www.medicare.gov/"
+      ],
+      [
+        "CMS",
+        "Medicare program administration.",
+        "https://www.cms.gov/"
+      ],
+      [
+        "Social Security",
+        "Medicare enrollment information.",
+        "https://www.ssa.gov/"
+      ]
+    ],
+    "tools": [
+      [
+        "Retirement accounts",
+        "Plan your savings separately from insurance coverage.",
+        "/personal-finance/retirement-accounts"
+      ],
+      [
+        "Insurance manager",
+        "Organize policies and costs.",
+        "/personal-finance/insurance"
+      ],
+      [
+        "Income and spending",
+        "Organize monthly household costs.",
+        "/personal-finance/income-and-expenses"
+      ]
+    ]
+  },
+  "inflation-prices": {
+    "deck": "Follow consumer and producer prices, inflation releases and purchasing-power trends.",
+    "points": [
+      [
+        "Distinguish price levels and growth",
+        "Slower inflation does not mean prices have fallen."
+      ],
+      [
+        "Check frequency",
+        "Month-on-month and year-on-year readings measure different intervals."
+      ],
+      [
+        "Compare the basket",
+        "Headline and core measures exclude or include different categories."
+      ]
+    ],
+    "terms": [
+      [
+        "CPI",
+        "Consumer price index."
+      ],
+      [
+        "PPI",
+        "Producer price index."
+      ],
+      [
+        "Core inflation",
+        "Inflation excluding selected volatile components."
+      ],
+      [
+        "Real return",
+        "Return adjusted for changes in purchasing power."
+      ]
+    ],
+    "sources": [
+      [
+        "BLS CPI",
+        "Official US consumer price statistics.",
+        "https://www.bls.gov/cpi/"
+      ],
+      [
+        "BEA",
+        "US economic accounts and price measures.",
+        "https://www.bea.gov/data"
+      ],
+      [
+        "Federal Reserve",
+        "Monetary policy and economic data.",
+        "https://www.federalreserve.gov/"
+      ]
+    ],
+    "tools": [
+      [
+        "Economic data",
+        "Explore released data.",
+        "/markets/economic-data"
+      ],
+      [
+        "Calendar",
+        "See scheduled releases.",
+        "/calendar"
+      ],
+      [
+        "Money and rates",
+        "Explore monetary indicators.",
+        "/financial-system/money-and-rates"
+      ]
+    ]
+  },
   'white-house': {
     deck: 'Executive orders, appointments, tariffs and the decisions that move markets. Follow what was announced and what has taken legal effect.',
     points: [['Separate the statement from the document', 'A remark, a post and a signed order carry different weight. Look for the published text before treating a policy as decided.'],

@@ -15,6 +15,32 @@
   const localDay = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   function prevDay(day) { const d = new Date(day + 'T12:00:00'); d.setDate(d.getDate() - 1); return localDay(d); }
 
+  // Original seeded word-search grid. Each word is placed horizontally, vertically or diagonally.
+  function wordSearch(seed) {
+    const random = rng(seed), size = 10, grid = Array(size * size).fill(''), placements = [];
+    const words = shuffle(random, WORDS.filter(w => w.answer.length <= 9));
+    const directions = [[0,1],[1,0],[1,1],[1,-1],[0,-1],[-1,0],[-1,-1],[-1,1]];
+    for (const {answer} of words) {
+      const candidates = [];
+      for (let row=0; row<size; row++) for(let col=0; col<size; col++) for(const [dr,dc] of directions) {
+        const cells = Array.from(answer, (_,i)=>[row+i*dr,col+i*dc]);
+        if(cells.every(([y,x],i)=>y>=0&&y<size&&x>=0&&x<size&&(!grid[y*size+x]||grid[y*size+x]===answer[i]))) candidates.push(cells.map(([y,x])=>y*size+x));
+      }
+      if (!candidates.length) continue;
+      const cells=pick(random,candidates);
+      cells.forEach((cell,i)=>grid[cell]=answer[i]);
+      placements.push({answer,cells});
+      if(placements.length===6) break;
+    }
+    for(let i=0;i<grid.length;i++) if(!grid[i]) grid[i]=String.fromCharCode(65+Math.floor(random()*26));
+    return {size,grid,placements};
+  }
+  function cipherPuzzle(seed) {
+    const random=rng(seed), item=pick(random,WORDS);
+    const shift=1+Math.floor(random()*25);
+    return {...item,shift,encoded:Array.from(item.answer,c=>String.fromCharCode(65+(c.charCodeAt(0)-65+shift)%26)).join('')};
+  }
+
   /* ---------- content ---------- */
   const WORDS = [
     ['BOND', 'A debt security issued by a company or government.'], ['YIELD', 'Income from an investment expressed as a percentage of its price.'],
@@ -219,7 +245,7 @@
       const parts = [
         'Daily challenge: ' + (done ? done.score + '/' + done.total + ' today' : 'not played today'),
         'Streak: ' + streak + (streak === 1 ? ' day' : ' days') + (s.best ? ' (best ' + s.best + ')' : ''),
-        ...['trivia', 'word', 'math'].filter(g => t[g]?.played).map(g => ({trivia: 'Trivia', word: 'Words', math: 'Math'})[g] + ': ' + t[g].correct + '/' + t[g].played),
+        ...['trivia', 'word', 'math', 'word-search', 'cipher'].filter(g => t[g]?.played).map(g => ({trivia: 'Trivia', word: 'Words', math: 'Math', 'word-search':'Word search', cipher:'Finance cipher'})[g] + ': ' + t[g].correct + '/' + t[g].played),
         ...(data.crossword?.best ? ['Best crossword: ' + clock(data.crossword.best)] : []),
         ...Object.entries(data.best || {}).map(([level, sec]) => 'Best sudoku (' + level + '): ' + clock(sec))
       ];
@@ -227,12 +253,12 @@
     }
     const clock = sec => Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
 
-    const GAMES = [['daily', 'Daily challenge'], ['word', 'Word clues'], ['trivia', 'Finance trivia'], ['math', 'Market math'], ['sudoku', 'Sudoku'], ...(root.FynxCrossword ? [['crossword', 'Crossword']] : [])];
+    const GAMES = [['daily', 'Daily challenge'], ['word', 'Word clues'], ['trivia', 'Finance trivia'], ['math', 'Market math'], ['sudoku', 'Sudoku'], ['word-search', 'Word search'], ['cipher', 'Finance cipher'], ...(root.FynxCrossword ? [['crossword', 'Crossword']] : [])];
     let timer = 0;
     function open(id) {
       clearInterval(timer);
       [...tabs.children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.game === id)));
-      ({daily, word, trivia, math, sudoku: sudokuGame, crossword})[id]();
+      ({daily, word, trivia, math, sudoku: sudokuGame, crossword, 'word-search': searchGame, cipher: cipherGame})[id]();
       try { const u = new URL(root.location.href); u.hash = id === 'daily' ? '' : id; root.history.replaceState(root.history.state, '', u); } catch {}
     }
     GAMES.forEach(([id, label]) => { const b = btn(label, () => open(id)); b.dataset.game = id; tabs.append(b); });
@@ -406,6 +432,34 @@
       stage.append(el('p', 'Fill each row, column and 3×3 box with the digits 1 to 9. Use the arrow keys to move.', 'pz-note'), status, board, actions);
     }
 
+    function searchGame(seed = 'search-' + localDay(now())) {
+      const puzzle=wordSearch(seed), found=new Set(), cells=[], selected=new Set();
+      let start=null, done=false;
+      stage.replaceChildren(el('h2','Finance word search'), el('p','Select the first and last letter of a listed word in a straight line. Select a different starting cell to try again.', 'pz-note'));
+      const status=el('p','Find '+puzzle.placements.length+' words.','pz-progress');status.setAttribute('role','status');
+      const bank=el('ul','','pz-word-bank');
+      const words=puzzle.placements.map(({answer})=>{const li=el('li',answer);bank.append(li);return li;});
+      const grid=el('div','','pz-word-search');grid.setAttribute('role','group');grid.setAttribute('aria-label','Word search letter grid');
+      function select(i) {
+        if(done)return;
+        if(start===null){start=i;cells[i].setAttribute('aria-pressed','true');status.textContent='Select the last letter.';return;}
+        const a=start;start=null;
+        const match=puzzle.placements.find(({cells:indices},j)=>!found.has(j)&&((indices[0]===a&&indices.at(-1)===i)||(indices[0]===i&&indices.at(-1)===a)));
+        if(match){const j=puzzle.placements.indexOf(match);found.add(j);words[j].classList.add('is-found');words[j].textContent=match.answer+' ✓';match.cells.forEach(k=>selected.add(k));}
+        cells.forEach((button,k)=>button.setAttribute('aria-pressed',String(selected.has(k))));
+        done=found.size===puzzle.placements.length;
+        status.textContent=done?'All words found!':(match?'Found '+match.answer+'. ':'No match. ')+found.size+' / '+puzzle.placements.length+' found.';
+        if(done){commit(tally(data,'word-search',true));}
+      }
+      puzzle.grid.forEach((letter,i)=>{const b=btn(letter,()=>select(i));b.setAttribute('aria-label','Row '+(Math.floor(i/puzzle.size)+1)+', column '+(i%puzzle.size+1)+', '+letter);b.setAttribute('aria-pressed','false');b.addEventListener('keydown',e=>{const offset={ArrowUp:-puzzle.size,ArrowDown:puzzle.size,ArrowLeft:-1,ArrowRight:1}[e.key];if(offset===undefined)return;const j=i+offset;if(j>=0&&j<cells.length&&((Math.abs(offset)!==1)||Math.floor(i/puzzle.size)===Math.floor(j/puzzle.size))){e.preventDefault();cells[j].focus();}});cells.push(b);grid.append(b);});
+      stage.append(status,bank,grid,btn('New word search',()=>searchGame('search-'+Date.now())),btn('Daily word search',()=>searchGame()));
+    }
+    function cipherGame(seed = 'cipher-' + localDay(now())) {
+      const item=cipherPuzzle(seed);
+      stage.replaceChildren(el('h2','Finance cipher'),el('p','Decode the finance term. Every letter was shifted forward by '+item.shift+' places, wrapping after Z. Shift back to solve.','pz-note'),el('h3',item.encoded));
+      stage.append(question({type:'word',item},correct=>{commit(tally(data,'cipher',correct));}),btn('New cipher',()=>cipherGame('cipher-'+Date.now())),btn('Daily cipher',()=>cipherGame()));
+    }
+
     // The daily crossword keeps its letters for the day; a random one does not.
     function crossword(seed = null) {
       const day = localDay(now()), today = seed == null, kept = data.crossword?.day === day ? data.crossword.letters : null;
@@ -427,7 +481,7 @@
     return {open};
   }
 
-  const api = {mount, WORDS, TRIVIA, MATH, mathProblem, checkNumber, sudoku, countSolutions, conflicts, dailySet, recordDaily, tally, rng, localDay};
+  const api = {mount, WORDS, TRIVIA, MATH, mathProblem, checkNumber, sudoku, countSolutions, conflicts, dailySet, recordDaily, tally, rng, localDay, wordSearch, cipherPuzzle};
   root.FynxPuzzles = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

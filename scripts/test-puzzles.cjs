@@ -149,3 +149,22 @@ test('the crossword opens from its link, keeps the letters of the day, checks th
   const saved = JSON.parse(w.localStorage.getItem('fynx.puzzles.v1')); assert.equal(saved.totals.crossword.correct, 1);
   start(); assert.equal(JSON.parse(w.localStorage.getItem('fynx.puzzles.v1')).totals.crossword.played, 1, 'counted once a day');
 });
+
+test('word search and cipher deep links open and save completed original puzzles',()=>{
+  const day = new Date(2026, 11, 26, 9);
+  const w=page('#word-search'),d=w.document,host=d.querySelector('[data-world-feature]');
+  w.FynxPuzzles.mount(host,{now:()=>day});
+  const cells=[...d.querySelectorAll('.pz-word-search button')];
+  assert.equal(cells.length,100);
+  for(const {cells:indices} of P.wordSearch('search-2026-12-26').placements){
+    cells[indices[0]].click();cells[indices.at(-1)].click();
+  }
+  assert.match(d.querySelector('.pz-progress').textContent,/All words found/);
+  assert.equal(JSON.parse(w.localStorage.getItem('fynx.puzzles.v1')).totals['word-search'].correct,1);
+  d.querySelector('[data-game="cipher"]').click();
+  const item=P.cipherPuzzle('cipher-2026-12-26');
+  assert.match(d.querySelector('.pz-stage h3').textContent,new RegExp(item.encoded));
+  d.querySelector('.pz-form input').value=item.answer;
+  d.querySelector('.pz-form').dispatchEvent(new w.Event('submit',{cancelable:true}));
+  assert.equal(JSON.parse(w.localStorage.getItem('fynx.puzzles.v1')).totals.cipher.correct,1);
+});
