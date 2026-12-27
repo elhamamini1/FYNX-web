@@ -61,3 +61,31 @@ html[data-theme=dark] body.fx-auth[data-fynx-layout] .auth-status[data-kind=succ
 
 /* Black dark theme: these surfaces are shared with the white theme, which keeps the fallback value written in each rule. */
 html[data-theme=dark]{--dk-0b0f0d:#000000}
+
+/* Only standalone auth routes coming from Terminal. */
+html body.fx-auth.fx-auth-terminal[data-fynx-layout] .wrap {
+  display:grid!important;grid-template-columns:minmax(0,1.5fr) minmax(460px,1fr);padding:0!important;align-items:stretch!important;
+  max-width:none!important;margin:0!important;gap:0!important;
+}
+html body.fx-auth.fx-auth-terminal[data-fynx-layout] .fx-card {
+  margin:auto;padding:24px 28px;gap:11px;border:0;border-radius:0;box-shadow:none;background:none;
+}
+.fx-terminal-shot {
+  width:100%;justify-self:stretch;display:flex;align-items:flex-end;padding:9%;box-sizing:border-box;
+  background:linear-gradient(180deg,#07090c73,#07090c70 28%,#07090cf7 92%),
+  url('/assets/img/previews/terminal-commodities-1214.png') center/cover;
+}
+html body.fx-auth-terminal .fx-terminal-shot strong {display:block;font:700 clamp(36px,5vw,76px)/1 Inter,sans-serif;letter-spacing:-.07em;color:#fff!important}
+html body.fx-auth-terminal .fx-terminal-shot span {display:block;max-width:34ch;font:400 clamp(16px,1.6vw,22px)/1.5 Inter,sans-serif;color:#d7dae0!important;margin:16px 0 24px}
+html body.fx-auth-terminal .fx-terminal-shot a {display:inline-block;padding:13px 22px;border:1px solid #ffffff50;border-radius:9px;text-decoration:none;background:#101214e6;font:600 15px Inter,sans-serif;color:white!important}
+html body.fx-auth-terminal .fx-terminal-shot a:hover {border-color:#ffbd33}
+html body.fx-auth-terminal[data-fynx-layout] .fx-card .btn.primary {background:#ffbd33!important;border-color:#e8a11f!important;color:#101114!important}
+.fx-terminal-downloads {display:flex;gap:8px;margin-top:6px}
+html body.fx-auth-terminal .fx-terminal-downloads a {flex:1;padding:11px 5px;border:1px solid var(--fynx-line);border-radius:8px;text-align:center;color:var(--fynx-text)!important;font:600 12px/1.35 Inter,sans-serif;text-decoration:none}
+.fx-terminal-downloads small {display:block;color:var(--fynx-muted);margin-top:3px}
+html body.fx-auth-terminal .fx-terminal-downloads a:hover {border-color:var(--fynx-text)}
+@media(max-width:840px){
+  html body.fx-auth.fx-auth-terminal[data-fynx-layout] .wrap {display:block!important}
+  html body.fx-auth.fx-auth-terminal[data-fynx-layout] .fx-card {padding:24px 16px}
+  .fx-terminal-shot {display:none}
+}

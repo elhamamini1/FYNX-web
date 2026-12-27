@@ -21,10 +21,20 @@ See [Firebase redirect guidance](https://firebase.google.com/docs/auth/web/redir
 
 ## Terminal releases
 
-The current Free and Essential accounts see a dated screenshot and plan selector. The Plus release contains the Terminal header, quote and headline strips, function keys, and the shared market panel code. It mounts MKTS, GP, MOV and TOP. The three Professional tiles use static product images. Commands and direct links can show an upgrade prompt but cannot load the Professional router. The full release includes the complete application and its plugins. The verified owner retains full access. Existing grandfathered prices outside the current catalog keep their original entitlements.
+Visitors and Free and Essential members see a filmed tour, dated product previews, a free demo and the plan selector. The Plus release contains the Terminal header, quote and headline strips, function keys, and the shared market panel code. It mounts MKTS, GP, MOV and TOP. The three Professional tiles use static product images. Commands and direct links can show an upgrade prompt but cannot load the Professional router. The full release includes the complete application and its plugins. The verified owner retains full access. Existing grandfathered prices outside the current catalog keep their original entitlements.
 
 Run the encrypted browser test on a disposable packaged site. It seals the build with temporary keys, tests all four tiers, and checks that a cached plan cannot grant access. The deployed service must use the key matching the release public key.
 
+## Public demo and desktop access
+
+Guests can open `/terminal?demo=1` or choose **Try it free**. The form checks the email format in the browser. The demo keeps the address in memory until navigation, with a one-time handoff through session storage when a visitor chooses to sign up. The signup page consumes the address and ignores values older than one minute. The demo creates no account, sends no email, starts no subscription and requires no payment information. Signed-in visitors without Terminal access can open the demo directly.
+
+The static package generates `assets/data/terminal-replay.json` from public daily closing bids, event calendar fields and public Intelligence headlines. Price changes use common UTC dates, including short sessions. Calendar events link to charts only when there is a matching session. The news archive and product screenshots have their own dates. Watchlist pins stay in memory. The replay has no access to account data or subscriber bundles.
+
+The manifest opens `/terminal` in a standalone web app. The Windows and macOS downloads are internet shortcuts to `https://fynxnews.com/terminal`. Both the shortcuts and the web app require a network connection. Keep their file types visible in the cover and the Terminal-specific authentication forms.
+
+Run `node scripts/test-terminal-demo.cjs` against a packaged and protected `dist`. The script checks desktop and phone layouts, guest data isolation, both shortcuts, navigation and the one-time signup handoff. Set `FYNX_DEMO_WEBKIT=1` to exercise WebKit and `FYNX_WEBKIT_PATH` for a custom WebKit executable. In a fresh standard Chrome profile, check that the install button appears when Chrome makes an install prompt available.
+
 ## Screenshot refresh
 
-The cover and plans use the supplied December 14, 2026 Professional Commodities screenshot, limited to the Terminal viewport. The separate Plus thumbnail comes from the packaged Markets desk at 1440 × 900 CSS pixels and double density. Use an isolated account with no private pins and wait for the actual quotes, daily history and attributed headlines. Keep the native desk colors in both site themes. Keep browser chrome, any private account information and saved sessions out of the release. Update the versioned filenames, dates and release check together.
+The Terminal sign-in page uses the supplied December 14, 2026 Professional Commodities screenshot, limited to the Terminal viewport. The separate Plus thumbnail comes from the packaged Markets desk at 1440 × 900 CSS pixels and double density. Use an isolated account with no private pins and wait for the actual quotes, daily history and attributed headlines. Keep the native desk colors in both site themes. Keep browser chrome, any private account information and saved sessions out of the release. Update the versioned filenames, dates and release check together.
