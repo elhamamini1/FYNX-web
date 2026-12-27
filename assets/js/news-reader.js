@@ -44,7 +44,7 @@
       article.imageStatus,article.imageKind,article.imageProvider,article.imageCredit,article.imagePhotographerURL,article.imageProviderURL]:null;
     return JSON.stringify([article.id,article.title,article.sourceUrl,article.publishedAt,article.coverageLevel,
       article.coverageNote,article.summary,article.keyPoints,article.numbers,article.context,article.questions,
-      article.terms,photo,article.related,article.intelligence,article.marketContext,article.report]);
+      article.terms,photo,article.related,article.intelligence,article.marketContext,article.report,article.memberDetails,article.editorialUpdatedAt]);
   }
   function currentStory(article) {const age=Date.now()-Date.parse(article.publishedAt);return article.isCurrent!==false&&age>=-300000&&age<=24*HOUR;}
   function contentExpiry(article) {
@@ -58,8 +58,9 @@
   function clearExpired() {
     clearExpiredImages();
     if(!current||retained(current))return;
+    window.FynxMembership?.closeReader?.();
     current=null;pendingUpdate=null;
-    for(const name of ['summary','points','context','questions','numbers','terms','sources','related','image','research'])$('[data-reader-'+name+']')?.replaceChildren();
+    for(const name of ['preview','summary','points','context','questions','numbers','terms','sources','related','image','research'])$('[data-reader-'+name+']')?.replaceChildren();
     fail('This story’s source material has expired. Check for updates or open current reporting.');
   }
   function status(message) { $('[data-reader-status]').textContent=message; }
@@ -132,17 +133,74 @@
     status((pendingUpdate?'An updated brief is available. Use “Read updated brief” when you’re ready.':currentStory(current)?'Current reporting · Checks every 5 minutes while open.':'Past coverage · This story is outside the current news window.')+(checked?' Last brief check: '+checked+'.':''));
   }
   function section(name, visible) { $('[data-reader-'+name+'-section]').hidden=!visible;const link=$('[data-reader-'+name+'-link]');if(link)link.hidden=!visible; }
+  function preview(article) {
+    const host=$('[data-reader-preview]');
+    host.replaceChildren();host.hidden=false;
+    const limited=article.coverageLevel==='headline-only'||article.reportingType==='Photo';
+    const lead=!limited && text(article.summary,1800)!==text(article.title) && text(article.summary,1800);
+    const detail=lead && (article.keyPoints||[]).find(row=>text(row?.text)&&text(row.text)!==lead);
+    const source=text(article.source,150);
+    host.append(node('div',article.reportingType==='Photo'?'Photo · '+(text(article.imageCredit,180)||'Rights under review'):
+      (lead?'Source excerpt · ':'Headline only · ')+source,'reader-section-label'));
+    if(lead){
+      // Recast only complete, narrow quantitative statements. Retain dates
+      // and qualifiers, and leave everything else as an attributed excerpt.
+      const fact=/^The (supplier|company|group|manufacturer|automaker|bank) (increased|reduced) (annual|quarterly|monthly) (output|shipments|deliveries|sales|production|revenue) by (\d+(?:\.\d+)?(?: percent|%))( as [^.]{3,85})?\.$/i.exec(lead);
+      if(fact)host.firstChild.textContent='FYNX summary · '+source;
+      const summary=fact?source+' reported that the '+fact[1].toLowerCase()+'’s '+fact[3]+' '+fact[4]+
+        (fact[2].toLowerCase()==='increased'?' rose ':' fell ')+fact[5]+(fact[6]||'')+'.':lead;
+      host.append(node('h2','In brief'),node('p',summary));
+      // These are original definitions of the measures in the supplied
+      // excerpt. Don't infer a move, outlook or cause from a headline.
+      const guide=[
+        [/\b(?:production|output|deliveries|shipments?)\b/i,'Output and deliveries measure volume. To check the impact on profit, compare selling prices and costs for the same period.'],
+        [/\b(?:sales|revenue)\b/i,'Revenue measures sales before expenses. Check the margin for the same period to see how much reached operating profit.'],
+        [/\b(?:basis points?|bps)\b/i,'One basis point equals 0.01 percentage points. The cost to a borrower also depends on when the loan rate resets.'],
+        [/\b(?:quarterly earnings|net income|profit)\b/i,'Profit can include one-time gains. Compare it with operating cash flow for the same period.'],
+        [/\binflation\b/i,'Slower inflation means prices rise more slowly. A fall in the price level would require a negative rate over the same period.'],
+        [/\b(?:tariffs?|import duties)\b/i,'Import duties affect the cost of goods at the border. How much reaches customers depends on how importers adjust prices.']
+      ].find(([test])=>test.test(lead));
+      if(guide)host.append(node('small','FYNX context'),node('p',guide[1]));
+      if(detail)host.append(node('h3','Key takeaways'),node('p',text(detail.text,900)));
+    }else if(article.reportingType==='Photo'){
+      host.append(node('p','Open the publisher’s photo page for the original caption and credit.'));
+    }else{
+      host.append(node('p','Only the headline and publication details are available from '+source+'.'));
+    }
+    const links=node('nav');links.setAttribute('aria-label','Research this report');
+    const search=node('a','Find related reporting');
+    search.href='/news/search?'+new URLSearchParams({q:text(article.title,90)});
+    const topic=node('a','Browse '+(labels[options.category]||'News'));topic.href=deskURL(originalEdition);
+    const research=node('a','Research desk');research.href='/tools/research-desk';
+    links.append(search,topic,research);host.append(links);
+    const extra=article.memberDetails;
+    const comparison=extra?.comparisons?.find(c=>text(c?.name)&&time(c.asOf));
+    const sample=comparison?'Compare '+text(comparison.name,80)+' over one and three sessions through '+time(comparison.asOf)+'.':
+      extra?.reports?'Compare this report with '+extra.reports+' additional publisher '+(extra.reports===1?'account.':'accounts.'):
+      extra?.points>0||(!extra&&lead&&article.keyPoints?.length>1)?'Read the remaining source evidence from '+source+'.':
+      lead&&text(extra?.terms?.[0])?'See how FYNX defines “'+text(extra.terms[0],80)+'” in this report.':'';
+    return lead?sample:'';
+  }
   function metadata(article) {
     const host=$('[data-reader-meta]'), publisher=node('details');
     publisher.className='reader-credit';
     publisher.append(node('summary','Reporting credit'),node('span',text(article.source,150)));
     const publication=node('time','Published '+time(article.publishedAt));publication.dateTime=article.publishedAt;
     host.replaceChildren(publication,node('span',labelEdition(originalEdition)+' edition'),node('span',currentStory(article)?'Current coverage':'Past coverage'),publisher);
+    const revision=Date.parse(article.editorialUpdatedAt);
+    if(revision>Date.parse(article.publishedAt)&&revision<=Date.now()){
+      const updated=node('time','Updated '+time(article.editorialUpdatedAt));
+      updated.dateTime=article.editorialUpdatedAt;host.append(updated);
+    }
+    const original=node('a','Read original at '+text(article.source,150));
+    original.href=safeURL(article.publisherURL)||safeURL(article.sourceUrl);
+    original.dataset.readerOriginal='';original.target='_blank';original.rel='noopener noreferrer';
+    host.append(original);
     const deck=$('[data-reader-deck]');
     const limited=article.coverageLevel==='headline-only';
     const extra=reportDetails(article);
     deck.textContent=text(article.source,150)+' · '+(limited?
-      (extra.additional.length||extra.comparisons.length?'FYNX coverage':'News alert'):'FYNX brief');
+      (extra.additional.length||extra.comparisons.length?'FYNX coverage':'Headline only'):'FYNX brief');
     const check=$('[data-reader-check]');check.replaceChildren();
     const detail=[['Publisher',text(article.source,150)],['Material available',coverageLabels[article.coverageLevel]],['Published',time(article.publishedAt)],['Brief prepared',time(article.preparedAt)],['Coverage',currentStory(article)?'Within the current news window':'Outside the current news window']];
     for(const [term,value] of detail){if(!value)continue;const row=node('div');row.append(node('dt',term),node('dd',value));check.append(row);}
@@ -151,6 +209,7 @@
   // Version 2 supplies the exact image selected by the shared newsroom. Legacy
   // media still requires its article-bound rights metadata; neither path scrapes.
   function approvedImage(article, parentExpiry=Infinity) {
+    if(window.FynxRelevance?.present?.(article)?.imageError==='editorial_review')return null;
     if(article&&Object.prototype.hasOwnProperty.call(article,'imageUrl')){
       const url=typeof article.imageUrl==='string'&&safeURL(article.imageUrl)?article.imageUrl:null;
       const source=safeURL(article.sourceUrl),expires=Math.min(contentExpiry(article),parentExpiry);
@@ -292,7 +351,7 @@
     if(!limited)$('[data-reader-check-note]').textContent=text(article.coverageNote,1200);
   }
   function points(article) {
-    const rows=Array.isArray(article.keyPoints)?article.keyPoints.filter(row=>text(row?.text)).slice(0,6):[];
+    const rows=Array.isArray(article.keyPoints)?article.keyPoints.filter(row=>text(row?.text)&&text(row.text)!==text(article.summary)).slice(0,6):[];
     section('points',rows.length>0);const host=$('[data-reader-points]');host.replaceChildren();
     rows.forEach((row,index)=>{const article=node('article'),detail=node('div');article.append(node('span',String(index+1).padStart(2,'0'),'reader-point-number'));detail.append(node('p',text(row.text,1800)));const evidence=text(row.evidence,600);if(evidence&&evidence!==text(row.text,1800)){const details=node('details');details.append(node('summary','See the source evidence'),node('blockquote',evidence));detail.append(details);}article.append(detail);host.append(article);});
   }
@@ -331,7 +390,7 @@
     const rows=[{name:article.source,url:article.sourceUrl,accessedAt:article.preparedAt},...(Array.isArray(article.sources)?article.sources:[])];
     for(const row of rows.slice(0,8)){
       const url=safeURL(row?.url), name=text(row?.name,160);if(!url||!name||seen.has(url))continue;seen.add(url);
-      // Sources are credited by name; FYNX keeps readers on its own summary instead of sending them away.
+      // The original link remains available above the public preview.
       const credit=node('div'), detail=node('span');credit.className='reader-source-credit';
       detail.append(node('strong',name),node('small','Original reporting'+(row.accessedAt&&time(row.accessedAt)?' · Checked '+time(row.accessedAt):'')));
       credit.append(detail);
@@ -399,6 +458,7 @@
   // both the membership callback and the current source check have finished.
   let confirmPhotos=null;
   function render(article, checking=false) {
+    article=window.FynxRelevance?.present?.(article)||article;
     current=validate(article);pendingUpdate=null;refreshUnavailable=article.refreshUnavailable===true;
     root.toggleAttribute('data-source-report',article.report?.version===1);
     $('[data-reader-error]').hidden=true;$('[data-reader-content]').hidden=false;$('[data-reader-content]').setAttribute('aria-busy','false');$('[data-reader-loading]').hidden=true;$('[data-reader-loaded]').hidden=true;
@@ -406,10 +466,11 @@
     $('[data-reader-copy]').disabled=false;
     $('[data-reader-share]').disabled=sharing;
     metadata(article);syncBackLinks();updateStatus();
+    const offer=preview(article);
     $('[data-reader-image]').replaceChildren();
-    const drawPhotos=()=>{
+    const drawPhotos=(body=article)=>{
       if(current!==article||!retained(article))return;
-      photograph(article);related(article);scheduleImageExpiry();
+      photograph(body);related(body);scheduleImageExpiry();
     };
     let allowed=false;
     confirmPhotos=checking?confirmed=>{
@@ -418,13 +479,14 @@
       current=article=confirmed;
       if(allowed)drawPhotos();
     }:null;
-    const full=()=>{
+    const full=(verified)=>{
       if(current!==article||!retained(article))return;
       allowed=true;
-      summary(article);points(article);context(article);rail(article);sources(article);relatedVideos(article);
-      if(!checking)drawPhotos();
+      const body=verified||article;
+      summary(body);points(body);context(body);rail(body);sources(body);relatedVideos(article);
+      if(!checking)drawPhotos(body);
     };
-    if(window.FynxMembership)window.FynxMembership.reader(article,full);
+    if(window.FynxMembership)window.FynxMembership.reader(article,full,{offer,selector:{desk,symbol:options.symbol}});
     else status('Membership could not load. Refresh the page to retry.');
     if(!markedOpened)try{window.FYNXYourNews?.markOpened({...article,url:article.sourceUrl,edition:originalEdition,category:options.category,...(options.symbol?{symbol:options.symbol}:{})});markedOpened=!!window.FYNXYourNews;}catch{}
   }
@@ -452,6 +514,8 @@
       }).catch(()=>{});
     }
     const back=node('a','Browse the latest reporting →');back.href=deskURL(window.FynxEdition?.get()||originalEdition);host.append(back);
+    window.FynxMembership?.closeReader?.();
+    $('[data-reader-preview]').replaceChildren();
     $('[data-reader-content]').hidden=true;$('[data-reader-copy]').disabled=true;$('[data-reader-share]').disabled=true;status('No unverified article information is displayed.');
   }
   async function refresh(force=false) {
@@ -496,7 +560,7 @@
           }
         }).catch(()=>{});
       }
-      const article=validate(raw);
+      const article=validate(window.FynxRelevance?.present?.(raw)||raw);
       if(!retained(article))throw new Error('This story’s source material has expired.');
       if(serial!==request)return;
       if(article.refreshUnavailable){
@@ -542,7 +606,9 @@
         // open a provisional alert, paywall or comparison request while the
         // server is still preparing the first actual report.
         if(saved.coverageLevel==='headline-only'&&!saved.report){
-          $('[data-reader-title]').textContent=text(saved.title,600);
+          const item=window.FynxRelevance?.present?.(saved)||saved;
+          $('[data-reader-title]').textContent=text(item.title,600);
+          metadata(item);
           $('[data-reader-deck]').textContent=text(saved.source,150)+' · Checking reports…';
         }else render(saved,true);
       }

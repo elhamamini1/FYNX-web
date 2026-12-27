@@ -514,6 +514,20 @@
     }
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',dock,{once:true});
     else dock();
+    // Give landing pages and stories a permanent spot for Ask FYNX on narrow screens.
+    // Reuse the trigger, dialog and focus return path instead of covering hero copy.
+    const badge = document.querySelector('.hero .launch-status-badge, .reader-main .reader-wayfinding');
+    const narrow = window.matchMedia?.('(max-width: 700px), (max-height: 480px)');
+    function placeInHeading() {
+      if (!badge || !narrow) return;
+      if (narrow.matches && !badge.contains(launch)) {
+        launch.style.transform='';
+        delete launch.dataset.raise;
+        badge.append(launch);
+      } else if (!narrow.matches && badge.contains(launch)) root.prepend(launch);
+    }
+    narrow?.addEventListener?.('change', placeInHeading);
+    placeInHeading();
     // Never sit on top of the floating "Download FYNX" app card or the cookie banner: lift the launcher just above
     // whichever of them reaches this corner while it is showing.
     const card = document.getElementById('fynxDownload');
@@ -560,13 +574,14 @@
     if (!audioTools && document.elementsFromPoint) {
       let check;
       function placeLauncher() {
-        if (panel.open || !launch.offsetWidth || root.classList.contains('fa-docked') || document.activeElement === launch) return;
+        if (!root.contains(launch) || panel.open || !launch.offsetWidth || root.classList.contains('fa-docked') || document.activeElement === launch) return;
         const r = launch.getBoundingClientRect();
         const base = r.top + (Number(launch.dataset.raise) || 0);
         const page = document.scrollingElement || document.documentElement;
         // At the end of a page people cannot scroll a covered control clear, so make room there too.
         const atEnd = window.scrollY + window.innerHeight >= page.scrollHeight - 4;
-        const blocked = y => controlsBehind(r.right,y,r.width,r.height).some(n => !folds || atEnd || staysPut(n));
+        const blocked = y => controlsBehind(r.right,y,r.width,r.height).some(n =>
+          !folds || atEnd || staysPut(n) || n.closest('.fw-tasks,.fw-summary,.cta-buttons,[data-reader-content]'));
         const room = [0,56,112,168].find(offset => base-offset>72 && !blocked(base-offset));
         const raise = room ?? 0;
         launch.dataset.raise = String(raise);
@@ -581,7 +596,7 @@
         clearTimeout(check);
         check = setTimeout(placeLauncher,160);
       }
-      for (const event of ['scroll','resize','pageshow','load']) window.addEventListener(event,schedulePlacement,{passive:true});
+      for (const event of ['scroll','resize','pageshow','load','fynx:consent-banner']) window.addEventListener(event,schedulePlacement,{passive:true});
       // Embedded calendar and calculator frames already resize their hosts
       // during ResizeObserver delivery. Avoid observing their ancestor again.
       document.addEventListener('load',event=>{

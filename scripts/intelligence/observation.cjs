@@ -17,6 +17,7 @@ function chart(s, report, i) {
   return `<details data-range-price="${s.price}" data-low="${s.low.value}" data-high="${s.high.value}" data-unit="${s.unit}"${i?'':' open'}>
     <summary>${esc(s.name)} · ${esc(s.priceText)} · ${esc(s.dayText)} on the session</summary>
     <p class="fx-fine">${esc(s.source)} · <time datetime="${esc(s.asOf)}">${esc(when(s.asOf))}</time> · ${timing}.</p>
+    ${s.matchReason?`<p class="fx-fine">Why this instrument · ${esc(s.matchReason)}</p>`:''}
     <p>${signed(s.day)}${unit} for the session and ${signed(s.m1)}${unit} over 21 trading intervals. ${comparison} ${delta<0?'This quote predates the report and cannot show its effect.':'The session includes other news and cannot isolate the effect of this report.'}</p>
     <div class="range-labels"><span>Low · ${esc(s.low.text)}<br>${s.low.date}</span><span>High · ${esc(s.high.text)}<br>${s.high.date}</span></div>
     <div class="range-track" aria-hidden="true"><i style="left:${observed.rank.toFixed(3)}%"></i><i data-scenario hidden></i></div>

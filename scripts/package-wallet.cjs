@@ -39,8 +39,8 @@ nav{display:flex;gap:.9rem 1.7rem;flex-wrap:wrap;font-size:.9rem;color:#ccc;bord
 <main>
 <header>FYNX<span>Wallet</span></header>
 <h1>Wallet is paused</h1>
-<p>Sign-in and waitlist registration are temporarily unavailable. You can still use FYNX Finance World.</p>
-<a class="home" href="/">Go to Finance World &rarr;</a>
+<p>Sign-in, alerts and waitlist registration are paused. Existing waitlist members can still request removal. <a href="/contact">Contact FYNX support</a> with questions.</p>
+<a class="home" href="/home">Open the web workspace &rarr;</a>
 <nav aria-label="Privacy"><a href="#privacy">Waitlist privacy</a><a href="/wallet/wallet-privacy.html">Workspace privacy</a></nav>
 <section id="privacy" tabindex="-1">
 <h2>Waitlist privacy</h2>
@@ -87,6 +87,9 @@ function packageWallet(source, target, {paused = false} = {}) {
   }
   console.log(paused ? 'Packaged Wallet pause notice' : 'Packaged wallet release ' + revision);
 }
-// Set paused to false to restore the pinned website. The CLI still imports releases verbatim.
+// Whether the public page is open is the owner's decision (reopened Dec 25, 2026 in 79461480f).
+// Set paused to true to show the notice instead. Wallet accounts, transactions, alerts and
+// scheduled services are controlled separately and stay off either way.
 module.exports = (source, target) => packageWallet(source, target, {paused: false});
+module.exports.packageWallet = packageWallet;
 if (require.main === module) packageWallet(path.resolve(process.argv[2]), path.resolve(__dirname,'../wallet'));

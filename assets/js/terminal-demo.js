@@ -24,7 +24,7 @@ function spark(values) {
 
 export function tape(host, data, begin) {
   const index = initial(data);
-  host.querySelector('[data-asof]').textContent = 'Replay · ' + day(data.dates[index]);
+  host.querySelector('[data-asof]').textContent = 'Sample replay · ' + day(data.dates[index]);
   const strip = host.querySelector('[data-tape]');
   for (const symbol of ['SPX500','NAS100','XAUUSD','BTCUSD','EURUSD','USDJPY','US30','ETHUSD','GBPUSD']) {
     const values = data.prices[symbol], change = move(values[index],values[index-1]);
@@ -55,16 +55,20 @@ export async function prepareDesk(dialog,data) {
     ${styles.map(n=>n.outerHTML).join('')}
     </head><body class="fx-terminal fx-demo" data-fynx-layout="standalone">
     <script src="${model.src}"></script><script src="${data.view}"></script></body></html>`;
+  let timer;
+  const deadline = new Promise((_,reject) => {
+    timer = setTimeout(()=>reject(Error('Demo load timed out')),18000);
+  });
   dialog.replaceChildren(frame);
   try {
     const [ranges] = await Promise.all([
-      fetch('/assets/data/terminal-ranges.json',{credentials:'omit'}).then(r=>{
+      fetch('/assets/data/terminal-ranges.json',{credentials:'omit',signal:AbortSignal.timeout(15000)}).then(r=>{
         if (!r.ok) throw Error('Ranges unavailable');
         return r.json();
-      }), ready
+      }), Promise.race([ready,deadline])
     ]);
     return actions => frame.contentWindow.mountDemo({...data,ranges,names,index:initial(data)},{
       exit:()=>dialog.close(),upgrade:()=>actions.plans('pro')
     });
-  } catch(error) { frame.remove(); throw error; }
+  } catch(error) { frame.remove(); throw error; } finally { clearTimeout(timer); }
 }

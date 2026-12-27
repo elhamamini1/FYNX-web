@@ -4,6 +4,8 @@
 // belongs to the corresponding feature release, not a routing/branding release.
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
+require('../content/plans-section.cjs').build(root);
+require('./build-service-pages.cjs').build(root);
 require('./build-sections.cjs').build(root);
 require('./build-finance-terms.cjs').build(root);
 require('./build-news-seo.cjs').build(root);

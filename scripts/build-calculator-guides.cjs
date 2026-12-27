@@ -5,6 +5,7 @@ const guides=require('../content/tool-guides.cjs');
 const {esc}=require('./intelligence/render.cjs');
 // Practical checks complement the existing guides and use the tool's own units.
 const checks = {
+  widgets:['After embedding, try the same example at a narrow screen width. Check that the result and the link to the full calculator stay reachable with a keyboard.','portfolio-weights'],
   'basic-calculator':['Percentage changes use a new base each time. A 20% fall from 100 leaves 80. Recovering 20 units takes 25% of 80.','inflation-cash'],
   margin:['Subtract used margin only once. At 20×, a $500 collateral requirement represents $10,000 of exposure. A 1% price change on that exposure is $100 before conversion and fees.','oil-fx'],
   'position-size':['Round down to your broker’s lot increment. If the budget supports 0.037 lots and the step is 0.01, 0.04 would exceed the budget. Check commission separately.','oil-fx'],
@@ -41,7 +42,7 @@ function build(root){
     let html=fs.readFileSync(file,'utf8');
     const marker=/<!-- tool-guide:start -->[\s\S]*?<!-- tool-guide:end -->/;
     if (marker.test(html)) html=html.replace(marker,()=>guide);
-    else if(slug==='profit-loss' && html.includes('</main>')) html=html.replace('</main>',()=>guide+'\n</main>');
+    else if(['profit-loss','widgets'].includes(slug) && html.includes('</main>')) html=html.replace('</main>',()=>guide+'\n</main>');
     else throw Error('Missing calculator guide for '+slug);
     if(!html.includes('/assets/discovery.css')) html=html.replace('</head>','<link rel="stylesheet" href="/assets/discovery.css"></head>');
     fs.writeFileSync(file,html);

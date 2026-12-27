@@ -18,7 +18,7 @@
       css.onerror = reject;
     });
     document.head.append(css);
-    return Promise.all([import('/assets/js/iphone-navigation.js?v=20261226-investing-2'), styled])
+    return Promise.all([import('/assets/js/iphone-navigation.js?v=20261227-journeys-1'), styled])
       .then(([navigation]) => navigation).catch(() => null);
   }
   const phone = phoneNavigation();
@@ -99,7 +99,7 @@
   /* Utility-row entry (Bloomberg "Anywhere" style): same type as API / Pro tools, highlighted amber. */
   function terminalUtility() {
     const action = link('', '/terminal', 'terminal-utility-terminal');
-    action.setAttribute('aria-label', 'FYNX Terminal: every market, headline and tool on one live screen');
+    action.setAttribute('aria-label', 'FYNX Terminal · market research and free historical demo');
     const icon = element('span', 'terminal-utility-terminal-icon'); icon.setAttribute('aria-hidden', 'true');
     icon.innerHTML = '<svg width="13" height="11" viewBox="0 0 13 11" fill="none" stroke="currentColor" stroke-width="1.4"><rect x=".7" y=".7" width="11.6" height="7.2" rx="1"/><path d="M4.5 10.3h4M6.5 7.9v2.4"/></svg>';
     const dot = element('span', 'terminal-utility-terminal-dot'); dot.setAttribute('aria-hidden', 'true');
@@ -238,12 +238,12 @@
     nav.setAttribute('aria-label', 'Main sections');
     const path = location.pathname.replace(/\.html$/, '').replace(/^\/[a-z]{2}(?:-[A-Z]{2})?(?=\/)/, '');
     const primary = [
-      ['News', '/news', /^\/news\//],
+      ['Briefing', '/news', /^\/news\//],
       ['Markets', '/markets/stocks', /^\/markets\/(?!(?:dividends|big-investors|ipos|market-valuation)(?:\/|$))/],
       ['Investing', '/markets/stock-ideas', /^\/(?:company|tools\/(?:fair-value|portfolio-checkup)|markets\/(?:dividends|big-investors|ipos|market-valuation))(?:\/|$)/],
       ['Research', '/tools/research-desk', /^\/(?:research|quant-analyst|edge-radar|macro-desk|event-lab|rule-guard|trade-coach|intelligence)(?:\/|$)/],
       ['Crypto', '/crypto', /^\/crypto\//],
-      ['Tools', '/calculator', /^\/tools\//],
+      ['Plan & Review', '/calculator', /^\/tools\//],
       ['Calendar', '/calendar'],
       ['Journal', '/journal'],
       ['TV', '/video']
@@ -258,7 +258,7 @@
       inner.append(a);
     }
     const more=menuButton('More','terminal-topic-more',[
-      ['Your workspace', [['Dashboard', '/home'], ['Company Intelligence', '/company'], ['Your News', '/news/your-news'], ['My watchlist', '/markets/watchlist'], ['Economic calendar', '/calendar'], ['Trading journal', '/journal'], ['Calculators', '/calculator'], ['Learn', '/learn'], ['Explore', '/explore'], ['Profile', '/profile']]],
+      ['Your workspace', [['All Products','/products'], ['Plan risk','/tools/position-size'], ['Saved tools','/explore'], ['Dashboard', '/home'], ['Company Intelligence', '/company'], ['Your News', '/news/your-news'], ['My watchlist', '/markets/watchlist'], ['Economic calendar', '/calendar'], ['Trading journal', '/journal'], ['Calculators', '/calculator'], ['Learn', '/learn'], ['Explore', '/explore'], ['Profile', '/profile']]],
       ['News', [...window.FynxEdition.sections.map(s => [s.label, s.href]), ['Artificial Intelligence', '/news/artificial-intelligence'], ['Crypto', '/news/crypto-news'], ['Climate & Green', '/news/climate'], ['Local News', '/news/local-news'], ['Country News', '/news/country-news']]],
       ['Work & Life', [['Personal Finance', '/news/personal-finance'], ['Wealth', '/news/wealth-management'], ['Future of Work', '/news/future-of-work'], ['Business Review', '/business-review'], ['Weekend', '/news/weekend'], ['Lifestyle', '/news/lifestyle'], ['Sports', '/news/sports'], ['Cities', '/news/cities'], ['Equality', '/news/equality'], ['Law & Courts', '/news/law'], ['Leadership', '/news/leadership']]],
       ['Watch & listen', [['FYNX TV', '/video#tv'], ['Live TV', '/video#live'], ['Video', '/video'], ['Audio & podcasts', '/audio'], ['Documentaries', '/video#documentaries'], ['Events and Q&A', '/events'], ['Watch & listen', '/news#watch-listen'], ['Official sources', '/news#official-sources']]],
@@ -298,9 +298,10 @@
           const move=yields?(closes.length>1 && closes.slice(-2).every(Number.isFinite)?(closes.at(-1)-closes.at(-2))*100:null):q.changePercent;
           const row=oldRows.get(symbol) || link('',href), up=move>0, down=move<0, digits=/=X$/.test(symbol)?4:2;
           const change=Number.isFinite(move)?(up?'▲ ':down?'▼ ':'')+Math.abs(move).toFixed(yields?1:2)+(yields?' bp':'%'):'—';
-          const stale=q.stale || (!q.canonical && snapshot.stale) || now-observed>45*60000;
+          const info=window.FynxQuoteDisplay?.session?.(q.canonical?q:{...q,delayed:true},{},!q.canonical && snapshot.stale);
+          const stale=info?.stale ?? (q.stale || (!q.canonical && snapshot.stale) || now-observed>45*60000);
           const provider=q.canonical ? q.source : 'Yahoo Finance';
-          const status=stale?'Older':q.canonical && !q.delayed?'Indicative':'Delayed';
+          const status=stale?'Older':info?info.label:q.canonical && !q.delayed?'Indicative':'Delayed';
           const date=new Date(observed).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
           const value=q.price.toLocaleString('en-US',{minimumFractionDigits:digits,maximumFractionDigits:digits})+(yields?'%':'');
           count++;
@@ -645,7 +646,7 @@
     }
 
     document.dispatchEvent(new CustomEvent('fynx:terminal-header', { bubbles: true }));
-    if (publicSite) import('/assets/js/public-menu.js?v=20261226-primary-1').then(menu => menu.mount()).catch(() => {})
+    if (publicSite) import('/assets/js/public-menu.js?v=20261227-checked-2').then(menu => menu.mount()).catch(() => {})
       .finally(() => { publicMounted = true; revealMasthead(); });
     phone?.then(navigation => navigation?.mount({ element, link, brandMark, workspaceNav }))
       .finally(()=>document.documentElement.classList.remove('phone-boot'));

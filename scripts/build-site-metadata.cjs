@@ -19,7 +19,7 @@ const ALIASES = Object.freeze({
   'resources/quizzes.html': '/trading-quizzes', 'resources/trading-glossary.html': '/trading-glossary',
   'businessweek.html': '/business-review',
   'tools/heatmap.html': '/tools/research-heatmap', 'tools/options-payoff.html': '/tools/debt-payoff',
-  'tools/profit-loss.html': '/tools/stock', 'trader-journal.html': '/journal', 'waitlist.html': '/home'
+  'tools/profit-loss.html': '/tools/stock', 'trader-journal.html': '/journal'
 });
 const PRIVATE = new Set(['account-settings.html','app-return.html','dashboard.html','journal.html','notifications.html','open-app.html','owner.html','preferences.html','profile.html','security.html','shared-profile.html','trader-journal.html','views.html','welcome.html','workspace.html','api/workspace.html','news/your-news.html']);
 const escape = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

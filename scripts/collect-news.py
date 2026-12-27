@@ -122,7 +122,13 @@ LOCAL = {
 }
 
 
+def promotion(title):
+    return re.search((RELEVANCE or {}).get('promotion', r'\b(?:promo code|casino bonus|sponsored content|free spins?)\b'), title, re.I)
+
+
 def classify(title, lang):
+    if promotion(title):
+        return set()
     if re.search(r"horoscopes?|zodiac|astrolog(?:y|ical)|tarot reading", title, re.I):
         return set()
     topics = {k for k, rule in RULES.items() if rule.search(title)}
@@ -304,7 +310,7 @@ def articles(blob):
                 if not matches or not stamp or len(url)>1500:
                     continue
                 title = ' '.join(html.unescape(matches[1]).split())
-                if len(title)<20 or len(title)>300 or re.search(r'[<>�]|casino|betting odds|promo code|online slots|price prediction|press release|sponsored content|buy now',title,re.I):
+                if len(title)<20 or len(title)>300 or promotion(title) or re.search(r'[<>�]|price prediction|press release|buy now',title,re.I):
                     continue
                 try:
                     u = urllib.parse.urlsplit(url)

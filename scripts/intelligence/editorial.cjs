@@ -4,6 +4,7 @@ const {createHash} = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const P = require('./publication.cjs');
+const Events = require('./events.cjs');
 const ledger = require('../../content/intelligence-reviews.json');
 // A mechanical correction is separate from an editor's decision. Record
 // the original edit time once, including across clean checkouts of the archive.
@@ -30,7 +31,7 @@ function sourceKey(s) {
   if (url.protocol !== 'https:' || url.username || url.password) return null;
   url.hash = '';
   for (const k of [...url.searchParams.keys()]) if (/^(utm_|fbclid|gclid)/i.test(k)) url.searchParams.delete(k);
-  return url.href;
+  return Events.canonical(url.href);
 }
 function validObservation(s, at) {
   return s && nonempty(s.symbol) && nonempty(s.name) && nonempty(s.source) && !s.stale &&
@@ -55,6 +56,7 @@ function review(r, events = [], now = Date.now()) {
   const digest = P.contentFingerprint(r);
   const corrections = affected.has(r.slug) && Date.parse(r.updatedAt)>=Date.parse(repair.at) && now>=Date.parse(repair.at)
     ? [{at:repair.at,text:repair.text}] : [];
+  if (r.attributionCorrection) corrections.push(r.attributionCorrection);
   let status = 'pending-review', last = -Infinity;
   if (!Array.isArray(events)) throw Error('Invalid review log for '+r.slug);
   for (const e of events) {
@@ -88,7 +90,7 @@ function screening() {
     const analysis = toKey(r.stats.map(q=>[q.symbol,q.asOf,q.price,q.day,q.m1,q.high?.value,q.low?.value]).sort());
     const primary = sourceKey(r.sources[0]);
     if (promo.test(title)) issues.push('promotional or listing');
-    if (new Set(r.sources.map(s=>normalize(s.publisher))).size<2 || new Set(r.sources.map(sourceKey)).size<2) issues.push('single source');
+    if (Events.reports(r.sources)<2 || new Set(r.sources.map(s=>normalize(s.publisher))).size<2 || new Set(r.sources.map(sourceKey)).size<2) issues.push('single source');
     if (r.sources.some(s=>/(^|\.)news\.google\.com$/.test(new URL(s.url).hostname))) issues.push('unresolved redirect');
     if (titles.has(title) || reports.has(primary)) issues.push('duplicate report');
     if (analyses.has(analysis)) issues.push('repeated calculation');
@@ -122,7 +124,32 @@ function inventory(records, now=Date.now(), decisions=ledger) {
 function records(dir) {
   return ['articles','archive'].flatMap(name=>JSON.parse(fs.readFileSync(path.join(dir,name+'.json'),'utf8')).articles);
 }
-module.exports = {correctVolatility,errors,review,inventory,records,screening,sourceKey,validObservation};
+// One-way repair of automated comparisons where a named analyst was
+// mistaken for the subject. Never invent a quote or rewrite an approval.
+// Keep the previous evidence digest and the correction with the record.
+function repairAttribution(record, now, publisher, decisions=ledger) {
+  if (record.method!=='data' || record.narrative || Object.hasOwn(decisions,record.slug) ||
+      !record.companies?.length || record.attributionCorrection) return;
+  const text=record.sources.map(s=>s.title).join('\n');
+  if (!/\b(?:recommends?|backs|strategists?|analysts?|economists?|according to)\b/i.test(text)) return;
+  const quotes=Object.fromEntries(record.stats.map(s=>[s.symbol,s]));
+  const link=require('./entities.cjs').linkStory(text,{quotes});
+  if (!record.stats.some(s=>link.uncertain.includes(s.symbol))) return;
+  const accepted=new Map([...link.markets.map(m=>[m.symbol,m]),...link.companies.map(c=>[c.ticker,c])]);
+  const retained=record.stats.filter(s=>accepted.has(s.symbol));
+  if (!retained.length) return;
+  const change = require('./attribution-repair.json')[record.slug];
+  if (!change || now<Date.parse(change.at) || P.contentFingerprint(record)!==change.previousDigest) return;
+  record.stats=retained.map(s=>({...s,matchReason:accepted.get(s.symbol).matchReason,confidence:accepted.get(s.symbol).confidence}));
+  record.markets=record.stats.map(s=>s.symbol);
+  record.dataPoints=record.dataPoints.filter(p=>!p.symbol || accepted.has(p.symbol));
+  record.companies=link.companies;
+  record.themes=link.themes;
+  record.summary=publisher.summaryLine(record);
+  record.whyData=publisher.whyLine(record);
+  record.attributionCorrection=change;
+}
+module.exports = {repairAttribution,correctVolatility,errors,review,inventory,records,screening,sourceKey,validObservation};
 if(require.main===module) {
   const data=records(path.resolve(__dirname,'../../intelligence/data'));
   const rows=inventory(data);

@@ -49,6 +49,8 @@
       quotes[symbol] = {symbol, price:q.price, currency:q.currency, asOf,
         changePercent:finite(q.changePercent) ? q.changePercent : null,
         source, sourceURL, basis, delayed:q.delayed === true, saved:q.saved === true,
+        ...(finite(q.delayMinutes) && q.delayMinutes>=0 ? {delayMinutes:q.delayMinutes} : {}),
+        ...(q.stale===true ? {stale:true} : {}),
         fetchedAt:timestamp(q.fetchedAt, now, DAY) || fetchedAt};
     }
     const available = Object.keys(quotes).length, partial = available < instruments.length;

@@ -9,8 +9,8 @@ test('public reader keeps revision styling and refreshes its account importer',(
   const pins=require('./release-asset-overrides/reader-revision.json');
   assert.deepEqual(pins,{
     'assets/js/news-reader-links.js':'20261221-report-1',
-    'assets/js/news-reader.js':'20261221-report-1',
-    'assets/css/news-reader.css':'20261214-reader-3'
+    'assets/js/news-reader.js':'20261227-reader-proof-1',
+    'assets/css/news-reader.css':'20261227-reader-proof-1'
   });
   const source=fs.readFileSync(path.join(__dirname,'../news/article.html'),'utf8');
   for(const [asset,pin] of Object.entries(pins)){

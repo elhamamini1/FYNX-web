@@ -1,6 +1,6 @@
 /* FYNX content relevance: one place that decides whether a story belongs on a section page and which
  * kind of picture may illustrate it. Used by the browser (coverage.js, newsroom-media.js), by Node tests
- * and, through assets/data/content-relevance.json (written by scripts/export-relevance-rules.cjs), by the
+ * and, through assets/data/content-relevance.json (written by scripts/build-content-relevance.cjs), by the
  * Python news collector.
  *
  * A story is accepted for a section when its headline has
@@ -256,6 +256,55 @@
   function familyOf(desk) { const key = String(desk || '').toLowerCase(); return familyByDesk.get(key) || (isPlace(key) ? 'local' : null); }
   const textOf = item => typeof item === 'string' ? item : [item?.title, item?.description || item?.summary || ''].filter(Boolean).join(' — ');
 
+  // A reversible projection. Keep the imported record intact so legacy caches
+  // can be re-evaluated and an editor can repair a photo without changing its ID.
+  // Also emitted into the standalone Firebase bundle by build-content-relevance.
+  const promotion = /\b(?:promo code|coupon code|sponsored content|paid partner|free spins?|no deposit bonus|casino bonus|betting odds|play (?:online )?slots|best (?:online )?casinos?|claim your bonus|affiliate link)\b/i;
+  function present(item) {
+    const originalTitle = item.originalTitle || item.title || '';
+    const wire = /^\s*(?:APTOPIX|AP PHOTO|WIREPHOTO)\b[\s:–-]*/i;
+    const photo = wire.test(originalTitle);
+    const sponsored = promotion.test(originalTitle) || item.sponsored === true || item.editorialType === 'sponsored';
+    const type = sponsored ? 'Sponsored' : photo ? 'Photo' : item.kind === 'official-release' ? 'Official release'
+      : item.via === 'Google News' ? 'External reporting via Google News' : item.syndicated ? 'Syndication'
+      : item.kind === 'fynx-research' ? 'FYNX research' : item.kind === 'fynx-summary' ? 'FYNX summary' : 'External reporting';
+    const row = {...item, reportingType:type, recommend:!sponsored};
+    if (photo) {
+      row.originalTitle = originalTitle;
+      const subject = originalTitle.replace(wire,'').trim();
+      row.title = 'Photo · ' + (item.photoCaption || subject || 'Wire photograph');
+    }
+    const asset = [item.imageUrl,item.image?.url,item.image?.alt,item.imageAlt].filter(Boolean).join(' ').replace(/[-_/.]+/g,' ');
+    const ad = /\b(?:bet now|free spins?|affiliate|promo code|bonus banner|casino bonus|bonus casino|play now|claim your bonus)\b/i.test(asset)
+      || (/\b(?:casino|sportsbook|slot machines?)\b/i.test(asset) && !(item.image?.licenseURL && (item.imageCredit || item.image?.credit)));
+    // A publisher's own link preview stays with its named source. Hold it only
+    // on evidence: a gambling subject, where share art is usually an advert, or
+    // one graphic reused across unrelated stories (a logo or a banner).
+    const credited = item.imageCredit || item.image?.licenseURL;
+    const gambling = /\b(?:casinos?|sportsbooks?|gambling|betting|lotter(?:y|ies)|poker)\b/i.test(originalTitle);
+    const shared = item.imageShared === true && !credited;
+    const unverified = item.imageOrigin === 'publisher-preview' && !credited && gambling;
+    if ((photo && !item.image?.licenseURL) || sponsored || ad || shared || unverified || item.imageError === 'editorial_review') {
+      Object.assign(row,{image:null,imageUrl:null,imageWidth:null,imageHeight:null,
+        imageStatus:'unavailable',imageError:'editorial_review',imageKind:null,
+        reviewReason:item.reviewReason || (sponsored?'promotion':photo?'wire-photo-rights':ad?'promotional-asset':shared?'repeated-graphic':'share-graphic-rights')});
+    }
+    return row;
+  }
+
+  function videoPlacement(item) {
+    // A channel, show name or boilerplate channel description is not evidence.
+    const title = String(item.title || '').trim();
+    const sports = !!(rx(DESKS.sports.strong).test(title) || subjectFamily(title) || /\b(?:NBA|MLS|football)\b/i.test(title));
+    const entertainment = /\b(?:actor|movie|concert|film|singer|celebrity|red carpet|series finale|music video)\b/i.test(title);
+    const angle = /\b(?:broadcast(?:ing)? (?:revenue|rights|fees)|media rights|ticket (?:sales|revenue)|sponsorship (?:deal|revenue)|advertising revenue|licensing fees|franchise valuation|quarterly (?:profit|earnings|revenue)|earnings (?:outlook|warning)|share price|stock price|revenue (?:loss|impact)|lost revenue)\b/i;
+    const evidence = (title+' '+String(item.description || '').split(/\n|https?:|subscribe\b|follow us/i)[0].slice(0,220)).match(angle);
+    const focused = sports || entertainment;
+    const markets = present(item).recommend && (focused ? !!evidence :
+      /\b(?:markets?|stocks?|equities|nasdaq|dow jones|s&p|wall street|earnings|share prices?|shares? (?:jump|rise|rally|fall|drop|tumble)|shares? of|sell-?off|traders?|ipo|bonds?|treasur(?:y|ies)|interest rates?|inflation|oil prices?|forex|bitcoin|crypto|market cap|futures|central banks?|federal reserve|gdp)\b/i.test(title));
+    return {sports,markets,reason:markets&&focused?'Market link · '+evidence[0]:''};
+  }
+
   /** Decide whether a headline belongs on a section. Returns {accepted, reason, signals}. */
   function evaluate(item, desk) {
     const text = textOf(item);
@@ -328,7 +377,8 @@
   const commentary=/\b(opinion|commentary|editorial|op-ed|columns?|analysis|outlook for|perspective|my view|guest essay|explainer|explained|case (?:for|against)|why|how(?![ -]to\b)|should|what .+ (?:means?|teach(?:es)?|signals?|reveals?|tells?)|opinión|análisis|analyse|avis|tribune)\b/i;
   function matchesTopic(item,desk,opinion=false) {
     const title=String(item?.title||'').trim();
-    if(!title)return false;
+    if(!title || !present(item).recommend)return false;
+    if (!opinion && desk==='markets' && videoPlacement({title}).reason) return true;
     const analysis=opinion || desk==='opinion' || desk==='analysis';
     if(analysis && !commentary.test(title) && !/^(analysis|opinion|commentary|editorial|guest-essay)$/i.test(item.editorialType||''))return false;
     if(desk==='culture' && opinion)return accepts(item,desk);
@@ -381,8 +431,8 @@
     }
     return tile;
   }
-  const api = Object.freeze({FAMILIES, DESKS, OFF_TOPIC, CONTEXT, evaluate, accepts, matchesTopic, familyOf, subjectFamily, mayUseFinancePhoto, sectionTile, deskLabel,
-    rules: () => ({version:1, families:FAMILIES, offTopic:OFF_TOPIC, context:CONTEXT, desks:DESKS})});
+  const api = Object.freeze({promotion, present, videoPlacement, FAMILIES, DESKS, OFF_TOPIC, CONTEXT, evaluate, accepts, matchesTopic, familyOf, subjectFamily, mayUseFinancePhoto, sectionTile, deskLabel,
+    rules: () => ({version:1, promotion:promotion.source, families:FAMILIES, offTopic:OFF_TOPIC, context:CONTEXT, desks:DESKS})});
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.FynxRelevance = api;
 })(typeof window === 'undefined' ? globalThis : window);

@@ -4,7 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const R = require('./intelligence/render.cjs');
 const P = require('./intelligence/publication.cjs');
-const {correctVolatility} = require('./intelligence/editorial.cjs');
+const Events = require('./intelligence/events.cjs');
+const {correctVolatility,repairAttribution} = require('./intelligence/editorial.cjs');
 const {presentationRecord} = require('./intelligence/source-provenance.cjs');
 const {inspect} = require('./build-site-metadata.cjs');
 const readJSON = (file, fallback) => fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : fallback;
@@ -25,11 +26,13 @@ function build(root = path.resolve(__dirname,'..'), {now = Date.now()} = {}) {
   if (!fs.existsSync(path.join(data,'articles.json'))) return {articles:0,archives:0,recent:0};
   const db = readJSON(path.join(data,'articles.json'),{articles:[]});
   const active = db.articles || [], archived = readJSON(path.join(data,'archive.json'),{articles:[]}).articles || [];
+  active.sort(P.byPublication);
   const activeSlugs = new Set(active.map(r => r.slug));
   const all = new Map([...archived,...active].map(r => [r.slug,r]));
   const previous = new Map([...all].map(([slug,r])=>[slug,JSON.parse(JSON.stringify(r))]));
   require('./build-intelligence.cjs').sanitizeStoredExcerpts(all,now);
   for (const record of all.values()) {
+    repairAttribution(record,now,require('./build-intelligence.cjs'));
     Object.assign(record,P.publicationDates(record,previous.get(record.slug),now));
     correctVolatility(record,now);
   }
@@ -38,7 +41,8 @@ function build(root = path.resolve(__dirname,'..'), {now = Date.now()} = {}) {
   const reader = fs.readFileSync(path.join(root,'news/article.html'),'utf8');
   const assets = reader.split('</head>')[0].split('\n').filter(l => /<(script|link)\b/.test(l) && !/news-reader\.(css|js)|rel="icon"/.test(l)).join('\n');
   const presented = new Map([...all].map(([slug,record]) => [slug,presentationRecord(record,R.when)]));
-  const ctx = {assets,bySlug:presented,metadata:R.seoMetadata([...presented.values()]),generatedAt:db.generatedAt,now};
+  const {members,leads}=Events.editions(active.map(r=>presented.get(r.slug)));
+  const ctx = {assets,members,bySlug:presented,metadata:R.seoMetadata([...presented.values()]),generatedAt:db.generatedAt,now};
   const entries = new Map();
   for (const record of presented.values()) {
     const meta = P.recordMetadata(record,!activeSlugs.has(record.slug));
@@ -56,7 +60,7 @@ function build(root = path.resolve(__dirname,'..'), {now = Date.now()} = {}) {
     if (meta) entries.set(entry.name,meta);
   }
   const list = [...entries.values()].sort((a,b) => Date.parse(b.publishedAt)-Date.parse(a.publishedAt) || a.slug.localeCompare(b.slug));
-  write(path.join(out,'index.html'),R.hubPage(active.map(r => presented.get(r.slug)),ctx));
+  write(path.join(out,'index.html'),R.hubPage(leads,{...ctx,latest:list[0]}));
   write(path.join(out,'method.html'),R.methodPage(ctx));
   write(path.join(out,'archive/index.html'),R.archivePage(list,ctx));
   write(path.join(data,'archive-index.json'),JSON.stringify({version:1,articles:list},null,2)+'\n');

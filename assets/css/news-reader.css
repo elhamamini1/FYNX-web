@@ -188,3 +188,26 @@ html body.fynx-reader-page .reader-publisher:hover {background:#22614b;text-deco
   .reader-source-story .reader-layout {gap:18px}
   .reader-tools .reader-statusbar>p {font:12px/1.5 system-ui,sans-serif}
 }
+
+/* The source and the first evidence are accessible before authentication. */
+.reader-heading [data-reader-original], [data-reader-preview] a, .reader-join a {
+  display:inline-flex;align-items:center;min-height:44px;color:var(--terminal-text);
+  text-underline-offset:.21em;text-decoration:underline;font:650 15px/1.45 system-ui,sans-serif;
+}
+.reader-heading [data-reader-original] { flex-basis:100%; }
+[data-reader-preview],.reader-join { max-width:47rem;overflow-wrap:anywhere; }
+[data-reader-preview] p,.reader-join p { font-size:1.075rem;line-height:1.65;margin:0 0 1rem; }
+[data-reader-preview] small { font-size:.875rem;color:var(--terminal-muted); }
+[data-reader-preview] nav,.reader-join nav { display:flex;flex-wrap:wrap;gap:4px 22px; }
+.reader-join { padding:1.4rem 0;border-top:1px solid var(--terminal-text); }
+.reader-join a.member-next { background:var(--terminal-text,#111815);color:var(--terminal-bg,#fff);padding:0 18px;text-decoration:none; }
+[data-reader-size="larger"] [data-reader-preview] p { font-size:1.42rem; }
+[data-reader-size="large"] [data-reader-preview] p { font-size:1.23rem; }
+
+/* Leave the publisher link and article text clear while the consent controls are up. */
+@media(max-width:700px),(max-height:480px) {
+  .reader-main .reader-wayfinding {flex-wrap:wrap}
+  .reader-main .reader-wayfinding .fa-launch {
+    min-height:44px; padding:0 10px; font-size:12px; gap:4px; box-shadow:none;
+  }
+}

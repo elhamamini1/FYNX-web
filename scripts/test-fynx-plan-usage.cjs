@@ -157,6 +157,8 @@ function load() {
     let requested;
     ({P, store, location} = load());
     P._test.set({config: {auth}, call: async d => { requested = d; return {url: 'https://checkout.stripe.com/c/pay/session-a'}; }}, {catalog: require('../backend/consumer-live-policy.cjs').CATALOG,tier: 'starter', uid: 'paid-a', signedIn: true, verified: true});
+    for(const tier of ['unknown', 'constructor', undefined]) await assert.rejects(P.checkout(tier), /valid membership/);
+    assert.equal(requested, undefined);
     await P.checkout('plus');
     assert.equal(requested.tier, 'plus');
     assert.equal(location.href, 'https://checkout.stripe.com/c/pay/session-a');

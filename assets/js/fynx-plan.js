@@ -23,6 +23,14 @@
   /* plan-prices:start (written by ops/activate-consumer-catalog.cjs) */
   const CATALOG = 'web-202612', PRICES = {starter: '$2.99', plus: '$9.99', pro: '$20.99'}, PERIODS = {starter: 'week', plus: 'month', pro: 'month'};
   /* plan-prices:end */
+  // Parse the catalog's formatted USD values as integer cents before multiplying.
+  function comparable(tier) {
+    const parts = /^\$(\d+)\.(\d{2})$/.exec(PRICES[tier]);
+    const count = {week:52, month:12, year:1}[PERIODS[tier]];
+    if (!parts || !count) return '';
+    const cents = Number(parts[1]) * 100 + Number(parts[2]);
+    return '$' + (cents * count / 100).toFixed(2) + ' over ' + count + ' payments';
+  }
   const priceText = tier => `${PRICES[tier]} a ${PERIODS[tier]}`;
   const LIMITS = {
     analysis: {guest: 2, free: 5, starter: 15, plus: 60, pro: Infinity},
@@ -162,7 +170,7 @@
     try { return await services.call(data); } catch (e) { const code = String(e?.code || '').replace(/^functions\//, ''); const out = new Error(e?.message || 'Request failed.'); out.code = code; throw out; }
   }
   async function checkout(tier) {
-    if (!PRICES[tier]) tier = 'plus';
+    if (!Object.hasOwn(PRICES, tier)) throw new Error('Select a valid membership before checkout.');
     await ready();
     if (state.owner) throw new Error('Owner access is lifetime and complimentary. No checkout is needed.');
     const back = root.location.pathname + root.location.search + root.location.hash;
@@ -177,7 +185,8 @@
     if (!current()) throw accountChanged();
     if (state.verificationRequired) { root.location.href='/auth/verify?returnTo='+encodeURIComponent(back); return; }
     if (state.tester) { rememberReturn(); root.location.href='/pro?plan='+tier+'#plans'; return; }
-    if (state.catalog !== CATALOG) throw new Error('Refresh your membership to confirm the current prices before checkout.');
+    if (state.billingIssue) throw new Error(issueText(state.billingIssue) + ' Manage your current subscription before checkout.');
+    if (state.catalog !== CATALOG || !state.verified) throw new Error('Refresh your membership to confirm the current prices before checkout.');
     const d = await services.call({action: 'checkout', tier, accountUid:uid, catalog:state.catalog, tool: 'analytics'});
     if (!current()) throw accountChanged();
     const url = new URL(d.url);
@@ -247,8 +256,8 @@
     doc.head.append(s);
   }
   const PERKS = {
-    starter: ['FYNX news briefs and Intelligence', 'Six Pro tools · 25 saved workspaces', 'Terminal access starts with Plus'],
-    plus: ['Everything in Essential', 'Terminal Markets desk', 'Portfolio stress tests · 100 saved workspaces'],
+    starter: ['FYNX news briefs and Intelligence', 'Six Pro tools · 25 saved workspaces', 'Terminal · Demo only'],
+    plus: ['Everything in Essential', 'Terminal Markets · 4 panels for watchlist, charts, movers and headlines', 'Portfolio stress tests · 100 saved workspaces'],
     pro: ['Everything in Plus', 'Full Terminal with Quant, Strategy and AI labs', 'Drawdown simulation · 500 saved workspaces']
   };
   function planCard(tier, onBuy, hot) {
@@ -257,6 +266,7 @@
     if (tier === 'pro') c.append(el('span', 'fxp-tag', 'FULL TERMINAL'));
     c.append(el('h3', '', NAMES[tier].toUpperCase()));
     const p = el('div', 'fxp-price', PRICES[tier]); p.append(el('small', '', '/ ' + PERIODS[tier])); c.append(p);
+    c.append(el('small', '', comparable(tier) + ' · renews until canceled'));
     const ul = el('ul'); for (const x of PERKS[tier]) ul.append(el('li', '', x)); c.append(ul);
     const b = el('button', 'fxp-cta' + (hot ? '' : ' alt'), state.tier === tier ? 'Your current plan' : paidMember() ? `Switch to ${NAMES[tier]}` : `Get ${NAMES[tier]}`); b.type = 'button';
     b.disabled = state.tier === tier || ORDER.indexOf(state.tier) > ORDER.indexOf(tier);
@@ -300,6 +310,10 @@
     const plans = el('div', 'fxp-plans'); plans.append(planCard('starter', buy), planCard('plus', buy, true), planCard('pro', buy)); box.append(plans, info, err);
     const fine = el('p', 'fxp-fine');
     fine.append(document.createTextNode(state.signedIn ? 'Secure payment with Stripe. Cancel renewal anytime in Manage subscription. ' : 'You will create or sign in to your free FYNX account first, then choose a plan. '));
+    if (!state.access?.terminal) {
+      fine.append(document.createTextNode('Historical Terminal sample. Guests enter an email in this tab. '));
+      const demo = el('a', '', 'Open free demo'); demo.href = '/terminal?demo=1'; fine.append(demo, document.createTextNode(' · '));
+    }
     const a = el('a', '', 'Compare every plan →'); a.href = '/pro#plans'; fine.append(a);
     if (state.tier === 'guest') { fine.append(document.createTextNode(' · ')); const s = el('a', '', 'Create a free account'); s.href = '/auth/signup?returnTo=' + encodeURIComponent(root.location.pathname + root.location.search + root.location.hash); fine.append(s); }
     box.append(fine); wrap.append(box);
@@ -334,7 +348,7 @@
     const resets = resetText().charAt(0).toLowerCase() + resetText().slice(1);
     const upgrade = state.tier === 'plus' && !state.owner
       ? `Professional removes every daily limit for ${priceText('pro')}.`
-      : `Plus includes the Terminal Markets desk. Professional adds every research lab for ${priceText('pro')}.`;
+      : `Plus includes the Terminal Markets desk with four panels for watchlist, charts, movers and headlines. Professional adds every research lab for ${priceText('pro')}.`;
     c.append(el('p', '', what || `You have reached today's ${WHAT[cat]} on the ${NAMES[state.tier]} plan. ${upgrade} Your allowance ${resets}`));
     const member = paidMember(), target = member ? nextTier() : 'plus';
     const row = el('div', 'row'), b1 = el('button', 'fxp-cta', member ? `How to switch to ${NAMES[target]}` : `Unlock with Plus · ${PRICES.plus} / ${PERIODS.plus}`), b2 = el('button', 'fxp-cta alt', 'See all plans');
@@ -353,7 +367,7 @@
     paint(); listeners.add(paint); return c;
   }
 
-  root.FYNXPlan = {issueText, ready, refresh, charge, server, closePaywall, meter, paywall, lockedCard, chip, checkout, onChange: fn => { listeners.add(fn); return () => listeners.delete(fn); },
+  root.FYNXPlan = {comparable, issueText, ready, refresh, charge, server, closePaywall, meter, paywall, lockedCard, chip, checkout, onChange: fn => { listeners.add(fn); return () => listeners.delete(fn); },
     resetText, get tier() { return state.tier; }, get name() { return nameOf(); }, get owner() { return state.owner; }, get label() { return state.owner ? OWNER_LABEL : NAMES[state.tier]; }, OWNER_LABEL, LIMITS, NAMES, PERIODS, CATALOG, PRICES, PERKS, limitOf};
   // Test hook (scripts/test-fynx-plan-usage.cjs only): inject a fake server and account.
   if (root.__FYNX_PLAN_TEST__) root.FYNXPlan._test = {set(svc, st) { services = svc; state = {...state, ...st}; readyPromise = Promise.resolve(state); }};

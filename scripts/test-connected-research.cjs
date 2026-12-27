@@ -54,7 +54,7 @@ const fixtures={
     const show=async (selector,pattern)=>{await page.locator(selector).filter({hasText:pattern}).first().waitFor();};
     const picture=async name=>{if(process.env.CI_PICTURES)await page.screenshot({path:'/tmp/'+name+'.png'});};
     const fits=async()=>assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),page.url());
-    await go('/');await show('#home','Global financial');await picture('front');
+    await go('/');await show('#home','Check the source');await picture('front');
     await go('/company?symbol=nvda');
     await show('#casebook','Revenue rose');await show('#casebook','Net income fell');await show('#headlines','Quarterly update');
     await show('#history','+25.00%');assert(!await page.getByText('Invalid link').count());

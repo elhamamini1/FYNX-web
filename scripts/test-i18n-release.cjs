@@ -87,3 +87,19 @@ for (const slug of fs.readdirSync(path.join(dist,mediaDir))) {
   }
 }
 console.log(JSON.stringify({validatedTranslations:metric.length,canonicalUrls:urls.length,stories:metric.filter(m=>m.kind==='story').length,initialArticleImages:images,newsEntries:newsRows.length,descriptionTracks}));
+
+// Previously translated archive entries must still open at their bookmarked
+// addresses, including a non-indexed edition. Exercise real article output.
+for (const [slug,codes] of [
+  ['snowflake-pops-10-on-q3-revenue-beat-strong-b44b21',['es','fr','ar','fa','ja']],
+  ['nvidias-10-q-delay-adds-to-investor-anxiety-over-huang-677ce2',['es']]
+]) {
+  for (const code of codes) {
+    const page=doc(code+'/intelligence/'+slug+'/index.html');
+    assert.equal(page.documentElement.lang,C.lang(code).hreflang);
+    assert.ok(page.querySelector('article h1')?.textContent.trim());
+    assert.doesNotMatch(page.body.textContent,/Single report · Coverage traces/);
+    page.defaultView.close();
+  }
+}
+console.log('Six localized Intelligence bookmarks across five languages passed.');

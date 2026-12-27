@@ -46,7 +46,7 @@
       const grid=node('div',null,'member-offers'),next=link('','#','member-next');
       grid.setAttribute('role','radiogroup');
       grid.setAttribute('aria-label','Choose a subscription');
-      const plus=['plus','Plus',P?.PRICES?.plus||'$9.99',P?.PERIODS?.plus||'month',terminal?'Watchlist, price charts, top movers and headlines':'Essential reading plus Terminal Markets'];
+      const plus=['plus','Plus',P?.PRICES?.plus||'$9.99',P?.PERIODS?.plus||'month',terminal?'Watchlist, price charts, top movers and headlines':'Essential plus four Terminal Markets panels'];
       const offers=terminal?[plus,['pro','Professional',P?.PRICES?.pro||'$20.99',P?.PERIODS?.pro||'month','All desks, strategy testing, risk models and AI labs']]:
         [['starter','Essential',P?.PRICES?.starter||'$2.99',P?.PERIODS?.starter||'week',host.dataset?.offer||'News briefs, Intelligence and market comparisons'],plus];
       // A deep link to a full Terminal tool should recommend the plan that opens it.
@@ -63,6 +63,8 @@
         const plan=node('span',name,'member-name');plan.prepend(radio);
         const cost=node('b',price);
         cost.append(node('small',' / '+period));
+        const comparison=P?.comparable?.(tier);
+        if(comparison)detail+=' · '+comparison+' before tax';
         option.append(plan,cost,node('span',detail,'member-detail'));
         grid.append(option);
       });
@@ -195,10 +197,56 @@
     });
     document.querySelector('.fx-article .rt-bar')?.remove();
   }
+  // Never persist authenticated material. Clear the previous body's nodes
+  // even while another account is being checked or the page is in bfcache.
+  function clearBrief(){
+    const body=document.querySelector('[data-reader-loaded]');
+    if(!body)return;
+    body.hidden=true;
+    for(const name of ['summary','points','context','questions','numbers','terms','sources','related','image','research']){
+      body.querySelector('[data-reader-'+name+']')?.replaceChildren();
+    }
+    const preview=document.querySelector('[data-reader-preview]');
+    if(preview)preview.hidden=false;
+  }
+  function retryReading(host,state){
+    const retry=node('button','Retry member evidence','member-next');
+    retry.type='button';
+    retry.addEventListener('click',()=>{last=null;observe(current||state);});
+    host.replaceChildren(node('p','The source brief is available. Member evidence could not be verified.'),retry);
+  }
+  function join(host,s,offer){
+    const box=node('section',null,'reader-join'),actions=node('nav');
+    actions.setAttribute('aria-label','Reader account');
+    if(offer){
+      box.append(node('strong','Inside the member brief'),node('p',offer));
+      const upgrade=link('Compare reading plans','/pro?plan=starter#plans','member-next');
+      actions.append(upgrade);
+    }
+    if(!s?.signedIn)actions.append(link('Sign in','/auth/login?returnTo='+route()),link('Create free account','/auth/signup?returnTo='+route()));
+    else actions.append(link('My account','/profile'));
+    actions.addEventListener('click',event=>{
+      if(!event.target.closest('a'))return;
+      const path=location.pathname+location.search+location.hash;
+      try{
+        sessionStorage.setItem('fynx.reader.return',JSON.stringify({path,at:Date.now(),y:window.scrollY}));
+        if(event.target.closest('.member-next'))sessionStorage.setItem('fynx.plan.return',JSON.stringify({path,at:Date.now()}));
+      }catch{}
+    });
+    box.append(actions);host.replaceChildren(box);
+  }
+  function restorePlace(){
+    try{
+      const key='fynx.reader.return',record=JSON.parse(sessionStorage.getItem(key));
+      if(!record||record.path!==location.pathname+location.search+location.hash||!Number.isFinite(record.y)||Date.now()-record.at>1800000)return;
+      sessionStorage.removeItem(key);
+      window.requestAnimationFrame(()=>{if(window.scrollY===0)window.scrollTo(0,record.y);});
+    }catch{}
+  }
   let target=null,last,run=0;
   function observe(s){
     if(!target)return;
-    const {host,record,article,full}=target;
+    const {host,record,article,full,options}=target;
     const signature=[s?.uid,s?.signedIn,s?.tier,s?.checking,s?.verified,s?.access?.reading,s?.verificationRequired].join('|');
     if(signature===last)return;
     last=signature;
@@ -207,11 +255,14 @@
     const controls=document.querySelector('.reader-reading-controls');
     clearReading();
     document.querySelector('[data-reader-research]')?.replaceChildren();
-    if(loaded)loaded.hidden=true;
-    if(controls)controls.hidden=true;
+    clearBrief();
+    if(controls)controls.hidden=!options;
     host.replaceChildren(node('p','Checking membership…','member-loading'));
     if(s?.checking)return;
     if(!s?.signedIn||!s.uid||!s.verified||s.verificationRequired||!s.access?.reading){
+      if(options&&!s?.verificationRequired&&(!s?.signedIn||s.verified)){
+        join(host,s,options.offer);restorePlace();return;
+      }
       const limited=article?.coverageLevel==='headline-only'&&!article.report?.additional?.length;
       wall(host,s,false,false,limited&&(article.report?.comparisons?.length?'prices':true));
       return;
@@ -226,19 +277,33 @@
       }else{
         // Status has already verified this account's reading entitlement.
         // The separate authenticated comparison must not delay the brief.
+        const preview=document.querySelector('[data-reader-preview]');
+        if(preview)preview.hidden=true;
         full();loaded.hidden=false;
+        restorePlace();
         if(controls)controls.hidden=false;
         host.replaceChildren();
         const insights=document.querySelector('[data-reader-research]')||host;
         let context;
-        try{context=await P.server({action:'coverage',accountUid:s.uid,id:article.id,title:article.title});}
+        try{context=await P.server({action:'coverage',accountUid:s.uid,id:article.id,title:article.title,
+          ...(article.previewVersion===1?{previewVersion:1,edition:article.edition,category:article.category,
+            desk:options?.selector?.desk||null,symbol:options?.selector?.symbol||null}:{})});}
         catch(error){
           if(job===run&&['permission-denied','unauthenticated'].includes(error.code)){
-            loaded.hidden=true;if(controls)controls.hidden=true;clearReading();wall(host,s,false,true);
-          }
+            clearBrief();clearReading();wall(host,s,false,true);
+          }else if(job===run&&article.previewVersion===1)retryReading(host,s);
           return;
         }
         if(job!==run||loaded.hidden)return;
+        const verified=context.article;
+        if(article.previewVersion===1){
+          if(verified?.id===article.id&&verified.sourceUrl===article.sourceUrl&&
+             verified.publishedAt===article.publishedAt&&verified.source===article.source&&
+             verified.title===(article.originalTitle||article.title)&&
+             (!verified.contentExpiresAt||Date.parse(verified.contentExpiresAt)>Date.now())&&
+             (article.coverageLevel==='headline-only'||article.summary===verified.summary))full(verified);
+          else retryReading(host,s);
+        }
         const place=index=>{
           if(job!==run||!loaded.isConnected||loaded.hidden)return;
           const area=perspective(context,index,article);
@@ -257,18 +322,22 @@
     if(!P){wall(t.host,null,false,true);return;}
     P.ready().then(s=>{if(target===t)observe(current||s);});
   }
-  function reader(article,full){
+  function reader(article,full,options){
     let host=document.querySelector('[data-member-brief]');
     if(!host){host=node('div');host.dataset.memberBrief='';document.querySelector('[data-reader-loaded]').before(host);}
-    start({host,article,full});
+    clearBrief();start({host,article,full,options});
   }
   const host=document.querySelector('[data-member-read]');
   if(host)start({host,record:JSON.parse(document.getElementById('member-story').textContent)});
   window.addEventListener('pagehide',()=>{
     if(!target)return;
     ++run;last=null;clearReading();target.host.replaceChildren();
-    const loaded=document.querySelector('[data-reader-loaded]');if(loaded)loaded.hidden=true;
+    clearBrief();
   });
   window.addEventListener('pageshow',e=>{if(e.persisted&&target)P?.refresh().then(observe);});
-  window.FynxMembership={wall,open,reader};
+  function closeReader(){
+    if(!target?.article)return;
+    ++run;target.host.replaceChildren();target=null;clearReading();clearBrief();
+  }
+  window.FynxMembership={wall,open,reader,closeReader};
 })();

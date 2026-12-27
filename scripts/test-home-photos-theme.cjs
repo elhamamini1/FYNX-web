@@ -48,6 +48,16 @@ test('homepage cards are the newest stories with their own, different photos', a
   assert.doesNotMatch(page.doc.querySelector('#landingHeadlineGrid').innerHTML, /img\/context/);
 });
 
+test('a held image keeps the dated article in its original place beside verified photos', async t=>{
+  const items=Array.from({length:12},(_,i)=>story(i));
+  items[1]=story(1,{imageUrl:null,imageError:'editorial_review',reportingType:'Photo',imageCredit:'Agency credit'});
+  const page=await homepage(t,items);
+  assert.equal(ids(page)[1],id(1));assert.equal(pictures(page)[1],undefined);
+  assert.match(page.cards[1].textContent,/Agency credit/);
+  assert.equal(page.cards[1].querySelector('time').dateTime,items[1].publishedAt);
+  assert.equal(pictures(page)[2],photo(2));
+});
+
 test('a photo that fails to load hands its card to the next story with one', async t => {
   const page = await homepage(t, Array.from({length: 12}, (_, i) => story(i)), [photo(2)]);
   assert.deepEqual(ids(page), [0, 1, 3, 4, 5, 6, 7, 8, 10].map(id));

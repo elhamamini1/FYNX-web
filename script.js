@@ -257,7 +257,7 @@ document.querySelectorAll('.mobile-drawer a').forEach(a => {
 
 /* ========= FYNX DOWNLOAD QR (NEW) ========= */
 (function(){
-  const APP_URL = "https://apps.apple.com/us/app/fynx-finance-world/id6752357210";
+  const APP_URL = "https://fynxnews.com/apps#iphone";
   const widget = document.getElementById("fynxDownload");
   const closeBtn = document.getElementById("fynxClose");
   const qrHost = document.getElementById("fynxQr");
@@ -286,8 +286,8 @@ document.querySelectorAll('.mobile-drawer a').forEach(a => {
   if (window.QRCode) {
     new QRCode(qrHost, {
       text: APP_URL,
-      width: 74,
-      height: 74,
+      width: 145,
+      height: 145,
       correctLevel: QRCode.CorrectLevel.M
     });
     const qrEl = qrHost.querySelector("img, canvas");
@@ -297,7 +297,7 @@ document.querySelectorAll('.mobile-drawer a').forEach(a => {
       qrEl.style.padding = "6px";
     }
   } else {
-    qrHost.innerHTML = '<div style="font-size:12px;opacity:.75;line-height:1.2;padding:10px;text-align:center;">QR failed to load.<br>Tap to open App Store.</div>';
+    qrHost.innerHTML = '<div style="font-size:12px;opacity:.75;line-height:1.2;padding:10px;text-align:center;">QR failed to load.<br>Tap to open mobile access.</div>';
   }
 
   let lastY = window.scrollY || 0;
@@ -312,8 +312,10 @@ document.querySelectorAll('.mobile-drawer a').forEach(a => {
     engaged = (window.scrollY || 0) > window.innerHeight * 1.5 && Date.now() - loadedAt > 8000;
     return engaged;
   }
+  const consentVisible = () => !!document.documentElement.style.getPropertyValue('--fynx-consent-room');
+  window.addEventListener('fynx:consent-banner', applyInitialState);
   function applyInitialState(){
-    if (downloadDismissed) { widget.classList.add("is-hidden"); return; }
+    if (consentVisible() || downloadDismissed) { widget.classList.add("is-hidden"); return; }
     if (!isMobile()) {
       widget.classList.toggle("is-hidden", !engagedNow());
       return;
@@ -322,7 +324,7 @@ document.querySelectorAll('.mobile-drawer a').forEach(a => {
   }
 
   function onScroll(){
-    if (downloadDismissed) return;
+    if (downloadDismissed || consentVisible()) return;
     if (!isMobile()) { if (engagedNow()) widget.classList.remove("is-hidden"); return; }
     const y = window.scrollY || 0;
     const goingDown = y > lastY;

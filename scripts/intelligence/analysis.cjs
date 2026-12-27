@@ -164,4 +164,10 @@ async function aiNarrative(facts, {apiKey, model = 'claude-haiku-5-5', fetchImpl
   return {status: 'rejected'};
 }
 
-module.exports = {instrumentStats, macroContext, catalysts, dataAnalysis, aiNarrative, validateNarrative, priceText, fmtDate, sinceText, RATE_SYMBOLS};
+// A session-to-date observation is never an event-study window.
+function comparison(s, report) {
+  if (!Number.isFinite(Date.parse(s.asOf)) || !Number.isFinite(Date.parse(report.publishedAt))) return 'Timing unavailable';
+  const timing = Date.parse(s.asOf)<Date.parse(report.publishedAt) ? 'Before publication' : 'At or after publication';
+  return timing+' · '+(s.unit==='bp'?'basis points':'percent')+' vs prior close · 21 trading intervals for one month. No event response measured.';
+}
+module.exports = {comparison, instrumentStats, macroContext, catalysts, dataAnalysis, aiNarrative, validateNarrative, priceText, fmtDate, sinceText, RATE_SYMBOLS};

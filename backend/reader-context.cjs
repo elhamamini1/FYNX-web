@@ -26,6 +26,10 @@ function analyze(rows,{title,id},now=Date.now()){
 }
 let cache;
 async function coverage(data){
+ // The caller has already authenticated and verified reading access.
+ // Independent research failures must not discard a verified member brief.
+ const article=data.previewVersion===1 ?
+   require('./market-feed').memberArticle(data).catch(()=>null) : null;
  const now=Date.now();
  if(!cache||now-cache.at>300000){
   try{
@@ -36,6 +40,6 @@ async function coverage(data){
    cache={at:now,rows:payload.articles};
   }catch{ /* Access to the source brief does not depend on this comparison. */ }
  }
- return analyze(cache?.rows||[],data,now);
+ return {...analyze(cache?.rows||[],data,now),...(article?{article:await article}:{})};
 }
 module.exports={analyze,coverage};

@@ -122,7 +122,7 @@
     const peerFailure = !loadFailed && !sourceFailed && (cryptoTab ? partialFailure.stocks : partialFailure.crypto);
     replaceBody(body, '<p class="fx-movers-desc">' + esc(meta[2]) + '</p>'
       + (list.length ? list.map(r => row(r, tab)).join('') : '<p class="fx-movers-desc">No verified movers are available for this category. Open the scanner for additional coverage.</p>')
-      + '<p class="fx-movers-foot"><span class="fx-movers-quality" role="status">' + esc(quality.label) + '</span> · Source: ' + src + (ago(asOf) ? ' · as of ' + esc(ago(asOf)) : '') + ' · Stock data may be delayed. Not a recommendation.'
+      + '<p class="fx-movers-foot"><span class="fx-movers-quality" role="status">' + esc(quality.label) + '</span> · Source: ' + src + (ago(asOf) ? ' · as of ' + esc(new Date(asOf).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}))+' · '+esc(ago(asOf)) : '') + ' · Stock data may be delayed. Not a recommendation.'
       + (showingPrior ? ' <span role="status">Update failed. Showing the previous snapshot.</span> ' + retryMarkup() + '' : peerFailure ? ' <span role="status">Update failed for ' + (cryptoTab ? 'stock' : 'crypto') + ' movers. This snapshot remains verified.</span> ' + retryMarkup() + '' : '') + '</p>');
   }
   async function load(host) {

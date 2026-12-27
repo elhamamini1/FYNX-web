@@ -11,7 +11,7 @@ function activate(root, ids, {version}) {
   for (const [key, id] of Object.entries(ids)) { if (!/^price_[A-Za-z0-9]{8,}$/.test(id)) throw Error('Not a Stripe price ID: ' + key); const [tier, interval] = key.split('.'), slot = new RegExp(`(line\\('${tier}', '${interval}', \\d+, )null\\)`); if (!slot.test(block)) throw Error('No open price for ' + key); block = block.replace(slot, `$1'${id}')`); }
   if (/, null\)/.test(block)) throw Error('Every new price needs its Stripe ID.');
   write(file, code.slice(0, at) + block.replace('approved: false', 'approved: true') + code.slice(end));
-  for (const m of ['backend/consumer-catalog.cjs', 'content/plans-section.cjs']) delete require.cache[path.join(root, m)];
+  for (const m of ['backend/consumer-catalog.cjs', 'content/plans-section.cjs']) delete require.cache[require.resolve(path.join(root, m))];
   const {active} = require(path.join(root, file)), {find} = require(path.join(root, 'content/plans-section.cjs')); if (!active.prices.some(p => p.interval === 'year')) throw Error('The new prices did not become active.');
   // The plan definitions carry the default price of each plan.
   let core = read('backend/consumer-core.cjs'); for (const t of ['starter', 'plus', 'pro']) { const p = find(active, t, 'month'); if (p) core = core.replace(new RegExp(`(${t}:\\{name:'[A-Za-z]+',cents:)\\d+(,interval:)'[a-z]+'`), `$1${p.cents}$2'${p.interval}'`); } write('backend/consumer-core.cjs', core);
@@ -21,7 +21,7 @@ function activate(root, ids, {version}) {
 // Writes the plans section, the script prices and, only while an approved trial exists, the trial sentence.
 function putOnPage(root, active, {version}) {
   const read = f => fs.readFileSync(path.join(root, f), 'utf8'), write = (f, s) => fs.writeFileSync(path.join(root, f), s), {render, find, usd} = require(path.join(root, 'content/plans-section.cjs')), {OFFERS, valid} = require(path.join(root, 'backend/consumer-offers.cjs')), trialDays = OFFERS.find(o => valid(o) && o.kind === 'trial')?.days || 0;
-  let page = read('pro.html'); const start = page.indexOf('<section id="plans"'), stop = page.indexOf('<div class="fxm-show">'); if (start < 0 || stop < start) throw Error('Plans section not found');
+  let page = read('pro.html'); const start = page.indexOf('<section id="plans"'), stop = page.indexOf('<section class="fxm-cert"'); if (start < 0 || stop < start) throw Error('Plans section not found');
   page = page.slice(0, start) + render(active, {trialDays}) + '\n' + page.slice(stop); page = page.replace(/data-web-catalog="web-\d{6}"/, `data-web-catalog="${active.id}"`);
   if (!page.includes('/assets/js/plan-period.js')) page = page.replace(/<script src="\/assets\/js\/fynx-plan\.js/, m => `<script src="/assets/js/plan-period.js?v=${version}" defer></script>\n${m}`); write('pro.html', page);
   const home = path.join(root, 'index.html'), landing = path.join(root, 'scripts/build-landing-plans.cjs'); if (fs.existsSync(home) && fs.existsSync(landing)) write('index.html', require(landing).build(read('index.html'), active));

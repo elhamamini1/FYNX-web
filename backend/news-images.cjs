@@ -17,7 +17,7 @@ const MAX_BYTE_CACHE = 20 * 1024 * 1024, COLLECTION = 'fynxPublicNewsImages';
 const PROXY_BASE = 'https://us-central1-fynx-c7a28.cloudfunctions.net/webMarketFeed';
 const GOOGLE_PREVIEW_BASE = 'https://fynxfinanceworld.vercel.app/fn/preview.js';
 const HASH = /^[a-f0-9]{64}$/;
-const ERRORS = new Set(['invalid_source','no_image_metadata','preview_unavailable','unsafe_url','dns_failed','timeout','http_error','invalid_content_type','invalid_image','too_large','redirect_limit','invalid_encoding','network_error']);
+const ERRORS = new Set(['editorial_review','invalid_source','no_image_metadata','preview_unavailable','unsafe_url','dns_failed','timeout','http_error','invalid_content_type','invalid_image','too_large','redirect_limit','invalid_encoding','network_error']);
 const HTTP_ERRORS=new Set([400,401,403,404,408,410,429,500,502,503,504]);
 for(const status of HTTP_ERRORS)for(const prefix of ['http_','preview_http_','preview_google_http_'])ERRORS.add(prefix+status);
 for(const code of ['preview_google_signature_missing','preview_decode_failed','preview_timeout'])ERRORS.add(code);
@@ -243,13 +243,14 @@ function createService(options = {}) {
   function remember(record){const previous=cache.get(record.id);if(!previous||previous.checkedAt<=record.checkedAt){cache.delete(record.id);cache.set(record.id,record);}while(cache.size>MAX_ENTRIES)cache.delete(cache.keys().next().value);if(record.imageURL){const key=record.id+':'+record.imageHash;mappings.delete(key);mappings.set(key,record);while(mappings.size>MAX_ENTRIES)mappings.delete(mappings.keys().next().value);}}
   const proxyURL=record=>PROXY_BASE+'?'+new URLSearchParams({kind:'image',id:record.id,v:record.imageHash});
   function unavailable(row,error,now){return {...row,imageKind:null,imageProvider:null,imageCredit:null,imagePhotographerURL:null,imageProviderURL:null,imageUrl:null,imageWidth:null,imageHeight:null,imageOrigin:null,imageStatus:'unavailable',imageError:error,imageCheckedAt:new Date(now).toISOString()};}
-  function publicRow(row,record){return {...row,imageKind:record.imageURL?(record.origin==='unsplash'?'illustrative':'publisher'):null,imageProvider:record.origin==='unsplash'?'unsplash':null,imageCredit:record.credit||null,imagePhotographerURL:record.photographerURL||null,imageProviderURL:record.providerURL||null,imageUrl:record.imageURL?(record.origin==='unsplash'?record.imageURL:proxyURL(record)):null,imageWidth:record.width,imageHeight:record.height,imageOrigin:record.origin,imageStatus:record.imageURL?'available':'unavailable',imageError:record.error,imageCheckedAt:new Date(record.checkedAt).toISOString()};}
+  function publicRow(row,record){return {...row,...(record.refererURL!==record.sourceURL&&Reader.safeURL(record.refererURL)?{publisherURL:record.refererURL}:{}),imageKind:record.imageURL?(record.origin==='unsplash'?'illustrative':'publisher'):null,imageProvider:record.origin==='unsplash'?'unsplash':null,imageCredit:record.credit||null,imagePhotographerURL:record.photographerURL||null,imageProviderURL:record.providerURL||null,imageUrl:record.imageURL?(record.origin==='unsplash'?record.imageURL:proxyURL(record)):null,imageWidth:record.width,imageHeight:record.height,imageOrigin:record.origin,imageStatus:record.imageURL?'available':'unavailable',imageError:record.error,imageCheckedAt:new Date(record.checkedAt).toISOString()};}
   async function inspect(row,now,budget){
     const sourceURL=Reader.safeURL(row.url),end=Math.min(budget.end,Date.now()+metadataTimeoutMs);
     const base={version:1,id:row.id,sourceURL,refererURL:sourceURL,checkedAt:now,width:null,height:null,imageURL:null,imageHash:null,origin:null,error:'no_image_metadata',cacheUntil:now+MISS_MS,mappingUntil:now+MISS_MS};
     const fetch=(url,config)=>{const remaining=end-Date.now();if(budget.expired||remaining<=0)throw failure('timeout');return deadline(request(url,{...config,timeoutMs:remaining}),remaining,'timeout',end===budget.end?()=>{budget.expired=true;}:undefined);};
     const attempt=async candidate=>{
       if(!safeRemoteURL(candidate.url))throw failure('unsafe_url');
+      if(require('./news-presentation.cjs')({imageUrl:candidate.url}).reviewReason)return {...base,error:'editorial_review'};
       let response;
       const config={maxBytes:131072,prefix:true,headers:{Accept:'image/webp,image/png,image/jpeg',Range:'bytes=0-131071'}};
       const refererURL=Reader.safeURL(candidate.publisherURL)||sourceURL;
@@ -279,6 +280,7 @@ function createService(options = {}) {
             // Retain the exact resolved publisher even when it has no preview photo.
             // The reader still has to verify permissions and the article title.
             if(Reader.safeURL(preview.url))base.refererURL=Reader.safeURL(preview.url);
+            if(/^AP Photo\/[^()<>\n]{2,100}$/i.test(preview.photoCredit||''))base.credit=preview.photoCredit;
             if(!preview.image)return base;
             if(!Reader.safeURL(preview.url)||new URL(preview.url).hostname==='news.google.com')throw failure('preview_unavailable');
             return await attempt({url:preview.image,publisherURL:preview.url,origin:'publisher-preview'});
@@ -327,7 +329,7 @@ function createService(options = {}) {
         if(!record.imageURL&&record.error==='timeout'&&(budget.expired||Date.now()>=budgetEnd))return null;
         // Retain still-issued publisher artwork through a transient metadata outage.
         if(!record.imageURL&&old?.imageURL&&old.origin!=='unsplash'&&validRecord(old,now)&&/timeout|network|dns|429|50[234]/.test(record.error))return old;
-        if(!record.imageURL&&illustrations.enabled()&&!budget.expired&&Date.now()<budgetEnd){
+        if(!record.imageURL&&record.error!=='editorial_review'&&!require('./news-presentation.cjs')(row).reviewReason&&illustrations.enabled()&&!budget.expired&&Date.now()<budgetEnd){
           const photo=await deadline(illustrations.resolve(row,{previous:old,timeoutMs:budgetEnd-Date.now()}),budgetEnd-Date.now(),'timeout',()=>{budget.expired=true;}).catch(()=>null);
           if(photo?.url)record={...record,imageURL:photo.url,imageHash:hash(photo.url),origin:'unsplash',width:dimension(photo.width),height:dimension(photo.height),error:null,cacheUntil:now+SUCCESS_MS,mappingUntil:now+MAPPING_MS,kind:photo.kind,provider:photo.provider,credit:photo.credit,photographerURL:photo.photographerURL,providerURL:photo.providerURL,photoID:photo.photoID};
         }

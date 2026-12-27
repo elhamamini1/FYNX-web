@@ -9,7 +9,7 @@ const { runInNewContext } = require('node:vm');
 const html = readFileSync(join(__dirname, '..', 'open-app.html'), 'utf8');
 const handoff = html.match(/<script>\s*(const APP_STORE_URL[\s\S]*?)<\/script>/);
 assert.ok(handoff, 'Expected to find the native app handoff script');
-const appStoreURL = 'https://apps.apple.com/app/id6752357210';
+const appStoreURL = '/apps#iphone';
 
 function startPage(href = 'https://www.fynxfinanceworld.com/open-app.html') {
   const history = [];
@@ -63,14 +63,14 @@ function startPage(href = 'https://www.fynxfinanceworld.com/open-app.html') {
   };
 }
 
-test('without a native app opening, Safari receives the App Store fallback', () => {
+test('without a native app opening, Safari receives the mobile help fallback', () => {
   const page = startPage();
   assert.equal(page.history[0], 'fynx://auth/web-login?returnTo=');
   page.fireTimers();
   assert.equal(page.history[1], appStoreURL);
 });
 
-test('backgrounding Safari cancels fallback before it can reopen the App Store', () => {
+test('backgrounding Safari cancels fallback before it can reopen the mobile help', () => {
   const page = startPage();
   page.hide();
   page.fireTimers();
@@ -99,8 +99,8 @@ test('handoff continues to pass the original encoded returnTo argument', () => {
   assert.equal(page.history[0], 'fynx://auth/web-login?returnTo=' + encodeURIComponent(target));
 });
 
-test('manual App Store recovery and accessibility remain available', () => {
-  assert.match(html, /<a href="https:\/\/apps\.apple\.com\/app\/id6752357210">open it in the App Store<\/a>/);
+test('manual mobile help recovery and accessibility remain available', () => {
+  assert.match(html, /<a href="\/apps#iphone">check iPhone availability and use the web workspace<\/a>/);
   assert.match(html, /<div class="card" role="status" aria-live="polite">/);
   assert.match(html, /<span class="spinner" aria-hidden="true"><\/span>/);
   assert.match(html, /prefers-reduced-motion:\s*reduce/);

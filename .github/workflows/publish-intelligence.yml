@@ -25,8 +25,15 @@ jobs:
         with: {ref: main}
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
+      - name: Restore publication counters
+        uses: actions/cache/restore@v4
+        with:
+          path: .intelligence-cycles.json
+          key: intelligence-cycles-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: intelligence-cycles-
       - name: Build Intelligence
         env:
+          INTELLIGENCE_RESULT: ${{ runner.temp }}/intelligence-result.json
           INTELLIGENCE_MAX_NEW: ${{ github.event.inputs.max_new || '30' }}
         run: node scripts/build-intelligence.cjs
       - name: Check pages
@@ -42,3 +49,14 @@ jobs:
           git commit -q -m "Intelligence: refresh $(date -u +%Y-%m-%dT%H:%MZ)"
           for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 5; done
           exit 1
+      - name: Report publication health
+        if: always()
+        env:
+          RESULT: ${{ job.status }}
+        run: node scripts/intelligence/cycles.cjs .intelligence-cycles.json "$RUNNER_TEMP/intelligence-result.json"
+      - name: Remember publication counters
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .intelligence-cycles.json
+          key: intelligence-cycles-${{ github.run_id }}-${{ github.run_attempt }}

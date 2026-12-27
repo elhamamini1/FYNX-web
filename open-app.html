@@ -76,11 +76,11 @@
 <div class="card" role="status" aria-live="polite">
     <p class="title"><span class="spinner" aria-hidden="true"></span>Opening FYNX…</p>
     <p class="text">If the app is installed, it will open now. Confirm login inside the app.</p>
-    <p class="text" style="margin-top:10px;">If FYNX does not open, you can <a href="https://apps.apple.com/app/id6752357210">open it in the App Store</a>.</p>
+    <p class="text" style="margin-top:10px;">If FYNX does not open, you can <a href="/apps#iphone">check iPhone availability and use the web workspace</a>.</p>
   </div>
 
   <script>
-    const APP_STORE_URL = "https://apps.apple.com/app/id6752357210";
+    const APP_STORE_URL = "/apps#iphone";
 
     // Where we want the app to send the user back after confirm (app-return)
     const url = new URL(window.location.href);
@@ -91,7 +91,7 @@
     const deepLink = `fynx://auth/web-login?returnTo=${encodeURIComponent(returnTo)}`;
 
     // Safari can suspend timers while the native app is foregrounded.
-    // Never redirect to the App Store after the user successfully left this page.
+    // Never redirect to the mobile help page after the user successfully left this page.
     let appOpened = false;
     let fallbackTimer;
     const cancelFallback = () => {
@@ -106,7 +106,7 @@
     // Keep the existing native URL scheme and returnTo handoff unchanged.
     window.location.href = deepLink;
 
-    // If the app was not opened, take the user to the App Store.
+    // If the app was not opened, take the user to the mobile help page.
     fallbackTimer = setTimeout(() => {
       if (!appOpened && document.visibilityState !== "hidden") {
         window.location.href = APP_STORE_URL;

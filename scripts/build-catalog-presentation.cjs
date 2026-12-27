@@ -3,8 +3,16 @@
 const fs=require('node:fs'),path=require('node:path'),{JSDOM}=require('jsdom');
 const groups=require('../content/company-products.cjs'),{esc}=require('./product-seo-content.cjs');
 function build(root=path.resolve(__dirname,'..')){
- fs.writeFileSync(path.join(root,'assets/js/company-products-data.js'),'/* Generated from content/company-products.cjs. */\nwindow.FynxCompanyProducts = '+JSON.stringify(groups).replace(/</g,'\\u003c')+';\n');
- const file=path.join(root,'products.html');let html=fs.readFileSync(file,'utf8');const dom=new JSDOM(html,{includeNodeLocations:true}),edits=[];
+ fs.writeFileSync(path.join(root,'assets/js/company-products-data.js'),'/* Generated from content/company-products.cjs. */\nwindow.FynxCompanyProducts = '+JSON.stringify(groups, (key,value)=>key==='href' && value.startsWith('/') ? value.replace(/\.html(?=[?#]|$)/,'') : value).replace(/</g,'\\u003c')+';\n');
+ const file=path.join(root,'products.html');let html=fs.readFileSync(file,'utf8');const added=require('./build-company-products.cjs').cards(groups.filter(group=>group.id==='more-tools'));
+ const marker='<!-- extended-tools -->';
+ html=html.replace(/<!-- extended-tools -->[\s\S]*?<!-- extended-tools -->/,'');
+ // A full catalog rebuild may have already emitted this group without markers.
+ html=html.replace(/<section class="fp-group" data-product-group id="products-more-tools"[^>]*>[\s\S]*?<\/section>/,'');
+ const at=html.indexOf('</section>',html.indexOf('id="products-business"'));
+ if(!html.includes('id="products-business"') || at<0)throw Error('Missing product sections');
+ html=html.slice(0,at+10)+marker+added+marker+html.slice(at+10);
+ const dom=new JSDOM(html,{includeNodeLocations:true}),edits=[];
  for(const item of groups.flatMap(g=>g.items)){
   const li=[...dom.window.document.querySelectorAll('[data-product-item]')].find(li=>li.querySelector('.fp-item-title')?.firstChild?.textContent.trim()===item.name);
   if(!li)throw Error('Missing catalog product: '+item.name);

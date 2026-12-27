@@ -38,6 +38,10 @@ test('one missing live quote keeps its last dated row', async () => {
 test('homepage plan prices are the ones on sale', () => {
   assert.equal(plans.build(html), html, 'run node scripts/build-landing-plans.cjs');
   const section = html.match(/<!-- landing-plans:start -->[\s\S]*<!-- landing-plans:end -->/)[0], pro = fs.readFileSync(path.join(root, 'pro.html'), 'utf8');
+  assert.equal((section.match(/Demo only/g)||[]).length,2);
+  assert.equal((section.match(/href="\/terminal\?demo=1"/g)||[]).length,2);
+  assert.match(section,/Markets desk · 4 panels/);
+  assert.match(section,/href="\/pro#billing-help"/);
   for (const p of require('../backend/consumer-catalog.cjs').active.prices) for (const page of [section, pro]) assert.ok(page.includes(plans.usd(p.cents)), plans.usd(p.cents));
 });
 test('the homepage names its operator and promises no results', () => {
@@ -49,4 +53,16 @@ test('the homepage names its operator and promises no results', () => {
 test('the 95% range matches the Wilson score formula', () => {
   const near = (a, b) => a.forEach((x, i) => assert.ok(Math.abs(x - b[i]) < 0.05, a + ' vs ' + b));
   near(study.interval(4, 193), [0.81, 5.21]); near(study.interval(0, 10), [0, 27.75]); near(study.interval(10, 10), [72.25, 100]);
+});
+
+test('saved home lead is dated, sourced and never combines different observations',()=>{
+  const saved = require('./landing-quotes.json');
+  const snippet = data => quotes.build(html,data).match(/<div id="fw-lead">([\s\S]*?)<\/div>/)[1];
+  const copy = quotes.pick(snapshot(123.45),now);
+  assert.match(snippet(copy),/Saved ETF prices.*Dec 26, 2026.*Yahoo Finance.*QQQ \$123.45.*DIA \$123.45/);
+  copy.quotes.QQQ.asOf='2026-12-25T15:00:00Z';
+  assert.doesNotMatch(snippet(copy),/Saved ETF|123.45/);
+  assert.match(snippet(copy),/href="\/intelligence\/"/);
+  assert.equal(quotes.build(quotes.build(html,saved),saved),html);
+  assert.ok(html.indexOf('class="cta-buttons"')<html.indexOf('class="fw-summary"'));
 });

@@ -8,6 +8,7 @@ const proCatalog = require('../assets/js/pro-catalog.js');
 const metric = () => ({monthlyVolume:null, competition:null, source:null});
 const clean = href => href.replace(/\/index\.html(?=$|[?#])/g,'/').replace(/\.html(?=$|[?#])/g,'');
 const keywords = {
+  "FYNX Mobile tour": {"primaryKeyword": "fynx iphone app features", "secondaryKeywords": ["trading journal app screens", "iphone app guide"], "intent": "informational"},
   "Company Intelligence": {"primaryKeyword": "stock research by ticker", "secondaryKeywords": ["SEC annual financials", "company earnings and insider trades"], "intent": "workspace"},
   "Stock Ideas": {"primaryKeyword": "stock screening ideas", "secondaryKeywords": ["quality stock screens", "dividend stock screener"], "intent": "workspace"},
   "Fair Value": {"primaryKeyword": "stock fair value calculator", "secondaryKeywords": ["valuation methods", "implied growth calculator"], "intent": "workspace"},
@@ -666,14 +667,21 @@ for (const [slug, row] of Object.entries(toolDetails)) {
     related:guide[5].map(id=>'/tools/'+(aliases[id]||id))});
 }
 // Further curated groups are appended below. The engine consumes this live registry.
-const landingByName = {'My workspace':'/tools/saved-research-workspace','Finance World':'/','My accounts':'/tools/trading-account-analytics','Trading Journal':'/tools/trading-journal','Your News':'/news/personalized-financial-news','Advertising & partnerships':'/partnerships'};
+const landingByName = {
+  'Account settings':'/help', 'Community vote':'/products',
+  'Cross-market strength heatmap':'/tools/research-heatmap', 'Stock trade risk':'/tools/stock',
+  'My workspace':'/tools/saved-research-workspace','Finance World':'/','My accounts':'/tools/trading-account-analytics','Trading Journal':'/tools/trading-journal','Your News':'/news/personalized-financial-news','Advertising & partnerships':'/partnerships'};
 function strategies() {
   return catalog.flatMap(group=>group.items.map(item=>{
     const href=clean(item.href), external=/^https?:/.test(href), landingUrl=landingByName[item.name]||href.split('?')[0];
-    const p=products.find(p=>(p.catalogNames||[]).includes(item.name));
+    const p=products.find(p=>(p.catalogNames||[]).includes(item.name)) ||
+      (group.id==='more-tools' && !landingByName[item.name] && products.find(p=>clean('/'+p.file)===landingUrl));
+    // Additional library entries already have a curated task and description.
+    // Do not infer traffic, availability or research metrics for those entries.
+    const library=group.id==='more-tools' ? {primaryKeyword:item.name.toLowerCase(),intent:item.description,secondaryKeywords:[]} : {};
     return {name:item.name,href,landingUrl,eligibility:external?'external-canonical':p?'public-product':'public-information',
       reason:external?'The product owns a separate public website; retain its canonical destination and availability.':landingByName[item.name]?'Use a public explanation while preserving the existing functional or account destination.':'Preserve the established public URL and improve its unique page content.',
-      ...(p?{primaryKeyword:p.primaryKeyword,secondaryKeywords:p.secondaryKeywords,intent:p.intent}:keywords[item.name]||{}),status:p?.availability||item.status||'information',metrics:metricsFor(p||keywords[item.name])};
+      ...(p?{primaryKeyword:p.primaryKeyword,secondaryKeywords:p.secondaryKeywords,intent:p.intent}:keywords[item.name]||library),status:p?.availability||item.status||'information',metrics:metricsFor(p||keywords[item.name])};
   }));
 }
 module.exports = {products, get catalogStrategies(){return strategies();}};
