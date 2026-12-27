@@ -9,7 +9,11 @@ const output = process.env.FYNX_DEMO_SCREENSHOTS;
 const engine = process.env.FYNX_DEMO_WEBKIT ? webkit : chromium;
 
 async function exercise(browser,base,width,theme) {
-  const page = await browser.newPage({viewport:{width,height:width<700?844:940},reducedMotion:'reduce'});
+  const iphone = engine === webkit && width === 390;
+  const page = await browser.newPage({
+    viewport:{width,height:width<700?844:940}, reducedMotion:'reduce',
+    ...(iphone ? {isMobile:true,hasTouch:true,userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1'} : {})
+  });
   const errors = [], requests = [];
   page.setDefaultTimeout(20000);
   page.on('pageerror',err=>errors.push(err.message));
@@ -62,8 +66,12 @@ async function exercise(browser,base,width,theme) {
     assert.equal(await item('#fx-deskbar-list .fx-desk').count(),22);
     assert.equal(await item('#fx-deskbar-list .demo-lock').count(),21);
     assert.equal(await item('#fx-course-btn.demo-lock,#fx-course-m.demo-lock').count(),2);
-    if (width>760) {
-      await press('#fx-course-btn');
+    if (width>760 || iphone) {
+      if (iphone) {
+        await press('#fx-mmenu');
+        await press('#fi-tools');
+      }
+      await press(iphone?'#fx-course-m':'#fx-course-btn');
       assert.equal(await item('#demo-title').textContent(),'Terminal Course');
       await press('[data-return]');
     }
@@ -85,9 +93,11 @@ async function exercise(browser,base,width,theme) {
     await press('#b-movers button');
     await press('#b-perf button');
     await press('#perf-tabs button:text-is("3M")');
+    if (iphone) await press('#fx-mmenu');
     await item('#fx-command').fill('bitcoin');
     await press('.pd-sug [data-symbol=BTCUSD]');
     assert.match(await item('#t-focus').textContent(),/BTCUSD/);
+    if (iphone) await press('#fx-mmenu');
     await item('#fx-command').fill('gold');
     await item('#fx-command').press('Enter');
     assert.match(await item('#t-focus').textContent(),/XAUUSD/);
@@ -118,6 +128,7 @@ async function exercise(browser,base,width,theme) {
     await item('.demo-locked:visible').waitFor();
     assert.equal(await item('.tp:visible').count(),0);
     await press('[data-return]');
+    if (iphone) await press('#fx-mmenu');
     await press('.fx-desk:text-is("WORLD")');
     await item('.demo-locked img').evaluate(i=>i.decode());
     await snap('locked');
@@ -126,6 +137,7 @@ async function exercise(browser,base,width,theme) {
     assert.equal(await item('#fx-main .tp:not(.demo-preview):visible').count(),10);
     assert.match(await item('#t-focus').textContent(),/XAUUSD/);
     assert.equal(await item('#focus-tabs button.on').textContent(),'1M');
+    if (iphone) await press('#fx-mmenu');
     await item('#fx-command').fill('DESK QUANT');
     await item('#fx-command').press('Enter');
     assert.equal(await item('#demo-title').textContent(),'Quant');
@@ -133,7 +145,10 @@ async function exercise(browser,base,width,theme) {
     if(width>=1024){
       await press('#fx-tb-research');
       await press('#fx-tb-research-menu button:has-text("AI Lab")');
-    }else await press('.fx-desk:text-is("AI LAB")');
+    }else {
+      if (iphone) await press('#fx-mmenu');
+      await press('.fx-desk:text-is("AI LAB")');
+    }
     assert.equal(await item('#demo-title').textContent(),'AI Lab');
     await press('.demo-locked [data-upgrade]');
     await el('.member-next').waitFor();

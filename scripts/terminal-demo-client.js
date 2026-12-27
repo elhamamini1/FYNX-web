@@ -299,7 +299,8 @@ $('fx-finder-form').onsubmit = event=>{event.preventDefault();$('fx-finder-list'
 const suggestions = el('ul','pd-sug');
 suggestions.hidden = true;
 $('fx-cmd-form').append(suggestions);
-const choose = id=>{suggestions.hidden=true;command.value='';command.blur();focusOn(id);};
+// Submit the same way as Enter so the iPhone menu dismisses before the chart changes.
+const choose = id=>{command.value=id; $('fx-cmd-form').requestSubmit();};
 command.oninput=()=>{
   const results = command.value.trim()?matches(command.value).slice(0,5):[];
   suggestions.hidden=!results.length;

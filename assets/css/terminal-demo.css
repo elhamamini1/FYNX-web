@@ -70,6 +70,9 @@ html body.fx-demo .demo-prompt button:hover { filter:brightness(1.2) }
   html body.fx-demo :is(#demo-prev,#demo-next) { width:38px }
   .fx-demo .demo-locked:not([hidden]) { min-height:65dvh }
 }
+/* The full-height inspector must cover the sticky iPhone header (z-index 80). */
+html.fi-ready body.fx-demo .fx-inspect { z-index:81; padding-top:env(safe-area-inset-top) }
+html.fi-ready body.fx-demo #fx-inspect-close { width:44px; height:44px; flex-shrink:0 }
 html.fi-ready body.fx-demo>.demo-controls {
   order:0; width:100%; margin:0; padding:5px 10px; justify-content:center; flex-wrap:wrap; border-bottom:1px solid var(--ln);
 }
