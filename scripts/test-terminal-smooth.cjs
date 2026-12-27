@@ -50,3 +50,49 @@ test('trade job: a source that refuses is reported apart from a real fault', {sk
   const run = spawnSync(process.execPath, [path.join(root, 'scripts/refresh-trade-flows.cjs'), path.join(dir, 'out')], {env: {...process.env, PATH: dir + path.delimiter + process.env.PATH}, encoding: 'utf8'});
   fs.rmSync(dir, {recursive: true}); assert.equal(run.status, 75); assert.match(run.stderr, /CEPII did not answer/);
 });
+
+
+test('concurrent reads share a request, failures and successful reads are both released', async () => {
+  const src = read('assets/js/terminal/app.js');
+  const code = src.slice(src.indexOf('  const reads = new Map()'), src.indexOf('  async function research('));
+  let calls = 0;
+  const get = new Function('fetch', code+';return getJSON;')(async () => {
+    calls++;
+    return {ok:calls > 1, status:503, text:async()=>JSON.stringify({calls})};
+  });
+  const a = get('/history'), b = get('/history');
+  assert.equal(a,b);
+  await assert.rejects(a,/503/);
+  assert.deepEqual(await get('/history'), {calls:2});
+  assert.deepEqual(await get('/history'), {calls:3});
+});
+
+test('a calculation can finish for a remaining panel, stops after both views close and can retry', async () => {
+  const src = read('assets/js/terminal/quantlab.js');
+  const code = src.slice(src.indexOf('  function viewJob('),src.indexOf('  /* --- linear algebra'));
+  const job = new Function(code+';return viewJob;')(), cache = new Map();
+  const one = {isConnected:true}, two = {isConnected:true};
+  const run = async check => {check(); return 42;};
+  const a = job(cache,'first',one,run);
+  assert.equal(job(cache,'first',two,run),a);
+  one.isConnected = false;
+  assert.equal(await a,42);
+  assert.equal(cache.get('first').views,null);
+  const b = job(cache,'other',two,run);
+  two.isConnected = false;
+  await assert.rejects(b,{name:'AbortError'});
+  assert.ok(!cache.has('other'));
+  two.isConnected = true;
+  assert.equal(await job(cache,'other',two,run),42);
+});
+
+test('yielding between training steps preserves model outputs',async () => {
+  const X = Array.from({length:120},(_,i)=>[i/120,Math.sin(i)]);
+  const y = X.map(([x,z])=>Number(x+z>0));
+  for (const [fit,args] of [[ML.mlpFit,[X,y,{epochs:3}]],[ML.forestFit,[X,y,{trees:4}]],
+    [ML.gbmFit,[X,y,{rounds:4}]],[ML.gmmFit,[X,2,{iters:4}]]]) {
+    const original = fit(...args), sliced = await fit(...args,()=>{});
+    for(const row of X) assert.deepEqual(sliced.predict(row),original.predict(row));
+  }
+  assert.deepEqual(await ML.egNull(60,42,7,()=>{}),ML.egNull(60,42,7));
+});

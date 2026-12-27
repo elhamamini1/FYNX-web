@@ -64,9 +64,11 @@ window.FynxMarketPanels = function ({
     const cross = svg('line', {class: 'cx', y1: T, y2: H - B, x1: -10, x2: -10}), dot = svg('circle', {r: 3.5, class: 'cd', cx: -10, cy: -10}); chart.append(cross, dot);
     const ohlc = rows.some(r => finite(r.open) && finite(r.high));
     const read = el('p', 'fx-readout', `${phone ? 'Tap' : 'Hover'} the chart for values · ${source}`);
-    let at=rows.length-1;
+    let at=rows.length-1, displayed;
     function show(index) {
       const i=at=Math.max(0,Math.min(rows.length-1,index));
+      if (displayed === i) return;
+      displayed = i;
       cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(closes[i]));
       const r = rows[i]; read.textContent = `${r.date} · ${ohlc ? `O ${fmt(r.open, digits)} H ${fmt(r.high, digits)} L ${fmt(r.low, digits)} ` : ''}C ${fmt(r.close, digits)} · ${signed((r.close / first - 1) * 100, 2, '%')} vs start`;
       if (marketFooter) {
@@ -75,11 +77,21 @@ window.FynxMarketPanels = function ({
       }
     }
     function readAt(e) {
-      const box=chart.getBoundingClientRect(), px=(e.clientX-box.left)/box.width*W;
+      const box=chart.getBoundingClientRect();
+      if (!box.width) return;
+      const px=(e.clientX-box.left)/box.width*W;
       show(Math.round((px-L)/(W-L-R)*(rows.length-1)));
     }
-    chart.addEventListener('pointermove', readAt);
-    chart.addEventListener('pointerdown', readAt);
+    let pendingMove, frame;
+    chart.addEventListener('pointermove', e => {
+      pendingMove = e;
+      if (!frame) frame = requestAnimationFrame(() => {
+        frame = null;
+        if (pendingMove && chart.isConnected) readAt(pendingMove);
+        pendingMove = null;
+      });
+    });
+    chart.addEventListener('pointerdown', e => { pendingMove = null; readAt(e); });
     if (marketFooter) {
       chart.setAttribute('tabindex','0');
       chart.setAttribute('role','slider');
@@ -88,6 +100,7 @@ window.FynxMarketPanels = function ({
       chart.setAttribute('aria-valuenow',String(rows.length));
       chart.setAttribute('aria-valuetext',rows[at].date+' · '+fmt(rows[at].close,digits));
       chart.addEventListener('keydown', e=>{
+        pendingMove = null;
         const target={Home:0,End:rows.length-1,ArrowLeft:at-1,ArrowRight:at+1,ArrowUp:at+1,ArrowDown:at-1}[e.key];
         if (Number.isInteger(target)) { e.preventDefault(); show(target); }
       });

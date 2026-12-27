@@ -38,7 +38,7 @@ export function tape(host, data, begin) {
 
 // A separate document lets the real Terminal styles, element IDs and keyboard
 // shortcuts run unmodified. Closing the cover also destroys the frame.
-export async function createDesk(dialog,data,actions) {
+export async function prepareDesk(dialog,data) {
   if (!/^\/assets\/js\/terminal-demo-view-[a-f0-9]{16}\.js$/.test(data.view)) throw Error('Missing demo view');
   const frame = document.createElement('iframe');
   frame.title = 'FYNX Terminal · Demo';
@@ -58,9 +58,12 @@ export async function createDesk(dialog,data,actions) {
   dialog.replaceChildren(frame);
   try {
     const [ranges] = await Promise.all([
-      fetch('/assets/data/terminal-ranges.json',{credentials:'omit'}).then(r=>r.json()), ready
+      fetch('/assets/data/terminal-ranges.json',{credentials:'omit'}).then(r=>{
+        if (!r.ok) throw Error('Ranges unavailable');
+        return r.json();
+      }), ready
     ]);
-    return await frame.contentWindow.mountDemo({...data,ranges,names,index:initial(data)},{
+    return actions => frame.contentWindow.mountDemo({...data,ranges,names,index:initial(data)},{
       exit:()=>dialog.close(),upgrade:()=>actions.plans('pro')
     });
   } catch(error) { frame.remove(); throw error; }

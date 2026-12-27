@@ -36,7 +36,12 @@ window.FynxMarketsDesk = function (uid) {
     return n;
   }
   const finite = Number.isFinite;
-  const fmt = (v,d) => finite(v) ? v.toLocaleString('en-US', {minimumFractionDigits:d,maximumFractionDigits:d}) : '—';
+  const formats = new Map();
+  const fmt = (v,d) => {
+    if (!finite(v)) return '—';
+    if (!formats.has(d)) formats.set(d,new Intl.NumberFormat('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}));
+    return formats.get(d).format(v);
+  };
   const signed = (v,d=2,u='') => finite(v) ? (v>0?'+':'')+v.toFixed(d)+u : '—';
   const tone = v => !finite(v)||!v ? 'fx-flat' : v>0 ? 'fx-up' : 'fx-down';
   const shortOf = id => markets.get(id).shortName;
@@ -193,7 +198,7 @@ window.FynxMarketsDesk = function (uid) {
   }
   function focusOn(id) {
     if (!markets.has(id)) return;
-    S.focus=id; status(shortOf(id)+' · '+nameOf(id)); draw();
+    S.focus=id; status(shortOf(id)+' · '+nameOf(id)); renderMkts(); renderFocus();
     if (window.innerWidth<800) jump('focus');
   }
   const {renderMkts,renderMovers,renderFocus}=window.FynxMarketPanels({
@@ -295,7 +300,7 @@ window.FynxMarketsDesk = function (uid) {
       const [quotes]=await Promise.allSettled([prices(force),history(force),refreshNews(force),
         data.loadHistory({force}).then(result=>{
           if (result.bars.length) S.history.SPY={rows:result.bars,source:result.source+(result.stale?' (cached)':'')};
-          renderFocus();
+          if (S.focus==='SPY') renderFocus();
         })]);
       if (quotes.status==='rejected') {
         S.quotes={}; ticker({stale:true}); draw();
