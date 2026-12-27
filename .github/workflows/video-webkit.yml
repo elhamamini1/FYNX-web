@@ -8,6 +8,7 @@ on:
       - 'assets/js/terminal/course.js'
       - 'assets/js/video-fallback.js'
       - 'scripts/test-video-webkit.cjs'
+      - 'scripts/test-course-webkit.cjs'
       - '.github/workflows/video-webkit.yml'
 permissions:
   contents: read
@@ -21,4 +22,11 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-save --no-audit --no-fund --no-package-lock playwright@1.66.1 && npx playwright install webkit
+      - run: node scripts/test-course-webkit.cjs
       - run: node scripts/test-video-webkit.cjs
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: course-webkit
+          path: ${{ runner.temp }}/*.png
