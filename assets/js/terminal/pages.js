@@ -7,7 +7,7 @@ window.FynxTerminalPages = T => {
   const root = $('fx-page'), body = $('fx-page-body');
   // Keyboard access (site-qa run 72): table rows that open a market or country on click (COT, central banks,
   // Smart Bias, Edge, listings, countries...) were mouse/touch only. Each becomes focusable; Enter or Space opens it.
-  const keyRows = n => { if (n.nodeType !== 1) return; for (const tr of n.matches('tr.pg-click') ? [n] : n.querySelectorAll('tr.pg-click')) if (!tr.hasAttribute('tabindex')) { tr.tabIndex = 0; tr.setAttribute('role', 'button'); tr.dataset.kbRow = '1'; } };
+  const keyRows = n => { if (n.nodeType !== 1) return; for (const tr of n.matches('tr.pg-click') ? [n] : n.childElementCount ? n.querySelectorAll('tr.pg-click') : []) if (!tr.hasAttribute('tabindex')) { tr.tabIndex = 0; tr.setAttribute('role', 'button'); tr.dataset.kbRow = '1'; } };
   if (body) {
     new MutationObserver(ms => { for (const m of ms) m.addedNodes.forEach(keyRows); }).observe(body, {childList: true, subtree: true});
     body.addEventListener('keydown', e => { const tr = e.target; if (tr?.dataset?.kbRow !== '1' || (e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); tr.click(); });
@@ -129,12 +129,20 @@ window.FynxTerminalPages = T => {
   function show() {
     window.FYNXPlan?.closePaywall?.();
     const top = stack.at(-1), main = $('fx-main');
-    if (!top) { root.hidden = true; main.hidden = false; document.body.classList.remove('fx-paging'); document.title = `FYNX Finance World | Terminal · ${T.D().label} desk`; return; }
+    // Invalidate async renders on close as well as on navigation. Detached
+    // charts, observers and model jobs can then release their last consumer.
+    const my = ++token;
+    body.removeAttribute('aria-busy');
+    if (!top) {
+      root.hidden = true;
+      body.replaceChildren();
+      main.hidden = false;
+      document.body.classList.remove('fx-paging');
+      document.title = `FYNX Finance World | Terminal · ${T.D().label} desk`;
+      return;
+    }
     root.hidden = false; main.hidden = true; document.body.classList.add('fx-paging');
     body.replaceChildren(); body.scrollTop = 0; crumbs();
-    const my = ++token;
-    // While a page waits for its first data and has written nothing yet, the stylesheet says so (an empty busy page looked broken).
-    body.removeAttribute('aria-busy');
     try {
       const r = PAGES[top.name](body, top.arg, () => my === token);
       if (r?.then) { body.setAttribute('aria-busy', 'true'); r.then(null, e => { if (my === token) body.append(el('p', 'fx-empty', 'This page could not load: ' + e.message)); }).then(() => { if (my === token) body.removeAttribute('aria-busy'); }); }

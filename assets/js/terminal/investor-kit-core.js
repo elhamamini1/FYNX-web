@@ -18,6 +18,38 @@
   const finite = v => typeof v === 'number' && Number.isFinite(v);
   const DAY = 86400000;
 
+  // Dated fallback for the monthly ECON chart. The BLS series are the same
+  // seasonally adjusted indexes as FRED. Never bridge a missing month for YoY.
+  function economySnapshot(economy, finance, now = Date.now()) {
+    const since = new Date(now - 3652.5 * DAY).toISOString().slice(0, 10);
+    const ids = ['CPIAUCSL', 'CPILFESL', 'UNRATE', 'FEDFUNDS'];
+    const series = ids.map((id, i) => {
+      const src = (i === 3 ? finance : economy)?.series?.[id], retrieved = Date.parse(src?.retrieved);
+      if (!finite(retrieved) || retrieved > now + DAY || now - retrieved > 7 * DAY) throw Error('Outdated snapshot for ' + id);
+      const points = i === 3 ? src.points : src.data;
+      const values = new Map(), rows = [];
+      for (const [date, value] of points) {
+        if (!/^\d{4}-(0[1-9]|1[0-2])-01$/.test(date) || !finite(value) || Date.parse(date) > now) continue;
+        values.set(date, value);
+      }
+      for (const date of [...values.keys()].sort()) {
+        if (date < since) continue;
+        const prior = values.get((Number(date.slice(0, 4)) - 1) + date.slice(4));
+        if (i < 2 && !(prior > 0)) continue;
+        rows.push({date, value: i < 2 ? Math.round((values.get(date) / prior - 1) * 10000) / 100 : values.get(date)});
+      }
+      const latest = rows.at(-1), previous = rows.at(-2);
+      if (!previous || now - Date.parse(latest.date) > 100 * DAY) throw Error('Incomplete snapshot for ' + id);
+      const consecutive = Date.parse(latest.date) - Date.parse(previous.date) <= 31 * DAY;
+      return {id, name: src.name, retrieved, rows, latest, change: consecutive ? Math.round((latest.value - previous.value) * 100) / 100 : null};
+    });
+    const story = series.map(s => {
+      const diff = s.change == null ? '' : s.change === 0 ? ', unchanged' : ', ' + (s.change > 0 ? 'up ' : 'down ') + Math.abs(s.change).toFixed(2) + ' pt from the prior month';
+      return s.name + (s.id.startsWith('CPI') ? ' (year over year)' : '') + ' was ' + s.latest.value.toFixed(2) + '% in ' + s.latest.date.slice(0, 7) + diff + '.';
+    });
+    return {series, story, source: 'BLS and FRED monthly snapshots', snapshot: true, fetchedAt: new Date(Math.min(...series.map(s => s.retrieved))).toISOString()};
+  }
+
   /* ---------------------------------------- CSV ---------------------------------------- */
   const s0 = t => String(t || '');
   function parseCsv(text) {
@@ -229,5 +261,5 @@
     return {top: rows.slice(0, n).map(({t, score, ...r}) => r), considered: rows.length, droppedOpinion: dropped, stale};
   }
 
-  return {parseCsv, toCsv, num, day, mapColumns, importBroker, holdingsFrom, wealthfolioCsv, dividendsBy, activityType, realReturn, isOpinion, morningBrief, DAY};
+  return {economySnapshot, parseCsv, toCsv, num, day, mapColumns, importBroker, holdingsFrom, wealthfolioCsv, dividendsBy, activityType, realReturn, isOpinion, morningBrief, DAY};
 });

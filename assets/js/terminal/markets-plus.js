@@ -256,7 +256,7 @@
   });
 
   /* ======================= SEC FILINGS ======================= */
-  const RESEARCH = ['/fn/research.js', 'https://fynxfinanceworld.vercel.app/fn/research.js', 'https://us-central1-fynx-c7a28.cloudfunctions.net/webResearchData'];
+  const RESEARCH = [...(/^(www\.)?fynxnews\.com$/.test(location.hostname) ? [] : ['/fn/research.js']), 'https://fynxfinanceworld.vercel.app/fn/research.js', 'https://us-central1-fynx-c7a28.cloudfunctions.net/webResearchData'];
   let researchBase = null; const FIL = {};
   async function research(params) {
     const qs = '?' + new URLSearchParams(params), order = researchBase ? [researchBase, ...RESEARCH.filter(u => u !== researchBase)] : RESEARCH; let last;

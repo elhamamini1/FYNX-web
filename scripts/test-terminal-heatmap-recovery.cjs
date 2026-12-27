@@ -189,6 +189,13 @@ test('resize restores focus to the same news tile without taking focus from outs
   const tile = () => box.querySelector('.hm-tile[tabindex]');
   const first = tile();
   assert.ok(first);
+  host.hidden = true;
+  width = 0;
+  h.resize();
+  host.hidden = false;
+  width = 450;
+  h.resize();
+  assert.equal(tile(), first, 'unchanged desk survives a full-page detour');
   first.focus();
   assert.equal(doc.activeElement, first);
   width = 300;
@@ -205,7 +212,7 @@ test('resize restores focus to the same news tile without taking focus from outs
 
 test('Terminal boot page requests the fixed heatmap JavaScript rather than a cached version', () => {
   const html = readFileSync(path.join(__dirname, '..', 'terminal.html'), 'utf8');
-  const asset = 'assets/js/terminal/heatmaps.js', expected = '20261227-fast-1';
+  const asset = 'assets/js/terminal/heatmaps.js', expected = '20261227-pro-1';
   assert.equal(ASSET_VERSIONS[asset], expected);
   const legacy = html.replace(asset + '?v=' + expected, asset + '?v=20261224-smooth-1');
   assert.notEqual(legacy, html);

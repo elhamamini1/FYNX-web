@@ -82,3 +82,25 @@ test('malformed route params do not stop the Terminal from opening another panel
   page.PG.open('help');
   assert.equal(page.name(), 'Commands, keys and desks');
 });
+
+test('leaving a busy page detaches its charts and invalidates the pending result', async t => {
+  const {PG, $, move, w} = openPage(t);
+  const host = $('fx-page-body'), chart = w.document.createElement('div');
+  let alive, resolve;
+  const response = new Promise(r => { resolve = r; });
+  PG.add('fixture', 'Test', async (body, arg, current) => {
+    alive = current;
+    body.append(chart);
+    await response;
+    if (current()) body.append('obsolete data');
+  });
+  PG.open('fixture');
+  assert.equal(host.getAttribute('aria-busy'), 'true');
+  assert.ok(chart.isConnected && alive());
+  move('', null);
+  assert.ok(!chart.isConnected && !alive());
+  assert.equal(host.hasAttribute('aria-busy'), false);
+  resolve();
+  await response;
+  assert.equal(host.textContent, '');
+});

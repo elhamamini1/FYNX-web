@@ -1322,12 +1322,27 @@
   window.addEventListener('fx-journal', e => { S.journal = e.detail; if (S.tool === 'jrnl') R('tools'); PG?.refresh?.('journal'); });
 
   /* --- any-symbol data (FYNX market proxy; falls back to the terminal's own feeds) ---------- */
-  /* The proxy runs as a Vercel function. The site may be served from another host, so try this origin first,
-   * then the Vercel production deployment (the function sends CORS headers for any origin). */
-  const MARKET_FNS = ['/fn/market.js', 'https://fynxfinanceworld.vercel.app/fn/market.js'];
+  // GitHub Pages has no /fn routes. Avoid a guaranteed HTML 404 on the first
+  // request from the public site. Other deployments can serve their own proxy.
+  const marketProxy = 'https://fynxfinanceworld.vercel.app/fn/market.js';
+  const MARKET_FNS = /^(www\.)?fynxnews\.com$/.test(location.hostname) ? [marketProxy] : ['/fn/market.js', marketProxy];
+  const marketReads = new Map();
   let marketFn = null;
-  async function fnMarket(params, timeout = 15000) {
-    const qs = '?' + new URLSearchParams(params), order = marketFn ? [marketFn, ...MARKET_FNS.filter(u => u !== marketFn)] : MARKET_FNS;
+  function fnMarket(params, timeout = 15000) {
+    const query = new URLSearchParams(params);
+    const qs = '?' + query;
+    // Repeating a Finder query after typing or reopening starts a new search.
+    // Only historical series can safely share a response across consumers.
+    if (!['chart', 'bars', 'closes'].includes(query.get('op'))) return readMarket(qs, timeout);
+    query.sort();
+    const key = timeout + '|' + query;
+    // Multiple tools often need the same bars. Share only pending work so
+    // explicit refreshes and retries always reach the feed.
+    if (!marketReads.has(key)) marketReads.set(key, readMarket(qs, timeout).finally(() => marketReads.delete(key)));
+    return marketReads.get(key);
+  }
+  async function readMarket(qs, timeout) {
+    const order = marketFn ? [marketFn, ...MARKET_FNS.filter(u => u !== marketFn)] : MARKET_FNS;
     let last;
     for (const base of order) {
       try {

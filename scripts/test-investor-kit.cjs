@@ -79,3 +79,20 @@ test('morning brief removes opinion, merges duplicates across holdings and ranks
   assert.deepEqual(b.top.map(x => x.url), ['https://a/3', 'https://a/5', 'https://a/4']);
   assert.deepEqual(b.top[0].symbols.sort(), ['AAPL', 'NVDA']);
 });
+
+test('ECON uses dated monthly snapshots, matches the service on YoY and never fills missing months', () => {
+  const macro = require('../backend/investor-kit-core.cjs');
+  const retrieved = '2026-12-24T10:00:00Z', now = Date.parse(retrieved);
+  const data = [['2025-09-01', 102], ['2025-11-01', 106], ['2026-09-01', 105], ['2026-10-01', 107], ['2026-11-01', 109]];
+  const prices = {data, retrieved, name: 'CPI'};
+  const points = [['2026-10-01', 4.5], ['2026-11-01', 4.25]];
+  const economy = {series: {CPIAUCSL: prices, CPILFESL: prices, UNRATE: {data: points, retrieved, name: 'Unemployment'}}};
+  const finance = {series: {FEDFUNDS: {points, retrieved, name: 'Fed funds'}}};
+  const d = K.economySnapshot(economy, finance, now);
+  assert.deepEqual(d.series[0].rows, macro.yoy(data.map(([date, value]) => ({date, value}))));
+  assert.equal(d.series[0].change, null);
+  assert.equal(d.series[3].change, -0.25);
+  assert.equal(d.snapshot, true);
+  assert.throws(() => K.economySnapshot(economy, {}, now), /FEDFUNDS/);
+  assert.throws(() => K.economySnapshot(economy, finance, now + 8 * K.DAY), /Outdated/);
+});

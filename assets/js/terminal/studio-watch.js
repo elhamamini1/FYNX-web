@@ -46,20 +46,35 @@
     .map(([s, rx]) => [s, new RegExp('(?:^|[^\\p{L}\\p{N}])(?:' + rx + ')(?![\\p{L}\\p{N}])', 'iu')]);
   // Upper-case words that are not tickers even when a stock has that symbol.
   const NOT = new Set('AI US UK EU UN AM PM TV CEO CFO COO CTO IPO ETF ETFS FED ECB GDP CPI PCE SEC FOMC LIVE NEW NOW ALL ARE BIG FOR THE AND ONE TWO DAY OUT CAN HAS WSJ NBC ABC CBS CNBC FBI CIA USA NATO OPEC NBA NFL MLB NASA CEOS EV EVS LNG ASA DNI HOW WHY WHO GOP DC NY LA SF KG YOU WAR OIL BANK CASH FAST REAL LOVE PLAY GOOD NEXT OPEN MAIN ON IT SO GO BE AT BY OR AN AS IS IN TO UP'.split(' '));
-  let KNOWN = null, knownAsk = null;
+  let KNOWN = null, knownAsk = null, fallbackQuotes, fallbackSymbols, titleUniverse;
+  const titleSymbols = new Map();
   function known() {
     if (KNOWN) return KNOWN;
     knownAsk ||= Promise.resolve(T.loadScanner?.()).then(d => { const st = d?.stocks, i = st?.fields?.indexOf('symbol'); if (st?.rows && i >= 0) { KNOWN = new Set(st.rows.map(r => String(r[i]).replace(/[./]/g, '-'))); Object.keys(T.MKQ()).forEach(s => KNOWN.add(s)); emit(); } else knownAsk = null; }).catch(() => { knownAsk = null; });
-    return new Set(Object.keys(T.MKQ()));
+    const quotes = T.MKQ();
+    if (quotes !== fallbackQuotes) {
+      fallbackQuotes = quotes;
+      fallbackSymbols = new Set(Object.keys(quotes));
+    }
+    return fallbackSymbols;
   }
   const emit = () => window.dispatchEvent(new CustomEvent('fynx:tv'));
   function markets(text, max = 4) {
     const found = [], add = s => { if (!found.includes(s)) found.push(s); }, t = String(text || ''), set = known();
+    if (titleUniverse !== set) {
+      titleUniverse = set;
+      titleSymbols.clear();
+    }
+    const cached = titleSymbols.get(t);
+    if (cached) return cached.slice(0, max);
     for (const m of t.matchAll(/(\$)?\b([A-Z]{2,5})\b/g)) if ((m[1] || (m[2].length >= 3 && !NOT.has(m[2]))) && set.has(m[2])) add(m[2]);
     for (const [s, rx] of NAMES) if (rx.test(t)) add(s);
     // Companies first, broad indices last.
     const broad = s => /^(\^GSPC|\^IXIC|\^DJI)$/.test(s) ? 1 : 0;
-    return found.sort((a, b) => broad(a) - broad(b)).slice(0, max);
+    const list = found.sort((a, b) => broad(a) - broad(b));
+    if (titleSymbols.size >= 512) titleSymbols.delete(titleSymbols.keys().next().value);
+    titleSymbols.set(t, list);
+    return list.slice(0, max);
   }
 
   /* --- what the user keeps -------------------------------------------------------------------------------------- */
