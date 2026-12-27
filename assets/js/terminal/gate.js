@@ -1,6 +1,6 @@
 /* Route authentication through the same themed forms and verified session as
    News and Pro. Published Terminal code is delivered only after validation. */
-import {createCover} from '/assets/js/terminal-cover.js?v=20261226-demo-1';
+import {createCover} from '/assets/js/terminal-cover.js?v=20261226-demo-2';
 // Keep the public demo available if the authentication CDN is unavailable.
 const account = () => import('/auth/firebase.js?v=20261214-terminal-2');
 window.FynxTerminalSignOut=async()=>{

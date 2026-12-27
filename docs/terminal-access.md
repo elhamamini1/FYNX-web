@@ -29,7 +29,11 @@ Run the encrypted browser test on a disposable packaged site. It seals the build
 
 Guests can open `/terminal?demo=1` or choose **Try it free**. The form checks the email format in the browser. The demo keeps the address in memory until navigation, with a one-time handoff through session storage when a visitor chooses to sign up. The signup page consumes the address and ignores values older than one minute. The demo creates no account, sends no email, starts no subscription and requires no payment information. Signed-in visitors without Terminal access can open the demo directly.
 
-The static package generates `assets/data/terminal-replay.json` from public daily closing bids, event calendar fields and public Intelligence headlines. Price changes use common UTC dates, including short sessions. Calendar events link to charts only when there is a matching session. The news archive and product screenshots have their own dates. Watchlist pins stay in memory. The replay has no access to account data or subscriber bundles.
+The demo runs in a full-window frame under the public cover. The build reuses the Terminal shell, styles, desktop and phone controllers, grid and renderers. The only open workspace is All desks. MKTS, GP, MOV, TOP, ECO, PERF, HEAT, CORR, RNG and SESS work with public data. Six more slots use blurred sections of the public Commodities screenshot. The remaining 21 desks and full-page commands show locked product captures and a Professional upgrade action. Returning to the demo preserves the current instrument, range and session.
+
+`scripts/terminal-demo-bundle.cjs` selects named presentation declarations from the Terminal source at build time. Review the allowlist when changing those functions. The frame never loads the paid router, account bridges, subscriber feeds or membership bundles. Do not add data loaders or personal storage to shared presentation code.
+
+`assets/data/terminal-replay.json` and `assets/data/terminal-ranges.json` use public closing bids, daily ranges, calendar fields and Intelligence headlines. Prices use common UTC dates including short sessions. News and calendar archives have their own dates. The session clocks show current local hours. Pins stay in memory.
 
 The manifest opens `/terminal` in a standalone web app. The Windows and macOS downloads are internet shortcuts to `https://fynxnews.com/terminal`. Both the shortcuts and the web app require a network connection. Keep their file types visible in the cover and the Terminal-specific authentication forms.
 

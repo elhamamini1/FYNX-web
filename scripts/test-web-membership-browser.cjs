@@ -69,6 +69,7 @@ async function iphoneMenu(page, base, tier, opened) {
  console.log('Packaged iPhone menu passed for '+tier);
 }
 
+let demoControls;
 async function exercise(browser,base,privateKey,story,tier,iphone=false){
  const page=await browser.newPage(iphone?{
    viewport:{width:390,height:844},isMobile:true,hasTouch:true,
@@ -229,6 +230,16 @@ async function exercise(browser,base,privateKey,story,tier,iphone=false){
            }
          }finally{await gallery.close();}
        }
+       await page.locator('.ftg-intro [data-try]').click();
+       const demo = page.frameLocator('.ftd iframe');
+       await demo.locator('#b-focus svg.fx-chart').waitFor();
+       assert.equal(await demo.locator('#fx-main .tp-b').count(),10);
+       assert.equal(await demo.locator('.demo-preview').count(),6);
+       assert.equal(await demo.locator('#fx-page,[data-full],[data-markets]').count(),0);
+       demoControls=await demo.locator('body').evaluate(body=>['#fx-deskbar-list','.tr-nav-list','#fx-modebar','#fx-keys'].map(id=>
+         [...body.querySelector(id).children].map(item=>item.textContent.trim())));
+       await demo.locator('.fx-desk:text-is("WORLD")').click();
+       await demo.locator('.demo-locked [data-upgrade]').click();
        assert.equal(await page.locator('#fx-command,#fx-main').count(),0);
        assert.equal(await page.locator('.member-next').getAttribute('href'),'/pro?plan=pro#plans');
        await page.locator('.member-option').first().click();
@@ -259,6 +270,7 @@ async function exercise(browser,base,privateKey,story,tier,iphone=false){
      assert.equal(await page.locator('.fx-preview').count(),0);
      assert.equal(await page.locator('#fx-build').count(),1);
      assert.deepEqual(await navigation(),plusControls,'Plus retains every Professional navigation label');
+     assert.deepEqual(await navigation(),demoControls,'Demo retains every Professional navigation label');
      assert.equal(await page.locator('.fx-pro-tab').count(),0);
      await changePlan('starter');
      await page.waitForSelector('.member-wall');
