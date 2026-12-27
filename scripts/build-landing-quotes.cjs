@@ -37,7 +37,7 @@ function savedBrief(data) {
   if (data.source!=='Yahoo Finance' || !QQQ || !DIA || QQQ.asOf!==DIA.asOf ||
       !Number.isFinite(Date.parse(QQQ.asOf)) || ![QQQ,DIA].every(q=>Number.isFinite(q.price)&&q.price>0)) return more;
   return `<small>Saved ETF prices · ${when(QQQ.asOf)} · Yahoo Finance</small>`+
-    `<a href="/tools/research-heatmap">QQQ $${QQQ.price.toFixed(2)} · DIA $${DIA.price.toFixed(2)}</a> · ${more}`;
+    `<a href="/tools/research-heatmap">QQQ $${QQQ.price.toFixed(2)} · DIA $${DIA.price.toFixed(2)}</a>${more}`;
 }
 function build(html, data) {
   const from = html.indexOf(START), to = html.indexOf(END, from);

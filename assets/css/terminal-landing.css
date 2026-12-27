@@ -577,13 +577,16 @@ html body[data-fynx-layout="landing"] .fynx-faq__a p { padding:0 52px 18px 20px;
 html body[data-fynx-layout="landing"] .hero h1 {font-size:clamp(31px,3.8vw,56px)!important;margin-bottom:10px!important}
 .fw-tasks {display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;border-bottom:1px solid var(--landing-line)}
 .fw-tasks a,.fw-directory a {display:inline-flex;align-items:center;min-height:44px;font:700 14px/1.2 Arial;color:var(--landing-accent)!important;text-decoration:underline;text-underline-offset:4px}
+#fw-lead {display:flex;flex-wrap:wrap;gap:4px 20px}
+#fw-lead small {flex:1 0 100%}
 .fw-summary {padding:12px 0;border-bottom:1px solid var(--landing-line);font:700 17px/1.3 Arial;text-wrap:pretty}
 .fw-summary a {color:var(--landing-text)!important;text-decoration:none}
 .fw-summary a:hover {text-decoration:underline}
 .fw-summary :is(small,#fw-snapshot) {display:block;color:var(--landing-muted)!important;font:500 13px/1.5 Arial}
 .fw-summary small {margin-bottom:4px}
 .fw-summary #fw-snapshot {margin-top:8px}
-html body[data-fynx-layout="landing"] .hero .fw-directory {margin:0!important}
+html body[data-fynx-layout="landing"] .hero .fw-directory {display:flex;flex-direction:row;flex-wrap:wrap;gap:0 24px;margin:0!important;max-width:none}
+html body[data-fynx-layout="landing"] .hero .discovery-search {margin:16px 0 0!important}
 #briefing {scroll-margin-block-start:90px}
 @media(max-width:600px){
   .fw-tasks {justify-content:space-between;gap:2px}
