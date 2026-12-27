@@ -85,6 +85,7 @@ html body.fx-topbar .fx-tb-row{display:flex;align-items:center;gap:12px;width:10
 html body.fx-topbar .fx-tb-row>span:first-child{flex:1}
 html body.fx-topbar :is(button,a).fx-tb-row:is(:hover,:focus-visible){background:#1d2321}
 html body.fx-topbar .fx-tb-row.on>span:first-child{color:var(--am)}
+html body.fx-topbar .fx-tb-row.me{min-height:48px;font-weight:600}html body.fx-topbar .fx-tb-row.me>span:nth-child(2){flex:1;overflow:hidden;text-overflow:ellipsis}.fx-tb-face{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:var(--am);color:#0a0800;font:700 12px/1 Inter,Arial,sans-serif;font-style:normal}
 html body.fx-topbar .fx-tb-row.line{position:relative;margin-top:9px}
 html body.fx-topbar .fx-tb-row.line::before{content:'';position:absolute;left:4px;right:4px;top:-5px;height:1px;background:#2c3330}
 html body.fx-topbar .fx-tb-row.note{gap:0;color:var(--mu);white-space:pre-wrap}html body.fx-topbar .fx-tb-row.note>span:first-child{flex:none}

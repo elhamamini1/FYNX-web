@@ -2526,7 +2526,7 @@ test('top bar: every original button is still reachable, and each menu entry pre
     assert.deepEqual((await menu('fx-tb-status')).slice(0, 4), ['Sydney', 'Tokyo', 'London', 'New York']); await shot(page, 'topbar-status.png');
     await page.click('#fx-tb-status-menu >> text=Data feeds'); await page.clock.runFor(500); assert.match(page.url(), /#sources/); await page.keyboard.press('Escape'); await page.clock.runFor(500);
     const items = await menu('fx-tb-account'); await shot(page, 'topbar-account.png');
-    for (const x of ['Plan', 'Build your own', 'Edit layout', 'Take the tour', 'Exit to website']) assert.ok(items.includes(x), x + ' in Account');
+    for (const x of ['Plan', 'Build your own', 'Edit layout', 'Take the tour', 'Exit to FYNX']) assert.ok(items.includes(x), x + ' in Account');
     await page.click('#fx-tb-account-menu >> text=Edit layout'); await page.clock.runFor(300); assert.ok(await page.isVisible('#fx-editbar'));
     await menu('fx-tb-account'); await page.click('#fx-tb-account-menu >> text=Finish editing'); await page.clock.runFor(300); assert.ok(await page.isHidden('#fx-editbar'));
     const trader = await menu('fx-tb-trader'); await shot(page, 'topbar-trader.png');
