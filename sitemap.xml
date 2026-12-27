@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://www.fynxfinanceworld.com/</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/about</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/accessibility</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/affiliate-disclosure</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/api/</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/api/access</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/api/data-security</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/api/docs</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/api/finance</loc></url>
-  <url><loc>https://www.fynxfinanceworld.com/api/</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/api/indicators</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/api/journal</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/api/markets</loc></url>
@@ -56,6 +57,7 @@
   <url><loc>https://www.fynxfinanceworld.com/crypto</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/data-sources</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/earnings</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/edge-radar/</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/edge-radar/audusd/</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/edge-radar/btcusd/</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/edge-radar/ethusd/</loc></url>
@@ -64,7 +66,6 @@
   <url><loc>https://www.fynxfinanceworld.com/edge-radar/eurusd/</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/edge-radar/gbpjpy/</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/edge-radar/gbpusd/</loc></url>
-  <url><loc>https://www.fynxfinanceworld.com/edge-radar/</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/edge-radar/nas100/</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/edge-radar/nzdusd/</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/edge-radar/spx500/</loc></url>
@@ -785,7 +786,6 @@
   <url><loc>https://www.fynxfinanceworld.com/graphics</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/help</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/home/hub</loc></url>
-  <url><loc>https://www.fynxfinanceworld.com/</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/insiders</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/learn/bonds-glossary</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/learn/bonds-howto</loc></url>
@@ -865,6 +865,7 @@
   <url><loc>https://www.fynxfinanceworld.com/macro-desk</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/market-analysis</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/market-memory</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/markets/</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/big-investors</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/breadth</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/chart-replay</loc></url>
@@ -885,7 +886,6 @@
   <url><loc>https://www.fynxfinanceworld.com/markets/filings</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/futures</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/historical-data</loc></url>
-  <url><loc>https://www.fynxfinanceworld.com/markets/</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/indexes</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/indicators</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/markets/ipos</loc></url>
@@ -918,11 +918,13 @@
   <url><loc>https://www.fynxfinanceworld.com/news/architecture</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/artificial-intelligence</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/arts</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/news/asean-business</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/asia-tech</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/asian-markets</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/asset-management</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/athletics</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/automotive</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/news/bank-regulation</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/banking</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/bankruptcy</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/baseball</loc></url>
@@ -944,6 +946,7 @@
   <url><loc>https://www.fynxfinanceworld.com/news/celebrity</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/central-banks</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/ceos</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/news/cfo-briefing</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/challenges</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/cities</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/city-guides</loc></url>
@@ -1066,6 +1069,7 @@
   <url><loc>https://www.fynxfinanceworld.com/news/creator-economy</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/credit-cards</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/credit-scores</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/news/credit-unions</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/cricket</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/crime-justice</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/cruises</loc></url>
@@ -1104,6 +1108,7 @@
   <url><loc>https://www.fynxfinanceworld.com/news/finance</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/financial-advisors</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/financial-education</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/news/financial-fraud</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/financial-planning</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/fintech</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/fitness</loc></url>
@@ -1133,6 +1138,7 @@
   <url><loc>https://www.fynxfinanceworld.com/news/immigration</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/income-investing</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/industries</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/news/inflation-prices</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/insurance</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/international-real-estate</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/international-sports</loc></url>
@@ -1167,6 +1173,7 @@
   <url><loc>https://www.fynxfinanceworld.com/news/media-industry</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/medical-devices</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/medical-research</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/news/medicare</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/mental-health</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/middle-east-war</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/military</loc></url>
@@ -1174,7 +1181,9 @@
   <url><loc>https://www.fynxfinanceworld.com/news/mma</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/mobile</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/money-politics</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/news/mortgage-origination</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/mortgage-rates</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/news/mortgage-servicing</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/motorsport</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/movies</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/music</loc></url>
@@ -1189,6 +1198,7 @@
   <url><loc>https://www.fynxfinanceworld.com/news/opportunity</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/options</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/outdoors</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/news/payments-industry</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/people-moves</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/personal-finance</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/personalized-financial-news</loc></url>

@@ -37,14 +37,15 @@ const services=[
     ['Read it here','Each desk shows its three latest stories, with the publisher and the time. A story that fits two desks appears once.'],
     ['No email needed','Nothing is sent to your inbox and no address is asked for. Come back to this page when you want the next briefing.']],
     [['Your News','Follow topics and save stories.','/news/your-news'],['Daily Edition','One short selection for today.','/news/daily-edition'],['Morning Note','What changed overnight in the markets.','/research/morning-note']])],
-  ['news/puzzles','Puzzles & Games','Daily Crossword, Sudoku & Finance Trivia Games','Play a free daily crossword about money, sudoku, finance trivia, word clues and market math. New every day, with scores and streaks saved in your browser.',()=>note('How to play',[
+  ['news/puzzles','Puzzles & Games','Daily Crossword, Sudoku & Finance Trivia Games','Play a free daily crossword, sudoku, finance trivia, word search, finance cipher, word clues and market math. New every day, with scores and streaks saved in your browser.',()=>note('How to play',[
     ['Daily challenge','Five questions on money and markets, one try each. Your score counts toward a streak that grows when you come back tomorrow.'],
     ['Crossword','A small grid with finance words, new every day. Tap a square to choose a word and type the answer.'],
     ['Sudoku','Fill each row, column and box with the numbers 1 to 9, once each. Choose a level, or play the daily grid.'],
+    ['Word search and finance cipher','Find hidden finance words in a letter grid, or decode an original finance term.'],
     ['Trivia, word clues and market math','Pick a level and answer at your own speed. Each answer comes with a short explanation, so a wrong one teaches you something.']],
     [['Finance quizzes','Longer tests by subject.','/trading-quizzes'],['Glossary','Plain meanings for the words in the puzzles.','/trading-glossary'],['Lessons','Learn the ideas behind the questions.','/learn']])]
 ];
-const PUZZLES_VERSION='20261225-lists-1';
+const PUZZLES_VERSION='20261226-competitor-games-1';
 const PUZZLES_HEAD='<link rel="stylesheet" href="/assets/css/puzzles.css?v='+PUZZLES_VERSION+'">\n<script defer src="/assets/js/crossword.js?v='+PUZZLES_VERSION+'"></script>\n<script defer src="/assets/js/puzzles.js?v='+PUZZLES_VERSION+'"></script>\n';
 // Destinations with their own pre-rendered knowledge content (content/sections/<slug>.html), rendered into the
 // page at build time so it is crawlable without JavaScript, plus the scripts and styles that power it.
@@ -165,6 +166,7 @@ function sectionDescription(guide,topic){
 }
 // Menu groups mix tools, sibling desks and hubs. Only use an actual parent in the trail.
 const SECTION_HUBS={
+  'Banking & Credit':['Banking','banking'],
   Markets:['Markets','markets'], 'Politics & Government':['Politics & Policy','politics'],
   'World Affairs':['World','world'], 'Business & Industries':['Business','business'],
   Law:['Law & Courts','law'], 'Tech & Innovation':['Technology','technology'],

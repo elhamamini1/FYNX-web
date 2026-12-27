@@ -132,6 +132,16 @@
    "local-news"
   ],
   "business": [
+   "asean-business",
+   "credit-unions",
+   "bank-regulation",
+   "payments-industry",
+   "mortgage-origination",
+   "mortgage-servicing",
+   "financial-fraud",
+   "cfo-briefing",
+   "medicare",
+   "inflation-prices",
    "all",
    "markets",
    "finance",
@@ -293,6 +303,36 @@
   "sports": "game|games|match(?:es)?|season|playoffs?|postseason|league|team|teams|coach(?:es)?|players?|rookie|roster|draft(?:ed)?|trade[sd]?|injur(?:y|ies|ed)|win|wins|won|beat|beats|defeat(?:s|ed)?|loss to|score[sd]?|scoring|points|goals?|assists?|rebounds?|tournaments?|championships?|champions?|titles?|fighters?|face-?off|opener|wrestl\\w*|swimm\\w*|sprint(?:er)?s?|expansion (?:bid|team|franchise)|front office|general manager|free agen\\w*|contract extension|preseason|finals?|semifinals?|semi-finals?|quarterfinals?|fight|fights|bout|round|race|lap|pole|innings|wickets?|runs|series|cup|vs\\.?|v\\.|athletes?|olympians?|medals?|stadium|arena|fans|mvp|all-star|halftime|overtime|quarterback|pitcher|striker|goalkeeper|forward|guard|referee|umpire|squad|lineup|kickoff|tip-off|knockout|ko|tko|submission|weigh-in|ranking|seed(?:ed)?|grand slam|nba|wnba|nfl|mlb|nhl|ufc|ncaa|fifa|uefa|premier league|draw|drew|tactics|manager|boss|star|stars|prediction|primetime|practice(?: squad)?|questionable|hall of fame\\w*|tenure|rumou?rs?|cb|qb|wr|rb|dc|oc|\\d+-\\d+"
  },
  "desks": {
+  "asean-business": {
+   "strong": "asean|southeast asian (?:economy|economies|markets?|business|trade)|(?:singapore|malaysia|indonesia|thailand|vietnam|philippines|brunei|cambodia|laos|myanmar|timor-leste).{0,50}(?:trade|economy|investment|exports|markets|business|growth|manufacturing)"
+  },
+  "credit-unions": {
+   "strong": "credit unions?|national credit union administration|\\bNCUA\\b"
+  },
+  "bank-regulation": {
+   "strong": "bank (?:regulation|regulators?|supervision|capital requirements?|stress tests?|compliance)|regulatory capital|basel (?:iii|committee)|office of the comptroller"
+  },
+  "payments-industry": {
+   "strong": "payment networks?|payment processors?|instant payments?|card payments?|cross-border payments?|digital payments?|payment rails|merchant acquiring|fednow|real-time payments?"
+  },
+  "mortgage-origination": {
+   "strong": "mortgage origination|mortgage originators?|mortgage applications?|mortgage underwriting|home loan approvals?|mortgage lending volumes?"
+  },
+  "mortgage-servicing": {
+   "strong": "mortgage servic(?:ing|ers?)|mortgage servicing rights|mortgage forbearance|mortgage escrow|mortgage delinquenc(?:y|ies)"
+  },
+  "financial-fraud": {
+   "strong": "financial fraud|bank fraud|payment fraud|investment scams?|wire fraud|identity theft|account takeover|authorized push payment fraud"
+  },
+  "cfo-briefing": {
+   "strong": "chief financial officers?|\\bCFOs?\\b|corporate treasur(?:y|ers?)|cash management|working capital management|finance transformation"
+  },
+  "medicare": {
+   "strong": "medicare|centers for medicare (?:and|&) medicaid services"
+  },
+  "inflation-prices": {
+   "strong": "consumer price index|producer price index|inflation (?:rate|data|report|expectations|pressures|forecast)|core inflation|consumer prices|price pressures|cost of living"
+  },
   "sports": {
    "strong": "basketball|wnba|lakers|celtics|knicks|lebron|soccer|premier league|champions league|world cup|fifa|uefa|la liga|serie a|bundesliga|nfl|super bowl|touchdowns?|quarterbacks?|baseball|mlb|world series|home run|tennis|wimbledon|us open tennis|atp tour|wta tour|golf|pga tour|lpga|ryder cup|hockey|nhl|stanley cup|boxing(?! (?:day|week|sales?|deals?))|heavyweight|ufc|mixed martial arts|formula (?:1|one)|grand prix|cricket|ipl|test match|olympics?|olympic games|paralympics?|ncaa|march madness|college football|sports",
    "weak": "nba|mma|f1|fia|icc|ioc|mls|wbc|odi|t20|ashes|athletes?|players?|coach(?:es)?|stadium"
