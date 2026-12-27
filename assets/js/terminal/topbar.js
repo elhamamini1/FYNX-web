@@ -74,13 +74,15 @@
   const press = id => () => $(id)?.click();
   const account = menu('fx-tb-account', 'fx-tb-account end', pop => {
     const plan = $('fx-plan'), left = text(plan?.querySelector('span')), lang = document.querySelector('header.fx-top .fynx-lang-btn');
-    if (plan) pop.append(row('Plan', title(text(plan.querySelector('b')) || text(plan)) + (/\d/.test(left) ? ` · ${left} left today` : ''), press('fx-plan'), '', plan.classList.contains('low') ? 'fx-down' : 'gold'));
+    if (T.openProfile) { const name = String(window.FynxTerminalUser || '').trim(), b = row(name || 'Your profile', name ? 'Profile' : '', T.openProfile, 'me'), i = el('i', 'fx-tb-face', (name || 'F').split(/\s+/).map(w => [...w][0]).slice(0, 2).join('').toUpperCase()); i.setAttribute('aria-hidden', 'true'); b.prepend(i); pop.append(b); }
+    if ($('fx-course-m')) pop.append(row('Course and certificate', '', press('fx-course-m')));
+    if (plan) pop.append(row('Plan', title(text(plan.querySelector('b')) || text(plan)) + (/\d/.test(left) ? ` · ${left} left today` : ''), press('fx-plan'), T.openProfile ? 'line' : '', plan.classList.contains('low') ? 'fx-down' : 'gold'));
     if ($('fx-build')) pop.append(row('Build your own', '', press('fx-build'), plan ? 'line' : ''));
     if ($('fx-edit')) pop.append(row(text($('fx-edit')) === 'Done' ? 'Finish editing' : 'Edit layout', '', press('fx-edit')));
     // The language list closes on any outside click, so it opens after this one has finished.
     if (lang) pop.append(row('Language', (lang.getAttribute('aria-label') || '').replace(/^Language: /, ''), () => setTimeout(() => lang.click(), 0)));
     if ($('fx-tour-btn')) pop.append(row('Take the tour', '', press('fx-tour-btn')));
-    const exit = $('fx-classic'); if (exit) { const a = el('a', 'fx-tb-row line'); a.href = exit.href; a.append(el('span', '', 'Exit to website')); pop.append(a); }
+    const exit = $('fx-classic'); if (exit) { const a = el('a', 'fx-tb-row line'); a.href = exit.href; a.append(el('span', '', 'Exit to FYNX')); pop.append(a); }
   });
   account.label.textContent = 'Account'; account.button.setAttribute('aria-label', 'Account'); account.button.prepend(icon('user'));
 

@@ -70,6 +70,13 @@ const markup = String.raw`
   </div>
 </section>
 <div class="ftg-panel" data-section="plans"></div>
+<section class="ftg-cert" aria-labelledby="ftg-cert-title">
+  <img src="/assets/media/course/certificate.webp" width="1320" height="1020" loading="lazy" decoding="async" alt="Sample FYNX Terminal Course certificate with a member's name, the date and a certificate number">
+  <div><h2 id="ftg-cert-title">Learn it. Prove it.</h2>
+  <p>Professional includes a 36-lesson video course. Watch every lesson to the end and a sealed certificate with your name opens. Save it, share it or add it to LinkedIn.</p>
+  <button class="ftg-btn gold" data-jump="plans">View plans</button>
+  <small>Sample shown. Course completion only, not a professional license.</small></div>
+</section>
 <section class="ftg-desktop" data-section="desktop">
   <div><h2>Terminal on your desktop</h2>
   <p>Install the web app or download a browser shortcut. Both require an internet connection.</p>
