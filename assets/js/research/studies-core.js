@@ -39,6 +39,15 @@
       values: closes.map((c, j) => (c / prices[i].closes[j] - 1) * 100)
     }));
   }
+  // 95% Wilson score interval, in percent: how far the rate could sit from the observed one with this few dates.
+  function interval(hits, total) {
+    const z = 1.959964,
+      p = hits / total,
+      d = 1 + (z * z) / total;
+    const mid = (p + (z * z) / (2 * total)) / d;
+    const half = (z / d) * Math.sqrt((p * (1 - p)) / total + (z * z) / (4 * total * total));
+    return [Math.max(0, mid - half) * 100, Math.min(1, mid + half) * 100];
+  }
   const hit = (r, i, t) => Math.abs(r.values[i]) >= t;
   function compare(prices, calendar, group = 'fed', threshold = 1, exclude2020 = false) {
     const claims = group === 'claims';
@@ -51,9 +60,10 @@
       ![0.5, 1, 2].includes(threshold)
     )
       throw Error('Invalid study');
-    const first = claims ? '2023-01-01' : '2017-01-01';
+    // Published windows. Claims dates start with the archive in 2023 and run to the last full month of bundled closes.
+    const [first, end] = claims ? ['2023-01-01', '2026-11-01'] : ['2017-01-01', '2026-01-01'];
     const rows = returns(prices).filter((r) => {
-      if (r.d < first || r.d >= '2026' || (exclude2020 && r.d.startsWith('2020'))) return false;
+      if (r.d < first || r.d >= end || (exclude2020 && r.d.startsWith('2020'))) return false;
       if (Date.parse(r.d) - Date.parse(r.prev) > 4 * day) return false;
       // Avoid assigning Sunday decisions or releases without a shared close to comparison days.
       if (dates.some((t) => r.prev < t && t < r.d)) return false;
@@ -73,6 +83,8 @@
         otherHits: count,
         otherTotal: other.length,
         rate: (100 * large.length) / events.length,
+        range: interval(large.length, events.length),
+        otherRange: interval(count, other.length),
         baseline: (100 * count) / other.length
       };
     });
@@ -184,5 +196,5 @@
       breaches: trials.filter((v) => v <= -loss).length
     };
   }
-  return { keys, names, matched, returns, compare, brief, pairStats, stress, hit, validDate };
+  return { keys, names, matched, returns, compare, brief, pairStats, stress, hit, interval, validDate };
 });

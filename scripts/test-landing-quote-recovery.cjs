@@ -44,8 +44,10 @@ const sample={
 test('the landing quote table ships real instrument rows instead of a loading placeholder',()=>{
   const rows=html.match(/<tbody id="landingQuoteRows">([\s\S]*?)<\/tbody>/)[1];
   assert.doesNotMatch(rows,/Checking|Loading/i);
-  assert.equal((rows.match(/<tr data-fynx-static>/g)||[]).length,5);
+  assert.equal((rows.match(/<tr data-fynx-static\b/g)||[]).length,5);
   assert.match(rows,/S&amp;P 500 ETF|S&P 500 ETF/);
+  assert.doesNotMatch(rows,/View price|Delayed/);
+  assert.equal((rows.match(/<time datetime="\d{4}-\d\d-\d\dT/g)||[]).length,5,'every static price carries its own date');
 });
 
 test('first quote request failure keeps the instrument rows and never says unavailable',async()=>{

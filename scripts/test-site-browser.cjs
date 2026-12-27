@@ -42,7 +42,7 @@ const routes = ['/', '/terminal', '/news', '/intelligence/', '/journal', '/calen
           assert.match(await page.innerText('#finding'), /23 of 72/);
           await page.selectOption('#group', 'claims');
           await page.selectOption('#market', {index: 2});
-          assert.match(await page.innerText('#finding'), /4 of 150/);
+          assert.match(await page.innerText('#finding'), /4 of 193/);
           assert.match(await page.getAttribute('#source', 'href'), /^https:\/\/oui\.doleta\.gov\//);
           await page.selectOption('#left', 'BTCUSD');
           await page.click('#pair button');

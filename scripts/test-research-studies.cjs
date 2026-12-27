@@ -19,9 +19,9 @@ test('published findings reproduce from closing prices and the release archive',
       [6, 72, 75, 2258]
     ],
     claims: [
-      [41, 150, 145, 630],
-      [27, 150, 126, 630],
-      [4, 150, 24, 630]
+      [65, 193, 239, 803],
+      [33, 193, 158, 803],
+      [4, 193, 27, 803]
     ]
   })) {
     const { stats, events, rows } = study.compare(prices, dates, group);
@@ -35,7 +35,7 @@ test('published findings reproduce from closing prices and the release archive',
         rows.some((r) => r.d === '2020-03-16'),
         false
       );
-    assert.ok(rows.every((r) => r.d < '2026' && r.prev < r.d));
+    assert.ok(rows.every((r) => r.d < (group === 'claims' ? '2026-11' : '2026') && r.prev < r.d));
   }
   const [gold] = study.compare(prices, dates, 'fed', 1, true).stats;
   assert.deepEqual([gold.hits, gold.total, gold.otherHits, gold.otherTotal], [20, 64, 378, 2007]);

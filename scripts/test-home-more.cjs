@@ -107,7 +107,7 @@ test('the research charts match the archive and switch views', t => {
   assert.equal(build(html), html, 'run node scripts/build-landing-numbers.cjs');
   const values = data();
   assert.deepEqual(values.fed.views.map(v => [v.hits, v.total]), [[23, 72], [30, 72], [6, 72]]);
-  assert.deepEqual(values.claims.views.map(v => [v.hits, v.total]), [[41, 150], [27, 150], [4, 150]]);
+  assert.deepEqual(values.claims.views.map(v => [v.hits, v.total]), [[65, 193], [33, 193], [4, 193]]);
   for (const v of values.lab.views) assert.equal(Math.min(...v.path), v.path[v.lowAt]);
   const section = html.match(/<!-- landing-numbers:start -->[\s\S]*?<!-- landing-numbers:end -->/)[0];
   const dom = new JSDOM('<body>' + section + '</body>', {runScripts: 'outside-only', url: 'https://fynxnews.com/'}), doc = dom.window.document;
@@ -115,7 +115,7 @@ test('the research charts match the archive and switch views', t => {
   dom.window.eval(read('assets/js/landing-numbers.js'));
   assert.equal(doc.querySelectorAll('[data-fn=claims] rect.fn-ink').length, 4);
   doc.querySelector('[data-fn=claims] [data-fn-view="0"]').click();
-  assert.equal(doc.querySelectorAll('[data-fn=claims] rect.fn-ink').length, 41);
+  assert.equal(doc.querySelectorAll('[data-fn=claims] rect.fn-ink').length, 65);
   assert.equal(doc.querySelector('[data-fn=claims] [aria-pressed=true]').textContent, 'Gold');
   doc.querySelector('[data-fn=fed] [data-fn-view="1"]').click();
   assert.equal(doc.querySelector('[data-fn=fed] .fn-big strong').textContent, '41.7%');
