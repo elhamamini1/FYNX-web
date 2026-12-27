@@ -11,11 +11,13 @@ const setups = [
   ['twelve-minute tour', {src:'/assets/media/course/36.mp4'}],
   ['tool card, 1080p', {src:'/assets/media/tools/mcvar.mp4'}]
 ];
+// Every lesson: one nobody has opened yet is not in the CDN's cache, and that first answer must work too.
+for (let i=1;i<36;i++) { const file='/assets/media/course/'+String(i).padStart(2,'0'); setups.push(['lesson '+i,{src:file+'.mp4',preload:'none',track:file+'.vtt'}]); }
 (async()=>{
   const browser = await webkit.launch();
   const context = await browser.newContext({...devices['iPhone 14']});
   const page = await context.newPage(), failures = [];
-  page.on('response',r=>{if(/\.(mp4|vtt)/.test(r.url()))console.log('    ',r.status(),r.request().headers().range||'no range',r.headers()['content-range']||'',r.headers()['content-length']||'',r.url().slice(-30));});
+  page.on('response',r=>{if(/\.(mp4|vtt)/.test(r.url()))console.log('    ',r.status(),r.request().headers().range||'no range',r.headers()['content-range']||'',r.headers()['content-length']||'','cache='+(r.headers()['cf-cache-status']||''),r.headers()['content-type']||'',r.url().slice(-30));});
   page.on('requestfailed',r=>{if(/\.(mp4|vtt)/.test(r.url()))console.log('     failed',r.url().slice(-30),r.failure()?.errorText);});
   await page.goto(ORIGIN + '/about',{waitUntil:'load'});
   for (const [name,o] of setups) {
