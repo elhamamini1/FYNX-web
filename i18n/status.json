@@ -1,11 +1,11 @@
 {
  "schema": 2,
- "updatedAt": "2026-12-27T01:24:23.220Z",
- "cursor": 194,
+ "updatedAt": "2026-12-27T01:48:36.738Z",
+ "cursor": 195,
  "cursors": {
   "es": 8,
   "fr": 8,
-  "de": 7,
+  "de": 8,
   "it": 7,
   "pt": 7,
   "tr": 7,
