@@ -2,7 +2,9 @@
 
 ## 2026-12-26: Videos on iPhone
 
-- iPhone Safari shows a crossed-out play button when the server does not answer in byte ranges. If one of our own videos cannot stream, the page now downloads the whole file and plays that copy. This covers the course, the plans page and the Terminal front page. File: `assets/js/video-fallback.js`.
+- A member's iPhone showed "This video could not load" in the course. The cause is not known: the same files play in WebKit from the public site, on a plain page and in the course page. If one of our own videos cannot stream, the page now downloads the whole file and plays that copy. This covers the course, the plans page and the Terminal front page. File: `assets/js/video-fallback.js`.
+- Course: if a video still fails, the message shows the browser's error code with "Try again" and "Open the video on its own".
+- `scripts/test-video-webkit.cjs` and `scripts/test-course-webkit.cjs` play the videos in WebKit on a Mac runner.
 - The daily live-domain check now asks for a small byte range of four videos on both domains.
 - Course: the lesson list uses the full width of a phone.
 

@@ -1,5 +1,5 @@
-// iPhone Safari only streams a video when the server answers in byte ranges. If one of our own videos
-// cannot stream, download the whole file and play that copy instead, so the viewer still gets the video.
+// If one of our own videos cannot stream, download the whole file and play that copy instead,
+// so the viewer still gets the video.
 (()=>{
   if(window.FynxVideoFallback)return;
   const own=url=>{try{const u=new URL(url,location.href);return u.origin===location.origin&&u.pathname.startsWith('/assets/media/')?u.href:'';}catch{return '';}};
@@ -41,5 +41,5 @@
       if(url&&!video.hasAttribute('src'))setTimeout(()=>{if(video.networkState===HTMLMediaElement.NETWORK_NO_SOURCE)whole(video,url);});
     }
   },true);
-  window.FynxVideoFallback={whole};
+  window.FynxVideoFallback={whole,forget:video=>{const s=state.get(video);if(s?.blob)URL.revokeObjectURL(s.blob);state.delete(video);}};
 })();

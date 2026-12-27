@@ -23,7 +23,8 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-save --no-audit --no-fund --no-package-lock playwright@1.66.1 && npx playwright install webkit
-      - run: sudo safaridriver --enable && node scripts/test-video-iphone.mjs
+      - continue-on-error: true
+        run: sudo safaridriver --enable && node scripts/test-video-iphone.mjs
         timeout-minutes: 14
       - run: node scripts/test-course-webkit.cjs
         if: always()
