@@ -8,6 +8,7 @@ const proCatalog = require('../assets/js/pro-catalog.js');
 const metric = () => ({monthlyVolume:null, competition:null, source:null});
 const clean = href => href.replace(/\/index\.html(?=$|[?#])/g,'/').replace(/\.html(?=$|[?#])/g,'');
 const keywords = {
+  "FYNX Mobile tour": {"primaryKeyword": "fynx iphone app features", "secondaryKeywords": ["trading journal app screens", "iphone app guide"], "intent": "informational"},
   "Company Intelligence": {"primaryKeyword": "stock research by ticker", "secondaryKeywords": ["SEC annual financials", "company earnings and insider trades"], "intent": "workspace"},
   "Stock Ideas": {"primaryKeyword": "stock screening ideas", "secondaryKeywords": ["quality stock screens", "dividend stock screener"], "intent": "workspace"},
   "Fair Value": {"primaryKeyword": "stock fair value calculator", "secondaryKeywords": ["valuation methods", "implied growth calculator"], "intent": "workspace"},
