@@ -260,7 +260,7 @@
       ['Crypto sectors','/markets/crypto-sectors'], ['Crypto what if','/markets/crypto-what-if']
     ]],
     ['Trader tools', [
-      ['Plan risk','/tools/position-size'], ['Review trades','/journal'], ['All products','/products'], ['Find and save tools','/explore'],
+      ['Plan risk','/tools/position-size'], ['Review trades','/journal'],
       ['Event Lab','/event-lab'], ['Rule Guard','/rule-guard'], ['Trade Coach','/trade-coach']
     ]],
     ['Free market tools', [

@@ -1,6 +1,6 @@
 /* Enhance the existing Finance World header. The phone drawer retains its
    focus handling, language controls and authenticated account actions. */
-import './public-sections.js?v=20261226-investing-2';
+import './public-sections.js?v=20261227-checked-2';
 import {namePage} from './page-name.js?v=20261226-investing-2';
 const {groups} = window.FynxSections;
 const make = (tag, cls, label) => {

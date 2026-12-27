@@ -366,7 +366,7 @@ test('Currencies market-pair snapshot associates all five rows with their four c
 function conversionHarness({amount = '12.34', rate = 1.09} = {}) {
   function control(value) {
     const listeners = {};
-    return {value, textContent:'', addEventListener(type, fn) { listeners[type] = fn; },
+    return {value, textContent:'', options:[], addEventListener(type, fn) { listeners[type] = fn; },
       fire(type, event) { return listeners[type]?.(event); }};
   }
   const els = {amount:control(amount), pair:control('EURUSD'), fxResult:control(), fxConvertForm:control()};
@@ -377,7 +377,7 @@ function conversionHarness({amount = '12.34', rate = 1.09} = {}) {
   const reference = (value = rate) => ({base:'EUR', quote:'USD', rate:value, date:'2026-11-26'});
   let complete;
   const ctx = vm.createContext({
-    document:{getElementById:id=>els[id]}, AbortSignal,
+    document:{getElementById:id=>els[id]||=control()}, AbortSignal, URLSearchParams, location:{search:''}, window:{addEventListener(){}},
     fetch(url) {
       requests.push(url);
       return Promise.resolve({ok:true, json:() => complete || Promise.resolve(reference())});

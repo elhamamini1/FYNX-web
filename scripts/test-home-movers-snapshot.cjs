@@ -56,7 +56,7 @@ test('successful fetch with stock data older than 45 minutes is marked stale', a
     assert.equal(p.quality(), 'Older snapshot');
     assert.equal(p.indicator().classList.contains('is-stale'), true);
     assert.equal(p.indicator().title, 'Older snapshot');
-    assert.match(p.host.querySelector('.fx-movers-foot').textContent, /as of 3 h ago/);
+    assert.match(p.host.querySelector('.fx-movers-foot').textContent, /as of [A-Z][a-z]{2} \d{1,2}, .+ · 3 h ago/);
   } finally {p.finish();}
 });
 

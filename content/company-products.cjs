@@ -35,6 +35,7 @@ module.exports = [
     item('My workspace','/workspace.html','Your account’s saved stories, watchlists, notes and portfolios across devices.'),
     item('Finance World','/home.html','Your workspace for finance, markets and trading research.'),
     item('FYNX Mobile','/apps#iphone','Check iPhone availability, see the mobile feature tour and use the web workspace.','iOS & web'),
+    item('FYNX Mobile tour','https://site.fynxfinanceworld.com/','See the screens, features and guides for the iPhone app, with help for people who already have it.','Product tour'),
     item('FYNX Trade','https://www.fynxfunded.com/trade','Trade forex, stocks, indices, commodities and crypto on a FYNX chart with demo money. Free with a FYNX login. Demo results have no value.','Free demo'),
     item('FYNX Funded','https://www.fynxfunded.com/','Simulated trading evaluations and account tools. New purchases are paused; the free FYNX Trade demo is open.','Purchases paused'),
     item('FYNX Finance World Wallet','/wallet/','Use free crypto safety tools and join the waitlist. In development. No wallets or real transactions are available yet.','In development'),
