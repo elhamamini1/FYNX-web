@@ -16,6 +16,7 @@
       ['Opinion','/opinion'], ['Free Expression','free-expression']
     ]],
     ['Markets', [
+      ["Inflation & Prices","inflation-prices"],
       ['Deals','deals'], ['Fixed Income','fixed-income'], ['FX','forex'], ['Stocks','stocks'], ['Commodities','commodities'],
       ['Stock prices','/markets/stocks'], ['World indexes','/markets/indexes'], ['Futures prices','/markets/futures'],
       ['Rates & Bonds','/markets/rates-bonds'], ['Exchange rates','/markets/exchange-rates'], ['Commodity futures','/markets/commodities'],
@@ -33,10 +34,12 @@
       ['Military & Defense','military']
     ]],
     ['World Affairs', [
+      ["Southeast Asia Business","asean-business"],
       ['World Economy','world-economy'], ['US Economy','us-economy'], ['Geopolitics','geopolitics'], ['War in Ukraine','ukraine-war'],
       ['Middle East Conflict','middle-east-war'], ['Iran Conflict','iran-conflict'], ['The Year Ahead','year-ahead']
     ]],
     ['Business & Industries', [
+      ["Corporate Finance & CFO News","cfo-briefing"],
       ['US Companies','us-companies'], ['Small Business','small-business'], ['Entrepreneurs','entrepreneurs'], ['Retail','retail'],
       ['Manufacturing','manufacturing'], ['Aerospace & Defense','aerospace-defense'], ['Transportation','transportation'],
       ['Food & Drink Business','food-business'], ['Media Industry','media-industry'], ['Advertising & Marketing','advertising'],
@@ -74,6 +77,10 @@
       ['Pre-Markets','pre-markets'], ['After-Hours','after-hours'], ['Mutual Funds','mutual-funds'], ['Prediction Markets','prediction-markets'], ['Options','options'], ['Analyst Calls','analyst-calls'],
       ['Stock Picks','stock-picks'], ['Income Investing','income-investing'],
       ['Federal Reserve','federal-reserve'], ['Warren Buffett','buffett']
+    ]],
+    ['Banking & Credit', [
+      ["Credit Unions","credit-unions"], ["Bank Regulation & Risk","bank-regulation"], ["Payments Industry","payments-industry"], ["Mortgage Origination","mortgage-origination"], ["Mortgage Servicing","mortgage-servicing"], ["Financial Fraud & Scams","financial-fraud"],
+      ['Banking overview','/news/banking'], ['Bank data','/financial-system/banking-indicators']
     ]],
     ['Opinion & Letters', [
       ['Columns','columns'], ['Editorials','editorials'], ['Letters to the Editor','letters']
@@ -200,6 +207,7 @@
       ['Obituaries','obituaries']
     ]],
     ['Personal Finance', [
+      ["Medicare Policy & Costs","medicare"],
       ['My Money dashboard','/personal-finance'], ['Budget planner','/personal-finance/budgeting'], ['Income and spending','/personal-finance/income-and-expenses'],
       ['Net worth tracker','/personal-finance/net-worth'], ['Debt planner','/personal-finance/debt-planner'], ['Savings goals','/personal-finance/savings-goals'],
       ['Loan calculator','/personal-finance/loan-calculator'], ['Deposit calculator','/personal-finance/deposit-calculator'], ['Insurance manager','/personal-finance/insurance'],
@@ -272,7 +280,7 @@
     ['Editions & more', [
       ['Daily Edition','daily-edition'], ['Weekly Edition','weekly-edition'],
       ['Digital Print Edition','/news/daily-edition#print'], ['FYNX Business Review','/business-review'],
-      ['Newsletters','/news/newsletters'], ['Puzzles & Games','/news/puzzles'], ['Crossword','/news/puzzles#crossword'], ['Sudoku','/news/puzzles#sudoku'], ['Explore FYNX Products','/products'],
+      ['Newsletters','/news/newsletters'], ['Puzzles & Games','/news/puzzles'], ['Crossword','/news/puzzles#crossword'], ['Sudoku','/news/puzzles#sudoku'], ['Word Search','/news/puzzles#word-search'], ['Finance Cipher','/news/puzzles#cipher'], ['Explore FYNX Products','/products'],
       ['Advertise with us','/partnerships']
     ]],
     ['My Account', [
