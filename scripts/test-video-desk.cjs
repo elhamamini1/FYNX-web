@@ -181,3 +181,22 @@ test('video menu links clear stale search filters, including while the TV shelf 
   await navigate('live');
   assert.equal(current(), 'Live');
 });
+
+test('broken thumbnails use a fixed-size text fallback and keep the video actionable',async t=>{
+  const {w,doc}=await setup(t);
+  const card=doc.querySelector('.fxv-card'), poster=doc.querySelector('.fxv-hero-player');
+  const image=card.querySelector('img');
+  image.dispatchEvent(new w.Event('error'));
+  assert.match(image.src,/mqdefault/);
+  image.dispatchEvent(new w.Event('error'));
+  assert.equal(card.querySelector('img'),null);
+  assert.equal(card.querySelector('.fxv-thumb').dataset.preview,'unavailable');
+  assert.match(card.getAttribute('aria-label'),/Latest earnings/);
+  const hero=poster.querySelector('img');
+  hero.dispatchEvent(new w.Event('error'));
+  hero.dispatchEvent(new w.Event('error'));
+  assert.equal(poster.dataset.preview,'unavailable');
+  assert.equal(hero.hidden,true);
+  assert.equal(poster.disabled,false);
+  assert.equal(poster.querySelector('iframe'),null);
+});

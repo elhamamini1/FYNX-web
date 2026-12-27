@@ -50,7 +50,11 @@ function createServer({ root = path.resolve(__dirname, '../dist'), compress = fa
     // Localized output is added after packaging, outside the English route manifest.
     const localized = /^\/[a-z]{2}(?:-[a-zA-Z]{2,4})?\/(?:[\w-]+\/)*[\w-]*$/.test(pathname)
       ? pathname + (pathname.endsWith('/') ? 'index.html' : '.html') : '';
-    const source = sources[pathname] || (localized && fs.existsSync(path.join(root,localized)) ? localized : pathname);
+    // The Wallet is packaged separately and omitted from the site manifest.
+    // Mirror only its three public documents, including legacy .html paths.
+    const wallet = /^\/wallet\/?$/.test(pathname) ? '/wallet/index.html'
+      : /^\/wallet\/(owner|wallet-privacy)$/.test(pathname) ? pathname+'.html' : '';
+    const source = sources[pathname] || wallet || (localized && fs.existsSync(path.join(root,localized)) ? localized : pathname);
     const filename = path.resolve(root, '.' + source);
     if (!filename.startsWith(root + path.sep)) {res.writeHead(404);return res.end('Not found');}
     try {

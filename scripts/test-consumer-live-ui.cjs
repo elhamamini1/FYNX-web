@@ -3398,3 +3398,44 @@ test('paid Run Analysis retains keyboard focus during a failed request and retry
   assert.match(d.getElementById('status').textContent,/Analysis complete/);
  }finally{h.close();}
 });
+
+test('legacy pricing and access survive renewal, cancellation and a separate Apple membership',async()=>{
+ for(const canceled of [false,true])for(const apple of [false,true]){
+  const h=await load({user:true,handler:data=>data.action==='status'?{
+   mode:'live',tier:apple?'pro':'starter',legacy:true,plans:PLANS,access:{reading:true,terminal:'full'},
+   hasBillingAccount:true,subscription:{interval:'month',cents:599,status:'active',currentPeriodEnd:1893456000,cancelAtPeriodEnd:canceled},
+   ...(apple?{accessProvider:'apple',stripeTier:'starter'}:{})
+  }:undefined});
+  try{
+   const text=h.document.getElementById('membershipText').textContent;
+   assert.match(text,/\$5\.99 USD per month/);
+   assert.doesNotMatch(text,/\$2\.99|weekly/i);
+   assert.match(text,canceled?/Renewal canceled\. Paid period ends on/:/Renews on/);
+   if(apple)assert.match(text,/Apple.*separate web subscription/);
+   assert.match(text,/All Terminal desks/);
+   assert.equal(h.document.getElementById('manageBilling').hidden,false);
+   const current=h.document.querySelector('[data-plan="'+(apple?'pro':'starter')+'"]');
+   assert.equal(current.textContent,'Open Terminal →');
+   await current.onclick();
+   assert.equal(new URL(h.location.href).pathname,'/terminal');
+   assert.equal(h.calls.some(c=>c.action==='checkout'),false);
+  }finally{h.close();}
+ }
+});
+
+test('selecting a plan link never orders, and repeated clicks request at most one checkout',async()=>{
+ let resolve;
+ const h=await load({user:true,query:'?plan=starter#plans',handler:async data=>{
+  if(data.action==='checkout')return new Promise(done=>{resolve=done;});
+ }});
+ try{
+  assert.deepEqual(h.calls.map(c=>c.action),['status']);
+  const btn=h.document.querySelector('[data-plan="starter"]');
+  const pending=btn.onclick();
+  await btn.onclick();
+  assert.equal(h.calls.filter(c=>c.action==='checkout').length,1);
+  resolve({url:'https://checkout.stripe.com/c/pay/fixture'});
+  await pending;
+  assert.equal(h.location.hostname,'checkout.stripe.com');
+ }finally{h.close();}
+});

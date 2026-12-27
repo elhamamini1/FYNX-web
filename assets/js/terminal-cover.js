@@ -36,7 +36,7 @@ const markup = String.raw`
     <button data-jump="tour">Product tour</button><button data-jump="plans">Pricing</button>
     <button data-jump="desktop">Desktop</button><a href="/news">Market news</a>
   </nav>
-  <div class="ftg-account"><a data-account>Sign in</a><button class="ftg-btn dark" data-try>Try it free</button></div>
+  <div class="ftg-account"><a data-account>Sign in</a><button class="ftg-btn dark" data-try>Open free demo</button></div>
 </header>
 <div class="ftg-tape" aria-label="Sample prices from the historical replay">
   <span data-asof>Market replay</span><div data-tape></div>
@@ -44,9 +44,10 @@ const markup = String.raw`
 <section class="ftg-intro">
   <h1>See what moves markets<span>.</span></h1>
   <p>Follow the news, compare charts and test your ideas across stocks, currencies, commodities and crypto in FYNX Terminal.</p>
-  <div><button class="ftg-btn gold" data-try>Try it free ${arrow}</button>
+  <div><button class="ftg-btn gold" data-try>Open free demo ${arrow}</button>
   <button class="ftg-btn" data-jump="plans">View plans</button></div>
-  <small>No credit card required</small>
+  <small>Sample prices from historical sessions. Guests enter an email in this tab. No purchase or signup required.</small>
+  <a class="ftg-latest" href="/markets/stocks">Latest available market data →</a>
 </section>
 <section class="ftg-preview" data-section="tour" aria-label="Explore the Professional workspace">
   <div class="ftg-caption">
@@ -96,7 +97,7 @@ const markup = String.raw`
   <form method="dialog">
     <small>FYNX TERMINAL &nbsp; / &nbsp; FREE DEMO</small>
     <h2 id="ftg-title">Explore the desk</h2>
-    <p>Try 10 panels on one Terminal desk with historical data. Preview the other desks before you upgrade.</p>
+    <p>Practice with 10 panels on one desk. Prices are historical samples. Preview the other desks before you upgrade.</p>
     <label for="ftg-email">Email address</label>
     <input type="email" id="ftg-email" required autofocus maxlength="254" autocomplete="email" placeholder="you@example.com" pattern="[^@\s]+@[^@\s]+\.[^@\s]{2,}">
     <button class="ftg-btn gold" type="submit">Open free demo ${arrow}</button>
@@ -202,8 +203,8 @@ export function createCover(state, error, membership) {
 
   let dataset, desk, address = '', selected, disposed = false;
   const load = () => dataset ||= Promise.all([
-    import('/assets/js/terminal-demo.js?v=20261227-fast-1'),
-    fetch('/assets/data/terminal-replay.json?v=20261227-fast-1',{credentials:'omit'}).then(r => {
+    import('/assets/js/terminal-demo.js?v=20261227-journeys-1'),
+    fetch('/assets/data/terminal-replay.json?v=20261227-replay-2',{credentials:'omit',signal:AbortSignal.timeout(15000)}).then(r => {
       if (!r.ok) throw Error('Replay unavailable');
       return r.json();
     })

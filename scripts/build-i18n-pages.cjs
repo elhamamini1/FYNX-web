@@ -16,6 +16,13 @@ function editorialSourceCopy(code) {
     if (!dict[key] && typeof t==='string' && !C.validate(en,t,code).length)
       dict[key]={en,t,src:'editorial'};
   }
+  // Shared UI translations remain explicitly machine-sourced and never
+  // override existing copy or bypass the normal financial validation.
+  for (const [en,locales] of Object.entries(sourceEditionCopy.machineAssisted)) {
+    const key=C.key(en), t=locales[code];
+    if (!dict[key] && typeof t==='string' && !C.validate(en,t,code).length)
+      dict[key]={en,t,src:'machine'};
+  }
   return dict;
 }
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));

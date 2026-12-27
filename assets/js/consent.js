@@ -48,7 +48,7 @@
   function choose(choice, by = 'custom') { save(choice, by); hideBanner(); apply(); refreshSwitches(); }
 
   const EN = {
-    title: 'Your privacy choices', text: 'Essential cookies keep FYNX working. With your permission, we also count visits and remember what you viewed.', policy: 'Cookie Policy',
+    title: 'Your privacy choices', text: 'Optional cookies count visits and remember pages.', policy: 'Cookie Policy',
     accept: 'Accept all cookies', reject: 'Reject optional cookies', settings: 'Cookie settings', manage: 'Manage preferences', close: 'Close and keep optional cookies off',
     intro: 'Choose what FYNX may use in this browser. You can change it any time from the bottom of the page.', always: 'Always on', shut: 'Close',
     essential: 'Essential', essentialText: 'Sign-in, security, checkout, and the settings and work you save. FYNX needs these to run.',
@@ -126,7 +126,16 @@ input:disabled,.switch:has(input:disabled){cursor:not-allowed}input:disabled+.tr
  .quiet{grid-column:2;grid-row:1/3;width:auto;margin:0 0 0 24px;padding:6px 18px;border:1px solid #6b6b6b;border-radius:7px;text-decoration:none;white-space:nowrap}.quiet:hover{border-color:#fff}
  .bar .x{top:50%;inset-inline-end:18px;transform:translateY(-50%)}
 }
-@media (max-height:480px) and (min-width:561px){.bar{width:min(660px,calc(100vw - 190px));max-width:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 20px;padding:12px 52px 12px 18px}.bar[dir=rtl]{padding:12px 18px 12px 52px}.main{grid-column:2;grid-row:1/3;margin:0;align-self:center;grid-template-columns:1fr}.quiet{grid-column:1;text-align:start;min-height:36px}.bar h2{display:none}.bar p{margin:0}}
+@media (max-height:480px) and (min-width:561px){.bar{width:min(660px,calc(100vw - 190px));max-width:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 20px;padding:12px 52px 12px 18px}.bar[dir=rtl]{padding:12px 18px 12px 52px}.main{grid-column:2;grid-row:1/3;margin:0;align-self:center;grid-template-columns:1fr}.quiet{grid-column:1;text-align:start;min-height:36px}.bar h2{display:none}.bar p{margin:0}.bar .quiet{min-height:44px}.bar .solid{padding-inline:8px}}
+@media (max-width:560px) {
+ .bar,.bar[dir=rtl]{left:env(safe-area-inset-left,0px);right:env(safe-area-inset-right,0px);bottom:var(--floor,0px);padding:10px 12px calc(6px + env(safe-area-inset-bottom,0px));border-radius:12px 12px 0 0;max-height:calc(65dvh - var(--floor,0px));overflow-wrap:anywhere}
+ .bar h2{font-size:.94rem}.bar p{margin-top:4px;font-size:.8125rem;line-height:1.35;padding-inline-end:20px}
+ .bar .main{margin-top:7px;gap:6px}
+ .bar .main button{padding:4px}
+ .bar .main button,.bar .quiet{font-size:.8125rem}
+ .bar .quiet{margin-top:4px;border:1px solid #888;border-radius:7px;text-decoration:none}
+ .bar .x{top:0}
+}
 @media (prefers-reduced-motion:reduce){.bar,dialog[open]{animation:none}.track,.track::after{transition:none}}
 @media (forced-colors:active){.track::after{background:ButtonText}input:checked+.track::after{background:Highlight}}
 @media print{.bar{display:none}}`;
@@ -153,7 +162,14 @@ input:disabled,.switch:has(input:disabled){cursor:not-allowed}input:disabled+.tr
     }
     return Math.max(0, Math.round(h - top));
   }
-  let bottomBar = 0;
+  let bottomBar = 0, savedPadding = '';
+  function clearFocus(event) {
+    const target=event.target;
+    if(!bar || target.id==='fynx-consent' || target.closest?.('dialog') || !target.getBoundingClientRect)return;
+    const rect=target.getBoundingClientRect(), notice=bar.getBoundingClientRect();
+    if(rect.right>notice.left && rect.left<notice.right && rect.bottom>notice.top-8 && rect.top<notice.bottom)
+      target.scrollIntoView?.({block:'center',behavior:'instant'});
+  }
   function place() {
     if (!bar) return; bar.style.setProperty('--floor', '0px'); bottomBar = floor(); bar.style.setProperty('--floor', bottomBar + 'px');
     const r = bar.getBoundingClientRect(), wide = r.width > root.innerWidth * .6, room = Math.round(root.innerHeight - r.top + 12);
@@ -165,7 +181,7 @@ input:disabled,.switch:has(input:disabled){cursor:not-allowed}input:disabled+.tr
   }
   function hideBanner() {
     if (!bar) return; watcher?.disconnect(); watcher = null; bar.remove(); bar = null; spacer?.remove(); spacer = null; root.removeEventListener('resize', place);
-    doc.documentElement.style.removeProperty('--fynx-consent-room'); doc.documentElement.style.scrollPaddingBottom = ''; root.dispatchEvent(new root.CustomEvent('fynx:consent-banner'));
+    doc.documentElement.style.removeProperty('--fynx-consent-room'); doc.removeEventListener('focusin',clearFocus); doc.documentElement.style.scrollPaddingBottom = savedPadding; root.dispatchEvent(new root.CustomEvent('fynx:consent-banner'));
   }
   // Signing in, setting up, returning from checkout, app pages, embedded pages and the policy itself are never interrupted.
   const quiet = () => framed || !HOSTS.includes(root.location.hostname) || /^\/(?:auth|welcome|app-return|open-app|owner[a-z-]*|cookie-policy|privacy)(?:[/.]|$)/.test(root.location.pathname) || /[?&](?:embed|checkout)=/.test(root.location.search);
@@ -182,6 +198,8 @@ input:disabled,.switch:has(input:disabled){cursor:not-allowed}input:disabled+.tr
     const main = el('div', 'main'); main.append(button('solid', text.reject, () => choose({}, 'reject')), button('solid', text.accept, () => choose({personalization: true, analytics: true}, 'accept')));
     bar.append(h, p, main, button('quiet', text.manage, () => open()), cross('x', text.close, () => choose({}, 'closed'))); shell.append(bar);
     spacer = el('div'); spacer.id = 'fynx-consent-room'; spacer.setAttribute('aria-hidden', 'true'); spacer.style.cssText = 'order:1000;flex:none;height:0'; doc.body.append(spacer);
+    savedPadding=doc.documentElement.style.scrollPaddingBottom;
+    doc.addEventListener('focusin',clearFocus);
     place(); root.addEventListener('resize', place, {passive: true}); setTimeout(place, 1500);
     // Some pages, like the Terminal while it checks a session, keep everything hidden at first.
     if (root.ResizeObserver) { watcher = new root.ResizeObserver(place); watcher.observe(bar); }

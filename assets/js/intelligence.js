@@ -51,6 +51,10 @@
   }
 
   function hub() {
+    const check=document.querySelector('[data-intel-check]'), status=document.querySelector('[data-intel-status]');
+    if (check && status && Date.now()-Date.parse(check.dataset.intelCheck)>6*3600000) {
+      status.prepend('Checks may be delayed. Showing the last available edition. ');
+    }
     const input = document.querySelector('[data-intel-search]'); if (!input) return;
     const items = [...document.querySelectorAll('[data-intel-item]')], buttons = [...document.querySelectorAll('[data-intel-filter]')], empty = document.querySelector('[data-intel-empty]'), count = document.querySelector('[data-intel-count]');
     const emptyText = empty ? empty.textContent : '';
@@ -69,17 +73,18 @@
     }
     function apply() {
       const q = input.value.trim().toLowerCase(), words = q.split(/\s+/).filter(Boolean), list = saved(), mine = new Set(list.map(x => x.url));
+      const bookmarked = li => mine.has(li.querySelector('a')?.getAttribute('href')) ||
+        (li.dataset.intelAliases||'').split(' ').some(slug=>slug && mine.has('/intelligence/'+slug+'/'));
       let shown = 0;
       for (const li of items) {
-        const href = li.querySelector('a')?.getAttribute('href');
-        const ok = words.every(w => li.dataset.search.includes(w)) && (filter === 'all' || (filter === 'saved' ? mine.has(href) : li.dataset.classes.split(' ').includes(filter)));
+        const ok = words.every(w => li.dataset.search.includes(w)) && (filter === 'all' || (filter === 'saved' ? bookmarked(li) : li.dataset.classes.split(' ').includes(filter)));
         li.hidden = !ok; if (ok) shown++;
       }
       if (empty) {
         empty.hidden = shown > 0;
-        const onHub = items.some(li => mine.has(li.querySelector('a')?.getAttribute('href')));
+        const onHub = items.some(bookmarked);
         empty.textContent = filter === 'saved' && !q && !onHub
-          ? (list.length ? 'Your saved stories are older than the stories listed here, so they are no longer shown.' : 'No saved stories yet. Open a story and tap Bookmark to keep it here. Sign in to share saved stories with your iPhone.')
+          ? (list.length ? 'Find older bookmarks in the publication archive below.' : 'No saved stories yet. Open a story and tap Bookmark to keep it here. Sign in to share saved stories with your iPhone.')
           : emptyText;
       }
       if (count) count.textContent = `${shown} ${shown === 1 ? 'story' : 'stories'}${q ? ` matching “${input.value.trim()}”` : ''}`;

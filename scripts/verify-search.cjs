@@ -6,7 +6,11 @@ const root = path.resolve(__dirname, '..');
 const urls = [...new Set(['sitemap.xml', 'intelligence/sitemap.xml'].flatMap(file =>
   [...fs.readFileSync(path.join(root, file), 'utf8').matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1])))];
 const titles = new Set();
+async function verify() {
+let visited=0;
 for (const url of urls) {
+  // Let jsdom release the closed windows and pending DOM events as the archive grows.
+  if (++visited % 20 === 0) await new Promise(resolve=>setImmediate(resolve));
   const pathname = new URL(url).pathname;
   if (/\.html(?:$|[?#])/.test(url)) throw new Error(`${url}: sitemap must use clean public URLs`);
   const file = path.join(root, pathname.endsWith('/') ? pathname + 'index.html' : pathname + '.html');
@@ -34,3 +38,6 @@ for (const url of urls) {
   dom.window.close();
 }
 console.log(`Search metadata and learning runtime checks passed for ${urls.length} public pages.`);
+
+}
+verify().catch(error=>{console.error(error);process.exitCode=1});

@@ -210,5 +210,70 @@
    null,
    null
   ]
+ },
+ "machineAssisted": {
+  "Before publication · percent vs prior close · 21 trading intervals for one month. No event response measured.": {
+   "es": "Antes de la publicación · porcentaje respecto al cierre anterior · 21 intervalos de negociación para un mes. No se midió la reacción al evento.",
+   "fr": "Avant publication · pourcentage par rapport à la clôture précédente · 21 intervalles de cotation pour un mois. Aucune réaction à l’événement n’a été mesurée.",
+   "ar": "قبل النشر · نسبة مئوية مقارنة بالإغلاق السابق · 21 فترة تداول لشهر واحد. لم يُقَس رد فعل السوق على الحدث.",
+   "fa": "پیش از انتشار · درصد تغییر نسبت به قیمت پایانی قبل · 21 دوره معاملاتی برای یک ماه. واکنش به رویداد اندازه‌گیری نشده است.",
+   "ja": "公表前の観測値 · 前回終値比（パーセント） · ひと月の比較には21取引区間を使用。出来事への反応は測定していません。"
+  },
+  "More coverage · 1 source link": {
+   "es": "Más cobertura · 1 enlace a la fuente",
+   "fr": "Autres articles · 1 lien vers la source",
+   "ar": "تغطية إضافية · 1 رابط للمصدر",
+   "fa": "پوشش بیشتر · 1 پیوند به منبع",
+   "ja": "関連記事 · 情報源へのリンク1件"
+  },
+  "1 distinct report estimated from publisher, wire and edition metadata. Independent reporting has not been verified.": {
+   "es": "Los datos del medio, la agencia y la edición apuntan a 1 informe distinto. No se ha verificado si la información se obtuvo de forma independiente.",
+   "fr": "Les métadonnées de l’éditeur, de l’agence et de l’édition indiquent 1 article distinct. L’indépendance du travail journalistique n’a pas été vérifiée.",
+   "ar": "تشير بيانات الناشر ووكالة الأنباء والطبعة إلى وجود 1 تقرير متميز. لم يتم التحقق من استقلالية التغطية.",
+   "fa": "بر پایه فراداده‌های ناشر، خبرگزاری و نسخه، تعداد گزارش‌های متمایز 1 برآورد شده است. استقلال گزارشگری تأیید نشده است.",
+   "ja": "発行元、通信社、版のメタデータに基づく推定では、異なる報道は1件です。独自取材かどうかは未確認です。"
+  },
+  "Reporting timeline": {
+   "es": "Cronología de la cobertura",
+   "fr": "Chronologie des publications",
+   "ar": "التسلسل الزمني للتغطية",
+   "fa": "زمان‌بندی گزارش‌ها",
+   "ja": "報道の時系列"
+  },
+  "Read original at CNBC (opens a new tab)": {
+   "es": "Leer el original en CNBC (se abre en otra pestaña)",
+   "fr": "Lire l’original sur CNBC (nouvel onglet)",
+   "ar": "اقرأ النص الأصلي على CNBC (يفتح في علامة تبويب جديدة)",
+   "fa": "گزارش اصلی را در CNBC بخوانید (در برگه جدید باز می‌شود)",
+   "ja": "CNBCで原文を読む（新しいタブで開きます）"
+  },
+  "Automated data brief ·": {
+   "es": "Informe de datos automatizado ·",
+   "fr": "Synthèse automatisée des données ·",
+   "ar": "موجز بيانات آلي ·",
+   "fa": "خلاصه خودکار داده‌ها ·",
+   "ja": "自動生成されたデータ要約 ·"
+  },
+  "Research another instrument": {
+   "es": "Investigar otro instrumento financiero",
+   "fr": "Étudier un autre instrument financier",
+   "ar": "ابحث عن أداة مالية أخرى",
+   "fa": "بررسی ابزار مالی دیگر",
+   "ja": "別の金融商品を調べる"
+  },
+  "· Revised": {
+   "es": "· Revisado",
+   "fr": "· Mis à jour",
+   "ar": "· نُقّح في",
+   "fa": "· بازبینی شده در",
+   "ja": "· 改訂日"
+  },
+  "Single report · Coverage traces to one underlying report. Check the original source before relying on this brief.": {
+   "es": "Un solo informe · La cobertura procede de un único informe. Consulta la fuente original antes de basarte en este resumen.",
+   "fr": "Un seul reportage · Cette couverture repose sur un seul reportage. Consultez la source originale avant de vous fier à cette synthèse.",
+   "ar": "تقرير واحد · تستند هذه التغطية إلى تقرير واحد. راجع المصدر الأصلي قبل الاعتماد على هذا الموجز.",
+   "fa": "یک گزارش · این پوشش خبری بر پایه یک گزارش است. پیش از اتکا به این خلاصه، منبع اصلی را بررسی کنید.",
+   "ja": "単一の報道 · この要約のもとになった報道は一件です。要約を参考にする前に、元の報道をご確認ください。"
+  }
  }
 }

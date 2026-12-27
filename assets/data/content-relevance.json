@@ -1,5 +1,6 @@
 {
  "version": 1,
+ "promotion": "\\b(?:promo code|coupon code|sponsored content|paid partner|free spins?|no deposit bonus|casino bonus|betting odds|play (?:online )?slots|best (?:online )?casinos?|claim your bonus|affiliate link)\\b",
  "families": {
   "sports": [
    "sports",

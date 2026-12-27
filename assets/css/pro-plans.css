@@ -166,3 +166,18 @@ html body[data-web-catalog] .fxm-player button {min-width:44px;min-height:44px;m
 .fxm-player video {display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000}
 
 .fxm-cert{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;margin:56px 0}.fxm-cert img{display:block;width:100%;height:auto;border-radius:8px;box-shadow:0 20px 50px rgba(0,0,0,.28)}.fxm-cert h3{margin:6px 0 14px;font-size:clamp(26px,3.4vw,38px);line-height:1.12;letter-spacing:-.02em;text-wrap:balance}.fxm-cert p{margin:0 0 14px;font-size:16.5px;line-height:1.6}.fxm-cert .fine{margin:16px 0 0;font-size:14px}.fxm-cert .fxm-btn{display:inline-flex;width:auto;margin-top:6px}@media(max-width:820px){.fxm-cert{grid-template-columns:1fr;margin:40px 0}}
+
+/* Billing details are part of the offer, with a clear action for the free demo. */
+html body[data-web-catalog] .fxm-plan > .fine {
+  margin:0; font-size:14px; line-height:1.45; color:var(--terminal-text);
+  font-variant-numeric:tabular-nums;
+}
+html body[data-web-catalog] .fxm-plan li a,
+html body[data-web-catalog] #billing-help a,
+html body[data-web-catalog] .fxm > .fine a {
+  color:var(--terminal-text); font-weight:650; text-decoration:underline; text-underline-offset:.2em;
+}
+html body[data-web-catalog] .fxm-plan li a {
+  display:flex; align-items:center; width:fit-content; min-height:44px;
+}
+#billing-help, #membershipTitle {scroll-margin-top:7rem}

@@ -62,8 +62,27 @@ function build(root=path.resolve(__dirname,'..')){
  const toolsMatch=calculator.match(/const tools = (\[[\s\S]*?\n\]);/);
  if(toolsMatch){
   const tools=JSON.parse(toolsMatch[1]),dom=new JSDOM(calculator,{includeNodeLocations:true}),grid=dom.window.document.querySelector('#toolsGrid'),missing=[];
-  for(const p of products.filter(p=>p.file.startsWith('tools/'))){const url=canonicalPath(p.file);if(!tools.some(t=>canonicalPath(t.file)===url)){const access=labels[p.availability]||p.availability;tools.push({name:p.h1,file:url,desc:p.description,access});missing.push(`<article class="tool-card">${require('./tool-preview.cjs')(url)}<div class="tool-head"><h3 class="tool-title">${esc(p.h1)}</h3><span class="tool-chip">${esc(access)}</span></div><p class="tool-desc">${esc(p.description)}</p><a class="tool-link" href="${url}">Open guide →</a></article>`);}}
-  if(missing.length){const offset=dom.nodeLocation(grid).endTag.startOffset;calculator=calculator.slice(0,offset)+missing.join('')+calculator.slice(offset);calculator=calculator.replace(toolsMatch[0],'const tools = '+JSON.stringify(tools,null,2)+';');fs.writeFileSync(calculatorFile,calculator);}
+  const widget=entries.find(entry=>entry.url==='/tools/widgets');
+  const directory=products.filter(p=>p.file.startsWith('tools/'));
+  if(widget)directory.push({file:'tools/widgets.html',h1:widget.title,description:widget.description,availability:widget.access||'Free tool'});
+  for(const p of directory){const url=canonicalPath(p.file);if(!tools.some(t=>canonicalPath(t.file)===url)){const access=labels[p.availability]||p.availability;tools.push({name:p.h1,file:url,desc:p.description,access});missing.push(`<article class="tool-card">${require('./tool-preview.cjs')(url)}<div class="tool-head"><h3 class="tool-title">${esc(p.h1)}</h3><span class="tool-chip">${esc(access)}</span></div><p class="tool-desc">${esc(p.description)}</p><a class="tool-link" href="${url}">Open guide →</a></article>`);}}
+  // Older calculator cards predate the shared capture generator. Reuse their
+  // exact destinations and only add images that exist in this release.
+  const placements=[];
+  for(const card of grid.querySelectorAll('article.tool-card')){
+   if(card.querySelector('img.tool-preview'))continue;
+   const url=card.querySelector('a.tool-link')?.getAttribute('href');
+   if(!url)continue;
+   const image=require('./tool-preview.cjs')(url);
+   const asset=path.join(root,image.match(/src="([^"]+)"/)[1]);
+   if(fs.existsSync(asset))placements.push([dom.nodeLocation(card).startTag.endOffset,image]);
+  }
+  if(missing.length||placements.length){
+   if(missing.length)placements.push([dom.nodeLocation(grid).endTag.startOffset,missing.join('')]);
+   for(const [offset,html] of placements.sort((a,b)=>b[0]-a[0]))calculator=calculator.slice(0,offset)+html+calculator.slice(offset);
+   if(missing.length)calculator=calculator.replace(toolsMatch[0],'const tools = '+JSON.stringify(tools,null,2)+';');
+   fs.writeFileSync(calculatorFile,calculator);
+  }
   dom.window.close();
  }
  const routesFile=path.join(root,'assets/js/research/routes.js');

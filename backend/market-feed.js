@@ -186,6 +186,8 @@ function parseFeed(xml, now = Date.now(), options = {}) {
     validRows++;
     if (date < now - hours * HOUR_MS) return [];
     const article = {title,link,pubDate:new Date(date).toISOString(),source:options.source || text(item.source) || 'Market news',description:options.via ? '' : text(item.description ?? item.summary ?? item['content:encoded'] ?? '')};
+    const updated=publicationTime(item.updated);
+    if(Number.isFinite(updated)&&updated>date&&updated<=now)article.editorialUpdatedAt=new Date(updated).toISOString();
     const type = editorialType({...item,link}); if(type)article.editorialType=type;
     const image = feedImage(item, article);
     if (image) article.image = image;
@@ -584,6 +586,23 @@ async function resolveArticle(query,{enrichmentTimeoutMs=2200}={}) {
   article.isCurrent=Date.now()-Date.parse(article.publishedAt)<=24*HOUR_MS;
   return {kind:'article',article,fetchedAt:new Date(record.seenAt).toISOString(),freshForMs:FRESH_MS};
 }
+// Called only behind consumerLiveWorkspace's reading entitlement. Use
+// server-owned selectors. Never fetch a member-supplied URL or body.
+async function memberArticle({id,edition,category,desk,symbol}) {
+  if(typeof id!=='string'||!/^[a-f0-9]{64}$/.test(id))return null;
+  validateSelectors(category==='official'?'all':category,edition);
+  if(symbol)require('./symbol-news')._test.queryFor(symbol);
+  let result;
+  if(desk)result=await DeskReader.read(desk,id,edition);
+  else {
+    try{result=await loadArticle(id,edition,category,symbol||undefined);}
+    catch(error){if(error.status!==404)throw error;result=await resolveArticle({id});}
+  }
+  const {article}=await canonicalArticleResult(result);
+  if(article?.id!==id || Date.parse(article.contentExpiresAt)<=Date.now())return null;
+  return article;
+}
+exports.memberArticle=memberArticle;
 async function handler(req, res) {
   const deadline=Date.now()+3650;
   res.set('Access-Control-Allow-Origin','*'); res.set('X-Content-Type-Options','nosniff');
@@ -607,9 +626,10 @@ async function handler(req, res) {
     if (kind === 'article' && query.symbol !== undefined) require('./symbol-news')._test.queryFor(query.symbol);
   } catch { return res.status(400).json({error:'Unknown feed selector or article identifier'}); }
   try {
-    if(kind==='preview'){const data=await NewsImages.preview(query);res.set('Cache-Control','no-store');return res.json(data);}
+    if(kind==='preview'){const data=await NewsImages.preview(query);res.set('Cache-Control','no-store');return res.json(require('./news-presentation.cjs')(data));}
     let data = query.desk!==undefined ? await DeskReader.read(query.desk,query.id,edition) : kind === 'resolve' ? await resolveArticle(query) : kind === 'article' ? await loadArticle(query.id,edition,category,query.symbol) : kind === 'symbol' ? await loadSymbol(query.q,historyWindow(query.windowHours)) : kind === 'releases' ? await loadOfficialReleases(edition,category) : await load(category,edition,historyWindow(query.windowHours));
     if (data.article) data = await canonicalArticleResult(data,query.imageFailed,Math.min(deadline,Date.now()+3150));
+    data = require('./news-preview.cjs').publicResponse(data);
     if (Array.isArray(data.items) && query.limit !== undefined) data = {...data,items:data.items.slice(0,Number(query.limit))};
     // Instance cache and HTTP cache together never extend freshness past 5 min.
     const age = Date.now() - Date.parse(data.fetchedAt), contentTTL = data.article?.contentExpiresAt ? Math.max(0,Math.floor((Date.parse(data.article.contentExpiresAt)-Date.now())/1000)) : 60;

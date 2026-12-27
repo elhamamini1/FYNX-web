@@ -128,24 +128,26 @@
   let quoteTimer = null, quoteInflight = null;
   function validQuote(q, symbol, now) {
     const asOf = Date.parse(q?.asOf);
-    if (!q || q.symbol !== symbol || !finite(q.price) || q.price <= 0 || !Number.isFinite(asOf) || asOf > now + 300000 || now - asOf > 4 * DAY) return null;
+    if (!q || q.sample || q.replay || q.demo || q.symbol !== symbol || !finite(q.price) || q.price <= 0 || !Number.isFinite(asOf) || asOf > now + 300000 || now - asOf > 4 * DAY) return null;
     return {symbol, price:q.price, changePercent:finite(q.changePercent) ? q.changePercent : null, asOf:new Date(asOf).toISOString(),
-      source:typeof q.source === 'string' ? q.source.slice(0,80) : '', basis:typeof q.basis === 'string' ? q.basis.slice(0,120) : '', delayed:q.delayed === true};
+      ...(finite(q.delayMinutes) && q.delayMinutes>=0 ? {delayMinutes:q.delayMinutes} : {}),
+      saved:q.saved===true || q.stale===true, source:typeof q.source === 'string' ? q.source.slice(0,80) : '', basis:typeof q.basis === 'string' ? q.basis.slice(0,120) : '', delayed:q.delayed === true};
   }
   const QUOTE_CACHE = 'fynx.homeDesk.quotes.v1';
   // The watchlist and risk tone load first; the rest of the market map follows in a second request.
   function primarySymbols() { return [...new Set([...state.watch, ...TONE.map(t => t.symbol)])]; }
   function secondarySymbols() { const first = new Set(primarySymbols()); return SYMBOLS.map(item => item.symbol).filter(symbol => !first.has(symbol)); }
   function restoreQuotes() {
-    // Paint immediately from the last quotes this browser received, clearly dated, while live prices load.
+    // Paint immediately from the last quotes this browser received, clearly dated, while prices load.
     try {
       const saved = JSON.parse(root.localStorage.getItem(QUOTE_CACHE) || 'null'), now = Date.now();
       if (!saved || typeof saved.data !== 'object' || !Number.isFinite(Date.parse(saved.fetchedAt))) return;
       const data = {};
       for (const [symbol, q] of Object.entries(saved.data)) if (BY_SYMBOL.has(symbol)) { const v = validQuote(q, symbol, now); if (v) data[symbol] = v; }
       if (!Object.keys(data).length) return;
+      for (const q of Object.values(data)) q.saved=true;
       quotes.data = data; quotes.fetchedAt = saved.fetchedAt; quotes.status = 'cached';
-      quotes.message = 'Showing quotes saved at ' + clock(saved.fetchedAt) + ' while live prices load.';
+      quotes.message = 'Showing quotes saved at ' + clock(saved.fetchedAt) + ' while prices load.';
     } catch {}
   }
   function storeQuotes() { try { root.localStorage.setItem(QUOTE_CACHE, JSON.stringify({fetchedAt:quotes.fetchedAt, data:quotes.data})); } catch {} }
@@ -172,6 +174,7 @@
       let received = 0;
       for (const symbols of [primarySymbols(), secondarySymbols()]) {
         if (!symbols.length) continue;
+        for (const symbol of symbols) if (quotes.data[symbol]) quotes.data[symbol].saved=true;
         try {
           const next = await fetchQuotes(symbols);
           received += Object.keys(next).length;
@@ -181,7 +184,7 @@
       }
       if (!received) {
         quotes.status = Object.keys(quotes.data).length ? 'stale' : 'unavailable';
-        quotes.message = quotes.status === 'stale' ? 'Refresh failed. Showing the last quotes received at ' + clock(quotes.fetchedAt) + '.' : 'Live quotes are unavailable right now. They retry every minute.';
+        quotes.message = quotes.status === 'stale' ? 'Refresh failed. Showing the last quotes received at ' + clock(quotes.fetchedAt) + '.' : 'Quotes are unavailable right now. They retry every minute.';
         afterQuotes();
       } else storeQuotes();
       quoteInflight = null;
@@ -199,7 +202,8 @@
     let changed = false;
     for (const [symbol,alert] of Object.entries(state.alerts)) {
       const q = quotes.data[symbol];
-      if (!q || alert.hitAt) continue;
+      if (!q || alert.hitAt || quotes.status!=='fresh' || q.saved ||
+          root.FynxQuoteDisplay?.session?.(q).stale || Date.parse(q.asOf)>Date.now()) continue;
       if ((alert.direction === 'above' && q.price >= alert.level) || (alert.direction === 'below' && q.price <= alert.level)) {
         alert.hitAt = q.asOf; changed = true;
         alertMessage = `${short(symbol)} reached your alert at ${price(alert.level)}.`;
@@ -214,7 +218,8 @@
     // Only a deliberately empty field removes an alert; reject partial or ambiguous numbers.
     const level = /^(?:(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d*)?|\.\d+)$/.test(raw) ? Number(raw.replace(/,/g,'')) : NaN;
     if (!Number.isFinite(level) || level <= 0) return 'Enter a valid positive alert price, or clear the field to remove the alert.';
-    if (!q) return 'Wait for a live quote before setting an alert.';
+    if (!q || q.saved || root.FynxQuoteDisplay?.session?.(q).stale)
+      return 'Wait for a current quote before setting an alert.';
     state.alerts[symbol] = {level, direction:level >= q.price ? 'above' : 'below', hitAt:null};
     save();
     return `Alert set: ${short(symbol)} ${level >= q.price ? 'rises to' : 'falls to'} ${price(level)}.`;
@@ -552,13 +557,17 @@
     const strength = Math.min(1, Math.abs(change) / 3);
     return change > 0 ? `rgba(23,129,88,${(0.12 + strength * 0.78).toFixed(2)})` : change < 0 ? `rgba(206,41,52,${(0.12 + strength * 0.78).toFixed(2)})` : 'var(--terminal-panel)';
   }
+  function provenance(q) {
+    return root.FynxQuoteDisplay?.description(q,{},quotes.status!=='fresh') ||
+      [q.saved?'Saved':'Snapshot',new Date(q.asOf).toISOString(),q.source,q.basis].filter(Boolean).join(' · ');
+  }
   function drawMap() {
     const host = doc.getElementById('hdMarketMap'), leaders = doc.getElementById('hdLeaders');
     if (!host) return;
     const rows = SYMBOLS.map(item => ({...item, q:quotes.data[item.symbol]})).filter(r => r.q && r.q.changePercent !== null);
     host.replaceChildren();
     if (rows.length < 8) {
-      host.append(el('p','hd-muted', quotes.status === 'loading' ? 'Loading the market map…' : 'The market map needs live quotes, which are unavailable right now.'));
+      host.append(el('p','hd-muted', quotes.status === 'loading' ? 'Loading the market map…' : 'The market map needs quotes, which are unavailable right now.'));
       if (leaders) leaders.replaceChildren();
       return;
     }
@@ -575,13 +584,14 @@
         a.style.background = tileColor(r.q.changePercent);
         if (Math.abs(r.q.changePercent) >= 1.2) a.classList.add('is-strong');
         a.title = `${r.name} · ${price(r.q.price)} · ${pct(r.q.changePercent)} · ${r.q.source || 'Source'} · as of ${new Date(r.q.asOf).toLocaleString()}`;
-        a.setAttribute('aria-label', `${r.name} ${pct(r.q.changePercent)}`);
-        a.append(el('b','',short(r.symbol)), el('span','',pct(r.q.changePercent)));
+        a.title += ' · '+provenance(r.q);
+        a.setAttribute('aria-label', a.title);
+        a.append(el('b','',short(r.symbol)), el('span','',pct(r.q.changePercent)),el('small','',provenance(r.q)));
         li.append(a); grid.append(li);
       }
       wrap.append(head, grid); host.append(wrap);
     }
-    host.append(el('p','hd-note',`${rows.length} instruments · colour shows today's change, darkest at ±3% · ${quotes.fetchedAt ? 'updated ' + clock(quotes.fetchedAt) : ''}${quotes.status === 'stale' ? ' · last received quotes' : ''}`));
+    host.append(el('p','hd-note',`${rows.length} instruments · colour shows the reported change, darkest at ±3% · ${quotes.fetchedAt ? 'last retrieval ' + clock(quotes.fetchedAt) : ''}${quotes.status === 'stale' ? ' · last received quotes' : ''}`));
     if (!leaders) return;
     leaders.replaceChildren();
     const sorted = rows.slice().sort((a, b) => b.q.changePercent - a.q.changePercent);
@@ -590,7 +600,7 @@
       const ol = el('ol','hd-lead-list');
       for (const r of list) {
         const li = el('li'); li.title = `${r.name} · as of ${new Date(r.q.asOf).toLocaleString()}`;
-        const name = el('span','hd-lead-name'); name.append(el('b','',short(r.symbol)), el('small','',r.name));
+        const name = el('span','hd-lead-name'); name.append(el('b','',short(r.symbol)), el('small','',r.name+' · '+provenance(r.q)));
         li.append(name, el('span','hd-lead-price',price(r.q.price)), el('b',moveClass(r.q.changePercent),pct(r.q.changePercent)));
         ol.append(li);
       }

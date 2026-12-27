@@ -104,7 +104,7 @@ function headline(h) {
 }
 function help() {
   inspect('Demo mode', host=>{
-    kv(host,[['Workspace','10 panels on the All desks page'],['Markets','Select a symbol to update its price chart and daily range. Use the date arrows to replay a session.'],
+    kv(host,[['Workspace','10 sample panels. Exit the demo and choose Latest available market data to leave the replay.'],['Markets','Select a symbol to update its price chart and daily range. Use the date arrows to replay a session.'],
       ['Prices','Dukascopy closing bids on shared UTC dates. Short sessions included.'],
       ['Headlines and events','Separate dated archives. Check the date on each item.'],
       ['Sessions','Local market clocks use the current time.'],
@@ -254,11 +254,31 @@ const prev = btn('‹','',()=>selectSession(index-1),'Previous session');
 const next = btn('›','',()=>selectSession(index+1),'Next session');
 const date = el('time');
 date.id='demo-date'; prev.id='demo-prev'; next.id='demo-next';
-controls.append(tag,prev,date,next);
+// Session stepping stays manual until Play. Stop on the final archived
+// quote and on exit. Replaying must never write to the real desk.
+let playback;
+const play = btn('Play','',()=> {
+  if (playback) return stopReplay();
+  if (index===dates.length-1) selectSession(dates.length-26);
+  play.textContent='Pause';
+  playback=setInterval(()=>{
+    if (index<dates.length-1) selectSession(index+1);
+    if (index===dates.length-1) stopReplay();
+  },3000);
+});
+function stopReplay(){
+  clearInterval(playback);
+  playback=null;
+  play.textContent='Play';
+}
+play.id='demo-play';
+const restart=btn('Restart','',()=>{stopReplay();selectSession(data.index);});
+restart.id='demo-restart';
+controls.append(tag,prev,date,next,play,restart);
 const upgrade = btn('Upgrade','demo-upgrade',actions.upgrade);
 const exit = btn('Exit','demo-exit',actions.exit,'Exit demo');
 header.append(controls,upgrade,exit);
-$('fx-live').textContent = 'Historical data';
+$('fx-live').textContent = 'Historical sample';
 $('fx-live').onclick = help;
 $('fx-classic').href='/terminal';
 $('fx-news-pause').onclick = e=>{
@@ -409,6 +429,7 @@ return {
     window.focus();
   },
   pause() {
+    stopReplay();
     clearInterval(timer);
     clearTimeout(warmup);
     document.body.classList.add('demo-paused');

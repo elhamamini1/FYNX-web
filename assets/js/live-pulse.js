@@ -96,8 +96,9 @@
     const partial = items.length !== rawItems.length;
     // A stale batch flag applies to the batch's original observation, not to a
     // newer separately sourced canonical quote from the Terminal ticker.
-    const olderQuote = i => i.stale === true || (!i.canonical && data.stale === true) ||
-      Date.now() - quoteTime(i) > MAX_SNAPSHOT_AGE;
+    const session = i => window.FynxQuoteDisplay?.session?.(i.canonical ? i : {...i,delayed:true}, {}, !i.canonical && data.stale);
+    const olderQuote = i => session(i)?.stale ?? (i.stale === true || (!i.canonical && data.stale === true) ||
+      Date.now() - quoteTime(i) > MAX_SNAPSHOT_AGE);
     const olderCount = items.filter(olderQuote).length;
     const html = items.map(i => {
       const ch = i.changePercent, cls = num(ch) ? (ch >= 0 ? 'lp-pos' : 'lp-neg') : '';
@@ -106,7 +107,8 @@
       const trendLabel = s.length > 1 ? ' · 30-day trend' : '';
       const asOf = new Date(quoteTime(i)).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
       const ageNote = i.canonical ? 'Same quote as the market ticker' : olderQuote(i) ? 'Older sourced quote' : 'Delayed sourced quote';
-      const status = olderQuote(i) ? (i.stale || (!i.canonical && data.stale) ? 'Stale' : 'Older') : i.canonical && !i.delayed ? 'Indicative' : 'Delayed';
+      const info=session(i);
+      const status = info ? [info.stale?'Stale':info.label,info.market].filter(Boolean).join(' · ') : olderQuote(i) ? (i.stale || (!i.canonical && data.stale) ? 'Stale' : 'Older') : i.canonical && !i.delayed ? 'Indicative' : 'Delayed';
       const provider = i.canonical ? i.source || 'Market ticker' : 'Yahoo Finance';
       const basis = i.canonical ? i.basis : 'Previous close';
       const detail = [i.label + trendLabel, ageNote + ' as of ' + asOf, provider, basis, 'Checks every 15 minutes', 'Open in FYNX Terminal'].filter(Boolean).join(' · ');
@@ -114,7 +116,7 @@
       return '<a class="lp-item" href="/terminal?sym=' + encodeURIComponent(i.symbol) + '" title="' + esc(detail) + '">'
         + '<span class="lp-name">' + esc(i.label) + '</span><span class="lp-px">' + fmt(i.symbol, i.price) + '</span>'
         + '<span class="lp-ch ' + cls + '">' + change + '</span>'
-        + '<span class="lp-provenance"><span' + (olderQuote(i) ? ' class="lp-age"' : '') + '>' + status + ' · ' + esc(provider) + '</span>'
+        + '<span class="lp-provenance"><span' + (olderQuote(i) ? ' class="lp-age"' : '') + '>' + esc(status) + ' · ' + esc(provider) + (basis ? ' · '+esc(basis) : '') + '</span>'
         + '<time datetime="' + esc(i.asOf) + '">' + esc(asOf) + '</time></span>' + spark(s, up) + '</a>';
     }).join('');
     const track = strip.querySelector('.lp-track');

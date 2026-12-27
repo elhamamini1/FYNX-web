@@ -162,7 +162,16 @@
     let requestedBroadcasts = false;
     const activeFilters = () => showResults(search.value.trim(), FILTERS[chipIndex][1], FILTERS[chipIndex][0]);
     const scrollMode = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    const placement = v => window.FynxRelevance?.videoPlacement?.(v);
+    const inTopic = (topic, rx, v, context) => {
+      if (topic==='Markets' || topic==='Sports') {
+        const result = placement(v);
+        if (result) return topic==='Markets' ? result.markets : result.sports;
+      }
+      return rx.test(context);
+    };
     const TOPICS = [
+      ['Sports', /\b(?:sports?|baseball|football|basketball|MLB|NFL|NBA)\b/i],
       ['Markets', /\b(stocks?|market|s&p|nasdaq|dow|wall street|earnings|shares|rally|sell-?off|trader|ipo)\b/i],
       ['Economy & the Fed', /\b(fed|powell|rates?|inflation|cpi|jobs|payrolls|economy|recession|gdp|central bank|ecb|boj|treasur|yields?|tariffs?)\b/i],
       ['Technology & AI', /\b(ai|a\.i\.|nvidia|apple|microsoft|google|alphabet|amazon|meta|tesla|openai|chips?|semiconductor|tech|software|robot)\b/i],
@@ -178,7 +187,7 @@
       const b = el('button', 'fxv-card' + (o.wide ? ' is-wide' : '') + (v.live ? ' is-live' : '')); b.type = 'button';
       b.setAttribute('aria-label', 'Play: ' + v.title);
       const media = el('span', 'fxv-thumb'); const img = el('img'); img.src = thumb(v); img.alt = ''; img.loading = o.eager ? 'eager' : 'lazy'; img.decoding = 'async'; img.referrerPolicy = 'no-referrer';
-      img.addEventListener('error', () => { if (!img.dataset.retry) { img.dataset.retry = '1'; img.src = 'https://i.ytimg.com/vi/' + ytId(v) + '/mqdefault.jpg'; } }, {once: false});
+      img.addEventListener('error', () => { if (!img.dataset.retry) { img.dataset.retry = '1'; img.src = 'https://i.ytimg.com/vi/' + ytId(v) + '/mqdefault.jpg'; } else { img.remove(); media.dataset.preview='unavailable'; } }, {once: false});
       media.append(img);
       const badge = el('span', 'fxv-badge'); badge.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
       if (v.live) badge.append(el('b', '', 'LIVE')); media.append(badge);
@@ -186,6 +195,8 @@
       const meta = el('span', 'fxv-meta');
       meta.append(el('span', 'fxv-show', v.show || v.publisher || 'Video'));
       meta.append(el('span', 'fxv-title', v.title));
+      const reason=placement(v)?.reason;
+      if(reason)meta.append(el('span','fxv-when',reason));
       meta.append(el('span', 'fxv-when', v.live ? 'Streaming now' : ago(v.publishedAt)));
       b.append(meta);
       b.addEventListener('click', () => openPlayer(v, o.list || all));
@@ -221,7 +232,15 @@
       const high = 'https://i.ytimg.com/vi/' + ytId(v) + '/maxresdefault.jpg';
       if (image.dataset.video !== v.id) {
         image.dataset.video = v.id;
-        image.onerror = () => { image.onerror = null; image.src = thumb(v); };
+        delete poster.dataset.preview;
+        image.hidden=false;
+        image.onerror = () => {
+          if (image.dataset.video!==v.id) return;
+          if (image.src===high && thumb(v)!==high) { image.src=thumb(v); return; }
+          image.onerror=null;
+          image.hidden=true;
+          poster.dataset.preview='unavailable';
+        };
         image.src = high;
       }
     }
@@ -313,7 +332,7 @@
       archive.replaceChildren();
       const add = node => { if (node) archive.append(node); };
       add(row('Top videos', all.slice(0, 16)));
-      TOPICS.forEach(([title, rx]) => add(row(title, all.filter(v => rx.test(v.title + ' ' + (v.description || ''))).slice(0, 16))));
+      TOPICS.forEach(([title, rx]) => add(row(title, all.filter(v => inTopic(title,rx,v,v.title + ' ' + (v.description || ''))).slice(0, 16))));
       add(row('Documentaries & reporting', all.filter(v => DOCS.test(v.show || '') || DOCS.test(v.publisher || '')), {tall: true}));
       add(row('Interviews', all.filter(v => INTERVIEW.test(v.title))));
       const by = {};
@@ -330,7 +349,7 @@
       const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
       const list = pool.filter(v => {
         const hay = [v.title, v.show, v.publisher, v.description].filter(Boolean).join(' ').toLowerCase();
-        return (!(rx instanceof RegExp) || rx.test(hay)) && terms.every(word => hay.includes(word));
+        return (!(rx instanceof RegExp) || inTopic(label,rx,v,hay)) && terms.every(word => hay.includes(word));
       });
       results.replaceChildren();
       results.hidden = false; rows.hidden = true;

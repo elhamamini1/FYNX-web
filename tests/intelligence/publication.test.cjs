@@ -15,7 +15,7 @@ test('byline dates, author and source credits agree with article structured data
   assert.ok(html.includes('Published <time datetime="'+r.publishedAt+'"'));
   assert.ok(html.includes('"datePublished":"'+r.publishedAt+'"'));
   assert.ok(html.includes('"isBasedOn":["https://example.org/source-test"]'));
-  assert.ok(!html.includes('href="https://example.org/source-test"'));
+  assert.ok(html.includes('href="https://example.org/source-test" target="_blank" rel="noopener noreferrer"'));
   assert.ok(html.includes('"articleSection":"Data brief"'));
   const bad={...r,sources:[{...r.sources[0],url:'javascript:alert(1)'}]};
   assert.doesNotMatch(R.articlePage(bad,context),/href="javascript:/);

@@ -119,8 +119,10 @@
         host=u.hostname.replace(/^www\./,'');
       }catch{continue;}
       const params={id,edition,category:'all',desk,...(language==='en'?{}:{lang:language}),...(opinion?{opinion:'1'}:{})};
-      rows.push({id,articleId:id,title,url,publishedAt,source:host,edition,desk,language,category:'all',
-        readerUrl:'/news/article?'+new URLSearchParams(params)});
+      const row={id,articleId:id,title,url,publishedAt,source:host,edition,desk,language,category:'all',
+        readerUrl:'/news/article?'+new URLSearchParams(params)};
+      const projection=window.FynxRelevance?.present?.(row)||row;
+      if(reader||projection.recommend!==false)rows.push(projection);
     }
     const items=unique(rows.sort((a,b)=>Number(b.language===lang)-Number(a.language===lang)));
     const stale=packaged || now-Date.parse(fetchedAt)>2*3600000;
@@ -253,7 +255,7 @@
     if(!row) throw new Error('This report has left the index. Return to the section to check newer coverage.');
     return {...row,sourceUrl:row.url,preparedAt:result.fetchedAt,coverageLevel:'headline-only',
       coverageNote:'This entry includes a verified headline and publication details.',
-      related:result.items.filter(i=>i.id!==row.id).slice(0,5)};
+      related:result.items.filter(i=>i.id!==row.id&&i.recommend!==false).slice(0,5)};
   }
   async function videos(){
     const key='fynx_video_library_v1';

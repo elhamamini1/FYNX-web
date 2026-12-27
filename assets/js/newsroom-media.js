@@ -203,6 +203,7 @@
           repaired=true;
         }
         if(selected.imageKind==='illustrative'&&!validIllustration(selected))return finish();
+        if(root.FynxRelevance?.present?.(selected)?.imageError==='editorial_review')return finish();
         src=storyPhoto(selected.imageUrl,id);
       }else{
         const preview=await lookup(url);
@@ -232,6 +233,7 @@
       };
       img.src=src;
     }
+    if(root.FynxRelevance?.present?.(item)?.imageError==='editorial_review'){finish();return box;}
     if(item.provisional)return box;
     if(shared ? !item.imageUrl && item.imageError!=='resolution_pending' : !url || typeof root.fetch!=='function')finish();
     else scheduleImage(box,eager,()=>{

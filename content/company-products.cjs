@@ -34,10 +34,10 @@ module.exports = [
     {...item('FYNX Terminal','/terminal.html','Charts, headlines, research and tools across ten market desks. Check each source and timestamp; account features and usage limits vary.','Flagship workspace'),featured:true,desks:['Stocks','Forex','Bonds','Crypto','Funds','Futures','Indices','Economy','Options','Commodities']},
     item('My workspace','/workspace.html','Your account’s saved stories, watchlists, notes and portfolios across devices.'),
     item('Finance World','/home.html','Your workspace for finance, markets and trading research.'),
-    item('FYNX Mobile','https://site.fynxfinanceworld.com/','Explore FYNX on iPhone. Free to download, with some tools and analytics requiring an in-app subscription.','iOS'),
+    item('FYNX Mobile','/apps#iphone','Check iPhone availability, see the mobile feature tour and use the web workspace.','iOS & web'),
     item('FYNX Trade','https://www.fynxfunded.com/trade','Trade forex, stocks, indices, commodities and crypto on a FYNX chart with demo money. Free with a FYNX login. Demo results have no value.','Free demo'),
     item('FYNX Funded','https://www.fynxfunded.com/','Simulated trading evaluations and account tools. New purchases are paused; the free FYNX Trade demo is open.','Purchases paused'),
-    item('FYNX Finance World Wallet','/wallet/','Follow wallet development and join the public waitlist.','Waitlist'),
+    item('FYNX Finance World Wallet','/wallet/','Wallet services and alerts are paused. Check status and contact support about the waitlist.','Paused'),
     item('Fynx Money','https://elhamamini1.github.io/fynx-finance-world/','Follow money-management development for traders. Real bank connections are not available.','Early-access waitlist'),
     item('FYNX Pro','/pro.html','Explore advanced tools, membership features and plans.'),
     item('My accounts','/profile/accounts/','Trading account analytics and statement imports. Connections await the account service.','Connections pending'),
@@ -102,3 +102,24 @@ module.exports = [
     item('Advertising & partnerships','/contact.html?topic=partnerships','Contact FYNX about business, sponsorship and advertising inquiries.'),
   ]},
 ];
+
+// Reuse the resource index so a new calculator cannot silently fall out of
+// the product search. Retain the shorter, curated entries where available.
+const existing = new Set(module.exports.flatMap(group=>group.items.map(x=>x.href.replace(/\.html$/, ''))));
+const additions = require('../assets/resource-index.json')
+  .filter(row=>row.url.startsWith('/tools/') && !existing.has(row.url))
+  .map(row=>item(row.title,row.url,row.description));
+additions.push(
+  item('Cross-market strength heatmap','/tools/heatmap','Compare strength and weakness across markets.'),
+  item('Stock trade risk','/tools/profit-loss','Review risk and position size using your own assumptions.'),
+  item('Trade Coach','/trade-coach','Review decisions and practice with the coaching tools.'),
+  item('Community vote','/home#heVoteTitle','Open the community poll in your workspace.'),
+  item('Calendar','/calendar','Browse dated economic releases.'),
+  item('FYNX TV','/video','Open the television desk and video search.'),
+  item('Audio and podcasts','/audio','Explore audio reporting and podcasts.'),
+  item('All news desks','/topics','Browse the topic directory.'),
+  item('Finance Map','/finance-map','Explore the financial system by topic.'),
+  item('Saved tools and lessons','/explore','Search the library and save frequent tools to your workspace.'),
+  item('FYNX Intelligence','/intelligence/','Read dated market comparisons and check the original reports.')
+);
+module.exports.push({id:'more-tools',title:'More tools & desks',items:additions});

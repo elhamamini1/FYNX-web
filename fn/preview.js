@@ -58,7 +58,12 @@ async function preview(input) {
   if (imageURL && /\.svg(\?|$)|logo|favicon|placeholder|default[-_]?(share|image|og)/i.test(imageURL)) imageURL = null;
   const site = meta(page.body, ['og:site_name', 'application-name']) || new URL(page.url).hostname.replace(/^www\./, '');
   const alt = meta(page.body, ['og:image:alt', 'twitter:image:alt']);
-  return {url: page.url, image: imageURL, site: site.slice(0, 80), alt: alt ? alt.slice(0, 300) : null};
+  // Retain photographer attribution from explicit public photo metadata.
+  // Do not expose article text, infer a copyright licence or crop a graphic.
+  const description=meta(page.body,['og:description','description'])||'';
+  const credit=description.match(/\((AP Photo\/[^()<>\n]{2,100})\)\s*$/i);
+  const byline=credit ? {photoCredit:credit[1]} : {};
+  return {url: page.url, image: imageURL,...byline, site: site.slice(0, 80), alt: alt ? alt.slice(0, 300) : null};
 }
 
 module.exports = async (req, res) => {

@@ -39,8 +39,8 @@ nav{display:flex;gap:.9rem 1.7rem;flex-wrap:wrap;font-size:.9rem;color:#ccc;bord
 <main>
 <header>FYNX<span>Wallet</span></header>
 <h1>Wallet is paused</h1>
-<p>Sign-in and waitlist registration are temporarily unavailable. You can still use FYNX Finance World.</p>
-<a class="home" href="/">Go to Finance World &rarr;</a>
+<p>Sign-in, alerts and waitlist registration are paused. Existing waitlist members can still request removal. <a href="/contact">Contact FYNX support</a> with questions.</p>
+<a class="home" href="/home">Open the web workspace &rarr;</a>
 <nav aria-label="Privacy"><a href="#privacy">Waitlist privacy</a><a href="/wallet/wallet-privacy.html">Workspace privacy</a></nav>
 <section id="privacy" tabindex="-1">
 <h2>Waitlist privacy</h2>
@@ -50,7 +50,7 @@ nav{display:flex;gap:.9rem 1.7rem;flex-wrap:wrap;font-size:.9rem;color:#ccc;bord
 </main></body></html>`);
 }
 
-function packageWallet(source, target, {paused = false} = {}) {
+function packageWallet(source, target, {paused = true} = {}) {
   function read(name) {
     let file = source;
     for (const part of name.split('/')) {
@@ -87,6 +87,6 @@ function packageWallet(source, target, {paused = false} = {}) {
   }
   console.log(paused ? 'Packaged Wallet pause notice' : 'Packaged wallet release ' + revision);
 }
-// Set paused to false to restore the pinned website. The CLI still imports releases verbatim.
-module.exports = (source, target) => packageWallet(source, target, {paused: false});
-if (require.main === module) packageWallet(path.resolve(process.argv[2]), path.resolve(__dirname,'../wallet'));
+// The build must always honor the pause. CLI imports update only the internal pinned source.
+module.exports = (source, target) => packageWallet(source, target, {paused: true});
+if (require.main === module) packageWallet(path.resolve(process.argv[2]), path.resolve(__dirname,'../wallet'), {paused:false});

@@ -15,7 +15,12 @@
       else if (p.signedIn) { text = (P.NAMES[p.tier] || 'Free') + (p.tier === 'free' ? ' plan' : ' membership'); note = p.tester ? 'Complimentary access. No renewal.' : p.verificationRequired ? 'Verify your email to continue.' : p.verified ? '' : 'Membership verification is pending.'; }
     }
     if (slot) slot.textContent = p?.owner ? 'FYNX Owner' : text;
-    if (badge) { badge.hidden = !p?.signedIn; badge.replaceChildren(); const b = doc.createElement('b'); b.textContent = text; badge.append(b); if (note) { const s = doc.createElement('span'); s.textContent = ' · ' + note; badge.append(s); } badge.classList.toggle('owner', !!p?.owner); }
+    if (badge) { badge.hidden = !p?.signedIn; badge.replaceChildren(); const b = doc.createElement('b'); b.textContent = text; badge.append(b); if (note) { const s = doc.createElement('span'); s.textContent = ' · ' + note; badge.append(s); } badge.classList.toggle('owner', !!p?.owner);
+      if (p?.signedIn && !p.owner) {
+        const billing = doc.createElement('a');
+        billing.href = '/pro#billing-help'; billing.textContent = 'Manage renewal, receipts and billing help';
+        badge.append(doc.createTextNode(' · '), billing);
+      } }
   }
   function start() {
     const P = window.FYNXPlan; if (!P) return;

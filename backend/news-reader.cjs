@@ -70,7 +70,7 @@ function editorialTier(item) {
   return SOURCE_TIERS.find(([re])=>re.test(plain(item.source,120)))?.[1]||1;
 }
 function isNewsworthy(item) {
-  return !/\b(tvguide|tv guide|programme listings|press release distribution)\b/i.test(item.source||'')&&!/\b(stocks? to (?:buy|watch)|best stocks? to|insider[- ]owned stocks?|stocks? with high insider|top \d+ (?:stocks|picks)|stocks? (?:are )?buys|Jim Cramer says|raised (?:our|its) price target|sponsored content|paid partner|coupon code|horoscope)\b/i.test(item.title||'');
+  return require('./news-presentation.cjs')(item).recommend && !/\b(tvguide|tv guide|programme listings|press release distribution)\b/i.test(item.source||'')&&!/\b(stocks? to (?:buy|watch)|best stocks? to|insider[- ]owned stocks?|stocks? with high insider|top \d+ (?:stocks|picks)|stocks? (?:are )?buys|Jim Cramer says|raised (?:our|its) price target|sponsored content|paid partner|coupon code|horoscope)\b/i.test(item.title||'');
 }
 function rankHeadlines(items,now=Date.now(),limit=30) {
   // Tokenize once per headline, including potential corroborating reports.
@@ -189,7 +189,7 @@ function createBrief(item,options={}) {
   const glossary=explain(title,useful?sourceText:'',item.category);
   const intelligence=require('./story-evidence.cjs').sections({...findings,coverageLevel,sourceUrl},{now});
   const analysis={context:intelligence.context.map(x=>({title:'Reported background',text:x.text,sourceURL:x.sourceURL})),terms:glossary.terms,questions:[],intelligence};
-  return {id,title,...(['editorial','letter','guest-essay','briefing','obituary','opinion'].includes(item.editorialType)?{editorialType:item.editorialType}:{}),source:plain(item.source,160)||'Publisher',sourceUrl,publishedAt:item.pubDate||item.publishedAt,edition:item.edition||'us',category:item.kind==='official-release'?'official':item.category||'all',image:articleImage(item,{now}),
+  return {id,title,...(item.editorialUpdatedAt?{editorialUpdatedAt:item.editorialUpdatedAt}:{}),...(['editorial','letter','guest-essay','briefing','obituary','opinion'].includes(item.editorialType)?{editorialType:item.editorialType}:{}),source:plain(item.source,160)||'Publisher',sourceUrl,publishedAt:item.pubDate||item.publishedAt,edition:item.edition||'us',category:item.kind==='official-release'?'official':item.category||'all',image:articleImage(item,{now}),
     coverageLevel,coverageNote:coverageLevel==='source-text'?'FYNX reviewed publicly accessible source text. The brief uses short attributed source excerpts. Story sections include only evidence available in that material.':coverageLevel==='publisher-excerpt'?(options.sourceAccess==='public-key-points'?'FYNX reviewed the publisher’s public Key Points summary. The complete article, including any restricted text, has not been reviewed.':'FYNX reviewed the publisher’s supplied excerpt. Details absent from that excerpt are not filled in.'):'Only the headline and source metadata are available to FYNX. The complete article has not been reviewed; the context below does not add unverified story facts.',
     preparedAt:new Date(now).toISOString(),updatedAt:new Date(options.accessedAt||now).toISOString(),...findings,...analysis,
     related:relatedRows(item,options.related||[],now),sources:[{name:plain(item.source,160)||'Publisher',url:sourceUrl,accessedAt:new Date(options.accessedAt||now).toISOString()}],method:'source-backed-extractive',isCurrent:now-Date.parse(item.pubDate||item.publishedAt)<=DAY,

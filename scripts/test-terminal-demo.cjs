@@ -130,6 +130,14 @@ async function exercise(browser,base,width,theme) {
     await press('#demo-prev');
     assert.notEqual(await item('#b-focus .fx-stats b').first().textContent(),previous);
     await press('#demo-next');
+    assert.equal(await item('#demo-date').textContent(),'2026-11-03');
+    await press('#demo-play');
+    assert.equal(await item('#demo-play').textContent(),'Pause');
+    await press('#demo-play');
+    await press('#demo-prev');
+    await press('#demo-restart');
+    assert.equal(await item('#demo-date').textContent(),'2026-11-03');
+    assert.equal(await item('#demo-play').textContent(),'Play');
     await press('#b-heat button:nth-child(6)');
     await press('#b-focus .fx-chip');
     assert.match(await item('#b-mkts .fx-sym b').first().textContent(),/★ BTCUSD/);
@@ -232,7 +240,7 @@ async function exercise(browser,base,width,theme) {
 }
 async function run(){
   const server=createServer();
-  const browser=await engine.launch(engine===webkit ? {executablePath:process.env.FYNX_WEBKIT_PATH} : {channel:'chrome'});
+  const browser=await engine.launch(engine===webkit ? {executablePath:process.env.FYNX_WEBKIT_PATH} : process.env.FYNX_CHROMIUM_PATH ? {executablePath:process.env.FYNX_CHROMIUM_PATH} : {channel:'chrome'});
   try{
     await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
     for(const [width,theme] of [[1440,'light'],[390,'light'],[320,'dark'],[1024,'dark']])

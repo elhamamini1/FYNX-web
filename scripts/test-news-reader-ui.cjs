@@ -433,11 +433,15 @@ test('a cached headline fills in automatically after scrolling, keeps the correc
  assert.equal(h.q('[data-reader-refresh]').hasAttribute('data-reader-update-available'),false);
 });
 
-test('a completed alert never sends the reader off-site or launches a duplicate source lookup',async t=>{
+test('a completed alert offers exactly one publisher link without automatic navigation or duplicate lookup',async t=>{
  let duplicates=0;
  const alert=article({coverageLevel:'headline-only',summary:article().title,keyPoints:[],numbers:[],report:{version:1,additional:[],comparisons:[]}});
  const h=harness(t,{load:async()=>alert,setup:w=>{w.FYNXNewsReaderData.resolveArticle=async()=>{duplicates++;return alert;};}});await tick();
- assert.equal(duplicates,0);assert.equal(h.q('[data-reader-content] a[href^="https:"]'),null);
+ assert.equal(duplicates,0);
+ const links=[...h.doc.querySelectorAll('[data-reader-content] a[href^="https:"]')];
+ assert.equal(links.length,1);assert.equal(links[0].href,alert.sourceUrl);
+ assert.equal(links[0].rel,'noopener noreferrer');assert.equal(links[0].target,'_blank');
+ assert.match(links[0].textContent,/Read original at Fixture Publisher/);
  assert.match(h.q('[data-reader-summary]').textContent,/only the headline/);
  assert.equal(h.q('.reader-more'),null);
 });

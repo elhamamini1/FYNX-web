@@ -57,7 +57,7 @@ function publisherFixture(t) {
   write('fixtures/markets.json', {quotes: {'GBPUSD=X': {name: 'GBP/USD', asOf: freshQuote, price: 108.2, previousClose: 106.6,
     changePercent: 1.5, vol20: 1, history: quoteHistory, source: 'Synthetic fresh quote'}}});
   const feeds = ['A', 'B'].map(tag => ({
-    title: 'Sterling slides as Federal Reserve rate decision approaches', source: 'Synthetic publisher ' + tag,
+    title: tag === 'A' ? 'Sterling slides as Federal Reserve rate decision approaches' : 'Sterling slides as Federal Reserve rate decision draws near', source: 'Synthetic publisher ' + tag,
     link: 'https://example.com/sterling-' + tag.toLowerCase(), publishedAt: fresh, category: 'forex',
   }));
   feeds.push({title: 'Nvidia reports quarterly revenue growth', source: 'Synthetic unrelated',
@@ -99,6 +99,8 @@ test('offline Intelligence publisher uses dated context, not event causation, fo
   assert.deepEqual(row.sources, saved.sources);
   assert.equal(row.publishedAt,publishedAt,'first publication is preserved');
   assert.equal(row.updatedAt,new Date(now).toISOString(),'changed explanatory copy receives a real modification time');
+  assert.match(oldHTML,/Single report/);
+  assert.doesNotMatch(freshHTML,/Single report/);
   assert.match(freshHTML, new RegExp('datetime="' + freshQuote + '"'));
   assert.match(fresh.whyData, /at least 1\.5×/);
   assert.equal(fresh.sources.length, 2);
@@ -153,4 +155,96 @@ test('standalone scheduled publisher retains current product guide, static FAQs 
     assert.ok(!html.includes('adsbygoogle'),'scheduled Intelligence publisher does not activate ads');
   };
   check();run();check();
+});
+
+test('frozen clock keeps a single edition through no-op, failed feed, held input and recovery', t=>{
+  const {root,run,write,articles,html}=publisherFixture(t);
+  const read=file=>fs.readFileSync(path.join(root,file),'utf8');
+  const db=()=>JSON.parse(read('intelligence/data/articles.json'));
+  const feed=JSON.parse(read('fixtures/feeds.json'));
+  const clock=hours=>fs.writeFileSync(path.join(root,'offline.cjs'),
+    'Date.now=()=>'+(now+hours*3600000)+'; globalThis.fetch=()=>{throw Error("offline only")};');
+  const original=db(), fresh=articles.find(r=>r.slug.startsWith('sterling-'));
+  assert.equal(original.articles[0].slug,fresh.slug);
+  assert.match(read('intelligence/index.html'),/Latest brief · <time datetime="2026-12-09T06:19:00.000Z"/);
+  assert.match(html(fresh),/Before publication.*percent vs prior close/);
+  assert.match(html(fresh),/United Kingdom context from/);
+  assert.match(html(fresh),/Reporting timeline/);
+  clock(1);
+  assert.match(run(),/"created":0,"updated":0/);
+  assert.deepEqual(db().articles,original.articles);
+  assert.notEqual(original.generatedAt,db().generatedAt);
+  const previous=db(), page=read('intelligence/index.html');
+  write('fixtures/feeds.json',[]);clock(2);
+  assert.throws(run,/News feeds unavailable/);
+  assert.deepEqual(db(),previous);
+  assert.equal(read('intelligence/index.html'),page);
+  write('fixtures/feeds.json',feed);
+  const market=JSON.parse(read('fixtures/markets.json'));
+  write('fixtures/markets.json',{quotes:{}});
+  assert.throws(run,/Market snapshot unavailable/);
+  assert.deepEqual(db(),previous);
+  assert.equal(read('intelligence/index.html'),page);
+  write('fixtures/markets.json',market);
+  const disputed=feed.map(i=>({...i,title:'Central bank denies fraud investigation into sterling trading'}));
+  write('fixtures/feeds.json',disputed);
+  assert.match(run(),/"sensitive subject"/);
+  const held=JSON.parse(read('intelligence/data/review.json')).items[0];
+  assert.equal(held.decision,'pending-review');
+  assert.equal(held.at,new Date(now+7200000).toISOString());
+  assert.deepEqual(db().articles,previous.articles);
+  write('fixtures/feeds.json',feed); clock(3);run();
+  assert.equal(db().articles.filter(a=>a.slug===fresh.slug).length,1);
+  assert.deepEqual(db().articles,previous.articles);
+  assert.match(read('intelligence/index.html'),/Last successful check · <time datetime="2026-12-09T09:19:00.000Z"/);
+});
+
+test('unresolved redirects stay held until resolution before screening, and both feed and source IDs route to one brief',t=>{
+  const {root,run,write}=publisherFixture(t);
+  const files=['articles','archive','map','review'];
+  for (const file of files) write('intelligence/data/'+file+'.json',file==='review'?{items:[]}:{articles:[]});
+  const feed=JSON.parse(fs.readFileSync(path.join(root,'fixtures/feeds.json'))).slice(0,2);
+  const redirects={};
+  const wrapped=feed.map((row,i)=>{
+    const link='https://news.google.com/rss/articles/fixture'+i;
+    redirects[link]=row.link;
+    return {...row,link};
+  });
+  write('fixtures/feeds.json',wrapped);
+  assert.match(run(),/"unresolved redirect":1/);
+  write('fixtures/redirects.json',redirects);
+  assert.match(run(),/"created":1,"updated":0/);
+  const read=file=>JSON.parse(fs.readFileSync(path.join(root,'intelligence/data/'+file+'.json')));
+  const record=read('articles').articles[0];
+  assert.deepEqual(new Set(record.sources.map(s=>s.url)),new Set(feed.map(i=>i.link)));
+  for (const row of [...feed,...wrapped]) {
+    const id=require('../../backend/news-reader.cjs').articleId(row.link).slice(0,16);
+    assert.equal(read('map').map[id],record.slug);
+  }
+  assert.match(run(),/"created":0,"updated":0/);
+  assert.equal(read('articles').articles.length,1);
+});
+
+test('a moving feed must not silently replace the observation in an unchanged published brief',t=>{
+  const {root,run,write,articles}=publisherFixture(t);
+  const previous=articles.find(r=>r.slug.startsWith('sterling-'));
+  const snapshot=JSON.parse(fs.readFileSync(path.join(root,'fixtures/markets.json')));
+  Object.assign(snapshot.quotes['GBPUSD=X'],{price:108.0,changePercent:1.31,asOf:'2026-12-09T06:29:00Z'});
+  write('fixtures/markets.json',snapshot);
+  fs.writeFileSync(path.join(root,'offline.cjs'),'Date.now=()=>'+(now+3600000)+';globalThis.fetch=()=>{throw Error("offline only")};');
+  const output=run();
+  assert.match(output,/"created":0,"updated":0,"held":0/);
+  const current=JSON.parse(fs.readFileSync(path.join(root,'intelligence/data/articles.json'))).articles.find(a=>a.slug===previous.slug);
+  assert.equal(current.updatedAt,previous.updatedAt);
+  assert.deepEqual(current.stats,previous.stats);
+  assert.deepEqual(current.dataPoints,previous.dataPoints);
+  const feed=JSON.parse(fs.readFileSync(path.join(root,'fixtures/feeds.json')));
+  feed.push({...feed[0],source:'Independent follow-up',link:'https://example.org/new-source',publishedAt:'2026-12-09T06:35:00Z'});
+  write('fixtures/feeds.json',feed);
+  assert.match(run(),/"created":0,"updated":1,"held":0/);
+  const next=JSON.parse(fs.readFileSync(path.join(root,'intelligence/data/articles.json'))).articles.find(a=>a.slug===previous.slug);
+  assert.equal(next.publishedAt,previous.publishedAt);
+  assert.equal(next.stats[0].price,108);
+  assert.equal(next.sources.length,3);
+  assert.equal(next.updatedAt,new Date(now+3600000).toISOString());
 });

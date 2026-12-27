@@ -10,6 +10,12 @@
 
 **Existing members do not change.** Weekly Essential, monthly Plus and Professional, and the older $5.99, $10.99 and $30.99 plans keep renewing at their own price with the same access. Nothing in Stripe is edited; new prices are added beside the old ones.
 
+## Monthly Essential option for owner review
+
+The existing $5.99 monthly proposal totals $71.88 over 12 payments before taxes, $48 less than 12 monthly Plus renewals and $83.60 less than 52 weekly Essential renewals. These are comparison periods, not annual commitments. A full-period switch by 100 weekly members would reduce gross receipts by $8,360 before fees, taxes and changes in retention. There is no estimate of how many members would switch.
+
+Keep current customer rights, price IDs, access and renewal terms unchanged. Offer a voluntary switch only after any existing paid period ends, with the new terms shown for explicit confirmation. Confirm support can explain any difference in pricing and access before activation. The prepared alternate catalog also contains yearly options. Approval for monthly Essential alone must not activate yearly offers or a trial. A monthly-only release would require its own reviewed catalog change and payment-provider test.
+
 ## Decide before approving
 
 1. **Professional ($20.99 a month).** You did not list it. It stays on sale as a line under the three plans, because it is the only way to get the full Terminal. The alternative is to close it to new members.

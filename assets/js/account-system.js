@@ -59,7 +59,7 @@ const DEFAULT_PROFILE = {
   preferredMarkets: ["forex"],
   riskProfile: "moderate",
   supportEmail: "support@fynxfinanceworld.com",
-  appStoreUrl: "https://apps.apple.com/us/app/fynx-finance-world/id6752357210",
+  appStoreUrl: "https://fynxnews.com/apps#iphone",
   legal: {
     termsUrl: "/terms",
     privacyUrl: "/privacy",

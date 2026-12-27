@@ -55,10 +55,14 @@
       return u.pathname + u.search;
     } catch { return ''; }
   }
+  function present(item){
+    const row=window.FynxRelevance?.present?.(item)||item;
+    return {...row,image:row.imageError==='editorial_review'?'':safe(row.imageUrl)||''};
+  }
   function fromFeed(body) {
     try { window.FYNXNewsReaderData?.remember(body.items); } catch {}
-    return (body.items || []).map(it => ({title: it.title, source: it.source || it.author || 'Publisher', publishedAt: it.pubDate || it.publishedAt,
-      url: safe(it.link) || safe(it.sourceUrl), brief: readerHref(it), image: safe(it.imageUrl) || ''})).filter(x => x.title && (x.brief || x.url));
+    return (body.items || []).map(present).filter(it=>it.recommend!==false).map(it => ({reportingType:it.reportingType,title: it.title, source: it.source || it.author || 'Publisher', publishedAt: it.pubDate || it.publishedAt,
+      url: safe(it.link) || safe(it.sourceUrl) || safe(it.url), brief: readerHref(it), image: it.image})).filter(x => x.title && (x.brief || x.url));
   }
 
   let archiveSection;
@@ -67,7 +71,7 @@
     const href = reportHref(n);
     const original = document.documentElement.dataset?.fynxLocalized || (window.FynxTranslate?.language !== 'en' && window.FynxTranslate?.language);
     return `<article class="ns-story${lead && n.image ? ' ns-story-lead' : ''}">${lead && n.image ? `<a class="ns-story-img" href="${esc(href)}" tabindex="-1" aria-hidden="true"><img src="${esc(n.image)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.closest('.ns-story-img').remove()"></a>` : ''}
-      <div><p class="ns-story-meta">${original ? '<span class="ns-tag">Original version</span>' : ''}<span>${esc(Number.isFinite(Date.parse(n.publishedAt))?new Date(n.publishedAt).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}):'')}</span>${n.brief && !n.desk ? '<span class="ns-tag">FYNX brief</span>' : ''}</p>
+      <div><p class="ns-story-meta">${original ? '<span class="ns-tag">Original version</span>' : ''}<span>${esc(Number.isFinite(Date.parse(n.publishedAt))?new Date(n.publishedAt).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}):'')}</span><span>${esc(n.source||'Publisher')}</span><span class="ns-tag">${esc(n.reportingType||'External reporting')}</span></p>
       <h3><a href="${esc(href)}">${esc(n.title)}</a></h3></div></article>`;
   }
   function paintNews(step = 10) {
@@ -192,7 +196,7 @@
     if (my !== seq) return;
     const body = wide.status === 'fulfilled' ? wide.value : null;
     const fynxItems = fynx.status === 'fulfilled' ? fromFeed(fynx.value) : [];
-    const other = (body?.news?.items || []).map(n => ({title: n.title, source: n.source, publishedAt: n.publishedAt, url: safe(n.url),
+    const other = (body?.news?.items || []).map(present).filter(n=>n.recommend!==false).map(n => ({reportingType:n.reportingType,title: n.title, source: n.source, publishedAt: n.publishedAt, url: safe(n.url),
       brief: /^[a-z0-9-]{1,48}$/.test(n.desk||'') && /^[a-f0-9]{64}$/.test(n.id||'')
         ? '/news/article?'+new URLSearchParams({id:n.id,desk:n.desk,edition:window.FynxEdition?.get()||'us',category:'all',...(['es','fr'].includes(n.language)?{lang:n.language}:{})}) : '',
       desk:n.desk, image: ''})).filter(n => n.url);

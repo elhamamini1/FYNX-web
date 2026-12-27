@@ -24,7 +24,11 @@ function contentFingerprint(record) {
 function publicationDates(record, previous, now = Date.now()) {
   const stamp = new Date(now).toISOString();
   const publishedAt = previous?.publishedAt || record.publishedAt || stamp;
-  return {...record, publishedAt, updatedAt: previous && contentFingerprint(record) === contentFingerprint(previous) ? previous.updatedAt || publishedAt : stamp};
+  const priorDigest = previous && contentFingerprint(previous);
+  const correction = record.attributionCorrection;
+  const changedAt = previous && correction && correction.previousDigest===priorDigest &&
+    Date.parse(previous.updatedAt)<Date.parse(correction.at) && Date.parse(correction.at)<=now ? correction.at : stamp;
+  return {...record, publishedAt, updatedAt: previous && contentFingerprint(record)===priorDigest ? previous.updatedAt || publishedAt : changedAt};
 }
 function articleImage(record, now = Date.now()) {
   const primary = record.sources?.[0], candidate = record.excerpt?.image;
@@ -46,4 +50,5 @@ function archiveSitemap(records) {
   const hubs = ['/intelligence/','/intelligence/method','/intelligence/archive/'];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${hubs.map(p => `  <url><loc>${SITE+p}</loc></url>`).concat(records.map(r => `  <url><loc>${esc(r.url)}</loc>${validTime(r.updatedAt) ? `<lastmod>${esc(r.updatedAt)}</lastmod>` : ''}</url>`)).join('\n')}\n</urlset>\n`;
 }
-module.exports = {SITE,DAY,validSlug,validTime,safeSource,articleURL,contentFingerprint,publicationDates,articleImage,recordMetadata,newsSitemap,archiveSitemap};
+const byPublication = (a,b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt) || a.slug.localeCompare(b.slug);
+module.exports = {byPublication,SITE,DAY,validSlug,validTime,safeSource,articleURL,contentFingerprint,publicationDates,articleImage,recordMetadata,newsSitemap,archiveSitemap};

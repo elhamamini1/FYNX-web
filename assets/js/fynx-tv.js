@@ -72,11 +72,12 @@
   const PLAY = '<span class="ftv-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>';
   function videoCard(v, kind) {
     const isLive = kind === 'live' && v.live;
+    const reason=window.FynxRelevance?.videoPlacement?.(v)?.reason;
     const img = isLive ? 'https://i.ytimg.com/vi/' + esc(v.id) + '/hqdefault_live.jpg' : 'https://i.ytimg.com/vi/' + esc(v.id) + '/hqdefault.jpg';
     return '<button type="button" class="ftv-card' + (isLive ? ' is-live' : '') + '" data-ftv-play="' + kind + ':' + esc(v.id) + '" aria-label="' + (isLive ? 'Watch live: ' : 'Play video: ') + esc(v.title) + '">'
       + '<span class="ftv-thumb"><img src="' + img + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=\'https://i.ytimg.com/vi/' + esc(v.id) + '/hqdefault.jpg\'">' + (isLive ? '<span class="ftv-live-pill"><i></i>Live</span>' : '') + PLAY + '</span>'
       + '<span class="ftv-meta"><span class="ftv-source">' + esc(v.show || v.publisher) + '</span><span class="ftv-time">' + (isLive ? 'On air now' : esc(ago(v.publishedAt))) + '</span></span>'
-      + '<span class="ftv-title">' + esc(v.title) + '</span><span class="ftv-action">' + (isLive ? '● Watch live' : '→ Watch video') + '</span></button>';
+      + '<span class="ftv-title">' + esc(v.title) + '</span>' + (reason ? '<span class="ftv-source">'+esc(reason)+'</span>' : '') + '<span class="ftv-action">' + (isLive ? '● Watch live' : '→ Watch video') + '</span></button>';
   }
   function podcastCard(p) {
     const e = p.episodes.find(x => okUrl(x.audio)); if (!e) return '';
@@ -246,9 +247,13 @@
     const live = state.live?.data || cached('live'), vids = state.videos?.data || cached('videos');
     if (!live && !vids && failures.has('videos') && failures.has('live')) return retry('videos');
     if (!live && !vids) return skeleton(4, 'ftv-row');
-    const on = (onAir(live)?live.items:[]).filter(v => !v.world).slice(0, 2);
+    // The front page promises market coverage. Preserve the complete publisher
+    // library in Video, including Sports, general programming and saved items.
+    const featured = v => !row.hasAttribute('data-ftv-more') || !window.FynxRelevance?.videoPlacement || window.FynxRelevance.videoPlacement(v).markets;
+    const on = (onAir(live)?live.items:[]).filter(v => !v.world && featured(v)).slice(0, 2);
     const seen = new Set(on.map(v => v.id));
-    const all = mixed(vids?.items || live?.broadcasts || []).filter(v => !seen.has(v.id)), rest = all.slice(0, shown - on.length);
+    const all = mixed(vids?.items || live?.broadcasts || []).filter(v => !seen.has(v.id) && featured(v)), rest = all.slice(0, shown - on.length);
+    if(!on.length&&!all.length)return '<a href="/video">Browse all publisher videos →</a>';
     return growing('<div class="ftv-grid ftv-row">' + on.map(v => videoCard(v, 'live')).join('') + rest.map(v => videoCard(v, vids ? 'videos' : 'videos-live')).join('') + '</div>', row, on.length + all.length, shown, vids || live);
   }
   function mountRows() {

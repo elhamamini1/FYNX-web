@@ -29,10 +29,21 @@ function rows(data) {
       + `<td class="${change > 0 ? 'nr-positive' : change < 0 ? 'nr-negative' : ''}">${change > 0 ? '▲ ' : change < 0 ? '▼ ' : ''}${Math.abs(change).toFixed(2)}%</td></tr>`;
   }).join('');
 }
+// A network failure must leave a real, dated briefing. Compare neither
+// performance nor directions when the saved feed omits its reference interval.
+function savedBrief(data) {
+  const {QQQ,DIA}=data.quotes;
+  const more='<a href="/intelligence/">Read FYNX Intelligence →</a>';
+  if (data.source!=='Yahoo Finance' || !QQQ || !DIA || QQQ.asOf!==DIA.asOf ||
+      !Number.isFinite(Date.parse(QQQ.asOf)) || ![QQQ,DIA].every(q=>Number.isFinite(q.price)&&q.price>0)) return more;
+  return `<small>Saved ETF prices · ${when(QQQ.asOf)} · Yahoo Finance</small>`+
+    `<a href="/tools/research-heatmap">QQQ $${QQQ.price.toFixed(2)} · DIA $${DIA.price.toFixed(2)}</a> · ${more}`;
+}
 function build(html, data) {
   const from = html.indexOf(START), to = html.indexOf(END, from);
   if (from < 0 || to < 0) throw Error('The price table is missing from index.html');
-  return html.slice(0, from + START.length) + rows(data) + html.slice(to);
+  return (html.slice(0, from + START.length) + rows(data) + html.slice(to))
+    .replace(/<div id="fw-lead">[\s\S]*?<\/div>/,()=>'<div id="fw-lead">'+savedBrief(data)+'</div>');
 }
 /** The older of two snapshots never replaces the newer one. */
 const newest = data => Math.max(...Object.values(data.quotes).map(q => Date.parse(q.asOf)));

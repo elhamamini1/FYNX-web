@@ -44,4 +44,4 @@ function presentationRecord(record, when) {
     summary:reportingLine(sources, when) + record.summary.slice(original.length)};
 }
 
-module.exports = {presentationRecord};
+module.exports = {presentationRecord,investingEdition};

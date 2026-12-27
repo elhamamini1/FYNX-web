@@ -231,3 +231,11 @@ html[data-theme=dark] .fxo-tab[aria-selected=true]{color:#fff}
 .world-more { display:block; margin:24px auto; padding:14px 36px; background:var(--terminal-text,#111); color:var(--terminal-bg,#fff); cursor:pointer; font:bold 15px Arial; border:1px solid currentColor; }
 .world-more:hover {text-decoration:underline}
 .world-more[hidden] {display:none}
+/* A failed third-party poster leaves the same play target and source credit. */
+.fxv-thumb[data-preview="unavailable"],.fxv-hero-player[data-preview="unavailable"]{
+  background:repeating-linear-gradient(125deg,transparent 0 12px,#ffffff09 12px 13px),linear-gradient(115deg,#102721,#185a47);
+}
+.fxv-thumb[data-preview="unavailable"] .fxv-badge{inset:0;justify-content:center}
+.fxv-thumb[data-preview="unavailable"]::after{content:"";height:100%;background:linear-gradient(0deg,#030f0d55,transparent)}
+.fxv-hero-player img[hidden]{display:none}
+.fxv-card:has([data-preview="unavailable"]) .fxv-title{-webkit-line-clamp:4}

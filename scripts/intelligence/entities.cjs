@@ -7,10 +7,13 @@
 
 // [pattern, symbols, asset class, label]
 const MARKET_RULES = [
-  [/\b(Federal Reserve|the Fed\b|Fed's|Fed (?:chair|governor|official|president)|FOMC|Powell|Goolsbee|Waller|Bowman|Jefferson|Logan|Kashkari|Daly|Barkin|Hammack|Musalem|Schmid|Williams)\b/i, ['^TNX', 'DX-Y.NYB', '^GSPC'], 'rates', 'US monetary policy'],
-  [/\b(U\.?S\.? (?:inflation|CPI|consumer prices|PCE)|CPI|consumer price index|PCE|core inflation)\b/i, ['^TNX', 'DX-Y.NYB', '^GSPC', 'GC=F'], 'rates', 'US inflation'],
-  [/\b(nonfarm|non-farm|payrolls|jobless claims|unemployment rate|jobs report)\b/i, ['^TNX', 'DX-Y.NYB', '^GSPC'], 'rates', 'US labour market'],
-  [/\b(Treasur(?:y|ies) yields?|bond yields?|10-year yield|Treasuries)\b/i, ['^TNX', 'TLT'], 'rates', 'US Treasuries'],
+  [/\bEUR\/?USD\b/i, ['EURUSD=X'], 'forex', 'Euro'],
+  [/\bAUD\/?USD\b/i, ['AUDUSD=X'], 'forex', 'Australia'],
+  [/\bGBP\/?USD\b/i, ['GBPUSD=X'], 'forex', 'United Kingdom'],
+  [/\b(Federal Reserve|the Fed\b|Fed's|Fed (?:chair|governor|official|president)|FOMC|Jerome Powell)\b/i, ['^TNX', 'DX-Y.NYB'], 'rates', 'US monetary policy'],
+  [/\b(U\.?S\.? (?:inflation|CPI|consumer prices|PCE|consumer price index|core inflation))\b/i, ['^TNX', 'DX-Y.NYB'], 'rates', 'US inflation'],
+  [/\b(?:U\.?S\.? (?:nonfarm|non-farm|payrolls|jobless claims|unemployment rate|jobs report)|nonfarm payrolls)\b/i, ['^TNX', 'DX-Y.NYB'], 'rates', 'US labour market'],
+  [/\b(Treasur(?:y|ies) yields?|Treasuries)\b/i, ['^TNX', 'TLT'], 'rates', 'US Treasuries'],
   [/\b(ECB|European Central Bank|Lagarde|euro ?zone|eurozone)\b/i, ['EURUSD=X', '^STOXX50E'], 'forex', 'Euro area'],
   [/\b(euro)\b(?! ?stoxx)/i, ['EURUSD=X'], 'forex', 'Euro'],
   [/\b(Bank of England|BoE|Andrew Bailey|sterling(?!\s+[A-Z]\.)|British pound|the pound|UK (?:inflation|economy|gilts?)|gilts?)\b/i, ['GBPUSD=X', '^FTSE'], 'forex', 'United Kingdom'],
@@ -18,28 +21,30 @@ const MARKET_RULES = [
   [/\b(Nikkei)\b/i, ['^N225'], 'indices', 'Japan equities'],
   [/\b(yuan|renminbi|PBOC|People's Bank of China|China's economy|Chinese (?:economy|exports|imports|stocks))\b/i, ['CNY=X', '000001.SS', '^HSI'], 'forex', 'China'],
   [/\b(Hang Seng|Hong Kong stocks)\b/i, ['^HSI'], 'indices', 'Hong Kong equities'],
-  [/\b(Reserve Bank of Australia|RBA|Aussie dollar|Australian dollar)\b/i, ['AUDUSD=X', '^AXJO'], 'forex', 'Australia'],
+  [/\b(Reserve Bank of Australia|RBA|Aussie dollar|Australian dollar)\b/i, ['AUDUSD=X'], 'forex', 'Australia'],
   [/\b(Bank of Canada|Canadian dollar|loonie)\b/i, ['CAD=X', '^GSPTSE'], 'forex', 'Canada'],
   [/\b(Swiss franc|SNB|Swiss National Bank)\b/i, ['CHF=X'], 'forex', 'Switzerland'],
-  [/\b(rupee|Reserve Bank of India|RBI|Nifty|Sensex)\b/i, ['INR=X', '^NSEI'], 'forex', 'India'],
+  [/\b(Indian rupee|Reserve Bank of India|RBI)\b/i, ['INR=X'], 'forex', 'India'],
   [/\b(Mexican peso|Banxico)\b/i, ['MXN=X'], 'forex', 'Mexico'],
   [/\b(Brazil(?:ian)? real|Bovespa|Banco Central do Brasil)\b/i, ['BRL=X', '^BVSP'], 'forex', 'Brazil'],
-  [/\b(Turkish lira|lira)\b/i, ['TRY=X'], 'forex', 'Turkey'],
+  [/\b(Turkish lira)\b/i, ['TRY=X'], 'forex', 'Turkey'],
   [/\b(rand|South African Reserve Bank)\b/, ['ZAR=X'], 'forex', 'South Africa'],
-  [/\b(KOSPI|Korean won|Bank of Korea)\b/i, ['^KS11'], 'indices', 'South Korea'],
+  [/\b(KOSPI)\b/i, ['^KS11'], 'indices', 'South Korea'],
+  [/\b(Korean won|Bank of Korea)\b/i, ['KRW=X'], 'forex', 'South Korea'],
   [/\b(DAX|German stocks|Bundesbank)\b/, ['^GDAXI'], 'indices', 'Germany'],
   [/\b(CAC 40|French stocks)\b/i, ['^FCHI'], 'indices', 'France'],
   [/\b(FTSE 100|FTSE)\b/, ['^FTSE'], 'indices', 'UK equities'],
   [/\b(dollar index|DXY|U\.?S\.? dollar|greenback)\b/i, ['DX-Y.NYB'], 'forex', 'US dollar'],
-  [/\b(S&P 500|S&P500|Wall Street(?! (?:banks?|firms?|analysts?|Journal|lenders|brokers?|executives?))|U\.?S\.? stocks|stock market|stocks? futures)\b/i, ['^GSPC', 'ES=F'], 'indices', 'US equities'],
+  [/\b(S&P 500|S&P500|Wall Street(?= (?:rallies|gains|falls|slides|stocks|opens|closes|drops|rises|rebounds|sinks|slips)\b)|U\.?S\.? stocks|U\.?S\.? stock market|U\.?S\.? stock futures)\b/i, ['^GSPC', 'ES=F'], 'indices', 'US equities'],
   [/\b(Dow Jones|the Dow\b|Dow futures)\b/i, ['^DJI'], 'indices', 'Dow Jones'],
-  [/\b(Nasdaq)\b/i, ['^IXIC'], 'indices', 'Nasdaq'],
+  [/\b(Nifty|Sensex)\b/i, ['^NSEI'], 'indices', 'India'],
+  [/\b(Nasdaq)\b(?!\s*:)/i, ['^IXIC'], 'indices', 'Nasdaq'],
   [/\b(Russell 2000|small[- ]caps?)\b/i, ['^RUT'], 'indices', 'US small caps'],
   [/\b(VIX|volatility index)\b/i, ['^VIX'], 'indices', 'Equity volatility'],
   [/\b(crude|oil prices?|Brent|WTI|OPEC\+?|oil (?:market|output|supply|demand|futures))\b/i, ['BZ=F', 'CL=F', 'XLE'], 'commodities', 'Crude oil'],
   [/\b(natural gas|LNG)\b/i, ['NG=F'], 'commodities', 'Natural gas'],
   [/\b(gold)\b(?! ?(?:man|en|fields|medal))/i, ['GC=F', 'GLD'], 'commodities', 'Gold'],
-  [/\b(silver)\b/i, ['SI=F'], 'commodities', 'Silver'],
+  [/\b(silver)\b(?! (?:medals?|medallists?|lining|screen))/i, ['SI=F'], 'commodities', 'Silver'],
   [/\b(copper)\b/i, ['HG=F'], 'commodities', 'Copper'],
   [/\b(wheat)\b/i, ['ZW=F'], 'commodities', 'Wheat'],
   [/\b(corn)\b/i, ['ZC=F'], 'commodities', 'Corn'],
@@ -54,7 +59,7 @@ const MARKET_RULES = [
   [/\b(crypto(?:currency|currencies)?|stablecoins?|digital assets?)\b/i, ['BTC-USD', 'ETH-USD'], 'crypto', 'Crypto market'],
   [/\b(semiconductors?|chipmakers?|chip stocks|chips?\b(?! ?(?:in|away)))/i, ['SMH'], 'stocks', 'Semiconductors'],
   [/\b(banks? stocks|bank shares|big banks|lenders)\b/i, ['XLF'], 'stocks', 'Banks'],
-  [/\b(housing|home sales|mortgage rates?|homebuilders?)\b/i, ['XLRE', '^TNX'], 'stocks', 'Housing'],
+  [/\b(U\.?S\.? (?:housing|home sales|mortgage rates?|homebuilders?))\b/i, ['XLRE'], 'stocks', 'Housing'],
 ];
 
 // Curated companies: name variants → [ticker, sector]. Covers the most-reported US listings.
@@ -98,12 +103,12 @@ function shortName(full) {
  * ("Target", "Global") never match on their own. */
 function buildListingIndex(rows = []) {
   const map = new Map();
-  for (const [ticker, full, type] of rows) {
+  for (const [ticker, full, type, exchange] of rows) {
     if (type !== 'EQUITY' || !/^[A-Z]{1,5}$/.test(ticker)) continue;
     const name = shortName(full);
     const multi = /\s/.test(name) && name.length >= 9 && !/^(?:The|First|United|American|National|Global|International|General|New|Great)\s\w+$/i.test(name);
     const camel = /^[A-Z][a-z]+[A-Z][A-Za-z]+$/.test(name) && name.length >= 6;
-    if ((multi || camel) && !map.has(name.toLowerCase())) map.set(name.toLowerCase(), {name, ticker});
+    if ((multi || camel) && !map.has(name.toLowerCase())) map.set(name.toLowerCase(), {name, ticker, exchange});
   }
   return map;
 }
@@ -124,20 +129,66 @@ function classOf(symbol, q) {
   if (/^\^/.test(symbol) || /^(SPY|VOO|QQQ|IWM|DIA|VTI)$/.test(symbol)) return 'indices';
   return 'stocks';
 }
+const CUTOFF = 0.8;
+const analyst = /^(?:['’]s)?\s+(?:analysts?|strategists?|economists?|recommends?|backs|predicts?|suggests?|says?|sees|advises?|warns?|expects?|calls? for|tips?|upgrades?|downgrades?|rates|raises? (?:its )?(?:target|rating)|cuts? (?:its )?(?:target|rating))\b/i;
+const corporate = /\b(?:shares?|stocks?|earnings|revenue|profit|loss|results?|CEO|buyback|merger|acqui\w+|dividend|guidance|deal|agreement|layoffs?|sales|investors?|bonds?|debt|valuation|investment|files|launches?|announces?|cuts?|secures?|raises?|quarterly)\b/i;
+const exchangeKey = value => /^(nasdaq|nms|ngm|ncm)/i.test(value) ? 'NASDAQ' : /^(nyse american|amex)/i.test(value) ? 'AMEX' : /^(nyse|nyq)/i.test(value) ? 'NYSE' : null;
 function linkStory(text, {listings, quotes}) {
   const markets = new Map(), themes = [], companies = new Map();
-  // Earliest mention first: the market the headline is about leads.
-  const hits = MARKET_RULES.map(([re, symbols, assetClass, label]) => { const m = re.exec(text); return m && {at: m.index, symbols, assetClass, label}; }).filter(Boolean).sort((a, b) => a.at - b.at);
-  for (const {symbols, assetClass, label} of hits) {
-    themes.push({label, assetClass});
-    for (const s of symbols) if (quotes[s] && !markets.has(s)) markets.set(s, {symbol: s, assetClass: classOf(s, quotes[s]), theme: label});
+  const uncertain = [];
+  const lines = text.split(/\s*\n\s*/);
+  for (const line of lines) {
+    // A country mention is not evidence for a local stock index. When the
+    // report is about a currency pair, do not use a benchmark as a proxy.
+    const pair = /\b(?:EUR|AUD|GBP)\/?USD\b|\b(?:against|versus|vs\.?) (?:the )?(?:us |australian |canadian )?(?:dollar|euro|yen|pound|rupee)\b/i.test(line);
+    const exact=[...line.matchAll(/\b(EUR|USD|GBP|AUD|JPY|CAD|CHF|NZD|CNY|KRW|INR|MXN|BRL|ZAR)\s*\/?\s*(USD|EUR|AUD|GBP|JPY|CAD|CHF|NZD|CNY|KRW|INR|MXN|BRL|ZAR)\b/gi)];
+    for (const [mention,left,right] of exact) {
+      const base=left.toUpperCase(), counter=right.toUpperCase();
+      const symbol=(base==='USD'?'':base)+counter+'=X';
+      if (!quotes[symbol]) { uncertain.push(symbol); continue; }
+      const label=base+'/'+counter;
+      themes.push({label,assetClass:'forex'});
+      markets.set(symbol,{symbol,assetClass:'forex',theme:label,confidence:1,matchReason:'Named currency pair · '+label});
+    }
+    const hits = MARKET_RULES.map(([re,symbols,assetClass,label])=>{
+      const m = re.exec(line);
+      return m && {at:m.index,mention:m[0],symbols,assetClass,label};
+    }).filter(Boolean).sort((a,b)=>a.at-b.at);
+    for (const {symbols,assetClass,label,mention} of hits) {
+      if (exact.length && (assetClass==='forex'||assetClass==='rates')) continue;
+      if (pair && !symbols.some(s=>s.endsWith('=X'))) continue;
+      themes.push({label,assetClass});
+      for (const symbol of symbols) {
+        if (assetClass==='forex' && symbol.startsWith('^')) continue;
+        if (pair && !symbol.endsWith('=X')) continue;
+        if (quotes[symbol] && !markets.has(symbol)) markets.set(symbol,{symbol, assetClass:classOf(symbol, quotes[symbol]),theme:label,confidence:0.9,matchReason:label+' context from “'+mention+'”'});
+      }
+    }
+    function add(c, m, explicit=false) {
+      const tail=line.slice(m.index+m[0].length);
+      const before=line.slice(0,m.index);
+      const quoted = analyst.test(tail) || /\b(?:according to|analysts? at|strategists? at|economists? at|reported by|says|via)\s*$/i.test(before);
+      const unrelated = /^(?:['’]s)?\s+(?:growers?|orchards?|harvest|pie|juice|practice|gas stations?|beach|shoes?|river|county)\b/i.test(tail);
+      const confidence = quoted || unrelated ? 0.1 : explicit ? 1 : corporate.test(line) ? 0.85 : 0.5;
+      if (confidence<CUTOFF) { uncertain.push(c.ticker || c.name); return; }
+      companies.set(c.ticker || c.name,{...c,confidence,matchReason:(explicit?'Instrument identifier':'Company event')+' · '+m[0]});
+    }
+    for (const c of COMPANIES) {
+      const m=c.re.exec(line);
+      if (m && !/^[a-z\d]/i.test(line.slice(m.index+m[0].length))) add({name:c.name.replace(/\\/g,''),ticker:c.ticker,sector:c.sector},m);
+    }
+    for (const m of line.matchAll(/\b(NASDAQ|NYSE|NYSE American|AMEX|Nasdaq)\s*:\s*([A-Z]{1,5})\b|\$([A-Z]{2,5})\b/g)) {
+      const t=m[2]||m[3], listed=quotes[t] || (listings && [...listings.values()].find(x=>x.ticker===t));
+      const exchange = exchangeKey(listed?.exchange || listed?.fullExchangeName || '');
+      if ((!listed && !companies.has(t)) || (m[1] && exchange && exchange!==exchangeKey(m[1])) || classOf(t,quotes[t])!=='stocks' || /^(USD|EUR|GBP|AUD|CAD|JPY|ETH|BTC)$/.test(t)) {
+        uncertain.push(t); companies.delete(t); continue;
+      }
+      add(companies.get(t)||{name:listed?.name||t,ticker:t,sector:null},m,true);
+    }
+    if (listings) for (const row of findListings(line,listings)) if (!companies.has(row.ticker) && !uncertain.includes(row.ticker)) {
+      add({name:row.name,ticker:row.ticker,sector:null},{index:line.toLowerCase().indexOf(row.name.toLowerCase()),0:row.name});
+    }
   }
-  for (const c of COMPANIES) if (c.re.test(text)) companies.set(c.ticker || c.name, {name: c.name.replace(/\\/g, ''), ticker: c.ticker, sector: c.sector});
-  // Explicit tickers: "(NASDAQ: CRWV)", "NYSE:XYZ", "$TSLA".
-  for (const m of text.matchAll(/\((?:NASDAQ|NYSE|NYSE American|AMEX|Nasdaq)\s*:\s*([A-Z]{1,5})\)|\$([A-Z]{2,5})\b/g)) {
-    const t = m[1] || m[2]; if (![...companies.values()].some(c => c.ticker === t)) companies.set(t, {name: t, ticker: t, sector: null});
-  }
-  if (listings) for (const row of findListings(text, listings)) if (![...companies.values()].some(c => c.ticker === row.ticker)) companies.set(row.ticker, {name: row.name, ticker: row.ticker, sector: null});
-  return {markets: [...markets.values()], themes: [...new Map(themes.map(t => [t.label, t])).values()], companies: [...companies.values()]};
+  return {markets:[...markets.values()],themes:[...new Map(themes.map(t=>[t.label,t])).values()],companies:[...companies.values()],uncertain:[...new Set(uncertain)].filter(t=>!companies.has(t))};
 }
-module.exports = {classOf, linkStory, buildListingIndex, shortName, MARKET_RULES, COMPANIES};
+module.exports = {classOf, linkStory, buildListingIndex, shortName, MARKET_RULES, COMPANIES, CUTOFF};

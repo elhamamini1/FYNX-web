@@ -38,5 +38,5 @@ function inject(base=root) {
  console.log(`Company & Products menu added to ${count} pages; ${groups.reduce((n,g)=>n+g.items.length,0)} directory entries.`);
  return count;
 }
-module.exports={buildPage,inject,eligible,groups};
+module.exports={cards,buildPage,inject,eligible,groups};
 if(require.main===module){buildPage();inject();}
