@@ -7,7 +7,7 @@ const SITE='https://fynxnews.com',root=path.resolve(import.meta.dirname,'..'),wa
 const failures=[];
 // iPhones ask for media under this name; the edge must answer it like any other visitor.
 for(const agent of ['AppleCoreMedia/1.0.0.23A341 (iPhone; U; CPU OS 26_0 like Mac OS X; en_us)','Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1'])
-  for(const file of ['course/02.mp4','course/05.mp4','fynx-pro-tour.mp4']){const r=await fetch(SITE+'/assets/media/'+file,{headers:{'user-agent':agent,range:'bytes=0-1'}});const n=(await r.arrayBuffer()).byteLength;console.log(r.status===206&&n===2?'ok  ':'note',r.status,n,r.headers.get('content-type'),r.headers.get('cf-mitigated')||'',file,agent.slice(0,22));}
+  for(const file of ['course/02.mp4','course/05.mp4','fynx-terminal-tour-720.mp4']){const r=await fetch(SITE+'/assets/media/'+file,{headers:{'user-agent':agent,range:'bytes=0-1'}});const n=(await r.arrayBuffer()).byteLength;console.log(r.status===206&&n===2?'ok  ':'note',r.status,n,r.headers.get('content-type'),r.headers.get('cf-mitigated')||'',file,agent.slice(0,22));}
 const list=JSON.parse(execFileSync('xcrun',['simctl','list','devices','available','-j']));
 const phone=Object.entries(list.devices).filter(([k])=>k.includes('iOS')).sort(([a],[b])=>a.localeCompare(b,undefined,{numeric:true})).flatMap(([k,v])=>v.filter(d=>/^iPhone/.test(d.name)).map(d=>({...d,os:k.split('.').pop()}))).pop();
 console.log('phone',phone.name,phone.os);
@@ -21,8 +21,10 @@ const server=createServer(async(q,s)=>{try{const p=decodeURIComponent(new URL(q.
   if(/^\/terminal(\.html)?$/.test(p)){s.writeHead(200,{'content-type':'text/html'});return s.end(html().replace('</head>','<style>.ftg-wait{display:none}</style></head>'));}
   const f=path.join(root,p);if(f.startsWith(root)&&fs.existsSync(f)&&fs.statSync(f).isFile()){let b=fs.readFileSync(f);if(f.endsWith('terminal/app.js'))b=b.toString().replace('CORE.PG = PG;','CORE.PG = PG; window.__T = CORE;');s.writeHead(200,{'content-type':TYPES[path.extname(f)]||'application/octet-stream'});return s.end(b);}
   s.writeHead(404,{'content-type':'application/json'});s.end('{}');}catch{s.destroy();}}).listen(4180,'127.0.0.1');
-const driver=spawn('safaridriver',['-p','4555'],{stdio:'inherit'});await wait(3000);
-const call=async(method,url,body)=>{const r=await fetch('http://127.0.0.1:4555'+url,{method,headers:{'content-type':'application/json'},body:body?JSON.stringify(body):undefined});const j=await r.json();if(j.value?.error)throw Error(j.value.error+': '+j.value.message);return j.value;};
+const driver=spawn('safaridriver',['-p','4555'],{stdio:'inherit'});
+driver.on('exit',(c,g)=>console.log('safaridriver ended',c,g));
+for(let i=0;i<40;i++){try{console.log('driver',await (await fetch('http://localhost:4555/status')).text());break;}catch{await wait(1500);}}
+const call=async(method,url,body)=>{const r=await fetch('http://localhost:4555'+url,{method,headers:{'content-type':'application/json'},body:body?JSON.stringify(body):undefined});const j=await r.json();if(j.value?.error)throw Error(j.value.error+': '+j.value.message);return j.value;};
 let base='';
 try{
   const made=await call('POST','/session',{capabilities:{alwaysMatch:{browserName:'safari',platformName:'iOS','safari:useSimulator':true,'safari:deviceUDID':phone.udid}}});
@@ -34,7 +36,7 @@ try{
   const look=()=>run(`const v=document.querySelector('#t video,.crs-film video'),f=document.querySelector('.crs-fail');return {time:v.currentTime,ready:v.readyState,net:v.networkState,paused:v.paused,code:v.error&&v.error.code,message:v.error&&v.error.message,play:window.__play||'',note:f&&!f.hidden?f.textContent:''}`);
   const report=(name,r)=>{const ok=r.time>.3&&!r.code;console.log((ok?'ok   ':'FAIL ')+name,JSON.stringify(r));if(!ok)failures.push(name);};
   await call('POST',base+'/url',{url:SITE+'/about'});await wait(3000);
-  for(const file of ['fynx-pro-tour.mp4','course/01.mp4','course/02.mp4','course/05.mp4','course/36.mp4','tools/mcvar.mp4']){
+  for(const file of ['fynx-terminal-tour-720.mp4','course/01.mp4','course/02.mp4','course/05.mp4','course/36.mp4','tools/mcvar.mp4']){
     await run(`document.getElementById('t')?.remove();const d=document.createElement('div');d.id='t';d.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#000';const v=document.createElement('video');v.controls=true;v.playsInline=true;v.preload='none';v.style.width='100%';v.src='/assets/media/'+arguments[0];d.append(v);v.onclick=()=>{window.__play='asked';v.play().then(()=>window.__play='playing',e=>window.__play=e.name+' '+e.message);};document.body.append(d);window.__play='';`,file);
     await tap('#t video').catch(e=>console.log('tap',e.message));await run(`if(!window.__play){const v=document.querySelector('#t video');v.muted=true;v.onclick();}`);await wait(8000);report('live '+file,await look());
   }
