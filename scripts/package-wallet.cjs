@@ -50,7 +50,7 @@ nav{display:flex;gap:.9rem 1.7rem;flex-wrap:wrap;font-size:.9rem;color:#ccc;bord
 </main></body></html>`);
 }
 
-function packageWallet(source, target, {paused = true} = {}) {
+function packageWallet(source, target, {paused = false} = {}) {
   function read(name) {
     let file = source;
     for (const part of name.split('/')) {
@@ -87,6 +87,9 @@ function packageWallet(source, target, {paused = true} = {}) {
   }
   console.log(paused ? 'Packaged Wallet pause notice' : 'Packaged wallet release ' + revision);
 }
-// The build must always honor the pause. CLI imports update only the internal pinned source.
-module.exports = (source, target) => packageWallet(source, target, {paused: true});
-if (require.main === module) packageWallet(path.resolve(process.argv[2]), path.resolve(__dirname,'../wallet'), {paused:false});
+// Whether the public page is open is the owner's decision (reopened Dec 25, 2026 in 79461480f).
+// Set paused to true to show the notice instead. Wallet accounts, transactions, alerts and
+// scheduled services are controlled separately and stay off either way.
+module.exports = (source, target) => packageWallet(source, target, {paused: false});
+module.exports.packageWallet = packageWallet;
+if (require.main === module) packageWallet(path.resolve(process.argv[2]), path.resolve(__dirname,'../wallet'));

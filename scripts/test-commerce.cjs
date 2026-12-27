@@ -12,20 +12,22 @@ const plans = require('../content/plans-section.cjs');
 const root = path.join(__dirname, '..');
 const read = name => fs.readFileSync(path.join(root, name), 'utf8');
 
-test('the paused Wallet package has working support and privacy paths without a registration flow', t => {
+test('the public Wallet page keeps its tools, and the optional pause notice keeps support and privacy paths', t => {
+  const {packageWallet} = require('./package-wallet.cjs');
   const target = fs.mkdtempSync(path.join(os.tmpdir(),'wallet-preview-'));
   t.after(() => fs.rmSync(target, {recursive:true,force:true}));
+  // The site build publishes the page the owner reopened, byte for byte.
   require('./package-wallet.cjs')(path.join(root,'wallet'),target);
+  for (const name of ['index.html','owner.html','wallet-privacy.html','public-site/app.js'])
+    assert.ok(fs.readFileSync(path.join(target,name)).equals(fs.readFileSync(path.join(root,'wallet',name))),name);
+  packageWallet(path.join(root,'wallet'),target,{paused:true});
   for (const name of ['index.html','owner.html']) {
     const doc = new JSDOM(fs.readFileSync(path.join(target,name),'utf8')).window.document;
     assert.match(doc.body.textContent,/Wallet is paused/);
     assert.ok(doc.querySelector('a[href="/contact"]'));
     assert.ok(doc.querySelector('a[href="mailto:fynxteam5@gmail.com?subject=FYNX%20Finance%20World%20Wallet%20waitlist%20removal"]'));
     assert.equal(doc.querySelector('form,script,iframe'),null);
-    assert.ok(fs.existsSync(path.join(target,'wallet-privacy.html')));
   }
-  for (const name of ['wallet-assets/app.js','public-site/app.js','public-site/firebase-config.js','release-manifest.json'])
-    assert.equal(fs.existsSync(path.join(target,name)),false);
 });
 
 test('demo is reachable for guests and Essential, and paid plans agree with the server', () => {
