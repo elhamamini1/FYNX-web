@@ -54,7 +54,7 @@ module.exports = function buildDemo(out) {
     + '<div id="fx-editbar" hidden></div>';
   if (/<script|data-full|data-markets|id="fx-page"/.test(markup)) throw Error('Unexpected demo shell');
   const shared = declarations(terminal('app'), [
-    '$ finite el btn signed tone hhmm day fmt SVG svg link safeHref rowButton setText panel scratch empty',
+    '$ finite el btn signed tone clockFormat dayFormat hhmm day numberFormats fmt SVG svg link safeHref rowButton setText panel scratch empty',
     'tabs tabRows revealTabs kv inspect EDGE FX_TO_EDGE EDGE_TO_FX SESSIONS zoneState sessionState renderClocks',
     'PANELS LINK_LABEL TABBED slotId gridAreas buildGrid renderModeBar KEYS renderKeys renderStrip renderNews',
     'headlineRow renderTop renderHeat heatColor renderPerf WINDOW_DAYS barTime baseIndex periodReturn',

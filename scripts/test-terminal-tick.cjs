@@ -253,7 +253,8 @@ test('the Terminal loads tick.js before its pages, plugins and app, with version
 test('app.js commits ticks before redrawing, never on start-up, and tags every live value panel', () => {
   const app = read('assets/js/terminal/app.js');
   assert.ok(!/S\.prev\b|fx-flash/.test(app), 'old per-panel flash removed (one shared system)');
-  assert.match(app, /commitTicks\(true\);[^\n]*\n\s*renderDeskBar\(\); renderAll\(\)/, 'start-up commit is silent and precedes the first render');
+  const paint = app.slice(app.indexOf('function paint()', app.indexOf('async function start()')), app.indexOf('function update(...slots)'));
+  assert.match(paint, /commitTicks\(true\);[\s\S]*renderStrip\(\)[\s\S]*R\(\.\.\.dirty\)/, 'every start-up batch commits silently before rendering prices');
   assert.match(app, /await loadQuotes\(\); commitTicks\(\); renderQuotesAll\(\)/);
   assert.match(app, /loadQuotes\(\)\.then\(\(\) => \{ commitTicks\(true\); renderQuotesAll\(\);/, 'returning to the tab re-baselines');
   for (const key of ["'px:' + id", "'chg:' + id", "'bid:' + p", "'ask:' + p", "'ust:10Y'", '`curve:${area}:${r.tenor}`', "ecoKey(e) + ':f'", '`opt:${u.symbol}:px`', "'px:' + s.symbol"]) assert.ok(app.includes(key), key);
