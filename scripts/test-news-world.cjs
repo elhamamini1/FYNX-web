@@ -109,6 +109,10 @@ test('every newsroom destination has dated, credited, unique source records',()=
       // Never fill an empty place with unrelated stories just to meet a quota.
       assert.ok(!snapshot.reports.some(([,title,url,lang])=>lang==='en' && accepts({title,url},place.key||place.id)),
         'Missing matching reports for '+slug);
+    }else if(!seen.size && ["asean-business","credit-unions","bank-regulation","payments-industry","mortgage-origination","mortgage-servicing","financial-fraud","cfo-briefing","medicare","inflation-prices"].includes(slug)){
+      // A newly registered desk may have no matching story in an older snapshot.
+      const relevance=require('../assets/js/content-relevance.js');
+      assert.ok(!snapshot.reports.some(([,title,url,lang])=>lang==='en' && relevance.accepts({title,url},slug)), 'Missing matching reports for '+slug);
     }else assert.ok(seen.size,slug);
   }
 });
