@@ -11,7 +11,7 @@ for(const agent of ['AppleCoreMedia/1.0.0.23A341 (iPhone; U; CPU OS 26_0 like Ma
 const list=JSON.parse(execFileSync('xcrun',['simctl','list','devices','available','-j']));
 const phone=Object.entries(list.devices).filter(([k])=>k.includes('iOS')).sort(([a],[b])=>a.localeCompare(b,undefined,{numeric:true})).flatMap(([k,v])=>v.filter(d=>/^iPhone/.test(d.name)).map(d=>({...d,os:k.split('.').pop()}))).pop();
 console.log('phone',phone.name,phone.os);
-execFileSync('xcrun',['simctl','boot',phone.udid]);execFileSync('xcrun',['simctl','bootstatus',phone.udid,'-b'],{stdio:'ignore'});
+execFileSync('open',['-a','Simulator','--args','-CurrentDeviceUDID',phone.udid]);await wait(15000);try{execFileSync('xcrun',['simctl','boot',phone.udid],{stdio:'ignore'});}catch{}execFileSync('xcrun',['simctl','bootstatus',phone.udid,'-b'],{stdio:'ignore'});
 const TYPES={'.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.html':'text/html','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2','.ttf':'font/ttf'};
 const line=fs.readFileSync(path.join(root,'scripts/prodesk-browser.cjs'),'utf8').split('\n').find(l=>l.startsWith('const html = '));
 const require=createRequire(import.meta.url);void require;
@@ -27,7 +27,7 @@ for(let i=0;i<40;i++){try{console.log('driver',await (await fetch('http://localh
 const call=async(method,url,body)=>{const r=await fetch('http://localhost:4555'+url,{method,headers:{'content-type':'application/json'},body:body?JSON.stringify(body):undefined});const j=await r.json();if(j.value?.error)throw Error(j.value.error+': '+j.value.message);return j.value;};
 let base='';
 try{
-  const made=await call('POST','/session',{capabilities:{alwaysMatch:{browserName:'safari',platformName:'iOS','safari:useSimulator':true,'safari:deviceUDID':phone.udid}}});
+  let made;for(let i=0;!made;i++)try{made=await call('POST','/session',{capabilities:{alwaysMatch:{browserName:'safari',platformName:'iOS','safari:useSimulator':true,'safari:deviceUDID':phone.udid}}});}catch(e){console.log('no session yet:',e.message.slice(0,200));if(i>4)throw e;await wait(10000);}
   console.log('Safari',made.capabilities.browserVersion);base='/session/'+made.sessionId;
   await call('POST',base+'/timeouts',{script:90000,pageLoad:120000});
   const run=(script,...args)=>call('POST',base+'/execute/sync',{script,args});
