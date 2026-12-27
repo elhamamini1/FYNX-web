@@ -1,0 +1,59 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:04.256
+Lesson 31. AI research and your own tools
+
+00:00:04.456 --> 00:00:08.079
+Put the advanced tools to work, and build what is missing.
+
+00:00:08.729 --> 00:00:13.563
+An open AI model that draws many possible futures for a market.
+
+00:00:13.813 --> 00:00:18.429
+Look at the width of the range. It shows how uncertain the next weeks are.
+
+00:00:18.679 --> 00:00:23.173
+This run had no clear lean. Most honest forecasts look like that.
+
+00:00:23.873 --> 00:00:27.451
+It finds the few forces that move many stocks at once.
+
+00:00:27.701 --> 00:00:32.793
+If one force drives your whole portfolio, you own one idea, not many.
+
+00:00:33.043 --> 00:00:36.979
+The forces have no names. You have to work out what they are.
+
+00:00:37.679 --> 00:00:42.191
+It scores a stock from five sides, then argues for and against it.
+
+00:00:42.441 --> 00:00:44.959
+Read the side you disagree with first.
+
+00:00:45.209 --> 00:00:49.790
+It follows rules on public data. It is not personal advice.
+
+00:00:50.490 --> 00:00:55.109
+The library also has research prompts and a thirty day study plan.
+
+00:00:55.359 --> 00:00:59.543
+Use one prompt a week to go deeper into something from this course.
+
+00:00:59.793 --> 00:01:03.455
+Study is only useful if you write down what you learned.
+
+00:01:04.155 --> 00:01:07.514
+Write your own small tool and add it to your Terminal.
+
+00:01:07.764 --> 00:01:12.332
+Start tiny. A panel with one number you check every day is enough.
+
+00:01:12.582 --> 00:01:16.049
+Test it on numbers you already know before you trust it.
+
+00:01:16.749 --> 00:01:22.376
+Real world use: let the tools argue, then write your own decision in your notebook.
+
+00:01:22.926 --> 00:01:29.108
+Your task. Think of one number you check every day that has no panel, and write how you would show it.
+
