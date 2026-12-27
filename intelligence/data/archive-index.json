@@ -3909,7 +3909,7 @@
       "publishedAt": "2026-12-05T20:38:20.012Z",
       "updatedAt": "2026-12-14T05:53:21.493Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "bitcoin-btc-btc-usd-live-price-news-chart-and-price-85cc7f",
@@ -3919,7 +3919,7 @@
       "publishedAt": "2026-12-05T20:38:20.012Z",
       "updatedAt": "2026-12-07T03:34:29.212Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "bitcoin-rebounds-to-44600-as-openai-anthropic-downplay-encryption-c522a4",
@@ -3929,7 +3929,7 @@
       "publishedAt": "2026-12-05T20:38:20.012Z",
       "updatedAt": "2026-12-14T05:53:21.493Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "bitcoin-trades-below-41000-cut-in-half-in-one-month-from-ai-encryption-a3db17",
@@ -3939,7 +3939,7 @@
       "publishedAt": "2026-12-05T20:38:20.012Z",
       "updatedAt": "2026-12-14T05:53:21.493Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "bitcoins-rout-rattles-cryptos-pioneers-wall-street-44b063",
@@ -3949,7 +3949,7 @@
       "publishedAt": "2026-12-05T20:38:20.012Z",
       "updatedAt": "2026-12-05T20:38:20.012Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "cybersecurity-stocks-surge-nvidia-sinks-and-salesforce-fails-to-c105fe",
@@ -3959,7 +3959,7 @@
       "publishedAt": "2026-12-05T20:38:20.012Z",
       "updatedAt": "2026-12-13T06:29:06.241Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "el-nino-global-inflation-risks-may-push-rbi-to-deliver-two-more-rate-a6be66",
@@ -3969,7 +3969,7 @@
       "publishedAt": "2026-12-05T20:38:20.012Z",
       "updatedAt": "2026-12-06T03:18:44.462Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "fincen-delays-us-transfer-ban-on-crypto-exchange-mexc-over-money-440c4a",
@@ -3979,7 +3979,7 @@
       "publishedAt": "2026-12-05T20:38:20.012Z",
       "updatedAt": "2026-12-12T14:53:33.278Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "global-brokerages-see-further-rbi-repo-rate-hikes-to-contain-97b76a",
@@ -3989,7 +3989,7 @@
       "publishedAt": "2026-12-05T20:38:20.012Z",
       "updatedAt": "2026-12-06T03:18:44.462Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "gold-prices-rise-while-silver-prices-fall-on-commodity-fa10dc",
@@ -3999,7 +3999,7 @@
       "publishedAt": "2026-12-05T20:38:20.012Z",
       "updatedAt": "2026-12-06T03:18:44.462Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "in-relief-to-banks-general-purpose-bonds-fb0d75",
@@ -4009,7 +4009,7 @@
       "publishedAt": "2026-12-05T20:38:20.012Z",
       "updatedAt": "2026-12-05T20:38:20.012Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "in-the-wreckage-of-crypto-a-warning-for-wall-streets-tech-2a93d4",
@@ -4019,7 +4019,7 @@
       "publishedAt": "2026-12-05T20:38:20.012Z",
       "updatedAt": "2026-12-06T03:18:44.462Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "iran-restricts-bank-withdrawals-at-8-crypto-exchanges-as-rial-weakens-f315bb",
@@ -4029,7 +4029,7 @@
       "publishedAt": "2026-12-05T20:38:20.012Z",
       "updatedAt": "2026-12-13T06:29:06.241Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "nvidia-ceo-huang-told-house-lawmakers-he-couldnt-recall-key-details-4b52db",
@@ -4039,7 +4039,7 @@
       "publishedAt": "2026-12-05T20:38:20.012Z",
       "updatedAt": "2026-12-12T14:53:33.278Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "oil-falls-after-us-employment-declines-crude-inventories-787249",
@@ -4049,7 +4049,7 @@
       "publishedAt": "2026-12-05T20:38:20.012Z",
       "updatedAt": "2026-12-06T13:37:56.325Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "power-data-centre-and-chip-testing-firms-among-indias-top-ai-5a3f9f",
@@ -4059,7 +4059,7 @@
       "publishedAt": "2026-12-05T20:38:20.012Z",
       "updatedAt": "2026-12-14T05:53:21.493Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "saudi-arabia-cuts-january-oil-prices-for-asia-as-supply-recovery-a6301c",
@@ -4069,7 +4069,7 @@
       "publishedAt": "2026-12-05T20:38:20.012Z",
       "updatedAt": "2026-12-06T03:18:44.462Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "trending-now-bitcoin-leads-globally-as-nine-of-koreas-top-10-sit-d1060e",
@@ -4079,7 +4079,7 @@
       "publishedAt": "2026-12-05T20:38:20.012Z",
       "updatedAt": "2026-12-05T20:38:20.012Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "wall-streets-bitcoin-embrace-comes-with-a-35-billion-25c77e",
@@ -4089,7 +4089,7 @@
       "publishedAt": "2026-12-05T20:38:20.012Z",
       "updatedAt": "2026-12-06T03:18:44.462Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "why-the-stock-market-fell-today-nasdaq-drops-24-as-nvidia-slides-78-sp-cbd5b7",
@@ -4099,7 +4099,7 @@
       "publishedAt": "2026-12-05T20:38:20.012Z",
       "updatedAt": "2026-12-05T20:38:20.012Z",
       "kind": "Data brief",
-      "archived": false
+      "archived": true
     },
     {
       "slug": "ai-stocks-slide-on-openai-growth-jitters-plus-the-latest-on-e68298",

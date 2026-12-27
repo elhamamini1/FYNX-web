@@ -42,7 +42,7 @@ test('homepage cards are the newest stories with their own, different photos', a
   const items = Array.from({length: 24}, (_, i) => story(i, i % 2 ? {} : {imageUrl: null, imageError: 'preview_http_403'}));
   items[5] = story(5, {imageUrl: photo(1)});           // a picture two stories share
   items[7] = story(7, {imageKind: 'illustrative'});    // a stock picture
-  const page = await homepage(t, items), expected = [3, 9, 11, 13, 15, 17, 19, 21, 23];
+  const page = await homepage(t, items), expected = [3, 9, 11, 13, 15, 17, 19, 21]; // 23 goes to the Market Desk
   assert.deepEqual(ids(page), expected.map(id));
   assert.deepEqual(pictures(page), expected.map(photo));
   assert.doesNotMatch(page.doc.querySelector('#landingHeadlineGrid').innerHTML, /img\/context/);
@@ -50,7 +50,7 @@ test('homepage cards are the newest stories with their own, different photos', a
 
 test('a photo that fails to load hands its card to the next story with one', async t => {
   const page = await homepage(t, Array.from({length: 12}, (_, i) => story(i)), [photo(2)]);
-  assert.deepEqual(ids(page), [0, 1, 3, 4, 5, 6, 7, 8, 9].map(id));
+  assert.deepEqual(ids(page), [0, 1, 3, 4, 5, 6, 7, 8, 10].map(id));
   assert.ok(pictures(page).every(Boolean));
 });
 

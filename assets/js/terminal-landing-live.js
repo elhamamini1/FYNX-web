@@ -36,32 +36,75 @@
   // own. A picture that several stories share is the publisher's general artwork, not a photo of the news, so it does
   // not count, and neither do stock and illustrative photos. When fewer than a row of stories qualify, the newest
   // stories are listed as they are, without pictures.
-  const CARDS=9,ROW=3;
-  let reserve=[],photosOnly=false;
-  function chooseCards(items){
-    const photoKey=window.FYNXNewsroomMedia?.photoKey,uses=new Map();
-    const withPhoto=photoKey?items.filter(item=>url(item.imageUrl)&&item.imageKind!=='illustrative'):[];
-    for(const item of withPhoto){const key=photoKey(item.imageUrl);uses.set(key,(uses.get(key)||0)+1);}
-    const pictured=withPhoto.filter(item=>uses.get(photoKey(item.imageUrl))===1);
-    photosOnly=pictured.length>=ROW;
-    reserve=photosOnly?pictured.slice(CARDS):[];
-    return photosOnly?pictured.slice(0,CARDS):items.slice(0,CARDS);
+  const CARDS=9,ROW=3,STEP=6;
+  const DESKS=['finance','technology','economics','energy','stocks','crypto','world','industries','politics'];
+  let limit=CARDS,extras=[],desks=DESKS.slice(),reserve=[],photosOnly=false,deskStory=null,adding=false;
+  const titleKey=item=>String(item.title||'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+  function pictured(){
+    const photoKey=window.FYNXNewsroomMedia?.photoKey;if(!photoKey)return [];
+    const seen=new Set(),uses=new Map(),pool=[...recent(50),...extras].filter(item=>{
+      const key=titleKey(item);
+      if(!url(item.imageUrl)||item.imageKind==='illustrative'||seen.has(item.url)||seen.has(key))return false;
+      seen.add(item.url);seen.add(key);return true;
+    });
+    for(const item of pool){const key=photoKey(item.imageUrl);uses.set(key,(uses.get(key)||0)+1);}
+    return pool.filter(item=>uses.get(photoKey(item.imageUrl))===1);
   }
+  function chooseCards(items){
+    const pool=pictured();
+    photosOnly=pool.length>=ROW;
+    if(!photosOnly){reserve=[];deskStory=null;return items.slice(0,CARDS);}
+    // The Market Desk below takes the next story, so it has a picture too and repeats nothing above it.
+    const cards=pool.slice(0,limit);
+    deskStory=pool[limit]||(cards.length>ROW?cards.pop():null);
+    reserve=pool.slice(limit+1);
+    return cards;
+  }
+  const idOf=item=>item.articleId||item.id||'';
+  const onPage=()=>new Set([...document.querySelectorAll('#landingHeadlineGrid .fw-headline,#landingLiveNews .fw-live-story')].map(card=>card.dataset.articleId));
+  function nextStory(){const have=onPage();let item;while((item=reserve.shift())&&have.has(idOf(item)));return item;}
   // A picture can still fail to load. Its card then gives way to the next story that has one.
   function replaceMissing(changes){
     if(!photosOnly)return;
-    for(const card of new Set(changes.map(change=>change.target.closest('.fw-headline')))){
+    for(const card of new Set(changes.map(change=>change.target.closest('#landingHeadlineGrid .fw-headline')))){
       const grid=card?.parentElement;
       if(!grid||!card.querySelector('[data-photo-settled="missing"]'))continue;
-      const next=reserve.shift();
+      const next=nextStory();
       if(next)grid.append(headlineCard(next));
       if(next||grid.children.length>ROW)card.remove();
     }
+    const desk=$('landingLiveNews');
+    if(desk?.querySelector('[data-photo-settled="missing"]')&&changes.some(change=>desk.contains(change.target))){const next=nextStory();if(next){deskStory=next;renderDesk(next);}}
   }
   const settled=window.MutationObserver&&new MutationObserver(replaceMissing);
+  const watch=target=>settled?.observe(target,{subtree:true,attributes:true,attributeFilter:['data-photo-settled']});
+  // "More news": the rest of this feed first, then the other desks, two at a time. Only stories with their own photo.
+  function moreButton(){
+    const button=$('landingMoreNews');if(!button)return;
+    button.hidden=!photosOnly||!(reserve.length||desks.length);
+    button.disabled=adding;button.textContent=adding?'Loading more news…':'More news';
+  }
+  async function more(){
+    if(adding||!photosOnly)return;
+    adding=true;moreButton();
+    const grid=$('landingHeadlineGrid'),place=activeEdition,note=$('landingMoreStatus');let added=0;
+    const fill=()=>{const have=onPage();reserve=pictured().filter(item=>!have.has(idOf(item)));};
+    fill();
+    try{
+      while(reserve.length<STEP&&desks.length){
+        const batch=await Promise.all(desks.splice(0,2).map(desk=>window.FYNXMarketIntelligenceData.loadHeadlines(desk,{edition:place}).catch(()=>null)));
+        if(place!==activeEdition)return;
+        extras.push(...batch.flatMap(data=>(data?.schemaVersion===2?data.items:[])||[]).filter(item=>item.kind!=='official-release'&&Date.now()-Date.parse(item.publishedAt)<7*day));
+        fill();
+      }
+      const next=reserve.splice(0,STEP);added=next.length;
+      grid.append(...next.map(item=>headlineCard(item)));limit+=added;
+    }finally{adding=false;moreButton();}
+    if(note)note.textContent=added?added+' more stories added.':'That is every recent story with a photo. See All reporting for the rest.';
+  }
   let renderedNews='';
   function renderNews() {
-    const target=$('landingLiveNews'), allItems=recent(50), items=allItems.slice(0,1), cards=chooseCards(allItems);
+    const target=$('landingLiveNews'), allItems=recent(50), cards=chooseCards(allItems), items=deskStory?[deskStory]:allItems.slice(0,1);
     visibleStories=allItems.map(item=>item.url).join('|');
     const signature=JSON.stringify([...items,...cards].map(row=>[row.id,row.title,row.url,row.source,row.publishedAt,
       row.kind,row.readerUrl,row.stale,row.status,row.imageUrl,row.imageError,row.imageKind,row.imageCredit]));
@@ -74,21 +117,26 @@
     renderedNews=signature;
     target.replaceChildren();target.setAttribute('aria-busy','false');
     window.FYNXNewsReaderData?.prefetch(allItems.slice(0,2).filter(item=>!item.desk));
-    // Latest Headlines is the primary ordered feed; the workspace below keeps
-    // its independent preview of the first story.
+    // Latest Headlines is the primary ordered feed; the workspace below previews one story of its own.
     renderHeadlines(cards);
-    // Show a picture once on the page: the preview goes without when its story is already in the cards above.
-    const photo=!(photosOnly&&cards.includes(allItems[0]))&&window.FYNXNewsroomMedia?.createFigure('markets',{story:allItems[0]});if(photo)target.append(photo);
+    moreButton();
     if(!items.length){target.append(node('p','The FYNX Newsroom follows named publishers and official sources for the '+label(activeEdition)+' edition.','fw-live-status'));const a=node('a','Explore the News desk →');a.href='/news';target.append(a);}
-    for(const item of items){
+    for(const item of items)renderDesk(item);
+    $('landingNewsStatus').textContent=status;
+  }
+  // The Market Desk story, with its own photo when the page has stories with photos.
+  function renderDesk(item){
+      const target=$('landingLiveNews');target.replaceChildren();
+      if(photosOnly){
+        const photo=window.FYNXNewsroomMedia?.canonicalFigure?.(item)||null;
+        if(photo){const link=node('a',undefined,'fw-desk-pic');link.href=window.FynxCoverage?.href(item)||window.FYNXNewsReaderData?.href(item)||'/news/article';link.tabIndex=-1;link.setAttribute('aria-hidden','true');link.append(photo);target.append(link);watch(target);}
+      }
       const article=node('article',undefined,'fw-live-story'), a=node('a',item.title), title=node('h4'), time=node('time',date(item.publishedAt));
       article.dataset.articleId=item.articleId||item.id||'';
       a.href=window.FynxCoverage?.href(item)||window.FYNXNewsReaderData?.href(item)||'/news/article';title.append(a);time.dateTime=item.publishedAt;
       article.append(node('span',item.kind==='official-release'?'Official release · '+item.source:item.source,'fw-live-source'),title,time);
       if(item.stale || item.status==='cached')article.append(node('span',' · Saved coverage','fw-live-source'));
       target.append(article);
-    }
-    $('landingNewsStatus').textContent=status;
   }
   const staticDesks=document.getElementById('landingHeadlineGrid')?.innerHTML||'';
   const staticQuotes=document.getElementById('landingQuoteRows')?.innerHTML||'';
@@ -110,7 +158,7 @@
     const grid=$('landingHeadlineGrid');if(!grid)return;
     const articles=items.map(headlineCard);
     if(!articles.length){grid.innerHTML=staticDesks;grid.setAttribute('aria-busy','false');return;}
-    settled?.observe(grid,{subtree:true,attributes:true,attributeFilter:['data-photo-settled']});
+    watch(grid);
     grid.replaceChildren(...articles);grid.setAttribute('aria-busy','false');
     headlineStatus(items);
   }
@@ -150,7 +198,7 @@
   }
   function start(){
     if(!$('landingLiveNews')||!window.FynxTerminalData)return;
-    activeEdition=edition();refresh();
+    activeEdition=edition();$('landingMoreNews')?.addEventListener('click',more);refresh();
     const quotes=()=>Promise.resolve().then(()=>window.FynxTerminalData.loadQuotes()).then(renderQuotes).catch(()=>{
       if (quoteSnapshotSeen) {
         $('landingQuoteStatus').textContent='Quote refresh failed. Previously loaded quote values remain visible and may be out of date. Check their source timestamps or retry in the research heat map.';
@@ -160,7 +208,7 @@
       }
     });quotes();
     document.addEventListener('fynx:terminal-quotes',event=>{try{renderQuotes(event.detail);}catch{/* [site-qa] run 112: an empty snapshot keeps the existing rows/status (set by quotes() above) instead of throwing an uncaught error */}});
-    document.addEventListener('fynx:edition-change',()=>{activeEdition=edition();++request;pending='';briefing=null;visibleStories='';renderedNews='';$('landingLiveNews').replaceChildren(node('p','Checking '+label(activeEdition)+' reporting…'));$('landingLiveNews').setAttribute('aria-busy','true');$('landingNewsStatus').textContent='Checking published sources for the selected edition.';const grid=$('landingHeadlineGrid');if(grid){grid.innerHTML=staticDesks;}if($('landingHeadlineStatus'))$('landingHeadlineStatus').textContent='Checking published sources for the '+label(activeEdition)+' edition.';refresh();});
+    document.addEventListener('fynx:edition-change',()=>{activeEdition=edition();limit=CARDS;extras=[];desks=DESKS.slice();reserve=[];photosOnly=false;moreButton();++request;pending='';briefing=null;visibleStories='';renderedNews='';$('landingLiveNews').replaceChildren(node('p','Checking '+label(activeEdition)+' reporting…'));$('landingLiveNews').setAttribute('aria-busy','true');$('landingNewsStatus').textContent='Checking published sources for the selected edition.';const grid=$('landingHeadlineGrid');if(grid){grid.innerHTML=staticDesks;}if($('landingHeadlineStatus'))$('landingHeadlineStatus').textContent='Checking published sources for the '+label(activeEdition)+' edition.';refresh();});
     function check(){if(document.hidden)return;if(briefing&&recent(50).map(item=>item.url).join('|')!==visibleStories)renderNews();if(Date.now()-lastAttempt>=cadence)refresh();quotes();}
     setInterval(check,60000);document.addEventListener('visibilitychange',check);
     window.addEventListener('fynx:news-updated',()=>{if(!document.hidden)refresh();});
