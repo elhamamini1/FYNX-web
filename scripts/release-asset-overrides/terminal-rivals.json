@@ -1,1 +1,4 @@
-{ "assets/js/terminal/investor-kit.js": "20261224-smooth-1" }
+{
+  "assets/js/terminal/investor-kit.js": "20261227-pro-1",
+  "assets/js/terminal/investor-kit-core.js": "20261227-pro-1"
+}

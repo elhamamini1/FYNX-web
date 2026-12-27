@@ -51,11 +51,32 @@
   const marketBtn = sym => btn(sym, 'fx-chip fx-chip-link', () => { PG.closeAll?.(); T.setSymbol({symbol: sym}); }, `Load ${sym} on the desk`);
 
   /* ------------------------------------------------ ECON ------------------------------------------------ */
+  async function loadEconomy() {
+    // Keep the primary FRED response when fast. Only start the two archived
+    // reads if it stalls or fails. Both sources must supply all four series.
+    const valid = d => ['CPIAUCSL', 'CPILFESL', 'UNRATE', 'FEDFUNDS'].every(id => d?.series?.some(s => s.id === id && s.rows?.length));
+    const primary = research('action=macro', valid, 8000);
+    let timer;
+    const delayed = new Promise(resolve => {
+      timer = setTimeout(resolve, 750);
+      primary.catch(resolve);
+    });
+    const archive = delayed.then(async () => {
+      const base = 'https://raw.githubusercontent.com/elhamamini1/FYNX-web/';
+      const [economy, finance] = await Promise.all(['market-discovery-data/economy.json', 'finance-data/us.json']
+        .map(file => T.getJSON(base + file, {timeout: 6500})));
+      return K.economySnapshot(economy, finance);
+    });
+    try { return await Promise.any([primary, archive]); }
+    catch { throw Error('US economic series are unavailable right now. Try again shortly.'); }
+    finally { clearTimeout(timer); }
+  }
   async function renderEcon(host) {
-    const w = page(host, 'ECON', 'US economy in one view', 'Inflation, unemployment and the Fed funds rate for ten years from FRED, and what moved in the latest release');
+    const w = page(host, 'ECON', 'US economy in one view', 'Inflation, unemployment and the Fed funds rate over the past decade');
     const st = status(w, 'Loading ten years of FRED data…');
-    let d; try { d = await once('macro', () => research('action=macro', x => Array.isArray(x?.series) && x.series.length)); } catch (e) { st.textContent = e.message; return; }
+    let d; try { d = await once('macro', loadEconomy); } catch (e) { st.textContent = e.message; return; }
     if (!w.isConnected) return; st.remove();
+    if (d.snapshot) w.append(note('Showing recent BLS and FRED snapshots. Inflation history begins after the first year of index data.'));
     const by = Object.fromEntries(d.series.map(s => [s.id, s])), val = (s, dp = 1) => s?.latest ? s.latest.value.toFixed(dp) + '%' : '—';
     const chg = s => finite(s?.change) ? `${s.change >= 0 ? '+' : '−'}${Math.abs(s.change).toFixed(2)} pt vs prior · ${new Date(s.latest.date + 'T12:00:00Z').toLocaleDateString('en-US', {month: 'short', year: 'numeric', timeZone: 'UTC'})}` : '';
     const col = (s, upBad = true) => !finite(s?.change) || Math.abs(s.change) < 0.005 ? null : (s.change > 0) === upBad ? RED : GREEN;
@@ -64,10 +85,10 @@
     const v = el('div', 'fx-ql-verdict'); v.style.borderColor = AMBER; const ul = el('ul'); ul.style.cssText = 'margin:0;padding-left:18px'; for (const s of d.story || []) ul.append(el('li', '', s)); v.append(ul); w.append(v);
     // One time axis for all four monthly series.
     const months = [...new Set(d.series.flatMap(s => s.rows.map(r => r.date)))].sort(), at = s => { const m = new Map(s.rows.map(r => [r.date, r.value])); return months.map(x => m.has(x) ? m.get(x) : NaN); };
-    const box = chartBox(320); w.append(card('TEN YEARS · % (INFLATION IS YEAR-OVER-YEAR)', box, note('Source: ' + d.source + '. CPI and core CPI are seasonally adjusted indexes shown as the change from a year earlier; the Fed funds rate is the monthly average of the effective rate.')));
+    const box = chartBox(320); w.append(card(d.snapshot ? 'MONTHLY · % (INFLATION IS YEAR-OVER-YEAR)' : 'TEN YEARS · % (INFLATION IS YEAR-OVER-YEAR)', box, note('Source: ' + d.source + '. CPI and core CPI are seasonally adjusted indexes shown as the change from a year earlier; the Fed funds rate is the monthly average of the effective rate.')));
     requestAnimationFrame(() => lineChart(box, {series: [{v: at(by.CPIAUCSL), color: RED, width: 1.8, name: 'CPI y/y'}, {v: at(by.CPILFESL), color: AMBER, width: 1.2, dash: '4 3', name: 'Core CPI y/y'}, {v: at(by.UNRATE), color: BLUE, width: 1.6, name: 'Unemployment'}, {v: at(by.FEDFUNDS), color: GREEN, width: 1.6, name: 'Fed funds'}],
       xs: months.map(m => m.slice(0, 7)), yfmt: x => x.toFixed(1) + '%', zero: true, aria: 'US inflation, unemployment and Fed funds rate, ten years'}));
-    w.append(card('SOURCES', chips([['src', 'Open FRED ↗︎']], '', () => window.open('https://fred.stlouisfed.org/', '_blank', 'noopener')), note(`Fetched ${new Date(d.fetchedAt).toLocaleString()}. Series: ${d.series.map(s => s.id).join(', ')}.`)));
+    w.append(card('SOURCES', chips([['src', 'Open FRED ↗︎']], '', () => window.open('https://fred.stlouisfed.org/', '_blank', 'noopener')), note(`${d.snapshot ? 'Oldest snapshot' : 'Fetched'} ${new Date(d.fetchedAt).toLocaleString()}. Series: ${d.series.map(s => s.id).join(', ')}.`)));
   }
 
   /* ------------------------------------------------ RISKS ------------------------------------------------ */

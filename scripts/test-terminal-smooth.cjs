@@ -120,10 +120,13 @@ test('Professional market requests share in-flight reads and retry after failure
   fail = false;
   assert.deepEqual(await get(q), {rows: [1]});
   assert.equal(calls.length, 5);
+  const search = {op: 'search', q: 'Apple'};
+  await Promise.all([get(search), get(search)]);
+  assert.equal(calls.length, 7, 'repeated Finder searches keep independent responses');
   const hosted = create({hostname: 'localhost'}, fetch);
   await hosted(q);
   await hosted(q);
-  assert.deepEqual(calls.slice(5).map(url => url.startsWith('/')), [true, false, false]);
+  assert.deepEqual(calls.slice(7).map(url => url.startsWith('/')), [true, false, false]);
 });
 
 test('chart grids measure all attached tiles before painting any of them', () => {

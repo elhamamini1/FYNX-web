@@ -1331,6 +1331,9 @@
   function fnMarket(params, timeout = 15000) {
     const query = new URLSearchParams(params);
     const qs = '?' + query;
+    // Repeating a Finder query after typing or reopening starts a new search.
+    // Only historical series can safely share a response across consumers.
+    if (!['chart', 'bars', 'closes'].includes(query.get('op'))) return readMarket(qs, timeout);
     query.sort();
     const key = timeout + '|' + query;
     // Multiple tools often need the same bars. Share only pending work so
