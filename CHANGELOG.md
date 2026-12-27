@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-27: Course certificate, watch-to-complete lessons and a Terminal profile
+
+- Course: a lesson can be completed only after its video has played to the end. Jumping ahead returns to the furthest point, and the fastest speed is 1.5 until the lesson is complete. Ticks made with the old button do not count, so everyone starts from zero.
+- Under the last lesson is a sealed certificate. It opens when all 36 lessons are complete: check the name, then share it, save it as a PDF or a picture, or add it to LinkedIn. The number comes from the account, so it stays the same on every device.
+- Progress and the certificate are kept in the FYNX account (`progress/terminal-course`), so a phone and a computer count together. The watch rule runs in the browser; the server does not check it.
+- PROFILE is a new Terminal page: photo, first and last name, username, headline, bio, experience, country, markets and links. It reads and saves the same account record as Account settings and the apps. The member card is a picture the member chooses to send; there is no public page.
+- Account menu: the member's name opens the profile, then Course and certificate. Exit always returns to the FYNX homepage.
+- Plans page and Terminal front page: a section about the certificate.
+- Files: `assets/js/terminal/share-kit.js`, `profile.js`, `course.js`, `topbar.js`, `assets/fonts/share/`. Test: `node scripts/test-course-certificate.cjs`.
+
 ## 2026-12-26: Videos on iPhone
 
 - A member's iPhone showed "This video could not load" in the course. The cause is not known: the same files play in WebKit from the public site, on a plain page and in the course page. If one of our own videos cannot stream, the page now downloads the whole file and plays that copy. This covers the course, the plans page and the Terminal front page. File: `assets/js/video-fallback.js`.
