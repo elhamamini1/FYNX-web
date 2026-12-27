@@ -57,6 +57,26 @@
     main.replaceChildren(card);
     document.querySelector('.bg')?.remove();
     if (!embed && !document.querySelector('.fx-auth-bar')) document.body.prepend(el('header', 'fx-auth-bar', '<a class="fx-auth-logo" href="/" aria-label="FYNX Finance World home"><strong>FYNX</strong><span>FINANCE WORLD</span></a><a class="fx-auth-back" href="/">Back to FYNX</a>'));
+    // A Terminal return uses the existing authentication controls and redirects.
+    if (!embed && /^\/terminal(?:[?#]|$)/.test(params.get('returnTo') || '')) {
+      document.body.classList.add('fx-auth-terminal');
+      const back = document.querySelector('.fx-auth-back');
+      if (back) { back.href = '/terminal'; back.textContent = 'Back to Terminal'; }
+      card.querySelector('.fx-card-brand').innerHTML = '<strong>FYNX</strong><span>TERMINAL</span>';
+      if (page === 'login') card.querySelector('.fx-card-lead').textContent = 'Sign in with your FYNX account to open your workspace.';
+      if (page === 'signup' && form?.elements.email) {
+        try {
+          const key = 'fynx.terminal.signup';
+          const saved = JSON.parse(sessionStorage.getItem(key));
+          sessionStorage.removeItem(key);
+          const age = Date.now() - saved?.at;
+          if (age >= 0 && age < 60000 && typeof saved.address === 'string' && !form.elements.email.value)
+            form.elements.email.value = saved.address;
+        } catch { /* Site data may be disabled. */ }
+      }
+      main.prepend(el('aside', 'fx-terminal-shot', '<div><strong>FYNX Terminal</strong><span>Track a market from the first headline to the closing price.</span><a href="/terminal?demo=1">Try the free demo →</a></div>'));
+      card.append(el('div', 'fx-terminal-downloads', '<a download="FYNX Terminal.url" href="/assets/terminal/FYNX-Terminal.url">Download for Windows<small>Shortcut · .url</small></a><a download="FYNX Terminal.webloc" href="/assets/terminal/FYNX-Terminal.webloc">Download for macOS<small>Shortcut · .webloc</small></a>'));
+    }
     // In the site-wide window, keep the frame height in step with the card.
     if (embed) {
       const send = () => parent.postMessage({fynxAuth: 'size', height: Math.ceil(card.getBoundingClientRect().height)}, location.origin);
