@@ -5,13 +5,8 @@ async function mountDemo(data, actions) {
 const M = window.FynxMacroModel;
 const {dates,prices,names} = data, ids = Object.keys(prices), pins = new Set();
 const main = $('fx-main'), bar = $('fx-deskbar-list'), command = $('fx-command');
-// Same six-column, 16-slot layout as All desks. Six slots are static
-// previews cropped from the public Commodities capture, never paid data.
-const previews = {
-  intel:['Intelligence',473,113,230,190], pos:['Futures positioning',706,306,197,189],
-  term:['Volatility',1099,306,198,189], desks:['News',196,498,273,187],
-  opt:['Options',907,498,187,187], tools:['Calculators',1099,498,198,187]
-};
+// Six static panel previews sit alongside the ten working demo panels.
+const previews = {intel:'intel',pos:'cot',term:'vol',desks:'news',opt:'option-chain',tools:'calc'};
 const getSlots = () => ['mkts','focus','intel','top','movers','eco','perf','pos','range','term','heat','corr','sess','desks','opt','tools'];
 const pairs = ['EURUSD','GBPUSD','USDJPY','AUDUSD','USDCAD','USDCHF'];
 const S = {
@@ -70,7 +65,7 @@ function focusActions(host,id) {
     $('b-focus').querySelector('.fx-chip').focus({preventScroll:true});
   });
   pin.setAttribute('aria-pressed',String(pins.has(id)));
-  row.append(pin,btn('Compare & draw ▸','fx-chip fx-chip-link',()=>locked('Compare & draw')),
+  row.append(pin,btn('Compare & draw ▸','fx-chip fx-chip-link',()=>locked('chart')),
     btn('News ▸','fx-chip fx-chip-link',()=>jump('top')));
   host.append(row);
 }
@@ -113,31 +108,35 @@ function help() {
 }
 $('fx-inspect-close').onclick = ()=>$('fx-inspect').hidden=true;
 
-// Keep the top bar, ticker, and navigation visible on the preview. Only
-// an existing public product capture goes underneath the shade.
+// The shell stays interactive. The working area is a static capture of the
+// requested desk or page, with no subscriber router or data behind the lock.
 const lockView = el('section','demo-locked');
 lockView.hidden = true;
 lockView.setAttribute('aria-labelledby','demo-title');
 lockView.innerHTML = `<img alt="" draggable="false">
   <div class="demo-prompt">
     <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M7 10V7a5 5 0 0110 0v3M12 14v4"/><rect x="4" y="10" width="16" height="12" rx="2"/></svg>
-    <span>FYNX PROFESSIONAL</span><h2 id="demo-title" tabindex="-1"></h2>
+    <span>FYNX PROFESSIONAL · PREVIEW</span><h2 id="demo-title" tabindex="-1"></h2>
     <p></p><button type="button" data-upgrade>Unlock with Professional →</button>
     <button type="button" data-return>Back to demo</button>
   </div>`;
 main.after(lockView);
-const captures = {
-  'AI LAB':'ai-lab-1215',WORLD:'world-1215',NEWS:'news-1215',INTEL:'news-1215',
-  STRATEGY:'seasonality-1215',QLIB:'seasonality-1215',BUILDER:'builder-1215',EDIT:'builder-1215',
-  COMMODITIES:'commodities-1214',QUANT:'panic',OPTIONS:'optlab',STOCKS:'value',SCANNER:'anomaly',
-  BACKTEST:'btest',FOREX:'commodities-1214',ECONOMY:'news-1215',JOURNAL:'trader'
-};
-Object.assign(captures,{
-  INTELLIGENCE:'news-1215', 'FUTURES POSITIONING':'commodities-1214', VOLATILITY:'volml', CALCULATORS:'trisk',
-  'SECURITY OVERVIEW':'value','FOCUS':'value','COMPARE':'pairs', 'EDGE RADAR':'regime',
-  'ECONOMIC CALENDAR':'commodities-1214', 'MACRO DESK':'commodities-1214', PORTFOLIO:'mcvar'
-});
-const features = new Map(desks.map(([name,description,file])=>[name,{description,file}]));
+const deskId = label=>label.toLowerCase().replaceAll(' ','-');
+const pages = new Map([
+  ...desks.map(([label,description])=>[deskId(label),{
+    title:label==='AI LAB'?'AI Lab':label.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()),
+    desk:label,description
+  }]),
+  ...tools.map(([id,title,description])=>[id,{title,description}]),
+  ...Object.entries({
+    news:'News',mkts:'Market Board',macro:'Macro Desk',edge:'Edge Radar',intel:'Intelligence',
+    research:'Research',journal:'Journal',calc:'Calculators',cal:'Economic Calendar','option-chain':'Options Chain',
+    settings:'Settings',menu:'Functions',builder:'Builder',edit:'Edit',alerts:'Alerts',finder:'Market Search',
+    focus:'Focus',compare:'Compare',chart:'Compare & Draw',des:'Security Overview',cot:'Futures Positioning',
+    vol:'Volatility',port:'Portfolio',oflow:'Order Flow'
+  }).map(([id,title])=>[id,{title}]),
+  ['course',{title:'Terminal Course',description:'Watch the narrated lessons and open each tool from the course.'}]
+]);
 let previous, scroll;
 function highlight(name) {
   for (const button of bar.children) {
@@ -149,17 +148,20 @@ function highlight(name) {
   // The shared top bar observes changes to the list and updates both menu labels.
   bar.replaceChildren(...bar.children);
 }
-function locked(name, feature = features.get(name.toUpperCase())) {
-  if (!name) return;
+function locked(id) {
+  const page = pages.get(id);
+  if (!page) return;
   if (lockView.hidden) { previous=document.activeElement; scroll=scrollY; }
   $('fx-inspect').hidden = true;
-  const key = name.toUpperCase(), file = captures[key] || feature?.file || 'market-board-1215';
-  const img = lockView.querySelector('img');
-  img.src = '/assets/img/previews/terminal-'+file+(/-\d{4}$/.test(file)?'.png':'.webp');
-  const title = key==='AI LAB'?'AI Lab':key==='QLIB'?'Qlib':name.toLowerCase().replace(/(^| )\w/g,c=>c.toUpperCase());
-  setText('demo-title',title);
-  lockView.querySelector('p').textContent = feature?.description || 'This page is locked in demo mode. Professional gives you access to every desk and tool.';
-  highlight(features.has(key)?key:'');
+  // A new node clears the last desk immediately, even on a slow connection.
+  const img = new Image();
+  img.alt = '';
+  img.draggable = false;
+  img.src = captureUrls[id];
+  lockView.querySelector('img').replaceWith(img);
+  setText('demo-title',page.title);
+  lockView.querySelector('p').textContent = page.description || 'This page is locked in demo mode. Professional gives you access to every desk and tool.';
+  highlight(page.desk || '');
   main.hidden = true;
   lockView.hidden = false;
   $('demo-title').focus({preventScroll:true});
@@ -178,12 +180,11 @@ function backToDemo() {
 }
 lockView.querySelector('[data-return]').onclick = backToDemo;
 lockView.querySelector('[data-upgrade]').onclick = actions.upgrade;
-const titles = {btest:'Backtest',oflow:'Order flow',port:'Portfolio',ai:'AI Lab',des:'Security overview',mkts:'Market board',macro:'Macro Desk',edge:'Edge Radar',intel:'Intelligence',
-  calc:'Calculators',cal:'Economic calendar',vol:'Volatility',menu:'Functions',builder:'Builder',scan:'Scanner'};
 function openPage(route,item) {
   if (route==='article') return headline(item);
   if (route==='help') return help();
-  locked(titles[route] || route);
+  // F11 opens the full options chain. The Options desk has its own grid.
+  locked(route==='options'?'option-chain':route);
 }
 
 // Use the subscriber navigation labels and the same menu, fullscreen and
@@ -196,26 +197,26 @@ function unavailable(name, cls, action) {
 const home = ()=>{ backToDemo(); window.scrollTo(0,0); };
 $('fx-brand').onclick = home;
 bar.append(btn('ALL','fx-desk on',home,'All desks · 10 demo panels'));
-for (const [label] of desks) bar.append(unavailable(label,'fx-desk',()=>locked(label)));
+for (const [label] of desks) bar.append(unavailable(label,'fx-desk',()=>locked(deskId(label))));
 highlight('ALL');
 const modeOf = ()=>'all', setMode = mode=>mode==='all'?home():locked(mode);
 renderModeBar();
 for (const b of $('fx-modebar').querySelectorAll('button:not(.on)')) b.title += ' · Locked, Professional';
-for (const id of ['fx-build','fx-edit']) $(id).onclick = ()=>locked(id==='fx-build'?'Builder':'Edit');
+for (const id of ['fx-build','fx-edit']) $(id).onclick = ()=>locked(id==='fx-build'?'builder':'edit');
 const trader = el('nav','tr-nav'), list = el('div','tr-nav-list');
 trader.id = 'tr-nav';
-for (const [id,label,description,file] of tools) {
-  const b = unavailable(label,'tr-nav-btn',()=>locked(label,{description,file}));
+for (const [id,label] of tools) {
+  const b = unavailable(label,'tr-nav-btn',()=>locked(id));
   b.dataset.page = id;
   list.append(b);
 }
 trader.append(list);
 bar.closest('nav').after(trader);
-const scan = unavailable('Scanner','fx-findbtn',()=>locked('Scanner'));
+const scan = unavailable('Scanner','fx-findbtn',()=>locked('scan'));
 scan.id = 'fx-scan-btn';
-const menu = unavailable('Functions','fx-findbtn',()=>locked('Functions'));
+const menu = unavailable('Functions','fx-findbtn',()=>locked('menu'));
 menu.id = 'fx-menu-btn'; menu.dataset.tb='Functions';
-const openCourse = ()=>locked('Terminal course',{description:'Watch the narrated lessons and open each tool from the course.'});
+const openCourse = ()=>locked('course');
 const course = unavailable('Course','fx-findbtn',openCourse);
 course.id = 'fx-course-btn'; course.dataset.tb = 'Course';
 const mobileCourse = unavailable('Course','fx-editbtn',openCourse);
@@ -247,7 +248,7 @@ $('fx-news-pause').onclick = e=>{
 };
 const T = {S,el,btn,svg,finite,quoteFor,signed,tone,SESSIONS};
 for (const init of window.FynxTerminalPlugins) init(T);
-const bell = btn('','fx-bell',()=>locked('Alerts'),'Alerts · Locked, Professional');
+const bell = btn('','fx-bell',()=>locked('alerts'),'Alerts · Locked, Professional');
 bell.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 18h16l-2-4V9a6 6 0 0 0-12 0v5z M10 21h4" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>';
 const wrap = el('div','fx-bellwrap');
 wrap.append(bell);
@@ -288,7 +289,7 @@ function find() {
     host.append(b);
   }
   if (!results.length) empty(host,'No matches in these 17 markets.');
-  host.append(unavailable('Search all markets','fx-chip',()=>{finder.close();locked('Market search');}));
+  host.append(unavailable('Search all markets','fx-chip',()=>{finder.close();locked('finder');}));
 }
 $('fx-find-btn').onclick = ()=>{
   input.value=''; input.placeholder='Search demo markets'; find(); finder.showModal(); input.focus();
@@ -321,14 +322,17 @@ $('fx-cmd-form').onsubmit = e=>{
   if (!q || q==='FIND') return $('fx-find-btn').click();
   if (q==='ALL') return home();
   if (q==='HELP') return help();
-  if (q==='DASH') return locked('Dashboard');
-  if (features.has(q)) return locked(q);
+  const desk = deskId(q);
+  if (pages.get(desk)?.desk) return locked(desk);
+  const aliases = {DASH:'dashboard',DEALFLOW:'deal-flow',AILAB:'ai-lab',AI:'ai-lab',ORDERFLOW:'oflow',FUNCTIONS:'menu'};
+  if (Object.hasOwn(aliases,q)) return locked(aliases[q]);
   if (['PORT','BTEST','DES','CAL','SCAN','MACRO','BUILDER','OFLOW'].includes(q.split(' ')[0])) return openPage(q.split(' ')[0].toLowerCase());
   const slot=getSlots().find(id=>PANELS[id][0]===q);
-  if (slot) return previews[slot]?locked(previews[slot][0]):jump(slot);
+  if (slot) return previews[slot]?locked(previews[slot]):jump(slot);
   const id = matches(q)[0];
   if (id) return focusOn(id);
-  openPage(q.split(' ')[0].toLowerCase());
+  const route = q.split(' ')[0].toLowerCase();
+  locked(pages.has(route)?route:'finder');
 };
 document.addEventListener('keydown',event=>{
   if (event.defaultPrevented || document.body.classList.contains('fx-mopen') || document.querySelector('dialog[open]')) return;
@@ -346,15 +350,15 @@ document.addEventListener('keydown',event=>{
   if (event.key==='/') { event.preventDefault();command.focus(); }
 });
 buildGrid();
-for (const [id,[label,x,y,w,h]] of Object.entries(previews)) {
+for (const [id,route] of Object.entries(previews)) {
+  const label = id==='opt'?'Options':pages.get(route).title;
   const section=$('tp-'+id);
   section.classList.add('demo-preview');
   section.querySelector('.tp-right').remove();
   setText('t-'+id,label);
-  const preview = unavailable('Professional','demo-tile',()=>locked(label));
+  const preview = unavailable('Professional','demo-tile',()=>locked(route));
   preview.setAttribute('aria-label',label+' · Locked, Professional');
-  preview.style.setProperty('--crop-size',(1300/w*100)+'% '+(703/h*100)+'%');
-  preview.style.setProperty('--crop-pos',(x/(1300-w)*100)+'% '+(y/(703-h)*100)+'%');
+  preview.style.setProperty('--panel-preview','url("'+captureUrls['tile-'+id]+'")');
   $('b-'+id).replaceWith(preview);
 }
 main.setAttribute('aria-busy','false');

@@ -194,7 +194,7 @@ export function createCover(state, error, membership) {
   let dataset, desk, address = '', selected, disposed = false;
   const load = () => dataset ||= Promise.all([
     import('/assets/js/terminal-demo.js?v=20261226-demo-2'),
-    fetch('/assets/data/terminal-replay.json?v=20261226-demo-2',{credentials:'omit'}).then(r => {
+    fetch('/assets/data/terminal-replay.json?v=20261226-previews-1',{credentials:'omit'}).then(r => {
       if (!r.ok) throw Error('Replay unavailable');
       return r.json();
     })

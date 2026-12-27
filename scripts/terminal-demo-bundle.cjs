@@ -28,6 +28,22 @@ function declarations(source, names) {
   return view;
 }
 
+// Each destination uses a pre-rendered screenshot. Keep the URLs in the
+// hashed view so replacing a capture also updates its cache key.
+function previewUrls(out) {
+  const dir = 'assets/img/previews/terminal-demo';
+  const urls = {}, seen = new Map();
+  for (const file of fs.readdirSync(path.join(out,dir)).sort()) {
+    if (!/^[a-z0-9-]+\.jpg$/.test(file)) continue;
+    const bytes = fs.readFileSync(path.join(out,dir,file));
+    const hash = createHash('sha256').update(bytes).digest('hex').slice(0,16);
+    if (seen.has(hash)) throw Error('Duplicate Terminal previews: '+file+' and '+seen.get(hash));
+    seen.set(hash,file);
+    urls[path.basename(file,'.jpg')] = '/'+dir+'/'+file+'?v='+hash;
+  }
+  return urls;
+}
+
 module.exports = function buildDemo(out) {
   const read = name => fs.readFileSync(path.join(out,name),'utf8');
   const terminal = name => read('assets/js/terminal/'+name+'.js');
@@ -53,7 +69,7 @@ module.exports = function buildDemo(out) {
     'document.body.insertAdjacentHTML("beforeend",'+JSON.stringify(markup)+');',
     terminal('market-panels'), terminal('fullscreen'), terminal('topbar'),
     'if (!/\\biPhone\\b/i.test(navigator.userAgent)) {',terminal('phone'),'}',
-    client.replace(marker,()=>shared+'\n'+navigation)
+    client.replace(marker,()=>shared+'\n'+navigation+'\nconst captureUrls = '+JSON.stringify(previewUrls(out))+';')
   ].join('\n');
   parse(bundle,{ecmaVersion:'latest'});
   const file = 'assets/js/terminal-demo-view-'+createHash('sha256').update(bundle).digest('hex').slice(0,16)+'.js';

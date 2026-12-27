@@ -39,12 +39,12 @@ html body.fx-demo .pd-sug button:is(:hover,:focus) { background:#1a2320 }
   flex:1; min-height:320px; padding:24px 12px; background:#050706;
 }
 .fx-demo .demo-locked img {
-  position:absolute; z-index:-2; width:100%; max-width:none; height:118%; bottom:0;
-  object-fit:cover; object-position:center 70%; filter:blur(3px); opacity:.62; pointer-events:none;
+  position:absolute; z-index:-2; width:100%; max-width:none; height:100%; inset:0;
+  object-fit:fill; filter:blur(.8px); opacity:.86; pointer-events:none; user-select:none;
 }
 .fx-demo .demo-locked::before {
   content:""; position:absolute; z-index:-1; inset:0;
-  background:radial-gradient(ellipse at center,#000b,transparent 85%),linear-gradient(#0007,transparent 18%,#0005);
+  background:radial-gradient(ellipse at center,#000a,transparent 75%),linear-gradient(#0001,#0003);
 }
 .fx-demo .demo-prompt {
   width:min(100%,380px); padding:28px; background:#090b0afa; box-shadow:0 18px 58px #000c;
@@ -69,6 +69,7 @@ html body.fx-demo .demo-prompt button:hover { filter:brightness(1.2) }
   html:not(.fi-ready) body.fx-demo .demo-upgrade { margin-left:auto }
   html body.fx-demo :is(#demo-prev,#demo-next) { width:38px }
   .fx-demo .demo-locked:not([hidden]) { min-height:65dvh }
+  .fx-demo .demo-locked img { object-fit:cover; object-position:35% top }
 }
 /* The full-height inspector must cover the sticky iPhone header (z-index 80). */
 html.fi-ready body.fx-demo .fx-inspect { z-index:81; padding-top:env(safe-area-inset-top) }
@@ -85,7 +86,7 @@ html.fi-ready body.fx-demo :is(#demo-prev,#demo-next) { width:25px; font-size:18
 }
 .fx-demo .demo-tile::after {
   content:""; position:absolute; inset:-4px; z-index:-1; opacity:.45; filter:blur(2px);
-  background:url('/assets/img/previews/terminal-commodities-1214.png') var(--crop-pos)/var(--crop-size) no-repeat;
+  background:var(--panel-preview) center top/100% 100% no-repeat;
 }
 html body.fx-demo .demo-tile::before { color:var(--am); margin-right:7px; width:12px; height:14px; opacity:1 }
 .fx-demo .demo-tile:is(:hover,:focus-visible) { color:var(--am); box-shadow:inset 0 0 0 1px var(--am) }

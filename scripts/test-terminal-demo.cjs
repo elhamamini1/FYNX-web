@@ -8,6 +8,37 @@ const {createServer} = require('./serve-static-preview.cjs');
 const output = process.env.FYNX_DEMO_SCREENSHOTS;
 const engine = process.env.FYNX_DEMO_WEBKIT ? webkit : chromium;
 
+// Navigate directly from lock to lock. Changing only the heading, leaving
+// an old image in place or falling back to an unrelated board must all fail.
+async function checkPreviews(frame) {
+  const checked = await frame.locator('body').evaluate(async body=>{
+    const lock = body.querySelector('.demo-locked'), main = body.querySelector('#fx-main');
+    const ids = [];
+    async function check(button,id) {
+      const old = lock.querySelector('img');
+      button.click();
+      const img = lock.querySelector('img');
+      if (lock.hidden || !main.hidden || img===old || !img.src.includes('/terminal-demo/'+id+'.jpg?'))
+        throw Error('Wrong locked preview for '+id+': '+img.src);
+      await img.decode();
+      if (img.naturalWidth<1000 || img.naturalHeight<450) throw Error('Incomplete preview for '+id);
+      ids.push(id);
+    }
+    for (const button of body.querySelectorAll('#fx-deskbar-list .demo-lock'))
+      await check(button,button.textContent.trim().toLowerCase().replaceAll(' ','-'));
+    for (const button of body.querySelectorAll('#tr-nav .tr-nav-btn')) await check(button,button.dataset.page);
+    const shortcuts = ['news','mkts','macro','edge','intel','research','journal','calc','cal','option-chain','world','settings','menu','builder'];
+    const keys = body.querySelectorAll('#fx-keys button');
+    for (const [i,id] of shortcuts.entries()) await check(keys[i+1],id);
+    const panels = {intel:'intel',pos:'cot',term:'vol',desks:'news',opt:'option-chain',tools:'calc'};
+    for (const [slot,id] of Object.entries(panels)) await check(body.querySelector('#tp-'+slot+' .demo-tile'),id);
+    lock.querySelector('[data-return]').click();
+    return ids;
+  });
+  assert.equal(new Set(checked.slice(0,21)).size,21);
+  assert.equal(checked.length,21+11+14+6);
+}
+
 async function exercise(browser,base,width,theme) {
   const iphone = engine === webkit && width === 390;
   const page = await browser.newPage({
@@ -79,6 +110,10 @@ async function exercise(browser,base,width,theme) {
     assert.equal(await item('#tr-nav .tr-nav-btn').count(),11);
     assert.equal(await item('.tp-b:empty').count(),0);
     assert.equal(await item('.demo-preview .demo-tile').count(),6);
+    if (width===1440) {
+      await checkPreviews(frame);
+      assert.equal(await item('#fx-main .tp:not(.demo-preview):visible').count(),10);
+    }
     assert.equal(await item('#fx-main .tp-b').count(),10);
     assert(!(await item('body').textContent()).includes('PRIVATE'));
     assert(!(await page.evaluate(()=>JSON.stringify([localStorage,sessionStorage]))).includes('desk@example.com'));
