@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-26: Six more narrated videos
+
+- Terminal front page: Markets, World, AI Lab and Builder now play their own narrated, captioned video in the same player as the tour. They replace the still pictures. The control bar sits under the picture, so it no longer covers the captions.
+- Plans page: the silent 23-second free tools film is now one minute long with narration, and the Kronos card has a video like the other seven.
+- Builder: a tool added to a desk now fills its panel. Before, it kept the browser's small default frame with a white border.
+- Files: `assets/media/terminal/`, `assets/media/tools/kronos*`, `assets/media/fynx-free-tools*`, `assets/js/terminal-cover.js`. Test: `scripts/test-terminal-demo.cjs`.
+
 ## 2026-12-26: Terminal course and start-up screen
 
 - COURSE is a new Terminal page: 35 narrated lessons in order from easy to hard, then the 12-minute tour. The first 31 lessons explain 155 panels and pages, five in each video: what it shows, how traders use it and what to watch out for. Four practice lessons put panels together.

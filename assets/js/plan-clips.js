@@ -13,6 +13,9 @@
   player.querySelector('button').addEventListener('click',()=>player.close());
   player.addEventListener('click',event=>{if(event.target===player)player.close();});
   player.addEventListener('close',()=>{film.pause();film.removeAttribute('src');film.load();});
+  // One narrator at a time: the free tools video stops the tour above it.
+  const tools=document.querySelector('.fxm-film video');
+  tools?.addEventListener('play',()=>{const tour=document.querySelector('video[data-tour]');if(tour&&!tour.muted)tour.pause();});
   for(const clip of clips){
     const preview=clip.querySelector('video');
     const stop=()=>{preview.pause();clip.classList.remove('playing');};
