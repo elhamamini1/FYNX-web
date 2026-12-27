@@ -55,3 +55,9 @@ html[data-theme=dark] [data-world-feature] .pz .pz-square input.is-wrong,body.da
 [data-world-feature] .pz .pz-clues button[data-now]{background:rgba(127,127,127,.2);font-weight:600}
 [data-world-feature] .pz .pz-clues button.is-done{opacity:.62}
 @media(max-width:760px){.pz-cross-layout{grid-template-columns:minmax(0,1fr)}}
+
+.pz-word-search{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;max-width:510px;margin:12px 0 16px}
+.pz .pz-word-search button{min-width:0;min-height:0;aspect-ratio:1;padding:0;font-size:clamp(12px,2.8vw,17px);font-weight:700}
+.pz-word-bank{display:flex;gap:8px 18px;flex-wrap:wrap;padding:0;list-style:none;font-size:13px;letter-spacing:.06em}
+.pz-word-bank .is-found{text-decoration:line-through;opacity:.75}
+.pz-word-search button:focus-visible{outline:3px solid currentColor;outline-offset:-4px}
