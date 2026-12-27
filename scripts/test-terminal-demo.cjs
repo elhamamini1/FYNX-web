@@ -85,6 +85,8 @@ async function exercise(browser,base,width,theme) {
     }
     await click('.ftg-intro [data-try]');
     await snap('entry');
+    await page.waitForFunction(()=>typeof document.querySelector('.ftd iframe')?.contentWindow?.mountDemo === 'function');
+    assert.equal(await page.frameLocator('.ftd iframe').locator('#fx-main .tp').count(),0,'no panels mounted before validation');
     await el('#ftg-email').fill('desk@invalid');
     await click('.ftg-entry [type=submit]');
     assert(await el('#ftg-email').evaluate(e=>!e.validity.valid));

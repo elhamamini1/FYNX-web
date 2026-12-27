@@ -111,24 +111,35 @@
     if (box.closest?.('html.fi-ready')) redraw();
     ro.observe(box);
   }
-  // Labels never spill out of their tile: after the SVG is on screen, each text marked data-fit shrinks to its
-  // width (down to 7 px) and is then shortened with an ellipsis; a label that still cannot fit is hidden.
-  // Every pass reads all lengths first and writes afterwards, so the browser lays the map out a few times in total
-  // instead of once per label (that froze the All desks view for more than a second).
+  // The map uses monospaced labels. Measure at one reference size per
+  // typeface, then fit each string without repeatedly laying out the SVG.
   function fitText(sv) {
-    let open = [...sv.querySelectorAll('text[data-fit]')].map(t => ({t, max: Number(t.dataset.fit)})).filter(x => x.max > 0);
-    const measure = () => { for (const x of open) x.len = x.t.getComputedTextLength(); open = open.filter(x => x.len > x.max); };
-    measure();
-    for (const {t, max, len} of open) t.setAttribute('font-size', Math.max(7, (Number(t.getAttribute('font-size')) || 10) * max / len).toFixed(1));
-    if (open.length) measure();
-    for (const x of open) { x.full = x.t.textContent; x.lo = 0; x.hi = x.full.length; }
-    for (let live = open; (live = live.filter(x => x.lo < x.hi)).length;) {
-      for (const x of live) { x.mid = (x.lo + x.hi + 1) >> 1; x.t.textContent = x.full.slice(0, x.mid) + '…'; }
-      for (const x of live) x.fits = x.t.getComputedTextLength() <= x.max;
-      for (const x of live) if (x.fits) x.lo = x.mid; else x.hi = x.mid - 1;
+    const ctx = sv.ownerDocument?.defaultView?.CanvasRenderingContext2D && sv.ownerDocument.createElement('canvas').getContext('2d');
+    const widths = new Map();
+    function measure(t, size) {
+      if (!ctx) return t.getComputedTextLength();
+      const cls = t.getAttribute('class');
+      if (!widths.has(cls)) {
+        const style = getComputedStyle(t);
+        ctx.font = style.fontWeight + ' 100px ' + style.fontFamily;
+        const spacing = (parseFloat(style.letterSpacing) || 0) / parseFloat(style.fontSize);
+        widths.set(cls, ctx.measureText('0').width / 100 + spacing);
+      }
+      return t.textContent.length * size * widths.get(cls);
     }
-    for (const {t, full, lo} of open) {
-      if (lo < 2) t.style.display = 'none'; else t.textContent = full.slice(0, lo) + '…';
+    const labels = [...sv.querySelectorAll('text[data-fit]')].map(t => {
+      const size = Number(t.getAttribute('font-size')) || 10;
+      return {t, size, max: Number(t.dataset.fit), len: measure(t, size)};
+    });
+    for (const {t, size, max, len} of labels) {
+      if (len <= max) continue;
+      const full = t.textContent, fixed = t.getAttribute('class') === 'hm-sech';
+      const next = fixed ? size : Math.max(7, Math.floor(size * max / len * 10) / 10);
+      if (!fixed) t.setAttribute('font-size', next);
+      if (len * next / size <= max) continue;
+      const count = Math.floor(full.length * max * size / (len * next)) - 1;
+      if (count < 2) t.style.display = 'none';
+      else t.textContent = full.slice(0, count) + '…';
       const tt = svg('title'); tt.textContent = full; t.append(tt);
     }
   }

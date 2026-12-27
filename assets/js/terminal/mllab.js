@@ -28,7 +28,7 @@
   const num = (v, d = 2) => finite(v) ? (v < 0 ? '−' : '') + Math.abs(v).toFixed(d) : '—';
   const pv = p => !finite(p) ? '—' : p < 0.001 ? '< 0.001' : p.toFixed(3);
   const GREEN = '#3ecf8e', RED = '#ff5a4f', AMBER = '#ffb000', BLUE = '#5b8def', GREY = '#7d8a83';
-  const tick = () => new Promise(r => setTimeout(r, 0));
+  const tick = async check => { await new Promise(r => setTimeout(r, 0)); check(); };
   const MAJORS = [['SPY', 'S&P 500'], ['QQQ', 'Nasdaq 100'], ['IWM', 'Russell 2000'], ['NVDA', 'Nvidia'], ['AAPL', 'Apple'], ['BTC-USD', 'Bitcoin'], ['EURUSD=X', 'EUR/USD'], ['GC=F', 'Gold']];
 
   const st = el('style'); st.id = 'fx-mllab-style';
@@ -53,7 +53,6 @@
   const loadState = (key, defaults, check) => { let s = {}; try { s = JSON.parse(store.get(key) || '{}') || {}; } catch (_) {} const out = {...defaults}; for (const k of Object.keys(defaults)) if (s[k] !== undefined && check(k, s[k])) out[k] = s[k]; return out; };
   const saver = (key, S) => () => store.set(key, JSON.stringify(S));
   const memo = new Map();
-  const cached = (key, fn) => { if (!memo.has(key)) memo.set(key, fn().catch(e => { memo.delete(key); throw e; })); return memo.get(key); };
   function returns(c) { const r = new Float64Array(c.length); for (let i = 1; i < c.length; i++) r[i] = Math.log(c[i] / c[i - 1]); return r; }
   function smaA(a, n) { const o = new Float64Array(a.length).fill(NaN); let s = 0; for (let i = 0; i < a.length; i++) { s += a[i]; if (i >= n) s -= a[i - n]; if (i >= n - 1) o[i] = s / n; } return o; }
   function emaA(a, n) { const o = new Float64Array(a.length), k = 2 / (n + 1); o[0] = a[0]; for (let i = 1; i < a.length; i++) o[i] = k * a[i] + (1 - k) * o[i - 1]; return o; }
@@ -104,8 +103,8 @@
   }
   const MODELS = [
     ['Logistic regression', '#5b8def', (X, y) => ML.logisticFit(X, y, 5)],
-    ['Random forest', '#3ecf8e', (X, y) => ML.forestFit(X, y, {trees: 40, depth: 4, minLeaf: 30, seed: 7})],
-    ['Neural net', '#c084fc', (X, y) => ML.mlpFit(X, y, {hidden: 12, epochs: 25, lr: 0.005, l2: 3e-3, seed: 7})]
+    ['Random forest', '#3ecf8e', (X, y, check) => ML.forestFit(X, y, {trees: 40, depth: 4, minLeaf: 30, seed: 7}, check)],
+    ['Neural net', '#c084fc', (X, y, check) => ML.mlpFit(X, y, {hidden: 12, epochs: 25, lr: 0.005, l2: 3e-3, seed: 7}, check)]
   ];
   function probabilityCalibration(probabilities, outcomes, test) {
     const bins = Array.from({length: 5}, () => ({n: 0, pSum: 0, up: 0}));
@@ -202,14 +201,16 @@
       note('Held-out test days only. An up call requires a probability above 50%; exactly 50% is grouped with flat or lower. Unavailable calls or outcomes are excluded from these counts. Not a current forecast.'));
     return card('WHICH DIRECTION CALLS WERE RIGHT?', details);
   }
-  async function mlpredRun(sym, step) {
-    const B = await dailyBars(sym, 1300), F = dirFeatures(B), n = F.X.length, start = Math.max(750, Math.floor(n * 0.4));
+  async function mlpredRun(sym, step, check = () => {}) {
+    const B = await dailyBars(sym, 1300);
+    await tick(check);
+    const F = dirFeatures(B), n = F.X.length, start = Math.max(750, Math.floor(n * 0.4));
     const probs = MODELS.map(() => new Float64Array(n).fill(NaN));
     const trainingRates = new Float64Array(n).fill(NaN);
     for (let t0 = start; t0 < n; t0 += step) {
       const z = ML.standardizer(F.X.slice(0, t0)), Xtr = F.X.slice(0, t0).map(z), ytr = F.y.slice(0, t0);
       trainingRates.fill(mean(ytr), t0, Math.min(n, t0 + step));
-      for (let m = 0; m < MODELS.length; m++) { const fit = MODELS[m][2](Xtr, ytr); for (let i = t0; i < Math.min(n, t0 + step); i++) probs[m][i] = fit.predict(z(F.X[i])); await tick(); }
+      for (let m = 0; m < MODELS.length; m++) { const fit = await MODELS[m][2](Xtr, ytr, check); for (let i = t0; i < Math.min(n, t0 + step); i++) probs[m][i] = fit.predict(z(F.X[i])); await tick(check); }
     }
     const test = Array.from({length: n - start}, (_, k) => start + k), ups = test.filter(i => F.y[i]).length, base = ups / test.length;
     const costBp = 2;
@@ -223,14 +224,14 @@
     const bh = test.map(i => F.nxt[i]);
     // tomorrow: refit on everything
     const z = ML.standardizer(F.X), Xall = F.X.map(z), now = [];
-    for (const m of MODELS) { now.push(m[2](Xall, F.y).predict(z(F.last))); await tick(); }
-    const forest = ML.forestFit(Xall, F.y, {trees: 60, depth: 4, minLeaf: 30, seed: 9});
+    for (const m of MODELS) { now.push((await m[2](Xall, F.y, check)).predict(z(F.last))); await tick(check); }
+    const forest = await ML.forestFit(Xall, F.y, {trees: 60, depth: 4, minLeaf: 30, seed: 9}, check);
     return {B, F, n, start, test, base, ups, res, bh, bhSharpe: ML.sharpe(bh), now, imp: forest.importance, step};
   }
-  const mlpredGet = () => cached(['mlpred', PV.sym, PV.step].join('|'), () => mlpredRun(PV.sym, PV.step));
+  const mlpredGet = host => QL.viewJob(memo, ['mlpred', PV.sym, PV.step].join('|'), host, check => mlpredRun(PV.sym, PV.step, check));
   async function renderMlpredPanel() {
     const host = panel('mlpred'); empty(host, `Training models on ${PV.sym}…`);
-    let r; try { r = await mlpredGet(); } catch (e) { report('mlpred', e); return empty(host, e.message); }
+    let r; try { r = await mlpredGet(host); } catch (e) { if (!host.isConnected) return; report('mlpred', e); return empty(host, e.message); }
     if (!$('tp-mlpred')) return; host.replaceChildren(); setText('n-mlpred', `${PV.sym} · tomorrow`);
     const w = el('div', 'fx-ql'); host.append(w); const best = [...r.res].sort((a, b) => b.acc - a.acc)[0], avg = mean(r.now);
     kpis(w, [['P(UP TOMORROW)', pct(avg, 0), '3-model average', avg > 0.55 ? GREEN : avg < 0.45 ? RED : AMBER], ['BEST OOS ACCURACY', pct(best.acc), best.name], ['ALWAYS-UP', pct(Math.max(r.base, 1 - r.base)), best.p < 0.05 ? 'beaten (p < 0.05)' : 'not beaten', best.p < 0.05 ? GREEN : GREY]]);
@@ -243,7 +244,7 @@
     const {ic, out, rerun} = shell(host, 'MLPRED', 'Predict tomorrow with machine learning', 'Logistic regression, a random forest and a neural net, trained walk-forward and tested against always guessing “up”');
     symbolInputs(ic, PV, saveP, rerun, [sel('Retrain every', PV.step, [[63, '63 days'], [126, '126 days'], [252, '252 days']], v => { PV.step = +v; saveP(); rerun(); })]);
     out.append(note(`Building 12 features for every day of ${PV.sym} and training 3 models walk-forward…`));
-    let r; try { r = await mlpredGet(); } catch (e) { report('mlpred', e); return failBox(out, e); }
+    let r; try { r = await mlpredGet(out); } catch (e) { if (!out.isConnected) return; report('mlpred', e); return failBox(out, e); }
     if (!out.isConnected) return; out.replaceChildren();
     const best = [...r.res].sort((a, b) => b.acc - a.acc)[0], edge = best.p < 0.05, avg = mean(r.now), aU = Math.max(r.base, 1 - r.base);
     headline(out, avg > 0.55 ? 'MODELS LEAN UP' : avg < 0.45 ? 'MODELS LEAN DOWN' : 'NO CLEAR CALL', avg > 0.55 ? GREEN : avg < 0.45 ? RED : AMBER, `${r.B.name || PV.sym}: the three models give ${r.now.map(v => pct(v, 0)).join(', ')} for an up day tomorrow. Out of sample, on ${r.test.length.toLocaleString('en-US')} days, ${edge ? `${best.name} beat always guessing ${r.base >= 0.5 ? 'up' : 'down'}` : `none beat always guessing ${r.base >= 0.5 ? 'up' : 'down'}, so read this lean as weak`}.`);
@@ -283,8 +284,10 @@
     }
     return residuals.length > 30 ? mean(residuals) + sd(residuals) ** 2 : 0;
   }
-  async function volmlRun(sym, H) {
-    const B = await dailyBars(sym, 1300), r = returns(B.c), N = r.length, ann = Math.sqrt(252), eps = 1e-4;
+  async function volmlRun(sym, H, check = () => {}) {
+    const B = await dailyBars(sym, 1300);
+    await tick(check);
+    const r = returns(B.c), N = r.length, ann = Math.sqrt(252), eps = 1e-4;
     const rv = n => rollRms(r, n), rv5 = rv(5), rv22 = rv(22), rv66 = rv(66), park = B.h.map((h, i) => Math.log(h / B.l[i]) / (2 * Math.sqrt(Math.log(2)))), park5 = smaA(park, 5);
     const L = v => Math.log(v * ann + eps), X = [], Xh = [], y = [], naive = [], idx = [];
     for (let i = 70; i < N - H; i++) {
@@ -304,30 +307,30 @@
     for (let t0 = start; t0 < n; t0 += step) {
       const end = Math.min(n, t0 + step), iTrain = idx[t0 - 1] - H; // only returns known at the time
       const fit = garch(Array.from(r.slice(1, iTrain + 1))); lastFit = fit;
-      await tick();
+      await tick(check);
       const G = garchPath({...fit, mean: fit.mean}, N - 1);
       const har = ols(y.slice(0, t0 - H), [0, 1, 2].map(j => Xh.slice(0, t0 - H).map(row => row[j])), 0);
-      const gb = ML.gbmFit(X.slice(0, t0 - H), y.slice(0, t0 - H), GBP); await tick();
+      const gb = await ML.gbmFit(X.slice(0, t0 - H), y.slice(0, t0 - H), GBP, check); await tick(check);
       // Estimate the correction on a held-out year without overlapping its first target.
       const bG = gbmHeldoutBias(X, y, idx, H, t0 - H, GBP);
       const harF = row => har.beta[0] + har.beta[1] * row[0] + har.beta[2] * row[1] + har.beta[3] * row[2];
       const bH = har ? biasOf(y, Xh, harF, t0 - H) : 0, bN = biasOf(y, naive.map(v => [v]), row => row[0], t0 - H);
       for (let k = t0; k < end; k++) { P.garch[k] = garchFc(G, idx[k]); P.har[k] = har ? harF(Xh[k]) + bH : naive[k] + bN; P.gbm[k] = gb.predict(X[k]) + bG; P.naive[k] = naive[k] + bN; }
-      await tick();
+      await tick(check);
     }
     const test = Array.from({length: n - start}, (_, k) => start + k);
     const metrics = f => { const e = test.map(k => f(k) - y[k]), ql = test.map(k => { const ratio = Math.exp(2 * (y[k] - f(k))); return ratio - Math.log(ratio) - 1; }); return {rmse: Math.sqrt(mean(e.map(v => v * v))), qlike: mean(ql), sq: e.map(v => v * v)}; };
     const M = {naive: metrics(k => P.naive[k]), garch: metrics(k => P.garch[k]), har: metrics(k => P.har[k]), gbm: metrics(k => P.gbm[k])};
     const dm = (a, b) => { const d = M[a].sq.map((v, i) => v - M[b].sq[i]), o = ols(d, [], H); return o ? {t: o.t[0], p: 2 * (1 - ML.ncdf(Math.abs(o.t[0])))} : {t: NaN, p: NaN}; };
     // forecasts for the next H days, fitted on everything
-    const fitAll = garch(Array.from(r.slice(1))); await tick();
+    const fitAll = garch(Array.from(r.slice(1))); await tick(check);
     const Gall = garchPath(fitAll, N - 1), lastRow = [L(park[N - 1]), L(rv5[N - 1]), L(rv22[N - 1]), L(rv66[N - 1]), L(park5[N - 1]), Math.log(B.c[N - 1] / B.c[N - 6]), Math.log(B.c[N - 1] / B.c[N - 23])];
-    const harAll = ols(y, [0, 1, 2].map(j => Xh.map(row => row[j])), 0), gbAll = ML.gbmFit(X, y, GBP), harF = row => harAll.beta[0] + harAll.beta[1] * row[0] + harAll.beta[2] * row[1] + harAll.beta[3] * row[2];
-    await tick();
+    const harAll = ols(y, [0, 1, 2].map(j => Xh.map(row => row[j])), 0), gbAll = await ML.gbmFit(X, y, GBP, check), harF = row => harAll.beta[0] + harAll.beta[1] * row[0] + harAll.beta[2] * row[1] + harAll.beta[3] * row[2];
+    await tick(check);
     const now = {naive: Math.exp(lastRow[2] + biasOf(y, naive.map(v => [v]), row => row[0], n)), garch: Math.exp(garchFc(Gall, N - 1)), har: Math.exp(harAll ? harF(lastRow) + biasOf(y, Xh, harF, n) : lastRow[2]), gbm: Math.exp(gbAll.predict(lastRow) + gbmHeldoutBias(X, y, idx, H, n, GBP))};
     return {B, H, n, start, test, y, naive, P, M, dm: {gbmNaive: dm('gbm', 'naive'), gbmHar: dm('gbm', 'har'), garchNaive: dm('garch', 'naive')}, now, idx, garchFit: lastFit, longRun: Math.sqrt(fitAll.omega / (1 - fitAll.alpha - fitAll.beta)) / 100 * ann};
   }
-  const volmlGet = () => cached(['volml', VV.sym, VV.H].join('|'), () => volmlRun(VV.sym, VV.H));
+  const volmlGet = host => QL.viewJob(memo, ['volml', VV.sym, VV.H].join('|'), host, check => volmlRun(VV.sym, VV.H, check));
   const VNAMES = {naive: ['Naive (last 22 days)', GREY], garch: ['GARCH(1,1)', BLUE], har: ['HAR (1/5/22 days)', '#c084fc'], gbm: ['Gradient boosting', GREEN]};
   function volatilityForecastSides(predictions, outcomes, test) {
     const counts = {below: 0, exact: 0, above: 0, unavailable: 0, usable: 0};
@@ -370,7 +373,7 @@
   }
   async function renderVolmlPanel() {
     const host = panel('volml'); empty(host, `Forecasting ${VV.sym} volatility…`);
-    let r; try { r = await volmlGet(); } catch (e) { report('volml', e); return empty(host, e.message); }
+    let r; try { r = await volmlGet(host); } catch (e) { if (!host.isConnected) return; report('volml', e); return empty(host, e.message); }
     if (!$('tp-volml')) return; host.replaceChildren(); setText('n-volml', `${VV.sym} · next ${r.H} days`);
     const w = el('div', 'fx-ql'); host.append(w); const best = Object.keys(r.M).sort((a, b) => r.M[a].qlike - r.M[b].qlike)[0];
     kpis(w, [['NEXT ' + r.H + ' DAYS (ANN.)', pct(r.now[best], 1), `${VNAMES[best][0]} forecast`], ['RECENT 22 DAYS', pct(r.now.naive, 1), 'naive forecast'], ['BEST OUT OF SAMPLE', VNAMES[best][0].split(' (')[0], `QLIKE ${num(r.M[best].qlike, 3)}`, best === 'naive' ? GREY : GREEN]]);
@@ -382,7 +385,7 @@
     const {ic, out, rerun} = shell(host, 'VOLML', 'Volatility forecast: GARCH vs machine learning', 'GARCH(1,1), the HAR model and gradient-boosted trees against the naive “recent volatility” forecast, walk-forward');
     symbolInputs(ic, VV, saveV, rerun, [sel('Forecast horizon', VV.H, [[5, '5 trading days'], [10, '10 trading days'], [22, '22 trading days']], v => { VV.H = +v; saveV(); rerun(); })]);
     out.append(note(`Fitting GARCH, HAR and gradient boosting walk-forward on ${VV.sym}…`));
-    let r; try { r = await volmlGet(); } catch (e) { report('volml', e); return failBox(out, e); }
+    let r; try { r = await volmlGet(out); } catch (e) { if (!out.isConnected) return; report('volml', e); return failBox(out, e); }
     if (!out.isConnected) return; out.replaceChildren();
     const order = Object.keys(r.M).sort((a, b) => r.M[a].qlike - r.M[b].qlike), best = order[0], gb = r.dm.gbmNaive, gbH = r.dm.gbmHar;
     const elevated = r.now.gbm > r.longRun * 1.25, calm = r.now.gbm < r.longRun * 0.8;
@@ -436,12 +439,14 @@
     const rates = counts.map((row, i) => Float64Array.from(row, n => n / (totals[i] || 1)));
     return {counts, totals, rates};
   }
-  async function regimeRun(sym, K) {
-    const B = await dailyBars(sym, 1000), c = B.c, r = returns(c), v20 = rollSd(r, 20), rows = [], idx = [];
+  async function regimeRun(sym, K, check = () => {}) {
+    const B = await dailyBars(sym, 1000);
+    await tick(check);
+    const c = B.c, r = returns(c), v20 = rollSd(r, 20), rows = [], idx = [];
     for (let i = 21; i < c.length; i++) { const f = [Math.log(c[i] / c[i - 20]), Math.log(v20[i] * Math.sqrt(252) + 1e-4)]; if (f.every(finite)) { rows.push(f); idx.push(i); } }
     const z = ML.standardizer(rows), Z = rows.map(z);
     const fits = {};
-    for (const k of [2, 3, 4]) { fits[k] = ML.gmmFit(Z, k, {seed: 5}); await tick(); }
+    for (const k of [2, 3, 4]) { fits[k] = await ML.gmmFit(Z, k, {seed: 5}, check); await tick(check); }
     const bic = [2, 3, 4].map(k => fits[k].bic), fit = fits[K] || ML.gmmFit(Z, K, {seed: 5});
     // order regimes by average volatility
     const raw = Array.from({length: K}, (_, k) => { let w = 0, a = 0, b = 0; Z.forEach((_, i) => { const p = fit.post[i][k]; w += p; a += p * rows[i][0]; b += p * rows[i][1]; }); return {k, trend: a / w, vol: Math.exp(b / w)}; }).sort((x, y) => x.vol - y.vol);
@@ -454,13 +459,13 @@
     });
     const transitions = regimeTransitions(state, K), trans = transitions.rates;
     const nowP = raw.map(x => fit.post[Z.length - 1][x.k]);
-    await tick();
+    await tick(check);
     const {cut, stats: oos} = regimeHoldout(rows, idx, r, K);
     const enough = oos.every(x => finite(x.nextVol));
     const oosOrdered = enough ? oos.every((x, j) => !j || x.nextVol >= oos[j - 1].nextVol * 0.9) : null;
     return {B, symbol: sym, K, idx, state, regimes, trans, transitions, nowP, now: state[state.length - 1], bic, oos, oosOrdered, cutDay: B.day[idx[cut]]};
   }
-  const regimeGet = () => cached(['regime', RV.sym, RV.K].join('|'), () => regimeRun(RV.sym, RV.K));
+  const regimeGet = host => QL.viewJob(memo, ['regime', RV.sym, RV.K].join('|'), host, check => regimeRun(RV.sym, RV.K, check));
   function regimeChart(box, r, from = 0) {
     const {w, h, s} = frame(box, 'Price with market regimes', 200), padL = 50, padR = 8, padT = 8, padB = 18, iw = w - padL - padR, ih = h - padT - padB;
     const ids = r.idx.slice(from), px = ids.map(i => r.B.c[i]), n = px.length, lo = Math.log(Math.min(...px)) * 0.999, hi = Math.log(Math.max(...px)) * 1.001, X = k => padL + k / (n - 1) * iw, Y = v => padT + (hi - Math.log(v)) / (hi - lo) * ih;
@@ -473,7 +478,7 @@
   const legend = r => { const l = el('div', 'fx-ml-legend'); r.regimes.forEach(g => { const s = el('span'), sw = el('i', 'fx-ml-sw'); sw.style.background = g.color; s.append(sw, g.name); l.append(s); }); return l; };
   async function renderRegimePanel() {
     const host = panel('regime'); empty(host, `Finding ${RV.sym} regimes…`);
-    let r; try { r = await regimeGet(); } catch (e) { report('regime', e); return empty(host, e.message); }
+    let r; try { r = await regimeGet(host); } catch (e) { if (!host.isConnected) return; report('regime', e); return empty(host, e.message); }
     if (!$('tp-regime')) return; host.replaceChildren(); const g = r.regimes[r.now]; setText('n-regime', `${RV.sym} · ${g.name}`);
     const w = el('div', 'fx-ql'); host.append(w);
     kpis(w, [['REGIME NOW', g.name, `probability ${pct(r.nowP[r.now], 0)}`, g.color], ['TYPICAL STAY', Math.round(g.dur) + ' days', `${pct(r.trans[r.now][r.now], 0)} chance it holds tomorrow`], ['VOLATILITY IN IT', pct(g.vol, 0), 'annualised']]);
@@ -536,7 +541,7 @@
     const {ic, out, rerun} = shell(host, 'REGIME', 'Market regimes (Gaussian mixture)', 'An unsupervised model sorts every day by trend and volatility into regimes, then checks they still mean something out of sample');
     symbolInputs(ic, RV, saveR, rerun, [sel('Regimes', RV.K, [[2, '2'], [3, '3'], [4, '4']], v => { RV.K = +v; saveR(); rerun(); })]);
     out.append(note(`Fitting a Gaussian mixture to ${RV.sym}…`));
-    let r; try { r = await regimeGet(); } catch (e) { report('regime', e); return failBox(out, e); }
+    let r; try { r = await regimeGet(out); } catch (e) { if (!out.isConnected) return; report('regime', e); return failBox(out, e); }
     if (!out.isConnected) return; out.replaceChildren();
     const g = r.regimes[r.now], bestK = [2, 3, 4][r.bic.indexOf(Math.min(...r.bic))];
     headline(out, g.name.toUpperCase(), g.color, `${r.B.name || RV.sym}: today looks like the “${g.name}” regime (probability ${pct(r.nowP[r.now], 0)}). Regimes like this lasted ${Math.round(g.dur)} trading days on average.`);
@@ -565,8 +570,10 @@
   /* ============================================ PCA: hidden factors ============================================ */
   const CV = loadState('pca', {range: '2y'}, (k, v) => ['1y', '2y', '5y'].includes(v));
   const saveC = saver('pca', CV);
-  async function pcaRun(range) {
-    const d = await loadCloses(UNIVERSE, range), A = alignedReturns(d.series, UNIVERSE);
+  async function pcaRun(range, check = () => {}) {
+    const d = await loadCloses(UNIVERSE, range);
+    await tick(check);
+    const A = alignedReturns(d.series, UNIVERSE);
     if (!A || A.symbols.length < 20 || A.dates.length < 120) throw new Error('Not enough stock data right now.');
     const P = ML.pca(A.rets.map(x => Array.from(x)));
     const sectors = [...new Set(A.symbols.map(s => SECTOR_OF[s]?.name || 'Other'))];
@@ -577,11 +584,11 @@
     for (let e = W; e <= T; e += 10) { const p = ML.pca(A.rets.map(x => Array.from(x.slice(e - W, e)))); roll.push([A.dates[e - 1], p.share[0]]); }
     return {A, P, sectors, bySector, top, roll, names: d.names};
   }
-  const pcaGet = () => cached('pca|' + CV.range, () => pcaRun(CV.range));
+  const pcaGet = host => QL.viewJob(memo, 'pca|' + CV.range, host, check => pcaRun(CV.range, check));
   const describe = (sectors, row) => { const o = sectors.map((s, i) => [s, row[i]]).filter(x => finite(x[1])).sort((a, b) => b[1] - a[1]); return `${o.slice(0, 2).map(x => x[0]).join(' & ')} vs ${o.slice(-2).reverse().map(x => x[0]).join(' & ')}`; };
   async function renderPcaPanel() {
     const host = panel('pca'); empty(host, 'Decomposing 50 stocks…');
-    let r; try { r = await pcaGet(); } catch (e) { report('pca', e); return empty(host, e.message); }
+    let r; try { r = await pcaGet(host); } catch (e) { if (!host.isConnected) return; report('pca', e); return empty(host, e.message); }
     if (!$('tp-pca')) return; host.replaceChildren(); setText('n-pca', `${r.A.symbols.length} stocks · ${CV.range}`);
     const w = el('div', 'fx-ql'), last = r.roll[r.roll.length - 1][1]; host.append(w);
     kpis(w, [['MARKET FACTOR', pct(r.P.share[0], 0), 'of all variance (PC1)'], ['REAL FACTORS', String(r.P.signal), 'above the noise edge', AMBER], ['PC1 LAST 120 DAYS', pct(last, 0), last > r.P.share[0] * 1.2 ? 'stocks moving as one' : 'normal', last > r.P.share[0] * 1.2 ? RED : GREY]]);
@@ -631,7 +638,7 @@
     const {ic, out, rerun} = shell(host, 'PCA', 'Hidden factors (principal components)', 'What really drives 50 large US stocks: eigenvalues of their correlation matrix against pure noise');
     ic.append(chips([['1y', '1 year'], ['2y', '2 years'], ['5y', '5 years']], CV.range, v => { CV.range = v; saveC(); rerun(); }));
     out.append(note('Loading 50 stocks and computing every eigenvalue…'));
-    let r; try { r = await pcaGet(); } catch (e) { report('pca', e); return failBox(out, e); }
+    let r; try { r = await pcaGet(out); } catch (e) { if (!out.isConnected) return; report('pca', e); return failBox(out, e); }
     if (!out.isConnected) return; out.replaceChildren();
     const P = r.P, last = r.roll[r.roll.length - 1][1];
     headline(out, `${P.signal} REAL FACTOR${P.signal === 1 ? '' : 'S'}`, AMBER, `Of ${P.N} possible components, ${P.signal} stand above the Marchenko–Pastur edge (${P.edge.toFixed(2)}), the largest eigenvalue pure noise would produce with ${P.N} stocks and ${P.T} days. The rest is indistinguishable from randomness.`);
@@ -659,13 +666,15 @@
   const AV = loadState('pairs', {uni: 'large', custom: ''}, (k, v) => k === 'uni' ? ['large', 'etf', 'custom'].includes(v) : typeof v === 'string' && v.length < 200);
   const saveA = saver('pairs', AV);
   const pairUniverse = () => AV.uni === 'custom' ? [...new Set(AV.custom.toUpperCase().split(/[\s,]+/).filter(s => SYM_RE.test(s)))].slice(0, 16) : UNIS[AV.uni];
-  async function pairsRun(syms) {
+  async function pairsRun(syms, check = () => {}) {
     if (syms.length < 4) throw new Error('Enter at least 4 symbols.');
-    const d = await loadCloses(syms, '5y'), A = alignedReturns(d.series, syms);
+    const d = await loadCloses(syms, '5y');
+    await tick(check);
+    const A = alignedReturns(d.series, syms);
     if (!A || A.symbols.length < 4 || A.dates.length < 600) throw new Error('Not enough common price history for these symbols.');
     const S = A.symbols, T = A.prices[0].length, cut = Math.floor(T * 0.6), lp = A.prices.map(p => p.map(Math.log));
-    const nul = ML.egNull(cut, 1000, 21); await tick();
-    const nulTest = ML.egNull(T - cut, 1000, 22), pairs = []; await tick();
+    const nul = await ML.egNull(cut, 1000, 21, check); await tick(check);
+    const nulTest = await ML.egNull(T - cut, 1000, 22, check), pairs = []; await tick(check);
     for (let i = 0; i < S.length; i++) for (let j = i + 1; j < S.length; j++) {
       const eg = ML.engleGranger(lp[i].slice(0, cut), lp[j].slice(0, cut)), p = ML.pFromNull(eg.tau, nul);
       pairs.push({a: S[i], b: S[j], i, j, tau: eg.tau, p, beta: eg.b, alpha: eg.a, sdE: eg.sd, half: eg.halfLife});
@@ -691,10 +700,10 @@
     const laterTested = sig.filter(x => finite(x.pTest)).length, held = sig.filter(x => x.pTest < 0.05).length;
     return {A, S, T, cut, pairs, tested, m, untested, sig, bonf, bhN: tested.filter(x => x.bh).length, expected, pChance, held, laterTested, cutDay: A.dates[cut - 2]};
   }
-  const pairsGet = () => { const u = pairUniverse(); return cached('pairs|' + u.join(','), () => pairsRun(u)); };
+  const pairsGet = host => { const u = pairUniverse(); return QL.viewJob(memo, 'pairs|' + u.join(','), host, check => pairsRun(u, check)); };
   async function renderPairsPanel() {
     const host = panel('pairs'); empty(host, 'Testing every pair…');
-    let r; try { r = await pairsGet(); } catch (e) { report('pairs', e); return empty(host, e.message); }
+    let r; try { r = await pairsGet(host); } catch (e) { if (!host.isConnected) return; report('pairs', e); return empty(host, e.message); }
     if (!$('tp-pairs')) return; host.replaceChildren(); setText('n-pairs', `${r.m} pairs tested`);
     if (!r.m) return empty(host, 'No testable pairs. The selected histories do not support an independent spread test.');
     const w = el('div', 'fx-ql'); host.append(w);
@@ -831,7 +840,7 @@
     ic.append(chips([['large', 'Large caps (14)'], ['etf', 'ETFs (14)'], ['custom', 'My symbols']], AV.uni, v => { AV.uni = v; saveA(); rerun(); }));
     if (AV.uni === 'custom') { const f = el('form', 'fx-ql-row'), i = el('input', 'fx-ml-in'); i.value = AV.custom; i.placeholder = 'Up to 16 symbols, e.g. KO PEP XOM CVX GLD SLV'; i.setAttribute('aria-label', 'Symbols'); f.style.marginTop = '8px'; f.append(i, btn('Test pairs', 'fx-ql-btn pri')); f.addEventListener('submit', e => { e.preventDefault(); AV.custom = i.value; saveA(); rerun(); }); ic.append(f); }
     out.append(note('Loading 5 years of prices and testing every pair…'));
-    let r; try { r = await pairsGet(); } catch (e) { report('pairs', e); return failBox(out, e); }
+    let r; try { r = await pairsGet(out); } catch (e) { if (!out.isConnected) return; report('pairs', e); return failBox(out, e); }
     if (!out.isConnected) return; out.replaceChildren();
     if (!r.m) {
       headline(out, 'NO TESTABLE PAIRS', AMBER, formationUnavailable(r));
@@ -900,8 +909,10 @@
     scroller.append(t);
     return card(title, scroller, note('Close-to-close moves over the next five trading sessions. Percentages use only measured outcomes. Days without five more sessions in the sample (or without a usable return) are unavailable, not flat. Windows can overlap, and these historical outcomes are not a forecast.'));
   }
-  async function anomalyRun(sym, share) {
-    const B = await dailyBars(sym, 600), c = B.c, N = c.length, r = returns(c), v60 = rollSd(r, 60), rng60 = smaA(B.h.map((h, i) => Math.log(h / B.l[i])), 60), lv = B.v.map(v => Math.log(1 + (v || 0))), lv60 = smaA(lv, 60), hasVol = B.v.some(v => v > 0);
+  async function anomalyRun(sym, share, check = () => {}) {
+    const B = await dailyBars(sym, 600);
+    await tick(check);
+    const c = B.c, N = c.length, r = returns(c), v60 = rollSd(r, 60), rng60 = smaA(B.h.map((h, i) => Math.log(h / B.l[i])), 60), lv = B.v.map(v => Math.log(1 + (v || 0))), lv60 = smaA(lv, 60), hasVol = B.v.some(v => v > 0);
     const X = [], idx = [];
     for (let i = 61; i < N; i++) { const s = v60[i - 1] || 1e-3, f = [r[i] / s, Math.log(B.o[i] / c[i - 1]) / s, Math.log(Math.log(B.h[i] / B.l[i]) / (rng60[i - 1] || 1e-4) + 1e-3), hasVol ? lv[i] - lv60[i - 1] : 0, Math.log(c[i] / c[i - 5]) / (s * Math.sqrt(5))]; if (f.every(finite)) { X.push(f); idx.push(i); } }
     const iso = ML.isolationForest(X, {trees: 150, sample: 256, seed: 7}), score = X.map(iso.score), sorted = [...score].sort((a, b) => b - a), thr = sorted[Math.max(0, Math.floor(score.length * share / 100) - 1)];
@@ -914,7 +925,7 @@
     const recent = list.filter(a => a.i >= N - 21).sort((a, b) => b.i - a.i);
     return {B, idx, score, flag, list, thr, normalVol, volAfter, next5: mean(after.map(a => a.next5)), followCount: after.length, normal5, outcomes, recent, lastScore: score[score.length - 1], N};
   }
-  const anomalyGet = () => cached(['anomaly', NV.sym, NV.share].join('|'), () => anomalyRun(NV.sym, NV.share));
+  const anomalyGet = host => QL.viewJob(memo, ['anomaly', NV.sym, NV.share].join('|'), host, check => anomalyRun(NV.sym, NV.share, check));
   function anomalyChart(box, r, from) {
     const {w, h, s} = frame(box, 'Price with anomalies', 180), padL = 50, padR = 8, padT = 8, padB = 18, iw = w - padL - padR, ih = h - padT - padB, ids = r.idx.slice(from), px = ids.map(i => r.B.c[i]), n = px.length;
     const lo = Math.min(...px) * 0.98, hi = Math.max(...px) * 1.02, X = k => padL + k / (n - 1) * iw, Y = v => padT + (hi - v) / (hi - lo) * ih;
@@ -926,7 +937,7 @@
   }
   async function renderAnomalyPanel() {
     const host = panel('anomaly'); empty(host, `Scanning ${NV.sym} for unusual days…`);
-    let r; try { r = await anomalyGet(); } catch (e) { report('anomaly', e); return empty(host, e.message); }
+    let r; try { r = await anomalyGet(host); } catch (e) { if (!host.isConnected) return; report('anomaly', e); return empty(host, e.message); }
     if (!$('tp-anomaly')) return; host.replaceChildren(); setText('n-anomaly', `${NV.sym} · ${r.list.length} flagged`);
     const w = el('div', 'fx-ql'), last = r.recent[0]; host.append(w);
     kpis(w, [['LATEST ANOMALY', last ? r.B.day[last.i] : 'none in 1 month', last ? last.why : 'quiet', last ? RED : GREEN], ['TODAY’S SCORE', r.lastScore.toFixed(2), r.lastScore >= r.thr ? 'unusual' : 'normal', r.lastScore >= r.thr ? RED : GREY], ['VOL AFTER ANOMALIES', (r.volAfter / r.normalVol).toFixed(1) + '×', 'next 5 days vs normal']]);
@@ -937,7 +948,7 @@
     const {ic, out, rerun} = shell(host, 'ANOMALY', 'Anomaly detection (isolation forest)', 'Finds the most unusual trading days from returns, gaps, ranges and volume, and shows what tended to follow');
     symbolInputs(ic, NV, saveN, rerun, [sel('Flag the most unusual', NV.share, [[0.5, '0.5% of days'], [1, '1% of days'], [2, '2% of days']], v => { NV.share = +v; saveN(); rerun(); })]);
     out.append(note(`Growing 150 isolation trees on ${NV.sym}…`));
-    let r; try { r = await anomalyGet(); } catch (e) { report('anomaly', e); return failBox(out, e); }
+    let r; try { r = await anomalyGet(out); } catch (e) { if (!out.isConnected) return; report('anomaly', e); return failBox(out, e); }
     if (!out.isConnected) return; out.replaceChildren();
     const unusual = r.lastScore >= r.thr, last = r.recent[0];
     headline(out, unusual ? 'TODAY IS UNUSUAL' : last ? 'RECENT ANOMALY' : 'NOTHING UNUSUAL RECENTLY', unusual ? RED : last ? AMBER : GREEN, `${r.B.name || NV.sym}: ${r.list.length} of ${r.idx.length.toLocaleString('en-US')} days flagged (top ${NV.share}%). ${last ? `Most recent: ${r.B.day[last.i]} (${last.why.toLowerCase()}).` : 'None in the last month.'}`);
@@ -976,13 +987,15 @@
   const QV = loadState('rltrade', {sym: 'SPY', cost: 5}, (k, v) => k === 'sym' ? SYM_RE.test(v) : [0, 5, 10].includes(v));
   const saveQ = saver('rltrade', QV);
   const SNAMES = ['below 50-day MA', 'above 50-day MA'], MNAMES = ['falling 20d', 'rising 20d'], VN = ['calm', 'volatile'];
-  async function rlRun(sym, costBp) {
-    const B = await dailyBars(sym, 1300), c = B.c, N = c.length, r = returns(c), s50 = smaA(c, 50), v20 = rollSd(r, 20);
+  async function rlRun(sym, costBp, check = () => {}) {
+    const B = await dailyBars(sym, 1300);
+    await tick(check);
+    const c = B.c, N = c.length, r = returns(c), s50 = smaA(c, 50), v20 = rollSd(r, 20);
     const first = 60, cut = first + Math.floor((N - 1 - first) * 0.7), vMed = [...Array.from(v20.slice(first, cut))].sort((a, b) => a - b)[Math.floor((cut - first) / 2)];
     const states = new Int32Array(N), rets = new Float64Array(N);
     for (let t = first; t < N; t++) { states[t] = (c[t] > s50[t] ? 4 : 0) + (c[t] > c[t - 20] ? 2 : 0) + (v20[t] > vMed ? 1 : 0); rets[t] = t + 1 < N ? r[t + 1] : 0; }
     const cost = costBp / 1e4, runs = [];
-    for (const seed of [5, 6, 7, 8, 9]) { runs.push(ML.qLearn(states, rets, 8, {from: first, to: cut, epochs: 120, gamma: 0.9, cost, seed})); await tick(); }
+    for (const seed of [5, 6, 7, 8, 9]) { runs.push(ML.qLearn(states, rets, 8, {from: first, to: cut, epochs: 120, gamma: 0.9, cost, seed})); await tick(check); }
     // majority vote across 5 seeds for stability
     const act = s => { const v = [0, 0, 0]; runs.forEach(q => v[q.act(s)]++); return v.indexOf(Math.max(...v)); };
     const ins = ML.runPolicy(states, rets, act, first, cut, cost), oos = ML.runPolicy(states, rets, act, cut, N - 1, cost);
@@ -994,11 +1007,11 @@
     const policy = Array.from({length: 8}, (_, s) => ({s, label: `${SNAMES[s >> 2]}, ${MNAMES[(s >> 1) & 1]}, ${VN[s & 1]}`, fromCash: act(s * 3 + 1), fromLong: act(s * 3 + 2), fromShort: act(s * 3 + 0), q: Array.from({length: 3}, (_, a) => mean(runs.map(q => q.Q[s * 3 + 1][a]))), days: Array.from(states.slice(first, N)).filter(v => v === s).length}));
     return {B, first, cut, N, ins, oos, bhIn, bhOut, sIn: ML.sharpe(ins), sOut, bhSIn: ML.sharpe(bhIn), bhSOut: ML.sharpe(bhOut), randomSharpes, pct: pct_, policy, now: states[N - 1], nowAct: act(states[N - 1] * 3 + 1), costBp};
   }
-  const rlGet = () => cached(['rl', QV.sym, QV.cost].join('|'), () => rlRun(QV.sym, QV.cost));
+  const rlGet = host => QL.viewJob(memo, ['rl', QV.sym, QV.cost].join('|'), host, check => rlRun(QV.sym, QV.cost, check));
   const ACT = ['SHORT', 'CASH', 'LONG'], ACOL = [RED, GREY, GREEN];
   async function renderRlPanel() {
     const host = panel('rltrade'); empty(host, `Training a Q-learning agent on ${QV.sym}…`);
-    let r; try { r = await rlGet(); } catch (e) { report('rltrade', e); return empty(host, e.message); }
+    let r; try { r = await rlGet(host); } catch (e) { if (!host.isConnected) return; report('rltrade', e); return empty(host, e.message); }
     if (!$('tp-rltrade')) return; host.replaceChildren(); setText('n-rltrade', `${QV.sym} · ${ACT[r.nowAct].toLowerCase()} today`);
     const w = el('div', 'fx-ql'); host.append(w);
     kpis(w, [['AGENT SAYS', ACT[r.nowAct], r.policy[r.now].label, ACOL[r.nowAct]], ['OOS SHARPE', num(r.sOut), `buy & hold ${num(r.bhSOut)}`, r.sOut > r.bhSOut ? GREEN : RED], ['VS RANDOM POLICIES', pct(r.pct, 0), 'percentile']]);
@@ -1009,7 +1022,7 @@
     const {ic, out, rerun} = shell(host, 'RLTRADE', 'Reinforcement learning: long, short or cash', 'A Q-learning agent learns when to be long, short or out from trend, momentum and volatility, then trades data it never saw');
     symbolInputs(ic, QV, saveQ, rerun, [sel('Trading cost', QV.cost, [[0, '0 bp'], [5, '5 bp per switch'], [10, '10 bp per switch']], v => { QV.cost = +v; saveQ(); rerun(); })]);
     out.append(note(`Training 5 Q-learning agents on ${QV.sym}…`));
-    let r; try { r = await rlGet(); } catch (e) { report('rltrade', e); return failBox(out, e); }
+    let r; try { r = await rlGet(out); } catch (e) { if (!out.isConnected) return; report('rltrade', e); return failBox(out, e); }
     if (!out.isConnected) return; out.replaceChildren();
     const good = r.sOut > r.bhSOut && r.pct > 0.9, overfit = r.sIn - r.sOut;
     headline(out, `AGENT SAYS ${ACT[r.nowAct]}`, ACOL[r.nowAct], `${r.B.name || QV.sym} is ${r.policy[r.now].label} today. Out of sample (from ${r.B.day[r.cut]}) the agent’s Sharpe ratio was ${num(r.sOut)} against ${num(r.bhSOut)} for buy & hold.`);

@@ -50,19 +50,40 @@
     return {symbols: ok, dates: dates.slice(1), prices, rets};
   }
 
+  // A panel and a full-page tool can share the same calculation. Stop only
+  // when the last requesting view is gone. Completed entries retain no DOM.
+  function viewJob(cache, key, host, run) {
+    let job = cache.get(key);
+    if (!job) {
+      job = {views: new Set()};
+      cache.set(key, job);
+      const check = () => {
+        for (const view of job.views) if (view.isConnected) return;
+        throw new DOMException('View closed', 'AbortError');
+      };
+      job.promise = Promise.resolve().then(() => run(check)).catch(error => {
+        if (cache.get(key) === job) cache.delete(key);
+        throw error;
+      }).finally(() => { job.views = null; });
+    }
+    job.views?.add(host);
+    return job.promise;
+  }
+
   /* --- linear algebra ---------------------------------------------------------------------------------- */
   function topEigen(M, n, iters = 60, deflate = null) {
     let v = new Float64Array(n).fill(1 / Math.sqrt(n)), lambda = 0;
     if (deflate) for (let i = 0; i < n; i++) v[i] = Math.sin(i + 1); // different start for the second vector
+    let w = new Float64Array(n);
     for (let k = 0; k < iters; k++) {
-      const w = new Float64Array(n);
       for (let i = 0; i < n; i++) { let s = 0; const row = i * n; for (let j = 0; j < n; j++) s += M[row + j] * v[j]; w[i] = s; }
       if (deflate) { let dot = 0; for (let i = 0; i < n; i++) dot += w[i] * deflate.v[i]; for (let i = 0; i < n; i++) w[i] -= dot * deflate.v[i]; }
       let norm = 0; for (let i = 0; i < n; i++) norm += w[i] * w[i]; norm = Math.sqrt(norm) || 1;
-      lambda = 0; for (let i = 0; i < n; i++) { w[i] /= norm; }
-      for (let i = 0; i < n; i++) { let s = 0; const row = i * n; for (let j = 0; j < n; j++) s += M[row + j] * w[j]; lambda += w[i] * s; }
-      v = w;
+      for (let i = 0; i < n; i++) w[i] /= norm;
+      const swap = v; v = w; w = swap;
     }
+    // Only the final iterate needs its Rayleigh quotient.
+    if (iters > 0) for (let i = 0; i < n; i++) { let s = 0; const row = i * n; for (let j = 0; j < n; j++) s += M[row + j] * v[j]; lambda += v[i] * s; }
     return {v, lambda};
   }
   function cholesky(S, n) {
@@ -170,18 +191,18 @@
   const UNIVERSE = Object.values(SECTORS).flatMap(s => s[1]);
   const SECTOR_OF = Object.fromEntries(Object.entries(SECTORS).flatMap(([k, [c, l]]) => l.map(s => [s, {name: k, color: c}])));
   const WIN = 60;
-  let P = null, panicLoading = null, panicErr = null;
-
-  async function panicData() {
-    if (P) return P;
-    if (panicLoading) return panicLoading;
-    panicLoading = (async () => {
+  let P = null, panicErr = null;
+  const panicJobs = new Map();
+  function panicData(host) {
+    return viewJob(panicJobs, 'panic', host, async check => {
       const d = await loadCloses([...UNIVERSE, 'SPY'], '5y');
+      check();
       const A = alignedReturns(d.series, UNIVERSE);
       if (!A || A.symbols.length < 20 || A.dates.length < WIN + 40) throw new Error('Not enough price history loaded yet.');
       const n = A.symbols.length, T_ = A.dates.length, R = A.rets;
       const avg = new Float64Array(T_).fill(NaN), share = new Float64Array(T_).fill(NaN), corrs = new Map();
       const C = new Float64Array(n * n), Z = A.symbols.map(() => new Float64Array(WIN));
+      let until = performance.now() + 8;
       for (let t = WIN - 1; t < T_; t++) {
         for (let i = 0; i < n; i++) {
           let m = 0; for (let k = 0; k < WIN; k++) m += R[i][t - WIN + 1 + k]; m /= WIN;
@@ -193,7 +214,11 @@
         avg[t] = sum / (n * (n - 1) / 2);
         share[t] = topEigen(C, n, 25).lambda / n;
         if (t >= T_ - 260 || t % 5 === 0) corrs.set(t, Float32Array.from(C));
-        if (t % 120 === 0) await new Promise(r => setTimeout(r, 0)); // keep the page responsive
+        if (performance.now() >= until) {
+          await new Promise(r => setTimeout(r, 0));
+          check();
+          until = performance.now() + 8;
+        }
       }
       // SPY drawdown for context.
       const spy = d.series.get('SPY'), dd = new Float64Array(T_).fill(NaN); let peak = 0;
@@ -201,8 +226,7 @@
       const hist = [...avg].filter(finite).sort((a, b) => a - b);
       P = {A, n, avg, share, dd, corrs, hist, failed: d.failed, first: WIN - 1, last: T_ - 1, at: Date.now()};
       return P;
-    })();
-    try { return await panicLoading; } catch (e) { panicErr = e; throw e; } finally { panicLoading = null; }
+    });
   }
   const pctRank = (hist, v) => { let lo = 0, hi = hist.length; while (lo < hi) { const m = (lo + hi) >> 1; if (hist[m] < v) lo = m + 1; else hi = m; } return lo / hist.length; };
   function regime(p) { return p >= 0.95 ? ['PANIC', '#ff3b30', 'Correlations are in the top 5% of the past five years: stocks are moving as one.'] : p >= 0.8 ? ['STRESS', '#ff9f1c', 'Correlations are elevated: diversification inside stocks is weaker than usual.'] : p >= 0.4 ? ['NORMAL', '#c9d36a', 'Correlations are in their usual range.'] : ['CALM', '#3ecf8e', 'Stocks are moving on their own stories; diversification is working.']; }
@@ -307,7 +331,7 @@
 
   async function renderPanic() {
     const host = panel('panic');
-    if (!P) { empty(host, panicErr ? 'Price history is unavailable right now. It retries automatically.' : 'Loading 5 years of prices for 50 stocks…'); try { await panicData(); } catch (e) { report('panic', e); setTimeout(() => { panicErr = null; T.R('panic'); }, 60000); return; } if (!$('tp-panic')) return; return renderPanic(); }
+    if (!P) { empty(host, panicErr ? 'Price history is unavailable right now. It retries automatically.' : 'Loading 5 years of prices for 50 stocks…'); try { await panicData(host); } catch (e) { if (!host.isConnected) return; panicErr = e; report('panic', e); setTimeout(() => { panicErr = null; T.R('panic'); }, 60000); return; } if (!$('tp-panic')) return; return renderPanic(); }
     host.replaceChildren();
     const t = P.last, p = pctRank(P.hist, P.avg[t]), [name, col, text] = regime(p);
     setText('n-panic', `${P.A.dates[t]}`);
@@ -384,7 +408,7 @@
   async function renderPanicPage(host) {
     PG.setHead('PANIC', 'Market panic detector', '50 large US stocks · 60-day rolling correlations · 5 years of daily closes');
     const wrap = el('div', 'fx-ql fx-ql-page'); host.append(wrap);
-    if (!P) { wrap.append(el('p', 'fx-ql-note', 'Loading 5 years of daily prices for 50 stocks and computing about 1,200 correlation matrices…')); try { await panicData(); } catch (e) { wrap.replaceChildren(el('p', 'fx-ql-note', 'Price history is unavailable right now. Please try again in a minute.')); return; } wrap.replaceChildren(); }
+    if (!P) { wrap.append(el('p', 'fx-ql-note', 'Loading 5 years of daily prices for 50 stocks and computing about 1,200 correlation matrices…')); try { await panicData(wrap); } catch (e) { if (!wrap.isConnected) return; wrap.replaceChildren(el('p', 'fx-ql-note', 'Price history is unavailable right now. Please try again in a minute.')); return; } wrap.replaceChildren(); }
     let sel = P.last;
     const calm = (() => { let b = P.last, v = Infinity; for (let t = P.first; t <= P.last; t++) if (P.avg[t] < v) { v = P.avg[t]; b = t; } return b; })();
     const worst = (() => { let b = P.last, v = -Infinity; for (let t = P.first; t <= P.last; t++) if (P.avg[t] > v) { v = P.avg[t]; b = t; } return b; })();
@@ -758,5 +782,5 @@
       grid: {cols: '1fr 1fr 1fr 1fr 1fr 1fr', areas: ['s1 s1 s1 s2 s2 s2', 's1 s1 s1 s2 s2 s2', 's3 s3 s4 s5 s6 s7']}};
     const wi = T.DESK_ORDER.indexOf('world'); T.DESK_ORDER.splice(wi >= 0 ? wi + 1 : 1, 0, 'quant');
   }
-  T.QuantLab = {loadCloses, alignedReturns, quantile, erfc, cholesky, topEigen, kpis, UNIVERSE, SECTOR_OF, lossThresholdStats, panicDateComparison, varMissStreaks};
+  T.QuantLab = {viewJob, loadCloses, alignedReturns, quantile, erfc, cholesky, topEigen, kpis, UNIVERSE, SECTOR_OF, lossThresholdStats, panicDateComparison, varMissStreaks};
 });

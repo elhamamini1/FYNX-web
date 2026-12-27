@@ -33,11 +33,12 @@ let browser;
 test.before(async () => { browser = await chromium.launch({executablePath, args: ['--no-sandbox']}); });
 test.after(async () => { await browser?.close(); });
 
-async function boot() {
+async function boot({intercept, beforeReady} = {}) {
   const ctx = await browser.newContext(), page = await ctx.newPage(), outside = [];
   await page.clock.install({time: new Date('2026-11-25T16:00:00Z')});
   await page.route('**/*', route => {
     const url = new URL(route.request().url());
+    if (intercept?.(url, route)) return;
     if (url.origin === ORIGIN) {
       if (url.pathname === '/terminal.html') return route.fulfill({contentType: 'text/html', body: harness()});
       const file = path.join(root, decodeURIComponent(url.pathname));
@@ -51,6 +52,7 @@ async function boot() {
   const errors = []; page.on('pageerror', e => errors.push(String(e)));
   await page.goto(ORIGIN + '/terminal.html');
   await page.clock.runFor(2000);
+  await beforeReady?.(page);
   await page.waitForFunction(() => document.querySelector('#fx-main')?.getAttribute('aria-busy') === 'false', null, {timeout: 20000});
   return {ctx, page, errors, outside};
 }
@@ -103,6 +105,37 @@ test('live Terminal: SETTINGS › Market Data Display switches highlighting off 
   await page.reload(); await page.clock.runFor(2000);
   await page.waitForFunction(() => window.FynxTick);
   assert.equal(await page.evaluate(() => FynxTick.settings().enabled), false, 'preference restored after a browser refresh');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+
+test('quotes and the chart are usable while earnings is stalled, and a late response preserves the chosen desk', async () => {
+  setQuotes({SPY:[601,0.1], AAPL:[150,1.5]});
+  let earnings, requests = 0;
+  const {ctx, page, errors} = await boot({
+    intercept(url, route) {
+      if (url.pathname.endsWith('/earnings.json')) { earnings = route; return true; }
+      if (url.searchParams.get('action') === 'history' && url.searchParams.get('symbol') === 'SPY') {
+        requests++;
+        const bars = Array.from({length:10}, (_,i) => ({date:'2026-11-' + (10+i), close:590+i}));
+        return route.fulfill({json:{bars}});
+      }
+    },
+    async beforeReady(page) {
+      try {
+        await page.waitForSelector('#b-focus .fx-chart', {timeout:8000});
+        assert(earnings);
+        assert.equal(requests,1);
+        assert.equal(await page.getAttribute('#fx-main','aria-busy'),'true');
+        assert.ok((await cellsFor(page,'px:AAPL')).some(c=>c.inMkts));
+        assert.deepEqual(await flashing(page), []);
+        await page.waitForSelector('#fx-setup', {state:'detached'});
+        await page.locator('#fx-deskbar-list .fx-desk:text-is("STOCKS")').evaluate(b=>b.click());
+      } finally { await earnings?.fulfill({json:{version:1,events:[]}}); }
+    }
+  });
+  assert.equal(await page.getAttribute('#fx-main','data-desk'),'stocks');
   assert.deepEqual(errors, []);
   await ctx.close();
 });

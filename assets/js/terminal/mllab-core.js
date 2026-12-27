@@ -96,17 +96,19 @@
     return thr.map((t, f) => { const out = new Uint16Array(X.length); for (let i = 0; i < X.length; i++) { const v = X[i][f]; let lo = 0, hi = t.length; while (lo < hi) { const m = (lo + hi) >> 1; if (v <= t[m]) hi = m; else lo = m + 1; } out[i] = lo; } return out; });
   }
   const treePredict = (nodes, r) => { let k = 0; for (;;) { const nd = nodes[k]; if (nd.length === 1) return nd[0]; k = r[nd[0]] <= nd[1] ? nd[2] : nd[3]; } };
-  function forestFit(X, y, {trees = 40, depth = 4, minLeaf = 25, mtry, q = 12, seed = 1} = {}) {
+  function* forestSteps(X, y, {trees = 40, depth = 4, minLeaf = 25, mtry, q = 12, seed = 1} = {}) {
     const n = X.length, p = X[0].length, rand = rng(seed), all = Array.from({length: n}, (_, i) => i), thr = thresholds(X, all, q), bins = binned(X, thr), T = [], imp = new Float64Array(p);
     for (let k = 0; k < trees; k++) {
       const boot = Array.from({length: n}, () => Math.floor(rand() * n));
       const t = growTree(X, y, boot, {depth, minLeaf, mtry: mtry || Math.max(1, Math.round(Math.sqrt(p))), thr, rand, bins}); T.push(t);
       for (const nd of t) if (nd.length === 4) imp[nd[0]]++;
+      yield;
     }
     return {trees: T, importance: Array.from(imp, v => v / Math.max(1, imp.reduce((a, b) => a + b, 0))), predict: r => { let s = 0; for (const t of T) s += treePredict(t, r); return s / T.length; }};
   }
+  const forestFit = (X, y, options, check) => check ? paced(forestSteps(X, y, options), check) : finish(forestSteps(X, y, options));
   // One hidden layer (tanh), sigmoid output, binary cross-entropy, Adam, mini-batches.
-  function mlpFit(X, y, {hidden = 12, epochs = 30, lr = 0.01, l2 = 1e-3, batch = 64, seed = 1} = {}) {
+  function* mlpSteps(X, y, {hidden = 12, epochs = 30, lr = 0.01, l2 = 1e-3, batch = 64, seed = 1} = {}) {
     const n = X.length, p = X[0].length, h = hidden, rand = rng(seed);
     const W1 = Float64Array.from({length: h * p}, () => gauss(rand) * Math.sqrt(1 / p)), b1 = new Float64Array(h), W2 = Float64Array.from({length: h}, () => gauss(rand) * Math.sqrt(1 / h)); let b2 = 0;
     const P = [W1, b1, W2], m = P.map(a => new Float64Array(a.length)), v = P.map(a => new Float64Array(a.length)); let mb2 = 0, vb2 = 0, step = 0;
@@ -125,9 +127,11 @@
         P.forEach((W, q) => { for (let i = 0; i < W.length; i++) { const g = G[q][i] / B + (q !== 1 ? l2 * W[i] : 0); m[q][i] = 0.9 * m[q][i] + 0.1 * g; v[q][i] = 0.999 * v[q][i] + 0.001 * g * g; W[i] -= lr * (m[q][i] / c1) / (Math.sqrt(v[q][i] / c2) + 1e-8); } });
         const g = gb2 / B; mb2 = 0.9 * mb2 + 0.1 * g; vb2 = 0.999 * vb2 + 0.001 * g * g; b2 -= lr * (mb2 / c1) / (Math.sqrt(vb2 / c2) + 1e-8);
       }
+      yield;
     }
     return {predict: r => { let z = b2; for (let a = 0; a < h; a++) { let s = b1[a]; for (let j = 0; j < p; j++) s += W1[a * p + j] * r[j]; z += W2[a] * Math.tanh(s); } return 1 / (1 + Math.exp(-z)); }};
   }
+  const mlpFit = (X, y, options, check) => check ? paced(mlpSteps(X, y, options), check) : finish(mlpSteps(X, y, options));
   // Regression net: one or two tanh hidden layers, linear output, mean squared error, Adam with a decaying step.
   // Written as steps (one per epoch) so a page can pause between them; mlpRegFit runs them all at once.
   // Buffers are reused: this used to allocate several arrays for every training row.
@@ -163,23 +167,36 @@
     return {predict: forward};
   }
   const finish = steps => { for (;;) { const r = steps.next(); if (r.done) return r.value; } };
-  // Runs steps in slices of about 30 ms and lets the page answer clicks and scrolling in between.
-  const paced = async steps => { for (;;) { const until = Date.now() + 30; for (;;) { const r = steps.next(); if (r.done) return r.value; if (Date.now() > until) break; } await new Promise(next => setTimeout(next, 0)); } };
+  // Yield between complete training steps, keeping the seeded calculation identical.
+  async function paced(steps, check = () => {}) {
+    for (;;) {
+      check();
+      const until = Date.now() + 6;
+      for (;;) {
+        const r = steps.next();
+        if (r.done) return r.value;
+        if (Date.now() >= until) break;
+      }
+      await new Promise(next => setTimeout(next, 0));
+    }
+  }
   const mlpRegFit = (X, y, options) => finish(mlpRegSteps(X, y, options));
   // Gradient-boosted regression trees (squared error).
-  function gbmFit(X, y, {rounds = 80, depth = 3, lr = 0.08, minLeaf = 30, q = 12, seed = 1} = {}) {
+  function* gbmSteps(X, y, {rounds = 80, depth = 3, lr = 0.08, minLeaf = 30, q = 12, seed = 1} = {}) {
     const n = X.length, all = Array.from({length: n}, (_, i) => i), thr = thresholds(X, all, q), bins = binned(X, thr), rand = rng(seed), f0 = mean(y), F = new Float64Array(n).fill(f0), T = [];
     for (let k = 0; k < rounds; k++) {
       const res = Array.from({length: n}, (_, i) => y[i] - F[i]);
       const t = growTree(X, res, all, {depth, minLeaf, mtry: X[0].length, thr, rand, bins}); T.push(t);
       for (let i = 0; i < n; i++) F[i] += lr * treePredict(t, X[i]);
+      yield;
     }
     return {predict: r => { let s = f0; for (const t of T) s += lr * treePredict(t, r); return s; }};
   }
+  const gbmFit = (X, y, options, check) => check ? paced(gbmSteps(X, y, options), check) : finish(gbmSteps(X, y, options));
 
   /* ------------------------------------------ Gaussian mixture ------------------------------------------ */
   // Full-covariance Gaussian mixture on d-dimensional rows, EM with k-means++ starts. Returns parameters, posteriors and BIC.
-  function gmmFit(X, K, {iters = 200, seed = 1} = {}) {
+  function* gmmSteps(X, K, {iters = 200, seed = 1} = {}) {
     const n = X.length, d = X[0].length, rand = rng(seed);
     const cent = [X[Math.floor(rand() * n)]];
     while (cent.length < K) { const dist = X.map(r => Math.min(...cent.map(c => r.reduce((s, v, j) => s + (v - c[j]) ** 2, 0)))), tot = dist.reduce((a, b) => a + b, 0); let u = rand() * tot, k = 0; while (k < n - 1 && (u -= dist[k]) > 0) k++; cent.push(X[k]); }
@@ -201,10 +218,12 @@
         mu[k] = m; S[k] = C; w[k] = nk / n;
       }
       if (Math.abs(tot - ll) < 1e-7 * Math.abs(tot)) { ll = tot; break; } ll = tot;
+      yield;
     }
     const params = K * (d + d * (d + 1) / 2) + K - 1;
     return {K, mu, S, w, post: R, ll, bic: -2 * ll + params * Math.log(n), predict: r => { const Ls = S.map(chol), lp = mu.map((m, k) => Math.log(w[k] + 1e-300) + logpdf(r, m, Ls[k])), mx = Math.max(...lp), e = lp.map(v => Math.exp(v - mx)), z = e.reduce((a, b) => a + b, 0); return e.map(v => v / z); }};
   }
+  const gmmFit = (X, y, options, check) => check ? paced(gmmSteps(X, y, options), check) : finish(gmmSteps(X, y, options));
 
   /* ---------------------------------------------- PCA ---------------------------------------------- */
   // Cyclic Jacobi for a symmetric matrix: all eigenvalues (descending) and eigenvectors (columns of V, returned as rows).
@@ -269,12 +288,13 @@
     return se > 0 && Number.isFinite(se) && Number.isFinite(tau) ? {tau, rho} : invalid;
   }
   // Null distribution of the Engle–Granger statistic for two independent random walks of length n (simulated).
-  function egNull(n, sims = 1000, seed = 11) {
+  function* egNullSteps(n, sims = 1000, seed = 11) {
     if (n < 5) return new Float64Array(0);
     const rand = rng(seed), out = new Float64Array(sims), x = new Float64Array(n), y = new Float64Array(n);
-    for (let s = 0; s < sims; s++) { x[0] = y[0] = 0; for (let t = 1; t < n; t++) { x[t] = x[t - 1] + gauss(rand); y[t] = y[t - 1] + gauss(rand); } out[s] = engleGranger(y, x).tau; }
+    for (let s = 0; s < sims; s++) { x[0] = y[0] = 0; for (let t = 1; t < n; t++) { x[t] = x[t - 1] + gauss(rand); y[t] = y[t - 1] + gauss(rand); } out[s] = engleGranger(y, x).tau; yield; }
     return out.filter(Number.isFinite).sort();
   }
+  const egNull = (n, sims, seed, check) => check ? paced(egNullSteps(n, sims, seed), check) : finish(egNullSteps(n, sims, seed));
   const pFromNull = (tau, nul) => {
     if (!Number.isFinite(tau) || !nul?.length || !Number.isFinite(nul[0]) || !Number.isFinite(nul[nul.length - 1])) return NaN;
     let lo = 0, hi = nul.length;

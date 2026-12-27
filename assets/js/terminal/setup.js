@@ -36,9 +36,9 @@
       const {t, v} = tiles[i]; t.classList.toggle('on', ok); t.classList.toggle('off', off);
       let s = ''; if (ok) try { s = text() || 'Ready'; } catch { s = 'Ready'; } if (off) s = 'Will retry'; if (v.textContent !== s) v.textContent = s;
     });
-    const ready = main.getAttribute('aria-busy') === 'false'; fill.style.transform = `scaleX(${ready ? 1 : Math.max(.04, n / STEPS.length * .92)})`;
-    if (age > 1800) skip.style.visibility = '';
-    if (ready && age > 900) { p.textContent = 'Your Terminal is ready'; skip.style.visibility = 'hidden'; clearInterval(timer); setTimeout(finish, calm ? 0 : 420); }
+    const ready = S.feeds.markets || S.feeds.quotes || main.getAttribute('aria-busy') === 'false'; fill.style.transform = `scaleX(${ready ? 1 : Math.max(.04, n / STEPS.length * .92)})`;
+    skip.style.visibility = '';
+    if (ready) { p.textContent = 'Opening your Terminal'; skip.style.visibility = 'hidden'; clearInterval(timer); finish(); }
     else if (age > MAX) finish();
   }
   timer = setInterval(step, 120); step();

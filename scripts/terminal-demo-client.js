@@ -42,14 +42,20 @@ function correlation(windowSize) {
   return {pairs,matrix,window:windowSize,startDate:dates[index-windowSize],observationDate:dates[index],
     method:'Pearson correlation of returns on shared trading dates',source:'Dukascopy · daily bids'};
 }
+// The archive never changes during a replay. Build the date rows once and
+// expose only the slice through the selected close to every chart.
+const archive = Object.fromEntries(ids.map(id => [id,{
+  rows:prices[id].map((close,i)=>({date:dates[i],close})),
+  raw:data.ranges[id].map(([time,high,low])=>({time,high,low})),
+  history:prices[id].map((close,i)=>[dates[i],close])
+}]));
 function selectSession(next) {
   index = next;
   for (const id of ids) {
     const v = prices[id], price = v[index];
-    const rows = v.slice(0,index+1).map((close,i)=>({date:dates[i],close}));
-    const raw = data.ranges[id].filter(([date])=>date<=dates[index]).map(([time,high,low])=>({time,high,low}));
-    S.bars[id] = {rows,raw,source:'Dukascopy'};
-    S.quotes[id] = {price,changePercent:change(price,v[index-1]),history:rows.map(r=>[r.date,r.close])};
+    const {rows,raw,history} = archive[id];
+    S.bars[id] = {rows:rows.slice(0,index+1),raw:raw.filter(r=>r.time<=dates[index]),source:'Dukascopy'};
+    S.quotes[id] = {price,changePercent:change(price,v[index-1]),history:history.slice(0,index+1)};
   }
   for (const size of [30,60,90]) S.corr[size] = correlation(size);
   renderStrip(); renderMkts(); renderFocus(); renderMovers(); renderHeat(); renderPerf(); renderRange(); renderCorr();
@@ -148,17 +154,32 @@ function highlight(name) {
   // The shared top bar observes changes to the list and updates both menu labels.
   bar.replaceChildren(...bar.children);
 }
+// Keep only a few public pictures ready. Evict failed loads so a later visit can retry.
+const pictures = new Map();
+function picture(id, warm = false) {
+  let img = pictures.get(id);
+  if (!img || (!warm && img.isConnected)) {
+    img = new Image();
+    img.alt = '';
+    img.draggable = false;
+    img.decoding = 'async';
+    img.onerror = () => { if (pictures.get(id) === img) pictures.delete(id); };
+    img.fetchPriority = warm ? 'low' : 'high';
+    img.src = captureUrls[id];
+  }
+  if (!warm) img.fetchPriority = 'high';
+  pictures.delete(id);
+  pictures.set(id,img);
+  if (pictures.size > 6) pictures.delete(pictures.keys().next().value);
+  return img;
+}
 function locked(id) {
   const page = pages.get(id);
   if (!page) return;
   if (lockView.hidden) { previous=document.activeElement; scroll=scrollY; }
   $('fx-inspect').hidden = true;
-  // A new node clears the last desk immediately, even on a slow connection.
-  const img = new Image();
-  img.alt = '';
-  img.draggable = false;
-  img.src = captureUrls[id];
-  lockView.querySelector('img').replaceWith(img);
+  // Replace immediately so a slow download can never leave a different desk in view.
+  lockView.querySelector('img').replaceWith(picture(id));
   setText('demo-title',page.title);
   lockView.querySelector('p').textContent = page.description || 'This page is locked in demo mode. Professional gives you access to every desk and tool.';
   highlight(page.desk || '');
@@ -364,14 +385,24 @@ for (const [id,route] of Object.entries(previews)) {
 main.setAttribute('aria-busy','false');
 renderNews(); renderTop(); renderEco();
 $('fx-headline-feed-status').textContent='ARCHIVE';
-let timer;
+let timer, warmup;
+function warmPreviews() {
+  const network = navigator.connection;
+  if (network?.saveData || /2g|3g/.test(network?.effectiveType) || innerWidth < 1100 || document.hidden) return;
+  // The first five desktop tabs are the most likely next actions.
+  for (const [name] of desks.slice(0,5)) picture(deskId(name),true);
+}
 function clock() { renderClocks(); renderSess(); }
 return {
   show(id) {
-    if (ids.includes(id)) S.focus=id;
+    const changed = ids.includes(id) && S.focus !== id;
+    if (changed) S.focus=id;
     document.body.classList.remove('demo-paused');
     backToDemo();
-    selectSession(index);
+    if (!S.bars[S.focus]) {
+      selectSession(index);
+      warmup = setTimeout(warmPreviews,150);
+    } else if (changed) focusOn(id);
     clock();
     clearInterval(timer); timer=setInterval(clock,30000);
     if (id && innerWidth<=760) jump('focus');
@@ -379,6 +410,7 @@ return {
   },
   pause() {
     clearInterval(timer);
+    clearTimeout(warmup);
     document.body.classList.add('demo-paused');
     if (T.FullScreen?.on) T.FullScreen.leave();
   }

@@ -195,12 +195,18 @@ export function createCover(state, error, membership) {
 
   let dataset, desk, address = '', selected, disposed = false;
   const load = () => dataset ||= Promise.all([
-    import('/assets/js/terminal-demo.js?v=20261226-demo-2'),
-    fetch('/assets/data/terminal-replay.json?v=20261226-previews-1',{credentials:'omit'}).then(r => {
+    import('/assets/js/terminal-demo.js?v=20261227-fast-1'),
+    fetch('/assets/data/terminal-replay.json?v=20261227-fast-1',{credentials:'omit'}).then(r => {
       if (!r.ok) throw Error('Replay unavailable');
       return r.json();
     })
   ]).catch(e => { dataset = null; throw e; });
+  // Prepare only the public frame and archives when a visitor asks for the demo.
+  // Mount the interactive desk only after the entry form has been validated.
+  let preparation;
+  const prepare = () => preparation ||= load().then(([mod,data]) => {
+    if (!disposed) return mod.prepareDesk(demo,data);
+  }).catch(error => { preparation = null; throw error; });
   const start = async () => {
     const submit = form.querySelector('button');
     if (submit.disabled) return;
@@ -208,9 +214,9 @@ export function createCover(state, error, membership) {
     const alert = form.querySelector('[role=alert]');
     alert.textContent = '';
     try {
-      const [mod, data] = await load();
+      const mount = desk ? null : await prepare();
       if (disposed || (!signedIn && !entry.open && !address)) return;
-      if (!desk) desk = await mod.createDesk(demo,data,{
+      if (!desk) desk = await mount({
         plans:tier => {
           demo.close();
           if (tier) panel.querySelector('input[name="fynx-offer"][value="'+tier+'"]')?.click();
@@ -230,7 +236,7 @@ export function createCover(state, error, membership) {
       for (const b of screen.querySelectorAll('[data-try]')) b.textContent = 'Resume demo';
     } catch {
       if (disposed || (!signedIn && !entry.open && !address)) return;
-      dataset = null;
+      dataset = preparation = null;
       if (demo.open) demo.close();
       if (!entry.open) entry.showModal();
       alert.textContent = 'Couldn’t load the replay. Check your connection and try again.';
@@ -245,7 +251,10 @@ export function createCover(state, error, membership) {
   const begin = symbol => {
     selected = symbol;
     if (address || signedIn) start();
-    else { entry.showModal(); film.sync(); }
+    else {
+      entry.showModal(); film.sync();
+      if (!navigator.connection?.saveData) prepare().catch(() => {});
+    }
   };
   if (signedIn) {
     for (const node of form.querySelectorAll('label,input,.ftg-fine,.ftg-login')) node.remove();

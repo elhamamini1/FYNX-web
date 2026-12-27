@@ -883,7 +883,19 @@
   const mv = (S, w) => S.map(row => row.reduce((a, v, j) => a + v * w[j], 0));
   const dot = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0);
   // Euclidean projection onto {w ≥ 0, Σw = 1, w ≤ cap}.
-  function projCapped(y, cap) { const n = y.length; cap = Math.max(cap, 1 / n + 1e-9); let lo = Math.min(...y) - cap, hi = Math.max(...y); for (let it = 0; it < 50; it++) { const t = (lo + hi) / 2, s = y.reduce((a, v) => a + Math.min(cap, Math.max(0, v - t)), 0); if (s > 1) lo = t; else hi = t; } const t = (lo + hi) / 2; return y.map(v => Math.min(cap, Math.max(0, v - t))); }
+  function projCapped(y, cap) {
+    const n = y.length;
+    cap = Math.max(cap, 1 / n + 1e-9);
+    let lo = Math.min(...y) - cap, hi = Math.max(...y);
+    for (let it = 0; it < 50; it++) {
+      const t = (lo + hi) / 2;
+      let sum = 0;
+      for (let i = 0; i < n; i++) sum += Math.min(cap, Math.max(0, y[i] - t));
+      if (sum > 1) lo = t; else hi = t;
+    }
+    const t = (lo + hi) / 2;
+    return y.map(v => Math.min(cap, Math.max(0, v - t)));
+  }
   function minVarLambda(S, mu, cap, lambda, w0) { const n = S.length; let w = w0 ? w0.slice() : Array(n).fill(1 / n); let L = 0; for (let i = 0; i < n; i++) L = Math.max(L, S[i].reduce((a, v) => a + Math.abs(v), 0)); const step = 0.5 / (L || 1); for (let it = 0; it < 300; it++) { const g = mv(S, w).map((v, i) => 2 * v - lambda * mu[i]); const nw = projCapped(w.map((v, i) => v - step * g[i]), cap); let d = 0; for (let i = 0; i < n; i++) d = Math.max(d, Math.abs(nw[i] - w[i])); w = nw; if (d < 1e-7) break; } return w; }
   function frontier(S, mu, cap) { const pts = []; let w = null; const scale = Math.max(1e-12, ...S.map((r, i) => r[i])) / Math.max(1e-12, ...mu.map(Math.abs)); for (const k of [0, 0.03, 0.08, 0.15, 0.3, 0.5, 0.8, 1.2, 2, 3.5, 6, 12, 30, 100]) { w = minVarLambda(S, mu, cap, k * scale, w); const v = dot(w, mv(S, w)), r = dot(w, mu); pts.push({w: w.slice(), vol: Math.sqrt(v), ret: r}); } return pts; }
   function erc(S) { const n = S.length; let w = S.map((r, i) => 1 / Math.sqrt(Math.max(r[i], 1e-12))); let s = w.reduce((a, b) => a + b, 0); w = w.map(v => v / s); for (let it = 0; it < 500; it++) { let ch = 0; for (let i = 0; i < n; i++) { const off = S[i].reduce((a, v, j) => j === i ? a : a + v * w[j], 0), a2 = S[i][i]; const nx = (-off + Math.sqrt(off * off + 4 * a2 / n)) / (2 * a2); ch = Math.max(ch, Math.abs(nx - w[i])); w[i] = nx; } if (ch < 1e-11) break; } s = w.reduce((a, b) => a + b, 0); return w.map(v => v / s); }
@@ -910,17 +922,19 @@
     if (method === 'hrp') return hrp(S).w;
     return Array(n).fill(1 / n);
   }
-  async function oCompute() {
-    const syms = oSyms(); if (syms.length < 2) throw new Error('Choose at least two assets.');
-    const d = await loadCloses([...new Set(syms)], '10y'), A = QL.alignedReturns(d.series, syms, true);
+  async function oCompute(syms, options, check) {
+    if (syms.length < 2) throw new Error('Choose at least two assets.');
+    const d = await loadCloses([...new Set(syms)], '10y');
+    check();
+    const A = QL.alignedReturns(d.series, syms, true);
     if (!A || A.symbols.length < 2) throw new Error('Not enough overlapping price history for these assets.');
-    const n = A.symbols.length, T_ = A.dates.length, LOOK = OV.look;
+    const n = A.symbols.length, T_ = A.dates.length, LOOK = options.look;
     if (T_ < LOOK + 63) throw new Error(`Need at least ${LOOK + 63} common trading days; these assets share ${T_}.`);
     const R = A.rets.map(r => Array.from(r, x => Math.exp(x) - 1)), ann = syms.every(isCrypto) ? 365 : 252;
     const win = t => R.map(r => r.slice(t - LOOK, t));
     // current optimisation on the latest window
-    const {S, mu, delta} = covEstimate(win(T_), OV.cov);
-    const requestedCap = OV.cap, fr = frontier(S, mu, requestedCap);
+    const {S, mu, delta} = covEstimate(win(T_), options.cov);
+    const requestedCap = options.cap, fr = frontier(S, mu, requestedCap);
     const now = Object.fromEntries(METHODS.map(([k]) => [k, weightsFor(k, S, mu, requestedCap, fr)]));
     const hr = hrp(S); await new Promise(res => setTimeout(res, 0));
     // walk-forward: re-optimise every 21 days on the trailing window, pay costs on turnover, measure what happened next
@@ -928,8 +942,11 @@
     const eqv = Object.fromEntries(METHODS.map(([k]) => [k, 1]));
     const rebalanceDates = [];
     for (let t = LOOK; t < T_; t++) {
-      if ((t - LOOK) % 63 === 0) await new Promise(res => setTimeout(res, 0));
-      if ((t - LOOK) % 21 === 0) { rebalanceDates.push(A.dates[t]); const e = covEstimate(win(t), OV.cov), f = frontier(e.S, e.mu, OV.cap); for (const [k] of METHODS) { const w = weightsFor(k, e.S, e.mu, OV.cap, f), prev = w0[k]; const to = prev ? w.reduce((a, v, i) => a + Math.abs(v - prev[i]), 0) : 1; turn[k].push(to); eqv[k] *= 1 - to * OV.costBps / 1e4; w0[k] = w; } }
+      if ((t - LOOK) % 21 === 0) {
+        await new Promise(res => setTimeout(res, 0));
+        check();
+      }
+      if ((t - LOOK) % 21 === 0) { rebalanceDates.push(A.dates[t]); const e = covEstimate(win(t), options.cov), f = frontier(e.S, e.mu, options.cap); for (const [k] of METHODS) { const w = weightsFor(k, e.S, e.mu, options.cap, f), prev = w0[k]; const to = prev ? w.reduce((a, v, i) => a + Math.abs(v - prev[i]), 0) : 1; turn[k].push(to); eqv[k] *= 1 - to * options.costBps / 1e4; w0[k] = w; } }
       for (const [k] of METHODS) { const w = w0[k]; let r = 0; for (let i = 0; i < n; i++) r += w[i] * R[i][t]; eqv[k] *= 1 + r; curves[k].push(eqv[k]); const g = w.map((v, i) => v * (1 + R[i][t])), s = g.reduce((a, b) => a + b, 0); w0[k] = g.map(v => v / s); }
     }
     const stats = Object.fromEntries(METHODS.map(([k]) => { const c = [1, ...curves[k]]; const p = perf(Float64Array.from(c), 0, c.length - 1, ann); return [k, {...p, turnover: mean(turn[k]) * 12}]; }));
@@ -937,8 +954,13 @@
     const C = S.map((r, i) => r.map((v, j) => v / Math.sqrt(S[i][i] * S[j][j])));
     return {A, syms: A.symbols, n, S, mu, delta, fr, now, hr, curves, stats, rc, C, ann, requestedCap, rebalanceDates, turn, oosDates: A.dates.slice(LOOK), missing: syms.filter(s => !A.symbols.includes(s)), names: d.names};
   }
-  let OR = null, oKey = '', oP = null;
-  async function oGet() { const k = JSON.stringify([oSyms(), OV.cov, OV.cap, OV.look, OV.costBps]); if (OR && oKey === k) return OR; if (oP && oKey === k) return oP; oKey = k; oP = oCompute(); try { OR = await oP; return OR; } catch (e) { oKey = ''; throw e; } finally { oP = null; } }
+  const optimJobs = new Map();
+  function oGet(host) {
+    const syms = oSyms(), options = {...OV};
+    const key = JSON.stringify([syms, options.cov, options.cap, options.look, options.costBps]);
+    if (!optimJobs.has(key)) optimJobs.clear();
+    return QL.viewJob(optimJobs, key, host, check => oCompute(syms, options, check));
+  }
   function optimizerConcentration(weights, symbols, method, requestedCap) {
     if (!weights.length || weights.length !== symbols.length || !weights.every(w => finite(w) && w >= 0)) return null;
     const total = weights.reduce((sum, w) => sum + w, 0);
@@ -1024,7 +1046,7 @@
   }
   async function renderOptim() {
     const host = panel('optim'); empty(host, 'Optimising portfolios…');
-    let r; try { r = await oGet(); } catch (e) { report('optim', e); return empty(host, e.message || 'Price history unavailable right now.'); }
+    let r; try { r = await oGet(host); } catch (e) { if (!host.isConnected) return; report('optim', e); return empty(host, e.message || 'Price history unavailable right now.'); }
     if (!$('tp-optim')) return; host.replaceChildren(); setText('n-optim', (OPRESETS.find(p => p[0] === OV.preset)?.[1] || 'Custom') + ' · walk-forward');
     const w = el('div', 'fx-ql'); host.append(w);
     const best = METHODS.map(m => [m, r.stats[m[0]]]).filter(x => x[1]).sort((a, b) => b[1].sharpe - a[1].sharpe)[0];
@@ -1110,7 +1132,7 @@
     opts.append(sel('Covariance', OV.cov, [['lw', 'Ledoit–Wolf shrinkage'], ['sample', 'Sample']], v => { OV.cov = v; saveO(); rerun(); }), sel('Max weight', OV.cap, [[0.2, '20%'], [0.35, '35%'], [0.5, '50%'], [1, 'No cap']], v => { OV.cap = +v; saveO(); rerun(); }), sel('Window', OV.look, [[126, '6 months'], [252, '1 year'], [504, '2 years']], v => { OV.look = +v; saveO(); rerun(); }), sel('Costs', OV.costBps, [[0, 'None'], [5, '5 bp per trade'], [20, '20 bp']], v => { OV.costBps = +v; saveO(); rerun(); }));
     ic.append(opts); wrap.append(ic);
     const out = el('div'); out.style.cssText = 'display:flex;flex-direction:column;gap:12px'; wrap.append(out); out.append(note('Downloading up to 10 years of prices and running the walk-forward test…'));
-    let r; try { r = await oGet(); } catch (e) { out.replaceChildren(el('div', 'fx-sl-err', e.message || 'Price history unavailable right now.')); return; }
+    let r; try { r = await oGet(out); } catch (e) { if (!out.isConnected) return; out.replaceChildren(el('div', 'fx-sl-err', e.message || 'Price history unavailable right now.')); return; }
     if (!out.isConnected) return; out.replaceChildren();
     if (r.missing.length) out.append(note(`No usable history for ${r.missing.join(', ')}; left out.`));
     const ranked = METHODS.map(m => [m, r.stats[m[0]]]).filter(x => x[1]).sort((a, b) => b[1].sharpe - a[1].sharpe), best = ranked[0], ew = r.stats.ew;
