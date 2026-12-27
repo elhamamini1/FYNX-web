@@ -26,7 +26,7 @@
     document.head.append(styles);
     try {
       const [phone, , terminal] = await Promise.race([
-        Promise.all([import('/assets/js/terminal/iphone.js?v=20261215-iphone-menu-1'), loaded, ready]), timeout
+        Promise.all([import('/assets/js/terminal/iphone.js?v=20261226-course-1'), loaded, ready]), timeout
       ]);
       phone.mount(terminal?.KEYS);
       // Repaint any charts already drawn while the module was loading.
@@ -44,7 +44,7 @@
 
   const top = document.querySelector('header.fx-top'); if (!top) return;
   const mq = matchMedia('(max-width:760px)');
-  const MOVE = ['fx-plan', 'fx-live', 'fx-tour-btn', 'fx-build', 'fx-edit', 'fx-classic'];
+  const MOVE = ['fx-plan', 'fx-live', 'fx-course-m', 'fx-tour-btn', 'fx-build', 'fx-edit', 'fx-classic'];
   const homes = new Map();            // element → placeholder comment where it lives on desktop
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 

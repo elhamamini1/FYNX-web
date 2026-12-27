@@ -1,0 +1,59 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:03.670
+Lesson 26. First steps in options
+
+00:00:03.870 --> 00:00:08.396
+Options can limit a loss or create one. Learn to read them first.
+
+00:00:09.046 --> 00:00:12.249
+Each date shows the move that options are pricing in.
+
+00:00:12.499 --> 00:00:16.903
+Compare it with your own view. Do you expect more movement, or less?
+
+00:00:17.153 --> 00:00:20.537
+The expected move is a range, not a direction.
+
+00:00:21.237 --> 00:00:25.917
+Volatility and the balance of puts and calls for popular markets.
+
+00:00:26.167 --> 00:00:31.271
+High volatility makes options expensive, so buyers need a bigger move.
+
+00:00:31.521 --> 00:00:35.672
+Heavy buying of puts can be protection, not a bet on a fall.
+
+00:00:36.372 --> 00:00:40.135
+Every strike, with calls on one side and puts on the other.
+
+00:00:40.385 --> 00:00:45.128
+Check the volume and the gap between bid and ask before anything else.
+
+00:00:45.378 --> 00:00:48.398
+Options that nobody trades are hard to leave.
+
+00:00:49.098 --> 00:00:51.597
+The contracts that traded the most today.
+
+00:00:51.847 --> 00:00:54.693
+It shows which strikes and dates people care about.
+
+00:00:54.943 --> 00:00:59.276
+Many of these end within days, and can lose all of their value.
+
+00:00:59.976 --> 00:01:04.749
+Is today's move normal or rare? The chart shows a year of days.
+
+00:01:04.999 --> 00:01:10.011
+If options price in more than the market usually moves, they are not cheap.
+
+00:01:10.261 --> 00:01:14.655
+Real markets have more extreme days than the smooth curve suggests.
+
+00:01:15.355 --> 00:01:21.007
+Real world use: expected move, cost, volume, then the most you can lose.
+
+00:01:21.557 --> 00:01:28.288
+Your task. Find the expected move for next week on one market, and check later if it stayed inside.
+

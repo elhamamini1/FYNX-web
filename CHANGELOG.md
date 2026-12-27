@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-26: Terminal course and start-up screen
+
+- COURSE is a new Terminal page: 35 narrated lessons in order from easy to hard, then the 12-minute tour. The first 31 lessons explain 155 panels and pages, five in each video: what it shows, how traders use it and what to watch out for. Four practice lessons put panels together.
+- Open it with the Course button beside Functions, the COURSE command or the phone menu. Every panel in the notes has an Open button. Progress and the place in each video are kept in this browser.
+- While the Terminal loads, six small panels fill in with the first real numbers. It opens as soon as the data is there, after nine seconds at the latest, or with Open now. Links to a Terminal page skip it.
+- Files: `assets/js/terminal/course.js`, `course-data.js`, `setup.js`, `assets/css/terminal-course.css`, `assets/media/course/`. Test: `scripts/test-terminal-course.cjs`.
+
+## 2026-12-26: Videos on the plans page
+
+- The Terminal picture at the top of the plans page is now the one-minute Terminal tour. It loops without sound; "Tap for sound" plays it from the beginning.
+- Seven tool cards have a narrated, captioned video of 28 to 38 seconds in place of a picture: market brief, Terminal Markets, panic detector, risk simulator, backtester, valuation workbench and options lab. Select a card to watch it with sound. The title under it still opens the tool.
+- The Terminal Markets video shows the Plus desk. Kronos keeps its picture until it has a recording.
+- Files: `assets/media/tools/`, `assets/js/plan-tour.js`, `assets/js/plan-clips.js`.
+
 ## 2026-12-26: More news, a Market Desk photo, fresher videos and research charts on the homepage
 
 - Latest news: a "More news" button adds six stories at a time. It uses the rest of the current feed, then the other desks (finance, technology, economics, energy, stocks, crypto, world, industries, politics). Every added story has its own article photo, and no story or photo repeats.
