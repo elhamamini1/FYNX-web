@@ -1,6 +1,24 @@
 {
- "generatedAt": "2026-12-26T23:44:04.461Z",
+ "generatedAt": "2026-12-27T05:56:25.155Z",
  "items": [
+  {
+   "reason": "sensitive subject",
+   "title": "Nearly 1 in 10 white paper entries in EU crypto register had broken or wrong links",
+   "sources": [
+    "Crypto Briefing",
+    "Yahoo Finance",
+    "BitKE"
+   ],
+   "at": "2026-12-27T05:56:25.155Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "title": "altbank, NHRC, Sterling One Foundation Equip Students Against Abuse, Online Threats, Financial Scams",
+   "sources": [
+    "LEADERSHIP Newspapers"
+   ],
+   "at": "2026-12-27T05:56:25.155Z"
+  },
   {
    "reason": "sensitive subject",
    "title": "Nearly 1 in 10 white paper entries in EU crypto register had broken or wrong links",
@@ -178,15 +196,6 @@
     "Yeni Safak English"
    ],
    "at": "2026-12-24T17:19:41.048Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "China accused the United States of undermining international rules and threatened \"countermeasures\" after US lawmakers passed legislation to tighten export controls on chips crucial to AI. | via ANC 24/7 Link to the full story in the comments section.",
-   "sources": [
-    "Facebook",
-    "PBS"
-   ],
-   "at": "2026-12-24T00:28:21.559Z"
   }
  ]
 }
