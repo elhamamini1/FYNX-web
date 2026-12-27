@@ -89,7 +89,7 @@ const markup = String.raw`
   <form method="dialog">
     <small>FYNX TERMINAL &nbsp; / &nbsp; FREE DEMO</small>
     <h2 id="ftg-title">Explore the desk</h2>
-    <p>Replay a market session with historical prices, charts and events. No payment or automatic renewal.</p>
+    <p>Try 10 panels on one Terminal desk with historical data. Preview the other desks before you upgrade.</p>
     <label for="ftg-email">Email address</label>
     <input type="email" id="ftg-email" required autofocus maxlength="254" autocomplete="email" placeholder="you@example.com" pattern="[^@\s]+@[^@\s]+\.[^@\s]{2,}">
     <button class="ftg-btn gold" type="submit">Open free demo ${arrow}</button>
@@ -193,28 +193,29 @@ export function createCover(state, error, membership) {
 
   let dataset, desk, address = '', selected, disposed = false;
   const load = () => dataset ||= Promise.all([
-    import('/assets/js/terminal-demo.js?v=20261226-demo-1'),
-    fetch('/assets/data/terminal-replay.json',{credentials:'omit'}).then(r => {
+    import('/assets/js/terminal-demo.js?v=20261226-demo-2'),
+    fetch('/assets/data/terminal-replay.json?v=20261226-demo-2',{credentials:'omit'}).then(r => {
       if (!r.ok) throw Error('Replay unavailable');
       return r.json();
     })
   ]).catch(e => { dataset = null; throw e; });
   const start = async () => {
     const submit = form.querySelector('button');
+    if (submit.disabled) return;
     submit.disabled = true;
     const alert = form.querySelector('[role=alert]');
     alert.textContent = '';
     try {
       const [mod, data] = await load();
-      if (disposed || (!signedIn && !entry.open && !desk)) return;
-      if (!desk) desk = mod.createDesk(demo,data,{
-        guest:!signedIn, plans:tier => {
+      if (disposed || (!signedIn && !entry.open && !address)) return;
+      if (!desk) desk = await mod.createDesk(demo,data,{
+        plans:tier => {
           demo.close();
           if (tier) panel.querySelector('input[name="fynx-offer"][value="'+tier+'"]')?.click();
           jump('plans');
-        },
-        signup:() => rememberForSignup()
+        }
       });
+      if (disposed || (!signedIn && !entry.open && !address)) { desk.pause(); return; }
       if (entry.open) {
         address = input.value.trim();
         input.value = '';
@@ -226,7 +227,8 @@ export function createCover(state, error, membership) {
       film.sync();
       for (const b of screen.querySelectorAll('[data-try]')) b.textContent = 'Resume demo';
     } catch {
-      if (disposed) return;
+      if (disposed || (!signedIn && !entry.open && !address)) return;
+      dataset = null;
       if (demo.open) demo.close();
       if (!entry.open) entry.showModal();
       alert.textContent = 'Couldn’t load the replay. Check your connection and try again.';
@@ -240,7 +242,7 @@ export function createCover(state, error, membership) {
   panel.querySelector('a[href^="/auth/signup"]')?.addEventListener('click', rememberForSignup);
   const begin = symbol => {
     selected = symbol;
-    if (desk || signedIn) start();
+    if (address || signedIn) start();
     else { entry.showModal(); film.sync(); }
   };
   if (signedIn) {

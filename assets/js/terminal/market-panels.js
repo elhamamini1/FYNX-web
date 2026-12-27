@@ -1,9 +1,9 @@
-/* Shared by both encrypted Terminal releases. The host supplies the permitted
+/* Shared Terminal market views. The host supplies the permitted
    market universe, navigation and actions. No lab or full-page routes live here. */
 'use strict';
 window.FynxMarketPanels = function ({
     S, D, el, btn, finite, fmt, day, signed, tone, tk, panel, setText, tabs, rowButton, empty,
-    shortOf, nameOf, digitsOf, quoteFor, universe, setSymbol, focusOn, FX_TO_EDGE, EDGE_TO_FX, EDGE, svg, focusActions, pending, hhmm, deskSymbols, marketFooter, ranges, pinned
+    shortOf, nameOf, digitsOf, quoteFor, universe, setSymbol, focusOn, FX_TO_EDGE, EDGE_TO_FX, EDGE, svg, focusActions, pending, hhmm, deskSymbols, marketFooter, ranges, pinned, chartSize
   }) {
   function quoteRow(id, extra, onPick) {
     // Every market row opens that market's FOCUS workspace: one selection behaviour everywhere.
@@ -114,7 +114,7 @@ window.FynxMarketPanels = function ({
     st('RANGE HI', fmt(hi, digits)); st('RANGE LO', fmt(lo, digits));
     if (!marketFooter || series.rows.length >= 250) { st('52W HI', fmt(hi52, digits)); st('52W LO', fmt(lo52, digits)); }
     if (finite(q?.vol20)) st('20D VOL', q.vol20.toFixed(2) + '%/d');
-    host.append(stats, lineChart(rows, {digits, label: nameOf(id), last, source: `${series.source} daily ${EDGE[id] ? 'bid candles' : series.closeOnly ? 'closes' : 'adjusted closes'}`}));
+    host.append(stats, lineChart(rows, {...chartSize?.(host), digits, label: nameOf(id), last, source: `${series.source} daily ${EDGE[id] ? 'bid candles' : series.closeOnly ? 'closes' : 'adjusted closes'}`}));
     focusActions(host, id, q);
   }
   return {quoteRow, renderMkts, renderMovers, lineChart, renderFocus};

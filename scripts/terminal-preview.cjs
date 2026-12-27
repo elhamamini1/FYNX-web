@@ -3,26 +3,31 @@
 const fs = require('node:fs');
 const path = require('node:path');
 function replay(out) {
+  const view = require('./terminal-demo-bundle.cjs')(out);
+  const ranges = {};
   const read = file => JSON.parse(fs.readFileSync(path.join(out, 'assets/data/research', file), 'utf8'));
   const symbols = ['SPX500','NAS100','US30','XAUUSD','XAGUSD','BTCUSD','ETHUSD','EURUSD','GBPUSD',
     'USDJPY','USDCHF','USDCAD','AUDUSD','NZDUSD','EURJPY','GBPJPY','EURGBP'];
   const series = symbols.map(symbol => {
     const data = read('bars/' + symbol + '-D1.json');
     if (data.symbol !== symbol || !data.completeBarsOnly || data.timeframe !== 'D1') throw Error('Invalid daily archive for ' + symbol);
+    ranges[symbol] = data.bars.slice(-420).map(b=>[b.time.slice(0,10),b.high,b.low]);
     return new Map(data.bars.filter(b => Number.isFinite(b.close) && b.close > 0).map(b => [b.time.slice(0,10), b.close]));
   });
   // Keep all markets on the same UTC opening dates, including short Sunday candles.
-  const dates = [...series[0].keys()].filter(date => series.every(values => values.has(date))).sort().slice(-165);
-  if (dates.length < 165) throw Error('Not enough shared Terminal replay history');
+  const dates = [...series[0].keys()].filter(date => series.every(values => values.has(date))).sort().slice(-300);
+  if (dates.length < 300) throw Error('Not enough shared Terminal replay history');
   const prices = Object.fromEntries(symbols.map((sym,i) => [sym, dates.map(date => series[i].get(date))]));
-  const events = read('calendar.json').events.map(({time,name,currency,impact,forecast,previous}) =>
+  const {from,to,source,events:calendar} = read('calendar.json');
+  const events = calendar.map(({time,name,currency,impact,forecast,previous}) =>
     ({time,name,currency,impact,forecast,previous}));
   // Only discovery fields kept public by protect-membership. No report bodies.
   const {articles} = JSON.parse(fs.readFileSync(path.join(out, 'intelligence/data/articles.json'), 'utf8'));
   const news = articles.filter(a => a.headline && Number.isFinite(Date.parse(a.publishedAt)) && /^[a-z0-9-]+$/.test(a.slug))
     .slice(0,36).map(({headline,publishedAt,slug,sources}) =>
       ({headline,publishedAt,slug,publishers:sources.map(s=>s.publisher).filter(Boolean).slice(0,3)}));
-  fs.writeFileSync(path.join(out, 'assets/data/terminal-replay.json'), JSON.stringify({dates,prices,events,news}));
+  fs.writeFileSync(path.join(out, 'assets/data/terminal-ranges.json'), JSON.stringify(ranges));
+  fs.writeFileSync(path.join(out, 'assets/data/terminal-replay.json'), JSON.stringify({view,dates,prices,events,calendar:{from,to,source},news}));
 }
 module.exports = function preview(out) {
   replay(out);
