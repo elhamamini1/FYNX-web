@@ -28,10 +28,17 @@ function preview(input){
   if(row.image)result.image=fields(row.image,['articleID','url','sourceURL','source','credit','license','licenseURL','expiresAt','width','height','kind','caption','sourcePage','alt']);
   return result;
 }
+// One image on three or more differently titled stories is a masthead logo or a
+// banner, not a picture of any of them. Those stories get the text card instead.
+function markShared(items){
+  const titles=new Map(), key=row=>row.imageUrl||row.reader?.imageUrl||null;
+  for(const row of items){const k=key(row);if(k)titles.set(k,(titles.get(k)||new Set()).add(String(row.title||'').trim().toLowerCase()));}
+  return items.map(row=>(titles.get(key(row))?.size||0)>=3?{...row,imageShared:true}:row);
+}
 function publicResponse(data){
   if(data.article)return {...data,article:preview(data.article)};
   if(!Array.isArray(data.items))return data;
-  const items=data.items.map(present).filter(r=>r.recommend).map(row=>{
+  const items=markShared(data.items).map(present).filter(r=>r.recommend).map(row=>{
     const reader=row.reader&&preview({...row.reader,...fields(row,['imageError','imageCredit','publisherURL','photoCaption','reviewReason'])});
     // Older caches can contain full reader fields at either level. Only pass
     // public feed identifiers, attribution and presentation metadata through.
@@ -43,4 +50,4 @@ function publicResponse(data){
   });
   return {...data,items,publishedAt:items[0]?.publishedAt||items[0]?.pubDate||null};
 }
-module.exports={publicResponse,preview};
+module.exports={publicResponse,preview,markShared};

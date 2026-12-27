@@ -18,13 +18,17 @@ module.exports = function present(item) {
     const asset = [item.imageUrl,item.image?.url,item.image?.alt,item.imageAlt].filter(Boolean).join(' ').replace(/[-_/.]+/g,' ');
     const ad = /\b(?:bet now|free spins?|affiliate|promo code|bonus banner|casino bonus|bonus casino|play now|claim your bonus)\b/i.test(asset)
       || (/\b(?:casino|sportsbook|slot machines?)\b/i.test(asset) && !(item.image?.licenseURL && (item.imageCredit || item.image?.credit)));
-    // A syndicator's share graphic is not proof of permission or subject.
-    // Direct, licensed, and attributed editorial sources have their own checks.
-    const unverified = item.imageOrigin === 'publisher-preview' && !item.imageCredit && !item.image?.licenseURL;
-    if ((photo && !item.image?.licenseURL) || sponsored || ad || unverified || item.imageError === 'editorial_review') {
+    // A publisher's own link preview stays with its named source. Hold it only
+    // on evidence: a gambling subject, where share art is usually an advert, or
+    // one graphic reused across unrelated stories (a logo or a banner).
+    const credited = item.imageCredit || item.image?.licenseURL;
+    const gambling = /\b(?:casinos?|sportsbooks?|gambling|betting|lotter(?:y|ies)|poker)\b/i.test(originalTitle);
+    const shared = item.imageShared === true && !credited;
+    const unverified = item.imageOrigin === 'publisher-preview' && !credited && gambling;
+    if ((photo && !item.image?.licenseURL) || sponsored || ad || shared || unverified || item.imageError === 'editorial_review') {
       Object.assign(row,{image:null,imageUrl:null,imageWidth:null,imageHeight:null,
         imageStatus:'unavailable',imageError:'editorial_review',imageKind:null,
-        reviewReason:item.reviewReason || (sponsored?'promotion':photo?'wire-photo-rights':ad?'promotional-asset':'share-graphic-rights')});
+        reviewReason:item.reviewReason || (sponsored?'promotion':photo?'wire-photo-rights':ad?'promotional-asset':shared?'repeated-graphic':'share-graphic-rights')});
     }
     return row;
   };

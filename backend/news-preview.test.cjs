@@ -55,3 +55,14 @@ test('legacy outer feed fields cannot bypass preview or serialize private report
  assert.match(shown.reader.summary,/5 percent/);
  assert.doesNotMatch(JSON.stringify(shown),/Friday|Member chart|Member comparison|Internal draft/);
 });
+test('publisher photos survive while a graphic reused across unrelated stories becomes a text card',()=>{
+ // Shape and proportions of the live feed on 27 December 2026: link previews have no credit field.
+ const row=(n,url)=>({id:String(n),title:'Distinct market report number '+n,source:'Publisher '+n,imageOrigin:'publisher-preview',imageUrl:url,imageStatus:'available'});
+ const own=Array.from({length:20},(_,n)=>row(n,'https://img.example/?v='+n));
+ const logo=Array.from({length:4},(_,n)=>row(100+n,'https://img.example/?v=logo'));
+ const pair=[row(200,'https://img.example/?v=pair'),row(201,'https://img.example/?v=pair')];
+ const items=publicResponse({items:[...own,...logo,...pair]}).items;
+ assert.equal(items.length,26,'every story stays in the feed');
+ assert.equal(items.filter(i=>i.imageUrl).length,22);
+ assert.ok(items.filter(i=>i.title.includes('number 10')&&/number 10[0-3]$/.test(i.title)).every(i=>!i.imageUrl&&i.reviewReason==='repeated-graphic'));
+});
