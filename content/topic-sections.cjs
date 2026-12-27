@@ -85,6 +85,11 @@ module.exports = {
         "World Bank Data",
         "Country-level economic indicators.",
         "https://data.worldbank.org/"
+      ],
+      [
+        "Asian Development Bank",
+        "Regional development and economic research.",
+        "https://www.adb.org/"
       ]
     ],
     "tools": [
@@ -99,24 +104,9 @@ module.exports = {
         "/news/country-vietnam"
       ],
       [
-        "Indonesia",
-        "Read country coverage.",
-        "/news/country-indonesia"
-      ],
-      [
-        "Malaysia",
-        "Read country coverage.",
-        "/news/country-malaysia"
-      ],
-      [
-        "Thailand",
-        "Read country coverage.",
-        "/news/country-thailand"
-      ],
-      [
-        "Philippines",
-        "Read country coverage.",
-        "/news/country-philippines"
+        "Country news",
+        "Browse all available country desks.",
+        "/news/country-news"
       ]
     ]
   },
@@ -159,6 +149,16 @@ module.exports = {
         "NCUA",
         "Credit union research and supervision.",
         "https://ncua.gov/"
+      ],
+      [
+        "CFPB",
+        "Consumer financial education and protection.",
+        "https://www.consumerfinance.gov/"
+      ],
+      [
+        "Federal Reserve",
+        "Financial sector data.",
+        "https://www.federalreserve.gov/data.htm"
       ]
     ],
     "tools": [
@@ -171,6 +171,11 @@ module.exports = {
         "Loan calculator",
         "Estimate repayment costs.",
         "/personal-finance/loan-calculator"
+      ],
+      [
+        "Banking indicators",
+        "Explore financial-sector measures.",
+        "/financial-system/banking-indicators"
       ]
     ]
   },
@@ -218,6 +223,11 @@ module.exports = {
         "FDIC",
         "Banking supervision and research.",
         "https://www.fdic.gov/"
+      ],
+      [
+        "OCC",
+        "National bank supervision.",
+        "https://www.occ.gov/"
       ]
     ],
     "tools": [
@@ -230,6 +240,11 @@ module.exports = {
         "Risk register",
         "Record and score business risks.",
         "/corporate-finance/risk-and-governance"
+      ],
+      [
+        "Bank comparison",
+        "Compare reported banking indicators.",
+        "/financial-system/bank-comparison"
       ]
     ]
   },
@@ -277,6 +292,11 @@ module.exports = {
         "Federal Reserve payments",
         "US payment system information.",
         "https://www.federalreserve.gov/paymentsystems.htm"
+      ],
+      [
+        "CFPB",
+        "Consumer payment information.",
+        "https://www.consumerfinance.gov/"
       ]
     ],
     "tools": [
@@ -289,6 +309,11 @@ module.exports = {
         "Financial system",
         "Explore the financial infrastructure.",
         "/financial-system"
+      ],
+      [
+        "Currency converter",
+        "Compare exchange-rate scenarios.",
+        "/tools/currency"
       ]
     ]
   },
@@ -331,6 +356,16 @@ module.exports = {
         "CFPB mortgage resources",
         "Consumer mortgage information.",
         "https://www.consumerfinance.gov/owning-a-home/"
+      ],
+      [
+        "FHFA",
+        "Housing finance data.",
+        "https://www.fhfa.gov/"
+      ],
+      [
+        "HUD",
+        "Housing resources.",
+        "https://www.hud.gov/"
       ]
     ],
     "tools": [
@@ -343,6 +378,11 @@ module.exports = {
         "Loan calculator",
         "Compare payments.",
         "/personal-finance/loan-calculator"
+      ],
+      [
+        "Budget planner",
+        "Estimate household monthly cash flow.",
+        "/personal-finance/budgeting"
       ]
     ]
   },
@@ -385,6 +425,16 @@ module.exports = {
         "CFPB mortgage resources",
         "Mortgage payment and servicing information.",
         "https://www.consumerfinance.gov/consumer-tools/mortgages/"
+      ],
+      [
+        "HUD",
+        "Housing counseling resources.",
+        "https://www.hud.gov/"
+      ],
+      [
+        "FHFA",
+        "Housing finance data.",
+        "https://www.fhfa.gov/"
       ]
     ],
     "tools": [
@@ -397,6 +447,11 @@ module.exports = {
         "Housing news",
         "Read property and lending context.",
         "/news/housing-market"
+      ],
+      [
+        "Loan calculator",
+        "Model payment scenarios.",
+        "/personal-finance/loan-calculator"
       ]
     ]
   },
@@ -444,6 +499,11 @@ module.exports = {
         "IdentityTheft.gov",
         "Recovery information.",
         "https://www.identitytheft.gov/"
+      ],
+      [
+        "SEC Investor.gov",
+        "Investor protection education.",
+        "https://www.investor.gov/"
       ]
     ],
     "tools": [
@@ -456,6 +516,11 @@ module.exports = {
         "Cybersecurity",
         "Read security coverage.",
         "/news/cybersecurity"
+      ],
+      [
+        "Credit score planner",
+        "Review credit factors.",
+        "/personal-finance/credit-score"
       ]
     ]
   },
@@ -498,6 +563,16 @@ module.exports = {
         "SEC EDGAR",
         "Public company filings.",
         "https://www.sec.gov/search-filings"
+      ],
+      [
+        "BEA",
+        "Corporate profit and economic accounts.",
+        "https://www.bea.gov/"
+      ],
+      [
+        "Federal Reserve",
+        "Financial accounts.",
+        "https://www.federalreserve.gov/data.htm"
       ]
     ],
     "tools": [
@@ -557,6 +632,16 @@ module.exports = {
         "Medicare",
         "Official US Medicare information.",
         "https://www.medicare.gov/"
+      ],
+      [
+        "CMS",
+        "Medicare program administration.",
+        "https://www.cms.gov/"
+      ],
+      [
+        "Social Security",
+        "Medicare enrollment information.",
+        "https://www.ssa.gov/"
       ]
     ],
     "tools": [
@@ -569,6 +654,11 @@ module.exports = {
         "Insurance manager",
         "Organize policies and costs.",
         "/personal-finance/insurance"
+      ],
+      [
+        "Income and spending",
+        "Organize monthly household costs.",
+        "/personal-finance/income-and-expenses"
       ]
     ]
   },
@@ -616,6 +706,11 @@ module.exports = {
         "BEA",
         "US economic accounts and price measures.",
         "https://www.bea.gov/data"
+      ],
+      [
+        "Federal Reserve",
+        "Monetary policy and economic data.",
+        "https://www.federalreserve.gov/"
       ]
     ],
     "tools": [
@@ -628,6 +723,11 @@ module.exports = {
         "Calendar",
         "See scheduled releases.",
         "/calendar"
+      ],
+      [
+        "Money and rates",
+        "Explore monetary indicators.",
+        "/financial-system/money-and-rates"
       ]
     ]
   },
