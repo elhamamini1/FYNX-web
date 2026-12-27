@@ -79,8 +79,7 @@
       ['Federal Reserve','federal-reserve'], ['Warren Buffett','buffett']
     ]],
     ['Banking & Credit', [
-      ["Credit Unions","credit-unions"], ["Bank Regulation & Risk","bank-regulation"], ["Payments Industry","payments-industry"], ["Mortgage Origination","mortgage-origination"], ["Mortgage Servicing","mortgage-servicing"], ["Financial Fraud & Scams","financial-fraud"],
-      ['Banking overview','/news/banking'], ['Bank data','/financial-system/banking-indicators']
+      ["Credit Unions","credit-unions"], ["Bank Regulation & Risk","bank-regulation"], ["Payments Industry","payments-industry"], ["Mortgage Origination","mortgage-origination"], ["Mortgage Servicing","mortgage-servicing"], ["Financial Fraud & Scams","financial-fraud"]
     ]],
     ['Opinion & Letters', [
       ['Columns','columns'], ['Editorials','editorials'], ['Letters to the Editor','letters']
