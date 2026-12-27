@@ -42,6 +42,7 @@ async function boot(){
       const payload=await M.open(full?'terminal':'markets',await response.json(),state.uid);
       if(job!==revision||auth.currentUser?.uid!==state.uid)return;
       started=true;
+      window.FynxTerminalUser=auth.currentUser.displayName||''; // first name on the start-up screen
       const bundle=JSON.parse(payload);
       document.body.insertAdjacentHTML('beforeend',bundle.shell);
       document.body.classList.toggle('fx-plus',!full);

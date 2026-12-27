@@ -399,6 +399,7 @@ window.FynxMarketsDesk = function (uid) {
   bell.firstChild.append(svg('path',{d:'M4 18h16l-2-4V9a6 6 0 0 0-12 0v5z M10 21h4',stroke:'currentColor','stroke-width':2,fill:'none'}));
   $('fx-edit').before(bell);
   const shortcuts=new Map();
+  register('Terminal course','Watch 36 narrated lessons, from your first chart to the hardest tools. Each one explains five panels and how traders use them.',null,'COURSE');
   const keys=[
     ['F1','Help',help],['F2','News','/news'],['F3','Markets',()=>jump('mkts')],
     ['F4','Macro',features.get('ECONOMY')],['F5','Edge',register('Edge Radar','Compare market regimes, volatility and positioning.','regime')],

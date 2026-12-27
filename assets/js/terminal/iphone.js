@@ -229,7 +229,7 @@ export function mount(keys = []) {
   const scan = byId('fx-scan-btn');
   if (scan) scan.textContent = 'Market scanner';
   const settings = group('tools', 'Workspace tools', byId('fx-modebar'), byId('fx-find-btn'), scan,
-    byId('fx-edit'), byId('fx-build'), byId('fx-tour-btn'));
+    byId('fx-course-m'), byId('fx-edit'), byId('fx-build'), byId('fx-tour-btn'));
   const sessions = group('sessions', 'Market sessions', byId('fx-mstat'), byId('fx-clocks'), byId('fx-mood'), byId('fx-live'));
   const ask = button('fi-ask', 'Ask FYNX');
   ask.addEventListener('click', () => document.querySelector('.fa-launch')?.click());

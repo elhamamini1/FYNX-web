@@ -61,6 +61,12 @@ async function exercise(browser,base,width,theme) {
     assert.equal(await item('#fx-quotes .fx-q').count(),17);
     assert.equal(await item('#fx-deskbar-list .fx-desk').count(),22);
     assert.equal(await item('#fx-deskbar-list .demo-lock').count(),21);
+    assert.equal(await item('#fx-course-btn.demo-lock,#fx-course-m.demo-lock').count(),2);
+    if (width>760) {
+      await press('#fx-course-btn');
+      assert.equal(await item('#demo-title').textContent(),'Terminal Course');
+      await press('[data-return]');
+    }
     assert.equal(await item('#fx-keys .fx-key').count(),15);
     assert.equal(await item('#tr-nav .tr-nav-btn').count(),11);
     assert.equal(await item('.tp-b:empty').count(),0);

@@ -1,6 +1,11 @@
 html.ftg-checking body.fx-terminal>*:not(.ftg-wait),html.ftg-locked body.fx-terminal>*:not(.ftg-access,#fynx-consent,#fynx-consent-room),html:not(.ftg-checking) body.fx-terminal>.ftg-wait {display:none!important}
 html.ftg-locked,html.ftg-checking,html body.fx-terminal:has(.ftg-access){height:auto!important;min-height:100vh;overflow:auto!important;background:var(--fynx-bg)!important}
 html body .ftg-wait {position:fixed;inset:0;display:grid;place-items:center;background:var(--fynx-bg);color:var(--fynx-text)}
+/* Same place and type as the start-up screen (terminal-course.css), so one becomes the other. */
+.ftg-hello {display:block;width:min(660px,calc(100vw - 48px));font:400 17px/1.5 Inter,Arial,sans-serif}
+.ftg-hello img {display:block;border-radius:10px;margin-bottom:20px}
+.ftg-hello b {display:block;font:700 clamp(28px,5vw,40px)/1.12 Inter,Arial,sans-serif;letter-spacing:-.03em}
+.ftg-hello small {display:block;margin-top:8px;font-size:17px;opacity:.7}
 html body .ftg-access {position:fixed!important;overflow:auto!important;inset:0;z-index:9999;background:var(--fynx-bg);color:var(--fynx-text);font:15px/1.5 Inter,Arial,sans-serif;padding:0 5vw 48px;box-sizing:border-box;white-space:normal}
 .ftg-access>header {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 html body .ftg-access>header {height:auto;min-height:70px;border-bottom:1px solid var(--fynx-line);margin-bottom:30px;position:static;color:var(--fynx-text);background:none}

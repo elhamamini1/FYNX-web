@@ -1,0 +1,59 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:03.689
+Lesson 27. Volatility in depth
+
+00:00:03.889 --> 00:00:07.945
+Volatility has patterns of its own. These tools show them.
+
+00:00:08.595 --> 00:00:13.400
+The history of the VIX, and expected volatility for popular stocks.
+
+00:00:13.650 --> 00:00:17.508
+Compare today with the last months, not with a single number.
+
+00:00:17.758 --> 00:00:20.905
+Spikes end quickly, but they do damage first.
+
+00:00:21.605 --> 00:00:25.844
+Volatility for each strike and each date, drawn as a surface.
+
+00:00:26.094 --> 00:00:29.707
+Higher on one side means protection there costs more.
+
+00:00:29.957 --> 00:00:33.748
+The surface moves all day. It is a photo, not a map.
+
+00:00:34.448 --> 00:00:37.927
+Four pricing models, tested on real quotes.
+
+00:00:38.177 --> 00:00:42.353
+It teaches why one simple formula does not fit every option.
+
+00:00:42.603 --> 00:00:46.143
+A better fit to today's quotes is not a trading edge.
+
+00:00:46.843 --> 00:00:50.221
+It tests whether big moves tend to follow big moves.
+
+00:00:50.471 --> 00:00:55.020
+After a very large day, traders often cut their size for a while.
+
+00:00:55.270 --> 00:00:58.724
+It says how much a market may move, not which way.
+
+00:00:59.424 --> 00:01:02.472
+Which hours of the week usually move the most.
+
+00:01:02.722 --> 00:01:06.948
+Plan entries for active hours, and rest in the quiet ones.
+
+00:01:07.198 --> 00:01:10.661
+It is an average. News can make any hour wild.
+
+00:01:11.361 --> 00:01:17.280
+Real world use: when volatility rises, make your size smaller and your stop wider.
+
+00:01:17.830 --> 00:01:24.079
+Your task. Find the most active hour of your market, and compare it with when you usually trade.
+

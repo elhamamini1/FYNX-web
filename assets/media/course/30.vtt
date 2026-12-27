@@ -1,0 +1,59 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:04.031
+Lesson 30. What AI models can and can't do
+
+00:00:04.231 --> 00:00:07.711
+Models are tools. Learn what each one is good for.
+
+00:00:08.361 --> 00:00:12.064
+Three models try to guess whether tomorrow is up or down.
+
+00:00:12.314 --> 00:00:16.298
+Compare them with always guessing up. Here they did not beat it.
+
+00:00:16.548 --> 00:00:19.734
+Predicting one day ahead is extremely hard.
+
+00:00:20.434 --> 00:00:23.771
+These models forecast how much a market may move.
+
+00:00:24.021 --> 00:00:29.091
+Size is easier to forecast than direction, and it helps with position size.
+
+00:00:29.341 --> 00:00:32.817
+A forecast is an estimate. Leave room for error.
+
+00:00:33.517 --> 00:00:37.711
+A model sorts the market into states, such as calm or stressed.
+
+00:00:37.961 --> 00:00:41.667
+Traders use the state to decide which rules to switch on.
+
+00:00:41.917 --> 00:00:45.111
+States are clear afterwards, and blurry on the day.
+
+00:00:45.811 --> 00:00:48.644
+It marks days that do not look like the others.
+
+00:00:48.894 --> 00:00:53.275
+Go to each marked day and find out what happened. You will learn a lot.
+
+00:00:53.525 --> 00:00:57.677
+Unusual does not mean up or down. It means look closer.
+
+00:00:58.377 --> 00:01:03.741
+An agent learns to buy, sell or wait, then trades on data it has not seen.
+
+00:01:03.991 --> 00:01:08.198
+It is a lesson in how easily a computer learns the wrong thing.
+
+00:01:08.448 --> 00:01:12.144
+A good training result often disappears on new data.
+
+00:01:12.844 --> 00:01:18.323
+Real world use: ask of every model, does it beat a simple rule on new data?
+
+00:01:18.873 --> 00:01:24.265
+Your task. Pick one model and write down the simple benchmark it is compared with.
+

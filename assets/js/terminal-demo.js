@@ -44,7 +44,7 @@ export async function createDesk(dialog,data,actions) {
   frame.title = 'FYNX Terminal · Demo';
   frame.allowFullscreen = true;
   const styles = [...document.querySelectorAll('link[rel=stylesheet]')]
-    .filter(n=>/fonts\.googleapis\.com|\/assets\/(?:site-design|funded-system|css\/terminal-(?:all|phone|black|topbar|fullscreen|prodesk|trader|demo))\.css/.test(n.href));
+    .filter(n=>/fonts\.googleapis\.com|\/assets\/(?:site-design|funded-system|css\/terminal-(?:all|phone|black|topbar|fullscreen|prodesk|trader|course|demo))\.css/.test(n.href));
   const model = document.querySelector('script[src^="/assets/js/macro-desk/model.js"]');
   const ready = new Promise((resolve,reject) => {
     frame.onload = () => frame.contentWindow.mountDemo ? resolve() : reject(Error('Terminal unavailable'));
