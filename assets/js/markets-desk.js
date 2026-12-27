@@ -399,13 +399,14 @@ window.FynxMarketsDesk = function (uid) {
   bell.firstChild.append(svg('path',{d:'M4 18h16l-2-4V9a6 6 0 0 0-12 0v5z M10 21h4',stroke:'currentColor','stroke-width':2,fill:'none'}));
   $('fx-edit').before(bell);
   const shortcuts=new Map();
+  register('Terminal course','Watch 36 narrated lessons, from your first chart to the hardest tools. Each one explains five panels and how traders use them.',null,'COURSE');
   const keys=[
     ['F1','Help',help],['F2','News','/news'],['F3','Markets',()=>jump('mkts')],
     ['F4','Macro',features.get('ECONOMY')],['F5','Edge',register('Edge Radar','Compare market regimes, volatility and positioning.','regime')],
     ['F6','Intel','/intelligence/'],['F7','Research','/pro?tool=watchlist#workbench'],['F8','Journal','/journal'],
     ['F9','Calc','/calculator'],['F10','Calendar','/calendar'],['F11','Options',features.get('OPTIONS')],['F12','World',features.get('WORLD')],
     ['SET','Settings',register('Settings','Customize your Professional workspace and display preferences.')],
-    ['ALL','Functions',register('Every function','Search every Professional tool, from company statements and dividends to deals and stress tests.',null,'MENU','FUNCTIONS')],['CRS','Course',register('Terminal course','Watch 36 narrated lessons, from your first chart to the hardest tools. Each one explains five panels and how traders use them.',null,'COURSE')],['BLD','Build',build]
+    ['ALL','Functions',register('Every function','Search every Professional tool, from company statements and dividends to deals and stress tests.',null,'MENU','FUNCTIONS')],['BLD','Build',build]
   ];
   for (const [code,name,target] of keys) {
     const a=typeof target==='string'?link('',target,'fx-key'):typeof target==='function'?btn('','fx-key',target):locked('','fx-key',target);

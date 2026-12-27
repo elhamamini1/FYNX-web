@@ -26,7 +26,7 @@
     document.head.append(styles);
     try {
       const [phone, , terminal] = await Promise.race([
-        Promise.all([import('/assets/js/terminal/iphone.js?v=20261215-iphone-menu-1'), loaded, ready]), timeout
+        Promise.all([import('/assets/js/terminal/iphone.js?v=20261226-course-1'), loaded, ready]), timeout
       ]);
       phone.mount(terminal?.KEYS);
       // Repaint any charts already drawn while the module was loading.

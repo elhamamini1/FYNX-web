@@ -92,11 +92,10 @@
   const page = document.getElementById('fx-page'); if (page) new MutationObserver(() => { if (page.hidden && root) ui.video.pause(); }).observe(page, {attributes: true, attributeFilter: ['hidden']});
   document.addEventListener('pause', e => { if (ui.video && e.target === ui.video && !root.isConnected) resume = true; }, true);
   T.PAGE_NAMES.push('COURSE');
-  if (Array.isArray(T.KEYS) && !T.KEYS.some(k => k[2] === 'course')) T.KEYS.push(['CRS', 'Course', 'course']); // function-key bar and phone menu
 
-  // Android phones show the header buttons in their menu, next to Tour. The iPhone menu lists Course under Pages (KEYS).
+  // Phones show the header buttons in their menu (phone.js, iphone.js). The shortcut bar stays at five rows, so Course is not in it.
   const own = document.getElementById('fx-build');
-  if (own && !/\biPhone\b/i.test(navigator.userAgent)) { const m = btn('Course', 'fx-editbtn', () => PG.open('course'), 'Terminal course: narrated lessons'); m.id = 'fx-course-m'; own.before(m); }
+  if (own) { const m = btn('Course', 'fx-editbtn', () => PG.open('course'), 'Terminal course: narrated lessons'); m.id = 'fx-course-m'; own.before(m); }
   // The Course button sits beside Functions in the desk bar.
   setTimeout(() => {
     const by = document.getElementById('fx-menu-btn') || document.getElementById('fx-scan-btn') || document.getElementById('fx-find-btn'); if (!by || document.getElementById('fx-course-btn')) return;

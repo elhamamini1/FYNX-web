@@ -3,7 +3,7 @@
 ## 2026-12-26: Terminal course and start-up screen
 
 - COURSE is a new Terminal page: 35 narrated lessons in order from easy to hard, then the 12-minute tour. The first 31 lessons explain 155 panels and pages, five in each video: what it shows, how traders use it and what to watch out for. Four practice lessons put panels together.
-- Open it with the Course button beside Functions, the COURSE command, the function-key bar or the phone menu. Every panel in the notes has an Open button. Progress and the place in each video are kept in this browser.
+- Open it with the Course button beside Functions, the COURSE command or the phone menu. Every panel in the notes has an Open button. Progress and the place in each video are kept in this browser.
 - While the Terminal loads, six small panels fill in with the first real numbers. It opens as soon as the data is there, after nine seconds at the latest, or with Open now. Links to a Terminal page skip it.
 - Files: `assets/js/terminal/course.js`, `course-data.js`, `setup.js`, `assets/css/terminal-course.css`, `assets/media/course/`. Test: `scripts/test-terminal-course.cjs`.
 
