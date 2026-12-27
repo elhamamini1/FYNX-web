@@ -405,7 +405,7 @@ window.FynxMarketsDesk = function (uid) {
     ['F6','Intel','/intelligence/'],['F7','Research','/pro?tool=watchlist#workbench'],['F8','Journal','/journal'],
     ['F9','Calc','/calculator'],['F10','Calendar','/calendar'],['F11','Options',features.get('OPTIONS')],['F12','World',features.get('WORLD')],
     ['SET','Settings',register('Settings','Customize your Professional workspace and display preferences.')],
-    ['ALL','Functions',register('Every function','Search every Professional tool, from company statements and dividends to deals and stress tests.',null,'MENU','FUNCTIONS')],['BLD','Build',build]
+    ['ALL','Functions',register('Every function','Search every Professional tool, from company statements and dividends to deals and stress tests.',null,'MENU','FUNCTIONS')],['CRS','Course',register('Terminal course','Watch 36 narrated lessons, from your first chart to the hardest tools. Each one explains five panels and how traders use them.',null,'COURSE')],['BLD','Build',build]
   ];
   for (const [code,name,target] of keys) {
     const a=typeof target==='string'?link('',target,'fx-key'):typeof target==='function'?btn('','fx-key',target):locked('','fx-key',target);
