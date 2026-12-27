@@ -16,15 +16,15 @@ function data() {
   const event = (group, start, kicker) => {
     const {stats} = study.compare(prices, calendar, group);
     return {kicker, choose: 'Market', start, views: markets.map(([tab, label, key], i) => {
-      const {hits, total, otherHits, otherTotal, rate, baseline} = stats[i];
-      return {tab, label, hits, total, otherHits, otherTotal, rate: round(rate), baseline: round(baseline), href: '/research/studies?event=' + group + '&market=' + key + '#events'};
+      const {hits, total, otherHits, otherTotal, rate, baseline, range, otherRange} = stats[i];
+      return {tab, label, hits, total, otherHits, otherTotal, rate: round(rate), baseline: round(baseline), range: range.map(n => round(n, 1)), otherRange: otherRange.map(n => round(n, 1)), href: '/research/studies?event=' + group + '&market=' + key + '#events'};
     })};
   };
   const year = prices.filter(row => row.d >= '2020-01-01' && row.d <= '2020-12-31');
   const mixes = [['Balanced', [40, 40, 20]], ['More stocks', [20, 70, 10]], ['More gold', [70, 20, 10]]];
   return {
     fed: event('fed', 0, 'Fed decisions · 2017–2025'),
-    claims: event('claims', 2, 'US jobless claims · 2023–2025'),
+    claims: event('claims', 2, 'US jobless claims · Jan 2023–Oct 2026'),
     lab: {kicker: 'Portfolio recovery · 2020', choose: 'Portfolio', start: 0, days: year.map(row => row.d), views: mixes.map(([tab, w]) => {
       const result = study.stress(year, w, 0, 5);
       let peak = 0;

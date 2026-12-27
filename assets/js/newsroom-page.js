@@ -116,7 +116,7 @@
     if (kind === 'lead') {
       // Research paths are separate from the headline. No publisher text or inferred cause.
       const paths = [
-        [/\b(?:US|U\.S\.|American) (?:weekly )?(?:jobless|unemployment) claims\b/i, 'Compare 150 US claims dates with other days', '/research?event=claims#events'],
+        [/\b(?:US|U\.S\.|American) (?:weekly )?(?:jobless|unemployment) claims\b/i, 'Compare US claims dates with other days', '/research?event=claims#events'],
         [/\b(?:Federal Reserve|Fed rate|FOMC|Fed cuts|Fed raises|Fed holds)\b/i, 'Check how often markets moved 1% on Fed days', '/research#events'],
         [/\b(?:10-K|profit margins?|cash flows?|quarterly earnings|earnings reports?)\b/i, 'Compare reported profits with operating cash flow', '/tools/company-financials'],
         [/\b(?:gold prices?|gold futures|bullion|XAUUSD)\b/i, 'Explore gold returns and drawdowns', '/research?focus=XAUUSD#brief'],

@@ -149,7 +149,7 @@
     const { events, stats } = report,
       s = stats[market];
     $('period').textContent =
-      group === 'claims' ? '2023–2025' : $('omit').checked ? '2017–2025 excluding 2020' : '2017–2025';
+      group === 'claims' ? 'January 2023–October 2026' : $('omit').checked ? '2017–2025 excluding 2020' : '2017–2025';
     $('study-title').textContent =
       'How often did ' +
       ['gold', 'the US 500 CFD', 'EUR/USD'][market] +
@@ -176,6 +176,15 @@
       (s.hits
         ? s.up + ' gains and ' + (s.hits - s.up) + ' losses met the threshold. '
         : 'No event met the threshold. ') +
+      'With ' +
+      s.total +
+      ' dates, the 95% range for this rate is ' +
+      rate(s.range[0]) +
+      ' to ' +
+      rate(s.range[1]) +
+      (s.range[0] <= s.otherRange[1] && s.otherRange[0] <= s.range[1]
+        ? ', which overlaps the range for other days, so the difference may be chance. '
+        : ', which does not overlap the range for other days. ') +
       'One event represents ' +
       (100 / s.total).toFixed(1) +
       ' percentage points of this sample.';

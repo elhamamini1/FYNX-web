@@ -11,6 +11,9 @@
   const day = d => new Date(d + 'T00:00Z').toLocaleDateString('en-US', {month: 'short', day: 'numeric', timeZone: 'UTC'});
   const W = 320, H = 140, TOP = 18, BASE = 120;
 
+  // The likely range says plainly how much a sample this size can tell.
+  const sample = v => 'With ' + v.total + ' days in the sample, the 95% range is ' + pct(v.range[0]) + ' to ' + pct(v.range[1]) + '.';
+
   const draw = {
     // Two bars on one scale: event days against every other day.
     fed(v) {
@@ -20,7 +23,7 @@
         big: pct(v.rate), unit: 'of Fed decision days had a move of 1% or more',
         chart: '<div class="fn-bars">' + bar('Fed days', v.rate, v.hits, v.total, 'fn-ink') + bar('Other days', v.baseline, v.otherHits, v.otherTotal, 'fn-soft') + '</div>',
         title: v.label + ' moved at least 1% on ' + v.hits + ' of ' + v.total + ' Fed decision days',
-        note: 'That is ' + (v.rate / v.baseline).toFixed(1) + ' times as often as on other days.'
+        note: 'That is ' + (v.rate / v.baseline).toFixed(1) + ' times as often as on other days. ' + sample(v)
       };
     },
     // One square per release, so a rare move looks rare.
@@ -28,13 +31,13 @@
       const cols = 25;
       let cells = '';
       for (let i = 0; i < v.total; i++) cells += '<rect x="' + (i % cols) * 12.8 + '" y="' + Math.floor(i / cols) * 12.8 + '" width="10.4" height="10.4" rx="2" class="' + (i < v.hits ? 'fn-ink' : 'fn-soft') + '"/>';
-      const gap = v.rate - v.baseline;
+      const unclear = v.range[0] <= v.otherRange[1] && v.otherRange[0] <= v.range[1];
       return {
         big: v.hits + ' of ' + v.total, unit: 'jobless claims days had a move of 1% or more',
         chart: '<svg viewBox="0 0 ' + (cols * 12.8 - 2.4) + ' ' + (Math.ceil(v.total / cols) * 12.8 - 2.4) + '" role="img" aria-label="' + v.hits + ' of ' + v.total + ' release days had a move of at least 1%">' + cells + '</svg>'
           + '<p class="fn-key"><span><i class="fn-ink"></i>Moved 1% or more</span><span><i class="fn-soft"></i>Smaller move</span></p>',
         title: v.label + ' moved at least 1% on ' + pct(v.rate) + ' of US jobless claims days',
-        note: 'On other days it was ' + pct(v.baseline) + (Math.abs(gap) < 2.5 ? ', a small difference.' : gap > 0 ? ', so big moves were more common on release days.' : ', so big moves were less common on release days.')
+        note: 'On other days it was ' + pct(v.baseline) + (unclear ? ', a difference that may be chance.' : v.rate > v.baseline ? ', so big moves were more common on release days.' : ', so big moves were less common on release days.') + ' ' + sample(v)
       };
     },
     // Distance below the previous high through 2020.

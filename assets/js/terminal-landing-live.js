@@ -181,9 +181,12 @@
   }
   function renderQuotes(data) {
     if(!data?.quotes || !window.FynxTerminalData.instruments.some(instrument=>data.quotes[instrument.symbol])) throw Error('No verified quotes available.');
-    const target=$('landingQuoteRows');target.replaceChildren();
+    const target=$('landingQuoteRows'),previous=new Map([...target.querySelectorAll('tr[data-symbol]')].map(row=>[row.dataset.symbol,row]));target.replaceChildren();
     for(const instrument of window.FynxTerminalData.instruments.slice(0,5)){
       const row=node('tr'),name=node('td'),last=node('td'),change=node('td'),q=data.quotes[instrument.symbol];
+      // One missing instrument keeps its last dated price instead of an empty row.
+      const kept=!q&&previous.get(instrument.symbol);if(kept){target.append(kept);continue;}
+      row.dataset.symbol=instrument.symbol;
       name.append(node('strong',instrument.shortName),node('small',instrument.name));
       if(q){
         const a=node('a',q.price.toLocaleString('en-US',{minimumFractionDigits:['EURUSD=X','GBPUSD=X'].includes(q.symbol)?4:2,maximumFractionDigits:['EURUSD=X','GBPUSD=X'].includes(q.symbol)?4:2}));a.href=q.sourceURL;a.target='_blank';a.rel='noopener noreferrer';a.title=q.source+' · '+q.currency;
@@ -194,7 +197,7 @@
       row.append(name,last,change);target.append(row);
     }
     quoteSnapshotSeen = true;
-    $('landingQuoteStatus').textContent=(data.stale?'Saved quotes. ':'')+'Global indicative instruments, independent of your news edition. ETFs are fund prices. Quote times are local. Changes follow each source’s comparison period. Checks every 15 minutes.';
+    $('landingQuoteStatus').textContent=(data.stale?'Saved quotes. ':'')+'Global indicative instruments for research, not for placing orders. ETFs are fund prices. Quote times are local. Changes follow each source’s comparison period. Checks every 15 minutes.';
   }
   function start(){
     if(!$('landingLiveNews')||!window.FynxTerminalData)return;
@@ -204,7 +207,7 @@
         $('landingQuoteStatus').textContent='Quote refresh failed. Previously loaded quote values remain visible and may be out of date. Check their source timestamps or retry in the research heat map.';
       } else {
         $('landingQuoteRows').innerHTML=staticQuotes;
-        $('landingQuoteStatus').textContent='Prices refresh automatically. Open the research heat map for the full market view.';
+        $('landingQuoteStatus').textContent='Saved prices, each with its own date. They refresh automatically when the live feed answers. For research, not for placing orders.';
       }
     });quotes();
     document.addEventListener('fynx:terminal-quotes',event=>{try{renderQuotes(event.detail);}catch{/* [site-qa] run 112: an empty snapshot keeps the existing rows/status (set by quotes() above) instead of throwing an uncaught error */}});
