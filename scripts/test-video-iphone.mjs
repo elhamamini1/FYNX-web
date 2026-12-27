@@ -36,9 +36,11 @@ try{
   const look=()=>run(`const v=document.querySelector('#t video,.crs-film video'),f=document.querySelector('.crs-fail');return {time:v.currentTime,ready:v.readyState,net:v.networkState,paused:v.paused,code:v.error&&v.error.code,message:v.error&&v.error.message,play:window.__play||'',note:f&&!f.hidden?f.textContent:''}`);
   const report=(name,r)=>{const ok=r.time>.3&&!r.code;console.log((ok?'ok   ':'FAIL ')+name,JSON.stringify(r));if(!ok)failures.push(name);};
   await call('POST',base+'/url',{url:SITE+'/about'});await wait(3000);
-  for(const file of ['fynx-terminal-tour-720.mp4','course/01.mp4','course/02.mp4','course/05.mp4','course/36.mp4','tools/mcvar.mp4']){
-    await run(`document.getElementById('t')?.remove();const d=document.createElement('div');d.id='t';d.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#000';const v=document.createElement('video');v.controls=true;v.playsInline=true;v.preload='none';v.style.width='100%';v.src='/assets/media/'+arguments[0];d.append(v);v.onclick=()=>{window.__play='asked';v.play().then(()=>window.__play='playing',e=>window.__play=e.name+' '+e.message);};document.body.append(d);window.__play='';`,file);
-    await tap('#t video').catch(e=>console.log('tap',e.message));await run(`if(!window.__play){const v=document.querySelector('#t video');v.muted=true;v.onclick();}`);await wait(8000);report('live '+file,await look());
+  // A separate button starts the video, so Safari's own controls cannot pause it again.
+  for(const file of ['course/02.mp4','course/05.mp4','course/01.mp4','course/03.mp4','course/04.mp4','course/06.mp4','fynx-terminal-tour-720.mp4','terminal/markets-720.mp4','course/36.mp4','course/02.mp4','course/05.mp4']){
+    await run(`document.getElementById('t')?.remove();const d=document.createElement('div');d.id='t';d.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#000';const v=document.createElement('video');v.controls=true;v.playsInline=true;v.preload='none';v.style.width='100%';v.src='/assets/media/'+arguments[0];const b=document.createElement('button');b.id='go';b.textContent='Play';b.style.cssText='font-size:40px;padding:30px;display:block';window.__ev=[];window.__play='';const t0=()=>Math.round(performance.now()-window.__t);for(const e of ['loadstart','loadedmetadata','canplay','playing','stalled','suspend','abort','error','waiting'])v.addEventListener(e,()=>__ev.push(e+'@'+t0()));b.onclick=()=>{window.__t=performance.now();window.__play='asked';v.play().then(()=>window.__play='playing',e=>window.__play=e.name+' '+e.message);};d.append(v,b);document.body.append(d);`,file);
+    await tap('#go');let r;for(let i=0;i<45;i++){await wait(1000);r=await look();if(r.time>.3||r.code)break;}
+    r.events=(await run('return __ev')).join(' ');report('live '+file,r);
   }
   await shot('iphone-live');
   await call('POST',base+'/url',{url:'http://127.0.0.1:4180/terminal.html'});
