@@ -1,10 +1,12 @@
 {
-  "assets/css/terminal-course.css": "20261226-course-1",
+  "assets/css/terminal-course.css": "20261226-course-2",
   "assets/js/terminal/course-data.js": "20261226-course-1",
-  "assets/js/terminal/course.js": "20261226-course-1",
+  "assets/js/terminal/course.js": "20261226-course-2",
+  "assets/js/video-fallback.js": "20261226-video-1",
   "assets/js/terminal/setup.js": "20261226-course-1",
   "assets/js/terminal/iphone.js": "20261226-course-1",
   "assets/js/terminal/phone.js": "20261226-course-1",
-  "assets/js/plan-clips.js": "20261226-clips-1",
+  "assets/js/plan-clips.js": "20261226-clips-2",
+  "assets/css/terminal-builder.css": "20261226-builder-6",
   "assets/js/plan-tour.js": "20261226-tour-1"
 }

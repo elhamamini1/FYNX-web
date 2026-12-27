@@ -7,7 +7,7 @@ Made from the real product on 24 December 2026. Nothing is published or paid for
 | `journal-1200x628`, `journal-1080x1080` | Free trading journal | `/tools/trading-journal` |
 | `margin-1200x628`, `margin-1080x1080` | Free margin calculator | `/tools/margin` |
 | `terminal-1200x628`, `terminal-1080x1080` | Plus, Terminal Markets | `/pro` |
-| `/assets/media/fynx-free-tools.mp4` | 23-second film, no sound | `/pro` shows it |
+| `/assets/media/fynx-free-tools.mp4` | One-minute film with narration and captions | `/pro` shows it |
 
 - Add `?utm_source=newsletter` (or `app`) to links in email or the app, so visits are counted under that source.
 - The Terminal picture shows other publishers' headlines at small size. Use a picture without them before paying to run it.

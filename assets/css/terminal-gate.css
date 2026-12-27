@@ -72,12 +72,13 @@ html body .ftg-caption button[aria-pressed=true] svg {fill:var(--type)}
 html body .ftg-caption button:hover {color:var(--type);background:var(--tint)}
 html body.fx-terminal .ftg-caption a {font-weight:500;font-size:13px;padding:0}
 html body.fx-terminal .ftg-caption a:hover {text-decoration:underline}
-.ftg-film,.ftg-shot {position:relative;overflow:hidden;background:#050607;border-radius:12px;box-shadow:0 20px 46px -19px #1118254d,0 0 0 1px #7474744a,0 0 0 6px #80808012}
-.ftg-film video,.ftg-shot img {display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;cursor:pointer}
-.ftg-shot img {cursor:default}
-.ftg-film:fullscreen video {height:100%}
-.ftg-shot span,.ftg-film p {position:absolute;bottom:0;left:0;right:0;background:#000d;color:white;margin:0;padding:12px;text-align:center;font-size:13px}
-.ftg-controls {position:absolute;bottom:0;left:0;right:0;gap:12px;padding:18px 12px 6px;background:linear-gradient(transparent,#000e);color:#fff}
+.ftg-film {position:relative;overflow:hidden;background:#050607;border-radius:12px;box-shadow:0 20px 46px -19px #1118254d,0 0 0 1px #7474744a,0 0 0 6px #80808012}
+.ftg-film video {display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;cursor:pointer}
+.ftg-film:fullscreen {display:flex;flex-direction:column;border-radius:0}
+.ftg-film:fullscreen video {flex:1;min-height:0;aspect-ratio:auto}
+.ftg-film p {position:absolute;bottom:0;left:0;right:0;background:#000d;color:white;margin:0;padding:12px;text-align:center;font-size:13px}
+/* Below the picture, so the bar never covers the captions. */
+.ftg-controls {gap:12px;padding:3px 12px;background:#050607;color:#fff}
 html body .ftg-controls button {display:grid;place-items:center;min-width:38px;height:40px;color:white;font:600 13px Inter,sans-serif}
 html body .ftg-controls button:hover {color:var(--gold)}
 html body .ftg-controls input {min-width:20px;flex:1;margin:0;accent-color:var(--gold);cursor:pointer;padding:0;height:20px;border:0;background:transparent}
@@ -143,11 +144,11 @@ html body.fx-terminal .ftg-entry a {text-decoration:underline;text-underline-off
   html body .ftg-caption button {padding:0 8px;font-size:12px;white-space:nowrap;gap:3px}
   html body.fx-terminal .ftg-caption a {font-size:0;gap:0;min-width:32px;justify-content:center}
   .ftg-caption a svg {width:18px}
-  .ftg-controls {gap:5px;padding:8px 4px 2px}
+  .ftg-controls {gap:5px;padding:2px 4px}
+  .ftg-caption button[aria-pressed=false] svg {display:none}
   html body .ftg-controls button {font-size:11px}
   .ftg-controls span {display:none}
-  .ftg-film,.ftg-shot {border-radius:7px}
-  .ftg-shot span {font-size:11px;padding:5px}
+  .ftg-film {border-radius:7px}
   html body .ftg-cover .member-wall {padding:32px 4vw 24px}
   html body .ftg-cover .ftg-desktop {margin:36px auto}
   html body .ftg-cover .ftg-desktop h2 {font-size:26px}

@@ -1,0 +1,37 @@
+name: Videos play in WebKit
+# iPhone Safari uses WebKit. Reads the public site only.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'assets/media/**'
+      - 'assets/js/terminal/course.js'
+      - 'assets/js/video-fallback.js'
+      - 'scripts/test-video-webkit.cjs'
+      - 'scripts/test-course-webkit.cjs'
+      - 'scripts/test-video-iphone.mjs'
+      - '.github/workflows/video-webkit.yml'
+permissions:
+  contents: read
+jobs:
+  webkit:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-audit --no-fund --no-package-lock playwright@1.66.1 && npx playwright install webkit
+      - continue-on-error: true
+        run: sudo safaridriver --enable && node scripts/test-video-iphone.mjs
+        timeout-minutes: 14
+      - run: node scripts/test-course-webkit.cjs
+        if: always()
+      - run: node scripts/test-video-webkit.cjs
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: course-webkit
+          path: ${{ runner.temp }}/*.png

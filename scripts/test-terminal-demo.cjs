@@ -74,9 +74,15 @@ async function exercise(browser,base,width,theme) {
     assert(await fit('.ftg-cover>header'));
     assert(await el('.ftg-film video').evaluate(v=>v.muted&&v.paused));
     await snap('home');
-    await click('[data-view="2"]');
-    await el('.ftg-shot img').evaluate(i=>i.decode());
-    await click('[data-view="0"]');
+    // Every tab swaps in its own video and poster, and only that tab is selected.
+    for(const [index,name] of [[1,'terminal/markets'],[2,'terminal/world'],[3,'terminal/ai-lab'],[4,'terminal/builder'],[0,'fynx-terminal-tour']]){
+      await click('[data-view="'+index+'"]');
+      const shown=await el('.ftg-film video').evaluate(v=>({src:new URL(v.src).pathname,poster:new URL(v.poster).pathname,muted:v.muted,tabs:[...document.querySelectorAll('[data-view]')].map(b=>b.getAttribute('aria-pressed')).join()}));
+      assert.equal(shown.src,'/assets/media/'+name+(width<=680?'-720':'')+'.mp4');
+      assert.equal(shown.poster,'/assets/media/'+name+'.webp');
+      for(const file of [name+'.mp4',name+'-720.mp4',name+'.webp'])assert(fs.existsSync(path.join(__dirname,'../assets/media',file)),file);
+      assert(shown.muted&&shown.tabs.split(',').every((on,i)=>(on==='true')===(i===index)));
+    }
     await click('.ftg-intro [data-try]');
     await snap('entry');
     await el('#ftg-email').fill('desk@invalid');

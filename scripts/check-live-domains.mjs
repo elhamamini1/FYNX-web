@@ -28,6 +28,13 @@ export const PAGES = [
   [PRIMARY + '/tools/position-size', PRIMARY + '/tools/position-size'], [PRIMARY + '/tools/market-holidays', PRIMARY + '/tools/market-holidays'],
   [BUSINESS + '/api/', BUSINESS + '/api/'], [BUSINESS + '/enterprise/', BUSINESS + '/enterprise/']
 ];
+// iPhone Safari refuses a video unless the server answers a small byte range with 206.
+export const VIDEOS = ['/assets/media/fynx-terminal-tour-720.mp4', '/assets/media/course/02.mp4', '/assets/media/course/36.mp4', '/assets/media/tools/mcvar-720.mp4'];
+export function judgeRange({status, range, length, type}) {
+  if (status !== 206) return `asked for 2 bytes, got status ${status} (${length || 'unknown'} bytes); iPhone Safari cannot play this`;
+  if (!/^bytes 0-1\/\d+$/.test(range || '')) return `content-range is ${range || 'missing'}`;
+  return type === 'video/mp4' ? null : `content type is ${type || 'missing'}`;
+}
 const SITEMAPS = [[PRIMARY, '/sitemap.xml'], [PRIMARY, '/intelligence/sitemap.xml'], [BUSINESS, '/sitemap.xml']];
 
 export function judgeRedirect({status, location, from}, expected) {
@@ -58,6 +65,11 @@ async function main() {
     const locs = [...(await r.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
     if (!locs.length) return 'no addresses listed';
     const wrong = locs.filter(u => !u.startsWith(origin + '/')); return wrong.length ? `${wrong.length} addresses on another host, such as ${wrong[0]}` : null;
+  });
+  for (const path of VIDEOS) for (const origin of [PRIMARY, BUSINESS]) await attempt('video ' + origin + path, async () => {
+    const r = await fetch(origin + path, {headers: {Range: 'bytes=0-1', 'User-Agent': 'FYNX-domain-check/1.0 (+https://fynxnews.com/contact)'}, signal: AbortSignal.timeout(20000)}), h = name => r.headers.get(name); await r.body?.cancel();
+    console.log(`     ${r.status} ${r.url} range=${h('content-range')} length=${h('content-length')} accept=${h('accept-ranges')} encoding=${h('content-encoding')} cache=${h('cf-cache-status') || h('x-cache')} type=${h('content-type')} server=${h('server')}`);
+    return judgeRange({status: r.status, range: h('content-range'), length: h('content-length'), type: h('content-type')});
   });
   await attempt('robots.txt names the primary sitemap', async () => (await (await get(PRIMARY + '/robots.txt')).text()).includes(PRIMARY + '/sitemap.xml') ? null : 'sitemap line missing');
   // The Firebase web configuration is public. Google sign-in and verification links fail on a domain missing here.
