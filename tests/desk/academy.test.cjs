@@ -41,3 +41,25 @@ test('all three indexed lectures have timed captions and valid linked practice',
    let last=-1;for(const [,time,k] of rows){assert.ok(time>last&&time<duration&&A.cases[k]);last=time;}
  }
 });
+test('redrawing a lesson preserves its decision memo without writing it to course storage',()=>{
+ const {JSDOM}=require('jsdom');
+ const dom=new JSDOM('<div id="course"></div>',{url:'https://example.test/learn/paths',runScripts:'outside-only'});
+ try{
+  const w=dom.window;
+  w.eval(fs.readFileSync(__dirname+'/../../assets/js/desk/common.js','utf8'));
+  w.FynxAcademy=A;w.FynxLabs=L;
+  w.eval(fs.readFileSync(__dirname+'/../../assets/js/desk/exercises.js','utf8'));
+  const course=w.document.getElementById('course');
+  const open=id=>{
+    course.innerHTML='<ol class="dk-steps"><li><details></details></li></ol>';
+    w.FynxExercises.attach(course,{id,title:id});
+    return course.querySelector('textarea');
+  };
+  const memo=open('price-decisions');
+  memo.value='Compare hurdle rates';memo.dispatchEvent(new w.Event('input'));
+  assert.equal(open('capital-decisions').value,'');
+  assert.equal(open('price-decisions').value,'Compare hurdle rates');
+  assert.equal(w.localStorage.length,0);
+  assert.equal(w.sessionStorage.length,0);
+ } finally { dom.window.close(); }
+});

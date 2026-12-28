@@ -26,9 +26,14 @@ window.FynxExercises=(()=>{
    x.oninput=()=>{feedback.textContent='';y.value='';};
    return el('div',{class:'fv'},el('div',{class:'fv-fields'},label,answer),row(btn('Check answer',()=>check(false)),btn('Show calculation',()=>check(true)),btn('Reset',()=>{x.value=c.initial;x.oninput();})),feedback,row(link('Open in model',c.href),link(...A.sources[c.ref],true)));
  }
+ // Marking a step redraws the course. Keep its memo only in this page
+ // instance and never add it to the shared progress or account record.
+ const memos=new Map();
  function attach(view,p){
    const memo=el('textarea',{'aria-label':'Decision memo',rows:6,style:'width:100%'});
-   view.querySelector('.dk-steps li:last-child details').append(memo,row(btn('Download memo',()=>D.download('FYNX-'+p.id+'.txt',p.title+'\n'+memo.value)),btn('Print assignment',()=>window.print())));
+   memo.value=memos.get(p.id)||'';
+   memo.oninput=()=>memos.set(p.id,memo.value);
+   view.querySelector('.dk-steps li:last-child details').append(note('This text stays on the open page. Download it before reloading or leaving.'),memo,row(btn('Download memo',()=>D.download('FYNX-'+p.id+'.txt',p.title+'\n'+memo.value)),btn('Print assignment',()=>window.print())));
    if(['corporate','valuation','philosophies'].includes(p.id))view.append(video(p.id==='philosophies'?'practice':p.id));
  }
  function video(id){

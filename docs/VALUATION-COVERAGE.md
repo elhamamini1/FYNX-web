@@ -108,7 +108,7 @@ The release packages must carry both new model modules alongside the consumer co
 
 | Suite | Passed |
 |---|---|
-| Desk and Learn | 188 |
+| Desk and Learn | 189 |
 | Investing | 33 |
 | Accounts | 113 |
 | Consumer access and policy | 251 |
@@ -117,7 +117,7 @@ The release packages must carry both new model modules alongside the consumer co
 | SEO and discovery | 149 |
 | Release assets, routes and saved state | 81 |
 
-At the original web baseline, the desk suite passed 175 checks and investing passed 24. The final eight local commands below reported 1127 passing tests combined with zero reported failures or skips. Counts are per command and may overlap. The normal build completed with NODE_OPTIONS=--max-old-space-size=5900 after exhausting the default heap. The independent site build also passed.
+At the original web baseline, the desk suite passed 175 checks and investing passed 24. The final eight local commands below reported 1128 passing tests combined with zero reported failures or skips. Counts are per command and may overlap. The normal build completed with NODE_OPTIONS=--max-old-space-size=5900 after exhausting the default heap. The independent site build also passed.
 
 Packaged public audit covered 2,412 pages, 138,583 links and five sitemaps with zero errors and two warnings for dynamic content at /account-settings and /terminal. A separate public link audit covered 166,356 references across 2,315 source pages. Some generator tests logged CSS parsing warnings. Tool coverage reported 72 public tools, nine Pro products and three legacy URLs.
 
@@ -130,6 +130,10 @@ The illustrative archived AAPL replay used FY 2026 and the 2026-12-28 02:47 UTC 
 Both workbooks opened in LibreOffice. Checked 31 exercise rows against the web outputs, 22 additional cells against independent calculations, all five CSV rows and full-precision scenarios before and after editing growth. Reviewed the one-page PDF. The files use invented practice inputs.
 
 Unsigned iOS simulator build-for-testing passed. testValuationParity and testValuationGuest passed on iPhone 17 Pro and iPhone SE third generation running iOS 26.5. The guest journey opened Calculators and the worked case. These were targeted tests. No physical device, StoreKit renewal, broker login or cloud sync was exercised.
+
+A later exercise sweep checked all 31 answer fields, rejection of blank inputs, resets, five quizzes and certificate persistence in Chrome and WebKit at 375 pixels. Completing a step initially cleared the decision memo. The fix preserves the text in the open page across redraws and keeps it out of localStorage and sessionStorage. This last Learn change was verified in the browser and desk suite after the full build.
+
+Eight additional native checks ran locally using the existing workflow scripts for Weekly, portfolio statements and activity, the news image pipeline and shared feed, Today refresh, News Radar and journal CSV. All returned success. These checks are separate from the eight web commands. The full remote guest UI smoke job remains unverified.
 
 Account tests initially used old unversioned module imports, profile paths and a stale price. The test-only resolver now accepts the versioned identity import and leaves the absolute Firebase import external. Assertions use the actual profile routes and catalog amount. Server purchase logic and pricing are unchanged.
 
