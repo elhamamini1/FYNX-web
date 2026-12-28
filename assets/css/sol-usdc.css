@@ -1,0 +1,83 @@
+/* Trading costs only. Use the desk's type, surfaces and monochrome controls. */
+#sol-usdc {
+  container-type: inline-size;
+  scroll-margin-top: 88px;
+  color: var(--fynx-text);
+  font-variant-numeric: tabular-nums;
+}
+#sol-usdc .sol-head, #sol-usdc .sol-source {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
+}
+#sol-usdc .sol-head span, #sol-usdc .sol-source, #sol-usdc p, #sol-usdc .sol-caption {
+  color: var(--fynx-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0;
+}
+#sol-usdc .sol-head span, #sol-usdc .sol-source strong { color: var(--fynx-text); font-weight: 550 }
+#sol-usdc .sol-intro { margin: 5px 0 18px }
+#sol-usdc .sol-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  border: 1px solid var(--fynx-line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+#sol-usdc form, #sol-usdc .sol-output { padding: clamp(16px, 3cqi, 28px); min-width: 0; margin: 0 }
+#sol-usdc .sol-input { position: relative; margin: 7px 0 4px }
+#sol-usdc .sol-input span {
+  position: absolute;
+  inset: 0 14px 0 auto;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+#sol-usdc #sol-amount {
+  font: inherit;
+  font-size: 20px;
+  height: 52px;
+  padding: 8px 54px 8px 14px;
+  margin: 0;
+  border-radius: 5px;
+  width: 100%;
+}
+#sol-usdc button.primary { width: 100%; margin: 18px 0 0; border-radius: 5px; font-size: 14px }
+#sol-usdc :focus-visible { outline: 2px solid var(--fynx-text); outline-offset: 3px }
+#sol-usdc button:disabled { cursor: wait; opacity: .7 }
+#sol-usdc #sol-status:not(:empty) { margin: 12px 0 0; color: var(--fynx-text); font-weight: 550 }
+#sol-usdc .sol-private { margin-top: 14px }
+#sol-usdc .sol-output {
+  background: var(--fynx-panel-2);
+  border-left: 1px solid var(--fynx-line);
+  overflow-wrap: anywhere;
+}
+#sol-usdc .sol-empty { display: grid; align-content: center; gap: 10px }
+#sol-usdc .sol-empty p { max-width: 42ch }
+#sol-usdc .sol-empty strong { font-size: 17px; font-weight: 550 }
+#sol-usdc .sol-total {
+  font-size: clamp(30px, 5cqi, 44px);
+  letter-spacing: -.04em;
+  line-height: 1.2;
+  margin: 4px 0 16px;
+  font-weight: 550;
+}
+#sol-usdc .sol-total span { display: inline-block; font-size: 15px; letter-spacing: 0; margin-left: 8px }
+#sol-usdc dl { margin: 0 0 12px; padding: 8px 0; border-block: 1px solid var(--fynx-line) }
+#sol-usdc dl div { display: flex; flex-wrap: wrap; gap: 2px 12px; justify-content: space-between; padding: 4px 0; font-size: 13px }
+#sol-usdc dt small { display: block; color: var(--fynx-muted); font-size: 12px }
+#sol-usdc dd { margin: 0; font-weight: 600 }
+#sol-usdc .sol-cost { margin-bottom: 5px }
+#sol-usdc .sol-source { margin-top: 10px; font-size: 12px }
+@container (max-width: 670px) {
+  #sol-usdc .sol-grid { grid-template-columns: minmax(0, 1fr) }
+  #sol-usdc .sol-output { border-left: 0; border-top: 1px solid var(--fynx-line) }
+  #sol-usdc .sol-private { margin-top: 10px }
+  #sol-usdc button.primary { margin-top: 12px }
+}
+@media print { #sol-usdc { display: none } }

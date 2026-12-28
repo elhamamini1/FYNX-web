@@ -8,8 +8,15 @@
     "enabled": false
   },
   "vars": {
-    "MOVE": "enabled"
+    "MOVE": "enabled",
+    "SOL_USDC_PILOT": "disabled"
   },
+  "durable_objects": {
+    "bindings": [{"name": "SOL_USDC", "class_name": "SolUsdcRelay"}]
+  },
+  "migrations": [
+    {"tag": "sol-usdc-v1", "new_sqlite_classes": ["SolUsdcRelay"]}
+  ],
   "routes": [
     {
       "pattern": "fynxnews.com",

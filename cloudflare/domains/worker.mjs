@@ -2,6 +2,9 @@ import {retained,business,forward,data,productLinks,sitemap} from './sections.mj
 import routes from './url-routes.json' with {type:'json'};
 import {permanentRedirect} from './redirects.mjs';
 import {moveResponse} from './domain-move.mjs';
+import {QUOTE_PATH} from '../../assets/js/finance/sol-usdc.mjs';
+import {quoteRoute} from './sol-usdc.mjs';
+export {SolUsdcRelay} from './sol-usdc.mjs';
 
 // The static sites continue to publish independently. Use their verified origin
 // names, never a hostname, path prefix or credentials supplied by a visitor.
@@ -40,6 +43,7 @@ export async function handle(request, env, originFetch=fetch) {
   const url=new URL(request.url), host=url.hostname;
   const target=origins.get(host);
   if (!target && host!=='www.'+main) return new Response('Unknown site',{status:404});
+  if (host===main && url.pathname===QUOTE_PATH) return quoteRoute(request,env);
   if (!['GET','HEAD'].includes(request.method)) {
     if (request.method==='OPTIONS') return new Response(null,{status:204,headers:{Allow:'GET,HEAD,OPTIONS'}});
     return new Response(null,{status:405,headers:{Allow:'GET,HEAD,OPTIONS'}});
@@ -90,7 +94,13 @@ export async function handle(request, env, originFetch=fetch) {
     if (type.includes('html') && url.search) out.set('Cache-Control','private, no-store');
     let text=null;
     if (request.method!=='HEAD' && response.body) {
-      const source=await response.text();
+      let source=await response.text();
+      if (host===main && url.pathname==='/tools/trading-costs' && type.includes('html')
+          && response.ok && env.SOL_USDC_PILOT==='enabled' && env.SOL_USDC) {
+        source=source.replace('data-finance="trading-costs"', 'data-finance="trading-costs" data-sol-usdc')
+          .replace('</head>', '<link rel="stylesheet" href="/assets/css/sol-usdc.css?v=1"></head>');
+        out.set('Cache-Control','private, no-store');
+      }
       text=rewrite(host===main && url.pathname==='/sitemap.xml' ? sitemap(source,false):source);
     }
     return new Response(text,{status:response.status,headers:out});
