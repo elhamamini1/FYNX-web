@@ -1,0 +1,157 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.000
+A regulated bank retains part of profit to meet capital requirements. Value sustainable dividends
+
+00:00:04.000 --> 00:00:09.000
+or book equity plus excess earnings. A $2 dividend next year at 10% equity
+
+00:00:09.000 --> 00:00:14.000
+cost and 2% growth gives $25. Use operating DCF for factories, scenarios for private
+
+00:00:14.000 --> 00:00:19.000
+firms and contingent claims for staged projects. Next dividend per share ($) = 2
+
+00:00:19.000 --> 00:00:25.000
+A low payout can make the dividend estimate much smaller than cash available to
+
+00:00:25.000 --> 00:00:32.000
+shareholders. Never deduct bank deposits again as industrial debt. Dividend value ($) = 25.00
+
+00:00:32.000 --> 00:00:35.000
+Change one assumption. Next dividend per share ($) moves from 2 to 3. Keep
+
+00:00:35.000 --> 00:00:38.000
+every other input fixed. The result moves from 25.00 to 37.50. x/(0.10-0.02)
+
+00:00:38.000 --> 00:00:42.000
+→   37.50
+
+00:00:42.000 --> 00:00:48.000
+Start with $100m EBIT, pay 25% tax and add $8m depreciation. Subtract $20m capital
+
+00:00:48.000 --> 00:00:54.000
+expenditure and $3m extra inventory. The $60m left serves lenders and equity owners. Capital
+
+00:00:54.000 --> 00:01:01.000
+expenditure ($m) = 20
+
+00:01:01.000 --> 00:01:07.000
+Use operating earnings before interest. To move to equity, subtract after-tax interest and add
+
+00:01:07.000 --> 00:01:14.000
+net new borrowing, then use the equity return. FCFF ($m) = 60.00
+
+00:01:14.000 --> 00:01:17.000
+Change one assumption. Capital expenditure ($m) moves from 20 to 21. Keep every other
+
+00:01:17.000 --> 00:01:20.000
+input fixed. The result moves from 60.00 to 59.00. 100*0.75+8-x-3   →
+
+00:01:20.000 --> 00:01:24.000
+ 59.00
+
+00:01:24.000 --> 00:01:30.000
+At the end of year five, sustainable next-year cash is $80m. A 10% discount
+
+00:01:30.000 --> 00:01:36.000
+rate and 2% growth imply $1,000m at that date. A 10% return on new
+
+00:01:36.000 --> 00:01:43.000
+capital requires 20% reinvestment to support that growth. Long-term growth (%) = 2
+
+00:01:43.000 --> 00:01:47.000
+Divide next year’s normalized flow by the positive spread. Discount the result back five
+
+00:01:47.000 --> 00:01:51.000
+years. When growth approaches the required return, small errors dominate. Terminal value ($m) =
+
+00:01:51.000 --> 00:01:56.000
+1000.00
+
+00:01:56.000 --> 00:01:59.000
+Change one assumption. Long-term growth (%) moves from 2 to 3. Keep every other
+
+00:01:59.000 --> 00:02:02.000
+input fixed. The result moves from 1000.00 to 1142.86. 80/(0.10-x/100)   →
+
+00:02:02.000 --> 00:02:06.000
+ 1142.86
+
+00:02:06.000 --> 00:02:12.000
+Eligible EV / EBITDA observations of 6, 8 and 10 give a median of
+
+00:02:12.000 --> 00:02:18.000
+8. At $20m EBITDA the business is worth $160m. With $40m net debt and
+
+00:02:18.000 --> 00:02:25.000
+10m shares that implies $12 per share. Net debt ($m) = 40
+
+00:02:25.000 --> 00:02:29.000
+Remove the subject and duplicates. Match dates, accounting and currency. A three-firm range is
+
+00:02:29.000 --> 00:02:33.000
+thin. Compare margins and growth before relying on the median. Peer value per share
+
+00:02:33.000 --> 00:02:38.000
+($) = 12.00
+
+00:02:38.000 --> 00:02:41.000
+Change one assumption. Net debt ($m) moves from 40 to 41. Keep every other
+
+00:02:41.000 --> 00:02:44.000
+input fixed. The result moves from 12.00 to 11.90. (8*20-x)/10   →
+
+00:02:44.000 --> 00:02:48.000
+ 11.90
+
+00:02:48.000 --> 00:02:54.000
+A producer reported margins of 6%, 12% and 24% through a cycle. At equal
+
+00:02:54.000 --> 00:03:00.000
+sales their mean is 14%. On $200m sales that gives $28m normalized profit before
+
+00:03:00.000 --> 00:03:07.000
+tax. Compare segment assumptions to uncover hidden complexity. Normalized margin (%) = 14
+
+00:03:07.000 --> 00:03:13.000
+Use mid-cycle volume as well as margin. The latest boom year alone overstates profitability.
+
+00:03:13.000 --> 00:03:20.000
+Weight by sales when scales differ. Normalized EBIT ($m) = 28.00
+
+00:03:20.000 --> 00:03:23.000
+Change one assumption. Normalized margin (%) moves from 14 to 15. Keep every other
+
+00:03:23.000 --> 00:03:26.000
+input fixed. The result moves from 28.00 to 30.00. 200*x/100   →
+
+00:03:26.000 --> 00:03:30.000
+ 30.00
+
+00:03:30.000 --> 00:03:36.000
+Fictional Harbor Tools earns $200m EBIT on $1bn sales. Tax consumes $50m and reinvestment
+
+00:03:36.000 --> 00:03:42.000
+$50m. Flat $100m annual FCFF at 10% gives $1bn enterprise value. Add $100m excess
+
+00:03:42.000 --> 00:03:49.000
+cash, subtract $200m debt and divide by 50m shares. Diluted shares (m) = 50
+
+00:03:49.000 --> 00:03:53.000
+The original answer is $18. A split doubles shares and halves value per share.
+
+00:03:53.000 --> 00:03:57.000
+Use the worked example in Fair Value, change WACC and explain the new range.
+
+00:03:57.000 --> 00:04:02.000
+Value per share ($) = 18.00
+
+00:04:02.000 --> 00:04:05.000
+Change one assumption. Diluted shares (m) moves from 50 to 51. Keep every other
+
+00:04:05.000 --> 00:04:08.000
+input fixed. The result moves from 18.00 to 17.65. (100/0.1+100-200)/x   →
+
+00:04:08.000 --> 00:04:12.000
+ 17.65

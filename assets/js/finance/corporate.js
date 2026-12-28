@@ -56,19 +56,22 @@
   };
 
   pages['company-valuation'] = (root, add) => {
-    const loader = el('section', {class: 'mn-block'}), status = el('p', {role: 'status', class: 'mn-note'}), input = el('input', {type: 'text', id: 'mn-ticker', maxlength: 10, autocapitalize: 'characters', autocomplete: 'off'}), find = el('form', {class: 'mn-form'}, el('div', {class: 'mn-fields'}, el('div', {class: 'mn-field'}, el('label', {for: 'mn-ticker'}, 'US stock ticker'), input)), el('div', {class: 'actions'}, el('button', {type: 'submit', class: 'primary'}, 'Fill in from the annual report'))); let dcf;
+    const loader = el('section', {class: 'mn-block'}), status = el('p', {role: 'status', class: 'mn-note'}), input = el('input', {type: 'text', id: 'mn-ticker', maxlength: 10, autocapitalize: 'characters', autocomplete: 'off'}), find = el('form', {class: 'mn-form'}, el('div', {class: 'mn-fields'}, el('div', {class: 'mn-field'}, el('label', {for: 'mn-ticker'}, 'US stock ticker'), input)), el('div', {class: 'actions'}, el('button', {type: 'submit', class: 'primary'}, 'Fill in from the annual report'))); let dcf, generation = 0;
     loader.append(heading('Start from a real company'), note('Optional. Loads revenue, cash and debt from the latest annual report filed with the SEC. You choose growth, margin and the discount rate.'), find, status); root.append(loader);
     find.addEventListener('submit', async e => {
-      e.preventDefault(); const sym = input.value.trim().toUpperCase(); if (!/^[A-Z][A-Z.\-]{0,9}$/.test(sym)) { status.textContent = 'Enter a US ticker, for example AAPL.'; return; }
+      e.preventDefault(); const id = ++generation;
+      dcf.form.load({revenue:'', cash:'', debt:'', shares:'', price:''});
+      const sym = input.value.trim().toUpperCase(); if (!/^[A-Z][A-Z.\-]{0,9}$/.test(sym)) { status.textContent = 'Enter a US ticker, for example AAPL.'; return; }
       status.textContent = 'Reading the filing. This can take up to 20 seconds.';
       try {
-        const list = (await D.research('?action=directory')).companies, alt = [sym, sym.replace('-', '.'), sym.replace('.', '-')], co = list.find(c => String(c.symbol || '').toUpperCase().split(/\s*,\s*/).some(x => alt.includes(x))); if (!co) { status.textContent = `${sym} is not in the SEC directory of US-listed companies.`; return; }
+        const list = (await D.research('?action=directory')).companies, alt = [sym, sym.replace('-', '.'), sym.replace('.', '-')], co = list.find(c => String(c.symbol || '').toUpperCase().split(/\s*,\s*/).some(x => alt.includes(x))); if (id !== generation) return; if (!co) { status.textContent = `${sym} is not in the SEC directory of US-listed companies.`; return; }
         const f = await D.research('?action=financials&cik=' + co.cik), p = f.periods[0], a = f.annual[p] || {}, v = k => a[k]?.value; if (!v('revenue')) throw Error();
-        // Diluted share count is not in this feed, so it is worked out from net income and diluted earnings per share.
-        const shares = v('income') && v('eps') ? v('income') / v('eps') : null, debt = (v('longTermDebt') || 0) + (v('currentDebt') || 0), last = f.annual[f.periods[1]]?.revenue?.value;
-        dcf.form.load({revenue: String(v('revenue') / 1e6), cash: String((v('cash') || 0) / 1e6), debt: String(debt / 1e6), ...(shares > 0 ? {shares: String(Math.round(shares / 1e4) / 100)} : {})});
-        status.textContent = `${f.name}, year ended ${day(p)}. Amounts are in millions of US dollars.${last ? ` Revenue changed ${pct((v('revenue') / last - 1) * 100, 1)} from the year before.` : ''}${v('income') ? ` Net profit was ${pct(v('income') / v('revenue') * 100, 1)} of revenue.` : ''} ${shares > 0 ? 'Shares are estimated from net income and earnings per share.' : 'Enter the share count yourself.'}${v('longTermDebt') === undefined ? ' No long-term debt figure was found, so check that field.' : ''} Source: SEC 10-K.`;
-      } catch (_) { status.textContent = 'The SEC figures could not be loaded right now. You can type them in below.'; }
+        if (id !== generation) return;
+        const shares = v('shares') ?? (Math.abs(v('eps')) > .01 ? v('income') / v('eps') : null);
+        const debt = [v('longTermDebt'), v('currentDebt')].every(Number.isFinite) ? v('longTermDebt') + v('currentDebt') : null, last = f.annual[f.periods[1]]?.revenue?.value;
+        dcf.form.load({revenue: String(v('revenue') / 1e6), cash: Number.isFinite(v('cash')) ? String(v('cash') / 1e6) : '', debt: debt === null ? '' : String(debt / 1e6), shares: shares > 0 ? String(shares / 1e6) : ''});
+        status.textContent = `${f.name}, year ended ${day(p)}. Amounts are in millions of US dollars.${last ? ` Revenue changed ${pct((v('revenue') / last - 1) * 100, 1)} from the year before.` : ''}${v('income') ? ` Net profit was ${pct(v('income') / v('revenue') * 100, 1)} of revenue.` : ''} ${v('shares') > 0 ? 'Weighted average diluted shares.' : shares > 0 ? 'Shares are estimated from net income and earnings per share.' : 'Enter the share count yourself.'}${debt === null ? ' Debt is incomplete. Enter total debt.' : ''} Source: SEC 10-K.`;
+      } catch (_) { if (id !== generation) return; status.textContent = 'The SEC figures could not be loaded right now. You can type them in below.'; }
     });
     dcf = add({key: 'dcf', title: 'Discounted cash flow', intro: 'Use the same unit for every amount, such as millions.', fields: {revenue: field('Revenue last year', '1000', {over: true}), growth: growth('Growth next year, %', '10'), terminal: growth('Long-run growth, %', '2.5', {max: 20}), margin: field('Operating margin, %', '18', {min: -100, max: 100}), tax: rate('Tax, %', '21'), reinvest: field('Reinvested for each 100 of new sales', '40', {max: 1000}), wacc: rate('Discount rate, %', '9', {over: true}), years: whole('Years of forecast', '10', {min: 1, max: 30}), debt: field('Debt', '300'), cash: field('Cash', '120'), shares: field('Shares', '100', {over: true}), price: field('Share price today', '0', opt)},
       compute: v => { const r = F.dcf(v); return r.error ? r : {...r, implied: v.price ? F.impliedGrowth(v, v.price) : null}; },

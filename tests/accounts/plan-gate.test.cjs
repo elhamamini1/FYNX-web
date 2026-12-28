@@ -51,7 +51,7 @@ test('meetsPlan ordering: Professional covers every tier, lower tiers do not rea
   assert.equal(meetsPlan('pro','pro'),true);assert.equal(meetsPlan('plus','pro'),false);assert.equal(meetsPlan(null,'pro'),false);assert.equal(meetsPlan('pro','plus'),true);
 });
 test('Stripe resolver only trusts an active, paid, live, correctly priced subscription owned by this member',async()=>{
-  const price={id:PRICES.pro,livemode:true,currency:'usd',unit_amount:3099,type:'recurring',recurring:{interval:'month',interval_count:1,usage_type:'licensed'}};
+  const price={id:PRICES.pro,livemode:true,currency:'usd',unit_amount:require('../../backend/consumer-core.cjs').PLANS.pro.cents,type:'recurring',recurring:{interval:'month',interval_count:1,usage_type:'licensed'}};
   const sub=over=>({customer:'cus_1',status:'active',livemode:true,metadata:{product:'fynx_consumer_live',fynx_uid:'alice',tier:'pro'},items:{data:[{quantity:1,price}]},latest_invoice:{livemode:true,customer:'cus_1',status:'paid'},...over});
   const make=(subs,profile={customer:'cus_1'})=>createConsumerPlanResolver({stripe:{subscriptions:{list:async()=>({data:subs})}},profileOf:async()=>profile,now});
   assert.equal(await make([sub()])('alice'),'pro');

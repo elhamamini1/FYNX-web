@@ -698,6 +698,7 @@ const proFaq = {
 };
 const proPrimary={analytics:'trading journal analytics',risk:'position risk planner',scenarios:'trading risk scenario comparison',review:'trading process review checklist',export:'trading journal CSV export',watchlist:'trading research watchlists',portfolio:'portfolio stress test calculator',simulation:'Monte Carlo trading drawdown simulator'};
 for(const [key,[name,tier,description,href]] of Object.entries(proCatalog)) {
+ if(key==='valuation')continue; // Public investing generator owns Fair Value.
  const g=proGuides[key];
  add({file:href.replace(/^\//,'')+'.html',h1:g.title,description:g.intro,name,catalogNames:[name],primaryKeyword:proPrimary[key],
    availability:'paid',category:'Pro',image:'pro',featureUrl:'/pro?tool='+key+'#workbench',audience:key==='analytics'||key==='export'?'Traders reviewing their own saved Journal records.':'Traders comparing explicit inputs and saving named research workspaces.',

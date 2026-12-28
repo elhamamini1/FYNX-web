@@ -8,12 +8,14 @@ const root = path.resolve(__dirname, '..'), V = '20261226-investing-1', url = p 
 const group = {pages, eyebrow: 'FYNX / INVESTING', menu: 'INVESTING', label: 'Investing tools', url};
 const SCRIPTS = ['desk/common.js', 'desk/investing-core.js', 'desk/investing-pages.js'].map(f => `<script src="/assets/js/${f}?v=${V}" defer></script>`).join('\n');
 function render(base, p) {
+  const extra = p.run === 'value' ? '<link rel="stylesheet" href="/assets/css/valuation.css?v=1"><script defer src="/assets/js/desk/valuation.js?v=1"></script><script defer src="/assets/js/desk/model.js?v=1"></script>' : ['ideas','checkup'].includes(p.run) ? '<script defer src="/assets/js/desk/valuation.js?v=1"></script>' : '';
   return shell(base, {...p, scripts: []}, group)
     .replace('id="desk-tool" tabindex="-1">', `id="desk-tool" tabindex="-1" data-invest="${p.run}">`)
     .replace(/(<link rel="stylesheet" href="\/assets\/css\/desk-pages\.css[^>]*>)/, `$1<link rel="stylesheet" href="/assets/css/investing.css?v=${V}">`)
-    .replace(/(<script src="\/assets\/js\/live-pulse\.js)/, () => `${SCRIPTS}\n<script src="/assets/js/live-pulse.js`);
+    .replace(/(<script src="\/assets\/js\/live-pulse\.js)/, () => `${extra}${SCRIPTS}\n<script src="/assets/js/live-pulse.js`);
 }
 function build() {
+  fs.copyFileSync(path.join(root,'backend/valuation.js'),path.join(root,'assets/js/desk/valuation.js'));
   const base = fs.readFileSync(path.join(root, 'tools/research-score.html'), 'utf8');
   for (const p of pages) { const html = render(base, p); if (!html.includes('investing-pages.js')) throw Error(p.file + ': the shell has changed and the scripts were not added'); fs.writeFileSync(path.join(root, p.file), html); }
   register(pages, url);

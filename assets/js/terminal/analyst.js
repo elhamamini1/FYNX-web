@@ -66,12 +66,20 @@
     const P = fin?.periods || [], A = fin?.annual || {}, val = (p, k) => A[p]?.[k]?.value;
     const years = P.filter(p => finite(val(p, 'revenue'))).slice(0, 6);
     if (years.length < 2) return null;
-    const p0 = years[0], rev = years.map(p => val(p, 'revenue')), fcf = years.map(p => finite(val(p, 'operatingCash')) ? val(p, 'operatingCash') - (val(p, 'capex') || 0) : NaN);
-    const income = val(p0, 'income'), eps = val(p0, 'eps'), shares = finite(income) && finite(eps) && Math.abs(eps) > 0.01 && income / eps > 0 ? income / eps : NaN;
+    const p0 = years[0], rev = years.map(p => val(p, 'revenue')), fcf = years.map(p => finite(val(p, 'operatingCash')) && finite(val(p, 'capex')) ? val(p, 'operatingCash') - val(p, 'capex') : NaN);
+    const income = val(p0, 'income'), eps = val(p0, 'eps'), shares = val(p0, 'shares') > 0 ? val(p0, 'shares') : finite(income) && finite(eps) && Math.abs(eps) > 0.01 && income / eps > 0 ? income / eps : NaN;
     const n = Math.min(3, rev.length - 1), cagr = rev[n] > 0 && rev[0] > 0 ? Math.pow(rev[0] / rev[n], 1 / n) - 1 : NaN;
-    const margins = years.slice(0, 3).map((p, i) => fcf[i] / rev[i]).filter(finite);
-    const debt = (val(p0, 'longTermDebt') || 0) + (val(p0, 'currentDebt') || 0), cash = val(p0, 'cash') || 0;
-    return {name: fin.name, year: p0, years, rev, fcf, income, eps, shares, cagr, fcfMargin: median(margins), netDebt: debt - cash, debt, cash, equity: val(p0, 'equity'), capexMissing: !finite(val(p0, 'capex')),
+    const margins = years.slice(0, 3).map((p, i) => {
+      const interest = val(p, 'interestExpense');
+      if (!finite(fcf[i])) return NaN;
+      if (finite(interest)) return (fcf[i] + interest * (1 - TAX)) / rev[i];
+      // Without interest expense, estimate FCFF from after-tax operating profit.
+      const ebit = val(p, 'operatingIncome');
+      return finite(ebit) ? (ebit - Math.max(0, ebit) * TAX) * .8 / rev[i] : NaN;
+    }).filter(finite);
+    const components = [val(p0, 'longTermDebt'), val(p0, 'currentDebt')].filter(finite);
+    const debt = components.length ? components.reduce((a,b)=>a+b) : NaN, cash = val(p0, 'cash');
+    return {partialDebt: components.length < 2, sharesEstimated: !(val(p0, "shares") > 0), name: fin.name, year: p0, years, rev, fcf, income, eps, shares, cagr, fcfMargin: median(margins), netDebt: debt - cash, debt, cash, equity: val(p0, 'equity'), capexMissing: !finite(val(p0, 'capex')),
       netMargin: finite(income) && rev[0] ? income / rev[0] : NaN, epsPrev: val(years[1], 'eps'), revPrev: rev[1]};
   }
   // Ten-year FCF DCF: growth fades linearly from g0 to the terminal rate, margin constant, Gordon terminal value.
@@ -134,7 +142,7 @@
     const years = fcfPath.length, entryEv = mcap * (1 + premium) + netDebt;
     if (!(fcf0 > 0) || !(entryEv > 0) || !years) return null;
     const debt0 = Math.min(leverage * fcf0, 0.65 * entryEv), equity0 = entryEv - debt0, multiple = entryEv / fcf0; let debt = debt0;
-    for (let t = 0; t < years; t++) { const interest = debt * rate; debt = Math.max(0, debt - (fcfPath[t] - interest * (1 - tax))); }
+    for (let t = 0; t < years; t++) { const interest = debt * rate; const spare = fcfPath[t] - interest * (1 - tax); if (spare < 0) return null; debt = Math.max(0, debt - spare); }
     const exitEv = multiple * fcfPath[years - 1], equity1 = exitEv - debt;
     return {entryEv, debt0, equity0, multiple, exitEv, debt1: debt, equity1, irr: equity1 > 0 ? Math.pow(equity1 / equity0, 1 / years) - 1 : -1, moic: equity1 / equity0};
   }
@@ -232,6 +240,7 @@
   async function valueRun(sym, peerList) {
     const fin = await T.loadFin(sym); const pf = profile(fin);
     if (!pf) throw new Error(`${sym}: SEC filings do not have enough annual US-GAAP data for a valuation (funds, foreign filers and many banks are not covered).`);
+    if (!finite(pf.netDebt) || !finite(pf.fcfMargin) || pf.capexMissing) throw Error(sym + ': incomplete debt, cash or cash-flow inputs. Use manual valuation below.');
     if (!finite(pf.shares)) throw new Error(`${sym}: could not derive the share count from the latest 10-K.`);
     const B = await loadBars(sym, '1d'), price = B.c[B.c.length - 1];
     let spyB = null;
@@ -453,16 +462,107 @@
     refresh();
     return details;
   }
-  async function renderValue(host, arg) {
+  // Mount the same editor used by Pro. Every request carries the verified
+  // account, and replies expire when the panel, draft or account changes.
+  function professionalEditor(parent, actions, symbol) {
+    const plan=window.FYNXPlan;
+    if (!plan || !plan.onChange || !plan.refresh) return;
+    const area=el('div'), launch=btn('Saved models & deals','fx-ql-btn',open);
+    parent.append(area);actions.append(launch);
+    let unsubscribe=null, observer=null, revision=0;
+    function clear(message='') {
+      revision++;
+      observer?.disconnect();unsubscribe?.();
+      area.replaceChildren();
+      if(message)area.append(note(message));
+      launch.disabled=false;
+    }
+    async function open(){
+      launch.disabled=true;
+      const op=++revision;
+      area.replaceChildren(note('Checking Professional access…'));
+      try{
+        await plan.ready();
+        const user=await plan.refresh();
+        if(!area.isConnected||revision!==op)return;
+        if(!user.verified||!user.uid||user.tier!=='pro')return clear('Professional access is required for saved versions and deal schedules. The free calculator above remains available.');
+        unsubscribe=plan.onChange(next=>{
+          if(next.uid!==user.uid||!next.verified||next.tier!=='pro')clear('Account changed. Reopen to check access.');
+        });
+        observer=new MutationObserver(()=>{if(!area.isConnected)clear();});
+        observer.observe(document.body,{childList:true,subtree:true});
+        if(!document.querySelector('link[href^="/assets/css/valuation.css"]')){
+          const style=el('link');style.rel='stylesheet';style.href='/assets/css/valuation.css?v=1';document.head.append(style);
+        }
+        if(!window.FynxValuation)await import('/assets/js/desk/valuation.js?v=1');
+        if(!window.FynxProValue)await import('/assets/js/pro-valuation.js?v=1');
+        if(!area.isConnected||revision!==op)return;
+        const request=data=>plan.server({...data,accountUid:user.uid});
+        const editor=el('div'),output=el('div'),message=el('p'),row=el('div','fx-ql-row'),versions=el('select','fx-an-in');
+        versions.setAttribute('aria-label','Saved valuation versions');
+        message.setAttribute('role','status');
+        const api=window.FynxProValue;
+        let form, records=[],busy=false;
+        function invalidate(){
+          revision++; output.replaceChildren();message.textContent='Unsaved changes';
+        }
+        function edit(previous){
+          invalidate();editor.replaceChildren();
+          form=api.mount(editor,previous?.input,invalidate,()=>true);
+          const link=editor.querySelector('a');
+          if(link)link.href='/tools/fair-value?symbol='+encodeURIComponent(symbol)+'#model';
+          if(previous){
+            api.render(output,previous.result,previous.input,true);
+            message.textContent='Opened saved version. Save creates a new version.';
+          }else message.textContent='Practice figures. Choose a saved version or import a local draft to work with company inputs.';
+        }
+        const active=t=>t===revision&&area.isConnected;
+        async function list(){
+          const t=revision;
+          try{
+            const res=await request({action:'list'});
+            if(!active(t))return;
+            records=res.items.filter(i=>i.product==='valuation'&&!i.locked&&i.input&&i.result);
+            versions.replaceChildren(new Option('Saved valuations ('+records.length+')',''));
+            records.forEach((item,i)=>versions.add(new Option(item.name+' · '+new Date(item.createdAt).toLocaleString(),String(i))));
+          }catch{if(active(t))message.textContent='Unable to refresh versions. Try again.';}
+        }
+        async function submit(action){
+          if(busy)return;
+          const input=form.get(),t=++revision;busy=true;
+          message.textContent=action==='save'?'Saving version…':'Running model…';output.replaceChildren();
+          try{
+            const res=await request({action,product:'valuation',input,name:String(input.label||'Valuation').slice(0,80)});
+            if(!active(t))return;
+            api.render(output,res.result,input,false);
+            message.textContent=action==='save'?'Version saved in Pro.':'Calculated. Save to keep this version.';
+            if(action==='save')await list();
+          }catch(e){if(active(t))message.textContent=e.message||'Could not run this model.';}
+          finally{busy=false;}
+        }
+        versions.onchange=()=>{if(versions.value!=='')edit(records[Number(versions.value)]);};
+        row.append(versions,btn('Refresh versions','fx-ql-btn',list),btn('Close editor','fx-ql-btn',()=>clear()));
+        area.replaceChildren(row,editor,btn('Run model','fx-ql-btn pri',()=>submit('run')),btn('Save version','fx-ql-btn',()=>submit('save')),message,output);
+        edit();await list();
+      }catch{if(revision===op||area.isConnected&&launch.disabled)clear('Could not open this editor. Check membership and retry.');}
+    }
+  }
+  async function renderValue(host, arg, section) {
+    if(!arg && !T.S?.cmp && T.S?.sym?.cls==='stock')arg=T.S.sym.symbol;
+    if(arg && SYM_RE.test(String(arg).toUpperCase()) && String(arg).toUpperCase()!==VV.sym)VV.peers='';
     if (arg && SYM_RE.test(String(arg).toUpperCase())) { VV.sym = String(arg).toUpperCase(); saveV(); }
     PG.setHead('VALUE', 'Valuation workbench', 'DCF bear/base/bull, the growth the price implies, sensitivity, trading comparables and a buyout check, from SEC filings');
     const wrap = el('div', 'fx-ql fx-ql-page'); host.append(wrap); const rerun = () => { if (wrap.isConnected) PG.rerender(); };
     const ic = el('div', 'fx-ql-card'); ic.append(el('h3', '', 'COMPANY'));
-    ic.append(symbolBox(VV.sym, s => { VV.sym = s; VV.peers = ''; saveV(); rerun(); }, 'US stock: AAPL, MSFT, NVDA, KO, XOM'));
-    ic.append(chips([['AAPL', 'Apple'], ['MSFT', 'Microsoft'], ['NVDA', 'Nvidia'], ['AMZN', 'Amazon'], ['GOOGL', 'Alphabet'], ['KO', 'Coca-Cola'], ['XOM', 'Exxon'], ['COST', 'Costco']], VV.sym, s => { VV.sym = s; VV.peers = ''; saveV(); rerun(); }));
+    ic.append(symbolBox(VV.sym, s => { VV.sym = s; VV.peers = ''; saveV(); PG.replaceTopArg ? PG.replaceTopArg(s) : rerun(); }, 'US stock: AAPL, MSFT, NVDA, KO, XOM'));
+    ic.append(chips([['AAPL', 'Apple'], ['MSFT', 'Microsoft'], ['NVDA', 'Nvidia'], ['AMZN', 'Amazon'], ['GOOGL', 'Alphabet'], ['KO', 'Coca-Cola'], ['XOM', 'Exxon'], ['COST', 'Costco']], VV.sym, s => { VV.sym = s; VV.peers = ''; saveV(); PG.replaceTopArg ? PG.replaceTopArg(s) : rerun(); }));
     const pf = el('form', 'fx-ql-row'), pi = el('input', 'fx-an-in'); pi.style.width = '320px'; pi.value = VV.peers || peersOf(VV.sym).join(' '); pi.placeholder = 'Peers, e.g. MSFT GOOGL META'; pi.setAttribute('aria-label', 'Peers');
     const usePeers = el('button', 'fx-ql-btn', 'Use peers'); usePeers.type = 'submit';
-    pf.style.marginTop = '8px'; pf.append(el('label', '', 'Peers'), pi, usePeers); pf.addEventListener('submit', e => { e.preventDefault(); VV.peers = pi.value; saveV(); rerun(); }); ic.append(pf); wrap.append(ic);
+    pf.style.marginTop = '8px'; pf.append(el('label', '', 'Peers'), pi, usePeers); pf.addEventListener('submit', e => { e.preventDefault(); VV.peers = pi.value; saveV(); rerun(); }); ic.append(pf); const actions = el('div','fx-ql-row');
+    for (const [name,href] of [['FYNX Valuation · WACC & reverse DCF','/tools/fair-value?symbol='+encodeURIComponent(VV.sym)+'#model'],['Screen','/markets/stock-ideas#below-model'],['Sponsor & startup models','/pro?tool=valuation#workbench']]) {
+      const a = el('a','fx-ql-btn',name); a.href=href; actions.append(a);
+    }
+    ic.append(actions); wrap.append(ic); professionalEditor(ic,actions,VV.sym);
     const out = el('div'); out.style.cssText = 'display:flex;flex-direction:column;gap:12px'; wrap.append(out); out.append(note(`Reading ${VV.sym}’s 10-K data from SEC EDGAR, prices and peers…`));
     let r; try { r = await valueGet(VV.sym, peerArr()); } catch (e) { report('value', e); return out.replaceChildren(el('div', 'fx-sl-err', e.message || 'Valuation data unavailable.')); }
     if (!out.isConnected) return; out.replaceChildren();
@@ -473,7 +573,8 @@
     const imp = r.sc.implied, hist = r.pf.cagr;
     const v = el('div', 'fx-ql-verdict'); v.style.borderColor = color;
     v.textContent = `${finite(imp) ? `To justify ${usd(r.price)}, revenue would need to ${imp >= 0 ? 'grow' : 'shrink'} about ${pct(Math.abs(imp), 1)} a year at first (fading to 2.5%) with a ${pct(r.sc.m, 0)} free-cash-flow margin, against ${pct(hist, 1)} a year over the last ${Math.min(3, r.pf.rev.length - 1)} years. ${imp > hist + 0.05 ? 'The market is pricing in faster growth than the company has delivered.' : imp < hist - 0.05 ? 'The market is pricing in a slowdown; if growth simply continues, the shares look cheap.' : 'The price is roughly consistent with recent growth.'} ` : ''}The terminal value is ${pct(C.base.tvShare, 0)} of the base-case value, so long-run assumptions dominate${r.pf.capexMissing ? '; capital spending was not reported in the standard tag, so free cash flow may be overstated' : ''}. A DCF is a map of assumptions, not a price target.`;
-    out.append(v, customDcfCard(r));
+    const custom = customDcfCard(r);
+    out.append(v, custom);
     const ff = chartBox(80 + 5 * 34); out.append(card('FOOTBALL FIELD · VALUE PER SHARE BY METHOD (WHITE TICK = BASE OR PEER MEDIAN, DASHED = REFERENCE CLOSE)', ff, footballTable(r)));
     const two = el('div', 'fx-an-grid'), sg = chartBox(220), pc = chartBox(220); out.append(two);
     const sensitivity = card('SENSITIVITY · VALUE PER SHARE (ROWS: WACC CHANGE IN POINTS, COLUMNS: TERMINAL GROWTH)', sg, note(`Centre cell: WACC ${pct(C.base.wacc, 1)}, terminal growth 2.5%. Green cells are above today’s price.`));
@@ -483,6 +584,11 @@
     const casesTbl = table(['Assumption', 'Bear', 'Base', 'Bull'], [['Revenue growth, year 1', pct(C.bear.g0, 1), pct(C.base.g0, 1), pct(C.bull.g0, 1)], ['FCF margin', pct(C.bear.margin, 1), pct(C.base.margin, 1), pct(C.bull.margin, 1)], ['WACC', pct(C.bear.wacc, 1), pct(C.base.wacc, 1), pct(C.bull.wacc, 1)], ['Terminal growth', pct(C.bear.tg, 1), pct(C.base.tg, 1), pct(C.bull.tg, 1)], ['Enterprise value', big(C.bear.ev), big(C.base.ev), big(C.bull.ev)], ['Equity value', big(C.bear.equity), big(C.base.equity), big(C.bull.equity)], ['Per share', usd(C.bear.perShare), usd(C.base.perShare), usd(C.bull.perShare)], ['vs price', spct(C.bear.perShare / r.price - 1, 0), spct(up, 0), spct(C.bull.perShare / r.price - 1, 0)]]);
     const t2 = el('div', 'fx-an-grid'); out.append(t2);
     t2.append(card('DCF CASES', casesTbl), card('FROM THE FILINGS (SEC EDGAR, ANNUAL)', table(['Fiscal year', 'Revenue', 'Free cash flow', 'FCF margin'], r.pf.years.map((y, i) => [y.slice(0, 4), big(r.pf.rev[i]), big(r.pf.fcf[i]), pct(r.pf.fcf[i] / r.pf.rev[i], 1)]))));
+    const peerStart = el('div'); out.append(peerStart);
+    if (section === 'dcf' || section === 'comps') requestAnimationFrame(() => {
+      const item = section === 'dcf' ? custom : peerStart;
+      if (item.isConnected) item.scrollIntoView({block:'start'});
+    });
     if (r.comps.length) {
       const m = r.med, rows = [r.self, ...r.comps].map(c => [c.sym, big(c.cap), x(c.pe), x(c.ps), x(c.pfcf), pct(c.margin, 0), spct(c.growth, 0)]);
       rows.push(['Peer median', '', x(m('pe')), x(m('ps')), x(m('pfcf')), pct(m('margin'), 0), spct(m('growth'), 0)]);
@@ -493,7 +599,7 @@
     const betaNote = finite(r.beta)
       ? `Beta: ${r.beta.toFixed(2)} estimated from ${r.betaN} matching stock and SPY closing intervals. The discount rate uses ${r.sc.beta.toFixed(2)} after applying its bounds.`
       : `Beta unavailable (${r.betaN} matching stock and SPY closing intervals; at least 59 and varying benchmark returns are needed). The discount rate uses a 1.00 fallback, not an estimate.`;
-    out.append(card('METHOD', note(betaNote), ...['Free cash flow = operating cash flow − capital expenditure, from 10-K XBRL facts on SEC EDGAR. Shares = net income ÷ diluted EPS. Net debt = long-term debt (incl. current portion) − cash.', 'Base case: revenue growth starts at the 3-year average (capped at −5% to 25%) and fades in a straight line to 2.5% by year 10; free-cash-flow margin is the 3-year median; WACC uses CAPM (4.3% risk-free + beta × 5% equity premium, beta bounded 0.6–2) and 5.5% pre-tax debt cost. Bear: growth −4 pts, margin −15%, WACC +1 pt, 2% terminal growth. Bull: growth +4 pts, margin +10%, WACC −0.75 pt, 3% terminal growth.', 'Reverse DCF solves for the starting growth that makes the base-case value equal the price. Comparables use the latest annual figures and 1-year prices. Not advice.'].map(note)));
+    out.append(card('METHOD', note(betaNote), note((r.pf.partialDebt ? 'Partial reported debt only. Verify borrowings before relying on the result. ' : '') + (r.pf.sharesEstimated ? 'Shares estimated from earnings divided by EPS.' : 'Weighted average diluted shares.')), ...['Historical free cash flow subtracts capex from operating cash. The forecast adds back interest after 21% tax or assumes 20% reinvestment of after-tax operating profit where interest is unavailable. Rates are model defaults.', 'Base case: revenue growth starts at the 3-year average (capped at −5% to 25%) and fades in a straight line to 2.5% by year 10; free-cash-flow margin is the 3-year median; WACC uses CAPM (4.3% risk-free + beta × 5% equity premium, beta bounded 0.6–2) and 5.5% pre-tax debt cost. Bear: growth −4 pts, margin −15%, WACC +1 pt, 2% terminal growth. Bull: growth +4 pts, margin +10%, WACC −0.75 pt, 3% terminal growth.', 'Reverse DCF solves for the starting growth that makes the base-case value equal the price. Comparables use the latest annual figures and 1-year prices. Not advice.'].map(note)));
     requestAnimationFrame(() => {
       football(ff, r);
       heatmap(sg, {rows: ['−1.0', '−0.5', 'base', '+0.5', '+1.0'], cols: ['1.5%', '2.0%', '2.5%', '3.0%', '3.5%'], cells: r.grid, scale: v => { if (!finite(v)) return '#0b0f0e'; const t = clamp((v / r.price - 1) / 0.5, -1, 1); return t >= 0 ? `rgba(62,207,142,${0.15 + 0.7 * t})` : `rgba(255,90,79,${0.15 + 0.7 * -t})`; }, fmt: v => usd(v), aria: 'DCF sensitivity', title: (v, a, b) => `${usd(v)} per share`});
@@ -641,7 +747,7 @@
   /* ------------------------------------------------ register ------------------------------------------------ */
   T.PANELS.committee = ['COMMITTEE', 'AI investment committee', 'committee']; T.PANEL_DESC.committee = 'Analysts, bull/bear debate, risk team, memo'; T.LINK_LABEL.committee = 'Full'; T.RENDER.committee = renderCommitteePanel;
   if (PG) {
-    for (const [n, cat, label, page] of [['value', 'analysis', 'Valuation workbench', renderValue], ['dcf', 'analysis', 'Valuation workbench', renderValue], ['comps', 'analysis', 'Valuation workbench', renderValue], ['committee', 'ai', 'AI investment committee', renderCommittee], ['memo', 'ai', 'AI investment committee', renderCommittee], ['agents', 'ai', 'AI investment committee', renderCommittee]]) { T.premium?.(n, cat, label, [n === 'value' || n === 'dcf' || n === 'comps' ? 'value' : 'committee']); PG.add(n, label, page); }
+    for (const [n, cat, label, page] of [['value', 'analysis', 'Valuation workbench', renderValue], ['dcf', 'analysis', 'Valuation workbench', renderValue], ['comps', 'analysis', 'Valuation workbench', renderValue], ['committee', 'ai', 'AI investment committee', renderCommittee], ['memo', 'ai', 'AI investment committee', renderCommittee], ['agents', 'ai', 'AI investment committee', renderCommittee]]) { T.premium?.(n, cat, label, [n === 'value' || n === 'dcf' || n === 'comps' ? 'value' : 'committee']); PG.add(n, label, page === renderValue ? (host, arg) => renderValue(host, arg, n) : page); }
     T.PAGE_NAMES.push('VALUE', 'DCF', 'COMPS', 'COMMITTEE', 'MEMO', 'AGENTS');
   }
   const grp = T.EXTRA_GROUPS.find(g => g[0] === 'AI lab'); if (grp) grp[1].push('committee'); else T.EXTRA_GROUPS.push(['AI lab', ['committee']]);

@@ -83,7 +83,10 @@ test('owner has no daily limits in any usage category, and every Pro tool runs',
   for (const cat of ['analysis', 'ai', 'backtest']) for (let i = 0; i < 9; i++) { const r = await h.call({action: 'usage', op: 'charge', cat, key: cat + i}); assert.equal(r.allowed, true); assert.equal(r.limit, null); assert.equal(r.owner, true); }
   const r = await h.call({action: 'run', product: 'watchlist', input: {symbols: ['AAPL']}});
   assert.ok(r.result);
-  assert.deepEqual(PLANS.pro.products, ['analytics', 'risk', 'scenarios', 'review', 'export', 'watchlist', 'portfolio', 'simulation'], 'the owner tier carries every Pro product');
+  const input = {...require('./valuation.js').practice,version:'FCFF-1',kind:'fcff'};
+  const value = await h.call({action:'run', product:'valuation', input});
+  assert.ok(Math.abs(value.result.value-18)<1e-8);
+  assert.deepEqual(PLANS.pro.products, ['analytics', 'risk', 'scenarios', 'review', 'export', 'watchlist', 'portfolio', 'simulation', 'valuation'], 'the owner tier carries every Pro product');
 });
 
 test('a different verified account gets nothing extra; unverified owner address gets nothing', async () => {

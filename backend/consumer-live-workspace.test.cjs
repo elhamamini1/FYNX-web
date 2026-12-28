@@ -769,3 +769,31 @@ test('checkout sends no trial or discount while no offer is approved',async()=>{
  const h=harness();await h.call({action:'checkout',tier:'plus'});const args=h.calls.find(c=>c[0]==='checkout')[1];
  for(const field of ['discounts','payment_method_collection','allow_promotion_codes'])assert.equal(Object.hasOwn(args,field),false,field);assert.deepEqual(Object.keys(args.subscription_data),['metadata']);assert.equal(Object.hasOwn(args.metadata,'offer'),false);
 });
+
+test('valuation extends Professional only and version access follows the current account',async()=>{
+ const legacy=['analytics','risk','scenarios','review','export','watchlist','portfolio','simulation'];
+ assert.deepEqual(PLANS.starter.products,legacy.slice(0,6));
+ assert.deepEqual(PLANS.plus.products,legacy.slice(0,7));
+ assert.deepEqual(PLANS.pro.products,[...legacy,'valuation']);
+ const req={action:'run',product:'valuation',accountUid:'owner',input:{...require('./valuation.js').practice,kind:'fcff',version:'FCFF-1'}};
+ await assert.rejects(harness().call(req,null),{code:'unauthenticated'});
+ for(const options of [{},{paid:true,tier:'starter'},{paid:true,tier:'plus'}]){
+   const h=harness(options);
+   for(const action of ['run','save'])await assert.rejects(h.call({...req,action,name:'Case'}),{code:'permission-denied'});
+ }
+ const h=harness({paid:true,tier:'pro'});
+ await assert.rejects(h.call({...req,accountUid:'other'}),{code:'unauthenticated'});
+ const result=(await h.call(req)).result;
+ assert.ok(Math.abs(result.value-18)<1e-10);
+ const {id}=await h.call({...req,action:'save',name:'Case'});
+ const open=async()=> (await h.call({action:'list',accountUid:'owner'})).items[0];
+ assert.deepEqual((await open()).result,result);
+ h.state.subscriptions=[h.sub('plus')];
+ assert.equal((await open()).input,undefined);
+ h.state.subscriptions=[h.sub('pro')];
+ assert.equal((await open()).result.version,'FCFF-1');
+ await h.call({action:'delete',id});
+ assert.equal(await open(),undefined);
+ h.state.subscriptions[0].status='canceled';
+ await assert.rejects(h.call(req),{code:'permission-denied'});
+});

@@ -60,6 +60,11 @@
   "href": "/learn/stocks-glossary#term-catalyst"
  },
  {
+  "term": "Certainty equivalent",
+  "text": "A guaranteed amount as attractive as an uncertain outcome. With log utility, equally likely final wealth of $40 or $160 is equivalent to $80 certain.",
+  "href": "/trading-glossary"
+ },
+ {
   "term": "Confluence",
   "text": "When multiple reasons support the same trade idea, such as structure, trend, session, and indicator agreement.",
   "href": "/trading-glossary"
@@ -108,6 +113,16 @@
   "term": "Expense Ratio",
   "text": "Annual management fee as percentage of assets.",
   "href": "/learn/funds-glossary#term-expense-ratio"
+ },
+ {
+  "term": "Free cash flow to equity (FCFE)",
+  "text": "Cash for common shareholders after investment and net borrowing. With $10 operating cash, $4 capital spending and $2 net borrowing, FCFE is $8. Discount at the cost of equity.",
+  "href": "/trading-glossary"
+ },
+ {
+  "term": "Free cash flow to the firm (FCFF)",
+  "text": "Cash available to all capital providers. $75 of after-tax operating profit minus $15 of net investment leaves $60. Discount at WACC.",
+  "href": "/trading-glossary"
  },
  {
   "term": "Fundamental Analysis",
@@ -182,6 +197,11 @@
  {
   "term": "Moving Average",
   "text": "An indicator that smooths price over time to help identify trend direction.",
+  "href": "/trading-glossary"
+ },
+ {
+  "term": "Multiple of invested capital (MOIC)",
+  "text": "Cash proceeds divided by the original investment. Receiving $100 on $50 gives 2× regardless of how long it took. Compare IRR too.",
   "href": "/trading-glossary"
  },
  {
@@ -280,9 +300,19 @@
   "href": "/learn/funds-glossary#term-rebalance"
  },
  {
+  "term": "Reinvestment rate",
+  "text": "Share of operating profit after tax committed to future operations. $20 invested from $80 of profit gives 25%.",
+  "href": "/trading-glossary"
+ },
+ {
   "term": "Relative Strength",
   "text": "Performance of a stock versus index/sector.",
   "href": "/learn/stocks-glossary#term-relative-strength"
+ },
+ {
+  "term": "Residual income",
+  "text": "Profit left after charging equity capital. $12 of earnings on $100 book equity at a 10% required return leaves $2.",
+  "href": "/trading-glossary"
  },
  {
   "term": "Retracement",

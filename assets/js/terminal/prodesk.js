@@ -155,7 +155,7 @@
   async function renderStmt(host, arg, alive) {
     const S = stateOf('stmt', {sym: 'AAPL', tab: 'is', basis: 'annual', view: 'value'}); readSym(S, arg); saveState('stmt', S);
     const w = page(host, 'STMT', `${S.sym} financial statements`, 'Annual, quarterly and trailing figures as filed with the SEC');
-    w.append(card('COMPANY', symbolForm(S.sym, s => PG.replaceTopArg(s))));
+    w.append(card('COMPANY', symbolForm(S.sym, s => PG.replaceTopArg(s)), btn('Value '+S.sym, 'fx-ql-btn', () => PG.open('value',S.sym))));
     const st = status(w, `Reading ${S.sym}’s filings from SEC EDGAR…`); let d, ac;
     try { [d, ac] = await Promise.all([loadStatements(S.sym), loadActions(S.sym).catch(() => null)]); } catch (e) { st.textContent = why(e); return; }
     if (!alive()) return; st.remove(); PG.setHead('STMT', `${S.sym} · ${d.name}`, 'Annual, quarterly and trailing figures as filed with the SEC');
@@ -224,7 +224,7 @@
   async function renderBands(host, arg, alive) {
     const S = stateOf('bands', {sym: 'AAPL', m: 'pe'}); readSym(S, arg); saveState('bands', S);
     const w = page(host, 'BANDS', `${S.sym} valuation through time`, 'Is it cheap or expensive compared with its own history?');
-    w.append(card('COMPANY', symbolForm(S.sym, s => PG.replaceTopArg(s)))); const st = status(w, `Matching ten years of ${S.sym} prices with the figures filed at the time…`); let v;
+    w.append(card('COMPANY', symbolForm(S.sym, s => PG.replaceTopArg(s)), btn('Value '+S.sym, 'fx-ql-btn', () => PG.open('value',S.sym)))); const st = status(w, `Matching ten years of ${S.sym} prices with the figures filed at the time…`); let v;
     try { v = await valuation(S.sym); } catch (e) { st.textContent = why(e); return; } if (!alive()) return;
     const stats = Object.fromEntries(P.MULTIPLES.map(([k]) => [k, P.bandStats(v.h[k])])), usable = P.MULTIPLES.filter(([k]) => stats[k]?.current); if (!usable.length) { st.textContent = `${S.sym} does not have enough profitable history for a valuation band.`; return; } st.remove(); if (!usable.some(([k]) => k === S.m)) S.m = usable[0][0];
     const body = el('div'); body.style.cssText = 'display:flex;flex-direction:column;gap:8px'; w.append(body);
@@ -278,7 +278,7 @@
   async function renderCredit(host, arg, alive) {
     const S = stateOf('credit', {sym: 'AAPL'}); readSym(S, arg); saveState('credit', S);
     const w = page(host, 'CREDIT', `${S.sym} financial strength`, 'Bankruptcy risk, balance-sheet trend and accounting quality from the latest annual report');
-    w.append(card('COMPANY', symbolForm(S.sym, s => PG.replaceTopArg(s)))); const st = status(w, `Reading ${S.sym}’s annual reports…`); let x; try { x = await creditData(S.sym); } catch (e) { st.textContent = why(e); return; } if (!alive()) return; st.remove();
+    w.append(card('COMPANY', symbolForm(S.sym, s => PG.replaceTopArg(s)), btn('Value '+S.sym, 'fx-ql-btn', () => PG.open('value',S.sym)))); const st = status(w, `Reading ${S.sym}’s annual reports…`); let x; try { x = await creditData(S.sym); } catch (e) { st.textContent = why(e); return; } if (!alive()) return; st.remove();
     const {head, z, f, m, r, A, financial} = x, fin = 'Banks and insurers run on borrowed money by design, so this measure does not apply to them.';
     kpis(w, [['ESTIMATED RATING', financial ? 'n/a' : r.rating || '—', financial ? 'not for financials' : r.cover ? `covers interest ${mult(r.cover)}` : r.reason || 'needs interest expense'], ['ALTMAN Z', financial ? 'n/a' : finite(z.score) ? z.score.toFixed(2) : '—', financial ? 'not for financials' : z.zone || 'not enough data', TONE[z.zone]], ['PIOTROSKI F', f ? `${f.score} of ${f.of}` : '—', 'tests passed', f && f.of === 9 ? f.score >= 7 ? UP : f.score <= 3 ? DOWN : AMBER : null], ['BENEISH M', financial ? 'n/a' : finite(m.score) ? m.score.toFixed(2).replace('-', MINUS) : '—', financial ? 'not for financials' : finite(m.score) ? m.flag ? 'above the flag line' : 'below the flag line' : 'not enough data', finite(m.score) && !financial ? m.flag ? DOWN : UP : null], ['NET DEBT ÷ EBITDA', head.ebitda > 0 && finite(head.netDebt) ? head.netDebt <= 0 ? 'Net cash' : mult(head.netDebt / head.ebitda) : '—', usd(head.netDebt) + ' net debt'], ['REPORT', 'FY ' + mon(head.end), 'filed ' + day(head.known)]]);
     const parts = []; if (!financial && z.zone) parts.push(`Altman’s score puts ${S.sym} in the ${z.zone.toLowerCase()}`); if (!financial && r.rating) parts.push(`operating profit covers interest ${mult(r.cover)}, in line with ${/^[AEFHILMNORSX]/.test(r.rating) ? 'an' : 'a'} ${r.rating} rating band`); if (f) parts.push(`it passes ${f.score} of ${f.of} tests on whether the business got stronger over the year`); if (!financial && m.flag) parts.push('its accounting ratios cross the line that calls for a closer read of the filing');
@@ -299,7 +299,7 @@
   async function renderReport(host, arg, alive) {
     const S = stateOf('report', {sym: 'AAPL'}); readSym(S, arg); saveState('report', S);
     const w = page(host, 'REPORT', `${S.sym} one-page report`, 'Business, valuation, strength and dividends on one page, to print or save');
-    w.append(card('COMPANY', symbolForm(S.sym, s => PG.replaceTopArg(s), {button: 'Write report'}))); const st = status(w, `Putting together ${S.sym}…`); let x, v;
+    w.append(card('COMPANY', symbolForm(S.sym, s => PG.replaceTopArg(s), {button: 'Write report'}), btn('Value '+S.sym, 'fx-ql-btn', () => PG.open('value',S.sym)))); const st = status(w, `Putting together ${S.sym}…`); let x, v;
     try { x = await creditData(S.sym); v = await valuation(S.sym).catch(() => null); } catch (e) { st.textContent = why(e); return; }
     const eq = await crossRows().catch(() => null), rank = eq && P.rankAgainst(eq, S.sym); if (!alive()) return; st.remove();
     const {d, A, head, cap, z, f, m, r, financial, ac} = x, Q = P.columns(d.quarterly, ac?.splits || []), now = Q.map((_, i) => P.trailing(Q, i)).filter(Boolean).at(-1) || head, pe = v && P.bandStats(v.h.pe), ps = v && P.bandStats(v.h.ps), band = pe?.current ? ['pe', 'P/E', pe] : ps?.current ? ['ps', 'P/S', ps] : null, dv = ac && P.dividendProfile({dividends: ac.dividends, dates: ac.dates, closes: ac.closes, price: ac.price});
