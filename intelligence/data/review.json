@@ -1,6 +1,70 @@
 {
- "generatedAt": "2026-12-27T18:55:29.648Z",
+ "generatedAt": "2026-12-27T23:59:46.081Z",
  "items": [
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "a2e2bee967026bb9756f735e2f36b788eae226b4bf3ea25246c0f17affa1ac70"
+   ],
+   "at": "2026-12-27T23:59:46.081Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "37f653b33d539a3ecd6c53c4fce20414cc6ce5ab57df4aeab2e93cf4b32e3899"
+   ],
+   "at": "2026-12-27T23:59:46.081Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "02c14abe6fde6dc2de283e00dfafc2af7ed86ce8409be51dc066527bef59b384"
+   ],
+   "at": "2026-12-27T23:59:46.081Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "e35ce4e4b43fcc9298f007ab51994f90b38c7582843a4dadfef228ed4a2ea46f"
+   ],
+   "at": "2026-12-27T23:59:46.081Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "5dedd57628b8f5cebb14a0f1bc53ccafb68d31639ffdb5e2abb8d0d0f677f022"
+   ],
+   "at": "2026-12-27T23:59:46.081Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "a7518a757500edfe1dec245b060b76e957cf6419e46f87c01c19d91b6f4c06e4"
+   ],
+   "at": "2026-12-27T23:59:46.081Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "7bfbcd709585eb7747e8c877e5f1d92d98fd7d9958f8411382f6f477e0a323fb"
+   ],
+   "at": "2026-12-27T23:59:46.081Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "e5af0b9660c8473dd0a94c36c36208df264f636c0aca0914670322421cc64a32"
+   ],
+   "at": "2026-12-27T23:59:46.081Z"
+  },
   {
    "reason": "sensitive subject",
    "title": "Nearly 1 in 10 white paper entries in EU crypto register had broken or wrong links",
@@ -132,54 +196,6 @@
     "mibolsillo.co"
    ],
    "at": "2026-12-25T06:19:52.333Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "Russian crypto bro plunges from high-rise apartment — as brutalized wife is found dead",
-   "sources": [
-    "New York Post"
-   ],
-   "at": "2026-12-24T23:03:01.025Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "Russian crypto dealer linked to Kremlin falls to death from highrise in Dubai; new bride found battered,",
-   "sources": [
-    "The Times of India"
-   ],
-   "at": "2026-12-24T23:03:01.025Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "Singapore takes aim at Megaspeed over alleged chip smuggling as global AI trade tensions escalate",
-   "sources": [
-    "mibolsillo.co"
-   ],
-   "at": "2026-12-24T23:03:01.025Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "Russian crypto dealer plunges to death out window as wife ‘killed with iron’",
-   "sources": [
-    "The Sun"
-   ],
-   "at": "2026-12-24T23:03:01.025Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "Singapore To Reportedly Charge Nvidia Customer Megaspeed As Alleged China Chip-Smuggling Scandal Widens",
-   "sources": [
-    "TradingView"
-   ],
-   "at": "2026-12-24T23:03:01.025Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "Italian woman jailed in Denmark for ordering murder online in bitcoin",
-   "sources": [
-    "Yeni Safak English"
-   ],
-   "at": "2026-12-24T23:03:01.025Z"
   }
  ]
 }
