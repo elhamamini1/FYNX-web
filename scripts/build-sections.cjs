@@ -108,7 +108,7 @@ function localContent(root,slug){
       deck:'Choose a country or region for headlines, videos, local forecasts and economic data.',
       head,html:'<section class="ln-hub" data-local-hub="world" aria-labelledby="lnHubTitle"><h2 id="lnHubTitle">Choose a country or region</h2>'+
         group('Regions',REGIONS.map(r=>card(r,r.members.length+' countries and territories')))+group('North America',rest(['united-states','canada']))+
-        REGIONS.filter(r=>r.id!=='americas').map(r=>group(r.name,inRegion(r))).join('')+group('Oceania',rest(['australia','new-zealand']))+
+        REGIONS.filter(r=>r.id!=='americas'&&!r.combined).map(r=>group(r.name,inRegion(r))).join('')+group('Oceania',rest(['australia','new-zealand']))+
         '<p class="ln-note">A story appears on a page when its headline names the country, its people or one of its main cities. A region page collects the stories of its countries. Forecasts come from MET Norway and country facts from the World Bank.</p></section>'};
   }
   const place=find(slug);

@@ -1,0 +1,48 @@
+/* Uses the same desk controls and semantics as the public market screeners. */
+.md .bs [hidden] { display:none!important }
+.md .bs .bs-top { border-top:1px solid var(--line); padding-top:14px; margin-bottom:5px }
+.md #bs-field { margin:6px 0 16px }
+.md #bs-controls { padding-block:13px; margin:0 0 8px; border-block:1px solid var(--line) }
+.md #bs-actions { margin-block:16px 12px }
+.md #bs-picked:not(:empty) { margin:0 0 14px }
+.md #bs-picked button { white-space:normal; text-align:left }
+.md #bs-output { scroll-margin-top:165px }
+.md .bs table { min-width:0 }
+.md .bs thead th { padding-block:12px; background:var(--soft) }
+.md .bs tbody th { background:transparent; font-size:14px; max-width:350px; white-space:normal; overflow-wrap:anywhere; padding-block:12px }
+.md .bs tbody small { margin-top:3px }
+.md .bs .bs-unavailable { color:var(--muted); font-size:12px }
+.md .bs button[aria-pressed=true] { background:var(--active); border-color:var(--active); color:white }
+.md .bs .bs-action button { min-width:86px; min-height:36px; padding:7px }
+.md .bs :focus-visible { outline:2px solid var(--green); outline-offset:1px }
+.md .bs-compare { padding-top:16px; border-top:2px solid var(--fynx-text) }
+.md .bs-compare p { margin:7px 0 0; max-width:110ch }
+.md .bs-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr)); gap:16px; align-items:start; max-width:1320px }
+.md .bs-cards .md-panel { display:grid; gap:12px; margin:16px 0 0; max-width:540px }
+.md .bs-cards .md-panel p { margin:-6px 0 0 }
+.md .bs-cards .md-panel>h3:first-child { overflow-wrap:anywhere; min-height:2.5em }
+.md .bs-measures { display:grid; grid-template-columns:1fr 1fr; gap:14px; border-block:1px solid var(--line); padding-block:14px }
+.md .bs-measure span { color:var(--muted); font-size:12px }
+.md .bs-measure strong { display:block; font-size:clamp(17px,1.5vw,21px); padding-block:4px }
+.md .bs-estimate { background:var(--soft); padding:14px; display:grid; gap:8px }
+.md .bs-cards .bs-estimate p { margin:0 }
+.md .bs .md-panel button { white-space:normal; padding-inline:9px }
+@media (max-width:860px) {
+  .md #bs-controls { display:grid; grid-template-columns:1fr 1fr }
+  .md #bs-controls label:has(input[type=search]) { grid-column:1/-1; grid-row:1 }
+  .md .bs select { padding-left:7px; padding-right:6px }
+  .md .bs .md-scroll table,.md .bs tbody { display:block }
+  .md .bs thead { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+  .md .bs tbody tr { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; padding-block:14px; border-bottom:1px solid var(--line) }
+  .md .bs tbody :is(td,th) { display:block; padding:0; border:none; max-width:none }
+  .md .bs tbody .bs-action { grid-area:1/2; align-self:start }
+  .md .bs tbody .md-num { display:flex; grid-column:1/-1; justify-content:space-between; align-items:center }
+  .md .bs .md-num::before { content:attr(data-title); font-size:12px; color:var(--muted) }
+  .md .bs .bs-action button { min-height:42px }
+}
+@media (max-width:520px) {
+  .md #bs-controls label:has(#bs-sort) { grid-column:1/-1 }
+  .md #bs-controls label:has(#bs-year) { grid-column:1/-1 }
+  .md #bs-controls label:has(#bs-min) { grid-column:1/-1 }
+  .md .bs .bs-cards .md-panel { padding:12px }
+}

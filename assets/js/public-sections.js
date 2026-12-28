@@ -5,6 +5,26 @@
   if (root.FynxSections) return;
   // Alternative search terms point to the same page. Keep one link for each destination.
   const keywords = {
+    '/learn/business-schools':'business school rankings degree programs MBA debt graduate earnings College Scorecard tuition cost',
+    '/news/region-mena':'MENA Maghreb North African economies',
+    '/news/region-asia-pacific':'APAC Oceania markets',
+    '/news/asia-tech':'technology in Asia',
+    '/news/sustainable-finance':'ethical investing ESG climate finance',
+    '/learn/paths':'finance academy online courses',
+    '/news/conferences':'industry forums',
+    '/events':'live events audience questions webinars',
+    '/learn/paths#philosophies':'portfolio management course',
+    '/research/credit-monitor':'credit memo builder credit analysis issuer debt risk probability default exposure recovery liquidity screening',
+    '/research/market-intelligence':'industry explorer sector profile banking insurance industrial energy analytics financial data AI hub',
+    '/research/index-lab':'custom index portfolio performance attribution benchmark backtest turnover',
+    '/research/trade-flows':'supply chain imports exports tariffs shipping risk global markets economics Census',
+    '/research/identifiers':'reference data CIK cross reference entity matching ticker mapping bulk SEC EDGAR exchange',
+    '/research/document-compare':'filings document search transcripts text redline comparison disclosure research',
+    '/research/offering-book':'IPO bookbuilding primary share demand pricing allocation capital markets',
+    '/research/private-capital':'private equity capital NAV monitoring investments leverage debt covenants valuation MOIC',
+    '/research/reconciliation':'operations reconciliation ledger exceptions settlement transaction matching tolerance',
+    '/research/power-economics':'energy transition LCOE power generation capacity PUE cost carbon sustainability electricity',
+    '/macro-desk#md-cb-title':'monetary policy radar central banks Fed decisions interest rates',
     '/markets/compare':'multiple quotes tool quote comparison',
     '/markets/ipos':'initial public offerings IPO calendar',
     '/screener':'stock screener market screener industry themes',
@@ -79,6 +99,19 @@
       ['Carbon Markets','carbon-markets'], ['Canada markets','/markets/rankings?market=canada'],
       ['Middle East markets','/lists#middle-east'], ['Latin American markets','/lists#latin-america']
     ]],
+    ['Market intelligence', [
+      ['Market intelligence','/research/market-intelligence'],
+      ['Corporate credit monitor','/research/credit-monitor'],
+      ['Custom index lab','/research/index-lab'],
+      ['Trade flows & tariffs','/research/trade-flows'],
+      ['Company identifiers','/research/identifiers'],
+      ['Compare documents','/research/document-compare'],
+      ['Private portfolio monitor','/research/private-capital'],
+      ['Offering demand book','/research/offering-book'],
+      ['Transaction reconciliation','/research/reconciliation'],
+      ['Power & data centers','/research/power-economics'],
+      ['Monetary policy monitor','/macro-desk#md-cb-title']
+    ]],
     ['Stock lists & movers', [
       ['Stock lists','/markets/stock-lists'], ['Screen of the day','/markets/stock-ideas#daily'], ['Sector leaders','/markets/stock-lists?list=sector'],
       ['Large-cap leaders','/markets/stock-lists?list=large'], ['Long-term leaders','/markets/stock-lists?list=long'],
@@ -142,13 +175,13 @@
       ['Creator Economy','creator-economy'], ['Venture Capital & IPOs','venture-capital'],
       ['Internet','internet'], ['Mobile','mobile'], ['Future Tech','future-tech'], ['Health Tech','health-tech'],
       ['Asia Tech','asia-tech'], ['Tech Regulation','tech-regulation'],
-      ['Semiconductors','semiconductors'], ['Startup Hubs','startup-hubs']
+      ['Semiconductors','semiconductors'], ['Startup Hubs','startup-hubs'], ['European startup hubs','/news/startup-hubs#europe']
     ]],
     ['Leadership & Careers', [
       ['Leadership','leadership'], ['CEOs & Boardrooms','ceos'], ['Women in Business','women-in-business'],
       ['Careers & Jobs','careers'], ['Future of Work','future-of-work'], ['Colleges & Universities','colleges'],
       ['Success','success'], ['Workplace Culture','workplace-culture'],
-      ['People Moves','people-moves'], ['Recruitment & Hiring','recruitment'], ['Business Schools','business-schools'],
+      ['People Moves','people-moves'], ['Recruitment & Hiring','recruitment'], ['Business Schools','business-schools'], ['Compare business schools','/learn/business-schools'],
       ['Skills & Training','skills-training'], ['Business Books','business-books'], ['Lists & Rankings','/lists']
     ]],
     ['Wealth & Investing', [
@@ -197,6 +230,7 @@
       ['Europe','region-europe'], ['Asia','region-asia'], ['India','country-india'], ['Middle East','region-middle-east'],
       ['Africa','region-africa'], ['Latin America','region-latin-america'], ['Japan','country-japan'],
       ['Australia','country-australia'], ['Americas','region-americas'],
+      ['Asia Pacific','region-asia-pacific'], ['Middle East and North Africa','region-mena'],
       ['Afghanistan','country-afghanistan'], ['Algeria','country-algeria'], ['Argentina','country-argentina'],
       ['Austria','country-austria'], ['Bahrain','country-bahrain'], ['Bangladesh','country-bangladesh'],
       ['Belgium','country-belgium'], ['Bolivia','country-bolivia'], ['Brazil','country-brazil'],
@@ -311,6 +345,14 @@
       ['Home insurance','/personal-finance/insurance#compare-home'], ['Renters insurance','/personal-finance/insurance#compare-renters'],
       ['Home warranties','/personal-finance/insurance#compare-warranty']
     ]],
+    ['Finance courses', [
+      ['Seminars and workshops','/events#seminars'],
+      ['Corporate finance','/learn/paths#corporate'],
+      ['Financial modeling and valuation','/learn/paths#valuation'],
+      ['Portfolio management and investment philosophies','/learn/paths#philosophies'],
+      ['Corporate decisions in five steps','/learn/paths#capital-decisions'],
+      ['Valuation for decision-makers','/learn/paths#price-decisions']
+    ]],
     ['Stock investing lessons', [
       ['12-step stock course','/learn/paths#stock-practice'], ['How to buy stocks','/learn/paths#stock-practice/buy'],
       ['Reading stock charts','/learn/paths#stock-practice/charts'], ['Tracking market trends','/learn/paths#stock-practice/trend'],
@@ -385,7 +427,7 @@
     ['My Account', [
       ['Your News','/news/your-news'], ['Saved Articles','/news/your-news#saved'], ['Reading History','/news/your-news#history'],
       ['My Account','/profile'], ['Notifications','/notifications'], ['Plans & pricing','/pro'],
-      ['Member benefits','/member-benefits'], ['FYNX for teams','/enterprise/']
+      ['Compare plans','/pro#fxmCompare'], ['Member benefits','/member-benefits'], ['FYNX for teams','/enterprise/']
     ]]
   ].map(([title, entries]) => ({title, entries: entries.map(([label, route, mode]) => {
     const build = !route.startsWith('/');

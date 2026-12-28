@@ -1128,5 +1128,60 @@
     "page": "markets/options-calendar.html",
     "layout": "standalone",
     "section": "TOOLS"
+  },
+  {
+    "page": "research/market-intelligence.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "research/credit-monitor.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "research/index-lab.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "research/trade-flows.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "research/identifiers.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "research/document-compare.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "research/private-capital.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "research/reconciliation.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "research/power-economics.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "learn/business-schools.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "research/offering-book.html",
+    "layout": "standalone",
+    "section": "TOOLS"
   }
 ]

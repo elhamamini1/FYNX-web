@@ -680,7 +680,7 @@ function strategies() {
       (group.id==='more-tools' && !landingByName[item.name] && products.find(p=>clean('/'+p.file)===landingUrl));
     // Additional library entries already have a curated task and description.
     // Do not infer traffic, availability or research metrics for those entries.
-    const library=group.id==='more-tools' ? {primaryKeyword:item.name.toLowerCase(),intent:item.description,secondaryKeywords:[]} : {};
+    const library=['more-tools','intelligence-research'].includes(group.id) ? {primaryKeyword:item.name.toLowerCase(),intent:item.description,secondaryKeywords:[]} : {};
     return {name:item.name,href,landingUrl,eligibility:external?'external-canonical':p?'public-product':'public-information',
       reason:external?'The product owns a separate public website; retain its canonical destination and availability.':landingByName[item.name]?'Use a public explanation while preserving the existing functional or account destination.':'Preserve the established public URL and improve its unique page content.',
       ...(p?{primaryKeyword:p.primaryKeyword,secondaryKeywords:p.secondaryKeywords,intent:p.intent}:keywords[item.name]||library),status:p?.availability||item.status||'information',metrics:metricsFor(p||keywords[item.name])};

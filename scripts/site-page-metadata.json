@@ -1070,5 +1070,60 @@
     "name": "Options expiration calendar",
     "description": "Browse US monthly option expirations and the next reported dates for each stock and ETF in the FYNX options feed.",
     "image": "research"
+  },
+  "research/market-intelligence.html": {
+    "name": "Market intelligence",
+    "description": "Explore FYNX by research task, compare industries and follow individual listings into company research, credit and filings.",
+    "image": "research"
+  },
+  "research/credit-monitor.html": {
+    "name": "Corporate credit monitor",
+    "description": "Compare issuer liquidity and leverage across SEC reports, stress a balance sheet and model portfolio losses using your own assumptions.",
+    "image": "research"
+  },
+  "research/index-lab.html": {
+    "name": "Custom index lab",
+    "description": "Build a weighted basket of stocks, choose a rebalancing schedule and compare performance and contributions against a benchmark.",
+    "image": "research"
+  },
+  "research/trade-flows.html": {
+    "name": "Trade flows and tariffs",
+    "description": "Explore U.S. goods trade by product and partner, measure partner concentration and test the effect of tariffs and supply disruptions.",
+    "image": "research"
+  },
+  "research/identifiers.html": {
+    "name": "Company identifiers",
+    "description": "Match tickers, names and SEC identifiers to exchange listings. Resolve share classes and export a mapping for your research.",
+    "image": "research"
+  },
+  "research/document-compare.html": {
+    "name": "Compare documents",
+    "description": "Search two reports side by side, trace changes to numbered source lines and export the passages you want to review.",
+    "image": "research"
+  },
+  "research/private-capital.html": {
+    "name": "Private portfolio monitor",
+    "description": "Value several private holdings together. Test changes in operating earnings and exit multiples against debt limits and invested capital.",
+    "image": "research"
+  },
+  "research/reconciliation.html": {
+    "name": "Transaction reconciliation",
+    "description": "Match two ledgers by transaction ID, review differences and duplicate entries, and export the exceptions.",
+    "image": "research"
+  },
+  "research/power-economics.html": {
+    "name": "Power and data centers",
+    "description": "Estimate electricity use, cost and emissions for a data center. Compare a generation project with purchased electricity.",
+    "image": "research"
+  },
+  "learn/business-schools.html": {
+    "name": "Compare business schools",
+    "description": "Compare U.S. business administration degrees by graduate earnings and federal borrowing. Add your own costs and aid to compare offers.",
+    "image": "research"
+  },
+  "research/offering-book.html": {
+    "name": "Offering demand book",
+    "description": "Test a hypothetical share issue at different prices. Compare demand, pro rata allocations, fees, proceeds and ownership dilution.",
+    "image": "research"
   }
 }

@@ -6,6 +6,13 @@ const links = (...items) => '<div class="world-resources">' + items.join('') + '
 const drawer = (id, title, body) => '<details class="world-tools section-action" id="' + id + '"><summary>' + title + '</summary>' + body + '</details>';
 const faq = (q, a, label, href) => '<details><summary>' + q + '</summary><p>' + a + ' ' + local(label,href) + '</p></details>';
 module.exports = {
+  'business-schools': links(local('Compare business degrees, earnings and borrowing','/learn/business-schools'),local('Finance courses','/learn/paths')),
+  'startup-hubs': drawer('europe','European startup hubs',
+    '<div class="world-briefs"><section><h2 class="dm-h">Find a local program</h2><p>Look up a European Digital Innovation Hub by region and technical focus. Ask which facilities you can test, how long you can use them and what co-funding you need.</p>' +
+    outside('European hub directory','https://european-digital-innovation-hubs.ec.europa.eu/edih-catalogue') +
+    '</section><section><h2 class="dm-h">Compare funding terms</h2><p>Check eligibility, milestones, the funding mix and any ownership terms. Use an actual offer to model dilution and operating runway.</p>' +
+    links(outside('EIC Accelerator','https://eic.ec.europa.eu/eic-funding-opportunities/eic-accelerator_en'),outside('STEP Scale Up','https://eic.ec.europa.eu/eic-funding-opportunities/step-scale_en'),
+      local('Startup cap table','/corporate-finance/startup-funding'),local('Business budget','/corporate-finance/business-budget'))+'</section></div>'),
   'ai-stocks': links(local('Screen AI stocks','/screener?theme=ai'),local('AI news','/news/artificial-intelligence'),local('Compare earnings','/earnings')),
   'magnificent-seven': links(local('Compare all seven stocks','/markets/stock-lists?list=seven'),local('Market breadth','/markets/breadth')),
   software: links(local('Screen software companies','/screener?theme=software'),local('Enterprise technology','/news/enterprise-tech')),

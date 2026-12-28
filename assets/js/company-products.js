@@ -45,7 +45,7 @@
   const search=element('input','fp-search');search.type='search';search.id='fp-menu-search';search.dataset.companyProductsSearch='';search.placeholder='Find a product…';
   searchWrap.append(label,search);top.append(heading,searchWrap,close);
   const layout=element('div','fp-menu-layout');const columns=element('div','fp-menu-groups');
-  const ordered=[['data-enterprise','company','products'],['research','intelligence'],['tools','support','more-tools'],['media','industry','business']];
+  const ordered=[['data-enterprise','company','products'],['research','intelligence-research','intelligence'],['tools','support','more-tools'],['media','industry','business']];
   ordered.forEach(ids=>{const column=element('div','fp-menu-column');ids.forEach(id=>{const group=window.FynxCompanyProducts.find(value=>value.id===id);if(!group)return;const section=element('section','fp-group');section.dataset.productGroup='';section.append(element('h3','',group.title));const list=element('ul');group.items.forEach(item=>{const li=element('li');li.dataset.productItem='';const a=element('a');a.href=item.href;const title=element('span','fp-item-title',item.name);a.append(title);if(item.status)a.append(element('span','fp-status',item.status));const desc=element('span','fp-description',item.description);a.append(desc);li.append(a);list.append(li);});section.append(list);column.append(section);});columns.append(column);});
   const empty=element('p','fp-empty','No matches. Try a different product, topic or tool.');empty.dataset.productEmpty='';empty.hidden=true;layout.append(empty,columns);
   // Flagship product: a featured card above the columns, with a live-style preview of the terminal desks.

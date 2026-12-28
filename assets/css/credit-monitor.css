@@ -1,0 +1,87 @@
+/* Uses the shared market discovery type scale, controls and light/dark theme. */
+.md .cm [hidden]{display:none!important}
+.md .cm .cm-source{border-top:1px solid var(--line);padding:10px 0}
+.md .cm .md-tabs{margin-bottom:10px}
+.md .cm .md-tools{margin:10px 0}
+.md .cm .md-meta{margin:5px 0 10px}
+.md .cm .cm-source p{margin:0}
+.md .cm .cm-head{margin-bottom:6px}
+.md .cm .cm-head .md-tools,.md .cm .md-pager{margin:0}
+.md .cm .md-pager{margin-top:12px}
+.md .cm #cm-basket{align-items:center;padding:9px 0;margin:14px 0 0;border-block:1px solid var(--line);gap:5px 10px}
+.md .cm #cm-basket p{margin:0}
+.md .cm #cm-basket button{font-size:13px;min-height:34px;padding:6px 10px}
+.md .cm #cm-basket .md-primary{margin-inline-start:auto}
+.md .cm #cm-feedback:empty{margin:0}
+.md .cm #cm-feedback:not(:empty){margin:10px 0}
+.md .cm .md-stats{margin:14px 0 10px}
+.md .cm .md-stat strong{font-size:clamp(19px,1.7vw,25px)}
+.md .cm .md-scroll{margin:9px 0}
+.md .cm .cm-issuer,.md .cm .cm-pick{white-space:normal;overflow-wrap:anywhere;text-align:left}
+.md .cm .cm-pick{display:flex;align-items:center;gap:10px}
+.md .cm .cm-issuer small{color:var(--fynx-text)}
+.md .cm tbody th{background:transparent;padding-block:10px}
+.md .cm tbody th a{font-size:14px}
+.md .cm .cm-issuer{min-width:148px;max-width:265px}
+.md .cm .cm-pick button{font-size:18px;min-height:36px;flex:0 0 36px;padding:0;border:1px solid var(--line);color:var(--green)}
+.md .cm .cm-pick button[aria-pressed=true]{background:var(--active);border-color:var(--active);color:white}
+.md .cm .md-scroll thead th{padding-block:11px}
+.md .cm .md-scroll tr:has([aria-pressed=true]){background:var(--soft)}
+.md .cm :is(button,input,select,a):focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.md .cm #cm-heading{scroll-margin-top:205px}
+.md .cm :is(#cm-compare,#cm-loss)>h2,.md .cm #cm-analysis h3{margin:22px 0 9px!important}
+.md .cm :is(#cm-compare,#cm-loss)>p{max-width:900px}
+.md .cm #cm-inputs fieldset{padding:10px 0;margin:14px 0;border:0;border-top:1px solid var(--line)}
+.md .cm fieldset legend{font-weight:650;max-width:100%;overflow-wrap:anywhere;padding-inline-end:12px}
+.md .cm #cm-totals{margin:16px 0}
+.md .cm #cm-totals .md-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.md .cm .md-tools input:invalid:not(:focus):not(:required){border-color:var(--red)}
+.md .cm #cm-filter-toggle{display:none}
+@media(max-width:900px){
+ .md .cm #cm-totals .md-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .md .cm .md-tabs{display:flex;flex-wrap:wrap;gap:3px}
+ .md .cm .md-tabs button{padding:7px 9px}
+ .md .cm .md-tools :is(select,input[type=number],input[type=search]){font-size:16px;padding:8px}
+ .md .cm .cm-head .md-tools{width:100%;margin-top:4px}
+ .md .cm .cm-issuer{max-width:none;min-width:0}
+ .md .cm .md-scroll table,.md .cm .md-scroll tbody{display:block}
+ .md .cm .md-scroll thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+ .md .cm .md-scroll tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;border-bottom:1px solid var(--line);padding:14px 2px}
+ .md .cm .md-scroll tbody :is(th,td){border:0;text-align:left;padding:0;white-space:normal;overflow-wrap:anywhere;font-size:13px}
+ .md .cm .md-scroll tbody th{grid-column:1/-1}
+ .md .cm .md-scroll tbody td:before{display:block;content:attr(data-column);font-size:11px;font-weight:450;color:var(--muted);margin-bottom:3px}
+ .md .cm #cm-list tbody td:nth-child(2){grid-column:1/-1;color:var(--muted);font-size:12px}
+ .md .cm #cm-list tbody td:nth-child(2):before{display:inline;margin-inline-end:5px}
+ .md .cm .cm-pick button{min-height:42px;flex-basis:42px}
+ .md .cm .cm-pick>div>small{display:none}
+}
+@media(max-width:620px){
+ .md .cm #cm-picker label:last-of-type{flex-basis:100%}
+ .md .cm #cm-picker label:has(input){flex-basis:125px}
+ .md .cm #cm-picker #cm-filter-toggle{display:block}
+ .md .cm #cm-picker:not(.cm-expanded)>:nth-child(n+3){display:none}
+ .md .cm #cm-counts{margin-block:8px}
+ .md .cm #cm-counts .md-stat{padding-block:5px}
+ .md .cm #cm-counts .md-stat strong{font-size:17px;padding-block:0}
+ .md .cm #cm-counts .md-stat small{font-size:11px}
+ .md .cm #cm-basket{padding-block:6px;margin-top:8px}
+ .md .cm .cm-source{padding-block:6px}
+ .md .cm #cm-order{font-size:14px}
+ .md .cm .cm-head{gap:5px}
+ .md .cm #cm-result{font-size:11px}
+ .md .cm .md-tabs{margin:0}
+ .md .cm .md-tabs button{flex:auto;font-size:12px}
+ .md .cm .md-tools{gap:7px}
+ .md .cm #cm-inputs label:first-of-type{flex-basis:100%}
+ .md .cm #cm-inputs label{flex-basis:110px}
+ .md .cm #cm-loss>.md-tools label{flex-basis:100%}
+ .md .cm .md-tools button{white-space:normal}
+ .md .cm #cm-basket .md-primary{margin-inline-start:0}
+}
+.md .cm #cm-memo{border-top:1px solid var(--line);margin-top:12px}
+.md .cm #cm-memo summary{font-weight:650;color:var(--green);cursor:pointer;padding:11px 0}
+.md .cm #cm-memo :is(summary,textarea,pre):focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.md .cm #cm-memo label{display:block;margin-top:14px}
+.md .cm #cm-memo label span{color:var(--fynx-text);font-size:14px}
+.md .cm #cm-memo :is(textarea,pre){width:100%;display:block;box-sizing:border-box;padding:12px;background:var(--paper);color:var(--fynx-text);border:1px solid var(--line);border-radius:5px;font:inherit;font-size:16px;resize:vertical;max-height:460px;overflow:auto}
+.md .cm #cm-memo pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;margin:0 0 14px}

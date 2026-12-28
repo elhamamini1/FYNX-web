@@ -1,0 +1,48 @@
+/* Index Lab uses the market desk's palette, spacing and controls. */
+.md .il { --il-ref:#4566bb }
+html[data-theme=dark] .md .il { --il-ref:#95b4ff }
+.md .il-source { border-block:1px solid var(--line); padding:10px 0; margin-bottom:20px }
+.md .il-source p { flex:1 1 320px }
+.md .il-workspace,.md .il-pair { display:grid; gap:clamp(18px,2.1vw,36px); align-items:start; grid-template-columns:minmax(315px,29%) minmax(0,1fr) }
+.md .il-pair { grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:26px }
+.md #il-form { display:grid; gap:12px; margin:0 }
+.md #il-form p { margin:-7px 0 0 }
+.md #il-form :is(.il-row,.md-between) button { padding:4px 0; color:var(--green); background:none; border:none; font-size:13px; min-height:29px }
+.md #il-form .md-between button:hover { text-decoration:underline }
+.md .il-search,.md .il-options { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:end }
+.md .il-options { grid-template-columns:1fr 1fr }
+.md #il-weights { border:1px solid var(--line); background:var(--paper); color:var(--fynx-text); resize:vertical; min-height:108px; padding:10px 13px; font:14px/1.5 ui-monospace,monospace; border-radius:5px; width:100%; box-sizing:border-box }
+.md #il-results { scroll-margin-top:160px }
+.md #il-warning:not(:empty) { padding:12px; border-left:3px solid var(--red); background:var(--soft); margin-bottom:18px }
+.md #il-results .md-meta:not(:empty),.md #il-breakdown .md-meta { margin:6px 0 12px }
+.md .il .md-stats { grid-template-columns:repeat(4,minmax(0,1fr)) }
+.md .il .md-stat>strong { font-size:clamp(18px,1.65vw,26px) }
+.md .il .md-stat { padding-right:8px }
+.md .il .md-chart { border-top:0; padding-top:0 }
+.md .il .il-key::before { content:''; display:inline-block; width:19px; border-top:3px solid var(--green); margin:0 6px 3px 0 }
+.md .il .il-bench::before { border-top:3px dashed var(--il-ref) }
+.md .il path.il-index { fill:none; stroke:var(--green) }
+.md .il path.il-benchmark { fill:none; stroke:var(--il-ref); stroke-dasharray:6 3 }
+.md .il circle.il-index { fill:var(--green) }
+.md .il circle.il-benchmark { fill:var(--il-ref) }
+.md #il-results h3 { margin-top:22px!important }
+.md #il-breakdown:not(:empty) { padding-top:20px; margin-top:28px; border-top:2px solid var(--fynx-text) }
+.md .il .table-wrap { width:100%; overflow:auto; margin-top:12px; border:1px solid var(--line); max-height:460px; box-sizing:border-box }
+.md .il table { width:100%; min-width:0; border-collapse:collapse; white-space:nowrap }
+.md .il .num { text-align:right }
+.md .il thead th { padding-block:10px; background:var(--soft); position:sticky; top:0; z-index:1 }
+.md .il tbody th { color:var(--fynx-text); padding-block:10px; font-size:14px; background:var(--paper); position:sticky; left:0 }
+.md .il :focus-visible { outline:2px solid var(--green); outline-offset:1px }
+@media(max-width:1100px) {
+  .md .il .md-stats { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .md .il .md-stat:nth-child(odd) { padding-left:0; border:0 }
+  .md .il .md-stat { padding-block:8px }
+}
+@media(max-width:860px) {
+  .md .il-workspace,.md .il-pair { grid-template-columns:minmax(0,1fr) }
+  .md #il-weights { font-size:16px }
+  .md .il .il-key { font-size:12px }
+  .md #il-form .md-between button { min-height:38px }
+  .md #il-form select { padding-left:8px; padding-right:5px }
+  .md .il tbody th { max-width:138px; white-space:normal }
+}

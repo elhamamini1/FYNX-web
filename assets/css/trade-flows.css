@@ -1,0 +1,63 @@
+/* Public partner and product analysis inherits the market discovery palette. */
+.md .tf :is(#partners,#tariff,#tf-detail), .md #trade-methods {scroll-margin-top:180px}
+.md .tf .tf-heading {margin:10px 0 6px}
+.md .tf .tf-controls {margin-top:15px}
+.md .tf .tf-controls label:has(#tf-product) {flex:2.1 1 240px}
+.md .tf .tf-controls label:has(select) {position:relative}
+.md .tf .tf-controls label:has(select)::after {content:"";position:absolute;bottom:18px;right:14px;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none}
+.md .tf .tf-controls select {text-overflow:ellipsis;height:42px;appearance:none;-webkit-appearance:none;padding-right:30px}
+.md .tf .tf-controls+p:not(:empty) {margin-top:10px}
+.md .tf .tf-controls+p:empty {display:none}
+.md .tf .md-stat {overflow-wrap:anywhere}
+.md .tf .tf-grid {display:grid;grid-template-columns:minmax(0,2fr) minmax(270px,1fr);gap:26px;align-items:start}
+.md .tf .tf-grid:has(#tf-detail:empty) {grid-template-columns:1fr}
+.md .tf #tf-table {margin-top:8px}
+.md .tf #tf-table thead th {padding-block:10px}
+.md .tf #tf-table tbody th {background:transparent;white-space:normal;max-width:230px;overflow-wrap:anywhere}
+.md .tf #tf-table tbody th button {font-size:14px;padding:6px 0}
+.md .tf #tf-table tbody tr:has([aria-pressed=true]) {background:var(--soft);box-shadow:inset 3px 0 var(--green)}
+.md .tf #tf-table>small {margin-top:6px}
+.md .tf .tf-share {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.md .tf .tf-share meter {display:block;flex:1;width:clamp(56px,8vw,120px);height:16px;accent-color:var(--green)}
+.md .tf .tf-share meter::-webkit-meter-bar {background:var(--line);border:none;border-radius:2px}
+.md .tf .tf-share meter::-webkit-meter-optimum-value {background:var(--green)}
+.md .tf #tf-detail:not(:empty) {background:var(--soft);padding:18px;border-top:2px solid var(--green);overflow-wrap:anywhere}
+.md .tf #tf-detail>h3 {margin:7px 0!important}
+.md .tf .tf-total {display:block;font-size:clamp(19px,1.7vw,25px);letter-spacing:-.035em}
+.md .tf .tf-mix {padding:16px 0;margin:16px 0;border-block:1px solid var(--line)}
+.md .tf .tf-item {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0}
+.md .tf .tf-item button {font-size:14px;overflow-wrap:anywhere}
+.md .tf .tf-item strong {flex:none}
+.md .tf #tf-loss:not(:empty) {font-weight:640;margin-top:8px}
+.md .tf #tf-detail>small {margin-top:10px}
+.md .tf #tariff {margin-top:22px}
+.md .tf .tf-fields {border:none;padding:0;margin:16px 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:end}
+.md .tf #tariff .md-meta {margin-top:12px;max-width:112ch}
+.md .tf :focus-visible {outline:2px solid var(--green);outline-offset:2px}
+@media(max-width:1100px){
+  .md .tf .tf-share meter {display:none}
+  .md .tf .tf-share {justify-content:flex-end}
+}
+@media(max-width:940px){
+  .md .tf .tf-grid {grid-template-columns:1fr;gap:10px}
+  .md .tf .tf-fields {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .md .tf #tf-costs .md-stats {grid-template-columns:1fr}
+  .md .tf #tf-costs .md-stat {border:none;padding:10px 0}
+}
+@media(max-width:660px){
+  .md .tf .tf-fields {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .md .tf .tf-controls {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .md .tf .tf-controls label:has(#tf-flow),.md .tf .tf-controls label:has(#tf-product),.md .tf .tf-controls label:has(#tf-search) {grid-column:1/-1}
+  .md .tf .tf-controls button {height:42px}
+  .md .tf .tf-controls select {padding-left:8px}
+  .md .tf #tf-table tr :nth-child(2):is(th,td) {display:none}
+  .md .tf #tf-table tbody th button {font-size:13px;min-height:42px}
+  .md .tf #tf-table :is(th,td) {padding:5px 4px;font-size:12px}
+  .md .tf #tf-table th:first-child {padding-left:7px}
+  .md .tf #tf-table .md-scroll table {table-layout:auto}
+  .md .tf .tf-item button {min-height:34px}
+}
+@media(max-width:420px){
+  .md .tf .md-pager p {flex-basis:100%}
+  .md .tf .md-pager button {flex:1}
+}

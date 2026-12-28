@@ -43,6 +43,7 @@ module.exports = [
     item('FYNX Pro','/pro.html','Explore advanced tools, membership features and plans.'),
     item('My accounts','/profile/accounts/','Trading account analytics and statement imports. Connections await the account service.','Connections pending'),
   ]},
+  {id:'intelligence-research',title:'Market intelligence',items:require('./intelligence-pages.cjs').map(({name,href,description})=>item(name,href,description))},
   {id:'research',title:'Markets & research',items:[
     {...item('Company Intelligence','/company','Look up a US ticker for its chart, news, earnings, insider activity and SEC filings.'),shortcut:'Research a stock'},
     {...item('Stock Ideas','/markets/stock-ideas','Screen companies by profitability, value, growth or dividends. Inspect the rules for every list.'),shortcut:'Screen companies'},
