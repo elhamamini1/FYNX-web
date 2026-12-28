@@ -57,7 +57,10 @@ function revisions(st, facts, now) {
 function sampleNote(data) { const n = Personal.build({prefs: {horizon: 'swing', region: 'us'}, watchlist: ['NVDA', 'AAPL', 'BTC-USD'], data}); return n.assets.length === 3 ? {session: data.session, names: 'NVIDIA, Apple and Bitcoin', sections: n.sections.filter(s => ['moves', 'exposure', 'trend', 'filings'].includes(s.id)).map(s => ({title: s.title, lines: s.lines.slice(0, 3)}))} : null; }
 
 function render(root, {live = null, sample: note = null, config, now}) {
-  const st = store(root), records = st.list(), index = records.map(entry), schedule = C.upcoming(config, now, 14), write = p => save(path.join(root, p.file), p.html);
+  const st = store(root), records = st.list(), index = records.map(entry), write = p => save(path.join(root, p.file), p.html);
+  // A week can contain more than 14 daily notes. Keep the entire calendar for
+  // product pages and exclude editions already published during their lead time.
+  const schedule = C.upcoming(config, now, Infinity).filter(x => !st.has(`${x.product}/${x.date}`));
   const shown = live || read(path.join(root, 'research/data/live.json')); if (live) save(path.join(root, 'research/data/live.json'), live);
   const example = note || read(path.join(root, 'research/data/example-note.json')); if (note) save(path.join(root, 'research/data/example-note.json'), note);
   save(path.join(root, 'research/data/index.json'), {version: 1, updatedAt: records[0]?.updatedAt || null, reports: index});

@@ -4,9 +4,10 @@ name: Deploy site with MapTiler config
 # The key is never committed. Requires Settings → Pages → Source = GitHub Actions.
 on:
   workflow_dispatch:
-  # Translation-cache commits use GITHUB_TOKEN, so they do not fire push workflows.
+  # Both publishers commit with GITHUB_TOKEN. Release the English briefs even if
+  # translation fails, then include new translations when that job succeeds.
   workflow_run:
-    workflows: ['Translate multilingual pages']
+    workflows: ['Publish FYNX Intelligence', 'Translate multilingual pages']
     types: [completed]
     branches: [main]
   push:
@@ -26,10 +27,12 @@ permissions:
   pages: write
   id-token: write
 
-# GitHub keeps one waiting run per group and cancels the others. A follow-up of an unsuccessful or skipped
-# translation run publishes nothing, so it gets its own group and cannot push a real deployment out of the queue.
+# A skipped follow-up must never displace a pending release in the Pages queue.
 concurrency:
-  group: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'success' && format('pages-nothing-{0}', github.run_id) || 'pages' }}
+  group: >-
+    ${{ github.event_name == 'workflow_run' &&
+        (github.event.workflow_run.conclusion != 'success' || github.event.workflow_run.head_repository.full_name != github.repository) &&
+        format('pages-nothing-{0}', github.run_id) || 'pages' }}
   cancel-in-progress: false
 
 jobs:
@@ -39,7 +42,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # The translator pushes its cache after its starting SHA. Read current main.
+          # Both publishers push after their starting SHA. Build current main.
           ref: ${{ github.event_name == 'workflow_run' && 'main' || github.sha }}
 
       - uses: actions/setup-node@v4
