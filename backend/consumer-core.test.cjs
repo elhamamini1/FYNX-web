@@ -2,7 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const {run,PLANS,planForSubscription}=require('./consumer-core.cjs');
 const usdAnalytics=trades=>run('analytics',{},trades.map(trade=>({currency:'USD',...trade})));
 const risk={balance:10000,riskPct:1,entry:100,stop:98,target:104,multiplier:1,rate:1};
-test('three recurring USD tiers unlock six, seven, eight products at the default price on sale',()=>{const {offered}=require('./consumer-catalog.cjs');assert.deepEqual(Object.entries(PLANS).map(([t,p])=>[p.cents,p.interval,p.products.length,p.saved]),[['starter',6,25],['plus',7,100],['pro',8,500]].map(([t,n,saved])=>[offered(t).cents,offered(t).interval,n,saved]));});
+test('three recurring USD tiers unlock six, seven, nine products at the default price on sale',()=>{const {offered}=require('./consumer-catalog.cjs');assert.deepEqual(Object.entries(PLANS).map(([t,p])=>[p.cents,p.interval,p.products.length,p.saved]),[['starter',6,25],['plus',7,100],['pro',9,500]].map(([t,n,saved])=>[offered(t).cents,offered(t).interval,n,saved]));});
 test('actual journal metrics and drawdown',()=>{const r=usdAnalytics([{pl:100},{pl:-40},{pl:20}]);assert.equal(r.netPL,80);assert.equal(r.maxDrawdown,40);assert.equal(r.profitFactor,3);assert.deepEqual(r.curve,[100,60,80]);});
 test('risk sizing and scenario budgets',()=>{const r=run('risk',risk);assert.equal(r.units,50);assert.equal(r.lossAtStop,100);assert.equal(r.profitAtTarget,200);assert.deepEqual(run('scenarios',risk).scenarios.map(x=>x.riskBudget),[50,100,150,200]);assert.throws(()=>run('risk',{...risk,stop:101}));});
 test('paid risk scenarios support the minimum valid base risk without clamping the half-risk case',()=>{

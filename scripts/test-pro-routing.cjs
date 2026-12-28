@@ -3,6 +3,7 @@ const catalog=require('../assets/js/pro-catalog.js'),core=require('../backend/co
 const source=fs.readFileSync('assets/js/pro-workspace.js','utf8').replaceAll('import(', 'loadTestModule(');
 async function setup(key,{tier=null,signedIn=false,blocked=false,legacy=false}={}){
  const dom=new JSDOM(fs.readFileSync('pro.html','utf8'),{url:'https://www.fynxfinanceworld.com/pro'+(legacy?'.html':'')+'?tool='+key+'#workbench',runScripts:'outside-only'}),w=dom.window,calls=[];
+ for(const f of ['desk/valuation','pro-valuation']) w.eval(fs.readFileSync('assets/js/'+f+'.js','utf8'));
  w.FynxProCatalog=catalog;w.matchMedia=()=>({matches:true});w.HTMLElement.prototype.scrollIntoView=()=>{};
  w.loadTestModule=async url=>{
   if(blocked)throw Error('SDK unavailable');
@@ -27,5 +28,5 @@ async function setup(key,{tier=null,signedIn=false,blocked=false,legacy=false}={
  context=await setup('portfolio',{signedIn:true,tier:'starter'});context.doc.getElementById('toolForm').dispatchEvent(new context.w.Event('submit',{cancelable:true}));await new Promise(r=>setTimeout(r,10));assert(!context.calls.some(x=>x.action==='run'),'Unentitled run must remain blocked');context.dom.window.close();
  context=await setup('risk',{signedIn:true,tier:'starter'});context.doc.getElementById('toolForm').dispatchEvent(new context.w.Event('submit',{cancelable:true}));await new Promise(r=>setTimeout(r,10));assert.equal(context.calls.find(x=>x.action==='run').product,'risk');assert.match(context.doc.getElementById('result').textContent,/100/);
  context.doc.querySelector('[data-key=watchlist]').click();assert.equal(new URL(context.w.location.href).searchParams.get('tool'),'watchlist');assert.equal(new URL(context.doc.getElementById('toolGuide').href).pathname,catalog.watchlist[3]);context.dom.window.close();
- console.log('Pro routing: eight deep links, sign-in return paths, invalid key fallback, unavailable SDK and existing entitlement checks passed.');
+ console.log('Pro routing: nine deep links, sign-in return paths, invalid key fallback, unavailable SDK and existing entitlement checks passed.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -19,6 +19,11 @@ module.exports = function buildProductPages({ page, write, escape }) {
   const products = { ...catalog, journal: ['Trading Journal', 'Free account', 'Record and review your own trades.', '/tools/trading-journal.html'] };
   const inventory = {};
   for (const [key, [name, tier, description, url]] of Object.entries(products)) {
+    // This existing public calculator owns the guide and launch action.
+    if (key === 'valuation') {
+      inventory[url] = {key, access:tier, related:[], destination:'/pro?tool=valuation#workbench'};
+      continue;
+    }
     const guide = guides[key];
     if (!guide) throw Error('Missing public product documentation: ' + key);
     const destination = key === 'journal' ? '/journal.html' : `/pro.html?tool=${key}#workbench`;

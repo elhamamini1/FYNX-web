@@ -29,7 +29,7 @@ ${p.body}
   <section class="desk-sources tool-explainer"><div><h2>How to use this page</h2><p>${p.how}</p></div>${p.sources.map(([h, t]) => `<div><h3>${h}</h3><p>${t}</p></div>`).join('')}</section>
 <p class="muted small" style="margin:24px 0">Free public page. <a href="/risk-disclosure">Financial risk disclosure</a> · <a href="/data-sources">Data sources and limitations</a></p>
 </main>`;
-  const scripts = [p.decimal && '/assets/vendor/decimal.js', p.geo && '/assets/js/desk/geo.js', p.scripts.length && '/assets/js/desk/common.js', ...p.scripts.map(s => `/assets/js/desk/${s}.js`)].filter(Boolean).map(s => `<script src="${s}?v=${V}" defer></script>`).join('\n');
+  const scripts = (p.file==='learn/paths.html' ? '<link rel="stylesheet" href="/assets/css/valuation.css?v=1"><script defer src="/assets/vendor/jstat.min.js"></script><script defer src="/assets/js/desk/labs.js?v=1"></script>' : '') + [p.decimal && '/assets/vendor/decimal.js', p.geo && '/assets/js/desk/geo.js', p.scripts.length && '/assets/js/desk/common.js', ...p.scripts.map(s => `/assets/js/desk/${s}.js`)].filter(Boolean).map(s => `<script src="${s}?v=${V}" defer></script>`).join('\n');
   return shell.replace(/<main[\s\S]*<\/main>/, () => main)
     .replace(/<!-- discovery-schema:start -->[\s\S]*?<!-- discovery-schema:end -->/, '<!-- discovery-schema:start --><!-- discovery-schema:end -->').replace(/<!-- search-identity:start -->[\s\S]*?<!-- search-identity:end -->/, '').replace(/<!-- product-schema:start -->[\s\S]*?<!-- product-schema:end -->/, '')
     .replace(/<!-- site-metadata:start -->[\s\S]*?<!-- site-metadata:end -->/, `<title>${esc(p.name)} | FYNX</title>\n<meta name="description" content="${esc(p.description)}">\n<link rel="canonical" href="${SITE}${url(p)}">`)

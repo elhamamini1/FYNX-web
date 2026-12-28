@@ -1088,10 +1088,10 @@
   {
     "url": "/learn/paths",
     "title": "Learn Paths: Free Step-by-Step Finance Courses",
-    "description": "Practice stock research and order types in 12 steps. Explore seven free finance courses with quizzes, progress tracking and printable certificates.",
+    "description": "Explore stock research, valuation, investing and corporate finance with interactive exercises, quizzes and printable course certificates.",
     "category": "Learning",
     "topic": "",
-    "keywords": "free investing course beginners retirement options economy certificate stock chart swing short selling market timing order types"
+    "keywords": "financial modeling academy valuation corporate finance investment philosophies statistics distributions free investing course beginners retirement options economy certificate stock chart swing short selling market timing order types"
   },
   {
     "url": "/finance-map",
@@ -2704,7 +2704,7 @@
     "description": "Enter a US ticker to compare its price with five estimates of value, see the growth the price assumes and run twenty plain checks on SEC figures.",
     "category": "Tools",
     "topic": "",
-    "keywords": "intrinsic value calculator fair value stock Graham number Peter Lynch reverse DCF overvalued undervalued"
+    "keywords": "fair value WACC FCFF peers intrinsic value calculator fair value stock Graham number Peter Lynch reverse DCF overvalued undervalued"
   },
   {
     "url": "/tools/portfolio-checkup",

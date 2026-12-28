@@ -82,6 +82,7 @@ ${[row('price','Price',fields((p,t)=>amount(t)+' / '+p.interval,'$0')),
    row('tools','Pro tools',fields(p=>p.products.length)),
    row('portfolio','Portfolio stress test',tools('portfolio')),
    row('simulation','Drawdown simulator',tools('simulation')),
+   row('valuation','Saved valuations and deal models',tools('valuation')),
    row('saved','Saved workspaces',fields(p=>p.saved)),
    row('terminal','FYNX Terminal',terminal),
    row('course','Terminal video course and certificate',['No','No','No','Yes'])].join('\n')}

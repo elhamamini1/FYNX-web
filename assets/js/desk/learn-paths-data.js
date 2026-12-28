@@ -90,6 +90,17 @@
         q('Assets are $90 million and liabilities are $60 million. What is equity?', ['$30 million', '$150 million', '$60 million'], 0, 'Equity is assets minus liabilities: 90 − 60 = 30.'),
         q('Which statement shows one day, not a period?', ['Income statement', 'Cash flow statement', 'Balance sheet'], 2, 'The balance sheet is a snapshot on one date.'),
         q('Profit rises each year but operating cash flow keeps falling. What does it suggest?', ['A guaranteed good investment', 'A reason to look closer', 'The company has no debt'], 1, 'Profit that does not become cash can point to slow-paying customers or aggressive accounting.')]}];
+  const academy = typeof module==='object' && module.exports ? require('./academy.js') : rootAcademy();
+  function rootAcademy() { return typeof window === 'object' ? window.FynxAcademy : null; }
+  for (const [id,title,about,ordered,task] of academy?.routes || []) {
+    const steps=ordered.split(' ').map(key=>academy.cases[key]);
+    const quiz=steps.slice(0,4).map((x,i)=>{
+      const value=x.compute(x.initial),fmt=n=>n.toFixed(2);
+      const options=[fmt(value+1),fmt(value-2),fmt(value+3)];options.splice(i,0,fmt(value));
+      return q(x.title+' '+x.label+' = '+x.initial+'. Find '+x.result+'.',options,i,x.formula+' = '+fmt(value)+'. '+x.body[1]);
+    });
+    PATHS.push({id,title,about,steps:[...steps,read('decision','Decision memo',task)],quiz});
+  }
   const PASS = 0.75;
   const progress = (path, state) => { const s = state?.[path.id] || {}, done = path.steps.filter(x => s.steps?.includes(x.id)).length, total = path.steps.length + 1, passed = s.passed === true; return {done, passed, total, percent: Math.round((done + (passed ? 1 : 0)) / total * 100), complete: passed && done === path.steps.length}; };
   function grade(path, answers) { const right = path.quiz.filter((x, i) => answers[i] === x.answer).length; return {right, total: path.quiz.length, passed: right / path.quiz.length >= PASS}; }

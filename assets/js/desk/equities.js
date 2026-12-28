@@ -449,30 +449,46 @@
     const notices=alerts();
     const body=div('md-watch');
     const input=picker(r=>{stars.add(r.symbol);store('stars',[...stars]);draw();},r=>r.kind!=='market','Add a stock or ETF');
-    host.append(tools(input,link('Browse stocks','/markets/trending'),link('Portfolio tools','/tools/portfolio-tracker')),notices.area,transfer(()=>{draw();notices.update();}),body);
-    function editor(r) {
+    host.append(tools(input,link('Browse stocks','/markets/trending'),link('Portfolio tools','/tools/portfolio-tracker'),link('Value saved positions','/tools/portfolio-checkup#watchlist')),notices.area,transfer(()=>{draw();notices.update();}),body);
+    function editor(r,draft) {
       const pos=available(positions,r.symbol), target=available(targets,r.symbol);
       const num=(v,min)=>el('input',{type:'number',min,max:'1000000000000',step:'any',inputmode:'decimal',value:v??''});
-      const units=num(pos?.units,'0.00000001'), cost=num(pos?.cost,0), price=num(target?.price,'0.00000001');
-      const side=select([['above','At or above'],['below','At or below']],target?.side||'above',()=>{});
-      const form=el('form',{class:'md-tools'},field('Shares',units),field('Avg. cost · USD',cost),field('Price level',side),field('Target · USD',price),
-        el('button',{class:'md-primary',type:'submit'},'Save'),btn('Cancel',()=>draw()));
+      const units=num(pos?.units,'0.00000001'), cost=num(pos?.cost,0), price=num(draft?.price??target?.price,'0.00000001');
+      const side=select([['above','At or above'],['below','At or below']],target?.side||(draft?'below':'above'),()=>{});
+      const form=el('form',{class:'md-tools'},draft?null:field('Shares',units),draft?null:field('Avg. cost · USD',cost),field('Price level',side),field('Target · USD',price),
+        el('button',{class:'md-primary',type:'submit'},draft?(target?'Replace target':'Save target'):'Save'),btn('Cancel',()=>draw()));
+      if(draft)price.required=true;
       form.onsubmit=e=>{
         e.preventDefault();
+        if(draft){
+          // Never write the displayed holding or clobber another tab's newer target.
+          const latest=saved('targets');
+          if(JSON.stringify(available(latest,r.symbol))!==JSON.stringify(target))return status('This target changed elsewhere. Refresh before editing it.');
+          latest[r.symbol]={side:side.value,price:+price.value};
+          if(!D.store.set(key('targets'),latest))return status('Storage unavailable. Target was not saved.');
+          for(const k of Object.keys(targets))delete targets[k];
+          for(const k of Object.keys(latest))if(/^[A-Z0-9.-]{1,16}$/.test(k))targets[k]=latest[k];
+          draw();notices.area.open=true;notices.update();
+          status('Saved a fixed price target for '+r.symbol+'. Review device notifications to control alerts.');
+          return;
+        }
         if(Boolean(units.value)!==Boolean(cost.value))return status('Enter both shares and cost, or clear both to remove a position.');
         if(units.value)positions[r.symbol]={units:+units.value,cost:+cost.value};else delete positions[r.symbol];
         if(price.value)targets[r.symbol]={side:side.value,price:+price.value};else delete targets[r.symbol];
         status('Updated '+r.symbol+' in this browser.');store('positions',positions);store('targets',targets);draw();notices.update();
       };
-      const panel=div('md-panel',el('h3',null,r.symbol+' · '+r.name),form,p('Clear a target or both position fields and save to remove them. No order will be placed.'));
+      const panel=div('md-panel',el('h3',null,r.symbol+' · '+r.name),form,draft?null:p('Clear a target or both position fields and save to remove them. No order will be placed.'));
+      if(draft){
+        panel.insertBefore(p('From Fair Value · fixed USD price. Future changes to your model do not update this target. '+(target?'Current target '+(target.side==='above'?'≥ ':'≤ ')+usd(target.price)+'. ':'')+'Saving leaves your position unchanged. If alerts are enabled on this device a match may notify immediately.'),form);
+      }
       body.querySelector('.md-editor').replaceChildren(panel);
-      units.focus();
+      (draft?price:units).focus();
     }
     function draw() {
       const ids=[...new Set([...stars,...Object.keys(positions),...Object.keys(targets)])];
       const rows=ids.map(s=>symbols.get(s)).filter(Boolean);
       body.replaceChildren();
-      if(!ids.length)return body.append(div('md-empty',el('h2',null,'Follow your first company'),p('Search above or use the stars on Trending and Rankings. You can add a price level or a holding later.'),link('Explore company rankings →','/markets/rankings')));
+      if(!ids.length)return body.append(div('md-editor'),div('md-empty',el('h2',null,'Follow your first company'),p('Search above or use the stars on Trending and Rankings. You can add a price level or a holding later.'),link('Explore company rankings →','/markets/rankings')));
       if(rows.length<ids.length)body.append(p('Missing from this snapshot and excluded from totals: '+ids.filter(s=>!symbols.has(s)).join(', '),'md-warn'));
       const portfolio=C.portfolio(rows,positions);
       const positionsBySymbol=new Map(portfolio.positions.map(r=>[r.symbol,r]));
@@ -486,12 +502,23 @@
         metric('Total cost',D.money(portfolio.basis),'US dollars'),metric('Unrealized gain',el('span',{class:tone(portfolio.gain)},D.money(portfolio.gain)),D.pct(portfolio.change))),
         div('md-between',p('Price levels use delayed quotes. Refresh to check new snapshots.'),tools(rows.length?link('Compare first six →',compareURL(rows.slice(0,6).map(r=>r.symbol))):null,
           btn('Export holdings',()=>csv('holdings',[['Symbol','Shares','Cost per share USD','Price USD','Market value USD','Gain USD','Snapshot'],...portfolio.positions.map(r=>[r.symbol,r.units,r.cost,r.price,r.market,r.gain,(r.kind==='etf'?scan.etfs:scan.stocks).asOf])]),'',{disabled:!portfolio.positions.length}))),
-        table([{label:'Save',show:star},{key:'symbol',label:'Symbol',show:tick},{key:'price',label:'Price',num:true,show:r=>usd(r.price)},{key:'change',label:'Change',num:true,show:r=>pct(r.change)},
+        table([{label:'Save',show:star},{key:'symbol',label:'Symbol',show:r=>r.kind==='stock'?div('md-name',tick(r),link('Value '+r.symbol,'/tools/fair-value?symbol='+encodeURIComponent(r.symbol)+'#model')):tick(r)},{key:'price',label:'Price',num:true,show:r=>usd(r.price)},{key:'change',label:'Change',num:true,show:r=>pct(r.change)},
           {label:'Target',show:targetStatus},{label:'Shares',num:true,show:r=>positionsBySymbol.get(r.symbol)?.units??'—'},
           {label:'Value',num:true,show:r=>D.money(positionsBySymbol.get(r.symbol)?.market)},{label:'Gain',num:true,show:r=>D.money(positionsBySymbol.get(r.symbol)?.gain)},
           {label:'Position or target',show:r=>btn('Edit '+r.symbol,()=>editor(r))}],rows,'My market watchlist'));
     }
     watchRender=draw;draw();
+    if(location.hash==='#review-price'){
+      let draft;
+      try{
+        const raw=sessionStorage.getItem('fynx.market.review');
+        sessionStorage.removeItem('fynx.market.review');
+        draft=JSON.parse(raw);
+      }catch{}
+      const r=symbols.get(draft?.symbol);
+      if(r?.kind==='stock'&&finite(draft.price)&&draft.price>=1e-8&&draft.price<=1e12&&finite(draft.at)&&draft.at<=Date.now()&&Date.now()-draft.at<300000)editor(r,draft);
+      else status('No current target to review. Reopen a company in Fair Value and try again.');
+    }
   }
   // Keep provider prices, display rights, delays and attribution inside TradingView.
   // Only offer markets confirmed to return local listings and local currencies.

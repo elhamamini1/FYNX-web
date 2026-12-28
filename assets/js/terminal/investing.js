@@ -34,11 +34,20 @@
     const stamp = b => `Delayed Nasdaq prices. Figures from each company’s newest annual report with the SEC, collected ${date(b.q.generatedAt)}.`;
 
     /* --- IDEAS --- */
-    const ideas = page('IDEAS', 'Stock ideas', 'Fourteen ready-made screens. Every rule is written out', 'The company figures are', async (box, arg, alive) => {
-      const b = await universe(); if (!alive()) return; const hits = Object.fromEntries(C.IDEAS.map(i => [i.id, C.idea(i.id, b.list)])); let cur = C.IDEAS.find(i => i.id === arg.toLowerCase())?.id || 'good-cheap';
+    const ideas = page('IDEAS', 'Stock ideas', 'Ready-made screens. Every rule is written out', 'The company figures are', async (box, arg, alive) => {
+      const b = await universe(); if (!alive()) return;
+      if(!window.FynxValuation)try{await import('/assets/js/desk/valuation.js?v=1');}catch{}
+      if(!alive())return;
+      const V=window.FynxValuation,choices=V?[...C.IDEAS,V.preset]:C.IDEAS;
+      const hits=Object.fromEntries(C.IDEAS.map(i=>[i.id,C.idea(i.id,b.list)]));
+      if(V){
+        Object.assign(C.COL,V.screenColumns);
+        hits[V.preset.id]=b.list.map(c=>({...c,...V.screen(c,b.scan.stocks?.asOf)})).filter(V.preset.test).sort((a,b)=>b.gap-a.gap);
+      }
+      let cur = choices.find(i => i.id === arg.toLowerCase())?.id || 'good-cheap';
       const draw = focus => {
-        const i = C.IDEAS.find(x => x.id === cur), rows = hits[cur], tabs = PG.pageTabs(C.IDEAS.map(x => [x.id, `${x.name} ${hits[x.id].length}`]), cur, v => { cur = v; draw(true); }), more = el('details', 'iv-rule'); more.append(el('summary', '', 'How a company gets on this list'), el('p', 'pg-p', i.rule));
-        box.replaceChildren(tabs, el('p', 'iv-line' + (i.warn ? ' fx-warn' : ''), i.line + '.'), more, rows.length ? table(c => sym(c.symbol, c.name, c.odd), [['PRICE', c => usd(c.price)], ['DAY', c => signed(c.change, 2), c => tone(c.change)], ...i.cols.map(k => [C.COL[k][0].toUpperCase(), c => C.show(k, c[k])]), ['VALUE', c => big(c.cap)], ['SECTOR', c => c.sector, () => 'iv-text'], ['', c => btn('FAIR', 'fx-chip', () => PG.open('fair', c.symbol), 'Fair value of ' + c.symbol)]], rows) : none('No company passes every rule today.'), PG.sourceNote(stamp(b) + ' A list is a place to start reading, not a recommendation.'));
+        const i = choices.find(x => x.id === cur), rows = hits[cur], tabs = PG.pageTabs(choices.map(x => [x.id, `${x.name} ${hits[x.id].length}`]), cur, v => { cur = v; draw(true); }), more = el('details', 'iv-rule'); more.append(el('summary', '', 'How a company gets on this list'), el('p', 'pg-p', i.rule));
+        box.replaceChildren(tabs, el('p', 'iv-line' + (i.warn ? ' fx-warn' : ''), i.line + '.'), more, rows.length ? table(c => sym(c.symbol, c.name, c.odd), [['PRICE', c => usd(c.price)], ['DAY', c => signed(c.change, 2), c => tone(c.change)], ...i.cols.map(k => [C.COL[k][0].toUpperCase(), c => C.show(k, c[k])]), ['VALUE', c => big(c.cap)], ['SECTOR', c => c.sector, () => 'iv-text'], ['', c => btn(i.id==='below-model'?'VALUE':'FAIR', 'fx-chip', () => PG.open(i.id==='below-model'?'value':'fair', c.symbol), 'Fair value of ' + c.symbol)]], rows) : none('No company passes every rule today.'), PG.sourceNote(stamp(b) + ' A list is a place to start reading, not a recommendation.'));
         if (focus) box.querySelector('.pg-tabs .on')?.focus();
       }; draw();
     });
@@ -94,7 +103,7 @@
     for (const [names, label, render] of [[['ideas'], 'Stock ideas', ideas], [['fair'], 'Fair value', fair], [['divs'], 'Dividend records', divs], [['bigmoney'], 'Big investors', money], [['gauges'], 'Market valuation', gauges]]) for (const n of names) { PG.add(n, label, render); T.PAGE_NAMES.push(n.toUpperCase()); }
 
     // Panel for any desk: Edit → + → IDEAS.
-    T.PANELS.ideas = ['IDEAS', 'Stock ideas', 'ideas']; T.PANEL_DESC.ideas = 'Good companies at low prices, from a ready-made screen'; T.LINK_LABEL.ideas = 'All 14 lists';
+    T.PANELS.ideas = ['IDEAS', 'Stock ideas', 'ideas']; T.PANEL_DESC.ideas = 'Good companies at low prices, from a ready-made screen'; T.LINK_LABEL.ideas = 'All lists';
     T.RENDER.ideas = async () => { const host = T.panel('ideas'); host.append(none('Loading…')); let b; try { b = await universe(); } catch (_) {} if (!host.isConnected) return; host.replaceChildren(); if (!b) return host.append(none('The company figures are not available right now.')); host.append(table(c => sym(c.symbol, c.name), [['PRICE', c => usd(c.price)], ['P/E', c => num(c.pe)], ['RETURN ON CAPITAL', c => pct(c.roc, 0)]], C.idea('good-cheap', b.list).slice(0, 14), 14), el('p', 'fx-foot', 'Good and cheap · SEC annual figures, delayed prices')); };
     T.EXTRA_GROUPS.push(['Investing', ['ideas']]);
   });
