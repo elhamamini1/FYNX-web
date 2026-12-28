@@ -60,6 +60,8 @@ const run = (o, r, now) => Cli.run({out: fs.mkdtempSync(path.join(os.tmpdir(), '
 test('the publisher writes each report once, keeps review editions apart and never replaces a failure', () => {
   const r = repo(), now = '2026-12-28T21:25:00Z', data = write(snapshots({now: Date.parse(now)})), first = run({data}, r, now); assert.deepEqual(first.done.map(d => d.id), ['closing-note/2026-12-28']); assert.equal(first.done[0].late, false); assert.deepEqual(run({data}, r, now).done, []);
   const file = path.join(r.root, 'research/closing-note/2026-12-28.html'), html = fs.readFileSync(file, 'utf8'); assert.match(html, /<h1>/); assert.ok(fs.existsSync(path.join(r.root, 'research.html')) && fs.existsSync(path.join(r.root, 'research/feed.xml')));
+  // The 16:25 ET run already wrote today's 16:30 edition during its lead time.
+  assert.match(fs.readFileSync(path.join(r.root, 'research/closing-note.html'), 'utf8'), /Next: <time datetime="2026-12-29T21:30:00.000Z"/);
   const q = repo({products: {'closing-note': {...config.products['closing-note'], mode: 'review'}}}); assert.deepEqual(run({data}, q, now).done, []); assert.equal(run({data, mode: 'review'}, q, now).done.length, 1);
   const bad = snapshots({now: Date.parse(now), move: {'^GSPC': .6, SPY: 2.4}}), z = repo(), failed = run({data: write(bad)}, z, now); assert.equal(failed.done.length, 0); assert.match(failed.failed[0].error, /cross-check/); assert.equal(fs.existsSync(path.join(z.root, 'research/closing-note/2026-12-28.html')), false);
   const late = run({data: write(snapshots({now: Date.parse('2026-12-28T23:40:00Z')}))}, repo(), '2026-12-28T23:40:00Z'); assert.equal(late.done[0].late, true);

@@ -14,6 +14,9 @@ on:
       - 'backend/research-alerts.js'
       - '.github/workflows/institutional-research.yml'
       - '.github/workflows/publish-research.yml'
+      - '.github/workflows/publish-intelligence.yml'
+      - '.github/workflows/translate-i18n.yml'
+      - '.github/workflows/deploy-pages-satellite.yml'
   workflow_dispatch:
 permissions:
   contents: read
