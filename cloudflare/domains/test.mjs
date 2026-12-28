@@ -84,7 +84,12 @@ test('Wallet links reach the verified waitlist origin and keep the pinned files 
     const body = readFileSync(new URL('../../wallet/'+(file || 'index.html'), import.meta.url));
     const res = new Response(body, {headers:{'Content-Type':html?'text/html; charset=utf-8':'application/octet-stream', 'Cache-Control':'max-age=600', etag:'pinned'}});
     const request = new Request(business+'/wallet/'+file);
-    const served = await legacy(request, q => {assert.equal(q, request); return res;});
+    const served = await legacy(request, (q, options) => {
+      assert.equal(q, request);
+      const supportPage = ['owner.html', 'wallet-privacy.html'].includes(file);
+      assert.deepEqual(options, supportPage ? {cf:{scrapeShield:false}} : undefined, file);
+      return res;
+    });
     assert.equal(served.headers.get('etag'), 'pinned');
     assert.equal(served.headers.get('cache-control'), html?'max-age=600, no-transform':'max-age=600');
     assert.deepEqual(Buffer.from(await served.arrayBuffer()), body);

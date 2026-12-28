@@ -20,9 +20,11 @@ export async function legacy(request,originFetch=fetch) {
       // Keep the pinned Wallet release byte-for-byte intact, including its CSP.
       if(path==='/wallet'){url.pathname='/wallet/';return forward(url,business);}
       if(walletPath(path)) {
-        const res=await originFetch(request);
+        // The origin subrequest can already rewrite mailto links before the
+        // outgoing no-transform header applies. Only these pages contain them.
+        const supportPage=path==='/wallet/owner.html'||path==='/wallet/wallet-privacy.html';
+        const res=await originFetch(request,supportPage?{cf:{scrapeShield:false}}:undefined);
         if(!/text\/html/i.test(res.headers.get('content-type')||''))return res;
-        // Edge email obfuscation would replace support links and inject a script.
         const headers=new Headers(res.headers);
         headers.append('Cache-Control','no-transform');
         return new Response(res.body,{status:res.status,statusText:res.statusText,headers});
