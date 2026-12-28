@@ -1,6 +1,80 @@
 {
- "generatedAt": "2026-12-27T23:59:46.081Z",
+ "generatedAt": "2026-12-28T05:29:46.885Z",
  "items": [
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "8ee457a03d6223346673d1717d207becaefced5c270bdee190b908738bce6a37",
+    "460c4e1842b8824fbe7078a9eda0d8feba2c1dbd6696a40ea6ba41b1c9196aeb"
+   ],
+   "at": "2026-12-28T05:29:46.885Z"
+  },
+  {
+   "reason": "uncertain instrument",
+   "decision": "pending-review",
+   "articleIds": [
+    "3b4f425cfcc0574728e38ae75697328c35beb68231e85b72b1ab8cd1286d3501",
+    "a88794615543a24a1fa3bacefc6bc4b7f1d1a9685dfc7ad8206b1ab80af45f35"
+   ],
+   "at": "2026-12-28T05:29:46.885Z"
+  },
+  {
+   "reason": "disputed, corrected or paid coverage",
+   "decision": "pending-review",
+   "articleIds": [
+    "8935f0a6b1f04ffb4f7e3b1cc10d61e6f46d7de72dbb44677ec9fd8ac15bc56c"
+   ],
+   "at": "2026-12-28T05:29:46.885Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "3fac92bdfcef03ba83d74eadc0d126d67f2c1704dd83887c3496c0e7e1b9e689"
+   ],
+   "at": "2026-12-28T05:29:46.885Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "a2e2bee967026bb9756f735e2f36b788eae226b4bf3ea25246c0f17affa1ac70"
+   ],
+   "at": "2026-12-28T05:29:46.885Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "13301cef3e320f38eb6904e148811c573426edaccc6d9336875310110206ac27"
+   ],
+   "at": "2026-12-28T05:29:46.885Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "02c14abe6fde6dc2de283e00dfafc2af7ed86ce8409be51dc066527bef59b384"
+   ],
+   "at": "2026-12-28T05:29:46.885Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "d9fe7333b9f772d5d57204e88770c23b741b5e385cb78ca780d2f5bd36ef8be9"
+   ],
+   "at": "2026-12-28T05:29:46.885Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "7bfbcd709585eb7747e8c877e5f1d92d98fd7d9958f8411382f6f477e0a323fb"
+   ],
+   "at": "2026-12-28T05:29:46.885Z"
+  },
   {
    "reason": "sensitive subject",
    "decision": "pending-review",
