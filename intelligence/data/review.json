@@ -1,6 +1,172 @@
 {
- "generatedAt": "2026-12-28T06:52:05.393Z",
+ "generatedAt": "2026-12-28T19:11:25.696Z",
  "items": [
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "5d819617a4f6df748c4414ebd83ed9ca43a294391cf97a3f85553b9a1b87aad7",
+    "21aa6940891909657c0388432e5043f506769357a557e36648575dc219043483",
+    "c1233cba1604dd6fc65b5cbc10c70f373995caf0a6dfece89e4d097901a936e9",
+    "ef1d8157223d3a52c1fbff417f20619a57ab7e9911b684dcc78a67a4a03e316d"
+   ],
+   "at": "2026-12-28T19:11:25.696Z"
+  },
+  {
+   "reason": "uncertain instrument",
+   "decision": "pending-review",
+   "articleIds": [
+    "a5750ef7896d0bb4416bb44e5c9dc62bb3c03a1f83bf09267abcc1d05ed5569c",
+    "c66de8c99b3f8f31309eb53155b2708cb214e5ac5ec817eb934c49303a476eda"
+   ],
+   "at": "2026-12-28T19:11:25.696Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "6f916f7745ef37f42ed1f9aece1f0299660b0192880098f5724b2a3ef17560ec",
+    "156397d198c9fe007f986e3c4da9265983767a4732fd62ac53bdbbdb644569af"
+   ],
+   "at": "2026-12-28T19:11:25.696Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "a2e2bee967026bb9756f735e2f36b788eae226b4bf3ea25246c0f17affa1ac70",
+    "7673a8574105a02f123ce96ff17a1010079d0847fb100335a4ffdf1b57d5f587"
+   ],
+   "at": "2026-12-28T19:11:25.696Z"
+  },
+  {
+   "reason": "disputed, corrected or paid coverage",
+   "decision": "pending-review",
+   "articleIds": [
+    "180fb3b979de4e311ff2feb06d0719bfbf37ef86b6fa38c36a836d0281aac5b1"
+   ],
+   "at": "2026-12-28T19:11:25.696Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "8ee457a03d6223346673d1717d207becaefced5c270bdee190b908738bce6a37"
+   ],
+   "at": "2026-12-28T19:11:25.696Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "7b1a8cb465dde5800cbf4d78b6df3023d27b3849e4db09d6701c6c0a8d6282d0"
+   ],
+   "at": "2026-12-28T19:11:25.696Z"
+  },
+  {
+   "reason": "disputed, corrected or paid coverage",
+   "decision": "pending-review",
+   "articleIds": [
+    "eeb1d5724ebef1d8559fc61e8691691ca8b4a13bea403b3453dba4a90291c71c"
+   ],
+   "at": "2026-12-28T19:11:25.696Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "8c510723a17775d65cbb0ecb6b1352a29239cb597ab1be94d78f02bec8e91521"
+   ],
+   "at": "2026-12-28T19:11:25.696Z"
+  },
+  {
+   "reason": "disputed, corrected or paid coverage",
+   "decision": "pending-review",
+   "articleIds": [
+    "68f372471d73632f55f36e85186331917edc6091d9d9c9b7484956f038dbab76"
+   ],
+   "at": "2026-12-28T19:11:25.696Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "67fa55241fc65f0f3733e26c81d8f3fc443dd3b26826ec107f98f249b993a22e"
+   ],
+   "at": "2026-12-28T19:11:25.696Z"
+  },
+  {
+   "reason": "disputed, corrected or paid coverage",
+   "decision": "pending-review",
+   "articleIds": [
+    "05e156ee18f0a759f1428ad16885b3c7ff1bcad433f9f4d3f68a9268726bc0b2"
+   ],
+   "at": "2026-12-28T19:11:25.696Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "f8ef57618fb43256894a208d18a99f5fe1f1bb284e0a988733ae26c9485c8023"
+   ],
+   "at": "2026-12-28T19:11:25.696Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "bbea802132c4b176bd4a8097e90e4bcc87e6be220dfcb732755f86976aa79c28"
+   ],
+   "at": "2026-12-28T19:11:25.696Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "9d7a31f860a5558b53371ed1878251b880306b5b3cd498721525b7f9c5714b21"
+   ],
+   "at": "2026-12-28T19:11:25.696Z"
+  },
+  {
+   "reason": "disputed, corrected or paid coverage",
+   "decision": "pending-review",
+   "articleIds": [
+    "8935f0a6b1f04ffb4f7e3b1cc10d61e6f46d7de72dbb44677ec9fd8ac15bc56c"
+   ],
+   "at": "2026-12-28T19:11:25.696Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "9a8adf2f8230e42ab53a19ee74fe494300d79bfdb3e720f67083a617f564b829"
+   ],
+   "at": "2026-12-28T19:11:25.696Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "3fac92bdfcef03ba83d74eadc0d126d67f2c1704dd83887c3496c0e7e1b9e689"
+   ],
+   "at": "2026-12-28T19:11:25.696Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "ca37e379a35dcb4bc4b452a544922c1b07822e0ddb5a49a2ca2c50a9900b8b0f"
+   ],
+   "at": "2026-12-28T19:11:25.696Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "93af875a984c98cfa7bcc9934f2233b5c030963cb2f836aa4c967fb31e4c97f6"
+   ],
+   "at": "2026-12-28T19:11:25.696Z"
+  },
   {
    "reason": "unresolved redirect",
    "decision": "pending-review",
@@ -309,22 +475,6 @@
     "BigGo Finance"
    ],
    "at": "2026-12-25T19:55:47.498Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "UK High Court Rules on Cost-Sharing for Victims Seeking Return of Seized Bitcoin in China-Originated Investment Fraud Worth ¥800 Billion",
-   "sources": [
-    "BigGo Finance"
-   ],
-   "at": "2026-12-25T14:01:23.837Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "Hayes: Bitcoin Could Reach $90,000 in Q1 Next Year, but It's Just a \"Dead-Cat Bounce\"",
-   "sources": [
-    "BigGo Finance"
-   ],
-   "at": "2026-12-25T14:01:23.837Z"
   }
  ]
 }
