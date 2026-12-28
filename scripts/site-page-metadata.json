@@ -395,7 +395,7 @@
   "learn/paths.html": {
     "title": "Free Finance Courses, Step by Step | FYNX",
     "name": "Learn Paths: Free Step-by-Step Finance Courses",
-    "description": "Follow six free courses on investing, retirement, the economy, day trading risk, options and financial statements, with quizzes and a printable certificate.",
+    "description": "Practice stock research and order types in 12 steps. Explore seven free finance courses with quizzes, progress tracking and printable certificates.",
     "image": "learn"
   },
   "tools/retirement.html": {
@@ -1055,5 +1055,20 @@
     "name": "Trade Coach: Find the Trading Habits That Cost You Money",
     "description": "Open an MT4 or MT5 report, a CSV file or your FYNX Journal to see which trading habits, days and markets cost you the most, and what to change.",
     "image": "tools"
+  },
+  "markets/stock-lists.html": {
+    "name": "Stock lists, breakouts and extended hours",
+    "description": "Find market leaders, follow new highs and compare premarket and after-hours moves. Each list shows its selection rule and latest available data.",
+    "image": "research"
+  },
+  "markets/funds.html": {
+    "name": "Mutual fund screener and ETF rankings",
+    "description": "Screen US mutual funds by reported assets and net flows, rank ETFs by price change and compare index strategies.",
+    "image": "research"
+  },
+  "markets/options-calendar.html": {
+    "name": "Options expiration calendar",
+    "description": "Browse US monthly option expirations and the next reported dates for each stock and ETF in the FYNX options feed.",
+    "image": "research"
   }
 }

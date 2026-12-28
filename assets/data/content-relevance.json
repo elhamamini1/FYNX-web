@@ -133,6 +133,9 @@
    "local-news"
   ],
   "business": [
+   "ai-stocks",
+   "magnificent-seven",
+   "software",
    "asean-business",
    "credit-unions",
    "bank-regulation",
@@ -304,6 +307,15 @@
   "sports": "game|games|match(?:es)?|season|playoffs?|postseason|league|team|teams|coach(?:es)?|players?|rookie|roster|draft(?:ed)?|trade[sd]?|injur(?:y|ies|ed)|win|wins|won|beat|beats|defeat(?:s|ed)?|loss to|score[sd]?|scoring|points|goals?|assists?|rebounds?|tournaments?|championships?|champions?|titles?|fighters?|face-?off|opener|wrestl\\w*|swimm\\w*|sprint(?:er)?s?|expansion (?:bid|team|franchise)|front office|general manager|free agen\\w*|contract extension|preseason|finals?|semifinals?|semi-finals?|quarterfinals?|fight|fights|bout|round|race|lap|pole|innings|wickets?|runs|series|cup|vs\\.?|v\\.|athletes?|olympians?|medals?|stadium|arena|fans|mvp|all-star|halftime|overtime|quarterback|pitcher|striker|goalkeeper|forward|guard|referee|umpire|squad|lineup|kickoff|tip-off|knockout|ko|tko|submission|weigh-in|ranking|seed(?:ed)?|grand slam|nba|wnba|nfl|mlb|nhl|ufc|ncaa|fifa|uefa|premier league|draw|drew|tactics|manager|boss|star|stars|prediction|primetime|practice(?: squad)?|questionable|hall of fame\\w*|tenure|rumou?rs?|cb|qb|wr|rb|dc|oc|\\d+-\\d+"
  },
  "desks": {
+  "ai-stocks": {
+   "strong": "(?:AI|artificial intelligence) (?:stocks?|shares?|rally|sell-?off|investments?|trade|valuations?|boom|spending)|(?:AI|artificial intelligence)\\b.{0,55}\\b(?:shares?|stocks?|earnings|investors?|valuation|revenue|Nasdaq|Wall Street)|(?:shares?|stocks?|earnings|Nasdaq|Wall Street|valuation|revenue).{0,55}\\b(?:AI|artificial intelligence)"
+  },
+  "magnificent-seven": {
+   "strong": "(?:magnificent (?:seven|7)|mag[- ]?7).{0,48}(?:shares?|stocks?|tech|funds?|ETFs?|Nasdaq|earnings|Wall Street|markets?|rally|outperform|gains?|losses)|(?:shares?|stocks?|tech|funds?|ETFs?|Nasdaq|earnings|Wall Street|markets?).{0,48}(?:magnificent (?:seven|7)|mag[- ]?7)"
+  },
+  "software": {
+   "strong": "(?:enterprise|business|automotive|management|productivity|accounting|security|open[- ]source|cloud|workplace|AI|editing) software|software (?:companies|company|sector|industry|earnings|stocks?|sales|firms?|vendor|subscriptions?|licen[sc]es?|platform|costs?|services?|updates?|releases?|development|giants?|startups?|products?)|software[- ]as[- ]a[- ]service|SaaS|develops software|(?:Windows 11|macOS|Android|iOS).{0,30}(?:update|upgrade|software|release|support)"
+  },
   "asean-business": {
    "strong": "asean|southeast asian (?:economy|economies|markets?|business|trade)|(?:singapore|malaysia|indonesia|thailand|vietnam|philippines|brunei|cambodia|laos|myanmar|timor-leste).{0,50}(?:trade|economy|investment|exports|markets|business|growth|manufacturing)"
   },

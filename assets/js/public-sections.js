@@ -3,6 +3,58 @@
 (function (root) {
   'use strict';
   if (root.FynxSections) return;
+  // Alternative search terms point to the same page. Keep one link for each destination.
+  const keywords = {
+    '/markets/compare':'multiple quotes tool quote comparison',
+    '/markets/ipos':'initial public offerings IPO calendar',
+    '/screener':'stock screener market screener industry themes',
+    '/markets/big-investors':'stocks funds are buying institutional ownership',
+    '/markets/filings?group=ownership':'13D filings 13G 13F activist investing',
+    '/markets/stock-ideas#graham':'value investing',
+    '/markets/stock-ideas#fast':'growth investing',
+    '/markets/stock-ideas#covered':'high yield dividend stocks',
+    '/screener?theme=cannabis':'marijuana stocks',
+    '/finance-map/annuity':'annuity income retirement',
+    '/finance-map/robo-advisor':'automated investing robo advisers',
+    '/markets/stock-lists':'stock list updates daily screens stock leaders top 50',
+    '/markets/stock-lists?list=near':'stocks near buy zone resistance',
+    '/markets/stock-lists?list=relative':'RS line at new high',
+    '/markets/stock-lists?list=spotlight':'stock of the day',
+    '/markets/stock-lists?list=short':'most shorted stocks short interest',
+    '/markets/stock-lists?list=revisions':'rising profit estimates',
+    '/markets/stock-lists?list=changes':'stock lists update',
+    '/markets/stock-lists?list=pre':'pre market movers premarket screener',
+    '/markets/stock-lists?list=post':'after hours movers after hours trades',
+    '/markets/funds':'fund finder mutual funds',
+    '/markets/funds#strategies':'ETF strategy index funds ETF indexes',
+    '/markets/options-calendar':'options expiration calendar expiry dates',
+    '/tools/fund-comparison':'fund comparison',
+    '/paper-trading':'virtual stock exchange simulator',
+    '/research/weekly-outlook':'market outlook big picture',
+    '/research/morning-note':'stock market today daily action plan',
+    '/news/sentiment':'psychological indicators fear greed',
+    '/news/analyst-calls':'analyst upgrades downgrades',
+    '/news/financial-advisors':'financial adviser center advisor finder',
+    '/news/ceos':'CEOs thought leaders management executives',
+    '/news/internet':'internet online services',
+    '/news/saving':'spending and saving',
+    '/news/policy':'washington policy regulation',
+    '/news/economics':'economic reports economy economic news',
+    '/news/automotive':'autos',
+    '/news/weekly-edition':'magazine',
+    '/news/real-estate#calculators':'mortgage calculator home loan payment',
+    '/earnings':'earnings preview results',
+    '/markets/watchlist':'my stock lists',
+    '/tools/research-score':'stock checkup stock analysis',
+    '/learn/paths#stock-practice':'12 days of learning stock investing keys action plan',
+    '/personal-finance/insurance#compare-car':'compare car insurance quotes cheapest auto policy comparison',
+    '/personal-finance/insurance#compare-pet':'compare pet insurance quotes cheapest',
+    '/personal-finance/insurance#compare-home':'compare home insurance quotes cheapest',
+    '/personal-finance/retirement-accounts#locations':'where should I retire cost of living',
+    '/news/press-releases#newswires':'AFP news agency wires',
+    '/news/magnificent-seven':'mag 7 stocks',
+    '/news/ai-stocks':'artificial intelligence stocks'
+  };
   const groups = [
     ['Top stories', [
       ['Home','/'], ['Latest Headlines','/news'], ['Breaking News','breaking'],
@@ -24,9 +76,34 @@
       ['Economic Calendar','/calendar'], ['Earnings Calendar','/earnings'],
       ['Wall Street','wall-street'], ['Earnings News','earnings-news'], ['Central Banks','central-banks'],
       ['Asian Markets','asian-markets'], ['European Markets','european-markets'], ['Emerging Markets','emerging-markets'],
-      ['Carbon Markets','carbon-markets']
+      ['Carbon Markets','carbon-markets'], ['Canada markets','/markets/rankings?market=canada'],
+      ['Middle East markets','/lists#middle-east'], ['Latin American markets','/lists#latin-america']
     ]],
-    // Topic sections with their own reference material (content/topic-sections.cjs).
+    ['Stock lists & movers', [
+      ['Stock lists','/markets/stock-lists'], ['Screen of the day','/markets/stock-ideas#daily'], ['Sector leaders','/markets/stock-lists?list=sector'],
+      ['Large-cap leaders','/markets/stock-lists?list=large'], ['Long-term leaders','/markets/stock-lists?list=long'],
+      ['IPO leaders','/markets/stock-lists?list=ipo'], ['List changes','/markets/stock-lists?list=changes'],
+      ['Trending tickers by volume','/markets/trending?by=volume'], ['New closing highs','/markets/breadth?by=high'],
+      ['Stock spotlight','/markets/stock-lists?list=spotlight'], ['Breakouts','/markets/stock-lists?list=breakouts'],
+      ['Near a breakout','/markets/stock-lists?list=near'], ['Relative strength highs','/markets/stock-lists?list=relative'],
+      ['Profit estimate revisions','/markets/stock-lists?list=revisions'], ['Weekly review','/markets/stock-lists?list=weekly'],
+      ['Premarket movers','/markets/stock-lists?list=pre'], ['After-hours movers','/markets/stock-lists?list=post'],
+      ['Most shorted stocks','/markets/stock-lists?list=short'], ['Swing trading research','/markets/stock-lists?list=swings'],
+      ['Magnificent Seven performance','/markets/stock-lists?list=seven'], ['AI stock screener','/screener?theme=ai'],
+      ['Small-cap stocks','/screener?cap=small'], ['Software & cloud stocks','/screener?theme=software'],
+      ['Mining stocks','/screener?theme=miners'], ['Company research score','/tools/research-score']
+    ]],
+    ['Funds & options', [
+      ['Mutual fund screener','/markets/funds'], ['Top 25 mutual funds','/markets/funds#mutual-top'],
+      ['Top 25 ETFs','/markets/funds#etf-top'], ['ETF strategies & indexes','/markets/funds#strategies'],
+      ['Options expiration calendar','/markets/options-calendar']
+    ]],
+    ['Bonds & commodities', [
+      ['Treasury bills','/finance-map/treasury-bills'], ['Corporate bonds','/finance-map/corporate-bonds'],
+      ['Municipal bonds','/finance-map/municipal-bonds'], ['Precious metals','/finance-map/precious-metals'],
+      ['Base metals','/finance-map/base-metals'], ['Agricultural commodities','/finance-map/agricultural-commodities'],
+      ['Soft commodities','/finance-map/soft-commodities']
+    ]],
     ['Politics & Government', [
       ['Congress','congress'], ['Policy & Regulation','policy'], ['Economic Opportunity','opportunity'],
       ['Elections','elections'], ['Polls','polls'], ['Fact Checks','fact-check'], ['Immigration','immigration'],
@@ -46,7 +123,10 @@
       ['Telecoms','telecom'], ['Professional Services','professional-services'], ['Jobs & Employment','employment'], ['Bankruptcy','bankruptcy'],
       ['Airlines & Aviation','airlines'], ['Electric Vehicles','electric-vehicles'], ['Biotech & Pharma','biotech'],
       ['Casinos & Betting','casinos'], ['Hotels & Stays','hotels'], ['Cruises','cruises'],
-      ['Summits & Conferences','conferences'], ['Press Releases','press-releases'], ['Business Travel','business-travel']
+      ['Summits & Conferences','conferences'], ['Press Releases','press-releases'], ['Business Travel','business-travel'], ['Newswires','/news/press-releases#newswires'],
+      ['Consumer staples stocks','/markets/rankings?sector=Consumer%20Staples'], ['Industrial stocks','/markets/rankings?sector=Industrials'],
+      ['Utility stocks','/markets/rankings?sector=Utilities'], ['Materials stocks','/markets/rankings?sector=Basic%20Materials'],
+      ['Cannabis stocks','/screener?theme=cannabis']
     ]],
     ['Law', [
       ['Law & Courts','law'], ['US Supreme Court','supreme-court'], ['Litigation','litigation'],
@@ -57,7 +137,7 @@
       ['Corporate Governance','corporate-governance'], ['Land & Biodiversity','land-biodiversity'], ['Climate Summits','climate-summits']
     ]],
     ['Tech & Innovation', [
-      ['Cybersecurity','cybersecurity'], ['Cloud & Data Centers','cloud-computing'], ['Enterprise Tech','enterprise-tech'],
+      ['Software','software'], ['Cybersecurity','cybersecurity'], ['Cloud & Data Centers','cloud-computing'], ['Enterprise Tech','enterprise-tech'],
       ['Consumer Tech','consumer-tech'], ['Gaming','gaming'], ['Social Media','social-media'],
       ['Creator Economy','creator-economy'], ['Venture Capital & IPOs','venture-capital'],
       ['Internet','internet'], ['Mobile','mobile'], ['Future Tech','future-tech'], ['Health Tech','health-tech'],
@@ -75,7 +155,10 @@
       ['Billionaires','billionaires'], ['Wealth Management','wealth-management'], ['Money & Politics','money-politics'],
       ['Asset Management','asset-management'], ['ETFs & Funds','etfs'], ['Hedge Funds & Private Equity','private-equity'], ['Fintech','fintech'], ['Crypto News','crypto-news'],
       ['Pre-Markets','pre-markets'], ['After-Hours','after-hours'], ['Mutual Funds','mutual-funds'], ['Prediction Markets','prediction-markets'], ['Options','options'], ['Analyst Calls','analyst-calls'],
+      ['AI Stocks','ai-stocks'], ['Magnificent Seven Stocks','magnificent-seven'],
       ['Stock Picks','stock-picks'], ['Income Investing','income-investing'],
+      ['Factor investing','/finance-map/factor-investing'], ['Alternative investments','/finance-map/alternative-investments'],
+      ['Annuities','/finance-map/annuity'], ['Robo-advisors','/finance-map/robo-advisor'],
       ['Federal Reserve','federal-reserve'], ['Warren Buffett','buffett']
     ]],
     ['Banking & Credit', [
@@ -171,7 +254,7 @@
       ['Mortgage Rates','mortgage-rates'], ['Renting','renting'], ['Property Investment','property-investment'],
       ['Construction','construction'], ['Real Estate Companies','real-estate-companies'],
       ['REITs','reits'], ['Housing Market Analysis','housing-analysis'],
-      ['Property calculators','/news/real-estate#calculators'], ['Rates & prices','/news/real-estate#housing-data']
+      ['Real estate listings','/news/residential#listings'], ['Property calculators','/news/real-estate#calculators'], ['Rates & prices','/news/real-estate#housing-data']
     ]],
     ['Earth & Science', [
       ['Weather','/weather'], ['Earth','earth'], ['Science','science'],
@@ -219,7 +302,21 @@
       ['Financial Advisors','financial-advisors'], ['Loans','loans'], ['Rebuilding Credit','rebuilding-credit'],
       ['401(k) & IRA News','401k-ira'], ['Social Security','social-security'], ['Estate Planning','estate-planning'],
       ['Product Recalls','product-recalls'], ['Financial Planning','financial-planning'],
-      ['Financial Education','financial-education']
+      ['Financial Education','financial-education'], ['Money questions','/news/personal-finance#money-questions'],
+      ['Advisor careers','/news/financial-advisors#advisor-careers'], ['Where to retire','/personal-finance/retirement-accounts#locations']
+    ]],
+    ['Insurance & warranties', [
+      ['Car insurance','/personal-finance/insurance#compare-car'], ['Pet insurance','/personal-finance/insurance#compare-pet'],
+      ['Life insurance','/personal-finance/insurance#compare-life'], ['Travel insurance','/personal-finance/insurance#compare-travel'],
+      ['Home insurance','/personal-finance/insurance#compare-home'], ['Renters insurance','/personal-finance/insurance#compare-renters'],
+      ['Home warranties','/personal-finance/insurance#compare-warranty']
+    ]],
+    ['Stock investing lessons', [
+      ['12-step stock course','/learn/paths#stock-practice'], ['How to buy stocks','/learn/paths#stock-practice/buy'],
+      ['Reading stock charts','/learn/paths#stock-practice/charts'], ['Tracking market trends','/learn/paths#stock-practice/trend'],
+      ['Market timing','/learn/paths#stock-practice/timing'], ['Swing trading','/learn/paths#stock-practice/swing'],
+      ['Short selling','/learn/paths#stock-practice/short'], ['When to sell stocks','/learn/paths#stock-practice/sell'],
+      ['Investing action plan','/learn/paths#stock-practice/plan']
     ]],
     ['Business & investing tools', [
       ['Corporate finance models','/corporate-finance'], ['Company valuation','/corporate-finance/company-valuation'], ['NPV and IRR','/corporate-finance/investment-appraisal'],
@@ -240,22 +337,24 @@
       ['Monthly strategy','/research/monthly-strategy'], ['Special Reports','/research/special-reports'],
       ['Trending stocks','/markets/trending'], ['Company rankings','/markets/rankings'], ['Market breadth','/markets/breadth'],
       ['Compare investments','/markets/compare'], ['My market watchlist','/markets/watchlist'],
-      ['Economic data explorer','/markets/economic-data'], ['SEC filings','/markets/filings']
+      ['Economic data explorer','/markets/economic-data'], ['SEC filings','/markets/filings'], ['Ownership filings','/markets/filings?group=ownership']
     ]],
     ['Investing tools', [
       ['Company Intelligence','/company'], ['Portfolio Notebook','/research/notebook'], ['Global Risk','/research/global-risk'],
-      ['Stock Ideas','/markets/stock-ideas'], ['Fair Value','/tools/fair-value'], ['Dividends','/markets/dividends'],
+      ['Stock Ideas','/markets/stock-ideas'], ['Value stocks','/markets/stock-ideas#graham'],
+      ['Fast growers','/markets/stock-ideas#fast'], ['High-yield dividend screen','/markets/stock-ideas#covered'],
+      ['Fair Value','/tools/fair-value'], ['Dividends','/markets/dividends'],
       ['Big Investors','/markets/big-investors'], ['IPO Watch','/markets/ipos'], ['Market Valuation','/markets/market-valuation'],
       ['Portfolio Checkup','/tools/portfolio-checkup'], ['Social Security Calculator','/tools/social-security'], ['Required Withdrawals (RMD)','/tools/required-withdrawals']
     ]],
     ['Crypto Desk', [
-      ['Crypto Desk overview','/crypto'], ['Bitcoin on-chain charts','/crypto/on-chain'], ['Bitcoin cycle heatmap','/crypto/cycle'],
+      ['Crypto Desk overview','/crypto'], ['What is crypto?','/finance-map/cryptocurrency'], ['Blockchain','/finance-map/blockchain'], ['Bitcoin on-chain charts','/crypto/on-chain'], ['Bitcoin cycle heatmap','/crypto/cycle'],
       ['Holders and whales','/crypto/holders'], ['Cost basis map','/crypto/cost-basis'], ['Futures and funding rates','/crypto/futures'],
       ['Liquidation map','/crypto/liquidation-map'], ['Company crypto treasuries','/crypto/treasuries'], ['Crypto ETFs','/crypto/funds'],
       ['Bitcoin mining calculator','/crypto/mining'], ['Coin prices and converter','/crypto/coins'], ['My crypto board','/crypto/my-board']
     ]],
     ['Market signals', [
-      ['Technical ratings','/markets/technical-ratings'], ['Support and resistance','/markets/technical-levels'], ['Options activity','/markets/options-activity'],
+      ['Technical analysis','/finance-map/technical-analysis'], ['Technical ratings','/markets/technical-ratings'], ['Support and resistance','/markets/technical-levels'], ['Options activity','/markets/options-activity'],
       ['Seasonality','/markets/seasonality'], ['Chart replay','/markets/chart-replay'], ['Market ratios','/markets/ratios'], ['Currency strength','/markets/currency-strength'],
       ['Crypto sectors','/markets/crypto-sectors'], ['Crypto what if','/markets/crypto-what-if']
     ]],
@@ -280,7 +379,7 @@
     ['Editions & more', [
       ['Daily Edition','daily-edition'], ['Weekly Edition','weekly-edition'],
       ['Digital Print Edition','/news/daily-edition#print'], ['FYNX Business Review','/business-review'],
-      ['Newsletters','/news/newsletters'], ['Puzzles & Games','/news/puzzles'], ['Crossword','/news/puzzles#crossword'], ['Sudoku','/news/puzzles#sudoku'], ['Word Search','/news/puzzles#word-search'], ['Finance Cipher','/news/puzzles#cipher'], ['Explore FYNX Products','/products'],
+      ['Newsletters','/news/newsletters'], ['Puzzles & Games','/news/puzzles'], ['Annual forecast quiz','/news/puzzles#forecast'], ['Crossword','/news/puzzles#crossword'], ['Sudoku','/news/puzzles#sudoku'], ['Word Search','/news/puzzles#word-search'], ['Finance Cipher','/news/puzzles#cipher'], ['Explore FYNX Products','/products'],
       ['Advertise with us','/partnerships']
     ]],
     ['My Account', [
@@ -291,7 +390,7 @@
   ].map(([title, entries]) => ({title, entries: entries.map(([label, route, mode]) => {
     const build = !route.startsWith('/');
     const path = build ? '/news/' + route : route;
-    return {label, path, build, slug:path.split('/').pop(), ...(mode === 'search' ? {searchOnly:true} : {})};
+    return {label, path, build, slug:path.split('/').pop(), ...(keywords[path] ? {keywords:keywords[path]} : {}), ...(mode === 'search' ? {searchOnly:true} : {})};
   })}));
   const desks = Object.fromEntries(groups.flatMap(g => g.entries).filter(e => e.build || /^\/(?:opinion|business-review|news\/(?:world|politics|economics|markets|finance|industries|technology|energy))$/.test(e.path)).map(e => [e.path === '/business-review' ? 'businessweek' : e.slug,e])); // The story archive keeps its first name for this section.
   // The name shown beside FYNX at the top of a page ("FYNX Business"). Menu labels come first, then the
@@ -315,6 +414,8 @@
     '/tools/trade-finance-calculator':'Trade Finance', '/tools/company-financials':'Company Financials',
     '/markets/cot':'COT Report', '/accessibility':'Accessibility', '/prop-index':'Prop Firm Rules', '/open-app':'App',
     '/news/article':'News', '/home/hub':'Home', '/learn/topic':'Learn', '/businessweek':'Business Review', '/views':'Saved Views',
+    '/finance-map/robo-advisor':'Robo-Advisor',
+    '/markets/options-calendar':'Options Calendar', '/markets/funds':'Fund Screener',
     '/markets/watchlist':'Watchlist', '/markets/crypto':'Crypto Markets', '/news/private-equity':'Private Equity', '/news/venture-capital':'Venture Capital', '/research/archive':'Research Archive', '/research/studies':'Market Studies', '/app-return':'Account',
     '/account-settings':'Settings', '/tools/defi-calculator':'DeFi Calculator', '/news/personalized-financial-news':'Your News', '/404':''
   };

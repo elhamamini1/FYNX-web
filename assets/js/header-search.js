@@ -1,6 +1,6 @@
 /* Tickers, company research, people, sections, tools and reporting. Typing searches local indexes.
  * Enter opens an exact company, then prefers the library for tool matches and news otherwise. */
-import './public-sections.js?v=20261226-investing-2';
+import './public-sections.js?v=20261228-sections-1';
 
 const TOPICS = [['Latest', '/news'], ['AI', '/news/artificial-intelligence'], ['Crypto', '/news/crypto-news'], ['Stocks', '/news/stocks'], ['Fixed Income', '/news/fixed-income'], ['Future of Work', '/news/future-of-work'],
   ['ETFs', '/news/etfs'], ['Deals', '/news/deals'], ['Economics', '/news/economics'], ['Energy', '/news/energy'], ['Market prices', '/markets/stocks'], ['Help Center', '/help']];
@@ -25,7 +25,7 @@ const productKeywords = {
 };
 export function findSections(query) {
   const seen = new Set(), out = [];
-  for (const g of window.FynxSections?.groups || []) for (const e of g.entries) if (!seen.has(e.path) && matches(e.label, query)) { seen.add(e.path); out.push({label: e.label, href: e.path, note: g.title}); }
+  for (const g of window.FynxSections?.groups || []) for (const e of g.entries) if (!seen.has(e.path) && (matches(e.label, query) || (e.keywords && matches(e.keywords, query)))) { seen.add(e.path); out.push({label: e.label, href: e.path, note: g.title}); }
   // Reuse the live product directory so new research workspaces do not wait for a library rebuild.
   for (const group of window.FynxCompanyProducts || []) for (const product of group.items) {
     const href = product.href.replace(/\.html$/, '');
@@ -72,7 +72,12 @@ const PEOPLE = ['Jensen Huang','Elon Musk','Jerome Powell','Jamie Dimon','Tim Co
 const aliases = new Map([['ai','Artificial Intelligence'],['usa','United States'],['us','United States'],
   ['uk','United Kingdom'],['fed','Federal Reserve'],['btc','Crypto Desk'],['eth','Crypto Desk'],
   ['company research','Company Intelligence'],['widget builder','FYNX Widgets'],
-  ['investment thesis','Portfolio Notebook'],['country intelligence','Global Risk']]);
+  ['investment thesis','Portfolio Notebook'],['country intelligence','Global Risk'],
+  ['mortgage calculator','Property calculators'],['fund comparison','Compare funds'],['multiple quotes','Compare investments'],['multiple quotes tool','Compare investments'],
+  ['virtual stock exchange','Paper Trading'],['stock checkup','Company research score'],['ipo calendar','IPO Watch'],
+  ['where should i retire','Where to retire'],['psychological indicators','Market sentiment'],
+  ['stock of the day','Stock spotlight'],['rising profit estimates','Profit estimate revisions'],
+  ['stock market today','Morning Note'],['my stock lists','My market watchlist']]);
 const destinations = [
   ['Company overview','/company', / (?:stock|price|overview)$/i],
   ['Fair value','/tools/fair-value', / (?:fair value|valuation)$/i],
@@ -262,7 +267,8 @@ export function attach(form, input) {
     const direct = companyResults(q)[0];
     if (direct?.exact) { location.href = direct.href; return; }
     const subject = aliases.get(q.toLowerCase()) || q;
-    const page = findSections(subject).find(r => (r.product || Object.hasOwn(productKeywords, r.href) || r.note === 'Country News' || subject !== q) &&
+    // A complete multi-word menu label can be opened directly. Keep ticker and single-word searches intact.
+    const page = findSections(subject).find(r => (words(subject).length > 1 || r.product || Object.hasOwn(productKeywords, r.href) || r.note === 'Country News' || subject !== q) &&
       r.label.toLowerCase().replace(/^fynx /,'') === subject.toLowerCase().replace(/^fynx /,''));
     if (page) { location.href = page.href; return; }
     const list = loadLibrary();

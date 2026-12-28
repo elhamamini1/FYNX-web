@@ -41,6 +41,7 @@ const T = {
   savings: ['Savings goals', 'Turn a target and a date into a monthly amount.', '/personal-finance/savings-goals']
 };
 module.exports = {
+  ...require('./topic-sections-equities.cjs')(S, T),
   "asean-business": {
     "deck": "Follow trade, investment and economic developments across Southeast Asia.",
     "points": [

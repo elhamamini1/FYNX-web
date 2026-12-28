@@ -1113,5 +1113,20 @@
     "page": "trade-coach.html",
     "layout": "standalone",
     "section": "TOOLS"
+  },
+  {
+    "page": "markets/stock-lists.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "markets/funds.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "markets/options-calendar.html",
+    "layout": "standalone",
+    "section": "TOOLS"
   }
 ]

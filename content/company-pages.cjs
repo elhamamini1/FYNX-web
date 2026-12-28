@@ -132,6 +132,13 @@ const UPDATES = [
 /* Company lists: every link opens the live ranking with that view already chosen (assets/js/desk/equities.js). */
 const rank = (title, query, text) => [title, '/markets/rankings?' + query, text];
 const LISTS = [
+  ['Stock lists and funds', 'screens', 'Compare like periods and check the date and sample behind each list.', [
+    ['Stock lists', '/markets/stock-lists', 'Compare leaders, new listings and changes in momentum.'],
+    ['Top 25 mutual funds', '/markets/funds#mutual-top', 'Rank funds by reported net assets.'],
+    ['Top 25 ETFs', '/markets/funds#etf-top', 'See which covered ETFs moved most.'],
+    ['Magnificent Seven', '/markets/stock-lists?list=seven', 'Check performance across the seven companies.'],
+    ['AI stocks', '/screener?theme=ai', 'Look at the companies in the AI screen.'],
+    ['Options expirations', '/markets/options-calendar', 'Check dates before comparing contracts.']]],
   ['The largest companies', 'largest', 'US-listed companies, including foreign ones that trade in New York. Each company counts once.', [
     rank('Largest by market value', 'by=cap', 'What investors say the company is worth today.'), rank('Largest by revenue', 'by=revenue', 'Yearly sales, from company filings.'),
     rank('Most profitable', 'by=income', 'Yearly net income, from company filings.'), rank('Most debt', 'by=debt', 'Long-term borrowing. Banks are high by nature.'),
@@ -144,7 +151,16 @@ const LISTS = [
     rank('Singapore', 'by=cap&country=Singapore', 'Including large online platforms in Southeast Asia.'), rank('Japan', 'by=cap&country=Japan', 'Japanese companies listed in New York.'), rank('Every country', 'by=cap&group=country', 'Totals and the leader of each.')]],
   ['On their home exchanges', 'home', 'Companies on their local stock exchange, in local currency. Prices come from TradingView.', [
     rank('Germany', 'market=germany', 'Listed in euros.'), rank('Italy', 'market=italy', 'Listed in euros.'), rank('Switzerland', 'market=switzerland', 'Listed in Swiss francs.'), rank('China', 'market=china', 'Listed in yuan.'),
-    rank('India', 'market=india', 'Listed in rupees.'), rank('Indonesia', 'market=indonesia', 'Listed in rupiah.'), rank('Vietnam', 'market=vietnam', 'Listed in dong.'), rank('Taiwan', 'market=taiwan', 'Listed in Taiwan dollars.'), rank('Brazil', 'market=brazil', 'Listed in reais.')]],
+    rank('India', 'market=india', 'Listed in rupees.'), rank('Indonesia', 'market=indonesia', 'Listed in rupiah.'), rank('Vietnam', 'market=vietnam', 'Listed in dong.'), rank('Taiwan', 'market=taiwan', 'Listed in Taiwan dollars.'), rank('Canada', 'market=canada', 'Listed in Canadian dollars.')]],
+  ['Latin American markets', 'latin-america', 'Local share prices use different currencies. Compare changes over matching sessions and check the exchange rate separately.', [
+    rank('Brazil', 'market=brazil', 'Brazilian real'), rank('Mexico', 'market=mexico', 'Mexican peso'),
+    rank('Chile', 'market=chile', 'Chilean peso'), rank('Colombia', 'market=colombia', 'Colombian peso'),
+    rank('Argentina', 'market=argentina', 'Argentine peso'), ['Regional news', '/news/region-latin-america', 'Reporting from across Latin America.']]],
+  ['Middle East markets', 'middle-east', 'Explore available exchange listings alongside energy prices and regional news. The two markets below cover only part of the region.', [
+    rank('United Arab Emirates', 'market=uae', 'UAE dirham'), rank('Türkiye', 'market=turkey', 'Turkish lira'),
+    ['Regional news', '/news/region-middle-east', 'Reporting from across the Middle East.'],
+    ['Energy prices', '/markets/energy', 'Check oil and gas benchmarks.'],
+    ['Exchange rates', '/markets/exchange-rates', 'Compare available currency pairs.']]],
   ['Markets, funds and banks', 'more', 'Other lists on FYNX.', [
     ['Trending stocks', '/markets/trending', 'The most traded shares, gainers and losers.'], ['ETFs', '/markets/etfs', 'Large funds and how they moved.'], ['Compare banks', '/financial-system/bank-comparison', 'Size, capital and profit of US banks.'],
     ['Compare governments', '/public-finance', 'Debt, revenue and deficits by country.'], ['Insider trades', '/insiders', 'Purchases and sales by company insiders.'], ['Billionaires', '/news/billionaires', 'News about the largest fortunes.']]]
@@ -158,10 +174,10 @@ function topics() {
   const tools = require('../assets/resource-index.json')
     .filter(e => /^\/(?:tools|personal-finance|corporate-finance|public-finance|financial-system|crypto|markets|research)\/[a-z0-9-]+$/.test(e.url) && e.url !== '/research/my-note')
     .map(e => [e.title, e.url, e.category]);
-  const rows = groups.flatMap(g => g.entries.map(e => [e.label, e.path, g.title])).concat(tools).filter(([, p]) => p !== '/' && p !== '/topics' && !seen.has(p) && seen.add(p)).sort((a, b) => clean(a[0]).localeCompare(clean(b[0]), 'en'));
+  const rows = groups.flatMap(g => g.entries.map(e => [e.label, e.path, g.title, e.keywords])).concat(tools).filter(([, p]) => p !== '/' && p !== '/topics' && !seen.has(p) && seen.add(p)).sort((a, b) => clean(a[0]).localeCompare(clean(b[0]), 'en'));
   for (const row of rows) { const c = clean(row[0])[0].toUpperCase(), key = /[A-Z]/.test(c) ? c : '0–9'; if (!letters.has(key)) letters.set(key, []); letters.get(key).push(row); }
   const id = k => 'az-' + (k === '0–9' ? 'number' : k.toLowerCase());
-  return `<div class="cp-search"><label for="cp-topic">Find a topic, place or tool</label><input id="cp-topic" type="search" placeholder="Try “crypto”, “Texas” or “debt”" autocomplete="off"><p id="cp-topic-count" role="status"></p></div><nav class="cp-jump cp-letters" aria-label="Letters">${[...letters.keys()].map(k => `<a href="#${id(k)}">${k}</a>`).join('')}</nav><div id="cp-topic-list">${[...letters].map(([k, list]) => section(k, `<ul class="cp-az">${list.map(([t, p, g]) => `<li><a href="${p}">${esc(t)}</a> <small>${esc(g)}</small></li>`).join('')}</ul>`, id(k))).join('')}</div>`;
+  return `<div class="cp-search"><label for="cp-topic">Find a topic, place or tool</label><input id="cp-topic" type="search" placeholder="Try “crypto”, “Texas” or “debt”" autocomplete="off"><p id="cp-topic-count" role="status"></p></div><nav class="cp-jump cp-letters" aria-label="Letters">${[...letters.keys()].map(k => `<a href="#${id(k)}">${k}</a>`).join('')}</nav><div id="cp-topic-list">${[...letters].map(([k, list]) => section(k, `<ul class="cp-az">${list.map(([t, p, g, terms]) => `<li${terms ? ` data-keywords="${esc(terms).replace(/"/g, '&quot;')}"` : ''}><a href="${p}">${esc(t)}</a> <small>${esc(g)}</small></li>`).join('')}</ul>`, id(k))).join('')}</div>`;
 }
 
 /* The list of charts lives in assets/js/company-pages.js. Print it, so the page says what it covers before the figures load. */

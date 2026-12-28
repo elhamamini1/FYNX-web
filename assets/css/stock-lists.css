@@ -1,0 +1,20 @@
+/* Size the sticky listing column and preserve room for figures on a phone. */
+.md[data-market-page="stock-lists"] .md-name {min-width:120px;max-width:210px}
+.md[data-market-page="stock-lists"] .md-title {padding-block:16px}
+.md[data-market-page="stock-lists"] .md-output>.md-between {margin:8px 0}
+.md[data-market-page="stock-lists"] .md-output>.md-stamps {margin:7px 0 12px}
+@media(max-width:660px){
+  .md[data-market-page="stock-lists"] .md-title p {display:none}
+  .md[data-market-page="stock-lists"] .md-tabs {display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
+  .md[data-market-page="stock-lists"] .md-tabs button {padding:8px 2px;font-size:12px}
+  .md[data-market-page="stock-lists"] #desk-tool>.md-tools {display:grid;grid-template-columns:1fr 1fr;margin:4px 0 10px}
+  .md[data-market-page="stock-lists"] #desk-tool>.md-tools>label:first-child {grid-column:1 / -1}
+  .md[data-market-page="stock-lists"] #desk-tool>.md-tools button {grid-column:1 / -1;min-height:34px;font-size:12px;padding:5px 10px}
+  .md[data-market-page="stock-lists"] #desk-tool>.md-tools:has(label:nth-child(4)) button {grid-column:auto;min-height:40px}
+  .md[data-market-page="stock-lists"] .md-name {min-width:95px;max-width:102px}
+  html body.research-page main.md[data-market-page="stock-lists"] .md-title {display:flex!important;flex-flow:row nowrap;align-items:center;gap:6px;padding:12px 0}
+  html body.research-page main.md[data-market-page="stock-lists"] .md-title h1 {font-size:clamp(21px,6vw,27px)!important;line-height:1.1!important;margin:0!important}
+  .md[data-market-page="stock-lists"] .md-title>div:first-child {flex:1}
+  .md[data-market-page="stock-lists"] .md-commands {flex-wrap:nowrap;gap:6px}
+  .md[data-market-page="stock-lists"] .md-commands button {font-size:12px;padding-inline:6px}
+}

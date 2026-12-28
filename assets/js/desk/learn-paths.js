@@ -15,7 +15,7 @@
     view.hidden = false; view.replaceChildren(el('div', {class: 'panel-heading'}, el('div', null, el('p', {class: 'eyebrow'}, 'COURSE'), title, el('p', null, p.about)), el('button', {type: 'button', class: 'text-button', onclick: () => { open = null; view.hidden = true; history.replaceState(null, '', location.pathname); list.querySelector('button').focus(); }}, 'All courses')), bar(pr),
       el('ol', {class: 'dk-steps'}, p.steps.map((x, i) => { const done = s.steps.includes(x.id);
         return el('li', null, el('div', null, el('h4', null, `${i + 1}. ${x.title}`), x.about ? el('p', null, x.about) : null, x.href ? D.link('Open', x.href) : null),
-          el('button', {type: 'button', class: 'secondary', 'data-step': x.id, 'aria-pressed': String(done), 'aria-label': `${x.title}: ${done ? 'done, mark as not done' : 'mark as done'}`, onclick: () => { s.steps = done ? s.steps.filter(k => k !== x.id) : [...s.steps, x.id]; save(); drawList(); show(p); view.querySelector(`[data-step="${x.id}"]`).focus(); live.textContent = `${x.title}: ${done ? 'not done' : 'done'}.`; }}, done ? 'Done ✓' : 'Mark as done'), x.body ? el('details', {open: !done}, el('summary', null, 'Read this step'), x.body.map(t => el('p', null, t))) : null); })), quiz(p, s), certificate(p));
+          el('button', {type: 'button', class: 'secondary', 'data-step': x.id, 'aria-pressed': String(done), 'aria-label': `${x.title}: ${done ? 'done, mark as not done' : 'mark as done'}`, onclick: () => { s.steps = done ? s.steps.filter(k => k !== x.id) : [...s.steps, x.id]; save(); drawList(); show(p); view.querySelector(`[data-step="${x.id}"]`).focus(); live.textContent = `${x.title}: ${done ? 'not done' : 'done'}.`; }}, done ? 'Done ✓' : 'Mark as done'), x.body ? el('details', {open: !done}, el('summary', null, 'Read this step'), x.body.map(t => el('p', null, t)), x.url ? D.link(x.action, x.url, x.url.startsWith('https://')) : null) : null); })), quiz(p, s), certificate(p));
     if (focus) { history.replaceState(null, '', '#' + p.id); title.focus(); view.scrollIntoView({block: 'start'}); }
   }
   function quiz(p, s) {
@@ -42,5 +42,21 @@
   size(D.store.get(BIG, false) === true); big.addEventListener('click', () => { const on = big.getAttribute('aria-pressed') !== 'true'; size(on); D.store.set(BIG, on); });
   // A step may open in another tab, which can also change progress: keep the newest saved copy.
   window.addEventListener('storage', e => { if (e.key === KEY) { state = load(); drawList(); if (open) show(open); } });
-  drawList(); const start = L.PATHS.find(p => '#' + p.id === location.hash); if (start) show(start);
+  function followCourseLink() {
+    const [course, step] = location.hash.slice(1).split('/');
+    const path = L.PATHS.find(p => p.id === course);
+    if (!path) return;
+    show(path);
+    const i = path.steps.findIndex(x => x.id === step);
+    const row = view.querySelectorAll('.dk-steps > li')[i];
+    const text = row?.querySelector('details');
+    if (text) text.open = true;
+    const heading = row?.querySelector('h4') || view.querySelector('h2');
+    heading.tabIndex = -1;
+    heading.focus({preventScroll:true});
+    heading.scrollIntoView({block:'center'});
+  }
+  drawList();
+  followCourseLink();
+  window.addEventListener('hashchange', followCourseLink);
 })();

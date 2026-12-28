@@ -220,9 +220,44 @@
     ];
   }
 
+  /* ---------- Annual forecast ----------
+     Use only the two target months from the same published snapshot.
+     Source collection and provider attribution live in scripts/refresh-finance-data.cjs. */
+  const ANNUAL = [
+    ['FEDFUNDS', 'Federal funds effective rate', '%'],
+    ['UNRATE', 'US unemployment rate', '%'],
+    ['RSXFS', 'US retail sales', 'USD millions'],
+    ['IPMAN', 'US manufacturing output', 'index'],
+    ['APU000072610', 'US city electricity price', 'USD a kWh']
+  ];
+  const DIRECTIONS = ['Lower', 'Unchanged', 'Higher'];
+  const targetYear = date => date.getFullYear() + (date.getMonth() === 11 ? 1 : 0);
+
+  function forecastResults(series, year, picks, date) {
+    const month = localDay(date).slice(0, 7) + '-01';
+    return ANNUAL.map(([id, title, unit]) => {
+      const item = series?.[id];
+      const points = item?.every === 'Monthly' && item.unit === unit && Array.isArray(item.points) ? item.points : [];
+      const latest = points.findLast(p => Array.isArray(p) && /^\d{4}-(?:0[1-9]|1[0-2])-01$/.test(p[0]) && p[0] < month && Number.isFinite(p[1]));
+      const exact = y => y < date.getFullYear() ? points.find(p => Array.isArray(p) && p[0] === y + '-12-01' && Number.isFinite(p[1]))?.[1] : undefined;
+      const base = exact(year - 1), actual = exact(year), pick = DIRECTIONS.includes(picks?.[id]) ? picks[id] : null;
+      const direction = !item?.stale && base != null && actual != null ? DIRECTIONS[1 + Math.sign(actual - base)] : null;
+      return {id, title, unit, base, actual, latest, direction, pick, stale: !!item?.stale};
+    });
+  }
+  async function annualData() {
+    const response = await root.fetch('https://raw.githubusercontent.com/EA-LA/FYNX-web/finance-data/us.json',
+      {credentials: 'omit', referrerPolicy: 'no-referrer', signal: root.AbortSignal?.timeout?.(12000)});
+    if (!response.ok) throw Error('Snapshot unavailable');
+    const snapshot = await response.json();
+    if (typeof snapshot?.generatedAt !== 'string' || !Number.isFinite(Date.parse(snapshot.generatedAt)) || !ANNUAL.some(([id]) => Array.isArray(snapshot.series?.[id]?.points))) throw Error('Missing series');
+    return snapshot;
+  }
+
   /* ---------- interface ---------- */
   function mount(host, opts = {}) {
-    const store = opts.storage || root.localStorage;
+    let store = opts.storage;
+    try { store ||= root.localStorage; } catch {}
     const now = opts.now || (() => new Date());
     const doc = host.ownerDocument;
     const el = (tag, text, cls) => { const n = doc.createElement(tag); if (text != null && text !== '') n.textContent = text; if (cls) n.className = cls; return n; };
@@ -253,12 +288,12 @@
     }
     const clock = sec => Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
 
-    const GAMES = [['daily', 'Daily challenge'], ['word', 'Word clues'], ['trivia', 'Finance trivia'], ['math', 'Market math'], ['sudoku', 'Sudoku'], ['word-search', 'Word search'], ['cipher', 'Finance cipher'], ...(root.FynxCrossword ? [['crossword', 'Crossword']] : [])];
+    const GAMES = [['daily', 'Daily challenge'], ['word', 'Word clues'], ['trivia', 'Finance trivia'], ['math', 'Market math'], ['sudoku', 'Sudoku'], ['word-search', 'Word search'], ['cipher', 'Finance cipher'], ['forecast', 'Annual forecast'], ...(root.FynxCrossword ? [['crossword', 'Crossword']] : [])];
     let timer = 0;
     function open(id) {
       clearInterval(timer);
       [...tabs.children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.game === id)));
-      ({daily, word, trivia, math, sudoku: sudokuGame, crossword, 'word-search': searchGame, cipher: cipherGame})[id]();
+      ({daily, word, trivia, math, sudoku: sudokuGame, crossword, 'word-search': searchGame, cipher: cipherGame, forecast})[id]();
       try { const u = new URL(root.location.href); u.hash = id === 'daily' ? '' : id; root.history.replaceState(root.history.state, '', u); } catch {}
     }
     GAMES.forEach(([id, label]) => { const b = btn(label, () => open(id)); b.dataset.game = id; tabs.append(b); });
@@ -460,6 +495,119 @@
       stage.append(question({type:'word',item},correct=>{commit(tally(data,'cipher',correct));}),btn('New cipher',()=>cipherGame('cipher-'+Date.now())),btn('Daily cipher',()=>cipherGame()));
     }
 
+    let annualSnapshot;
+    function forecast() {
+      const year = targetYear(now());
+      // A separate record per year keeps daily game saves from overwriting a forecast in another tab.
+      const recordKey = y => 'fynx.puzzles.forecast.v1.' + y;
+      const saved = y => {
+        try {
+          const entry = JSON.parse(store.getItem(recordKey(y)));
+          if (entry && /^\d{4}-\d\d-\d\d$/.test(entry.date) && entry.date >= (y - 1) + '-12-01' && entry.date < y + '-12-01' &&
+              ANNUAL.every(([id]) => DIRECTIONS.includes(entry.picks?.[id]))) return entry;
+        } catch {}
+        return null;
+      };
+      const current = saved(year);
+      const picks = Object.fromEntries(ANNUAL.flatMap(([id]) => current ? [[id, current.picks[id]]] : []));
+      const board = el('div', '', 'pz-forecast'), facts = el('p', '', 'pz-note');
+      const status = el('p', '', 'pz-progress'), actions = el('div', '', 'pz-actions'), archive = el('div');
+      status.setAttribute('role', 'status');
+      const progress = () => ANNUAL.filter(([id]) => picks[id]).length;
+      const submit = btn('Save my forecast', () => {
+        if (year !== targetYear(now())) return forecast();
+        if (progress() !== ANNUAL.length) return;
+        try {
+          store.setItem(recordKey(year), JSON.stringify({date: localDay(now()), picks}));
+          if (!saved(year)) throw Error();
+          status.textContent = 'Saved in this browser on ' + localDay(now()) + '. You can change your picks through November 30, ' + year + '.';
+        } catch { status.textContent = 'Browser storage is unavailable. Your picks have not been saved.'; }
+      });
+      submit.disabled = progress() !== ANNUAL.length;
+      status.textContent = current ? 'Saved in this browser on ' + current.date + '.' : 'Choose a direction for all five measures.';
+      actions.append(submit);
+      stage.replaceChildren(el('h2', year + ' forecast challenge'),
+        el('p', 'How will December ' + year + ' compare with December ' + (year - 1) + '? Pick a direction for each US indicator.', 'pz-lead'),
+        el('p', 'Save or update by November 30, ' + year + '. Return in ' + (year + 1) + ' for your score as the December figures arrive. Picks stay in this browser.', 'pz-note'),
+        facts, board, status, actions, archive);
+      const format = (n, unit) => {
+        if (n == null) return 'pending';
+        const amount = n.toLocaleString('en-US', {maximumFractionDigits: 6});
+        if (unit === 'USD millions') return '$' + amount + ' million';
+        if (unit === 'USD a kWh') return '$' + amount + '/kWh';
+        return amount + (unit === '%' ? '%' : '');
+      };
+      const sources = new Map();
+      function row({id, title}) {
+        const line = el('div', '', 'pz-year-row'), label = el('div'), source = el('a', title + ' ↗');
+        source.href = 'https://fred.stlouisfed.org/series/' + id;
+        source.target = '_blank'; source.rel = 'noopener noreferrer';
+        const value = el('small');
+        label.append(source, value);
+        line.append(label);
+        return {line, value};
+      }
+      for (const [id, title] of ANNUAL) {
+        const {line, value} = row({id, title});
+        sources.set(id, value);
+        const choices = el('div', '', 'pz-actions');
+        choices.setAttribute('role', 'group');
+        choices.setAttribute('aria-label', title);
+        for (const choice of DIRECTIONS) {
+          const b = btn(choice, () => {
+            picks[id] = choice;
+            for (const option of choices.children) option.setAttribute('aria-pressed', String(option === b));
+            submit.disabled = progress() !== ANNUAL.length;
+            status.textContent = progress() + ' of ' + ANNUAL.length + ' selected. Save to keep these picks.';
+          });
+          b.setAttribute('aria-pressed', String(picks[id] === choice));
+          choices.append(b);
+        }
+        line.append(choices);
+        board.append(line);
+      }
+
+      function draw(snapshot, failed) {
+        facts.replaceChildren();
+        if (snapshot) {
+          facts.textContent = 'Monthly figures via FRED · FYNX snapshot ' + snapshot.generatedAt.slice(0, 10) + '. Scores use the latest published pair and can change with revisions.';
+        } else if (failed) {
+          facts.append('Figures unavailable. You can still make your picks. ', btn('Retry figures', refresh));
+        } else {
+          facts.textContent = 'Checking the FYNX snapshot of FRED data…';
+        }
+        for (const item of forecastResults(snapshot?.series, year, picks, now())) {
+          const recent = item.latest && item.latest[0] !== (year - 1) + '-12-01'
+            ? ' / ' + new Date(item.latest[0] + 'T12:00:00').toLocaleDateString('en-US', {month: 'short', year: 'numeric'}) + ' · ' + format(item.latest[1], item.unit) : '';
+          sources.get(item.id).textContent = failed ? 'Figures unavailable'
+            : 'Dec ' + (year - 1) + ' · ' + format(item.base, item.unit) + recent + (item.stale ? ' · stale' : '');
+        }
+        archive.replaceChildren();
+        for (let y = year - 1; y >= year - 10; y--) {
+          const prior = saved(y);
+          if (!prior) continue;
+          const results = forecastResults(snapshot?.series, y, prior.picks, now());
+          const scored = results.filter(r => r.direction);
+          const score = scored.filter(r => r.pick === r.direction).length;
+          archive.append(el('h3', y + ' scorecard'), el('p', (scored.length ? score + ' correct out of ' + scored.length + ' scored' : 'No results scored yet')
+            + ' · ' + (ANNUAL.length - scored.length) + ' pending · picks saved ' + prior.date, 'pz-note'));
+          for (const result of results) {
+            const {line, value} = row(result);
+            value.textContent = failed ? 'Figures unavailable' : 'Dec ' + (y - 1) + ' · ' + format(result.base, result.unit) + ' → Dec ' + y + ' · ' + format(result.actual, result.unit);
+            const answer = result.direction ? result.direction + (result.pick === result.direction ? ' · correct' : ' · missed') : result.stale ? 'Stale data · pending' : 'Pending';
+            line.append(el('span', 'Your pick · ' + result.pick + ' / ' + answer));
+            archive.append(line);
+          }
+        }
+      }
+      function refresh() {
+        draw(null, false);
+        annualSnapshot ||= annualData();
+        annualSnapshot.then(snapshot => draw(snapshot, false), () => { annualSnapshot = null; draw(null, true); });
+      }
+      refresh();
+    }
+
     // The daily crossword keeps its letters for the day; a random one does not.
     function crossword(seed = null) {
       const day = localDay(now()), today = seed == null, kept = data.crossword?.day === day ? data.crossword.letters : null;
@@ -481,7 +629,7 @@
     return {open};
   }
 
-  const api = {mount, WORDS, TRIVIA, MATH, mathProblem, checkNumber, sudoku, countSolutions, conflicts, dailySet, recordDaily, tally, rng, localDay, wordSearch, cipherPuzzle};
+  const api = {mount, WORDS, TRIVIA, MATH, mathProblem, checkNumber, sudoku, countSolutions, conflicts, dailySet, recordDaily, tally, rng, localDay, wordSearch, cipherPuzzle, forecastResults, targetYear};
   root.FynxPuzzles = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

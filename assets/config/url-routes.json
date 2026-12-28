@@ -2290,5 +2290,11 @@
   "/weather.html": "/weather",
   "/welcome.html": "/welcome",
   "/workspace.html": "/workspace",
-  "/world.html": "/world"
+  "/world.html": "/world",
+  "/markets/stock-lists.html": "/markets/stock-lists",
+  "/markets/funds.html": "/markets/funds",
+  "/markets/options-calendar.html": "/markets/options-calendar",
+  "/news/ai-stocks.html": "/news/ai-stocks",
+  "/news/magnificent-seven.html": "/news/magnificent-seven",
+  "/news/software.html": "/news/software"
 }

@@ -1138,6 +1138,9 @@
   <url><loc>https://www.fynxfinanceworld.com/news/immigration</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/income-investing</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/industries</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/news/ai-stocks</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/news/magnificent-seven</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/news/software</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/inflation-prices</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/insurance</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/news/international-real-estate</loc></url>
@@ -1477,4 +1480,7 @@
   <url><loc>https://www.fynxfinanceworld.com/video</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/weather</loc></url>
   <url><loc>https://www.fynxfinanceworld.com/world</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/markets/stock-lists</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/markets/funds</loc></url>
+  <url><loc>https://www.fynxfinanceworld.com/markets/options-calendar</loc></url>
 </urlset>

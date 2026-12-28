@@ -33,7 +33,7 @@
     "build:map": "node scripts/build-finance-map.cjs && node scripts/build-finance-terms.cjs",
     "build:trader-tools": "node scripts/build-trader-tools.cjs",
     "test:trader-tools": "node --test tests/trader-tools/*.test.cjs",
-    "test:desk": "node --test tests/desk/*.test.cjs tests/investing/*.test.cjs backend/filings.test.cjs backend/research.test.cjs",
+    "test:desk": "node --test scripts/test-section-expansion.cjs scripts/test-annual-forecast.cjs tests/desk/*.test.cjs tests/investing/*.test.cjs backend/filings.test.cjs backend/research.test.cjs",
     "test:institutional": "node --test tests/institutional/*.test.cjs",
     "research:render": "node scripts/institutional/cli.cjs render",
     "test:macro": "node --test tests/macro/*.test.cjs",

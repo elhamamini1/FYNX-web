@@ -20,11 +20,58 @@
     async ideas() {
       const menu = $('#ideas-menu'), out = $('#ideas-output'), status = $('#ideas-status'), sector = $('#ideas-sector'), size = $('#ideas-size'); let all = [], scan, q, current = 'good-cheap', hits = [];
       const count = {}, available = {};
-      function buttons() { menu.replaceChildren(...['Value', 'Quality', 'Growth', 'Income', 'Warning signs'].map(g => el('div', {class: 'iv-group', style: '--n:' + C.IDEAS.filter(i => i.group === g).length}, el('h3', null, g), el('div', {class: 'iv-cards'}, C.IDEAS.filter(i => i.group === g).map(i => el('button', {type: 'button', class: 'iv-card', 'data-idea': i.id, 'aria-pressed': String(i.id === current), onclick: () => { current = i.id; try { history.replaceState(null, '', '#' + i.id); } catch (_) {} buttons(); draw(); const p = $('#ideas-panel'); p.scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); p.focus({preventScroll: true}); }}, el('strong', null, i.name), el('span', null, i.line), el('em', null, available[i.needs] === false ? 'Data unavailable' : i.id in count ? `${count[i.id]} compan${count[i.id] === 1 ? 'y' : 'ies'}` : '\u00a0'))))))); }
+      let daily, snapshotDay;
+      function rotate() {
+        // Only the dated price snapshot sets the rotation, never the viewer's clock or filters.
+        const day = String(scan.stocks?.asOf || '').slice(0, 10);
+        const time = Date.parse(day + 'T00:00:00Z');
+        snapshotDay = finite(time) && new Date(time).toISOString().slice(0, 10) === day ? day : null;
+        const screens = C.IDEAS.filter(i => count[i.id] > 0 && (!i.needs || available[i.needs]));
+        daily = snapshotDay && screens.length ? screens[Math.floor(time / 864e5) % screens.length] : null;
+      }
+      function fromHash() {
+        const id = location.hash.slice(1);
+        return id === 'daily' || C.IDEAS.some(i => i.id === id) ? id : null;
+      }
+      function reveal() {
+        const panel = $('#ideas-panel');
+        panel.scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+        panel.focus({preventScroll: true});
+      }
+      function choose(id, updateURL) {
+        if (id === 'daily' && current !== id) { sector.value = ''; size.value = '0'; }
+        current = id;
+        if (updateURL) { try { history.replaceState(null, '', '#' + id); } catch (_) {} }
+        buttons(); draw(); reveal();
+      }
+      function buttons() {
+        const card = (id, name, description, note) => el('button', {
+          type: 'button', class: 'iv-card', [id === 'daily' ? 'data-daily-screen' : 'data-idea']: id,
+          'aria-label': id === 'daily' ? `Daily screen · ${name} · ${note}` : null,
+          'aria-pressed': String(id === current), onclick: () => choose(id, true)
+        }, el('strong', null, name), el('span', null, description), el('em', null, note));
+        const group = (label, cards) => el('div', {class: 'iv-group', style: '--n:' + cards.length}, el('h3', null, label), el('div', {class: 'iv-cards'}, cards));
+        menu.replaceChildren(...['Value', 'Quality', 'Growth', 'Daily screen', 'Income', 'Warning signs'].map(label => {
+          if (label === 'Daily screen') return group(label, [card('daily', daily?.name || 'Screen of the day',
+            'Rotates with each new snapshot date', daily ? date(snapshotDay) : scan ? 'Unavailable' : 'Loading…')]);
+          return group(label, C.IDEAS.filter(i => i.group === label).map(i => card(i.id, i.name, i.line,
+            available[i.needs] === false ? 'Data unavailable' : i.id in count ? `${count[i.id]} compan${count[i.id] === 1 ? 'y' : 'ies'}` : '\u00a0')));
+        }));
+      }
       function draw() {
-        const i = C.IDEAS.find(x => x.id === current); $('#ideas-group').textContent = i.group.toUpperCase(); $('#ideas-title').textContent = i.name; $('#ideas-line').textContent = i.line + '.'; $('#ideas-rule').textContent = i.rule;
+        const rotating = current === 'daily', i = rotating ? daily : C.IDEAS.find(x => x.id === current);
+        $('#ideas-group').textContent = rotating ? 'DAILY SCREEN' + (snapshotDay ? ' · ' + date(snapshotDay) : '') : i.group.toUpperCase();
+        $('#ideas-title').textContent = i?.name || 'Screen of the day';
+        $('#ideas-line').textContent = i ? i.line + '.' : '';
+        $('#ideas-rule').textContent = i?.rule || 'Only screens with available data and matching companies enter the rotation.';
         // The list is selectable even while the feeds load. Keep the loading or retry UI until the inputs arrive.
         if (!scan || !q) return;
+        if (!i) {
+          status.textContent = snapshotDay ? 'No screens have matches for this snapshot.' : 'The price snapshot has no valid date.';
+          out.replaceChildren(D.empty('Daily screen unavailable', 'Choose a named screen above to review its rules and available data.'));
+          return;
+        }
+        if (rotating) $('#ideas-line').append(' The snapshot date selects one screen with matches. ', D.link('Open this screen directly', '#' + i.id));
         if (available[i.needs] === false) {
           status.textContent = 'This screen needs ' + (i.needs === 'lows' ? 'historical prices' : 'dividend history') + '.';
           out.replaceChildren(D.failed('The required data', () => {
@@ -34,17 +81,23 @@
           }));
           return;
         }
-        hits = C.idea(current, all).filter(c => (!sector.value || c.sector === sector.value) && c.cap >= +size.value);
+        hits = C.idea(i.id, all).filter(c => (!sector.value || c.sector === sector.value) && c.cap >= +size.value);
         const cols = [{label: 'Company', cell: c => stock(c.symbol, c.name, c.odd)}, {label: 'Price', num: true, cell: c => D.price(c.price)}, ...i.cols.map(k => ({label: C.COL[k][0], num: true, cell: c => C.show(k, c[k])})), {label: 'Company value', num: true, cell: c => dollars(c.cap)}, {label: 'Sector', cell: c => c.sector}];
         status.textContent = `${hits.length} compan${hits.length === 1 ? 'y' : 'ies'}. ${asOf(scan, q)}`;
         out.replaceChildren(...(hits.length ? [pager(hits, 25, rows => wide(D.table(i.name, cols, rows))), el('div', {class: 'actions'}, el('button', {type: 'button', class: 'secondary', onclick: () => D.download(`fynx-${i.id}.csv`, D.csv([['Ticker', 'Company', 'Price', ...i.cols.map(k => C.COL[k][0]), 'Company value (USD)', 'Sector'], ...hits.map(c => [c.symbol, c.name, c.price, ...i.cols.map(k => finite(c[k]) ? +c[k].toFixed(3) : ''), Math.round(c.cap), c.sector])]))}, 'Download this list (CSV)'))] : [D.empty('No matches', 'Choose a larger group of sectors or sizes. Some rules are strict, and an empty list is a real answer.')]));
       }
-      buttons();
+      current = fromHash() || current;
+      buttons(); draw();
+      window.addEventListener('hashchange', () => {
+        const id = fromHash();
+        if (id || !location.hash) choose(id || 'good-cheap', false);
+      });
       const fetchIdeas = () => need(out, 'The company figures', async () => {
         const [s, f, d, e] = await Promise.all([scanner(), invest('quality.json'), invest('dividends.json').catch(() => null), load('terminal-data', 'equities.json').catch(() => null)]); scan = s; q = f; const low = C.lows(e); all = C.universe(s, f, d).map(c => C.extend(c, low));
         available.lows = Object.keys(low).length > 0;
         available.dividends = Object.keys(d?.companies || {}).length > 0;
-        for (const i of C.IDEAS) count[i.id] = C.idea(i.id, all).length; const wanted = location.hash.slice(1); if (C.IDEAS.some(i => i.id === wanted)) current = wanted;
+        for (const i of C.IDEAS) count[i.id] = C.idea(i.id, all).length;
+        rotate();
         const previous = sector.value;
         while (sector.options.length > 1) sector.remove(1);
         sector.append(...[...new Set(all.filter(c => c.usable).map(c => c.sector))].sort().map(x => el('option', {value: x}, x)));
@@ -52,6 +105,7 @@
         buttons(); draw();
       });
       await fetchIdeas();
+      if (fromHash()) reveal();
       for (const s of [sector, size]) s.addEventListener('change', () => all.length && draw());
     },
 

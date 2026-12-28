@@ -151,7 +151,13 @@ async function history(prev, now) {
   const aligned=align(histories);
   if(prev && aligned.dates.at(-1)<prev.dates.at(-1)) throw Error('Older prices');
   console.log('History',count,'of',symbols.length,'through',aligned.dates.at(-1));
-  return {...aligned, indices:equities.indices, membersAt:equities.membersAt};
+  // Extra views reuse this snapshot. Failure must not invalidate price history.
+  let lists = prev?.lists;
+  try {
+    const seed = require('../assets/data/stock-lists.json');
+    lists = await require('./stock-list-snapshots.cjs').stockLists(scan, {...seed, ...lists}, now);
+  } catch (e) { console.warn('Stock lists', e.message); }
+  return {...aligned, indices:equities.indices, membersAt:equities.membersAt, lists};
 }
 async function main() {
   const [out,prior]=process.argv.slice(2), now=Date.now();

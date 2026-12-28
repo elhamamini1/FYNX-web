@@ -1088,10 +1088,10 @@
   {
     "url": "/learn/paths",
     "title": "Learn Paths: Free Step-by-Step Finance Courses",
-    "description": "Follow six free courses on investing, retirement, the economy, day trading risk, options and financial statements, with quizzes and a printable certificate.",
+    "description": "Practice stock research and order types in 12 steps. Explore seven free finance courses with quizzes, progress tracking and printable certificates.",
     "category": "Learning",
     "topic": "",
-    "keywords": "free investing course beginners retirement options economy certificate"
+    "keywords": "free investing course beginners retirement options economy certificate stock chart swing short selling market timing order types"
   },
   {
     "url": "/finance-map",
@@ -2785,5 +2785,29 @@
     "category": "Tools",
     "topic": "",
     "keywords": "widgets for publishers compound interest position size"
+  },
+  {
+    "url": "/markets/stock-lists",
+    "title": "Stock lists, breakouts and extended hours",
+    "description": "Find market leaders, follow new highs and compare premarket and after-hours moves. Each list shows its selection rule and latest available data.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "stock lists breakouts momentum relative strength highs swings moving leaders IPO premarket after hours short interest estimates"
+  },
+  {
+    "url": "/markets/funds",
+    "title": "Mutual fund screener and ETF rankings",
+    "description": "Screen US mutual funds by reported assets and net flows, rank ETFs by price change and compare index strategies.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "mutual fund comparison ETF screen top 25 fund indexes strategies SEC net assets"
+  },
+  {
+    "url": "/markets/options-calendar",
+    "title": "Options expiration calendar",
+    "description": "Browse US monthly option expirations and the next reported dates for each stock and ETF in the FYNX options feed.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "options expiration calendar equity ETF monthly expiry OCC"
   }
 ]

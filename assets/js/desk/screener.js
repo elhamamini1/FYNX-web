@@ -70,7 +70,14 @@
       scan = s; facts = f?.companies && Object.keys(f.companies).length ? f : null;
       form.elements.sector.append(...[...new Set((s.stocks?.rows || []).map(r => r[6]).filter(Boolean))].sort().map(x => el('option', {value: x}, x)));
       if (facts) $('#screen-facts-note').textContent = `Annual figures for ${facts.year} from SEC filings, retrieved ${D.stamp(facts.generatedAt)}.`;
-      setKind('stock'); run();
+      setKind('stock');
+      // Only select values that are present in the provider's current snapshot.
+      const query = new URLSearchParams(location.search);
+      for (const field of ['theme', 'cap']) {
+        const value = query.get(field), select = form.elements[field];
+        if (value && Array.from(select.options).some(option => option.value === value)) select.value = value;
+      }
+      run();
     } catch (_) { status.textContent = ''; out.replaceChildren(D.failed('The market snapshot', load)); }
   }
   form.elements.cap.append(...C.CAPS.map(c => el('option', {value: c[0]}, c[1])));

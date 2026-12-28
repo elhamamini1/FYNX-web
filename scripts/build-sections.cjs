@@ -45,7 +45,9 @@ const services=[
     ['Trivia, word clues and market math','Pick a level and answer at your own speed. Each answer comes with a short explanation, so a wrong one teaches you something.']],
     [['Finance quizzes','Longer tests by subject.','/trading-quizzes'],['Glossary','Plain meanings for the words in the puzzles.','/trading-glossary'],['Lessons','Learn the ideas behind the questions.','/learn']])]
 ];
-const PUZZLES_VERSION='20261226-competitor-games-1';
+const ACTIONS=require('../content/section-actions.cjs');
+const ACTION_HEAD='<link rel="stylesheet" href="/assets/css/section-actions.css?v=20261228-1">\n<script defer src="/assets/js/section-actions.js?v=20261228-1"></script>\n';
+const PUZZLES_VERSION='20261228-forecast-1';
 const PUZZLES_HEAD='<link rel="stylesheet" href="/assets/css/puzzles.css?v='+PUZZLES_VERSION+'">\n<script defer src="/assets/js/crossword.js?v='+PUZZLES_VERSION+'"></script>\n<script defer src="/assets/js/puzzles.js?v='+PUZZLES_VERSION+'"></script>\n';
 // Destinations with their own pre-rendered knowledge content (content/sections/<slug>.html), rendered into the
 // page at build time so it is crawlable without JavaScript, plus the scripts and styles that power it.
@@ -256,6 +258,7 @@ function build(root) {
       '<main class="newsroom-main" id="newsroom-main" data-newsroom-page="'+slug+'">',
       titlebar,
       '<details class="world-topics"><summary>Explore '+esc(group.title)+'</summary><nav>'+links(siblings)+'</nav></details>',
+      ACTIONS[slug]||'',
       extra?extra.html:'',
       extra?'<h2 class="newsroom-section-label" id="latest-'+slug+'-news">Latest '+esc(extra.heading?extra.heading.toLowerCase().replace(/ news$/,''):extra.about?.name||label.toLowerCase())+' news</h2>':'',
       feature?'<div data-world-feature="'+feature+'"></div>':'',
@@ -274,7 +277,7 @@ function build(root) {
     ].join('\n');
     const sectionHead=sectionSchema(trail,searchTitle,description,extra?.about)+
       '<noscript><style>.newsroom-toolbar,[data-newsroom-stories]:not(:has([data-saved-leads])){display:none!important}.newsroom-layout{display:block}</style></noscript>\n';
-    write('news/'+slug,searchTitle,description,content,isSport?'sports':feature?'world-features':'',sectionHead+(extra?.head||'')+(feature==='property'?PROPERTY_HEAD:'')+(DESK_MODULES.has(slug)?DESK_HEAD:topic?DM_CSS:''));
+    write('news/'+slug,searchTitle,description,content,isSport?'sports':feature?'world-features':'',sectionHead+(ACTIONS[slug]?ACTION_HEAD:'')+(extra?.head||'')+(feature==='property'?PROPERTY_HEAD:'')+(DESK_MODULES.has(slug)?DESK_HEAD:topic?DM_CSS:''));
   }
   for(const [file,title,name,description,after] of services){
     write(file,name,description,'<main class="newsroom-main" id="newsroom-main"><header class="newsroom-heading"><div><p class="newsroom-kicker">FYNX / Explore</p><h1>'+esc(title)+'</h1><p class="newsroom-deck">'+esc(description)+'</p></div></header><div data-world-feature="'+file.split('/').pop()+'"></div><noscript>Enable JavaScript to use this interactive page.</noscript>'+after()+'</main>',file==='weather'?'world-weather':'world-features',(file==='news/puzzles'?PUZZLES_HEAD:'')+DM_CSS+'<style>[data-world-feature]{min-height:'+SPACE[file][0]+'px}@media(max-width:767px){[data-world-feature]{min-height:'+SPACE[file][1]+'px}}</style>\n'+(file==='weather'?'<link rel="stylesheet" href="'+LOCAL_CSS+'">\n':''));
