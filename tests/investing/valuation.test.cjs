@@ -62,3 +62,39 @@ test('saved groups sanitize tickers and require finite values for every active f
  for(const change of [{debtEquity:null},{debtEquity:3},{symbol:'XX'},{gap:4},{country:'GB'},{ebit:null}])assert.ok(!V.filterMatches({...sample,...change},query));
  assert.throws(()=>P.run({...input,tickers:'bad/stock'}));assert.throws(()=>P.run({...input,year:2020.5}));
 });
+test('Annual model preserves old cases and values the operating path independently',()=>{
+ const stages=[{growth:10,margin:-5,tax:5},{growth:-5,reinvest:-5},{},{},{margin:2,tax:-5}];
+ const d={...base,kind:'fcff',version:V.annualVersion,stages};
+ const result=P.run(d);
+ const sales=1100*.95,steady=sales*.22*.8*(2/3);
+ const first=1100*.15*.70*(2/3),second=sales*.2*.75*(2/3+.05);
+ const pv=first/1.1+second/1.1**2+sales*.1*(1/1.1**3+1/1.1**4)+steady/1.1**5;
+ near(result.pv,pv);near(result.next,steady);near(result.value,(pv+steady/.1/1.1**5-100)/50);
+ near(result.cases[1].value,result.value);
+ near(V.reverse({...d,price:result.value}).rate,0);
+ const previous=P.run({...base,version:V.version,kind:'fcff'});
+ near(previous.value,18);assert.equal(previous.version,'FCFF-1');
+ near(P.run({...d,stages:[{},{},{},{},{}]}).value,previous.value);
+});
+test('Annual inputs validate versions, active drivers, horizons, missing values and bounds',()=>{
+ const d={...base,kind:'fcff',version:V.annualVersion};
+ for(const x of [undefined,{},[],[{},{}],[{},{},{},{},null],[...Array(5)]]){
+   assert.throws(()=>P.run({...d,stages:x}));
+ }
+ for(const first of [{da:5},{margin:81},{growth:-91},{tax:-26},{tax:76},{reinvest:-40},{growth:null},{growth:' '},{other:1}]){
+   assert.throws(()=>P.run({...d,stages:[first,{},{},{},{}]}));
+ }
+ assert.throws(()=>P.run({...d,version:V.version,stages:[{},{},{},{},{}]}));
+ assert.throws(()=>P.run({...d,kind:'venture'}),/version/);
+ assert.throws(()=>P.run({...d,version:'FCFF-3'}),/version/);
+});
+test('Ten-year detailed annual investments reconcile to exit EBITDA and operating tax',()=>{
+ const stages=Array.from({length:10},()=>({}));stages[9]={growth:5,margin:1,da:1,capex:1,wc:-1,tax:-1};
+ const d={...base,version:V.annualVersion,kind:'fcff',years:10,detail:true,da:4,capex:6,wc:1,exit:8,stages};
+ const result=P.run(d),last=result.rows.at(-1);
+ near(last.da,1050*.05);near(last.capex,1050*.07);near(last.wc,0);near(last.taxes,1050*.21*.24);
+ near(result.terminal,1050*(.21+.05)*8);
+ near(result.next,1050*(.21*.76-.02));
+ near(P.run({...d,price:result.value}).reverse.rate,0);
+ assert.throws(()=>P.run({...d,stages:[{reinvest:5},...stages.slice(1)]}));
+});

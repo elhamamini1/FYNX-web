@@ -178,28 +178,47 @@ export async function download(d){
     row(a,[V.fields[key],active&&d[key]!=null&&d[key]!==''?Number(d[key]):null,active?key==='target'?'Blank keeps the initial margin':key==='exit'?'Blank uses stable growth':'Model input':'Inactive in this model']);
   }
   const n=+d.years;
-  row(s,['Model',V.version,n+' years · end of year'],true);
+  const drivers=V.drivers(d.detail);
+  if(d.stages){
+    const changes=sheet(book,'Stages',[15,...drivers.map(()=>32)]);
+    row(changes,['Year',...drivers.map(k=>V.fields[k])],true);
+    row(changes,['Points','Added to starting path','Last row carries forward','Except for sales growth']);
+    d.stages.forEach((stage,i)=>row(changes,[String(i+1),...drivers.map(k=>Number(stage[k]??0))]));
+    row(changes,['Guide','A +3 adjustment on 5% growth gives 8% for that year.']);
+    row(changes,['Scenarios','Change initial growth and WACC. Annual changes are kept.']);
+  }
+  row(s,['Model',r.version,n+' years · end of year'],true);
   row(s,['Source',String(d.source||'Manual'),String(d.asOf||'No quote date')]);
   row(s,['Scenario','Per diluted share','Change from base'],true);
   for(const [i,scenario] of V.scenarios(d).entries()){
     const shift=i-1,name=scenario.name;
     const build=sheet(book,name,[14,20,17,18,18,18,20,19,19,18]);
     const expr=v=>'Assumptions!$B$'+v;
-    const rate='('+expr(5)+'-'+shift+')/100',growth='('+expr(4)+'+'+(3*shift)+')/100';
+    const rate='('+expr(5)+'-'+shift+')/100';
+    const growth='('+expr(4)+'+'+(3*shift)+')';
+    const guard=(base,k,t,min,max)=>{
+      if(!d.stages)return base;
+      const adjusted='('+base+'+Stages!$'+String.fromCharCode(66+drivers.indexOf(k))+'$'+(Math.min(n,t)+2)+')';
+      return 'IF(AND('+adjusted+'>='+min+','+adjusted+'<='+max+'),'+adjusted+',NA())';
+    };
+    const dep=t=>guard(expr(19),'da',t,0,100);
     row(build,['USD millions',name,'Growth '+shift*3+' pt','WACC '+(-shift)+' pt'],true);
     row(build,['Year','Sales','EBIT','Tax loss left','Cash tax','NOPAT','Reinvestment','FCFF','Factor','PV'],true);
     for(let t=1;t<=n+1;t++){
       const z=t+2,last=t===n+1;
       const loss=t===1?expr(17):'D'+(z-1);
       const data=i===1?r.rows[t-1]:null;
-      row(build,[String(t),f((t===1?expr(2):'B'+(z-1))+'*(1+'+(last?expr(6)+'/100':growth)+')',data?.revenue),
-        f('B'+z+'*('+expr(3)+'+IF(ISBLANK('+expr(22)+'),0,('+expr(22)+'-'+expr(3)+')*'+Math.min(n,t)+'/'+n+'))/100',data?.ebit),
-        f('MAX(0,'+loss+'-C'+z+')'),f('MAX(0,C'+z+(last?'':'-'+loss)+')*'+expr(7)+'/100',data?.taxes),f('C'+z+'-E'+z,data?.nopat),
-        f(d.detail?'B'+z+'*('+expr(20)+'+'+expr(21)+'-'+expr(19)+')/100':'MAX(0,F'+z+')*'+expr(8)+'/100',data?.reinvest),
+      const salesRate=last?expr(6):guard(growth,'growth',t,-90,200);
+      const margin=guard(expr(3)+'+IF(ISBLANK('+expr(22)+'),0,('+expr(22)+'-'+expr(3)+')*'+Math.min(n,t)+'/'+n+')','margin',t,-500,100);
+      const investment=d.detail?'B'+z+'*('+guard(expr(20),'capex',t,0,500)+'+'+guard(expr(21),'wc',t,-100,100)+'-'+dep(t)+')/100':'MAX(0,F'+z+')*'+guard(expr(8),'reinvest',t,0,500)+'/100';
+      row(build,[String(t),f((t===1?expr(2):'B'+(z-1))+'*(1+'+salesRate+'/100)',data?.revenue),
+        f('B'+z+'*('+margin+')/100',data?.ebit),
+        f('MAX(0,'+loss+'-C'+z+')'),f('MAX(0,C'+z+(last?'':'-'+loss)+')*'+guard(expr(7),'tax',t,0,100)+'/100',data?.taxes),f('C'+z+'-E'+z,data?.nopat),
+        f(investment,data?.reinvest),
         f('F'+z+'-G'+z,data?.fcff),f('1/(1+'+rate+')^'+t,data?.factor),f('H'+z+'*I'+z,data?.pv)]);
     }
     const m=n+2;
-    row(build,['Terminal',f(d.exit!=null?'(C'+m+'+B'+m+'*'+expr(19)+'/100)*'+expr(23):'IF('+rate+'-'+expr(6)+'/100>=0.000999999,H'+(m+1)+'/('+rate+'-'+expr(6)+'/100),"Invalid spread")')]);
+    row(build,['Terminal',f(d.exit!=null?'(C'+m+'+B'+m+'*'+dep(n)+'/100)*'+expr(23):'IF('+rate+'-'+expr(6)+'/100>=0.000999999,H'+(m+1)+'/('+rate+'-'+expr(6)+'/100),"Invalid spread")')]);
     row(build,['Enterprise',f('IF(AND(ISNUMBER(B'+(m+2)+'),B'+(m+2)+'>=0),SUM(J3:J'+m+')+B'+(m+2)+'*I'+m+',"Review")')]);
     row(build,['Equity',f('IFERROR(B'+(m+3)+'+'+expr(10)+'+'+expr(13)+'-'+expr(9)+'-'+expr(14)+'-'+expr(15)+'-'+expr(16)+',"Review")')]);
     row(build,['Per share',f('IFERROR(IF(AND(B'+(m+4)+'>0,'+expr(11)+'>0),B'+(m+4)+'/('+expr(11)+'*(1+'+expr(18)+'/100)^'+n+'),"Review"),"Review")',scenario.value)]);
@@ -207,7 +226,7 @@ export async function download(d){
   }
   row(s,['Price gap (%)',f('IFERROR((B5/Assumptions!B12-1)*100,"No price")',r.gap)]);
   row(s,['Margin of safety (%)',f('IF(Assumptions!B12>0,IFERROR((1-Assumptions!B12/B5)*100,"Review"),"No price")',r.safety)]);
-  row(s,['Snapshot check',f('IF(ABS(B5-'+r.value+')<0.00001,"Original value","Edited case")')]);
+  row(s,['Snapshot check',f(r.value==null?'IF(ISNUMBER(B5),"Edited case","Review")':'IFERROR(IF(ABS(B5-'+r.value+')<0.00001,"Original value","Edited case"),"Review")')]);
   row(s,['Notes',String(d.notes||'').slice(0,500)]);s.mergeCells('B10:C10');s.getCell('B10').alignment={wrapText:true};s.getRow(10).height=84;
   await save(book,'Valuation');
 }

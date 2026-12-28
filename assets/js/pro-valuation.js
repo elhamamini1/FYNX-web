@@ -29,16 +29,21 @@ window.FynxProValue=(()=>{
     const back=node('a','Use free calculator');back.href='/tools/fair-value';
     body.append(label,status,slot,back);
     const local={};
-    let data;
+    let data,values;
     function load(d){
-      const kind=d.kind;select.value=kind;data={...d,version:V.version};
+      const kind=d.kind;select.value=kind;data={...d,version:d.version||V.version};
+      // Editing a reopened case must never mutate a saved input or another draft.
+      values=()=>({...data});
+      const stages=(Array.isArray(d.stages)?d.stages:[]).map(x=>({...x}));
+      delete data.stages;
+      let refreshYears=()=>{};
       slot.replaceChildren();
       const grid=node('div');grid.className='fv-fields';
       const field=(k,title,type='number')=>{
         const l=node('label',title),e=node('input');e.type=type;e.name=k;e.id='tool-'+k;
         if(type==='checkbox')e.checked=d[k]===true;
         else {e.value=d[k]??'';if(type==='number')e.step='any';else e.maxLength=500;}
-        e.oninput=()=>{data[k]=type==='checkbox'?e.checked:e.value;if(e.value===''&&['target','exit'].includes(k)&&kind==='fcff')delete data[k];changed();if(k==='detail'){if(!data.detail)delete data.exit;load(data);}};
+        e.oninput=()=>{data[k]=type==='checkbox'?e.checked:e.value;if(e.value===''&&['target','exit'].includes(k)&&kind==='fcff')delete data[k];changed();if(k==='years')refreshYears();if(k==='detail'){if(!data.detail)delete data.exit;load({...data,stages});}};
         l.append(e);grid.append(l);
       };
       field('label','Company / case','text');
@@ -53,17 +58,55 @@ window.FynxProValue=(()=>{
         buyout:'Interest on opening balances. Repay scheduled debt, then sweep senior first. Refinancing replaces existing debt inside the entry price.',
         venture:'One SAFE before pool expansion. Better of cap and discount. Exit proceeds are pro rata as converted with a fully issued pool. Use the public cap table for preference waterfalls.'
       }[kind]),grid);
+      if(kind==='fcff'&&allowed()){
+        const block=node('details'),wrap=node('div'),toggle=node('input'),title=node('label','Use annual changes');
+        title.className='fv-enable';toggle.type='checkbox';toggle.checked=data.version===V.annualVersion;
+        title.prepend(toggle);block.open=toggle.checked;
+        block.append(node('summary','Annual assumptions'),title,wrap);slot.append(block);
+        const keys=V.drivers(data.detail);
+        refreshYears=()=>{
+          wrap.replaceChildren();
+          data.version=toggle.checked?V.annualVersion:V.version;
+          delete data.stages;
+          if(!toggle.checked)return;
+          if(![5,10].includes(+data.years)){wrap.append(node('p','Choose a five or ten year horizon above.'));return;}
+          wrap.append(node('p','Enter changes in percentage points. Blank keeps the original path. For example, +3 on 5% growth gives 8% for that year. Margin changes apply after the transition. The final year carries into continuing value except for growth. Scenarios and reverse pricing shift the underlying path.'));
+          const scroll=node('div'),t=node('table'),h=node('tr');
+          scroll.className='fv-scroll';scroll.tabIndex=0;
+          h.append(node('th','Year'),...keys.map(k=>node('th',V.fields[k].replace(' %',' (pt)'))));t.append(h);
+          for(let i=0;i<+data.years;i++){
+            const line=node('tr');line.append(node('th',String(i+1)));
+            const stage=stages[i]??={};
+            for(const k of keys){
+              const cell=node('td'),v=node('input');
+              v.type='number';v.step='any';v.value=stage[k]??'';v.placeholder='0';
+              v.setAttribute('aria-label','Year '+(i+1)+' change to '+V.fields[k]+' in points');
+              v.style.minWidth='6rem';
+              v.oninput=()=>{if(!v.value&&!v.validity.badInput)delete stage[k];else stage[k]=v.value;changed();};
+              cell.append(v);line.append(cell);
+            }
+            t.append(line);
+          }
+          scroll.append(t);wrap.append(scroll,button('Clear annual changes',()=>{stages.length=0;changed();refreshYears();}));
+        };
+        toggle.onchange=()=>{changed();refreshYears();};refreshYears();
+        values=()=>{
+          const copy={...data};
+          if(toggle.checked)copy.stages=stages.slice(0,+data.years).map(x=>Object.fromEntries(keys.filter(k=>Object.hasOwn(x,k)).map(k=>[k,x[k]])));
+          return copy;
+        };
+      }
       const pending=read();
       if(pending&&allowed()){
         status.textContent='A local Fair Value draft is available. Only Run or Save submits inputs.';
-        slot.append(button('Use local draft',()=>{sessionStorage.removeItem(key);status.textContent='';changed();load(pending);}),button('Discard draft',()=>{sessionStorage.removeItem(key);status.textContent='';load(data);}));
+        slot.append(button('Use local draft',()=>{sessionStorage.removeItem(key);status.textContent='';changed();load(pending);}),button('Discard draft',()=>{sessionStorage.removeItem(key);status.textContent='';load(values());}));
       }else status.textContent=allowed()?'Saving creates a separate version.':'Professional adds saved versions, detailed financing models and reports.';
     }
     function read(){try{const d=JSON.parse(sessionStorage.getItem(key));return d?.version===V.version&&d.kind==='fcff'?d:null;}catch{return null;}}
     const example=kind=>kind==='universe'?{...examples[kind],kind,label:'My screen',source:'Delayed US listings'}:{...examples[kind],kind,label:'Practice',source:'Fictional practice'};
-    select.onchange=()=>{local[data.kind]=data;changed();load(local[select.value]||example(select.value));};
+    select.onchange=()=>{local[data.kind]=values();changed();load(local[select.value]||example(select.value));};
     load(initial&&Object.hasOwn(names,initial.kind)?initial:example('fcff'));
-    return {get:()=>({...data}),sync:()=>load(data)};
+    return {get:()=>values(),sync:()=>load(values())};
   }
   async function showScreen(panel,query){
     const host=node('div','Reading the latest delayed US listing and fiscal-year snapshots…');
@@ -111,10 +154,15 @@ window.FynxProValue=(()=>{
     const pairs=keys=>table(['Measure','Result'],Object.entries(keys).map(([k,v])=>[k,r[v]]));
     if(r.kind==='universe'){showScreen(panel,r);return;}
     if(r.kind==='fcff'){
-      pairs({'Base per share':'value','Price':'price','Gap %':'gap','Safety %':'safety','Forecast PV':'pv','Terminal PV':'pvTerminal','Enterprise':'ev','Common equity':'equity','Diluted shares':'shares'});
-      table(['Case','Per share'],r.cases.map(x=>[x.name,x.value]));
-      if(r.reverse)panel.append(node('p','Implied growth · '+(r.reverse.status==='verified'?fmt(r.reverse.rate)+'% at '+fmt(r.reverse.check):r.reverse.status)));
-      table(['Year','Sales','EBIT','Tax','Reinvest','FCFF','PV'],r.rows.map(x=>[x.year,x.revenue,x.ebit,x.taxes,x.reinvest,x.fcff,x.pv]));
+      pairs({'Base per share':'value','Price':'price','Gap %':'gap','Safety %':'safety','Forecast PV':'pv','Terminal PV':'pvTerminal','Terminal share %':'terminalShare','Enterprise':'ev','Common equity':'equity','Diluted shares':'shares'});
+      table(['Case','Per share','Check'],r.cases.map(x=>[x.name,x.value,x.reason||'']));
+      if(d.stages){
+        panel.append(node('p','Annual changes in percentage points. Growth scenarios shift the starting rate. Continuing margins, tax and reinvestment use final-year changes.'));
+        const keys=V.drivers(d.detail);
+        table(['Year',...keys.map(k=>V.fields[k].replace(' %',' (pt)'))],d.stages.map((x,i)=>[i+1,...keys.map(k=>Number(x[k]??0))]));
+      }
+      if(r.reverse)panel.append(node('p',(d.stages?'Implied growth before annual changes · ':'Implied growth · ')+(r.reverse.status==='verified'?fmt(r.reverse.rate)+'% at '+fmt(r.reverse.check):r.reverse.status)));
+      table(['Year','Sales','EBIT','Tax','Reinvest','FCFF','Factor','PV'],r.rows.map(x=>[x.year,x.revenue,x.ebit,x.taxes,x.reinvest,x.fcff,x.factor,x.pv]));
       const msg=node('p');
       panel.append(button('Forecast CSV',()=>{
         const rows=[['Year','Revenue USD m','EBIT USD m','Cash tax USD m','Reinvested USD m','FCFF USD m','Discount factor','PV USD m'],...r.rows.map(x=>[x.year,x.revenue,x.ebit,x.taxes,x.reinvest,x.fcff,x.factor,x.pv].map(v=>Number.isFinite(v)?v:''))];

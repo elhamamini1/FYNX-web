@@ -16,3 +16,7 @@
 .fv-range .fv-Base { background:currentColor; width:15px; height:15px }
 .fv-range .fv-Price { height:30px; width:2px; border-radius:0; border-width:1px }
 @media print { .fv button,.fv .actions {display:none} .fv-scroll {overflow:visible} }
+.fv label:has(>input[type=checkbox]) { display:flex; flex-flow:row-reverse nowrap; justify-content:flex-end; gap:.65rem; align-items:center; min-height:44px; cursor:pointer }
+.fv label.fv-enable:has(>input[type=checkbox]) { flex-direction:row; margin-top:.5rem }
+.fv label input[type=checkbox] { width:20px; height:20px; min-height:20px; padding:0; margin:0; accent-color:var(--accent,#136146) }
+.fv .fv-scroll + button { margin-top:.75rem }

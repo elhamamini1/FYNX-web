@@ -5,7 +5,7 @@
   else root.FynxValuation = build();
 })(globalThis, function () {
   'use strict';
-  const version = 'FCFF-1';
+  const version = 'FCFF-1', annualVersion = 'FCFF-2';
   function number(x, label, lo = -1e10, hi = 1e10) {
     if (typeof x === 'string' && /^[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?$/i.test(x.trim())) x = Number(x);
     if (!Number.isFinite(x) || x < lo || x > hi) throw Error('Check ' + label + ' (' + lo + ' to ' + hi + ').');
@@ -25,6 +25,22 @@
     const kd=n('rate',100)*(1-n('shield',100)/100);
     return {ke,kd,rate:(e*ke+debt*kd+p*n('prefRate',100))/total,weights:[e,debt,p].map(x=>100*x/total)};
   }
+  // Year-specific changes are percentage points relative to the original
+  // trajectory. A shift in the common growth rate therefore moves all years
+  // together, including in scenario comparisons and the inverse calculation.
+  const drivers=detail=>['growth','margin','tax',...(detail?['da','capex','wc']:['reinvest'])];
+  function annualChanges(d,years,detail){
+    if(d.version!==annualVersion){
+      if(d.stages!=null)throw Error('Annual changes require the annual model version.');
+      return null;
+    }
+    if(!Array.isArray(d.stages)||d.stages.length!==years)throw Error('Enter one set of changes for each forecast year.');
+    const keys=drivers(detail);
+    return Array.from(d.stages,(row,i)=>{
+      if(!row||Array.isArray(row)||typeof row!=='object'||Object.keys(row).some(k=>!keys.includes(k)))throw Error('Check year '+(i+1)+' drivers and reinvestment mode.');
+      return Object.fromEntries(keys.map(k=>[k,Object.hasOwn(row,k)?number(row[k],'year '+(i+1)+' '+fields[k],-600,600)/100:0]));
+    });
+  }
   function forecast(d) {
     const n=(k,l=0,h=1e10)=>number(d[k],fields[k]||k,l,h);
     const years=n('years',5,10), g=n('growth',-90,200)/100, tax=n('tax',0,100)/100, margin=n('margin',-500,100)/100;
@@ -36,22 +52,35 @@
     const detail=d.detail===true;
     if (exit&&!detail) throw Error('Use detailed mode for EV / EBITDA.');
     const f=detail?0:n('reinvest',0,500)/100, da=detail?n('da',0,100)/100:0, cap=detail?n('capex',0,500)/100:0, wc=detail?n('wc',-100,100)/100:0;
+    const stages=annualChanges(d,years,detail);
     const dilution=n('dilution',0,100)/100, shares=n('shares',1e-8)*(1+dilution)**years;
     const price=d.price==null||d.price===''?null:n('price',.000001);
     let revenue=n('revenue',.000001), losses=n('losses'), pv=0;
     const rows=[];
     for(let y=1;y<=years+1;y++){
       const normalized=y>years;
-      const growth=normalized?t:g;
+      // Normalize to the final explicit year's economics, except for growth.
+      const a=stages?.[Math.min(y,years)-1];
+      const adjusted=(key,base,lo,hi)=>{
+        if(!a)return base;
+        const x=base+a[key];
+        if(x<lo-1e-12||x>hi+1e-12)throw Error('Year '+y+' '+fields[key]+' must be between '+(lo*100)+' and '+(hi*100)+'.');
+        return Math.max(lo,Math.min(hi,x));
+      };
+      const growth=normalized?t:adjusted('growth',g,-.9,2);
+      const m=adjusted('margin',margin+(target-margin)*Math.min(1,y/years),-5,1);
+      const taxRate=adjusted('tax',tax,0,1);
+      const dep=detail?adjusted('da',da,0,1):0, investment=detail?adjusted('capex',cap,0,5):0;
+      const working=detail?adjusted('wc',wc,-1,1):0;
       revenue*=1+growth;
-      const m=margin+(target-margin)*Math.min(1,y/years), ebit=revenue*m;
+      const ebit=revenue*m;
       // No immediate refund. Do not capitalize a finite tax shield forever.
       const offset=normalized?0:Math.min(losses, Math.max(0,ebit));
       losses+=Math.max(0,-ebit)-offset;
-      const taxes=Math.max(0,ebit-offset)*tax, nopat=ebit-taxes;
-      const reinvest=detail?revenue*(cap+wc-da):Math.max(0,nopat)*f;
+      const taxes=Math.max(0,ebit-offset)*taxRate, nopat=ebit-taxes;
+      const reinvest=detail?revenue*(investment+working-dep):Math.max(0,nopat)*adjusted('reinvest',f,0,5);
       const fcff=nopat-reinvest, factor=(1+k)**(-y);
-      rows.push({year:y,revenue,ebit,taxes,nopat,reinvest,fcff,factor,pv:fcff*factor,da:detail?revenue*da:null,capex:detail?revenue*cap:null,wc:detail?revenue*wc:null});
+      rows.push({year:y,revenue,ebit,taxes,nopat,reinvest,fcff,factor,pv:fcff*factor,da:detail?revenue*dep:null,capex:detail?revenue*investment:null,wc:detail?revenue*working:null});
       if(!normalized) pv+=fcff*factor;
     }
     const next=rows.pop(), last=rows.at(-1), terminal=exit?exit*(last.ebit+last.da):next.fcff/(k-t);
@@ -59,7 +88,7 @@
     const pvTerminal=terminal*last.factor, ev=pv+pvTerminal;
     const equity=ev+n('cash')+n('assets')-n('debt')-n('preferred')-n('minority')-n('other');
     const value=equity>0?equity/shares:null;
-    return {version,rows,pv,next:next.fcff,terminal,pvTerminal,ev,equity,shares,value,price,...compare(value,price),terminalShare:ev>0?100*pvTerminal/ev:null,unstable:!exit&&k-t<.01};
+    return {version:stages?annualVersion:version,rows,pv,next:next.fcff,terminal,pvTerminal,ev,equity,shares,value,price,...compare(value,price),terminalShare:ev>0?100*pvTerminal/ev:null,unstable:!exit&&k-t<.01};
   }
   function reverse(d,key='growth') {
     if(!['growth','margin'].includes(key)) throw Error('Choose growth or margin.');
@@ -149,5 +178,5 @@
       return {estimate:r.value,gap:r.gap,safety:r.safety,range:Math.min(...values).toFixed(2)+' – '+Math.max(...values).toFixed(2)};
     }catch{return {};}
   }
-  return {preset,screenColumns,filterMatches,annualRatios,screen,version,number,defaults,fields,practice,compare,wacc,forecast,reverse,scenarios,equityModel,quantiles,peers};
+  return {annualVersion,drivers,preset,screenColumns,filterMatches,annualRatios,screen,version,number,defaults,fields,practice,compare,wacc,forecast,reverse,scenarios,equityModel,quantiles,peers};
 });

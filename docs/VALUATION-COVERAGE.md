@@ -8,7 +8,7 @@ The new work is on review branches only. No merge, production deployment, billin
 
 The live fynxnews.com route inventory covered 27 pages. HTTP availability and source inspection establish a baseline. New workflows were exercised locally. The 47 reference entries resolve to 38 distinct addresses. Checked 37 public destinations, including both under 27. Used only the description of restricted entry 39. No private material was requested. Reference checks cover the listed pages and mapped tasks. They do not certify every nested external link or edition.
 
-The web model uses FCFF-1. Amounts and diluted share counts use millions. The form passes percentage points. Decimal calculations convert once. The public DCF and the saved editor share backend/valuation.js. Existing Terminal quick estimates and legacy reference checks have their own assumptions. The native app supports a smaller model and local files.
+The web model uses FCFF-1 for the original schedule. FCFF-2 adds optional annual percentage point changes in the Professional editor. Growth reverts to the terminal assumption after the final explicit year. Other annual changes carry into normalized cash flow. Amounts and diluted share counts use millions. The form passes percentage points. Decimal calculations convert once. The public DCF and the saved editor share backend/valuation.js. Existing Terminal quick estimates and legacy reference checks have their own assumptions. The native app supports a smaller model and local files.
 
 The release packages must carry both new model modules alongside the consumer code. No change to existing plan prices or quotas. Essential retains its six tools and Plus its seven. Valuation appends a ninth Professional tool after the original eight. Existing grants are evaluated by the current service.
 
@@ -17,7 +17,7 @@ The release packages must carry both new model modules alongside the consumer co
 | ID | Capability | Action | Where and access | Retained and added | Evidence and limits |
 |---|---|---|---|---|---|
 | A | Company valuation | Improve and connect | Free /tools/fair-value?symbol=AAPL#model · VALUE AAPL · iOS Calculators → Valuation | Kept the five public checks, corporate asset approach and twenty company questions. Added a dated annual operating model, equity alternatives, manual entry, loss path and claim bridge. | Local AAPL data replay and synthetic native example passed. No universal trailing series, ADR and split history, automated REIT or multi-currency coverage. |
-| B | Discounted cash flow and reverse pricing | Build and fix | Free /tools/fair-value#model · DCF AAPL · Professional /pro?tool=valuation#workbench | Added 5 and 10 years, quick or detailed reinvestment, growth or exit value, operating margin transition, discount factors, terminal contribution, scenarios, effects and reverse verification. Pro and Terminal share saved versions. | Passed forward and reverse fixtures and cross-surface browser checks. Growth is constant during the explicit phase. Full arbitrary annual overrides and native parity for the detailed path remain open. |
+| B | Discounted cash flow and reverse pricing | Build and fix | Free /tools/fair-value#model · DCF AAPL · Professional /pro?tool=valuation#workbench | Added 5 and 10 years, quick or detailed reinvestment, growth or exit value, operating margin transition, discount factors, terminal contribution, scenarios, effects and reverse verification. Pro and Terminal share saved versions. Annual assumptions change growth, margin, tax and either reinvestment or D&A, capex and working capital year by year. | Passed forward and reverse fixtures and cross-surface browser checks. The annual case returned 21.00387553 across Pro, Terminal and recalculated Excel. Public and native screens keep the simpler growth path. |
 | C | Industry benchmarks | Build and connect | Free /tools/fair-value?symbol=AAPL#model → Peers and industry benchmarks · COMPS AAPL · Professional Saved screen and peer group | Kept RELVAL, BANDS and FCHART. Added group statistics, multi-ticker selection, per-share illustrations, eight historical fundamentals, filter persistence and explicit exclusions. | Historical ratio and group tests passed. Coverage is limited to available US listings. Regional data, dated quote histories and licensed model inputs need review. |
 | D | Cost of capital | Connect | Free /corporate-finance/cost-of-capital and the WACC section in /tools/fair-value#model | Kept beta and capital structure tools. Added value weights, preferred shares, country adjustments, usable interest tax shield, before and after rates, application and undo. | 7.50% fixture passed. User supplies rates, beta and matching horizon. No automatic sourced debt curve or beta history. |
 | E | Leveraged buyouts | Build | Free /corporate-finance/mergers-and-lbo#lbo · Professional Sponsor buyout in Pro or Terminal VALUE → Saved models & deals | Kept mergers and quick checks. Added two tranches, maturity, payment order, minimum cash, sweep, rollover, refinancing, covenants, distributions, bridge and exit grid. | Tested repayment to 30, 2× and 14.8698%, plus shortage and covenant logic. Assumes annual flows, opening debt interest and no emergency borrowing. |
@@ -102,14 +102,15 @@ The release packages must carry both new model modules alongside the consumer co
 | Peers | 6×, 8×, 10× on 20 EBITDA, less 40 net debt, divided by 10 shares | 8× median · 160 EV · 12 per share. Exclusions and duplicate handling tested. |
 | Buyout | Entry 100 funded with 50 debt and 50 sponsor equity. Five annual payments of 4 reduce debt to 30. Exit EV 130. | 100 sponsor proceeds · 2.00× MOIC · 14.8698355% annual IRR. |
 | Startup | 8 pre-money plus 2 primary capital, no other issuance | 10 post-money · 80% original holders · 20% new investor. |
+| Annual changes | Change first year growth from +10 to +20 points in Stages B3 on the annual example. Other changes stay fixed. | 21.00387553 becomes 23.09513694. Tested 5-year quick and 10-year detailed Excel forecasts, the Pro annual editor and a Terminal rerun. |
 | Edited Excel | Change growth in Assumptions B4 from 0 to 8 | 14.0611 / 18.0000 / 23.2082 becomes 20.2617 / 25.7143 / 32.9013. All six outputs agree with the same forward model. |
 
 ## Verification
 
 | Suite | Passed |
 |---|---|
-| Desk and Learn | 189 |
-| Investing | 33 |
+| Desk and Learn | 192 |
+| Investing | 36 |
 | Accounts | 113 |
 | Consumer access and policy | 251 |
 | Pro workspace and routing | 275 |
@@ -117,7 +118,7 @@ The release packages must carry both new model modules alongside the consumer co
 | SEO and discovery | 149 |
 | Release assets, routes and saved state | 81 |
 
-At the original web baseline, the desk suite passed 175 checks and investing passed 24. The final eight local commands below reported 1128 passing tests combined with zero reported failures or skips. Counts are per command and may overlap. The normal build completed with NODE_OPTIONS=--max-old-space-size=5900 after exhausting the default heap. The independent site build also passed.
+At the original web baseline, the desk suite passed 175 checks and investing passed 24. The final eight local commands below reported 1134 passing tests combined with zero reported failures or skips. Counts are per command and may overlap. The normal build completed with NODE_OPTIONS=--max-old-space-size=5900 after exhausting the default heap. The independent site build also passed.
 
 Packaged public audit covered 2,412 pages, 138,583 links and five sitemaps with zero errors and two warnings for dynamic content at /account-settings and /terminal. A separate public link audit covered 166,356 references across 2,315 source pages. Some generator tests logged CSS parsing warnings. Tool coverage reported 72 public tools, nine Pro products and three legacy URLs.
 
@@ -127,7 +128,7 @@ Pro saved and reopened an edited case. Both engines loaded the saved record into
 
 The illustrative archived AAPL replay used FY 2026 and the 2026-12-28 02:47 UTC quote snapshot. Under the displayed defaults it produced 111.32. Setting growth to 8% changed the case to 132.363 in both Pro and the Terminal editor. This is a replay for reconciliation. It is not a current price or investment recommendation.
 
-Both workbooks opened in LibreOffice. Checked 31 exercise rows against the web outputs, 22 additional cells against independent calculations, all five CSV rows and full-precision scenarios before and after editing growth. Reviewed the one-page PDF. The files use invented practice inputs.
+The practice workbook and all three operating model examples opened in LibreOffice. Across five original and edited forecasts all 15 scenario prices reconciled within 0.00000001. Checked 31 exercise rows against the web outputs, 22 additional cells against independent calculations, all five CSV rows and full-precision scenarios before and after editing growth. Reviewed the one-page PDF. The files use invented practice inputs.
 
 Unsigned iOS simulator build-for-testing passed. testValuationParity and testValuationGuest passed on iPhone 17 Pro and iPhone SE third generation running iOS 26.5. The guest journey opened Calculators and the worked case. These were targeted tests. No physical device, StoreKit renewal, broker login or cloud sync was exercised.
 
@@ -154,7 +155,6 @@ node scripts/build-i18n-pages.cjs
 node scripts/protect-membership.cjs dist
 node scripts/audit-publication.cjs dist
 node scripts/test-terminal-demo.cjs
-node scripts/package-static.cjs
 node scripts/test-web-membership-browser.cjs
 npm run build:money
 npm run build:investing
@@ -170,13 +170,13 @@ In the native FYNX scheme, use CODE_SIGNING_ALLOWED=NO with an iOS 26.5 simulato
 
 Data and rights. Obtain provider confirmation for commercial display, storage, exports and historical coverage before widening the universe. Annual frames and delayed listing data do not establish current trailing facts, full currency or corporate action histories. No protected source datasets were copied.
 
-Product scope. The public model and Pro support a margin transition and a fixed growth phase. Full independent annual stages, unrestricted geographic benchmarks, alert crossing and opt-out delivery, issuer-by-issuer report histories, universal news and watchlist handoff and native advanced deal models are incomplete. No alert was sent. No additional paid entitlement was created.
+Product scope. The public model uses a fixed growth phase. Pro and Terminal support annual adjustments. Unrestricted geographic benchmarks, alert crossing and opt-out delivery, issuer-by-issuer report histories, universal news and watchlist handoff and native advanced deal models are incomplete. No alert was sent. No additional paid entitlement was created.
 
 Verification. Full live guest-to-paid round trips, every legacy and grandfathered purchase, physical Safari, assistive technologies, every supported locale and complete panel layout regression remain unverified. The anonymous or simulated checks cannot establish production behavior. Public education has no confirmed seminar inventory.
 
 Release. GitHub refused to start all three native checks because of billing or a spending limit. The repository owner needs to resolve that before rerunning them. The first web site-quality check found missing discovery metadata for the new catalog entry. Added a mapping to the existing public page and reran the catalog, SEO and route checks locally. Check the final PR head before merge.
 
-Rollback. Keep original URLs, path IDs, account documents and the original eight product keys. Remove the new UI registrations before rolling back the matching service. Retain saved FCFF-1 records and restore a compatible reader to reopen them. The service rejects unknown model versions. Native saves are local and separate. No migration or production rollback has been performed.
+Rollback. Keep original URLs, path IDs, account documents and the original eight product keys. Remove the new UI registrations before rolling back the matching service. Retain saved FCFF-1 and FCFF-2 records and restore a compatible reader to reopen them. The service rejects unknown model versions. Native saves are local and separate. No migration or production rollback has been performed.
 
 Method references include [CFA Institute on cash flow](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/free-cash-flow-valuation), [CFA Institute on cost of capital](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/cost-capital-advanced-topics), the [NIST distributions handbook](https://www.itl.nist.gov/div898/handbook/eda/section3/eda366.htm), [SEC EDGAR](https://www.sec.gov/edgar/search/) and [Investor.gov on allocation](https://www.investor.gov/introduction-investing/getting-started/asset-allocation).
 

@@ -794,6 +794,16 @@ test('valuation extends Professional only and version access follows the current
  assert.equal((await open()).result.version,'FCFF-1');
  await h.call({action:'delete',id});
  assert.equal(await open(),undefined);
+ const stages=[{growth:10},{growth:-5},{},{},{margin:2}];
+ const annual={...req,input:{...req.input,version:'FCFF-2',stages}};
+ const staged=(await h.call(annual)).result;
+ assert.ok(staged.value>18);
+ await h.call({...annual,action:'save',name:'Annual'});
+ const reopened=await open();
+ assert.equal(reopened.result.version,'FCFF-2');
+ assert.deepEqual(reopened.result,staged);
+ assert.equal(reopened.input.stages[4].margin,2);
+ await assert.rejects(harness({paid:true,tier:'plus'}).call(annual),{code:'permission-denied'});
  h.state.subscriptions[0].status='canceled';
  await assert.rejects(h.call(req),{code:'permission-denied'});
 });

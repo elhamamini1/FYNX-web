@@ -76,7 +76,7 @@ function venture(d){
   return {price,post:pre+investment,issued,rows,total,vcPost:n('exit')*(1-future)/(1+required)**n('years',40,1),salesValue:n('sales')*n('multiple'),arrValue:n('arr')*n('multiple')};
 }
 function run(d){
-  if(d.version!==V.version)throw Error('Unknown model version. Open a supported snapshot.');
+  if(d.version!==V.version&&!(d.kind==='fcff'&&d.version===V.annualVersion))throw Error('Unknown model version. Open a supported snapshot.');
   if(d.kind==='universe'){
     const thresholds={};
     for(const key of ['size','margin','gap','safety','growth','roc','leverage','year']){
