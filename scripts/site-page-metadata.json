@@ -53,7 +53,8 @@
   "research/studies.html": {
     "name": "Market Studies and Daily Research",
     "description": "Compare gold, US equities and currency moves on Fed and jobless claims days. Replay historical closes and test portfolio drawdowns with FYNX.",
-    "image": "research"
+    "image": "research",
+    "title": "Economic Event Studies and Historical Market Reactions | FYNX"
   },
   "home.html": {
     "name": "Market Overview",
@@ -64,7 +65,8 @@
   "terminal.html": {
     "name": "Terminal",
     "description": "Bring market charts, financial news, research and trading tools together in your customizable FYNX Terminal workspace.",
-    "image": "terminal"
+    "image": "terminal",
+    "title": "Market Data, Charts and Research Terminal | FYNX"
   },
   "intelligence/index.html": {
     "name": "Market Intelligence",
@@ -175,8 +177,9 @@
   },
   "products.html": {
     "name": "Company & Products",
-    "description": "Explore the FYNX ecosystem, including Finance World, the FYNX app, developer tools and connected research products.",
-    "image": "company"
+    "description": "Find FYNX tools for stock research, portfolio analysis, trading and financial planning. Search by task, compare access and open the product you need.",
+    "image": "company",
+    "title": "Financial Research Tools, Calculators and Products | FYNX"
   },
   "founder.html": {
     "name": "Founder — Elham Amini",
@@ -372,7 +375,8 @@
   "insiders.html": {
     "name": "Insider Trades from SEC Form 4 Filings",
     "description": "Look up recent share trades by a US company’s directors, officers and large owners, read straight from SEC Form 4 filings, in plain English.",
-    "image": "research"
+    "image": "research",
+    "title": "Insider Buying and Selling in SEC Form 4 Filings | FYNX"
   },
   "world.html": {
     "title": "World Map of Growth, Inflation, Rates and Debt | FYNX",
@@ -419,7 +423,8 @@
   "finance-map.html": {
     "name": "Finance Map: All of Finance on One Page",
     "description": "See all of finance as one tree: personal, corporate and public finance, investing, the global financial system and regulators. Search any name and trace it.",
-    "image": "learn"
+    "image": "learn",
+    "title": "Finance Topics, Definitions and Examples | FYNX"
   },
   "markets/trending.html": {
     "name": "Trending stocks – Most active, gainers and losers",
@@ -519,7 +524,8 @@
   "personal-finance/risk-profile.html": {
     "name": "Investment Risk Tolerance Questionnaire",
     "description": "Answer eight questions to see the loss you can afford and the loss you can live with, then see what a market fall would cost you in money.",
-    "image": "research"
+    "image": "research",
+    "title": "Investment Risk Tolerance Questionnaire | FYNX"
   },
   "personal-finance/retirement-accounts.html": {
     "name": "401(k) and IRA Contribution Calculator 2027",
@@ -559,7 +565,8 @@
   "corporate-finance/company-valuation.html": {
     "name": "DCF Calculator and Company Valuation",
     "description": "Value a company with discounted cash flow, similar companies and assets. Fill in US company figures from SEC filings and see the growth a price implies.",
-    "image": "research"
+    "image": "research",
+    "title": "Discounted Cash Flow Calculator for Company Valuation | FYNX"
   },
   "corporate-finance/dividends-and-buybacks.html": {
     "name": "Dividend Payout Ratio and Share Buyback Calculator",
@@ -774,7 +781,8 @@
   "markets/stocks.html": {
     "name": "Stock prices today: large US companies",
     "description": "Prices for 30 large US companies, with the day’s move, changes over a week, a month and the year, and the 52-week range.",
-    "image": "research"
+    "image": "research",
+    "title": "Large US Stocks, Price Changes and 52-Week Ranges | FYNX"
   },
   "markets/indexes.html": {
     "name": "World stock indexes today: Americas, Europe and Asia",
@@ -1064,66 +1072,91 @@
   "markets/funds.html": {
     "name": "Mutual fund screener and ETF rankings",
     "description": "Screen US mutual funds by reported assets and net flows, rank ETFs by price change and compare index strategies.",
-    "image": "research"
+    "image": "research",
+    "title": "Mutual Fund Screener and ETF Performance Rankings | FYNX"
   },
   "markets/options-calendar.html": {
     "name": "Options expiration calendar",
     "description": "Browse US monthly option expirations and the next reported dates for each stock and ETF in the FYNX options feed.",
-    "image": "research"
+    "image": "research",
+    "title": "US Stock and ETF Options Expiration Calendar | FYNX"
   },
   "research/market-intelligence.html": {
     "name": "Market intelligence",
     "description": "Explore FYNX by research task, compare industries and follow individual listings into company research, credit and filings.",
-    "image": "research"
+    "image": "research",
+    "title": "Market Intelligence for Company and Industry Research | FYNX"
   },
   "research/credit-monitor.html": {
     "name": "Corporate credit monitor",
     "description": "Compare issuer liquidity and leverage across SEC reports, stress a balance sheet and model portfolio losses using your own assumptions.",
-    "image": "research"
+    "image": "research",
+    "title": "Corporate Credit Analysis and Debt Stress Tests | FYNX"
   },
   "research/index-lab.html": {
     "name": "Custom index lab",
     "description": "Build a weighted basket of stocks, choose a rebalancing schedule and compare performance and contributions against a benchmark.",
-    "image": "research"
+    "image": "research",
+    "title": "Custom Stock Index Builder and Performance Comparison | FYNX"
   },
   "research/trade-flows.html": {
     "name": "Trade flows and tariffs",
     "description": "Explore U.S. goods trade by product and partner, measure partner concentration and test the effect of tariffs and supply disruptions.",
-    "image": "research"
+    "image": "research",
+    "title": "US Trade by Country, Product and Tariff Scenario | FYNX"
   },
   "research/identifiers.html": {
     "name": "Company identifiers",
     "description": "Match tickers, names and SEC identifiers to exchange listings. Resolve share classes and export a mapping for your research.",
-    "image": "research"
+    "image": "research",
+    "title": "SEC CIK and Stock Ticker Lookup by Company or Exchange | FYNX"
   },
   "research/document-compare.html": {
     "name": "Compare documents",
     "description": "Search two reports side by side, trace changes to numbered source lines and export the passages you want to review.",
-    "image": "research"
+    "image": "research",
+    "title": "Compare Financial Reports and Track Text Changes | FYNX"
   },
   "research/private-capital.html": {
     "name": "Private portfolio monitor",
     "description": "Value several private holdings together. Test changes in operating earnings and exit multiples against debt limits and invested capital.",
-    "image": "research"
+    "image": "research",
+    "title": "Private Equity Portfolio Valuation and Stress Tests | FYNX"
   },
   "research/reconciliation.html": {
     "name": "Transaction reconciliation",
     "description": "Match two ledgers by transaction ID, review differences and duplicate entries, and export the exceptions.",
-    "image": "research"
+    "image": "research",
+    "title": "Transaction Reconciliation and Duplicate Finder | FYNX"
   },
   "research/power-economics.html": {
     "name": "Power and data centers",
     "description": "Estimate electricity use, cost and emissions for a data center. Compare a generation project with purchased electricity.",
-    "image": "research"
+    "image": "research",
+    "title": "Data Center Electricity Cost and Power Project Calculator | FYNX"
   },
   "learn/business-schools.html": {
     "name": "Compare business schools",
     "description": "Compare U.S. business administration degrees by graduate earnings and federal borrowing. Add your own costs and aid to compare offers.",
-    "image": "research"
+    "image": "research",
+    "title": "Compare US Business Schools by Earnings, Debt and Cost | FYNX"
   },
   "research/offering-book.html": {
     "name": "Offering demand book",
     "description": "Test a hypothetical share issue at different prices. Compare demand, pro rata allocations, fees, proceeds and ownership dilution.",
-    "image": "research"
+    "image": "research",
+    "title": "Share Offering Simulator for Demand, Fees and Dilution | FYNX"
+  },
+  "audio.html": {
+    "title": "Business, Finance and Stock Market Podcasts | FYNX",
+    "name": "Business and markets podcasts"
+  },
+  "research/special-reports.html": {
+    "title": "Special Research Reports on Markets and the Economy | FYNX",
+    "name": "Special market research reports"
+  },
+  "video.html": {
+    "title": "Live Financial TV, Market Videos and Documentaries | FYNX",
+    "name": "Financial TV and market videos"
   }
 }

@@ -189,3 +189,30 @@ test('new library pages share their own preview and have one canonical breadcrum
     assert.equal(trails[0].itemListElement.at(-1).item, m.canonical, file);
   }
 });
+
+test('public tools have unambiguous structured data and safe, stable breadcrumbs', () => {
+  for (const file of ['learn/business-schools.html','learn/paths.html','intelligence/method.html',
+    'markets/funds.html','markets/options-calendar.html','tools/retirement.html',
+    ...require('../content/intelligence-pages.cjs').map(p=>p.file)]) {
+    const input=fs.readFileSync(path.join(root,file),'utf8');
+    const result=transformPage(file,input), meta=inspect(result.html);
+    const graph=meta.schemas.flatMap(s=>s['@graph']||[s]);
+    const trails=graph.filter(x=>x['@type']==='BreadcrumbList');
+    assert.equal(trails.length,1,file);
+    assert.equal(trails[0].itemListElement.at(-1).item,meta.canonical,file);
+    const apps=graph.filter(x=>x['@type']==='WebApplication');
+    const directory=['learn/paths.html','intelligence/method.html','research/market-intelligence.html'].includes(file);
+    assert.equal(apps.length,directory?0:1,file);
+    if (!directory) {
+      assert.equal(apps[0].url,meta.canonical);
+      assert.equal(apps[0].applicationCategory,'FinanceApplication');
+      assert(!apps[0].aggregateRating && !apps[0].offers);
+    }
+    assert.deepEqual(inspect(transformPage(file,result.html).html).schemas,meta.schemas,file);
+  }
+  for(const file of ['profile.html','account-settings.html','tools/profit-loss.html']){
+    const meta=inspect(transformPage(file,fixture('<title>Private</title>')).html);
+    assert.match(meta.meta.robots,/noindex/);
+    assert.equal(meta.schemas.length,0);
+  }
+});

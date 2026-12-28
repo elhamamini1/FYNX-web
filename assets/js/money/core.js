@@ -8,6 +8,20 @@
   const MAX = 1e12, cents = n => Math.round((n + Number.EPSILON) * 100) / 100, sum = (list, f) => list.reduce((s, x) => s + f(x), 0);
   const isNum = n => typeof n === 'number' && Number.isFinite(n);
 
+  // Reject malformed grouping instead of concatenating digits or turning a currency mark into zero.
+  // Grouped US amounts retain their meaning in saved records regardless of the device locale.
+  function numeric(raw) {
+    if (typeof raw === 'number') return raw;
+    if (typeof raw !== 'string') return NaN;
+    const text = raw.trim().replace(/^−/, '-').replace(/^([+-]?)[$€£₹]\s*/, '$1').replace(/[\u00a0\u202f]/g, ' ');
+    if (/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(text)) return Number(text);
+    if (/^[+-]?[1-9]\d{0,2}(?:,\d{3})+(?:\.\d*)?$/.test(text)) return Number(text.replace(/,/g, ''));
+    if (/^[+-]?[1-9]\d?(?:,\d{2})+,\d{3}(?:\.\d*)?$/.test(text)) return Number(text.replace(/,/g, ''));
+    if (/^[+-]?[1-9]\d{0,2}(?: \d{3})+(?:[.,]\d*)?$/.test(text)) return Number(text.replace(/ /g, '').replace(',', '.'));
+    if (/^[+-]?(?:\d+|[1-9]\d{0,2}(?:\.\d{3})+),\d+$/.test(text)) return Number(text.replace(/\./g, '').replace(',', '.'));
+    return NaN;
+  }
+
   // ---- Dates -------------------------------------------------------------------------------------------------------
   const pad = n => String(n).padStart(2, '0');
   const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -70,7 +84,7 @@
       let v = raw?.[key]; if (typeof v === 'string') v = v.trim();
       if (v === undefined || v === null || v === '') { if (f.req) errors[key] = f.t === 'c' ? 'Choose one.' : f.t === 'd' ? 'Enter a date.' : f.t === 'n' ? 'Enter a number.' : 'Enter a name.'; continue; }
       if (f.t === 'n') {
-        const n = typeof v === 'number' ? v : Number(String(v).replace(/[,\s]/g, ''));
+        const n = numeric(v);
         if (!isNum(n)) errors[key] = 'Enter a number.';
         else if (f.over ? n <= 0 : n < f.min) errors[key] = f.over ? 'Must be more than 0.' : f.min ? `Must be ${f.min} or more.` : 'Cannot be negative.';
         else if (n > f.max) errors[key] = f.max === MAX ? 'That is too large.' : `Must be ${f.max} or less.`;
@@ -265,6 +279,6 @@
     return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//FYNX//Money//EN', ...events.flatMap(e => ['BEGIN:VEVENT', `UID:${e.id}@fynx-money`, `DTSTAMP:${t}`, `DTSTART;VALUE=DATE:${e.date.replace(/-/g, '')}`, `SUMMARY:${safe(e.what)}`, ...(repeat(e) ? [repeat(e)] : []), 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${safe(e.what)}`, `TRIGGER:-P${e.before ?? 2}D`, 'END:VALARM', 'END:VEVENT']), 'END:VCALENDAR', ''].map(fold).join('\r\n');
   }
 
-  const api = {KINDS, INCOME, SPENDING, ESSENTIAL, ASSETS, DEBTS, POLICIES, CLASSES, COMPOUND, DOCUMENTS, EVERY, CURRENCIES, categories, clean, cents, today, isDate, addDays, addMonths, daysBetween, monthOf, shiftMonth, next, perMonth, month, history, budget, recurringMonthly, typicalSpending, upcoming, netWorth, debtPlan, dti, loan, effectiveRate, refinance, goal, deposit, afterTax, lifeNeeds, disability, healthPlan, allocation, feeCost, parseCSV, parseBankFile, amountOf, dateOf, guessColumns, fromStatement, calendar};
+  const api = {KINDS, INCOME, SPENDING, ESSENTIAL, ASSETS, DEBTS, POLICIES, CLASSES, COMPOUND, DOCUMENTS, EVERY, CURRENCIES, categories, clean, numeric, cents, today, isDate, addDays, addMonths, daysBetween, monthOf, shiftMonth, next, perMonth, month, history, budget, recurringMonthly, typicalSpending, upcoming, netWorth, debtPlan, dti, loan, effectiveRate, refinance, goal, deposit, afterTax, lifeNeeds, disability, healthPlan, allocation, feeCost, parseCSV, parseBankFile, amountOf, dateOf, guessColumns, fromStatement, calendar};
   root.FynxMoney = api; if (node) module.exports = api;
 })(typeof window === 'undefined' ? globalThis : window);

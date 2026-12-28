@@ -60,7 +60,7 @@
   function gridValues(f, raw) {
     let rows; try { rows = JSON.parse(raw); } catch (_) { return {error: 'This table cannot be read.'}; } const out = [];
     for (const [i, r] of rows.entries()) { const typed = Object.entries(f.cols).filter(([, c]) => c.t !== 'c'); if (typed.every(([k]) => !String(r[k] ?? '').trim()) && !f.keep) continue; const row = {};
-      for (const [k, c] of Object.entries(f.cols)) { const s = String(r[k] ?? '').trim(), where = `Row ${f.row ? f.row(i) : i + 1}, ${c.label.toLowerCase()}`; if (c.t === 'c') { row[k] = Object.hasOwn(c.options, s) ? s : Object.keys(c.options)[0]; continue; } if (!s) { if (c.req === false) { row[k] = c.t === 'n' ? c.empty ?? 0 : ''; continue; } return {error: `${where}: fill this in.`}; } if (c.t === 'd') { if (!M.isDate(s)) return {error: `${where}: enter a real date.`}; row[k] = s; continue; } if (c.t !== 'n') { row[k] = s.slice(0, 40); continue; } const n = Number(s.replace(/[,\s$€£₹]/g, '')); if (!Number.isFinite(n)) return {error: `${where}: enter a number.`}; if (n < (c.min ?? -1e12) || n > (c.max ?? 1e12)) return {error: `${where}: must be between ${(c.min ?? -1e12).toLocaleString('en-US')} and ${(c.max ?? 1e12).toLocaleString('en-US')}.`}; row[k] = n; }
+      for (const [k, c] of Object.entries(f.cols)) { const s = String(r[k] ?? '').trim(), where = `Row ${f.row ? f.row(i) : i + 1}, ${c.label.toLowerCase()}`; if (c.t === 'c') { row[k] = Object.hasOwn(c.options, s) ? s : Object.keys(c.options)[0]; continue; } if (!s) { if (c.req === false) { row[k] = c.t === 'n' ? c.empty ?? 0 : ''; continue; } return {error: `${where}: fill this in.`}; } if (c.t === 'd') { if (!M.isDate(s)) return {error: `${where}: enter a real date.`}; row[k] = s; continue; } if (c.t !== 'n') { row[k] = s.slice(0, 40); continue; } const n = M.numeric(s); if (!Number.isFinite(n)) return {error: `${where}: enter a number.`}; if (n < (c.min ?? -1e12) || n > (c.max ?? 1e12)) return {error: `${where}: must be between ${(c.min ?? -1e12).toLocaleString('en-US')} and ${(c.max ?? 1e12).toLocaleString('en-US')}.`}; row[k] = n; }
       out.push(row); }
     return out.length < (f.min ?? 1) ? {error: `Fill in at least ${plural(f.min || 1, 'row')}.`} : {rows: out};
   }
@@ -97,11 +97,37 @@
     // Things being compared sit side by side, each under its own name.
     const part = g => { const list = Object.entries(fields).filter(([, f]) => (f.group || '') === g); return g ? el('fieldset', null, el('legend', null, g), list.map(box)) : el('div', {class: 'mn-fields'}, list.map(box)); };
     const named = groups.filter(Boolean), form = el('form', {class: 'mn-form', novalidate: true}, groups.includes('') ? part('') : null, named.length ? el('div', {class: 'mn-sides'}, named.map(part)) : null);
+    // Saved scenarios and live fields use the same constraints, including dates, whole numbers and positive-only fields.
+    function parse(raw) {
+      const values = {}, errors = {};
+      for (const [k, f] of Object.entries(fields)) {
+        const s = String(raw[k] ?? '').trim();
+        if (f.t === 'g') {
+          const g = gridValues(f, s);
+          if (g.error) errors[k] = g.error; else values[k] = g.rows;
+        } else if (f.t !== 'n') {
+          values[k] = s;
+          if (f.t === 'd' && (s || f.req) && !M.isDate(s)) errors[k] = 'Enter a real date.';
+          if (f.t === 'c' && f.options && (s || !f.blank) && !Object.hasOwn(f.options, s)) errors[k] = 'Choose an option.';
+        } else if (!s && f.req === false) values[k] = f.empty ?? 0;
+        else {
+          const n = M.numeric(s);
+          if (!Number.isFinite(n)) errors[k] = 'Enter a number.';
+          else if (n < f.min || (f.over && n <= 0)) errors[k] = f.over ? 'Must be more than 0.' : f.min ? `Must be ${String(f.min).replace('-', '−')} or more.` : 'Cannot be negative.';
+          else if (n > f.max) errors[k] = f.max === 1e12 ? 'That is too large.' : `Must be ${f.max} or less.`;
+          else if (f.whole && !Number.isInteger(n)) errors[k] = 'Enter a whole number.';
+          else values[k] = n;
+        }
+      }
+      return {values: Object.keys(errors).length ? null : values, errors};
+    }
+    form.parse = raw => parse(raw).values;
     function run(focus) {
-      const raw = read(form), values = {}, errors = {};
-      for (const [k, f] of Object.entries(fields)) { const s = String(raw[k] ?? '').trim(); if (f.t === 'g') { const g = gridValues(f, s); if (g.error) errors[k] = g.error; else values[k] = g.rows; continue; } if (f.t !== 'n') { values[k] = s; if (f.t === 'd' && s && !M.isDate(s)) errors[k] = 'Enter a real date.'; continue; } if (s === '') { if (f.req === false) values[k] = 0; else errors[k] = 'Enter a number.'; continue; } const n = Number(s.replace(/[,\s$€£₹]/g, '')); if (!Number.isFinite(n)) errors[k] = 'Enter a number.'; else if (n < f.min || (f.over && n <= 0)) errors[k] = f.over ? 'Must be more than 0.' : f.min ? `Must be ${String(f.min).replace('-', '−')} or more.` : 'Cannot be negative.'; else if (n > f.max) errors[k] = f.max === 1e12 ? 'That is too large.' : `Must be ${f.max} or less.`; else if (f.whole && !Number.isInteger(n)) errors[k] = 'Enter a whole number.'; else values[k] = n; }
-      const bad = Object.keys(errors).length > 0, focused = !!focus; showErrors(form, errors, focused);
-      if (key && !bad) D.store.set('fynx_money_calc_' + key, raw); onchange(bad ? null : values);
+      const raw = read(form), {values, errors} = parse(raw);
+      showErrors(form, errors, !!focus);
+      if (key && values) D.store.set('fynx_money_calc_' + key, raw);
+      onchange(values);
+      return values;
     }
     form.addEventListener('input', () => run()); form.addEventListener('submit', e => { e.preventDefault(); run(true); });
     form.load = raw => { for (const k of Object.keys(fields)) { const input = form.elements[k]; if (!input || typeof raw?.[k] !== 'string') continue; if (input.load) input.load(raw[k]); else input.value = raw[k]; } run(); }; form.raw = () => read(form);
@@ -161,7 +187,15 @@
     host.append(plot, el('details', {class: 'mn-data'}, el('summary', null, 'Show as a table'), table(summary, [[label], ...series.map(s => [s.name, true])], labels.map((l, i) => [l, ...series.map(s => D.finite(s.values[i]) ? format(s.values[i]) : '—')]))));
     let width = 0;
     if (typeof ResizeObserver === 'function') {
-      new ResizeObserver(([e]) => { const w = Math.round(e.contentRect.width); if (w && w !== width) { width = w; draw(); } }).observe(plot);
+      // Replacing the SVG can resize its container. Draw after layout to avoid a WebKit observer cycle.
+      let frame;
+      new ResizeObserver(([e]) => {
+        const w = Math.round(e.contentRect.width);
+        if (!w || w === width) return;
+        width = w;
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => { if (plot.isConnected) draw(); });
+      }).observe(plot);
     } else draw();
     return host;
   }

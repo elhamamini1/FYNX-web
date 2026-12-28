@@ -195,16 +195,28 @@ function transformPage(file, html) {
 }
 // Pages whose own generator writes no structured data still say what they are and where they sit.
 const PAGE_SCHEMA = /<!-- page-schema:start -->[\s\S]*?<!-- page-schema:end -->\n?/g;
-const PARENTS = [[/^news\//, 'News', '/news'], [/^markets\//, 'Market analysis', '/market-analysis'], [/^research\//, 'Research', '/research'], [/^crypto\//, 'Crypto Desk', '/crypto'], [/^tools\//, 'Calculators', '/calculator']];
+const PARENTS = [[/^learn\//, 'Learn', '/learn'], [/^intelligence\//, 'Intelligence', '/intelligence/'], [/^news\//, 'News', '/news'], [/^markets\//, 'Market analysis', '/market-analysis'], [/^research\//, 'Research', '/research'], [/^crypto\//, 'Crypto Desk', '/crypto'], [/^tools\//, 'Calculators', '/calculator']];
+// Only tools that run on this page. Directories, stories and paid previews are not applications.
+const PUBLIC_APPS = new Set([
+  ...require('../content/intelligence-pages.cjs').filter(p=>p.id!=='market-intelligence').map(p=>p.file),
+  'learn/business-schools.html','markets/funds.html','markets/options-calendar.html',
+  'tools/cme-professional-checker.html','tools/fair-value.html','tools/portfolio-checkup.html',
+  'tools/required-withdrawals.html','tools/retirement.html','tools/social-security.html'
+]);
 function pageSchema(meta) {
   const existing = meta.old.schemas.flatMap(s => s['@graph'] || [s]);
   const hasBreadcrumbs = existing.some(s => s['@type'] === 'BreadcrumbList');
-  // A FAQ or collection already describes the page, but doesn't describe a path to it.
-  const addTrailOnly = ['help.html','explainers.html','business-review.html'].includes(meta.file) && existing.length && !hasBreadcrumbs;
-  if (meta.noindex || (existing.length && !addTrailOnly) || !/^(?:(?:news|markets|research|crypto|tools)\/)?[a-z0-9-]+\.html$/.test(meta.file) || ['index.html','home.html'].includes(meta.file)) return '';
+  // Fill only missing trails. Preserve publisher attribution and the article's access policy.
+  if (meta.noindex || hasBreadcrumbs || ['index.html','home.html'].includes(meta.file)) return '';
+  const addTrailOnly = existing.length > 0;
   const parent = PARENTS.find(([test]) => test.test(meta.file)), trail = [['FYNX', SITE + '/'], ...(parent ? [[parent[1], SITE + parent[2]]] : []), [meta.name, meta.canonical]];
   const graph = [{'@type':'BreadcrumbList',itemListElement:trail.map(([name,item],i)=>({'@type':'ListItem',position:i+1,name,item}))}];
   if (!addTrailOnly) graph.push({'@type':'WebPage','@id':meta.canonical+'#webpage',url:meta.canonical,name:meta.title,description:meta.description,inLanguage:'en',isAccessibleForFree:true,isPartOf:{'@type':'WebSite',name:SITE_NAME,url:SITE+'/'},publisher:{'@type':'Organization',name:SITE_NAME,url:SITE+'/',logo:SITE+'/apple-touch-icon.png'}});
+  if (PUBLIC_APPS.has(meta.file) && !existing.some(s => ['WebApplication','SoftwareApplication'].includes(s['@type']))) {
+    graph.push({'@type':'WebApplication','@id':meta.canonical+'#tool',url:meta.canonical,
+      name:meta.name,description:meta.description,applicationCategory:'FinanceApplication',
+      operatingSystem:'Web',browserRequirements:'Requires JavaScript'});
+  }
   return `<!-- page-schema:start --><script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':graph}).replace(/</g,'\\u003c')}</script><!-- page-schema:end -->\n`;
 }
 function sitemap(rows) {

@@ -31,6 +31,11 @@
     const more = facts ? [c('growth', 'Revenue growth', r => D.pct(r.growth, 1)), c('margin', 'Net margin', r => D.pct(r.margin, 1)), c('pe', 'P/E', r => D.num(r.pe, 1)), c('debtEquity', 'Debt / equity', r => D.num(r.debtEquity, 2)), c('yield', 'Dividend yield', r => D.pct(r.yield, 1).replace('+', ''))] : [c('volume', 'Volume', r => D.compact(r.volume))];
     return [...base, c('cap', 'Market value', r => finite(r.cap) ? '$' + D.compact(r.cap) : '—'), ...more, {id: 'sector', label: 'Sector', cell: r => r.sector}];
   }
+  function stamp(iso,stale,hours) {
+    const age = Date.now() - Date.parse(iso);
+    if (!finite(age) || age < -300000) return 'time unavailable';
+    return D.stamp(iso) + (stale || age > hours*3600000 ? ' (older snapshot)' : '');
+  }
   function draw(focus) {
     const cols = columns(), rows = hits.slice(0, shown), t = D.table('Screener results', cols, rows);
     t.querySelectorAll('thead th').forEach((th, i) => {
@@ -40,12 +45,19 @@
     t.classList.add('dk-wide');
     const more = hits.length > shown ? el('div', {class: 'actions'}, el('button', {type: 'button', class: 'secondary', onclick: () => { shown += PAGE; draw(); }}, `Show ${Math.min(PAGE, hits.length - shown)} more`)) : null;
     out.replaceChildren(...(hits.length ? [t, more].filter(Boolean) : [D.empty('No matches', 'Loosen a filter. A company with a missing figure is left out of any filter that needs it.')]));
-    const asOf = kind === 'stock' ? scan.stocks?.asOf : scan.etfs?.asOf;
-    status.textContent = `${hits.length.toLocaleString('en-US')} ${kind === 'stock' ? 'companies' : 'funds'} match. Delayed prices, retrieved ${D.stamp(asOf)}${Date.now() - Date.parse(asOf) > 5 * 864e5 ? ' (older than five days)' : ''}. Source: ${kind === 'stock' ? scan.sources?.stocks : scan.sources?.etfs}.`;
+    const stock = kind === 'stock', series = stock ? scan.stocks : scan.etfs;
+    const matched = hits.length === 1 ? (stock ? 'company matches' : 'fund matches') : (stock ? 'companies match' : 'funds match');
+    const source = (stock ? scan.sources?.stocks : scan.sources?.etfs) || 'Nasdaq';
+    status.textContent = `${hits.length.toLocaleString('en-US')} ${matched}. Delayed prices, ${stock ? 'retrieved' : 'as of'} ${stamp(series.asOf, scan.stale || series.stale, stock ? 1.5 : 36)}. Source: ${source}.`;
     if (focus) out.querySelector(`[data-sort="${focus}"]`)?.focus();
   }
   function run() {
     if (!scan) return;
+    if (!(kind === 'stock' ? scan.stocks : scan.etfs)?.rows?.length) {
+      hits = []; status.textContent = '';
+      out.replaceChildren(D.failed(kind === 'stock' ? 'The stock snapshot' : 'The ETF snapshot', load));
+      return;
+    }
     shown = PAGE; hits = C.sort(C.filter(kind === 'stock' ? C.stocks(scan, facts) : C.etfs(scan), read()), key, dir); draw();
   }
   function listSaved() {
@@ -63,14 +75,18 @@
     $('#screen-save-status').textContent = D.store.set(KEY, list.slice(-20)) ? `Saved “${name}” in this browser.` : 'This browser blocked saving.'; input.value = ''; listSaved();
   });
   async function load() {
+    const initial = !scan;
     out.replaceChildren(D.loading('Loading the market snapshot…'));
     try {
       const [s, f] = await Promise.all([D.snapshot('terminal-data', 'scanner.json'), D.snapshot('fundamentals-data', 'fundamentals.json').catch(() => null)]);
       if (!Array.isArray(s.stocks?.rows) && !Array.isArray(s.etfs?.rows)) throw new Error('Invalid snapshot');
       scan = s; facts = f?.companies && Object.keys(f.companies).length ? f : null;
+      const prior = read();
+      while (form.elements.sector.options.length > 1) form.elements.sector.remove(1);
       form.elements.sector.append(...[...new Set((s.stocks?.rows || []).map(r => r[6]).filter(Boolean))].sort().map(x => el('option', {value: x}, x)));
-      if (facts) $('#screen-facts-note').textContent = `Annual figures for ${facts.year} from SEC filings, retrieved ${D.stamp(facts.generatedAt)}.`;
-      setKind('stock');
+      if (facts) $('#screen-facts-note').textContent = `Annual figures for ${facts.year} from SEC filings, retrieved ${stamp(facts.generatedAt,facts.stale,72)}.`;
+      setKind(kind);
+      if (!initial) { write(prior); run(); return; }
       // Only select values that are present in the provider's current snapshot.
       const query = new URLSearchParams(location.search);
       for (const field of ['theme', 'cap']) {

@@ -57,7 +57,7 @@ module.exports = [
     item('Edge Radar','/edge-radar/','Market regimes, positioning and strategy fits across 17 markets, with dated source evidence.','Daily research'),
     item('Quant Analyst','/quant-analyst.html','Backtest strategies on recorded market history, compare portfolios and run Monte Carlo simulations.','Historical research'),
     item('Research Desk','/tools/research-desk.html','Open the collection of market research tools.'),
-    item('Market heatmap','/tools/research-heatmap.html','Compare attributed market changes in equal-size tiles, with quote dates and provider limits.'),
+    {...item('Market heatmap','/tools/research-heatmap.html','Compare attributed market changes in equal-size tiles, with quote dates and provider limits.'),keywords:'Cross-market strength heatmap'},
     item('Economic calendar','/tools/economic-calendar.html','Review upcoming releases and economic events.'),
     item('Market hours & holidays','/tools/market-hours.html','Check trading sessions and exchange schedules.'),
     item('Market data','/markets/stocks.html','Delayed prices for stocks, indexes, futures, bonds, currencies, commodities, sectors and ETFs.'),
@@ -73,7 +73,7 @@ module.exports = [
     item('Risk / reward','/tools/risk-reward.html','Compare potential gains with planned risk.'),
     item('ATR stop distance','/tools/atr-stop.html','Plan stop distance using volatility assumptions.'),
     item('Crypto profit & loss','/tools/crypto.html','Estimate a crypto trade’s profit, loss and fees.'),
-    item('Stock position size','/tools/stock.html','Plan share quantity and capital at risk.'),
+    {...item('Stock position size','/tools/stock.html','Plan share quantity and capital at risk.'),keywords:'Stock trade risk profit loss'},
     item('Options payoff','/tools/options.html','Explore option payoff assumptions.'),
     item('Compound growth','/tools/compound.html','Calculate growth over time using your assumptions.'),
     item('Currency conversion','/tools/currency.html','Check conversion arithmetic with a rate you enter. Fixed examples are not current executable quotes.'),
@@ -112,8 +112,6 @@ const additions = require('../assets/resource-index.json')
   .filter(row=>row.url.startsWith('/tools/') && !existing.has(row.url))
   .map(row=>item(row.title,row.url,row.description));
 additions.push(
-  item('Cross-market strength heatmap','/tools/heatmap','Compare strength and weakness across markets.'),
-  item('Stock trade risk','/tools/profit-loss','Review risk and position size using your own assumptions.'),
   item('Trade Coach','/trade-coach','Review decisions and practice with the coaching tools.'),
   item('Community vote','/home#heVoteTitle','Open the community poll in your workspace.'),
   item('Calendar','/calendar','Browse dated economic releases.'),

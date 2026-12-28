@@ -6,7 +6,7 @@
   if (!host || !C) return;
   const key = host.dataset.marketBoard, BASE = 'https://raw.githubusercontent.com/elhamamini1/FYNX-web/terminal-data/';
   const status = document.getElementById('mb-status'), refresh = document.getElementById('mb-refresh'), search = document.getElementById('mb-filter'), sorting = {};
-  let rows = [], filter = '', busy = false;
+  let rows = [], filter = '', busy = false, retrieved;
   function el(tag, props, ...kids) {
     const n = document.createElement(tag);
     for (const [k, v] of Object.entries(props || {})) if (v != null && v !== false) k === 'class' ? n.className = v : k.startsWith('on') ? n.addEventListener(k.slice(2), v) : n.setAttribute(k, v === true ? '' : v);
@@ -82,7 +82,7 @@
     const items = (Array.isArray(data.items) ? data.items : C.snapshot(data.quotes))
       .filter(r => typeof r?.symbol === 'string' && typeof r.name === 'string' && finite(r.price) && r.price > 0);
     if (!C.sections(key, items).length) throw new Error('No quotes for this board');
-    return {items, generatedAt: data.generatedAt};
+    return {items, generatedAt:data.generatedAt, stale:data.stale};
   }
   async function load() {
     if (busy) return; busy = true;
@@ -90,12 +90,17 @@
     if (!rows.length) status.textContent = 'Loading quotes…';
     try {
       const data = await quotes('boards.json').catch(() => quotes('markets.json'));
-      rows = data.items; search.disabled = false;
-      const age = Date.now() - Date.parse(data.generatedAt), old = !(age >= 0 && age < 90 * 60000);
+      // A CDN fallback can be older than the successful response already on screen.
+      if (retrieved && Number.isFinite(Date.parse(retrieved)) &&
+          !(Date.parse(data.generatedAt) >= Date.parse(retrieved))) throw Error('Older data');
+      retrieved = data.generatedAt;
+      rows = data.items.map(r => ({...r,stale:!!(data.stale || r.stale || r.status === 'stale')}));
+      search.disabled = false;
+      const age = Date.now() - Date.parse(data.generatedAt), old = !!data.stale || !(age >= -300000 && age < 90 * 60000);
       status.textContent = 'Delayed quotes · collected ' + stamp(data.generatedAt) + (old ? ' · older snapshot' : '') + ' · see each row for quote time';
       status.className = old ? 'md-meta md-warn' : 'md-meta'; draw();
     } catch {
-      status.textContent = rows.length ? 'Could not update. Showing the last quotes.' : 'Quotes unavailable. Showing the instruments covered. Select Refresh to retry.';
+      status.textContent = rows.length ? 'Could not update. Showing the last quotes collected ' + stamp(retrieved) + '.' : 'Quotes unavailable. Showing the instruments covered. Select Refresh to retry.';
       status.className = 'md-meta md-warn';
     } finally { busy = false; refresh.disabled = false; }
   }
@@ -103,9 +108,11 @@
     const box = document.getElementById('mb-movers'); if (!box) return;
     try {
       const d = await read('movers.json'), lists = [['Biggest gains', d.gainers], ['Biggest falls', d.losers], ['Most traded', d.active]].filter(x => Array.isArray(x[1]) && x[1].length);
-      if (!lists.length) return;
+      if (!lists.length) { box.hidden = true; return; }
+      const age = Date.now() - Date.parse(d.stocksAsOf);
+      const older = d.stale || d.stocksStale || !(age >= -300000 && age <= 90 * 60000);
       box.replaceChildren(el('h2', null, 'US stock movers'), el('div', {class: 'mb-movers'}, lists.map(([title, list]) => el('div', null, el('h3', null, title), el('ul', null, list.filter(r => finite(r.price) && finite(r.changePct)).slice(0, 6).map(r => el('li', null, el('a', {href: '/terminal?sym=' + encodeURIComponent(r.symbol)}, el('b', null, r.symbol), el('small', null, r.name)), el('span', null, '$' + r.price.toFixed(2)), pct(r.changePct))))))),
-        el('p', {class: 'md-meta'}, 'US companies worth more than $10 billion. Nasdaq screener, ' + stamp(d.stocksAsOf) + '. ', el('a', {href: '/markets/trending'}, 'All trending stocks')));
+        el('p', {class: 'md-meta'}, 'Gains and falls cover US companies worth at least $10 billion. Nasdaq screener, ' + stamp(d.stocksAsOf) + (older ? ' · older snapshot. ' : '. '), el('a', {href: '/markets/trending'}, 'All trending stocks')));
       box.hidden = false;
     } catch { box.hidden = true; }
   }
@@ -120,7 +127,7 @@
   const tabs = document.querySelector('.md-nav'), here = tabs?.querySelector('[aria-current]');
   if (here) tabs.scrollLeft = here.offsetLeft - tabs.offsetLeft - (tabs.clientWidth - here.offsetWidth) / 2;
   search.addEventListener('input', e => { filter = e.target.value.trim().slice(0, 60); draw(); });
-  refresh.addEventListener('click', load);
+  refresh.addEventListener('click', () => { load(); movers(); });
   // The site's shared 15-minute schedule presses Refresh (assets/js/auto-refresh.js), so there is no second timer here.
   load(); movers(); news();
 })();

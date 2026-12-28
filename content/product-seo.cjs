@@ -671,7 +671,6 @@ for (const [slug, row] of Object.entries(toolDetails)) {
 const landingByName = {
   'FYNX Valuation':'/tools/fair-value',
   'Account settings':'/help', 'Community vote':'/products',
-  'Cross-market strength heatmap':'/tools/research-heatmap', 'Stock trade risk':'/tools/stock',
   'My workspace':'/tools/saved-research-workspace','Finance World':'/','My accounts':'/tools/trading-account-analytics','Trading Journal':'/tools/trading-journal','Your News':'/news/personalized-financial-news','Advertising & partnerships':'/partnerships'};
 function strategies() {
   return catalog.flatMap(group=>group.items.map(item=>{

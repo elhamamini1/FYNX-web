@@ -161,6 +161,7 @@
     if (strain.length) say('risk', `${strain.length} ${strain.length === 1 ? 'shows' : 'show'} balance-sheet strain`, `${names(strain)}: a low Altman Z-score and no free cash flow. Read the latest filing.`);
     if (rich.length) say('watch', `${rich.length} priced far above ${rich.length === 1 ? 'its' : 'their'} sector`, `${names(rich)}: P/E more than 2.5 times the sector’s middle.`);
     if (thin.length) say('watch', `${thin.length} ${thin.length === 1 ? 'pays' : 'pay'} more in dividends than ${thin.length === 1 ? 'it earns' : 'they earn'}`, `${names(thin)}: a dividend like this is easier to cut.`);
+    if (!ok.length) say('watch', 'Company checks unavailable', 'No listed stock in this calculation has usable company figures. Fund holdings are excluded from company checks.');
     if (!flags.length) say('good', 'No warning signs in these checks', 'That does not mean there is no risk. Every stock can fall.');
     return {rows, missing, total, listed, sectors: [...sectors].sort((a, b) => b[1] - a[1]), effective, income, yield: income / total * 100, pe: earned > 0 ? base / earned : null, covered: base / total * 100, flags, noFacts: list.filter(r => !r.usable).map(r => r.symbol)};
   }
@@ -220,5 +221,23 @@
     const from = Math.max(first, year); for (let y = from; y < from + 25 && y - birthYear <= 105; y++) { const age = y - birthYear, factor = lifeFactor(age); if (!factor) continue; const take = b / factor, end = (b - take) * (1 + rate / 100); rows.push({year: y, age, start: b, factor, take, share: 100 / factor, end}); b = end; }
     return {first, startAge: birthYear >= 1951 ? startAge(birthYear) : null, begun: first <= year, deadline: birthYear >= 1951 ? `April 1, ${first + 1}` : null, rows};
   }
-  return {finite, median, growth, piotroski, company, universe, lookup, streak, INCOME, income, IDEAS, COL, idea, matches, extend, lows, show, ASSUME, suggestGrowth, cashValue, impliedGrowth, fairValue, peersOf, checks, parseHoldings, portfolio, sectorPE, gauges, wholeMarket, cycle, rankOf, fullAge, claimFactor, socialSecurity, ageText, lifeFactor, startAge, withdrawals, FINANCIAL};
+  // Stock collection and ETF observations can be several sessions apart.
+  function snapshotStamp(iso, stale, hours, now = Date.now()) {
+    const t = Date.parse(iso);
+    if (!finite(t)) return 'time unavailable';
+    if (t > now + 300000) return 'timestamp ahead of clock';
+    const stamp = new Date(t).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});
+    return stamp + (stale || now - t > hours * 3600000 ? ' (older snapshot)' : '');
+  }
+  function sources(scan, q, dividends, holdings) {
+    const labels = [];
+    if (!holdings || holdings.some(r=>!r.fund)) {
+      labels.push('Delayed Nasdaq stocks retrieved ' + snapshotStamp(scan.stocks?.asOf,scan.stale || scan.stocks?.stale,1.5));
+      labels.push('SEC financials retrieved ' + snapshotStamp(q.generatedAt,q.stale,72));
+      if (dividends) labels.push('Dividend history retrieved ' + snapshotStamp(dividends.generatedAt,dividends.stale,72));
+    }
+    if (holdings?.some(r=>r.fund)) labels.push('Delayed Nasdaq ETFs as of ' + snapshotStamp(scan.etfs?.asOf,scan.stale || scan.etfs?.stale,36));
+    return labels.map(x=>x+'.').join(' ');
+  }
+  return {sources, snapshotStamp, finite, median, growth, piotroski, company, universe, lookup, streak, INCOME, income, IDEAS, COL, idea, matches, extend, lows, show, ASSUME, suggestGrowth, cashValue, impliedGrowth, fairValue, peersOf, checks, parseHoldings, portfolio, sectorPE, gauges, wholeMarket, cycle, rankOf, fullAge, claimFactor, socialSecurity, ageText, lifeFactor, startAge, withdrawals, FINANCIAL};
 });

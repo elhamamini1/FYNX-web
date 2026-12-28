@@ -18,7 +18,9 @@
   if (!isPrivate) return;
   document.documentElement.classList.add('fynx-auth-pending');
   const style = document.createElement('style');
-  style.textContent = 'html.fynx-auth-pending body{visibility:hidden!important}';
+  // Render a neutral status while the account itself stays hidden.
+  style.textContent = 'html.fynx-auth-pending body{visibility:hidden!important}' +
+    'html.fynx-auth-pending::before{content:"Checking your FYNX session…";position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;z-index:2147483647;background:Canvas;color:CanvasText;color-scheme:light dark;font:500 16px/1.5 system-ui}';
   document.head.appendChild(style);
   // If the sign-in service never answers (blocked or offline), do not leave a blank page:
   // send the visitor to sign in, which explains the problem and returns here on success.

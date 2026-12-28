@@ -132,3 +132,6 @@ body.terminal-position-embedded .streakBox { padding: 10px 12px; }
 body.terminal-position-embedded .streakTable td, body.terminal-position-embedded .streakTable th { padding: 5px 6px; font-size: 12px; }
 html:has(body.terminal-position-embedded), body.terminal-position-embedded { overflow: hidden !important; }
 body.terminal-position-embedded .streakTable { width: 100% !important; }
+
+/* The host already supplies navigation. The compact menu mounts as a div. */
+html body.terminal-position-embedded.fw-public:not(#x):not(#y) > .fw-compact.fw-header {display:none!important}

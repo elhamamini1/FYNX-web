@@ -93,7 +93,8 @@
     const rows = C.etfs(data);
     if (!rows.length) throw new Error('Missing ETF snapshot');
     const asOf = data.etfs.asOf;
-    const older = data.etfs.stale || data.stale || Date.now() - Date.parse(asOf) > 36 * 3600000;
+    const age = Date.now() - Date.parse(asOf);
+    const older = data.etfs.stale || data.stale || !(age >= -300000 && age <= 36 * 3600000);
     status.textContent = 'Nasdaq · Delayed prices · ' + D.stamp(asOf) + (older ? ' · Older snapshot' : '') +
       ' · ' + rows.length.toLocaleString('en-US') + ' ETFs in the feed. Missing changes are excluded from rankings.';
     const period = select('Price change', [['day', 'One day'], ['year', 'One year']], draw);
@@ -127,23 +128,45 @@
     const id = ++generation, hash = tabs.find(a => a.hash === location.hash)?.hash || '#mutual';
     for (const a of tabs) if (a.hash === hash) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     const funds = hash.startsWith('#mutual'), key = funds ? 'mutual' : 'etfs';
+    const previous = cache[key];
+    const selections = refresh ? [...controls.querySelectorAll('input,select')].map(n=>n.value) : [];
+    const expanded = refresh && controls.classList.contains('fc-expanded');
     status.textContent = funds ? 'Reading SEC fund filings…' : 'Loading Nasdaq ETF prices…';
     controls.replaceChildren();
     controls.className = 'md-tools';
     out.replaceChildren();
     $('#fc-refresh').disabled = true;
-    try {
-      if (refresh) delete cache[key];
-      cache[key] ||= funds ? D.getJSON('/assets/data/mutual-funds.json') : D.snapshot('terminal-data', 'scanner.json');
-      const source = await cache[key];
-      if (generation !== id) return;
+    function show(source) {
+      controls.replaceChildren();
       if (funds) mutual(source, hash === '#mutual-top');
       else etfs(source, hash === '#strategies');
-    } catch (_) {
-      delete cache[key];
+      if (expanded) controls.querySelector('.fc-toggle')?.click();
+      if (selections.length) {
+        const fields = [...controls.querySelectorAll('input,select')];
+        fields.forEach((field,index) => {
+          const value = selections[index];
+          if (field.tagName === 'INPUT' || [...field.options].some(o=>o.value===value)) field.value = value;
+        });
+        fields.at(-1)?.dispatchEvent(new Event('change'));
+      }
+    }
+    try {
+      const source = !refresh && previous ? previous : await (funds ?
+        D.getJSON('/assets/data/mutual-funds.json') : D.snapshot('terminal-data','scanner.json'));
       if (generation !== id) return;
-      controls.replaceChildren();
-      status.textContent = (funds ? 'SEC fund data' : 'ETF prices') + ' unavailable. Refresh to try again or open a source below.';
+      if (!funds && previous && Date.parse(previous.etfs.asOf) <= Date.now() &&
+          !(Date.parse(source.etfs.asOf) >= Date.parse(previous.etfs.asOf))) throw Error('Older prices');
+      show(source);
+      cache[key] = source;
+    } catch (_) {
+      if (generation !== id) return;
+      if (previous) {
+        show(previous);
+        status.textContent = 'Could not refresh. Showing the last available data. ' + status.textContent;
+      } else {
+        controls.replaceChildren();
+        status.textContent = (funds ? 'SEC fund data' : 'ETF prices') + ' unavailable. Refresh to try again or open a source below.';
+      }
     } finally {
       if (generation === id) $('#fc-refresh').disabled = false;
     }

@@ -23,7 +23,16 @@
     try {
       const d = await D.snapshot('terminal-data', 'movers.json');
       const t = (title, rows, foot, coin) => el('section', null, el('div', {class: 'table-caption'}, el('h3', null, title)), rows?.length ? D.table(title, [{label: 'Name', cell: r => el('span', null, r.symbol, el('small', null, r.name))}, {label: 'Price', num: true, cell: r => D.price(r.price)}, {label: coin ? '24 hours' : 'Last session', num: true, cell: r => D.pct(r.changePct), tone: r => D.tone(r.changePct)}], rows) : D.empty('Not available', 'The source returned no rows.'), el('p', {class: 'method-note'}, foot));
-      movers.replaceChildren(el('div', {class: 'two-column'}, t('Trading through the night: crypto', d.crypto, `${d.sources?.crypto}. ${D.stamp(d.cryptoAsOf)}. Crypto never closes, so this is a true overnight move.`, true), t('Stocks to watch: biggest gains', d.gainers, `${d.sources?.stocks}. Retrieved ${D.stamp(d.stocksAsOf)}.`), t('Stocks to watch: biggest falls', d.losers, `${d.sources?.stocks}. Retrieved ${D.stamp(d.stocksAsOf)}.`)));
+      const source = (name, iso, stale, hours) => {
+        const age = Date.now() - Date.parse(iso);
+        return name + ' · ' + D.stamp(iso) + (stale || !Number.isFinite(age) || age < -300000 || age > hours * 3600000 ? ' · Older snapshot.' : '.');
+      };
+      const crypto = source(d.sources?.crypto || 'CoinGecko',d.cryptoAsOf,d.stale || d.cryptoStale,2);
+      const stocks = source(d.sources?.stocks || 'Nasdaq',d.stocksAsOf,d.stale || d.stocksStale,1.5);
+      movers.replaceChildren(el('div', {class:'two-column'},
+        t('Crypto movers',d.crypto,crypto + ' Change covers the 24 hours before collection.',true),
+        t('Stocks to watch: biggest gains',d.gainers,stocks),
+        t('Stocks to watch: biggest falls',d.losers,stocks)));
     } catch (_) { movers.replaceChildren(D.failed('The movers list', loadMovers)); }
   }
   tick(); drawWeek(); setInterval(() => { if (!document.hidden) tick(); }, 30000); loadMovers();

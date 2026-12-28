@@ -56,3 +56,7 @@
 .md[data-mi] #mi-holdings .mi-row label>span{white-space:normal}
 .md[data-mi] .md-scroll th,.md[data-mi] .md-scroll td{line-height:1.45}
 .md[data-mi] .mi-card .mi-open{color:var(--green)}
+
+/* Keep the outbound indicator in its own column even on long company titles. */
+.md[data-mi] .mi-card strong {gap:10px;overflow-wrap:anywhere}
+.md[data-mi] .mi-card strong > [aria-hidden] {flex:none}

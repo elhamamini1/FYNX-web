@@ -171,9 +171,17 @@ const LISTS = [
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 function topics() {
   const {groups} = require('../assets/js/public-sections.js'), seen = new Set(), letters = new Map(), clean = t => t.replace(/^(?:FYNX|The) /, '');
+  // Curated names for workspaces outside the tool folders. Use the public
+  // resource index as the allowlist, never the signed-in parts of Products.
+  const hubs = new Map([
+    ['/edge-radar/', 'Edge Radar'], ['/quant-analyst', 'Quant Analyst'], ['/calculator', 'Calculators & tools'],
+    ['/terminal', 'FYNX Terminal'], ['/macro-desk', 'Macro Desk'], ['/markets/', 'Markets directory'],
+    ['/learn', 'Learning center'], ['/trading-psychology', 'Trading psychology'], ['/risk-management', 'Risk management'],
+    ['/api/', 'FYNX API'], ['/explore', 'Explore tools & lessons']
+  ]);
   const tools = require('../assets/resource-index.json')
-    .filter(e => /^\/(?:tools|personal-finance|corporate-finance|public-finance|financial-system|crypto|markets|research)\/[a-z0-9-]+$/.test(e.url) && e.url !== '/research/my-note')
-    .map(e => [e.title, e.url, e.category]);
+    .filter(e => hubs.has(e.url) || (/^\/(?:tools|personal-finance|corporate-finance|public-finance|financial-system|crypto|markets|research)\/[a-z0-9-]+$/.test(e.url) && e.url !== '/research/my-note'))
+    .map(e => [hubs.get(e.url) || e.title, e.url, e.category, hubs.has(e.url) ? [e.title, e.keywords].join(' ').trim() : e.keywords]);
   const rows = groups.flatMap(g => g.entries.map(e => [e.label, e.path, g.title, e.keywords])).concat(tools).filter(([, p]) => p !== '/' && p !== '/topics' && !seen.has(p) && seen.add(p)).sort((a, b) => clean(a[0]).localeCompare(clean(b[0]), 'en'));
   for (const row of rows) { const c = clean(row[0])[0].toUpperCase(), key = /[A-Z]/.test(c) ? c : '0–9'; if (!letters.has(key)) letters.set(key, []); letters.get(key).push(row); }
   const id = k => 'az-' + (k === '0–9' ? 'number' : k.toLowerCase());

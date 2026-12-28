@@ -10,7 +10,7 @@ const { chromium } = require('playwright-core');
 const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'output/playwright/site-quality');
 const base = process.env.FYNX_TEST_URL || 'http://127.0.0.1:8787';
-const routes = ['/', '/terminal', '/news', '/intelligence/', '/journal', '/calendar', '/research', '/research/studies', '/tools/research-desk', '/pro', '/markets/', '/calculator', '/learn', '/explore', '/api/', '/auth/login'];
+const routes = ['/', '/terminal', '/news', '/intelligence/', '/journal', '/calendar', '/research', '/research/studies', '/tools/research-desk', '/tools/research-score', '/pro', '/markets/', '/calculator', '/learn', '/explore', '/api/', '/auth/login'];
 
 (async () => {
   fs.mkdirSync(output, {recursive: true});
@@ -56,6 +56,16 @@ const routes = ['/', '/terminal', '/news', '/intelligence/', '/journal', '/calen
           await page.click('#scenario button.rs-primary');
           assert.match(await page.innerText('#results'), /100%/);
           assert.equal(await page.isVisible('#path'), false);
+        }
+        if (route === '/tools/research-score') {
+          assert.equal(await page.evaluate(() => typeof window.FynxRatings?.rate), 'function', 'Public score engine after membership packaging');
+          await page.fill('#score-symbol', '123');
+          await page.press('#score-symbol', 'Enter');
+          await page.waitForSelector('#score-symbol:focus');
+          assert.match(await page.innerText('#score-status'), /example AAPL/);
+          await page.fill('#score-symbol', 'MSFT');
+          assert.doesNotMatch(await page.innerText('#score-status'), /example AAPL/);
+          assert.equal(await page.locator('#score-output [download],#score-output[aria-busy]').count(),0);
         }
         if (route === '/terminal') {
           await page.waitForFunction(() => !document.documentElement.classList.contains('ftg-checking'), null, {timeout: 20000});

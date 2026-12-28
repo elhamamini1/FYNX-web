@@ -106,7 +106,7 @@ async function fetchMarkets(previous, now) {
   UNIVERSE.forEach(([symbol, name, group], i) => {
     const r = results[i];
     if (r.ok) { quotes[symbol] = {symbol, name, group, ...r.value, status: 'fresh'}; fresh++; }
-    else { console.warn(`[terminal-markets] ${symbol}: ${r.error.message}`); if (prevQuotes[symbol]) quotes[symbol] = {...prevQuotes[symbol], name, group, status: 'stale'}; }
+    else { console.warn(`[terminal-markets] ${symbol}: ${r.error.message}`); if (prevQuotes[symbol]) quotes[symbol] = {...prevQuotes[symbol], name, group, stale:true, status: 'stale'}; }
   });
   if (!fresh) throw new Error('No market quotes were fetched.');
   return {quotes, fresh, total: UNIVERSE.length};
@@ -185,13 +185,20 @@ async function fetchOptions(previous, now) {
 
 /* --- Earnings calendar (Nasdaq) ------------------------------------------------ */
 const money = s => { const v = Number(String(s || '').replace(/[$,]/g, '')); return finite(v) && String(s || '').trim() !== '' ? v : null; };
-async function fetchEarnings(now) {
-  const days = [];
-  for (let i = 0; days.length < 8 && i < 14; i++) { const d = new Date(now + i * DAY); if (![0, 6].includes(d.getUTCDay())) days.push(iso(d.getTime()).slice(0, 10)); }
-  const results = await pool(days, 2, date => fetchJSON(`https://api.nasdaq.com/api/calendar/earnings?date=${date}`, {timeout: 20000, headers: {Accept: 'application/json, text/plain, */*', 'Accept-Language': 'en-US,en;q=0.9', Origin: 'https://www.nasdaq.com', Referer: 'https://www.nasdaq.com/'}}));
-  const events = []; let ok = 0;
+async function fetchEarnings(now, request = fetchJSON) {
+  // Match the New York date used by the calendar, including the hours after 00:00 UTC.
+  const today = new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
+  const start = Date.parse(today + 'T00:00:00Z'), days = [];
+  for (let i = 0; days.length < 8 && i < 14; i++) { const d = new Date(start + i * DAY); if (![0, 6].includes(d.getUTCDay())) days.push(iso(d.getTime()).slice(0, 10)); }
+  const results = await pool(days, 2, date => request(`https://api.nasdaq.com/api/calendar/earnings?date=${date}`, {timeout: 20000, headers: {Accept: 'application/json, text/plain, */*', 'Accept-Language': 'en-US,en;q=0.9', Origin: 'https://www.nasdaq.com', Referer: 'https://www.nasdaq.com/'}}));
+  const events = [], missingDays = []; let ok = 0;
   days.forEach((date, i) => {
-    const r = results[i]; if (!r.ok) { console.warn(`[terminal-earnings] ${date}: ${r.error.message}`); return; }
+    const r = results[i];
+    if (!r.ok || !Array.isArray(r.value?.data?.rows)) {
+      missingDays.push(date);
+      console.warn(`[terminal-earnings] ${date}: ${r.error?.message || 'No rows supplied'}`);
+      return;
+    }
     ok++;
     for (const row of r.value?.data?.rows || []) {
       const cap = money(row.marketCap); if (!finite(cap) || cap < 5e9 || !row.symbol) continue;
@@ -201,17 +208,17 @@ async function fetchEarnings(now) {
   });
   if (!ok) throw new Error('Earnings calendar unavailable');
   events.sort((a, b) => a.date.localeCompare(b.date) || b.marketCap - a.marketCap);
-  return {from: days[0], to: days.at(-1), events: events.slice(0, 300)};
+  return {from: days[0], to: days.at(-1), events, missingDays};
 }
 
 async function readJSON(file) { try { return JSON.parse(await fs.readFile(file, 'utf8')); } catch { return null; } }
 async function write(dir, name, value) { const target = path.join(dir, name); await fs.writeFile(target + '.tmp', JSON.stringify(value) + '\n'); await fs.rename(target + '.tmp', target); }
 
 const PULSE = [['^GSPC','S&P 500'],['^IXIC','Nasdaq'],['^DJI','Dow'],['^RUT','Russell 2000'],['^VIX','VIX'],['^TNX','US 10Y'],['DX-Y.NYB','Dollar'],['EURUSD=X','EUR/USD'],['JPY=X','USD/JPY'],['GC=F','Gold'],['CL=F','WTI crude'],['BTC-USD','Bitcoin'],['ETH-USD','Ether'],['^FTSE','FTSE 100'],['^GDAXI','DAX'],['^N225','Nikkei']];
-function buildPulse(quotes) {
+function buildPulse(quotes, retained = false) {
   return PULSE.map(([sym, label]) => { const q = quotes[sym]; if (!q || typeof q.price !== 'number') return null;
     const closes = Array.isArray(q.history) ? q.history.slice(-30).map(r => Array.isArray(r) ? r[1] : null).filter(v => typeof v === 'number') : [];
-    return {symbol: sym, label, price: q.price, changePercent: typeof q.changePercent === 'number' ? q.changePercent : null, asOf: q.asOf || null, stale: !!q.stale, spark: closes}; }).filter(Boolean);
+    return {symbol: sym, label, price: q.price, changePercent: typeof q.changePercent === 'number' ? q.changePercent : null, asOf: q.asOf || null, stale: retained || !!q.stale || q.status === 'stale', spark: closes}; }).filter(Boolean);
 }
 
 async function main() {
@@ -230,11 +237,13 @@ async function main() {
   else { console.warn('[terminal-earnings] earnings failed:', earnings.reason.message); if (prev.earnings) await write(outDir, 'earnings.json', {...prev.earnings, stale: true}); }
   // pulse.json: a few-KB slice of markets.json for the live strip on site pages (same data, no history bloat).
   const snap = markets.status === 'fulfilled' ? markets.value : prev.markets;
-  if (snap && snap.quotes) { const pulse = buildPulse(snap.quotes); if (pulse.length) await write(outDir, 'pulse.json', {version: 1, generatedAt: iso(now), stale: markets.status !== 'fulfilled', source: 'Yahoo Finance chart data (delayed)', items: pulse}); }
+  const retained = markets.status !== 'fulfilled';
+  const generatedAt = retained ? prev.markets?.generatedAt : iso(now);
+  if (snap && snap.quotes) { const pulse = buildPulse(snap.quotes, retained); if (pulse.length) await write(outDir, 'pulse.json', {version: 1, generatedAt, stale: retained, source: 'Yahoo Finance chart data (delayed)', items: pulse}); }
   // boards.json: the same quotes for the public market pages (/markets/stocks, /futures …), as one short row each.
-  if (snap && snap.quotes) { const items = require('../assets/js/desk/board-core.js').snapshot(snap.quotes); if (items.length) await write(outDir, 'boards.json', {version: 1, generatedAt: markets.status === 'fulfilled' ? iso(now) : prev.markets.generatedAt, source: 'Yahoo Finance chart data (delayed)', items}); }
+  if (snap && snap.quotes) { const items = require('../assets/js/desk/board-core.js').snapshot(snap.quotes); if (items.length) await write(outDir, 'boards.json', {version: 1, generatedAt, stale: retained, source: 'Yahoo Finance chart data (delayed)', items}); }
   if (!published && !prev.markets) throw new Error('Every provider failed and no previous snapshot exists; nothing published.');
 }
 
 if (require.main === module) main().catch(error => { console.error(error); process.exit(1); });
-module.exports = {buildPulse, parseChart, parseOCC, summarizeOptions, contractRow, CBOE_HEADERS, UNIVERSE, OPTION_UNDERLYINGS};
+module.exports = {fetchEarnings, buildPulse, parseChart, parseOCC, summarizeOptions, contractRow, CBOE_HEADERS, UNIVERSE, OPTION_UNDERLYINGS};
