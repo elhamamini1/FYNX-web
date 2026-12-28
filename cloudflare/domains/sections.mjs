@@ -2,7 +2,10 @@
 // the server which handles linked accounts on their original origins.
 export const news='https://fynxnews.com', business='https://www.fynxfinanceworld.com';
 export const data='https://data.fynxfinanceworld.com';
+// The Wallet waitlist, App Check and owner passkeys require the Finance World origin.
+export const walletPath = path => path === '/wallet' || path.startsWith('/wallet/');
 export function stays(path) {
+  if (walletPath(path)) return true;
   return /^\/(?:api|finance-api|enterprise|data-sources|profile\/(?:accounts|security))(?:\/|\.html$|$)/.test(path);
 }
 export function retained(url) {
@@ -30,8 +33,8 @@ export function sitemap(xml,forBusiness) {
 }
 // Only change public links. A fetch('/api/edge/...') is not a page link.
 export function productLinks(source) {
-  return source.replace(/https:\/\/fynxnews\.com(?=\/(?:api|enterprise|finance-api|data-sources|profile\/(?:accounts|security))(?:[/.?#"'\s<]|$))/gi,business)
-    .replace(/(\bhref\s*=\s*|["']href["']\s*:\s*)(["'])(\/(?:api|enterprise|finance-api|data-sources|profile\/(?:accounts|security))(?:[/.?#][^"'<>]*)?)\2/gi,
+  return source.replace(/https:\/\/fynxnews\.com(?=\/(?:api|enterprise|wallet|finance-api|data-sources|profile\/(?:accounts|security))(?:[/.?#"'\s<]|$))/gi,business)
+    .replace(/(\bhref\s*=\s*|["']href["']\s*:\s*)(["'])(\/(?:api|enterprise|wallet|finance-api|data-sources|profile\/(?:accounts|security))(?:[/.?#][^"'<>]*)?)\2/gi,
       (_,attr,q,path)=>attr+q+business+path+q)
     .replace(/(["'])(\/(?:api\/|enterprise\/|api\/(?:access|docs|status|pricing|finance|workspace)|finance-api|data-sources|enterprise\/console|profile\/(?:accounts|security)\/?))\1/g,
       (_,q,path)=>q+business+path+q);

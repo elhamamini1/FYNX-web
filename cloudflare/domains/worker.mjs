@@ -50,7 +50,7 @@ export async function handle(request, env, originFetch=fetch) {
   }
   if ([main,'www.'+main].includes(host)&&retained(url)) {
     if(Object.hasOwn(routes,url.pathname))url.pathname=routes[url.pathname];
-    if(['/api','/enterprise'].includes(url.pathname))url.pathname+='/';
+    if(['/api','/enterprise','/wallet'].includes(url.pathname))url.pathname+='/';
     return forward(url,business,!url.pathname.startsWith('/profile/')&&!url.pathname.startsWith('/auth/'));
   }
   if (host==='www.'+main && url.pathname!=='/.well-known/apple-app-site-association') return moveResponse(request,routes)||wwwRedirect(url);

@@ -62,3 +62,26 @@ test('Each site has its own links, brand and search listing',async()=>{
  assert.equal(rewrite('https://data.fynxfinanceworld.com/'),'https://data.fynxfinanceworld.com/');
  assert.equal(businessHTML('<a href="/terminal">Terminal</a>'),'<a href="'+main+'/terminal">Terminal</a>');
 });
+test('Wallet links reach the verified waitlist origin and keep the pinned files intact', async () => {
+  const noFetch = () => assert.fail('Unexpected origin read');
+  assert.equal(stays('/wallets'), false);
+  assert.equal(stays('/tools/wallet'), false);
+  assert.equal(rewrite('<a href="/wallet/#waitlist">Join</a>'), '<a href="'+business+'/wallet/#waitlist">Join</a>');
+  assert.equal(rewrite(business+'/wallet/'), business+'/wallet/');
+  for (const host of [main, 'https://www.fynxnews.com']) {
+    for (const path of ['/wallet','/wallet/','/wallet/owner.html','/wallet/wallet-privacy.html','/wallet/public-site/app.js?v=2']) {
+      const r = await handle(new Request(host+path), env, noFetch);
+      assert.equal(r.status, 301);
+      assert.equal(r.headers.get('location'), business+(path==='/wallet'?'/wallet/':path));
+      assert.match(r.headers.get('cache-control'), /no-store/);
+    }
+  }
+  const slash = await legacy(new Request(business+'/wallet'), noFetch);
+  assert.equal(slash.headers.get('location'), business+'/wallet/');
+  const files = JSON.parse(readFileSync(new URL('../../wallet/release-manifest.json', import.meta.url))).files;
+  for (const file of ['', ...Object.keys(files), 'release-manifest.json']) {
+    const res = new Response('pinned', {headers:{'Content-Type':'text/html', etag:'pinned'}});
+    const request = new Request(business+'/wallet/'+file);
+    assert.equal(await legacy(request, q => {assert.equal(q, request); return res;}), res);
+  }
+});
