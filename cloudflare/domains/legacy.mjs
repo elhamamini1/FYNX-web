@@ -1,6 +1,6 @@
 import routes from './url-routes.json' with { type:'json' };
 import {moveResponse} from './domain-move.mjs';
-import {retained,business,forward,sitemap,businessHTML} from './sections.mjs';
+import {retained,walletPath,business,forward,sitemap,businessHTML} from './sections.mjs';
 const root='fynxfinanceworld.com', www='www.'+root;
 export async function legacy(request,originFetch=fetch) {
   const url=new URL(request.url),path=url.pathname;
@@ -17,6 +17,9 @@ export async function legacy(request,originFetch=fetch) {
       /^\/(?:firebase-messaging-sw\.js|sw\.js|favicon[^/]*|apple-touch-icon\.png|manifest\.webmanifest)$/.test(path);
     if (keep) {
       if(url.hostname===root||url.protocol!=='https:')return forward(url,business);
+      // Keep the pinned Wallet release byte-for-byte intact, including its CSP.
+      if(path==='/wallet'){url.pathname='/wallet/';return forward(url,business);}
+      if(walletPath(path))return originFetch(request);
       if(robots)return new Response(request.method==='HEAD'?null:'User-agent: *\nAllow: /\nSitemap: '+business+'/sitemap.xml\nSitemap: '+business+'/sitemap-data.xml\n',
         {headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'public, max-age=300'}});
       if(Object.hasOwn(routes,path)&&routes[path]!==path){
