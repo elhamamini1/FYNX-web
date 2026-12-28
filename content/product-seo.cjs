@@ -11,6 +11,7 @@ const keywords = {
   "FYNX Mobile tour": {"primaryKeyword": "fynx iphone app features", "secondaryKeywords": ["trading journal app screens", "iphone app guide"], "intent": "informational"},
   "Company Intelligence": {"primaryKeyword": "stock research by ticker", "secondaryKeywords": ["SEC annual financials", "company earnings and insider trades"], "intent": "workspace"},
   "Stock Ideas": {"primaryKeyword": "stock screening ideas", "secondaryKeywords": ["quality stock screens", "dividend stock screener"], "intent": "workspace"},
+  "FYNX Valuation": {"primaryKeyword": "company valuation model", "secondaryKeywords": ["FCFF scenarios", "saved valuation models", "sponsor returns"], "intent": "pro"},
   "Fair Value": {"primaryKeyword": "stock fair value calculator", "secondaryKeywords": ["valuation methods", "implied growth calculator"], "intent": "workspace"},
   "Portfolio Notebook": {"primaryKeyword": "portfolio interest rate scenarios", "secondaryKeywords": ["investment thesis tracker", "portfolio news briefing"], "intent": "workspace"},
   "Global Risk": {"primaryKeyword": "global risk monitor", "secondaryKeywords": ["country economic indicators", "Fed decision market replay"], "intent": "workspace"},
@@ -668,6 +669,7 @@ for (const [slug, row] of Object.entries(toolDetails)) {
 }
 // Further curated groups are appended below. The engine consumes this live registry.
 const landingByName = {
+  'FYNX Valuation':'/tools/fair-value',
   'Account settings':'/help', 'Community vote':'/products',
   'Cross-market strength heatmap':'/tools/research-heatmap', 'Stock trade risk':'/tools/stock',
   'My workspace':'/tools/saved-research-workspace','Finance World':'/','My accounts':'/tools/trading-account-analytics','Trading Journal':'/tools/trading-journal','Your News':'/news/personalized-financial-news','Advertising & partnerships':'/partnerships'};
