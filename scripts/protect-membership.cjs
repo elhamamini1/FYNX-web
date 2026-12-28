@@ -72,7 +72,9 @@ function terminal(dir,key){
   const source=fs.readFileSync(filename,'utf8');
   code.push(source);
   if(src==='/assets/js/terminal/market-panels.js'||src==='/assets/js/terminal/phone.js')shared.push(source);
-  fs.unlinkSync(filename);
+  // The public Research Score form uses this same pure, data-free formula library.
+  // Still bundle it for Terminal and remove all private application modules.
+  if (src !== '/assets/js/terminal/ratings-core.js') fs.unlinkSync(filename);
   return '';
  });
  if(code.length<30||!shell.includes('fx-command')||fs.existsSync(path.join(dir,'assets/js/terminal/app.js')))throw Error('Terminal application was not packaged');

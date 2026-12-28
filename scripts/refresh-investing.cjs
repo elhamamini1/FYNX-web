@@ -285,9 +285,9 @@ async function main() {
   for (const [name, job] of Object.entries(JOBS)) {
     if (only.length && !only.includes(name)) continue;
     let prev = null; try { prev = JSON.parse(await fs.readFile(path.join(prevDir, name + '.json'), 'utf8')); } catch (_) {}
-    let next = prev; const now = Date.now();
+    let next = prev && {...prev, stale:true}; const now = Date.now();
     try { next = {...await job({get, prev, now}), generatedAt: new Date(now).toISOString()}; good++; } catch (e) { console.warn(`::warning::${name} was not refreshed: ${e.message}`); }
-    if (next) { const text = JSON.stringify(next) + '\n'; await fs.writeFile(path.join(out, name + '.json'), text); console.log('[investing]', name, Math.round(text.length / 1024) + ' KB', next === prev ? 'kept last copy' : 'refreshed', Math.round((Date.now() - now) / 1000) + 's'); }
+    if (next) { const text = JSON.stringify(next) + '\n'; await fs.writeFile(path.join(out, name + '.json'), text); console.log('[investing]', name, Math.round(text.length / 1024) + ' KB', next.stale ? 'kept last copy' : 'refreshed', Math.round((Date.now() - now) / 1000) + 's'); }
   }
   if (!good) process.exitCode = 1;
 }

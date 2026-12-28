@@ -159,3 +159,10 @@ body:not(.fx-terminal) > .fa-root .fa-launch:active {scale:.94}
 @media (prefers-reduced-motion:reduce) {
   .fa-label,body:not(.fx-terminal) > .fa-root .fa-launch {transition:none}
 }
+
+/* Use the existing compact launcher on narrow phones so controls remain reachable. */
+@media(max-width:420px) {
+  .fa-root .fa-launch {padding-inline:15px!important}
+  .fa-root .fa-launch .fa-label {grid-template-columns:0fr;opacity:0}
+  .fa-root .fa-launch .fa-label > b {padding-inline-start:0!important}
+}

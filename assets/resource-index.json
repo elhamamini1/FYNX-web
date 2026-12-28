@@ -1088,10 +1088,10 @@
   {
     "url": "/learn/paths",
     "title": "Learn Paths: Free Step-by-Step Finance Courses",
-    "description": "Follow free courses on investing, retirement, the economy, day trading risk, options and financial statements, with quizzes and a printable certificate.",
+    "description": "Explore stock research, valuation, investing and corporate finance with interactive exercises, quizzes and printable course certificates.",
     "category": "Learning",
     "topic": "",
-    "keywords": "financial modeling academy valuation corporate finance investment philosophies statistics distributions free investing course beginners retirement options economy certificate"
+    "keywords": "financial modeling academy valuation corporate finance investment philosophies statistics distributions free investing course beginners retirement options economy certificate stock chart swing short selling market timing order types"
   },
   {
     "url": "/finance-map",
@@ -1100,6 +1100,14 @@
     "category": "Learning",
     "topic": "",
     "keywords": "map of finance tree financial system markets institutions instruments regulators learn finance"
+  },
+  {
+    "url": "/learn/business-schools",
+    "title": "Compare business schools",
+    "description": "Compare U.S. business administration degrees by graduate earnings and federal borrowing. Add your own costs and aid to compare offers.",
+    "category": "Learning",
+    "topic": "",
+    "keywords": "MBA graduate earnings debt federal borrowing business programs bachelor master cost aid rankings"
   },
   {
     "url": "/markets/cot",
@@ -2785,5 +2793,109 @@
     "category": "Tools",
     "topic": "",
     "keywords": "widgets for publishers compound interest position size"
+  },
+  {
+    "url": "/markets/stock-lists",
+    "title": "Stock lists, breakouts and extended hours",
+    "description": "Find market leaders, follow new highs and compare premarket and after-hours moves. Each list shows its selection rule and latest available data.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "stock lists breakouts momentum relative strength highs swings moving leaders IPO premarket after hours short interest estimates"
+  },
+  {
+    "url": "/markets/funds",
+    "title": "Mutual fund screener and ETF rankings",
+    "description": "Screen US mutual funds by reported assets and net flows, rank ETFs by price change and compare index strategies.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "mutual fund comparison ETF screen top 25 fund indexes strategies SEC net assets"
+  },
+  {
+    "url": "/markets/options-calendar",
+    "title": "Options expiration calendar",
+    "description": "Browse US monthly option expirations and the next reported dates for each stock and ETF in the FYNX options feed.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "options expiration calendar equity ETF monthly expiry OCC"
+  },
+  {
+    "url": "/research/market-intelligence",
+    "title": "Market intelligence",
+    "description": "Explore FYNX by research task, compare industries and follow individual listings into company research, credit and filings.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "industry explorer sector profile banking insurance industrial energy analytics financial data AI hub"
+  },
+  {
+    "url": "/research/credit-monitor",
+    "title": "Corporate credit monitor",
+    "description": "Compare issuer liquidity and leverage across SEC reports, stress a balance sheet and model portfolio losses using your own assumptions.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "credit analysis issuer debt risk probability default exposure recovery liquidity screening"
+  },
+  {
+    "url": "/research/index-lab",
+    "title": "Custom index lab",
+    "description": "Build a weighted basket of stocks, choose a rebalancing schedule and compare performance and contributions against a benchmark.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "custom index portfolio performance attribution benchmark backtest turnover"
+  },
+  {
+    "url": "/research/trade-flows",
+    "title": "Trade flows and tariffs",
+    "description": "Explore U.S. goods trade by product and partner, measure partner concentration and test the effect of tariffs and supply disruptions.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "supply chain imports exports tariffs shipping risk global markets economics Census"
+  },
+  {
+    "url": "/research/identifiers",
+    "title": "Company identifiers",
+    "description": "Match tickers, names and SEC identifiers to exchange listings. Resolve share classes and export a mapping for your research.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "reference data CIK cross reference entity matching ticker mapping bulk SEC EDGAR exchange"
+  },
+  {
+    "url": "/research/document-compare",
+    "title": "Compare documents",
+    "description": "Search two reports side by side, trace changes to numbered source lines and export the passages you want to review.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "filings document search transcripts text redline comparison disclosure research"
+  },
+  {
+    "url": "/research/private-capital",
+    "title": "Private portfolio monitor",
+    "description": "Value several private holdings together. Test changes in operating earnings and exit multiples against debt limits and invested capital.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "private equity capital NAV monitoring investments leverage debt covenants valuation MOIC"
+  },
+  {
+    "url": "/research/reconciliation",
+    "title": "Transaction reconciliation",
+    "description": "Match two ledgers by transaction ID, review differences and duplicate entries, and export the exceptions.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "operations reconciliation ledger exceptions settlement transaction matching tolerance"
+  },
+  {
+    "url": "/research/power-economics",
+    "title": "Power and data centers",
+    "description": "Estimate electricity use, cost and emissions for a data center. Compare a generation project with purchased electricity.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "energy transition LCOE power generation capacity PUE cost carbon sustainability electricity"
+  },
+  {
+    "url": "/research/offering-book",
+    "title": "Offering demand book",
+    "description": "Test a hypothetical share issue at different prices. Compare demand, pro rata allocations, fees, proceeds and ownership dilution.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "primary shares IPO bookbuilding equity capital markets financing demand book allocation"
   }
 ]

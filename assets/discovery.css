@@ -133,3 +133,21 @@ main .product-seo-content.pp-compact{
 
 /* Black dark theme: these surfaces are shared with the white theme, which keeps the fallback value written in each rule. */
 :root{--dk-0f1a15:#0a0a0a}
+
+/* Prevent focus zoom on small screens. Preserve native switches, ranges and icons. */
+@media (max-width:767px) {
+  html body main :is(input:not([type=checkbox],[type=radio],[type=range],[type=button],[type=submit],[type=file],[type=hidden]),select,textarea),
+  html body :is(#resource-query,#searchInput) {
+    font-size: max(1rem,16px) !important;
+    max-inline-size:100%;
+    box-sizing:border-box;
+    scroll-margin-block:9rem 5rem;
+  }
+  html body main :is(input:not([type=checkbox],[type=radio],[type=range],[type=button],[type=submit],[type=file],[type=hidden]),select):not([size]) {
+    min-height:40px;
+  }
+  /* The discovery frame supplies the outer gutter on the research desks. */
+  html body.discovery-page.research-page main.research-main:is(.md,.dk-tool) {
+    padding-inline:0!important;
+  }
+}

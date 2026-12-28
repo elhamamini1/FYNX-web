@@ -568,6 +568,12 @@
       strong: 'honduras|hondurans?|tegucigalpa|san pedro sula', veto: ''}
   ];
   const REGIONS = [
+    {id: 'asia-pacific', name: 'Asia Pacific', combined: true,
+      cities: [['Tokyo', 35.69, 139.692, 'Asia/Tokyo'], ['Singapore', 1.29, 103.85, 'Asia/Singapore'], ['Sydney', -33.87, 151.21, 'Australia/Sydney'], ['Auckland', -36.85, 174.76, 'Pacific/Auckland']],
+      strong: 'asia[ -]pacific|indo[ -]pacific|APAC|ASEAN|oceania|pacific islands forum', veto: ''},
+    {id: 'mena', name: 'Middle East and North Africa', combined: true,
+      cities: [['Cairo', 30.063, 31.25, 'Africa/Cairo'], ['Casablanca', 33.588, -7.611, 'Africa/Casablanca'], ['Tunis', 36.81, 10.18, 'Africa/Tunis'], ['Dubai', 25.077, 55.309, 'Asia/Dubai'], ['Riyadh', 24.688, 46.722, 'Asia/Riyadh']],
+      strong: 'middle east(?:ern)?|mideast|north africa(?:n)?|maghreb|MENA (?:region|markets?|economies|countries)|persian gulf|red sea', veto: ''},
     {id: 'europe', name: 'Europe',
       cities: [['London', 51.509, -0.126, 'Europe/London'], ['Paris', 48.853, 2.349, 'Europe/Paris'], ['Berlin', 52.524, 13.411, 'Europe/Berlin'], ['Madrid', 40.416, -3.703, 'Europe/Madrid'], ['Rome', 41.892, 12.511, 'Europe/Rome']],
       strong: 'europe(?:ans?)?|EU|eurozone|NATO|ECB|brussels(?! sprouts)', veto: ''},
@@ -594,7 +600,17 @@
     ['Latin America', 'region-latin-america'], ['Japan', 'country-japan'], ['Australia', 'country-australia']];
   for (const s of STATES) { s.kind = 'state'; s.key = 'state-' + s.id; }
   for (const c of COUNTRIES) { c.kind = 'country'; c.key = 'country-' + c.id; }
-  for (const r of REGIONS) { r.kind = 'region'; r.key = 'region-' + r.id; r.members = COUNTRIES.filter(c => r.id === 'americas' ? c.id === 'canada' || c.regions.includes('latin-america') : c.regions.includes(r.id)).map(c => c.key); }
+  // Combined regions reuse country coverage and keep each country's primary group unchanged.
+  function member(c,id) {
+    if (id === 'americas') return c.id === 'canada' || c.regions.includes('latin-america');
+    if (id === 'asia-pacific') return c.regions.includes('asia') || ['australia', 'new-zealand'].includes(c.id);
+    if (id === 'mena') return c.regions.includes('middle-east') || ['morocco','algeria','tunisia','sudan'].includes(c.id);
+    return c.regions.includes(id);
+  }
+  for (const r of REGIONS) {
+    r.kind = 'region'; r.key = 'region-' + r.id;
+    r.members = COUNTRIES.filter(c => member(c,r.id)).map(c => c.key);
+  }
   const api = {STATES, COUNTRIES, REGIONS, EDITIONS, PLACES: [...STATES, ...COUNTRIES, ...REGIONS]};
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.FynxPlaces = api;

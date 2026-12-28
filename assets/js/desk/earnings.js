@@ -5,9 +5,11 @@
   let events = [], meta = null, dir = null, run = 0;
   const isToday = () => new Intl.DateTimeFormat('en-CA', {timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date());
   function draw() {
-    const q = $('#earnings-filter').value.trim().toLowerCase(), list = events.filter(e => !q || (e.symbol + ' ' + e.name).toLowerCase().includes(q)).sort((a, b) => a.date.localeCompare(b.date) || (b.marketCap || 0) - (a.marketCap || 0));
+    const today = isToday();
+    if (meta.to < today) return cal.replaceChildren(D.empty('The last calendar has ended', 'Coverage ended ' + D.day(meta.to) + '. Check again for the next dates.', el('button',{type:'button',class:'secondary',onclick:calendar},'Try again')));
+    const q = $('#earnings-filter').value.trim().toLowerCase(), list = events.filter(e => e.date >= today && (!q || (e.symbol + ' ' + e.name).toLowerCase().includes(q))).sort((a, b) => a.date.localeCompare(b.date) || (b.marketCap || 0) - (a.marketCap || 0));
     if (!list.length) return cal.replaceChildren(D.empty(q ? 'No matching company' : 'No reports listed', q ? 'Only companies worth more than $5 billion are in this calendar. Use the lookup below for any US company.' : `The calendar covers ${D.day(meta.from)} to ${D.day(meta.to)}. Few companies report between the main earnings seasons.`));
-    cal.replaceChildren(...[...new Set(list.map(e => e.date))].map(date => el('section', null, el('div', {class: 'table-caption'}, el('h3', null, D.day(date) + (date === isToday() ? ' · today' : ''))),
+    cal.replaceChildren(...[...new Set(list.map(e => e.date))].map(date => el('section', null, el('div', {class: 'table-caption'}, el('h3', null, D.day(date) + (date === today ? ' · today' : ''))),
       D.table('Earnings on ' + D.day(date), [
         {label: 'Company', cell: e => el('span', null, el('button', {type: 'button', onclick: () => look(e.symbol, true)}, e.symbol), el('small', null, e.name))},
         {label: 'When', cell: e => e.time || 'Not set'},
@@ -17,10 +19,22 @@
         {label: 'Market value', num: true, cell: e => finite(e.marketCap) ? '$' + D.compact(e.marketCap) : '—'}], list.filter(e => e.date === date)))));
   }
   async function calendar() {
+    meta = null;
+    $('#earnings-source').textContent = '';
     cal.replaceChildren(D.loading('Loading the earnings calendar…'));
     try {
-      const d = await D.snapshot('terminal-data', 'earnings.json'); if (!Array.isArray(d.events)) throw new Error('Invalid');
-      meta = d; events = d.events; $('#earnings-source').textContent = `Source: ${d.source}. Retrieved ${D.stamp(d.generatedAt)}. Dates are listed by Nasdaq and can move; a date counts as confirmed only when the company files its results with the SEC.`; draw();
+      const d = await D.snapshot('terminal-data', 'earnings.json'); if (!Array.isArray(d.events) || !finite(Date.parse(d.to)) || !finite(Date.parse(d.from))) throw new Error('Invalid');
+      meta = d; events = d.events;
+      const age = Date.now() - Date.parse(d.generatedAt);
+      const stale = d.stale || !finite(age) || age < -300000 || age > 36 * 3600000 || d.to < isToday();
+      const missing = (d.missingDays || []).filter(date => date >= isToday());
+      $('#earnings-source').textContent = [
+        stale ? 'Older snapshot.' : '',
+        missing.length ? 'Calendar unavailable for ' + missing.map(D.day).join(' / ') + '.' : '',
+        (d.source || 'Nasdaq earnings calendar') + '. Retrieved ' + D.stamp(d.generatedAt) + '.',
+        'Nasdaq estimates may change. Check SEC filings for reported dates.'
+      ].filter(Boolean).join(' ');
+      draw();
     } catch (_) { cal.replaceChildren(D.failed('The earnings calendar', calendar)); }
   }
   async function look(symbol, scroll) {

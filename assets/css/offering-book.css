@@ -1,0 +1,45 @@
+.md .ob .ob-editor {display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:26px;align-items:start;margin:18px 0}
+.md .ob .ob-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+.md .ob .ob-book textarea {width:100%;resize:vertical;background:var(--paper);border:1px solid var(--line);border-radius:5px;color:var(--fynx-text);padding:12px;font:14px/1.5 ui-monospace,monospace}
+.md .ob .ob-book small {margin-top:7px}
+.md .ob .ob-run {align-items:end;border-top:1px solid var(--line);padding-top:12px}
+.md .ob .ob-run label {max-width:220px}
+.md .ob #ob-status:not(:empty) {margin:12px 0 0}
+.md .ob #ob-output {scroll-margin-top:180px}
+.md .ob .md-stat {overflow-wrap:anywhere}
+.md .ob .ob-prices,.md .ob .ob-fills {margin:24px 0}
+.md .ob .ob-prices p,.md .ob .ob-fills p {margin:6px 0 12px}
+.md .ob .md-scroll {max-height:400px}
+.md .ob thead th {position:sticky;top:0;background:var(--paper);z-index:2;padding-block:10px}
+.md .ob tbody th {color:var(--fynx-text);font-size:14px}
+.md .ob tr :is(th,td):first-child {position:sticky;left:0;background:var(--paper);box-shadow:1px 0 var(--line);z-index:1}
+.md .ob thead tr th:first-child {z-index:3}
+.md .ob .md-ticker {min-height:36px;display:block;width:100%}
+.md .ob .ob-prices tbody tr:has([aria-pressed=true]) :is(td,th) {background:var(--soft)}
+.md .ob .ob-prices tbody tr:has([aria-pressed=true]) th {box-shadow:inset 3px 0 var(--green)}
+.md .ob .ob-demand {display:flex;justify-content:space-between;align-items:center;gap:15px}
+.md .ob meter {width:clamp(70px,11vw,150px);height:18px;accent-color:var(--green)}
+.md .ob meter::-webkit-meter-bar {background:var(--line);border:none;border-radius:2px}
+.md .ob meter::-webkit-meter-optimum-value {background:var(--green)}
+.md .ob :focus-visible {outline:2px solid var(--green);outline-offset:2px}
+@media(max-width:880px){
+ .md .ob .ob-editor {grid-template-columns:1fr;gap:14px}
+ .md .ob .ob-book textarea {font-size:16px}
+ .md .ob meter {display:none}
+ .md .ob .ob-demand {justify-content:flex-end}
+ .md .ob .md-ticker {min-height:42px}
+}
+@media(max-width:560px){
+ .md .ob .ob-run label {max-width:none;flex-basis:100%}
+ .md .ob .ob-run button {flex:1;white-space:normal}
+ .md .ob .md-commands {gap:8px}
+ .md .ob button {white-space:normal;padding-inline:8px}
+ .md .ob .md-stat strong {font-size:17px}
+}
+
+.md .ob .ob-reliance {background:var(--soft);border-left:3px solid var(--green);padding:12px 16px}
+.md .ob .ob-reliance strong {font-size:14px}
+.md .ob .ob-reliance p {margin-top:4px}
+@media(max-width:660px){
+  .md .ob .ob-prices>p::after,.md .ob .ob-fills>p::after {content:" Scroll across for more columns.";color:var(--green);font-weight:600}
+}

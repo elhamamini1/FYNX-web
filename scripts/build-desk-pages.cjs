@@ -48,7 +48,7 @@ function register(pages, url) {
     // The library lists resources by category, so keep new ones beside their own kind.
     if (at < 0) index.splice(index.findLastIndex(e => e.category === p.category) + 1, 0, entry); else index[at] = entry;
     if (!design.some(d => d.page === p.file)) design.push({page: p.file, layout: 'standalone', section: 'TOOLS'});
-    meta[p.file] = {name: p.name, description: p.description, image: p.image}; routes['/' + p.file] = u;
+    meta[p.file] = {...meta[p.file], name: p.name, description: p.description, image: p.image}; routes['/' + p.file] = u;
     if (!sitemap.includes(`<loc>${SITE}${u}</loc>`)) sitemap = sitemap.replace('</urlset>', `  <url><loc>${SITE}${u}</loc></url>\n</urlset>`);
     if (p.tool && !calculator.includes(`href="${u}"`)) calculator = calculator.replace(/(id="toolsGrid">)/, (_, open) => `${open}<article class="tool-card"><div class="tool-head"><h3 class="tool-title">${esc(p.h1)}</h3><span class="tool-chip">Free tool</span></div><p class="tool-desc">${esc(p.description)}</p><a class="tool-link" href="${u}">Open tool →</a></article>`)
       // The page redraws its cards from this list, so both must hold the same tools in the same order.

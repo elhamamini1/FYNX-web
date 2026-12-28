@@ -11,7 +11,9 @@ const root = path.resolve(__dirname, '..'), V = '20261226-finance-3', SITE = 'ht
 const url = p => '/' + p.file.replace(/\.html$/, ''), esc = v => String(v).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const groups = [{menu: 'PERSONAL FINANCE', label: 'Personal finance', home: ['My Money', '/personal-finance'], pages: [...money, ...finance.personal]}, ...finance.groups].map(g => ({...g, eyebrow: '', url}));
 const pages = groups.flatMap(g => g.pages), BASE = ['property-calc.js', 'desk/common.js', 'money/core.js', 'money/store.js', 'money/ui.js', 'finance/core.js'];
-const scripts = p => [...BASE, ...(p.app ? [...(p.uses?.includes('more') || ['specialist', 'planning'].includes(p.app) ? ['finance/more.js'] : []), 'finance/workspace.js', ...(p.uses?.includes('official') ? ['finance/official.js'] : []), `finance/${p.app}.js`] : ['money/pages.js'])].map(f => `<script src="/assets/js/${f}?v=${V}" defer></script>`).join('\n');
+const comparisonPages = new Set(['personal-finance/insurance.html', 'personal-finance/retirement-accounts.html']);
+const scripts = p => [...BASE, ...(p.app ? [...(p.uses?.includes('more') || ['specialist', 'planning'].includes(p.app) ? ['finance/more.js'] : []), 'finance/workspace.js', ...(p.uses?.includes('official') ? ['finance/official.js'] : []), `finance/${p.app}.js`] : ['money/pages.js'])].map(f => `<script src="/assets/js/${f}?v=${V}" defer></script>`).join('\n')
+  + (comparisonPages.has(p.file) ? '\n<script src="/assets/js/money/comparisons.js?v=20261228-compare-1" defer></script>' : '');
 // Reuse the Finance Map's tool mapping so visitors can look up a term and return to the same tool.
 const {terms} = load();
 function guides(p) {
@@ -46,7 +48,7 @@ function render(base, p, group) {
     .replace(/(<p class="muted small" style="margin:24px 0">)/, () => `${faq}\n${guides(p)}\n<p class="muted small" style="margin:24px 0">`)
     .replace(/<span>\/<\/span><a href="\/explore\?category=Tools">Tools<\/a>/, inner ? `<span>/</span><a href="${homeUrl}">${homeName}</a>` : '$&')
     .replace('<section class="desk-sources tool-explainer">', () => example(p) + '<section id="money-help" class="desk-sources tool-explainer">')
-    .replace(/(<link rel="stylesheet" href="\/assets\/css\/desk-pages\.css[^>]*>)/, `$1<link rel="stylesheet" href="/assets/css/money.css?v=${V}">`)
+    .replace(/(<link rel="stylesheet" href="\/assets\/css\/desk-pages\.css[^>]*>)/, `$1<link rel="stylesheet" href="/assets/css/money.css?v=${V}">${comparisonPages.has(p.file) ? '<link rel="stylesheet" href="/assets/css/money-comparisons.css?v=20261228-compare-1">' : ''}`)
     .replace(/<script src="\/assets\/js\/desk\/common\.js[^\n]*\n?/, '')
     .replace(/(<script src="\/assets\/js\/live-pulse\.js)/, () => `${scripts(p)}\n<script src="/assets/js/live-pulse.js`);
 }

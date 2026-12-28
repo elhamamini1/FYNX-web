@@ -242,7 +242,7 @@
     // Cities show the reader's saved places, or every covered city. A state adds its covered cities, a country its
     // regions, and a region its countries.
     const near = noun === 'city' ? (mine.length ? mine : CITIES) : [current, ...(noun === 'state' ? CITIES.filter(c => c.state === current.state)
-      : noun === 'country' ? REGIONS.filter(x => current.regions.includes(x.id)) : COUNTRIES.filter(c => current.members.includes(c.key))), ...mine];
+      : noun === 'country' ? REGIONS.filter(x => x.members.includes(current.key)) : COUNTRIES.filter(c => current.members.includes(c.key))), ...mine];
     for (const c of new Set(near)) { const a = el('a', c === current ? 'is-current' : '', c.name + (noun === 'state' && !c.kind && c.name === current.name ? ' City' : '') + (prefs.home === idOf(c) ? ' ⌂' : '')); a.href = pageFor(c); if (c === current) a.setAttribute('aria-current', 'page'); chips.append(a); }
     if (world || STATES.length) { const all = el('a', 'ln-all', world ? 'All countries' : 'All states'); all.href = world ? '/news/country-news' : '/news/local-news'; chips.append(all); }
     bar.append(form, saveBtn, homeBtn);
@@ -404,7 +404,24 @@
     fill(wireBox, ul, el('p', 'ln-note', `Found through ${news.source || 'Google News'}. Links open the publisher's story.`));
   }
   async function worldInfo() {
-    const data = await getJSON(DATA + current.key + '.json');
+    let data = await getJSON(DATA + current.key + '.json');
+    // Existing world snapshots also work before the publisher's first combined region refresh.
+    if (!data && current.combined) {
+      const snapshot = await getJSON(DATA + 'countries.json');
+      if (snapshot?.countries) {
+        const members = {}, items = [], seen = new Set();
+        for (const c of COUNTRIES.filter(x => current.members.includes(x.key))) {
+          const source = snapshot.countries[c.iso2];
+          members[c.iso2] = {population: source?.data?.population?.value, gdp: source?.data?.gdp?.value};
+          for (const item of (source?.news?.items || []).filter(i => accepts(i,c.key)).slice(0,2)) {
+            if (!item.title || seen.has(item.title)) continue;
+            seen.add(item.title); items.push(item);
+          }
+        }
+        items.sort((a,b)=>Date.parse(b.publishedAt)-Date.parse(a.publishedAt));
+        data = {members, news:{items:items.slice(0,20), source:'Google News'}};
+      }
+    }
     headlines(data?.news || null);
     const nodes = [];
     if (noun === 'country') {

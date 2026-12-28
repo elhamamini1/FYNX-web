@@ -18,7 +18,8 @@
     const inv = f => load('investing-data', f); let book = null;
     async function universe() {
       const [scan, q, d, e] = await Promise.all([load('terminal-data', 'scanner.json'), inv('quality.json'), inv('dividends.json').catch(() => null), load('terminal-data', 'equities.json').catch(() => null)]);
-      if (book?.scan === scan && book.q === q) return book; const low = C.lows(e), list = C.universe(scan, q, d).map(c => C.extend(c, low)); return book = {scan, q, d, list, pe: C.sectorPE(list)};
+      if (!scan?.stocks?.rows?.length) { delete files['scanner.json']; throw Error('Missing stock snapshot'); }
+      if (book?.scan === scan && book.q === q && book.d === d && book.e === e) return book; const low = C.lows(e), list = C.universe(scan, q, d).map(c => C.extend(c, low)); return book = {scan, q, d, e, list, pe: C.sectorPE(list)};
     }
     const none = text => el('p', 'fx-empty', text), sym = (t, name, odd) => { const box = el('th', 'iv-co'); box.scope = 'row'; if (t) box.append(btn(t, 'iv-tk', () => PG.open('des', t.replace('.', '-')), 'Open ' + t)); box.append(el('small', '', name)); if (odd) box.append(el('small', 'fx-warn', 'Unusual figures, check first')); return box; };
     const ext = (label, url, name) => { const a = el('a', 'fx-chip fx-chip-link', label + ' ↗︎'); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.setAttribute('aria-label', name || label); return a; };
@@ -31,7 +32,7 @@
       PG.setHead(name, title, sub); const box = el('div', 'iv-page'); box.append(none('Loading…')); host.append(box);
       try { await job(box, String(arg || '').trim(), alive); } catch (e) { report('investing-' + name.toLowerCase(), e); if (alive()) box.replaceChildren(none(`${what} not available right now. Try again in a minute.`)); }
     };
-    const stamp = b => `Delayed Nasdaq prices. Figures from each company’s newest annual report with the SEC, collected ${date(b.q.generatedAt)}.`;
+    const stamp = b => C.sources(b.scan,b.q,b.d);
 
     /* --- IDEAS --- */
     const ideas = page('IDEAS', 'Stock ideas', 'Ready-made screens. Every rule is written out', 'The company figures are', async (box, arg, alive) => {

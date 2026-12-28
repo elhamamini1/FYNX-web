@@ -23,7 +23,7 @@
     const input = $('cp-topic'), count = $('cp-topic-count'), all = [...document.querySelectorAll('#cp-topic-list li')], letters = document.querySelector('.cp-letters');
     // Slugs also cover common search spellings, e.g. “structured notes”
     // for the singular “Structured Note Calculator” label.
-    const labels = new Map(all.map(row => [row, normalize(row.textContent + ' ' + row.querySelector('a').getAttribute('href'))]));
+    const labels = new Map(all.map(row => [row, normalize([row.textContent, row.dataset.keywords, row.querySelector('a').getAttribute('href')].join(' '))]));
     input.addEventListener('input', () => {
       const terms = normalize(input.value).split(' ').filter(Boolean); let n = 0;
       for (const row of all) { const hit = terms.every(t => labels.get(row).includes(t)); row.hidden = !hit; if (hit) n++; }

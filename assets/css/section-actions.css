@@ -1,0 +1,8 @@
+.newsroom-main .section-action { margin:16px 0; scroll-margin-top:110px; color:var(--terminal-text); line-height:1.5 }
+.section-action p { margin:8px 0; max-width:74ch; font-size:15px }
+.section-action details { border-top:1px solid var(--terminal-line); padding:12px 0 }
+.section-action a { color:inherit; text-underline-offset:3px }
+.section-action :is(input,button) { box-sizing:border-box; border:1px solid var(--terminal-line); color:inherit; background:var(--terminal-bg); border-radius:3px; min-height:44px; font:600 15px/1.3 Arial,sans-serif; padding:10px 14px; min-width:0 }
+.section-action button { background:var(--terminal-text); color:var(--terminal-bg); cursor:pointer }
+.section-action output:not(:empty) { display:block; font-size:18px; font-weight:bold; margin:16px 0; font-variant-numeric:tabular-nums; overflow-wrap:anywhere }
+.section-action :is(a,button):hover { text-decoration:underline }

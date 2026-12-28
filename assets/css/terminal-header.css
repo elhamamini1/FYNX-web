@@ -1023,3 +1023,16 @@ html body[data-fynx-terminal] .terminal-topic-more > summary::-webkit-details-ma
 @media(min-width:1024px) and (scripting:enabled) {
   html:not(.fynx-iphone) body[data-web-catalog]:not(.terminal-masthead-ready) .pro-nav + .terminal-navigation{margin-block-start:0!important}
 }
+
+/* Leave room for the pinned More control beside the first four topics. */
+@media(max-width:380px) {
+  html body[data-fynx-terminal]:not(#fx-boost) .terminal-topic-inner {
+    gap:clamp(10px,calc((100vw - 284px)/3),18px)!important;
+    padding-inline-start:12px!important;
+    scroll-padding-inline:12px 74px;
+  }
+  html body[data-fynx-terminal]:not(#fx-boost) .terminal-topic-more {
+    padding-inline:14px 10px;
+    background:#050505;
+  }
+}

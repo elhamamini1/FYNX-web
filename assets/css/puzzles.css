@@ -61,3 +61,22 @@ html[data-theme=dark] [data-world-feature] .pz .pz-square input.is-wrong,body.da
 .pz-word-bank{display:flex;gap:8px 18px;flex-wrap:wrap;padding:0;list-style:none;font-size:13px;letter-spacing:.06em}
 .pz-word-bank .is-found{text-decoration:line-through;opacity:.75}
 .pz-word-search button:focus-visible{outline:3px solid currentColor;outline-offset:-4px}
+/* Annual forecast */
+.pz-year-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--newsroom-line, rgba(127,127,127,.28));
+  font-size: 15px;
+}
+.pz-year-row a { color: inherit; text-underline-offset: 3px; font-weight: 600; }
+.pz-year-row small { display: block; margin-top: 5px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.pz-forecast { border-top: 1px solid var(--newsroom-line, rgba(127,127,127,.28)); }
+.pz-forecast .pz-actions { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 5px; width: min(100%, 326px); }
+[data-world-feature] .pz-forecast button { padding: 8px 4px; font-size: 14px; min-height: 44px; }
+.pz-forecast + .pz-progress { margin: 12px 0; }
+.pz-forecast + .pz-progress + .pz-actions button:disabled { opacity: .5; }
+@media (max-width: 400px) { [data-world-feature] .pz-forecast button { font-size: 13px; } }

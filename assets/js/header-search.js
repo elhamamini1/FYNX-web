@@ -1,18 +1,18 @@
 /* Tickers, company research, people, sections, tools and reporting. Typing searches local indexes.
  * Enter opens an exact company, then prefers the library for tool matches and news otherwise. */
-import './public-sections.js?v=20261226-investing-2';
+import './public-sections.js?v=20261228-sections-1';
 
 const TOPICS = [['Latest', '/news'], ['AI', '/news/artificial-intelligence'], ['Crypto', '/news/crypto-news'], ['Stocks', '/news/stocks'], ['Fixed Income', '/news/fixed-income'], ['Future of Work', '/news/future-of-work'],
   ['ETFs', '/news/etfs'], ['Deals', '/news/deals'], ['Economics', '/news/economics'], ['Energy', '/news/energy'], ['Market prices', '/markets/stocks'], ['Help Center', '/help']];
 const INDEX = 'https://raw.githubusercontent.com/elhamamini1/FYNX-web/world-data/news-search-index.json';
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
-const words = s => String(s || '').toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').match(/[\p{L}\p{N}]+/gu) || [];
+const words = s => String(s || '').toLowerCase().replace(/(\d)\(([a-z])\)/g, '$1$2').normalize('NFKD').replace(/\p{M}/gu, '').match(/[\p{L}\p{N}]+/gu) || [];
 /* Every typed word must begin a word of the text, so "rat" finds "rates" and not "strategy". */
 export function matches(text, query) { const have = words(text), want = words(query); return want.length > 0 && want.every(w => have.some(h => h.startsWith(w))); }
 
 let library, headlines;
 const json = async (url, ms) => { const r = await fetch(url, {credentials: 'omit', signal: AbortSignal.timeout(ms)}); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); };
-const loadLibrary = () => library ||= json('/assets/resource-index.json', 8000).then(d => Array.isArray(d) ? d : []).catch(() => { library = null; return []; });
+export const loadLibrary = () => library ||= json('/assets/resource-index.json', 8000).then(d => Array.isArray(d) ? d : []).catch(() => { library = null; return []; });
 const loadHeadlines = () => headlines ||= navigator.connection?.saveData ? Promise.resolve([]) : json(INDEX, 15000).then(d => (Array.isArray(d.reports) ? d.reports : []).filter(r => Array.isArray(r) && typeof r[1] === 'string' && /^https:/.test(r[2]))).catch(() => { headlines = null; return []; });
 
 const productKeywords = {
@@ -23,27 +23,53 @@ const productKeywords = {
   '/tools/fair-value':'Valuation stock',
   '/markets/stock-ideas':'Stock screener'
 };
-export function findSections(query) {
-  const seen = new Set(), out = [];
-  for (const g of window.FynxSections?.groups || []) for (const e of g.entries) if (!seen.has(e.path) && matches(e.label, query)) { seen.add(e.path); out.push({label: e.label, href: e.path, note: g.title}); }
-  // Reuse the live product directory so new research workspaces do not wait for a library rebuild.
-  for (const group of window.FynxCompanyProducts || []) for (const product of group.items) {
-    const href = product.href.replace(/\.html$/, '');
-    if (seen.has(href) || !/^\/[a-z0-9-]/i.test(href)) continue;
-    const terms = [product.name, product.shortcut, productKeywords[href]].filter(Boolean);
-    if (terms.some(term => matches(term, query))) {
-      seen.add(href);
-      out.push({label:product.name, href, note:group.title, product:true});
-    }
+const resourcePath = /^\/(?:[a-z0-9-]+(?:\/[a-z0-9-]+)*\/?)?$/;
+const keyFor = text => words(text).join(' ').replace(/^fynx /, '');
+export function findSections(query, limit = 5) {
+  const seen = new Set(), out = [], phrase = keyFor(query);
+  const add = (label, href, note, terms, product = false) => {
+    if (seen.has(href) || !matches([label, ...terms].join(' '), query)) return;
+    seen.add(href);
+    out.push({label, href, note, product});
+  };
+  for (const g of window.FynxSections?.groups || []) for (const e of g.entries) {
+    add(e.label, e.path, g.title, [e.keywords]);
   }
-  const first = words(query)[0]; return out.sort((a, b) => (words(b.label)[0] || '').startsWith(first) - (words(a.label)[0] || '').startsWith(first) || a.label.length - b.label.length).slice(0, 5);
+  for (const group of window.FynxCompanyProducts || []) for (const product of group.items) {
+    const href = product.href.replace(/\.html(?=[?#]|$)/, '');
+    if (/^\/[a-z0-9-]/i.test(href)) add(product.name, href, group.title, [product.shortcut, product.keywords, productKeywords[href]], true);
+  }
+  const rank = item => {
+    const name = keyFor(item.label);
+    return name === phrase ? 4 : name.startsWith(phrase) ? 3 : matches(name, query) ? 2 : 1;
+  };
+  return out.sort((a, b) => rank(b) - rank(a) || a.label.length - b.label.length).slice(0, limit);
 }
 export function findTools(list, query, skip = new Set()) {
-  const phrase = words(query).join(' '), score = r => matches(r.title, query) ? words(r.title).join(' ').includes(phrase) ? 3 : 2 : matches(r.title + ' ' + (r.keywords || ''), query) ? 1 : 0;
+  const phrase = words(query).join(' '), score = r => matches(r.title, query) ? words(r.title).join(' ').includes(phrase) ? 3 : 2 : matches([r.title, r.keywords, r.url.split('/').filter(Boolean).at(-1)].join(' '), query) ? 1 : 0;
   // Among equal matches, the page whose title starts with the subject comes first.
   const first = words(query)[0], at = r => { const i = words(r.title).findIndex(w => w.startsWith(first)); return i < 0 ? 99 : i; };
-  return list.filter(r => r?.url && r.title && !skip.has(r.url)).map(r => [score(r), r]).filter(x => x[0]).sort((a, b) => b[0] - a[0] || at(a[1]) - at(b[1])).map(([, r]) => ({label: r.title, href: r.url, note: r.category || ''}));
+  return list.filter(r => typeof r?.url === 'string' && resourcePath.test(r.url) && r.title && !skip.has(r.url)).map(r => [score(r), r]).filter(x => x[0]).sort((a, b) => b[0] - a[0] || at(a[1]) - at(b[1])).map(([, r]) => ({label: r.title, href: r.url, note: r.category || ''}));
 }
+// Match only links supported by an existing public resource. A specific list,
+// lesson or tab wins over its parent page, with one result per resource.
+export function directoryLinks(query, rows, includeTools = true) {
+  const allowed = new Set(rows.map(r => r.url).filter(url => url !== '/' && resourcePath.test(url)));
+  const results = new Map();
+  const subject = aliases.get(query.toLowerCase()) || query;
+  const pages = findSections(subject, Infinity);
+  const links = includeTools ? pages.concat(findTools(rows, query)) : pages;
+  for (const link of links) {
+    const path = link.href.split(/[?#]/)[0];
+    if (!allowed.has(path) || (link.product && path !== link.href)) continue;
+    const prior = results.get(path);
+    // Broad queries such as “stock” should keep the page link when
+    // several tabs match. Only a specific query should preselect one.
+    if (!prior || (link.href === path && keyFor(prior.label) !== keyFor(subject))) results.set(path, link);
+  }
+  return results;
+}
+
 export function findHeadlines(list, query, lang = 'en') {
   const seen = new Set();
   return list.filter(r => (r[3] || 'en') === lang && matches(r[1], query) && !seen.has(r[1]) && seen.add(r[1])).slice(0, 5);
@@ -72,7 +98,12 @@ const PEOPLE = ['Jensen Huang','Elon Musk','Jerome Powell','Jamie Dimon','Tim Co
 const aliases = new Map([['ai','Artificial Intelligence'],['usa','United States'],['us','United States'],
   ['uk','United Kingdom'],['fed','Federal Reserve'],['btc','Crypto Desk'],['eth','Crypto Desk'],
   ['company research','Company Intelligence'],['widget builder','FYNX Widgets'],
-  ['investment thesis','Portfolio Notebook'],['country intelligence','Global Risk']]);
+  ['investment thesis','Portfolio Notebook'],['country intelligence','Global Risk'],
+  ['mortgage calculator','Property calculators'],['fund comparison','Compare funds'],['multiple quotes','Compare investments'],['multiple quotes tool','Compare investments'],
+  ['virtual stock exchange','Paper Trading'],['stock checkup','Company research score'],['ipo calendar','IPO Watch'],
+  ['where should i retire','Where to retire'],['psychological indicators','Market sentiment'],
+  ['stock of the day','Stock spotlight'],['rising profit estimates','Profit estimate revisions'],
+  ['stock market today','Morning Note'],['my stock lists','My market watchlist']]);
 const destinations = [
   ['Company overview','/company', / (?:stock|price|overview)$/i],
   ['Fair value','/tools/fair-value', / (?:fair value|valuation)$/i],
@@ -262,8 +293,10 @@ export function attach(form, input) {
     const direct = companyResults(q)[0];
     if (direct?.exact) { location.href = direct.href; return; }
     const subject = aliases.get(q.toLowerCase()) || q;
-    const page = findSections(subject).find(r => (r.product || Object.hasOwn(productKeywords, r.href) || r.note === 'Country News' || subject !== q) &&
-      r.label.toLowerCase().replace(/^fynx /,'') === subject.toLowerCase().replace(/^fynx /,''));
+    // A complete multi-word menu label can be opened directly. Keep ticker and single-word searches intact.
+    const pages = findSections(subject);
+    const page = pages.find(r => (words(subject).length > 1 || r.product || Object.hasOwn(productKeywords, r.href) || r.note === 'Country News' || subject !== q) &&
+      keyFor(r.label) === keyFor(subject));
     if (page) { location.href = page.href; return; }
     const list = loadLibrary();
     // Give a cold directory a short chance to resolve a ticker, without blocking news.
@@ -272,7 +305,13 @@ export function attach(form, input) {
     const result = companyResults(q)[0];
     if (result?.exact) { location.href = result.href; return; }
     const tools = findTools(await list, q);
-    if (input.value.trim() === q) location.href = tools.length ? librarySearch(q) : newsSearch(q);
+    if (input.value.trim() !== q) return;
+    // A long-form keyword such as “RS line at new high” may match only
+    // a specific tab. Do not discard that sole suggestion on Enter.
+    const single = pages.length === 1 && words(q).length > 1 ? pages[0] : null;
+    if (single && (!tools.length || (/[?#]/.test(single.href) && tools.every(t => t.href === single.href.split(/[?#]/)[0])))) {
+      location.href = single.href;
+    } else location.href = tools.length ? librarySearch(q) : newsSearch(q);
   });
   const keys = event => {
     if (panel.hidden || event.isComposing) return;

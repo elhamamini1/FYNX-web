@@ -19,16 +19,22 @@
   /* One calculator. compute(values) returns the result, or {error}. view(result, values) returns what to show.
    * summary(result, values) returns [[label, text]] and is what saved scenarios are compared by. */
   function tool(page, {key, title, intro, fields, compute, view, summary, csv, presets, extra}) {
-    const out = el('div'), saved = el('div'), saveHost = el('div', {class: 'mn-save'}), prefix = `${page}.${key}.`; let now = null, compare = false;
+    const out = el('div'), saved = el('div'), saveHost = el('div', {class: 'mn-save'}), prefix = `${page}.${key}.`; let now = null;
     const form = calculator(fields, values => {
-      now = null; if (!values) { replace(out); return drawSaved(); }
+      now = null;
+      save.disabled = true;
+      if (exportCsv) exportCsv.disabled = true;
+      replace(saveHost); if (!values) { replace(out); return drawSaved(); }
       const result = compute(values); if (result.error) { replace(out, el('p', {class: 'notice'}, result.error)); return drawSaved(); }
-      now = {values, result}; replace(out, view(result, values)); drawSaved();
+      replace(out, view(result, values));
+      now = {values, result};
+      save.disabled = false;
+      if (exportCsv) exportCsv.disabled = false;
+      drawSaved();
     }, {key: page + '-' + key});
     const list = () => store.list('projects').filter(p => p.id.startsWith(prefix)).sort((a, b) => a.name.localeCompare(b.name));
     // A saved scenario is recalculated from its inputs, so it always uses the current formula.
-    function results(p) { try { const values = check(JSON.parse(p.data)); if (!values) return null; const r = compute(values); return r.error ? null : summary(r, values); } catch (_) { return null; } }
-    function check(raw) { const values = {}; for (const [k, f] of Object.entries(fields)) { const s = String(raw[k] ?? '').trim(); if (f.t === 'g') { const g = U.gridValues(f, s); if (g.error) return null; values[k] = g.rows; } else if (f.t === 'n') { const n = s === '' ? f.req === false ? 0 : NaN : Number(s.replace(/[,\s$€£₹]/g, '')); if (!Number.isFinite(n) || n < f.min || n > f.max) return null; values[k] = n; } else values[k] = s; } return values; }
+    function results(p) { try { const values = form.parse(JSON.parse(p.data)); if (!values) return null; const r = compute(values); return r.error ? null : summary(r, values); } catch (_) { return null; } }
     function drawSaved() {
       const rows = list(); if (!rows.length) return replace(saved);
       const current = now ? summary(now.result, now.values) : null, sets = rows.map(p => [p, results(p)]), head = current || sets.find(s => s[1])?.[1]; if (!head) return replace(saved);
@@ -38,11 +44,13 @@
     function askName() {
       if (!now) return say('Fix the highlighted fields first.');
       const input = el('input', {type: 'text', maxlength: 60, id: `mn-name-${key}`, autocomplete: 'off'}), f = el('form', {class: 'mn-form', novalidate: true}, el('div', {class: 'mn-fields'}, el('div', {class: 'mn-field'}, el('label', {for: input.id}, 'Name this scenario'), input)), el('div', {class: 'actions'}, el('button', {type: 'submit', class: 'primary'}, 'Save'), button('Cancel', () => replace(saveHost))));
-      f.addEventListener('submit', async e => { e.preventDefault(); const name = input.value.trim(); if (!name) return input.focus(); const old = list().find(p => p.name.toLowerCase() === name.toLowerCase()); if (await attempt(() => store.save([{kind: 'projects', id: old?.id || prefix + crypto.randomUUID().slice(0, 8), data: {name, data: JSON.stringify(form.raw())}}]), old ? `${name} updated.` : `${name} saved.`)) replace(saveHost); });
+      f.addEventListener('submit', async e => { e.preventDefault(); if (!now || !f.isConnected) return; const name = input.value.trim(); if (!name) return input.focus(); const old = list().find(p => p.name.toLowerCase() === name.toLowerCase()); if (await attempt(() => store.save([{kind: 'projects', id: old?.id || prefix + crypto.randomUUID().slice(0, 8), data: {name, data: JSON.stringify(form.raw())}}]), old ? `${name} updated.` : `${name} saved.`)) replace(saveHost); });
       replace(saveHost, f); input.focus();
     }
+    const save = button('Save this scenario', askName);
+    const exportCsv = csv ? csvButton(`${page}-${key}`, () => csv(now.result, now.values)) : null;
     const examples = presets ? el('div', {class: 'actions', role: 'group', 'aria-label': 'Examples'}, Object.entries(presets).map(([name, raw]) => button(name, () => form.load(raw)))) : null;
-    const section = el('section', {class: 'mn-block mn-tool', id: key}, heading(title), intro ? note(intro) : null, examples, form, out, el('div', {class: 'actions'}, extra ? extra(form) : null, button('Save this scenario', askName), csv ? csvButton(`${page}-${key}`, () => now ? csv(now.result, now.values) : [['Fix the highlighted fields first.']]) : null, button('Print or save as PDF', () => window.print())), saveHost, saved);
+    const section = el('section', {class: 'mn-block mn-tool', id: key}, heading(title), intro ? note(intro) : null, examples, form, out, el('div', {class: 'actions'}, extra ? extra(form) : null, save, exportCsv, button('Print or save as PDF', () => window.print())), saveHost, saved);
     return {node: section, form, run: () => form.run(), draw: drawSaved, get now() { return now; }};
   }
   /* A table of results for two changing inputs. The cell nearest the current inputs is outlined. */

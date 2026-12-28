@@ -20,3 +20,6 @@
 .fv label.fv-enable:has(>input[type=checkbox]) { flex-direction:row; margin-top:.5rem }
 .fv label input[type=checkbox] { width:20px; height:20px; min-height:20px; padding:0; margin:0; accent-color:var(--accent,#136146) }
 .fv .fv-scroll + button { margin-top:.75rem }
+
+/* Long chapter names must wrap inside the lesson at phone and laptop widths. */
+.fv button.secondary { max-width:100%; height:auto; min-height:44px; white-space:normal; overflow-wrap:anywhere; line-height:1.35 }

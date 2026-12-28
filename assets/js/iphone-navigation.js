@@ -1,4 +1,4 @@
-import {namePage} from './page-name.js?v=20261226-investing-2';
+import {namePage} from './page-name.js?v=20261228-sections-1';
 // Destinations unique to the entrance page. The inventory test compares these
 // with both of its menus, including the dynamic Learn topic actions.
 const markets = [
@@ -13,11 +13,11 @@ const tools = [
   ['Browse every tool', '/explore?category=Tools'], ['Position size', '/tools/position-size'],
   ['Margin & leverage', '/tools/margin'], ['Pip value', '/tools/pip'], ['Risk / reward', '/tools/risk-reward'],
   ['ATR stop distance', '/tools/atr-stop'], ['Liquidation estimate', '/tools/liquidation-guard'],
-  ['Forex calculator', '/tools/forex'], ['Stock position size', '/tools/stock'], ['Stock risk', '/tools/profit-loss'],
+  ['Forex calculator', '/tools/forex'], ['Stock risk and position size', '/tools/stock'],
   ['Crypto profit & loss', '/tools/crypto'], ['Options payoff', '/tools/options'], ['Break-even price', '/tools/breakeven'],
   ['Compound growth', '/tools/compound'], ['Debt payoff', '/tools/debt-payoff'], ['Symbol news', '/tools/symbol-news'],
   ['Fibonacci levels', '/tools/fibonacci'], ['Pivot points', '/tools/pivot'], ['Currency conversion', '/tools/currency'],
-  ['Return correlation', '/tools/correlation'], ['Calendar alerts (Pro)', '/tools/calendar-alerts'], ['Heat map (Pro)', '/tools/heatmap']
+  ['Return correlation', '/tools/correlation'], ['Calendar alerts (Pro)', '/tools/calendar-alerts'], ['Market heatmap', '/tools/research-heatmap']
 ];
 const resources = [
   ['Whitepaper', '/assets/docs/FYNX-Whitepaper.pdf', true], ['Blog', 'https://blog.fynxfinanceworld.com/', true],

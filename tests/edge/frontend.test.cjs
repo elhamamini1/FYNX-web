@@ -71,8 +71,61 @@ test('actual static packager includes public Edge and Accounts shells while excl
  for(const file of publicShells){fs.mkdirSync(path.dirname(path.join(temp,file)),{recursive:true});fs.writeFileSync(path.join(temp,file),'<!doctype html><meta name="robots" content="noindex,nofollow"><main id="accounts-content">Sign in to load private account data.</main>');}
  const privateRecords=['.accounts-data/accounts.sqlite','.accounts-data/blobs/private.json','.edge-data/ea_heartbeats/private.json','.quant-data/users/private.json','backend/accounts/private.cjs'];
  for(const file of privateRecords){fs.mkdirSync(path.dirname(path.join(temp,file)),{recursive:true});fs.writeFileSync(path.join(temp,file),'PRIVATE_ACCOUNT_RECORD_TEST_CANARY');}
- for(const seed of ['news-seed.json','news-seed-topics.json'])fs.copyFileSync(path.join(repo,'scripts',seed),path.join(temp,'scripts',seed));
- fs.copyFileSync(path.join(repo,'scripts/package-static.cjs'),path.join(temp,'scripts/package-static.cjs'));execFileSync(process.execPath,[path.join(temp,'scripts/package-static.cjs')],{cwd:temp,stdio:'pipe'});const out=path.join(temp,'dist');assert.ok(fs.existsSync(path.join(out,'edge-radar/index.html')));assert.ok(fs.existsSync(path.join(out,'assets/public.js')));for(const file of publicShells){assert.ok(fs.existsSync(path.join(out,file)),file);assert.match(fs.readFileSync(path.join(out,file),'utf8'),/Sign in to load private account data/);}for(const file of privateRecords)assert.equal(fs.existsSync(path.join(out,file)),false,file+' leaked into static output');for(const excluded of ['backend','lib','docs','ops','scripts','node_modules','tests','.env','.accounts-data','.edge-data','.quant-data'])assert.equal(fs.existsSync(path.join(out,excluded)),false,`${excluded} leaked into static output`);
+ // Only the entry point needs an isolated __dirname. Resolve its read-only
+ // helpers from the checkout so their own dependencies stay intact.
+ const stage=file=>{
+  const target=path.join(temp,file);
+  fs.mkdirSync(path.dirname(target),{recursive:true});
+  fs.cpSync(path.join(repo,file),target,{recursive:true,mode:fs.constants.COPYFILE_FICLONE});
+ };
+ stage('scripts/package-static.cjs');
+ for(const name of ['terminal-preview.cjs','reader-discovery.cjs','news-desks.cjs','publisher-release.cjs','package-wallet.cjs']){
+  fs.symlinkSync(path.join(repo,'scripts',name),path.join(temp,'scripts',name),'file');
+ }
+ // Keep actual news rows and their original desk indices without classifying
+ // thousands of headlines in every frontend test run.
+ for(const name of ['news-seed.json','news-seed-topics.json']){
+  const seed=JSON.parse(fs.readFileSync(path.join(repo,'scripts',name),'utf8'));
+  seed.reports=seed.reports.slice(0,12);
+  for(const [desk,indices] of Object.entries(seed.desks))seed.desks[desk]=indices.filter(i=>i<seed.reports.length);
+  fs.writeFileSync(path.join(temp,'scripts',name),JSON.stringify(seed));
+ }
+ // Copy the real preview inputs. The packager rewrites some output files,
+ // so no published file should be a symlink back into the working tree.
+ for(const file of ['terminal.html','assets/js/markets-desk.js','assets/terminal/FYNX-Terminal.url',
+                    'assets/data/research/bars','assets/data/research/calendar.json','assets/img/context/credits.txt',
+                    'assets/img/previews/terminal-demo','wallet'])stage(file);
+ for(const name of ['app','market-panels','fullscreen','topbar','phone'])stage('assets/js/terminal/'+name+'.js');
+ for(const name of fs.readdirSync(path.join(repo,'assets/img/previews'))){
+  if(/^terminal-.*\.png$/.test(name))stage('assets/img/previews/'+name);
+ }
+ // One real brief from each archive exercises discovery and publication.
+ // The editorial ledger also requires every reviewed slug to be present.
+ const reviews=require('../../content/intelligence-reviews.json');
+ for(const file of ['intelligence/sitemap.xml','intelligence/news-sitemap.xml','intelligence/data/review.json'])stage(file);
+ for(const name of ['articles','archive']){
+  const file='intelligence/data/'+name+'.json';
+  const data=JSON.parse(fs.readFileSync(path.join(repo,file),'utf8'));
+  data.articles=data.articles.filter((record,i)=>i===0||Object.hasOwn(reviews,record.slug));
+  for(const record of data.articles)stage('intelligence/'+record.slug+'/index.html');
+  fs.writeFileSync(path.join(temp,file),JSON.stringify(data));
+ }
+ execFileSync(process.execPath,[path.join(temp,'scripts/package-static.cjs')],{cwd:temp,stdio:'pipe'});
+ const out=path.join(temp,'dist');
+ for(const file of ['edge-radar/index.html','assets/public.js','assets/data/terminal-replay.json',
+                    'assets/data/reader-discovery.json','wallet/index.html'])assert.ok(fs.existsSync(path.join(out,file)),file);
+ for(const file of publicShells){
+  assert.ok(fs.existsSync(path.join(out,file)),file);
+  assert.match(fs.readFileSync(path.join(out,file),'utf8'),/Sign in to load private account data/);
+ }
+ for(const file of [...privateRecords,'intelligence/data/review.json'])assert.equal(fs.existsSync(path.join(out,file)),false,file+' leaked into static output');
+ for(const excluded of ['backend','lib','docs','ops','scripts','node_modules','tests','.env','.accounts-data','.edge-data','.quant-data'])assert.equal(fs.existsSync(path.join(out,excluded)),false,excluded+' leaked into static output');
+ // Detect records renamed or embedded in another output file as well.
+ for(const entry of fs.readdirSync(out,{recursive:true,withFileTypes:true})){
+  const file=path.join(entry.parentPath,entry.name);
+  assert.equal(entry.isSymbolicLink(),false,'Unexpected link in '+file);
+  if(entry.isFile())assert.equal(fs.readFileSync(file).includes('PRIVATE_ACCOUNT_RECORD_TEST_CANARY'),false,'Private data in '+file);
+ }
  }finally{fs.rmSync(temp,{recursive:true,force:true});}
 });
 test('identity changes remove private dialog form state before the next account response',async()=>{

@@ -12,17 +12,60 @@
   // The flagship feature mirrors an existing item; it must not inflate result counts.
   const featured=scope.querySelector('.fp-featured');
   const shortcuts=scope.querySelector('.fp-shortcuts');
-  const searchable=items.map(item=>({item,text:Array.from(item.querySelectorAll('.fp-item-title, .fp-status, .fp-description')).map(field=>field.textContent).join(' ').toLocaleLowerCase(),href:item.querySelector('a')?.getAttribute('href')}));
+  const normalize=text=>text.toLowerCase().normalize('NFKD').replace(/\p{M}/gu,'').replace(/[()]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  const keywords=new Map((window.FynxCompanyProducts||[]).flatMap(group=>group.items.map(row=>[row.href,row.keywords])));
+  const searchable=items.map(item=>{
+   const href=item.querySelector('a')?.getAttribute('href');
+   const fields=Array.from(item.querySelectorAll('.fp-item-title, .fp-status, .fp-description'),field=>field.textContent);
+   return {item,href,text:normalize([...fields,keywords.get(href)].join(' '))};
+  });
+  // Extend active searches only. Keep the curated directory available if
+  // offline, and use the same local public index as the header when online.
+  const extra=element('section','fp-group');
+  const heading=element(featured?'h3':'h2','','Related tools & resources'),list=element('ul');
+  extra.append(heading,list);extra.hidden=true;
+  empty.after(extra);
+  let library, loading;
   function filter(){
-   const terms=search.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+   const query=search.value.trim().slice(0,100),terms=normalize(query).split(' ').filter(Boolean);
    if(shortcuts)shortcuts.hidden=terms.length>0;
+   const lookup=terms.length && query.length>=2;
+   if(lookup&&!library&&!loading){
+    loading=import('./header-search.js?v=20261228-quality-1').then(async module=>{
+     const rows=(await module.loadLibrary()).filter(r=>r && typeof r.title==='string' &&
+      (['Tools','Markets'].includes(r.category)||['/learn/business-schools','/learn/paths','/macro-desk'].includes(r.url)) &&
+      !['/','/explore','/financial-terminal','/finance-api'].includes(r.url));
+     if(rows.length && search.isConnected){
+      library=value=>module.directoryLinks(value,rows);
+      filter();
+     }
+    }).catch(()=>{}).finally(()=>{loading=null;});
+   }
+   const links=lookup&&library?library(query):new Map();
    let matches=0;
-   searchable.forEach(({item,text})=>{item.hidden=!terms.every(term=>text.includes(term));if(!item.hidden)matches++;});
+   searchable.forEach(({item,text,href})=>{
+    const result=links.get(href);
+    // Keep the original card if its canonical page matched. If a specific
+    // screen matched, show the direct link once in place of its parent.
+    item.hidden=result?result.href!==href:!terms.every(term=>text.includes(term));
+    if(!item.hidden){matches++;links.delete(href);}
+   });
    // The featured card is a duplicate of the catalog entry, not an independent search result.
    if(featured)featured.hidden=!!terms.length&&!searchable.some(({item,href})=>!item.hidden&&href===featured.getAttribute('href'));
    groups.forEach(group=>{group.hidden=!Array.from(group.querySelectorAll('[data-product-item]')).some(item=>!item.hidden);});
    columns.forEach(column=>{column.hidden=!Array.from(column.querySelectorAll('[data-product-group]')).some(group=>!group.hidden);});
-   count.textContent=matches+' of '+items.length+' products & resources';if(empty)empty.hidden=matches>0;
+   list.replaceChildren();
+   const related=[...links.values()].slice(0,8);
+   for(const {href,label} of related){
+    const li=element('li'),a=element('a','',label);a.href=href;li.append(a);list.append(li);
+   }
+   if(links.size>related.length){
+    const li=element('li'),a=element('a','','Search the full library →');
+    a.href='/explore?q='+encodeURIComponent(query);li.append(a);list.append(li);
+   }
+   extra.hidden=!related.length;
+   count.textContent=matches+' of '+items.length+' products & resources'+(related.length?' · '+related.length+' related':'');
+   if(empty)empty.hidden=matches+related.length>0;
   }
   search.addEventListener('input',filter);filter();
   const wrapper=scope.querySelector('[data-product-filter]');if(wrapper)wrapper.hidden=false;
@@ -45,7 +88,7 @@
   const search=element('input','fp-search');search.type='search';search.id='fp-menu-search';search.dataset.companyProductsSearch='';search.placeholder='Find a product…';
   searchWrap.append(label,search);top.append(heading,searchWrap,close);
   const layout=element('div','fp-menu-layout');const columns=element('div','fp-menu-groups');
-  const ordered=[['data-enterprise','company','products'],['research','intelligence'],['tools','support','more-tools'],['media','industry','business']];
+  const ordered=[['data-enterprise','company','products'],['research','intelligence-research','intelligence'],['tools','support','more-tools'],['media','industry','business']];
   ordered.forEach(ids=>{const column=element('div','fp-menu-column');ids.forEach(id=>{const group=window.FynxCompanyProducts.find(value=>value.id===id);if(!group)return;const section=element('section','fp-group');section.dataset.productGroup='';section.append(element('h3','',group.title));const list=element('ul');group.items.forEach(item=>{const li=element('li');li.dataset.productItem='';const a=element('a');a.href=item.href;const title=element('span','fp-item-title',item.name);a.append(title);if(item.status)a.append(element('span','fp-status',item.status));const desc=element('span','fp-description',item.description);a.append(desc);li.append(a);list.append(li);});section.append(list);column.append(section);});columns.append(column);});
   const empty=element('p','fp-empty','No matches. Try a different product, topic or tool.');empty.dataset.productEmpty='';empty.hidden=true;layout.append(empty,columns);
   // Flagship product: a featured card above the columns, with a live-style preview of the terminal desks.

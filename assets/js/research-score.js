@@ -114,9 +114,16 @@
     out.replaceChildren(head, verdict, factors, historySection(h, sym), next);
   }
 
+  function clearScore() {
+    ++run; // Discard any pending response to a different ticker.
+    out.replaceChildren();
+    out.removeAttribute('aria-busy');
+    status.textContent = 'Enter a US stock ticker to calculate its score.';
+  }
+  input.addEventListener('input', clearScore);
   form.addEventListener('submit', e => {
     e.preventDefault(); const v = input.value.trim().toUpperCase();
-    if (!SYM_RE.test(v)) { status.textContent = 'Enter a US stock ticker, for example AAPL.'; input.focus(); return; }
+    if (!SYM_RE.test(v)) { clearScore(); status.textContent = 'Enter a US stock ticker, for example AAPL.'; input.focus(); return; }
     rate(v);
   });
   for (const b of document.querySelectorAll('[data-score-example]')) b.addEventListener('click', () => { input.value = b.dataset.scoreExample; rate(b.dataset.scoreExample); });

@@ -1,0 +1,41 @@
+/* Local reconciliation workbench. The shared market shell owns the palette. */
+.md .rc [hidden]{display:none!important}
+.md .rc .rc-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin:16px 0}
+.md .rc .rc-side{border:0;border-top:2px solid var(--fynx-text);margin:0;padding:12px 0 4px}
+.md .rc .rc-side legend{padding:0 14px 0 0;font-size:19px;letter-spacing:-.025em;font-weight:680}
+.md .rc .rc-side textarea{font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--fynx-text);background:var(--paper);border:1px solid var(--line);border-radius:5px;max-height:420px;min-height:98px;white-space:pre;resize:vertical;overflow:auto;display:block;width:100%;padding:10px;box-sizing:border-box}
+.md .rc .rc-side .md-between{gap:2px 12px;margin-top:6px}
+.md .rc .rc-side label.rc-check{align-items:center;flex-direction:row;gap:7px;min-height:32px;flex:none}
+.md .rc .rc-side .rc-check input[type=checkbox]{appearance:auto;min-height:0;width:16px;height:16px;accent-color:var(--green);margin:0;padding:0}
+.md .rc .rc-side .md-tools{margin:6px 0}
+.md .rc .rc-run{border-block:1px solid var(--line);padding:14px 0}
+.md .rc .rc-run label{max-width:275px}
+.md .rc .md-tools button{white-space:normal}
+.md .rc #rc-status:not(:empty){margin-top:12px;color:var(--fynx-text);font-size:14px}
+.md .rc .md-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.md .rc .md-stat strong{font-size:clamp(18px,1.6vw,24px)}
+.md .rc #rc-range{margin:14px 0 8px;scroll-margin-top:185px}
+.md .rc .md-scroll table thead th{padding-block:10px}
+.md .rc tbody th{background:transparent;padding-block:10px;white-space:normal;overflow-wrap:anywhere;max-width:280px;color:var(--fynx-text);font-size:14px}
+.md .rc tbody td,.md .rc tbody th{vertical-align:top}
+.md .rc summary{cursor:pointer;color:var(--green);font-weight:600}
+.md .rc .rc-lines{max-height:235px;overflow:auto;padding-right:3px}
+.md .rc .rc-lines>div{padding-top:6px;border-top:1px solid var(--line);margin-top:5px}
+.md .rc .rc-duplicate,.md .rc .rc-mismatch,.md .rc .rc-left,.md .rc .rc-right{color:var(--red)}
+.md .rc .rc-matched,.md .rc .rc-tolerated{color:var(--green)}
+.md .rc :is(select,input,button,textarea,summary):focus-visible{outline:2px solid var(--green);outline-offset:2px}
+@media(max-width:850px){
+ .md .rc .rc-pair{grid-template-columns:1fr;gap:10px;margin:12px 0}
+ .md .rc .rc-side{padding:6px 0 0}
+ .md .rc .rc-side textarea{font-size:16px;height:104px}
+ .md .rc .rc-side .md-tools label{flex-basis:132px}
+ .md .rc .rc-run label{max-width:none}
+ .md .rc .md-tools :is(select,input[type=text]){font-size:16px;padding:8px}
+ .md .rc .md-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .md .rc .md-scroll table,.md .rc .md-scroll tbody{display:block}
+ .md .rc .md-scroll thead{position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px}
+ .md .rc .md-scroll tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px 2px;border-bottom:1px solid var(--line)}
+ .md .rc .md-scroll tbody :is(th,td){padding:0;text-align:left;white-space:normal;font-size:13px;overflow-wrap:anywhere;border:0}
+ .md .rc .md-scroll tbody th{grid-column:1/3}
+ .md .rc .md-scroll tbody td[data-col]:before{content:attr(data-col);display:block;color:var(--muted);font-size:11px;margin-bottom:3px}
+}

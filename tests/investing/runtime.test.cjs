@@ -8,8 +8,8 @@ const sample = {
   'scanner.json': {stocks: {rows: [['AAA', 'AAA Inc', 50, 1, 1e6, 5e9, 'Industrials', 'Tools', 'United States']]}},
   'quality.json': {companies: {AAA: {year: 2025, revenue: [4e6], netIncome: [4e5], shares: [1e5]}}}
 };
-function page(t, file, snapshot) {
-  const dom = new JSDOM(read(file), {runScripts: 'outside-only', url: 'https://www.fynxfinanceworld.com/' + file.slice(0, -5)});
+function page(t, file, snapshot, hash = '') {
+  const dom = new JSDOM(read(file), {runScripts: 'outside-only', url: 'https://www.fynxfinanceworld.com/' + file.slice(0, -5) + hash});
   const w = dom.window;
   t.after(() => w.close());
   w.matchMedia = () => ({matches: true});
@@ -40,6 +40,70 @@ test('choosing a screen during loading keeps the selection and reports missing i
   await settle();
   assert.match(q('#ideas-output').textContent, /No matches/);
   assert.equal(q('#ideas-sector').options.length, 2);
+});
+
+async function ideas(t, asOf, hasMatches = true, hash = '#daily') {
+  // Only Cash machines and High quality match. Dividend and price histories are absent.
+  const quality = {companies: {AAA: {...sample['quality.json'].companies.AAA,
+    netIncome: [4e5, 4e5, 4e5, 4e5, 4e5], gross: [2e6], cashFlow: [5e5], capex: [1e5], equity: [18e5], debt: [3e5]}}};
+  const q = page(t, 'markets/stock-ideas.html', async (branch, file) => {
+    if (file === 'scanner.json') return {stocks: {...sample[file].stocks, asOf}};
+    if (file === 'quality.json') return hasMatches ? quality : sample[file];
+    throw new Error('History unavailable');
+  }, hash);
+  await settle();
+  return q;
+}
+
+test('daily screen uses only the snapshot day and screens with matches, preserving the exact rule and filters', async t => {
+  const q = await ideas(t, '2026-12-28T00:01:00Z');
+  const later = await ideas(t, '2026-12-28T23:59:59Z');
+  const next = await ideas(t, '2026-12-29T00:00:00Z');
+  const selected = find => find('#ideas-line a').hash;
+  assert.equal(selected(q), selected(later));
+  assert.deepEqual([selected(q), selected(next)].sort(), ['#cash', '#quality']);
+  assert.match(q('#ideas-group').textContent, /DAILY SCREEN.*2026/);
+  assert.match(q('#ideas-output').textContent, /AAA Inc/);
+  assert.equal(q('[data-daily-screen]').getAttribute('aria-pressed'), 'true');
+  assert.match(q('[data-idea="raisers"]').textContent, /Data unavailable/);
+  const id = selected(q), title = q('#ideas-title').textContent, rule = q('#ideas-rule').textContent;
+  const size = q('#ideas-size'), w = size.ownerDocument.defaultView;
+  size.value = '10000000000';
+  size.dispatchEvent(new w.Event('change'));
+  assert.match(q('#ideas-output').textContent, /No matches/);
+  assert.equal(selected(q), id);
+  const follow = async action => {
+    const done = new Promise(resolve => w.addEventListener('hashchange', resolve, {once: true}));
+    action();
+    await done;
+  };
+  await follow(() => q('#ideas-line a').click());
+  assert.equal(w.location.hash, id);
+  assert.equal(q('[data-idea][aria-pressed=true]').dataset.idea, id.slice(1));
+  assert.equal(q('#ideas-rule').textContent, rule);
+  assert.equal(q('#ideas-title').textContent, title);
+  await follow(() => { w.location.hash = '#daily'; });
+  assert.equal(selected(q), id);
+  assert.match(q('#ideas-output').textContent, /AAA Inc/);
+  q('[data-idea="raisers"]').click();
+  assert.equal(w.location.hash, '#raisers');
+  assert.match(q('#ideas-status').textContent, /dividend history/);
+  q('[data-daily-screen]').click();
+  assert.equal(w.location.hash, '#daily');
+  assert.equal(selected(q), id);
+});
+
+test('an empty or undated snapshot leaves the daily screen unavailable and named screens usable', async t => {
+  const empty = await ideas(t, '2026-12-28', false);
+  assert.match(empty('#ideas-status').textContent, /No screens have matches/);
+  const invalid = await ideas(t, '2026-02-30');
+  assert.match(invalid('#ideas-status').textContent, /no valid date/);
+  assert.equal(invalid('#ideas-output table'), null);
+  invalid('[data-idea="cash"]').click();
+  assert.match(invalid('#ideas-output').textContent, /AAA Inc/);
+  const named = await ideas(t, '2026-12-29', true, '#cash');
+  assert.equal(named('#ideas-title').textContent, 'Cash machines');
+  assert.equal(named('#ideas-line a'), null);
 });
 
 test('fair value clears stale results on invalid assumptions and an empty ticker', async t => {

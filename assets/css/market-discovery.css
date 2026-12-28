@@ -214,3 +214,16 @@ html[data-theme=dark] body main.md{--green:#63d6a9;--red:#ff8b97;--active:#18654
 .md .md-workbench .md-catalog:empty{display:none}
 .md .md-workbench .md-source,.md .md-workbench>.md-tools{max-width:100%}
 .md .md-workbench .md-ticker.md-country{white-space:normal}
+
+/* Keep the top-level market categories in view above the quote tables. */
+@media(max-width:760px) {
+  html body.research-page main#main.md[data-market-board] > .md-nav {
+    display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;
+    padding-block-start:0;align-items:stretch;overflow:visible
+  }
+  html body.research-page main#main.md[data-market-board] > .md-nav a {
+    grid-column:auto;display:grid;place-items:center;min-height:42px;
+    padding:5px 2px!important;white-space:normal;text-align:center;font-size:clamp(12px,3vw,14px);overflow-wrap:anywhere
+  }
+  html body.research-page main#main.md[data-market-board] > .md-nav a[aria-current] {background:var(--soft)!important}
+}

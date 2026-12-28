@@ -72,6 +72,22 @@ async function stocks() {
   if (out.length < 3000) throw new Error('Nasdaq screener returned too few stocks: ' + out.length);
   return {asOf: new Date().toISOString(), fields: ['symbol', 'name', 'price', 'changePct', 'volume', 'marketCap', 'sector', 'industry', 'country', 'ipoYear', 'themes'], rows: out};
 }
+// Nasdaq gives an Eastern wall clock, not a fixed UTC−5 offset. Validate
+// both winter and summer conversions against the exchange's actual time zone.
+function etfTime(raw) {
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4}) (\d{1,2}):(\d{2}):(\d{2}) (AM|PM)$/i.exec(String(raw).trim());
+  if (!m || +m[4] > 12 || +m[4] < 1) throw Error('Unknown Nasdaq ETF timestamp');
+  const hour = +m[4] % 12 + (/pm/i.test(m[7]) ? 12 : 0);
+  const parts = [Number(m[3]),Number(m[1]),Number(m[2]),hour,Number(m[5]),Number(m[6])];
+  const fmt = new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'numeric',
+    day:'numeric',hour:'numeric',minute:'numeric',second:'numeric',hourCycle:'h23'});
+  for (const shift of [4,5]) {
+    const d = new Date(Date.UTC(parts[0],parts[1]-1,parts[2],hour+shift,parts[4],parts[5]));
+    const eastern = Object.fromEntries(fmt.formatToParts(d).map(({type,value}) => [type,Number(value)]));
+    if (['year','month','day','hour','minute','second'].every((k,i) => eastern[k] === parts[i])) return d.toISOString();
+  }
+  throw Error('Invalid Nasdaq ETF timestamp');
+}
 async function etfs() {
   const d = await getJSON('https://api.nasdaq.com/api/screener/etf?tableonly=true&download=true', NASDAQ);
   const rows = d?.data?.data?.rows || d?.data?.rows || [], out = [];
@@ -81,7 +97,7 @@ async function etfs() {
     out.push([sym, name, price, num(r.percentageChange), num(r.oneYearPercentage), ETF_THEMES.filter(([, re]) => re.test(name)).map(([id]) => id)]);
   }
   if (out.length < 500) throw new Error('Nasdaq ETF screener returned too few funds: ' + out.length);
-  return {asOf: d?.data?.dataAsOf ? new Date(d.data.dataAsOf + ' GMT-0500').toISOString() : new Date().toISOString(), fields: ['symbol', 'name', 'price', 'changePct', 'oneYearPct', 'themes'], rows: out};
+  return {asOf: etfTime(d?.data?.dataAsOf), fields: ['symbol', 'name', 'price', 'changePct', 'oneYearPct', 'themes'], rows: out};
 }
 async function crypto(prevCats) {
   const coins = [];
@@ -112,7 +128,13 @@ async function main() {
     etfThemes: ETF_THEMES.map(([id]) => id), cryptoCategories: GECKO_CATS.map(([id, slug]) => ({id, slug}))};
   for (const [key, fn, maxAge] of [['stocks', stocks, 0], ['etfs', etfs, 0], ['crypto', () => crypto(prev?.crypto?.categories), 25 * 60000]]) {
     if (maxAge && prev?.[key] && now - Date.parse(prev[key].asOf) < maxAge) { out[key] = prev[key]; continue; }
-    try { out[key] = await fn(); console.log('[scanner]', key, out[key].rows.length); }
+    try {
+      const next = await fn();
+      if (key === 'etfs' && (Date.parse(next.asOf) > Date.now()+5*60000 ||
+          (Date.parse(prev?.etfs?.asOf) <= now && Date.parse(next.asOf) < Date.parse(prev.etfs.asOf)))) {
+        throw Error('ETF timestamp moved backwards or into the future');
+      }
+      out[key] = next; console.log('[scanner]', key, out[key].rows.length); }
     catch (e) { console.warn('[scanner]', key, 'failed:', e.message); if (prev?.[key]) out[key] = {...prev[key], stale: true}; }
   }
   if (!out.stocks && !out.crypto) throw new Error('No scanner data');
@@ -124,7 +146,7 @@ async function main() {
   const stock = r => ({symbol: r[0], name: r[1], price: r[2], changePct: r[3], volume: r[4], marketCap: r[5]});
   const coin = r => ({symbol: r[1], name: r[2], price: r[3], changePct: r[5], marketCap: r[7], open: r[1] + '-USD'});
   const big = r => r[5] >= 1e10 && Number.isFinite(r[3]);
-  const movers = {version: 1, generatedAt: out.generatedAt, stocksAsOf: out.stocks?.asOf || null, cryptoAsOf: out.crypto?.asOf || null, sources: out.sources,
+  const movers = {version: 1, generatedAt: out.generatedAt, stocksAsOf: out.stocks?.asOf || null, stocksStale: !!out.stocks?.stale, cryptoStale: !!out.crypto?.stale, cryptoAsOf: out.crypto?.asOf || null, sources: out.sources,
     gainers: pick(st, big, (a, b) => b[3] - a[3], 6).map(stock), losers: pick(st, big, (a, b) => a[3] - b[3], 6).map(stock),
     active: pick(st, r => Number.isFinite(r[4]) && r[2] >= 1, (a, b) => b[2] * b[4] - a[2] * a[4], 6).map(stock),
     crypto: pick(cr, r => r[9] && r[9] <= 100 && Number.isFinite(r[5]) && !(r[11] || []).includes('stable'), (a, b) => Math.abs(b[5]) - Math.abs(a[5]), 6).map(coin),
@@ -132,4 +154,4 @@ async function main() {
   await fs.writeFile(path.join(outDir, 'movers.json'), JSON.stringify(movers) + '\n');
 }
 if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });
-module.exports = {THEMES, ETF_THEMES, cleanName};
+module.exports = {THEMES, ETF_THEMES, cleanName, etfTime};

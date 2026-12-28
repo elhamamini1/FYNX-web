@@ -1,7 +1,7 @@
 /* Enhance the existing Finance World header. The phone drawer retains its
    focus handling, language controls and authenticated account actions. */
-import './public-sections.js?v=20261227-checked-2';
-import {namePage} from './page-name.js?v=20261226-investing-2';
+import './public-sections.js?v=20261228-sections-1';
+import {namePage} from './page-name.js?v=20261228-sections-1';
 const {groups} = window.FynxSections;
 const make = (tag, cls, label) => {
   const el = document.createElement(tag);
@@ -24,14 +24,18 @@ const CHIP_ICONS = {
 };
 const page = location.pathname.replace(/\.html$/, '').replace(/^\/[a-z]{2}(?:-[A-Z]{2})?(?=\/)/, '');
 const account = groups.at(-1);
+const paths = new Set(groups.flatMap(group => group.entries.map(e => e.path)));
+// Prefer a specific list or guide over its parent when the address names both.
+const current = [page + location.search + location.hash, page + location.hash, page + location.search].find(p => p !== page && paths.has(p)) || page;
 function sectionList(group, host) {
   const list = make('div','fw-links');
-  for (const {label,path,searchOnly} of group.entries) {
+  for (const {label,path,searchOnly,keywords} of group.entries) {
     const a = make('a','',label);
     a.href = path;
+    if (keywords) a.dataset.keywords = keywords;
     // Listed only while the reader searches the menu, or when it is the page they are on.
     if (searchOnly && page !== path) { a.dataset.searchOnly = ''; a.hidden = true; }
-    if (page === path || page + location.hash === path && location.hash) {
+    if (current === path) {
       a.setAttribute('aria-current','page');
       host.classList.add('fw-current');
     }
@@ -104,7 +108,7 @@ function populate(drawer, form, original) {
   input.placeholder = sports ? 'Search players, teams and sections' : 'Search a ticker, news or tools';
   input.setAttribute('aria-label', input.placeholder);
   if (!sports) input.addEventListener('focus', () => {
-    import('/assets/js/header-search.js?v=20261226-search-3').then(panel => panel.attach(form,input)).catch(() => {});
+    import('/assets/js/header-search.js?v=20261228-sections-1').then(panel => panel.attach(form,input)).catch(() => {});
   }, {once:true});
   function show(personal) {
     news.hidden = personal;
@@ -123,7 +127,9 @@ function populate(drawer, form, original) {
     for (const panel of panels) {
       const entire = panel.firstChild.textContent.toLocaleLowerCase().includes(q);
       for (const a of panel.querySelectorAll('a')) {
-        a.hidden = q && !a.textContent.toLocaleLowerCase().includes(q) ? !entire || 'searchOnly' in a.dataset : !q && 'searchOnly' in a.dataset;
+        const text = (a.textContent + ' ' + (a.dataset.keywords || '')).toLocaleLowerCase();
+        const match = q.split(/\s+/).every(word => text.includes(word));
+        a.hidden = q ? !match && (!entire || 'searchOnly' in a.dataset) : 'searchOnly' in a.dataset;
         if (!a.hidden) count++;
       }
       panel.hidden = !panel.querySelector('a:not([hidden])');
@@ -148,9 +154,8 @@ function phone() {
   const drawer = document.querySelector('#phone-menu .phone-scroll');
   const list = drawer?.querySelector('.phone-list');
   if (!list || drawer.querySelector('.fw-directory')) return;
-  const known = new Set(groups.flatMap(g => g.entries.map(e => e.path)));
   for (const a of list.querySelectorAll(':scope > a,#phone-news a')) {
-    if (known.has(a.pathname+a.hash) && !a.matches('.terminal-account-bell, .phone-terminal')) a.remove();
+    if (paths.has(a.pathname + a.search + a.hash) && !a.matches('.terminal-account-bell, .phone-terminal')) a.remove();
   }
   const extras = list.querySelector('#phone-news');
   if (extras) extras.previousElementSibling.textContent = 'More financial tools';
@@ -197,7 +202,7 @@ export function mount() {
     go.setAttribute('aria-label','Search');
     go.innerHTML = LENS;
     search.append(go,box);
-    box.addEventListener('focus',() => import('/assets/js/header-search.js?v=20261226-search-3').then(panel => panel.attach(search,box)).catch(() => {}),{once:true});
+    box.addEventListener('focus',() => import('/assets/js/header-search.js?v=20261228-sections-1').then(panel => panel.attach(search,box)).catch(() => {}),{once:true});
   }
   left.append(search);
   // On a narrow screen the box does not fit, so a button opens the menu with the cursor in its search.

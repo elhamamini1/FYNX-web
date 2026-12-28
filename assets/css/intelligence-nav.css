@@ -1,0 +1,13 @@
+.md[data-mi] .md-nav {flex-wrap:wrap; gap:0 clamp(12px,1.7vw,27px)}
+.md[data-mi] .md-nav a {padding:11px 0 9px}
+@media(max-width:940px) {
+ .md[data-mi] .md-nav {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;text-align:center}
+ .md[data-mi] .md-nav a {grid-column:auto;font-size:clamp(12px,3vw,14px);padding:8px 0;white-space:normal}
+ .md[data-mi] .md-nav a[aria-current] {background:var(--soft)}
+}
+
+@media(max-width:940px) {
+ .md[data-mi]:not([data-mi=business-schools]) .md-nav{grid-template-columns:repeat(12,minmax(0,1fr))}
+ .md[data-mi]:not([data-mi=business-schools]) .md-nav a{grid-column:span 4}
+ .md[data-mi]:not([data-mi=business-schools]) .md-nav a:nth-child(n+7){grid-column:span 3}
+}

@@ -463,9 +463,9 @@
 
 <link rel="stylesheet" href="/assets/css/api-calculator-pilot.css">
 
-<!-- discovery-assets:start --><link rel="stylesheet" href="/assets/discovery.css?v=20261224-black-1"><script src="/assets/js/discovery.js?v=20261208-discovery-index-1" defer></script><!-- discovery-assets:end -->
+<!-- discovery-assets:start --><link rel="stylesheet" href="/assets/discovery.css?v=20261228-quality-1"><script src="/assets/js/discovery.js?v=20261228-quality-1" defer></script><!-- discovery-assets:end -->
 <!-- discovery-schema:start --><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.fynxfinanceworld.com/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://www.fynxfinanceworld.com/explore?category=Tools"},{"@type":"ListItem","position":3,"name":"Forex Position Size & Risk Calculator","item":"https://www.fynxfinanceworld.com/tools/position-size"}]}</script><!-- discovery-schema:end -->
-<!-- company-products:assets:start --><link rel="stylesheet" href="/assets/css/company-products.css?v=20261224-black-1"><script src="/assets/js/company-products-data.js?v=20261220-funds-1" defer></script><script src="/assets/js/company-products.js?v=20261224-business-review-1" defer></script><!-- company-products:assets:end -->
+<!-- company-products:assets:start --><link rel="stylesheet" href="/assets/css/company-products.css?v=20261224-black-1"><script src="/assets/js/company-products-data.js?v=20261228-quality-1" defer></script><script src="/assets/js/company-products.js?v=20261228-quality-1" defer></script><!-- company-products:assets:end -->
 
 <link rel="stylesheet" href="/assets/css/product-seo.css?v=20261224-account-invite-1">
 
@@ -857,7 +857,7 @@
        RISK
     ========================== */
     function riskAmountFromPercent(balance, riskPercent){
-      return balance * (riskPercent / 100.0);
+      return new Decimal(String(balance)).times(String(riskPercent)).div(100).toNumber();
     }
 
     function renderStreaks(bal, risk){
@@ -923,10 +923,11 @@
       if (!res.ok) throw new Error("Network error");
       const data = await res.json();
       const val = data && (data.rates?.[to]);
-      const num = Number(val);
+      const num = val;
       if (!Number.isFinite(num) || num <= 0) throw new Error("Bad rate");
       const observed = typeof data.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(data.date) ? Date.parse(data.date + "T00:00:00Z") : NaN;
-      if (!Number.isFinite(observed) || Date.now() - observed > 7 * 86400000 || observed > Date.now() + 86400000 || (data.base && data.base !== from)) throw new Error("Invalid or old reference observation");
+      if (!Number.isFinite(observed) || new Date(observed).toISOString().slice(0, 10) !== data.date ||
+          Date.now() - observed > 7 * 86400000 || observed > Date.now() || (data.base != null && data.base !== from)) throw new Error("Invalid or old reference observation");
       if (onDate) onDate(data.date);
       return num;
     }
@@ -1006,13 +1007,19 @@
       if (base === "USD") return pipValueQuote / price;
       const manualRate = readNumber(document.getElementById("quoteUsdRate").value);
       const qToUsd = manualRate > 0 ? manualRate : await fxConvert(quote, "USD");
-      return pipValueQuote * qToUsd;
+      return new Decimal(String(pipValueQuote)).times(String(qToUsd)).toNumber();
     }
 
-    function positionSizeLots(riskUSD, stopPips, pipValueUSD){
-      if (riskUSD <= 0 || stopPips <= 0 || pipValueUSD <= 0) return null;
+    function positionSizeLots(riskUSD, stopPips, pipValueUSD, pair, price){
+      if (![riskUSD, stopPips, pipValueUSD].every(value => Number.isFinite(value) && value > 0)) return null;
       const D = Decimal.clone({precision:256});
-      return new D(String(riskUSD)).div(new D(String(stopPips)).mul(String(pipValueUSD))).div('0.01').plus('1e-9').floor().mul('0.01').toNumber();
+      // Keep the quote conversion as a ratio for USD-base pairs. Rounding its reciprocal
+      // before applying the lot increment can put an exact boundary on the wrong side.
+      const usdBase = pair?.startsWith("USD/") && price > 0;
+      const budget = new D(String(riskUSD)).mul(usdBase ? String(price) : 1);
+      const pip = usdBase ? new D(String(pipSizeForPair(pair))).mul(contractSizeForPair(pair)) : new D(String(pipValueUSD));
+      const stepRisk = pip.mul(String(stopPips)).mul('0.01');
+      return budget.dividedToIntegerBy(stepRisk).mul('0.01').toNumber();
     }
 
     function positionSizeUnits(lots, pair){
@@ -1054,7 +1061,7 @@
         if (url) setTimeout(() => URL.revokeObjectURL(url), 1500);
       }
     });
-    function renderStopTable(riskUSD, stopPips, pvUSD, pair){
+    function renderStopTable(riskUSD, stopPips, pvUSD, pair, price){
       stopTableCsv = "";
       stopsExport.disabled = true;
       stopsExportStatus.textContent = "";
@@ -1067,7 +1074,7 @@
       stops.sort((a, b) => a - b);
       const money = n => "$" + n.toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2});
       const rows = stops.map(sp => {
-        const lots = positionSizeLots(riskUSD, sp, pvUSD);
+        const lots = positionSizeLots(riskUSD, sp, pvUSD, pair, price);
         const loss = lots ? Math.round(lots * sp * pvUSD * 100) / 100 : null;
         const unused = lots ? Math.max(0, Math.round((riskUSD - loss) * 100) / 100) : null;
         return {sp, lots, loss, unused, yours: sp === stopPips};
@@ -1139,7 +1146,7 @@
         if (!isCurrent()) return;
         if (!pvUSD || pvUSD <= 0) return setMessage(`Could not compute pip value for ${pair}.`);
 
-        const lots = positionSizeLots(riskUSD, stopPips, pvUSD);
+        const lots = positionSizeLots(riskUSD, stopPips, pvUSD, pair, usedPrice);
         if (lots === null || !Number.isFinite(lots) || lots < 0) return setMessage("Could not calculate position size.");
 
         if (lots === 0) setMessage('This budget is below 0.01 lot at the supplied stop. No position fits this display increment.');
@@ -1156,7 +1163,8 @@
 
         els.pipOut.textContent = fmt(pvUSD, 2);
         els.usedPriceOut.textContent = displayedPrice(pair, usedPrice);
-        renderStopTable(riskUSD, stopPips, pvUSD, pair);
+        if (base === "USD") renderStopTable(riskUSD, stopPips, pvUSD, pair, usedPrice);
+        else renderStopTable(riskUSD, stopPips, pvUSD, pair);
       } catch (e){
         if (isCurrent()) setMessage("Could not compute pip value (conversion failed).");
       } finally{
@@ -1185,7 +1193,8 @@
     }
     function savePresets(list){
       if(sharedPresets?.sync.uid){const old=loadPresets(),next=list.map(p=>({...p,id:p.id||crypto.randomUUID(),calculator:'position-size'}));const changes=[...next.map(p=>({domain:'calculatorPresets',id:p.id,data:p})),...old.filter(p=>!next.some(n=>n.id===p.id)).map(p=>({domain:'calculatorPresets',id:p.id,deleted:true}))];sharedPresets.saveMany(changes).then(()=>renderPresets()).catch(error=>setMessage(error.message));return;}
-      localStorage.setItem(PRESET_KEY, JSON.stringify(list));
+      try { localStorage.setItem(PRESET_KEY, JSON.stringify(list)); }
+      catch { setMessage("This browser could not save the preset change. Check storage settings."); return false; }
     }
     import('/assets/js/account-sync.js?v=20261210-sync-quota-1').then(api=>{sharedPresets=api;api.subscribe(()=>renderPresets());}).catch(()=>{});
 
@@ -1234,7 +1243,9 @@
         riskPercent: els.riskPercent.value,
         riskDollars: els.riskDollars.value,
         stopPips: els.stopPips.value,
-        manualPrice: els.manualPrice.value
+        manualMode: manualMode || isGoldPair(els.pair.value),
+        manualPrice: manualMode || isGoldPair(els.pair.value) ? els.manualPrice.value : "",
+        quoteUsdRate: document.getElementById("quoteUsdRate").value
       };
     }
 
@@ -1243,7 +1254,10 @@
       const p = presets[i];
       if (!p) return;
 
+      if (p.pair && !pairs.includes(p.pair)) return setMessage("This saved pair is no longer available.");
       els.pair.value = p.pair || els.pair.value;
+      researchPair();
+      setStopPipsDecimals();
       els.balance.value = p.balance ?? els.balance.value;
 
       usePercentRisk = !!p.usePercentRisk;
@@ -1254,12 +1268,13 @@
 
       els.stopPips.value = p.stopPips ?? els.stopPips.value;
       els.manualPrice.value = p.manualPrice ?? "";
-      document.getElementById("quoteUsdRate").value = "";
+      manualMode = p.manualMode === true || (p.manualMode == null && !!els.manualPrice.value.trim());
+      document.getElementById("quoteUsdRate").value = p.quoteUsdRate ?? "";
 
       clearResults();
       computeAccountRiskUSD();
       startAutoUpdates();
-      setMessage("");
+      if (manualMode || isGoldPair(els.pair.value)) setMessage("Saved manual assumptions restored. Check prices and conversion rates before calculating.");
     }
 
     function deletePreset(i){
@@ -1280,7 +1295,7 @@
       if (!cur.name) return setMessage("Preset name is required.");
 
       presets.push(cur);
-      savePresets(presets);
+      if (savePresets(presets) === false) return;
       els.presetName.value = "";
       renderPresets();
     }
@@ -1362,7 +1377,7 @@
         els.priceStatus.textContent = "Manual";
         setMessage("Use your broker’s current price. Cross pairs also require a quote-to-USD rate.");
       });
-      els.refreshBtn.addEventListener("click", () => { clearResults(); manualMode = false; refreshPrice(); });
+      els.refreshBtn.addEventListener("click", () => { clearResults(); manualMode = false; startAutoUpdates(); });
       els.calcBtn.addEventListener("click", calculate);
 
       els.savePresetBtn.addEventListener("click", savePreset);

@@ -11,9 +11,14 @@ const page = key => new JSDOM(read(key + '.html')).window.document;
 
 test('All topics lists every menu destination once', () => {
   const links = [...page('topics').querySelectorAll('#cp-topic-list a')].map(a => a.getAttribute('href').replace(/(.)\/$/, '$1'));
-  const tools = require('../assets/resource-index.json').map(e => e.url)
-    .filter(url => /^\/(?:tools|personal-finance|corporate-finance|public-finance|financial-system|crypto|markets|research)\/[a-z0-9-]+$/.test(url) && url !== '/research/my-note');
-  const want = [...new Set(groups.flatMap(g => g.entries.map(e => e.path.replace(/(.)\/$/, '$1'))).concat(tools))].filter(p => p !== '/' && p !== '/topics');
+  const resources = require('../assets/resource-index.json').map(e => e.url);
+  const hubs = ['/edge-radar/', '/quant-analyst', '/calculator', '/terminal', '/macro-desk', '/markets/',
+    '/learn', '/trading-psychology', '/risk-management', '/api/', '/explore'];
+  for (const hub of hubs) assert.ok(resources.includes(hub), 'Missing public workspace ' + hub);
+  const tools = resources.filter(url => /^\/(?:tools|personal-finance|corporate-finance|public-finance|financial-system|crypto|markets|research)\/[a-z0-9-]+$/.test(url) && url !== '/research/my-note');
+  const paths = groups.flatMap(g => g.entries.map(e => e.path)).concat(tools, hubs);
+  const want = [...new Set(paths.map(p => p.replace(/(.)\/$/, '$1')))].filter(p => p !== '/' && p !== '/topics');
+  assert.equal(links.length, new Set(links).size, 'Duplicate topic destination');
   for (const url of ['/tools/structured-notes','/corporate-finance/cost-of-capital','/personal-finance/advisor-costs','/research/studies']) assert.ok(links.includes(url),url);
   assert.deepEqual([...links].sort(), want.sort(), 'run: node scripts/build-company-pages.cjs');
 });
@@ -49,6 +54,7 @@ test('topics search accepts ordinary spellings, and clearing a filter restores n
       input.dispatchEvent(new doc.defaultView.Event('input'));
       return [...doc.querySelectorAll('#cp-topic-list li:not([hidden]) a')].map(a => a.getAttribute('href'));
     };
+    assert.deepEqual(find('market research tools and data directory'), ['/markets']);
     assert.ok(find('401k').includes('/news/401k-ira'));
     assert.ok(find('structured notes').includes('/tools/structured-notes'));
     assert.ok(find('working capital').includes('/corporate-finance/working-capital'));

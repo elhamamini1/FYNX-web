@@ -131,7 +131,13 @@
     function restore(){const params=new URLSearchParams(location.search);input.value=params.get('q')||'';selected=allowed.has(params.get('category'))?params.get('category'):'All';}
     // Short tokens (rsi, atr, pip) must start a word, so "rsi" no longer matches "conversion".
     const wordsOf=s=>s.split(/[^a-z0-9]+/).filter(Boolean);
-    const info=cards.map(card=>{const text=normalize(card.dataset.search||''),title=normalize(card.querySelector('h2').textContent);return {text,title,words:wordsOf(text+' '+title),joined:wordsOf(text).join(' ')+' '+wordsOf(title).join(' ')};});
+    const resources=cards.map(card=>({url:normalizeResource(card.dataset.resourceUrl||''),link:card.querySelector('h2 a')}));
+    const info=cards.map((card,i)=>{
+      const slug=resources[i].url.split('/').filter(Boolean).at(-1)||'';
+      const text=normalize((card.dataset.search||'')+' '+slug.replace(/-/g,' '));
+      const title=normalize(card.querySelector('h2').textContent);
+      return {text,title,words:wordsOf(text+' '+title),joined:wordsOf(text).join(' ')+' '+wordsOf(title).join(' ')};
+    });
     // Joined spellings ("breakeven", "stoploss", "positionsize") also match "break-even", "stop loss", "position size".
     const joinedHit=(t,row)=>t.length>=6&&/^[a-z0-9]+$/.test(t)&&new RegExp('(^| )'+t.split('').join(' ?')).test(row.joined);
     const hit=(t,row)=>t.length<=3&&/^[a-z0-9]+$/.test(t)?row.words.some(w=>w.startsWith(t)):(row.text.includes(t)||row.title.includes(t)||joinedHit(t,row));
@@ -171,12 +177,23 @@
       vocab.forEach((n,w)=>consider(n,w));if(t.length>=6)pairs.forEach((n,w)=>{if(!vocab.has(w))consider(n,w,1);});
       return best;
     }
-    const matches=(tokens,i)=>tokens.every(t=>[t,...(synonyms[t]||[])].some(word=>hit(word,info[i])));
+    // Reuse header aliases, including individual screens. Match only pages
+    // already in Explore. Saving still bookmarks the original resource.
+    let lookup,pending,related=new Map();
+    const matches=(tokens,i)=>related.has(resources[i].url)||tokens.every(t=>[t,...(synonyms[t]||[])].some(word=>hit(word,info[i])));
     const inView=card=>isPublished(card)&&(selected==='All'||selected===card.dataset.category||(selected==='Saved'&&saved.has(normalizeResource(card.dataset.resourceUrl))));
     filterLibrary=()=>{
       const grid=library.querySelector('.discovery-grid'), active=document.activeElement;
       const cardFocus=grid.contains(active)?active:null;
       const query=input.value.trim();let tokens=normalize(query).replace(/\btake[\s-]+profits?\b/g,'takeprofit').split(/\s+/).filter(Boolean),fixed=null;
+      if(query.length>1&&!lookup&&!pending){
+        pending=import('./header-search.js?v=20261228-quality-1').then(module=>{
+          if(!library.isConnected)return;
+          lookup=value=>module.directoryLinks(value,resources,false);
+          filterLibrary();
+        }).catch(()=>{}).finally(()=>{pending=null;});
+      }
+      related=query.length>1&&lookup?lookup(query):new Map();
       const countFor=list=>cards.reduce((n,card,i)=>n+(matches(list,i)&&inView(card)?1:0),0);
       if(tokens.length&&!countFor(tokens)){const alt=tokens.map(correct);if(alt.join(' ')!==tokens.join(' ')&&countFor(alt)){fixed=alt.join(' ');tokens=alt;}}
       let count=0;
@@ -184,7 +201,20 @@
         const visible=matches(tokens,i)&&inView(card);
         card.hidden=!visible;if(visible)count++;
         const row=info[i],titleWords=wordsOf(row.title);
-        return {card,i,score:tokens.reduce((n,t)=>n+(titleWords.some(w=>w.startsWith(t))?10:row.title.includes(t)||(t.length>=6&&titleWords.join('').includes(t))?6:0),0)+(card.dataset.category==='Tools'&&tokens.length?1:0)};
+        const link=related.get(resources[i].url),a=resources[i].link;
+        if(a&&link&&link.href!==resources[i].url){
+          a.dataset.originalHref ||= a.getAttribute('href');
+          a.setAttribute('href',link.href);
+          let caption=card.querySelector('[data-screen-name]');
+          if(!caption){
+            caption=document.createElement('strong');caption.dataset.screenName='';a.prepend(caption);
+          }
+          caption.textContent=link.label+' · ';
+        }else if(a?.dataset.originalHref){
+          a.setAttribute('href',a.dataset.originalHref);delete a.dataset.originalHref;
+          a.querySelector('[data-screen-name]')?.remove();
+        }
+        return {card,i,score:(link&&link.href!==resources[i].url?12:0)+tokens.reduce((n,t)=>n+(titleWords.some(w=>w.startsWith(t))?10:row.title.includes(t)||(t.length>=6&&titleWords.join('').includes(t))?6:0),0)+(card.dataset.category==='Tools'&&tokens.length?1:0)};
       });
       ranked.sort((a,b)=>b.score-a.score||a.i-b.i).forEach(row=>grid.append(row.card));
       const label=`${count} ${count===1?'resource':'resources'}`;

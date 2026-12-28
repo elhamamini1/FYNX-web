@@ -1,0 +1,67 @@
+/* Fund views and expiration agenda share the site’s market-discovery tokens. */
+.fc .fc-tabs{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 16px}
+.fc .fc-tabs a{padding:10px 14px;border:1px solid var(--line);border-radius:5px;text-align:center}
+.fc .fc-tabs a[aria-current]{color:white!important;border-color:var(--active);background:var(--active)}
+.fc .md-nav a:last-child{white-space:normal}
+.fc #fc-status{margin:14px 0}
+.fc #fc-results>.md-meta{margin:0 0 12px}
+.fc .md-pager h2{margin-right:6px!important}
+.fc .fc-fund,.fc .fc-etf{max-width:clamp(230px,37vw,590px);white-space:normal;overflow-wrap:anywhere}
+.fc .fc-fund summary{cursor:pointer;font-weight:620;line-height:1.45;color:var(--green)}
+.fc .fc-fund[open] summary,.fc .fc-fund[open] .fc-classes{margin-bottom:8px}
+.fc .fc-classes{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));margin-top:6px;font-size:13px}
+.fc .fc-classes span{display:flex;justify-content:space-between;gap:8px;background:var(--soft);padding:5px}
+.fc .fc-etf small{max-width:unset}
+.fc .fc-agenda{border-top:2px solid var(--fynx-text)}
+.fc .fc-date{display:grid;grid-template-columns:minmax(175px,1fr) minmax(145px,.9fr) 3fr;align-items:center;gap:10px 20px;border-bottom:1px solid var(--line);padding:14px 4px}
+.fc .fc-date h2{font-size:17px!important}
+.fc .fc-date:hover,.fc .fc-today{background:var(--soft)}
+.fc .fc-today time{color:var(--green)}
+.fc .fc-links{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.fc .fc-links a{display:inline-flex;align-items:center;padding:5px 10px;border:1px solid var(--line);border-radius:4px;background:var(--paper)}
+.fc :is(button,summary,select,a):focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.fc .fc-toggle{display:none}
+@media(max-width:760px){
+ .md.fc .md-title{padding-top:14px;gap:4px;position:relative}
+ html body[data-fynx-terminal].research-page main.md.fc .md-title h1{font-size:26px!important;line-height:1.1!important;margin:0 0 9px!important;padding-right:88px}
+ .md.fc .md-title p{font-size:13px}
+ .md.fc .md-title .md-commands{position:absolute;right:0;top:12px}
+ .md.fc #desk-tool>.md-tools{margin:8px 0}
+ .md.fc #desk-tool .md-tools select{padding:8px}
+ .md.fc .fc-mutual label:has(input[type=search]){flex-basis:140px}
+ .md.fc .fc-toggle{display:block}
+ .md.fc .fc-mutual:not(.fc-expanded)>:nth-child(n+3){display:none}
+ .md.fc #fc-status{margin:8px 0}
+ .md.fc .md-pager h2{font-size:18px!important}
+ .md.fc .md-pager{margin:10px 0}
+ .md.fc .md-pager button{padding-inline:8px}
+ .md.fc #fc-controls:not(.fc-mutual) label:nth-child(n+2){flex-basis:100%}
+
+ .md.fc .md-nav{grid-template-columns:repeat(4,1fr);align-items:stretch}
+ .md.fc .md-nav a{grid-column:span 1;display:grid;align-items:center;white-space:normal}
+ .fc .fc-tabs{display:grid;grid-template-columns:repeat(2,1fr)}
+ .fc .fc-tabs a{display:grid;align-content:center;padding:8px 4px;font-size:13px}
+ .fc .fc-date{grid-template-columns:1fr 1fr;align-items:start;column-gap:10px}
+ .fc .fc-date h2{font-size:15px!important}
+ .fc .fc-links{grid-column:1/-1}
+ .fc .fc-links a{min-height:40px}
+ .fc .md-pager h2{width:100%}
+}
+@media(max-width:620px){
+ .md.fc table,.md.fc tbody{display:block}
+ .md.fc thead{position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px}
+ .md.fc tbody tr{display:grid;align-items:baseline;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line);padding:12px 0;gap:8px}
+ .md.fc tbody .fc-fund,.md.fc tbody .fc-etf{max-width:100%}
+ .md.fc tbody td{border:none;font-size:13px;padding:0;text-align:left;white-space:normal;overflow-wrap:anywhere}
+ .md.fc table.fc-ranked tbody tr{grid-template-columns:22px repeat(3,minmax(0,1fr))}
+ .md.fc table.fc-ranked td:nth-child(2){grid-column:2/-1}
+ .md.fc table.fc-ranked td:nth-child(3){grid-column:2}
+ .md.fc table:not(.fc-ranked) td:first-child{grid-column:1/-1}
+ .md.fc table.fc-ranked td:nth-child(n+3)::before,.md.fc table:not(.fc-ranked) td:nth-child(n+2)::before{display:block;content:attr(data-label);color:var(--muted);font-weight:400;font-size:11px;margin-bottom:2px}
+}
+@media(max-width:360px){
+ .md.fc table.fc-ranked tbody tr{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .md.fc table.fc-ranked td:first-child{display:none}
+ .md.fc table.fc-ranked td:nth-child(2){grid-column:1/-1}
+ .md.fc table.fc-ranked td:nth-child(3){grid-column:1}
+}
