@@ -178,21 +178,47 @@
     async checkup() {
       const KEY = 'fynx.desk.checkup.v1', form = $('#check-form'), out = $('#check-output'), status = $('#check-status'), area = form.elements.holdings, saved = D.store.get(KEY, ''); if (typeof saved === 'string' && saved) { area.value = saved.slice(0, 5000); form.elements.keep.checked = true; }
       const keep = () => { if (form.elements.keep.checked) D.store.set(KEY, area.value.slice(0, 5000)); else try { localStorage.removeItem(KEY); } catch (_) {} };
-      async function run() {
-        const {rows, bad} = C.parseHoldings(area.value); keep(); if (!rows.length) { out.replaceChildren(); status.textContent = 'Add at least one line, for example: AAPL 20'; area.focus(); return; }
+      let revision=0;
+      const watch=el('button',{type:'button',id:'watchlist',class:'secondary'},'Check saved watchlist positions');
+      form.querySelector('.actions').append(watch);
+      watch.addEventListener('click',()=>{
+        const positions=D.store.get('fynx.market.positions.1',{});
+        const entries=positions&&typeof positions==='object'&&!Array.isArray(positions)?Object.entries(positions):[];
+        const rows=[],bad=[];
+        for(const [symbol,p] of entries){
+          if(!/^[A-Z][A-Z0-9.-]{0,15}$/.test(symbol)||!finite(p?.units)||p.units<=0||p.units>1e12)bad.push(symbol);
+          else rows.push({symbol:symbol.replace('-','.'),amount:p.units,dollars:false});
+        }
+        run({rows,bad});
+      });
+      area.addEventListener('input',()=>{revision++;out.replaceChildren();status.textContent='';});
+      async function run(readOnly) {
+        const request=++revision;
+        const {rows, bad} = readOnly||C.parseHoldings(area.value);
+        if(!readOnly)keep();
+        if(readOnly&&!rows.length){out.replaceChildren();status.textContent='No valid positions in this browser. Add shares in My market watchlist. Stars and price targets alone have no position weight.';return;}
+        if (!rows.length) { out.replaceChildren(); status.textContent = 'Add at least one line, for example: AAPL 20'; area.focus(); return; }
         status.textContent = ''; out.replaceChildren(D.loading('Checking your holdings…'));
         try {
           const [scan, q, d] = await Promise.all([scanner(), invest('quality.json'), invest('dividends.json').catch(() => null)]), list = C.universe(scan, q, d), all = (scan.stocks?.rows || []).map(r => C.company(r, q.companies[r[0]], d?.companies?.[r[0]])), r = C.portfolio(rows, all, scan.etfs?.rows, C.sectorPE(list));
-          const skipped = [...bad.map(b => `“${b}” could not be read`), ...(r.missing.length ? [`${r.missing.join(', ')} not found among US-listed stocks and funds`] : [])]; status.textContent = `${r.rows.length} holding${S(r.rows.length)} checked. ${skipped.length ? 'Left out: ' + skipped.join('; ') + '. ' : ''}${asOf(scan, q)}`; if (!r.total) { out.replaceChildren(D.empty('Nothing to check yet', 'None of these tickers were found.')); return; }
+          if(request!==revision)return;
+          const skipped = [...bad.map(b => `“${b}” could not be read`), ...(r.missing.length ? [`${r.missing.join(', ')} not found among US-listed stocks and funds`] : [])]; status.textContent = (readOnly?'Watchlist · read-only · positions with shares only. ':'')+`${r.rows.length} holding${S(r.rows.length)} checked. ${skipped.length ? 'Left out: ' + skipped.join('; ') + '. ' : ''}${asOf(scan, q)}`; if (!r.total) { out.replaceChildren(D.empty('Nothing to check yet', 'None of these tickers were found.')); return; }
           const icon = {risk: ['!', 'Risk: '], watch: ['•', 'Watch: '], good: ['✓', 'Good: ']};
           if (window.FynxValuation) for(const x of r.rows)Object.assign(x,window.FynxValuation.screen(x,scan.stocks?.asOf));
+          const scenario=el('select',{'aria-label':'Holding scenario'},['Bear','Base','Bull'].map((name,i)=>el('option',{value:i,selected:i===1},name)));
+          const summary=el('p',{'aria-live':'polite',class:'muted small'});
+          const exposure=()=>{
+            const a=window.FynxValuation.exposure(r.rows,scenario.selectedIndex);
+            summary.textContent=share(a.coverage)+' of priced USD holdings covered. '+(a.covered?D.money(a.covered)+' market value vs '+D.money(a.modeled)+' modeled ('+share(a.gap)+') for those holdings only. ':'No eligible values. ')+(a.excluded.length?'Uncovered · '+a.excluded.join(', ')+'. ':'')+'Uses Stock Ideas assumptions. Unpriced holdings are excluded.';
+          };
+          if(window.FynxValuation?.exposure){scenario.onchange=exposure;exposure();}
           out.replaceChildren(D.metrics([['Total value', D.money(r.total, 0), `${r.rows.length} holding${S(r.rows.length)}`], ['Acts like', `${plain(r.effective)} holdings`, 'if they were all the same size'], ['Combined P/E', plain(r.pe), `covers ${share(r.covered, 0)} of the total`], ['Dividends a year', D.money(r.income, 0), `${share(r.yield)} of the total, stocks only`]]),
             el('div', {class: 'iv-flags'}, el('h3', null, 'What stands out'), r.flags.map(f => el('div', {class: 'iv-flag ' + f.level}, el('b', {'aria-hidden': 'true'}, icon[f.level][0]), el('div', null, el('strong', null, el('span', {class: 'dk-sr'}, icon[f.level][1]), f.title), el('p', null, f.text))))),
             el('h3', null, 'Where the money sits'), el('div', {class: 'iv-weights'}, r.sectors.map(([n, w]) => el('div', null, el('span', null, n), el('i', {'aria-hidden': 'true'}, el('b', {style: `width:${(w / r.sectors[0][1] * 100).toFixed(1)}%`})), el('em', null, share(w))))),
-            el('div', {class: 'table-caption'}, el('h3', null, 'Each holding')),el('p',{class:'muted small'},'Base FCFF coverage · '+share(r.rows.filter(x=>x.estimate>0).reduce((s,x)=>s+x.weight,0))+' of priced USD holdings. Unavailable holdings are excluded. Estimates use the Stock Ideas assumptions.'), wide(D.table('Holdings', [{label: 'Holding', cell: x => x.fund ? el('span', null, x.symbol, el('small', null, x.name)) : stock(x.symbol, x.name)}, {label:'FCFF range / share',num:true,cell:x=>x.estimate>0?x.range:'Uncovered'},{label:'Base gap',num:true,cell:x=>share(x.gap)},{label: 'Weight', num: true, cell: x => share(x.weight)}, {label: 'Value', num: true, cell: x => D.money(x.value, 0)}, {label: 'P/E', num: true, cell: x => x.fund ? 'Fund' : x.ni < 0 && x.usable ? 'Loss' : plain(x.pe)}, {label: 'Sales growth', num: true, cell: x => D.pct(x.sales1, 0), tone: x => D.tone(x.sales1)}, {label: 'Dividend yield', num: true, cell: x => share(x.yield)}, {label: 'Health score', num: true, cell: x => x.pio?.known >= 7 ? `${x.pio.score} of ${x.pio.known}` : '—'}], r.rows)), r.noFacts.length ? el('p', {class: 'method-note'}, `No usable annual figures for ${r.noFacts.join(', ')}. They count in the weights but not in the ratios.`) : '');
-        } catch (e) { console.warn('[investing]', e.message); out.replaceChildren(D.failed('The company figures', run)); }
+            el('div', {class: 'table-caption'}, el('h3', null, 'Each holding')),window.FynxValuation?.exposure?el('div',null,el('label',null,'FCFF coverage by scenario',scenario),summary):null, wide(D.table('Holdings', [{label: 'Holding', cell: x => x.fund ? el('span', null, x.symbol, el('small', null, x.name)) : stock(x.symbol, x.name)}, {label:'Price · USD',num:true,cell:x=>D.money(x.price)},{label:'FCFF range / share',num:true,cell:x=>x.estimate>0?x.range:'Uncovered'},{label:'Base gap',num:true,cell:x=>share(x.gap)},{label: 'Weight', num: true, cell: x => share(x.weight)}, {label: 'Value', num: true, cell: x => D.money(x.value, 0)}, {label: 'P/E', num: true, cell: x => x.fund ? 'Fund' : x.ni < 0 && x.usable ? 'Loss' : plain(x.pe)}, {label: 'Sales growth', num: true, cell: x => D.pct(x.sales1, 0), tone: x => D.tone(x.sales1)}, {label: 'Dividend yield', num: true, cell: x => share(x.yield)}, {label: 'Health score', num: true, cell: x => x.pio?.known >= 7 ? `${x.pio.score} of ${x.pio.known}` : '—'}], r.rows)), r.noFacts.length ? el('p', {class: 'method-note'}, `No usable annual figures for ${r.noFacts.join(', ')}. They count in the weights but not in the ratios.`) : '');
+        } catch (e) { console.warn('[investing]', e.message); if(request===revision)out.replaceChildren(D.failed('The company figures',()=>run(readOnly))); }
       }
-      form.addEventListener('submit', e => { e.preventDefault(); run(); }); form.elements.keep.addEventListener('change', keep); $('#check-example').addEventListener('click', () => { form.elements.keep.checked = false; area.value = 'AAPL 20\nMSFT 12\nNVDA 40\nJPM 15\nKO 35\nPFE 60\nF 100\nVOO $5000'; run(); }); $('#check-clear').addEventListener('click', () => { area.value = ''; form.elements.keep.checked = false; keep(); out.replaceChildren(); status.textContent = 'Cleared.'; area.focus(); });
+      form.addEventListener('submit', e => { e.preventDefault(); run(); }); form.elements.keep.addEventListener('change', keep); $('#check-example').addEventListener('click', () => { form.elements.keep.checked = false; area.value = 'AAPL 20\nMSFT 12\nNVDA 40\nJPM 15\nKO 35\nPFE 60\nF 100\nVOO $5000'; run(); }); $('#check-clear').addEventListener('click', () => { revision++;area.value = ''; form.elements.keep.checked = false; keep(); out.replaceChildren(); status.textContent = 'Cleared.'; area.focus(); });
     },
 
     social() {

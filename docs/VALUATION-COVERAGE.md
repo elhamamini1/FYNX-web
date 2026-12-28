@@ -22,7 +22,7 @@ The release packages must carry both new model modules alongside the consumer co
 | D | Cost of capital | Connect | Free /corporate-finance/cost-of-capital and the WACC section in /tools/fair-value#model | Kept beta and capital structure tools. Added value weights, preferred shares, country adjustments, usable interest tax shield, before and after rates, application and undo. | 7.50% fixture passed. User supplies rates, beta and matching horizon. No automatic sourced debt curve or beta history. |
 | E | Leveraged buyouts | Build | Free /corporate-finance/mergers-and-lbo#lbo · Professional Sponsor buyout in Pro or Terminal VALUE → Saved models & deals | Kept mergers and quick checks. Added two tranches, maturity, payment order, minimum cash, sweep, rollover, refinancing, covenants, distributions, bridge and exit grid. | Tested repayment to 30, 2× and 14.8698%, plus shortage and covenant logic. Assumes annual flows, opening debt interest and no emergency borrowing. |
 | F | Startup and private companies | Improve | Free /corporate-finance/startup-funding · Professional Two funding rounds · manual public DCF | Preserved public SAFE, round and waterfall tools. Added one SAFE, pool timing, two rounds, dilution, ownership, pro rata exits, separate sales and ARR and venture return hurdle. | 8 plus 2 gives 10 and 20% new ownership. Timing, conversion and exit conservation passed. Negotiated stacked liquidation preferences stay outside the new two-round schedule. |
-| G | Screens and read-only holdings | Connect | Free /markets/stock-ideas#below-model and /tools/portfolio-checkup · IDEAS below-model · Professional Saved screen and peer group | Kept existing lists. Added eligible FCFF screen, quote stamp, sorting, paging, ticker handoff, holding weights, ranges and coverage. Professional saves filters and refreshes on reopen. | Archived snapshot gave 110 matches among 667 eligible of 5,792 issuers. No new live threshold notifications, point-in-time archives or broker aggregation. Missing holdings are excluded. |
+| G | Screens and read-only holdings | Connect | Free /markets/stock-ideas#below-model, /markets/watchlist and /tools/portfolio-checkup#watchlist · IDEAS below-model · Professional Saved screen and peer group | Kept existing lists. Added eligible FCFF screen, quote stamp, sorting, paging, ticker handoff, holding weights, ranges and coverage. Professional saves filters and refreshes on reopen. Review a fixed price target before saving to the existing watchlist. Run three valuation scenarios on saved positions without changing the holdings. | Archived snapshot gave 110 matches among 667 eligible of 5,792 issuers. Watchlist review, cancellation, cross-tab conflict, read-only holdings and 71.7% priced coverage passed. Simulated repeat-crossing and opt-out checks passed. No real delivery or broker aggregation. |
 | H | Modeling education and research | Build and connect | Free /learn/paths#modeling · /schools#modeling · /events#seminars · existing Terminal COURSE | Retained existing course IDs, glossary, quizzes and portfolio assignments. Added five paths, 31 worked cases, three recordings, statistics and finance labs, original teaching resources and formula exports. | Verified exercise results, captions, playback, seeking, slide download, recalculation and test event export. Advanced deal execution requires Professional. No teaching sessions invented. |
 
 ## All 47 entries
@@ -102,6 +102,7 @@ The release packages must carry both new model modules alongside the consumer co
 | Peers | 6×, 8×, 10× on 20 EBITDA, less 40 net debt, divided by 10 shares | 8× median · 160 EV · 12 per share. Exclusions and duplicate handling tested. |
 | Buyout | Entry 100 funded with 50 debt and 50 sponsor equity. Five annual payments of 4 reduce debt to 30. Exit EV 130. | 100 sponsor proceeds · 2.00× MOIC · 14.8698355% annual IRR. |
 | Startup | 8 pre-money plus 2 primary capital, no other issuance | 10 post-money · 80% original holders · 20% new investor. |
+| Read-only positions | Use five AAPL shares, one VOO share and an unknown symbol in the archived US snapshot. | The priced holdings total 2,409.03. Only AAPL is modeled. Its 1,728.35 market value compares with 420.71, 556.59 or 754.42. The uncovered fund is excluded from that comparison. |
 | Annual changes | Change first year growth from +10 to +20 points in Stages B3 on the annual example. Other changes stay fixed. | 21.00387553 becomes 23.09513694. Tested 5-year quick and 10-year detailed Excel forecasts, the Pro annual editor and a Terminal rerun. |
 | Edited Excel | Change growth in Assumptions B4 from 0 to 8 | 14.0611 / 18.0000 / 23.2082 becomes 20.2617 / 25.7143 / 32.9013. All six outputs agree with the same forward model. |
 
@@ -109,8 +110,8 @@ The release packages must carry both new model modules alongside the consumer co
 
 | Suite | Passed |
 |---|---|
-| Desk and Learn | 192 |
-| Investing | 36 |
+| Desk and Learn | 194 |
+| Investing | 38 |
 | Accounts | 113 |
 | Consumer access and policy | 251 |
 | Pro workspace and routing | 275 |
@@ -118,7 +119,7 @@ The release packages must carry both new model modules alongside the consumer co
 | SEO and discovery | 149 |
 | Release assets, routes and saved state | 81 |
 
-At the original web baseline, the desk suite passed 175 checks and investing passed 24. The final eight local commands below reported 1134 passing tests combined with zero reported failures or skips. Counts are per command and may overlap. The normal build completed with NODE_OPTIONS=--max-old-space-size=5900 after exhausting the default heap. The independent site build also passed.
+At the original web baseline, the desk suite passed 175 checks and investing passed 24. The final eight local commands below reported 1138 passing tests combined with zero reported failures or skips. Counts are per command and may overlap. The normal build completed with NODE_OPTIONS=--max-old-space-size=5900 after exhausting the default heap. The independent site build also passed.
 
 Packaged public audit covered 2,412 pages, 138,583 links and five sitemaps with zero errors and two warnings for dynamic content at /account-settings and /terminal. A separate public link audit covered 166,356 references across 2,315 source pages. Some generator tests logged CSS parsing warnings. Tool coverage reported 72 public tools, nine Pro products and three legacy URLs.
 
@@ -135,6 +136,8 @@ Unsigned iOS simulator build-for-testing passed. testValuationParity and testVal
 A later exercise sweep checked all 31 answer fields, rejection of blank inputs, resets, five quizzes and certificate persistence in Chrome and WebKit at 375 pixels. Completing a step initially cleared the decision memo. The fix preserves the text in the open page across redraws and keeps it out of localStorage and sessionStorage. This last Learn change was verified in the browser and desk suite after the full build.
 
 Eight additional native checks ran locally using the existing workflow scripts for Weekly, portfolio statements and activity, the news image pipeline and shared feed, Today refresh, News Radar and journal CSV. All returned success. These checks are separate from the eight web commands. The full remote guest UI smoke job remains unverified.
+
+Both browsers reviewed an edited 132.36296497 USD target in the existing watchlist. Tested cancellation, replacement, conflicting writes, five-minute draft expiry and read-only scenario coverage. Local positions and a separate manual checkup stayed unchanged. An in-memory worker test recorded three expected simulated matches and suppressed repeats, stale observations and disabled checks. The browser tests left device notifications disabled.
 
 Account tests initially used old unversioned module imports, profile paths and a stale price. The test-only resolver now accepts the versioned identity import and leaves the absolute Firebase import external. Assertions use the actual profile routes and catalog amount. Server purchase logic and pricing are unchanged.
 
@@ -170,7 +173,7 @@ In the native FYNX scheme, use CODE_SIGNING_ALLOWED=NO with an iOS 26.5 simulato
 
 Data and rights. Obtain provider confirmation for commercial display, storage, exports and historical coverage before widening the universe. Annual frames and delayed listing data do not establish current trailing facts, full currency or corporate action histories. No protected source datasets were copied.
 
-Product scope. The public model uses a fixed growth phase. Pro and Terminal support annual adjustments. Unrestricted geographic benchmarks, alert crossing and opt-out delivery, issuer-by-issuer report histories, universal news and watchlist handoff and native advanced deal models are incomplete. No alert was sent. No additional paid entitlement was created.
+Product scope. The public model uses a fixed growth phase. Pro and Terminal support annual adjustments. Unrestricted geographic benchmarks, issuer-by-issuer report histories, universal app handoff and native advanced deal models remain incomplete. Device alerts use a fixed USD threshold. Automatic repricing on model refresh and live delivery were not verified. No alert was sent. No additional paid entitlement was created.
 
 Verification. Full live guest-to-paid round trips, every legacy and grandfathered purchase, physical Safari, assistive technologies, every supported locale and complete panel layout regression remain unverified. The anonymous or simulated checks cannot establish production behavior. Public education has no confirmed seminar inventory.
 

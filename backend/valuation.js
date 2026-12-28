@@ -174,9 +174,25 @@
     try {
       const r=forecast(d);
       if(!r.value)return {};
-      const values=scenarios(d).map(s=>s.value).filter(Number.isFinite);
-      return {estimate:r.value,gap:r.gap,safety:r.safety,range:Math.min(...values).toFixed(2)+' – '+Math.max(...values).toFixed(2)};
+      const modelCases=scenarios(d).map(s=>s.value),values=modelCases.filter(Number.isFinite);
+      return {modelCases,estimate:r.value,gap:r.gap,safety:r.safety,range:Math.min(...values).toFixed(2)+' – '+Math.max(...values).toFixed(2)};
     }catch{return {};}
   }
-  return {annualVersion,drivers,preset,screenColumns,filterMatches,annualRatios,screen,version,number,defaults,fields,practice,compare,wacc,forecast,reverse,scenarios,equityModel,quantiles,peers};
+  // Compare the same covered slice of priced USD positions in each case.
+  // Never scale the valuation gap up to an uncovered fund or holding.
+  function exposure(rows,index){
+    if(![0,1,2].includes(index))throw Error('Choose bear, base or bull.');
+    let priced=0,covered=0,modeled=0;
+    const excluded=[];
+    for(const x of rows){
+      const eligible=Number.isFinite(x.price)&&x.price>0&&Number.isFinite(x.value)&&x.value>0;
+      if(eligible)priced+=x.value;
+      const price=x.modelCases?.[index];
+      if(!eligible||!Number.isFinite(price)||price<=0){excluded.push(x.symbol);continue;}
+      covered+=x.value;
+      modeled+=x.value*price/x.price;
+    }
+    return {priced,covered,excluded,modeled:covered?modeled:null,gap:covered?(modeled/covered-1)*100:null,coverage:priced?covered/priced*100:null};
+  }
+  return {exposure,annualVersion,drivers,preset,screenColumns,filterMatches,annualRatios,screen,version,number,defaults,fields,practice,compare,wacc,forecast,reverse,scenarios,equityModel,quantiles,peers};
 });

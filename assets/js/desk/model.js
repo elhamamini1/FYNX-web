@@ -88,6 +88,20 @@ window.FynxModel = function(host,company,base) {
   });
   const pin=btn('Compare',()=>{try{const r=V.forecast(current);if(!r.value)throw Error('Pin a positive equity value.');baseline={label:origin,value:r.value,input:{...current}};draw();}catch(e){status.textContent=e.message;}});
   const actions=row(pin,btn('Reset',()=>reset(start,origin)),go,btn('Print',()=>window.print()));
+  if(c&&ready&&!restricted){
+    actions.append(btn('Review watchlist target',()=>{
+      let price;
+      try{
+        price=V.forecast(current).value;
+        if(!Number.isFinite(price)||price<1e-8||price>1e12)throw Error('Use a positive model value within the watchlist price range.');
+      }catch(e){status.textContent=e.message;return;}
+      // One-use, same-tab review. No notes, holdings or assumptions in the URL.
+      try{
+        sessionStorage.setItem('fynx.market.review',JSON.stringify({symbol:c.symbol,price:Number(price.toFixed(8)),at:Date.now()}));
+        location.assign('/markets/watchlist#review-price');
+      }catch{status.textContent='Tab storage is unavailable. Open My market watchlist to set a target manually.';}
+    }));
+  }
   const model=box('How was this calculated?',note('FCFF is EBIT less cash tax and reinvestment. Quick mode reinvests a share of positive operating profit after tax. Detailed mode uses capex plus extra working capital less depreciation. Losses offset future profit. No immediate refund.'),
     note('Discount each annual flow at WACC. At year end, divide normalized next cash flow by WACC less long-run growth, or use final EBITDA × exit multiple. The margin moves in equal steps to the target. Annual dilution compounds through exit. The gap divides by price. Safety divides by value.'),
     note('Growth, WACC, tax, reinvestment, long-run rates and zero adjustments start as assumptions. Verify excess cash, claims and share basis against the filing. Missing components require manual entry.'),
@@ -142,6 +156,7 @@ window.FynxModel = function(host,company,base) {
   const title=el('h3',null,c?c.name+' · '+c.symbol:'Build a valuation');
   host.append(title,status);
   if(c)host.append(note('USD millions · SEC annual frames · CIK '+f.cik+' · weighted average diluted shares. Balance dates can differ. Treat available cash as excess only after review. ',link('SEC filings','https://www.sec.gov/edgar/browse/?CIK='+f.cik,true),' · ',link('Full statements','/tools/company-financials?symbol='+encodeURIComponent(c.symbol))));
+  if(c)host.append(row(link('My market watchlist','/markets/watchlist'),link('Company news','/news/search?q='+encodeURIComponent(c.symbol)),link('Research notebook','/research/notebook?symbol='+encodeURIComponent(c.symbol))));
   if(!ready&&c)host.append(note('Share basis uncertain. Enter adjusted share count and price manually.'));
   if(restricted){alternative.open=true;host.append(note('Operating DCF is unsuitable for this sector. Use equity methods or the asset approach.'),alternative,link('Asset approach','/corporate-finance/company-valuation#assets'),peer);return;}
   if(!c)host.append(row(btn('Load worked example',()=>reset(V.practice,'Fictional practice · USD')),btn('Blank company',()=>reset())));
