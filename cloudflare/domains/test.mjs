@@ -62,3 +62,6 @@ test('Each site has its own links, brand and search listing',async()=>{
  assert.equal(rewrite('https://data.fynxfinanceworld.com/'),'https://data.fynxfinanceworld.com/');
  assert.equal(businessHTML('<a href="/terminal">Terminal</a>'),'<a href="'+main+'/terminal">Terminal</a>');
 });
+
+// Run the private pilot's offline contract and UI suite in the existing domain CI job.
+import './sol-usdc.test.mjs';

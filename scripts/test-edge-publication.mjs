@@ -12,8 +12,13 @@ const dist = path.resolve(process.argv[2] || path.join(root, 'dist'));
 const NEWS = 'https://fynxnews.com', BUSINESS = 'https://www.fynxfinanceworld.com';
 
 // The Workers import a generated route list. Load copies beside this build's list and leave the checkout alone.
-const workers = fs.mkdtempSync(path.join(os.tmpdir(), 'fynx-edge-'));
-for (const file of ['worker.mjs','legacy.mjs','domain-move.mjs','redirects.mjs','sections.mjs']) fs.copyFileSync(path.join(root, 'cloudflare/domains', file), path.join(workers, file));
+const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'fynx-edge-'));
+const workers = path.join(temp, 'cloudflare/domains');
+fs.mkdirSync(workers, {recursive:true});
+fs.mkdirSync(path.join(temp, 'assets/js/finance'), {recursive:true});
+const quoteModule = 'assets/js/finance/sol-usdc.mjs';
+fs.copyFileSync(path.join(dist, quoteModule), path.join(temp, quoteModule));
+for (const file of ['worker.mjs','legacy.mjs','domain-move.mjs','redirects.mjs','sections.mjs','sol-usdc.mjs']) fs.copyFileSync(path.join(root, 'cloudflare/domains', file), path.join(workers, file));
 fs.copyFileSync(path.join(dist, 'assets/config/url-routes.json'), path.join(workers, 'url-routes.json'));
 const {handle} = await import(pathToFileURL(path.join(workers, 'worker.mjs')));
 const {legacy} = await import(pathToFileURL(path.join(workers, 'legacy.mjs')));
@@ -106,6 +111,6 @@ for (const page of ['/tools/crypto', '/tools/position-size', '/tools/trading-jou
 }
 assert.equal((await fetchPublic(NEWS + '/tools/no-such-page')).status, 404, 'unknown pages must not be soft 404s');
 
-fs.rmSync(workers, {recursive:true, force:true});
+fs.rmSync(temp, {recursive:true, force:true});
 if (problems.length) { console.error(problems.slice(0, 40).join('\n')); console.error(`${problems.length} publication problems`); process.exitCode = 1; }
 else console.log(`Edge publication passed: ${listed.size} sitemap addresses are live, indexable and self-canonical, with reciprocal languages.`);
