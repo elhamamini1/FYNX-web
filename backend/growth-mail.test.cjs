@@ -45,8 +45,16 @@ test('a yes sends one welcome, repeats nothing, and a stop ends it', async () =>
   await s.run({now: at + 3 * DAY}); assert.equal(s.sent.length, 1);
   await s.api._test.consentHandler({action: 'set', consent: true}, s.me); assert.equal(s.db._data.get('fynxGrowthContacts/u1').sent.welcome, at, 'a second yes does not restart the series');
 });
-test('a lost provider answer never causes a second copy, and the daily limit holds', async () => {
-  const s = setup(); await s.api._test.consentHandler({action: 'set', consent: true}, s.me); const at = Date.now(); let calls = 0; const failing = async () => { calls++; throw Error('timeout'); };
+test('a lost provider answer never causes a second copy, and the daily limit holds', async t => {
+  // Always exercise Monday's sitemap read, which is separate from delivery attempts.
+  t.mock.method(Date, 'now', () => NOW - DAY);
+  const s = setup(); await s.api._test.consentHandler({action: 'set', consent: true}, s.me); const at = Date.now();
+  let calls = 0;
+  const failing = async url => {
+    if (url === 'https://fynxnews.com/intelligence/news-sitemap.xml') return {ok: true, text: async () => feed(4)};
+    calls++;
+    throw Error('timeout');
+  };
   assert.equal((await s.run({now: at, fetcher: failing})).failed, 1); await s.run({now: at + HOUR}); assert.equal(calls, 1); assert.equal(s.sent.length, 0);
   const many = setup(); for (let i = 0; i < 5; i++) { many.users.set('m' + i, {...many.users.get('u1'), uid: 'm' + i}); await many.api._test.consentHandler({action: 'set', consent: true}, {auth: {uid: 'm' + i}}); } await many.run({now: Date.now(), cfg: {on: true, address: ADDRESS, limit: 2, domain: 'x.test'}}); assert.equal(many.sent.length, 2);
 });
