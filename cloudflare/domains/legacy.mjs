@@ -19,7 +19,14 @@ export async function legacy(request,originFetch=fetch) {
       if(url.hostname===root||url.protocol!=='https:')return forward(url,business);
       // Keep the pinned Wallet release byte-for-byte intact, including its CSP.
       if(path==='/wallet'){url.pathname='/wallet/';return forward(url,business);}
-      if(walletPath(path))return originFetch(request);
+      if(walletPath(path)) {
+        const res=await originFetch(request);
+        if(!/text\/html/i.test(res.headers.get('content-type')||''))return res;
+        // Edge email obfuscation would replace support links and inject a script.
+        const headers=new Headers(res.headers);
+        headers.append('Cache-Control','no-transform');
+        return new Response(res.body,{status:res.status,statusText:res.statusText,headers});
+      }
       if(robots)return new Response(request.method==='HEAD'?null:'User-agent: *\nAllow: /\nSitemap: '+business+'/sitemap.xml\nSitemap: '+business+'/sitemap-data.xml\n',
         {headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'public, max-age=300'}});
       if(Object.hasOwn(routes,path)&&routes[path]!==path){
