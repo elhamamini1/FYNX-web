@@ -1998,6 +1998,10 @@ for (const width of [1365, 390]) {
         e.message += '\n' + (await page.locator('#fx-page-body').textContent())?.slice(0, 1800) + '\n' + JSON.stringify({calls: fixture.seen, errors});
         throw e;
       });
+      // The fixture supplies enough data for peer ratios, but no cash or debt bridge.
+      const pageBody = await page.locator('#fx-page-body').innerText();
+      assert.match(pageBody, /DCF and buyout estimates are unavailable/i);
+      assert.doesNotMatch(pageBody, /DCF CASES|BUYOUT CHECK|Download sensitivity grid/i);
       assert.deepEqual((await peerMedian.getByRole('cell').allTextContents()).slice(2, 5), ['8.8×', '1.8×', '26.3×']);
       const calls = [...fixture.seen], charges = await usageCharges(page);
       assert.equal(calls.filter(x => x === 'closes:AAA,BBB,ZERO,NOPX,NOSEC').length, 1);

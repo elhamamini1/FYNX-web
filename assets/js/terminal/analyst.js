@@ -240,14 +240,14 @@
   async function valueRun(sym, peerList) {
     const fin = await T.loadFin(sym); const pf = profile(fin);
     if (!pf) throw new Error(`${sym}: SEC filings do not have enough annual US-GAAP data for a valuation (funds, foreign filers and many banks are not covered).`);
-    if (!finite(pf.netDebt) || !finite(pf.fcfMargin) || pf.capexMissing) throw Error(sym + ': incomplete debt, cash or cash-flow inputs. Use manual valuation below.');
+    // Trading multiples do not require a debt bridge or an FCFF estimate.
+    const canModel = finite(pf.netDebt) && finite(pf.fcfMargin) && !pf.capexMissing;
     if (!finite(pf.shares)) throw new Error(`${sym}: could not derive the share count from the latest 10-K.`);
     const B = await loadBars(sym, '1d'), price = B.c[B.c.length - 1];
     let spyB = null;
     try { spyB = await loadBars('SPY', '1d'); } catch (_) {}
     const {estimate: beta, n: betaN} = betaOf(B, spyB);
-    const sc = scenarios(pf, price, beta);
-    const grid = DCF_WACC_DELTAS.map(dw => DCF_TERMINAL_GROWTH.map(tg => dcf({...sc.cases.base, wacc: sc.cases.base.wacc + dw, tg}).perShare));
+    const marketCap = price * pf.shares;
     // comparables
     const peers = (peerList && peerList.length ? peerList : peersOf(sym)).filter(p => p !== sym).slice(0, 8);
     const comps = [];
@@ -256,10 +256,14 @@
       const rows = await Promise.all(peers.map(async p => { try { const f = profile(await T.loadFin(p)); const m = px?.series.get(p); const last = m ? [...m.values()].pop() : NaN; if (!f || !finite(f.shares) || !finite(last)) return null; const cap = last * f.shares; return {sym: p, name: f.name, price: last, cap, pe: f.eps > 0 ? last / f.eps : NaN, ps: cap / f.rev[0], pfcf: f.fcf[0] > 0 ? cap / f.fcf[0] : NaN, margin: f.netMargin, growth: f.rev[0] / f.revPrev - 1, fcfMargin: f.fcfMargin}; } catch (_) { return null; } }));
       comps.push(...rows.filter(Boolean));
     }
-    const self = {sym, name: pf.name, price, cap: sc.mcap, pe: pf.eps > 0 ? price / pf.eps : NaN, ps: sc.mcap / pf.rev[0], pfcf: pf.fcf[0] > 0 ? sc.mcap / pf.fcf[0] : NaN, margin: pf.netMargin, growth: pf.rev[0] / pf.revPrev - 1, fcfMargin: pf.fcfMargin};
+    const self = {sym, name: pf.name, price, cap: marketCap, pe: pf.eps > 0 ? price / pf.eps : NaN, ps: pf.rev[0] > 0 ? marketCap / pf.rev[0] : NaN, pfcf: pf.fcf[0] > 0 ? marketCap / pf.fcf[0] : NaN, margin: pf.netMargin, growth: pf.rev[0] / pf.revPrev - 1, fcfMargin: pf.fcfMargin};
     const med = k => median(comps.map(c => c[k])), q = (k, p) => { const s = comps.map(c => c[k]).filter(finite).sort((a, b) => a - b); return s.length ? s[Math.min(s.length - 1, Math.floor(p * s.length))] : NaN; };
     const perShare = {pe: pf.eps, ps: pf.rev[0] / pf.shares, pfcf: pf.fcf[0] / pf.shares};
     const implied = Object.fromEntries(['pe', 'ps', 'pfcf'].map(k => [k, {lo: q(k, 0.25) * perShare[k], mid: med(k) * perShare[k], hi: q(k, 0.75) * perShare[k]}]));
+    if (!canModel) return {sym, pf, peers, comps, self, med, implied,
+      valuationIssue: sym + ': debt, cash or cash-flow inputs are incomplete. DCF and buyout estimates are unavailable. You can enter assumptions in FYNX Valuation.'};
+    const sc = scenarios(pf, price, beta);
+    const grid = DCF_WACC_DELTAS.map(dw => DCF_TERMINAL_GROWTH.map(tg => dcf({...sc.cases.base, wacc: sc.cases.base.wacc + dw, tg}).perShare));
     // buyout check with the base-case cash flows
     const bo = lbo({mcap: sc.mcap, netDebt: pf.netDebt, fcf0: pf.fcf[0], fcfPath: sc.cases.base.path.slice(0, 5).map(p => p.fcf)});
     const hi52 = Math.max(...B.c.slice(-252)), lo52 = Math.min(...B.c.slice(-252));
@@ -423,6 +427,15 @@
     update();
     return card('CUSTOM DCF SCENARIO', note('Starts with this company’s base-case assumptions. Changes apply only here, not to the standard cases, charts or saved data.'), form);
   }
+  function appendPeers(out, r) {
+    if (r.comps.length) {
+      const m = r.med, rows = [r.self, ...r.comps].map(c => [c.sym, big(c.cap), x(c.pe), x(c.ps), x(c.pfcf), pct(c.margin, 0), spct(c.growth, 0)]);
+      rows.push(['Peer median', '', x(m('pe')), x(m('ps')), x(m('pfcf')), pct(m('margin'), 0), spct(m('growth'), 0)]);
+      out.append(card(`TRADING COMPARABLES · ${r.comps.length} PEERS`, table(['Company', 'Market cap', 'P/E', 'P/S', 'P/FCF', 'Net margin', 'Revenue growth'], rows, (i, j) => i === 0 ? AMBER : i === rows.length - 1 ? '#aeb9b3' : null), note(`At the peer median multiples ${r.sym} would be worth ${usd(r.implied.pe.mid)} on earnings, ${usd(r.implied.ps.mid)} on sales and ${usd(r.implied.pfcf.mid)} on free cash flow. Peers default to the same sector; edit them above.`)));
+    } else if (r.peers.length) out.append(note('No comparable rows are available for the selected peers.'));
+    out.append(peerCoverage(r));
+  }
+
   function peerCoverage(r) {
     if (!r.peers.length) return note('No peer symbols in this comparison.');
     const metrics = new Map([['pe', 'P/E'], ['ps', 'P/S'], ['pfcf', 'P/FCF']]);
@@ -566,6 +579,11 @@
     const out = el('div'); out.style.cssText = 'display:flex;flex-direction:column;gap:12px'; wrap.append(out); out.append(note(`Reading ${VV.sym}’s 10-K data from SEC EDGAR, prices and peers…`));
     let r; try { r = await valueGet(VV.sym, peerArr()); } catch (e) { report('value', e); return out.replaceChildren(el('div', 'fx-sl-err', e.message || 'Valuation data unavailable.')); }
     if (!out.isConnected) return; out.replaceChildren();
+    if (r.valuationIssue) {
+      out.append(note(r.valuationIssue));
+      appendPeers(out, r);
+      return;
+    }
     const C = r.sc.cases, up = C.base.perShare / r.price - 1, color = up > 0.15 ? GREEN : up < -0.15 ? RED : AMBER;
     const hd = el('div', 'fx-ql-head'), s0 = el('span', 'fx-ql-state', up > 0.15 ? 'BASE CASE: UNDERVALUED' : up < -0.15 ? 'BASE CASE: OVERVALUED' : 'BASE CASE: FAIRLY VALUED'); s0.style.color = color;
     hd.append(s0, el('span', 'fx-ql-sub', `${r.pf.name} at ${usd(r.price)}: base-case DCF ${usd(C.base.perShare)} (${spct(up, 0)}), range ${usd(C.bear.perShare)} to ${usd(C.bull.perShare)}. Fiscal year ${r.pf.year.slice(0, 4)} filings.`)); out.append(hd);
@@ -589,12 +607,7 @@
       const item = section === 'dcf' ? custom : peerStart;
       if (item.isConnected) item.scrollIntoView({block:'start'});
     });
-    if (r.comps.length) {
-      const m = r.med, rows = [r.self, ...r.comps].map(c => [c.sym, big(c.cap), x(c.pe), x(c.ps), x(c.pfcf), pct(c.margin, 0), spct(c.growth, 0)]);
-      rows.push(['Peer median', '', x(m('pe')), x(m('ps')), x(m('pfcf')), pct(m('margin'), 0), spct(m('growth'), 0)]);
-      out.append(card(`TRADING COMPARABLES · ${r.comps.length} PEERS`, table(['Company', 'Market cap', 'P/E', 'P/S', 'P/FCF', 'Net margin', 'Revenue growth'], rows, (i, j) => i === 0 ? AMBER : i === rows.length - 1 ? '#aeb9b3' : null), note(`At the peer median multiples ${r.sym} would be worth ${usd(r.implied.pe.mid)} on earnings, ${usd(r.implied.ps.mid)} on sales and ${usd(r.implied.pfcf.mid)} on free cash flow. Peers default to the same sector; edit them above.`)));
-    } else if (r.peers.length) out.append(note('No comparable rows are available for the selected peers.'));
-    out.append(peerCoverage(r));
+    appendPeers(out, r);
     if (r.bo) out.append(card('BUYOUT CHECK (SIMPLE LBO)', table(['Item', 'Value'], [['Entry value (25% premium + net debt)', big(r.bo.entryEv)], ['Debt raised (≤ 5× FCF, ≤ 65% of price)', big(r.bo.debt0)], ['Sponsor equity', big(r.bo.equity0)], ['Debt left after 5 years', big(r.bo.debt1)], ['Exit value (same FCF multiple)', big(r.bo.exitEv)], ['Equity multiple', x(r.bo.moic)], ['IRR', pct(r.bo.irr, 1)]], (i, j) => i === 6 && j === 1 ? (r.bo.irr >= 0.2 ? GREEN : r.bo.irr >= 0.12 ? AMBER : RED) : null), note(`Private-equity buyers usually want 20%+ a year. ${r.bo.irr >= 0.2 ? 'At this price a leveraged buyer could make that work, a sign the shares are not expensive.' : r.bo.irr >= 0.12 ? 'A buyer would earn a modest return.' : 'A leveraged buyer could not earn a typical return at this price.'} Base-case cash flows, 8% interest, all spare cash repays debt.`)));
     const betaNote = finite(r.beta)
       ? `Beta: ${r.beta.toFixed(2)} estimated from ${r.betaN} matching stock and SPY closing intervals. The discount rate uses ${r.sc.beta.toFixed(2)} after applying its bounds.`
@@ -688,10 +701,11 @@
   async function committeeRun(sym) {
     const [vr, B, spy, nr] = await Promise.allSettled([valueGet(sym, []), loadBars(sym, '1d'), loadBars('SPY', '1d'), T.fnMarket({op: 'search', q: sym})]);
     if (B.status !== 'fulfilled' || !B.value?.c || B.value.c.length < 260) throw new Error(`Not enough price history for ${sym}.`);
-    const v = vr.status === 'fulfilled' ? vr.value : null;
+    // The committee requires a full scenario set when scoring valuation.
+    const v = vr.status === 'fulfilled' && !vr.value.valuationIssue ? vr.value : null;
     const {market, news, coverage} = committeeInputs(v, B.value, spy.status === 'fulfilled' ? spy.value : null, nr);
     const cm = committee(sym, v, B.value, market, news);
-    return {sym, v, B: B.value, news, coverage, cm, name: v?.pf?.name || B.value.name || sym, valueError: vr.status === 'rejected' ? vr.reason?.message : null};
+    return {sym, v, B: B.value, news, coverage, cm, name: v?.pf?.name || B.value.name || sym, valueError: vr.status === 'rejected' ? vr.reason?.message : vr.value.valuationIssue || null};
   }
   const committeeGet = sym => cached('committee|' + sym, () => committeeRun(sym));
   const DCOL = {BUY: GREEN, ACCUMULATE: GREEN, HOLD: AMBER, REDUCE: RED, SELL: RED};
