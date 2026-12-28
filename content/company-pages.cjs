@@ -170,7 +170,7 @@ const LISTS = [
  * shared entries and include public tools that have no slot in the masthead. */
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 function topics() {
-  const {groups} = require('../assets/js/public-sections.js'), seen = new Set(), letters = new Map(), clean = t => t.replace(/^(?:FYNX|The) /, '');
+  const {groups} = require('../assets/js/public-sections.js'), destinations = new Map(), letters = new Map(), clean = t => t.replace(/^(?:FYNX|The) /, '');
   // Curated names for workspaces outside the tool folders. Use the public
   // resource index as the allowlist, never the signed-in parts of Products.
   const hubs = new Map([
@@ -182,7 +182,17 @@ function topics() {
   const tools = require('../assets/resource-index.json')
     .filter(e => hubs.has(e.url) || (/^\/(?:tools|personal-finance|corporate-finance|public-finance|financial-system|crypto|markets|research)\/[a-z0-9-]+$/.test(e.url) && e.url !== '/research/my-note'))
     .map(e => [hubs.get(e.url) || e.title, e.url, e.category, hubs.has(e.url) ? [e.title, e.keywords].join(' ').trim() : e.keywords]);
-  const rows = groups.flatMap(g => g.entries.map(e => [e.label, e.path, g.title, e.keywords])).concat(tools).filter(([, p]) => p !== '/' && p !== '/topics' && !seen.has(p) && seen.add(p)).sort((a, b) => clean(a[0]).localeCompare(clean(b[0]), 'en'));
+  // The menu and resource index may spell the same directory with and without
+  // a trailing slash. Keep the menu link and retain the hub's search aliases.
+  const menu = groups.flatMap(g => g.entries.map(e => [e.label, e.path, g.title, e.keywords]));
+  for (const row of menu.concat(tools)) {
+    const path = row[1].replace(/(.)\/$/, '$1');
+    if (path === '/' || path === '/topics') continue;
+    const prior = destinations.get(path);
+    if (!prior) destinations.set(path, row);
+    else if (hubs.has(row[1])) prior[3] = [prior[3], row[0], row[3]].filter(Boolean).join(' ');
+  }
+  const rows = [...destinations.values()].sort((a, b) => clean(a[0]).localeCompare(clean(b[0]), 'en'));
   for (const row of rows) { const c = clean(row[0])[0].toUpperCase(), key = /[A-Z]/.test(c) ? c : '0–9'; if (!letters.has(key)) letters.set(key, []); letters.get(key).push(row); }
   const id = k => 'az-' + (k === '0–9' ? 'number' : k.toLowerCase());
   return `<div class="cp-search"><label for="cp-topic">Find a topic, place or tool</label><input id="cp-topic" type="search" placeholder="Try “crypto”, “Texas” or “debt”" autocomplete="off"><p id="cp-topic-count" role="status"></p></div><nav class="cp-jump cp-letters" aria-label="Letters">${[...letters.keys()].map(k => `<a href="#${id(k)}">${k}</a>`).join('')}</nav><div id="cp-topic-list">${[...letters].map(([k, list]) => section(k, `<ul class="cp-az">${list.map(([t, p, g, terms]) => `<li${terms ? ` data-keywords="${esc(terms).replace(/"/g, '&quot;')}"` : ''}><a href="${p}">${esc(t)}</a> <small>${esc(g)}</small></li>`).join('')}</ul>`, id(k))).join('')}</div>`;
