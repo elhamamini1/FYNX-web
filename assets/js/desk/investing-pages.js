@@ -18,11 +18,15 @@
 
   const PAGES = {
     async ideas() {
+      const preset=window.FynxValuation?.preset||{};
+      const ideas = window.FynxValuation ? [...C.IDEAS,preset] : C.IDEAS;
+      const screen = (key,rows) => key===preset.id ? rows.filter(preset.test).sort((a,b)=>b.gap-a.gap) : C.idea(key,rows);
+      Object.assign(C.COL,window.FynxValuation?.screenColumns);
       const menu = $('#ideas-menu'), out = $('#ideas-output'), status = $('#ideas-status'), sector = $('#ideas-sector'), size = $('#ideas-size'); let all = [], scan, q, current = 'good-cheap', hits = [];
       const count = {}, available = {};
-      function buttons() { menu.replaceChildren(...['Value', 'Quality', 'Growth', 'Income', 'Warning signs'].map(g => el('div', {class: 'iv-group', style: '--n:' + C.IDEAS.filter(i => i.group === g).length}, el('h3', null, g), el('div', {class: 'iv-cards'}, C.IDEAS.filter(i => i.group === g).map(i => el('button', {type: 'button', class: 'iv-card', 'data-idea': i.id, 'aria-pressed': String(i.id === current), onclick: () => { current = i.id; try { history.replaceState(null, '', '#' + i.id); } catch (_) {} buttons(); draw(); const p = $('#ideas-panel'); p.scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); p.focus({preventScroll: true}); }}, el('strong', null, i.name), el('span', null, i.line), el('em', null, available[i.needs] === false ? 'Data unavailable' : i.id in count ? `${count[i.id]} compan${count[i.id] === 1 ? 'y' : 'ies'}` : '\u00a0'))))))); }
+      function buttons() { menu.replaceChildren(...['Value', 'Quality', 'Growth', 'Income', 'Warning signs'].map(g => el('div', {class: 'iv-group', style: '--n:' + ideas.filter(i => i.group === g).length}, el('h3', null, g), el('div', {class: 'iv-cards'}, ideas.filter(i => i.group === g).map(i => el('button', {type: 'button', class: 'iv-card', 'data-idea': i.id, 'aria-pressed': String(i.id === current), onclick: () => { current = i.id; try { history.replaceState(null, '', '#' + i.id); } catch (_) {} buttons(); draw(); const p = $('#ideas-panel'); p.scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); p.focus({preventScroll: true}); }}, el('strong', null, i.name), el('span', null, i.line), el('em', null, available[i.needs] === false ? 'Data unavailable' : i.id in count ? `${count[i.id]} compan${count[i.id] === 1 ? 'y' : 'ies'}` : '\u00a0'))))))); }
       function draw() {
-        const i = C.IDEAS.find(x => x.id === current); $('#ideas-group').textContent = i.group.toUpperCase(); $('#ideas-title').textContent = i.name; $('#ideas-line').textContent = i.line + '.'; $('#ideas-rule').textContent = i.rule;
+        const i = ideas.find(x => x.id === current); $('#ideas-group').textContent = i.group.toUpperCase(); $('#ideas-title').textContent = i.name; $('#ideas-line').textContent = i.line + '.'; $('#ideas-rule').textContent = i.rule;
         // The list is selectable even while the feeds load. Keep the loading or retry UI until the inputs arrive.
         if (!scan || !q) return;
         if (available[i.needs] === false) {
@@ -34,8 +38,12 @@
           }));
           return;
         }
-        hits = C.idea(current, all).filter(c => (!sector.value || c.sector === sector.value) && c.cap >= +size.value);
-        const cols = [{label: 'Company', cell: c => stock(c.symbol, c.name, c.odd)}, {label: 'Price', num: true, cell: c => D.price(c.price)}, ...i.cols.map(k => ({label: C.COL[k][0], num: true, cell: c => C.show(k, c[k])})), {label: 'Company value', num: true, cell: c => dollars(c.cap)}, {label: 'Sector', cell: c => c.sector}];
+        hits = screen(current, all).filter(c => (!sector.value || c.sector === sector.value) && c.cap >= +size.value);
+        const cols = [{label: 'Company', cell: c => {const label=stock(c.symbol,c.name,c.odd);if(current===preset.id)label.querySelector('a').href+='&asof='+encodeURIComponent(scan.stocks.asOf)+'#model';return label;}}, {label: 'Price', num: true, cell: c => D.price(c.price)}, ...i.cols.map(k => ({label: C.COL[k][0], num: true, cell: c => k==='year'?String(c.year):C.show(k, c[k])})), {label: 'Company value', num: true, cell: c => dollars(c.cap)}, {label: 'Sector', cell: c => c.sector}];
+        if (current===preset.id) {
+          const eligible=all.filter(x=>x.estimate>0).length;
+          $('#ideas-rule').textContent += ' '+eligible+' eligible out of '+all.length+' issuers. '+(all.length-eligible)+' excluded.';
+        }
         status.textContent = `${hits.length} compan${hits.length === 1 ? 'y' : 'ies'}. ${asOf(scan, q)}`;
         out.replaceChildren(...(hits.length ? [pager(hits, 25, rows => wide(D.table(i.name, cols, rows))), el('div', {class: 'actions'}, el('button', {type: 'button', class: 'secondary', onclick: () => D.download(`fynx-${i.id}.csv`, D.csv([['Ticker', 'Company', 'Price', ...i.cols.map(k => C.COL[k][0]), 'Company value (USD)', 'Sector'], ...hits.map(c => [c.symbol, c.name, c.price, ...i.cols.map(k => finite(c[k]) ? +c[k].toFixed(3) : ''), Math.round(c.cap), c.sector])]))}, 'Download this list (CSV)'))] : [D.empty('No matches', 'Choose a larger group of sectors or sizes. Some rules are strict, and an empty list is a real answer.')]));
       }
@@ -44,7 +52,8 @@
         const [s, f, d, e] = await Promise.all([scanner(), invest('quality.json'), invest('dividends.json').catch(() => null), load('terminal-data', 'equities.json').catch(() => null)]); scan = s; q = f; const low = C.lows(e); all = C.universe(s, f, d).map(c => C.extend(c, low));
         available.lows = Object.keys(low).length > 0;
         available.dividends = Object.keys(d?.companies || {}).length > 0;
-        for (const i of C.IDEAS) count[i.id] = C.idea(i.id, all).length; const wanted = location.hash.slice(1); if (C.IDEAS.some(i => i.id === wanted)) current = wanted;
+        if (window.FynxValuation) for(const item of all) Object.assign(item,window.FynxValuation.screen(item,s.stocks?.asOf));
+        for (const i of ideas) count[i.id] = screen(i.id, all).length; const wanted = location.hash.slice(1); if (ideas.some(i => i.id === wanted)) current = wanted;
         const previous = sector.value;
         while (sector.options.length > 1) sector.remove(1);
         sector.append(...[...new Set(all.filter(c => c.usable).map(c => c.sector))].sort().map(x => el('option', {value: x}, x)));
@@ -65,12 +74,13 @@
         return el('div', {class: 'iv-bars', role: 'group', 'aria-label': 'Each estimate compared with the price'}, r.methods.map(x => el('details', {class: 'iv-bar'}, el('summary', null, el('span', {class: 'iv-bar-name'}, x.name), el('span', {class: 'iv-track', 'aria-hidden': 'true'}, finite(x.value) ? el('i', {class: x.value >= c.price ? 'up' : 'down', style: `width:${at(x.value).toFixed(1)}%`}) : null, el('b', {style: `left:${at(c.price).toFixed(1)}%`})), el('span', {class: 'iv-bar-value'}, finite(x.value) ? D.money(x.value) : 'Not possible', finite(x.gap) ? el('small', {class: D.tone(x.gap)}, D.pct(x.gap, 0)) : null)), el('p', null, finite(x.value) ? x.how : x.missing))));
       }
       function draw() {
+        if(!c)return;
         const a = {...read(assume), bond: 5}, r = C.fairValue(c, a, C.peersOf(c, base.list)); if (r.error) { status.textContent = r.error; out.replaceChildren(); more.replaceChildren(); return; }
         status.textContent = `${c.name}. ${asOf(base.scan, base.q)}`;
         const word = !finite(r.gap) ? 'Not enough figures' : Math.abs(r.gap) < 10 ? 'Close to the middle estimate' : r.gap > 0 ? 'Below the middle estimate' : 'Above the middle estimate';
         out.replaceChildren(...[el('div', {class: 'iv-company'}, el('div', null, el('p', {class: 'eyebrow'}, [c.sector, c.industry].filter(Boolean).join(' · ')), el('h2', null, `${c.name} (${c.symbol})`))),
-          D.metrics([['Delayed price', D.money(c.price), word], ['Middle estimate', finite(r.mid) ? D.money(r.mid) : '—', finite(r.gap) ? `${share(Math.abs(r.gap), 0)} ${r.gap >= 0 ? 'above' : 'below'} the price` : 'Needs at least two estimates', D.tone(r.gap)], ['Range', r.used > 1 ? `${D.money(r.low, 0)} to ${D.money(r.high, 0)}` : '—', `${r.used} of 3 estimates worked`], ['Growth the price assumes', finite(r.implied) ? share(r.implied, 1) : '—', finite(r.implied) ? `a year for five years. Past sales growth: ${share(c.sales5?.rate, 1)}` : 'Needs positive free cash flow']]),
-          c.odd ? el('p', {class: 'notice'}, 'These figures look extreme. That usually means the company changed after its last annual report: a spin-off, a sale or a price collapse. Read the latest filing first.') : null, el('p', {class: 'muted small iv-key'}, 'The thin line marks the delayed price. Press a row to see how it is worked out. The last two are strict limits, so they stay out of the middle estimate.'), bars(r)].filter(Boolean));
+          D.metrics([['Delayed price', D.money(c.price), word], ['Middle estimate', finite(r.mid) ? D.money(r.mid) : '—', finite(r.gap) ? `${share(Math.abs(r.gap), 0)} ${r.gap >= 0 ? 'above' : 'below'} the price` : 'Requires all three estimates', D.tone(r.gap)], ['Range', r.used > 1 ? `${D.money(r.low, 0)} to ${D.money(r.high, 0)}` : '—', `${r.used} of 3 estimates worked`], ['Growth the price assumes', finite(r.implied) ? share(r.implied, 1) : '—', finite(r.implied) ? `a year for five years. Past sales growth: ${share(c.sales5?.rate, 1)}` : 'Needs positive free cash flow']]),
+          c.odd ? el('p', {class: 'notice'}, 'These figures look extreme. That usually means the company changed after its last annual report: a spin-off, a sale or a price collapse. Read the latest filing first.') : null, el('p', {class: 'muted small iv-key'}, 'The thin line marks the delayed price. Press a row to see how it is worked out. The middle is the median of future cash, peer earnings and the growth multiple only when all three are available. The two limits and the FCFF scenarios above are separate.'), bars(r)].filter(Boolean));
         const checks = C.checks(c, base.pe[c.sector]), hit = C.matches(C.extend(c), base.list.map(x => C.extend(x)));
         const mark = v => v === null ? ['–', 'No data', 'na'] : v ? ['✓', 'Yes', 'yes'] : ['✕', 'No', 'no'];
         more.replaceChildren(el('section', {class: 'iv-checks'}, el('h3', null, 'Twenty quick checks'), el('div', {class: 'iv-check-grid'}, checks.map(g => el('div', {class: 'iv-check'}, el('h4', null, g.name, el('span', null, g.known ? `${g.yes} of ${g.known}` : 'No data')), el('div', {class: 'iv-pips', 'aria-hidden': 'true'}, g.tests.map(t => el('i', {class: mark(t[1])[2]}))), el('ul', null, g.tests.map(t => { const m = mark(t[1]); return el('li', {class: m[2]}, el('b', {'aria-hidden': 'true'}, m[0]), el('span', {class: 'dk-sr'}, m[1] + ': '), t[0]); })))))),
@@ -81,15 +91,17 @@
         const m = v => dollars(finite(v) ? v * 1000 : null); return el('div', null, el('div', {class: 'table-caption'}, el('h3', null, 'The record behind the numbers')), D.table('Sales, profit and free cash flow by year', [{label: 'Fiscal year', cell: r => String(r.y)}, {label: 'Sales', num: true, cell: r => m(r.r)}, {label: 'Profit', num: true, cell: r => m(r.n), tone: r => r.n < 0 ? 'negative' : ''}, {label: 'Free cash flow', num: true, cell: r => m(r.c), tone: r => r.c < 0 ? 'negative' : ''}], rows));
       }
       async function open(symbol) {
-        const s = String(symbol || '').trim().toUpperCase(), mine = ++run; form.elements.symbol.value = s;
-        assume.hidden = true; more.replaceChildren(); out.replaceChildren();
+        const s = String(symbol || '').trim().toUpperCase(), mine = ++run, requested = new URLSearchParams(location.search).get('asof'); form.elements.symbol.value = s;
+        try { window.history.replaceState(null,'',location.pathname); }catch{}
+        c=null; window.FynxModel?.($('#model')); assume.reset(); assume.hidden = true; more.replaceChildren(); out.replaceChildren();
         if (!s) { status.textContent = 'Enter a US ticker, such as AAPL.'; form.elements.symbol.focus(); return; }
         status.textContent = ''; out.replaceChildren(D.loading('Reading the figures…'));
         try { await gather(); } catch (e) { if (mine === run) out.replaceChildren(D.failed('The company figures', () => open(s))); return; } if (mine !== run) return;
         c = C.lookup(base.scan, base.q, base.d, s); if (!c) { out.replaceChildren(D.empty(`${s} was not found`, 'Use a ticker listed on Nasdaq, NYSE or NYSE American. Funds and foreign listings are not covered.')); return; }
         if (!c.usable) { out.replaceChildren(D.empty(`${c.name} cannot be valued here`, c.facts ? 'Its reported share count does not match its market value. This happens with several share classes, foreign share units or a recent split, and the ratios would be wrong.' : 'It has no standard annual figures with the SEC yet. New listings, funds and many foreign companies are in this group.')); return; }
-        setAssume(suggested()); assume.hidden = false; try { window.history.replaceState(null, '', '?symbol=' + encodeURIComponent(c.symbol)); } catch (_) {} draw();
+        window.FynxModel?.($('#model'),c,base); if(requested && requested!==base.scan.stocks?.asOf)status.textContent='A different snapshot is available. This result uses the latest collected figures.'; setAssume(suggested()); assume.hidden = false; try { window.history.replaceState(null, '', '?symbol=' + encodeURIComponent(c.symbol)); } catch (_) {} draw();
       }
+      window.FynxModel?.($('#model'));
       form.addEventListener('submit', e => { e.preventDefault(); open(form.elements.symbol.value); }); assume.addEventListener('submit', e => { e.preventDefault(); draw(); }); $('#value-reset').addEventListener('click', () => { setAssume(suggested()); draw(); });
       host.addEventListener('click', e => { const b = e.target.closest('[data-example]'); if (b) open(b.dataset.example); });
       const q = new URLSearchParams(location.search).get('symbol'); if (/^[A-Za-z][A-Za-z.\-]{0,9}$/.test(q || '')) await open(q);
@@ -166,20 +178,47 @@
     async checkup() {
       const KEY = 'fynx.desk.checkup.v1', form = $('#check-form'), out = $('#check-output'), status = $('#check-status'), area = form.elements.holdings, saved = D.store.get(KEY, ''); if (typeof saved === 'string' && saved) { area.value = saved.slice(0, 5000); form.elements.keep.checked = true; }
       const keep = () => { if (form.elements.keep.checked) D.store.set(KEY, area.value.slice(0, 5000)); else try { localStorage.removeItem(KEY); } catch (_) {} };
-      async function run() {
-        const {rows, bad} = C.parseHoldings(area.value); keep(); if (!rows.length) { out.replaceChildren(); status.textContent = 'Add at least one line, for example: AAPL 20'; area.focus(); return; }
+      let revision=0;
+      const watch=el('button',{type:'button',id:'watchlist',class:'secondary'},'Check saved watchlist positions');
+      form.querySelector('.actions').append(watch);
+      watch.addEventListener('click',()=>{
+        const positions=D.store.get('fynx.market.positions.1',{});
+        const entries=positions&&typeof positions==='object'&&!Array.isArray(positions)?Object.entries(positions):[];
+        const rows=[],bad=[];
+        for(const [symbol,p] of entries){
+          if(!/^[A-Z][A-Z0-9.-]{0,15}$/.test(symbol)||!finite(p?.units)||p.units<=0||p.units>1e12)bad.push(symbol);
+          else rows.push({symbol:symbol.replace('-','.'),amount:p.units,dollars:false});
+        }
+        run({rows,bad});
+      });
+      area.addEventListener('input',()=>{revision++;out.replaceChildren();status.textContent='';});
+      async function run(readOnly) {
+        const request=++revision;
+        const {rows, bad} = readOnly||C.parseHoldings(area.value);
+        if(!readOnly)keep();
+        if(readOnly&&!rows.length){out.replaceChildren();status.textContent='No valid positions in this browser. Add shares in My market watchlist. Stars and price targets alone have no position weight.';return;}
+        if (!rows.length) { out.replaceChildren(); status.textContent = 'Add at least one line, for example: AAPL 20'; area.focus(); return; }
         status.textContent = ''; out.replaceChildren(D.loading('Checking your holdings…'));
         try {
           const [scan, q, d] = await Promise.all([scanner(), invest('quality.json'), invest('dividends.json').catch(() => null)]), list = C.universe(scan, q, d), all = (scan.stocks?.rows || []).map(r => C.company(r, q.companies[r[0]], d?.companies?.[r[0]])), r = C.portfolio(rows, all, scan.etfs?.rows, C.sectorPE(list));
-          const skipped = [...bad.map(b => `“${b}” could not be read`), ...(r.missing.length ? [`${r.missing.join(', ')} not found among US-listed stocks and funds`] : [])]; status.textContent = `${r.rows.length} holding${S(r.rows.length)} checked. ${skipped.length ? 'Left out: ' + skipped.join('; ') + '. ' : ''}${asOf(scan, q)}`; if (!r.total) { out.replaceChildren(D.empty('Nothing to check yet', 'None of these tickers were found.')); return; }
+          if(request!==revision)return;
+          const skipped = [...bad.map(b => `“${b}” could not be read`), ...(r.missing.length ? [`${r.missing.join(', ')} not found among US-listed stocks and funds`] : [])]; status.textContent = (readOnly?'Watchlist · read-only · positions with shares only. ':'')+`${r.rows.length} holding${S(r.rows.length)} checked. ${skipped.length ? 'Left out: ' + skipped.join('; ') + '. ' : ''}${asOf(scan, q)}`; if (!r.total) { out.replaceChildren(D.empty('Nothing to check yet', 'None of these tickers were found.')); return; }
           const icon = {risk: ['!', 'Risk: '], watch: ['•', 'Watch: '], good: ['✓', 'Good: ']};
+          if (window.FynxValuation) for(const x of r.rows)Object.assign(x,window.FynxValuation.screen(x,scan.stocks?.asOf));
+          const scenario=el('select',{'aria-label':'Holding scenario'},['Bear','Base','Bull'].map((name,i)=>el('option',{value:i,selected:i===1},name)));
+          const summary=el('p',{'aria-live':'polite',class:'muted small'});
+          const exposure=()=>{
+            const a=window.FynxValuation.exposure(r.rows,scenario.selectedIndex);
+            summary.textContent=share(a.coverage)+' of priced USD holdings covered. '+(a.covered?D.money(a.covered)+' market value vs '+D.money(a.modeled)+' modeled ('+share(a.gap)+') for those holdings only. ':'No eligible values. ')+(a.excluded.length?'Uncovered · '+a.excluded.join(', ')+'. ':'')+'Uses Stock Ideas assumptions. Unpriced holdings are excluded.';
+          };
+          if(window.FynxValuation?.exposure){scenario.onchange=exposure;exposure();}
           out.replaceChildren(D.metrics([['Total value', D.money(r.total, 0), `${r.rows.length} holding${S(r.rows.length)}`], ['Acts like', `${plain(r.effective)} holdings`, 'if they were all the same size'], ['Combined P/E', plain(r.pe), `covers ${share(r.covered, 0)} of the total`], ['Dividends a year', D.money(r.income, 0), `${share(r.yield)} of the total, stocks only`]]),
             el('div', {class: 'iv-flags'}, el('h3', null, 'What stands out'), r.flags.map(f => el('div', {class: 'iv-flag ' + f.level}, el('b', {'aria-hidden': 'true'}, icon[f.level][0]), el('div', null, el('strong', null, el('span', {class: 'dk-sr'}, icon[f.level][1]), f.title), el('p', null, f.text))))),
             el('h3', null, 'Where the money sits'), el('div', {class: 'iv-weights'}, r.sectors.map(([n, w]) => el('div', null, el('span', null, n), el('i', {'aria-hidden': 'true'}, el('b', {style: `width:${(w / r.sectors[0][1] * 100).toFixed(1)}%`})), el('em', null, share(w))))),
-            el('div', {class: 'table-caption'}, el('h3', null, 'Each holding')), wide(D.table('Holdings', [{label: 'Holding', cell: x => x.fund ? el('span', null, x.symbol, el('small', null, x.name)) : stock(x.symbol, x.name)}, {label: 'Weight', num: true, cell: x => share(x.weight)}, {label: 'Value', num: true, cell: x => D.money(x.value, 0)}, {label: 'P/E', num: true, cell: x => x.fund ? 'Fund' : x.ni < 0 && x.usable ? 'Loss' : plain(x.pe)}, {label: 'Sales growth', num: true, cell: x => D.pct(x.sales1, 0), tone: x => D.tone(x.sales1)}, {label: 'Dividend yield', num: true, cell: x => share(x.yield)}, {label: 'Health score', num: true, cell: x => x.pio?.known >= 7 ? `${x.pio.score} of ${x.pio.known}` : '—'}], r.rows)), r.noFacts.length ? el('p', {class: 'method-note'}, `No usable annual figures for ${r.noFacts.join(', ')}. They count in the weights but not in the ratios.`) : '');
-        } catch (e) { console.warn('[investing]', e.message); out.replaceChildren(D.failed('The company figures', run)); }
+            el('div', {class: 'table-caption'}, el('h3', null, 'Each holding')),window.FynxValuation?.exposure?el('div',null,el('label',null,'FCFF coverage by scenario',scenario),summary):null, wide(D.table('Holdings', [{label: 'Holding', cell: x => x.fund ? el('span', null, x.symbol, el('small', null, x.name)) : stock(x.symbol, x.name)}, {label:'Price · USD',num:true,cell:x=>D.money(x.price)},{label:'FCFF range / share',num:true,cell:x=>x.estimate>0?x.range:'Uncovered'},{label:'Base gap',num:true,cell:x=>share(x.gap)},{label: 'Weight', num: true, cell: x => share(x.weight)}, {label: 'Value', num: true, cell: x => D.money(x.value, 0)}, {label: 'P/E', num: true, cell: x => x.fund ? 'Fund' : x.ni < 0 && x.usable ? 'Loss' : plain(x.pe)}, {label: 'Sales growth', num: true, cell: x => D.pct(x.sales1, 0), tone: x => D.tone(x.sales1)}, {label: 'Dividend yield', num: true, cell: x => share(x.yield)}, {label: 'Health score', num: true, cell: x => x.pio?.known >= 7 ? `${x.pio.score} of ${x.pio.known}` : '—'}], r.rows)), r.noFacts.length ? el('p', {class: 'method-note'}, `No usable annual figures for ${r.noFacts.join(', ')}. They count in the weights but not in the ratios.`) : '');
+        } catch (e) { console.warn('[investing]', e.message); if(request===revision)out.replaceChildren(D.failed('The company figures',()=>run(readOnly))); }
       }
-      form.addEventListener('submit', e => { e.preventDefault(); run(); }); form.elements.keep.addEventListener('change', keep); $('#check-example').addEventListener('click', () => { form.elements.keep.checked = false; area.value = 'AAPL 20\nMSFT 12\nNVDA 40\nJPM 15\nKO 35\nPFE 60\nF 100\nVOO $5000'; run(); }); $('#check-clear').addEventListener('click', () => { area.value = ''; form.elements.keep.checked = false; keep(); out.replaceChildren(); status.textContent = 'Cleared.'; area.focus(); });
+      form.addEventListener('submit', e => { e.preventDefault(); run(); }); form.elements.keep.addEventListener('change', keep); $('#check-example').addEventListener('click', () => { form.elements.keep.checked = false; area.value = 'AAPL 20\nMSFT 12\nNVDA 40\nJPM 15\nKO 35\nPFE 60\nF 100\nVOO $5000'; run(); }); $('#check-clear').addEventListener('click', () => { revision++;area.value = ''; form.elements.keep.checked = false; keep(); out.replaceChildren(); status.textContent = 'Cleared.'; area.focus(); });
     },
 
     social() {

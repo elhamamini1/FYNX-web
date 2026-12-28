@@ -48,6 +48,12 @@
     "Professional",
     "Explore 500 hypothetical equity paths from your win-rate and risk assumptions.",
     "/tools/drawdown-simulator"
+  ],
+  "valuation": [
+    "FYNX Valuation",
+    "Professional",
+    "Compare cash flows, sponsor returns and financing rounds. Save each assumption set as a new version.",
+    "/tools/fair-value"
   ]
 };
   if(typeof module!=="undefined"&&module.exports)module.exports=catalog;

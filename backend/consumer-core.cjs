@@ -1,5 +1,5 @@
 'use strict';
-const PRODUCTS=['analytics','risk','scenarios','review','export','watchlist','portfolio','simulation'];
+const PRODUCTS=['analytics','risk','scenarios','review','export','watchlist','portfolio','simulation','valuation'];
 const PLANS={starter:{name:'Essential',cents:299,interval:'week',products:PRODUCTS.slice(0,6),saved:25},plus:{name:'Plus',cents:999,interval:'month',products:PRODUCTS.slice(0,7),saved:100},pro:{name:'Professional',cents:2099,interval:'month',products:PRODUCTS,saved:500}};
 // Accept actual decimal financial inputs, never JavaScript coercions of blanks, booleans or arrays.
 function decimalValue(v){
@@ -182,6 +182,7 @@ function journalExport(input,trades){
  return {...csv(filtered),dateRange:{startDate,endDate}};
 }
 function run(product,d={},trades=[]){
+ if(product==='valuation')return require('./valuation-workspace.cjs').run(d);
  if(product==='analytics')return analytics(trades);
  if(product==='export')return journalExport(d,trades);
  if(product==='risk'){

@@ -5,7 +5,7 @@ const http = require('node:http');
 const { gzipSync } = require('node:zlib');
 const { pathToFileURL } = require('node:url');
 const { routeManifest } = require('./url-routing.cjs');
-const MIME = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.xml':'application/xml','.txt':'text/plain','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.ico':'image/x-icon','.woff':'font/woff','.woff2':'font/woff2','.pdf':'application/pdf','.mp4':'video/mp4'};
+const MIME = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.xml':'application/xml','.txt':'text/plain','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.ico':'image/x-icon','.woff':'font/woff','.woff2':'font/woff2','.pdf':'application/pdf','.mp4':'video/mp4','.vtt':'text/vtt; charset=utf-8'};
 function createServer({ root = path.resolve(__dirname, '../dist'), compress = false } = {}) {
   root = path.resolve(root);
   const routes = routeManifest(root);
@@ -21,6 +21,19 @@ function createServer({ root = path.resolve(__dirname, '../dist'), compress = fa
       return name.toLowerCase() === 'gzip' && (!quality || Number(quality[1]) > 0);
     });
     const headers = {'Content-Type':type, 'Content-Length':stat.size};
+    if (type === 'video/mp4' && status === 200) {
+      headers['Accept-Ranges']='bytes';
+      const range=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '');
+      if (range) {
+        const start=Number(range[1]),end=range[2]?Math.min(Number(range[2]),stat.size-1):stat.size-1;
+        if(start>end){res.writeHead(416,{'Content-Range':'bytes */'+stat.size});return res.end();}
+        res.writeHead(206,{...headers,'Content-Range':`bytes ${start}-${end}/${stat.size}`,'Content-Length':end-start+1});
+        if(req.method==='HEAD')return res.end();
+        const stream=fs.createReadStream(filename,{start,end});
+        res.on('close',()=>stream.destroy());
+        return stream.on('error',()=>res.destroy()).pipe(res);
+      }
+    }
     if (compress && text) headers.Vary = 'Accept-Encoding';
     if (compress && text && gzip) {
       let cached = compressed.get(filename);

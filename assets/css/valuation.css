@@ -1,0 +1,22 @@
+.fv { font-variant-numeric:tabular-nums; min-width:0; margin-block:1rem 2rem; overflow-wrap:anywhere }
+.fv details { border-block-start:1px solid color-mix(in srgb,currentColor 19%,transparent); padding:.85rem 0 }
+.fv summary { cursor:pointer; font-weight:650; min-height:32px }
+.fv .actions { display:flex; flex-wrap:wrap; gap:.65rem; margin-block:1rem; align-items:center }
+.fv .fv-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr)); gap:.8rem; margin-block:1rem }
+.fv label { display:grid; gap:.3rem; align-content:end; font-size:.86rem }
+.fv :is(input,select) { width:100%; min-width:0; min-height:42px; padding:.55rem; font:inherit; color:inherit; background:transparent; border:1px solid color-mix(in srgb,currentColor 26%,transparent); border-radius:7px }
+.fv :focus-visible { outline:2px solid currentColor; outline-offset:3px }
+.fv-scroll { overflow:auto; max-width:100% }
+.fv-scroll table { border-collapse:collapse; width:100% }
+.fv-scroll :is(th,td) { padding:.5rem; text-align:right; white-space:nowrap; font-size:.86rem }
+.fv-scroll th:first-child { text-align:left; position:sticky; left:0; background:var(--bg,Canvas); color:var(--text,CanvasText) }
+.fv-scroll details p { white-space:normal; max-width:300px }
+.fv-range { position:relative; margin:1.6rem .6rem; height:5px; background:color-mix(in srgb,currentColor 22%,transparent) }
+.fv-range i { position:absolute; top:50%; transform:translate(-50%,-50%); border:2px solid; width:11px; height:11px; border-radius:50% }
+.fv-range .fv-Base { background:currentColor; width:15px; height:15px }
+.fv-range .fv-Price { height:30px; width:2px; border-radius:0; border-width:1px }
+@media print { .fv button,.fv .actions {display:none} .fv-scroll {overflow:visible} }
+.fv label:has(>input[type=checkbox]) { display:flex; flex-flow:row-reverse nowrap; justify-content:flex-end; gap:.65rem; align-items:center; min-height:44px; cursor:pointer }
+.fv label.fv-enable:has(>input[type=checkbox]) { flex-direction:row; margin-top:.5rem }
+.fv label input[type=checkbox] { width:20px; height:20px; min-height:20px; padding:0; margin:0; accent-color:var(--accent,#136146) }
+.fv .fv-scroll + button { margin-top:.75rem }

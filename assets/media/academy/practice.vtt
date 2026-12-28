@@ -1,0 +1,103 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.000
+On January 1 a young firm could be worth $50m as a going concern
+
+00:00:04.000 --> 00:00:09.000
+or $5m in liquidation, both today. At 60% survival the weighted value is $32m.
+
+00:00:09.000 --> 00:00:14.000
+On July 1 an announced funding agreement raises the assumed chance to 80%, giving
+
+00:00:14.000 --> 00:00:19.000
+$41m using unchanged branch values. Survival (%) = 80
+
+00:00:19.000 --> 00:00:23.000
+Use separate margin, cash burn and dilution paths. Avoid charging the same default event
+
+00:00:23.000 --> 00:00:27.000
+through both a haircut and a higher discount rate. These dates describe fictional practice.
+
+00:00:27.000 --> 00:00:32.000
+Weighted equity ($m) = 41.00
+
+00:00:32.000 --> 00:00:35.000
+Change one assumption. Survival (%) moves from 80 to 81. Keep every other input
+
+00:00:35.000 --> 00:00:38.000
+fixed. The result moves from 41.00 to 41.45. 5+45*x/100   →
+
+00:00:38.000 --> 00:00:42.000
+41.45
+
+00:00:42.000 --> 00:00:48.000
+Standalone equity is $80m. Better operations could add $12m after execution costs. A buyer
+
+00:00:48.000 --> 00:00:54.000
+with a 50% chance of making those changes should budget $6m for control. A
+
+00:00:54.000 --> 00:01:01.000
+private block may also take months to sell. Execution probability (%) = 50
+
+00:01:01.000 --> 00:01:07.000
+Only count feasible improvements. Estimate illiquidity from the actual sale delay and costs. A
+
+00:01:07.000 --> 00:01:14.000
+universal discount ignores the buyer and contract. Expected control value ($m) = 86.00
+
+00:01:14.000 --> 00:01:17.000
+Change one assumption. Execution probability (%) moves from 50 to 51. Keep every other
+
+00:01:17.000 --> 00:01:20.000
+input fixed. The result moves from 86.00 to 86.12. 80+12*x/100   →
+
+00:01:20.000 --> 00:01:24.000
+ 86.12
+
+00:01:24.000 --> 00:01:30.000
+A target worth $100m alone could generate $16m in present savings. Integration costs $6m.
+
+00:01:30.000 --> 00:01:36.000
+A $12m premium leaves the acquirer down $2m even before financing frictions. Offer premium
+
+00:01:36.000 --> 00:01:43.000
+($m) = 12
+
+00:01:43.000 --> 00:01:49.000
+Subtract integration costs before allocating synergy. Keep the operating change separate from restructuring debt.
+
+00:01:49.000 --> 00:01:56.000
+EPS accretion can accompany a loss of value. Buyer NPV ($m) = -2.00
+
+00:01:56.000 --> 00:01:59.000
+Change one assumption. Offer premium ($m) moves from 12 to 13. Keep every other
+
+00:01:59.000 --> 00:02:02.000
+input fixed. The result moves from -2.00 to -3.00. 16-6-x   →
+
+00:02:02.000 --> 00:02:06.000
+ -3.00
+
+00:02:06.000 --> 00:02:12.000
+Raise $2m on $8m pre-money for 20% of the company. A later $5m investment
+
+00:02:12.000 --> 00:02:18.000
+at $15m pre-money leaves founders with 60%. On a $40m pro rata sale they
+
+00:02:18.000 --> 00:02:25.000
+collect $24m before costs. Second investment ($m) = 5
+
+00:02:25.000 --> 00:02:31.000
+Multiply retained fractions. Terms for a SAFE, option pool or preference can change proceeds.
+
+00:02:31.000 --> 00:02:38.000
+Capital raised alone does not tell you the value. Founder stake (%) = 60.00
+
+00:02:38.000 --> 00:02:41.000
+Change one assumption. Second investment ($m) moves from 5 to 6. Keep every other
+
+00:02:41.000 --> 00:02:44.000
+input fixed. The result moves from 60.00 to 57.14. 80*15/(15+x)   →
+
+00:02:44.000 --> 00:02:48.000
+ 57.14

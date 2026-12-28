@@ -44,7 +44,7 @@
         {label: 'Same quarter a year earlier', num: true, cell: r => finite(r.eps?.prevEPS) ? D.money(r.eps.prevEPS) : '—'},
         {label: 'Filing', cell: r => D.link('SEC 8-K', url(r), true)}], d.releases),
         el('p', {class: 'method-note'}, `Source: ${d.source}. Retrieved ${D.stamp(d.fetchedAt)}. EPS is diluted, from the company’s own XBRL figures, and appears after the 10-Q or 10-K is filed.`),
-        el('div', {class: 'actions'}, D.link('Annual figures', '/tools/company-financials'), D.link('Research score', '/tools/research-score?symbol=' + encodeURIComponent(sym)), D.link('Insider trades', '/insiders?symbol=' + encodeURIComponent(sym))));
+        el('div', {class: 'actions'}, D.link('Annual figures', '/tools/company-financials'), D.link('Value this company','/tools/fair-value?symbol='+encodeURIComponent(sym)+'#model'), D.link('Research score', '/tools/research-score?symbol=' + encodeURIComponent(sym)), D.link('Insider trades', '/insiders?symbol=' + encodeURIComponent(sym))));
     } catch (_) { if (id === run) out.replaceChildren(D.failed('The SEC filing search', () => look(sym))); }
   }
   $('#earnings-filter').addEventListener('input', () => meta && draw());

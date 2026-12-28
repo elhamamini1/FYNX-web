@@ -80,7 +80,7 @@ module.exports = [
     item('Break-even price','/tools/breakeven.html','Estimate the price needed to cover costs.'),
     item('Debt payoff','/tools/debt-payoff.html','Compare repayment plans from your inputs.'),
   ]},
-  {id:'intelligence',title:'Advanced workspaces',items:Object.values(require('../assets/js/pro-catalog.js')).map(([name,tier,description,href])=>item(name,href,description,tier+' plan'))},
+  {id:'intelligence',title:'Advanced workspaces',items:Object.entries(require('../assets/js/pro-catalog.js')).map(([key,[name,tier,description,href]])=>item(name,key==='valuation'?'/pro?tool=valuation#workbench':href,description,tier+' plan'))},
   {id:'media',title:'News & learning',items:[
     item('FYNX Newsroom','/news.html','Browse attributed reporting and market context.'),
     item('FYNX Originals','/originals.html','Research, briefs and studies made by FYNX.'),

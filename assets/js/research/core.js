@@ -9,6 +9,9 @@
   const metrics = [
     ['revenue', 'Revenue', false, ['RevenuesNetOfInterestExpense','RevenueFromContractWithCustomerExcludingAssessedTax','RevenueFromContractWithCustomerIncludingAssessedTax','Revenues','SalesRevenueNet']],
     ['income', 'Net income', false, ['NetIncomeLoss','ProfitLoss']],
+    ['shares', 'Weighted average diluted shares', false, ['WeightedAverageNumberOfDilutedSharesOutstanding']],
+    ['interestExpense', 'Interest expense', false, ['InterestExpenseNonoperating','InterestExpense','InterestExpenseDebt']],
+    ['operatingIncome', 'Operating income', false, ['OperatingIncomeLoss']],
     ['eps', 'Diluted EPS', false, ['EarningsPerShareDiluted','EarningsPerShareBasicAndDiluted']],
     ['cash', 'Cash and equivalents', true, ['CashAndCashEquivalentsAtCarryingValue']],
     ['assets', 'Total assets', true, ['Assets']],
@@ -18,7 +21,7 @@
     ['currentDebt', 'Current portion of long-term debt', true, ['LongTermDebtCurrent']],
     ['operatingCash', 'Operating cash flow', false, ['NetCashProvidedByUsedInOperatingActivities']],
     ['capex', 'Property / equipment purchases', false, ['PaymentsToAcquirePropertyPlantAndEquipment']]
-  ].map(([id,title,instant,tags]) => ({id,title,instant,tags,unit:id==='eps'?'USD/shares':'USD'}));
+  ].map(([id,title,instant,tags]) => ({id,title,instant,tags,unit:id==='eps'?'USD/shares':id==='shares'?'shares':'USD'}));
   const catalog = [
     ['AAPL','Apple','Stocks'],['MSFT','Microsoft','Stocks'],['NVDA','NVIDIA','Stocks'],['AMZN','Amazon','Stocks'],['GOOGL','Alphabet','Stocks'],['META','Meta','Stocks'],['TSLA','Tesla','Stocks'],['JPM','JPMorgan Chase','Stocks'],['V','Visa','Stocks'],['WMT','Walmart','Stocks'],['XOM','Exxon Mobil','Stocks'],['JNJ','Johnson & Johnson','Stocks'],['BRK-B','Berkshire Hathaway','Stocks'],['AVGO','Broadcom','Stocks'],['COST','Costco','Stocks'],['NFLX','Netflix','Stocks'],['AMD','AMD','Stocks'],['DIS','Disney','Stocks'],['KO','Coca-Cola','Stocks'],['BAC','Bank of America','Stocks'],
     ['SPY','S&P 500 ETF','ETFs'],['QQQ','Nasdaq 100 ETF','ETFs'],['IWM','Russell 2000 ETF','ETFs'],['DIA','Dow Jones ETF','ETFs'],['VTI','US total market ETF','ETFs'],['TLT','Long Treasury ETF','ETFs'],['GLD','Gold ETF','ETFs'],['XLF','Financials ETF','ETFs'],['XLK','Technology ETF','ETFs'],['XLE','Energy ETF','ETFs'],
