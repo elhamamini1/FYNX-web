@@ -124,6 +124,7 @@ test('both domains protect HTML and private screens while keeping same-origin si
       const h=response.headers;
       assert.equal(h.get('Referrer-Policy'),'no-referrer');
       assert.match(h.get('Cache-Control'),/no-store/);
+      assert.match(h.get('Cache-Control'),/no-transform/);
       assert.equal(h.get('X-Content-Type-Options'),'nosniff');
       assert.equal(h.get('X-Frame-Options'),'SAMEORIGIN');
       assert.equal(h.get('Access-Control-Allow-Origin'),null);
@@ -143,4 +144,19 @@ test('both domains protect HTML and private screens while keeping same-origin si
     headers:{'Content-Type':'application/javascript','Access-Control-Allow-Origin':'*'}
   }));
   assert.equal(js.headers.get('Access-Control-Allow-Origin'),'*');
+});
+
+test('the app association document keeps its JSON type under nosniff on the legacy host',async()=>{
+  const path='/.well-known/apple-app-site-association';
+  const json='{"applinks":{"details":[]}}';
+  for(const method of ['GET','HEAD']) {
+    const r=await legacy(new Request(business+path,{method}),()=>new Response(method==='GET'?json:null,{
+      headers:{'Content-Type':'application/octet-stream'}
+    }));
+    assert.equal(r.headers.get('Content-Type'),'application/json');
+    assert.equal(r.headers.get('X-Content-Type-Options'),'nosniff');
+    assert.equal(await r.text(),method==='GET'?json:'');
+  }
+  const error=await legacy(new Request(business+path),()=>new Response(null,{status:404,headers:{'Content-Type':'application/octet-stream'}}));
+  assert.equal(error.headers.get('Content-Type'),'application/octet-stream');
 });

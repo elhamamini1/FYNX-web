@@ -11,6 +11,12 @@ export function secureResponse(request, response) {
   const headers = new Headers(response.headers);
   headers.delete('x-powered-by');
   headers.set('X-Content-Type-Options', 'nosniff');
+  // The Pages origin sends the extensionless app association file as a download.
+  if (response.status === 200 && path === '/.well-known/apple-app-site-association' &&
+      /^(?:www\.)?fynxfinanceworld\.com$/.test(url.hostname) &&
+      /^application\/octet-stream\b/i.test(headers.get('Content-Type') || '')) {
+    headers.set('Content-Type', 'application/json');
+  }
   if (!headers.has('Referrer-Policy')) headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   if (/^text\/html\b/i.test(headers.get('Content-Type') || '') &&
       /^(?:www\.)?(?:fynxnews|fynxfinanceworld)\.com$/.test(url.hostname)) {
@@ -19,7 +25,8 @@ export function secureResponse(request, response) {
     // GitHub Pages supplies wildcard CORS. Documents have no cross-origin API contract.
     headers.delete('Access-Control-Allow-Origin');
     headers.delete('Access-Control-Allow-Credentials');
-    if (privatePage || url.search) headers.set('Cache-Control', 'private, no-store');
+    if (privatePage) headers.set('Cache-Control', 'private, no-store, no-transform');
+    else if (url.search) headers.set('Cache-Control', 'private, no-store');
     if (privatePage) headers.set('Referrer-Policy', 'no-referrer');
     if (!headers.has('Permissions-Policy')) headers.set('Permissions-Policy', 'camera=(), microphone=(), usb=(), geolocation=(self)');
     const policy = ["object-src 'none'", "base-uri 'self'"];
