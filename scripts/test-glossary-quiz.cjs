@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path'), fs = require('node:fs');
 const {JSDOM} = require('jsdom');
 const read = file => fs.readFileSync(path.resolve(__dirname,'..',file),'utf8');
-const key = 'fynx.glossary.quiz.v1.en';
+const scoreStorageName = 'fynx.glossary.quiz.v1.en';
 const tick = () => new Promise(resolve => setTimeout(resolve,0));
 function setup(t,options = {}) {
   const dom = new JSDOM(read('trading-glossary.html'),{runScripts:'outside-only',url:'https://fynxnews.com/trading-glossary'});
@@ -20,7 +20,7 @@ function setup(t,options = {}) {
     return {ok:true,text:async()=>read(url.slice(1)+'.html')};
   };
   w.FynxConsent = {allows:choice=>choice === 'personalization' && !!options.allowed,decided:()=>true,open(){}};
-  if (options.saved) w.localStorage.setItem(key,options.saved);
+  if (options.saved) w.localStorage.setItem(scoreStorageName,options.saved);
   if (options.blocked) Object.defineProperty(w,'localStorage',{get(){throw Error('Blocked');}});
   for (const script of ['search','study','quiz']) w.eval(read('assets/js/glossary-'+script+'.js'));
   const begin = async (name='core',size=1) => {
@@ -47,7 +47,7 @@ test('Page-only progress uses existing definitions and brings misses back before
   const first=p.question();
   p.answer(p.core,false);
   assert.match(p.by('score').textContent,/1 to review/);
-  assert.equal(p.w.localStorage.getItem(key),null);
+  assert.equal(p.w.localStorage.getItem(scoreStorageName),null);
   assert.match(p.by('round').querySelector('a').getAttribute('href'),/^\/trading-glossary\?q=/);
   p.press('See results');
   p.press('Choose a deck');
@@ -83,9 +83,9 @@ test('Personalization and explicit opt-in are both required. Saved misses surviv
   const p=setup(t,{allowed:true});
   await p.begin();
   p.answer(p.core,false);
-  assert.equal(p.w.localStorage.getItem(key),null);
+  assert.equal(p.w.localStorage.getItem(scoreStorageName),null);
   p.by('save').click();
-  const saved=p.w.localStorage.getItem(key);
+  const saved=p.w.localStorage.getItem(scoreStorageName);
   assert.equal(JSON.parse(saved).length,1);
   const options={allowed:true,saved};
   const q=setup(t,options);
@@ -93,7 +93,7 @@ test('Personalization and explicit opt-in are both required. Saved misses surviv
   assert.equal(q.question(),p.question());
   options.allowed=false;
   q.w.dispatchEvent(new q.w.Event('fynx:consent'));
-  assert.equal(q.w.localStorage.getItem(key),null);
+  assert.equal(q.w.localStorage.getItem(scoreStorageName),null);
   assert.match(q.by('score').textContent,/^0 terms/);
 });
 test('Blocked storage and corrupt records never prevent practice or turn saved values into links',async t=>{

@@ -32,11 +32,11 @@
   };
   const deck = by('deck'), home = by('home'), round = by('round'), start = by('start'), note = by('note');
   if (markets) for (const name of markets.names) deck.add(new Option(name + ' glossary', name));
-  const key = 'fynx.glossary.quiz.v1.' + (document.documentElement.lang || 'en').toLowerCase();
+  const scoreStorageName = 'fynx.glossary.quiz.v1.' + (document.documentElement.lang || 'en').toLowerCase();
   const allowed = () => window.FynxConsent?.allows('personalization') === true;
   let scores = new Map(), saving = false, error = '', intent = 0;
   function read() {
-    const raw = localStorage.getItem(key);
+    const raw = localStorage.getItem(scoreStorageName);
     if (!raw) return null;
     const rows = JSON.parse(raw);
     if (!Array.isArray(rows)) throw Error('Invalid quiz data');
@@ -46,8 +46,8 @@
   }
   function persist() {
     try {
-      if (saving && allowed()) localStorage.setItem(key, JSON.stringify([...scores]));
-      else localStorage.removeItem(key);
+      if (saving && allowed()) localStorage.setItem(scoreStorageName, JSON.stringify([...scores]));
+      else localStorage.removeItem(scoreStorageName);
       error = '';
     } catch {
       error = saving ? 'Could not save changes. ' : 'Could not remove saved progress. ';
@@ -116,7 +116,7 @@
   };
   window.addEventListener('fynx:consent', restore);
   window.addEventListener('storage', event => {
-    if (event.key === key || event.key === null || event.key === 'fynx.consent.v1') restore();
+    if (event.key === scoreStorageName || event.key === null || event.key === 'fynx.consent.v1') restore();
   });
   function shuffled(items) {
     const list = [...items];

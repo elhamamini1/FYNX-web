@@ -168,7 +168,15 @@ export function mount(keys = []) {
   brand.translate = false;
   brand.replaceChildren(el('b', '', 'FYNX'), document.createTextNode(' Terminal'));
   top.prepend(menu);
-  top.append(profile());
+  const actions = el('div', 'fi-actions');
+  const trade = byId('fx-practice');
+  if (trade) {
+    trade.className = 'fi-trade';
+    trade.setAttribute('aria-label', 'Trade · FYNXnews Trade demo');
+    actions.append(trade);
+  }
+  actions.append(profile());
+  top.append(actions);
 
   const dialog = el('dialog');
   dialog.id = 'fx-msheet';

@@ -21,11 +21,16 @@ async function iphoneMenu(page, base, tier, opened) {
  assert.equal(await page.locator('.fx-top .fi-profile').getAttribute('href'),'/profile');
  assert.equal(await page.locator('#fx-brand').textContent(),'FYNX Terminal');
  assert.equal(await page.locator('.fx-top > :visible').count(),3);
+ const trade = page.locator('.fx-top #fx-practice');
+ assert.equal(await trade.getAttribute('href'),'https://www.fynxfunded.com/trade/demo');
  assert.equal(await page.locator('.fx-deskbar:visible,#fx-cmd-form:visible,#tr-nav:visible,#fx-keys:visible,.fynx-lang:visible').count(),0);
  for(const [width,height] of [[320,568],[440,956],[844,390],[390,844]]){
    await page.setViewportSize({width,height});
    const rect=await page.locator('#fx-brand').boundingBox();
    assert.ok(Math.abs(rect.x+rect.width/2-width/2)<=1,'center brand at '+width);
+   const demo = await trade.boundingBox(), account = await page.locator('.fx-top .fi-profile').boundingBox();
+   assert.ok(demo && demo.width>=44 && demo.height>=44,'usable Trade target at '+width);
+   assert.ok(rect.x+rect.width <= demo.x+1 && demo.x+demo.width <= account.x+1 && account.x+account.width <= width+1,'Trade fits beside Profile at '+width);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'fit workspace at '+width);
    await page.tap('#fx-mmenu');
    assert.ok(await menu.evaluate(n=>n.matches(':modal')));

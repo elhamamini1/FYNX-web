@@ -8,7 +8,7 @@
   if (/\biPhone\b/i.test(navigator.userAgent) && window.top === window && window.HTMLDialogElement?.prototype.showModal) {
     const styles = document.createElement('link');
     styles.rel = 'stylesheet';
-    styles.href = '/assets/css/terminal-iphone.css?v=20261215-iphone-menu-1';
+    styles.href = '/assets/css/terminal-iphone.css?v=20261229-trade-3';
     const loaded = new Promise((resolve, reject) => { styles.onload = resolve; styles.onerror = reject; });
     // The application runs the registered plugins after all deferred scripts
     // have loaded. The menu needs the live buttons those plugins create.
@@ -26,7 +26,7 @@
     document.head.append(styles);
     try {
       const [phone, , terminal] = await Promise.race([
-        Promise.all([import('/assets/js/terminal/iphone.js?v=20261229-trade-2'), loaded, ready]), timeout
+        Promise.all([import('/assets/js/terminal/iphone.js?v=20261229-trade-3'), loaded, ready]), timeout
       ]);
       phone.mount(terminal?.KEYS);
       // Repaint any charts already drawn while the module was loading.
