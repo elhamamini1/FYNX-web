@@ -82,7 +82,108 @@
   const loadFilings = () => branch('market-discovery-data', 'filings.json').then(d => { if (!d?.days) throw new Error('No filings'); return d; });
   const span = f => { const k = Object.keys(f.days).sort(); return `${day(k[0])} to ${day(k.at(-1))}`; };
   const dealTitle = d => d.parties.slice(0, 3).map(p => p.name).join(' · ') + (d.parties.length > 3 ? ` and ${d.parties.length - 3} more` : '');
-  function dealItem(d) { const a = el('div', 'pd-item'), l = el('div'), h = el('h4', '', dealTitle(d)), p = el('p'); p.append(el('span', 'pd-tag', d.label), document.createTextNode(d.why + '. ')); const lk = el('p'); lk.append(ext(`${d.form} on SEC.gov`, d.url)); for (const t of d.tickers.slice(0, 3)) lk.append(document.createTextNode('  ·  '), goLink(t, 'des', t)); l.append(h, p, lk); const r = el('div', 'r'); r.append(el('b', '', day(d.day)), document.createTextNode(plural(d.count, 'filing'))); a.append(l, r); return a; }
+  const cikOf = value => /^(?:cik\s*)?\d{1,10}$/i.test(value) ? Number(String(value).replace(/^cik\s*/i, '')) : 0;
+  const issuerLink = (pageName, cik, text, label) => goLink(text, pageName, 'cik' + cik, label);
+  const noticeKey = (cik, accession) => 'cik' + cik + '-' + accession;
+  function issuerLookup(pageName, hint, value, filter) {
+    const wrap = el('div'), form = el('form', 'pd-bar'), q = el('input', 'grow'), result = el('div');
+    const isPrivate = pageName === 'private', submit = btn(isPrivate ? 'Search SEC' : 'Search', 'fx-ql-btn pri');
+    q.type = 'search'; q.placeholder = isPrivate ? 'Issuer, sector or CIK' : 'Issuer, ticker or CIK';
+    q.value = value; q.maxLength = 120; q.setAttribute('aria-label', hint);
+    submit.type = 'submit'; form.append(q, submit); wrap.append(form, result);
+    let turn = 0;
+    q.addEventListener('input', () => { turn++; result.replaceChildren(); filter(q.value.trim()); });
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const query = q.value.trim(), cik = cikOf(query), my = ++turn;
+      if (cik) return PG.open(pageName, 'cik' + cik);
+      if (!isPrivate) return filter(query);
+      if (query.length < 2) return result.replaceChildren(note('Enter at least two characters of an issuer name or its SEC CIK.'));
+      result.replaceChildren(note('Searching SEC Form D filings…'));
+      try {
+        const d = await research({action: 'fulltext', q: '"' + query.replace(/"/g, '') + '"', forms: 'D,D/A'}, x => Array.isArray(x?.hits));
+        if (my !== turn || !wrap.isConnected) return;
+        const matches = new Map();
+        for (const h of d.hits) {
+          if (/^D(\/A)?$/.test(h.form) && h.name && h.cik) matches.set(h.cik, h.name);
+        }
+        const links = el('div', 'pd-bar');
+        for (const [id, name] of matches) links.append(issuerLink('private', id, name + ' · CIK ' + id));
+        result.replaceChildren(note(matches.size ? `Issuers in the first ${plural(d.hits.length, 'SEC result')} · Select one to review its full recent history.`
+          : 'No issuers found in the SEC text search. Try a different name or CIK.'), links);
+      } catch (error) { if (my === turn) result.replaceChildren(note(why(error))); }
+    });
+    return wrap;
+  }
+  // Both drill-downs use the existing submissions service. Notice details are
+  // fetched one at a time because amendments can repeat the original sale.
+  async function issuerHistory(host, cik, privateOffers, alive, accession) {
+    const pageName = privateOffers ? 'private' : 'deals';
+    const w = page(host, pageName.toUpperCase(), privateOffers ? 'Private offering history' : 'M&A filing history', 'SEC EDGAR · CIK ' + cik);
+    w.classList.add('pd-transactions');
+    w.append(PG.chips([PG.go(privateOffers ? 'All private rounds' : 'Recent deals', pageName, 'browse'),
+      PG.go('All company filings', 'filings', String(cik)), ext('SEC profile', 'https://www.sec.gov/edgar/browse/?CIK=' + cik)]));
+    const st = status(w, 'Loading issuer history…');
+    let sub;
+    try {
+      sub = await once('issuer:' + cik, () => research({action: 'filings', cik}, d => d?.cik === cik && Array.isArray(d.filings)));
+    } catch (e) { if (alive()) st.textContent = 'No verified issuer history available for CIK ' + cik + '. Check the SEC profile or try again later.'; return; }
+    if (!alive()) return;
+    st.remove();
+    const rows = P.issuerTimeline(sub, privateOffers);
+    const facts = [sub.industry, [sub.city, sub.state].filter(Boolean).join(', '), sub.incorporated && 'Incorporated in ' + sub.incorporated, ...(sub.tickers || [])];
+    w.append(card(sub.name || 'CIK ' + cik, note([...facts.filter(Boolean), 'CIK ' + cik].join(' · ')),
+      note(`SEC EDGAR submissions · ${plural(rows.length, 'match', 'matches')} in ${plural(sub.filings.length, 'recent filing')} · Retrieved ${day(sub.fetchedAt)}. Older records may be available on the SEC profile.`)));
+    if (!rows.length) return w.append(note(privateOffers ? 'No Form D notices or amendments in these filings.' : 'No merger-related forms or acquisition, disposition or control items in these filings.'));
+    const terms = el('div'); let request = 0;
+    const inspect = async f => {
+      const turn = ++request;
+      terms.replaceChildren(note('Reading the notice…'));
+      let data;
+      try {
+        data = await once('notice:' + cik + ':' + f.accession, () => research({action: 'formd', cik, accession: f.accession},
+          d => d?.round?.cik === cik && d.round.amendment === (f.form === 'D/A') && d.url?.endsWith('/' + f.accession.replace(/-/g, '') + '/primary_doc.xml')));
+      } catch (_) {
+        if (alive() && turn === request) terms.replaceChildren(note('No verified terms available for this notice. Open the filing to review it.'), ext('SEC notice', f.link));
+        return;
+      }
+      if (!alive() || turn !== request) return;
+      const r = data.round, values = el('div');
+      const amount = value => finite(value) ? '$' + num(value) : '—';
+      kpis(values, [['SOLD', amount(r.sold), 'as filed'], ['OFFERED', r.indefinite ? 'Open-ended' : amount(r.offered), 'USD'],
+        ['INVESTORS', num(r.investors), 'as filed'], ['FIRST SALE', day(r.firstSale), r.security.join(', ')]]);
+      terms.replaceChildren(card(`${f.label} · ${day(f.filed)}`, values,
+        note([r.entity, r.fundType, r.industry, r.revenue && 'Revenue range · ' + r.revenue, r.merger && 'Business combination'].filter(Boolean).join(' · ')),
+        ext('Form ' + f.form + ' · ' + f.accession, f.link)));
+    };
+    if (privateOffers) {
+      w.append(terms, note('Select a notice to inspect its terms. Amendments can restate earlier sales. Amounts sold do not measure company valuation.'));
+      const initial = accession ? rows.find(f => f.accession === accession) : rows[0];
+      if (initial) inspect(initial);
+      else terms.append(note('This notice is outside the returned history. Open it on SEC EDGAR.'), ext('Selected notice', P.filingURL(cik, accession)));
+    } else w.append(note('Each row is an issuer filing. These can cover different transactions, including exchanges and asset sales. Open the document for terms and closing status.'));
+    const cells = rows.map(f => [privateOffers ? btn(day(f.filed), 'pd-link', () => {
+      inspect(f); terms.scrollIntoView({block: 'nearest'});
+    }, 'Inspect ' + f.accession) : day(f.filed), f.label, ext(f.form, f.link), f.accession]);
+    w.append(card('FILING HISTORY', table(['Filed', 'Event', 'SEC filing', 'Accession'], cells, {left: [1]}),
+      csvBtn('fynx-' + pageName + '-' + cik + '.csv', () => [['CIK', 'Company', 'Filed', 'Event', 'Form', 'Accession', 'Link'],
+        ...rows.map(f => [cik, sub.name, f.filed, f.label, f.form, f.accession, f.link])])));
+  }
+  function dealItem(d) {
+    const a = el('div', 'pd-item'), l = el('div'), p = el('p');
+    p.append(el('span', 'pd-tag', d.label), ext(d.form, d.url));
+    for (const t of d.tickers.slice(0, 3)) p.append(document.createTextNode('  ·  '), goLink(t, 'des', t));
+    const det = el('details'), summary = el('summary', '', plural(d.count, 'filing') + ' · View timeline');
+    det.append(summary);
+    det.addEventListener('toggle', () => {
+      if (!det.open || det.childElementCount > 1) return;
+      const issuers = el('div', 'pd-bar');
+      for (const party of d.parties) issuers.append(issuerLink('deals', party.cik, party.name + ' · History'));
+      det.append(issuers, table(['Filed', 'Event', 'SEC filing'], d.filings.map(f => [day(f.day), P.STAGES[f.stage][1], ext(f.form, f.url)]), {left: [1]}));
+    });
+    l.append(el('h4', '', dealTitle(d)), p, det);
+    a.append(l, el('div', 'r', day(d.day))); return a;
+  }
   const list = (items, make, step = 25) => { const box = el('div'), l = el('div', 'pd-list'); let n = 0; const more = btn('Show more', 'fx-ql-btn', () => add()); more.style.marginTop = '8px'; const add = () => { items.slice(n, n + step).forEach(i => l.append(make(i))); n += step; more.hidden = n >= items.length; more.textContent = `Show more (${Math.max(0, items.length - n)} left)`; }; add(); box.append(l, more); return box; };
   function spreadCard() {
     const S = stateOf('spread', {price: '', cash: '', ratio: '', acquirer: '', brk: '', days: 120}), c = card('DEAL SPREAD CALCULATOR'), f = el('form', 'pd-form'), out = el('div'); out.style.marginTop = '10px'; f.addEventListener('submit', e => e.preventDefault()); const I = {};
@@ -90,21 +191,87 @@
     const calc = () => { const v = k => I[k].value === '' ? 0 : +I[k].value; for (const k in I) S[k] = I[k].value; saveState('spread', S); const r = P.mergerSpread({price: v('price'), cash: v('cash'), ratio: v('ratio'), acquirer: v('acquirer'), breakPrice: v('brk') || undefined, days: v('days')}); if (!r) { out.replaceChildren(note('Enter the target’s price and the offer to see the spread.')); return; } const b = el('div'); kpis(b, [['OFFER VALUE', px(r.offer), 'per target share'], ['SPREAD', spct(r.gross, 2), px(r.dollars) + ' a share', tint(r.gross)], ['PER YEAR', spct(r.annual), finite(r.annual) ? `if it closes in ${v('days')} days` : 'enter the days left', tint(r.annual)], ['MARKET-IMPLIED ODDS', finite(r.probability) ? Math.round(r.probability * 100) + '%' : '—', finite(r.probability) ? 'that the deal closes' : 'needs the failure price'], ['LOSS IF IT FAILS', spct(r.downside), finite(r.ratio) ? `${r.ratio.toFixed(1)}× the possible gain` : '', finite(r.downside) ? DOWN : null]]); out.replaceChildren(b, note(r.gross < 0 ? 'The target trades above the offer. The market may expect a higher bid.' : 'The implied odds treat today’s price as a mix of the offer and the failure price. They ignore interest, dividends and changes in the buyer’s share price.')); };
     f.addEventListener('input', calc); calc(); c.append(f, out); return c;
   }
+  // A document hit can be an exhibit of the same 8-K. Collapse by SEC accession
+  // and identify the item(s) reported, never infer which agreement closed.
+  async function mergerUpdates(out, alive) {
+    const to = new Date().toISOString().slice(0, 10), from = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
+    const filters = el('div', 'pd-bar'), box = el('div'), info = note(''), actions = el('div', 'pd-bar');
+    const items = [['1.01', 'Material agreement'], ['1.02', 'Agreement terminated'], ['2.01', 'Acquisition or disposition'],
+      ['5.01', 'Change in control'], ['5.07', 'Vote results']];
+    let choice = '1.01', q = '', offset = 0;
+    const docs = new Map();
+    const matches = () => [...docs.values()].filter(h => (!choice || h.items.includes(choice)) &&
+      (!q || h.name.toLowerCase().includes(q) || h.tickers.some(t => t.toLowerCase() === q) || h.cik === cikOf(q)))
+      .sort((a, b) => b.date.localeCompare(a.date));
+    const labels = h => items.filter(([k]) => h.items.includes(k)).map(([, name]) => name).join(' · ');
+    const show = () => {
+      const hits = matches();
+      box.replaceChildren(hits.length ? list(hits, h => {
+        const a = el('div', 'pd-item'), l = el('div'), p = el('p');
+        const heading = el('h4');
+        heading.append(issuerLink('deals', h.cik, h.name));
+        l.append(heading, el('p', '', labels(h)));
+        p.append(ext(h.form + ' · ' + h.accession, P.filingURL(h.cik, h.accession)));
+        h.tickers.slice(0, 2).forEach(t => p.append(document.createTextNode('  ·  '), goLink(t, 'des', t)));
+        l.append(p); a.append(l, el('div', 'r', day(h.date))); return a;
+      }) : note('No matching filings in the documents loaded so far.'));
+      download.disabled = !hits.length;
+    };
+    const download = csvBtn('fynx-merger-updates.csv', () => [['Filed', 'Issuer', 'CIK', 'Event', 'Accession', 'Link'],
+      ...matches().map(h => [h.date, h.name, h.cik, labels(h), h.accession, P.filingURL(h.cik, h.accession)])]);
+    const more = btn('Load more SEC documents', 'fx-ql-btn', load);
+    const search = issuerLookup('deals', 'Filter loaded filings by issuer, ticker or CIK', '', v => { q = v.toLowerCase(); show(); });
+    filters.append(select('Reported item', [['', 'All selected items'], ...items], choice, v => { choice = v; show(); }));
+    async function load() {
+      more.disabled = true;
+      info.textContent = 'Searching SEC EDGAR…';
+      try {
+        const d = await once('mna-new:' + to + ':' + offset, () => research({action: 'fulltext', q: '"Agreement and Plan of Merger"',
+          forms: '8-K', from, to, offset}, x => Array.isArray(x?.hits) && finite(x.total)));
+        if (!alive()) return;
+        for (const h of d.hits) {
+          if (h.form === '8-K' && labels(h) && /^\d{10}-\d{2}-\d{6}$/.test(h.accession)) docs.set(h.accession, h);
+        }
+        offset += 100;
+        more.hidden = offset >= d.total || offset > 900;
+        info.textContent = `SEC EDGAR · Searched ${num(Math.min(offset, d.total))} of ${num(d.total)}${d.capped ? '+' : ''} matching documents in relevance order. Showing one record per matching filing.` +
+          (offset > 900 && d.total > 1000 ? ' Limited to the first 1,000 documents.' : '');
+        show();
+      } catch (e) { if (alive()) info.textContent = why(e); }
+      finally { more.disabled = false; }
+    }
+    download.disabled = true; actions.append(more, download);
+    out.append(card('8-K MERGER UPDATES', note(`Filed ${day(from)} to ${day(to)}. These filings mention “Agreement and Plan of Merger”. A reported item could concern a different agreement. Check the original filing for terms and outcome.`),
+      filters, search, info, actions, box));
+    await load();
+  }
   async function renderDeals(host, arg, alive) {
-    const S = stateOf('deals', {tab: 'open'}); if (['open', 'new', 'spread'].includes(arg)) S.tab = arg; const w = page(host, 'DEALS', 'Mergers and takeovers', 'Live from SEC filings, with the maths on the spread'), tabs = el('div'), out = el('div'); out.style.cssText = 'display:flex;flex-direction:column;gap:8px'; w.append(tabs, out); let turn = 0;
+    if (cikOf(arg)) return issuerHistory(host, cikOf(arg), false, alive);
+    const S = stateOf('deals', {tab: 'open'});
+    if (arg) S.tab = ['new', 'spread'].includes(arg) ? arg : 'open';
+    const w = page(host, 'DEALS', 'Mergers and takeovers', 'SEC filings, issuer timelines and spread analysis'), tabs = el('div'), out = el('div'); out.style.cssText = 'display:flex;flex-direction:column;gap:8px'; w.classList.add('pd-transactions'); w.append(tabs, out); let turn = 0;
     const draw = async () => {
-      const my = ++turn, ok = () => alive() && my === turn; saveState('deals', S); tabs.replaceChildren(PG.pageTabs([['open', 'Deals in progress'], ['new', 'New agreements'], ['spread', 'Spread calculator']], S.tab, v => { S.tab = v; draw(); })); out.replaceChildren();
+      const my = ++turn, ok = () => alive() && my === turn; saveState('deals', S); tabs.replaceChildren(PG.pageTabs([['open', 'Recent filings'], ['new', '8-K updates'], ['spread', 'Spread calculator']], S.tab, v => { S.tab = v; draw(); })); out.replaceChildren();
       if (S.tab === 'spread') return out.append(spreadCard());
-      if (S.tab === 'new') {
-        const st = status(out, 'Searching this month’s 8-K filings…'), to = new Date().toISOString().slice(0, 10), from = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10); let d; try { d = await once('mna-new:' + to, () => research({action: 'fulltext', q: '"Agreement and Plan of Merger"', forms: '8-K', from, to}, x => Array.isArray(x?.hits))); } catch (e) { if (ok()) st.textContent = why(e); return; } if (!ok()) return; st.remove();
-        // Item 1.01 is where a company reports signing a material agreement. One line per company, newest filing.
-        const seen = new Set(), hits = d.hits.filter(h => h.items.includes('1.01')).sort((a, b) => b.date.localeCompare(a.date)).filter(h => !seen.has(h.cik) && seen.add(h.cik)); if (!hits.length) return out.append(note('No new merger agreements were found in the last 30 days.'));
-        out.append(card(`${plural(hits.length, 'COMPANY', 'COMPANIES')} REPORTED SIGNING A MATERIAL AGREEMENT THAT MENTIONS A MERGER`, list(hits, h => { const a = el('div', 'pd-item'), l = el('div'), p = el('p'); l.append(el('h4', '', h.name)); p.append(ext(`${h.doc || h.form} on SEC.gov`, h.url)); h.tickers.slice(0, 2).forEach(t => p.append(document.createTextNode('  ·  '), goLink(t, 'des', t))); l.append(p); const r = el('div', 'r'); r.append(el('b', '', day(h.date))); a.append(l, r); return a; }), note(`Filed ${day(from)} to ${day(to)}. The company may be the buyer, the target or a merger partner; open the filing to see which. ${d.source}.`))); return;
-      }
+      if (S.tab === 'new') return mergerUpdates(out, ok);
       const st = status(out, 'Reading the SEC filing index…'); let f; try { f = await loadFilings(); } catch (e) { if (ok()) st.textContent = why(e); return; } if (!ok()) return; st.remove();
-      const deals = P.dealFilings(f), stages = [...new Set(deals.map(d => d.label))], cnt = l => deals.filter(d => d.label === l).length, box = el('div'), sel = el('div'); kpis(out, [['DEALS', String(deals.length), 'with a filing in five days'], ['TENDER OFFERS', String(cnt('Tender offer')), 'offer made to holders'], ['VOTES SET', String(cnt('Shareholder vote set')), 'final proxy out'], ['DRAFT PROXIES', String(cnt('Draft merger proxy')), 'awaiting a vote date']]);
-      let stage = ''; const show = () => { sel.replaceChildren(select('Stage', [['', `All (${deals.length})`], ...stages.map(s => [s, `${s} (${cnt(s)})`])], stage, v => { stage = v; show(); })); sel.className = 'pd-bar'; box.replaceChildren(list(deals.filter(d => !stage || d.label === stage), dealItem)); }; show();
-      out.append(card('DEALS WITH NEW FILINGS', sel, box, note(`SEC filings from ${span(f)}. Companies that share a filing are shown as one deal. Registrations can also be exchange offers for bonds.`), csvBtn('fynx-deals.csv', () => [['Date', 'Stage', 'Parties', 'Tickers', 'Form', 'Link'], ...deals.map(d => [d.day, d.label, d.parties.map(p => p.name).join('; '), d.tickers.join(' '), d.form, d.url])])));
+      const deals = P.dealFilings(f), stages = [...new Set(deals.map(d => d.label))];
+      const cnt = label => deals.filter(d => d.label === label).length, box = el('div'), sel = el('div', 'pd-bar');
+      kpis(out, [['GROUPS', num(deals.length), 'with recent filings'], ['TENDER OFFERS', num(cnt('Tender offer')), 'latest filing'],
+        ['VOTES SET', num(cnt('Shareholder vote set')), 'final proxy'], ['DRAFT PROXIES', num(cnt('Draft merger proxy')), 'preliminary proxy']]);
+      let stage = '', q = arg && !['open', 'browse', 'new', 'spread'].includes(arg) ? String(arg).slice(0, 120) : '';
+      const matching = () => deals.filter(d => (!stage || d.label === stage) && (!q || d.parties.some(p => p.cik === cikOf(q) ||
+        p.name.toLowerCase().includes(q.toLowerCase()) || p.tickers.some(t => t.toUpperCase() === q.toUpperCase()))));
+      const show = () => {
+        const rows = matching();
+        box.replaceChildren(rows.length ? list(rows, dealItem) : note('No matches in this window. Search by SEC CIK to check older filings.'));
+      };
+      sel.append(select('Latest filing', [['', `All (${deals.length})`], ...stages.map(s => [s, `${s} (${cnt(s)})`])], stage, v => { stage = v; show(); }));
+      const search = issuerLookup('deals', 'Company, ticker or SEC CIK', q, v => { q = v; show(); });
+      show();
+      out.append(card('M&A FILINGS', note(`${f.stale ? 'Cached · ' : ''}SEC EDGAR · ${span(f)}. Grouped by issuer and shared filing. A group can include several deals or a bond exchange. The latest form does not establish closing status.`),
+        search, sel, box, csvBtn('fynx-deals.csv', () => [['Date', 'Filing type', 'Parties', 'Tickers', 'Form', 'Accession', 'Link'],
+          ...matching().flatMap(d => d.filings.map(x => [x.day, P.STAGES[x.stage][1], d.parties.map(p => p.name).join(' / '), d.tickers.join(' '), x.form, x.acc, x.url]))])));
     }; draw();
   }
 
@@ -121,31 +288,96 @@
   }
 
   /* ================================================ PRIVATE ================================================ */
-  const loadRounds = () => branch('private-markets-data', 'private.json').then(d => d?.version === 1 && Array.isArray(d.rounds) ? d : null).catch(() => null);
-  const asRound = (d, r) => Object.fromEntries(d.fields.map((k, i) => [k, r[i]]));
+  const loadRounds = () => branch('private-markets-data', 'private.json').then(d => {
+    const rounds = P.privateRounds(d);
+    return rounds.length ? {...d, rounds} : null;
+  }).catch(() => null);
   function hbars(rows, fmt) { const g = el('div', 'pd-hbar'), hi = Math.max(...rows.map(r => r[1])); rows.forEach(([n, v]) => { const i = el('i'); i.style.width = v / hi * 100 + '%'; i.style.background = COLORS[2]; const b = el('div'); b.append(i); g.append(el('span', '', n), b, el('b', '', fmt(v))); }); return g; }
   async function renderPrivate(host, arg, alive) {
-    const S = stateOf('private', {kind: 'co', sort: 'sold', q: ''}), w = page(host, 'PRIVATE', 'Private funding rounds', 'Companies raising money outside the stock market, from SEC Form D notices'), st = status(w, 'Loading Form D notices…'), d = await loadRounds(); if (!alive()) return;
-    const what = 'US companies that sell shares or debt privately must file a Form D within 15 days of the first sale. It shows the amount and the number of investors. It does not show the valuation or the investors’ names.';
+    const chosen = /^cik(\d{1,10})-(\d{10}-\d{2}-\d{6})$/i.exec(arg);
+    if (chosen && +chosen[1]) return issuerHistory(host, +chosen[1], true, alive, chosen[2]);
+    if (cikOf(arg)) return issuerHistory(host, cikOf(arg), true, alive);
+    const S = stateOf('private', {kind: 'co', sort: 'sold', q: ''}), w = page(host, 'PRIVATE', 'Private funding rounds', 'Issuer profiles and disclosed sales from SEC Form D notices'), st = status(w, 'Loading Form D notices…'), d = await loadRounds(); if (!alive()) return;
+    w.classList.add('pd-transactions');
+    const what = 'Form D covers exempt offerings by private and public issuers. This view shows initial notices, excluding business combinations where identified. Amounts are reported sales, not valuations.';
     if (d) {
-      st.remove(); const all = d.rounds.map(r => asRound(d, r)), bar = el('div', 'pd-bar'), out = el('div'); out.style.cssText = 'display:flex;flex-direction:column;gap:8px';
-      const draw = () => { saveState('private', S); const q = S.q.toLowerCase(), pool = all.filter(r => S.kind === 'all' || (S.kind === 'fund') === Boolean(r.fund)), rows = pool.filter(r => !q || (r.name + ' ' + r.industry + ' ' + r.state).toLowerCase().includes(q)).sort((a, b) => S.sort === 'date' ? b.filed.localeCompare(a.filed) : (b[S.sort] || 0) - (a[S.sort] || 0));
-        const inp = el('input', 'grow'); inp.type = 'search'; inp.placeholder = 'Company, industry or state'; inp.value = S.q; inp.setAttribute('aria-label', 'Filter rounds'); inp.addEventListener('change', () => { S.q = inp.value.trim(); draw(); }); bar.replaceChildren(PG.pageTabs([['co', 'Companies'], ['fund', 'Funds'], ['all', 'Both']], S.kind, v => { S.kind = v; draw(); }), select('Sort by', [['sold', 'Amount raised'], ['offered', 'Round size'], ['investors', 'Investors'], ['date', 'Newest']], S.sort, v => { S.sort = v; draw(); }), inp);
-        const sold = rows.filter(r => r.sold > 0), by = new Map(); sold.forEach(r => by.set(r.industry || 'Not stated', (by.get(r.industry || 'Not stated') || 0) + r.sold)); const ind = [...by].sort((a, b) => b[1] - a[1]).slice(0, 10), box = el('div'); kpis(box, [['NOTICES', num(rows.length), `filed since ${day(d.from)}`], ['RAISED SO FAR', usd(P.sum(sold.map(r => r.sold))), 'sold to investors'], ['MIDDLE ROUND', usd(P.median(sold.map(r => r.sold))), 'median raised'], ['LARGEST', usd(sold.length ? Math.max(...sold.map(r => r.sold)) : null), sold.length ? sold.reduce((a, b) => b.sold > a.sold ? b : a).name.slice(0, 28) : '']]);
-        out.replaceChildren(box, card('ROUNDS', rows.length ? table(['Company', 'Industry', 'Raised', 'Round size', 'Investors', 'First sale', 'Notice'], rows.slice(0, 150).map(r => [{t: r.name, cls: 'wrap', small: [r.state, r.founded ? `founded ${r.founded}` : '', r.security].filter(Boolean).join(' · ')}, r.industry || '—', usd(r.sold), r.indefinite ? 'Open-ended' : usd(r.offered), num(r.investors), r.firstSale ? day(r.firstSale) : 'Not yet', ext('Form D', P.filingURL(r.cik, r.accession), `Form D for ${r.name}`)]), {left: [1]}) : note('Nothing matches that filter.'), csvBtn('fynx-private-rounds.csv', () => [d.fields, ...rows.map(r => d.fields.map(k => r[k]))])), ...(ind.length > 1 ? [card('MONEY RAISED BY INDUSTRY', hbars(ind, usd))] : [])); };
-      w.append(card('SHOW', bar), out, note(`${what} Source: ${d.source}, updated ${day(d.generatedAt)}.`)); draw(); return;
+      st.remove();
+      const all = d.rounds, bar = el('div', 'pd-bar'), out = el('div');
+      out.style.cssText = 'display:flex;flex-direction:column;gap:8px';
+      if (arg === 'browse') { S.q = ''; S.kind = 'all'; }
+      let limit = 100;
+      const draw = () => {
+        const q = S.q.toLowerCase(), pool = all.filter(r => S.kind === 'all' || (S.kind === 'fund') === Boolean(r.fund));
+        const rows = pool.filter(r => !q || r.cik === cikOf(q) || [r.name, r.industry, r.state].join(' ').toLowerCase().includes(q))
+          .sort((a, b) => S.sort === 'date' ? b.filed.localeCompare(a.filed) : (b[S.sort] ?? -1) - (a[S.sort] ?? -1));
+        const sold = rows.filter(r => r.sold > 0), by = new Map();
+        sold.forEach(r => by.set(r.industry || 'Not stated', (by.get(r.industry || 'Not stated') || 0) + r.sold));
+        const ind = [...by].sort((a, b) => b[1] - a[1]).slice(0, 10), box = el('div');
+        const reported = rows.filter(r => finite(r.sold));
+        kpis(box, [['ISSUERS', num(new Set(rows.map(r => r.cik)).size), plural(rows.length, 'notice')],
+          ['SOLD', usd(reported.length ? P.sum(reported.map(r => r.sold)) : null), plural(reported.length, 'reported amount')],
+          ['MEDIAN SALE', usd(P.median(sold.map(r => r.sold))), 'positive amounts'],
+          ['LARGEST', usd(sold.length ? Math.max(...sold.map(r => r.sold)) : null), sold.length ? sold.reduce((a, b) => b.sold > a.sold ? b : a).name.slice(0, 28) : '']]);
+        const summary = rows.length ? table(['Issuer · View history', 'Industry', 'Sold', 'Offered', 'Investors', 'First sale', 'Filed'],
+          rows.slice(0, limit).map(r => [{n: goLink(r.name, 'private', noticeKey(r.cik, r.accession)), cls: 'wrap',
+            small: [r.state, r.founded && 'Incorporated ' + r.founded, r.security].filter(Boolean).join(' · ')},
+          r.industry || '—', usd(r.sold), r.indefinite ? 'Open-ended' : usd(r.offered), num(r.investors), day(r.firstSale),
+          ext(day(r.filed), P.filingURL(r.cik, r.accession), 'Form D for ' + r.name)]), {left: [1]})
+          : note('No matches in this window. Search by SEC CIK to check older filings.');
+        const actions = el('div', 'pd-bar');
+        if (rows.length > limit) actions.append(btn('Show more (' + num(rows.length - limit) + ' left)', 'fx-ql-btn', () => { limit += 100; draw(); }));
+        if (rows.length) actions.append(csvBtn('fynx-private-rounds.csv', () => [d.fields, ...rows.map(r => d.fields.map(k => r[k]))]));
+        out.replaceChildren(box, card('ROUNDS', summary, actions), ...(ind.length > 1 ? [card('MONEY RAISED BY INDUSTRY', hbars(ind, usd))] : []));
+      };
+      const change = () => { limit = 100; saveState('private', S); draw(); };
+      const controls = () => bar.replaceChildren(PG.pageTabs([['co', 'Companies'], ['fund', 'Funds'], ['all', 'Both']], S.kind, v => {
+        S.kind = v; controls(); change();
+      }), select('Sort by', [['sold', 'Amount raised'], ['offered', 'Round size'], ['investors', 'Investors'], ['date', 'Newest']], S.sort, v => { S.sort = v; change(); }));
+      const search = issuerLookup('private', 'Company, industry, state or SEC CIK', S.q, v => { S.q = v; change(); });
+      controls();
+      w.append(card('FIND AN ISSUER', note(`${d.stale ? 'Partial or cached · ' : ''}SEC EDGAR Form D · Filed ${day(d.from)} to ${day(all[0].filed)}. Select an issuer for earlier notices and amendments.`),
+        bar, search), out, note(`${what} Snapshot prepared ${day(d.generatedAt)}.`));
+      draw(); return;
     }
-    // The daily job has not published yet: list the notices from the filing index and read amounts on request.
-    let f; try { f = await loadFilings(); } catch (e) { st.textContent = why(e); return; } if (!alive()) return; st.remove(); const l = P.privateFilings(f), co = l.filter(x => !P.fundLike(x.name)); let kind = 'co', q = ''; const bar = el('div', 'pd-bar'), box = el('div');
-    kpis(w, [['NOTICES', num(l.length), 'in five business days'], ['COMPANIES', num(co.length), 'judged by name'], ['FUNDS', num(l.length - co.length), 'and other pooled vehicles']]);
-    const item = x => { const a = el('div', 'pd-item'), c = el('div'), p = el('p', '', `Filed ${day(x.day)}. `), r = el('div', 'r'), b = btn('Show amount', 'fx-ql-btn', async () => { b.disabled = true; b.textContent = 'Reading…'; try { const {round: z} = await research({action: 'formd', cik: x.cik, accession: x.acc}, v => v?.round); r.replaceChildren(el('b', '', usd(z.sold) + ' raised'), document.createTextNode(`${z.indefinite ? 'open-ended round' : 'of ' + usd(z.offered)} · ${plural(z.investors ?? 0, 'investor')}`)); p.textContent = [z.industry, z.state, z.security.join(', '), z.firstSale ? 'first sale ' + day(z.firstSale) : 'no sale yet'].filter(Boolean).join(' · ') + '  '; p.append(ext('Form D', x.url)); } catch (_) { b.disabled = false; b.textContent = 'Try again'; } }); c.append(el('h4', '', x.name), p); p.append(ext('Form D', x.url)); r.append(b); a.append(c, r); return a; };
-    const draw = () => { const rows = l.filter(x => (kind === 'all' || (kind === 'fund') === P.fundLike(x.name)) && (!q || x.name.toLowerCase().includes(q))); const inp = el('input', 'grow'); inp.type = 'search'; inp.placeholder = 'Company name'; inp.value = q; inp.setAttribute('aria-label', 'Filter by name'); inp.addEventListener('change', () => { q = inp.value.trim().toLowerCase(); draw(); }); bar.replaceChildren(PG.pageTabs([['co', 'Companies'], ['fund', 'Funds'], ['all', 'Both']], kind, v => { kind = v; draw(); }), inp); box.replaceChildren(rows.length ? list(rows, item) : note('Nothing matches that filter.')); }; draw();
-    w.append(card('LATEST NOTICES', bar, box), note(`${what} Source: SEC EDGAR filing index, ${span(f)}.`));
+    // Without a usable snapshot, leave the SEC archive search available.
+    let f;
+    try { f = await loadFilings(); } catch (_) { /* The archive uses an independent source. */ }
+    if (!alive()) return;
+    st.remove();
+    const l = P.privateFilings(f), co = l.filter(x => !P.fundLike(x.name));
+    let kind = 'co', q = '';
+    const bar = el('div', 'pd-bar'), box = el('div');
+    if (l.length) kpis(w, [['NOTICES', num(l.length), span(f)], ['COMPANIES', num(co.length), 'judged by name'], ['FUNDS', num(l.length - co.length), 'and other pooled vehicles']]);
+    const item = x => {
+      const a = el('div', 'pd-item'), c = el('div'), p = el('p', '', `Filed ${day(x.day)}. `), r = el('div', 'r'), h = el('h4');
+      const b = btn('Show amount', 'fx-ql-btn', async () => {
+        b.disabled = true; b.textContent = 'Reading…';
+        try {
+          const {round: z} = await research({action: 'formd', cik: x.cik, accession: x.acc}, v => v?.round?.cik &&
+            v.url?.endsWith('/' + x.acc.replace(/-/g, '') + '/primary_doc.xml'));
+          // The index can list a co-issuer first. Attribute amounts only to the primary issuer named on Form D.
+          h.replaceChildren(goLink(z.name, 'private', noticeKey(z.cik, x.acc)));
+          r.replaceChildren(el('b', '', usd(z.sold) + ' sold'), document.createTextNode(`${z.indefinite ? 'open-ended round' : 'of ' + usd(z.offered)} · ${finite(z.investors) ? plural(z.investors, 'investor') : 'Investor count unavailable'}`));
+          p.textContent = [z.industry, z.state, z.security.join(', '), z.firstSale ? 'first sale ' + day(z.firstSale) : 'first sale not reported'].filter(Boolean).join(' · ') + '  ';
+          p.append(ext('Form D', P.filingURL(z.cik, x.acc)));
+        } catch (_) { b.disabled = false; b.textContent = 'Try again'; }
+      });
+      h.append(goLink(x.name, 'private', noticeKey(x.cik, x.acc)));
+      c.append(h, p); p.append(ext('Form D', x.url)); r.append(b); a.append(c, r); return a;
+    };
+    const draw = () => {
+      const rows = l.filter(x => (kind === 'all' || (kind === 'fund') === P.fundLike(x.name)) && (!q || x.cik === cikOf(q) || x.name.toLowerCase().includes(q)));
+      if (l.length) bar.replaceChildren(PG.pageTabs([['co', 'Companies'], ['fund', 'Funds'], ['all', 'Both']], kind, v => { kind = v; draw(); }));
+      box.replaceChildren(rows.length ? list(rows, item) : note(l.length ? 'Nothing matches that filter.' : 'Recent notices are unavailable. Search SEC by issuer name or CIK.'));
+    };
+    w.append(card('LATEST NOTICES', bar, issuerLookup('private', 'Company name or SEC CIK', '', v => { q = v.toLowerCase(); draw(); }), box),
+      note(`${what} Source · SEC EDGAR filing index.`));
+    draw();
   }
 
   /* ================================================ FSEARCH ================================================ */
   const FORMS = [['', 'Every filing'], ['10-K,20-F,40-F', 'Annual reports'], ['10-Q', 'Quarterly reports'], ['8-K,6-K', 'News filings (8-K, 6-K)'], ['DEF 14A,DEFA14A', 'Proxy statements'], ['S-1,F-1,424B4', 'IPO documents'], ['DEFM14A,PREM14A,S-4,SC TO-T,425', 'Merger documents'], ['SC 13D,SC 13G,SCHEDULE 13D,SCHEDULE 13G', 'Large holders']], SPANS = [['30', 'Last 30 days'], ['365', 'Last year'], ['1825', 'Last 5 years'], ['0', 'Since 2001']];
-  const ITEM = {'1.01': 'Material agreement', '1.02': 'Agreement ended', '1.03': 'Bankruptcy', '1.05': 'Cyber incident', '2.01': 'Deal completed', '2.02': 'Results', '2.03': 'New debt', '2.05': 'Restructuring', '2.06': 'Impairment', '3.01': 'Delisting notice', '3.02': 'Shares sold privately', '4.01': 'Auditor change', '4.02': 'Past results unreliable', '5.02': 'Executive change', '5.07': 'Vote results', '7.01': 'Investor disclosure', '8.01': 'Other event'};
+  const ITEM = {'1.01': 'Material agreement', '1.02': 'Agreement ended', '1.03': 'Bankruptcy', '1.05': 'Cyber incident', '2.01': 'Acquisition or disposition', '2.02': 'Results', '2.03': 'New debt', '2.05': 'Restructuring', '2.06': 'Impairment', '3.01': 'Delisting notice', '3.02': 'Shares sold privately', '4.01': 'Auditor change', '4.02': 'Past results unreliable', '5.02': 'Executive change', '5.07': 'Vote results', '7.01': 'Investor disclosure', '8.01': 'Other event'};
   const IDEAS = ['"substantial doubt" "going concern"', '"material weakness"', '"tariffs" "price increases"', '"artificial intelligence" "capital expenditures"', '"customer concentration"', '"cybersecurity incident"', '"strategic alternatives"', '"share repurchase program"'];
   async function renderFsearch(host, arg, alive) {
     const S = stateOf('fsearch', {q: '', forms: '', span: '365', sym: ''}); if (typeof arg === 'string' && arg.trim()) S.q = arg.trim(); const w = page(host, 'FSEARCH', 'Search inside SEC filings', 'Every word of every filing since 2001, not just the titles'), f = el('form', 'pd-bar'), q = el('input', 'grow'), sym = el('input', 'sym'), out = el('div'); out.style.cssText = 'display:flex;flex-direction:column;gap:8px';
@@ -207,9 +439,9 @@
   const panel = (id, code, title, pageName, desc, draw) => { T.PANELS[id] = [code, title, pageName]; T.PANEL_DESC[id] = desc; T.LINK_LABEL[pageName] ||= 'Open'; T.RENDER[id] = async () => { const h = T.panel(id); h.append(el('p', 'fx-empty', 'Loading…')); try { const n = await draw(); if (!h.isConnected) return; h.replaceChildren(...[].concat(n)); } catch (e) { if (h.isConnected) h.replaceChildren(el('p', 'fx-empty', 'Unavailable right now.')); T.report(id, e); } }; };
   const rowOf = (a, b, c, on) => { const r = T.rowButton('fx-hl', on, a); r.style.cssText = 'display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;width:100%;text-align:left;padding:5px 8px;border-bottom:1px solid var(--ln)'; const t = el('span', '', a); t.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap'; const v = el('span', 'fx-dim', c), s = el('small', 'fx-dim', b); r.append(t, v, s); return r; };
   const short = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', {month: 'short', day: 'numeric', timeZone: 'UTC'});
-  panel('pddeal', 'DEAL', 'Mergers and takeovers', 'deals', 'Deals with new SEC filings: offers, votes and merger documents', async () => P.dealFilings(await loadFilings()).slice(0, 14).map(d => rowOf(d.parties.slice(0, 2).map(p => p.name).join(' · '), d.label, short(d.day), () => PG.open('deals', 'open'))));
+  panel('pddeal', 'DEAL', 'Mergers and takeovers', 'deals', 'Deals with new SEC filings: offers, votes and merger documents', async () => P.dealFilings(await loadFilings()).slice(0, 14).map(d => rowOf(d.parties.slice(0, 2).map(p => p.name).join(' · '), d.label, short(d.day), () => PG.open('deals', 'cik' + d.parties[0].cik))));
   panel('pdipo', 'IPO', 'New listings', 'ipocal', 'Companies registering shares with the SEC', async () => { const l = P.ipoFilings(await loadFilings()).filter(x => !x.spac); return l.slice(0, 14).map(x => rowOf(x.name, x.label, short(x.day), () => PG.open('ipocal'))); });
-  panel('pdpriv', 'PRIV', 'Private rounds', 'private', 'Companies raising private money, from SEC Form D', async () => { const d = await loadRounds(); if (d) return d.rounds.map(r => asRound(d, r)).filter(r => !r.fund && r.sold > 0).sort((a, b) => b.sold - a.sold).slice(0, 14).map(r => rowOf(r.name, r.industry || 'Industry not stated', usd(r.sold), () => PG.open('private'))); return P.privateFilings(await loadFilings()).filter(x => !P.fundLike(x.name)).slice(0, 14).map(x => rowOf(x.name, 'Form D filed', short(x.day), () => PG.open('private'))); });
+  panel('pdpriv', 'PRIV', 'Private rounds', 'private', 'Companies raising private money, from SEC Form D', async () => { const d = await loadRounds(); if (d) return d.rounds.filter(r => !r.fund && r.sold > 0).sort((a, b) => b.sold - a.sold).slice(0, 14).map(r => rowOf(r.name, r.industry || 'Industry not stated', usd(r.sold), () => PG.open('private', noticeKey(r.cik, r.accession)))); return P.privateFilings(await loadFilings()).filter(x => !P.fundLike(x.name)).slice(0, 14).map(x => rowOf(x.name, 'Form D filed', short(x.day), () => PG.open('private', noticeKey(x.cik, x.acc)))); });
   panel('pdmap', 'MAP', 'Growth against price', 'scatter', 'S&P 500 companies: revenue growth against price to sales', async () => { const rows = await crossRows(), box = document.getElementById('b-pdmap'), c = scatterChart(inUniverse(rows, 'sp500'), {x: 'growth', y: 'ps', height: Math.max(230, Math.min(620, (box?.clientHeight || 0) - 44)), compact: true}); c.host.style.margin = '6px 8px 0'; return [c.host, el('p', 'fx-foot', 'Up: price to sales · Across: revenue growth · S&P 500')]; });
   T.EXTRA_GROUPS.push(['Pro Desk', ['pddeal', 'pdipo', 'pdpriv', 'pdmap']]);
   if (T.DESK_DEFS && !T.DESK_DEFS.dealflow) { T.DESK_DEFS.dealflow = {...T.DESK_DEFS.stocks, label: 'DEAL FLOW', noun: 'Deals and private markets', who: 'deal and growth investors', storyKind: null, slots: ['pdmap', 'pddeal', 'pdpriv', 'pdipo', 'intel', 'top', 'movers'], grid: {cols: '1fr 1fr 1fr 1fr 1fr 1fr', areas: ['s1 s1 s1 s2 s2 s2', 's1 s1 s1 s2 s2 s2', 's3 s3 s4 s4 s5 s5', 's6 s6 s6 s7 s7 s7']}}; const at = T.DESK_ORDER.indexOf('stocks'); T.DESK_ORDER.splice(at >= 0 ? at + 1 : 1, 0, 'dealflow'); }

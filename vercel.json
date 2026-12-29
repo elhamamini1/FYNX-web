@@ -71,7 +71,8 @@
           "backend/investor-kit-core.cjs",
           "backend/filings-core.cjs",
           "backend/insiders-core.cjs",
-          "backend/statements-core.cjs"
+          "backend/statements-core.cjs",
+          "backend/exposure-core.cjs"
         ]
       }
     }

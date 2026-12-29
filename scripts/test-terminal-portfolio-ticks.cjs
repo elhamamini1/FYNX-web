@@ -402,3 +402,21 @@ test('Portfolio risk table sorts the existing snapshot and keeps the selection o
  find('SELECT').value='weight';find('SELECT').onchange();
  assert.deepEqual(symbols(),['MSFT','AAPL']);
 });
+
+test('share of risk uses changing daily weights and sums to portfolio variance', async () => {
+  const t = setup(holdings, {page: true});
+  t.histories.AAPL = rows(65).map((r,i) => ({...r,close: 100 + i * 5 + 12 * Math.sin(i)}));
+  t.histories.MSFT = rows(65).map((r,i) => ({...r,close: 300 - i * 3 + 3 * Math.cos(i)}));
+  // Distinct current marks must not rewrite historical attribution.
+  t.quotes.AAPL = {price: 10, currency: 'USD'};
+  t.quotes.MSFT = {price: 500, currency: 'USD'};
+  await t.openPage();
+  const contributions = () => Object.fromEntries(all(t.pageHost).find(n => n.tagName === 'TBODY').children.map(row =>
+    [row.children[0].children[0].textContent, parseFloat(row.children[3].textContent)]));
+  const before = contributions();
+  assert.ok(Math.abs(before.AAPL + before.MSFT - 100) < 0.11);
+  t.quotes.AAPL.price = 500;
+  t.quotes.MSFT.price = 10;
+  await t.openPage();
+  assert.deepEqual(contributions(), before);
+});

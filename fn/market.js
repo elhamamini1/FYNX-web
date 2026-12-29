@@ -59,21 +59,21 @@ async function chart(symbol, range, interval = RANGES[range]) {
 }
 // Daily adjusted closes for many symbols, aligned on the union of trading dates (null where a market was closed).
 async function closes(symbols, range) {
-  const series = {}, failed = {}, names = {};
+  const series = {}, failed = {}, names = {}, currencies = {};
   let next = 0;
   const work = async () => {
     while (next < symbols.length) {
       const s = symbols[next++];
       try {
         const data = await yahoo(`/v8/finance/chart/${encodeURIComponent(s)}?range=${range}&interval=1d&includePrePost=false&events=div%2Csplit`);
-        const out = parseChart(s, data, false); names[s] = out.name;
+        const out = parseChart(s, data, false); names[s] = out.name; currencies[s] = out.currency;
         series[s] = new Map(out.rows.map(r => [r.date, r.close]));
       } catch (e) { failed[s] = e.status === 404 ? 'No data for this symbol.' : 'Unavailable'; }
     }
   };
   await Promise.all(Array.from({length: Math.min(6, symbols.length)}, work));
   const dates = [...new Set(Object.values(series).flatMap(m => [...m.keys()]))].sort();
-  return {dates, names, failed, series: Object.fromEntries(Object.entries(series).map(([s, m]) => [s, dates.map(d => m.has(d) ? m.get(d) : null)]))};
+  return {dates, names, currencies, failed, series: Object.fromEntries(Object.entries(series).map(([s, m]) => [s, dates.map(d => m.has(d) ? m.get(d) : null)]))};
 }
 // Intraday bars for seasonality work. Each bar carries its exchange-local minute of day and weekday (DST-aware).
 const BAR_RANGE = {'5m': '60d', '15m': '60d', '1h': '730d', '1d': '10y'};

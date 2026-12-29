@@ -94,3 +94,31 @@ test('A narrower stock map preserves relative areas without squeezing labels',()
   }
   assert.deepEqual(C.tileLayout([],320,340),[]);
 });
+
+test('side-by-side figures and CSV share SEC data, keep blanks distinct from zero and exclude fund fundamentals', async t => {
+  const {window:w} = new JSDOM(read('markets/compare.html'), {url:'https://www.fynxfinanceworld.com/markets/compare?symbols=AAA,AAA,BBB,CCC',runScripts:'outside-only'});
+  t.after(()=>w.close());
+  for(const file of ['common','screener-core','discovery-core','discovery']) w.eval(read('assets/js/desk/'+file+'.js'));
+  const scan={stocks:{rows:[['AAA','Alpha',20,1,22,200],['BBB','Beta',11,0,15,100]]},etfs:{rows:[['CCC','Fund',43]]}};
+  const facts={year:2025,generatedAt:'2026-12-20T00:00:00Z',companies:{
+    AAA:{revenue:120,revenuePrior:100,equity:40,debt:0},
+    BBB:{revenue:80,revenuePrior:null,equity:-10,debt:15}
+  }};
+  let csv;
+  w.FynxDesk.snapshot=async branch=>branch==='fundamentals-data'?facts:scan;
+  w.FynxDesk.getJSON=async()=>{throw new Error('No history');};
+  w.FynxDesk.download=(name,contents)=>{ csv=contents;assert.equal(name,'fynx-comparison.csv'); };
+  w.eval(read('assets/js/desk/equities.js'));
+  await new Promise(resolve=>setImmediate(resolve));
+  const rows=Array.from(w.document.querySelectorAll('table[aria-label="Comparison by measure"] tr'),row=>Array.from(row.cells,c=>c.textContent));
+  assert.deepEqual(rows[0],['Measure','AAA','BBB','CCC']);
+  assert.deepEqual(rows.find(r=>r[0]==='Sales growth'),['Sales growth','+20.00%','—','—']);
+  assert.deepEqual(rows.find(r=>r[0]==='Debt / equity'),['Debt / equity','0.00×','—','—']);
+  assert.equal(w.document.querySelectorAll('.md-compare a[href^="/markets/filings?"]').length,2);
+  Array.from(w.document.querySelectorAll('button')).find(b=>b.textContent==='Download comparison').click();
+  const [headers,...lines]=csv.trim().split('\r\n').map(row=>row.split(','));
+  const values=key=>lines.map(row=>row[headers.indexOf(key)]);
+  assert.deepEqual(values('SEC frame year'),['2025','2025','']);
+  assert.deepEqual(values('Price return %'),['','','']);
+  assert.deepEqual(values('Debt / equity'),['0','','']);
+});

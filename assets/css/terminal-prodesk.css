@@ -40,6 +40,11 @@ html body.fx-terminal .pd-link{color:var(--bl)!important;text-decoration:none}ht
 .pd-rank .hd{color:var(--mu);font-size:10.5px;font-weight:600;border-top:0}
 .pd-track{position:relative;height:6px;border-radius:3px;background:#1b2421;margin:0 5px}.pd-track:before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:#4b5953}
 .pd-track i{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid #0d1110;box-sizing:border-box}
+.pd-transactions .fx-ql-kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,146px),1fr))}
+.pd-transactions .fx-ql-kpi,.pd-transactions .pd-link,.pd-transactions h3{overflow-wrap:anywhere}
+.pd-transactions summary{cursor:pointer;padding:7px 0;color:var(--bl);font-size:12px}
+.pd-transactions .pd-bar{margin:6px 0}
+html body.fx-terminal .pd-transactions .pg-tabs{margin-inline:0!important;padding-inline:0;flex-wrap:wrap!important}
 .pd-list{display:grid}.pd-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:9px 0;border-top:1px solid var(--ln)}
 .pd-item h4{margin:0;font:600 13px/1.4 Inter,system-ui,sans-serif;color:var(--tx);overflow-wrap:anywhere}.pd-item p{margin:0;color:var(--mu);font-size:12px;line-height:1.5}.pd-item .r{text-align:right;font:500 11.5px 'IBM Plex Mono',monospace;color:var(--mu)}.pd-item .r b{display:block;color:var(--tx);font-size:13px}
 .pd-tag{display:inline-block;margin:0 6px 0 0;padding:1px 6px;border:1px solid var(--ln2);font:600 10.5px 'IBM Plex Mono',monospace;color:var(--tx);white-space:nowrap}

@@ -42,8 +42,10 @@ const asset = process.env.FYNX_EARNINGS_ASSET || path.join(__dirname, '../assets
       const volume = page.getByText(/^Reaction-day volume:/);
       assert.match(await volume.innerText({timeout:1500}), /1\.00×.*4 of 4 releases/);
       await timing.focus();
-      await timing.press('End');
-      await page.waitForFunction(() => document.querySelector('tbody').innerText.includes('Unavailable'));
+      // Native macOS selects do not change value on End. Use keyboard
+      // type-ahead for "Filing time unavailable" and verify the actual filter.
+      await timing.press(process.platform === 'darwin' ? 'f' : 'End');
+      await page.waitForFunction(() => document.querySelector('[aria-label="SEC filing session"]').value === 'unknown');
       assert.equal(await page.locator('tbody tr').count(), 1);
       await timing.selectOption('after close');
       await page.getByLabel('Reaction day vs S&P 500', {exact: true}).selectOption('flat');

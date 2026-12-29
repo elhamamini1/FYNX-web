@@ -24,14 +24,16 @@
     if (hit?.pending) return hit.pending;
     const chunks = []; for (let i = 0; i < symbols.length; i += 17) chunks.push(symbols.slice(i, i + 17));
     const pending = Promise.all(chunks.map(c => T.fnMarket({op: 'closes', symbols: c.join(','), range}, 45000).catch(e => ({error: e.message, failedAll: c})))).then(parts => {
-      const map = new Map(), names = {}, failed = {};
+      const map = new Map(), names = {}, currencies = {}, failed = {};
       for (const p of parts) {
         if (p.failedAll) { p.failedAll.forEach(s => failed[s] = p.error || 'Unavailable'); continue; }
-        Object.assign(names, p.names || {}); Object.assign(failed, p.failed || {});
+        Object.assign(names, p.names || {}); Object.assign(currencies, p.currencies || {}); Object.assign(failed, p.failed || {});
         for (const [s, arr] of Object.entries(p.series || {})) { const m = new Map(); p.dates.forEach((d, i) => { if (finite(arr[i]) && arr[i] > 0) m.set(d, arr[i]); }); map.set(s, m); }
       }
-      const data = {series: map, names, failed, at: Date.now()};
-      cache.set(key, {at: Date.now(), data}); return data;
+      const data = {series: map, names, currencies, failed, at: Date.now()};
+      if (symbols.every(s => map.get(s)?.size)) cache.set(key, {at: data.at, data});
+      else cache.delete(key); // Retry missing symbols on the next run.
+      return data;
     });
     cache.set(key, {pending});
     try { return await pending; } catch (e) { cache.delete(key); throw e; }
@@ -45,6 +47,7 @@
     const keep = dates.map((_, i) => px.every(a => finite(a[i])));
     const idx = keep.map((k, i) => k ? i : -1).filter(i => i >= 0);
     dates = idx.map(i => dates[i]);
+    if (idx.length < 2) return null;
     const prices = px.map(a => idx.map(i => a[i]));
     const rets = prices.map(a => { const r = new Float64Array(a.length - 1); for (let i = 1; i < a.length; i++) r[i - 1] = Math.log(a[i] / a[i - 1]); return r; });
     return {symbols: ok, dates: dates.slice(1), prices, rets};
@@ -465,38 +468,57 @@
     ['global', 'Global equity', [['SPY', 50], ['EFA', 30], ['EEM', 20]]],
     ['crypto', 'Crypto + stocks', [['BTC-USD', 30], ['ETH-USD', 20], ['SPY', 50]]]
   ];
-  const V = (() => { let s = {}; try { s = JSON.parse(store.get('mcvar') || '{}') || {}; } catch (_) {} return {preset: s.preset || 'mine', rows: Array.isArray(s.rows) ? s.rows : null, value: finite(s.value) ? s.value : 100000, horizon: [1, 5, 10, 21].includes(s.horizon) ? s.horizon : 10, method: ['normal', 't', 'boot'].includes(s.method) ? s.method : 't', conf: s.conf === 0.99 ? 0.99 : 0.95, lookback: ['1y', '2y', '5y'].includes(s.lookback) ? s.lookback : '2y'}; })();
+  const V = (() => { let s = {}; try { s = JSON.parse(store.get('mcvar') || '{}') || {}; } catch (_) {} return {preset: s.preset || 'mine', rows: Array.isArray(s.rows) && s.rows.every(Array.isArray) ? s.rows : null, value: finite(s.value) && s.value > 0 ? s.value : 100000, horizon: [1, 5, 10, 21].includes(s.horizon) ? s.horizon : 10, method: ['normal', 't', 'boot'].includes(s.method) ? s.method : 't', conf: s.conf === 0.99 ? 0.99 : 0.95, lookback: ['1y', '2y', '5y'].includes(s.lookback) ? s.lookback : '2y'}; })();
   const saveV = () => store.set('mcvar', JSON.stringify(V));
   function presetRows(key) {
     if (key === 'mine') {
       const h = T.portfolioHoldings?.() || [];
-      if (h.length) return {rows: h.map(x => [x.symbol, x.qty]), units: true};
+      if (h.length) return {rows: h.map(x => [x.symbol.toUpperCase(), x.qty]), units: true};
       return null;
     }
     const p = PRESETS.find(x => x[0] === key); return p?.[2] ? {rows: p[2].map(r => [...r]), units: false} : null;
   }
   function currentRows() {
-    if (V.rows?.length) return {rows: V.rows, units: false};
-    return presetRows(V.preset) || presetRows('6040');
+    if (V.rows?.length) return {rows: V.rows, units: false, label: 'Custom weights'};
+    const preset = presetRows(V.preset);
+    if (preset) return {...preset, label: PRESETS.find(row => row[0] === V.preset)[1], active: V.preset};
+    return {...presetRows('6040'), active: '6040', label: '60/40 example', example: true};
   }
   const PATHS = 10000;
-  async function simulate() {
-    const pr = currentRows(), symbols = [...new Set(pr.rows.map(r => String(r[0]).toUpperCase()))];
-    const d = await loadCloses([...symbols, 'SPY'], V.lookback === '5y' ? '5y' : V.lookback);
-    const A = alignedReturns(d.series, symbols, true);
+  const validRows = rows => rows.length && rows.every(([s, amount]) => typeof s === 'string' && /^[A-Z0-9.\-=^&]{1,24}$/i.test(s) && finite(amount) && amount > 0);
+  const rowError = 'Enter a valid symbol and a positive amount for each row, or remove incomplete rows.';
+  async function simulate(pr) {
+    if (!validRows(pr.rows)) throw new Error(rowError);
+    // Sum repeated lots before loading prices. A missing position must never inflate the others.
+    const amounts = new Map();
+    for (const [id, amount] of pr.rows) {
+      const symbol = id.toUpperCase();
+      amounts.set(symbol, (amounts.get(symbol) || 0) + amount);
+    }
+    const symbols = [...amounts.keys()];
+    const d = await loadCloses(symbols, V.lookback);
+    const missing = symbols.filter(s => !(d.series.get(s)?.size > 60));
+    if (missing.length) throw new Error('At least 61 daily closes are needed for every holding. Missing history for ' + missing.join(', ') + '. Retry or edit the portfolio.');
+    if (pr.units) {
+      // During a rolling release older responses can omit currencies. Use only verified metadata.
+      const currencies = await Promise.all(symbols.map(async s => d.currencies[s] || (await T.symHistory?.(s, '1y'))?.currency));
+      const unsupported = symbols.filter((s, i) => currencies[i] !== 'USD');
+      if (unsupported.length) throw new Error('A unit-based simulation requires verified USD prices. Check ' + unsupported.join(', ') + ' or use percentage weights.');
+    }
+    const A = alignedReturns(d.series, symbols, false);
     if (!A || A.dates.length < 60) throw new Error('Not enough overlapping price history for these holdings.');
     const n = A.symbols.length, Tn = A.dates.length;
-    const last = A.prices.map(p => p.at(-1));
-    // weights: by value for unit holdings, else the % column
-    let w = A.symbols.map(s => { const r = pr.rows.find(x => String(x[0]).toUpperCase() === s); return r ? +r[1] || 0 : 0; });
-    if (pr.units) w = w.map((u, i) => u * last[i]);
-    const tw = w.reduce((a, b) => a + Math.abs(b), 0) || 1; w = w.map(x => x / tw);
-    const value = pr.units ? A.symbols.reduce((s, sym, i) => { const r = pr.rows.find(x => String(x[0]).toUpperCase() === sym); return s + (r ? r[1] * last[i] : 0); }, 0) : V.value;
+    const position = symbols.map((s, i) => amounts.get(s) * (pr.units ? A.prices[i].at(-1) : 1));
+    const total = position.reduce((a, b) => a + b, 0);
+    if (!finite(total) || total <= 0) throw new Error('Check the portfolio amounts and try again.');
+    const w = position.map(x => x / total), value = pr.units ? total : V.value;
     // moments
     const mu = new Float64Array(n), S = new Float64Array(n * n), R = A.rets;
     for (let i = 0; i < n; i++) { let m = 0; for (let t = 0; t < Tn; t++) m += R[i][t]; mu[i] = m / Tn; }
     for (let i = 0; i < n; i++) for (let j = i; j < n; j++) { let c = 0; for (let t = 0; t < Tn; t++) c += (R[i][t] - mu[i]) * (R[j][t] - mu[j]); S[i * n + j] = S[j * n + i] = c / (Tn - 1); }
-    const L = cholesky(S, n); if (!L) throw new Error('The covariance matrix could not be factorised.');
+    if (R.every(row => row.every(v => v === 0))) throw new Error('There is no variation in these prices to estimate risk.');
+    const L = V.method === 'boot' ? null : cholesky(S, n);
+    if (V.method !== 'boot' && !L) throw new Error('The covariance matrix could not be factorised.');
     const H = V.horizon, u = rng(20261119 + n * 7 + H * 13 + Tn), g = gauss(u), nu = 4;
     const chi2 = () => { let s = 0; for (let k = 0; k < nu; k++) { const z = g(); s += z * z; } return s; };
     const pl = new Float64Array(PATHS), byDay = Array.from({length: H}, () => new Float64Array(PATHS));
@@ -515,6 +537,7 @@
       }
       pl[p] = byDay[H - 1][p] * value;
     }
+    if (!pl.every(finite)) throw new Error('Prices or position sizes are outside the range of this model.');
     const sorted = Float64Array.from(pl).sort(), a = 1 - V.conf;
     const VaR = -quantile(sorted, a), tailN = Math.max(1, Math.floor(PATHS * a)); let es = 0; for (let i = 0; i < tailN; i++) es += sorted[i]; es = -es / tailN;
     const fan = byDay.map(arr => { const s = Float64Array.from(arr).sort(); return [0.05, 0.25, 0.5, 0.75, 0.95].map(q => quantile(s, q)); });
@@ -535,20 +558,28 @@
       let clusters = 0; for (let i = 1; i < N; i++) if (bt[i].r < -bt[i][key] && bt[i - 1].r < -bt[i - 1][key]) clusters++;
       return {N, x, expected: N * p, rate: ph, LR, p: pv, clusters};
     };
-    // a 1-day VaR on the same model, for the panel headline
-    return {A, n, w, value, sorted, pl, VaR, es, fan, bt, hs: test('hs'), pn: test('pn'), probLoss10: sorted.filter(v => v < -0.1 * value).length / PATHS, median: quantile(sorted, 0.5), best: quantile(sorted, 0.95), failed: d.failed, symbolsMissing: symbols.filter(s => !A.symbols.includes(s))};
+    return {A, n, w, value, sorted, pl, VaR, es, fan, bt, hs: test('hs'), pn: test('pn'), probLoss10: sorted.filter(v => v < -0.1 * value).length / PATHS, median: quantile(sorted, 0.5), best: quantile(sorted, 0.95), asOf: d.at, label: pr.label};
   }
   let SIM = null, simKey = '', simPending = null;
-  const key = () => JSON.stringify([currentRows(), V.value, V.horizon, V.method, V.conf, V.lookback]);
+  const key = (pr = currentRows()) => JSON.stringify([pr, V.value, V.horizon, V.method, V.conf, V.lookback]);
+  const reusable = k => SIM && simKey === k && Date.now() - SIM.asOf < 3600000;
   async function sim() {
-    const k = key(); if (SIM && simKey === k) return SIM; if (simPending && simPending.k === k) return simPending.p;
-    const p = simulate().then(r => { SIM = r; simKey = k; return r; }); simPending = {k, p};
+    const pr = currentRows(), k = key(pr);
+    if (reusable(k)) return SIM;
+    if (simPending?.k === k) return simPending.p;
+    const p = simulate(pr).then(r => {
+      if (key() === k) { SIM = r; simKey = k; }
+      return r;
+    });
+    simPending = {k, p};
     try { return await p; } finally { if (simPending?.k === k) simPending = null; }
   }
 
   function histogram(box, r, {big = false} = {}) {
     const w = Math.max(240, box.clientWidth || 600), h = Math.max(90, box.clientHeight || 160), padL = big ? 44 : 6, padR = 8, padT = 8, padB = 18, iw = w - padL - padR, ih = h - padT - padB;
-    const lo = quantile(r.sorted, 0.001), hi = quantile(r.sorted, 0.999), bins = big ? 70 : 44, bw = (hi - lo) / bins, cnt = new Array(bins).fill(0);
+    const lo = quantile(r.sorted, 0.001), hi = quantile(r.sorted, 0.999);
+    if (!(hi > lo)) return box.replaceChildren(el('p', 'fx-ql-note', 'The simulation outcomes are too concentrated to chart.'));
+    const bins = big ? 70 : 44, bw = (hi - lo) / bins, cnt = new Array(bins).fill(0);
     for (const v of r.sorted) { const b = Math.min(bins - 1, Math.max(0, Math.floor((v - lo) / bw))); cnt[b]++; }
     const maxC = Math.max(...cnt), X = v => padL + (v - lo) / (hi - lo) * iw;
     const s = svg('svg', {viewBox: `0 0 ${w} ${h}`, role: 'img', 'aria-label': `Distribution of ${PATHS.toLocaleString()} simulated profit and loss outcomes; VaR ${money(r.VaR)}`});
@@ -645,13 +676,22 @@
 
   async function renderMcvar() {
     const host = panel('mcvar'); tabs('mcvar-tabs', [['1', '1D'], ['10', '10D'], ['21', '1M']], String(V.horizon), v => { V.horizon = +v; saveV(); T.R('mcvar'); });
-    if (!SIM || simKey !== key()) { empty(host, `Simulating ${PATHS.toLocaleString()} futures…`); try { await sim(); } catch (e) { report('mcvar', e); return empty(host, why(e, 'Price history is unavailable right now.')); } if (!$('tp-mcvar')) return; }
-    const r = SIM; host.replaceChildren();
+    const requested = key();
+    if (!reusable(requested)) empty(host, `Simulating ${PATHS.toLocaleString()} futures…`);
+    let r;
+    try { r = await sim(); }
+    catch (e) {
+      if (requested !== key() || !host.isConnected) return;
+      report('mcvar', new Error('Portfolio simulation unavailable.'));
+      return empty(host, why(e, 'Price history is unavailable right now.'));
+    }
+    if (requested !== key() || !host.isConnected) return;
+    host.replaceChildren();
     setText('n-mcvar', `${r.A.symbols.length} assets · ${{normal: 'normal', t: 'fat tails', boot: 'bootstrap'}[V.method]}`);
     const wrap = el('div', 'fx-ql'); host.append(wrap);
     kpis(wrap, [[`VAR ${Math.round(V.conf * 100)}% · ${V.horizon}D`, money(-r.VaR), pct(r.VaR / r.value), '#ffb000'], ['EXPECTED SHORTFALL', money(-r.es), 'avg of worst ' + Math.round((1 - V.conf) * 100) + '%', '#ff5a4f'], ['BACKTEST', r.hs ? `${r.hs.x}/${r.hs.N}` : '—', r.hs ? `exp. ${r.hs.expected.toFixed(0)} · p ${r.hs.p.toFixed(2)}` : '', r.hs ? (r.hs.p >= 0.05 ? '#3ecf8e' : '#ff3b30') : null]]);
     const hb = el('div', 'fx-ql-chart'); wrap.append(hb);
-    wrap.append(el('p', 'fx-ql-note', `${money(r.value)} portfolio · ${PATHS.toLocaleString()} simulated futures · backtest = 1-day historical VaR vs reality`));
+    wrap.append(el('p', 'fx-ql-note', `${r.label} · ${money(r.value)} · closes through ${r.A.dates.at(-1)} · ${PATHS.toLocaleString()} simulated paths`));
     requestAnimationFrame(() => histogram(hb, r));
   }
 
@@ -706,31 +746,75 @@
     const wrap = el('div', 'fx-ql fx-ql-page'); host.append(wrap);
     // ---- inputs
     const inCard = el('div', 'fx-ql-card'); inCard.append(el('h3', '', 'PORTFOLIO'));
-    const presetRow = el('div', 'fx-ql-row');
-    for (const [k, label] of PRESETS) { const b = btn(label, 'fx-ql-btn' + (!V.rows && V.preset === k ? ' on' : ''), () => { V.preset = k; V.rows = null; saveV(); rerun(); }); if (k === 'mine' && !(T.portfolioHoldings?.() || []).length) { b.disabled = true; b.title = 'Add holdings in the Portfolio page first'; } presetRow.append(b); }
+    const presetRow = el('div', 'fx-ql-row'), pr = currentRows();
+    for (const [k, label] of PRESETS) { const b = btn(label, 'fx-ql-btn' + (pr.active === k ? ' on' : ''), () => { V.preset = k; V.rows = null; saveV(); rerun(); }); if (k === 'mine' && !(T.portfolioHoldings?.() || []).length) { b.disabled = true; b.title = 'Add holdings in the Portfolio page first'; } presetRow.append(b); }
     inCard.append(presetRow);
-    const pr = currentRows(), editing = pr.rows.map(r => [String(r[0]).toUpperCase(), r[1]]);
+    if (pr.example) inCard.append(el('p', 'fx-ql-note', 'No holdings loaded. The 60/40 example uses SPY and TLT. Add holdings in PORT or enter your own weights.'));
+    inCard.append(el('p', 'fx-ql-note', pr.units ? 'Edits test a scenario on this page only. Your saved portfolio stays unchanged. Unit pricing requires USD.' : 'Weights are scaled to 100%. The model uses returns in each asset’s quote currency and holds exchange rates constant.'));
+    const editing = pr.rows.map(r => [String(r[0]).toUpperCase(), r[1]]);
+    const out = el('div');
+    out.style.cssText = 'display:flex;flex-direction:column;gap:12px';
+    let revision = 0;
+    function edited() {
+      revision++;
+      out.replaceChildren(el('p', 'fx-ql-note', 'Run the simulation to see results for your edits.'));
+    }
     const tbl = el('table', 'fx-ql-tbl'), thr = el('tr'); thr.append(el('th', '', 'SYMBOL'), el('th', '', pr.units ? 'UNITS' : 'WEIGHT %'), el('th', '', '')); tbl.append(thr);
-    const draw = () => { while (tbl.rows.length > 1) tbl.deleteRow(1); editing.forEach((r, i) => { const tr = el('tr'), a = el('input', 'sym'), b = el('input'), td1 = el('td'), td2 = el('td'), td3 = el('td'); a.value = r[0]; a.setAttribute('aria-label', 'Symbol'); b.type = 'number'; b.step = 'any'; b.min = '0'; b.value = r[1]; b.setAttribute('aria-label', pr.units ? 'Units' : 'Weight percent'); a.addEventListener('change', () => { r[0] = a.value.trim().toUpperCase(); }); b.addEventListener('change', () => { r[1] = +b.value; }); td1.append(a); td2.append(b); td3.append(btn('✕', 'fx-ql-btn', () => { editing.splice(i, 1); draw(); }, 'Remove')); tr.append(td1, td2, td3); tbl.append(tr); }); };
+    const draw = () => {
+      while (tbl.rows.length > 1) tbl.deleteRow(1);
+      editing.forEach((r, i) => {
+        const tr = el('tr'), a = el('input', 'sym'), b = el('input'), td1 = el('td'), td2 = el('td'), td3 = el('td');
+        a.value = r[0]; a.setAttribute('aria-label', 'Symbol');
+        b.type = 'number'; b.step = 'any'; b.min = '0'; b.value = r[1];
+        b.setAttribute('aria-label', pr.units ? 'Units' : 'Weight percent');
+        a.addEventListener('input', () => { r[0] = a.value.trim().toUpperCase(); edited(); });
+        b.addEventListener('input', () => { r[1] = +b.value; edited(); });
+        td1.append(a); td2.append(b);
+        td3.append(btn('✕', 'fx-ql-btn', () => { editing.splice(i, 1); edited(); draw(); }, 'Remove'));
+        tr.append(td1, td2, td3); tbl.append(tr);
+      });
+    };
     draw(); inCard.append(tbl);
     const actions = el('div', 'fx-ql-row'); actions.style.marginTop = '8px';
-    actions.append(btn('+ Add asset', 'fx-ql-btn', () => { if (editing.length < 20) { editing.push(['', pr.units ? 1 : 10]); draw(); } }), btn('Run simulation', 'fx-ql-btn pri', () => { const rows = editing.filter(r => /^[A-Z0-9.\-=^&]{1,24}$/.test(r[0]) && r[1] > 0); if (!rows.length) return T.say('Add at least one valid symbol.'); if (pr.units) { V.preset = 'mine'; V.rows = null; } else V.rows = rows; saveV(); rerun(); }));
+    actions.append(btn('+ Add asset', 'fx-ql-btn', () => {
+      if (editing.length < 20) { editing.push(['', pr.units ? 1 : 10]); edited(); draw(); }
+    }), btn('Run simulation', 'fx-ql-btn pri', () => {
+      if (!validRows(editing)) return T.say(rowError);
+      if (pr.units) return runScenario();
+      V.rows = editing;
+      saveV();
+      rerun();
+    }));
     inCard.append(actions);
     const opts = el('div', 'fx-ql-row'); opts.style.marginTop = '10px';
     const sel = (label, val, list, on) => { const l = el('label', '', label), s = el('select'); for (const [v, t] of list) { const o = el('option', '', t); o.value = v; if (String(v) === String(val)) o.selected = true; s.append(o); } s.addEventListener('change', () => on(s.value)); l.append(s); return l; };
-    if (!pr.units) { const l = el('label', '', 'Value $'), i = el('input'); i.type = 'number'; i.min = '100'; i.step = '1000'; i.value = V.value; i.addEventListener('change', () => { V.value = Math.max(100, +i.value || 100000); saveV(); rerun(); }); l.append(i); opts.append(l); }
-    opts.append(sel('Horizon', V.horizon, [[1, '1 day'], [5, '1 week'], [10, '10 days'], [21, '1 month']], v => { V.horizon = +v; saveV(); rerun(); }),
-      sel('Model', V.method, [['t', 'Fat tails (Student-t, 4 df)'], ['normal', 'Normal (covariance)'], ['boot', 'Historical days (bootstrap)']], v => { V.method = v; saveV(); rerun(); }),
-      sel('Confidence', V.conf, [[0.95, '95%'], [0.99, '99%']], v => { V.conf = +v; saveV(); rerun(); }),
-      sel('History', V.lookback, [['1y', '1 year'], ['2y', '2 years'], ['5y', '5 years']], v => { V.lookback = v; saveV(); rerun(); }));
+    if (!pr.units) { const l = el('label', '', 'Value $'), i = el('input'); i.type = 'number'; i.min = '100'; i.step = '1000'; i.value = V.value; i.addEventListener('change', () => { if (!finite(i.valueAsNumber) || i.valueAsNumber < 100) { i.value = V.value; return T.say('Enter a value of at least $100.'); } V.value = i.valueAsNumber; saveV(); runScenario(); }); l.append(i); opts.append(l); }
+    opts.append(sel('Horizon', V.horizon, [[1, '1 day'], [5, '1 week'], [10, '10 days'], [21, '1 month']], v => { V.horizon = +v; saveV(); runScenario(); }),
+      sel('Model', V.method, [['t', 'Fat tails (Student-t, 4 df)'], ['normal', 'Normal (covariance)'], ['boot', 'Historical days (bootstrap)']], v => { V.method = v; saveV(); runScenario(); }),
+      sel('Confidence', V.conf, [[0.95, '95%'], [0.99, '99%']], v => { V.conf = +v; saveV(); runScenario(); }),
+      sel('History', V.lookback, [['1y', '1 year'], ['2y', '2 years'], ['5y', '5 years']], v => { V.lookback = v; saveV(); runScenario(); }));
     inCard.append(opts);
-    const out = el('div'); out.style.cssText = 'display:flex;flex-direction:column;gap:12px';
     wrap.append(inCard, out);
-    async function rerun() { if (!wrap.isConnected) return; PG.rerender(); }
-    out.append(el('p', 'fx-ql-note', `Downloading prices and simulating ${PATHS.toLocaleString()} futures…`));
-    let r; try { r = await sim(); } catch (e) { out.replaceChildren(el('p', 'fx-ql-note', why(e, 'Price history is unavailable right now.'))); return; }
-    if (!out.isConnected) return; out.replaceChildren();
-    if (r.symbolsMissing.length) out.append(el('p', 'fx-ql-note', `No price history for ${r.symbolsMissing.join(', ')}; simulated without them.`));
+    function rerun() { if (alive() && wrap.isConnected) PG.rerender(); }
+    async function runScenario() {
+      const id = ++revision;
+      const current = () => alive() && out.isConnected && id === revision;
+      const changed = JSON.stringify(editing) !== JSON.stringify(pr.rows);
+      const scenario = changed ? {rows: editing, units: pr.units, label: pr.units ? 'Edited units' : 'Edited weights'} : pr;
+      out.replaceChildren(el('p', 'fx-ql-note', `Downloading prices and simulating ${PATHS.toLocaleString()} futures…`));
+      try {
+        const result = await (changed ? simulate(scenario) : sim());
+        if (current()) showSimulation(out, result);
+      } catch (e) {
+        if (current()) out.replaceChildren(el('p', 'fx-ql-note', why(e, 'Price history is unavailable right now.')));
+      }
+    }
+    await runScenario();
+  }
+
+  function showSimulation(out, r) {
+    const count = r.A.symbols.length;
+    out.replaceChildren(el('p', 'fx-ql-note', `${r.label} · ${money(r.value)} · ${count} distinct asset${count === 1 ? '' : 's'} · delayed closes through ${r.A.dates.at(-1)}`));
     kpis(out, [[`VALUE AT RISK ${Math.round(V.conf * 100)}%`, money(-r.VaR), `${pct(r.VaR / r.value)} over ${V.horizon} day${V.horizon > 1 ? 's' : ''}`, '#ffb000'], ['EXPECTED SHORTFALL', money(-r.es), 'average loss beyond VaR', '#ff5a4f'], ['MEDIAN OUTCOME', money(r.median), 'half of futures do better'], ['GOOD CASE (95TH)', money(r.best), '1 in 20 futures beat this'], ['P(LOSS > 10%)', pct(r.probLoss10, 1), `of ${PATHS.toLocaleString()} paths`]]);
     out.append(lossThresholdCard(r));
     const split = el('div', 'fx-ql-split'), c1 = el('div', 'fx-ql-card'), c2 = el('div', 'fx-ql-card');
@@ -738,8 +822,10 @@
     c1.append(el('p', 'fx-ql-note', `Red bars are the worst ${Math.round((1 - V.conf) * 100)}% of futures. The amber line is the VaR: the loss you should exceed only ${Math.round((1 - V.conf) * 100)} times in 100. The red dotted line is the Expected Shortfall, the average of those bad cases.`));
     c2.append(el('h3', '', 'PATH OF RETURNS')); const fb = el('div', 'fx-ql-chart'); fb.style.height = '260px'; c2.append(fb);
     const wt = el('table', 'fx-ql-tbl'), hr = el('tr'); hr.append(el('th', '', 'ASSET'), el('th', '', 'WEIGHT'), el('th', '', 'ANN. VOL')); wt.append(hr);
-    r.A.symbols.forEach((s, i) => { let m = 0, v = 0; const a = r.A.rets[i]; for (const x of a) m += x; m /= a.length; for (const x of a) v += (x - m) ** 2; const tr = el('tr'); tr.append(el('td', '', s), el('td', '', pct(r.w[i], 1)), el('td', '', pct(Math.sqrt(v / (a.length - 1) * (s.endsWith('-USD') ? 365 : 252)), 1))); wt.append(tr); });
-    c2.append(wt);
+    // All holdings share the same observation dates, including a mixed crypto / stock portfolio.
+    const periods = r.A.symbols.every(s => s.endsWith('-USD')) ? 365 : 252;
+    r.A.symbols.forEach((s, i) => { let m = 0, v = 0; const a = r.A.rets[i]; for (const x of a) m += x; m /= a.length; for (const x of a) v += (x - m) ** 2; const tr = el('tr'); tr.append(el('td', '', s), el('td', '', pct(r.w[i], 1)), el('td', '', pct(Math.sqrt(v / (a.length - 1) * periods), 1))); wt.append(tr); });
+    c2.append(wt, el('p', 'fx-ql-note', `Annualized using ${periods} common observations per year. Repeated symbols are combined.`));
     split.append(c1, c2); out.append(split);
     const bc = el('div', 'fx-ql-card'); bc.append(el('h3', '', 'DID REALITY BEAT THE MODEL? (1-DAY VAR BACKTEST)'));
     const btTabs = el('div', 'fx-ql-row'); let which = 'hs';
@@ -748,7 +834,7 @@
     const streaks = el('details', 'fx-ql-streaks');
     const streakResult = el('div');
     streakResult.setAttribute('aria-live', 'polite');
-    streaks.append(el('summary', '', 'Inspect VaR miss streaks'), el('p', 'fx-ql-note', 'Up to five streaks, longest first. Counts consecutive available backtest observations, not calendar days. Some closes may be carried forward and some dates may be omitted.'), streakResult);
+    streaks.append(el('summary', '', 'Inspect VaR miss streaks'), el('p', 'fx-ql-note', 'Up to five streaks, longest first. Counts consecutive available backtest observations, not calendar days. Only dates with a price for every asset are included.'), streakResult);
     streaks.hidden = !r.bt.length;
     const show = k => {
       which = k;

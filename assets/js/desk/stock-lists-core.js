@@ -38,6 +38,24 @@
     };
   }
 
+  // A point is [observation UTC, EPS, estimate count, scheduled report day].
+  // Older feeds only kept the first EPS and latest row. Reconstruct just those
+  // endpoints without projecting today's analyst count or date into the past.
+  function revisionSeries(row, asOf) {
+    const points = new Map(), start = Date.parse(row.firstSeen), end = Date.parse(asOf);
+    const add = (at, eps, count, date) => {
+      const time = Date.parse(at);
+      if (!(time >= start && time <= end) || !Number.isFinite(eps)) return;
+      points.set(time, [at, eps, Number.isInteger(count) && count > 0 ? count : null,
+        /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null]);
+    };
+    add(row.firstSeen, row.initial);
+    for (const point of row.observations || []) if (Array.isArray(point)) add(...point);
+    add(asOf, row.epsForecast, row.estimates, row.date);
+    const series = [...points.values()].sort((a,b) => Date.parse(a[0]) - Date.parse(b[0]));
+    return series.length > 48 ? [series[0], ...series.slice(-47)] : series;
+  }
+
   function screens(scan, hist) {
     const year = Number(scan.stocks.asOf.slice(0,4));
     const prices = hist?.prices && hist?.dates?.length ? hist : null;
@@ -84,7 +102,7 @@
       if (key === 'short') lists[key] = merged;
       else if (key === 'revisions') {
         const now = hist?.lists?.revisions?.asOf;
-        lists[key] = merged.map(r => ({...r, delta:r.firstSeen < now && Number.isFinite(r.epsForecast)
+        lists[key] = merged.map(r => ({...r, observations:revisionSeries(r,now), delta:Date.parse(r.firstSeen) < Date.parse(now) && Number.isFinite(r.epsForecast)
           && Number.isFinite(r.initial) ? +(r.epsForecast - r.initial).toFixed(4) : null}))
           .sort((a,b) => (a.delta === null) - (b.delta === null) || by('delta')(a,b));
       } else {
@@ -94,5 +112,5 @@
     }
     return {lists, basketSize:benchmark?.size || 0, matched:rows.filter(r => valid(r.last)).length};
   }
-  return {screens, measure, basket};
+  return {screens, measure, basket, revisionSeries};
 });
