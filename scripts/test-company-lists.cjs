@@ -52,7 +52,7 @@ test('topics search accepts ordinary spellings, and clearing a filter restores n
     const find = q => {
       input.value = q;
       input.dispatchEvent(new doc.defaultView.Event('input'));
-      return [...doc.querySelectorAll('#cp-topic-list li:not([hidden]) a')].map(a => a.getAttribute('href'));
+      return [...doc.querySelectorAll('#cp-topic-list li:not([hidden]) a')].map(a => a.getAttribute('href').replace(/(.)\/$/, '$1'));
     };
     assert.deepEqual(find('market research tools and data directory'), ['/markets']);
     assert.ok(find('401k').includes('/news/401k-ira'));

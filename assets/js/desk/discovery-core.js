@@ -95,6 +95,92 @@
     const path=`https://www.sec.gov/Archives/edgar/data/${+cik}/${acc.replace(/-/g,'')}/${acc}`;
     return {index:path+'-index.htm',text:path+'.txt'};
   }
+  // Use the same definitions, validity checks and supported tags as Company financials.
+  // Align peers by calendar year of fiscal end only. Keep actual dates in every row.
+  function peerMetrics(research, desk) {
+    return [
+      ...research.metrics.map(({id,title,unit})=>({id,title,unit,inputs:[id]})),
+      {id:'margin',title:'Net margin',unit:'%',inputs:['income','revenue'],metric:desk.METRIC.netMargin},
+      {id:'operatingMargin',title:'Operating margin',unit:'%',inputs:['operatingIncome','revenue'],metric:desk.METRIC.operatingMargin},
+      {id:'cashMargin',title:'Operating cash margin',unit:'%',inputs:['operatingCash','revenue']},
+      {id:'leverage',title:'Liabilities / assets',unit:'%',inputs:['liabilities','assets']},
+      {id:'freeCash',title:'Free cash flow',unit:'USD',inputs:['operatingCash','capex']},
+      {id:'freeMargin',title:'Free cash flow margin',unit:'%',inputs:['operatingCash','capex','revenue'],metric:desk.METRIC.fcfMargin}
+    ];
+  }
+  function peerHistory(research, report, metric, now=Date.now()) {
+    const values=new Map(), excluded=new Set();
+    if(!Number.isSafeInteger(report?.cik)||!Array.isArray(report.periods))return values;
+    for(const date of new Set(report.periods)) {
+      const end=research.day(date);
+      if(end===null||end>now)continue;
+      const items=metric.inputs.map(id=>report.annual?.[date]?.[id]);
+      if(!items.every((fact,i)=>{
+        if(!fact||!finite(fact.value)||fact.end!==date||!secLinks(report.cik,fact.accession))return false;
+        const field=research.metrics.find(m=>m.id===metric.inputs[i]);
+        const filed=research.day(fact.filed), start=research.day(fact.start);
+        return field?.unit===fact.unit && field.tags.includes(fact.tag) &&
+          filed!==null && filed>=end && filed<=now &&
+          (field.instant ? fact.start==null : start!==null && (end-start)/research.DAY>=330 && (end-start)/research.DAY<=400);
+      }))continue;
+      if(items.some(item=>item.start!==items[0].start))continue;
+      const [a,b,c]=items.map(item=>item.value);
+      const free=metric.id==='freeCash'||metric.id==='freeMargin';
+      if(free && b<0)continue;
+      const base=free?c:b;
+      const numerator=free?a-b:a;
+      let value=numerator;
+      if(metric.unit==='%'){
+        if(!(base>0))continue;
+        const inputs=Object.fromEntries(metric.inputs.map((id,i)=>[id,items[i].value]));
+        const ratio=metric.metric?metric.metric.f({...inputs,netIncome:inputs.income,fcf:numerator}):numerator/base;
+        value=finite(ratio)?ratio*100:null;
+      }
+      if(!finite(value))continue;
+      const year=date.slice(0,4);
+      // A fiscal-year change may produce two valid annual observations in one year.
+      // Do not choose a winner silently.
+      if(values.has(year))excluded.add(year);
+      values.set(year,{year,date,value,items});
+    }
+    for(const year of excluded)values.delete(year);
+    return values;
+  }
+  function peerSeries(research, peers, metric, basis='level', periods=10) {
+    const byCompany=peers.map(({symbol,report})=>{
+      const history=peerHistory(research,report,metric);
+      const observations=[];
+      for(const row of history.values()) {
+        let value=row.value, items=row.items;
+        if(basis==='growth') {
+          const prior=history.get(String(+row.year-1));
+          if(!prior)continue;
+          const days=(research.day(row.date)-research.day(prior.date))/research.DAY;
+          const start=research.day(items[0].start), prev=research.day(prior.items[0].start);
+          if(days<350||days>380||(start!==null && Math.abs((start-prev)/research.DAY-days)>10)||
+            items.some((item,i)=>item.tag!==prior.items[i].tag))continue;
+          value=metric.unit==='%'?value-prior.value:move(value,prior.value);
+          items=items.concat(prior.items);
+        }
+        if(finite(value))observations.push({...row,value,items,symbol,cik:report.cik});
+      }
+      return {symbol,observations};
+    });
+    const last=Math.max(...byCompany.flatMap(p=>p.observations.map(r=>+r.year)));
+    const first=last-periods+1;
+    const series=byCompany.map(({symbol,observations})=>({
+      name:symbol,data:observations.filter(r=>+r.year>=first).map(r=>[r.year,r.value])
+    })).filter(s=>s.data.length>=2);
+    const lines=common(series,basis==='index'?'index':'level');
+    const rows=byCompany.flatMap(p=>p.observations.filter(r=>+r.year>=first)).sort((a,b)=>b.year-a.year);
+    const unit=basis==='index'?'index':basis==='growth'?(metric.unit==='%'?'pp':'%'):metric.unit;
+    const stats=lines.map(({name,data})=>{
+      const mean=data.reduce((sum,[,v])=>sum+v,0)/data.length;
+      const sd=Math.sqrt(data.reduce((sum,[,v])=>sum+(v-mean)**2,0)/data.length);
+      return {name,mean,sd,last:data.at(-1)[1],n:data.length};
+    });
+    return {lines,rows,unit,stats,missing:byCompany.filter(p=>!series.some(s=>s.name===p.symbol)).map(p=>p.symbol)};
+  }
   function portfolio(rows,holdings) {
     const positions=[];
     for(const r of rows) {
@@ -152,5 +238,5 @@
     if(!valid.length)throw Error('At least two numeric observations are required.');
     return valid;
   }
-  return {filingActivity,rsi,parseFred,tileLayout,move,technical,breadth,issuers,common,transform,secLinks,portfolio};
+  return {filingActivity,rsi,parseFred,tileLayout,move,technical,breadth,issuers,common,transform,secLinks,peerMetrics,peerHistory,peerSeries,portfolio};
 });

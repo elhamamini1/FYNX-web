@@ -1,3 +1,4 @@
+import {updateExposureDesk} from './exposures.js?v=20261228-parity-1';
 import {C,$,escape,number,money,percent,tone,time,ageLabel,errorHTML,empty,toast,options,metric,quotes,quoteCache} from './shared.js?v=20261206-clean-urls-1';
 import {store} from './store.js?v=20261215-review-1';
 import {stageHoldingRemoval,canUndoHolding,restoreRemovedHolding} from './holding-undo.js?v=20261206-clean-urls-1';
@@ -9,6 +10,7 @@ function pendingUndo(){
   return lastRemoved;
 }
 export function renderPortfolio(){
+  updateExposureDesk(store);
   const p=C.portfolio(store.state.holdings,store.state.cash,quoteCache);
   const undo=pendingUndo();
   if(document.activeElement!==$('#portfolio-cash'))$('#portfolio-cash').value=store.state.cash;
