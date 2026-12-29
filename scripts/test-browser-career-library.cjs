@@ -155,3 +155,37 @@ test('full-year completion, Undo, browser history, search shortcut and manual cl
   assert.equal(await get('.cl-progress progress').getAttribute('value'),'11');
   assert.deepEqual(errors,[]);
 });
+
+test('all lesson and quiz covers load locally and the credits open from both quiz views', async t=>{
+  const {page:p,errors} = await boot(t,'',true);
+  const paths = new Set();
+  async function pictures(selector,expected) {
+    const covers = p.locator(selector);
+    await covers.first().waitFor();
+    assert.equal(await covers.count(),expected);
+    const sources = await covers.evaluateAll(async images=>Promise.all(images.map(async image=>{
+      image.loading='eager';
+      await image.decode();
+      if (!image.naturalWidth || getComputedStyle(image).objectFit!=='cover') throw Error(image.src);
+      return image.src;
+    })));
+    assert.equal(new Set(sources).size, expected);
+    for (const src of sources) {
+      assert.equal(new URL(src).origin,origin);
+      assert.match(new URL(src).pathname,/^\/assets\/img\/learn\/[a-z]+\.webp$/);
+      paths.add(src);
+    }
+  }
+  await pictures('#learn-content .learning-art',9);
+  await p.locator('#quizzes-toggle').tap();
+  await pictures('#quiz-content .learning-art',10);
+  await p.locator('.learn-image-info').tap();
+  await p.locator('#learn-photo-credits[open]').waitFor();
+  assert.equal(await p.locator('#learn-photo-credits li').count(),11);
+  await p.goto(origin+'/trading-quizzes');
+  await pictures('#categories .quiz-art',11);
+  assert.equal(paths.size,11);
+  await p.locator('.quiz-photo-link').tap();
+  await p.locator('#learn-photo-credits[open]').waitFor();
+  assert.deepEqual(errors,[]);
+});
