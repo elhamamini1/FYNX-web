@@ -1,6 +1,144 @@
 {
- "generatedAt": "2026-12-29T12:43:46.344Z",
+ "generatedAt": "2026-12-29T21:17:24.068Z",
  "items": [
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "765393a18df8e9debc966d0fa29e83ee592e4db9aefca8b7137bd9020fc19aa0",
+    "09587568494fe414e99e8aedcb0ff87ae5ffdc3faf50e602b358d436bc0b9e13"
+   ],
+   "at": "2026-12-29T21:17:24.068Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "4d473cd263bb472a63bf193cd985eb3eca26e9d71b8ef0f9d363a98ddc33442f",
+    "43ae5321bf01cacd8e81012441f6468164c21c3524f2e58b03877dc9edc405ba"
+   ],
+   "at": "2026-12-29T21:17:24.068Z"
+  },
+  {
+   "reason": "disputed, corrected or paid coverage",
+   "decision": "pending-review",
+   "articleIds": [
+    "31a7b5725c16e66995ce2988dec949cbf993ac1b4194757db78de3bcf867c181"
+   ],
+   "at": "2026-12-29T21:17:24.068Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "0a16044c054af92e420007efec2ba4ef65288e9a7f2e6fdf733667ea0a280622"
+   ],
+   "at": "2026-12-29T21:17:24.068Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "81b0c09803e547323946b99cab5f098d9ac45fb0a781dca8078e9a4b2a3791c0"
+   ],
+   "at": "2026-12-29T21:17:24.068Z"
+  },
+  {
+   "reason": "disputed, corrected or paid coverage",
+   "decision": "pending-review",
+   "articleIds": [
+    "048ef9706d94aa1519256758bf675074e490fbdc3bcde20522938c77cbfedb14"
+   ],
+   "at": "2026-12-29T21:17:24.068Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "6f74f5ee0dd2c473484e487df989b1b664c5d81d623bf8f6d6ee2e5d87f76677"
+   ],
+   "at": "2026-12-29T21:17:24.068Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "e5af0b9660c8473dd0a94c36c36208df264f636c0aca0914670322421cc64a32"
+   ],
+   "at": "2026-12-29T21:17:24.068Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "9b8829f660b1ece9dfefdd5e70e22a1d8ccc15e2e703731e228e890a6121b841"
+   ],
+   "at": "2026-12-29T21:17:24.068Z"
+  },
+  {
+   "reason": "disputed, corrected or paid coverage",
+   "decision": "pending-review",
+   "articleIds": [
+    "e663dc7d7cfd943deeb84d75ef039d4ec9765a77847acca9ed73890ed7724b51"
+   ],
+   "at": "2026-12-29T21:17:24.068Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "d6069526f3fb55ac9cf4c4fe4619d153917546cf37141c9b8c40076bbd32f8de"
+   ],
+   "at": "2026-12-29T21:17:24.068Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "53bccada647e77978cc3a85e23978cda9e59bff9de3270a2149f4fe5ab37e41f"
+   ],
+   "at": "2026-12-29T21:17:24.068Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "f704c77305f12f6a512bddcb3edba017fcc6351fe6e1320ab7d32167f5559189"
+   ],
+   "at": "2026-12-29T21:17:24.068Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "20a1e8a624df0ea2377c230db972a5accf51e62f68c9f4758d025e85b599eb0b"
+   ],
+   "at": "2026-12-29T21:17:24.068Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "7f2ae6e4d39458c9b75ce93f88b9ecfbd49821acd6a6bfe17a9ad6361b5ef08a"
+   ],
+   "at": "2026-12-29T21:17:24.068Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "a9bdc759918ae501e321a564d337ee5e19a54a26f24fc460a431c91f2b5d6230"
+   ],
+   "at": "2026-12-29T21:17:24.068Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "dd72ccbffdc818dda9425030bc50707aa320d9a7315943cc9e16d60cf57b2768"
+   ],
+   "at": "2026-12-29T21:17:24.068Z"
+  },
   {
    "reason": "multiple published versions",
    "decision": "pending-review",
@@ -821,15 +959,6 @@
     "LEADERSHIP Newspapers"
    ],
    "at": "2026-12-26T23:44:04.461Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "Nearly 1 in 10 white paper entries in EU crypto register had broken or wrong links",
-   "sources": [
-    "Crypto Briefing",
-    "Yahoo Finance"
-   ],
-   "at": "2026-12-26T18:55:39.822Z"
   }
  ]
 }
