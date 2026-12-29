@@ -79,7 +79,7 @@ test('keyboard tablist keeps a single stop and moves focus, selection and panel 
   const controller = [...document.scripts].find(script => script.textContent.includes('function setLearnMode('));
   assert.ok(controller);
   const tabs = [...document.querySelectorAll('[role="tablist"] [role="tab"]')];
-  const panels = ['learn-content', 'quiz-content'].map(id => document.getElementById(id));
+  const panels = ['learn-content', 'quiz-content', 'career-content'].map(id => document.getElementById(id));
   function verify(active) {
     tabs.forEach((tab, index) => {
       const panel = panels[index], selected = index === active;
@@ -108,14 +108,17 @@ test('keyboard tablist keeps a single stop and moves focus, selection and panel 
   }
   move('ArrowRight', 1);
   assert.equal(panels[1].querySelector('a').pathname, '/trading-quizzes');
+  move('ArrowRight', 2);
+  assert.equal(window.location.hash, '#careers');
   move('ArrowRight', 0);
-  move('ArrowLeft', 1);
+  assert.equal(window.location.hash, '');
+  move('ArrowLeft', 2);
   move('Home', 0);
-  move('End', 1);
+  move('End', 2);
   assert.equal(key('ArrowDown'), false, 'ordinary page scrolling stays available');
   assert.equal(key('Tab'), false, 'Tab keeps its native sequential focus behavior');
   assert.equal(key('ArrowLeft', { altKey:true }), false, 'Alt+Left preserves browser history navigation');
-  verify(1);
+  verify(2);
   tabs[0].click();
   verify(0);
 });
