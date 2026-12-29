@@ -163,7 +163,8 @@ const LISTS = [
     ['Exchange rates', '/markets/exchange-rates', 'Compare available currency pairs.']]],
   ['Markets, funds and banks', 'more', 'Other lists on FYNX.', [
     ['Trending stocks', '/markets/trending', 'The most traded shares, gainers and losers.'], ['ETFs', '/markets/etfs', 'Large funds and how they moved.'], ['Compare banks', '/financial-system/bank-comparison', 'Size, capital and profit of US banks.'],
-    ['Compare governments', '/public-finance', 'Debt, revenue and deficits by country.'], ['Insider trades', '/insiders', 'Purchases and sales by company insiders.'], ['Billionaires', '/news/billionaires', 'News about the largest fortunes.']]]
+    ['Compare governments', '/public-finance', 'Debt, revenue and deficits by country.'], ['Insider trades', '/insiders', 'Purchases and sales by company insiders.'],
+    ['Billionaires', '/billionaires/', 'Compare net worth estimates and the businesses behind large fortunes.'], ['Billionaire news', '/news/billionaires', 'News about the largest fortunes.']]]
 ];
 
 /* The menu is deliberately shorter than the full library. Keep the menu labels for

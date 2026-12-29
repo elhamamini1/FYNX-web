@@ -6,6 +6,10 @@ dist/
 # One page per Finance Map name, written by scripts/build-finance-terms.cjs during the site build
 /finance-map/
 
+# Generated weekly ranking and editorial profiles
+/billionaires/
+/assets/data/billionaires-search.json
+
 output/playwright/
 
 output/

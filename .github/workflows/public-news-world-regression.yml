@@ -3,6 +3,10 @@ on:
   pull_request:
     paths:
       - 'scripts/news-desks.cjs'
+      - 'scripts/*billionaires*.cjs'
+      - 'content/billionaire-*'
+      - 'assets/js/billionaires*.js'
+      - 'assets/data/billionaires.json'
       - 'content/topic-sections.cjs'
       - 'content/topic-sections-markets.cjs'
       - 'content/topic-sections-life.cjs'
@@ -56,6 +60,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build:billionaires && npm run test:billionaires
       - run: node --check scripts/test-news-world.cjs
       - run: node --test scripts/test-news-world.cjs
       - run: node --test scripts/test-topic-sections.cjs scripts/test-page-names.cjs scripts/test-quick-plans.cjs scripts/test-company-lists.cjs scripts/test-chart-of-the-week.cjs

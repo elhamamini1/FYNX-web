@@ -6,6 +6,7 @@ const links = (...items) => '<div class="world-resources">' + items.join('') + '
 const drawer = (id, title, body) => '<details class="world-tools section-action" id="' + id + '"><summary>' + title + '</summary>' + body + '</details>';
 const faq = (q, a, label, href) => '<details><summary>' + q + '</summary><p>' + a + ' ' + local(label,href) + '</p></details>';
 module.exports = {
+  billionaires: links(local('Billionaire rankings and business profiles','/billionaires/'),local('Company rankings','/lists')),
   'business-schools': links(local('Compare business degrees, earnings and borrowing','/learn/business-schools'),local('Finance courses','/learn/paths')),
   'startup-hubs': drawer('europe','European startup hubs',
     '<div class="world-briefs"><section><h2 class="dm-h">Find a local program</h2><p>Look up a European Digital Innovation Hub by region and technical focus. Ask which facilities you can test, how long you can use them and what co-funding you need.</p>' +

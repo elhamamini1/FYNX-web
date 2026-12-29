@@ -31,9 +31,9 @@
    if(shortcuts)shortcuts.hidden=terms.length>0;
    const lookup=terms.length && query.length>=2;
    if(lookup&&!library&&!loading){
-    loading=import('./header-search.js?v=20261228-teams-1').then(async module=>{
+    loading=import('./header-search.js?v=20261228-billionaires-1').then(async module=>{
      const rows=(await module.loadLibrary()).filter(r=>r && typeof r.title==='string' &&
-      (['Tools','Markets'].includes(r.category)||['/learn/business-schools','/learn/paths','/macro-desk'].includes(r.url)) &&
+      (['Tools','Markets'].includes(r.category)||['/learn/business-schools','/learn/paths','/macro-desk','/billionaires/'].includes(r.url)) &&
       !['/','/explore','/financial-terminal','/finance-api'].includes(r.url));
      if(rows.length && search.isConnected){
       library=value=>module.directoryLinks(value,rows);

@@ -1,6 +1,6 @@
 /* Tickers, company research, people, sections, tools and reporting. Typing searches local indexes.
  * Enter opens an exact company, then prefers the library for tool matches and news otherwise. */
-import './public-sections.js?v=20261228-teams-1';
+import './public-sections.js?v=20261228-billionaires-1';
 
 const TOPICS = [['Latest', '/news'], ['AI', '/news/artificial-intelligence'], ['Crypto', '/news/crypto-news'], ['Stocks', '/news/stocks'], ['Fixed Income', '/news/fixed-income'], ['Future of Work', '/news/future-of-work'],
   ['ETFs', '/news/etfs'], ['Deals', '/news/deals'], ['Economics', '/news/economics'], ['Energy', '/news/energy'], ['Market prices', '/markets/stocks'], ['Help Center', '/help']];
@@ -95,8 +95,37 @@ const POPULAR = [
 ];
 const PEOPLE = ['Jensen Huang','Elon Musk','Jerome Powell','Jamie Dimon','Tim Cook','Satya Nadella',
   'Lisa Su','Christine Lagarde','Larry Fink','Jeff Bezos','Sundar Pichai','Mark Zuckerberg'];
+// Match the same snapshot used to publish profiles. Never send the query to a data provider.
+let profiles, profileRequest;
+function loadProfiles() {
+  if (profiles || navigator.connection?.saveData) return Promise.resolve();
+  return profileRequest ||= json('/assets/data/billionaires-search.json', 8000).then(data => {
+    if (!Array.isArray(data?.people)) return;
+    profiles = data.people.filter(p => typeof p?.name === 'string' && p.name.trim() &&
+      typeof p.slug === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.slug))
+      .map(p => ({label:p.name, name:keyFor(p.name), terms:words([p.name, p.business, p.company].join(' ')),
+        href:p.bio ? '/billionaires/' + p.slug + '/' : '/billionaires/?person=' + p.slug,
+        note:p.company || p.business ? 'Billionaires · ' + (p.company || p.business) : 'Billionaires'}));
+  }).catch(() => {}).finally(() => { profileRequest = null; });
+}
+function peopleResults(query, rows = []) {
+  const subject = keyFor(query).replace(/^billionaire | (?:net worth|profile|wealth)$/g, '');
+  const terms = words(subject), exact = [], hits = [], other = [];
+  if (terms.length) for (const person of rows) {
+    if (!terms.every(word => person.terms.some(term => term.startsWith(word)))) continue;
+    if (person.name === subject || person.name === subject + ' family') exact.push(person);
+    else if (hits.length < 3 && matches(person.name, subject)) hits.push(person);
+    else if (other.length < 3) other.push(person);
+  }
+  // A shared name is ambiguous. Leave the business labels visible for the reader to choose.
+  if (exact.length === 1) exact[0] = {...exact[0], exact:true};
+  const news = PEOPLE.filter(name => matches(name,query) && !exact.concat(hits).some(p => p.name === keyFor(name)))
+    .map(name => ({label:name, href:newsSearch(name), note:'Search news'}));
+  return exact.concat(hits,news,other).slice(0,3);
+}
 const aliases = new Map([['ai','Artificial Intelligence'],['usa','United States'],['us','United States'],
   ['uk','United Kingdom'],['fed','Federal Reserve'],['btc','Crypto Desk'],['eth','Crypto Desk'],
+  ['billionaire','Billionaires'],['world billionaires','Billionaires'],['richest people','Billionaires'],
   ['company research','Company Intelligence'],['widget builder','FYNX Widgets'],
   ['investment thesis','Portfolio Notebook'],['country intelligence','Global Risk'],
   ['mortgage calculator','Property calculators'],['fund comparison','Compare funds'],['multiple quotes','Compare investments'],['multiple quotes tool','Compare investments'],
@@ -230,8 +259,7 @@ export function attach(form, input) {
     const q = input.value.trim().slice(0, 100), my = ++turn;
     if (!q) { topics(); live.textContent = ''; return; }
     const sections = q.length > 1 ? findSections(aliases.get(q.toLowerCase()) || q) : [];
-    const people = q.length > 1 ? PEOPLE.filter(name => matches(name,q)).slice(0,3)
-      .map(name => ({label:name, href:newsSearch(name), note:'Search news'})) : [];
+    let people = q.length > 1 ? peopleResults(q) : [];
     const skip = new Set(sections.map(s => s.href));
     const ends = group('Search for “' + q + '”', [{label: 'Search all news', href: newsSearch(q)}, {label: 'Search tools and lessons', href: librarySearch(q)}]);
     ends.classList.add('fx-search-all');
@@ -259,6 +287,11 @@ export function attach(form, input) {
     if (q.length < 2) return;
     // Fetch independently so a stalled feed cannot hold up tools or company results.
     timer = setTimeout(() => {
+      if (q.length >= 3) loadProfiles().then(() => {
+        if (!current()) return;
+        people = peopleResults(q,profiles);
+        draw();
+      });
       if (!companies[0]?.exact && !directory) loadCompanies().then(() => {
         if (!current()) return;
         companies = companyResults(q);
@@ -295,15 +328,20 @@ export function attach(form, input) {
     const subject = aliases.get(q.toLowerCase()) || q;
     // A complete multi-word menu label can be opened directly. Keep ticker and single-word searches intact.
     const pages = findSections(subject);
-    const page = pages.find(r => (words(subject).length > 1 || r.product || Object.hasOwn(productKeywords, r.href) || r.note === 'Country News' || subject !== q) &&
+    const page = pages.find(r => (words(subject).length > 1 || r.product || r.href === '/billionaires/' || Object.hasOwn(productKeywords, r.href) || r.note === 'Country News' || subject !== q) &&
       keyFor(r.label) === keyFor(subject));
     if (page) { location.href = page.href; return; }
     const list = loadLibrary();
-    // Give a cold directory a short chance to resolve a ticker, without blocking news.
-    if (!directory && q.length >= 2) await Promise.race([loadCompanies(), new Promise(resolve => setTimeout(resolve, 800))]);
+    // Give cold directories the same short window to resolve a ticker or a full name.
+    const lookups = [];
+    if (!directory && q.length >= 2) lookups.push(loadCompanies());
+    if (!profiles && words(q).length > 1) lookups.push(loadProfiles());
+    if (lookups.length) await Promise.race([Promise.all(lookups), new Promise(resolve => setTimeout(resolve, 800))]);
     if (input.value.trim() !== q) return;
     const result = companyResults(q)[0];
     if (result?.exact) { location.href = result.href; return; }
+    const person = peopleResults(q,profiles)[0];
+    if (person?.exact) { location.href = person.href; return; }
     const tools = findTools(await list, q);
     if (input.value.trim() !== q) return;
     // A long-form keyword such as “RS line at new high” may match only

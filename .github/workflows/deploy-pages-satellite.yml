@@ -4,10 +4,10 @@ name: Deploy site with MapTiler config
 # The key is never committed. Requires Settings → Pages → Source = GitHub Actions.
 on:
   workflow_dispatch:
-  # Both publishers commit with GITHUB_TOKEN. Release the English briefs even if
+  # Scheduled publishers commit with GITHUB_TOKEN. Release the English briefs even if
   # translation fails, then include new translations when that job succeeds.
   workflow_run:
-    workflows: ['Publish FYNX Intelligence', 'Translate multilingual pages']
+    workflows: ['Publish FYNX Intelligence', 'Translate multilingual pages', 'Refresh world billionaires']
     types: [completed]
     branches: [main]
   push:
@@ -42,7 +42,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # Both publishers push after their starting SHA. Build current main.
+          # Scheduled publishers push after their starting SHA. Build current main.
           ref: ${{ github.event_name == 'workflow_run' && 'main' || github.sha }}
 
       - uses: actions/setup-node@v4
