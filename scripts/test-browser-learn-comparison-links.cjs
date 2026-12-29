@@ -26,7 +26,8 @@ test('Learning opens and focuses an existing comparison URL on desktop',async()=
   await page.waitForFunction(()=>document.getElementById('compare-bond-yields').open,null,{timeout:3000});
   assert.equal(await d.evaluate(n=>n.open),true,'addresses a comparison, not a closed header');
   assert.equal(await summary.evaluate(n=>document.activeElement===n),true);
-  assert.equal(await page.locator('.learn-compare details[open]').count(),1);
+  assert.equal(await page.locator('#compare-concepts details[open]').count(),1);
+  assert.equal(await page.locator('#worked-cases #earnings-cash[open]').count(),1, 'the separate worked example stays open');
   assert.ok(await summary.evaluate(n=>{const b=n.getBoundingClientRect();return b.top>=0&&b.bottom<=innerHeight;}));
   assert.equal(await d.getByRole('link',{name:'Read the bond prices and yields lesson'}).isVisible(),true);
   await summary.press('Space');

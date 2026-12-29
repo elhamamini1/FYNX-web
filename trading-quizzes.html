@@ -107,7 +107,10 @@
     .category-title{display:block; margin:0 0 8px; font-size:1.12rem; font-weight:700; letter-spacing:-.03em}
     .category-description{display:block; color:var(--text-soft); font-size:.95rem}
     .grid.categories .category-card{display:flex;flex-direction:column;align-items:stretch;padding:0 0 18px;gap:8px}
-    .category-card .quiz-art{width:100%;height:auto;aspect-ratio:640/300;display:block;margin:0 0 8px}
+    .category-card .quiz-art{width:100%;height:auto;aspect-ratio:640/300;object-fit:cover;display:block;margin:0 0 8px}
+    [data-category="funds"] .quiz-art{object-position:65% 78%}
+    [data-category="data"] .quiz-art{object-position:50% 22%}
+    .quiz-photo-link{display:inline-block;color:var(--text);padding-block:14px;font-size:13px;text-underline-offset:3px}
     .category-card > span{margin:0 18px}
     .category-card .category-count{margin-top:auto;padding-top:6px}
     .category-card:hover{transform:translateY(-2px)}
@@ -290,6 +293,7 @@
         <button id="startQuizBtn" class="btn primary">Start Quiz</button>
         <button id="randomCategoryBtn" class="btn">Random Category</button>
       </div>
+      <a class="quiz-photo-link" href="/learn#learn-photo-credits">Topic image credits</a>
     </section>
 
     <section id="quizSection" class="section quiz-shell">
@@ -584,7 +588,7 @@
       const order = Object.keys(CATEGORY_LABELS);
       categoriesEl.innerHTML = order.map(key => `
         <button type="button" class="card category-card ${selectedCategory === key ? 'selected' : ''}" data-category="${key}" aria-pressed="${selectedCategory === key}">
-          <img class="quiz-art" src="/assets/img/learn/${key === 'all' ? 'indices' : key}.svg" alt="" width="640" height="300" decoding="async" loading="lazy">
+          <img class="quiz-art" src="/assets/img/learn/${key}.webp" alt="" width="640" height="300" decoding="async" loading="lazy">
           <span class="category-title">${CATEGORY_LABELS[key]}</span>
           <span class="category-description">${CATEGORY_DESCRIPTIONS[key]}</span>
           <span class="category-count">${FULL_COUNTS[key].toLocaleString()} questions</span>
