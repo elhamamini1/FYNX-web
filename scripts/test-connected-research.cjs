@@ -10,7 +10,9 @@ const asOf=new Date().toISOString(), cik=1, symbol='NVDA', accession='0000000001
 const fact=value=>({value,accession});
 const quote={symbol,price:100,previousClose:98,type:"EQUITY",currency:'USD',changePercent:2,asOf};
 const fixtures={
-  fulltext:{fetchedAt:asOf,hits:[{cik,form:'10-Q',date:'2025-08-01',url:'https://www.sec.gov/Archives/edgar/data/1/test.htm'},{cik:22,form:'10-K',url:'https://www.sec.gov/Archives/edgar/data/22/wrong.htm'}]},
+  fulltext:{fetchedAt:asOf,hits:[
+    {cik,accession,form:'10-Q',date:'2025-08-01',url:'https://www.sec.gov/Archives/edgar/data/1/test.htm'},
+    {cik,accession,form:'10-Q',date:'2025-08-01',url:'https://www.sec.gov/Archives/edgar/data/1/exhibit.htm'},{cik:22,form:'10-K',url:'https://www.sec.gov/Archives/edgar/data/22/wrong.htm'}]},
   filings:{cik,fetchedAt:asOf,filings:[
     {form:'4',filed:'2026-01-01',accession,url:'https://example.org/untrusted'},
     {form:'10-K',filed:'2025-12-01',accession:'0000000001-25-000010'},
@@ -38,6 +40,14 @@ const fixtures={
     page.on('pageerror',e=>errors.push(e.message));
     await page.route('**/*',route=>{
       const url=new URL(route.request().url());
+      if(!offline&&url.pathname.endsWith('/investors.json')){
+        const position={t:'NVDA',s:20,v:2000,w:5,c:12};
+        const fund={id:1,name:'Test manager',period:'2026-09-30',filed:'2026-11-16',before:'2026-06-30',
+          url:'https://www.sec.gov/Archives/edgar/data/1/000000000126000001/0000000001-26-000001-index.htm',
+          top:[position],added:[position]};
+        return route.fulfill({json:{source:'SEC Form 13F-HR',generatedAt:asOf,funds:[fund]},
+          headers:{'access-control-allow-origin':'*'}});
+      }
       if(url.origin===origin)return route.continue();
       const q=url.searchParams, name=q.get('action')||q.get('op')||q.get('kind');
       requests.push([url.hostname,name]);
@@ -72,6 +82,26 @@ const fixtures={
     await page.evaluate(()=>window.scrollTo(0,0));
     await picture('company');await fits();
     await page.setViewportSize({width:360,height:800});await fits();await picture('small');
+    // The same holding occurs in two legacy shortlists. Keep one manager row.
+    await show('#managers','Test manager');
+    assert.equal(await page.locator('#managers tbody tr').count(),1);
+    await show('#managers','selected changes only');
+    // Use the actual shipped filing to verify geography, grouped partners and offline fallback.
+    fixtures.directory.companies[0].cik=1045810;
+    await go('/company?symbol=NVDA');
+    await show('#geography','Taiwan');
+    assert.equal(await page.locator('#geography meter').count(),4);
+    await page.getByLabel('Revenue year').selectOption('2025-01-26');
+    const [csv]=await Promise.all([page.waitForEvent('download'),page.getByText('Export revenue CSV').click()]);
+    const values=fs.readFileSync(await csv.path(),'utf8');
+    assert(values.includes('77482000000')&&!values.includes('149617000000'));
+    await page.getByLabel('Filter supply chain').fill('Samsung');
+    assert.equal(await page.locator('#partners .ci-row').count(),1);
+    await show('#partners','Memory');await show('#partners','Wafer fabrication');
+    await page.getByText('Check latest filing').click();
+    await show('#exposure-actions','saved report remains');await show('#geography','Taiwan');
+    await fits();
+    fixtures.directory.companies[0].cik=cik;
     await go('/research/notebook?symbol=NVDA');
     assert.equal(await page.inputValue('#symbol'),'NVDA');
     await page.fill('#units','10');await page.click('#add-position button');
@@ -179,6 +209,6 @@ const fixtures={
     await go('/company?symbol=!!');await show('#company-message','Enter a US ticker');
     if(errors.length)console.log(errors.slice(0,5));
     assert.deepEqual(errors,[]);
-    console.log('Company, SEC reports, news, notebook, review files, scenarios, alerts and offline recovery passed.');
+    console.log('Company, disclosures, ownership, SEC reports, news, notebook, review files, scenarios, alerts and offline recovery passed.');
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>server.close());

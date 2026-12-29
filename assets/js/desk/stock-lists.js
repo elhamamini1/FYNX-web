@@ -24,7 +24,7 @@
     pre:['Premarket movers','Last available premarket bar versus the preceding session’s final regular five-minute bar, largest absolute change first.', extended],
     post:['After-hours movers','Last available after-hours bar versus the same day’s final regular five-minute bar, largest absolute change first.', extended],
     short:['Most shorted stocks','Yahoo Finance ranks listings by short interest as a share of outstanding shares. The first 100 ranks are matched to Nasdaq listings. Settlement dates and percentages are absent from this feed.', ['rank','quote','change','volume','sector']],
-    revisions:['Earnings estimate revisions','Nasdaq earnings calendar estimates for companies above $5B at the time of retrieval. Compare the latest expected earnings per share with the first estimate FYNX observed for the same quarter.', ['delta','epsForecast','initial','firstSeen','fiscalQuarter','date','estimates']],
+    revisions:['Earnings estimate revisions','Compare the first and latest Nasdaq earnings forecasts observed for the same fiscal quarter. Select a ticker for the dated EPS history.', ['delta','epsForecast','initial','firstSeen','fiscalQuarter','date','estimates']],
     weekly:['Weekly review','All matched listings ranked by the size of their price change over five sessions, in either direction.', ['week','last','day','quarter','sector']],
     changes:['List changes','Entries and exits from the top 50 positive 63-session returns since five sessions ago. Both rankings require the same 69 consecutive prices.', ['action','quarter','previous','week','last']],
     spotlight:['Stock spotlight','The momentum leader with the highest estimated trading value in the Nasdaq snapshot. Trading value is its quoted price multiplied by volume.', ['traded','volume','quote','quarter','week']]
@@ -61,6 +61,33 @@
       link('News','/tools/symbol-news?q='+symbol), link('Filings','/markets/filings?symbol='+symbol));
   }
 
+  function revisionHistory(row, feed, host, trigger) {
+    const name = row.symbol + ' · ' + row.fiscalQuarter + ' EPS history';
+    const rows = row.observations.map(([at, eps, count, date], i, points) => ({
+      at, eps, count, date, delta:i ? +(eps - points[i-1][1]).toFixed(4) : null
+    })).reverse();
+    const close = btn('Close history', () => {
+      host.replaceChildren();
+      trigger?.focus();
+    });
+    const download = btn('Export history', () => csv('eps-history-' + row.symbol, [
+      ['Ticker','Fiscal quarter','Observed UTC','Forecast EPS USD','Change from prior observation USD','Estimates','Est. report','Source'],
+      ...rows.map(r => [row.symbol,row.fiscalQuarter,r.at,r.eps,r.delta,r.count,r.date,feed.source])
+    ]));
+    host.replaceChildren(div('md-between',el('h3',null,name),tools(
+      link('Reported results','/earnings?symbol='+encodeURIComponent(row.symbol)),
+      link('Market profile','/markets/trending?symbol='+encodeURIComponent(row.symbol)),download,close)),
+      p('Each change compares consecutive observations, even when dates are missing. The first and up to 47 newer observations are retained. Dashes indicate unavailable fields.'),
+      table([
+        {label:'Observed · UTC',show:r=>new Date(r.at).toISOString().slice(0,16).replace('T',' ')},
+        {label:'Forecast EPS',num:true,show:r=>D.money(r.eps)},
+        {label:'Change',num:true,show:r=>el('span',{class:r.delta>0?'md-up':r.delta<0?'md-down':''},D.money(r.delta))},
+        {label:'Estimates',num:true,show:r=>r.count ?? '—'},
+        {label:'Est. report',show:r=>r.date || '—'}
+      ],rows,name));
+    if (trigger) host.focus();
+  }
+
   boot(async () => {
     const [scan, history] = await Promise.all([
       D.snapshot('terminal-data','scanner.json'),
@@ -81,11 +108,16 @@
       tabs.append(btn(name, () => choose(keys[0]), '', {'aria-pressed':'false'}));
       picker.append(el('optgroup',{label:name},keys.map(k => el('option',{value:k},screens[k][0]))));
     }
-    const find = el('input',{type:'search',placeholder:'Ticker', 'aria-label':'Search this list by ticker or name',maxlength:70,autocomplete:'off',oninput:draw});
+    const find = el('input',{type:'search',placeholder:'Ticker', 'aria-label':'Search this list by ticker or name',maxlength:70,autocomplete:'off',oninput:()=>{clearSelection();draw();}});
     const filters = tools(), output = div('md-output md-compare'), summary = el('p',{role:'status',class:'md-meta'});
     let sector, direction;
     host.replaceChildren(tabs, filters, summary, output);
+    // Only an explicit incoming symbol selects a row. Never publish typed search terms.
+    let selected = get('symbol').toUpperCase().replace('-', '.');
+    if (mode !== 'revisions' || !/^[A-Z]{1,5}([.][A-Z])?$/.test(selected)) selected = '';
+    function clearSelection() { if (selected) { selected = ''; set({symbol:null}); } }
     function choose(next) {
+      if (next !== mode) clearSelection();
       mode = next;
       set({list:mode});
       picker.value = mode;
@@ -93,10 +125,10 @@
       const sectors = [...new Set(data.lists[mode].map(r => r.sector))].sort();
       sector = select([['','All'], ...sectors], '', draw);
       direction = select([['','All estimates'],['up','Rising estimates'],['down','Falling estimates']], '', draw);
-      find.value = '';
+      find.value = selected;
       filters.replaceChildren(field('Stock list',picker), field('Search this list',find),field('Sector',sector));
       if (mode === 'revisions') filters.append(field('Revision',direction));
-      filters.append(btn('Reset filters',()=>{find.value = sector.value = direction.value = ''; draw(); find.focus();}));
+      filters.append(btn('Reset filters',()=>{find.value = sector.value = direction.value = ''; clearSelection(); draw(); find.focus();}));
       draw();
     }
     function draw() {
@@ -104,7 +136,7 @@
       const query = find.value.trim().toUpperCase();
       const all = data.lists[mode];
       const rows = all.filter(r => (!sector.value || r.sector === sector.value) &&
-        (!query || (r.symbol+' '+r.name).toUpperCase().includes(query)) &&
+        (selected ? r.symbol === selected : !query || (r.symbol+' '+r.name).toUpperCase().includes(query)) &&
         (!direction.value || (direction.value === 'up' ? r.delta > 0 : r.delta < 0)));
       const feed = lists[mode];
       const session = history?.dates?.at(-1);
@@ -135,9 +167,19 @@
         output.append(p('Coverage · '+all.length+' of 20 largest Nasdaq screener listings by value as of '+
           D.stamp(feed.selectedAt)+'. Only listings with both bars are shown. Extended hours can have thin trading.'));
       }
+      let detail;
       if (mode === 'revisions') {
+        detail = el('section',{class:'md-detail',tabindex:'-1','aria-label':'Estimate history'});
         const paired = all.filter(r => finite(r.delta)).length;
-        output.append(p(paired + ' of ' + all.length + ' have two observations. A dash means FYNX is still collecting a comparison. Report dates can change.'));
+        const coverage = feed.expanded ? 'Includes additional companies with published EPS forecasts.' : 'This snapshot covers issuers worth $5B or more.';
+        output.append(p(coverage + ' ' + paired + ' of ' + all.length + ' listings have at least two observations. Dates and estimate counts can change.'),
+          link('Nasdaq calendar ↗','https://www.nasdaq.com/market-activity/earnings',true),detail);
+        if (feed.missingDays?.length) output.append(p('Unavailable calendar dates · ' + feed.missingDays.join(', '),'md-warn'));
+        if (selected && rows.length === 1) revisionHistory(rows[0],feed,detail);
+      }
+      if (!rows.length && selected) {
+        output.append(p('No matching estimate for '+selected+' in this snapshot. Reset filters to see the covered listings.','md-empty'));
+        return;
       }
       if (!rows.length) {
         output.append(p(all.length ? 'No matches for these filters. Reset filters to see the whole list.' :
@@ -155,7 +197,8 @@
           window.FynxDiscovery.chart([{name:r.symbol,data:series}],'USD','22 sessions for '+r.symbol));
       }
       const columns = [{key:'symbol',label:'Listing',show:r => div('md-name',
-        link(r.symbol,'/markets/trending?symbol='+encodeURIComponent(r.symbol)),el('small',null,r.name))},
+        mode === 'revisions' ? btn(r.symbol, e => revisionHistory(r,feed,detail,e.currentTarget),'md-ticker',{'aria-label':'View EPS history for '+r.symbol})
+          : link(r.symbol,'/markets/trending?symbol='+encodeURIComponent(r.symbol)),el('small',null,r.name))},
         ...fields.map(key => ({key,label:labels[key],num:!textFields.includes(key),show:r => value(r,key)}))];
       if (needsHistory) columns.push({label:mode === 'relative' ? 'Relative line' : '22 sessions',
         show:r => spark((mode === 'relative' ? r.relative : r.series) || [])});

@@ -13,6 +13,10 @@ const DAY = 86400000;
 const finite = v => typeof v === 'number' && Number.isFinite(v);
 const isoDay = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : null;
 
+const eastern = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/New_York', hourCycle: 'h23', hour: '2-digit', minute: '2-digit'
+});
+const easternDay = new Intl.DateTimeFormat('en-CA', {timeZone:'America/New_York', year:'numeric', month:'2-digit', day:'2-digit'});
 function earningsReleases(sub, n = 8) {
   const r = sub?.filings?.recent; if (!r || !Array.isArray(r.form)) return [];
   const out = [];
@@ -20,9 +24,11 @@ function earningsReleases(sub, n = 8) {
     if (r.form[i] !== '8-K' || !String(r.items?.[i] || '').split(',').map(s => s.trim()).includes('2.02')) continue;
     const filed = isoDay(r.filingDate?.[i]), accession = String(r.accessionNumber?.[i] || '');
     if (!filed || !/^\d{10}-\d{2}-\d{6}$/.test(accession)) continue;
-    // SEC acceptance times are Eastern even though the string ends in Z
-    const acc = String(r.acceptanceDateTime?.[i] || ''), m = acc.match(/T(\d{2}):(\d{2})/), minutes = m ? +m[1] * 60 + +m[2] : null;
-    out.push({accession, filed, reportDate: isoDay(r.reportDate?.[i]), acceptedET: m ? `${m[1]}:${m[2]}` : null, session: minutes === null ? 'unknown' : minutes >= 960 ? 'after close' : minutes < 570 ? 'before open' : 'during market', primary: String(r.primaryDocument?.[i] || '')});
+    // SEC submissions use UTC (Z). Convert with the filing's DST offset.
+    const acc = String(r.acceptanceDateTime?.[i] || ''), time = /Z$/.test(acc) ? Date.parse(acc) : NaN;
+    const acceptedET = finite(time) ? eastern.format(time) : null;
+    const minutes = acceptedET ? Number(acceptedET.slice(0, 2)) * 60 + Number(acceptedET.slice(3)) : null;
+    out.push({accession, filed, reportDate: isoDay(r.reportDate?.[i]), acceptedET, acceptedDateET: finite(time) ? easternDay.format(time) : null, session: minutes === null ? 'unknown' : minutes >= 960 ? 'after close' : minutes < 570 ? 'before open' : 'during market', primary: String(r.primaryDocument?.[i] || '')});
   }
   return out;
 }
@@ -69,15 +75,15 @@ function quarterlyEPS(facts) {
   for (const f of rows) {
     const s = isoDay(f.start), e = isoDay(f.end); if (!s || !e || !finite(f.val)) continue;
     const days = (Date.parse(e) - Date.parse(s)) / DAY; if (days < 80 || days > 100) continue;
-    const old = by.get(e); if (!old || String(f.filed) > String(old.filed)) by.set(e, {end: e, start: s, eps: f.val, filed: isoDay(f.filed), form: f.form});
+    const old = by.get(e); if (!old || String(f.filed) > String(old.filed)) by.set(e, {end: e, start: s, eps: f.val, basis: g.EarningsPerShareDiluted ? 'diluted' : 'basic', filed: isoDay(f.filed), form: f.form});
   }
   return [...by.values()].sort((a, b) => a.end.localeCompare(b.end));
 }
-// EPS for the quarter a release reports: the latest quarter ending 0–120 days before the release; YoY quarter ~1 year earlier.
+// EPS for the quarter a release reports: the latest quarter ending less than 90 days before the release; YoY quarter ~1 year earlier.
 function matchEPS(eps, filed) {
-  const t = Date.parse(filed); const q = eps.filter(x => { const d = (t - Date.parse(x.end)) / DAY; return d >= 0 && d <= 120; }).pop(); if (!q) return null;
+  const t = Date.parse(filed); const q = eps.filter(x => { const d = (t - Date.parse(x.end)) / DAY; return d >= 0 && d < 90; }).pop(); if (!q) return null;
   const target = Date.parse(q.end) - 365 * DAY, prev = eps.filter(x => Math.abs(Date.parse(x.end) - target) <= 20 * DAY).pop();
-  return {quarterEnd: q.end, eps: q.eps, prevEPS: prev ? prev.eps : null, yoy: prev && prev.eps ? (q.eps - prev.eps) / Math.abs(prev.eps) : null};
+  return {quarterEnd: q.end, eps: q.eps, basis: q.basis, prevEPS: prev ? prev.eps : null, yoy: prev && prev.eps ? (q.eps - prev.eps) / Math.abs(prev.eps) : null};
 }
 
 const num = v => { if (finite(v)) return v; const s = String(v ?? '').replace(/[$,\s]/g, ''); if (!s || /^(?:n\/?a|--?)$/i.test(s)) return null; const neg = /^\(.*\)$/.test(s), x = Number(s.replace(/[()]/g, '')); return Number.isFinite(x) ? (neg ? -x : x) : null; };

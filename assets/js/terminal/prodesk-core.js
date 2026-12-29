@@ -294,7 +294,7 @@
     for (const r of rows) { const k = find('c' + r.cik); if (!by.has(k)) by.set(k, {parties: new Map(), filings: new Map()}); const e = by.get(k); e.parties.set(r.cik, {cik: r.cik, name: r.name, tickers: r.tickers}); if (!e.filings.has(r.acc)) e.filings.set(r.acc, r); }
     const shellCo = n => /\b(merger sub|acquisition sub|bidco|purchaser|parent,? (inc|llc|corp))\b/i.test(n);
     return [...by.values()].map(e => {
-      const filings = [...e.filings.values()].sort((a, b) => b.day.localeCompare(a.day) || a.stage - b.stage), stage = Math.min(...filings.map(x => x.stage)), key = filings.find(x => x.stage === stage);
+      const filings = [...e.filings.values()].sort((a, b) => b.day.localeCompare(a.day) || a.stage - b.stage), key = filings[0], stage = key.stage;
       const parties = [...e.parties.values()].sort((a, b) => Number(b.tickers.length > 0) - Number(a.tickers.length > 0) || Number(shellCo(a.name)) - Number(shellCo(b.name)) || a.name.localeCompare(b.name));
       return {parties, tickers: [...new Set(parties.map(p => p.tickers[0]).filter(Boolean))], name: parties[0].name, day: filings[0].day, stage, label: STAGES[stage][1], why: STAGES[stage][2], form: key.form, url: key.url, filings, count: filings.length};
     }).sort((a, b) => a.stage - b.stage || b.day.localeCompare(a.day) || a.name.localeCompare(b.name));
@@ -306,8 +306,39 @@
     // An exchange listing alone also covers funds and debt, so it only counts next to a registration.
     return [...by.values()].filter(e => e.steps.some(s => s.form !== '8-A12B')).map(e => { e.steps.sort((a, b) => b.day.localeCompare(a.day)); return {...e, day: e.steps[0].day, form: e.steps[0].form, label: e.steps[0].label, url: e.steps[0].url}; }).sort((a, b) => b.day.localeCompare(a.day) || a.name.localeCompare(b.name));
   }
-  const privateFilings = f => flat(f).filter(r => r.form === 'D').sort((a, b) => b.day.localeCompare(a.day));
+  // The filing index can repeat a single accession under multiple co-issuers.
+  // Form D reports one offering amount for that accession. A different accession
+  // for the same issuer and day is a separate notice and must survive.
+  function uniqueNotices(rows, key) {
+    const used = new Set();
+    return rows.filter(row => {
+      const acc = row[key];
+      if (!/^\d{10}-\d{2}-\d{6}$/.test(acc) || used.has(acc)) return false;
+      used.add(acc);
+      return true;
+    });
+  }
+  const privateFilings = f => uniqueNotices(flat(f).filter(r => r.form === 'D'), 'acc').sort((a, b) => b.day.localeCompare(a.day));
+  function privateRounds(d) {
+    if (d?.version !== 1 || !Array.isArray(d.rounds) || !Array.isArray(d.fields)) return [];
+    const index = d.fields.indexOf('accession');
+    return uniqueNotices(d.rounds.filter(Array.isArray), index)
+      .map(r => Object.fromEntries(d.fields.map((k, i) => [k, r[i]])))
+      .filter(r => Number.isSafeInteger(r.cik) && r.cik > 0 && r.name && /^\d{4}-\d\d-\d\d$/.test(r.filed));
+  }
+  function issuerTimeline(sub, privateOffers) {
+    const rows = [];
+    for (const f of uniqueNotices(sub.filings, 'accession')) {
+      const label = privateOffers
+        ? ({'D': 'Offering notice', 'D/A': 'Amendment'})[f.form]
+        : STAGES.find(([re]) => re.test(f.form))?.[1] ||
+          (/^8-K(\/A)?$/.test(f.form) && (f.items || []).filter(i => ['2.01', '5.01'].includes(i.code))
+            .map(i => i.code === '2.01' ? 'Acquisition or disposition' : 'Change in control').join(' · '));
+      if (label) rows.push({...f, label, link: filingURL(sub.cik, f.accession)});
+    }
+    return rows.sort((a, b) => b.filed.localeCompare(a.filed) || b.accession.localeCompare(a.accession));
+  }
   const fundLike = n => /\b(fund|funds|lp|l\.p\.|partners|capital|ventures|spv|series [a-z0-9]+ of|reit|trust|feeder|co-?invest\w*|opportunit(y|ies)|holdings llc|investors?)\b/i.test(n);
 
-  return {finite, div, sum, mean, median, quantile, days, cagr, splitFactor, columns, trailing, METRICS, METRIC, metricSeries, MULTIPLES, valuationHistory, bandStats, dividendProfile, altman, piotroski, beneish, syntheticRating, isFinancial, XM, crossSection, percentileRank, rankAgainst, regression, cleanFacts, attribution, indexWeights, EPISODES, replay, worstWindow, mergerSpread, STAGES, dealFilings, ipoFilings, privateFilings, fundLike, shell, filingURL};
+  return {finite, div, sum, mean, median, quantile, days, cagr, splitFactor, columns, trailing, METRICS, METRIC, metricSeries, MULTIPLES, valuationHistory, bandStats, dividendProfile, altman, piotroski, beneish, syntheticRating, isFinancial, XM, crossSection, percentileRank, rankAgainst, regression, cleanFacts, attribution, indexWeights, EPISODES, replay, worstWindow, mergerSpread, STAGES, dealFilings, ipoFilings, privateFilings, privateRounds, issuerTimeline, fundLike, shell, filingURL};
 });

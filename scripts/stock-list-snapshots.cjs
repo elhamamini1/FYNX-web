@@ -3,6 +3,7 @@
 // Each feed can fail separately. Never advance a failed feed's timestamp.
 const {writeFile} = require('node:fs/promises');
 const {join} = require('node:path');
+const {revisionSeries} = require('../assets/js/desk/stock-lists-core.js');
 const yahoo = 'https://query1.finance.yahoo.com/';
 const terminal = 'https://raw.githubusercontent.com/EA-LA/FYNX-web/terminal-data/';
 const symbolOK = s => typeof s === 'string' && /^[A-Z]{1,5}([.-][A-Z])?$/.test(s);
@@ -69,7 +70,7 @@ function extended(doc, now, selectedAt) {
 
 function forecasts(doc, previous) {
   if (doc.stale || !Number.isFinite(Date.parse(doc.generatedAt)) || !Array.isArray(doc.events) ||
-      previous?.asOf > doc.generatedAt) throw Error('No new earnings snapshot');
+      Date.parse(previous?.asOf) > Date.parse(doc.generatedAt)) throw Error('No new earnings snapshot');
   // Compare exactly the same fiscal period across snapshots. Never treat EPS
   // a year ago or another quarter's forecast as a revision.
   const key = r => r.symbol + ':' + r.fiscalQuarter.toUpperCase();
@@ -80,20 +81,31 @@ function forecasts(doc, previous) {
   const old = new Map();
   for (const r of [...(previous?.pending || []), ...(previous?.rows || [])]) {
     const lastSeen = r.lastSeen || previous.asOf;
-    if (Date.parse(lastSeen) >= cutoff && Number.isFinite(r.initial) && r.firstSeen) {
-      old.set(key(r), {symbol:r.symbol, fiscalQuarter:r.fiscalQuarter, initial:r.initial, firstSeen:r.firstSeen, lastSeen});
+    if (Date.parse(lastSeen) >= cutoff && Date.parse(r.firstSeen) <= Date.parse(lastSeen) && Number.isFinite(r.initial)) {
+      old.set(key(r), {symbol:r.symbol, fiscalQuarter:r.fiscalQuarter, initial:r.initial, firstSeen:r.firstSeen, lastSeen,
+        observations:revisionSeries(r,lastSeen)});
     }
   }
-  const rows = doc.events.filter(e => symbolOK(e.symbol) && Number.isFinite(e.epsForecast) &&
-    /^\d{4}-\d{2}-\d{2}$/.test(e.date) && /^[A-Za-z]{3}\/\d{4}$/.test(e.fiscalQuarter))
-    .map(({symbol, date, fiscalQuarter, epsForecast, estimates}) => {
-      const prior = old.get(key({symbol, fiscalQuarter}));
-      return {symbol, date, fiscalQuarter, epsForecast, estimates,
-        initial:prior?.initial ?? epsForecast, firstSeen:prior?.firstSeen || doc.generatedAt};
-    });
+  const current = new Map();
+  for (const r of [...doc.events, ...(doc.otherForecasts || [])]) {
+    if (!symbolOK(r?.symbol) || !Number.isFinite(r.epsForecast) ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(r.date) || !/^[A-Za-z]{3}\/\d{4}$/.test(r.fiscalQuarter)) continue;
+    const k = key(r), seen = current.get(k);
+    // Conflicting rows for the same period cannot establish one observation.
+    if (current.has(k) && (seen?.epsForecast !== r.epsForecast || seen.date !== r.date || seen.estimates !== r.estimates)) current.set(k,null);
+    else current.set(k,r);
+  }
+  const rows = [...current.values()].filter(Boolean).map(({symbol,date,fiscalQuarter,epsForecast,estimates}) => {
+    const prior = old.get(key({symbol, fiscalQuarter}));
+    const row = {symbol, date, fiscalQuarter, epsForecast, estimates,
+      initial:prior?.initial ?? epsForecast, firstSeen:prior?.firstSeen || doc.generatedAt};
+    row.observations = revisionSeries({...row, observations:prior?.observations}, doc.generatedAt);
+    return row;
+  });
   for (const r of rows) old.delete(key(r));
   const pending = [...old.values()].sort((a,b) => b.lastSeen.localeCompare(a.lastSeen)).slice(0, 3000);
-  return {asOf:doc.generatedAt, source:'Nasdaq earnings calendar', rows, pending};
+  return {asOf:doc.generatedAt, source:'Nasdaq earnings calendar', rows, pending,
+    expanded:Array.isArray(doc.otherForecasts), missingDays:doc.missingDays || []};
 }
 
 async function stockLists(scan, previous = {}, now = Date.now(), load = request) {

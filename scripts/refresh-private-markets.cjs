@@ -16,13 +16,26 @@ async function get(url, headers = {}) { const r = await fetch(url, {signal: Abor
 
 const pack = (r, row) => { const o = {...r, ...row, fund: r.fund ? 1 : 0, indefinite: r.indefinite ? 1 : 0, security: r.security.join(', ')}; return FIELDS.map(k => o[k] ?? null); };
 /* Amendments repeat a round, so only first notices (form D) are read. index = {days: {date: [[cik, name, form, group, accession]]}} */
-function pending(index, have, limit = MAX) { const out = []; for (const day of Object.keys(index.days || {}).sort().reverse()) for (const [cik, name, form, , accession] of index.days[day]) if (form === 'D' && !have.has(accession) && /^\d{10}-\d{2}-\d{6}$/.test(accession)) out.push({cik, name, accession, filed: day}); return out.slice(0, limit); }
+function pending(index, have, limit = MAX) {
+  const out = [], seen = new Set(have);
+  for (const day of Object.keys(index.days || {}).sort().reverse()) {
+    for (const [cik, name, form, , accession] of index.days[day]) {
+      if (form !== 'D' || seen.has(accession) || !/^\d{10}-\d{2}-\d{6}$/.test(accession)) continue;
+      seen.add(accession);
+      out.push({cik, name, accession, filed: day});
+    }
+  }
+  return out.slice(0, limit);
+}
 async function rounds(index, prev, now, read, pause = 220) {
-  const since = iso(now - KEEP * DAY), kept = (prev?.fields?.join() === FIELDS.join() ? prev.rounds : []).filter(r => r[2] >= since), have = new Set(kept.map(r => r[1])), todo = pending(index, have), added = []; let failed = 0, streak = 0;
+  const since = iso(now - KEEP * DAY), prior = prev?.fields?.join() === FIELDS.join() ? prev.rounds : [];
+  const kept = [...new Map(prior.filter(r => r[2] >= since).map(r => [r[1], r])).values()];
+  const todo = pending(index, kept.map(r => r[1])), added = [];
+  let failed = 0, streak = 0;
   for (const t of todo) { try { const r = formD(await read(formDURL(t.cik, t.accession))); if (r && !r.amendment && !r.merger) added.push(pack(r, {cik: r.cik, accession: t.accession, filed: t.filed})); streak = 0; } catch (e) { failed++; if (++streak >= 5 || e.status === 403 || e.status === 429) { console.warn('SEC stopped answering:', e.message); break; } } await wait(pause); }
   const list = [...kept, ...added].sort((a, b) => b[2].localeCompare(a[2]) || (b[11] || 0) - (a[11] || 0)); if (!list.length) throw Error('No Form D notices were read');
   console.log(`Form D: ${added.length} new, ${kept.length} kept, ${failed} failed, ${todo.length} waiting`);
-  return {version: 1, generatedAt: new Date(now).toISOString(), from: list.at(-1)[2], fields: FIELDS, rounds: list, source: 'SEC EDGAR Form D notices'};
+  return {version: 1, generatedAt: new Date(now).toISOString(), stale: Boolean(failed), from: list.at(-1)[2], fields: FIELDS, rounds: list, source: 'SEC EDGAR Form D notices'};
 }
 const money = t => { const n = Number(String(t ?? '').replace(/[$,]/g, '')); return t && finite(n) && n > 0 ? n : null; };
 const usDay = t => { const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(t || ''); return m ? `${m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}` : null; };

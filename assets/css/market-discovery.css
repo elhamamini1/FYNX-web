@@ -165,6 +165,8 @@ html[data-theme=dark] body main.md{--green:#63d6a9;--red:#ff8b97;--active:#18654
 .md .md-scroll table[aria-label="My market watchlist"] :is(td,th):nth-child(2),
 .md .md-compare .md-scroll :is(th,td):first-child{position:sticky;left:0;z-index:1;background:var(--paper);box-shadow:1px 0 var(--line)}
 .md .md-compare .md-scroll td:first-child{min-width:110px}
+.md .md-compare .md-scroll td.md-num{white-space:normal;min-width:112px;max-width:196px;overflow-wrap:break-word}
+.md .md-compare .md-compare-hint{display:none}
 .md .md-name small{max-width:225px}
 .md .md-strip a:last-child{border-right:none}
 .md .md-scroll table[aria-label="SEC filings"] td:nth-child(3){min-width:170px}
@@ -179,6 +181,10 @@ html[data-theme=dark] body main.md{--green:#63d6a9;--red:#ff8b97;--active:#18654
  .md .md-scroll table[aria-label="Ranked listings"] :is(td,th):first-child{display:none}
  .md .md-scroll .md-name,.md .md-name small{max-width:126px}
  .md .md-scroll td.md-num{font-size:13px}
+ .md .md-compare .md-scroll :is(td,th){padding-inline:6px}
+ .md .md-compare .md-scroll td:first-child{min-width:100px;max-width:106px}
+ .md .md-compare .md-scroll td.md-num{min-width:104px;max-width:114px}
+ .md .md-compare .md-compare-hint{display:block}
  .md .md-scroll table[aria-label="Ranked listings"] td:nth-child(2){padding-inline:3px}
  .md .md-scroll table[aria-label="Ranked listings"] td:nth-child(3){padding-left:3px}
  .md .md-strip a{flex-basis:151px}

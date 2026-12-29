@@ -6,7 +6,7 @@ const sub = {name: 'Example Corp', filings: {recent: {
   form: ['8-K', '10-Q', '8-K', '8-K', '8-K/A', '8-K'],
   items: ['2.02,9.01', '', '5.02', '2.02,7.01,9.01', '2.02', '2.02'],
   filingDate: ['2026-10-30', '2026-10-31', '2026-09-01', '2026-07-31', '2026-08-02', '2026-05-01'],
-  acceptanceDateTime: ['2026-10-30T16:31:07.000Z', '2026-10-31T09:00:00.000Z', '2026-09-01T08:00:00.000Z', '2026-07-31T06:45:00.000Z', '2026-08-02T10:00:00.000Z', '2026-05-01T12:15:00.000Z'],
+  acceptanceDateTime: ['2026-10-30T20:31:07.000Z', '2026-10-31T09:00:00.000Z', '2026-09-01T08:00:00.000Z', '2026-07-31T10:45:00.000Z', '2026-08-02T10:00:00.000Z', '2026-05-01T16:15:00.000Z'],
   reportDate: ['2026-10-30', '2026-09-27', '2026-09-01', '2026-07-31', '2026-07-31', '2026-05-01'],
   accessionNumber: ['0000123456-26-000050', '0000123456-26-000051', '0000123456-26-000040', '0000123456-26-000030', '0000123456-26-000031', '0000123456-26-000020'],
   primaryDocument: ['exm-20261030.htm', 'exm-10q.htm', 'exm-0901.htm', 'exm-20260731.htm', 'exm-a.htm', 'exm-20260501.htm']}}};
@@ -82,4 +82,20 @@ test('earnings action: releases, tone, EPS and consensus from SEC and Nasdaq, wi
   delete pages['https://api.nasdaq.com/api/company/EXM/earnings-surprise'];
   const r2 = await createResearchService({fetcher, now: () => Date.parse('2026-11-20T12:00:00Z')}).query({action: 'earnings', cik: '123456', symbol: 'EXM'});
   assert.deepEqual(r2.surprises, []); assert.equal(r2.releases.length, 2);
+});
+
+test('SEC acceptance uses actual Eastern winter/summer offsets, with unknown session for an absent clock', () => {
+  const recent = {...sub.filings.recent, acceptanceDateTime:['2026-11-02T21:30:23.000Z', null, null, '2026-07-30T20:30:28.000Z']};
+  const releases = E.earningsReleases({filings:{recent}});
+  assert.deepEqual(releases.map(r => r.acceptedET), ['16:30', '16:30', null]);
+  assert.equal(releases.at(-1).session, 'unknown');
+});
+
+test('a missing quarter does not inherit EPS from a prior period, and basic EPS is labelled', () => {
+  const facts = {facts:{'us-gaap':{EarningsPerShareBasic:{units:{'USD/shares':[
+    {start:'2026-03-29', end:'2026-06-27', val:2.04, filed:'2026-07-30'}
+  ]}}}}};
+  const series = E.quarterlyEPS(facts);
+  assert.equal(E.matchEPS(series,'2026-07-30').basis, 'basic');
+  assert.equal(E.matchEPS(series,'2026-10-18'), null);
 });

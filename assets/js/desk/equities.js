@@ -120,16 +120,16 @@
     rankings:[['cap','Market cap'],['income','Earnings'],['revenue','Revenue'],['growth','Sales growth'],['margin','Margin'],['pe','P/E'],['yield','Dividend yield'],['debt','Debt'],['equity','Equity']],
     breadth:[['day','Day'],['week','Week'],['month','Month'],['ma50','vs. 50-day'],['ma200','vs. 200-day'],['high','20-day highs'],['low','20-day lows'],['over','RSI ≥ 70'],['under','RSI ≤ 30']]
   };
-  const labels={filings:'Filings',rsi:'RSI (14)',price:'Price',change:'Change',volume:'Volume',turnover:'Est. value',cap:'Market cap',sector:'Sector',country:'Country',income:'Net income',revenue:'Revenue',growth:'Sales growth',margin:'Net margin',pe:'P/E',yield:'Div. yield',debt:'Debt',equity:'Equity',views:'Views here',year:'1 year',day:'Day',week:'Week',month:'Month',ma50:'vs. SMA 50',ma200:'vs. SMA 200',last:'Latest · USD'};
+  const labels={filings:'Filings',rsi:'RSI (14)',price:'Price',change:'Change',volume:'Volume',turnover:'Est. value',cap:'Market cap',sector:'Sector',country:'Country',income:'Net income',revenue:'Revenue',growth:'Sales growth',margin:'Net margin',pe:'P/E',yield:'Div. yield',debt:'Debt',equity:'Equity',debtEquity:'Debt / equity',industry:'Industry',views:'Views here',year:'1 year',day:'Day',week:'Week',month:'Month',ma50:'vs. SMA 50',ma200:'vs. SMA 200',last:'Latest · USD'};
   function format(r,k) {
-    if(['sector','country'].includes(k))return r[k]||'—';
+    if(['sector','country','industry'].includes(k))return r[k]||'—';
     if(['change','day','week','month','ma50','ma200','growth','year'].includes(k))return pct(r[k]);
     if(k==='price'&&r.kind==='market')return D.price(r[k]);
     if(['price','last'].includes(k))return usd(r[k]);
     if(['margin','yield'].includes(k))return finite(r[k])?D.num(r[k])+'%':'—';
     if(k==='rsi')return finite(r[k])?D.num(r[k],1):'—';
     if(k==='filings')return link(count(r.filings),'/markets/filings?cik='+r.issuer);
-    if(k==='pe')return finite(r[k])?D.num(r[k],1)+'×':'—';
+    if(k==='pe'||k==='debtEquity')return finite(r[k])?D.num(r[k],k==='pe'?1:2)+'×':'—';
     if(['volume','views'].includes(k))return D.compact(r[k],2);
     return amount(r[k]);
   }
@@ -328,7 +328,7 @@
       running=true;
       output.replaceChildren(D.loading('Checking SEC annual reports…'));
       try{
-        await Promise.all([import('../research/core.js?v=20261229-annual-1'),import('../terminal/prodesk-core.js?v=20261226-prodesk-1')]);
+        await Promise.all([import('../research/core.js?v=20261229-annual-1'),import('../terminal/prodesk-core.js?v=20261229-deal-flow-1')]);
         const shared=await import('../research/shared.js?v=20261206-clean-urls-1');
         const R=shared.C, options=C.peerMetrics(R,window.FynxProDesk);
         chosen=options.find(m=>m.id===get('metric'))||options[0];
@@ -478,13 +478,30 @@
           btn('Download returns',()=>csv('returns',[['Date',...lines.map(l=>l.name+' price return %')],...dates.map(([date],i)=>[date,...lines.map(l=>l.data[i][1])])]))));
       } else if(history.length)body.append(p('No overlapping price window. Change the period or remove a symbol.'));
       if(!picked.length)return;
-      const fields=['price','change','cap','volume','revenue','income','margin','pe','yield','country','sector'];
-      const metrics=fields.filter(k=>picked.some(r=>r[k]!=null)).map(k=>({label:labels[k],render:r=>format(r,k)}));
-      metrics.unshift({label:'Price return',render:r=>pct(lines.find(l=>l.name===r.symbol)?.data.at(-1)[1])},
-        {label:'Quote source',render:r=>r.kind==='market'?'Yahoo · '+(r.currency||'native'):'Nasdaq · USD'},
-        {label:'As of / retrieved',render:r=>D.stamp(r.kind==='market'?r.asOf:r.kind==='etf'?scan.etfs.asOf:scan.stocks.asOf)});
-      body.append(el('h2',null,'Side by side'),table([{label:'Measure',key:'label',fixed:true},...picked.map(r=>({label:r.kind==='market'?r.symbol:assetLink(r),num:true,show:m=>m.render(r)}))],metrics,'Comparison by measure'),
+      const fields=['price','change','cap','volume','revenue','growth','income','margin','debt','equity','debtEquity','pe','yield','country','sector','industry']
+        .filter(k=>picked.some(r=>r[k]!=null && r[k]!==''));
+      const priceReturn=r=>lines.find(l=>l.name===r.symbol)?.data.at(-1)[1];
+      const quoteSource=r=>r.kind==='market'?'Yahoo · '+(r.currency||'native'):'Nasdaq · USD';
+      const quoteTime=r=>r.kind==='market'?r.asOf:r.kind==='etf'?scan.etfs.asOf:scan.stocks.asOf;
+      const filings=r=>'/markets/filings?symbol='+encodeURIComponent(r.symbol);
+      const metrics=fields.map(k=>({label:labels[k],render:r=>format(r,k)}));
+      metrics.unshift({label:'Name',render:r=>r.name||'—'},{label:'Price return',render:r=>pct(priceReturn(r))},
+        {label:'Quote source',render:quoteSource},
+        {label:'As of / retrieved',render:r=>D.stamp(quoteTime(r))});
+      if(picked.some(r=>r.kind==='stock'))metrics.push({label:'SEC filings',render:r=>r.kind==='stock'?link(r.symbol+' filings',filings(r)):'—'});
+      const download=()=>csv('comparison',[
+        ['Symbol','Name','Quote source','Quote time','Return source','Return from','Return through','Price return %','SEC frame year','SEC retrieved',...fields.map(k=>labels[k]+(['change','growth','margin','yield'].includes(k)?' %':''))],
+        ...picked.map(r=>{
+          const change=priceReturn(r),dates=finite(change)?lines[0].data:null;
+          return [r.symbol,r.name,quoteSource(r),quoteTime(r),dates?'Yahoo Finance (delayed)':null,dates?.[0][0],dates?.at(-1)[0],
+            change,r.facts?facts.year:null,r.facts?facts.generatedAt:null,...fields.map(k=>r[k])];
+        })
+      ]);
+      body.append(div('md-between',el('h2',null,'Side by side'),btn('Download comparison',download)));
+      if(picked.length>2)body.append(p('Scroll across the table to see all '+picked.length+' symbols.','md-meta md-compare-hint'));
+      body.append(table([{label:'Measure',key:'label',fixed:true},...picked.map(r=>({label:r.kind==='market'?r.symbol:assetLink(r),num:true,show:m=>m.render(r)}))],metrics,'Comparison by measure'),
         p('Market values and annual figures in USD. Price is in each instrument’s own units. Returns use the chart dates, while the quote table uses the indicated snapshots.'));
+      if(picked.some(r=>r.facts))body.append(p('SEC annual figures use the '+facts.year+' reporting frame. Fiscal year ends can differ. Sales growth compares the same revenue tag year over year. Debt / equity requires positive equity. A dash means the measure is unavailable.'));
     }
 
     draw();

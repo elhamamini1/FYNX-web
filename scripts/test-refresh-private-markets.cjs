@@ -15,3 +15,17 @@ test('IPO calendar: amounts, dates, null tables, and a priced deal leaves the fi
   const d = await R.ipos(NOW, async () => JSON.stringify(cal)); assert.deepEqual([d.priced[0].amount, d.priced[0].date, d.priced[0].price], [18600000, '2026-12-16', '6.00']); assert.deepEqual(d.filed.map(x => [x.name, x.symbol, x.amount]), [['Neksai Inc.', null, null]]); assert.deepEqual(d.upcoming, []); assert.equal(d.from, '2026-10-01');
   await assert.rejects(R.ipos(NOW, async () => '{"data":null}'), /unavailable/);
 });
+test('co-issuers share the same accession, across fresh reads and previously duplicated snapshots', async () => {
+  const multi = {days: {'2026-12-23': [[1, 'A', 'D', '', acc(1)], [2, 'B', 'D', '', acc(1)], [1, 'A', 'D', '', acc(2)]]}};
+  let reads = 0;
+  const first = await R.rounds(multi, null, NOW, async () => { reads++; return xml(1, 1000); }, 0);
+  assert.equal(reads, 2);
+  assert.equal(first.rounds.length, 2, 'different same-day notices survive');
+  const prev = {...first, rounds: [...first.rounds, first.rounds[0]]};
+  const next = await R.rounds(multi, prev, NOW, async () => { throw Error('Already read'); }, 0);
+  assert.deepEqual(next.rounds, first.rounds);
+  assert.equal(next.stale, false);
+  const partial = await R.rounds(index, prev, NOW, async () => { throw Object.assign(Error('unavailable'), {status: 429}); }, 0);
+  assert.equal(partial.stale, true, 'last known data is flagged if SEC refused the pending request');
+  assert.deepEqual(partial.rounds, first.rounds);
+});

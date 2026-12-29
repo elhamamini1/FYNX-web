@@ -184,14 +184,22 @@ async function fetchOptions(previous, now) {
 }
 
 /* --- Earnings calendar (Nasdaq) ------------------------------------------------ */
-const money = s => { const v = Number(String(s || '').replace(/[$,]/g, '')); return finite(v) && String(s || '').trim() !== '' ? v : null; };
+// Nasdaq publishes losses as ($0.25). Missing estimates and genuine zeroes must remain distinct.
+function money(value) {
+  if (finite(value)) return value;
+  const raw = String(value ?? '').trim(), accounting = /^\(.*\)$/.test(raw);
+  const amount = accounting ? raw.slice(1, -1) : raw;
+  if (!/^-?\$?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(amount) || (accounting && amount.startsWith('-'))) return null;
+  const n = Number(amount.replace(/[$,]/g, ''));
+  return finite(n) ? (accounting ? -n : n) : null;
+}
 async function fetchEarnings(now, request = fetchJSON) {
   // Match the New York date used by the calendar, including the hours after 00:00 UTC.
   const today = new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
   const start = Date.parse(today + 'T00:00:00Z'), days = [];
   for (let i = 0; days.length < 8 && i < 14; i++) { const d = new Date(start + i * DAY); if (![0, 6].includes(d.getUTCDay())) days.push(iso(d.getTime()).slice(0, 10)); }
   const results = await pool(days, 2, date => request(`https://api.nasdaq.com/api/calendar/earnings?date=${date}`, {timeout: 20000, headers: {Accept: 'application/json, text/plain, */*', 'Accept-Language': 'en-US,en;q=0.9', Origin: 'https://www.nasdaq.com', Referer: 'https://www.nasdaq.com/'}}));
-  const events = [], missingDays = []; let ok = 0;
+  const events = [], otherForecasts = [], missingDays = []; let ok = 0;
   days.forEach((date, i) => {
     const r = results[i];
     if (!r.ok || !Array.isArray(r.value?.data?.rows)) {
@@ -201,14 +209,19 @@ async function fetchEarnings(now, request = fetchJSON) {
     }
     ok++;
     for (const row of r.value?.data?.rows || []) {
-      const cap = money(row.marketCap); if (!finite(cap) || cap < 5e9 || !row.symbol) continue;
-      events.push({date, symbol: String(row.symbol).slice(0, 10), name: String(row.name || '').slice(0, 80), marketCap: cap, time: /after/i.test(row.time) ? 'After close' : /pre/i.test(row.time) ? 'Before open' : 'Not set',
-        fiscalQuarter: String(row.fiscalQuarterEnding || '').slice(0, 20), epsForecast: money(row.epsForecast), estimates: Number(row.noOfEsts) || null, lastYearEPS: money(row.lastYearEPS), lastYearDate: /\d/.test(row.lastYearRptDt || '') ? String(row.lastYearRptDt).slice(0, 12) : null});
+      if (!/^[A-Z][A-Z0-9.-]{0,9}$/.test(row?.symbol || '')) continue;
+      const cap = money(row.marketCap), epsForecast = money(row.epsForecast), count = Number(row.noOfEsts);
+      // Keep Terminal's large-company universe stable. The same calendar query
+      // also returns smaller issuers with forecasts, no additional provider calls.
+      const large = finite(cap) && cap >= 5e9;
+      if (!large && !finite(epsForecast)) continue;
+      (large ? events : otherForecasts).push({date, symbol: row.symbol, name: String(row.name || '').slice(0, 80), marketCap: cap, time: /after/i.test(row.time) ? 'After close' : /pre/i.test(row.time) ? 'Before open' : 'Not set',
+        fiscalQuarter: String(row.fiscalQuarterEnding || '').slice(0, 20), epsForecast, estimates: Number.isSafeInteger(count) && count > 0 ? count : null, lastYearEPS: money(row.lastYearEPS), lastYearDate: /\d/.test(row.lastYearRptDt || '') ? String(row.lastYearRptDt).slice(0, 12) : null});
     }
   });
   if (!ok) throw new Error('Earnings calendar unavailable');
   events.sort((a, b) => a.date.localeCompare(b.date) || b.marketCap - a.marketCap);
-  return {from: days[0], to: days.at(-1), events, missingDays};
+  return {from: days[0], to: days.at(-1), events, otherForecasts, missingDays};
 }
 
 async function readJSON(file) { try { return JSON.parse(await fs.readFile(file, 'utf8')); } catch { return null; } }

@@ -1,3 +1,4 @@
+import {mountExposures} from './exposures.js?v=20261229-issuer-1';
 import {el, getJSON, money, num, pct, compact, stamp, finite, ticker, $, row, small, link,
   button, symbolURL, normalize, market, usable, price, age, news, stories} from './evidence.js?v=1';
 
@@ -13,7 +14,7 @@ async function research(params) {
   const cloud='https://us-central1-fynx-c7a28.cloudfunctions.net/webResearchData';
   const web='https://fynxfinanceworld.vercel.app/fn/research.js';
   // The two deployments may support different generations of research actions.
-  const sources=['insiders','risks','filings','fulltext'].includes(params.action)?[web,cloud]:[cloud,web];
+  const sources=['insiders','risks','filings','fulltext','exposure'].includes(params.action)?[web,cloud]:[cloud,web];
   let last;
   for(const base of sources){
     try {
@@ -229,8 +230,13 @@ function supplierSearch() {
       if(current!==token)return;
       const data=await research({action:'fulltext',q:name,cik:company.cik,forms:'10-K,10-Q,20-F'});
       if(current!==token)return;
-      const hits=data.hits.filter(h=>h.cik===company.cik&&h.url?.startsWith('https://www.sec.gov/Archives/edgar/data/'+company.cik+'/'));
-      target.replaceChildren(small('SEC EDGAR · '+stamp(data.fetchedAt)+' · Matches for '+name),
+      const documents=new Map();
+      for(const h of data.hits){
+        if(h.cik!==company.cik||!h.url?.startsWith('https://www.sec.gov/Archives/edgar/data/'+company.cik+'/'))continue;
+        documents.set(h.accession||h.url,h);
+      }
+      const hits=[...documents.values()].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+      target.replaceChildren(small('SEC EDGAR · '+stamp(data.fetchedAt)+' · Matches for '+name+' · '+Math.min(6,hits.length)+' of '+hits.length+' distinct filings in these results'),
         ...hits.slice(0,6).map(h=>row(h.form,h.date,secURL(h.url,'Open document ↗'))),
         hits.length?'Read each match in context. A name may refer to a competitor, customer, supplier or unrelated business.':
           'No matching filing returned for this issuer. Try a legal name or a shorter keyword.');
@@ -247,6 +253,12 @@ function start(){
   $('company-empty').hidden=true; $('company-work').hidden=false;
   $('issuer').textContent=symbol;
   $('ticker-tools').append(...[['Fair value','/tools/fair-value'],['Earnings','/earnings'],['Filings','/markets/filings'],['Technicals','/markets/technical-ratings'],['Options','/markets/options-activity'],['Portfolio notebook','/research/notebook']].map(([name,path])=>link(symbolURL(path,symbol),name)),link('/news/search?q='+symbol,'News'));
+  $('ticker-tools').append(
+    link('#footprint','Revenue & supply'),link('#ownership','Ownership'),
+    link(symbolURL('/tools/financial-research-assistant',symbol),'Research assistant'),
+    link('/markets/compare?symbols='+symbol,'Compare'),
+    link('/terminal#deals/'+symbol,'Deals · Terminal'));
+  mountExposures(symbol,issuer,research);
   $('casebook').textContent='The bull and bear cases use comparable annual results when available. Review the underlying filings before drawing conclusions.';
   loader('history',history,'Price history')();
   loader('annual',annual,'Annual financials')();
