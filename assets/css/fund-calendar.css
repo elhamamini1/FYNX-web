@@ -65,3 +65,10 @@
  .md.fc table.fc-ranked td:nth-child(2){grid-column:1/-1}
  .md.fc table.fc-ranked td:nth-child(3){grid-column:1}
 }
+
+.fc .fc-lines{margin:8px 0}
+.fc .fc-lines>div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
+.fc .fc-lines b{white-space:nowrap;flex:none}
+.fc .fc-fund .md-meta{margin:7px 0}
+.fc .fc-fund button{margin:8px 0;white-space:normal}
+.fc .fc-etf .fc-fund{margin-top:6px}
