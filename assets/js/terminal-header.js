@@ -18,7 +18,7 @@
       css.onerror = reject;
     });
     document.head.append(css);
-    return Promise.all([import('/assets/js/iphone-navigation.js?v=20261228-sections-1'), styled])
+    return Promise.all([import('/assets/js/iphone-navigation.js?v=20261228-teams-1'), styled])
       .then(([navigation]) => navigation).catch(() => null);
   }
   const phone = phoneNavigation();
@@ -71,7 +71,7 @@
     form.append(submit, input);
     // Topics and matches under the box (assets/js/header-search.js). The form keeps working by itself if that file cannot load.
     if (!sports && publicSite) input.addEventListener('focus', function () {
-      import('/assets/js/header-search.js?v=20261228-sections-1').then(panel => panel.attach(form, input)).catch(function () {});
+      import('/assets/js/header-search.js?v=20261228-teams-1').then(panel => panel.attach(form, input)).catch(function () {});
     }, {once: true});
     return form;
   }
@@ -659,7 +659,7 @@
     }
 
     document.dispatchEvent(new CustomEvent('fynx:terminal-header', { bubbles: true }));
-    if (publicSite) import('/assets/js/public-menu.js?v=20261228-sections-1').then(menu => menu.mount()).catch(() => {})
+    if (publicSite) import('/assets/js/public-menu.js?v=20261228-teams-1').then(menu => menu.mount()).catch(() => {})
       .finally(() => { publicMounted = true; revealMasthead(); });
     phone?.then(navigation => navigation?.mount({ element, link, brandMark, workspaceNav }))
       .finally(()=>document.documentElement.classList.remove('phone-boot'));

@@ -44,7 +44,22 @@ test('New search files and non-public deployment',async()=>{
  assert.equal((await handle(new Request(main,{method:'POST'}),env)).status,405);
 });
 import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
 import {business,stays,sitemap,businessHTML} from './sections.mjs';
+test('FYNX for teams stays an Enterprise link when the news site rewrites the menu', () => {
+  const source = readFileSync(new URL('../../assets/js/public-sections.js', import.meta.url), 'utf8');
+  for (const [script, expected] of [[source, '/enterprise/'], [rewrite(source), business + '/enterprise/']]) {
+    const browser = {};
+    runInNewContext(script, browser);
+    const {groups, desks} = browser.FynxSections;
+    const account = groups.find(group => group.title === 'My Account');
+    const teams = account.entries.find(entry => entry.label === 'FYNX for teams');
+    assert.equal(teams.path, expected);
+    assert.equal(teams.build, false);
+    assert.equal(desks.business.path, '/news/business');
+    assert.equal(desks.business.build, true);
+  }
+});
 test('Finance World services do not move. New aliases forward once. Auth return stays local.',async()=>{
   for(const path of ['/api/','/api/access','/enterprise/','/enterprise/console','/data-sources','/profile/accounts/','/auth/signup?returnTo=%2Fenterprise%2Fconsole']){
    const r=await handle(new Request(main+path),env);

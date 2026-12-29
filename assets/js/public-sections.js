@@ -1,5 +1,5 @@
 /* Single directory for the masthead, publication build and public section feeds.
-   A slash denotes an existing destination. Other routes are built by build-sections. */
+   Only bare slugs are built by build-sections. Existing links may be absolute after the domain rewrite. */
 (function (root) {
   'use strict';
   if (root.FynxSections) return;
@@ -430,7 +430,7 @@
       ['Compare plans','/pro#fxmCompare'], ['Member benefits','/member-benefits'], ['FYNX for teams','/enterprise/']
     ]]
   ].map(([title, entries]) => ({title, entries: entries.map(([label, route, mode]) => {
-    const build = !route.startsWith('/');
+    const build = /^[a-z0-9-]+$/.test(route);
     const path = build ? '/news/' + route : route;
     return {label, path, build, slug:path.split('/').pop(), ...(keywords[path] ? {keywords:keywords[path]} : {}), ...(mode === 'search' ? {searchOnly:true} : {})};
   })}));
