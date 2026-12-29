@@ -25,7 +25,10 @@ test('declared bots are recognised and ordinary browsers are not', () => {
 });
 function endpoint() {
   const db = createFirestore(), module = loadWith(path.join(__dirname, 'growth-events.js'), firebaseStubs(db));
-  const send = async (body, headers = {}, method = 'POST') => { const h = {origin: 'https://fynxnews.com', 'user-agent': CHROME, 'x-appengine-country': 'US', ...headers}, res = {code: 0, headers: {}, set(k, v) { this.headers[k] = v; return this; }, status(c) { this.code = c; return this; }, end() { return this; }, json() { return this; }}; await module._test.handler({method, body, ip: headers.ip || '203.0.113.9', get: k => h[k.toLowerCase()]}, res); return res; };
+  const send = async (body, headers = {}, method = 'POST') => { const h = {origin: 'https://fynxnews.com', 'user-agent': CHROME, 'x-appengine-country': 'US', ...headers}, res = {code: 0, headers: {}, set(k, v) { this.headers[k] = v; return this; }, status(c) { this.code = c; return this; }, end() { return this; }, json() { return this; }};
+    await module._test.handler({method, body, rawBody: Buffer.from(JSON.stringify(body)), is: type => type === 'application/json', ip: headers.ip || '203.0.113.9', get: k => h[k.toLowerCase()]}, res);
+    return res;
+  };
   return {db, send, totals: () => mergeCounts([...db._data.values()].map(d => d.counts))};
 }
 test('totals add up across batches and nothing about the sender is stored', async () => {

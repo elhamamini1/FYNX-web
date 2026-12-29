@@ -25,6 +25,7 @@ function statelessRoute(route){
 }
 const {payloadHash:canonicalHash,validateInput,entitlement,effectiveCap}=require('./developer-core.cjs');
 const {createOwnerCheck,isOwnerRecord}=require('./owner-access.cjs');
+const {currentSession}=require('./callable-session.cjs');
 const ownerOf=createOwnerCheck({getUser:uid=>admin.auth().getUser(uid)});
 const logger=require('firebase-functions/logger');
 const enterpriseCore=require('./enterprise-core.cjs');
@@ -52,7 +53,13 @@ const REQUEST_RETENTION_DAYS=90,AUDIT_RETENTION_DAYS=400;
 const expires=(days,from=Date.now())=>new Date(from+days*86400000);
 const rows=s=>s.docs.map(d=>({id:d.id,...d.data()}));
 const clean=s=>String(s||'').trim().slice(0,120);
-async function actor(context){if(!context.auth)error('unauthenticated','Sign in to your developer account.');const user=await admin.auth().getUser(context.auth.uid);if(user.disabled)error('permission-denied','Account disabled.');return user;}
+async function actor(context){
+ if(!context.auth?.uid)error('unauthenticated','Sign in to your developer account.');
+ const user=await admin.auth().getUser(context.auth.uid);
+ if(user.disabled)error('permission-denied','Account disabled.');
+ if(!currentSession(context.auth,user))error('unauthenticated','Sign in again.');
+ return user;
+}
 async function throttle(uid,limit=90,bucket='manageRate'){const ref=root(uid).collection('private').doc(bucket);await db().runTransaction(async tx=>{const s=(await tx.get(ref)).data()||{},now=Date.now(),count=now-(s.start||0)<60000?(s.count||0)+1:1;if(count>limit)error('resource-exhausted','Too many workspace actions. Retry in a minute.');tx.set(ref,{start:count===1?now:s.start,count});});}
 async function reserveRate(uid,env){
  const ref=envRef(uid,env).collection('private').doc('rate'),owner=await ownerOf(uid);

@@ -2,6 +2,7 @@
 const functions=require('firebase-functions/v1'),admin=require('firebase-admin'),Stripe=require('stripe'),logger=require('firebase-functions/logger');
 const {PRICE,PRODUCT,validPrice,paidSubscription,defaultCap}=require('./developer-billing-policy.cjs');
 const plans=require('./developer-plans.cjs');
+const {currentSession}=require('./callable-session.cjs');
 // Which plan a Stripe subscription confers: legacy API Pro, Developer, Business, or none.
 const planOf=(s,uid,customer)=>paidSubscription(s,uid,customer)?'pro':plans.tierSubscription(s,uid,customer,PRODUCT);
 const SITE='https://www.fynxfinanceworld.com/api/workspace.html';
@@ -58,7 +59,10 @@ async function flushMeter(uid,limit=10){
 }
 async function billing(data,context){
  if(!['summary','checkout','portal'].includes(data?.action))fail('invalid-argument','Unknown billing action.');
- if(!context.auth)fail('unauthenticated','Sign in first.');const uid=context.auth.uid,user=await admin.auth().getUser(uid);if(user.disabled||!user.emailVerified)fail('failed-precondition','Verify your email before managing billing.');
+ if(!context.auth?.uid)fail('unauthenticated','Sign in first.');
+ const uid=context.auth.uid,user=await admin.auth().getUser(uid);
+ if(user.disabled||!user.emailVerified)fail('failed-precondition','Verify your email before managing billing.');
+ if(!currentSession(context.auth,user))fail('unauthenticated','Sign in again.');
  const ref=root(uid),rate=ref.collection('private').doc('billingRate');
  await admin.firestore().runTransaction(async tx=>{const r=(await tx.get(rate)).data()||{},minute=Math.floor(Date.now()/60000),count=r.minute===minute?(r.count||0)+1:1;if(count>30)fail('resource-exhausted','Too many billing requests. Retry in a minute.');tx.set(rate,{minute,count});});
  const profile=(await ref.get()).data();if(!profile)fail('failed-precondition','Open your workspace first.');

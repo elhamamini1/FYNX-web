@@ -11,6 +11,7 @@ const { createHash, randomUUID } = require('node:crypto');
 const core = require('./enterprise-core.cjs');
 const { createEnterpriseService } = require('./enterprise-service.cjs');
 const { createOwnerCheck } = require('./owner-access.cjs');
+const { currentSession } = require('./callable-session.cjs');
 
 const db = () => admin.firestore();
 const ALLOWED_ORIGINS = Object.freeze(['https://www.fynxfinanceworld.com', 'https://fynxfinanceworld.com']);
@@ -21,7 +22,7 @@ const INQUIRY_LIMIT_PER_HOUR = 5;
 let service;
 function getService() {
   if (service) return service;
-  const ownerOf = createOwnerCheck({ getUser: uid => admin.auth().getUser(uid) });
+  const ownerOf = createOwnerCheck({ getUser: uid => admin.auth().getUser(uid), ttlMs: 0 });
   service = createEnterpriseService({
     db: db(),
     ownerOf,
@@ -47,13 +48,15 @@ exports.enterpriseConsole = functions.runWith({ timeoutSeconds: 30, memory: '256
   const started = Date.now();
   let status = 'ok';
   try {
-    if (!context.auth) throw new core.EnterpriseError('unauthenticated', 'Sign in to use FYNX Enterprise.');
+    if (!context.auth?.uid) throw new core.EnterpriseError('unauthenticated', 'Sign in to use FYNX Enterprise.');
     const user = await admin.auth().getUser(context.auth.uid);
+    if (!currentSession(context.auth, user)) throw new core.EnterpriseError('unauthenticated', 'Sign in again.');
     return await getService().handle(user, data);
   } catch (e) {
-    status = e?.code || 'internal';
-    if (!(e instanceof core.EnterpriseError)) logger.error('FYNX Enterprise action failed', { service: 'fynx_enterprise', message: String(e?.message || e).slice(0, 200) });
-    throw toHttps(e);
+    const safe = toHttps(e);
+    status = safe.code;
+    if (!(e instanceof core.EnterpriseError)) logger.error('FYNX Enterprise action failed', { service: 'fynx_enterprise', status });
+    throw safe;
   } finally {
     logger.info('FYNX Enterprise action', { service: 'fynx_enterprise', action: getService().ACTIONS.includes(data?.action) ? data.action : 'unknown', status, duration_ms: Date.now() - started });
   }
@@ -61,6 +64,8 @@ exports.enterpriseConsole = functions.runWith({ timeoutSeconds: 30, memory: '256
 
 // ----- public inquiry form -----
 async function sendInquiryEmail(q, { at, reference, env = process.env, fetcher = fetch }) {
+  const key = env.MAILGUN_API_KEY?.trim();
+  if (!key || /\s/.test(key)) throw new Error('Inquiry delivery is not configured.');
   const mail = core.inquiryEmail(q, { at, reference });
   const body = new FormData();
   body.set('from', 'FYNX Enterprise <notifications@mail.fynxfunded.com>');
@@ -70,7 +75,7 @@ async function sendInquiryEmail(q, { at, reference, env = process.env, fetcher =
   body.set('text', mail.text);
   body.set('o:tag', 'enterprise-inquiry');
   if (env.FYNX_ENTERPRISE_INQUIRY_TESTMODE === 'yes') body.set('o:testmode', 'yes');
-  const response = await fetcher(MAILGUN_URL, { method: 'POST', headers: { Authorization: 'Basic ' + Buffer.from('api:' + env.MAILGUN_API_KEY).toString('base64') }, body, signal: AbortSignal.timeout(15000) });
+  const response = await fetcher(MAILGUN_URL, { method: 'POST', redirect: 'error', headers: { Authorization: 'Basic ' + Buffer.from('api:' + key).toString('base64') }, body, signal: AbortSignal.timeout(15000) });
   if (!response.ok) throw new Error('Mailgun HTTP ' + response.status);
   return (await response.json()).id || null;
 }
@@ -101,25 +106,26 @@ exports.enterpriseInquiry = functions.runWith({ secrets: ['MAILGUN_API_KEY'], ti
   if (req.method === 'OPTIONS') return res.status(ALLOWED_ORIGINS.includes(origin) ? 204 : 403).end();
   if (req.method !== 'POST') return res.status(405).json({ error: { message: 'Use POST.' } });
   if (!ALLOWED_ORIGINS.includes(origin)) return res.status(403).json({ error: { message: 'Submit the form on fynxfinanceworld.com.' } });
-  if (!req.is('application/json') || JSON.stringify(req.body || {}).length > 12000) return res.status(400).json({ error: { message: 'Send the form as JSON under 12KB.' } });
+  if (!req.is('application/json') || !Buffer.isBuffer(req.rawBody) || req.rawBody.length > 12000) return res.status(400).json({ error: { message: 'Send the form as JSON under 12KB.' } });
   const reference = 'ENT-' + randomUUID().slice(0, 8).toUpperCase(), at = Date.now();
   let q;
   try {
     q = core.inquiry(req.body);
-    const ip = String(req.get('X-Forwarded-For') || req.ip || '').split(',')[0].trim();
+    // Use the framework's proxy policy, never a visitor-selected forwarding header.
+    const ip = req.ip || 'unknown';
     await inquiryRate(createHash('sha256').update('fynx-enterprise:' + ip).digest('hex'));
   } catch (e) {
     if (e instanceof core.EnterpriseError) return res.status(HTTP_STATUS[e.code] || 400).json({ error: { message: e.message } });
-    logger.error('FYNX Enterprise inquiry rejected', { service: 'fynx_enterprise', message: String(e?.message || e).slice(0, 200) });
+    logger.error('FYNX Enterprise inquiry rejected', { service: 'fynx_enterprise', reference });
     return res.status(503).json({ error: { message: 'The inquiry service is unavailable. Email us directly instead.' } });
   }
   try {
     await sendInquiryEmail(q, { at, reference });
     logger.info('FYNX Enterprise inquiry sent', { service: 'fynx_enterprise', reference, firmType: q.firmType });
     return res.status(200).json({ reference, received: true });
-  } catch (e) {
+  } catch {
     // Keep the inquiry for 30 days so it is not lost when email delivery fails; the owner is alerted by the log.
-    logger.error('FYNX Enterprise inquiry email failed', { service: 'fynx_enterprise', reference, message: String(e?.message || e).slice(0, 200) });
+    logger.error('FYNX Enterprise inquiry email failed', { service: 'fynx_enterprise', reference });
     try {
       await db().collection('fynxEnterpriseInquiries').doc(reference).set({ ...q, reference, at, status: 'email_failed', expireAt: new Date(at + 30 * 86400000) });
       return res.status(202).json({ reference, received: true, delayed: true });

@@ -3,15 +3,27 @@ const functions=require('firebase-functions/v1'),logger=require('firebase-functi
 const {createHash}=require('node:crypto');
 const OPS={auth:['auth-login','auth-signup','auth-reset','session-bootstrap'],upload:['photo-upload'],save:['profile-save','preferences-save','security-save','notifications-save','journal-save','cloud-save','waitlist-save'],feed:['feed-load','macro-load','feed-probe'],runtime:['runtime']};
 const CODES=new Set(['unknown','network','timeout','permission-denied','unauthenticated','unavailable','resource-exhausted','invalid-argument','auth/invalid-credential','auth/wrong-password','auth/user-not-found','auth/too-many-requests','auth/network-request-failed','auth/popup-blocked','auth/popup-closed-by-user','auth/operation-not-allowed','auth/invalid-verification-code','storage/unauthorized','storage/retry-limit-exceeded','storage/quota-exceeded','storage/unknown','storage/canceled']);
-function sanitize(d){if(!d||!OPS[d.category]?.includes(d.operation))return null;const out={category:d.category,operation:d.operation,code:CODES.has(d.code)?d.code:'unknown',page:typeof d.page==='string'&&/^\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_.-]*$/.test(d.page)&&d.page.length<=100?d.page:'unknown'};if(typeof d.source==='string'&&/^[a-z0-9-]{1,48}$/.test(d.source))out.source=d.source;return out;}
+function sanitize(d){
+ if(typeof d?.category!=='string'||!Object.hasOwn(OPS,d.category)||!OPS[d.category].includes(d.operation))return null;
+ const out={category:d.category,operation:d.operation,code:CODES.has(d.code)?d.code:'unknown',page:typeof d.page==='string'&&d.page.length<=100&&/^\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_.-]*$/.test(d.page)?d.page:'unknown'};
+ if(typeof d.source==='string'&&/^[a-z0-9-]{1,48}$/.test(d.source))out.source=d.source;
+ return out;
+}
 function recordFailure(data,origin='server'){const safe=sanitize(data);if(safe)logger.write({severity:safe.category==='auth'?'WARNING':'ERROR',message:'FYNX operational failure',monitor:'fynx-web',origin,...safe});}
 const buckets=new Map();
+let activeMinute;
 exports.webOperationalEvent=functions.runWith({timeoutSeconds:10,memory:'256MB',maxInstances:2}).https.onRequest((req,res)=>{
  const origin=req.get('origin');if(!['https://www.fynxfinanceworld.com','https://fynxfinanceworld.com','https://fynxnews.com'].includes(origin))return res.status(403).end();
  res.set('Access-Control-Allow-Origin',origin);res.set('Vary','Origin');res.set('Cache-Control','no-store');
  if(req.method==='OPTIONS'){res.set('Access-Control-Allow-Methods','POST');res.set('Access-Control-Allow-Headers','Content-Type');return res.status(204).end();}
- if(req.method!=='POST')return res.status(405).end();const safe=sanitize(req.body);if(!safe)return res.status(400).json({error:'Invalid event'});
- const minute=Math.floor(Date.now()/60000),bucket=createHash('sha256').update(`${minute}:${req.ip}`).digest('hex');if(buckets.size>5000)buckets.clear();const count=buckets.get(bucket)||0;if(count>=20)return res.status(429).end();buckets.set(bucket,count+1);
+ if(req.method!=='POST')return res.status(405).end();
+ if(!req.is('application/json')||!Buffer.isBuffer(req.rawBody)||req.rawBody.length>2048)return res.status(400).json({error:'Invalid request'});
+ const minute=Math.floor(Date.now()/60000),bucket=createHash('sha256').update(`${minute}:${req.ip}`).digest('hex');
+ if(activeMinute!==minute){buckets.clear();activeMinute=minute;}
+ const count=buckets.get(bucket)||0;
+ if(count>=20||(!count&&buckets.size>=5000))return res.status(429).end();
+ buckets.set(bucket,count+1);
+ const safe=sanitize(req.body);if(!safe)return res.status(400).json({error:'Invalid event'});
  recordFailure(safe,'browser');return res.status(202).json({accepted:true});
 });
 exports.webFeedHealth=functions.runWith({timeoutSeconds:120,memory:'256MB',maxInstances:1}).pubsub.schedule('every 15 minutes').onRun(async()=>{

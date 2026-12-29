@@ -1,7 +1,14 @@
 'use strict';
 const crypto = require('node:crypto');
 const path = require('node:path');
-function fail(message, status = 400, code = 'INVALID_REQUEST') { return Object.assign(new Error(message), { status, code }); }
+class RequestError extends Error {}
+function fail(message, status = 400, code = 'INVALID_REQUEST') { return Object.assign(new RequestError(message), { status, code }); }
+// Only intentional API errors may pass their text and code to the browser.
+function publicError(error, fallback, code) {
+  if (error instanceof RequestError) return { status: error.status, body: { error: error.message, code: error.code } };
+  const status = Number.isInteger(error?.status) && error.status >= 400 && error.status <= 599 ? error.status : 500;
+  return { status, body: { error: fallback, code } };
+}
 function engine() { try { return require('./engine.cjs'); } catch (e) { if (e.code === 'MODULE_NOT_FOUND') throw fail('Build the Quant engine first with npm run build:quant.', 503, 'ENGINE_NOT_BUILT'); throw e; } }
 function symbols() { return engine().SYMBOLS; }
 function symbol(value) { const id = String(value || 'EURUSD').replace(/[^A-Za-z0-9]/g, '').toUpperCase(); const s = symbols().find(s => s.id === id); if (!s) throw fail('Choose a supported Quant market.'); return s; }
@@ -23,4 +30,4 @@ async function fetchJSON(url, { fetcher = fetch, limit = 8000000, timeout = 2000
   else { text = await res.text(); if (Buffer.byteLength(text) > limit) throw fail(`${provider} response exceeds the data limit.`, 503); }
   try { return JSON.parse(text); } catch { throw fail(`${provider} returned an invalid response.`, 503, 'PROVIDER_UNAVAILABLE'); }
 }
-module.exports = { fail, engine, symbols, symbol, timeframe, TF, range, iso, hash, dataDir, bounded, fetchJSON };
+module.exports = { fail, publicError, engine, symbols, symbol, timeframe, TF, range, iso, hash, dataDir, bounded, fetchJSON };

@@ -4,13 +4,13 @@ const admin = require('firebase-admin');
 const {createHash} = require('node:crypto');
 const hash = value => createHash('sha256').update(value).digest('hex');
 const idPattern = /^FYNX-[A-F0-9]{8}$/;
-const origins = new Set(['https://www.fynxfinanceworld.com','https://fynxfinanceworld.com','https://fynxnews.com','https://site.fynxnews.com','https://site.fynxfinanceworld.com','https://ea-la.github.io']);
+const origins = new Set(['https://www.fynxfinanceworld.com','https://fynxfinanceworld.com','https://fynxnews.com','https://site.fynxnews.com','https://site.fynxfinanceworld.com']);
 const runtime = functions.runWith({timeoutSeconds:20,memory:'256MB',maxInstances:2});
 function fail(code,message) { throw new functions.https.HttpsError(code,message); }
 function waitlistInput(data) {
   if (!data || typeof data.email !== 'string' || typeof data.name !== 'string') fail('invalid-argument','Enter your name and email.');
   const email=data.email.trim().toLowerCase(),name=data.name.trim();
-  if (email.length>160 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || name.length<2 || name.length>80 || /[\x00-\x1f]/.test(name)) fail('invalid-argument','Enter a valid name and email.');
+  if (email.length>160 || /[\x00-\x1f\x7f<>,;:"]/.test(data.email) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || name.length<2 || name.length>80 || /[\x00-\x1f\x7f]/.test(data.name)) fail('invalid-argument','Enter a valid name and email.');
   if (data.consent!==true) fail('invalid-argument','Confirm that you want early-access updates.');
   return {email,name,source:['money-management','financeworld','android'].includes(data.source)?data.source:'financeworld'};
 }
@@ -21,7 +21,7 @@ async function joinWaitlist(data,ip,{db=admin.firestore(),now=Date.now()}={}) {
   const rate=db.collection('fynxPublicRateLimits').doc('waitlist_'+hash(new Date(now).toISOString().slice(0,10)+':'+ip));
   await db.runTransaction(async tx=>{
     const [limit,saved]=await Promise.all([tx.get(rate),tx.get(ref)]);
-    const old=limit.data()||{},fresh=now-(old.start||0)>=3600000,count=fresh?0:(old.count||0);
+    const old=limit.data()||{},fresh=!Number.isFinite(old.start)||now-old.start>=3600000,count=fresh?0:(old.count||0);
     if(count>=5)fail('resource-exhausted','Please wait before trying again.');
     tx.set(rate,{start:fresh?now:old.start,count:count+1,expiresAt:admin.firestore.Timestamp.fromMillis(now+86400000)});
     if(!saved.exists)tx.create(ref,{email:input.email,fullName:input.name,source:input.source,status:'early_access_waitlist',consent:true,consentVersion:'early-access-v1',createdAt:admin.firestore.Timestamp.fromMillis(now)});
@@ -50,23 +50,33 @@ async function sharing(data,context,{db=admin.firestore(),now=Date.now()}={}) {
     return {id,enabled:data.enabled};
   });
 }
-function cors(req,res) {
+function cors(req,res,method) {
   const origin=req.get('origin');res.set('Cache-Control','no-store');res.set('Vary','Origin');
+  res.set('X-Content-Type-Options','nosniff');
   if(origin&&!origins.has(origin)) {res.status(403).json({error:'Origin not allowed'});return false;}
   if(origin)res.set('Access-Control-Allow-Origin',origin);
-  if(req.method==='OPTIONS'){res.set('Access-Control-Allow-Methods','GET, POST, OPTIONS');res.set('Access-Control-Allow-Headers','Content-Type');res.status(204).end();return false;}
+  if(req.method==='OPTIONS'){res.set('Access-Control-Allow-Methods',method);res.set('Access-Control-Allow-Headers','Content-Type');res.status(204).end();return false;}
   return true;
 }
 exports.webWaitlist=runtime.https.onRequest(async(req,res)=>{
-  if(!cors(req,res))return;
+  if(!cors(req,res,'POST'))return;
   if(req.method!=='POST')return res.status(405).json({error:'Use POST'});
-  if(!req.is('application/json')||Number(req.get('content-length')||0)>2048)return res.status(400).json({error:'Invalid request'});
+  // Firebase provides the raw bytes even for requests without a Content-Length header.
+  if(!req.is('application/json') || !Buffer.isBuffer(req.rawBody) || req.rawBody.length>2048)return res.status(400).json({error:'Invalid request'});
   try{return res.json(await joinWaitlist(req.body,req.ip||'unknown'));}
-  catch(e){const code=e.code==='resource-exhausted'?429:e.code==='invalid-argument'?400:503;return res.status(code).json({error:code===503?'The waitlist is temporarily unavailable. Please try again.':e.message});}
+  catch(e){const code=e instanceof functions.https.HttpsError ? (e.code==='resource-exhausted'?429:e.code==='invalid-argument'?400:503) : 503;return res.status(code).json({error:code===503?'The waitlist is temporarily unavailable. Please try again.':e.message});}
 });
-exports.webProfileSharing=runtime.https.onCall((data,context)=>sharing(data,context));
+exports.webProfileSharing=runtime.https.onCall(async(data,context)=>{
+  const {uid,token}=context.auth||{}, signedIn=token?.auth_time;
+  if(!uid || token?.firebase?.sign_in_provider==='anonymous' || !Number.isSafeInteger(signedIn) || signedIn<=0 || signedIn*1000>Date.now()+60000)fail('unauthenticated','Sign in to manage profile sharing.');
+  const user=await admin.auth().getUser(uid);
+  const validAfter=Date.parse(user.tokensValidAfterTime||'1970-01-01T00:00:00Z');
+  if(user.uid!==uid || user.disabled || !Number.isFinite(validAfter) || validAfter>signedIn*1000)fail('unauthenticated','Sign in again.');
+  if(data?.action==='set' && data.enabled===true && !user.emailVerified)fail('failed-precondition','Verify your email before publishing your profile.');
+  return sharing(data,context);
+});
 exports.webSharedProfile=runtime.https.onRequest(async(req,res)=>{
-  if(!cors(req,res))return;
+  if(!cors(req,res,'GET'))return;
   if(req.method!=='GET')return res.status(405).json({error:'Use GET'});
   const id=typeof req.query.id==='string'?req.query.id:'';
   if(!idPattern.test(id))return res.status(400).json({error:'Use a valid shared FYNX ID.'});

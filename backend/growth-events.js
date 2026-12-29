@@ -6,9 +6,11 @@ const ORIGINS = new Set(['https://fynxnews.com', 'https://www.fynxfinanceworld.c
 const SHARDS = 8, PER_MINUTE = 30;
 // Lives in memory for one minute. The address itself is never stored or logged.
 const recent = new Map();
+let activeMinute;
 function tooMany(ip, now = Date.now()) {
   const minute = Math.floor(now / 60000), key = createHash('sha256').update(minute + ':' + ip).digest('hex');
-  if (recent.size > 5000) recent.clear();
+  if (activeMinute !== minute) { recent.clear(); activeMinute = minute; }
+  if (!recent.has(key) && recent.size >= 5000) return true;
   const n = (recent.get(key) || 0) + 1; recent.set(key, n); return n > PER_MINUTE;
 }
 async function handler(req, res) {
@@ -18,6 +20,7 @@ async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
   if (req.get('sec-gpc') === '1' || req.get('dnt') === '1' || isBot(req.get('user-agent'))) return res.status(204).end();
   if (tooMany(req.ip)) return res.status(429).end();
+  if (!req.is('application/json') || !Buffer.isBuffer(req.rawBody) || req.rawBody.length > 8192) return res.status(400).json({error: 'Invalid request'});
   const counts = countsFor(req.body, {country: req.get('x-appengine-country')});
   if (!counts) return res.status(400).json({error: 'Invalid events'});
   const db = admin.firestore(), add = admin.firestore.FieldValue.increment;
