@@ -1,7 +1,7 @@
 import {$,toast} from './shared.js?v=20261206-clean-urls-1';
 import {store} from './store.js?v=20261215-review-1';
 import {initializeFinancials,renderScreen} from './financials.js?v=20261229-issuer-1';
-import {refreshHeatmap} from './markets.js?v=20261215-review-1';
+import {refreshHeatmap} from './markets.js?v=20261229-issuer-1';
 import {renderAssistant,checkAI} from './assistant.js?v=20261229-issuer-1';
 import './strategy.js?v=20261206-clean-urls-1';
 import {renderPortfolio,refreshPortfolio,renderAlerts,checkAlerts} from './personal.js?v=20261215-review-1';
