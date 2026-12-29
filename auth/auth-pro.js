@@ -50,9 +50,11 @@
       card.append(box);
     }
     const alt = el('p', 'fx-alt');
-    if (page === 'login') alt.innerHTML = `Don’t have an account? <a href="${keep('./signup')}">Create one</a>`;
-    else if (page === 'signup') alt.innerHTML = `Already have an account? <a href="${keep('./login')}">Sign in</a>`;
-    else alt.innerHTML = `Remembered it? <a href="${keep('./login')}">Back to sign in</a>`;
+    // Keep the return query in a URL property, outside the HTML parser.
+    const alternate = document.createElement('a');
+    alternate.href = keep(page === 'login' ? './signup' : './login');
+    alternate.textContent = page === 'login' ? 'Create one' : page === 'signup' ? 'Sign in' : 'Back to sign in';
+    alt.append(page === 'login' ? 'Don’t have an account? ' : page === 'signup' ? 'Already have an account? ' : 'Remembered it? ', alternate);
     card.append(alt, el('p', 'fx-help', '<a href="/contact" target="_top">Need help?</a>'));
     main.replaceChildren(card);
     document.querySelector('.bg')?.remove();

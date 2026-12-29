@@ -110,3 +110,37 @@ test('Wallet links reach the verified waitlist origin and keep the pinned files 
     assert.deepEqual(Buffer.from(await served.arrayBuffer()), body);
   }
 });
+
+test('both domains protect HTML and private screens while keeping same-origin sign-in', async () => {
+  const page = req => new Response(req.method==='HEAD' ? null : '<p>page</p>',{headers:{
+    'Content-Type':'text/html; charset=utf-8', 'Access-Control-Allow-Origin':'*', 'X-Powered-By':'example'
+  }});
+  for (const method of ['GET','HEAD']) {
+    for(const url of [main+'/auth/login', business+'/profile/security/', business+'/profile/accounts/admin/',
+      business+'/api/workspace',business+'/enterprise/console',main+'/auth/action?mode=resetPassword']) {
+      const req=new Request(url,{method});
+      const response = url.startsWith(main) ? await handle(req,env,x=>legacy(x,page)) : await legacy(req,page);
+      assert.equal(response.status,200,url);
+      const h=response.headers;
+      assert.equal(h.get('Referrer-Policy'),'no-referrer');
+      assert.match(h.get('Cache-Control'),/no-store/);
+      assert.equal(h.get('X-Content-Type-Options'),'nosniff');
+      assert.equal(h.get('X-Frame-Options'),'SAMEORIGIN');
+      assert.equal(h.get('Access-Control-Allow-Origin'),null);
+      assert.equal(h.get('X-Powered-By'),null);
+      assert.match(h.get('Permissions-Policy'),/camera=\(\)/);
+      const csp=h.get('Content-Security-Policy');
+      for (const part of ["object-src 'none'","script-src 'self'","frame-ancestors 'self'","form-action 'self'","base-uri 'self'"]) assert.ok(csp.includes(part),url);
+      assert.doesNotMatch(csp,/unsafe-inline|unsafe-eval/);
+    }
+  }
+  const widget=await handle(new Request(main+'/assets/widgets/calculator.htm'),env,page);
+  assert.equal(widget.headers.has('X-Frame-Options'),false);
+  assert.doesNotMatch(widget.headers.get('Content-Security-Policy'),/frame-ancestors/);
+  const r=await handle(new Request(main+'/news/residential'),env,page);
+  assert.match(r.headers.get('Content-Security-Policy'),/www\.realtor\.com/);
+  const js=await handle(new Request(main+'/assets/js/basic.js'),env,()=>new Response('',{
+    headers:{'Content-Type':'application/javascript','Access-Control-Allow-Origin':'*'}
+  }));
+  assert.equal(js.headers.get('Access-Control-Allow-Origin'),'*');
+});

@@ -1,8 +1,12 @@
+import {secureResponse} from './security.mjs';
 import routes from './url-routes.json' with { type:'json' };
 import {moveResponse} from './domain-move.mjs';
 import {retained,walletPath,business,forward,sitemap,businessHTML} from './sections.mjs';
 const root='fynxfinanceworld.com', www='www.'+root;
 export async function legacy(request,originFetch=fetch) {
+  return secureResponse(request, await route(request,originFetch));
+}
+async function route(request,originFetch=fetch) {
   const url=new URL(request.url),path=url.pathname;
   if(request.headers.get('x-fynx-public-origin')==='pages'||!['GET','HEAD'].includes(request.method))return originFetch(request);
   if([root,www].includes(url.hostname)) {

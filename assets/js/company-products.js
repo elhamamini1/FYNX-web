@@ -137,7 +137,7 @@
 /* Site-wide: "Sign in" / "Create account" links open the sign-in window over the current page. */
 (function () {
  if (typeof document === 'undefined' || /^\/auth\//.test(location.pathname) || document.querySelector('script[data-fx-auth-launcher]')) return;
- const s = document.createElement('script'); s.src = '/assets/js/auth-launcher.js?v=20261224-onboarding-1'; s.defer = true; s.dataset.fxAuthLauncher = '1';
+ const s = document.createElement('script'); s.src = '/assets/js/auth-launcher.js?v=20261228-security-1'; s.defer = true; s.dataset.fxAuthLauncher = '1';
  document.head.append(s);
 })();
 
