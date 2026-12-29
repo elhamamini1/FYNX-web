@@ -14,8 +14,8 @@ const pages = [
     'Reading the comparison','Each line starts at zero on the first common date. Price returns exclude dividends, costs and currency conversion. Only dates with a price for every plotted series are used. A fund or stock with no price history can still be compared in the table.'],
   ['watchlist','Watchlist','My market watchlist','Track stocks and funds, set price levels and check how each holding contributes to the value and gain of your portfolio.',
     'Private to this browser','Stars, targets and positions are stored on this device. Targets are checked against the displayed snapshot while this page is open. No notifications are sent. Gains exclude dividends, fees, taxes and realized trades.'],
-  ['economic-data','Economic data','Economic data explorer','Chart US inflation, labor markets and interest rates. Compare series, change the date range and download observations from the original agencies.',
-    'Working with economic data','Monthly dates identify the observation month. Daily rates appear on publication days. Yearly changes use the same month a year earlier. Indexing uses the first shared observation as 100. Series may be revised. FRED links open the corresponding series for further research.'],
+  ['economic-data','Economic data','Economic data explorer','Track inflation, jobs, credit and growth. Compare economic history, monitor liquidity and recession indicators, and save your own dashboard.',
+    'Working with economic data','Dates identify observation periods. Monthly and quarterly figures use the first day of the period. Different frequencies use the last observation in each shared month or quarter. Indexing starts at 100. Agencies may revise past readings.'],
   ['filings','SEC filings','SEC filings search','Search recent EDGAR filings by company, ticker, form or SEC identifier. Read an issuer’s filing history and open the original documents.',
     'What the index covers','EDGAR publishes the daily index after the filing day. A filing can appear under multiple entities. Search matches filing metadata, not document text. A company search opens up to 400 recent records, including filings outside the five daily indexes.']
 ];
@@ -98,7 +98,7 @@ function build() {
   const [index,meta,design,routes]=registry.map(f=>JSON.parse(read(f)));
   let sitemap=read('sitemap.xml');
   for(const [key,label,h1,description,method,note] of pages) {
-    const url='/markets/'+key, file=url.slice(1)+'.html', name=h1 + ' – ' + ({trending:'Most active, gainers and losers',rankings:'Market cap and financial results',breadth:'Moving averages and sector heat map',compare:'Stocks, funds and benchmarks',watchlist:'Stocks, ETFs and positions','economic-data':'US prices, jobs and yields',filings:'EDGAR reports and disclosures'})[key];
+    const url='/markets/'+key, file=url.slice(1)+'.html', name=h1 + ' – ' + ({trending:'Most active, gainers and losers',rankings:'Market cap and financial results',breadth:'Moving averages and sector heat map',compare:'Stocks, funds and benchmarks',watchlist:'Stocks, ETFs and positions','economic-data':'Growth, liquidity and recession indicators',filings:'EDGAR reports and disclosures'})[key];
     const p={file,name,description,h1,category:'Tools',scripts:['screener-core','discovery-core','discovery',key==='economic-data'?'series':key==='filings'?'filings':'equities'],sources:[]};
     const template=render(read('tools/research-score.html'),p).replace('<body ', '<body data-no-assistant ')
       .replace(/<script src="\/assets\/js\/live-pulse\.js[^>]*><\/script>/,'');
@@ -115,10 +115,19 @@ function build() {
   </div></section>
   <section class="md-notes" aria-label="How to read this page">${guides[key].map(([q,a])=>'<div><h2>'+q+'</h2><p>'+a+'</p></div>').join('')}</section>
 </main>`;
-    write(file,template.replace(/<main[\s\S]*<\/main>/,()=>main)
+    let html=template.replace(/<main[\s\S]*<\/main>/,()=>main)
       .replace(/<link rel="stylesheet" href="\/assets\/css\/desk-pages.css[^>]*>/,'<link rel="stylesheet" href="/assets/css/market-discovery.css?v=20261224-1">')
-      .replace(/(\/assets\/js\/desk\/[^"?]+\.js)\?v=[^"]+/g,'$1?v=20261224-1'));
-    const entry={url,title:name,description,category:'Tools',topic:'',keywords:[h1,method,'market tools',label,key==='economic-data'?'FRED BLS CPI UNRATE SOFR treasury yields':'',key==='filings'?'SEC 8-K 10-K 10-Q S-1 IPO EDGAR':''].join(' ').trim()};
+      .replace(/(\/assets\/js\/desk\/[^"?]+\.js)\?v=[^"]+/g,'$1?v=20261224-1');
+    if(key==='economic-data'){
+      html=html.replace('</head>',`<link rel="stylesheet" href="/assets/css/fynx-calendar.css?v=20261213-research-1">
+<link rel="stylesheet" href="/assets/css/economics.css?v=20261228-economics-1">
+</head>`).replace('<script src="/assets/js/desk/series.js?v=20261224-1"',`<script src="/assets/js/fynx-calendar.js?v=20261213-research-1" defer></script>
+<script src="/assets/js/desk/geo.js?v=20261224-1" defer></script>
+<script src="/assets/js/desk/economics.js?v=20261228-economics-1" defer></script>
+<script src="/assets/js/desk/series.js?v=20261228-economics-1"`);
+    }
+    write(file,html);
+    const entry={url,title:name,description,category:'Tools',topic:'',keywords:[h1,method,'market tools',label,key==='economic-data'?'FRED BLS CPI UNRATE SOFR treasury yields M2 GDP PCE liquidity recession Sahm credit revisions':'',key==='filings'?'SEC 8-K 10-K 10-Q S-1 IPO EDGAR':''].join(' ').trim()};
     const i=index.findIndex(x=>x.url===url);
     if (i<0) index.splice(index.findLastIndex(x=>x.category==='Tools')+1,0,entry); else index[i]=entry;
     meta[file]={name,description,image:'research'};

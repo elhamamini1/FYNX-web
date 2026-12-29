@@ -452,8 +452,8 @@
     "image": "research"
   },
   "markets/economic-data.html": {
-    "name": "Economic data explorer – US prices, jobs and yields",
-    "description": "Chart US inflation, labor markets and interest rates. Compare series, change the date range and download observations from the original agencies.",
+    "name": "Economic data explorer – Growth, liquidity and recession indicators",
+    "description": "Track inflation, jobs, credit and growth. Compare economic history, monitor liquidity and recession indicators, and save your own dashboard.",
     "image": "research"
   },
   "markets/filings.html": {

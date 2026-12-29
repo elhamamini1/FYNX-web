@@ -4,6 +4,7 @@
 // date. Never replace a good snapshot with an empty or materially truncated one.
 const fs = require('node:fs/promises');
 const path = require('node:path');
+const {enrich} = require('./economics/publish.cjs');
 const {parseTreasury} = require('./refresh-macro-desk.cjs');
 const {sparkSeries} = require('./refresh-equities.cjs');
 const {groupOf} = require('../backend/filings-core.cjs');
@@ -49,7 +50,9 @@ async function economy(prev, now) {
   const year = +iso(now).slice(0,4), series = Object.fromEntries(Object.entries(prev?.series || {}).map(([k,v]) => [k,{...v, stale:true}]));
   function put(id, name, category, unit, source, url, frequency, rows) {
     const data = points(rows);
-    if (data.length < 24 || (series[id] && (data.at(-1)[0] < series[id].data.at(-1)[0] || data.length < series[id].data.length * .8))) return;
+    // Preserve older BLS observations as its ten-year query window rolls.
+    if (data.length < 24 || (series[id] && (data.at(-1)[0] < series[id].data.at(-1)[0] || data.length < (frequency==='Monthly'?Math.min(110,series[id].data.length):series[id].data.length) * .8))) return;
+    if (series[id]?.url===url && frequency==='Monthly') data.unshift(...series[id].data.filter(([d])=>d<data[0][0]));
     series[id] = {id, name, category, unit, source, url, frequency, data, retrieved: new Date(now).toISOString()};
   }
   try {
@@ -76,14 +79,15 @@ async function economy(prev, now) {
   }
   for (const tenor of ['1M','3M','6M','1Y','2Y','3Y','5Y','7Y','10Y','20Y','30Y','spread']) {
     const spread = tenor === 'spread', id = spread ? 'T10Y2Y' : 'DGS' + tenor.replace('M','MO').replace('Y','');
-    const fresh = rows.map(({date,values:v})=>[date, spread ? +(v['10Y'] - v['2Y']).toFixed(3) : v[tenor]]).filter(r=>Number.isFinite(r[1]));
+    const fresh = rows.filter(({values:v})=>!spread || (Number.isFinite(v['10Y']) && Number.isFinite(v['2Y']))).map(({date,values:v})=>[date, spread ? +(v['10Y'] - v['2Y']).toFixed(3) : v[tenor]]).filter(r=>Number.isFinite(r[1]));
     if (!fresh.length || (series[id] && points(fresh).at(-1)[0] < series[id].data.at(-1)[0])) continue;
     put(id,spread ? '10-year minus 2-year yield' : tenor.replace('M','-month').replace('Y','-year') + ' Treasury yield',
-      'Treasuries',spread?'pp':'%','US Treasury' + (spread ? ' · FYNX difference' : ''),TREASURY + 'TextView?type=daily_treasury_yield_curve','Daily',[...(series[id]?.data || []),...fresh]);
+      'Treasuries',spread?'pp':'%','US Treasury' + (spread ? ' · FYNX difference' : ''),TREASURY + 'TextView?type=daily_treasury_yield_curve','Daily',[...(series[id]?.url?.startsWith(TREASURY) ? series[id].data : []),...fresh]);
   }
-  if (Object.keys(series).length<5) throw Error('No economic coverage');
-  console.log('Series',Object.keys(series).length,'carried over',Object.keys(series).filter(k=>series[k].stale));
-  return {series};
+  const expanded=await enrich(series,prev?.series||{},now);
+  if (Object.keys(expanded.series).length<5) throw Error('No economic coverage');
+  console.log('Series',Object.keys(expanded.series).length,'carried over',Object.keys(expanded.series).filter(k=>expanded.series[k].stale));
+  return expanded;
 }
 function parseIndex(text, day) {
   const rows = [], seen = new Set();
@@ -173,4 +177,4 @@ async function main() {
   }));
 }
 if(require.main===module) main().catch(e=>{console.error(e);process.exitCode=1;});
-module.exports={align,blsRows,parseIndex,points,BLS};
+module.exports={align,blsRows,parseIndex,points,BLS,economy};
