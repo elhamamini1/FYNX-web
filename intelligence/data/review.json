@@ -1,6 +1,161 @@
 {
- "generatedAt": "2026-12-28T19:11:25.696Z",
+ "generatedAt": "2026-12-29T03:02:02.571Z",
  "items": [
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "c1233cba1604dd6fc65b5cbc10c70f373995caf0a6dfece89e4d097901a936e9",
+    "6f4a7b16d92e1aac868a55596ed40f11c0a842fdb42821cd9ebcdabebe4bb9c0",
+    "d77f3b4d7e0ba2cd946f9cfa30ede6449dc1aa7b04d32e5c8476ab4c49130f70",
+    "ef1d8157223d3a52c1fbff417f20619a57ab7e9911b684dcc78a67a4a03e316d",
+    "44fc452a57bb8a6f52c8d10485ad424c486b6eb5a62fce6ed7f85d6f7ad94c9c"
+   ],
+   "at": "2026-12-29T03:02:02.571Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "a19ce8c324256af8f219997ade400e68d56e261127968dcef54ff3a14071f8cd",
+    "6f75be91727bcdcf2ffdcdf3d8bec58e3503bf78f3eb067e20f88760584477d5",
+    "032fc656db5024b0eb77711817c13bdbd6bf88013e43f753fdc2b208eb615679",
+    "2308f7ab56fe70d28d3ee4ec2f36782bf182742e5a9626f45778ac97b9e1ddee"
+   ],
+   "at": "2026-12-29T03:02:02.571Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "d2a5fb980b5ba4348a2285596e16d05ea2597d8cb4513d1438ff55f13b8a1d9d",
+    "ec0fe6622aa5f8431361425b1e3972126b6146ec6ca9dbb606552fc4b6e17956"
+   ],
+   "at": "2026-12-29T03:02:02.571Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "4df575ca02d9be7a0e269d3478858fde97a1014986da4637c5a5e731f006bfa0",
+    "4c596afe2490e8d9a1d893b7e0a08a03bdbb83167d1504e73733bc00c4025b29"
+   ],
+   "at": "2026-12-29T03:02:02.571Z"
+  },
+  {
+   "reason": "uncertain instrument",
+   "decision": "pending-review",
+   "articleIds": [
+    "a5750ef7896d0bb4416bb44e5c9dc62bb3c03a1f83bf09267abcc1d05ed5569c",
+    "004682308417c09eb0e0cb579e45d3076c028c5d349f7ebd83ff06386990c869"
+   ],
+   "at": "2026-12-29T03:02:02.571Z"
+  },
+  {
+   "reason": "multiple published versions",
+   "decision": "pending-review",
+   "articleIds": [
+    "f760436cee0f5f07be4b00a0486eab83faee4376e29745e497449e549673da08",
+    "a12df23dec94b38c092958cb1dc91b1d398ef3390c3e03290c68591f8c476664"
+   ],
+   "at": "2026-12-29T03:02:02.571Z"
+  },
+  {
+   "reason": "disputed, corrected or paid coverage",
+   "decision": "pending-review",
+   "articleIds": [
+    "e7f625ad33ba8a05d030eb3825f44976d15b5e158eb63dc43ff3d4521f0b3366"
+   ],
+   "at": "2026-12-29T03:02:02.571Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "20e99f39fd8e7383f50c30d7828353ba33c7a0fe2e0e881303465aecc3521844"
+   ],
+   "at": "2026-12-29T03:02:02.571Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "5f2aa4e36692772b13a5ebae9122471facf5502f9496a23012d9bc93a794a042"
+   ],
+   "at": "2026-12-29T03:02:02.571Z"
+  },
+  {
+   "reason": "disputed, corrected or paid coverage",
+   "decision": "pending-review",
+   "articleIds": [
+    "180fb3b979de4e311ff2feb06d0719bfbf37ef86b6fa38c36a836d0281aac5b1"
+   ],
+   "at": "2026-12-29T03:02:02.571Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "8ee457a03d6223346673d1717d207becaefced5c270bdee190b908738bce6a37"
+   ],
+   "at": "2026-12-29T03:02:02.571Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "7b1a8cb465dde5800cbf4d78b6df3023d27b3849e4db09d6701c6c0a8d6282d0"
+   ],
+   "at": "2026-12-29T03:02:02.571Z"
+  },
+  {
+   "reason": "disputed, corrected or paid coverage",
+   "decision": "pending-review",
+   "articleIds": [
+    "eeb1d5724ebef1d8559fc61e8691691ca8b4a13bea403b3453dba4a90291c71c"
+   ],
+   "at": "2026-12-29T03:02:02.571Z"
+  },
+  {
+   "reason": "disputed, corrected or paid coverage",
+   "decision": "pending-review",
+   "articleIds": [
+    "68f372471d73632f55f36e85186331917edc6091d9d9c9b7484956f038dbab76"
+   ],
+   "at": "2026-12-29T03:02:02.571Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "7673a8574105a02f123ce96ff17a1010079d0847fb100335a4ffdf1b57d5f587"
+   ],
+   "at": "2026-12-29T03:02:02.571Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "b5792a885b5722a273590c50136040c64407763a2d5f0431ffb5dbfca059802a"
+   ],
+   "at": "2026-12-29T03:02:02.571Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "bbea802132c4b176bd4a8097e90e4bcc87e6be220dfcb732755f86976aa79c28"
+   ],
+   "at": "2026-12-29T03:02:02.571Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "9a8adf2f8230e42ab53a19ee74fe494300d79bfdb3e720f67083a617f564b829"
+   ],
+   "at": "2026-12-29T03:02:02.571Z"
+  },
   {
    "reason": "unresolved redirect",
    "decision": "pending-review",
@@ -451,30 +606,6 @@
     "BigGo Finance"
    ],
    "at": "2026-12-26T06:06:59.782Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "UK High Court Rules on Cost-Sharing for Victims Seeking Return of Seized Bitcoin in China-Originated Investment Fraud Worth ¥800 Billion",
-   "sources": [
-    "BigGo Finance"
-   ],
-   "at": "2026-12-26T00:10:33.168Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "World’s largest chip is wearing out far faster than Cerebras told investors, lawsuit alleges — short-seller pegs real lifespan at 1.5 to 2.5 years, wafer-scale system measured idling at 80% of its rated power, versus 20% for Nvidia GPUs",
-   "sources": [
-    "Tom's Hardware"
-   ],
-   "at": "2026-12-25T19:55:47.498Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "UK High Court Rules on Cost-Sharing for Victims Seeking Return of Seized Bitcoin in China-Originated Investment Fraud Worth ¥800 Billion",
-   "sources": [
-    "BigGo Finance"
-   ],
-   "at": "2026-12-25T19:55:47.498Z"
   }
  ]
 }
