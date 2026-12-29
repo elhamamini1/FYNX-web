@@ -71,6 +71,15 @@
     "zod": "^4.6.7"
   },
   "overrides": {
-    "parse5": "$parse5"
+    "parse5": "$parse5",
+    "gaxios@6.7.1": {
+      "uuid": "11.1.1"
+    },
+    "google-gax@4.6.1": {
+      "uuid": "11.1.1"
+    },
+    "teeny-request@9.0.0": {
+      "uuid": "11.1.1"
+    }
   }
 }

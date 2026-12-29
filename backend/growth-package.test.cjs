@@ -44,6 +44,7 @@ test('default, research and clock bundles include one standalone copy of the sha
     assert.deepEqual(fs.readFileSync(calendar), source);
     const alerts = path.join(dir, 'notebook-alerts.cjs');
     assert.equal(typeof require(alerts), 'function');
-    assert(require.cache[alerts].children.some(child => child.filename === calendar));
+    // Module cache keys are resolved paths, even when the temporary directory is a symlink.
+    assert(require.cache[require.resolve(alerts)].children.some(child => child.filename === require.resolve(calendar)));
   }
 });

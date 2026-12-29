@@ -35,8 +35,8 @@ function prepare(target) {
   }
   // The published tools at this moment, so the counter names new ones after each deployment.
   if (files.has('growth-tools.json')) fs.writeFileSync(path.join(functions, 'growth-tools.json'), JSON.stringify(fs.readdirSync(path.join(root, 'tools')).filter(f => f.endsWith('.html')).map(f => f.slice(0, -5)).sort()) + '\n');
-  const {dependencies} = JSON.parse(fs.readFileSync(path.join(root, 'backend/package.json'), 'utf8')), used = ['firebase-admin', 'firebase-functions', 'stripe'].filter(name => [...files].some(f => fs.readFileSync(path.join(functions, f), 'utf8').includes(`require('${name}`)));
-  fs.writeFileSync(path.join(functions, 'package.json'), JSON.stringify({name: 'fynx-growth', private: true, main: 'index.js', engines: {node: '22'}, dependencies: Object.fromEntries(used.map(name => [name, dependencies[name]]))}, null, 2) + '\n');
+  const used = ['firebase-admin', 'firebase-functions', 'stripe'].filter(name => [...files].some(f => fs.readFileSync(path.join(functions, f), 'utf8').includes(`require('${name}`)));
+  require('../scripts/write-function-manifest.cjs')(functions, 'fynx-growth', 'index.js', used);
   fs.writeFileSync(path.join(functions, 'index.js'), "'use strict';\nrequire('firebase-admin').initializeApp();\n" + Object.entries(EXPORTS).flatMap(([file, names]) => names.map(name => `exports.${name} = require('./${file}').${name};`)).join('\n') + '\n');
   // Settings, not secrets. Email stays off unless both values are given when preparing the package.
   const env = {FYNX_LIFECYCLE_MAIL: process.env.FYNX_LIFECYCLE_MAIL === 'on' ? 'on' : 'off', FYNX_MAIL_POSTAL_ADDRESS: (process.env.FYNX_MAIL_POSTAL_ADDRESS || '').replace(/["\r\n]/g, ' ').trim(), FYNX_MAIL_DAILY_LIMIT: String(Number(process.env.FYNX_MAIL_DAILY_LIMIT) || 100), FYNX_DASHBOARD_BILLING: process.env.FYNX_DASHBOARD_BILLING === 'off' ? 'off' : 'on', FYNX_OWNER_UIDS: (process.env.FYNX_OWNER_UIDS || '').replace(/[^A-Za-z0-9,]/g, ''), FYNX_CLOUDFLARE_ZONES: (process.env.FYNX_CLOUDFLARE_ZONES || '').replace(/[^a-f0-9,]/g, '')};
