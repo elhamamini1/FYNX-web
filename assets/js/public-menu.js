@@ -212,6 +212,24 @@ export function mount() {
   find.innerHTML = LENS;
   left.append(find);
   header.prepend(left);
+  const trade = make('a', 'fw-trade', 'Trade');
+  trade.href = 'https://www.fynxfunded.com/trade/demo';
+  trade.setAttribute('aria-label', 'Trade · FYNXnews Trade simulator');
+  trade.referrerPolicy = 'no-referrer';
+  // Keep compact pages' original account element and its session handlers.
+  let actions = header.querySelector('.fynx-top-actions,.top-bar-right,:scope > nav');
+  if (!actions) {
+    actions = make('nav','fw-compact-actions');
+    actions.setAttribute('aria-label','Trade and account');
+    header.append(actions);
+    if (nativeAccount) actions.append(nativeAccount);
+  }
+  // Leave session-managed account nodes intact and keep Trade adjacent to the account.
+  const member = actions.querySelector('.terminal-account-profile,[data-account-compact],#publicAccountLinks,#avatarInitials,a[href="/profile"]');
+  const memberGroup = Array.from(actions.children).find(item => item.contains(member));
+  const avatar = memberGroup?.querySelector(':scope > #avatarInitials');
+  if (avatar && memberGroup.matches('.terminal-account')) memberGroup.insertBefore(trade, avatar);
+  else actions.insertBefore(trade, memberGroup || null);
   if (!header.querySelector('.terminal-account-profile, #publicAccountLinks a,[data-account-compact],a[href="/profile"]')) {
     const link = make('a','terminal-account-profile','My Account');
     link.href = '/profile';

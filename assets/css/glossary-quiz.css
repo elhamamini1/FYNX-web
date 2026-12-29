@@ -1,0 +1,24 @@
+#glossary-quiz { scroll-margin-top:6rem; overflow-wrap:anywhere; }
+#glossary-quiz [hidden], #glossary-quiz-link[hidden], #glossary-quiz[hidden] { display:none!important; }
+#glossary-quiz :is(label,select) { min-width:0; max-width:100%; }
+#glossary-quiz button { cursor:pointer; }
+#glossary-quiz button:disabled { cursor:default; }
+#glossary-quiz :is(button,a,h3,select):focus-visible { outline:2px solid currentColor; outline-offset:3px; }
+#glossary-quiz a { text-decoration:underline; text-underline-offset:3px; }
+#glossary-quiz .gq-line { display:flex; gap:10px 20px; flex-wrap:wrap; align-items:center; justify-content:space-between; border-top:1px solid var(--line); padding-top:14px; margin-top:14px; }
+#glossary-quiz p { margin:0; color:var(--text-soft); }
+#glossary-quiz .gq-line p { flex:1 1 320px; font-size:.92rem; }
+#gq-round { border:1px solid var(--line-strong); border-radius:16px; padding:clamp(14px,2vw,24px); }
+#gq-round h3 { font-size:clamp(19px,2vw,25px); line-height:1.32; margin:12px 0 20px; letter-spacing:-.02em; max-width:66ch; scroll-margin-top:9rem; }
+#gq-round progress { width:100%; accent-color:var(--fynx-accent); height:8px; }
+#gq-round .gq-answers { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:14px 0; }
+#gq-round .gq-answers button { min-height:50px; font:inherit; font-weight:600; padding:10px 14px; text-align:left; color:inherit; background:var(--panel); border:1px solid var(--line-strong); border-radius:8px; }
+#gq-round .gq-answers button:is(:enabled:hover,.gq-correct) { color:var(--bg); background:var(--text); }
+#gq-round .gq-answers .gq-wrong { border:2px dashed currentColor; }
+#gq-review summary { padding:12px 0; cursor:pointer; font-weight:600; }
+#gq-review li, #gq-round li { padding-bottom:10px; }
+@media(max-width:620px) {
+  #glossary-quiz .glossary-study-controls :is(button,label), #glossary-quiz .gq-line button { width:100%; }
+  #gq-round .gq-answers { grid-template-columns:1fr; }
+  #glossary-quiz .section-title { display:grid; gap:8px; }
+}

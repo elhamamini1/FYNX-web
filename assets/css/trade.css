@@ -1,0 +1,150 @@
+/* Practice tools follow the reader's appearance setting. The public site supplies the masthead. */
+html body[data-fynx-terminal].nt-page {
+  --nt-bg:#fff; --nt-ink:#101010; --nt-muted:#555; --nt-rule:#dedede;
+  --nt-panel:#f7f7f7; --nt-edge:#bdbdbd; --nt-hover:#ededed;
+  --terminal-bg:var(--nt-bg); --terminal-panel:var(--nt-panel); --terminal-text:var(--nt-ink);
+  --terminal-muted:var(--nt-muted); --terminal-green:var(--nt-ink); --terminal-line:var(--nt-rule);
+  --fynx-on-accent:var(--nt-bg);
+  background:var(--nt-bg)!important; color:var(--nt-ink); color-scheme:light;
+}
+html[data-theme=dark] body[data-fynx-terminal].nt-page {
+  --nt-bg:#000; --nt-ink:#fff; --nt-muted:#b5b5b5; --nt-rule:#303030;
+  --nt-panel:#101010; --nt-edge:#535353; --nt-hover:#222;
+  color-scheme:dark;
+}
+/* Keep shared navigation controls and price indicators monochrome on this page alone. */
+body.nt-page :is(.fw-header a,.phone-trade,.terminal-utility a,.terminal-ticker-host,.terminal-topic-inner>a,.terminal-brand-mark) {
+  filter:grayscale(1);
+}
+html body.nt-page #main.nt {
+  display:block; width:100%; max-width:1250px; margin:0 auto;
+  padding:clamp(20px,2.8vw,36px) clamp(16px,3vw,40px) 68px!important;
+  font:400 16px/1.48 -apple-system,BlinkMacSystemFont,Arial,sans-serif;
+  background:var(--nt-bg)!important; color:var(--nt-ink)!important; overflow-wrap:anywhere;
+  --fynx-text:var(--nt-ink); --fynx-accent:var(--nt-ink); --fynx-muted:var(--nt-muted);
+  --line:var(--nt-rule); --muted:var(--nt-muted); accent-color:var(--nt-ink);
+}
+#main.nt, #main.nt * { box-sizing:border-box; min-width:0; letter-spacing:normal; }
+#main.nt [hidden] { display:none!important; }
+#main.nt ::selection { background:var(--nt-ink); color:var(--nt-bg); }
+#main.nt :is(h1,h2,p,nav,aside,section) {
+  color:inherit; text-align:left; margin:0; padding:0; background:none; position:static;
+  width:auto; height:auto; border:0; box-shadow:none;
+}
+html body.nt-page #main.nt :is(h1,h2,strong,summary,.nt-flex,nav) {
+  color:var(--nt-ink)!important; -webkit-text-fill-color:currentColor!important;
+}
+html body.nt-page #main.nt :is(h1,h2) {
+  font:650 clamp(23px,2.15vw,30px)/1.16 -apple-system,BlinkMacSystemFont,Arial,sans-serif!important;
+  letter-spacing:-.04em!important; margin:3px 0!important;
+}
+html body.nt-page #main.nt h1 { font-size:clamp(32px,3.3vw,44px)!important; }
+html body.nt-page #main.nt :is(p,label,.nt-detail,.nt-kicker,.nt-pill,.nt-book small,.nt-book span,#nt-period) {
+  color:var(--nt-muted)!important; -webkit-text-fill-color:currentColor!important;
+}
+#main.nt p { margin:9px 0 18px; font-size:15px; max-width:71ch; }
+#main.nt .nt-kicker, #main.nt .nt-book span {
+  display:block; font:650 11px/1.4 ui-monospace,monospace; letter-spacing:.09em;
+  text-transform:uppercase; margin-bottom:5px;
+}
+#main.nt .nt-pill { font-size:12px; font-weight:500; margin-bottom:5px; }
+#main.nt :is(.nt-flex,.nt-heading,nav,.nt-buttons,.nt-choices) { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+#main.nt :is(.nt-flex,.nt-heading) { justify-content:space-between; }
+#main.nt .nt-heading { margin-bottom:22px; align-items:end; }
+#main.nt nav { gap:0 22px; position:static!important; }
+html body.nt-page #main.nt a { color:var(--nt-ink)!important; -webkit-text-fill-color:currentColor!important; font-weight:600; text-decoration:none; }
+#main.nt nav a { display:inline-flex; min-height:44px; align-items:center; font-size:14px; }
+#main.nt a:hover, #main.nt .nt-detail a { text-decoration:underline; text-underline-offset:4px; }
+#main.nt :is(.nt-grid,.nt-match) { display:grid; grid-template-columns:minmax(0,1.32fr) minmax(0,1fr); gap:clamp(24px,3vw,44px); }
+#main.nt :is(.nt-grid,.nt-game,.nt-path) { border-top:1px solid var(--nt-rule); padding-block:clamp(22px,2.4vw,32px); }
+#main.nt :is(section,aside,.nt-room) { scroll-margin-top:110px; }
+#main.nt .nt-grid { border-top-color:var(--nt-ink); }
+#main.nt .nt-grid>* { display:flex; flex-direction:column; }
+#main.nt .nt-grid>aside { border-left:1px solid var(--nt-rule); padding-left:clamp(24px,3vw,44px); }
+html body.nt-page #main.nt :is(#nt-balance,#nt-portfolio) { font-size:clamp(25px,2.65vw,36px)!important; font-variant-numeric:tabular-nums; }
+#main.nt .nt-grid>.nt-primary>.nt-buttons, #main.nt .nt-grid>aside>.nt-buttons { margin-top:auto; }
+html body.nt-page #main.nt :is(button,select,input,.nt-buttons a) {
+  display:inline-flex; align-items:center; justify-content:center; cursor:pointer;
+  border:1px solid var(--nt-edge)!important; border-radius:5px; padding:10px 14px;
+  background:var(--nt-bg)!important; color:var(--nt-ink)!important; -webkit-text-fill-color:currentColor!important;
+  min-height:44px; width:auto; margin:0; text-align:center; box-shadow:none!important;
+  font:600 14px/1.25 -apple-system,BlinkMacSystemFont,Arial,sans-serif; white-space:normal;
+}
+#main.nt .nt-buttons { gap:8px; }
+html body.nt-page #main.nt :is(.nt-buttons .nt-go,.nt-choices [aria-pressed=true]) {
+  background:var(--nt-ink)!important; border-color:var(--nt-ink)!important; color:var(--nt-bg)!important;
+}
+html body.nt-page #main.nt :is(a,button,select,input,summary):focus-visible { outline:2px solid var(--nt-ink)!important; outline-offset:3px; }
+html body.nt-page #main.nt :is(button:not(:disabled),.nt-buttons a):hover { text-decoration:none; border-color:var(--nt-ink)!important; }
+html body.nt-page #main.nt :is(button,.nt-buttons a):not(.nt-go,[aria-pressed=true]):hover { background:var(--nt-hover)!important; }
+#main.nt button:disabled { opacity:.55; cursor:wait; }
+#main.nt .nt-choices { gap:6px; }
+html body.nt-page #main.nt .nt-choices button { padding:9px 10px; flex:auto; font-size:13px; }
+#main.nt .nt-selection { display:flex; align-items:center; margin:17px 0 21px; gap:22px; }
+#main.nt .nt-selection label { min-width:42%; }
+#main.nt label, #main.nt .nt-selection span { display:block; font-size:13px; color:var(--nt-muted); }
+#main.nt .nt-selection strong { display:block; font-size:19px; margin-top:10px; }
+html body.nt-page #main.nt :is(select,input) {
+  display:block; background:var(--nt-panel)!important; width:100%; margin-top:5px;
+  padding:10px 12px; text-align:start; font-size:16px;
+}
+html body.nt-page #main.nt input[readonly] { cursor:text; font-weight:400; }
+#main.nt .nt-detail, #main.nt .nt-detail a { font-size:13px; line-height:1.5; margin:12px 0 0; }
+#main.nt .nt-book {
+  font-size:16px; font-weight:550; font-variant-numeric:tabular-nums; background:var(--nt-panel);
+  padding:17px; margin:0 0 21px; border-radius:5px;
+}
+#main.nt .nt-book:has(strong) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+#main.nt .nt-book small { font-size:13px; font-weight:500; grid-column:1/-1; }
+#main.nt .nt-book span { margin:0; }
+#main.nt .nt-match { padding-block:12px 18px; }
+#main.nt .nt-quote, #main.nt #nt-value { font:600 15px/1.4 ui-monospace,monospace; font-variant-numeric:tabular-nums; }
+#main.nt #nt-period { font-size:13px; }
+#main.nt #nt-plot svg { display:block; width:100%; margin-top:10px; color:var(--nt-ink); }
+#main.nt .nt-turn progress {
+  appearance:none; display:block; width:100%; height:5px; margin:12px 0 16px;
+  border:0; border-radius:3px; background:var(--nt-rule); overflow:hidden;
+}
+#main.nt progress::-webkit-progress-bar { background:var(--nt-rule); }
+#main.nt progress::-webkit-progress-value { background:var(--nt-ink); }
+#main.nt progress::-moz-progress-bar { background:var(--nt-ink); }
+#main.nt .nt-turn [data-move] { flex:1; padding:10px 6px; }
+#main.nt .nt-turn .nt-buttons+.nt-buttons { margin-top:12px; }
+html body.nt-page #main.nt .nt-turn #nt-again { padding-inline:0; border-color:transparent!important; text-decoration:underline; text-underline-offset:4px; }
+#main.nt details { border-top:1px solid var(--nt-rule); padding-top:8px; }
+#main.nt summary { font-size:15px; font-weight:600; cursor:pointer; padding:12px 0; }
+#main.nt .nt-line { display:grid; grid-template-columns:1fr .75fr 1fr 1fr; gap:8px; padding:10px 0; border-top:1px solid var(--nt-rule); font-size:14px; font-variant-numeric:tabular-nums; }
+#main.nt .nt-room { padding:20px 0; border-top:1px solid var(--nt-rule); }
+#main.nt .nt-room p { margin:9px 0 12px; }
+#main.nt .nt-room p:last-child { margin-bottom:0; }
+#main.nt #nt-room-url { margin-top:14px; }
+#main.nt #nt-rank { font-variant-numeric:tabular-nums; }
+#main.nt .nt-place { display:grid; grid-template-columns:42px 1fr auto; align-items:center; gap:8px; border-bottom:1px solid var(--nt-rule); padding:12px 0; font-size:14px; }
+#main.nt #nt-lessons { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 26px; margin:16px 0; }
+#main.nt #nt-lessons a { display:flex; justify-content:space-between; border-bottom:1px solid var(--nt-rule); padding-block:12px; }
+#main.nt #nt-lessons+a { display:inline-block; font-size:14px; padding:12px 0; }
+@media (max-width:900px) {
+  #main.nt :is(.nt-grid,.nt-match) { grid-template-columns:1fr; }
+  #main.nt .nt-grid>aside { border-left:none; padding-left:0; border-top:1px solid var(--nt-rule); padding-top:24px; }
+  #main.nt .nt-heading { gap:4px; margin-bottom:12px; }
+  #main.nt nav { gap:0 16px; }
+}
+@media (max-width:620px) {
+  #main.nt .nt-primary .nt-buttons { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  html body.nt-page #main.nt .nt-primary .nt-buttons a { width:100%; min-height:46px; padding:9px 4px; }
+  #main.nt .nt-heading nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; gap:0 12px; }
+  #main.nt .nt-heading nav a { justify-content:flex-start; font-size:13px; }
+  #main.nt .nt-choices { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+  #main.nt .nt-choices button:last-child { grid-column:span 2; }
+  #main.nt .nt-flex { gap:4px; }
+  #main.nt .nt-selection { gap:12px; }
+  #main.nt #nt-lessons { grid-template-columns:1fr; }
+  #main.nt .nt-line { grid-template-columns:1.1fr .7fr 1fr; }
+  #main.nt .nt-line small { grid-column:1/-1; }
+  #main.nt .nt-game label { width:100%; margin-top:12px; }
+}
+@media (max-width:360px) {
+  #main.nt .nt-selection { flex-wrap:wrap; }
+  #main.nt .nt-selection label { flex:1; }
+  #main.nt .nt-heading nav { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}

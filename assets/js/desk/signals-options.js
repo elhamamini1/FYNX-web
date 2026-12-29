@@ -3,6 +3,25 @@
   'use strict';
   const U = window.FynxSignalsUI; if (!U) return;
   const {S, D, el, finite} = U, busy = {key: 'premium', dir: -1, limit: 25, step: 50}; let data, symbol = 'SPY', scope = 'all', type = 'both';
+  // Keep the separate tab-only practice book reachable even during a feed outage.
+  const practice = el('details', {id:'practice'}, el('summary', null, 'FYNXnews Trade · Practice calls and puts'));
+  const ticket = el('div', null, 'Preparing practice ticket…');
+  practice.append(ticket);
+  U.$('sg-out').before(practice);
+  document.head.append(el('link', {rel:'stylesheet', href:'/assets/css/options-practice.css?v=20261229-trade-2'}));
+  function reveal() {
+    if (location.hash !== '#practice') return;
+    practice.open = true;
+    requestAnimationFrame(() => practice.scrollIntoView({block:'start'}));
+  }
+  reveal();
+  window.addEventListener('hashchange', reveal);
+  let trainer, failed = false;
+  const updatePractice = () => trainer?.update(failed ? null : data, symbol);
+  import('/assets/js/desk/options-practice.js?v=20261229-trade-2').then(() => {
+    trainer = window.FynxOptionPractice.mount(ticket, U, pick);
+    updatePractice();
+  }).catch(() => { ticket.textContent = 'Practice could not load. Reload this page to try again.'; });
   const strike = v => '$' + v.toLocaleString('en-US', {maximumFractionDigits: 2});
   // The data job publishes `flow` from the whole chain. Until it does, the published near-the-money strikes are used and the page says so.
   function flowOf(u) {
@@ -23,6 +42,7 @@
     return el('div', {class: 'sg-ladder', role: 'table', 'aria-label': `${u.symbol} gamma by strike`}, el('div', {class: 'sg-strike head', role: 'row'}, el('span', {role: 'columnheader'}, 'Puts'), el('b', {role: 'columnheader'}, step ? `Strike (${strike(step)} steps)` : 'Strike'), el('span', {role: 'columnheader'}, 'Calls')), body);
   }
   function detail() {
+    updatePractice();
     const u = data.underlyings[symbol], f = flowOf(u), out = U.$('sg-gamma'); if (!f) { out.replaceChildren(el('p', {class: 'md-empty'}, 'No usable open interest was published for ' + symbol + '.')); return; }
     const full = f.basis === 'full', state = f.total >= 0 ? 'positive' : 'negative';
     out.replaceChildren(...[
@@ -54,7 +74,17 @@
   }
   function pick(s, jump) { if (!data.underlyings[s]) return; symbol = s; const sel = U.host.querySelector('#sg-pick select'); if (sel) sel.value = s; detail(); if (scope === 'one' || jump) activity(); else { const b = U.host.querySelector('[data-pick="one"]'); if (b) b.textContent = s + ' only'; } if (jump) U.$('sg-top').scrollIntoView({block: 'start'}); }
   U.boot(async () => {
-    const next = await U.snapshot('options.json'); if (!next.underlyings || !Object.keys(next.underlyings).length) throw new Error('empty'); data = next; U.stamp(data.generatedAt);
+    try {
+      const next = await U.snapshot('options.json');
+      if (!next.underlyings || !Object.keys(next.underlyings).length) throw new Error('empty');
+      data = next;
+      failed = false;
+    } catch (error) {
+      failed = true;
+      updatePractice();
+      throw error;
+    }
+    U.stamp(data.generatedAt);
     const names = Object.keys(data.underlyings), want = U.param('symbol')?.toUpperCase(); if (!U.$('sg-gamma') && names.includes(want)) symbol = want; if (!names.includes(symbol)) symbol = names[0];
     if (!U.$('sg-gamma')) U.show(el('div', {id: 'sg-top', class: 'md-tools sg-bar'}, el('div', {id: 'sg-pick', class: 'sg-pick'}, U.select('Stock or fund', names.map(n => [n, n]), symbol, s => pick(s)))), el('div', {id: 'sg-gamma'}), U.section('Busy contracts', 'At least 500 traded and more than were open that morning, so some of the trading must be new positions. The list does not show who traded or whether they bought or sold.', el('div', {id: 'sg-busy'})));
     detail(); activity();

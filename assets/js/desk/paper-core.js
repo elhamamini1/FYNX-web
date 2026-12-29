@@ -11,9 +11,11 @@
   function check(a, o, price) {
     if (!['buy', 'sell'].includes(o.side) || !['market', 'limit', 'stop'].includes(o.type)) return 'Choose a side and an order type.';
     if (!finite(o.qty) || o.qty <= 0) return 'Enter a quantity above zero.';
+    if (o.kind === 'crypto' && units(o.qty) !== o.qty) return 'Use at most eight decimal places for crypto.';
     if (o.kind !== 'crypto' && !Number.isInteger(o.qty)) return 'Stocks and funds trade in whole shares here.';
     if (o.type !== 'market' && !(finite(o.trigger) && o.trigger > 0)) return `Enter a ${o.type} price above zero.`;
     if (!finite(price) || price <= 0) return 'There is no price for this market right now.';
+    if (o.qty * (o.type === 'market' ? price : o.trigger) < .01) return 'The order must be worth at least one cent.';
     if (o.side === 'sell') { const free = units((a.positions[o.key]?.qty || 0) - (o.type === 'market' ? 0 : a.orders.filter(x => x.key === o.key && x.side === 'sell' && x.type === o.type).reduce((s, x) => s + x.qty, 0))); if (o.qty > free) return free > 0 ? `You can sell up to ${free}.` : 'You can only sell what you hold. Short selling is not part of this simulator.'; }
     if (o.side === 'buy' && cents(o.qty * (o.type === 'market' ? price : o.trigger)) > a.cash) return 'Not enough cash for this order.';
     if (o.type === 'stop' && (o.side === 'sell' ? o.trigger >= price : o.trigger <= price)) return `A stop to ${o.side} must be ${o.side === 'sell' ? 'below' : 'above'} the current price.`;
@@ -22,6 +24,7 @@
   }
   function fill(a, o, price, now) {
     const amount = cents(o.qty * price), pos = a.positions[o.key];
+    if (!finite(amount) || amount <= 0) return 'Cancelled: invalid fill amount.';
     if (o.side === 'buy') {
       if (amount > a.cash) return 'Cancelled: not enough cash when it triggered.';
       a.cash = cents(a.cash - amount);

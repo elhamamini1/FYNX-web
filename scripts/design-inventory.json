@@ -1183,5 +1183,25 @@
     "page": "research/offering-book.html",
     "layout": "standalone",
     "section": "TOOLS"
+  },
+  {
+    "page": "trade.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "compare.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "briefings.html",
+    "layout": "standalone",
+    "section": "TOOLS"
+  },
+  {
+    "page": "advisor.html",
+    "layout": "standalone",
+    "section": "TOOLS"
   }
 ]

@@ -7,7 +7,7 @@ const main = 'https://www.fynxfinanceworld.com';
 const data = 'https://data.fynxfinanceworld.com';
 function navigation(active) {
   const site = active === 'Data' ? main : '';
-  const entries = [['FYNX',site+'/'],['Data',active==='Data'?'/':data+'/'],['API',site+'/api/'],['Enterprise',site+'/enterprise/'],['Terminal',site+'/terminal'],['Trade','https://www.fynxfunded.com/trade'],['Products',site+'/products']];
+  const entries = [['FYNX',site+'/'],['Data',active==='Data'?'/':data+'/'],['API',site+'/api/'],['Enterprise',site+'/enterprise/'],['Terminal',site+'/terminal'],['Trade','https://www.fynxfunded.com/trade/demo'],['Products',site+'/products']];
   return '<nav class="fynx-family" aria-label="FYNX platforms"><div>'+entries.map(([name,href]) =>
     '<a href="'+href+'"'+(name===active?' aria-current="location"':'')+'>'+name+'</a>').join('')+'</div></nav>';
 }
@@ -19,8 +19,7 @@ function sync(check) {
       const page=original.replace(/<nav class="fynx-family"[^]*?<\/nav>/g,'')
         .replace('</header>','</header>'+navigation(active))
         .replace(/<body\b(?! data-suite)/,'<body data-suite="'+folder+'"')
-        .replace(/<link rel="stylesheet" href="\/assets\/css\/institutional.css[^"]*">/g,'')
-        .replace('</head>','<link rel="stylesheet" href="/assets/css/institutional.css?v=20261220-funds-1"></head>');
+        .replace('</head>',original.includes('href="/assets/css/institutional.css') ? '</head>' : '<link rel="stylesheet" href="/assets/css/institutional.css?v=20261224-black-1"></head>');
       if(original===page) continue;
       if(check) throw Error('Run node scripts/institutional-products.cjs to refresh '+f);
       fs.writeFileSync(f,page);

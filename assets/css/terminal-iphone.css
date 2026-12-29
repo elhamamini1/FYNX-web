@@ -38,7 +38,14 @@ html.fi-ready body.fx-terminal :is(#fx-mmenu,#fi-close,.fi-profile) {
   color: white !important; border-radius: 0 !important;
 }
 .fi-ready :is(#fx-mmenu,#fi-close) { grid-column: 1; grid-row: 1; justify-self: start; }
-.fi-ready .fi-profile { grid-column: 3; grid-row: 1; justify-self: end; }
+.fi-ready :is(.fi-actions,.fi-profile) { grid-column: 3; grid-row: 1; justify-self: end; }
+html.fi-ready body.fx-terminal .fx-top .fi-actions { display: flex; align-items: center; gap: 0; }
+html.fi-ready body.fx-terminal #fx-practice.fi-trade {
+  display: inline-flex !important; align-items: center; justify-content: center;
+  min-width: 44px; min-height: 44px; margin: 0; padding: 0; color: #fff !important;
+  font: 600 14px/1 var(--fi-font); background: transparent; border: 0; text-decoration: none;
+}
+html.fi-ready body.fx-terminal #fx-practice.fi-trade:focus-visible { outline-color: white !important; }
 html.fi-ready body.fx-terminal :is(#fx-brand,#fi-home) {
   grid-column: 2; grid-row: 1; display: flex !important; place-self: center; margin: 0;
   align-items: center; justify-content: center; flex-direction: row; gap: 5px;
@@ -47,6 +54,10 @@ html.fi-ready body.fx-terminal :is(#fx-brand,#fi-home) {
 }
 html.fi-ready body.fx-terminal :is(#fx-brand,#fi-home) b {
   color: inherit; font: 800 21px/1.15 var(--fi-font) !important; letter-spacing: -.7px;
+}
+@media (max-width: 344px) {
+  html.fi-ready body.fx-terminal #fx-brand { font-size: 16px !important; gap: 3px; }
+  html.fi-ready body.fx-terminal #fx-brand b { font-size: 17px !important; }
 }
 #fx-msheet #fx-belldrop {
   position: static; max-height: min(62dvh, 540px); width: 100%; overflow: auto;

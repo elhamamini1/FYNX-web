@@ -2905,5 +2905,37 @@
     "category": "Tools",
     "topic": "",
     "keywords": "primary shares IPO bookbuilding equity capital markets financing demand book allocation"
+  },
+  {
+    "url": "/trade",
+    "title": "Practice tools and trading games",
+    "description": "Replay historical trading sessions, start a league or review a simulated portfolio.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "market replay game portfolio league learning plan"
+  },
+  {
+    "url": "/compare",
+    "title": "Compare Banks, Credit Cards, Loans, Insurance and Brokers",
+    "description": "Compare U.S. providers and your own quotes. Estimate savings after fees, borrowing costs, card rewards, insurance costs and trading fees side by side.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "bank CD interest savings mortgage personal loans cards insurance broker reviews"
+  },
+  {
+    "url": "/briefings",
+    "title": "My Briefing | Personal Market News, Audio and Research",
+    "description": "Build a personal finance briefing from market coverage, newsletters, audio, research, learning and investor surveys.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "newsletter personalised podcast financial news research sentiment"
+  },
+  {
+    "url": "/advisor",
+    "title": "Financial Advisor Guides and Client Meeting Planner",
+    "description": "Plan financial conversations with printable meeting guides, client questions, practical checklists and advisor education.",
+    "category": "Tools",
+    "topic": "",
+    "keywords": "financial advisors printable planning worksheet client practice management"
   }
 ]

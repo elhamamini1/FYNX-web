@@ -513,8 +513,10 @@
   <script src="/assets/js/journal-theme.js?v=20261224-black-1" defer></script>
   <link rel="stylesheet" href="/assets/site-design.css?v=20261224-black-1">
 
-<script src="/assets/js/glossary-search.js?v=20261211-glossary-clear-1" defer></script>
-<script src="/assets/js/glossary-study.js?v=20261216-glossary-study-review-2" defer></script>
+<script src="/assets/js/glossary-search.js?v=20261228-quiz-1" defer></script>
+<script src="/assets/js/glossary-study.js?v=20261228-quiz-1" defer></script>
+<link rel="stylesheet" href="/assets/css/glossary-quiz.css?v=20261228-quiz-1">
+<script src="/assets/js/glossary-quiz.js?v=20261228-quiz-1" defer></script>
 
 <!-- discovery-assets:start --><link rel="stylesheet" href="/assets/discovery.css?v=20261224-black-1"><script src="/assets/js/discovery.js?v=20261208-discovery-index-1" defer></script><!-- discovery-assets:end -->
 <!-- discovery-schema:start --><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.fynxfinanceworld.com/"},{"@type":"ListItem","position":2,"name":"Learning","item":"https://www.fynxfinanceworld.com/explore?category=Learning"},{"@type":"ListItem","position":3,"name":"Finance & Trading Glossary: Market Terms Explained","item":"https://www.fynxfinanceworld.com/trading-glossary"}]}</script><!-- discovery-schema:end -->
@@ -576,6 +578,7 @@
       <div class="hero-actions">
         <a class="btn primary" href="#letter-a">Start Reading</a>
         <a class="btn secondary" id="glossary-study-link" href="#glossary-study" hidden>Study term cards</a>
+        <a class="btn secondary" id="glossary-quiz-link" href="#glossary-quiz" hidden>Quiz yourself</a>
         <a class="btn secondary" href="/trading-glossary?topic=Risk#glossary-search" data-glossary-topic="Risk">Risk Terms</a>
         <a class="btn secondary" href="/trading-glossary?topic=Technical#glossary-search" data-glossary-topic="Technical">Technical Terms</a>
       </div>
@@ -644,6 +647,39 @@
           <button type="button" class="btn secondary" id="glossary-study-back">Previous term</button>
           <button type="button" class="btn secondary" id="glossary-study-next">Next term</button>
         </div>
+      </div>
+    </section>
+    <section class="section" id="glossary-quiz" aria-labelledby="gq-title" hidden data-no-tips>
+      <div class="section-title">
+        <h2 id="gq-title">Glossary quiz</h2>
+        <p>Choose the term that matches each definition. Practice missed terms first, then try new ones and revisit earlier answers.</p>
+      </div>
+      <div id="gq-home">
+        <div class="glossary-study-controls">
+          <label>Choose a deck
+            <select id="gq-deck">
+              <option value="core">All core terms</option>
+              <option value="cards">Current flashcard deck</option>
+              <option value="missed">Missed terms</option>
+            </select>
+          </label>
+          <label>Questions per round
+            <select id="gq-size"><option>1</option><option selected>5</option><option>10</option></select>
+          </label>
+          <button class="btn primary" type="button" id="gq-start">Start quiz</button>
+        </div>
+        <p id="gq-note" role="status"></p>
+        <div id="gq-review"></div>
+      </div>
+      <div id="gq-round" hidden></div>
+      <div class="gq-line">
+        <strong id="gq-score"></strong>
+        <button class="btn secondary" id="gq-clear" type="button">Clear quiz progress</button>
+      </div>
+      <div class="gq-line">
+        <p id="gq-storage" role="status"></p>
+        <button type="button" id="gq-save" class="btn secondary">Remember progress</button>
+        <a href="#cookie-settings" id="gq-settings">Privacy settings</a>
       </div>
     </section>
     <nav class="alpha-nav" aria-label="Glossary alphabet">

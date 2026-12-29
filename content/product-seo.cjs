@@ -93,7 +93,10 @@ const keywords = {
     ],
     "intent": "external"
   },
-  "FYNX Trade": {
+  "Compare financial products": {"primaryKeyword":"compare banks and brokers","secondaryKeywords":["savings accounts","loan comparison"],"intent":"comparison"},
+  "My briefing": {"primaryKeyword":"personal finance briefing","secondaryKeywords":["market news","newsletters"],"intent":"workspace"},
+  "Advisor guides": {"primaryKeyword":"financial advisor practice guides","secondaryKeywords":["client meeting","planning worksheet"],"intent":"education"},
+  "FYNXnews Trade": {
     "primaryKeyword": "free demo trading account",
     "secondaryKeywords": [
       "online trading charts",
