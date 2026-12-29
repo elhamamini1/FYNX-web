@@ -2,7 +2,9 @@
 const {chromium,webkit}=require('playwright-core');
 const fs=require('node:fs');
 const assert=require('node:assert/strict');
-const base='http://127.0.0.1:8953', terminal='https://www.fynxfunded.com/trade/demo';
+// Set TRADE_CHECK_GUEST=1 to follow the public header link on desktop and phone
+// in fresh browser contexts. This mode only issues GETs to the Trade origin.
+const base='http://127.0.0.1:' + (process.env.TRADE_PREVIEW_PORT || '8953'), terminal='https://www.fynxfunded.com/trade/demo';
 const dir=process.env.TRADE_CAPTURE || 'output/playwright/trade-nav';
 fs.mkdirSync(dir,{recursive:true});
 (async()=>{
@@ -15,11 +17,13 @@ for(const [width,phone,useWebKit] of [[1440,false],[390,true],[390,true,true],[3
  try {
   const page=await browser.newPage({viewport:{width,height:phone?844:930},serviceWorkers:'block',...(phone?{isMobile:true,hasTouch:true,userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 Version/18.1 Mobile/15E148 Safari/604.1'}:{})});
   page.setDefaultTimeout(60000);
-  let sent='',via=[];
+  let sent='',via=[],followGuest=false;
+  const site=new URL(terminal).origin;
   await page.route('**/*',r=>{
    const req=r.request(),u=new URL(req.url());
    if(req.isNavigationRequest()&&req.frame()===page.mainFrame())via.push(u.href);
    if(u.origin===base)return r.continue();
+   if(followGuest && u.origin===site && req.method()==='GET')return r.continue();
    if(u.href===destination){sent=req.url();return r.fulfill({status:200,contentType:'text/html',body:'<title>Local navigation check</title>'})}
    return r.abort();
   });
@@ -48,6 +52,21 @@ for(const [width,phone,useWebKit] of [[1440,false],[390,true],[390,true,true],[3
     assert.ok(data.gap!==null && data.gap>=0 && data.gap<=26,JSON.stringify(data));
    }
    assert.ok(!await page.locator('a[href="/trade"]').filter({hasText:/^\s*(?:FYNXnews )?Trade\s*$/}).count());
+   assert.equal(await button.getAttribute('referrerpolicy'),'no-referrer');
+   followGuest=process.env.TRADE_CHECK_GUEST==='1' && !local && path==='/' && (width===1440||width===390);
+   if(followGuest){
+    via=[];
+    const signup=u=>u.origin===site && u.pathname==='/signup' && u.searchParams.get('next')==='/trade/demo';
+    await Promise.all([page.waitForURL(signup),phone?button.tap():button.click()]);
+    assert.equal(via[0],terminal,'The first document must be the public Trade demo');
+    assert.ok(via.every(u=>new URL(u).origin===site));
+    await page.getByRole('button',{name:'Get my demo account'}).waitFor();
+    await page.locator('input[type=email]').first().waitFor();
+    await page.locator('input[type=password]').first().waitFor();
+    console.log('PASS direct guest signup with demo return',width,page.url());
+    followGuest=false;
+    continue;
+   }
    if(local) await button.evaluate((a,origin)=>{a.href=origin+new URL(a.href).pathname;},new URL(destination).origin);
    sent='';via=[];
    await Promise.all([page.waitForURL(destination),phone?button.tap():button.click()]);

@@ -1,10 +1,10 @@
 # FYNXnews Trade and Investopedia comparison
 
-The plain white Trade link next to the profile icon takes visitors directly to FYNXnews Trade. Create an account there or log in. New verified accounts get $100,000 in virtual funds after enabling quotes. Existing balances stay intact. Trades are simulated. The screenshots below show a local test.
+The plain white Trade link next to the profile icon takes visitors directly to FYNXnews Trade. Create an account there or log in. New verified accounts get $100,000 in virtual funds after enabling quotes. Existing balances stay intact. Trades are simulated.
 
 The web inventory currently contains 375 indexed resources, including 170 tools and 80 learning entries. The comparison catalog contains 49 listings across 20 categories and 30 distinct source names. Fourteen dated savings, money market and CD rates expire on January 5, 2027 at midnight Eastern. Recheck them before release. There is no automated daily rate refresh.
 
-December 29, 2026 Pacific time. Source comparison against EA-LA/FYNX-web at 500616b08 and EA-LA/fynxfunded at 9a27361, the public sites, and the supplied simulator screenshots. Additions are local. This inventory covers identifiable product families. Private, retired and undisclosed functionality was not inferred. A row indicates a capability, without scoring quality or counting it as a unique product.
+December 29, 2026 Pacific time. Source comparison against elhamamini1/FYNX-web at b385fe788 and elhamamini1/fynxfunded at 9a27361, the public sites, and the supplied simulator screenshots. The additions describe these review branches. This inventory covers identifiable product families. Private, retired and undisclosed functionality was not inferred. A row indicates a capability, without scoring quality or counting it as a unique product.
 
 
 ## Trade and portfolio
@@ -80,11 +80,19 @@ December 29, 2026 Pacific time. Source comparison against EA-LA/FYNX-web at 5006
 
 ## Verification and release
 
-Desktop and phone-sized Chromium clicked the exact external link. A local Firebase test account opened an NVDA position on desktop, resumed in a phone-sized WebKit window, bought BTC and EUR/USD contracts and closed NVDA. The WebKit tap used a local Trade server after confirming the public URL. In this environment WebKit canceled a click on the public domain during a browser policy check, even on a plain-link control. Opening that address directly reached the existing public signup form. A physical iPhone and public cross-domain navigation still need testing. The Swift changes passed parsing and isolated type checking. Disk space and a cached FirebaseFunctions compiler mismatch blocked full app verification.
+The primary Trade control is a regular same-tab link to `https://www.fynxfunded.com/trade/demo`. It never sends an email address, balance or session through the URL. On a clean iPhone 17 simulator running iOS 26.5, an XCTest tap in Safari went from the local News homepage to the existing public signup form. The updated Trade production build was also checked in Safari through a local server. Desktop and phone-sized Chromium reached public signup with `next=/trade/demo` from the packaged News build. No physical device or production account was used.
+
+Mac WebKit can transfer the navigation to a Safari web app installed for the same domain. The macOS event log confirmed a successful app handoff when automation reported a policy cancellation. Preserve the standard link so the OS can choose its handler. A timed redirect could open two copies of the terminal.
+
+A Firebase emulator using a read-only snapshot of the active shared rules confirmed a new virtual account, NVDA on desktop, BTC and EUR/USD on mobile, synchronized positions, closing a position and restoring the portfolio after reload. This verifies the terminal flow separately from the News paper portfolio and leagues.
+
+### Repeat the link checks
+
+Serve the packaged site locally with `PORT=8954 node scripts/serve-static-preview.cjs`. Run `TRADE_PREVIEW_PORT=8954 TRADE_CHECK_GUEST=1 node scripts/test-trade-navigation.cjs` with Chrome and Playwright WebKit installed. The guest check only reads the public signup form. The test asserts the external address, input fields and return path. On Macs that have the trading website installed in the Dock, set `TRADE_LOCAL_WEBKIT=1` to verify the published address first and use loopback for the WebKit click. Confirm the external tap separately with iPhone Safari.
 
 A league link grants access to all verified members who receive it. The standings use numbered seats and recompute scores from the ten historical choices. They are suitable for friendly play. They are not cheat-proof. Seven days limits client access. Automatic deletion of old room documents is not configured.
 
-Keep the shared web Firestore rules as the source of truth. Validate them alongside both apps in staging before coordinating the terminal and public web release. Preserve the separate business domain, billing and funded restrictions. Check external quotes, verified signup, restore, account switching and privacy on a real iPhone. Release native links after web routes resolve. No deployment, production writes, deposits, paid campaigns, App Store submission or DNS changes were performed.
+Release [the Trade site](https://github.com/elhamamini1/fynxfunded/pull/37) first and check its deployed demo page before switching News. Verify production signup and returning-user login after rollout. The new private share snapshots and league seats need a separate shared Firestore rules release. The active rules contain other application permissions that differ from this checkout. Reconcile only the practice changes against the current shared rules and run the emulator checks for all affected clients before deployment. Neither website merge publishes Firestore rules. Keep the existing account, business domain, billing and funded restrictions intact.
 
 ## Evidence
 
