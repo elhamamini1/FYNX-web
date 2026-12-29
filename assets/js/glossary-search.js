@@ -110,6 +110,15 @@
     });
     return extraLoading;
   }
+  // The quiz reuses the finder's verified pages, timeout and retry cache.
+  window.FynxGlossaryMarkets = {
+    names: MARKETS.map(([, name]) => name),
+    async load() {
+      await loadExtra(true);
+      return {items: (extra || []).map(({term, def, market, href}) => ({term, definition: def, topic: market, href})),
+        unavailable: MARKETS.length - verifiedMarkets.size};
+    }
+  };
   function renderExtra(words, topic) {
     if (!more) return 0;
     if (!words.length || topic || !extra) {

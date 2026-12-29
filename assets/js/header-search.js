@@ -1,6 +1,6 @@
 /* Tickers, company research, people, sections, tools and reporting. Typing searches local indexes.
  * Enter opens an exact company, then prefers the library for tool matches and news otherwise. */
-import './public-sections.js?v=20261228-billionaires-1';
+import './public-sections.js?v=20261229-trade-2';
 
 const TOPICS = [['Latest', '/news'], ['AI', '/news/artificial-intelligence'], ['Crypto', '/news/crypto-news'], ['Stocks', '/news/stocks'], ['Fixed Income', '/news/fixed-income'], ['Future of Work', '/news/future-of-work'],
   ['ETFs', '/news/etfs'], ['Deals', '/news/deals'], ['Economics', '/news/economics'], ['Energy', '/news/energy'], ['Market prices', '/markets/stocks'], ['Help Center', '/help']];

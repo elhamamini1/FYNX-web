@@ -1,0 +1,124 @@
+/* Side-by-side quote worksheet. Shared navigation and palette follow the FYNX theme. */
+.compare {font-variant-numeric:tabular-nums}
+.compare .cmp-heading,.cmp-title,.cmp-line,.cmp-item {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.compare .cmp-heading {padding:28px 0}
+.compare .cmp-heading p,.compare .cmp-guide,.compare .cmp-policy p,.compare .cmp-terms p,.compare .cmp-review p,.compare .cmp-storage,.compare .cmp-message,.compare .cmp-result p,.compare .cmp-warnings p {font-size:13px;line-height:1.55;color:var(--fynx-muted);margin:0}
+.compare .cmp-heading p {font-size:15px}
+.compare a {color:var(--fynx-accent);text-underline-offset:3px}
+.cmp-layout {display:grid;grid-template-columns:215px minmax(0,1fr);border-block:1px solid var(--fynx-line)}
+.cmp-layout #desk-tool {padding:26px 0 32px 30px;min-width:0;scroll-margin-top:110px;border-left:1px solid var(--fynx-line)}
+.cmp-nav {padding:8px 16px 24px 0}
+.compare .cmp-nav h2 {font-size:10px;color:var(--fynx-muted);letter-spacing:.08em;font-weight:650;text-transform:uppercase;margin:22px 0 8px}
+.compare .cmp-nav a {display:flex;align-items:center;min-height:42px;padding:8px 10px;border-radius:4px;text-decoration:none;color:var(--fynx-text);font-size:13px}
+.cmp-nav a[aria-current],.cmp-nav a:hover {background:var(--fynx-panel-2)}
+.cmp-nav a[aria-current] {box-shadow:inset 2px 0 var(--fynx-accent)}
+.compare label.cmp-mobile {display:none}
+.cmp-title {margin-bottom:8px}
+.compare .cmp-title h2 {margin:0}
+.cmp-title span {font-size:11px;color:var(--fynx-muted);font-weight:600;letter-spacing:.08em}
+.cmp-form {margin:18px 0 12px}
+.cmp-common,.cmp-fields,.cmp-pair,.cmp-values,.cmp-reviews {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px}
+.cmp-common {padding:16px 18px;border:1px solid var(--fynx-line);border-radius:6px 6px 0 0;background:var(--fynx-panel)}
+.cmp-pair {border-inline:1px solid var(--fynx-line);padding:18px;background:var(--fynx-bg);position:relative}
+.cmp-pair::before {content:'';width:1px;background:var(--fynx-line);position:absolute;top:0;left:50%;bottom:0}
+.cmp-provider b {display:inline-grid;place-items:center;background:var(--fynx-accent);color:var(--fynx-on-accent);font-size:11px;width:18px;height:18px;border-radius:3px;margin-right:4px}
+.compare label {font-size:12px;line-height:1.4;gap:6px}
+.research-page .compare input,.research-page .compare select {min-height:44px;font-size:14px;font-variant-numeric:tabular-nums}
+.compare select {font-weight:550}
+.cmp-source {min-height:42px;padding:10px 0;display:flex;align-items:baseline;gap:4px 12px;font-size:12px;line-height:1.5;flex-wrap:wrap;color:var(--fynx-muted)}
+.cmp-source strong {font-size:16px;font-weight:550;color:var(--fynx-accent)}
+.cmp-source a {margin-left:auto}
+.cmp-fields {gap:10px;align-items:start}
+.cmp-fields label:last-child:nth-child(odd) {grid-column:1/-1}
+.compare :is(.cmp-warnings p,label small) {color:var(--desk-negative);font-size:12px}
+.cmp-warnings:not(:empty) {padding:10px;border-inline:1px solid var(--fynx-line)}
+.research-page .compare input[aria-invalid=true] {border-color:var(--desk-negative)}
+.cmp-result {padding:16px 18px;border:1px solid var(--fynx-line);border-radius:0 0 6px 6px;background:var(--fynx-panel-2)}
+.cmp-result strong {font-weight:550}
+.cmp-line b {color:var(--fynx-accent);font-weight:600;font-size:14px}
+.cmp-values {margin-top:14px}
+.cmp-values section {font-size:12px;color:var(--fynx-muted);overflow-wrap:anywhere}
+.cmp-values strong {display:block;color:var(--fynx-text);font-size:clamp(16px,2vw,28px);letter-spacing:-.04em;line-height:1.25;margin:4px 0}
+.cmp-item {gap:0 10px;padding-top:4px}
+.cmp-item span:last-child {color:var(--fynx-text)}
+.cmp-track {height:5px;background:var(--fynx-line);margin:10px 0 8px}
+.cmp-track i {display:block;background:var(--fynx-accent);height:100%}
+.cmp-track i.negative {background:var(--desk-negative)}
+.cmp-track,.cmp-track i {border-radius:2px}
+.cmp-save,.cmp-related {display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 8px}
+.compare .cmp-save button {font-size:12px;padding:10px 14px}
+.compare .cmp-save button:hover {border-color:var(--fynx-accent)}
+.compare .cmp-storage {font-size:12px}
+.compare .cmp-message:not(:empty) {color:var(--fynx-accent);padding-top:6px}
+.compare .cmp-review-head {font-size:20px;margin:24px 0 12px}
+.cmp-review,.cmp-terms {border-top:1px solid var(--fynx-line);padding-top:16px}
+.compare .cmp-review h3,.compare .cmp-terms h3 {font-size:15px;margin:0 0 6px}
+.compare .cmp-review p {margin:0 0 8px}
+.cmp-related {align-items:center;gap:6px 22px;font-size:13px}
+.cmp-related a,.cmp-review a {display:inline-flex;align-items:center;min-height:42px}
+.cmp-policy {padding:22px 0 38px;font-size:12px}
+.compare .cmp-policy h2 {font-size:20px}
+.compare .cmp-policy p {margin-bottom:8px;max-width:95ch}
+@media(max-width:1100px) {
+  .cmp-layout {grid-template-columns:minmax(0,1fr)}
+  .cmp-nav {display:none}
+  .compare label.cmp-mobile {display:flex;padding-top:14px}
+  .cmp-layout #desk-tool {border-left:0;padding:18px 0}
+  .research-page .compare input,.research-page .compare select {font-size:16px}
+}
+@media(max-width:720px) {
+  .compare .cmp-heading {padding:16px 0}
+  .compare .cmp-heading p {font-size:13px}
+  .cmp-fields {grid-template-columns:1fr}
+  .cmp-common,.cmp-pair,.cmp-result {padding:12px}
+  .cmp-common,.cmp-pair,.cmp-values {gap:16px}
+  .cmp-source {flex-direction:column;align-items:start;gap:2px;min-height:50px}
+  .cmp-source a {margin:0;min-height:34px;display:inline-flex;align-items:center}
+  .cmp-source strong {font-size:15px}
+  .cmp-reviews {grid-template-columns:1fr}
+  .cmp-item {display:grid}
+  .research-page .compare input,.research-page .compare select {padding:8px 5px}
+  .cmp-common label {justify-content:end}
+  .cmp-result .cmp-line {gap:4px 12px}
+  .compare .cmp-title h2 {font-size:21px}
+  .compare .cmp-save button {flex:1;padding:9px}
+  .cmp-provider select {text-overflow:ellipsis}
+}
+@media print {
+  .cmp-nav,.compare label.cmp-mobile,.cmp-save,.cmp-storage,.cmp-related,.cmp-heading a,.resource-wayfinding,body>header,body>nav,body>footer {display:none!important}
+  .cmp-layout {display:block}
+  .cmp-layout #desk-tool {padding:0;border:0}
+  .cmp-result,.cmp-reviews {break-inside:avoid}
+}
+/* Keep article heading rules from pushing the quote form below the fold. */
+#main.compare .cmp-heading h1 {font-size:clamp(23px,3vw,39px)!important;line-height:1.18!important;margin:0 0 6px!important}
+#main.compare .cmp-nav h2 {font-size:11px;letter-spacing:.06em}
+#main.compare .cmp-policy h2,#main.compare .cmp-review-head {font-size:19px}
+#main.compare select {min-height:44px!important;height:44px}
+.cmp-pair>section {display:grid;grid-template-rows:subgrid;grid-row:span 3;gap:0}
+.cmp-form .cmp-fields {grid-auto-rows:min-content}
+.cmp-source strong,.cmp-source span {display:inline-block}
+.cmp-source span {font-size:11px}
+.compare a:focus-visible {text-decoration:underline}
+@media(max-width:720px){
+  #main.compare .cmp-title h2 {font-size:20px}
+  #main.compare .cmp-heading {display:block}
+  #main.compare .cmp-heading p {margin:6px 0}
+  .cmp-heading a {display:inline-block;padding:4px 0}
+  .cmp-source a {min-height:36px}
+  .cmp-source span {min-height:16px}
+}
+.cmp-rates {padding:0 0 9px}
+.cmp-rates summary {cursor:pointer;color:var(--fynx-accent);font-size:13px;font-weight:550;line-height:32px}
+.cmp-rates p,.cmp-benchmark {font-size:12px;line-height:1.55;color:var(--fynx-muted);margin:8px 0}
+.cmp-quote {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.6fr) minmax(0,.6fr) auto auto;font-size:13px;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--fynx-line)}
+.cmp-quote a {overflow-wrap:anywhere}
+@media(max-width:540px) {
+  .cmp-quote {gap:5px;font-size:12px;grid-template-columns:minmax(0,1fr) auto auto auto auto}
+  .research-page .cmp-quote button.secondary {padding:6px 8px;min-height:42px}
+}
+.cmp-benchmark span {display:inline-block;margin-left:12px}
+@media(max-width:720px) {.cmp-benchmark span {display:block;margin-left:0}}
+.cmp-personal:not(:empty) {display:flex;align-items:end;flex-wrap:wrap;gap:8px;padding:0 0 10px}
+.cmp-personal label {flex:1 1 200px}
+.compare .cmp-personal button {max-width:100%;white-space:normal}

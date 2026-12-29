@@ -175,6 +175,8 @@
   });
 
   render();
+  // A snapshot lets readers quiz their current topic or marked deck without changing the cards.
+  window.FynxGlossaryStudy = {cards: (current = false) => (current ? deck : core).map(card => ({...card}))};
   study.hidden = false;
   byId('glossary-study-link').hidden = false;
 })();

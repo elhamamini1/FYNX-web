@@ -49,6 +49,11 @@
     '/markets/funds#strategies':'ETF strategy index funds ETF indexes',
     '/markets/options-calendar':'options expiration calendar expiry dates',
     '/tools/fund-comparison':'fund comparison',
+    'https://www.fynxfunded.com/trade/demo':'Trade register demo virtual money stocks crypto forex simulator',
+    '/trade':'Practice tools portfolio replay quiz',
+    '/compare':'bank CD savings interest rate mortgage loan card broker insurance reviews',
+    '/briefings':'personal newsletter audio research investor sentiment',
+    '/advisor':'financial advisor client meeting practice management guide',
     '/paper-trading':'virtual stock exchange simulator',
     '/research/weekly-outlook':'market outlook big picture',
     '/research/morning-note':'stock market today daily action plan',
@@ -403,6 +408,8 @@
       ['Crypto sectors','/markets/crypto-sectors'], ['Crypto what if','/markets/crypto-what-if']
     ]],
     ['Trader tools', [
+      ['FYNXnews Trade','https://www.fynxfunded.com/trade/demo'], ['Practice tools','/trade'], ['Trading games','/trade#games'], ['Compare financial products','/compare'],
+      ['My briefing','/briefings'], ['Advisor guides','/advisor'],
       ['Plan risk','/tools/position-size'], ['Review trades','/journal'],
       ['Event Lab','/event-lab'], ['Rule Guard','/rule-guard'], ['Trade Coach','/trade-coach']
     ]],
@@ -473,6 +480,7 @@
   const titled = label => label.split(' ').map((w, i) => i && small.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
   const words = slug => slug.replace(/-howto$/, '-guide').split('-').map((w, i) => /^(?:ai|api|atr|cot|etfs?|esg|fx|gdp|ira|ipo|irr|npv|reits?|us|uk|cme|vix|wacc|lbo|fed)$/.test(w) ? w.toUpperCase().replace(/S$/, w.length > 3 ? 's' : 'S')
     : i && small.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  labels['/trade'] = 'Practice';
   function nameFor(pathname) {
     const path = String(pathname || '/').replace(/(?:\/index)?(?:\.html)?\/?$/, '') || '/';
     if (path in NAMES) return NAMES[path];

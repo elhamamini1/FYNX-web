@@ -43,6 +43,49 @@ service cloud.firestore {
         && data.get('kycRejectionReason', '') == '' && emptyEnrollment(data);
     }
 
+    // Random invite only. Never expose user identities, balances or free-form
+    // text to a room. A seat and its ten choices have to commit together.
+    function leagueMember() {
+      return verifiedAccount() && request.auth.token.get('email_verified', false) == true;
+    }
+    function newSeat(room, number) {
+      let path = /databases/$(database)/documents/users/$(request.auth.uid)/leagueSeats/$(room);
+      let seat = getAfter(path).data;
+      return !exists(path) && seat.player == number && seat.enteredAt == request.time;
+    }
+    match /tradeLeagues/{room} {
+      function validEntry() {
+        let entries = request.resource.data.entries;
+        let count = entries.size();
+        return entries is list && count > 0 && count <= 32
+          && entries[count - 1] is string && entries[count - 1].matches('^[LSC]{10}$')
+          && newSeat(room,count);
+      }
+      function openRoom() {
+        return resource.data.createdAt + duration.value(7, 'd') > request.time;
+      }
+      allow get: if leagueMember() && openRoom();
+      allow create: if leagueMember() && room.matches('^[a-zA-Z0-9]{20}$')
+        && request.resource.data.keys().hasOnly(['symbol','day','createdAt','entries'])
+        && request.resource.data.symbol in ['SPX500','NAS100','BTCUSD','ETHUSD','EURUSD','GBPUSD','XAUUSD']
+        && request.resource.data.day.matches('^[12][0-9]{3}-[01][0-9]-[0-3][0-9]$')
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.entries.size() == 1 && validEntry();
+      allow update: if leagueMember() && openRoom()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['entries'])
+        && validEntry()
+        && request.resource.data.entries == resource.data.entries.concat([request.resource.data.entries[resource.data.entries.size()]]);
+    }
+    match /users/{userId}/leagueSeats/{room} {
+      allow get: if isOwner(userId) && leagueMember();
+      allow create: if isOwner(userId) && leagueMember()
+        && request.resource.data.keys().hasOnly(['player','enteredAt'])
+        && request.resource.data.enteredAt == request.time
+        && request.resource.data.player is int
+        && getAfter(/databases/$(database)/documents/tradeLeagues/$(room)).data.entries.size() == request.resource.data.player
+        && ((!exists(/databases/$(database)/documents/tradeLeagues/$(room)) && request.resource.data.player == 1)
+          || get(/databases/$(database)/documents/tradeLeagues/$(room)).data.entries.size() + 1 == request.resource.data.player);
+    }
     match /users/{userId} {
       allow read: if isOwner(userId) || isAdmin();
       allow create: if isOwner(userId) && validProfileSeed(request.resource.data)
@@ -50,6 +93,27 @@ service cloud.firestore {
       allow update: if isOwner(userId)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(profileFields())
         && validIdentity(userId, request.resource.data, request.resource.data.diff(resource.data).affectedKeys());
+
+      // Separate virtual balances. These values never grant funded access, cash or plan benefits.
+      function verifiedTrader() {
+        return verifiedOwner(userId) && request.auth.token.get('email_verified', false) == true;
+      }
+      allow update: if verifiedTrader()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fynxDemo'])
+        && request.resource.data.fynxDemo is string && request.resource.data.fynxDemo.size() <= 600000;
+
+      match /practice/{book} {
+        function validBook() {
+          let data = request.resource.data;
+          return book == 'shares' && verifiedTrader()
+            && data.keys().hasOnly(['snapshot', 'revision', 'updatedAt'])
+            && data.snapshot is string && data.snapshot.size() <= 500000
+            && data.revision is int && data.updatedAt == request.time;
+        }
+        allow get, delete: if book == 'shares' && verifiedTrader();
+        allow create: if validBook() && request.resource.data.revision == 1;
+        allow update: if validBook() && request.resource.data.revision == resource.data.revision + 1;
+      }
 
       // Website-owned records; other product collections keep their existing rules.
       match /account/{documentId} {

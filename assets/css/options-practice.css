@@ -1,0 +1,24 @@
+#practice { margin:14px 0 20px; border-block:1px solid var(--fynx-line); background:var(--fynx-panel-2); padding:0 clamp(12px,2vw,24px); font-size:15px; scroll-margin-top:92px; overflow-wrap:anywhere; }
+#practice * { min-width:0; box-sizing:border-box; }
+#practice summary { cursor:pointer; font-size:17px; font-weight:700; padding:14px 0; color:var(--fynx-accent); }
+#practice p { margin:6px 0 12px; color:var(--fynx-text); font-size:14px; line-height:1.5; }
+#practice label { display:flex; flex-direction:column; gap:4px; justify-content:flex-end; font-size:13px; font-weight:600; }
+#practice :is(button,input,select) { border:1px solid var(--fynx-line); color:var(--fynx-text); background:var(--fynx-bg); min-height:44px; border-radius:4px; font-size:16px; padding:8px; max-width:100%; }
+#practice :is(input,select) { width:100%; }
+#practice button { font-weight:650; padding-inline:14px; font-size:14px; cursor:pointer; }
+#practice button.op-primary { background:var(--fynx-accent); color:var(--fynx-on-accent); }
+#practice button:disabled { cursor:default; opacity:.55; }
+#practice .op-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr)); gap:12px; align-items:end; margin-bottom:10px; }
+#practice .op-line { border-top:1px solid var(--fynx-line); padding:14px 0; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 18px; }
+#practice .op-line p { margin:0; max-width:64ch; }
+#practice .op-line strong { display:block; margin-bottom:4px; font-size:17px; font-variant-numeric:tabular-nums; }
+#practice .op-line label { max-width:210px; }
+#practice .op-note { font-size:13px; color:var(--fynx-muted); }
+#practice a { color:var(--fynx-accent); text-decoration:underline; text-underline-offset:3px; }
+#practice [hidden] { display:none!important; }
+#practice [role=status]:not(:empty) { font-weight:700; padding:10px 0; }
+@media(max-width:650px) {
+  #practice .op-fields { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #practice .op-date { grid-column:span 2; }
+  #practice .op-line :is(button,label) { width:100%; max-width:none; }
+}

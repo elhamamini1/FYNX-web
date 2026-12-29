@@ -1158,5 +1158,25 @@
   "video.html": {
     "title": "Live Financial TV, Market Videos and Documentaries | FYNX",
     "name": "Financial TV and market videos"
+  },
+  "trade.html": {
+    "name": "Practice Tools and Trading Games",
+    "description": "Replay historical markets, challenge friends and review paper portfolios. Open the separate FYNXnews Trade site for a demo trading account.",
+    "image": "tools"
+  },
+  "compare.html": {
+    "name": "Compare Banks, Credit Cards, Loans, Insurance and Brokers",
+    "description": "Compare U.S. providers and your own quotes. Estimate savings after fees, borrowing costs, card rewards, insurance costs and trading fees side by side.",
+    "image": "tools"
+  },
+  "briefings.html": {
+    "name": "My Briefing | Personal Market News, Audio and Research",
+    "description": "Build a personal finance briefing from market coverage, newsletters, audio, research, learning and investor surveys.",
+    "image": "tools"
+  },
+  "advisor.html": {
+    "name": "Financial Advisor Guides and Client Meeting Planner",
+    "description": "Plan financial conversations with printable meeting guides, client questions, practical checklists and advisor education.",
+    "image": "tools"
   }
 }

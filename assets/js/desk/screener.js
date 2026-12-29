@@ -105,7 +105,8 @@
     const box=el('input',{type:'checkbox','aria-label':'Select '+r.symbol,checked:selected.has(r.symbol)});
     box.onchange=()=>toggle(r,box);
     return el('span',null,box,' ',el('a',{href},r.symbol),el('small',null,r.name),
-      r.kind==='stock'?el('a',{href:'/markets/compare?symbols='+encodeURIComponent(r.symbol)+'&metric=revenue'},'Financial history →'):el('a',{href:'/markets/funds?ticker='+encodeURIComponent(r.symbol)+'#etf-top'},'Fund filings →'));
+      r.kind==='stock'?el('a',{href:'/markets/compare?symbols='+encodeURIComponent(r.symbol)+'&metric=revenue'},'Financial history →'):el('a',{href:'/markets/funds?ticker='+encodeURIComponent(r.symbol)+'#etf-top'},'Fund filings →'),
+      el('a',{href:'/paper-trading?kind='+kind+'&symbol='+encodeURIComponent(r.symbol),'aria-label':'Practice trading '+r.symbol},'Practice ↗'));
   }
   const read = () => { const f = {}; for (const e of form.elements) { if (!e.name || e.value === '') continue; if (e.type === 'number') { const n = Number(e.value); if (finite(n)) f[e.name] = n; } else f[e.name] = e.value; } return f; };
   function write(f) {

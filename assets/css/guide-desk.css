@@ -1,0 +1,60 @@
+/* Shared, print-friendly working pages in the Finance World terminal. */
+.gd { --gd-rule:1px solid var(--fynx-line); --gd-space:clamp(18px,3vw,38px);
+  width:min(1240px,calc(100% - 2 * var(--terminal-gutter))); margin:0 auto 60px; color:var(--fynx-text); font-size:16px; line-height:1.48; overflow-wrap:anywhere; }
+.gd *, .gd *::before, .gd *::after { box-sizing:border-box; min-width:0; }
+.gd [hidden] { display:none!important; }
+.gd :is(h1,h2,h3,p,ol,ul) { margin:0; }
+.gd h1 { font-size:clamp(34px,4.6vw,58px); line-height:1.05; letter-spacing:-.052em; margin:7px 0 10px; }
+.gd h2 { font-size:clamp(24px,2.2vw,31px); line-height:1.12; letter-spacing:-.035em; }
+.gd h3 { font-size:19px; letter-spacing:-.02em; line-height:1.25; }
+.gd p { max-width:68ch; }
+.gd :is(h2,h3)+p { margin-top:10px; }
+.gd .gd-eyebrow { font:700 11px/1.45 ui-monospace,monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--fynx-accent); margin-bottom:8px; }
+.gd .gd-muted { font-size:13px; line-height:1.5; color:var(--fynx-muted); }
+.gd a { text-decoration-thickness:1px; text-underline-offset:3px; color:var(--fynx-accent); }
+.gd a:hover { text-decoration-thickness:2px; }
+.gd :is(button,select,input) { border:1px solid var(--fynx-line); border-radius:5px; background:var(--fynx-bg); color:var(--fynx-text); padding:9px 12px; min-height:44px; font-size:16px; }
+.gd :is(button,select,summary) { cursor:pointer; }
+.gd button { font-weight:650; font-size:14px; }
+.gd button:is(:hover,:focus-visible) { border-color:var(--fynx-accent); }
+.gd button:is(.gd-primary,[aria-pressed="true"]) { border-color:var(--fynx-accent); color:var(--fynx-on-accent); background:var(--fynx-accent); }
+.gd button:disabled { opacity:.5; cursor:default; }
+.gd .gd-field { display:flex; flex-direction:column; justify-content:flex-end; gap:5px; font-size:14px; font-weight:600; }
+.gd-field :is(select,input) { width:100%; }
+.gd :is(.gd-line,.gd-intro,.gd-actions,.gd-refs) { display:flex; align-items:center; gap:12px 18px; flex-wrap:wrap; }
+.gd :is(.gd-intro,.gd-line) { justify-content:space-between; }
+.gd .gd-intro { padding-block:var(--gd-space) 22px; border-bottom:2px solid currentColor; align-items:end; }
+.gd-intro nav { display:flex; gap:6px 18px; flex-wrap:wrap; }
+.gd :is(nav,.gd-blocks) a { font-size:14px; font-weight:650; display:flex; width:fit-content; align-items:center; min-height:40px; }
+.gd .gd-actions { gap:6px; }
+.gd-body,.gd-split { display:grid; gap:var(--gd-space); grid-template-columns:minmax(275px,1fr) 2.35fr; padding-block:var(--gd-space); align-items:start; }
+.gd-side { padding:22px; border-top:4px solid var(--fynx-accent); background:var(--fynx-panel-2); }
+.gd-side :is(.gd-field,button,.gd-muted) { margin-top:16px; }
+.gd-side h2 { font-size:24px; }
+.gd-side p,.gd-split p,.gd-blocks p { font-size:15px; }
+.gd-side summary { font-weight:600; margin:12px 0 8px; font-size:14px; }
+.gd hr { margin:20px 0; border:0; border-top:var(--gd-rule); }
+.gd-paper { border-top:var(--gd-rule); padding-top:16px; }
+.gd .gd-refs { gap:0 16px; padding:8px 0; }
+.gd-foot,.gd-split { border-top:2px solid currentColor; padding-top:var(--gd-space); scroll-margin-top:120px; }
+.gd-blocks { display:grid; grid-template-columns:repeat(3,1fr); gap:var(--gd-space); margin-top:20px; }
+.gd-blocks article { padding-top:18px; border-top:var(--gd-rule); }
+.gd-blocks p { margin-bottom:8px; }
+@media (max-width:780px) {
+  .gd-body,.gd-split,.gd-blocks { grid-template-columns:1fr; }
+  .gd .gd-intro { padding-bottom:14px; gap:6px; }
+  .gd-side { padding:16px; }
+  .gd .gd-refs { gap:0 16px; }
+  .gd :is(nav,.gd-blocks) a { min-height:44px; }
+}
+@media print {
+  html:has(body:is(.gd-advisor,.gd-briefings)),html body[data-fynx-terminal]:is(.gd-advisor,.gd-briefings) { background:white!important; color:#111!important; color-scheme:light; min-height:0!important; }
+  body:is(.gd-advisor,.gd-briefings)>:not(.gd),.gd>:not(.gd-body),.gd .gd-actions,.gd .gd-side { display:none!important; }
+  .gd { width:100%; margin:0; font-size:11pt; --fynx-accent:#15402e; --fynx-text:#111; --fynx-muted:#444; --fynx-line:#ccc; }
+  .gd-body { display:block; padding:0; }
+  .gd-paper { border-top:none; padding:0; }
+  .gd-paper li,.gd-paper nav { break-inside:avoid; }
+  .gd :is(nav,.gd-blocks) a { min-height:0; font-size:10pt; }
+  .gd h2,.gd h3 { break-after:avoid; }
+  .gd-paper::before { content:"FYNX  /  FINANCE WORLD"; display:block; font:700 9pt monospace; letter-spacing:.08em; border-bottom:2px solid #111; margin:0 0 12pt; padding-bottom:6pt; }
+}

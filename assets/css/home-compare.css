@@ -1,0 +1,37 @@
+/* A compact comparison strip between the tool shortcuts and the briefing. */
+#fynx-main #home-compare {
+  display:grid;grid-template-columns:minmax(185px,1fr) minmax(0,3.4fr);align-items:center;
+  width:min(90%,1260px);gap:8px 18px;padding:16px 0;margin:0 auto;
+  border-bottom:1px solid #8885;color:inherit;text-align:start;font-variant-numeric:tabular-nums
+}
+#home-compare *{min-width:0;box-sizing:border-box}
+#fynx-main #home-compare a {display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px;min-height:44px;color:inherit;font-size:14px;line-height:1.35;font-weight:650;text-decoration:none}
+#fynx-main #home-compare a:hover {text-decoration:underline;text-underline-offset:3px}
+#home-compare .hc-links {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#fynx-main #home-compare .hc-links a {padding:4px 15px;border-inline-start:1px solid #8885;align-content:center}
+#fynx-main #home-compare b {font-size:16px;color:var(--fynx-accent,currentColor)}
+#fynx-main #home-compare small {display:block;flex-basis:100%;font-size:12px;font-weight:400;line-height:1.4;color:inherit;opacity:.83}
+#home-compare>small {grid-column:1/-1}
+#fynx-main #home-compare select {width:100%;height:44px;min-height:44px;padding:6px 9px;background:var(--fynx-panel,#151515);color:var(--fynx-text,#fff);border:1px solid #8888;border-radius:4px;font:inherit;font-size:16px;cursor:pointer}
+#fynx-main #home-compare :focus-visible {outline:2px solid currentColor;outline-offset:3px}
+@media(max-width:780px){
+ #fynx-main #home-compare {grid-template-columns:1fr;gap:10px}
+ #home-compare .hc-goal {display:grid;grid-template-columns:1fr minmax(164px,55%);gap:8px}
+ #fynx-main #home-compare .hc-links a {padding:5px 8px;flex-direction:column;align-items:flex-start;align-content:stretch;justify-content:flex-start;flex-wrap:nowrap;overflow-wrap:anywhere}
+ #fynx-main #home-compare .hc-links a:first-child {border:0;padding-inline-start:0}
+ #fynx-main #home-compare .hc-links a:last-child {padding-inline-end:0}
+ #fynx-main #home-compare .hc-links a span {min-height:2.7em;font-size:13px}
+ #fynx-main #home-compare .hc-links small {flex-basis:auto}
+ #fynx-main #home-compare b {font-size:14px}
+}
+@media(max-width:370px){
+ #home-compare .hc-links {grid-template-columns:1fr}
+ #fynx-main #home-compare .hc-links a {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;border:0;padding:4px 0;border-top:1px solid #8884}
+ #fynx-main #home-compare .hc-links a span {min-height:0}
+ #fynx-main #home-compare .hc-links small {grid-column:1/-1}
+}
+
+#fynx-main #home-compare details {grid-column:1/-1;font-size:14px}
+#fynx-main #home-compare details[hidden] {display:none}
+#fynx-main #home-compare summary {cursor:pointer;min-height:42px;line-height:42px;font-weight:600}
+#fynx-main #home-compare details a {display:inline-flex;margin-inline-end:22px;text-decoration:underline;text-underline-offset:3px}

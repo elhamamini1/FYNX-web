@@ -180,3 +180,29 @@ html body.fw-public:not(#x):not(#y) .fw-compact .fw-menu{margin:0!important;widt
   html body :is(#fw-dialog,#phone-menu) .fx-search-panel ul a{display:flex!important;flex-direction:column;align-items:flex-start;gap:2px;height:auto;white-space:normal}
   html body :is(#fw-dialog,#phone-menu) .fx-search-panel ul a small{max-width:100%;text-align:start}
 }
+
+/* The trading shortcut uses the same white line weight and tap height as Profile. */
+html body.fw-public:not(#x):not(#y):not(#z) .fw-header a.fw-trade,
+html body:not(#a):not(#b):not(#c):not(#d) #phone-header a.phone-trade {
+  display:inline-flex!important;align-items:center;justify-content:center;gap:6px;flex:none;
+  min-width:44px!important;min-height:44px!important;box-sizing:border-box;padding:0 5px!important;
+  background:transparent!important;color:#fff!important;-webkit-text-fill-color:currentColor!important;
+  border:0!important;box-shadow:none!important;border-radius:0!important;text-decoration:none!important;
+  font:600 14px/1.15 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif!important;white-space:nowrap;
+}
+:is(.fw-header a.fw-trade,#phone-header a.phone-trade)::before {
+  content:"";display:block;width:22px;height:22px;flex:none;
+  background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 17l6-6 4 4 8-9M14 6h7v7'/%3E%3C/svg%3E");
+}
+html body.fw-public:not(#x):not(#y):not(#z) .fw-header a.fw-trade:hover{ text-decoration:underline!important;text-underline-offset:4px }
+:is(.fw-header a.fw-trade,#phone-header a.phone-trade):focus-visible{outline:2px solid white!important;outline-offset:1px}
+@media(max-width:760px) {
+ html body.fw-public:not(#x):not(#y):not(#z):not(#w):not(#v) .fw-header:has(.fw-trade) > .fx-named{max-width:calc(100vw - 274px)!important}
+ html body.fw-public:not(#x):not(#y):not(#z) .fw-header:has(.fw-trade) > :is(nav,.fynx-top-actions,.top-bar-right){gap:3px!important}
+}
+@media(max-width:410px) {
+ html body.fw-public .fw-header:has(.fw-trade) .fx-page {display:none!important}
+}
+@media(max-width:359px) {
+ :is(.fw-header a.fw-trade,#phone-header a.phone-trade)::before{display:none}
+}
