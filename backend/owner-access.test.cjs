@@ -187,9 +187,9 @@ test('owner (and Pro members) receive server-computed industry analytics', async
 
 test('no client rule can write membership records, and owner access is not stored anywhere a client can reach', () => {
   const rules = fs.readFileSync(__dirname + '/rules/firestore.rules', 'utf8');
-  for (const c of ['fynxConsumerLive', 'fynxAccountMemberships', 'intelligenceEntitlements', 'fynxDevelopers']) assert.ok(!rules.includes('match /' + c), c + ' has no client rule (default deny; admin only)');
+  for (const c of ['fynxConsumerLive', 'fynxAccountMemberships', 'intelligenceEntitlements', 'fynxDevelopers']) assert.ok(!rules.includes('match /' + c), c + ' has no client rule (server only)');
   const catchAll = rules.slice(rules.indexOf('match /{document=**}'));
-  assert.match(catchAll, /allow read, write: if isAdmin\(\)|if isAdmin\(\)/, 'the catch-all is admin-only');
+  assert.match(catchAll, /^match \/\{document=\*\*\}\s*\{\s*allow read, write: if false;\s*\}/, 'the catch-all denies all clients, including admins');
   // The entitlement code never reads a client-writable profile field for ownership.
   const src = fs.readFileSync(__dirname + '/owner-access.cjs', 'utf8');
   assert.ok(!/firestore|localStorage|customClaims|request\.body/.test(src.replace(/\/\/.*$/gm, '')), 'decided only from the Firebase Auth user record');

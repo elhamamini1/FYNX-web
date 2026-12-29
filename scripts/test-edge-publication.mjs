@@ -13,7 +13,7 @@ const NEWS = 'https://fynxnews.com', BUSINESS = 'https://www.fynxfinanceworld.co
 
 // The Workers import a generated route list. Load copies beside this build's list and leave the checkout alone.
 const workers = fs.mkdtempSync(path.join(os.tmpdir(), 'fynx-edge-'));
-for (const file of ['worker.mjs','legacy.mjs','domain-move.mjs','redirects.mjs','sections.mjs']) fs.copyFileSync(path.join(root, 'cloudflare/domains', file), path.join(workers, file));
+for (const file of ['worker.mjs','legacy.mjs','domain-move.mjs','redirects.mjs','sections.mjs','security.mjs']) fs.copyFileSync(path.join(root, 'cloudflare/domains', file), path.join(workers, file));
 fs.copyFileSync(path.join(dist, 'assets/config/url-routes.json'), path.join(workers, 'url-routes.json'));
 const {handle} = await import(pathToFileURL(path.join(workers, 'worker.mjs')));
 const {legacy} = await import(pathToFileURL(path.join(workers, 'legacy.mjs')));

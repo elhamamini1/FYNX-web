@@ -13,14 +13,17 @@ permissions:
 jobs:
   production-tree-integrity:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: ${{ github.event_name == 'workflow_dispatch' && '0' || '2' }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Scan the merged change or manually review full branch history
+        run: bash scripts/ci-secret-scan.sh "${{ github.event_name == 'workflow_dispatch' && 'history' || 'changes' }}"
       - name: Verify guard regression scenarios
         run: node scripts/verify-repository-tree.cjs --self-test
       - name: Verify complete FYNX production source inventory

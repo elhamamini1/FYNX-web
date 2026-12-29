@@ -11,7 +11,19 @@
  * The model is told to educate, use the FYNX data passed in, and never give personal buy/sell/hold advice. */
 'use strict';
 
-const ORIGINS = /^https:\/\/((www\.|site\.)?fynxfinanceworld\.com|fynxfinanceworld\.vercel\.app|[\w-]+-ea-la\.vercel\.app)$|^http:\/\/localhost(:\d+)?$/;
+const {isIP} = require('node:net');
+const trusted = new Set([
+  'https://fynxnews.com', 'https://www.fynxnews.com', 'https://site.fynxnews.com',
+  'https://fynxfinanceworld.com', 'https://www.fynxfinanceworld.com',
+  'https://site.fynxfinanceworld.com', 'https://fynxfinanceworld.vercel.app'
+]);
+function allowedOrigin(origin) {
+  if (trusted.has(origin)) return true;
+  if (process.env.VERCEL_URL && origin === 'https://' + process.env.VERCEL_URL) return true;
+  return !process.env.VERCEL && process.env.NODE_ENV !== 'production' &&
+    /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/.test(origin);
+}
+const MAX_BYTES = 64 * 1024;
 const MAX_Q = 500, MAX_HISTORY = 6, MAX_CONTEXT = 6000;
 const hits = new Map(); // best-effort per-instance limit: 12 questions a minute per visitor
 
@@ -69,7 +81,8 @@ function contextText(ctx) {
 }
 
 function buildMessages(body) {
-  const question = clean(body && body.question, MAX_Q);
+  if (!body || typeof body.question !== 'string') return null;
+  const question = clean(body.question, MAX_Q);
   if (!question) return null;
   const history = (Array.isArray(body.history) ? body.history : []).slice(-MAX_HISTORY)
     .map(m => ({role: m && m.role === 'assistant' ? 'assistant' : 'user', content: clean(m && m.text, 1200)})).filter(m => m.content);
@@ -109,32 +122,56 @@ async function gemini(messages) {
   return Array.isArray(parts) ? parts.map(p => p.text || '').join('') : '';
 }
 
-const providers = () => [process.env.GROQ_API_KEY && ['groq', groq], process.env.GEMINI_API_KEY && ['gemini', gemini]].filter(Boolean);
+function configured(key) {
+  return typeof key === 'string' && /^[\x21-\x7e]{8,512}$/.test(key) && !/^(?:your[_-]|replace[_-]|example|changeme)/i.test(key);
+}
+const providers = () => [configured(process.env.GROQ_API_KEY) && ['groq', groq], configured(process.env.GEMINI_API_KEY) && ['gemini', gemini]].filter(Boolean);
 
 function limited(req) {
-  const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '').split(',')[0].trim() || 'unknown';
-  const now = Date.now(), list = (hits.get(ip) || []).filter(t => now - t < 60000);
-  list.push(now); hits.set(ip, list);
-  if (hits.size > 5000) hits.clear();
-  return list.length > 12;
+  // Only trust the platform-supplied client address inside Vercel.
+  const forwarded = process.env.VERCEL === '1' && req.headers['x-vercel-forwarded-for'];
+  const ip = isIP(forwarded || '') ? forwarded : req.socket?.remoteAddress || 'unknown';
+  const now = Date.now();
+  const recent = (hits.get(ip) || []).filter(time => now - time < 60000);
+  if (recent.length >= 12) return true;
+  if (!hits.has(ip) && hits.size >= 5000) {
+    // Keys are ordered by last accepted call. Do not reset active quotas.
+    const [first, times] = hits.entries().next().value;
+    if (now - times.at(-1) < 60000) return true;
+    hits.delete(first);
+  }
+  hits.delete(ip);
+  hits.set(ip, [...recent, now]);
+  return false;
 }
 
 module.exports = async (req, res) => {
   const origin = String(req.headers.origin || '');
-  if (ORIGINS.test(origin)) { res.setHeader('Access-Control-Allow-Origin', origin); res.setHeader('Vary', 'Origin'); }
+  res.setHeader('Vary', 'Origin');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Cache-Control', 'no-store');
+  if (origin && !allowedOrigin(origin)) return res.status(403).json({error: 'This assistant only answers on FYNX.'});
+  if (origin) res.setHeader('Access-Control-Allow-Origin', origin);
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-  res.setHeader('Cache-Control', 'no-store');
   if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method === 'GET') return res.status(200).json({enabled: providers().length > 0, research: true});
   if (req.method !== 'POST') return res.status(405).json({error: 'Use POST.'});
-  if (origin && !ORIGINS.test(origin)) return res.status(403).json({error: 'This assistant only answers on FYNX.'});
+  if (!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type'] || '')) return res.status(415).json({error: 'Send JSON.'});
+  if (Number(req.headers['content-length']) > MAX_BYTES) return res.status(413).json({error: 'Request too large.'});
   const list = providers();
   if (!list.length) return res.status(503).json({error: 'AI answers are not switched on.'});
-  if (limited(req)) return res.status(429).json({error: 'Too many questions in a minute. Please wait a moment.'});
+  if (limited(req)) {
+    res.setHeader('Retry-After', '60');
+    return res.status(429).json({error: 'Too many questions in a minute. Please wait a moment.'});
+  }
   let body = req.body;
-  if (typeof body === 'string') { try { body = JSON.parse(body); } catch (_) { body = null; } }
-  const messages = buildMessages(body);
+  let messages;
+  try {
+    const encoded = typeof body === 'string' ? body : JSON.stringify(body);
+    if (Buffer.byteLength(encoded) > MAX_BYTES) return res.status(413).json({error: 'Request too large.'});
+    messages = buildMessages(typeof body === 'string' ? JSON.parse(body) : body);
+  } catch { /* Invalid JSON or unsupported context. */ }
   if (!messages) return res.status(400).json({error: 'Ask a question.'});
   for (const [name, call] of list) {
     try {

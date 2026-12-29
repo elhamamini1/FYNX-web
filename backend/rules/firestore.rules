@@ -9,41 +9,63 @@ service cloud.firestore {
       return signedIn() && !(request.auth.token.firebase.sign_in_provider == 'password' && request.auth.token.email_verified != true);
     }
     function verifiedOwner(uid) { return isOwner(uid) && verifiedAccount(); }
+    // Only a trusted Firebase custom claim can grant a client administrative access.
     function isAdmin() {
-      return signedIn() && (
-        request.auth.token.admin == true ||
-        (request.auth.token.email_verified == true && request.auth.token.email in ["ha6876122@gmail.com", "fynxteam5@gmail.com"])
-      );
+      return signedIn() && request.auth.token.get('admin', false) == true;
     }
     function verifiedForPayout(uid) {
       return get(/databases/$(database)/documents/users/$(uid)).data.kycStatus == "verified";
     }
-    function kycFields() {
-      return [
-        "kycStatus",
-        "kycProvider",
-        "kycSessionId",
-        "kycSubmittedAt",
-        "kycVerifiedAt",
-        "kycRejectionReason"
-      ];
+    function profileFields() {
+      return ['uid', 'email', 'displayName', 'username', 'photoURL', 'modelVersion',
+        'lastSeenAt', 'createdAt', 'updatedAt', 'provider', 'nickname', 'country',
+        'mutedRooms', 'loginAlertsEnabled', 'activeSessions', 'lastSecurityUpdate'];
     }
-    function userKycFieldsUnchanged() {
-      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(kycFields());
+    function validIdentity(uid, data, changed) {
+      return (!changed.hasAny(['uid']) || data.uid == uid)
+        && (!changed.hasAny(['email']) || data.email == request.auth.token.get('email', ''));
     }
-    function userCreateDoesNotSelfVerify() {
-      return !(request.resource.data.keys().hasAny(kycFields()))
-        || request.resource.data.kycStatus == "not_started";
+    // Legacy signup seeds empty verification fields. Only the server manages
+    // enrollment, recovery and verification state after this initial write.
+    function emptyEnrollment(data) {
+      return data.get('twoFactorEnabled', false) == false
+        && data.get('twoFactorSecret', '') == ''
+        && data.get('backupCodesGeneratedAt', null) == null;
+    }
+    function validProfileSeed(data) {
+      return data.keys().hasOnly(profileFields().concat([
+          'kycStatus', 'kycProvider', 'kycSessionId', 'kycSubmittedAt',
+          'kycVerifiedAt', 'kycRejectionReason', 'twoFactorEnabled', 'backupCodesGeneratedAt'
+        ]))
+        && data.get('kycStatus', 'not_started') == 'not_started'
+        && data.get('kycProvider', '') == '' && data.get('kycSessionId', '') == ''
+        && data.get('kycSubmittedAt', null) == null && data.get('kycVerifiedAt', null) == null
+        && data.get('kycRejectionReason', '') == '' && emptyEnrollment(data);
     }
 
     match /users/{userId} {
       allow read: if isOwner(userId) || isAdmin();
-      allow create: if isOwner(userId) && userCreateDoesNotSelfVerify();
-      allow update: if isAdmin() || (isOwner(userId) && userKycFieldsUnchanged());
+      allow create: if isOwner(userId) && validProfileSeed(request.resource.data)
+        && validIdentity(userId, request.resource.data, request.resource.data.keys());
+      allow update: if isOwner(userId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(profileFields())
+        && validIdentity(userId, request.resource.data, request.resource.data.diff(resource.data).affectedKeys());
 
       // Website-owned records; other product collections keep their existing rules.
       match /account/{documentId} {
-        allow read, write: if isOwner(userId) && documentId in ['profile', 'preferences', 'notificationPreferences', 'security'];
+        function validSecurityPreferences(data) {
+          return data.get('loginAlerts', true) is bool
+            && (data.get('verificationAlertSentAt', null) == null || data.verificationAlertSentAt is timestamp);
+        }
+        allow read: if isOwner(userId) && documentId in ['profile', 'preferences', 'notificationPreferences', 'security'];
+        allow write: if isOwner(userId) && documentId in ['profile', 'preferences', 'notificationPreferences'];
+        allow create: if isOwner(userId) && documentId == 'security'
+          && validSecurityPreferences(request.resource.data)
+          && request.resource.data.keys().hasOnly(['loginAlerts', 'verificationAlertSentAt', 'twoFactor', 'updatedAt', 'createdAt'])
+          && request.resource.data.get('twoFactor', null) in [null, {'status': 'activation_pending', 'enrolledAt': null, 'method': null}];
+        allow update: if isOwner(userId) && documentId == 'security'
+          && validSecurityPreferences(request.resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['loginAlerts', 'verificationAlertSentAt', 'updatedAt']);
       }
       match /trades/{tradeId} {
         allow read: if isOwner(userId);
@@ -59,38 +81,51 @@ service cloud.firestore {
       match /notifications/{notificationId} {
         allow read, write: if isOwner(userId);
       }
-      match /sessions/{websiteSessionId} {
-        allow read, delete: if isOwner(userId);
-        allow create, update: if isOwner(userId)
-          && request.resource.data.sessionId == websiteSessionId
-          && request.resource.data.keys().hasOnly(['sessionId','userAgent','platform','language','timezone','status','lastActiveAt','createdAt','updatedAt','revokedAt']);
+      // Web and legacy clients share one collection. Firestore ORs overlapping
+      // matches, so both schemas must be checked on creation and on updates.
+      match /sessions/{sessionId} {
+        function webSession(data) {
+          return data.get('sessionId', '') == sessionId
+            && data.keys().hasOnly(['sessionId', 'userAgent', 'platform', 'language', 'timezone',
+              'status', 'lastActiveAt', 'createdAt', 'updatedAt', 'revokedAt'])
+            && data.get('userAgent', '') is string && data.get('platform', '') is string
+            && data.get('language', '') is string && data.get('timezone', '') is string;
+        }
+        function legacySession(data) {
+          // A web logout-all also updates legacy documents in this collection.
+          return data.get('userId', '') == userId
+            && data.keys().hasOnly(['userId', 'device', 'browser', 'ip', 'location', 'createdAt',
+              'lastActive', 'isCurrent', 'status', 'updatedAt', 'revokedAt', 'lastActiveAt'])
+            && data.get('device', '') is string && data.get('browser', '') is string
+            && data.get('ip', '') is string && data.get('location', '') is string
+            && data.get('isCurrent', false) is bool && data.get('lastActive', request.time) is timestamp;
+        }
+        function validSession(data) {
+          return data.get('status', 'active') in ['active', 'revoked']
+            && data.get('createdAt', request.time) is timestamp && data.get('updatedAt', request.time) is timestamp
+            && data.get('lastActiveAt', request.time) is timestamp && data.get('revokedAt', request.time) is timestamp
+            && (webSession(data) || legacySession(data));
+        }
+        allow read, delete: if isOwner(userId) || isAdmin();
+        allow create: if isOwner(userId) && validSession(request.resource.data);
+        allow update: if isOwner(userId) && validSession(request.resource.data)
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['sessionId', 'userId']);
       }
       match /security/{documentId} {
-        allow read: if isOwner(userId) || isAdmin();
-        allow create, update: if isOwner(userId)
-          && documentId == "settings"
-          && request.resource.data.keys().hasOnly([
-            "twoFactorEnabled",
-            "twoFactorSecret",
-            "loginAlertsEnabled",
-            "backupCodesGeneratedAt",
-            "backupCodeHashes",
-            "activeSessions",
-            "lastSecurityUpdate",
-            "createdAt"
-          ])
-          && request.resource.data.twoFactorEnabled is bool
-          && request.resource.data.loginAlertsEnabled is bool;
-        allow delete: if false;
-      }
-
-      match /sessions/{sessionId} {
-        allow read: if isOwner(userId) || isAdmin();
-        allow create: if isOwner(userId)
-          && request.resource.data.userId == userId
-          && request.resource.data.keys().hasOnly(["userId", "device", "browser", "ip", "location", "createdAt", "lastActive", "isCurrent"]);
-        allow update: if isOwner(userId) || isAdmin();
-        allow delete: if isOwner(userId) || isAdmin();
+        function validSettings(data) {
+          return data.get('loginAlertsEnabled', false) is bool
+            && data.get('activeSessions', 0) is int && data.get('activeSessions', 0) >= 0
+            && data.get('lastSecurityUpdate', request.time) is timestamp;
+        }
+        allow read: if isOwner(userId) && documentId == 'settings';
+        allow create: if isOwner(userId) && documentId == 'settings'
+          && request.resource.data.keys().hasOnly(['twoFactorEnabled', 'twoFactorSecret',
+            'backupCodesGeneratedAt', 'loginAlertsEnabled', 'activeSessions', 'lastSecurityUpdate', 'createdAt'])
+          && emptyEnrollment(request.resource.data) && validSettings(request.resource.data);
+        allow update: if isOwner(userId) && documentId == 'settings'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'loginAlertsEnabled', 'activeSessions', 'lastSecurityUpdate'
+          ]) && validSettings(request.resource.data);
       }
 
       match /securityEvents/{eventId} {
@@ -99,7 +134,7 @@ service cloud.firestore {
       }
 
       // Private FYNX Builder projects. A project cannot be made public from the client.
-      // Ordinary users: owner only. The pre-existing admin wildcard at the bottom of this file still matches every path, including these.
+      // Preserve documented administrator inspection without granting project edits.
       function builderVersion(version) {
         return version is map
           && version.keys().hasOnly(['version', 'savedAt', 'main'])
@@ -152,7 +187,7 @@ service cloud.firestore {
           && (widgets.size() < 12 || builderWidget(widgets[11]));
       }
       match /builderProjects/{projectId} {
-        allow read: if isOwner(userId);
+        allow read: if isOwner(userId) || isAdmin();
         allow create, update: if verifiedOwner(userId)
           && projectId.matches('^p[a-z0-9]{8,24}$')
           && request.resource.data.keys().hasOnly(['name', 'description', 'category', 'version', 'visibility', 'authorUid', 'main', 'updatedAt', 'versions'])
@@ -176,7 +211,7 @@ service cloud.firestore {
         allow delete: if isOwner(userId);
       }
       match /builderInstalls/{documentId} {
-        allow read: if isOwner(userId);
+        allow read: if isOwner(userId) || isAdmin();
         allow create, update: if verifiedOwner(userId)
           && documentId == 'current'
           && request.resource.data.keys().hasOnly(['widgets'])
@@ -268,8 +303,9 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // All unlisted collections, including server-only entitlements, are closed to clients.
     match /{document=**} {
-      allow read, write: if isAdmin();
+      allow read, write: if false;
     }
   }
 }

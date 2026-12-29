@@ -90,8 +90,8 @@
       }
     }, true);
     addEventListener('message', e => {
-      if (e.origin !== location.origin || !e.data || !e.data.fynxAuth) return;
-      if (e.data.fynxAuth === 'size' && e.data.height) frame.style.height = Math.min(Math.max(e.data.height, 360), 1200) + 'px';
+      if (overlay.hidden || e.source !== frame.contentWindow || e.origin !== location.origin || !e.data || !e.data.fynxAuth) return;
+      if (e.data.fynxAuth === 'size' && Number.isFinite(e.data.height)) frame.style.height = Math.min(Math.max(e.data.height, 360), 1200) + 'px';
       if (e.data.fynxAuth === 'close') hide();
       // Only a sign-in form cached before the provider() hand-off still asks for the full page.
       if (e.data.fynxAuth === 'navigate' && typeof e.data.url === 'string' && /^\/auth\/(login|signup)(?:\.html)?\?/.test(e.data.url)) location.assign(e.data.url);

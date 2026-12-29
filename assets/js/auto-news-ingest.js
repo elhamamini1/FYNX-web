@@ -22,7 +22,7 @@
       if (window.FynxMonitor && window.FynxMonitor.report) {
         window.FynxMonitor.report('notification', 'auto-ingest', err || new Error(msg));
       }
-      if (location.search.includes('debug=1') || window.__fynxDebug) {
+      if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && window.__fynxDebug === true) {
         console.info('[FYNX auto-ingest]', msg, err || '');
       }
     } catch (_) {}

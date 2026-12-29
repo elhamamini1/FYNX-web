@@ -6,6 +6,10 @@ on:
       - 'package-lock.json'
       - 'backend/package.json'
       - 'backend/package-lock.json'
+      - 'backend/research-runtime/package.json'
+      - 'backend/research-runtime/package-lock.json'
+      - 'scripts/edge-lint/package.json'
+      - 'scripts/edge-lint/package-lock.json'
       - '.github/workflows/dependency-audit.yml'
   workflow_dispatch:
 permissions:
@@ -28,6 +32,14 @@ jobs:
         if: ${{ always() }}
         working-directory: backend
         run: npm audit --audit-level=high
+      - name: Audit locked research function dependencies
+        if: ${{ always() }}
+        working-directory: backend/research-runtime
+        run: npm audit --audit-level=high
+      - name: Audit isolated lint tool dependencies
+        if: ${{ always() }}
+        working-directory: scripts/edge-lint
+        run: npm audit --audit-level=high
       - name: Audit browser test harness dependency tree
         if: ${{ always() }}
         run: |
@@ -44,9 +56,9 @@ jobs:
           set -euo pipefail
           out="$RUNNER_TEMP/fynx-audit-candidates"
           mkdir -p "$out"
-          for scope in root backend; do
+          for scope in root backend backend/research-runtime scripts/edge-lint; do
             source_dir="$GITHUB_WORKSPACE"
-            if [ "$scope" = backend ]; then source_dir="$source_dir/backend"; fi
+            if [ "$scope" != root ]; then source_dir="$source_dir/$scope"; fi
             work="$(mktemp -d)"
             mkdir -p "$out/$scope"
             cp "$source_dir/package.json" "$source_dir/package-lock.json" "$work/"

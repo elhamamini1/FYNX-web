@@ -3,12 +3,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const out = path.join(root, 'dist');
+const {checkEntry, checkTree} = require('./public-file-policy.cjs');
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 const directories = ['.well-known', 'api', 'assets', 'edge-radar', 'profile', 'auth', 'home', 'learn', 'markets', 'news', 'resources', 'tools', 'intelligence', 'enterprise', 'finance-map', 'personal-finance', 'corporate-finance', 'public-finance', 'financial-system', 'crypto', 'research', 'billionaires'];
-for (const dir of directories) if (fs.existsSync(path.join(root, dir))) fs.cpSync(path.join(root, dir), path.join(out, dir), { recursive: true });
+for (const dir of directories) if (fs.existsSync(path.join(root, dir))) fs.cpSync(path.join(root, dir), path.join(out, dir), { recursive: true, filter: file => checkEntry(root, file, true) });
 for (const file of fs.readdirSync(root, { withFileTypes: true })) {
-  if (file.isFile() && (/\.(html|css|js|png|ico|svg|xml)$/.test(file.name) || ['robots.txt', 'ads.txt', 'CNAME', '.nojekyll'].includes(file.name))) {
+  if (file.isFile() && (/\.(html|css|png|ico|svg|xml)$/.test(file.name) || ['demo-mode.js', 'firebase-messaging-sw.js', 'fynx-nav.js', 'fynx-usercard.js', 'script.js'].includes(file.name) || ['robots.txt', 'ads.txt', 'CNAME', '.nojekyll'].includes(file.name))) {
     fs.copyFileSync(path.join(root, file.name), path.join(out, file.name));
   }
 }
@@ -46,4 +47,6 @@ for (const privatePath of ['backend', 'docs', 'ops', 'scripts', 'node_modules', 
 }
 require('./publisher-release.cjs').prepare(out);
 require('./package-wallet.cjs')(path.join(root, 'wallet'), path.join(out, 'wallet'));
+require('./account-script-policy.cjs').protectScreens(out);
+checkTree(out);
 console.log('Packaged static website in dist; Firebase server source is excluded.');

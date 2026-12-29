@@ -127,7 +127,17 @@ test('gateway responses carry defensive headers',async()=>{
 
 test('workspace bootstrap advertises the deployed scopes without changing existing keys',async()=>{
  const w=seeded(),before=JSON.stringify(w.docs.get(`fynxDeveloperKeys/${hash(KEY('d'))}`));
- const result=await w.workspace({action:'bootstrap',environment:'test'},{auth:{uid:'alice'}});
+ const result=await w.workspace({action:'bootstrap',environment:'test'},{auth:{uid:'alice',token:{auth_time:1767225600}}});
  assert.deepEqual([...result.supported_scopes],[...require('./developer-access.cjs').SCOPES]);
  assert.equal(JSON.stringify(w.docs.get(`fynxDeveloperKeys/${hash(KEY('d'))}`)),before);
+});
+
+test('developer workspace rejects revoked and anonymous sessions before key management',async()=>{
+ const w=seeded(), user=w.users.get('alice');
+ user.tokensValidAfterTime = new Date(1767225600000).toISOString();
+ const before = w.docs.size;
+ for(const token of [{},{auth_time:1767225599},{auth_time:1767225600,firebase:{sign_in_provider:'anonymous'}}]){
+  await assert.rejects(w.workspace({action:'createKey',environment:'test'},{auth:{uid:'alice',token}}),{code:'unauthenticated'});
+ }
+ assert.equal(w.docs.size,before);
 });

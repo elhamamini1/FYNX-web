@@ -43,7 +43,7 @@ Panel placement uses the same per-device layout store as the rest of the termina
 This repository has no `firebase.json`. Do not run `firebase deploy` from FYNX-web. Production rules are released from the existing functions project (see [backend/README.md](../backend/README.md)).
 
 1. Download the live rules (`firebase firestore:rules:get --project fynx-c7a28` or the Firebase console) and save that file. It is the rollback copy.
-2. Diff the live rules against `backend/rules/firestore.rules`. The repo change is an insertion inside `match /users/{userId}` only. It does not delete or rewrite any existing match.
+2. Diff the live rules against `backend/rules/firestore.rules`. Review the Builder section separately from account, administrator and other shared rule changes.
 3. If production has diverged, do not replace the whole ruleset. Copy only the `builderVersion`, `builderVersions`, `builderWidget`, and `builderWidgets` functions, plus the `builderProjects` and `builderInstalls` matches, into the live `match /users/{userId}` block.
 4. Only when the file you are about to publish matches that reviewed result, from the Firebase directory whose rules file is exactly that file:
 
@@ -57,7 +57,7 @@ Rollback is the same command with the saved live file put back in place. It is r
 
 5. Sign in with a non-admin account. Save a project, reload, Run, and add it to the desk. Sign in as a second account and confirm that project and panel are absent. Remove the install.
 
-The existing admin wildcard still allows an administrator to read these documents, the same as the rest of the database. This release does not change that.
+The website source grants administrators with a trusted claim explicit read access to Builder records. Review overlapping deployed matches separately because Firestore combines permissions from all matching rules.
 
 ## Not in this release
 

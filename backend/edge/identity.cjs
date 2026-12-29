@@ -1,6 +1,6 @@
 'use strict';
 const crypto=require('node:crypto');
-const {fail,engine}=require('../quant/common.cjs');
+const {fail,engine,publicError}=require('../quant/common.cjs');
 const {readBody}=require('../quant/api.cjs');
 const {createNotificationService,timezone}=require('./notifications.cjs');
 const hash=value=>crypto.createHash('sha256').update(value).digest('hex');
@@ -119,7 +119,7 @@ function createProtectionService({store,verifyIdentity=verifyEdgeUser,env=proces
       else if(route.startsWith('alerts/')&&req.method==='DELETE'){const id=route.slice(7),old=await store.get('alerts',user.uid+':'+id);if(!old)throw fail('Alert not found.',404);await store.put('alerts',user.uid+':'+id,{...old,enabled:false,emailEnabled:false});json(res,200,{deleted:true});}
       else if(route==='notifications'&&req.method==='GET')json(res,200,{notifications:(await store.scan('notifications')).filter(n=>n?.uid===user.uid).sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).slice(0,100)});
       else throw fail('Unsupported Edge operation.',405);
-    }catch(e){json(res,e.status||500,{error:e.status?e.message:'Edge account service is temporarily unavailable.',code:e.code||'EDGE_ACCOUNT_ERROR'});}return true;
+    }catch(e){const safe=publicError(e,'Edge account service is temporarily unavailable.','EDGE_ACCOUNT_ERROR');json(res,safe.status,safe.body);}return true;
   }
   return {handle,createToken,receive,guardFor,preferencesFor,pruneHeartbeats,processSnapshot:notifications.processSnapshot,sendDigest:notifications.sendDigest,notifications};
 }

@@ -105,8 +105,8 @@ function canManage(actorRole, targetRole) {
 const text = (value, max) => String(value ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 const EMAIL = /^[^\s@<>()[\]\\,;:"]{1,64}@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i;
 function email(value, field = 'Email') {
-  const v = String(value ?? '').trim().toLowerCase();
-  if (v.length > 254 || !EMAIL.test(v)) fail('invalid-argument', `${field} must be a valid email address.`);
+  const v = typeof value === 'string' ? value.trim().toLowerCase() : '';
+  if (!v || /[\x00-\x1f\x7f]/.test(value) || v.length > 254 || !EMAIL.test(v)) fail('invalid-argument', `${field} must be a valid email address.`);
   return v;
 }
 function orgName(value) {
@@ -295,6 +295,9 @@ function auditEntry({ at, actor, action, target = null, details = {} }) {
 
 // ---------- enterprise inquiries ----------
 function inquiry(input) {
+  for (const field of ['name', 'company', 'role', 'firmType', 'size', 'message', 'website_confirm']) {
+    if (input?.[field] != null && typeof input[field] !== 'string') fail('invalid-argument', 'Invalid inquiry field.');
+  }
   if (String(input?.website_confirm ?? '') !== '') fail('invalid-argument', 'Request rejected.');   // honeypot
   const out = {
     name: text(input?.name, 100),
@@ -310,7 +313,7 @@ function inquiry(input) {
   if (out.name.length < 2) fail('invalid-argument', 'Add your name.');
   if (out.company.length < 2) fail('invalid-argument', 'Add your organization name.');
   const interests = Array.isArray(input?.interests) ? input.interests : [];
-  out.interests = [...new Set(interests.filter(i => Object.prototype.hasOwnProperty.call(INTERESTS, i)))];
+  out.interests = [...new Set(interests.filter(i => typeof i === 'string' && Object.prototype.hasOwnProperty.call(INTERESTS, i)))];
   if (!out.interests.length) fail('invalid-argument', 'Choose at least one area of interest.');
   if (out.message.length < 20) fail('invalid-argument', 'Describe what you need in at least 20 characters.');
   if (!out.consent) fail('invalid-argument', 'Confirm that FYNX may contact you about this inquiry.');

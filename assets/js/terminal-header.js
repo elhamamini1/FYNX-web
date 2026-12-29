@@ -652,7 +652,7 @@
     // Auto news ingestion (uses existing ingestNewsNotifications).
     if (!document.querySelector('script[data-fynx-auto-news]')) {
       const s = document.createElement('script');
-      s.src = '/assets/js/auto-news-ingest.js?v=20261210-account-home-trader-1';
+      s.src = '/assets/js/auto-news-ingest.js?v=20261228-security-1';
       s.defer = true;
       s.dataset.fynxAutoNews = '1';
       document.head.append(s);

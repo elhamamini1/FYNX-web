@@ -146,3 +146,20 @@ test('the two-step prompt keeps focus and Escape does not close the sign-in wind
     assert.equal(ui.window.document.querySelector('.fx-signin').hidden, false);
   } finally { ui.close(); }
 });
+
+test('only the active same-origin sign-in frame can send modal messages', () => {
+  const ui = mount();
+  try {
+    ui.window.FynxAuth.open('login');
+    const frame = ui.window.document.querySelector('.fx-signin iframe');
+    const send = (source,origin,height) => ui.window.dispatchEvent(new ui.window.MessageEvent('message',{
+      source,origin,data:{fynxAuth:'size',height}
+    }));
+    send(ui.window,ui.window.location.origin,500);
+    send(frame.contentWindow,'https://other.example',500);
+    send(frame.contentWindow,ui.window.location.origin,'500');
+    assert.equal(frame.style.height,'');
+    send(frame.contentWindow,ui.window.location.origin,500);
+    assert.equal(frame.style.height,'500px');
+  } finally { ui.close(); }
+});

@@ -20,6 +20,11 @@ jobs:
       - run: node --test scripts/test-release-assets.cjs scripts/test-terminal-route-history.cjs scripts/test-terminal-portfolio-saved-state.cjs scripts/test-terminal-scanner-saved-state.cjs scripts/test-news-reader-links.cjs scripts/test-news-preferences-storage-clear.cjs
       - run: node scripts/package-static.cjs
       - run: node scripts/test-site-http.cjs
+      - name: Verify authentication, browser policies, file exclusions and service limits
+        run: |
+          cp dist/assets/config/url-routes.json cloudflare/domains/url-routes.json
+          node --test cloudflare/domains/test.mjs scripts/test-security-controls.cjs scripts/test-auth-launcher-modal.cjs
+          node scripts/test-account-policy.mjs
       - name: Validate editions and publisher identity
         run: |
           node scripts/test-adsense-verification.cjs
@@ -36,6 +41,7 @@ jobs:
           PREVIEW_PID=$!
           trap 'kill "$PREVIEW_PID"' EXIT
           export FYNX_CHROMIUM_PATH="$(command -v google-chrome || command -v chromium)"
+          node scripts/test-security-browser.mjs
           node scripts/test-site-browser.cjs
           node scripts/test-product-seo-browser.cjs
       - uses: actions/upload-artifact@v4

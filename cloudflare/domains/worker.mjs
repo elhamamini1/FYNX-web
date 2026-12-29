@@ -1,3 +1,4 @@
+import {secureResponse} from './security.mjs';
 import {retained,business,forward,data,productLinks,sitemap} from './sections.mjs';
 import routes from './url-routes.json' with {type:'json'};
 import {permanentRedirect} from './redirects.mjs';
@@ -37,6 +38,9 @@ function wwwRedirect(url) {
   return new Response(null,{status:301,headers:{Location:url.href,'Cache-Control':'private, no-store'}});
 }
 export async function handle(request, env, originFetch=fetch) {
+  return secureResponse(request, await route(request,env,originFetch));
+}
+async function route(request, env, originFetch=fetch) {
   const url=new URL(request.url), host=url.hostname;
   const target=origins.get(host);
   if (!target && host!=='www.'+main) return new Response('Unknown site',{status:404});

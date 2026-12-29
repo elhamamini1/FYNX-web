@@ -39,3 +39,16 @@ __pycache__/
 
 .deploy-growth/
 .deploy-work/
+
+# Local service credentials and development exports
+*.key
+*.p12
+*.pfx
+*.private.pem
+*service-account*.json
+*serviceAccount*.json
+*firebase-adminsdk*.json
+credentials.json
+.npmrc
+*.log
+*.sqlite*

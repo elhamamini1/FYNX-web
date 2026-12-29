@@ -56,9 +56,9 @@ function billing(options={}){
  const prices={[IDS.developer.base]:base('developer'),[IDS.developer.overage]:over('developer'),[IDS.business.base]:base('business'),[IDS.business.overage]:over('business'),...options.prices};
  const stripe={subscriptions:{list:async()=>({data:options.subs||[]})},prices:{retrieve:async id=>prices[id]},customers:{create:async()=>({id:'cus_owner'})},invoices:{list:async()=>({data:[]})},checkout:{sessions:{list:async()=>({data:options.sessions||[]}),retrieve:async()=>({status:'expired'}),create:async(args,o)=>{calls.push([args,o]);return {id:'cs',url:'https://checkout.stripe.com/x'};}}}};
  class HttpsError extends Error{constructor(code,message){super(message);this.code=code;}}
- const stubs={'firebase-functions/v1':{https:{HttpsError},runWith:()=>({https:{onCall:f=>f}})},'firebase-functions/logger':{info(){},error(){}},'firebase-admin':{firestore:()=>db,auth:()=>({getUser:async()=>({email:'o@example.invalid',emailVerified:true})})},stripe:function(){return stripe;}};
+ const stubs={'firebase-functions/v1':{https:{HttpsError},runWith:()=>({https:{onCall:f=>f}})},'firebase-functions/logger':{info(){},error(){}},'firebase-admin':{firestore:()=>db,auth:()=>({getUser:async uid=>({uid,email:'o@example.invalid',emailVerified:true})})},stripe:function(){return stripe;}};
  const module={exports:{}};vm.runInNewContext(fs.readFileSync(__dirname+'/developer-billing.cjs','utf8'),{module,exports:module.exports,require:n=>stubs[n]||require(n),Date,process:{env:{FYNX_API_STRIPE_SECRET_KEY:'sk_live_UNIT_TEST_ONLY'}}});
- return {records,calls,refresh:()=>module.exports.refresh('owner',true),call:data=>module.exports._test.billing(data,{auth:{uid:'owner'}})};
+ return {records,calls,refresh:()=>module.exports.refresh('owner',true),call:data=>module.exports._test.billing(data,{auth:{uid:'owner',token:{auth_time:Math.floor(Date.now()/1000)}}})};
 }
 test('checkout sells the configured tier with base and metered prices, tagged with the tier',async()=>{
  plans._configure(IDS);const h=billing();
