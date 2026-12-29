@@ -7,6 +7,7 @@ on:
     branches: [main]
     paths:
       - 'scripts/refresh-market-discovery.cjs'
+      - 'scripts/economics/*.cjs'
       - '.github/workflows/refresh-market-discovery.yml'
 permissions:
   contents: write
@@ -22,6 +23,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Verify economic calculations
+        run: node --test scripts/economics/*.test.cjs
       - name: Refresh observations and preserve source dates
         run: |
           set -euo pipefail

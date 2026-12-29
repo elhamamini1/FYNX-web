@@ -1,0 +1,66 @@
+// FYNX Finance World | Economic data for Excel Power Query
+// Paste the entire file in a blank query's Advanced Editor. Choose Anonymous.
+// Edit Requested to select one or more economic series. Keep IDs case-sensitive.
+// Other common choices: "PAYEMS", "DGS10", "DGS2", "T10Y2Y".
+// Check the published snapshot for "gdp-growth", "pce-yoy", "m2", "housing-starts".
+// A reported 4% is stored as 4. Keep the numeric format in Excel.
+// Refresh the workbook to check for new releases and corrections.
+let
+    Requested = {"UNRATE", "CPIAUCSL"},
+    Snapshot = Json.Document(Web.Contents(
+        "https://raw.githubusercontent.com/elhamamini1/FYNX-web/market-discovery-data/economy.json",
+        [Timeout = #duration(0, 0, 0, 45)]
+    )),
+    NowUTC = DateTimeZone.FixedUtcNow(),
+    AgeDays = [Daily = 8, Weekly = 24, Monthly = 95, Quarterly = 200],
+    NoticeBLS = "BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov.",
+    Allowed = (url as text) as logical =>
+        List.AnyTrue(List.Transform({
+            "data.bls.gov", "home.treasury.gov", "fiscaldata.treasury.gov",
+            "www.federalreserve.gov", "www.bea.gov", "oui.doleta.gov",
+            "www.census.gov", "www.fhfa.gov", "www.eia.gov"
+        }, (host) => Text.StartsWith(url, "https://" & host & "/"))),
+    Day = (d as text) as date => Date.FromText(d, [Format = "yyyy-MM-dd", Culture = "en-US"]),
+    RowsFor = (id as text) as list =>
+        let
+            Raw = Record.FieldOrDefault(Snapshot[series], id, null),
+            Data = if Raw = null then error ("Series missing from the public snapshot: " & id)
+                else if not Allowed(Raw[url]) then error ("Unsupported source for this query: " & id)
+                else if List.IsEmpty(Raw[data]) then error ("No observations for " & id)
+                else Raw,
+            First = Day(List.First(Data[data]){0}),
+            Latest = Day(List.Last(Data[data]){0}),
+            Late = NowUTC - DateTime.AddZone(DateTime.From(Latest), 0) >
+                #duration(Record.Field(AgeDays, Data[frequency]), 0, 0, 0),
+            History = Record.FieldOrDefault(Data, "backfill", null),
+            AsRows = (block as record, points as list, earlier as logical) as list =>
+                let
+                    Retrieved = DateTimeZone.ToUtc(DateTimeZone.FromText(block[retrieved])),
+                    Old = Record.FieldOrDefault(Snapshot, "stale", false)
+                        or Record.FieldOrDefault(Data, "stale", false)
+                        or Record.FieldOrDefault(block, "stale", false)
+                        or (NowUTC - Retrieved > #duration(3, 0, 0, 0)) or Late,
+                    Notice = if Text.StartsWith(block[url], "https://data.bls.gov/") then NoticeBLS else ""
+                in
+                    List.Transform(points, (p) => [
+                        SeriesID = id, Indicator = Data[name], ObservationDate = Day(p{0}),
+                        Value = if p{1} is number then p{1} else error ("Invalid observation in " & id),
+                        Unit = Data[unit], Frequency = Data[frequency], LatestObservation = Latest,
+                        Stale = Old, RetrievedUTC = DateTimeZone.RemoveZone(Retrieved),
+                        Source = block[source], SourceURL = block[url], EarlierHistory = earlier,
+                        Definition = Record.FieldOrDefault(Data, "description", ""),
+                        SourceNotice = Notice
+                    ]),
+            Prior = if History = null or not Allowed(History[url]) then {}
+                else AsRows(History, List.Select(History[data], (pair) => Day(pair{0}) < First), true)
+        in
+            Prior & AsRows(Data, Data[data], false),
+    IDs = if List.IsEmpty(Requested) then error "Select at least one series." else List.Distinct(Requested),
+    Rows = List.Combine(List.Transform(IDs, RowsFor))
+in
+    Table.FromRecords(Rows, type table [
+        SeriesID = text, Indicator = text, ObservationDate = date, Value = number,
+        Unit = text, Frequency = text, LatestObservation = date, Stale = logical,
+        RetrievedUTC = datetime, Source = text, SourceURL = text, EarlierHistory = logical,
+        Definition = text, SourceNotice = text
+    ])

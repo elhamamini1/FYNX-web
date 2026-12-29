@@ -1,0 +1,87 @@
+/* Dated economic readings on the shared discovery workspace */
+.md[data-market-page=economic-data] .eco-nav{gap:6px 24px;margin:0!important;align-items:stretch}
+.md .eco-nav a{color:var(--muted)!important;white-space:nowrap}
+.md .eco-nav a[aria-current]{color:var(--green)!important}
+.md .eco-lead,.md .eco-note,.md .eco-links,.md .eco-key{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px}
+.md .eco-lead{padding:16px 0 8px;justify-content:space-between;font-size:12px;color:var(--muted)}
+.md .eco-kicker{color:var(--green);font-size:11px;letter-spacing:.12em;font-weight:750;text-transform:uppercase}
+.md .eco-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-block:1px solid var(--line);background:var(--paper)}
+.md .eco-strip:empty{display:none}
+.md .eco-strip button{padding:14px;display:block;border:0;border-radius:0;box-shadow:inset 1px 0 var(--line);white-space:normal;text-align:left}
+.md .eco-strip button:nth-child(5n+1){box-shadow:none}
+.md .eco-strip button[aria-pressed=true]{background:var(--soft);box-shadow:inset 0 -3px var(--green)}
+.md .eco-cell>span{display:block;font-size:13px;font-weight:650}
+.md .eco-cell small{font-size:11px;line-height:1.45}
+.md .eco-value{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:7px 0}
+.md .eco-value b{font-size:clamp(19px,1.7vw,26px);line-height:1.2;letter-spacing:-.04em}
+.md .eco-value .md-spark{width:36%;height:26px;color:var(--green)!important}
+.md .eco-note{justify-content:space-between;font-size:13px;margin:12px 0}
+.md .eco-note>.md-meta{max-width:72ch}
+.md .eco-note>.md-tools{gap:2px 14px}
+.md .eco-note .md-tools a{padding:6px 0}
+.md .eco-save{color:var(--green)}
+.md .md-chooser>small{margin:12px 0 0}
+.md .eco-brief{background:var(--soft);border-inline-start:3px solid var(--green);padding:16px 18px;margin:0 0 16px}
+.md .eco-brief ol{font-size:14px;line-height:1.55;padding-inline-start:18px;margin:10px 0}
+.md .eco-brief li+li{margin-top:5px}
+.md .eco-brief .md-tools,.md .eco-links{font-size:13px;margin:10px 0 0}
+.md .eco-brief summary,.md .eco-revisions summary{font-weight:650;font-size:13px;cursor:pointer;padding:10px 0 4px;color:var(--green)}
+.md .eco-brief input{flex:1}
+.md .eco-answer:not(:empty){padding:12px 0;font-size:14px;overflow-wrap:anywhere}
+.md .eco-end{border-top:2px solid var(--fynx-text);padding:20px 0;margin:24px 0 0}
+.md .eco-events{margin-top:12px;--fc-text:var(--fynx-text);--fc-muted:var(--muted);--fc-line:var(--line);--fc-accent:var(--green)}
+.md .eco-events button{white-space:normal}
+.md .eco-map svg{display:block;max-width:910px;width:100%;margin:auto}
+.md .eco-map path{stroke:var(--paper);stroke-width:.45}
+.md .eco-map path:hover{stroke:var(--fynx-text);stroke-width:1.2}
+.md .eco-map{margin-block:12px 18px}
+.md .eco-map .eco-key{gap:4px}
+.md .eco-map .eco-key i{width:22px;height:10px}
+.md .eco-map .eco-key p{margin:0 6px}
+.md[data-market-page=economic-data] .md-source{border:1px solid var(--line);overflow-wrap:anywhere}
+.md[data-market-page=economic-data] .md-source p+p{margin-top:6px}
+.md[data-market-page=economic-data] .md-source>a{font-size:12px}
+.md[data-market-page=economic-data] .md-graph>.md-tools{gap:8px}
+.md[data-market-page=economic-data] .md-series-row{grid-template-columns:minmax(0,1fr) minmax(32px,15%) auto}
+.md[data-market-page=economic-data] .md-series-row strong{font-size:12px}
+@media(max-width:1060px){
+ .md .eco-strip{grid-template-columns:repeat(auto-fit,minmax(164px,1fr))}
+ .md .eco-strip button{padding:11px}
+ .md[data-market-page=economic-data] .md-series-row{grid-template-columns:minmax(0,1fr) auto}
+ .md[data-market-page=economic-data] .md-series-row svg{display:none}
+}
+@media(max-width:780px){
+ .md[data-market-page=economic-data] .eco-nav{gap:0 17px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+ .md .eco-strip{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin}
+ .md .eco-strip button{flex:0 0 174px;scroll-snap-align:start}
+ .md .eco-cell>span{font-size:12px}
+ .md .eco-value b{font-size:21px}
+ .md .eco-lead{gap:4px;padding-top:12px}
+ .md .eco-note{display:block;margin:10px 0}
+ .md .eco-brief{padding:12px}
+ .md[data-market-page=economic-data] .md-title{padding:14px 0 8px}
+ .md[data-market-page=economic-data] .md-title p{font-size:14px}
+ .md[data-market-page=economic-data] .md-title h1{font-size:26px!important}
+ .md[data-market-page=economic-data] .md-catalog{max-height:190px;margin-top:6px}
+ .md[data-market-page=economic-data] .md-catalog button{padding:9px 6px}
+ .md[data-market-page=economic-data] .md-tools select,.md[data-market-page=economic-data] .md-tools input{font-size:16px}
+ .md[data-market-page=economic-data] .md-graph>.md-tools label{flex-basis:132px}
+ .md[data-market-page=economic-data] .md-tabs button{padding:8px 10px}
+ .md .eco-events .fc-row{font-size:13px}
+}
+/* Keep the shared publishing shell from applying article-size spacing here. */
+html body.research-page main#main.md[data-market-page=economic-data] .md-title h1{font-size:clamp(26px,2.7vw,38px)!important;line-height:1.1!important;letter-spacing:-.04em!important;margin:0 0 6px!important}
+.md[data-market-page=economic-data] .eco-nav a{flex:none}
+.md .eco-value b{white-space:nowrap}
+.md .eco-value .md-spark{flex:1 1 35%;min-width:0}
+.md .eco-strip button{align-content:start}
+.md[data-market-page=economic-data] .eco-brief .md-tools a{padding:6px 0}
+@media(max-width:780px){
+ .md[data-market-page=economic-data] .eco-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;font-size:12px;align-items:stretch}
+ .md[data-market-page=economic-data] .eco-nav a{display:grid;place-items:center;white-space:normal;text-align:center;padding:8px 2px;line-height:1.2;min-height:42px}
+ .md[data-market-page=economic-data] .eco-nav a[aria-current]{background:var(--soft)}
+ .md[data-market-page=economic-data] .md-title p{font-size:13px;line-height:1.45}
+ .md[data-market-page=economic-data] .md-commands button{font-size:13px;padding:7px 12px;min-height:36px}
+}
+.md .eco-notices:not(:empty){display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;background:var(--soft);border-inline-start:3px solid var(--green);margin-bottom:12px}
+.md .md-chooser .md-extend{font-size:12px;padding:12px}

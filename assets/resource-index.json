@@ -1980,11 +1980,11 @@
   },
   {
     "url": "/markets/economic-data",
-    "title": "Economic data explorer – US prices, jobs and yields",
-    "description": "Chart US inflation, labor markets and interest rates. Compare series, change the date range and download observations from the original agencies.",
+    "title": "Economic data explorer – Growth, liquidity and recession indicators",
+    "description": "Track inflation, jobs, credit and growth. Compare economic history, monitor liquidity and recession indicators, and save your own dashboard.",
     "category": "Tools",
     "topic": "",
-    "keywords": "Economic data explorer Working with economic data market tools Economic data FRED BLS CPI UNRATE SOFR treasury yields"
+    "keywords": "Economic data explorer Working with economic data market tools Economic data FRED BLS CPI UNRATE SOFR treasury yields M2 GDP PCE liquidity recession Sahm credit revisions"
   },
   {
     "url": "/markets/filings",
