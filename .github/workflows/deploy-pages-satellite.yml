@@ -66,18 +66,21 @@ jobs:
           fi
 
       - name: Write runtime satellite config
+        id: satellite
         env:
           MAPTILER_API_KEY: ${{ secrets.MAPTILER_API_KEY }}
         run: |
           mkdir -p assets/config
           python3 - << 'PY'
-          import json, os, re
+          import hashlib, json, os, re
           key = os.environ["MAPTILER_API_KEY"].strip()
           if not re.fullmatch(r"[A-Za-z0-9_-]{8,128}", key) or key.upper().startswith(("YOUR_", "REPLACE_", "EXAMPLE")):
             raise SystemExit("MAPTILER_API_KEY is missing or invalid")
           style = "https://api.maptiler.com/maps/satellite/style.json?key=" + key
           with open("assets/config/satellite.json", "w") as f:
             json.dump({"style": style, "provider": "maptiler"}, f)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print("fingerprint=" + hashlib.sha256(key.encode()).hexdigest(), file=out)
           print("Wrote assets/config/satellite.json (key not printed)")
           PY
 
@@ -111,6 +114,8 @@ jobs:
         run: node scripts/audit-publication.cjs dist
 
       - name: Check the final public artifact for secrets
+        env:
+          SATELLITE_BROWSER_KEY_SHA256: ${{ steps.satellite.outputs.fingerprint }}
         run: bash scripts/ci-secret-scan.sh release
 
       - name: Upload site artifact

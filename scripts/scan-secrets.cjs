@@ -22,9 +22,13 @@ const labels = new Set([
   'fynx-volatility-regime-v1', 'fynx-yield-curve-move-v1', 'fynx_intel_saved_v1',
   'fynx_forex_presets_v1', 'fynx_trader_journal_v1'
 ]);
-function reviewed({RuleID, Secret, File, Match}) {
+function reviewed({RuleID, Secret, File, Match}, satelliteFingerprint) {
   if (publicIds.get(RuleID)?.has(createHash('sha256').update(Secret).digest('hex'))) return true;
   if (RuleID !== 'generic-api-key') return false;
+  // Only the expected, intentionally public map identifier in the generated
+  // style URL may pass. Other credentials or copies elsewhere still fail.
+  if (satelliteFingerprint && File === 'dist/assets/config/satellite.json' &&
+      createHash('sha256').update(Secret).digest('hex') === satelliteFingerprint) return true;
   if (labels.has(Secret)) return true;
   // Legacy market-hours preference constant and one retired article map ID.
   if (File === 'tools/market-hours.html' && createHash('sha256').update(Secret).digest('hex') ===
@@ -53,7 +57,14 @@ function scan(mode) {
   if (![0,17].includes(result.status)) throw Error('Gitleaks did not complete');
   const findings = JSON.parse(result.stdout.toString());
   if (!Array.isArray(findings) || (result.status === 17 && !findings.length)) throw Error('Invalid scan report');
-  const unknown = findings.filter(item => !reviewed(item));
+  const fingerprint = mode === 'release' ? process.env.SATELLITE_BROWSER_KEY_SHA256 : undefined;
+  if (fingerprint) {
+    const config = JSON.parse(require('node:fs').readFileSync('dist/assets/config/satellite.json','utf8'));
+    const key = /^https:\/\/api\.maptiler\.com\/maps\/satellite\/style\.json\?key=([A-Za-z0-9_-]{8,128})$/.exec(config.style)?.[1];
+    if (!key || Object.keys(config).length !== 2 || config.provider !== 'maptiler' ||
+        createHash('sha256').update(key).digest('hex') !== fingerprint) throw Error('Unexpected map configuration');
+  }
+  const unknown = findings.filter(item => !reviewed(item, fingerprint));
   console.log(mode, 'scan checked', findings.length, 'matches;', unknown.length, 'need review;', files.length, 'private files tracked.');
   for (const file of files) console.error('Private filename:', JSON.stringify(file));
   for (const item of unknown.slice(0,30)) console.error(item.RuleID, JSON.stringify(item.File), item.StartLine);

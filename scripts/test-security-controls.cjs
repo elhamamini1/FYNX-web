@@ -81,3 +81,14 @@ test('notification debugging requires a local host and explicit developer flag',
   assert.doesNotMatch(source,/debug=1/);
   assert.match(source,/test\(location.hostname\) && window.__fynxDebug === true/);
 });
+
+test('release scan only permits the expected map key in the generated browser file', () => {
+  const crypto = require('node:crypto');
+  const item = {RuleID:'generic-api-key',File:'dist/assets/config/satellite.json',Secret:crypto.randomBytes(15).toString('hex')};
+  const expected=crypto.createHash('sha256').update(item.Secret).digest('hex');
+  assert.equal(reviewed(item),false);
+  assert.equal(reviewed(item,expected),true);
+  assert.equal(reviewed({...item,Secret:'unexpected'},expected),false);
+  assert.equal(reviewed({...item,File:'dist/assets/data/other.json'},expected),false);
+  assert.equal(reviewed({...item,RuleID:'private-key'},expected),false);
+});
