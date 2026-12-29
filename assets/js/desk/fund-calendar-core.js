@@ -9,9 +9,47 @@
   function rank(rows, key, direction = -1) {
     return rows.filter(r => finite(r[key])).sort((a, b) => direction * (a[key] - b[key]) || a.name.localeCompare(b.name));
   }
+  function filingURL(cik,filing) {
+    if(!Number.isSafeInteger(cik)||cik<=0||typeof filing!=='string'||!/^\d{10}-\d{2}-\d{6}$/.test(filing))return null;
+    return 'https://www.sec.gov/Archives/edgar/data/'+cik+'/'+filing.replaceAll('-','')+'/'+filing+'-index.htm';
+  }
+  const validDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&
+    new Date(s).toISOString().slice(0,10)===s && Date.parse(s)<=Date.now();
+  function fundIndex(source) {
+    if(!/^Q[1-4] \d{4}$/.test(source?.period)||!validDate(source.directory))throw Error('Missing filing edition.');
+    const index=new Map(), ambiguous=new Set();
+    for(const [filing,data] of Object.entries(source.reports||{})) {
+      if(!Array.isArray(data))continue;
+      const [cik,series,name,date,filed,assets,flow,classes]=data, url=filingURL(cik,filing);
+      if(!url||!/^S\d{9}$/.test(series)||!name||!validDate(date)||!validDate(filed)||date>filed||
+        !finite(assets)||assets<=0||!(finite(flow)||flow===null)||!classes||Array.isArray(classes))continue;
+      const report={filing,cik,series,name,date,filed,assets,flow,classes,url,period:source.period,directory:source.directory};
+      for(const [symbol,value] of Object.entries(classes)){
+        if(!/^[A-Z]{1,5}$/.test(symbol)||!(finite(value)||value===null))continue;
+        if(index.has(symbol))ambiguous.add(symbol);
+        index.set(symbol,report);
+      }
+    }
+    for(const symbol of ambiguous)index.delete(symbol);
+    if(!index.size)throw Error('No matching fund share classes.');
+    return index;
+  }
+  function fundPositions(source,report) {
+    if(!report||!filingURL(report.cik,report.filing)||report.period!==source?.period||report.directory!==source.directory)
+      throw Error('The fund filings belong to a different edition.');
+    const record=source.reports?.[report.filing];
+    if(!record)return {count:0,rows:[]};
+    const [count,positions]=record;
+    if(!Number.isSafeInteger(count)||!Array.isArray(positions)||count<positions.length||positions.length>10)throw Error('Invalid long holdings.');
+    const rows=positions.map(([name,weight,symbol])=>{
+      if(typeof name!=='string'||!name||!finite(weight)||weight<=0||symbol!==null&&!/^[A-Z][A-Z0-9.-]{0,9}$/.test(symbol))throw Error('Invalid holding.');
+      return {name,weight,symbol};
+    });
+    return {count,rows};
+  }
   function portfolios(snapshot) {
     return snapshot.rows.map(([name, assets, flow, date, cik, filing, classes]) => ({
-      name, assets, flow, date, cik, filing, classes, tickers: Object.keys(classes)
+      name, assets, flow, date, cik, filing, classes, tickers: Object.keys(classes), period:snapshot.period, directory:snapshot.directory
     })).filter(r => r.name && r.tickers.length && finite(r.assets) && r.assets > 0);
   }
   function mutual(rows, {search = '', date, size = 0, trend, order, top} = {}) {
@@ -86,5 +124,5 @@
     // ASCII event fields only, so a folded line is always within the 75-octet limit.
     return lines.map(line => line.match(/.{1,72}/g).join('\r\n ')).join('\r\n') + '\r\n';
   }
-  return {portfolios, mutual, strategies, etfs, leaders, compare, monthlies, eastern, expirations, calendar};
+  return {filingURL, fundIndex, fundPositions, portfolios, mutual, strategies, etfs, leaders, compare, monthlies, eastern, expirations, calendar};
 });

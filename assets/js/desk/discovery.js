@@ -122,7 +122,8 @@
       name.style.setProperty('--series',palette[i]);
       legend.append(div('md-key',name,v));return v;
     });
-    const fmt=v=>D.num(v,Math.abs(v)<10 && unit!=='%'?3:2)+(unit==='%'?'%':unit?' '+unit:'');
+    const annual=dates.every(d=>/^\d{4}$/.test(d));
+    const fmt=v=>annual && Math.abs(v)>=1e6 ? D.compact(v,2)+' '+unit : D.num(v,Math.abs(v)<10 && unit!=='%'?3:2)+(unit==='%'?'%':unit?' '+unit:'');
     let x,y,w,cursor,dots;
     function inspect(index) {
       const i=Math.max(0,Math.min(dates.length-1,index));
@@ -153,8 +154,9 @@
         svg.append(text(x(j),h-8,i===0?'start':i===ticks-1?'end':'middle',dates[j]));
       }
       lines.forEach((l,j)=>{
-        const d=l.data.map((r,i)=>(i?'L':'M')+x(i).toFixed(2)+' '+y(r[1]).toFixed(2)).join('');
+        const d=l.data.map((r,i)=>(i&&(!annual || +dates[i]===+dates[i-1]+1)?'L':'M')+x(i).toFixed(2)+' '+y(r[1]).toFixed(2)).join('');
         svg.append(svgEl('path',{d,fill:'none',stroke:palette[j],'stroke-width':2.1,'stroke-linejoin':'round'}));
+        if(annual)l.data.forEach((r,i)=>svg.append(svgEl('circle',{cx:x(i),cy:y(r[1]),r:3,fill:palette[j]})));
       });
       cursor=svgEl('line',{y1:6,y2:h-27,class:'md-cursor'});
       dots=lines.map((l,i)=>svgEl('circle',{r:4,fill:palette[i]}));

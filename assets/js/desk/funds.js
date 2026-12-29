@@ -27,15 +27,68 @@
       el('table', {'aria-label': label, class: fields[0][0] === '#' ? 'fc-ranked' : null}, el('thead', null, el('tr', null, fields.map(([title, number]) =>
         el('th', {scope: 'col', class: number ? 'md-num' : ''}, title)))), el('tbody', null, data)));
   }
+  const directory='/assets/data/fund-positions/', available=new Map();
+  async function retrieve(part) {
+    if(!available.has(part))available.set(part,D.getJSON(directory+part+'.json').catch(error=>{available.delete(part);throw error;}));
+    return available.get(part);
+  }
+  const safe=value=>typeof value==='string'&&/^\s*[+@=\-]/.test(value)?"'"+value:value;
+  function download(name,rows){
+    D.download('fynx-'+name+'.csv',D.csv(rows.map(r=>r.map(safe))));
+  }
+  function positions(report,symbol) {
+    const box=el('div',null);
+    async function load(){
+      box.replaceChildren(note('Reading historical positions…'));
+      try{
+        const data=await retrieve(report.filing.at(-1));
+        const {count,rows}=C.fundPositions(data,report);
+        if(!rows.length){box.replaceChildren(note('No matched long positions in this edition. Check the original filing.'));return;}
+        const weight=rows.reduce((sum,r)=>sum+r.weight,0);
+        const exportRows=()=>download(symbol+'-holdings',[
+          ['Class','Report date','Holding','Ticker as filed','Weight (%)','Source'],
+          ...rows.map(r=>[symbol,report.date,r.name,r.symbol,r.weight,C.filingURL(report.cik,report.filing)])]);
+        box.replaceChildren(el('b',null,'Largest reported long positions'),
+          note('As of '+report.date+' · '+rows.length+' of '+count.toLocaleString('en-US')+' lines · '+D.num(weight,2)+'% of net assets.'),
+          el('div',{class:'fc-lines'},rows.map(r=>el('div',null,el('span',null,r.name,r.symbol?el('small',null,r.symbol):null),el('b',null,D.num(r.weight,3)+'%')))),
+          note('Long weights can exceed 100% with leverage. These historical lines omit short positions and may include several securities of one issuer.'),
+          action('Download these holdings',exportRows));
+      }catch{box.replaceChildren(note('Could not verify positions for this filing.'),action('Retry positions',load));}
+    }
+    box.append(action('Show top holdings',load));
+    return box;
+  }
+  function etfInfo(r) {
+    const panel=el('details',{class:'fc-fund'}), box=el('div');
+    panel.append(el('summary',null,'Fund filings'),box);
+    async function load(){
+      box.replaceChildren(note('Matching the SEC share class…'));
+      try{
+        const source=await retrieve('index');
+        if(!cache.index)cache.index=C.fundIndex(source);
+        const report=cache.index.get(r.symbol);
+        if(!report){
+          box.replaceChildren(note('No unique SEC match for '+r.symbol+' in '+source.period+'. The fund may have changed tickers or filed under another form.'));return;
+        }
+        box.replaceChildren(el('b',null,report.name),
+          note('SEC N-PORT · '+report.period+' · '+report.series+' · filed '+report.filed),
+          note('Report date '+report.date+' · Net assets '+money(report.assets)+' · 3-month net flows '+money(report.flow)),
+          note(r.symbol+' class · 3-month total return '+D.pct(report.classes[r.symbol])+'. Assets and flows cover the whole series. Check the issuer and class before comparing against current prices.'),
+          D.link('SEC filing',report.url,true),' · ',D.link('Compare costs','/tools/fund-comparison'),positions(report,r.symbol));
+      }catch{box.replaceChildren(note('The SEC fund directory is unavailable.'),action('Retry',load));}
+    }
+    panel.ontoggle=()=>{if(panel.open&&!box.childNodes.length)load();};
+    return panel;
+  }
   function fundName(r, q) {
     const ticker = r.tickers.find(t => q && t.includes(q.toUpperCase().trim())) || r.tickers[0];
-    const url = 'https://www.sec.gov/Archives/edgar/data/' + r.cik + '/' + r.filing.replaceAll('-', '') + '/' + r.filing + '-index.htm';
+    const url = C.filingURL(r.cik,r.filing);
     return el('details', {class: 'fc-fund'},
       el('summary', null, r.name, el('small', null, ticker, r.tickers.length > 1 ? ' · ' + r.tickers.length + ' classes' : '')),
       el('small', null, '3-month returns to ' + r.date),
       Object.values(r.classes).includes(null) ? el('small', null, 'A dash means three complete monthly returns were unavailable.') : null,
       el('div', {class: 'fc-classes'}, r.tickers.map(t => el('span', null, t + ' ', el('b', {class: tone(r.classes[t])}, D.pct(r.classes[t]))))),
-      D.link('SEC filing', url, true), ' · ', D.link('Compare costs', '/tools/fund-comparison'));
+      url?D.link('SEC filing', url, true):'Source unavailable', ' · ', D.link('Compare costs', '/tools/fund-comparison'),url?positions(r,ticker):null);
   }
   function mutual(source, top) {
     const rows = C.portfolios(source);
@@ -62,6 +115,7 @@
     const date = select('Report date', [['', 'All dates'], ...[...new Set(rows.map(r => r.date))].sort().reverse().map(d => [d, d])], reset);
     const size = select('Net assets', [[0, 'Any size'], [1e8, '$100M+'], [1e9, '$1B+'], [1e10, '$10B+'], [1e11, '$100B+']], reset);
     const trend = select('3-month flows', [['', 'Any direction'], ['in', 'Inflows'], ['out', 'Outflows']], reset);
+    const returns = select('3-month class return', [['','Any return'],['0','Nonnegative'],['5','At least 5%'],['10','At least 10%'],['negative','Negative']], reset);
     const order = !top && select('Order by', [['assets', 'Assets ↓'], ['in', 'Net flows ↓'], ['out', 'Net flows ↑'], ['name', 'Name A–Z']], reset);
     controls.append(action('Reset', () => {
       search.value = '';
@@ -71,17 +125,26 @@
     status.textContent = 'SEC N-PORT · Historical filings, ' + source.period + ' · Ticker directory ' + source.directory +
       ' · ' + rows.length.toLocaleString('en-US') + ' portfolios. Open a name for share classes and returns.';
     function draw() {
-      const hits = C.mutual(rows, {top, date: date.value, search: search.value, size: Number(size.value), trend: trend.value, order: order?.value});
+      const query=search.value.trim().toUpperCase();
+      const eligible=rows.filter(r=>!returns.value||r.tickers.some(t=>{
+        if(query&&!r.name.toUpperCase().includes(query)&&!t.includes(query))return false;
+        const v=r.classes[t];return finite(v)&&(returns.value==='negative'?v<0:v>=Number(returns.value));
+      }));
+      const hits = C.mutual(eligible, {top, date: date.value, search: search.value, size: Number(size.value), trend: trend.value, order: order?.value});
       const conflict = ambiguous.has(search.value.trim().toUpperCase());
-      const filtered = [date.value, Number(size.value), trend.value, order && order.value !== 'assets'].filter(Boolean).length;
+      const filtered = [date.value, Number(size.value), trend.value, returns.value, order && order.value !== 'assets'].filter(Boolean).length;
       if (!controls.classList.contains('fc-expanded')) toggle.textContent = filtered ? 'Filters (' + filtered + ')' : 'Filters';
       const first = pageSize * page;
       const range = hits.length ? (first + 1) + '–' + Math.min(hits.length, first + pageSize) + ' of ' + hits.length.toLocaleString('en-US') : '0 matches';
       const heading = top ? 'Top 25 by reported net assets' : 'Mutual fund screener';
       const move = step => { page += step; draw(); out.querySelector('h2').focus(); };
+      const exportRows=()=>download('mutual-funds',[
+        ['Portfolio','Class','3-month return (%)','Series assets ($, repeated by class)','Series net flows ($, repeated by class)','Report date','SEC filing'],
+        ...hits.flatMap(r=>r.tickers.map(t=>[r.name,t,r.classes[t],r.assets,r.flow,r.date,C.filingURL(r.cik,r.filing)]))]);
       out.replaceChildren(el('div', {class: 'md-pager'},
-        el('h2', {tabindex: '-1'}, heading), el('p', {role: 'status'}, range),
+        el('h2', {tabindex: '-1'}, heading), el('p', {role: 'status'}, range),action('Download all matching portfolios',exportRows,!hits.length),
         hits.length > pageSize ? [action('Previous', () => move(-1), !page), action('Next', () => move(1), first + pageSize >= hits.length)] : []),
+        ...(returns.value?[note('A portfolio qualifies when at least one matched class passes. The export includes all classes in each matching portfolio. Series assets and flows repeat for each class.')]:[]),
         ...(conflict ? [note('More than one portfolio reports this ticker in the directory. Check the name and source filing.')] : []),
         table(heading, [['#'], ['Portfolio'], ['Net assets', true], ['3-month flows', true], ['Report date']],
           hits.slice(first, first + pageSize).map((r, i) => el('tr', null, cell(first + i + 1), cell(fundName(r, search.value)), num(money(r.assets)), num(money(r.flow), r.flow), cell(r.date)))));
@@ -102,23 +165,28 @@
     const theme = !strategy && select('Theme', [['', 'All themes'], ...(data.etfThemes || []).map(id => [id, labels[id] || data.themes?.find(t => t.id === id)?.label || id])], draw);
     const group = strategy && select('Strategy', C.strategies.map(([name], i) => [i, name]), draw);
     const base = strategy && select('Benchmark fund', [['SPY', 'SPY · S&P 500'], ['QQQ', 'QQQ · Nasdaq-100'], ['IWM', 'IWM · Russell 2000'], ['AGG', 'AGG · US bonds']], draw);
+    const search=!strategy&&el('input',{type:'search',placeholder:'Ticker or fund name',value:new URLSearchParams(location.search).get('ticker')?.slice(0,60)||'',maxlength:60,oninput:draw});
+    if(search)controls.append(el('label',null,el('span',null,'Find an ETF'),search));
     function draw() {
       const [name, ids, explanation] = C.strategies[group?.value || 0];
-      const hits = strategy ? C.compare(rows, ids, base.value, period.value) : C.leaders(rows, period.value, theme.value);
-      const heading = strategy ? name : 'Top 25 by ' + (period.value === 'day' ? 'daily' : 'one-year') + ' price change';
+      const query=search?search.value.trim().toUpperCase():'';
+      const lookup=query?rows.filter(r=>r.symbol.includes(query)||r.name.toUpperCase().includes(query)).filter(r=>!theme.value||r.themes.includes(theme.value)):[];
+      const hits = strategy ? C.compare(rows, ids, base.value, period.value) : query?
+        lookup.sort((a,b)=>Number(b.symbol===query)-Number(a.symbol===query)||a.symbol.localeCompare(b.symbol)).slice(0,25):C.leaders(rows, period.value, theme.value);
+      const heading = strategy ? name : query?'ETF matches · first 25':'Top 25 by ' + (period.value === 'day' ? 'daily' : 'one-year') + ' price change';
       const selected = [...new Set([base?.value, ...hits.map(r => r.symbol)])];
       const columns = [['ETF'], ['Price', true], ['Day', true], ['1 year', true]];
       if (strategy) columns.push(['Gap vs ' + base.value, true]);
       else columns.unshift(['#']);
       out.replaceChildren(el('div', {class: 'md-pager'}, el('h2', null, heading), el('p', {role: 'status'}, hits.length + ' funds'),
-        strategy && hits.length ? link('Compare on chart →', selected) : null),
+        strategy && hits.length ? link('Compare on chart →', selected) : null, D.link('Screen funds by risk and flows →','/screener?kind=etf')),
         ...(strategy ? [note(explanation + ' The gap is the fund’s price change minus the benchmark’s, in percentage points over ' + (period.value === 'day' ? 'one session.' : 'one year.'))] : []),
         table(heading, columns, hits.map((r, i) => el('tr', null,
           strategy ? null : cell(i + 1),
           cell(el('div', {class: 'fc-etf'},
             strategy ? link(r.symbol, [...new Set([r.symbol, base.value])])
               : el('a', {href: '/markets/trending?symbol=' + encodeURIComponent(r.symbol)}, r.symbol),
-            el('small', null, r.name))),
+            el('small', null, r.name),etfInfo(r))),
           num(D.money(r.price)), num(D.pct(r.day), r.day), num(D.pct(r.year), r.year),
           strategy ? num(finite(r.gap) ? D.num(r.gap) + ' pp' : '—', r.gap) : null))));
     }
@@ -129,6 +197,7 @@
     for (const a of tabs) if (a.hash === hash) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     const funds = hash.startsWith('#mutual'), key = funds ? 'mutual' : 'etfs';
     const previous = cache[key];
+    if(refresh){available.clear();delete cache.index;}
     const selections = refresh ? [...controls.querySelectorAll('input,select')].map(n=>n.value) : [];
     const expanded = refresh && controls.classList.contains('fc-expanded');
     status.textContent = funds ? 'Reading SEC fund filings…' : 'Loading Nasdaq ETF prices…';
@@ -147,7 +216,7 @@
           const value = selections[index];
           if (field.tagName === 'INPUT' || [...field.options].some(o=>o.value===value)) field.value = value;
         });
-        fields.at(-1)?.dispatchEvent(new Event('change'));
+        fields.filter(n=>n.tagName==='SELECT').at(-1)?.dispatchEvent(new Event('change'));
       }
     }
     try {

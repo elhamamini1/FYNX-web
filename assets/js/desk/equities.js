@@ -101,6 +101,7 @@
     const prices=dated(r),graph=div('md-graph'),reports=div('md-reports');
     const nav=tools(link('Compare',compareURL([r.symbol,'SPY'])),link('Headlines','/tools/symbol-news?q='+encodeURIComponent(r.symbol)));
     if(r.kind!=='market' && /^[A-Z0-9.]+$/.test(r.symbol))nav.append(link('Intraday chart','/markets/compare?chart='+encodeURIComponent(r.symbol)));
+    if(r.kind==='stock')nav.append(link('Financial history',compareURL([r.symbol])+'&metric=revenue'));
     if(r.kind==='stock') for(const [label,url] of [['SEC filings','/markets/filings'],['Earnings','/earnings'],['Insider trades','/insiders'],['Research score','/tools/research-score']])nav.append(link(label,url+'?symbol='+encodeURIComponent(r.symbol)));
     function draw(n) {
       graph.replaceChildren(div('md-between',el('h3',null,'Daily prices · '+unit),chipBar('History length',[['22','1M'],['64','3M'],['126','6M'],['260','1Y']],String(n),s=>draw(+s))),
@@ -286,8 +287,135 @@
     host.append(p(breadth?'Sector returns are equal-weight averages of the measured members. The extended list covers index members and selected large or active US listings.':
       'Quotes, volume and market values use Nasdaq’s delayed snapshot. Sparklines are from dated Yahoo Finance history where available and can end in a different session. A dash means the figure is unavailable. Annual ratios use SEC net income, dividends and sales for the indicated year, not trailing estimates.'));
   }
+  // On-demand only. The price view and market data load independently of SEC availability.
+  const peerRequests=new Map();
+  let directory;
+  async function companyReport(stock,shared) {
+    let cik=stock.facts?.cik;
+    if(!Number.isSafeInteger(cik)) {
+      directory??=shared.api('directory').catch(error=>{directory=null;throw error;});
+      const ticker=stock.symbol.replace('.','-');
+      cik=(await directory).companies.find(c=>c.symbol.split(', ').includes(ticker))?.cik;
+    }
+    if(!Number.isSafeInteger(cik)||cik<1)throw Error('No SEC match');
+    if(!peerRequests.has(cik)) {
+      // The desk endpoint also has share counts, operating income and interest expense.
+      // The fallback is the same research service used by Company financials.
+      const request=D.research('?action=financials&cik='+cik).then(r=>{
+        if(r?.cik!==cik||!Array.isArray(r.periods)||!r.annual)throw Error('No annual facts');
+        return r;
+      }).catch(()=>shared.financials({cik})).finally(()=>peerRequests.delete(cik));
+      peerRequests.set(cik,request);
+    }
+    return peerRequests.get(cik);
+  }
+  function annualPanel(picked,selected) {
+    const panel=el('details',{class:'md-extend',id:'annual-comparison'},el('summary',null,'Financials by year · SEC filings'));
+    const output=div('md-output'), controls=div('md-tools'), stocks=picked.filter(r=>r.kind==='stock');
+    const excluded=selected.filter(s=>!stocks.some(r=>r.symbol===s));
+    const clear=()=>set({metric:'',basis:'',years:''});
+    if(!stocks.length){clear();return null;}
+    panel.append(controls,output,tools(
+      link('Quarterly and trailing charts in Terminal →','/terminal#fchart/'+encodeURIComponent(stocks.map(r=>r.symbol).join(' '))),
+      link('Custom chart formulas in Research Assistant →','/tools/financial-research-assistant#assistant')));
+    if(excluded.length)panel.append(p('Stock financials exclude '+excluded.join(', ')+'. These symbols remain in the price comparison.'));
+    let running=false, ready=false, peers=[], chosen, basis, years;
+    function sync() {
+      if(panel.open)set({metric:chosen?.id||get('metric','revenue'),basis:basis||get('basis','level'),years:years||get('years','10')});
+    }
+    async function load() {
+      if(running||ready)return;
+      running=true;
+      output.replaceChildren(D.loading('Checking SEC annual reports…'));
+      try{
+        await Promise.all([import('../research/core.js?v=20261229-annual-1'),import('../terminal/prodesk-core.js?v=20261229-deal-flow-1')]);
+        const shared=await import('../research/shared.js?v=20261206-clean-urls-1');
+        const R=shared.C, options=C.peerMetrics(R,window.FynxProDesk);
+        chosen=options.find(m=>m.id===get('metric'))||options[0];
+        basis=choices([['level'],['index'],['growth']],get('basis'));
+        years=choices([['10'],['5'],['3']],get('years'));
+        const failed=[];
+        const results=[];
+        // Limit source pressure when the user opens a basket of six issuers.
+        for(const stock of stocks) {
+          if(!panel.isConnected)return;
+          try{
+            const prior=shared.reports.get(stock.facts?.cik);
+            const report=prior && Date.now()-Date.parse(prior.fetchedAt)<43200000 ? prior : await companyReport(stock,shared);
+            shared.reports.set(report.cik,report);
+            results.push({symbol:stock.symbol,report});
+          }catch{failed.push(stock.symbol);}
+        }
+        if(!panel.isConnected)return;
+        peers=results;
+        const fmt=(n,u)=>u==='USD'?amount(n):u==='shares'?D.compact(n,2):D.num(n,2)+(u==='%'?'%':' '+u);
+        function drawAnnual(){
+          sync();
+          const {lines,rows,unit,missing,stats}=C.peerSeries(R,peers,chosen,basis,+years);
+          const levelUnit=basis==='index'?chosen.unit:unit;
+          const chartValue=r=>lines.find(s=>s.name===r.symbol)?.data.find(([y])=>y===r.year)?.[1];
+          const toCSV=()=>csv('annual-'+chosen.id,[
+            ['Ticker','CIK','Fiscal end','Metric','Basis','Chart value','Chart unit','Observed or derived value','Unit','Input tag','Input value','Input unit','Start','End','Filed','SEC filing'],
+            ...rows.flatMap(r=>r.items.map(f=>[r.symbol,r.cik,r.date,chosen.title,basis,chartValue(r),unit,r.value,levelUnit,f.tag,f.value,f.unit,f.start,f.end,f.filed,C.secLinks(r.cik,f.accession).index]))
+          ]);
+          output.replaceChildren();
+          if(failed.length)output.append(tools(p('SEC annual data unavailable for '+failed.join(', ')+'.','md-warn'),
+            btn('Retry reports',()=>{ready=false;controls.replaceChildren();load();})));
+          if(!peers.length)return;
+          const label=chosen.title+(basis==='growth'?' · YoY change':'')+' · '+unit;
+          const evidence=row=>el('details',null,el('summary',null,'Inputs ('+row.items.length+')'),
+            row.items.map((f,i)=>{
+              const k=chosen.inputs[i%chosen.inputs.length], name=R.metrics.find(m=>m.id===k).title;
+              return div('md-name',el('b',null,name+' · '+f.value.toLocaleString('en-US',{maximumSignificantDigits:16})+' '+f.unit),
+                el('small',null,(f.start?f.start+' – ':'')+f.end),link('SEC filing · '+f.filed+' ↗',C.secLinks(row.cik,f.accession).index,true));
+            }));
+          output.append(div('md-between',el('h3',null,label),rows.length?btn('Download facts and sources',toCSV):null));
+          if(chosen.id==='shares'||chosen.id==='eps')output.append(p('These are the reported values. Later splits can make observations incomparable. Terminal includes split adjustments when available.'));
+          if(missing.length)output.append(p('Fewer than two usable observations for '+missing.join(', ')+'.','md-warn'));
+          if(lines.length){
+            output.append(chart(lines,unit,label+' by year of fiscal end'),
+              p('The chart aligns shared years of fiscal end. Companies can close their books in different months. See the dates and sources below.'));
+            const stat=(label,k)=>({label,num:true,show:r=>fmt(r[k],unit)});
+            output.append(el('details',{class:'md-extend'},el('summary',null,'Mean and standard deviation'),
+              table([{label:'Company',key:'name'},stat('Last shared year','last'),stat('Mean','mean'),stat('Std. dev.','sd'),{label:'Years',key:'n',num:true}],stats,'Statistics for the plotted observations'),
+              p('Each year has equal weight. Standard deviation uses the full set of plotted values.')));
+          }else output.append(p('Two shared years are required. Try another metric or remove a symbol.'+(basis==='index'?' Indexing requires a positive first value for every issuer.':'')));
+          if(basis==='growth')output.append(p('Year-over-year changes use consecutive, similar-length annual periods and matching SEC tags. Percentages change in percentage points (pp). Other measures need a positive prior value.'));
+          if(basis==='index')output.append(p('The first shared year equals 100. The table also shows the underlying values before indexing.'));
+          if(['freeCash','freeMargin'].includes(chosen.id))output.append(p('Free cash flow subtracts property and equipment purchases from operating cash for the same period. Its margin divides this amount by revenue.'));
+          if(rows.length)output.append(table([
+            {label:'Company',key:'symbol',show:r=>assetLink(r)},
+            {label:'Fiscal end',key:'date'},
+            {label:basis==='growth'?'Change':'Value',num:true,key:'value',show:r=>fmt(r.value,levelUnit)},
+            ...(basis==='index'?[{label:'Index',num:true,show:r=>D.num(chartValue(r),2)}]:[]),
+            {label:'Source filings',show:r=>tools(evidence(r),...[...new Set(r.items.map(f=>f.accession))].map(acc=>{
+              const values=r.items.filter(f=>f.accession===acc);
+              const a=link(values[0].filed+' ↗',C.secLinks(r.cik,acc).index,true);
+              a.title=values.map(f=>f.tag+' · '+f.end+' · '+f.value+' '+f.unit).join('\n');return a;
+            }))}
+          ],rows,'Annual observations with source filings',{size:12}));
+          output.append(div('md-stamps',...peers.map(({symbol,report:r})=>note(symbol+' · SEC retrieved',r.fetchedAt,r.stale,24))));
+          const old=peers.filter(({report:r})=>!r.periods[0]||Date.now()-Date.parse(r.periods[0])>550*864e5);
+          if(old.length)output.append(p('No annual report within 550 days for '+old.map(p=>p.symbol).join(', ')+'.','md-warn'));
+        }
+        controls.replaceChildren(
+          field('Annual metric',select(options.map(m=>[m.id,m.title]),chosen.id,id=>{chosen=options.find(m=>m.id===id);drawAnnual();})),
+          field('Measure',select([['level','Levels'],['growth','YoY change'],['index','Start = 100']],basis,v=>{basis=v;drawAnnual();})),
+          field('History',select([['3','3 years'],['5','5 years'],['10','10 years']],years,v=>{years=v;drawAnnual();})));
+        drawAnnual();ready=true;
+      }catch{output.replaceChildren(D.failed('The annual comparison',load));}
+      finally{running=false;}
+    }
+    panel.ontoggle=()=>{
+      if(!panel.isConnected)return;
+      if(panel.open){sync();load();}
+      else clear();
+    };
+    panel.open=!!get('metric');
+    return panel;
+  }
   function compare() {
-    let list=get("symbols")==="none"?[]:[...new Set(get('symbols','AAPL,MSFT,SPY').toUpperCase().split(','))].slice(0,6);
+    let list=get("symbols")==="none"?[]:[...new Set(get('symbols','AAPL,MSFT,SPY').toUpperCase().split(',').map(symbol=>symbols.has(symbol)?symbol:symbols.has(symbol.replace('-','.'))?symbol.replace('-','.'):symbol))].slice(0,6);
     let range=choices([['1M'],['3M'],['6M'],['1Y']],get('range','3M'));
     const header=div('md-tools'),body=div('md-compare');
     const input=picker(r=>{
@@ -295,16 +423,49 @@
       if(list.length===6)return status('Remove one symbol before adding another.');
       list.push(r.symbol);draw();
     },()=>true,'Stock, ETF, index or currency');
+    const presets=el('details',{class:'md-extend'},el('summary',null,'Saved comparisons and chart templates'));
+    const name=el('input',{type:'text',maxlength:40,placeholder:'Name this view'});
+    const savedViews=div('md-output'), presetKey=key('comparisons');
+    const readViews=()=>{
+      const a=D.store.get(presetKey,[]);
+      return Array.isArray(a)?a.filter(v=>typeof v?.name==='string'&&Array.isArray(v.symbols)&&v.symbols.length<=6&&v.symbols.every(s=>typeof s==='string'&&s.length<=24)):[];
+    };
+    function showViews(){
+      const items=readViews();
+      savedViews.replaceChildren(...items.map(v=>{
+        const apply=include=>{
+          if(include)list=[...v.symbols];
+          range=choices([['1M'],['3M'],['6M'],['1Y']],v.range);
+          set({metric:v.metric,basis:v.basis,years:v.years});draw();
+        };
+        return div('md-between',el('span',null,v.name,el('small',null,v.symbols.join(', '))),tools(
+          btn('Open',()=>apply(true)),btn('Use settings on current list',()=>apply(false)),btn('Remove',()=>{
+            if(D.store.set(presetKey,readViews().filter(item=>item.name!==v.name)))showViews();
+            else status('Storage is blocked.');
+          },'',{'aria-label':'Remove comparison '+v.name})));
+      }));
+    }
+    presets.append(tools(field('Save prices and annual chart settings',name),btn('Save view',()=>{
+      const title=name.value.trim();
+      if(!title){name.focus();return status('Name this view before saving it.');}
+      if(!list.length)return status('Choose at least one symbol.');
+      const view={name:title,symbols:list,range,metric:get('metric'),basis:get('basis'),years:get('years')};
+      if(!D.store.set(presetKey,[...readViews().filter(v=>v.name!==title),view].slice(-20)))return status('Storage is blocked.');
+      status('Saved in this browser.');name.value='';showViews();
+    })),p('The last 20 views stay in this browser. Reusing a name replaces that view.'),savedViews);
+    showViews();
     host.append(tools(input,btn('US indexes',()=>{list=['^GSPC','^IXIC','^RUT','^DJI'];draw();}),btn('Global markets',()=>{list=['^GSPC','^FTSE','^N225','^GDAXI'];draw();}),btn('From watchlist',()=>{
       if(!stars.size)return status('Star a stock or ETF first.');
       list=[...stars].slice(0,6);draw();
-    })),header,body);
+    })),header,presets,body);
     function draw() {
       status('');set({symbols:list.length?list.join(','):'none',range});
       header.replaceChildren(...list.map(s=>btn(s+' ×',()=>{list=list.filter(x=>x!==s);draw();},'md-token',{'aria-label':'Remove '+s})));
       body.replaceChildren();
       if(!list.length)return body.append(p('Choose up to six symbols to compare.'));
       const picked=list.map(s=>symbols.get(s)).filter(Boolean);
+      const annual=annualPanel(picked,list);
+      if(annual)body.append(annual);
       const history=picked.map(r=>({name:r.symbol,data:dated(r)})).filter(l=>l.data.length>1);
       const missing=list.filter(s=>!history.some(l=>l.name===s));
       const end=history.map(l=>l.data.at(-1)[0]).sort()[0];

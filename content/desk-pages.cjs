@@ -13,7 +13,7 @@ module.exports = [
   {file: 'screener.html', glyph: '☷', short: 'Screener', hint: 'Search every US stock and ETF', category: 'Tools', image: 'research',
     name: 'Stock and ETF Screener for Every US Listing', h1: 'Stock and ETF Screener', keywords: 'stock screener ETF screener sector market cap dividend yield P/E',
     description: 'Filter every US-listed stock and ETF by sector, size, price move and annual SEC figures. Save screens and see the source and time of every number.',
-    lead: 'Filter every US-listed stock and ETF by size, sector, price move and reported annual figures.', scripts: ['screener-core', 'screener'],
+    lead: 'Filter every US-listed stock and ETF by size, sector, price move and reported annual figures.', scripts: ['screener-core', 'discovery-core', 'screener'],
     body: `<section class="desk-panel" aria-labelledby="t">${heading('WHOLE MARKET', 't', 'Narrow thousands of names to a short list', 'Choose filters, then select a column heading to sort.', 'NASDAQ · SEC')}
 <div class="segmented" role="group" aria-label="What to screen"><button type="button" data-kind="stock" aria-pressed="true">Stocks</button><button type="button" data-kind="etf" aria-pressed="false">ETFs</button></div>
 <div class="actions" id="screen-presets" role="group" aria-label="Ready-made screens"></div>

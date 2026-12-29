@@ -4,7 +4,7 @@ import {initializeFinancials,renderScreen} from './financials.js?v=20261229-issu
 import {refreshHeatmap} from './markets.js?v=20261229-issuer-1';
 import {renderAssistant,checkAI} from './assistant.js?v=20261229-issuer-1';
 import './strategy.js?v=20261206-clean-urls-1';
-import {renderPortfolio,refreshPortfolio,renderAlerts,checkAlerts} from './personal.js?v=20261215-review-1';
+import {renderPortfolio,refreshPortfolio,renderAlerts,checkAlerts} from './personal.js?v=20261228-parity-1';
 import {currentRoute,updatePageIdentity,enableRouteNavigation} from './navigation.js?v=20261210-product-seo-1';
 const names=['financials','screener','heatmap','assistant','strategy','portfolio','alerts'];let active=null;
 let lastPath=null;
