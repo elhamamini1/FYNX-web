@@ -99,7 +99,7 @@ const badTone = E.study({...d, releases:d.releases.map((r, i) => i === 0 ? {...r
 ok(badTone.rows.length === 5 && badTone.rhoN === 4 && Number.isFinite(badTone.rho), 'comparison counts only finite matched tone and reaction while retaining the history row');
 
 // Next date: the calendar wins; otherwise estimated from the usual spacing, always in the future.
-const dateFromNow = offset => new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10);
+const dateFromNow = offset => new Intl.DateTimeFormat('en-CA', {timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(Date.now() + offset * 86400000);
 const scheduledDate = dateFromNow(4);
 T.S.earn = {events: [{symbol: 'BRK.B', date: scheduledDate, time: 'After close', epsForecast: 1.31, lastYearEPS: 1.1, estimates: 9, fiscalQuarter: 'Oct/2026'}]};
 const n1 = E.upcoming('BRK-B', st.rows), n2 = E.upcoming('XYZ', st.rows);
@@ -117,6 +117,13 @@ ok(E.upcoming('BRK-B', [])?.date === todayRelease.date, 'today remains available
 T.S.earn.events = [pastRelease];
 ok(E.upcoming('BRK-B', []) === null, 'stale row alone does not become the next report');
 ok(E.upcoming('BRK-B', st.rows)?.confirmed === false, 'the historical estimate remains unconfirmed when no upcoming calendar row exists');
+
+T.S.earn = {events:[],generatedAt:new Date().toISOString(),otherForecasts:[{symbol:'SMALL',date:scheduledDate,epsForecast:-0.25,estimates:2}]};
+const added = E.upcoming('SMALL', []);
+ok(added && !added.stale && added.eps === -0.25, 'forecast losses for additional listings use the existing calendar');
+ok(E.upcoming('XYZ',[{filed:'2025-01-02'},{filed:'2025-01-02'}]) === null, 'same-day reports cannot project a date');
+const late = E.study({releases:[{filed:'2025-04-25',acceptedDateET:'2025-04-24',session:'after close'}]}, B, SPY);
+ok(late.rows[0].day === '2025-04-25', 'next-day filing date does not postpone a late acceptance by an extra session');
 
 // Ordinary variance is 2 (%²) per calendar day in every expiry; only the 2026-12-05 expiry also holds a 6% report move.
 T.S.opts = {generatedAt: '2026-11-19', underlyings: {XYZ: {expiries: [{date: '2026-11-21', dte: 2, movePercent: 2}, {date: '2026-11-28', dte: 9, movePercent: Math.sqrt(18)}, {date: '2026-12-02', dte: 13, movePercent: Math.sqrt(26)}, {date: '2026-12-05', dte: 16, movePercent: Math.sqrt(32 + 36)}]}}};

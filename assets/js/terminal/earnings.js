@@ -73,7 +73,9 @@
     };
     const rows = [];
     for (const r of d.releases || []) {
-      let i0 = B.day.findIndex(x => r.session === 'after close' ? x > r.filed : x >= r.filed);
+      // The EDGAR filing date can roll to the next day after a late acceptance.
+      const accepted = r.acceptedDateET || r.filed;
+      const i0 = B.day.findIndex(x => r.session === 'after close' ? x > accepted : x >= accepted);
       if (i0 < 22) continue;
       const sum = (a, b) => { let s = 0; for (let k = a; k <= b; k++) { const v = ar(k); if (!finite(v)) return NaN; s += v; } return s; };
       const path = []; let c = 0;
@@ -191,14 +193,18 @@
     return {paired, split};
   }
   function upcomingEvents() {
-    // The snapshot can retain the last successful calendar. Use the same UTC day boundary as the desk calendar.
-    const today = new Date().toISOString().slice(0, 10);
-    return (T.S.earn?.events || []).filter(e => typeof e?.date === 'string' && e.date >= today);
+    const today = new Intl.DateTimeFormat('en-CA', {timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(Date.now());
+    return [...(T.S.earn?.events || []), ...(T.S.earn?.otherForecasts || [])]
+      .filter(e => typeof e?.date === 'string' && e.date >= today).sort((a,b) => a.date.localeCompare(b.date));
   }
   function upcoming(sym, rows) {
     const ev = upcomingEvents().find(e => e.symbol === sym || e.symbol === sym.replace('-', '.'));
-    if (ev) return {date: ev.date, time: ev.time, confirmed: true, eps: ev.epsForecast, ests: ev.estimates, lastYear: ev.lastYearEPS, quarter: ev.fiscalQuarter};
-    if (rows.length >= 2) { const gaps = rows.slice(1).map((r, i) => (Date.parse(r.filed) - Date.parse(rows[i].filed)) / 86400000).sort((a, b) => a - b), g = gaps[Math.floor(gaps.length / 2)], last = rows[rows.length - 1].filed; let t = Date.parse(last) + g * 86400000; while (t < Date.now()) t += g * 86400000; const wd = new Date(t).getUTCDay(); if (wd === 6) t += 2 * 86400000; else if (wd === 0) t += 86400000; return {date: new Date(t).toISOString().slice(0, 10), confirmed: false}; }
+    if (ev) {
+      const stamp = Date.parse(T.S.earn.generatedAt), age = Date.now() - stamp;
+      const stale = T.S.earn.stale || !finite(stamp) || age > 36 * 3600000 || age < -300000;
+      return {date: ev.date, time: ev.time, confirmed: true, stale, asOf: finite(stamp) ? new Date(stamp).toISOString() : null, eps: ev.epsForecast, ests: ev.estimates, lastYear: ev.lastYearEPS, quarter: ev.fiscalQuarter};
+    }
+    if (rows.length >= 2) { const gaps = rows.slice(1).map((r, i) => (Date.parse(r.filed) - Date.parse(rows[i].filed)) / 86400000).sort((a, b) => a - b), g = gaps[Math.floor(gaps.length / 2)], last = rows[rows.length - 1].filed; if (!(g > 0 && finite(g))) return null; let t = Date.parse(last) + g * 86400000; while (t < Date.now()) t += g * 86400000; const wd = new Date(t).getUTCDay(); if (wd === 6) t += 2 * 86400000; else if (wd === 0) t += 86400000; return {date: new Date(t).toISOString().slice(0, 10), confirmed: false}; }
     return null;
   }
   // A straddle that expires after the report prices the report plus every ordinary day until expiry. The ordinary part is
@@ -253,7 +259,7 @@
     let r; try { r = await get(sym); } catch (e) { if (current()) { report('earnings', e); empty(host, e.message); } return; }
     if (!current()) return; host.replaceChildren(); setText('n-earnprev', `${sym} · ${r.next ? fmtDay(r.next.date) : 'no date'}`);
     const w = el('div', 'fx-ql'); host.append(w);
-    kpis(w, [['NEXT REPORT', r.next ? fmtDay(r.next.date) : '—', r.next ? (r.next.confirmed ? r.next.time || 'scheduled' : 'estimated') : 'not scheduled'], ['OPTIONS PRICE', r.opt?.post ? '±' + pct(r.opt.post.move, 1) : '—', r.opt?.post ? 'move priced for the report' : r.opt?.beyond ? 'report after listed expiries' : 'not available'], ['PAST AVERAGE', '±' + pct(r.s.avgMove, 1), `${r.s.rows.length} releases`]]);
+    kpis(w, [['NEXT REPORT', r.next ? fmtDay(r.next.date) : '—', r.next ? (r.next.confirmed ? [(r.next.stale ? 'older estimate' : 'calendar estimate'), r.next.time].filter(Boolean).join(' · ') : 'estimated') : 'not scheduled'], ['OPTIONS PRICE', r.opt?.post ? '±' + pct(r.opt.post.move, 1) : '—', r.opt?.post ? 'move priced for the report' : r.opt?.beyond ? 'report after listed expiries' : 'not available'], ['PAST AVERAGE', '±' + pct(r.s.avgMove, 1), `${r.s.rows.length} releases`]]);
     const cb = el('div', 'fx-ql-chart'); w.append(cb); requestAnimationFrame(() => barsChart(cb, r.s.rows));
   }
   async function renderPage(host, arg) {
@@ -271,7 +277,16 @@
     if (!out.isConnected) return; out.replaceChildren();
     const S = r.s, n = r.next, last = S.rows[S.rows.length - 1], im = r.opt?.post?.move, rich = finite(im) && finite(S.avgMove) ? im / S.avgMove : NaN;
     const hd = el('div', 'fx-ql-head'), s0 = el('span', 'fx-ql-state', n ? `NEXT EARNINGS ${fmtDay(n.date).toUpperCase()}` : 'NO REPORT SCHEDULED'); s0.style.color = AMBER;
-    hd.append(s0, el('span', 'fx-ql-sub', `${r.name}${n ? ` · ${n.confirmed ? (n.time || 'time not set') + (n.quarter ? ' · quarter ending ' + n.quarter : '') : 'date estimated from the usual reporting rhythm'}` : ''} · ${S.rows.length} past releases studied.`)); out.append(hd);
+    hd.append(s0, el('span', 'fx-ql-sub', `${r.name}${n ? ` · ${n.confirmed ? 'Nasdaq estimate · ' + (n.time || 'time not set') + (n.quarter ? ' · quarter ending ' + n.quarter : '') : 'date estimated from the usual reporting rhythm'}` : ''} · ${S.rows.length} past releases studied.`)); out.append(hd);
+    if (n?.confirmed) {
+      const source = note('Nasdaq earnings calendar · ' + (n.stale ? 'older snapshot · ' : '') + (n.asOf ? n.asOf.slice(0,16).replace('T',' ') + ' UTC' : 'retrieval time unavailable'));
+      if (finite(n.eps)) {
+        const history = el('a', 'fx-ql-sub', 'View EPS revisions');
+        history.href = '/markets/stock-lists?list=revisions&symbol=' + encodeURIComponent(reportSymbol);
+        source.append(' · ', history);
+      }
+      out.append(source);
+    }
     const growth = n && finite(n.eps) && finite(n.lastYear) && n.lastYear ? (n.eps - n.lastYear) / Math.abs(n.lastYear) : NaN;
     kpis(out, [
       ['CONSENSUS EPS', n && finite(n.eps) ? usd(n.eps) : '—', n && finite(n.lastYear) ? `year ago ${usd(n.lastYear)} · ${spct(growth, 0)}${n.ests ? ' · ' + n.ests + ' estimates' : ''}` : 'not available'],
@@ -435,7 +450,7 @@
         const surpriseLabel = result === 'unknown' ? (finite(consensus) ? usd(consensus) + ' · result unavailable' : '—') :
           prefix + (result === 'inline' ? 'In line' : `${result === 'beat' ? 'Beat' : 'Miss'} ${Math.abs(x.surprise.surprisePct).toFixed(1)}%`);
         tr.append(c(fmtDay(x.filed)), c(releaseSession(x) === 'unknown' ? 'Unavailable' : x.session), c(x.eps ? usd(x.eps.eps) : '—'), c(x.eps && finite(x.eps.yoy) ? spct(x.eps.yoy, 0) : '—', x.eps && finite(x.eps.yoy) ? (x.eps.yoy >= 0 ? GREEN : RED) : null),
-          c(surpriseLabel, result === 'beat' ? GREEN : result === 'miss' ? RED : null),
+          c((finite(x.surprise?.eps) ? 'Actual ' + usd(x.surprise.eps) + (finite(consensus) ? ' vs ' : ' · ') : '') + surpriseLabel, result === 'beat' ? GREEN : result === 'miss' ? RED : null),
           c(finite(tone) ? (tone >= 0 ? '+' : '') + tone.toFixed(2) : '—', finite(tone) ? (tone > 0.2 ? GREEN : tone < -0.2 ? RED : AMBER) : null), c(x.tone?.guidance || '—', x.tone?.guidance === 'raised' ? GREEN : x.tone?.guidance === 'lowered' ? RED : null),
           c(spct(x.react), !finite(x.react) ? null : x.react >= 0 ? GREEN : RED), c(spct(x.car3)), c(spct(x.drift)), c(finite(x.volx) ? x.volx.toFixed(1) + '×' : '—'));
         body.append(tr);
@@ -448,8 +463,8 @@
     windowSelect.addEventListener('change', refreshHistory);
     orderSelect.addEventListener('change', refreshHistory);
     refreshHistory();
-    out.append(card('RELEASE HISTORY (SEC 8-K ITEM 2.02) · RETURNS ARE ABNORMAL: STOCK MINUS S&P 500', filters, note('Session is based on the SEC filing acceptance time in Eastern Time, which may differ from the earnings announcement. Guidance labels are detected from release text, not verified company forecasts.'), ...(hasLongHistory ? [note('The latest-four window includes every release on those four filing dates, before any other filters.')] : []), status, downloadStatus, cohort, follow, tw));
-    out.append(card('HOW IT WORKS', ...[`Releases: every 8-K reporting Item 2.02 (results of operations) in the last two years from SEC EDGAR, with the SEC acceptance time, so after-close reports are measured on the next session. Tone: the Exhibit 99.1 press release is read on the server and only word counts are kept: (positive − negative) ÷ (positive + negative) using FYNX finance word lists with negation handling, plus whether the outlook was raised, lowered, maintained or given. FinBERT-style language models need a GPU server; word lists are transparent and fast.`, 'EPS: three-month diluted EPS from the company’s XBRL filings, matched to the release, with the same quarter a year earlier. Consensus and surprises come from Nasdaq when available. Implied move: the at-the-money straddle for the first expiry after the report, divided by the price (Cboe delayed), with the ordinary days before expiry taken out using the last expiry before the report (or the stock’s volatility on non-earnings days), so what is left is the move priced for the report itself. Average past move: the absolute reaction-day return.', `Event study: abnormal return = stock log return − S&P 500 log return, cumulated from 5 days before to 10 after. With ${S.rows.length} events, averages are noisy. ${r.d.source}. Not advice.`].map(note)));
+    out.append(card('RELEASE HISTORY (SEC 8-K ITEM 2.02) · RETURNS ARE ABNORMAL: STOCK MINUS S&P 500', filters, note('The consensus column uses both Nasdaq actual EPS and Nasdaq consensus EPS. SEC quarterly EPS can differ. Session uses the SEC acceptance time in Eastern Time, which may differ from the earnings announcement. Guidance labels are detected from release text, not verified company forecasts.'), ...(hasLongHistory ? [note('The latest-four window includes every release on those four filing dates, before any other filters.')] : []), status, downloadStatus, cohort, follow, tw));
+    out.append(card('HOW IT WORKS', ...[`Releases: every 8-K reporting Item 2.02 (results of operations) in the last two years from SEC EDGAR, with the SEC acceptance time, so after-close reports are measured on the next session. Tone: the Exhibit 99.1 press release is read on the server and only word counts are kept: (positive − negative) ÷ (positive + negative) using FYNX finance word lists with negation handling, plus whether the outlook was raised, lowered, maintained or given. FinBERT-style language models need a GPU server; word lists are transparent and fast.`, 'EPS uses three-month diluted EPS from company filings, or basic EPS when diluted data is unavailable. Each release is matched with the same quarter a year earlier. Consensus and surprises come from Nasdaq when available. Implied move: the at-the-money straddle for the first expiry after the report, divided by the price (Cboe delayed), with the ordinary days before expiry taken out using the last expiry before the report (or the stock’s volatility on non-earnings days), so what is left is the move priced for the report itself. Average past move: the absolute reaction-day return.', `Event study: abnormal return = stock log return − S&P 500 log return, cumulated from 5 days before to 10 after. With ${S.rows.length} events, averages are noisy. ${r.d.source}. Not advice.`].map(note)));
     requestAnimationFrame(() => {
       const xs = Array.from({length: 16}, (_, i) => (i - 5 > 0 ? '+' : '') + (i - 5)), series = [{v: S.avgPath, color: AMBER, width: 2.2, name: 'All releases'}];
       if (S.pathPos && S.pathNeg) series.push({v: S.pathPos, color: GREEN, width: 1.4, name: 'Upbeat tone'}, {v: S.pathNeg, color: RED, width: 1.4, name: 'Neutral or cautious'});

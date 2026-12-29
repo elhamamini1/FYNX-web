@@ -1,10 +1,12 @@
 {
   "assets/css/valuation.css": "20261228-quality-1",
   "assets/js/auth-gate.js": "20261228-quality-1",
-  "assets/js/desk/earnings.js": "20261228-quality-1",
+  "assets/js/desk/earnings.js": "20261229-eps-history-1",
   "assets/js/desk/funds.js": "20261228-quality-1",
   "assets/js/desk/overnight.js": "20261228-quality-1",
   "assets/js/finance/workspace.js": "20261228-quality-1",
   "assets/js/money/core.js": "20261228-quality-1",
-  "assets/js/research-score.js": "20261228-quality-1"
+  "assets/js/research-score.js": "20261228-quality-1",
+  "assets/js/desk/stock-lists-core.js": "20261229-eps-history-1",
+  "assets/js/desk/stock-lists.js": "20261229-eps-history-1"
 }

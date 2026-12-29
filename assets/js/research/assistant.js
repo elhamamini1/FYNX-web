@@ -1,5 +1,5 @@
 import {C,$,escape,time,toast} from './shared.js?v=20261206-clean-urls-1';
-import {currentReport,currentCompany} from './financials.js?v=20261215-review-1';
+import {currentReport,currentCompany} from './financials.js?v=20261229-issuer-1';
 let topic='summary',model=null,modelAbort=null,requestAbort=null,aiGeneration=0;
 const aiOptions={expectedInputs:[{type:'text',languages:['en']}],expectedOutputs:[{type:'text',languages:['en']}]};
 const explain={
@@ -9,7 +9,7 @@ const explain={
 };
 function sources(r){return [...new Set(Object.values(r.annual[r.periods[0]]||{}).map(f=>C.filingURL(r.cik,f)))].map((url,i)=>`<a href="${url}" target="_blank" rel="noopener">Original SEC filing ${i+1} ↗︎</a>`).join(' · ');}
 export function renderAssistant(){
-  $('#assistant-context').innerHTML=`<div class="notice subtle"><strong>Research context: ${escape(currentCompany.name)} (${escape(currentCompany.symbol)})</strong><p>${currentReport?.periods.length?`Annual period ${currentReport.periods[0]} · Retrieved ${time(currentReport.fetchedAt)}`:'No supported company report is loaded yet.'} <a class="inline-link" href="#financials">Choose a company ↗︎</a></p></div>`;
+  $('#assistant-context').innerHTML=`<div class="notice subtle"><strong>Research context: ${escape(currentCompany.name)} (${escape(currentCompany.symbol)})</strong><p>${currentReport?.periods.length?`Annual period ${currentReport.periods[0]} · Retrieved ${time(currentReport.fetchedAt)}`:'No supported company report is loaded yet.'} <a class="inline-link" href="#financials">Choose a company ↗︎</a>${currentReport?` · <a href="/company?symbol=${encodeURIComponent(currentCompany.symbol.split(',')[0])}#footprint">Revenue and supply chain</a>`:''}</p></div>`;
   for(const button of $('#assistant-prompts').querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.topic===topic));
   if(topic==='summary') {
     if(!currentReport){$('#assistant-answer').innerHTML='<h3>A brief starts with a source.</h3><p>Load a company’s financials, then return here for its sourced summary.</p>';return;}

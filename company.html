@@ -18,7 +18,7 @@
 <!-- terminal-design:end -->
 <!-- company-products:assets:start --><link rel="stylesheet" href="/assets/css/company-products.css?v=20261225-boards-2"><script src="/assets/js/company-products-data.js?v=20261225-boards-2" defer></script><script src="/assets/js/company-products.js?v=20261226-signals-1" defer></script><!-- company-products:assets:end -->
 
-<link rel="stylesheet" href="/assets/css/company-research.css?v=1">
+<link rel="stylesheet" href="/assets/css/company-research.css?v=20261229-issuer-1">
 <!-- FYNX ADSENSE VERIFICATION START -->
 <meta name="google-adsense-account" content="ca-pub-8416444551809049">
 <!-- FYNX ADSENSE VERIFICATION END -->
@@ -72,7 +72,7 @@
 <p id="company-message" role="status"></p>
 <div id="company-empty" class="ci-grid">
 <section><h2>What moved?</h2><p>Choose a ticker to compare daily prices with dated headlines. Look for other explanations before attributing a move to one story.</p><a href="/markets/technical-ratings">Compare technical ratings →</a></section>
-<section><h2>What changed in the business?</h2><p>Compare revenue, profit and cash flow. Then check the original reports, new risk disclosures and insider transactions.</p><a href="/markets/filings">Search SEC filings →</a></section>
+<section><h2>What changed in the business?</h2><p>Compare revenue, profit and cash flow. Then check the original reports, geographic revenue, suppliers, institutional holdings and insider transactions.</p><a href="/markets/filings">Search SEC filings →</a></section>
 </div>
 <div id="company-work" hidden>
 <div class="ci-bar"><h2 id="issuer"></h2><button data-print>Print or save PDF</button></div>
@@ -90,10 +90,16 @@
 <section><h3>Insider transactions</h3><div id="insiders" aria-live="polite"></div></section>
 <section class="ci-full"><h3>Risk changes and supply chains</h3><div id="risks" aria-live="polite"></div></section>
 </div>
-<section><h3>Check a supplier or customer</h3>
+<div class="ci-bar" id="footprint"><h2>Revenue and supply chain</h2><div id="exposure-actions"></div></div>
+<div class="ci-grid">
+<section><h3>Geographic revenue</h3><div id="geography" aria-live="polite"></div><div id="concentration"></div></section>
+<section id="supply"><h3>Suppliers and customers</h3><div id="partners" aria-live="polite"></div></section>
+</div>
+<section><h3>Search filing mentions</h3>
 <p>Find mentions in this company’s annual and quarterly filings. Submit only public company names or keywords. This search sends your term to FYNX and SEC EDGAR.</p>
 <form id="supply-form"><label class="ci-wide">Company name or keyword<input name="partner" placeholder="Supplier name or customer concentration" minlength="2" maxlength="120" required></label><button>Search filings</button></form>
 <div id="supply-results" aria-live="polite"></div></section>
+<section id="ownership"><h2>Institutional ownership</h2><div id="managers" aria-live="polite"></div></section>
 <p id="reference"></p>
 </div>
 <footer class="ci-foot">For independent research. Quotes may be delayed. Missing figures are unavailable, never assumed to be zero. <a href="/data-sources">Sources and limits</a> · <a href="/risk-disclosure">Risk disclosure</a></footer>
@@ -101,6 +107,6 @@
 
 <script src="/assets/js/desk/common.js?v=20261226-investing-1" defer></script>
 <script src="/assets/js/desk/sessions-core.js?v=20261226" defer></script>
-<script type="module" src="/assets/js/connected/company.js?v=2"></script>
+<script type="module" src="/assets/js/connected/company.js?v=20261229-issuer-1"></script>
 <script type="module" src="/assets/js/account-sync.js?v=20261210-sync-quota-1"></script>
 </body></html>

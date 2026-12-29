@@ -57,3 +57,31 @@ test('filings: both sides of a deal become one entry; blank-check IPOs are marke
   assert.deepEqual(P.ipoFilings(f).map(x => [x.name, x.spac]), [['Alpha Acquisition Corp', true], ['Robot Co', false]]); assert.equal(P.privateFilings(f).length, 1); assert.ok(P.fundLike('Seed Fund III LP') && !P.fundLike('Zenflow, Inc.'));
 });
 test('ranks and regression', () => { assert.equal(P.percentileRank([1, 2, 3, 4, 5], 5), .9); assert.equal(P.percentileRank([1, 2], 1), null); const r = P.regression([1, 2, 3, 4, 5, 6, 7, 8], [3, 5, 7, 9, 11, 13, 15, 17]); near(r.slope, 2); near(r.intercept, 1); near(r.r2, 1); });
+
+test('private markets normalize co-issuer duplicates in old snapshots, fallback index and history', () => {
+  const a = '0000000001-26-000001', b = '0000000001-26-000002', date = '2026-12-23';
+  const fields = ['accession', 'name', 'cik', 'filed', 'sold'];
+  const rows = [[a, 'A', 1, date, 500], [a, 'A', 1, date, 500], [b, 'A', 1, date, null]];
+  const normalized = P.privateRounds({version: 1, fields, rounds: rows});
+  assert.deepEqual(normalized.map(r => r.sold), [500, null]);
+  assert.deepEqual(P.privateRounds({version: 1, fields: [], rounds: rows}), []);
+  assert.equal(P.privateFilings({days: {[date]: [[1, 'A', 'D', '', a], [2, 'B', 'D', '', a]]}}).length, 1);
+  const filings = [{accession: a, filed: date, form: 'D'}, {accession: a, filed: date, form: 'D'}, {accession: b, filed: date, form: 'D/A'}];
+  const history = P.issuerTimeline({cik: 1, filings}, true);
+  assert.deepEqual(history.map(f => f.label), ['Amendment', 'Offering notice']);
+  assert.match(history[0].link, /^https:\/\/www\.sec\.gov\/Archives\/edgar\/data\/1\/000000000126000002\/0000000001-26-000002-index.htm$/);
+  assert.equal(P.issuerTimeline({cik: 1, filings}, false).length, 0);
+});
+
+test('M&A filings keep date and link together, with no inferred completion from generic agreements', () => {
+  const acc = i => '0000000001-26-00000' + i;
+  const days = {'2026-12-22': [[1, 'A', 'SC TO-T', '', acc(1)]], '2026-12-23': [[1, 'A', 'SC 14D9', '', acc(2)]]};
+  const [group] = P.dealFilings({days});
+  assert.equal(group.form, 'SC 14D9');
+  assert.equal(group.day, '2026-12-23');
+  assert.ok(group.url.includes(acc(2)));
+  const filings = ['1.01', '2.01', '5.01', '2.02'].map((code, i) => ({form: '8-K', filed: '2026-12-23', accession: acc(i), items: [{code}]}));
+  filings.push({form: 'S-4/A', filed: '2026-11-30', accession: acc(4)});
+  assert.deepEqual(P.issuerTimeline({cik: 1, filings}, false).map(f => f.label),
+    ['Change in control', 'Acquisition or disposition', 'Merger or exchange registration']);
+});

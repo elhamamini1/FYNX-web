@@ -166,7 +166,8 @@ function tickerBook(tickers) {
     if (!e || e.clash || /\b(ETF|ETFS|SPDR|ISHARES|VANGUARD|INVESCO QQQ)\b/i.test(name)) return null;
     if (/\b(PFD|PREF|WT|WARRANT|UNIT|NOTE|RIGHT|RT)\b/i.test(kind)) return null;
     if (e.list.length > 1) { const cls = (kind.match(/\b(?:CL|CLASS|CAP STK CL|SER)\s*([A-C])\b/i) || [])[1]?.toUpperCase(); if (cls) { const m = e.list.find(s => s.endsWith('.' + cls)); if (m) return m; if (e.list.includes('GOOGL')) return cls === 'A' ? 'GOOGL' : 'GOOG'; } }
-    return e.list[0];
+    // A class that cannot be identified must not be attached to a sibling ticker.
+    return e.list.length===1 ? e.list[0] : null;
   };
   // The form shortens names (CAPITAL ONE FINL CORP), so a matched company is shown by its registered name.
   find.nameOf = (symbol, name) => symbol && titles.get(symbol) || pretty(name);
@@ -205,9 +206,14 @@ async function investors({get, prev, now}) {
       const latest = list[0], prior = list.find(x => x.period < latest?.period); if (!latest) throw Error('no 13F-HR on file');
       if (now - Date.parse(latest.period) > 230 * DAY) throw Error('last 13F covers ' + latest.period);
       const a = await holdings(get, latest.id, latest.acc), b = prior ? await holdings(get, prior.id, prior.acc) : {rows: []}, c = compare(a.rows, b.rows, ticker);
+      // An issuer lookup must reach beyond each manager's top 40. Emit one
+      // compact row per matched ticker, skipping ambiguous security mappings.
+      const matches = new Map();
+      for (const r of c.rows) if (r.t) matches.set(r.t,matches.has(r.t)?null:[r.t,r.s,r.v,r.w,r.c]);
+      const positions=[...matches.values()].filter(Boolean);
       const moves = c.rows.filter(x => !prior || x.c === null || Math.abs(x.c) >= 1);
       funds.push({id: cik, name, person, period: latest.period, before: prior?.period || null, filed: latest.filed, url: `https://www.sec.gov/Archives/edgar/data/${latest.id}/${latest.acc.replace(/-/g, '')}/${latest.acc}-index.htm`,
-        value: c.total, was: Math.round(b.rows.reduce((s, x) => s + x.value, 0)), count: c.rows.length, options: a.options, top: c.rows.slice(0, 40),
+        value: c.total, was: Math.round(b.rows.reduce((s, x) => s + x.value, 0)), count: c.rows.length, positions, options: a.options, top: c.rows.slice(0, 40),
         opened: prior ? c.rows.filter(x => x.c === null).slice(0, 25) : [], added: moves.filter(x => x.c > 0).sort((x, y) => y.v - x.v).slice(0, 25), cut: moves.filter(x => x.c !== null && x.c < 0).sort((x, y) => y.v - x.v).slice(0, 25), sold: prior ? c.sold.slice(0, 25) : []});
       // Funds with hundreds of small positions would drown the shared list, so a holding counts from 0.5% of a fund.
       const all = merge(c.rows), kept = new Set(all.map(x => x.key)), before = b.rows.reduce((s, y) => s + y.value, 0);

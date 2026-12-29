@@ -152,6 +152,18 @@ function createResearchService({fetcher=fetch,now=()=>Date.now()}={}) {
       const cik=Number(params.cik);
       return cached('quarters:'+cik,12*3600000,async()=>{const facts=await json(`https://data.sec.gov/api/xbrl/companyfacts/CIK${String(cik).padStart(10,'0')}.json`);return {cik,name:String(facts.entityName||'').slice(0,120),revenue:K.quarterlyRevenue(facts).slice(-24),source:'SEC EDGAR XBRL (10-Q and 10-K; Q4 = full year minus nine months)',fetchedAt:new Date(now()).toISOString()};});
     }
+    if(action==='exposure') {
+      if(!/^\d{1,10}$/.test(String(params.cik)) || Number(params.cik)<1)throw Object.assign(Error('Choose a valid SEC company.'),{status:400});
+      const cik=Number(params.cik),pad=String(cik).padStart(10,'0');
+      return cached('exposure:'+cik,24*3600000,async()=>{
+        const sub=await json(`https://data.sec.gov/submissions/CIK${pad}.json`,8000000);
+        const [r]=K.annualReports(sub,1);
+        if(Number(sub.cik)!==cik || !r?.period)throw Error('No matching annual filing found.');
+        const url=`https://www.sec.gov/Archives/edgar/data/${cik}/${r.accession.replace(/-/g,'')}/${r.doc}`;
+        const result=require('./exposure-core.cjs').extract(await body(url,15000000,'text/html,text/plain'),cik,r.period);
+        return {cik,form:r.form,filed:r.filed,end:r.period,url,...result,source:'SEC EDGAR inline XBRL',fetchedAt:new Date(now()).toISOString()};
+      });
+    }
     if(action==='risks') {
       if(!/^\d{1,10}$/.test(String(params.cik))||Number(params.cik)<1)throw Object.assign(Error('Choose a valid SEC company.'),{status:400});
       const cik=Number(params.cik),pad=String(cik).padStart(10,'0');

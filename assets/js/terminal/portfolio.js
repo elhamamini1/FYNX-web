@@ -258,7 +258,13 @@
     let peak = -Infinity, mdd = 0; value.forEach(v => { peak = Math.max(peak, v); mdd = Math.min(mdd, v / peak - 1); });
     const sorted = [...pr].sort((a, b) => a - b), var95 = -sorted[Math.floor(sorted.length * 0.05)];
     const vols = hr.map(r => hasRisk ? Math.sqrt(cov(r, r)) : NaN), divRatio = weights.reduce((s, w, i) => s + w * vols[i], 0) / sdp;
-    const contrib = hr.map((r, i) => vp > 0 ? weights[i] * cov(r, pr) / vp * 100 : NaN);
+    // These are fixed quantities. Each day's return contribution uses the prior day's
+    // portfolio value, so the contributions sum to that day's return even as weights drift.
+    const contrib = series.map((holding, i) => {
+      if (!(vp > 0)) return NaN;
+      const daily = pr.map((_, k) => holding.qty * (priceAt[i][idx[k+1]] - priceAt[i][idx[k]]) / value[k]);
+      return cov(daily, pr) / vp * 100;
+    });
     const corr = hr.map((a, i) => hr.map((b, j) => vols[i] > 0 && vols[j] > 0 ? cov(a, b) / (vols[i] * vols[j]) : NaN));
     return {...common, weights, last, total, dayPL, hasRisk, vol: sdp * Math.sqrt(252) * 100, beta, mdd: mdd * 100, var95: var95 * 100, varAmount: var95 * total, divRatio, effN: 1 / weights.reduce((s, w) => s + w * w, 0), contrib, corr, vols: vols.map(v => v * Math.sqrt(252) * 100),
       ret: (value.at(-1) / value[0] - 1) * 100, curve: idx.map((j, k) => ({date: dates[j], close: value[k]})), bench: bench?.rows || [], days: pr.length,
@@ -411,7 +417,7 @@
     }
   });
   PG.add('port', 'Portfolio', async (host, arg, alive) => {
-    PG.setHead('PORT', 'Portfolio analytics', 'Your holdings, priced live, with risk measured from a year of real daily prices · shared with your signed-in devices');
+    PG.setHead('PORT', 'Portfolio analytics', 'Portfolio value and risk from available quotes and up to a year of daily prices · shared with your signed-in devices');
     const ed = PG.section('Holdings'), tb = el('table', 'fx-table pg-table'), h = el('tr'); ['SYMBOL', 'NAME', 'QUANTITY', 'PRICE', 'VALUE', 'DAY', ''].forEach(x => h.append(el('th', '', x))); tb.append(h);
     const quoteCells = [], positions = holdings();
     for (const x of positions) {
@@ -476,7 +482,7 @@
       holdings().length ? btn('Clear all', 'fx-chip', () => { write(PKEY, []); PG.rerender(); }) : null]));
     ed.append(PG.sourceNote('Journal import adds each market you traded with about 10,000 in that market’s quote units, without FX conversion. Edit the quantities to match your account.'));
     host.append(ed);
-    if (!holdings().length) return host.append(el('p', 'pg-lead', 'Add the stocks, funds, coins or currencies you hold. The terminal prices them live and measures volatility, beta, drawdown, Value at Risk and diversification from their real daily history.'));
+    if (!holdings().length) return host.append(el('p', 'pg-lead', 'Add the stocks, funds, coins or currencies you hold. The terminal uses available quotes and measures volatility, beta, drawdown, Value at Risk and diversification from their real daily history.'));
     const res = el('div'); res.append(el('p', 'fx-empty', 'Loading a year of prices…')); host.append(res);
     const a = await analyze(); if (!alive()) return; res.replaceChildren();
     const updateQuotes = histories => {
@@ -531,14 +537,15 @@
     sort.onchange = () => { if (alive()) { view.riskSort = sort.value; drawRiskRows(); } };
     drawRiskRows();
     if (a.series.length > 1) c2.append(label);
-    c2.append(t2, PG.sourceNote('Share of risk = each holding’s contribution to portfolio variance. It can exceed its weight when a holding is volatile or moves with the rest.')); g.append(c2); res.append(g);
+    c2.append(t2, PG.sourceNote('Share of risk measures how each holding’s daily gains and losses contributed to portfolio variance over the shared history. Contributions sum to 100% before rounding. A holding that offsets other moves can have a negative share.')); g.append(c2); res.append(g);
     if (a.hasRisk && a.series.length >= 2 && a.series.length <= 14) {
       const c3 = PG.section('Correlation of daily returns · up to 1 year'), grid = el('div', 'fx-corr pg-corr'); grid.style.gridTemplateColumns = `64px repeat(${a.series.length}, minmax(0,1fr))`;
       grid.append(el('span')); a.series.forEach(h => grid.append(el('span', 'fx-ch', shortOf(h.symbol))));
       a.corr.forEach((row, i) => { grid.append(el('span', 'fx-ch', shortOf(a.series[i].symbol))); row.forEach((v, j) => { const b = el('span', 'fx-cc', i === j ? '' : finite(v) ? v.toFixed(2) : '—'); b.style.background = i === j || !finite(v) ? 'transparent' : v >= 0 ? `rgba(91,141,239,${Math.abs(v) * 0.85})` : `rgba(244,162,97,${Math.abs(v) * 0.85})`; grid.append(b); }); });
       c3.append(grid, PG.sourceNote('Blue: move together. Orange: move opposite. Lower numbers mean better diversification. A dash means correlation could not be measured.')); res.append(c3);
     }
-    const m = PG.section('How these are measured'); kv(m, [['Volatility', 'Standard deviation of daily portfolio returns × √252, with your current quantities held through the year.'], ['Beta', 'Sensitivity of daily portfolio returns to SPY; shown for USD portfolios only.'], ['Max drawdown', 'Largest fall from a peak in portfolio value over the year.'], ['1-day VaR 95%', 'Historical: on 1 day in 20 the loss was at least this much.'], ['Diversification', 'Weighted average of holding volatilities divided by portfolio volatility (higher is more diversified); effective holdings = 1 / Σ weight².'], ['Data', a.currencyIssue ? 'No combined return series is calculated without a common quote currency.' : `${a.days} daily returns from Yahoo Finance (delayed), adjusted for splits and dividends.`]]); res.append(m);
+    const span = a.hasRisk ? ` from ${a.pl.dates[0]} to ${a.pl.dates.at(-1)}` : '';
+    const m = PG.section('How these are measured'); kv(m, [['Volatility', 'Standard deviation of daily portfolio returns × √252, with your current quantities held through the year.'], ['Beta', 'Sensitivity of daily portfolio returns to SPY; shown for USD portfolios only.'], ['Max drawdown', 'Largest fall from a peak in portfolio value over the year.'], ['1-day VaR 95%', 'Historical: on 1 day in 20 the loss was at least this much.'], ['Diversification', 'Weighted average of holding volatilities divided by portfolio volatility (higher is more diversified); effective holdings = 1 / Σ weight².'], ['Data', a.currencyIssue ? 'No combined return series is calculated without a common quote currency.' : `${a.days} daily returns${span}. Yahoo Finance delayed closes, adjusted for splits and dividends. Where sessions differ, the previous close is carried forward inside the shared window.`]]); res.append(m);
   });
 
   /* ===== NEW LISTINGS ======================================================================= */

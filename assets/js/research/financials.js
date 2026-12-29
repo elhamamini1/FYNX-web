@@ -149,7 +149,35 @@ $('#screen-form').addEventListener('submit',async event=>{
 });
 $('#screen-output').addEventListener('click',event=>{const cik=Number(event.target.closest('[data-open-company]')?.dataset.openCompany),c=store.state.companies.find(c=>c.cik===cik);if(c){selectCompany(c);location.hash='financials';}});
 store.addEventListener('change',()=>{renderScreen();if(currentReport)renderReport();});
-export function initializeFinancials(){companyResults(C.seedCompanies.slice(0,6));renderScreen();selectCompany(currentCompany);}
+export async function initializeFinancials(){
+  companyResults(C.seedCompanies.slice(0,6));renderScreen();
+  const normalize=s=>s.trim().toUpperCase().replace('.', '-');
+  const symbol=normalize(new URLSearchParams(location.search).get('symbol')||'');
+  if (!symbol) return selectCompany(currentCompany);
+  const match=c=>C.validCompany(c) && c.symbol.split(',').some(t=>normalize(t)===symbol);
+  const seed=directory.find(match);
+  if (seed) return selectCompany(seed);
+  // Leave the brief empty while resolving a deep link. Never load the default
+  // issuer after a missed lookup, or override a later manual selection.
+  const request=++requestID, valid=/^[A-Z][A-Z0-9-]{0,9}$/.test(symbol);
+  currentCompany={symbol:valid?symbol:'—',name:'Company lookup'};
+  $('#company-search').value=valid?symbol:'';
+  $('#financial-output').innerHTML=loading('Checking the SEC directory…');
+  dispatchEvent(new Event('research-company'));
+  let message='No exact listing for this ticker. Choose another company.';
+  if(valid)try{
+    const data=await api('directory');
+    if (request!==requestID) return;
+    directory=data.companies.filter(C.validCompany);directoryLoaded=true;
+    const found=directory.find(match);
+    if(found)return selectCompany(found);
+  }catch{message='The SEC directory is unavailable. Retry Search or select a listed company.';}
+  if(request!==requestID)return;
+  $('#directory-status').textContent=message;
+  $('#financial-output').innerHTML=errorHTML(message);
+  currentCompany={symbol:valid?symbol:'—',name:'Company unavailable'};
+  dispatchEvent(new Event('research-company'));
+}
 
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',updateResearchRail,{once:true});
 else updateResearchRail();

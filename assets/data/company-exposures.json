@@ -1,0 +1,2447 @@
+{
+  "source": "SEC EDGAR annual filings",
+  "companies": [
+    {
+      "ticker": "AAPL",
+      "cik": 320193,
+      "filed": "2026-11-03",
+      "end": "2026-09-26",
+      "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm",
+      "years": [
+        {
+          "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "start": "2025-09-28",
+          "end": "2026-09-26",
+          "total": 478834000000,
+          "rows": [
+            {
+              "member": "aapl:OtherCountriesMember",
+              "name": "Other Countries",
+              "value": 228710000000,
+              "anchor": "f-1217"
+            },
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 167746000000,
+              "anchor": "f-1211"
+            },
+            {
+              "member": "country:CN",
+              "name": "China",
+              "value": 82378000000,
+              "anchor": "f-1214"
+            }
+          ],
+          "complete": true
+        },
+        {
+          "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "start": "2024-09-29",
+          "end": "2025-09-27",
+          "total": 416161000000,
+          "rows": [
+            {
+              "member": "aapl:OtherCountriesMember",
+              "name": "Other Countries",
+              "value": 199994000000,
+              "anchor": "f-1218"
+            },
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 151790000000,
+              "anchor": "f-1212"
+            },
+            {
+              "member": "country:CN",
+              "name": "China",
+              "value": 64377000000,
+              "anchor": "f-1215"
+            }
+          ],
+          "complete": true
+        }
+      ],
+      "concentrations": []
+    },
+    {
+      "ticker": "ADBE",
+      "cik": 796343,
+      "filed": "2026-01-15",
+      "end": "2025-11-28",
+      "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000003/adbe-20251128.htm",
+      "years": [
+        {
+          "tag": "us-gaap:Revenues",
+          "start": "2024-11-30",
+          "end": "2025-11-28",
+          "total": 23769000000,
+          "rows": [
+            {
+              "member": "srt:AmericasMember",
+              "name": "Americas",
+              "value": 14120000000,
+              "anchor": "f-516"
+            },
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 12529000000,
+              "anchor": "f-510"
+            },
+            {
+              "member": "us-gaap:EMEAMember",
+              "name": "EMEA",
+              "value": 6289000000,
+              "anchor": "f-519"
+            },
+            {
+              "member": "srt:AsiaPacificMember",
+              "name": "Asia Pacific",
+              "value": 3360000000,
+              "anchor": "f-522"
+            },
+            {
+              "member": "adbe:OtherAmericasMember",
+              "name": "Other Americas",
+              "value": 1591000000,
+              "anchor": "f-513"
+            }
+          ],
+          "complete": false
+        },
+        {
+          "tag": "us-gaap:Revenues",
+          "start": "2023-12-02",
+          "end": "2024-11-29",
+          "total": 21505000000,
+          "rows": [
+            {
+              "member": "srt:AmericasMember",
+              "name": "Americas",
+              "value": 12891000000,
+              "anchor": "f-517"
+            },
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 11499000000,
+              "anchor": "f-511"
+            },
+            {
+              "member": "us-gaap:EMEAMember",
+              "name": "EMEA",
+              "value": 5554000000,
+              "anchor": "f-520"
+            },
+            {
+              "member": "srt:AsiaPacificMember",
+              "name": "Asia Pacific",
+              "value": 3060000000,
+              "anchor": "f-523"
+            },
+            {
+              "member": "adbe:OtherAmericasMember",
+              "name": "Other Americas",
+              "value": 1392000000,
+              "anchor": "f-514"
+            }
+          ],
+          "complete": false
+        }
+      ],
+      "concentrations": []
+    },
+    {
+      "ticker": "AMAT",
+      "cik": 6951,
+      "filed": "2026-12-11",
+      "end": "2026-10-25",
+      "url": "https://www.sec.gov/Archives/edgar/data/6951/000162828026078645/amat-20261025.htm",
+      "years": [
+        {
+          "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "start": "2025-10-27",
+          "end": "2026-10-25",
+          "total": 34446000000,
+          "rows": [
+            {
+              "member": "amat:OutsideNorthAmericaMember",
+              "name": "Outside North America",
+              "value": 30162000000,
+              "anchor": "f-1614"
+            },
+            {
+              "member": "country:CN",
+              "name": "China",
+              "value": 9330000000,
+              "anchor": "f-1596"
+            },
+            {
+              "member": "country:TW",
+              "name": "Taiwan",
+              "value": 8818000000,
+              "anchor": "f-1602"
+            },
+            {
+              "member": "country:KR",
+              "name": "South Korea",
+              "value": 6362000000,
+              "anchor": "f-1599"
+            },
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 4284000000,
+              "anchor": "f-1593"
+            },
+            {
+              "member": "country:JP",
+              "name": "Japan",
+              "value": 2606000000,
+              "anchor": "f-1605"
+            },
+            {
+              "member": "srt:EuropeMember",
+              "name": "Europe",
+              "value": 1571000000,
+              "anchor": "f-1608"
+            },
+            {
+              "member": "amat:SoutheastAsiaMember",
+              "name": "Southeast Asia",
+              "value": 1475000000,
+              "anchor": "f-1611"
+            }
+          ],
+          "complete": false
+        },
+        {
+          "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "start": "2024-10-28",
+          "end": "2025-10-26",
+          "total": 28368000000,
+          "rows": [
+            {
+              "member": "amat:OutsideNorthAmericaMember",
+              "name": "Outside North America",
+              "value": 25305000000,
+              "anchor": "f-1615"
+            },
+            {
+              "member": "country:CN",
+              "name": "China",
+              "value": 8529000000,
+              "anchor": "f-1597"
+            },
+            {
+              "member": "country:TW",
+              "name": "Taiwan",
+              "value": 6857000000,
+              "anchor": "f-1603"
+            },
+            {
+              "member": "country:KR",
+              "name": "South Korea",
+              "value": 5608000000,
+              "anchor": "f-1600"
+            },
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 3063000000,
+              "anchor": "f-1594"
+            },
+            {
+              "member": "country:JP",
+              "name": "Japan",
+              "value": 2273000000,
+              "anchor": "f-1606"
+            },
+            {
+              "member": "amat:SoutheastAsiaMember",
+              "name": "Southeast Asia",
+              "value": 1076000000,
+              "anchor": "f-1612"
+            },
+            {
+              "member": "srt:EuropeMember",
+              "name": "Europe",
+              "value": 962000000,
+              "anchor": "f-1609"
+            }
+          ],
+          "complete": false
+        }
+      ],
+      "concentrations": [
+        {
+          "name": "Customer One",
+          "basis": "Revenue",
+          "value": 0.2,
+          "anchor": "f-1572"
+        },
+        {
+          "name": "Customer Two",
+          "basis": "Revenue",
+          "value": 0.15,
+          "anchor": "f-1573"
+        },
+        {
+          "name": "Customer Three",
+          "basis": "Revenue",
+          "value": 0.11,
+          "anchor": "f-1574"
+        }
+      ]
+    },
+    {
+      "ticker": "AMD",
+      "cik": 2488,
+      "filed": "2026-02-04",
+      "end": "2025-12-27",
+      "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000018/amd-20251227.htm",
+      "years": [
+        {
+          "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "start": "2024-12-29",
+          "end": "2025-12-27",
+          "total": 34639000000,
+          "rows": [
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 11363000000,
+              "anchor": "f-570"
+            },
+            {
+              "member": "country:CN",
+              "name": "China (including Hong Kong)",
+              "value": 7751000000,
+              "anchor": "f-573"
+            },
+            {
+              "member": "amd:OtherCountriesMember",
+              "name": "Other Countries",
+              "value": 6055000000,
+              "anchor": "f-582"
+            },
+            {
+              "member": "country:TW",
+              "name": "Taiwan",
+              "value": 5186000000,
+              "anchor": "f-576"
+            },
+            {
+              "member": "country:SG",
+              "name": "Singapore",
+              "value": 4284000000,
+              "anchor": "f-579"
+            }
+          ],
+          "complete": true
+        },
+        {
+          "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "start": "2023-12-31",
+          "end": "2024-12-28",
+          "total": 25785000000,
+          "rows": [
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 8693000000,
+              "anchor": "f-571"
+            },
+            {
+              "member": "country:CN",
+              "name": "China (including Hong Kong)",
+              "value": 6231000000,
+              "anchor": "f-574"
+            },
+            {
+              "member": "amd:OtherCountriesMember",
+              "name": "Other Countries",
+              "value": 3946000000,
+              "anchor": "f-583"
+            },
+            {
+              "member": "country:SG",
+              "name": "Singapore",
+              "value": 3614000000,
+              "anchor": "f-580"
+            },
+            {
+              "member": "country:TW",
+              "name": "Taiwan",
+              "value": 3301000000,
+              "anchor": "f-577"
+            }
+          ],
+          "complete": true
+        }
+      ],
+      "concentrations": [],
+      "links": [
+        {
+          "role": "Supplier",
+          "partner": "Taiwan Semiconductor Manufacturing",
+          "symbol": "TSM",
+          "product": "Wafer fabrication",
+          "find": "for the production of wafers for our HPC"
+        },
+        {
+          "role": "Supplier",
+          "partner": "GlobalFoundries",
+          "symbol": "GFS",
+          "product": "Wafer fabrication",
+          "find": "for the production of wafers for our HPC"
+        },
+        {
+          "role": "Supplier",
+          "partner": "United Microelectronics",
+          "symbol": "UMC",
+          "product": "Integrated circuits",
+          "find": "United Microelectronics Corporation (UMC)"
+        },
+        {
+          "role": "Supplier",
+          "partner": "Samsung Electronics",
+          "product": "Integrated circuits",
+          "find": "United Microelectronics Corporation (UMC)"
+        }
+      ]
+    },
+    {
+      "ticker": "AMZN",
+      "cik": 1018724,
+      "filed": "2026-02-06",
+      "end": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/amzn-20251231.htm",
+      "years": [
+        {
+          "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "start": "2025-01-01",
+          "end": "2025-12-31",
+          "total": 716924000000,
+          "rows": [
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 489657000000,
+              "anchor": "f-1487"
+            },
+            {
+              "member": "us-gaap:NonUsMember",
+              "name": "Rest of world",
+              "value": 107467000000,
+              "anchor": "f-1499"
+            },
+            {
+              "member": "country:DE",
+              "name": "Germany",
+              "value": 45900000000,
+              "anchor": "f-1490"
+            },
+            {
+              "member": "country:GB",
+              "name": "United Kingdom",
+              "value": 43212000000,
+              "anchor": "f-1493"
+            },
+            {
+              "member": "country:JP",
+              "name": "Japan",
+              "value": 30688000000,
+              "anchor": "f-1496"
+            }
+          ],
+          "complete": true
+        },
+        {
+          "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "total": 637959000000,
+          "rows": [
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 438015000000,
+              "anchor": "f-1486"
+            },
+            {
+              "member": "us-gaap:NonUsMember",
+              "name": "Rest of world",
+              "value": 93832000000,
+              "anchor": "f-1498"
+            },
+            {
+              "member": "country:DE",
+              "name": "Germany",
+              "value": 40856000000,
+              "anchor": "f-1489"
+            },
+            {
+              "member": "country:GB",
+              "name": "United Kingdom",
+              "value": 37855000000,
+              "anchor": "f-1492"
+            },
+            {
+              "member": "country:JP",
+              "name": "Japan",
+              "value": 27401000000,
+              "anchor": "f-1495"
+            }
+          ],
+          "complete": true
+        }
+      ],
+      "concentrations": []
+    },
+    {
+      "ticker": "AVGO",
+      "cik": 1730168,
+      "filed": "2026-12-16",
+      "end": "2026-11-01",
+      "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000094/avgo-20261101.htm",
+      "years": [
+        {
+          "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "start": "2025-11-03",
+          "end": "2026-11-01",
+          "total": 106531000000,
+          "rows": [
+            {
+              "member": "srt:AsiaPacificMember",
+              "name": "Asia Pacific",
+              "value": 73795000000,
+              "anchor": "f-470"
+            },
+            {
+              "member": "avgo:AllOtherGeographiesMemberMember",
+              "name": "All Other Geographies",
+              "value": 25924000000,
+              "anchor": "f-1703"
+            },
+            {
+              "member": "country:TW",
+              "name": "Taiwan",
+              "value": 25793000000,
+              "anchor": "f-1699"
+            },
+            {
+              "member": "country:SG",
+              "name": "Singapore",
+              "value": 21895000000,
+              "anchor": "f-1700"
+            },
+            {
+              "member": "srt:AmericasMember",
+              "name": "Americas",
+              "value": 20981000000,
+              "anchor": "f-469"
+            },
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 18449000000,
+              "anchor": "f-1701"
+            },
+            {
+              "member": "avgo:ChinaincludingHongKongMember",
+              "name": "China Including Hong Kong",
+              "value": 14470000000,
+              "anchor": "f-1702"
+            },
+            {
+              "member": "us-gaap:EMEAMember",
+              "name": "EMEA",
+              "value": 11755000000,
+              "anchor": "f-471"
+            }
+          ],
+          "complete": false
+        },
+        {
+          "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "start": "2024-11-04",
+          "end": "2025-11-02",
+          "total": 63887000000,
+          "rows": [
+            {
+              "member": "srt:AsiaPacificMember",
+              "name": "Asia Pacific",
+              "value": 35896000000,
+              "anchor": "f-482"
+            },
+            {
+              "member": "avgo:AllOtherGeographiesMemberMember",
+              "name": "All Other Geographies",
+              "value": 18979000000,
+              "anchor": "f-1708"
+            },
+            {
+              "member": "srt:AmericasMember",
+              "name": "Americas",
+              "value": 18939000000,
+              "anchor": "f-481"
+            },
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 16506000000,
+              "anchor": "f-1706"
+            },
+            {
+              "member": "avgo:ChinaincludingHongKongMember",
+              "name": "China Including Hong Kong",
+              "value": 11155000000,
+              "anchor": "f-1707"
+            },
+            {
+              "member": "country:SG",
+              "name": "Singapore",
+              "value": 10796000000,
+              "anchor": "f-1705"
+            },
+            {
+              "member": "us-gaap:EMEAMember",
+              "name": "EMEA",
+              "value": 9052000000,
+              "anchor": "f-483"
+            },
+            {
+              "member": "country:TW",
+              "name": "Taiwan",
+              "value": 6451000000,
+              "anchor": "f-1704"
+            }
+          ],
+          "complete": false
+        }
+      ],
+      "concentrations": [
+        {
+          "name": "Major Customer One",
+          "basis": "Revenue",
+          "value": 0.49,
+          "anchor": "f-1727"
+        }
+      ],
+      "links": [
+        {
+          "role": "Supplier",
+          "partner": "Taiwan Semiconductor Manufacturing",
+          "symbol": "TSM",
+          "product": "Wafer fabrication",
+          "find": "wafers used in manufacturing our chips"
+        }
+      ]
+    },
+    {
+      "ticker": "CSCO",
+      "cik": 858877,
+      "filed": "2026-09-02",
+      "end": "2026-07-25",
+      "url": "https://www.sec.gov/Archives/edgar/data/858877/000085887726000132/csco-20260725.htm",
+      "years": [
+        {
+          "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "start": "2025-07-27",
+          "end": "2026-07-25",
+          "total": 63325000000,
+          "rows": [
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 34400000000,
+              "anchor": "f-2172"
+            }
+          ],
+          "complete": false
+        },
+        {
+          "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "start": "2024-07-28",
+          "end": "2025-07-26",
+          "total": 56654000000,
+          "rows": [
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 30400000000,
+              "anchor": "f-2173"
+            }
+          ],
+          "complete": false
+        }
+      ],
+      "concentrations": []
+    },
+    {
+      "ticker": "DELL",
+      "cik": 1571996,
+      "filed": "2026-03-16",
+      "end": "2026-01-30",
+      "url": "https://www.sec.gov/Archives/edgar/data/1571996/000157199626000008/dell-20260130.htm",
+      "years": [
+        {
+          "tag": "us-gaap:Revenues",
+          "start": "2025-02-01",
+          "end": "2026-01-30",
+          "total": 113538000000,
+          "rows": [
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 63140000000,
+              "anchor": "f-1892"
+            },
+            {
+              "member": "us-gaap:NonUsMember",
+              "name": "Foreign countries",
+              "value": 50398000000,
+              "anchor": "f-1895"
+            }
+          ],
+          "complete": true
+        },
+        {
+          "tag": "us-gaap:Revenues",
+          "start": "2024-02-03",
+          "end": "2025-01-31",
+          "total": 95567000000,
+          "rows": [
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 51014000000,
+              "anchor": "f-1893"
+            },
+            {
+              "member": "us-gaap:NonUsMember",
+              "name": "Foreign countries",
+              "value": 44553000000,
+              "anchor": "f-1896"
+            }
+          ],
+          "complete": true
+        }
+      ],
+      "concentrations": [
+        {
+          "name": "One Customer",
+          "basis": "Revenue",
+          "value": 0.12,
+          "anchor": "f-1291"
+        }
+      ]
+    },
+    {
+      "ticker": "F",
+      "cik": 37996,
+      "filed": "2026-02-11",
+      "end": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/37996/000003799626000015/f-20251231.htm",
+      "years": [
+        {
+          "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "start": "2025-01-01",
+          "end": "2025-12-31",
+          "total": 187267000000,
+          "rows": [
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 122574000000,
+              "anchor": "f-3219"
+            },
+            {
+              "member": "f:OtherGeographicalMember",
+              "name": "Other Geographical",
+              "value": 35384000000,
+              "anchor": "f-3243"
+            },
+            {
+              "member": "country:CA",
+              "name": "Canada",
+              "value": 14548000000,
+              "anchor": "f-3225"
+            },
+            {
+              "member": "country:GB",
+              "name": "United Kingdom",
+              "value": 12298000000,
+              "anchor": "f-3231"
+            },
+            {
+              "member": "country:MX",
+              "name": "Mexico",
+              "value": 2463000000,
+              "anchor": "f-3237"
+            }
+          ],
+          "complete": true
+        },
+        {
+          "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "total": 184992000000,
+          "rows": [
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 124968000000,
+              "anchor": "f-3217"
+            },
+            {
+              "member": "f:OtherGeographicalMember",
+              "name": "Other Geographical",
+              "value": 34042000000,
+              "anchor": "f-3241"
+            },
+            {
+              "member": "country:CA",
+              "name": "Canada",
+              "value": 13412000000,
+              "anchor": "f-3223"
+            },
+            {
+              "member": "country:GB",
+              "name": "United Kingdom",
+              "value": 9936000000,
+              "anchor": "f-3229"
+            },
+            {
+              "member": "country:MX",
+              "name": "Mexico",
+              "value": 2634000000,
+              "anchor": "f-3235"
+            }
+          ],
+          "complete": true
+        }
+      ],
+      "concentrations": []
+    },
+    {
+      "ticker": "GE",
+      "cik": 40545,
+      "filed": "2026-01-29",
+      "end": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/40545/000004054526000008/ge-20251231.htm",
+      "years": [
+        {
+          "tag": "us-gaap:Revenues",
+          "start": "2025-01-01",
+          "end": "2025-12-31",
+          "total": 45855000000,
+          "rows": [
+            {
+              "member": "us-gaap:NonUsMember",
+              "name": "Non-US",
+              "value": 27661000000,
+              "anchor": "f-3013"
+            },
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 18194000000,
+              "anchor": "f-2998"
+            },
+            {
+              "member": "srt:AsiaMember",
+              "name": "Asia",
+              "value": 10819000000,
+              "anchor": "f-3004"
+            },
+            {
+              "member": "srt:EuropeMember",
+              "name": "Europe",
+              "value": 8603000000,
+              "anchor": "f-3001"
+            },
+            {
+              "member": "ge:MiddleEastAndAfricaMember",
+              "name": "Middle East And Africa",
+              "value": 4575000000,
+              "anchor": "f-3010"
+            },
+            {
+              "member": "ge:AmericasExcludingU.S.Member",
+              "name": "Americas Excluding U.S.",
+              "value": 3664000000,
+              "anchor": "f-3007"
+            }
+          ],
+          "complete": false
+        },
+        {
+          "tag": "us-gaap:Revenues",
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "total": 38702000000,
+          "rows": [
+            {
+              "member": "us-gaap:NonUsMember",
+              "name": "Non-US",
+              "value": 21363000000,
+              "anchor": "f-3014"
+            },
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 17340000000,
+              "anchor": "f-2999"
+            },
+            {
+              "member": "srt:EuropeMember",
+              "name": "Europe",
+              "value": 7800000000,
+              "anchor": "f-3002"
+            },
+            {
+              "member": "srt:AsiaMember",
+              "name": "Asia",
+              "value": 7237000000,
+              "anchor": "f-3005"
+            },
+            {
+              "member": "ge:MiddleEastAndAfricaMember",
+              "name": "Middle East And Africa",
+              "value": 3734000000,
+              "anchor": "f-3011"
+            },
+            {
+              "member": "ge:AmericasExcludingU.S.Member",
+              "name": "Americas Excluding U.S.",
+              "value": 2593000000,
+              "anchor": "f-3008"
+            }
+          ],
+          "complete": false
+        }
+      ],
+      "concentrations": [
+        {
+          "name": "U.S. Government Agencies",
+          "basis": "Revenue",
+          "value": 0.1,
+          "anchor": "f-2927"
+        }
+      ],
+      "links": [
+        {
+          "role": "Customer",
+          "partner": "Boeing",
+          "symbol": "BA",
+          "product": "Aircraft equipment and services",
+          "find": "including both Boeing and Airbus"
+        },
+        {
+          "role": "Customer",
+          "partner": "Airbus",
+          "product": "Aircraft equipment and services",
+          "find": "including both Boeing and Airbus"
+        }
+      ]
+    },
+    {
+      "ticker": "GM",
+      "cik": 1467858,
+      "filed": "2026-01-27",
+      "end": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1467858/000146785826000013/gm-20251231.htm",
+      "years": [],
+      "concentrations": [],
+      "links": [
+        {
+          "role": "Supplier",
+          "partner": "Ultium Cells Holdings",
+          "product": "Battery cell production",
+          "find": "Ultium Cells Holdings LLC (a joint venture"
+        }
+      ]
+    },
+    {
+      "ticker": "GOOGL",
+      "cik": 1652044,
+      "filed": "2026-02-05",
+      "end": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm",
+      "years": [
+        {
+          "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "start": "2025-01-01",
+          "end": "2025-12-31",
+          "total": 402836000000,
+          "rows": [
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 194229000000,
+              "anchor": "f-517"
+            },
+            {
+              "member": "us-gaap:EMEAMember",
+              "name": "EMEA",
+              "value": 117152000000,
+              "anchor": "f-523"
+            },
+            {
+              "member": "srt:AsiaPacificMember",
+              "name": "Asia Pacific",
+              "value": 67680000000,
+              "anchor": "f-529"
+            },
+            {
+              "member": "goog:AmericasExcludingUnitedStatesMember",
+              "name": "Americas Excluding United States",
+              "value": 23902000000,
+              "anchor": "f-535"
+            }
+          ],
+          "complete": false
+        },
+        {
+          "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "total": 350018000000,
+          "rows": [
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 170447000000,
+              "anchor": "f-515"
+            },
+            {
+              "member": "us-gaap:EMEAMember",
+              "name": "EMEA",
+              "value": 102127000000,
+              "anchor": "f-521"
+            },
+            {
+              "member": "srt:AsiaPacificMember",
+              "name": "Asia Pacific",
+              "value": 56815000000,
+              "anchor": "f-527"
+            },
+            {
+              "member": "goog:AmericasExcludingUnitedStatesMember",
+              "name": "Americas Excluding United States",
+              "value": 20418000000,
+              "anchor": "f-533"
+            }
+          ],
+          "complete": false
+        }
+      ],
+      "concentrations": []
+    },
+    {
+      "ticker": "HPE",
+      "cik": 1645590,
+      "filed": "2026-12-14",
+      "end": "2026-10-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1645590/000164559026000100/hpe-20261031.htm",
+      "years": [
+        {
+          "tag": "us-gaap:Revenues",
+          "start": "2025-11-01",
+          "end": "2026-10-31",
+          "total": 46739000000,
+          "rows": [
+            {
+              "member": "srt:AmericasMember",
+              "name": "Americas",
+              "value": 20071000000,
+              "anchor": "f-757"
+            },
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 17778000000,
+              "anchor": "f-751"
+            },
+            {
+              "member": "us-gaap:EMEAMember",
+              "name": "EMEA",
+              "value": 16583000000,
+              "anchor": "f-760"
+            },
+            {
+              "member": "hpe:AsiaPacificandJapanMember",
+              "name": "Asia Pacific And Japan",
+              "value": 10085000000,
+              "anchor": "f-763"
+            },
+            {
+              "member": "hpe:AmericasExcludingUnitedStatesMember",
+              "name": "Americas Excluding United States",
+              "value": 2293000000,
+              "anchor": "f-754"
+            }
+          ],
+          "complete": false
+        },
+        {
+          "tag": "us-gaap:Revenues",
+          "start": "2024-11-01",
+          "end": "2025-10-31",
+          "total": 34296000000,
+          "rows": [
+            {
+              "member": "srt:AmericasMember",
+              "name": "Americas",
+              "value": 15848000000,
+              "anchor": "f-758"
+            },
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 13402000000,
+              "anchor": "f-752"
+            },
+            {
+              "member": "us-gaap:EMEAMember",
+              "name": "EMEA",
+              "value": 11510000000,
+              "anchor": "f-761"
+            },
+            {
+              "member": "hpe:AsiaPacificandJapanMember",
+              "name": "Asia Pacific And Japan",
+              "value": 6938000000,
+              "anchor": "f-764"
+            },
+            {
+              "member": "hpe:AmericasExcludingUnitedStatesMember",
+              "name": "Americas Excluding United States",
+              "value": 2446000000,
+              "anchor": "f-755"
+            }
+          ],
+          "complete": false
+        }
+      ],
+      "concentrations": [
+        {
+          "name": "Customer One",
+          "basis": "Revenue",
+          "value": 0.1,
+          "anchor": "f-746"
+        }
+      ],
+      "links": [
+        {
+          "role": "Supplier",
+          "partner": "Intel",
+          "symbol": "INTC",
+          "product": "x86 processors",
+          "find": "Intel and AMD as suppliers"
+        },
+        {
+          "role": "Supplier",
+          "partner": "AMD",
+          "symbol": "AMD",
+          "product": "x86 processors",
+          "find": "Intel and AMD as suppliers"
+        },
+        {
+          "role": "Supplier",
+          "partner": "NVIDIA",
+          "symbol": "NVDA",
+          "product": "Graphics processors",
+          "find": "NVIDIA for Graphics Processing Units"
+        },
+        {
+          "role": "Supplier",
+          "partner": "Broadcom",
+          "symbol": "AVGO",
+          "product": "Application-specific chips",
+          "find": "Broadcom and others for industry standard"
+        }
+      ]
+    },
+    {
+      "ticker": "INTC",
+      "cik": 50863,
+      "filed": "2026-01-23",
+      "end": "2025-12-27",
+      "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000011/intc-20251227.htm",
+      "years": [
+        {
+          "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "start": "2024-12-29",
+          "end": "2025-12-27",
+          "total": 52853000000,
+          "rows": [
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 15757000000,
+              "anchor": "f-575"
+            },
+            {
+              "member": "intc:ChinaIncludingHongKongMember",
+              "name": "China Including Hong Kong",
+              "value": 12694000000,
+              "anchor": "f-578"
+            },
+            {
+              "member": "country:SG",
+              "name": "Singapore",
+              "value": 9535000000,
+              "anchor": "f-581"
+            },
+            {
+              "member": "country:TW",
+              "name": "Taiwan",
+              "value": 7672000000,
+              "anchor": "f-584"
+            },
+            {
+              "member": "intc:OtherCountriesMember",
+              "name": "Other Countries",
+              "value": 7195000000,
+              "anchor": "f-587"
+            }
+          ],
+          "complete": true
+        },
+        {
+          "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "start": "2023-12-31",
+          "end": "2024-12-28",
+          "total": 53101000000,
+          "rows": [
+            {
+              "member": "intc:ChinaIncludingHongKongMember",
+              "name": "China Including Hong Kong",
+              "value": 15532000000,
+              "anchor": "f-579"
+            },
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 12994000000,
+              "anchor": "f-576"
+            },
+            {
+              "member": "country:SG",
+              "name": "Singapore",
+              "value": 10187000000,
+              "anchor": "f-582"
+            },
+            {
+              "member": "country:TW",
+              "name": "Taiwan",
+              "value": 7804000000,
+              "anchor": "f-585"
+            },
+            {
+              "member": "intc:OtherCountriesMember",
+              "name": "Other Countries",
+              "value": 6584000000,
+              "anchor": "f-588"
+            }
+          ],
+          "complete": true
+        }
+      ],
+      "concentrations": [
+        {
+          "name": "Three Largest Customers",
+          "basis": "Revenue",
+          "value": 0.43,
+          "anchor": "f-571"
+        },
+        {
+          "name": "Dell Inc",
+          "basis": "Revenue",
+          "value": 0.19,
+          "anchor": "f-562"
+        },
+        {
+          "name": "Lenovo Group Limited",
+          "basis": "Revenue",
+          "value": 0.12,
+          "anchor": "f-565"
+        },
+        {
+          "name": "HP Inc.",
+          "basis": "Revenue",
+          "value": 0.12,
+          "anchor": "f-568"
+        }
+      ]
+    },
+    {
+      "ticker": "JPM",
+      "cik": 19617,
+      "filed": "2026-02-13",
+      "end": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/jpm-20251231.htm",
+      "years": [
+        {
+          "tag": "us-gaap:Revenues",
+          "start": "2025-01-01",
+          "end": "2025-12-31",
+          "total": 182447000000,
+          "rows": [
+            {
+              "member": "srt:NorthAmericaMember",
+              "name": "North America",
+              "value": 139689000000,
+              "anchor": "f-7903"
+            },
+            {
+              "member": "jpm:TotalInternationalMember",
+              "name": "Total International",
+              "value": 42758000000,
+              "anchor": "f-7898"
+            },
+            {
+              "member": "us-gaap:EMEAMember",
+              "name": "EMEA",
+              "value": 24478000000,
+              "anchor": "f-7883"
+            },
+            {
+              "member": "srt:AsiaPacificMember",
+              "name": "Asia Pacific",
+              "value": 14065000000,
+              "anchor": "f-7888"
+            },
+            {
+              "member": "srt:LatinAmericaMember",
+              "name": "Latin America",
+              "value": 4215000000,
+              "anchor": "f-7893"
+            }
+          ],
+          "complete": false
+        },
+        {
+          "tag": "us-gaap:Revenues",
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "total": 177556000000,
+          "rows": [
+            {
+              "member": "srt:NorthAmericaMember",
+              "name": "North America",
+              "value": 139323000000,
+              "anchor": "f-7933"
+            },
+            {
+              "member": "jpm:TotalInternationalMember",
+              "name": "Total International",
+              "value": 38233000000,
+              "anchor": "f-7928"
+            },
+            {
+              "member": "us-gaap:EMEAMember",
+              "name": "EMEA",
+              "value": 22353000000,
+              "anchor": "f-7913"
+            },
+            {
+              "member": "srt:AsiaPacificMember",
+              "name": "Asia Pacific",
+              "value": 11995000000,
+              "anchor": "f-7918"
+            },
+            {
+              "member": "srt:LatinAmericaMember",
+              "name": "Latin America",
+              "value": 3885000000,
+              "anchor": "f-7923"
+            }
+          ],
+          "complete": false
+        }
+      ],
+      "concentrations": []
+    },
+    {
+      "ticker": "LLY",
+      "cik": 59478,
+      "filed": "2026-02-12",
+      "end": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000013/lly-20251231.htm",
+      "years": [
+        {
+          "tag": "us-gaap:Revenues",
+          "start": "2025-01-01",
+          "end": "2025-12-31",
+          "total": 65179000000,
+          "rows": [
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 43481000000,
+              "anchor": "f-482"
+            },
+            {
+              "member": "us-gaap:NonUsMember",
+              "name": "Non-US",
+              "value": 21698000000,
+              "anchor": "f-485"
+            },
+            {
+              "member": "srt:EuropeMember",
+              "name": "Europe",
+              "value": 11558000000,
+              "anchor": "f-491"
+            },
+            {
+              "member": "lly:RestOfWorldMember",
+              "name": "Rest Of World",
+              "value": 6057000000,
+              "anchor": "f-500"
+            },
+            {
+              "member": "country:JP",
+              "name": "Japan",
+              "value": 2132000000,
+              "anchor": "f-494"
+            },
+            {
+              "member": "country:CN",
+              "name": "China",
+              "value": 1951000000,
+              "anchor": "f-497"
+            }
+          ],
+          "complete": false
+        },
+        {
+          "tag": "us-gaap:Revenues",
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "total": 45043000000,
+          "rows": [
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 30375000000,
+              "anchor": "f-483"
+            },
+            {
+              "member": "us-gaap:NonUsMember",
+              "name": "Non-US",
+              "value": 14668000000,
+              "anchor": "f-486"
+            },
+            {
+              "member": "srt:EuropeMember",
+              "name": "Europe",
+              "value": 6921000000,
+              "anchor": "f-492"
+            },
+            {
+              "member": "lly:RestOfWorldMember",
+              "name": "Rest Of World",
+              "value": 4271000000,
+              "anchor": "f-501"
+            },
+            {
+              "member": "country:JP",
+              "name": "Japan",
+              "value": 1815000000,
+              "anchor": "f-495"
+            },
+            {
+              "member": "country:CN",
+              "name": "China",
+              "value": 1660000000,
+              "anchor": "f-498"
+            }
+          ],
+          "complete": false
+        }
+      ],
+      "concentrations": []
+    },
+    {
+      "ticker": "MA",
+      "cik": 1141391,
+      "filed": "2026-02-11",
+      "end": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1141391/000114139126000013/ma-20251231.htm",
+      "years": [
+        {
+          "tag": "us-gaap:Revenues",
+          "start": "2025-01-01",
+          "end": "2025-12-31",
+          "total": 32791000000,
+          "rows": [
+            {
+              "member": "ma:InternationalMarketsMember",
+              "name": "International Markets",
+              "value": 18747000000,
+              "anchor": "f-600"
+            },
+            {
+              "member": "srt:AmericasMember",
+              "name": "Americas",
+              "value": 14044000000,
+              "anchor": "f-597"
+            }
+          ],
+          "complete": true
+        },
+        {
+          "tag": "us-gaap:Revenues",
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "total": 28167000000,
+          "rows": [
+            {
+              "member": "ma:InternationalMarketsMember",
+              "name": "International Markets",
+              "value": 15792000000,
+              "anchor": "f-601"
+            },
+            {
+              "member": "srt:AmericasMember",
+              "name": "Americas",
+              "value": 12375000000,
+              "anchor": "f-598"
+            }
+          ],
+          "complete": true
+        }
+      ],
+      "concentrations": []
+    },
+    {
+      "ticker": "META",
+      "cik": 1326801,
+      "filed": "2026-01-29",
+      "end": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026003942/meta-20251231.htm",
+      "years": [
+        {
+          "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "start": "2025-01-01",
+          "end": "2025-12-31",
+          "total": 200966000000,
+          "rows": [
+            {
+              "member": "meta:USCanadaMember",
+              "name": "US and Canada",
+              "value": 78866000000,
+              "anchor": "f-455"
+            },
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 74780000000,
+              "anchor": "f-470"
+            },
+            {
+              "member": "srt:AsiaPacificMember",
+              "name": "Asia Pacific",
+              "value": 53817000000,
+              "anchor": "f-461"
+            },
+            {
+              "member": "srt:EuropeMember",
+              "name": "Europe",
+              "value": 46569000000,
+              "anchor": "f-458"
+            },
+            {
+              "member": "meta:RestOfWorldMember",
+              "name": "Rest Of World",
+              "value": 21714000000,
+              "anchor": "f-464"
+            }
+          ],
+          "complete": false
+        },
+        {
+          "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "total": 164501000000,
+          "rows": [
+            {
+              "member": "meta:USCanadaMember",
+              "name": "US and Canada",
+              "value": 63207000000,
+              "anchor": "f-456"
+            },
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 59730000000,
+              "anchor": "f-471"
+            },
+            {
+              "member": "srt:AsiaPacificMember",
+              "name": "Asia Pacific",
+              "value": 45009000000,
+              "anchor": "f-462"
+            },
+            {
+              "member": "srt:EuropeMember",
+              "name": "Europe",
+              "value": 38361000000,
+              "anchor": "f-459"
+            },
+            {
+              "member": "meta:RestOfWorldMember",
+              "name": "Rest Of World",
+              "value": 17924000000,
+              "anchor": "f-465"
+            }
+          ],
+          "complete": false
+        }
+      ],
+      "concentrations": []
+    },
+    {
+      "ticker": "MSFT",
+      "cik": 789019,
+      "filed": "2026-07-29",
+      "end": "2026-06-30",
+      "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+      "years": [
+        {
+          "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "start": "2025-07-01",
+          "end": "2026-06-30",
+          "total": 331839000000,
+          "rows": [
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 170794000000,
+              "anchor": "F_d1664d85-267f-4f2b-9ad1-455903641d72"
+            },
+            {
+              "member": "us-gaap:NonUsMember",
+              "name": "Other countries",
+              "value": 161045000000,
+              "anchor": "F_822eae74-974a-46c8-9a81-50c15ca1a718"
+            }
+          ],
+          "complete": true
+        },
+        {
+          "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "start": "2024-07-01",
+          "end": "2025-06-30",
+          "total": 281724000000,
+          "rows": [
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 144546000000,
+              "anchor": "F_455ecfb6-3833-4689-868e-73ee7fcb7373"
+            },
+            {
+              "member": "us-gaap:NonUsMember",
+              "name": "Other countries",
+              "value": 137178000000,
+              "anchor": "F_d0dfbc26-0a8e-4e5b-ada5-c53ec6f95a47"
+            }
+          ],
+          "complete": true
+        }
+      ],
+      "concentrations": []
+    },
+    {
+      "ticker": "MU",
+      "cik": 723125,
+      "filed": "2026-10-09",
+      "end": "2026-09-03",
+      "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+      "years": [
+        {
+          "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "start": "2025-08-29",
+          "end": "2026-09-03",
+          "total": 133188000000,
+          "rows": [
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 91323000000,
+              "anchor": "f-1363"
+            },
+            {
+              "member": "country:TW",
+              "name": "Taiwan",
+              "value": 16950000000,
+              "anchor": "f-1366"
+            },
+            {
+              "member": "country:CN",
+              "name": "Mainland China (excluding Hong Kong)",
+              "value": 8338000000,
+              "anchor": "f-1369"
+            },
+            {
+              "member": "country:HK",
+              "name": "Hong Kong SAR China",
+              "value": 6289000000,
+              "anchor": "f-1372"
+            },
+            {
+              "member": "mu:OtherAsiaPacificMember",
+              "name": "Other Asia Pacific",
+              "value": 5777000000,
+              "anchor": "f-1375"
+            },
+            {
+              "member": "country:JP",
+              "name": "Japan",
+              "value": 2066000000,
+              "anchor": "f-1378"
+            },
+            {
+              "member": "srt:EuropeMember",
+              "name": "Europe",
+              "value": 1716000000,
+              "anchor": "f-1381"
+            },
+            {
+              "member": "mu:OtherCountriesMember",
+              "name": "Other Countries",
+              "value": 729000000,
+              "anchor": "f-1384"
+            }
+          ],
+          "complete": true
+        },
+        {
+          "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "start": "2024-08-30",
+          "end": "2025-08-28",
+          "total": 37378000000,
+          "rows": [
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 24113000000,
+              "anchor": "f-1364"
+            },
+            {
+              "member": "country:TW",
+              "name": "Taiwan",
+              "value": 5672000000,
+              "anchor": "f-1367"
+            },
+            {
+              "member": "country:CN",
+              "name": "Mainland China (excluding Hong Kong)",
+              "value": 2639000000,
+              "anchor": "f-1370"
+            },
+            {
+              "member": "mu:OtherAsiaPacificMember",
+              "name": "Other Asia Pacific",
+              "value": 1913000000,
+              "anchor": "f-1376"
+            },
+            {
+              "member": "country:HK",
+              "name": "Hong Kong SAR China",
+              "value": 1138000000,
+              "anchor": "f-1373"
+            },
+            {
+              "member": "country:JP",
+              "name": "Japan",
+              "value": 895000000,
+              "anchor": "f-1379"
+            },
+            {
+              "member": "srt:EuropeMember",
+              "name": "Europe",
+              "value": 625000000,
+              "anchor": "f-1382"
+            },
+            {
+              "member": "mu:OtherCountriesMember",
+              "name": "Other Countries",
+              "value": 383000000,
+              "anchor": "f-1385"
+            }
+          ],
+          "complete": true
+        }
+      ],
+      "concentrations": []
+    },
+    {
+      "ticker": "NFLX",
+      "cik": 1065280,
+      "filed": "2026-01-23",
+      "end": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1065280/000106528026000034/nflx-20251231.htm",
+      "years": [
+        {
+          "tag": "us-gaap:Revenues",
+          "start": "2025-01-01",
+          "end": "2025-12-31",
+          "total": 45183036000,
+          "rows": [
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 18500000000,
+              "anchor": "f-1458"
+            }
+          ],
+          "complete": false
+        },
+        {
+          "tag": "us-gaap:Revenues",
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "total": 39000966000,
+          "rows": [
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 16100000000,
+              "anchor": "f-1459"
+            }
+          ],
+          "complete": false
+        }
+      ],
+      "concentrations": [],
+      "links": [
+        {
+          "role": "Supplier",
+          "partner": "Amazon Web Services",
+          "symbol": "AMZN",
+          "product": "Cloud infrastructure",
+          "find": "We rely upon Amazon Web Services"
+        }
+      ]
+    },
+    {
+      "ticker": "NVDA",
+      "cik": 1045810,
+      "filed": "2026-02-25",
+      "end": "2026-01-25",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm",
+      "years": [
+        {
+          "tag": "us-gaap:Revenues",
+          "start": "2025-01-27",
+          "end": "2026-01-25",
+          "total": 215938000000,
+          "rows": [
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 149617000000,
+              "anchor": "f-1177"
+            },
+            {
+              "member": "country:TW",
+              "name": "Taiwan",
+              "value": 42345000000,
+              "anchor": "f-1180"
+            },
+            {
+              "member": "nvda:ChinaIncludingHongKongMember",
+              "name": "China Including Hong Kong",
+              "value": 19677000000,
+              "anchor": "f-1183"
+            },
+            {
+              "member": "nvda:OtherCountriesMember",
+              "name": "Other Countries",
+              "value": 4299000000,
+              "anchor": "f-1186"
+            }
+          ],
+          "complete": true
+        },
+        {
+          "tag": "us-gaap:Revenues",
+          "start": "2024-01-29",
+          "end": "2025-01-26",
+          "total": 130497000000,
+          "rows": [
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 77482000000,
+              "anchor": "f-1178"
+            },
+            {
+              "member": "nvda:ChinaIncludingHongKongMember",
+              "name": "China Including Hong Kong",
+              "value": 25048000000,
+              "anchor": "f-1184"
+            },
+            {
+              "member": "country:TW",
+              "name": "Taiwan",
+              "value": 23600000000,
+              "anchor": "f-1181"
+            },
+            {
+              "member": "nvda:OtherCountriesMember",
+              "name": "Other Countries",
+              "value": 4367000000,
+              "anchor": "f-1187"
+            }
+          ],
+          "complete": true
+        }
+      ],
+      "concentrations": [],
+      "links": [
+        {
+          "role": "Supplier",
+          "partner": "Taiwan Semiconductor Manufacturing",
+          "symbol": "TSM",
+          "product": "Wafer fabrication",
+          "find": "We utilize foundries"
+        },
+        {
+          "role": "Supplier",
+          "partner": "Samsung Electronics",
+          "product": "Wafer fabrication",
+          "find": "We utilize foundries"
+        },
+        {
+          "role": "Supplier",
+          "partner": "SK hynix",
+          "product": "Memory",
+          "find": "We purchase memory from"
+        },
+        {
+          "role": "Supplier",
+          "partner": "Micron Technology",
+          "symbol": "MU",
+          "product": "Memory",
+          "find": "We purchase memory from"
+        },
+        {
+          "role": "Supplier",
+          "partner": "Samsung Electronics",
+          "product": "Memory",
+          "find": "We purchase memory from"
+        },
+        {
+          "role": "Supplier",
+          "partner": "Hon Hai Precision Industry",
+          "product": "Assembly, testing and packaging",
+          "find": "contract manufacturers such as Hon Hai"
+        },
+        {
+          "role": "Supplier",
+          "partner": "Wistron",
+          "product": "Assembly, testing and packaging",
+          "find": "contract manufacturers such as Hon Hai"
+        },
+        {
+          "role": "Supplier",
+          "partner": "Fabrinet",
+          "symbol": "FN",
+          "product": "Assembly, testing and packaging",
+          "find": "contract manufacturers such as Hon Hai"
+        }
+      ]
+    },
+    {
+      "ticker": "ORCL",
+      "cik": 1341439,
+      "filed": "2026-06-22",
+      "end": "2026-05-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526277521/orcl-20260531.htm",
+      "years": [
+        {
+          "tag": "us-gaap:Revenues",
+          "start": "2025-06-01",
+          "end": "2026-05-31",
+          "total": 67357000000,
+          "rows": [
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 39835000000,
+              "anchor": "F_426b3540-6fca-43e3-af87-265459573e6f"
+            },
+            {
+              "member": "orcl:OtherCountriesMember",
+              "name": "Other Countries",
+              "value": 20843000000,
+              "anchor": "F_d404a455-8622-4809-87c6-f6a4bb5850d0"
+            },
+            {
+              "member": "country:GB",
+              "name": "United Kingdom",
+              "value": 2816000000,
+              "anchor": "F_002148ae-02d2-404d-a58b-b8b9422da25e"
+            },
+            {
+              "member": "country:DE",
+              "name": "Germany",
+              "value": 1993000000,
+              "anchor": "F_53208925-605d-4f2c-8b54-96680bfd62c0"
+            },
+            {
+              "member": "country:JP",
+              "name": "Japan",
+              "value": 1870000000,
+              "anchor": "F_88aec323-06e1-49f1-aaef-9e931c620f6e"
+            }
+          ],
+          "complete": true
+        },
+        {
+          "tag": "us-gaap:Revenues",
+          "start": "2024-06-01",
+          "end": "2025-05-31",
+          "total": 57399000000,
+          "rows": [
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 32075000000,
+              "anchor": "F_ad254fcd-fa35-42a5-8654-9074d90b3333"
+            },
+            {
+              "member": "orcl:OtherCountriesMember",
+              "name": "Other Countries",
+              "value": 19154000000,
+              "anchor": "F_7746c85f-3159-4bb1-9a59-b35c87183f61"
+            },
+            {
+              "member": "country:GB",
+              "name": "United Kingdom",
+              "value": 2594000000,
+              "anchor": "F_55a78170-d4cf-41ba-9e01-139db5038e3c"
+            },
+            {
+              "member": "country:DE",
+              "name": "Germany",
+              "value": 1817000000,
+              "anchor": "F_6b9f104c-5c12-451c-bcab-ff8d4e0ca278"
+            },
+            {
+              "member": "country:JP",
+              "name": "Japan",
+              "value": 1759000000,
+              "anchor": "F_a86e4173-fd7e-4a12-a835-f49e0c190087"
+            }
+          ],
+          "complete": true
+        }
+      ],
+      "concentrations": []
+    },
+    {
+      "ticker": "QCOM",
+      "cik": 804328,
+      "filed": "2026-11-04",
+      "end": "2026-09-27",
+      "url": "https://www.sec.gov/Archives/edgar/data/804328/000080432826000128/qcom-20260927.htm",
+      "years": [],
+      "concentrations": [
+        {
+          "name": "Customer X",
+          "basis": "Revenue",
+          "value": 0.22,
+          "anchor": "f-619"
+        },
+        {
+          "name": "Customer Y",
+          "basis": "Revenue",
+          "value": 0.2,
+          "anchor": "f-622"
+        }
+      ],
+      "links": [
+        {
+          "role": "Supplier",
+          "partner": "Taiwan Semiconductor Manufacturing",
+          "symbol": "TSM",
+          "product": "Chip foundry",
+          "find": "The primary foundry suppliers"
+        },
+        {
+          "role": "Supplier",
+          "partner": "Samsung Electronics",
+          "product": "Chip foundry",
+          "find": "The primary foundry suppliers"
+        },
+        {
+          "role": "Supplier",
+          "partner": "GlobalFoundries",
+          "symbol": "GFS",
+          "product": "Chip foundry",
+          "find": "The primary foundry suppliers"
+        },
+        {
+          "role": "Supplier",
+          "partner": "Micron Technology",
+          "symbol": "MU",
+          "product": "Memory components",
+          "find": "We primarily purchase memory components"
+        },
+        {
+          "role": "Supplier",
+          "partner": "Samsung Electronics",
+          "product": "Memory components",
+          "find": "We primarily purchase memory components"
+        }
+      ]
+    },
+    {
+      "ticker": "SBUX",
+      "cik": 829224,
+      "filed": "2026-11-12",
+      "end": "2026-09-27",
+      "url": "https://www.sec.gov/Archives/edgar/data/829224/000082922426000162/sbux-20260927.htm",
+      "years": [
+        {
+          "tag": "us-gaap:Revenues",
+          "start": "2025-09-29",
+          "end": "2026-09-27",
+          "total": 37910600000,
+          "rows": [
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 28791900000,
+              "anchor": "f-1865"
+            },
+            {
+              "member": "sbux:OtherCountriesMember",
+              "name": "Other Countries",
+              "value": 7338000000,
+              "anchor": "f-1871"
+            },
+            {
+              "member": "country:CN",
+              "name": "China",
+              "value": 1780700000,
+              "anchor": "f-1868"
+            }
+          ],
+          "complete": true
+        },
+        {
+          "tag": "us-gaap:Revenues",
+          "start": "2024-09-30",
+          "end": "2025-09-28",
+          "total": 37184400000,
+          "rows": [
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 27124700000,
+              "anchor": "f-1866"
+            },
+            {
+              "member": "sbux:OtherCountriesMember",
+              "name": "Other Countries",
+              "value": 6898900000,
+              "anchor": "f-1872"
+            },
+            {
+              "member": "country:CN",
+              "name": "China",
+              "value": 3160800000,
+              "anchor": "f-1869"
+            }
+          ],
+          "complete": true
+        }
+      ],
+      "concentrations": []
+    },
+    {
+      "ticker": "SMCI",
+      "cik": 1375365,
+      "filed": "2026-08-31",
+      "end": "2026-06-30",
+      "url": "https://www.sec.gov/Archives/edgar/data/1375365/000137536526000022/smci-20260630.htm",
+      "years": [
+        {
+          "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "start": "2025-07-01",
+          "end": "2026-06-30",
+          "total": 39063072000,
+          "rows": [
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 27690067000,
+              "anchor": "f-584"
+            },
+            {
+              "member": "srt:AsiaMember",
+              "name": "Asia",
+              "value": 6063327000,
+              "anchor": "f-587"
+            },
+            {
+              "member": "srt:EuropeMember",
+              "name": "Europe",
+              "value": 2674494000,
+              "anchor": "f-590"
+            },
+            {
+              "member": "smci:OtherCountriesMember",
+              "name": "Other Countries",
+              "value": 2635184000,
+              "anchor": "f-593"
+            }
+          ],
+          "complete": true
+        },
+        {
+          "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "start": "2024-07-01",
+          "end": "2025-06-30",
+          "total": 21972042000,
+          "rows": [
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 13052563000,
+              "anchor": "f-585"
+            },
+            {
+              "member": "srt:AsiaMember",
+              "name": "Asia",
+              "value": 5494147000,
+              "anchor": "f-588"
+            },
+            {
+              "member": "srt:EuropeMember",
+              "name": "Europe",
+              "value": 2726994000,
+              "anchor": "f-591"
+            },
+            {
+              "member": "smci:OtherCountriesMember",
+              "name": "Other Countries",
+              "value": 698338000,
+              "anchor": "f-594"
+            }
+          ],
+          "complete": true
+        }
+      ],
+      "concentrations": [
+        {
+          "name": "Supplier One",
+          "basis": "Purchases",
+          "value": 0.631,
+          "anchor": "f-546"
+        },
+        {
+          "name": "Customer One",
+          "basis": "Revenue",
+          "value": 0.281,
+          "anchor": "f-603"
+        }
+      ]
+    },
+    {
+      "ticker": "TSLA",
+      "cik": 1318605,
+      "filed": "2026-01-29",
+      "end": "2025-12-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/tsla-20251231.htm",
+      "years": [
+        {
+          "tag": "us-gaap:Revenues",
+          "start": "2025-01-01",
+          "end": "2025-12-31",
+          "total": 94827000000,
+          "rows": [
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 47627000000,
+              "anchor": "f-1682"
+            },
+            {
+              "member": "tsla:OtherCountriesMember",
+              "name": "Other Countries",
+              "value": 26238000000,
+              "anchor": "f-1688"
+            },
+            {
+              "member": "country:CN",
+              "name": "China",
+              "value": 20962000000,
+              "anchor": "f-1685"
+            }
+          ],
+          "complete": true
+        },
+        {
+          "tag": "us-gaap:Revenues",
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "total": 97690000000,
+          "rows": [
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 47725000000,
+              "anchor": "f-1683"
+            },
+            {
+              "member": "tsla:OtherCountriesMember",
+              "name": "Other Countries",
+              "value": 29021000000,
+              "anchor": "f-1689"
+            },
+            {
+              "member": "country:CN",
+              "name": "China",
+              "value": 20944000000,
+              "anchor": "f-1686"
+            }
+          ],
+          "complete": true
+        }
+      ],
+      "concentrations": [],
+      "links": [
+        {
+          "role": "Supplier",
+          "partner": "Panasonic",
+          "product": "Battery cells",
+          "find": "Currently, we rely on suppliers such as Panasonic"
+        },
+        {
+          "role": "Supplier",
+          "partner": "Contemporary Amperex Technology",
+          "product": "Battery cells",
+          "find": "Currently, we rely on suppliers such as Panasonic"
+        }
+      ]
+    },
+    {
+      "ticker": "V",
+      "cik": 1403161,
+      "filed": "2026-11-05",
+      "end": "2026-09-30",
+      "url": "https://www.sec.gov/Archives/edgar/data/1403161/000140316126000134/v-20260930.htm",
+      "years": [
+        {
+          "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "start": "2025-10-01",
+          "end": "2026-09-30",
+          "total": 45903000000,
+          "rows": [
+            {
+              "member": "us-gaap:NonUsMember",
+              "name": "International",
+              "value": 28480000000,
+              "anchor": "f-695"
+            },
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 17423000000,
+              "anchor": "f-692"
+            }
+          ],
+          "complete": true
+        },
+        {
+          "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "start": "2024-10-01",
+          "end": "2025-09-30",
+          "total": 40000000000,
+          "rows": [
+            {
+              "member": "us-gaap:NonUsMember",
+              "name": "International",
+              "value": 24367000000,
+              "anchor": "f-696"
+            },
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 15633000000,
+              "anchor": "f-693"
+            }
+          ],
+          "complete": true
+        }
+      ],
+      "concentrations": []
+    },
+    {
+      "ticker": "WMT",
+      "cik": 104169,
+      "filed": "2026-03-13",
+      "end": "2026-01-31",
+      "url": "https://www.sec.gov/Archives/edgar/data/104169/000010416926000055/wmt-20260131.htm",
+      "years": [
+        {
+          "tag": "us-gaap:Revenues",
+          "start": "2025-02-01",
+          "end": "2026-01-31",
+          "total": 713163000000,
+          "rows": [
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 581175000000,
+              "anchor": "f-1304"
+            },
+            {
+              "member": "us-gaap:NonUsMember",
+              "name": "Non-U.S. operations",
+              "value": 131988000000,
+              "anchor": "f-1307"
+            }
+          ],
+          "complete": true
+        },
+        {
+          "tag": "us-gaap:Revenues",
+          "start": "2024-02-01",
+          "end": "2025-01-31",
+          "total": 680985000000,
+          "rows": [
+            {
+              "member": "country:US",
+              "name": "United States",
+              "value": 557622000000,
+              "anchor": "f-1305"
+            },
+            {
+              "member": "us-gaap:NonUsMember",
+              "name": "Non-U.S. operations",
+              "value": 123363000000,
+              "anchor": "f-1308"
+            }
+          ],
+          "complete": true
+        }
+      ],
+      "concentrations": []
+    }
+  ]
+}
