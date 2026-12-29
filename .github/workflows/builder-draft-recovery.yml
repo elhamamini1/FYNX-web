@@ -11,7 +11,9 @@ on:
       - scripts/test-terminal-builder-ui.cjs
       - scripts/test-terminal-builder-sandbox.cjs
       - scripts/test-terminal-builder-rules.cjs
+      - scripts/test-account-rules.cjs
       - backend/rules/firestore.rules
+      - backend/rules/storage.rules
       - .github/workflows/builder-draft-recovery.yml
 jobs:
   builder:
@@ -48,14 +50,27 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
       - name: Install isolated Firebase emulator tooling
-        run: npm install --no-save --ignore-scripts @firebase/rules-unit-testing@4 firebase@11 firebase-tools@15
-      - name: Verify owner-only projects and installs without production
+        run: npm install --no-save --ignore-scripts @firebase/rules-unit-testing@6.0.0 firebase@13.5.0 firebase-tools@15
+      - name: Verify private accounts, media, Builder and voting rules on local emulators
         run: |
-          node -e 'require("node:fs").writeFileSync(process.env.RUNNER_TEMP + "/fynx-builder-emulator.json", JSON.stringify({firestore:{rules:process.cwd() + "/backend/rules/firestore.rules"},emulators:{firestore:{host:"127.0.0.1",port:8080},ui:{enabled:false}}}))'
-          npx firebase emulators:exec --only firestore --project demo-fynx-builder --config "$RUNNER_TEMP/fynx-builder-emulator.json" 'node --test scripts/test-terminal-builder-rules.cjs'
+          RULES_DIR="$(mktemp -d "$RUNNER_TEMP/fynx-rules.XXXXXX")"
+          cp backend/rules/{firestore,storage}.rules "$RULES_DIR/"
+          cat > "$RULES_DIR/firebase.json" <<'JSON'
+          {
+            "firestore": {"rules": "firestore.rules"},
+            "storage": {"rules": "storage.rules"},
+            "emulators": {
+              "firestore": {"host": "127.0.0.1", "port": 8080},
+              "storage": {"host": "127.0.0.1", "port": 9199},
+              "ui": {"enabled": false}
+            }
+          }
+          JSON
+          npx firebase emulators:exec --only firestore,storage --project demo-fynx-builder --config "$RULES_DIR/firebase.json" \
+            'node --test --test-concurrency=1 scripts/test-terminal-builder-rules.cjs scripts/test-account-rules.cjs'
