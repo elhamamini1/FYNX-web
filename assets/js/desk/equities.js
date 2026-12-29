@@ -328,9 +328,9 @@
       running=true;
       output.replaceChildren(D.loading('Checking SEC annual reports…'));
       try{
-        await Promise.all([import('../research/core.js?v=20261229-annual-1'),import('../terminal/prodesk-core.js?v=20261229-deal-flow-1')]);
+        await import('../research/core.js?v=20261206-clean-urls-1');
         const shared=await import('../research/shared.js?v=20261206-clean-urls-1');
-        const R=shared.C, options=C.peerMetrics(R,window.FynxProDesk);
+        const R=shared.C, options=C.peerMetrics(R);
         chosen=options.find(m=>m.id===get('metric'))||options[0];
         basis=choices([['level'],['index'],['growth']],get('basis'));
         years=choices([['10'],['5'],['3']],get('years'));

@@ -9,10 +9,16 @@ const F=require('../../assets/js/desk/fund-calendar-core.js');
 const I=require('../../assets/js/desk/index-lab-core.js');
 const R=require('../../assets/js/research/core.js');
 const P=require('../../assets/js/terminal/prodesk-core.js');
-const metrics=Object.fromEntries(C.peerMetrics(R,P).map(m=>[m.id,m]));
+const metrics=Object.fromEntries(C.peerMetrics(R).map(m=>[m.id,m]));
 const source=p=>fs.readFileSync(path.join(__dirname,'../..',p),'utf8');
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,a+' vs. '+b);
 const settle=()=>new Promise(r=>setImmediate(r));
+
+test('public peer charts work without the gated Terminal bundle',()=>{
+  assert.doesNotMatch(source('assets/js/desk/equities.js'),/import\(['"][^'"]*terminal\/|FynxProDesk/);
+  const publicMetrics=C.peerMetrics(R);
+  for(const id of ['margin','operatingMargin','freeMargin'])assert.ok(publicMetrics.some(m=>m.id===id));
+});
 
 function issuer(symbol,cik,month,values){
   const report={cik,periods:[],annual:{}};
