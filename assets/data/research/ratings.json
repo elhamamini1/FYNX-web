@@ -105,7 +105,7 @@
    ],
    "name": "Apple Inc.",
    "cik": 320193,
-   "lastChecked": "2026-12-26T02:25:45.069Z"
+   "lastChecked": "2026-12-29T04:16:11.681Z"
   },
   "MSFT": {
    "history": [
@@ -237,7 +237,7 @@
    ],
    "name": "MICROSOFT CORP",
    "cik": 789019,
-   "lastChecked": "2026-12-26T02:25:45.069Z"
+   "lastChecked": "2026-12-29T04:16:11.681Z"
   },
   "NVDA": {
    "history": [
@@ -369,7 +369,7 @@
    ],
    "name": "NVIDIA CORP",
    "cik": 1045810,
-   "lastChecked": "2026-12-26T02:25:45.069Z"
+   "lastChecked": "2026-12-29T04:16:11.681Z"
   },
   "AMZN": {
    "history": [
@@ -476,7 +476,7 @@
    ],
    "name": "AMAZON.COM, INC.",
    "cik": 1018724,
-   "lastChecked": "2026-12-26T02:25:45.069Z"
+   "lastChecked": "2026-12-29T04:16:11.681Z"
   },
   "GOOGL": {
    "history": [
@@ -583,7 +583,7 @@
    ],
    "name": "Alphabet Inc.",
    "cik": 1652044,
-   "lastChecked": "2026-12-26T02:25:45.069Z"
+   "lastChecked": "2026-12-29T04:16:11.681Z"
   },
   "META": {
    "history": [
@@ -690,7 +690,7 @@
    ],
    "name": "Meta Platforms, Inc.",
    "cik": 1326801,
-   "lastChecked": "2026-12-26T02:25:45.069Z"
+   "lastChecked": "2026-12-29T04:16:11.681Z"
   },
   "TSLA": {
    "history": [
@@ -797,7 +797,7 @@
    ],
    "name": "Tesla, Inc.",
    "cik": 1318605,
-   "lastChecked": "2026-12-26T02:25:45.069Z"
+   "lastChecked": "2026-12-29T04:16:11.681Z"
   },
   "JPM": {
    "history": [
@@ -904,7 +904,7 @@
    ],
    "name": "JPMORGAN CHASE & CO",
    "cik": 19617,
-   "lastChecked": "2026-12-26T02:25:45.069Z"
+   "lastChecked": "2026-12-29T04:16:11.681Z"
   },
   "V": {
    "history": [
@@ -1023,7 +1023,7 @@
    ],
    "name": "VISA INC.",
    "cik": 1403161,
-   "lastChecked": "2026-12-26T02:25:45.069Z"
+   "lastChecked": "2026-12-29T04:16:11.681Z"
   },
   "WMT": {
    "history": [
@@ -1130,11 +1130,11 @@
    ],
    "name": "Walmart Inc.",
    "cik": 104169,
-   "lastChecked": "2026-12-26T02:25:45.069Z"
+   "lastChecked": "2026-12-29T04:16:11.681Z"
   },
   "XOM": {
    "history": [],
-   "lastChecked": "2026-12-26T02:25:45.069Z",
+   "lastChecked": "2026-12-29T04:16:11.681Z",
    "lastError": "No supported US-GAAP annual facts were returned. Open the SEC filings for other accounting standards or custom tags."
   },
   "JNJ": {
@@ -1242,7 +1242,7 @@
    ],
    "name": "Johnson & Johnson",
    "cik": 200406,
-   "lastChecked": "2026-12-26T02:25:45.069Z"
+   "lastChecked": "2026-12-29T04:16:11.681Z"
   },
   "BRK-B": {
    "history": [
@@ -1389,7 +1389,7 @@
    ],
    "name": "BERKSHIRE HATHAWAY INC",
    "cik": 1067983,
-   "lastChecked": "2026-12-26T02:25:45.069Z"
+   "lastChecked": "2026-12-29T04:16:11.681Z"
   },
   "AVGO": {
    "history": [
@@ -1496,7 +1496,7 @@
    ],
    "name": "Broadcom Inc.",
    "cik": 1730168,
-   "lastChecked": "2026-12-26T02:25:45.069Z"
+   "lastChecked": "2026-12-29T04:16:11.681Z"
   },
   "COST": {
    "history": [
@@ -1628,7 +1628,7 @@
    ],
    "name": "COSTCO WHOLESALE CORP /NEW",
    "cik": 909832,
-   "lastChecked": "2026-12-26T02:25:45.069Z"
+   "lastChecked": "2026-12-29T04:16:11.681Z"
   },
   "NFLX": {
    "history": [
@@ -1710,7 +1710,7 @@
    ],
    "name": "Netflix, Inc.",
    "cik": 1065280,
-   "lastChecked": "2026-12-26T02:25:45.069Z"
+   "lastChecked": "2026-12-29T04:16:11.681Z"
   },
   "AMD": {
    "history": [
@@ -1738,11 +1738,36 @@
      "changes": [
       "First rating on record."
      ]
+    },
+    {
+     "date": "2026-12-29",
+     "version": "1.0.0",
+     "overall": 70,
+     "band": "Above average",
+     "fiscalYearEnd": "2025-12-27",
+     "latestFiled": "2026-02-04",
+     "priceDate": "2026-12-24",
+     "price": 481.1,
+     "factors": {
+      "financialStrength": 95.7,
+      "revenueGrowth": 91.1,
+      "profitability": 65.4,
+      "valuation": 16.3,
+      "debtManagement": 97.1,
+      "cashFlow": 94.7,
+      "capitalEfficiency": 57,
+      "momentum": 100,
+      "earningsConsistency": 72.5,
+      "businessRisk": 16.7
+     },
+     "changes": [
+      "Share price moved down 6.2% (2026-12-18 to 2026-12-24), which affects valuation, momentum and risk."
+     ]
     }
    ],
    "name": "ADVANCED MICRO DEVICES INC",
    "cik": 2488,
-   "lastChecked": "2026-12-26T02:25:45.069Z"
+   "lastChecked": "2026-12-29T04:16:11.681Z"
   },
   "DIS": {
    "history": [
@@ -1849,7 +1874,7 @@
    ],
    "name": "WALT DISNEY CO/",
    "cik": 1744489,
-   "lastChecked": "2026-12-26T02:25:45.069Z"
+   "lastChecked": "2026-12-29T04:16:11.681Z"
   },
   "KO": {
    "history": [
@@ -1877,11 +1902,36 @@
      "changes": [
       "First rating on record."
      ]
+    },
+    {
+     "date": "2026-12-29",
+     "version": "1.0.0",
+     "overall": 74,
+     "band": "Above average",
+     "fiscalYearEnd": "2025-12-31",
+     "latestFiled": "2026-02-20",
+     "priceDate": "2026-12-24",
+     "price": 94.07,
+     "factors": {
+      "financialStrength": 60.9,
+      "revenueGrowth": 43.9,
+      "profitability": 98.5,
+      "valuation": 35.9,
+      "debtManagement": null,
+      "cashFlow": 85.8,
+      "capitalEfficiency": 100,
+      "momentum": 100,
+      "earningsConsistency": 72.5,
+      "businessRisk": 87.8
+     },
+     "changes": [
+      "No material change."
+     ]
     }
    ],
    "name": "COCA COLA CO",
    "cik": 21344,
-   "lastChecked": "2026-12-26T02:25:45.069Z"
+   "lastChecked": "2026-12-29T04:16:11.681Z"
   },
   "BAC": {
    "history": [
@@ -1988,11 +2038,11 @@
    ],
    "name": "BANK OF AMERICA CORP /DE/",
    "cik": 70858,
-   "lastChecked": "2026-12-26T02:25:45.069Z"
+   "lastChecked": "2026-12-29T04:16:11.681Z"
   }
  },
  "schema": 1,
- "generatedAt": "2026-12-26T02:25:45.069Z",
+ "generatedAt": "2026-12-29T04:16:11.681Z",
  "methodology": "1.0.0",
  "universe": [
   "AAPL",
