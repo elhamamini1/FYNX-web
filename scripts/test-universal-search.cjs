@@ -16,6 +16,7 @@ async function run(browser,{label,width,height,button,input,userAgent}) {
   const page = await browser.newPage({viewport:{width,height},userAgent});
   page.setDefaultTimeout(5000);
   const requests = [];
+  const profileRequests = [];
   await page.route('**/*', route => {
     const url = new URL(route.request().url());
     const file = path.join(root,url.pathname === '/' ? 'index.html' : url.pathname);
@@ -27,6 +28,15 @@ async function run(browser,{label,width,height,button,input,userAgent}) {
       ['2026-01-12','NVDA report','https://example.org/market','en','markets']
     ]}});
     if (url.origin !== origin) return route.abort();
+    if (url.pathname === '/assets/data/billionaires-search.json') {
+      profileRequests.push(url.search);
+      return route.fulfill({json:{people:[
+        {name:'Jensen Huang',slug:'jensen-huang',business:'Nvidia',bio:'Profile fixture'},
+        {name:'Amancio Ortega',slug:'amancio-ortega',business:'Inditex'},
+        {name:'Broken link',slug:'../outside',business:'Inditex'}
+      ]}});
+    }
+    if (url.pathname.startsWith('/billionaires/')) return route.fulfill({contentType:'text/html',body:'<p>Destination</p>'});
     if (['/company','/news/search','/explore','/tools/fair-value'].includes(url.pathname))
       return route.fulfill({contentType:'text/html',body:'<p>Destination</p>'});
     if (file.startsWith(root+path.sep) && /\.(js|css|json|html)$/.test(file) && fs.existsSync(file))
@@ -97,6 +107,19 @@ async function run(browser,{label,width,height,button,input,userAgent}) {
       await box.press('Enter');
       await page.waitForURL(origin+'/tools/fair-value?symbol=NVDA');
     }
+    await enter('billionaire');
+    await link('/billionaires/').waitFor();
+    await link('/news/billionaires').waitFor();
+    await box.press('Enter');
+    await page.waitForURL(origin+'/billionaires/');
+    await enter('Inditex');
+    await link('/billionaires/?person=amancio-ortega').waitFor();
+    assert.equal(await panel.locator('a[href*="outside"]').count(),0);
+    await box.fill('Jensen Huang net worth');
+    await link('/billionaires/jensen-huang/').waitFor();
+    await box.press('Enter');
+    await page.waitForURL(origin+'/billionaires/jensen-huang/');
+    assert.ok(profileRequests.length && profileRequests.every(s => !s), 'Profile searches must remain local');
     console.log(label+' search passed');
   } finally { await page.close(); }
 }

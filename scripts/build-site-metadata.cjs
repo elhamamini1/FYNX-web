@@ -81,6 +81,7 @@ function category(file) {
   if (/^(?:privacy|terms|cookie-policy|risk-disclosure|affiliate-disclosure|data-sources|accessibility)/.test(file)) return 'legal';
   if (/journal/.test(file)) return 'journal';
   if (/calendar|market-hours|market-holidays/.test(file)) return 'calendar';
+  if (/^billionaires\//.test(file)) return 'markets';
   if (/research|research-score|company-financials|company-screener|portfolio|strategy-backtester|price-alerts/.test(file)) return 'research';
   if (/^tools\//.test(file)) return 'tools';
   return 'company';
@@ -88,7 +89,7 @@ function category(file) {
 // Search results cut titles at about 60 characters. On product pages the topic goes first when the full brand would push it out.
 const PRODUCT_PAGES = /^(?:tools|markets|personal-finance|corporate-finance|public-finance|financial-system|crypto|research)(?:\/|\.html)/;
 // News sections and the Explore pages always start with the subject, because that is what people search for.
-const TOPIC_FIRST = /^(?:news\/(?!news\.html$|article\.html$|your-news\.html$)|(?:apps|help|member-benefits|submit-a-tip|weather|lists|topics|explainers|schools|graphics|events|originals|updates|press|careers|chart-of-the-week|business-review)\.html$)/;
+const TOPIC_FIRST = /^(?:billionaires\/|news\/(?!news\.html$|article\.html$|your-news\.html$)|(?:apps|help|member-benefits|submit-a-tip|weather|lists|topics|explainers|schools|graphics|events|originals|updates|press|careers|chart-of-the-week|business-review)\.html$)/;
 const brandTitle = (file, name) => TOPIC_FIRST.test(file) || PRODUCT_PAGES.test(file) && `${BRAND} | ${name}`.length > 60 ? `${name} | FYNX` : `${BRAND} | ${name}`;
 function metadataFor(file, html) {
   const old = inspect(html), product = productPages.get(file), custom = {...(pages[file] || {}), ...(product || {})}, name = custom.name || pageName(file, old.title);
@@ -195,7 +196,7 @@ function transformPage(file, html) {
 }
 // Pages whose own generator writes no structured data still say what they are and where they sit.
 const PAGE_SCHEMA = /<!-- page-schema:start -->[\s\S]*?<!-- page-schema:end -->\n?/g;
-const PARENTS = [[/^learn\//, 'Learn', '/learn'], [/^intelligence\//, 'Intelligence', '/intelligence/'], [/^news\//, 'News', '/news'], [/^markets\//, 'Market analysis', '/market-analysis'], [/^research\//, 'Research', '/research'], [/^crypto\//, 'Crypto Desk', '/crypto'], [/^tools\//, 'Calculators', '/calculator']];
+const PARENTS = [[/^billionaires\/[^/]+\//, 'World Billionaires', '/billionaires/'], [/^learn\//, 'Learn', '/learn'], [/^intelligence\//, 'Intelligence', '/intelligence/'], [/^news\//, 'News', '/news'], [/^markets\//, 'Market analysis', '/market-analysis'], [/^research\//, 'Research', '/research'], [/^crypto\//, 'Crypto Desk', '/crypto'], [/^tools\//, 'Calculators', '/calculator']];
 // Only tools that run on this page. Directories, stories and paid previews are not applications.
 const PUBLIC_APPS = new Set([
   ...require('../content/intelligence-pages.cjs').filter(p=>p.id!=='market-intelligence').map(p=>p.file),
@@ -227,7 +228,8 @@ function build(root = path.resolve(__dirname,'..')) {
   for (const file of publicSiteFiles(root)) {
     const target = path.join(root,file), original = fs.readFileSync(target,'utf8'), result = transformPage(file,original);
     const article=result.metadata.old.schemas.flatMap(s=>s['@graph']||[s]).find(s=>['NewsArticle','Article','BlogPosting'].includes(s['@type']));
-    records.push({...result.metadata,lastmod:article?.dateModified || article?.datePublished});
+    const ranking = file.startsWith('billionaires/') && result.metadata.old.schemas.find(s=>s.dateModified);
+    records.push({...result.metadata,lastmod:article?.dateModified || article?.datePublished || ranking?.dateModified});
     if (result.html !== original) fs.writeFileSync(target,result.html);
   }
   // Intelligence has its own regularly updated sitemap; keep it separate so a

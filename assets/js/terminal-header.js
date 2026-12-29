@@ -18,7 +18,7 @@
       css.onerror = reject;
     });
     document.head.append(css);
-    return Promise.all([import('/assets/js/iphone-navigation.js?v=20261228-teams-1'), styled])
+    return Promise.all([import('/assets/js/iphone-navigation.js?v=20261228-billionaires-1'), styled])
       .then(([navigation]) => navigation).catch(() => null);
   }
   const phone = phoneNavigation();
@@ -71,7 +71,7 @@
     form.append(submit, input);
     // Topics and matches under the box (assets/js/header-search.js). The form keeps working by itself if that file cannot load.
     if (!sports && publicSite) input.addEventListener('focus', function () {
-      import('/assets/js/header-search.js?v=20261228-teams-1').then(panel => panel.attach(form, input)).catch(function () {});
+      import('/assets/js/header-search.js?v=20261228-billionaires-1').then(panel => panel.attach(form, input)).catch(function () {});
     }, {once: true});
     return form;
   }
@@ -251,7 +251,7 @@
     nav.setAttribute('aria-label', 'Main sections');
     const path = location.pathname.replace(/\.html$/, '').replace(/^\/[a-z]{2}(?:-[A-Z]{2})?(?=\/)/, '');
     const primary = [
-      ['Briefing', '/news', /^\/news\//],
+      ['Briefing', '/news', /^\/(?:news|billionaires)\//],
       ['Markets', '/markets/stocks', /^\/markets\/(?!(?:dividends|big-investors|ipos|market-valuation)(?:\/|$))/],
       ['Investing', '/markets/stock-ideas', /^\/(?:company|tools\/(?:fair-value|portfolio-checkup)|markets\/(?:dividends|big-investors|ipos|market-valuation))(?:\/|$)/],
       ['Research', '/tools/research-desk', /^\/(?:research|quant-analyst|edge-radar|macro-desk|event-lab|rule-guard|trade-coach|intelligence)(?:\/|$)/],
@@ -273,7 +273,7 @@
     const more=menuButton('More','terminal-topic-more',[
       ['Your workspace', [['All Products','/products'], ['Plan risk','/tools/position-size'], ['Saved tools','/explore'], ['Dashboard', '/home'], ['Company Intelligence', '/company'], ['Your News', '/news/your-news'], ['My watchlist', '/markets/watchlist'], ['Economic calendar', '/calendar'], ['Trading journal', '/journal'], ['Calculators', '/calculator'], ['Learn', '/learn'], ['Stock course', '/learn/paths#stock-practice'], ['Explore', '/explore'], ['Profile', '/profile']]],
       ['News', [...window.FynxEdition.sections.map(s => [s.label, s.href]), ['Artificial Intelligence', '/news/artificial-intelligence'], ['Crypto', '/news/crypto-news'], ['Climate & Green', '/news/climate'], ['Local News', '/news/local-news'], ['Country News', '/news/country-news']]],
-      ['Work & Life', [['Personal Finance', '/news/personal-finance'], ['Compare insurance', '/personal-finance/insurance#compare'], ['Where to retire', '/personal-finance/retirement-accounts#locations'], ['Property listings', '/news/residential#listings'], ['Wealth', '/news/wealth-management'], ['Future of Work', '/news/future-of-work'], ['Business Review', '/business-review'], ['Weekend', '/news/weekend'], ['Lifestyle', '/news/lifestyle'], ['Sports', '/news/sports'], ['Cities', '/news/cities'], ['Equality', '/news/equality'], ['Law & Courts', '/news/law'], ['Leadership', '/news/leadership']]],
+      ['Work & Life', [['Personal Finance', '/news/personal-finance'], ['Compare insurance', '/personal-finance/insurance#compare'], ['Where to retire', '/personal-finance/retirement-accounts#locations'], ['Property listings', '/news/residential#listings'], ['Wealth', '/news/wealth-management'], ['Billionaires', '/billionaires/'], ['Future of Work', '/news/future-of-work'], ['Business Review', '/business-review'], ['Weekend', '/news/weekend'], ['Lifestyle', '/news/lifestyle'], ['Sports', '/news/sports'], ['Cities', '/news/cities'], ['Equality', '/news/equality'], ['Law & Courts', '/news/law'], ['Leadership', '/news/leadership']]],
       ['Watch & listen', [['FYNX TV', '/video#tv'], ['Live TV', '/video#live'], ['Video', '/video'], ['Audio & podcasts', '/audio'], ['Documentaries', '/video#documentaries'], ['Events and Q&A', '/events'], ['Watch & listen', '/news#watch-listen'], ['Official sources', '/news#official-sources'], ['Newswires', '/news/press-releases#newswires']]],
       ['Explore', [['FYNX Originals', '/originals'], ['Newsletters', '/news/newsletters'], ['Explainers', '/explainers'], ['Graphics', '/graphics'], ['Chart of the Week', '/chart-of-the-week'], ['Investigations', '/news/investigations'], ['Opinion', '/opinion'], ['Puzzles & Games', '/news/puzzles'], ['Weekly Edition', '/news/weekly-edition'], ['Finance Map', '/finance-map'], ['Crypto Desk', '/crypto'], ['Lists & Rankings', '/lists'], ['All topics A to Z', '/topics']]],
       ['Research', [['Market intelligence', '/research/market-intelligence'], ['Portfolio notebook', '/research/notebook'], ['Global risk', '/research/global-risk'], ['Intelligence', '/intelligence/'], ['Research desk', '/tools/research-desk'], ['Quant Analyst', '/quant-analyst'], ['Edge Radar', '/edge-radar/'], ['Macro Desk', '/macro-desk'], ['Event Lab', '/event-lab'], ['Rule Guard', '/rule-guard'], ['Trade Coach', '/trade-coach'], ['Market studies', '/research/studies'], ['Market research', '/research'], ['Market data', '/markets/stocks'], ['Stock Ideas', '/markets/stock-ideas']]],
@@ -659,7 +659,7 @@
     }
 
     document.dispatchEvent(new CustomEvent('fynx:terminal-header', { bubbles: true }));
-    if (publicSite) import('/assets/js/public-menu.js?v=20261228-teams-1').then(menu => menu.mount()).catch(() => {})
+    if (publicSite) import('/assets/js/public-menu.js?v=20261228-billionaires-1').then(menu => menu.mount()).catch(() => {})
       .finally(() => { publicMounted = true; revealMasthead(); });
     phone?.then(navigation => navigation?.mount({ element, link, brandMark, workspaceNav }))
       .finally(()=>document.documentElement.classList.remove('phone-boot'));

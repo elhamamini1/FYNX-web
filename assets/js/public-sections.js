@@ -55,6 +55,8 @@
     '/news/sentiment':'psychological indicators fear greed',
     '/news/analyst-calls':'analyst upgrades downgrades',
     '/news/financial-advisors':'financial adviser center advisor finder',
+    '/billionaires/':'richest people world billionaire rankings list index net worth wealth companies founders business profiles',
+    '/news/billionaires':'billionaires headlines',
     '/news/ceos':'CEOs thought leaders management executives',
     '/news/internet':'internet online services',
     '/news/saving':'spending and saving',
@@ -185,7 +187,7 @@
       ['Skills & Training','skills-training'], ['Business Books','business-books'], ['Lists & Rankings','/lists']
     ]],
     ['Wealth & Investing', [
-      ['Billionaires','billionaires'], ['Wealth Management','wealth-management'], ['Money & Politics','money-politics'],
+      ['Billionaires','/billionaires/'], ['Billionaire News','billionaires'], ['Wealth Management','wealth-management'], ['Money & Politics','money-politics'],
       ['Asset Management','asset-management'], ['ETFs & Funds','etfs'], ['Hedge Funds & Private Equity','private-equity'], ['Fintech','fintech'], ['Crypto News','crypto-news'],
       ['Pre-Markets','pre-markets'], ['After-Hours','after-hours'], ['Mutual Funds','mutual-funds'], ['Prediction Markets','prediction-markets'], ['Options','options'], ['Analyst Calls','analyst-calls'],
       ['AI Stocks','ai-stocks'], ['Magnificent Seven Stocks','magnificent-seven'],
@@ -461,7 +463,7 @@
     '/markets/watchlist':'Watchlist', '/markets/crypto':'Crypto Markets', '/news/private-equity':'Private Equity', '/news/venture-capital':'Venture Capital', '/research/archive':'Research Archive', '/research/studies':'Market Studies', '/app-return':'Account',
     '/account-settings':'Settings', '/tools/defi-calculator':'DeFi Calculator', '/news/personalized-financial-news':'Your News', '/404':''
   };
-  const AREAS = {tools:'Tools', markets:'Markets', news:'News', learn:'Learn', research:'Research', intelligence:'Intelligence',
+  const AREAS = {billionaires:'Billionaires', tools:'Tools', markets:'Markets', news:'News', learn:'Learn', research:'Research', intelligence:'Intelligence',
     'finance-map':'Finance Map', 'edge-radar':'Edge Radar', resources:'Resources', profile:'Account', auth:'Account', api:'API',
     'personal-finance':'Personal Finance', 'corporate-finance':'Corporate Finance', 'public-finance':'Public Finance',
     'financial-system':'Financial System', crypto:'Crypto Desk', wallet:'Wallet', enterprise:'Enterprise'};
@@ -478,7 +480,7 @@
     if (label && label.length <= LIMIT) return titled(label);
     const parts = path.split('/').filter(Boolean), area = AREAS[parts[0]];
     // Article addresses and research on one symbol or date carry the name of their section.
-    if (/^(?:intelligence|edge-radar|auth|profile)$/.test(parts[0]) || parts.length > 2) return area || '';
+    if (/^(?:billionaires|intelligence|edge-radar|auth|profile)$/.test(parts[0]) || parts.length > 2) return area || '';
     const own = words(parts.at(-1));
     return own.length <= LIMIT ? own : area || '';
   }

@@ -26,6 +26,7 @@ const queries = [
   ['Top 25 ETFs', '/markets/funds#etf-top'],
   ['After hours movers', '/markets/stock-lists?list=post'],
   ['College Scorecard', '/learn/business-schools'],
+  ['Richest people', '/billionaires/'],
   ['RS line at new high', '/markets/stock-lists?list=relative'],
   ['Retirement accounts', '/personal-finance/retirement-accounts'],
   ['Stock trade risk', '/tools/stock'],
@@ -66,7 +67,7 @@ async function check(browser, mobile) {
     assert.equal(await scope.locator('[data-product-item]:visible').count(),catalog.length);
     assert.equal(await target(scope, '/tools/profit-loss').count(),0);
     await page.goto(origin+'/topics');
-    for (const [query,href] of [['Quant Analyst','/quant-analyst'],['Yield curve','/macro-desk'],['Terminal','/terminal']]) {
+    for (const [query,href] of [['Quant Analyst','/quant-analyst'],['Yield curve','/macro-desk'],['Terminal','/terminal'],['Billionaires','/billionaires/']]) {
       await page.locator('#cp-topic').fill(query);
       await target(page.locator('#cp-topic-list'),href).waitFor();
     }
@@ -75,6 +76,8 @@ async function check(browser, mobile) {
     await target(library,queries[1][1]).waitFor();
     await page.locator('#resource-query').fill('College Scorecard');
     await target(library,'/learn/business-schools').waitFor();
+    await page.locator('#resource-query').fill('Billionaire rankings');
+    await target(library,'/billionaires/').waitFor();
     await page.locator('#resource-query').fill('');
     assert.equal(await target(library,queries[1][1]).count(),0);
     await target(library,'/markets/stock-lists').waitFor();

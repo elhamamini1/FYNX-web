@@ -8,6 +8,7 @@ require('../content/plans-section.cjs').build(root);
 require('./build-service-pages.cjs').build(root);
 require('./build-sections.cjs').build(root);
 require('./build-finance-terms.cjs').build(root);
+require('./build-billionaires.cjs').build(root);
 require('./build-news-seo.cjs').build(root);
 require('./build-product-seo.cjs').build(root);
 require('./build-catalog-presentation.cjs').build(root);

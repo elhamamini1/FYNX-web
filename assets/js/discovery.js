@@ -187,7 +187,7 @@
       const cardFocus=grid.contains(active)?active:null;
       const query=input.value.trim();let tokens=normalize(query).replace(/\btake[\s-]+profits?\b/g,'takeprofit').split(/\s+/).filter(Boolean),fixed=null;
       if(query.length>1&&!lookup&&!pending){
-        pending=import('./header-search.js?v=20261228-teams-1').then(module=>{
+        pending=import('./header-search.js?v=20261228-billionaires-1').then(module=>{
           if(!library.isConnected)return;
           lookup=value=>module.directoryLinks(value,resources,false);
           filterLibrary();

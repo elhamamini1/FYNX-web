@@ -1,0 +1,196 @@
+@font-face{font-family:Wealth;src:url(/assets/fonts/share/inter-tight-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Wealth;src:url(/assets/fonts/share/inter-tight-600.woff2) format('woff2');font-weight:600 900;font-display:swap}
+@font-face{font-family:Figures;src:url(/assets/fonts/share/ibm-plex-mono-500.woff2) format('woff2');font-weight:400 900;font-display:swap}
+.wealth{--ink:#132526;--mute:#566467;--line:#d5dcd9;--accent:#006954;--green:#007351;--red:#b02c36;margin:0;background:#fcfcf9;color:var(--ink);font:16px/1.45 Wealth,Arial,sans-serif}
+.wealth *{box-sizing:border-box}
+.wealth [hidden]{display:none!important}
+.wealth :focus-visible{outline:3px solid #159881;outline-offset:3px}
+.wealth a{color:inherit;text-underline-offset:3px}
+.wealth .fw-compact{display:flex;align-items:center;justify-content:space-between;min-height:60px;color:white;background:#050505}
+.wealth .wrap{width:min(1180px,92%);margin:auto}
+.wealth main :is(h1,h2,p,figure,dl){margin:0}
+.wealth main h1,.wealth main h2{font-family:Georgia,'Times New Roman',serif;letter-spacing:-.04em;line-height:1.08;text-wrap:balance}
+.wealth main h2{font-size:clamp(27px,2.65vw,37px)}
+.wealth .hero{color:#f9faf4;background:linear-gradient(108deg,#0b1a1c,#103635);--green:#76efbd;--red:#ffa59d}
+.wealth .hero-grid{display:grid;grid-template-columns:1.32fr 1fr;gap:4%;align-items:center;padding-block:46px}
+.wealth .eyebrow,.wealth .labels,.wealth .focus-card small,.wealth .aggregate>div>span,.wealth .value>span{font:500 11.5px/1.35 Figures,monospace;letter-spacing:.09em;text-transform:uppercase}
+.wealth .eyebrow{color:#84dfc2;display:flex;align-items:center;gap:10px;letter-spacing:.16em}
+.wealth .eyebrow:before{content:'';width:26px;height:2px;background:currentColor}
+.wealth main h1{font-size:clamp(42px,5.6vw,78px);margin:11px 0 12px;letter-spacing:-.055em;font-weight:400}
+.wealth .hero p{font-size:clamp(16px,1.45vw,19px);color:#d4e0dd;max-width:510px}
+.wealth .meta,.wealth .crumb{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;font-size:14px;color:#d2dfdc}
+.wealth .meta{margin-top:22px}
+.wealth .stamp{display:inline-flex;align-items:center;gap:8px}
+.wealth .stamp time{color:white;font-weight:600}
+.wealth .aggregate{border-left:1px solid #ffffff36;padding:12px 0 12px 9%;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6%}
+.wealth .aggregate span,.wealth .value>span{color:#bdcfca}
+.wealth .aggregate strong,.wealth .value strong{display:block;font:400 clamp(36px,3.4vw,52px)/1.3 Wealth,Arial,sans-serif;letter-spacing:-.055em;margin-block:4px;font-variant-numeric:tabular-nums}
+.wealth .aggregate small,.wealth .value small{font:14px Wealth,Arial,sans-serif;color:#c6d6d4;white-space:nowrap}
+.wealth .graph{color:#75e3c1;min-width:0}
+.wealth .graph svg{display:block;width:100%;overflow:visible}
+.wealth .graph figcaption{display:flex;justify-content:space-between;font:11px Figures,monospace;margin-top:6px}
+.wealth .spotlights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:26px 0;border-bottom:1px solid var(--line)}
+.wealth .focus-card{display:flex;align-items:center;gap:18px;text-decoration:none;min-width:0;padding-inline:8%;border-left:1px solid var(--line)}
+.wealth .focus-card:first-child{padding-left:0;border:0}
+.wealth .focus-card:last-child{padding-right:0}
+.wealth .focus-card>span+span{display:grid;gap:3px;min-width:0}
+.wealth .focus-card small{color:var(--accent);letter-spacing:.07em}
+.wealth .focus-card strong{font:600 clamp(21px,1.9vw,27px)/1.18 Wealth,Arial,sans-serif;letter-spacing:-.035em;overflow-wrap:anywhere}
+.wealth .focus-card:hover strong,.wealth .entry:hover strong{color:var(--accent);text-decoration:underline;text-decoration-thickness:1px}
+.wealth .focus-money{font-size:18px;font-weight:600;letter-spacing:-.015em}
+.wealth .focus-money>span:last-child{font-weight:400;color:var(--mute);font-size:14px;margin-left:6px}
+.wealth .portrait{display:grid;place-items:center;position:relative;flex:none;overflow:hidden;background:#deece6;color:#23695d;width:44px;height:44px;border-radius:50%;font:600 16px Wealth,Arial,sans-serif}
+.wealth .portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%;background:inherit}
+.wealth .focus-card .portrait{width:clamp(64px,6vw,86px);height:auto;aspect-ratio:1;font-size:24px;border-radius:6px}
+.wealth .rank-title,.wealth .info,.wealth #paging,.wealth .method,.wealth footer .wrap{display:flex;justify-content:space-between;align-items:center}
+.wealth #ranking{padding:32px 0 38px}
+.wealth .rank-title a,.wealth .links a{color:var(--accent);font-size:15px;font-weight:600;text-decoration:none}
+.wealth .rank-title a:hover,.wealth .links a:hover{text-decoration:underline}
+.wealth main :is(input,select,button){font:inherit;color:inherit;background:none}
+.wealth main button,.wealth main select{cursor:pointer}
+.wealth .filter-bar{display:grid;grid-template-columns:2.2fr 1fr 1fr 1fr;gap:10px;margin:20px 0 14px}
+.wealth .filter-bar :is(.finder,select){min-width:0;border:1px solid #bfcac6;border-radius:5px;height:46px;padding:0 12px;background:white;font-size:15px}
+.wealth .finder{display:flex;align-items:center;gap:10px;color:var(--mute)}
+.wealth .finder input{border:none;outline:none;flex:1;min-width:0;color:var(--ink);font-size:16px}
+.wealth .finder:focus-within{box-shadow:0 0 0 2px var(--accent)}
+.wealth .chips{display:flex;gap:7px;overflow:auto;scrollbar-width:thin;padding:4px;margin-inline:-4px}
+.wealth main button{border:none;border-radius:4px;color:var(--accent);font-weight:600;padding:6px 12px;white-space:nowrap}
+.wealth .chips button{background:#eef1ed;color:#354846;font-size:14px;padding:9px 16px;border-radius:22px}
+.wealth .chips button:hover,.wealth #paging button:hover{background:#dee9e4}
+.wealth .chips [aria-pressed=true],.wealth .chips [aria-pressed=true]:hover{background:#0e423c;color:white}
+.wealth .info{color:var(--mute);font-size:14px;min-height:42px}
+.wealth .labels,.wealth .entry{display:grid;grid-template-columns:6% 28% 15% 14% 18% 16% 3%;align-items:center}
+.wealth .labels{color:#465d5b;padding-block:13px;border-top:1.5px solid #405654;border-bottom:1px solid #899c98;font-size:11px}
+.wealth :is(.labels,.entry)>:is(:nth-child(3),:nth-child(4)){text-align:right;padding-right:14%}
+.wealth .entry{padding:12px 0;text-decoration:none;border-bottom:1px solid var(--line);min-height:72px}
+.wealth .entry:hover{background:#f0f5f1}
+.wealth .rank,.wealth .worth,.wealth .delta{font-variant-numeric:tabular-nums}
+.wealth .rank{color:var(--mute);font:14px Figures,monospace}
+.wealth .identity{display:flex;gap:14px;align-items:center;min-width:0}
+.wealth .identity strong,.wealth .identity small,.wealth .sector,.wealth .nation{display:block;overflow-wrap:anywhere}
+.wealth .identity strong,.wealth .worth{font-size:18px;font-weight:600;letter-spacing:-.02em;line-height:1.25}
+.wealth .identity small,.wealth .delta small{color:var(--mute);font-size:14px;line-height:1.35;display:block;margin-top:3px}
+.wealth .worth i{display:block;background:#e4ece7;height:3px;margin:6px 0 0 auto;width:86%;border-radius:2px}
+.wealth .worth i:after{content:'';display:block;width:var(--share);height:100%;background:#329883}
+.wealth .delta{font-size:16px;font-weight:600;line-height:1.25}
+.wealth .delta small{font-size:13px;font-weight:400}
+.wealth .entry :is(.sector,.nation){font-size:15px;padding-left:6px;color:#384f4f}
+.wealth main .up{color:var(--green)}
+.wealth main .down{color:var(--red)}
+.wealth main .quiet{color:var(--mute)}
+.wealth .go{text-align:right;font-size:26px;color:#738684}
+.wealth #paging{margin:18px 0;font-size:14px;color:var(--mute)}
+.wealth #paging button,.wealth .links button{border:1px solid var(--line);padding:10px 16px}
+.wealth button:disabled{opacity:.48;cursor:default}
+.wealth .library{padding:26px 0;border-top:2px solid var(--ink)}
+.wealth .library div{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 16px;margin-top:24px}
+.wealth .library a{color:var(--accent)}
+.wealth .credits{font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.wealth .credits summary{cursor:pointer;color:var(--accent)}
+.wealth .method{border-top:1px solid var(--line);margin:26px 0 40px;padding:26px 0;align-items:start;display:grid;grid-template-columns:1fr 1.55fr 1.55fr 1fr;gap:26px;font-size:14px;line-height:1.6;color:var(--mute)}
+.wealth .method h2{font-size:26px;color:var(--ink)}
+.wealth footer{background:#0d1e1e;color:white;padding:32px 0}
+.wealth footer .wrap{flex-wrap:wrap;gap:14px 24px;justify-content:start;font-size:14px}
+.wealth footer a:first-child{font-size:23px;font-weight:700;text-decoration:none;margin-right:auto}
+.wealth .profile{padding:24px 0 48px}
+.wealth .crumb{justify-content:space-between;border-bottom:1px solid #ffffff30;padding-bottom:20px;margin-bottom:32px}
+.wealth .subject{display:flex;align-items:center;gap:3%}
+.wealth .subject .portrait{width:148px;height:164px;border-radius:8px;font-size:46px}
+.wealth .subject h1{font-size:clamp(40px,5vw,65px)}
+.wealth .subject .value{margin-left:auto;flex:none}
+.wealth .value small span+span{margin:0 6px}
+.wealth .brief{display:grid;grid-template-columns:1.75fr 1fr;gap:7%;padding:48px 0}
+.wealth .brief article p{font:20px/1.65 Georgia,serif;margin:14px 0 28px;letter-spacing:-.01em}
+.wealth .links{display:flex;gap:16px;flex-wrap:wrap}
+.wealth main .credit,.wealth .brief article .credit{font:14px/1.45 Wealth,Arial,sans-serif;color:var(--mute);margin:20px 0}
+.wealth .facts{padding:24px;background:#edf3ef;border-radius:6px;align-self:start}
+.wealth .facts h2{font-size:27px}
+.wealth #details .graph,.wealth .facts .graph{margin:22px 0 12px;color:var(--accent)}
+.wealth #details details,.wealth .facts details{margin-bottom:15px;font-size:14px}
+.wealth #details summary,.wealth .facts summary{cursor:pointer;text-decoration:underline;color:var(--accent)}
+.wealth dl>div{display:flex;justify-content:space-between;border-top:1px solid #c7d5cf;gap:15px;padding:10px 0;font-size:15px}
+.wealth dt{color:var(--mute)}
+.wealth dd{margin:0;font-weight:600;text-align:right}
+.wealth #details{border:0;border-radius:10px;padding:34px;color:var(--ink);background:#fcfcf9;width:min(455px,94%);max-height:92dvh;overflow:auto}
+.wealth #details::backdrop{background:#05191aba}
+.wealth #details .close{position:absolute;top:10px;right:10px;font-size:26px}
+.wealth #details h2{margin:14px 0 6px}
+.wealth #details .eyebrow,.wealth #details .value>span,.wealth #details .value small{color:var(--accent)}
+.wealth #details .value{margin:20px 0}
+.wealth:has(#details[open]){overflow:hidden}
+@media(max-width:970px){
+  .wealth .hero-grid{grid-template-columns:1.2fr 1fr;padding-block:32px}
+  .wealth .aggregate{gap:10px;padding-left:6%}
+  .wealth .aggregate strong{font-size:32px}
+  .wealth .focus-card{gap:12px;padding-inline:5%}
+  .wealth .focus-card .portrait{width:54px}
+  .wealth .focus-card small{font-size:10px}
+  .wealth .focus-money>span:last-child{display:none}
+  .wealth .labels,.wealth .entry{grid-template-columns:7% 36% 17% 18% 19% 3%}
+  .wealth .entry .sector,.wealth .labels .sector{display:none}
+  .wealth .method,.wealth .library div{grid-template-columns:1fr 1fr}
+  .wealth .filter-bar{grid-template-columns:1fr 1fr 1fr}
+  .wealth .finder{grid-column:1/-1}
+  .wealth .brief{grid-template-columns:1.45fr 1fr;gap:4%}
+}
+@media(max-width:740px){
+  .wealth .wrap{width:calc(100% - 36px)}
+  .wealth .hero-grid{display:block;padding-block:26px 20px}
+  .wealth .hero-grid p{max-width:490px;font-size:16px}
+  .wealth main h1{font-size:clamp(36px,10.2vw,54px);margin:9px 0}
+  .wealth .eyebrow{font-size:10px}
+  .wealth .meta,.wealth .stamp,.wealth .crumb{font-size:12px}
+  .wealth .meta{margin-top:12px;gap:8px 14px}
+  .wealth .aggregate{margin-top:19px;border:0;border-top:1px solid #ffffff38;padding:14px 0 0;gap:12%;grid-template-columns:auto 1fr}
+  .wealth .aggregate strong{margin:0;font-size:32px}
+  .wealth .aggregate>div>span{font-size:10px}
+  .wealth .aggregate small{font-size:13px}
+  .wealth .aggregate .graph{max-width:265px;margin-left:auto;width:100%}
+  .wealth .spotlights{grid-template-columns:none;grid-auto-columns:min(76%,288px);grid-auto-flow:column;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-inline:contain;padding:18px 0;scrollbar-width:thin}
+  .wealth .focus-card{scroll-snap-align:start;padding-inline:16px}
+  .wealth .focus-card .portrait{width:62px}
+  .wealth .focus-money{font-size:16px}
+  .wealth .focus-money>span:last-child{display:inline;font-size:12px}
+  .wealth #ranking{padding:22px 0}
+  .wealth .rank-title a{font-size:13px}
+  .wealth .filter-bar{gap:7px;margin:14px 0 8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .wealth .filter-bar select{padding:0 5px;height:40px;font-size:13px}
+  .wealth .chips{gap:5px}
+  .wealth .chips button{font-size:13px;padding:9px 14px}
+  .wealth .info{font-size:13px;min-height:35px}
+  .wealth .labels,.wealth .entry{grid-template-columns:10% 44% 24% 22%}
+  .wealth .entry .nation,.wealth .labels .nation,.wealth .entry .go,.wealth .worth i{display:none}
+  .wealth .labels{font-size:10px;letter-spacing:.02em;padding-block:10px}
+  .wealth :is(.labels,.entry)>:is(:nth-child(3),:nth-child(4)){padding-right:0}
+  .wealth .identity{gap:8px}
+  .wealth .entry .portrait{width:34px;height:34px;font-size:12px}
+  .wealth .rank{font-size:11px}
+  .wealth .identity strong,.wealth .worth{font-size:15px}
+  .wealth .identity small,.wealth .delta small{font-size:12px}
+  .wealth .delta{font-size:13px}
+  .wealth .method,.wealth .brief{grid-template-columns:1fr;gap:18px}
+  .wealth .library div{font-size:15px}
+  .wealth .profile{padding:16px 0 24px}
+  .wealth .crumb{margin-bottom:22px;padding-bottom:12px}
+  .wealth .subject{display:grid;grid-template-columns:auto 1fr;gap:16px}
+  .wealth .subject .portrait{width:84px;height:102px}
+  .wealth .subject h1{font-size:clamp(31px,8vw,48px);line-height:1}
+  .wealth .subject p{font-size:14px}
+  .wealth .subject .value{grid-column:1/-1;width:100%;border-top:1px solid #ffffff30;padding-top:16px}
+  .wealth .subject .value strong{display:inline-block;margin:2px 14px 0 0}
+  .wealth .subject .value>span{display:block;font-size:10px}
+  .wealth .brief{padding-block:30px}
+  .wealth .brief article p{font-size:18px;margin:12px 0 22px}
+  .wealth .links{gap:10px}
+  .wealth #details{padding:26px}
+}
+@media(max-width:380px){
+  .wealth .wrap{width:calc(100% - 24px)}
+  .wealth .entry .portrait{display:none}
+  .wealth .labels,.wealth .entry{grid-template-columns:12% 34% 28% 26%}
+  .wealth .rank-title h2{font-size:24px}
+  .wealth .rank-title a{font-size:12px}
+  .wealth .filter-bar select{font-size:12px}
+  .wealth .focus-card{padding-inline:12px}
+  .wealth .focus-card .portrait{width:48px}
+}
