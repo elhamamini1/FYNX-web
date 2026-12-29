@@ -97,15 +97,15 @@
   }
   // Use the same definitions, validity checks and supported tags as Company financials.
   // Align peers by calendar year of fiscal end only. Keep actual dates in every row.
-  function peerMetrics(research, desk) {
+  function peerMetrics(research) {
     return [
       ...research.metrics.map(({id,title,unit})=>({id,title,unit,inputs:[id]})),
-      {id:'margin',title:'Net margin',unit:'%',inputs:['income','revenue'],metric:desk.METRIC.netMargin},
-      {id:'operatingMargin',title:'Operating margin',unit:'%',inputs:['operatingIncome','revenue'],metric:desk.METRIC.operatingMargin},
+      {id:'margin',title:'Net margin',unit:'%',inputs:['income','revenue']},
+      {id:'operatingMargin',title:'Operating margin',unit:'%',inputs:['operatingIncome','revenue']},
       {id:'cashMargin',title:'Operating cash margin',unit:'%',inputs:['operatingCash','revenue']},
       {id:'leverage',title:'Liabilities / assets',unit:'%',inputs:['liabilities','assets']},
       {id:'freeCash',title:'Free cash flow',unit:'USD',inputs:['operatingCash','capex']},
-      {id:'freeMargin',title:'Free cash flow margin',unit:'%',inputs:['operatingCash','capex','revenue'],metric:desk.METRIC.fcfMargin}
+      {id:'freeMargin',title:'Free cash flow margin',unit:'%',inputs:['operatingCash','capex','revenue']}
     ];
   }
   function peerHistory(research, report, metric, now=Date.now()) {
@@ -132,8 +132,8 @@
       let value=numerator;
       if(metric.unit==='%'){
         if(!(base>0))continue;
-        const inputs=Object.fromEntries(metric.inputs.map((id,i)=>[id,items[i].value]));
-        const ratio=metric.metric?metric.metric.f({...inputs,netIncome:inputs.income,fcf:numerator}):numerator/base;
+        // Public comparisons use the same validated input pair for every margin.
+        const ratio=numerator/base;
         value=finite(ratio)?ratio*100:null;
       }
       if(!finite(value))continue;
