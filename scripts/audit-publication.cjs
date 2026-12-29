@@ -8,6 +8,7 @@ const {publisher,seller}=require('./build-adsense-verification.cjs');
 const {SITE}=require('./intelligence/publication.cjs');
 const adCode=/adsbygoogle|data-ad-(?:slot|client)|pagead2\.googlesyndication|googleads\.g\.doubleclick\.net|googletag\.display\s*\(/i;
 function audit(dir) {
+  require('./public-file-policy.cjs').checkTree(dir);
   const read=file=>fs.readFileSync(path.join(dir,file),'utf8');
   const files=new Set(fs.readdirSync(dir,{recursive:true}).filter(file=>fs.statSync(path.join(dir,file)).isFile()));
   const pages=new Map([...files].filter(f=>f.endsWith('.html')).map(f=>[canonicalPath(f),f]));
