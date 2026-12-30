@@ -37,7 +37,7 @@ test('demo is reachable for guests and Essential, and paid plans agree with the 
   const rows = [...doc.querySelectorAll('[data-row=terminal] td')].map(td=>td.textContent);
   const cards = [...doc.querySelectorAll('.fxm-plans .fxm-plan')];
   assert.equal(P.CATALOG,active.id);
-  for (const [i,tier] of [null,'starter','plus','pro'].entries()) {
+  for (const [i,tier] of [null,'plus','pro','starter'].entries()) {
     const terminal = access({tier}).terminal;
     if (!terminal) {
       assert.equal(rows[i], 'Demo only');

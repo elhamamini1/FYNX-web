@@ -1,6 +1,6 @@
 # FYNX public domains
 
-The primary publication is https://fynxnews.com. The business site, API, Enterprise, Wallet, linked accounts, security and existing sign-in sessions continue to use https://www.fynxfinanceworld.com. Data stays at https://data.fynxfinanceworld.com. Both registrations, the existing mail records and the GitHub Pages CNAME must remain active.
+The primary publication is https://fynxnews.com. The iPhone tour is served at https://fynxnews.com/iphone/ from its static origin. Both site subdomains redirect public documents into that path, including existing .html deep links. The business site, API, Enterprise, Wallet, linked accounts, security and existing sign-in sessions continue to use https://www.fynxfinanceworld.com. Data stays at https://data.fynxfinanceworld.com. Both registrations, the existing mail records and the GitHub Pages CNAME must remain active.
 
 ## How requests are routed
 

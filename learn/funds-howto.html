@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head>
-  <script src="/assets/js/site-theme-init.js?v=20261224-invite-1"></script>
+  <script src="/assets/js/site-theme-init.js?v=20261227-journeys-1"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="/assets/vendor/fontawesome/css/all.min.css">
@@ -88,7 +88,12 @@
     .card .muted{margin-top:.4rem;color:var(--text-muted);line-height:1.6}
     .meta{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.75rem}
     .tag{padding:.26rem .55rem;border-radius:999px;border:1px solid var(--border);background:var(--chip);font-size:.72rem;font-weight:700;color:var(--text-soft)}
-    .lesson-cards{margin-top:1rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.8rem}
+    .read-lesson{margin:.6rem 0;line-height:1.6}
+    .read-lesson summary{min-height:44px;cursor:pointer;padding:.65rem 0;font-weight:700;text-decoration:underline;text-underline-offset:.22em}
+    .read-lesson h4{margin:.8rem 0 .25rem}
+    .lesson-cards:has(.read-lesson[open]){grid-template-columns:1fr}
+    .lesson-card:has(.read-lesson[open]) .lesson-body{max-width:75ch;margin:auto}
+    .lesson-cards{margin-top:1rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:.8rem}
     .lesson-card{border:1px solid var(--border);border-radius:14px;background:var(--panel);overflow:hidden}
     .lesson-head{height:78px;display:flex;align-items:flex-end;padding:.85rem;background:linear-gradient(120deg,var(--accent-soft),transparent)}
     .difficulty{display:inline-flex;align-items:center;gap:.35rem;padding:.24rem .56rem;border-radius:999px;border:1px solid var(--border);background:var(--chip);font-size:.72rem;font-weight:700}
@@ -118,20 +123,24 @@
   </style>
   <link rel="stylesheet" href="../assets/css/mobile-fixes.css">
   <link rel="stylesheet" href="/assets/funded-system.css?v=20261224-black-1">
-  <script src="/assets/js/journal-theme.js?v=20261224-black-1" defer=""></script>
+  <script src="/assets/js/journal-theme.js?v=20261226-home-photos-1" defer=""></script>
   <link rel="stylesheet" href="/assets/editorial-pages.css?v=20261224-black-1">
   <link rel="stylesheet" href="/assets/site-design.css?v=20261224-black-1">
 
-<!-- discovery-assets:start --><link rel="stylesheet" href="/assets/discovery.css?v=20261224-black-1"><script src="/assets/js/discovery.js?v=20261208-discovery-index-1" defer></script><!-- discovery-assets:end -->
+<!-- discovery-assets:start --><link rel="stylesheet" href="/assets/discovery.css?v=20261228-quality-1"><script src="/assets/js/discovery.js?v=20261228-billionaires-1" defer></script><!-- discovery-assets:end -->
 <!-- discovery-schema:start --><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.fynxfinanceworld.com/"},{"@type":"ListItem","position":2,"name":"Learning","item":"https://www.fynxfinanceworld.com/explore?category=Learning"},{"@type":"ListItem","position":3,"name":"Funds — How to Trade","item":"https://www.fynxfinanceworld.com/learn/funds-howto"}]}</script><!-- discovery-schema:end -->
-<!-- company-products:assets:start --><link rel="stylesheet" href="/assets/css/company-products.css?v=20261224-black-1"><script src="/assets/js/company-products-data.js?v=20261220-funds-1" defer></script><script src="/assets/js/company-products.js?v=20261224-business-review-1" defer></script><!-- company-products:assets:end -->
+<!-- company-products:assets:start --><link rel="stylesheet" href="/assets/css/company-products.css?v=20261226-black-3"><script src="/assets/js/company-products-data.js?v=20261230-tools-1" defer></script><script src="/assets/js/company-products.js?v=20261230-tools-1" defer></script><!-- company-products:assets:end -->
 
 <link rel="stylesheet" href="/assets/css/product-seo.css?v=20261224-account-invite-1">
 
-<!-- search-identity:start --><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["Organization","NewsMediaOrganization"],"@id":"https://www.fynxfinanceworld.com/#organization","name":"FYNX","alternateName":["FYNX Finance World","FYNX Finance"],"url":"https://www.fynxfinanceworld.com/","description":"FYNX Finance World is an independent financial news, market intelligence and financial technology platform: source-linked market news, research, an economic calendar, trading tools and FYNX Terminal.","logo":{"@type":"ImageObject","url":"https://www.fynxfinanceworld.com/apple-touch-icon.png","width":180,"height":180},"image":"https://www.fynxfinanceworld.com/assets/social/fynx-home.png","founder":{"@id":"https://www.fynxfinanceworld.com/founder#person"},"publishingPrinciples":"https://www.fynxfinanceworld.com/intelligence/method","masthead":"https://www.fynxfinanceworld.com/about","contactPoint":{"@type":"ContactPoint","contactType":"customer support","url":"https://www.fynxfinanceworld.com/contact","email":"fynxteam5@gmail.com","availableLanguage":["en","es","fr","de","pt","it","ar","fa","tr","ru","zh","ja","hi"]},"sameAs":["https://www.fynxfunded.com/","https://site.fynxfinanceworld.com/","https://blog.fynxfinanceworld.com/","https://roadmap.fynxfinanceworld.com/"]},{"@type":"Person","@id":"https://www.fynxfinanceworld.com/founder#person","name":"Elham Amini","url":"https://www.fynxfinanceworld.com/founder","jobTitle":"Founder of FYNX","worksFor":{"@id":"https://www.fynxfinanceworld.com/#organization"}},{"@type":"WebSite","@id":"https://www.fynxfinanceworld.com/#website","url":"https://www.fynxfinanceworld.com/","name":"FYNX","publisher":{"@id":"https://www.fynxfinanceworld.com/#organization"}},{"@type":"WebPage","@id":"https://www.fynxfinanceworld.com/learn/funds-howto#webpage","url":"https://www.fynxfinanceworld.com/learn/funds-howto","name":"ETF and Fund Lessons on Costs, Weights and Rebalancing | FYNX","description":"Study fund costs, daily leverage reset, portfolio weights and overlap using examples and interactive worksheets.","inLanguage":"en","isPartOf":{"@id":"https://www.fynxfinanceworld.com/#website"},"publisher":{"@id":"https://www.fynxfinanceworld.com/#organization"}}]}</script><!-- search-identity:end -->
+<!-- search-identity:start --><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["Organization","NewsMediaOrganization"],"@id":"https://www.fynxfinanceworld.com/#organization","name":"FYNX","alternateName":["FYNX Trading Tools","FYNX Finance"],"url":"https://www.fynxfinanceworld.com/","description":"FYNX Finance World is an independent financial news, market intelligence and financial technology platform: source-linked market news, research, an economic calendar, trading tools and FYNX Terminal.","logo":{"@type":"ImageObject","url":"https://www.fynxfinanceworld.com/apple-touch-icon.png","width":180,"height":180},"image":"https://www.fynxfinanceworld.com/assets/social/fynx-home.png","founder":{"@id":"https://www.fynxfinanceworld.com/founder#person"},"publishingPrinciples":"https://www.fynxfinanceworld.com/intelligence/method","masthead":"https://www.fynxfinanceworld.com/originals#authors","contactPoint":{"@type":"ContactPoint","contactType":"customer support","url":"https://www.fynxfinanceworld.com/contact","email":"fynxteam5@gmail.com","availableLanguage":["en","es","fr","de","pt","it","ar","fa","tr","ru","zh","ja","hi"]},"sameAs":["https://www.fynxfunded.com/","https://site.fynxnews.com/","https://blog.fynxfinanceworld.com/","https://roadmap.fynxfinanceworld.com/"]},{"@type":"Person","@id":"https://www.fynxfinanceworld.com/founder#person","name":"Elham Amini","url":"https://www.fynxfinanceworld.com/founder","jobTitle":"Founder of FYNX","worksFor":{"@id":"https://www.fynxfinanceworld.com/#organization"}},{"@type":"WebSite","@id":"https://www.fynxfinanceworld.com/#website","url":"https://www.fynxfinanceworld.com/","name":"FYNX","publisher":{"@id":"https://www.fynxfinanceworld.com/#organization"}},{"@type":"WebPage","@id":"https://www.fynxfinanceworld.com/learn/funds-howto#webpage","url":"https://www.fynxfinanceworld.com/learn/funds-howto","name":"ETF and Fund Lessons on Costs, Weights and Rebalancing | FYNX","description":"Study fund costs, daily leverage reset, portfolio weights and overlap using examples and interactive worksheets.","inLanguage":"en","isPartOf":{"@id":"https://www.fynxfinanceworld.com/#website"},"publisher":{"@id":"https://www.fynxfinanceworld.com/#organization"}}]}</script><!-- search-identity:end -->
 
-<link rel="stylesheet" href="/assets/css/public-menu.css?v=20261224-map-1"><script type="module">import { mount } from "/assets/js/public-menu.js?v=20261224-discovery-1";mount();</script>
-<!-- product-schema:start --><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.fynxfinanceworld.com/#organization","name":"FYNX Finance World","url":"https://www.fynxfinanceworld.com/","logo":"https://www.fynxfinanceworld.com/apple-touch-icon.png"}]}</script><!-- product-schema:end -->
+<link rel="stylesheet" href="/assets/css/public-menu.css?v=20261229-trade-2"><script type="module">import { mount } from "/assets/js/public-menu.js?v=20261229-trade-2";mount();</script>
+
+<!-- FYNX ADSENSE VERIFICATION START -->
+<meta name="google-adsense-account" content="ca-pub-8416444551809049">
+<!-- FYNX ADSENSE VERIFICATION END -->
+<!-- product-schema:start --><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.fynxfinanceworld.com/#organization","name":"FYNX","url":"https://www.fynxfinanceworld.com/","logo":"https://www.fynxfinanceworld.com/apple-touch-icon.png","alternateName":["FYNX Trading Tools","FYNX Finance"]}]}</script><!-- product-schema:end -->
 <!-- site-metadata:start -->
 <title>ETF and Fund Lessons on Costs, Weights and Rebalancing | FYNX</title>
 <meta name="description" content="Study fund costs, daily leverage reset, portfolio weights and overlap using examples and interactive worksheets.">
@@ -161,9 +170,6 @@
 <meta name="twitter:image" content="https://www.fynxfinanceworld.com/assets/social/products/learn-funds-howto.png">
 <meta name="twitter:image:alt" content="FYNX Finance World — ETF and Fund Lessons on Costs, Weights and Rebalancing">
 <!-- site-metadata:end -->
-<!-- FYNX ADSENSE VERIFICATION START -->
-<meta name="google-adsense-account" content="ca-pub-8416444551809049">
-<!-- FYNX ADSENSE VERIFICATION END -->
 </head>
 <body class="editorial-page editorial-learning" data-fynx-layout="standalone" data-fynx-section="LEARNING" data-learning-topic="funds" data-learning-section="howto">
 <!-- company-products:launch:start --><div id="fynx-products-launch" class="fp-launch"><a class="fp-trigger" data-company-products-open href="/products" aria-label="FYNX: Company & Products"><span class="fp-trigger-full">FYNX Products</span><span class="fp-trigger-short">Products</span><span aria-hidden="true">⌄</span></a></div><!-- company-products:launch:end -->
@@ -184,7 +190,7 @@
 <!-- discovery-crumb:start --><div class="resource-wayfinding"><nav aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/explore?category=Learning">Learning</a></nav><div><a href="/explore">Find a resource</a><button type="button" data-save-resource>Save resource</button></div></div><!-- discovery-crumb:end -->
     <section class="hero">
       <div class="editorial-label">FYNX / LEARNING CENTER</div><h1 id="pageTitle">ETF and Fund Lessons on Costs, Weights and Rebalancing</h1>
-      <p class="sub" id="pageDesc">Study Funds trading with lesson outlines covering market concepts, execution and risk management.</p>
+      <p class="sub" id="pageDesc">Study Funds with five lessons, worked examples and practice exercises.</p>
 
       <div class="chips" id="topicChips"><a class="chip" href="/learn/stocks-howto"><i class="fas fa-chart-line"></i> Stocks</a><a class="chip active" href="/learn/funds-howto"><i class="fas fa-coins"></i> Funds</a><a class="chip" href="/learn/futures-howto"><i class="fas fa-bolt"></i> Futures</a><a class="chip" href="/learn/forex-howto"><i class="fas fa-dollar-sign"></i> Forex</a><a class="chip" href="/learn/crypto-howto"><i class="fas fa-bitcoin"></i> Crypto</a><a class="chip" href="/learn/indices-howto"><i class="fas fa-layer-group"></i> Indices</a><a class="chip" href="/learn/bonds-howto"><i class="fas fa-landmark"></i> Bonds</a><a class="chip" href="/learn/economy-howto"><i class="fas fa-earth-americas"></i> Economy</a><a class="chip" href="/learn/options-howto"><i class="fas fa-table-cells-large"></i> Options</a></div>
       <div class="chips">
@@ -193,16 +199,11 @@
         <a class="chip" id="chipGlossary" href="/learn/funds-glossary"><i class="fas fa-book"></i> Glossary</a>
       </div>
 
-      <div class="kpis" id="kpis"><div class="kpi"><div class="label">Focus</div><div class="value">ETF rotation + allocation</div></div><div class="kpi"><div class="label">Level</div><div class="value">Beginner to Intermediate</div></div><div class="kpi"><div class="label">Lesson outlines</div><div class="value">5</div></div><div class="kpi"><div class="label">Study questions</div><div class="value">5</div></div><div class="kpi"><div class="label">Glossary terms</div><div class="value">8</div></div></div>
+      <div class="kpis" id="kpis"><div class="kpi"><div class="label">Focus</div><div class="value">ETF rotation + allocation</div></div><div class="kpi"><div class="label">Level</div><div class="value">Beginner to Intermediate</div></div><div class="kpi"><div class="label">Full lessons</div><div class="value">5</div></div><div class="kpi"><div class="label">Study questions</div><div class="value">5</div></div><div class="kpi"><div class="label">Glossary terms</div><div class="value">8</div></div></div>
       <div id="contentRoot">
         <div class="panel">
-          <h2>Trading Framework — Funds</h2>
-          <p>Open a guide for a focused explanation, a worked example and a practice exercise. Start with the basics, then compare execution and portfolio risk concepts.</p>
-          <div class="grid">
-            <div class="card"><h3>1) Market Context</h3><ul><li>Identify regime (trend/range/high-volatility/event risk).</li><li>Map key levels from higher timeframes.</li><li>Define directional bias and invalidation.</li></ul></div>
-            <div class="card"><h3>2) Setup &amp; Entry</h3><ul><li>Wait for confirmation trigger, not anticipation.</li><li>Record exact entry, stop, target before execution.</li><li>Keep risk fixed to prevent emotional sizing.</li></ul></div>
-            <div class="card"><h3>3) Risk &amp; Review</h3><ul><li>Limit daily and weekly max loss.</li><li>Document execution quality after each trade.</li><li>Optimize only after statistically meaningful sample size.</li></ul></div>
-          </div>
+          <h2>Funds lessons</h2>
+          <p>Expand a lesson here or open its title for the full practice page. <a href="/trading-quizzes?topic=funds#setup">Take the scored quiz →</a></p>
         </div>
 
         <div class="lesson-cards">
@@ -212,6 +213,7 @@
               <div class="lesson-body">
                 <h3 class="lesson-title"><a href="/learn/lessons/funds/etf-basics-for-new-traders">ETF Basics for New Traders →</a></h3>
                 <p class="lesson-desc">Understand NAV, spread, and tracking behavior.</p>
+                <details class="read-lesson"><summary>Read lesson 1 of 5</summary><h4>Separate the fund from its trading price</h4><p>An exchange-traded fund holds a portfolio or follows an investment mandate while its shares trade on an exchange. Net asset value reflects the value of the fund’s assets minus liabilities per share. The exchange price can differ from that estimate, particularly when underlying markets are closed or less liquid.</p><h4>Read beyond the ticker</h4><p>Inspect the objective, holdings, expense ratio, spread and the benchmark methodology. Two funds with similar names may provide different exposure. Tracking difference measures the return gap against a benchmark; tracking error describes variability in that gap. Neither is the same as the bid-ask spread paid when trading shares. Distributions also matter when comparing total returns.</p><h4>Worked example</h4><p>An ETF quoted at $100.10 against a $100.00 per-share NAV estimate trades at a 0.10% premium. Buying and later selling also involves the prevailing spread and any brokerage charges.</p><h4>Try it</h4><p>Compare the official factsheets of two funds with a similar objective. List one difference in holdings, costs and benchmark construction before comparing returns.</p></details>
                 <div class="meta"><span class="tag">ETF</span><span class="tag">Beginner</span></div>
               </div>
             </article>
@@ -221,6 +223,7 @@
               <div class="lesson-body">
                 <h3 class="lesson-title"><a href="/learn/lessons/funds/building-a-core-satellite-plan">Building a Core-Satellite Plan →</a></h3>
                 <p class="lesson-desc">Balance broad exposure with tactical themes.</p>
+                <details class="read-lesson"><summary>Read lesson 2 of 5</summary><h4>Define the role of each holding</h4><p>A core-satellite framework separates broad exposure from smaller, more specialized positions. The terms describe portfolio roles, not universally correct percentages. A useful plan states the objective, time horizon and loss tolerance before selecting funds. A specialized fund can overlap heavily with a broad core despite having a different name.</p><h4>Make the rules observable</h4><p>Specify how allocation drift will be measured and when it will be reviewed. Account for fees, taxes and the possibility that several satellites react to the same factor. A portfolio organized into many tickers can still be concentrated in a handful of companies or one industry. Rebalancing rules are easier to evaluate when written before a market move.</p><h4>Worked example</h4><p>In a hypothetical $10,000 portfolio, an 80% broad-market allocation is $8,000 and a 20% specialized allocation is $2,000. If both own the same largest companies, the combined concentration exceeds what the two labels suggest.</p><h4>Try it</h4><p>Draw an exposure map for a hypothetical three-fund portfolio. Identify overlapping holdings and explain what each fund adds to the stated objective.</p></details>
                 <div class="meta"><span class="tag">Portfolio</span><span class="tag">Allocation</span></div>
               </div>
             </article>
@@ -230,6 +233,7 @@
               <div class="lesson-body">
                 <h3 class="lesson-title"><a href="/learn/lessons/funds/regime-based-etf-rotation">Regime-Based ETF Rotation →</a></h3>
                 <p class="lesson-desc">Rotate between sectors based on macro regime.</p>
+                <details class="read-lesson"><summary>Read lesson 3 of 5</summary><h4>Define the regime using available evidence</h4><p>A market regime is a research label for conditions such as growth, inflation or volatility. The label is not directly observable in advance. Define the indicators, thresholds and publication lag before studying a rotation rule, and use only data that would have been available on each decision date.</p><h4>Test costs and alternative explanations</h4><p>A rotation backtest can look persuasive when it chooses favorable dates or uses revised economic data. Include turnover, spreads and fund expenses, then compare the result with a simpler benchmark. Examine losing periods and what happens when the regime classification is wrong. A macro narrative can explain a past return without providing a reliable timing rule.</p><h4>Worked example</h4><p>If a rule uses a monthly inflation release published in February, it cannot legitimately rebalance on January 31 using that future observation. The tradable decision date comes after publication.</p><h4>Try it</h4><p>Write a paper rotation rule with one indicator, a publication delay and a fixed review interval. Identify the transaction costs and revisions the test would need to handle.</p></details>
                 <div class="meta"><span class="tag">Macro</span><span class="tag">Rotation</span></div>
               </div>
             </article>
@@ -239,6 +243,7 @@
               <div class="lesson-body">
                 <h3 class="lesson-title"><a href="/learn/lessons/funds/volatility-etfs-risks-and-uses">Volatility ETFs: Risks and Uses →</a></h3>
                 <p class="lesson-desc">When VIX-linked products are useful—and when to avoid them.</p>
+                <details class="read-lesson"><summary>Read lesson 4 of 5</summary><h4>Identify the actual instrument</h4><p>A volatility-linked product may hold futures or use derivatives rather than own the spot volatility index. Its objective can be daily, leveraged or inverse. Read the prospectus to identify the benchmark, reset period and whether the product is a fund or an unsecured exchange-traded note.</p><h4>Understand the path of returns</h4><p>Rolling futures changes exposure as contracts approach expiration. The shape of the futures curve can create a return drag or benefit that differs from changes in the spot index. Daily leverage also means multi-day returns depend on the path, not just the starting and ending level. These features make a volatility product very different from a simple long-term hedge.</p><h4>Worked example</h4><p>A hypothetical daily 2× product rises 20% when its benchmark rises 10%. If the benchmark then falls 10%, the product falls 20% from its new value: 100 becomes 120 and then 96, before costs.</p><h4>Try it</h4><p>Locate the reset period and benchmark in one product’s official documents. Explain why a multi-day return need not equal a fixed multiple of the spot VIX change.</p></details>
                 <div class="meta"><span class="tag">Volatility</span><span class="tag">Risk</span></div>
               </div>
             </article>
@@ -248,6 +253,7 @@
               <div class="lesson-body">
                 <h3 class="lesson-title"><a href="/learn/lessons/funds/smart-beta-fund-comparison">Smart-Beta Fund Comparison →</a></h3>
                 <p class="lesson-desc">Factor exposure, overlap, and unintended concentration.</p>
+                <details class="read-lesson"><summary>Read lesson 5 of 5</summary><h4>Compare the index rules</h4><p>Smart-beta funds apply a rules-based weighting scheme, such as value, quality, size or low volatility. The factor label is only a starting point. Inspect which metrics are used, how often the fund rebalances and whether sector or constituent limits constrain the result.</p><h4>Inspect unintended exposures</h4><p>A value screen can concentrate in particular industries, and a low-volatility screen can still experience substantial losses. Compare actual holdings, turnover, capacity, costs and overlap with existing positions. Historical factor premiums can disappear for long periods. A fund’s recent outperformance may reflect one sector or a few holdings rather than a durable factor advantage.</p><h4>Worked example</h4><p>Two funds called “quality” might use profitability alone or combine profitability with debt and earnings stability. They can therefore select different companies and react differently to changing financing conditions.</p><h4>Try it</h4><p>Read two index methodology summaries for the same factor label. Write the selection and weighting differences in plain language and identify one concentration risk.</p></details>
                 <div class="meta"><span class="tag">Factors</span><span class="tag">Research</span></div>
               </div>
             </article>
@@ -266,7 +272,7 @@
     </section>
   <!-- discovery-related:start --><section class="resource-related" aria-label="Related resources"><div><span class="discovery-kicker">CONTINUE YOUR RESEARCH</span><h2>Useful next steps.</h2></div><div class="resource-related-links"><a href="/learn/lessons/funds/building-a-core-satellite-plan"><strong>Building a Core-Satellite Plan</strong><span>Balance broad exposure with tactical themes.</span></a><a href="/learn/lessons/funds/etf-basics-for-new-traders"><strong>ETF Basics for New Traders</strong><span>Understand NAV, spread, and tracking behavior.</span></a><a href="/learn/funds-glossary"><strong>Funds — Glossary</strong><span>Learn Funds terminology with a practical glossary of market concepts and trading definitions.</span></a><a href="/explore"><strong>Explore the full library →</strong><span>Find tools, guides and market research by topic.</span></a></div></section><!-- discovery-related:end -->
 <!-- product-seo:start -->
-<section class="product-seo-content" data-product-seo="learn-funds-howto" aria-label="Product guide"><h2>Using ETF and Fund Lessons on Costs, Weights and Rebalancing</h2><p>Learners examining the mechanics behind a fund label or portfolio allocation.</p><section><h2>Frequently asked questions</h2><details><summary>Can a fund’s name establish its underlying diversification?</summary><p>No. Look at holdings, concentration and overlap. Different funds may own many of the same securities.</p></details><details><summary>Why do daily leveraged products depend on the return path?</summary><p>They reset exposure daily and compound daily outcomes. Multi-day performance need not equal index return multiplied by the leverage factor.</p></details></section><nav aria-label="Related FYNX products"><h2>Related tools and resources</h2><ul><li><a href="/learn/funds-quizzes">funds quizzes</a></li><li><a href="/learn/funds-glossary">funds glossary</a></li><li><a href="/calculator">Free Trading and Finance Calculators</a></li></ul></nav><p class="product-seo-access">Free public tool. <a href="/risk-disclosure">Financial risk disclosure</a> · <a href="/data-sources">Data sources and limitations</a></p></section>
+<section class="product-seo-content" data-product-seo="learn-funds-howto" aria-label="Product guide"><h2>Practice and review</h2><section><h2>Frequently asked questions</h2><details><summary>Can a fund’s name establish its underlying diversification?</summary><p>No. Look at holdings, concentration and overlap. Different funds may own many of the same securities.</p></details><details><summary>Why do daily leveraged products depend on the return path?</summary><p>They reset exposure daily and compound daily outcomes. Multi-day performance need not equal index return multiplied by the leverage factor.</p></details></section><nav aria-label="Related FYNX products"><h2>Related tools and resources</h2><ul><li><a href="/learn/funds-quizzes">funds quizzes</a></li><li><a href="/learn/funds-glossary">funds glossary</a></li><li><a href="/calculator">Free Trading and Finance Calculators</a></li></ul></nav><p class="product-seo-access">Free public tool. <a href="/risk-disclosure">Financial risk disclosure</a> · <a href="/data-sources">Data sources and limitations</a></p></section>
 <!-- product-seo:end -->
 </main>
 
@@ -466,7 +472,7 @@
       document.getElementById('kpis').innerHTML = [
         ['Focus', meta.focus],
         ['Level', meta.level],
-        ['Lesson outlines', String(lessonLibrary[topic].length)],
+        ['Full lessons', String(lessonLibrary[topic].length)],
         ['Study questions', String(quizBank[topic].length)],
         ['Glossary terms', String(glossaryBank[topic].length)]
       ].map(([label,value]) => `<div class="kpi"><div class="label">${label}</div><div class="value">${value}</div></div>`).join('');
@@ -480,13 +486,8 @@
 
       root.innerHTML = `
         <div class="panel">
-          <h2>Trading Framework — ${labels[topic] || 'Market'}</h2>
-          <p>Open a guide for a focused explanation, a worked example and a practice exercise. Start with the basics, then compare execution and portfolio risk concepts.</p>
-          <div class="grid">
-            <div class="card"><h3>1) Market Context</h3><ul><li>Identify regime (trend/range/high-volatility/event risk).</li><li>Map key levels from higher timeframes.</li><li>Define directional bias and invalidation.</li></ul></div>
-            <div class="card"><h3>2) Setup & Entry</h3><ul><li>Wait for confirmation trigger, not anticipation.</li><li>Record exact entry, stop, target before execution.</li><li>Keep risk fixed to prevent emotional sizing.</li></ul></div>
-            <div class="card"><h3>3) Risk & Review</h3><ul><li>Limit daily and weekly max loss.</li><li>Document execution quality after each trade.</li><li>Optimize only after statistically meaningful sample size.</li></ul></div>
-          </div>
+          <h2>${labels[topic] || 'Market'} lessons</h2>
+          <p>Expand a lesson here or open its title for the full practice page. <a href="/trading-quizzes?topic=${topic}#setup">Take the scored quiz →</a></p>
         </div>
 
         <div class="lesson-cards">
@@ -529,7 +530,7 @@
 
       root.innerHTML = `
         <div class="panel">
-          <h2>${labels[topic]} — Study questions</h2><p><a class="btn" href="../trading-quizzes">Take a scored quiz ↗︎</a></p><h2>Review the answers</h2>
+          <h2>${labels[topic]} — Study questions</h2><p><a class="btn" href="/trading-quizzes?topic=${topic}#setup">Take a scored quiz ↗︎</a></p><h2>Review the answers</h2>
           <p>This is a product-style assessment format: scenario, multiple choice, and explanation for reinforcement. Use these as weekly checks to verify strategy understanding and risk discipline.</p>
           <div class="grid">
             <div class="card"><h3>Quiz Mode</h3><ul><li>Attempt all questions without viewing answers first.</li><li>Mark confidence level (high/medium/low) per question.</li><li>Review wrong answers and update your trading playbook.</li></ul></div>
@@ -581,7 +582,7 @@
 
       document.getElementById('brandTitle').innerHTML = `<i class="fas ${icons[safeTopic] || 'fa-graduation-cap'}"></i> ${labels[safeTopic]}`;
       document.getElementById('pageTitle').textContent = `${labels[safeTopic]} — ${sectionLabels[safeSection]}`;
-      document.getElementById('pageDesc').textContent = ({howto: `Study ${labels[safeTopic]} trading with lesson outlines covering market concepts, execution and risk management.`, quizzes: `Test your ${labels[safeTopic]} knowledge with study questions and explanations. Review concepts and practice before trading.`, glossary: `Learn ${labels[safeTopic]} terminology with a practical glossary of market concepts and trading definitions.`})[safeSection];
+      document.getElementById('pageDesc').textContent = ({howto: `Study ${labels[safeTopic]} with five lessons, worked examples and practice exercises.`, quizzes: `Test your ${labels[safeTopic]} knowledge with study questions and explanations. Review concepts and practice before trading.`, glossary: `Learn ${labels[safeTopic]} terminology with a practical glossary of market concepts and trading definitions.`})[safeSection];
 
       document.getElementById('chipHowto').href = linkFor(safeTopic, 'howto');
       document.getElementById('chipQuizzes').href = linkFor(safeTopic, 'quizzes');
@@ -609,7 +610,7 @@
       renderTopicChips();
       renderKpis();
 
-      if (safeSection === 'howto') renderHowTo();
+      if (safeSection === 'howto') { if (!document.querySelector('.read-lesson')) renderHowTo(); }
       else if (safeSection === 'quizzes') renderQuizzes();
       else renderGlossary();
     }
@@ -617,7 +618,7 @@
     run();
   </script>
 
-<script type="module" src="/assets/js/cloud-learning.js?v=20261210-account-home-trader-1"></script>
+<script type="module" src="/assets/js/cloud-learning.js?v=20261230-tools-1"></script>
 <footer></footer><script type="module" src="/assets/js/account-sync.js?v=20261210-sync-quota-1"></script>
 
 

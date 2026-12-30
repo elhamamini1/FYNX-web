@@ -8,7 +8,8 @@ const aliases = new Map([
   ['www.fynxnews.com', primary],
   ['blog.fynxfinanceworld.com', 'blog.fynxnews.com'],
   ['roadmap.fynxfinanceworld.com', 'roadmap.fynxnews.com'],
-  ['site.fynxfinanceworld.com', 'site.fynxnews.com'],
+  ['site.fynxfinanceworld.com', primary],
+  ['site.fynxnews.com', primary],
   ['data.fynxfinanceworld.com', 'data.fynxnews.com']
 ]);
 
@@ -24,6 +25,7 @@ export function moveResponse(request, routes) {
   if (/^\/(?:v\d+|api)(?:\/|$)/.test(url.pathname) &&
       !(target === primary && (Object.hasOwn(routes,url.pathname) ||
         Object.values(routes).includes(url.pathname) || url.pathname === '/api'))) return null;
+  if (url.hostname.startsWith('site.')) url.pathname = '/iphone' + (url.pathname === '/index.html' ? '/' : url.pathname);
   url.protocol = 'https:';
   url.hostname = target;
   // Use the URL setters to keep even double-slash paths on the configured destination.

@@ -263,7 +263,7 @@
       if(serial===request)pending='';
     }
   }
-  const quoteTime=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+  const quoteTime=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
   function renderQuotes(data) {
     const target=$('landingQuoteRows'), instruments=window.FynxTerminalData?.instruments;
     if(!target || !instruments?.length || !window.FynxQuoteDisplay?.landingState)return;

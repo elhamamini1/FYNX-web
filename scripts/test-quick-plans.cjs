@@ -22,7 +22,7 @@ test('Every price in the bar comes from the plan catalog, with renewal terms for
   assert.doesNotMatch(read('assets/js/quick-plans.js'), /\$\d/);
   const {w, calls, bar} = page(); await w.quick.bar();
   assert.ok(bar()); assert.deepEqual(calls, [], 'a guest is not made to wait for an account check');
-  assert.match(bar().textContent, /from \$2\.99 a week/); assert.match(bar().querySelector('.fq-fine').textContent, /^\$9\.99 in USD, charged every month until you cancel/);
+  assert.match(bar().textContent, /Plus · \$9\.99 a month/); assert.match(bar().querySelector('.fq-fine').textContent, /^\$9\.99 in USD, charged every month until you cancel/);
   const essential = bar().querySelector('input[value=starter]'); essential.checked = true; essential.dispatchEvent(new w.Event('change', {bubbles: true}));
   assert.match(bar().querySelector('.fq-fine').textContent, /^\$2\.99 in USD, charged every week/);
   bar().querySelector('form').dispatchEvent(new w.Event('submit', {cancelable: true})); await wait();

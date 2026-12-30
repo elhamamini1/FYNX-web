@@ -48,7 +48,7 @@
       grid.setAttribute('aria-label','Choose a subscription');
       const plus=['plus','Plus',P?.PRICES?.plus||'$9.99',P?.PERIODS?.plus||'month',terminal?'Watchlist, price charts, top movers and headlines':'Essential plus four Terminal Markets panels'];
       const offers=terminal?[plus,['pro','Professional',P?.PRICES?.pro||'$20.99',P?.PERIODS?.pro||'month','All desks, strategy testing, risk models and AI labs']]:
-        [['starter','Essential',P?.PRICES?.starter||'$2.99',P?.PERIODS?.starter||'week',host.dataset?.offer||'News briefs, Intelligence and market comparisons'],plus];
+        [plus,['starter','Essential',P?.PRICES?.starter||'$2.99',P?.PERIODS?.starter||'week',host.dataset?.offer||'News briefs, Intelligence and market comparisons']];
       // A deep link to a full Terminal tool should recommend the plan that opens it.
       const selected=terminal&&location.hash.length>1?1:0;
       offers.forEach(([tier,name,price,period,detail],index)=>{
@@ -81,7 +81,7 @@
   }
   const hub=document.querySelector('.fx-hub [data-intel-search]');
   if(hub){
-    const msg=link('Unlock full Intelligence briefs and six Pro tools'+(P?.PRICES?' · '+P.PRICES.starter+' / '+P.PERIODS.starter:'')+' →','/pro?plan=starter#plans','member-promo');
+    const msg=link('Plus includes full Intelligence briefs and Terminal Markets'+(P?.PRICES?' · '+P.PRICES.plus+' / '+P.PERIODS.plus:'')+' →','/pro?plan=plus#plans','member-promo');
     document.querySelector('.fx-hub .fx-head')?.append(msg);
     P?.onChange(s=>{msg.hidden=!!s.access?.reading;});
     P?.ready();
@@ -220,7 +220,7 @@
     actions.setAttribute('aria-label','Reader account');
     if(offer){
       box.append(node('strong','Inside the member brief'),node('p',offer));
-      const upgrade=link('Compare reading plans','/pro?plan=starter#plans','member-next');
+      const upgrade=link('Compare reading plans','/pro?plan=plus#plans','member-next');
       actions.append(upgrade);
     }
     if(!s?.signedIn)actions.append(link('Sign in','/auth/login?returnTo='+route()),link('Create free account','/auth/signup?returnTo='+route()));

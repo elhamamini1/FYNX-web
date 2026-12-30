@@ -172,7 +172,7 @@ export function mount(keys = []) {
   const trade = byId('fx-practice');
   if (trade) {
     trade.className = 'fi-trade';
-    trade.setAttribute('aria-label', 'Trade · FYNXnews Trade demo');
+    trade.setAttribute('aria-label', 'Trade · FYNX Practice Trading demo');
     actions.append(trade);
   }
   actions.append(profile());
@@ -249,7 +249,7 @@ export function mount(keys = []) {
   const search = byId('fx-cmd-form');
   search.querySelector('button').textContent = 'Go';
   if (plus) sections.append(byId('fx-deskbar-note'));
-  sections.append(desks.section, link('FYNXnews Trade · Demo', 'https://www.fynxfunded.com/trade/demo'), trader.section, pages.section, settings.section, sessions.section, ask, link('FYNX products', '/products'));
+  sections.append(desks.section, link('FYNX Practice Trading · Demo', 'https://www.fynxfunded.com/trade/demo'), trader.section, pages.section, settings.section, sessions.section, ask, link('FYNX products', '/products'));
   account.append(link('Profile', '/profile'), link('Account settings', '/account-settings'));
   const bell = byId('fx-plus-alerts') || top.querySelector('.fx-bellwrap');
   if (bell) {

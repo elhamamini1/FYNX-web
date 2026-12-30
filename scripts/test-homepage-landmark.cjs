@@ -26,7 +26,7 @@ assert.match(html, /\.fynx-skip-link:focus,\s*\.fynx-skip-link:focus-visible/);
 // Keep the landing footer destinations and responsive keyboard navigation intact.
 const footer = html.match(/<footer>[\s\S]*?<\/footer>/);
 assert.ok(footer, 'Landing footer must exist');
-assert.equal([...footer[0].matchAll(/<a href="/g)].length, 38);
+assert.equal([...footer[0].matchAll(/<a href="/g)].length, 40);
 assert.equal(footer[0].split('<a href="https://data.fynxfinanceworld.com/">FYNX Data</a>').length - 1, 1);
 assert.match(footer[0], /data-fynx-legal/, 'Landing footer carries the risk warning and legal links');
 assert.equal([...footer[0].matchAll(/class="footer-section"/g)].length, 4);
@@ -109,7 +109,7 @@ console.log('Homepage accessibility: skip link, main landmark, and keyboard focu
     const { window } = dom;
     const faq = window.document.querySelector('.fynx-faq');
     const buttons = [...faq.querySelectorAll('.fynx-faq__q')];
-    assert.equal(buttons.length, 7);
+    assert.equal(buttons.length, 6);
     const panels = buttons.map(button => {
       const id = button.getAttribute('aria-controls');
       assert.ok(id, 'FAQ button must identify its answer');

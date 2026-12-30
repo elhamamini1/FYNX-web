@@ -611,7 +611,7 @@
       return true;
     }
     const related = el('div', {class: 'cmp-related'}, link(tool, path));
-    if (product === 'brokers') related.append(link('Broker directory', '/partners#brokers'), link('Practice in FYNXnews Trade', 'https://www.fynxfunded.com/trade/demo'));
+    if (product === 'brokers') related.append(link('Broker directory', '/partners#brokers'), link('Practice in FYNX Practice Trading', 'https://www.fynxfunded.com/trade/demo'));
     if (product === 'debt') related.append(link('CFPB guide to debt relief options', 'https://www.consumerfinance.gov/ask-cfpb/what-is-the-difference-between-credit-counseling-and-debt-settlement-debt-consolidation-or-credit-repair-en-1449/', true));
     if (product === 'credit') related.append(link('Dispute a credit report error', 'https://www.consumerfinance.gov/ask-cfpb/how-do-i-dispute-an-error-on-my-credit-report-en-314/', true));
     if (product === 'tax') related.append(link('Find free volunteer tax help', 'https://www.irs.gov/individuals/free-tax-return-preparation-for-qualifying-taxpayers', true));

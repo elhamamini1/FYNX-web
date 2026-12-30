@@ -21,7 +21,7 @@
       const target = '/paper-trading' + location.search;
       list.push(D.link('Sign in to sync', '/auth/login?returnTo='+encodeURIComponent(target)));
     } else list.push(el('button',{type:'button',class:'secondary',disabled:busy,onclick:()=>switchBook(session)},'Reload saved account'));
-    list.push(D.link('FYNXnews Trade','https://www.fynxfunded.com/trade/demo'), D.link('Replay game','/trade#games'));
+    list.push(D.link('FYNX Practice Trading','https://www.fynxfunded.com/trade/demo'), D.link('Replay game','/trade#games'));
     panel.replaceChildren(...list);
     lock();
   }

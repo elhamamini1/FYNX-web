@@ -217,10 +217,10 @@ test('directory search combines words across fields and keeps the featured dupli
     assert.equal(featured.hidden, true);
     // Match the current title, status and description across three fields.
     // Desk labels in the featured preview must not become extra search terms.
-    assert.deepEqual(search('terminal flagship headlines'), ['/terminal']);
+    assert.deepEqual(search('terminal paid historical'), ['/terminal']);
     assert.equal(featured.hidden, false);
     assert.equal(dialog.querySelector('[data-company-products-count]').textContent, '1 of ' + products.length + ' products & resources');
-    assert(!search('forex flagship').includes('/terminal'));
+    assert(!search('forex historical').includes('/terminal'));
     assert.equal(featured.hidden, true, 'Preview-only desk labels cannot create a false result');
     assert(!search('open terminal').includes('/terminal'));
     assert.equal(featured.hidden, true, 'Preview-only call to action cannot create a false result');

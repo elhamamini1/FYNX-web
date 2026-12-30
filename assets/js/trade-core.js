@@ -1,4 +1,4 @@
-/* FYNXnews Trade. Keep market routes separate from executable orders and private account data. */
+/* FYNX Practice Trading. Keep market routes separate from executable orders and private account data. */
 (function (root, factory) {
   const api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;

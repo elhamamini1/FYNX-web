@@ -24,7 +24,8 @@ for (const topic of topics) for (const section of sections) {
   document.querySelector('meta[name="description"]').content = description;
   document.querySelector('link[rel="canonical"]').href = url;
   for (const [key, value] of [['og:title',document.title],['og:description',description],['og:url',url]]) document.querySelector(`meta[property="${key}"]`).content=value;
-  fs.writeFileSync(path.join(root,'learn',filename),dom.serialize().replace(/^[ \t]+$/gm, ""));
+  const rendered = section==='howto' ? require('./lesson-readers.cjs').readers(dom.serialize(),topic) : dom.serialize();
+  fs.writeFileSync(path.join(root,'learn',filename),rendered.replace(/^[ \t]+$/gm, ""));
   urls.push(url);dom.window.close();
 }
 let sitemap=fs.readFileSync(path.join(root,'sitemap.xml'),'utf8');

@@ -256,7 +256,7 @@
     doc.head.append(s);
   }
   const PERKS = {
-    starter: ['FYNX news briefs and Intelligence', 'Six Pro tools · 25 saved workspaces', 'Terminal · Demo only'],
+    starter: ['FYNX news briefs and Intelligence', 'Six Pro tools · 25 saved workspaces', 'Terminal · Demo only (historical data)'],
     plus: ['Everything in Essential', 'Terminal Markets · 4 panels for watchlist, charts, movers and headlines', 'Portfolio stress tests · 100 saved workspaces'],
     pro: ['Everything in Plus', 'Full Terminal with Quant, Strategy and AI labs', 'Drawdown simulation · 500 saved workspaces']
   };
@@ -300,14 +300,14 @@
     const h = el('h2', '', title || (reason === 'limit' ? (state.tier === 'guest' ? `That's today's free preview${feature ? ' of ' + feature : ''}.` : `You've used all ${m.limit} ${WHAT[cat]} for today.`) : 'Unlock the full FYNX Terminal.')); h.id = 'fxp-title';
     const leadText = lead || (state.tier==='plus'
       ? `Professional removes every daily limit on Terminal research and includes all desks for ${priceText('pro')}.`
-      : (feature ? feature+' is available in the full Terminal. ' : '')+'Read FYNX briefs with Essential, follow Terminal Markets with Plus or open every desk with Professional. Plans renew until canceled.');
+      : (feature ? feature+' is available in the full Terminal. ' : '')+'Follow Terminal Markets with Plus or open every desk with Professional. Plans renew until canceled.');
     box.append(x, kick, h, el('p', 'fxp-lead', leadText));
     if (reason === 'limit' && Number.isFinite(m.limit)) { const mt = el('div', 'fxp-meter'), bar = el('i'), fill = el('b'); fill.style.width = '100%'; bar.append(fill); mt.append(el('span', '', `${m.used} / ${m.limit} used today`), bar, el('span', '', resetShort())); box.append(mt); }
     const err = el('p', 'fxp-err'); err.hidden = true;
     const info = el('div'); info.setAttribute('role', 'status');
     const buy = async (tier, b) => { err.hidden = true;
       if (paidMember()) { const note = switchNote(tier); info.replaceChildren(note); note.scrollIntoView?.({block: 'nearest'}); return; } const t = b.textContent; b.disabled = true; b.textContent = 'Opening secure checkout…'; try { await checkout(tier); } catch (e) { err.textContent = (e && e.message) || 'Checkout could not open. Please try again.'; err.hidden = false; b.disabled = false; b.textContent = t; } };
-    const plans = el('div', 'fxp-plans'); plans.append(planCard('starter', buy), planCard('plus', buy, true), planCard('pro', buy)); box.append(plans, info, err);
+    const plans = el('div', 'fxp-plans'); plans.append(planCard('plus', buy, true), planCard('pro', buy), planCard('starter', buy)); box.append(plans, info, err);
     const fine = el('p', 'fxp-fine');
     fine.append(document.createTextNode(state.signedIn ? 'Secure payment with Stripe. Cancel renewal anytime in Manage subscription. ' : 'You will create or sign in to your free FYNX account first, then choose a plan. '));
     if (!state.access?.terminal) {

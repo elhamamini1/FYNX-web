@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script src="/assets/js/site-theme-init.js?v=20261224-invite-1"></script>
+  <script src="/assets/js/site-theme-init.js?v=20261227-journeys-1"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <script>
@@ -151,6 +151,19 @@
       color:var(--text);
       scroll-margin-top:5rem;
     }
+    #start-here{padding:0;margin:1rem 0}
+    #learning-path{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:1rem;padding:1rem;border-top:1px solid var(--line)}
+    #learning-path fieldset{border:0;padding:0;min-width:0}
+    #learning-path legend{font-weight:700;margin-bottom:.45rem}
+    #learning-path label{display:flex;gap:.65rem;align-items:center;min-height:44px;cursor:pointer}
+    #learning-path input{accent-color:var(--terminal-green);flex:none;width:18px;height:18px}
+    #learning-path button{align-self:start;cursor:pointer;min-height:44px}
+    #lesson-match{grid-column:1/-1;display:grid;gap:.65rem;scroll-margin-top:6rem}
+    #lesson-match:empty{display:none}
+    #lesson-match a{padding:.6rem 0;border-top:1px solid var(--line);text-underline-offset:.2rem}
+    .learn-wrap .hub-intro a{color:inherit;text-underline-offset:.18em;font-weight:600}
+    .learn-sources{display:block;margin-inline:auto;max-width:1100px;padding:0 1rem 2rem}
+    #worked-cases .case-number{float:right}
     .learn-compare h2{margin:.25rem 0 .5rem}
     .learn-compare :is(h2,summary){scroll-margin-top:5rem}
     .learn-compare p{line-height:1.55}
@@ -158,11 +171,24 @@
     .learn-compare-items{display:grid;gap:.5rem;margin-top:1rem}
     #worked-cases .learn-compare-detail{line-height:1.65;max-width:76ch}
     #worked-cases p{margin:0}
-    #worked-cases input{width:100%;min-height:44px;accent-color:currentColor}
-    #cash-result{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
-    #cash-result .cash-metric{display:grid;align-content:start;gap:.2rem;padding:.55rem .65rem;border:1px solid var(--border, currentColor);border-radius:.55rem;min-width:0;overflow-wrap:anywhere}
-    #cash-result strong,#cash-increase{font-variant-numeric:tabular-nums}
-    @media(max-width:520px){#cash-result{grid-template-columns:minmax(0,1fr)}}
+    #worked-cases input{width:100%;min-height:44px;accent-color:var(--terminal-green,currentColor)}
+    .learn-wrap .learn-compare a{color:var(--terminal-green,inherit);font-weight:600}
+    .learn-wrap .learn-compare summary{border-radius:inherit}
+    .learn-wrap .learn-compare details[open] summary{padding-bottom:1.2rem}
+    .learn-wrap #worked-cases output .cash-metric{background:color-mix(in srgb,var(--terminal-green,#258660) 8%,transparent);padding:.85rem 1rem;border:0}
+    #worked-cases output strong{font-size:1.25rem}
+    .case-reset{width:fit-content;padding:.6rem 0;min-height:44px;border:0;background:none;font:inherit;cursor:pointer;color:inherit;text-decoration:underline;text-underline-offset:.2em}
+    #start-here summary{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    #start-here summary::after{content:"+";font-size:1.35rem}
+    #start-here[open] summary::after{content:"−"}
+    #start-here summary::-webkit-details-marker{display:none}
+    #learning-path button{background:var(--terminal-green,#174c3b);color:var(--surface,#fff);border:0;padding:12px 16px}
+    #learning-path a{display:block}
+    #start-here{scroll-margin-top:8rem}
+    #worked-cases output{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
+    #worked-cases output .cash-metric{display:grid;align-content:start;gap:.2rem;padding:.55rem .65rem;border:1px solid var(--border, currentColor);border-radius:.55rem;min-width:0;overflow-wrap:anywhere}
+    #worked-cases output strong,.case-number{font-variant-numeric:tabular-nums}
+    @media(max-width:520px){#worked-cases output{grid-template-columns:minmax(0,1fr)}}
     #worked-cases :is(input,summary):focus-visible{outline:2px solid currentColor;outline-offset:3px}
     .learn-compare details{border:1px solid var(--line);border-radius:.7rem;background:var(--surface-2)}
     .learn-compare summary{padding:.8rem 1rem;font-weight:700;cursor:pointer}
@@ -184,39 +210,43 @@
   </style>
   <script type="module" src="assets/js/session-bootstrap.js?v=20261206-clean-urls-1"></script>
   <link rel="stylesheet" href="/assets/funded-system.css?v=20261224-black-1">
-  <script src="/assets/js/journal-theme.js?v=20261224-black-1" defer></script>
+  <script src="/assets/js/journal-theme.js?v=20261226-home-photos-1" defer></script>
   <link rel="stylesheet" href="/assets/editorial-pages.css?v=20261224-black-1">
   <link rel="stylesheet" href="/assets/site-design.css?v=20261224-black-1">
 
-<!-- discovery-assets:start --><link rel="stylesheet" href="/assets/discovery.css?v=20261224-black-1"><script src="/assets/js/discovery.js?v=20261208-discovery-index-1" defer></script><!-- discovery-assets:end -->
+<!-- discovery-assets:start --><link rel="stylesheet" href="/assets/discovery.css?v=20261228-quality-1"><script src="/assets/js/discovery.js?v=20261228-billionaires-1" defer></script><!-- discovery-assets:end -->
 <!-- discovery-schema:start --><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.fynxfinanceworld.com/"},{"@type":"ListItem","position":2,"name":"Learning","item":"https://www.fynxfinanceworld.com/explore?category=Learning"},{"@type":"ListItem","position":3,"name":"Finance Learning: Forex, Stocks & Trading Study Guides","item":"https://www.fynxfinanceworld.com/learn"}]}</script><!-- discovery-schema:end -->
 <!-- terminal-design:start -->
-<link rel="stylesheet" href="/assets/css/terminal-shell.css?v=20261224-black-1">
+<link rel="stylesheet" href="/assets/css/terminal-shell.css?v=20261226-black-2">
 <link rel="stylesheet" href="/assets/css/terminal-workspace.css?v=20261028">
 <script src="/assets/js/news-reader-links.js?v=20261221-report-1" defer></script>
 <script src="/assets/js/newsroom-editions.js?v=20261206-clean-urls-1" defer></script>
-<script src="/assets/js/news-preferences.js?v=20261212-world-1" defer></script>
-<script src="/assets/js/content-relevance.js?v=20261221-desk-precision-1" defer></script><script src="/assets/js/newsroom-media.js?v=20261221-story-photos-1" defer></script>
-<link rel="stylesheet" href="/assets/css/terminal-header.css?v=20261224-black-1">
-<script src="/assets/js/market-intelligence-data.js?v=20261221-story-photos-1" defer></script>
-<script src="/assets/js/terminal-market-data.js?v=20261212-quality-1" defer></script>
-<script src="/assets/js/terminal-header.js?v=20261224-business-review-1" defer></script>
-<script src="/assets/js/terminal-market-ui.js?v=20261212-quality-1" defer></script>
+<script src="/assets/js/news-preferences.js?v=20261225-consent-1" defer></script>
+<script src="/assets/js/content-relevance.js?v=20261228-sections-1" defer></script><script src="/assets/js/newsroom-media.js?v=20261227-reader-proof-1" defer></script>
+<link rel="stylesheet" href="/assets/css/terminal-header.css?v=20261228-quality-1">
+<script src="/assets/js/market-intelligence-data.js?v=20261227-reader-proof-1" defer></script>
+<script src="/assets/js/terminal-market-data.js?v=20261227-journeys-1" defer></script>
+<script src="/assets/js/terminal-header.js?v=20261230-tools-1" defer></script>
+<script src="/assets/js/terminal-market-ui.js?v=20261230-tools-1" defer></script>
 <link rel="stylesheet" href="/assets/css/terminal-pages.css?v=20261224-black-1">
 <script src="/assets/js/terminal-pages.js?v=20261224-black-1" defer></script>
 <!-- terminal-design:end -->
-<!-- company-products:assets:start --><link rel="stylesheet" href="/assets/css/company-products.css?v=20261224-black-1"><script src="/assets/js/company-products-data.js?v=20261220-funds-1" defer></script><script src="/assets/js/company-products.js?v=20261224-business-review-1" defer></script><!-- company-products:assets:end -->
-<link rel="stylesheet" href="/assets/css/fynx-toolkit.css?v=20261224-black-1">
-<script src="/assets/js/fynx-plan.js?v=20261224-checkout-1" defer></script>
+<!-- company-products:assets:start --><link rel="stylesheet" href="/assets/css/company-products.css?v=20261226-black-3"><script src="/assets/js/company-products-data.js?v=20261230-tools-1" defer></script><script src="/assets/js/company-products.js?v=20261230-tools-1" defer></script><!-- company-products:assets:end -->
+<link rel="stylesheet" href="/assets/css/fynx-toolkit.css?v=20261226-black-2">
+<script src="/assets/js/fynx-plan.js?v=20261230-tools-1" defer></script>
 <script src="/assets/js/fynx-toolkit.js?v=20261213-reader-2" defer></script>
 
 <link rel="stylesheet" href="/assets/css/product-seo.css?v=20261224-account-invite-1">
 
-<!-- search-identity:start --><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["Organization","NewsMediaOrganization"],"@id":"https://www.fynxfinanceworld.com/#organization","name":"FYNX","alternateName":["FYNX Finance World","FYNX Finance"],"url":"https://www.fynxfinanceworld.com/","description":"FYNX Finance World is an independent financial news, market intelligence and financial technology platform: source-linked market news, research, an economic calendar, trading tools and FYNX Terminal.","logo":{"@type":"ImageObject","url":"https://www.fynxfinanceworld.com/apple-touch-icon.png","width":180,"height":180},"image":"https://www.fynxfinanceworld.com/assets/social/fynx-home.png","founder":{"@id":"https://www.fynxfinanceworld.com/founder#person"},"publishingPrinciples":"https://www.fynxfinanceworld.com/intelligence/method","masthead":"https://www.fynxfinanceworld.com/about","contactPoint":{"@type":"ContactPoint","contactType":"customer support","url":"https://www.fynxfinanceworld.com/contact","email":"fynxteam5@gmail.com","availableLanguage":["en","es","fr","de","pt","it","ar","fa","tr","ru","zh","ja","hi"]},"sameAs":["https://www.fynxfunded.com/","https://site.fynxfinanceworld.com/","https://blog.fynxfinanceworld.com/","https://roadmap.fynxfinanceworld.com/"]},{"@type":"Person","@id":"https://www.fynxfinanceworld.com/founder#person","name":"Elham Amini","url":"https://www.fynxfinanceworld.com/founder","jobTitle":"Founder of FYNX","worksFor":{"@id":"https://www.fynxfinanceworld.com/#organization"}},{"@type":"WebSite","@id":"https://www.fynxfinanceworld.com/#website","url":"https://www.fynxfinanceworld.com/","name":"FYNX","publisher":{"@id":"https://www.fynxfinanceworld.com/#organization"}},{"@type":"WebPage","@id":"https://www.fynxfinanceworld.com/learn#webpage","url":"https://www.fynxfinanceworld.com/learn","name":"Free Trading Lessons, Quizzes and Glossaries | FYNX","description":"Study stocks, forex, crypto, futures, funds, bonds, indices, options and the economy with lessons, examples and practice tools.","inLanguage":"en","isPartOf":{"@id":"https://www.fynxfinanceworld.com/#website"},"publisher":{"@id":"https://www.fynxfinanceworld.com/#organization"}}]}</script><!-- search-identity:end -->
+<!-- search-identity:start --><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["Organization","NewsMediaOrganization"],"@id":"https://www.fynxfinanceworld.com/#organization","name":"FYNX","alternateName":["FYNX Trading Tools","FYNX Finance"],"url":"https://www.fynxfinanceworld.com/","description":"FYNX Finance World is an independent financial news, market intelligence and financial technology platform: source-linked market news, research, an economic calendar, trading tools and FYNX Terminal.","logo":{"@type":"ImageObject","url":"https://www.fynxfinanceworld.com/apple-touch-icon.png","width":180,"height":180},"image":"https://www.fynxfinanceworld.com/assets/social/fynx-home.png","founder":{"@id":"https://www.fynxfinanceworld.com/founder#person"},"publishingPrinciples":"https://www.fynxfinanceworld.com/intelligence/method","masthead":"https://www.fynxfinanceworld.com/originals#authors","contactPoint":{"@type":"ContactPoint","contactType":"customer support","url":"https://www.fynxfinanceworld.com/contact","email":"fynxteam5@gmail.com","availableLanguage":["en","es","fr","de","pt","it","ar","fa","tr","ru","zh","ja","hi"]},"sameAs":["https://www.fynxfunded.com/","https://site.fynxnews.com/","https://blog.fynxfinanceworld.com/","https://roadmap.fynxfinanceworld.com/"]},{"@type":"Person","@id":"https://www.fynxfinanceworld.com/founder#person","name":"Elham Amini","url":"https://www.fynxfinanceworld.com/founder","jobTitle":"Founder of FYNX","worksFor":{"@id":"https://www.fynxfinanceworld.com/#organization"}},{"@type":"WebSite","@id":"https://www.fynxfinanceworld.com/#website","url":"https://www.fynxfinanceworld.com/","name":"FYNX","publisher":{"@id":"https://www.fynxfinanceworld.com/#organization"}},{"@type":"WebPage","@id":"https://www.fynxfinanceworld.com/learn#webpage","url":"https://www.fynxfinanceworld.com/learn","name":"Trading Lessons and Quizzes | FYNX Trading Tools","description":"Study stocks, forex, crypto, futures, funds, bonds, indices, options and the economy with lessons, examples and practice tools.","inLanguage":"en","isPartOf":{"@id":"https://www.fynxfinanceworld.com/#website"},"publisher":{"@id":"https://www.fynxfinanceworld.com/#organization"}}]}</script><!-- search-identity:end -->
 
-<!-- product-schema:start --><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.fynxfinanceworld.com/#organization","name":"FYNX Finance World","url":"https://www.fynxfinanceworld.com/","logo":"https://www.fynxfinanceworld.com/apple-touch-icon.png"}]}</script><!-- product-schema:end -->
+<!-- FYNX ADSENSE VERIFICATION START -->
+<meta name="google-adsense-account" content="ca-pub-8416444551809049">
+<!-- FYNX ADSENSE VERIFICATION END -->
+  <link rel="stylesheet" href="/assets/css/career-library.css?v=20261228-1">
+<!-- product-schema:start --><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.fynxfinanceworld.com/#organization","name":"FYNX","url":"https://www.fynxfinanceworld.com/","logo":"https://www.fynxfinanceworld.com/apple-touch-icon.png","alternateName":["FYNX Trading Tools","FYNX Finance"]}]}</script><!-- product-schema:end -->
 <!-- site-metadata:start -->
-<title>Free Trading Lessons, Quizzes and Glossaries | FYNX</title>
+<title>Trading Lessons and Quizzes | FYNX Trading Tools</title>
 <meta name="description" content="Study stocks, forex, crypto, futures, funds, bonds, indices, options and the economy with lessons, examples and practice tools.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://www.fynxfinanceworld.com/learn">
@@ -228,7 +258,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FYNX">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="Free Trading Lessons, Quizzes and Glossaries | FYNX">
+<meta property="og:title" content="Trading Lessons and Quizzes | FYNX Trading Tools">
 <meta property="og:description" content="Study stocks, forex, crypto, futures, funds, bonds, indices, options and the economy with lessons, examples and practice tools.">
 <meta property="og:url" content="https://www.fynxfinanceworld.com/learn">
 <meta property="og:image" content="https://www.fynxfinanceworld.com/assets/social/products/learn.png">
@@ -238,16 +268,12 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="FYNX Finance World — Free Trading Lessons, Quizzes and Glossaries">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Free Trading Lessons, Quizzes and Glossaries | FYNX">
+<meta name="twitter:title" content="Trading Lessons and Quizzes | FYNX Trading Tools">
 <meta name="twitter:description" content="Study stocks, forex, crypto, futures, funds, bonds, indices, options and the economy with lessons, examples and practice tools.">
 <meta name="twitter:url" content="https://www.fynxfinanceworld.com/learn">
 <meta name="twitter:image" content="https://www.fynxfinanceworld.com/assets/social/products/learn.png">
 <meta name="twitter:image:alt" content="FYNX Finance World — Free Trading Lessons, Quizzes and Glossaries">
 <!-- site-metadata:end -->
-<!-- FYNX ADSENSE VERIFICATION START -->
-<meta name="google-adsense-account" content="ca-pub-8416444551809049">
-<!-- FYNX ADSENSE VERIFICATION END -->
-  <link rel="stylesheet" href="/assets/css/career-library.css?v=20261228-1">
 </head>
 
 <body data-protected-page="false" class="learning-workspace" data-fynx-layout="workspace" data-fynx-section="FINANCE WORLD" data-fynx-terminal>
@@ -263,7 +289,24 @@
       <section class="content-area learn-wrap">
 <!-- discovery-crumb:start --><div class="resource-wayfinding"><nav aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/explore?category=Learning">Learning</a></nav><div><a href="/explore">Find a resource</a><button type="button" data-save-resource>Save resource</button></div></div><!-- discovery-crumb:end -->
 <div class="editorial-label">BUILD YOUR MARKET KNOWLEDGE</div>
-        <p class="hub-intro">Explore the markets or <a href="#worked-cases">start with five worked financial examples</a>.</p>
+        <p class="hub-intro">Choose a market or <a href="#worked-cases">try five interactive examples</a>. <a href="/auth/login?returnTo=%2Flearn">Sign in before you start</a> to sync completed lessons and quiz scores across devices.</p>
+        <details id="start-here" class="learn-compare">
+          <summary>Start here · Find your first lesson in two questions</summary>
+          <form id="learning-path">
+            <fieldset><legend>1. What would you like to understand?</legend>
+              <label><input type="radio" name="goal" value="stocks" required> Stock prices and orders</label>
+              <label><input type="radio" name="goal" value="forex"> Exchange rates</label>
+              <label><input type="radio" name="goal" value="bonds"> Interest rates</label>
+              <label><input type="radio" name="goal" value="crypto"> Crypto markets</label>
+            </fieldset>
+            <fieldset><legend>2. Where would you like to begin?</legend>
+              <label><input type="radio" name="level" value="0" required> I’m learning the basics.</label>
+              <label><input type="radio" name="level" value="1"> I’m ready to test a scenario.</label>
+            </fieldset>
+            <button type="submit" class="learn-mode-btn active">Show my path →</button>
+            <div id="lesson-match" role="status" tabindex="-1"></div>
+          </form>
+        </details>
         <div class="learn-mode-toggle" role="tablist" aria-label="Learning center modes">
           <button id="learning-toggle" class="learn-mode-btn active" type="button" role="tab" aria-selected="true" aria-controls="learn-content" tabindex="0">Learning</button>
           <button id="quizzes-toggle" class="learn-mode-btn" type="button" role="tab" aria-selected="false" aria-controls="quiz-content" tabindex="-1">Quizzes</button>
@@ -271,30 +314,9 @@
         </div>
 
 <div id="learn-content" class="mode-content active" role="tabpanel" aria-labelledby="learning-toggle" aria-hidden="false" tabindex="0">
-  <a class="career-feature" href="#careers">
-    <span><small>FYNX LEARN &nbsp; / &nbsp; CLASS OF 2027</small><strong>Career Library</strong>
-      <span>50 free roadmaps. Build a portfolio in 12 monthly projects.</span>
-      <b>Explore careers <span aria-hidden="true">→</span></b></span>
-    <span class="career-stack" aria-hidden="true"><i></i><i></i><i></i></span>
-  </a>
-  <div class="learning-grid"><article class="learning-card"><img class="learning-art" src="/assets/img/learn/forex.webp" alt="" width="640" height="300" fetchpriority="high" decoding="async"><span class="eyebrow">01</span><h2>Forex</h2><p>Currencies, pips and position sizing</p><a href="learn/forex-howto" aria-label="Start learning about Forex">Start learning →</a><div class="learning-links"><a href="learn/forex-quizzes" aria-label="Quiz: Forex">Quiz</a><a href="learn/forex-glossary" aria-label="Glossary: Forex">Glossary</a></div></article><article class="learning-card"><img class="learning-art" src="/assets/img/learn/stocks.webp" alt="" width="640" height="300" decoding="async"><span class="eyebrow">02</span><h2>Stocks</h2><p>Shares, valuation and market structure</p><a href="learn/stocks-howto" aria-label="Start learning about Stocks">Start learning →</a><div class="learning-links"><a href="learn/stocks-quizzes" aria-label="Quiz: Stocks">Quiz</a><a href="learn/stocks-glossary" aria-label="Glossary: Stocks">Glossary</a></div></article><article class="learning-card"><img class="learning-art" src="/assets/img/learn/crypto.webp" alt="" width="640" height="300" decoding="async"><span class="eyebrow">03</span><h2>Crypto</h2><p>Digital assets, custody and volatility</p><a href="learn/crypto-howto" aria-label="Start learning about Crypto">Start learning →</a><div class="learning-links"><a href="learn/crypto-quizzes" aria-label="Quiz: Crypto">Quiz</a><a href="learn/crypto-glossary" aria-label="Glossary: Crypto">Glossary</a></div></article><article class="learning-card"><img class="learning-art" src="/assets/img/learn/funds.webp" alt="" width="640" height="300" loading="lazy" decoding="async"><span class="eyebrow">04</span><h2>Funds</h2><p>Diversification, ETFs and fund costs</p><a href="learn/funds-howto" aria-label="Start learning about Funds">Start learning →</a><div class="learning-links"><a href="learn/funds-quizzes" aria-label="Quiz: Funds">Quiz</a><a href="learn/funds-glossary" aria-label="Glossary: Funds">Glossary</a></div></article><article class="learning-card"><img class="learning-art" src="/assets/img/learn/futures.webp" alt="" width="640" height="300" loading="lazy" decoding="async"><span class="eyebrow">05</span><h2>Futures</h2><p>Contracts, margin and expiration</p><a href="learn/futures-howto" aria-label="Start learning about Futures">Start learning →</a><div class="learning-links"><a href="learn/futures-quizzes" aria-label="Quiz: Futures">Quiz</a><a href="learn/futures-glossary" aria-label="Glossary: Futures">Glossary</a></div></article><article class="learning-card"><img class="learning-art" src="/assets/img/learn/indices.webp" alt="" width="640" height="300" loading="lazy" decoding="async"><span class="eyebrow">06</span><h2>Indices</h2><p>Benchmarks and market exposure</p><a href="learn/indices-howto" aria-label="Start learning about Indices">Start learning →</a><div class="learning-links"><a href="learn/indices-quizzes" aria-label="Quiz: Indices">Quiz</a><a href="learn/indices-glossary" aria-label="Glossary: Indices">Glossary</a></div></article><article class="learning-card"><img class="learning-art" src="/assets/img/learn/bonds.webp" alt="" width="640" height="300" loading="lazy" decoding="async"><span class="eyebrow">07</span><h2>Bonds</h2><p>Yields, duration and credit risk</p><a href="learn/bonds-howto" aria-label="Start learning about Bonds">Start learning →</a><div class="learning-links"><a href="learn/bonds-quizzes" aria-label="Quiz: Bonds">Quiz</a><a href="learn/bonds-glossary" aria-label="Glossary: Bonds">Glossary</a></div></article><article class="learning-card"><img class="learning-art" src="/assets/img/learn/economy.webp" alt="" width="640" height="300" loading="lazy" decoding="async"><span class="eyebrow">08</span><h2>Economy</h2><p>Inflation, growth and central banks</p><a href="learn/economy-howto" aria-label="Start learning about Economy">Start learning →</a><div class="learning-links"><a href="learn/economy-quizzes" aria-label="Quiz: Economy">Quiz</a><a href="learn/economy-glossary" aria-label="Glossary: Economy">Glossary</a></div></article><article class="learning-card"><img class="learning-art" src="/assets/img/learn/options.webp" alt="" width="640" height="300" loading="lazy" decoding="async"><span class="eyebrow">09</span><h2>Options</h2><p>Payoffs, Greeks and defined risk</p><a href="learn/options-howto" aria-label="Start learning about Options">Start learning →</a><div class="learning-links"><a href="learn/options-quizzes" aria-label="Quiz: Options">Quiz</a><a href="learn/options-glossary" aria-label="Glossary: Options">Glossary</a></div></article></div>
-  <details id="learn-photo-credits">
-    <summary>Topic image credits</summary>
-    <p>These historical images illustrate the topics. Any prices shown are archival. FYNX resized the images, converted them to WebP and crops them to fit each card.</p>
-    <ul>
-      <li><strong>Forex</strong> · <a href="https://commons.wikimedia.org/wiki/File:Exchange_Money_Conversion_to_Foreign_Currency.jpg">International currencies</a> by <a href="https://epsos.de/">epSos.de</a> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></li>
-      <li><strong>Stocks</strong> · <a href="https://commons.wikimedia.org/wiki/File:New_York_Stock_Exchange_Flag.jpg">New York Stock Exchange flag</a> by Balon Greyjoy · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a></li>
-      <li><strong>Crypto</strong> · <a href="https://commons.wikimedia.org/wiki/File:Pexels-david-mcbee-730564.jpg">Bitcoin tokens on banknotes</a> by David McBee · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a></li>
-      <li><strong>Funds</strong> · <a href="https://commons.wikimedia.org/wiki/File:Money_saving_growth.jpg">Money saving growth</a> by nattanan · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a></li>
-      <li><strong>Futures</strong> · <a href="https://commons.wikimedia.org/wiki/File:Pump_Jack_(8744524982).jpg">Pump jack in Texas</a> by NIOSH · U.S. public domain</li>
-      <li><strong>Indices</strong> · <a href="https://commons.wikimedia.org/wiki/File:Market_data_on_display_at_Taiwan_Stock_Exchange_20210208.jpg">Taiwan Stock Exchange display</a> by Taiwan Presidential Office (中華民國總統府) · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></li>
-      <li><strong>Bonds</strong> · <a href="https://www.treasurydirect.gov/forms/sav0022.pdf#page=1">Specimen savings bonds (PDF)</a> by U.S. Department of the Treasury · U.S. public domain</li>
-      <li><strong>Economy</strong> · <a href="https://commons.wikimedia.org/wiki/File:Container_terminal_from_above_(Unsplash).jpg">Container terminal in Singapore</a> by chuttersnap · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a></li>
-      <li><strong>Options</strong> · <a href="https://commons.wikimedia.org/wiki/File:20120105-OC-AMW-0425_(7042322619).jpg">Chicago Board of Trade, 1973</a> by USDA / National Archives · U.S. public domain</li>
-      <li><strong>Reading market data</strong> · <a href="https://commons.wikimedia.org/wiki/File:Bloomberg_Terminal_and_keyboard.JPG">Bloomberg terminal and keyboard</a> by Gforsythe · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a></li>
-      <li><strong>All markets</strong> · <a href="https://commons.wikimedia.org/wiki/File:Trading_Floor_in_the_Chicago_Board_of_Trade_Building.png">Chicago Board of Trade trading desks</a> by Fixedsun · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a></li>
-    </ul>
-  </details>
+
+  <div class="learning-grid"><article class="learning-card"><img class="learning-art" src="/assets/img/learn/forex.webp" alt="" width="640" height="300" fetchpriority="high" decoding="async"><span class="eyebrow">01</span><h2>Forex</h2><p>Currencies, pips and position sizing</p><a href="learn/forex-howto" aria-label="Start learning about Forex">Start learning →</a><div class="learning-links"><a href="trading-quizzes?topic=forex#setup" aria-label="Quiz: Forex">Quiz</a><a href="learn/forex-glossary" aria-label="Glossary: Forex">Glossary</a></div></article><article class="learning-card"><img class="learning-art" src="/assets/img/learn/stocks.webp" alt="" width="640" height="300" decoding="async"><span class="eyebrow">02</span><h2>Stocks</h2><p>Shares, valuation and market structure</p><a href="learn/stocks-howto" aria-label="Start learning about Stocks">Start learning →</a><div class="learning-links"><a href="trading-quizzes?topic=stocks#setup" aria-label="Quiz: Stocks">Quiz</a><a href="learn/stocks-glossary" aria-label="Glossary: Stocks">Glossary</a></div></article><article class="learning-card"><img class="learning-art" src="/assets/img/learn/crypto.webp" alt="" width="640" height="300" decoding="async"><span class="eyebrow">03</span><h2>Crypto</h2><p>Digital assets, custody and volatility</p><a href="learn/crypto-howto" aria-label="Start learning about Crypto">Start learning →</a><div class="learning-links"><a href="trading-quizzes?topic=crypto#setup" aria-label="Quiz: Crypto">Quiz</a><a href="learn/crypto-glossary" aria-label="Glossary: Crypto">Glossary</a></div></article><article class="learning-card"><img class="learning-art" src="/assets/img/learn/funds.webp" alt="" width="640" height="300" loading="lazy" decoding="async"><span class="eyebrow">04</span><h2>Funds</h2><p>Diversification, ETFs and fund costs</p><a href="learn/funds-howto" aria-label="Start learning about Funds">Start learning →</a><div class="learning-links"><a href="trading-quizzes?topic=funds#setup" aria-label="Quiz: Funds">Quiz</a><a href="learn/funds-glossary" aria-label="Glossary: Funds">Glossary</a></div></article><article class="learning-card"><img class="learning-art" src="/assets/img/learn/futures.webp" alt="" width="640" height="300" loading="lazy" decoding="async"><span class="eyebrow">05</span><h2>Futures</h2><p>Contracts, margin and expiration</p><a href="learn/futures-howto" aria-label="Start learning about Futures">Start learning →</a><div class="learning-links"><a href="trading-quizzes?topic=futures#setup" aria-label="Quiz: Futures">Quiz</a><a href="learn/futures-glossary" aria-label="Glossary: Futures">Glossary</a></div></article><article class="learning-card"><img class="learning-art" src="/assets/img/learn/indices.webp" alt="" width="640" height="300" loading="lazy" decoding="async"><span class="eyebrow">06</span><h2>Indices</h2><p>Benchmarks and market exposure</p><a href="learn/indices-howto" aria-label="Start learning about Indices">Start learning →</a><div class="learning-links"><a href="trading-quizzes?topic=indices#setup" aria-label="Quiz: Indices">Quiz</a><a href="learn/indices-glossary" aria-label="Glossary: Indices">Glossary</a></div></article><article class="learning-card"><img class="learning-art" src="/assets/img/learn/bonds.webp" alt="" width="640" height="300" loading="lazy" decoding="async"><span class="eyebrow">07</span><h2>Bonds</h2><p>Yields, duration and credit risk</p><a href="learn/bonds-howto" aria-label="Start learning about Bonds">Start learning →</a><div class="learning-links"><a href="trading-quizzes?topic=bonds#setup" aria-label="Quiz: Bonds">Quiz</a><a href="learn/bonds-glossary" aria-label="Glossary: Bonds">Glossary</a></div></article><article class="learning-card"><img class="learning-art" src="/assets/img/learn/economy.webp" alt="" width="640" height="300" loading="lazy" decoding="async"><span class="eyebrow">08</span><h2>Economy</h2><p>Inflation, growth and central banks</p><a href="learn/economy-howto" aria-label="Start learning about Economy">Start learning →</a><div class="learning-links"><a href="trading-quizzes?topic=economy#setup" aria-label="Quiz: Economy">Quiz</a><a href="learn/economy-glossary" aria-label="Glossary: Economy">Glossary</a></div></article><article class="learning-card"><img class="learning-art" src="/assets/img/learn/options.webp" alt="" width="640" height="300" loading="lazy" decoding="async"><span class="eyebrow">09</span><h2>Options</h2><p>Payoffs, Greeks and defined risk</p><a href="learn/options-howto" aria-label="Start learning about Options">Start learning →</a><div class="learning-links"><a href="trading-quizzes?topic=options#setup" aria-label="Quiz: Options">Quiz</a><a href="learn/options-glossary" aria-label="Glossary: Options">Glossary</a></div></article></div>
+
   <section class="learn-compare" id="worked-cases" aria-labelledby="worked-cases-title">
     <div class="editorial-label">FYNX / WORKED EXAMPLES</div>
     <h2 id="worked-cases-title" tabindex="-1">Follow the money behind a headline</h2>
@@ -306,13 +328,14 @@
           <p>A distributor reports quarterly sales of $120 million, up from $100 million. The income statement shows $12 million of net income. With 6 million weighted-average shares and no preferred dividends, basic earnings per share are $2. That number alone cannot tell you how much cash the business collected.</p>
           <p>Compare the opening and closing balance sheets. Receivables rose $9 million as customers took longer to pay. Unsold inventory rose $5 million. Suppliers effectively financed $3 million of that build through higher payables. Depreciation of $2 million reduced profit without using cash this quarter.</p>
           <p>Reconcile to the cash flow statement, in millions. Operating cash flow equals 12 + 2 − 9 − 5 + 3 = 3. With $4 million of equipment purchases, cash after capital spending is −$1 million. Assume there were no other cash flows. The company earned a profit and drew down its cash balance in the same quarter.</p>
-          <label for="receivables">Increase in receivables <strong id="cash-increase" aria-hidden="true">$9 million</strong></label>
+          <label for="receivables">Increase in receivables <strong class="case-number" id="cash-increase" aria-hidden="true">$9 million</strong></label>
           <input id="receivables" type="range" min="0" max="18" step="1" value="9" aria-valuetext="9 million dollars">
           <output for="receivables" id="cash-result" aria-atomic="true">
             <span class="cash-metric">Operating cash flow <strong id="cash-operating">$3 million</strong></span>
             <span class="cash-metric">Cash after equipment purchases <strong id="cash-after-equipment">−$1 million</strong></span>
           </output>
           <p>If customers pay next quarter, the shortfall could unwind. If receivables keep growing faster than sales, read the aging and credit-loss notes. Compare the same quarter a year ago to check for seasonality. The cash measure here excludes financing and uses a simple definition of capital spending.</p>
+          <a href="/tools/basic-calculator">Check the cash flow calculation</a>
           <a href="https://www.sec.gov/about/reports-publications/investorpubsbegfinstmtguide">SEC guide to financial statements</a>
           <a href="/learn/lessons/stocks/earnings-trading-gap-fade-or-continuation">How earnings news can affect the opening price</a>
         </div>
@@ -323,6 +346,12 @@
           <p>A price index climbs from 100 to 110 and then 115.5 in successive years. Inflation slowed from 10% to 5%, yet a basket that cost $500 now costs $577.50. A lower rate of increase still leaves the household paying more at checkout.</p>
           <p>A saver starts the second year with $1,000 and earns 4%, reaching $1,040 before tax. Divide by the second year’s price factor of 1.05. The balance buys what $990.48 bought a year earlier, a real return of about −0.95%. Use the same period on both sides of the comparison.</p>
           <p>Now compare a $1,000 debt at 12% nominal annual interest billed monthly. The first month costs $10. A $100 payment reduces the balance to $910. A $10 payment leaves it unchanged. Fees, daily accrual and different payment dates can alter this result.</p>
+          <label for="inflation-cash-input">Second-year inflation <strong class="case-number" aria-hidden="true">5%</strong></label>
+          <input id="inflation-cash-input" type="range" min="0" max="15" step="0.5" value="5" aria-valuetext="5%">
+          <output id="inflation-cash-result" for="inflation-cash-input" aria-atomic="true">
+            <span class="cash-metric">Basket cost <strong>$577.50</strong></span>
+            <span class="cash-metric">Savings in last year’s dollars <strong>$990.48</strong></span>
+          </output>
           <a href="https://www.bls.gov/cpi/factsheets/calculating-percent-changes.htm">BLS guide to changes in the consumer price index</a>
           <a href="/tools/compound">Model saving after inflation</a><a href="/tools/debt-payoff">Compare debt payments</a>
         </div>
@@ -333,6 +362,13 @@
           <p>Suppose the policy rate rises by 25 basis points, or 0.25 percentage point. A two-year Treasury yield moves from 4.00% to 4.20%. The ten-year yield slips from 4.50% to 4.40%. Subtract the shorter yield from the longer one. The spread falls from 50 to 20 basis points. This is a flattening of the yield curve.</p>
           <p>To isolate the arithmetic, price a single $1,000 payment due in ten years using annual compounding. At 4.50%, its value is $1,000 ÷ 1.045¹⁰, about $643.93. At 4.40%, the same payment is worth about $650.12. This simplified zero-coupon example holds maturity fixed. A coupon bond has additional cash flows.</p>
           <p>A policy decision affects short-term borrowing. Investors may already have anticipated it or may now expect slower growth. Compare the statement with prior guidance, then check the time of the yield observations. The spread alone cannot settle which explanation fits.</p>
+          <label for="rates-curve-input">Ten-year yield <strong class="case-number" aria-hidden="true">4.40%</strong></label>
+          <input id="rates-curve-input" type="range" min="1" max="8" step="0.05" value="4.4" aria-valuetext="4.40%">
+          <output id="rates-curve-result" for="rates-curve-input" aria-atomic="true">
+            <span class="cash-metric">10-year minus 2-year spread <strong>20 bp</strong></span>
+            <span class="cash-metric">Value of $1,000 due in 10 years <strong>$650.12</strong></span>
+          </output>
+          <a href="/tools/bond-calculator">Try the bond calculator</a>
           <a href="https://www.federalreserve.gov/monetarypolicy/fomc.htm">Federal Reserve explanation of monetary policy</a>
           <a href="https://www.investor.gov/introduction-investing/investing-basics/investment-products/bonds-or-fixed-income-products/bonds">Investor.gov bond guide</a>
           <a href="/learn/lessons/bonds/bond-prices-and-yields-explained">Practice pricing bonds</a>
@@ -344,6 +380,12 @@
           <p>A European factory buys 1,000 barrels at $80 each. When one euro buys $1.10, its dollar invoice costs €72,727.27. In the next shipment, the price drops to $76 and the euro buys only $1.00. The new cost is €76,000. A 5% fall in the dollar price became a 4.5% rise in euro costs.</p>
           <p>Write the exchange rate with its units. Dollars divided by dollars per euro leaves euros. The break-even rate is $76,000 ÷ €72,727.27, about $1.045 per euro. Above that level the second invoice costs less in euros. Below it the factory pays more.</p>
           <p>For an airline or manufacturer, check contract dates, hedges, transport and the share of costs passed on to customers. A benchmark price can move before a purchase contract resets. A currency hedge could change the cash result entirely.</p>
+          <label for="oil-fx-input">Dollars per euro <strong class="case-number" aria-hidden="true">$1.000</strong></label>
+          <input id="oil-fx-input" type="range" min="0.8" max="1.4" step="0.005" value="1" aria-valuetext="$1.000">
+          <output id="oil-fx-result" for="oil-fx-input" aria-atomic="true">
+            <span class="cash-metric">Second invoice <strong>€76,000.00</strong></span>
+            <span class="cash-metric">Change from the first invoice <strong>+4.5%</strong></span>
+          </output>
           <a href="https://www.eia.gov/finance/markets/crudeoil/">EIA guide to crude oil markets</a>
           <a href="https://www.cftc.gov/LearnAndProtect/AdvisoriesAndArticles/CustomerAdvisory_MustKnowForex.html">CFTC explanation of foreign exchange risks</a>
           <a href="/tools/currency">Test the invoice at another exchange rate</a>
@@ -355,11 +397,26 @@
           <p>Start with $7,000 in a stock fund, $2,500 in bonds and $500 in an unleveraged crypto holding. For one hypothetical month the stock fund loses 8%, bonds gain 2% and crypto loses 40%. Multiply each starting weight by its return. The three contributions are −5.6, +0.5 and −2 percentage points. Together they give −7.1%, leaving $9,290.</p>
           <p>The crypto holding began at 5% of capital yet contributed $200 of the $710 net loss. Its new weight is $300 ÷ $9,290, about 3.23%. Restoring the original 5% would require moving $164.50 into that holding from another asset, before fees or taxes. This describes the arithmetic of rebalancing.</p>
           <p>For a second scenario, let bonds lose 2% as well. The portfolio loses 8.1%. Diversification depends on what moves together under stress. This exercise assumes no cash flows, no leverage and matching valuation times. A continuously traded asset can move while the other markets are closed.</p>
+          <label for="portfolio-weights-input">Crypto return <strong class="case-number" aria-hidden="true">−40%</strong></label>
+          <input id="portfolio-weights-input" type="range" min="-100" max="100" step="1" value="-40" aria-valuetext="−40%">
+          <output id="portfolio-weights-result" for="portfolio-weights-input" aria-atomic="true">
+            <span class="cash-metric">Ending portfolio <strong>$9,290.00</strong></span>
+            <span class="cash-metric">Portfolio return <strong>−7.10%</strong></span>
+          </output>
           <a href="https://www.investor.gov/introduction-investing/getting-started/asset-allocation">Investor.gov on allocation and diversification</a>
           <a href="https://www.investor.gov/introduction-investing/investing-basics/investment-products/crypto-asset-related-investments">Investor.gov on crypto exposure and custody</a>
           <a href="/tools/correlation">Compare aligned series of returns</a><a href="/learn/funds-glossary">Look up fund terminology</a>
         </div>
       </details>
+    </div>
+  </section>
+  <section class="learn-compare" id="market-data" aria-labelledby="market-data-title">
+    <div class="editorial-label">READING MARKET DATA</div>
+    <h2 id="market-data-title" tabindex="-1">Check a market number</h2>
+    <div class="learn-compare-items">
+      <details id="data-changes"><summary>Percent changes and percentage points</summary><div class="learn-compare-detail"><p>Subtract the starting value from the ending value, then divide by the starting value. A move from 50 to 55 is 5 ÷ 50, or 10%. A move back from 55 to 50 is a loss of about 9.09% because you start from a larger number.</p><p>When a rate rises from 4% to 4.5%, the difference is 0.5 percentage points, or 50 basis points. The relative increase is 0.5 ÷ 4 = 12.5%.</p><a href="/tools/basic-calculator">Check the arithmetic</a></div></details>
+      <details id="data-dates"><summary>Observation time and source</summary><div class="learn-compare-detail"><p>A page refreshed at noon might show yesterday’s close. Check the observation time including its time zone, the market session, the unit and the source. A delayed quote may lag current trading. A revised figure replaces an earlier estimate.</p><a href="/data-sources">Read the source notes</a></div></details>
+      <details id="data-charts"><summary>Compare charts, averages and ranges</summary><div class="learn-compare-detail"><p>A line chart places observations in time order. For two price series, match the dates and currency, then rebase each to 100 by dividing every observation by its own first value and multiplying by 100.</p><p>For 8, 10 and 12 the arithmetic mean is (8 + 10 + 12) ÷ 3 = 10. The range is the largest value minus the smallest, 12 − 8 = 4.</p><a href="/tools/correlation">Compare two return series</a></div></details>
     </div>
   </section>
   <section class="learn-compare" id="compare-concepts" aria-labelledby="compare-concepts-title">
@@ -403,6 +460,12 @@
     </div>
     <p class="learn-compare-note"><small>Illustrative examples only. No live quotes or investment recommendations.</small></p>
   </section>
+  <a class="career-feature" href="#careers">
+    <span><small>FYNX LEARN &nbsp; / &nbsp; CLASS OF 2027</small><strong>Career Library</strong>
+      <span>50 free roadmaps. Build a portfolio in 12 monthly projects.</span>
+      <b>Explore careers <span aria-hidden="true">→</span></b></span>
+    <span class="career-stack" aria-hidden="true"><i></i><i></i><i></i></span>
+  </a>
 </div><div id="quiz-content" class="mode-content" role="tabpanel" aria-labelledby="quizzes-toggle" aria-hidden="true" tabindex="0" hidden><div class="learning-grid">
 <article class="learning-card"><img class="learning-art" src="/assets/img/learn/data.webp" alt="" width="640" height="300" loading="lazy" decoding="async"><span class="eyebrow">New · 10 questions</span><h2>Reading market data</h2><p>Check dates, read charts and measure changes</p><a href="trading-quizzes?topic=data#setup" aria-label="Open the Reading market data quiz">Open quiz →</a></article>
 <article class="learning-card"><img class="learning-art" src="/assets/img/learn/forex.webp" alt="" width="640" height="300" loading="lazy" decoding="async"><span class="eyebrow">10 questions</span><h2>Forex</h2><p>Spot currency pairs and calculate pips</p><a href="trading-quizzes?topic=forex#setup" aria-label="Open the Forex quiz">Open quiz →</a></article>
@@ -419,10 +482,28 @@
   <p role="status">Opening the career library…</p>
 </div>
       <!-- discovery-related:start --><section class="resource-related" aria-label="Related resources"><div><span class="discovery-kicker">CONTINUE YOUR RESEARCH</span><h2>Useful next steps.</h2></div><div class="resource-related-links"><a href="/learn/lessons/stocks/a-beginners-guide-to-stock-market-structure"><strong>A Beginner’s Guide to Stock Market Structure</strong><span>How exchanges, sessions, and liquidity windows shape your entries.</span></a><a href="/learn/lessons/bonds/bond-prices-and-yields-explained"><strong>Bond Prices and Yields Explained</strong><span>The inverse relationship and practical trading implications.</span></a><a href="/learn/bonds-glossary"><strong>Bonds — Glossary</strong><span>Learn Bonds terminology with a practical glossary of market concepts and trading definitions.</span></a><a href="/explore"><strong>Explore the full library →</strong><span>Find tools, guides and market research by topic.</span></a></div></section><!-- discovery-related:end -->
+<div class="learn-sources" role="region" aria-label="Photography credits">  <details id="learn-photo-credits">
+    <summary>Topic image credits</summary>
+    <p>These historical images illustrate the topics. Any prices shown are archival. FYNX resized the images, converted them to WebP and crops them to fit each card.</p>
+    <ul>
+      <li><strong>Forex</strong> · <a href="https://commons.wikimedia.org/wiki/File:Exchange_Money_Conversion_to_Foreign_Currency.jpg">International currencies</a> by <a href="https://epsos.de/">epSos.de</a> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></li>
+      <li><strong>Stocks</strong> · <a href="https://commons.wikimedia.org/wiki/File:New_York_Stock_Exchange_Flag.jpg">New York Stock Exchange flag</a> by Balon Greyjoy · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a></li>
+      <li><strong>Crypto</strong> · <a href="https://commons.wikimedia.org/wiki/File:Pexels-david-mcbee-730564.jpg">Bitcoin tokens on banknotes</a> by David McBee · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a></li>
+      <li><strong>Funds</strong> · <a href="https://commons.wikimedia.org/wiki/File:Money_saving_growth.jpg">Money saving growth</a> by nattanan · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a></li>
+      <li><strong>Futures</strong> · <a href="https://commons.wikimedia.org/wiki/File:Pump_Jack_(8744524982).jpg">Pump jack in Texas</a> by NIOSH · U.S. public domain</li>
+      <li><strong>Indices</strong> · <a href="https://commons.wikimedia.org/wiki/File:Market_data_on_display_at_Taiwan_Stock_Exchange_20210208.jpg">Taiwan Stock Exchange display</a> by Taiwan Presidential Office (中華民國總統府) · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></li>
+      <li><strong>Bonds</strong> · <a href="https://www.treasurydirect.gov/forms/sav0022.pdf#page=1">Specimen savings bonds (PDF)</a> by U.S. Department of the Treasury · U.S. public domain</li>
+      <li><strong>Economy</strong> · <a href="https://commons.wikimedia.org/wiki/File:Container_terminal_from_above_(Unsplash).jpg">Container terminal in Singapore</a> by chuttersnap · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a></li>
+      <li><strong>Options</strong> · <a href="https://commons.wikimedia.org/wiki/File:20120105-OC-AMW-0425_(7042322619).jpg">Chicago Board of Trade, 1973</a> by USDA / National Archives · U.S. public domain</li>
+      <li><strong>Reading market data</strong> · <a href="https://commons.wikimedia.org/wiki/File:Bloomberg_Terminal_and_keyboard.JPG">Bloomberg terminal and keyboard</a> by Gforsythe · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a></li>
+      <li><strong>All markets</strong> · <a href="https://commons.wikimedia.org/wiki/File:Trading_Floor_in_the_Chicago_Board_of_Trade_Building.png">Chicago Board of Trade trading desks</a> by Fixedsun · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a></li>
+    </ul>
+  </details></div>
 <!-- product-seo:start -->
-<section class="product-seo-content" data-product-seo="learn" aria-label="Product guide"><h2>Using Free Trading Lessons, Quizzes and Glossaries</h2><p>Learners building vocabulary and checking how a concept works with explicit examples.</p><section><h3>Learn a concept, then test it</h3><p>Choose a market topic, read the lesson and its example, then use the relevant worksheet or calculator. A quiz can reveal a misunderstanding, but a correct answer does not demonstrate readiness to risk money. Return to the source explanation for the questions you missed.</p></section><section><h3>Keep concepts and products distinct</h3><p>A forex pip, futures tick and stock share use different conventions. Work with the units of the lesson before applying a familiar formula to another instrument. The linked glossary helps resolve vocabulary without interrupting the learning sequence.</p></section><section><h2>Frequently asked questions</h2><details><summary>Do the lessons require a subscription?</summary><p>The public lessons, glossaries and quizzes can be read without a paid subscription. Account-based progress or saved workflows can require sign-in.</p></details><details><summary>Are the examples trade recommendations?</summary><p>No. They illustrate definitions and arithmetic with stated assumptions. They do not establish suitability or predict a market outcome.</p></details></section><nav aria-label="Related FYNX products"><h2>Related tools and resources</h2><ul><li><a href="/risk-management">Trading Risk Management and Position Planning Guide</a></li><li><a href="/trading-psychology">Trading Psychology, Discipline and Process Review</a></li><li><a href="/trading-quizzes">Trading Knowledge Quizzes and Missed-Question Practice</a></li><li><a href="/trading-glossary">Trading and Financial Markets Glossary</a></li></ul></nav><p class="product-seo-access">Free public tool. <a href="/risk-disclosure">Financial risk disclosure</a> · <a href="/data-sources">Data sources and limitations</a></p></section>
+<section class="product-seo-content" data-product-seo="learn" aria-label="Product guide"><h2>How to review a missed question</h2><p>Open the lesson beside the missed answer, try its worked example and return to Practice missed questions. Only full quiz attempts count toward your saved history.</p><section><h3>Learn a concept, then test it</h3><p>Choose a market topic, read the lesson and its example, then use the relevant worksheet or calculator. A quiz can reveal a misunderstanding, but a correct answer does not demonstrate readiness to risk money. Return to the source explanation for the questions you missed.</p></section><section><h2>Frequently asked questions</h2><details><summary>Do the lessons require a subscription?</summary><p>The public lessons, glossaries and quizzes can be read without a paid subscription. Account-based progress or saved workflows can require sign-in.</p></details><details><summary>Are the examples trade recommendations?</summary><p>No. They illustrate definitions and arithmetic with stated assumptions. They do not establish suitability or predict a market outcome.</p></details></section><nav aria-label="Related FYNX products"><h2>Related tools and resources</h2><ul><li><a href="/risk-management">Trading Risk Management and Position Planning Guide</a></li><li><a href="/trading-psychology">Trading Psychology, Discipline and Process Review</a></li><li><a href="/trading-quizzes">Trading Knowledge Quizzes and Missed-Question Practice</a></li><li><a href="/trading-glossary">Trading and Financial Markets Glossary</a></li></ul></nav><p class="product-seo-access">Free public tool. <a href="/risk-disclosure">Financial risk disclosure</a> · <a href="/data-sources">Data sources and limitations</a></p></section>
 <!-- product-seo:end -->
 </section>
+
 </main>
   </div>
 
@@ -448,6 +529,56 @@
     }
     receivables.addEventListener("input",showCashFlow);
     showCashFlow();
+    // Keep the original worked example above each adjustable scenario.
+    const dollars = n => n.toLocaleString("en-US", {style:"currency", currency:"USD"});
+    const percent = (n, places) => (n > 0 ? "+" : "") + n.toFixed(places).replace("-", "−") + "%";
+    const models = {
+      "inflation-cash": n => [n+"%", dollars(550*(1+n/100)), dollars(1040/(1+n/100))],
+      "rates-curve": n => [n.toFixed(2)+"%", Math.round(n*100-420)+" bp", dollars(1000/(1+n/100)**10)],
+      "oil-fx": n => ["$"+n.toFixed(3), (76000/n).toLocaleString("en-US",{style:"currency",currency:"EUR"}), percent((76000/n/(80000/1.1)-1)*100,1)],
+      "portfolio-weights": n => [percent(n,0), dollars(9490+5*n), percent((-510+5*n)/100,2)]
+    };
+    for(const [key,calculate] of Object.entries(models)){
+      const input=document.getElementById(key+"-input");
+      const [first,second]=document.querySelectorAll("#"+key+"-result strong");
+      const update=()=>{
+        const [unit,a,b]=calculate(input.valueAsNumber);
+        input.previousElementSibling.querySelector("strong").textContent=unit;
+        input.setAttribute("aria-valuetext",unit);
+        first.textContent=a;
+        second.textContent=b;
+      };
+      input.addEventListener("input",update);
+      update();
+    }
+    for (const input of document.querySelectorAll("#worked-cases input[type=range]")){
+      const reset=document.createElement("button");
+      reset.type="button";reset.className="case-reset";reset.textContent="Reset to example";
+      reset.addEventListener("click",()=>{
+        input.value=input.defaultValue;
+        input.dispatchEvent(new Event("input"));
+        input.focus();
+      });
+      input.nextElementSibling.after(reset);
+    }
+    const paths = {
+      stocks:[["a-beginners-guide-to-stock-market-structure","How stock orders work","stock","Calculate a stock trade"],["position-sizing-without-guesswork","Position sizing","risk-reward","Compare risk and reward"]],
+      forex:[["understanding-currency-pair-behavior","How currency pairs work","currency","Convert an invoice"],["news-event-risk-control","Risk around news events","position-size","Test a position size"]],
+      bonds:[["bond-prices-and-yields-explained","Bond prices and yields","bond-calculator","Price a bond"],["yield-curve-signals","Yield curve signals","interest-rates","Compare interest rates"]],
+      crypto:[["crypto-market-structure-in-24-7-markets","How crypto markets work","crypto","Model a crypto trade"],["spot-vs-perpetual-futures","Spot and perpetual futures","liquidation-guard","Explore liquidation risk"]]
+    };
+    const pathForm=document.getElementById("learning-path"), match=document.getElementById("lesson-match");
+    pathForm.addEventListener("change",()=>match.replaceChildren());
+    pathForm.addEventListener("submit",event=>{
+      event.preventDefault();
+      const {goal,level}=pathForm.elements;
+      const [slug,title,tool,action]=paths[goal.value][level.value];
+      match.replaceChildren();
+      for(const [url,label] of [["/learn/lessons/"+goal.value+"/"+slug,"1. Read · "+title],["/tools/"+tool,"2. Try · "+action],["/trading-quizzes?topic="+goal.value+"#setup","3. Take the 10-question quiz"]]){
+        const link=document.createElement("a"); link.href=url; link.textContent=label; match.append(link);
+      }
+      match.focus();
+    });
     const careerPanel = document.getElementById("career-content");
     const careerHash = () => /^#careers(?:\/|$)/.test(location.hash);
     function setLearnMode(activeIndex) {
@@ -472,14 +603,14 @@
 
     function revealLearnComparison() {
       const target = document.getElementById(location.hash.slice(1));
-      if (target?.id === "learn-photo-credits") {
+      if (target?.id === "learn-photo-credits" || target?.id === "start-here") {
         setLearnMode(0);
         target.open = true;
         target.querySelector("summary").focus({preventScroll:true});
         target.scrollIntoView({block:"start"});
         return;
       }
-      const section = target?.closest("#compare-concepts, #worked-cases");
+      const section = target?.closest("#compare-concepts, #worked-cases, #market-data");
       if (!target || !section) return;
       let focusTarget;
       const heading = document.getElementById(section.id+"-title");
@@ -532,6 +663,56 @@
   </script>
 
   <script type="module">
+    // Keep the original worked example above each adjustable scenario.
+    const dollars = n => n.toLocaleString("en-US", {style:"currency", currency:"USD"});
+    const percent = (n, places) => (n > 0 ? "+" : "") + n.toFixed(places).replace("-", "−") + "%";
+    const models = {
+      "inflation-cash": n => [n+"%", dollars(550*(1+n/100)), dollars(1040/(1+n/100))],
+      "rates-curve": n => [n.toFixed(2)+"%", Math.round(n*100-420)+" bp", dollars(1000/(1+n/100)**10)],
+      "oil-fx": n => ["$"+n.toFixed(3), (76000/n).toLocaleString("en-US",{style:"currency",currency:"EUR"}), percent((76000/n/(80000/1.1)-1)*100,1)],
+      "portfolio-weights": n => [percent(n,0), dollars(9490+5*n), percent((-510+5*n)/100,2)]
+    };
+    for(const [key,calculate] of Object.entries(models)){
+      const input=document.getElementById(key+"-input");
+      const [first,second]=document.querySelectorAll("#"+key+"-result strong");
+      const update=()=>{
+        const [unit,a,b]=calculate(input.valueAsNumber);
+        input.previousElementSibling.querySelector("strong").textContent=unit;
+        input.setAttribute("aria-valuetext",unit);
+        first.textContent=a;
+        second.textContent=b;
+      };
+      input.addEventListener("input",update);
+      update();
+    }
+    for (const input of document.querySelectorAll("#worked-cases input[type=range]")){
+      const reset=document.createElement("button");
+      reset.type="button";reset.className="case-reset";reset.textContent="Reset to example";
+      reset.addEventListener("click",()=>{
+        input.value=input.defaultValue;
+        input.dispatchEvent(new Event("input"));
+        input.focus();
+      });
+      input.nextElementSibling.after(reset);
+    }
+    const paths = {
+      stocks:[["a-beginners-guide-to-stock-market-structure","How stock orders work","stock","Calculate a stock trade"],["position-sizing-without-guesswork","Position sizing","risk-reward","Compare risk and reward"]],
+      forex:[["understanding-currency-pair-behavior","How currency pairs work","currency","Convert an invoice"],["news-event-risk-control","Risk around news events","position-size","Test a position size"]],
+      bonds:[["bond-prices-and-yields-explained","Bond prices and yields","bond-calculator","Price a bond"],["yield-curve-signals","Yield curve signals","interest-rates","Compare interest rates"]],
+      crypto:[["crypto-market-structure-in-24-7-markets","How crypto markets work","crypto","Model a crypto trade"],["spot-vs-perpetual-futures","Spot and perpetual futures","liquidation-guard","Explore liquidation risk"]]
+    };
+    const pathForm=document.getElementById("learning-path"), match=document.getElementById("lesson-match");
+    pathForm.addEventListener("change",()=>match.replaceChildren());
+    pathForm.addEventListener("submit",event=>{
+      event.preventDefault();
+      const {goal,level}=pathForm.elements;
+      const [slug,title,tool,action]=paths[goal.value][level.value];
+      match.replaceChildren();
+      for(const [url,label] of [["/learn/lessons/"+goal.value+"/"+slug,"1. Read · "+title],["/tools/"+tool,"2. Try · "+action],["/trading-quizzes?topic="+goal.value+"#setup","3. Take the 10-question quiz"]]){
+        const link=document.createElement("a"); link.href=url; link.textContent=label; match.append(link);
+      }
+      match.focus();
+    });
     const careerPanel = document.getElementById("career-content");
     let library;
     function loadCareers() {
@@ -549,10 +730,10 @@
     if (!careerPanel.hidden) loadCareers();
   </script>
 
-  <script src="fynx-nav.js?v=20261224-black-1"></script>
+  <script src="fynx-nav.js?v=20261226-trader-tools-1"></script>
   <script src="fynx-usercard.js?v=20260928-audit2"></script>
 
-<footer></footer><script src="/assets/js/live-pulse.js?v=20261211-polish-1" defer></script>
+<footer></footer>
 <script type="module" src="/assets/js/account-sync.js?v=20261210-sync-quota-1"></script>
 </body>
 </html>

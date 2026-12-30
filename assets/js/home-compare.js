@@ -34,7 +34,7 @@
     'Start investing': [
       ['brokers', 'Online brokers', 'Cost per trade'],
       ['/tools/fund-comparison', 'Funds and ETFs', 'Fees and performance'],
-      ['https://www.fynxfunded.com/trade/demo', 'FYNXnews Trade', 'Practice with virtual cash']
+      ['https://www.fynxfunded.com/trade/demo', 'FYNX Practice Trading', 'Practice with virtual cash']
     ]
   };
   const more = {

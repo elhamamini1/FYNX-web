@@ -19,6 +19,7 @@ const publicText=/^(?:text\/(?:html|xml|plain|css|javascript)|application\/(?:ld
 export function rewrite(source) {
   // Do not change mail addresses, external services, product IDs or .vercel.app.
   return productLinks(source
+    .replace(/https:\/\/site\.fynx(?:financeworld|news)\.com\//gi,'https://fynxnews.com/iphone/')
     .replace(/(?<![\w@.-])(?:www\.)?fynxfinanceworld\.com\b(?!\.\w)/gi,'fynxnews.com')
     .replace(/(?<![\w@.-])(blog|site|roadmap)\.fynxfinanceworld\.com\b(?!\.\w)/gi,'$1.fynxnews.com')
     .replaceAll('fynxfinanceworld\\.com','fynxnews\\.com')
@@ -48,6 +49,16 @@ async function route(request, env, originFetch=fetch) {
     if (request.method==='OPTIONS') return new Response(null,{status:204,headers:{Allow:'GET,HEAD,OPTIONS'}});
     return new Response(null,{status:405,headers:{Allow:'GET,HEAD,OPTIONS'}});
   }
+  // Keep native association and validation files at the original host.
+  if (host==='site.fynxnews.com') {
+    const redirect=moveResponse(request,routes);
+    if(redirect)return redirect;
+  }
+  const tour=host===main && url.pathname.startsWith('/iphone/');
+  if(host===main && ['/iphone','/iphone/index.html'].includes(url.pathname)){
+    url.pathname='/iphone/';
+    return forward(url,'https://'+main);
+  }
   if (host==='data.fynxnews.com') {
     if (url.pathname==='/sitemap.xml') {url.pathname='/sitemap-data.xml';return forward(url,business);}
     return forward(url,data);
@@ -66,8 +77,9 @@ async function route(request, env, originFetch=fetch) {
     url.protocol='https:';
     return new Response(null,{status:301,headers:{Location:url.href,'Cache-Control':'private, no-store'}});
   }
-  const upstream=new URL('https://'+(target||origins.get(main)));
-  upstream.pathname=url.pathname;
+  const prefix=tour?'/iphone':'';
+  const upstream=new URL('https://'+(tour?origins.get('site.fynxnews.com'):target||origins.get(main)));
+  upstream.pathname=url.pathname.slice(prefix.length);
   // Content is static. Keep auth and private query values in the browser.
   const v=url.searchParams.get('v');
   if (v && /^[a-z0-9._-]{1,90}$/i.test(v)) upstream.searchParams.set('v',v);
@@ -79,9 +91,10 @@ async function route(request, env, originFetch=fetch) {
   for(const k of ['set-cookie','alt-svc','report-to','nel','cf-ray','server-timing','content-location']) out.delete(k);
   if (response.status>=300 && response.status<400 && out.has('location')) {
     const dest=new URL(out.get('location'),upstream);
-    if (dest.host!==upstream.host || dest.pathname===url.pathname) return new Response('Unexpected origin redirect',{status:502});
+    if (dest.host!==upstream.host || dest.pathname===upstream.pathname) return new Response('Unexpected origin redirect',{status:502});
     dest.protocol='https:';
     dest.host=host;
+    dest.pathname=prefix+dest.pathname;
     dest.search=url.search;
     return new Response(null,{status:301,headers:{Location:dest.href,'Cache-Control':'private, no-store'}});
   }
