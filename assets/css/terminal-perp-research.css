@@ -1,0 +1,61 @@
+/* Research panel controls and scrollable data grids. */
+.pp-body .ppr-panel {
+  min-width:0; flex:1 0 auto; display:flex; flex-direction:column;
+  color:var(--pp-fg); font-variant-numeric:tabular-nums;
+}
+.pp-body .ppr-panel > .pp-tools:empty { display:none }
+.pp-body .ppr-panel > .pp-tools { flex-wrap:wrap; gap:3px }
+.pp-body .ppr-panel > .pp-tools input { flex:1 1 13ch; min-width:10ch; max-width:32ch }
+.pp-body .ppr-panel > .pp-tools select { max-width:100% }
+.pp-body .ppr-source {
+  color:var(--pp-muted); font-size:.9em; line-height:1.35; padding:3px 7px;
+  border-bottom:1px solid var(--pp-line); overflow-wrap:anywhere;
+}
+.pp-body .ppr-body { display:flex; flex:1 0 auto; flex-direction:column; align-items:stretch; min-width:0 }
+.pp-body .ppr-body > button { align-self:flex-start; margin:4px 7px }
+.pp-body .ppr-body > .fx-chart { width:100%; height:auto; min-height:64px; max-height:200px }
+.pp-body .ppr-metrics { display:flex; flex-wrap:wrap; gap:1px; background:var(--pp-line); border-bottom:1px solid var(--pp-line) }
+.pp-body .ppr-metrics > div { flex:1 1 auto; display:grid; gap:2px; padding:4px 7px; background:var(--pp-bg) }
+.pp-body .ppr-metrics > div > span { font-size:.89em; color:var(--pp-muted) }
+.pp-body .ppr-metrics strong { font-weight:600; white-space:nowrap }
+.pp-body .ppr-scroll { flex:1 0 112px; overflow:auto; min-width:0; height:0; scrollbar-width:thin }
+.pp-body .ppr-panel .pp-table { width:100%; white-space:nowrap; border-spacing:0 }
+.pp-body .ppr-panel .pp-table :is(td,th) { text-align:right }
+.pp-body .ppr-panel .pp-table th { position:sticky; top:0; z-index:2; background:var(--pp-bg) }
+.pp-body .ppr-panel .pp-table tr > :first-child {
+  text-align:left; position:sticky; left:0; z-index:1; background:var(--pp-bg);
+  white-space:normal; overflow-wrap:anywhere; min-width:6ch; max-width:24ch;
+}
+.pp-body .ppr-panel .pp-table tr > th:first-child { z-index:3 }
+.pp-body .ppr-panel .pp-table tbody tr:hover td:first-child { color:var(--pp-accent) }
+.pp-body .ppr-panel .pp-table button {
+  min-height:19px; padding:2px; border:0; background:none; white-space:nowrap;
+}
+.pp-body .ppr-panel .pp-table :is(a,td:first-child button) { color:var(--pp-accent); text-align:left }
+.pp-body .ppr-panel .pp-table button:hover { text-decoration:underline }
+.pp-body .ppr-panel .pp-table button.pp-on { box-shadow:inset 0 0 0 1px var(--pp-accent); color:var(--pp-accent) }
+.pp-body .ppr-panel .pp-table button.pp-up { color:var(--pp-up) }
+.pp-body .ppr-panel .pp-table button.pp-down { color:var(--pp-down) }
+.pp-body .ppr-news { flex:1 0 108px; overflow:auto; min-width:0; height:0 }
+.pp-body .ppr-news .fx-hrow { width:100%; text-align:left; white-space:normal; min-height:30px; padding:4px 7px }
+.pp-body .ppr-news .fx-ht { white-space:normal; overflow-wrap:anywhere }
+.pp-body .ppr-plot { padding:5px 7px; display:flex; flex-direction:column; gap:4px; border-bottom:1px solid var(--pp-line) }
+.pp-body .ppr-plot:only-of-type { flex:1 }
+.pp-body .ppr-plot > div { display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 6px; color:var(--pp-muted); font-size:.9em }
+.pp-body .ppr-plot strong { color:var(--pp-fg); font-weight:600 }
+.pp-body .ppr-plot svg {
+  min-height:66px; height:9vh; max-height:204px; width:100%; cursor:crosshair;
+  background:repeating-linear-gradient(to bottom,transparent 0 calc(33.33% - 1px),var(--pp-line) calc(33.33% - 1px) 33.33%);
+}
+.pp-body .ppr-plot svg:focus-visible { outline:1px solid var(--pp-accent); outline-offset:2px }
+.pp-body .ppr-plot polyline { vector-effect:non-scaling-stroke; stroke:var(--pp-accent); stroke-width:1.5; fill:none; stroke-linejoin:round }
+.pp-body .ppr-plot line { stroke:var(--pp-muted); stroke-dasharray:3 3; vector-effect:non-scaling-stroke }
+@media (pointer:coarse) {
+  .pp-body .ppr-panel .pp-table button { min-height:32px; padding:4px }
+}
+.pp-body .ppr-source a { color:inherit; text-decoration:underline; text-underline-offset:2px; text-decoration-color:var(--pp-line) }
+.pp-body .ppr-source a:hover, .pp-body .ppr-source a:focus-visible { color:var(--pp-accent); text-decoration-color:currentColor }
+.pp-body .ppr-panel > .pp-tools select[aria-label="Filter headlines by publisher"] { max-width:18ch }
+.pp-body .ppr-ordinal { display:inline-block; min-width:2ch; margin-inline-end:5px; color:var(--pp-muted); text-align:right; font-size:.9em }
+.pp-body .ppr-allocation { margin:9px 7px; height:11px; display:flex; overflow:hidden; border-radius:2px }
+.pp-body .ppr-slice { padding-left:5px; border-left:3px solid }

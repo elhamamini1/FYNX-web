@@ -2549,12 +2549,12 @@ test('top bar: every original button is still reachable, and each menu entry pre
     const all = await page.$$eval('#fx-deskbar-list .fx-desk', b => b.map(x => x.dataset.tb));
     const row = await names('#fx-deskbar-list .fx-desk'), markets = await menu('fx-tb-markets'); await shot(page, 'topbar-markets.png');
     const research = await menu('fx-tb-research');
-    // Both workspace shortcuts are in Markets alongside the original 22 desks.
+    // Both workspace shortcuts are in Markets alongside the 23 desks.
     const shortcuts = ['Equities workspace', 'Crypto studies'];
     assert.deepEqual([...row, ...markets, ...research].sort(), [...all, ...shortcuts].sort());
-    assert.equal(all.length, 22);
+    assert.equal(all.length, 23);
     for (const name of shortcuts) assert.equal(markets.filter(label => label === name).length, 1, name);
-    assert.deepEqual(row, ['All desks', 'Live', 'Monitor', 'Floor', 'Studio', 'Dashboard', 'World', 'Economy']);
+    assert.deepEqual(row, ['All desks', 'Live', 'Perps', 'Monitor', 'Floor', 'Studio', 'Dashboard', 'World', 'Economy']);
     await page.keyboard.press('Escape'); assert.equal(await page.isHidden('#fx-tb-research-menu'), true, 'Esc closes the menu'); assert.equal(await page.evaluate(() => document.activeElement.id), 'fx-tb-research');
     // A desk from a menu loads that desk and names it on the button.
     await menu('fx-tb-markets'); await page.click('#fx-tb-markets-menu >> text=Crypto'); await page.clock.runFor(1200);
@@ -2589,6 +2589,126 @@ test('top bar: fits every desktop width, and a phone width gets the original hea
     assert.equal(await page.$$eval('.fx-tb', n => n.filter(x => x.getClientRects().length).length), 0); assert.equal(await page.$eval('#fx-find-btn', n => n.parentElement.className), 'fx-deskbar');
     assert.deepEqual(errors, []);
   } finally { await ctx.close(); }
+});
+
+test('PERPS links venue-qualified contracts, restores a view and gates alerts on streaming marks', async () => {
+  const {ctx,page,errors} = await boot({width:1440,height:900,init:()=>{
+    // Local envelopes only. No venue, billing, or account request leaves this test.
+    const native = {universe:[{name:'BTC'},{name:'ETH'}]}, xyz={universe:[{name:'xyz:OPENAI'}]};
+    const q = (mark,volume) => ({markPx:String(mark),prevDayPx:'100',dayNtlVlm:String(volume),funding:'0.00001',openInterest:'5'});
+    const push = socket => socket.onmessage?.({data:JSON.stringify({channel:'allDexsAssetCtxs',data:{
+      ctxs:[['',[q(102,2e6),q(105,1e6)]],['xyz',[q(95,200000)]]]
+    }})});
+    window.WebSocket=class Socket {
+      constructor(url) {
+        this.readyState=0;
+        if(url.includes('hyperliquid.xyz')){window.perpSocket=this;setTimeout(()=>{this.readyState=1;this.onopen?.();},5);}
+      }
+      send(text){const msg=JSON.parse(text);if(msg.subscription?.type==='allDexsAssetCtxs')push(this);}
+      close(){this.readyState=3;this.onclose?.();}
+    };
+    const fetch=window.fetch;
+    window.fetch=(url,o)=>{
+      if(String(url)!=='https://api.hyperliquid.xyz/info')return fetch(url,o);
+      const {type}=JSON.parse(o.body);
+      return Promise.resolve(Response.json(({allPerpMetas:[native,xyz],perpCategories:[['xyz:OPENAI','preipo']]})[type]||[]));
+    };
+  }});
+  try {
+    await command(page,'PERPS');
+    const input=page.locator('.pp-command input'), first=page.locator('.pp-box').first();
+    const run=async text=>{await input.fill(text);await input.press('Enter');await page.clock.runFor(100);};
+    await page.clock.runFor(1500);
+    assert.equal(await page.locator('.pp-box').count(),4);
+    assert.equal(await first.locator('.pp-head option').count(),48);
+    const appearance=()=>page.evaluate(()=>{
+      const css=selector=>getComputedStyle(document.querySelector(selector));
+      const surfaces=['body','.pp-root','.pp-box','.pp-head','.pp-tools','.pp-ribbon','.pp-table th','.pp-command input','.pp-settings'];
+      return {
+        backgrounds:surfaces.filter(sel=>css(sel).backgroundColor!=='rgb(0, 0, 0)'),
+        fonts:['.pp-head select','.pp-table th','.pp-contract','.pp-ribbon button'].filter(sel=>css(sel).fontFamily!==css('body').fontFamily),
+        numbers:css('.pp-market tbody td:nth-child(2)').fontFamily,
+        go:css('.pp-go').backgroundColor,selected:css('.pp-ribbon [aria-pressed=true]').backgroundColor
+      };
+    });
+    const checkTheme=async()=>{
+      const theme=await appearance();
+      assert.deepEqual(theme.backgrounds,[],'The Terminal and Perps share pure black surfaces');
+      assert.deepEqual(theme.fonts,[],'Labels inherit the Terminal Inter family');
+      assert.match(theme.numbers,/IBM Plex Mono/);
+      assert.equal(theme.go,theme.selected);
+    };
+    await checkTheme();
+    // A matching datalist entry can swallow the native submit on WebKit.
+    await input.fill('PDF');
+    await input.dispatchEvent('keydown',{key:'Enter',bubbles:true,cancelable:true});
+    assert.equal(await input.inputValue(),'');
+    assert.equal(await page.locator('.pp-settings').isVisible(),true);
+    const look=page.locator('.pp-settings').getByLabel('look',{exact:true});
+    await look.selectOption('Classic');await checkTheme();
+    await look.selectOption('Carbon');await run('PDF');
+    assert.equal(await first.locator('.pp-market tbody tr').count(),2);
+    assert.ok((await first.boundingBox()).width>500);
+    await first.getByRole('button',{name:'ETH',exact:true}).click();
+    await page.clock.runFor(1000);
+    assert.deepEqual(await page.locator('.pp-symbol').allTextContents(),['CRYPTO','ETH','ETH','ETH']);
+    await page.locator('.pp-box[data-index="1"] .pp-link').click();
+    await first.locator('.pp-drag').click();
+    await run('PRE-IPO');
+    await first.getByText('OPENAI XYZ',{exact:true}).click();
+    assert.deepEqual(await page.locator('.pp-symbol').allTextContents(),['PRE-IPO','ETH','OPENAI XYZ','OPENAI XYZ']);
+    await run('W ADD BTC ETH');assert.equal(await first.locator('.pp-market tbody tr').count(),2);
+    await run('ALRT BTC > 101');await page.clock.runFor(1100);
+    assert.match(await first.innerText(),/Rearm/);
+    const notice=page.locator('.pp-alerts button');
+    assert.match(await notice.innerText(),/BTC mark 102 > 101/);
+    await notice.click();assert.equal(await notice.count(),0);
+    await run('PDF');await page.getByLabel('Name this view').fill('Desk 1');
+    await page.getByText('Save view',{exact:true}).click();
+    await page.locator('.pp-settings').getByText('Close',{exact:true}).click();
+    for(const [i,count] of [1,2,3,4,4,6,6].entries()){
+      await run('LAYOUT '+(i+1));assert.equal(await page.locator('.pp-box').count(),count);
+    }
+    await run('PDF');await page.locator('.pp-settings').getByText('Desk 1',{exact:true}).click();
+    assert.equal(await page.locator('.pp-box').count(),4);assert.equal(await first.getAttribute('data-code'),'ALRT');
+    const codes=()=>page.locator('.pp-box').evaluateAll(boxes=>boxes.map(box=>box.dataset.code));
+    await run('VIEW TRADING');assert.deepEqual(await codes(),['MON','GP','BOOK','TOP']);
+    await run('VIEW PRE-IPO');assert.deepEqual(await codes(),['MON','MON','BOOK','TOP']);
+    assert.deepEqual((await page.locator('.pp-symbol').allTextContents()).slice(0,2),['PRE-IPO','CRYPTO']);
+    await run('VIEW DESK 1');assert.equal(await first.getAttribute('data-code'),'ALRT');
+    await run('PDF');await page.locator('.pp-settings').getByText('Reset display and layout',{exact:true}).click();
+    assert.deepEqual(await codes(),['MON','GP','BOOK','FUND']);
+    await run('PDF');await page.locator('.pp-settings').getByText('Two columns',{exact:true}).click();
+    assert.deepEqual(await codes(),['MON','GP']);
+    await run('LAYOUT 1');await run('EQS CHG>=4 VOL>=1M');
+    assert.equal(await first.locator('tbody tr').count(),1);await run('1');
+    assert.equal(await first.getAttribute('data-code'),'GP');
+    // Exercise the UI with an isolated server response. No room request leaves the test.
+    await page.evaluate(()=>{
+      const plan={uid:'fixture',verified:true,access:{terminal:'full'}};
+      window.roomActions=[];
+      window.FYNXPlan={ready:async()=>plan,server:async({op,room})=>{
+        window.roomActions.push(op);
+        return {room,active:op==='join'?1:0,day:'2026-12-30',counts:{bull:0,bear:0},asOf:Date.now(),
+          messages:[{id:'1',by:'Test',text:'Watch $BTC.',at:Date.now()}]};
+      }};
+    });
+    await run('CHAT MAIN');
+    const chat=first.locator('[data-chat-symbol]');
+    assert.equal(await chat.innerText(),'$BTC · 102');
+    await first.getByRole('button',{name:'Join',exact:true}).click();
+    assert.match(await first.innerText(),/1 active/);
+    await first.getByRole('button',{name:'Leave',exact:true}).click();
+    assert.deepEqual(await page.evaluate(()=>window.roomActions),['read','join','leave']);
+    await chat.click();assert.equal(await first.getAttribute('data-code'),'GP');
+    await run('PORT 0x'+'1'.repeat(40));
+    assert.doesNotMatch(page.url(),/0x1111/);
+    assert.doesNotMatch(await page.evaluate(()=>JSON.stringify(localStorage)),/0x1111/);
+    await page.locator('#fx-page-back').click();await page.clock.runFor(600);
+    assert.equal(await page.locator('.pp-root').count(),0);
+    assert.equal(await page.evaluate(()=>window.perpSocket.readyState),3);
+    assert.deepEqual(errors,[]);
+  } finally {await ctx.close();}
 });
 
 for (const width of [1365,390]) test('Terminal NEWS: mentions, source muting and internal reader at '+width, async () => {

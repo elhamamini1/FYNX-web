@@ -2,6 +2,11 @@ name: Terminal tick highlighting, pro tools and dashboard regression
 on:
   pull_request:
     paths:
+      - 'assets/js/terminal/perp*.js'
+      - 'assets/css/terminal-perp*.css'
+      - 'scripts/test-perp-*.cjs'
+      - 'scripts/test-terminal-perp-feed.cjs'
+      - 'scripts/release-asset-overrides/terminal-perps.json'
       - 'assets/js/terminal/tick.js'
       - 'assets/js/terminal/app.js'
       - 'assets/js/terminal/pages.js'
@@ -51,6 +56,7 @@ jobs:
           node-version: '22'
           cache: 'npm'
       - run: npm ci --ignore-scripts
+      - run: node --test scripts/test-terminal-perp-feed.cjs scripts/test-perp-{charts,traders,research,packaging}.cjs
       - run: node --test scripts/test-terminal-keyboard-focus-release.cjs
       - name: Install browser test harness
         run: |

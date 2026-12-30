@@ -44,6 +44,7 @@
       ['HEATMAPS', 'Crypto heat map', 'Compare coin returns by market value, turnover or equal size', 'crypto', 'treemap heatmap crypto'],
     ]],
     ['Find and compare markets', [
+      ['PERPS', 'Perpetuals workspace', 'Link charts, order books, funding, traders and alerts', '', 'hyperliquid pre-ipo crypto monitor leaderboard screener', N],
       ['CHARTS', 'Multi-chart', 'Your saved grid and ranked charts by index, sector or watchlist', '', 'lots stocks grid browser charts'],
       ['BROWSE', 'Index charts', 'Page through stocks with linked charts or a return and valuation matrix', '', 'lots watchlist grid compare matrix technical indicators', N],
       ['SIGNALS', 'Technical signals', 'Find breakouts, moving average crosses and unusual moves', '', 'breadth screener scan RSI volatility SMA', N],

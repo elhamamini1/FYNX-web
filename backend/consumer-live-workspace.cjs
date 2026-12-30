@@ -128,7 +128,7 @@ async function handler(data,ctx){
  const user=await admin.auth().getUser(uid);if(user.disabled)fail('permission-denied','This account is disabled.');
  const signedIn=ctx.auth.token?.auth_time;
  if(!Number.isSafeInteger(signedIn)||signedIn<=0||signedIn>Math.floor(Date.now()/1000)+60||Date.parse(user.tokensValidAfterTime)>signedIn*1000)fail('unauthenticated','Session expired. Sign in again.');
- if(!['status','checkout','portal','list','delete','run','save','usage','industries','unlock','coverage'].includes(data?.action))fail('invalid-argument','Unknown action.');
+ if(!['status','checkout','portal','list','delete','run','save','usage','industries','unlock','coverage','terminalRoom'].includes(data?.action))fail('invalid-argument','Unknown action.');
  await rateLimit(uid);
  // The FYNX owner's verified account (owner-access.cjs) is entitled without Stripe: no customer, subscription or payment.
  const tester=testPlan({...user,uid},process.env);
@@ -173,6 +173,10 @@ async function handler(data,ctx){
   state={...verified,tier:'pro',accessProvider:'apple',stripeTier:state.tier,...(billingUnavailable?{stripeBillingUnavailable:true}:{})};
  }
  if(data?.action==='status')return {mode:'live',...state,plans:plansOnSale(),catalog:CATALOG,...(!state.tier&&announced().length?{offers:announced()}:{}),access:access(state),features:{researchNotesVersion:1,...(state.accessProvider==='tester'?{complimentaryCheckout:!ownerRecord&&!state.stripeBillingUnavailable}:{})}};
+ if(data.action==='terminalRoom'){
+  if(access(state).terminal!=='full')fail('permission-denied','Chat requires full Terminal access.');
+  return require('./terminal-rooms.cjs').terminalRoom({db:admin.firestore(),uid,data,fail});
+ }
  if(data.action==='unlock'){
   const key=unlock(state,data,process.env);
   if(!key)fail('permission-denied','This content requires a verified membership and a current page. Refresh and try again.');
