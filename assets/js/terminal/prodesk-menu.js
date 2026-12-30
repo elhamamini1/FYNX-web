@@ -10,6 +10,7 @@
   // [command, name, what it does, example argument, search words, new]
   const N = 1, LIST = [
     ['Companies', [
+      ['EQUITIES', 'Equities workspace', 'Link quotes, charts, SEC filings, news, movers and watchlists', 'AAPL', 'stocks analyst consensus estimates short interest ownership', N],
       ['EXPOSURE', 'Revenue by country', 'Compare reported revenue and test a change in regional sales', '', 'SEC geography scenario risk filings', N],
       ['MODEL', 'Statement modeling', 'Build linked statements, solve a target and practice in a workbook', '', 'excel goal seek scenarios financial statements training', N],
       ['STMT', 'Financial statements', 'Income, balance sheet and cash flow by year, quarter or trailing 12 months', 'AAPL', 'income statement balance sheet cash flow quarterly financials capital iq', N], ['FCHART', 'Chart fundamentals', '33 measures for up to six companies on one chart', 'AAPL MSFT NVDA', 'compare revenue margin eps growth chart', N], ['BANDS', 'Valuation history', 'Today’s P/E and other multiples against ten years of history', 'KO', 'pe ratio cheap expensive multiple percentile', N], ['RELVAL', 'Sector ranking', 'Where a company stands in its sector on sixteen measures', 'NVDA', 'peers relative value percentile rank comps', N], ['CREDIT', 'Financial strength', 'Bankruptcy risk, interest cover and accounting quality', 'F', 'altman z piotroski beneish rating debt distress', N], ['DVD', 'Dividends', 'Yield, raises, payout safety and income projection', 'KO', 'dividend yield income payout aristocrat', N], ['REPORT', 'One-page report', 'A company report to print or save as PDF', 'MSFT', 'tearsheet tear sheet pdf print', N],
@@ -24,7 +25,7 @@
       ['REPLAY', 'Market replay', 'Advance through historical candles and compare simulated trades with holding', 'BTC', 'crypto history practice backtest', N],
       ['CRYP', 'Crypto and macro', 'Compare BTC and ETH with the dollar, yields and stocks on shared dates', '', 'crypto correlation rolling dxy overlay', N],
       ['OVME', 'Crypto options', 'Select a Deribit chain and test payoff, Greeks, volatility and open interest', 'BTC', 'crypto options call put price smile calculator', N],
-      ['HEATMAPS', 'Crypto heat map', 'Compare coin returns by market value, turnover or equal size', 'CFX', 'treemap heatmap crypto'],
+      ['HEATMAPS', 'Crypto heat map', 'Compare coin returns by market value, turnover or equal size', 'crypto', 'treemap heatmap crypto'],
     ]],
     ['Find and compare markets', [
       ['CHARTS', 'Multi-chart', 'Your saved grid and ranked charts by index, sector or watchlist', '', 'lots stocks grid browser charts'],
