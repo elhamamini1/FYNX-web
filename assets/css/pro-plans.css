@@ -70,8 +70,8 @@ body[data-web-catalog] .membership p {color:var(--terminal-muted)}
 .fxm .fxm-plan {border-radius:8px;gap:12px;min-width:0;padding:24px 18px 18px}
 .fxm .fxm-plan.hot {transform:none;box-shadow:none}
 .fxm .fxm-plan li {font-size:14px;line-height:1.45}
-.fxm .fxm-plan:not(.pro) li:last-of-type {color:var(--muted)}
-.fxm .fxm-plan:not(.pro) li:last-of-type::before {content:"–";color:inherit}
+.fxm .fxm-plan li.fxm-requires {color:var(--muted)}
+.fxm .fxm-plan li.fxm-requires::before {content:"–";color:inherit}
 .fxm .fxm-plan .fxm-btn {margin-top:auto;min-height:48px;border-radius:5px}
 .fxm .fxm-plan .fxm-btn:disabled {cursor:default;background:var(--terminal-panel);border-color:var(--terminal-line);color:var(--terminal-muted)}
 .fxm .fxm-show {background:transparent;border:none;padding:0;margin:48px 0 28px}
@@ -181,3 +181,9 @@ html body[data-web-catalog] .fxm-plan li a {
   display:flex; align-items:center; width:fit-content; min-height:44px;
 }
 #billing-help, #membershipTitle {scroll-margin-top:7rem}
+
+.fxm .ft-access{margin:28px 0 0;padding:20px 0;border-block:1px solid var(--terminal-line)}
+.fxm .ft-access h3{font-size:21px;margin:0}
+.fxm .ft-access p{max-width:95ch;line-height:1.55;margin:10px 0 0;font-size:15px}
+.fxm .ft-access a{color:var(--terminal-text);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.fxm .fxm-plan h3 span{white-space:nowrap}

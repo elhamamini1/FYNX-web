@@ -1,5 +1,5 @@
 'use strict';
-// Writes "What the numbers show" into index.html from the research archive.
+// Writes the featured market studies into index.html from the research archive.
 // Run `node scripts/build-landing-numbers.cjs` after the archive or the studies change; `--check` only compares.
 const fs = require('node:fs'), path = require('node:path');
 const study = require('../assets/js/research/studies-core.js');
@@ -37,8 +37,9 @@ function data() {
 }
 function markup() {
   const values = data();
-  return START + '\n    <div class="fw-headline-grid fn-grid">\n' + ['fed', 'claims', 'lab'].map(kind => '      ' + card(kind, values[kind])).join('\n')
-    + '\n    </div>\n    <p class="fw-headline-status">Past results from daily closing prices. They do not predict future moves. <a href="/research/studies#methods">How these are calculated</a></p>\n'
+  return START + '\n    <div class="fw-headline-grid fn-grid">\n' + ['fed', 'claims'].map(kind => '      ' + card(kind, values[kind])).join('\n')
+    + '\n    </div>\n    <p class="fw-headline-status">Moves are measured from one daily close to the next, in either direction. Past results do not predict future moves.</p>\n'
+    + '    <details class="fn-portfolio"><summary>How long did a portfolio take to recover in 2020?</summary>' + card('lab', values.lab) + '</details>\n'
     + '    <script type="application/json" id="landing-numbers-data">' + JSON.stringify(values).replace(/</g, '\\u003c') + '</script>\n    ' + END;
 }
 function build(html) {
