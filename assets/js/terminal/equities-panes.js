@@ -302,8 +302,8 @@
     const lower = select('Lower study', E.lower, p.lower);
     const find = field('Search studies', 'Search studies');
     const header = box('controls'),
-      favKey = 'equities-favorites-v1',
-      stored = X.read(favKey, []);
+      favoritesPreference = 'equities-favorites-v1',
+      stored = X.read(favoritesPreference, []);
     const favorites = new Set(
       Array.isArray(stored)
         ? stored.filter((id) => [...Object.keys(E.overlays), ...Object.keys(E.lower), 'volume'].includes(id))
@@ -334,7 +334,7 @@
         () => {
           if (favorites.has(id)) favorites.delete(id);
           else favorites.add(id);
-          X.write(favKey, [...favorites]);
+          X.write(favoritesPreference, [...favorites]);
           paint();
           filter();
         },
