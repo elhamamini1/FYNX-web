@@ -41,5 +41,5 @@ test('the plan table matches what the server gives each plan', {skip: read('pro.
   const each = f => order.map(t => t ? f(PLANS[t], t) : null), money = p => '$' + (p.cents / 100).toFixed(2) + ' / ' + p.interval;
   assert.deepEqual(row('price').slice(1), each(money).slice(1)); assert.deepEqual(row('tools').slice(1), each(p => String(p.products.length)).slice(1)); assert.deepEqual(row('saved').slice(1), each(p => String(p.saved)).slice(1));
   for (const tool of ['portfolio', 'simulation']) assert.deepEqual(row(tool), order.map(t => t && PLANS[t].products.includes(tool) ? 'Yes' : 'No'));
-  assert.deepEqual(row('reading'), order.map(t => access({tier: t}).reading ? 'Yes' : 'No')); assert.deepEqual(row('terminal'), order.map(t => ({markets: require('../content/plans-section.cjs').markets, full: 'Every desk'})[access({tier: t}).terminal] || 'Demo only'));
+  assert.deepEqual(row('reading'), order.map(t => access({tier: t}).reading ? 'Yes' : 'No')); assert.deepEqual(row('terminal'), order.map(t => ({markets: require('../content/plans-section.cjs').markets, full: 'Every desk'})[access({tier: t}).terminal] || 'Historical market replay'));
 });
