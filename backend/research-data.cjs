@@ -85,6 +85,7 @@ function createResearchService({fetcher=fetch,now=()=>Date.now()}={}) {
   }
   async function query(params) {
     const action=params.action;
+    if(action==='equity')return require('./equity-research.cjs').equity(params,{json,cached,now,body});
     if(action==='directory')return cached('directory',86400000,async()=>({companies:C.directory(await json('https://www.sec.gov/files/company_tickers.json',5000000)),fetchedAt:new Date(now()).toISOString(),source:'SEC EDGAR'}));
     if(action==='financials') {
       if(!/^\d{1,10}$/.test(String(params.cik))||Number(params.cik)<1)throw Object.assign(Error('Choose a valid SEC company.'),{status:400});

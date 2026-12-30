@@ -279,6 +279,7 @@
   const GROUPS = [['all', 'ALL'], ['annual', '10-K'], ['quarterly', '10-Q'], ['current', '8-K'], ['proxy', 'PROXY'], ['insider', 'INSIDER'], ['ownership', '13D/G'], ['registration', 'OFFERINGS'], ['other', 'OTHER']];
   const GROUP_NAME = {annual: 'Annual report', quarterly: 'Quarterly report', current: 'Current report', proxy: 'Proxy statement', insider: 'Insider transaction', ownership: 'Beneficial ownership', registration: 'Securities offering'};
   const descOf = f => f.description && f.description.toUpperCase() !== f.form.toUpperCase() ? f.description : GROUP_NAME[f.group] || f.form;
+  T.Filings = {load: loadFilings, descOf};
   if (PG) PG.add('filings', 'SEC filings', async (host, arg, alive) => {
     const ticker = String(arg || S.sym?.symbol || S.focus || 'AAPL').toUpperCase();
     PG.setHead('FILINGS', `${ticker} · SEC filings`, 'Every recent filing on SEC EDGAR, linked to the document');

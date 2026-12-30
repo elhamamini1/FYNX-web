@@ -116,8 +116,24 @@ function statements(data, cik, now = Date.now(), {years = 11, quarters = 44} = {
     }
     return {ends, cells};
   };
+  // Repayments of principal, not maturities of assets held as investments.
+  // Never combine buckets reported on different dates or in different filings.
+  const maturityTags = ['InNextTwelveMonths','InYearTwo','InYearThree','InYearFour','InYearFive','AfterYearFive'];
+  const maturities = new Map();
+  for (const [i, suffix] of maturityTags.entries()) {
+    const facts = gaap['LongTermDebtMaturitiesRepaymentsOfPrincipal' + suffix]?.units?.USD;
+    for (const x of Array.isArray(facts) ? facts : []) {
+      if (!/^10-K(\/A)?$/.test(x.form) || !isDay(x.end) || !isDay(x.filed) || x.end > x.filed ||
+          Date.parse(x.filed) > now || !finite(x.val) || x.val < 0 || !/^\d{10}-\d{2}-\d{6}$/.test(x.accn)) continue;
+      const key = x.end + '/' + x.accn;
+      const row = maturities.get(key) || {end:x.end, filed:x.filed, accession:x.accn, buckets:Array(6).fill(null)};
+      row.buckets[i] = x.val;
+      maturities.set(key, row);
+    }
+  }
   const cover = (data.facts.dei?.EntityCommonStockSharesOutstanding?.units?.shares || []).filter(r => finite(r.val) && r.val > 0 && isDay(r.end) && isDay(r.filed)).sort((a, b) => (a.filed + a.end).localeCompare(b.filed + b.end)).at(-1);
   const out = {version: 1, cik: Number(cik), name: data.entityName.slice(0, 160), items: ITEMS.map(({id, label, statement, unit}) => ({id, label, statement, unit})), annual: table(annual, pick(annual, years)), quarterly: table(quarterly, pick(quarterly, quarters)),
+    maturities: [...maturities.values()].sort((a,b) => (a.end+a.filed).localeCompare(b.end+b.filed)).at(-1) || null,
     coverShares: cover ? {value: cover.val, asOf: cover.end, filed: cover.filed} : null, source: 'SEC EDGAR XBRL company facts', fetchedAt: new Date(now).toISOString()};
   if (!out.annual.ends.length && !out.quarterly.ends.length) throw Object.assign(Error('No US-GAAP statements are available for this company.'), {status: 400});
   return out;

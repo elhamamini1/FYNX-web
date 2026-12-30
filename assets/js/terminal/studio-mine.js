@@ -37,6 +37,7 @@
     wlSave(v, `Added ${T.shortOf(sym)} to ${l.name}.`);
   }
   const addFlow = () => T.openFinder({title: 'Add to your watchlist', onPick: m => addMarket(m.symbol)});
+  X.watchTools = {wl, addFlow, editItem};
   const dist = (x, q) => finite(x.t) && finite(q?.price) && q.price ? (x.t / q.price - 1) * 100 : null;
   function sorted(v) {
     const items = [...list(v).items];
