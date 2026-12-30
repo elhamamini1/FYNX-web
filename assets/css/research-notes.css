@@ -93,6 +93,9 @@ html body .ir .ir-find button{min-height:44px;padding:0 16px;border-radius:4px;b
 .ir-filter{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr)) auto;gap:12px;align-items:end;margin-bottom:18px}
 .ir-filter label,.ir-pair label,.ir-block{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;min-width:0}
 .ir :is(.ir-filter,.ir-note-app,.ir-ask) :is(input:not([type=checkbox]),select){min-height:46px;padding:0 12px;border:1px solid var(--ir-line)!important;border-radius:4px!important;background:var(--ir-bg)!important;width:100%;min-width:0}
+@media (pointer:coarse), (max-width:800px) {
+  .ir select:not([multiple],[size]) { height:max(46px,2.75em) }
+}
 .ir-empty{border:1px solid var(--ir-line);border-radius:6px;padding:32px;margin-bottom:44px}.ir-empty h2{font-size:22px}
 .ir-faq details{border-top:1px solid var(--ir-line);padding:6px 0}.ir-faq summary{min-height:44px;display:flex;align-items:center;font-weight:650;cursor:pointer}
 

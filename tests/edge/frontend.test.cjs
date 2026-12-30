@@ -68,7 +68,7 @@ test('actual static packager includes public Edge and Accounts shells while excl
  const os=require('node:os'),{execFileSync}=require('node:child_process'),temp=fs.mkdtempSync(path.join(os.tmpdir(),'edge-package-test-'));try{for(const dir of ['api','assets','edge-radar','profile','auth','home','learn','markets','news','resources','tools','scripts','backend/edge','lib/edge','docs','ops','node_modules','tests/edge/fixtures','scripts/edge-lint/node_modules'])fs.mkdirSync(path.join(temp,dir),{recursive:true});
  for(const file of ['index.html','api/index.html','api/api.js','api/api.css','api/workspace.js','api/examples/quickstart.mjs','api/openapi.json','api/sdk/fynx.mjs','api/sdk/fynx.py','edge-radar/index.html','assets/public.js','.env','backend/edge/private.cjs','lib/edge/private.ts','docs/private.md','ops/private.conf','node_modules/private.js','tests/edge/fixtures/private.json','scripts/edge-lint/node_modules/private.js']){fs.mkdirSync(path.dirname(path.join(temp,file)),{recursive:true});fs.writeFileSync(path.join(temp,file),'TEST-ONLY PACKAGING SENTINEL');}
  const publicShells=['profile/accounts/index.html','profile/accounts/connect/file/index.html','profile/accounts/connect/ea/index.html','profile/security/index.html'];
- for(const file of publicShells){fs.mkdirSync(path.dirname(path.join(temp,file)),{recursive:true});fs.writeFileSync(path.join(temp,file),'<!doctype html><meta name="robots" content="noindex,nofollow"><main id="accounts-content">Sign in to load private account data.</main>');}
+ for(const file of publicShells){fs.mkdirSync(path.dirname(path.join(temp,file)),{recursive:true});fs.writeFileSync(path.join(temp,file),'<!doctype html><head><meta name="robots" content="noindex,nofollow"></head><main id="accounts-content">Sign in to load private account data.</main>');}
  const privateRecords=['.accounts-data/accounts.sqlite','.accounts-data/blobs/private.json','.edge-data/ea_heartbeats/private.json','.quant-data/users/private.json','backend/accounts/private.cjs'];
  for(const file of privateRecords){fs.mkdirSync(path.dirname(path.join(temp,file)),{recursive:true});fs.writeFileSync(path.join(temp,file),'PRIVATE_ACCOUNT_RECORD_TEST_CANARY');}
  // Only the entry point needs an isolated __dirname. Resolve its read-only
@@ -79,9 +79,13 @@ test('actual static packager includes public Edge and Accounts shells while excl
   fs.cpSync(path.join(repo,file),target,{recursive:true,mode:fs.constants.COPYFILE_FICLONE});
  };
  stage('scripts/package-static.cjs');
- for(const name of ['terminal-preview.cjs','reader-discovery.cjs','news-desks.cjs','publisher-release.cjs','package-wallet.cjs']){
+ for(const name of ['terminal-preview.cjs','reader-discovery.cjs','news-desks.cjs','publisher-release.cjs','package-wallet.cjs','public-file-policy.cjs','account-script-policy.cjs']){
   fs.symlinkSync(path.join(repo,'scripts',name),path.join(temp,'scripts',name),'file');
  }
+ // The packager now applies the account script policy to fixed entry points
+ // as well as every HTML file found under auth/ and profile/.
+ const {screens}=require('../../scripts/account-script-policy.cjs');
+ for(const file of screens(temp))if(!publicShells.includes(file))stage(file);
  // Keep actual news rows and their original desk indices without classifying
  // thousands of headlines in every frontend test run.
  for(const name of ['news-seed.json','news-seed-topics.json']){
@@ -116,7 +120,9 @@ test('actual static packager includes public Edge and Accounts shells while excl
                     'assets/data/reader-discovery.json','wallet/index.html'])assert.ok(fs.existsSync(path.join(out,file)),file);
  for(const file of publicShells){
   assert.ok(fs.existsSync(path.join(out,file)),file);
-  assert.match(fs.readFileSync(path.join(out,file),'utf8'),/Sign in to load private account data/);
+  const shell=fs.readFileSync(path.join(out,file),'utf8');
+  assert.match(shell,/Sign in to load private account data/);
+  assert.match(shell,/<meta http-equiv="Content-Security-Policy" content="[^"]*script-src-attr 'none'/);
  }
  for(const file of [...privateRecords,'intelligence/data/review.json'])assert.equal(fs.existsSync(path.join(out,file)),false,file+' leaked into static output');
  for(const excluded of ['backend','lib','docs','ops','scripts','node_modules','tests','.env','.accounts-data','.edge-data','.quant-data'])assert.equal(fs.existsSync(path.join(out,excluded)),false,excluded+' leaked into static output');

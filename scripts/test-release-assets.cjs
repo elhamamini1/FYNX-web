@@ -217,3 +217,19 @@ test('scoped release manifests combine independent assets and reject conflicting
   assert.throws(()=>loadOverrides(dir),/Invalid release version/);
  } finally {fs.rmSync(dir,{recursive:true,force:true});}
 });
+
+test('iPhone navigation preloads match the URLs used at startup before and after packaging', () => {
+ const root = path.resolve(__dirname, '..');
+ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+ const init = 'assets/js/site-theme-init.js', header = 'assets/js/terminal-header.js';
+ for (const ext of ['css', 'js']) {
+  const asset = 'assets/' + ext + '/iphone-navigation.' + ext;
+  const get = source => source.match(new RegExp('/' + asset.replace('.', '\\.') + '\\?v=[\\w.-]+', 'g'));
+  const expected = ['/' + asset + '?v=' + SCOPED_ASSET_VERSIONS[asset]];
+  for (const file of [init, header]) {
+   assert.deepEqual(get(read(file)), expected, file);
+   const stale = read(file).replace(expected[0], '/' + asset + '?v=old');
+   assert.deepEqual(get(rewriteReferences(stale, file, new Set(ASSETS))), expected, file);
+  }
+ }
+});

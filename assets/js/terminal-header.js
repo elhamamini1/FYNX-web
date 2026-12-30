@@ -12,13 +12,13 @@
         !window.HTMLDialogElement?.prototype.showModal) return;
     const css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = '/assets/css/iphone-navigation.css?v=20261229-trade-2';
+    css.href = '/assets/css/iphone-navigation.css?v=20261229-fit-1';
     const styled = new Promise((resolve, reject) => {
       css.onload = resolve;
       css.onerror = reject;
     });
     document.head.append(css);
-    return Promise.all([import('/assets/js/iphone-navigation.js?v=20261229-trade-2'), styled])
+    return Promise.all([import('/assets/js/iphone-navigation.js?v=20261229-fit-1'), styled])
       .then(([navigation]) => navigation).catch(() => null);
   }
   const phone = phoneNavigation();
@@ -30,7 +30,7 @@
   if (publicSite) {
     const style = document.createElement('link');
     style.rel = 'stylesheet';
-    style.href = '/assets/css/public-menu.css?v=20261229-trade-2';
+    style.href = '/assets/css/public-menu.css?v=20261229-fit-1';
     style.onload = style.onerror = () => { publicCss = true; revealMasthead(); };
     document.head.append(style);
   } else document.documentElement?.classList?.remove('masthead-boot');
@@ -666,7 +666,7 @@
     }
 
     document.dispatchEvent(new CustomEvent('fynx:terminal-header', { bubbles: true }));
-    if (publicSite) import('/assets/js/public-menu.js?v=20261229-trade-2').then(menu => menu.mount()).catch(() => {})
+    if (publicSite) import('/assets/js/public-menu.js?v=20261229-fit-1').then(menu => menu.mount()).catch(() => {})
       .finally(() => { publicMounted = true; revealMasthead(); });
     phone?.then(navigation => navigation?.mount({ element, link, brandMark, workspaceNav }))
       .finally(()=>document.documentElement.classList.remove('phone-boot'));

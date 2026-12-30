@@ -122,6 +122,32 @@ test('concurrent consumers share one quote request; refresh failures expose date
   assert.equal(expired.fetchedAt, null);
 });
 
+test('a complete, out-of-order refresh keeps newer symbols without extending their fallback window', async () => {
+  let clock = NOW;
+  const batch = Object.fromEntries(instruments.map(({symbol}) => [symbol, quote(symbol, {
+    currency: symbol === 'JPY=X' ? 'JPY' : 'USD'
+  })]));
+  const data = createTerminalData({
+    location: {hostname: 'www.fynxfinanceworld.com'},
+    fetch: async () => response(quotePayload({quotes:batch}))
+  }, {now: () => clock});
+  const first = await data.loadQuotes();
+  assert.equal(first.partial, false);
+  batch.SPY = quote('SPY', {asOf:iso(-120000), price:100});
+  batch.QQQ = quote('QQQ', {asOf:iso(0), price:150});
+  clock += 30000;
+  const result = await data.loadQuotes({force:true});
+  assert.equal(result.quotes.SPY.price, first.quotes.SPY.price);
+  assert.equal(result.quotes.SPY.fetchedAt, first.quotes.SPY.fetchedAt);
+  assert.equal(result.quotes.SPY.saved, true);
+  assert.equal(result.quotes.QQQ.price, 150);
+  assert.equal(result.quotes.QQQ.saved, false);
+  assert.match(result.message, /saved/);
+  clock = NOW + 3600001;
+  delete batch.SPY;
+  assert.equal((await data.loadQuotes({force:true})).quotes.SPY, undefined);
+});
+
 test('briefing cache marks every retained item and source saved after both upstream services fail', async () => {
   let clock = NOW, fail = false, headlineCalls = 0, releaseCalls = 0, release;
   const data = createTerminalData({ FYNXMarketIntelligenceData: {

@@ -5,7 +5,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {JSDOM} = require('jsdom');
 const source = fs.readFileSync(path.join(__dirname, '../assets/js/reading-guide.js'), 'utf8');
-const settle = () => new Promise(resolve => setTimeout(resolve, 45));
+async function settle({w}) {
+  // Let mutation observers enqueue refresh. It measures the article in the first
+  // frame and schedules the position and sticky offsets for the following frame.
+  await Promise.resolve();
+  await new Promise(resolve => w.requestAnimationFrame(() => w.requestAnimationFrame(resolve)));
+}
 function page(body) {
   const dom = new JSDOM('<!doctype html><html lang="en"><head><style>[hidden]{display:none}.rg-guide{position:sticky}html[data-reading-mode=simple] [data-rt-full]{display:none}</style></head><body>' + body + '</body></html>', {url:'https://www.fynxfinanceworld.com/intelligence/example/', runScripts:'outside-only', pretendToBeVisual:true});
   const w = dom.window, errors = [], scrolls = [];
@@ -28,7 +33,7 @@ const story = '<article class="fx-article" data-intel-id="example"><header><h1 d
 test('Intelligence guide mounts once and counts only visible article text without nested duplicates', async () => {
   const p = page(story);
   try {
-    await settle();
+    await settle(p);
     assert.equal(p.d.querySelectorAll('.rg-guide').length, 1);
     assert.equal(p.d.querySelector('.rg-guide').hidden, false);
     assert.equal(Number(p.d.querySelector('.rg-time').dataset.wordCount), 509);
@@ -43,16 +48,16 @@ test('Intelligence guide mounts once and counts only visible article text withou
 test('Simple view and opened evidence update the estimate and section choices', async () => {
   const p = page(story);
   try {
-    await settle();
+    await settle(p);
     p.d.documentElement.dataset.readingMode = 'simple';
-    await settle();
+    await settle(p);
     assert.equal(Number(p.d.querySelector('.rg-time').dataset.wordCount), 8);
     assert.equal(p.d.querySelector('.rg-select option[value="analysis"]'), null);
     p.d.querySelector('details').open = true;
-    await settle();
+    await settle(p);
     assert.equal(Number(p.d.querySelector('.rg-time').dataset.wordCount), 13);
     p.d.documentElement.dataset.readingMode = 'full';
-    await settle();
+    await settle(p);
     assert.equal(Number(p.d.querySelector('.rg-time').dataset.wordCount), 514);
     assert.equal(p.scrolls.length, 0, 'Recalculation must never move the reader');
     assert.deepEqual(p.errors, []);
@@ -62,10 +67,10 @@ test('Simple view and opened evidence update the estimate and section choices', 
 test('pending selection stays intact on scroll; Go moves focus and reserves sticky guide height', async () => {
   const p = page(story);
   try {
-    await settle();
+    await settle(p);
     const select = p.d.querySelector('.rg-select');
     select.focus(); select.value = 'analysis';
-    p.d.dispatchEvent(new p.w.Event('scroll')); await settle();
+    p.d.dispatchEvent(new p.w.Event('scroll')); await settle(p);
     assert.equal(select.value, 'analysis');
     p.d.querySelector('#analysis').dataset.y = '1200';
     p.d.querySelector('.rg-jump').dispatchEvent(new p.w.Event('submit', {bubbles:true, cancelable:true}));
@@ -85,38 +90,55 @@ test('pending selection stays intact on scroll; Go moves focus and reserves stic
 test('position reaches the article end before source and related material', async () => {
   const p = page(story);
   try {
-    await settle();
+    await settle(p);
     const track = p.d.querySelector('[role="progressbar"]');
     assert.equal(track.getAttribute('aria-valuenow'), '0');
-    p.w.scrollY = 1500; p.d.dispatchEvent(new p.w.Event('scroll')); await settle();
+    p.w.scrollY = 1500; p.d.dispatchEvent(new p.w.Event('scroll')); await settle(p);
     assert.equal(track.getAttribute('aria-valuenow'), '100');
     assert.equal(track.getAttribute('aria-valuetext'), 'End of the article');
-    p.w.scrollY = 750; p.d.dispatchEvent(new p.w.Event('scroll')); await settle();
+    p.w.scrollY = 750; p.d.dispatchEvent(new p.w.Event('scroll')); await settle(p);
     assert.ok(Number(track.getAttribute('aria-valuenow')) > 0 && Number(track.getAttribute('aria-valuenow')) < 100);
     assert.equal(track.hasAttribute('aria-live'), false, 'Scrolling does not create a stream of announcements');
+  } finally { p.dom.window.close(); }
+});
+
+test('native section links account for a wrapped guide and select the target even when its heading has padding', async () => {
+  const p = page(story);
+  try {
+    const article = p.d.querySelector('article'), guide = p.d.querySelector('.rg-guide');
+    guide.dataset.height = '158.25';
+    p.d.querySelector('#sources-h').dataset.y = '2140';
+    p.w.scrollY = 2100 - 159 - 20;
+    p.d.dispatchEvent(new p.w.Event('scroll')); await settle(p);
+    assert.equal(article.style.getPropertyValue('--rg-height'), '159px');
+    assert.equal(guide.querySelector('select').value, 'sources-h');
+    guide.style.position = 'static';
+    p.w.dispatchEvent(new p.w.Event('resize')); await settle(p);
+    assert.equal(article.style.getPropertyValue('--rg-height'), '0px');
+    assert.equal(p.scrolls.length, 0);
   } finally { p.dom.window.close(); }
 });
 
 test('dynamic loading, same-title revisions and failure state stay in sync without moving focus', async () => {
   const p = page('<main data-news-reader><div class="reader-reading-controls" data-height="200"></div><article data-reader-content aria-busy="true"><header><h1>Source headline</h1></header><div data-reader-loaded hidden><div class="reader-body"><section data-y="500" data-height="800"><h2 id="brief">In brief</h2><div data-reader-summary><p>Original source text.</p></div></section><section class="reader-original"><h2 id="source">Source</h2><p>Publisher link</p></section></div></div></article></main>');
   try {
-    await settle();
+    await settle(p);
     const article = p.d.querySelector('article'), guide = p.d.querySelector('.rg-guide');
     assert.equal(guide.hidden, true);
     article.setAttribute('aria-busy', 'false');
     p.d.querySelector('[data-reader-loaded]').hidden = false;
-    await settle();
+    await settle(p);
     assert.equal(guide.hidden, false);
     assert.equal(Number(p.d.querySelector('.rg-time').dataset.wordCount), 5);
     const select = p.d.querySelector('.rg-select'); select.focus();
     p.d.querySelector('[data-reader-summary]').innerHTML = '<p>' + 'Updated reporting. '.repeat(250) + '</p>';
-    await settle();
+    await settle(p);
     assert.equal(Number(p.d.querySelector('.rg-time').dataset.wordCount), 502);
     assert.equal(p.d.activeElement, select);
     assert.equal(p.scrolls.length, 0);
-    p.d.body.classList.add('reader-focus-view'); await settle();
+    p.d.body.classList.add('reader-focus-view'); await settle(p);
     assert.equal(guide.style.getPropertyValue('--rg-sticky-top'), '208px');
-    article.hidden = true; await settle();
+    article.hidden = true; await settle(p);
     assert.equal(guide.hidden, true);
     assert.deepEqual(p.errors, []);
   } finally { p.dom.window.close(); }
@@ -125,12 +147,12 @@ test('dynamic loading, same-title revisions and failure state stay in sync witho
 test('guide pauses on pagehide and refreshes correctly on bfcache restore', async () => {
   const p = page(story);
   try {
-    await settle();
+    await settle(p);
     p.w.dispatchEvent(new p.w.Event('pagehide'));
     p.d.documentElement.dataset.readingMode = 'simple';
-    await settle();
+    await settle(p);
     assert.match(p.d.querySelector('.rg-time').textContent, /3 min/);
-    p.w.dispatchEvent(new p.w.Event('pageshow')); await settle();
+    p.w.dispatchEvent(new p.w.Event('pageshow')); await settle(p);
     assert.match(p.d.querySelector('.rg-time').textContent, /1 min/);
     assert.deepEqual(p.errors, []);
   } finally { p.dom.window.close(); }
@@ -140,7 +162,7 @@ test('guide follows Spanish language selection without resetting the article', a
   const p = page(story);
   try {
     p.d.documentElement.lang = 'es-MX';
-    await settle();
+    await settle(p);
     const guide = p.d.querySelector('.rg-guide');
     assert.equal(guide.getAttribute('aria-label'), 'Guía de lectura');
     assert.equal(guide.querySelector('.rg-time').textContent, 'Aprox. 3 min de lectura');
@@ -151,7 +173,7 @@ test('guide follows Spanish language selection without resetting the article', a
     assert.equal(guide.querySelector('.rg-start').textContent, 'Volver al inicio');
     assert.equal(p.scrolls.length, 0);
     p.d.documentElement.lang = 'en';
-    await settle();
+    await settle(p);
     assert.equal(guide.querySelector('.rg-time').textContent, 'About 3 min read');
     assert.equal(guide.querySelector('.rg-start').textContent, 'Back to start');
     assert.deepEqual(p.errors, []);
@@ -163,23 +185,23 @@ test('the reading guide follows Intelligence access and clears on sign-out', asy
     '<div data-member-read></div><section><h2>Original sources</h2></section></article>');
   try {
     const content = p.d.querySelector('[data-member-read]');
-    await settle();
+    await settle(p);
     const guide = p.d.querySelector('.rg-guide');
     assert.equal(guide.hidden, true);
     content.innerHTML = '<section id="overview"><h2>Overview</h2><p>Story text</p></section>' +
       '<section id="analysis"><h2>Analysis</h2><p>Member text</p></section>';
-    await settle();
+    await settle(p);
     assert.equal(guide.hidden, false);
     assert.deepEqual(Array.from(guide.querySelectorAll('option'), o => o.textContent), ['Overview','Analysis','Original sources']);
-    await settle();
     assert.equal(guide.style.getPropertyValue('--rg-sticky-top'), '56px');
     const previous = content.innerHTML;
     content.replaceChildren();
-    await settle();
+    await settle(p);
     assert.equal(guide.hidden, true);
     assert.equal(guide.querySelectorAll('option').length, 0);
+    assert.equal(content.parentElement.style.getPropertyValue('--rg-height'), '');
     content.innerHTML = previous;
-    await settle();
+    await settle(p);
     assert.match(guide.querySelector('.rg-time').textContent, /min read/);
     assert.deepEqual(p.errors, []);
   } finally { p.dom.window.close(); }

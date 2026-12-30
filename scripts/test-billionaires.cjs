@@ -101,6 +101,7 @@ test('profiles and the ranking are crawlable, attributed and share a lightweight
   assert.equal(list.itemListElement.length,10);
   assert.equal(list.itemListElement[0].url,SITE+link(people[0]));
   assert.match(home,/World Billionaires/);
+  assert.ok(home.includes('href="/explore"'), 'The ranking must link back to the resource library');
   assert.match(home,/billionaires-LICENSE.txt/);
   for (const p of people.filter(p=>p.bio)) {
     assert(home.includes('href="'+link(p)+'"'));

@@ -91,7 +91,7 @@ function render(d,p) {
 <script defer src="/assets/js/billionaires-core.js?v=1"></script><script defer src="/assets/js/billionaires.js?v=1"></script></head>
 <body class="wealth"><div class="fw-compact" role="banner"><a class="terminal-brand" href="/" aria-label="FYNX home">FYNX</a><a class="terminal-account-profile" href="/profile">My Account</a></div>
 <main data-date="${d.asOf}" data-size="${pageSize}">${p?profile(d,p):directory(d)}</main>
-<footer><div class="wrap"><a href="/">FYNX</a><a href="/lists">Lists &amp; rankings</a><a href="/data-sources">Sources</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div></footer></body></html>\n`;
+<footer><div class="wrap"><a href="/">FYNX</a><a href="/lists">Lists &amp; rankings</a><a href="/explore">Explore</a><a href="/data-sources">Sources</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div></footer></body></html>\n`;
   return {file,html:transformPage(file,html).html};
 }
 function build(root=path.resolve(__dirname,'..')) {
