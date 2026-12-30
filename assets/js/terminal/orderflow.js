@@ -537,5 +537,5 @@
   // Anything else (stocks, FX, unlisted coins) leaves the book on its own pair, labelled as such.
   const pairFor = sym => { const m = /^([A-Z0-9]{2,10})-USD$/.exec(String(sym || '')); const p = m ? `${m[1]}/USD` : null; return p && PAIRS.some(x => x[0] === p) ? p : null; };
   window.addEventListener('fynx:focus', e => { const p = e.detail?.cls === 'crypto' ? pairFor(e.detail.symbol) : null; if (p && p !== OF.pair) switchPair(p); });
-  T.OrderFlow = {state: OF, signalTest, handle, pairFor};
+  T.OrderFlow = {state: OF, signalTest, handle, pairFor, switchPair};
 });

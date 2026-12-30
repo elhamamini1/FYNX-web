@@ -2549,7 +2549,11 @@ test('top bar: every original button is still reachable, and each menu entry pre
     const all = await page.$$eval('#fx-deskbar-list .fx-desk', b => b.map(x => x.dataset.tb));
     const row = await names('#fx-deskbar-list .fx-desk'), markets = await menu('fx-tb-markets'); await shot(page, 'topbar-markets.png');
     const research = await menu('fx-tb-research');
-    assert.deepEqual([...row, ...markets, ...research].sort(), [...all, 'Equities workspace'].sort()); assert.equal(all.length, 23);
+    // Both workspace shortcuts are in Markets alongside the 23 desks.
+    const shortcuts = ['Equities workspace', 'Crypto studies'];
+    assert.deepEqual([...row, ...markets, ...research].sort(), [...all, ...shortcuts].sort());
+    assert.equal(all.length, 23);
+    for (const name of shortcuts) assert.equal(markets.filter(label => label === name).length, 1, name);
     assert.deepEqual(row, ['All desks', 'Live', 'Perps', 'Monitor', 'Floor', 'Studio', 'Dashboard', 'World', 'Economy']);
     await page.keyboard.press('Escape'); assert.equal(await page.isHidden('#fx-tb-research-menu'), true, 'Esc closes the menu'); assert.equal(await page.evaluate(() => document.activeElement.id), 'fx-tb-research');
     // A desk from a menu loads that desk and names it on the button.
@@ -2705,4 +2709,51 @@ test('PERPS links venue-qualified contracts, restores a view and gates alerts on
     assert.equal(await page.evaluate(()=>window.perpSocket.readyState),3);
     assert.deepEqual(errors,[]);
   } finally {await ctx.close();}
+});
+
+for (const width of [1365,390]) test('Terminal NEWS: mentions, source muting and internal reader at '+width, async () => {
+  const headlines = NEWS_STUB.replace("title: cat.toUpperCase() + ' fixture headline ' + (i + 1)",
+    "title: (i < 3 ? 'Bitcoin and BTC' : 'Ethereum') + ' fixture headline ' + (i + 1)");
+  const {ctx,page,errors}=await boot({width,height:900,phone:width===390,blockSockets:true,intercept(url,route){
+    if(url.origin!==ORIGIN || url.pathname!=='/assets/js/market-intelligence-data.js')return false;
+    route.fulfill({contentType:'text/javascript',body:headlines});return true;
+  }});
+  try{
+    await command(page,'NEWS CRYPTO');
+    const body=page.locator('#fx-page-body'),rows=body.locator('.cm-news .fx-hrow');
+    await rows.first().waitFor({timeout:4000});
+    assert.equal(await rows.count(),12);
+    const btc=body.locator('[aria-label="Filter mentions of BTC"]');
+    assert.equal(await btc.locator('b').innerText({timeout:3000}),'3');
+    await btc.click();
+    assert.equal(await rows.count(),3);
+    await body.locator('[aria-label="Mute Reuters"]').click();
+    assert.equal(await rows.count(),0);
+    await body.getByText('Unmute all',{exact:true}).click();
+    assert.equal(await rows.count(),3);
+    await body.getByText('Clear BTC',{exact:true}).click();
+    await body.locator('.pg-search input').fill('ethereum');
+    assert.equal(await rows.count(),9);
+    assert.equal(await body.getByText('Sound off',{exact:true}).getAttribute('aria-pressed'),'false');
+    await rows.first().click();
+    assert.equal(await body.locator('.pg-article h1').innerText({timeout:3500}),'Ethereum fixture headline 4');
+    assert.match(await body.locator('.pg-article .pg-meta').innerText(),/Reuters/);
+    assert.equal(new URL(page.url()).origin,ORIGIN);
+    assert.deepEqual(errors,[]);
+  }finally{await ctx.close();}
+});
+
+test('Crypto studies shares only its route and known coin, omitting private query fields', async () => {
+  const {ctx,page,errors}=await boot({url:'?private=test',blockSockets:true,init:()=>{
+    Object.defineProperty(navigator,'clipboard',{value:{writeText:async url=>{window.copiedTool=url;}}});
+  }});
+  try{
+    await command(page,'PULSE ETH');
+    const nav=page.locator('#fx-page-body .cm-nav');
+    await nav.getByText('Copy link',{exact:true}).click({timeout:4000});
+    assert.equal(await page.evaluate(()=>window.copiedTool),ORIGIN+'/terminal.html#pulse/ETH');
+    await nav.getByText('Help',{exact:true}).click();
+    await page.locator('#fx-page-body').getByText(/PULSE BTC/).first().waitFor({timeout:3000});
+    assert.deepEqual(errors,[]);
+  }finally{await ctx.close();}
 });

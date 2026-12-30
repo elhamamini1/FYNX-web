@@ -144,6 +144,7 @@ window.FynxTerminalPages = T => {
     root.hidden = false; main.hidden = true; document.body.classList.add('fx-paging');
     body.replaceChildren(); body.scrollTop = 0; crumbs();
     try {
+      T.marketNavigation?.(body, top.name, top.arg);
       const r = PAGES[top.name](body, top.arg, () => my === token);
       if (r?.then) { body.setAttribute('aria-busy', 'true'); r.then(null, e => { if (my === token) body.append(el('p', 'fx-empty', 'This page could not load: ' + e.message)); }).then(() => { if (my === token) body.removeAttribute('aria-busy'); }); }
     }
@@ -237,6 +238,12 @@ window.FynxTerminalPages = T => {
       ['/explain · /learn · /quiz', 'Add a topic to draft a question for a tutor'],
       ['/backtest · /critique', 'Draft a test specification or request a review. Nothing is sent automatically.']
     ]);
+    if (PAGES.pulse) kv(s1, [
+      ['PULSE BTC · WHALE · CSCAN', 'Crypto studies, large trades and multi-interval scans'],
+      ['LIQMAP BTC · OVME ETH', 'Estimated liquidation levels and listed option scenarios'],
+      ['PAPER · REPLAY', 'Practice with virtual funds on sampled quotes or historical bars'],
+      ['CRYP · DOTS · WIRP', 'Cross-market correlations, Fed projections and market expectations']
+    ]);
     if (PAGES.monitor) kv(s1, [
       ['MONITOR · MONITOR NVDA', 'Linked chart wall, market breadth, benchmark comparison, news and rates'],
       ['ROTATION · MATRIX', 'Replay relative strength or compare correlations on shared dates'],
@@ -273,6 +280,16 @@ window.FynxTerminalPages = T => {
       ['VIX history, correlation, crypto book', 'Cboe, ECB reference rates, Coinbase Exchange'], ['Company financials', 'SEC EDGAR XBRL company facts'], ['Headlines and articles', 'FYNX newsroom from publisher and official feeds']]);
     const out = section('Open the original sources ↗︎');
     out.append(chips([link('Yahoo Finance ↗︎', 'https://finance.yahoo.com/', 'fx-chip fx-chip-link'), link('Cboe delayed quotes ↗︎', 'https://www.cboe.com/delayed_quotes/', 'fx-chip fx-chip-link'), link('U.S. Treasury ↗︎', 'https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve', 'fx-chip fx-chip-link'), link('CFTC COT ↗︎', 'https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm', 'fx-chip fx-chip-link'), link('SEC EDGAR ↗︎', 'https://www.sec.gov/edgar/search/', 'fx-chip fx-chip-link'), link('Nasdaq earnings ↗︎', 'https://www.nasdaq.com/market-activity/earnings', 'fx-chip fx-chip-link')]));
+    if (PAGES.pulse) {
+      kv(list,[['Crypto studies, scanner and trades','Kraken public USD spot and perpetual feeds'],
+        ['Positioning','OKX hourly BTC and ETH swap ratios'],
+        ['Practice and replay','Coinbase Exchange USD trades and historical candles'],
+        ['Crypto options and liquidations','Deribit. The volume-based liquidation map is a separate estimate.'],
+        ['Fed dot plot','Federal Reserve economic projections by publication date']]);
+      out.append(chips([['Kraken','https://docs.kraken.com/'],['OKX','https://www.okx.com/docs-v5/en/'],
+        ['Coinbase Exchange','https://docs.cdp.coinbase.com/exchange/'],['Deribit','https://docs.deribit.com/'],
+        ['Federal Reserve','https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm']].map(([name,url])=>link(name+' ↗︎',url,'fx-chip fx-chip-link'))));
+    }
     host.append(s, list, out);
   };
 
@@ -282,16 +299,30 @@ window.FynxTerminalPages = T => {
     setHead('NEWS', q ? `News: ${arg.name || q}` : 'News', 'Every desk from the FYNX newsroom · click a headline for the full article page');
     const bar = el('form', 'pg-search'); const input = el('input'); input.type = 'search'; input.placeholder = 'Search headlines (company, country, topic)…'; input.value = q; input.setAttribute('aria-label', 'Search headlines'); bar.append(input, el('button', '', 'Search')); host.append(bar);
     const tabsHost = el('div'), list = el('div', 'pg-list'); host.append(tabsHost, list);
-    const draw = async () => {
-      // Tab and search changes share this page instance, so alive() alone cannot guard a result.
+    const controls = T.filterNews?.(host, list, input, alive, () => draw(true));
+    const draw = async (force = false) => {
       const revision = ++drawRevision, current = () => alive() && revision === drawRevision && list.isConnected;
-      tabsHost.replaceChildren(pageTabs([...(q ? [['search', 'Search']] : []), ...T.NEWS_CATS, ['official', 'Official']], cat, v => { cat = v; draw(); }));
-      list.replaceChildren(el('p', 'fx-empty', 'Loading headlines…'));
-      if (cat === 'search') { await Promise.allSettled(T.D().newsTabs.slice(0, 4).map(c => T.loadNews(c))); if (!current()) return; list.replaceChildren(); return newsList(list, matchNews([q, arg.name]), `No headlines mention “${q}” right now.`); }
-      if (cat === 'official') { list.replaceChildren(); return newsList(list, S.briefing.filter(h => h.kind === 'official-release'), 'No official releases in the current feed.'); }
-      const r = await T.loadNews(cat); if (!current()) return;
-      list.replaceChildren(); newsList(list, r?.items || [], 'No current stories for this desk.');
-      list.append(sourceNote('Headlines from publisher and official feeds, newest first. Every story opens as a FYNX page with its source credited by name; nothing sends you to another site.'));
+      if (!force) {
+        tabsHost.replaceChildren(pageTabs([...(q ? [['search', 'Search']] : []), ...T.NEWS_CATS, ['official', 'Official']], cat, v => { cat = v; draw(); }));
+        list.replaceChildren(el('p', 'fx-empty', 'Loading headlines…'));
+      }
+      let items;
+      if (cat === 'search') {
+        await Promise.allSettled(T.D().newsTabs.slice(0, 4).map(c => T.loadNews(c, force)));
+        if (!current()) return;
+        items = matchNews([q, arg.name], 60);
+      } else if (cat === 'official') {
+        if (force || !S.briefing.length) await T.loadBriefing(force);
+        items = S.briefing.filter(h => h.kind === 'official-release');
+      } else {
+        const r = await T.loadNews(cat, force);
+        items = r?.items || [];
+      }
+      if (!current()) return;
+      const message = cat === 'official' ? 'No official releases in the current feed.' :
+        cat === 'search' ? 'No headlines mention “' + q + '” right now.' : 'No current stories for this desk.';
+      if (controls) controls(items, cat + '|' + q, message);
+      else { list.replaceChildren(); newsList(list, items, message); }
     };
     bar.addEventListener('submit', e => { e.preventDefault(); q = input.value.trim(); cat = q ? 'search' : T.D().news; setHead('NEWS', q ? `News: ${q}` : 'News'); draw(); });
     draw();
@@ -554,28 +585,97 @@ window.FynxTerminalPages = T => {
   };
 
   PAGES.cal = (host, arg) => {
-    let tab = arg === 'earnings' ? 'earnings' : arg === 'cb' ? 'cb' : 'eco', ccy = new Set(T.D().ccy || []), high = false;
+    const state = pageState('cal') || {};
+    state.tab ??= arg === 'earnings' ? 'earnings' : arg === 'cb' ? 'cb' : 'eco';
+    const ccy = state.ccy ??= new Set(T.D().ccy || []);
+    state.impact ??= 'all';
     setHead('CAL', 'Calendar', 'Economic releases, earnings and central bank decisions');
     const tabsHost = el('div'), box = el('div'); host.append(tabsHost, box);
     const draw = () => {
-      tabsHost.replaceChildren(pageTabs([['eco', 'Economic'], ['earnings', 'Earnings'], ['cb', 'Central banks']], tab, v => { tab = v; draw(); }));
+      tabsHost.replaceChildren(pageTabs([['eco', 'Economic'], ['earnings', 'Earnings'], ['cb', 'Central banks']], state.tab, v => { state.tab = v; draw(); }));
       box.replaceChildren();
-      if (tab === 'eco') {
+      if (state.tab === 'eco') {
         // app.js and pages.js are cached independently; a previous app still needs to render this route.
         const view = T.calendarView?.() || {message: S.calendar
           ? 'Calendar coverage could not be verified. Current economic schedule unavailable.'
           : S.feeds.calendar === false ? 'The economic calendar is unavailable right now.' : 'Loading calendar…'};
         if (!S.calendar) return box.append(el('p', 'fx-empty', view.message));
         box.append(sourceNote(view.message));
-        const all = [...new Set((S.calendar?.events || []).map(e => e.currency))].sort();
-        const f = el('div', 'fx-chips'); f.append(btn(high ? 'High impact only ✓' : 'High impact only', 'fx-chip' + (high ? ' on' : ''), () => { high = !high; draw(); }), btn('All currencies', 'fx-chip' + (!ccy.size ? ' on' : ''), () => { ccy.clear(); draw(); }));
-        all.forEach(c => f.append(btn(c, 'fx-chip cc-' + c + (ccy.has(c) ? ' on' : ''), () => { ccy.has(c) ? ccy.delete(c) : ccy.add(c); draw(); }))); box.append(f);
-        const ev = (S.calendar?.events || []).filter(e => (!high || e.impact === 'high') && (!ccy.size || ccy.has(e.currency))).sort((a, b) => Date.parse(a.time) - Date.parse(b.time));
+        // The broad weekly schedule includes low-impact events and holidays.
+        // Merge the focused feed for forecasts and actuals, once per release.
+        const rows = new Map();
+        for (const list of [S.calendar.all, S.calendar.events]) for (const e of Array.isArray(list) ? list : []) {
+          if (!e?.title || !e.currency || !Number.isFinite(Date.parse(e.time))) continue;
+          const key = [Date.parse(e.time),e.currency,e.title].join('|'), old = rows.get(key);
+          rows.set(key, {...old, ...e, forecast: e.forecast ?? old?.forecast, previous: e.previous ?? old?.previous, actual: e.actual ?? old?.actual});
+        }
+        const events = [...rows.values()], all = [...new Set(events.map(e => e.currency))].sort();
+        const f = el('div', 'fx-chips');
+        const filter = (name, on, change, cls = '') => {
+          const b = btn(name, 'fx-chip' + cls + (on ? ' on' : ''), () => {
+            change(); draw();
+            [...box.querySelectorAll('.fx-chip')].find(n => n.textContent === name)?.focus({preventScroll:true});
+          });
+          b.setAttribute('aria-pressed',String(on)); f.append(b);
+        };
+        for (const [value,label] of [['all','All impacts'],['medium','Medium + high'],['high','High impact only']]) {
+          filter(label, state.impact === value, () => { state.impact = value; });
+        }
+        filter('All currencies', !ccy.size, () => ccy.clear());
+        all.forEach(c => filter(c,ccy.has(c),() => ccy.has(c) ? ccy.delete(c) : ccy.add(c),' cc-' + c));
+        box.append(f);
+        const ev = events.filter(e => (state.impact === 'all' || e.impact === 'high' || (state.impact === 'medium' && e.impact === 'medium')) && (!ccy.size || ccy.has(e.currency))).sort((a, b) => Date.parse(a.time) - Date.parse(b.time));
         if (!ev.length) return box.append(el('p', 'fx-empty', 'No events match in this snapshot.'));
+        const next = el('div','fed-next'), releaseRows = new Map();
+        if (view.current) box.append(next);
+        const titles = el('div','fed-eco-head');
+        for (const text of ['Local time','CCY','','Release','Actual','Forecast','Previous']) titles.append(el('span','',text));
+        box.append(titles);
+        const display = value => value == null || value === '' ? '—' : String(value);
         let last = '';
-        for (const e of ev) { const d = new Date(e.time).toLocaleDateString(undefined, {weekday: 'long', month: 'short', day: 'numeric'}); if (d !== last) { box.append(el('h3', 'pg-day', d)); last = d; } box.append(T.ecoRow(e, view)); }
-        box.append(sourceNote('Event times are shown in your local time zone. Choose an event for forecast and previous.'));
-      } else if (tab === 'earnings') {
+        for (const e of ev) {
+          const d = new Date(e.time).toLocaleDateString(undefined, {weekday: 'long', month: 'short', day: 'numeric'});
+          if (d !== last) { box.append(el('h3', 'pg-day', d)); last = d; }
+          const r = T.ecoRow(e, view); r.classList.add('fed-eco');
+          const actual = el('span','fx-num',display(e.actual));
+          r.insertBefore(actual, r.querySelector('.fx-num'));
+          const values = [e.actual,e.forecast,e.previous];
+          r.querySelectorAll('.fx-num').forEach((cell,i) => {
+            cell.dataset.col = ['Actual','Forecast','Previous'][i];
+            cell.textContent = display(values[i]);
+          });
+          r.setAttribute('aria-description', [e.currency,e.impact,new Date(e.time).toLocaleString(),'Actual '+display(e.actual),'Forecast '+display(e.forecast),'Previous '+display(e.previous)].join(' · '));
+          releaseRows.set(e,r); box.append(r);
+        }
+        if (view.current) {
+          let shown, clock;
+          const tick = () => {
+            if (!next.isConnected) return;
+            const now = Date.now(), event = ev.find(e => e.impact === 'high' && Date.parse(e.time) > now && Date.parse(e.time) < view.to);
+            if (shown !== event) {
+              releaseRows.get(shown)?.classList.remove('fed-upcoming');
+              releaseRows.get(shown)?.classList.add('past');
+              shown = event; next.replaceChildren();
+              if (event) {
+                clock = el('time'); clock.setAttribute('role','timer');
+                next.append(el('span','','Next high impact'),el('b','',event.currency+' · '+event.title),clock,
+                  el('span','','Forecast '+display(event.forecast)),el('span','',new Date(event.time).toLocaleString()),
+                  btn('Jump to release', 'fx-chip fx-chip-link', () => {
+                    const row = releaseRows.get(event);
+                    row.scrollIntoView({block:'center'}); row.focus({preventScroll:true});
+                  }));
+                releaseRows.get(event).classList.add('fed-upcoming');
+              }
+            }
+            if (!event) return;
+            const secs = Math.ceil((Date.parse(event.time)-now)/1000);
+            clock.textContent = [Math.floor(secs/3600),Math.floor(secs/60)%60,secs%60].map(n => String(n).padStart(2,'0')).join(':');
+            setTimeout(tick,1000);
+          };
+          tick();
+        }
+        box.append(sourceNote('Times are local. A dash means the source did not supply a figure. Choose a release to inspect its details.'));
+      } else if (state.tab === 'earnings') {
         const today = new Date().toISOString().slice(0, 10), ev = (S.earn?.events || []).filter(e => e.date >= today);
         if (!ev.length) return box.append(el('p', 'fx-empty', S.earn ? 'No earnings in the published window.' : 'Loading earnings…'));
         let last = '', table = null;

@@ -1,6 +1,6 @@
 /* FYNX Terminal plugin: the two-row top bar (desktop and tablet, 761px and wider).
  * Row 1: search, market status, alerts, full screen, account. Row 2: desks, Markets and Research menus, scanner, view, trader.
- * It adds no feature of its own. Every button here presses the original control, which stays in the page (hidden by
+ * Desk buttons press the original controls, which stay in the page (hidden by
  * terminal-topbar.css) and keeps its handler, state and place, so the phone menu, the tour and commands work as before.
  * Phones (phone.js, iphone.js) and FYNX Plus (markets-desk.js) keep their own headers. */
 (window.FynxTerminalPlugins = window.FynxTerminalPlugins || []).push(T => {
@@ -97,6 +97,7 @@
         const lead = LEAD[key], ten = key === 'BONDS' && T.S.desk?.liveUS?.quotes?.find(q => q.tenor === '10Y'), v = ten ? (ten.price - ten.previousClose) * 100 : lead && T.quoteFor(lead[1])?.changePercent;
         if (finite(v)) r.append(el('span', 'fx-tb-val', ten ? 'US 10Y' : lead[0]), el('span', 'fx-tb-num ' + T.tone(v), T.signed(v, ten ? 1 : 2, ten ? 'bp' : '%')));
         pop.append(r);
+        if (key === 'CRYPTO' && T.PAGE_NAMES?.includes('PULSE')) pop.append(row('Crypto studies', 'PULSE', () => T.openPage('pulse')));
       }
     });
     m.paint = () => { const on = [...list.children].find(b => DESKS[text(b)]?.[1] === id && b.matches('.on,.base')); m.label.textContent = on ? `${name}: ${DESKS[text(on)][0]}` : name; m.button.classList.toggle('on', !!on?.classList.contains('on')); m.button.classList.toggle('base', !!on?.classList.contains('base')); m.wrap.hidden = ![...list.children].some(b => DESKS[text(b)]?.[1] === id); };

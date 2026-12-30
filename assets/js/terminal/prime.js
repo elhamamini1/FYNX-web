@@ -114,7 +114,9 @@
   function lastChange(hist) { const v = hist.at(-1)[1]; for (let i = hist.length - 2; i >= 0; i--) if (hist[i][1] !== v) return {from: hist[i][1], at: hist[i + 1][0], bp: Math.round((v - hist[i][1]) * 100)}; return null; }
   function fedPath() {
     const f = S.desk?.fed;
-    if (Array.isArray(f?.path) && f.path.length >= 3 && f.effr) return {effr: f.effr, points: f.path.filter(p => finite(p.rate)), meeting: f.odds?.meeting, source: f.source};
+    if (!finite(f?.effr?.value)) return null;
+    const points = Array.isArray(f.path) ? f.path.filter(p => finite(p?.rate)) : [];
+    if (points.length) return {effr: f.effr, points, meeting: f.odds?.meeting, source: f.source};
     const cs = (f?.odds?.contracts || []).filter(c => finite(c.price)).map(c => ({...c, month: monthOf(c.symbol)})).filter(c => c.month).sort((a, b) => a.month.localeCompare(b.month));
     return cs.length ? {effr: f.effr, points: cs.map(c => ({month: c.month, rate: 100 - c.price, symbol: c.symbol, asOf: c.asOf})), meeting: f.odds.meeting, source: f.source} : null;
   }
@@ -148,16 +150,23 @@
   };
   PG.add('wirp', 'Rate curves', async (host, arg, alive) => {
     PG.setHead('WIRP', 'Rate curves', 'Market-implied Fed path, central bank policy rates and what 2-year yields are pricing');
-    const d = await load('policy'); await until(() => S.desk); if (!alive()) return;
+    const history = load('policy'), loading = el('p', 'fx-empty', 'Loading Fed rates and scheduled meetings…');
+    host.append(loading);
+    await Promise.all([T.loadSchedule?.(), until(() => S.desk || S.feeds?.rates === false || !alive())]);
+    if (!alive()) return;
+    loading.remove();
+    T.FedPolicy?.meetings(host);
     const fp = fedPath();
     if (fp) {
       const s = PG.section('Fed path implied by 30-day fed funds futures'), now = new Date().toISOString().slice(0, 7);
-      const series = [{label: 'Implied average fed funds rate', color: '#ff8a3d', width: 2.4, points: fp.points.map(p => [p.month, p.rate])}, {label: `Effective rate today (${fp.effr.value}%)`, color: '#9aa5b1', dash: '5 4', points: fp.points.map(p => [p.month, fp.effr.value])}];
+      const series = [{label: 'Implied average fed funds rate', color: '#ff8a3d', width: 2.4, points: fp.points.map(p => [p.month, p.rate])}, {label: `Effective rate on ${fp.effr.date || 'file'} (${fp.effr.value}%)`, color: '#9aa5b1', dash: '5 4', points: fp.points.map(p => [p.month, fp.effr.value])}];
       s.append(legend(series), multiLine(series, fit(host, 170, {H: 240, zero: false})));
-      const tb = el('table', 'fx-table pg-table'), h = el('tr'); ['MONTH', 'CONTRACT', 'IMPLIED RATE', 'VS TODAY'].forEach(x => h.append(el('th', '', x))); tb.append(h);
+      const tb = el('table', 'fx-table pg-table'), h = el('tr'); ['MONTH', 'CONTRACT', 'IMPLIED RATE', 'VS EFFR'].forEach(x => h.append(el('th', '', x))); tb.append(h);
       fp.points.forEach(p => { const tr = el('tr' + ''); tr.append(el('th', '', p.month + (p.month === now ? ' (now)' : '')), el('td', '', p.symbol), el('td', 'fx-num', p.rate.toFixed(3) + '%'), el('td', 'fx-num ' + tone(p.rate - fp.effr.value), signed((p.rate - fp.effr.value) * 100, 1, ' bp'))); tb.append(tr); });
-      const w = el('div', 'pg-scroll'); w.append(tb); s.append(w, PG.sourceNote(`Implied rate = 100 − futures price for each contract month. Next FOMC decision ${fp.meeting}. ${fp.source}.`)); host.append(s);
+      const w = el('div', 'pg-scroll'); w.append(tb); s.append(w, PG.sourceNote(`Implied rate = 100 − futures price for each contract month. ${fp.meeting ? `Decision date at publication ${fp.meeting}. ` : ''}${fp.source || 'Fed funds futures'}.`)); host.append(s);
     }
+    const d = await history;
+    if (!alive()) return;
     if (d?.areas) {
       const ranges = [['2018-01', 'Since 2018'], ['2022-01', 'Since 2022'], ['2015-01', 'Since 2015']], from = read('wirp-from', '2022-01');
       const s = PG.section('G10 policy rates'), box = el('div');
