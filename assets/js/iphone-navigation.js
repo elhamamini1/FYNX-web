@@ -22,8 +22,8 @@ const tools = [
 const resources = [
   ['Whitepaper', '/assets/docs/FYNX-Whitepaper.pdf', true], ['Blog', 'https://blog.fynxfinanceworld.com/', true],
   ['Main site', 'https://www.fynxfinanceworld.com/', true], ['iPhone & web', '/apps#iphone'],
-  ['Roadmap', 'https://roadmap.fynxnews.com/', true], ['FYNXnews Trade', 'https://www.fynxfunded.com/trade/demo', true], ['Compare offers', '/compare'], ['My briefing', '/briefings'], ['Advisor guides', '/advisor'], ['FYNX Funded · purchases paused', 'https://fynxfunded.com', true],
-  ['Partners', '/partners'], ['Risk disclosure', '/risk-disclosure'], ['Affiliate disclosure', '/affiliate-disclosure']
+  ['Roadmap', 'https://roadmap.fynxnews.com/', true], ['FYNXnews Trade · Free simulator', 'https://www.fynxfunded.com/trade/demo', true], ['Compare offers', '/compare'], ['My briefing', '/briefings'], ['Advisor guides', '/advisor'],
+  ['Risk disclosure', '/risk-disclosure'], ['Affiliate disclosure', '/affiliate-disclosure']
 ];
 const topics = ['Stocks', 'Funds', 'Futures', 'Forex', 'Crypto', 'Indices', 'Bonds', 'Economy', 'Options'];
 
@@ -174,7 +174,8 @@ export function mount({ element, link, brandMark, workspaceNav }) {
   const trade = link('Trade', 'https://www.fynxfunded.com/trade/demo', 'phone-trade');
   trade.setAttribute('aria-label', 'Trade · FYNXnews Trade simulator');
   trade.referrerPolicy = 'no-referrer';
-  phoneActions.append(trade, member);
+  if (!window.FynxEditorial?.active) phoneActions.append(trade);
+  phoneActions.append(member);
   bar.append(trigger, pageBrand, phoneActions);
   top.append(close, brand(), menuMember);
 
@@ -284,7 +285,14 @@ export function mount({ element, link, brandMark, workspaceNav }) {
     // Reparent the existing searchable catalog, including its filter listeners.
     products.append(...directory.querySelectorAll('.fp-menu-search, .fp-menu-layout, .fp-menu-footer'));
   } else rows(products, [['Products', '/products']]);
-  rows(group('resources', 'Resources'), resources);
+  rows(group('resources', 'Resources'), resources.filter(([, href]) => !window.FynxEditorial?.excludes(href)));
+  if (!window.FynxEditorial?.active) {
+    rows(group('commercial', 'Commercial services'), [
+      ['FYNX Funded · Paid evaluations paused', 'https://www.fynxfunded.com/', true],
+      ['Partner directory · Affiliate links', '/partners'],
+      ['Commercial disclosures', '/affiliate-disclosure#commercial']
+    ]);
+  }
   rows(nav, [['FYNX API', '/api/'], ['Plans & pricing', '/pro']]);
   for (const anchor of masthead.querySelectorAll('.pro-nav > nav a[href^="#"]')) nav.append(row(anchor));
 

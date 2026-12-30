@@ -18,7 +18,7 @@
       css.onerror = reject;
     });
     document.head.append(css);
-    return Promise.all([import('/assets/js/iphone-navigation.js?v=20261229-trade-2'), styled])
+    return Promise.all([import('/assets/js/iphone-navigation.js?v=20261230-company-1'), styled])
       .then(([navigation]) => navigation).catch(() => null);
   }
   const phone = phoneNavigation();
@@ -205,7 +205,9 @@
     if(quietLabel)summary.setAttribute('aria-label',label);
     for(const [title,entries] of groups){
       const group=element('div','terminal-topic-group');group.append(element('strong','',title));
-      for(const [text,href] of entries)group.append(link(text,href));
+      for (const [text,href] of entries) {
+        if (!window.FynxEditorial?.excludes(href)) group.append(link(text,href));
+      }
       menu.append(group);
     }
     box.append(summary,menu);
@@ -271,7 +273,7 @@
       inner.append(a);
     }
     const more=menuButton('More','terminal-topic-more',[
-      ['Your workspace', [['All Products','/products'], ['FYNXnews Trade','https://www.fynxfunded.com/trade/demo'], ['Compare offers','/compare'], ['My briefing','/briefings'], ['Advisor guides','/advisor'], ['Plan risk','/tools/position-size'], ['Saved tools','/explore'], ['Dashboard', '/home'], ['Company Intelligence', '/company'], ['Your News', '/news/your-news'], ['My watchlist', '/markets/watchlist'], ['Economic calendar', '/calendar'], ['Trading journal', '/journal'], ['Calculators', '/calculator'], ['Learn', '/learn'], ['Stock course', '/learn/paths#stock-practice'], ['Explore', '/explore'], ['Profile', '/profile']]],
+      ['Your workspace', [['All Products','/products'], ['FYNXnews Trade · Free simulator','https://www.fynxfunded.com/trade/demo'], ['Compare offers','/compare'], ['My briefing','/briefings'], ['Advisor guides','/advisor'], ['Plan risk','/tools/position-size'], ['Saved tools','/explore'], ['Dashboard', '/home'], ['Company Intelligence', '/company'], ['Your News', '/news/your-news'], ['My watchlist', '/markets/watchlist'], ['Economic calendar', '/calendar'], ['Trading journal', '/journal'], ['Calculators', '/calculator'], ['Learn', '/learn'], ['Stock course', '/learn/paths#stock-practice'], ['Explore', '/explore'], ['Profile', '/profile']]],
       ['News', [...window.FynxEdition.sections.map(s => [s.label, s.href]), ['Artificial Intelligence', '/news/artificial-intelligence'], ['Crypto', '/news/crypto-news'], ['Climate & Green', '/news/climate'], ['Local News', '/news/local-news'], ['Country News', '/news/country-news']]],
       ['Work & Life', [['Personal Finance', '/news/personal-finance'], ['Compare insurance', '/personal-finance/insurance#compare'], ['Where to retire', '/personal-finance/retirement-accounts#locations'], ['Property listings', '/news/residential#listings'], ['Wealth', '/news/wealth-management'], ['Billionaires', '/billionaires/'], ['Future of Work', '/news/future-of-work'], ['Business Review', '/business-review'], ['Weekend', '/news/weekend'], ['Lifestyle', '/news/lifestyle'], ['Sports', '/news/sports'], ['Cities', '/news/cities'], ['Equality', '/news/equality'], ['Law & Courts', '/news/law'], ['Leadership', '/news/leadership']]],
       ['Watch & listen', [['FYNX TV', '/video#tv'], ['Live TV', '/video#live'], ['Video', '/video'], ['Audio & podcasts', '/audio'], ['Documentaries', '/video#documentaries'], ['Events and Q&A', '/events'], ['Watch & listen', '/news#watch-listen'], ['Official sources', '/news#official-sources'], ['Newswires', '/news/press-releases#newswires']]],
@@ -666,7 +668,7 @@
     }
 
     document.dispatchEvent(new CustomEvent('fynx:terminal-header', { bubbles: true }));
-    if (publicSite) import('/assets/js/public-menu.js?v=20261229-trade-2').then(menu => menu.mount()).catch(() => {})
+    if (publicSite) import('/assets/js/public-menu.js?v=20261230-company-1').then(menu => menu.mount()).catch(() => {})
       .finally(() => { publicMounted = true; revealMasthead(); });
     phone?.then(navigation => navigation?.mount({ element, link, brandMark, workspaceNav }))
       .finally(()=>document.documentElement.classList.remove('phone-boot'));

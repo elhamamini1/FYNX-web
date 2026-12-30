@@ -30,6 +30,7 @@ const current = [page + location.search + location.hash, page + location.hash, p
 function sectionList(group, host) {
   const list = make('div','fw-links');
   for (const {label,path,searchOnly,keywords} of group.entries) {
+    if (window.FynxEditorial?.excludes(path)) continue;
     const a = make('a','',label);
     a.href = path;
     if (keywords) a.dataset.keywords = keywords;
@@ -228,8 +229,10 @@ export function mount() {
   const member = actions.querySelector('.terminal-account-profile,[data-account-compact],#publicAccountLinks,#avatarInitials,a[href="/profile"]');
   const memberGroup = Array.from(actions.children).find(item => item.contains(member));
   const avatar = memberGroup?.querySelector(':scope > #avatarInitials');
-  if (avatar && memberGroup.matches('.terminal-account')) memberGroup.insertBefore(trade, avatar);
-  else actions.insertBefore(trade, memberGroup || null);
+  if (!window.FynxEditorial?.active) {
+    if (avatar && memberGroup.matches('.terminal-account')) memberGroup.insertBefore(trade, avatar);
+    else actions.insertBefore(trade, memberGroup || null);
+  }
   if (!header.querySelector('.terminal-account-profile, #publicAccountLinks a,[data-account-compact],a[href="/profile"]')) {
     const link = make('a','terminal-account-profile','My Account');
     link.href = '/profile';

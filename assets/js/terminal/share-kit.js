@@ -10,11 +10,6 @@ window.FynxShareKit = (() => {
   const mark=(x,y,size,c,w=3.4)=>`<g transform="translate(${x} ${y}) scale(${size/38})" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"><path d="M3 32C3 18 11 3 17 3c9 0 8 15-1 24L7 34M14 5c-3 10 0 20 12 28"/></g>`;
   function rng(seed){let a=seed;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
   const wrap=(bg,body,label)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 850" width="1100" height="850" role="img" aria-label="${label}"><rect width="1100" height="850" fill="${bg}"/>${body}</svg>`;
-  // Signature block. The script lines are stand-ins until the real signatures are supplied.
-  function sign(x,y,who,role,o){const w=o.w||230,mid=o.a==='middle',tx=mid?x+w/2:x,an=mid?'middle':'';
-    return T(tx+(mid?0:4),y-12,who,{f:who[0]==='E'?'Mrs Saint Delafield':'Herr Von Muellerhoff',fb:'cursive',s:who[0]==='E'?(w<250?52:56):(w<250?50:54),c:o.ink,a:an})+`<path d="M${x} ${y}h${w}" stroke="${o.line}" stroke-width="1.2"/>`+T(tx,y+24,who,{f:o.f,fb:o.fb,s:17,w:600,c:o.c,a:an})+T(tx,y+45,role,{f:o.f2||o.f,fb:o.fb,s:14,c:o.sub,a:an});}
-  const CEO='Chief Executive Officer',CFO='Chief Financial Officer';
-
   /* The certificate: the Terminal after hours, with 36 candles, one for each lesson. */
   function night(d){const A='#ffb000',r=rng(11);let p=0,c='';const step=1100/36;
     const pts=[...Array(36)].map((_,i)=>{const o=p;p+=((r()-.36)*34);return [o,p,r()*16,r()*16,i];});const lo=Math.min(...pts.map(q=>Math.min(q[0],q[1]))),hi=Math.max(...pts.map(q=>Math.max(q[0],q[1]))),Y=v=>842-(v-lo)/(hi-lo)*330-20;
@@ -28,8 +23,8 @@ window.FynxShareKit = (() => {
     ${T(60,232+name*1.12,d.name,{s:name,w:600,c:'#fff',ls:-name*.025})}
     ${T(64,412,'finished all 36 lessons of the FYNX Terminal Course,',{s:24,c:'#d5dbd7'})}${T(64,446,'from the first chart to the hardest tools.',{s:24,c:'#d5dbd7'})}
     ${T(64,512,d.date,{f:'IBM Plex Mono',fb:'monospace',s:18,c:'#fff'})}
-    ${sign(64,690,'Elham Amini',CEO,{ink:'#fff',line:'#56605a',c:'#fff',sub:'#a9b2ad'})}${sign(334,690,'Romal Amini',CFO,{ink:'#fff',line:'#56605a',c:'#fff',sub:'#a9b2ad'})}
-    ${T(64,800,'FYNX LLC. Course completion only, not a professional license.',{s:14,c:'#a9b2ad'})}`,'FYNX certificate, dark Terminal design');}
+    ${T(64,672,'Issued by',{s:18,c:'#a9b2ad'})}${T(64,710,'FYNX Finance World Inc.',{s:30,w:600,c:'#fff'})}
+    ${T(64,800,'This certificate records course completion only. It does not confer a professional license.',{s:14,c:'#a9b2ad'})}`,'FYNX certificate, dark Terminal design');}
 
   /* Member card: 1200 x 630, the size social apps show in full. d: {name, handle, headline, bio, chips[], since, graduate, photo} */
   function lines(text, max, count) { const out = []; let line = ''; for (const w of String(text || '').trim().split(/\s+/)) { if (!w) continue; const next = line ? line + ' ' + w : w; if (next.length > max && line) { out.push(line); line = w; } else line = next; } if (line) out.push(line); if (out.length > count) { out.length = count; out[count - 1] = out[count - 1].replace(/[\s.,;:]*$/, '') + '…'; } return out.map(l => l.length > max + 6 ? l.slice(0, max + 5) + '…' : l); }
@@ -50,7 +45,7 @@ window.FynxShareKit = (() => {
   }
 
   /* --- files --------------------------------------------------------------------------------------------- */
-  const FONTS = [['Inter Tight', 'inter-tight', [400, 500, 600, 700, 800]], ['IBM Plex Mono', 'ibm-plex-mono', [400, 500]], ['Mrs Saint Delafield', 'mrs-saint-delafield', [400]], ['Herr Von Muellerhoff', 'herr-von-muellerhoff', [400]]];
+  const FONTS = [['Inter Tight', 'inter-tight', [400, 500, 600, 700, 800]], ['IBM Plex Mono', 'ibm-plex-mono', [400, 500]]];
   const cache = new Map();
   const dataURL = blob => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = no; f.readAsDataURL(blob); });
   const font = file => { if (!cache.has(file)) cache.set(file, fetch('/assets/fonts/share/' + file + '.woff2').then(r => { if (!r.ok) throw Error('Font ' + r.status); return r.blob(); }).then(dataURL).catch(e => { cache.delete(file); throw e; })); return cache.get(file); };

@@ -10,7 +10,7 @@ module.exports = [
   ]},
   {id:'company',title:'The company',items:[
     item('About FYNX','/about.html','Our story, purpose and the ecosystem we are building.'),
-    item('Meet the founder','/founder.html','The person and thinking behind FYNX.'),
+    item('Founder','/founder.html','Why FYNX was founded.'),
     item('Public roadmap','https://roadmap.fynxfinanceworld.com/','Follow what is being built and what comes next.'),
     item('Contact & support','/contact.html','Get in touch with the FYNX team.'),
     item('Careers','/careers.html','Open roles, when there are any, and how to introduce yourself.'),
@@ -40,7 +40,7 @@ module.exports = [
     item('Compare financial products','/compare','Compare providers and calculate the cost of your own offers.'),
     item('My briefing','/briefings','Build a personal reading and listening list with market research and learning tools.'),
     item('Advisor guides','/advisor','Prepare for client meetings and print discussion guides.'),
-    item('FYNX Funded','https://www.fynxfunded.com/','Simulated trading evaluations and account tools. New purchases are paused; the free FYNXnews Trade demo is open.','Purchases paused'),
+    item('FYNX Funded','https://www.fynxfunded.com/','FYNX charges fees for simulated trading evaluations on a separate site. New purchases are paused. The Trade simulator is free.','Purchases paused'),
     item('FYNX Finance World Wallet','/wallet/','Use free crypto safety tools and join the waitlist. In development. No wallets or real transactions are available yet.','In development'),
     item('Fynx Money','https://elhamamini1.github.io/fynx-finance-world/','Follow money-management development for traders. Real bank connections are not available.','Early-access waitlist'),
     item('FYNX Pro','/pro.html','Explore advanced tools, membership features and plans.'),

@@ -35,6 +35,9 @@ test('every configured public product has static content, unique metadata, canon
    const built=transform(legacy,p);
    assert.doesNotMatch(built,/data-product-seo|product-seo\.css|product-seo:start/);
    assert.equal(transform(built,p),built);
+  }else if(p.file==='founder.html'){
+   assert.equal(d.querySelectorAll('[data-product-seo]').length,0);
+   assert(d.querySelector('blockquote'));
   }else{
    assert.equal(d.querySelectorAll('[data-product-seo]').length,1,p.file);
    assert(d.querySelector('[data-product-seo] h2'),p.file);

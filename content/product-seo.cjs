@@ -37,10 +37,9 @@ const keywords = {
     ],
     "intent": "company"
   },
-  "Meet the founder": {
+  "Founder": {
     "primaryKeyword": "FYNX founder",
     "secondaryKeywords": [
-      "Elham Amini",
       "FYNX company background"
     ],
     "intent": "company"
@@ -816,9 +815,7 @@ const hubs = [
  ['about.html','Financial Research, Trading Tools and Education at FYNX','Learn what FYNX Finance World provides, how its tools fit together and where to find product availability and support.',['About FYNX'],'information','Company','company','Readers checking the company and scope behind the tools.',
   [['Find the right product boundary','FYNX brings together tools for calculations, market research, learning and personal trading records. Each product has its own access, source and model boundaries. The public directory identifies the relevant destination so that an active calculator is not confused with a roadmap item or an account service.']],
   [['Where can I check a product’s availability?','Use its dedicated page and the product directory. Status labels distinguish active public tools, account requirements, paid features and products still in preview or on a waitlist.'],['Where should a product question go?','Use Contact & support and include the relevant page, what you expected and what happened. Avoid sending private credentials through a general inquiry.']],['/products','/contact','/founder']],
- ['founder.html','FYNX Founder and Product Background','Read the founder’s background and the product context behind FYNX Finance World.',['Meet the founder'],'information','Company','company','Readers looking for the named founder and the existing company story.',
-  [['Connect the story with the product','Use this biography alongside the About page and public product directory to understand the context behind the tools. Current product pages describe the implemented capabilities and limits; the founder story is background rather than evidence of an investment result.']],
-  [['Where can I see the current product range?','The product directory groups public tools, research, learning, account workflows and external FYNX products with their availability.'],['How can I contact FYNX?','Use the official Contact & support page for a product question or the partnerships page for a concrete business proposal.']],['/about','/contact','/partnerships']],
+ ['founder.html','Founder','Why FYNX Finance World brings market news, research and trading tools together for independent traders.',['Founder'],'information','Company','company','Why FYNX was founded.',[],[],['/about','/contact']],
  ['contact.html','Financial Tools Support and FYNX Contact','Contact FYNX about a product question, account issue or website problem, and find the separate route for partnership inquiries.',['Contact & support'],'information','Company','company','Users who need help with a specific FYNX page or workflow.',
   [['Make a support request reproducible','Include the page address, device or browser, the step you took and the message you saw. For a calculator discrepancy, provide only non-sensitive sample inputs and the expected arithmetic. Account passwords, API secrets and full financial statements do not belong in a general contact message.']],
   [['What should I include about a broken calculator?','Name the tool and give a small, non-sensitive example of inputs, the result shown and what you expected. This is more useful than a claim that every result is wrong.'],['Where do advertising or integration proposals go?','Use the dedicated partnership inquiry page to describe the organization, scope and proposed relationship.']],['/partnerships','/about','/accessibility']],

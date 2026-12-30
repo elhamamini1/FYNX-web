@@ -121,7 +121,7 @@ html body footer#fynx-footer {
 /* Nine groups: eight fill a 4 by 2 grid and the long last one (Company & help) runs beside both rows. */
 @media(min-width:1061px){
  #fynx-footer nav.ff-nav {grid-template-columns:repeat(5,minmax(0,1fr))}
- #fynx-footer .ff-group:last-child {grid-column:5;grid-row:1/span 2}
+ #fynx-footer .ff-group:last-child:nth-child(odd) {grid-column:5;grid-row:1/span 2}
 }
 @media(max-width:700px),(pointer:coarse){#fynx-footer .ff-wrap a {min-height:44px!important}}
 @media(max-width:700px){

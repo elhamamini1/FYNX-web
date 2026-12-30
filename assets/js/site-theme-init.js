@@ -1,5 +1,13 @@
 /* Run before page-specific scripts so the first render uses the saved theme. */
 (() => {
+  // The same rule applies to desktop, iPhone, product search and the footer.
+  const publicPath = (window.location?.pathname || '/').replace(/^\/[a-z]{2}(?:-[a-z0-9]+)?(?=\/)/i, '').replace(/\.html$/, '');
+  const editorial = /^\/(?:learn|research|intelligence|news|resources|schools|trading-glossary|trading-quizzes|trading-psychology|risk-management|market-analysis|finance-map|personal-finance|corporate-finance|public-finance|financial-system|explainers|originals|opinion|macro-desk|quant-analyst|edge-radar|tools\/(?:research-[^/]+|financial-research-assistant))(?:\/|$)/.test(publicPath);
+  window.FynxEditorial = {
+    active: editorial,
+    excludes: href => editorial && /^(?:https?:\/\/(?:www\.)?fynxfunded\.com|\/partners(?:\.html)?)(?:[/?#]|$)/i.test(href)
+  };
+
   // Start fetching the existing phone shell before deferred navigation runs.
   if (/\biPhone\b/i.test(navigator.userAgent) && window.top === window.self && window.HTMLDialogElement?.prototype.showModal) {
     document.documentElement.classList.add('fynx-iphone','phone-boot');
