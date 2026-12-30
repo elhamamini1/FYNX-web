@@ -1,0 +1,28 @@
+.pp-body .ppt-root { min-width:0; display:flex; flex-flow:column; flex:1 0 auto; font-variant-numeric:tabular-nums }
+.pp-body .ppt-data { min-width:0; display:flex; flex-flow:column; flex:1 0 auto; align-items:stretch }
+.pp-body .ppt-tools { display:flex; align-items:center; flex-wrap:wrap; gap:4px; padding:5px 6px }
+.pp-body .ppt-tools:empty { display:none }
+.pp-body .ppt-tools b,.pp-body .ppt-note { overflow-wrap:anywhere }
+.pp-body .ppt-note { margin:0; padding:5px 7px; line-height:1.4; color:var(--pp-muted) }
+.pp-body .ppt-address { min-width:100px; flex:1 1 135px; max-width:100% }
+.pp-body .ppt-toggle { display:flex; gap:2px; flex-wrap:wrap }
+.pp-body .ppt-root > .ppt-toggle { padding:0 6px 5px }
+.pp-body .ppt-scroll { min-width:0; flex:1 0 104px; height:0; overflow:auto; overscroll-behavior:contain }
+.pp-body .ppt-table { width:100%; white-space:nowrap }
+.pp-body .ppt-table :is(th,td) { text-align:right }
+.pp-body .ppt-table :is(th,td):first-child { text-align:left }
+.pp-body .ppt-table th { position:sticky; top:0; z-index:1; background:var(--pp-bg) }
+.pp-body .ppt-table .ppt-link { color:var(--pp-accent); border:0; background:none; min-height:20px; max-width:16ch; padding:1px 2px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; text-align:left; unicode-bidi:isolate }
+.pp-body .ppt-link:hover { text-decoration:underline }
+.pp-body .ppt-name { display:flex; gap:5px; align-items:center }
+.pp-body .ppt-name > span { width:3ch; text-align:right; color:var(--pp-muted) }
+.pp-body .ppt-badges { display:flex; gap:1px; background:var(--pp-line); border-block:1px solid var(--pp-line); flex-wrap:wrap }
+.pp-body .ppt-badges > div { flex:1 1 76px; display:grid; gap:3px; padding:5px 7px; background:var(--pp-bg) }
+.pp-body .ppt-badges > div > span { color:var(--pp-muted); font-size:.91em; white-space:nowrap }
+.pp-body .ppt-badges b { color:var(--pp-fg); font-weight:600 }
+.pp-body .ppt-more { margin:6px }
+.pp-body .ppt-trace { flex:1; display:flex; flex-flow:column; padding:6px; min-height:150px }
+.pp-body .ppt-trace:focus-visible { outline:1px solid var(--pp-accent); outline-offset:-1px }
+.pp-body .ppt-chart { width:100%; height:124px; flex:1; max-height:380px; cursor:crosshair }
+.pp-body .ppt-readout { color:var(--pp-fg) }
+.pp-body .ppt-axis { display:flex; justify-content:space-between; color:var(--pp-muted); font-size:.9em }
