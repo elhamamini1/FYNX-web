@@ -15,7 +15,9 @@
   rotationToggle.setAttribute('data-fw-rotation-toggle', '');
   footer.append(rotationToggle);
   const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-  let userPaused = Boolean(motion?.matches);
+  // Keep the prices in view until the visitor opts in to automatic changes.
+  let userPaused = terminal.hasAttribute('data-fw-start-paused') || Boolean(motion?.matches);
+  let started = !userPaused;
   let index = Math.max(0, tabs.findIndex(tab => tab.getAttribute('aria-selected') === 'true'));
   let visible = !('IntersectionObserver' in window), timer = null, suspended = false;
   let pointerReading = false;
@@ -29,9 +31,9 @@
     const focusWithin = terminal.contains(document.activeElement) && document.activeElement !== rotationToggle;
     const paused = suspended || userPaused || pointerReading || !visible || document.hidden || focusWithin;
     terminal.classList.toggle('fw-paused', Boolean(paused));
-    rotationToggle.textContent = userPaused ? 'Resume rotation' : 'Pause rotation';
+    rotationToggle.textContent = userPaused ? (started ? 'Resume rotation' : 'Start rotation') : 'Pause rotation';
     rotationToggle.setAttribute('aria-label', userPaused
-      ? 'Resume automatic Market Desk rotation'
+      ? (started ? 'Resume' : 'Start') + ' automatic Market Desk rotation'
       : 'Pause automatic Market Desk rotation');
     if (!paused) {
       if (wasPaused) {
@@ -53,6 +55,7 @@
   }
   rotationToggle.addEventListener('click', () => {
     userPaused = !userPaused;
+    if (!userPaused) started = true;
     sync();
   });
   tabs.forEach((tab, i) => {

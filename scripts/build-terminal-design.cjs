@@ -25,12 +25,16 @@ for (const page of pages) {
   html = html.replace(/<!-- terminal-navigation:start -->[\s\S]*?<!-- terminal-navigation:end -->\s*/g, '');
   html = html.replace(/<body\b([^>]*)>/, (tag, attrs) =>
     /\bdata-fynx-terminal(?:[\s=>]|$)/.test(attrs) ? tag : `<body${attrs} data-fynx-terminal>`);
-  const component = page === 'index.html' ? 'terminal-landing' : 'terminal-workspace';
+  const landing = page === 'index.html';
+  const component = landing ? 'terminal-landing' : 'terminal-workspace';
   const hasHeader = !/data-fynx-section="TOOLS"/.test(html);
   const sourceData = /src=["'][^"']*market-intelligence-data\.js/.test(html) ? '' : '<script src="/assets/js/market-intelligence-data.js?v=20261030-r1" defer></script>\n';
   const readerClient=html.includes('src="/assets/js/news-reader-links.js')?'':'<script src="/assets/js/news-reader-links.js?v=20261102-r1" defer></script>\n';
   const foundation=readerClient+(html.includes('src="/assets/js/newsroom-editions.js')?'':'<script src="/assets/js/newsroom-editions.js?v=20261030-r1" defer></script>\n')+(html.includes('src="/assets/js/news-preferences.js')?'':'<script src="/assets/js/news-preferences.js?v=20261103-r1" defer></script>\n')+(html.includes('src="/assets/js/newsroom-media.js')?'':'<script src="/assets/js/newsroom-media.js?v=20261030-r1" defer></script>\n');
-  const shared = hasHeader ? `${foundation}<link rel="stylesheet" href="/assets/css/terminal-header.css?v=20261030-r1">\n${sourceData}<script src="/assets/js/terminal-market-data.js?v=20261030-r1" defer></script>\n<script src="/assets/js/terminal-header.js?v=20261030-r1" defer></script>\n<script src="/assets/js/terminal-market-ui.js?v=20261030-r1" defer></script>\n` : '';
+  // Keep the stricter homepage quote policy independently cacheable from the shared shell.
+  const landingPin = landing ? '&amp;landing=20261229-1' : '';
+  const coverage = landing && !html.includes('/assets/js/coverage.js') ? '<script src="/assets/js/coverage.js" defer></script>\n' : '';
+  const shared = hasHeader ? `${foundation}<link rel="stylesheet" href="/assets/css/terminal-header.css?v=20261030-r1">\n${coverage}${sourceData}<script src="/assets/js/terminal-market-data.js?v=20261030-r1" defer></script>\n<script src="/assets/js/terminal-header.js?v=20261030-r1${landingPin}" defer></script>\n<script src="/assets/js/terminal-market-ui.js?v=20261030-r1${landingPin}" defer></script>\n` : '';
   const home = page === 'index.html' ? '<link rel="stylesheet" href="/assets/css/terminal-home.css?v=20261030-r1">\n<script src="/assets/js/terminal-landing-live.js?v=20261030-r1" defer></script>\n' : page === 'home.html' ? '<link rel="stylesheet" href="/assets/css/terminal-home.css?v=20261030-r1">\n<link rel="stylesheet" href="/assets/css/fynx-calendar.css?v=20261030-r1">\n<script src="/assets/js/fynx-calendar.js?v=20261120-audit-1" defer></script>\n<script src="/assets/js/terminal-home.js?v=20261030-r1&amp;briefing=focus-1" defer></script>\n<script src="/assets/js/home-movers.js?v=20261030-r1" defer></script>\n' : '';
   const refinements = hasHeader && page !== 'home.html' ? '<link rel="stylesheet" href="/assets/css/terminal-pages.css?v=20261030-r1">\n<script src="/assets/js/terminal-pages.js?v=20261030-r1" defer></script>\n' : '';
   const news = page === 'news.html' ? '<link rel="stylesheet" href="/assets/css/terminal-news.css?v=20261030-r1">\n' : '';
@@ -38,7 +42,15 @@ for (const page of pages) {
   // transition. Opt out before the browser snapshots an account page.
   const account = ['profile.html','account-settings.html','security.html','notifications.html','preferences.html'].includes(page)
     ? '<style>@view-transition { navigation: none; }</style>\n' : '';
-  const assets = `<!-- terminal-design:start -->\n<link rel="stylesheet" href="/assets/css/terminal-shell.css?v=20261028">\n<link rel="stylesheet" href="/assets/css/${component}.css?v=20261028">\n${shared}${home}${refinements}${news}${account}${page === 'index.html' ? '<link rel="stylesheet" href="/assets/css/landing-media.css?v=20261120-media-1">\n' : ''}<!-- terminal-design:end -->\n`;
+  // The presentation pass that follows this generator pins the managed assets.
+  const landingMedia = landing ? `<link rel="stylesheet" href="/assets/css/landing-media.css?v=20261207-app-prompt-dismiss-1">
+<link rel="stylesheet" href="/assets/css/landing-real.css">
+<link rel="stylesheet" href="/assets/css/landing-trust.css?v=20261227-trust-1">
+<link rel="stylesheet" href="/assets/css/fynx-tv.css">
+<script src="/assets/js/fynx-tv.js" defer></script>
+<script src="/assets/js/landing-numbers.js" defer></script>
+` : '';
+  const assets = `<!-- terminal-design:start -->\n<link rel="stylesheet" href="/assets/css/terminal-shell.css?v=20261028">\n<link rel="stylesheet" href="/assets/css/${component}.css?v=20261028">\n${shared}${home}${refinements}${news}${account}${landingMedia}<!-- terminal-design:end -->\n`;
   html = html.replace('</head>', assets + (page.startsWith('edge-radar/') ? '<link rel="stylesheet" href="/assets/css/edge-radar.css">\n' : page === 'quant-analyst.html' ? '<link rel="stylesheet" href="/assets/css/quant-analyst.css">\n' : '') + '</head>');
   if (!/data-fynx-layout="workspace"/.test(html) && !/data-fynx-section="TOOLS"/.test(html)) {
     const active = ['workspace.html','profile.html','account-settings.html','security.html','notifications.html','preferences.html'].includes(page) ? '/profile.html' : page.startsWith('edge-radar/') ? '/edge-radar/' : page.startsWith('tools/') ? '/tools/research-desk.html' : `/${page}`;

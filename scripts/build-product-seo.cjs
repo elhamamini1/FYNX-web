@@ -32,11 +32,15 @@ function transform(source,p){
  if(h1&&!h1.children.length&&(!h1.id||learningTitle)&&!['index.html','terminal.html'].includes(p.file)){
   const loc=dom.nodeLocation(h1);edits.push({start:loc.startTag.endOffset,end:loc.endTag.startOffset,text:esc(p.h1)});
  }else if(!h1){const loc=dom.nodeLocation(main);edits.push({start:loc.startTag.endOffset,end:loc.startTag.endOffset,text:`<h1 class="product-seo-heading">${esc(p.h1)}</h1>`});}
- const anchor=main.querySelector('.content-area')||main;
- const loc=dom.nodeLocation(anchor),bodyEnd=loc.endTag.startOffset,bodyStart=source.slice(0,bodyEnd).trimEnd().length;edits.push({start:bodyStart,end:bodyEnd,text:'\n'+content(p)+'\n'});
+ const guide=content(p);
+ if(guide){
+  const anchor=main.querySelector('.content-area')||main;
+  const loc=dom.nodeLocation(anchor),bodyEnd=loc.endTag.startOffset,bodyStart=source.slice(0,bodyEnd).trimEnd().length;
+  edits.push({start:bodyStart,end:bodyEnd,text:'\n'+guide+'\n'});
+ }
  const existing=[...doc.querySelectorAll('script[type="application/ld+json"]')].map(n=>JSON.parse(n.textContent));
  const head=dom.nodeLocation(doc.head).endTag.startOffset;
- edits.push({start:source.slice(0,head).trimEnd().length,end:head,text:'\n'+(doc.querySelector('link[href^="/assets/css/product-seo.css"]')?'':'<link rel="stylesheet" href="/assets/css/product-seo.css">\n')+schemas(p,existing)+'\n'});
+ edits.push({start:source.slice(0,head).trimEnd().length,end:head,text:'\n'+(!guide||doc.querySelector('link[href^="/assets/css/product-seo.css"]')?'':'<link rel="stylesheet" href="/assets/css/product-seo.css">\n')+schemas(p,existing)+'\n'});
  for(const e of edits.sort((a,b)=>b.start-a.start))source=source.slice(0,e.start)+e.text+source.slice(e.end);
  dom.window.close();return source;
 }
