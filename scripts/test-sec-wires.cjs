@@ -1,0 +1,72 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const W=require('../backend/sec-wires.cjs');
+const {refresh}=require('./refresh-sec-wires.cjs');
+const {createResearchService}=require('../backend/research-data.cjs');
+const UI=require('../assets/js/terminal/sec-wires.js');
+const acc='0000000123-26-000099',day='2026-11-03',file='333-12345';
+const row={acc,day,cik:123,form:'8-K',name:'Issuer',symbols:['ISS'],items:['3.01','3.02']};
+const raw=(form,doc)=>'<SEC-HEADER>\n<ACCEPTANCE-DATETIME>20261103133001\nACCESSION NUMBER: '+acc+'\nCONFORMED SUBMISSION TYPE: '+form+'\nCENTRAL INDEX KEY: 0000000123\n</SEC-HEADER>\n<DOCUMENT><TEXT>'+doc+'</TEXT></DOCUMENT>';
+const payload={hits:{total:{value:1,relation:'eq'},hits:[{_id:acc+':main.htm',_source:{file_date:day,adsh:acc,ciks:['0000000123'],display_names:['Issuer (ISS) (CIK 0000000123)'],items:['3.01','3.02','malformed'],form:'8-K',file_type:'8-K'}}]}};
+test('SEC metadata, item codes, accession validation and multi-wire membership',()=>{
+  const {rows}=W.indexPage(payload,day);
+  assert.ok(UI.valid(rows[0]));assert.deepEqual(rows[0].items,row.items);
+  for(const k of ['secw','dlst','offr'])assert.equal(UI.expand(rows,k).length,1);
+  assert.equal(W.indexPage(payload,'2026-11-02').rows.length,0);
+  assert.throws(()=>W.indexPage({...payload,timed_out:true},day));
+  assert.throws(()=>W.archiveURL('1/../../',acc));
+  assert.throws(()=>W.archiveURL(123,'bad'));
+  assert.equal(UI.match(row,'iss',2e9,true),true);assert.equal(UI.match(row,'',2e9,false),false);
+  assert.equal(UI.match({...row,cap:2e9},'',2e9,true),false);
+});
+test('Ownership never aggregates overlapping holders, 144 keeps separate lots and null denominators',()=>{
+  const owner='<issuerCIK>123</issuerCIK>';
+  const p='<coverPageHeaderReportingPersonDetails><reportingPersonName>A &amp; B</reportingPersonName><classPercent>6.5</classPercent><reportingPersonBeneficiallyOwnedAggregateNumberOfShares>7500</reportingPersonBeneficiallyOwnedAggregateNumberOfShares></coverPageHeaderReportingPersonDetails>';
+  const r=W.details(raw('SCHEDULE 13G/A',owner+p+p.replace('A &amp; B','C')),123,acc);
+  const owners=UI.expand([{...row,...r}],'13dg');
+  assert.equal(owners.length,2);assert.equal(owners[0].shares,7500);assert.equal(owners[0].party,'A & B');assert.equal(owners[1].pct,6.5);
+  const d=W.details(raw('SCHEDULE 13D',owner+'<reportingPersonInfo><reportingPersonName>Owner</reportingPersonName><aggregateAmountOwned>0</aggregateAmountOwned><percentOfClass>0</percentOfClass></reportingPersonInfo>ownership blocker'),123,acc);
+  assert.equal(d.persons[0].shares,0);assert.ok(d.blocker);
+  const lot='<ns2:securitiesInformation><ns2:noOfUnitsSold>1000</ns2:noOfUnitsSold><ns2:noOfUnitsOutstanding>40000</ns2:noOfUnitsOutstanding><ns2:approxSaleDate>11/05/2026</ns2:approxSaleDate></ns2:securitiesInformation>';
+  const sale=raw('144',owner+lot+lot.replace('40000','0')+'<street1>Never store</street1>');
+  assert.throws(()=>W.details(sale.replace('123</issuer','456</issuer'),123,acc),/mismatch/);
+  const lots=UI.expand([{...row,...W.details(sale,123,acc)}],'f144');
+  assert.equal(lots.length,2);assert.equal(lots[0].percent,2.5);assert.equal(lots[1].percent,null);
+  assert.equal(lots[0].saleDate,'2026-11-05');assert.doesNotMatch(JSON.stringify(lots),/Never store/);
+});
+test('Matched financing terms separate amounts and exclude market quote boilerplate',()=>{
+  const t=W.financing('at-the-market offering up to $150 million. Gross proceeds of $2,300,000. Offering price is $2.40 per unit. Warrants to purchase shares.');
+  assert.deepEqual(t.tags,['ATM','Warrants']);assert.equal(t.gross,2300000);assert.equal(t.limit,150e6);assert.equal(t.price,2.4);assert.equal(t.unit,'unit');
+  assert.equal(W.financing('last sale price of $2 per share').price,undefined);
+  assert.ok(W.financing('Floating conversion price').tags.includes('Variable conversion'));
+});
+test('Registration events join only the complete file number of a single issuer',()=>{
+  const rec=(form,day,cik=123)=>({...row,form,day,cik,file});
+  const regs=UI.registrations([rec('S-3ASR','2024-02-29'),rec('424B5','2025-02-12'),rec('RW','2025-02-13',124),{...rec('424B3',day),file:file+'-01'}, {...row,form:'S-3'}]);
+  assert.equal(regs.length,3);const shelf=regs.find(g=>g.reg);assert.equal(shelf.review,'2027-02-28');assert.equal(shelf.supplements,1);assert.equal(shelf.status,'Automatic');
+  const [g]=UI.registrations([rec('S-1','2026-01-01'),rec('S-1/A','2026-01-03'),{...rec('EFFECT','2026-01-08'),effective:'2026-01-07'}]);
+  assert.equal(g.effective,'2026-01-07');assert.equal(g.amendments,1);assert.equal(g.review,undefined);
+  const [post]=UI.registrations([rec('F-3','2025-01-01'),{...rec('EFFECT',day),effective:day,registration:'POS AM'}]);
+  assert.equal(post.status,'Unconfirmed');assert.equal(post.review,undefined);
+  const [missing]=UI.registrations([rec('S-3','2025-01-01'),rec('EFFECT',day)]);
+  assert.equal(missing.status,'EFFECT');assert.equal(missing.review,undefined);
+  assert.equal(UI.indexFallback({days:{[day]:[[123,'One','144',null,acc],[124,'Two','144',null,acc]]}}).rows[0].ambiguous,true);
+});
+test('Publisher retains prior details, honors a stop response and deduplicates by accession',async()=>{
+  const now=Date.parse(day+'T20:00:00Z');let reads=0;
+  const get=async url=>url.includes('search-index')?Response.json(payload):(reads++,new Response(raw('8-K','<b>Private placement of notes</b>')));
+  const d=await refresh({now,get,sessions:1});assert.equal(d.remaining,0);assert.equal(d.rows[0].accepted,day+' 13:30:01');
+  const second=await refresh({prev:d,now,get,sessions:1});assert.equal(second.rows.length,1);assert.equal(reads,1);
+  let calls=0;
+  await assert.rejects(refresh({prev:d,now,get:async()=>{calls++;throw Object.assign(Error('Rate limited'),{status:429});}}),/Keeping/);
+  assert.equal(calls,1);
+});
+test('Research service validates identifiers and caps parsing at the first document',async()=>{
+  const sub={cik:123,name:'Issuer',filings:{recent:{form:['S-3'],filingDate:[day],fileNumber:[file],accessionNumber:[acc]}}};
+  const calls=[],service=createResearchService({fetcher:async url=>{calls.push(url);return url.endsWith('.json') ? Response.json(sub):new Response(raw('S-3','Offering price of $5 per share')+'<DOCUMENT>Floating conversion price</DOCUMENT>');}});
+  await assert.rejects(service.query({action:'capital',cik:'-1'}));
+  await assert.rejects(service.query({action:'terms',cik:123,accession:'bad'}));assert.equal(calls.length,0);
+  assert.equal((await service.query({action:'capital',cik:123})).rows[0].file,file);
+  const q={action:'terms',cik:'123',accession:acc},t=await service.query(q);
+  assert.deepEqual(t.tags,[]);assert.equal(t.price,5);assert.equal(await service.query(q),t);assert.equal(calls.length,2);
+});

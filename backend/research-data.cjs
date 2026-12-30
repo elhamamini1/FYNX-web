@@ -1,10 +1,11 @@
 'use strict';
 const C=require('./research-core.cjs'),E=require('./earnings-core.cjs'),F=require('./filings-core.cjs'),K=require('./investor-kit-core.cjs'),I=require('./insiders-core.cjs'),S=require('./statements-core.cjs');
+const W=require('./sec-wires.cjs');
 const SEC_AGENT='FYNX Finance World Research https://www.fynxfinanceworld.com/contact.html';
 
 function createResearchService({fetcher=fetch,now=()=>Date.now()}={}) {
   const cache=new Map(),pending=new Map();let secTail=Promise.resolve(),lastSEC=0,secPause=0;
-  async function body(url,limit=12000000,accept='application/json',extra={}) {
+  async function body(url,limit=12000000,accept='application/json',extra={},reader) {
     const sec=/^https:\/\/(data|www|efts)\.sec\.gov\//.test(url);
     if(sec) {
       if(now()<secPause)throw Error('SEC requested a pause. Please retry in a minute.');
@@ -13,6 +14,7 @@ function createResearchService({fetcher=fetch,now=()=>Date.now()}={}) {
     }
     const response=await fetcher(url,{signal:AbortSignal.timeout(14000),headers:{Accept:accept,'User-Agent':sec?SEC_AGENT:'FYNX-FinanceWorld/1.0',...extra}});
     if(!response.ok){if(sec&&[403,429].includes(response.status))secPause=now()+60000;throw Error(sec?'SEC data is temporarily unavailable. Try again later or open SEC directly.':'Market data is temporarily unavailable. Try again later.');}
+    if(reader)return reader(response);
     if(Number(response.headers.get('content-length'))>limit)throw Error('Source response is too large.');
     let text;
     if(response.body?.getReader) {
@@ -109,6 +111,18 @@ function createResearchService({fetcher=fetch,now=()=>Date.now()}={}) {
         if(symbol)try{surprises=E.parseSurprises(await json(`https://api.nasdaq.com/api/company/${encodeURIComponent(symbol)}/earnings-surprise`,400000,'application/json, text/plain, */*',{'Accept-Language':'en-US,en;q=0.9',Origin:'https://www.nasdaq.com',Referer:'https://www.nasdaq.com/'}));}catch(_){}
         return {cik,name:String(sub.name||'').slice(0,120),releases,surprises,source:'SEC EDGAR (8-K Item 2.02 releases, XBRL EPS)'+(surprises.length?'; Nasdaq consensus':''),fetchedAt:new Date(now()).toISOString()};
       });
+    }
+    if(action==='capital') {
+      if(!/^\d{1,10}$/.test(String(params.cik))||Number(params.cik)<1)throw Object.assign(Error('Choose a valid SEC company.'),{status:400});
+      const cik=Number(params.cik);
+      return cached('capital:'+cik,600000,async()=>{
+        const sub=await json(`https://data.sec.gov/submissions/CIK${String(cik).padStart(10,'0')}.json`,8000000);
+        return {...W.history(sub,cik),source:'SEC EDGAR submissions',fetchedAt:new Date(now()).toISOString()};
+      });
+    }
+    if(action==='terms') {
+      const cik=params.cik, acc=String(params.accession||''), url=W.archiveURL(cik,acc);
+      return cached('terms:'+url,7*86400000,async()=>W.details(await body(url,262144,'text/plain',{},W.prefix),cik,acc));
     }
     if(action==='filings') {
       if(!/^\d{1,10}$/.test(String(params.cik))||Number(params.cik)<1)throw Object.assign(Error('Choose a valid SEC company.'),{status:400});
