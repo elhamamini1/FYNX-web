@@ -303,6 +303,7 @@
     if (d) {
       st.remove();
       const all = d.rounds, bar = el('div', 'pd-bar'), out = el('div');
+      const benchmarkState = {};
       out.style.cssText = 'display:flex;flex-direction:column;gap:8px';
       if (arg === 'browse') { S.q = ''; S.kind = 'all'; }
       let limit = 100;
@@ -327,7 +328,8 @@
         const actions = el('div', 'pd-bar');
         if (rows.length > limit) actions.append(btn('Show more (' + num(rows.length - limit) + ' left)', 'fx-ql-btn', () => { limit += 100; draw(); }));
         if (rows.length) actions.append(csvBtn('fynx-private-rounds.csv', () => [d.fields, ...rows.map(r => d.fields.map(k => r[k]))]));
-        out.replaceChildren(box, card('ROUNDS', summary, actions), ...(ind.length > 1 ? [card('MONEY RAISED BY INDUSTRY', hbars(ind, usd))] : []));
+        const bench = rows.length && window.FynxCapital?.rounds(T, all, rows, benchmarkState);
+        out.replaceChildren(box, ...(bench ? [bench] : []), card('ROUNDS', summary, actions), ...(ind.length > 1 ? [card('MONEY RAISED BY INDUSTRY', hbars(ind, usd))] : []));
       };
       const change = () => { limit = 100; saveState('private', S); draw(); };
       const controls = () => bar.replaceChildren(PG.pageTabs([['co', 'Companies'], ['fund', 'Funds'], ['all', 'Both']], S.kind, v => {

@@ -1,0 +1,32 @@
+/* Capital research stays inline with the existing manager and offering lists. */
+.fx-cap{max-width:100%;min-width:0;margin:6px 0;padding:0 12px;border:1px solid var(--ln2);background:var(--p2);color:var(--tx);font-size:12px;line-height:1.5}
+.fx-cap summary{padding:10px 0;cursor:pointer;font-weight:700;color:var(--am)}
+.fx-cap summary span{display:inline-block;margin-left:12px;color:var(--mu);font-weight:400}
+.fx-cap summary:focus-visible,.fx-cap select:focus-visible{outline:2px solid var(--am);outline-offset:2px}
+.fx-cap .pd-bar{margin:8px 0 12px;gap:10px 16px}
+.fx-cap .pd-bar>div{max-width:100%;min-width:0}
+.fx-cap .pd-bar label{display:flex;min-width:0;flex:0 1 auto;flex-direction:column;align-items:stretch;gap:3px}
+html body.fx-terminal .fx-cap select{min-height:34px;max-width:min(100%,360px);padding:4px 10px;background:#000!important;color:var(--tx)!important;border:1px solid var(--ln2)!important;color-scheme:dark;font:500 12px 'IBM Plex Mono',monospace}
+html body.fx-terminal .fx-cap p{margin:10px 0;color:var(--mu);font-size:12px;overflow-wrap:anywhere}
+html body.fx-terminal .fx-cap h4{margin:12px 0 6px;font:600 12px 'IBM Plex Mono',monospace;color:var(--tx)}
+.fx-cap .pd-scroll{width:100%;max-height:380px}
+.fx-cap .pd-tbl{min-width:max-content}
+.cap-meter{position:relative;display:inline-block;width:120px;text-align:right}
+.cap-meter i{position:absolute;inset:0 auto 0 0;background:var(--am);opacity:.24;border-right:2px solid var(--am)}
+.cap-meter b{position:relative;padding-right:5px}
+.cap-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;border:1px solid var(--ln);background:var(--ln)}
+.cap-stats div{display:flex;flex-direction:column;background:var(--p2);padding:10px;overflow-wrap:anywhere}
+.cap-stats strong{margin-top:auto;color:var(--tx);font:600 clamp(13px,3vw,21px) 'IBM Plex Mono',monospace}
+.cap-stats div:first-child strong{color:var(--am)}
+.cap-stats small{color:var(--mu);font-size:11px}
+@media(max-width:640px){
+  .fx-cap{padding:0 8px}
+  .fx-cap summary{display:list-item!important}
+  .fx-cap summary span{display:block;margin:2px 0 0 14px}
+  .fx-cap .pd-bar label,.fx-cap .pd-bar>div{width:100%}
+  html body.fx-terminal .fx-cap select{font-size:16px;min-height:44px;max-width:100%;width:100%}
+  .cap-stats div{padding:6px}
+  .cap-stats div:first-child{grid-column:1/-1}
+  .cap-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fx-cap .pd-bar a{display:inline-flex;align-items:center;min-height:40px}
+}

@@ -217,7 +217,10 @@
     return tb;
   }
   function csv(asset, rows) {
-    const cols = COLS[asset], lines = [cols.map(c => c[1]).join(',')];
+    downloadRows(asset, rows, COLS[asset]);
+  }
+  function downloadRows(asset, rows, cols) {
+    const lines = [cols.map(c => c[1]).join(',')];
     const cell = value => {
       const numeric = typeof value === 'number' && Number.isFinite(value);
       const raw = Array.isArray(value) ? value.join(' ') : String(value ?? '');
@@ -262,6 +265,7 @@
     }
     const pre = el('div', 'fx-chips sc-presets');
     PRESETS[st.asset].forEach(([id, label, f, s]) => { const b = btn(label, 'fx-chip' + (st.preset === id ? ' on' : ''), () => setSt({preset: id, f: {...f, ...(st.f.q ? {q: st.f.q} : {})}, sort: s, limit: 100})); b.setAttribute('aria-pressed', String(st.preset === id)); pre.append(b); });
+    if (st.asset === 'stocks' && T.mountSignals) pre.append(PG.go('Technical signals', 'signals'));
     const saved = savedScans().filter(x => x.asset === st.asset);
     saved.forEach(x => { const b = btn('★ ' + x.name, 'fx-chip sc-saved' + (st.preset === 'saved:' + x.name ? ' on' : ''), () => setSt({preset: 'saved:' + x.name, f: x.f, sort: x.sort, limit: 100}), 'Saved scan ' + x.name); pre.append(b); });
     host.append(pre);
@@ -299,6 +303,9 @@
     const all = rowsFor(st.asset), hits = sortRows(apply(all, f, st.asset), st.sort, st.asset);
     const bar = el('div', 'sc-bar');
     bar.append(el('b', '', `${hits.length.toLocaleString()} of ${all.length.toLocaleString()} ${st.asset === 'markets' ? 'markets' : st.asset === 'crypto' ? 'assets' : st.asset === 'etfs' ? 'ETFs' : 'stocks'} match`));
+    if (st.asset === 'stocks' && hits.length && T.chartMatches) {
+      bar.append(btn('Chart matches', 'fx-chip', () => T.chartMatches(hits.map(r => r.sym), 'Scanner')));
+    }
     bar.append(btn('Save scan', 'fx-chip', () => {
       const input = prompt('Name this scan', PRESETS[st.asset].find(p => p[0] === st.preset)?.[1] || 'My scan');
       // Use the same displayed name for replacement, storage and selection.
@@ -324,6 +331,7 @@
 
   // Command line: SCAN · SCAN CRYPTO · SCAN AI3 · SCAN PENNY …
   T.PAGE_NAMES.push('SCAN');
+  T.exportSignalRows = (rows, cols) => downloadRows('signals', rows, cols);
   T.loadScanner = load; // Scanner and heat maps share the cache and any in-flight request.
   // Panel: the last scan's top results.
   T.PANELS.scan = ['SCAN', 'Market scanner', 'scan'];

@@ -68,7 +68,7 @@
       const list = [...qWant].slice(0, 25); list.forEach(s => qWant.delete(s));
       try {
         const d = await T.fnMarket({op: 'quotes', symbols: list.join(',')});
-        for (const [s, x] of Object.entries(d?.quotes || {})) if (finite(x?.price)) QC.set(s, {price: x.price, changePercent: finite(x.changePercent) ? x.changePercent : null, previousClose: x.previousClose, dayHigh: x.dayHigh, dayLow: x.dayLow, high52: x.high52, low52: x.low52, volume: x.volume, name: x.name, asOf: x.asOf, source: 'Yahoo Finance (delayed)', delayed: true, at: Date.now()});
+        for (const [s, x] of Object.entries(d?.quotes || {})) if (finite(x?.price)) QC.set(s, {price: x.price, changePercent: finite(x.changePercent) ? x.changePercent : null, previousClose: x.previousClose, dayHigh: x.dayHigh, dayLow: x.dayLow, high52: x.high52, low52: x.low52, volume: x.volume, name: x.name, currency: x.currency, asOf: x.asOf, source: 'Yahoo Finance (delayed)', delayed: true, at: Date.now()});
         for (const s of list) if (!QC.has(s)) QC.set(s, {price: null, at: Date.now()});
         return true;
       } catch (e) { T.report('studio-quotes', e); for (const s of list) QC.set(s, {price: null, at: Date.now()}); return false; }

@@ -119,8 +119,12 @@
     const bar = el('div', 'pg-toolbar'), box = el('div', 'pg-chart'), info = el('p', 'pg-note'), msg = el('p', 'pg-measure', '');
     // Keep the current chart in the history stack. Closing it first queues a Back that would close the new chart.
     host.append(PG.chips([btn(`Load every box for ${shortOf(sym)} ▸`, 'fx-chip fx-chip-link pg-primary', () => T.setSymbol({symbol: sym})), PG.go('Security page', 'des', sym), btn('Change market ▸', 'fx-chip fx-chip-link', () => T.openFinder({title: 'Chart a market', onPick: m => T.openPage('chart', m.symbol)}))]), bar, msg, box, info);
-    const data = await T.symHistory(sym, '5y'); if (!alive()) return;
+    const updateSessions = T.chartResearch?.(host, alive, sym);
+    const daily = T.dailyChartHistory || (ticker => T.symHistory(ticker, '5y'));
+    const data = await daily(sym); if (!alive()) return;
     if (!data?.rows?.length) { box.append(el('p', 'fx-empty', 'Daily history is not available for this market.')); return; }
+    const available = RANGES.filter(([n],i) => i === 0 || data.rows.length >= n);
+    if (data.rows.length < range) range = available.at(-1)[0];
     const compareList = () => read(cmpKey, ['SPY']).filter(s => typeof s === 'string' && /^[A-Za-z0-9.\-=^&]{1,24}$/.test(s));
     const cmpList = () => compareList().filter(s => s !== sym).slice(0, 5);
     const chartControl = (control, key) => { control.dataset.chartControl = key; return control; };
@@ -132,7 +136,7 @@
     const drawBar = () => {
       const active = bar.ownerDocument?.activeElement, key = active && bar.contains(active) ? active.dataset.chartControl : null;
       bar.replaceChildren(
-        chartTabs('range', RANGES.filter(([k], i) => i === 0 || data.rows.length > RANGES[i - 1][0]), range, v => { range = v; drawBar(); render(); }),
+        chartTabs('range', available, range, v => { range = v; drawBar(); render(); }),
         chartTabs('mode', [['price', 'Price'], ['compare', 'Compare %']], mode, v => { mode = v; drawBar(); render(); })
       );
       if (mode === 'price') {
@@ -156,18 +160,32 @@
     const render = async () => {
       const version = ++renderVersion;
       box.replaceChildren(); msg.textContent = '';
+      updateSessions?.(data.rows, range, mode);
       if (mode === 'price') {
         const rows = data.rows.slice(-range);
         priceChart(box, rows, sym, {drawKey, tool: () => tool, onMeasure: t => { msg.textContent = t; }});
         const first = rows[0].close, last = rows.at(-1).close, hi = Math.max(...rows.map(r => r.high ?? r.close)), lo = Math.min(...rows.map(r => r.low ?? r.close));
-        info.textContent = `${data.source || 'Yahoo Finance'} · ${rows.length} sessions · change ${signed((last / first - 1) * 100, 2, '%')} · high ${fmt(hi, digitsOf(sym))} · low ${fmt(lo, digitsOf(sym))} · drawings follow your signed-in account`;
+        info.textContent = `${data.source || 'Yahoo Finance'} · ${rows.length} sessions · ${rows[0].date} to ${rows.at(-1).date}${rows.length < range ? ' (partial history)' : ''} · change ${signed((last / first - 1) * 100, 2, '%')} · high ${fmt(hi, digitsOf(sym))} · low ${fmt(lo, digitsOf(sym))} · drawings follow your signed-in account`;
       } else {
         info.textContent = 'Loading comparison history…';
-        const others = cmpList(), series = await Promise.all(others.map(s => T.symHistory(s, '5y')));
+        const others = cmpList(), series = await Promise.all(others.map(daily));
         // A newer mode, range or comparison list owns this chart now.
         if (!alive() || version !== renderVersion) return;
-        box.append(T.compareChart([{label: shortOf(sym), rows: data.rows}, ...series.map((d, i) => ({label: shortOf(others[i]), rows: d?.rows || []}))], (box.clientWidth || innerWidth) < 700 ? {W: 640, H: 440, sessions: range, scale: 2} : {W: 1100, H: 420, sessions: range}));
-        info.textContent = 'Each line starts at 0% on the first common day of the range; price change only.';
+        const omitted = [], lines = [{label: shortOf(sym), rows: data.rows.slice(-range)}];
+        let sharedDates = new Set(lines[0].rows.map(r => r.date));
+        series.forEach((d,i) => {
+          const rows = d?.rows?.slice(-range) || [];
+          const overlap = rows.map(r => r.date).filter(d => sharedDates.has(d));
+          if (overlap.length < 3) { omitted.push(others[i]); return; }
+          sharedDates = new Set(overlap);
+          lines.push({label: shortOf(others[i]), rows});
+        });
+        if (sharedDates.size < 3) { info.textContent = 'Not enough daily prices to compare.'; return; }
+        for (const line of lines) line.rows = line.rows.filter(r => sharedDates.has(r.date));
+        box.append(T.compareChart(lines, (box.clientWidth || innerWidth) < 700 ? {W: 640, H: 440, sessions: range, scale: 2} : {W: 1100, H: 420, sessions: range}));
+        info.textContent = 'Each line starts at 0% on the first common day. ' + sharedDates.size + ' shared sessions · ' +
+          lines[0].rows[0].date + ' to ' + lines[0].rows.at(-1).date + ' · adjusted for dividends and splits where available.' +
+          (omitted.length ? ' Insufficient matching dates for ' + omitted.join(', ') + '.' : '');
       }
     };
     drawBar(); render();

@@ -9,12 +9,31 @@ const fundamentals = {version: 1, year: 2025, companies: Object.fromEntries(stoc
 const filings = {version: 1, days: {'2026-12-23': [[9000900, 'Example Industries, Inc.', 'DEFM14A', 'proxy', '0009000900-26-000001'], [77, 'Robot Co', 'S-1', 'registration', '0000000077-26-000001'], [78, 'Zenflow, Inc.', 'D', 'other', '0000000078-26-000001']]}, tickers: {9000900: ['EXMP']}};
 const samples = {'terminal-data/scanner.json': scanner, 'terminal-data/equities.json': equities, 'fundamentals-data/fundamentals.json': fundamentals, 'market-discovery-data/filings.json': filings};
 const market = {closes: q => F.closes10y([...new Set([...q.symbols.split(','), 'SPY'])]), actions: q => F.actions(q.symbol)};
-const research = {directory: () => ({companies: stocks.slice(0, 40).map(([s, i]) => ({cik: 9000000 + i, symbol: s, name: s}))}), statements: q => F.statements(+q.cik, {bank: +q.cik === 9000901}), formd: () => ({round: {sold: 2e5, offered: 3.5e5, investors: 3, industry: 'Other Technology', state: 'OR', security: ['Debt'], firstSale: '2026-12-17'}, url: 'x'}), fulltext: () => ({total: 1, capped: false, source: 'SEC', forms: [], companies: [], hits: [{name: 'Example', tickers: ['EXMP'], cik: 1, form: '8-K', doc: '8-K', date: '2026-12-17', period: '2026-12-16', items: ['1.01'], url: 'https://www.sec.gov/x'}]})};
-const PAGES = [['stmt', 'EXMP', /Free cash flow|Revenue/], ['fchart', 'EXMP TAA', /TRAILING/], ['bands', 'EXMP', /looks (expensive|cheap|close|above|below)/], ['dvd', 'EXMP', /RAISES IN A ROW\s+21 yrs/], ['credit', 'EXMP', /9 of 9/], ['report', 'EXMP', /Financial strength/], ['scatter', undefined, /best fit/], ['relval', 'EXMP', /POSITION IN THE SECTOR/], ['deals', 'open', /Shareholder vote set/], ['deals', 'new', /MATERIAL AGREEMENT/], ['deals', 'spread', /DEAL SPREAD/], ['ipocal', undefined, /CLASS OF 2026/], ['private', undefined, /Zenflow/], ['fsearch', 'tariffs', /1 MATCHING DOCUMENT/], ['stress', undefined, /Covid crash/], ['attrib', undefined, /SECTOR BY SECTOR/], ['menu', undefined, /FILINGS, DEALS/]];
+const filing = {name: 'Example Industries, Inc.', tickers: ['EXMP'], cik: 9000900, form: '8-K', doc: '8-K',
+  accession: '0009000900-26-000002', date: '2026-12-17', period: '2026-12-16', items: ['1.01'],
+  url: 'https://www.sec.gov/Archives/edgar/data/9000900/000900090026000002/example.htm'};
+function fulltext({q}) {
+  // The merger search may return both a filing and its exhibit. They share one SEC accession.
+  const hits = q === '"Agreement and Plan of Merger"'
+    ? [filing, {...filing, doc: 'EX-2.1', url: filing.url.replace('example.htm', 'exhibit.htm')}]
+    : [filing];
+  return {total: hits.length, capped: false, source: 'SEC', forms: [], companies: [], hits};
+}
+const research = {directory: () => ({companies: stocks.slice(0, 40).map(([s, i]) => ({cik: 9000000 + i, symbol: s, name: s}))}), statements: q => F.statements(+q.cik, {bank: +q.cik === 9000901}), formd: () => ({round: {sold: 2e5, offered: 3.5e5, investors: 3, industry: 'Other Technology', state: 'OR', security: ['Debt'], firstSale: '2026-12-17'}, url: 'x'}), fulltext};
+const PAGES = [['stmt', 'EXMP', /Free cash flow|Revenue/], ['fchart', 'EXMP TAA', /TRAILING/], ['bands', 'EXMP', /looks (expensive|cheap|close|above|below)/], ['dvd', 'EXMP', /RAISES IN A ROW\s+21 yrs/], ['credit', 'EXMP', /9 of 9/], ['report', 'EXMP', /Financial strength/], ['scatter', undefined, /best fit/], ['relval', 'EXMP', /POSITION IN THE SECTOR/], ['deals', 'open', /Shareholder vote set/], ['deals', 'new', /8-K MERGER UPDATES[\s\S]*8-K · 0009000900-26-000002/], ['deals', 'spread', /DEAL SPREAD/], ['ipocal', undefined, /CLASS OF 2026/], ['private', undefined, /Zenflow/], ['fsearch', 'tariffs', /1 MATCHING DOCUMENT/], ['stress', undefined, /Covid crash/], ['attrib', undefined, /SECTOR BY SECTOR/], ['menu', undefined, /FILINGS, DEALS/]];
 const clock = `{const D=Date,t=${F.NOW},s=D.now();const N=()=>t+(D.now()-s);window.Date=class extends D{constructor(...a){a.length?super(...a):super(N())}static now(){return N()}}}`;
 for (const v of [{width: 1440, height: 900}, {width: 390, height: 844, touch: true}]) test(`every page at ${v.width}px`, {timeout: 240000}, async () => {
   const t = await open({...v, samples, market, research, before: clock}); try {
-    for (const [name, arg, want] of PAGES) { await t.go(name, arg); await t.page.waitForFunction(r => new RegExp(r).test(document.getElementById('fx-page-body').innerText), want.source, {timeout: 20000}).catch(() => {}); await t.page.waitForTimeout(250); const text = await t.text(), sp = await t.spill(), id = name + ' ' + (arg || ''); assert.match(text, want, id); assert.doesNotMatch(text, /\b(undefined|NaN|\[object|Infinity|could not load)/, id); assert.deepEqual([sp.doc, sp.bad], [0, []], id + ' stays inside the screen'); }
+    for (const [name, arg, want] of PAGES) { await t.go(name, arg); await t.page.waitForFunction(r => new RegExp(r).test(document.getElementById('fx-page-body').innerText), want.source, {timeout: 20000}).catch(() => {}); await t.page.waitForTimeout(250); const text = await t.text(), sp = await t.spill(), id = name + ' ' + (arg || ''); assert.match(text, want, id); assert.doesNotMatch(text, /\b(undefined|NaN|\[object|Infinity|could not load)/, id); assert.deepEqual([sp.doc, sp.bad], [0, []], id + ' stays inside the screen');
+      if (name === 'deals' && arg === 'new') {
+        const row = t.page.locator('#fx-page-body .pd-item');
+        assert.match(text, /Searched 2 of 2 matching documents/);
+        assert.equal(await row.count(), 1, 'one row per filing even when an exhibit also matches');
+        assert.match(await row.innerText(), /Example Industries, Inc\.[\s\S]*Material agreement[\s\S]*EXMP/);
+        assert.equal(await row.locator('a').getAttribute('href'),
+          'https://www.sec.gov/Archives/edgar/data/9000900/000900090026000002/0009000900-26-000002-index.htm');
+      }
+    }
     assert.deepEqual(t.errors, []); assert.deepEqual(await t.page.evaluate(() => window.__fynxPanelCollisions), []);
   } finally { await t.browser.close(); }
 });

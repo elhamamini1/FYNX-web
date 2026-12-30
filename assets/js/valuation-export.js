@@ -1,7 +1,7 @@
 // Browser-only workbook writer. Only authored formulas enter formula cells.
 // ExcelJS is loaded on request, after the user's explicit export action.
 let library;
-async function create(title){
+export async function createWorkbook(title){
   if(!window.ExcelJS)await (library ||= new Promise((resolve,reject)=>{
     const script=document.createElement('script');
     script.src='/assets/vendor/exceljs.min.js';script.onload=resolve;script.onerror=()=>{library=null;reject(Error('Cannot load Excel writer.'));};document.head.append(script);
@@ -9,6 +9,10 @@ async function create(title){
   const book=new window.ExcelJS.Workbook();
   book.creator='FYNX';book.calcProperties.fullCalcOnLoad=true;
   book.title=title;
+  return book;
+}
+async function create(title){
+  const book=await createWorkbook(title);
   const cover=book.addWorksheet('Cover',{views:[{showGridLines:false}]});
   cover.getColumn(2).width=92;
   for(const [cell,text,size] of [['B4',title,26],['B6','FYNX Valuation',17]]){
@@ -33,7 +37,7 @@ function row(s,cells,head=false){
   return r;
 }
 const f=(formula,result)=>({formula,...(Number.isFinite(result)?{result}:{})});
-async function save(book,name){
+export async function save(book,name){
   const bytes=await book.xlsx.writeBuffer(),a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
   a.download='FYNX-'+name+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);

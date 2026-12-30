@@ -864,13 +864,23 @@ for (const width of [1365, 390]) {
       await nvda.focus();
       assert.equal(await nvda.evaluate(node => node === document.activeElement), true);
       await page.keyboard.press('Space');
+      await page.waitForURL(url => url.searchParams.get('sym') === 'NVDA', {timeout: 5000});
       assert.equal(new URL(page.url()).searchParams.get('sym'), 'NVDA');
       await page.goto(ORIGIN + '/terminal.html' + hash);
       await page.clock.runFor(2000);
+      // The second navigation needs the same settled desk as boot(). A
+      // resize during startup replaces the SVG and its handlers mid-tap.
+      await page.waitForFunction(() => document.querySelector('#fx-main')?.getAttribute('aria-busy') === 'false', null, {timeout:20000});
       const msft = bubbles.filter({has: page.locator('title', {hasText: 'MSFT'})});
       await msft.waitFor();
-      if (phone) await msft.tap();
-      else await msft.press('Enter');
+      if (phone) {
+        await msft.evaluate(node => node.scrollIntoView({block:'center',inline:'center',behavior:'instant'}));
+        await page.clock.runFor(200);
+        await msft.tap();
+      } else await msft.press('Enter');
+      // Touch activation synthesizes a click after touchend. Wait for the
+      // symbol's history update before sampling Playwright's cached page URL.
+      await page.waitForURL(url => url.searchParams.get('sym') === 'MSFT', {timeout: 5000});
       assert.equal(new URL(page.url()).searchParams.get('sym'), 'MSFT');
       assert.deepEqual(errors, []);
     } finally { await ctx.close(); }

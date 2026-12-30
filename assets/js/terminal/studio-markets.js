@@ -119,10 +119,12 @@
     T.setText('n-mchart', 'Year & month open lines');
   }
   PG?.add('charts', 'Charts', (host, arg, alive) => {
+    if (T.indexCharts && /^(?:(?:index:)?(?:ndx|dow|sp500|all)|list:[0-4])$/i.test(arg)) return T.indexCharts(host, arg, alive, 'charts');
     const cfg = mcSet(), n = RANGES.find(r => r[0] === cfg.range)[1];
     PG.setHead('CHARTS', 'Multi-chart', 'Daily closes with year-open and month-open lines · ⇄ changes a chart · saved to your terminal');
     const bar = el('div', 'st-pbar');
     bar.append(PG.pageTabs(RANGES.map(r => [r[0], r[0]]), cfg.range, v => { mcSave({range: v}); PG.rerender(); }), PG.pageTabs(MC_LAYOUTS, cfg.layout, v => { mcSave({layout: v}); PG.rerender(); }), X.saveChip());
+    if (T.indexCharts) bar.prepend(btn('Browse index charts →', 'st-btn on', () => T.openPage('browse')));
     host.append(bar);
     const grid = el('div', 'st-cgrid big n' + cfg.layout); host.append(grid);
     const draws = cfg.syms.slice(0, cfg.layout).map((sym, i) => {
@@ -131,6 +133,7 @@
     });
     X.wantQuotes(cfg.syms.slice(0, cfg.layout)).then(got => { if (got && alive()) PG.rerender(); });
     draws.forEach(f => f());
+    T.chartResearch?.(host, alive);
     host.append(PG.sourceNote('Daily closes from Yahoo Finance via FYNX (delayed). Year open = first close of the calendar year; month open = first close of the month. Click a market’s name for its full page.'));
   });
 
@@ -224,6 +227,7 @@
     PG.setHead('BRDTH', 'Market breadth', 'How many stocks are rising, and how broad the trend is');
     host.append(el('p', 'fx-empty', 'Loading breadth…'));
     const d = await breadthData(); if (!alive()) return; host.replaceChildren();
+    if (T.mountSignals) host.append(PG.chips([PG.go('Technical signals', 'signals'), PG.go('Index charts', 'browse')]));
     if (!d) { host.append(el('p', 'fx-empty', 'Breadth data is refreshing; check back shortly.')); return; }
     if (lag(d)) host.append(el('p', 'st-msg', `These counts are from the ${lag(d)}. The latest session appears when the stock screener updates.`));
     const cards = [];
