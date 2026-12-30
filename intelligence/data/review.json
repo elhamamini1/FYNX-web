@@ -1,6 +1,229 @@
 {
- "generatedAt": "2026-12-30T11:58:09.484Z",
+ "generatedAt": "2026-12-30T19:40:16.904Z",
  "items": [
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "fdb014995dff55195fa572c7989bb00da035eb95e5fa16dcd88362827561971b",
+    "fd141e1ded3d056322434982af388d1a7637235c4a61dfc139de1e2349086159",
+    "130505776da6448058d9440218d15caa1c2de2f1901512d918c2ac004332506e",
+    "7a47fbfdbc295d54c07e9d88f8f6a989fa83030d49323de941e376dfefb1e111",
+    "25b934b58ac1e7c125ac53ccaa20d86219fb79be9aa895a886720122e03be1c8",
+    "77ae5ab312bebf2bad855b1cc24216e62ce976571f43d7c8d537c6b62831f068"
+   ],
+   "at": "2026-12-30T19:40:16.904Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "5f807a9c7d9a617333d3da2bb572f3804d9af0a18edb3ba07d91f34cb64b4538",
+    "90cc9308239f15e1255d10ecb3d2f3507b08acb793c5b0691c7a04e0c97b0ed2",
+    "7d976f6c428dd17a26ece8fe0a5a51ac17fc215a5c18b0a9790ceda4fe4c2b1b"
+   ],
+   "at": "2026-12-30T19:40:16.904Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "0af2f30354fe9ddea81b98b0ea1476a68772c9696459ca1fb32106809c419b8f",
+    "6ce941402b895a4366ca087f1716a638aef4d38983cd8132e0fe8b0ac015473c"
+   ],
+   "at": "2026-12-30T19:40:16.904Z"
+  },
+  {
+   "reason": "uncertain instrument",
+   "decision": "pending-review",
+   "articleIds": [
+    "f40912386f68ced99a9392974ad494ea2bff629c54a34a0386669bd185f7a098",
+    "9a20a70f6dca037e098e78bec199f75184eebf0af0f009b0ba06a5ddcc749885"
+   ],
+   "at": "2026-12-30T19:40:16.904Z"
+  },
+  {
+   "reason": "uncertain instrument",
+   "decision": "pending-review",
+   "articleIds": [
+    "7042290141dd62347611040cffbb4d7f3421dd44178384c2a6e0ef2578c09907",
+    "a31d15c566df8dc623b0d81db3cc1ac4974679da06903fd6fcc3962b0c9f0854"
+   ],
+   "at": "2026-12-30T19:40:16.904Z"
+  },
+  {
+   "reason": "uncertain instrument",
+   "decision": "pending-review",
+   "articleIds": [
+    "c0327f28d411ae1c92153c6e6db4fb76dd43bd430eda18640b2e3a2f5e1f287c",
+    "fe02d9aad8ab7315e4ada4b729b7e6e0103b7d54bcae95cf0b32be931a0c4230"
+   ],
+   "at": "2026-12-30T19:40:16.904Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "25522c8e41a1d57c3d01f9501a92e48cdefe08f7857209b60569f849158a0118",
+    "8cbc0abea23067a535957f9945babcbb532bf76200f49d2702f1699b447e01c8"
+   ],
+   "at": "2026-12-30T19:40:16.904Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "f8b8ababad70412de51bf489aed252ae51b6fafdf03cf95a46b00c48b7d3c471",
+    "9d689b665ea7ff683270552eba206ac7b840323762d760f6baa94a0cd6731931"
+   ],
+   "at": "2026-12-30T19:40:16.904Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "cd714771b852cecbfdd503939c32ab0b8c5be1a85f6b7fa2c6014408fddf70b1",
+    "d133f3867c246636f1751c8eea04128ecc9994c99c9e90fa1213f01d6d93b3d5"
+   ],
+   "at": "2026-12-30T19:40:16.904Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "de350d7caa4858b4b6319973dd46c3e930bad0b6b3c0c793dbdce00c3e64ce97",
+    "0889af295a5790e59676a9bf606b5e81dd05770fce659a83cc33c6a94d324214"
+   ],
+   "at": "2026-12-30T19:40:16.904Z"
+  },
+  {
+   "reason": "disputed, corrected or paid coverage",
+   "decision": "pending-review",
+   "articleIds": [
+    "3448c20749eed700fe9c46d7eb0d595bf61093a0be216e796f049f4901434446"
+   ],
+   "at": "2026-12-30T19:40:16.904Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "84590afba05d0cc6a22c4cb26d37d8f12714dc26b813a00d46914eb9722c5b0a"
+   ],
+   "at": "2026-12-30T19:40:16.904Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "99fd842dde5e3fbe16d751834ad5440444ce14a63bd7cc86b0a747768f02873e"
+   ],
+   "at": "2026-12-30T19:40:16.904Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "74f8c4954f31715b9b4acd6ff577d8a1ded5072b73e9abcb4b0a59ff8dbaa6ff"
+   ],
+   "at": "2026-12-30T19:40:16.904Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "71c3e8644506de26216bba461a96950b969db4955e98dce93fc79725e9b274f7"
+   ],
+   "at": "2026-12-30T19:40:16.904Z"
+  },
+  {
+   "reason": "disputed, corrected or paid coverage",
+   "decision": "pending-review",
+   "articleIds": [
+    "68f372471d73632f55f36e85186331917edc6091d9d9c9b7484956f038dbab76"
+   ],
+   "at": "2026-12-30T19:40:16.904Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "f92ea040103ea53df94869eb76ccaed135df2fdf0d4711f21434019dbd1cf952"
+   ],
+   "at": "2026-12-30T19:40:16.904Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "348e1c5a6f63b757c97219fc5313491ea3a1c74feafca6d6f3cfe831ce5675d0"
+   ],
+   "at": "2026-12-30T19:40:16.904Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "bbde042166a0a3059fb23b862ee4496ac3ef661c504794b6c10d408ae80d2726"
+   ],
+   "at": "2026-12-30T19:40:16.904Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "749d00f07626fcf7a97674cdcd513d64553cad124650d1f7cd171a414748ce34"
+   ],
+   "at": "2026-12-30T19:40:16.904Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "77d54852bec40e93dbc89ba41803f56281e3c142257946cccaaef863c50a5891"
+   ],
+   "at": "2026-12-30T19:40:16.904Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "b0c7b5eb21df205ffdacd3332e0210fac3146ab31f5badb3f5c569e9f55dcbc4"
+   ],
+   "at": "2026-12-30T19:40:16.904Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "0a46816e69bbeea06248eaaf939de0d47096ed90ed0dbf146c12a571be3868c2"
+   ],
+   "at": "2026-12-30T19:40:16.904Z"
+  },
+  {
+   "reason": "disputed, corrected or paid coverage",
+   "decision": "pending-review",
+   "articleIds": [
+    "416ae5c567231bc1f5cf522302678e3d1fbe3d92789e83a24728f0d648636a78"
+   ],
+   "at": "2026-12-30T19:40:16.904Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "5abeae6460180617fd8bb04de3d66a7899636160bf91796b88d563cd4b703a95"
+   ],
+   "at": "2026-12-30T19:40:16.904Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "6e17efc5ae22dd74f4006277d66488069074c48c2b1886bf37775d932b1020f5"
+   ],
+   "at": "2026-12-30T19:40:16.904Z"
+  },
   {
    "reason": "unresolved redirect",
    "decision": "pending-review",
