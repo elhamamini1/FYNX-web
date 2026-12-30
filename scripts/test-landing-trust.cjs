@@ -68,7 +68,9 @@ test('commercial offers have separate labels and an editorial policy', () => {
 });
 
 test('shared menus omit evaluation and partner links on editorial routes, including localized lessons', () => {
-  for (const page of ['/learn', '/es/learn/forex-howto.html', '/research/studies', '/intelligence/method', '/news', '/trading-quizzes', '/']) {
+  const story = source('intelligence/story.html');
+  assert.ok(story.includes('site-theme-init.js') && story.indexOf('site-theme-init.js') < story.indexOf('company-products.js'));
+  for (const page of ['/learn', '/es/learn/forex-howto.html', '/research/studies', '/intelligence/story', '/intelligence/method', '/news', '/trading-quizzes', '/']) {
     const dom = new JSDOM('<body><div id="fynx-products-launch"><a data-company-products-open href="/products">Products</a></div><footer></footer></body>', {
       runScripts: 'outside-only', url: 'https://fynxnews.com' + page
     });
