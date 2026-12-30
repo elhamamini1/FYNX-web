@@ -1,6 +1,5 @@
-/* "What the numbers show" on the homepage: three published findings as small charts a reader can switch.
-   Every figure is computed from the research archive by scripts/build-landing-numbers.cjs with the same functions as
-   /research/studies, and drawn here both at build time and in the browser. Historical results, not forecasts. */
+/* Homepage studies use the same observations at build time, when the reader changes
+   markets, and when they copy a finding with its source link. */
 (function (root, factory) {
   const api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -11,34 +10,35 @@
   const day = d => new Date(d + 'T00:00Z').toLocaleDateString('en-US', {month: 'short', day: 'numeric', timeZone: 'UTC'});
   const W = 320, H = 140, TOP = 18, BASE = 120;
 
-  // The likely range says plainly how much a sample this size can tell.
-  const sample = v => 'With ' + v.total + ' days in the sample, the 95% range is ' + pct(v.range[0]) + ' to ' + pct(v.range[1]) + '.';
+  const events = {fed: 'Fed decision days', claims: 'US jobless claims days'};
+  const count = n => n.toLocaleString('en-US');
+  const interval = v => '95% confidence interval ' + pct(v.range[0]) + '–' + pct(v.range[1]);
+  const finding = (kind, v) => v.label + ' moved at least 1% on ' + v.hits + ' of ' + v.total + ' ' + events[kind];
+  function shareText(kind, item, v) {
+    const comparison = kind === 'fed' && v.baseline > 0
+      ? ' That’s ' + (v.rate / v.baseline).toFixed(1) + ' times as often as on other days.'
+      : '';
+    return 'FYNX Research · ' + item.kicker + '\n' + finding(kind, v) + ' (' + pct(v.rate) + ', ' + interval(v)
+      + '), compared with ' + count(v.otherHits) + ' of ' + count(v.otherTotal) + ' other trading days (' + pct(v.baseline)
+      + ').' + comparison + ' Moves are measured from close to close in either direction.\n'
+      + new URL(v.href, 'https://fynxnews.com').href;
+  }
 
   const draw = {
-    // Two bars on one scale: event days against every other day.
     fed(v) {
-      const top = 50, bar = (label, value, hits, total, cls) => '<div class="fn-bar"><span>' + label + '</span><i><b class="' + cls + '" style="width:' + (100 * value / top).toFixed(1) + '%"></b><em>' + pct(value) + '</em></i><small>'
-        + hits.toLocaleString('en-US') + ' of ' + total.toLocaleString('en-US') + ' days</small></div>';
-      return {
-        big: pct(v.rate), unit: 'of Fed decision days had a move of 1% or more',
-        chart: '<div class="fn-bars">' + bar('Fed days', v.rate, v.hits, v.total, 'fn-ink') + bar('Other days', v.baseline, v.otherHits, v.otherTotal, 'fn-soft') + '</div>',
-        title: v.label + ' moved at least 1% on ' + v.hits + ' of ' + v.total + ' Fed decision days',
-        note: 'That is ' + (v.rate / v.baseline).toFixed(1) + ' times as often as on other days. ' + sample(v)
-      };
+      const bar = (label, value, hits, total, cls) => '<div class="fn-bar"><span>' + label + '</span>'
+        + '<small>' + count(hits) + ' of ' + count(total) + ' days</small>'
+        + '<i><b class="' + cls + '" style="width:' + value.toFixed(1) + '%"></b></i><em>' + pct(value) + '</em></div>';
+      return '<div class="fn-bars">' + bar('Fed days', v.rate, v.hits, v.total, 'fn-ink')
+        + bar('Other days', v.baseline, v.otherHits, v.otherTotal, 'fn-soft') + '</div>';
     },
-    // One square per release, so a rare move looks rare.
+    // One square per release, grouped by move size.
     claims(v) {
-      const cols = 25;
+      const cols = 28;
       let cells = '';
-      for (let i = 0; i < v.total; i++) cells += '<rect x="' + (i % cols) * 12.8 + '" y="' + Math.floor(i / cols) * 12.8 + '" width="10.4" height="10.4" rx="2" class="' + (i < v.hits ? 'fn-ink' : 'fn-soft') + '"/>';
-      const unclear = v.range[0] <= v.otherRange[1] && v.otherRange[0] <= v.range[1];
-      return {
-        big: v.hits + ' of ' + v.total, unit: 'jobless claims days had a move of 1% or more',
-        chart: '<svg viewBox="0 0 ' + (cols * 12.8 - 2.4) + ' ' + (Math.ceil(v.total / cols) * 12.8 - 2.4) + '" role="img" aria-label="' + v.hits + ' of ' + v.total + ' release days had a move of at least 1%">' + cells + '</svg>'
-          + '<p class="fn-key"><span><i class="fn-ink"></i>Moved 1% or more</span><span><i class="fn-soft"></i>Smaller move</span></p>',
-        title: v.label + ' moved at least 1% on ' + pct(v.rate) + ' of US jobless claims days',
-        note: 'On other days it was ' + pct(v.baseline) + (unclear ? ', a difference that may be chance.' : v.rate > v.baseline ? ', so big moves were more common on release days.' : ', so big moves were less common on release days.') + ' ' + sample(v)
-      };
+      for (let i = 0; i < v.total; i++) cells += '<rect x="' + (i % cols) * 12 + '" y="' + Math.floor(i / cols) * 12 + '" width="10" height="10" rx="1" class="' + (i < v.hits ? 'fn-ink' : 'fn-soft') + '"/>';
+      return '<svg viewBox="0 0 ' + (cols * 12 - 2) + ' ' + (Math.ceil(v.total / cols) * 12 - 2) + '" role="img" aria-label="' + v.hits + ' of ' + v.total + ' releases with moves of at least 1%">' + cells + '</svg>'
+        + '<p class="fn-key"><span><i class="fn-ink"></i>1% or more (' + v.hits + ')</span><span><i class="fn-soft"></i>Under 1% (' + (v.total - v.hits) + ')</span></p>';
     },
     // Distance below the previous high through 2020.
     lab(v) {
@@ -60,13 +60,21 @@
 
   function body(kind, view) {
     const d = draw[kind](view);
+    if (kind !== 'lab') {
+      return '<div class="fn-big"><strong>' + pct(view.rate) + '</strong><h3><a href="' + view.href.replace(/&/g, '&amp;') + '">'
+        + finding(kind, view) + '</a></h3></div><div class="fn-chart">' + d + '</div>'
+        + '<p class="fn-note">' + interval(view) + (kind === 'claims' ? ' · Other days ' + pct(view.baseline) : '') + '</p>';
+    }
     return '<p class="fn-big"><strong>' + d.big + '</strong><span>' + d.unit + '</span></p><div class="fn-chart">' + d.chart + '</div>'
       + '<h3><a href="' + view.href.replace(/&/g, '&amp;') + '">' + d.title + '</a></h3><p class="fn-note">' + d.note + '</p>';
   }
   function card(kind, item) {
-    return '<article class="fw-study fn-card" data-fn="' + kind + '"><p class="fw-headline-source">' + item.kicker + '</p>'
-      + '<div class="fn-tabs" role="group" aria-label="' + item.choose + '">' + item.views.map((v, i) => '<button type="button" data-fn-view="' + i + '" aria-pressed="' + (i === item.start) + '">' + v.tab + '</button>').join('') + '</div>'
-      + '<div class="fn-body" aria-live="polite">' + body(kind, item.views[item.start]) + '</div></article>';
+    const action = kind === 'lab' ? '' : '<div class="fn-actions"><a data-fn-source href="' + item.views[item.start].href.replace(/&/g, '&amp;') + '">View study →</a>'
+      + '<button type="button" data-fn-copy hidden><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="7" y="7" width="10" height="11" rx="1"/><path d="M4 14H2V2h11v2"/></svg>Copy finding</button>'
+      + '<span role="status"></span></div>';
+    return '<article class="fw-study fn-card" data-fn="' + kind + '" aria-label="' + item.kicker + '"><div class="fn-head"><p class="fw-headline-source">' + item.kicker + '</p>'
+      + '<div class="fn-tabs" role="group" aria-label="' + item.choose + ' for ' + item.kicker + '">' + item.views.map((v, i) => '<button type="button" data-fn-view="' + i + '" aria-pressed="' + (i === item.start) + '">' + v.tab + '</button>').join('') + '</div>'
+      + '</div><div class="fn-body" aria-live="polite">' + body(kind, item.views[item.start]) + '</div>' + action + '</article>';
   }
 
   function mount(doc) {
@@ -78,12 +86,46 @@
       const kind = el.dataset.fn, views = data[kind]?.views, box = el.querySelector('.fn-body');
       if (!views) continue;
       let current = data[kind].start;
+      const copy = el.querySelector('[data-fn-copy]'), status = el.querySelector('[role=status]');
+      if (copy) {
+        // A native menu leaves room for the sample dates on narrow screens.
+        const picker = doc.createElement('select');
+        picker.setAttribute('aria-label', 'Market for ' + data[kind].kicker);
+        const buttons = el.querySelectorAll('[data-fn-view]');
+        for (const view of views) picker.add(new doc.defaultView.Option(view.tab));
+        picker.selectedIndex = current;
+        picker.addEventListener('change', () => buttons[picker.selectedIndex].click());
+        el.querySelector('.fn-head').append(picker);
+        copy.hidden = false;
+        copy.addEventListener('click', async () => {
+          const selected = current, text = shareText(kind, data[kind], views[selected]);
+          try {
+            await doc.defaultView.navigator.clipboard.writeText(text);
+            if (current === selected) status.textContent = 'Copied with link';
+          } catch {
+            if (current !== selected) return;
+            const field = doc.createElement('textarea');
+            field.readOnly = true;
+            field.setAttribute('aria-label', 'Finding and study link');
+            field.value = text;
+            status.textContent = 'Copy the selected text';
+            status.append(field);
+            field.focus();
+            field.select();
+          }
+        });
+      }
       el.addEventListener('click', e => {
         const button = e.target.closest('[data-fn-view]');
         if (!button) return;
         current = Number(button.dataset.fnView);
         el.querySelectorAll('[data-fn-view]').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
         box.innerHTML = body(kind, views[current]);
+        if (copy) {
+          el.querySelector('select').selectedIndex = current;
+          el.querySelector('[data-fn-source]').href = views[current].href;
+          status.replaceChildren();
+        }
       });
       if (kind !== 'lab') continue;
       // Move across the line to read any day.

@@ -14,6 +14,7 @@ function page({tier = 'guest', signedIn = tier !== 'guest', verified = signedIn,
   w.matchMedia = () => ({matches: narrow}); w.innerHeight = 900; w.ResizeObserver = class { observe() {} disconnect() {} };
   if (email) w.localStorage.setItem('fynx_auth_email', 'a@example.com');
   w.FYNXPlan = {tier, owner: !!state.owner, NAMES: {starter: 'Essential', plus: 'Plus', pro: 'Professional'}, PRICES: {starter: '$2.99', plus: '$9.99', pro: '$20.99'}, PERIODS: {starter: 'week', plus: 'month', pro: 'month'},
+    yearlyCost: tier => ({starter:{total:'$155.48',count:52},plus:{total:'$119.88',count:12},pro:{total:'$251.88',count:12}})[tier],
     ready: async () => { calls.push('ready'); return {tier, signedIn, verified, ...state}; }, paywall: o => calls.push(['paywall', o]), checkout: async t => { calls.push(['checkout', t]); return checkout(t); }};
   w.eval(source); return {w, calls, bar: () => w.document.querySelector('.fq-bar')};
 }
@@ -22,7 +23,8 @@ test('Every price in the bar comes from the plan catalog, with renewal terms for
   assert.doesNotMatch(read('assets/js/quick-plans.js'), /\$\d/);
   const {w, calls, bar} = page(); await w.quick.bar();
   assert.ok(bar()); assert.deepEqual(calls, [], 'a guest is not made to wait for an account check');
-  assert.match(bar().textContent, /from \$2\.99 a week/); assert.match(bar().querySelector('.fq-fine').textContent, /^\$9\.99 in USD, charged every month until you cancel/);
+  assert.match(bar().textContent, /Compare yearly costs/); assert.match(bar().querySelector('.fq-fine').textContent, /^\$9\.99 in USD, charged every month until you cancel/);
+  assert.deepEqual([...bar().querySelectorAll('label span')].map(el => el.textContent), ['$155.48 over a year','$119.88 over a year','$251.88 over a year']);
   const essential = bar().querySelector('input[value=starter]'); essential.checked = true; essential.dispatchEvent(new w.Event('change', {bubbles: true}));
   assert.match(bar().querySelector('.fq-fine').textContent, /^\$2\.99 in USD, charged every week/);
   bar().querySelector('form').dispatchEvent(new w.Event('submit', {cancelable: true})); await wait();
