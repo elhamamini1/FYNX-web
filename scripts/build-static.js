@@ -21,11 +21,16 @@ require('./build-quant.cjs').build();
 require('./build-edge.cjs').build();
 require('./build-accounts.cjs').build();
 
-// Every route must load the shared design and use an explicit layout family.
+// Trade and the guide desks use the terminal shell with their own styles.
+// Require every stylesheet for the declared design and both shared theme scripts.
 const inventory = JSON.parse(fs.readFileSync(path.join(root, 'scripts/design-inventory.json'), 'utf8'));
-for (const { page, layout } of inventory) {
+for (const { page, layout, stylesheets = ['funded-system.css', 'site-design.css'] } of inventory) {
   const html = fs.readFileSync(path.join(root, page), 'utf8');
-  for (const asset of ['funded-system.css', 'site-design.css', 'journal-theme.js', 'site-theme-init.js']) {
+  if (!Array.isArray(stylesheets) || !stylesheets.length) throw new Error(`${page}: missing design stylesheets`);
+  for (const file of stylesheets) {
+    if (!fs.existsSync(path.join(root, 'assets', file))) throw new Error(`${page}: missing ${file}`);
+  }
+  for (const asset of [...stylesheets, 'journal-theme.js', 'site-theme-init.js']) {
     if (html.split(asset).length !== 2) throw new Error(`${page}: expected one ${asset} reference`);
   }
   if (!html.includes(`data-fynx-layout="${layout}"`)) throw new Error(`${page}: missing design layout`);

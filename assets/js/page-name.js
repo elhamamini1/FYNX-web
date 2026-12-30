@@ -7,6 +7,7 @@ html body:not(#x):not(#y):not(#z) .fx-named{display:flex!important;flex-directio
 html body:not(#x):not(#y):not(#z) .fx-named > strong{flex:none!important}
 html body:not(#x):not(#y):not(#z) .fx-named .fx-page{display:block!important;position:static!important;flex:none;max-width:none!important;margin:0!important;padding:2px 0 0!important;
   font:500 22px/1.15 Arial,sans-serif!important;letter-spacing:-.55px!important;text-transform:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important;opacity:1!important}
+html body:not(#x):not(#y):not(#z) .fx-named .fx-page.fx-page-compact{display:none!important}
 html body:not(#x):not(#y):not(#z) .fx-named .fx-page.fx-page-wrap{flex:0 1 auto;white-space:normal;line-height:1.1!important;letter-spacing:-.2px!important}
 @media(max-width:760px){html body:not(#x):not(#y):not(#z) .fx-named{max-width:calc(100vw - 124px)!important}
   html body:not(#x):not(#y):not(#z) .fx-named .fx-page{font-size:20px!important}}
@@ -23,12 +24,24 @@ const fitted = new Map();
 function fit(brand, name) {
   name.style.removeProperty('font-size');
   const size = value => name.style.setProperty('font-size', value + 'px', 'important');
-  name.classList.remove('fx-page-wrap');
-  if (!brand.clientWidth) return;
+  name.classList.remove('fx-page-wrap', 'fx-page-compact');
+  if (!brand.clientWidth || !name.offsetWidth) return;
   const full = parseFloat(getComputedStyle(name).fontSize);
   const over = () => brand.scrollWidth > brand.clientWidth + 1;
-  for (let next = full - 1; over() && next >= 14; next--) size(next);
-  if (over()) { name.classList.add('fx-page-wrap'); size(13); }
+  if (!over()) return;
+  // Fit from the measured label width instead of forcing layout for each
+  // intervening font size on resize, font load and translation.
+  const width = name.offsetWidth;
+  const room = width - (brand.scrollWidth - brand.clientWidth);
+  size(Math.max(14, Math.floor(full * room / width)));
+  if (!over()) return;
+  name.classList.add('fx-page-wrap');
+  size(13);
+  // Keep the full accessible name even when an unbroken word or a third
+  // line cannot fit next to Trade and the account control.
+  if (over() || name.offsetHeight > 2 * parseFloat(getComputedStyle(name).lineHeight) + 3) {
+    name.classList.add('fx-page-compact');
+  }
 }
 let queued;
 function refit() {

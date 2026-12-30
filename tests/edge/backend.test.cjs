@@ -28,11 +28,26 @@ test('FRED requests a prior-day point-in-time vintage and omits missing or futur
  const data=await fred.vix({from:'2026-10-30',to:'2026-11-03',asOf:'2026-11-03T10:00:00Z'});assert.equal(requested.searchParams.get('realtime_end'),'2026-11-02');assert.deepEqual(data.observations.map(v=>v.close),[0,20.5]);assert.equal(data.observations[1].availableAt,'2026-11-03T00:00:00.000Z');
  await assert.rejects(new FREDProvider({key:''}).vix(),/EDGE_FRED_API_KEY/);
 });
-test('medium/high calendar extends the existing provider without changing Quant high-only results or cache scope',async()=>{
+test('medium/high calendar extends the existing provider without changing Quant high-only results or cache scope',async t=>{
  const f=await temp();try{const calls=[];const provider=new TradingEconomicsCalendar({key:'test-only',fetcher:async url=>{calls.push(new URL(url));return response([1,2,3].map(Importance=>({CalendarId:String(Importance),Date:'2026-11-03T12:00:00',Event:'CPI',Country:'United States',Importance,DateSpan:0,Actual:0})));}});
  const data=new QuantData({store:new Store(f.dir),calendar:provider,now:()=>Date.parse('2026-11-03')});const high=await data.calendar({from:'2026-11-03',to:'2026-11-04'}),both=await data.calendar({from:'2026-11-03',to:'2026-11-04',impact:'medium-high'});
  assert.deepEqual(high.events.map(e=>e.impact),['high']);assert.deepEqual(both.events.map(e=>e.impact),['medium','high']);assert.equal(calls[0].searchParams.get('importance'),'3');assert.equal(calls[1].searchParams.get('importance'),null);assert.equal(both.events[0].actual,0);assert.equal((await data.store.list('calendar/ranges')).length,1);assert.equal((await data.store.list('calendar-medium-high/ranges')).length,1);
- const receipt=await ingest({calendar:true,impact:'medium-high',provider:{calendar:async q=>{assert.equal(q.impact,'medium-high');return [];}},store:data.store,from:'2026-01-01',to:'2026-01-02'});assert.equal(receipt.complete,true);assert(await data.store.read('calendar-medium-high/manifest'));assert.equal(await data.store.read('calendar/manifest'),null);
+ // Exercise the real disk guard without making the import depend on host free space.
+ const statfs=fs.statfs;
+ let freeBytes=0,downloads=0;
+ t.mock.method(fs,'statfs',async (dir,...args)=>dir===f.dir?{bsize:4096,bavail:freeBytes/4096}:statfs(dir,...args));
+ const request={calendar:true,impact:'medium-high',provider:{calendar:async q=>{downloads++;assert.equal(q.impact,'medium-high');return [];}},store:data.store,from:'2026-01-01',to:'2026-01-02'};
+ const paused=await ingest(request);
+ assert.equal(paused.complete,false);
+ assert.match(paused.stoppedReason,/free-disk reserve/);
+ assert.equal(downloads,0);
+ assert.equal(await data.store.read('calendar-medium-high/manifest'),null);
+ freeBytes=64*1024**3;
+ const receipt=await ingest(request);
+ assert.equal(receipt.complete,true,receipt.stoppedReason);
+ assert.equal(downloads,1);
+ assert(await data.store.read('calendar-medium-high/manifest'));
+ assert.equal(await data.store.read('calendar/manifest'),null);
  }finally{await f.close();}
 });
 test('durable storage scopes keys, serializes independent writers and survives duplicate scheduled claims',async()=>{
