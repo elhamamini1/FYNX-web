@@ -38,7 +38,7 @@ html body[data-fynx-layout="landing"] :is(.hero, .fw-section, .fynx-faq__wrap) {
 
 html body[data-fynx-layout="landing"] .hero {
   display: grid !important;
-  grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr);
+  grid-template-columns: minmax(0, 1.3fr) minmax(340px, 1fr);
   align-items: start;
   gap: 54px;
   min-height: 0 !important;
@@ -85,7 +85,7 @@ html body[data-fynx-layout="landing"] .hero h1 {
   -webkit-text-fill-color: currentColor !important;
 }
 
-html body[data-fynx-layout="landing"] .hero p {
+html body[data-fynx-layout="landing"] .hero-content > p {
   max-width: 620px;
   margin: 0 !important;
   font-size: 15px !important;
@@ -192,58 +192,6 @@ html body[data-fynx-layout="landing"] .hero .btn-secondary {
   color: var(--landing-text) !important;
 }
 
-html body[data-fynx-layout="landing"] .workspace-guide {
-  margin-top: 0;
-  border: 0 !important;
-  border-left: 1px solid var(--landing-line) !important;
-  border-radius: 0 !important;
-  padding-left: 28px;
-  overflow: visible;
-}
-
-html body[data-fynx-layout="landing"] .workspace-guide-header {
-  padding: 0 0 19px;
-  border-bottom: 2px solid var(--landing-text);
-  background: transparent;
-}
-
-html body[data-fynx-layout="landing"] .workspace-guide-header span {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .09em;
-  color: var(--landing-muted);
-}
-
-html body[data-fynx-layout="landing"] .workspace-guide-header h2 {
-  margin: 10px 0 0;
-  font-size: 25px;
-  font-weight: 750 !important;
-  letter-spacing: -.035em;
-}
-
-html body[data-fynx-layout="landing"] .workspace-resource {
-  grid-template-columns: 20px minmax(0, 1fr) 16px;
-  padding: 19px 0;
-  gap: 12px;
-  border-bottom-color: var(--landing-line);
-}
-
-html body[data-fynx-layout="landing"] .workspace-resource strong {
-  margin-bottom: 5px;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-html body[data-fynx-layout="landing"] .workspace-resource small {
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-html body[data-fynx-layout="landing"] .workspace-resource > span {
-  padding-top: 2px;
-  font: 11px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
-}
-
 html body[data-fynx-layout="landing"] .fw-section {
   --fw-text: var(--landing-text);
   --fw-muted: var(--landing-muted);
@@ -318,61 +266,6 @@ html body[data-fynx-layout="landing"] .fw-link {
   font-weight: 700;
 }
 
-html body[data-fynx-layout="landing"] .fw-showcase {
-  --fw-text: #fff;
-  --fw-muted: #b6bcb8;
-  --fw-line: var(--dk-3a423d,#3a423d);
-  --fw-panel: var(--dk-0c100d,#0c100d);
-  --fw-soft: var(--dk-0c100d,#0c100d);
-  --fw-accent: #b6d8c6;
-  padding: 38px 32px;
-  border-block: 1px solid var(--dk-0c100d,#0c100d);
-  background: var(--dk-0c100d,#0c100d) !important;
-  color: #fff !important;
-  font-family: inherit;
-}
-
-html body[data-fynx-layout="landing"] .fw-showcase-inner {
-  max-width: 1320px;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-  gap: 60px;
-}
-
-html body[data-fynx-layout="landing"] .fw-story h2 {
-  font-size: clamp(31px, 3.25vw, 46px);
-  font-weight: 800 !important;
-  line-height: 1.04;
-  letter-spacing: -.05em;
-  color: #fff !important;
-}
-
-html body[data-fynx-layout="landing"] .fw-story > p {
-  margin: 18px 0 22px;
-  max-width: 390px;
-  color: #b6bcb8 !important;
-  font-size: 13px;
-  line-height: 1.65;
-}
-
-html body[data-fynx-layout="landing"] .fw-showcase a.fw-primary {
-  padding: 11px 15px;
-  border: 1px solid #fff;
-  border-radius: 0;
-  background: #fff;
-  color: #111613 !important;
-  font-size: 11px;
-  font-weight: 700;
-}
-
-html body[data-fynx-layout="landing"] .fw-showcase a.fw-primary span { color: #111613 !important; }
-
-html body[data-fynx-layout="landing"] .fw-steps {
-  gap: 24px;
-  margin-top: 30px;
-  padding-top: 16px;
-  font-size: 10px;
-}
-
 html body[data-fynx-layout="landing"] .fw-terminal {
   --fw-text: #131b16;
   --fw-muted: #637067;
@@ -380,7 +273,7 @@ html body[data-fynx-layout="landing"] .fw-terminal {
   --fw-panel: #fff;
   --fw-soft: #f3f6f4;
   --fw-accent: #2e7252;
-  border: 1px solid #fff;
+  border: 1px solid var(--fw-line);
   border-radius: 0;
   box-shadow: none;
 }
@@ -515,12 +408,9 @@ html body[data-fynx-layout="landing"] .copyright {
 html body[data-fynx-layout="landing"] .fynx-download .fynx-card { border-radius: 2px; box-shadow: 0 4px 18px #00000012; }
 
 @media (max-width: 1000px) {
-  html body[data-fynx-layout="landing"] .hero { grid-template-columns: minmax(0, 1.3fr) minmax(250px, 1fr); gap: 30px; }
-  html body[data-fynx-layout="landing"] .workspace-guide { padding-left: 22px; }
+  html body[data-fynx-layout="landing"] .hero { grid-template-columns: minmax(0, 1.1fr) minmax(305px, 1fr); gap: 30px; }
   html body[data-fynx-layout="landing"] .hero h1 { font-size: 44px !important; }
-  html body[data-fynx-layout="landing"] .workspace-guide-header h2 { font-size: 22px; }
   html body[data-fynx-layout="landing"] .fw-benefit { padding: 20px; }
-  html body[data-fynx-layout="landing"] .fw-showcase-inner { gap: 32px; }
   html body[data-fynx-layout="landing"] .fw-tool-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   html body[data-fynx-layout="landing"] .fw-tool { padding: 17px; }
 }
@@ -529,20 +419,13 @@ html body[data-fynx-layout="landing"] .fynx-download .fynx-card { border-radius:
   html body[data-fynx-layout="landing"] :is(.hero, .fw-section, .fynx-faq__wrap) { width: calc(100% - 36px); }
   html body[data-fynx-layout="landing"] .hero { grid-template-columns: 1fr; gap: 28px; padding: 30px 0 !important; }
   html body[data-fynx-layout="landing"] .hero h1 { font-size: clamp(36px, 7.8vw, 50px) !important; }
-  html body[data-fynx-layout="landing"] .hero p { font-size: 14px !important; }
-  html body[data-fynx-layout="landing"] .workspace-guide { border-left: 0 !important; padding-left: 0; }
-  html body[data-fynx-layout="landing"] .workspace-guide-header { padding-bottom: 13px; }
-  html body[data-fynx-layout="landing"] .workspace-resource { padding-block: 15px; }
+  html body[data-fynx-layout="landing"] .hero-content > p { font-size: 14px !important; }
   html body[data-fynx-layout="landing"] .fw-heading { display: block; }
   html body[data-fynx-layout="landing"] .fw-heading > p { margin-top: 12px; max-width: none; }
   html body[data-fynx-layout="landing"] .fw-heading > .fw-link { justify-content: flex-start; margin-top: 16px; }
   html body[data-fynx-layout="landing"] .fw-benefit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   html body[data-fynx-layout="landing"] .fw-benefit { padding: 19px; min-height: 200px; }
   html body[data-fynx-layout="landing"] .fw-benefit h3 { font-size: 18px; }
-  html body[data-fynx-layout="landing"] .fw-showcase { padding: 32px 18px; }
-  html body[data-fynx-layout="landing"] .fw-showcase-inner { grid-template-columns: 1fr; gap: 28px; }
-  html body[data-fynx-layout="landing"] .fw-story h2 { font-size: 36px; }
-  html body[data-fynx-layout="landing"] .fw-story > p { max-width: 500px; }
   html body[data-fynx-layout="landing"] .fw-tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   html body[data-fynx-layout="landing"] .fynx-faq__wrap { grid-template-columns: 1fr; gap: 16px; }
   html body[data-fynx-layout="landing"] .fynx-faq__title { font-size: 29px; }
@@ -556,7 +439,6 @@ html body[data-fynx-layout="landing"] .fynx-download .fynx-card { border-radius:
   html body[data-fynx-layout="landing"] .fw-benefit-grid { grid-template-columns: 1fr; }
   html body[data-fynx-layout="landing"] .fw-benefit { min-height: 0; }
   html body[data-fynx-layout="landing"] .fw-tool { padding: 16px 13px; }
-  html body[data-fynx-layout="landing"] .fw-steps { gap: 15px; }
   html body[data-fynx-layout="landing"] .fw-terminal-head { flex-wrap: wrap; gap: 6px; }
   html body[data-fynx-layout="landing"] .fw-terminal-foot { flex-wrap: wrap; gap: 4px; }
 }
@@ -573,24 +455,46 @@ html body[data-fynx-layout="landing"] .fynx-faq__a p { padding:0 52px 18px 20px;
 /* Black dark theme: these surfaces are shared with the white theme, which keeps the fallback value written in each rule. */
 :root{--dk-0c100d:#000000;--dk-3a423d:#333333}
 
-/* The briefing and market sample use the existing panels' observations. */
+/* A single set of shortcuts follows the order of the page. */
 html body[data-fynx-layout="landing"] .hero h1 {font-size:clamp(31px,3.8vw,56px)!important;margin-bottom:10px!important}
-.fw-tasks {display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;border-bottom:1px solid var(--landing-line)}
-.fw-tasks a,.fw-directory a {display:inline-flex;align-items:center;min-height:44px;font:700 14px/1.2 Arial;color:var(--landing-accent)!important;text-decoration:underline;text-underline-offset:4px}
+#home .fw-tasks {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  max-width:650px;
+  margin-top:20px;
+  border-block:1px solid var(--landing-line);
+}
+#home .fw-tasks a {
+  display:flex;
+  align-items:center;
+  gap:clamp(5px,1vw,14px);
+  min-height:50px;
+  padding:4px;
+  border-radius:0;
+  color:var(--landing-text)!important;
+  font-size:clamp(13px,1.3vw,17px);
+  font-weight:700;
+  text-decoration:none;
+}
+#home .fw-tasks a + a {border-inline-start:1px solid var(--landing-line);padding-inline-start:clamp(6px,1.6vw,22px)}
+#home .fw-tasks a:hover {background:var(--landing-soft)}
+#home .fw-tasks span {color:var(--landing-accent);font:600 12px/1.3 ui-monospace,monospace}
+#home .fw-tasks a:focus-visible, #home .fw-terminal :focus-visible {outline:2px solid var(--landing-accent);outline-offset:-2px}
+.fw-directory a {display:inline-flex;align-items:center;min-height:44px;font:700 14px/1.2 Arial;color:var(--landing-accent)!important;text-decoration:underline;text-underline-offset:4px}
 #fw-lead {display:flex;flex-wrap:wrap;gap:4px 20px}
 #fw-lead small {flex:1 0 100%}
 .fw-summary {padding:12px 0;border-bottom:1px solid var(--landing-line);font:700 17px/1.3 Arial;text-wrap:pretty}
 .fw-summary a {color:var(--landing-text)!important;text-decoration:none}
 .fw-summary a:hover {text-decoration:underline}
-.fw-summary :is(small,#fw-snapshot) {display:block;color:var(--landing-muted)!important;font:500 13px/1.5 Arial}
+.fw-summary small {display:block;color:var(--landing-muted)!important;font:500 13px/1.5 Arial}
 .fw-summary small {margin-bottom:4px}
-.fw-summary #fw-snapshot {margin-top:8px}
 html body[data-fynx-layout="landing"] .hero .fw-directory {display:flex;flex-direction:row;flex-wrap:wrap;gap:0 24px;margin:0!important;max-width:none}
 html body[data-fynx-layout="landing"] .hero .discovery-search {margin:16px 0 0!important}
-#briefing {scroll-margin-block-start:90px}
+:is(#briefing,#tools,#review,#learn) {scroll-margin-block-start:100px}
 @media(max-width:600px){
-  .fw-tasks {justify-content:space-between;gap:2px}
-  .fw-tasks a {font-size:13px}
+  #home .fw-tasks a {justify-content:center;padding-inline:2px}
+  #home .fw-tasks span {font-size:11px}
+  #home .fw-tasks {margin-top:12px}
   html body[data-fynx-layout="landing"] .hero {padding-block:16px!important}
   html body[data-fynx-layout="landing"] .hero .cta-buttons {display:grid!important;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px!important}
   html body[data-fynx-layout="landing"] .hero .cta-buttons a {padding:6px!important;white-space:normal;text-align:center}
@@ -605,4 +509,36 @@ html body[data-fynx-layout="landing"] .hero .discovery-search {margin:16px 0 0!i
     min-height:44px; padding:0 10px; font-size:12px; letter-spacing:normal;
     box-shadow:none; gap:4px;
   }
+}
+
+/* The market desk is visible without opening a workspace or starting rotation. */
+#home .fw-tabs {gap:clamp(12px,2vw,32px);padding:0 16px;flex-wrap:wrap}
+#home .fw-tabs button {min-height:48px;line-height:1.3;padding-inline:0;font-size:14px;font-weight:700}
+#home .fw-stage {min-height:0;padding:8px 16px 12px}
+#home .fw-panel {align-self:center;overflow-wrap:anywhere}
+#home .fw-panel[hidden] {visibility:hidden;animation:none}
+#home .fw-terminal-foot {padding:6px 16px;font-size:12px;gap:6px}
+#home .fw-terminal-foot a {display:inline-flex;gap:6px;align-items:center;min-height:44px;font-weight:700;color:var(--fw-accent)}
+#home .fw-rotation-toggle {font:600 12px/1.3 Arial,sans-serif;border:0;padding:4px}
+#home .fw-progress {visibility:hidden}
+#home .fw-terminal:not(.fw-paused):has(.fw-rotation-toggle) .fw-progress {visibility:visible}
+#home .fw-live-quotes {font-size:13px;font-variant-numeric:tabular-nums}
+#home .fw-live-quotes td {vertical-align:middle;padding-block:10px}
+#home .fw-live-quotes th {font-size:10px;letter-spacing:.05em}
+#home .fw-live-quotes td:last-child {font-size:12px;line-height:1.35}
+#home .fw-live-quotes td>a {font-size:15px;font-weight:700}
+#home .fw-live-quotes :is(small,time) {font-size:11px;margin-top:1px}
+#home .fw-live-status {color:var(--fw-muted)!important;font-size:12px!important;line-height:1.5!important;margin-top:10px}
+#home .fw-live-status:empty {display:none}
+#home .fw-live-news {padding-block:12px}
+#home .fw-live-news h3 {margin-bottom:12px}
+#home .fw-live-news .fw-live-source,#home .fw-live-news time {font-size:12px}
+#home .fw-live-news h4 {font-size:22px;line-height:1.25}
+@media(max-width:380px) {
+  #home .fw-terminal :is(.fw-stage,.fw-tabs,.fw-terminal-foot) {padding-inline:10px}
+  #home .fw-tabs button {font-size:13px}
+  #home .fw-live-quotes td:last-child {font-size:11px}
+}
+@media(prefers-reduced-motion:reduce) {
+  #home .fw-panel,#home .fw-progress>span {animation:none}
 }
