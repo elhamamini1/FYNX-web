@@ -90,6 +90,7 @@
   const deskOf = name => [...list.children].find(b => text(b) === name);
   function group(id, name) {
     const m = menu('fx-tb-' + id, 'fx-tb-group', pop => {
+      if (id === 'markets' && T.PAGE_NAMES.includes('EQUITIES')) pop.append(row('Equities workspace', 'EQUITIES', () => T.openPage('equities', T.S.sym?.cls === 'stock' ? T.S.sym.symbol : undefined)));
       for (const [key, [label, where]] of Object.entries(DESKS)) {
         const b = where === id && deskOf(key); if (!b) continue;
         const r = row(label, '', () => deskOf(key)?.click(), b.matches('.on,.base') ? 'on' : ''); if (b.classList.contains('on')) r.setAttribute('aria-current', 'true');

@@ -66,6 +66,7 @@
       "config": {
         "includeFiles": [
           "backend/research-data.cjs",
+          "backend/equity-research.cjs",
           "backend/research-core.cjs",
           "backend/earnings-core.cjs",
           "backend/investor-kit-core.cjs",

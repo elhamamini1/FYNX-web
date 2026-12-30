@@ -291,6 +291,8 @@
     out.replaceChildren();
     if (hash === '#holdings') {
       $('#fc-refresh').disabled = false;
+      const ticker = (new URLSearchParams(location.search).get('holding') || '').trim().toUpperCase();
+      if (!refresh && /^[A-Z][A-Z0-9.-]{0,9}$/.test(ticker)) selections.push(ticker);
       holdingSearch(id, selections);
       return;
     }

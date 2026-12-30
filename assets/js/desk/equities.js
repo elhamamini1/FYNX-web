@@ -101,7 +101,7 @@
     const prices=dated(r),graph=div('md-graph'),reports=div('md-reports');
     const nav=tools(link('Compare',compareURL([r.symbol,'SPY'])),link('Headlines','/tools/symbol-news?q='+encodeURIComponent(r.symbol)));
     if(r.kind!=='market' && /^[A-Z0-9.]+$/.test(r.symbol))nav.append(link('Intraday chart','/markets/compare?chart='+encodeURIComponent(r.symbol)));
-    if(r.kind==='stock')nav.append(link('Financial history',compareURL([r.symbol])+'&metric=revenue'));
+    if(r.kind==='stock')nav.append(link('Equities workspace · Terminal Pro','/terminal#equities/'+encodeURIComponent(r.symbol)),link('Financial history',compareURL([r.symbol])+'&metric=revenue'));
     if(r.kind==='stock') for(const [label,url] of [['SEC filings','/markets/filings'],['Earnings','/earnings'],['Insider trades','/insiders'],['Research score','/tools/research-score']])nav.append(link(label,url+'?symbol='+encodeURIComponent(r.symbol)));
     function draw(n) {
       graph.replaceChildren(div('md-between',el('h3',null,'Daily prices · '+unit),chipBar('History length',[['22','1M'],['64','3M'],['126','6M'],['260','1Y']],String(n),s=>draw(+s))),

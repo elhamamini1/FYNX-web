@@ -100,3 +100,17 @@ test('market actions: closes are not dividend-adjusted, dividends and splits are
   assert.deepEqual(r.splits, [{date: '2012-08-13', ratio: 2}]);
   assert.throws(() => parseActions('X', {chart: {result: []}}, all), e => e.status === 404);
 });
+
+test('debt maturities stay within a single dated annual filing, ignoring future disclosures and missing buckets', () => {
+  const data = company({
+    Revenues: [dur('2025-01-01', '2025-12-31', 460, '2026-02-15', '10-K')],
+    LongTermDebtMaturitiesRepaymentsOfPrincipalInNextTwelveMonths: [
+      at('2025-12-31', 30, '2026-02-15', '10-K'), at('2026-12-31', 99, '2027-02-15', '10-K', 3)
+    ],
+    LongTermDebtMaturitiesRepaymentsOfPrincipalInYearTwo: [at('2024-12-31', 58, '2025-02-10', '10-K', 2)],
+    LongTermDebtMaturitiesRepaymentsOfPrincipalInYearThree: [at('2025-12-31', 0, '2026-02-15', '10-K')],
+    LongTermDebtMaturitiesRepaymentsOfPrincipalAfterYearFive: [at('2025-12-31', 250, '2026-02-15', '10-K')]
+  });
+  const m = S.statements(data, 1, NOW).maturities;
+  assert.deepEqual(m, {accession:accn(1),end:'2025-12-31',filed:'2026-02-15',buckets:[30,null,0,null,null,250]});
+});
