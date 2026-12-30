@@ -412,7 +412,7 @@
     busy = false; syncSend();
   }
   function build() {
-    if (root) return;
+    if (root || !document.body) return;
     loadCss('/assets/css/fynx-assistant.css?v=20261224-ask-1');
     root = document.createElement('div'); root.className = 'fa-root';
     root.innerHTML = '<button type="button" class="fa-launch" aria-expanded="false" aria-controls="fa-panel"><span aria-hidden="true">✦</span> <b class="fa-label"><b>Ask FYNX</b></b></button>'

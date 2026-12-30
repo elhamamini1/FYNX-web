@@ -238,7 +238,6 @@
     const extra = foot.querySelector(':scope > p');
     if (!special && extra && !extra.querySelector('a')) legal.prepend(extra);
     const copy = create('div', 'copyright', '© ' + new Date().getFullYear() + ' FYNX Finance World Inc. · United States');
-    if (foot.querySelector('#who-runs-fynx')) copy.id = 'who-runs-fynx';
     wrap.append(brand, nav);
     if (more.children.length) wrap.append(more);
     wrap.append(legal,copy);

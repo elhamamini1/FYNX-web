@@ -1,5 +1,5 @@
 'use strict';
-// The homepage shows the plan prices on sale, who runs FYNX, and no performance promises.
+// The homepage shows plan prices and identifies the publisher in the footer.
 const {test} = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const {JSDOM} = require('jsdom');
 const root = path.join(__dirname, '..'), html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
@@ -30,14 +30,14 @@ const source = file => fs.readFileSync(path.join(root, file), 'utf8');
 test('the homepage identifies the publisher without a profile, audience counter or tour', () => {
   const doc = new JSDOM(html).window.document;
   assert.match(doc.querySelector('footer .copyright').textContent, /FYNX Finance World Inc\. · United States/);
-  assert.match(doc.querySelector('#faqs').textContent, /FYNX Finance World Inc\./);
+  assert.doesNotMatch(doc.querySelector('#faqs').textContent, /who (runs|publishes) FYNX/i);
   assert.doesNotMatch(doc.querySelector('#faqs').textContent, /smarter trades|better decisions|improve overall performance|avoid emotional/i);
   assert.equal(doc.querySelectorAll('#plans').length, 1);
   assert.ok(doc.querySelector('#faqs a[href="#plans"]'));
   assert.ok(doc.querySelector('#home a[href="home"]'));
   assert.ok(doc.querySelector('footer a[href="/intelligence/method#m2"]'));
   assert.ok(doc.querySelector('footer a[href="/affiliate-disclosure"]'));
-  assert.equal(doc.querySelector('main a[href*="founder"], main .ft-who, #account-count, #product-tour, [data-tour]'), null);
+  assert.equal(doc.querySelector('main a[href*="founder"], #who-runs-fynx, .ft-who, #account-count, #product-tour, [data-tour]'), null);
   assert.doesNotMatch(html, /verified accounts|product tour|individual in Idaho|founder#person/i);
 });
 test('company pages and search metadata use the publisher identity', () => {

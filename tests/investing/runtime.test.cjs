@@ -17,6 +17,10 @@ function page(t, file, snapshot, hash = '') {
   w.eval(read('assets/js/desk/common.js'));
   w.FynxDesk.snapshot = snapshot;
   w.eval(read('assets/js/desk/investing-core.js'));
+  if (file === 'tools/fair-value.html') {
+    w.eval(read('assets/js/desk/valuation.js'));
+    w.eval(read('assets/js/desk/model.js'));
+  }
   w.eval(read('assets/js/desk/investing-pages.js'));
   return selector => w.document.querySelector(selector);
 }
@@ -123,4 +127,66 @@ test('fair value clears stale results on invalid assumptions and an empty ticker
   q('#value-form').requestSubmit();
   assert.equal(q('#value-output').textContent, '');
   assert.equal(q('#value-assume').hidden, true);
+});
+
+test('fair value preserves a manual scenario when lookup fails and reports snapshot changes through retry and recalculation', async t => {
+  let offline = true;
+  const q = page(t, 'tools/fair-value.html', async (branch, file) => {
+    if (file !== 'scanner.json') return sample[file] || {};
+    if (offline) throw Error('Offline');
+    return {stocks: {...sample[file].stocks, asOf:'2026-12-29T12:00:00Z'}};
+  }, '?symbol=AAA&asof=2026-12-28T12:00:00Z#model');
+  await settle();
+  assert.match(q('#value-status').textContent, /AAA.*unavailable/);
+  q('#model button').click();
+  const revenue = q('#model input[data-field=revenue]');
+  const w = revenue.ownerDocument.defaultView;
+  revenue.value = '1234';
+  revenue.dispatchEvent(new w.Event('input'));
+  q('#value-status button').click();
+  await settle();
+  assert.equal(q('#model input[data-field=revenue]').value, '1234');
+  assert.match(q('#model').textContent, /Unsaved edits/);
+  offline = false;
+  q('#value-status button').click();
+  await settle();
+  assert.match(q('#value-status').textContent, /different price snapshot.*AAA Inc.*Delayed Nasdaq stocks/);
+  assert.match(q('#model h3').textContent, /AAA Inc/);
+  q('#value-assume [name=discount]').value = '2';
+  q('#value-assume').requestSubmit();
+  assert.equal(q('#value-output').textContent, '');
+  assert.match(q('#value-status').textContent, /different price snapshot/);
+  q('#value-reset').click();
+  assert.match(q('#value-status').textContent, /different price snapshot/);
+  assert.match(q('#value-output').textContent, /AAA Inc/);
+  q('#value-form input').value = 'ZZZZ';
+  q('#value-form').requestSubmit();
+  assert.doesNotMatch(q('#model').textContent, /AAA Inc/);
+  await settle();
+  assert.match(q('#value-status').textContent, /ZZZZ was not found/);
+  assert.doesNotMatch(q('#value-status').textContent, /different price snapshot/);
+  assert.equal(q('#value-output').textContent, '');
+});
+
+test('only the latest ticker result appears and matching linked snapshots have no mismatch warning', async t => {
+  const asOf = '2026-12-29T12:00:00Z';
+  let release;
+  const pending = new Promise(resolve=>{release=resolve;});
+  const q = page(t, 'tools/fair-value.html', async (branch, file) => {
+    if (file !== 'scanner.json') return sample[file] || {};
+    await pending;
+    return {stocks:{...sample[file].stocks,asOf}};
+  }, '?symbol=AAA&asof='+asOf);
+  q('#value-form input').value = 'ZZZZ';
+  q('#value-form').requestSubmit();
+  release();
+  await settle();
+  assert.match(q('#value-status').textContent, /ZZZZ was not found/);
+  assert.equal(q('#value-output').textContent, '');
+  const matched = page(t, 'tools/fair-value.html', async (branch, file) =>
+    file === 'scanner.json' ? {stocks:{...sample[file].stocks,asOf}} : sample[file] || {},
+    '?symbol=AAA&asof='+asOf);
+  await settle();
+  assert.match(matched('#value-status').textContent, /AAA Inc/);
+  assert.doesNotMatch(matched('#value-status').textContent, /linked screen/);
 });

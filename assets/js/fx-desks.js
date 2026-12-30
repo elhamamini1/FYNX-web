@@ -525,11 +525,59 @@
     let drawId = 0;
     let selected='',signature='';
     let active = Math.max(0, TABS.findIndex(t => t[0].toLowerCase().replace(/[^a-z]+/g, '-') === new URL(location.href).searchParams.get('topic')));
-    TABS.forEach(([label], i) => {
-      const b = el('button', 'fxo-tab', label); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(i === active));
-      b.addEventListener('click', () => { active = i; tabs.querySelectorAll('button').forEach((x, n) => x.setAttribute('aria-selected', String(n === i))); try { const u = new URL(location.href); if (i) u.searchParams.set('topic', label.toLowerCase().replace(/[^a-z]+/g, '-')); else u.searchParams.delete('topic'); history.replaceState(history.state, '', u); } catch {} draw(); });
+    const panel = lead.parentElement;
+    panel.id = 'opinion-stories';
+    panel.setAttribute('role', 'tabpanel');
+    const buttons = TABS.map(([label], i) => {
+      const b = el('button', 'fxo-tab', label);
+      b.id = 'opinion-tab-' + i;
+      b.type = 'button';
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-controls', panel.id);
+      b.addEventListener('click', () => selectTopic(i));
+      b.addEventListener('keydown', event => {
+        if (event.altKey || event.metaKey || event.ctrlKey) return;
+        const step = getComputedStyle(tabs).direction === 'rtl' ? -1 : 1;
+        let next;
+        if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = TABS.length - 1;
+        else if (event.key === 'ArrowLeft') next = (i - step + TABS.length) % TABS.length;
+        else if (event.key === 'ArrowRight') next = (i + step + TABS.length) % TABS.length;
+        else return;
+        event.preventDefault();
+        selectTopic(next);
+        buttons[next].focus({preventScroll:true});
+      });
       tabs.append(b);
+      return b;
     });
+    function revealTopic() {
+      buttons.forEach((button, i) => {
+        button.tabIndex = i === active ? 0 : -1;
+        button.setAttribute('aria-selected', String(i === active));
+      });
+      panel.setAttribute('aria-labelledby', buttons[active].id);
+      scrollTopic();
+    }
+    function scrollTopic() {
+      // Scroll only the topic strip, including when reopening a shared link.
+      const row = tabs.getBoundingClientRect(), tab = buttons[active].getBoundingClientRect();
+      if (tab.left < row.left) tabs.scrollLeft += tab.left - row.left;
+      else if (tab.right > row.right) tabs.scrollLeft += tab.right - row.right;
+    }
+    function selectTopic(i) {
+      active = i;
+      revealTopic();
+      try {
+        const u = new URL(location.href);
+        if (i) u.searchParams.set('topic', TABS[i][0].toLowerCase().replace(/[^a-z]+/g, '-'));
+        else u.searchParams.delete('topic');
+        history.replaceState(history.state, '', u);
+      } catch {}
+      draw();
+    }
+    revealTopic();
+    if (typeof ResizeObserver === 'function') new ResizeObserver(scrollTopic).observe(tabs);
     function paint(list, label) {
       const items = (coverage?.unique || unique)(rankOpinion(list));
       if (!items.length) { empty(lead, 'Coverage is currently unavailable for this topic.'); more.replaceChildren(); mostRead.replaceChildren(); return; }

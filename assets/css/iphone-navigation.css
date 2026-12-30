@@ -307,8 +307,15 @@ html body[data-fynx-terminal].terminal-masthead-ready[data-fynx-layout=workspace
 
 #phone-header .phone-actions {display:flex;justify-self:end;align-items:center;gap:4px;margin-inline-end:-8px}
 #phone-header a.phone-trade {display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 5px;font:600 14px/1 Arial,sans-serif;color:#fff;background:transparent;white-space:nowrap}
-html body:not(#a):not(#b):not(#c):not(#d) #phone-header .fx-named {max-width:calc(100vw - 274px)!important}
-@media(max-width:390px) {
+html body:not(#a):not(#b):not(#c):not(#d) #phone-header .fx-named {max-width:max(72px, 100vw - 290px)!important}
+/* Pro keeps the symbol beside the wordmark and uses a text account link. */
+html body:not(#a):not(#b):not(#c):not(#d) #phone-header .fx-named.terminal-brand-has-mark {
+  max-width: max(108px, 100vw - 290px) !important;
+}
+@media (max-width: 355px) {
+  #phone-header .phone-brand .terminal-brand-mark { display:none }
+}
+@media(max-width:410px) {
  html body:not(#a):not(#b):not(#c):not(#d) #phone-header .phone-brand .fx-page {display:none!important}
 }
 html body:not(#a):not(#b):not(#c):not(#d) #phone-header a.phone-trade {color:#fff!important;-webkit-text-fill-color:currentColor!important;background:transparent!important}

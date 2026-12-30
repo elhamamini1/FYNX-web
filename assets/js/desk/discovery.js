@@ -39,8 +39,22 @@
     return input;
   }
   const tools=(...items)=>div('md-tools',...items);
-  const chipBar=(label,items,active,change)=>el('div',{class:'md-tabs',role:'group','aria-label':label},
-    items.map(([k,l])=>btn(l,()=>change(k),'',{'aria-pressed':String(k===active)})));
+  function chipBar(label,items,active,change) {
+    const wasFocused=document.activeElement?.closest('.md-tabs')?.getAttribute('aria-label')===label;
+    const bar=el('div',{class:'md-tabs',role:'group','aria-label':label},
+      items.map(([k,l])=>btn(l,()=>change(k),'',{'aria-pressed':String(k===active)})));
+    // Filters redraw the group. Keep the selected option visible without
+    // scrolling the page to a chart or market table below the viewport.
+    queueMicrotask(()=>{
+      const current=bar.querySelector('[aria-pressed=true]');
+      if(!current || !bar.isConnected)return;
+      if(wasFocused)current.focus({preventScroll:true});
+      if(bar.scrollWidth<=bar.clientWidth)return;
+      const box=bar.getBoundingClientRect(),item=current.getBoundingClientRect();
+      if(item.left<box.left || item.right>box.right)bar.scrollLeft+=(item.left+item.right-box.left-box.right)/2;
+    });
+    return bar;
+  }
   const amount=v=>!finite(v)?'—':(v<0?'−$':'$')+D.compact(Math.abs(v),2);
   const tone=v=>finite(v)?v>0?'md-up':v<0?'md-down':'':'';
   const pct=v=>el('span',{class:tone(v)},D.pct(v));

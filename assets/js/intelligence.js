@@ -56,6 +56,24 @@
       status.prepend('Checks may be delayed. Showing the last available edition. ');
     }
     const input = document.querySelector('[data-intel-search]'); if (!input) return;
+    // Archived stories keep the same bookmark URLs as the recent edition.
+    // Provide a way to find them once they leave the recent list.
+    const archive = location.pathname.endsWith('/intelligence/archive/');
+    if (archive && !document.querySelector('[data-intel-filter]')) {
+      const group = document.createElement('div');
+      group.className = 'fx-filters fx-archive-filters';
+      group.setAttribute('role', 'group');
+      group.setAttribute('aria-label', 'Filter archived stories');
+      for (const [value, label] of [['all', 'All stories'], ['saved', 'Saved']]) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'fx-filter';
+        button.dataset.intelFilter = value;
+        button.textContent = label;
+        group.append(button);
+      }
+      (input.closest('label') || input).after(group);
+    }
     const items = [...document.querySelectorAll('[data-intel-item]')], buttons = [...document.querySelectorAll('[data-intel-filter]')], empty = document.querySelector('[data-intel-empty]'), count = document.querySelector('[data-intel-count]');
     const emptyText = empty ? empty.textContent : '';
     const params = new URLSearchParams(location.search), known = new Set(buttons.map(b => b.dataset.intelFilter));
@@ -72,29 +90,48 @@
       } catch {}
     }
     function apply() {
-      const q = input.value.trim().toLowerCase(), words = q.split(/\s+/).filter(Boolean), list = saved(), mine = new Set(list.map(x => x.url));
+      const q = input.value.trim().toLowerCase(), words = q.split(/\s+/).filter(Boolean);
+      const mine = filter === 'saved' ? new Set(saved().map(x => x.url)) : null;
       const bookmarked = li => mine.has(li.querySelector('a')?.getAttribute('href')) ||
         (li.dataset.intelAliases||'').split(' ').some(slug=>slug && mine.has('/intelligence/'+slug+'/'));
       let shown = 0;
       for (const li of items) {
-        const ok = words.every(w => li.dataset.search.includes(w)) && (filter === 'all' || (filter === 'saved' ? bookmarked(li) : li.dataset.classes.split(' ').includes(filter)));
-        li.hidden = !ok; if (ok) shown++;
+        const match = words.every(w => li.dataset.search.includes(w)) &&
+          (filter === 'all' || (mine ? bookmarked(li) : li.dataset.classes.split(' ').includes(filter)));
+        const hidden = !match;
+        if (li.hidden !== hidden) li.hidden = hidden;
+        if (match) shown++;
       }
       if (empty) {
         empty.hidden = shown > 0;
-        const onHub = items.some(bookmarked);
-        empty.textContent = filter === 'saved' && !q && !onHub
-          ? (list.length ? 'Find older bookmarks in the publication archive below.' : 'No saved stories yet. Open a story and tap Bookmark to keep it here. Sign in to share saved stories with your iPhone.')
-          : emptyText;
+        if (!shown) {
+          empty.textContent = mine && !q && !mine.size
+            ? 'No saved stories yet. Open a story and tap Bookmark to keep it here. Sign in to share saved stories with your iPhone.'
+            : emptyText;
+          const link = !archive && mine?.size && document.querySelector('a[href$="/intelligence/archive/"]');
+          if (link) {
+            const target = new URL(link.href);
+            target.searchParams.set('class', 'saved');
+            if (q) target.searchParams.set('q', input.value.trim());
+            const open = document.createElement('a');
+            open.href = target.href;
+            open.textContent = 'Search saved stories in the publication archive';
+            empty.replaceChildren('No matching bookmarks in the recent edition. ', open);
+          }
+        }
       }
       if (count) count.textContent = `${shown} ${shown === 1 ? 'story' : 'stories'}${q ? ` matching “${input.value.trim()}”` : ''}`;
       remember();
     }
-    document.addEventListener('fynx:saved-stories',apply);
+    const refreshSaved = () => { if (filter === 'saved') apply(); };
+    document.addEventListener('fynx:saved-stories', refreshSaved);
+    window.addEventListener('pageshow', event => { if (event.persisted) refreshSaved(); });
+    window.addEventListener('storage', event => { if (event.key === KEY || event.key === null) refreshSaved(); });
     input.addEventListener('input', apply);
     buttons.forEach(b => b.addEventListener('click', () => { filter = b.dataset.intelFilter; paint(); apply(); }));
+    paint();
     if (input.value || filter !== 'all') {
-      paint(); apply();
+      apply();
       // On a phone the chip row scrolls sideways; bring the chosen chip into view without moving the page.
       const on = buttons.find(b => b.dataset.intelFilter === filter), row = on?.parentElement;
       if (row && row.scrollWidth > row.clientWidth) row.scrollLeft = Math.max(0, on.offsetLeft - row.offsetLeft - 16);

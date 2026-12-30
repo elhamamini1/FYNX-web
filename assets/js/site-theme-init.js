@@ -12,11 +12,16 @@
   if (/\biPhone\b/i.test(navigator.userAgent) && window.top === window.self && window.HTMLDialogElement?.prototype.showModal) {
     document.documentElement.classList.add('fynx-iphone','phone-boot');
     setTimeout(()=>document.documentElement.classList.remove('phone-boot'),2500);
-    for (const type of ['css','js']) {
+    // Literal URLs let build-release-assets update the preload and the consuming
+    // import together. A different query value costs an extra request per asset.
+    for (const [type, href] of [
+      ['css', '/assets/css/iphone-navigation.css?v=20261229-fit-1'],
+      ['js', '/assets/js/iphone-navigation.js?v=20261230-company-1']
+    ]) {
       const link = document.createElement('link');
       link.rel = type === 'css' ? 'preload' : 'modulepreload';
       if (type === 'css') link.as = 'style';
-      link.href = '/assets/'+type+'/iphone-navigation.'+type+'?v=20261212-phone-1';
+      link.href = href;
       document.head.append(link);
     }
   } else if (!/^\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?(?:pro|terminal|funded)(?:[./-]|$)/i.test(location.pathname)) {
@@ -72,8 +77,9 @@
   try { topLevel = window.top === window.self; } catch {}
   if (topLevel && typeof document.addEventListener === 'function') {
     const startAssistant = () => {
-      if (document.body?.hasAttribute('data-no-assistant') || window.FynxAssistant) return;
-      const s = document.createElement('script'); s.src = '/assets/js/fynx-assistant.js?v=20261227-journeys-1'; s.defer = true; document.head.appendChild(s);
+      // A legacy redirect can cancel parsing before a body exists in WebKit.
+      if (!document.body || document.body.hasAttribute('data-no-assistant') || window.FynxAssistant) return;
+      const s = document.createElement('script'); s.src = '/assets/js/fynx-assistant.js?v=20261229-fit-1'; s.defer = true; document.head.appendChild(s);
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startAssistant, {once: true}); else startAssistant();
   }
@@ -84,8 +90,8 @@
     const readingTools = () => {
       if (!document.querySelector('article.fx-article[data-intel-id], [data-news-reader]')) return;
       for (const [name, marker, src] of [
-        ['reading-tools', 'readingTools', '/assets/js/reading-tools.js?v=20261221-report-1'],
-        ['reading-guide', 'readingGuide', '/assets/js/reading-guide.js?v=20261213-member-2']
+        ['reading-tools', 'readingTools', '/assets/js/reading-tools.js?v=20261229-fit-1'],
+        ['reading-guide', 'readingGuide', '/assets/js/reading-guide.js?v=20261229-fit-1']
       ]) {
         if (document.querySelector('script[data-' + name + ']')) continue;
         const s = document.createElement('script');

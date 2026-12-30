@@ -124,7 +124,7 @@
     },
 
     async value() {
-      const form = $('#value-form'), out = $('#value-output'), more = $('#value-more'), status = $('#value-status'), assume = $('#value-assume'); let base = null, c = null, run = 0;
+      const form = $('#value-form'), out = $('#value-output'), more = $('#value-more'), status = $('#value-status'), assume = $('#value-assume'); let base = null, c = null, run = 0, snapshotNote = '';
       const gather = async () => { if (base) return base; const [scan, q, d] = await Promise.all([scanner(), invest('quality.json'), invest('dividends.json').catch(() => null)]), list = C.universe(scan, q, d); return base = {scan, q, d, list, pe: C.sectorPE(list)}; };
       const setAssume = a => { for (const [k, v] of Object.entries(a)) assume.elements[k].value = v; };
       const suggested = () => ({growth: C.suggestGrowth(c), discount: 9, forever: 2.5, tax: 21});
@@ -134,8 +134,8 @@
       }
       function draw() {
         if(!c)return;
-        const a = {...read(assume), bond: 5}, r = C.fairValue(c, a, C.peersOf(c, base.list)); if (r.error) { status.textContent = r.error; out.replaceChildren(); more.replaceChildren(); return; }
-        status.textContent = `${c.name}. ${asOf(base.scan, base.q, base.d)}`;
+        const a = {...read(assume), bond: 5}, r = C.fairValue(c, a, C.peersOf(c, base.list)); if (r.error) { status.textContent = snapshotNote + r.error; out.replaceChildren(); more.replaceChildren(); return; }
+        status.textContent = `${snapshotNote}${c.name}. ${asOf(base.scan, base.q, base.d)}`;
         const word = !finite(r.gap) ? 'Not enough figures' : Math.abs(r.gap) < 10 ? 'Close to the middle estimate' : r.gap > 0 ? 'Below the middle estimate' : 'Above the middle estimate';
         out.replaceChildren(...[el('div', {class: 'iv-company'}, el('div', null, el('p', {class: 'eyebrow'}, [c.sector, c.industry].filter(Boolean).join(' · ')), el('h2', null, `${c.name} (${c.symbol})`))),
           D.metrics([['Delayed price', D.money(c.price), word], ['Middle estimate', finite(r.mid) ? D.money(r.mid) : '—', finite(r.gap) ? `${share(Math.abs(r.gap), 0)} ${r.gap >= 0 ? 'above' : 'below'} the price` : 'Requires all three estimates', D.tone(r.gap)], ['Range', r.used > 1 ? `${D.money(r.low, 0)} to ${D.money(r.high, 0)}` : '—', `${r.used} of 3 estimates worked`], ['Growth the price assumes', finite(r.implied) ? share(r.implied, 1) : '—', finite(r.implied) ? `a year for five years. Past sales growth: ${share(c.sales5?.rate, 1)}` : 'Needs positive free cash flow']]),
@@ -149,21 +149,53 @@
         const f = c.facts, years = Math.max(f.revenue?.length || 0, f.netIncome?.length || 0); if (years < 2) return ''; const Y = f.year, rows = Array.from({length: years}, (_, i) => ({y: Y - i, r: f.revenue?.[i], n: f.netIncome?.[i], c: finite(f.cashFlow?.[i]) && finite(f.capex?.[i]) ? f.cashFlow[i] - f.capex[i] : null}));
         const m = v => dollars(finite(v) ? v * 1000 : null); return el('div', null, el('div', {class: 'table-caption'}, el('h3', null, 'The record behind the numbers')), D.table('Sales, profit and free cash flow by year', [{label: 'Fiscal year', cell: r => String(r.y)}, {label: 'Sales', num: true, cell: r => m(r.r)}, {label: 'Profit', num: true, cell: r => m(r.n), tone: r => r.n < 0 ? 'negative' : ''}, {label: 'Free cash flow', num: true, cell: r => m(r.c), tone: r => r.c < 0 ? 'negative' : ''}], rows));
       }
-      async function open(symbol) {
-        const s = String(symbol || '').trim().toUpperCase(), mine = ++run, requested = new URLSearchParams(location.search).get('asof'); form.elements.symbol.value = s;
+      async function open(symbol, requested = null) {
+        const s = String(symbol || '').trim().toUpperCase(), mine = ++run;
+        form.elements.symbol.value = s;
         try { window.history.replaceState(null,'',location.pathname); }catch{}
-        c=null; window.FynxModel?.($('#model')); assume.reset(); assume.hidden = true; more.replaceChildren(); out.replaceChildren();
+        // Clear the previous ticker immediately. A manual model can stay intact
+        // until a lookup actually succeeds, including retries after a failure.
+        if (c) window.FynxModel?.($('#model'));
+        c = null;
+        snapshotNote = '';
+        assume.reset(); assume.hidden = true; more.replaceChildren(); out.replaceChildren();
         if (!s) { status.textContent = 'Enter a US ticker, such as AAPL.'; form.elements.symbol.focus(); return; }
-        status.textContent = ''; out.replaceChildren(D.loading('Reading the figures…'));
-        try { await gather(); } catch (e) { if (mine === run) out.replaceChildren(D.failed('The company figures', () => open(s))); return; } if (mine !== run) return;
-        c = C.lookup(base.scan, base.q, base.d, s); if (!c) { out.replaceChildren(D.empty(`${s} was not found`, 'Use a ticker listed on Nasdaq, NYSE or NYSE American. Funds and foreign listings are not covered.')); return; }
-        if (!c.usable) { out.replaceChildren(D.empty(`${c.name} cannot be valued here`, c.facts ? 'Its reported share count does not match its market value. This happens with several share classes, foreign share units or a recent split, and the ratios would be wrong.' : 'It has no standard annual figures with the SEC yet. New listings, funds and many foreign companies are in this group.')); return; }
-        window.FynxModel?.($('#model'),c,base); if(requested && requested!==base.scan.stocks?.asOf)status.textContent='A different snapshot is available. This result uses the latest collected figures.'; setAssume(suggested()); assume.hidden = false; try { window.history.replaceState(null, '', '?symbol=' + encodeURIComponent(c.symbol)); } catch (_) {} draw();
+        // Keep lookup feedback next to the search box, above the long model form.
+        status.textContent = `Reading the figures for ${s}…`;
+        try { await gather(); } catch {
+          if (mine === run) status.replaceChildren(`Company figures for ${s} are unavailable. `,
+            el('button', {type:'button', class:'secondary', onclick:() => open(s, requested)}, 'Try again'));
+          return;
+        }
+        if (mine !== run) return;
+        const company = C.lookup(base.scan, base.q, base.d, s);
+        if (!company) {
+          status.textContent = `${s} was not found. Use a US stock listed on Nasdaq, NYSE or NYSE American. Funds and foreign listings are not covered.`;
+          return;
+        }
+        if (!company.usable) {
+          status.textContent = `${company.name} cannot be valued here. ` + (company.facts
+            ? 'Its reported share count does not match its market value. This can happen with several share classes, foreign share units or a recent split.'
+            : 'It has no standard annual figures with the SEC yet. New listings, funds and many foreign companies are in this group.');
+          return;
+        }
+        c = company;
+        if (requested && requested !== base.scan.stocks?.asOf) {
+          snapshotNote = Number.isFinite(Date.parse(base.scan.stocks?.asOf))
+            ? 'This result uses a different price snapshot from the linked screen. '
+            : 'The price snapshot date could not be matched to the linked screen. ';
+        }
+        window.FynxModel?.($('#model'),c,base);
+        setAssume(suggested());
+        assume.hidden = false;
+        try { window.history.replaceState(null, '', '?symbol=' + encodeURIComponent(c.symbol)); } catch (_) {}
+        draw();
       }
       window.FynxModel?.($('#model'));
       form.addEventListener('submit', e => { e.preventDefault(); open(form.elements.symbol.value); }); assume.addEventListener('submit', e => { e.preventDefault(); draw(); }); $('#value-reset').addEventListener('click', () => { setAssume(suggested()); draw(); });
       host.addEventListener('click', e => { const b = e.target.closest('[data-example]'); if (b) open(b.dataset.example); });
-      const q = new URLSearchParams(location.search).get('symbol'); if (/^[A-Za-z][A-Za-z.\-]{0,9}$/.test(q || '')) await open(q);
+      const params = new URLSearchParams(location.search), q = params.get('symbol');
+      if (/^[A-Za-z][A-Za-z.\-]{0,9}$/.test(q || '')) await open(q, params.get('asof'));
     },
 
     async dividends() {

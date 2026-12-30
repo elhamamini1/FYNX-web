@@ -130,11 +130,18 @@
     function updatePosition() {
       raf = null;
       if (stopped || guide.hidden || !readable.length) return;
-      const top = offset() + (window.getComputedStyle(guide).position === 'sticky' ? guide.getBoundingClientRect().height : 0) + 16;
+      const toolbar = offset();
+      const height = window.getComputedStyle(guide).position === 'sticky' ? guide.getBoundingClientRect().height : 0;
+      const top = toolbar + height + 16;
       const first = readable[0].getBoundingClientRect();
       const last = readable[readable.length - 1].getBoundingClientRect();
       const span = last.bottom - first.top - Math.max(1, window.innerHeight - top);
       const percent = Math.round(Math.max(0, Math.min(100, span > 0 ? (top - first.top) / span * 100 : last.bottom <= window.innerHeight ? 100 : 0)));
+      // Read all section positions before changing the guide to avoid a second layout on scroll.
+      let current = '';
+      for (const item of sections) if (item.section.getBoundingClientRect().top <= top + 24) current = item.id;
+      const space = Math.ceil(height) + 'px';
+      if (article.style.getPropertyValue('--rg-height') !== space) article.style.setProperty('--rg-height', space);
       if (lastPercent !== percent) {
         lastPercent = percent;
         position.textContent = strings.position + ' · ' + percent + '%';
@@ -142,8 +149,6 @@
         track.setAttribute('aria-valuetext', strings.progress(percent));
         fill.style.transform = 'scaleX(' + percent / 100 + ')';
       }
-      let current = '';
-      for (const item of sections) if (item.heading.getBoundingClientRect().top <= top + 24) current = item.id;
       if (current !== activeId) {
         activeId = current;
         // Preserve a user's pending selection while they operate the jump form.
@@ -164,6 +169,7 @@
       if (!ready || (gated && !gated.querySelector('section#overview'))) {
         // A preview has no reading time. Drop the previous member's section list on sign-out.
         guide.hidden = true;
+        article.style.removeProperty('--rg-height');
         readable = []; sections = []; signature = ''; totalWords = lastPercent = -1;
         select.replaceChildren();
         time.textContent = ''; delete time.dataset.wordCount;
@@ -172,7 +178,13 @@
       const candidates = reader
         ? Array.from(article.querySelectorAll('.reader-body > section'))
         : Array.from(article.querySelectorAll(':scope > section, :scope > [data-member-read] > section'));
-      readable = candidates.filter(section => shown(section) && !section.matches(SKIP) && visibleText(section));
+      const text = [];
+      readable = candidates.filter(section => {
+        if (section.matches(SKIP) || !shown(section)) return false;
+        const value = visibleText(section);
+        if (value) text.push(value);
+        return !!value;
+      });
       // Sources remain reachable from the section picker, but do not inflate
       // the estimated story reading time or extend progress into related links.
       sections = candidates.filter(section => shown(section) && !section.matches('.reader-related') && !section.querySelector('#related-h')).map((section, index) => {
@@ -181,11 +193,11 @@
         if (!heading.id) heading.id = 'fynx-article-section-' + index;
         const copy = heading.cloneNode(true);
         copy.querySelectorAll('.fx-tag, [aria-hidden="true"]').forEach(node => node.remove());
-        return {id:heading.id, heading, label:copy.textContent.replace(/\s+/g, ' ').trim()};
+        return {id:heading.id, section, heading, label:copy.textContent.replace(/\s+/g, ' ').trim()};
       }).filter(item => item?.label);
       guide.hidden = !readable.length;
-      if (guide.hidden) return;
-      const count = words(readable.map(visibleText).join(' '));
+      if (guide.hidden) { article.style.removeProperty('--rg-height'); return; }
+      const count = words(text.join(' '));
       if (count !== totalWords) {
         totalWords = count;
         time.textContent = strings.time(Math.max(1, Math.ceil(count / 220)));
@@ -221,6 +233,7 @@
     if (reader) appearance.observe(main, {attributes:true, attributeFilter:['data-reader-size']});
     const resize = typeof ResizeObserver === 'function' ? new ResizeObserver(schedulePosition) : null;
     resize?.observe(article);
+    resize?.observe(guide);
     if (reader && main.querySelector('.reader-reading-controls')) resize?.observe(main.querySelector('.reader-reading-controls'));
     doc.addEventListener('scroll', schedulePosition, {passive:true});
     window.addEventListener('resize', schedulePosition, {passive:true});

@@ -51,7 +51,7 @@ html[data-theme=dark] body main.md{--green:#63d6a9;--red:#ff8b97;--active:#18654
 .md .md-strip a:hover{background:var(--soft);text-decoration:none!important}
 .md .md-strip b{display:block;font-weight:590;font-size:13px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 .md .md-striprow{gap:5px;margin-top:4px;font-size:13px;flex-wrap:nowrap}
-.md .md-striprow strong{font-size:17px;letter-spacing:-.035em}
+.md .md-striprow strong{flex-shrink:0;font-size:17px;letter-spacing:-.035em}
 .md .md-spark{display:block;width:104px;height:32px}
 .md .md-strip .md-spark{width:68px;height:28px}
 .md .md-grid{margin:8px 0 16px}

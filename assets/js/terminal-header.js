@@ -12,7 +12,7 @@
         !window.HTMLDialogElement?.prototype.showModal) return;
     const css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = '/assets/css/iphone-navigation.css?v=20261229-trade-2';
+    css.href = '/assets/css/iphone-navigation.css?v=20261229-fit-1';
     const styled = new Promise((resolve, reject) => {
       css.onload = resolve;
       css.onerror = reject;
@@ -30,7 +30,7 @@
   if (publicSite) {
     const style = document.createElement('link');
     style.rel = 'stylesheet';
-    style.href = '/assets/css/public-menu.css?v=20261229-trade-2';
+    style.href = '/assets/css/public-menu.css?v=20261229-fit-1';
     style.onload = style.onerror = () => { publicCss = true; revealMasthead(); };
     document.head.append(style);
   } else document.documentElement?.classList?.remove('masthead-boot');

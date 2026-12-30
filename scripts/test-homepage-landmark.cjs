@@ -109,7 +109,7 @@ console.log('Homepage accessibility: skip link, main landmark, and keyboard focu
     const { window } = dom;
     const faq = window.document.querySelector('.fynx-faq');
     const buttons = [...faq.querySelectorAll('.fynx-faq__q')];
-    assert.equal(buttons.length, 7);
+    assert.equal(buttons.length, 6);
     const panels = buttons.map(button => {
       const id = button.getAttribute('aria-controls');
       assert.ok(id, 'FAQ button must identify its answer');

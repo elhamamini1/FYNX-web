@@ -1186,6 +1186,7 @@
   },
   {
     "page": "trade.html",
+    "stylesheets": ["css/terminal-shell.css", "css/terminal-header.css", "css/trade.css"],
     "layout": "standalone",
     "section": "TOOLS"
   },
@@ -1196,11 +1197,13 @@
   },
   {
     "page": "briefings.html",
+    "stylesheets": ["css/terminal-shell.css", "css/terminal-header.css", "css/guide-desk.css", "css/briefings.css"],
     "layout": "standalone",
     "section": "TOOLS"
   },
   {
     "page": "advisor.html",
+    "stylesheets": ["css/terminal-shell.css", "css/terminal-header.css", "css/guide-desk.css", "css/advisor.css"],
     "layout": "standalone",
     "section": "TOOLS"
   }
