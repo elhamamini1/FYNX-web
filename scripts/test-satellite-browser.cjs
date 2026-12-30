@@ -25,13 +25,20 @@ const path = require('node:path');
       W.centroidOf=()=>[1,1]; W.statusOf=()=>({level:'green'});
       W.mainSeaRoutes=[[[0,0],[2,2]]];
       W.intelData.ref.layers.pipelines=[{n:'test gas pipeline',k:'gas',paths:[[[0,0],[2,2]]]}];
-      W.intel={isOn:key=>['pipelines','lights','lanes','quakes','cargo','chokes','zones'].includes(key)};
+      W.intel={isOn:key=>key==='quakes' ? document.querySelector('[data-layer="quakes"]').checked :
+        ['pipelines','lights','lanes','cargo','chokes','zones'].includes(key)};
       window.__W=W; window.__maps=[];
       window.FYNX_SATELLITE_STYLE={version:8,sources:{},layers:[]};
       window.FynxTerminalPlugins=[];
       document.getElementById('original-toggle').addEventListener('click',()=>{W.flat=!W.flat; window.__originalDraws=(window.__originalDraws||0)+1;});
       class MockMap {
-        constructor(opts){ this.opts=opts; this.handlers={}; this.sources={};this.canvas={style:{}};window.__maps.push(this); queueMicrotask(()=>this.handlers.load?.());}
+        constructor(opts){
+          this.opts=opts; this.handlers={}; this.sources={}; this.canvas={style:{}};
+          window.__maps.push(this);
+          // Let the test toggle a layer between style.load and load on the first mount.
+          const event=window.__maps.length===1 ? 'style.load' : 'load';
+          queueMicrotask(()=>this.handlers[event]?.());
+        }
         addControl(){}
         on(event,layer,fn){this.handlers[typeof layer==='string'?event+':'+layer:event]=typeof layer==='function'?layer:fn;}
         addSource(name,source){this.sources[name]={...source,setData:(data)=>{this.sources[name].data=data;}};}
@@ -67,6 +74,13 @@ const path = require('node:path');
     let state=await page.evaluate(()=>({count:window.__maps[0].sources.intel.data.features.length,hidden:document.querySelector('.fx-gsvg').style.visibility}));
     assert.equal(state.count,1);
     assert.equal(state.hidden,'hidden');
+    stage = 'layer controls before all map tiles load';
+    const earthquakes=page.locator('[data-layer="quakes"]');
+    await earthquakes.uncheck();
+    await page.waitForFunction(()=>window.__maps[0].sources.intel.data.features.length===0, null, {timeout:3000});
+    await earthquakes.check();
+    await page.waitForFunction(()=>window.__maps[0].sources.intel.data.features.length===1, null, {timeout:3000});
+    await page.evaluate(()=>window.__maps[0].handlers.load());
     stage = 'satellite layers';
     const sources=await page.evaluate(()=>Object.keys(window.__maps[0].sources));
     for (const key of ['intel','shipping','lights','lanes','pipelines','countries','country-labels']) assert.ok(sources.includes(key), 'missing map source '+key);

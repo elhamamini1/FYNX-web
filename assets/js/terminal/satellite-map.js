@@ -524,19 +524,34 @@
     }
 
     popup = new maplibregl.Popup({closeButton:true,closeOnClick:true,maxWidth:'340px'});
-    map.on('style.load', () => { if (mapInstance === map && host.isConnected && W.mapMode === 'satellite') addOverlays(map); });
-    map.on('load', () => {
-      if (mapInstance !== map || !host.isConnected || W.mapMode !== 'satellite') return;
+    // The layer panel is usable as soon as the style exists, even when the
+    // base tiles are still loading. A style change must not bind it twice.
+    const active = () => mapInstance === map && host.isConnected && W.mapMode === 'satellite';
+    function setupOverlays() {
+      if (!active()) return;
       addOverlays(map);
-      const panel=host.querySelector('.fx-ilp,.fx-glayers');
+      if (refreshHandle !== null) return;
+      const panel = host.querySelector('.fx-ilp,.fx-glayers');
       if (panel) {
-        const refresh=()=>setTimeout(updateMarkers,0);
-        panel.addEventListener('change',refresh);
-        panel.addEventListener('click',refresh);
-        panelCleanup=()=>{panel.removeEventListener('change',refresh);panel.removeEventListener('click',refresh);};
+        let timer;
+        const refresh = () => {
+          clearTimeout(timer);
+          timer = setTimeout(() => { if (active()) updateMarkers(); }, 0);
+        };
+        panel.addEventListener('change', refresh);
+        panel.addEventListener('click', refresh);
+        panelCleanup = () => {
+          clearTimeout(timer);
+          panel.removeEventListener('change', refresh);
+          panel.removeEventListener('click', refresh);
+        };
       }
-      // Existing world feeds refresh while this tile is open; map sources follow.
-      refreshHandle=setInterval(()=>{if(!document.hidden && W.mapMode==='satellite')updateMarkers();},12000);
+      refreshHandle = setInterval(() => { if (!document.hidden && active()) updateMarkers(); }, 12000);
+    }
+    map.on('style.load', setupOverlays);
+    map.on('load', () => {
+      if (!active()) return;
+      setupOverlays();
       if (window.ResizeObserver) {
         resizeObserver=new ResizeObserver(()=>{if(mapInstance && typeof mapInstance.resize==='function')mapInstance.resize();});
         resizeObserver.observe(host);
