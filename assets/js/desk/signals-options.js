@@ -4,7 +4,7 @@
   const U = window.FynxSignalsUI; if (!U) return;
   const {S, D, el, finite} = U, busy = {key: 'premium', dir: -1, limit: 25, step: 50}; let data, symbol = 'SPY', scope = 'all', type = 'both';
   // Keep the separate tab-only practice book reachable even during a feed outage.
-  const practice = el('details', {id:'practice'}, el('summary', null, 'FYNXnews Trade · Practice calls and puts'));
+  const practice = el('details', {id:'practice'}, el('summary', null, 'FYNX Practice Trading · Practice calls and puts'));
   const ticket = el('div', null, 'Preparing practice ticket…');
   practice.append(ticket);
   U.$('sg-out').before(practice);

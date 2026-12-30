@@ -7,6 +7,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright-core');
+const { products } = require('../content/product-seo.cjs');
+const { canonicalPath } = require('./url-routing.cjs');
+const tradingTitles = new Map(products.filter(p => p.title.includes('FYNX Trading Tools'))
+  .map(p => [canonicalPath(p.file), p.title]));
 const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'output/playwright/site-quality');
 const base = process.env.FYNX_TEST_URL || 'http://127.0.0.1:8787';
@@ -73,7 +77,8 @@ const routes = ['/', '/terminal', '/news', '/intelligence/', '/journal', '/calen
           assert.equal(await page.locator('#fx-command').count(),0,'The guest shell excludes the Terminal application');
           assert.match(await page.locator('.member-wall').innerText(), /\$9\.99 \/ month/);
         }
-        assert.match(await page.title(), /^(?:FYNX Finance World \| .+|.+ \| FYNX)$/, route);
+        if (tradingTitles.has(route)) assert.equal(await page.title(), tradingTitles.get(route), route);
+        else assert.match(await page.title(), /^(?:FYNX Finance World \| .+|.+ \| FYNX)$/, route);
         assert.equal(await page.locator('head > title').count(), 1, route);
         assert.equal(await page.locator('meta[property="og:image"]').count(), 1, route);
         assert(await page.locator('body').isVisible(), route);

@@ -20,6 +20,8 @@ function schemas(p,existing){
  return graph.length?`<!-- product-schema:start --><script type="application/ld+json">${json({'@context':'https://schema.org','@graph':graph})}</script><!-- product-schema:end -->`:'';
 }
 function transform(source,p){
+ source=require('../content/journal-preview.cjs').addPreview(source,p.file);
+ if(p.file==='financial-terminal.html')source=source.replace(/(<section class="product-guide-hero">[\s\S]*?<\/a><p>)[^<]+/,(_,prefix)=>prefix+esc(labels[p.availability]));
  source=source.replace(/\n*<!-- product-seo:start -->[\s\S]*?<!-- product-seo:end -->\n*/g,'\n').replace(/\n*<!-- product-schema:start -->[\s\S]*?<!-- product-schema:end -->\n*/g,'\n');
  const dom=new JSDOM(source,{includeNodeLocations:true}),doc=dom.window.document,edits=[];
  const main=doc.querySelector('main') || doc.querySelector('body > .wrap');if(!main)throw Error('Missing main: '+p.file);

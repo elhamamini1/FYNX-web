@@ -140,7 +140,7 @@ test('Learning hub links identify the market even when announced outside their c
     ];
     for (const [j, [suffix, label, visible]] of expected.entries()) {
       const link = links[j];
-      assert.equal(link.getAttribute('href'), 'learn/' + topic.toLowerCase() + '-' + suffix);
+      assert.equal(link.getAttribute('href'), suffix === 'quizzes' ? 'trading-quizzes?topic=' + topic.toLowerCase() + '#setup' : 'learn/' + topic.toLowerCase() + '-' + suffix);
       assert.equal(link.getAttribute('aria-label'), label);
       assert.equal(link.textContent, visible);
       assert.ok(!seen.has(label));

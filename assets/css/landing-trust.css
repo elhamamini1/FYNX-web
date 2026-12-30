@@ -8,7 +8,7 @@
 .ft-plan ul{margin:0;padding:0;list-style:none}
 .ft-plan li{padding:9px 0;border-top:1px solid var(--fw-line);color:var(--fw-text);font-size:14px;line-height:1.5}
 .ft-note{max-width:78ch;margin:20px 0 0;color:var(--fw-muted);font-size:14px;line-height:1.65}
-.fw-section .ft-note a{color:var(--fw-text);text-decoration:underline;text-underline-offset:3px}
+.fw-section :is(.ft-note,.ft-plan) a{color:var(--fw-text);text-decoration:underline;text-underline-offset:3px}
 @media(max-width:1000px){.ft-plans{grid-template-columns:repeat(2,minmax(0,1fr))}.ft-plan:nth-child(odd){border-left:0;padding-left:0}}
 /* A site-wide phone rule turns tables into blocks, which left this one short of its panel. */
 @media(max-width:1000px){html body[data-fynx-layout="landing"] .fw-panel table.fw-live-quotes{display:table!important;width:100%!important}}

@@ -5,12 +5,12 @@ const root = path.resolve(__dirname, '..');
 const base = 'https://www.fynxfinanceworld.com';
 // One consistent identity on every page and in every language: an independent financial news, market intelligence
 // and financial technology publisher, with its logo, editorial principles, contact page and official profiles.
-const organization = {'@type':['Organization','NewsMediaOrganization'],'@id':base+'/#organization',name:'FYNX',alternateName:['FYNX Finance World','FYNX Finance'],url:base+'/',
+const organization = {'@type':['Organization','NewsMediaOrganization'],'@id':base+'/#organization',name:'FYNX',alternateName:['FYNX Trading Tools','FYNX Finance World','FYNX Finance'],url:base+'/',
   description:'FYNX Finance World is an independent financial news, market intelligence and financial technology platform: source-linked market news, research, an economic calendar, trading tools and FYNX Terminal.',
   logo:{'@type':'ImageObject','url':base+'/apple-touch-icon.png',width:180,height:180},image:base+'/assets/social/fynx-home.png',
-  legalName:'FYNX Finance World Inc.',publishingPrinciples:base+'/intelligence/method',masthead:base+'/about',
+  legalName:'FYNX Finance World Inc.',publishingPrinciples:base+'/intelligence/method',masthead:base+'/originals#authors',
   contactPoint:{'@type':'ContactPoint',contactType:'customer support',url:base+'/contact',email:'fynxteam5@gmail.com',availableLanguage:['en','es','fr','de','pt','it','ar','fa','tr','ru','zh','ja','hi']},
-  sameAs:['https://www.fynxfunded.com/','https://site.fynxfinanceworld.com/','https://blog.fynxfinanceworld.com/','https://roadmap.fynxfinanceworld.com/']};
+  sameAs:['https://www.fynxfunded.com/','https://site.fynxnews.com/','https://blog.fynxfinanceworld.com/','https://roadmap.fynxfinanceworld.com/']};
 const urls = [...fs.readFileSync(path.join(root,'sitemap.xml'),'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
 for (const url of urls) {
   // Sitemap URLs are clean (/about); files keep .html (about.html) or index.html for folders.

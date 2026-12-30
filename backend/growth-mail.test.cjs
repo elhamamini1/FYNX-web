@@ -62,3 +62,27 @@ test('consent needs a signed-in, confirmed account, and deletion removes it', as
   const s = setup({emailVerified: false}); await assert.rejects(s.api._test.consentHandler({action: 'set', consent: true}, {}), {code: 'unauthenticated'}); await assert.rejects(s.api._test.consentHandler({action: 'set', consent: true}, s.me), {code: 'failed-precondition'}); await assert.rejects(s.api._test.consentHandler({action: 'set', consent: 'yes'}, s.me), {code: 'invalid-argument'});
   await s.api._test.consentHandler({action: 'set', consent: false}, s.me); s.db._data.set('fynxGrowthContacts/u1', {consent: true}); await s.api._test.forget({uid: 'u1'}); assert.equal(s.db._data.size, 0);
 });
+
+test('daily opt-in is independent, verified, freshness gated, repeat-safe and reversible',async()=>{
+  const s=setup(), action=(daily)=>s.api._test.consentHandler({action:'daily-set',expectedUid:'u1',daily},s.me);
+  const cfg={on:false,daily:true,address:ADDRESS,limit:5,domain:'mail.example.test'};
+  await assert.rejects(s.api._test.consentHandler({action:'daily-set',expectedUid:'u2',daily:true},s.me),{code:'permission-denied'});
+  await assert.rejects(setup({emailVerified:false}).api._test.consentHandler({action:'daily-set',expectedUid:'u1',daily:true},s.me),{code:'failed-precondition'});
+  await action(true);
+  assert.equal((await s.api._test.consentHandler({action:'read'},s.me)).consent,false);
+  assert.equal((await s.run({cfg})).sent,0,'24-hour-old stories expire');
+  const messages=[];
+  const deliver=()=>s.run({cfg,fetcher:async (url,options)=>{
+    if(url.includes('news-sitemap'))return {ok:true,text:async()=>feed(4,HOUR)};
+    messages.push(Object.fromEntries(options.body));return {ok:true};
+  }});
+  await deliver();await deliver();
+  assert.equal(messages.length,1);
+  assert.equal(messages[0].subject,'FYNX Daily Brief');
+  const query=Object.fromEntries(new URLSearchParams(messages[0]['h:List-Unsubscribe'].match(/\?(.*)>/)[1]));
+  assert.equal(query.list,'daily');
+  assert.equal((await s.stop('GET',query)).code,200);
+  assert.equal((await s.api._test.consentHandler({action:'daily-read',expectedUid:'u1'},s.me)).daily,true);
+  assert.equal((await s.stop('POST',query)).code,200);
+  assert.equal((await s.api._test.consentHandler({action:'daily-read',expectedUid:'u1'},s.me)).daily,false);
+});

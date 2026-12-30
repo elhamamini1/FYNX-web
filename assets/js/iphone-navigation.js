@@ -22,7 +22,7 @@ const tools = [
 const resources = [
   ['Whitepaper', '/assets/docs/FYNX-Whitepaper.pdf', true], ['Blog', 'https://blog.fynxfinanceworld.com/', true],
   ['Main site', 'https://www.fynxfinanceworld.com/', true], ['iPhone & web', '/apps#iphone'],
-  ['Roadmap', 'https://roadmap.fynxnews.com/', true], ['FYNXnews Trade · Free simulator', 'https://www.fynxfunded.com/trade/demo', true], ['Compare offers', '/compare'], ['My briefing', '/briefings'], ['Advisor guides', '/advisor'],
+  ['Roadmap', 'https://roadmap.fynxnews.com/', true], ['FYNX Practice Trading · Free simulator', 'https://www.fynxfunded.com/trade/demo', true], ['Compare offers', '/compare'], ['My briefing', '/briefings'], ['Advisor guides', '/advisor'],
   ['Risk disclosure', '/risk-disclosure'], ['Affiliate disclosure', '/affiliate-disclosure']
 ];
 const topics = ['Stocks', 'Funds', 'Futures', 'Forex', 'Crypto', 'Indices', 'Bonds', 'Economy', 'Options'];
@@ -172,7 +172,7 @@ export function mount({ element, link, brandMark, workspaceNav }) {
   const pageBrand = brand();
   const phoneActions = element('div', 'phone-actions');
   const trade = link('Trade', 'https://www.fynxfunded.com/trade/demo', 'phone-trade');
-  trade.setAttribute('aria-label', 'Trade · FYNXnews Trade simulator');
+  trade.setAttribute('aria-label', 'Trade · FYNX Practice Trading simulator');
   trade.referrerPolicy = 'no-referrer';
   if (!window.FynxEditorial?.active) phoneActions.append(trade);
   phoneActions.append(member);
@@ -302,7 +302,7 @@ export function mount({ element, link, brandMark, workspaceNav }) {
   const subscribe = link('+ Quick Subscribe', '/pro#plans', 'phone-row phone-subscribe');
   subscribe.addEventListener('click', event => {
     event.preventDefault();
-    import('./quick-plans.js?v=20261225-plans-1').then(plans => plans.open()).catch(() => { location.href = subscribe.href; });
+    import('./quick-plans.js?v=20261230-tools-1').then(plans => plans.open()).catch(() => { location.href = subscribe.href; });
   });
   if (route(location) !== '/pro') nav.append(subscribe);
   const bell = masthead.querySelector('a[href="/notifications"], .terminal-account-bell');

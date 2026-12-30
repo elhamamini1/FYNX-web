@@ -41,11 +41,14 @@ test('the homepage identifies the publisher without a profile, audience counter 
   assert.doesNotMatch(doc.querySelector('#faqs').textContent, /smarter trades|better decisions|improve overall performance|avoid emotional/i);
   assert.equal(doc.querySelectorAll('#plans').length, 1);
   assert.ok(doc.querySelector('#faqs a[href="#plans"]'));
+  assert.ok(doc.querySelector('footer a[href="/about"]'));
+  assert.ok(doc.querySelector('a[href="/briefings#daily-brief"]'));
+  assert.equal(doc.querySelector('#daily-brief, .ft-featured'),null);
   assert.ok(doc.querySelector('#home a[href="home"]'));
   assert.ok(doc.querySelector('footer a[href="/intelligence/method#m2"]'));
   assert.ok(doc.querySelector('footer a[href="/affiliate-disclosure"]'));
-  assert.equal(doc.querySelector('main a[href*="founder"], #who-runs-fynx, .ft-who, #account-count, #product-tour, [data-tour]'), null);
-  assert.doesNotMatch(html, /verified accounts|product tour|individual in Idaho|founder#person/i);
+  assert.equal(doc.querySelector('main a[href*="founder"], #who-runs-fynx, [href="#who-runs-fynx"], .ft-who, .ft-facts, #account-count, #product-tour, [data-tour]'), null);
+  assert.doesNotMatch(html, /who runs FYNX|enabled FYNX accounts|is operated by|verified accounts|product tour|individual in Idaho|founder#person/i);
 });
 test('company pages and search metadata use the publisher identity', () => {
   for (const page of ['index','home','about','founder','contact','careers','press','help','privacy','terms']) {

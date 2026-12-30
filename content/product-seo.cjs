@@ -95,7 +95,7 @@ const keywords = {
   "Compare financial products": {"primaryKeyword":"compare banks and brokers","secondaryKeywords":["savings accounts","loan comparison"],"intent":"comparison"},
   "My briefing": {"primaryKeyword":"personal finance briefing","secondaryKeywords":["market news","newsletters"],"intent":"workspace"},
   "Advisor guides": {"primaryKeyword":"financial advisor practice guides","secondaryKeywords":["client meeting","planning worksheet"],"intent":"education"},
-  "FYNXnews Trade": {
+  "FYNX Practice Trading": {
     "primaryKeyword": "free demo trading account",
     "secondaryKeywords": [
       "online trading charts",
@@ -431,7 +431,7 @@ const keywords = {
     ],
     "intent": "private"
   },
-  "FYNX Journal · publication": {
+  "FYNX Blog": {
     "primaryKeyword": "trading tools and product updates",
     "secondaryKeywords": [
       "trading preparation articles",
@@ -776,12 +776,12 @@ const apiDetails = [
 ];
 for(const [slug,h1,description,catalogNames,availability,audience,body,faq,related] of apiDetails) add({file:'api/'+slug+'.html',h1,description:description.trim(),catalogNames,availability,audience,category:'Developers',image:'api',sections:[section('Integration scope and interpretation',body)],faq:faq.map(x=>qa(...x)),related,sources:[source('/api/docs','FYNX API request contracts and examples'),source('/api/data-security','FYNX API data and key handling')]});
 
-add({file:'financial-terminal.html',name:'FYNX Terminal',h1:'Multi-Asset Market Research Terminal',description:'Explore market charts, news, research and trading tools in FYNX Terminal. Learn the desk workflow, data limits and available account features.',catalogNames:['FYNX Terminal'],availability:'free',category:'Research',image:'terminal',featureUrl:'/terminal',audience:'People who want charts, market context and research tools in one configurable browser workspace.',sections:[
+add({file:'financial-terminal.html',name:'FYNX Terminal',h1:'Multi-Asset Market Research Terminal',description:'Explore market charts, news, research and trading tools in FYNX Terminal. Learn the desk workflow, data limits and available account features.',catalogNames:['FYNX Terminal'],availability:'terminal-demo',category:'Research',image:'terminal',featureUrl:'/terminal',audience:'Free and Essential include the historical demo only. Guests enter an email for this tab. Plus includes four Markets panels for watchlist, charts, movers and headlines. Professional opens all desks, backtesting and the 36-lesson certificate course.',sections:[
  section('What the Terminal brings together','FYNX Terminal organizes market research around desks for stocks, forex, bonds, crypto, funds, futures, indices, economy, options and commodities. It combines charts, headlines and specialized research views so that a question can move from a market overview to an instrument or tool. The browser workspace remains the place to interact; this guide explains how to use it before opening a desk.'),
  section('Start with a research question','Open the Terminal, select the market desk that matches your instrument, then choose a symbol. Review its quote timestamp and market context before opening a chart or related news. Move to the relevant analysis view with a specific question, such as whether a portfolio is concentrated or how a historical strategy behaves after costs. Save supported workspace preferences under your account when you want to return to the same setup.'),
  section('A practical example','For a hypothetical stock research session, start with the stock desk and the company symbol, read dated headlines, and inspect financial facts or filings where provided. Record the question in a watchlist or journal note. If you test a strategy, treat the historical result as a separate simulation with its own data period and assumptions; it does not convert the news story into a trade signal.'),
  section('Choose a focused tool when the task is smaller','A single forex sizing question is often easier in Position Size, while a company-filing question fits Research Desk. Terminal is useful when several views need to be consulted together. These destinations share the broader FYNX ecosystem but do not make every feature, usage allowance or account permission identical.'),
- section('Data, access and limits','Quotes and research depend on their displayed providers and timestamps; some results may be delayed, cached or unavailable. Account storage and advanced features can require sign-in and an eligible plan. Historical models and AI-assisted research need their own assumption checks. Terminal does not turn a calculated outcome into a guaranteed execution price, return or broker order.')],faq:[qa('Can I explore the Terminal before subscribing?','The Terminal offers a public/guest entry and account access. Some advanced tools and usage allowances depend on the active plan; check the feature’s access message and current plans.'),qa('Does opening the guide change my saved desk or layout?','No. This public guide is separate from the interactive Terminal. Use Open Terminal to return to the existing workspace and its saved controls.'),qa('Are charts and research all real-time execution data?','Do not assume that. Inspect the source and timestamp for the specific view. Indicative, delayed or historical information serves a different purpose from an executable broker quote.')],related:['/tools/research-desk','/calculator','/pro','/quant-analyst']});
+ section('Data, access and limits','Quotes and research depend on their displayed providers and timestamps; some results may be delayed, cached or unavailable. Account storage and advanced features can require sign-in and an eligible plan. Historical models and AI-assisted research need their own assumption checks. Terminal does not turn a calculated outcome into a guaranteed execution price, return or broker order.')],faq:[qa('Can I explore the Terminal before subscribing?','Yes. Try the historical demo without a card. It uses sample sessions. A paid plan is required for the Markets desk or the full Terminal.'),qa('Does opening the guide change my saved desk or layout?','No. This public guide is separate from the interactive Terminal. Use Open Terminal to return to the existing workspace and its saved controls.'),qa('Are charts and research all real-time execution data?','Do not assume that. Inspect the source and timestamp for the specific view. Indicative, delayed or historical information serves a different purpose from an executable broker quote.')],related:['/tools/research-desk','/calculator','/pro','/quant-analyst']});
 landingByName['FYNX Terminal']='/financial-terminal';
 
 add({file:'tools/saved-research-workspace.html',h1:'Saved Trading Research Workspace',description:'Organize account-linked research notes, watchlists, saved stories and manual portfolios while keeping private records behind sign-in.',catalogNames:['My workspace'],availability:'free-account',category:'Workspace',image:'accounts',featureUrl:'/workspace',audience:'Signed-in FYNX users organizing supported research records across their account.',sections:[
@@ -1193,8 +1193,18 @@ const searchTitles = {
  'learn/futures-howto.html':'Futures Trading Lessons: Contracts, Ticks and Margin | FYNX',
  'learn/crypto-howto.html':'Crypto Trading Lessons: Structure, Funding and Risk | FYNX'
 };
+const tradingTitles={
+  'index.html':'FYNX Trading Tools | Market News, Calculators and Journal',
+  'learn.html':'Trading Lessons and Quizzes | FYNX Trading Tools',
+  'calculator.html':'Calculators for Traders | FYNX Trading Tools',
+  'trading-quizzes.html':'Market Quizzes and Review | FYNX Trading Tools',
+  'financial-terminal.html':'Terminal Demo and Paid Desks | FYNX Trading Tools',
+  'pro.html':'Plans and Terminal Access | FYNX Trading Tools',
+  'about.html':'About FYNX Trading Tools | News and Research'
+};
 for(const p of products) {
  if(searchTitles[p.file])p.title=searchTitles[p.file];
+ if(tradingTitles[p.file])p.title=tradingTitles[p.file];
  const named=p.catalogNames.map(name=>keywords[name]).find(Boolean);
  if(toolDetails[p.file.replace(/^tools\//,'').replace(/\.html$/,'')]&&named)p.primaryKeyword=named.primaryKeyword;
  if(concise[p.file])p.primaryKeyword=concise[p.file];

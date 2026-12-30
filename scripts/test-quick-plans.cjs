@@ -24,7 +24,7 @@ test('Every price in the bar comes from the plan catalog, with renewal terms for
   const {w, calls, bar} = page(); await w.quick.bar();
   assert.ok(bar()); assert.deepEqual(calls, [], 'a guest is not made to wait for an account check');
   assert.match(bar().textContent, /Compare yearly costs/); assert.match(bar().querySelector('.fq-fine').textContent, /^\$9\.99 in USD, charged every month until you cancel/);
-  assert.deepEqual([...bar().querySelectorAll('label span')].map(el => el.textContent), ['$155.48 over a year','$119.88 over a year','$251.88 over a year']);
+  assert.deepEqual([...bar().querySelectorAll('label span')].map(el => el.textContent), ['$119.88 over a year','$251.88 over a year','$155.48 over a year']);
   const essential = bar().querySelector('input[value=starter]'); essential.checked = true; essential.dispatchEvent(new w.Event('change', {bubbles: true}));
   assert.match(bar().querySelector('.fq-fine').textContent, /^\$2\.99 in USD, charged every week/);
   bar().querySelector('form').dispatchEvent(new w.Event('submit', {cancelable: true})); await wait();

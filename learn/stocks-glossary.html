@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head>
-  <script src="/assets/js/site-theme-init.js?v=20261224-invite-1"></script>
+  <script src="/assets/js/site-theme-init.js?v=20261227-journeys-1"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="/assets/vendor/fontawesome/css/all.min.css">
@@ -88,7 +88,12 @@
     .card .muted{margin-top:.4rem;color:var(--text-muted);line-height:1.6}
     .meta{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.75rem}
     .tag{padding:.26rem .55rem;border-radius:999px;border:1px solid var(--border);background:var(--chip);font-size:.72rem;font-weight:700;color:var(--text-soft)}
-    .lesson-cards{margin-top:1rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.8rem}
+    .read-lesson{margin:.6rem 0;line-height:1.6}
+    .read-lesson summary{min-height:44px;cursor:pointer;padding:.65rem 0;font-weight:700;text-decoration:underline;text-underline-offset:.22em}
+    .read-lesson h4{margin:.8rem 0 .25rem}
+    .lesson-cards:has(.read-lesson[open]){grid-template-columns:1fr}
+    .lesson-card:has(.read-lesson[open]) .lesson-body{max-width:75ch;margin:auto}
+    .lesson-cards{margin-top:1rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:.8rem}
     .lesson-card{border:1px solid var(--border);border-radius:14px;background:var(--panel);overflow:hidden}
     .lesson-head{height:78px;display:flex;align-items:flex-end;padding:.85rem;background:linear-gradient(120deg,var(--accent-soft),transparent)}
     .difficulty{display:inline-flex;align-items:center;gap:.35rem;padding:.24rem .56rem;border-radius:999px;border:1px solid var(--border);background:var(--chip);font-size:.72rem;font-weight:700}
@@ -118,17 +123,17 @@
   </style>
   <link rel="stylesheet" href="../assets/css/mobile-fixes.css">
   <link rel="stylesheet" href="/assets/funded-system.css?v=20261224-black-1">
-  <script src="/assets/js/journal-theme.js?v=20261224-black-1" defer=""></script>
+  <script src="/assets/js/journal-theme.js?v=20261226-home-photos-1" defer=""></script>
   <link rel="stylesheet" href="/assets/editorial-pages.css?v=20261224-black-1">
   <link rel="stylesheet" href="/assets/site-design.css?v=20261224-black-1">
 
-<!-- discovery-assets:start --><link rel="stylesheet" href="/assets/discovery.css?v=20261224-black-1"><script src="/assets/js/discovery.js?v=20261208-discovery-index-1" defer></script><!-- discovery-assets:end -->
+<!-- discovery-assets:start --><link rel="stylesheet" href="/assets/discovery.css?v=20261228-quality-1"><script src="/assets/js/discovery.js?v=20261228-billionaires-1" defer></script><!-- discovery-assets:end -->
 <!-- discovery-schema:start --><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.fynxfinanceworld.com/"},{"@type":"ListItem","position":2,"name":"Learning","item":"https://www.fynxfinanceworld.com/explore?category=Learning"},{"@type":"ListItem","position":3,"name":"Stocks — Glossary","item":"https://www.fynxfinanceworld.com/learn/stocks-glossary"}]}</script><!-- discovery-schema:end -->
-<!-- company-products:assets:start --><link rel="stylesheet" href="/assets/css/company-products.css?v=20261224-black-1"><script src="/assets/js/company-products-data.js?v=20261220-funds-1" defer></script><script src="/assets/js/company-products.js?v=20261224-business-review-1" defer></script><!-- company-products:assets:end -->
+<!-- company-products:assets:start --><link rel="stylesheet" href="/assets/css/company-products.css?v=20261226-black-3"><script src="/assets/js/company-products-data.js?v=20261230-tools-1" defer></script><script src="/assets/js/company-products.js?v=20261230-tools-1" defer></script><!-- company-products:assets:end -->
 
 <!-- search-identity:start --><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["Organization","NewsMediaOrganization"],"@id":"https://www.fynxfinanceworld.com/#organization","name":"FYNX","alternateName":["FYNX Finance World","FYNX Finance"],"url":"https://www.fynxfinanceworld.com/","description":"FYNX Finance World is an independent financial news, market intelligence and financial technology platform: source-linked market news, research, an economic calendar, trading tools and FYNX Terminal.","logo":{"@type":"ImageObject","url":"https://www.fynxfinanceworld.com/apple-touch-icon.png","width":180,"height":180},"image":"https://www.fynxfinanceworld.com/assets/social/fynx-home.png","legalName":"FYNX Finance World Inc.","publishingPrinciples":"https://www.fynxfinanceworld.com/intelligence/method","masthead":"https://www.fynxfinanceworld.com/about","contactPoint":{"@type":"ContactPoint","contactType":"customer support","url":"https://www.fynxfinanceworld.com/contact","email":"fynxteam5@gmail.com","availableLanguage":["en","es","fr","de","pt","it","ar","fa","tr","ru","zh","ja","hi"]},"sameAs":["https://www.fynxfunded.com/","https://site.fynxfinanceworld.com/","https://blog.fynxfinanceworld.com/","https://roadmap.fynxfinanceworld.com/"]},{"@type":"WebSite","@id":"https://www.fynxfinanceworld.com/#website","url":"https://www.fynxfinanceworld.com/","name":"FYNX","publisher":{"@id":"https://www.fynxfinanceworld.com/#organization"}},{"@type":"WebPage","@id":"https://www.fynxfinanceworld.com/learn/stocks-glossary#webpage","url":"https://www.fynxfinanceworld.com/learn/stocks-glossary","name":"FYNX Finance World | Stocks — Glossary","description":"Learn Stocks terminology with a practical glossary of market concepts and trading definitions.","inLanguage":"en","isPartOf":{"@id":"https://www.fynxfinanceworld.com/#website"},"publisher":{"@id":"https://www.fynxfinanceworld.com/#organization"}}]}</script><!-- search-identity:end -->
 
-<link rel="stylesheet" href="/assets/css/public-menu.css?v=20261224-map-1"><script type="module">import { mount } from "/assets/js/public-menu.js?v=20261224-discovery-1";mount();</script>
+<link rel="stylesheet" href="/assets/css/public-menu.css?v=20261229-trade-2"><script type="module">import { mount } from "/assets/js/public-menu.js?v=20261229-trade-2";mount();</script>
 <!-- site-metadata:start -->
 <title>FYNX Finance World | Stocks — Glossary</title>
 <meta name="description" content="Learn Stocks terminology with a practical glossary of market concepts and trading definitions.">
@@ -190,7 +195,7 @@
         <a class="chip active" id="chipGlossary" href="/learn/stocks-glossary"><i class="fas fa-book"></i> Glossary</a>
       </div>
 
-      <div class="kpis" id="kpis"><div class="kpi"><div class="label">Focus</div><div class="value">Earnings + momentum + risk</div></div><div class="kpi"><div class="label">Level</div><div class="value">Beginner to Advanced</div></div><div class="kpi"><div class="label">Lesson outlines</div><div class="value">5</div></div><div class="kpi"><div class="label">Study questions</div><div class="value">5</div></div><div class="kpi"><div class="label">Glossary terms</div><div class="value">8</div></div></div>
+      <div class="kpis" id="kpis"><div class="kpi"><div class="label">Focus</div><div class="value">Earnings + momentum + risk</div></div><div class="kpi"><div class="label">Level</div><div class="value">Beginner to Advanced</div></div><div class="kpi"><div class="label">Full lessons</div><div class="value">5</div></div><div class="kpi"><div class="label">Study questions</div><div class="value">5</div></div><div class="kpi"><div class="label">Glossary terms</div><div class="value">8</div></div></div>
       <div id="contentRoot">
         <div class="panel">
           <h2>Stocks Glossary</h2>
@@ -406,7 +411,7 @@
       document.getElementById('kpis').innerHTML = [
         ['Focus', meta.focus],
         ['Level', meta.level],
-        ['Lesson outlines', String(lessonLibrary[topic].length)],
+        ['Full lessons', String(lessonLibrary[topic].length)],
         ['Study questions', String(quizBank[topic].length)],
         ['Glossary terms', String(glossaryBank[topic].length)]
       ].map(([label,value]) => `<div class="kpi"><div class="label">${label}</div><div class="value">${value}</div></div>`).join('');
@@ -420,13 +425,8 @@
 
       root.innerHTML = `
         <div class="panel">
-          <h2>Trading Framework — ${labels[topic] || 'Market'}</h2>
-          <p>Open a guide for a focused explanation, a worked example and a practice exercise. Start with the basics, then compare execution and portfolio risk concepts.</p>
-          <div class="grid">
-            <div class="card"><h3>1) Market Context</h3><ul><li>Identify regime (trend/range/high-volatility/event risk).</li><li>Map key levels from higher timeframes.</li><li>Define directional bias and invalidation.</li></ul></div>
-            <div class="card"><h3>2) Setup & Entry</h3><ul><li>Wait for confirmation trigger, not anticipation.</li><li>Record exact entry, stop, target before execution.</li><li>Keep risk fixed to prevent emotional sizing.</li></ul></div>
-            <div class="card"><h3>3) Risk & Review</h3><ul><li>Limit daily and weekly max loss.</li><li>Document execution quality after each trade.</li><li>Optimize only after statistically meaningful sample size.</li></ul></div>
-          </div>
+          <h2>${labels[topic] || 'Market'} lessons</h2>
+          <p>Expand a lesson here or open its title for the full practice page. <a href="/trading-quizzes?topic=${topic}#setup">Take the scored quiz →</a></p>
         </div>
 
         <div class="lesson-cards">
@@ -469,7 +469,7 @@
 
       root.innerHTML = `
         <div class="panel">
-          <h2>${labels[topic]} — Study questions</h2><p><a class="btn" href="../trading-quizzes">Take a scored quiz ↗︎</a></p><h2>Review the answers</h2>
+          <h2>${labels[topic]} — Study questions</h2><p><a class="btn" href="/trading-quizzes?topic=${topic}#setup">Take a scored quiz ↗︎</a></p><h2>Review the answers</h2>
           <p>This is a product-style assessment format: scenario, multiple choice, and explanation for reinforcement. Use these as weekly checks to verify strategy understanding and risk discipline.</p>
           <div class="grid">
             <div class="card"><h3>Quiz Mode</h3><ul><li>Attempt all questions without viewing answers first.</li><li>Mark confidence level (high/medium/low) per question.</li><li>Review wrong answers and update your trading playbook.</li></ul></div>
@@ -521,7 +521,7 @@
 
       document.getElementById('brandTitle').innerHTML = `<i class="fas ${icons[safeTopic] || 'fa-graduation-cap'}"></i> ${labels[safeTopic]}`;
       document.getElementById('pageTitle').textContent = `${labels[safeTopic]} — ${sectionLabels[safeSection]}`;
-      document.getElementById('pageDesc').textContent = ({howto: `Study ${labels[safeTopic]} trading with lesson outlines covering market concepts, execution and risk management.`, quizzes: `Test your ${labels[safeTopic]} knowledge with study questions and explanations. Review concepts and practice before trading.`, glossary: `Learn ${labels[safeTopic]} terminology with a practical glossary of market concepts and trading definitions.`})[safeSection];
+      document.getElementById('pageDesc').textContent = ({howto: `Study ${labels[safeTopic]} with five lessons, worked examples and practice exercises.`, quizzes: `Test your ${labels[safeTopic]} knowledge with study questions and explanations. Review concepts and practice before trading.`, glossary: `Learn ${labels[safeTopic]} terminology with a practical glossary of market concepts and trading definitions.`})[safeSection];
 
       document.getElementById('chipHowto').href = linkFor(safeTopic, 'howto');
       document.getElementById('chipQuizzes').href = linkFor(safeTopic, 'quizzes');
@@ -543,7 +543,7 @@
       renderTopicChips();
       renderKpis();
 
-      if (safeSection === 'howto') renderHowTo();
+      if (safeSection === 'howto') { if (!document.querySelector('.read-lesson')) renderHowTo(); }
       else if (safeSection === 'quizzes') renderQuizzes();
       else renderGlossary();
     }
@@ -551,7 +551,7 @@
     run();
   </script>
 
-<script type="module" src="/assets/js/cloud-learning.js?v=20261210-account-home-trader-1"></script>
+<script type="module" src="/assets/js/cloud-learning.js?v=20261230-tools-1"></script>
 <footer></footer><script type="module" src="/assets/js/account-sync.js?v=20261210-sync-quota-1"></script>
 
 

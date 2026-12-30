@@ -6,17 +6,17 @@
     stocks: {
       title:'What changed in the business?',
       check:'Compare a stock headline with the company’s filing. Find the period, the reported figure and what management expects next.',
-      links:[['Research a company','/company'],['Learn to read stocks','/learn/stocks-howto'],['Model a position','/tools/stock'],['Practice in FYNXnews Trade','https://www.fynxfunded.com/trade/demo']]
+      links:[['Research a company','/company'],['Learn to read stocks','/learn/stocks-howto'],['Model a position','/tools/stock'],['Practice in FYNX Practice Trading','https://www.fynxfunded.com/trade/demo']]
     },
     crypto: {
       title:'Which market moved?',
       check:'Identify the venue, time window and whether the report covers spot or perpetual contracts. Compare like with like.',
-      links:[['Study crypto markets','/learn/crypto-howto'],['Check fees and risk','/tools/crypto'],['Practice BTC in FYNXnews Trade','https://www.fynxfunded.com/trade/demo?m=HL%3ABTC']]
+      links:[['Study crypto markets','/learn/crypto-howto'],['Check fees and risk','/tools/crypto'],['Practice BTC in FYNX Practice Trading','https://www.fynxfunded.com/trade/demo?m=HL%3ABTC']]
     },
     forex: {
       title:'Which currency strengthened?',
       check:'Write down the base and quote currency. Compare the timing of the move with the nearest economic release.',
-      links:[['See the economic calendar','/calendar'],['Learn currency pairs','/learn/forex-howto'],['Calculate pip value','/tools/forex'],['Practice EUR/USD in FYNXnews Trade','https://www.fynxfunded.com/trade/demo?m=FX%3AEURUSD']]
+      links:[['See the economic calendar','/calendar'],['Learn currency pairs','/learn/forex-howto'],['Calculate pip value','/tools/forex'],['Practice EUR/USD in FYNX Practice Trading','https://www.fynxfunded.com/trade/demo?m=FX%3AEURUSD']]
     },
     economics: {
       title:'Which period is being compared?',

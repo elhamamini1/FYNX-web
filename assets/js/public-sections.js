@@ -408,7 +408,7 @@
       ['Crypto sectors','/markets/crypto-sectors'], ['Crypto what if','/markets/crypto-what-if']
     ]],
     ['Trader tools', [
-      ['FYNXnews Trade','https://www.fynxfunded.com/trade/demo'], ['Practice tools','/trade'], ['Trading games','/trade#games'], ['Compare financial products','/compare'],
+      ['FYNX Practice Trading','https://www.fynxfunded.com/trade/demo'], ['Practice tools','/trade'], ['Trading games','/trade#games'], ['Compare financial products','/compare'],
       ['My briefing','/briefings'], ['Advisor guides','/advisor'],
       ['Plan risk','/tools/position-size'], ['Review trades','/journal'],
       ['Event Lab','/event-lab'], ['Rule Guard','/rule-guard'], ['Trade Coach','/trade-coach']

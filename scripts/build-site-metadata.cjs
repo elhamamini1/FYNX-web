@@ -116,6 +116,11 @@ function rewriteSchema(value, meta) {
   if (Array.isArray(value)) return value.map(v=>rewriteSchema(v,meta));
   if (!value || typeof value !== 'object') return value;
   const out = Object.fromEntries(Object.entries(value).map(([k,v])=>[k,rewriteSchema(v,meta)]));
+  if (out['@id']===SITE+'/#organization' && [out['@type']].flat().includes('Organization')) {
+    out.name='FYNX';
+    out.alternateName=['FYNX Trading Tools','FYNX Finance'];
+    if(out.masthead)out.masthead=SITE+'/originals#authors';
+  }
   if (out['@type'] === 'WebSite' && out.url === SITE + '/') out.name = SITE_NAME;
   if (['WebPage','AboutPage','ContactPage','ProfilePage','CollectionPage'].includes(out['@type'])) {
     out.url = meta.canonical; out.name = meta.title; out.description = meta.description;
