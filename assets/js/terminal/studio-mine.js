@@ -23,6 +23,7 @@
       .map(x => ({s: x.s, ...(finite(x.t) && x.t > 0 ? {t: x.t} : {}), ...(x.n ? {n: clean(x.n, NOTE_LEN)} : {}), ...(finite(x.a) ? {a: x.a} : {}), ...(typeof x.d === 'string' ? {d: x.d.slice(0, 10)} : {})}))}));
     return {lists, cur: Math.min(Math.max(0, v.cur | 0), lists.length - 1), sort: ['manual', 'chg', 'name', 'dist'].includes(v.sort) ? v.sort : 'manual'};
   }
+  X.watchSymbols = () => wl().lists.map(l => ({name: l.name, syms: l.items.map(x => x.s)}));
   let msg = '';
   function wlSave(v, note) {
     if (JSON.stringify(v).length > LIMIT) { msg = 'This list is full for account sync: remove a market or shorten a note.'; T.R('mywl'); PG?.rerender(); return false; }
@@ -122,6 +123,7 @@
     bar.append(PG.pageTabs(v.lists.map((x, i) => [i, x.name]), v.cur, i => { const w = wl(); w.cur = i; X.write('mywl', w); PG.rerender(); T.R('mywl'); }), btn('+ Add market', 'st-btn on', addFlow), btn('Manage lists', 'st-btn', manageLists));
     const csv = ['symbol,name,last,change %,target,distance %,note,added'].concat(items.map(x => { const q = X.quote(x.s), dd = dist(x, q); return [x.s, T.nameOf(x.s), q?.price ?? '', finite(q?.changePercent) ? q.changePercent.toFixed(2) : '', x.t ?? '', finite(dd) ? dd.toFixed(2) : '', x.n || '', x.d || ''].map(c => `"${String(c).replace(/"/g, '""')}"`).join(','); })).join('\n');
     const dl = el('a', 'st-btn', 'Export CSV'); dl.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv); dl.download = `fynx-watchlist-${l.name.replace(/[^\w-]+/g, '-').toLowerCase()}.csv`;
+    if (T.indexCharts) bar.append(btn('View charts', 'st-btn', () => T.openPage('charts', 'list:' + v.cur)));
     bar.append(dl, X.saveChip()); host.append(bar);
     if (msg) host.append(el('p', 'st-msg', msg));
     X.wantQuotes(items.map(x => x.s)).then(got => { if (got && alive()) PG.rerender(); });

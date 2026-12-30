@@ -93,7 +93,10 @@
     ui.next = btn('Next lesson', 'crs-btn crs-next', () => { complete(current); go(current + 1, true); }); ui.say = el('p', 'crs-say'); ui.say.hidden = true; ui.say.setAttribute('role', 'status');
     const nav = el('div', 'crs-nav'); nav.append(ui.prev, ui.done, ui.next);
     ui.notes = el('div', 'crs-notes');
-    ui.lesson.append(ui.kick, ui.title, ui.goal, film, nav, ui.say, ui.notes, el('p', 'crs-small', 'Education only, not investment advice. Prices in the videos are from December 2026 and can be delayed.'));
+    const intro = el('div', 'crs-model-intro');
+    intro.append(ui.kick);
+    if (T.PAGE_NAMES.includes('MODEL')) intro.append(btn('Practice statement modeling  ›', 'crs-model', () => openTool('MODEL')));
+    ui.lesson.append(intro, ui.title, ui.goal, film, nav, ui.say, ui.notes, el('p', 'crs-small', 'Education only, not investment advice. Prices in the videos are from December 2026 and can be delayed.'));
     main.append(ui.lesson, ui.award); root.append(side, main);
   }
   function openTool(cmd) { if (!cmd) return; ui.video.pause(); if (/^DESK /.test(cmd)) { PG.closeAll(); setTimeout(() => T.run(cmd), 60); } else T.run(cmd); }

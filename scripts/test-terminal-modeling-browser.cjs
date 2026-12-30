@@ -1,0 +1,72 @@
+'use strict';
+// Uses the existing Terminal fixture driver. The app and ExcelJS run locally.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {readFile} = require('node:fs/promises');
+const {Workbook} = require('../assets/vendor/exceljs.min.js');
+const {sample, project} = require('../assets/js/terminal/modeling.js');
+const {open} = require('./prodesk-browser.cjs');
+
+for (const width of [1440, 390]) {
+  test('MODEL · course, goal seek, cash grid, assessment and XLSX at ' + width, async t => {
+    const {page, browser, errors, go} = await open({width, height: width === 390 ? 844 : 900, touch: width === 390});
+    t.after(() => browser.close());
+    page.setDefaultTimeout(10000);
+    await page.locator('button:has-text("Reject optional")').first().click({timeout: 2500}).catch(() => {});
+    await go('course', '2', '.crs-model');
+    const old = await page.evaluate(() => localStorage.getItem('fx-term-course'));
+    await page.locator('.crs-model').click();
+    await page.locator('.fm-model').waitFor();
+    const scope = page.locator('.fm-model');
+    const click = name => scope.getByRole('button', {name, exact: true}).click();
+    assert.equal(new URL(page.url()).hash, '#model');
+    const days = scope.getByLabel('Case B · Collection days');
+    await days.fill('366');
+    assert.ok(await scope.getByRole('button', {name: 'Download Excel'}).isDisabled());
+    assert.ok(await scope.locator('.fm-results').isHidden());
+    await days.fill('60');
+    const goal = scope.getByLabel('Target cash in year 3 for Case B');
+    await goal.fill('1000000');
+    await click('Solve for B');
+    assert.match(await scope.locator('.fm-goal').innerText(), /Outside the possible range/);
+    assert.equal(await days.inputValue(), '60');
+    await goal.fill('250');
+    await click('Solve for B');
+    assert.equal(await scope.locator('.fm-chart strong').last().innerText(), '250.00');
+    const achieved = Number(await days.inputValue());
+    await page.evaluate(() => window.__T.PG.rerender());
+    assert.equal(Number(await days.inputValue()), achieved);
+    await click('Cash grid');
+    assert.equal(await scope.locator('.fm-base').innerText(), '250.00');
+    assert.equal(await scope.locator('.fm-grid td').count(), 25);
+    await click('Practice');
+    const years = project({...sample(1), days: achieved}), [y, , z] = years;
+    const inputs = scope.locator('.fm-practice input');
+    for (const [i, n] of [y.ar, y.operating, z.cash - z.sales * 10 / 365].entries()) await inputs.nth(i).fill(n.toFixed(2));
+    await click('Case B');
+    await click('Practice');
+    await click('Check answers');
+    assert.match(await scope.locator('.fm-practice').innerText(), /3 of 3 correct/);
+    assert.equal(await page.evaluate(() => localStorage.getItem('fx-term-course')), old);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    assert.ok(await scope.evaluate(n => n.scrollWidth <= n.clientWidth + 1));
+    assert.ok(!(await page.evaluate(() => JSON.stringify(history.state))).includes(String(achieved)));
+    const [file] = await Promise.all([page.waitForEvent('download'), click('Download Excel')]);
+    const book = new Workbook();
+    await book.xlsx.load(await readFile(await file.path()));
+    assert.equal(book.getWorksheet('CaseB').getCell('B10').value, achieved);
+    assert.equal(book.getWorksheet('CaseB').getCell('E30').result.toFixed(2), '250.00');
+    await click('Copy A to B');
+    assert.equal(await days.inputValue(), '30');
+    await click('B − A');
+    assert.ok((await scope.locator('.fm-statements td').allTextContents()).every(n => n === '0.00'));
+    await scope.getByLabel('Case A · Sales growth %').evaluate(n => {
+      const clipboardData = new DataTransfer();
+      clipboardData.setData('text/plain', '8\t9\n18\t15');
+      n.dispatchEvent(new ClipboardEvent('paste', {clipboardData, bubbles: true, cancelable: true}));
+    });
+    assert.equal(await scope.getByLabel('Case B · Sales growth %').inputValue(), '9');
+    assert.equal(await scope.getByLabel('Case B · EBITDA margin %').inputValue(), '15');
+    assert.deepEqual(errors, []);
+  });
+}

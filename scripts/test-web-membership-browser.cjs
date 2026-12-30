@@ -91,6 +91,13 @@ async function exercise(browser,base,privateKey,story,tier,iphone=false){
  await page.route('**/*',route=>{
    const url=new URL(route.request().url());
    const js=body=>route.fulfill({contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'},body});
+   if(tier==='pro'&&url.pathname.endsWith('/market-discovery-data/history.json')){
+     const dates=Array.from({length:366},(_,i)=>new Date(Date.UTC(2024,0,i+1)).toISOString().slice(0,10));
+     return route.fulfill({headers:{'access-control-allow-origin':'*'},json:{
+       version:1,generatedAt:'2024-12-31T23:00:00Z',dates,indices:{ndx:['AAPL'],sp500:['AAPL']},
+       prices:{AAPL:dates.map((_,i)=>100+i/10)}
+     }});
+   }
    if(tier==='plus'&&url.pathname.endsWith('/terminal-data/markets.json')){
      const today=new Date().toISOString().slice(0,10);
      const yesterday=new Date(Date.now()-86400000).toISOString().slice(0,10);
@@ -148,6 +155,16 @@ async function exercise(browser,base,privateKey,story,tier,iphone=false){
      await page.waitForFunction(()=>document.querySelector('#fx-page-name')?.textContent.includes('Portfolio'));
      await page.getByText('AAPL',{exact:true}).first().waitFor({state:'attached'});
      for(const symbol of ['AAPL','MSFT'])assert(await page.getByText(symbol,{exact:true}).count(),'saved holding '+symbol);
+     // Exercise the real packaged application with the command input. This
+     // catches missing dependencies and script order changes after protection.
+     for(const [command,selector] of [
+       ['BROWSE ndx','.cb-tile .cb-plot svg'],['SIGNALS','.tsg-bands'],
+       ['EXPOSURE US','.cb-mat tr td'],['MODEL','.fm-model .fm-statements']
+     ]){
+       await page.locator('#fx-command').fill(command);
+       await page.locator('#fx-command').press('Enter');
+       await page.waitForSelector('#fx-page-body '+selector,{timeout:10000});
+     }
      assert.deepEqual(opened,['reading','terminal']);
    }else{
      await page.waitForSelector(tier==='plus'?'#fx-main':'.member-wall');

@@ -1,0 +1,113 @@
+/* Full Terminal only. Inherit the current Terminal colors and compact control sizes. */
+.fx-terminal .fx-page-body>.cb-root{max-width:none;min-width:0}
+.fx-terminal :is(.cb-root,.cb-dock){font:12px/1.45 'Inter',sans-serif;color:var(--tx);min-width:0}
+.fx-terminal .cb-dock{margin-top:12px;border-block-start:1px solid var(--ln2);padding:10px 0}
+.fx-terminal .cb-dock h2{margin:0 0 6px}
+.fx-terminal :is(.cb-bar,.cb-status,.cb-title,.cb-pager,.cb-ranges){display:flex;gap:6px;align-items:center;min-width:0}
+.fx-terminal :is(.cb-bar,.cb-status){flex-wrap:wrap;padding:4px 0}
+.fx-terminal .cb-bar:empty{display:none}
+.fx-terminal :is(.cb-btn,.cb-sel,.cb-search,.cb-bar button){border:1px solid var(--ln2);background:var(--p2);color:var(--tx);font:500 12px/1.2 'IBM Plex Mono',monospace;min-height:30px;max-width:100%;padding:5px 9px;min-width:0}
+.fx-terminal .cb-btn{cursor:pointer}
+.fx-terminal .cb-sel{max-width:min(100%,238px);text-overflow:ellipsis}
+.fx-terminal .cb-search{width:180px;flex:1 1 130px}
+.fx-terminal .cb-ranges{gap:0;border:1px solid var(--ln2);overflow:auto;scrollbar-width:thin}
+.fx-terminal .cb-ranges button{border:0;flex:none;min-width:44px}
+.fx-terminal .cb-ranges button[aria-pressed=true]{color:#050805;background:var(--am);font-weight:700}
+.fx-terminal .cb-root :is(button,summary,select):hover:not(:disabled){border-color:var(--am);text-decoration:underline}
+.fx-terminal .cb-root :is(button,select,summary,input):focus-visible{outline:2px solid var(--am);outline-offset:-2px}
+.fx-terminal .cb-btn:disabled{opacity:.48;cursor:default}
+.fx-terminal .cb-pager{margin-left:auto;gap:12px;font:12px 'IBM Plex Mono',monospace;color:var(--tx);white-space:nowrap}
+.fx-terminal .cb-status{gap:12px;color:var(--mu);padding:5px 0 7px;font:12px 'IBM Plex Mono',monospace}
+.fx-terminal .cb-count{color:var(--tx);font-weight:600}
+.fx-terminal .cb-grid{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.fx-terminal .cb-n4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fx-terminal .cb-n12{grid-template-columns:repeat(4,minmax(0,1fr))}
+.fx-terminal .cb-n15{grid-template-columns:repeat(5,minmax(0,1fr))}
+.fx-terminal .cb-tile{background:var(--p);border:1px solid var(--ln2);min-width:0;display:flex;flex-direction:column}
+.fx-terminal .cb-tile:is(:hover,:focus-within){border-color:var(--am)}
+.fx-terminal .cb-title{gap:8px;font:12px 'IBM Plex Mono',monospace;padding:0 9px 0 0;white-space:nowrap;background:var(--p2)}
+.fx-terminal .cb-title b{font-weight:600}
+.fx-terminal .cb-name{flex:1;text-overflow:ellipsis;overflow:hidden;color:var(--mu);font:11px 'Inter',sans-serif}
+.fx-terminal .cb-ticker,.fx-terminal .cb-mat button{background:none;border:none;color:var(--am);font-weight:700}
+.fx-terminal .cb-plot{display:block;flex:1;border:none;background:none;width:100%;margin:0;padding:3px 7px 7px;cursor:crosshair}
+.fx-terminal .cb-plot svg{display:block;width:100%;height:auto;overflow:visible}
+.fx-terminal .cb-plot text{font:10.5px 'IBM Plex Mono',monospace;fill:var(--mu)}
+.fx-terminal .cb-rule{stroke:var(--ln);stroke-width:.8}
+.fx-terminal .cb-base{stroke:#72817e;stroke-width:.8;stroke-dasharray:3 4}
+.fx-terminal :is(.cb-hint,.cb-meta,.cb-empty){color:var(--mu);line-height:1.5;overflow-wrap:anywhere}
+.fx-terminal .cb-meta{margin:6px 0 12px;font-size:12px}
+.fx-terminal .cb-empty{display:block;padding:18px 6px}
+.fx-terminal .cb-scroll{overflow:auto;scrollbar-width:thin;max-width:100%}
+.fx-terminal .cb-mat{width:100%;border-spacing:0;white-space:nowrap;font:12px/1.4 'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
+.fx-terminal .cb-mat :is(th,td){border-bottom:1px solid var(--ln);text-align:right;padding:4px 10px}
+.fx-terminal .cb-mat th:first-child{position:sticky;left:0;background:var(--p);text-align:left}
+.fx-terminal .cb-mat button{min-height:24px;padding:1px}
+.fx-terminal .cb-mat tr:hover td{box-shadow:inset 0 0 0 100px #ffffff0b}
+.fx-terminal .cb-stories{margin:7px 0;border:1px solid var(--ln);padding:7px 10px}
+.fx-terminal .cb-stories summary{cursor:pointer;color:var(--tx);font-weight:600}
+.fx-terminal .cb-stories[open] summary{margin-bottom:8px}
+.fx-terminal .cb-meter{display:inline-block;vertical-align:middle;width:clamp(62px,10vw,150px);background:var(--ln);height:6px;margin:0 10px}
+.fx-terminal .cb-meter>i{display:block;background:var(--am);height:100%}
+.fx-terminal .cb-mat a{color:var(--am)}
+@media(max-width:1470px){.fx-terminal .cb-n15{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1160px){.fx-terminal :is(.cb-n12,.cb-n15){grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:960px){.fx-terminal .cb-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){
+  .fx-terminal .cb-grid{grid-template-columns:minmax(0,1fr)}
+  .fx-terminal .cb-bar .cb-sel{flex:1 1 45%;max-width:100%}
+  .fx-terminal .cb-ranges{width:100%}
+  .fx-terminal .cb-status{gap:5px 10px}
+  .fx-terminal .cb-pager{flex:1 1 100%;justify-content:space-between}
+  .fx-terminal .cb-name{font-size:11px}
+  .fx-terminal .cb-hint{display:none}
+}
+@media(max-width:760px),(pointer:coarse){
+  html body.fx-terminal .cb-root :is(.cb-btn,.cb-sel,.cb-search,.cb-stories summary,.cb-bar button){min-height:44px}
+  html body.fx-terminal .cb-root :is(.cb-sel,.cb-search){font-size:16px}
+  html body.fx-terminal .cb-root .cb-stories summary{line-height:44px}
+}
+
+/* Site-wide form rules also apply to the Terminal shell. */
+html body.fx-terminal :is(.cb-root,.cb-dock) :is(select,input){
+  color-scheme:dark!important;color:var(--tx)!important;-webkit-text-fill-color:var(--tx)!important;
+  background:var(--p2)!important;border:1px solid var(--ln2)!important;border-radius:0!important
+}
+html body.fx-terminal .cb-tile button.cb-plot{background:none!important;border:0!important}
+html body.fx-terminal .cb-tile button.cb-ticker{background:none!important;border:0!important;color:var(--am)!important;font-weight:700}
+html body.fx-terminal .cb-root input::placeholder{color:var(--mu)!important;-webkit-text-fill-color:var(--mu)!important}
+.fx-terminal .cb-quote-list{display:grid;gap:5px;margin:8px 0;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.fx-terminal .cb-quote-list .cb-btn{display:grid;text-align:left;gap:6px;grid-template-columns:1fr auto}
+.fx-terminal .cb-quote-list small{grid-column:1/-1;color:var(--mu);font-size:11px}
+.fx-terminal .cb-quote-list b{color:var(--am)}
+.fx-terminal .cb-quote-list .cb-btn[aria-current=true]{border-color:var(--am);opacity:1}
+.fx-terminal .cb-dock .cb-stories{margin:6px 0}
+.fx-terminal .cb-dock .cb-stories summary{font-size:12px}
+.fx-terminal .cb-moves td:last-child{white-space:normal;min-width:145px;text-align:left}
+.fx-terminal .cb-moves td a{display:block}
+@media(max-width:760px),(pointer:coarse){
+  html body.fx-terminal .cb-dock :is(.cb-sel,.cb-btn,summary){min-height:44px}
+  html body.fx-terminal .cb-dock summary{line-height:44px}
+  html body.fx-terminal .cb-dock .cb-sel{font-size:16px}
+  html body.fx-terminal .cb-title{padding-right:6px}
+  html body.fx-terminal .cb-mat button{min-width:44px}
+}
+
+
+.fx-terminal .cb-toggle,.fx-terminal .cb-selected-filter{display:none}
+.fx-terminal .cb-volume{display:block;width:100%;height:auto;padding:0 7px}
+.fx-terminal .cb-volume text{font:10px 'IBM Plex Mono',monospace;fill:#91b9d6}
+.fx-terminal .cb-vol-note{display:block;text-align:right;color:var(--mu);font:10px/1.4 'IBM Plex Mono',monospace;padding:1px 8px 4px}
+html body.fx-terminal .cb-root button.cb-pick{min-width:30px;font:600 15px 'IBM Plex Mono',monospace;color:var(--mu);border:0;background:transparent}
+html body.fx-terminal .cb-root button.cb-pick[aria-pressed=true]{color:var(--am);background:var(--ln)}
+html body.fx-terminal .cb-tile button.cb-ticker{padding-inline:0}
+.fx-terminal .cb-selected-filter{overflow-wrap:anywhere;max-width:100%}
+@media(max-width:680px){
+  html body.fx-terminal .cb-controls:not(.cb-open) .cb-primary>:not([aria-label="Stock universe"],[aria-label="Chart or matrix"],.cb-toggle),
+  html body.fx-terminal .cb-controls:not(.cb-open) .cb-bar:not(.cb-primary)>.cb-sel{display:none}
+  .fx-terminal .cb-controls:not(.cb-open) .cb-primary .cb-sel{flex:1 1 30%;font:14px system-ui,sans-serif}
+  .fx-terminal .cb-toggle,.fx-terminal .cb-selected-filter{display:block}
+  .fx-terminal .cb-status .cb-missing:empty{display:none}
+  .fx-terminal .cb-primary .cb-search{flex-basis:100%}
+  .fx-terminal .cb-grid button.cb-pick{min-width:44px}
+  .fx-terminal .cb-grid .cb-name{font-size:10px}
+}

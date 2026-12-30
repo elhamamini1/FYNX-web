@@ -47,6 +47,36 @@
     });
     return {count,rows};
   }
+  // Reverse lookup uses one record per portfolio, even when ETF and mutual
+  // fund share classes point to the same SEC filing. Never infer an identifier.
+  function holdingsIndex(index, parts) {
+    const portfolios = new Map(), byTicker = new Map();
+    for (const [ticker, report] of index) {
+      let entry = portfolios.get(report.series);
+      if (!entry) {
+        const {rows} = fundPositions(parts[+report.filing.at(-1)], report);
+        entry = {report, classes: [], positions: rows.filter(row => row.symbol)};
+        portfolios.set(report.series, entry);
+        for (const symbol of new Set(entry.positions.map(row => row.symbol))) {
+          if (!byTicker.has(symbol)) byTicker.set(symbol, new Set());
+          byTicker.get(symbol).add(entry);
+        }
+      } else if (entry.report.filing !== report.filing) throw Error('Multiple filings per series.');
+      entry.classes.push(ticker);
+    }
+    return {byTicker, covered: [...portfolios.values()].filter(p => p.positions.length).length, size: portfolios.size};
+  }
+  function fundsHolding(index, symbols, mode, date = '') {
+    const entries = new Set(symbols.flatMap(symbol => [...(index.byTicker.get(symbol) || [])]));
+    const matches = [];
+    for (const entry of entries) {
+      if (date && entry.report.date !== date) continue;
+      const positions = entry.positions.filter(row => symbols.includes(row.symbol));
+      if (mode === 'all' && !symbols.every(symbol => positions.some(r => symbol === r.symbol))) continue;
+      matches.push({...entry, positions, weight: positions.reduce((n, row) => n + row.weight, 0)});
+    }
+    return matches.sort((a,b) => b.weight - a.weight || a.report.name.localeCompare(b.report.name));
+  }
   function portfolios(snapshot) {
     return snapshot.rows.map(([name, assets, flow, date, cik, filing, classes]) => ({
       name, assets, flow, date, cik, filing, classes, tickers: Object.keys(classes), period:snapshot.period, directory:snapshot.directory
@@ -124,5 +154,5 @@
     // ASCII event fields only, so a folded line is always within the 75-octet limit.
     return lines.map(line => line.match(/.{1,72}/g).join('\r\n ')).join('\r\n') + '\r\n';
   }
-  return {filingURL, fundIndex, fundPositions, portfolios, mutual, strategies, etfs, leaders, compare, monthlies, eastern, expirations, calendar};
+  return {filingURL, fundIndex, fundPositions, holdingsIndex, fundsHolding, portfolios, mutual, strategies, etfs, leaders, compare, monthlies, eastern, expirations, calendar};
 });
