@@ -1369,6 +1369,34 @@ const layoutOf = page => page.evaluate(() => localStorage.getItem('fx-term-layou
 const boxesOf = page => page.$$eval('#fx-main > section.tp:not(.tp-empty)', s => s.map(x => x.id));
 const pageNow = page => page.evaluate(() => Date.now());
 
+test('Equities account sync: a desktop layout follows its owner to mobile and stays out of another account', async t => {
+  const server = accountServer(), key = 'fx-term-equities-v1';
+  const device = async (uid, width, time) => {
+    const d = await boot({width, height: 900, phone: width < 700, time, account: {server, uid}});
+    t.after(() => d.ctx.close());
+    assert.ok(await synced(d.page));
+    await command(d.page, 'EQUITIES AAPL');
+    await d.page.locator('.eq-root').waitFor({timeout: 6000});
+    return d;
+  };
+  const a = await device('alice', 1440, NOW);
+  await a.page.getByLabel('Price chart link group', {exact: true}).selectOption('pin');
+  await a.page.getByLabel('Chart style', {exact: true}).selectOption('Area');
+  const value = await a.page.evaluate(k => localStorage.getItem(k), key);
+  for (let i = 0; i < 30 && (await server.settings('alice'))[key]?.v !== value; i++) {
+    await a.page.clock.runFor(1000);
+    await new Promise(resolve => setTimeout(resolve, 30));
+  }
+  assert.equal((await server.settings('alice'))[key]?.v, value);
+  const b = await device('alice', 390, await pageNow(a.page) + 5000);
+  assert.equal(await b.page.getByLabel('Chart style', {exact: true}).inputValue(), 'Area');
+  assert.equal(await b.page.getByLabel('Price chart link group', {exact: true}).inputValue(), 'pin');
+  const other = await device('bob', 1280, await pageNow(b.page) + 5000);
+  assert.equal(await other.page.getByLabel('Chart style', {exact: true}).inputValue(), 'Candles');
+  assert.equal((await server.settings('bob'))[key], undefined);
+  for (const d of [a, b, other]) assert.deepEqual(d.errors, []);
+});
+
 test('account sync: a workspace customised on one device opens the same on a new device, browser and screen size', async () => {
   const server = accountServer();
   // Device A: a big monitor. Customise the ALL desk with the real Edit controls.
@@ -2521,7 +2549,7 @@ test('top bar: every original button is still reachable, and each menu entry pre
     const all = await page.$$eval('#fx-deskbar-list .fx-desk', b => b.map(x => x.dataset.tb));
     const row = await names('#fx-deskbar-list .fx-desk'), markets = await menu('fx-tb-markets'); await shot(page, 'topbar-markets.png');
     const research = await menu('fx-tb-research');
-    assert.deepEqual([...row, ...markets, ...research].sort(), [...all].sort()); assert.equal(all.length, 23);
+    assert.deepEqual([...row, ...markets, ...research].sort(), [...all, 'Equities workspace'].sort()); assert.equal(all.length, 23);
     assert.deepEqual(row, ['All desks', 'Live', 'Perps', 'Monitor', 'Floor', 'Studio', 'Dashboard', 'World', 'Economy']);
     await page.keyboard.press('Escape'); assert.equal(await page.isHidden('#fx-tb-research-menu'), true, 'Esc closes the menu'); assert.equal(await page.evaluate(() => document.activeElement.id), 'fx-tb-research');
     // A desk from a menu loads that desk and names it on the button.

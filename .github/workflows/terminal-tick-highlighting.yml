@@ -10,6 +10,9 @@ on:
       - 'assets/js/terminal/tick.js'
       - 'assets/js/terminal/app.js'
       - 'assets/js/terminal/pages.js'
+      - 'assets/js/terminal/equities*.js'
+      - 'assets/css/terminal-equities.css'
+      - 'scripts/test-terminal-equities-e2e.cjs'
       - 'assets/js/terminal/portfolio.js'
       - 'assets/js/terminal/scanner.js'
       - 'assets/js/terminal/orderflow.js'
@@ -72,6 +75,7 @@ jobs:
       - run: node --test tests/macro/terminal-markets.test.cjs
       - run: node --test scripts/test-terminal-pro-tools-e2e.cjs
       - run: node --check assets/js/terminal/markets-dash.js && node --check scripts/refresh-equities.cjs && node --check fn/market.js
+      - run: node --test scripts/test-terminal-equities-e2e.cjs
       - run: node --test scripts/test-terminal-dashboard-e2e.cjs
       - run: node --check assets/js/terminal/markets-plus.js && node --check scripts/refresh-sentiment.cjs
       - name: MapLibre engine for the WORLD satellite tests (same version the page loads)
