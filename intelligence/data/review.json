@@ -1,6 +1,263 @@
 {
- "generatedAt": "2026-12-29T21:17:24.068Z",
+ "generatedAt": "2026-12-30T02:45:50.887Z",
  "items": [
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "bbd1c300a2a148f11c7aa6c1563fe7a476f3effa2e6000b4560cf8ff940e3bb0",
+    "ec4fdcf61db5e86ae12eafc0abd15b3b475ed6f63a3e67b82d6cf053489fff75",
+    "bbd2a48284766dcbe0181a3391170b14491c0c00e14c6f3c474091e3b3609017",
+    "fda281573321f5b538022c87ec6833d5097e5722fa18528a723f7e548c218fbc",
+    "4d0463dfdc90d186470b84413374504ba6929ab073b38860c07e12e756026247",
+    "87ad2557a3469db7e584bffe32793ba8b0f4a30593ac9652f158866a97df8631",
+    "93d54661f063315f4b9ac7597afdf9314631b6a3c8303acc210c2968202d6b9e",
+    "7cd308e0e0b7433ceaec4ae85afa6ca6e453c391e7d0538199c1981d87f26f28",
+    "3bf55452e6922df7e557b161c40177b34cc920a6c4b755e526c7a30b468d18c2"
+   ],
+   "at": "2026-12-30T02:45:50.887Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "765393a18df8e9debc966d0fa29e83ee592e4db9aefca8b7137bd9020fc19aa0",
+    "09587568494fe414e99e8aedcb0ff87ae5ffdc3faf50e602b358d436bc0b9e13",
+    "482c0ef0d6c6c3b011e339ffdc86ee0cbdba3714471a83e85548e7fc4146b404"
+   ],
+   "at": "2026-12-30T02:45:50.887Z"
+  },
+  {
+   "reason": "uncertain instrument",
+   "decision": "pending-review",
+   "articleIds": [
+    "80232005c7efa793636359736065217d6347d2eb4832482c30ba887d84799b70",
+    "b8661fec004d89638449bd7ae2a756a9639a1ac3f4d04afa227532e2fd703c22"
+   ],
+   "at": "2026-12-30T02:45:50.887Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "d93e563f7fd55c732aaa2a47e7559d4f69a5a92cf54c1eecaf79e2e9042c8e95",
+    "c979f4f91ce34d3fd0847adfa1765af02c63c7c18f7a602f55a56de2448524e9"
+   ],
+   "at": "2026-12-30T02:45:50.887Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "077ed4998d9371fea80cd622b0db293b6c2c456a086861bfdf10d490c6c1daf5",
+    "cbeb485ae0e3b20de1b45c92f0c5969d021f9ff1278d14aad630fdfc7a1eec10"
+   ],
+   "at": "2026-12-30T02:45:50.887Z"
+  },
+  {
+   "reason": "uncertain instrument",
+   "decision": "pending-review",
+   "articleIds": [
+    "3e3d268b51fdac5f038ee530c43c76c6a453ff745abfb57f58b7c4fc7bf98470",
+    "83650edb5257f92bcaa653a66da18448b1c5ca8d6c083f6ae1ce486524e0aba9"
+   ],
+   "at": "2026-12-30T02:45:50.887Z"
+  },
+  {
+   "reason": "uncertain instrument",
+   "decision": "pending-review",
+   "articleIds": [
+    "d00bc6f0181f7f297e01ed440c2993103596b2b7f9f45d2d6add10c82d3f65f6",
+    "964d584d72630c803b4ca10d093870cae5c8413fb634f93822136ac0c20fffd6"
+   ],
+   "at": "2026-12-30T02:45:50.887Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "94d5bc6837979fbd210ecd362193c5103115be628ae5bcc4ab7ba5dd057a3c25",
+    "053281ef2d302a75fa752b01fd02bf0bae4a1ca1ef10a5214564a412280d8254"
+   ],
+   "at": "2026-12-30T02:45:50.887Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "4d473cd263bb472a63bf193cd985eb3eca26e9d71b8ef0f9d363a98ddc33442f",
+    "43ae5321bf01cacd8e81012441f6468164c21c3524f2e58b03877dc9edc405ba"
+   ],
+   "at": "2026-12-30T02:45:50.887Z"
+  },
+  {
+   "reason": "disputed, corrected or paid coverage",
+   "decision": "pending-review",
+   "articleIds": [
+    "416ae5c567231bc1f5cf522302678e3d1fbe3d92789e83a24728f0d648636a78"
+   ],
+   "at": "2026-12-30T02:45:50.887Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "49b45d58ca5ce37fab883574509e7afa1b97b8e42fced844445a8e20fa426d7b"
+   ],
+   "at": "2026-12-30T02:45:50.887Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "d2cd5e971c5f1a8a712aa81860bb0b7bff07bbddf0a43d9f78c6234e2edf0cdd"
+   ],
+   "at": "2026-12-30T02:45:50.887Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "f2a24c384448e0609f7e758e7c709b0e2daf99847added0b4fba66e6195c1cca"
+   ],
+   "at": "2026-12-30T02:45:50.887Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "afba29a329c56c7b165708e3ad5b86fb3d4d00caef0645b18449c49f7f78ac8b"
+   ],
+   "at": "2026-12-30T02:45:50.887Z"
+  },
+  {
+   "reason": "disputed, corrected or paid coverage",
+   "decision": "pending-review",
+   "articleIds": [
+    "31a7b5725c16e66995ce2988dec949cbf993ac1b4194757db78de3bcf867c181"
+   ],
+   "at": "2026-12-30T02:45:50.887Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "0a16044c054af92e420007efec2ba4ef65288e9a7f2e6fdf733667ea0a280622"
+   ],
+   "at": "2026-12-30T02:45:50.887Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "d6556f6b7d09ed2d296e3d8f819f110812e75b2cdd2eff851f1e3fb92ad04b89"
+   ],
+   "at": "2026-12-30T02:45:50.887Z"
+  },
+  {
+   "reason": "disputed, corrected or paid coverage",
+   "decision": "pending-review",
+   "articleIds": [
+    "0df400034f8597bc9470d940308ad1de7ac43c4d966803630ef7b348c0078720"
+   ],
+   "at": "2026-12-30T02:45:50.887Z"
+  },
+  {
+   "reason": "disputed, corrected or paid coverage",
+   "decision": "pending-review",
+   "articleIds": [
+    "8859e6e783aee9316e7c84429d46823aed154e494cbfb9d9baafec4f203f8256"
+   ],
+   "at": "2026-12-30T02:45:50.887Z"
+  },
+  {
+   "reason": "disputed, corrected or paid coverage",
+   "decision": "pending-review",
+   "articleIds": [
+    "4980ca2f7f4ea6e8afc5ee08e2ed3368adf54606df547fe3e31282db73d56ec5"
+   ],
+   "at": "2026-12-30T02:45:50.887Z"
+  },
+  {
+   "reason": "sensitive subject",
+   "decision": "pending-review",
+   "articleIds": [
+    "81b0c09803e547323946b99cab5f098d9ac45fb0a781dca8078e9a4b2a3791c0"
+   ],
+   "at": "2026-12-30T02:45:50.887Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "90d592a8948cdd2503a1f60a8739d244dce140a2c4edb5ebca362f6e664d0f90"
+   ],
+   "at": "2026-12-30T02:45:50.887Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "b828bf4305469e7a3f1f93831476086aa23c4a483a4ddd0cca4f236000a972bf"
+   ],
+   "at": "2026-12-30T02:45:50.887Z"
+  },
+  {
+   "reason": "disputed, corrected or paid coverage",
+   "decision": "pending-review",
+   "articleIds": [
+    "048ef9706d94aa1519256758bf675074e490fbdc3bcde20522938c77cbfedb14"
+   ],
+   "at": "2026-12-30T02:45:50.887Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "6f74f5ee0dd2c473484e487df989b1b664c5d81d623bf8f6d6ee2e5d87f76677"
+   ],
+   "at": "2026-12-30T02:45:50.887Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "e5af0b9660c8473dd0a94c36c36208df264f636c0aca0914670322421cc64a32"
+   ],
+   "at": "2026-12-30T02:45:50.887Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "cc479353545de6e11449be3bc0c8e1668153513c8d9048581a27cc09e2ae0a98"
+   ],
+   "at": "2026-12-30T02:45:50.887Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "80146450fac416102a57eea84f8d03fb29a15cc2ef4772a3d70453a5bcfa5487"
+   ],
+   "at": "2026-12-30T02:45:50.887Z"
+  },
+  {
+   "reason": "disputed, corrected or paid coverage",
+   "decision": "pending-review",
+   "articleIds": [
+    "e663dc7d7cfd943deeb84d75ef039d4ec9765a77847acca9ed73890ed7724b51"
+   ],
+   "at": "2026-12-30T02:45:50.887Z"
+  },
+  {
+   "reason": "unresolved redirect",
+   "decision": "pending-review",
+   "articleIds": [
+    "c9fefa810efadfd18029d98b9a69c00077039d2b8e80b86078a7e7db695fe366"
+   ],
+   "at": "2026-12-30T02:45:50.887Z"
+  },
   {
    "reason": "sensitive subject",
    "decision": "pending-review",
@@ -942,23 +1199,6 @@
     "LEADERSHIP Newspapers"
    ],
    "at": "2026-12-27T05:56:25.155Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "Nearly 1 in 10 white paper entries in EU crypto register had broken or wrong links",
-   "sources": [
-    "Crypto Briefing",
-    "Yahoo Finance"
-   ],
-   "at": "2026-12-26T23:44:04.461Z"
-  },
-  {
-   "reason": "sensitive subject",
-   "title": "altbank, NHRC, Sterling One Foundation Equip Students Against Abuse, Online Threats, Financial Scams",
-   "sources": [
-    "LEADERSHIP Newspapers"
-   ],
-   "at": "2026-12-26T23:44:04.461Z"
   }
  ]
 }
