@@ -33,7 +33,7 @@
     const notCrypto = r => stable.test(r[f.symbol]) || /^(USD|EUR)|USD$/i.test(r[f.symbol]) || (r[f.categories] || []).some(c => c === 'stable' || c === 'rwa')
       || /wrapped|staked|bridged|\bUSD\b|dollar|euro\b|treasur|yield|heloc|\bgold\b|tokeni[sz]ed|\bbond|money market/i.test(r[f.name]);
     return c.rows.filter(r => finite(r[f.marketCap]) && finite(r[f.change24h]) && !notCrypto(r))
-      .map(r => ({sym: String(r[f.symbol]).toUpperCase(), name: r[f.name], price: r[f.price], chg: r[f.change24h], chg7: r[f.change7d], cap: r[f.marketCap], vol: r[f.volume], open: String(r[f.symbol]).toUpperCase() + '-USD'}));
+      .map(r => ({sym: String(r[f.symbol]).toUpperCase(), name: r[f.name], price: r[f.price], chg: r[f.change24h], chg1: r[f.change1h], category: r[f.categories]?.[0] || 'other', chg7: r[f.change7d], cap: r[f.marketCap], vol: r[f.volume], open: String(r[f.symbol]).toUpperCase() + '-USD'}));
   }
 
   /* --- drawing helpers ------------------------------------------------------------------------- */
@@ -342,13 +342,93 @@
   }
 
   /* --- 5. Crypto & currencies ------------------------------------------------------------------ */
-  async function cfxMap(host, {big: large = false} = {}) {
-    const mode = store.get('hm-cfx-mode') || (S.deskKey === 'forex' ? 'fx' : 'crypto');
+  function fullCoinMap(host, d, all) {
+    const bar = el('div','pd-bar cm-map'), output = el('div'), options = {period:'chg',size:'turn',sector:'all',scope:'coins'};
+    const choicesByScope = {coins:'Crypto',categories:'Crypto by sector',mixed:'All markets',traditional:'Stocks + commodities'};
+    const periods = {chg1:'1h',chg:'24h',chg7:'7d'}, sizes = {cap:'Market value',turn:'24h turnover',equal:'Equal'};
+    const categories = [...new Set(all.map(r=>r.category))].sort();
+    for (const [key,label,choices] of [['period','Move',periods],['size','Size',sizes],['sector','Group',{all:'All coins',...Object.fromEntries(categories.map(x=>[x,x.toUpperCase()]))}],['scope','Universe',choicesByScope]]) {
+      const l=el('label','',label), select=el('select');
+      for (const [v,text] of Object.entries(choices)) { const o=el('option','',text); o.value=v; select.append(o); }
+      select.value=options[key]; select.dataset.map=key;
+      select.onchange=()=>{options[key]=select.value;draw();};
+      l.append(select); bar.append(l);
+    }
+    host.append(bar,output);
+    function draw(){
+      const {period,size,sector,scope}=options, limit={chg1:2,chg:6,chg7:14}[period];
+      for (const field of bar.querySelectorAll('select')) if (field.dataset.map!=='scope') field.parentNode.hidden=scope==='traditional'||(scope==='categories'&&field.dataset.map==='sector');
+      const list=all.filter(c=>(scope==='categories'||sector==='all'||c.category===sector)&&finite(c[period]))
+        .map(c=>({...c,value:size==='turn'?(finite(c.vol)&&c.vol>0?Math.sqrt(c.vol):0):size==='equal'?1:c.cap}))
+        .filter(c=>c.value>0).sort((a,b)=>b.value-a.value).slice(0,150);
+      output.replaceChildren();
+      const sizing=size==='turn'?'square root of 24h USD turnover':size==='equal'?'equal area':'market value';
+      if (scope!=='coins') {
+        const groups=[], grouped=scope==='categories';
+        if(grouped){
+          const byCategory=new Map();
+          for(const item of list){
+            if(!byCategory.has(item.category)) byCategory.set(item.category,[]);
+            byCategory.get(item.category).push({...item,move:item[period]});
+          }
+          for(const [category,items] of byCategory) groups.push({name:category.toUpperCase(),items,source:periods[period],scale:limit});
+          output.append(legend(groups.length ? [d.sources?.crypto||'CoinGecko',ago(d.crypto?.asOf||d.generatedAt),
+            'First listed sector per coin',sizing+' within each sector'].join(' · ') : 'No reported moves for this period.'));
+        } else {
+          if(scope==='mixed') groups.push({name:'Crypto · '+periods[period],items:list.slice(0,60).map(c=>({...c,move:c[period]})),
+            source:(d.sources?.crypto||'CoinGecko')+' '+ago(d.crypto?.asOf||d.generatedAt),scale:limit});
+          groups.push({name:'US equities · session',source:'Nasdaq '+ago(d.stocks?.asOf||d.generatedAt),scale:3,
+            items:stocks(d).slice(0,42).map(c=>({...c,open:c.sym,value:Math.sqrt(c.cap),move:c.chg}))});
+          const ids=universe(['Energy','Metals','Agriculture']);
+          groups.push({name:'Commodities · session',source:'Yahoo Finance '+ago(S.mk?.generatedAt),scale:3,
+            items:ids.filter(id=>finite(quoteFor(id)?.changePercent)).map(id=>({open:id,name:nameOf(id),sym:shortOf(id),move:quoteFor(id).changePercent,value:1}))});
+          output.append(legend('Delayed · '+(scope==='mixed'?'Crypto uses '+sizing+'. ':'')+'Stocks use the square root of market value. Commodity futures have equal area. Each group has its own scale.'));
+        }
+        const grid=el('div','cm-map-grid');output.append(grid);
+        for (const g of groups) {
+          const pane=el('div'), counts=breadth(g.items.map(r=>r.move));
+          pane.append(legend([g.name,g.source,counts.up+' up',counts.flat+' flat',counts.down+' down'].join(' · ')));grid.append(pane);
+          if(!g.items.length) {pane.append(el('p','fx-empty','No matching quotes in this snapshot.'));continue;}
+          const box=stage(pane,grouped?230:460);
+          onResize(box,({w,h})=>{
+            const sv=tileSVG(w,h);sv.setAttribute('aria-label',g.name);
+            for(const r of squarify(g.items,0,0,w,h)){
+              const c=r.item;
+              tile(sv,r,{label:c.sym,sub:pct(c.move),fill:heat(c.move,g.scale),title:c.name+' · '+g.name+' '+pct(c.move),onClick:()=>openSym(c.open,c.name)});
+            }
+            box.replaceChildren(sv);fitText(sv);
+          });
+          pane.append(scaleBar(g.scale,'%'));
+        }
+        return;
+      }
+      if(!list.length) return output.append(el('p','fx-empty','No reported moves for this combination. Choose another period or group.'));
+      const {up,flat,down}=breadth(list.map(c=>c[period]));
+      output.append(legend([list.length+' coins',up+' up',flat+' flat',down+' down',periods[period]+' move',
+        size==='turn'?'Area by square root of 24h USD turnover':'Area by '+sizes[size].toLowerCase(),
+        d.sources?.crypto||'CoinGecko',ago(d.crypto?.asOf||d.generatedAt)].join(' · ')));
+      const box=stage(output,560); box.classList.add('hm-fill');
+      onResize(box,({w,h})=>{
+        box.replaceChildren(); const sv=tileSVG(w,h); sv.setAttribute('aria-label','Crypto treemap · '+periods[period]+' · '+sizes[size]);
+        for(const r of squarify(list,0,0,w,h)) {
+          const c=r.item, move=c[period];
+          tile(sv,r,{label:c.sym,sub:pct(move),fill:heat(move,limit),
+            title:[c.name,periods[period]+' '+pct(move),'Value '+big(c.cap),'Turnover '+(finite(c.vol)?big(c.vol):'unavailable')].join(' · '),onClick:()=>openSym(c.open,c.name)});
+        }
+        box.append(sv); fitText(sv);
+      });
+      output.append(scaleBar(limit,'%'));
+    }
+    draw();
+  }
+  async function cfxMap(host, {big: large = false, currencyMode} = {}) {
+    const mode = currencyMode || store.get('hm-cfx-mode') || (S.deskKey === 'forex' ? 'fx' : 'crypto');
     modeTabs(host, [['crypto', 'Crypto'], ['fx', 'Currencies']], mode, key => {
       store.set('hm-cfx-mode', key);
       host.replaceChildren();
       cfxMap(host, {big: large});
     });
+    if (mode === 'crypto' && PG && T.PAGE_NAMES.includes('PULSE')) host.querySelector('.hm-tabs')?.append(PG.go('Crypto studies','pulse'));
     if (mode === 'fx') {
       const groups = [['FX majors', 'MAJORS'], ['FX crosses', 'CROSSES'], ['FX emerging', 'EMERGING']].map(([g, l]) => ({l, ids: universe([g]).filter(id => finite(quoteFor(id)?.changePercent))})).filter(g => g.ids.length);
       if (!groups.length) return host.append(el('p', 'fx-empty', 'Waiting for FX quotes…'));
@@ -368,17 +448,19 @@
     // loading marker. Do not let the earlier request modify the new view.
     if (!loading.isConnected) return;
     loading.remove();
-    const list = coins(d).slice(0, large ? 80 : 40);
+    const all = coins(d);
+    if (large && (all.length || d?.stocks?.rows?.length)) return fullCoinMap(host,d,all);
+    const list = all.slice(0,40);
     if (!list.length) return host.append(el('p', 'fx-empty', 'The crypto universe is being published.'));
     const capSum = list.reduce((a, b) => a + b.cap, 0), wavg = list.reduce((a, b) => a + b.chg * b.cap, 0) / capSum;
     setText('n-cfx', `${list.length} coins · ${pct(wavg)} wtd`);
-    const box = stage(host, large ? 560 : 0); box.classList.add('hm-fill');
+    const box = stage(host, 0); box.classList.add('hm-fill');
     onResize(box, ({w, h}) => {
       box.replaceChildren(); const sv = tileSVG(w, h); sv.setAttribute('aria-label', 'Crypto treemap by market value');
       for (const r of squarify(list.map(c => ({...c, value: c.cap})), 0, 0, w, h)) tile(sv, r, {label: r.item.sym, sub: pct(r.item.chg), fill: heat(r.item.chg, 6), title: `${r.item.name} (${r.item.sym}) · 24h ${pct(r.item.chg)} · 7d ${pct(r.item.chg7)} · ${big(r.item.cap)}`, onClick: () => openSym(r.item.open, r.item.name)});
       box.append(sv); fitText(sv);
     });
-    host.append(scaleBar(6, '%'), legend(!large ? `Size = market value · 24 h · ${ago(d.crypto?.asOf || d.generatedAt)}` : `Top ${list.length} coins by market value (stablecoins and wrapped tokens left out). Tile size = market value, colour = 24-hour move (±6% full colour). ${d.sources?.crypto || 'CoinGecko'}, ${ago(d.crypto?.asOf || d.generatedAt)}.`));
+    host.append(scaleBar(6, '%'), legend(`Size = market value · 24 h · ${ago(d.crypto?.asOf || d.generatedAt)}`));
   }
 
   /* --- register: panels, a full HEAT page, desk layouts ---------------------------------------- */
@@ -406,13 +488,14 @@
   T.EXTRA_GROUPS.push(['Heat maps', MAPS.map(m => m[0])]);
   if (PG) {
     PG.add('heatmaps', 'Heat maps', async (host, arg) => {
-      const requested = MAPS.find(m => m[0] === String(arg || '').toLowerCase() || m[1] === String(arg || '').toUpperCase());
+      const crypto = String(arg).toLowerCase()==='crypto';
+      const requested = MAPS.find(m => m[0] === (crypto?'cfx':String(arg || '').toLowerCase()) || m[1] === String(arg || '').toUpperCase());
       const selected = requested || MAPS.find(m => m[0] === store.get('hm-page')) || MAPS[0];
       const key = selected[0];
-      PG.setHead('HEAT', 'Heat maps', 'AI bubbles, sectors, futures, news and crypto & currencies — live, colour-coded, click anything to open it');
-      host.append(PG.pageTabs(MAPS.map(m => [m[0], m[2]]), key, k => { store.set('hm-page', k); PG.rerender(); }));
+      PG.setHead('HEAT', 'Heat maps', 'AI, sectors, futures, news, crypto and currencies · select a tile to inspect it');
+      host.append(PG.pageTabs(MAPS.map(m => [m[0], m[2]]), key, k => { store.set('hm-page', k); if (requested && PG.replaceTopArg) PG.replaceTopArg(k); else PG.rerender(); }));
       const body = el('div', 'hm-page'); host.append(body);
-      try { await selected[4](body, {big: true}); }
+      try { await selected[4](body, {big: true, currencyMode:crypto?'crypto':undefined}); }
       catch (e) {
         T.report('heat-' + key, e);
         if (!body.isConnected) return;

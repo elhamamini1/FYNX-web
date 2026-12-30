@@ -212,7 +212,7 @@ test('resize restores focus to the same news tile without taking focus from outs
 
 test('Terminal boot page requests the fixed heatmap JavaScript rather than a cached version', () => {
   const html = readFileSync(path.join(__dirname, '..', 'terminal.html'), 'utf8');
-  const asset = 'assets/js/terminal/heatmaps.js', expected = '20261227-pro-1';
+  const asset = 'assets/js/terminal/heatmaps.js', expected = '20261230-terminal-markets-1';
   assert.equal(ASSET_VERSIONS[asset], expected);
   const legacy = html.replace(asset + '?v=' + expected, asset + '?v=20261224-smooth-1');
   assert.notEqual(legacy, html);
@@ -324,4 +324,40 @@ test('Crypto/Currencies mode keeps focus before and after a pending data respons
   await new Promise(setImmediate);
   assert.equal(doc.activeElement, find('Crypto'));
   assert.equal(root.querySelectorAll('.hm-stage').length, 1);
+});
+
+test('crypto link selects coins even after FX, preserves the saved mode and groups each coin once', async () => {
+  const saved={'hm-cfx-mode':'fx'};
+  const h=harness({saved,fxQuote:{changePercent:.3,vol20:.2}}), host=h.host();
+  host.ownerDocument.defaultView.SVGElement.prototype.getComputedTextLength=()=>20;
+  h.T.loadScanner=async()=>({
+    ...cryptoFixture,
+    crypto:{fields:[...cryptoFixture.crypto.fields,'change1h'],rows:[
+      ['BTC','Bitcoin fixture',100,1e9,1.2,2.4,1e8,['l1'],.8],
+      ['ETH','Ether fixture',80,5e8,1.2,-3,1e7,['l1','defi'],null],
+      ['UNI','DeFi fixture',30,1e8,-2,1,2e7,['defi'],0]
+    ]}
+  });
+  await h.pages.heatmaps(host,'crypto');
+  const select=(field,value)=>{
+    const el=host.querySelector('select[data-map="'+field+'"]');
+    el.value=value;el.dispatchEvent(new el.ownerDocument.defaultView.Event('change'));
+  };
+  assert.equal(saved['hm-cfx-mode'],'fx');
+  assert.equal(host.querySelector('select[data-map="size"]').value,'turn');
+  select('scope','categories');
+  h.resize();
+  assert.equal(host.querySelectorAll('.cm-map-grid svg').length,2);
+  assert.equal(host.querySelectorAll('.hm-tile').length,3);
+  select('period','chg1');
+  h.resize();
+  assert.equal(host.querySelectorAll('.hm-tile').length,2,'missing move stays out and a flat move remains');
+  select('scope','mixed');h.resize();
+  assert.match(host.textContent,/US equities/);
+  assert.match(host.textContent,/Commodities/);
+  select('scope','traditional');
+  assert.equal(host.querySelector('select[data-map=period]').parentNode.hidden,true);
+  select('scope','coins');select('sector','defi');h.resize();
+  assert.equal(host.querySelectorAll('.hm-tile').length,1);
+  assert.deepEqual(h.reported,[]);
 });

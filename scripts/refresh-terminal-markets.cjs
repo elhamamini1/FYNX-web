@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* FYNX Terminal desk publisher. Writes three public snapshots for the terminal desks:
  *   markets.json  delayed quotes + 6-month daily closes for futures, indices, volatility, funds, FX, crypto and stocks (Yahoo Finance chart endpoint)
+ *                 Optional hourly BTC and ETH perpetual positioning from OKX
  *   options.json  delayed option-chain summaries from Cboe (put/call, implied volatility, expected move, max pain, most active)
  *   earnings.json upcoming large-company earnings dates (Nasdaq earnings calendar)
  * Every value keeps its source and time. A provider that fails keeps its last snapshot, marked stale. Nothing is estimated.
@@ -110,6 +111,56 @@ async function fetchMarkets(previous, now) {
   });
   if (!fresh) throw new Error('No market quotes were fetched.');
   return {quotes, fresh, total: UNIVERSE.length};
+}
+
+/* --- Optional BTC and ETH contract positioning (OKX public statistics) ---- */
+// Keep this independent of the primary quote feed. The terminal can distinguish
+// a missing series from a stale retained series, including a per-metric outage.
+const OKX_METRICS = {
+  accounts: 'contracts/long-short-account-ratio-contract',
+  topAccounts: 'contracts/long-short-account-ratio-contract-top-trader',
+  topPositions: 'contracts/long-short-position-ratio-contract-top-trader',
+  takers: 'taker-volume-contract'
+};
+const HOUR = 3600000;
+function parsePositioning(payload, key, now) {
+  if (payload?.code !== '0' || !Array.isArray(payload.data)) return [];
+  const values = new Map();
+  const number = x => typeof x === 'string' && /^\d+(?:\.\d+)?$/.test(x) ? Number(x) : NaN;
+  for (const row of payload.data) {
+    if (!Array.isArray(row)) continue;
+    const [t, first, second] = row.map(number);
+    if (!Number.isSafeInteger(t) || t % HOUR || t + HOUR > now || t < now - 2*DAY || !finite(first)) continue;
+    // OKX publishes [hour start, sell volume, buy volume] in contracts.
+    const v = key === 'takers' ? second / first : first;
+    if (finite(v) && v >= 0 && !values.has(t)) values.set(t,v);
+  }
+  return [...values].sort((a,b) => a[0]-b[0]).slice(-24);
+}
+async function fetchPositioning(previous, now, get = fetchJSON) {
+  const result = {};
+  const jobs = ['BTC','ETH'].flatMap(coin => Object.entries(OKX_METRICS).map(([key, endpoint]) => ({coin,key,endpoint})));
+  await Promise.all(jobs.map(async ({coin,key,endpoint}) => {
+    const instrument = coin + '-USDT-SWAP';
+    const url = 'https://www.okx.com/api/v5/rubik/stat/' + endpoint + '?instId=' + instrument + '&period=1H&limit=25';
+    const old = previous?.[coin];
+    const retained = old?.instrument === instrument && old.source === 'OKX' && old.period === '1H' ? old.metrics?.[key] : null;
+    const prior = Array.isArray(retained?.rows) ? retained.rows.filter(r => Array.isArray(r) && Number.isSafeInteger(r[0]) &&
+      !(r[0] % HOUR) && r[0] + HOUR <= now && r[0] >= now - 2*DAY && finite(r[1]) && r[1] >= 0).slice(-24) : [];
+    let rows = [];
+    if (prior.at(-1)?.[0] === Math.floor(now / HOUR) * HOUR - HOUR && retained.stale === false) {
+      rows = prior;
+    } else {
+      try { rows = parsePositioning(await get(url,{timeout:4500,maxBytes:64000}),key,now); }
+      catch { /* Optional upstream. Preserve the prior hour and its original timestamp. */ }
+    }
+    const fallback = !rows.length || (prior.length && prior.at(-1)[0] > rows.at(-1)[0]);
+    if (fallback) rows = prior;
+    if (!rows.length) return;
+    const record = result[coin] ||= {source:'OKX',instrument,period:'1H',metrics:{}};
+    record.metrics[key] = {sourceURL:url, rows, stale:!!fallback || rows.at(-1)[0] + 2*HOUR <= now};
+  }));
+  return result;
 }
 
 /* --- Options (Cboe delayed quotes) ------------------------------------------- */
@@ -240,7 +291,13 @@ async function main() {
   await fs.mkdir(outDir, {recursive: true});
   const now = Date.now();
   const prev = {markets: prevDir ? await readJSON(path.join(prevDir, 'markets.json')) : null, options: prevDir ? await readJSON(path.join(prevDir, 'options.json')) : null, earnings: prevDir ? await readJSON(path.join(prevDir, 'earnings.json')) : null};
-  const [markets, options, earnings] = await Promise.allSettled([fetchMarkets(prev.markets, now), fetchOptions(prev.options, now), fetchEarnings(now)]);
+  const [markets, options, earnings, positioning] = await Promise.allSettled([
+    fetchMarkets(prev.markets, now), fetchOptions(prev.options, now), fetchEarnings(now),
+    fetchPositioning(prev.markets?.okxPositioning, now)
+  ]);
+  if (markets.status === 'fulfilled' && positioning.status === 'fulfilled' && Object.keys(positioning.value).length) {
+    markets.value.okxPositioning = positioning.value;
+  }
   let published = 0;
   if (markets.status === 'fulfilled') { await write(outDir, 'markets.json', {version: 1, generatedAt: iso(now), source: 'Yahoo Finance chart data (delayed; futures front month, exchange delays apply)', sourceURL: 'https://finance.yahoo.com/', ...markets.value}); published++; console.log(`[terminal-markets] ${markets.value.fresh}/${markets.value.total} quotes fresh`); }
   else { console.warn('[terminal-markets] markets failed:', markets.reason.message); if (prev.markets) await write(outDir, 'markets.json', {...prev.markets, stale: true}); }
@@ -259,4 +316,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(error => { console.error(error); process.exit(1); });
-module.exports = {fetchEarnings, buildPulse, parseChart, parseOCC, summarizeOptions, contractRow, CBOE_HEADERS, UNIVERSE, OPTION_UNDERLYINGS};
+module.exports = {fetchPositioning, parsePositioning, fetchEarnings, buildPulse, parseChart, parseOCC, summarizeOptions, contractRow, CBOE_HEADERS, UNIVERSE, OPTION_UNDERLYINGS};

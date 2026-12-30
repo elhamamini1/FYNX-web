@@ -181,7 +181,7 @@
     const eq = new Float64Array(N).fill(NaN), pos = new Int8Array(N), trades = [];
     let cash = 1, qty = 0, side = 0, entryPx = 0, entryI = -1, stopPx = NaN, tgtPx = NaN, entryEq = 1;
     const rv = smaArr(B.c.map((v, i) => i ? Math.log(v / B.c[i - 1]) ** 2 : NaN), 20);
-    const start = Math.max(C.warmup, 21);
+    const start = Math.max(C.warmup, 21, opt.minStart || 0);
     const close = (i, px, why) => { const fill = px * (1 - side * costRate); cash += qty * fill; trades.push({side, entryI, exitI: i, entry: entryPx, exit: fill, ret: side * (fill / entryPx - 1), pnl: cash - entryEq, why, bars: i - entryI}); qty = 0; side = 0; stopPx = tgtPx = NaN; };
     const open = (i, dir) => {
       const px = B.o[i] * (1 + dir * costRate), equity = cash;
@@ -304,8 +304,84 @@
   const annFor = (B, sym) => { const yrs = (B.t.at(-1) - B.t[0]) / (365.25 * 86400); return Math.max(1, Math.round(B.t.length / Math.max(yrs, 0.05))) || (isCrypto(sym) ? 365 : 252); };
 
   /* ---------------------------------------------- BTEST UI ----------------------------------------------- */
+  // Parameter comparisons see only the prefix before the chosen split. All
+  // candidates start flat on the same bar after the longest EMA warms up.
+  const emaRules = (fast,slow,shorts,stop,target) => [
+    'Buy when ema('+fast+') > ema('+slow+').',
+    'Sell when ema('+fast+') < ema('+slow+').',
+    shorts && 'Short when ema('+fast+') < ema('+slow+').',
+    shorts && 'Cover when ema('+fast+') > ema('+slow+').',
+    stop && 'Stop '+stop+'%.',
+    target && 'Take profit '+target+'%.'
+  ].filter(Boolean).join('\n');
+  function barSlice(B,start,end) {
+    return Object.fromEntries(Object.entries(B).map(([k,v]) => [k,
+      (Array.isArray(v)||ArrayBuffer.isView(v)) && v.length===B.c.length ? v.slice(start,end) : v]));
+  }
+  function sweepEMA({B,cut:previousCut,options,settings},fast,slow,stop,target) {
+    // Changing a slow rule to a shorter one also shortens the engine warm-up
+    // and can move its holdout earlier. Stop before the earliest possible split.
+    const cut = Math.min(previousCut, Math.floor(21 + (B.c.length - 1 - 21) * settings.split));
+    if (![fast,slow].every(x=>Number.isInteger(x)&&x>=2&&x<=200) || fast>=slow ||
+        ![stop,target].every(x=>finite(x)&&x>=0&&x<=99) || !Number.isInteger(cut) || cut>=B.c.length) return null;
+    const grid = n => [...new Set([.5,.75,1,1.25,1.5].map(k=>Math.min(250,Math.max(2,Math.round(k*n)))))];
+    const x=grid(fast),y=grid(slow),start=Math.max(21,y.at(-1)+1);
+    if(cut-start<30) return null;
+    const sample=barSlice(B,0,cut+1), ann=annFor(sample,settings.sym);
+    const rows=y.map(s=>x.map(f=>{
+      if(f>=s)return null;
+      const text=emaRules(f,s,options.allowShort,stop,target);
+      const res=backtest(sample,parseRules(text),{...options,minStart:start,ann});
+      const trades=res.trades.filter(t=>!t.open).length;
+      const valid=res.eq.every(v=>finite(v)&&v>0);
+      return {fast:f,slow:s,text,trades,return:valid ? res.eq[cut]/res.eq[start]-1 : null};
+    }));
+    return {rows,x,y,start,cut};
+  }
+  function sweepCard(r,apply) {
+    const panel=card('EMA CROSSOVER · PARAMETER SWEEP'), controls=el('div','pd-bar'), output=el('div','cm-sweep');
+    const fields=[];
+    for(const [label,value,min,max] of [['Fast EMA',20,2,200],['Slow EMA',50,2,200],['Stop %',0,0,99],['Target %',0,0,99]]){
+      const l=el('label','',label),input=el('input');
+      Object.assign(input,{type:'number',min:String(min),max:String(max),value:String(value),step:min?'1':'0.01',required:true});
+      input.style.width='76px';input.oninput=()=>output.replaceChildren();
+      fields.push(input);l.append(input);controls.append(l);
+    }
+    controls.append(btn('Sweep parameters','fx-ql-btn',()=>{
+      if (!fields.every(i=>i.reportValidity()))return;
+      const [fast,slow,stop,target]=fields.map(i=>i.valueAsNumber);
+      output.replaceChildren();
+      if (fast>=slow) return output.append(note('The fast EMA must be shorter than the slow EMA.'));
+      const data=sweepEMA(r,fast,slow,stop,target);
+      if(!data) return output.append(note('Allow at least 30 in-sample bars after warm-up. Reduce the periods or load a longer history.'));
+      const table=el('table','pd-tbl stick'),thead=el('thead'),heading=el('tr'),tbody=el('tbody');
+      const label=el('th','','Slow / fast'); heading.append(label);
+      for(const f of data.x) heading.append(el('th','',f));
+      thead.append(heading);table.append(thead,tbody);
+      for(const [i,values] of data.rows.entries()){
+        const tr=el('tr'); tr.append(el('th','',data.y[i]));
+        for(const v of values){
+          const td=el('td');
+          if(v&&finite(v.return)){
+            const title='Load EMA '+v.fast+' / '+v.slow+' · '+spct(v.return,2)+' · '+v.trades+' closed trades';
+            const b=btn(spct(v.return,2),'fx-ql-btn',()=>apply(v.text),title); b.title=title;
+            b.style.borderColor=v.return>0?'var(--up)':v.return<0?'var(--dn)':'var(--ln)';
+            td.append(b);
+          }else td.textContent='—';
+          tr.append(td);
+        }
+        tbody.append(tr);
+      }
+      const scroll=el('div','pd-scroll');scroll.tabIndex=0;scroll.setAttribute('aria-label','In-sample EMA sweep returns');scroll.append(table);
+      output.append(note('Training return after costs · '+r.B.day[data.start]+' to '+r.B.day[data.cut]+' · '+(r.options.allowShort?'long and short':'long only')+'. Choose a cell to fill the rules, then run the backtest. A dash means invalid periods or depleted equity.'),scroll);
+    }));
+    panel.append(controls,output,note('This sweep tests EMA crossovers with the current sizing, direction and costs. Zero disables a stop or target. Sweeps exclude later bars and do not enter the trial log. Comparing many variants increases the risk of overfitting.'));
+    return panel;
+  }
+
   const PRESETS = [
     ['trend', 'Trend following', 'Buy when close crosses above sma(50) and close > sma(200).\nSell when close crosses below sma(50).'],
+    ['ema', 'EMA crossover', emaRules(20,50,true,0,0)],
     ['rsi2', 'RSI(2) dip buying', 'Buy when rsi(2) < 10 and close > sma(200).\nSell when rsi(2) > 70.\nMax hold 10 days.'],
     ['turtle', 'Donchian breakout', 'Buy when close > highest(55).\nSell when close < lowest(20).\nStop 2 ATR.'],
     ['boll', 'Bollinger reversion', 'Buy when close < bblower(20,2).\nSell when close > sma(20).\nStop 6%.'],
@@ -318,12 +394,13 @@
     let s = {};
     try { s = JSON.parse(store.get('btest') || '{}') || {}; } catch (_) {}
     const fees = finite(s.feeBps) && finite(s.slipBps) &&
-      ['0/0','1/2','5/5','10/10'].includes(s.feeBps + '/' + s.slipBps);
+      ['0/0','1/2','5/2','5/5','10/10'].includes(s.feeBps + '/' + s.slipBps);
     return {
       sym: SYM_RE.test(s.sym || '') ? s.sym : 'SPY', tf: s.tf === '1h' ? '1h' : '1d',
       text: typeof s.text === 'string' && s.text.trim() ? s.text.slice(0, 2000) : PRESETS[0][2],
       preset: s.preset || 'trend', feeBps: fees ? s.feeBps : 1, slipBps: fees ? s.slipBps : 2,
       spreadBps: finite(s.spreadBps) && s.spreadBps >= 0 && s.spreadBps <= maxSpread ? s.spreadBps : 0,
+      count: [500,1000,2000].includes(s.count) ? s.count : 0,
       sizing: s.sizing === 'vol' ? 'vol' : 'full', allowShort: s.allowShort !== false,
       split: [0.5,0.7,0.8].includes(s.split) ? s.split : 0.7
     };
@@ -331,7 +408,8 @@
   const saveB = () => { const {draft, ...keep} = BV; store.set('btest', JSON.stringify(keep)); };
   async function runBtest(settings = {...BV}) {
     const R = parseRules(settings.text);
-    const B = await loadBars(settings.sym, settings.tf);
+    const raw = await loadBars(settings.sym, settings.tf);
+    const B = settings.count && raw?.c?.length > settings.count ? barSlice(raw,-settings.count) : raw;
     if (!B?.c?.length || B.c.length < 260) throw new Error(`Not enough ${settings.tf === '1h' ? 'hourly' : 'daily'} history for ${settings.sym}.`);
     if (!B.o) throw new Error('This data source has no open/high/low prices yet. Try again after the update deploys.');
     const ann = annFor(B, settings.sym);
@@ -785,8 +863,13 @@
     const wrap = el('div', 'fx-ql fx-ql-page'); host.append(wrap);
     const rerun = () => { if (wrap.isConnected) PG.rerender(); };
     const top = el('div', 'fx-ql-card'); top.append(el('h3', '', 'MARKET'));
-    top.append(symbolBox(BV.sym, s => { BV.sym = s; saveB(); rerun(); }, 'Any symbol: SPY, AAPL, BTC-USD, EURUSD=X, GC=F'));
-    top.append(chips([['SPY', 'S&P 500'], ['QQQ', 'Nasdaq 100'], ['AAPL', 'Apple'], ['BTC-USD', 'Bitcoin'], ['EURUSD=X', 'EUR/USD'], ['GC=F', 'Gold'], ['CL=F', 'Crude'], ['TLT', 'Treasuries']], BV.sym, s => { BV.sym = s; saveB(); rerun(); }));
+    const setMarket = s => {
+      BV.sym = s; saveB();
+      if (arg && PG.replaceTopArg) PG.replaceTopArg(s);
+      else rerun();
+    };
+    top.append(symbolBox(BV.sym, setMarket, 'Any symbol: SPY, AAPL, BTC-USD, EURUSD=X, GC=F'));
+    top.append(chips([['SPY', 'S&P 500'], ['QQQ', 'Nasdaq 100'], ['AAPL', 'Apple'], ['BTC-USD', 'Bitcoin'], ['EURUSD=X', 'EUR/USD'], ['GC=F', 'Gold'], ['CL=F', 'Crude'], ['TLT', 'Treasuries']], BV.sym, setMarket));
     wrap.append(top);
     const rc = el('div', 'fx-ql-card'); rc.append(el('h3', '', 'RULES (PLAIN ENGLISH)'));
     rc.append(btn('Explore 119 strategies in QLIB', 'fx-ql-btn', () => PG.open('qlib')));
@@ -809,7 +892,8 @@
     width.append(spread);
     opts.append(btn('Run backtest', 'fx-ql-btn pri', go),
       sel('Bars', BV.tf, [['1d', 'Daily · 10 years'], ['1h', 'Hourly · 2 years']], v => { BV.tf = v; saveB(); rerun(); }),
-      sel('Fee / slip', `${BV.feeBps}/${BV.slipBps}`, [['0/0', 'None'], ['1/2', '1 bp fee + 2 bp slippage'], ['5/5', '5 + 5 bp'], ['10/10', '10 + 10 bp']], v => { const [a, b] = v.split('/').map(Number); BV.feeBps = a; BV.slipBps = b; saveB(); rerun(); }),
+      sel('Candles',BV.count,[[0,'All'],[500,'Last 500'],[1000,'Last 1,000'],[2000,'Last 2,000']],v=>{BV.count=+v;saveB();rerun();}),
+      sel('Fee / slip', `${BV.feeBps}/${BV.slipBps}`, [['0/0', 'None'], ['1/2', '1 bp fee + 2 bp slippage'], ['5/2', '5 + 2 bp'], ['5/5', '5 + 5 bp'], ['10/10', '10 + 10 bp']], v => { const [a, b] = v.split('/').map(Number); BV.feeBps = a; BV.slipBps = b; saveB(); rerun(); }),
       width,
       sel('Size', BV.sizing, [['full', '100% of equity'], ['vol', 'Volatility target 15%']], v => { BV.sizing = v; saveB(); rerun(); }),
       sel('Shorts', BV.allowShort ? 'y' : 'n', [['y', 'Allowed'], ['n', 'Long only']], v => { BV.allowShort = v === 'y'; saveB(); rerun(); }),
@@ -823,14 +907,29 @@
     const exportSym = BV.sym, exportTf = BV.tf;
     let r; try { r = await runBtest(); } catch (e) { out.replaceChildren(el('div', 'fx-sl-err', e.message || 'Backtest unavailable right now.')); return; }
     if (!out.isConnected) return; out.replaceChildren();
-    const beat = (r.oos?.sharpe ?? -9) > (r.bhOos?.sharpe ?? 9), hd = el('div', 'fx-ql-head'), stt = el('span', 'fx-ql-state', !r.tstats.n ? 'NO TRADES' : beat ? 'BETTER RISK-ADJUSTED THAN BUY & HOLD (OUT OF SAMPLE)' : 'NOT BETTER THAN BUY & HOLD (OUT OF SAMPLE)');
-    stt.style.color = !r.tstats.n ? '#7d8a83' : beat ? '#3ecf8e' : '#ffb000'; stt.style.fontSize = '15px';
+    const beat = (r.oos?.sharpe ?? -9) > (r.bhOos?.sharpe ?? 9), hd = el('div', 'fx-ql-head'), stt = el('span', 'fx-ql-state', !r.res.trades.length ? 'NO TRADES' : beat ? 'BETTER RISK-ADJUSTED THAN BUY & HOLD (OUT OF SAMPLE)' : 'NOT BETTER THAN BUY & HOLD (OUT OF SAMPLE)');
+    stt.style.color = !r.res.trades.length ? '#7d8a83' : beat ? '#3ecf8e' : '#ffb000'; stt.style.fontSize = '15px';
     hd.append(stt, el('span', 'fx-ql-sub', `${r.B.name || BV.sym} · ${r.B.day[r.s0]} → ${r.B.day.at(-1)} · ${r.N - r.s0} bars · out-of-sample from ${r.B.day[r.cut]}`)); out.append(hd);
     kpis(out, [['CAGR', spct(r.all?.cagr), `buy & hold ${spct(r.bhAll?.cagr)}`, (r.all?.cagr || 0) >= (r.bhAll?.cagr || 0) ? '#3ecf8e' : '#ffb000'], ['SHARPE', num(r.all?.sharpe), `buy & hold ${num(r.bhAll?.sharpe)}`], ['MAX DRAWDOWN', pct(r.all?.mdd, 1), `buy & hold ${pct(r.bhAll?.mdd, 1)}`, '#ff5a4f'],
-      ['PROB. SHARPE > 0', pct(r.all?.psr, 0), 'adjusts for length, skew, tails', (r.all?.psr || 0) >= 0.95 ? '#3ecf8e' : null], ['TRADES', String(r.tstats.n), `win ${pct(r.tstats.win, 0)} · PF ${num(r.tstats.pf)}`], ['TIME IN MARKET', pct(r.tstats.exposure, 0), `avg hold ${num(r.tstats.avgBars, 1)} bars`]]);
+      ['PROB. SHARPE > 0', pct(r.all?.psr, 0), 'adjusts for length, skew, tails', (r.all?.psr || 0) >= 0.95 ? '#3ecf8e' : null], ['CLOSED TRADES', String(r.tstats.n), `win ${pct(r.tstats.win, 0)} · PF ${num(r.tstats.pf)}`], ['TIME IN MARKET', pct(r.tstats.exposure, 0), `avg hold ${num(r.tstats.avgBars, 1)} bars`]]);
     const v = el('div', 'fx-ql-verdict'); v.style.borderColor = beat ? '#3ecf8e' : '#ffb000';
-    v.textContent = !r.tstats.n ? 'The rules never triggered in this history. Loosen a condition or try another market.' : `In-sample (first ${Math.round(BV.split * 100)}%): Sharpe ${num(r.is?.sharpe)} vs buy & hold ${num(perf(r.bh, r.s0, r.cut, r.ann)?.sharpe)}. Out-of-sample (later dates): Sharpe ${num(r.oos?.sharpe)} vs ${num(r.bhOos?.sharpe)}, CAGR ${spct(r.oos?.cagr)} vs ${spct(r.bhOos?.cagr)}${(r.oos?.cagr ?? 0) < (r.bhOos?.cagr ?? 0) && beat ? ' (smoother, but it made less money)' : ''}. ${r.all?.psr >= 0.95 ? 'The full-period Sharpe is statistically above zero (PSR ≥ 95%).' : 'The full-period Sharpe is not statistically distinguishable from zero (PSR below 95%).'} Costs: ${BV.feeBps} bp fee + ${BV.slipBps} bp slippage + ${BV.spreadBps / 2} bp half-spread per side.`;
+    v.textContent = !r.res.trades.length ? 'The rules never triggered in this history. Loosen a condition or try another market.' : `In-sample (first ${Math.round(BV.split * 100)}%): Sharpe ${num(r.is?.sharpe)} vs buy & hold ${num(perf(r.bh, r.s0, r.cut, r.ann)?.sharpe)}. Out-of-sample (later dates): Sharpe ${num(r.oos?.sharpe)} vs ${num(r.bhOos?.sharpe)}, CAGR ${spct(r.oos?.cagr)} vs ${spct(r.bhOos?.cagr)}${(r.oos?.cagr ?? 0) < (r.bhOos?.cagr ?? 0) && beat ? ' (smoother, but it made less money)' : ''}. ${r.all?.psr >= 0.95 ? 'The full-period Sharpe is statistically above zero (PSR ≥ 95%).' : 'The full-period Sharpe is not statistically distinguishable from zero (PSR below 95%).'} Costs: ${BV.feeBps} bp fee + ${BV.slipBps} bp slippage + ${BV.spreadBps / 2} bp half-spread per side.`;
     out.append(v);
+    const visit=PG.pageState?.('btest')||PG.pageState?.('backtest')||{};
+    const capital=el('input'), capitalLabel=el('label','','Starting capital $'), value=el('span'), account=el('div','pd-bar');
+    Object.assign(capital,{type:'number',min:'1',max:'1000000000',step:'any',value:visit.capital||'10000',required:true});
+    capital.style.width='120px'; capitalLabel.append(capital);
+    const updateValue=()=>{
+      if(capital.validity.valid) visit.capital=capital.value;
+      const end=capital.valueAsNumber*r.res.eq.at(-1);
+      value.textContent=capital.validity.valid && finite(end) ?
+        'Ending equity '+end.toLocaleString('en-US',{style:'currency',currency:'USD'})+' · return '+spct(r.all?.total,2)+' · buy and hold '+spct(r.bhAll?.total,2) :
+        'Enter valid virtual capital to scale the strategy return.';
+    };
+    capital.oninput=updateValue; updateValue(); account.append(capitalLabel,value);
+    out.append(card('SIMULATED EQUITY · FULL SAMPLE',account),sweepCard(r,text=>{
+      ta.value=BV.draft=text; preview(); ta.focus(); ta.scrollIntoView({block:'center'});
+    }));
     if (window.FynxMonitorMath?.evidence && r.cut > r.s0 && r.cut < r.N - 1) out.append(trialAudit(r));
     if (r.sig && r.tstats.n) {
       const g = r.sig, sigBeat = g.pGap < 0.05 && g.pExcess < 0.05, luck = g.randPct < 0.9, sc = el('div'); sc.style.cssText = 'display:flex;flex-direction:column;gap:10px';
@@ -1398,5 +1497,5 @@
       grid: {cols: '1fr 1fr 1fr 1fr 1fr 1fr', areas: ['s1 s1 s1 s2 s2 s2', 's1 s1 s1 s2 s2 s2', 's3 s3 s3 s4 s4 s4']}};
     const qi = T.DESK_ORDER.indexOf('quant'); T.DESK_ORDER.splice(qi >= 0 ? qi + 1 : 1, 0, 'strategy');
   }
-  T.StrategyLab = {backtestSlippageStress, optimizerDrawdownTime, optimizerConcentration, optimizerRiskShares, backtestTradeLog, holdingTimesAfterSplit, tradeExitBreakdown, tradeCsv, worstDrawdownEpisode, monthlyOutOfSample, significance, parseRules, normalizeText, backtest, perf, covEstimate, hrp, erc, minVarLambda, projCapped, weightsFor, features, forecastAt, fcastAnalogRows, fcastBandOutcomes, smaArr, emaArr, rsiArr, atrArr, candleChart};
+  T.StrategyLab = {sweepEMA, emaRules, backtestSlippageStress, optimizerDrawdownTime, optimizerConcentration, optimizerRiskShares, backtestTradeLog, holdingTimesAfterSplit, tradeExitBreakdown, tradeCsv, worstDrawdownEpisode, monthlyOutOfSample, significance, parseRules, normalizeText, backtest, perf, covEstimate, hrp, erc, minVarLambda, projCapped, weightsFor, features, forecastAt, fcastAnalogRows, fcastBandOutcomes, smaArr, emaArr, rsiArr, atrArr, candleChart};
 });

@@ -163,7 +163,7 @@ async function yahooQuote(symbol) {
   const data = await fetchJSON(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=1d&interval=15m`, {timeout: 15000});
   const r = data?.chart?.result?.[0], m = r?.meta;
   if (!m || String(m.symbol).toUpperCase() !== symbol.toUpperCase() || !finite(m.regularMarketPrice) || !finite(m.regularMarketTime)) throw new Error(`No valid quote for ${symbol}`);
-  return {symbol, price: m.regularMarketPrice, previousClose: finite(m.chartPreviousClose) ? m.chartPreviousClose : finite(m.previousClose) ? m.previousClose : null, asOf: iso(m.regularMarketTime * 1000)};
+  return {symbol, price: m.regularMarketPrice, volume: finite(m.regularMarketVolume) && m.regularMarketVolume >= 0 ? m.regularMarketVolume : null, previousClose: finite(m.chartPreviousClose) ? m.chartPreviousClose : finite(m.previousClose) ? m.previousClose : null, asOf: iso(m.regularMarketTime * 1000)};
 }
 const LIVE_US = [['^IRX', '13W'], ['^FVX', '5Y'], ['^TNX', '10Y'], ['^TYX', '30Y']];
 async function fetchLiveUS(now) {
@@ -198,6 +198,20 @@ function fedOdds({meeting, effr, prices}) {
   for (const k of Object.keys(result)) result[k] = round(result[k] * 100, 1);
   return {meeting, expectedChangeBp: round(changeBp, 1), impliedRateAfter: round(end, 3), method, ...result};
 }
+// Some delayed futures quotes omit session volume. Use the provider's most
+// recent completed daily bar in that case and keep the date attached.
+async function lastVolume(symbol, now) {
+  const data = await fetchJSON(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=1mo&interval=1d`, {timeout: 8000});
+  const r = data?.chart?.result?.[0], volumes = r?.indicators?.quote?.[0]?.volume;
+  if (r?.meta?.symbol !== symbol || !Array.isArray(volumes) || volumes.length !== r.timestamp?.length) return null;
+  for (let i = volumes.length - 1; i >= 0; --i) {
+    const at = r.timestamp[i] * 1000, volume = volumes[i];
+    if (at >= now - 7 * DAY && at < Date.parse(isoDate(now)) && Number.isSafeInteger(volume) && volume >= 0) {
+      return {volume, volumeDate: isoDate(at)};
+    }
+  }
+  return null;
+}
 async function fetchFed(now) {
   const effrData = await fetchJSON('https://markets.newyorkfed.org/api/rates/unsecured/effr/last/1.json', {timeout: 15000});
   const row = effrData?.refRates?.[0];
@@ -209,15 +223,27 @@ async function fetchFed(now) {
   const symbols = [contractSymbol(y, m), m === 11 ? contractSymbol(y + 1, 0) : contractSymbol(y, m + 1)];
   const prices = {}, contracts = [];
   for (const symbol of symbols) {
-    try { const q = await yahooQuote(symbol); if (q.price > 80 && q.price < 101 && Date.parse(q.asOf) > now - 5 * DAY) { prices[symbol] = q.price; contracts.push({symbol, price: q.price, asOf: q.asOf}); } }
+    try { const q = await yahooQuote(symbol); if (q.price > 80 && q.price < 101 && Date.parse(q.asOf) > now - 5 * DAY) { prices[symbol] = q.price; contracts.push(q); } }
     catch (error) { console.warn('Fed funds futures', symbol, error.message); }
   }
   const odds = fedOdds({meeting, effr: effr.value, prices});
-  // Implied path: monthly average fed funds rate priced by the next 12 contract months (100 − price).
+  const leading = odds && contracts.find(c => c.symbol === symbols[odds.method === 'following-month' ? 1 : 0]);
+  if (leading && !finite(leading.volume)) {
+    try { Object.assign(leading, await lastVolume(leading.symbol, now)); }
+    catch (error) { console.warn('Fed funds volume', leading.symbol, error.message); }
+  }
+  // Current contract month plus a full year ahead, including the next December meeting.
   const path = [], start = new Date(now);
-  for (let k = 0; k < 12; k++) {
+  for (let k = 0; k < 13; k++) {
     const yy = start.getUTCFullYear() + Math.floor((start.getUTCMonth() + k) / 12), mm = (start.getUTCMonth() + k) % 12, symbol = contractSymbol(yy, mm);
-    try { const q = prices[symbol] ? {price: prices[symbol], asOf: contracts.find(c => c.symbol === symbol).asOf} : await yahooQuote(symbol); if (q.price > 80 && q.price < 101 && Date.parse(q.asOf) > now - 5 * DAY) path.push({month: `${yy}-${String(mm + 1).padStart(2, '0')}`, symbol, rate: round(100 - q.price, 4), asOf: q.asOf}); }
+    try {
+      const q = contracts.find(c => c.symbol === symbol) || await yahooQuote(symbol);
+      if (q.price > 80 && q.price < 101 && Date.parse(q.asOf) > now - 5 * DAY) {
+        path.push({month: `${yy}-${String(mm + 1).padStart(2, '0')}`, symbol, rate: round(100 - q.price, 4),
+          previousRate: q.previousClose > 80 && q.previousClose < 101 ? round(100 - q.previousClose, 4) : null,
+          volume: q.volume, volumeDate: q.volumeDate, asOf: q.asOf});
+      }
+    }
     catch (error) { console.warn('Fed funds path', symbol, error.message); }
   }
   return {effr, odds: odds ? {...odds, contracts} : null, path: path.length >= 3 ? path : null, reason: odds ? null : 'Fed funds futures prices were unavailable.'};
@@ -298,14 +324,27 @@ async function build(previous, now = Date.now()) {
     }
     if (history.length) curves[area] = {source: SOURCES[area].name, sourceURL: SOURCES[area].url, latest: history.at(-1).date, history};
   }
-  const [liveUS, fed, rates, events] = await Promise.all([
+  // Projections are quarterly. Reuse the last verified release on any outage
+  // and check the Fed calendar at most once per UTC day, including after failures.
+  const projections = async () => {
+    const old = prev.projections || null;
+    if (old?.attempted === isoDate(now)) return old;
+    try {
+      const snapshot = await require('./build-terminal-fed.cjs').refresh(old, now);
+      return {...snapshot, attempted: isoDate(now)};
+    } catch (error) {
+      console.warn('[macro-desk] projections:', error.message);
+      return {...old, attempted: isoDate(now)};
+    }
+  };
+  const [liveUS, fed, rates, events, sep] = await Promise.all([
     attempt('live-us', () => fetchLiveUS(now)), attempt('fed', () => fetchFed(now)),
-    attempt('rates', () => fetchRates()), attempt('events', () => fetchEvents(now))
+    attempt('rates', () => fetchRates()), attempt('events', () => fetchEvents(now)), projections()
   ]);
   const token = process.env.OANDA_API_TOKEN;
   const books = token ? await attempt('books', () => fetchBooks(token, process.env.OANDA_ENV)) : undefined;
   return {
-    version: 1, generatedAt: iso(now),
+    version: 1, generatedAt: iso(now), projections: sep,
     curves,
     liveUS: liveUS ? {source: SOURCES.live.name, sourceURL: SOURCES.live.url, quotes: liveUS} : prev.liveUS || null,
     fed: fed ? {source: SOURCES.fed.name, sourceURL: SOURCES.fed.url, ...fed} : prev.fed || null,
@@ -335,4 +374,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(error => { console.error(error); process.exit(1); });
-module.exports = {parseBook, parseCSV, parseTreasury, parseECB, parseMOF, parseBoE, japaneseDate, fedOdds, mergeHistory, contractSymbol, build, CB_EVENT};
+module.exports = {parseBook, parseCSV, parseTreasury, parseECB, parseMOF, parseBoE, japaneseDate, fedOdds, fetchFed, mergeHistory, contractSymbol, build, CB_EVENT};

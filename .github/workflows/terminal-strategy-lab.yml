@@ -3,6 +3,17 @@ name: Terminal Strategy Lab regression
 on:
   pull_request:
     paths:
+      - 'assets/js/terminal/crypto-*.js'
+      - 'assets/js/terminal/practice.js'
+      - 'assets/js/terminal/flow-tools.js'
+      - 'assets/js/terminal/fed-policy.js'
+      - 'assets/js/terminal/news-filters.js'
+      - 'assets/data/terminal-fed.json'
+      - 'scripts/build-terminal-fed.cjs'
+      - 'scripts/test-terminal-crypto.cjs'
+      - 'scripts/test-terminal-practice.cjs'
+      - 'scripts/test-terminal-flow-tools.cjs'
+      - 'scripts/test-terminal-fed-policy.cjs'
       - 'assets/js/terminal/quantlab.js'
       - 'assets/js/terminal/quantlab-research.js'
       - 'assets/js/terminal/quantlab-strategy.js'
@@ -29,6 +40,7 @@ jobs:
       - run: node --check assets/js/terminal/quantlab-strategy.js
       - run: node --check assets/js/terminal/quant-library.js
       - run: node --test scripts/test-terminal-quant-library.cjs
+      - run: node --test scripts/test-terminal-crypto.cjs scripts/test-terminal-flow-tools.cjs scripts/test-terminal-practice.cjs scripts/test-terminal-fed-policy.cjs
       - run: node scripts/test-terminal-strategy-lab.cjs
         env:
           VERBOSE: '1'
