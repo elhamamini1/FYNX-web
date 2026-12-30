@@ -15,7 +15,8 @@ function accountInvite(p) {
   return `<aside class="product-seo-account" data-account-invite data-i18n-skip aria-label="Free FYNX account"><p><strong>Keep your work in one place.</strong> A free FYNX account saves your watchlists, research notes and saved results, and shows them on every device you sign in to.</p><a href="/auth/signup?returnTo=${back}">Create a free account</a></aside>`;
 }
 function content(p) {
-  if (p.file === 'index.html') return '';
+  // The homepage and founder note stand on their own without a product guide.
+  if (p.file === 'index.html' || p.file === 'founder.html') return '';
   const help={
     'learn.html':['How to review a missed question','Open the lesson beside the missed answer, try its worked example and return to Practice missed questions. Only full quiz attempts count toward your saved history.'],
     'financial-terminal.html':['Which Terminal can I open?',p.audience],

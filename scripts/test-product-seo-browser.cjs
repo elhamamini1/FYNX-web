@@ -10,8 +10,8 @@ const base=process.env.FYNX_TEST_URL||'http://127.0.0.1:8787',out=path.resolve(_
   await Promise.all(Array.from({length:4},async()=>{const page=await context.newPage();page.on('pageerror',e=>errors.push({url:page.url(),message:e.message}));
    while(queue.length){const {p,width}=queue.shift();await page.setViewportSize({width,height:900});const route=canonicalPath(p.file),response=await page.goto(base+route,{waitUntil:'load',timeout:30000});assert.equal(response.status(),200,route);await page.waitForTimeout(100);
     assert.equal(await page.title(),p.title,route+' runtime title');assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),'https://www.fynxfinanceworld.com'+route,route+' runtime canonical');
-    const home=p.file==='index.html';
-    assert.equal(await page.locator('[data-product-seo]').count(),home?0:1,route);
+    const home=p.file==='index.html', founder=p.file==='founder.html';
+    assert.equal(await page.locator('[data-product-seo]').count(),home||founder?0:1,route);
     if(home){
      const numbers=await page.locator('#tools .fw-tool-n').evaluateAll(nodes=>nodes.map(n=>{
       const r=n.getBoundingClientRect(),style=getComputedStyle(n);
@@ -21,12 +21,19 @@ const base=process.env.FYNX_TEST_URL||'http://127.0.0.1:8787',out=path.resolve(_
      assert.deepEqual(numbers,Array.from({length:10},(_,i)=>String(i+1).padStart(2,'0')),'Homepage calculator labels at '+width);
      assert.equal(await page.locator('#fw-retry, .fw-your-news-link').count(),0);
     }
-    const guide=page.locator(home?'#faqs':'[data-product-seo]');
-    assert(await guide.isVisible(),route+' FAQ must be visible');
+    const guide=page.locator(home?'#faqs':founder?'.profile-hero':'[data-product-seo]');
+    assert(await guide.isVisible(),route+' main information must be visible');
     const bounds=await guide.boundingBox();assert(bounds.width>100&&bounds.x>=-1&&bounds.x+bounds.width<=width+1,route+' guide overflow at '+width);
-    const faq=guide.locator(home?'.fynx-faq__item':'details').first();
-    await faq.locator(home?'button':'summary').click();
-    assert(await faq.locator('p').isVisible(),route+' FAQ');
+    if(founder){
+     assert.equal(await guide.locator('h1').innerText(),'Founder');
+     assert(await guide.locator('blockquote').isVisible());
+     assert(await guide.locator('a[href="/about"]').isVisible());
+     assert.equal(await guide.locator('.profile-byline, .signature').count(),0);
+    }else{
+     const faq=guide.locator(home?'.fynx-faq__item':'details').first();
+     await faq.locator(home?'button':'summary').click();
+     assert(await faq.locator('p').isVisible(),route+' FAQ');
+    }
     assert.equal(await page.locator('meta[property="og:image"]').getAttribute('content'),'https://www.fynxfinanceworld.com/assets/social/products/'+p.id+'.png',route);
     results.push({route,width,title:await page.title(),guideBounds:bounds});
     if(['financial-terminal.html','tools/position-size.html','news/personalized-financial-news.html','tools/trading-account-analytics.html','intelligence/index.html'].includes(p.file)){await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:path.join(out,p.id+'-'+width+'.png')});}

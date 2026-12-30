@@ -28,7 +28,7 @@ const keyFor = text => words(text).join(' ').replace(/^fynx /, '');
 export function findSections(query, limit = 5) {
   const seen = new Set(), out = [], phrase = keyFor(query);
   const add = (label, href, note, terms, product = false) => {
-    if (seen.has(href) || !matches([label, ...terms].join(' '), query)) return;
+    if (globalThis.FynxEditorial?.excludes(href) || seen.has(href) || !matches([label, ...terms].join(' '), query)) return;
     seen.add(href);
     out.push({label, href, note, product});
   };
@@ -49,7 +49,7 @@ export function findTools(list, query, skip = new Set()) {
   const phrase = words(query).join(' '), score = r => matches(r.title, query) ? words(r.title).join(' ').includes(phrase) ? 3 : 2 : matches([r.title, r.keywords, r.url.split('/').filter(Boolean).at(-1)].join(' '), query) ? 1 : 0;
   // Among equal matches, the page whose title starts with the subject comes first.
   const first = words(query)[0], at = r => { const i = words(r.title).findIndex(w => w.startsWith(first)); return i < 0 ? 99 : i; };
-  return list.filter(r => typeof r?.url === 'string' && resourcePath.test(r.url) && r.title && !skip.has(r.url)).map(r => [score(r), r]).filter(x => x[0]).sort((a, b) => b[0] - a[0] || at(a[1]) - at(b[1])).map(([, r]) => ({label: r.title, href: r.url, note: r.category || ''}));
+  return list.filter(r => typeof r?.url === 'string' && resourcePath.test(r.url) && !globalThis.FynxEditorial?.excludes(r.url) && r.title && !skip.has(r.url)).map(r => [score(r), r]).filter(x => x[0]).sort((a, b) => b[0] - a[0] || at(a[1]) - at(b[1])).map(([, r]) => ({label: r.title, href: r.url, note: r.category || ''}));
 }
 // Match only links supported by an existing public resource. A specific list,
 // lesson or tab wins over its parent page, with one result per resource.
