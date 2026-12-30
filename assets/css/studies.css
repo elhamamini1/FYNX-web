@@ -378,6 +378,12 @@
     font-size: 15px;
   }
 }
+/* Native WebKit menus need an explicit height in addition to min-height. */
+@media (pointer: coarse), (max-width: 800px) {
+  .rs select:not([multiple], [size]) {
+    height: max(44px, 2.75em);
+  }
+}
 /* Touch screens: section links and controls get full 44px tap targets. */
 @media (pointer: coarse) {
   .rs-nav {

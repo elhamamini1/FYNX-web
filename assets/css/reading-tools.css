@@ -10,8 +10,9 @@
 .rt-btn[aria-pressed=true]{background:var(--terminal-text,#111815);border-color:var(--terminal-text,#111815);color:var(--terminal-bg,#fff)}
 .rt-btn:focus-visible,.rt-rate:focus-visible{outline:2px solid var(--terminal-green,#174c3b);outline-offset:2px}
 .rt-rate{min-height:34px;padding:0 8px;border:1px solid var(--terminal-line,#cfd6d1);border-radius:8px;background:transparent;color:inherit;font:inherit}
-html[data-reading-size=large] article.fx-article>:not(.rt-bar){zoom:1.12}
-html[data-reading-size=larger] article.fx-article>:not(.rt-bar){zoom:1.25}
+html[data-reading-size=large] article.fx-article{--rt-zoom:1.12}
+html[data-reading-size=larger] article.fx-article{--rt-zoom:1.25}
+html[data-reading-size] article.fx-article>:not(.rt-bar,.rg-guide){zoom:var(--rt-zoom,1)}
 html[data-reading-mode=simple] [data-rt-full]{display:none!important}
 .rt-affects:not(.fx-panel){margin:22px 0;padding:16px 18px;border:1px solid var(--terminal-line,#d9ded9);border-radius:6px}
 .rt-affects{border-left:4px solid var(--terminal-green,#174c3b)!important}
@@ -21,5 +22,10 @@ html[data-reading-mode=simple] [data-rt-full]{display:none!important}
 .rt-affects-topic ul{margin:0;padding-left:20px}
 .rt-affects-topic li{margin:3px 0;line-height:1.55}
 [data-news-reader] .rt-listen{margin-right:10px}
-@media (max-width:640px){.rt-bar{gap:8px 12px}.rt-btn,.rt-rate{min-height:44px}.rt-rate{font-size:16px}}
+@media (max-width:640px){.rt-bar{gap:8px 12px}}
+/* Native WebKit pickers can ignore min-height in a flex row. */
+@media (max-width:680px),(pointer:coarse){
+  .rt-btn{min-width:44px;min-height:44px}
+  .rt-rate,.reader-reading-controls select{height:44px;font-size:16px}
+}
 @media print{.rt-bar,.rt-listen{display:none}}

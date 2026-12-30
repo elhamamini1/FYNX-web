@@ -1,10 +1,10 @@
 {
-  "assets/js/desk/discovery.js": "20261229-investor-1",
+  "assets/js/desk/discovery.js": "20261229-fit-1",
   "assets/js/desk/discovery-core.js": "20261229-peer-3",
   "assets/js/desk/equities.js": "20261229-peer-3",
   "assets/js/desk/filings.js": "20261224-discovery-2",
   "assets/js/desk/series.js": "20261228-economics-1",
   "assets/js/desk/economics.js": "20261228-economics-1",
-  "assets/css/economics.css": "20261228-economics-1",
-  "assets/css/market-discovery.css": "20261229-analysis-1"
+  "assets/css/economics.css": "20261229-fit-1",
+  "assets/css/market-discovery.css": "20261229-fit-1"
 }

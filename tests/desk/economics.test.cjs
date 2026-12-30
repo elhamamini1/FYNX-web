@@ -45,6 +45,28 @@ test('Signed comparisons work, save locally, and refuse a disabled AI provider w
   assert.match(doc.querySelector('.eco-answer').textContent,/off/);
   assert.ok(requests.every(r=>!r.options.method && !r.url.includes('sahm-gap')));
 });
+test('selecting a late chart range restores focus and reveals it within the options row',async t=>{
+  const {doc,w}=await harness(t,'',{UNRATE:unemployment});
+  const group='.md-tabs[aria-label="Chart range"]';
+  const last=doc.querySelector(group+' button:last-child');
+  // JSDOM does not lay out the replacement row. Supply a narrow scrollport
+  // and a final option that starts beyond its right edge.
+  const proto=w.HTMLElement.prototype;
+  Object.defineProperties(proto,{
+    scrollWidth:{get(){return this.matches(group)?390:0;}},
+    clientWidth:{get(){return this.matches(group)?280:0;}}
+  });
+  proto.getBoundingClientRect=function(){
+    return this.matches(group)?{left:20,right:300}:{left:330,right:410};
+  };
+  last.focus();
+  last.click();
+  await new Promise(done=>setImmediate(done));
+  const row=doc.querySelector(group),pressed=row.querySelector('[aria-pressed=true]');
+  assert.equal(pressed.textContent,last.textContent);
+  assert.equal(doc.activeElement,pressed);
+  assert.ok(row.scrollLeft>=110);
+});
 test('Earlier revisions trigger a device-local badge and can be marked reviewed',async t=>{
   const edited={...gap,revisions:[{date:gap.data[0][0],from:0,to:-.1,seen:stamp}]};
   const {doc}=await harness(t,'?source=saved',{edited},w=>w.localStorage.setItem('fynx-economic-series-v1',
