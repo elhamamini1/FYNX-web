@@ -2607,7 +2607,11 @@ test('PERPS links venue-qualified contracts, restores a view and gates alerts on
       assert.equal(theme.go,theme.selected);
     };
     await checkTheme();
-    await run('PDF');
+    // A matching datalist entry can swallow the native submit on WebKit.
+    await input.fill('PDF');
+    await input.dispatchEvent('keydown',{key:'Enter',bubbles:true,cancelable:true});
+    assert.equal(await input.inputValue(),'');
+    assert.equal(await page.locator('.pp-settings').isVisible(),true);
     const look=page.locator('.pp-settings').getByLabel('look',{exact:true});
     await look.selectOption('Classic');await checkTheme();
     await look.selectOption('Carbon');await run('PDF');

@@ -404,6 +404,13 @@
       if(document.querySelector('dialog[open]')||!alive()||e.isComposing||e.metaKey||e.ctrlKey||e.defaultPrevented)return;
       const key=e.key, typedIn=/INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
       if(typedIn&&e.target!==line&&key!=='Escape')return;
+      // WebKit can consume Return when a datalist suggestion exactly matches
+      // the command. Use the same form path as GO and suppress a second submit.
+      if(key==='Enter'&&e.target===line&&!e.altKey){
+        e.preventDefault();e.stopImmediatePropagation();
+        if(!e.repeat)command.requestSubmit(go);
+        return;
+      }
       if(key==='Escape'){
         if(line.value)line.value='';else if(!drawer.hidden)settingsPanel(false);else if(max>=0)expand(max);else return;
       }else if(e.altKey&&/^[1-6]$/.test(key)){
