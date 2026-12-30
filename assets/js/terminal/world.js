@@ -374,7 +374,9 @@
   /* --- pages -------------------------------------------------------------------------------------- */
   PG.add('world', 'World', async (host, arg, alive) => {
     PG.setHead('WORLD', 'Live world', 'Every country and US state lit by live data · click a light, or use the list');
-    host.append(PG.chips([btn('Open the WORLD desk ▸', 'fx-chip fx-chip-link pg-primary', () => { PG.closeAll(); T.setDesk('world'); })]));
+    host.append(PG.chips([btn('Open the WORLD desk ▸', 'fx-chip fx-chip-link pg-primary', () => { PG.closeAll(); T.setDesk('world'); }),
+      T.PAGE_NAMES.includes('SITR') && PG.go('Six monitors','sitr','ALL'),
+      ...['sitr','geor','prts','chok','mil'].filter(k=>T.PAGE_NAMES.includes(k.toUpperCase())).map(k=>PG.go(k.toUpperCase(),k))]));
     await loadWorld(); if (!alive()) return;
     const all = allStatuses(), g = PG.grid('pg-g2');
     for (const lv of ['red', 'yellow']) { const s = PG.section(lv === 'red' ? 'Red: big things happening' : 'Yellow: worth watching'); const rows = all.filter(x => x.level === lv); if (!rows.length) s.append(el('p', 'fx-empty', 'None right now.')); rows.forEach(x => { const r = rowButton('pg-crow', () => T.openPage('ctry', x.iso), x.name); const d = el('i'); d.style.background = COLOR[lv]; r.append(d, el('b', '', x.name), el('span', '', x.reasons.join(' · '))); s.append(r); }); g.append(s); }

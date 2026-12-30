@@ -70,6 +70,7 @@
           "backend/earnings-core.cjs",
           "backend/investor-kit-core.cjs",
           "backend/filings-core.cjs",
+          "backend/sec-wires.cjs",
           "backend/insiders-core.cjs",
           "backend/statements-core.cjs",
           "backend/exposure-core.cjs"
