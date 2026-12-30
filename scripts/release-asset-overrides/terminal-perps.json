@@ -1,13 +1,13 @@
 {
   "assets/js/terminal/perp-feed.js": "20261230-perps-1",
   "assets/js/terminal/perp-markets.js": "20261230-perps-1",
-  "assets/js/terminal/perp-charts.js": "20261230-perps-1",
+  "assets/js/terminal/perp-charts.js": "20261230-perps-2",
   "assets/js/terminal/perp-traders.js": "20261230-perps-1",
-  "assets/js/terminal/perp-research.js": "20261230-perps-1",
+  "assets/js/terminal/perp-research.js": "20261230-perps-2",
   "assets/js/terminal/perp-chat.js": "20261230-perps-1",
   "assets/js/terminal/perps.js": "20261230-perps-1",
-  "assets/css/terminal-perps.css": "20261230-perps-1",
-  "assets/css/terminal-perp-charts.css": "20261230-perps-1",
+  "assets/css/terminal-perps.css": "20261230-perps-2",
+  "assets/css/terminal-perp-charts.css": "20261230-perps-2",
   "assets/css/terminal-perp-traders.css": "20261230-perps-1",
   "assets/css/terminal-perp-research.css": "20261230-perps-1"
 }

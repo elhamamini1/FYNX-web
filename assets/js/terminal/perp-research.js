@@ -399,7 +399,7 @@
               const detail=await ctx.info({type:'tokenDetails',tokenId:h.tokenId}); asOf(Date.now());
               const px=+detail.markPx,max=+detail.maxSupply;
               const parts=allocation(detail,user), segments=el('div',null,'ppr-allocation');
-              const fills=['var(--pp-up)','var(--pp-muted)','var(--pp-accent)','#928bc8','#5aaae7','var(--pp-down)'];
+              const fills=['var(--pp-up)','var(--pp-muted)','var(--pp-accent)','var(--pp-fg)','var(--or)','var(--pp-down)'];
               const rows=parts.map(([name,v],i)=>{
                 const color=fills[i%fills.length],segment=el('span'), label=el('span',name,'ppr-slice');
                 segment.style.width=share(v,max)+'%'; segment.style.background=color;

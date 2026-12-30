@@ -2589,6 +2589,28 @@ test('PERPS links venue-qualified contracts, restores a view and gates alerts on
     await page.clock.runFor(1500);
     assert.equal(await page.locator('.pp-box').count(),4);
     assert.equal(await first.locator('.pp-head option').count(),48);
+    const appearance=()=>page.evaluate(()=>{
+      const css=selector=>getComputedStyle(document.querySelector(selector));
+      const surfaces=['body','.pp-root','.pp-box','.pp-head','.pp-tools','.pp-ribbon','.pp-table th','.pp-command input','.pp-settings'];
+      return {
+        backgrounds:surfaces.filter(sel=>css(sel).backgroundColor!=='rgb(0, 0, 0)'),
+        fonts:['.pp-head select','.pp-table th','.pp-contract','.pp-ribbon button'].filter(sel=>css(sel).fontFamily!==css('body').fontFamily),
+        numbers:css('.pp-market tbody td:nth-child(2)').fontFamily,
+        go:css('.pp-go').backgroundColor,selected:css('.pp-ribbon [aria-pressed=true]').backgroundColor
+      };
+    });
+    const checkTheme=async()=>{
+      const theme=await appearance();
+      assert.deepEqual(theme.backgrounds,[],'The Terminal and Perps share pure black surfaces');
+      assert.deepEqual(theme.fonts,[],'Labels inherit the Terminal Inter family');
+      assert.match(theme.numbers,/IBM Plex Mono/);
+      assert.equal(theme.go,theme.selected);
+    };
+    await checkTheme();
+    await run('PDF');
+    const look=page.locator('.pp-settings').getByLabel('look',{exact:true});
+    await look.selectOption('Classic');await checkTheme();
+    await look.selectOption('Carbon');await run('PDF');
     assert.equal(await first.locator('.pp-market tbody tr').count(),2);
     assert.ok((await first.boundingBox()).width>500);
     await first.getByRole('button',{name:'ETH',exact:true}).click();

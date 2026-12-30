@@ -17,7 +17,6 @@
   };
   const tone = v => v > 0 ? 'pp-up' : v < 0 ? 'pp-down' : '';
   const utc = (t, short = false) => new Date(t).toISOString().slice(0, short ? 10 : 16).replace('T', ' ');
-  const ink = ['#6bc4ff', '#ffba5e', '#bf98ff', '#53d8ae', '#fc888f', '#edb3ee'];
   function bars(raw, coin, interval, now) {
     const byTime = new Map();
     for (const x of Array.isArray(raw) ? raw : [raw]) {
@@ -100,6 +99,10 @@
     const {host, T, state:s, coin, code} = ctx, {el, btn} = T;
     const tools = el('div','pp-tools ppc-tools'), body = el('div','ppc-content');
     host.replaceChildren(tools, body);
+    // Match the Live desk. Comparison series need distinct colors even for the same direction.
+    const theme = getComputedStyle(host);
+    const ink = ['fg','accent','muted','up','down'].map(name => theme.getPropertyValue('--pp-' + name).trim());
+    ink.push('#ef9abf');
     const combined = ['COMP','HVT','BETA'].includes(code);
     if (combined) body.classList.add('ppc-combined');
     const note = t => el('div', 'pp-note ppc-note', t);
@@ -242,7 +245,7 @@
         if (w < 110 || h < 100 || !canvas.isConnected) return;
         canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
         const g = canvas.getContext('2d'), css = getComputedStyle(canvas);
-        g.setTransform(dpr,0,0,dpr,0,0); g.font = '10.5px ' + css.fontFamily; g.textBaseline = 'middle'; g.lineJoin = 'round';
+        g.setTransform(dpr,0,0,dpr,0,0); g.font = css.fontWeight + ' ' + css.fontSize + ' ' + css.fontFamily; g.textBaseline = 'middle'; g.lineJoin = 'round';
         const color = name => css.getPropertyValue('--pp-' + name).trim();
         const muted = color('muted'), grid = color('line'), accent = color('accent'), up = color('up'), down = color('down');
         function line(x1,y1,x2,y2,c,dash = []) {
@@ -266,6 +269,8 @@
         draw({g,w,h,grid,muted,accent,up,down,line,text,path,inspect,readout});
       };
       observer = new ResizeObserver(redraw); observer.observe(area); redraw();
+      // Static plots may finish before the Terminal's web font is available.
+      document.fonts?.ready.then(() => { if (canvas.isConnected) redraw(); });
     }
     function graph(rows, interval, id) {
       const strip = el('div','ppc-strip');
@@ -358,7 +363,7 @@
           const height = r.v / peak * volumeHeight;
           g.fillRect(left,volumeFloor - height,barWidth,height); g.globalAlpha = 1;
         });
-        if (s.style === 'Line') path(shown.map(r => r.c),x,y,ink[0],1.7);
+        if (s.style === 'Line') path(shown.map(r => r.c),x,y,latest.c >= shown[0].o ? up : down,1.7);
         if (s.ma) { path(ma20,x,y,ink[1]); path(ma50,x,y,ink[0]); }
         if (s.boll) for (const band of bands) path(band,x,y,ink[2],1);
         if (showRsi) {
@@ -370,7 +375,7 @@
         line(x(selected),3,x(selected),end,muted,[2,3]);
         line(2,lastY,width + 6,lastY,accent,[4,3]);
         g.fillStyle = accent; g.fillRect(width + 5,lastY - 8,69,16);
-        text(price(latest.c),width + 9,lastY,'#0a1015');
+        text(price(latest.c),width + 9,lastY,'#000');
       });
     }
     function lines(dates, series) {
