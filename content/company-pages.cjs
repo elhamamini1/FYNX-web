@@ -248,7 +248,7 @@ ${section('Every trading day', cards([['Morning Note', '/research/morning-note',
 <li><strong>Available free</strong> · <a href="/learn">Lessons and quizzes</a>, standard calculators and the basic <a href="/journal">Journal</a>. Sign in to keep your records.</li>
 <li><strong>Demo and subscription</strong> · <a href="/terminal?demo=1">Terminal</a> has a free historical demo. Plus adds four Markets panels. Professional opens all desks.</li>
 <li><strong>Developer access</strong> · <a href="/api/docs">API documentation</a> is public. Check each endpoint for access and preview limits.</li>
-<li><strong>Waitlist</strong> · <a href="/wallet/">Wallet</a> has educational tools. Real transfers are unavailable.</li>
+<li><strong>Waitlist</strong> · <a href="https://www.fynxfinanceworld.com/wallet/#waitlist">Wallet</a> has educational tools. Real transfers are unavailable.</li>
 <li><strong>Paused</strong> · FYNX Funded evaluation purchases are closed. <a href="https://www.fynxfunded.com/trade/demo">Practice Trading</a> uses virtual funds.</li>
 <li><strong>Web edition available</strong> · <a href="/briefings">Daily Brief</a>. Check the <a href="/briefings#daily-brief">email signup</a> for delivery status.</li></ul></section><h2>Recent changes</h2>
 <ol class="cp-updates">${UPDATES.map(([d, t, s, h, l]) => `<li><time>${d}</time><div><h2>${t}</h2><p>${s}</p><a href="${h}"${/^https:/.test(h) ? ' target="_blank" rel="noopener"' : ''}>${l}</a></div></li>`).join('')}</ol><p>Next: <a href="https://roadmap.fynxfinanceworld.com/" target="_blank" rel="noopener">the public roadmap</a>.</p>`},
