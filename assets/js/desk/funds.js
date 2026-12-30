@@ -192,6 +192,91 @@
     }
     draw();
   }
+  function holdingSearch(id, previous) {
+    let page = 0, request = 0, loaded = null, symbols = [];
+    const intro = 'Find funds by one to five holding tickers. Search checks the ten largest reported long positions per series and uses only explicit ticker matches.';
+    const search = el('input', {type: 'search', placeholder: 'AAPL, MSFT', maxlength: 60,
+      spellcheck: 'false', autocomplete: 'off', value: previous[0] || ''});
+    const submit = action('Find funds', run);
+    const clear = () => {
+      request++;
+      symbols = [];
+      submit.disabled = false;
+      out.replaceChildren();
+      status.textContent = intro;
+    };
+    search.oninput = clear;
+    search.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); run(); } };
+    controls.append(el('label', null, el('span', null, 'Holding tickers'), search));
+    const reset = () => { page = 0; if (symbols.length) draw(); };
+    const mode = select('Match', [['all','All tickers'],['any','Any ticker']], reset);
+    if (previous[1] === 'any') mode.value = 'any';
+    const date = select('Report date', [['','All dates']], reset);
+    controls.append(submit, D.link('Check my portfolio overlap', '/tools/portfolio-tracker'));
+    status.textContent = intro;
+    async function run() {
+      if (submit.disabled) return;
+      clear();
+      const query = [...new Set(search.value.toUpperCase().split(/[\s,]+/).filter(Boolean))];
+      if (!query.length || query.length > 5 || query.some(t => !/^[A-Z][A-Z0-9.-]{0,9}$/.test(t))) {
+        status.textContent = 'Enter one to five tickers separated by spaces or commas.';
+        return;
+      }
+      const token = ++request;
+      status.textContent = 'Reading SEC N-PORT filings…';
+      submit.disabled = true;
+      try {
+        if (!loaded) {
+          const [source, ...parts] = await Promise.all(['index',0,1,2,3,4,5,6,7,8,9].map(n => retrieve(String(n))));
+          if (generation !== id || request !== token) return;
+          const directory = C.fundIndex(source);
+          loaded = {...C.holdingsIndex(directory, parts), period: source.period};
+          const dates = [...new Set([...directory.values()].map(r => r.date))].sort().reverse();
+          for (const day of dates) date.append(el('option', {value: day}, day));
+          if (dates.includes(previous[2])) date.value = previous[2];
+        }
+        symbols = query;
+        status.textContent = 'SEC N-PORT · ' + loaded.period + ' · ' + loaded.covered.toLocaleString('en-US') +
+          ' of ' + loaded.size.toLocaleString('en-US') + ' series have a ticker among their ten largest reported long positions. ' +
+          'Share classes count once per portfolio. Historical weights can exceed 100% with leverage. Missing tickers and smaller positions are excluded.';
+        reset();
+      } catch {
+        if (generation !== id || request !== token) return;
+        loaded = null;
+        available.clear();
+        status.textContent = 'Could not verify the complete set of SEC files. Select Find funds to retry.';
+      } finally {
+        if (generation === id && request === token) submit.disabled = false;
+      }
+    }
+    function draw() {
+      const hits = C.fundsHolding(loaded, symbols, mode.value, date.value);
+      const first = page * pageSize, title = 'Funds reporting ' + symbols.join(mode.value === 'all' ? ' + ' : ' or ');
+      const move = step => { page += step; draw(); out.querySelector('h2').focus(); };
+      const exportRows = () => download('fund-holdings', [
+        ['Portfolio', 'Series', 'Share classes', 'Holding', 'Ticker', 'Weight (%)', 'Report date', 'Filed', 'SEC filing'],
+        ...hits.flatMap(({report:r, classes, positions}) => positions.map(p =>
+          [r.name, r.series, classes.join(' '), p.name, p.symbol, p.weight, r.date, r.filed, r.url]))]);
+      const rows = hits.slice(first, first + pageSize).map(({report:r, classes, positions:lines, weight}) => {
+        const details = el('details', {class: 'fc-fund'},
+          el('summary', null, r.name, el('small', null, classes.slice(0,3).join(' · '), classes.length > 3 ? ' + ' + (classes.length - 3) : '')),
+          note('Series ' + r.series + ' · Classes ' + classes.join(', ') + ' · Filed ' + r.filed),
+          lines.map(p => el('div', null, p.symbol + ' · ' + p.name + ' · ' + D.num(p.weight,3) + '%')),
+          D.link('SEC filing', r.url, true), positions(r, classes[0]));
+        return el('tr', null, cell(details), cell([...new Set(lines.map(p => p.symbol))].join(', ')),
+          num(D.num(weight,3) + '%'), num(money(r.assets)), cell(r.date));
+      });
+      const count = hits.length ? (first + 1) + '–' + Math.min(first + pageSize, hits.length) + ' of ' + hits.length : '0 matches';
+      out.replaceChildren(el('div', {class: 'md-pager'},
+        el('h2', {tabindex: '-1'}, title), el('p', {role: 'status'}, count),
+        hits.length ? action('Download matches', exportRows) : null,
+        hits.length > pageSize ? el('div', {class: 'md-commands'}, action('Previous', () => move(-1), !page), action('Next', () => move(1), first + pageSize >= hits.length)) : null),
+        hits.length ? note('Sorted by combined weight of the matched lines. Open a portfolio to verify the security names and source.') :
+          note('No matching lines in this selection. Unlisted positions may still be held.'),
+        ...(hits.length ? [table(title, [['Portfolio'], ['Matches'], ['Weight', true], ['Net assets', true], ['As of']], rows)] : []));
+    }
+    if (search.value) run();
+  }
   async function open(refresh = false) {
     const id = ++generation, hash = tabs.find(a => a.hash === location.hash)?.hash || '#mutual';
     for (const a of tabs) if (a.hash === hash) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -204,6 +289,11 @@
     controls.replaceChildren();
     controls.className = 'md-tools';
     out.replaceChildren();
+    if (hash === '#holdings') {
+      $('#fc-refresh').disabled = false;
+      holdingSearch(id, selections);
+      return;
+    }
     $('#fc-refresh').disabled = true;
     function show(source) {
       controls.replaceChildren();

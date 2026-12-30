@@ -1,0 +1,104 @@
+/* Technical signals in the Terminal and the compact view below index charts. */
+.tsg-root {
+  min-width: 0;
+  max-width: 100%;
+  color: var(--tx);
+  font-variant-numeric: tabular-nums;
+  container-type: inline-size;
+}
+.tsg-heading, .tsg-actions, .tsg-controls, .tsg-pair { display:flex; align-items:center; gap:6px; flex-wrap:wrap }
+.tsg-heading { padding:5px 0 8px; gap:8px }
+.tsg-heading strong, .tsg-band>.tsg-pair:first-child b {
+  color:var(--am);
+  font:700 11px 'IBM Plex Mono',ui-monospace,monospace;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+}
+.tsg-heading>span, .tsg-actions>span { margin-right:auto; font-size:11px }
+.tsg-bands { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px }
+.tsg-band { padding:8px; background:var(--p); border:1px solid var(--ln2); min-width:0 }
+.tsg-pair { justify-content:space-between; gap:2px; font-size:11px }
+.tsg-rail, .tsg-share { display:flex; height:5px; background:var(--ln2); overflow:hidden }
+.tsg-rail { justify-content:space-between; margin:7px 0 3px }
+.tsg-rail i:first-child { background:var(--up) }
+.tsg-rail i:last-child { background:var(--dn) }
+.tsg-pair button {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  background:transparent;
+  border:1px solid transparent;
+  padding:3px;
+  line-height:1.3;
+}
+.tsg-pair button:last-child { align-items:flex-end }
+.tsg-pair button b { font:600 16px 'IBM Plex Mono',ui-monospace,monospace }
+.tsg-pair button[aria-pressed=true], .tsg-pair button:hover:enabled { background:var(--p2); border-color:currentColor }
+.tsg-controls { align-items:flex-end; padding:9px 0; border-bottom:1px solid var(--ln2) }
+.tsg-controls label { display:grid; min-width:0; gap:3px; font-size:11px; color:var(--mu) }
+.tsg-root :is(.tsg-controls,.tsg-heading,.tsg-actions) .fx-chip { min-height:30px; white-space:normal }
+html body.fx-terminal .tsg-root .tsg-controls :is(select,input) {
+  min-height:30px; padding:3px 6px!important;
+  color:var(--tx)!important; background:var(--p)!important;
+  color-scheme:dark!important; -webkit-text-fill-color:var(--tx)!important;
+  border:1px solid var(--ln2)!important; min-width:0;
+  max-width:100%; border-radius:0!important; font:12px Inter,Arial,sans-serif!important;
+}
+.tsg-controls input { flex:1; min-width:min(155px,100%) }
+.tsg-controls input::placeholder { color:var(--mu); -webkit-text-fill-color:var(--mu) }
+.tsg-root .tsg-status, .tsg-root .tsg-source, .tsg-help p { padding:7px 0; line-height:1.5; color:var(--mu); font-size:11.5px }
+.tsg-root .tsg-status { color:var(--tx); padding-bottom:0 }
+.tsg-actions { margin:5px 0 }
+.tsg-scroll { overflow:auto; max-height:65vh; scrollbar-width:thin; margin:0 0 6px; border:1px solid var(--ln2) }
+.tsg-table { width:100%; text-align:right; white-space:nowrap; border-spacing:0; font-size:12px }
+.tsg-table td, .tsg-table th { padding:4px 8px; font-weight:500; border-bottom:1px solid var(--ln) }
+.tsg-table th { background:var(--p); text-align:left; position:sticky; left:0; z-index:1 }
+.tsg-table thead th { background:var(--p2); left:auto; top:0; padding:0; z-index:2; text-align:right }
+.tsg-table thead th:first-child { left:0; z-index:3; text-align:left }
+.tsg-table thead button, .tsg-name {
+  width:100%; text-align:inherit; padding:7px 8px;
+  font-size:11px; color:var(--mu); background:none; border:0;
+}
+.tsg-table .tsg-name { color:var(--am); font-weight:600; padding:4px 0; white-space:normal; max-width:240px; min-width:54px }
+.tsg-table button:hover, .tsg-table [aria-sort] button { color:var(--am); text-decoration:underline }
+.tsg-table tbody tr:is(:hover,:focus-within)>* { background:var(--p2) }
+.tsg-share { display:inline-block; width:68px; margin:0 7px 2px }
+.tsg-share i { display:block; height:100%; background:var(--bl) }
+.tsg-flags { display:flex; flex-wrap:wrap; gap:3px; min-width:145px; max-width:260px; font:11px Inter,Arial,sans-serif }
+.tsg-flags span { padding:2px 5px; background:var(--p2); text-align:left; white-space:normal }
+.tsg-help { max-width:920px; padding:6px 0 10px }
+.tsg-help summary { color:var(--bl); cursor:pointer }
+@container (max-width:920px) {
+  .tsg-bands { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .tsg-controls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .tsg-controls input { width:100% }
+  html body.fx-terminal .tsg-root .tsg-controls :is(input,select) { min-height:44px; font-size:16px!important }
+  .tsg-root :is(.tsg-controls,.tsg-heading,.tsg-actions) .fx-chip, .tsg-pair button, .tsg-table button, .tsg-help summary { min-height:44px }
+  .tsg-table td, .tsg-table tbody th { padding:1px 5px }
+  .tsg-table .tsg-name { max-width:116px }
+  .tsg-flags { min-width:100px; max-width:142px }
+}
+@container (max-width:420px) {
+  .tsg-band { padding:6px 4px 2px }
+  .tsg-pair { font-size:10px }
+  .tsg-pair button { padding:2px 0 }
+  .tsg-heading strong, .tsg-heading>span { width:100% }
+}
+@container (max-width:294px) {
+  .tsg-bands, .tsg-controls { grid-template-columns:minmax(0,1fr) }
+}
+.tsg-volume:not(:empty) { padding:0 10px; background:var(--p); border:1px solid var(--ln2); margin-bottom:10px }
+.tsg-volume [role=status] { display:block; padding:7px 0; color:var(--mu) }
+.tsg-volume-row {
+  display:grid; align-items:center; gap:8px; border-top:1px solid var(--ln);
+  grid-template-columns:78px 70px 100px minmax(0,1fr) minmax(0,1fr); padding:4px 0;
+  font-size:12px; font-variant-numeric:tabular-nums;
+}
+.tsg-volume-row .tsg-name { min-height:28px; padding:0; font:600 12px 'IBM Plex Mono',monospace; color:var(--am); text-align:left }
+.tsg-volume-row .tsg-name:hover { text-decoration:underline }
+.tsg-actions button:disabled { opacity:.65; cursor:progress }
+@container (max-width:720px) {
+  .tsg-volume-row { grid-template-columns:1fr 1fr auto; gap:3px }
+  .tsg-volume-row .tsg-name { min-height:44px }
+  .tsg-volume-row span { grid-column:1 / -1 }
+}
