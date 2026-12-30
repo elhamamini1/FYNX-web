@@ -2,7 +2,7 @@
  * Prices, plan names, membership checks and Stripe checkout all come from fynx-plan.js; nothing is repeated here.
  * The bar is never shown to someone who already pays, waits until the cookie question is answered, folds to one line
  * and stays closed for the rest of the visit once closed. */
-const PLAN_JS = '/assets/js/fynx-plan.js?v=20261230-clarity-1', CLOSED = 'fynx.quick-plans.closed';
+const PLAN_JS = '/assets/js/fynx-plan.js?v=20261230-tools-1', CLOSED = 'fynx.quick-plans.closed';
 const doc = document, root = doc.documentElement;
 const el = (tag, cls, text) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 const NOTE = {starter: 'News briefs, Intelligence and 6 Pro tools', plus: 'Terminal Markets and 7 Pro tools', pro: 'Every Terminal desk and backtesting'};
@@ -78,7 +78,7 @@ export async function bar() {
   toggle.type = close.type = 'button'; close.setAttribute('aria-label', 'Close plans'); body.id = 'fq-body'; toggle.setAttribute('aria-controls', body.id);
   line.append(el('strong', '', 'Compare yearly costs'), toggle, close);
   const set = el('fieldset', 'fq-plans'); set.setAttribute('aria-label', 'Plan');
-  for (const tier of ['starter', 'plus', 'pro']) {
+  for (const tier of ['plus', 'pro', 'starter']) {
     const label = el('label'), input = el('input'); input.type = 'radio'; input.name = 'fq-plan'; input.value = tier; input.checked = tier === 'plus';
     const cost = plan.yearlyCost?.(tier);
     const charge = `${PRICES[tier]} a ${PERIODS[tier]}`;

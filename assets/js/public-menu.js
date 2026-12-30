@@ -1,6 +1,6 @@
 /* Enhance the existing Finance World header. The phone drawer retains its
    focus handling, language controls and authenticated account actions. */
-import './public-sections.js?v=20261228-billionaires-1';
+import './public-sections.js?v=20261229-trade-2';
 import {namePage} from './page-name.js?v=20261229-fit-1';
 const {groups} = window.FynxSections;
 const make = (tag, cls, label) => {
@@ -51,7 +51,7 @@ function subscribe() {
   a.href = '/pro#plans';
   a.addEventListener('click',event => {
     event.preventDefault();
-    import('./quick-plans.js?v=20261225-plans-1').then(plans => plans.open()).catch(() => { location.href = a.href; });
+    import('./quick-plans.js?v=20261230-tools-1').then(plans => plans.open()).catch(() => { location.href = a.href; });
   });
   return a;
 }
@@ -214,7 +214,7 @@ export function mount() {
   header.prepend(left);
   const trade = make('a', 'fw-trade', 'Trade');
   trade.href = 'https://www.fynxfunded.com/trade/demo';
-  trade.setAttribute('aria-label', 'Trade · FYNXnews Trade simulator');
+  trade.setAttribute('aria-label', 'Trade · FYNX Practice Trading simulator');
   trade.referrerPolicy = 'no-referrer';
   // Keep compact pages' original account element and its session handlers.
   let actions = header.querySelector('.fynx-top-actions,.top-bar-right,:scope > nav');

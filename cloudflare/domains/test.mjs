@@ -160,3 +160,22 @@ test('the app association document keeps its JSON type under nosniff on the lega
   const error=await legacy(new Request(business+path),()=>new Response(null,{status:404,headers:{'Content-Type':'application/octet-stream'}}));
   assert.equal(error.headers.get('Content-Type'),'application/octet-stream');
 });
+
+test('Both mobile hostnames keep deep links on the public domain without redirect loops',async()=>{
+  for (const [host,serve] of [['site.fynxnews.com',q=>handle(q,env)],['site.fynxfinanceworld.com',q=>legacy(q)]]) {
+    for(const path of ['/','/index.html','/support.html?app=1','/assets/site.js']){
+      const moved=await serve(new Request('https://'+host+path));
+      const canonical=main+'/iphone'+(path==='/index.html'?'/':path);
+      assert.equal(moved.status,301);
+      assert.equal(moved.headers.get('location'),canonical);
+      const page=await handle(new Request(canonical),env,q=>legacy(q,req=>{
+        assert.equal(req.url,'https://site.fynxfinanceworld.com'+new URL(canonical).pathname.slice(7));
+        return new Response('https://site.fynxfinanceworld.com/support.html',{headers:{'Content-Type':'text/html'}});
+      }));
+      assert.equal(page.status,200);
+      assert.equal(await page.text(),main+'/iphone/support.html');
+    }
+  }
+  const association=await handle(new Request('https://site.fynxnews.com/.well-known/apple-app-site-association'),env,()=>new Response('ok'));
+  assert.equal(association.status,200);
+});

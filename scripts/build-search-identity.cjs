@@ -6,12 +6,12 @@ const base = 'https://www.fynxfinanceworld.com';
 const person = {'@type':'Person','@id':'https://www.fynxfinanceworld.com/founder#person',name:'Elham Amini',url:'https://www.fynxfinanceworld.com/founder',jobTitle:'Founder of FYNX',worksFor:{'@id':base+'/#organization'}};
 // One consistent identity on every page and in every language: an independent financial news, market intelligence
 // and financial technology publisher, with its logo, editorial principles, contact page and official profiles.
-const organization = {'@type':['Organization','NewsMediaOrganization'],'@id':base+'/#organization',name:'FYNX',alternateName:['FYNX Finance World','FYNX Finance'],url:base+'/',
+const organization = {'@type':['Organization','NewsMediaOrganization'],'@id':base+'/#organization',name:'FYNX',alternateName:['FYNX Trading Tools','FYNX Finance World','FYNX Finance'],url:base+'/',
   description:'FYNX Finance World is an independent financial news, market intelligence and financial technology platform: source-linked market news, research, an economic calendar, trading tools and FYNX Terminal.',
   logo:{'@type':'ImageObject','url':base+'/apple-touch-icon.png',width:180,height:180},image:base+'/assets/social/fynx-home.png',
-  founder:{'@id':person['@id']},publishingPrinciples:base+'/intelligence/method',masthead:base+'/about',
+  founder:{'@id':person['@id']},publishingPrinciples:base+'/intelligence/method',masthead:base+'/originals#authors',
   contactPoint:{'@type':'ContactPoint',contactType:'customer support',url:base+'/contact',email:'fynxteam5@gmail.com',availableLanguage:['en','es','fr','de','pt','it','ar','fa','tr','ru','zh','ja','hi']},
-  sameAs:['https://www.fynxfunded.com/','https://site.fynxfinanceworld.com/','https://blog.fynxfinanceworld.com/','https://roadmap.fynxfinanceworld.com/']};
+  sameAs:['https://www.fynxfunded.com/','https://site.fynxnews.com/','https://blog.fynxfinanceworld.com/','https://roadmap.fynxfinanceworld.com/']};
 const urls = [...fs.readFileSync(path.join(root,'sitemap.xml'),'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
 for (const url of urls) {
   // Sitemap URLs are clean (/about); files keep .html (about.html) or index.html for folders.
@@ -26,6 +26,11 @@ for (const url of urls) {
   const title = doc.title, description = doc.querySelector('meta[name=description]').content;
   const webpage = {'@type':route==='/founder.html'?'ProfilePage':route==='/about.html'?'AboutPage':route==='/contact.html'?'ContactPage':'WebPage','@id':url+'#webpage',url,name:title,description,inLanguage:'en',isPartOf:{'@id':base+'/#website'},publisher:{'@id':organization['@id']}};
   const graph = [organization,person,{'@type':'WebSite','@id':base+'/#website',url:base+'/',name:'FYNX',publisher:{'@id':organization['@id']}},webpage];
+  if (route==='/') {
+    const site = {...organization};
+    delete site.founder;
+    graph.splice(0,2,site);
+  }
   if (route==='/founder.html') webpage.mainEntity={'@id':person['@id']};
   if (route==='/about.html') webpage.about={'@id':organization['@id']};
   if (route.startsWith('/tools/')) {

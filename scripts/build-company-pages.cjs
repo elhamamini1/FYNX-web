@@ -28,4 +28,4 @@ function build() {
   console.log(`Company pages written: ${pages.length}`);
 }
 if (require.main === module) build();
-module.exports = {pages, url, build};
+module.exports = {pages, url, build, schema};

@@ -61,7 +61,7 @@ function yearlySummary(totals) {
 // the alternate catalog and its period selector.
 function renderCurrent(catalog) {
   const {access} = require('../backend/web-access.cjs');
-  const tiers = ['starter', 'plus', 'pro'];
+  const tiers = ['plus', 'pro', 'starter'];
   const totals = comparison(catalog);
   const amount = t => {
     const {interval, cents} = PLANS[t];
@@ -78,13 +78,13 @@ function renderCurrent(catalog) {
   return `<section id="plans" class="fxm"><div class="fxm-head"><h2>Compare yearly costs</h2><p class="fxm-lead">${yearlySummary(totals)}</p><div class="fxm-now" id="fxmNow" hidden></div></div>
 <div class="fxm-plans">
 <article class="fxm-plan"><p class="fxm-tier">FREE</p><h3>$0<span>forever</span></h3><p class="fine">No card needed.</p><p class="fxm-pitch">Stay up to date</p><ul><li>Headlines and source links</li><li>Market snapshots and calendar</li><li>Lessons, calculators and Journal with a free account</li><li>Replay historical prices in Terminal</li></ul><a id="freeAccount" class="fxm-btn ghost" href="/auth/signup?returnTo=%2Fhome">Create free account</a></article>
-<article class="fxm-plan"><p class="fxm-tier">ESSENTIAL</p>${priceTag('starter')}<p class="fxm-pitch">Read beyond the headlines</p><ul><li>FYNX news briefs and Intelligence</li><li>Journal analytics and CSV export</li><li>Risk, scenarios, process review and watchlists</li><li>${PLANS.starter.saved} saved workspaces</li><li>Terminal replay with historical prices</li></ul><button type="button" class="fxm-btn ghost" data-plan="starter">Subscribe to Essential</button></article>
-<article class="fxm-plan hot"><span class="fxm-badge">TERMINAL MARKETS</span><p class="fxm-tier">PLUS</p>${priceTag('plus')}<p class="fxm-pitch">Track markets in one place</p><ul><li>Everything in Essential</li><li>${markets}</li><li>Portfolio stress tests</li><li>${PLANS.plus.saved} saved workspaces</li><li class="fxm-requires">Advanced Terminal labs require Professional</li></ul><button type="button" class="fxm-btn" data-plan="plus">Subscribe to Plus</button></article>
+<article class="fxm-plan hot"><span class="fxm-badge">TERMINAL MARKETS</span><p class="fxm-tier">PLUS</p>${priceTag('plus')}<p class="fxm-pitch">Track markets in one place</p><ul><li>Everything in Essential, including <a href="/tools/journal-analytics#sample-report">Journal expectancy and profit factor</a></li><li>${markets}</li><li>Portfolio stress tests</li><li>${PLANS.plus.saved} saved workspaces</li><li class="fxm-requires">Advanced Terminal labs require Professional</li></ul><button type="button" class="fxm-btn" data-plan="plus">Subscribe to Plus</button></article>
 <article class="fxm-plan pro"><p class="fxm-tier">PROFESSIONAL</p>${priceTag('pro')}<p class="fxm-pitch">Run your own research</p><ul><li>Everything in Plus</li><li>Full web Terminal and all desks</li><li>Quant, backtesting and AI labs</li><li>36-lesson video course with a certificate in your name</li><li>500-path drawdown simulator</li><li>${PLANS.pro.saved} saved workspaces</li></ul><button type="button" class="fxm-btn" data-plan="pro">Subscribe to Professional</button></article>
+<article class="fxm-plan"><p class="fxm-tier">ESSENTIAL</p>${priceTag('starter')}<p class="fxm-pitch">Read beyond the headlines</p><ul><li>FYNX news briefs and Intelligence</li><li>Journal analytics and CSV export</li><li>Risk, scenarios, process review and watchlists</li><li>${PLANS.starter.saved} saved workspaces</li><li>Terminal replay with historical prices</li></ul><button type="button" class="fxm-btn ghost" data-plan="starter">Subscribe to Essential</button></article>
 </div>
 ${terminalGuide}
 <section class="fxm-compare" aria-labelledby="fxmCompare"><h3 id="fxmCompare">Compare plans</h3><div class="fxm-scroll" role="region" tabindex="0" aria-labelledby="fxmCompare"><table>
-<thead><tr><th scope="col">What you get</th><th scope="col">Free</th><th scope="col">Essential</th><th scope="col">Plus</th><th scope="col">Professional</th></tr></thead>
+<thead><tr><th scope="col">What you get</th><th scope="col">Free</th><th scope="col">Plus</th><th scope="col">Professional</th><th scope="col">Essential</th></tr></thead>
 <tbody>
 ${[row('cost-comparison','Yearly cost*',fields((p,t)=>usd(totals[t]),'$0')),
    row('price','Recurring charge',fields((p,t)=>amount(t)+' / '+p.interval,'$0')),
@@ -97,7 +97,7 @@ ${[row('cost-comparison','Yearly cost*',fields((p,t)=>usd(totals[t]),'$0')),
    row('valuation','Saved valuations and deal models',tools('valuation')),
    row('saved','Saved workspaces',fields(p=>p.saved)),
    row('terminal','FYNX Terminal',terminal),
-   row('course','Terminal video course and certificate',['No','No','No','Yes'])].join('\n')}
+   row('course','Terminal video course and certificate',['No','No','Yes','No'])].join('\n')}
 </tbody></table></div></section>
 <p class="fine">*Comparison only. Totals assume 52 weekly or 12 monthly payments at current prices, before taxes. There is no upfront annual charge.</p>
 <p class="fine">Stripe asks you to confirm payment before a web subscription begins. Cancel renewal in Manage subscription and keep access through your paid period. Existing members keep their original terms. Apple subscriptions are managed separately. FYNX API, Funded and outside publisher subscriptions are separate. <a href="#billing-help">Receipts, cancellation and billing help</a></p>`;

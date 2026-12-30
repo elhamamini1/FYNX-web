@@ -1,5 +1,5 @@
 'use strict';
-// The homepage shows the plan prices on sale, who runs FYNX, and no performance promises.
+// The homepage shows the plan prices on sale without an account count or operator profile.
 const {test} = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const {JSDOM} = require('jsdom');
 const root = path.join(__dirname, '..'), html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
@@ -33,11 +33,16 @@ test('homepage plan prices are the ones on sale', () => {
   assert.match(section,/href="\/pro#billing-help"/);
   for (const p of require('../backend/consumer-catalog.cjs').active.prices) for (const page of [section, pro]) assert.ok(page.includes(plans.usd(p.cents)), plans.usd(p.cents));
 });
-test('the homepage names its operator and promises no results', () => {
-  const doc = new JSDOM(html).window.document, who = doc.getElementById('who-runs-fynx').textContent, faq = doc.getElementById('faqs').textContent;
-  assert.match(who, /Elham Amini/); assert.match(who, /individual in Idaho, USA/); assert.match(who, /How FYNX earns money/);
-  assert.doesNotMatch(faq, /smarter trades|better decisions|improve overall performance|avoid emotional/i);
-  for (const id of ['plans', 'who-runs-fynx']) { assert.equal(doc.querySelectorAll('#' + id).length, 1); assert.ok(doc.querySelector(`#faqs a[href="#${id}"]`)); }
+test('homepage keeps company information on its own pages and omits audience figures', () => {
+  const doc = new JSDOM(html).window.document;
+  assert.equal(doc.querySelector('#who-runs-fynx, .ft-who, .ft-facts, #account-count, [href="#who-runs-fynx"]'),null);
+  assert.doesNotMatch(html,/who runs FYNX|verified accounts|enabled FYNX accounts|is operated by|founder#person/i);
+  assert.doesNotMatch(doc.querySelector('#faqs').textContent,/smarter trades|better decisions|improve overall performance|avoid emotional/i);
+  assert.equal(doc.querySelectorAll('#plans').length,1);
+  assert.ok(doc.querySelector('#faqs a[href="#plans"]'));
+  assert.ok(doc.querySelector('footer a[href="/about"]'));
+  assert.ok(doc.querySelector('a[href="/briefings#daily-brief"]'));
+  assert.equal(doc.querySelector('#daily-brief, .ft-featured'),null);
 });
 test('the 95% range matches the Wilson score formula', () => {
   const near = (a, b) => a.forEach((x, i) => assert.ok(Math.abs(x - b[i]) < 0.05, a + ' vs ' + b));

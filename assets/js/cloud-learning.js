@@ -1,8 +1,8 @@
 import {sync,subscribe,save as saveShared,requireSync,accountData} from './account-sync.js?v=20261210-sync-quota-1';
 import { cloudCall, auth } from './cloud-client.js?v=20261206-clean-urls-1';
 import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
-const topics = new Set(['general','forex','stocks','crypto','funds','futures','indices','bonds','economy','options']);
-const topic = new URLSearchParams(location.search).get('topic') || document.body.dataset.learningTopic || 'general';
+const topics = new Set(['general','data','forex','stocks','crypto','funds','futures','indices','bonds','economy','options']);
+const topic = document.body.dataset.learningTopic || new URLSearchParams(location.search).get('topic') || 'general';
 let currentTopic = topics.has(topic) ? topic : 'general';
 let generation = 0, ready = false, owner = null, quizOwner = null, retryAction = null;
 const panel = document.createElement('section');
@@ -14,8 +14,8 @@ const retry = document.createElement('button');retry.type='button';retry.classNa
 const history = document.createElement('div');history.id='learningHistory';
 const signIn = document.createElement('a');signIn.className='btn';signIn.textContent='Sign in to sync';signIn.href='/auth/login?returnTo='+encodeURIComponent(location.pathname+location.search);
 panel.append(title,status,retry,signIn,history);
-const host=document.querySelector('.lesson-cards') || document.querySelector('#resultsSection') || document.querySelector('main');
-if(host){if(host.matches('.lesson-cards')||host.id==='resultsSection')host.before(panel);else host.prepend(panel);}
+const host=document.querySelector('.lesson-cards') || document.querySelector('#setup') || document.querySelector('#resultsSection') || document.querySelector('main');
+if(host){if(host.matches('.lesson-cards')||host.id==='resultsSection'||host.id==='setup')host.before(panel);else host.prepend(panel);}
 const buttons=[];
 function active(version,uid){return version===generation && uid===owner && auth.currentUser?.uid===uid;}
 function failed(message,action){status.textContent=message;retryAction=action;retry.hidden=false;}
@@ -23,6 +23,12 @@ function render(data){
  buttons.forEach(button=>{const completed=data.lessons?.[button.dataset.lesson]?.completed===true;button.setAttribute('aria-pressed',String(completed));button.textContent=completed?'Completed ✓ — mark incomplete':'Mark lesson complete';});
  history.replaceChildren();
  const heading=document.createElement('h3');heading.textContent='Assessment history · '+(currentTopic==='general'?'All markets':currentTopic);history.append(heading);
+ const scores=(data.attempts||[]).filter(a=>a.total>0).map(a=>Math.round(100*a.correct/a.total));
+ if(scores.length){
+   const summary=document.createElement('p');
+   summary.textContent='Latest '+scores[0]+'% · Best '+Math.max(...scores)+'% · '+scores.length+' saved '+(scores.length===1?'attempt':'attempts');
+   history.append(summary);
+ }
  if(!data.attempts?.length){const empty=document.createElement('p');empty.textContent='No saved assessments for this subject yet.';history.append(empty);}
  for(const attempt of data.attempts||[]){const row=document.createElement('p');row.textContent=`${new Date(attempt.completedAt).toLocaleString()} · ${attempt.correct}/${attempt.total} (${Math.round(attempt.correct/attempt.total*100)}%)`;history.append(row);}
  status.textContent=`Synced to your account.${buttons.length?' '+buttons.filter(b=>b.getAttribute('aria-pressed')==='true').length+' of '+buttons.length+' lessons completed.':''} Assessment history shows your latest 20 attempts for this subject.`;
@@ -57,9 +63,20 @@ document.querySelectorAll('.lesson-card').forEach((card,index)=>{
 });
 onAuthStateChanged(auth,user=>{
  generation++;owner=user?.uid||null;ready=false;retryAction=null;retry.hidden=true;history.replaceChildren();signIn.hidden=!!user;
+ document.querySelectorAll('#quiz-sync-link,.quiz-sync-setup').forEach(link=>link.closest('p').hidden=!!user);
  buttons.forEach(b=>{b.disabled=true;b.setAttribute('aria-pressed','false');b.textContent='Mark lesson complete';});
  if(!user){status.textContent='Sign in to save completed lessons and assessment history across devices.';return;}
  read();
+});
+window.addEventListener('fynx:quiz-subject',event=>{
+ const selected=event.detail?.topic;
+ if(!document.getElementById('setup')||!topics.has(selected))return;
+ signIn.href='/auth/login?returnTo='+encodeURIComponent('/trading-quizzes?topic='+(selected==='general'?'all':selected)+'#setup');
+ if(currentTopic===selected || retryAction)return;
+ currentTopic=selected;
+ history.replaceChildren();
+ importOld.hidden=!owner||selected==='data';
+ if(owner && ready)render(accountData('progress','learning-'+selected)||{});
 });
 window.addEventListener('fynx:quiz-started',event=>{quizOwner={uid:owner,attempt:event.detail.attempt};});
 window.addEventListener('fynx:quiz-completed',event=>{
@@ -70,6 +87,6 @@ window.addEventListener('fynx:quiz-completed',event=>{
 // Pull fresh cloud data when returning to a tab/device; do not overwrite a failed save awaiting retry.
 window.addEventListener('focus',()=>{if(owner&&!retryAction&&ready)read();});
 
-const importOld=document.createElement('button');importOld.type='button';importOld.className='btn';importOld.textContent='Import earlier learning progress';panel.append(importOld);
+const importOld=document.createElement('button');importOld.hidden=true;importOld.type='button';importOld.className='btn';importOld.textContent='Import earlier learning progress';panel.append(importOld);
 importOld.onclick=async()=>{const uid=owner,version=generation;if(!uid)return;importOld.disabled=true;try{await requireSync(uid);const old=await cloudCall('webLearning',{action:'read',topic:currentTopic},{expectedUid:uid});if(!active(version,uid))return;if(!confirm('Import earlier learning progress for '+currentTopic+' into this account? Existing shared records will be kept.'))return;const id='learning-'+currentTopic,current=accountData('progress',id)||{};const lessons={...(old.lessons||{}),...(current.lessons||{})},attempts=[...(current.attempts||[]),...(old.attempts||[]).filter(a=>!(current.attempts||[]).some(b=>a.id===b.id))].slice(0,20);await saveShared('progress',id,{title:currentTopic+' learning',topic:currentTopic,lessons,attempts});await read();}catch(e){status.textContent=e.message;}finally{importOld.disabled=false;}};
-subscribe(s=>{importOld.hidden=!s.uid;if(s.uid===owner&&s.ready&&!retryAction){const data=accountData('progress','learning-'+currentTopic);if(data)render(data);}});
+subscribe(s=>{importOld.hidden=!s.uid||currentTopic==='data';if(s.uid===owner&&s.ready&&!retryAction){const data=accountData('progress','learning-'+currentTopic);if(data)render(data);}});

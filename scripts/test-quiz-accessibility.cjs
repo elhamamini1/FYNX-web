@@ -55,7 +55,8 @@ function categoryHarness() {
     CATEGORY_LABELS: labels,
     CATEGORY_DESCRIPTIONS: Object.fromEntries(keys.map(key => [key, `Study ${key}`])),
     FULL_COUNTS: Object.fromEntries(keys.map(key => [key, 10])),
-    document: { querySelectorAll(selector) {
+    window: {dispatchEvent() {}}, CustomEvent,
+    document: { getElementById:()=>({}), querySelector:()=>({}), querySelectorAll(selector) {
       assert.equal(selector, '.category-card');
       return buttons;
     } },

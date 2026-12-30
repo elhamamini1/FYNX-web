@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head>
-  <script src="/assets/js/site-theme-init.js?v=20261224-invite-1"></script>
+  <script src="/assets/js/site-theme-init.js?v=20261227-journeys-1"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="/assets/vendor/fontawesome/css/all.min.css">
@@ -88,7 +88,12 @@
     .card .muted{margin-top:.4rem;color:var(--text-muted);line-height:1.6}
     .meta{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.75rem}
     .tag{padding:.26rem .55rem;border-radius:999px;border:1px solid var(--border);background:var(--chip);font-size:.72rem;font-weight:700;color:var(--text-soft)}
-    .lesson-cards{margin-top:1rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.8rem}
+    .read-lesson{margin:.6rem 0;line-height:1.6}
+    .read-lesson summary{min-height:44px;cursor:pointer;padding:.65rem 0;font-weight:700;text-decoration:underline;text-underline-offset:.22em}
+    .read-lesson h4{margin:.8rem 0 .25rem}
+    .lesson-cards:has(.read-lesson[open]){grid-template-columns:1fr}
+    .lesson-card:has(.read-lesson[open]) .lesson-body{max-width:75ch;margin:auto}
+    .lesson-cards{margin-top:1rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:.8rem}
     .lesson-card{border:1px solid var(--border);border-radius:14px;background:var(--panel);overflow:hidden}
     .lesson-head{height:78px;display:flex;align-items:flex-end;padding:.85rem;background:linear-gradient(120deg,var(--accent-soft),transparent)}
     .difficulty{display:inline-flex;align-items:center;gap:.35rem;padding:.24rem .56rem;border-radius:999px;border:1px solid var(--border);background:var(--chip);font-size:.72rem;font-weight:700}
@@ -118,20 +123,24 @@
   </style>
   <link rel="stylesheet" href="../assets/css/mobile-fixes.css">
   <link rel="stylesheet" href="/assets/funded-system.css?v=20261224-black-1">
-  <script src="/assets/js/journal-theme.js?v=20261224-black-1" defer=""></script>
+  <script src="/assets/js/journal-theme.js?v=20261226-home-photos-1" defer=""></script>
   <link rel="stylesheet" href="/assets/editorial-pages.css?v=20261224-black-1">
   <link rel="stylesheet" href="/assets/site-design.css?v=20261224-black-1">
 
-<!-- discovery-assets:start --><link rel="stylesheet" href="/assets/discovery.css?v=20261224-black-1"><script src="/assets/js/discovery.js?v=20261208-discovery-index-1" defer></script><!-- discovery-assets:end -->
+<!-- discovery-assets:start --><link rel="stylesheet" href="/assets/discovery.css?v=20261228-quality-1"><script src="/assets/js/discovery.js?v=20261228-billionaires-1" defer></script><!-- discovery-assets:end -->
 <!-- discovery-schema:start --><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.fynxfinanceworld.com/"},{"@type":"ListItem","position":2,"name":"Learning","item":"https://www.fynxfinanceworld.com/explore?category=Learning"},{"@type":"ListItem","position":3,"name":"Indices — How to Trade","item":"https://www.fynxfinanceworld.com/learn/indices-howto"}]}</script><!-- discovery-schema:end -->
-<!-- company-products:assets:start --><link rel="stylesheet" href="/assets/css/company-products.css?v=20261224-black-1"><script src="/assets/js/company-products-data.js?v=20261220-funds-1" defer></script><script src="/assets/js/company-products.js?v=20261224-business-review-1" defer></script><!-- company-products:assets:end -->
+<!-- company-products:assets:start --><link rel="stylesheet" href="/assets/css/company-products.css?v=20261226-black-3"><script src="/assets/js/company-products-data.js?v=20261230-tools-1" defer></script><script src="/assets/js/company-products.js?v=20261230-tools-1" defer></script><!-- company-products:assets:end -->
 
 <link rel="stylesheet" href="/assets/css/product-seo.css?v=20261224-account-invite-1">
 
-<!-- search-identity:start --><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["Organization","NewsMediaOrganization"],"@id":"https://www.fynxfinanceworld.com/#organization","name":"FYNX","alternateName":["FYNX Finance World","FYNX Finance"],"url":"https://www.fynxfinanceworld.com/","description":"FYNX Finance World is an independent financial news, market intelligence and financial technology platform: source-linked market news, research, an economic calendar, trading tools and FYNX Terminal.","logo":{"@type":"ImageObject","url":"https://www.fynxfinanceworld.com/apple-touch-icon.png","width":180,"height":180},"image":"https://www.fynxfinanceworld.com/assets/social/fynx-home.png","founder":{"@id":"https://www.fynxfinanceworld.com/founder#person"},"publishingPrinciples":"https://www.fynxfinanceworld.com/intelligence/method","masthead":"https://www.fynxfinanceworld.com/about","contactPoint":{"@type":"ContactPoint","contactType":"customer support","url":"https://www.fynxfinanceworld.com/contact","email":"fynxteam5@gmail.com","availableLanguage":["en","es","fr","de","pt","it","ar","fa","tr","ru","zh","ja","hi"]},"sameAs":["https://www.fynxfunded.com/","https://site.fynxfinanceworld.com/","https://blog.fynxfinanceworld.com/","https://roadmap.fynxfinanceworld.com/"]},{"@type":"Person","@id":"https://www.fynxfinanceworld.com/founder#person","name":"Elham Amini","url":"https://www.fynxfinanceworld.com/founder","jobTitle":"Founder of FYNX","worksFor":{"@id":"https://www.fynxfinanceworld.com/#organization"}},{"@type":"WebSite","@id":"https://www.fynxfinanceworld.com/#website","url":"https://www.fynxfinanceworld.com/","name":"FYNX","publisher":{"@id":"https://www.fynxfinanceworld.com/#organization"}},{"@type":"WebPage","@id":"https://www.fynxfinanceworld.com/learn/indices-howto#webpage","url":"https://www.fynxfinanceworld.com/learn/indices-howto","name":"Index Weighting, Breadth and Session Lessons | FYNX","description":"Study index weights, member participation, opening ranges and volatility scenarios using transparent examples.","inLanguage":"en","isPartOf":{"@id":"https://www.fynxfinanceworld.com/#website"},"publisher":{"@id":"https://www.fynxfinanceworld.com/#organization"}}]}</script><!-- search-identity:end -->
+<!-- search-identity:start --><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["Organization","NewsMediaOrganization"],"@id":"https://www.fynxfinanceworld.com/#organization","name":"FYNX","alternateName":["FYNX Trading Tools","FYNX Finance"],"url":"https://www.fynxfinanceworld.com/","description":"FYNX Finance World is an independent financial news, market intelligence and financial technology platform: source-linked market news, research, an economic calendar, trading tools and FYNX Terminal.","logo":{"@type":"ImageObject","url":"https://www.fynxfinanceworld.com/apple-touch-icon.png","width":180,"height":180},"image":"https://www.fynxfinanceworld.com/assets/social/fynx-home.png","founder":{"@id":"https://www.fynxfinanceworld.com/founder#person"},"publishingPrinciples":"https://www.fynxfinanceworld.com/intelligence/method","masthead":"https://www.fynxfinanceworld.com/originals#authors","contactPoint":{"@type":"ContactPoint","contactType":"customer support","url":"https://www.fynxfinanceworld.com/contact","email":"fynxteam5@gmail.com","availableLanguage":["en","es","fr","de","pt","it","ar","fa","tr","ru","zh","ja","hi"]},"sameAs":["https://www.fynxfunded.com/","https://site.fynxnews.com/","https://blog.fynxfinanceworld.com/","https://roadmap.fynxfinanceworld.com/"]},{"@type":"Person","@id":"https://www.fynxfinanceworld.com/founder#person","name":"Elham Amini","url":"https://www.fynxfinanceworld.com/founder","jobTitle":"Founder of FYNX","worksFor":{"@id":"https://www.fynxfinanceworld.com/#organization"}},{"@type":"WebSite","@id":"https://www.fynxfinanceworld.com/#website","url":"https://www.fynxfinanceworld.com/","name":"FYNX","publisher":{"@id":"https://www.fynxfinanceworld.com/#organization"}},{"@type":"WebPage","@id":"https://www.fynxfinanceworld.com/learn/indices-howto#webpage","url":"https://www.fynxfinanceworld.com/learn/indices-howto","name":"Index Weighting, Breadth and Session Lessons | FYNX","description":"Study index weights, member participation, opening ranges and volatility scenarios using transparent examples.","inLanguage":"en","isPartOf":{"@id":"https://www.fynxfinanceworld.com/#website"},"publisher":{"@id":"https://www.fynxfinanceworld.com/#organization"}}]}</script><!-- search-identity:end -->
 
-<link rel="stylesheet" href="/assets/css/public-menu.css?v=20261224-map-1"><script type="module">import { mount } from "/assets/js/public-menu.js?v=20261224-discovery-1";mount();</script>
-<!-- product-schema:start --><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.fynxfinanceworld.com/#organization","name":"FYNX Finance World","url":"https://www.fynxfinanceworld.com/","logo":"https://www.fynxfinanceworld.com/apple-touch-icon.png"}]}</script><!-- product-schema:end -->
+<link rel="stylesheet" href="/assets/css/public-menu.css?v=20261229-trade-2"><script type="module">import { mount } from "/assets/js/public-menu.js?v=20261229-trade-2";mount();</script>
+
+<!-- FYNX ADSENSE VERIFICATION START -->
+<meta name="google-adsense-account" content="ca-pub-8416444551809049">
+<!-- FYNX ADSENSE VERIFICATION END -->
+<!-- product-schema:start --><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.fynxfinanceworld.com/#organization","name":"FYNX","url":"https://www.fynxfinanceworld.com/","logo":"https://www.fynxfinanceworld.com/apple-touch-icon.png","alternateName":["FYNX Trading Tools","FYNX Finance"]}]}</script><!-- product-schema:end -->
 <!-- site-metadata:start -->
 <title>Index Weighting, Breadth and Session Lessons | FYNX</title>
 <meta name="description" content="Study index weights, member participation, opening ranges and volatility scenarios using transparent examples.">
@@ -161,9 +170,6 @@
 <meta name="twitter:image" content="https://www.fynxfinanceworld.com/assets/social/products/learn-indices-howto.png">
 <meta name="twitter:image:alt" content="FYNX Finance World — Index Weighting, Breadth and Session Lessons">
 <!-- site-metadata:end -->
-<!-- FYNX ADSENSE VERIFICATION START -->
-<meta name="google-adsense-account" content="ca-pub-8416444551809049">
-<!-- FYNX ADSENSE VERIFICATION END -->
 </head>
 <body class="editorial-page editorial-learning" data-fynx-layout="standalone" data-fynx-section="LEARNING" data-learning-topic="indices" data-learning-section="howto">
 <!-- company-products:launch:start --><div id="fynx-products-launch" class="fp-launch"><a class="fp-trigger" data-company-products-open href="/products" aria-label="FYNX: Company & Products"><span class="fp-trigger-full">FYNX Products</span><span class="fp-trigger-short">Products</span><span aria-hidden="true">⌄</span></a></div><!-- company-products:launch:end -->
@@ -184,7 +190,7 @@
 <!-- discovery-crumb:start --><div class="resource-wayfinding"><nav aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/explore?category=Learning">Learning</a></nav><div><a href="/explore">Find a resource</a><button type="button" data-save-resource>Save resource</button></div></div><!-- discovery-crumb:end -->
     <section class="hero">
       <div class="editorial-label">FYNX / LEARNING CENTER</div><h1 id="pageTitle">Index Weighting, Breadth and Session Lessons</h1>
-      <p class="sub" id="pageDesc">Study Indices trading with lesson outlines covering market concepts, execution and risk management.</p>
+      <p class="sub" id="pageDesc">Study Indices with five lessons, worked examples and practice exercises.</p>
 
       <div class="chips" id="topicChips"><a class="chip" href="/learn/stocks-howto"><i class="fas fa-chart-line"></i> Stocks</a><a class="chip" href="/learn/funds-howto"><i class="fas fa-coins"></i> Funds</a><a class="chip" href="/learn/futures-howto"><i class="fas fa-bolt"></i> Futures</a><a class="chip" href="/learn/forex-howto"><i class="fas fa-dollar-sign"></i> Forex</a><a class="chip" href="/learn/crypto-howto"><i class="fas fa-bitcoin"></i> Crypto</a><a class="chip active" href="/learn/indices-howto"><i class="fas fa-layer-group"></i> Indices</a><a class="chip" href="/learn/bonds-howto"><i class="fas fa-landmark"></i> Bonds</a><a class="chip" href="/learn/economy-howto"><i class="fas fa-earth-americas"></i> Economy</a><a class="chip" href="/learn/options-howto"><i class="fas fa-table-cells-large"></i> Options</a></div>
       <div class="chips">
@@ -193,16 +199,11 @@
         <a class="chip" id="chipGlossary" href="/learn/indices-glossary"><i class="fas fa-book"></i> Glossary</a>
       </div>
 
-      <div class="kpis" id="kpis"><div class="kpi"><div class="label">Focus</div><div class="value">Macro risk + breadth</div></div><div class="kpi"><div class="label">Level</div><div class="value">Intermediate</div></div><div class="kpi"><div class="label">Lesson outlines</div><div class="value">5</div></div><div class="kpi"><div class="label">Study questions</div><div class="value">5</div></div><div class="kpi"><div class="label">Glossary terms</div><div class="value">8</div></div></div>
+      <div class="kpis" id="kpis"><div class="kpi"><div class="label">Focus</div><div class="value">Macro risk + breadth</div></div><div class="kpi"><div class="label">Level</div><div class="value">Intermediate</div></div><div class="kpi"><div class="label">Full lessons</div><div class="value">5</div></div><div class="kpi"><div class="label">Study questions</div><div class="value">5</div></div><div class="kpi"><div class="label">Glossary terms</div><div class="value">8</div></div></div>
       <div id="contentRoot">
         <div class="panel">
-          <h2>Trading Framework — Indices</h2>
-          <p>Open a guide for a focused explanation, a worked example and a practice exercise. Start with the basics, then compare execution and portfolio risk concepts.</p>
-          <div class="grid">
-            <div class="card"><h3>1) Market Context</h3><ul><li>Identify regime (trend/range/high-volatility/event risk).</li><li>Map key levels from higher timeframes.</li><li>Define directional bias and invalidation.</li></ul></div>
-            <div class="card"><h3>2) Setup &amp; Entry</h3><ul><li>Wait for confirmation trigger, not anticipation.</li><li>Record exact entry, stop, target before execution.</li><li>Keep risk fixed to prevent emotional sizing.</li></ul></div>
-            <div class="card"><h3>3) Risk &amp; Review</h3><ul><li>Limit daily and weekly max loss.</li><li>Document execution quality after each trade.</li><li>Optimize only after statistically meaningful sample size.</li></ul></div>
-          </div>
+          <h2>Indices lessons</h2>
+          <p>Expand a lesson here or open its title for the full practice page. <a href="/trading-quizzes?topic=indices#setup">Take the scored quiz →</a></p>
         </div>
 
         <div class="lesson-cards">
@@ -212,6 +213,7 @@
               <div class="lesson-body">
                 <h3 class="lesson-title"><a href="/learn/lessons/indices/index-trading-fundamentals">Index Trading Fundamentals →</a></h3>
                 <p class="lesson-desc">Read broad market behavior before drilling into entries.</p>
+                <details class="read-lesson"><summary>Read lesson 1 of 5</summary><h4>Distinguish a benchmark from a product</h4><p>An index is a calculated measure built from a set of constituents and weighting rules. It is not itself the same as an ETF, futures contract or other product linked to it. Price-return and total-return versions differ because the latter accounts for distributions according to the methodology.</p><h4>Read the concentration</h4><p>A capitalization-weighted index can be driven by its largest constituents. Equal-weighted versions can behave differently even with similar membership. Check rebalancing rules, sector exposure and currency before using an index as a market proxy. A broad index rising does not mean that most individual securities are rising.</p><h4>Worked example</h4><p>In a two-company illustration, a company weighted 80% rises 5% while the company weighted 20% falls 5%. The weighted index rises about 3% even though one of its two members falls.</p><h4>Try it</h4><p>Compare a price-weighted, capitalization-weighted and equal-weighted methodology. Explain what a large price move in one constituent would mean in each.</p></details>
                 <div class="meta"><span class="tag">Index</span><span class="tag">Basics</span></div>
               </div>
             </article>
@@ -221,6 +223,7 @@
               <div class="lesson-body">
                 <h3 class="lesson-title"><a href="/learn/lessons/indices/opening-range-strategy">Opening Range Strategy →</a></h3>
                 <p class="lesson-desc">Using first 30 minutes to frame risk and direction.</p>
+                <details class="read-lesson"><summary>Read lesson 2 of 5</summary><h4>Fix the definition of the range</h4><p>An opening range is the high and low over a chosen interval after a specified opening time. It might use the cash-market open or another session boundary. The interval, data source and treatment of premarket activity must be defined before testing a breakout idea.</p><h4>Measure failures as carefully as successes</h4><p>A move outside the range can reverse immediately. Record entry rules, invalidation, slippage and scheduled releases rather than choosing only clean examples. A wider opening range can imply a larger stop distance, which changes the quantity allowed by a fixed loss budget. The range is an observation, not proof of an edge.</p><h4>Worked example</h4><p>If the first 30 minutes span 100 to 102, a later trade at 102.10 is above the observed range. Whether it qualifies as a signal depends on a prewritten rule, such as a closing price rather than an intrabar touch.</p><h4>Try it</h4><p>Compare touch-based and close-based rules on the same historical sessions. Include false breakouts and costs without changing the rule after seeing results.</p></details>
                 <div class="meta"><span class="tag">ORB</span><span class="tag">Day Trading</span></div>
               </div>
             </article>
@@ -230,6 +233,7 @@
               <div class="lesson-body">
                 <h3 class="lesson-title"><a href="/learn/lessons/indices/breadth-confirmation-checklist">Breadth Confirmation Checklist →</a></h3>
                 <p class="lesson-desc">A/D line, sector participation, and internals.</p>
+                <details class="read-lesson"><summary>Read lesson 3 of 5</summary><h4>Measure participation</h4><p>Market breadth asks how widely a move is shared. An advance-decline count, the proportion above a moving average and sector participation each measure different things. Define the security universe and avoid comparing a broad exchange statistic with a much narrower index as if their memberships were identical.</p><h4>Treat divergences as context</h4><p>An index can rise while participation narrows because its largest constituents have strong returns. That divergence may be useful context, but it does not specify the date of a reversal. Check changes in index membership and the handling of missing data before comparing history. Several breadth measures built from the same prices are not independent observations.</p><h4>Worked example</h4><p>An index rises while 40 constituents advance and 60 decline. The count signals narrow participation, but the index return also depends on the weights and size of each move.</p><h4>Try it</h4><p>For one historical date, compare index return, advancing share and sector returns. Explain what each observation adds and what it cannot tell you about the next session.</p></details>
                 <div class="meta"><span class="tag">Breadth</span><span class="tag">Confirmation</span></div>
               </div>
             </article>
@@ -239,6 +243,7 @@
               <div class="lesson-body">
                 <h3 class="lesson-title"><a href="/learn/lessons/indices/event-day-positioning">Event-Day Positioning →</a></h3>
                 <p class="lesson-desc">How to adjust around FOMC and high-impact releases.</p>
+                <details class="read-lesson"><summary>Read lesson 4 of 5</summary><h4>Separate the decision from expectations</h4><p>Index markets can react to policy statements, forecasts and press conferences as well as a headline rate decision. An unchanged rate can still produce a large move if expectations change. Identify the release sequence and official timezone before studying an event day.</p><h4>Plan several observable outcomes</h4><p>Write hypotheses for stronger, weaker or mixed information, then describe how each could be contradicted. The first price move may reverse during later commentary. Order-book depth and spreads can change suddenly. A paper plan should state acceptable execution conditions and whether it assumes holding through the event or waiting afterward.</p><h4>Worked example</h4><p>A policy rate is unchanged, but the accompanying projections imply a different future path. The market response may reflect the new path rather than the unchanged current rate.</p><h4>Try it</h4><p>Build an event timeline from the official publisher. Separate the statement, projections and press conference, then mark where a historical price reaction changed direction.</p></details>
                 <div class="meta"><span class="tag">Macro</span><span class="tag">Risk</span></div>
               </div>
             </article>
@@ -248,6 +253,7 @@
               <div class="lesson-body">
                 <h3 class="lesson-title"><a href="/learn/lessons/indices/volatility-regime-playbook">Volatility Regime Playbook →</a></h3>
                 <p class="lesson-desc">Scale risk based on VIX state and realized range.</p>
+                <details class="read-lesson"><summary>Read lesson 5 of 5</summary><h4>Keep volatility measures distinct</h4><p>Implied volatility reflects option prices and a model; realized volatility describes observed returns. A volatility index is not a direct prediction of market direction. ATR measures price range in the units of the instrument and is different from annualized return volatility.</p><h4>Compare like-for-like windows</h4><p>A position plan may use volatility to explore different stop distances or exposure scenarios, but any sizing rule needs explicit assumptions. An increase in volatility can occur after losses have already happened. Historical calm does not justify ignoring event risk, and low volatility does not imply that a leveraged position is safe.</p><h4>Worked example</h4><p>If an illustrative ATR doubles from 10 to 20 points, a fixed two-ATR stop doubles from 20 to 40 points. Keeping the same loss budget would halve a simple linear position size before rounding and costs.</p><h4>Try it</h4><p>Compare an implied measure and a realized measure over the same event. State their units, lookback or horizon, and why their readings need not agree.</p></details>
                 <div class="meta"><span class="tag">Volatility</span><span class="tag">Advanced</span></div>
               </div>
             </article>
@@ -266,7 +272,7 @@
     </section>
   <!-- discovery-related:start --><section class="resource-related" aria-label="Related resources"><div><span class="discovery-kicker">CONTINUE YOUR RESEARCH</span><h2>Useful next steps.</h2></div><div class="resource-related-links"><a href="/learn/lessons/indices/breadth-confirmation-checklist"><strong>Breadth Confirmation Checklist</strong><span>A/D line, sector participation, and internals.</span></a><a href="/learn/lessons/indices/event-day-positioning"><strong>Event-Day Positioning</strong><span>How to adjust around FOMC and high-impact releases.</span></a><a href="/learn/lessons/indices/index-trading-fundamentals"><strong>Index Trading Fundamentals</strong><span>Read broad market behavior before drilling into entries.</span></a><a href="/explore"><strong>Explore the full library →</strong><span>Find tools, guides and market research by topic.</span></a></div></section><!-- discovery-related:end -->
 <!-- product-seo:start -->
-<section class="product-seo-content" data-product-seo="learn-indices-howto" aria-label="Product guide"><h2>Using Index Weighting, Breadth and Session Lessons</h2><p>Learners distinguishing an index aggregate from the behavior of its members.</p><section><h2>Frequently asked questions</h2><details><summary>Does an index gain mean that most of its members gained?</summary><p>No. Heavily weighted members can dominate the aggregate. Breadth asks a separate participation question.</p></details><details><summary>Why fix an opening-range window before testing it?</summary><p>The definition determines which prices form the range. Changing it after seeing the outcome makes comparisons inconsistent.</p></details></section><nav aria-label="Related FYNX products"><h2>Related tools and resources</h2><ul><li><a href="/learn/indices-quizzes">indices quizzes</a></li><li><a href="/learn/indices-glossary">indices glossary</a></li><li><a href="/calculator">Free Trading and Finance Calculators</a></li></ul></nav><p class="product-seo-access">Free public tool. <a href="/risk-disclosure">Financial risk disclosure</a> · <a href="/data-sources">Data sources and limitations</a></p></section>
+<section class="product-seo-content" data-product-seo="learn-indices-howto" aria-label="Product guide"><h2>Practice and review</h2><section><h2>Frequently asked questions</h2><details><summary>Does an index gain mean that most of its members gained?</summary><p>No. Heavily weighted members can dominate the aggregate. Breadth asks a separate participation question.</p></details><details><summary>Why fix an opening-range window before testing it?</summary><p>The definition determines which prices form the range. Changing it after seeing the outcome makes comparisons inconsistent.</p></details></section><nav aria-label="Related FYNX products"><h2>Related tools and resources</h2><ul><li><a href="/learn/indices-quizzes">indices quizzes</a></li><li><a href="/learn/indices-glossary">indices glossary</a></li><li><a href="/calculator">Free Trading and Finance Calculators</a></li></ul></nav><p class="product-seo-access">Free public tool. <a href="/risk-disclosure">Financial risk disclosure</a> · <a href="/data-sources">Data sources and limitations</a></p></section>
 <!-- product-seo:end -->
 </main>
 
@@ -466,7 +472,7 @@
       document.getElementById('kpis').innerHTML = [
         ['Focus', meta.focus],
         ['Level', meta.level],
-        ['Lesson outlines', String(lessonLibrary[topic].length)],
+        ['Full lessons', String(lessonLibrary[topic].length)],
         ['Study questions', String(quizBank[topic].length)],
         ['Glossary terms', String(glossaryBank[topic].length)]
       ].map(([label,value]) => `<div class="kpi"><div class="label">${label}</div><div class="value">${value}</div></div>`).join('');
@@ -480,13 +486,8 @@
 
       root.innerHTML = `
         <div class="panel">
-          <h2>Trading Framework — ${labels[topic] || 'Market'}</h2>
-          <p>Open a guide for a focused explanation, a worked example and a practice exercise. Start with the basics, then compare execution and portfolio risk concepts.</p>
-          <div class="grid">
-            <div class="card"><h3>1) Market Context</h3><ul><li>Identify regime (trend/range/high-volatility/event risk).</li><li>Map key levels from higher timeframes.</li><li>Define directional bias and invalidation.</li></ul></div>
-            <div class="card"><h3>2) Setup & Entry</h3><ul><li>Wait for confirmation trigger, not anticipation.</li><li>Record exact entry, stop, target before execution.</li><li>Keep risk fixed to prevent emotional sizing.</li></ul></div>
-            <div class="card"><h3>3) Risk & Review</h3><ul><li>Limit daily and weekly max loss.</li><li>Document execution quality after each trade.</li><li>Optimize only after statistically meaningful sample size.</li></ul></div>
-          </div>
+          <h2>${labels[topic] || 'Market'} lessons</h2>
+          <p>Expand a lesson here or open its title for the full practice page. <a href="/trading-quizzes?topic=${topic}#setup">Take the scored quiz →</a></p>
         </div>
 
         <div class="lesson-cards">
@@ -529,7 +530,7 @@
 
       root.innerHTML = `
         <div class="panel">
-          <h2>${labels[topic]} — Study questions</h2><p><a class="btn" href="../trading-quizzes">Take a scored quiz ↗︎</a></p><h2>Review the answers</h2>
+          <h2>${labels[topic]} — Study questions</h2><p><a class="btn" href="/trading-quizzes?topic=${topic}#setup">Take a scored quiz ↗︎</a></p><h2>Review the answers</h2>
           <p>This is a product-style assessment format: scenario, multiple choice, and explanation for reinforcement. Use these as weekly checks to verify strategy understanding and risk discipline.</p>
           <div class="grid">
             <div class="card"><h3>Quiz Mode</h3><ul><li>Attempt all questions without viewing answers first.</li><li>Mark confidence level (high/medium/low) per question.</li><li>Review wrong answers and update your trading playbook.</li></ul></div>
@@ -581,7 +582,7 @@
 
       document.getElementById('brandTitle').innerHTML = `<i class="fas ${icons[safeTopic] || 'fa-graduation-cap'}"></i> ${labels[safeTopic]}`;
       document.getElementById('pageTitle').textContent = `${labels[safeTopic]} — ${sectionLabels[safeSection]}`;
-      document.getElementById('pageDesc').textContent = ({howto: `Study ${labels[safeTopic]} trading with lesson outlines covering market concepts, execution and risk management.`, quizzes: `Test your ${labels[safeTopic]} knowledge with study questions and explanations. Review concepts and practice before trading.`, glossary: `Learn ${labels[safeTopic]} terminology with a practical glossary of market concepts and trading definitions.`})[safeSection];
+      document.getElementById('pageDesc').textContent = ({howto: `Study ${labels[safeTopic]} with five lessons, worked examples and practice exercises.`, quizzes: `Test your ${labels[safeTopic]} knowledge with study questions and explanations. Review concepts and practice before trading.`, glossary: `Learn ${labels[safeTopic]} terminology with a practical glossary of market concepts and trading definitions.`})[safeSection];
 
       document.getElementById('chipHowto').href = linkFor(safeTopic, 'howto');
       document.getElementById('chipQuizzes').href = linkFor(safeTopic, 'quizzes');
@@ -609,7 +610,7 @@
       renderTopicChips();
       renderKpis();
 
-      if (safeSection === 'howto') renderHowTo();
+      if (safeSection === 'howto') { if (!document.querySelector('.read-lesson')) renderHowTo(); }
       else if (safeSection === 'quizzes') renderQuizzes();
       else renderGlossary();
     }
@@ -617,7 +618,7 @@
     run();
   </script>
 
-<script type="module" src="/assets/js/cloud-learning.js?v=20261210-account-home-trader-1"></script>
+<script type="module" src="/assets/js/cloud-learning.js?v=20261230-tools-1"></script>
 <footer></footer><script type="module" src="/assets/js/account-sync.js?v=20261210-sync-quota-1"></script>
 
 

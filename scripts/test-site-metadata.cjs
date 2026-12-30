@@ -78,7 +78,7 @@ test('every public source has stable, unique indexable metadata and an available
   for(const file of files) {
     const original=fs.readFileSync(path.join(root,file),'utf8'),result=transformPage(file,original),m=result.metadata,data=inspect(result.html);
     assert.equal(transformPage(file,result.html).html,result.html,file+': stable repeated builds');
-    assert.ok(data.title.startsWith('FYNX Finance World | ') || / \| FYNX$/.test(data.title),file);
+    assert.ok(data.title.startsWith('FYNX Finance World | ') || / \| FYNX$/.test(data.title) || data.title.includes('FYNX Trading Tools'),file);
     assert.equal(data.meta['og:url'],data.canonical,file);
     assert.equal(data.meta['twitter:url'],data.canonical,file);
     assert.equal(data.meta['og:title'],data.title,file);

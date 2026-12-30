@@ -37,8 +37,8 @@ test('demo is reachable for guests and Essential, and paid plans agree with the 
   const rows = [...doc.querySelectorAll('[data-row=terminal] td')].map(td=>td.textContent);
   const cards = [...doc.querySelectorAll('.fxm-plans .fxm-plan')];
   assert.equal(P.CATALOG,active.id);
-  assert.deepEqual(cards.map(card=>card.querySelector('.fxm-requires')?.textContent || ''), ['', '', 'Advanced Terminal labs require Professional', '']);
-  for (const [i,tier] of [null,'starter','plus','pro'].entries()) {
+  assert.deepEqual(cards.map(card=>card.querySelector('.fxm-requires')?.textContent || ''), ['', 'Advanced Terminal labs require Professional', '', '']);
+  for (const [i,tier] of [null,'plus','pro','starter'].entries()) {
     const terminal = access({tier}).terminal;
     if (!terminal) {
       assert.equal(rows[i], 'Historical market replay');

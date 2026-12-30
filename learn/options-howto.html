@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head>
-  <script src="/assets/js/site-theme-init.js?v=20261224-invite-1"></script>
+  <script src="/assets/js/site-theme-init.js?v=20261227-journeys-1"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="/assets/vendor/fontawesome/css/all.min.css">
@@ -88,7 +88,12 @@
     .card .muted{margin-top:.4rem;color:var(--text-muted);line-height:1.6}
     .meta{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.75rem}
     .tag{padding:.26rem .55rem;border-radius:999px;border:1px solid var(--border);background:var(--chip);font-size:.72rem;font-weight:700;color:var(--text-soft)}
-    .lesson-cards{margin-top:1rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.8rem}
+    .read-lesson{margin:.6rem 0;line-height:1.6}
+    .read-lesson summary{min-height:44px;cursor:pointer;padding:.65rem 0;font-weight:700;text-decoration:underline;text-underline-offset:.22em}
+    .read-lesson h4{margin:.8rem 0 .25rem}
+    .lesson-cards:has(.read-lesson[open]){grid-template-columns:1fr}
+    .lesson-card:has(.read-lesson[open]) .lesson-body{max-width:75ch;margin:auto}
+    .lesson-cards{margin-top:1rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:.8rem}
     .lesson-card{border:1px solid var(--border);border-radius:14px;background:var(--panel);overflow:hidden}
     .lesson-head{height:78px;display:flex;align-items:flex-end;padding:.85rem;background:linear-gradient(120deg,var(--accent-soft),transparent)}
     .difficulty{display:inline-flex;align-items:center;gap:.35rem;padding:.24rem .56rem;border-radius:999px;border:1px solid var(--border);background:var(--chip);font-size:.72rem;font-weight:700}
@@ -118,20 +123,24 @@
   </style>
   <link rel="stylesheet" href="../assets/css/mobile-fixes.css">
   <link rel="stylesheet" href="/assets/funded-system.css?v=20261224-black-1">
-  <script src="/assets/js/journal-theme.js?v=20261224-black-1" defer=""></script>
+  <script src="/assets/js/journal-theme.js?v=20261226-home-photos-1" defer=""></script>
   <link rel="stylesheet" href="/assets/editorial-pages.css?v=20261224-black-1">
   <link rel="stylesheet" href="/assets/site-design.css?v=20261224-black-1">
 
-<!-- discovery-assets:start --><link rel="stylesheet" href="/assets/discovery.css?v=20261224-black-1"><script src="/assets/js/discovery.js?v=20261208-discovery-index-1" defer></script><!-- discovery-assets:end -->
+<!-- discovery-assets:start --><link rel="stylesheet" href="/assets/discovery.css?v=20261228-quality-1"><script src="/assets/js/discovery.js?v=20261228-billionaires-1" defer></script><!-- discovery-assets:end -->
 <!-- discovery-schema:start --><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.fynxfinanceworld.com/"},{"@type":"ListItem","position":2,"name":"Learning","item":"https://www.fynxfinanceworld.com/explore?category=Learning"},{"@type":"ListItem","position":3,"name":"Options — How to Trade","item":"https://www.fynxfinanceworld.com/learn/options-howto"}]}</script><!-- discovery-schema:end -->
-<!-- company-products:assets:start --><link rel="stylesheet" href="/assets/css/company-products.css?v=20261224-black-1"><script src="/assets/js/company-products-data.js?v=20261220-funds-1" defer></script><script src="/assets/js/company-products.js?v=20261224-business-review-1" defer></script><!-- company-products:assets:end -->
+<!-- company-products:assets:start --><link rel="stylesheet" href="/assets/css/company-products.css?v=20261226-black-3"><script src="/assets/js/company-products-data.js?v=20261230-tools-1" defer></script><script src="/assets/js/company-products.js?v=20261230-tools-1" defer></script><!-- company-products:assets:end -->
 
 <link rel="stylesheet" href="/assets/css/product-seo.css?v=20261224-account-invite-1">
 
-<!-- search-identity:start --><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["Organization","NewsMediaOrganization"],"@id":"https://www.fynxfinanceworld.com/#organization","name":"FYNX","alternateName":["FYNX Finance World","FYNX Finance"],"url":"https://www.fynxfinanceworld.com/","description":"FYNX Finance World is an independent financial news, market intelligence and financial technology platform: source-linked market news, research, an economic calendar, trading tools and FYNX Terminal.","logo":{"@type":"ImageObject","url":"https://www.fynxfinanceworld.com/apple-touch-icon.png","width":180,"height":180},"image":"https://www.fynxfinanceworld.com/assets/social/fynx-home.png","founder":{"@id":"https://www.fynxfinanceworld.com/founder#person"},"publishingPrinciples":"https://www.fynxfinanceworld.com/intelligence/method","masthead":"https://www.fynxfinanceworld.com/about","contactPoint":{"@type":"ContactPoint","contactType":"customer support","url":"https://www.fynxfinanceworld.com/contact","email":"fynxteam5@gmail.com","availableLanguage":["en","es","fr","de","pt","it","ar","fa","tr","ru","zh","ja","hi"]},"sameAs":["https://www.fynxfunded.com/","https://site.fynxfinanceworld.com/","https://blog.fynxfinanceworld.com/","https://roadmap.fynxfinanceworld.com/"]},{"@type":"Person","@id":"https://www.fynxfinanceworld.com/founder#person","name":"Elham Amini","url":"https://www.fynxfinanceworld.com/founder","jobTitle":"Founder of FYNX","worksFor":{"@id":"https://www.fynxfinanceworld.com/#organization"}},{"@type":"WebSite","@id":"https://www.fynxfinanceworld.com/#website","url":"https://www.fynxfinanceworld.com/","name":"FYNX","publisher":{"@id":"https://www.fynxfinanceworld.com/#organization"}},{"@type":"WebPage","@id":"https://www.fynxfinanceworld.com/learn/options-howto#webpage","url":"https://www.fynxfinanceworld.com/learn/options-howto","name":"Options Trading Lessons: Payoff, Greeks and Volatility | FYNX","description":"Learn option contract obligations, expiration payoff, Greeks and implied-volatility scenarios with explicit model limits.","inLanguage":"en","isPartOf":{"@id":"https://www.fynxfinanceworld.com/#website"},"publisher":{"@id":"https://www.fynxfinanceworld.com/#organization"}}]}</script><!-- search-identity:end -->
+<!-- search-identity:start --><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["Organization","NewsMediaOrganization"],"@id":"https://www.fynxfinanceworld.com/#organization","name":"FYNX","alternateName":["FYNX Trading Tools","FYNX Finance"],"url":"https://www.fynxfinanceworld.com/","description":"FYNX Finance World is an independent financial news, market intelligence and financial technology platform: source-linked market news, research, an economic calendar, trading tools and FYNX Terminal.","logo":{"@type":"ImageObject","url":"https://www.fynxfinanceworld.com/apple-touch-icon.png","width":180,"height":180},"image":"https://www.fynxfinanceworld.com/assets/social/fynx-home.png","founder":{"@id":"https://www.fynxfinanceworld.com/founder#person"},"publishingPrinciples":"https://www.fynxfinanceworld.com/intelligence/method","masthead":"https://www.fynxfinanceworld.com/originals#authors","contactPoint":{"@type":"ContactPoint","contactType":"customer support","url":"https://www.fynxfinanceworld.com/contact","email":"fynxteam5@gmail.com","availableLanguage":["en","es","fr","de","pt","it","ar","fa","tr","ru","zh","ja","hi"]},"sameAs":["https://www.fynxfunded.com/","https://site.fynxnews.com/","https://blog.fynxfinanceworld.com/","https://roadmap.fynxfinanceworld.com/"]},{"@type":"Person","@id":"https://www.fynxfinanceworld.com/founder#person","name":"Elham Amini","url":"https://www.fynxfinanceworld.com/founder","jobTitle":"Founder of FYNX","worksFor":{"@id":"https://www.fynxfinanceworld.com/#organization"}},{"@type":"WebSite","@id":"https://www.fynxfinanceworld.com/#website","url":"https://www.fynxfinanceworld.com/","name":"FYNX","publisher":{"@id":"https://www.fynxfinanceworld.com/#organization"}},{"@type":"WebPage","@id":"https://www.fynxfinanceworld.com/learn/options-howto#webpage","url":"https://www.fynxfinanceworld.com/learn/options-howto","name":"Options Trading Lessons: Payoff, Greeks and Volatility | FYNX","description":"Learn option contract obligations, expiration payoff, Greeks and implied-volatility scenarios with explicit model limits.","inLanguage":"en","isPartOf":{"@id":"https://www.fynxfinanceworld.com/#website"},"publisher":{"@id":"https://www.fynxfinanceworld.com/#organization"}}]}</script><!-- search-identity:end -->
 
-<link rel="stylesheet" href="/assets/css/public-menu.css?v=20261224-map-1"><script type="module">import { mount } from "/assets/js/public-menu.js?v=20261224-discovery-1";mount();</script>
-<!-- product-schema:start --><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.fynxfinanceworld.com/#organization","name":"FYNX Finance World","url":"https://www.fynxfinanceworld.com/","logo":"https://www.fynxfinanceworld.com/apple-touch-icon.png"}]}</script><!-- product-schema:end -->
+<link rel="stylesheet" href="/assets/css/public-menu.css?v=20261229-trade-2"><script type="module">import { mount } from "/assets/js/public-menu.js?v=20261229-trade-2";mount();</script>
+
+<!-- FYNX ADSENSE VERIFICATION START -->
+<meta name="google-adsense-account" content="ca-pub-8416444551809049">
+<!-- FYNX ADSENSE VERIFICATION END -->
+<!-- product-schema:start --><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.fynxfinanceworld.com/#organization","name":"FYNX","url":"https://www.fynxfinanceworld.com/","logo":"https://www.fynxfinanceworld.com/apple-touch-icon.png","alternateName":["FYNX Trading Tools","FYNX Finance"]}]}</script><!-- product-schema:end -->
 <!-- site-metadata:start -->
 <title>Options Trading Lessons: Payoff, Greeks and Volatility | FYNX</title>
 <meta name="description" content="Learn option contract obligations, expiration payoff, Greeks and implied-volatility scenarios with explicit model limits.">
@@ -161,9 +170,6 @@
 <meta name="twitter:image" content="https://www.fynxfinanceworld.com/assets/social/products/learn-options-howto.png">
 <meta name="twitter:image:alt" content="FYNX Finance World — Options Contract, Payoff, Greeks and Volatility Lessons">
 <!-- site-metadata:end -->
-<!-- FYNX ADSENSE VERIFICATION START -->
-<meta name="google-adsense-account" content="ca-pub-8416444551809049">
-<!-- FYNX ADSENSE VERIFICATION END -->
 </head>
 <body class="editorial-page editorial-learning" data-fynx-layout="standalone" data-fynx-section="LEARNING" data-learning-topic="options" data-learning-section="howto">
 <!-- company-products:launch:start --><div id="fynx-products-launch" class="fp-launch"><a class="fp-trigger" data-company-products-open href="/products" aria-label="FYNX: Company & Products"><span class="fp-trigger-full">FYNX Products</span><span class="fp-trigger-short">Products</span><span aria-hidden="true">⌄</span></a></div><!-- company-products:launch:end -->
@@ -184,7 +190,7 @@
 <!-- discovery-crumb:start --><div class="resource-wayfinding"><nav aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/explore?category=Learning">Learning</a></nav><div><a href="/explore">Find a resource</a><button type="button" data-save-resource>Save resource</button></div></div><!-- discovery-crumb:end -->
     <section class="hero">
       <div class="editorial-label">FYNX / LEARNING CENTER</div><h1 id="pageTitle">Options Contract, Payoff, Greeks and Volatility Lessons</h1>
-      <p class="sub" id="pageDesc">Study Options trading with lesson outlines covering market concepts, execution and risk management.</p>
+      <p class="sub" id="pageDesc">Study Options with five lessons, worked examples and practice exercises.</p>
 
       <div class="chips" id="topicChips"><a class="chip" href="/learn/stocks-howto"><i class="fas fa-chart-line"></i> Stocks</a><a class="chip" href="/learn/funds-howto"><i class="fas fa-coins"></i> Funds</a><a class="chip" href="/learn/futures-howto"><i class="fas fa-bolt"></i> Futures</a><a class="chip" href="/learn/forex-howto"><i class="fas fa-dollar-sign"></i> Forex</a><a class="chip" href="/learn/crypto-howto"><i class="fas fa-bitcoin"></i> Crypto</a><a class="chip" href="/learn/indices-howto"><i class="fas fa-layer-group"></i> Indices</a><a class="chip" href="/learn/bonds-howto"><i class="fas fa-landmark"></i> Bonds</a><a class="chip" href="/learn/economy-howto"><i class="fas fa-earth-americas"></i> Economy</a><a class="chip active" href="/learn/options-howto"><i class="fas fa-table-cells-large"></i> Options</a></div>
       <div class="chips">
@@ -193,16 +199,11 @@
         <a class="chip" id="chipGlossary" href="/learn/options-glossary"><i class="fas fa-book"></i> Glossary</a>
       </div>
 
-      <div class="kpis" id="kpis"><div class="kpi"><div class="label">Focus</div><div class="value">Greeks + strategy design</div></div><div class="kpi"><div class="label">Level</div><div class="value">Intermediate to Advanced</div></div><div class="kpi"><div class="label">Lesson outlines</div><div class="value">5</div></div><div class="kpi"><div class="label">Study questions</div><div class="value">5</div></div><div class="kpi"><div class="label">Glossary terms</div><div class="value">8</div></div></div>
+      <div class="kpis" id="kpis"><div class="kpi"><div class="label">Focus</div><div class="value">Greeks + strategy design</div></div><div class="kpi"><div class="label">Level</div><div class="value">Intermediate to Advanced</div></div><div class="kpi"><div class="label">Full lessons</div><div class="value">5</div></div><div class="kpi"><div class="label">Study questions</div><div class="value">5</div></div><div class="kpi"><div class="label">Glossary terms</div><div class="value">8</div></div></div>
       <div id="contentRoot">
         <div class="panel">
-          <h2>Trading Framework — Options</h2>
-          <p>Open a guide for a focused explanation, a worked example and a practice exercise. Start with the basics, then compare execution and portfolio risk concepts.</p>
-          <div class="grid">
-            <div class="card"><h3>1) Market Context</h3><ul><li>Identify regime (trend/range/high-volatility/event risk).</li><li>Map key levels from higher timeframes.</li><li>Define directional bias and invalidation.</li></ul></div>
-            <div class="card"><h3>2) Setup &amp; Entry</h3><ul><li>Wait for confirmation trigger, not anticipation.</li><li>Record exact entry, stop, target before execution.</li><li>Keep risk fixed to prevent emotional sizing.</li></ul></div>
-            <div class="card"><h3>3) Risk &amp; Review</h3><ul><li>Limit daily and weekly max loss.</li><li>Document execution quality after each trade.</li><li>Optimize only after statistically meaningful sample size.</li></ul></div>
-          </div>
+          <h2>Options lessons</h2>
+          <p>Expand a lesson here or open its title for the full practice page. <a href="/trading-quizzes?topic=options#setup">Take the scored quiz →</a></p>
         </div>
 
         <div class="lesson-cards">
@@ -212,6 +213,7 @@
               <div class="lesson-body">
                 <h3 class="lesson-title"><a href="/learn/lessons/options/options-contract-basics">Options Contract Basics →</a></h3>
                 <p class="lesson-desc">Calls, puts, strike selection, and expiration timing.</p>
+                <details class="read-lesson"><summary>Read lesson 1 of 5</summary><h4>Read the contract terms</h4><p>A call gives its holder a contractual right to buy; a put gives a right to sell, subject to the product’s terms. Strike, expiration, exercise style, settlement and multiplier all matter. Standard US equity contracts commonly reference 100 shares, but adjusted and other contracts can differ.</p><h4>Separate rights from obligations</h4><p>A buyer pays a premium for the right. A writer accepts obligations and may face assignment under the contract’s rules. An option’s market value before expiration includes more than its immediate exercise value. An expiration payoff calculation therefore does not forecast what the option will trade for tomorrow.</p><h4>Worked example</h4><p>A hypothetical long call with a 50 strike and a 2 premium needs an underlying expiration price above 52 to show a profit before fees. At 51 it has exercise value but still loses 1 per unit.</p><h4>Try it</h4><p>Find strike, expiration, multiplier, exercise style and settlement for one contract. Explain what owning it and writing it would each require.</p></details>
                 <div class="meta"><span class="tag">Options</span><span class="tag">Beginner</span></div>
               </div>
             </article>
@@ -221,6 +223,7 @@
               <div class="lesson-body">
                 <h3 class="lesson-title"><a href="/learn/lessons/options/defined-risk-strategies">Defined-Risk Strategies →</a></h3>
                 <p class="lesson-desc">Start with debit and credit spreads before naked exposure.</p>
+                <details class="read-lesson"><summary>Read lesson 2 of 5</summary><h4>Understand the combined position</h4><p>A vertical spread combines long and short options of the same type and expiration at different strikes. The combined expiration payoff can have a bounded gain and loss when the legs remain intact. That payoff definition does not remove execution, early assignment or expiration-management risk.</p><h4>Check the cash flows and leg handling</h4><p>A debit spread pays a net premium; a credit spread receives one. Include contract multipliers and fees, and inspect what happens if only one leg is filled or assigned. Closing one leg changes the risk. Product exercise and settlement rules determine whether delivery or cash obligations can arise.</p><h4>Worked example</h4><p>A hypothetical 100/105 call debit spread purchased for 2 per unit has a maximum expiration loss of 2 and maximum gain of 3 per unit before costs, assuming the spread is intact and settled as modeled.</p><h4>Try it</h4><p>Draw the expiration payoff below, between and above the strikes. Then describe one operational event that the payoff drawing does not capture.</p></details>
                 <div class="meta"><span class="tag">Risk</span><span class="tag">Spreads</span></div>
               </div>
             </article>
@@ -230,6 +233,7 @@
               <div class="lesson-body">
                 <h3 class="lesson-title"><a href="/learn/lessons/options/reading-the-greeks-in-real-time">Reading the Greeks in Real Time →</a></h3>
                 <p class="lesson-desc">Delta, theta, vega and how they impact management.</p>
+                <details class="read-lesson"><summary>Read lesson 3 of 5</summary><h4>Greeks describe local sensitivities</h4><p>Delta estimates sensitivity to the underlying, gamma describes how delta changes, theta relates to time passing, and vega relates to implied volatility. They are model estimates around the current state. Their units and signs depend on the provider and position direction, so check the convention before aggregating them.</p><h4>Recalculate as conditions change</h4><p>A large move can change the sensitivities themselves. Holding other inputs constant helps interpret one Greek but is rarely a complete description of a real session. A position may gain from direction and lose from volatility or time at the same time. Short and long positions invert exposures, while a portfolio combines them across contracts.</p><h4>Worked example</h4><p>A long option with delta 0.40 has a first-order estimate of +0.40 per unit for a 1-unit underlying rise, holding other inputs fixed. Gamma and changes in volatility or time can make the actual price change different.</p><h4>Try it</h4><p>For a hypothetical contract, list the sign and unit of each Greek. Explain why delta alone cannot estimate the full outcome of an earnings announcement.</p></details>
                 <div class="meta"><span class="tag">Greeks</span><span class="tag">Management</span></div>
               </div>
             </article>
@@ -239,6 +243,7 @@
               <div class="lesson-body">
                 <h3 class="lesson-title"><a href="/learn/lessons/options/iv-regimes-and-strategy-selection">IV Regimes and Strategy Selection →</a></h3>
                 <p class="lesson-desc">When to buy premium vs sell premium.</p>
+                <details class="read-lesson"><summary>Read lesson 4 of 5</summary><h4>Implied volatility is embedded in price</h4><p>Implied volatility is the model input consistent with an observed option price, given the other assumptions. It varies across strikes and expirations. Comparing its current level with history requires the same measure and a defined window; “high” relative to a quiet period need not mean an option is overpriced.</p><h4>Match the full risk profile</h4><p>Buying or selling premium creates exposure to direction, volatility, time and tail events. A post-event fall in implied volatility can offset a favorable underlying move for a long option. Selling premium can incur large losses when realized moves exceed expectations. Strategy labels do not establish suitability or positive expected returns.</p><h4>Worked example</h4><p>A stock rises after earnings while a call loses value because the decline in implied volatility and time value outweighs the directional benefit. An expiration-only payoff chart cannot explain that change by itself.</p><h4>Try it</h4><p>Compare two expirations around an event. State what additional assumptions would be needed before calling either premium cheap or expensive.</p></details>
                 <div class="meta"><span class="tag">IV</span><span class="tag">Strategy</span></div>
               </div>
             </article>
@@ -248,6 +253,7 @@
               <div class="lesson-body">
                 <h3 class="lesson-title"><a href="/learn/lessons/options/portfolio-level-options-risk">Portfolio-Level Options Risk →</a></h3>
                 <p class="lesson-desc">Manage net delta, gamma, and event risk across positions.</p>
+                <details class="read-lesson"><summary>Read lesson 5 of 5</summary><h4>Aggregate with units and direction intact</h4><p>Portfolio options risk combines quantity, contract multiplier and long or short sign. Net delta is one useful measure, but exposures to different underlyings are not directly comparable without a common risk model. A delta-neutral snapshot can still retain gamma, volatility, liquidity and event risk.</p><h4>Stress changes beyond a small move</h4><p>Evaluate several underlying moves, volatility changes and time steps. Pay attention to concentrated expirations, correlated underlyings and short positions that can require margin or delivery. The Greeks change as markets move, and offsets that look effective in a small local estimate may weaken during a large shock.</p><h4>Worked example</h4><p>Two long calls at 0.40 delta and a 100 multiplier represent approximately +80 share-equivalent delta. Another position can offset that delta without offsetting the same gamma or vega.</p><h4>Try it</h4><p>Build a hypothetical two-position risk table with quantity, multiplier, delta, gamma and vega. Describe a scenario in which net delta is near zero but the portfolio still loses.</p></details>
                 <div class="meta"><span class="tag">Portfolio</span><span class="tag">Advanced</span></div>
               </div>
             </article>
@@ -266,7 +272,7 @@
     </section>
   <!-- discovery-related:start --><section class="resource-related" aria-label="Related resources"><div><span class="discovery-kicker">CONTINUE YOUR RESEARCH</span><h2>Useful next steps.</h2></div><div class="resource-related-links"><a href="/learn/lessons/options/defined-risk-strategies"><strong>Defined-Risk Strategies</strong><span>Start with debit and credit spreads before naked exposure.</span></a><a href="/learn/lessons/options/iv-regimes-and-strategy-selection"><strong>IV Regimes and Strategy Selection</strong><span>When to buy premium vs sell premium.</span></a><a href="/learn/options-glossary"><strong>Options — Glossary</strong><span>Learn Options terminology with a practical glossary of market concepts and trading definitions.</span></a><a href="/explore"><strong>Explore the full library →</strong><span>Find tools, guides and market research by topic.</span></a></div></section><!-- discovery-related:end -->
 <!-- product-seo:start -->
-<section class="product-seo-content" data-product-seo="learn-options-howto" aria-label="Product guide"><h2>Using Options Contract, Payoff, Greeks and Volatility Lessons</h2><p>Learners distinguishing expiration arithmetic from a contract’s value and obligations before expiry.</p><section><h2>Frequently asked questions</h2><details><summary>Is expiration payoff the same as today’s option value?</summary><p>No. Time value, implied volatility and model assumptions affect value before expiry.</p></details><details><summary>Can a zero-delta option portfolio still carry risk?</summary><p>Yes. Gamma, vega, time decay, jumps and changes in sensitivities can remain even when current delta offsets.</p></details></section><nav aria-label="Related FYNX products"><h2>Related tools and resources</h2><ul><li><a href="/tools/options">Options Payoff and Expiration Profit Calculator</a></li><li><a href="/learn/options-quizzes">options quizzes</a></li><li><a href="/learn/options-glossary">options glossary</a></li><li><a href="/calculator">Free Trading and Finance Calculators</a></li></ul></nav><p class="product-seo-access">Free public tool. <a href="/risk-disclosure">Financial risk disclosure</a> · <a href="/data-sources">Data sources and limitations</a></p></section>
+<section class="product-seo-content" data-product-seo="learn-options-howto" aria-label="Product guide"><h2>Practice and review</h2><section><h2>Frequently asked questions</h2><details><summary>Is expiration payoff the same as today’s option value?</summary><p>No. Time value, implied volatility and model assumptions affect value before expiry.</p></details><details><summary>Can a zero-delta option portfolio still carry risk?</summary><p>Yes. Gamma, vega, time decay, jumps and changes in sensitivities can remain even when current delta offsets.</p></details></section><nav aria-label="Related FYNX products"><h2>Related tools and resources</h2><ul><li><a href="/tools/options">Options Payoff and Expiration Profit Calculator</a></li><li><a href="/learn/options-quizzes">options quizzes</a></li><li><a href="/learn/options-glossary">options glossary</a></li><li><a href="/calculator">Free Trading and Finance Calculators</a></li></ul></nav><p class="product-seo-access">Free public tool. <a href="/risk-disclosure">Financial risk disclosure</a> · <a href="/data-sources">Data sources and limitations</a></p></section>
 <!-- product-seo:end -->
 </main>
 
@@ -466,7 +472,7 @@
       document.getElementById('kpis').innerHTML = [
         ['Focus', meta.focus],
         ['Level', meta.level],
-        ['Lesson outlines', String(lessonLibrary[topic].length)],
+        ['Full lessons', String(lessonLibrary[topic].length)],
         ['Study questions', String(quizBank[topic].length)],
         ['Glossary terms', String(glossaryBank[topic].length)]
       ].map(([label,value]) => `<div class="kpi"><div class="label">${label}</div><div class="value">${value}</div></div>`).join('');
@@ -480,13 +486,8 @@
 
       root.innerHTML = `
         <div class="panel">
-          <h2>Trading Framework — ${labels[topic] || 'Market'}</h2>
-          <p>Open a guide for a focused explanation, a worked example and a practice exercise. Start with the basics, then compare execution and portfolio risk concepts.</p>
-          <div class="grid">
-            <div class="card"><h3>1) Market Context</h3><ul><li>Identify regime (trend/range/high-volatility/event risk).</li><li>Map key levels from higher timeframes.</li><li>Define directional bias and invalidation.</li></ul></div>
-            <div class="card"><h3>2) Setup & Entry</h3><ul><li>Wait for confirmation trigger, not anticipation.</li><li>Record exact entry, stop, target before execution.</li><li>Keep risk fixed to prevent emotional sizing.</li></ul></div>
-            <div class="card"><h3>3) Risk & Review</h3><ul><li>Limit daily and weekly max loss.</li><li>Document execution quality after each trade.</li><li>Optimize only after statistically meaningful sample size.</li></ul></div>
-          </div>
+          <h2>${labels[topic] || 'Market'} lessons</h2>
+          <p>Expand a lesson here or open its title for the full practice page. <a href="/trading-quizzes?topic=${topic}#setup">Take the scored quiz →</a></p>
         </div>
 
         <div class="lesson-cards">
@@ -529,7 +530,7 @@
 
       root.innerHTML = `
         <div class="panel">
-          <h2>${labels[topic]} — Study questions</h2><p><a class="btn" href="../trading-quizzes">Take a scored quiz ↗︎</a></p><h2>Review the answers</h2>
+          <h2>${labels[topic]} — Study questions</h2><p><a class="btn" href="/trading-quizzes?topic=${topic}#setup">Take a scored quiz ↗︎</a></p><h2>Review the answers</h2>
           <p>This is a product-style assessment format: scenario, multiple choice, and explanation for reinforcement. Use these as weekly checks to verify strategy understanding and risk discipline.</p>
           <div class="grid">
             <div class="card"><h3>Quiz Mode</h3><ul><li>Attempt all questions without viewing answers first.</li><li>Mark confidence level (high/medium/low) per question.</li><li>Review wrong answers and update your trading playbook.</li></ul></div>
@@ -581,7 +582,7 @@
 
       document.getElementById('brandTitle').innerHTML = `<i class="fas ${icons[safeTopic] || 'fa-graduation-cap'}"></i> ${labels[safeTopic]}`;
       document.getElementById('pageTitle').textContent = `${labels[safeTopic]} — ${sectionLabels[safeSection]}`;
-      document.getElementById('pageDesc').textContent = ({howto: `Study ${labels[safeTopic]} trading with lesson outlines covering market concepts, execution and risk management.`, quizzes: `Test your ${labels[safeTopic]} knowledge with study questions and explanations. Review concepts and practice before trading.`, glossary: `Learn ${labels[safeTopic]} terminology with a practical glossary of market concepts and trading definitions.`})[safeSection];
+      document.getElementById('pageDesc').textContent = ({howto: `Study ${labels[safeTopic]} with five lessons, worked examples and practice exercises.`, quizzes: `Test your ${labels[safeTopic]} knowledge with study questions and explanations. Review concepts and practice before trading.`, glossary: `Learn ${labels[safeTopic]} terminology with a practical glossary of market concepts and trading definitions.`})[safeSection];
 
       document.getElementById('chipHowto').href = linkFor(safeTopic, 'howto');
       document.getElementById('chipQuizzes').href = linkFor(safeTopic, 'quizzes');
@@ -609,7 +610,7 @@
       renderTopicChips();
       renderKpis();
 
-      if (safeSection === 'howto') renderHowTo();
+      if (safeSection === 'howto') { if (!document.querySelector('.read-lesson')) renderHowTo(); }
       else if (safeSection === 'quizzes') renderQuizzes();
       else renderGlossary();
     }
@@ -617,7 +618,7 @@
     run();
   </script>
 
-<script type="module" src="/assets/js/cloud-learning.js?v=20261210-account-home-trader-1"></script>
+<script type="module" src="/assets/js/cloud-learning.js?v=20261230-tools-1"></script>
 <footer></footer><script type="module" src="/assets/js/account-sync.js?v=20261210-sync-quota-1"></script>
 
 

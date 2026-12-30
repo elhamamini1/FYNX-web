@@ -200,7 +200,7 @@
     }
     host.replaceChildren(scope,fields,source,preview,mode, status,book,
       note('Long options only. Assumes 100 shares per contract and no fees, slippage, exercise or assignment. Snapshot prices can be up to 24 hours old. Expiry day and older contracts require a manual exit.'),
-      el('div', {class:'op-line'}, el('a',{href:'https://www.fynxfunded.com/trade/demo'},'FYNXnews Trade →'), el('a',{href:'/tools/options'},'Explore payoff →'),
+      el('div', {class:'op-line'}, el('a',{href:'https://www.fynxfunded.com/trade/demo'},'FYNX Practice Trading →'), el('a',{href:'/tools/options'},'Explore payoff →'),
         el('a',{href:'https://www.optionseducation.org/optionsoverview/options-basics'},'OIC · Options basics ↗')));
     fields.addEventListener('input', event => {
       if (event.target.tagName === 'INPUT') { if (!snapshot) manual = true; show(); }

@@ -22,6 +22,6 @@ function panel(result=check, expected=identity) {
   }[state];
   return '<section class="cp-section" id="iphone"><h2>FYNX for iPhone</h2><p>'+message+'</p>'+
     '<p><a href="/home"><strong>Open the web workspace →</strong></a> for news, calculators and your journal. Already installed? Open FYNX from your Home Screen. For Apple billing, use Settings → your name → Subscriptions. <a href="/help#billing">Billing help</a> · <a href="/contact">Get support</a></p>'+
-    '<p><a href="https://site.fynxnews.com/">View the mobile feature tour ↗</a> on our separate product site. Store links there may be unavailable.</p></section>';
+    '<p><a href="https://site.fynxnews.com/">View the mobile feature tour ↗</a>. Store links there may be unavailable.</p></section>';
 }
 module.exports={identity,check,availability,panel};
