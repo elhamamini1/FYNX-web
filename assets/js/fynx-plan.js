@@ -24,12 +24,16 @@
   const CATALOG = 'web-202612', PRICES = {starter: '$2.99', plus: '$9.99', pro: '$20.99'}, PERIODS = {starter: 'week', plus: 'month', pro: 'month'};
   /* plan-prices:end */
   // Parse the catalog's formatted USD values as integer cents before multiplying.
-  function comparable(tier) {
+  function yearlyCost(tier) {
     const parts = /^\$(\d+)\.(\d{2})$/.exec(PRICES[tier]);
     const count = {week:52, month:12, year:1}[PERIODS[tier]];
-    if (!parts || !count) return '';
+    if (!parts || !count) return null;
     const cents = Number(parts[1]) * 100 + Number(parts[2]);
-    return '$' + (cents * count / 100).toFixed(2) + ' over ' + count + ' payments';
+    return {total: '$' + (cents * count / 100).toFixed(2), count};
+  }
+  function comparable(tier) {
+    const cost = yearlyCost(tier);
+    return cost ? cost.total + ' over ' + cost.count + ' payments' : '';
   }
   const priceText = tier => `${PRICES[tier]} a ${PERIODS[tier]}`;
   const LIMITS = {
@@ -256,7 +260,7 @@
     doc.head.append(s);
   }
   const PERKS = {
-    starter: ['FYNX news briefs and Intelligence', 'Six Pro tools · 25 saved workspaces', 'Terminal · Demo only (historical data)'],
+    starter: ['FYNX news briefs and Intelligence', 'Six Pro tools · 25 saved workspaces', 'Terminal replay with historical prices'],
     plus: ['Everything in Essential', 'Terminal Markets · 4 panels for watchlist, charts, movers and headlines', 'Portfolio stress tests · 100 saved workspaces'],
     pro: ['Everything in Plus', 'Full Terminal with Quant, Strategy and AI labs', 'Drawdown simulation · 500 saved workspaces']
   };
@@ -265,8 +269,11 @@
     if (hot) c.append(el('span', 'fxp-tag', 'TERMINAL MARKETS'));
     if (tier === 'pro') c.append(el('span', 'fxp-tag', 'FULL TERMINAL'));
     c.append(el('h3', '', NAMES[tier].toUpperCase()));
-    const p = el('div', 'fxp-price', PRICES[tier]); p.append(el('small', '', '/ ' + PERIODS[tier])); c.append(p);
-    c.append(el('small', '', comparable(tier) + ' · renews until canceled'));
+    const cost = yearlyCost(tier);
+    const p = el('div', 'fxp-price', cost ? cost.total : PRICES[tier]);
+    p.append(el('small', '', cost ? 'over a year' : '/ ' + PERIODS[tier]));
+    c.append(p);
+    c.append(el('small', '', 'Billed ' + priceText(tier) + ' until canceled'));
     const ul = el('ul'); for (const x of PERKS[tier]) ul.append(el('li', '', x)); c.append(ul);
     const b = el('button', 'fxp-cta' + (hot ? '' : ' alt'), state.tier === tier ? 'Your current plan' : paidMember() ? `Switch to ${NAMES[tier]}` : `Get ${NAMES[tier]}`); b.type = 'button';
     b.disabled = state.tier === tier || ORDER.indexOf(state.tier) > ORDER.indexOf(tier);
@@ -309,6 +316,7 @@
       if (paidMember()) { const note = switchNote(tier); info.replaceChildren(note); note.scrollIntoView?.({block: 'nearest'}); return; } const t = b.textContent; b.disabled = true; b.textContent = 'Opening secure checkout…'; try { await checkout(tier); } catch (e) { err.textContent = (e && e.message) || 'Checkout could not open. Please try again.'; err.hidden = false; b.disabled = false; b.textContent = t; } };
     const plans = el('div', 'fxp-plans'); plans.append(planCard('plus', buy, true), planCard('pro', buy), planCard('starter', buy)); box.append(plans, info, err);
     const fine = el('p', 'fxp-fine');
+    fine.append(document.createTextNode('Yearly totals compare 52 weekly or 12 monthly payments before tax. '));
     fine.append(document.createTextNode(state.signedIn ? 'Secure payment with Stripe. Cancel renewal anytime in Manage subscription. ' : 'You will create or sign in to your free FYNX account first, then choose a plan. '));
     if (!state.access?.terminal) {
       fine.append(document.createTextNode('Historical Terminal sample. Guests enter an email in this tab. '));
@@ -367,7 +375,7 @@
     paint(); listeners.add(paint); return c;
   }
 
-  root.FYNXPlan = {comparable, issueText, ready, refresh, charge, server, closePaywall, meter, paywall, lockedCard, chip, checkout, onChange: fn => { listeners.add(fn); return () => listeners.delete(fn); },
+  root.FYNXPlan = {yearlyCost, comparable, issueText, ready, refresh, charge, server, closePaywall, meter, paywall, lockedCard, chip, checkout, onChange: fn => { listeners.add(fn); return () => listeners.delete(fn); },
     resetText, get tier() { return state.tier; }, get name() { return nameOf(); }, get owner() { return state.owner; }, get label() { return state.owner ? OWNER_LABEL : NAMES[state.tier]; }, OWNER_LABEL, LIMITS, NAMES, PERIODS, CATALOG, PRICES, PERKS, limitOf};
   // Test hook (scripts/test-fynx-plan-usage.cjs only): inject a fake server and account.
   if (root.__FYNX_PLAN_TEST__) root.FYNXPlan._test = {set(svc, st) { services = svc; state = {...state, ...st}; readyPromise = Promise.resolve(state); }};

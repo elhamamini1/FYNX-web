@@ -5,7 +5,7 @@
 const PLAN_JS = '/assets/js/fynx-plan.js?v=20261230-tools-1', CLOSED = 'fynx.quick-plans.closed';
 const doc = document, root = doc.documentElement;
 const el = (tag, cls, text) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
-const NOTE = {starter: 'News briefs, Intelligence and 6 Pro tools', plus: 'Terminal Markets and 7 Pro tools', pro: 'Every Terminal desk and all 8 Pro tools'};
+const NOTE = {starter: 'News briefs, Intelligence and 6 Pro tools', plus: 'Terminal Markets and 7 Pro tools', pro: 'Every Terminal desk and backtesting'};
 
 let loading;
 function plans() {
@@ -76,11 +76,16 @@ export async function bar() {
   const box = el('section', 'fq-bar'), line = el('div', 'fq-line'), toggle = el('button', 'fq-toggle'), close = el('button', 'fq-close', '×'), body = el('form', 'fq-body');
   box.setAttribute('aria-label', 'FYNX plans');
   toggle.type = close.type = 'button'; close.setAttribute('aria-label', 'Close plans'); body.id = 'fq-body'; toggle.setAttribute('aria-controls', body.id);
-  line.append(el('strong', '', `Plus · ${PRICES.plus} a ${PERIODS.plus}`), toggle, close);
+  line.append(el('strong', '', 'Compare yearly costs'), toggle, close);
   const set = el('fieldset', 'fq-plans'); set.setAttribute('aria-label', 'Plan');
   for (const tier of ['plus', 'pro', 'starter']) {
     const label = el('label'), input = el('input'); input.type = 'radio'; input.name = 'fq-plan'; input.value = tier; input.checked = tier === 'plus';
-    label.append(input, el('b', '', NAMES[tier]), el('span', '', `${PRICES[tier]} / ${PERIODS[tier]}`), el('small', '', [NOTE[tier],plan.comparable?.(tier)].filter(Boolean).join(' · '))); set.append(label);
+    const cost = plan.yearlyCost?.(tier);
+    const charge = `${PRICES[tier]} a ${PERIODS[tier]}`;
+    label.append(input, el('b', '', NAMES[tier]), el('span', '', cost ? cost.total + ' over a year' : charge));
+    if (cost) label.append(el('small', '', `${cost.count} payments · ${charge} before tax`));
+    label.append(el('small', '', NOTE[tier]));
+    set.append(label);
   }
   const side = el('div', 'fq-side'), go = el('button', 'fq-go', 'Continue to checkout'), compare = el('a', '', 'Compare every plan'), fine = el('p', 'fq-fine');
   go.type = 'submit'; compare.href = '/pro#plans'; side.append(go, compare);

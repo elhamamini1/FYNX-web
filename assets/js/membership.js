@@ -61,10 +61,15 @@
         radio.addEventListener('change',select);
         if(selected===index){radio.checked=true;select();}
         const plan=node('span',name,'member-name');plan.prepend(radio);
-        const cost=node('b',price);
-        cost.append(node('small',' / '+period));
-        const comparison=P?.comparable?.(tier);
-        if(comparison)detail+=' · '+comparison+' before tax';
+        // Both Terminal offers bill monthly. Compare mixed reading intervals over a year.
+        const yearly=!terminal && P?.yearlyCost?.(tier);
+        const cost=node('b',yearly ? yearly.total : price);
+        cost.append(node('small',yearly ? ' over a year' : ' / '+period));
+        if(yearly)detail=yearly.count+' payments · '+price+' a '+period+' before tax · '+detail;
+        else {
+          const comparison=P?.comparable?.(tier);
+          if(comparison)detail+=' · '+comparison+' before tax';
+        }
         option.append(plan,cost,node('span',detail,'member-detail'));
         grid.append(option);
       });

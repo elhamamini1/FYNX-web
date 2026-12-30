@@ -37,13 +37,14 @@ test('demo is reachable for guests and Essential, and paid plans agree with the 
   const rows = [...doc.querySelectorAll('[data-row=terminal] td')].map(td=>td.textContent);
   const cards = [...doc.querySelectorAll('.fxm-plans .fxm-plan')];
   assert.equal(P.CATALOG,active.id);
+  assert.deepEqual(cards.map(card=>card.querySelector('.fxm-requires')?.textContent || ''), ['', 'Advanced Terminal labs require Professional', '', '']);
   for (const [i,tier] of [null,'plus','pro','starter'].entries()) {
     const terminal = access({tier}).terminal;
     if (!terminal) {
-      assert.equal(rows[i], 'Demo only');
-      assert.match(cards[i].textContent,/Demo only/);
-      assert.ok(cards[i].querySelector('a[href="/terminal?demo=1"]'));
-      assert.match(cards[i].textContent,/email/i);
+      assert.equal(rows[i], 'Historical market replay');
+      assert.match(cards[i].textContent,/historical prices/i);
+      assert.ok(doc.querySelector('#plans .ft-access a[href="/terminal?demo=1"]'));
+      assert.match(doc.querySelector('#plans .ft-access').textContent,/Guests enter an email/);
     } else if (terminal==='markets') assert.match(rows[i],/4 panels/);
     else assert.match(rows[i],/Every desk/);
     if (tier) {
@@ -51,6 +52,12 @@ test('demo is reachable for guests and Essential, and paid plans agree with the 
       assert.equal(price.cents,PLANS[tier].cents);
       assert.equal(P.PRICES[tier],plans.usd(price.cents));
       assert.equal(P.PERIODS[tier],price.interval);
+      const count = price.interval === 'week' ? 52 : 12;
+      const total = plans.usd(price.cents * count);
+      assert.equal(P.yearlyCost(tier).total, total);
+      assert.equal(P.yearlyCost(tier).count, count);
+      assert.equal(cards[i].querySelector('h3').textContent, total + 'over a year');
+      assert.ok(cards[i].querySelector('.fine').textContent.includes(P.PRICES[tier]));
       assert.match(cards[i].textContent,new RegExp(PLANS[tier].saved+' saved'));
     }
   }

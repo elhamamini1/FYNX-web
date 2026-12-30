@@ -120,3 +120,37 @@ test('the research charts match the archive and switch views', t => {
   doc.querySelector('[data-fn=fed] [data-fn-view="1"]').click();
   assert.equal(doc.querySelector('[data-fn=fed] .fn-big strong').textContent, '41.7%');
 });
+
+test('copy includes the selected market, counts, interval, dates and clean study URL, with a manual fallback', async t => {
+  const section = read('index.html').match(/<!-- landing-numbers:start -->[\s\S]*?<!-- landing-numbers:end -->/)[0];
+  const dom = new JSDOM('<body>' + section + '</body>', {url:'https://fynxnews.com/?ref=private', runScripts:'outside-only'});
+  t.after(() => dom.window.close());
+  const w = dom.window, doc = w.document, fed = doc.querySelector('[data-fn=fed]'), claims = doc.querySelector('[data-fn=claims]');
+  const copies = [];
+  w.navigator.clipboard = {writeText: async text => copies.push(text)};
+  w.eval(read('assets/js/landing-numbers.js'));
+  fed.querySelector('[data-fn-copy]').click();
+  await tick();
+  assert.match(copies[0], /2017–2025.*Gold moved at least 1% on 23 of 72 Fed decision days.*31.9%.*22.3%–43.4%.*444 of 2,258.*19.7%/s);
+  assert.match(copies[0], /1\.6 times as often/);
+  assert.ok(copies[0].endsWith('https://fynxnews.com/research/studies?event=fed&market=XAUUSD#events'));
+  assert.match(fed.querySelector('[role=status]').textContent, /Copied/);
+  const picker = fed.querySelector('select');
+  picker.selectedIndex = 1;
+  picker.dispatchEvent(new w.Event('change'));
+  assert.equal(fed.querySelector('[aria-pressed=true]').textContent,'US 500');
+  assert.equal(fed.querySelector('[role=status]').textContent,'');
+  fed.querySelector('[data-fn-copy]').click();
+  await tick();
+  assert.match(copies[1], /30 of 72.*market=SPX500#events$/s);
+  assert.equal(fed.querySelector('[data-fn-source]').href, copies[1].split('\n').at(-1));
+  w.navigator.clipboard.writeText = async () => { throw Error('denied'); };
+  claims.querySelector('[data-fn-copy]').click();
+  await tick();
+  const field = claims.querySelector('textarea');
+  assert.match(field.value, /4 of 193.*0.8%–5.2%.*event=claims&market=EURUSD#events$/s);
+  assert.equal(field.selectionEnd, field.value.length);
+  claims.querySelector('[data-fn-view="0"]').click();
+  assert.equal(claims.querySelector('select').selectedIndex, 0);
+  assert.equal(claims.querySelector('textarea'), null);
+});

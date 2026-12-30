@@ -13,3 +13,15 @@
 /* A site-wide phone rule turns tables into blocks, which left this one short of its panel. */
 @media(max-width:1000px){html body[data-fynx-layout="landing"] .fw-panel table.fw-live-quotes{display:table!important;width:100%!important}}
 @media(max-width:640px){.ft-plans{grid-template-columns:minmax(0,1fr)}.ft-plan{padding:22px 0;border-left:0}}
+
+/* Keep the billed amount next to each annual comparison. */
+#plans{scroll-margin-top:110px}
+#plans .fw-heading{margin-bottom:10px}
+.ft-compare{max-width:86ch;margin:0 0 22px;color:var(--fw-muted);font-size:16px;line-height:1.55}
+.ft-compare strong,.ft-price b{color:var(--fw-text)}
+.ft-price b{display:block;margin-top:6px;font-size:15px;font-weight:600}
+.ft-access{margin:26px 0 0;border-bottom:1px solid var(--fw-line);padding-bottom:20px}
+.ft-access h3{margin:0;font-size:22px;letter-spacing:-.025em}
+.ft-access p{max-width:95ch;margin:10px 0 0;color:var(--fw-muted);font-size:15px;line-height:1.6}
+.ft-access :is(strong,a){color:var(--fw-text)}
+.ft-access a{font-weight:700;text-decoration:underline;text-underline-offset:3px}
