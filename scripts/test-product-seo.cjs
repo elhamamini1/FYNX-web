@@ -26,7 +26,21 @@ test('every configured public product has static content, unique metadata, canon
   const html=fs.readFileSync(path.join(root,p.file),'utf8'),m=inspect(html),dom=new JSDOM(html),d=dom.window.document;
   assert.equal(m.title,p.title,p.file);assert.equal(m.meta.description,p.description,p.file);assert(!titles.has(m.title),p.file);titles.add(m.title);assert(!descriptions.has(m.meta.description),p.file);descriptions.add(m.meta.description);
   assert(!/noindex/.test(m.meta.robots),p.file);assert.equal(m.canonical,SITE+canonicalPath(p.file));assert(sitemap.includes('<loc>'+m.canonical+'</loc>'),p.file);
-  assert(d.querySelector('h1'),p.file);assert.equal(d.querySelectorAll('[data-product-seo]').length,1,p.file);assert(d.querySelector('[data-product-seo] h2'),p.file);if(p.sections.length)assert(d.querySelector('[data-product-seo] h3'),p.file);assert.equal(d.querySelectorAll('[data-product-seo] details').length,p.faq.length,p.file);
+  assert(d.querySelector('h1'),p.file);
+  if(p.file==='index.html'){
+   assert.equal(d.querySelectorAll('#faqs').length,1);
+   assert(d.querySelector('#faqs button[aria-controls]'));
+   assert.equal(d.querySelectorAll('[data-product-seo]').length,0);
+   const legacy=html.replace('</main>','<!-- product-seo:start --><section data-product-seo="index"></section><!-- product-seo:end --></main>');
+   const built=transform(legacy,p);
+   assert.doesNotMatch(built,/data-product-seo|product-seo\.css|product-seo:start/);
+   assert.equal(transform(built,p),built);
+  }else{
+   assert.equal(d.querySelectorAll('[data-product-seo]').length,1,p.file);
+   assert(d.querySelector('[data-product-seo] h2'),p.file);
+   if(p.sections.length)assert(d.querySelector('[data-product-seo] h3'),p.file);
+   assert.equal(d.querySelectorAll('[data-product-seo] details').length,p.faq.length,p.file);
+  }
   const card=manifest.find(c=>c.id===p.id);assert(card,p.file);const bytes=fs.readFileSync(path.join(root,card.image));assert.equal(bytes.readUInt32BE(16),1200);assert.equal(bytes.readUInt32BE(20),630);assert.equal(m.meta['og:image'],SITE+card.image);assert.equal(m.meta['twitter:image'],m.meta['og:image']);assert(m.meta['og:image:alt']);
   const graph=m.schemas.flatMap(s=>s['@graph']||[s]);if(p.file==='index.html')assert(!graph.some(s=>s['@type']==='BreadcrumbList'),'The homepage has no parent breadcrumb hierarchy');else assert(graph.some(s=>s['@type']==='BreadcrumbList'),p.file);assert(graph.some(s=>s['@type']==='Organization'),p.file);
   for(const s of graph){assert(s['@type'],p.file);assert(!s.aggregateRating&&!s.review,'No invented reviews or ratings: '+p.file);if(s['@type']==='BreadcrumbList')s.itemListElement.forEach((item,i)=>{assert.equal(item.position,i+1,p.file);assert(item.name);assert(new URL(item.item).protocol==='https:');});}

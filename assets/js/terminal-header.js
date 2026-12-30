@@ -297,23 +297,26 @@
         if (!snapshot) return;
         const wanted=[['^GSPC','/markets/indexes'],['^IXIC','/markets/indexes'],['^TNX','/markets/rates-bonds'],['CL=F','/markets/energy'],['GC=F','/markets/commodities'],['EURUSD=X','/markets/exchange-rates'],['BTC-USD','/markets/crypto']];
         const oldRows = new Map(Array.from(prices.querySelectorAll('a'), a => [a.dataset.symbol, a]));
-        const generated=Date.parse(snapshot.generatedAt), now=Date.now();
-        let count=0, older=0, tickerCount=0;
+        const generated=Date.parse(snapshot.generatedAt), now=Date.now(), landing=body.dataset.fynxLayout==='landing';
+        let count=0, older=0, tickerCount=0, newest=0;
         for (const [symbol,href] of wanted) {
           const original=snapshot.items.find(x=>x?.symbol===symbol);
           if (!original || !original.label) continue;
           const q=window.FynxQuoteDisplay?.observation(original) || original;
           const observed=Date.parse(q.asOf);
+          const provider=q.canonical ? q.source : 'Yahoo Finance';
+          const quote=q.canonical?q:{...q,delayed:true,...(landing?{source:provider}:{})};
+          if (landing && !window.FynxQuoteDisplay?.landingState?.(original,quote,q.canonical?null:snapshot).current) continue;
           if (!Number.isFinite(q.price) || !Number.isFinite(observed) ||
               observed > (q.canonical ? now : Math.min(now,generated)) + 300000) continue;
+          newest=Math.max(newest, observed);
           // A yield moves in basis points, not percentage change in a percentage.
           const yields=symbol==='^TNX', closes=Array.isArray(q.spark)?q.spark:[];
           const move=yields?(closes.length>1 && closes.slice(-2).every(Number.isFinite)?(closes.at(-1)-closes.at(-2))*100:null):q.changePercent;
           const row=oldRows.get(symbol) || link('',href), up=move>0, down=move<0, digits=/=X$/.test(symbol)?4:2;
           const change=Number.isFinite(move)?(up?'▲ ':down?'▼ ':'')+Math.abs(move).toFixed(yields?1:2)+(yields?' bp':'%'):'—';
-          const info=window.FynxQuoteDisplay?.session?.(q.canonical?q:{...q,delayed:true},{},!q.canonical && snapshot.stale);
+          const info=window.FynxQuoteDisplay?.session?.(quote,{},!q.canonical && snapshot.stale);
           const stale=info?.stale ?? (q.stale || (!q.canonical && snapshot.stale) || now-observed>45*60000);
-          const provider=q.canonical ? q.source : 'Yahoo Finance';
           const status=stale?'Older':info?info.label:q.canonical && !q.delayed?'Indicative':'Delayed';
           const date=new Date(observed).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
           const value=q.price.toLocaleString('en-US',{minimumFractionDigits:digits,maximumFractionDigits:digits})+(yields?'%':'');
@@ -328,7 +331,11 @@
           oldRows.delete(symbol);
         }
         for (const row of oldRows.values()) row.remove();
-        const stamp=new Date(generated).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+        const stamp=new Date(landing?newest:generated).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+        if (landing) {
+          note.textContent=count?'Quotes may be delayed · Latest '+stamp:'No recent quotes';
+          return;
+        }
         note.textContent=count?'Delayed snapshot · '+stamp+(tickerCount?' · Ticker updates included':'')+(older?' · * Older quotes':''):'Quotes unavailable';
       }
       // Opening the menu never adds a request to first paint. Refresh an old

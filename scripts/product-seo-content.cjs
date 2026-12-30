@@ -15,6 +15,8 @@ function accountInvite(p) {
   return `<aside class="product-seo-account" data-account-invite data-i18n-skip aria-label="Free FYNX account"><p><strong>Keep your work in one place.</strong> A free FYNX account saves your watchlists, research notes and saved results, and shows them on every device you sign in to.</p><a href="/auth/signup?returnTo=${back}">Create a free account</a></aside>`;
 }
 function content(p) {
+  // The homepage has its own workflow and FAQ. Keep its search metadata only.
+  if (p.file === 'index.html') return '';
   const related = p.related.map(url => {
     const match = products.find(x=>canonicalPath(x.file)===url.split(/[?#]/)[0]);
     const fallback = url.split(/[?#]/)[0].split('/').filter(Boolean).at(-1)?.replaceAll('-',' ') || 'FYNX Finance World';

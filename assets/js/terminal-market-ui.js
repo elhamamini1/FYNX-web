@@ -33,6 +33,32 @@
   function closeMinute(date) {
     return [0,6].includes(new Date(date).getUTCDay()) || holidays.has(date) ? null : early.has(date) ? 780 : 960;
   }
+  // The schedule can establish a closure even if the provider sends no observation.
+  function schedule(symbol, venue, t) {
+    const usVenue=!venue || /^(?:NYQ|NMS|NGM|NCM|PCX|SNP|DJI|NYSE(?: ?Arca| ?American)?|Nasdaq ?(?:GS|GM|CM|GIDS)?|XNYS|XNAS|ARCX)$/i.test(venue);
+    if (usVenue && core.has(symbol) && t.date>='2026-01-01' && t.date<'2029-01-01') {
+      const end=closeMinute(t.date), closed=end===null || t.minute<570 || t.minute>=end;
+      return {kind:'equity', end, closed, market:closed?'Market closed':'Market open'};
+    }
+    if (/^(?:[A-Z]{3}){1,2}=X$/.test(symbol)) {
+      const closed=t.weekday==='Sat' || (t.weekday==='Fri' && t.minute>=1020) || (t.weekday==='Sun' && t.minute<1020);
+      return {kind:'fx', closed, market:closed?'FX closed (typical)':'FX open (typical)'};
+    }
+    return {market:/^(BTC|ETH|SOL|XRP|DOGE|LTC)-USD$/.test(symbol)?'24/7':''};
+  }
+  // The public homepage does not carry a last close across sessions. Allow one
+  // 15-minute source delay plus one poll, measured from the trade, never retrieval.
+  function landingState(item, q, data) {
+    const now=Date.now(), observed=Date.parse(q?.asOf), age=now-observed;
+    const venue=q?.exchange || item.exchange;
+    const {closed,market}=schedule(item.symbol,venue,eastern(now));
+    const current=!closed && age>=0 && age<30*60000 && q?.symbol===item.symbol &&
+      Number.isFinite(q.price) && q.price>0 && q.source && !q.saved && !q.stale &&
+      !q.demo && !q.sample && !q.replay && q.status!=='unavailable' && q.providerStatus!=='unavailable' &&
+      !data?.stale && data?.status!=='unavailable' && data?.status!=='cached' &&
+      !schedule(item.symbol,venue,eastern(observed)).closed;
+    return {current, closed, market};
+  }
   function session(q,item={},saved=false) {
     const symbol=q.symbol || item.symbol || '', now=Date.now(), at=Date.parse(q.asOf);
     if (q.sample || q.replay || q.demo) return {label:'Sample replay',stale:true};
@@ -40,14 +66,12 @@
     const delay=Number.isFinite(q.delayMinutes) && q.delayMinutes>=0 ? q.delayMinutes : null;
     const feed=q.delayed ? 'Delayed'+(delay===null?'':' '+delay+' min') : 'Indicative';
     const t=eastern(now), obs=eastern(at);
-    let market='', stale=now-at>Math.max(45,delay||0)*60000;
+    let stale=now-at>Math.max(45,delay||0)*60000;
     const unavailable=!q.source || q.status==='unavailable' || q.providerStatus==='unavailable';
     const impaired=!!(saved || q.saved || q.stale || unavailable);
-    const venue=q.exchange || item.exchange || '';
-    const usVenue=!venue || /^(?:NYQ|NMS|NGM|NCM|PCX|SNP|DJI|NYSE(?: ?Arca| ?American)?|Nasdaq ?(?:GS|GM|CM|GIDS)?|XNYS|XNAS|ARCX)$/i.test(venue);
-    if (usVenue && core.has(symbol) && t.date>='2026-01-01' && t.date<'2029-01-01') {
-      const end=closeMinute(t.date), open=end!==null && t.minute>=570 && t.minute<end;
-      market=open?'Market open':'Market closed';
+    const {kind,market,closed,end}=schedule(symbol,q.exchange || item.exchange,t);
+    if (kind==='equity') {
+      const open=!closed;
       let last=t.date;
       if (end===null || t.minute<end) {
         do { last=new Date(Date.parse(last)-86400000).toISOString().slice(0,10); } while (closeMinute(last)===null);
@@ -57,10 +81,7 @@
         return {label:market+(open?' · Awaiting update':'')+' · Last close',stale:false,feed};
       if (end!==null && t.minute>=end+(delay??15) && obs.date===t.date && obs.minute<end) stale=true;
       if (obs.date<last || (due && (obs.date<t.date || obs.minute<570))) stale=true;
-    } else if (/^(BTC|ETH|SOL|XRP|DOGE|LTC)-USD$/.test(symbol)) market='24/7';
-    else if (/^(?:[A-Z]{3}){1,2}=X$/.test(symbol)) {
-      const closed=t.weekday==='Sat' || (t.weekday==='Fri' && t.minute>=1020) || (t.weekday==='Sun' && t.minute<1020);
-      market=closed?'FX closed (typical)':'FX open (typical)';
+    } else if (kind==='fx') {
       // Providers end the week at slightly different times. A quote from Friday's
       // final hour, or later, is the newest one that can exist until Sunday.
       if (closed && !impaired) {
@@ -90,7 +111,7 @@
       state.stale && 'Stale · Older', state.market, state.feed!==state.label && state.feed,
       q.source, q.basis].filter(Boolean).join(' · ');
   }
-  window.FynxQuoteDisplay = Object.freeze({observation, session, description, get latest() { return latest; }});
+  window.FynxQuoteDisplay = Object.freeze({observation, session, description, landingState, get latest() { return latest; }});
   function layout() {
     if (!track?.isConnected) return;
     const width = list.getBoundingClientRect().width;
@@ -154,7 +175,8 @@
     const old = new Map([...list.children].map(el=>[el.dataset.symbol,el]));
     let i = 0;
     for (const item of window.FynxTerminalData.instruments) {
-      const q = data.quotes[item.symbol];
+      const q = data?.quotes?.[item.symbol];
+      if (document.body.dataset.fynxLayout==='landing' && !landingState(item,q,data).current) continue;
       if (!q || q.sample || q.replay || q.demo || !Number.isFinite(Date.parse(q.asOf)) || !(q.price>0)) continue;
       const a = old.get(item.symbol) || node('a','terminal-ticker-item');
       old.delete(item.symbol);
@@ -185,16 +207,27 @@
     list.nextElementSibling?.remove();
     layout();
   }
+  function publish(data) {
+    latest = data;
+    render(data);
+    document.dispatchEvent(new CustomEvent('fynx:terminal-quotes',{detail:data}));
+  }
   function start() {
     if (pending || document.hidden || !window.FynxTerminalData || !document.body?.hasAttribute('data-fynx-terminal')) return;
-    pending = window.FynxTerminalData.loadQuotes().catch(() => ({quotes:{},status:'unavailable'})).then(data => {
-      latest = data; render(data);
-      document.dispatchEvent(new CustomEvent('fynx:terminal-quotes',{detail:data}));
-    }).catch(() => render({quotes:{}})).finally(() => { pending = null; });
+    pending = window.FynxTerminalData.loadQuotes().catch(() => ({quotes:{},status:'unavailable'}))
+      .then(publish).catch(() => render({quotes:{}})).finally(() => { pending = null; });
   }
+  let expiry;
+  function recheck() { if (latest) publish(latest); }
   function resume() {
-    clearInterval(refresh);
+    clearInterval(refresh);clearInterval(expiry);
     if (!document.hidden) {
+      if (document.body.dataset.fynxLayout==='landing') {
+        // Expire the ticker, menu and table together, including after tab sleep.
+        // This only re-evaluates the clock, keeping network polls 15 minutes apart.
+        recheck();
+        expiry = setInterval(recheck,60000);
+      }
       start();
       refresh = setInterval(start,15*60000);
     }
@@ -203,7 +236,7 @@
   document.addEventListener('fynx:terminal-header',()=>{if (latest) render(latest);});
   reduced?.addEventListener?.('change',layout);
   document.addEventListener('visibilitychange',resume);
-  window.addEventListener('pagehide',()=>{clearInterval(refresh);motion?.pause();});
+  window.addEventListener('pagehide',()=>{clearInterval(refresh);clearInterval(expiry);motion?.pause();});
   window.addEventListener('pageshow',e=>{if(e.persisted)resume();});
   if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',resume,{once:true});
   else resume();
