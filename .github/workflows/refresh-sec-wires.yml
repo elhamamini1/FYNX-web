@@ -1,0 +1,66 @@
+name: SEC filing wires
+on:
+  schedule:
+    - cron: '7,27,47 10-23 * * 1-5'
+    - cron: '7,27,47 0-3 * * 2-6'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/refresh-sec-wires.cjs', 'backend/sec-wires.cjs', '.github/workflows/refresh-sec-wires.yml']
+  pull_request:
+    paths: ['**/*sec-wires*', '**/*situations*', 'assets/css/terminal-wires.css', 'terminal.html']
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm install --no-save --ignore-scripts playwright@1.56.1
+      - name: Use Chrome from the hosted runner
+        run: |
+          CHROME="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
+          echo "FYNX_CHROMIUM_PATH=$CHROME" >> "$GITHUB_ENV"
+      - run: node --test scripts/test-sec-wires*.cjs scripts/test-situations*.cjs
+  refresh:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    permissions:
+      contents: write
+    concurrency: publish-sec-wires
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            backend
+            scripts
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Read previous snapshot
+        run: |
+          if git ls-remote --exit-code origin refs/heads/sec-wires-data; then
+            git fetch --depth 1 origin refs/heads/sec-wires-data
+            echo "PREVIOUS_SEC=$(git rev-parse FETCH_HEAD)" >> "$GITHUB_ENV"
+            git show FETCH_HEAD:wires.json > "$RUNNER_TEMP/previous.json"
+          else
+            test "$?" = 2
+          fi
+      - name: Update SEC metadata and read new filing details
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: node scripts/refresh-sec-wires.cjs "$RUNNER_TEMP/publish" "$RUNNER_TEMP/previous.json"
+      - name: Publish only the data snapshot
+        run: |
+          set -euo pipefail
+          export GIT_INDEX_FILE="$RUNNER_TEMP/wire-index"
+          git read-tree --empty
+          printf '{"git":{"deploymentEnabled":false}}\n' > "$RUNNER_TEMP/publish/vercel.json"
+          for f in wires.json vercel.json; do
+            git update-index --add --cacheinfo 100644 "$(git hash-object -w "$RUNNER_TEMP/publish/$f")" "$f"
+          done
+          snapshot=$(git -c user.name='FYNX SEC publisher' -c user.email='actions@users.noreply.github.com' commit-tree "$(git write-tree)" -m "SEC wires $(date -u +%FT%RZ)")
+          git push --force-with-lease="refs/heads/sec-wires-data:${PREVIOUS_SEC:-}" origin "$snapshot:refs/heads/sec-wires-data"

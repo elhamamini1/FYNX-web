@@ -56,7 +56,7 @@ window.FynxTerminalPages = T => {
     return '#' + name;
   };
   function parseHash(hash) {
-    const m = /^#([a-z]+)(?:\/(.*))?$/.exec(hash || ''); if (!m || !NAMES[m[1]]) return null;
+    const m = /^#([a-z0-9]+)(?:\/(.*))?$/.exec(hash || ''); if (!m || !NAMES[m[1]]) return null;
     const name = m[1];
     let raw;
     try { raw = m[2] ? decodeURIComponent(m[2]) : undefined; } catch { return null; }
@@ -219,6 +219,18 @@ window.FynxTerminalPages = T => {
   const PAGES = {};
 
   PAGES.help = host => {
+    if (PAGES.secw && PAGES.sitr) {
+      const monitors = section('Filing and world monitors');
+      kv(monitors, [
+        ['SECW · OFFR · EFCT', 'Six panels of SEC filings, offering terms and registration notices'],
+        ['SHLF MARA · TOXF · DLST', 'Issuer shelf history, financing terms and listing notices'],
+        ['13DG · F144', 'Beneficial ownership and proposed sale notices'],
+        ['SITR ALL · SITR Taiwan', 'Six world monitors or an individual regional report'],
+        ['GEOR Iran · BMAP · MIL', 'Headline trends, world map layers and public aviation observations'],
+        ['PRTS Singapore · CHOK Hormuz', 'Port and chokepoint traffic where ship samples are available']
+      ]);
+      host.append(monitors);
+    }
     setHead('HELP', 'Commands, keys and desks', 'Type in the command bar, press / to jump there');
     const s1 = section('Commands');
     if (PAGES.qlib) kv(s1, [

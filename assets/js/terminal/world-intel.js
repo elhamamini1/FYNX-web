@@ -64,6 +64,7 @@
     ['zones', 'Conflict zones', 'security', true, '#ff5a4f', 'zone', true, 'Hatched countries have repeated conflict reports in the last 72 h. Dashed circles are long-running conflict areas from reference data (reviewed November 2026).'],
     ['protests', 'Protests', 'security', true, '#c77dff', 'megaphone', true, 'Headlines from the last 72 h about protests, riots or strikes, grouped by country.'],
     ['hotspots', 'Intel hotspots', 'security', true, '#ff6b5f', 'target', true, 'Countries where several live signals stack up: conflict, protest and cyber reports, a red country light, a long-running conflict area, strong earthquakes and red or orange disaster alerts.'],
+    ['aviation', 'Military aircraft', 'security', false, '#e7adff', 'plane', false, 'ADSB.lol · ODbL 1.0. Public positions up to 60 seconds old at collection. Open MIL for the sample time and coverage.'],
     ['bases', 'Military bases', 'security', false, '#a5d66b', 'tri', false, 'Major military bases and fleet headquarters (reference).'],
     ['nuclear', 'Nuclear sites', 'security', false, '#ffe14d', 'rad', false, 'Largest nuclear power plants plus key enrichment, reprocessing and weapons-program sites (reference).'],
     ['cyber', 'Cyber threats', 'cyber', true, '#00e5ff', 'bolt', true, 'Headlines from the last 72 h about cyberattacks, hacks, ransomware, data breaches or cyber-espionage, grouped by country.'],
@@ -96,9 +97,16 @@
       D.hazAt = new Date().toISOString(); D.hazSrc = 'usgs';
     } catch (e) { T.report('intel-hazards', e); }
   }
+  async function loadAir() {
+    try {
+      const sample = await T.getJSON(T.WDATA + 'aviation.json', {bust:true, timeout:10000});
+      if (!Array.isArray(sample?.aircraft) || !finite(sample.at) || sample.at > Date.now()+60000 || sample.at < D.air?.at) throw Error('Invalid sample');
+      D.air = sample;
+    } catch (_) { if (D.air) D.air.stale = true; }
+  }
   function load(force) {
     if (D.loading && !force) return D.loading;
-    D.loading = Promise.allSettled([loadRef(), loadHazards()]).then(() => { build(); D.at = Date.now(); W.intelRedraw?.(); });
+    D.loading = Promise.allSettled([loadRef(), loadHazards(), loadAir()]).then(() => { build(); D.at = Date.now(); W.intelRedraw?.(); });
     return D.loading;
   }
 
@@ -185,6 +193,16 @@
     D.events = [...events, ...hotspots, ...quakes, ...alerts]; D.ver = (D.ver || 0) + 1;
     D.liveZones = liveZones;
     D.byId = new Map(D.events.map(e => [e.id, e]));
+    // Aircraft never contribute to the news event list or hotspot calculation.
+    D.flights = [];
+    if (D.air && now-D.air.at < 2*3600000 && !D.air.stale) {
+      for (const [index,p] of D.air.aircraft.entries()) {
+        if (!finite(p.lat) || !finite(p.lon) || Math.abs(p.lat)>90 || Math.abs(p.lon)>180 || !finite(p.seen) || p.seen<0 || p.seen>60) continue;
+        const e = {id:'aviation-'+D.air.at+'-'+index, layer:'aviation', ll:[p.lon,p.lat], flight:p,
+          title:[p.flight || p.reg || 'Aircraft',p.type,p.kind].filter(Boolean).join(' · '), at:new Date(D.air.at-p.seen*1000).toISOString()};
+        D.byId.set(e.id,e); D.flights.push(e);
+      }
+    }
     const refs = D.ref?.layers || {};
     for (const k of ['bases', 'nuclear', 'datacenters', 'spaceports', 'dams', 'airports', 'ports', 'exchanges']) (refs[k] || []).forEach((r, i) => D.byId.set(`${k}-${i}`, {id: `${k}-${i}`, layer: k, ref: r, ll: r.ll, iso: r.c, title: r.n}));
     (refs.pipelines || []).forEach((p, i) => D.byId.set(`pipelines-${i}`, {id: `pipelines-${i}`, layer: 'pipelines', ref: p, ll: p.paths[0][Math.floor(p.paths[0].length / 2)], title: p.n + ' pipeline'}));
@@ -198,6 +216,7 @@
   }
   const countFor = k => {
     if (BASE.has(k)) return k === 'tankers' ? (W.ships?.vessels || []).filter(v => v.kind === 'tanker').length : k === 'cargo' ? (W.ships?.vessels || []).filter(v => v.kind === 'cargo').length : k === 'other' ? (W.ships?.vessels || []).filter(v => v.kind !== 'tanker' && v.kind !== 'cargo').length : k === 'chokes' ? Object.keys(W.ships?.chokepoints || {}).length : k === 'lights' ? (W.feats || []).length : null;
+    if (k === 'aviation') return D.flights?.length || '—';
     if (k === 'zones') return (D.ref?.layers?.zones?.length || 0) + (D.liveZones?.size || 0);
     if (D.ref?.layers?.[k]) return D.ref.layers[k].length;
     return D.events.filter(e => e.layer === k).length;
@@ -360,7 +379,7 @@ html body.fx-terminal .fx-ic-src a{display:inline-block;min-height:44px;padding:
           const lab = el('label'); lab.htmlFor = id; lab.textContent = l[1]; if (l[3]) { const dot = el('span', 'live'); dot.title = 'Live data'; lab.append(dot); }
           const n = countFor(k), info = btn('i', 'i', () => { openInfo = openInfo === k ? null : k; paintList(); }, `About ${l[1]}`); info.setAttribute('aria-expanded', String(openInfo === k));
           row.append(cb, iconSvg(l[5], l[4]), lab, el('span', 'n', n === null || n === undefined ? '' : n.toLocaleString()), info); list.append(row);
-          if (openInfo === k) list.append(el('p', 'fx-ilp-info', l[7] + (l[3] ? '' : ` ${D.ref?.note ? 'Reference data, reviewed ' + monthOf(D.ref.reviewed) + '.' : ''}`)));
+          if (openInfo === k) list.append(el('p', 'fx-ilp-info', l[7] + (k === 'aviation' ? (D.flights?.length ? ' Sampled ' + ago(new Date(D.air.at).toISOString()) + '.' : ' No recent sample.') : l[3] ? '' : ` ${D.ref?.note ? 'Reference data, reviewed ' + monthOf(D.ref.reviewed) + '.' : ''}`)));
         }
       }
       // Places and events that match the search.
@@ -413,6 +432,7 @@ html body.fx-terminal .fx-ic-src a{display:inline-block;min-height:44px;padding:
     if (!host) return; host.querySelector('.fx-gl-intel')?.remove();
     const wrap = el('span', 'fx-gl-intel'), it = (cls, color, label) => { const s = el('span'), i = el('i', cls); if (color) i.style.background = color; s.append(i, document.createTextNode(label)); wrap.append(s); };
     if (['conflict', 'protests', 'cyber', 'quakes', 'alerts', 'hotspots'].some(k => on[k])) { it('', SEV.high, 'Event high'); it('', SEV.med, 'Elevated'); it('', SEV.low, 'Low'); }
+    if (on.aviation) it('', L.aviation.color, D.flights?.length ? 'ADSB.lol · ODbL · ' + ago(new Date(D.air.at).toISOString()) : 'ADSB.lol · no recent sample');
     if (on.zones) it('sq', null, 'Conflict zone');
     if (on.pipelines) { it('ln', '#c08a4e', 'Oil'); it('ln', '#4fc3f7', 'Gas'); }
     if (!wrap.childElementCount) return;
@@ -467,6 +487,9 @@ html body.fx-terminal .fx-ic-src a{display:inline-block;min-height:44px;padding:
       if (!on[layer]) continue;
       (refs[layer] || []).forEach((r, i) => put(`${layer}-${i}`, r.ll, g => glyph(g, icon, L[layer].color, 12), refLabels || ctx.selId === `${layer}-${i}` ? r.n : ''));
     }
+    if (on.aviation) for (const e of D.flights || []) {
+      put(e.id,e.ll,g=>glyph(g,'plane',L.aviation.color,12),ctx.selId===e.id ? e.title : '');
+    }
     // live events, quietest first so the most severe sit on top
     const sevRank = {low: 0, med: 1, high: 2};
     for (const e of [...D.events].sort((a, b) => sevRank[a.sev] - sevRank[b.sev])) {
@@ -520,7 +543,15 @@ html body.fx-terminal .fx-ic-src a{display:inline-block;min-height:44px;padding:
     if (x.at) row('Time (UTC)', `${new Date(x.at).toISOString().slice(0, 16).replace('T', ' ')} (${ago(x.at)})`);
     if (x.ll) row('Location', `${Math.abs(x.ll[1]).toFixed(2)}°${x.ll[1] >= 0 ? 'N' : 'S'}, ${Math.abs(x.ll[0]).toFixed(2)}°${x.ll[0] >= 0 ? 'E' : 'W'}`);
     const actions = el('div', 'fx-ic-act'); let srcUrl = null, srcItem = null;
-    if (x.q) {
+    if (x.flight) {
+      const p=x.flight;
+      row('Registration',p.reg); row('Class',p.kind);
+      row('Altitude',finite(p.alt) ? p.alt.toLocaleString()+' ft' : p.alt);
+      body.append(kv);
+      actions.append(btn('MIL monitor ▸','pri',()=>T.openPage('mil',p.flight || p.reg || '')));
+      const attribution=el('a','','ADSB.lol · ODbL');
+      attribution.href='https://www.adsb.lol/'; attribution.target='_blank'; attribution.rel='noopener'; actions.append(attribution);
+    } else if (x.q) {
       row('Magnitude', `M${x.q.mag.toFixed(1)}`); row('Depth', finite(x.q.depth) ? `${x.q.depth} km` : null); row('Tsunami', x.q.tsunami ? 'Tsunami message issued' : 'No tsunami message'); row('PAGER alert', x.q.alert ? x.q.alert.toUpperCase() : 'None'); row('Felt reports', x.q.felt);
       body.append(kv, el('h3', 'fx-ic-h', 'Summary'), el('p', 'fx-ic-p', `A magnitude ${x.q.mag.toFixed(1)} earthquake ${x.q.place}${finite(x.q.depth) ? ` at ${x.q.depth} km depth` : ''}. ${x.q.mag >= 7 ? 'Major quake: damage and supply disruption are possible.' : x.q.mag >= 6 ? 'Strong quake: local damage is possible.' : 'Moderate quake.'}`));
       srcUrl = x.q.url;
@@ -552,7 +583,7 @@ html body.fx-terminal .fx-ic-src a{display:inline-block;min-height:44px;padding:
     if (x.ll) {
       const near = [];
       for (const [cid, c] of Object.entries(W.ships?.chokepoints || {})) { const b = c; const ll = [(b[0][1] + b[1][1]) / 2, (b[0][0] + b[1][0]) / 2]; const d = KM(ll, x.ll); if (d < 700) near.push([d, `${cid} chokepoint`, () => W.chokeCard?.(cid)]); }
-      for (const y of D.byId.values()) { if (y.id === x.id || !y.ll || y.layer === 'pipelines' || (iso && y.iso === iso && !y.ref)) continue; const d = KM(y.ll, x.ll); if (d < (y.ref ? 350 : 500)) near.push([d, y.title, () => openItem(y.id, {zoom: true})]); }
+      for (const y of D.byId.values()) { if (y.id === x.id || y.flight || !y.ll || y.layer === 'pipelines' || (iso && y.iso === iso && !y.ref)) continue; const d = KM(y.ll, x.ll); if (d < (y.ref ? 350 : 500)) near.push([d, y.title, () => openItem(y.id, {zoom: true})]); }
       near.sort((a, b) => a[0] - b[0]);
       const tags = el('div', 'fx-ic-tags');
       if (iso) tags.append(btn(countryName(iso), '', () => W.focusOn?.(iso)));
@@ -562,7 +593,7 @@ html body.fx-terminal .fx-ic-src a{display:inline-block;min-height:44px;padding:
     if (srcUrl && srcItem) actions.append(btn('Read the FYNX summary ▸', 'pri', () => T.openPage('article', {title: srcItem.title, url: srcUrl, source: srcItem.source, publishedAt: srcItem.at, external: true})));
     if (iso) actions.append(btn(`${countryName(iso)} terminal ▸`, srcUrl ? '' : 'pri', () => T.openPage('ctry', iso)));
     if (actions.childElementCount) body.append(actions);
-    body.append(el('p', 'fx-ic-note', live ? (x.items ? 'Grouped from headlines by fixed rules; open the sources to verify. Not a forecast.' : x.q ? 'Source: USGS Earthquake Hazards Program.' : x.a ? `Source: ${x.a.src}.` : 'Signals are combined by fixed rules. Not a forecast.') : `Reference data, reviewed ${monthOf(D.ref?.reviewed)}. Positions are approximate.`));
+    body.append(el('p', 'fx-ic-note', x.flight ? 'Sampled position only. Public reception is incomplete and type codes do not establish mission.' : live ? (x.items ? 'Grouped from headlines by fixed rules; open the sources to verify. Not a forecast.' : x.q ? 'Source: USGS Earthquake Hazards Program.' : x.a ? `Source: ${x.a.src}.` : 'Signals are combined by fixed rules. Not a forecast.') : `Reference data, reviewed ${monthOf(D.ref?.reviewed)}. Positions are approximate.`));
     if (!keep) ctx.redraw();
     // Opening is intentional focus movement; a passive refresh only restores
     // focus if it replaced a focused element already in this non-modal card.
@@ -589,5 +620,5 @@ html body.fx-terminal .fx-ic-src a{display:inline-block;min-height:44px;padding:
   W.intel = {panel: o => { const b = panel(o); if (ctx) ctx.layersBox = b; W._ilpBox = b; return b; }, mount: m => { mount({...m, layersBox: W._ilpBox}); }, draw, countryLine, open: id => openItem(id, {zoom: true}), load, layers: L, isOn, icons: ICON, setLayer: (k, v) => { setOn(k, !!v); W.intelRedraw?.(); W.updateSatelliteMarkers?.(); }};
   // Refresh: rebuild from fresh headlines whenever the World data reloads; hazards every 10 minutes.
   setInterval(() => { if (document.hidden || !document.getElementById('tp-globe')) return; build(); W.intelRedraw?.(); }, 120000);
-  setInterval(() => { if (document.hidden || !document.getElementById('tp-globe')) return; loadHazards().then(() => { build(); D.at = Date.now(); W.intelRedraw?.(); }); }, 600000);
+  setInterval(() => { if (document.hidden || !document.getElementById('tp-globe')) return; Promise.allSettled([loadHazards(),loadAir()]).then(() => { build(); D.at = Date.now(); W.intelRedraw?.(); }); }, 600000);
 });
