@@ -6,13 +6,13 @@ const path = require('node:path');
 const {JSDOM} = require('jsdom');
 const code = fs.readFileSync(path.join(__dirname, '../assets/js/terminal/world-intel.js'), 'utf8');
 
-async function mount(t, width) {
+async function mount(t, width, air) {
   const {window:w} = new JSDOM('<button id="outside">Outside the card</button><main id="tp-globe"></main>', {
     url: 'https://www.fynxfinanceworld.com/terminal.html?desk=world', runScripts: 'outside-only'
   });
   t.after(() => w.close());
   const doc = w.document, world = {scale:1, rot:[0,0], flat:false, feats:[], layers:{lights:true}}, memory = new Map();
-  w.FynxGeo = {};
+  w.FynxGeo = {geoDistance:()=>1};
   const el = (tag, cls = '', label) => {
     const node = doc.createElement(tag); node.className = cls;
     if (label != null) node.textContent = String(label); return node;
@@ -31,7 +31,7 @@ async function mount(t, width) {
   w.FynxTerminalPlugins[0]({
     S:{world}, el, btn, svg, finite:Number.isFinite, ago:()=>'now',
     quoteFor:()=>null, store:{get:k=>memory.get(k)??null,set:(k,v)=>memory.set(k,v)},
-    WDATA:'/synthetic/', getJSON:async url => url.includes('hazards.json') ? {
+    WDATA:'/synthetic/', getJSON:async url => url.includes('aviation.json') ? air : url.includes('hazards.json') ? {
       generatedAt:new Date().toISOString(), quakes:[{id:'fixture',mag:6.2,place:'Synthetic natural event',
         depth:10,time:new Date().toISOString(),lon:25,lat:15}], alerts:[]
     } : {layers:{}}, report(){}
@@ -87,4 +87,16 @@ test('a passive redraw does not steal focus from another control', async t => {
   x.outside.focus();
   x.world.intelRedraw();
   assert.equal(x.doc.activeElement,x.outside);
+});
+
+test('WORLD offers recent aircraft as an optional layer separate from event scores',async t=>{
+  const air={at:Date.now(),aircraft:[{flight:'TEST01',type:'C17',kind:'Transport',lat:41,lon:10,seen:12},{flight:'OLD',lat:42,lon:12,seen:90}]};
+  const {world,card}=await mount(t,1000,air);
+  assert.equal(world.intel.isOn('aviation'),false);
+  assert.equal(world.intelData.flights.length,1);
+  assert.ok(!world.intelData.events.some(e=>e.flight));
+  world.intel.open(world.intelData.flights[0].id);
+  assert.match(card().textContent,/TEST01/);assert.match(card().textContent,/ADSB.lol/);
+  air.stale=true;await world.intel.load(true);
+  assert.equal(world.intelData.flights.length,0);
 });

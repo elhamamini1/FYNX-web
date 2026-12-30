@@ -17,6 +17,8 @@ on:
     branches: [main]
     paths:
       - 'scripts/refresh-world-data.cjs'
+      - 'scripts/refresh-situations.cjs'
+      - 'assets/js/terminal/situations.js'
       - 'scripts/collect-news.py'
       - 'scripts/boxing-calendar.cjs'
       - 'scripts/refresh-video.cjs'
@@ -50,7 +52,7 @@ jobs:
           set -uo pipefail
           mkdir -p "$RUNNER_TEMP/previous"
           if git fetch --depth=1 origin refs/heads/world-data 2>/dev/null; then
-            for f in countries.json states.json symbols.json ships.json shipreg.json hazards.json boxing.json video.json housing.json earth.json health.json culture.json teams.json; do git show "FETCH_HEAD:$f" > "$RUNNER_TEMP/previous/$f" 2>/dev/null || rm -f "$RUNNER_TEMP/previous/$f"; done
+            for f in countries.json states.json symbols.json ships.json shipreg.json hazards.json situations.json aviation.json boxing.json video.json housing.json earth.json health.json culture.json teams.json; do git show "FETCH_HEAD:$f" > "$RUNNER_TEMP/previous/$f" 2>/dev/null || rm -f "$RUNNER_TEMP/previous/$f"; done
             git archive FETCH_HEAD -- 'news-*.json' 2>/dev/null | tar -x -C "$RUNNER_TEMP/previous" || true
             git archive FETCH_HEAD -- 'state-*.json' 2>/dev/null | tar -x -C "$RUNNER_TEMP/previous" || true
             git show "FETCH_HEAD:editions.json" > "$RUNNER_TEMP/previous/editions.json" 2>/dev/null || rm -f "$RUNNER_TEMP/previous/editions.json"
@@ -60,6 +62,13 @@ jobs:
           AISSTREAM_API_KEY: ${{ secrets.AISSTREAM_API_KEY }}
           FORCE_DAILY: ${{ inputs.force_daily || 'false' }}
         run: node scripts/refresh-world-data.cjs "$RUNNER_TEMP/out" "$RUNNER_TEMP/previous"
+      - name: Maintain regional news, shipping and aviation observations
+        run: |
+          node scripts/refresh-situations.cjs "$RUNNER_TEMP/out" "$RUNNER_TEMP/previous" || {
+            for f in situations aviation; do
+              cp "$RUNNER_TEMP/previous/$f.json" "$RUNNER_TEMP/out/" || true
+            done
+          }
       - name: Refresh public section metadata
         shell: bash
         continue-on-error: true
