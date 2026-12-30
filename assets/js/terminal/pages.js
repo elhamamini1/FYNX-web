@@ -102,12 +102,12 @@ window.FynxTerminalPages = T => {
   }
   let closing = false;
   const base = () => location.pathname + location.search;
-  function replaceTopArg(arg) {
+  function replaceTopArg(arg, {redraw = true} = {}) {
     const top = stack.at(-1); if (!top) return;
     // Switching tabs shares the current history entry, but both the URL and its route snapshot must change.
     top.arg = arg;
     history.replaceState(routeStack(), '', base() + hashOf(top.name, arg));
-    show();
+    if (redraw) show();
   }
   function closeAll() {
     if (!stack.length) return;
@@ -349,7 +349,7 @@ window.FynxTerminalPages = T => {
     id = T.resolve(id) || id || S.focus;
     const q = T.quoteFor(id), inf = T.info(id), dg = T.digitsOf(id);
     setHead('DES', `${T.shortOf(id)} · ${T.nameOf(id)}`, `${inf.group || ''}${q?.asOf ? ' · as of ' + new Date(q.asOf).toLocaleString() : ''}`);
-    host.append(chips([btn('Chart on desk ▸', 'fx-chip fx-chip-link', () => { closeAll(); T.focusOn(id); }), S.opts?.underlyings?.[id] ? go('Options', 'options', id) : null, inf.group === 'Stocks' ? go('Financials', 'fa', id) : null, inf.group === 'Stocks' && PAGES.filings ? go('Filings', 'filings', id) : null, T.EDGE[id] ? go('Edge Radar', 'edge', id) : null, go('News', 'news', {q: T.shortOf(id), name: T.nameOf(id)}), link('Price alert ↗︎', '/tools/price-alerts', 'fx-chip fx-chip-link'), link('Backtest ↗︎', `/quant-analyst?symbol=${encodeURIComponent(id)}`, 'fx-chip fx-chip-link')]));
+    host.append(chips([PAGES.equities && T.symClass(id)==='stock' ? go('Equities workspace', 'equities', id) : null, btn('Chart on desk ▸', 'fx-chip fx-chip-link', () => { closeAll(); T.focusOn(id); }), S.opts?.underlyings?.[id] ? go('Options', 'options', id) : null, inf.group === 'Stocks' ? go('Financials', 'fa', id) : null, inf.group === 'Stocks' && PAGES.filings ? go('Filings', 'filings', id) : null, T.EDGE[id] ? go('Edge Radar', 'edge', id) : null, go('News', 'news', {q: T.shortOf(id), name: T.nameOf(id)}), link('Price alert ↗︎', '/tools/price-alerts', 'fx-chip fx-chip-link'), link('Backtest ↗︎', `/quant-analyst?symbol=${encodeURIComponent(id)}`, 'fx-chip fx-chip-link')]));
     if (q) host.append(cards([['LAST', fmt(q.price, dg), '', '', {key: 'px:' + id, value: q.price, live: 'num', digits: dg}], ['CHANGE', signed(q.changePercent, 2, '%'), tone(q.changePercent), '', finite(q.changePercent) ? {key: 'chg:' + id, value: q.changePercent, live: 'pct', digits: 2} : null], ['PREV CLOSE', fmt(q.previousClose, dg), '', '', {key: 'prev:' + id, value: q.previousClose}], ['DAY RANGE', finite(q.dayLow) ? `${fmt(q.dayLow, dg)}–${fmt(q.dayHigh, dg)}` : '—'], ['52W RANGE', finite(q.low52) ? `${fmt(q.low52, dg)}–${fmt(q.high52, dg)}` : '—'], ['VOLUME', count(q.volume)], ['20D VOL', finite(q.vol20) ? q.vol20.toFixed(2) + '% / day' : '—'], ['SOURCE', q.snapshot ? 'Yahoo (15-min snapshot)' : q.source || '—']]));
     const perf = [[5, '1W'], [21, '1M'], [63, '3M'], ['ytd', 'YTD'], [251, '1Y']].map(([w, l]) => { const r = T.periodReturn(id, w); return [l, finite(r) ? signed(r, 2, '%') : '—', tone(r)]; });
     if (perf.some(p => p[1] !== '—')) host.append(cards(perf));

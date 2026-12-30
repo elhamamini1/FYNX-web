@@ -4,6 +4,9 @@ on:
   pull_request:
     paths:
       - 'assets/js/terminal/prodesk*.js'
+      - 'assets/js/terminal/equities*.js'
+      - 'backend/equity-research.cjs'
+      - 'scripts/test-terminal-equities.cjs'
       - 'backend/statements-core.cjs'
       - 'backend/statements.test.cjs'
       - 'backend/research-data.cjs'
@@ -24,5 +27,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: for f in assets/js/terminal/prodesk*.js; do node --check "$f"; done
-      - run: node --test scripts/test-prodesk-core.cjs scripts/test-refresh-private-markets.cjs backend/statements.test.cjs
+      - run: for f in assets/js/terminal/prodesk*.js assets/js/terminal/equities*.js; do node --check "$f"; done
+      - run: node --test scripts/test-terminal-equities.cjs scripts/test-prodesk-core.cjs scripts/test-refresh-private-markets.cjs backend/statements.test.cjs

@@ -158,7 +158,7 @@ async function exercise(browser,base,privateKey,story,tier,iphone=false){
      // Exercise the real packaged application with the command input. This
      // catches missing dependencies and script order changes after protection.
      for(const [command,selector] of [
-       ['BROWSE ndx','.cb-tile .cb-plot svg'],['SIGNALS','.tsg-bands'],
+       ['EQUITIES AAPL','.eq-pane[data-kind=chart]'],['BROWSE ndx','.cb-tile .cb-plot svg'],['SIGNALS','.tsg-bands'],
        ['EXPOSURE US','.cb-mat tr td'],['MODEL','.fm-model .fm-statements']
      ]){
        await page.locator('#fx-command').fill(command);
@@ -309,7 +309,7 @@ async function run(){
  protect(dir,publicKey);
  const slug=JSON.parse(fs.readFileSync(path.join(dir,'intelligence/data/articles.json'),'utf8')).articles[0].slug;
  const story='/intelligence/'+slug+'/';
- for (const file of ['terminal/app.js','terminal/market-panels.js','markets-desk.js'])
+ for (const file of ['terminal/app.js','terminal/equities.js','terminal/equities-company.js','terminal/market-panels.js','markets-desk.js'])
    assert.ok(!fs.existsSync(path.join(dir,'assets/js',file)),file+' must be encrypted');
  assert.ok(!fs.readFileSync(path.join(dir,story,'index.html'),'utf8').includes('id="analysis"'));
  const server=createServer({root:dir});
