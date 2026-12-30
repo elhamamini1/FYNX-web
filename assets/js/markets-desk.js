@@ -98,7 +98,8 @@ window.FynxMarketsDesk = function (uid) {
   ];
   function previewImage(id,title) {
     const img=el('img');
-    img.src='/assets/img/previews/terminal-'+id+(id==='commodities-1214'?'.png':'.webp');
+    img.src=id==='perps' ? '/assets/img/previews/terminal-demo/perps.jpg?v=20261230-perps-1' :
+      '/assets/img/previews/terminal-'+id+(id==='commodities-1214'?'.png':'.webp');
     img.alt=title+' preview'; img.width=800; img.height=400;
     return img;
   }
@@ -323,6 +324,7 @@ window.FynxMarketsDesk = function (uid) {
   bar.append(home);
   const desks=[
     ['LIVE','Watch prices, trades and order books move in real time, with alerts for large trades.'],
+    ['PERPS','Link perpetual markets, price charts, order books and funding rates. Inspect public trader activity and set local alerts.','perps'],
     ['MONITOR','Track more symbols side by side and watch for changes across markets.'],
     ['FLOOR','See futures, metals and crypto on one timeline, chart studies, a market map and world trade flows.'],
     ['STUDIO','Watch FYNX TV beside your charts, market breadth, watchlists and notes.'],

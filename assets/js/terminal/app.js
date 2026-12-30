@@ -1955,6 +1955,10 @@
       const monitor = btn('MONITOR', 'fx-desk mw-launch', () => openPage('monitor', S.sym?.symbol), 'Market monitor');
       if (host.children[1]) host.children[1].after(monitor); else host.append(monitor);
     }
+    if (PAGES.includes('PERPS')) {
+      const perps = btn('PERPS', 'fx-desk mw-launch', () => openPage('perps'), 'Perpetuals workspace');
+      if (host.children[1]) host.children[1].after(perps); else host.append(perps);
+    }
     renderModeBar();
     const chip = $('fx-symchip'); chip.replaceChildren(); chip.hidden = !S.sym && !S.cmp;
     if (S.sym) { chip.append(el('b', '', shortOf(S.sym.symbol)), el('span', '', S.sym.name || ''), btn('+', 'fx-symx fx-symadd', () => openFinder({onPick: addCompare, title: `Compare ${shortOf(S.sym.symbol)} with…`}), `Compare ${S.sym.symbol} with another market`), btn('✕', 'fx-symx', clearFocusFromChip, `Close ${S.sym.symbol}, back to the ${DESK_DEFS[S.deskKey].label} desk`)); }
@@ -2035,6 +2039,11 @@
     if (verb === 'OPT' || verb === 'OMON') { const s = arg && OPT()[arg] ? arg : S.optSym; openPage('options', s); return say(`Options: ${s}`); }
     if (verb === 'CORR') { const w = Number(arg); if ([30, 60, 90].includes(w)) { S.corrWindow = w; R('corr'); renderCorr(true); reveal('tp-corr'); return say(`Correlation: ${w} days`); } return say('Use CORR 30, 60 or 90.'); }
     if (verb === 'CALC') { const id = resolve(arg); openPage('calc', id && EDGE[id] ? {kind: 'fx', pair: id} : {kind: D().calc}); return say('Calculators'); }
+    if (verb === 'PERPS' && PAGES.includes(verb)) {
+      // Address lookups stay inside a panel, never in a URL or route history.
+      if (/0x/i.test(rest)) return say('Open PERPS, then enter a public address inside the trader panel.');
+      return openPage('perps', rest || undefined);
+    }
     if (verb === 'GO') { if (PAGES.includes(arg)) { openPage(arg.toLowerCase()); return; } return say('Pages: ' + PAGES.join(', ')); }
     if (PAGES.includes(verb)) { openPage(verb.toLowerCase(), rest || undefined); return say(verb); }
     if (verb === 'SYM' || verb === 'LOAD') { if (arg) { setSymbol({symbol: resolve(rest) || rest.toUpperCase()}); return; } return openFinder(); }

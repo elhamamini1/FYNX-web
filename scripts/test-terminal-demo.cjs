@@ -35,8 +35,9 @@ async function checkPreviews(frame) {
     lock.querySelector('[data-return]').click();
     return ids;
   });
-  assert.equal(new Set(checked.slice(0,21)).size,21);
-  assert.equal(checked.length,21+11+14+6);
+  assert.equal(new Set(checked.slice(0,22)).size,22);
+  assert.equal(checked[1],'perps');
+  assert.equal(checked.length,22+11+14+6);
 }
 
 async function exercise(browser,base,width,theme) {
@@ -102,8 +103,8 @@ async function exercise(browser,base,width,theme) {
     assert.equal(await item('#fx-main .tp:not(.demo-preview):visible').count(),10);
     assert.equal(await item('.fx-editing,#fx-page,[data-full],[data-markets]').count(),0);
     assert.equal(await item('#fx-quotes .fx-q').count(),17);
-    assert.equal(await item('#fx-deskbar-list .fx-desk').count(),22);
-    assert.equal(await item('#fx-deskbar-list .demo-lock').count(),21);
+    assert.equal(await item('#fx-deskbar-list .fx-desk').count(),23);
+    assert.equal(await item('#fx-deskbar-list .demo-lock').count(),22);
     assert.equal(await item('#fx-course-btn.demo-lock,#fx-course-m.demo-lock').count(),2);
     if (width>760 || iphone) {
       if (iphone) {
