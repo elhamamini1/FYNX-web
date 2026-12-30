@@ -117,6 +117,15 @@ html body.fx-intel-page .fx-main .fx-deck { color:var(--terminal-muted); }
 .fx-intel-page .fx-item .fx-item-move {border-top:1px solid var(--terminal-line);padding-top:12px}
 .fx-intel-page .fx-item b {font-size:20px;line-height:1.25}
 .fx-intel-page .fx-filters {flex-wrap:wrap;overflow:visible}
+.fx-intel-page .fx-archive-filters {margin-block:12px}
+.fx-intel-page .fx-empty a {display:inline-flex;align-items:center;min-height:44px}
+/* Defer layout and painting for long editions, keeping every link in the
+   document for browser Find, keyboard navigation and no-script readers. */
+@media screen {
+  .fx-intel-page .fx-item {content-visibility:auto;contain-intrinsic-block-size:auto 200px}
+  .fx-intel-page .fx-item[data-classes] {contain-intrinsic-block-size:auto 270px}
+  .fx-intel-page .fx-item a:focus-visible {outline:2px solid var(--terminal-green);outline-offset:-3px}
+}
 .fx-intel-page .fx-head .fx-byline {font-size:14px;line-height:1.6}
 @media(min-width:950px){.fx-intel-page .fx-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:540px){.fx-intel-page .fx-list{grid-template-columns:minmax(0,1fr)}.fx-intel-page .fx-filter{padding-inline:10px}.fx-intel-page .fx-hub-tools{margin-top:12px}}

@@ -175,9 +175,16 @@
         try {
           const value = await fetcher();
           if (value.status === 'unavailable') throw new Error('No valid records.');
-          if (key === 'quotes' && old && value.partial && now()-old.at < staleMs) {
-            for (const [symbol,q] of Object.entries(old.value.quotes)) {
-              if (!value.quotes[symbol] && now()-Date.parse(q.fetchedAt)<staleMs) value.quotes[symbol]={...q,saved:true};
+          if (key === 'quotes' && old && now() - old.at < staleMs) {
+            for (const [symbol, q] of Object.entries(old.value.quotes)) {
+              const incoming = value.quotes[symbol];
+              // Feeds can return a full but older batch after a retry. Preserve
+              // each newer observation only within its original fallback window.
+              if (incoming && Date.parse(incoming.asOf) >= Date.parse(q.asOf)) continue;
+              if (now() - Date.parse(q.fetchedAt) >= staleMs) continue;
+              value.quotes[symbol] = {...q, saved:true};
+              value.partial = true;
+              value.message = 'Some quotes are saved observations. Check the source time for each instrument.';
             }
           }
           const result = frozen(value); cache.set(key,{at:key.startsWith('briefing') ? Math.min(now(),Date.parse(result.fetchedAt) || now()) : now(),value:result}); persist(); return result;

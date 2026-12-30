@@ -45,14 +45,20 @@ function build(html, data) {
   return (html.slice(0, from + START.length) + rows(data) + html.slice(to))
     .replace(/<div id="fw-lead">[\s\S]*?<\/div>/,()=>'<div id="fw-lead">'+savedBrief(data)+'</div>');
 }
-/** The older of two snapshots never replaces the newer one. */
-const newest = data => Math.max(...Object.values(data.quotes).map(q => Date.parse(q.asOf)));
+// Each market has its own close. A newer crypto tick must never roll an ETF
+// back to a previous session, even if the snapshot as a whole is newer.
 async function refresh(previous, fetcher = fetch, now = Date.now()) {
   try {
     const response = await fetcher(SNAPSHOT, {signal: AbortSignal.timeout(20000)});
     if (!response.ok) throw Error('HTTP ' + response.status);
     const next = pick(await response.json(), now);
-    return newest(next) >= newest(previous) ? next : previous;
+    let changed = false;
+    for (const [symbol, quote] of Object.entries(next.quotes)) {
+      const saved = previous.quotes[symbol];
+      if (Date.parse(quote.asOf) < Date.parse(saved?.asOf)) next.quotes[symbol] = saved;
+      else if (quote.asOf !== saved?.asOf || quote.price !== saved.price || quote.changePercent !== saved.changePercent) changed = true;
+    }
+    return changed ? next : previous;
   } catch (error) {
     console.warn('Homepage prices: kept the saved, dated ones (' + error.message + ').');
     return previous;

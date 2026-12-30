@@ -63,3 +63,57 @@ test('redrawing a lesson preserves its decision memo without writing it to cours
   assert.equal(w.sessionStorage.length,0);
  } finally { dom.window.close(); }
 });
+
+test('course progress preserves open exercises, quiz drafts and the video across local and other-tab changes', t => {
+  const {JSDOM} = require('jsdom');
+  const dom = new JSDOM('<button id="path-large"></button><p id="path-status"></p><div id="path-list"></div><section id="path-view"></section>', {
+    url:'https://example.test/learn/paths#valuation', runScripts:'outside-only'
+  });
+  const w = dom.window, doc = w.document, key = 'fynx.desk.paths.v1';
+  t.after(() => w.close());
+  w.HTMLElement.prototype.scrollIntoView = () => {};
+  w.fetch = async () => ({json:async () => []});
+  for (const file of ['common','academy','learn-paths-data','exercises','learn-paths']) {
+    w.eval(fs.readFileSync(__dirname+'/../../assets/js/desk/'+file+'.js','utf8'));
+  }
+  const view = doc.querySelector('#path-view');
+  const [first,second] = view.querySelectorAll('[data-step]');
+  const draft = view.querySelectorAll('.dk-steps .fv input')[1], quiz = view.querySelector('.dk-quiz');
+  const video = view.querySelector('video'), lesson = first.closest('li').querySelector('details');
+  const course = w.FynxPaths.PATHS.find(p=>p.id==='valuation');
+  draft.value = '12.34';
+  quiz.elements.q0.value = '2';
+  lesson.open = false;
+  first.focus();
+  first.click();
+  assert.equal(doc.activeElement,first);
+  assert.equal(first.getAttribute('aria-pressed'),'true');
+  assert.equal(view.querySelectorAll('.dk-steps .fv input')[1].value,'12.34');
+  assert.equal(view.querySelector('.dk-quiz').elements.q0.value,'2');
+  assert.equal(view.querySelector('video'),video);
+  assert.equal(lesson.open,false);
+  const saved = JSON.parse(w.localStorage.getItem(key));
+  assert.deepEqual(saved.valuation,{steps:[first.dataset.step]});
+  saved.valuation.steps.push(second.dataset.step);
+  w.localStorage.setItem(key,JSON.stringify(saved));
+  w.dispatchEvent(new w.StorageEvent('storage',{key}));
+  assert.equal(second.getAttribute('aria-pressed'),'true');
+  assert.equal(view.querySelector('.dk-quiz'),quiz);
+  assert.equal(view.querySelector('video'),video);
+  assert.equal(quiz.elements.q0.value,'2');
+  assert.equal(lesson.open,false);
+  course.quiz.forEach((q,i)=>{ quiz.elements['q'+i].value=String(q.answer); });
+  quiz.dispatchEvent(new w.Event('submit',{cancelable:true}));
+  const stored = JSON.parse(w.localStorage.getItem(key));
+  assert.equal(stored.valuation.passed,true);
+  assert.deepEqual(stored.valuation.steps,[first.dataset.step,second.dataset.step]);
+  const percent = w.FynxPaths.progress(course,stored).percent;
+  assert.equal(view.querySelector('[role="progressbar"]').getAttribute('aria-valuenow'),String(percent));
+  for (const step of view.querySelectorAll('[data-step][aria-pressed=false]')) step.click();
+  assert.ok(view.querySelector('.dk-certificate'));
+  assert.equal(view.querySelector('[role="progressbar"]').getAttribute('aria-valuenow'),'100');
+  first.click();
+  assert.equal(view.querySelector('.dk-certificate'),null);
+  assert.match(view.querySelector('[data-cert]').textContent,/Quiz passed/);
+  assert.equal(view.querySelectorAll('.dk-steps .fv input')[1].value,'12.34');
+});

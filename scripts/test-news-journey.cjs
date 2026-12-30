@@ -84,3 +84,56 @@ test('a licensed earnings photo with a casino subject survives, a promotional ba
  assert.equal(R.present(photo).image?.url,photo.image.url);
  assert.equal(R.present({...photo,image:{...photo.image,alt:'Claim your bonus banner'}}).image,null);
 });
+
+test('a saved story outside the recent edition is reachable in the archive, including on Back',async t=>{
+  const key='fynx_intel_saved_v1', saved={id:'a'.repeat(12),url:'/intelligence/older-story/'};
+  async function listing(url,archive) {
+    const filter=archive?'':'<button data-intel-filter="all">All</button><button data-intel-filter="saved">Saved</button><a href="/intelligence/archive/">Archive</a>';
+    const old=archive?'<li data-intel-item data-search="older story"><a href="'+saved.url+'">Older</a></li>':'';
+    const dom=new JSDOM('<label><input data-intel-search></label>'+filter+'<p data-intel-count></p><p data-intel-empty hidden>No results</p>'+
+      '<ol><li data-intel-item data-search="new story"><a href="/intelligence/new-story/">New</a></li>'+old+'</ol>',{url,runScripts:'outside-only'});
+    const w=dom.window;
+    t.after(()=>w.close());
+    w.localStorage.setItem(key,JSON.stringify([saved]));
+    await tick();
+    w.eval(read('assets/js/intelligence.js'));
+    return w;
+  }
+  const hub=await listing('https://example.org/intelligence/?class=saved&q=older',false);
+  const link=hub.document.querySelector('[data-intel-empty] a');
+  assert.equal(link.href,'https://example.org/intelligence/archive/?class=saved&q=older');
+  const archive=await listing(link.href,true), d=archive.document;
+  assert.equal(d.querySelector('[aria-pressed=true]').textContent,'Saved');
+  assert.equal(d.querySelector('li:not([hidden]) a').pathname,saved.url);
+  assert.equal(d.querySelector('[data-intel-count]').textContent,'1 story matching “older”');
+  const changes=new archive.MutationObserver(()=>{});
+  changes.observe(d.querySelector('ol'),{subtree:true,attributes:true,attributeFilter:['hidden']});
+  d.querySelector('input').dispatchEvent(new archive.Event('input'));
+  assert.equal(changes.takeRecords().length,0,'An unchanged query must not rewrite every hidden story');
+  archive.localStorage.removeItem(key);
+  archive.dispatchEvent(new archive.PageTransitionEvent('pageshow',{persisted:true}));
+  assert.equal(d.querySelectorAll('li:not([hidden])').length,0);
+  d.querySelector('input').value='';
+  d.querySelector('[data-intel-filter=all]').click();
+  assert.equal(d.querySelectorAll('li:not([hidden])').length,2);
+  assert.equal(archive.location.search,'');
+});
+
+test('Opinion restores a shared topic and keeps keys, focus, URL and panel in sync',async t=>{
+  const dom=new JSDOM(read('opinion.html'),{url:'https://example.org/opinion?topic=culture',runScripts:'outside-only'});
+  const w=dom.window,d=w.document;
+  t.after(()=>w.close());
+  w.fetch=async()=>({ok:false});
+  w.eval(read('assets/js/fx-desks.js'));
+  await tick();
+  const selected=()=>d.querySelector('.fxo-tab[aria-selected=true]');
+  assert.equal(selected().textContent,'Culture');
+  for(const [key,topic,param] of [['ArrowLeft','Technology & Ideas','technology-ideas'],['Home','All',null],['ArrowLeft','Culture','culture'],['ArrowRight','All',null],['End','Culture','culture']]){
+    selected().dispatchEvent(new w.KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));
+    assert.equal(selected().textContent,topic);
+    assert.equal(new URL(w.location.href).searchParams.get('topic'),param);
+    assert.equal(d.activeElement,selected());
+    assert.equal(d.querySelectorAll('.fxo-tab[tabindex="0"]').length,1);
+    assert.equal(d.getElementById(selected().getAttribute('aria-controls')).getAttribute('aria-labelledby'),selected().id);
+  }
+});

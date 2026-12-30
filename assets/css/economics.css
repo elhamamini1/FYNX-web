@@ -65,7 +65,8 @@
  .md[data-market-page=economic-data] .md-catalog{max-height:190px;margin-top:6px}
  .md[data-market-page=economic-data] .md-catalog button{padding:9px 6px}
  .md[data-market-page=economic-data] .md-tools select,.md[data-market-page=economic-data] .md-tools input{font-size:16px}
- .md[data-market-page=economic-data] .md-graph>.md-tools label{flex-basis:132px}
+ .md[data-market-page=economic-data] .md-graph>.md-tools label{flex-basis:180px}
+ .md[data-market-page=economic-data] .md-graph>.md-tools label:first-child{flex:2 1 260px}
  .md[data-market-page=economic-data] .md-tabs button{padding:8px 10px}
  .md .eco-events .fc-row{font-size:13px}
 }

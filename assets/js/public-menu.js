@@ -1,7 +1,7 @@
 /* Enhance the existing Finance World header. The phone drawer retains its
    focus handling, language controls and authenticated account actions. */
 import './public-sections.js?v=20261228-billionaires-1';
-import {namePage} from './page-name.js?v=20261228-billionaires-1';
+import {namePage} from './page-name.js?v=20261229-fit-1';
 const {groups} = window.FynxSections;
 const make = (tag, cls, label) => {
   const el = document.createElement(tag);

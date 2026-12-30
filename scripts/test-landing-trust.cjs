@@ -19,6 +19,15 @@ test('a failed or older snapshot keeps the saved prices', async () => {
   assert.equal(await quotes.refresh(saved, reply(snapshot(9, '2026-12-20T15:00:00Z')), now), saved);
   assert.equal((await quotes.refresh(saved, reply(snapshot(11, '2026-12-27T10:00:00Z')), now)).quotes.SPY.price, 11);
 });
+test('newer crypto data cannot replace a more recent closing price with an older one', async () => {
+  const saved = quotes.pick(snapshot(10), now);
+  const mixed = snapshot(11, '2026-12-27T10:00:00Z');
+  mixed.quotes.SPY.asOf = '2026-12-22T10:00:00Z';
+  const result = await quotes.refresh(saved, async () => ({ok:true, json:async () => mixed}), now);
+  assert.deepEqual(result.quotes.SPY, saved.quotes.SPY);
+  assert.equal(result.quotes['BTC-USD'].price, 11);
+  assert.equal(saved.quotes['BTC-USD'].price, 10);
+});
 test('one missing live quote keeps its last dated row', async () => {
   const dom = new JSDOM('<body><div id="landingLiveNews"></div><p id="landingNewsStatus"></p><table><tbody id="landingQuoteRows">' + quotes.rows(quotes.pick(snapshot(), now)) + '</tbody></table><p id="landingQuoteStatus"></p></body>', {runScripts: 'outside-only', url: 'https://fynxnews.com/'}), w = dom.window;
   try {

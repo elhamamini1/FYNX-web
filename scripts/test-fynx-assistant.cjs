@@ -172,3 +172,16 @@ test('resetting a pending question keeps its late answer out of the new chat and
     assert.equal(JSON.parse(w.sessionStorage.getItem('fynx_assistant_log_v1')).length, 0);
   } finally { w.close(); }
 });
+
+test('a cancelled WebKit redirect has no body for the Assistant to mount into', () => {
+  const dom = new JSDOM('<!doctype html><html><head></head><body></body></html>', {
+    url:'https://fynxnews.com/dashboard', runScripts:'outside-only'
+  });
+  const w = dom.window;
+  try {
+    w.document.body.remove();
+    Object.defineProperty(w.document, 'readyState', {value:'interactive'});
+    assert.doesNotThrow(() => w.eval(fs.readFileSync(path.join(root, 'assets/js/fynx-assistant.js'), 'utf8')));
+    assert.equal(w.document.querySelector('.fa-root'), null);
+  } finally { w.close(); }
+});
