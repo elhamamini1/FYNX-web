@@ -26,7 +26,7 @@ for (const [name, engine, options, executablePath] of cases) {
         if (!src.startsWith(root + path.sep) || !fs.existsSync(src) || !fs.statSync(src).isFile()) return route.abort();
         return route.fulfill({path: src});
       });
-      await page.clock.setFixedTime(new Date('2026-12-29T15:00:00Z'));
+      await page.clock.setFixedTime(new Date('2026-12-31T15:00:00Z'));
       await page.addInitScript(theme => {
         localStorage.setItem('fynx.consent.v1', JSON.stringify({v: 1, at: new Date().toISOString(), personalization: false, analytics: false}));
         localStorage.setItem('fynx_theme', theme);
@@ -95,7 +95,63 @@ for (const [name, engine, options, executablePath] of cases) {
       }
       await page.goBack();
       assert.ok(page.url().includes('?product=insurance'));
-      await navigate('savings');
+      await navigate('payments');
+      const directory = page.locator('#provider-directory');
+      await directory.locator('summary').click();
+      await expectText('#provider-directory [role="status"]', /6 of 71/);
+      await button('More profiles').click();
+      await expectText('#provider-directory [role="status"]', /12 of 71/);
+      await directory.locator('input').fill('missing profile');
+      await expectText('#provider-directory [role="status"]', /No profiles match/);
+      assert.equal(await button('More profiles').count(), 0);
+      await button('Clear filters').click();
+      await page.getByLabel('Product type', {exact: true}).selectOption('payments');
+      await page.getByLabel('Sort profiles', {exact: true}).selectOption('date');
+      await expectText('#provider-directory [role="status"]', /2 of 2/);
+      await sizeOK();
+      if (process.env.COMPARE_DIRECTORY_CAPTURE) {
+        if (name === 'desktop') await page.evaluate(() => window.scrollTo(0, 0));
+        else await directory.locator('[role="status"]').evaluate(el => el.scrollIntoView({block: 'start'}));
+        await page.screenshot({path: path.join(process.env.COMPARE_DIRECTORY_CAPTURE, 'directory-' + name + '.png'), scale: 'css'});
+      }
+      await button('Use A · Stripe · Payment processors').click();
+      assert.equal(await page.locator('.cmp-provider select').first().inputValue(), 'stripe');
+      await directory.locator('summary').click();
+      await button('Use B · Square · Payment processors').click();
+      assert.equal(await page.locator('.cmp-provider select').last().inputValue(), 'square');
+      for (const [index, value] of ['10000', '100', '2.9', '0.30', '0', '3.3', '0.30', '0'].entries()) {
+        await page.locator('.cmp-form input').nth(index).fill(value);
+      }
+      await expectText('.cmp-result', /40.00 lower/);
+      await sizeOK();
+      await button('Save to browser').click();
+      await button('Reset inputs').click();
+      await button('Reopen saved').click();
+      await expectText('.cmp-result', /40.00 lower/);
+      if (process.env.COMPARE_DIRECTORY_CAPTURE) {
+        await page.locator('#desk-tool').evaluate(el => el.scrollIntoView({block: 'start'}));
+        await page.screenshot({path: path.join(process.env.COMPARE_DIRECTORY_CAPTURE, 'payments-' + name + '.png'), scale: 'css'});
+      }
+      await directory.locator('summary').click();
+      page.once('dialog', dialog => dialog.dismiss());
+      await button('Use A · Square · Payment processors').click();
+      assert.equal(await page.locator('.cmp-provider select').first().inputValue(), 'stripe');
+      await directory.locator('summary').click();
+      for (const id of ['business', 'business-banking', 'software', 'platforms', 'ira', 'robo', 'wealth', 'advisors', 'wallets', 'exchanges']) {
+        await navigate(id);
+        for (const field of await page.locator('.cmp-form input').all()) if (await field.inputValue() === '') await field.fill('1');
+        if (['robo', 'wealth', 'advisors'].includes(id)) {
+          await expectText('.cmp-result', /minimum is unmet/);
+          await amount.fill('500000');
+        }
+        await expectText('.cmp-result', /Equal|higher|lower/);
+        await sizeOK();
+      }
+      // The old form loses focus during a same-page switch. Its blur handler
+      // must never read APY inputs from a non-deposit comparison.
+      await page.locator('.cmp-form input').first().focus();
+      await page.evaluate(() => document.querySelector('.cmp-nav [href="?product=savings"]').click());
+      await expectText('.cmp-title', /Savings accounts/);
       // Exercise the real My Money store with a local stand-in for its sync transport.
       await page.evaluate(() => {
         const users = new Map(), subscribers = new Set();

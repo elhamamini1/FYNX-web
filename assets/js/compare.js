@@ -7,8 +7,101 @@
   const M = node ? require('./money/core.js') : root.FynxMoney;
   const P = node ? require('./property-calc.js') : root.FynxPropertyCalc;
   const {checked, expires, ratesValid, rateFor, terms} = node ? require('./compare-rates.js') : root.FynxCompareRates;
-  const source = (id, name, url, feature, check, terms = {}) => ({id, name, url, feature, check, ...terms});
+  const source = (id, name, url, feature, check, terms = {}) =>
+    ({id, name, url, feature, check, observed: '2026-12-29', ...terms});
+  // Keep static product observations separate from expiring deposit yields.
+  // Never apply example, promotional, tiered or quote-only fees to a reader's scenario.
+  const profile = (id, name, url, feature, check, minimumAssets) =>
+    source(id, name, url, feature, check, {observed: '2026-12-31', minimumAssets});
   const providers = {
+    business: [
+      profile('bofa', 'Bank of America', 'https://www.bankofamerica.com/smallbusiness/business-financing/unsecured-business-loans/',
+        'The unsecured business loan has equal monthly payments over one to five years. The listed origination fee is $150.',
+        'Check the credit criteria. The bank lists two years under current ownership and $100,000 in prior-year business revenue as minimums.'),
+      profile('usbank', 'U.S. Bank', 'https://www.usbank.com/business-banking/business-lending/business-loans.html',
+        'Quick Loans include unsecured borrowing up to $50,000. The bank also lists larger business term loans.',
+        'Ask a banker which product fits the amount. Confirm a fixed monthly schedule, any guarantee and all closing fees.')
+    ],
+    'business-banking': [
+      profile('chase', 'Chase', 'https://www.chase.com/business/banking/checking/business-complete-banking',
+        'Business Complete Banking includes digital invoicing and check monitoring. A $2,000 minimum daily ending balance is one way to waive the $15 monthly fee.',
+        'Ask the branch about other waivers and check separate card processing and wire fees.'),
+      profile('wells', 'Wells Fargo', 'https://www.wellsfargo.com/biz/checking/',
+        'Initiate Business Checking includes mobile deposit and bill pay. A $2,000 minimum daily balance is one way to waive the $15 monthly fee.',
+        'Check the fee period and combined balance rules. Price cash deposits and transactions above any allowance.')
+    ],
+    payments: [
+      profile('square', 'Square', 'https://squareup.com/us/en/pricing',
+        'Square Free lists online processing at 3.3% plus $0.30 per payment. The advertised plan has no monthly location charge.',
+        'In-person payments use different pricing. Check the plan and sales channel for each location.'),
+      profile('stripe', 'Stripe', 'https://stripe.com/us/pricing',
+        'Standard online processing for a successful domestic card payment lists a 2.9% fee plus $0.30.',
+        'Ask about custom pricing, foreign cards and optional services. Reconcile disputes and refunds separately.')
+    ],
+    software: [
+      profile('intuit', 'Intuit QuickBooks', 'https://quickbooks.intuit.com/pricing/',
+        'QuickBooks plans include income and expense tracking. The number of users and access to priority support vary by plan.',
+        'Check whether the people handling payroll, reports and invoices need extra access. Price payment processing separately.'),
+      profile('xero', 'Xero', 'https://www.xero.com/us/pricing-plans/',
+        'U.S. plans list no per-user license fees. The pricing page links to Xero Central for help.',
+        'Check invoice and bill limits on the chosen tier and the monthly charge after any introductory discount.')
+    ],
+    platforms: [
+      profile('schwab', 'Schwab thinkorswim', 'https://www.schwab.com/trading/thinkorswim',
+        'The charting tools include technical studies and drawing tools. The paperMoney simulation runs across thinkorswim platforms.',
+        'Compare web and desktop features. Confirm account permissions and data subscriptions before relying on a simulated workflow.'),
+      profile('fidelity', 'Fidelity Trader+', 'https://www.fidelity.com/investing/trading-platforms',
+        'Fidelity Trader+ includes customizable layouts, real-time quotes and options research. Platforms include mobile, web and desktop.',
+        'The desktop version requires a Windows or Mac download. Check trading fees separately.')
+    ],
+    exchanges: [
+      profile('coinbase', 'Coinbase', 'https://help.coinbase.com/en/coinbase/trading-and-funding/pricing-and-fees/fees',
+        'Simple orders include a spread. The U.S. trade details show the fee and spread before you submit an order.',
+        'Check the preview for your funding method and region. Sending funds off the platform may add a network charge.'),
+      profile('kraken', 'Kraken', 'https://www.kraken.com/features/fee-schedule',
+        'The fee schedule separates instant purchases from other order types. Instant purchase prices include a variable spread.',
+        'Check the small-order fee, funding charge and state availability. A trading fee waiver can still leave a spread.')
+    ],
+    wallets: [
+      profile('metamask', 'MetaMask', 'https://metamask.io/',
+        'The wallet offers token swaps across multiple networks. Some services depend on region.',
+        'Confirm the network and token contract independently. Check both the swap quote and network cost before signing.'),
+      profile('trust', 'Trust Wallet', 'https://trustwallet.com/',
+        'The self-custody wallet runs on mobile and in a browser. Its site links to a support center.',
+        'Check the recovery process and third-party charges. Never share recovery words with anyone offering support.')
+    ],
+    ira: [
+      profile('schwab', 'Charles Schwab', 'https://www.schwab.com/ira/traditional-ira',
+        'The traditional IRA has no minimum opening deposit. Schwab offers retirement planning calculators.',
+        'Check investment minimums and the conditions on commission-free online equity trades.'),
+      profile('fidelity', 'Fidelity', 'https://www.fidelity.com/retirement-ira/traditional-ira',
+        'The self-directed traditional IRA has no opening fee or minimum. A managed option is also available.',
+        'Confirm which service you are pricing. Managed accounts can add advisory fees.')
+    ],
+    robo: [
+      profile('fidelity', 'Fidelity Go', 'https://www.fidelity.com/managed-accounts/fidelity-go/overview',
+        'Automated mutual fund investing starts at $10. At $25,000 the service adds financial coaching.',
+        'The advisory fee moves from zero below $25,000 to 0.35% per year at or above that balance. Check the tier for your full account.', 10),
+      profile('schwab', 'Schwab Intelligent Portfolios', 'https://www.schwab.com/intelligent-portfolios',
+        'The program automatically rebalances and lists a $5,000 starting minimum. It charges no advisory fee.',
+        'Include ETF expenses. A required cash allocation can also affect returns and generates revenue for Schwab Bank.', 5000)
+    ],
+    wealth: [
+      profile('fidelity', 'Fidelity Wealth Services', 'https://www.fidelity.com/wealth-management/overview',
+        'The program offers financial planning with professional portfolio management. The listed account investment minimum is $50,000.',
+        'Access to a dedicated advisor has separate criteria. Confirm the managed assets, fees and which decisions remain yours.', 50000),
+      profile('schwab', 'Schwab Wealth Advisory', 'https://www.schwab.com/wealth-advisory',
+        'A team supports the advisory relationship. The program is non-discretionary, so you retain investment decisions.',
+        'Ask a financial consultant for the current minimum, fee schedule and a list of services outside the agreement.')
+    ],
+    advisors: [
+      profile('merrill', 'Merrill Guided Investing', 'https://www.merrilledge.com/investing/merrill-guided-investing',
+        'The advisor version includes individual planning and an online dashboard. Its investment minimum is $20,000 for growth and $50,000 for income strategies.',
+        'The advisor version lists a 0.85% annual program fee. Check strategy minimums, fund costs and any other charges.', 20000),
+      profile('vanguard', 'Vanguard Personal Advisor Select', 'https://investor.vanguard.com/advice/personal-financial-advisor',
+        'A dedicated financial planner helps develop the investment strategy. The listed minimum is $500,000 in enrolled assets.',
+        'The published annual advisory charge is $30 per $10,000. Check eligible assets and add underlying fund expenses separately.', 500000)
+    ],
     savings: [
       source('marcus', 'Marcus', 'https://www.marcus.com/us/en/savings/high-yield-savings',
         'Online Savings has no minimum deposit or account fees.', 'The APY can change. Check balance limits and transfer timing.'),
@@ -138,8 +231,9 @@
     warranty: [
       source('ahs', 'American Home Shield', 'https://www.ahs.com/plans/shieldgold/',
         'ShieldGold includes kitchen and laundry appliances as well as home systems.', 'Read the service fee, coverage limits and exclusions for modifications.'),
-      source('firstam', 'First American', 'https://homewarranty.firstam.com/homeowner/pricing-and-plans',
-        'Plans range from Starter to Premium, with additional coverage available for selected items.', 'Read the local sample contract. Confirm optional appliances and the service fee before ordering.')
+      profile('firstam', 'First American', 'https://www.firstam.com/',
+        'Home warranty coverage can include heating, plumbing and appliances. See Home Warranty on the provider site.',
+        'Ask for a local sample contract. Check which appliances require a separate add-on and confirm the service fee before ordering.')
     ],
     brokers: [
       source('schwab', 'Charles Schwab', 'https://www.schwab.com/pricing',
@@ -150,9 +244,23 @@
   };
 
   const types = {savings: 'deposit', checking: 'checking', cd: 'deposit', 'money-market': 'deposit', cards: 'cards',
+    business: 'loan', 'business-banking': 'businessBank', payments: 'processing', software: 'software',
+    platforms: 'brokers', exchanges: 'exchange', wallets: 'wallet', ira: 'management', robo: 'management',
+    wealth: 'management', advisors: 'management',
     mortgage: 'loan', personal: 'loan', student: 'loan', auto: 'loan', insurance: 'insurance', life: 'life', brokers: 'brokers',
     debt: 'debt', credit: 'credit', tax: 'tax', home: 'property', renters: 'property', travel: 'travel', pet: 'pet', warranty: 'warranty'};
   const guides = {
+    business: ['Compare fixed-rate, fully amortizing business term loans only. Exclude credit lines, balloon payments and revenue-based repayment.', 'Review ways to raise capital', '/corporate-finance/raising-capital'],
+    'business-banking': ['Price the same year of account activity. Count the months you expect to miss the fee waiver on each account.', 'Review working capital', '/corporate-finance/working-capital'],
+    payments: ['Use the same online domestic card sales and transaction count. Enter a fixed charge of thirty cents as 0.30. Leave out discounts that will expire.', 'Plan a business budget', '/corporate-finance/business-budget'],
+    software: ['Match the same number of users and features. Include migration, payroll, integrations and extra support in the other fees.', 'Plan software spending', '/corporate-finance/business-budget'],
+    platforms: ['Match listed U.S. stocks and options activity. Add platform subscriptions, data and estimated slippage under other monthly costs.', 'Check trading costs', '/tools/trading-costs'],
+    exchanges: ['Compare quotes for the same asset and trade size at the same time. Count a spread only once. Never enter an account number or credential.', 'Review trading costs', '/tools/trading-costs'],
+    wallets: ['Compare the same network and transfer type. Use a USD estimate of network and service charges. Never enter an address, private key or recovery phrase.', 'Check account security', '/personal-finance/security-checkup'],
+    ira: ['Compare traditional IRAs using the same investment mix. Include trading and account fees. The worksheet excludes tax effects and contribution rules.', 'Explore retirement accounts', '/personal-finance/retirement-accounts'],
+    robo: ['Confirm the balance tier, cash allocation and coaching access. Use the advisory rate for the full balance and the weighted fund expense ratio.', 'Project long-term costs', '/personal-finance/advisor-costs'],
+    wealth: ['Check which accounts are under management and who authorizes trades. Use the effective annual fee across all tiers on the same balance.', 'Model long-term fees', '/personal-finance/advisor-costs'],
+    advisors: ['Match the scope of advice and meeting frequency. Enter flat or hourly charges for the year under other fees. Confirm investment minimums first.', 'Compare advice over time', '/personal-finance/advisor-costs'],
     savings: ['Compare annual percentage yields (APYs) on the same balance. Exclude temporary bonuses.', 'Set a savings goal', '/personal-finance/savings-goals'],
     checking: ['Include charges for the ATMs you use and deductions for reimbursements. This comparison covers fees only.', 'Plan a monthly budget', '/personal-finance/budgeting'],
     cd: ['Match the CD term and plan for the whole holding period. Only matching terms fill the APY fields automatically.', 'Model a deposit', '/personal-finance/deposit-calculator'],
@@ -179,8 +287,56 @@
   const percent = label => field(label, 0, 100);
   const count = label => field(label, 0, 1e6, true, 0);
   const term = initial => field('Term in months', 1, 600, true, initial);
+  const subscription = {
+    common: {months: field('Months of access', 1, 120, true, 12)},
+    offer: {monthly: field('Monthly subscription ($)'), other: fee('Other fees over this period ($)')},
+    metric: 'Cost for the period',
+    run: ({months}, {monthly, other}) => [monthly * months + other, ['Subscription', monthly * months], ['Other fees', other]]
+  };
   // Common inputs are shared so both columns always represent the same scenario.
   const models = {
+    businessBank: {
+      common: {transactions: count('Transactions per month')},
+      offer: {monthly: field('Monthly fee ($)'), charged: field('Months charged per year', 0, 12, true, 12),
+        included: count('Included per month'), excess: field('Per excess transaction ($)', 0, 10000), other: fee('Other yearly fees ($)')},
+      metric: 'Annual banking costs', detail: 'For each month, only transactions beyond the allowance incur a charge. Fee waivers reduce the service charge alone. Include wires and cash handling in yearly fees.',
+      run: ({transactions}, {monthly, charged, included, excess, other}) => {
+        const service = monthly * charged, usage = 12 * Math.max(0, transactions - included) * excess;
+        return [service + usage + other, ['Service fees', service], ['Excess activity', usage], ['Other fees', other]];
+      }
+    },
+    processing: {
+      common: {sales: field('Monthly sales ($)', 0.01), transactions: field('Payments per month', 1, 1e6, true)},
+      offer: {rate: percent('Processing rate (%)'), fixed: field('Per payment ($)', 0, 10000), monthly: fee('Monthly plan ($)')},
+      metric: 'Monthly processing costs', detail: 'Percentage of gross sales plus a fixed charge per successful payment and one monthly plan. Excludes refunds, disputes and per-payment rounding differences.',
+      run: ({sales, transactions}, {rate, fixed, monthly}) => {
+        const processing = sales * rate / 100 + transactions * fixed;
+        return [processing + monthly, ['Payment fees', processing], ['Plan', monthly], ['Sales after fees', sales - processing - monthly]];
+      }
+    },
+    exchange: {
+      common: {trade: field('Value per order ($)', 0.01), orders: field('Orders per month', 1, 1e6, true)},
+      offer: {rate: percent('Trading fee (%)'), spread: percent('One-way spread cost (%)'), fixed: field('Other fees per order ($)', 0, 10000), monthly: fee('Other monthly costs ($)')},
+      metric: 'Monthly trading costs', detail: 'Both percentages use the same order value. For a flat quoted fee, set the matching percentage to zero. Include funding or withdrawal charges separately. Excludes market moves.',
+      run: ({trade, orders}, {rate, spread, fixed, monthly}) => {
+        const fees = (trade * rate / 100 + fixed) * orders, cost = trade * spread / 100 * orders;
+        return [fees + cost + monthly, ['Trading and order fees', fees], ['Spread', cost], ['Other costs', monthly]];
+      }
+    },
+    wallet: {
+      common: {transfers: field('Transfers per month', 1, 10000, true)},
+      offer: {network: field('Network per transfer ($)'), service: field('Service per transfer ($)'), setup: fee('Initial costs ($)')},
+      metric: 'First-year transfer costs', detail: 'Twelve months of identical transfers plus one setup cost. Network fees and token values can change. Include swaps or conversion spreads only if part of every transfer.',
+      run: ({transfers}, {network, service, setup}) => [12 * transfers * (network + service) + setup,
+        ['Network', 12 * transfers * network], ['Service', 12 * transfers * service], ['Setup', setup]]
+    },
+    management: {
+      common: {balance: field('Invested balance ($)', 0.01)},
+      offer: {advisory: percent('Advisory fee per year (%)'), funds: percent('Fund expenses per year (%)'), other: fee('Other annual fees ($)')},
+      metric: 'One year of fees', detail: 'Assume the opening balance stays constant for a year. Apply the effective advisory rate and weighted fund expenses separately. Enter zero where inapplicable. Excludes performance, taxes and the cost of holding cash.',
+      run: ({balance}, {advisory, funds, other}) => [balance * (advisory + funds) / 100 + other,
+        ['Advisory', balance * advisory / 100], ['Fund expenses', balance * funds / 100], ['Other fees', other]]
+    },
     deposit: {
       common: {amount: field('Starting balance ($)', 0.01), months: term(12)},
       offer: {apy: percent('APY (%)'), fee: fee('Monthly fee ($)')},
@@ -241,12 +397,8 @@
         return [paid, ['Monthly outlay', payment + fee], ['Agency fees', fees], ['Above principal', paid - balance]];
       }
     },
-    credit: {
-      common: {months: field('Months of access', 1, 120, true, 12)},
-      offer: {monthly: field('Monthly subscription ($)'), other: fee('Other fees over this period ($)')},
-      metric: 'Cost for the period', detail: 'Monthly price throughout the period plus any separate charges. An alert service may cover fewer bureaus than a manual report request.',
-      run: ({months}, {monthly, other}) => [monthly * months + other, ['Subscription', monthly * months], ['Other fees', other]]
-    },
+    credit: {...subscription, detail: 'Monthly price throughout the period plus any separate charges. An alert service may cover fewer bureaus than a manual report request.'},
+    software: {...subscription, detail: 'Full monthly price for the selected team times months of access, plus one total for extras. Divide yearly prices by twelve and check cancellation terms.'},
     tax: {
       common: {states: field('State returns', 0, 60, true)},
       offer: {federal: field('Federal filing ($)'), state: field('Average per state return ($)'), support: fee('Support and other fees ($)')},
@@ -331,7 +483,30 @@
     const lead = !difference ? '' : ((difference > 0) === !!model.higher ? 'A' : 'B');
     return {values, lead, difference: Math.abs(difference)};
   }
-  if (node) { module.exports = {ratesValid, rateFor, nationalRate, balances, providers, guides, models, modelFor, comparison, parse}; return; }
+  const synonyms = {
+    savings: 'banks high yield hysa apy', checking: 'banks', cd: 'banks cds', 'money-market': 'banks mma',
+    brokers: 'brokerage accounts', ira: 'retirement accounts', robo: 'robo advisors advisers automated',
+    advisors: 'advisers financial planning', wealth: 'platforms', wallets: 'cryptocurrency', exchanges: 'cryptocurrency',
+    software: 'accounting invoicing', business: 'small business', 'business-banking': 'banks business checking'
+  };
+  const normalize = value => value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  function profiles(titles, product = '', query = '', order = 'name') {
+    const words = normalize(query).split(' ');
+    const rows = Object.entries(titles).flatMap(([key, title]) => {
+      if (product && key !== product) return [];
+      return providers[key].filter(p => {
+        const text = normalize([title, synonyms[key], p.name, p.feature, p.check].join(' '));
+        return words.every(word => text.includes(word));
+      }).map(p => ({key, title, p}));
+    });
+    const byName = (a, b) => a.p.name.localeCompare(b.p.name, 'en') || a.title.localeCompare(b.title, 'en');
+    return rows.sort((a, b) => {
+      if (order === 'product') return a.title.localeCompare(b.title, 'en') || byName(a, b);
+      if (order === 'date') return b.p.observed.localeCompare(a.p.observed) || byName(a, b);
+      return byName(a, b);
+    });
+  }
+  if (node) { module.exports = {ratesValid, rateFor, nationalRate, balances, providers, guides, models, modelFor, comparison, parse, profiles}; return; }
 
   const {el, link} = root.FynxDesk, {Store, KEY} = root.FynxMoneyStore;
   const host = document.getElementById('desk-tool');
@@ -426,6 +601,86 @@
   });
   root.addEventListener('popstate', openProduct);
 
+  // Find documented providers without persisting queries or adding personal inputs to URLs.
+  function providerDirectory() {
+    const directory = document.getElementById('provider-directory');
+    if (!directory) return;
+    const search = el('input', {type: 'search', autocomplete: 'off', maxlength: 96, placeholder: 'Try “IRA” or “high yield”'});
+    const product = select('Product type', [['', 'All products'], ...Object.entries(titles).sort((a, b) => a[1].localeCompare(b[1], 'en'))], '');
+    const order = select('Sort profiles', [['name', 'Provider A–Z'], ['product', 'Product A–Z'], ['date', 'Recently checked']], 'name');
+    const status = el('p', {role: 'status', class: 'cmp-guide'});
+    const list = el('ul', {class: 'cmp-profile-list'});
+    const more = action('More profiles', () => {
+      const start = list.children.length;
+      append();
+      list.children[start]?.querySelector('a')?.focus();
+    }, 'secondary');
+    const controls = el('div', {class: 'cmp-filters'},
+      el('label', null, 'Provider or feature', search), el('label', null, 'Product type', product), el('label', null, 'Sort profiles', order),
+      action('Clear filters', () => {
+        search.value = product.value = '';
+        order.value = 'name';
+        refresh();
+        search.focus();
+      }, 'secondary'));
+    let rows = [];
+    function choose(id, p, i) {
+      const state = drafts.get(id) || fresh(id), side = state.sides[i];
+      if (side.id !== p.id) {
+        const original = startingSide(id, provider(id, side.id));
+        const edited = side.manualAPY || Object.keys(side.raw).some(field => field !== 'apy' && side.raw[field] !== original.raw[field]);
+        if (edited && !confirm('Replace your inputs for ' + titles[id] + ' in column ' + sideIDs[i] + '?')) return;
+        state.sides[i] = startingSide(id, p);
+      }
+      drafts.set(id, state);
+      if (key === id) paint(state);
+      else navigate(id);
+      directory.open = false;
+      host.scrollIntoView({block: 'start'});
+      host.querySelectorAll('.cmp-provider select')[i].focus({preventScroll: true});
+    }
+    function append() {
+      const start = list.children.length;
+      for (const {key: id, title, p} of rows.slice(start, start + 6)) {
+        const buttons = sideIDs.map((column, i) => {
+          const button = action('Use ' + column, () => choose(id, p, i), 'secondary');
+          button.setAttribute('aria-label', 'Use ' + column + ' · ' + p.name + ' · ' + title);
+          return button;
+        });
+        list.append(el('li', null,
+          el('div', null, link(p.name, p.url, true), el('span', null, title), observed(p)),
+          el('p', null, p.feature, el('span', null, p.check)),
+          el('div', {class: 'cmp-profile-actions'}, buttons)));
+      }
+      status.textContent = rows.length ? 'Showing ' + list.children.length + ' of ' + rows.length + ' matching profiles.' :
+        'No profiles match. Try another provider or clear the product filter.';
+      more.hidden = list.children.length >= rows.length;
+    }
+    function refresh() {
+      rows = profiles(titles, product.value, search.value, order.value);
+      list.replaceChildren();
+      append();
+    }
+    search.addEventListener('input', refresh);
+    product.addEventListener('change', refresh);
+    order.addEventListener('change', refresh);
+    directory.append(el('p', {class: 'cmp-guide'}, 'Choose A or B to set the provider in that column. Enter your verified quote for any blank costs. Compare providers within the same product. ',
+      link('How we compare', '#comparison-method')), controls, status, list, more);
+    directory.hidden = false;
+    // Populate before the first toggle. Keep filters and expanded results when reopening.
+    refresh();
+    function followFragment() {
+      if (location.hash !== '#provider-directory') return;
+      directory.open = true;
+      directory.scrollIntoView({block: 'start'});
+    }
+    root.addEventListener('hashchange', followFragment);
+    followFragment();
+  }
+  function observed(p) {
+    return el('time', {datetime: p.observed}, 'Checked ' + p.observed);
+  }
+
   // Show the same published weekly survey as the property calculators without
   // treating a national average as a mortgage quote for either provider.
   async function mortgageBenchmarks(box) {
@@ -451,11 +706,12 @@
   }
 
   function paint(state) {
-    const product = key, model = modelFor(key), [guide, tool, path] = guides[key];
+    // Removing a focused input can fire blur after navigation has already changed the active product.
+    const product = key, model = modelFor(product), [guide, tool, path] = guides[product];
     clearTimeout(expiryTimer);
-    showingSnapshots = types[key] === 'deposit' && ratesValid();
+    showingSnapshots = types[product] === 'deposit' && ratesValid();
     if (showingSnapshots) expiryTimer = setTimeout(openProduct, Math.max(0, expires - Date.now() + 1));
-    const title = el('div', {class: 'cmp-title'}, el('h2', null, titles[key]), el('span', null, 'U.S. · USD'));
+    const title = el('div', {class: 'cmp-title'}, el('h2', null, titles[product]), el('span', null, 'U.S. · USD'));
     const inputs = [], sideHosts = [], reviewHosts = [];
     const summary = el('div', {class: 'cmp-result', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true'});
     const message = el('p', {class: 'cmp-message', role: 'status'});
@@ -463,11 +719,11 @@
     const notes = el('div', {class: 'cmp-terms'});
     const bankRates = el('details', {class: 'cmp-rates'});
     const benchmark = el('p', {class: 'cmp-benchmark'});
-    if (types[key] === 'deposit') {
+    if (types[product] === 'deposit') {
       bankRates.append(el('summary', null, 'Browse all rates and terms'));
       if (showingSnapshots) {
         const list = el('div');
-        for (const p of providers[key]) {
+        for (const p of providers[product]) {
           const snapshots = (product === 'cd' ? terms(p.id) : ['']).map(term => [term, rateFor(product, p, term)]).filter(pair => pair[1] !== undefined);
           for (const [months, apy] of snapshots) {
             const pick = i => {
@@ -494,11 +750,11 @@
         bankRates.append(el('p', null, 'Advertised base APYs observed ' + checked + '. Choosing a rate resets that column. CD terms apply to both columns.'), list);
       } else {
         bankRates.append(el('p', null, 'No recent APY snapshots. Check a provider and enter the rate you find.'),
-          el('div', {class: 'cmp-related'}, providers[key].map(p => link(p.name, p.url, true))));
+          el('div', {class: 'cmp-related'}, providers[product].map(p => link(p.name, p.url, true))));
       }
     }
     const errors = el('div', {class: 'cmp-warnings'});
-    const form = el('div', {class: 'cmp-form', role: 'group', 'aria-label': titles[key] + ' comparison'});
+    const form = el('div', {class: 'cmp-form', role: 'group', 'aria-label': titles[product] + ' comparison'});
     const say = text => { message.textContent = text; };
     function inputGroup(fields, raw, side) {
       return el('div', {class: side ? 'cmp-fields' : 'cmp-common'}, Object.entries(fields).map(([name, f]) => {
@@ -519,10 +775,10 @@
       }));
     }
     function sideBox(id, i) {
-      const side = state.sides[i], p = provider(key, side.id);
-      const chooser = select(id + ' · Provider', [...providers[key], own].map(p => [p.id, p.name]), side.id);
+      const side = state.sides[i], p = provider(product, side.id);
+      const chooser = select(id + ' · Provider', [...providers[product], own].map(p => [p.id, p.name]), side.id);
       chooser.addEventListener('change', () => {
-        state.sides[i] = startingSide(key, provider(key, chooser.value));
+        state.sides[i] = startingSide(product, provider(product, chooser.value));
         paint(state);
         host.querySelectorAll('.cmp-provider select')[i].focus({preventScroll: true});
       });
@@ -530,8 +786,10 @@
         el('label', null, el('span', null, el('b', null, id), ' Provider'), chooser));
       const note = el('div', {class: 'cmp-source'});
       sideHosts.push(note);
-      reviewHosts.push(el('section', {class: 'cmp-review'}, el('h3', null, id + ' · ' + p.name), el('p', null, p.feature), el('p', null, p.check),
-        p.url ? link('Provider terms', p.url, true) : null));
+      reviewHosts.push(el('section', {class: 'cmp-review'}, el('h3', null, id + ' · ' + p.name),
+        el('p', null, el('strong', null, p.url ? 'Feature ' : 'Quote '), p.feature),
+        el('p', null, el('strong', null, 'Check '), p.check),
+        p.url ? el('div', null, link('Provider terms', p.url, true), observed(p)) : null));
       return el('section', {'aria-label': id + ' · ' + p.name}, sourceDetails, note, inputGroup(model.offer, side.raw, id));
     }
     const common = inputGroup(model.common, state.common);
@@ -545,10 +803,10 @@
           link('FDIC data via FRED', 'https://fred.stlouisfed.org/release/tables?eid=1217866&rid=317', true));
       }
       state.sides.forEach((side, i) => {
-        const p = provider(key, side.id);
-        const rate = rateFor(key, p, months);
+        const p = provider(product, side.id);
+        const rate = rateFor(product, p, months);
         const text = [];
-        if (types[key] === 'deposit') {
+        if (types[product] === 'deposit') {
           const field = inputs.find(item => item.side === sideIDs[i] && item.name === 'apy');
           if (!side.manualAPY) {
             side.raw.apy = rate === undefined ? '' : rate.toFixed(2);
@@ -559,6 +817,7 @@
           if (side.manualAPY && rate !== undefined) text.push(el('span', null, 'Using your input'));
         }
         if (p.min) text.push(el('span', null, money(p.min) + ' minimum'));
+        if (p.minimumAssets) text.push(el('span', null, money(p.minimumAssets) + ' to invest'));
         if (p.url) text.push(link('Check terms', p.url, true));
         const target = sideHosts[i];
         const token = text.map(node => node.textContent).join('|');
@@ -580,8 +839,8 @@
         if (v === null) missing.push(input);
         else (side ? sides[sideIDs.indexOf(side)] : shared)[name] = v;
       }
-      const below = state.sides.map(s => provider(key, s.id)).filter(p => shared.amount < p.min);
-      errors.replaceChildren(...below.map(p => el('p', null, p.name + ' requires ' + money(p.min) + ' or more. Adjust the deposit or choose another provider.')));
+      const below = state.sides.map(s => provider(product, s.id)).filter(p => shared.amount < p.min || shared.balance < p.minimumAssets);
+      errors.replaceChildren(...below.map(p => el('p', null, p.name + ' requires ' + money(p.min || p.minimumAssets) + ' or more. Adjust the balance or choose another provider.')));
       const warnings = missing.length || !model.check ? [] : sides.map((side, i) => {
         const problem = model.check(shared, side);
         return problem && sideIDs[i] + ' · ' + problem;
@@ -593,16 +852,16 @@
         return false;
       }
       if (missing.length || below.length) {
-        summary.replaceChildren(el('strong', null, model.metric), el('p', null, below.length ? 'A deposit minimum is unmet.' :
+        summary.replaceChildren(el('strong', null, model.metric), el('p', null, below.length ? 'A product minimum is unmet.' :
           'Complete the fields to compare both offers. Use 0 when a fee does not apply.'));
         if (required) (missing[0] || inputs[0].input).focus();
         return false;
       }
-      const {values, lead, difference} = comparison(key, shared, sides);
+      const {values, lead, difference} = comparison(product, shared, sides);
       const top = Math.max(...values.map(row => Math.abs(row[0])));
       const result = lead ? lead + ' is ' + money(difference) + (model.higher ? ' higher' : ' lower') : 'Equal for this scenario';
       const groups = values.map(([value, ...detail], i) => el('section', null,
-        el('span', null, sideIDs[i] + ' · ' + provider(key, state.sides[i].id).name),
+        el('span', null, sideIDs[i] + ' · ' + provider(product, state.sides[i].id).name),
         el('strong', null, money(value)),
         el('div', {class: 'cmp-track', 'aria-hidden': 'true'}, el('i', {class: value < 0 ? 'negative' : '', style: 'width:' + (top ? 100 * Math.abs(value) / top : 0) + '%'})),
         detail.map(([label, n]) => el('div', {class: 'cmp-item'}, el('span', null, label), el('span', null, money(n))))));
@@ -621,7 +880,8 @@
       for (const name of ['Home', 'Renters', 'Pet', 'Travel', 'Warranty']) related.append(link(name, '/personal-finance/insurance#compare-' + name.toLowerCase()));
     }
     notes.append(el('h3', null, 'How to read the estimate'), el('p', null, model.detail), el('p', null,
-      'All numbers are editable. Review the ' + checked + ' terms below and replace assumptions with your own figures. Changing a provider resets that column.'));
+      'All numbers are editable. Check the dated terms below and enter your own figures. Changing a provider resets that column. ',
+      link('How we compare', '#comparison-method')));
     const modeInfo = el('p', {class: 'cmp-storage'});
     const personal = el('div', {class: 'cmp-personal'});
     function offerBalances(location) {
@@ -732,5 +992,6 @@
     }
   });
   openProduct();
+  providerDirectory();
   connect();
 })(typeof window === 'undefined' ? globalThis : window);

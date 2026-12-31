@@ -7,10 +7,12 @@ const html = fs.readFileSync(require.resolve('../compare.html'), 'utf8');
 
 test('comparison menu, calculators and direct provider sources agree', () => {
   const links = [...html.matchAll(/href="\?product=([a-z-]+)"/g)].map(m => m[1]);
-  assert.equal(links.length, 20);
+  assert.equal(links.length, 31);
   assert.deepEqual(links.sort(), Object.keys(C.providers).sort());
   assert.deepEqual(links, Object.keys(C.guides).sort());
+  const routes = new Set(Object.values(require('../assets/config/url-routes.json')));
   for (const key of links) {
+    assert.ok(routes.has(C.guides[key][2].split('#')[0]), key + ' guide');
     assert.ok(C.modelFor(key)?.run);
     assert.ok(C.providers[key].length >= 2);
     assert.equal(new Set(C.providers[key].map(p => p.id)).size, C.providers[key].length);
@@ -19,8 +21,61 @@ test('comparison menu, calculators and direct provider sources agree', () => {
       assert.equal(u.protocol, 'https:');
       assert.equal(u.search, '');
       assert.ok(p.feature && p.check);
+      assert.match(p.observed, /^\d{4}-\d\d-\d\d$/);
     }
   }
+});
+
+test('provider directory filters, sorts and leaves default scenarios in their original order', () => {
+  const titles = Object.fromEntries([...html.matchAll(/href="\?product=([a-z-]+)">([^<]+)</g)].map(m => [m[1], m[2]]));
+  assert.equal(C.profiles(titles).length, 71);
+  assert.equal(C.profiles(titles, 'savings', 'high-yield').length, 5);
+  assert.equal(C.profiles(titles, '', 'HYSA Marcus')[0].key, 'savings');
+  assert.equal(C.profiles(titles, '', 'cryptocurrency').length, 4);
+  assert.equal(C.profiles(titles, '', 'no-such-product').length, 0);
+  assert.equal(C.profiles(titles, 'payments', 'stripe')[0].p.id, 'stripe');
+  assert.equal(C.profiles(titles, 'payments', 'schwab').length, 0);
+  const byDate = C.profiles(titles, '', '', 'date');
+  assert.equal(byDate[0].p.observed, '2026-12-31');
+  assert.equal(byDate.at(-1).p.observed, '2026-12-29');
+  for (const sort of ['product', 'name']) {
+    const names = C.profiles(titles, '', '', sort).map(row => sort === 'product' ? row.title : row.p.name);
+    assert.deepEqual(names, [...names].sort((a, b) => a.localeCompare(b, 'en')));
+  }
+  assert.equal(C.providers.savings[0].id, 'marcus');
+  assert.equal(C.profiles(titles, 'business-banking', 'business checking').length, 2);
+  assert.equal(C.profiles(titles, 'robo', 'automated').length, 2);
+  assert.equal(C.profiles(titles, 'ira', 'retirement').length, 2);
+  assert.equal(C.providers.payments.find(p => p.id === 'stripe').url, 'https://stripe.com/us/pricing');
+});
+
+test('business banking, processing and software compare fixed and variable charges once', () => {
+  const bank = C.modelFor('business-banking'), terms = {monthly: 15, charged: 5, included: 100, excess: 0.25, other: 10};
+  assert.deepEqual(bank.run({transactions: 110}, terms), [115, ['Service fees', 75], ['Excess activity', 30], ['Other fees', 10]]);
+  assert.equal(bank.run({transactions: 99}, {...terms, charged: 0})[0], 10);
+  assert.equal(C.parse('13', bank.offer.charged), null);
+  assert.equal(C.parse('0.1', bank.common.transactions), null);
+  const quotes = [{rate: 3, fixed: 0.25, monthly: 5}, {rate: 2.5, fixed: 0.5, monthly: 0}];
+  const result = C.comparison('payments', {sales: 10000, transactions: 100}, quotes);
+  assert.equal(result.lead, 'B');
+  assert.equal(result.difference, 30);
+  assert.equal(result.values[1].at(-1)[1], 9700);
+  assert.equal(C.modelFor('software').run({months: 6}, {monthly: 30, other: 15})[0], 195);
+  assert.equal(C.modelFor('business'), C.models.loan);
+});
+
+test('crypto and management scenarios separate fixed, variable and one-time amounts', () => {
+  const exchange = C.modelFor('exchanges');
+  assert.deepEqual(exchange.run({trade: 1000, orders: 4}, {rate: 1, spread: 0.5, fixed: 2, monthly: 8}),
+    [76, ['Trading and order fees', 48], ['Spread', 20], ['Other costs', 8]]);
+  assert.equal(C.parse('0', exchange.common.trade), null);
+  assert.equal(C.parse('-4', exchange.offer.spread), null);
+  assert.equal(C.parse('101', exchange.offer.rate), null);
+  assert.equal(C.modelFor('wallets').run({transfers: 8}, {network: 1, service: 0.5, setup: 45})[0], 189);
+  for (const key of ['ira', 'robo', 'advisors', 'wealth']) {
+    assert.equal(C.modelFor(key).run({balance: 100000}, {advisory: 0.25, funds: 0.1, other: 40})[0], 390);
+  }
+  assert.equal(C.modelFor('platforms'), C.models.brokers);
 });
 
 test('snapshot dates are guarded and term-specific', () => {

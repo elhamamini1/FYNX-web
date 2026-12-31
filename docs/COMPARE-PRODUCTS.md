@@ -1,10 +1,12 @@
 # Comparing financial products on FYNX
 
-The /compare page covers U.S. products in USD. The directory contains 49 product profiles across 20 categories and 30 providers or programs. The six homepage goals open relevant comparisons and keep the goal in memory only. No financial input is needed on the homepage. A reader may save a side-by-side comparison explicitly in My Money. The current saving location is shown in the worksheet. Browser records can be reopened by anyone sharing that browser. Switching accounts clears active drafts.
+The /compare page covers U.S. products in USD. The directory contains 71 product profiles across 31 categories. The eight homepage goals open relevant comparisons and keep the goal in memory only. No financial input is needed on the homepage. A reader may save a side-by-side comparison explicitly in My Money. The current saving location is shown in the worksheet. Browser records can be reopened by anyone sharing that browser. Switching accounts clears active drafts.
 
 ## Public provider sources
 
-Terms reviewed on December 29, 2026, Eastern time. Providers appear in display order. Inclusion does not imply a recommendation or provider relationship.
+The original entries were checked on December 29, 2026, Eastern time. On December 31 the directory added 22 product profiles and refreshed the First American source. The dates beside the profiles distinguish those observations from the deposit APY snapshot. See the [comparison audit](wiki-comparisons.md) for scope and remaining gaps.
+
+Providers appear in column order. Inclusion does not imply a recommendation or provider relationship.
 
 | Comparison | Direct sources | Main result |
 | --- | --- | --- |
@@ -26,8 +28,19 @@ Terms reviewed on December 29, 2026, Eastern time. Providers appear in display o
 | [Renters insurance](/compare?product=renters) | [State Farm](https://www.statefarm.com/insurance/renters/coverage-options), [Progressive](https://www.progressive.com/renters-insurance/) | Annual cost with this loss |
 | [Pet insurance](/compare?product=pet) | [Embrace](https://www.embracepetinsurance.com/coverage/faq), [ASPCA Pet Health Insurance](https://www.aspcapetinsurance.com/research-and-compare/pet-insurance-basics/how-does-pet-insurance-work/) | Annual cost including care |
 | [Travel insurance](/compare?product=travel) | [Allianz Travel Insurance](https://www.allianztravelinsurance.com/travel/trip-cancellation/covered-reasons-explained.htm), [Travel Guard](https://www.travelguard.com/travel-insurance/benefits/trip-cancellation-insurance) | Cost if you cancel |
-| [Home warranties](/compare?product=warranty) | [American Home Shield](https://www.ahs.com/plans/shieldgold/), [First American](https://homewarranty.firstam.com/homeowner/pricing-and-plans) | Annual cost with this repair |
+| [Home warranties](/compare?product=warranty) | [American Home Shield](https://www.ahs.com/plans/shieldgold/), [First American](https://www.firstam.com/) | Annual cost with this repair |
 | [Online brokers](/compare?product=brokers) | [Charles Schwab](https://www.schwab.com/pricing), [Fidelity](https://www.fidelity.com/trading/commissions-margin-rates) | Annual costs |
+| [Trading platforms](/compare?product=platforms) | [Schwab thinkorswim](https://www.schwab.com/trading/thinkorswim), [Fidelity Trader+](https://www.fidelity.com/investing/trading-platforms) | Annual costs |
+| [Crypto exchanges](/compare?product=exchanges) | [Coinbase](https://help.coinbase.com/en/coinbase/trading-and-funding/pricing-and-fees/fees), [Kraken](https://www.kraken.com/features/fee-schedule) | Monthly trading costs |
+| [Crypto wallets](/compare?product=wallets) | [MetaMask](https://metamask.io/), [Trust Wallet](https://trustwallet.com/) | First-year transfer costs |
+| [Traditional IRAs](/compare?product=ira) | [Charles Schwab](https://www.schwab.com/ira/traditional-ira), [Fidelity](https://www.fidelity.com/retirement-ira/traditional-ira) | One year of fees |
+| [Robo-advisors](/compare?product=robo) | [Fidelity Go](https://www.fidelity.com/managed-accounts/fidelity-go/overview), [Schwab Intelligent Portfolios](https://www.schwab.com/intelligent-portfolios) | One year of fees |
+| [Wealth management](/compare?product=wealth) | [Fidelity Wealth Services](https://www.fidelity.com/wealth-management/overview), [Schwab Wealth Advisory](https://www.schwab.com/wealth-advisory) | One year of fees |
+| [Financial advisors](/compare?product=advisors) | [Merrill Guided Investing](https://www.merrilledge.com/investing/merrill-guided-investing), [Vanguard Personal Advisor Select](https://investor.vanguard.com/advice/personal-financial-advisor) | One year of fees |
+| [Business banking](/compare?product=business-banking) | [Chase](https://www.chase.com/business/banking/checking/business-complete-banking), [Wells Fargo](https://www.wellsfargo.com/biz/checking/) | Annual banking costs |
+| [Business loans](/compare?product=business) | [Bank of America](https://www.bankofamerica.com/smallbusiness/business-financing/unsecured-business-loans/), [U.S. Bank](https://www.usbank.com/business-banking/business-lending/business-loans.html) | Interest and fees |
+| [Payment processors](/compare?product=payments) | [Square](https://squareup.com/us/en/pricing), [Stripe](https://stripe.com/us/pricing) | Monthly processing costs |
+| [Financial software](/compare?product=software) | [Intuit QuickBooks](https://quickbooks.intuit.com/pricing/), [Xero](https://www.xero.com/us/pricing-plans/) | Cost for the period |
 
 ## Interpreting the comparisons
 
