@@ -20,6 +20,7 @@ The feature is off. `home.html` carries `<meta name="fynx-my-home" content="off"
 | `assets/js/home-views-store.js` | Saving to the account or, for guests, this browser |
 | `assets/js/home-views-page.js` | View control, personal sections, story menu and "Happening near you" |
 | `assets/js/home-views-panel.js` | Customize Home |
+| `scripts/release-asset-overrides/my-home.json` | Cache version of these files. Change it together with `V` in the boot file |
 | `assets/data/home-topics.json` | Topics and headline rules, built from `scripts/news-topics.txt` by `npm run build:home-topics` |
 | `tests/home-views/rules.json` | Rule examples that the web and iOS apps should both pass |
 

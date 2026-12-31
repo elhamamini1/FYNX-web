@@ -98,3 +98,8 @@ test('off by default, and nothing in this feature can start an alert', () => {
   assert.match(fs.readFileSync(path.join(root, 'home.html'), 'utf8'), /<meta name="fynx-my-home" content="off">/);
   for (const f of ['core', 'store', 'page', 'panel', 'boot']) { const src = fs.readFileSync(path.join(root, `assets/js/home-views-${f}.js`), 'utf8'); assert.doesNotMatch(src, /geolocation|innerHTML|insertAdjacentHTML|requestPermission|setTopics\(|setRegions\(|setCompanies\(|setFirstWatchlist|'notificationPreferences'/, f); }
 });
+test('every file has the published cache version the switch asks for', () => {
+  const V = /V = '([^']+)'/.exec(fs.readFileSync(path.join(root, 'assets/js/home-views-boot.js'), 'utf8'))[1], pins = require('./release-asset-overrides/my-home.json');
+  for (const f of fs.readdirSync(path.join(root, 'assets/js')).filter(f => f.startsWith('home-views-'))) assert.equal(pins['assets/js/' + f], V, f);
+  assert.equal(pins['assets/css/home-views.css'], V);
+});
