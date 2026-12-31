@@ -510,8 +510,10 @@
 <!-- FYNX ADSENSE VERIFICATION START -->
 <meta name="google-adsense-account" content="ca-pub-8416444551809049">
 <!-- FYNX ADSENSE VERIFICATION END -->
+<link rel="stylesheet" href="/assets/css/calculator-pages.css?v=20261231-1">
+<link rel="stylesheet" href="/assets/css/market-pages.css?v=20261231-1">
 </head>
-<body data-fynx-layout="standalone" data-fynx-section="TOOLS">
+<body data-fynx-layout="standalone" data-fynx-section="TOOLS" class="fynx-market-page">
 <!-- company-products:launch:start --><div id="fynx-products-launch" class="fp-launch"><a class="fp-trigger" data-company-products-open href="/products" aria-label="FYNX: Company & Products"><span class="fp-trigger-full">FYNX Products</span><span class="fp-trigger-short">Products</span><span aria-hidden="true">⌄</span></a></div><!-- company-products:launch:end -->
 <div class="animated-bg">
     <div class="grid-overlay"></div>
@@ -519,30 +521,27 @@
     <div class="gradient-orb orb-2"></div>
   </div>
 
-  <div class="fw-compact" role="banner"><a class="terminal-brand" href="/" aria-label="FYNX Finance World home">FYNX</a><a class="terminal-account-profile" href="/profile">My Account</a></div><header>
-    <div class="nav">
-      <div class="brand"><i class="fas fa-shield-halved"></i> FYNX Tools</div>
-      <div class="nav-actions">
-        <button class="theme-btn" id="themeToggle" type="button">
+  <div class="fw-compact" role="banner"><a class="terminal-brand" href="/" aria-label="FYNX Finance World home">FYNX</a><a class="terminal-account-profile" href="/profile">My Account</a></div>
+  <button hidden class="theme-btn" id="themeToggle" type="button">
           <i class="fas fa-circle-half-stroke"></i>
           <span id="themeToggleText">Theme</span>
         </button>
-        <a href="../#tools"><i class="fas fa-arrow-left"></i> Back</a>
-        <a href="../"><i class="fas fa-house"></i> Home</a>
-      </div>
-    </div>
-  </header>
 
-  <main>
+  <main class="calculator-page">
 <!-- discovery-crumb:start --><div class="resource-wayfinding"><nav aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/explore?category=Tools">Tools</a></nav><div><a href="/explore">Find a resource</a><button type="button" data-save-resource>Save resource</button></div></div><!-- discovery-crumb:end -->
 <section class="hero">
       <h1>Liquidation Risk and Leverage Scenario Calculator</h1>
-      <p>
-        Estimate liquidation risk before you place a leveraged trade. This tool shows liquidation price, distance to liquidation, maximum safe drawdown, position notional, margin used, and a simple risk rating so you can avoid getting wiped out by overleveraging.
-      </p>
+      <p>Estimate the liquidation price of a leveraged trade and compare it with your stop. Exchange rules and fees can change the result.</p>
 
+      <nav class="calculator-sections" aria-label="Calculator sections">
+        <a href="#calc-inputs">Inputs</a>
+        <a href="#calc-results">Results</a>
+        <a href="#example-liquidation-guard">Example</a>
+        <a href="#tool-guide-title">Guide</a>
+        <a href="/#tools" class="calculator-back"><span aria-hidden="true">←</span> Tools</a>
+      </nav>
       <div class="panel-grid">
-        <div class="panel">
+        <div class="panel" id="calc-inputs" tabindex="-1">
           <h2>Trade Inputs</h2>
 
           <div class="form-grid">
@@ -556,37 +555,37 @@
 
             <div class="field">
               <label for="entryPrice">Entry Price</label>
-              <input id="entryPrice" type="number" min="0" step="0.0001" value="100.00" />
+              <input id="entryPrice" type="number" inputmode="decimal" min="0" step="0.0001" value="100.00" />
             </div>
 
             <div class="field">
               <label for="accountBalance">Account Balance ($)</label>
-              <input id="accountBalance" type="number" min="0" step="0.01" value="1000" />
+              <input id="accountBalance" type="number" inputmode="decimal" min="0" step="0.01" value="1000" />
             </div>
 
             <div class="field">
               <label for="riskAllocation">Margin Used ($)</label>
-              <input id="riskAllocation" type="number" min="0" step="0.01" value="250" />
+              <input id="riskAllocation" type="number" inputmode="decimal" min="0" step="0.01" value="250" />
             </div>
 
             <div class="field">
               <label for="leverage">Leverage (x)</label>
-              <input id="leverage" type="number" min="1" step="0.1" value="10" />
+              <input id="leverage" type="number" inputmode="decimal" min="1" step="0.1" value="10" />
             </div>
 
             <div class="field">
               <label for="maintenanceMargin">Maintenance Margin (%)</label>
-              <input id="maintenanceMargin" type="number" min="0" step="0.01" value="0.5" />
+              <input id="maintenanceMargin" type="number" inputmode="decimal" min="0" step="0.01" value="0.5" />
             </div>
 
             <div class="field full">
               <label for="stopPrice">Planned Stop Loss Price</label>
-              <input id="stopPrice" type="number" min="0" step="0.0001" value="96.00" />
+              <input id="stopPrice" type="number" inputmode="decimal" min="0" step="0.0001" value="96.00" />
             </div>
 
             <div class="field full">
               <label for="worseFillPrice">Hypothetical worse stop fill (optional)</label>
-              <input id="worseFillPrice" type="number" min="0" step="any" aria-describedby="worseFillHint" />
+              <input id="worseFillPrice" type="number" inputmode="decimal" min="0" step="any" aria-describedby="worseFillHint" />
               <small id="worseFillHint">Enter a price below the planned stop for a long, or above it for a short.</small>
             </div>
             <div class="field full">
@@ -611,7 +610,7 @@
           </div>
         </div>
 
-        <div class="panel">
+        <div class="panel" id="calc-results" tabindex="-1">
           <h2>Guard Results</h2>
 
           <div class="status-box">

@@ -202,8 +202,11 @@
 <!-- FYNX ADSENSE VERIFICATION START -->
 <meta name="google-adsense-account" content="ca-pub-8416444551809049">
 <!-- FYNX ADSENSE VERIFICATION END -->
+<link rel="stylesheet" href="/assets/css/market-research-tools.css?v=20261231-1">
+<script defer src="/assets/js/market-research-nav.js?v=20261231-1"></script>
+<link rel="stylesheet" href="/assets/css/market-pages.css?v=20261231-1">
 </head>
-<body data-fynx-layout="standalone" data-fynx-section="MARKETS">
+<body data-market-view="currencies" data-fynx-layout="standalone" data-fynx-section="MARKETS" class="fynx-market-page">
 <!-- company-products:launch:start --><div id="fynx-products-launch" class="fp-launch"><a class="fp-trigger" data-company-products-open href="/products" aria-label="FYNX: Company & Products"><span class="fp-trigger-full">FYNX Products</span><span class="fp-trigger-short">Products</span><span aria-hidden="true">⌄</span></a></div><!-- company-products:launch:end -->
 <div class="animated-bg">
     <div class="grid-overlay"></div>
@@ -211,12 +214,12 @@
     <div class="orb orb2"></div>
   </div>
 
-  <div class="fw-compact" role="banner"><a class="terminal-brand" href="/" aria-label="FYNX Finance World home">FYNX</a><a class="terminal-account-profile" href="/profile">My Account</a></div><header>
+  <div class="fw-compact" role="banner"><a class="terminal-brand" href="/" aria-label="FYNX Finance World home">FYNX</a><a class="terminal-account-profile" href="/profile">My Account</a></div><header class="market-strip">
     <div class="nav">
       <div class="brand"><i class="fas fa-dollar-sign"></i> Currencies</div>
 
-      <div class="tabbar">
-        <a class="tab active" href="currencies">Currencies</a>
+      <div class="tabbar" role="navigation" aria-label="Market research">
+        <a class="tab active" aria-current="page" href="currencies">Currencies</a>
         <a class="tab" href="crypto">Crypto</a>
         <a class="tab" href="indicators">Indicators</a>
         <a class="tab" href="patterns">Patterns</a>
@@ -240,20 +243,19 @@
       <div class="card">
         <div class="eyebrow"><i class="fas fa-globe"></i> FX Dashboard</div>
         <h1>Forex Dashboard and Daily Reference Currency Converter</h1>
-        <p class="desc">Use this page to monitor forex markets, compare crosses, and review currency pairs alongside provider market quotes.</p>
-
-        <div class="stats">
-          <div class="stat"><small>Focus</small><strong>Forex majors</strong></div>
-          <div class="stat"><small>Usage</small><strong>Cross-rate view</strong></div>
-          <div class="stat"><small>Tools</small><strong>Converter + chart</strong></div>
-        </div>
+        <p class="desc">Convert an amount at the daily reference rate or check the major pairs by trading session.</p>
+        <nav class="research-jumps" aria-label="Currency research">
+          <a href="#major-pairs-title">Major pairs ↓</a>
+          <a href="/tools/market-hours">Session hours →</a>
+          <a href="/markets/correlation">Compare pairs →</a>
+        </nav>
       </div>
 
       <div class="card">
-        <div class="section-title">Currency converter · daily reference rates</div>
+        <h2 class="section-title">Currency converter</h2>
         <form class="tool" id="fxConvertForm" novalidate>
-          <input aria-label="Amount to convert" min="0" step="any" class="input" id="amount" type="number" inputmode="decimal" enterkeyhint="go" value="1000" placeholder="Amount">
-          <select id="pair" aria-label="Currency pair">
+          <label>Amount<input aria-label="Amount to convert" min="0" step="any" class="input" id="amount" type="number" inputmode="decimal" enterkeyhint="go" value="1000" placeholder="Amount"></label>
+          <label>Currency pair<select id="pair" aria-label="Currency pair">
             <option value="EURUSD">EUR/USD</option>
             <option value="GBPUSD">GBP/USD</option>
             <option value="USDJPY">USD/JPY</option>
@@ -262,7 +264,7 @@
             <option value="USDCAD">USD/CAD</option>
             <option value="NZDUSD">NZD/USD</option>
             <option value="EURJPY">EUR/JPY</option>
-          </select>
+          </select></label>
           <button class="btn" id="convertFxButton" type="submit">Calculate</button>
         </form>
         <p><a id="plan-pair" href="/tools/position-size">Plan risk for this pair →</a> · <a href="/journal">Review in Journal</a></p>
@@ -286,7 +288,9 @@
       </div>
 
       <div class="card">
-        <div class="section-title">External Market Quotes</div>
+        <h2 class="section-title">Forex quotes</h2>
+        <p id="fxWidgetStatus" role="status">TradingView quotes require JavaScript and may be delayed.</p>
+        <button class="btn" id="fxRetry" type="button" hidden>Retry quotes</button>
         <div id="fxWidget" class="widget"></div>
       </div>
     </section>
@@ -361,6 +365,10 @@
     document.getElementById("amount").addEventListener('input',()=>{conversionRequest++;document.getElementById("fxResult").textContent='Press Calculate to convert this amount.';});
 
     function renderWidget(){
+      stopQuotes?.();
+      const status = document.getElementById('fxWidgetStatus');
+      status.textContent = 'Opening TradingView quotes…';
+      retryQuotes.hidden = true;
       const wrap = document.getElementById("fxWidget");
       wrap.innerHTML = `
         <div class="tradingview-widget-container" style="height:100%;width:100%">
@@ -392,9 +400,35 @@
         isTransparent: true,
         locale: "en"
       });
+      wrap.hidden = false;
+      const observer = new MutationObserver(checkFrame);
+      const timer = setTimeout(unavailable, 15000);
+      stopQuotes = () => {
+        clearTimeout(timer);
+        observer.disconnect();
+        script.onerror = null;
+      };
+      function checkFrame(){
+        if (!wrap.querySelector('iframe')) return false;
+        stopQuotes();
+        status.textContent = 'TradingView frame opened. Quotes may be delayed.';
+        return true;
+      }
+      function unavailable(){
+        if (checkFrame()) return;
+        stopQuotes();
+        wrap.hidden = true;
+        status.textContent = 'TradingView quotes are unavailable. The daily reference converter uses a separate source.';
+        retryQuotes.hidden = false;
+      }
+      observer.observe(wrap, {childList:true, subtree:true});
+      script.onerror = unavailable;
       wrap.querySelector('.tradingview-widget-container').appendChild(script);
     }
 
+    let stopQuotes;
+    const retryQuotes = document.getElementById('fxRetry');
+    retryQuotes.addEventListener('click', renderWidget);
     applyTheme(getTheme());
     convertFx();
     document.getElementById("themeToggle").addEventListener("click", toggleTheme);

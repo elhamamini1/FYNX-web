@@ -418,8 +418,10 @@
 <!-- FYNX ADSENSE VERIFICATION START -->
 <meta name="google-adsense-account" content="ca-pub-8416444551809049">
 <!-- FYNX ADSENSE VERIFICATION END -->
+<link rel="stylesheet" href="/assets/css/calculator-pages.css?v=20261231-1">
+<link rel="stylesheet" href="/assets/css/market-pages.css?v=20261231-1">
 </head>
-<body data-fynx-layout="standalone" data-fynx-section="TOOLS">
+<body data-fynx-layout="standalone" data-fynx-section="TOOLS" class="fynx-market-page">
 <!-- company-products:launch:start --><div id="fynx-products-launch" class="fp-launch"><a class="fp-trigger" data-company-products-open href="/products" aria-label="FYNX: Company & Products"><span class="fp-trigger-full">FYNX Products</span><span class="fp-trigger-short">Products</span><span aria-hidden="true">⌄</span></a></div><!-- company-products:launch:end -->
 <div class="animated-bg">
     <div class="grid-overlay"></div>
@@ -427,30 +429,26 @@
     <div class="gradient-orb orb-2"></div>
   </div>
 
-  <div class="fw-compact" role="banner"><a class="terminal-brand" href="/" aria-label="FYNX Finance World home">FYNX</a><a class="terminal-account-profile" href="/profile">My Account</a></div><header>
-    <div class="nav">
-      <div class="brand"><i class="fas fa-chart-line"></i> FYNX Tools</div>
-      <div class="nav-actions">
-        <a href="../#tools"><i class="fas fa-arrow-left"></i> Back</a>
-        <a href="../"><i class="fas fa-house"></i> Home</a>
-      </div>
-    </div>
-  </header>
+  <div class="fw-compact" role="banner"><a class="terminal-brand" href="/" aria-label="FYNX Finance World home">FYNX</a><a class="terminal-account-profile" href="/profile">My Account</a></div>
 
-  <main>
+  <main class="calculator-page">
 <!-- discovery-crumb:start --><div class="resource-wayfinding"><nav aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/explore?category=Tools">Tools</a></nav><div><a href="/explore">Find a resource</a><button type="button" data-save-resource>Save resource</button></div></div><!-- discovery-crumb:end -->
 <section class="hero">
       <h1>Options Payoff and Expiration Profit Calculator</h1>
-      <p class="subtitle">
-        Calculate option profit and loss for calls and puts using strike price, premium, contracts, and stock price at expiration.
-        Fast, clean, and made to fit the same FYNX tool design.
-      </p>
+      <p class="subtitle">Estimate profit or loss at expiration for long and short calls and puts.</p>
 
+      <nav class="calculator-sections" aria-label="Calculator sections">
+        <a href="#calc-inputs">Inputs</a>
+        <a href="#calc-results">Results</a>
+        <a href="#example-options">Example</a>
+        <a href="#tool-guide-title">Guide</a>
+        <a href="/#tools" class="calculator-back"><span aria-hidden="true">←</span> Tools</a>
+      </nav>
       <div class="panel-grid">
-        <div class="panel">
-          <h2>INPUTS</h2>
+        <div class="panel" id="calc-inputs" tabindex="-1">
+          <h2>Inputs</h2>
           <div class="muted">
-            Enter your option details below. This calculator uses expiration payoff logic for long and short calls and puts.
+            Enter the strike, premium per share and expected stock price at expiration.
           </div>
 
           <div class="form-grid">
@@ -475,19 +473,19 @@
             <div class="field-row">
               <div class="field-group">
                 <label for="strikePrice">Strike Price</label>
-                <input id="strikePrice" type="number" step="any" placeholder="e.g. 100">
+                <input id="strikePrice" type="number" inputmode="decimal" step="any" placeholder="e.g. 100">
               </div>
 
               <div class="field-group">
                 <label for="premium">Premium (per share)</label>
-                <input id="premium" type="number" step="any" placeholder="e.g. 4.50">
+                <input id="premium" type="number" inputmode="decimal" step="any" placeholder="e.g. 4.50">
               </div>
             </div>
 
             <div class="field-row">
               <div class="field-group">
                 <label for="stockPrice">Stock Price at Expiration</label>
-                <input id="stockPrice" type="number" step="any" placeholder="e.g. 112">
+                <input id="stockPrice" type="number" inputmode="decimal" step="any" placeholder="e.g. 112">
               </div>
 
               <div class="field-group">
@@ -505,9 +503,8 @@
           </div>
         </div>
 
-        <div class="panel">
-          <h2>RESULT</h2>
-          <div class="muted">Enter values and tap Calculate</div>
+        <div class="panel" id="calc-results" tabindex="-1">
+          <h2>Results</h2>
 
           <p id="optionPayoffAnnouncement" class="option-announcement" role="status" aria-atomic="true"></p>
           <div id="resultArea" class="result-placeholder">

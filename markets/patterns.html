@@ -101,17 +101,20 @@
 <!-- FYNX ADSENSE VERIFICATION START -->
 <meta name="google-adsense-account" content="ca-pub-8416444551809049">
 <!-- FYNX ADSENSE VERIFICATION END -->
+<link rel="stylesheet" href="/assets/css/market-research-tools.css?v=20261231-1">
+<script defer src="/assets/js/market-research-nav.js?v=20261231-1"></script>
+<link rel="stylesheet" href="/assets/css/market-pages.css?v=20261231-1">
 </head>
-<body data-fynx-layout="standalone" data-fynx-section="MARKETS">
+<body data-market-view="patterns" data-fynx-layout="standalone" data-fynx-section="MARKETS" class="fynx-market-page">
 <!-- company-products:launch:start --><div id="fynx-products-launch" class="fp-launch"><a class="fp-trigger" data-company-products-open href="/products" aria-label="FYNX: Company & Products"><span class="fp-trigger-full">FYNX Products</span><span class="fp-trigger-short">Products</span><span aria-hidden="true">⌄</span></a></div><!-- company-products:launch:end -->
-<div class="fw-compact" role="banner"><a class="terminal-brand" href="/" aria-label="FYNX Finance World home">FYNX</a><a class="terminal-account-profile" href="/profile">My Account</a></div><header>
+<div class="fw-compact" role="banner"><a class="terminal-brand" href="/" aria-label="FYNX Finance World home">FYNX</a><a class="terminal-account-profile" href="/profile">My Account</a></div><header class="market-strip">
   <div class="nav">
     <div class="brand"><i class="fas fa-shapes"></i> Patterns</div>
-    <div class="tabbar">
+    <div class="tabbar" role="navigation" aria-label="Market research">
       <a class="tab" href="currencies">Currencies</a>
       <a class="tab" href="crypto">Crypto</a>
       <a class="tab" href="indicators">Indicators</a>
-      <a class="tab active" href="patterns">Patterns</a>
+      <a class="tab active" aria-current="page" href="patterns">Patterns</a>
       <a class="tab" href="volatility">Volatility</a>
       <a class="tab" href="correlation">Correlation</a>
       <a class="tab" href="cot">COT</a>
@@ -129,8 +132,12 @@
 <!-- discovery-crumb:start --><div class="resource-wayfinding"><nav aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/explore?category=Markets">Markets</a></nav><div><a href="/explore">Find a resource</a><button type="button" data-save-resource>Save resource</button></div></div><!-- discovery-crumb:end -->
 <div class="card">
     <h1>Chart Pattern Reference and Illustrated Comparisons</h1>
-    <p class="desc">Review common chart structures and their confirmation conditions. This is an educational reference, not an automated pattern scanner.</p>
+    <p class="desc">Choose a pattern to inspect the illustration and its confirmation conditions. Each example uses an educational diagram.</p>
 
+    <nav class="research-jumps" aria-label="Chart pattern activities">
+    <a id="patternCompareLink" href="#patternCompare" hidden>Compare two patterns ↓</a>
+    <a id="patternPracticeLink" href="#patternPractice" hidden>Practice spotting a pattern ↓</a>
+    </nav>
     <div class="grid">
       <button type="button" class="pattern"><h3>Head and Shoulders</h3><p>Reversal structure. Watch neckline break, retest, and declining momentum into the right shoulder.</p></button>
       <button type="button" class="pattern"><h3>Inverse Head and Shoulders</h3><p>Bullish reversal. Best when formed after an extended downtrend with breakout confirmation.</p></button>
@@ -143,8 +150,6 @@
       <button type="button" class="pattern"><h3>Range / Box</h3><p>Useful for liquidity sweeps, support-resistance trading, and breakout strategies.</p></button>
     </div>
     <section id="patternExample" class="pattern-example" aria-live="polite" tabindex="-1"></section>
-    <p><a id="patternCompareLink" href="#patternCompare" hidden>Compare two patterns ↓</a></p>
-    <p><a id="patternPracticeLink" href="#patternPractice" hidden>Practice spotting a pattern ↓</a></p>
     <section id="patternCompare" class="card" aria-labelledby="patternCompareTitle" hidden>
       <h2 id="patternCompareTitle">Compare two chart patterns</h2>
       <p class="desc">Compare the shapes and confirmation cues on the same page. These are educational illustrations, not live signals or guaranteed outcomes.</p>

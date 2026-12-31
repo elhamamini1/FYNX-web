@@ -646,8 +646,10 @@
 <!-- FYNX ADSENSE VERIFICATION START -->
 <meta name="google-adsense-account" content="ca-pub-8416444551809049">
 <!-- FYNX ADSENSE VERIFICATION END -->
+<link rel="stylesheet" href="/assets/css/calculator-pages.css?v=20261231-1">
+<link rel="stylesheet" href="/assets/css/market-pages.css?v=20261231-1">
 </head>
-<body data-fynx-layout="standalone" data-fynx-section="TOOLS">
+<body data-fynx-layout="standalone" data-fynx-section="TOOLS" class="fynx-market-page">
 <!-- company-products:launch:start --><div id="fynx-products-launch" class="fp-launch"><a class="fp-trigger" data-company-products-open href="/products" aria-label="FYNX: Company & Products"><span class="fp-trigger-full">FYNX Products</span><span class="fp-trigger-short">Products</span><span aria-hidden="true">⌄</span></a></div><!-- company-products:launch:end -->
 <div class="animated-bg">
     <div class="grid-overlay"></div>
@@ -655,36 +657,20 @@
     <div class="gradient-orb orb-2"></div>
   </div>
 
-  <div class="fw-compact" role="banner"><a class="terminal-brand" href="/" aria-label="FYNX Finance World home">FYNX</a><a class="terminal-account-profile" href="/profile">My Account</a></div><header>
-    <div class="nav">
-      <div class="brand"><i class="fas fa-chart-line"></i> FYNX Tools</div>
-
-      <div class="nav-actions">
-        <button class="theme-btn" id="themeToggle" type="button">
+  <div class="fw-compact" role="banner"><a class="terminal-brand" href="/" aria-label="FYNX Finance World home">FYNX</a><a class="terminal-account-profile" href="/profile">My Account</a></div>
+  <button hidden class="theme-btn" id="themeToggle" type="button">
           <i class="fas fa-circle-half-stroke"></i>
           <span id="themeToggleText">Theme</span>
         </button>
-        <a href="../#tools"><i class="fas fa-arrow-left"></i> Back</a>
-        <a href="../"><i class="fas fa-house"></i> Home</a>
-      </div>
-    </div>
-  </header>
 
-  <main>
+  <main class="calculator-page">
 <!-- discovery-crumb:start --><div class="resource-wayfinding"><nav aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/explore?category=Tools">Tools</a></nav><div><a href="/explore">Find a resource</a><button type="button" data-save-resource>Save resource</button></div></div><!-- discovery-crumb:end -->
 <section class="hero">
       <div class="hero-top">
         <div class="hero-copy">
           <h1>Return Correlation and Rolling Correlation Calculator</h1>
-          <p class="lead">
-            This calculator uses the series you enter; it does not fetch live prices. <a href="../markets/correlation">Open the automatically updated ECB FX matrix</a>. Use this page to compare forex pairs, gold, DXY, indices, or any two return series and quickly see whether they are strongly positive, weak, neutral, or negatively correlated.
-          </p>
+          <p class="lead">Compare two series of returns you enter. This calculation uses no live prices. For daily rates, <a href="../markets/correlation">open the ECB FX matrix</a>.</p>
 
-          <div class="hero-badges">
-            <div class="badge"><span class="live-pulse"></span> Real math, instant output</div>
-            <div class="badge"><i class="fas fa-link"></i> Positive / negative relationship</div>
-            <div class="badge"><i class="fas fa-table-cells-large"></i> Matrix view included</div>
-          </div>
         </div>
 
         <div class="clock-wrap">
@@ -701,6 +687,12 @@
         </div>
       </div>
 
+      <nav class="calculator-sections" aria-label="Calculator sections">
+        <a href="#calc-inputs">Inputs</a>
+        <a href="#calc-results">Results</a>
+        <a href="#tool-guide-title">Guide</a>
+        <a href="/#tools" class="calculator-back"><span aria-hidden="true">←</span> Tools</a>
+      </nav>
       <div class="content">
         <section class="main-panel">
           <div class="section-head">
@@ -714,7 +706,7 @@
           </div>
 
           <div class="section-body">
-            <div class="controls-grid">
+            <div class="controls-grid" id="calc-inputs" tabindex="-1">
               <div class="input-group">
                 <label for="seriesALabel">Series A Label</label>
                 <input id="seriesALabel" type="text" placeholder="Series A name" />
@@ -757,7 +749,7 @@
             <p id="shareStatus" class="export-status" role="status" aria-live="polite"></p>
             <p id="exportStatus" class="export-status" role="status" aria-live="polite">Calculate to export the paired observations and Pearson r. Download stays on your device.</p>
 
-            <div class="results-grid" style="margin-top:1rem;">
+            <div class="results-grid" style="margin-top:1rem;" id="calc-results" tabindex="-1">
               <div class="metric">
                 <div class="metric-label">Correlation</div>
                 <div class="metric-value" id="corrValue">—</div>

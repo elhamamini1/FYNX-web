@@ -87,18 +87,21 @@
 <!-- FYNX ADSENSE VERIFICATION START -->
 <meta name="google-adsense-account" content="ca-pub-8416444551809049">
 <!-- FYNX ADSENSE VERIFICATION END -->
+<link rel="stylesheet" href="/assets/css/market-research-tools.css?v=20261231-1">
+<script defer src="/assets/js/market-research-nav.js?v=20261231-1"></script>
+<link rel="stylesheet" href="/assets/css/market-pages.css?v=20261231-1">
 </head>
-<body data-fynx-layout="standalone" data-fynx-section="MARKETS">
+<body data-market-view="volatility" data-fynx-layout="standalone" data-fynx-section="MARKETS" class="fynx-market-page">
 <!-- company-products:launch:start --><div id="fynx-products-launch" class="fp-launch"><a class="fp-trigger" data-company-products-open href="/products" aria-label="FYNX: Company & Products"><span class="fp-trigger-full">FYNX Products</span><span class="fp-trigger-short">Products</span><span aria-hidden="true">⌄</span></a></div><!-- company-products:launch:end -->
-<div class="fw-compact" role="banner"><a class="terminal-brand" href="/" aria-label="FYNX Finance World home">FYNX</a><a class="terminal-account-profile" href="/profile">My Account</a></div><header>
+<div class="fw-compact" role="banner"><a class="terminal-brand" href="/" aria-label="FYNX Finance World home">FYNX</a><a class="terminal-account-profile" href="/profile">My Account</a></div><header class="market-strip">
   <div class="nav">
     <div class="brand"><i class="fas fa-wave-square"></i> Volatility</div>
-    <div class="tabbar">
+    <div class="tabbar" role="navigation" aria-label="Market research">
       <a class="tab" href="currencies">Currencies</a>
       <a class="tab" href="crypto">Crypto</a>
       <a class="tab" href="indicators">Indicators</a>
       <a class="tab" href="patterns">Patterns</a>
-      <a class="tab active" href="volatility">Volatility</a>
+      <a class="tab active" aria-current="page" href="volatility">Volatility</a>
       <a class="tab" href="correlation">Correlation</a>
       <a class="tab" href="cot">COT</a>
       <a class="tab" href="liquidity">Liquidity</a>
@@ -116,7 +119,7 @@
 <div class="grid">
     <div class="card">
       <h1>VIX History and Market Volatility Reference</h1>
-      <p class="desc">This page is for ATR-style market movement, risk conditions, and volatility awareness before entries and during trade management.</p>
+      <p class="desc">Review daily VIX closes, check a threshold or compare dates. <a href="#vix-history">Go to the chart ↓</a></p>
 
       <div class="list">
         <div class="item"><strong>Low Volatility</strong><span>Tighter ranges, slower breakout follow-through, often better for range strategies.</span></div>
@@ -127,7 +130,7 @@
     </div>
 
     <div class="card">
-      <h2 style="margin-bottom:1rem">VIX · Daily closing values</h2>
+      <h2 id="vix-history" style="margin-bottom:1rem">VIX · Daily closing values</h2>
       <div id="vixRangeControl" hidden style="margin:.7rem 0">
         <label for="vixRange">Chart lookback</label>
         <select id="vixRange" class="btn" style="font:inherit;margin:.25rem .35rem;min-height:44px;max-width:100%">

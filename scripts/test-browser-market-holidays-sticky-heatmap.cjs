@@ -69,7 +69,7 @@ for (const [width, scheme] of [[390, 'dark'], [390, 'light'], [1365, 'dark']]) {
         assert.ok((await December.boundingBox()).x + (await December.boundingBox()).width <= end.right + 1);
       }
       // The catalog has one Americas December crypto watch, not a closure.
-      const market = page.getByLabel('Market', {exact: true});
+      const market = page.getByLabel('Market Type', {exact: true});
       await market.selectOption('Crypto');
       assert.equal(await December.innerText(), '1');
       await market.selectOption('all');

@@ -12,7 +12,7 @@
   <!-- Favicon / Tab Logo -->
 
   <link rel="stylesheet" href="/assets/vendor/fontawesome/css/all.min.css">
-  <link rel="stylesheet" href="styles.css?v=20261206-clean-urls-1">
+  <link rel="stylesheet" href="styles.css?v=20261231-1">
   <!-- ✅ NEW: Global Theme (Light micro-dots + Dark grid) -->
   <link rel="stylesheet" href="assets/theme.css">
   <script src="assets/theme.js?v=20260922-routing" defer></script>
@@ -583,50 +583,6 @@
   .fynx-menu{ z-index: 10001; }
   .fynx-menu-panel{ z-index: 10002; }
   /* ==============================================
-     ✅ ONLY FIX YOU ASKED FOR:
-     Desktop hover opens the subnavs (no click required)
-     NOTE: CSS sibling selectors won't work here because subnavs
-     are not siblings of the nav links in the DOM.
-     We keep this block harmless, and we FIX IT with JS below.
-  ============================================== */
-  @media (hover: hover) and (pointer: fine){
-    #homeToggle:hover ~ #homeSubnav,
-    #homeSubnav:hover{
-      display: block !important;
-      opacity: 1 !important;
-      visibility: visible !important;
-      pointer-events: auto !important;
-    }
-    #learnToggle:hover ~ #learnSubnav,
-    #learnSubnav:hover{
-      display: block !important;
-      opacity: 1 !important;
-      visibility: visible !important;
-      pointer-events: auto !important;
-    }
-    #toolsToggle:hover ~ #toolsSubnav,
-    #toolsSubnav:hover{
-      display: block !important;
-      opacity: 1 !important;
-      visibility: visible !important;
-      pointer-events: auto !important;
-    }
-    #newsToggle:hover ~ #newsSubnav,
-    #newsSubnav:hover{
-      display: block !important;
-      opacity: 1 !important;
-      visibility: visible !important;
-      pointer-events: auto !important;
-    }
-    #marketsToggle:hover ~ #homeMarketsSubnav,
-    #homeMarketsSubnav:hover{
-      display: block !important;
-      opacity: 1 !important;
-      visibility: visible !important;
-      pointer-events: auto !important;
-    }
-  }
-  /* ==============================================
      ✅ NEW SECTION YOU ASKED FOR (ONLY)
      Everything you need to grow in finance (3 auto-moving images)
      - Scoped ONLY to .fynx-grow
@@ -979,10 +935,10 @@
 
       <nav>
         <ul>
-          <li><a href="#home" id="homeToggle">Home <span style="opacity:.7;">▾</span></a></li>
-          <li><a href="#learn" id="learnToggle">Learn <span style="opacity:.7;">▾</span></a></li>
-          <li><a href="#tools" id="toolsToggle" aria-controls="toolsSubnav" aria-expanded="false">Tools ▾</a></li>
-          <li><a href="news" id="newsToggle">News <span style="opacity:.7;">▾</span></a></li>
+          <li><button class="entry-toggle" type="button" id="homeToggle" aria-controls="homeSubnav" aria-expanded="false">Home</button></li>
+          <li><button class="entry-toggle" type="button" id="learnToggle" aria-controls="learnSubnav" aria-expanded="false">Learn</button></li>
+          <li><button class="entry-toggle" type="button" id="toolsToggle" aria-controls="toolsSubnav" aria-expanded="false">Tools</button></li>
+          <li><button class="entry-toggle" type="button" id="newsToggle" aria-controls="newsSubnav" aria-expanded="false">News</button></li>
           <li><a href="/api/">API</a></li>
         </ul>
       </nav>
@@ -1207,74 +1163,107 @@
   </aside>
 
   <!-- HOME SUB-NAV -->
- <div class="home-subnav" id="homeSubnav" aria-hidden="true">
-  <div class="home-subnav-inner">
-    <span class="home-caption"><i class="fas fa-house"></i> Home</span>
-    <a class="home-pill primary" href="tools/economic-calendar"><i class="fas fa-calendar-alt"></i> Economic Calendar</a>
-    <a class="home-pill" href="tools/market-holidays"><i class="fas fa-umbrella-beach"></i> Market Holidays</a>
-    <a class="home-pill" href="tools/market-hours"><i class="fas fa-clock"></i> Market Hour</a>
-    <a class="home-pill" href="tools/interest-rates"><i class="fas fa-percent"></i> Interest Rates</a>
-    <a class="home-pill" href="tools/economic-indicators-heatmap"><i class="fas fa-fire"></i> Economic Indicators</a>
-    <a class="home-pill" href="tools/recent-topics-discussed"><i class="fas fa-comment-dots"></i> Recent Topics Discussed</a>
-    <button class="home-pill" type="button" id="marketsToggle"><i class="fas fa-layer-group"></i> Markets <span style="opacity:.7;">▾</span></button>
-  </div>
-</div>
+  <nav class="entry-menu" id="homeSubnav" aria-labelledby="homeToggle" aria-hidden="true" hidden>
+    <div class="entry-inner">
+      <div class="entry-features">
+        <a href="tools/economic-calendar"><i class="fas fa-calendar-days" aria-hidden="true"></i><span>Economic calendar<small>Releases and events</small></span></a>
+        <a href="tools/market-hours"><i class="fas fa-clock" aria-hidden="true"></i><span>Market hours<small>Exchanges and sessions</small></span></a>
+        <a href="tools/market-holidays"><i class="fas fa-calendar-xmark" aria-hidden="true"></i><span>Market holidays<small>Closures and early finishes</small></span></a>
+        <a href="tools/interest-rates"><i class="fas fa-percent" aria-hidden="true"></i><span>Interest rates<small>Central bank policy</small></span></a>
+        <a href="tools/economic-indicators-heatmap"><i class="fas fa-chart-column" aria-hidden="true"></i><span>Economic indicators<small>Compare economies</small></span></a>
+        <a href="tools/recent-topics-discussed"><i class="fas fa-comments" aria-hidden="true"></i><span>Recent topics<small>Macro and trading research</small></span></a>
+      </div>
+      <button class="entry-markets" type="button" id="marketsToggle" aria-controls="homeMarketsSubnav" aria-expanded="false">
+        <i class="fas fa-layer-group" aria-hidden="true"></i> Markets
+      </button>
+      <div id="homeMarketsSubnav" aria-hidden="true" hidden>
+        <a href="markets/currencies">Currencies</a>
+        <a href="markets/crypto">Crypto</a>
+        <a href="markets/indicators">Indicators</a>
+        <a href="markets/patterns">Patterns</a>
+        <a href="markets/volatility">Volatility</a>
+        <a href="markets/correlation">Correlation</a>
+        <a href="markets/cot">Commitments of Traders</a>
+        <a href="markets/liquidity">Liquidity</a>
+        <a href="markets/historical-data">Historical data</a>
+      </div>
+    </div>
+  </nav>
 
-  <!-- HOME MARKETS DETAIL SUB-NAV -->
-<div class="home-detail-subnav" id="homeMarketsSubnav" aria-hidden="true">
-  <div class="home-detail-inner">
-    <span class="home-caption"><i class="fas fa-layer-group"></i> Markets</span>
-
-    <a class="home-detail-pill" href="markets/currencies"><i class="fas fa-dollar-sign"></i> Currencies</a>
-    <a class="home-detail-pill" href="markets/crypto"><i class="fab fa-bitcoin"></i> Crypto</a>
-    <a class="home-detail-pill" href="markets/indicators"><i class="fas fa-chart-line"></i> Indicators</a>
-    <a class="home-detail-pill" href="markets/patterns"><i class="fas fa-shapes"></i> Patterns</a>
-    <a class="home-detail-pill" href="markets/volatility"><i class="fas fa-wave-square"></i> Volatility</a>
-    <a class="home-detail-pill" href="markets/correlation"><i class="fas fa-chart-area"></i> Correlation</a>
-    <a class="home-detail-pill" href="markets/cot"><i class="fas fa-clipboard-list"></i> Commitments of Traders</a>
-    <a class="home-detail-pill" href="markets/liquidity"><i class="fas fa-water"></i> Liquidity</a>
-    <a class="home-detail-pill" href="markets/historical-data"><i class="fas fa-database"></i> Historical Data</a>
-  </div>
-</div>
   <!-- LEARN SUB-NAV -->
-  <div class="learn-subnav" id="learnSubnav" aria-hidden="true">
-    <div class="learn-subnav-inner">
-      <span class="learn-caption"><i class="fas fa-graduation-cap"></i> Learn Markets</span>
-      <button class="learn-pill" type="button" data-topic="stocks">Stocks</button>
-      <button class="learn-pill" type="button" data-topic="funds">Funds</button>
-      <button class="learn-pill" type="button" data-topic="futures">Futures</button>
-      <button class="learn-pill" type="button" data-topic="forex">Forex</button>
-      <button class="learn-pill" type="button" data-topic="crypto">Crypto</button>
-      <button class="learn-pill" type="button" data-topic="indices">Indices</button>
-      <button class="learn-pill" type="button" data-topic="bonds">Bonds</button>
-      <button class="learn-pill" type="button" data-topic="economy">Economy</button>
-      <button class="learn-pill" type="button" data-topic="options">Options</button>
+  <nav class="entry-menu" id="learnSubnav" aria-labelledby="learnToggle" aria-hidden="true" hidden>
+    <div class="entry-inner">
+      <div role="tablist" aria-label="Market topics">
+        <button class="learn-pill" type="button" role="tab" id="topic-stocks" aria-selected="true" aria-controls="learnDetailSubnav" tabindex="0" data-topic="stocks">Stocks</button>
+        <button class="learn-pill" type="button" role="tab" id="topic-funds" aria-selected="false" aria-controls="learnDetailSubnav" tabindex="-1" data-topic="funds">Funds</button>
+        <button class="learn-pill" type="button" role="tab" id="topic-futures" aria-selected="false" aria-controls="learnDetailSubnav" tabindex="-1" data-topic="futures">Futures</button>
+        <button class="learn-pill" type="button" role="tab" id="topic-forex" aria-selected="false" aria-controls="learnDetailSubnav" tabindex="-1" data-topic="forex">Forex</button>
+        <button class="learn-pill" type="button" role="tab" id="topic-crypto" aria-selected="false" aria-controls="learnDetailSubnav" tabindex="-1" data-topic="crypto">Crypto</button>
+        <button class="learn-pill" type="button" role="tab" id="topic-indices" aria-selected="false" aria-controls="learnDetailSubnav" tabindex="-1" data-topic="indices">Indices</button>
+        <button class="learn-pill" type="button" role="tab" id="topic-bonds" aria-selected="false" aria-controls="learnDetailSubnav" tabindex="-1" data-topic="bonds">Bonds</button>
+        <button class="learn-pill" type="button" role="tab" id="topic-economy" aria-selected="false" aria-controls="learnDetailSubnav" tabindex="-1" data-topic="economy">Economy</button>
+        <button class="learn-pill" type="button" role="tab" id="topic-options" aria-selected="false" aria-controls="learnDetailSubnav" tabindex="-1" data-topic="options">Options</button>
+      </div>
+      <div id="learnDetailSubnav" class="entry-features" role="tabpanel" aria-labelledby="topic-stocks">
+        <a id="learnHowTo" href="learn/stocks-howto"><i class="fas fa-graduation-cap" aria-hidden="true"></i><span>Lessons<small>Learn the fundamentals</small></span></a>
+        <a id="learnQuizzes" href="learn/stocks-quizzes"><i class="fas fa-list-check" aria-hidden="true"></i><span>Quizzes<small>Test your understanding</small></span></a>
+        <a id="learnGlossary" href="learn/stocks-glossary"><i class="fas fa-book-open" aria-hidden="true"></i><span>Glossary<small>Look up a term</small></span></a>
+      </div>
     </div>
-  </div>
-
-  <!-- LEARN DETAIL SUB-NAV -->
-  <div class="learn-detail-subnav" id="learnDetailSubnav" aria-hidden="true">
-    <div class="learn-detail-inner">
-      <span class="learn-caption" id="learnDetailCaption"><i class="fas fa-layer-group"></i> Topic</span>
-      <a class="learn-detail-pill" id="learnHowTo" href="learn/forex-howto"><i class="fas fa-play"></i> How to Trade</a>
-      <a class="learn-detail-pill" id="learnQuizzes" href="learn/forex-quizzes"><i class="fas fa-circle-question"></i> Trading Quizzes</a>
-      <a class="learn-detail-pill" id="learnGlossary" href="learn/forex-glossary"><i class="fas fa-book"></i> Glossary</a>
-    </div>
-  </div>
+  </nav>
 
   <!-- TOOLS SUB-NAV -->
-  <div class="tools-subnav" id="toolsSubnav" aria-hidden="true">
-  <div class="tools-subnav-inner discovery-menu"><section><h2>Plan your trade</h2><a href="tools/position-size">Position size</a><a href="tools/margin">Margin &amp; leverage</a><a href="tools/pip">Pip value</a><a href="tools/risk-reward">Risk / reward</a><a href="tools/atr-stop">ATR stop distance</a><a href="tools/liquidation-guard">Liquidation estimate</a></section><section><h2>Calculate an outcome</h2><a href="tools/stock">Stock position size</a><a href="tools/crypto">Crypto profit &amp; loss</a><a href="tools/options">Options payoff</a><a href="tools/breakeven">Break-even price</a><a href="tools/compound">Compound growth</a><a href="tools/debt-payoff">Debt payoff</a></section><section><h2>Research the market</h2><a href="tools/research-desk">Research Desk · 7 free tools</a><a href="tools/economic-calendar">Economic calendar</a><a href="tools/market-hours">Market hours</a><a href="tools/market-holidays">Market holidays</a><a href="tools/interest-rates">Interest rates</a><a href="tools/research-heatmap">Market heatmap</a><a href="tools/symbol-news">Symbol news</a></section><section><h2>Find your next resource</h2><a class="discovery-menu-all" href="explore?category=Tools">Browse every tool ↗︎</a><p>Search calculators, compare assumptions, and connect each tool with a learning guide.</p><a href="tools/fibonacci">Fibonacci levels</a><a href="tools/pivot">Pivot points</a><a href="tools/currency">Currency conversion</a><a href="tools/correlation">Return correlation</a></section></div>
-</div>
-  <!-- NEWS SUB-NAV -->
-  <div class="news-subnav" id="newsSubnav" aria-hidden="true">
-    <div class="news-subnav-inner">
-      <a class="news-pill primary" href="news/news"><i class="fas fa-newspaper"></i> News</a>
-      <a class="news-pill" href="news/heatmap"><i class="fas fa-fire"></i> Heat Map</a>
-      <a class="news-pill" href="news/sentiment"><i class="fas fa-face-smile"></i> Sentiment</a>
-      <a class="news-pill" href="news/challenges"><i class="fas fa-trophy"></i> Challenges</a>
+  <nav class="entry-menu" id="toolsSubnav" aria-labelledby="toolsToggle" aria-hidden="true" hidden>
+    <div class="entry-inner discovery-menu">
+      <section>
+        <h2><i class="fas fa-scale-balanced" aria-hidden="true"></i>Plan your trade</h2>
+        <a href="tools/position-size">Position size</a>
+        <a href="tools/margin">Margin &amp; leverage</a>
+        <a href="tools/pip">Pip value</a>
+        <a href="tools/risk-reward">Risk / reward</a>
+        <a href="tools/atr-stop">ATR stop distance</a>
+        <a href="tools/liquidation-guard">Liquidation estimate</a>
+      </section>
+      <section>
+        <h2><i class="fas fa-calculator" aria-hidden="true"></i>Calculate an outcome</h2>
+        <a href="tools/stock">Stock position size</a>
+        <a href="tools/crypto">Crypto profit &amp; loss</a>
+        <a href="tools/options">Options payoff</a>
+        <a href="tools/breakeven">Break-even price</a>
+        <a href="tools/compound">Compound growth</a>
+        <a href="tools/debt-payoff">Debt payoff</a>
+      </section>
+      <section>
+        <h2><i class="fas fa-chart-line" aria-hidden="true"></i>Research the market</h2>
+        <a href="tools/research-desk">Research Desk · 7 free tools</a>
+        <a href="tools/economic-calendar">Economic calendar</a>
+        <a href="tools/market-hours">Market hours</a>
+        <a href="tools/market-holidays">Market holidays</a>
+        <a href="tools/interest-rates">Interest rates</a>
+        <a href="tools/research-heatmap">Market heatmap</a>
+        <a href="tools/symbol-news">Symbol news</a>
+      </section>
+      <section>
+        <h2><i class="fas fa-compass-drafting" aria-hidden="true"></i>Technical tools</h2>
+        <a href="tools/fibonacci">Fibonacci levels</a>
+        <a href="tools/pivot">Pivot points</a>
+        <a href="tools/currency">Currency conversion</a>
+        <a href="tools/correlation">Return correlation</a>
+        <a href="tools/forex">Forex calculator</a>
+        <a href="explore?category=Tools">Browse every tool</a>
+      </section>
     </div>
-  </div>
+  </nav>
+
+  <!-- NEWS SUB-NAV -->
+  <nav class="entry-menu" id="newsSubnav" aria-labelledby="newsToggle" aria-hidden="true" hidden>
+    <div class="entry-inner entry-features">
+      <a href="news/news"><i class="fas fa-newspaper" aria-hidden="true"></i><span>News<small>Market headlines and briefings</small></span></a>
+      <a href="news/heatmap"><i class="fas fa-table-cells-large" aria-hidden="true"></i><span>Heat map<small>Compare price moves</small></span></a>
+      <a href="news/sentiment"><i class="fas fa-gauge-high" aria-hidden="true"></i><span>Sentiment<small>Positioning and sentiment data</small></span></a>
+      <a href="news/challenges"><i class="fas fa-trophy" aria-hidden="true"></i><span>Challenges<small>Track your trading practice</small></span></a>
+    </div>
+  </nav>
 
   <main id="fynx-main" tabindex="-1">
 
@@ -1662,7 +1651,7 @@ run();})();
 
   <!-- QR library -->
   <script src="/assets/vendor/qrcode.min.js"></script>
-  <script src="script.js?v=20261227-journeys-1"></script>
+  <script src="script.js?v=20261231-1"></script>
   <script type="module">
     import { auth } from './auth/firebase.js?v=20261214-terminal-2';
     import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
@@ -1736,6 +1725,7 @@ run();})();
       let closeTimer = null;
 
       function openMenu(){
+        closeAllBars();
         clearTimeout(closeTimer);
         menus.forEach(item => item.close());
         menu.classList.add('open');

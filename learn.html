@@ -274,6 +274,7 @@
 <meta name="twitter:image" content="https://www.fynxfinanceworld.com/assets/social/products/learn.png">
 <meta name="twitter:image:alt" content="FYNX Finance World — Free Trading Lessons, Quizzes and Glossaries">
 <!-- site-metadata:end -->
+<link rel="stylesheet" href="/assets/css/learning-center.css?v=20261231-1">
 </head>
 
 <body data-protected-page="false" class="learning-workspace" data-fynx-layout="workspace" data-fynx-section="FINANCE WORLD" data-fynx-terminal>
@@ -289,7 +290,13 @@
       <section class="content-area learn-wrap">
 <!-- discovery-crumb:start --><div class="resource-wayfinding"><nav aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/explore?category=Learning">Learning</a></nav><div><a href="/explore">Find a resource</a><button type="button" data-save-resource>Save resource</button></div></div><!-- discovery-crumb:end -->
 <div class="editorial-label">BUILD YOUR MARKET KNOWLEDGE</div>
-        <p class="hub-intro">Choose a market or <a href="#worked-cases">try five interactive examples</a>. <a href="/auth/login?returnTo=%2Flearn">Sign in before you start</a> to sync completed lessons and quiz scores across devices.</p>
+        <p class="hub-intro">Choose a market to explore lessons, quizzes and definitions. <a href="/auth/login?returnTo=%2Flearn">Sign in before you start</a> to sync completed lessons and quiz scores across devices.</p>
+        <div class="learn-shortcuts" role="navigation" aria-label="Study shortcuts">
+          <a href="#worked-cases">Interactive examples</a>
+          <a href="#market-data">Reading market data</a>
+          <a href="#compare-concepts">Compare concepts</a>
+          <a href="/trading-glossary">Search all terms</a>
+        </div>
         <details id="start-here" class="learn-compare">
           <summary>Start here · Find your first lesson in two questions</summary>
           <form id="learning-path">
@@ -663,56 +670,6 @@
   </script>
 
   <script type="module">
-    // Keep the original worked example above each adjustable scenario.
-    const dollars = n => n.toLocaleString("en-US", {style:"currency", currency:"USD"});
-    const percent = (n, places) => (n > 0 ? "+" : "") + n.toFixed(places).replace("-", "−") + "%";
-    const models = {
-      "inflation-cash": n => [n+"%", dollars(550*(1+n/100)), dollars(1040/(1+n/100))],
-      "rates-curve": n => [n.toFixed(2)+"%", Math.round(n*100-420)+" bp", dollars(1000/(1+n/100)**10)],
-      "oil-fx": n => ["$"+n.toFixed(3), (76000/n).toLocaleString("en-US",{style:"currency",currency:"EUR"}), percent((76000/n/(80000/1.1)-1)*100,1)],
-      "portfolio-weights": n => [percent(n,0), dollars(9490+5*n), percent((-510+5*n)/100,2)]
-    };
-    for(const [key,calculate] of Object.entries(models)){
-      const input=document.getElementById(key+"-input");
-      const [first,second]=document.querySelectorAll("#"+key+"-result strong");
-      const update=()=>{
-        const [unit,a,b]=calculate(input.valueAsNumber);
-        input.previousElementSibling.querySelector("strong").textContent=unit;
-        input.setAttribute("aria-valuetext",unit);
-        first.textContent=a;
-        second.textContent=b;
-      };
-      input.addEventListener("input",update);
-      update();
-    }
-    for (const input of document.querySelectorAll("#worked-cases input[type=range]")){
-      const reset=document.createElement("button");
-      reset.type="button";reset.className="case-reset";reset.textContent="Reset to example";
-      reset.addEventListener("click",()=>{
-        input.value=input.defaultValue;
-        input.dispatchEvent(new Event("input"));
-        input.focus();
-      });
-      input.nextElementSibling.after(reset);
-    }
-    const paths = {
-      stocks:[["a-beginners-guide-to-stock-market-structure","How stock orders work","stock","Calculate a stock trade"],["position-sizing-without-guesswork","Position sizing","risk-reward","Compare risk and reward"]],
-      forex:[["understanding-currency-pair-behavior","How currency pairs work","currency","Convert an invoice"],["news-event-risk-control","Risk around news events","position-size","Test a position size"]],
-      bonds:[["bond-prices-and-yields-explained","Bond prices and yields","bond-calculator","Price a bond"],["yield-curve-signals","Yield curve signals","interest-rates","Compare interest rates"]],
-      crypto:[["crypto-market-structure-in-24-7-markets","How crypto markets work","crypto","Model a crypto trade"],["spot-vs-perpetual-futures","Spot and perpetual futures","liquidation-guard","Explore liquidation risk"]]
-    };
-    const pathForm=document.getElementById("learning-path"), match=document.getElementById("lesson-match");
-    pathForm.addEventListener("change",()=>match.replaceChildren());
-    pathForm.addEventListener("submit",event=>{
-      event.preventDefault();
-      const {goal,level}=pathForm.elements;
-      const [slug,title,tool,action]=paths[goal.value][level.value];
-      match.replaceChildren();
-      for(const [url,label] of [["/learn/lessons/"+goal.value+"/"+slug,"1. Read · "+title],["/tools/"+tool,"2. Try · "+action],["/trading-quizzes?topic="+goal.value+"#setup","3. Take the 10-question quiz"]]){
-        const link=document.createElement("a"); link.href=url; link.textContent=label; match.append(link);
-      }
-      match.focus();
-    });
     const careerPanel = document.getElementById("career-content");
     let library;
     function loadCareers() {

@@ -1,0 +1,216 @@
+/* News entry points share the same feed. Keep the standalone shell compact. */
+.news-desk-links, .market-news .tabs-inner {
+  width: var(--mp-width);
+  margin: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 22px;
+}
+.market-news { margin: 0; padding: 0 }
+.market-news :is(h2, h3, p) { margin: 0 }
+.market-news .tabs, .news-desk-links { border-bottom: 1px solid var(--mp-line) }
+.news-desk-links a, .market-news .tab {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  padding: 4px 6px;
+  color: var(--mp-muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.market-news .tab span { min-width: 0; overflow-wrap: anywhere }
+.market-news .tab:focus-visible { outline: 2px solid currentColor; outline-offset: -3px }
+html body.market-news[data-fynx-layout] .tabs .tab.active {
+  color: var(--mp-accent) !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: inset 0 -2px currentColor;
+}
+.market-news .tab:hover, .news-desk-links a:hover { text-decoration: underline; text-underline-offset: 5px }
+.fn-standalone .fn-app .fn-heading { padding: 0 0 18px; margin: 0 }
+.fn-standalone .fn-app .fn-heading .fn-intro { margin: 0; font-size: 14px }
+.fn-standalone .fn-app .fn-jump { margin: 0 0 18px; gap: 6px 18px; flex-wrap: wrap }
+.fn-standalone .fn-app .fn-jump-tools { display: flex; flex-wrap: wrap; gap: 14px }
+.fn-standalone #headlines { padding-top: 6px }
+.fn-standalone .fn-app :is(.fn-search, .fn-categories button, .fn-refresh, .fn-pro-card, .fn-more) { border-radius: 2px }
+.fn-standalone #headlines .fn-section-heading { margin-bottom: 10px }
+.fn-standalone #headlines .fn-section-heading h2 { font-size: 22px }
+.market-news main { color: var(--mp-ink); line-height: 1.5; font-size: 14px }
+.market-news main :is(h2, h3) { font-weight: 650; font-size: 18px }
+.market-news .market-intro { font-size: 15px; max-width: 80ch }
+.market-news :is(.hero-actions, .controls, .segment, .categories, .toggle-group, .observation-actions, .btn-row, .challenge-meta) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.market-news .controls {
+  gap: 12px 20px;
+  justify-content: space-between;
+  border-top: 1px solid var(--mp-line);
+  margin-top: 20px;
+  padding: 14px 0;
+}
+.market-news main button:not([data-save-resource]) {
+  padding: 7px 13px;
+  min-height: 38px;
+  font-size: 13px;
+  font-weight: 600;
+  background: transparent;
+  color: var(--mp-ink);
+  border: 1px solid var(--mp-line);
+  border-radius: 2px;
+  cursor: pointer;
+}
+.market-news main button:hover { border-color: var(--mp-accent); text-decoration: underline; text-underline-offset: 4px }
+.market-news main button[aria-pressed=true], .market-news main button.done, .market-news main #sentimentRefresh {
+  background: var(--mp-accent);
+  color: var(--fynx-bg);
+  border-color: transparent;
+}
+.market-news .layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 24px }
+.market-news .layout > *, .market-news .side-card { min-width: 0 }
+.market-news :is(.panel-head, .side-card, .gauge-card), .market-news .layout > div > .section-title {
+  border-top: 2px solid var(--mp-ink);
+  padding-top: 16px;
+}
+.market-news .side-card h2, .market-news .side-card h3 { margin-bottom: 12px }
+.market-news .side-card p { margin-top: 12px }
+.market-news .side-card + .side-card { margin-top: 26px }
+.market-news .market-links { display: flex; align-items: center; flex-wrap: wrap; gap: 0 24px; margin-top: 18px }
+.market-news :is(.market-links, .observation-actions, .update-note) a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  color: var(--mp-accent) !important;
+  font-size: 13px;
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+.heatmap-page .panel-head p { margin-top: 4px }
+.heatmap-page .market-links a { width: 100%; border-top: 1px solid var(--mp-line); text-decoration: none }
+.heatmap-page .market-links a:hover { text-decoration: underline }
+.heatmap-page .widget-shell {
+  position: relative;
+  margin-top: 14px;
+  min-height: clamp(410px, 62vh, 700px);
+  border: 1px solid var(--mp-line);
+  background: var(--mp-panel);
+}
+.heatmap-page .widget-shell.small { min-height: clamp(360px, 54vh, 540px) }
+.heatmap-page .embed-status {
+  position: absolute;
+  inset: 0;
+  background: var(--mp-panel);
+  color: var(--mp-muted);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px;
+}
+.sentiment-layout, .challenge-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(360px, .9fr);
+  gap: 28px;
+}
+.sentiment-layout { margin-top: 22px }
+.sentiment-layout .gauge-card { background: var(--mp-panel); padding: 20px }
+#sentimentValue {
+  display: block;
+  margin: 16px 0 0;
+  color: var(--mp-accent);
+  font: 600 clamp(24px, 4vw, 42px)/1.3 var(--mp-mono);
+  overflow-wrap: anywhere;
+}
+#sentimentMeter { display: block; width: 100%; height: 20px; margin: 12px 0; accent-color: var(--mp-accent) }
+#sentimentMeter:not([value]) { display: none }
+#sentimentStatus { font-size: 13px; margin: 12px 0 20px }
+.sentiment-layout .observation-actions { gap: 8px 18px }
+.sentiment-layout table { width: 100%; border-collapse: collapse; text-align: start; font-size: 13px }
+.sentiment-layout :is(th, td) { padding: 10px 4px; text-align: start; border-bottom: 1px solid var(--mp-line) }
+.sentiment-layout th { font-weight: 500; color: var(--mp-muted) }
+.sentiment-layout td:first-child { white-space: nowrap }
+.sentiment-layout td:nth-child(2) { font: 600 14px var(--mp-mono) }
+.sentiment-layout table:has(tbody tr) + .history-empty { display: none }
+.challenge-summary { align-items: center }
+.challenge-summary .hero-actions { margin-top: 14px }
+.challenge-summary .hero-right {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: var(--mp-panel);
+  border-radius: 0;
+  border-block: 1px solid var(--mp-line);
+}
+.challenge-summary .metric-box { padding: 16px; color: var(--mp-muted); font-size: 13px; overflow-wrap: anywhere }
+.challenge-summary .metric-box + .metric-box { border-inline-start: 1px solid var(--mp-line) }
+.challenge-summary .metric-value { color: var(--mp-accent); font: 600 26px/1.4 var(--mp-mono) }
+.challenges-page .section-title { display: inline-block; margin: 0 12px 4px 0 }
+.challenges-page .layout > div { border-top: 2px solid var(--mp-ink) }
+.challenges-page .layout > div > .section-title { border: 0 }
+.challenge-filter-status { display: inline; font-size: 12px }
+#challengeSyncStatus { font-size: 13px; margin-bottom: 12px }
+.challenges-page .cards-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px }
+.challenges-page .challenge-card {
+  background: var(--mp-panel);
+  padding: 18px;
+  border: 1px solid var(--mp-line);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.challenges-page .challenge-card.completed { border-color: var(--mp-accent) }
+.challenges-page .challenge-badge { font: 600 11px var(--mp-mono); text-transform: uppercase; letter-spacing: .09em; color: var(--mp-accent) }
+.challenges-page .challenge-title { margin: 10px 0 8px }
+.challenges-page .challenge-meta { font-size: 12px; color: var(--mp-muted); gap: 6px 14px; margin-top: auto }
+.challenges-page .progress-bar { height: 4px; background: var(--mp-line) }
+.challenges-page .progress-fill { width: var(--progress-width); height: 100%; background: var(--mp-accent) }
+.challenges-page :is(.challenge-footer, .stat-row, .challenge-top) { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px }
+.challenges-page .challenge-top { align-items: start; font-size: 14px }
+.challenges-page .card-percent { color: var(--mp-accent); font: 600 14px var(--mp-mono) }
+.challenges-page .challenge-footer { flex-wrap: wrap; color: var(--mp-muted) }
+.challenges-page .list-item { display: flex; align-items: baseline; gap: 12px; margin: 14px 0 }
+.challenges-page .list-item i { color: var(--mp-accent); width: 18px }
+.challenges-page .list-item span { display: block; margin-top: 4px; color: var(--mp-muted); font-size: 13px }
+.challenges-page .stat-row { padding: 10px 0; border-bottom: 1px solid var(--mp-line) }
+.challenges-page .empty-state { display: none }
+.challenges-page .empty-state.show { display: flex; gap: 12px; padding: 30px 14px; background: var(--mp-panel) }
+
+/* Symbol search uses the attribution and reader links supplied by the feed. */
+#tapDismiss .symbol-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px }
+#tapDismiss .symbol-title a { flex-shrink: 0; font-size: 13px; text-decoration: none }
+#tapDismiss .subtitle { font-size: 15px; margin: 0 0 18px; max-width: none }
+#tapDismiss :is(.searchCard, .newsCard, .searchInput, .searchBtn, .chip, .statusBar, .loadingRow, .errorBox) { border-radius: 2px !important; box-shadow: none }
+#tapDismiss .searchCard { padding: 16px; background: var(--mp-panel); border: 1px solid var(--mp-line) }
+#tapDismiss .searchLabel { display: block; font: 600 11px/1.45 var(--mp-mono); letter-spacing: .08em; text-transform: uppercase }
+#tapDismiss .searchBtn { color: var(--fynx-bg); background: var(--mp-accent); border: none }
+#tapDismiss .statusBar { gap: 10px; line-height: 1.5 }
+#tapDismiss .newsCard { padding: 16px 0; border: none; border-bottom: 1px solid var(--mp-line) }
+@media (max-width: 995px) {
+  .market-news .layout, .challenge-summary, .sentiment-layout { grid-template-columns: minmax(0, 1fr); gap: 20px }
+  .challenges-page .side-column { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 18px }
+  .challenges-page .side-card + .side-card { margin: 0 }
+}
+@media (max-width: 700px) {
+  .market-news .tabs { position: static }
+  .market-news .tabs-inner { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 8px }
+  .market-news .tab { justify-content: center }
+  .market-news main button:not([data-save-resource]) { min-height: 44px; padding-inline: 10px }
+  .market-news .controls { gap: 10px }
+  .market-news .toggle-group { width: 100% }
+  .market-news .toggle-btn { flex: auto }
+  .challenges-page .cards-grid, .challenges-page .side-column { grid-template-columns: minmax(0, 1fr) }
+  .challenge-summary .metric-box { padding: 10px 6px; font-size: 12px }
+  .challenge-summary .metric-value { font-size: 22px }
+  .sentiment-layout .gauge-card { padding: 16px }
+  #tapDismiss .symbol-title { flex-direction: column-reverse; gap: 8px }
+}
+#tapDismiss .searchInput input { background: transparent !important; font-size: 16px; min-width: 0 }
+#tapDismiss .chip { min-height: 38px }
+#tapDismiss .empty { border-radius: 2px }
+@media (min-width: 760px) {
+  #tapDismiss .chips { flex-wrap: wrap }
+}

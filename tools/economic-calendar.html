@@ -505,7 +505,7 @@
       .grid-overlay,.gradient-orb,.live-pulse{animation:none}
     }
     #fynxCalendar.fc-full .fc-list{max-height:none;overflow:visible}
-    #fynxCalendar .fc-chip{border-radius:999px!important;padding:8px 14px!important;min-height:40px!important;line-height:1.2!important;font-size:13.5px!important}
+    #fynxCalendar .fc-chip{border-radius:2px!important;padding:8px 12px!important;min-height:44px!important;line-height:1.2!important;font-size:13.5px!important}
     #fynxCalendar .fc-search{max-width:none}
     #fynxCalendar .fc-day{position:static}
     @media (max-width: 700px){
@@ -546,7 +546,7 @@
   <link rel="stylesheet" href="/assets/editorial-pages.css?v=20261224-black-1">
   <link rel="stylesheet" href="/assets/site-design.css?v=20261224-black-1">
 
-<style>body .content{grid-template-columns:minmax(0,1fr)}body .side-panel{display:none}body .hero{gap:20px}body .widget-shell{height:auto;min-height:0}body #tvCalendarWrap{height:760px;min-height:760px}body #tvCalendarWrap>div{height:100%}@media(max-width:600px){body #tvCalendarWrap{height:620px;min-height:620px}}</style>
+<style>body .content{grid-template-columns:minmax(0,1fr)}body .hero{gap:20px}body .widget-shell{height:auto;min-height:0}body #tvCalendarWrap{height:760px;min-height:760px}body #tvCalendarWrap>div{height:100%}@media(max-width:600px){body #tvCalendarWrap{height:620px;min-height:620px}}</style>
 <link rel="stylesheet" href="/assets/css/fynx-calendar.css?v=20261120-site-qa-108">
 <script src="/assets/js/fynx-calendar.js?v=20261213-research-1&amp;results=count-1&amp;share=manual-link-1"></script>
 <style>.fynx-cal-host{--terminal-text:var(--text);--terminal-muted:var(--text-soft);--terminal-line:var(--border);--terminal-green:var(--green);--terminal-bg:var(--bg-2);padding:6px 14px 12px}.widget-shell{min-height:0}</style>
@@ -597,8 +597,11 @@
 <!-- FYNX ADSENSE VERIFICATION START -->
 <meta name="google-adsense-account" content="ca-pub-8416444551809049">
 <!-- FYNX ADSENSE VERIFICATION END -->
+<link rel="stylesheet" href="/assets/css/market-research-tools.css?v=20261231-1">
+<script defer src="/assets/js/market-research-nav.js?v=20261231-1"></script>
+<link rel="stylesheet" href="/assets/css/market-pages.css?v=20261231-1">
 </head>
-<body class="editorial-page editorial-calendar" data-fynx-layout="standalone" data-fynx-section="TOOLS" data-fynx-terminal>
+<body data-market-view="economic-calendar" class="fynx-market-page editorial-page editorial-calendar" data-fynx-layout="standalone" data-fynx-section="TOOLS" data-fynx-terminal>
 <a class="calendar-skip" href="#economic-calendar-feed">Skip to calendar events</a>
 <!-- company-products:launch:start --><div id="fynx-products-launch" class="fp-launch"><a class="fp-trigger" data-company-products-open href="/products" aria-label="FYNX: Company & Products"><span class="fp-trigger-full">FYNX Products</span><span class="fp-trigger-short">Products</span><span aria-hidden="true">⌄</span></a></div><!-- company-products:launch:end -->
 <div class="animated-bg">
@@ -607,19 +610,15 @@
     <div class="gradient-orb orb-2"></div>
   </div>
 
-  <div class="fw-compact" role="banner"><a class="terminal-brand" href="/" aria-label="FYNX Finance World home">FYNX</a><a class="terminal-account-profile" href="/profile">My Account</a></div><header>
-    <div class="nav">
-      <div class="brand"><i class="fas fa-chart-line"></i> FYNX Tools</div>
-
-      <div class="nav-actions">
-        <button class="theme-btn" id="themeToggle" type="button">
+  <div class="fw-compact" role="banner"><a class="terminal-brand" href="/" aria-label="FYNX Finance World home">FYNX</a><a class="terminal-account-profile" href="/profile">My Account</a></div><header class="market-strip">
+    <nav aria-label="Market calendar and research">
+      <a href="../">Home</a>
+      <a href="../#tools">Featured tools</a>
+    </nav>
+    <button class="theme-btn" id="themeToggle" type="button">
           <i class="fas fa-circle-half-stroke"></i>
           <span id="themeToggleText">Theme</span>
         </button>
-        <a href="../#tools"><i class="fas fa-arrow-left"></i> Back</a>
-        <a href="../"><i class="fas fa-house"></i> Home</a>
-      </div>
-    </div>
   </header>
 
   <main>
@@ -628,15 +627,7 @@
       <div class="hero-top">
         <div class="hero-copy">
           <div class="editorial-label">FYNX / MARKET INTELLIGENCE</div><h1>Economic Calendar for Releases and Central Bank Events</h1>
-          <p class="lead">
-            Stay ahead of market-moving events. Follow economic releases, central bank decisions, and inflation data in one place.
-          </p>
-
-          <div class="hero-badges">
-            <div class="badge"><span class="live-pulse"></span> Live macro event feed</div>
-            <div class="badge"><i class="fas fa-filter"></i> Impact and currency filters</div>
-            <div class="badge"><i class="fas fa-bolt"></i> Built for pre-trade risk checks</div>
-          </div>
+          <p class="lead">Filter releases by day, currency and impact. Event times follow your device clock.</p>
         </div>
 
         <div class="clock-wrap">
@@ -646,9 +637,9 @@
             <div class="clock-sub" id="localDate">Loading…</div>
           </div>
           <div class="clock-card">
-            <div class="clock-label">UTC / market reference</div>
+            <div class="clock-label">UTC</div>
             <div class="clock-value" id="utcClock">--:--:--</div>
-            <div class="clock-sub">Use this to avoid missing releases</div>
+            <div class="clock-sub">Market reference</div>
           </div>
         </div>
       </div>
@@ -659,16 +650,11 @@
             <div>
               <h2 class="section-title" id="economic-calendar-feed" tabindex="-1">
                 <i class="fas fa-calendar-days" aria-hidden="true"></i>
-                <span>Live calendar feed</span>
+                <span>Scheduled releases</span>
               </h2>
-              <div class="section-note">Focus on high-impact events, compare forecast and previous values, then verify the actual figure at the source.</div>
+              <div class="section-note">Compare forecasts with previous values, then verify the actual figure at the source.</div>
             </div>
 
-            <div class="widget-toolbar">
-              <div class="toolbar-pill">Every country</div>
-              <div class="toolbar-pill">Filters &amp; search</div>
-              <div class="toolbar-pill">Your time zone</div>
-            </div>
           </div>
 
           <div class="widget-wrap">
@@ -677,55 +663,28 @@
             </div>
           </div>
 
-          <div class="footer-note">
-            Use this page as a risk filter: avoid entering right before red-folder events, and for gold or USD pairs always check CPI, NFP, FOMC, Powell speeches, rates, unemployment, GDP, and PMIs first.
-          </div>
+          <div class="footer-note">Economic calendars can change. Verify the release date, time and units with the publisher before comparing observations.</div>
         </section>
 
         <aside class="side-panel">
           <div class="section-head">
-            <div class="section-title">
-              <i class="fas fa-layer-group"></i>
-              <span>Trade smarter</span>
-            </div>
+            <h2 class="section-title">Market context</h2>
           </div>
-
           <div class="sidebar-inner">
             <div class="info-card">
-              <h3><i class="fas fa-triangle-exclamation"></i> Impact guide</h3>
-              <div class="info-list">
-                <div class="info-item"><span class="dot red"></span><div><strong>High impact</strong><br>Can move gold, USD pairs, indices, and yields fast. Reduce risk or wait for confirmation.</div></div>
-                <div class="info-item"><span class="dot orange"></span><div><strong>Medium impact</strong><br>Still important for intraday volatility, especially during London and New York.</div></div>
-                <div class="info-item"><span class="dot green"></span><div><strong>Low impact</strong><br>Usually less violent, but still useful for context and sentiment.</div></div>
-              </div>
+              <h3>Compare the release</h3>
+              <p>Check the observation period and any revision to the previous value.</p>
+              <a href="/tools/economic-indicators-heatmap">Annual indicators →</a>
             </div>
-
             <div class="info-card">
-              <h3><i class="fas fa-business-time"></i> Key sessions</h3>
-              <div class="session-grid">
-                <div class="session-row">
-                  <strong>Tokyo</strong>
-                  <span>00:00–09:00 UTC</span>
-                </div>
-                <div class="session-row">
-                  <strong>London</strong>
-                  <span>08:00–17:00 UTC</span>
-                </div>
-                <div class="session-row">
-                  <strong>New York</strong>
-                  <span>13:00–22:00 UTC</span>
-                </div>
-              </div>
+              <h3>Policy rates</h3>
+              <p>Check the latest published rates and the dates they took effect.</p>
+              <a href="/tools/interest-rates">Compare central banks →</a>
             </div>
-
             <div class="info-card">
-              <h3><i class="fas fa-crosshairs"></i> What matters most</h3>
-              <div class="info-list">
-                <div class="info-item"><span class="dot blue"></span><div><strong>USD / Gold:</strong> CPI, Core CPI, NFP, FOMC, rates, Powell, PCE, unemployment.</div></div>
-                <div class="info-item"><span class="dot blue"></span><div><strong>EUR pairs:</strong> ECB rates, CPI, PMIs, GDP, Lagarde comments.</div></div>
-                <div class="info-item"><span class="dot blue"></span><div><strong>GBP pairs:</strong> BOE rates, CPI, GDP, jobs data, Bailey comments.</div></div>
-                <div class="info-item"><span class="dot blue"></span><div><strong>JPY pairs:</strong> BOJ, inflation, intervention risk, yield headlines.</div></div>
-              </div>
+              <h3>Trading sessions</h3>
+              <p>Market hours can shift with daylight saving.</p>
+              <a href="/tools/market-hours">Check local hours →</a>
             </div>
 
             <div class="info-card">
@@ -735,7 +694,7 @@
                   <span>DXY</span><i class="fas fa-arrow-right"></i>
                 </a>
                 <a href="/terminal?sym=GC=F">
-                  <span>XAUUSD</span><i class="fas fa-arrow-right"></i>
+                  <span>Gold futures</span><i class="fas fa-arrow-right"></i>
                 </a>
                 <a href="/terminal?sym=EURUSD=X">
                   <span>EURUSD</span><i class="fas fa-arrow-right"></i>
@@ -746,13 +705,6 @@
               </div>
             </div>
 
-            <div class="info-card">
-              <h3><i class="fas fa-shield-halved"></i> Execution rule</h3>
-              <div class="info-list">
-                <div class="info-item"><span class="dot red"></span><div>Do not open a fresh trade seconds before a major release unless news trading is your system.</div></div>
-                <div class="info-item"><span class="dot orange"></span><div>Wait for spread normalization and post-news structure if you are a confirmation trader.</div></div>
-              </div>
-            </div>
           </div>
         </aside>
       </div>

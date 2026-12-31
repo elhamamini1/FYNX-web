@@ -174,6 +174,13 @@ html:is([lang^="ar"],[lang^="fa"]) body *{letter-spacing:normal!important}`;
     if (document.querySelector('.fynx-lang')) return true;
     const actions = document.querySelector('.terminal-utility-actions');
     if (actions) { actions.append(picker('bar')); return true; }
+    // Standalone market pages have a utility row. Keep the picker out of
+    // the assistant's corner without changing the terminal or embedded UI.
+    const launch = document.querySelector('body.fynx-market-page #fynx-products-launch:not([hidden])');
+    if (launch && window.top === window.self && !document.documentElement.classList.contains('fynx-embedded')) {
+      launch.prepend(picker('bar'));
+      return true;
+    }
     const exit = document.getElementById('fx-classic');   // FYNX Terminal top bar
     if (exit && exit.parentNode) {
       // Terminal: beside Exit on desktop; on phones the header keeps only its essentials, so the picker sits in the

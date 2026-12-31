@@ -409,8 +409,10 @@
 <!-- FYNX ADSENSE VERIFICATION START -->
 <meta name="google-adsense-account" content="ca-pub-8416444551809049">
 <!-- FYNX ADSENSE VERIFICATION END -->
+<link rel="stylesheet" href="/assets/css/calculator-pages.css?v=20261231-1">
+<link rel="stylesheet" href="/assets/css/market-pages.css?v=20261231-1">
 </head>
-<body data-fynx-layout="standalone" data-fynx-section="TOOLS">
+<body data-fynx-layout="standalone" data-fynx-section="TOOLS" class="fynx-market-page">
 <!-- company-products:launch:start --><div id="fynx-products-launch" class="fp-launch"><a class="fp-trigger" data-company-products-open href="/products" aria-label="FYNX: Company & Products"><span class="fp-trigger-full">FYNX Products</span><span class="fp-trigger-short">Products</span><span aria-hidden="true">⌄</span></a></div><!-- company-products:launch:end -->
 <div class="animated-bg">
     <div class="grid-overlay"></div>
@@ -418,27 +420,23 @@
     <div class="gradient-orb orb-2"></div>
   </div>
 
-  <div class="fw-compact" role="banner"><a class="terminal-brand" href="/" aria-label="FYNX Finance World home">FYNX</a><a class="terminal-account-profile" href="/profile">My Account</a></div><header>
-    <div class="nav">
-      <div class="brand"><i class="fas fa-chart-line"></i> FYNX Tools</div>
-      <div class="nav-actions">
-        <a href="../#tools"><i class="fas fa-arrow-left"></i> Back</a>
-        <a href="../"><i class="fas fa-house"></i> Home</a>
-      </div>
-    </div>
-  </header>
+  <div class="fw-compact" role="banner"><a class="terminal-brand" href="/" aria-label="FYNX Finance World home">FYNX</a><a class="terminal-account-profile" href="/profile">My Account</a></div>
 
-  <main>
+  <main class="calculator-page">
 <!-- discovery-crumb:start --><div class="resource-wayfinding"><nav aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/explore?category=Tools">Tools</a></nav><div><a href="/explore">Find a resource</a><button type="button" data-save-resource>Save resource</button></div></div><!-- discovery-crumb:end -->
 <section class="hero">
       <h1>Crypto Profit Calculator with Fees</h1>
-      <p class="subtitle">
-        Enter what you invest, your buy and sell prices and the exchange fee. You get your profit or loss after both fees,
-        your break-even price and the result if the price moves.
-      </p>
+      <p class="subtitle">Compare profit or loss after both fees, the break-even price and the effect of price changes.</p>
 
+      <nav class="calculator-sections" aria-label="Calculator sections">
+        <a href="#calc-inputs">Inputs</a>
+        <a href="#calc-results">Results</a>
+        <a href="#fee-example-title">Example</a>
+        <a href="#tool-guide-title">Guide</a>
+        <a href="/#tools" class="calculator-back"><span aria-hidden="true">←</span> Tools</a>
+      </nav>
       <div class="panel-grid">
-        <div class="panel">
+        <div class="panel" id="calc-inputs" tabindex="-1">
           <h2>Trade details</h2>
           <div class="muted">No live prices are loaded. Use the prices and fee rate from your own exchange.</div>
 
@@ -450,25 +448,25 @@
               </div>
               <div class="field-group">
                 <label for="capital">Investment Amount ($)</label>
-                <input id="capital" type="number" step="any" min="0" placeholder="e.g. 1000">
+                <input id="capital" type="number" inputmode="decimal" step="any" min="0" placeholder="e.g. 1000">
               </div>
             </div>
 
             <div class="field-row">
               <div class="field-group">
                 <label for="entryPrice">Entry Price</label>
-                <input id="entryPrice" type="number" step="any" min="0" placeholder="e.g. 65000">
+                <input id="entryPrice" type="number" inputmode="decimal" step="any" min="0" placeholder="e.g. 65000">
               </div>
               <div class="field-group">
                 <label for="exitPrice">Exit Price</label>
-                <input id="exitPrice" type="number" step="any" min="0" placeholder="e.g. 70000">
+                <input id="exitPrice" type="number" inputmode="decimal" step="any" min="0" placeholder="e.g. 70000">
               </div>
             </div>
 
             <div class="field-row">
               <div class="field-group">
                 <label for="feePercent">Fee % (per side)</label>
-                <input id="feePercent" type="number" step="any" min="0" placeholder="e.g. 0.1">
+                <input id="feePercent" type="number" inputmode="decimal" step="any" min="0" placeholder="e.g. 0.1">
               </div>
               <div class="field-group">
                 <label for="tradeType">Trade Type</label>
@@ -511,7 +509,7 @@
           </div>
         </div>
 
-        <div class="panel">
+        <div class="panel" id="calc-results" tabindex="-1">
           <h2>Results</h2>
           <div class="muted">Coins received, fees, trade value, profit or loss, break-even price and a price-move table.</div>
 

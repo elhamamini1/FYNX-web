@@ -275,7 +275,9 @@
     body:not(.dark-mode) .tableWrap{border:1px solid rgba(0, 0, 0, .10)}
     .tableWrap:focus-visible{outline:2px solid #fff;outline-offset:3px}
     body:not(.dark-mode) .tableWrap:focus-visible{outline-color:#161616}
-    table{width:100%;min-width:900px;border-collapse:separate;border-spacing:0}
+    /* Keep sticky region labels in the same scrollport as the months. */
+    .tableWrap table{display:table;overflow:visible;width:100%;min-width:900px;max-width:none;border-collapse:separate;border-spacing:0}
+    .worked-table-wrap{max-width:100%;overflow-x:auto}
     .tableWrap th:first-child{
       position:sticky;inset-inline-start:0;z-index:1;background:#121212;color:#e2e2e2;
       border-inline-end:1px solid #494949;
@@ -495,8 +497,11 @@
 <!-- FYNX ADSENSE VERIFICATION START -->
 <meta name="google-adsense-account" content="ca-pub-8416444551809049">
 <!-- FYNX ADSENSE VERIFICATION END -->
+<link rel="stylesheet" href="/assets/css/market-research-tools.css?v=20261231-1">
+<script defer src="/assets/js/market-research-nav.js?v=20261231-1"></script>
+<link rel="stylesheet" href="/assets/css/market-pages.css?v=20261231-1">
 </head>
-<body data-fynx-layout="standalone" data-fynx-section="TOOLS" data-fynx-terminal>
+<body data-market-view="market-holidays" data-fynx-layout="standalone" data-fynx-section="TOOLS" data-fynx-terminal class="fynx-market-page">
 <!-- company-products:launch:start --><div id="fynx-products-launch" class="fp-launch"><a class="fp-trigger" data-company-products-open href="/products" aria-label="FYNX: Company & Products"><span class="fp-trigger-full">FYNX Products</span><span class="fp-trigger-short">Products</span><span aria-hidden="true">⌄</span></a></div><!-- company-products:launch:end -->
 <div class="animated-bg">
     <div class="grid-overlay"></div>
@@ -504,27 +509,22 @@
     <div class="orb orb2"></div>
   </div>
 
-  <div class="fw-compact" role="banner"><a class="terminal-brand" href="/" aria-label="FYNX Finance World home">FYNX</a><a class="terminal-account-profile" href="/profile">My Account</a></div><header>
-    <div class="nav">
-      <div class="brand"><i class="fas fa-calendar-days"></i> Market Holidays</div>
-      <div class="right">
-        <a class="pill" href="../home/hub"><i class="fas fa-house"></i> Macro Research</a>
-        <a class="pill" href="../"><i class="fas fa-arrow-left"></i> Back</a>
-      </div>
-    </div>
+  <div class="fw-compact" role="banner"><a class="terminal-brand" href="/" aria-label="FYNX Finance World home">FYNX</a><a class="terminal-account-profile" href="/profile">My Account</a></div><header class="market-strip">
+    <nav aria-label="Market calendar and research">
+      <a href="../">Home</a>
+      <a href="../home/hub">Macro research</a>
+    </nav>
   </header>
 
   <main>
 <!-- discovery-crumb:start --><div class="resource-wayfinding"><nav aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/explore?category=Tools">Tools</a></nav><div><a href="/explore">Find a resource</a><button type="button" data-save-resource>Save resource</button></div></div><!-- discovery-crumb:end -->
 <div class="hero">
-      <h1>Stock Market Holiday and Early Close Calendar</h1><p id="usMarketToday" class="us-market-today" role="status">Regular hours are 9:30 a.m. to 4:00 p.m. ET, Monday to Friday, except on the <a href="#us-holidays">dates below</a>.</p><p class="site-data-notice">Planning reference · Published exchange schedules and US holiday rules for 2025–2029 (partial). Coverage is partial; confirm closures and early closes with your exchange.</p>
-      <div class="sub">NYSE and Nasdaq dates first, then London, Toronto, Hong Kong and Tokyo</div>
-      <div class="note">
-        Forex is generally open 24/5 and Crypto is 24/7. “Liquidity Warning” entries represent periods where participation
-        often drops and spreads/slippage risk rises. For exchange-perfect calendars, always confirm official notices.
-        This tool is designed for trading risk management.
-      </div>
-
+      <h1>Stock Market Holiday and Early Close Calendar</h1><p id="usMarketToday" class="us-market-today" role="status">Regular hours are 9:30 a.m. to 4:00 p.m. ET, Monday to Friday, except on the <a href="#us-holidays">dates below</a>.</p><p class="site-data-notice">Partial coverage for 2025–2029. Confirm closures and early closes with your exchange.</p>
+      <nav class="research-jumps" aria-label="Holiday calendar shortcuts">
+        <a href="#holiday-filters">Filter events ↓</a>
+        <a href="#holiday-date-title">Check a date ↓</a>
+        <a href="#us-holidays">US holiday tables ↓</a>
+      </nav>
       <div class="next" id="nextWrap" style="display:none;">
         <div class="left">
           <div style="margin-top:.1rem;color:inherit;opacity:.75"><i class="fa-regular fa-clock"></i></div>
@@ -541,23 +541,9 @@
       </div>
     </div>
 
-<section class="tool-explainer worked-example" id="us-holidays" aria-labelledby="us-holidays-title">
-    <h2 id="us-holidays-title">When the US stock market is closed</h2>
-    <div class="worked-table-wrap" role="region" tabindex="0" aria-label="US stock market holidays"><table class="worked-table" id="usHolidayTable">
-      <thead><tr><th scope="col">Closed all day</th><th scope="col">2026</th><th scope="col">2027</th><th scope="col">2028</th></tr></thead>
-      <tbody><tr><th scope="row">New Year’s Day</th><td>Thu, Jan 1</td><td>Fri, Jan 1</td><td>—</td></tr><tr><th scope="row">Martin Luther King Jr. Day</th><td>Mon, Jan 19</td><td>Mon, Jan 18</td><td>Mon, Jan 17</td></tr><tr><th scope="row">Presidents’ Day</th><td>Mon, Feb 16</td><td>Mon, Feb 15</td><td>Mon, Feb 21</td></tr><tr><th scope="row">Good Friday</th><td>Fri, Apr 3</td><td>Fri, Mar 26</td><td>Fri, Apr 14</td></tr><tr><th scope="row">Memorial Day</th><td>Mon, May 25</td><td>Mon, May 31</td><td>Mon, May 29</td></tr><tr><th scope="row">Juneteenth</th><td>Fri, Jun 19</td><td>Fri, Jun 18</td><td>Mon, Jun 19</td></tr><tr><th scope="row">Independence Day</th><td>Fri, Jul 3</td><td>Mon, Jul 5</td><td>Tue, Jul 4</td></tr><tr><th scope="row">Labor Day</th><td>Mon, Sep 7</td><td>Mon, Sep 6</td><td>Mon, Sep 4</td></tr><tr><th scope="row">Thanksgiving Day</th><td>Thu, Nov 26</td><td>Thu, Nov 25</td><td>Thu, Nov 23</td></tr><tr><th scope="row">Christmas Day</th><td>Fri, Dec 25</td><td>Fri, Dec 24</td><td>Mon, Dec 25</td></tr></tbody>
-    </table></div>
-    <div class="worked-table-wrap" role="region" tabindex="0" aria-label="US stock market early closes"><table class="worked-table" id="usEarlyCloseTable">
-      <thead><tr><th scope="col">Closes at 1:00 p.m. ET</th><th scope="col">2026</th><th scope="col">2027</th><th scope="col">2028</th></tr></thead>
-      <tbody><tr><th scope="row">Day before Independence Day</th><td>—</td><td>—</td><td>Mon, Jul 3</td></tr><tr><th scope="row">Day after Thanksgiving</th><td>Fri, Nov 27</td><td>Fri, Nov 26</td><td>Fri, Nov 24</td></tr><tr><th scope="row">Christmas Eve</th><td>Thu, Dec 24</td><td>—</td><td>—</td></tr></tbody>
-    </table></div>
-    <p>A holiday on a Saturday is usually observed on Friday, and one on a Sunday on Monday. New Year’s Day 2028 is the exception: it falls on a Saturday and the NYSE has no replacement closure. On December 24, 2027 the market is closed all day, because Christmas falls on a Saturday.</p>
-    <p class="worked-note">Checked December 24, 2026 against the <a href="https://www.nyse.com/trade/hours-calendars" target="_blank" rel="noopener">NYSE</a> and <a href="https://www.nasdaq.com/market-activity/stock-market-holiday-schedule" target="_blank" rel="noopener">Nasdaq</a> calendars. The 2028 dates are for the NYSE only; Nasdaq has not published 2028. Eligible options can close at 1:15 p.m. ET on early-close days.</p>
-  </section>
-    <aside class="product-seo-account" data-account-invite data-i18n-skip aria-label="Free FYNX account"><p><strong>Plan around the closed days.</strong> A free FYNX account saves your watchlists, research notes and saved results, and shows them on every device you sign in to.</p><a href="/auth/signup?returnTo=%2Ftools%2Fmarket-holidays">Create a free account</a></aside>
     <p id="coverageStatus" role="status" style="padding:12px 0;font-size:14px"></p>
     <p style="padding:12px 0;font-size:14px">Coverage varies by exchange and year. LSE coverage starts August 31, 2026. See the source and coverage notes below; missing entries do not indicate an open market.</p>
-    <div class="bar">
+    <div class="bar" id="holiday-filters" tabindex="-1">
       <div class="controls">
         <div class="group">
           <label for="regionSel">Region</label>
@@ -702,7 +688,29 @@
     </div>
 
     <!-- Trading Notes -->
+    <section class="tool-explainer worked-example" id="us-holidays" aria-labelledby="us-holidays-title">
+    <h2 id="us-holidays-title">When the US stock market is closed</h2>
+    <div class="worked-table-wrap" role="region" tabindex="0" aria-label="US stock market holidays"><table class="worked-table" id="usHolidayTable">
+      <thead><tr><th scope="col">Closed all day</th><th scope="col">2026</th><th scope="col">2027</th><th scope="col">2028</th></tr></thead>
+      <tbody><tr><th scope="row">New Year’s Day</th><td>Thu, Jan 1</td><td>Fri, Jan 1</td><td>—</td></tr><tr><th scope="row">Martin Luther King Jr. Day</th><td>Mon, Jan 19</td><td>Mon, Jan 18</td><td>Mon, Jan 17</td></tr><tr><th scope="row">Presidents’ Day</th><td>Mon, Feb 16</td><td>Mon, Feb 15</td><td>Mon, Feb 21</td></tr><tr><th scope="row">Good Friday</th><td>Fri, Apr 3</td><td>Fri, Mar 26</td><td>Fri, Apr 14</td></tr><tr><th scope="row">Memorial Day</th><td>Mon, May 25</td><td>Mon, May 31</td><td>Mon, May 29</td></tr><tr><th scope="row">Juneteenth</th><td>Fri, Jun 19</td><td>Fri, Jun 18</td><td>Mon, Jun 19</td></tr><tr><th scope="row">Independence Day</th><td>Fri, Jul 3</td><td>Mon, Jul 5</td><td>Tue, Jul 4</td></tr><tr><th scope="row">Labor Day</th><td>Mon, Sep 7</td><td>Mon, Sep 6</td><td>Mon, Sep 4</td></tr><tr><th scope="row">Thanksgiving Day</th><td>Thu, Nov 26</td><td>Thu, Nov 25</td><td>Thu, Nov 23</td></tr><tr><th scope="row">Christmas Day</th><td>Fri, Dec 25</td><td>Fri, Dec 24</td><td>Mon, Dec 25</td></tr></tbody>
+    </table></div>
+    <div class="worked-table-wrap" role="region" tabindex="0" aria-label="US stock market early closes"><table class="worked-table" id="usEarlyCloseTable">
+      <thead><tr><th scope="col">Closes at 1:00 p.m. ET</th><th scope="col">2026</th><th scope="col">2027</th><th scope="col">2028</th></tr></thead>
+      <tbody><tr><th scope="row">Day before Independence Day</th><td>—</td><td>—</td><td>Mon, Jul 3</td></tr><tr><th scope="row">Day after Thanksgiving</th><td>Fri, Nov 27</td><td>Fri, Nov 26</td><td>Fri, Nov 24</td></tr><tr><th scope="row">Christmas Eve</th><td>Thu, Dec 24</td><td>—</td><td>—</td></tr></tbody>
+    </table></div>
+    <p>A holiday on a Saturday is usually observed on Friday, and one on a Sunday on Monday. New Year’s Day 2028 is the exception: it falls on a Saturday and the NYSE has no replacement closure. On December 24, 2027 the market is closed all day, because Christmas falls on a Saturday.</p>
+    <p class="worked-note">Checked December 24, 2026 against the <a href="https://www.nyse.com/trade/hours-calendars" target="_blank" rel="noopener">NYSE</a> and <a href="https://www.nasdaq.com/market-activity/stock-market-holiday-schedule" target="_blank" rel="noopener">Nasdaq</a> calendars. The 2028 dates are for the NYSE only; Nasdaq has not published 2028. Eligible options can close at 1:15 p.m. ET on early-close days.</p>
+  </section>
+    <aside class="product-seo-account" data-account-invite data-i18n-skip aria-label="Free FYNX account"><p><strong>Plan around the closed days.</strong> A free FYNX account saves your watchlists, research notes and saved results, and shows them on every device you sign in to.</p><a href="/auth/signup?returnTo=%2Ftools%2Fmarket-holidays">Create a free account</a></aside>
+
     <div class="bigPanel">
+      <div class="note">
+        Forex is generally open 24/5 and Crypto is 24/7. “Liquidity Warning” entries represent periods where participation
+        often drops and spreads/slippage risk rises. For exchange-perfect calendars, always confirm official notices.
+        This tool is designed for trading risk management.
+      </div>
+
+
       <h2>How This Affects Trading</h2>
       <div class="grid3">
         <div class="miniCard">

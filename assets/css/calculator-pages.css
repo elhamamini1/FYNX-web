@@ -1,0 +1,186 @@
+/* Public calculators share three layouts. Scope forms and results here so the
+   masthead, search, account and calculator embeds keep their own controls. */
+.calculator-page {
+  --calc-ink:var(--mp-ink,var(--fynx-text));
+  --calc-muted:var(--mp-muted,var(--fynx-muted));
+  --calc-panel:var(--mp-panel,var(--fynx-panel));
+  --calc-line:var(--mp-line,var(--fynx-line));
+  --calc-accent:var(--mp-accent,var(--fynx-accent));
+  --calc-field:color-mix(in srgb,var(--calc-panel),var(--calc-ink) 6%);
+  --calc-stroke:color-mix(in srgb,var(--calc-panel),var(--calc-ink) 24%);
+  --calc-on-accent:var(--fynx-on-accent);
+  --calc-pad:clamp(14px,1.45vw,20px);
+  --good:#6bdfb0; --warn:#ffca74; --bad:#ff9199;
+  --green:var(--good); --red:var(--bad); --danger:var(--bad);
+  --switch-on-bg:var(--calc-accent); --switch-bg:var(--calc-stroke);
+  --switch-knob:var(--calc-ink);
+  --panel-border:var(--calc-line);
+  overflow-wrap:anywhere;
+}
+html[data-theme=light] .calculator-page { --good:#146c48; --warn:#87520d; --bad:#ad2139 }
+html body[data-fynx-layout] .calculator-page :is(.hero,.shell) { padding:0!important; overflow:visible }
+html body[data-fynx-layout] .calculator-page .hero p:not(.sr-only,.stock-calculation-status,.crypto-calculation-status),
+html body[data-fynx-layout] .calculator-page .shell>.subtitle {
+  font-size:13px!important; line-height:1.55!important; margin:6px 0 10px!important;
+  max-width:100%; overflow-wrap:anywhere;
+}
+html body[data-fynx-layout] .calculator-page :is(.hero,.shell,.hero-copy)>:is(p,.subtitle,.lead):not(.site-data-notice,.hint) {
+  max-width:108ch; font-size:14px!important; line-height:1.55!important;
+}
+.calculator-page .site-data-notice {
+  border-inline-start:2px solid var(--calc-accent);
+  background:var(--calc-panel); padding:7px 12px;
+}
+.calculator-page :is(.hero,.shell)>:is(.hint,.note,.footnote) {
+  margin:14px 0; font-size:13px; line-height:1.55; color:var(--calc-muted);
+}
+.calculator-page :is(.hero,.shell) a:not(.btn) { color:var(--calc-accent); text-underline-offset:3px }
+.calculator-page :is([id],a,button,input,select,textarea) { scroll-margin-block-start:7rem }
+.calculator-page .calculator-sections {
+  display:flex; align-items:center; flex-wrap:wrap; border-bottom:1px solid var(--calc-line);
+  gap:0 clamp(12px,2vw,28px); margin:10px 0 16px;
+}
+html body .calculator-page .calculator-sections a {
+  display:inline-flex; align-items:center; gap:6px;
+  font-size:13px; font-weight:650; min-height:40px; color:var(--calc-muted)!important;
+  border-bottom:2px solid transparent; text-decoration:none; margin-bottom:-1px;
+}
+html body .calculator-page .calculator-sections a:is(:hover,:focus-visible) {
+  color:var(--calc-accent)!important; border-color:currentColor;
+}
+.calculator-page .calculator-back { margin-inline-start:auto }
+
+/* Independent tracks keep the input area compact when long output is shown. */
+body[data-fynx-layout] .calculator-page :is(.panel-grid,.shell>.grid,.shell>.cards) {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:0; align-items:start;
+}
+html body .calculator-page :is(.panel,.card,.main-panel,.side-panel) {
+  min-height:0; border:1px solid var(--calc-line)!important; border-radius:0!important;
+  background:var(--calc-panel)!important; padding:var(--calc-pad); box-shadow:none!important;
+}
+html body .calculator-page :is(.panel,.card)>:is(h2,h3):first-child {
+  margin:0 0 14px; padding-bottom:12px; border-bottom:1px solid var(--calc-line);
+  font-size:17px; line-height:1.25; font-weight:650; letter-spacing:-.02em!important;
+  text-transform:none;
+}
+html body .calculator-page :is(#calc-results,#resultsCard) { border-block-start:2px solid var(--calc-accent)!important }
+html body .calculator-page :is(.panel,.card):target { border-color:var(--calc-accent)!important }
+.calculator-page :is(.panel,.card) :is(.muted,.hint,.mini-note,.mini-tip,.note,.be-hint,.sizeNote,.status-desc,.metric-sub,.results-empty,.result-placeholder) {
+  color:var(--calc-muted); font-size:13px; line-height:1.5; margin-bottom:10px;
+}
+.calculator-page :is(.form-grid,.field-row,.grid2,.controls-grid) { gap:12px }
+.calculator-page :is(.form-grid,.field-row,.grid2,.controls-grid,.results-grid,.row)>* { min-width:0 }
+.calculator-page .card .row { gap:8px 12px; margin-bottom:10px }
+.calculator-page :is(.field,.field-group) { gap:6px; align-content:start }
+.calculator-page :is(.hero,.shell,.tool-explainer) label {
+  color:var(--calc-ink); font-family:inherit;
+  font-size:13px; font-weight:600; line-height:1.4; letter-spacing:0; text-transform:none;
+}
+.calculator-page .panel>label { display:block; margin-top:10px }
+html body .calculator-page :is(input:not([type=checkbox],[type=radio],[type=hidden]),select,textarea) {
+  min-width:0; width:100%; min-height:40px; padding:8px 10px; border:1px solid var(--calc-stroke)!important;
+  background:var(--calc-field)!important; color:var(--calc-ink)!important; border-radius:2px!important;
+  font-size:15px; font-weight:500; line-height:1.35; font-variant-numeric:tabular-nums;
+  transform:none;
+}
+html body .calculator-page :is(input,textarea)::placeholder { color:var(--calc-muted)!important; opacity:1 }
+html body .calculator-page :is(input,select,textarea):focus { border-color:var(--calc-accent)!important }
+html body .calculator-page :is(input,select,textarea)[aria-invalid=true] { border-color:var(--bad)!important }
+.calculator-page :is(.actions,.btn-row,.button-row,.shareRow,.presetRow,.scenario-actions) {
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:14px;
+}
+.calculator-page .presetRow input { flex:1 1 12rem }
+html body .calculator-page :is(.hero,.shell,.tool-explainer) :is(button:not(.toggle),a.btn) {
+  width:auto; max-width:100%; min-height:40px; padding:8px 13px; margin-block-start:0;
+  border:1px solid var(--calc-stroke)!important; border-radius:2px!important;
+  background:var(--calc-field)!important; color:var(--calc-ink)!important;
+  white-space:normal; text-decoration:none; font-size:13px; font-weight:650;
+  line-height:1.35; font-family:inherit; transform:none; box-shadow:none!important;
+}
+html body .calculator-page :is(.hero,.shell,.tool-explainer) :is(#calculateBtn,#calcBtn,button.primary,button[type=submit],button[aria-pressed=true],button.active,.forex-tool-link) {
+  color:var(--calc-on-accent)!important; background:var(--calc-accent)!important; border-color:var(--calc-accent)!important;
+}
+html body .calculator-page :is(.hero,.shell,.tool-explainer) :is(button:not(:disabled),a.btn):hover {
+  border-color:var(--calc-accent)!important; filter:brightness(1.1);
+}
+.calculator-page button:disabled { opacity:.6; cursor:not-allowed }
+.calculator-page .toggle { border-radius:2px; border-color:var(--calc-line); padding:7px 10px }
+.calculator-page .toggle.on .switch::after { background:var(--calc-on-accent) }
+.calculator-page :is(.scenario-link-status,.msg,.hint,.note,.presetRow):empty { min-height:0; margin:0; padding:0 }
+
+/* Align monetary values, changes and comparison tables without pinning a
+   width. Existing per-tool table scrollers handle long precision values. */
+.calculator-page :is(.metric,.kv,.result-item,.result-line,.rowLine,.big-result,.bigBox,table) {
+  font-variant-numeric:tabular-nums; overflow-wrap:anywhere;
+}
+.calculator-page :is(.metric,.status-box,.result-box,.result-placeholder,.bigBox,.streakBox,.rrHighlight,.pm-box,.summary-box,.goal-box,.move-wrap,.be-moves,.rel-card,.lev-card,.room-card,.info-card,.clock-card,.fib-plan,.pill,.status-chip) {
+  border-radius:0; background:var(--calc-field); border-color:var(--calc-line); box-shadow:none;
+}
+.calculator-page :is(.status-box,.metric,.result-box,.result-placeholder) { padding:12px; min-height:0 }
+.calculator-page .results-grid { gap:8px; grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr)) }
+.calculator-page .metric-label,.calculator-page .kv .k,.calculator-page .result-label {
+  font-size:11px; line-height:1.35; letter-spacing:.045em; font-weight:650; color:var(--calc-muted); text-transform:uppercase;
+}
+.calculator-page :is(.metric-value,.result-value,.kv .v,.big-result) {
+  font-size:clamp(18px,1.65vw,24px); font-weight:650; line-height:1.25; overflow-wrap:anywhere;
+}
+.calculator-page .metric-value { margin:5px 0 }
+.calculator-page .metric .metric-sub { font-size:12px; margin:0 }
+.calculator-page :is(.kv,.result-item,.rowLine) {
+  border:0; border-bottom:1px solid var(--calc-line); border-radius:0;
+  background:transparent; padding:10px 0;
+}
+.calculator-page :is(.resultsBox,.result-list,.rows) { gap:0 }
+.calculator-page .kv small { color:var(--calc-muted); font-weight:500 }
+.calculator-page :is(.streakBox,.pm-box) { margin-top:14px }
+.calculator-page :is(.table-wrap,.schedule-wrap,.details-wrap,.levels-wrap,.room-scroll,.be-table-wrap) { max-width:100%; overflow-x:auto; border-radius:0 }
+.calculator-page .fynx-api-check { max-width:none; border-radius:2px }
+.calculator-page .fynx-api-check button { border-radius:2px; border-color:var(--calc-stroke); color:var(--calc-accent) }
+.calculator-page :is(.stats-grid,.pnl-boxes) {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,122px),1fr)); gap:8px;
+}
+html body .calculator-page :is(.stat-card,.mini-box) {
+  min-width:0; border-radius:0!important; box-shadow:none!important; padding:10px;
+}
+.calculator-page :is(.stat-value,.mini-value) { font-size:15px; font-weight:650; font-variant-numeric:tabular-nums }
+.calculator-page :is(.stat-label,.mini-label) { font-size:11px; font-weight:600 }
+.calculator-page .panel>.move-wrap { padding:12px }
+.calculator-page .panel>.move-wrap h3 { margin-bottom:10px }
+.calculator-page .result-line { font-size:14px; line-height:1.5 }
+html body .calculator-page h1 { background:none!important; -webkit-text-fill-color:currentColor!important }
+
+/* The correlation calculator combines an editor, a matrix and a reference column. */
+.calculator-page .hero-top { gap:12px; margin-bottom:0; border:0; padding:0; align-items:center }
+.calculator-page .hero-copy { flex:1 1 570px; max-width:none }
+.calculator-page .clock-wrap { display:flex; flex-wrap:wrap; gap:8px; min-width:0; flex:1 1 360px }
+.calculator-page .clock-card { flex:1 1 125px; min-width:0; padding:10px }
+.calculator-page .clock-value { font-size:16px; line-height:1.3 }
+.calculator-page :is(.clock-label,.clock-sub) { font-size:11px; line-height:1.3 }
+.calculator-page .content { padding:0; align-items:start }
+html body .calculator-page :is(.main-panel,.side-panel) { padding:0 }
+.calculator-page .rel-list li { flex-wrap:wrap }
+.calculator-page .rel-list .rel-v { max-width:100%; white-space:normal; overflow-wrap:anywhere }
+.calculator-page .cards :is(#headerCard,#sizeCard,#multCard,#stopFillCard) { grid-column:1/-1 }
+.calculator-page #headerCard { display:flex; flex-wrap:wrap; align-items:center; gap:8px 20px; padding:10px var(--calc-pad) }
+html body .calculator-page #headerCard h3:first-child { margin:0; padding:0; border:0 }
+.calculator-page #headerCard .pillRow { margin:0 }
+
+@media(min-width:601px) {
+  .calculator-page .card:not(.pip-inputs) .row { grid-template-columns:minmax(0,2fr) minmax(0,3fr) }
+}
+@media(max-width:920px) {
+  body[data-fynx-layout] .calculator-page :is(.panel-grid,.shell>.grid,.shell>.cards,.content) { grid-template-columns:minmax(0,1fr) }
+  .calculator-page :is(.panel,.card) { min-width:0 }
+}
+@media(max-width:760px) {
+  html body .calculator-page :is(.hero,.shell,.tool-explainer) :is(input,select,textarea) { font-size:16px; min-height:44px!important }
+  html body .calculator-page :is(.hero,.shell,.tool-explainer) :is(button:not(.toggle),a.btn),html body .calculator-page .calculator-sections a { min-height:44px }
+  .calculator-page .calculator-sections { justify-content:space-between; gap:0 8px; margin:4px 0 14px }
+  html body .calculator-page .calculator-sections a { font-size:12px }
+  .calculator-page .calculator-back { margin-inline-start:0 }
+  .calculator-page .card .row { gap:6px; margin-bottom:12px }
+}
+@media(max-width:600px) {
+  .calculator-page :is(.card .row,.field-row) { grid-template-columns:minmax(0,1fr) }
+  .calculator-page :is(.actions,.btn-row,.button-row,.scenario-actions) button { flex:1 1 auto }
+}

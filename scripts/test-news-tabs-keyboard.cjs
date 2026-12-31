@@ -9,6 +9,8 @@ const path = require('node:path');
 // expose the active page consistently across the three standalone tools.
 for (const current of ['heatmap.html', 'sentiment.html', 'challenges.html']) {
   const source = fs.readFileSync(path.join(__dirname, '..', 'news', current), 'utf8');
+  assert.ok(source.includes('/assets/css/market-news-pages.css?'), 'Shared market navigation styles must be loaded');
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'assets/css/market-news-pages.css'), 'utf8');
   const nav = source.match(/<div class="tabs-inner" role="navigation" aria-label="Market news sections">([\s\S]*?)<\/div>/);
   assert.ok(nav, 'Market news navigation must have an accessible name');
   assert.deepEqual([...nav[1].matchAll(/href="([^"]+)"/g)].map(match => match[1]),
@@ -16,12 +18,12 @@ for (const current of ['heatmap.html', 'sentiment.html', 'challenges.html']) {
   assert.ok(nav[1].includes(`class="tab active" href="${current.replace(/\.html$/, '')}" aria-current="page"`), current + ": active link must match the current page");
   assert.equal((nav[1].match(/aria-current="page"/g) || []).length, 1);
   assert.equal((nav[1].match(/<i[^>]*aria-hidden="true"/g) || []).length, 4);
-  assert.match(source, /\.tabs-inner\s*\{[^}]*flex-wrap:\s*wrap/);
-  assert.match(source, /\.tab\s*\{[^}]*min-height:\s*44px/);
-  assert.match(source, /\.tab span\s*\{[^}]*overflow-wrap:\s*anywhere/);
-  assert.match(source, /\.tab:focus-visible\s*\{[^}]*outline:\s*2px solid currentColor/);
-  assert.match(source, /@media \(max-width: 700px\)\s*\{[\s\S]*?\.tabs-inner\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/);
-  assert.match(source, /@media \(max-width: 700px\)\s*\{[\s\S]*?\.tabs\s*\{\s*position:\s*static/);
+  assert.match(styles, /\.tabs-inner\s*\{[^}]*flex-wrap:\s*wrap/);
+  assert.match(styles, /\.tab\s*\{[^}]*min-height:\s*44px/);
+  assert.match(styles, /\.tab span\s*\{[^}]*overflow-wrap:\s*anywhere/);
+  assert.match(styles, /\.tab:focus-visible\s*\{[^}]*outline:\s*2px solid currentColor/);
+  assert.match(styles, /@media \(max-width: 700px\)\s*\{[\s\S]*?\.tabs-inner\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.match(styles, /@media \(max-width: 700px\)\s*\{[\s\S]*?\.tabs\s*\{\s*position:\s*static/);
   console.log(current + ': navigation destinations, current page, responsive styles and focus passed');
 }
 
@@ -153,6 +155,22 @@ try {
     const all = completion.querySelector('[data-status=all]');
     const active = completion.querySelector('[data-status=active]');
     all.click();
+    const score = () => doc.querySelector('#challengeGrid [role="progressbar"]').getAttribute('aria-valuenow');
+    assert.equal(score(), '0', 'A new practice session has no preset progress');
+    cardAction('log').focus();
+    cardAction('log').click();
+    assert.equal(score(), '20');
+    assert.equal(doc.activeElement, cardAction('log'));
+    for (let i = 1; i < 5; i++) cardAction('log').click();
+    assert.equal(score(), '100');
+    assert.equal(cardAction('log'), null);
+    assert.equal(doc.activeElement, cardAction('done'));
+    challengesWin.confirm = () => false;
+    doc.querySelector('#resetAllChallenges').click();
+    assert.equal(score(), '100');
+    challengesWin.confirm = () => true;
+    doc.querySelector('#resetAllChallenges').click();
+    assert.equal(score(), '0');
     const originalDone = cardAction('done');
     originalDone.focus();
     originalDone.click();
@@ -263,7 +281,7 @@ function checkHeatmapEmbeds(source, assert) {
       add:k=>classes.add(k), remove:k=>classes.delete(k), contains:k=>classes.has(k),
       toggle(k,on){if(on)classes.add(k);else classes.delete(k);}
     }, setAttribute:(k,v)=>attributes.set(k,v), getAttribute:k=>attributes.get(k),
-    replaceChildren(frame){this.frame=frame;created.push(frame);}};
+    append() {}, replaceChildren(frame){this.frame=frame;created.push(frame);}};
   }
   const buttons = keys.map(view=>Object.assign(node(),{dataset:{view}}));
   for (const id of [...ids,...keys.map(k=>k+'Panel'),'currentViewLabel','themeStatus','viewButtons']) nodes.set(id,node());

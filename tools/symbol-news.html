@@ -466,9 +466,11 @@
 <!-- FYNX ADSENSE VERIFICATION START -->
 <meta name="google-adsense-account" content="ca-pub-8416444551809049">
 <!-- FYNX ADSENSE VERIFICATION END -->
+<link rel="stylesheet" href="/assets/css/market-pages.css?v=20261231-1">
+<link rel="stylesheet" href="/assets/css/market-news-pages.css?v=20261231-1">
 </head>
 
-<body data-fynx-layout="standalone" data-fynx-section="TOOLS">
+<body data-fynx-layout="standalone" data-fynx-section="TOOLS" class="fynx-market-page">
 <!-- company-products:launch:start --><div id="fynx-products-launch" class="fp-launch"><a class="fp-trigger" data-company-products-open href="/products" aria-label="FYNX: Company & Products"><span class="fp-trigger-full">FYNX Products</span><span class="fp-trigger-short">Products</span><span aria-hidden="true">⌄</span></a></div><!-- company-products:launch:end -->
 <div class="animated-bg">
     <div class="grid-overlay"></div>
@@ -476,26 +478,17 @@
     <div class="gradient-orb orb-2"></div>
   </div>
 
-  <div class="fw-compact" role="banner"><a class="terminal-brand" href="/" aria-label="FYNX Finance World home">FYNX</a><a class="terminal-account-profile" href="/profile">My Account</a></div><header>
-    <div class="nav">
-      <div class="brand"><i class="fa-solid fa-newspaper"></i> FYNX Tools</div>
-      <div class="nav-actions">
-        <a class="btn" id="symbolNewsBack" href="/news"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back</a>
-        <a class="btn" href="../"><i class="fa-solid fa-house"></i> Home</a>
-      </div>
-    </div>
-  </header>
-
+  <div class="fw-compact" role="banner"><a class="terminal-brand" href="/" aria-label="FYNX Finance World home">FYNX</a><a class="terminal-account-profile" href="/profile">My Account</a></div>
   <main>
 <!-- discovery-crumb:start --><div class="resource-wayfinding"><nav aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/explore?category=Tools">Tools</a></nav><div><a href="/explore">Find a resource</a><button type="button" data-save-resource>Save resource</button></div></div><!-- discovery-crumb:end -->
 <div class="shell" id="tapDismiss">
-      <h1 class="title">Stock Symbol and Market News Search</h1>
+      <div class="symbol-title"><h1 class="title">Stock Symbol and Market News Search</h1><a class="btn" id="symbolNewsBack" href="/news"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back</a></div>
       <div class="subtitle">
-        Search by symbol or keyword (e.g. <b>XAUUSD</b>, <b>EURUSD</b>, <b>BTCUSD</b>). Read reporting published within the last 24 hours in a FYNX brief, with reporting credits and related coverage. Results refresh every 15 minutes while this page is open.
+        Find recent coverage by ticker, company or keyword. Open a FYNX brief to check the source and related stories.
       </div>
 
       <div class="searchCard">
-        <div class="searchLabel">Search by symbol</div>
+        <label class="searchLabel" for="query">Symbol or keyword</label>
 
         <div class="searchRow">
           <div class="searchInput">
