@@ -112,14 +112,20 @@
       const neighbors = new Set();
       for (const [id, score] of scores) {
         const exact = names[id].indexOf(phrase);
-        const tier = exact === 0 ? 3 : exact > 0 ? 2 : names[id].some(n => n.startsWith(phrase)) ? 1 : 0;
+        // Keep an exact place name in a longer query ("UK finance") ahead of
+        // unrelated name prefixes. Exact concept and acronym matches still win.
+        const place = entries[id].source === 'Country finance atlas' &&
+          names[id].some(n=>phrase.startsWith(n+' ') || phrase.endsWith(' '+n));
+        const prefix = names[id].some(n => n.startsWith(phrase));
+        const tier = exact === 0 ? 3 : exact > 0 ? 2 : prefix || place ? 1 : 0;
         if (exact !== -1) {
           for (const slug of entries[id].related || []) if (slugs.has(slug)) neighbors.add(slugs.get(slug));
         }
         // When an abbreviation has many senses, show the in-depth articles
         // ahead of equal-scoring short definitions.
         const article = exact !== -1 && entries[id].source === 'FYNX Wiki';
-        if (allowed(entries[id])) results.push({id, tier, score: score + (article ? 1 : 0)});
+        const book = exact === 0 && entries[id].source === 'Finance library';
+        if (allowed(entries[id])) results.push({id, tier, score: score + (article ? 2 : book ? 1 : 0)});
       }
       for (const id of neighbors) {
         if (!scores.has(id) && allowed(entries[id])) results.push({id, tier:-1, score:0});

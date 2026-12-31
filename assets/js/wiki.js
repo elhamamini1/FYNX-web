@@ -18,6 +18,7 @@
     menu.setAttribute('aria-expanded',String(open));
     $('nav').classList.toggle('open',open);
   };
+  $('nav').addEventListener('click',e=>{ if (e.target.closest('a')) toggle(false); });
   menu.onclick = () => toggle(menu.getAttribute('aria-expanded')!=='true');
   document.addEventListener('keydown',e=>{
     if (e.key==='Escape' && $('nav').classList.contains('open')) {
@@ -31,15 +32,26 @@
       else location.assign('/wiki/search');
     }
   });
+  const confirmations=new WeakMap();
   async function copy(text,button) {
     try {
       await navigator.clipboard.writeText(text);
+      if (confirmations.has(button)) return;
+      const original=[...button.childNodes];
+      confirmations.set(button,true);
       button.textContent='Copied';
+      setTimeout(()=>{button.replaceChildren(...original);confirmations.delete(button);},2000);
     } catch {
       window.prompt('Copy this text',text);
     }
   }
-  if ($('copy')) $('copy').onclick=()=>copy(location.origin+location.pathname,$('copy'));
+  if ($('copy')) $('copy').onclick=()=>{
+    const url=new URL(location.pathname,location.origin);
+    const comparison=document.querySelector('.compare select')?.value;
+    if (comparison) url.searchParams.set('compare',comparison);
+    url.hash=location.hash;
+    copy(url.href,$('copy'));
+  };
   const report=$('suggest');
   if (report) {
     const {kind,topic,details,source}=report.elements;
@@ -61,9 +73,156 @@
     $('copy-report').onclick=()=>compose(false);
   }
 
+  const shelf=$('library');
+  if (shelf) {
+    const links=[...shelf.querySelectorAll('.spine')];
+    const covers=[...shelf.querySelectorAll('.selection')];
+    const controls=shelf.querySelector('.browse');
+    let current=0, pending;
+    function choose(index) {
+      clearTimeout(pending);
+      const next=(index+links.length)%links.length;
+      if (next===current) return;
+      covers[current].hidden=true;
+      links[current].classList.remove('featured');
+      current=next;
+      links[current].classList.add('featured');
+      covers[current].classList.add('turned');
+      covers[current].hidden=false;
+    }
+    links[0].classList.add('featured');
+    links.forEach((link,i)=>{
+      link.addEventListener('pointerenter',e=>{
+        if (e.pointerType==='mouse') pending=setTimeout(()=>choose(i),100);
+      });
+      link.addEventListener('pointerleave',()=>clearTimeout(pending));
+      link.onfocus=()=>choose(i);
+      link.onkeydown=e=>{
+        const step={ArrowLeft:-1,ArrowRight:1,Home:-current,End:links.length-1-current}[e.key];
+        if (typeof step!=='number') return;
+        e.preventDefault();
+        choose(current+step);
+        links[current].focus();
+      };
+    });
+    controls.firstElementChild.onclick=()=>choose(current-1);
+    controls.lastElementChild.onclick=()=>choose(current+1);
+    controls.hidden=false;
+  }
+
+  const contents=document.querySelector('.contents details');
+  if (contents) {
+    const small=matchMedia('(max-width: 900px)');
+    const adapt=()=>{contents.open=!small.matches;};
+    adapt();
+    small.addEventListener('change',adapt);
+    contents.querySelector('nav').addEventListener('click',e=>{
+      if (small.matches && e.target.closest('a')) contents.open=false;
+    });
+    const selected=contents.querySelector('[aria-current]');
+    if (selected) selected.parentElement.scrollTop=selected.offsetTop-100;
+
+    const anchors=[...document.querySelectorAll('.reader aside nav a[href^="#"]')];
+    const targets=anchors.map(a=>$(a.hash.slice(1)));
+    let last,scheduled=false;
+    function track() {
+      scheduled=false;
+      const active=anchors[targets.findLastIndex(el=>el.getBoundingClientRect().top<innerHeight*.28)];
+      if (active===last) return;
+      last?.removeAttribute('aria-current');
+      last=active;
+      if (!active) return;
+      active.setAttribute('aria-current','location');
+      const nav=active.parentElement;
+      if (nav.scrollHeight>nav.clientHeight && !nav.matches(':focus-within,:hover')) {
+        const delta=active.getBoundingClientRect().top-nav.getBoundingClientRect().top;
+        if (delta<0 || delta>nav.clientHeight-active.offsetHeight) nav.scrollTop+=delta-nav.clientHeight/3;
+      }
+    }
+    window.addEventListener('scroll',()=>{
+      if (!scheduled) requestAnimationFrame(track);
+      scheduled=true;
+    },{passive:true});
+    track();
+  }
+
+  if ($('atlas-filters')) {
+    const query=$('country'),region=$('region');
+    const fold=s=>s.toLowerCase().normalize('NFKD').replace(/[\p{M}’'.]/gu,'').replace(/[-\s]+/g,' ');
+    const rows=[...document.querySelectorAll('.economies a')].map(a=>
+      [a,fold(a.querySelector('strong').textContent+' '+a.dataset.names),a.dataset.codes.split('|').map(fold)]);
+    function filter() {
+      const term=fold(query.value.trim());
+      const exact=rows.some(([, ,codes])=>codes.includes(term));
+      let count=0;
+      for (const [a,text,codes] of rows) {
+        const match=exact?codes.includes(term):text.includes(term);
+        a.hidden=!!((region.value && region.value!==a.dataset.region) || !match);
+        if (!a.hidden) count++;
+      }
+      $('found').textContent=count===0?'No matches. Try a different name or region.':count===1?'1 economy':count+' economies';
+    }
+    query.oninput=region.onchange=filter;
+    $('clear-atlas').onclick=()=>{query.value=region.value='';filter();query.focus();};
+    $('atlas-filters').hidden=false;
+    filter();
+  }
+
+  const compare=document.querySelector('.compare');
+  if (compare) {
+    const button=compare.querySelector('button'), menu=compare.querySelector('select');
+    const status=compare.querySelector('[role=status]');
+    compare.hidden=false;
+    async function loadComparison(initial) {
+      button.disabled=true;
+      status.textContent='Loading economies…';
+      try {
+        const response=await fetch(document.body.dataset.atlas,{credentials:'omit',signal:AbortSignal.timeout(10000)});
+        if (!response.ok) throw Error('Missing data');
+        const data=await response.json();
+        const others=data.filter(c=>c.code!==compare.dataset.code);
+        menu.replaceChildren(menu.firstElementChild,...others.map(c=>new Option(c.name,c.code)));
+        menu.onchange=()=>{
+          const country=others.find(c=>c.code===menu.value);
+          const head=document.querySelector('.measures thead tr').lastElementChild;
+          head.hidden=!country;
+          head.textContent=country?.name||'';
+          let count=0;
+          for (const row of document.querySelectorAll('[data-measure]')) {
+            const cell=row.lastElementChild;
+            cell.hidden=!country;
+            const other=country?.values[row.dataset.measure];
+            if (other && String(other[0])===row.dataset.year) {
+              cell.textContent=other[1];
+              cell.append(node('small',other[0]));
+              count++;
+            } else cell.textContent='—';
+          }
+          status.textContent=!country?'':count?count+(count===1?' indicator matches':' indicators match')+' by year.':'No matching years for these economies.';
+        };
+        button.hidden=true;
+        menu.parentElement.hidden=false;
+        status.textContent='';
+        if (initial) {
+          if (others.some(c=>c.code===initial)) {
+            menu.value=initial;
+            menu.onchange();
+          }
+        } else menu.focus();
+      } catch {
+        status.textContent='Could not load comparison data. Try again.';
+        button.disabled=false;
+      }
+    }
+    button.onclick=()=>loadComparison();
+    const initial=params.get('compare');
+    if (/^[A-Z]{2}$/.test(initial||'')) loadComparison(initial);
+  }
+
+
   const input=$('query');
   if (!input) return;
-  if (matchMedia('(max-width: 650px)').matches) input.placeholder='Search financial terms…';
+  if (matchMedia('(max-width: 650px)').matches) input.placeholder='Terms, books, countries…';
   const list=$('matches'), results=$('results');
   const filters=['category','level','language'].map($).filter(Boolean);
   const selections=()=>({language:params.get('language')||'',...Object.fromEntries(filters.map(el=>[el.id,el.value]))});

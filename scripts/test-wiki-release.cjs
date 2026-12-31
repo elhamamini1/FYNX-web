@@ -15,7 +15,11 @@ const data=registry();
 const wiki=Object.values(routes).filter(s=>s==='/wiki'||s.startsWith('/wiki/'));
 const indexFile=read('wiki.html').match(/data-index="\/(assets\/data\/wiki-[0-9a-f]+\.json)"/)[1];
 const index=JSON.parse(read(indexFile));
-assert.equal(index.length,data.records.size);
+const economies=require('../lib/wiki/atlas-data.cjs').countries();
+assert.equal(index.length,data.records.size+7+economies.length);
+assert.equal(index.filter(r=>r.source==='Finance library').length,7);
+assert.equal(index.filter(r=>r.source==='Country finance atlas').length,economies.length);
+assert.equal(library.filter(r=>r.url.startsWith('/wiki/book/')).length,7);
 assert.deepEqual(index.filter(r=>r.source==='FYNX Wiki').map(r=>r.slug).sort(),data.articles.map(a=>a.slug).sort());
 assert(!fs.existsSync(path.join(dist,'content')));
 for (const row of index) assert(Object.hasOwn(routes,row.href.split(/[?#]/)[0]+'.html'),row.href);
@@ -47,7 +51,8 @@ async function run() {
       assert.equal(res.status,200,route);
       const html=await res.text();
       assert(html.includes('<link rel="canonical" href="'+SITE+route+'">'),route);
-      const excluded=['/wiki/search','/wiki/suggest'].includes(route)||route.startsWith('/wiki/compare/');
+      const excluded=['/wiki/search','/wiki/suggest'].includes(route)||route.startsWith('/wiki/compare/')||
+        route.startsWith('/wiki/country/')||/^\/wiki\/book\/[^/]+\//.test(route);
       assert.equal(html.includes('content="noindex,follow"'),excluded,route);
       assert.equal(sitemap.includes('<loc>'+SITE+route+'</loc>'),!excluded,route);
       for (const suffix of ['.html','/']) {

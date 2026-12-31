@@ -1,6 +1,35 @@
 # FYNX Wiki | The Financial Encyclopedia
 
-## Audit and release boundary
+## Seven-volume library
+
+[Desktop](wiki-evidence/library-desktop.webp) · [Mobile shelf](wiki-evidence/library-mobile.webp) · [Reader](wiki-evidence/library-reading.webp) · [US profile](wiki-evidence/library-country.webp) · [Atlas sources and refresh procedure](wiki-atlas.md)
+
+This addition starts from `65176f0` on main. The Wiki already had a directory, search, pathways and a signed article workflow. It lacked a continuous reading order across the two trees in Finance Map and a way to look up countries inside the Wiki. The original skyline and handshake artwork, every existing topic destination and the article review rules remain in place.
+
+| Reader location | Content and discovery |
+| --- | --- |
+| `/wiki#library` | Seven links work without scripts. Hover, focus or use the arrow buttons to turn the illustrated cover. On a spine, use arrow keys, Home, End and Enter. Reduced motion removes the turn. |
+| `/wiki/book/{subject}` | Six permanent starting points. The first chapter appears here. Later chapters use `/wiki/book/{subject}/{chapter}`. Each reading includes examples, cautions, Finance Map links and applicable tools. |
+| `/wiki/book/countries` | Book VII has 219 country and economy profiles, a region selector and local filtering by name, code, currency or capital. |
+| `/wiki/country/{code}` | Use lowercase two-letter source codes. For instance, `/wiki/country/us?compare=CA#indicators` compares like years only. Copy link preserves a selected peer. All primary text and observations are in the HTML. |
+
+The release contains **308 Wiki routes, 27 indexable and 1,026 search entries**. All seven book starts appear in resource search and the sitemap. The other 60 chapter pages and 219 data profiles are self-canonical with `noindex,follow` to limit repetitive results. No source records were migrated. The original 800 concepts retain their separate A–Z entries. The 12 drafts still have zero approvals and zero publications. The loopback review build has 323 pages and 1,033 results. The Wiki article controls apply to distinct authored articles. The books organize existing Map text and the atlas renders a dated data snapshot with source-linked institutional notes. Neither claims a signed expert review.
+
+### Maintenance
+
+- `lib/wiki/volumes.cjs` walks both published Finance Map trees in order and supplies the reading prompts. Six books contain 66 chapters and 747 appearances of all 691 distinct concepts. Overlap across subjects is intentional. Change the underlying definitions and examples in the Map. Keep chapter slugs stable. For a new chapter, add its prompt, run the volume and pagination tests and inspect the previous and next links.
+- `lib/wiki/library.cjs` produces the shelf and chapters. Tool destinations come from `content/topic-products.cjs`. The local search index adds books and profiles with distinct slugs. The optional comparison file uses a content hash and loads when requested. Queries stay in the browser while typing. There is no account or tracking dependency.
+- Refresh data using the [atlas guide](wiki-atlas.md). Verify institutional changes directly with the linked issuer. Edit the ISO-keyed notes in `lib/wiki/atlas-notes.cjs` and the publisher checks in `tests/wiki/atlas-notes.test.cjs` together. There are 38 notes for 17 economies. Add verified institutional coverage for other economies before broadening discovery. Country profiles are selective. Data years differ, some fields are absent and no quote is live.
+- The skyline, handshake and new engraved book art were generated for FYNX using OpenAI image generation. The seven illustrations share a WebP sheet. Spine lettering, jacket text, binding and FW mark are CSS and type. [Source Serif 4 and Cormorant Garamond](../assets/fonts/wiki/README.md) are local OFL files. The three contextual photographs use the site's existing photo credits. Globe outlines use the local Natural Earth TopoJSON. 48 locations at this scale have only a marker. No photos, text or artwork were taken from the design reference.
+- Use the setup below, then run `node scripts/test-wiki-library.cjs` with a matching Playwright Chromium binary or set `FYNX_CHROMIUM_PATH`. Set `BROWSERS=chromium,firefox,webkit` when all engines are installed. Run `npm test` after site generation since it reads generated Map pages. To roll back, revert the library change, rebuild a clean artifact and regenerate its matching route manifest. No database, permissions, sessions, accounts or payment changes are involved.
+
+### Library checks
+
+The isolated build passed the site build, 150 SEO tests, core regression suite, scoped edge and account lint and type checks, Wiki tests, localization, access protection and edge publication checks. The package audit found 2,867 pages, 160,623 links, 2,171 listed URLs and zero errors. Existing warnings concerned a dynamic account settings image and the short Terminal shell. The release check covered 308 Wiki routes, 616 redirects and 13 expected missing pages. Chromium found all 88 dynamically generated fragment targets across 36 destinations. The review-only article browser suite also passed on loopback.
+
+The shelf, chapters, country lookup, comparison recovery and mobile navigation passed in Chromium 156, Firefox 153 and WebKit 26.5 on Linux. Sixteen automated axe scans at desktop and phone widths reported zero violations. The gzipped homepage is about 5 KB. The deferred search index is about 201 KB and the optional comparison file is about 11 KB. On local Chromium, desktop homepage LCP reached 3.05 s with concurrent build and browser checks. The review home measured 1.86 s, with CLS under 0.002 on both loads. These are local observations only. No physical device, screen reader, field performance test or production rollout was performed.
+
+## Original audit and release boundary
 
 Baseline on 31 December 2026 UTC, `elhamamini1/FYNX-web` at `233058c1571840d4caee6c8849b65aab86236348` on `main`. A signed-out browser reached Finance Map, its private equity topic, Learn, Trading Glossary, Explainers and Calculator with 200 responses. The former `/wiki` returned the branded 404. No earlier encyclopedia generator was found. [Baseline Finance Map](wiki-evidence/baseline-map.webp) · [Release desktop](wiki-evidence/desktop.webp) · [Release mobile](wiki-evidence/mobile.webp)
 
@@ -8,7 +37,7 @@ The apex `fynxfinanceworld.com/finance-map` returned 301 to `https://fynxnews.co
 
 The Pages workflow builds and packages Node-generated static HTML, applies language editions and membership controls, then audits `dist`. Vercel's build uses the same package scripts. Firebase provides existing account and service functions. This change adds no database, credentials, service, billing rule or backend endpoint. The repository has GitHub Pages enabled. The actual Vercel project's preview settings and production credentials were not inspected.
 
-## What ships
+## Original release
 
 | Area | Release behavior |
 | --- | --- |
@@ -58,7 +87,7 @@ The branded reader uses the shared theme initializer, Inter Tight, consent contr
 - No new tracking was enabled. For future consented measurement, use the existing first-party pipeline with an event name and only allowlisted fields. Suggested events are `wiki_search` (zero, one or many results), `wiki_read` (released ID and 25/50/75/100 percent depth), `wiki_tool` (released ID and catalog tool ID) and `wiki_conversion` (aggregate referral surface). Honor DNT, GPC and consent withdrawal. Track correction turnaround privately in the restricted inbox. Do not put reader input into event fields.
 - AI answers, native iOS integration, new translations, saved articles and an external knowledge API remain out of this release. These require separate approval or verified product-specific data. Use the canonical web URLs in clients. No separate search provider or premium gate was added.
 
-## Verification on the feature branch
+## Original release verification
 
 Checks used clean copies of the main snapshot plus the candidate files. The initial unbuilt tree had four SEO failures due to missing generated pages and social assets. The normal build-first baseline and feature branch both passed all 150 SEO tests.
 
