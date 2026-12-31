@@ -16,6 +16,10 @@ export const loadLibrary = () => library ||= json('/assets/resource-index.json',
 const loadHeadlines = () => headlines ||= navigator.connection?.saveData ? Promise.resolve([]) : json(INDEX, 15000).then(d => (Array.isArray(d.reports) ? d.reports : []).filter(r => Array.isArray(r) && typeof r[1] === 'string' && /^https:/.test(r[2]))).catch(() => { headlines = null; return []; });
 
 const productKeywords = {
+  '/wiki':'encyclopedia definitions glossary articles explained',
+  '/api/':'API developer keys endpoints REST SDK docs',
+  'https://data.fynxfinanceworld.com/':'Datasets catalog sources feeds status licensing',
+  '/enterprise/':'Teams organization console seats roles audit log white label',
   '/company':'Company research stock profile US ticker',
   '/research/notebook':'Investment thesis tracker portfolio news impact forecast archive rate scenario',
   '/research/global-risk':'Country intelligence global risk monitor market replay',
@@ -37,7 +41,7 @@ export function findSections(query, limit = 5) {
   }
   for (const group of window.FynxCompanyProducts || []) for (const product of group.items) {
     const href = product.href.replace(/\.html(?=[?#]|$)/, '');
-    if (/^\/[a-z0-9-]/i.test(href)) add(product.name, href, group.title, [product.shortcut, product.keywords, productKeywords[href]], true);
+    if (/^\/[a-z0-9-]/i.test(href) || /^https:\/\/data\.fynxfinanceworld\.com\/$/.test(href)) add(product.name, href, group.title, [product.shortcut, product.keywords, productKeywords[href]], true);
   }
   const rank = item => {
     const name = keyFor(item.label);
@@ -191,11 +195,58 @@ export function companyResults(query) {
   return ranked.slice(0,3).map(r => link(r.entry, destinations[0]));
 }
 
+const several = q => words(q).length > 1;
+/* The page that Return opens, or null when only a results page fits. The panel marks the same row,
+   so what the reader sees highlighted is always where they land. */
+export function bestMatch(q, {companies = [], people = [], tools = []} = {}) {
+  if (companies[0]?.exact) return companies[0].href;
+  const subject = aliases.get(q.toLowerCase()) || q, pages = findSections(subject), name = keyFor(subject);
+  // A complete multi-word menu label can be opened directly. Keep ticker and single-word searches intact.
+  const page = pages.find(r => (several(subject) || r.product || r.href === '/billionaires/' || Object.hasOwn(productKeywords, r.href) || r.note === 'Country News' || subject !== q) && keyFor(r.label) === name);
+  if (page) return page.href;
+  if (people[0]?.exact) return people[0].href;
+  const tool = tools.find(t => keyFor(t.label) === name);
+  if (tool && (several(q) || Object.hasOwn(productKeywords, tool.href))) return tool.href;
+  // A long-form keyword such as “RS line at new high” may match only a specific tab.
+  const single = pages.length === 1 && several(q) ? pages[0] : null;
+  if (single && (!tools.length || (/[?#]/.test(single.href) && tools.every(t => t.href === single.href.split(/[?#]/)[0])))) return single.href;
+  return null;
+}
+const ICONS = {
+  company: '<path d="M5 20V5l8-2v17M13 9h6v11M3 20h18M8 8.5h2M8 12h2M8 15.5h2"/>',
+  page: '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>',
+  person: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 6.5 0 0 1 15 0"/>',
+  tool: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 21H19v-3"/>',
+  story: '<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2h-1M7.5 9h6M7.5 12.5h6M7.5 16h4"/>',
+  find: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>'
+};
+const icon = name => {
+  const box = el('i', 'fx-search-icon');
+  box.setAttribute('aria-hidden', 'true');
+  box.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + ICONS[name] + '</svg>';
+  return box;
+};
+/* Emphasize the letters the reader typed. Text nodes only: labels include outside headlines. */
+function marked(label, query) {
+  const node = el('span', 'fx-search-label'), parts = query.trim().split(/\s+/).filter(Boolean).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  if (!parts.length) { node.textContent = label; return node; }
+  const starts = new RegExp('(^|[^\\p{L}\\p{N}])(' + parts.join('|') + ')', 'giu');
+  let at = 0;
+  for (const m of label.matchAll(starts)) {
+    const from = m.index + m[1].length;
+    node.append(label.slice(at, from), el('b', '', m[2]));
+    at = from + m[2].length;
+  }
+  node.append(label.slice(at));
+  return node;
+}
+
 let serial = 0;
 export function attach(form, input) {
   if (form.dataset.searchPanel) return;
   form.dataset.searchPanel = '1';
   const dialog = form.closest('dialog');
+  const scope = dialog && (form.closest('.phone-scroll') || dialog);
   const panel = el('div', 'fx-search-panel');
   panel.id = 'fx-search-panel-' + ++serial;
   panel.hidden = true;
@@ -210,7 +261,18 @@ export function attach(form, input) {
   input.setAttribute('aria-controls', panel.id);
   input.setAttribute('aria-expanded', 'false');
   input.autocomplete = 'off';
-  let turn = 0, timer;
+  let turn = 0, timer, pressed = false, waiting = null;
+  const clear = el('button', 'fx-search-clear');
+  clear.type = 'button';
+  clear.setAttribute('aria-label', 'Clear search');
+  clear.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>';
+  clear.hidden = !input.value;
+  clear.addEventListener('click', () => {
+    input.value = '';
+    input.dispatchEvent(new Event('input', {bubbles: true}));
+    input.focus({preventScroll: true});
+  });
+  if (dialog) input.after(clear);
   function place() {
     if (panel.hidden || dialog) return;
     const r = form.getBoundingClientRect(), width = Math.min(Math.max(r.width, 620), innerWidth - 24);
@@ -219,23 +281,35 @@ export function attach(form, input) {
     panel.style.top = Math.round(r.bottom + 6) + 'px';
     panel.style.maxHeight = Math.max(100, (window.visualViewport?.height || innerHeight) - r.bottom - 24) + 'px';
   }
-  const show = () => { panel.hidden = false; input.setAttribute('aria-expanded', 'true'); place(); };
+  const show = () => {
+    panel.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+    // In the menu the results take the place of the section list, instead of pushing it down.
+    scope?.classList.toggle('fx-searching', !!input.value.trim());
+    place();
+  };
   const hide = () => {
     clearTimeout(timer);
+    pressed = false;
+    waiting = null;
     panel.hidden = true;
+    scope?.classList.remove('fx-searching');
     input.setAttribute('aria-expanded', 'false');
     live.textContent = '';
     turn++;
   };
-  function group(title, rows) {
+  function group(title, rows, symbol, query, best) {
     const box = el('section');
     box.append(el('h2', '', title));
     const ul = el('ul');
     for (const r of rows) {
       const li = el('li'), a = el('a');
       a.href = r.href;
-      a.append(el('span', '', r.label));
-      if (r.note) a.append(el('small', '', r.note));
+      const text = el('span', 'fx-search-text');
+      text.append(marked(r.label, query));
+      if (r.note) text.append(el('small', '', r.note));
+      a.append(icon(symbol), text);
+      if (best && r.href === best) { a.className = 'fx-search-best'; best = null; }
       li.append(a);
       ul.append(li);
     }
@@ -255,27 +329,31 @@ export function attach(form, input) {
     show();
   }
   function paint() {
+    clear.hidden = !input.value;
     clearTimeout(timer);
     const q = input.value.trim().slice(0, 100), my = ++turn;
     if (!q) { topics(); live.textContent = ''; return; }
     const sections = q.length > 1 ? findSections(aliases.get(q.toLowerCase()) || q) : [];
     let people = q.length > 1 ? peopleResults(q) : [];
     const skip = new Set(sections.map(s => s.href));
-    const ends = group('Search for “' + q + '”', [{label: 'Search all news', href: newsSearch(q)}, {label: 'Search tools and lessons', href: librarySearch(q)}]);
+    const ends = group('Search for “' + q + '”', [{label: 'Search all news', href: newsSearch(q)}, {label: 'Search tools and lessons', href: librarySearch(q)}], 'find', '');
     ends.classList.add('fx-search-all');
     let companies = companyResults(q), tools = [], stories = [];
     const current = () => my === turn && !panel.contains(document.activeElement);
     function draw() {
       if (!current()) return;
-      const companyGroup = companies.length && group('Companies', companies);
+      // A slower list may arrive between touch and release. Redrawing then would remove the row being tapped.
+      if (pressed) { waiting = draw; return; }
+      const best = bestMatch(q, {companies, people, tools});
+      const companyGroup = companies.length && group('Companies', companies, 'company', q, best);
       const direct = companies[0]?.exact;
       const groups = [
         direct && companyGroup,
-        sections.length && group('Sections and pages', sections),
-        people.length && group('People', people),
-        tools.length && group('Tools and lessons', tools),
+        sections.length && group('Sections and pages', sections, 'page', q, best),
+        people.length && group('People', people, 'person', q, best),
+        tools.length && group('Tools and lessons', tools, 'tool', q, best),
         !direct && companyGroup,
-        stories.length && group('Latest headlines', stories), ends
+        stories.length && group('Latest headlines', stories, 'story', q), ends
       ];
       panel.replaceChildren(...groups.filter(Boolean));
       show();
@@ -323,14 +401,10 @@ export function attach(form, input) {
     clearTimeout(timer);
     const q = input.value.trim();
     if (!q) { topics(); input.focus(); return; }
-    const direct = companyResults(q)[0];
-    if (direct?.exact) { location.href = direct.href; return; }
-    const subject = aliases.get(q.toLowerCase()) || q;
-    // A complete multi-word menu label can be opened directly. Keep ticker and single-word searches intact.
-    const pages = findSections(subject);
-    const page = pages.find(r => (words(subject).length > 1 || r.product || r.href === '/billionaires/' || Object.hasOwn(productKeywords, r.href) || r.note === 'Country News' || subject !== q) &&
-      keyFor(r.label) === keyFor(subject));
-    if (page) { location.href = page.href; return; }
+    const known = bestMatch(q, {companies: companyResults(q), people: peopleResults(q, profiles)});
+    // The library can still hold a closer page than a lone keyword match, so only names open at once.
+    const named = findSections(aliases.get(q.toLowerCase()) || q).some(r => r.href === known && keyFor(r.label) === keyFor(aliases.get(q.toLowerCase()) || q));
+    if (known && (named || companyResults(q)[0]?.exact)) { location.href = known; return; }
     const list = loadLibrary();
     // Give cold directories the same short window to resolve a ticker or a full name.
     const lookups = [];
@@ -338,18 +412,9 @@ export function attach(form, input) {
     if (!profiles && words(q).length > 1) lookups.push(loadProfiles());
     if (lookups.length) await Promise.race([Promise.all(lookups), new Promise(resolve => setTimeout(resolve, 800))]);
     if (input.value.trim() !== q) return;
-    const result = companyResults(q)[0];
-    if (result?.exact) { location.href = result.href; return; }
-    const person = peopleResults(q,profiles)[0];
-    if (person?.exact) { location.href = person.href; return; }
     const tools = findTools(await list, q);
     if (input.value.trim() !== q) return;
-    // A long-form keyword such as “RS line at new high” may match only
-    // a specific tab. Do not discard that sole suggestion on Enter.
-    const single = pages.length === 1 && words(q).length > 1 ? pages[0] : null;
-    if (single && (!tools.length || (/[?#]/.test(single.href) && tools.every(t => t.href === single.href.split(/[?#]/)[0])))) {
-      location.href = single.href;
-    } else location.href = tools.length ? librarySearch(q) : newsSearch(q);
+    location.href = bestMatch(q, {companies: companyResults(q), people: peopleResults(q, profiles), tools}) || (tools.length ? librarySearch(q) : newsSearch(q));
   });
   const keys = event => {
     if (panel.hidden || event.isComposing) return;
@@ -364,8 +429,27 @@ export function attach(form, input) {
   };
   input.addEventListener('keydown', keys);
   panel.addEventListener('keydown', keys);
-  document.addEventListener('pointerdown', event => { if (!panel.hidden && !panel.contains(event.target) && !form.contains(event.target)) hide(); });
-  document.addEventListener('focusin', event => { if (!panel.hidden && !panel.contains(event.target) && !form.contains(event.target)) hide(); });
+  // Safari does not focus a tapped link. It moves focus to the nearest container instead (here, the menu itself),
+  // which used to count as leaving the search: the results closed before the tap could open them.
+  panel.addEventListener('mousedown', event => { if (event.button === 0) event.preventDefault(); });
+  panel.addEventListener('pointerdown', () => { pressed = true; });
+  const release = () => {
+    if (!pressed) return;
+    // The click follows the release. Let it reach its link before any waiting results are drawn.
+    setTimeout(() => {
+      pressed = false;
+      const next = waiting;
+      waiting = null;
+      next?.();
+    }, 350);
+  };
+  addEventListener('pointerup', release, {passive: true});
+  addEventListener('pointercancel', release, {passive: true});
+  if (!dialog) {
+    const outside = node => !panel.hidden && !panel.contains(node) && !form.contains(node);
+    document.addEventListener('pointerdown', event => { if (outside(event.target)) hide(); });
+    document.addEventListener('focusin', event => { if (outside(event.target) && !event.target.contains(panel)) hide(); });
+  }
   if (dialog) dialog.addEventListener('close', hide);
   else {
     addEventListener('resize', place, {passive:true});

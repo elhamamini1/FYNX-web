@@ -19,7 +19,7 @@ function sync(check) {
       const page=original.replace(/<nav class="fynx-family"[^]*?<\/nav>/g,'')
         .replace('</header>','</header>'+navigation(active))
         .replace(/<body\b(?! data-suite)/,'<body data-suite="'+folder+'"')
-        .replace('</head>',original.includes('href="/assets/css/institutional.css') ? '</head>' : '<link rel="stylesheet" href="/assets/css/institutional.css?v=20261224-black-1"></head>');
+        .replace('</head>',original.includes('href="/assets/css/institutional.css') ? '</head>' : '<link rel="stylesheet" href="/assets/css/institutional.css?v=20261231-suite-1"></head>');
       if(original===page) continue;
       if(check) throw Error('Run node scripts/institutional-products.cjs to refresh '+f);
       fs.writeFileSync(f,page);

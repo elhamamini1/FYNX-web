@@ -120,19 +120,30 @@ html body.fw-public #phone-menu .fw-switch button[aria-pressed=true]{color:white
 html body.fw-public .fw-directory .fw-links a[href$="/finance-map"]{color:#ffc45a!important}
 
 /* Suggestions under the header search (assets/js/header-search.js). */
-.fx-search-panel{position:fixed;z-index:3000;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;padding:18px 20px;background:#141414;color:#fff;border:1px solid #3a3a3a;border-radius:8px;box-shadow:0 18px 50px rgb(0 0 0 / .4);font:400 15px/1.4 Arial,Helvetica,sans-serif;text-align:start}
-.fx-search-panel[hidden]{display:none}
-.fx-search-panel section+section{margin-top:16px;border-top:1px solid #303030;padding-top:14px}
-html body .fx-search-panel h2{margin:0 0 8px!important;font:700 13px/1.4 Arial,Helvetica,sans-serif!important;letter-spacing:0!important;color:#bdbdbd!important}
+.fx-search-panel{--hit:#8fe8c2;position:fixed;z-index:3000;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;padding:10px;background:#111;color:#fff;border:1px solid #2f2f2f;border-radius:14px;box-shadow:0 24px 60px rgb(0 0 0 / .5);font:400 14px/1.4 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Arial,sans-serif;text-align:start}
+.fx-search-panel[hidden],.fx-search-clear[hidden]{display:none!important}
+.fx-search-panel section+section{margin-top:8px;border-top:1px solid #262626;padding-top:8px}
+html body .fx-search-panel h2{margin:0!important;padding:8px 10px 6px!important;font:500 12px/1.3 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Arial,sans-serif!important;letter-spacing:0!important;color:#9d9d9d!important}
 .fx-search-panel ul{list-style:none;margin:0;padding:0}
 html body .fx-search-panel a{color:#fff}
-.fx-search-panel ul a{display:flex;align-items:baseline;justify-content:space-between;gap:18px;padding:9px 10px;margin:0 -10px;border-radius:5px;color:#fff;text-decoration:none}
-.fx-search-panel small{flex:none;font-size:12px;color:#a9a9a9}
-.fx-search-panel ul a:hover,.fx-search-panel ul a:focus-visible{background:#2a2a2a}
-.fx-search-topics{display:flex;flex-wrap:wrap;gap:8px}
-.fx-search-topics a{display:inline-flex;align-items:center;min-height:40px;padding:0 13px;border:1px solid #5a5a5a;border-radius:5px;color:#fff;font-weight:700;font-size:14px;text-decoration:none}
+.fx-search-panel ul a{display:flex;align-items:center;gap:12px;min-height:50px;padding:7px 10px;box-sizing:border-box;border-radius:9px;color:#fff;text-decoration:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.fx-search-icon{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:8px;background:#1f1f1f;color:#b5b5b5}
+.fx-search-text{display:block;flex:1;min-width:0}
+.fx-search-label{display:block;color:#d0d0d0;overflow-wrap:anywhere}
+.fx-search-label b{font-weight:500;color:#fff}
+.fx-search-panel small{display:block;margin-top:1px;font-size:12px;color:#9d9d9d;overflow-wrap:anywhere}
+/* Every row shows that it opens something. The marked row is the one Return opens. */
+.fx-search-panel ul a::after{content:"";flex:none;width:7px;height:7px;margin:0 5px 0 2px;border:solid #6f6f6f;border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
+[dir=rtl] .fx-search-panel ul a::after{transform:rotate(-135deg)}
+html body.fw-public:not(#x):not(#y) .fx-search-panel ul a.fx-search-best{background:#1b2420}
+.fx-search-best .fx-search-icon{background:#24382f;color:var(--hit)}
+.fx-search-panel ul a:is(:focus-visible,:active){background:#2a2a2a}
+@media(hover:hover){.fx-search-panel ul a:hover{background:#2a2a2a}}
+.fx-search-all ul a{min-height:46px}
+.fx-search-topics{display:flex;flex-wrap:wrap;gap:8px;padding:4px 10px 10px}
+.fx-search-topics a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid #3a3a3a;border-radius:9px;color:#fff;font-weight:500;font-size:14px;text-decoration:none}
 .fx-search-topics a:hover{background:#fff;color:#000;border-color:#fff}
-.fx-search-panel a:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.fx-search-panel a:focus-visible{outline:2px solid var(--hit);outline-offset:-2px}
 .fx-search-status{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* Section shortcuts at the top of the menu: an icon and a name, in rows that always reach both edges.
    The visible button is 38px tall; ::after keeps the tap area at 46px. */
@@ -170,15 +181,18 @@ html body.fw-public:not(#x):not(#y) .fw-compact .fw-menu{margin:0!important;widt
 #phone-menu .phone-row.phone-subscribe{color:#b7e9cb!important}
 
 /* In the menu, keep results in the dialog's scrolling and keyboard context. */
-:is(#fw-dialog,#phone-menu) .fx-search-panel{position:static;margin-block:10px;box-shadow:none;max-width:100%}
-.fx-search-panel :is(h2,span,small){overflow-wrap:anywhere}
-.fx-search-panel ul a{min-height:44px;box-sizing:border-box}
-.fx-search-panel ul a small{flex:0 1 auto;max-width:45%;text-align:end}
-@media(max-width:540px){
-  html body :is(#fw-dialog,#phone-menu) .fx-search-panel{padding:12px 14px}
-  html body :is(#fw-dialog,#phone-menu) .fx-search-panel ul a{display:flex!important;flex-direction:column;align-items:flex-start;gap:2px;height:auto;white-space:normal}
-  html body :is(#fw-dialog,#phone-menu) .fx-search-panel ul a small{max-width:100%;text-align:start}
-}
+:is(#fw-dialog,#phone-menu) .fx-search-panel{position:static;margin:10px -10px 0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible}
+/* While searching, results replace the section list, language and region controls. */
+.phone-scroll.fx-searching > :not(.terminal-header-search):not(.fx-search-panel):not(.fx-search-status),
+#fw-dialog.fx-searching > :not(.fw-menu-line):not(.fx-search-panel):not(.fx-search-status){display:none!important}
+/* One focus ring around the whole field, not a second one around the text. */
+html body.fw-public #phone-menu:not(#x) .terminal-header-search{border-radius:10px;overflow:hidden}
+html body.fw-public #phone-menu:not(#x) .terminal-header-search:focus-within{border-color:#8fe8c2!important;box-shadow:0 0 0 1px #8fe8c2}
+html body.fw-public :is(#phone-menu,#fw-dialog):not(#x) form input:focus-visible,
+html body.fw-public:not(#x):not(#y):not(#z) .fw-header .fw-start form input:focus-visible{outline:0!important;box-shadow:none!important}
+html body.fw-public:not(#x):not(#y):not(#z) .fw-header .fw-start form:focus-within{border-color:#8fe8c2!important;outline:0!important}
+:is(#phone-menu,#fw-dialog) input[type=search]::-webkit-search-cancel-button{display:none}
+html body.fw-public :is(#phone-menu,#fw-dialog):not(#x) .fx-search-clear{display:grid;place-items:center;flex:none;width:44px;min-width:44px;height:46px;min-height:0;padding:0;border:0;background:none;color:#b5b5b5!important;cursor:pointer}
 
 /* The trading shortcut uses the same white line weight and tap height as Profile. */
 html body.fw-public:not(#x):not(#y):not(#z) .fw-header a.fw-trade,

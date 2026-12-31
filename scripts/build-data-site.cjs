@@ -34,14 +34,15 @@ function header(current) {
   return `<a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
   <a class="brand" href="/" aria-label="FYNX Data home">FYNX<span>Data</span></a>
-  <nav class="nav" aria-label="FYNX Data">${links}</nav>
-  <a class="btn primary" href="${MAIN}/api/access">API access <span aria-hidden="true">↗</span></a>
+  <nav class="nav" id="data-nav" aria-label="FYNX Data">${links}</nav>
+  <a class="btn primary" href="${MAIN}/api/access">API access</a>
+  <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="data-nav" hidden></button>
 </div></header>${navigation('Data')}`;
 }
 
 const FOOTER = `<footer><div class="wrap">
-  <div>© FYNX Finance World · For informational use only.</div>
   <nav aria-label="FYNX"><a href="${MAIN}/">FYNX Finance World</a><a href="${MAIN}/api/">Developer API</a><a href="${MAIN}/enterprise/">Enterprise</a><a href="${MAIN}/products">Products</a><a href="${MAIN}/data-sources">Data sources</a><a href="${MAIN}/terms">Terms</a><a href="${MAIN}/privacy">Privacy</a></nav>
+  <p>© FYNX Finance World. For informational use only.</p>
 </div></footer>`;
 
 let stale = [];
