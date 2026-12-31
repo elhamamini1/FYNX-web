@@ -1,0 +1,129 @@
+{
+  "id": "fw-010",
+  "slug": "profit-margin",
+  "title": "Profit margin",
+  "aliases": [
+    "Margin",
+    "Net margin",
+    "Net profit margin",
+    "Operating margin"
+  ],
+  "categories": [
+    "accounting",
+    "business",
+    "investing"
+  ],
+  "level": "Beginner",
+  "definition": "A profit margin is the share of sales left after a specified set of costs. The profit line you choose determines what the percentage measures.",
+  "summary": "A company can report higher sales and a lower net margin at the same time. Trace each dollar down the income statement to find where the change happened.",
+  "jurisdiction": "Illustrative income statement. Verify line items against the issuer’s reporting framework.",
+  "sections": [
+    {
+      "heading": "Name the numerator",
+      "citations": [
+        1,
+        2
+      ],
+      "paragraphs": [
+        "Start with net sales for the period. Deduct the cost of goods sold to reach gross profit. Further operating costs, such as office rent and selling expenses, reduce the amount left as operating income. Interest, taxes and other non-operating items can change the final net income.",
+        "Gross margin asks what is left to pay for running the business. Operating margin looks at the business before financing and income taxes. Net margin captures the result after those items."
+      ],
+      "formula": "Margin (%) = selected profit / net sales × 100"
+    },
+    {
+      "heading": "Example · a small manufacturer",
+      "citations": [
+        1,
+        2
+      ],
+      "paragraphs": [
+        "Suppose net sales are $500,000 and goods sold cost $300,000. Other operating costs are $140,000. After another $20,000 in interest and taxes the business keeps eight cents per dollar sold."
+      ],
+      "table": {
+        "headers": [
+          "Measure",
+          "Profit",
+          "Share of sales"
+        ],
+        "rows": [
+          [
+            "Gross",
+            "$200,000",
+            "40%"
+          ],
+          [
+            "Operating",
+            "$60,000",
+            "12%"
+          ],
+          [
+            "Net",
+            "$40,000",
+            "8%"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Distinguishing growth from efficiency",
+      "citations": [
+        2
+      ],
+      "paragraphs": [
+        "If the next period brings $600,000 of sales but only $42,000 of net income, profit has risen 5% while net margin has fallen to 7%. That is a decline of one percentage point. More units sold at a discount could produce this pattern. Check prices, product mix and costs before attributing it to any one cause."
+      ]
+    },
+    {
+      "heading": "Margin versus markup",
+      "citations": [
+        1,
+        2,
+        3
+      ],
+      "paragraphs": [
+        "A shop buys a product for $60 and sells it for $100. The gross margin is $40 divided by $100, or 40%. Markup uses cost as its base, giving $40 divided by $60, or about 66.7%. Confusing the two changes the price needed to hit a target.",
+        "A zero sales denominator makes the ratio undefined. When comparing firms, check expense classifications, unusual gains and differences in leverage. Brokerage margin describes borrowing and has a different meaning."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "publisher": "U.S. Securities and Exchange Commission",
+      "title": "Beginners’ Guide to Financial Statement",
+      "pinpoint": "Income Statements and Operating Margin",
+      "url": "https://www.sec.gov/about/reports-publications/investorpubsbegfinstmtguide",
+      "date": "2007-02-04"
+    },
+    {
+      "publisher": "Aswath Damodaran, NYU Stern",
+      "title": "Financial Ratios and Measures",
+      "pinpoint": "Net Margin and Operating Margin (Pre-tax)",
+      "url": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/definitions.html"
+    },
+    {
+      "publisher": "Penn State Extension",
+      "title": "What’s the Difference Between Markup and Profit?",
+      "date": "2026-09-23",
+      "url": "https://extension.psu.edu/whats-the-difference-between-markup-and-profit",
+      "pinpoint": "Opening retail farm market comparison"
+    }
+  ],
+  "related": [
+    {
+      "slug": "ebitda",
+      "type": "related"
+    },
+    {
+      "slug": "brokerage-margin",
+      "type": "contrasts-with"
+    },
+    {
+      "slug": "futures-margin",
+      "type": "contrasts-with"
+    }
+  ],
+  "updatedAt": "2026-12-31T08:22:41.129Z",
+  "sourceCheckedAt": "2026-12-31",
+  "author": "OpenAI Codex",
+  "revision": 1
+}

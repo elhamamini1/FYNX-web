@@ -1,0 +1,117 @@
+{
+  "id": "fw-011",
+  "slug": "brokerage-margin",
+  "title": "Brokerage margin",
+  "aliases": [
+    "Margin",
+    "Buying on margin",
+    "Securities margin",
+    "Margin account"
+  ],
+  "categories": [
+    "markets",
+    "risk",
+    "banking"
+  ],
+  "level": "Intermediate",
+  "definition": "Buying securities on margin means borrowing from a broker to pay part of the purchase price, with assets in the account serving as collateral.",
+  "summary": "The loan can stay the same size while the market value of the securities falls. The investor’s share of the account absorbs the entire price move.",
+  "jurisdiction": "U.S. securities accounts. Requirements depend on the broker, instrument and applicable rules.",
+  "sections": [
+    {
+      "heading": "Who pays for the purchase?",
+      "citations": [
+        1
+      ],
+      "paragraphs": [
+        "A cash buyer pays the full price. In a margin account the investor contributes some cash and the broker lends the balance. Start with a long position, no other assets and no accrued interest. What belongs to the investor is the value left after repaying the loan."
+      ],
+      "formula": "Account equity = market value of securities − outstanding loan"
+    },
+    {
+      "heading": "Example · the same stock, two outcomes",
+      "citations": [
+        1
+      ],
+      "paragraphs": [
+        "An investor puts up $6,000 and borrows $4,000 to buy $10,000 of shares. At $9,000 the investor has $5,000 left after the loan. A 10% decline in the shares has reduced the investor’s equity by about 16.7%."
+      ],
+      "table": {
+        "headers": [
+          "Share value",
+          "Equity",
+          "Return on initial cash"
+        ],
+        "rows": [
+          [
+            "$9,000",
+            "$5,000",
+            "−16.7%"
+          ],
+          [
+            "$10,000",
+            "$6,000",
+            "0%"
+          ],
+          [
+            "$11,000",
+            "$7,000",
+            "+16.7%"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "The cost of time",
+      "citations": [
+        1
+      ],
+      "paragraphs": [
+        "Suppose the loan costs 8% simple interest over a full year. That adds $320 to the amount owed. If the shares are worth $11,000 after a year, the gain after interest is $680, or about 11.3% of the starting cash. This example ignores dividends, fees, taxes and interim collateral requirements."
+      ]
+    },
+    {
+      "heading": "What the loan does not protect",
+      "citations": [
+        1,
+        2
+      ],
+      "paragraphs": [
+        "If the shares become worth less than the debt, selling them cannot repay the loan in full. A broker’s collateral terms can also prevent an investor from holding through a decline. Read the agreement before assuming a particular holding period is possible.",
+        "Futures margin instead secures performance on a contract. It does not fund the purchase of the underlying commodity. Profit margin is a third meaning, used to measure business profitability."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "publisher": "U.S. Securities and Exchange Commission, Investor.gov",
+      "title": "Types of Brokerage Accounts",
+      "pinpoint": "Cash versus margin accounts and margin calls",
+      "url": "https://www.investor.gov/introduction-investing/investing-basics/how-stock-markets-work/types-brokerage-accounts"
+    },
+    {
+      "publisher": "CME Group",
+      "title": "Margin: Know What’s Needed",
+      "pinpoint": "Securities versus futures margin and Types of Futures Margin",
+      "url": "https://www.cmegroup.com/education/courses/introduction-to-futures/margin-know-what-is-needed"
+    }
+  ],
+  "related": [
+    {
+      "slug": "futures-margin",
+      "type": "contrasts-with"
+    },
+    {
+      "slug": "profit-margin",
+      "type": "contrasts-with"
+    },
+    {
+      "slug": "margin-loan",
+      "type": "related"
+    }
+  ],
+  "updatedAt": "2026-12-31T08:22:41.131Z",
+  "sourceCheckedAt": "2026-12-31",
+  "author": "OpenAI Codex",
+  "revision": 1
+}

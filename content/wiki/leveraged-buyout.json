@@ -1,0 +1,156 @@
+{
+  "id": "fw-003",
+  "slug": "leveraged-buyout",
+  "title": "Leveraged buyout",
+  "aliases": [
+    "LBO",
+    "Leveraged buy-out",
+    "Bootstrap acquisition"
+  ],
+  "categories": [
+    "private",
+    "corporate",
+    "risk"
+  ],
+  "level": "Professional",
+  "definition": "A leveraged buyout is an acquisition financed largely with borrowed money that the acquired business is expected to help repay.",
+  "summary": "Operating cash must cover debt payments before owners can take the proceeds. That order of payment explains why a modest change in sale price can have a large effect on equity returns.",
+  "jurisdiction": "General financing model. Debt covenants, guarantees and creditor rights depend on contract and local law.",
+  "sections": [
+    {
+      "heading": "Financing a change of control",
+      "paragraphs": [
+        "A buyer, often a private equity fund, puts up equity and arranges loans to acquire control of a business. In a sources and uses schedule, the purchase price, refinancing of old debt and deal costs are uses of cash. Borrowings and equity contributions are sources. The two totals must match.",
+        "The economic idea resembles a mortgaged property whose rent pays down the loan. In the United States, earlier transactions were sometimes called bootstrap acquisitions. The analogy breaks down when operating cash is volatile or the business needs large reinvestments before it can earn more."
+      ],
+      "citations": [
+        1
+      ]
+    },
+    {
+      "heading": "Measuring capacity to repay",
+      "paragraphs": [
+        "A lender may compare acquisition debt with EBITDA to describe leverage. A separate cash budget should account for taxes, equipment purchases and working capital. For a seasonal distributor, buying inventory before customers pay can make a profitable year hard to finance.",
+        "Suppose a business has $7 million available for debt service this year. Interest costs $4 million and scheduled principal costs $2 million. Cash covers those payments 1.17 times, leaving $1 million. A $2 million delay in customer receipts turns that cushion into a $1 million shortfall. This illustration assumes no fees or opening cash reserve."
+      ],
+      "citations": [
+        1,
+        2,
+        3
+      ],
+      "formula": "Debt service coverage = cash available for debt service ÷ (interest + scheduled principal)"
+    },
+    {
+      "heading": "Worked example of exit risk",
+      "paragraphs": [
+        "Consider a hypothetical $100 million purchase funded by $60 million of debt and $40 million of equity. The business starts with $10 million of EBITDA, a 10× entry multiple. At sale it earns $12 million of EBITDA and owes $40 million. Assume no excess cash, other claims, fees, taxes on sale or earlier distributions.",
+        "At a 10× exit multiple, enterprise value is $120 million. Paying off lenders leaves $80 million for equity, or 2.00× the initial investment. At 8×, the extra earnings no longer offset the lower multiple. Operations are worth $96 million, yet equity still gains because the business has paid down debt.",
+        "The break-even multiple for recovering the original equity is about 6.67×. At that point the fund receives the same dollars it invested after tying them up for years."
+      ],
+      "citations": [
+        1,
+        2,
+        4
+      ],
+      "formula": "Exit equity = exit EBITDA × exit multiple − remaining debt",
+      "table": {
+        "headers": [
+          "Exit multiple",
+          "Business value",
+          "Equity proceeds",
+          "Gross MOIC"
+        ],
+        "rows": [
+          [
+            "6×",
+            "$72m",
+            "$32m",
+            "0.80×"
+          ],
+          [
+            "8×",
+            "$96m",
+            "$56m",
+            "1.40×"
+          ],
+          [
+            "10×",
+            "$120m",
+            "$80m",
+            "2.00×"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Where the model can fail",
+      "paragraphs": [
+        "The table isolates one variable. In a downturn, earnings, cash available for repayment and the price a new buyer will pay per dollar of earnings can all fall together. A practical stress test changes the three assumptions together and checks the timing of each payment.",
+        "A covenant is a promise in a loan agreement. Breaching a financial limit can trigger a default under the contract even while interest payments remain current. A model that calculates only the value on the assumed sale date misses this risk."
+      ],
+      "citations": [
+        1,
+        2
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "publisher": "Tuck School of Business at Dartmouth",
+      "title": "Note on Leveraged Buyouts",
+      "url": "https://www.tuck.dartmouth.edu/uploads/centers/files/LBO_Note_%281%29.pdf",
+      "date": "2003-09-30",
+      "pinpoint": "Updated edition, pp. 1–6, 11–12 and 16, debt risk, sources and uses, and exit assumptions"
+    },
+    {
+      "publisher": "Aswath Damodaran · NYU Stern",
+      "title": "Financial Ratios and Measures",
+      "url": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/definitions.html",
+      "pinpoint": "EBITDA, Enterprise Value and Enterprise Value/EBITDA entries"
+    },
+    {
+      "publisher": "Public-Private Infrastructure Advisory Facility",
+      "title": "Fostering the Development of Greenfield Mining-Related Transport Infrastructure Through Project Financing",
+      "date": "April 2014",
+      "url": "https://ppp.worldbank.org/sites/default/files/2025-03/Greenfield-mining-related-transport-infrastructure.pdf",
+      "pinpoint": "PDF p. 38, debt service coverage ratio definition"
+    },
+    {
+      "publisher": "Institutional Limited Partners Association",
+      "title": "Performance Template Definitions – Granular Methodology, v1.1",
+      "url": "https://ilpa.org/wp-content/uploads/2025/04/ILPA-Performance-Template-Definitions-Granular-Methodology-v1.1.pdf",
+      "date": "January 2025",
+      "pinpoint": "Printed pp. 6–9, IRR, Net TVPI and Gross MOIC (Portfolio Performance Table)"
+    }
+  ],
+  "related": [
+    {
+      "slug": "private-equity",
+      "type": "broader"
+    },
+    {
+      "slug": "ebitda",
+      "type": "formula-uses"
+    },
+    {
+      "slug": "enterprise-value",
+      "type": "formula-uses"
+    },
+    {
+      "slug": "multiple-on-invested-capital",
+      "type": "related"
+    },
+    {
+      "slug": "internal-rate-of-return",
+      "type": "related"
+    },
+    {
+      "slug": "financial-leverage",
+      "type": "related"
+    }
+  ],
+  "updatedAt": "2026-12-31T08:20:39.581Z",
+  "sourceCheckedAt": "2026-12-31",
+  "author": "OpenAI Codex",
+  "revision": 1
+}

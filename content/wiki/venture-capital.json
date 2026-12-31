@@ -1,0 +1,157 @@
+{
+  "id": "fw-002",
+  "slug": "venture-capital",
+  "title": "Venture capital",
+  "aliases": [
+    "VC",
+    "Venture financing"
+  ],
+  "categories": [
+    "private",
+    "business",
+    "investing"
+  ],
+  "level": "Beginner",
+  "definition": "Venture capital is money invested in young or growing businesses in exchange for an ownership stake or a security that can convert into shares.",
+  "summary": "A startup can raise money without promising monthly repayments on new shares. The price is a change in who owns the company, who has a say and who gets paid first in a sale.",
+  "jurisdiction": "United States examples. Shareholder rights depend on local law and the financing documents.",
+  "sections": [
+    {
+      "heading": "What a venture fund buys",
+      "paragraphs": [
+        "Venture funds pool investor capital and typically buy minority positions in private companies. A partner may join the board, help recruit staff or introduce potential customers. A buyout fund more often seeks control of an established business and may borrow to finance the purchase.",
+        "Consider a young company testing a medical scheduling service. A financing round might pay for product development while the team finds out whether clinics renew their contracts. A subsequent investor will want to know how much it costs to bring in each clinic and how many stay."
+      ],
+      "citations": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "heading": "How a priced round works",
+      "paragraphs": [
+        "Pre-money valuation is the agreed equity value just before the investment. Post-money valuation includes the new money. In a simple priced round, divide the investment by the post-money value to find the new investor’s share.",
+        "That shortcut assumes all money buys newly issued shares at one price. If an investor buys shares from a founder instead, the founder receives the cash. The company gains no funding from that part of the transaction."
+      ],
+      "citations": [
+        3
+      ],
+      "formula": "New investor’s stake = new cash ÷ (pre-money value + new cash)"
+    },
+    {
+      "heading": "Worked example of dilution",
+      "paragraphs": [
+        "Suppose the founders own 8 million common shares. At an $8 million pre-money valuation, each share costs $1. A fund buys 2 million new shares for $2 million, giving it 20% of the $10 million post-money value. Dividing by the pre-money value would incorrectly give 25%.",
+        "In a later round, a second fund buys new shares equal to 25% of the expanded company. Nobody else buys more. The original holders now share the other 75%, so the first fund owns 20% × 75% = 15%. Assume no options, convertible instruments or special share rights."
+      ],
+      "citations": [
+        3
+      ],
+      "table": {
+        "headers": [
+          "Holder",
+          "Before funding",
+          "First round",
+          "Second round"
+        ],
+        "rows": [
+          [
+            "Founders",
+            "100%",
+            "80%",
+            "60%"
+          ],
+          [
+            "First fund",
+            "0%",
+            "20%",
+            "15%"
+          ],
+          [
+            "Second fund",
+            "0%",
+            "0%",
+            "25%"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Why ownership and sale proceeds can differ",
+      "paragraphs": [
+        "A capitalization table records who owns which securities. To estimate proceeds from a sale, read the rights attached to each class. A liquidation preference can entitle preferred shareholders to receive money ahead of common shareholders.",
+        "Change the first round example. Assume the first fund alone holds preferred stock with a right to take its $2 million back or convert for 20% of the sale proceeds, whichever is higher. In a sale with $5 million available to equity holders, it would choose $2 million over $1 million. Founders receive $3 million. The second round has not occurred."
+      ],
+      "citations": [
+        3,
+        4
+      ]
+    },
+    {
+      "heading": "Risks between rounds",
+      "paragraphs": [
+        "A financing price reflects a negotiation on a particular date. It offers no assurance that another investor will buy the shares at that price. If the company runs out of cash before reaching its next milestone, it may have to issue more shares on less favorable terms or close.",
+        "Even a growing company may take years to find a buyer. For investors in the fund, restrictions on withdrawals add another constraint on when they can recover capital."
+      ],
+      "citations": [
+        1,
+        2,
+        3
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "publisher": "U.S. Securities and Exchange Commission",
+      "title": "Starting a Private Fund",
+      "url": "https://www.sec.gov/resources-small-businesses/capital-raising-building-blocks/starting-private-fund",
+      "date": "2024-06-12",
+      "pinpoint": "Fund comparison tables and Fund Considerations, updated April 24, 2026"
+    },
+    {
+      "publisher": "Investor.gov · U.S. SEC",
+      "title": "Private Equity Funds",
+      "url": "https://www.investor.gov/introduction-investing/investing-basics/investment-products/private-investment-funds/private-equity",
+      "pinpoint": "What are private equity funds? and What should I know?"
+    },
+    {
+      "publisher": "Institutional Limited Partners Association",
+      "title": "Private Equity Glossary",
+      "url": "https://ilpa.org/resources-tools/private-equity-101/private-equity-glossary/",
+      "pinpoint": "Capitalization Table, Pre-Money Valuation, Post-Money Valuation, Dilution, Conversion Rights and Liquidation Preference"
+    },
+    {
+      "publisher": "Investor.gov · U.S. SEC",
+      "title": "Stocks - FAQs",
+      "url": "https://www.investor.gov/introduction-investing/investing-basics/investment-products/stocks",
+      "pinpoint": "What are stocks? and How to buy and sell stocks"
+    }
+  ],
+  "related": [
+    {
+      "slug": "private-equity",
+      "type": "broader"
+    },
+    {
+      "slug": "leveraged-buyout",
+      "type": "contrasts-with"
+    },
+    {
+      "slug": "multiple-on-invested-capital",
+      "type": "related"
+    },
+    {
+      "slug": "enterprise-value",
+      "type": "related"
+    },
+    {
+      "slug": "equity-funding",
+      "type": "related"
+    }
+  ],
+  "updatedAt": "2026-12-31T08:19:10.000Z",
+  "sourceCheckedAt": "2026-12-31",
+  "author": "OpenAI Codex",
+  "revision": 1
+}

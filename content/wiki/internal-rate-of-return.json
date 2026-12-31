@@ -1,0 +1,123 @@
+{
+  "id": "fw-004",
+  "slug": "internal-rate-of-return",
+  "title": "Internal rate of return",
+  "aliases": [
+    "IRR"
+  ],
+  "categories": [
+    "mathematics",
+    "corporate",
+    "private"
+  ],
+  "level": "Intermediate",
+  "definition": "An internal rate of return is a discount rate at which the present value of an investment’s cash flows, including its cost, adds up to zero.",
+  "summary": "IRR measures the pace of a return. Getting the same cash back sooner can raise it sharply, and a project with more than one change in cash flow direction may have several valid rates.",
+  "jurisdiction": "General financial mathematics. Periods in the examples are years.",
+  "sections": [
+    {
+      "heading": "The rate that balances the cash flows",
+      "paragraphs": [
+        "Start with the money that leaves the investor’s account, entered as a negative number. Enter money coming back as positive. Divide each later amount by a compounding factor to express it in today’s dollars. Their sum, including the initial outlay, is net present value (NPV).",
+        "For equal periods, C₀ is the opening cash flow, Cₜ is the cash flow in period t, and n is the number of periods. Solve for r. With annual flows, r is an annual rate. With monthly flows, the result is monthly. Use the actual dates when intervals vary."
+      ],
+      "citations": [
+        1
+      ],
+      "formula": "0 = C₀ + C₁ ÷ (1 + r) + … + Cₙ ÷ (1 + r)ⁿ"
+    },
+    {
+      "heading": "Worked example of a delayed sale",
+      "paragraphs": [
+        "Suppose a fund invests $40 million and receives $80 million in a single payment. With no other cash flows, the annual rate is the nth root of 2 minus 1. If five years pass, $40 million compounded at about 14.87% a year reaches $80 million.",
+        "A delay from year three to year five costs more than eleven percentage points of annual return. The multiple on invested capital stays at 2.00× in every row."
+      ],
+      "citations": [
+        1
+      ],
+      "table": {
+        "headers": [
+          "Sale date",
+          "Proceeds",
+          "Annual IRR"
+        ],
+        "rows": [
+          [
+            "Year 3",
+            "$80m",
+            "25.99%"
+          ],
+          [
+            "Year 5",
+            "$80m",
+            "14.87%"
+          ],
+          [
+            "Year 8",
+            "$80m",
+            "9.05%"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "When two answers are both correct",
+      "paragraphs": [
+        "Consider a hypothetical outlay of $100 today, a receipt of $230 next year and a final cleanup cost of $132 in year two. At 10%, the two later cash flows are worth approximately $209.09 and −$109.09 today. At 20%, they are worth $191.67 and −$91.67. Both pairs sum to $100 before rounding.",
+        "A numerical solver may report just one of the two roots. If cash flows change sign more than once, inspect NPV across a range of rates. Even with a single IRR, a small project can have the highest percentage return while a larger project creates more value in dollars."
+      ],
+      "citations": [
+        1
+      ],
+      "formula": "0 = −100 + 230 ÷ (1 + r) − 132 ÷ (1 + r)²"
+    },
+    {
+      "heading": "Reading a private fund report",
+      "paragraphs": [
+        "Gross deal IRR uses the fund’s transactions with a business. Net fund IRR reflects cash flows for investors after costs and performance compensation. For holdings still in the fund, the reporting date valuation also enters the calculation. A later sale below that estimate can lower the result.",
+        "A fund can borrow on a subscription line to make an investment before calling cash from investors. The limited partners’ first cash outflow can come later even though the purchase date stays fixed. Compare returns with and without that borrowing and examine the cost of the loan."
+      ],
+      "citations": [
+        2
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "publisher": "MIT OpenCourseWare",
+      "title": "Design for Value",
+      "url": "https://ocw.mit.edu/courses/ids-338j-multidisciplinary-system-design-optimization-spring-2010/6b2cfeb01c320b2d85f2e4c5dd67dd55_MITESD_77S10_lec19.pdf",
+      "date": "Spring 2010",
+      "pinpoint": "Willcox and de Weck, lecture 19, slide 26, Internal rate of return"
+    },
+    {
+      "publisher": "Institutional Limited Partners Association",
+      "title": "Performance Template Definitions – Granular Methodology, v1.1",
+      "url": "https://ilpa.org/wp-content/uploads/2025/04/ILPA-Performance-Template-Definitions-Granular-Methodology-v1.1.pdf",
+      "date": "January 2025",
+      "pinpoint": "Printed pp. 6–9, IRR, Net TVPI and Gross MOIC (Portfolio Performance Table)"
+    }
+  ],
+  "related": [
+    {
+      "slug": "multiple-on-invested-capital",
+      "type": "contrasts-with"
+    },
+    {
+      "slug": "private-equity",
+      "type": "related"
+    },
+    {
+      "slug": "leveraged-buyout",
+      "type": "related"
+    },
+    {
+      "slug": "net-present-value",
+      "type": "prerequisite"
+    }
+  ],
+  "updatedAt": "2026-12-31T08:19:10.000Z",
+  "sourceCheckedAt": "2026-12-31",
+  "author": "OpenAI Codex",
+  "revision": 1
+}

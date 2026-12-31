@@ -1,0 +1,119 @@
+{
+  "id": "fw-009",
+  "slug": "inflation",
+  "title": "Inflation",
+  "aliases": [
+    "Price inflation",
+    "Consumer price inflation"
+  ],
+  "categories": [
+    "economics",
+    "personal",
+    "public"
+  ],
+  "level": "Beginner",
+  "definition": "Inflation is a rise in the general level of prices over time. It reduces how much a fixed sum of money can buy.",
+  "summary": "A grocery bill can rise much faster than a national price index. What matters is which prices changed, how much weight they carry and which two dates you compare.",
+  "jurisdiction": "United States examples using CPI-U. Index coverage and methods differ across countries.",
+  "sections": [
+    {
+      "heading": "One price versus a price level",
+      "citations": [
+        1,
+        2
+      ],
+      "paragraphs": [
+        "A frost can drive up orange prices while the rest of the shopping basket barely moves. An inflation measure combines price movements across categories. Large changes in categories where households spend little may matter less than small shifts in housing.",
+        "In the United States, the Bureau of Labor Statistics produces the Consumer Price Index for All Urban Consumers (CPI-U). The index describes an average across a population. A renter, a homeowner and a commuter may experience quite different changes in their expenses."
+      ]
+    },
+    {
+      "heading": "How to read an index",
+      "citations": [
+        2
+      ],
+      "paragraphs": [
+        "Use the same series, geographic area and adjustment basis at both dates. Divide the later index by the earlier one, subtract one and multiply by 100. A year-over-year figure compares the same month in consecutive years. A one-month change covers a different interval."
+      ],
+      "formula": "Inflation over the interval (%) = (ending index / starting index − 1) × 100"
+    },
+    {
+      "heading": "Example · slowing inflation",
+      "citations": [
+        1,
+        2
+      ],
+      "paragraphs": [
+        "Suppose the index rises from 250 to 260 in one year, then to 265.2 the next. The first increase is 10 index points, or 4%. The second is 2%. Prices still rose, even though inflation slowed. This is disinflation. A fall in the overall price level would be deflation."
+      ],
+      "table": {
+        "headers": [
+          "Date",
+          "Index",
+          "Annual change"
+        ],
+        "rows": [
+          [
+            "Base year",
+            "250",
+            "—"
+          ],
+          [
+            "One year later",
+            "260",
+            "4%"
+          ],
+          [
+            "Two years later",
+            "265.2",
+            "2%"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "What happened to purchasing power?",
+      "citations": [
+        2
+      ],
+      "paragraphs": [
+        "A $100 basket would cost $106.08 after the two increases. A payment growing 3% a year reaches $106.09, one cent ahead. Adding annual rates would miss this small difference.",
+        "Before using an index to change a rent or wage payment, check which series and dates the agreement specifies. A national consumer basket may be poorly matched to a business buying imported machinery."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "publisher": "Federal Reserve Board",
+      "title": "What is inflation, and how does the Federal Reserve evaluate changes in the rate of inflation?",
+      "pinpoint": "Opening definition and measures",
+      "url": "https://www.federalreserve.gov/faqs/economy_14419.htm",
+      "date": "2025-08-22"
+    },
+    {
+      "publisher": "U.S. Bureau of Labor Statistics",
+      "title": "Consumer Price Index Frequently Asked Questions",
+      "pinpoint": "How is the CPI used?, How do I read or interpret an index? and Which index is the “official CPI” reported in the media?",
+      "url": "https://www.bls.gov/cpi/questions-and-answers.htm",
+      "date": "2026-12-08"
+    }
+  ],
+  "related": [
+    {
+      "slug": "compound-interest",
+      "type": "related"
+    },
+    {
+      "slug": "inflation-linked-bonds",
+      "type": "related"
+    },
+    {
+      "slug": "monetary-policy",
+      "type": "related"
+    }
+  ],
+  "updatedAt": "2026-12-31T08:20:39.580Z",
+  "sourceCheckedAt": "2026-12-31",
+  "author": "OpenAI Codex",
+  "revision": 1
+}

@@ -6,7 +6,11 @@ const out = path.join(root, 'dist');
 const {checkEntry, checkTree} = require('./public-file-policy.cjs');
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
-const directories = ['.well-known', 'api', 'assets', 'edge-radar', 'profile', 'auth', 'home', 'learn', 'markets', 'news', 'resources', 'tools', 'intelligence', 'enterprise', 'finance-map', 'personal-finance', 'corporate-finance', 'public-finance', 'financial-system', 'crypto', 'research', 'billionaires'];
+const directories = ['.well-known', 'api', 'assets', 'edge-radar', 'profile', 'auth', 'home', 'learn', 'markets', 'news', 'resources', 'tools', 'intelligence', 'enterprise', 'finance-map', 'wiki', 'personal-finance', 'corporate-finance', 'public-finance', 'financial-system', 'crypto', 'research', 'billionaires'];
+// Wiki documents are generated in dist after verification. Never copy a stale preview tree.
+if (fs.existsSync(path.join(root, 'wiki')) || fs.existsSync(path.join(root, 'wiki.html'))) {
+  throw Error('Unexpected source Wiki output. Keep articles in content/wiki and previews under output/.');
+}
 for (const dir of directories) if (fs.existsSync(path.join(root, dir))) fs.cpSync(path.join(root, dir), path.join(out, dir), { recursive: true, filter: file => checkEntry(root, file, true) });
 for (const file of fs.readdirSync(root, { withFileTypes: true })) {
   if (file.isFile() && (/\.(html|css|png|ico|svg|xml)$/.test(file.name) || ['demo-mode.js', 'firebase-messaging-sw.js', 'fynx-nav.js', 'fynx-usercard.js', 'script.js'].includes(file.name) || ['robots.txt', 'ads.txt', 'CNAME', '.nojekyll'].includes(file.name))) {
@@ -48,5 +52,7 @@ for (const privatePath of ['backend', 'docs', 'ops', 'scripts', 'node_modules', 
 require('./publisher-release.cjs').prepare(out);
 require('./package-wallet.cjs')(path.join(root, 'wallet'), path.join(out, 'wallet'));
 require('./account-script-policy.cjs').protectScreens(out);
+// Only the release path can add Wiki routes to the clean Pages artifact.
+require('./build-wiki.cjs').build(out);
 checkTree(out);
 console.log('Packaged static website in dist; Firebase server source is excluded.');

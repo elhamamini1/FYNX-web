@@ -1,0 +1,215 @@
+{
+  "id": "fw-001",
+  "slug": "private-equity",
+  "title": "Private equity",
+  "aliases": [
+    "PE",
+    "Private equity investing"
+  ],
+  "categories": [
+    "private",
+    "investing",
+    "corporate"
+  ],
+  "level": "Beginner",
+  "definition": "Private equity is ownership in businesses whose shares are held privately, including companies bought out of public markets.",
+  "summary": "A fund can double its money on a company whose value rises just 20%. The difference comes from how the fund pays for the business and how much debt remains when it sells.",
+  "jurisdiction": "United States fund examples. Legal structures and investor rights vary by country and agreement.",
+  "sections": [
+    {
+      "heading": "Who owns what?",
+      "paragraphs": [
+        "A pension plan that invests in a private equity fund generally owns a stake in the fund. The fund in turn owns stakes in businesses called portfolio companies. Investing through the plan does not give a beneficiary a direct vote on which businesses the fund buys.",
+        "In one common U.S. structure, investors join a limited partnership as limited partners (LPs). A general partner (GP) runs the partnership. A separate investment adviser may select and oversee investments. The partnership agreement sets out who can request cash, how to divide profits and when investors can withdraw."
+      ],
+      "citations": [
+        1,
+        2
+      ]
+    },
+    {
+      "heading": "From fundraising to exit",
+      "paragraphs": [
+        "At fundraising, LPs commit money. A capital call asks them to deliver part of it. This distinction matters for cash planning. An LP that commits $10 million and receives a first call for $2 million still has $8 million to fund if called.",
+        "Before buying a business, the deal team tests its assumptions through due diligence. For a packaging supplier, it might compare customer contracts with invoices, check when equipment needs replacing and model the loss of the largest customer. Those findings affect how much debt the business can support.",
+        "After taking control, a fund might work with management to reduce scrap or win new orders. The benefits must justify the cost of new equipment and training. The fund can exit by selling to another buyer or by taking the business public and selling shares over time."
+      ],
+      "citations": [
+        1,
+        3,
+        4
+      ]
+    },
+    {
+      "heading": "Worked example of a buyout",
+      "paragraphs": [
+        "Suppose a fund buys a packaging business for $100 million, using $40 million of equity and $60 million of debt. Over five years the company repays $20 million from cash generated after interest, taxes and reinvestment. Assume no excess cash, other claims, fees, interim distributions or taxes on sale.",
+        "A buyer values the business at $120 million. After $40 million goes to lenders, $80 million remains for the fund. The $40 million equity gain comes in equal parts from the rise in enterprise value and the fall in debt.",
+        "Dividing $80 million by $40 million gives a gross multiple on invested capital (MOIC) of 2.00×. With just those two cash flows, the annual internal rate of return (IRR) is 2 raised to the power of one-fifth, minus one, or 14.87%.",
+        "The downside case holds the debt balance fixed and cuts the sale value to $60 million. A 40% fall from the purchase price costs the fund half its equity. If weak operations also slow debt repayment, the loss could be larger."
+      ],
+      "citations": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "formula": "Equity value = enterprise value − debt + excess cash",
+      "table": {
+        "headers": [
+          "USD millions",
+          "Purchase",
+          "Sale",
+          "Downside sale"
+        ],
+        "rows": [
+          [
+            "Enterprise value",
+            "100",
+            "120",
+            "60"
+          ],
+          [
+            "Debt",
+            "60",
+            "40",
+            "40"
+          ],
+          [
+            "Equity value",
+            "40",
+            "80",
+            "20"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "What the investor keeps",
+      "paragraphs": [
+        "A management fee pays for running the fund. Carried interest, or carry, gives the manager a share of profits under agreed conditions. The order of payments matters. Some agreements require the return of capital and a minimum preferred return to investors before the manager receives carry.",
+        "Imagine a single-investment fund that returns the original $40 million first, then splits all remaining profit 80% to LPs and 20% to the GP. Without a preferred return, fees or other costs, $8 million of the $40 million gain goes to the GP. LPs receive $72 million including their original capital. Those terms are hypothetical.",
+        "An LP comparing funds needs net results after expenses and carry. A gross return from one successful deal omits the rest of the portfolio and the costs investors actually bear."
+      ],
+      "citations": [
+        1,
+        2,
+        3,
+        5
+      ]
+    },
+    {
+      "heading": "Buyouts, venture capital and public shares",
+      "paragraphs": [
+        "Private equity can cover several strategies. When used alongside venture capital, the term often refers more narrowly to buyouts of established companies. A venture fund may instead take a minority stake in a startup and advise its founders. Both can involve years of waiting for a sale.",
+        "A holder of listed public shares can usually place a sell order through a broker. A private fund investor may have limited withdrawal rights even when the underlying businesses are profitable. A reported valuation alone cannot pay a capital call."
+      ],
+      "citations": [
+        1,
+        2,
+        8
+      ]
+    },
+    {
+      "heading": "Risks hidden by a headline return",
+      "paragraphs": [
+        "A favorable sale price can lift a return even when the business has barely changed. Compare the price paid per dollar of EBITDA at purchase and sale, then check how much cash the company actually generated. Its capital structure determines which claims the cash must cover.",
+        "Scrutinize who pays for services supplied by the manager or an affiliate. When the same adviser runs several funds, the way it allocates shared costs can shift value between investors. The offering documents and expense disclosures help identify these conflicts."
+      ],
+      "citations": [
+        2,
+        4,
+        5,
+        7
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "publisher": "U.S. Securities and Exchange Commission",
+      "title": "Starting a Private Fund",
+      "url": "https://www.sec.gov/resources-small-businesses/capital-raising-building-blocks/starting-private-fund",
+      "date": "2024-06-12",
+      "pinpoint": "Fund comparison tables and Fund Considerations, updated April 24, 2026"
+    },
+    {
+      "publisher": "Investor.gov · U.S. SEC",
+      "title": "Private Equity Funds",
+      "url": "https://www.investor.gov/introduction-investing/investing-basics/investment-products/private-investment-funds/private-equity",
+      "pinpoint": "What are private equity funds? and What should I know?"
+    },
+    {
+      "publisher": "Institutional Limited Partners Association",
+      "title": "Private Equity Glossary",
+      "url": "https://ilpa.org/resources-tools/private-equity-101/private-equity-glossary/",
+      "pinpoint": "Carried Interest, Management Fee and Due Diligence"
+    },
+    {
+      "publisher": "Tuck School of Business at Dartmouth",
+      "title": "Note on Leveraged Buyouts",
+      "url": "https://www.tuck.dartmouth.edu/uploads/centers/files/LBO_Note_%281%29.pdf",
+      "date": "2003-09-30",
+      "pinpoint": "Updated edition, pp. 1–6, 11 and 16, leverage, default risk and exit assumptions"
+    },
+    {
+      "publisher": "Institutional Limited Partners Association",
+      "title": "Performance Template Definitions – Granular Methodology, v1.1",
+      "url": "https://ilpa.org/wp-content/uploads/2025/04/ILPA-Performance-Template-Definitions-Granular-Methodology-v1.1.pdf",
+      "date": "January 2025",
+      "pinpoint": "Printed pp. 6–9, IRR, Net TVPI and Gross MOIC (Portfolio Performance Table)"
+    },
+    {
+      "publisher": "MIT OpenCourseWare",
+      "title": "Design for Value",
+      "url": "https://ocw.mit.edu/courses/ids-338j-multidisciplinary-system-design-optimization-spring-2010/6b2cfeb01c320b2d85f2e4c5dd67dd55_MITESD_77S10_lec19.pdf",
+      "date": "Spring 2010",
+      "pinpoint": "Willcox and de Weck, lecture 19, slide 26, Internal rate of return"
+    },
+    {
+      "publisher": "Aswath Damodaran · NYU Stern",
+      "title": "Financial Ratios and Measures",
+      "url": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/definitions.html",
+      "pinpoint": "EBITDA, Enterprise Value and Enterprise Value/EBITDA entries"
+    },
+    {
+      "publisher": "Investor.gov · U.S. SEC",
+      "title": "Stocks - FAQs",
+      "url": "https://www.investor.gov/introduction-investing/investing-basics/investment-products/stocks",
+      "pinpoint": "What are stocks? and How to buy and sell stocks"
+    }
+  ],
+  "related": [
+    {
+      "slug": "leveraged-buyout",
+      "type": "narrower"
+    },
+    {
+      "slug": "venture-capital",
+      "type": "narrower"
+    },
+    {
+      "slug": "internal-rate-of-return",
+      "type": "related"
+    },
+    {
+      "slug": "multiple-on-invested-capital",
+      "type": "related"
+    },
+    {
+      "slug": "enterprise-value",
+      "type": "related"
+    },
+    {
+      "slug": "ebitda",
+      "type": "related"
+    },
+    {
+      "slug": "capital-structure",
+      "type": "related"
+    }
+  ],
+  "updatedAt": "2026-12-31T08:20:39.585Z",
+  "sourceCheckedAt": "2026-12-31",
+  "author": "OpenAI Codex",
+  "revision": 1
+}
