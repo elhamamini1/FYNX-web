@@ -402,6 +402,7 @@
       const search=await load();
       if (id!==request) return;
       const q=input.value.trim();
+      const rows=search(q,{...selections(),limit:Infinity});
       if (response && !Object.values(selections()).some(Boolean) &&
         /^(?:what |how |explain |define |compare |example |formula |give me |show me )| (?:vs\.?|versus) /i.test(q)) {
         const answer=window.FynxAssistant?.wikiLookup?.(q,referenceRows);
@@ -416,9 +417,15 @@
           }
           response.append(refs);
           response.hidden=false;
+          // Multi-concept questions can have two exact references but no
+          // single entry containing the full question. Keep both discoverable.
+          const seen=new Set(rows.map(row=>row.slug));
+          for (const row of answer.refs) if (!seen.has(row.slug)) {
+            seen.add(row.slug);
+            rows.push(row);
+          }
         }
       }
-      const rows=search(q,{...selections(),limit:Infinity});
       $('margin-help').hidden=!/^(?:(?:net |profit )?margin)$/i.test(q) || rows.some(r=>r.slug==='profit-margin') || Boolean($('category').value);
       const exact=rows.filter(r=>[r.title,...r.aliases].some(s=>s.toLowerCase()===q.toLowerCase()));
       count.textContent=(exact.length>1?'Several meanings · ':'')+rows.length+(rows.length===1?' result':' results')+(q?' for “'+q+'”':'');

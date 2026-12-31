@@ -127,7 +127,7 @@
         const type = entries[id].kind;
         const supporting = type && !['term','book','country','institution'].includes(type);
         const tier = (exact === 0 ? 3 : exact > 0 ? 2 : prefix || place ? 1 : 0)
-          + (intent && type === 'tool' ? 5 : supporting ? -0.5 : 0);
+          + (intent && type === 'tool' ? 5 : supporting ? -1.25 : 0);
         if (exact !== -1) {
           for (const slug of entries[id].related || []) if (slugs.has(slug)) neighbors.add(slugs.get(slug));
         }
