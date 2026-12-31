@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-31: FYNX Data first screen, dataset pages and live charts
+
+- First screen: one field of points forms the FYNX Data mark, the source map and the U.S. Treasury curve. The last two are drawn from the catalog and the Macro Desk feed. It can be paused, and it stays still when the device asks for reduced motion.
+- Every dataset has its own page at `/datasets/<id>`: schedule, provider terms, access, and a request in cURL, JavaScript and Python for each documented route. `scripts/build-data-site.cjs` generates them with a sitemap.
+- Live charts for yield curves, futures positioning and policy rates, each with its source, date and a table.
+- Search matches every word in any order. Before, "rates ecb" found nothing.
+- Status shows each feed's age against its own limit.
+- Policy rates: the BIS API has returned 503 since Dec 23. The refresh job now reads the file on the BIS data portal when the API is down.
+- Late feeds: when any other scheduled job finishes, `feed-backstop.yml` starts the Terminal, Macro Desk or World refresh if it is overdue. GitHub had been starting the 15-minute schedules about five times a day.
+- The Data site is now checked in WebKit, the engine in iPhone Safari, before a change merges (`data-site.yml`).
+- Files: `data-site/public/assets/field.js`, `charts.js`, `site.js`, `site.css`, `scripts/refresh-positioning.cjs`. Tests: `scripts/test-data-site.cjs`, `scripts/test-policy-rates-fallback.cjs`.
+
 ## 2026-12-27: Course certificate, watch-to-complete lessons and a Terminal profile
 
 - Course: a lesson can be completed only after its video has played to the end. Jumping ahead returns to the furthest point, and the fastest speed is 1.5 until the lesson is complete. Ticks made with the old button do not count, so everyone starts from zero.

@@ -82,11 +82,118 @@ write('assets/institutional.css', fs.readFileSync(path.join(__dirname,'../assets
 write('data/catalog.json', JSON.stringify(body, null, 1) + '\n');
 write('data/feeds.json', JSON.stringify({ feeds: feeds.feeds.map(f => ({ id: f.id, name: f.name, url: feeds.url(f), field: f.field, every: f.every, maxAgeMs: f.maxAgeMs, products: f.products })) }, null, 1) + '\n');
 
+// One page per dataset: coverage, provider terms, a live chart where a public snapshot exists,
+// and a complete request for every documented route. The text comes from the registry and OpenAPI.
+const VERSION = '20261231-data-2';
+const SITE = 'https://data.fynxfinanceworld.com';
+const GATEWAY = 'https://us-central1-fynx-c7a28.cloudfunctions.net/developerGateway/v1/';
+const CHARTS = {'yield-curve':'curve', cot:'positioning', 'policy-rates':'policy'};
+const FEEDS = {'yield-curve':'macro-desk', cot:'terminal-cot', 'policy-rates':'terminal-policy', quotes:'terminal-markets', 'options-chains':'terminal-options', 'fx-history':'research-manifest'};
+const STATE = {preview:['API preview','b-warn'], standard:['API routes','b-ok'], internal:['Inside FYNX products',''], planned:['Planned','b-plain']};
+const LICENSE = {open:['Open','b-ok'], conditional:['Conditional','b-ok'], display:['Display only','b-warn'], restricted:['Restricted','b-bad'], review:['In review','b-warn'], private:['Customer private','']};
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const badge = ([label, cls]) => `<span class="badge ${cls}">${label}</span>`;
+const stateOf = d => d.operations.some(o => o.preview) ? 'preview' : d.status === 'available' ? 'standard' : d.status;
+const python = v => JSON.stringify(v, null, 4).replace(/\btrue\b/g, 'True').replace(/\bfalse\b/g, 'False').replace(/\bnull\b/g, 'None');
+const kind = p => p.$ref ? p.$ref.split('/').at(-1).toLowerCase() + ' object' : p.oneOf ? [...new Set(p.oneOf.map(kind))].join(' or ').replace('number or string', 'number or decimal string') : p.type === 'array' ? 'list of ' + kind(p.items || {}).replace(/^(number|string|object|integer)$/, '$1s').replace(/ object$/, ' objects') : p.type || (p.const !== undefined ? 'fixed value' : 'value');
+function request(op) {
+  const post = spec.paths['/v1/'+op.route].post, body = post.requestBody.content['application/json'], schema = body.schema, example = body.example ?? {};
+  const url = GATEWAY + op.route, limits = p => [p.enum && 'one of ' + p.enum.join(', '), p.minimum !== undefined && 'from ' + p.minimum, p.maximum !== undefined && 'up to ' + p.maximum, p.default !== undefined && 'default ' + JSON.stringify(p.default)].filter(Boolean).join(', ');
+  const fields = Object.entries(schema.properties || {}).map(([name, p]) => `<tr><th scope="row"><code>${esc(name)}</code></th><td>${(schema.required || []).includes(name) ? 'Required' : 'Optional'}</td><td>${esc([kind(p), p.const !== undefined && JSON.stringify(p.const), limits(p)].filter(Boolean).join(', ') + (p.description ? '. ' + p.description : ''))}</td></tr>`).join('');
+  const code = {
+    curl: `curl ${url} \\\n  -H "Authorization: Bearer $FYNX_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '${JSON.stringify(example)}'`,
+    js: `const response = await fetch('${url}', {\n  method: 'POST',\n  headers: {\n    Authorization: \`Bearer \${process.env.FYNX_API_KEY}\`,\n    'Content-Type': 'application/json'\n  },\n  body: JSON.stringify(${JSON.stringify(example, null, 2).replace(/\n/g, '\n  ')})\n});\nif (!response.ok) throw new Error(\`FYNX \${response.status}\`);\nconst { result } = await response.json();`,
+    python: `import os, requests\n\nresponse = requests.post(\n    "${url}",\n    headers={"Authorization": f"Bearer {os.environ['FYNX_API_KEY']}"},\n    json=${python(example).replace(/\n/g, '\n    ')},\n    timeout=15,\n)\nresponse.raise_for_status()\nresult = response.json()["result"]`
+  };
+  return `<div class="op" data-op="${esc(op.route)}">
+        <p class="op-name"><code>POST /v1/${esc(op.route)}</code> <span class="muted">${esc(post.summary)}. Needs the <code>${esc(op.scope)}</code> scope.</span></p>
+        ${Object.entries(code).map(([lang, text]) => `<pre data-lang="${lang}"><code>${esc(text)}</code></pre>`).join('\n        ')}
+        ${fields ? `<div class="scroll" tabindex="0" role="region" aria-label="Request fields for ${esc(op.route)}"><table><thead><tr><th scope="col">Field</th><th scope="col">Needed</th><th scope="col">Accepts</th></tr></thead><tbody>${fields}</tbody></table></div>` : ''}
+        <a class="btn" href="${MAIN}/api/?endpoint=${encodeURIComponent(op.route)}#request-builder">Open in the request builder →</a>
+      </div>`;
+}
+function datasetPage(d) {
+  const state = stateOf(d), url = `${SITE}/datasets/${d.id}`, category = body.categories.find(c => c.id === d.category).name;
+  const from = d.sources.map(id => body.sources.find(s => s.id === id)), near = body.datasets.filter(x => x.category === d.category && x.id !== d.id);
+  const access = {
+    preview: 'This route is in preview. Check that your workspace enables it before you build on it.',
+    standard: 'Use a FYNX Developer key that has the listed scope.',
+    internal: `Used inside ${d.internal ? d.internal.replace(/ \([^)]*\)/, '') : 'FYNX products'}. It has no public API route. The provider terms are below.`,
+    planned: 'This dataset has no public API route yet.' + (d.internal ? ` It is already used in ${d.internal}.` : '')
+  }[state];
+  const facts = [['Update schedule', esc(d.frequency)], ['Category', `<a href="/catalog?category=${esc(d.category)}">${esc(category)}</a>`], ['Access', badge(STATE[state])], ...(FEEDS[d.id] ? [['Feed right now', `<span data-feed="${FEEDS[d.id]}"><a href="/status">See feed status</a></span>`]] : [])];
+  return `<!doctype html>
+<!-- Generated by scripts/build-data-site.cjs. Edit the registry or the generator, not this file. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(d.name)} | FYNX Data</title>
+<meta name="description" content="${esc(d.description)} Update schedule, provider terms and access.">
+<link rel="canonical" href="${url}">
+<meta property="og:title" content="${esc(d.name)} | FYNX Data">
+<meta property="og:description" content="${esc(d.description)}">
+<meta property="og:url" content="${url}">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css?v=${VERSION}">
+<link rel="stylesheet" href="/assets/institutional.css?v=${VERSION}">
+${CHARTS[d.id] ? `<script src="/assets/charts.js?v=${VERSION}" defer></script>\n` : ''}<script src="/assets/site.js?v=${VERSION}" defer></script>
+</head>
+<body data-suite="data" data-page="dataset">
+<!-- header:start -->
+${header('catalog.html')}
+<!-- header:end -->
+<main id="main">
+  <div class="wrap page-head">
+    <a class="back" href="/catalog">Dataset catalog</a>
+    <h1>${esc(d.name)}</h1>
+    <p class="lead">${esc(d.description)}</p>
+    <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+  </div>
+${CHARTS[d.id] ? `  <section class="wrap"><div class="chart" data-chart="${CHARTS[d.id]}"><noscript>Turn on JavaScript to see the chart.</noscript></div></section>\n` : ''}  <section class="wrap" aria-labelledby="access">
+    <h2 id="access">${d.operations.length ? 'Request it' : 'Access'}</h2>
+    <p class="section-note">${esc(access)}${d.operations.length ? ` <a href="${MAIN}/api/access">Get an API key</a>` : ''}</p>
+${d.operations.length ? `    ${d.operations.length > 1 ? `<div class="toolbar" hidden><label class="pick" for="route"><span>Route</span><select id="route">${d.operations.map(o => `<option value="${esc(o.route)}">${esc(o.route)}</option>`).join('')}</select></label></div>` : ''}
+    <div class="chips" id="langs" role="group" aria-label="Choose a language" hidden></div>
+    ${d.operations.map(request).join('\n    ')}
+` : `    <p><a class="plainlink" href="/catalog?status=available">See the datasets with API routes →</a></p>
+`}  </section>
+  <section class="wrap" aria-labelledby="terms">
+    <h2 id="terms">Where it comes from</h2>
+    <div class="list">${from.length ? from.map(s => `
+      <div class="row"><div><h3><a href="/sources?provider=${encodeURIComponent(s.id)}">${esc(s.name)}</a></h3><div class="desc">${esc(s.summary)}</div>${s.attribution ? `<div class="meta">Attribution: ${esc(s.attribution)}</div>` : ''}</div>
+      <div class="meta">${esc(s.provider)}</div><div class="badges">${badge(LICENSE[s.license])}${s.terms ? `<a class="detailslink" href="${esc(s.terms)}" rel="noopener" target="_blank">Read the terms →</a>` : ''}</div></div>`).join('') : `
+      <div class="row"><div><h3>FYNX calculation or schedule</h3><div class="desc">Produced by FYNX. No third-party provider terms apply to the calculation.</div></div></div>`}
+    </div>
+  </section>
+${near.length ? `  <section class="wrap" aria-labelledby="near">
+    <h2 id="near">Also in ${esc(category.replace(/^(?!FYNX)./, c => c.toLowerCase()))}</h2>
+    <div class="list">${near.map(x => `
+      <div class="row slim"><div><h3><a href="/datasets/${x.id}">${esc(x.name)}</a></h3></div><div class="meta">${esc(x.frequency)}</div><div class="badges">${badge(STATE[stateOf(x)])}</div></div>`).join('')}
+    </div>
+  </section>
+` : ''}</main>
+<!-- footer:start -->
+${FOOTER}
+<!-- footer:end -->
+</body>
+</html>
+`;
+}
+for (const d of body.datasets) write(`datasets/${d.id}.html`, datasetPage(d));
+const folder = path.join(OUT, 'datasets'), known = new Set(body.datasets.map(d => d.id + '.html'));
+for (const file of fs.existsSync(folder) ? fs.readdirSync(folder) : []) if (!known.has(file)) { if (CHECK) stale.push('datasets/' + file); else fs.rmSync(path.join(folder, file)); }
+write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+  [...PAGES.map(([f]) => f === 'index.html' ? '/' : '/' + f.replace('.html', '')), ...body.datasets.map(d => '/datasets/' + d.id)].map(p => `<url><loc>${SITE}${p}</loc></url>`).join('\n') + '\n</urlset>\n');
+write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
+
 for (const [file] of PAGES.concat([['404.html']])) {
   const p = path.join(OUT, file);
   let html = fs.readFileSync(p, 'utf8');
   html = replaceBlock(html, 'header', header(file));
   html = replaceBlock(html, 'footer', FOOTER);
+  html = html.replace(/(\/assets\/[a-z]+\.(?:css|js))\?v=[\w-]+/g, '$1?v=' + VERSION);
   write(file, html);
 }
 

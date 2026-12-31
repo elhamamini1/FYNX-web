@@ -44,6 +44,8 @@ jobs:
       - run: npm ci --prefix backend
       - run: node --test backend/fynx-data.test.cjs
       - run: node scripts/build-data-site.cjs --check
+      - run: npm ci --ignore-scripts
+      - run: node --test scripts/test-data-site.cjs
 
   production:
     needs: test

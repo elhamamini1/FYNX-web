@@ -1,0 +1,59 @@
+name: FYNX Data site
+# Checks data.fynxfinanceworld.com before a change merges, including in WebKit, the engine in iPhone Safari.
+on:
+  workflow_dispatch:
+    inputs:
+      live:
+        description: 'Check the live site instead of this branch'
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - 'data-site/**'
+      - 'backend/data/**'
+      - 'api/openapi.json'
+      - 'assets/css/institutional.css'
+      - 'scripts/build-data-site.cjs'
+      - 'scripts/test-data-site*.cjs'
+      - 'scripts/refresh-positioning.cjs'
+      - 'scripts/feed-backstop.cjs'
+      - '.github/workflows/data-site.yml'
+      - '.github/workflows/feed-backstop.yml'
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: node scripts/build-data-site.cjs --check
+      - run: node --test scripts/test-data-site.cjs scripts/test-policy-rates-fallback.cjs scripts/test-feed-backstop.cjs
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { engine: webkit, os: macos-latest }
+          - { engine: chromium, os: ubuntu-latest }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-audit --no-fund --no-package-lock playwright@1.66.1 && npx playwright install --with-deps ${{ matrix.engine }}
+      - run: node scripts/test-data-site-browser.cjs ${{ matrix.engine }}
+        env:
+          FYNX_DATA_URL: ${{ inputs.live && 'https://data.fynxfinanceworld.com' || '' }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: data-site-${{ matrix.engine }}
+          path: ${{ runner.temp }}/data-*.png

@@ -5,6 +5,7 @@
     "cleanUrls": true,
     "trailingSlash": false,
     "ignore": ["**/.*"],
+    "redirects": [{ "source": "/datasets", "destination": "/catalog", "type": 301 }],
     "headers": [
       {
         "source": "**",
