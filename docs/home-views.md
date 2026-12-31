@@ -82,3 +82,12 @@ A personal view hides the shared stories and draws its own beside them. The orig
 - Videos and podcasts are the ones already on FYNX TV. There is no search per follow, because that would put a reader's follow in a shared web address.
 - The calendar covers the economies in the published weekly file. It has nothing for a state, a city or a smaller economy.
 - Home has no geographic map, so there is no place highlighting. Place blocks link to the place's own page.
+
+## Alerts and server checks (not deployed)
+
+`backend/home-alerts.cjs` prepares digests; `assets/js/home-views-alerts.js` adds the controls to Customize Home. Both are off.
+
+- An alert is saved in `notificationPreferences.homeAlerts`, apart from follows: `{"<follow id or timeline-<id>>": {"every": "day | hours", "email": true, "push": false, "at": 0}}`. `null` is off.
+- Unfollowing, deleting a timeline or turning a channel off stops the alert at the next check. The existing delivery code checks the channel again before sending.
+- To release: package `assets/js/home-views-core.js`, the place files and `home-topics.json` with the function, register a scheduled function that loads the published desks and calls `run` for readers with a saved alert, deploy it, test with one account, then set `<meta name="fynx-my-home-alerts" content="on">`.
+- `backend/account-sync-core.cjs` now also checks the size and shape of `homeViews`. This takes effect when the account sync functions are next deployed.

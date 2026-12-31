@@ -27,6 +27,11 @@ function validateData(domain,value){
   if(data.photoURL&&!/^https:\/\//.test(data.photoURL))fail('invalid-argument','Profile photos require a secure URL.');
  }
  if(domain==='journalTrades'&&((data.symbol!==undefined&&(typeof data.symbol!=='string'||data.symbol.length>80))||(data.pl!==undefined&&(typeof data.pl!=='number'||!Number.isFinite(data.pl)))||(data.dateTs!==undefined&&!Number.isFinite(typeof data.dateTs==='number'?data.dateTs:Date.parse(data.dateTs)))))fail('invalid-argument','Journal symbol, result or date is invalid.');
+ // My Home choices (docs/home-views.md): one bounded, versioned object, or null for a reset. Other fields are untouched.
+ if(domain==='preferences'&&data.homeViews!==undefined&&data.homeViews!==null){
+  const h=data.homeViews,maps=['follows','timelines','sections','instruments','sources','feedback'];
+  if(!plain(h)||h.v!==1||Buffer.byteLength(JSON.stringify(h))>40000||maps.some(k=>h[k]!==undefined&&(!plain(h[k])||Object.keys(h[k]).length>500))||['view','startup'].some(k=>h[k]!=null&&(typeof h[k]!=='string'||h[k].length>60))||['useHistory','askContext'].some(k=>h[k]!==undefined&&typeof h[k]!=='boolean'))fail('invalid-argument','Invalid Home choices.');
+ }
  if(domain==='toolWorkspaces'&&(Object.keys(data).length!==1||typeof data.name!=='string'||!data.name.trim()||data.name.length>100))fail('invalid-argument','Saved tool results can only be renamed here. Run the verified tool to change its calculation.');
  return data;
 }

@@ -171,3 +171,6 @@ html body[data-fynx-terminal] .hv-own article.hv-story:not(.hv-first){position:r
 .hv-learning .nr-learning-grid{margin:0}
 html[data-theme=dark] .hv-own .nr-latest-story>time{color:#ff6b72}
 [data-hv-wait]>:is(.hb,.nr-front,.nr-continuation,.he-band,.nr-tv,.nr-middle,.hd-rails,.nr-topic-coverage,.nr-resources,.nr-learning){visibility:hidden}
+.hv-alert{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin:0;padding:10px 0;border:0;border-bottom:1px solid var(--terminal-line)}
+.hv-alert legend{padding:0;font-weight:700}
+.hv-panel .hv-alert select{width:auto}
