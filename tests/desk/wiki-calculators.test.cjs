@@ -124,9 +124,9 @@ test('calculator directory reveals embedded tools by name or acronym without rep
   const d = w.document, input = d.getElementById('searchInput'), shortcuts = d.getElementById('financeShortcuts');
   const before = d.querySelectorAll('#toolsGrid article').length;
   w.eval([...d.scripts].find(s => s.textContent.includes('const tools = [')).textContent);
-  assert.equal(shortcuts.querySelectorAll('a').length, 32);
+  assert.equal(shortcuts.querySelectorAll('a').length, 33);
   for (const [query, end] of Object.entries({
-    'Compound interest': '/tools/compound', 'Simple interest': '#simple-interest',
+    'CD ladder': '#cd-ladder', 'Compound interest': '/tools/compound', 'Simple interest': '#simple-interest',
     'Savings goals': '/personal-finance/savings-goals', 'Emergency fund planning': '/personal-finance/savings-goals',
     'Debt repayment': '/personal-finance/debt-planner', 'Debt-to-income ratio': '/personal-finance/debt-planner',
     'Net worth': '/personal-finance/net-worth', 'Loan payments': '/personal-finance/loan-calculator',
@@ -191,4 +191,37 @@ test('existing dividend, book return and downside metrics match the directory la
   near(company.yield, 4);
   near(company.roe, 15);
   near(F.performance([.04, -.02], {periods: 1, free: 0}).sortino, .01 / Math.sqrt(.02 ** 2 / 2));
+});
+
+test('CD ladder allocates all cents, groups matching dates and stops at first maturity for each CD', t => {
+  const w = mount(t, 'personal-finance/deposit-calculator', null);
+  const node = w.document.querySelector('#cd-ladder'), form = node.querySelector('form');
+  const rows = () => [...node.querySelectorAll('[role=status] tbody tr')].map(row => [...row.cells].map(c => c.textContent));
+  const cds = [{months: 12, apy: 10}, {months: 1, apy: 0}, {months: 12, apy: 0}];
+  form.load({start:'2024-01-31', total:'100.00', cds:JSON.stringify(cds)});
+  assert.deepEqual(rows(), [
+    ['Feb 29, 2024', '$33.33', '2', '$33.33', '$0.00'],
+    ['Jan 31, 2025', '$70.00', '1, 3', '$66.67', '$3.33']
+  ]);
+  assert.match(node.querySelector('.mn-figures').textContent, /\$103\.33/);
+  form.load({total:'200', cds:JSON.stringify([{months: 6, apy: 21}, {months: 6, apy: 0}])});
+  assert.deepEqual(rows(), [['Jul 31, 2024', '$210.00', '1, 2', '$200.00', '$10.00']]);
+  assert.match(node.textContent, /All CDs mature together/);
+  assert.equal(w.FynxMoneyUI.store.list('deposits').length, 0);
+});
+
+test('CD ladder clears stale schedules and export controls for bad inputs and recovers', t => {
+  const w = mount(t, 'personal-finance/deposit-calculator', null);
+  const node = w.document.querySelector('#cd-ladder'), form = node.querySelector('form');
+  const base = {start:'2024-01-01', total:'10000', cds:JSON.stringify([{months:1, apy:3}, {months:12, apy:4}])};
+  const grids = [[{months: 1, apy: 0}], ...[{months:1.5}, {months:0}, {months:121}, {apy:-1}, {apy:''}, {apy:101}]
+    .map(changes => [{months:3, apy:3}, {months:12, apy:4, ...changes}])];
+  for (const data of [{total:'0.001'}, {total:'0.01'}, {total:'4.789'}, {start:'2023-02-29'},
+    ...grids.map(rows => ({cds: JSON.stringify(rows)}))]) {
+    form.load({...base, ...data});
+    assert.equal(node.querySelector('[role=status] table'), null);
+    assert.equal(node.querySelector('[role=status] button'), null);
+    form.load(base);
+    assert.ok(node.querySelector('[role=status] table'));
+  }
 });

@@ -38,7 +38,7 @@ async function run() {
       await page.goto(origin + '/calculator', {waitUntil:'domcontentloaded'});
       const directory = page.locator('#financeShortcuts');
       const links = await directory.locator('a').evaluateAll(list => list.map(a=>a.getAttribute('href')));
-      assert.equal(links.length,32);
+      assert.equal(links.length,33);
       await page.locator('#searchInput').fill('dollar cost averaging');
       assert.equal(await directory.locator('a:visible').count(),1);
       await fits('directory');
@@ -49,7 +49,7 @@ async function run() {
       const seen = new Set();
       for (const url of links) {
         const [,id] = url.split('#');
-        if (width !== 1360 && !changed[id] && !['calc-gains','simple-interest','operating'].includes(id)) continue;
+        if (width !== 1360 && !changed[id] && !['calc-gains','simple-interest','operating','cd-ladder'].includes(id)) continue;
         const response = await page.goto(origin + url,{waitUntil:'domcontentloaded'});
         if (response) assert.equal(response.status(),200,url);
         const block = id?.startsWith('calc-') ? page.locator(id === 'calc-gains' ? '[data-tax-calculators]' : '#ptCalc') :
@@ -61,6 +61,28 @@ async function run() {
           assert.match(await block.locator('.mn-figures').textContent(), /10,800/);
           assert.equal(await page.evaluate(() => localStorage.getItem('fynx_money_calc_deposit')), null);
           await fits(id);
+        } else if (id === 'cd-ladder') {
+          const dates = block.locator('[role=status] tbody tr');
+          const months = block.locator('form [aria-label="Months"]');
+          await block.locator('input[name=start]').fill('2024-01-31');
+          await months.first().fill('1.5');
+          assert.equal(await dates.count(),0);
+          await months.first().fill('1');
+          assert.match(await dates.first().textContent(), /Feb 29, 2024/);
+          await months.nth(1).fill('1');
+          assert.equal(await dates.count(),2);
+          assert.match(await dates.first().textContent(), /6,666.67/);
+          await block.getByRole('button',{name:'Add a CD'}).click();
+          assert.equal(await dates.count(),0);
+          await block.getByRole('button',{name:'Remove this row'}).last().click();
+          assert.equal(await dates.count(),2);
+          const downloaded = page.waitForEvent('download');
+          await block.getByRole('button',{name:'Download individual CDs as CSV'}).click();
+          const csv = fs.readFileSync(await (await downloaded).path(), 'utf8').trim().split(/\r?\n/);
+          assert.equal(csv.length,4);
+          assert.equal(csv.slice(1).reduce((sum, line) => sum + Math.round(Number(line.split(',')[5]) * 100), 0), 1000000);
+          await fits(id);
+          if (width !== 320) await block.screenshot({path:path.join(output, id+'-'+width+'.png')});
         } else if (id === 'operating') {
           await block.locator('input[name=fixed]').fill('120001');
           assert.match(await block.locator('.mn-figures').textContent(),/7,501 units/);
@@ -99,7 +121,7 @@ async function run() {
         }
       }
       assert.equal(seen.size,Object.keys(changed).length);
-      console.log('Calculator directory, seven sections and tax year controls passed at '+width+'px.');
+      console.log('Calculator directory, eight sections and tax year controls passed at '+width+'px.');
     }
     assert.deepEqual(failures, []);
   } finally { await browser.close(); }

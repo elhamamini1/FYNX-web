@@ -264,7 +264,68 @@
   };
 
   // ==== Deposits ====================================================================================================
+  function depositLadder() {
+    const out = el('div', {role: 'status'});
+    const form = calculator({
+      total: field('Total principal', '10000', {min: 0.02, max: 1e9}),
+      start: {...M.KINDS.deposits.start, label: 'Open all CDs on', value: today},
+      cds: {t: 'g', label: 'Certificates of deposit', first: 'CD', min: 2, most: 12, keep: true, add: 'Add a CD',
+        cols: {months: {label: 'Months', t: 'n', min: 1, max: 120}, apy: {label: 'APY, %', t: 'n', min: 0, max: 100}},
+        rows: [3, 6, 12].map(months => ({months, apy: '3'}))}
+    }, v => {
+      if (!v) return replace(out);
+      const n = v.cds.length, cents = Math.round(v.total * 100);
+      if (cents / 100 !== v.total || cents < n)
+        return replace(out, note('Use up to two decimal places and allow at least one cent for each CD.'));
+      if (v.cds.some(c => !Number.isInteger(c.months)))
+        return replace(out, note('Each CD term must be a whole number of months.'));
+      // Keep allocation and aggregation in cents. APY is already an effective annual rate.
+      const dates = new Map(), details = [];
+      let proceeds = 0;
+      for (const [i, c] of v.cds.entries()) {
+        const principal = Math.floor(cents / n) + (i < cents % n ? 1 : 0);
+        const d = M.deposit({kind: 'fixed', start: v.start, amount: principal / 100, months: c.months, apr: c.apy, comp: 'yearly'});
+        const payout = Math.round(d.end * 100);
+        const g = dates.get(d.matures) || {principal: 0, payout: 0, ids: []};
+        g.ids.push(i + 1);
+        g.principal += principal;
+        g.payout += payout;
+        proceeds += payout;
+        dates.set(d.matures, g);
+        details.push([i + 1, v.start, c.months, c.apy, d.matures, principal / 100, (payout - principal) / 100, payout / 100]);
+      }
+      const schedule = [...dates.keys()].sort();
+      const format = new Intl.NumberFormat('en-US', {style: 'currency', currency: store.settings.currency,
+        currencyDisplay: 'narrowSymbol', minimumFractionDigits: 2, maximumFractionDigits: 2});
+      const amount = value => format.format(value / 100);
+      replace(out,
+        figures([['First payout', amount(dates.get(schedule[0]).payout), day(schedule[0])],
+          ['Principal allocated', amount(cents), plural(n, 'CD')],
+          ['Interest across all terms', amount(proceeds - cents)], ['Total paid out', amount(proceeds), 'across all maturity dates']]),
+        schedule.length === 1 ? note('All CDs mature together. Use different terms to stagger your payouts.') : null,
+        table('Estimated payouts by maturity date', [['Maturity'], ['Payout', true], ['CDs'], ['Principal', true], ['Interest', true]],
+          schedule.map(date => {
+            const g = dates.get(date);
+            return [day(date), amount(g.payout), g.ids.join(', '), amount(g.principal), amount(g.payout - g.principal)];
+          }), true),
+        note('Estimated payout = principal × (1 + APY ÷ 100)', el('sup', null, '(months ÷ 12)'), '. Interest stays in each CD. Excludes taxes, fees and differences in bank day counts.'),
+        csvButton('Download individual CDs as CSV', 'cd-ladder', () => [
+          ['CD', 'Opened', 'Months', 'APY %', 'Maturity', 'Principal', 'Interest', 'Payout'], ...details]));
+    });
+    const node = section('CD ladder',
+      note('Try 2 to 12 fixed-rate CDs. These example yields are hypothetical. Enter each annual percentage yield (APY) and term. Each CD receives an equal share, with any extra cents going to the first rows.'),
+      form, out,
+      note('The projection ends at maturity. Check automatic renewal terms and grace periods with the bank. Future rates are unknown. Early withdrawal may cost you a penalty. ',
+        D.link('How CDs work · CFPB', 'https://www.consumerfinance.gov/ask-cfpb/what-is-a-certificate-of-deposit-cd-en-917/', true),
+        ' · ', D.link('Renewals · CFPB', 'https://www.consumerfinance.gov/ask-cfpb/what-is-a-certificate-of-deposit-cd-rollover-or-renewal-en-923/', true),
+        ' · ', go('Time deposits', '/finance-map/time-deposits')),
+      note('This scenario stays separate from My deposits and your net worth.'));
+    node.id = 'cd-ladder';
+    return {node, render: () => form.run()};
+  }
+
   pages.deposits = root => {
+    const ladder = depositLadder();
     // A shortcut should open simple interest even if a saved compound scenario exists.
     // Use the same calculator without changing that scenario or creating a deposit.
     const simple = location.hash === '#simple-interest';
@@ -280,8 +341,8 @@
       replace(cmp, table('Deposit offers, best first', [['Bank'], ['Yield (APY)', true], ['Interest', true], ['At the end', true]], rows.map(r => ['Bank ' + r.n, pct(r.d.apy, 2), money(r.d.interest), money(r.d.end)])), rows[0].d.end === rows.at(-1).d.end ? el('p', null, 'The banks pay the same amount at the end of this term.') : el('p', null, `Bank ${rows[0].n} pays ${money(rows[0].d.end - rows.at(-1).d.end)} more than Bank ${rows.at(-1).n} over ${span(v.months)}.`));
     }, {key: 'deposit-offers'});
     const mine = records('deposits', {title: 'My deposits', add: 'Add a deposit', defaults: () => ({kind: 'fixed', comp: 'monthly', start: today}), after: remember, intro: 'Track what you hold and when it matures. Deposits count toward your net worth.', columns: [{label: 'Deposit', cell: d => el('span', null, d.name, el('small', null, `${pct(d.apr, 2)}, ${spec.kind.options[d.kind]}`), el('small', null, `Matures ${day(M.addMonths(d.start, d.months))}`))}, {label: 'Today, estimated', num: true, cell: d => el('span', null, money(M.deposit(d, today).now), el('small', null, `${money(M.deposit(d).end)} at the end`))}]});
-    root.append(top, el('section', {class: 'mn-block', id: 'simple-interest'}, heading('What will it be worth?'), form, out), el('section', {class: 'mn-block'}, heading('Compare banks'), compare, cmp), mine.node, el('div', {class: 'actions'}, calendarButton('Add maturity dates to my calendar', 'deposits', () => dueEvents({recurring: [], policies: [], deposits: list('deposits')}))), note('Rates shown first are examples, not offers. Banks may round or count days differently, and may charge a penalty for taking money out early. Check that your bank is covered by deposit insurance, such as ', D.link('FDIC in the US', 'https://www.fdic.gov/resources/deposit-insurance/understanding-deposit-insurance', true), '.'));
-    let ran = false; return () => { if (!ran) ran = true; form.run(); compare.run(); mine.render(); const l = list('deposits'); replace(top, l.length ? figures([['In deposits, estimated', money(l.reduce((s, d) => s + M.deposit(d, today).now, 0)), plural(l.length, 'deposit')], ['Next to mature', (() => { const n = l.map(d => M.addMonths(d.start, d.months)).filter(d => d >= today).sort()[0]; return n ? day(n) : '—'; })()]]) : null); };
+    root.append(top, el('section', {class: 'mn-block', id: 'simple-interest'}, heading('What will it be worth?', go('Plan a CD ladder', '#cd-ladder')), form, out), el('section', {class: 'mn-block'}, heading('Compare banks'), compare, cmp), ladder.node, mine.node, el('div', {class: 'actions'}, calendarButton('Add maturity dates to my calendar', 'deposits', () => dueEvents({recurring: [], policies: [], deposits: list('deposits')}))), note('Rates shown first are examples, not offers. Banks may round or count days differently, and may charge a penalty for taking money out early. Check that your bank is covered by deposit insurance, such as ', D.link('FDIC in the US', 'https://www.fdic.gov/resources/deposit-insurance/understanding-deposit-insurance', true), '.'));
+    let ran = false; return () => { if (!ran) ran = true; form.run(); compare.run(); ladder.render(); mine.render(); const l = list('deposits'); replace(top, l.length ? figures([['In deposits, estimated', money(l.reduce((s, d) => s + M.deposit(d, today).now, 0)), plural(l.length, 'deposit')], ['Next to mature', (() => { const n = l.map(d => M.addMonths(d.start, d.months)).filter(d => d >= today).sort()[0]; return n ? day(n) : '—'; })()]]) : null); };
   };
 
   // ==== Insurance ===================================================================================================
@@ -328,7 +389,7 @@
   // Leave a form alone while someone types in it: lists and results redraw, open forms do not.
   let queued = false; store.subscribe(() => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; draw(); }); } });
   const here = document.querySelector('#desk-nav [aria-current]'), strip = here?.parentElement; if (strip && strip.scrollWidth > strip.clientWidth) strip.scrollLeft = here.offsetLeft - strip.offsetLeft - 20;
-  draw(); if (['#records', '#salary', '#simple-interest'].includes(location.hash)) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  draw(); if (['#records', '#salary', '#simple-interest', '#cd-ladder'].includes(location.hash)) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   const connect = () => { if (window.FynxAccountSync && !store.remote) { store.connect(window.FynxAccountSync); return true; } return false; };
   if (!connect()) window.addEventListener('fynx:account-sync', connect);
 })();
