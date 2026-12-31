@@ -6,7 +6,7 @@ const C=require('./i18n/core.cjs');
 const {routeFile,sources,registry}=require('./i18n/catalog.cjs');
 const {inventory,assess}=require('./i18n/quality.cjs');
 const {withSpanishStoryDates}=require('./i18n/story-dates.cjs');
-const {withSpanishStoryTitles}=require('./i18n/story-titles.cjs');
+const {withStoryTitles}=require('./i18n/story-titles.cjs');
 const sourceEditionCopy=require('../i18n/source-edition-copy.json');
 function editorialSourceCopy(code) {
   const dict=C.usableSegments(code), rows=sourceEditionCopy.translations[code];
@@ -85,8 +85,8 @@ function build(dist=path.join(C.ROOT,'dist'),{log=console.log,now=Date.now()}={}
     const candidates=langs.filter(l=>[...(layout.groups.metadata||[])].some(k=>dicts.get(l.code)[k]));
     for (const l of candidates) {
       const base=dicts.get(l.code);
-      const dict=l.code==='es' ? withSpanishStoryTitles(p,C,withSpanishStoryDates(p,C,base)) : base;
-      if(dict!==base) p.spanishStoryDict=dict;
+      const dict=withStoryTitles(p,C,l.code==='es' ? withSpanishStoryDates(p,C,base) : base,l.code);
+      if(dict!==base) (p.storyDicts||={})[l.code]=dict;
       const result=assess(layout,dict,p.kind);
       if (!result.complete) {
         // Keep existing non-indexed previews usable at their established URLs while excluding them from discovery.
@@ -105,7 +105,7 @@ function build(dist=path.join(C.ROOT,'dist'),{log=console.log,now=Date.now()}={}
     }
   }
   const render=(p,l,preview)=>{
-    const available=published.get(p.route)||[], dict=l.code==='es' && p.spanishStoryDict ? p.spanishStoryDict : dicts.get(l.code);
+    const available=published.get(p.route)||[], dict=p.storyDicts?.[l.code] || dicts.get(l.code);
     let {html}=C.localize(p.html,{code:l.code,route:p.route,available,routes:routes[l.code],dict});
     if(preview) html=html.replace(headLinks,'').replace(/<meta\b(?=[^>]*name=["']robots["'])[^>]*>/gi,'').replace('</head>','<meta name="robots" content="noindex,follow"></head>');
     const nav=languageLinks(p.route,available);
