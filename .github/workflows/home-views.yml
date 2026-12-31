@@ -1,0 +1,33 @@
+name: My Home regression
+on:
+  pull_request:
+    paths: &paths
+      - 'home.html'
+      - 'assets/js/home-views-*.js'
+      - 'assets/css/home-views.css'
+      - 'assets/data/home-topics.json'
+      - 'assets/js/places.js'
+      - 'assets/js/local-news.js'
+      - 'assets/js/content-relevance.js'
+      - 'assets/js/account-sync-core.js'
+      - 'backend/account-sync-*.cjs'
+      - 'scripts/news-topics.txt'
+      - 'scripts/build-home-topics.cjs'
+      - 'scripts/test-home-views.cjs'
+      - 'tests/home-views/**'
+      - '.github/workflows/home-views.yml'
+  push:
+    branches: [main]
+    paths: *paths
+permissions:
+  contents: read
+jobs:
+  home-views:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm run test:home-views

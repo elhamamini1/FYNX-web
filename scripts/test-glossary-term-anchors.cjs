@@ -22,12 +22,18 @@ const pages = {};
     const ids = terms.map(t => t.id);
     terms.forEach(t => assert.equal(t.id, 'term-' + slug(t.querySelector('strong').textContent), `${m}: id matches term`));
     assert.equal(new Set(ids).size, ids.length, `${m}: ids are unique`);
-    // Rendered page (inline script re-renders the list): ids survive and the #hash target exists.
+    const names = terms.map(t => t.querySelector('strong').textContent);
+    assert.deepEqual(names, [...names].sort((a, b) => a.localeCompare(b, 'en')), `${m}: alphabetical definitions`);
+    assert.deepEqual([...doc.querySelectorAll('.term-link')].map(link => link.hash), ids.map(id => '#' + id));
+    assert.equal(doc.querySelector('#topicChips [aria-current="page"]').getAttribute('href'), `/learn/${m}-glossary`);
+    assert.ok(doc.querySelector('.definitions ~ details.study-guide'), `${m}: definitions precede study advice`);
+    doc.defaultView.close();
+    // Static definitions and matching #hash targets survive startup.
     const first = ids[0];
     const dom = new JSDOM(html, { url: `https://www.fynxfinanceworld.com/learn/${m}-glossary.html#${first}`, runScripts: 'dangerously', pretendToBeVisual: true });
     await new Promise(r => dom.window.addEventListener('load', r));
     const rendered = [...dom.window.document.querySelectorAll('.glossary article.term')];
-    assert.ok(rendered.length >= terms.length, `${m}: rendered terms`);
+    assert.deepEqual(rendered.map(t => t.id), ids, `${m}: same order after startup`);
     rendered.forEach(t => assert.equal(t.id, 'term-' + slug(t.querySelector('strong').textContent), `${m}: rendered id matches term`));
     assert.ok(dom.window.document.getElementById(first), `${m}: #${first} exists after render`);
     dom.window.close();

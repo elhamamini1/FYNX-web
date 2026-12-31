@@ -38,9 +38,6 @@
     *{
       box-sizing:border-box;
     }
-    html{
-      scroll-behavior:smooth;
-    }
     body{
       margin:0;
       font-family:Inter, Manrope, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -51,17 +48,6 @@
       color:var(--text);
       line-height:1.55;
       transition:background .25s ease, color .25s ease;
-    }
-    body::before{
-      content:"";
-      position:fixed;
-      inset:0;
-      pointer-events:none;
-      background-image:radial-gradient(var(--line) 1px, transparent 1px);
-      background-size:18px 18px;
-      opacity:.9;
-      mask-image:linear-gradient(to bottom, rgba(0, 0, 0, .75), rgba(0, 0, 0, .28));
-      z-index:-1;
     }
     a{
       color:inherit;
@@ -82,8 +68,6 @@
         linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02)),
         var(--panel);
       box-shadow:var(--shadow);
-      backdrop-filter:blur(18px);
-      -webkit-backdrop-filter:blur(18px);
       margin-top:10px;
     }
     .hero::after{
@@ -366,8 +350,6 @@
       border:1px solid var(--line);
       background:var(--panel);
       box-shadow:var(--shadow);
-      backdrop-filter:blur(14px);
-      -webkit-backdrop-filter:blur(14px);
     }
     .section-title{
       display:flex;
@@ -527,6 +509,7 @@
 <!-- search-identity:start --><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["Organization","NewsMediaOrganization"],"@id":"https://www.fynxfinanceworld.com/#organization","name":"FYNX","alternateName":["FYNX Finance World","FYNX Finance"],"url":"https://www.fynxfinanceworld.com/","description":"FYNX Finance World is an independent financial news, market intelligence and financial technology platform: source-linked market news, research, an economic calendar, trading tools and FYNX Terminal.","logo":{"@type":"ImageObject","url":"https://www.fynxfinanceworld.com/apple-touch-icon.png","width":180,"height":180},"image":"https://www.fynxfinanceworld.com/assets/social/fynx-home.png","legalName":"FYNX Finance World Inc.","publishingPrinciples":"https://www.fynxfinanceworld.com/intelligence/method","masthead":"https://www.fynxfinanceworld.com/about","contactPoint":{"@type":"ContactPoint","contactType":"customer support","url":"https://www.fynxfinanceworld.com/contact","email":"fynxteam5@gmail.com","availableLanguage":["en","es","fr","de","pt","it","ar","fa","tr","ru","zh","ja","hi"]},"sameAs":["https://www.fynxfunded.com/","https://site.fynxfinanceworld.com/","https://blog.fynxfinanceworld.com/","https://roadmap.fynxfinanceworld.com/"]},{"@type":"WebSite","@id":"https://www.fynxfinanceworld.com/#website","url":"https://www.fynxfinanceworld.com/","name":"FYNX","publisher":{"@id":"https://www.fynxfinanceworld.com/#organization"}},{"@type":"WebPage","@id":"https://www.fynxfinanceworld.com/trading-glossary#webpage","url":"https://www.fynxfinanceworld.com/trading-glossary","name":"Trading and Financial Markets Glossary | FYNX","description":"Look up trading, market and risk terminology, then follow related lessons and calculation tools.","inLanguage":"en","isPartOf":{"@id":"https://www.fynxfinanceworld.com/#website"},"publisher":{"@id":"https://www.fynxfinanceworld.com/#organization"}}]}</script><!-- search-identity:end -->
 
 <link rel="stylesheet" href="/assets/css/public-menu.css?v=20261224-map-1"><script type="module">import { mount } from "/assets/js/public-menu.js?v=20261224-discovery-1";mount();</script>
+<link rel="stylesheet" href="/assets/css/trading-glossary.css?v=20261231-reading-1">
 <!-- product-schema:start --><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.fynxfinanceworld.com/#organization","name":"FYNX Finance World","url":"https://www.fynxfinanceworld.com/","logo":"https://www.fynxfinanceworld.com/apple-touch-icon.png"}]}</script><!-- product-schema:end -->
 <!-- site-metadata:start -->
 <title>Trading and Financial Markets Glossary | FYNX</title>
@@ -564,10 +547,10 @@
 <body id="top" data-fynx-layout="standalone" data-fynx-section="FINANCE WORLD">
 <!-- company-products:launch:start --><div id="fynx-products-launch" class="fp-launch"><a class="fp-trigger" data-company-products-open href="/products" aria-label="FYNX: Company & Products"><span class="fp-trigger-full">FYNX Products</span><span class="fp-trigger-short">Products</span><span aria-hidden="true">⌄</span></a></div><!-- company-products:launch:end -->
 <div class="fw-compact" role="banner"><a class="terminal-brand" href="/" aria-label="FYNX Finance World home">FYNX</a><a class="terminal-account-profile" href="/profile">My Account</a></div><header class="site-resource-header"><a class="site-wordmark" href="/">↗︎ FYNX</a><nav aria-label="Resource navigation"><a href="/calculator">Tools</a><a href="/learn">Learn</a><a href="/intelligence/method#m2">Editorial policy</a><button type="button" data-journal-theme aria-label="Switch theme">◐</button></nav></header>
-  <main class="page">
+  <main class="page" id="trading-terms">
 <!-- discovery-crumb:start --><div class="resource-wayfinding"><nav aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/explore?category=Learning">Learning</a></nav><div><a href="/explore">Find a resource</a><button type="button" data-save-resource>Save resource</button></div></div><!-- discovery-crumb:end -->
-<section class="hero">
-      <div class="eyebrow">FYNX Learning Module</div>
+<section class="hero reader-main">
+      <div class="reader-wayfinding"><div class="eyebrow">FYNX Learning Module</div></div>
       <h1>Trading and Financial Markets Glossary</h1>
       <p>
         A clean FYNX glossary for the language of trading. Learn the core terms used in forex, crypto,
@@ -583,24 +566,6 @@
         <a class="btn secondary" href="/trading-glossary?topic=Technical#glossary-search" data-glossary-topic="Technical">Technical Terms</a>
       </div>
 
-      <div class="hero-stats">
-        <div class="stat">
-          <strong>Forex</strong>
-          <span>Pairs, pips, spreads, leverage</span>
-        </div>
-        <div class="stat">
-          <strong>Crypto</strong>
-          <span>Volatility, liquidity, market cap</span>
-        </div>
-        <div class="stat">
-          <strong>Stocks</strong>
-          <span>Shares, sectors, earnings, gaps</span>
-        </div>
-        <div class="stat">
-          <strong>Risk</strong>
-          <span>Drawdown, exposure, R:R, sizing</span>
-        </div>
-      </div>
     </section>
 
     <form class="glossary-finder" id="glossary-search" role="search" aria-label="Find a glossary term" hidden>
@@ -627,61 +592,6 @@
       </section>
     </form>
 
-    <section class="section" id="glossary-study" aria-labelledby="glossary-study-title" hidden>
-      <div class="section-title">
-        <h2 id="glossary-study-title">Study glossary terms</h2>
-        <p>Try defining each core term before revealing its meaning. Cards use the definitions on this page, independent of search filters.</p>
-      </div>
-      <div class="glossary-study-controls">
-        <label for="glossary-study-topic">Study topic<select id="glossary-study-topic"><option value="">All core terms</option></select></label>
-        <button type="button" class="btn secondary" id="glossary-study-shuffle">Shuffle deck</button>
-      </div>
-      <div class="term-card">
-        <div role="status" aria-live="polite" aria-atomic="true">
-          <p id="glossary-study-position"></p>
-          <h3 id="glossary-study-term"></h3>
-          <p id="glossary-study-definition" hidden></p>
-        </div>
-        <div class="glossary-study-controls">
-          <button type="button" class="btn primary" id="glossary-study-reveal" aria-expanded="false" aria-controls="glossary-study-definition">Reveal definition</button>
-          <button type="button" class="btn secondary" id="glossary-study-back">Previous term</button>
-          <button type="button" class="btn secondary" id="glossary-study-next">Next term</button>
-        </div>
-      </div>
-    </section>
-    <section class="section" id="glossary-quiz" aria-labelledby="gq-title" hidden data-no-tips>
-      <div class="section-title">
-        <h2 id="gq-title">Glossary quiz</h2>
-        <p>Choose the term that matches each definition. Practice missed terms first, then try new ones and revisit earlier answers.</p>
-      </div>
-      <div id="gq-home">
-        <div class="glossary-study-controls">
-          <label>Choose a deck
-            <select id="gq-deck">
-              <option value="core">All core terms</option>
-              <option value="cards">Current flashcard deck</option>
-              <option value="missed">Missed terms</option>
-            </select>
-          </label>
-          <label>Questions per round
-            <select id="gq-size"><option>1</option><option selected>5</option><option>10</option></select>
-          </label>
-          <button class="btn primary" type="button" id="gq-start">Start quiz</button>
-        </div>
-        <p id="gq-note" role="status"></p>
-        <div id="gq-review"></div>
-      </div>
-      <div id="gq-round" hidden></div>
-      <div class="gq-line">
-        <strong id="gq-score"></strong>
-        <button class="btn secondary" id="gq-clear" type="button">Clear quiz progress</button>
-      </div>
-      <div class="gq-line">
-        <p id="gq-storage" role="status"></p>
-        <button type="button" id="gq-save" class="btn secondary">Remember progress</button>
-        <a href="#cookie-settings" id="gq-settings">Privacy settings</a>
-      </div>
-    </section>
     <nav class="alpha-nav" aria-label="Glossary alphabet">
       <a class="alpha-link" href="#letter-a" aria-label="Terms starting with A">A</a>
       <a class="alpha-link" href="#letter-b" aria-label="Terms starting with B">B</a>
@@ -1225,6 +1135,82 @@
       </div>
     </section>
 
+    <details class="market-guide">
+      <summary>Market topics at a glance</summary>
+      <div class="hero-stats">
+        <div class="stat">
+          <strong>Forex</strong>
+          <span>Pairs, pips, spreads, leverage</span>
+        </div>
+        <div class="stat">
+          <strong>Crypto</strong>
+          <span>Volatility, liquidity, market cap</span>
+        </div>
+        <div class="stat">
+          <strong>Stocks</strong>
+          <span>Shares, sectors, earnings, gaps</span>
+        </div>
+        <div class="stat">
+          <strong>Risk</strong>
+          <span>Drawdown, exposure, R:R, sizing</span>
+        </div>
+      </div>
+    </details>
+    <section class="section" id="glossary-study" aria-labelledby="glossary-study-title" hidden>
+      <div class="section-title">
+        <h2 id="glossary-study-title">Study glossary terms</h2>
+        <p>Try defining each core term before revealing its meaning. Cards use the definitions on this page, independent of search filters.</p>
+      </div>
+      <div class="glossary-study-controls">
+        <label for="glossary-study-topic">Study topic<select id="glossary-study-topic"><option value="">All core terms</option></select></label>
+        <button type="button" class="btn secondary" id="glossary-study-shuffle">Shuffle deck</button>
+      </div>
+      <div class="term-card">
+        <div role="status" aria-live="polite" aria-atomic="true">
+          <p id="glossary-study-position"></p>
+          <h3 id="glossary-study-term"></h3>
+          <p id="glossary-study-definition" hidden></p>
+        </div>
+        <div class="glossary-study-controls">
+          <button type="button" class="btn primary" id="glossary-study-reveal" aria-expanded="false" aria-controls="glossary-study-definition">Reveal definition</button>
+          <button type="button" class="btn secondary" id="glossary-study-back">Previous term</button>
+          <button type="button" class="btn secondary" id="glossary-study-next">Next term</button>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="glossary-quiz" aria-labelledby="gq-title" hidden data-no-tips>
+      <div class="section-title">
+        <h2 id="gq-title">Glossary quiz</h2>
+        <p>Choose the term that matches each definition. Practice missed terms first, then try new ones and revisit earlier answers.</p>
+      </div>
+      <div id="gq-home">
+        <div class="glossary-study-controls">
+          <label>Choose a deck
+            <select id="gq-deck">
+              <option value="core">All core terms</option>
+              <option value="cards">Current flashcard deck</option>
+              <option value="missed">Missed terms</option>
+            </select>
+          </label>
+          <label>Questions per round
+            <select id="gq-size"><option>1</option><option selected>5</option><option>10</option></select>
+          </label>
+          <button class="btn primary" type="button" id="gq-start">Start quiz</button>
+        </div>
+        <p id="gq-note" role="status"></p>
+        <div id="gq-review"></div>
+      </div>
+      <div id="gq-round" hidden></div>
+      <div class="gq-line">
+        <strong id="gq-score"></strong>
+        <button class="btn secondary" id="gq-clear" type="button">Clear quiz progress</button>
+      </div>
+      <div class="gq-line">
+        <p id="gq-storage" role="status"></p>
+        <button type="button" id="gq-save" class="btn secondary">Remember progress</button>
+        <a href="#cookie-settings" id="gq-settings">Privacy settings</a>
+      </div>
+    </section>
     <section class="footer-cta">
       <div>
         <h2>Know the language. Read the market better.</h2>

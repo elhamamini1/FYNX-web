@@ -1,0 +1,186 @@
+/* Market glossaries share Wiki's type and illustration. This sheet loads only
+   for the glossary view. Keep overrides inside the learning surface. */
+@font-face{font-family:"Source Serif";font-weight:200 900;font-display:swap;src:url(/assets/fonts/wiki/source-serif-4.woff2)}
+@font-face{font-family:"Reference Sans";font-weight:400;font-display:swap;src:url(/assets/fonts/share/inter-tight-400.woff2)}
+@font-face{font-family:"Reference Sans";font-weight:600;font-display:swap;src:url(/assets/fonts/share/inter-tight-600.woff2)}
+
+body[data-learning-section=glossary] {
+  --serif:"Source Serif",Georgia,serif;
+  --fynx-bg:#0b0b0b;
+  --fynx-panel:#161615;
+  --fynx-panel-2:#22221f;
+  --fynx-line:#363632;
+  --fynx-text:#faf9f7;
+  --fynx-muted:#c0bfba;
+  --fynx-accent:#ffcc65;
+  --selected:#30281b;
+  --rule:#ffc348;
+}
+html[data-theme=light] body[data-learning-section=glossary] {
+  --fynx-bg:#fff;
+  --fynx-panel:#faf8f1;
+  --fynx-panel-2:#f3efe4;
+  --fynx-line:#dededb;
+  --fynx-text:#161616;
+  --fynx-muted:#585957;
+  --fynx-accent:#805201;
+  --selected:#fff5da;
+  --rule:#c88a0d;
+}
+
+/* The shared masthead and breadcrumb already provide both home links. */
+body[data-learning-section=glossary]:has(.resource-wayfinding) > header {display:none}
+html body.editorial-learning[data-learning-section=glossary] > main {
+  max-width:1192px;
+  padding:8px 0 60px;
+  display:flex;
+  flex-direction:column;
+  font:16px/1.5 "Reference Sans",Arial,sans-serif;
+  overflow-wrap:anywhere;
+}
+/* Account progress is inserted asynchronously. Keep it below the definitions. */
+body[data-learning-section=glossary] main > :has(> #learningSyncStatus) {order:1}
+body[data-learning-section=glossary] .resource-related {order:2}
+body[data-learning-section=glossary] .resource-wayfinding {margin:0;gap:6px 18px;font-size:13px;min-height:44px}
+body[data-learning-section=glossary] .resource-wayfinding nav {display:flex;width:auto;order:0;gap:10px}
+body[data-learning-section=glossary] .resource-wayfinding a:hover {text-decoration:underline}
+.glossary-intro {position:relative;isolation:isolate;background:var(--fynx-bg);padding:24px 0 32px}
+.glossary-intro::before {
+  content:"";
+  position:absolute;
+  inset:0 0 0 auto;
+  width:36%;
+  z-index:-1;
+  background:url(/assets/img/wiki/skyline.webp) right bottom/180% 100% no-repeat;
+  mask-image:linear-gradient(to right,transparent,#000 42%);
+  filter:invert(1) hue-rotate(180deg) contrast(1.15);
+  mix-blend-mode:screen;
+  opacity:.86;
+}
+[data-theme=light] .glossary-intro::before {filter:brightness(1.045);mix-blend-mode:multiply;opacity:1}
+.glossary-intro .editorial-label {display:flex;align-items:center;gap:12px;margin:0 0 10px;color:var(--fynx-accent);letter-spacing:.14em}
+.glossary-intro .editorial-label::before {content:"";width:32px;height:2px;background:var(--rule)}
+.glossary-intro .reader-wayfinding .fa-launch {
+  margin-left:auto;flex:none;min-height:44px;padding:0 9px;gap:5px;
+  font-size:13px;letter-spacing:0;text-transform:none;
+  color:var(--fynx-text);background:var(--fynx-panel);border-color:var(--fynx-line);box-shadow:none
+}
+@media(max-width:420px){
+  .glossary-intro .editorial-label{font-size:10px;letter-spacing:.08em;gap:6px}
+  .glossary-intro .editorial-label::before{width:16px}
+}
+.glossary-intro #pageTitle {
+  font:500 clamp(34px,5vw,64px)/1.1 var(--serif)!important;
+  letter-spacing:-.05em!important;
+  margin:0 0 12px!important;
+  max-width:66%;
+}
+.glossary-intro #pageDesc {margin:0;max-width:min(67%,740px);line-height:1.5!important;text-wrap:balance}
+
+#topicChips {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  gap:0 8px;
+  margin:0;
+  border-block:1px solid var(--fynx-line);
+}
+#topicChips .chip,.study-rail .chips .chip {
+  background:transparent!important;
+  border:0;
+  border-radius:0;
+  padding:0 8px;
+  color:var(--fynx-text)!important;
+  font-size:15px;
+  min-height:50px;
+  font-weight:600;
+  transition:color .15s;
+  transform:none;
+}
+#topicChips .chip i,.study-rail .chip i {font-size:13px;text-align:center;width:1.2em}
+#topicChips .chip.active,#topicChips .chip:hover,
+.study-rail .chips .chip:is(.active,:hover) {color:var(--fynx-accent)!important;background:transparent!important}
+#topicChips .chip.active {box-shadow:inset 0 -3px var(--rule)!important}
+
+#contentRoot {display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:36px clamp(28px,4vw,64px);margin-top:32px;align-items:start}
+.terms-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-bottom:15px}
+#terms-title {display:flex;align-items:center;gap:12px;font-size:24px;font-weight:600}
+#terms-title::before {content:"";display:block;width:4px;height:.9em;background:var(--rule)}
+.terms-heading a,.learning-link {font-size:14px;display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:600}
+.terms-heading a span {font-size:18px}
+.terms-heading a:hover,.learning-link:hover {color:var(--fynx-accent);text-decoration:underline;text-underline-offset:4px}
+#contentRoot .glossary {margin:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(24px,3vw,46px)}
+.definition-row {position:relative;border-top:1px solid var(--fynx-line)}
+.definition-row .term {scroll-margin-top:100px;padding:20px 0 22px;border:0;border-radius:0;background:none;height:100%}
+.definition-row .term h3 {padding-inline-end:38px}
+.definition-row .term strong {font:550 26px/1.2 var(--serif);letter-spacing:-.035em;margin-bottom:6px}
+.definition-row .term p {font:16px/1.5 "Reference Sans",Arial,sans-serif!important}
+.definition-row .term-link {
+  display:flex;align-items:center;justify-content:center;
+  position:absolute;inset-block-start:14px;inset-inline-end:0;
+  width:44px;height:44px;
+  font-size:13px;text-decoration:none;
+  color:var(--fynx-muted);
+}
+.definition-row .term-link:hover {color:var(--fynx-accent)}
+.definition-row .term:target {background:var(--selected);box-shadow:0 0 0 8px var(--selected)}
+.definition-row .term:target strong,.definition-row .term:target + .term-link {color:var(--fynx-accent)}
+.study-rail {padding:24px;background:var(--fynx-panel);border-top:2px solid var(--rule)}
+#study-topic,.study-notes h3 {font:550 24px/1.2 var(--serif)!important}
+#kpis {display:block;margin:16px 0 12px;border:0;background:none}
+#kpis .kpi {padding:6px 0;display:flex;justify-content:space-between;align-items:baseline;gap:10px;border:0}
+#kpis .kpi:first-child {display:block}
+#kpis .label {font-size:14px}
+#kpis .value {font-size:15px;text-align:end;font-weight:600;margin:0;font-variant-numeric:tabular-nums}
+#kpis .kpi:first-child .value {margin-top:3px;text-align:start}
+.study-rail .chips {display:grid;gap:0;margin:0 0 12px;border-top:1px solid var(--fynx-line)}
+.study-rail .chips .chip {padding:0;min-height:44px;gap:12px;border-bottom:1px solid var(--fynx-line);justify-content:start}
+.study-rail .chips .chip:not(.active)::after,.learning-link::after {content:"→";margin-inline-start:auto}
+.study-rail .learning-link {width:100%;min-height:36px;color:var(--fynx-muted)}
+.study-guide {grid-column:1/-1;border-block:1px solid var(--fynx-line)}
+.study-guide summary {padding:19px 0;cursor:pointer;font-size:18px;font-weight:600}
+.study-guide summary::marker,.study-notes li::marker {color:var(--fynx-accent)}
+.study-guide > p {max-width:75ch}
+.study-notes {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin:24px 0}
+.study-notes h3 {margin-bottom:12px}
+
+body[data-learning-section=glossary] .resource-related.rn-ready {border-top:0;padding-top:0}
+body[data-learning-section=glossary] .rn-card {border:0;border-radius:0;border-top:1px solid var(--fynx-line);background:none;padding-inline:0;transform:none;box-shadow:none;transition:none}
+body[data-learning-section=glossary] .rn-card:hover {border-color:var(--rule)}
+body[data-learning-section=glossary] .rn-title {font:550 21px/1.2 var(--serif);letter-spacing:-.025em}
+body[data-learning-section=glossary] .rn-desc {font-size:15px}
+body[data-learning-section=glossary] .resource-related :is(.rn-go,.rn-kind,.rn-all) {color:var(--fynx-accent)!important}
+
+
+@media(max-width:1050px){
+  #topicChips .chip i {display:none}
+  #topicChips .chip {padding-inline:5px}
+  #contentRoot {grid-template-columns:1fr 245px}
+  .study-rail {padding:18px}
+  .definition-row .term strong {font-size:24px}
+}
+@media(max-width:900px){
+  #contentRoot {grid-template-columns:1fr;gap:24px}
+  .study-rail {display:grid;grid-template-columns:1fr 1fr;column-gap:24px}
+  #kpis {grid-column:1;grid-row:2/4;margin-bottom:0}
+  .study-rail .chips {grid-column:2;grid-row:1/3}
+  .study-notes {grid-template-columns:1fr}
+}
+@media(max-width:740px){
+  #topicChips {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:4px 0}
+  #topicChips .chip {justify-content:center;min-height:44px}
+  #topicChips .chip.active {background:var(--selected)!important}
+  .glossary-intro::before,[data-theme=light] .glossary-intro::before {width:36%;opacity:.14;background-size:auto 100%}
+  .glossary-intro #pageTitle,.glossary-intro #pageDesc {max-width:none}
+  .glossary-intro {padding:18px 0 22px}
+  #contentRoot {margin-top:16px}
+}
+@media(max-width:580px){
+  #contentRoot .glossary {grid-template-columns:1fr}
+  .terms-heading {padding-bottom:6px}
+  #terms-title {font-size:21px;gap:8px}
+  .definition-row .term {padding:14px 0 16px}
+  .definition-row .term-link {inset-block-start:6px}
+  .study-rail {display:block}
+  .study-rail .chips {margin-top:12px}
+}
