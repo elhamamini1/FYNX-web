@@ -185,3 +185,28 @@ test('a cancelled WebKit redirect has no body for the Assistant to mount into', 
     assert.equal(w.document.querySelector('.fa-root'), null);
   } finally { w.close(); }
 });
+
+test('exact Wiki comparisons cite only local records, never send the question to a model and refuse ambiguity',async t=>{
+  const ai={sent:[],text:'Unexpected response'},w=harness(ai);
+  t.after(()=>w.close());
+  const file='/assets/data/wiki-0123456789abcdef.json';
+  const rows=[
+    {kind:'term',title:'Cost of equity',aliases:[],href:'/finance-map/cost-of-equity',definition:'Required equity return.',slug:'cost-of-equity'},
+    {kind:'term',title:'Cost of debt',aliases:[],href:'/finance-map/cost-of-debt',definition:'Borrowing cost.',slug:'cost-of-debt'},
+    {kind:'tool',title:'Calculate WACC',href:'/corporate-finance/cost-of-capital',related:['cost-of-equity']}
+  ];
+  const prev=w.fetch;
+  w.fetch=async(url,...args)=>url===file?{ok:true,json:async()=>rows}:url==='/assets/resource-index.json'?
+    {ok:true,json:async()=>[{url:'/wiki',wikiIndex:file}]}:prev(url,...args);
+  const answer=await w.FynxAssistant.answer('Compare cost of equity and cost of debt');
+  assert.equal(answer.kind,'wiki');
+  assert.match(answer.text,/Required equity return/);
+  assert.match(answer.text,/Borrowing cost/);
+  assert.match(html(answer),/corporate-finance\/cost-of-capital/);
+  assert.equal(ai.sent.length,0);
+  const find=w.FynxAssistant.wikiLookup;
+  assert.equal(find('Should I buy?',rows),null);
+  assert.equal(find('What is cost of debt?',[{...rows[1],href:'//example.com'}]),null);
+  assert.match(find('cost of debt',[rows[1],rows[1]]).text,/several meanings/);
+  assert.match(find('formula for cost of equity',rows).text,/does not include/);
+});

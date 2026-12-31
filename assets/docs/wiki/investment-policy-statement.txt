@@ -1,0 +1,40 @@
+FYNX Wiki | Investment policy statement
+Educational worksheet for a fictional mandate • Edition 1 • 2026-12-31
+Use case labels only. Keep identifying and confidential information out.
+
+1. Mandate
+Case label ___________________    Draft date __________    Version ______
+What spending or obligation must the portfolio support? __________________
+When, in what currency and for how long? _________________________________
+List assets inside this exercise. Identify obligations kept outside it.
+__________________________________________________________________________
+
+2. Constraints
+Cash needed within 12 months __________    Uncertain commitments _________
+What loss would disrupt the objective? __________________________________
+How might the decision maker respond before reaching that loss? __________
+Restricted holdings, time limits and liquidity needs _____________________
+Which tax, legal or ownership issues require specialist review? __________
+
+3. Policy mix
+Enter each holding class once. Specify how pooled funds are classified.
+Class          Target %     Lower %     Upper %     Rationale
+____________   ________     _______     _______     _______________________
+____________   ________     _______     _______     _______________________
+____________   ________     _______     _______     _______________________
+Cash           ________     _______     _______     _______________________
+Total targets  ________     Check that targets sum to 100%.
+For every row check that lower <= target <= upper.
+
+4. Oversight
+Benchmark, currency and treatment of fees _______________________________
+Who observes drift? __________  What prompts review? ______________________
+Who can approve changes in this case study? ______________________________
+How will exceptions be recorded and revisited? __________________________
+Next scheduled review __________  Event that brings it forward __________
+
+5. Scenario check
+Describe one scenario where the policy fails its objective. ______________
+Which evidence or changed constraint would justify a revision? ___________
+
+For learning only. This draft grants no authority to invest or trade.

@@ -1,0 +1,37 @@
+FYNX Wiki | Financial analysis workpaper
+Educational issuer analysis • Edition 1 • 2026-12-31
+Use public filings and cite the document and page for each observation.
+
+Issuer or case __________  Period end _________  Publication date _________
+Currency and scale ______  Reporting basis ______  Filing URL _____________
+Any restatement, acquisition or discontinued operation? ___________________
+
+Measure                    Prior period    Current period    Source page
+Revenue                    ____________    ______________    ___________
+Operating income           ____________    ______________    ___________
+Net income                 ____________    ______________    ___________
+Operating cash flow        ____________    ______________    ___________
+Cash capital spending      ____________    ______________    ___________
+Receivables                ____________    ______________    ___________
+Inventory                  ____________    ______________    ___________
+Borrowings                 ____________    ______________    ___________
+Cash and cash equivalents  ____________    ______________    ___________
+
+Normalize units and signs first. Mark absent values as unavailable.
+For comparable periods with positive sales, operating margin is operating
+income divided by revenue. Explain any accounting changes before comparing.
+Prior margin _______  Current margin _______  Change in percentage points ___
+What explains the difference between profit and cash generation? __________
+Which changes may be temporary? ___________________________________________
+What cash is restricted or unavailable for debt repayment? ________________
+
+Separate reported numbers from adjustments
+Adjustment              Amount      Why included       Reversal risk
+____________________    ________    ______________     ____________________
+____________________    ________    ______________     ____________________
+
+Evidence supporting the thesis ___________________________________________
+Strongest conflicting evidence ___________________________________________
+Missing evidence and next filing to watch _________________________________
+
+For learning only. Use public data and exclude confidential information.

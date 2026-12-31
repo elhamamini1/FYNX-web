@@ -465,3 +465,15 @@ test('feed metadata stays a loading headline until the first report is ready',as
  finish(article());await tick();assert.equal(h.q('[data-reader-loaded]').hidden,false);
  assert.match(h.q('[data-reader-summary]').textContent,/quarterly revenue/);
 });
+
+test('reader explanations link to a safely encoded Wiki query while preserving source text',async t=>{
+ const term='M&A / DCF?', definition='Reader explanation.';
+ const h=harness(t,{load:async()=>article({terms:[{term,definition}]})});
+ await tick();
+ const a=h.q('[data-reader-terms] dt a');
+ assert.equal(a.textContent,term);
+ const u=new URL(a.href);
+ assert.equal(u.pathname,'/wiki/search');
+ assert.equal(u.searchParams.get('q'),term);
+ assert.equal(h.q('[data-reader-terms] dd').textContent,definition);
+});

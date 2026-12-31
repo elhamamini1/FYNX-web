@@ -9,7 +9,8 @@ const {reference,policies} = require('../lib/wiki/reference.cjs');
 const {library:makeLibrary} = require('../lib/wiki/library.cjs');
 const {countries} = require('../lib/wiki/atlas-data.cjs');
 const {comparisonIndex} = require('../lib/wiki/atlas.cjs');
-const {page,catName} = require('../lib/wiki/layout.cjs');
+const {searchRows} = require('../lib/wiki/discovery.cjs');
+const {page} = require('../lib/wiki/layout.cjs');
 const {SITE} = require('./intelligence/publication.cjs');
 const digest = data => createHash('sha256').update(data).digest('hex').slice(0,16);
 const wikiRoute = s => /^\/wiki(?:\/|$)/.test(s);
@@ -25,10 +26,7 @@ function build(out,{preview=false}={}) {
   const data=registry(preview);
   const books=makeLibrary();
   const pages=[...directory(data,preview,books),...reference(data),...policies()];
-  const rows=[...data.records.values()].map(({slug,title,aliases,categories,category,definition,href,related,source,level,body})=>({
-    slug,title,aliases,categories,label:catName(category),definition,href,related,source,level,body,language:'en'
-  }));
-  rows.push(...books.rows);
+  const rows=searchRows(data,books);
   if (new Set(rows.map(r=>r.slug)).size!==rows.length) throw Error('Duplicate Wiki search slug');
   const index=JSON.stringify(rows);
   const comparisons=JSON.stringify(comparisonIndex(countries()));
@@ -40,7 +38,7 @@ function build(out,{preview=false}={}) {
   write(indexFile,index);
   write(atlasFile,comparisons);
   const asset=file=>'/'+file+'?v='+digest(read(file));
-  const assets={atlas:'/'+atlasFile,theme:asset('assets/js/site-theme-init.js'),css:asset('assets/css/wiki.css'),ui:asset('assets/js/wiki.js'),search:asset('assets/js/wiki-search.js'),index:'/'+indexFile};
+  const assets={assistant:asset('assets/js/fynx-assistant.js'),discovery:asset('assets/js/discovery.js'),atlas:'/'+atlasFile,theme:asset('assets/js/site-theme-init.js'),css:asset('assets/css/wiki.css'),ui:asset('assets/js/wiki.js'),search:asset('assets/js/wiki-search.js'),index:'/'+indexFile};
   const routeFile='assets/config/url-routes.json', libraryFile='assets/resource-index.json';
   const routes=JSON.parse(read(routeFile));
   const library=JSON.parse(read(libraryFile)).filter(r=>!wikiRoute(r.url));
@@ -53,7 +51,7 @@ function build(out,{preview=false}={}) {
     routes[route+'.html']=route;
     write(route.slice(1)+'.html',page(p,assets,preview));
     if (!preview && !p.noindex) locs.push(`  <url><loc>${SITE}${route}</loc>${article?'<lastmod>'+article.updatedAt+'</lastmod>':''}</url>`);
-    if (route==='/wiki' || article || p.book) library.push({url:route,title:article||p.book?title:'FYNX Wiki',description,category:'FYNX Wiki',topic:'Learning',keywords:article?article.aliases.join(' '):'Financial encyclopedia definitions glossary'});
+    if (route==='/wiki' || article || p.book || p.resource) library.push({url:route,...(route==='/wiki'&&!preview?{wikiIndex:assets.index}:{}),title:article||p.book||p.resource?title:'FYNX Wiki',description,category:'FYNX Wiki',topic:'Learning',keywords:article?article.aliases.join(' '):'Financial encyclopedia definitions glossary'});
     for (const {href} of article?.links || []) {
       if (!href.startsWith('/finance-map/')) continue;
       const file=href.slice(1)+'.html';

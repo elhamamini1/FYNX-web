@@ -394,3 +394,30 @@ footer .fw{position:absolute;bottom:-.32em;right:-.17em;font-size:clamp(210px,22
  .profile .leaf h3{font-size:24px}
 }
 @media print{.reader{display:block}.marginalia,.contents,.browse,.page-turn,.local-topics,.compare,#atlas-filters,.missing{display:none}.concept,.measures tr{break-inside:avoid}.leaf,.leaf p{font-size:12pt}.leaf a{color:inherit}}
+
+/* Subject sequences share the library's paper, type and theme palette. */
+.daily,.wiki-save,.field-actions,.field-actions a,.field ol{display:flex;align-items:center;flex-wrap:wrap;gap:12px 24px}
+.daily{padding:clamp(18px,3vw,34px);background:var(--paper);border-block:1px solid var(--line);justify-content:space-between}
+.daily div{max-width:735px;flex:1 1 410px}.daily h2{margin:5px 0 10px;font:500 30px/1.2 var(--serif)}
+.daily small,.field small{color:var(--accent);font-size:12px;letter-spacing:.11em;text-transform:uppercase;font-weight:600}
+.daily p{font:18px/1.55 var(--serif)}
+.wiki-save{margin-top:36px;border-top:1px solid var(--line);padding-top:22px}
+.wiki-save a,.field-actions a{font-weight:600;color:var(--accent)}
+.wiki-save [aria-pressed=true]{background:var(--soft);color:var(--ink);border:1px solid var(--accent)}
+.discovery-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:16px 22px;max-width:90%;width:max-content;z-index:12}
+.field{display:grid;grid-template-columns:minmax(200px,26%) 1fr;gap:28px;border-top:1px solid var(--line);padding:28px 0;scroll-margin-top:90px}
+.field:target{border-color:var(--accent);background:var(--paper);box-shadow:0 0 0 10px var(--paper)}
+.field h2{margin-top:5px;font:500 clamp(24px,2.3vw,32px)/1.14 var(--serif);letter-spacing:-.025em}
+.field ol{list-style:none;margin:0;padding:0;gap:8px 0;font-size:17px}
+.field li{display:inline-flex;align-items:center}.field li:not(:last-child):after{content:"→";margin:0 12px;color:var(--accent)}
+.field-actions{margin-top:16px;gap:6px 22px;font-size:15px}.field-actions a{gap:4px;min-height:32px}
+.field-actions a:last-child{text-transform:capitalize}
+.field-actions svg{width:16px}.subject-guide input{display:block;padding:10px 14px;width:100%;border:1px solid var(--muted);border-radius:5px;margin-top:6px}
+@media(max-width:760px){.field{grid-template-columns:1fr;gap:18px}.field ol{display:grid;gap:0;list-style:decimal;padding-left:1.4em}.field li{display:list-item;margin:5px 0}.field li:not(:last-child):after{content:none}.field li::marker{color:var(--accent)}.field-actions{display:grid;gap:8px}.field-actions a{min-height:40px}.filters label{min-width:0}}
+.wiki-desks{margin-top:18px}
+.chronology{margin:36px 0 40px 10px;padding-left:28px;border-left:1px solid var(--line)}
+.chronology section{position:relative}.chronology section:before{content:'';position:absolute;top:5px;left:-35px;width:13px;height:13px;background:var(--gold);border:1px solid var(--accent);border-radius:100%}
+.chronology small{color:var(--accent);font-weight:600}.chronology h2{margin-top:6px}
+.chronology p{font:19px/1.6 var(--serif);margin:14px 0}.chronology section>a{color:var(--accent);text-decoration:underline}
+.wiki-answer{background:var(--paper);border-left:4px solid var(--gold);padding:clamp(16px,3vw,28px);margin:26px 0}
+.wiki-answer strong{color:var(--accent);font-size:14px}.wiki-answer p{white-space:pre-line;font:20px/1.55 var(--serif);margin:12px 0}

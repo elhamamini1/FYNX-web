@@ -1,0 +1,1552 @@
+{
+ "source": {
+  "code": "NY.GDP.MKTP.KD.ZG",
+  "label": "Real GDP growth",
+  "unit": "annual %",
+  "url": "https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG"
+ },
+ "license": "https://creativecommons.org/licenses/by/4.0/",
+ "retrieved": "2026-12-30",
+ "fields": [
+  "code",
+  "name",
+  "region",
+  "year",
+  "value"
+ ],
+ "rows": [
+  [
+   "AF",
+   "Afghanistan",
+   "Middle East, North Africa, Afghanistan & Pakistan",
+   2024,
+   1.873
+  ],
+  [
+   "AL",
+   "Albania",
+   "Europe & Central Asia",
+   2025,
+   3.66
+  ],
+  [
+   "DZ",
+   "Algeria",
+   "Middle East, North Africa, Afghanistan & Pakistan",
+   2025,
+   3.816
+  ],
+  [
+   "AS",
+   "American Samoa",
+   "East Asia & Pacific",
+   2022,
+   1.735
+  ],
+  [
+   "AD",
+   "Andorra",
+   "Europe & Central Asia",
+   2025,
+   3.868
+  ],
+  [
+   "AO",
+   "Angola",
+   "Sub-Saharan Africa",
+   2025,
+   3.134
+  ],
+  [
+   "AG",
+   "Antigua and Barbuda",
+   "Latin America & Caribbean",
+   2025,
+   2.075
+  ],
+  [
+   "AR",
+   "Argentina",
+   "Latin America & Caribbean",
+   2025,
+   4.483
+  ],
+  [
+   "AM",
+   "Armenia",
+   "Europe & Central Asia",
+   2025,
+   7.1
+  ],
+  [
+   "AW",
+   "Aruba",
+   "Latin America & Caribbean",
+   2025,
+   3.373
+  ],
+  [
+   "AU",
+   "Australia",
+   "East Asia & Pacific",
+   2025,
+   1.58
+  ],
+  [
+   "AT",
+   "Austria",
+   "Europe & Central Asia",
+   2025,
+   0.667
+  ],
+  [
+   "AZ",
+   "Azerbaijan",
+   "Europe & Central Asia",
+   2025,
+   1.45
+  ],
+  [
+   "BH",
+   "Bahrain",
+   "Middle East, North Africa, Afghanistan & Pakistan",
+   2025,
+   3.481
+  ],
+  [
+   "BD",
+   "Bangladesh",
+   "South Asia",
+   2025,
+   3.49
+  ],
+  [
+   "BB",
+   "Barbados",
+   "Latin America & Caribbean",
+   2025,
+   2.746
+  ],
+  [
+   "BY",
+   "Belarus",
+   "Europe & Central Asia",
+   2025,
+   1.3
+  ],
+  [
+   "BE",
+   "Belgium",
+   "Europe & Central Asia",
+   2025,
+   0.983
+  ],
+  [
+   "BZ",
+   "Belize",
+   "Latin America & Caribbean",
+   2025,
+   2.918
+  ],
+  [
+   "BJ",
+   "Benin",
+   "Sub-Saharan Africa",
+   2025,
+   8.072
+  ],
+  [
+   "BM",
+   "Bermuda",
+   "North America",
+   2025,
+   0.594
+  ],
+  [
+   "BT",
+   "Bhutan",
+   "South Asia",
+   2025,
+   8.521
+  ],
+  [
+   "BO",
+   "Bolivia",
+   "Latin America & Caribbean",
+   2025,
+   -1.582
+  ],
+  [
+   "BA",
+   "Bosnia and Herzegovina",
+   "Europe & Central Asia",
+   2025,
+   2.429
+  ],
+  [
+   "BW",
+   "Botswana",
+   "Sub-Saharan Africa",
+   2025,
+   -0.734
+  ],
+  [
+   "BR",
+   "Brazil",
+   "Latin America & Caribbean",
+   2025,
+   2.286
+  ],
+  [
+   "VG",
+   "British Virgin Islands",
+   "Latin America & Caribbean",
+   null,
+   null
+  ],
+  [
+   "BN",
+   "Brunei Darussalam",
+   "East Asia & Pacific",
+   2025,
+   0.984
+  ],
+  [
+   "BG",
+   "Bulgaria",
+   "Europe & Central Asia",
+   2025,
+   3.017
+  ],
+  [
+   "BF",
+   "Burkina Faso",
+   "Sub-Saharan Africa",
+   2025,
+   5.295
+  ],
+  [
+   "BI",
+   "Burundi",
+   "Sub-Saharan Africa",
+   2025,
+   4.261
+  ],
+  [
+   "CV",
+   "Cabo Verde",
+   "Sub-Saharan Africa",
+   2025,
+   6.297
+  ],
+  [
+   "KH",
+   "Cambodia",
+   "East Asia & Pacific",
+   2025,
+   5.349
+  ],
+  [
+   "CM",
+   "Cameroon",
+   "Sub-Saharan Africa",
+   2025,
+   3.465
+  ],
+  [
+   "CA",
+   "Canada",
+   "North America",
+   2025,
+   1.853
+  ],
+  [
+   "KY",
+   "Cayman Islands",
+   "Latin America & Caribbean",
+   2025,
+   3.223
+  ],
+  [
+   "CF",
+   "Central African Republic",
+   "Sub-Saharan Africa",
+   2025,
+   5.509
+  ],
+  [
+   "TD",
+   "Chad",
+   "Sub-Saharan Africa",
+   2025,
+   5.91
+  ],
+  [
+   "JG",
+   "Channel Islands",
+   "Europe & Central Asia",
+   2023,
+   3.715
+  ],
+  [
+   "CL",
+   "Chile",
+   "Latin America & Caribbean",
+   2025,
+   2.459
+  ],
+  [
+   "CN",
+   "China",
+   "East Asia & Pacific",
+   2025,
+   4.96
+  ],
+  [
+   "CO",
+   "Colombia",
+   "Latin America & Caribbean",
+   2025,
+   2.57
+  ],
+  [
+   "KM",
+   "Comoros",
+   "Sub-Saharan Africa",
+   2025,
+   3.7
+  ],
+  [
+   "CR",
+   "Costa Rica",
+   "Latin America & Caribbean",
+   2025,
+   4.56
+  ],
+  [
+   "CI",
+   "Côte d’Ivoire",
+   "Sub-Saharan Africa",
+   2025,
+   6.5
+  ],
+  [
+   "HR",
+   "Croatia",
+   "Europe & Central Asia",
+   2025,
+   3.538
+  ],
+  [
+   "CU",
+   "Cuba",
+   "Latin America & Caribbean",
+   2024,
+   -1.062
+  ],
+  [
+   "CW",
+   "Curaçao",
+   "Latin America & Caribbean",
+   2025,
+   5.13
+  ],
+  [
+   "CY",
+   "Cyprus",
+   "Europe & Central Asia",
+   2025,
+   4.786
+  ],
+  [
+   "CZ",
+   "Czechia",
+   "Europe & Central Asia",
+   2025,
+   2.58
+  ],
+  [
+   "DK",
+   "Denmark",
+   "Europe & Central Asia",
+   2025,
+   3.454
+  ],
+  [
+   "DJ",
+   "Djibouti",
+   "Middle East, North Africa, Afghanistan & Pakistan",
+   2025,
+   4.851
+  ],
+  [
+   "DM",
+   "Dominica",
+   "Latin America & Caribbean",
+   2025,
+   3.725
+  ],
+  [
+   "DO",
+   "Dominican Republic",
+   "Latin America & Caribbean",
+   2025,
+   2.117
+  ],
+  [
+   "CD",
+   "DR Congo",
+   "Sub-Saharan Africa",
+   2025,
+   5.711
+  ],
+  [
+   "EC",
+   "Ecuador",
+   "Latin America & Caribbean",
+   2025,
+   3.726
+  ],
+  [
+   "EG",
+   "Egypt",
+   "Middle East, North Africa, Afghanistan & Pakistan",
+   2025,
+   4.392
+  ],
+  [
+   "SV",
+   "El Salvador",
+   "Latin America & Caribbean",
+   2025,
+   3.906
+  ],
+  [
+   "GQ",
+   "Equatorial Guinea",
+   "Sub-Saharan Africa",
+   2025,
+   -5.847
+  ],
+  [
+   "ER",
+   "Eritrea",
+   "Sub-Saharan Africa",
+   null,
+   null
+  ],
+  [
+   "EE",
+   "Estonia",
+   "Europe & Central Asia",
+   2025,
+   1.282
+  ],
+  [
+   "SZ",
+   "Eswatini",
+   "Sub-Saharan Africa",
+   2025,
+   4.841
+  ],
+  [
+   "ET",
+   "Ethiopia",
+   "Sub-Saharan Africa",
+   2025,
+   9.772
+  ],
+  [
+   "FO",
+   "Faroe Islands",
+   "Europe & Central Asia",
+   2025,
+   1.938
+  ],
+  [
+   "FJ",
+   "Fiji",
+   "East Asia & Pacific",
+   2025,
+   2.524
+  ],
+  [
+   "FI",
+   "Finland",
+   "Europe & Central Asia",
+   2025,
+   0.843
+  ],
+  [
+   "FR",
+   "France",
+   "Europe & Central Asia",
+   2025,
+   0.805
+  ],
+  [
+   "PF",
+   "French Polynesia",
+   "East Asia & Pacific",
+   2025,
+   1.2
+  ],
+  [
+   "GA",
+   "Gabon",
+   "Sub-Saharan Africa",
+   2025,
+   3.232
+  ],
+  [
+   "GE",
+   "Georgia",
+   "Europe & Central Asia",
+   2025,
+   8.439
+  ],
+  [
+   "DE",
+   "Germany",
+   "Europe & Central Asia",
+   2025,
+   0.229
+  ],
+  [
+   "GH",
+   "Ghana",
+   "Sub-Saharan Africa",
+   2025,
+   5.954
+  ],
+  [
+   "GI",
+   "Gibraltar",
+   "Europe & Central Asia",
+   null,
+   null
+  ],
+  [
+   "GR",
+   "Greece",
+   "Europe & Central Asia",
+   2025,
+   2.073
+  ],
+  [
+   "GL",
+   "Greenland",
+   "Europe & Central Asia",
+   2023,
+   0.866
+  ],
+  [
+   "GD",
+   "Grenada",
+   "Latin America & Caribbean",
+   2025,
+   5.8
+  ],
+  [
+   "GU",
+   "Guam",
+   "East Asia & Pacific",
+   2022,
+   5.1
+  ],
+  [
+   "GT",
+   "Guatemala",
+   "Latin America & Caribbean",
+   2025,
+   4.28
+  ],
+  [
+   "GN",
+   "Guinea",
+   "Sub-Saharan Africa",
+   2025,
+   7.27
+  ],
+  [
+   "GW",
+   "Guinea-Bissau",
+   "Sub-Saharan Africa",
+   2025,
+   5.739
+  ],
+  [
+   "GY",
+   "Guyana",
+   "Latin America & Caribbean",
+   2025,
+   19.31
+  ],
+  [
+   "HT",
+   "Haiti",
+   "Latin America & Caribbean",
+   2025,
+   -2.713
+  ],
+  [
+   "HN",
+   "Honduras",
+   "Latin America & Caribbean",
+   2025,
+   3.751
+  ],
+  [
+   "HK",
+   "Hong Kong",
+   "East Asia & Pacific",
+   2025,
+   3.607
+  ],
+  [
+   "HU",
+   "Hungary",
+   "Europe & Central Asia",
+   2025,
+   0.51
+  ],
+  [
+   "IS",
+   "Iceland",
+   "Europe & Central Asia",
+   2025,
+   1.086
+  ],
+  [
+   "IN",
+   "India",
+   "South Asia",
+   2025,
+   7.819
+  ],
+  [
+   "ID",
+   "Indonesia",
+   "East Asia & Pacific",
+   2025,
+   5.108
+  ],
+  [
+   "IR",
+   "Iran",
+   "Middle East, North Africa, Afghanistan & Pakistan",
+   2025,
+   -0.982
+  ],
+  [
+   "IQ",
+   "Iraq",
+   "Middle East, North Africa, Afghanistan & Pakistan",
+   2025,
+   -2.156
+  ],
+  [
+   "IE",
+   "Ireland",
+   "Europe & Central Asia",
+   2025,
+   7.97
+  ],
+  [
+   "IM",
+   "Isle of Man",
+   "Europe & Central Asia",
+   2023,
+   -2.035
+  ],
+  [
+   "IL",
+   "Israel",
+   "Middle East, North Africa, Afghanistan & Pakistan",
+   2025,
+   3.486
+  ],
+  [
+   "IT",
+   "Italy",
+   "Europe & Central Asia",
+   2025,
+   0.618
+  ],
+  [
+   "JM",
+   "Jamaica",
+   "Latin America & Caribbean",
+   2025,
+   0.2
+  ],
+  [
+   "JP",
+   "Japan",
+   "East Asia & Pacific",
+   2025,
+   1.193
+  ],
+  [
+   "JO",
+   "Jordan",
+   "Middle East, North Africa, Afghanistan & Pakistan",
+   2025,
+   2.827
+  ],
+  [
+   "KZ",
+   "Kazakhstan",
+   "Europe & Central Asia",
+   2025,
+   6.5
+  ],
+  [
+   "KE",
+   "Kenya",
+   "Sub-Saharan Africa",
+   2025,
+   4.633
+  ],
+  [
+   "KI",
+   "Kiribati",
+   "East Asia & Pacific",
+   2025,
+   5.271
+  ],
+  [
+   "XK",
+   "Kosovo",
+   "Europe & Central Asia",
+   2025,
+   3.781
+  ],
+  [
+   "KW",
+   "Kuwait",
+   "Middle East, North Africa, Afghanistan & Pakistan",
+   2025,
+   2.732
+  ],
+  [
+   "KG",
+   "Kyrgyzstan",
+   "Europe & Central Asia",
+   2025,
+   11.096
+  ],
+  [
+   "LA",
+   "Laos",
+   "East Asia & Pacific",
+   2025,
+   4.829
+  ],
+  [
+   "LV",
+   "Latvia",
+   "Europe & Central Asia",
+   2025,
+   2.443
+  ],
+  [
+   "LB",
+   "Lebanon",
+   "Middle East, North Africa, Afghanistan & Pakistan",
+   2025,
+   4.224
+  ],
+  [
+   "LS",
+   "Lesotho",
+   "Sub-Saharan Africa",
+   2025,
+   3.874
+  ],
+  [
+   "LR",
+   "Liberia",
+   "Sub-Saharan Africa",
+   2025,
+   5.048
+  ],
+  [
+   "LY",
+   "Libya",
+   "Middle East, North Africa, Afghanistan & Pakistan",
+   2025,
+   15.872
+  ],
+  [
+   "LI",
+   "Liechtenstein",
+   "Europe & Central Asia",
+   null,
+   null
+  ],
+  [
+   "LT",
+   "Lithuania",
+   "Europe & Central Asia",
+   2025,
+   3.003
+  ],
+  [
+   "LU",
+   "Luxembourg",
+   "Europe & Central Asia",
+   2025,
+   0.638
+  ],
+  [
+   "MO",
+   "Macao",
+   "East Asia & Pacific",
+   2025,
+   3.916
+  ],
+  [
+   "MG",
+   "Madagascar",
+   "Sub-Saharan Africa",
+   2025,
+   3.003
+  ],
+  [
+   "MW",
+   "Malawi",
+   "Sub-Saharan Africa",
+   2025,
+   2.462
+  ],
+  [
+   "MY",
+   "Malaysia",
+   "East Asia & Pacific",
+   2025,
+   5.151
+  ],
+  [
+   "MV",
+   "Maldives",
+   "South Asia",
+   2025,
+   6.317
+  ],
+  [
+   "ML",
+   "Mali",
+   "Sub-Saharan Africa",
+   2025,
+   5.604
+  ],
+  [
+   "MT",
+   "Malta",
+   "Middle East, North Africa, Afghanistan & Pakistan",
+   2025,
+   4.723
+  ],
+  [
+   "MH",
+   "Marshall Islands",
+   "East Asia & Pacific",
+   2025,
+   1.809
+  ],
+  [
+   "MR",
+   "Mauritania",
+   "Sub-Saharan Africa",
+   2025,
+   3.564
+  ],
+  [
+   "MU",
+   "Mauritius",
+   "Sub-Saharan Africa",
+   2025,
+   3.51
+  ],
+  [
+   "MX",
+   "Mexico",
+   "Latin America & Caribbean",
+   2025,
+   0.497
+  ],
+  [
+   "FM",
+   "Micronesia",
+   "East Asia & Pacific",
+   2025,
+   2.081
+  ],
+  [
+   "MD",
+   "Moldova",
+   "Europe & Central Asia",
+   2025,
+   2.416
+  ],
+  [
+   "MC",
+   "Monaco",
+   "Europe & Central Asia",
+   2025,
+   1.748
+  ],
+  [
+   "MN",
+   "Mongolia",
+   "East Asia & Pacific",
+   2025,
+   6.844
+  ],
+  [
+   "ME",
+   "Montenegro",
+   "Europe & Central Asia",
+   2025,
+   3.329
+  ],
+  [
+   "MA",
+   "Morocco",
+   "Middle East, North Africa, Afghanistan & Pakistan",
+   2025,
+   4.859
+  ],
+  [
+   "MZ",
+   "Mozambique",
+   "Sub-Saharan Africa",
+   2025,
+   -0.169
+  ],
+  [
+   "MM",
+   "Myanmar",
+   "East Asia & Pacific",
+   2025,
+   -2.012
+  ],
+  [
+   "NA",
+   "Namibia",
+   "Sub-Saharan Africa",
+   2025,
+   1.73
+  ],
+  [
+   "NR",
+   "Nauru",
+   "East Asia & Pacific",
+   2025,
+   2.143
+  ],
+  [
+   "NP",
+   "Nepal",
+   "South Asia",
+   2025,
+   4.431
+  ],
+  [
+   "NL",
+   "Netherlands",
+   "Europe & Central Asia",
+   2025,
+   1.565
+  ],
+  [
+   "NC",
+   "New Caledonia",
+   "East Asia & Pacific",
+   2025,
+   0.7
+  ],
+  [
+   "NZ",
+   "New Zealand",
+   "East Asia & Pacific",
+   2025,
+   0.463
+  ],
+  [
+   "NI",
+   "Nicaragua",
+   "Latin America & Caribbean",
+   2025,
+   4.924
+  ],
+  [
+   "NE",
+   "Niger",
+   "Sub-Saharan Africa",
+   2025,
+   6.893
+  ],
+  [
+   "NG",
+   "Nigeria",
+   "Sub-Saharan Africa",
+   2025,
+   4.013
+  ],
+  [
+   "KP",
+   "North Korea",
+   "East Asia & Pacific",
+   null,
+   null
+  ],
+  [
+   "MK",
+   "North Macedonia",
+   "Europe & Central Asia",
+   2025,
+   3.848
+  ],
+  [
+   "MP",
+   "Northern Mariana Islands",
+   "East Asia & Pacific",
+   2022,
+   16.643
+  ],
+  [
+   "NO",
+   "Norway",
+   "Europe & Central Asia",
+   2025,
+   1.085
+  ],
+  [
+   "OM",
+   "Oman",
+   "Middle East, North Africa, Afghanistan & Pakistan",
+   2025,
+   2.316
+  ],
+  [
+   "PK",
+   "Pakistan",
+   "Middle East, North Africa, Afghanistan & Pakistan",
+   2025,
+   3.744
+  ],
+  [
+   "PW",
+   "Palau",
+   "East Asia & Pacific",
+   2025,
+   5.957
+  ],
+  [
+   "PS",
+   "Palestinian Territories",
+   "Middle East, North Africa, Afghanistan & Pakistan",
+   2025,
+   4.344
+  ],
+  [
+   "PA",
+   "Panama",
+   "Latin America & Caribbean",
+   2025,
+   4.366
+  ],
+  [
+   "PG",
+   "Papua New Guinea",
+   "East Asia & Pacific",
+   2025,
+   6.214
+  ],
+  [
+   "PY",
+   "Paraguay",
+   "Latin America & Caribbean",
+   2025,
+   6.643
+  ],
+  [
+   "PE",
+   "Peru",
+   "Latin America & Caribbean",
+   2025,
+   3.431
+  ],
+  [
+   "PH",
+   "Philippines",
+   "East Asia & Pacific",
+   2025,
+   4.402
+  ],
+  [
+   "PL",
+   "Poland",
+   "Europe & Central Asia",
+   2025,
+   3.828
+  ],
+  [
+   "PT",
+   "Portugal",
+   "Europe & Central Asia",
+   2025,
+   1.884
+  ],
+  [
+   "PR",
+   "Puerto Rico",
+   "Latin America & Caribbean",
+   2025,
+   0.318
+  ],
+  [
+   "QA",
+   "Qatar",
+   "Middle East, North Africa, Afghanistan & Pakistan",
+   2025,
+   1.868
+  ],
+  [
+   "CG",
+   "Republic of the Congo",
+   "Sub-Saharan Africa",
+   2025,
+   3.083
+  ],
+  [
+   "RO",
+   "Romania",
+   "Europe & Central Asia",
+   2025,
+   0.757
+  ],
+  [
+   "RU",
+   "Russia",
+   "Europe & Central Asia",
+   2025,
+   1.001
+  ],
+  [
+   "RW",
+   "Rwanda",
+   "Sub-Saharan Africa",
+   2025,
+   9.376
+  ],
+  [
+   "WS",
+   "Samoa",
+   "East Asia & Pacific",
+   2025,
+   4.204
+  ],
+  [
+   "SM",
+   "San Marino",
+   "Europe & Central Asia",
+   2023,
+   0.402
+  ],
+  [
+   "ST",
+   "São Tomé and Príncipe",
+   "Sub-Saharan Africa",
+   2025,
+   1.028
+  ],
+  [
+   "SA",
+   "Saudi Arabia",
+   "Middle East, North Africa, Afghanistan & Pakistan",
+   2025,
+   4.595
+  ],
+  [
+   "SN",
+   "Senegal",
+   "Sub-Saharan Africa",
+   2025,
+   6.471
+  ],
+  [
+   "RS",
+   "Serbia",
+   "Europe & Central Asia",
+   2025,
+   2.15
+  ],
+  [
+   "SC",
+   "Seychelles",
+   "Sub-Saharan Africa",
+   2025,
+   5.798
+  ],
+  [
+   "SL",
+   "Sierra Leone",
+   "Sub-Saharan Africa",
+   2025,
+   4.609
+  ],
+  [
+   "SG",
+   "Singapore",
+   "East Asia & Pacific",
+   2025,
+   5.026
+  ],
+  [
+   "SX",
+   "Sint Maarten (Dutch part)",
+   "Latin America & Caribbean",
+   2025,
+   3.5
+  ],
+  [
+   "SK",
+   "Slovakia",
+   "Europe & Central Asia",
+   2025,
+   0.807
+  ],
+  [
+   "SI",
+   "Slovenia",
+   "Europe & Central Asia",
+   2025,
+   1.545
+  ],
+  [
+   "SB",
+   "Solomon Islands",
+   "East Asia & Pacific",
+   2025,
+   3.617
+  ],
+  [
+   "SO",
+   "Somalia",
+   "Sub-Saharan Africa",
+   2025,
+   3.081
+  ],
+  [
+   "ZA",
+   "South Africa",
+   "Sub-Saharan Africa",
+   2025,
+   0.946
+  ],
+  [
+   "KR",
+   "South Korea",
+   "East Asia & Pacific",
+   2025,
+   1.139
+  ],
+  [
+   "SS",
+   "South Sudan",
+   "Sub-Saharan Africa",
+   null,
+   null
+  ],
+  [
+   "ES",
+   "Spain",
+   "Europe & Central Asia",
+   2025,
+   2.592
+  ],
+  [
+   "LK",
+   "Sri Lanka",
+   "South Asia",
+   2025,
+   4.953
+  ],
+  [
+   "KN",
+   "St. Kitts and Nevis",
+   "Latin America & Caribbean",
+   2025,
+   2.122
+  ],
+  [
+   "LC",
+   "St. Lucia",
+   "Latin America & Caribbean",
+   2025,
+   -0.575
+  ],
+  [
+   "MF",
+   "St. Martin (French part)",
+   "Latin America & Caribbean",
+   null,
+   null
+  ],
+  [
+   "VC",
+   "St. Vincent and the Grenadines",
+   "Latin America & Caribbean",
+   2025,
+   1.212
+  ],
+  [
+   "SD",
+   "Sudan",
+   "Sub-Saharan Africa",
+   2025,
+   3.064
+  ],
+  [
+   "SR",
+   "Suriname",
+   "Latin America & Caribbean",
+   2025,
+   4.01
+  ],
+  [
+   "SE",
+   "Sweden",
+   "Europe & Central Asia",
+   2025,
+   1.397
+  ],
+  [
+   "CH",
+   "Switzerland",
+   "Europe & Central Asia",
+   2025,
+   1.3
+  ],
+  [
+   "SY",
+   "Syria",
+   "Middle East, North Africa, Afghanistan & Pakistan",
+   2022,
+   -0.202
+  ],
+  [
+   "TW",
+   "Taiwan",
+   "East Asia & Pacific",
+   null,
+   null
+  ],
+  [
+   "TJ",
+   "Tajikistan",
+   "Europe & Central Asia",
+   2025,
+   8.4
+  ],
+  [
+   "TZ",
+   "Tanzania",
+   "Sub-Saharan Africa",
+   2025,
+   5.943
+  ],
+  [
+   "TH",
+   "Thailand",
+   "East Asia & Pacific",
+   2025,
+   2.441
+  ],
+  [
+   "BS",
+   "The Bahamas",
+   "Latin America & Caribbean",
+   2025,
+   3.801
+  ],
+  [
+   "GM",
+   "The Gambia",
+   "Sub-Saharan Africa",
+   2025,
+   5.732
+  ],
+  [
+   "TL",
+   "Timor-Leste",
+   "East Asia & Pacific",
+   2025,
+   6.916
+  ],
+  [
+   "TG",
+   "Togo",
+   "Sub-Saharan Africa",
+   2025,
+   6.31
+  ],
+  [
+   "TO",
+   "Tonga",
+   "East Asia & Pacific",
+   2025,
+   4.406
+  ],
+  [
+   "TT",
+   "Trinidad and Tobago",
+   "Latin America & Caribbean",
+   2025,
+   -0.491
+  ],
+  [
+   "TN",
+   "Tunisia",
+   "Middle East, North Africa, Afghanistan & Pakistan",
+   2025,
+   2.493
+  ],
+  [
+   "TR",
+   "Türkiye",
+   "Europe & Central Asia",
+   2025,
+   3.737
+  ],
+  [
+   "TM",
+   "Turkmenistan",
+   "Europe & Central Asia",
+   2025,
+   6.3
+  ],
+  [
+   "TC",
+   "Turks and Caicos Islands",
+   "Latin America & Caribbean",
+   2025,
+   4.4
+  ],
+  [
+   "TV",
+   "Tuvalu",
+   "East Asia & Pacific",
+   2025,
+   5.263
+  ],
+  [
+   "UG",
+   "Uganda",
+   "Sub-Saharan Africa",
+   2025,
+   6.332
+  ],
+  [
+   "UA",
+   "Ukraine",
+   "Europe & Central Asia",
+   2025,
+   1.822
+  ],
+  [
+   "AE",
+   "United Arab Emirates",
+   "Middle East, North Africa, Afghanistan & Pakistan",
+   2025,
+   6.234
+  ],
+  [
+   "GB",
+   "United Kingdom",
+   "Europe & Central Asia",
+   2025,
+   1.315
+  ],
+  [
+   "US",
+   "United States",
+   "North America",
+   2025,
+   2.161
+  ],
+  [
+   "UY",
+   "Uruguay",
+   "Latin America & Caribbean",
+   2025,
+   1.785
+  ],
+  [
+   "VI",
+   "US Virgin Islands",
+   "Latin America & Caribbean",
+   2022,
+   -1.311
+  ],
+  [
+   "UZ",
+   "Uzbekistan",
+   "Europe & Central Asia",
+   2025,
+   7.832
+  ],
+  [
+   "VU",
+   "Vanuatu",
+   "East Asia & Pacific",
+   2025,
+   3.661
+  ],
+  [
+   "VA",
+   "Vatican City",
+   "Europe & Central Asia",
+   null,
+   null
+  ],
+  [
+   "VE",
+   "Venezuela",
+   "Latin America & Caribbean",
+   2025,
+   1.571
+  ],
+  [
+   "VN",
+   "Vietnam",
+   "East Asia & Pacific",
+   2025,
+   8.019
+  ],
+  [
+   "YE",
+   "Yemen",
+   "Middle East, North Africa, Afghanistan & Pakistan",
+   null,
+   null
+  ],
+  [
+   "ZM",
+   "Zambia",
+   "Sub-Saharan Africa",
+   2025,
+   5.386
+  ],
+  [
+   "ZW",
+   "Zimbabwe",
+   "Sub-Saharan Africa",
+   2025,
+   8.287
+  ]
+ ]
+}

@@ -383,7 +383,15 @@
     numbers.forEach(row=>{const article=node('article');article.append(node('strong',text(row.value,80)),node('p',text(row.context,600)));host.append(article);});
     const terms=Array.isArray(article.terms)?article.terms.filter(row=>text(row?.term)&&text(row?.definition)).slice(0,6):[];
     section('terms',terms.length>0);const glossary=$('[data-reader-terms]');glossary.replaceChildren();
-    terms.forEach(row=>{const item=node('div');item.append(node('dt',text(row.term,100)),node('dd',text(row.definition,1000)));glossary.append(item);});
+    terms.forEach(row=>{
+      const item=node('div'),term=text(row.term,100),title=node('dt');
+      const link=node('a',term);
+      link.href='/wiki/search?'+new URLSearchParams({q:term});
+      link.setAttribute('aria-label',term+' · Search FYNX Wiki');
+      title.append(link);
+      item.append(title,node('dd',text(row.definition,1000)));
+      glossary.append(item);
+    });
   }
   function sources(article) {
     const host=$('[data-reader-sources]'), seen=new Set();host.replaceChildren();
