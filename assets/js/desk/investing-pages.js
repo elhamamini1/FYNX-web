@@ -21,6 +21,28 @@
   const need = async (box, what, job) => { box.replaceChildren(D.loading('Loading…')); try { await job(); } catch (e) { console.warn('[investing]', e.message); box.replaceChildren(D.failed(what, () => need(box, what, job))); } };
   const line = (values, label, {w = 220, h = 44} = {}) => { const s = svg(w, h, label), lo = Math.min(...values), hi = Math.max(...values), x = i => i / (values.length - 1) * (w - 8) + 4, y = v => h - 5 - (v - lo) / (hi - lo || 1) * (h - 10); s.add('polyline', {points: values.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' '), fill: 'none', stroke: 'currentColor', 'stroke-width': 1.5, 'vector-effect': 'non-scaling-stroke'}); s.add('circle', {cx: x(values.length - 1), cy: y(values.at(-1)), r: 3, fill: 'currentColor'}); return s; };
 
+  // Verify scope before reading any financial inputs or building a downloadable table.
+  function scopeEstimate(form, out, status, allowed, guidance, calculate) {
+    const select = form.elements.scope, fields = form.querySelector('[data-estimate]');
+    const update = () => {
+      out.replaceChildren();
+      status.replaceChildren();
+      fields.hidden = select.value !== allowed;
+      for (const control of fields.querySelectorAll('input, button')) control.disabled = fields.hidden;
+      if (!fields.hidden) return calculate();
+      if (!select.value) return;
+      const [message, href, link] = guidance[select.value] || guidance.other;
+      status.append(message + ' ', el('a', {href, target: '_blank', rel: 'noopener noreferrer'}, link));
+    };
+    select.addEventListener('change', update);
+    fields.addEventListener('input', () => {
+      out.replaceChildren();
+      status.textContent = 'Submit the updated figures to see a new estimate.';
+    });
+    form.addEventListener('submit', event => { event.preventDefault(); update(); });
+    window.addEventListener('pageshow', event => { if (event.persisted) update(); });
+    update();
+  }
   const PAGES = {
     async ideas() {
       const preset=window.FynxValuation?.preset||{};
@@ -325,7 +347,12 @@
           D.table('Every starting age', [{label: 'Start at', cell: x => C.ageText(x.age) + (x.full ? ' (full retirement age)' : '')}, {label: 'A month', num: true, cell: x => D.money(x.pay, 0)}, {label: 'Share of full benefit', num: true, cell: x => share(x.factor)}, {label: `Total by ${v.live}`, num: true, cell: x => D.money(x.total, 0)}], r.rows),
           el('div', {class: 'table-caption'}, el('h3', null, 'When waiting catches up')), D.table('Break-even ages', [{label: 'Wait from', cell: b => C.ageText(b.from)}, {label: 'Until', cell: b => C.ageText(b.to)}, {label: 'Ahead in total from age', num: true, cell: gap}], r.breaks), el('p', {class: 'method-note'}, `In today’s dollars, before tax.${v.growth ? ` Money received earlier is assumed to earn ${v.growth}% a year above inflation, and totals are shown as a value at age 62.` : ''}`));
       };
-      form.addEventListener('submit', e => { e.preventDefault(); run(); }); run();
+      scopeEstimate(form, out, status, 'retirement', {
+        family: ['Family benefits depend on another person’s record and your eligibility.', 'https://www.ssa.gov/family', 'SSA family benefits'],
+        survivor: ['Survivor benefits use the deceased worker’s record and separate claiming rules.', 'https://www.ssa.gov/survivor', 'SSA survivor benefits'],
+        disability: ['Disability benefits have separate eligibility rules.', 'https://www.ssa.gov/disability', 'SSA disability benefits'],
+        other: ['This tool estimates only retirement benefits on your own work record.', 'https://www.ssa.gov/retirement', 'SSA retirement benefits']
+      }, run);
     },
 
     rmd() {
@@ -336,7 +363,14 @@
         out.replaceChildren(D.metrics([[r.begun ? `Minimum for ${a.year}` : `First minimum, ${a.year}`, D.money(a.take, 0), `${share(a.share)} of the balance`], ['First due by', r.deadline || 'Already started', r.deadline ? 'After that, December 31 each year' : 'December 31 each year'], ['Table number', a.factor.toFixed(1), `for age ${a.age}`], [`Total to age ${r.rows.at(-1).age}`, D.money(sum, 0), 'if the account grows as entered']]), D.table('Required withdrawals by year', [{label: 'Year', cell: x => String(x.year)}, {label: 'Age', num: true, cell: x => String(x.age)}, {label: 'Balance', num: true, cell: x => D.money(x.start, 0)}, {label: 'Divide by', num: true, cell: x => x.factor.toFixed(1)}, {label: 'You must take', num: true, cell: x => D.money(x.take, 0)}], r.rows),
           el('div', {class: 'actions'}, el('button', {type: 'button', class: 'secondary', onclick: () => D.download('fynx-required-withdrawals.csv', D.csv([['Year', 'Age', 'Balance', 'Divide by', 'Minimum withdrawal'], ...r.rows.map(x => [x.year, x.age, x.start.toFixed(2), x.factor, x.take.toFixed(2)])]))}, 'Download table (CSV)')), el('p', {class: 'method-note'}, 'Taking less than the minimum can cost a tax of 25% of the missing amount, or 10% if you correct it in time. Ask a tax adviser about your own accounts.'));
       };
-      form.addEventListener('submit', e => { e.preventDefault(); run(); }); run();
+      const irs = 'https://www.irs.gov/retirement-plans/plan-participant-employee/retirement-topics-required-minimum-distributions-rmds';
+      scopeEstimate(form, out, status, 'owner', {
+        inherited: ['Inherited accounts use beneficiary rules, even for a Roth account. Confirm the deadlines with the custodian.', irs, 'IRS beneficiary rules'],
+        roth: ['Roth IRAs and designated Roth accounts have no required withdrawals during the owner’s lifetime.', irs, 'IRS Roth rules'],
+        spouse: ['This situation uses the Joint Life and Last Survivor Expectancy table instead.', 'https://www.irs.gov/publications/p590b', 'IRS Table II guidance'],
+        plan: ['Your retirement date and plan terms may affect the first deadline. Check with the plan administrator.', irs, 'IRS plan rules'],
+        other: ['Check which distribution rules and table apply before estimating.', irs, 'IRS withdrawal guidance']
+      }, run);
     }
   };
   Promise.resolve(PAGES[host.dataset.invest]?.()).catch(e => console.error('[investing]', e));
