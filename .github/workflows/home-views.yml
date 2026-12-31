@@ -11,6 +11,7 @@ on:
       - 'assets/js/content-relevance.js'
       - 'assets/js/account-sync-core.js'
       - 'backend/account-sync-*.cjs'
+      - 'backend/home-alerts*.cjs'
       - 'scripts/news-topics.txt'
       - 'scripts/build-home-topics.cjs'
       - 'scripts/test-home-views.cjs'
