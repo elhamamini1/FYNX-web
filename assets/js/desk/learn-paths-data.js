@@ -101,6 +101,87 @@
     });
     PATHS.push({id,title,about,steps:[...steps,read('decision','Decision memo',task)],quiz});
   }
+  // Reuse the existing path state, grading and print flow. Each step pairs a
+  // task in an existing FYNX product with a check and its worked answer.
+  const levels=['Beginner','Intermediate','Advanced','Professional'];
+  const existing={
+    investing:0, 'stock-practice':1, retirement:0, economy:0, daytrading:1,
+    options:1, statements:0, corporate:2, valuation:2, philosophies:2,
+    'capital-decisions':3, 'price-decisions':3
+  };
+  for(const path of PATHS) path.level=levels[existing[path.id]];
+  function workshop(id,level,title,about,rows) {
+    PATHS.push({id,level:levels[level],title,about,
+      steps:rows.map(([key,label,url,task])=>practice(key,label,task,'Open the exercise resource',url)),
+      quiz:rows.map(([,,,task,ask,answers,correct,why])=>q(task+' '+ask,answers,correct,why))});
+  }
+  const money='/personal-finance/',company='/corporate-finance/',tools='/tools/',map='/finance-map/';
+  workshop('literacy',0,'Financial literacy','Build a monthly plan and distinguish cash on hand from wealth.',[
+    ['cash','Reconcile the month',money+'budgeting','Use a fictional budget. Start with 2,600 in take-home pay. Split 2,150 of spending between essentials and flexible costs. Work out what remains.','What is the monthly surplus?',['450','2,150','4,750'],0,'Take-home pay minus spending is 2,600 − 2,150 = 450.'],
+    ['reserve','Plan for an interruption',money+'savings-goals','Set a sample goal of three months of essential bills at 1,400 each. Subtract 900 already set aside.','What remains to save?',['4,200','3,300','500'],1,'Three months cost 4,200. The existing reserve covers 900 of it.'],
+    ['borrowing','Test a loan',money+'loan-calculator','Compare a loan at two terms. For a separate zero-interest example divide 1,200 among 12 equal payments with no charges.','What is each payment in the zero-interest case?',['12','120','100'],2,'Divide 1,200 by 12. Any interest or fees would change the comparison.'],
+    ['balance','Prepare a balance sheet',money+'net-worth','List assets and debts as of one date. Compare 7,000 in assets with 2,500 in debt. Keep monthly income out of this snapshot.','What is net worth?',['4,500','9,500','2,500'],0,'Assets less outstanding liabilities give 4,500.']
+  ]);
+  workshop('forex',1,'Forex trading','Read a currency quote, measure spread and identify shared exposure in a simulation.',[
+    ['quote','Read the pair','/learn/lessons/forex/understanding-currency-pair-behavior','Write EUR/USD 1.10 as dollars per euro. Convert a hypothetical 200 euros before costs.','How many dollars?',['181.82','220','200'],1,'The quote is USD per EUR. Multiply 200 by 1.10.'],
+    ['spread','Check both sides',tools+'forex','Compare a bid of 1.1000 with an ask of 1.1003. For this pair, one pip is 0.0001.','What is the displayed spread?',['30 pips','0.3 pip','3 pips'],2,'The difference of 0.0003 divided by 0.0001 is 3.'],
+    ['risk','Measure a price change',map+'currency-pairs','Use a hypothetical long position of 1,000 euros. Compare 1.10 with 1.09 and exclude costs.','What is the change in USD?',['−10','+10','−100'],0,'The position loses 0.01 dollar per euro on 1,000 euros.'],
+    ['basket','Look through the positions','/learn/lessons/forex/correlation-and-basket-exposure','Identify which currency is sold in both a long EUR/USD and a long GBP/USD position.','Which currency is shared on the short side?',['GBP','USD','EUR'],1,'Both purchases of the base currency are funded by selling the quoted dollar.']
+  ]);
+  workshop('crypto',1,'Cryptocurrency markets','Compare custody, trading costs and downside across spot and leveraged exposure.',[
+    ['spot','Distinguish the instruments','/learn/lessons/crypto/spot-vs-perpetual-futures','Compare buying an asset directly with taking a price-linked position in a contract. Identify which requires checking funding terms.','Which can have periodic funding payments?',['A cash deposit','A spot purchase alone','A perpetual futures position'],2,'Funding is a feature of many perpetual contracts. Check the actual venue rules.'],
+    ['custody','Review custody',map+'digital-wallets','List who controls signing access for each custody arrangement. Do this on paper without entering credentials.','What should stay private?',['A recovery phrase','A public product guide','A fee schedule'],0,'Someone with a recovery phrase may be able to move the assets.'],
+    ['cost','Reconcile units',map+'cryptocurrency','Assume an order costs 500 before a 0.4% cash fee. Calculate total cash required.','What is the fee?',['20','2','0.20'],1,'Multiply 500 by 0.004. Total outlay is 502.'],
+    ['stress','Model a drawdown','/learn/lessons/crypto/risk-during-high-volatility-regimes','Stress an unleveraged position from 80 to 60. Express the loss relative to the starting value.','What is the loss percentage?',['20%','33.3%','25%'],2,'The 20 loss is one quarter of the initial 80.']
+  ]);
+  workshop('futures',2,'Futures trading','Translate contract specifications into position exposure and loss scenarios.',[
+    ['size','Read the multiplier','/learn/lessons/futures/contract-specs-every-trader-must-know','Use an illustrative index at 2,000 and a multiplier of 5 dollars per point.','What is one contract’s notional exposure?',['10,000','2,000','400'],0,'Multiply the index by the contract multiplier.'],
+    ['tick','Convert ticks to cash',map+'futures','A tick is 0.25 points. The multiplier is 5 dollars per point. Calculate an eight-tick move for one long contract.','What is the loss on eight ticks down?',['40','10','2'],1,'Eight times 0.25 is two points, worth 10 dollars.'],
+    ['margin','Separate margin from exposure','/learn/lessons/futures/futures-margin-and-leverage-101','Compare an assumed 800 of margin with 10,000 of notional. List what happens if losses exceed posted funds.','What is notional divided by margin?',['8×','1.25×','12.5×'],2,'10,000 ÷ 800 = 12.5. Posted margin does not cap loss.'],
+    ['gap','Stress execution','/learn/lessons/futures/stop-management-in-fast-markets','Compare a sell stop at 100 with a fill at 98 after a gap. Use 5 dollars per point and one contract.','How much worse was the fill?',['10 dollars','2 dollars','5 dollars'],0,'The price gap was two points times five. Stops do not guarantee a price.']
+  ]);
+  workshop('investment-banking',3,'Investment banking','Prepare a simple financing and acquisition memo from hypothetical deal terms.',[
+    ['raise','Size the issue',company+'raising-capital','Model 2 million new shares at 15 each. Separate cash paid to selling shareholders from proceeds to the issuer.','Gross primary proceeds?',['15 million','30 million','17 million'],1,'The company issues 2 million shares at 15 each.'],
+    ['fees','Bridge to net proceeds',map+'equity-capital-markets','Deduct a hypothetical 4% issuance cost from gross proceeds of 30 million. Ignore all other costs.','Net proceeds?',['28.8 million','30 million','26 million'],0,'Fees are 1.2 million. Deduct them once.'],
+    ['bridge','Value the equity',company+'company-valuation','Bridge an operating value of 150 to equity using debt of 40 and excess cash of 8. Assume no other claims.','Equity value?',['182','102','118'],2,'150 minus debt of 40 plus excess cash of 8 gives 118.'],
+    ['deal','Challenge the premium',company+'mergers-and-lbo','Compare an offer of 24 per share with an unaffected price of 20. Write down which expected savings would justify the difference.','What premium is offered?',['4%','20%','16.7%'],1,'Divide the difference of 4 by the unaffected price of 20.']
+  ]);
+  workshop('private-equity',2,'Private equity','Trace a buyout from sources of funds through an exit and a fund distribution.',[
+    ['entry','Reconcile sources',company+'mergers-and-lbo','Assume a purchase price of 120 funded with 70 in debt and the balance in equity. Exclude fees.','Equity invested?',['50','70','190'],0,'The sponsor supplies 120 minus 70.'],
+    ['exit','Check exit proceeds',map+'leveraged-buyout','At exit the enterprise is worth 135 with debt of 45 and zero excess cash. Assume no other claims.','Exit equity?',['180','45','90'],2,'The debt claim absorbs 45 of the 135.'],
+    ['multiple','Compare cash multiples',tools+'private-fund-returns','Invest 50 and receive 90 with no interim distributions. Compare the multiple with two holding periods.','Gross multiple?',['0.56×','1.8×','2.8×'],1,'90 ÷ 50 = 1.8. The multiple alone says nothing about time.'],
+    ['timing','Check the holding period',company+'investment-appraisal','Compare 50 today for 90 after three years versus five. Use a single initial investment and one exit.','Which has the higher annualized return?',['Three years','Five years','Equal'],0,'The same gain compounds over fewer years in the first case.']
+  ]);
+  workshop('venture',2,'Venture capital','Build a two-round ownership table and distinguish valuation from runway.',[
+    ['round','Price a primary round',company+'startup-funding','A venture raises 2 million on an 8 million pre-money valuation. Assume no conversions, fees or option pool changes.','Post-money valuation?',['6 million','8 million','10 million'],2,'Add the 2 million primary investment to 8 million.'],
+    ['stake','Read the cap table',map+'venture-capital','Model one share class. Compare the 2 million invested with 10 million post-money.','What percentage belongs to the new investor?',['20%','25%','80%'],0,'Divide new money by post-money value.'],
+    ['next','Apply dilution',map+'equity-funding','A second investor takes 25% of the expanded share count. Earlier holders do not participate.','What remains of a prior 20% stake?',['5%','15%','20%'],1,'The earlier holder retains 20% times 75%.'],
+    ['cash','Check the runway',map+'cash-management','Divide 1.2 million in available cash by a constant monthly net outflow of 100,000. Assume no financing.','How many months are funded?',['10','120','12'],2,'1,200,000 divided by 100,000 gives 12 months.']
+  ]);
+  workshop('wealth',3,'Wealth management','Document goals, model fees and review allocations using a fictional household.',[
+    ['goal','Separate time horizons',map+'wealth-management','Compare a tuition bill in six months with retirement in 20 years. Identify the nearer liquidity need.','Which goal requires cash sooner?',['Tuition','Retirement','Same date'],0,'The tuition deadline is earlier.'],
+    ['allocation','Measure concentration',money+'investment-allocation','Place 30,000 of a 120,000 hypothetical portfolio in one company.','What is that weight?',['30%','25%','40%'],1,'Divide the holding by total assets.'],
+    ['fees','Price a mandate',money+'advisor-costs','Compare annual asset fees assuming a constant 100,000 balance and no other costs.','What is 0.70% annually?',['70','7,000','700'],2,'100,000 × 0.007 = 700.'],
+    ['review','Measure drift',map+'portfolio-review','Compare a 55% equity weight with a 50% policy target. Record the reason before deciding whether to act.','How far above target?',['5 percentage points','55 percentage points','10 percentage points'],0,'Subtract the target weight from the observed weight.']
+  ]);
+  workshop('risk',2,'Risk management','Move from a loss budget to correlated exposure, gaps and a post-trade review.',[
+    ['budget','Set a scenario budget',tools+'position-risk-planner','Use fictional capital of 20,000. Test a loss of 1% without treating it as a recommended limit.','Loss in currency units?',['2,000','200','20'],1,'20,000 times 0.01 equals 200.'],
+    ['size','Check position units',tools+'position-size','Assume a modeled loss of 4 per unit and a total loss budget of 200, ignoring costs and gaps.','How many whole units fit?',['800','25','50'],2,'Divide 200 by 4. Real fills can exceed the model.'],
+    ['joint','Stress two positions',tools+'correlation','Assume two positions lose 120 and 140 in the same scenario. Compare the combined loss with 200.','How much over budget?',['60','20','260'],0,'Combined loss is 260, exceeding the budget by 60.'],
+    ['review','Reconcile a fill','/journal','On paper, compare a modeled exit of 50 with a sale at 49 for 40 units. Exclude commissions.','Adverse price difference in cash?',['1','40','49'],1,'Each unit received one less than expected.']
+  ]);
+  workshop('entrepreneurship',1,'Entrepreneurship','Test unit economics and identify when a growing firm needs cash.',[
+    ['unit','Calculate contribution',map+'business-income','A product sells for 40 with variable costs of 24. List which costs change with each extra unit.','Contribution per unit?',['16','24','40'],0,'Price less variable costs gives 16 before fixed costs.'],
+    ['volume','Check break-even',map+'operating-leverage','Assume monthly fixed costs of 1,600 and contribution of 16 per unit.','Units to break even?',['40','64','100'],2,'Divide fixed costs by contribution per unit.'],
+    ['collections','Trace a credit sale',company+'working-capital','Invoice a customer for 400 and collect 150. Assume no prior balance or write-off.','Remaining receivable?',['150','250','400'],1,'The unpaid balance is 400 minus 150.'],
+    ['funding','Compare financing',company+'startup-funding','Model a founder giving up 15% of a wholly owned company in a primary round with no other changes.','Founder share afterward?',['85%','15%','100%'],0,'The two holders must own 100% in total.']
+  ]);
+  workshop('careers',0,'Financial careers','Compare role responsibilities and prepare a source-backed interview exercise.',[
+    ['roles','Compare assignments',map+'investment-research','Describe how a company analyst might investigate a change in cash flow. Contrast that with processing a payment.','Which is an issuer research task?',['Clearing a wire','Comparing operating cash flow across filings','Resetting a password'],1,'Issuer analysis uses financial disclosures to test changes in the business.'],
+    ['source','Check a filing','/markets/filings','Choose a company filing. Write down the reporting period, filing date and unit on one financial statement.','What makes a figure reproducible?',['A ticker alone','A rounded estimate alone','The filing, period, unit and statement line'],2,'A reader needs the reference, scope and unit to trace the number.'],
+    ['interview','Explain a margin',tools+'company-financials','Explain to an interviewer how to check 12 of net profit on revenue of 80 in the same units.','Net profit margin?',['15%','12%','6.67%'],0,'12 divided by 80 equals 0.15.'],
+    ['credentials','Distinguish qualifications','/learn/business-schools','List any role-specific requirements separately from course completion. Verify requirements with the local regulator or credential issuer.','What does this course award?',['A regulated licence','A learning certificate','Professional registration'],1,'A FYNX learning certificate records completion only.']
+  ]);
   const PASS = 0.75;
   const progress = (path, state) => { const s = state?.[path.id] || {}, done = path.steps.filter(x => s.steps?.includes(x.id)).length, total = path.steps.length + 1, passed = s.passed === true; return {done, passed, total, percent: Math.round((done + (passed ? 1 : 0)) / total * 100), complete: passed && done === path.steps.length}; };
   function grade(path, answers) { const right = path.quiz.filter((x, i) => answers[i] === x.answer).length; return {right, total: path.quiz.length, passed: right / path.quiz.length >= PASS}; }

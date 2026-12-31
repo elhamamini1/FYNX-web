@@ -12,9 +12,76 @@
   }
   const bar = pr => el('div', {class: 'dk-progress', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(pr.percent), 'aria-label': 'Course progress'}, el('i', {style: `width:${pr.percent}%`}));
   const cards = new Map();
+  const level=el('select',{id:'course-level'},el('option',{value:''},'All levels'),
+    [...new Set(L.PATHS.map(p=>p.level))].map(name=>el('option',{value:name},name)));
+  const summary=el('p',{role:'status',class:'muted small'});
+  const saved=el('details',{hidden:true});
+  const recommendations=el('div',{class:'actions'});
+  list.before(el('div',{class:'actions'},el('label',null,'Reading level ',level),summary),recommendations,saved);
+  function dashboard() {
+    const selected=L.PATHS.filter(p=>!level.value||p.level===level.value);
+    const complete=selected.filter(p=>L.progress(p,state).complete);
+    const ongoing=selected.find(p=>L.progress(p,state).percent>0&&!complete.includes(p));
+    const next=ongoing || selected.find(p=>!complete.includes(p));
+    for (const [p,card] of cards) card.hidden=!selected.includes(p);
+    summary.textContent=complete.length+' of '+selected.length+' courses complete on this browser';
+    recommendations.replaceChildren();
+    if (next) {
+      const step=next.steps.find(x=>!state[next.id]?.steps?.includes(x.id));
+      recommendations.append(D.link((ongoing?'Resume ':'Suggested next · ')+next.title,'#'+next.id+(step?'/'+step.id:'')));
+    }
+    const items=L.PATHS.flatMap(p=>p.steps.filter(x=>state[p.id]?.saved?.includes(x.id))
+      .map(x=>el('li',null,D.link(p.title+' · '+x.title,'#'+p.id+'/'+x.id))));
+    saved.hidden=!items.length;
+    saved.replaceChildren(el('summary',null,'Saved lessons ('+items.length+')'),el('ul',null,items));
+  }
+  level.onchange=dashboard;
+  function bookmark(p,step) {
+    const b=el('button',{type:'button',class:'text-button','data-bookmark':step.id});
+    b.onclick=()=>{
+      const s=mine(p), ids=new Set(s.saved||[]);
+      if (ids.has(step.id)) ids.delete(step.id); else ids.add(step.id);
+      s.saved=[...ids];
+      save(ids.has(step.id)?'Lesson saved on this browser.':'Lesson removed from saved lessons.');
+      updateBookmark(b,p,step);
+      dashboard();
+    };
+    updateBookmark(b,p,step);
+    return b;
+  }
+  function updateBookmark(b,p,step) {
+    const active=state[p.id]?.saved?.includes(step.id)===true;
+    b.textContent=active?'Saved':'Save lesson';
+    b.setAttribute('aria-pressed',String(active));
+    b.setAttribute('aria-label','Save lesson · '+step.title);
+  }
+  function flashcards(p) {
+    let i=0;
+    const label=el('p',{class:'eyebrow'}), prompt=el('p'), answer=el('p',{hidden:true});
+    const reveal=el('button',{type:'button',class:'secondary'},'Reveal answer');
+    const next=el('button',{type:'button',class:'secondary'},'Next card');
+    function draw() {
+      const item=p.quiz[i];
+      label.textContent='Card '+(i+1)+' of '+p.quiz.length;
+      prompt.textContent=item.ask;
+      answer.textContent=item.options[item.answer]+' · '+item.why;
+      answer.hidden=true;
+      reveal.textContent='Reveal answer';
+      reveal.setAttribute('aria-expanded','false');
+    }
+    next.onclick=()=>{ i=(i+1)%p.quiz.length;draw(); };
+    reveal.onclick=()=>{
+      answer.hidden=!answer.hidden;
+      reveal.textContent=answer.hidden?'Reveal answer':'Hide answer';
+      reveal.setAttribute('aria-expanded',String(!answer.hidden));
+    };
+    draw();
+    return el('details',{class:'card','data-flashcards':''},el('summary',null,'Review with flashcards'),
+      el('div',{'aria-live':'polite'},label,prompt,answer),el('div',{class:'actions'},reveal,next));
+  }
   function drawCard(p) {
     const pr = L.progress(p, state), action = pr.complete ? 'Open again' : pr.percent ? 'Continue' : 'Start';
-    const card = el('article', {class: 'card'}, el('h3', null, p.title), el('p', {class: 'muted small'}, p.about), bar(pr),
+    const card = el('article', {class: 'card',hidden:!!level.value&&level.value!==p.level}, el('p',{class:'eyebrow'},p.level), el('h3', null, p.title), el('p', {class: 'muted small'}, p.about), bar(pr),
       el('p', {class: 'muted small'}, pr.complete ? '★ Badge earned' : `${pr.done} of ${p.steps.length} steps done${pr.passed ? ', quiz passed' : ''}`),
       el('button', {type: 'button', class: 'secondary', 'aria-label': `${action} ${p.title}`, onclick: () => show(p, true)}, action));
     if (cards.has(p)) cards.get(p).replaceWith(card);
@@ -42,6 +109,7 @@
     drawCard(p);
     updateStep(button, step, !done);
     updateProgress(p, previous);
+    dashboard();
   }
   function show(p, focus) {
     if (open === p) {
@@ -56,15 +124,16 @@
         open = null;
         view.hidden = true;
         history.replaceState(null, '', location.pathname);
+        if(cards.get(p).hidden){level.value='';dashboard();}
         cards.get(p).querySelector('button').focus();
       }}, 'All courses')), bar(pr),
       el('ol', {class: 'dk-steps'}, p.steps.map((x, i) => {
         const done = s.steps.includes(x.id);
         const button = el('button', {type: 'button', class: 'secondary', 'data-step': x.id, onclick: () => toggleStep(p, x, button)});
         updateStep(button, x, done);
-        return el('li', null, el('div', null, el('h4', null, `${i + 1}. ${x.title}`), x.about ? el('p', null, x.about) : null, x.href ? D.link('Open', x.href) : null),
+        return el('li', null, el('div', null, el('h4', null, `${i + 1}. ${x.title}`), bookmark(p,x), x.about ? el('p', null, x.about) : null, x.href ? D.link('Open', x.href) : null),
           button, x.body ? el('details', {open: !done}, el('summary', null, 'Read this step'), x.body.map(t => el('p', null, t)), x.compute ? window.FynxExercises.caseView(x) : null, x.url ? D.link(x.action, x.url, x.url.startsWith('https://')) : null) : null);
-      })), quiz(p, pr), certificate(p));
+      })), flashcards(p), quiz(p, pr), certificate(p));
     if (p.steps.some(x=>x.compute)) window.FynxExercises.attach(view,p);
     if (focus) focusCourse(p);
   }
@@ -89,6 +158,7 @@
         save();
         drawCard(p);
         updateProgress(p, previous);
+        dashboard();
       }
     });
     return form;
@@ -109,9 +179,11 @@
     const previous = open && L.progress(open, state);
     state = load();
     L.PATHS.forEach(drawCard);
+    dashboard();
     if (!open) return;
     const s = mine(open);
     view.querySelectorAll('[data-step]').forEach((button, i) => updateStep(button, open.steps[i], s.steps.includes(button.dataset.step)));
+    view.querySelectorAll('[data-bookmark]').forEach((button,i)=>updateBookmark(button,open,open.steps[i]));
     updateProgress(open, previous);
   });
   function followCourseLink() {
@@ -135,6 +207,7 @@
     else reveal();
   }
   L.PATHS.forEach(drawCard);
+  dashboard();
   followCourseLink();
   window.addEventListener('hashchange', followCourseLink);
 })();

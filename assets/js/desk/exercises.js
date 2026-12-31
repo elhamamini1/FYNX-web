@@ -39,6 +39,9 @@ window.FynxExercises=(()=>{
  function video(id){
    const path='/assets/media/academy/'+id;
    const e=el('video',{controls:true,preload:'none',playsinline:true,style:'width:100%',src:path+'.mp4','aria-label':id+' walkthrough'},el('track',{kind:'captions',label:'English',srclang:'en',src:path+'.vtt'}));
+   const speed=el('select',null,[0.5,0.75,1,1.25,1.5,2].map(n=>el('option',{value:String(n),selected:n===1},n+'×')));
+   speed.onchange=()=>{e.defaultPlaybackRate=e.playbackRate=Number(speed.value);};
+   e.onratechange=()=>{speed.value=String(e.playbackRate);};
    const key='fynx.academy.'+id;
    e.onloadedmetadata=()=>{const resume=D.store.get(key,0);if(resume>0&&resume<e.duration-1)e.currentTime=resume;};
    e.onpause=()=>D.store.set(key,e.currentTime);e.onended=()=>D.store.set(key,0);
@@ -50,7 +53,7 @@ window.FynxExercises=(()=>{
        transcript.append(el('h4',null,title),...c.body.map(text),caseView(c));
      }
    }).catch(()=>chapters.append(note('Chapter list unavailable. Use the player timeline.')));
-   return box('FYNX walkthrough · '+({corporate:'3:30',practice:'2:48',valuation:'4:12'}[id]),note('Original FYNX silent worked examples · fictional figures. Pause to save your place on this browser.'),e,chapters,transcript);
+   return box('FYNX walkthrough · '+({corporate:'3:30',practice:'2:48',valuation:'4:12'}[id]),note('Original FYNX silent worked examples · fictional figures. Pause to save your place on this browser.'),e,el('label',null,'Playback speed ',speed),chapters,transcript);
  }
  const host=D.$('#modeling');
  if(host&&L){
