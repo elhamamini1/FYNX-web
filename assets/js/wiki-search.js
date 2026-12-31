@@ -89,13 +89,20 @@
       return result;
     }
 
-    return function search(query, {category = '', level = '', language = '', limit = 50} = {}) {
+    return function search(query, {category = '', kind = '', level = '', language = '', limit = 50} = {}) {
       const allowed = row => (!category || row.categories.includes(category)) &&
-        (!level || row.level === level) && (!language || (row.language || 'en') === language);
+        (!kind || row.kind === kind) && (!level || row.level === level) && (!language || (row.language || 'en') === language);
       if (!(limit > 0)) return [];
       const raw = String(query || '').trim().slice(0, 240);
       if (!raw) return entries.filter(allowed).slice(0, limit);
-      const phrase = fold(raw);
+      // Remove a question frame only at word boundaries. Preserve names
+      // such as Bank of England and short initialisms such as P/E.
+      let phrase = fold(raw)
+        .replace(/^(?:what is|what are|whats|what does|how does|explain|define|meaning of|definition of|show me|find me|how (?:can|do) i) (?:an? |the )?/, '')
+        .replace(/ (?:stand for|mean|work|in simple terms|in plain english)$/, '');
+      const calculation = /^(?:calculate|calculator for|compute) | calculator$/.test(phrase);
+      if (calculation) phrase = phrase.replace(/^(?:calculate|calculator for|compute) | calculator$/g,'') || 'calculator';
+      const intent = !kind && calculation && entries.some(r=>r.kind==='tool');
       if (!phrase) return [];
       // Require all distinct words. Keep the shared index immutable.
       let scores;
@@ -117,7 +124,10 @@
         const place = entries[id].source === 'Country finance atlas' &&
           names[id].some(n=>phrase.startsWith(n+' ') || phrase.endsWith(' '+n));
         const prefix = names[id].some(n => n.startsWith(phrase));
-        const tier = exact === 0 ? 3 : exact > 0 ? 2 : prefix || place ? 1 : 0;
+        const type = entries[id].kind;
+        const supporting = type && !['term','book','country','institution'].includes(type);
+        const tier = (exact === 0 ? 3 : exact > 0 ? 2 : prefix || place ? 1 : 0)
+          + (intent && type === 'tool' ? 5 : supporting ? -1.25 : 0);
         if (exact !== -1) {
           for (const slug of entries[id].related || []) if (slugs.has(slug)) neighbors.add(slugs.get(slug));
         }

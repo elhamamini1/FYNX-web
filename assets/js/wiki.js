@@ -237,18 +237,72 @@
   }
 
 
+  if ($('era-filter')) {
+    const entries=[...document.querySelectorAll('[data-era]')];
+    const links=[...document.querySelectorAll('a[href^="#year-"]')];
+    const filter=()=>{
+      let count=0;
+      entries.forEach((entry,i)=>{
+        entry.hidden=links[i].hidden=!!$('era').value && entry.dataset.era!==$('era').value;
+        if(!entry.hidden) count++;
+      });
+      $('era-count').textContent=count+' events';
+    };
+    $('era-filter').hidden=false;
+    $('era').onchange=filter;
+    filter();
+  }
+  const save=document.querySelector('.wiki-save [data-save-resource]');
+  if (save?.hasAttribute('aria-pressed')) save.hidden=false;
+  if ($('field-filter')) {
+    const find=$('find-field');
+    const list=[...document.querySelectorAll('.subject-guide .field')];
+    function filterFields() {
+      const term=find.value.trim().toLowerCase();
+      let count=0;
+      for(const field of list) {
+        field.hidden=!field.textContent.toLowerCase().includes(term);
+        if(!field.hidden) count++;
+      }
+      $('field-count').textContent=count ? count+' of '+list.length+' subjects' : 'No subjects found. Try a shorter term.';
+    }
+    find.oninput=filterFields;
+    $('all-fields').onclick=()=>{find.value='';filterFields();find.focus();};
+    $('field-filter').hidden=false;
+    filterFields();
+  }
   const input=$('query');
   if (!input) return;
   if (matchMedia('(max-width: 650px)').matches) input.placeholder='Terms, books, countries…';
   const list=$('matches'), results=$('results');
-  const filters=['category','level','language'].map($).filter(Boolean);
+  const filters=['category','kind','level','language'].map($).filter(Boolean);
   const selections=()=>({language:params.get('language')||'',...Object.fromEntries(filters.map(el=>[el.id,el.value]))});
+  let referenceRows;
   let pending,active=-1,version=0;
+  if ($('daily-term')) {
+    // Share one lazy fetch with autocomplete. If offline, keep the static
+    // featured definition without claiming it is today's selection.
+    const show=()=>load().then(search=>{
+      const terms=search('',{kind:'term',limit:Infinity}).filter(r=>r.source==='Finance Map');
+      const row=terms[Math.floor(Date.now()/86400000)%terms.length];
+      if (!row || !/^\/finance-map\/[a-z0-9-]+$/.test(row.href)) return;
+      $('daily-term').href=row.href;
+      $('daily-term').textContent=row.title;
+      $('daily-definition').textContent=row.definition;
+      $('daily-label').textContent='Term of the day · UTC';
+    }).catch(()=>{});
+    if ('IntersectionObserver' in window) {
+      const observer=new IntersectionObserver(entries=>{
+        if(entries.some(e=>e.isIntersecting)) { observer.disconnect(); show(); }
+      });
+      observer.observe($('daily-term'));
+    } else show();
+  }
   // No reader input is sent to a search service. Only fetch the versioned site index.
   function load() {
     if (!pending) pending=fetch(document.body.dataset.index,{credentials:'omit',signal:AbortSignal.timeout(10000)})
       .then(r=>{if (!r.ok) throw Error('Index unavailable'); return r.json();})
-      .then(rows=>WikiSearch.createIndex(rows)).catch(error=>{pending=null;throw error;});
+      .then(rows=>{referenceRows=rows;return WikiSearch.createIndex(rows);}).catch(error=>{pending=null;throw error;});
     return pending;
   }
   function node(tag,text) {
@@ -341,12 +395,37 @@
     const id=++request;
     count.textContent='Searching…';
     results.replaceChildren();
+    const response=$('wiki-answer');
+    if (response) { response.hidden=true;response.replaceChildren(); }
     more.hidden=true;
     try {
       const search=await load();
       if (id!==request) return;
       const q=input.value.trim();
       const rows=search(q,{...selections(),limit:Infinity});
+      if (response && !Object.values(selections()).some(Boolean) &&
+        /^(?:what |how |explain |define |compare |example |formula |give me |show me )| (?:vs\.?|versus) /i.test(q)) {
+        const answer=window.FynxAssistant?.wikiLookup?.(q,referenceRows);
+        if (answer) {
+          response.append(node('strong','FYNX Assistant · From the library'),node('p',answer.text));
+          const refs=node('div','');
+          refs.className='field-actions';
+          for(const row of answer.refs) {
+            const link=node('a',row.source+' · '+row.title);
+            link.href=row.href;
+            refs.append(link);
+          }
+          response.append(refs);
+          response.hidden=false;
+          // Multi-concept questions can have two exact references but no
+          // single entry containing the full question. Keep both discoverable.
+          const seen=new Set(rows.map(row=>row.slug));
+          for (const row of answer.refs) if (!seen.has(row.slug)) {
+            seen.add(row.slug);
+            rows.push(row);
+          }
+        }
+      }
       $('margin-help').hidden=!/^(?:(?:net |profit )?margin)$/i.test(q) || rows.some(r=>r.slug==='profit-margin') || Boolean($('category').value);
       const exact=rows.filter(r=>[r.title,...r.aliases].some(s=>s.toLowerCase()===q.toLowerCase()));
       count.textContent=(exact.length>1?'Several meanings · ':'')+rows.length+(rows.length===1?' result':' results')+(q?' for “'+q+'”':'');

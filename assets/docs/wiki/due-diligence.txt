@@ -1,0 +1,33 @@
+FYNX Wiki | Due diligence checklist
+Educational exercise for an acquisition team • Edition 1 • 2026-12-31
+Use a fictional case or public filings. Do not paste confidential records.
+
+Case label ______________ Scope _______________ Cutoff date ______________
+For every check record a source, date, responsible role and unresolved issue.
+Use “unknown” whenever evidence is unavailable.
+
+[ ] Identify the entity, subsidiaries and perimeter of the proposed deal.
+[ ] Reconcile the ownership table to shares and outstanding rights.
+[ ] Match headline purchase price to the treatment of cash and obligations.
+[ ] Separate recurring earnings from adjustments and one-time items.
+[ ] Compare cash receipts with recorded revenue across several periods.
+[ ] Check customer concentration, churn and contract renewal dates.
+[ ] Review supplier dependencies and substitution costs.
+[ ] Separate maintenance spending from growth projects.
+[ ] Check seasonal working capital and overdue receivables.
+[ ] List loan maturities, guarantees and financing restrictions.
+[ ] Flag contracts, permits and consents needing legal review.
+[ ] Assign privacy, security, employment and tax questions to specialists.
+[ ] Estimate integration costs separately from potential savings.
+[ ] Stress lower revenue, slower savings and more expensive debt.
+
+Issue             Evidence and date    Impact range   Owner    Next step
+_______________   _________________    ____________   ______   ____________
+_______________   _________________    ____________   ______   ____________
+_______________   _________________    ____________   ______   ____________
+
+Which unresolved finding could change the valuation most? _________________
+What evidence would prompt a pause? ______________________________________
+Which specialists still need to review the assumptions? ___________________
+
+For learning only. This checklist cannot certify a transaction or compliance.

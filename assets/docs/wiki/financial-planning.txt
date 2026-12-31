@@ -1,0 +1,39 @@
+FYNX Wiki | Financial planning worksheet
+Educational worksheet for a fictional household • Edition 1 • 2026-12-31
+Use anonymous case notes. Omit account numbers, addresses and tax IDs.
+
+Planning date __________    Reporting currency ______    Period __________
+Use the same period for income and bills. For irregular payments, retain
+both a period average and the month the next payment actually falls due.
+
+CASH FLOW
+A    Take-home income received                                     _______
+B    Essential bills, excluding debt repayments                     _______
+C    Required debt repayments                                      _______
+D    Other spending                                                _______
+E    Provision for irregular bills                                 _______
+F    Unallocated amount before new savings = A - B - C - D - E     _______
+Do not subtract payroll deductions again. Note any timing gaps. ___________
+
+BALANCE SHEET
+Readily available cash ________  Other financial assets ___________________
+Other assets at estimated realizable value ________________________________
+All outstanding liabilities ________  Valuation date and source ___________
+Net worth = total assets less total liabilities ___________________________
+Which resources cannot cover an urgent bill? _____________________________
+
+GOAL SCHEDULE
+Goal     Currency   Due date   Target   Earmarked   Gap   Periods left
+_______  ________   ________   ______   _________   ___   ____________
+_______  ________   ________   ______   _________   ___   ____________
+Gap = target less earmarked assets. Avoid assigning the same cash twice.
+For a positive gap, divide by remaining periods for a simple saving pace.
+This assumes no interest, inflation, fees or changes in the target.
+
+STRESS TEST
+Which payment falls due first if income pauses for one period? ___________
+What can be deferred and at what cost? ___________________________________
+What follow-up needs a qualified professional? ___________________________
+Next review __________  Open questions ___________________________________
+
+Educational use only. Estimates are uncertain and no outcome is guaranteed.

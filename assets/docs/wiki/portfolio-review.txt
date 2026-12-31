@@ -1,0 +1,31 @@
+FYNX Wiki | Portfolio review checklist
+Educational review of a hypothetical portfolio • Edition 1 • 2026-12-31
+Use a case label and keep any real account details in approved systems.
+
+Case __________  Period __________  Base currency _____  As of ____________
+Review lead ________________________  Second reader _______________________
+
+[ ] Set the reporting perimeter. Include idle cash and unsettled items.
+[ ] Verify quantities, splits, income, fees and foreign exchange conventions.
+[ ] Record a price source and timestamp for every holding.
+[ ] Identify stale marks and unpriced holdings. Explain any estimates.
+[ ] Reconcile opening value, dated external flows and closing value.
+[ ] Keep distributions inside the portfolio distinct from withdrawals.
+[ ] Compare returns using the same period, currency and fee treatment.
+[ ] Record whether returns include distributions and how flows are handled.
+[ ] Check for duplicated exposures inside pooled funds and direct holdings.
+[ ] Examine borrowing, collateral, concentration and near-term cash needs.
+[ ] Compare actual weights with the policy bands agreed for the exercise.
+[ ] Document reasons for drift before considering any action.
+
+Holding class    Actual %    Policy %    Difference in percentage points
+_______________  ________    ________    _________________________________
+_______________  ________    ________    _________________________________
+_______________  ________    ________    _________________________________
+Source gaps or exceptions ________________________________________________
+Largest driver of change ________________________________________________
+Evidence for that explanation ___________________________________________
+What would make the explanation wrong? __________________________________
+Question to revisit __________  Owner __________  Next check _____________
+
+Educational exercise only. No investment recommendation or trade approval.

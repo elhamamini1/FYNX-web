@@ -176,6 +176,34 @@
   const PRICE = /\b(price|prices|quote|trading at|how much|worth|value|chart|doing|performance|up or down|today|stock|shares|rate)\b/;
   const GREET = /^(hi|hello|hey|yo|good (morning|afternoon|evening)|thanks|thank you|thx)\b/;
 
+  // The same release index drives search and the Assistant. The question
+  // never enters a URL or an AI request for these exact reference answers.
+  function wikiLookup(question,rows) {
+    const input=norm(question).replace(/[?.!]+$/,'').trim();
+    if(!input || ADVICE.test(input) || !Array.isArray(rows)) return null;
+    const example=/^(?:give me |show me )?an? example of |^example of | example$/.test(input);
+    const formula=/^(?:what is the )?formula for | formula$/.test(input);
+    const phrase=input.replace(/^(?:(?:give me |show me )?an? example of |example of |(?:what is the )?formula for |compare |define |explain |what is |what are |how does |what does |meaning of |definition of )/,'')
+      .replace(/^(?:the |an? )/,'').replace(/ (?:work|stand for|mean|in simple terms|in plain english|example|formula)$/,'');
+    const terms=phrase.split(input.startsWith('compare ')?/ (?:vs\.?|versus|and|with) /:/ (?:vs\.?|versus) /);
+    if (terms.length>2||terms.some(t=>!t)) return null;
+    const local=row=>typeof row?.href==='string'&&/^\/[a-z0-9-]+(?:[/?#][a-zA-Z0-9?&=#/_%.+-]*)?$/.test(row.href);
+    const refs=[];
+    for(const term of terms) {
+      const hits=rows.filter(row=>local(row)&&['term','institution'].includes(row.kind)&&
+        [row.title,...(row.aliases||[])].some(name=>norm(name)===term));
+      if(!hits.length) return null;
+      if(hits.length>1) return {text:'This term has several meanings. Choose the reference you need.',refs:hits.slice(0,6)};
+      refs.push(hits[0]);
+    }
+    const lines=refs.map(row=>{
+      const detail=example?row.example:formula?row.formula:row.definition;
+      return row.title+' — '+(detail || 'This entry does not include that detail. Open the reading to check its scope.');
+    });
+    const tools=rows.filter(r=>r.kind==='tool'&&local(r)&&r.related?.some(key=>refs.some(x=>x.slug===key))).slice(0,2);
+    return {text:lines.join('\n\n'),refs:[...refs,...tools]};
+  }
+
   async function answerLocal(text,signal) {
     const t = norm(text), out = {text: '', blocks: [], chips: [], kind: 'pages', ctx: {}};
     if (!t) return out;
@@ -191,7 +219,18 @@
     }
     const advice = ADVICE.test(t);
     const definitionRequest = /^(what(?:'s| is| are| does)|define|definition|meaning|explain)\b/.test(t) && !PRICE.test(t);
-    if (definitionRequest) await knowledge();
+    const wikiQuestion=!advice && /^(?:compare |define |what is |what are |what does |explain |how does |(?:give me |show me )?an? example of |formula for |example of )/.test(t);
+    if (definitionRequest || wikiQuestion) await knowledge();
+    const release=wikiQuestion && index?.find(r=>r?.url==='/wiki')?.wikiIndex;
+    if (typeof release==='string' && /^\/assets\/data\/wiki-[a-f0-9]{16}\.json$/.test(release)) {
+      const answer=wikiLookup(text,await getJSON(release));
+      if (answer) {
+        out.kind='wiki';
+        out.text=answer.text;
+        out.blocks.push(section('Sources and tools on FYNX',pageRows(answer.refs.map(r=>({url:r.href,title:r.title,category:r.source})))));
+        return out;
+      }
+    }
     const asksDefinition = definitionRequest && define(text);
     let markets = asksDefinition ? [] : findMarkets(text);
     const notes = [];
@@ -328,6 +367,7 @@
   }
   async function answer(text, history = [], current = () => true,signal) {
     const local = await answerLocal(text,signal), t = norm(text);
+    if (local.kind==='wiki') return local;
     const wants = local.kind === 'miss' || EXPLAIN.test(t) || (local.advice && local.kind === 'market');
     if (!wants || local.retry || local.kind === 'hours' || !current() || !(await aiEnabled()) || !current()) return local;
     const ai = await askAI(text, local.ctx, history,signal).catch(() => null);
@@ -622,6 +662,7 @@
       if (cp) { const txt = cp.closest('.fa-msg')?.querySelector('.fa-rich')?.innerText || ''; navigator.clipboard?.writeText(txt).then(() => { cp.textContent = 'Copied'; setTimeout(() => { cp.textContent = 'Copy'; }, 1500); }).catch(() => {}); }
     });
   }
-  window.FynxAssistant = {answer, answerLocal, rich, findMarkets, searchPages: (t, n) => searchPages(t, n), ask: q => { if (!root) build(); openPanel(); return ask(q); }, _advice: ADVICE};
+  window.FynxAssistant = {answer, answerLocal, wikiLookup, rich, findMarkets, searchPages: (t, n) => searchPages(t, n), ask: q => { if (!root) build(); openPanel(); return ask(q); }, _advice: ADVICE};
+  if (document.body?.hasAttribute('data-no-assistant')) return;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build, {once: true}); else build();
 })();

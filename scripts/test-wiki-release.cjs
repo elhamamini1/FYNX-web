@@ -16,16 +16,27 @@ const wiki=Object.values(routes).filter(s=>s==='/wiki'||s.startsWith('/wiki/'));
 const indexFile=read('wiki.html').match(/data-index="\/(assets\/data\/wiki-[0-9a-f]+\.json)"/)[1];
 const index=JSON.parse(read(indexFile));
 const economies=require('../lib/wiki/atlas-data.cjs').countries();
-assert.equal(index.length,data.records.size+7+economies.length);
+assert.equal(index.filter(r=>['term','institution','country','book'].includes(r.kind)).length,data.records.size+7+economies.length);
+assert.deepEqual(index,JSON.parse(JSON.stringify(require('../lib/wiki/discovery.cjs').searchRows(data,require('../lib/wiki/library.cjs').library()))));
 assert.equal(index.filter(r=>r.source==='Finance library').length,7);
 assert.equal(index.filter(r=>r.source==='Country finance atlas').length,economies.length);
 assert.equal(library.filter(r=>r.url.startsWith('/wiki/book/')).length,7);
 assert.deepEqual(index.filter(r=>r.source==='FYNX Wiki').map(r=>r.slug).sort(),data.articles.map(a=>a.slug).sort());
 assert(!fs.existsSync(path.join(dist,'content')));
-for (const row of index) assert(Object.hasOwn(routes,row.href.split(/[?#]/)[0]+'.html'),row.href);
+for (const row of index) {
+  const path=row.href.split(/[?#]/)[0];
+  assert.equal(routes[path+(path.endsWith('/')?'index.html':'.html')],path,row.href);
+}
 for (const file of ['learn.html','finance-map.html','trading-glossary.html','assets/js/terminal-header.js']) assert(read(file).includes('/wiki'),file);
 for (const r of library.filter(r=>r.url.startsWith('/wiki'))) assert(wiki.includes(r.url),r.url);
-assert(library.some(r=>r.url==='/wiki'));
+const publishedWiki=library.find(r=>r.url==='/wiki');
+assert.equal(publishedWiki.wikiIndex,'/'+indexFile);
+assert.deepEqual(publishedWiki.wikiTerms,index.filter(row=>row.source==='Finance Map').map(row=>[row.slug,row.title]));
+for (const [slug] of publishedWiki.wikiTerms) {
+  const html=read('finance-map/'+slug+'.html');
+  assert.equal(html.match(/data-wiki-term-controls/g)?.length,1,slug);
+  assert.equal(html.match(/src="\/assets\/js\/discovery\.js/g)?.length,1,slug);
+}
 const missing=['/wiki/unknown-invalid-slug'];
 for (const file of fs.readdirSync(path.resolve(__dirname,'../content/wiki')).filter(f=>f.endsWith('.json'))) {
   const a=require('../content/wiki/'+file);

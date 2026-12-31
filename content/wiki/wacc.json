@@ -1,0 +1,68 @@
+{
+  "id": "fw-013",
+  "slug": "wacc",
+  "title": "Weighted average cost of capital (WACC)",
+  "aliases": ["WACC", "Blended cost of capital"],
+  "categories": ["corporate", "investing", "mathematics"],
+  "level": "Intermediate",
+  "definition": "Weighted average cost of capital estimates the return a business must earn on its operating assets to compensate the people who finance them, given the risk they bear.",
+  "summary": "A lender can be paid in full while the owners get less than they expected. Using the loan rate alone as a cutoff ignores the owners’ claim. WACC gives each source of capital a share in a single discount rate.",
+  "jurisdiction": "General valuation method. The tax shield in the example assumes interest is fully deductible and the business can use the deduction immediately. Actual rules and tax capacity vary.",
+  "sections": [
+    {
+      "heading": "Which capital belongs in the calculation?",
+      "paragraphs": [
+        "Estimate what the outstanding financing is worth today. For a listed company, shares outstanding multiplied by the share price gives the market value of common equity. The balance sheet can show a very different figure. For debt, consider the yield investors would require today on comparable borrowing.",
+        "Let E and D be the market values of common equity and debt. With no preferred shares, divide each by V, their sum. Use the equity investors’ required return rₑ, the current pre-tax cost of debt rᴅ and the marginal tax rate T. If preferred shares are material, give them a separate weight and required return and include them in total capital."
+      ],
+      "formula": "V = E + D     •     WACC = (E/V) × rₑ + (D/V) × rᴅ × (1 − T)",
+      "citations": [1, 2]
+    },
+    {
+      "heading": "A financing mix in numbers",
+      "paragraphs": [
+        "Suppose a manufacturer has $60 million of equity and $40 million of debt at market value. Equity investors require 11% a year and comparable borrowing costs 6%. A 25% marginal tax rate brings that borrowing cost down to 4.5% after tax.",
+        "Capital totals $100 million. Multiply 11% by 0.60 and 4.5% by 0.40. The contributions add up to 8.40% a year. That is an estimate based on the stated inputs. The cash flows may turn out quite differently."
+      ],
+      "table": {
+        "headers": ["Source", "Weight", "Cost used", "Contribution"],
+        "rows": [["Common equity", "60%", "11.00%", "6.60 pp"], ["Debt", "40%", "4.50%", "1.80 pp"], ["Total", "100%", "Weighted", "8.40 pp"]]
+      },
+      "citations": [1]
+    },
+    {
+      "heading": "Pair the rate with the cash flow",
+      "paragraphs": [
+        "For a discounted cash flow analysis of the entire business, forecast operating cash available to both lenders and owners after taxes and reinvestment, before financing payments. Discounting those flows at an appropriate WACC gives the value of operations. Deducting interest from the forecast as well would count financing costs twice.",
+        "Suppose a project with the same risk requires $100 today and returns $109 to all capital providers in one year. At 8.40%, the present value is about $100.55. Subtract the initial cost to get about $0.55 of net present value. If the estimate increases to 10%, the result falls to about negative $0.91. A small change can reverse the decision."
+      ],
+      "formula": "One-year NPV = 109 ÷ (1 + WACC) − 100",
+      "citations": [1, 3]
+    },
+    {
+      "heading": "When the shortcut breaks",
+      "paragraphs": [
+        "A new line of business can have very different operating risks from the existing one. Look for comparable projects and explain any change to the target capital structure. A cash flow left for equity holders after debt payments calls for the cost of equity.",
+        "Try the manufacturer again without an interest tax benefit. With other assumptions fixed, WACC rises to 9.00%. In practice more borrowing can also raise the returns demanded by both lenders and shareholders. Holding those inputs fixed is useful for isolating one effect, but cannot establish an optimal debt level."
+      ],
+      "citations": [1, 2, 3]
+    }
+  ],
+  "sources": [
+    {"publisher":"OpenStax","title":"Principles of Finance, 17.3","pinpoint":"WACC Equation and capital weights","url":"https://openstax.org/books/principles-finance/pages/17-3-calculating-the-weighted-average-cost-of-capital"},
+    {"publisher":"CFA Institute","title":"Cost of Capital, Advanced Topics","pinpoint":"Introduction and determinants of financing costs","url":"https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/cost-capital-advanced-topics"},
+    {"publisher":"NYU Stern, Aswath Damodaran","title":"Valuation","pinpoint":"Firm valuation and matching discount rates to cash flows","url":"https://pages.stern.nyu.edu/~adamodar/New_Home_Page/lectures/val.html"}
+  ],
+  "related": [
+    {"slug":"capital-structure","type":"prerequisite"},
+    {"slug":"cost-of-capital","type":"broader"},
+    {"slug":"cost-of-equity","type":"formula-uses"},
+    {"slug":"cost-of-debt","type":"formula-uses"},
+    {"slug":"discounted-cash-flow","type":"related"},
+    {"slug":"net-present-value","type":"related"}
+  ],
+  "updatedAt":"2026-12-31T17:53:00.000Z",
+  "sourceCheckedAt":"2026-12-31",
+  "author":"OpenAI Codex",
+  "revision":1
+}
