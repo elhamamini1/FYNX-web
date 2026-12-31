@@ -1,0 +1,135 @@
+{
+  "id": "fw-005",
+  "slug": "multiple-on-invested-capital",
+  "title": "Multiple on invested capital",
+  "aliases": [
+    "MOIC",
+    "Multiple of invested capital"
+  ],
+  "categories": [
+    "private",
+    "investing",
+    "mathematics"
+  ],
+  "level": "Intermediate",
+  "definition": "A multiple on invested capital compares the value received and still held from an investment with the money put into it.",
+  "summary": "A multiple of 2.00× can represent a completed sale for twice the purchase cost or an unsold business valued at twice its cost. Only the first has turned that value into sale proceeds.",
+  "jurisdiction": "Portfolio-level gross reporting convention. Check each fund’s definitions.",
+  "sections": [
+    {
+      "heading": "What goes into the multiple",
+      "paragraphs": [
+        "In the Institutional Limited Partners Association’s gross portfolio calculation, follow the cash between the fund and the companies it owns. The denominator includes the original investment and later contributions. Exclude money investors promised but the fund never put into those businesses.",
+        "Add distributions the fund has received to the estimated value of the holdings it still owns. Count sold shares only through the proceeds received. After a full exit, the remaining value is zero. A multiple of 1.00× recovers cost before fund expenses, with no allowance for time or inflation."
+      ],
+      "citations": [
+        1
+      ],
+      "formula": "Gross MOIC = (distributions received + remaining value) ÷ capital invested"
+    },
+    {
+      "heading": "Worked example of a partial sale",
+      "paragraphs": [
+        "Suppose a fund buys shares for $6 million and invests another $4 million a year later. It sells part of its stake for $8 million. The rest is valued at $7 million, bringing total value to $15 million. Dividing by $10 million gives 1.50×. Using the initial check alone would overstate the multiple at 2.50×.",
+        "The fund has received just 0.80× its investment in cash. If the shares still held sell for $2 million, the entire paper gain disappears. The table assumes no more contributions or payouts before sale."
+      ],
+      "citations": [
+        1
+      ],
+      "table": {
+        "headers": [
+          "Remaining stake",
+          "Total value",
+          "Gross MOIC"
+        ],
+        "rows": [
+          [
+            "$2m",
+            "$10m",
+            "1.00×"
+          ],
+          [
+            "$7m",
+            "$15m",
+            "1.50×"
+          ],
+          [
+            "$12m",
+            "$20m",
+            "2.00×"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Combining investments of different sizes",
+      "paragraphs": [
+        "An investment of $1 million returning $4 million produces 4.00×. Another investment of $9 million returning $9 million produces 1.00×. Giving each deal equal weight yields 2.50×, which describes the average deal.",
+        "To find the portfolio result, add proceeds and costs separately. The fund received $13 million for a combined $10 million, so its gross multiple is 1.30×. The larger deal accounts for nine tenths of the capital."
+      ],
+      "citations": [
+        1
+      ]
+    },
+    {
+      "heading": "What a multiple leaves out",
+      "paragraphs": [
+        "MOIC gives equal weight to a dollar received today and a dollar received years later. Internal rate of return captures timing. Read the two measures together and separate cash proceeds from estimates.",
+        "To examine an investor’s experience, look for net total value to paid-in capital (TVPI). It compares distributions to investors plus their remaining net asset value with contributions from those investors. Fees and carried interest can reduce what they receive, so the gross portfolio result alone cannot answer that question."
+      ],
+      "citations": [
+        1,
+        2,
+        3
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "publisher": "Institutional Limited Partners Association",
+      "title": "Performance Template Definitions – Granular Methodology, v1.1",
+      "url": "https://ilpa.org/wp-content/uploads/2025/04/ILPA-Performance-Template-Definitions-Granular-Methodology-v1.1.pdf",
+      "date": "January 2025",
+      "pinpoint": "Printed pp. 6–9, IRR, Net TVPI and Gross MOIC (Portfolio Performance Table)"
+    },
+    {
+      "publisher": "MIT OpenCourseWare",
+      "title": "Design for Value",
+      "url": "https://ocw.mit.edu/courses/ids-338j-multidisciplinary-system-design-optimization-spring-2010/6b2cfeb01c320b2d85f2e4c5dd67dd55_MITESD_77S10_lec19.pdf",
+      "date": "Spring 2010",
+      "pinpoint": "Willcox and de Weck, lecture 19, slide 26, Internal rate of return"
+    },
+    {
+      "publisher": "Institutional Limited Partners Association",
+      "title": "Private Equity Glossary",
+      "url": "https://ilpa.org/resources-tools/private-equity-101/private-equity-glossary/",
+      "pinpoint": "Carried Interest and Management Fee"
+    }
+  ],
+  "related": [
+    {
+      "slug": "internal-rate-of-return",
+      "type": "contrasts-with"
+    },
+    {
+      "slug": "private-equity",
+      "type": "related"
+    },
+    {
+      "slug": "leveraged-buyout",
+      "type": "related"
+    },
+    {
+      "slug": "venture-capital",
+      "type": "related"
+    },
+    {
+      "slug": "cash-flow-analysis",
+      "type": "related"
+    }
+  ],
+  "updatedAt": "2026-12-31T08:19:11.000Z",
+  "sourceCheckedAt": "2026-12-31",
+  "author": "OpenAI Codex",
+  "revision": 1
+}

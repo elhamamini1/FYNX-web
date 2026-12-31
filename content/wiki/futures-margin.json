@@ -1,0 +1,119 @@
+{
+  "id": "fw-012",
+  "slug": "futures-margin",
+  "title": "Futures margin",
+  "aliases": [
+    "Margin",
+    "Derivatives margin",
+    "Futures performance bond"
+  ],
+  "categories": [
+    "markets",
+    "risk"
+  ],
+  "level": "Intermediate",
+  "definition": "Futures margin is collateral held against the obligations of a futures position. It covers potential losses as contract prices change.",
+  "summary": "A trader can meet the opening requirement and still need more cash soon afterward. The critical numbers are the contract’s exposure, the cash buffer and the maintenance threshold.",
+  "jurisdiction": "U.S. exchange-traded futures example. All dollar amounts are hypothetical, including broker requirements.",
+  "sections": [
+    {
+      "heading": "A deposit against a contract",
+      "citations": [
+        1
+      ],
+      "paragraphs": [
+        "A futures contract gives exposure to changes in an underlying price. The amount deposited to open the position is initial margin. It does not buy a fractional interest in the underlying asset. The contract size determines how much a price move is worth."
+      ]
+    },
+    {
+      "heading": "Maintenance and the cash buffer",
+      "citations": [
+        1
+      ],
+      "paragraphs": [
+        "Maintenance margin is the minimum balance required to keep the position under the applicable terms. A fall below it can lead to a demand for funds, a smaller position or liquidation. Some calls require a return to the initial level. Brokers can set higher requirements than the exchange."
+      ],
+      "formula": "Cash buffer = account balance − maintenance requirement"
+    },
+    {
+      "heading": "Example · a two-point move",
+      "citations": [
+        1
+      ],
+      "paragraphs": [
+        "Assume a long contract gains or loses $50 per point. The trader deposits the initial $1,000 and maintenance is $925. A fall of two points costs $100. The $900 balance is $25 below maintenance, but returning to the initial requirement takes $100."
+      ],
+      "table": {
+        "headers": [
+          "Move",
+          "Balance",
+          "Buffer"
+        ],
+        "rows": [
+          [
+            "None",
+            "$1,000",
+            "$75"
+          ],
+          [
+            "Down one point",
+            "$950",
+            "$25"
+          ],
+          [
+            "Down two points",
+            "$900",
+            "−$25"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Changing requirements",
+      "citations": [
+        1,
+        2
+      ],
+      "paragraphs": [
+        "Requirements can increase when prices become more volatile. Even with no price move, raising maintenance from $925 to $975 cuts the original $75 cushion to $25. A deposit is therefore a poor estimate of maximum loss.",
+        "A securities margin loan involves borrowing to buy an asset. For futures, calculate the dollar effect of a price move from the contract specifications before comparing it with posted collateral."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "publisher": "CME Group",
+      "title": "Margin: Know What’s Needed",
+      "pinpoint": "Securities versus futures margin and Types of Futures Margin",
+      "url": "https://www.cmegroup.com/education/courses/introduction-to-futures/margin-know-what-is-needed"
+    },
+    {
+      "publisher": "U.S. Securities and Exchange Commission, Investor.gov",
+      "title": "Margin Account",
+      "pinpoint": "Glossary definition and risk warning",
+      "url": "https://www.investor.gov/introduction-investing/investing-basics/glossary/margin-account"
+    }
+  ],
+  "related": [
+    {
+      "slug": "brokerage-margin",
+      "type": "contrasts-with"
+    },
+    {
+      "slug": "profit-margin",
+      "type": "contrasts-with"
+    },
+    {
+      "slug": "initial-margin",
+      "type": "narrower"
+    },
+    {
+      "slug": "maintenance-margin",
+      "type": "narrower"
+    }
+  ],
+  "updatedAt": "2026-12-31T08:20:39.579Z",
+  "sourceCheckedAt": "2026-12-31",
+  "author": "OpenAI Codex",
+  "revision": 1
+}

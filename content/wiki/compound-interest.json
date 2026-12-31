@@ -1,0 +1,122 @@
+{
+  "id": "fw-008",
+  "slug": "compound-interest",
+  "title": "Compound interest",
+  "aliases": [
+    "Compounding",
+    "Interest on interest"
+  ],
+  "categories": [
+    "personal",
+    "mathematics",
+    "banking"
+  ],
+  "level": "Beginner",
+  "definition": "Compound interest is interest earned on both the original amount and interest already added to it.",
+  "summary": "Two savings accounts can quote the same annual rate and pay different amounts. The difference can come from how often each account adds interest to the balance.",
+  "jurisdiction": "General mathematics. Examples use dollars and exclude taxes and account fees.",
+  "sections": [
+    {
+      "heading": "What changes each period",
+      "citations": [
+        1
+      ],
+      "paragraphs": [
+        "Imagine depositing $1,000 and leaving every interest payment in the account. The first payment increases the amount on which the bank calculates the next one. If you withdraw each payment instead, that money stops earning interest in the account.",
+        "Simple interest uses the original principal as its base. With a fixed positive rate and no withdrawals, the gap between the two methods grows as more payments accumulate."
+      ]
+    },
+    {
+      "heading": "From an annual quote to a balance",
+      "citations": [
+        1,
+        2
+      ],
+      "paragraphs": [
+        "Let P be the starting balance, r the nominal annual rate written as a decimal, n the number of equal interest periods per year and t the number of years. At the end of each period, multiply the balance by 1 + r/n. Repeating that operation n × t times gives the future balance A.",
+        "This calculation assumes a constant rate and a whole number of periods. If the quote already includes a year of compounding, use that effective annual rate once per year. Dividing it by twelve and compounding again counts part of the growth twice."
+      ],
+      "formula": "A = P × (1 + r/n)^(n × t)"
+    },
+    {
+      "heading": "Example · three years at 5%",
+      "citations": [
+        1,
+        2
+      ],
+      "paragraphs": [
+        "With annual compounding, the first $50 of interest earns $2.50 in the second year. At the end of year three the unrounded balance is $1,157.625. Simple interest would give $1,150. The table rounds half cents up at display time only."
+      ],
+      "table": {
+        "headers": [
+          "Year",
+          "Starting balance",
+          "Interest",
+          "Ending balance"
+        ],
+        "rows": [
+          [
+            "1",
+            "$1,000.00",
+            "$50.00",
+            "$1,050.00"
+          ],
+          [
+            "2",
+            "$1,050.00",
+            "$52.50",
+            "$1,102.50"
+          ],
+          [
+            "3",
+            "$1,102.50",
+            "$55.13",
+            "$1,157.63"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Comparing offers",
+      "citations": [
+        2
+      ],
+      "paragraphs": [
+        "At the same 5% nominal rate, quarterly compounding gives $1,000 × (1 + 0.05/4)^12, or $1,160.75. Subtracting the two unrounded balances gives about $3.13. A fee could easily outweigh the difference. Compare the same time span and the same deposit schedule.",
+        "A projection is only as reliable as its assumptions. A changing rate requires a separate multiplier for each period. A growing dollar balance may still buy less if inflation runs faster than the account grows."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "publisher": "U.S. Securities and Exchange Commission, Investor.gov",
+      "title": "Compound Interest",
+      "pinpoint": "Glossary definition",
+      "url": "https://www.investor.gov/introduction-investing/investing-basics/glossary/compound-interest"
+    },
+    {
+      "publisher": "U.S. Securities and Exchange Commission, Investor.gov",
+      "title": "Compound Interest Calculator",
+      "pinpoint": "Steps 1–4, initial investment, rate and compounding frequency",
+      "url": "https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator"
+    }
+  ],
+  "related": [
+    {
+      "slug": "inflation",
+      "type": "related"
+    },
+    {
+      "slug": "time-value-of-money",
+      "type": "related"
+    },
+    {
+      "slug": "savings-account",
+      "type": "related"
+    }
+  ],
+  "updatedAt": "2026-12-31T08:20:39.575Z",
+  "sourceCheckedAt": "2026-12-31",
+  "author": "OpenAI Codex",
+  "revision": 1
+}

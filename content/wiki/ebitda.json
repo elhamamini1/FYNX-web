@@ -1,0 +1,150 @@
+{
+  "id": "fw-007",
+  "slug": "ebitda",
+  "title": "EBITDA",
+  "aliases": [
+    "Earnings before interest, taxes, depreciation and amortization",
+    "Earnings before interest, taxes, depreciation and amortisation"
+  ],
+  "categories": [
+    "accounting",
+    "corporate",
+    "investing"
+  ],
+  "level": "Intermediate",
+  "definition": "EBITDA measures earnings before interest, taxes, depreciation and amortization.",
+  "summary": "Adding back depreciation makes it easier to compare reported earnings across firms. A factory still has to replace worn equipment, so the cash available to pay lenders can be far lower than EBITDA.",
+  "jurisdiction": "United States public company reporting. SEC staff guidance cited below applies in its U.S. context.",
+  "sections": [
+    {
+      "heading": "What the adjustments do",
+      "paragraphs": [
+        "Interest expense depends on how a business finances itself. Income tax expense depends partly on the tax rules it faces. Adding both back can help compare companies with different debt loads and tax positions.",
+        "Depreciation allocates the cost of equipment over time. Amortization can do the same for a finite-lived intangible asset, such as a purchased license. Adding these charges back removes the effect of those allocations from the current period. It leaves the original purchase and any future replacement to be assessed separately."
+      ],
+      "citations": [
+        1,
+        2,
+        4
+      ]
+    },
+    {
+      "heading": "Worked example from net income",
+      "paragraphs": [
+        "Suppose a U.S. manufacturer reports $4 million of net income for the year. Interest expense is $2 million, income tax expense is $1 million, depreciation is $2 million and amortization is $1 million. Assume no interest income or other nonoperating items.",
+        "Adding the four expenses back gives $10 million of EBITDA. On $50 million of sales the EBITDA margin is 20%. A buyer valuing operations at $70 million would be paying seven times this year’s EBITDA."
+      ],
+      "citations": [
+        1,
+        2
+      ],
+      "formula": "EBITDA = net income + interest + income taxes + depreciation + amortization",
+      "table": {
+        "headers": [
+          "Annual amounts",
+          "USD millions"
+        ],
+        "rows": [
+          [
+            "Net income",
+            "4"
+          ],
+          [
+            "Add interest",
+            "2"
+          ],
+          [
+            "Add income taxes",
+            "1"
+          ],
+          [
+            "Add depreciation",
+            "2"
+          ],
+          [
+            "Add amortization",
+            "1"
+          ],
+          [
+            "EBITDA",
+            "10"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "How much cash is left?",
+      "paragraphs": [
+        "Keep EBITDA at $10 million. Suppose the company pays $1 million in cash taxes, spends $6 million replacing machinery and ties up another $2 million in operating working capital. Assume those are the only changes needed to estimate cash before debt service.",
+        "That leaves $1 million before interest and principal. Paying $2 million in cash interest creates a $1 million gap even before repaying principal. A lender relying solely on the apparent fivefold coverage of interest by EBITDA would miss the shortfall.",
+        "Timing matters. If the company can defer a machine purchase, this year’s cash improves. The next year’s budget still needs to cover it."
+      ],
+      "citations": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "heading": "Comparing adjusted figures",
+      "paragraphs": [
+        "U.S. SEC staff guidance distinguishes EBITDA from measures that remove additional items. It calls for a different label, such as Adjusted EBITDA, when the calculation differs. A public company presenting EBITDA as a performance measure should reconcile it to GAAP net income.",
+        "Check each extra adjustment against prior periods. If a company excludes a restructuring expense every year, an analyst who accepts the exclusion also assumes away a recurring cost. Compare businesses using consistent definitions and the same earnings period."
+      ],
+      "citations": [
+        1,
+        2
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "publisher": "U.S. SEC Division of Corporation Finance",
+      "title": "Non-GAAP Financial Measures",
+      "url": "https://www.sec.gov/rules-regulations/staff-guidance/corporation-finance-interpretations/non-gaap-financial-measures",
+      "pinpoint": "Questions 103.01 (January 11, 2010) and 103.02 (May 17, 2016)"
+    },
+    {
+      "publisher": "Aswath Damodaran · NYU Stern",
+      "title": "Financial Ratios and Measures",
+      "url": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/definitions.html",
+      "pinpoint": "EBITDA, Enterprise Value/EBITDA and Free Cash Flow to Firm (FCFF) entries"
+    },
+    {
+      "publisher": "Tuck School of Business at Dartmouth",
+      "title": "Note on Leveraged Buyouts",
+      "url": "https://www.tuck.dartmouth.edu/uploads/centers/files/LBO_Note_%281%29.pdf",
+      "date": "2003-09-30",
+      "pinpoint": "Updated edition, pp. 3–6 and 16, cash flow and repayment risk"
+    },
+    {
+      "publisher": "U.S. Securities and Exchange Commission",
+      "title": "Beginners’ Guide to Financial Statement",
+      "date": "2007-02-04",
+      "url": "https://www.sec.gov/about/reports-publications/investorpubsbegfinstmtguide",
+      "pinpoint": "Income Statements and Cash Flow Statements, updated February 5, 2007"
+    }
+  ],
+  "related": [
+    {
+      "slug": "enterprise-value",
+      "type": "related"
+    },
+    {
+      "slug": "leveraged-buyout",
+      "type": "related"
+    },
+    {
+      "slug": "private-equity",
+      "type": "related"
+    },
+    {
+      "slug": "free-cash-flow-to-the-firm",
+      "type": "related"
+    }
+  ],
+  "updatedAt": "2026-12-31T08:20:39.577Z",
+  "sourceCheckedAt": "2026-12-31",
+  "author": "OpenAI Codex",
+  "revision": 1
+}

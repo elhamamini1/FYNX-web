@@ -30,6 +30,8 @@
     "build:money": "node scripts/build-money-pages.cjs && node scripts/build-coverage.cjs",
     "build:crypto": "node scripts/build-crypto-pages.cjs",
     "test:crypto": "node --test tests/crypto/*.test.cjs",
+    "test:wiki": "node --test tests/wiki/*.test.cjs && node scripts/wiki-inventory.cjs --check",
+    "preview:wiki": "node scripts/preview-wiki.cjs",
     "build:map": "node scripts/build-finance-map.cjs && node scripts/build-finance-terms.cjs",
     "build:trader-tools": "node scripts/build-trader-tools.cjs",
     "test:trader-tools": "node --test tests/trader-tools/*.test.cjs",
