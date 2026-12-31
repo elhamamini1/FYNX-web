@@ -1,0 +1,211 @@
+/* Content below the existing research and market navigation. */
+body[data-market-view] main .topic-filters:not([hidden]) {
+  display:flex;
+  gap:4px 18px;
+  flex-wrap:wrap;
+  align-items:center;
+  margin-block:8px;
+}
+body[data-market-view] main :is(.macro-eyebrow,.eyebrow,.editorial-label,.clock-label) {
+  font:600 11px/1.4 var(--mp-mono);
+  color:var(--mp-accent);
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  display:block;
+  margin:0 0 6px;
+}
+html body[data-market-view][data-fynx-layout] main :is(.hero p,.desc,.macro-note,.macro-hero p,.topic-intro p) {
+  font-size:14px!important;
+  color:var(--mp-muted);
+  line-height:1.5!important;
+  margin:6px 0 12px!important;
+}
+body[data-market-view] main :is(.macro-toolbar,.analysis-controls,.tool,.cot-sort) label {
+  font-size:13px;
+  font-weight:600;
+  color:var(--mp-muted);
+  min-width:0;
+}
+body[data-market-view] main :is(.macro-toolbar,.tool,.analysis-controls,.cot-sort) :is(input,select) {
+  color:var(--mp-ink);
+  border:1px solid var(--mp-line);
+  border-radius:2px;
+  padding:8px 10px;
+  min-height:44px;
+  max-width:100%;
+  min-width:0;
+  font-size:16px;
+}
+body[data-market-view] main :is(.tool label,.cot-sort label) {display:grid;gap:6px}
+body[data-market-view] main .tool {align-items:end}
+body[data-market-view] main .tool :is(input,select) {width:100%}
+html body[data-market-view] main :is(#convertFxButton,#histApply,#refreshData,.topic-filters [aria-pressed=true],.fc-next-k) {
+  background:var(--mp-accent)!important;
+  color:var(--fynx-on-accent)!important;
+  border-color:var(--mp-accent)!important;
+  border-radius:2px;
+  min-height:44px;
+  font-weight:700;
+}
+html body[data-market-view] main .fc-next-k {min-height:0}
+body[data-market-view] main :is(#convertFxButton,#histApply,#refreshData):hover {filter:brightness(.9)}
+body[data-market-view] main :is(.result,.macro-rate,.macro-diff,.clock-value,.bigDate) {font-variant-numeric:tabular-nums}
+body[data-market-view] main [id] {scroll-margin-top:16px}
+
+/* Make the source, controls and first reading visible together. */
+html body[data-market-view] main.macro-main {margin:0 auto!important}
+body[data-market-view] .macro-hero {margin:0; max-width:90ch}
+body[data-market-view] .macro-toolbar {
+  gap:10px 16px;
+  margin:14px 0 4px;
+  padding:14px 0;
+  font-size:14px;
+}
+body[data-market-view] .macro-toolbar label {flex:1 1 270px; max-width:420px}
+body[data-market-view] .macro-grid {gap:10px}
+body[data-market-view] .macro-card {padding:16px; border-radius:2px; background:var(--mp-panel)}
+body[data-market-view] .macro-card p {margin:6px 0}
+body[data-market-view] .macro-rate {margin:12px 0; font-size:30px}
+body[data-market-view] .macro-section {border-top:1px solid var(--mp-line); padding-top:18px; margin-top:26px}
+body[data-market-view] .macro-section > h2 {font-size:22px!important}
+body[data-market-view] .macro-status {padding:12px 0}
+body[data-market-view] main .topic-intro {max-width:84ch}
+body[data-market-view] main .main-grid {align-items:start; gap:16px; margin:18px 0}
+body[data-market-view] .main-grid .section {margin:0; padding:16px}
+body[data-market-view] .main-grid .topic-filters {gap:6px; margin:0}
+body[data-market-view] .topic-filters button, body[data-market-view] .topic .link-btn {
+  font-size:13px;
+  font-weight:600;
+  line-height:1.3;
+  color:var(--mp-ink);
+  background:transparent;
+  border:1px solid var(--mp-line);
+  padding:8px 13px;
+  min-height:44px;
+  border-radius:2px;
+  cursor:pointer;
+}
+body[data-market-view] main :is(.topic-filters button:hover,.topic .link-btn:hover,.topic [aria-pressed=true]) {
+  border-color:var(--mp-accent);
+  color:var(--mp-accent);
+}
+body[data-market-view] #topic-count {margin:14px 0; color:var(--mp-muted); font-size:13px}
+body[data-market-view] main .topic-list {gap:0}
+body[data-market-view] .main-grid :is(.topic,.side-item) {
+  background:none;
+  border:0;
+  border-top:1px solid var(--mp-line);
+  padding:16px 0;
+  border-radius:0;
+}
+body[data-market-view] .main-grid .side-list {gap:0}
+body[data-market-view] .side-item strong {color:var(--mp-accent)}
+body[data-market-view] .side-item span {display:block; color:var(--mp-muted); margin-top:6px; font-size:14px}
+body[data-market-view] .main-grid .badge {color:var(--mp-accent); background:none; font-size:12px; padding:2px 6px}
+body[data-market-view] main .topic h3 {font-size:18px; line-height:1.3}
+body[data-market-view] main .topic p {margin:10px 0; color:var(--mp-muted); line-height:1.55; font-size:14px}
+
+/* Calendar controls, paired local/UTC clocks and schedule estimates. */
+html body.editorial-calendar[data-market-view] .hero .hero-top {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:16px; padding:0 0 12px;
+}
+html body.editorial-calendar[data-market-view] .hero .clock-wrap {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0;
+  min-width:0; width:auto; border:1px solid var(--mp-line);
+}
+html body.editorial-calendar[data-market-view] .hero .clock-card {
+  padding:12px; border:0; border-radius:0; background:var(--mp-panel);
+}
+html body.editorial-calendar[data-market-view] .hero .clock-card + .clock-card {border-left:1px solid var(--mp-line)}
+html body.editorial-calendar[data-market-view] .clock-value {font-size:clamp(14px,1.5vw,19px); font-weight:700}
+html body.editorial-calendar[data-market-view] .hero .content {margin:0; padding:16px 0; gap:16px}
+body.editorial-calendar[data-market-view] main :is(.fc-chip,.fc-search) {border-radius:2px}
+body.editorial-calendar[data-market-view] main .fc-chip.on {background:var(--mp-accent); color:var(--fynx-on-accent)}
+body.editorial-calendar[data-market-view] .fc-status {padding:10px 4px}
+html body[data-market-view=market-holidays][data-fynx-layout] main > .hero {padding-bottom:8px!important}
+body[data-market-view=market-holidays] .hero .next {margin:8px 0 0; border-radius:2px; padding:12px 16px}
+body[data-market-view=market-holidays] main :is(.holiday-date-check,.bar,.next,.dateBox,.badge,.miniCard,.bigPanel) {border-radius:2px; border-color:var(--mp-line)}
+body[data-market-view=market-holidays] main .bar {background:var(--mp-panel); padding:14px}
+body[data-market-view=market-holidays] main .bar :is(select,button) {border-radius:2px; min-height:44px}
+body[data-market-view=market-holidays] main .bar button[aria-pressed=true] {color:var(--mp-accent); border-color:var(--mp-accent)}
+html body[data-market-view=market-hours] .top {align-items:center; gap:10px; margin:0 0 16px}
+html body[data-market-view=market-hours] .top .brand {min-width:0; flex:1 1 380px}
+html body[data-market-view=market-hours] .top .actions {gap:8px; min-width:0; flex:1 1 450px}
+body[data-market-view=market-hours] .top .pill {padding:6px 10px; min-width:0}
+body[data-market-view=market-hours] #tz {min-width:0; max-width:100%; flex:1}
+body[data-market-view=market-hours] .bars .bar {
+  padding:0;
+  border:0;
+  background:var(--mp-accent);
+  border-radius:2px;
+  box-shadow:none;
+  color:var(--fynx-on-accent);
+  gap:6px;
+}
+body[data-market-view=market-hours] .bar :is(small,.barName) {color:inherit; mix-blend-mode:normal; opacity:1}
+body[data-market-view=market-hours] .bar .barName {padding-inline-start:6px; font-weight:700}
+body[data-market-view=market-hours] .cardHead :is(p,a) {font-size:13px; line-height:1.45}
+body[data-market-view=market-hours] main .card a {color:var(--mp-accent)}
+body[data-market-view=market-hours] main .card .tabs {padding:0 16px; gap:4px}
+body[data-market-view=market-hours] .card .tabs .tab {border-radius:2px; min-height:44px}
+
+/* Give the quote or chart room beside its inputs, then stack on phones. */
+html body[data-market-view][data-fynx-section=MARKETS] main > .hero {
+  display:grid!important;
+  grid-template-columns:minmax(0,2fr) minmax(0,3fr);
+  align-items:start;
+  gap:16px;
+  padding:0!important;
+}
+body[data-market-view][data-fynx-section=MARKETS] main > :is(.grid,.grid-2) {gap:16px}
+body[data-market-view][data-fynx-section=MARKETS] main .card :is(.btn,.pattern,.item,.row,.result,.cot-info,.cot-results) {border-radius:2px}
+body[data-market-view][data-fynx-section=MARKETS] .card :is(a:not(.btn),summary) {color:var(--mp-accent)}
+body[data-market-view] main :is(.analysis-controls,.tech-widget-actions,.hist-share,.cot-filters) {gap:10px}
+body[data-market-view=patterns] main .pattern {padding:16px}
+body[data-market-view=patterns] main .pattern:hover {border-color:var(--mp-accent); transform:none}
+body[data-market-view=patterns] main .pattern h3 {color:var(--mp-ink); font-size:17px}
+body[data-market-view=patterns] main .pattern p {font-size:14px; line-height:1.5}
+body[data-market-view] main :is(.correlation-focus,.liquidity-size,.liquidity-size input,.liquidity-size select,.vix-observations,#histWidget) {border-radius:2px}
+body[data-market-view] main :is(.analysis-controls,.liquidity-size-fields) button.btn {font-size:14px}
+body[data-market-view] main [data-analysis-feed-status] {color:var(--mp-muted); margin:12px 0; line-height:1.5}
+body[data-market-view] main [data-market-analysis] :is(.correlation-focus,.liquidity-size) {background:var(--mp-panel); border-color:var(--mp-line)}
+body[data-market-view] main .hist-fallback {color:var(--mp-muted); font-size:14px; line-height:1.55}
+body[data-market-view] main #histWidget:not([hidden]) + .hist-fallback {display:none}
+body[data-market-view=historical-data] main > .grid {grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+body[data-market-view=historical-data] .card .tool {grid-template-columns:repeat(2,minmax(0,1fr))}
+body[data-market-view=historical-data] #histApply {grid-column:1/-1}
+body[data-market-view=currencies] #fxConvertForm {grid-template-columns:repeat(2,minmax(0,1fr)) auto}
+body[data-market-view] .card #fxWidgetStatus {margin-block:12px; color:var(--mp-muted); font-size:14px}
+body[data-market-view] .card :is(#fxWidget,#fxRetry,.widget)[hidden] {display:none!important}
+body[data-market-view=market-hours] .bars .bar {container-type:inline-size}
+@container (max-width:155px) {
+  body[data-market-view=market-hours] .bars .bar small {display:none}
+}
+@container (max-width:70px) {
+  body[data-market-view=market-hours] .bars .bar .barName {display:none}
+}
+body.editorial-calendar[data-market-view] .content .side-panel {display:block;align-self:start}
+body.editorial-calendar[data-market-view] .side-panel .sidebar-inner {display:block; padding:0 16px}
+body.editorial-calendar[data-market-view] .side-panel .info-card {padding:16px 0; border:0; border-bottom:1px solid var(--mp-line)}
+body.editorial-calendar[data-market-view] .side-panel .info-card h3 {font-size:16px; margin:0}
+@media(max-width:640px) {
+  html body[data-market-view=market-hours] .top {align-items:stretch}
+  html body[data-market-view=market-hours] .top :is(.brand,.actions) {flex:auto}
+  body.editorial-calendar[data-market-view] .hero .widget-wrap {padding:6px 10px}
+  body.editorial-calendar[data-market-view] #fynxCalendar {padding-inline:2px}
+  body[data-market-view] main .topic-filters:not([hidden]) {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  body[data-market-view] main .topic-filters button {padding-inline:4px}
+}
+@media(max-width:960px) {
+  html body.editorial-calendar[data-market-view] .hero .hero-top,
+  html body[data-market-view][data-fynx-section=MARKETS] main > :is(.hero,.grid,.grid-2) {grid-template-columns:minmax(0,1fr)}
+  html body[data-market-view][data-fynx-section=MARKETS] main > .hero {grid-template-columns:minmax(0,1fr)!important}
+  body[data-market-view] main .main-grid {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px) {
+  body[data-market-view=currencies] #fxConvertForm {grid-template-columns:minmax(0,1fr)}
+  body[data-market-view=market-hours] main .card .tabs {padding-inline:8px}
+  body[data-market-view] .macro-toolbar label {max-width:100%; flex-basis:100%}
+  body[data-market-view=historical-data] .card .tool {grid-template-columns:minmax(0,1fr)}
+  body[data-market-view] .main-grid .section {padding:12px}
+}

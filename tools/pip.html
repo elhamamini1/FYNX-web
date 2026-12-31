@@ -455,9 +455,11 @@
 <!-- FYNX ADSENSE VERIFICATION START -->
 <meta name="google-adsense-account" content="ca-pub-8416444551809049">
 <!-- FYNX ADSENSE VERIFICATION END -->
+<link rel="stylesheet" href="/assets/css/calculator-pages.css?v=20261231-1">
+<link rel="stylesheet" href="/assets/css/market-pages.css?v=20261231-1">
 </head>
 
-<body data-fynx-layout="standalone" data-fynx-section="TOOLS">
+<body data-fynx-layout="standalone" data-fynx-section="TOOLS" class="fynx-market-page">
 <!-- company-products:launch:start --><div id="fynx-products-launch" class="fp-launch"><a class="fp-trigger" data-company-products-open href="/products" aria-label="FYNX: Company & Products"><span class="fp-trigger-full">FYNX Products</span><span class="fp-trigger-short">Products</span><span aria-hidden="true">⌄</span></a></div><!-- company-products:launch:end -->
 <div class="animated-bg">
     <div class="grid-overlay"></div>
@@ -470,27 +472,22 @@
       <div class="brand"><i class="fa-solid fa-wave-square"></i> FYNX Tools</div>
       <div class="nav-actions">
         <a class="btn" href="javascript:history.back()"><i class="fa-solid fa-arrow-left"></i> Back</a>
-        <a class="btn" href="../"><i class="fa-solid fa-house"></i> Home</a>
       </div>
     </div>
   </header>
 
-  <main>
+  <main class="calculator-page">
 <!-- discovery-crumb:start --><div class="resource-wayfinding"><nav aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/explore?category=Tools">Tools</a></nav><div><a href="/explore">Find a resource</a><button type="button" data-save-resource>Save resource</button></div></div><!-- discovery-crumb:end -->
 <div class="shell" id="tapDismiss">
       <h1 class="title">Forex Pip Value and Price Move Calculator</h1>
-      <div class="subtitle">
-        Assumes standard lot = <b>100,000</b> units. Pip size is <b>0.0001</b> for most pairs and <b>0.01</b> for JPY quotes.
-        Choose the pip size, enter lots, and supply the quote-to-account conversion rate. Results are in your account currency.
-      </div>
+      <div class="subtitle">A standard lot is <b>100,000</b> units. One pip is usually <b>0.0001</b>, or <b>0.01</b> for JPY quotes. Results use your account currency.</div>
 
       <div class="grid">
         <!-- Inputs -->
-        <div class="card pip-inputs">
+        <div class="card pip-inputs" id="calc-inputs" tabindex="-1">
           <h3>Inputs</h3>
           <div class="hint">
-            Pick the pair and your account currency. FYNX fills the quote-to-account rate: exactly 1 when the quote currency is your account currency, otherwise the latest ECB daily reference rate (not a live price). You can type your broker’s rate instead.
-            Lots examples: <span class="mono">1</span>, <span class="mono">0.1</span>, <span class="mono">0.01</span>.
+            The rate is 1 when the quote and account currencies match. Otherwise FYNX uses a daily ECB reference rate. Enter your broker’s rate for a current price.
           </div>
 
           <div class="row"><label for="pair">Currency pair</label><select id="pair" class="field">
@@ -545,7 +542,7 @@
         </div>
 
         <!-- Results -->
-        <div class="card" id="resultsCard">
+        <div class="card" id="resultsCard" tabindex="-1">
           <h3>Result</h3>
           <div class="hint" id="emptyHint">Enter values and tap Calculate</div>
 

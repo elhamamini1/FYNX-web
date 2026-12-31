@@ -481,9 +481,11 @@
 <!-- FYNX ADSENSE VERIFICATION START -->
 <meta name="google-adsense-account" content="ca-pub-8416444551809049">
 <!-- FYNX ADSENSE VERIFICATION END -->
+<link rel="stylesheet" href="/assets/css/calculator-pages.css?v=20261231-1">
+<link rel="stylesheet" href="/assets/css/market-pages.css?v=20261231-1">
 </head>
 
-<body data-fynx-layout="standalone" data-fynx-section="TOOLS">
+<body data-fynx-layout="standalone" data-fynx-section="TOOLS" class="fynx-market-page">
 <!-- company-products:launch:start --><div id="fynx-products-launch" class="fp-launch"><a class="fp-trigger" data-company-products-open href="/products" aria-label="FYNX: Company & Products"><span class="fp-trigger-full">FYNX Products</span><span class="fp-trigger-short">Products</span><span aria-hidden="true">⌄</span></a></div><!-- company-products:launch:end -->
 <div class="animated-bg">
     <div class="grid-overlay"></div>
@@ -496,23 +498,19 @@
       <div class="brand"><i class="fa-solid fa-scale-balanced"></i> FYNX Tools</div>
       <div class="nav-actions">
         <a class="btn" href="javascript:history.back()"><i class="fa-solid fa-arrow-left"></i> Back</a>
-        <a class="btn" href="../"><i class="fa-solid fa-house"></i> Home</a>
       </div>
     </div>
   </header>
 
-  <main>
+  <main class="calculator-page">
 <!-- discovery-crumb:start --><div class="resource-wayfinding"><nav aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/explore?category=Tools">Tools</a></nav><div><a href="/explore">Find a resource</a><button type="button" data-save-resource>Save resource</button></div></div><!-- discovery-crumb:end -->
 <div class="shell" id="tapDismiss">
       <h1 class="title">Risk Reward Ratio and Trade Target Calculator</h1>
-      <div class="subtitle">
-        Turn any setup into a clean R:R. Enter your <b>entry</b>, <b>stop-loss</b>, and <b>take-profit</b> to see
-        risk in price units, reward in price units, and the final risk-to-reward ratio.
-      </div>
+      <div class="subtitle">Compare the distance from entry to your stop with the distance to your profit target.</div>
 
       <div class="grid">
         <!-- Inputs -->
-        <div class="card">
+        <div class="card" id="calc-inputs" tabindex="-1">
           <h3>Trade Setup</h3>
           <div class="hint">Tip: Use prices in the same direction (e.g. long: SL &lt; entry &lt; TP).</div>
 
@@ -548,7 +546,7 @@
         </div>
 
         <!-- Results -->
-        <div class="card" id="resultsCard">
+        <div class="card" id="resultsCard" tabindex="-1">
           <h3>Risk/Reward Result</h3>
           <div class="hint" id="emptyHint">Enter values and tap Calculate to see risk, reward, and R:R.</div>
           <p class="hint" id="resultStatus" role="status" aria-live="polite" aria-atomic="true"></p>

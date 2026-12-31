@@ -453,8 +453,10 @@
 <!-- FYNX ADSENSE VERIFICATION START -->
 <meta name="google-adsense-account" content="ca-pub-8416444551809049">
 <!-- FYNX ADSENSE VERIFICATION END -->
+<link rel="stylesheet" href="/assets/css/calculator-pages.css?v=20261231-1">
+<link rel="stylesheet" href="/assets/css/market-pages.css?v=20261231-1">
 </head>
-<body data-fynx-layout="standalone" data-fynx-section="TOOLS">
+<body data-fynx-layout="standalone" data-fynx-section="TOOLS" class="fynx-market-page">
 <!-- company-products:launch:start --><div id="fynx-products-launch" class="fp-launch"><a class="fp-trigger" data-company-products-open href="/products" aria-label="FYNX: Company & Products"><span class="fp-trigger-full">FYNX Products</span><span class="fp-trigger-short">Products</span><span aria-hidden="true">⌄</span></a></div><!-- company-products:launch:end -->
 <div class="animated-bg">
     <div class="grid-overlay"></div>
@@ -467,32 +469,28 @@
       <div class="brand"><i class="fas fa-chart-line"></i> FYNX Tools</div>
       <div class="nav-actions">
         <a href="../#tools"><i class="fas fa-arrow-left"></i> Back</a>
-        <a href="../"><i class="fas fa-house"></i> Home</a>
       </div>
     </div>
   </header>
 
-  <main>
+  <main class="calculator-page">
 <!-- discovery-crumb:start --><div class="resource-wayfinding"><nav aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/explore?category=Tools">Tools</a></nav><div><a href="/explore">Find a resource</a><button type="button" data-save-resource>Save resource</button></div></div><!-- discovery-crumb:end -->
 <section class="hero">
       <h1>Manual Currency Conversion and Exchange Rate Calculator</h1><p class="site-data-notice">Manual calculation · Enter a verified exchange rate. No live exchange-rate feed is connected.</p>
-      <p class="subtitle">
-        Convert currencies using a rate from your chosen provider. Enter your amount, choose your currencies,
-        and get a clean conversion result with reverse rate details.
-      </p>
+      <p class="subtitle">Calculate the converted amount and reverse rate, or compare two offers including fees.</p>
 
       <div class="panel-grid">
-        <div class="panel">
-          <h2>INPUTS</h2>
+        <div class="panel" id="calc-inputs" tabindex="-1">
+          <h2>Inputs</h2>
           <p class="mini-note"><a href="#currency-offers">Compare two offers including fees ↓</a></p>
           <div class="muted">
-            Enter the amount, choose the base and target currencies, and enter the destination currency received for one unit of the base currency.
+            Use the amount of destination currency received per unit of the sending currency.
           </div>
 
           <div class="form-grid">
             <div class="field-group">
               <label for="amount">Amount</label>
-              <input id="amount" type="number" min="0" step="any" placeholder="e.g. 1000" />
+              <input id="amount" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 1000" />
             </div>
 
             <div class="field-row">
@@ -519,7 +517,7 @@
 
             <div class="field-group">
               <label for="customRate">Exchange Rate (Required)</label>
-              <input id="customRate" aria-describedby="currency-rate-direction" type="number" min="0" step="any" placeholder="Enter your verified exchange rate" />
+              <input id="customRate" aria-describedby="currency-rate-direction" type="number" inputmode="decimal" min="0" step="any" placeholder="Enter your verified exchange rate" />
               <div class="mini-note">Example: if 1 USD = 0.92 EUR, enter 0.92</div>
             </div>
 
@@ -537,9 +535,8 @@
           </div>
         </div>
 
-        <div class="panel">
-          <h2>RESULT</h2>
-          <div class="muted">Enter values and tap Calculate</div>
+        <div class="panel" id="calc-results" tabindex="-1">
+          <h2>Results</h2>
 
           <div id="conversionStatus" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
           <div id="resultArea" class="result-placeholder">
@@ -716,7 +713,6 @@
         <div class="result-line"><strong>Rate:</strong> 1 ${from} = ${formatNumber(rate, 8)} ${to}</div>
         <div class="result-line"><strong>Reverse:</strong> 1 ${to} = ${formatNumber(reverseRate, 8)} ${from}</div>
         <div class="result-line"><strong>Source:</strong> ${sameCurrency ? "Same currency (1:1)" : "Your manually entered rate · not a live quote"}</div>
-        <div class="rate-badge"><i class="fas fa-coins"></i> Fast currency conversion ready</div>
         ${sameCurrency ? "" : providerCostHtml(amount, from, to, rate) + quickAmountsHtml(rows, from, to)}
       `;
       announceConversion(`${formatMoney(amount)} ${from} equals ${formatMoney(converted)} ${to}. ${sameCurrency ? "Same currency; no exchange rate needed." : "Calculated at your manual rate."}`);

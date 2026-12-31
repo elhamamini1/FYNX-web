@@ -520,9 +520,11 @@
 <!-- FYNX ADSENSE VERIFICATION START -->
 <meta name="google-adsense-account" content="ca-pub-8416444551809049">
 <!-- FYNX ADSENSE VERIFICATION END -->
+<link rel="stylesheet" href="/assets/css/calculator-pages.css?v=20261231-1">
+<link rel="stylesheet" href="/assets/css/market-pages.css?v=20261231-1">
 </head>
 
-<body data-fynx-layout="standalone" data-fynx-section="TOOLS">
+<body data-fynx-layout="standalone" data-fynx-section="TOOLS" class="fynx-market-page">
 <!-- company-products:launch:start --><div id="fynx-products-launch" class="fp-launch"><a class="fp-trigger" data-company-products-open href="/products" aria-label="FYNX: Company & Products"><span class="fp-trigger-full">FYNX Products</span><span class="fp-trigger-short">Products</span><span aria-hidden="true">⌄</span></a></div><!-- company-products:launch:end -->
 <div class="animated-bg">
     <div class="grid-overlay"></div>
@@ -535,25 +537,21 @@
       <div class="brand"><i class="fa-solid fa-chart-line"></i> FYNX Tools</div>
       <div class="nav-actions">
         <a class="btn" href="javascript:history.back()"><i class="fa-solid fa-arrow-left"></i> Back</a>
-        <a class="btn" href="../"><i class="fa-solid fa-house"></i> Home</a>
       </div>
     </div>
   </header>
 
-  <main>
+  <main class="calculator-page">
 <!-- discovery-crumb:start --><div class="resource-wayfinding"><nav aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/explore?category=Tools">Tools</a></nav><div><a href="/explore">Find a resource</a><button type="button" data-save-resource>Save resource</button></div></div><!-- discovery-crumb:end -->
 <div class="shell">
       <h1 class="title">Forex Position Size and Lot Size Calculator</h1>
-      <div class="subtitle">
-        Enter your balance, risk and stop loss in pips to get your lot size, rounded down to 0.01 lots.
-        Prices are daily European Central Bank reference rates, not live quotes. For gold, enter your broker’s price.
-      </div>
+      <div class="subtitle">Estimate lots and units from your stop distance and risk budget. FX prices use daily European Central Bank reference rates and may differ from live quotes. Enter your broker’s price for gold.</div>
 
       <div class="grid">
         <!-- Calculator inputs -->
-        <div class="card">
+        <div class="card" id="calc-inputs" tabindex="-1">
           <h3>Position size calculator</h3>
-          <div class="hint">Choose a pair, enter your account balance, how much you are willing to risk (percent or dollars) and your stop loss in pips. The calculator returns the lot size and units.</div>
+          <div class="hint">Choose a pair and set risk as a percentage or a dollar amount.</div>
 
           <div class="row">
             <label for="pair">Currency Pair</label>
@@ -627,11 +625,11 @@
           <div class="presetRow"><button id="shareScenarioBtn" class="ghost" type="button"><i class="fa-solid fa-link"></i> Copy scenario link</button></div>
           <p class="hint" id="scenarioStatus" role="status" aria-live="polite"></p>
 
-          <div class="msg" id="message"></div>
+          <div class="msg" id="message" role="status"></div>
         </div>
 
         <!-- Results -->
-        <div class="card">
+        <div class="card" id="calc-results" tabindex="-1">
           <h3>Results</h3>
           <div class="hint">Lot results round down to 0.01. Confirm your broker’s minimum and lot step. Units use the same rounded quantity.</div>
           <p class="hint"><a class="ps-jump-link" href="#broker-lot-check">Check a different broker lot step or minimum ↓</a></p>
@@ -845,7 +843,9 @@
       isLoading = loading;
       els.calcBtn.classList.toggle("disabled", loading);
       els.refreshBtn.classList.toggle("disabled", loading);
-      els.priceStatus.textContent = loading ? "Loading..." : (currentPrice>0 ? (els.manualPriceRow.style.display !== "none" ? "Manual" : "Daily reference · " + referenceDate) : "—");
+      els.priceStatus.textContent = loading ? "Loading..."
+        : els.manualPriceRow.style.display !== "none" ? "Manual"
+        : currentPrice > 0 ? "Daily reference · " + referenceDate : "—";
     }
 
     function baseQuote(pair){
@@ -974,7 +974,7 @@
         currentPrice = readNumber(els.manualPrice.value);
         els.priceValue.textContent = displayedPrice(pair, currentPrice);
         els.priceStatus.textContent = "Manual";
-        setMessage("External rates unavailable. Enter a current manual price; cross pairs also need a quote-to-USD rate.");
+        setMessage("External rates unavailable. Enter a current manual price. Cross pairs also need a quote-to-USD rate.");
       } finally{
         if (request === priceRequest) setLoading(false);
       }

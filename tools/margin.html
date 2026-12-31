@@ -499,8 +499,10 @@
 <!-- FYNX ADSENSE VERIFICATION START -->
 <meta name="google-adsense-account" content="ca-pub-8416444551809049">
 <!-- FYNX ADSENSE VERIFICATION END -->
+<link rel="stylesheet" href="/assets/css/calculator-pages.css?v=20261231-1">
+<link rel="stylesheet" href="/assets/css/market-pages.css?v=20261231-1">
 </head>
-<body data-fynx-layout="standalone" data-fynx-section="TOOLS">
+<body data-fynx-layout="standalone" data-fynx-section="TOOLS" class="fynx-market-page">
 <!-- company-products:launch:start --><div id="fynx-products-launch" class="fp-launch"><a class="fp-trigger" data-company-products-open href="/products" aria-label="FYNX: Company & Products"><span class="fp-trigger-full">FYNX Products</span><span class="fp-trigger-short">Products</span><span aria-hidden="true">⌄</span></a></div><!-- company-products:launch:end -->
 <div class="animated-bg">
     <div class="grid-overlay"></div>
@@ -517,22 +519,19 @@
           <span id="themeToggleText">Theme</span>
         </button>
         <a href="../#tools"><i class="fas fa-arrow-left"></i> Back</a>
-        <a href="../"><i class="fas fa-house"></i> Home</a>
       </div>
     </div>
   </header>
 
-  <main>
+  <main class="calculator-page">
 <!-- discovery-crumb:start --><div class="resource-wayfinding"><nav aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/explore?category=Tools">Tools</a></nav><div><a href="/explore">Find a resource</a><button type="button" data-save-resource>Save resource</button></div></div><!-- discovery-crumb:end -->
 <section class="hero">
       <h1>Forex Margin and Leverage Calculator</h1>
-      <p class="site-data-notice">Manual scenario · Prefilled values are calculation assumptions, not market quotes or your account balance. Replace them with your trade and account inputs.</p>
-      <p>
-        Calculate required margin, notional size, free margin, margin level, and approximate pip value for a leveraged forex trade. Use it before entering a position so you know exactly how much capital the trade consumes.
-      </p>
+      <p class="site-data-notice">Manual scenario · Replace the example prices and balance with your own values.</p>
+      <p>See how leverage changes required margin, free margin and pip value for the same trade.</p>
 
       <div class="panel-grid">
-        <form class="panel" id="marginInputs" aria-labelledby="marginInputsTitle" novalidate>
+        <form class="panel" id="marginInputs" aria-labelledby="marginInputsTitle" novalidate tabindex="-1">
           <h2 id="marginInputsTitle">Trade Inputs</h2>
 
           <div class="form-grid">
@@ -547,32 +546,32 @@
 
             <div class="field">
               <label for="accountBalance">Account Balance ($)</label>
-              <input id="accountBalance" type="number" min="0" step="0.01" value="5000" />
+              <input id="accountBalance" type="number" inputmode="decimal" min="0" step="0.01" value="5000" />
             </div>
 
             <div class="field">
               <label for="lotSize">Lot Size</label>
-              <input id="lotSize" type="number" min="0" step="0.01" value="1.00" />
+              <input id="lotSize" type="number" inputmode="decimal" min="0" step="0.01" value="1.00" />
             </div>
 
             <div class="field">
               <label for="contractSize">Contract Size</label>
-              <input id="contractSize" type="number" min="1" step="1" value="100000" />
+              <input id="contractSize" type="number" inputmode="numeric" min="1" step="1" value="100000" />
             </div>
 
             <div class="field">
               <label for="entryPrice">Entry Price</label>
-              <input id="entryPrice" type="number" min="0" step="0.0001" value="1.1000" />
+              <input id="entryPrice" type="number" inputmode="decimal" min="0" step="0.0001" value="1.1000" />
             </div>
 
             <div class="field">
               <label for="leverage">Leverage (x)</label>
-              <input id="leverage" type="number" min="1" step="1" value="30" />
+              <input id="leverage" type="number" inputmode="numeric" min="1" step="1" value="30" />
             </div>
 
             <div class="field">
               <label for="conversionRate">Manual USD Conversion Rate</label>
-              <input id="conversionRate" type="number" min="0" step="0.0001" value="1.0000" aria-describedby="conversionRateHint" />
+              <input id="conversionRate" type="number" inputmode="decimal" min="0" step="0.0001" value="1.0000" aria-describedby="conversionRateHint" />
               <div class="hint" id="conversionRateHint">Used only for cross pairs. Enter USD per one unit of the quote currency.</div>
             </div>
 
@@ -586,7 +585,7 @@
 
             <div class="field full">
               <label for="usedMarginExisting">Existing Used Margin ($)</label>
-              <input id="usedMarginExisting" type="number" min="0" step="0.01" value="500" />
+              <input id="usedMarginExisting" type="number" inputmode="decimal" min="0" step="0.01" value="500" />
             </div>
           </div>
 
@@ -605,7 +604,7 @@
           </div>
         </form>
 
-        <div class="panel">
+        <div class="panel" id="calc-results" tabindex="-1">
           <h2>Margin Results</h2>
 
           <div class="status-box">

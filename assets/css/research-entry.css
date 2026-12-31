@@ -1,0 +1,184 @@
+/* The directory, Research Desk and its heatmap all use the existing Terminal shell. */
+html body.discovery-page[data-fynx-layout=standalone] > #main {
+  --entry-accent: var(--terminal-green, var(--fynx-accent));
+  --entry-tint: color-mix(in srgb, var(--entry-accent) 9%, transparent);
+  --entry-mono: 600 11px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  width: min(1280px, 100% - 48px);
+  max-width: 1280px;
+  padding: 0 0 54px !important;
+  margin-inline: auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+html body.discovery-page #main :is(.desk-heading, .discovery-hero) h1 {
+  max-width: none;
+  margin: 0 0 8px !important;
+  font-size: clamp(28px, 2.6vw, 36px) !important;
+  letter-spacing: -.04em !important;
+  line-height: 1.14 !important;
+  text-wrap: balance;
+}
+#main :is(.desk-heading .eyebrow, .discovery-kicker) {
+  display: block;
+  margin: 0 0 7px;
+  color: var(--entry-accent) !important;
+  font: var(--entry-mono);
+  letter-spacing: .08em;
+}
+#main :is(.discovery-lead, .desk-lead) { margin: 0; font-size: 14px; line-height: 1.5 }
+#main :is(.discovery-search input, .discovery-search button, .company-result, #company-form button, #company-search, #heat-search-input, #heatmap-sort, #refresh-heatmap, #heat-search button) {
+  border-radius: 2px !important;
+  min-height: 44px;
+  font-size: 13px;
+}
+#main :is(.discovery-filters, #desk-nav, #heatmap-groups) :focus-visible { outline-offset: -3px !important }
+
+/* Explore retains the original filter, ranking, saved items and deep links. */
+#main .discovery-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  column-gap: 32px;
+  align-items: start;
+  padding: 24px 0 12px;
+  border-bottom: 2px solid var(--fynx-text);
+}
+#main .discovery-hero > * { grid-column: 1; min-width: 0 }
+#main .discovery-hero .discovery-search { grid-column: 2; grid-row: 1 / 3; max-width: none; margin: 0 }
+#main .discovery-search label { font: var(--entry-mono); color: var(--fynx-muted); margin-bottom: 6px }
+#main .discovery-search > div { padding: 3px 3px 3px 12px; gap: 10px }
+#main .discovery-search input { padding-block: 6px; font-size: 16px }
+#main .discovery-hero .discovery-popular {
+  grid-column: 2;
+  grid-row: 3;
+  margin: 4px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 0 15px;
+}
+#main .discovery-popular a { display: inline-flex; align-items: center; color: var(--entry-accent); min-height: 32px; padding: 0; border-bottom: 0; font-weight: 600 }
+#main .discovery-popular a:hover, #main .discovery-card h2 a:hover { text-decoration: underline; text-underline-offset: 4px }
+#main .discovery-filterbar { display: flex; flex-flow: row wrap; gap: 6px 14px; align-items: center; padding: 0; border-bottom: 1px solid var(--fynx-line) }
+#main .discovery-filters { flex-wrap: nowrap; gap: 0; max-width: 100%; overflow-x: auto; scrollbar-width: thin; overscroll-behavior-x: contain }
+#main .discovery-filters button, #main #heatmap-groups button {
+  flex: none;
+  color: var(--fynx-muted);
+  border: none;
+  border-radius: 0;
+  background: none;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 44px;
+}
+#main .discovery-filters button:is(:hover,[aria-pressed=true]), #main #heatmap-groups button:is(:hover,[aria-pressed=true]), #main #desk-nav a:is(:hover,[aria-current]) {
+  background: var(--entry-tint);
+  color: var(--entry-accent) !important;
+}
+#main .discovery-filters button[aria-pressed=true], #main #heatmap-groups button[aria-pressed=true] { box-shadow: inset 0 -3px var(--entry-accent) }
+#main #discovery-count { font: var(--entry-mono); margin: 4px 0; max-width: 100%; color: var(--fynx-muted) }
+#main #discovery-news-search { margin: 4px 0 8px; font-size: 13px }
+#main .discovery-grid { display: block }
+#main .discovery-card {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) minmax(0, 1.55fr) minmax(100px, 14%);
+  align-items: center;
+  gap: 16px;
+  padding: 12px 4px;
+  margin: 0;
+  border: 0;
+  border-bottom: 1px solid var(--fynx-line);
+  background: none;
+}
+#main .discovery-card:is(:hover,:focus-within) { background: var(--fynx-panel-2) }
+#main .discovery-card-top { display: contents }
+#main .discovery-card-top > span { grid-area: 1 / 4; font: var(--entry-mono); letter-spacing: .03em; text-align: end }
+#main .discovery-card button { grid-area: 1 / 1; width: 38px; height: 38px; border-radius: 2px }
+#main .discovery-card button:hover { border-color: var(--entry-accent) }
+#main .discovery-card h2 { grid-area: 1 / 2; font-size: 16px !important; margin: 0 }
+#main .discovery-card h2 a { display: block; padding: 5px 0; text-decoration: none }
+#main .discovery-card h2 a > span { margin-inline-start: 7px; font-size: 13px }
+#main .discovery-card p { grid-area: 1 / 3; font-size: 13px; line-height: 1.5 }
+
+/* Use the working panel links. Keep the generated rail for company context and sources. */
+#main.research-main .resource-wayfinding { margin: 8px 0 15px; padding-bottom: 5px; font-size: 12px }
+#main.research-main .resource-wayfinding a { display: inline-flex; align-items: center; min-height: 30px }
+#main.research-main .desk-heading { padding: 0 0 14px }
+#main #desk-nav { flex-flow: row nowrap; overflow-x: auto; scrollbar-width: thin; padding: 0; gap: 0; border-top: 2px solid var(--fynx-text) }
+#main #desk-nav a { flex: 1 0 auto; min-height: 44px; font-size: 13px; font-weight: 600; padding: 9px 12px }
+#main #desk-nav a[aria-current] { border-bottom-color: var(--entry-accent) }
+#main .desk-storage { gap: 0 16px; padding: 4px 0; font-size: 12px; border: 0 }
+#main .desk-storage button { color: var(--entry-accent); font-size: 12px; min-height: 36px }
+#main .desk-storage button:hover { text-decoration: underline; text-underline-offset: 4px }
+#main .terminal-research-rail > :is(.eyebrow, .terminal-workbench-links) { display: none }
+#main .terminal-research-layout:has(#panel-heatmap:not([hidden])) { grid-template-columns: minmax(0, 1fr); gap: 6px }
+#main .terminal-research-layout:has(#panel-heatmap:not([hidden])) .terminal-research-rail { border-top: none; padding: 0 }
+#main .terminal-research-rail .sidebar-foot { margin-top: 12px; font-size: 13px; line-height: 1.55 }
+#main .terminal-research-rail .sidebar-foot a { font-size: 12px; margin-top: 0; color: var(--entry-accent) }
+#main .terminal-research-rail .sidebar-foot p { margin: 4px 0 }
+#main .panel-heading { border-top: 1px solid var(--fynx-line); align-items: center; gap: 8px 16px; padding-top: 12px; margin-bottom: 12px }
+#main :is(#panel-heatmap, #panel-financials) .panel-heading .eyebrow { display: none }
+#main .panel-heading h2 { font-size: 21px !important; margin: 0 0 4px; line-height: 1.2 }
+#main .panel-heading p:not(.eyebrow), #main .method-note { font-size: 13px; max-width: none; line-height: 1.5 }
+#main .source-chip { margin-top: 0; font: var(--entry-mono); border-radius: 2px; color: var(--entry-accent) }
+#main #company-form label, #main #directory-status { font-size: 12px; line-height: 1.5 }
+#main #company-results .company-result strong { font: 650 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace }
+#main #company-results .company-result small { font-size: 11px; line-height: 1.45 }
+#main .company-result[aria-pressed=true] { background: var(--entry-tint); border-color: var(--entry-accent) }
+#main #panel-heatmap .toolbar { gap: 4px 16px; margin: 0 }
+#main #heatmap-groups { flex-flow: row nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: thin; gap: 0 }
+#main #panel-heatmap .toolbar label { font-size: 13px }
+#main #heatmap-sort { width: auto; padding: 7px 9px }
+#main #heat-search { margin-top: 10px }
+#main .heat-search-results { border-radius: 2px; border-color: var(--fynx-line); background: var(--fynx-panel); color: var(--fynx-text) }
+#main .heat-search-results button:is(:hover,:focus-visible) { background: var(--entry-tint) }
+#main .heat-search-results :is(small,.heat-search-note) { color: var(--fynx-muted) }
+#main .heatmap-key { gap: 6px 14px; flex-wrap: wrap; margin: 12px 0; font-size: 11px }
+#main .heatmap-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,218px),1fr)); gap: 6px }
+#main .heat-tile { padding: 14px; border-radius: 2px }
+#main .heat-name, #main .heat-time, #main .heat-actions a { font-size: 12px }
+#main .heat-price { font-size: 13px }
+#main .heat-change, #main .heat-price, #main .heat-time { font-variant-numeric: tabular-nums }
+#main .heat-actions a { border-radius: 2px }
+#main [data-live-pulse] .lp-strip { border-radius: 2px }
+
+@media (max-width: 940px) {
+  #main .discovery-hero { display: block; padding-top: 18px }
+  #main .discovery-hero .discovery-search { margin: 13px 0 0 }
+  #main .discovery-filters { width: 100% }
+  #main .discovery-filterbar { gap: 0 12px; padding-bottom: 4px }
+  #main .discovery-card { grid-template-columns: 44px minmax(0, 1fr); gap: 5px 14px; padding: 12px 0 }
+  #main .discovery-card button { grid-row: 1 / 3; width: 44px; height: 44px; align-self: start }
+  #main .discovery-card h2 { grid-area: 2 / 2; font-size: 17px !important }
+  #main .discovery-card-top > span { grid-area: 1 / 2; text-align: start }
+  #main .discovery-card p { grid-area: 3 / 2 }
+  #main .desk-storage { padding: 6px 0; flex-wrap: wrap }
+  #main .desk-storage button { min-height: 44px }
+  #main .terminal-research-layout { grid-template-columns: minmax(0, 1fr); gap: 12px }
+  #main :is(#company-search, #heat-search-input, #heatmap-sort) { font-size: 16px }
+}
+@media (max-width: 640px) {
+  html body.discovery-page[data-fynx-layout=standalone] > #main { width: calc(100% - 32px) }
+  #main .discovery-hero .discovery-popular { flex-wrap: nowrap; gap: 15px; overflow-x: auto; white-space: nowrap; scrollbar-width: thin }
+  #main .discovery-popular a { min-height: 44px; flex: none }
+  #main .discovery-popular span, #main .desk-heading .eyebrow { display: none }
+  #main .discovery-hero { padding-bottom: 0 }
+  #main .discovery-search > div { gap: 6px; padding-inline-start: 8px }
+  #main .discovery-search button { padding-inline: 12px }
+  #main .discovery-empty { padding: 20px 12px }
+  #main .desk-heading .desk-lead { font-size: 13px; max-width: none }
+  #main .desk-storage { font-size: 11px; display: grid; grid-template-columns: minmax(0,1fr) auto auto; gap: 10px }
+  #main .desk-storage button { font-size: 11px }
+  #main #heat-search-input { padding-inline: 8px }
+  #main #refresh-heatmap { min-height: 44px !important; padding-inline: 9px !important; font-size: 12px }
+  #main #company-form { flex-direction: row; align-items: end; gap: 6px }
+  #main #company-form label { gap: 4px; min-width: 0; flex: 1 }
+  #main #company-form button { align-self: flex-end; padding-inline: 10px; font-size: 12px; width: auto }
+  #main #company-results { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  #main .panel-heading { flex-wrap: wrap; gap: 6px 10px; padding-top: 10px }
+  #main #panel-heatmap .panel-heading > div:first-child { width: 100% }
+  #main #panel-heatmap .panel-heading p:not(.eyebrow) { display: none }
+  #main .panel-heading h2 { font-size: 19px !important }
+  #main #heatmap-groups button { padding-inline: 10px }
+  #main #panel-heatmap .toolbar label { flex-direction: row; justify-content: space-between; width: 100% }
+  #main #panel-heatmap .toolbar select { flex: 1 }
+}

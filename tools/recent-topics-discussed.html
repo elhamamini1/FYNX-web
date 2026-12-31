@@ -216,8 +216,10 @@
 <!-- FYNX ADSENSE VERIFICATION START -->
 <meta name="google-adsense-account" content="ca-pub-8416444551809049">
 <!-- FYNX ADSENSE VERIFICATION END -->
+<link rel="stylesheet" href="/assets/css/market-research-tools.css?v=20261231-1">
+<link rel="stylesheet" href="/assets/css/market-pages.css?v=20261231-1">
 </head>
-<body data-fynx-layout="standalone" data-fynx-section="TOOLS">
+<body data-market-view="recent-topics-discussed" data-fynx-layout="standalone" data-fynx-section="TOOLS" class="fynx-market-page">
 <!-- company-products:launch:start --><div id="fynx-products-launch" class="fp-launch"><a class="fp-trigger" data-company-products-open href="/products" aria-label="FYNX: Company & Products"><span class="fp-trigger-full">FYNX Products</span><span class="fp-trigger-short">Products</span><span aria-hidden="true">⌄</span></a></div><!-- company-products:launch:end -->
 <div class="bg">
     <div class="grid"></div>
@@ -235,70 +237,39 @@
           <span id="themeLabel">Light</span>
         </button>
         <a class="btn" href="../home/hub"><i class="fas fa-arrow-left"></i> Back</a>
-        <a class="btn" href="../"><i class="fas fa-house"></i> Home</a>
       </div>
     </div>
   </header>
 
   <main class="wrap">
 <!-- discovery-crumb:start --><div class="resource-wayfinding"><nav aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/explore?category=Tools">Tools</a></nav><div><a href="/explore">Find a resource</a><button type="button" data-save-resource>Save resource</button></div></div><!-- discovery-crumb:end -->
-<section class="hero">
-      <div class="card hero-main">
-        <h1>Macro and Trading Research Topic Guide</h1><p class="site-data-notice">Editorial reference · These topics are curated static content, not a live discussion or news feed.</p>
-        <p class="lead">
-          A clean market-theme page for tracking the latest discussion points across macro,
-          forex, crypto, equities, and trader sentiment. Use it to stay aligned with what is
-          currently moving attention, positioning, and volatility.
-        </p>
-
-        <div class="pills">
-          <div class="pill"><i class="fas fa-bolt"></i> Market themes</div>
-          <div class="pill"><i class="fas fa-newspaper"></i> Topic feed layout</div>
-          <div class="pill"><i class="fas fa-link"></i> Discussion-ready structure</div>
-        </div>
-      </div>
-
-      <div class="side-stack">
-        <div class="card mini">
-          <div class="label">Best use</div>
-          <div class="big">Context</div>
-          <div class="sub">See what traders are focused on before entering high-volatility sessions.</div>
-        </div>
-
-        <div class="card mini">
-          <div class="label">Focus</div>
-          <div class="big">Themes</div>
-          <div class="sub">Track whether flows are being driven by rates, inflation, AI, oil, or risk sentiment.</div>
-        </div>
-      </div>
+<section class="topic-intro">
+      <span class="macro-eyebrow">Research topics</span>
+      <h1>Macro and Trading Research Topic Guide</h1>
+      <p>Choose a research question and open the related market tool. These curated prompts are an editorial reference. Saved topics stay in this browser.</p>
     </section>
 
     <section class="main-grid">
       <div class="card section">
-        <div class="section-title"><i class="fas fa-stream"></i> Topic stream</div>
-        <div class="section-sub">Starter layout for a recent-discussion board.</div>
-
-        <div class="chips">
-          <div class="chip">Macro</div>
-          <div class="chip">Forex</div>
-          <div class="chip">Crypto</div>
-          <div class="chip">Equities</div>
+        <div class="topic-filters" role="group" aria-label="Filter research topics" hidden>
+          <button type="button" data-topic-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-topic-filter="macro" aria-pressed="false">Macro</button>
+          <button type="button" data-topic-filter="forex" aria-pressed="false">Forex</button>
+          <button type="button" data-topic-filter="crypto" aria-pressed="false">Crypto</button>
+          <button type="button" data-topic-filter="equities" aria-pressed="false">Equities</button>
+          <button type="button" data-topic-filter="saved" aria-pressed="false">Saved</button>
         </div>
-
-        <p>Curated research prompts, not a real-time discussion feed. Open the linked resource for market data and context. Saved topics stay in this browser.</p><div class="topic-list">
-          <article class="topic">
+        <p id="topic-count" role="status" aria-atomic="true"></p>
+        <div class="topic-list">
+          <article class="topic" data-sector="macro">
             <div class="topic-top">
               <h3 id="topic-title-0">How policy rates shape market expectations</h3>
               <div class="meta">
                 <span class="badge">Macro</span>
                 <span class="badge">USD</span>
-                <span class="badge">High impact</span>
               </div>
             </div>
-            <p>
-              Traders are debating whether inflation is cooling fast enough for meaningful easing.
-              This theme affects USD, yields, gold, and broad equity sentiment.
-            </p>
+            <p>How does the difference between two central banks’ policy rates change when one cuts rates? Compare the publication dates before measuring the gap.</p>
             <div class="links">
               <a href="interest-rates" class="link-btn" aria-labelledby="topic-open-0 topic-title-0"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i><span id="topic-open-0">Open topic</span></a>
               <button type="button" class="link-btn" data-save-topic="topic-0" aria-pressed="false" aria-labelledby="topic-save-0 topic-title-0"><span id="topic-save-0">Save topic</span> <span data-saved-mark aria-hidden="true" hidden>✓</span></button>
@@ -306,19 +277,15 @@
             <div role="status" data-topic-status></div>
           </article>
 
-          <article class="topic">
+          <article class="topic" data-sector="forex">
             <div class="topic-top">
               <h3 id="topic-title-1">Currency policy and yen volatility</h3>
               <div class="meta">
                 <span class="badge">Forex</span>
                 <span class="badge">JPY</span>
-                <span class="badge">Medium impact</span>
               </div>
             </div>
-            <p>
-              Traders are watching whether Japan’s policy shift keeps strengthening the yen
-              or if yield spreads still favor USD/JPY upside on pullbacks.
-            </p>
+            <p>How has USD/JPY moved relative to other major currency pairs? Use the same observation date for each comparison.</p>
             <div class="links">
               <a href="../markets/currencies" class="link-btn" aria-labelledby="topic-open-1 topic-title-1"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i><span id="topic-open-1">Open topic</span></a>
               <button type="button" class="link-btn" data-save-topic="topic-1" aria-pressed="false" aria-labelledby="topic-save-1 topic-title-1"><span id="topic-save-1">Save topic</span> <span data-saved-mark aria-hidden="true" hidden>✓</span></button>
@@ -326,19 +293,15 @@
             <div role="status" data-topic-status></div>
           </article>
 
-          <article class="topic">
+          <article class="topic" data-sector="crypto">
             <div class="topic-top">
               <h3 id="topic-title-2">Bitcoin demand and market participation</h3>
               <div class="meta">
                 <span class="badge">Crypto</span>
                 <span class="badge">BTC</span>
-                <span class="badge">High interest</span>
               </div>
             </div>
-            <p>
-              Market participants remain focused on spot demand, positioning, and how crypto
-              momentum interacts with broader risk appetite and liquidity conditions.
-            </p>
+            <p>How do Bitcoin and Ethereum compare over the same period? Check both charts and distinguish price changes from changes in trading volume.</p>
             <div class="links">
               <a href="../markets/crypto" class="link-btn" aria-labelledby="topic-open-2 topic-title-2"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i><span id="topic-open-2">Open topic</span></a>
               <button type="button" class="link-btn" data-save-topic="topic-2" aria-pressed="false" aria-labelledby="topic-save-2 topic-title-2"><span id="topic-save-2">Save topic</span> <span data-saved-mark aria-hidden="true" hidden>✓</span></button>
@@ -346,19 +309,15 @@
             <div role="status" data-topic-status></div>
           </article>
 
-          <article class="topic">
+          <article class="topic" data-sector="equities">
             <div class="topic-top">
               <h3 id="topic-title-3">Equity leadership and sector rotation</h3>
               <div class="meta">
                 <span class="badge">Equities</span>
                 <span class="badge">Tech</span>
-                <span class="badge">Sector flow</span>
               </div>
             </div>
-            <p>
-              Traders are discussing whether AI-linked momentum can keep leading or if valuation
-              pressure and earnings expectations trigger broader sector rotation.
-            </p>
+            <p>Which sectors are moving together? Check whether a few large companies explain most of the move in the heat map.</p>
             <div class="links">
               <a href="../news/heatmap" class="link-btn" aria-labelledby="topic-open-3 topic-title-3"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i><span id="topic-open-3">Open topic</span></a>
               <button type="button" class="link-btn" data-save-topic="topic-3" aria-pressed="false" aria-labelledby="topic-save-3 topic-title-3"><span id="topic-save-3">Save topic</span> <span data-saved-mark aria-hidden="true" hidden>✓</span></button>
@@ -369,23 +328,11 @@
       </div>
 
       <aside class="card section">
-        <div class="section-title"><i class="fas fa-layer-group"></i> How to use this page</div>
-
+        <h2 class="section-title">Check the context</h2>
         <div class="side-list">
-          <div class="side-item">
-            <h4>Find repeated themes</h4>
-            <p>If the same topic appears across multiple markets, it usually matters more.</p>
-          </div>
-
-          <div class="side-item">
-            <h4>Link theme to price action</h4>
-            <p>Do not just read the topic. Compare it with DXY, yields, indices, BTC, and gold.</p>
-          </div>
-
-          <div class="side-item">
-            <h4>Use before session open</h4>
-            <p>Review the topic list before London and New York so you know what can drive volatility.</p>
-          </div>
+          <div class="side-item"><strong>Economic calendar</strong><span>Check when the next release is due.</span></div>
+          <div class="side-item"><strong>Symbol news</strong><span>Find reporting on a specific company or pair.</span></div>
+          <div class="side-item"><strong>Historical charts</strong><span>Review changes over the same period.</span></div>
         </div>
       </aside>
     </section>
@@ -423,6 +370,21 @@
   </script>
 
 <script>
+ const filters = document.querySelector('.topic-filters');
+ const topics = [...document.querySelectorAll('[data-sector]')];
+ const count = document.getElementById('topic-count');
+ function filterTopics(filter) {
+   let shown = 0;
+   for (const topic of topics) {
+     const saved = topic.querySelector('[data-save-topic]').getAttribute('aria-pressed') === 'true';
+     topic.hidden = !(filter === 'all' || topic.dataset.sector === filter || (filter === 'saved' && saved));
+     if (!topic.hidden) shown++;
+   }
+   for (const option of filters.children) {
+     option.setAttribute('aria-pressed', String(option.dataset.topicFilter === filter));
+   }
+   count.textContent = shown ? shown + (shown === 1 ? ' topic' : ' topics') : 'No saved topics yet. Choose All to browse and save a topic.';
+ }
  document.querySelectorAll('[data-save-topic]').forEach(button=>{
   const key='fynx_saved_'+button.dataset.saveTopic;
   const mark=button.querySelector('[data-saved-mark]');
@@ -438,9 +400,20 @@
     localStorage.setItem(key,String(saved));
     show(saved);
     status.textContent='';
+    const savedFilter = filters.querySelector('[data-topic-filter=saved]');
+    if (savedFilter.getAttribute('aria-pressed') === 'true') {
+      savedFilter.focus({preventScroll:true});
+      filterTopics('saved');
+    }
    }catch{status.textContent='Could not update this saved topic in this browser.';}
   });
  });
+ filters.addEventListener('click', event => {
+   const option = event.target.closest('[data-topic-filter]');
+   if (option) filterTopics(option.dataset.topicFilter);
+ });
+ filters.hidden = false;
+ filterTopics('all');
 </script><footer></footer><script type="module" src="/assets/js/account-sync.js?v=20261210-sync-quota-1"></script>
 </body>
 </html>

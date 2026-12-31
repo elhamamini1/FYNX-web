@@ -195,8 +195,10 @@
 <!-- FYNX ADSENSE VERIFICATION START -->
 <meta name="google-adsense-account" content="ca-pub-8416444551809049">
 <!-- FYNX ADSENSE VERIFICATION END -->
+<link rel="stylesheet" href="/assets/css/calculator-pages.css?v=20261231-1">
+<link rel="stylesheet" href="/assets/css/market-pages.css?v=20261231-1">
 </head>
-<body data-fynx-layout="standalone" data-fynx-section="TOOLS">
+<body data-fynx-layout="standalone" data-fynx-section="TOOLS" class="fynx-market-page">
 <!-- company-products:launch:start --><div id="fynx-products-launch" class="fp-launch"><a class="fp-trigger" data-company-products-open href="/products" aria-label="FYNX: Company & Products"><span class="fp-trigger-full">FYNX Products</span><span class="fp-trigger-short">Products</span><span aria-hidden="true">⌄</span></a></div><!-- company-products:launch:end --><div class="fw-compact" role="banner"><a class="terminal-brand" href="/" aria-label="FYNX Finance World home">FYNX</a><a class="terminal-account-profile" href="/profile">My Account</a></div>
 <header>
   <div class="nav">
@@ -204,16 +206,16 @@
   </div>
 </header>
 
-<main>
+<main class="calculator-page">
 <!-- discovery-crumb:start --><div class="resource-wayfinding"><nav aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/explore?category=Tools">Tools</a></nav><div><a href="/explore">Find a resource</a><button type="button" data-save-resource>Save resource</button></div></div><!-- discovery-crumb:end -->
 <section class="hero">
     <h1>Forex Break-Even Price Calculator with Trading Costs</h1>
-    <p>Calculate the exact price where your trade becomes profitable after fees, spread, and position size.</p>
+    <p>Find the exit price that covers the spread and commission for your position size.</p>
 
     <div class="panel-grid">
 
       <!-- INPUT -->
-      <div class="panel">
+      <div class="panel" id="calc-inputs" tabindex="-1">
         <h3>Inputs</h3>
 
         <label>Position Type</label>
@@ -223,10 +225,10 @@
         </select>
 
         <label>Entry Price</label>
-        <input id="entry" aria-label="Entry price" type="number" value="1.1000">
+        <input id="entry" aria-label="Entry price" type="number" inputmode="decimal" value="1.1000">
 
         <label>Lot Size</label>
-        <input id="lot" aria-label="Lot size" type="number" value="1">
+        <input id="lot" aria-label="Lot size" type="number" inputmode="decimal" value="1">
 
         <label for="pipSize">Pip size</label>
         <select id="pipSize" aria-label="Pip size">
@@ -235,14 +237,14 @@
         </select>
 
         <label for="pipValue">Pip value per 1 lot ($)</label>
-        <input id="pipValue" aria-label="Pip value per 1 lot in dollars" type="number" value="10" min="0" step="any">
+        <input id="pipValue" aria-label="Pip value per 1 lot in dollars" type="number" inputmode="decimal" value="10" min="0" step="any">
         <div class="be-hint">$10 for pairs quoted in USD (EURUSD, GBPUSD). For USDJPY it is 1,000 ÷ price (about $6.67 at 150.00). The <a href="/tools/pip">Pip calculator</a> works it out for other pairs.</div>
 
         <label>Spread (pips)</label>
-        <input id="spread" aria-label="Spread in pips" type="number" value="1">
+        <input id="spread" aria-label="Spread in pips" type="number" inputmode="decimal" value="1">
 
         <label>Round-trip commission for this position ($)</label>
-        <input id="commission" aria-label="Commission" type="number" value="7">
+        <input id="commission" aria-label="Commission" type="number" inputmode="decimal" value="7">
 
         <div class="scenario-actions">
         <button class="primary" id="calculateBtn" onclick="calc()">Calculate</button>
@@ -252,7 +254,7 @@
       </div>
 
       <!-- RESULT -->
-      <div class="panel">
+      <div class="panel" id="calc-results" tabindex="-1">
         <h3>Results</h3>
         <p id="calculationStatus" class="calculation-status" role="status" aria-live="polite">Enter trade details and calculate.</p>
 

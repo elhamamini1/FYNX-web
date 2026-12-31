@@ -481,8 +481,10 @@
 <!-- FYNX ADSENSE VERIFICATION START -->
 <meta name="google-adsense-account" content="ca-pub-8416444551809049">
 <!-- FYNX ADSENSE VERIFICATION END -->
+<link rel="stylesheet" href="/assets/css/calculator-pages.css?v=20261231-1">
+<link rel="stylesheet" href="/assets/css/market-pages.css?v=20261231-1">
 </head>
-<body data-fynx-layout="standalone" data-fynx-section="TOOLS">
+<body data-fynx-layout="standalone" data-fynx-section="TOOLS" class="fynx-market-page">
 <!-- company-products:launch:start --><div id="fynx-products-launch" class="fp-launch"><a class="fp-trigger" data-company-products-open href="/products" aria-label="FYNX: Company & Products"><span class="fp-trigger-full">FYNX Products</span><span class="fp-trigger-short">Products</span><span aria-hidden="true">⌄</span></a></div><!-- company-products:launch:end -->
 <div class="animated-bg">
     <div class="grid-overlay"></div>
@@ -499,35 +501,34 @@
           <span id="themeToggleText">Theme</span>
         </button>
         <a href="../#tools"><i class="fas fa-arrow-left"></i> Back</a>
-        <a href="../"><i class="fas fa-house"></i> Home</a>
       </div>
     </div>
   </header>
 
-  <main>
+  <main class="calculator-page">
 <!-- discovery-crumb:start --><div class="resource-wayfinding"><nav aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/explore?category=Tools">Tools</a></nav><div><a href="/explore">Find a resource</a><button type="button" data-save-resource>Save resource</button></div></div><!-- discovery-crumb:end -->
 <section class="hero">
       <h1>Debt Payoff Calculator with Extra Payments</h1>
-      <p>Calculate how long it takes to pay off debt, how much interest you will pay, and how your monthly payment changes the payoff speed.</p>
+      <p>See how extra payments change your payoff date and total interest.</p>
 
       <div class="panel-grid">
-        <div class="panel">
+        <div class="panel" id="calc-inputs" tabindex="-1">
           <h2>Calculator Inputs</h2>
 
           <div class="form-grid">
             <div class="field">
               <label for="loanAmount">Loan Amount ($)</label>
-              <input id="loanAmount" type="number" min="0" step="0.01" value="10000" />
+              <input id="loanAmount" type="number" inputmode="decimal" min="0" step="0.01" value="10000" />
             </div>
 
             <div class="field">
               <label for="interestRate">Annual Interest Rate (%)</label>
-              <input id="interestRate" type="number" min="0" step="0.01" value="10" />
+              <input id="interestRate" type="number" inputmode="decimal" min="0" step="0.01" value="10" />
             </div>
 
             <div class="field">
               <label for="monthlyPayment">Monthly Payment ($)</label>
-              <input id="monthlyPayment" type="number" min="0" step="0.01" value="300" />
+              <input id="monthlyPayment" type="number" inputmode="decimal" min="0" step="0.01" value="300" />
             </div>
 
             <div class="field">
@@ -567,7 +568,7 @@
           </div>
         </div>
 
-        <div class="panel">
+        <div class="panel" id="calc-results" tabindex="-1">
           <h2>Results</h2>
 
           <div id="resultStatus" class="result-status" role="status" aria-live="polite" aria-atomic="true">

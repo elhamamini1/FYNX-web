@@ -4,123 +4,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="/assets/vendor/fontawesome/css/all.min.css">
   <script src="../assets/theme.js?v=20260922-routing" defer=""></script>
-  <style>
-    :root{
-      --bg:#080808;
-      --bg-soft:#101010;
-      --text:#ffffff;
-      --text-muted:rgba(255, 255, 255, .72);
-      --text-soft:rgba(255, 255, 255, .56);
-      --panel:#161616;
-      --panel-soft:rgba(255, 255, 255, .04);
-      --border:rgba(255, 255, 255, .13);
-      --chip:rgba(255, 255, 255, .05);
-      --chip-hover:rgba(255, 255, 255, .1);
-      --accent:#a5a5a5;
-      --accent-soft:rgba(165, 165, 165, .2);
-      --ok:#909090;
-      --warn:#cdcdcd;
-      --danger:#9e9e9e;
-    }
-    html[data-theme="light"], body.light-mode {
-      --bg:#f7f7f7;
-      --bg-soft:#f1f1f1;
-      --text:#1a1a1a;
-      --text-muted:rgba(26, 26, 26, .76);
-      --text-soft:rgba(26, 26, 26, .6);
-      --panel:#ffffff;
-      --panel-soft:#f3f3f3;
-      --border:rgba(26, 26, 26, .12);
-      --chip:#ffffff;
-      --chip-hover:#f0f0f0;
-      --accent:#5c5c5c;
-      --accent-soft:rgba(92, 92, 92, .16);
-      --ok:#686868;
-      --warn:#7f7f7f;
-      --danger:#616161;
-    }
-    *{margin:0;padding:0;box-sizing:border-box}
-    body{font-family:'Inter','Segoe UI',system-ui,sans-serif;color:var(--text);background:var(--bg);min-height:100vh;overflow-x:hidden}
-    .animated-bg{position:fixed;inset:0;z-index:-1;overflow:hidden}
-    .grid-overlay{
-      position:absolute;inset:0;
-      background-image:
-        linear-gradient(color-mix(in oklab, var(--text) 8%, transparent) 1px, transparent 1px),
-        linear-gradient(90deg, color-mix(in oklab, var(--text) 8%, transparent) 1px, transparent 1px);
-      background-size:44px 44px;
-      opacity:.36;
-      animation:gridMove 22s linear infinite;
-    }
-    @keyframes gridMove{0%{transform:translate(0,0)}100%{transform:translate(44px,44px)}}
-    .orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.2;animation:float 18s ease-in-out infinite}
-    .orb-1{width:540px;height:540px;background:radial-gradient(circle,var(--accent) 0%,transparent 70%);left:-220px;top:-260px}
-    .orb-2{width:420px;height:420px;background:radial-gradient(circle,var(--accent) 0%,transparent 70%);right:-180px;bottom:-160px;animation-delay:5s}
-    @keyframes float{0%,100%{transform:translate(0,0)}50%{transform:translate(30px,-40px)}}
-    header{position:sticky;top:0;z-index:10;background:color-mix(in oklab, var(--bg) 88%, transparent);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
-    .nav{max-width:1280px;margin:0 auto;padding:.9rem 1.2rem;display:flex;justify-content:space-between;align-items:center;gap:1rem}
-    .brand{display:flex;align-items:center;gap:.55rem;font-size:1.24rem;font-weight:900;letter-spacing:-.9px}
-    .btn, .chip{
-      display:inline-flex;align-items:center;gap:.46rem;
-      color:var(--text);text-decoration:none;font-weight:700;
-      border:1px solid var(--border);background:var(--chip);border-radius:999px;padding:.55rem .85rem;
-      transition:.24s ease;
-    }
-    .btn:hover,.chip:hover{background:var(--chip-hover);transform:translateY(-1px)}
-    .chip.active{background:var(--accent-soft);border-color:color-mix(in oklab, var(--accent) 55%, var(--border));}
-    main{max-width:1280px;margin:0 auto;padding:1.5rem 1.2rem 3rem}
-    .hero{padding:1.4rem;border:1px solid var(--border);background:var(--panel-soft);border-radius:20px}
-    h1{font-size:clamp(1.9rem,5.2vw,3rem);line-height:1.1;letter-spacing:-1.5px}
-    .sub{margin-top:.55rem;max-width:80ch;color:var(--text-muted);line-height:1.65}
-    .chips{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1rem}
-    .kpis{margin-top:1rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.7rem}
-    .kpi{border:1px solid var(--border);background:var(--panel);border-radius:14px;padding:.8rem}
-    .kpi .label{color:var(--text-soft);font-size:.82rem}
-    .kpi .value{margin-top:.22rem;font-size:1.05rem;font-weight:800}
-    .panel{margin-top:1rem;border:1px solid var(--border);background:var(--panel);border-radius:16px;padding:1rem}
-    .panel h2{font-size:1.1rem;letter-spacing:-.2px}
-    .panel p{color:var(--text-muted);line-height:1.65;margin-top:.5rem}
-    .panel h3{margin:.85rem 0 .45rem;font-size:1rem}
-    ul{display:grid;gap:.45rem;padding-left:1.1rem;color:var(--text-muted)}
-    li strong{color:var(--text)}
-    .grid{margin-top:1rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.8rem}
-    .card{border:1px solid var(--border);border-radius:14px;background:var(--panel);padding:1rem}
-    .card h3{font-size:1.04rem;letter-spacing:-.2px}
-    .card .muted{margin-top:.4rem;color:var(--text-muted);line-height:1.6}
-    .meta{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.75rem}
-    .tag{padding:.26rem .55rem;border-radius:999px;border:1px solid var(--border);background:var(--chip);font-size:.72rem;font-weight:700;color:var(--text-soft)}
-    .read-lesson{margin:.6rem 0;line-height:1.6}
-    .read-lesson summary{min-height:44px;cursor:pointer;padding:.65rem 0;font-weight:700;text-decoration:underline;text-underline-offset:.22em}
-    .read-lesson h4{margin:.8rem 0 .25rem}
-    .lesson-cards:has(.read-lesson[open]){grid-template-columns:1fr}
-    .lesson-card:has(.read-lesson[open]) .lesson-body{max-width:75ch;margin:auto}
-    .lesson-cards{margin-top:1rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:.8rem}
-    .lesson-card{border:1px solid var(--border);border-radius:14px;background:var(--panel);overflow:hidden}
-    .lesson-head{height:78px;display:flex;align-items:flex-end;padding:.85rem;background:linear-gradient(120deg,var(--accent-soft),transparent)}
-    .difficulty{display:inline-flex;align-items:center;gap:.35rem;padding:.24rem .56rem;border-radius:999px;border:1px solid var(--border);background:var(--chip);font-size:.72rem;font-weight:700}
-    .lesson-body{padding:.95rem}
-    .lesson-title{font-size:1.12rem;line-height:1.28;letter-spacing:-.25px}
-    .lesson-desc{margin-top:.5rem;color:var(--text-muted);line-height:1.6}
-    .quiz-wrap{margin-top:1rem;display:grid;gap:.8rem}
-    .quiz-card{border:1px solid var(--border);border-radius:14px;background:var(--panel);padding:1rem}
-    .quiz-card h3{font-size:1rem;line-height:1.45}
-    .options{margin-top:.7rem;display:grid;gap:.52rem}
-    .opt{display:flex;gap:.55rem;align-items:flex-start;border:1px solid var(--border);background:var(--panel-soft);border-radius:10px;padding:.56rem .62rem}
-    .opt-letter{display:inline-flex;align-items:center;justify-content:center;width:1.3rem;height:1.3rem;border-radius:50%;background:var(--chip);font-size:.72rem;font-weight:800}
-    .answer{margin-top:.68rem;border-left:3px solid var(--ok);padding:.38rem .6rem;background:color-mix(in oklab, var(--ok) 13%, transparent);border-radius:8px;color:var(--text-muted);line-height:1.55}
-    .rubric{margin-top:1rem;border:1px dashed var(--border);background:var(--panel-soft);border-radius:12px;padding:.9rem}
-    .rubric h3{font-size:.95rem}
-    .rubric-grid{margin-top:.6rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.55rem}
-    .rubric-item{border:1px solid var(--border);border-radius:10px;padding:.62rem;background:var(--panel)}
-    .glossary{margin-top:1rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:.7rem}
-    .term{border:1px solid var(--border);border-radius:12px;background:var(--panel);padding:.8rem}
-    .term strong{display:block;margin-bottom:.3rem}
-    .term p{color:var(--text-muted);line-height:1.58}
-    @media (max-width:640px){
-      .nav{padding:.72rem .8rem}
-      main{padding:1rem .82rem 2rem}
-      .hero{padding:1rem}
-    }
-  </style>
   <link rel="stylesheet" href="../assets/css/mobile-fixes.css">
   <link rel="stylesheet" href="/assets/funded-system.css?v=20261224-black-1">
   <script src="/assets/js/journal-theme.js?v=20261226-home-photos-1" defer=""></script>
@@ -170,40 +53,34 @@
 <meta name="twitter:image" content="https://www.fynxfinanceworld.com/assets/social/products/learn-indices-howto.png">
 <meta name="twitter:image:alt" content="FYNX Finance World — Index Weighting, Breadth and Session Lessons">
 <!-- site-metadata:end -->
+<link rel="stylesheet" href="/assets/css/market-pages.css?v=20261231-1">
+<link rel="stylesheet" href="/assets/css/learning-center.css?v=20261231-1">
+<script defer src="/assets/js/learning-center.js?v=20261231-1"></script>
 </head>
-<body class="editorial-page editorial-learning" data-fynx-layout="standalone" data-fynx-section="LEARNING" data-learning-topic="indices" data-learning-section="howto">
+<body class="fynx-market-page editorial-page editorial-learning" data-fynx-layout="standalone" data-fynx-section="LEARNING" data-learning-topic="indices" data-learning-section="howto">
 <!-- company-products:launch:start --><div id="fynx-products-launch" class="fp-launch"><a class="fp-trigger" data-company-products-open href="/products" aria-label="FYNX: Company & Products"><span class="fp-trigger-full">FYNX Products</span><span class="fp-trigger-short">Products</span><span aria-hidden="true">⌄</span></a></div><!-- company-products:launch:end -->
-<div class="animated-bg">
-    <div class="grid-overlay"></div>
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-  </div>
-
-  <div class="fw-compact" role="banner"><a class="terminal-brand" href="/" aria-label="FYNX Finance World home">FYNX</a><a class="terminal-account-profile" href="/profile">My Account</a></div><header>
-    <div class="nav">
-      <div class="brand" id="brandTitle"><i class="fas fa-layer-group"></i> Indices</div>
-      <div class="editorial-actions"><button class="btn" type="button" data-journal-theme="" aria-label="Switch theme">◐</button><a href="/learn" class="btn">Learning center</a><a href="../" class="btn"><i class="fas fa-house"></i> Home</a></div>
-    </div>
-  </header>
+<div class="fw-compact" role="banner"><a class="terminal-brand" href="/" aria-label="FYNX Finance World home">FYNX</a><a class="terminal-account-profile" href="/profile">My Account</a></div>
 
   <main>
 <!-- discovery-crumb:start --><div class="resource-wayfinding"><nav aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/explore?category=Learning">Learning</a></nav><div><a href="/explore">Find a resource</a><button type="button" data-save-resource>Save resource</button></div></div><!-- discovery-crumb:end -->
     <section class="hero">
-      <div class="editorial-label">FYNX / LEARNING CENTER</div><h1 id="pageTitle">Index Weighting, Breadth and Session Lessons</h1>
+      <div class="editorial-label"><a href="/learn">Learning center</a> / <span id="brandTitle"><i class="fas fa-layer-group"></i> Indices</span></div>
+      <h1 id="pageTitle">Index Weighting, Breadth and Session Lessons</h1>
       <p class="sub" id="pageDesc">Study Indices with five lessons, worked examples and practice exercises.</p>
 
-      <div class="chips" id="topicChips"><a class="chip" href="/learn/stocks-howto"><i class="fas fa-chart-line"></i> Stocks</a><a class="chip" href="/learn/funds-howto"><i class="fas fa-coins"></i> Funds</a><a class="chip" href="/learn/futures-howto"><i class="fas fa-bolt"></i> Futures</a><a class="chip" href="/learn/forex-howto"><i class="fas fa-dollar-sign"></i> Forex</a><a class="chip" href="/learn/crypto-howto"><i class="fas fa-bitcoin"></i> Crypto</a><a class="chip active" href="/learn/indices-howto"><i class="fas fa-layer-group"></i> Indices</a><a class="chip" href="/learn/bonds-howto"><i class="fas fa-landmark"></i> Bonds</a><a class="chip" href="/learn/economy-howto"><i class="fas fa-earth-americas"></i> Economy</a><a class="chip" href="/learn/options-howto"><i class="fas fa-table-cells-large"></i> Options</a></div>
-      <div class="chips">
+      <div class="study-layout">
+      <div class="chips" id="topicChips" role="navigation" aria-label="Markets"><a class="chip" href="/learn/stocks-howto"><i class="fas fa-chart-line"></i> Stocks</a><a class="chip" href="/learn/funds-howto"><i class="fas fa-coins"></i> Funds</a><a class="chip" href="/learn/futures-howto"><i class="fas fa-bolt"></i> Futures</a><a class="chip" href="/learn/forex-howto"><i class="fas fa-dollar-sign"></i> Forex</a><a class="chip" href="/learn/crypto-howto"><i class="fab fa-bitcoin"></i> Crypto</a><a class="chip active" href="/learn/indices-howto"><i class="fas fa-layer-group"></i> Indices</a><a class="chip" href="/learn/bonds-howto"><i class="fas fa-landmark"></i> Bonds</a><a class="chip" href="/learn/economy-howto"><i class="fas fa-earth-americas"></i> Economy</a><a class="chip" href="/learn/options-howto"><i class="fas fa-table-cells-large"></i> Options</a></div>
+      <div class="chips study-sections" role="navigation" aria-label="Study materials">
         <a class="chip active" id="chipHowto" href="/learn/indices-howto"><i class="fas fa-play"></i> How to Trade</a>
         <a class="chip" id="chipQuizzes" href="/learn/indices-quizzes"><i class="fas fa-circle-question"></i> Trading Quizzes</a>
         <a class="chip" id="chipGlossary" href="/learn/indices-glossary"><i class="fas fa-book"></i> Glossary</a>
       </div>
 
-      <div class="kpis" id="kpis"><div class="kpi"><div class="label">Focus</div><div class="value">Macro risk + breadth</div></div><div class="kpi"><div class="label">Level</div><div class="value">Intermediate</div></div><div class="kpi"><div class="label">Full lessons</div><div class="value">5</div></div><div class="kpi"><div class="label">Study questions</div><div class="value">5</div></div><div class="kpi"><div class="label">Glossary terms</div><div class="value">8</div></div></div>
+      <div class="study-reader">
       <div id="contentRoot">
         <div class="panel">
           <h2>Indices lessons</h2>
-          <p>Expand a lesson here or open its title for the full practice page. <a href="/trading-quizzes?topic=indices#setup">Take the scored quiz →</a></p>
+          <p><span class="study-hint">Select a title to open the full practice page.</span> <a href="/trading-quizzes?topic=indices#setup">Take the scored quiz →</a></p>
         </div>
 
         <div class="lesson-cards">
@@ -268,6 +145,11 @@
             <li><strong>Post-trade:</strong> capture chart screenshot, tag setup quality, log emotional state, and assign one process improvement.</li>
           </ul>
         </div>
+      </div>
+      </div>
+      <div class="study-meta">
+        <div class="kpis" id="kpis"><div class="kpi"><div class="label">Focus</div><div class="value">Macro risk + breadth</div></div><div class="kpi"><div class="label">Level</div><div class="value">Intermediate</div></div><div class="kpi"><div class="label">Full lessons</div><div class="value">5</div></div><div class="kpi"><div class="label">Study questions</div><div class="value">5</div></div><div class="kpi"><div class="label">Glossary terms</div><div class="value">8</div></div></div>
+      </div>
       </div>
     </section>
   <!-- discovery-related:start --><section class="resource-related" aria-label="Related resources"><div><span class="discovery-kicker">CONTINUE YOUR RESEARCH</span><h2>Useful next steps.</h2></div><div class="resource-related-links"><a href="/learn/lessons/indices/breadth-confirmation-checklist"><strong>Breadth Confirmation Checklist</strong><span>A/D line, sector participation, and internals.</span></a><a href="/learn/lessons/indices/event-day-positioning"><strong>Event-Day Positioning</strong><span>How to adjust around FOMC and high-impact releases.</span></a><a href="/learn/lessons/indices/index-trading-fundamentals"><strong>Index Trading Fundamentals</strong><span>Read broad market behavior before drilling into entries.</span></a><a href="/explore"><strong>Explore the full library →</strong><span>Find tools, guides and market research by topic.</span></a></div></section><!-- discovery-related:end -->
@@ -462,7 +344,7 @@
         const chip = document.createElement('a');
         chip.className = 'chip' + (key === topic ? ' active' : '');
         chip.href = linkFor(key, section);
-        chip.innerHTML = `<i class="fas ${icons[key] || 'fa-book'}"></i> ${labels[key]}`;
+        chip.innerHTML = `<i class="${key === 'crypto' ? 'fab' : 'fas'} ${icons[key] || 'fa-book'}"></i> ${labels[key]}`;
         container.appendChild(chip);
       });
     }
@@ -487,7 +369,7 @@
       root.innerHTML = `
         <div class="panel">
           <h2>${labels[topic] || 'Market'} lessons</h2>
-          <p>Expand a lesson here or open its title for the full practice page. <a href="/trading-quizzes?topic=${topic}#setup">Take the scored quiz →</a></p>
+          <p><span class="study-hint">Select a title to open the full practice page.</span> <a href="/trading-quizzes?topic=${topic}#setup">Take the scored quiz →</a></p>
         </div>
 
         <div class="lesson-cards">
@@ -519,7 +401,7 @@
       const root = document.getElementById('contentRoot');
 
       const cards = bank.map((item, idx) => `
-        <article class="quiz-card">
+        <article class="quiz-card" data-answer="${item.options.indexOf(item.answer)}">
           <h3>Q${idx + 1}. ${item.q}</h3>
           <div class="options">
             ${item.options.map((opt, i) => `<div class="opt"><span class="opt-letter">${String.fromCharCode(65+i)}</span><span>${opt}</span></div>`).join('')}
@@ -530,13 +412,15 @@
 
       root.innerHTML = `
         <div class="panel">
-          <h2>${labels[topic]} — Study questions</h2><p><a class="btn" href="/trading-quizzes?topic=${topic}#setup">Take a scored quiz ↗︎</a></p><h2>Review the answers</h2>
-          <p>This is a product-style assessment format: scenario, multiple choice, and explanation for reinforcement. Use these as weekly checks to verify strategy understanding and risk discipline.</p>
+          <h2>${labels[topic]} — Study questions</h2><p><a class="btn" href="/trading-quizzes?topic=${topic}#setup">Take the scored quiz →</a></p>
+          <details class="study-notes"><summary>How to review your answers</summary>
+          <p>Review the explanation for each answer and revisit any unfamiliar terms in the glossary.</p>
           <div class="grid">
             <div class="card"><h3>Quiz Mode</h3><ul><li>Attempt all questions without viewing answers first.</li><li>Mark confidence level (high/medium/low) per question.</li><li>Review wrong answers and update your trading playbook.</li></ul></div>
             <div class="card"><h3>Performance Target</h3><ul><li>Beginner: 70%+ accuracy</li><li>Intermediate: 80%+ accuracy + clear explanations</li><li>Advanced: 90%+ across 4 consecutive weekly tests</li></ul></div>
             <div class="card"><h3>Promotion Rule</h3><ul><li>Increase size only after both quiz consistency and live execution consistency.</li><li>No promotion if risk-rule violations occurred.</li><li>Retest weak areas before moving up.</li></ul></div>
           </div>
+          </details>
         </div>
 
         <div class="quiz-wrap">${cards}</div>
@@ -562,12 +446,13 @@
       root.innerHTML = `
         <div class="panel">
           <h2>${labels[topic]} Glossary</h2>
-          <p>Use this as a practical A-to-Z desk reference. Each term should connect to a real chart example in your journal. Strong vocabulary improves communication, review quality, and trade planning speed.</p>
+          <details class="study-notes"><summary>How to practice these terms</summary>
           <div class="grid">
             <div class="card"><h3>Daily Study Method</h3><ul><li>Review 5 terms before trading.</li><li>Write one example for each term from live market action.</li><li>Re-test recall at week end.</li></ul></div>
             <div class="card"><h3>Retention Method</h3><ul><li>Use flashcards for weak terms.</li><li>Explain terms out loud like teaching a new trader.</li><li>Map each term to one risk decision you make.</li></ul></div>
             <div class="card"><h3>Application Rule</h3><ul><li>No new strategy module until core terms are understood.</li><li>Misused terms usually signal misunderstood risk.</li><li>Update glossary notes as your system evolves.</li></ul></div>
           </div>
+          </details>
         </div>
 
         <div class="glossary">
@@ -580,7 +465,7 @@
       const safeTopic = labels[topic] ? topic : 'forex';
       const safeSection = sectionLabels[section] ? section : 'howto';
 
-      document.getElementById('brandTitle').innerHTML = `<i class="fas ${icons[safeTopic] || 'fa-graduation-cap'}"></i> ${labels[safeTopic]}`;
+      document.getElementById('brandTitle').innerHTML = `<i class="${safeTopic === 'crypto' ? 'fab' : 'fas'} ${icons[safeTopic] || 'fa-graduation-cap'}"></i> ${labels[safeTopic]}`;
       document.getElementById('pageTitle').textContent = `${labels[safeTopic]} — ${sectionLabels[safeSection]}`;
       document.getElementById('pageDesc').textContent = ({howto: `Study ${labels[safeTopic]} with five lessons, worked examples and practice exercises.`, quizzes: `Test your ${labels[safeTopic]} knowledge with study questions and explanations. Review concepts and practice before trading.`, glossary: `Learn ${labels[safeTopic]} terminology with a practical glossary of market concepts and trading definitions.`})[safeSection];
 

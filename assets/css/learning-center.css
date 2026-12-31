@@ -1,0 +1,207 @@
+/* The Learn workspace and its standalone market guides share the public theme. */
+html body.learning-workspace[data-fynx-terminal][data-terminal-page=learn] .hub-intro { margin-bottom: 15px }
+.learning-workspace .learn-wrap #start-here { margin: 0 0 10px; border-radius: 0 }
+html body.learning-workspace[data-fynx-terminal][data-terminal-page=learn] .learning-card { padding: 15px }
+html body.learning-workspace[data-fynx-terminal][data-terminal-page=learn] .learning-card :is(a,p) { font-size: 13px; line-height: 1.4 }
+html body.learning-workspace[data-fynx-terminal][data-terminal-page=learn] .learning-card a { min-height: 44px }
+
+.editorial-learning {
+  --study-tint: color-mix(in srgb, var(--mp-accent) 9%, transparent);
+  --study-mono: 600 11px/1.45 var(--mp-mono);
+  --study-wrong: #fa998e;
+}
+html[data-theme=light] .editorial-learning { --study-wrong: #a83127 }
+.editorial-learning, .editorial-learning .hero :where(*) { box-sizing: border-box; margin: 0; padding: 0 }
+.editorial-learning .hero { color: var(--mp-ink); overflow-wrap: anywhere }
+.editorial-learning .hero [hidden] { display: none !important }
+.editorial-learning .hero .editorial-label {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  margin: 0 0 7px;
+  font: var(--study-mono);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--mp-muted);
+}
+.editorial-learning .hero .editorial-label a { color: var(--mp-accent); text-decoration: none }
+.editorial-learning .hero .editorial-label a:hover { text-decoration: underline }
+.editorial-learning #brandTitle i { display: none }
+.editorial-learning #pageTitle { max-width: none }
+.editorial-learning .hero #pageDesc {
+  max-width: 85ch;
+  color: var(--mp-muted);
+  font-size: 14px !important;
+  line-height: 1.5 !important;
+  margin: 0 0 22px !important;
+}
+.editorial-learning .study-layout {
+  display: grid;
+  grid-template: "markets markets" auto "sections sections" auto "meta reader" 1fr / minmax(190px, 18%) minmax(0, 1fr);
+  column-gap: clamp(22px, 3vw, 40px);
+  align-items: start;
+}
+.editorial-learning .study-layout :is(button, summary) { cursor: pointer }
+.editorial-learning .study-layout :is(button, summary, a) { touch-action: manipulation }
+.editorial-learning .study-layout :is(button, .btn):disabled { cursor: default; opacity: .65 }
+/* Keep the existing two rows of market and section links above the reader.
+   The public editorial stylesheet supplies the chip sizing and selected state. */
+.editorial-learning .chips { display: flex; flex-wrap: wrap }
+.editorial-learning #topicChips { grid-area: markets; margin-top: 0 }
+.editorial-learning .study-sections { grid-area: sections }
+.editorial-learning .chips .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .46rem;
+  border: 1px solid var(--fynx-line);
+  color: var(--fynx-text);
+  background: var(--fynx-panel);
+  text-decoration: none;
+}
+.editorial-learning .chip:hover { background: var(--fynx-panel-2) }
+.editorial-learning .study-reader { grid-area: reader; margin-top: 20px; border-top: 2px solid var(--mp-ink) }
+
+.editorial-learning .study-meta { grid-area: meta; font-size: 13px; color: var(--mp-muted); margin-top: 20px }
+.editorial-learning #kpis { margin: 0; display: grid; grid-template-columns: 1fr; border: 0; border-radius: 0; background: var(--mp-panel) }
+.editorial-learning #kpis .kpi { padding: 12px 14px; border: 1px solid var(--mp-line) }
+.editorial-learning #kpis .kpi + .kpi { border-top: 0 }
+.editorial-learning #kpis .label, .editorial-learning .difficulty {
+  color: var(--mp-muted);
+  font: var(--study-mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.editorial-learning #kpis .value { color: var(--mp-ink); font-weight: 550; margin-top: 4px }
+.editorial-learning .study-meta section { padding: 15px 0 !important; border: 0 !important; margin: 0 !important }
+.editorial-learning .study-meta :is(h2, h3) { font-size: 15px; color: var(--mp-ink); margin-bottom: 6px }
+.editorial-learning .study-meta .btn { margin-block: 8px }
+.editorial-learning #learningHistory { max-height: 16rem; overflow: auto }
+.editorial-learning .hero #contentRoot p, .editorial-learning .hero .study-meta p {
+  margin: 0;
+  max-width: none;
+  color: var(--mp-muted);
+  font-size: 14px !important;
+  line-height: 1.55 !important;
+}
+.editorial-learning .study-layout :is(.study-action,.btn), .editorial-learning #contentRoot .panel p a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 38px;
+  padding: 7px 12px;
+  border: 1px solid var(--mp-line);
+  border-radius: 2px;
+  background: var(--mp-panel);
+  color: var(--mp-accent);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.3;
+  text-decoration: none;
+}
+.editorial-learning .study-layout :is(.study-action,.btn):hover, .editorial-learning #contentRoot .panel p a:hover { border-color: var(--mp-accent) }
+.editorial-learning .study-layout .btn[aria-pressed=true] { color: var(--mp-ink); background: var(--study-tint) }
+.editorial-learning #contentRoot .panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  padding: 14px 0;
+  margin: 0;
+  background: transparent !important;
+  border: 0 !important;
+}
+.editorial-learning #contentRoot .panel h2 { font-size: 18px; margin-inline-end: auto }
+.editorial-learning #contentRoot .panel p { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px }
+.editorial-learning #contentRoot :is(.panel,.study-notes) ul { padding-inline-start: 20px; font-size: 14px; line-height: 1.65; color: var(--mp-muted) }
+.editorial-learning #contentRoot :is(.panel,.study-notes) li + li { margin-top: 6px }
+.editorial-learning #contentRoot .panel li strong { color: var(--mp-ink) }
+
+/* Lessons remain in their saved outline order, including when expanded. */
+.editorial-learning .lesson-cards { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; gap: 0; counter-reset: lesson }
+.editorial-learning .lesson-card {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  padding: 20px 0;
+  border-block-start: 1px solid var(--mp-line);
+  border-radius: 0;
+  background: none;
+  counter-increment: lesson;
+}
+.editorial-learning .lesson-card:last-child { border-bottom: 1px solid var(--mp-line) }
+.editorial-learning .lesson-head { height: auto; background: none }
+.editorial-learning .lesson-head::before { content: counter(lesson, decimal-leading-zero); display: block; font: 500 22px/1.2 var(--mp-mono); color: var(--mp-accent) }
+.editorial-learning .difficulty i { display: none }
+.editorial-learning .lesson-body { padding: 0 }
+.editorial-learning #contentRoot .lesson-title { font-size: 19px; line-height: 1.3; margin-bottom: 4px }
+.editorial-learning #contentRoot .lesson-title a { color: var(--mp-ink); text-decoration: none }
+.editorial-learning #contentRoot .lesson-title a:hover { color: var(--mp-accent); text-decoration: underline; text-underline-offset: 4px }
+.editorial-learning .read-lesson { max-width: 74ch }
+.editorial-learning .study-layout summary { color: var(--mp-accent); font-size: 14px; font-weight: 600; line-height: 1.45; min-height: 44px; padding: 12px 0 }
+.editorial-learning .read-lesson h4 { margin: 12px 0 5px; color: var(--mp-ink); font-size: 16px }
+.editorial-learning .hero #contentRoot .read-lesson p { font-size: 16px !important; line-height: 1.7 !important; margin-bottom: 18px; color: var(--mp-ink) !important }
+.editorial-learning .lesson-card .meta { color: var(--mp-muted); display: flex; flex-wrap: wrap; gap: 5px 12px; font: var(--study-mono); letter-spacing: .04em; text-transform: uppercase }
+.editorial-learning .lesson-card .tag { color: var(--mp-muted) !important; background: none !important; border-radius: 0 }
+.editorial-learning .lesson-card .tag + .tag { border-inline-start: 1px solid var(--mp-line); padding-inline-start: 12px }
+.editorial-learning .lesson-card [data-lesson] { margin-top: 10px !important }
+
+/* Review tools and reference tables. */
+.editorial-learning .study-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 0; border-top: 1px solid var(--mp-line) }
+.editorial-learning .study-status { font-size: 13px; margin-inline-end: auto; color: var(--mp-muted); font-variant-numeric: tabular-nums }
+.editorial-learning #contentRoot .study-notes[open] { flex-basis: 100% }
+.editorial-learning .study-notes .grid, .editorial-learning .rubric-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,200px),1fr)); gap: 16px; margin: 12px 0 }
+.editorial-learning .study-notes .card { padding: 14px; border: 1px solid var(--mp-line) }
+.editorial-learning #contentRoot .study-notes h3, .editorial-learning #contentRoot .rubric h3 { font-size: 16px; margin-bottom: 10px }
+.editorial-learning .quiz-card, .editorial-learning .rubric { padding: 18px 0; border-top: 1px solid var(--mp-line) }
+.editorial-learning #contentRoot .quiz-card h3 { font-size: 17px; line-height: 1.45 }
+.editorial-learning .options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px }
+.editorial-learning .opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--mp-line);
+  border-radius: 2px;
+  padding: 10px 14px;
+  min-height: 44px;
+  color: var(--mp-ink);
+  background: var(--mp-panel);
+  text-align: start;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.editorial-learning .opt-letter { font: var(--study-mono); color: var(--mp-muted) }
+.editorial-learning .opt[aria-disabled=true] { cursor: default }
+.editorial-learning .opt.is-correct, .editorial-learning button.opt:not([aria-disabled]):hover { border-color: var(--mp-accent); background: var(--study-tint) }
+.editorial-learning .opt.is-wrong { border-color: var(--study-wrong) }
+.editorial-learning .answer { padding: 12px 0; color: var(--mp-muted); font-size: 14px }
+.editorial-learning .study-result { display: block; color: var(--mp-accent) }
+.editorial-learning .quiz-card:has(.is-wrong) .study-result { color: var(--study-wrong) }
+
+@media (max-width: 860px) {
+  .editorial-learning .study-layout { grid-template: "markets" auto "sections" auto "reader" auto "meta" auto / minmax(0, 1fr) }
+  .editorial-learning .lesson-card { grid-template-columns: 1fr; gap: 10px }
+  .editorial-learning .lesson-head { display: flex; gap: 12px; align-items: center }
+  .editorial-learning .lesson-head::before { font-size: 17px }
+  .editorial-learning #kpis { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1px; background: var(--mp-line); border: 1px solid var(--mp-line) }
+  .editorial-learning #kpis .kpi { border: 0; background: var(--mp-panel) }
+  .editorial-learning #kpis .kpi:last-child:nth-child(odd) { grid-column: 1 / -1 }
+}
+@media (max-width: 600px) {
+  .editorial-learning .hero #pageDesc { margin-bottom: 15px !important }
+  .editorial-learning .study-hint { display: none }
+  /* The market title and active tab already identify the panel on narrow screens. */
+  .editorial-learning #contentRoot .panel:first-child h2 { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
+  .editorial-learning #contentRoot .panel:first-child p { margin-inline-end: auto }
+  .editorial-learning .study-toolbar .study-status { flex: 1 0 132px }
+  .editorial-learning #contentRoot .panel p a { min-height: 44px }
+  .editorial-learning #contentRoot .panel:has(+ .study-toolbar) { padding-bottom: 0 }
+  .editorial-learning #contentRoot .panel + .study-toolbar { border-top: 0 }
+  .editorial-learning .study-layout .study-action { min-height: 44px }
+  .editorial-learning .study-layout .chip:focus-visible { outline-offset: -3px !important }
+  html body.editorial-learning .resource-wayfinding nav { display: flex; order: 0; width: auto; flex: none }
+  html body.editorial-learning main .resource-wayfinding > div { justify-content: flex-end; gap: 10px }
+  html body.editorial-learning main .resource-wayfinding { gap: 2px 10px; font-size: 11px }
+  .editorial-learning .hero .editorial-label a { padding-block: 10px; margin-block: -7px }
+  .editorial-learning #contentRoot .panel { gap: 4px 12px; padding: 10px 0 }
+  .editorial-learning .options { grid-template-columns: 1fr; gap: 6px }
+  .editorial-learning .study-layout .btn { min-height: 44px }
+}

@@ -91,8 +91,10 @@
 <!-- FYNX ADSENSE VERIFICATION START -->
 <meta name="google-adsense-account" content="ca-pub-8416444551809049">
 <!-- FYNX ADSENSE VERIFICATION END -->
+<link rel="stylesheet" href="/assets/css/market-research-tools.css?v=20261231-1">
+<link rel="stylesheet" href="/assets/css/market-pages.css?v=20261231-1">
 </head>
-<body data-fynx-layout="standalone" data-fynx-section="MARKETS">
+<body data-market-view="historical-data" data-fynx-layout="standalone" data-fynx-section="MARKETS" class="fynx-market-page">
 <!-- company-products:launch:start --><div id="fynx-products-launch" class="fp-launch"><a class="fp-trigger" data-company-products-open href="/products" aria-label="FYNX: Company & Products"><span class="fp-trigger-full">FYNX Products</span><span class="fp-trigger-short">Products</span><span aria-hidden="true">⌄</span></a></div><!-- company-products:launch:end -->
 <div class="fw-compact" role="banner"><a class="terminal-brand" href="/" aria-label="FYNX Finance World home">FYNX</a><a class="terminal-account-profile" href="/profile">My Account</a></div><header>
   <div class="nav">
@@ -123,7 +125,7 @@
       <p class="desc">Explore price history by market and timeframe. Charts are supplied by TradingView; exchange data may be delayed.</p>
 
       <div class="tool">
-        <select id="asset" aria-label="Market">
+        <label>Market<select id="asset" aria-label="Market">
           <option>EUR/USD</option>
           <option>GBP/USD</option>
           <option>USD/JPY</option>
@@ -132,13 +134,13 @@
           <option>Gold</option>
           <option>S&P 500</option>
           <option>Apple (AAPL)</option>
-        </select>
-        <select id="period" aria-label="Historical period">
+        </select></label>
+        <label>Period<select id="period" aria-label="Historical period">
           <option>1 Week</option>
           <option>1 Month</option>
           <option>3 Months</option>
           <option>1 Year</option>
-        </select>
+        </select></label>
         <button class="btn" type="button" id="histApply">Show chart</button>
       </div>
 
@@ -158,6 +160,7 @@
         <a class="hist-chart-skip" href="#histRelated">Skip chart to related research</a>
       </div>
       <div id="histWidget"></div>
+      <p class="hist-fallback">TradingView could not open this chart. Check your connection and <a href="#histApply">retry with Show chart</a>.</p>
     </section>
   </div>
 <div id="histRelated" tabindex="-1" role="group" aria-label="Related market research">
@@ -259,6 +262,7 @@
   }
   function renderWidget(theme){
     const request=++generation;
+    wrap.hidden=false;
     stopFrameWatch();
     const selection=applied.period+" view for "+applied.asset;
     result.textContent="Requested "+selection+". TradingView chart data may be delayed.";
@@ -278,7 +282,7 @@
     frameTimer=setTimeout(()=>{
       if(request!==generation)return;
       frameTimer=null;
-      if(!checkFrame())result.textContent="The TradingView chart for "+selection+" has not appeared yet. Choose Show chart to retry, or see connection help below.";
+      if(!checkFrame())result.textContent="The TradingView chart for "+selection+" has not appeared yet. Choose Show chart to retry.";
     },15000);
     const s=document.createElement("script");
     s.src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
@@ -286,7 +290,8 @@
     s.onerror=()=>{
       if(request!==generation)return;
       stopFrameWatch();
-      result.textContent="Could not load the TradingView chart for "+selection+". Choose Show chart to retry, or see connection help below.";
+      wrap.hidden=true;
+      result.textContent="Could not load the TradingView chart for "+selection+". Choose Show chart to retry.";
     };
     s.textContent=JSON.stringify({
       autosize:true,symbol:symbols[applied.asset],range:ranges[applied.period],interval:"D",timezone:"Etc/UTC",

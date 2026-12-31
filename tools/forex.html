@@ -279,8 +279,10 @@
 <!-- FYNX ADSENSE VERIFICATION START -->
 <meta name="google-adsense-account" content="ca-pub-8416444551809049">
 <!-- FYNX ADSENSE VERIFICATION END -->
+<link rel="stylesheet" href="/assets/css/calculator-pages.css?v=20261231-1">
+<link rel="stylesheet" href="/assets/css/market-pages.css?v=20261231-1">
 </head>
-<body data-fynx-layout="standalone" data-fynx-section="TOOLS">
+<body data-fynx-layout="standalone" data-fynx-section="TOOLS" class="fynx-market-page">
 <a class="discovery-skip forex-skip" href="#forex-calculators">Skip to forex calculators</a>
 <!-- company-products:launch:start --><div id="fynx-products-launch" class="fp-launch"><a class="fp-trigger" data-company-products-open href="/products" aria-label="FYNX: Company & Products"><span class="fp-trigger-full">FYNX Products</span><span class="fp-trigger-short">Products</span><span aria-hidden="true">⌄</span></a></div><!-- company-products:launch:end -->
 <div class="animated-bg">
@@ -294,24 +296,23 @@
       <div class="brand"><i class="fas fa-chart-line"></i> FYNX Tools</div>
       <div style="display:flex;gap:.6rem;flex-wrap:wrap;justify-content:flex-end">
         <a href="../#tools"><i class="fas fa-arrow-left"></i> Back</a>
-        <a href="../"><i class="fas fa-house"></i> Home</a>
       </div>
     </div>
   </header>
 
-  <main>
+  <main class="calculator-page">
 <!-- discovery-crumb:start --><div class="resource-wayfinding"><nav aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/explore?category=Tools">Tools</a></nav><div><a href="/explore">Find a resource</a><button type="button" data-save-resource>Save resource</button></div></div><!-- discovery-crumb:end -->
 <section class="hero" id="forex-calculators" tabindex="-1" aria-labelledby="forex-calculators-title">
       <h1 id="forex-calculators-title">Forex Calculator</h1>
       <p>Plan your forex trade with the position size and pip calculators.</p>
 
       <div class="panel-grid">
-        <div class="panel">
+        <div class="panel" id="calc-inputs" tabindex="-1">
           <h2>Position size</h2>
           <p class="muted">Estimate trade size from your account balance, risk and stop distance.</p>
           <a class="btn forex-tool-link" href="position-size">Open position size calculator</a>
         </div>
-        <div class="panel">
+        <div class="panel" id="calc-results" tabindex="-1">
           <h2>Pip value</h2>
           <p class="muted">Estimate the value of a pip for your currency pair, position size and account currency.</p>
           <a class="btn forex-tool-link" href="pip">Open pip calculator</a>

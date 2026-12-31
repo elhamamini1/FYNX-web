@@ -3,10 +3,10 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const html=fs.readFileSync(process.env.CURATED_TEST_HTML||path.join(__dirname,'../tools/recent-topics-discussed.html'),'utf8');
 const script=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]).find(s=>s.includes("querySelectorAll('[data-save-topic]')"));
 const expected=[
- ['How policy rates shape market expectations','interest-rates.html'],
- ['Currency policy and yen volatility','../markets/currencies.html'],
- ['Bitcoin demand and market participation','../markets/crypto.html'],
- ['Equity leadership and sector rotation','../news/heatmap.html'],
+ ['How policy rates shape market expectations','interest-rates'],
+ ['Currency policy and yen volatility','../markets/currencies'],
+ ['Bitcoin demand and market participation','../markets/crypto'],
+ ['Equity leadership and sector rotation','../news/heatmap'],
 ];
 function fixture({seed,failRead=false}={}){
  const dom=new JSDOM(html,{url:'https://www.fynxfinanceworld.com/tools/recent-topics-discussed.html',runScripts:'outside-only'});
@@ -75,5 +75,27 @@ test('unreadable storage still leaves named links and controls usable',()=>{
   assert.equal(f.buttons[3].getAttribute('aria-pressed'),'false');
   f.buttons[3].click();
   assert.equal(f.buttons[3].getAttribute('aria-pressed'),'true');
+ }finally{f.close();}
+});
+test('category and saved views preserve independent browser selections and announce empty states',()=>{
+ const f=fixture({seed:{'fynx_saved_topic-2':'true'}});
+ try{
+  const filter=key=>f.doc.querySelector('[data-topic-filter="'+key+'"]');
+  const visible=()=>[...f.doc.querySelectorAll('article:not([hidden])')].map(node=>node.dataset.sector);
+  assert.equal(filter('all').parentElement.hidden,false);
+  for(const sector of ['macro','forex','crypto','equities']){
+   filter(sector).click();
+   assert.deepEqual(visible(),[sector]);
+   assert.equal(filter(sector).getAttribute('aria-pressed'),'true');
+  }
+  filter('saved').click();
+  assert.deepEqual(visible(),['crypto']);
+  f.buttons[2].focus();
+  f.buttons[2].click();
+  assert.deepEqual(visible(),[]);
+  assert.equal(f.doc.activeElement,filter('saved'));
+  assert.match(f.doc.getElementById('topic-count').textContent,/No saved topics/);
+  filter('all').click();
+  assert.equal(visible().length,4);
  }finally{f.close();}
 });

@@ -87,8 +87,10 @@
 <!-- FYNX ADSENSE VERIFICATION START -->
 <meta name="google-adsense-account" content="ca-pub-8416444551809049">
 <!-- FYNX ADSENSE VERIFICATION END -->
+<link rel="stylesheet" href="/assets/css/market-research-tools.css?v=20261231-1">
+<link rel="stylesheet" href="/assets/css/market-pages.css?v=20261231-1">
 </head>
-<body data-fynx-layout="standalone" data-fynx-section="MARKETS">
+<body data-market-view="crypto" data-fynx-layout="standalone" data-fynx-section="MARKETS" class="fynx-market-page">
 <!-- company-products:launch:start --><div id="fynx-products-launch" class="fp-launch"><a class="fp-trigger" data-company-products-open href="/products" aria-label="FYNX: Company & Products"><span class="fp-trigger-full">FYNX Products</span><span class="fp-trigger-short">Products</span><span aria-hidden="true">⌄</span></a></div><!-- company-products:launch:end -->
 <div class="animated-bg"><div class="grid-overlay"></div><div class="orb orb1"></div><div class="orb orb2"></div></div>
   <div class="fw-compact" role="banner"><a class="terminal-brand" href="/" aria-label="FYNX Finance World home">FYNX</a><a class="terminal-account-profile" href="/profile">My Account</a></div><header>
@@ -119,14 +121,7 @@
       <div class="card">
         <div class="eyebrow"><i class="fas fa-coins"></i> Crypto Dashboard</div>
         <h1>Cryptocurrency Charts and Market Overview</h1>
-        <p class="desc">Use this page to watch BTC, ETH, SOL, XRP and the broader crypto market in one clean workspace.</p>
-        <p style="margin-top:1rem"><a class="btn" href="/crypto">Open the Crypto Desk: on-chain charts, funding, whales and ETFs →</a></p>
-        <div class="coins">
-          <div class="coin"><strong>Bitcoin</strong><span>Store of value / market leader</span></div>
-          <div class="coin"><strong>Ethereum</strong><span>Smart contracts / ecosystem leader</span></div>
-          <div class="coin"><strong>Solana</strong><span>High-speed ecosystem</span></div>
-          <div class="coin"><strong>XRP</strong><span>Payments / large-cap watchlist</span></div>
-        </div>
+        <p class="desc">Compare the market screener with Bitcoin and Ethereum price charts. TradingView data may be delayed.</p>
       </div>
       <div class="card">
         <p class="widget-status" id="cryptoScreenerStatus" role="status" aria-atomic="true">Crypto quotes need TradingView and JavaScript.</p>
@@ -136,12 +131,12 @@
 
     <section class="grid-2" style="margin-top:1rem">
       <div class="card">
-        <h2 style="margin-bottom:1rem">BTC Chart</h2>
+        <h2 id="btc-chart" style="margin-bottom:1rem">BTC Chart</h2>
         <p class="widget-status" id="btcChartStatus" role="status" aria-atomic="true">The BTC chart needs TradingView and JavaScript.</p>
         <div class="widget" id="btcChart"></div>
       </div>
       <div class="card">
-        <h2 style="margin-bottom:1rem">ETH Chart</h2>
+        <h2 id="eth-chart" style="margin-bottom:1rem">ETH Chart</h2>
         <p class="widget-status" id="ethChartStatus" role="status" aria-atomic="true">The ETH chart needs TradingView and JavaScript.</p>
         <div class="widget" id="ethChart"></div>
       </div>
@@ -170,6 +165,7 @@
       const wrap = document.getElementById(containerId);
       const status = document.getElementById(containerId + "Status");
       stopWidgetWatch.get(containerId)?.();
+      wrap.hidden = false;
       const innerId = containerId === "cryptoScreener" ? "crypto_screener_inner" : containerId + "_inner";
       wrap.innerHTML = '<div class="tradingview-widget-container" style="height:100%;width:100%"><div id="'+innerId+'" style="height:100%;width:100%"></div></div>';
       const host = wrap.querySelector(".tradingview-widget-container");
@@ -187,6 +183,7 @@
       function checkFrame(){
         if(!isCurrent() || !host.querySelector("iframe"))return false;
         stop();
+        wrap.hidden = false;
         status.textContent = name + " frame opened. TradingView data may be delayed.";
         return true;
       }
@@ -202,6 +199,7 @@
       s.onerror = () => {
         if(!isCurrent() || checkFrame())return;
         stop();
+        wrap.hidden = true;
         status.textContent = "Could not open the " + label + ". See connection help below or reload to retry.";
       };
       s.src = "https://s3.tradingview.com/external-embedding/" + scriptName;
