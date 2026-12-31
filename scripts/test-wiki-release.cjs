@@ -29,7 +29,14 @@ for (const row of index) {
 }
 for (const file of ['learn.html','finance-map.html','trading-glossary.html','assets/js/terminal-header.js']) assert(read(file).includes('/wiki'),file);
 for (const r of library.filter(r=>r.url.startsWith('/wiki'))) assert(wiki.includes(r.url),r.url);
-assert(library.some(r=>r.url==='/wiki'));
+const publishedWiki=library.find(r=>r.url==='/wiki');
+assert.equal(publishedWiki.wikiIndex,'/'+indexFile);
+assert.deepEqual(publishedWiki.wikiTerms,index.filter(row=>row.source==='Finance Map').map(row=>[row.slug,row.title]));
+for (const [slug] of publishedWiki.wikiTerms) {
+  const html=read('finance-map/'+slug+'.html');
+  assert.equal(html.match(/data-wiki-term-controls/g)?.length,1,slug);
+  assert.equal(html.match(/src="\/assets\/js\/discovery\.js/g)?.length,1,slug);
+}
 const missing=['/wiki/unknown-invalid-slug'];
 for (const file of fs.readdirSync(path.resolve(__dirname,'../content/wiki')).filter(f=>f.endsWith('.json'))) {
   const a=require('../content/wiki/'+file);

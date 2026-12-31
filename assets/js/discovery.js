@@ -20,7 +20,16 @@
         if(!Array.isArray(rows)||!rows.length||rows.some(row=>!row||typeof row.url!=='string'||!safePath.test(row.url)||typeof row.title!=='string'||!row.title.trim())) {
           throw new Error('Resource index unavailable');
         }
-        return rows.map(row=>({...row,url:normalizeResource(row.url)}));
+        const resources=rows.map(row=>({...row,url:normalizeResource(row.url)}));
+        const terms=rows.find(row=>row.url==='/wiki')?.wikiTerms;
+        if(Array.isArray(terms))for(const entry of terms){
+          if(!Array.isArray(entry))continue;
+          const [slug,title]=entry;
+          if(typeof slug==='string'&&/^[a-z0-9-]+$/.test(slug)&&typeof title==='string'&&title.trim()){
+            resources.push({url:'/finance-map/'+slug,title});
+          }
+        }
+        return resources;
       });
     const timeout=new Promise((_,reject)=>{
       timeoutId=setTimeout(()=>{
@@ -67,7 +76,7 @@
   const saveURL=button=>normalizeResource(button.dataset.saveResource||canonicalPath);
   function updateSaves(){document.querySelectorAll('[data-save-resource]').forEach(button=>{
     const active=saved.has(saveURL(button));button.setAttribute('aria-pressed',String(active));
-    button.textContent=button.closest('.discovery-card')?(active?'✓':'＋'):(active?'Saved':'Save resource');
+    button.textContent=button.closest('.discovery-card')?(active?'✓':'＋'):(active?'Saved':button.closest('[data-wiki-term-controls]')?'Save term':'Save resource');
     const card=button.closest('.discovery-card');if(card)button.setAttribute('aria-label',`${active?'Remove saved':'Save'} ${card.querySelector('h2').textContent.replace('↗︎','').trim()}`);
   });}
   let filterLibrary=()=>{};
@@ -98,9 +107,10 @@
         const rows=await index();
         if(!rows.some(row=>row.url===url)){announce('This resource cannot be saved right now. Please try again.');return;}
       }
+      if(!active&&saved.size>=100){announce('Your list has 100 bookmarks. Remove one before saving another.');return;}
       if(active)saved.delete(url);else saved.add(url);
       const persisted=write(savedKey,[...saved]);updateSaves();filterLibrary();renderWorkspace();
-      announce(persisted?(active?'Removed from saved resources.':'Saved. Find it in your workspace or the Saved filter.'):(active?'Removed for this visit. Browser storage is unavailable.':'Saved for this visit. Browser storage is unavailable.'));
+      announce(persisted?(active?'Removed from saved resources.':(button.closest('[data-wiki-term-controls],.wiki-save')?'Saved to your Wiki reading list.':'Saved. Find it in your workspace or the Saved filter.')):(active?'Removed for this visit. Browser storage is unavailable.':'Saved for this visit. Browser storage is unavailable.'));
     }finally{
       pendingSaves.delete(url);setSavePending(url,false);
     }
@@ -262,8 +272,11 @@
     const host=document.querySelector('[data-workspace-saved]');if(!host)return;
     const recent=document.querySelector('[data-workspace-recent]'), generation=++workspaceRender;
     const savedURLs=[...saved], recentURLs=recent&&window.FynxConsent?.allows('personalization')?read(recentKey):[];
-    const rows=await index();const byURL=new Map(rows.map(r=>[r.url,r]));
-    const hasStories=savedURLs.some(storyPath)||recentURLs.some(storyPath);
+    const shelf=host.closest('.wiki-shelf');
+    const inWiki=url=>/^\/(?:wiki|finance-map)\//.test(url);
+    const rows=shelf&&![...savedURLs,...recentURLs].some(inWiki)?[]:await index();
+    const byURL=new Map(rows.map(r=>[r.url,r]));
+    const hasStories=!shelf&&(savedURLs.some(storyPath)||recentURLs.some(storyPath));
     const current=rows.length&&hasStories?await currentStoryPaths().catch(()=>null):null;
     if(generation!==workspaceRender)return;
     const byStory=new Map(rows.filter(r=>storyPath(r.url)).map(r=>[storyPath(r.url),r]));
@@ -293,7 +306,7 @@
           const row=byURL.get(url)||(canonical&&byStory.get(canonical));
           if(row&&!links.has(canonical||url))links.set(canonical||url,row.title);
         });
-        [...links].slice(0,6).forEach(([href,title])=>{const a=document.createElement('a');a.href=href;a.textContent=title;node.append(a);});
+        [...links].slice(0,shelf?100:6).forEach(([href,title])=>{const a=document.createElement('a');a.href=href;a.textContent=title;node.append(a);});
         if(hiddenStory){
           const p=document.createElement('p');p.setAttribute('role','status');
           p.textContent=current?'Some saved stories are no longer listed in Intelligence.':'Saved story links could not be verified. Try again.';
@@ -307,13 +320,35 @@
         if(control){if(control.tagName==='P')control.tabIndex=-1;control.focus();}
       }
     };
+    if(shelf){
+      render(host,savedURLs.filter(inWiki).reverse(),'No saved readings yet.');
+      render(recent,recentURLs.filter(inWiki),window.FynxConsent?.allows('personalization')?'No recent readings.':'Recent reading is off. Enable personalization to keep a history.');
+      return;
+    }
     render(host,savedURLs,'Save tools and lessons from the resource library to keep them here.');
     render(recent,recentURLs,'Your recently opened resources will appear here.');
   }
   // Store resource paths only. Never record account pages, queries, inputs or trade data.
   const pathname=normalizeResource(location.pathname);
+  const termControls=document.querySelector('[data-wiki-term-controls]');
+  if(termControls&&/^\/finance-map\/[a-z0-9-]+$/.test(pathname)){
+    const button=document.createElement('button');button.className='ft-button ft-map';button.type='button';
+    button.dataset.saveResource=pathname;
+    const shelf=document.createElement('a');shelf.href='/wiki#reading-list';shelf.className='ft-button ft-map';shelf.textContent='Reading list';
+    termControls.replaceWith(button,shelf);
+    button.setAttribute('data-wiki-term-controls','');
+  }
+  const shelf=document.querySelector('details.wiki-shelf');
+  if(shelf){shelf.hidden=false;if(location.hash==='#reading-list'){shelf.open=true;shelf.scrollIntoView();}}
   // Recent items are optional storage: only after a yes to personalization (consent.js).
-  if(window.FynxConsent?.allows('personalization')&&/^\/(tools|learn\/lessons|markets)\//.test(pathname))index().then(rows=>{if(rows.some(r=>r.url===pathname))write(recentKey,[pathname,...read(recentKey).filter(x=>x!==pathname)].slice(0,8));});
+  if(window.FynxConsent?.allows('personalization')&&(/^\/(tools|learn\/lessons|markets)\//.test(pathname)||termControls||document.querySelector('.wiki-save'))){
+    index().then(rows=>{
+      // Consent may have been revoked while the publication index was loading.
+      if(window.FynxConsent?.allows('personalization')&&rows.some(r=>r.url===pathname)){
+        write(recentKey,[pathname,...read(recentKey).filter(x=>x!==pathname)].slice(0,8));
+      }
+    });
+  }
   window.addEventListener('storage',event=>{
     // clear() reports a null key; another tab can also update the recent list.
     // Re-read persisted state rather than leaving the workspace visually stale.

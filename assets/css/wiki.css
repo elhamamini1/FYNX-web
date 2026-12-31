@@ -448,3 +448,9 @@ footer .fw{position:absolute;bottom:-.32em;right:-.17em;font-size:clamp(210px,22
 .wiki-answer strong{color:var(--accent);font-size:14px}.wiki-answer p{white-space:pre-line;font:20px/1.55 var(--serif);margin:12px 0}
 .wiki-coverage{border-left:2px solid var(--gold);margin-top:20px;padding:6px 16px;font:16px/1.5 Inter,Arial,sans-serif}
 .wiki-coverage small{display:block;color:var(--muted);margin-bottom:5px}.wiki-coverage a{color:var(--accent);font-weight:600}
+
+.wiki-shelf{border-block:1px solid var(--line);padding:16px 0}
+.wiki-shelf summary{cursor:pointer;font-size:20px;font-weight:600}
+.wiki-shelf .pair{margin-block:16px}
+.wiki-shelf a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.wiki-shelf .pair a{display:block;min-height:44px;padding:10px 0;overflow-wrap:anywhere}
