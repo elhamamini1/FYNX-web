@@ -39,6 +39,88 @@
   const BUCKETS = [['Not due', -Infinity, 0], ['1 to 30 days late', 1, 30], ['31 to 60 days late', 31, 60], ['61 to 90 days late', 61, 90], ['Over 90 days late', 91, Infinity]];
   const aging = rows => BUCKETS.map(([name, lo, hi]) => { const list = rows.filter(r => r.late >= lo && r.late <= hi); return {name, count: list.length, amount: sum(list, r => r.amount)}; });
 
+  // Keep ratios with intentionally undefined denominators distinct from
+  // arithmetic overflows, including saved scenarios containing very small values.
+  const checked = result => Object.values(result).every(v => v === null || num(v))
+    ? result : {error: 'This result is outside the display range. Check the amounts and units.'};
+
+  // The amount, rate and time are known. Solve for the other end of one cash flow.
+  function lumpSum({amount, rate, years, known}) {
+    if (![amount, rate, years].every(num) || amount <= 0 || rate <= -100 || years < 0 ||
+        years > 100 || !Number.isInteger(years) || !['present', 'future'].includes(known))
+      return {error: 'Check the amount, rate, full years and payment date.'};
+    const factor = (1 + rate / 100) ** years;
+    const present = known === 'present' ? amount : amount / factor;
+    const future = known === 'future' ? amount : amount * factor;
+    if (![present, future].every(x => num(x) && x >= 0.005 && x < 1e15))
+      return {error: 'The result is too small or large to display. Shorten the term or change the rate.'};
+    return {present, future, difference: future - present};
+  }
+
+  // One initial investment. Any distributions are retained as cash through the end.
+  function holdingGrowth({cost, ending, distributions, years}) {
+    if (![cost, ending, distributions, years].every(num) || cost <= 0 || ending < 0 || distributions < 0 || years <= 0)
+      return {error: 'Enter a positive cost and holding period, with nonnegative closing value and income.'};
+    const proceeds = ending + distributions, gain = proceeds - cost;
+    const roi = gain / cost * 100, cagr = ((proceeds / cost) ** (1 / years) - 1) * 100;
+    if (![roi, cagr].every(x => num(x) && Math.abs(x) < 1e12))
+      return {error: 'This change is too large to annualize. Check the holding period and amounts.'};
+    return {proceeds, gain, roi, cagr};
+  }
+
+  // Each purchase is made at the supplied execution price. The fee comes out of the budget.
+  function averageCost({budget, fee, prices}) {
+    if (!num(budget) || !num(fee) || fee < 0 || budget <= fee)
+      return {error: 'The amount per purchase must exceed the transaction fee.'};
+    if (!Array.isArray(prices) || prices.length < 2 || prices.length > 60 ||
+        prices.some(row => !num(row?.price) || row.price <= 0))
+      return {error: 'Supply 2 to 60 positive purchase prices in order.'};
+    let shares = 0;
+    const rows = prices.map(({price}, i) => {
+      const bought = (budget - fee) / price;
+      shares += bought;
+      const paid = (i + 1) * budget;
+      return {price, bought, shares, paid, cost: paid / shares, value: shares * price};
+    });
+    if (rows.some(r => ![r.shares, r.value, r.cost].every(x => num(x) && x < 1e15)))
+      return {error: 'The position is too large to display. Check the units and purchase prices.'};
+    const last = rows.at(-1);
+    return {rows, ...last, fees: prices.length * fee, gain: last.value - last.paid};
+  }
+
+  function salary({basis, amount, hours, weeks}) {
+    if (![amount, hours, weeks].every(num) || amount < 0 || hours <= 0 || hours > 168 ||
+        weeks <= 0 || weeks > 52 || !['hour', 'week', 'month', 'year'].includes(basis))
+      return {error: 'Check your pay, hours per paid week and paid weeks per year.'};
+    const annual = amount * {hour: hours * weeks, week: weeks, month: 12, year: 1}[basis];
+    return checked({annual, monthly: annual / 12, weekly: annual / weeks, hourly: annual / weeks / hours});
+  }
+
+  function liquidity({assets, liabilities}) {
+    if (![assets, liabilities].every(num) || assets < 0 || liabilities < 0)
+      return {error: 'Use current assets and liabilities as positive balances or zero.'};
+    return checked({working: assets - liabilities, current: liabilities ? assets / liabilities : null});
+  }
+
+  // Estimate after-tax operating profit without assuming an immediate tax benefit on a loss.
+  function profitability({sales, ebit, da, net, tax, assets, invested}) {
+    if (![sales, ebit, da, net, tax, assets, invested].every(num) || sales <= 0 || da < 0 ||
+        tax < 0 || tax > 100 || assets <= 0)
+      return {error: 'Use positive sales and average assets, nonnegative D&A and a tax rate from 0 to 100%.'};
+    const nopat = ebit - Math.max(0, ebit) * tax / 100;
+    return checked({nopat, ebitda: ebit + da, operating: ebit / sales * 100, margin: net / sales * 100,
+      roa: net / assets * 100, roic: invested > 0 ? nopat / invested * 100 : null});
+  }
+
+  function enterprise({common, preferred, minority, debt, cash, assets, equity}) {
+    if (![common, preferred, minority, debt, cash, assets, equity].every(num) ||
+        Math.min(common, preferred, minority, debt, cash) < 0 || assets <= 0 || cash > assets)
+      return {error: 'Use nonnegative market values, debt and cash. Cash cannot exceed total assets.'};
+    const netDebt = debt - cash;
+    return checked({netDebt, ev: common + preferred + minority + netDebt, debtRatio: debt / assets * 100,
+      leverage: equity > 0 ? debt / equity : null});
+  }
+
   // ==== Company value ===============================================================================================
   /* Free cash flow to the firm. Growth moves in a straight line from the first year to the long-run rate. Cash arrives at year end. */
   function dcf({revenue, growth, terminal, margin, tax, reinvest, wacc: k, years, debt, cash, shares}) {
@@ -157,6 +239,7 @@
   const annuityRate = (price, payment, months) => payment * months <= price ? 0 : solve(r => annuityValue(payment, r, months) - price, 0, 1000);
   function utilization(cards) { const list = cards.filter(c => c.limit > 0), owed = sum(list, c => c.balance), limit = sum(list, c => c.limit); return {all: limit ? owed / limit * 100 : null, owed, limit, rows: list.map(c => ({...c, use: c.balance / c.limit * 100}))}; }
 
-  const api = {sum, mean, median, solve, npv, irr, mirr, payback, appraise, capm, unlever, relever, wacc, waccCurve, leverage, financing, waterfall, cycle, freed, orderSize, discountCost, factoring, aging, dcf, impliedGrowth, multiples, payout, gordon, buyback, merger, lbo, round, exit, forecast, hedge, days360, shift, schedule, bondPrice, bondYield, bondRisk, cdf, blackScholes, impliedVol, binomial, random, monteCarlo, forward, currencyForward, curve, swap, fra, black76, creditSwap, performance, align, mix, riskShare, quantile, poolLoss, effective, transfer, debtPath, flatLoan, LIMITS, planLimit, match, annuityValue, annuityRate, utilization};
+  const api = {lumpSum, holdingGrowth, averageCost, salary, liquidity, profitability, enterprise,
+    sum, mean, median, solve, npv, irr, mirr, payback, appraise, capm, unlever, relever, wacc, waccCurve, leverage, financing, waterfall, cycle, freed, orderSize, discountCost, factoring, aging, dcf, impliedGrowth, multiples, payout, gordon, buyback, merger, lbo, round, exit, forecast, hedge, days360, shift, schedule, bondPrice, bondYield, bondRisk, cdf, blackScholes, impliedVol, binomial, random, monteCarlo, forward, currencyForward, curve, swap, fra, black76, creditSwap, performance, align, mix, riskShare, quantile, poolLoss, effective, transfer, debtPath, flatLoan, LIMITS, planLimit, match, annuityValue, annuityRate, utilization};
   root.FynxFinance = api; if (node) module.exports = api;
 })(typeof window === 'undefined' ? globalThis : window);

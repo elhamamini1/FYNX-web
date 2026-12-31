@@ -1,4 +1,4 @@
-/* FYNX Tax Center calculators (tax year 2026). Uses assets/js/tax-engine.js; nothing typed here leaves the browser. */
+/* FYNX Tax Center calculators (2026, plus 2025 for a single sale). Uses assets/js/tax-engine.js; nothing typed here leaves the browser. */
 (function () {
   'use strict';
   const host = document.querySelector('[data-tax-calculators]');
@@ -28,17 +28,18 @@
       ], note: 'Senior, tips and overtime deductions are phased out using AGI as modified AGI. Excludes the alternative minimum tax, refundable credits and state tax.'};
     }},
     {id: 'gains', title: 'Capital gains & crypto gains calculator', fields: [
+      ['jurisdiction', 'Tax jurisdiction', 'jurisdiction', 'us-federal'], ['year', 'Tax year of sale', 'year', '2026'],
       ['status', 'Filing status', 'status', 'single'], ['proceeds', 'Sale proceeds', 'money', '15000'], ['costBasis', 'Cost basis (what you paid, incl. purchase fees)', 'money', '10000'],
       ['fees', 'Selling fees', 'money', '25'], ['acquired', 'Date acquired', 'date', '2025-03-01'], ['sold', 'Date sold', 'date', '2026-06-01'],
       ['wages', 'Your other taxable wages', 'money', '70000']
     ], run: v => {
-      const sale = T.saleGain(v);
-      if (!sale.term) return {error: 'Enter a sale date on or after the purchase date.'};
-      const impact = T.gainImpact({status: v.status, wages: v.wages}, sale.gain, sale.term);
-      return {headline: ['Federal tax on this sale', money(impact.tax)], rows: [
+      const result = T.estimateSale(v);
+      if (result.error) return result;
+      const {sale, impact, source, verified} = result;
+      return {source, verified, headline: [v.year + ' US federal tax change', money(impact.tax)], rows: [
         ['Gain or loss', money(sale.gain)], ['Holding period', sale.term === 'long' ? 'Long term (held more than one year)' : 'Short term (one year or less)'],
         ['Tax as share of the gain', sale.gain > 0 ? pct(impact.rate) : '—'], ['Taxable income without the sale', money(impact.without.taxableIncome)], ['Taxable income with the sale', money(impact.withGain.taxableIncome)]
-      ], note: 'Crypto is property: swaps and spending are sales too. Losses offset gains and up to $3,000 of other income. Includes net investment income tax where it applies.'};
+      ], note: 'Example for one taxable sale and wages only, using the standard deduction. Includes net investment income tax where applicable. Excludes state taxes, wash sales, special rates and carryovers. Losses may offset up to $3,000 of ordinary income ($1,500 if married filing separately).'};
     }},
     {id: 'se', title: 'Self-employment tax calculator', fields: [
       ['profit', 'Net profit (Schedule C)', 'money', '60000'], ['w2', 'W-2 Social Security wages from a job', 'money', '0']
@@ -73,6 +74,12 @@
     const wrap = el('label', 'tx-field'); wrap.append(el('span', '', label));
     let input;
     if (type === 'status') { input = el('select'); for (const [v, l] of STATUS) input.add(new Option(l, v, v === value, v === value)); }
+    else if (type === 'jurisdiction' || type === 'year') {
+      const options = type === 'year' ? [['2026', '2026'], ['2025', '2025']] :
+        [['us-federal', 'United States · Federal'], ['other', 'State or other jurisdiction']];
+      input = el('select');
+      for (const [v, l] of options) input.add(new Option(l, v, v === value, v === value));
+    }
     else if (type === 'freq') { input = el('select'); for (const [v, l] of [['52', 'Weekly'], ['26', 'Every two weeks'], ['24', 'Twice a month'], ['12', 'Monthly']]) input.add(new Option(l, v, v === value, v === value)); }
     else {
       input = el('input'); input.value = value;
@@ -86,7 +93,12 @@
     const v = {}, errors = [];
     for (const [name, label, type] of calc.fields) {
       const raw = form.elements[name].value;
-      if (type === 'status' || type === 'date') { v[name] = raw; continue; }
+      if (type === 'status' || type === 'date' || type === 'jurisdiction') { v[name] = raw; continue; }
+      if (calc.id === 'gains' && type === 'money' &&
+          !/^\$?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(raw.trim())) {
+        errors.push(label + ' must be a nonnegative amount, such as 1000.00. Enter 0 if none.');
+        continue;
+      }
       const x = Number(String(raw).replace(/[$,\s]/g, '') || 0);
       if (!Number.isFinite(x)) { errors.push(label + ' must be a number.'); continue; }
       if ((type === 'money' || type === 'count' || type === 'freq') && x < 0) { errors.push(label + ' cannot be negative.'); continue; }
@@ -114,6 +126,16 @@
       if (r.error) { out.append(el('p', 'tx-error', r.error)); return; }
       const head = el('p', 'tx-headline'); head.append(el('span', '', r.headline[0]), el('strong', '', r.headline[1])); out.append(head);
       const dl = el('dl', 'tx-rows'); for (const [k, val] of r.rows) { const d = el('div'); d.append(el('dt', '', k), el('dd', '', val)); dl.append(d); } out.append(dl);
+      if (r.source) {
+        const note = el('p', 'tx-note', r.note + ' Educational estimate only. ');
+        const source = el('a', '', 'IRS tax tables for ' + v.year);
+        source.href = r.source;
+        const deduction = el('a', '', 'standard deductions');
+        deduction.href = T.Y2026.sources.release;
+        note.append(source, ' and ', deduction, ' · checked ' + r.verified + '.');
+        out.append(note);
+        return;
+      }
       out.append(el('p', 'tx-note', r.note + ' Tax year 2026 figures from IRS Rev. Proc. 2025-32 and the SSA, checked ' + T.Y2026.verified + '. Educational estimate, not tax advice.'));
     };
     form.addEventListener('input', render); form.addEventListener('submit', e => { e.preventDefault(); render(); });
@@ -129,4 +151,5 @@
   host.replaceChildren(tabs, panel);
   const start = Math.max(0, CALCS.findIndex(c => location.hash === '#calc-' + c.id));
   show(start);
+  if (location.hash === '#calc-' + CALCS[start].id) host.scrollIntoView?.({block: 'start'});
 })();

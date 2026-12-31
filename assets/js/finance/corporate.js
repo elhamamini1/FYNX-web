@@ -22,6 +22,31 @@
     add({key: 'sensitivity', title: 'What if things go differently?', intro: 'Change one input at a time to see which one matters most.', fields: {cost: field('Cost today', '200000', {over: true}), units: field('Units sold a year', '5000', {over: true}), price: field('Price for each', '40', {over: true}), variable: field('Cost for each', '22'), fixed: field('Fixed costs a year', '25000', opt), years: whole('Years', '5', {min: 1, max: 40}), tax: rate('Tax, %', '21'), rate: rate('Discount rate, %', '10'), change: rate('Change to test, plus or minus %', '10', {over: true})},
       compute: v => { const value = x => { const dep = x.cost / x.years, profit = x.units * (x.price - x.variable) - x.fixed, flow = profit - Math.max(0, profit - dep) * x.tax / 100; return F.npv(x.rate, [-x.cost, ...Array(x.years).fill(flow)]); }, base = value(v), names = {price: 'Price', units: 'Units sold', variable: 'Cost for each', cost: 'Cost today', fixed: 'Fixed costs', rate: 'Discount rate'}, rows = Object.keys(names).map(k => { const f = s => value({...v, [k]: v[k] * (1 + s * v.change / 100)}), a = f(-1), b = f(1); return {name: names[k], a, b, size: Math.abs(b - a)}; }).sort((a, b) => b.size - a.size), even = F.solve(q => value({...v, units: q}), 0, v.units * 20); return {base, rows, even, worst: value({...v, price: v.price * (1 - v.change / 100), units: v.units * (1 - v.change / 100), variable: v.variable * (1 + v.change / 100)}), best: value({...v, price: v.price * (1 + v.change / 100), units: v.units * (1 + v.change / 100), variable: v.variable * (1 - v.change / 100)})}; },
       view: (r, v) => [figures([['Expected value', big(r.base), null, r.base < 0 ? 'negative' : ''], ['All three go wrong', big(r.worst), 'price, units and cost for each', r.worst < 0 ? 'negative' : ''], ['All three go right', big(r.best)], ['Units to break even', r.even === null ? '—' : num(r.even, 0), 'a year']]), el('h3', null, `If one input moves ${pct(v.change, 0)}`), ranges(r.rows.map(x => [x.name, Math.min(x.a, x.b), Math.max(x.a, x.b)]), ['Expected', r.base], big), note('The line marks the expected value. The longest bar is the input to check most carefully. Equipment is written off evenly for tax.')], summary: r => [['Expected', big(r.base)], ['Worst', big(r.worst)], ['Best', big(r.best)]], csv: r => [['Input', 'Low', 'High'], ...r.rows.map(x => [x.name, M.cents(Math.min(x.a, x.b)), M.cents(Math.max(x.a, x.b))])]});
+    add({
+      key: 'discount', title: 'Present and future value',
+      intro: 'Compare one payment at two dates. Example amounts use a fixed effective annual rate, with no deposits, withdrawals, tax or fees.',
+      fields: {
+        known: W.kit.pick('I know the amount', {present: 'Today', future: 'At the end'}, 'future'),
+        amount: field('Known amount', '1210', {min: 0.01}),
+        rate: rate('Annual rate, %', '10', {min: -50}), years: whole('Full years', '2', {max: 100})
+      },
+      compute: F.lumpSum,
+      view: (r, v) => {
+        const future = v.known === 'present', labels = Array.from({length: v.years + 1}, (_, i) => 'Year ' + i);
+        const factor = '(1 + ' + pct(v.rate, 3) + ')';
+        return [
+          figures([['Present value', money(r.present)], ['Future value', money(r.future)], ['Change', money(r.difference)]]),
+          note(future ? 'Future value = present value × (1 + rate)ⁿ' : 'Present value = future value ÷ (1 + rate)ⁿ',
+            '. Use the rate as a decimal and n as the number of years. ',
+            money(v.amount), future ? ' × ' : ' ÷ ', factor, ' raised to ', String(v.years), ' ≈ ', money(future ? r.future : r.present), '.'),
+          v.years ? chart({labels, label: 'Year', series: [{name: 'Value', values: labels.map((_, i) => r.present * (1 + v.rate / 100) ** i)}],
+            summary: 'Value from ' + money(r.present) + ' now to ' + money(r.future) + ' at the end'}) : null,
+          note(go('Time value of money · OpenStax', 'https://openstax.org/books/principles-finance/pages/7-2-time-value-of-money-tvm-basics'),
+            ' · ', go('Include regular deposits', '/tools/compound'))
+        ];
+      },
+      summary: r => [['Present value', money(r.present)], ['Future value', money(r.future)]]
+    });
     root.append(examples());
   };
 
@@ -36,9 +61,21 @@
   };
 
   pages.leverage = (root, add) => {
+    // A whole-unit threshold must cover the costs. A nearest-integer display
+    // can leave a shortfall. Account for binary noise at exact unit boundaries.
+    const unitsNeeded = n => num(Math.max(n > 0 ? 1 : 0, Math.ceil(n - 4 * Number.EPSILON * n)), 0);
     add({key: 'operating', title: 'How far can sales fall?', fields: {units: field('Units sold a year', '10000', {over: true}), price: field('Price for each', '50', {over: true}), variable: field('Cost for each', '30'), fixed: field('Fixed costs a year', '120000'), interest: field('Interest a year', '30000', opt), tax: rate('Tax, %', '21'), shares: field('Shares', '10000', {over: true})},
-      compute: v => v.price <= v.variable ? {error: 'Each sale loses money, so no volume breaks even. Raise the price or lower the cost.'} : F.leverage(v),
-      view: (r, v) => { const steps = [-30, -20, -10, 0, 10, 20, 30], at = steps.map(s => r.at(v.units * (1 + s / 100))); return [figures([['Break-even', `${num(r.breakeven, 0)} units`, `with interest; ${num(r.operatingBreakeven, 0)} without`], ['Sales can fall', pct(r.safety, 0), 'before operating profit is gone', r.safety < 0 ? 'negative' : ''], ['Operating leverage', times(r.operating), 'profit moves this much more than sales'], ['Total leverage', times(r.total), 'earnings per share against sales'], ['Interest cover', r.coverage === null ? '—' : times(r.coverage), 'operating profit ÷ interest'], ['Earnings per share', money(r.eps)]]), table('If sales change', [['Sales'], ['Operating profit', true], ['Net profit', true], ['Per share', true]], steps.map((s, i) => [`${s > 0 ? '+' : s < 0 ? '−' : ''}${Math.abs(s)}%`, big(at[i].ebit), big(at[i].net), money(at[i].eps)]))]; }, summary: r => [['Break-even units', num(r.breakeven, 0)], ['Operating leverage', times(r.operating)], ['EPS', money(r.eps)]]});
+      compute: v => {
+        if (v.price <= v.variable) return {error: 'Use a selling price above the variable cost to calculate the break-even point.'};
+        const result = F.leverage(v);
+        if (!Number.isSafeInteger(Math.ceil(result.breakeven))) return {error: 'Too many units to display. Check the contribution per sale.'};
+        return result;
+      },
+      view: (r, v) => { const steps = [-30, -20, -10, 0, 10, 20, 30], at = steps.map(s => r.at(v.units * (1 + s / 100))); return [figures([['Break-even', `${unitsNeeded(r.breakeven)} units`, `with interest, ${unitsNeeded(r.operatingBreakeven)} without`], ['Sales can fall', pct(r.safety, 0), 'before operating profit is gone', r.safety < 0 ? 'negative' : ''], ['Operating leverage', times(r.operating), 'profit moves this much more than sales'], ['Total leverage', times(r.total), 'earnings per share against sales'], ['Interest cover', r.coverage === null ? '—' : times(r.coverage), 'operating profit ÷ interest'], ['Earnings per share', money(r.eps)],
+        ['Variable cost ratio', pct(v.variable / v.price * 100, 2), 'variable cost ÷ selling price'],
+        ['Contribution margin', pct((v.price - v.variable) / v.price * 100, 2), 'share available for fixed costs and profit']]),
+        note('Divide fixed costs plus interest by the selling price less the cost per unit. Round up to a whole unit to cover both costs.'),
+        table('If sales change', [['Sales'], ['Operating profit', true], ['Net profit', true], ['Per share', true]], steps.map((s, i) => [`${s > 0 ? '+' : s < 0 ? '−' : ''}${Math.abs(s)}%`, big(at[i].ebit), big(at[i].net), money(at[i].eps)]))]; }, summary: r => [['Break-even units', unitsNeeded(r.breakeven)], ['Operating leverage', times(r.operating)], ['EPS', money(r.eps)]]});
     add({key: 'funding', title: 'Raise money with debt or shares?', fields: {ebit: field('Operating profit a year', '2000000', {over: true}), interest: field('Interest now', '200000', opt), shares: field('Shares now', '1000000', {over: true}), tax: rate('Tax, %', '21'), raise: field('Money to raise', '5000000', {over: true}), rate: rate('Interest rate on new debt, %', '8'), price: field('Price of a new share', '20', {over: true})},
       compute: v => F.financing(v), view: (r, v) => { const e = Array.from({length: 9}, (_, i) => v.ebit * (.25 + i * .1875)), both = e.map(r.at); return [figures([[r.debt > r.equity ? 'Debt gives higher earnings per share' : 'Shares give higher earnings per share', money(Math.max(r.debt, r.equity)), `against ${money(Math.min(r.debt, r.equity))}`], ['The two are equal at', big(r.equal), 'operating profit'], ['New shares', num(r.newShares, 0)], ['Interest cover with debt', times(v.ebit / (v.interest + r.newInterest))]]), chart({labels: e.map(short), label: 'Operating profit', series: [{name: 'With debt', values: both.map(x => x[0])}, {name: 'With new shares', values: both.map(x => x[1])}], format: x => money(x), axis: x => money(x), summary: 'Earnings per share with debt or new shares'}), note('Higher earnings per share is not free: debt must be paid in a bad year. Look at where operating profit could fall to.')]; }, summary: r => [['EPS with debt', money(r.debt)], ['EPS with shares', money(r.equity)], ['Equal at', big(r.equal)]]});
     add({key: 'recovery', title: 'Who gets paid if the company fails?', intro: 'Claims are paid in order of rank. Claims with the same rank share what is left.', fields: {value: field('What the business or its assets would bring', '6000000'), claims: {label: 'Claims', t: 'g', cols: {name: col('Creditor', 't'), amount: col('Amount owed', 'n', {min: 0}), rank: col('Rank, 1 is first', 'n', {min: 1, max: 99})}, rows: [['Administration costs', '300000', '1'], ['Senior secured loan', '4000000', '2'], ['Suppliers', '900000', '3'], ['Unsecured bonds', '3000000', '3'], ['Preferred stock', '500000', '4']].map(([name, amount, rank]) => ({name, amount, rank})), most: 20, add: 'Add a claim'}}, compute: v => F.waterfall(v.value, v.claims), view: r => [table('Recovery by creditor', [['Creditor'], ['Owed', true], ['Paid', true], ['Recovery', true]], r.rows.map(c => [c.name, big(c.amount), big(c.paid), c.recovery === null ? '—' : pct(c.recovery, 0)])), el('p', null, r.left > .5 ? `Shareholders keep ${big(r.left)}.` : 'Nothing is left for shareholders.'), note('Simplified. Real rankings depend on the law, on security over particular assets and on agreements between lenders.')], summary: r => [['Left for shareholders', big(r.left)], ['Lowest recovery', pct(Math.min(...r.rows.map(c => c.recovery ?? 100)), 0)]], csv: r => [['Creditor', 'Rank', 'Owed', 'Paid', 'Recovery %'], ...r.rows.map(c => [c.name, c.rank, c.amount, M.cents(c.paid), M.cents(c.recovery || 0)])]});
@@ -52,6 +89,19 @@
     add({key: 'invoices', title: 'Who owes you, and how late?', intro: 'Use a customer name or invoice number. Expected loss is your own estimate for each group.', fields: {invoices: {label: 'Unpaid invoices', t: 'g', cols: {name: col('Customer', 't'), amount: col('Amount', 'n', {min: 0}), due: col('Due date', 'd')}, rows: [['Customer A', '12000', -75], ['Customer B', '8500', -20], ['Customer C', '20000', 12]].map(([name, amount, d]) => ({name, amount, due: M.addDays(W.today, d)})), most: 100, add: 'Add an invoice'}, l1: rate('Loss if 1 to 30 days late, %', '2', opt), l2: rate('31 to 60 days, %', '8', opt), l3: rate('61 to 90 days, %', '20', opt), l4: rate('Over 90 days, %', '50', opt)}, compute: v => { const rows = v.invoices.map(i => ({...i, late: M.daysBetween(i.due, W.today)})).sort((a, b) => b.late - a.late), groups = F.aging(rows), loss = [0, v.l1, v.l2, v.l3, v.l4]; return {rows, groups, total: F.sum(rows, r => r.amount), late: F.sum(rows.filter(r => r.late > 0), r => r.amount), expected: F.sum(groups, (g, i) => g.amount * loss[i] / 100)}; }, view: r => [figures([['Late', big(r.late), `${pct(r.total ? r.late / r.total * 100 : 0, 0)} of ${big(r.total)} owed`], ['Expected loss', big(r.expected)], ['Oldest', r.rows[0].late > 0 ? `${plural(r.rows[0].late, 'day')} late` : 'Nothing late', r.rows[0].late > 0 ? r.rows[0].name : null]]), bars(r.groups.filter(g => g.amount).map(g => [g.name, g.amount])), table('Call these first', [['Customer'], ['Amount', true], ['Late', true]], r.rows.slice(0, 15).map(i => [i.name, money(i.amount), i.late > 0 ? plural(i.late, 'day') : `Due ${day(i.due)}`]))], summary: r => [['Owed', big(r.total)], ['Late', big(r.late)], ['Expected loss', big(r.expected)]], csv: r => [['Customer', 'Amount', 'Due', 'Days late'], ...r.rows.map(i => [i.name, i.amount, i.due, Math.max(0, i.late)])]});
     add({key: 'inventory', title: 'How much stock to order', fields: {demand: field('Units used a year', '12000', {over: true}), order: field('Cost of placing one order', '75', {over: true}), holding: field('Cost of holding one unit for a year', '4', {over: true}), lead: field('Days for a delivery to arrive', '10', {max: 1000}), safety: field('Units kept as a reserve', '150', opt), now: field('Units you order now', '3000', {over: true})}, compute: v => { const r = F.orderSize(v); return {...r, current: r.at(v.now)}; }, view: r => [figures([['Order', `${num(r.quantity, 0)} units`, `about ${num(r.orders, 1)} times a year`], ['Reorder when stock reaches', `${num(r.reorder, 0)} units`], ['Yearly cost', big(r.cost)], ['Saved against now', big(r.current - r.cost)]]), note('The classic order-size formula. It assumes steady demand and no volume discount.')], summary: r => [['Order size', num(r.quantity, 0)], ['Reorder at', num(r.reorder, 0)], ['Cost', big(r.cost)]]});
     add({key: 'terms', title: 'Early payment discount, or sell the invoice?', fields: {amount: field('Invoice', '50000', {over: true}), discount: rate('Discount for paying early, %', '2', {over: true, max: 50}), early: field('If paid within, days', '10', {max: 365}), net: field('Otherwise due in, days', '30', {over: true, max: 720}), advance: rate('Factoring advance, %', '85', {over: true}), fee: rate('Factoring fee, % of the invoice', '2'), rate: rate('Interest on the advance, % a year', '10', opt), bank: rate('Your bank rate, %', '9')}, compute: v => v.net <= v.early ? {error: 'The full due date must be later than the discount date.'} : {skip: F.discountCost(v.discount, v.early, v.net), f: F.factoring({...v, days: v.net})}, view: (r, v) => [figures([['Skipping the discount costs', pct(r.skip, 1), 'a year'], ['Selling the invoice costs', pct(r.f.yearly, 1), `a year; ${big(r.f.cost)} on this invoice`], ['Cash today from selling it', big(r.f.cash)], ['Rest when the customer pays', big(r.f.rest)]]), el('p', null, r.skip > v.bank ? `Borrowing at ${pct(v.bank, 1)} to take a supplier’s discount is cheaper than skipping it.` : 'Skipping the discount costs less than borrowing, so keep the cash.')], summary: r => [['Discount, a year', pct(r.skip, 1)], ['Factoring, a year', pct(r.f.yearly, 1)]]});
+    add({
+      key: 'liquidity', title: 'Net working capital and current ratio',
+      intro: 'Take both example balances from the same balance sheet date. Include all current assets and all current liabilities.',
+      fields: {assets: field('Current assets', '260000'), liabilities: field('Current liabilities', '190000')},
+      compute: F.liquidity,
+      view: r => [
+        figures([['Net working capital', money(r.working), 'current assets − current liabilities'],
+          ['Current ratio', times(r.current, 2), r.current === null ? 'undefined with zero current liabilities' : 'current assets ÷ current liabilities']]),
+        note('Inventory may take longer to sell than bills take to fall due. Check the cash cycle above. ',
+          go('Read a balance sheet · SEC', 'https://www.sec.gov/about/reports-publications/investorpubsbegfinstmtguide'))
+      ],
+      summary: r => [['Net working capital', money(r.working)], ['Current ratio', times(r.current, 2)]]
+    });
     root.append(examples());
   };
 
@@ -79,6 +129,48 @@
       summary: r => [['Share value', money(r.share)], ['Business value', money(r.firm)], ['After forecast', pct(r.endShare, 0)]], csv: r => [['Year', 'Growth %', 'Revenue', 'Profit after tax', 'Reinvested', 'Free cash flow', 'Value today'], ...r.rows.map(x => [x.year, ...['growth', 'sales', 'profit', 'invest', 'flow', 'value'].map(k => M.cents(x[k]))])]});
     add({key: 'peers', title: 'Compare with similar companies', intro: 'Leave a cell empty when a ratio does not apply. The middle value is used, so one unusual company does not decide the answer.', fields: {peers: {label: 'Similar companies', t: 'g', cols: {name: col('Company', 't'), sales: col('EV / sales', 'n', opt), ebitda: col('EV / EBITDA', 'n', opt), earnings: col('Price / earnings', 'n', opt)}, rows: [['Peer 1', '2.4', '11', '19'], ['Peer 2', '3.1', '13.5', '24'], ['Peer 3', '1.9', '9.2', '16']].map(([name, sales, ebitda, earnings]) => ({name, sales, ebitda, earnings})), most: 20, add: 'Add a company'}, sales: field('Your company: sales', '1000', {over: true}), ebitda: any('EBITDA', '220'), earnings: any('Net income', '110'), debt: field('Debt', '300'), cash: field('Cash', '120'), shares: field('Shares', '100', {over: true})}, compute: v => { const rows = F.multiples(v.peers, v), good = rows.filter(r => r[2] !== null); return good.length ? {rows, good, mid: F.median(good.map(r => r[2])), low: Math.min(...good.map(r => r[2])), high: Math.max(...good.map(r => r[2]))} : {error: 'Enter at least one ratio that applies to your company.'}; }, view: r => [figures([['Middle value of one share', money(r.mid)], ['Range', `${money(r.low)} to ${money(r.high)}`]]), table('Value by ratio', [['Ratio'], ['Middle of peers', true], ['Share value', true]], r.rows.map(x => [x[0], x[1] === null ? '—' : times(x[1]), x[2] === null ? 'Does not apply' : money(x[2])]))], summary: r => [['Middle', money(r.mid)], ['Low', money(r.low)], ['High', money(r.high)]]});
     add({key: 'assets', title: 'What are the assets worth?', intro: 'Useful for property, holding and struggling companies.', fields: {assets: {label: 'Assets', t: 'g', cols: {name: col('Asset', 't'), book: col('Value in the accounts', 'n', {min: 0}), real: col('What it would sell for, %', 'n', {min: 0, max: 1000})}, rows: [['Cash', '120', '100'], ['Customers owe us', '140', '85'], ['Inventory', '90', '60'], ['Property', '400', '120'], ['Equipment', '260', '50'], ['Goodwill', '180', '0']].map(([name, book, real]) => ({name, book, real})), most: 30, add: 'Add an asset'}, liabilities: field('All debts', '520'), costs: field('Costs of selling', '30', opt), shares: field('Shares', '100', {over: true})}, compute: v => { const rows = v.assets.map(a => ({...a, value: a.book * a.real / 100})), total = F.sum(rows, a => a.value), book = F.sum(rows, a => a.book); return {rows, total, net: total - v.liabilities - v.costs, book: book - v.liabilities}; }, view: (r, v) => [figures([['Value of one share', money(r.net / v.shares), null, r.net < 0 ? 'negative' : ''], ['Assets if sold', money(r.total)], ['After debts and costs', money(r.net)], ['In the accounts', money(r.book / v.shares), 'a share']]), bars(r.rows.filter(a => a.value).map(a => [a.name, a.value]).sort((a, b) => b[1] - a[1]))], summary: (r, v) => [['Share value', money(r.net / v.shares)], ['Net assets', money(r.net)]]});
+    add({
+      key: 'profitability', title: 'Profit margins and returns on capital',
+      intro: 'Use annual results in one currency and scale. For average balances, add the opening and closing amounts and divide by two. Illustrative values are independent of the DCF above.',
+      fields: {
+        sales: field('Revenue', '1000', {min: 0.01}), net: any('Net income', '96'),
+        ebit: any('Operating EBIT', '160'), da: field('Operating depreciation and amortization', '40'),
+        tax: rate('Operating tax rate, %', '25'), assets: field('Average total assets', '1200', {min: 0.01}),
+        invested: any('Average invested capital', '800')
+      },
+      compute: F.profitability,
+      view: r => [
+        figures([['Return on assets', pct(r.roa, 2), 'net income ÷ average assets'],
+          ['Return on invested capital', pct(r.roic, 2), r.roic === null ? 'not meaningful for nonpositive capital' : 'NOPAT ÷ average invested capital'],
+          ['Operating margin', pct(r.operating, 2), 'operating EBIT ÷ revenue'],
+          ['Net margin', pct(r.margin, 2), 'net income ÷ revenue'],
+          ['Operating EBITDA', money(r.ebitda), 'operating EBIT + depreciation and amortization'],
+          ['Operating profit after tax (NOPAT)', money(r.nopat), 'operating EBIT less tax on positive profit']]),
+        note('Use book equity plus interest-bearing debt less nonoperating cash for invested capital. Operating EBITDA ignores capital spending and working capital changes. ',
+          go('Ratio definitions · NYU Stern', 'https://pages.stern.nyu.edu/~adamodar/New_Home_Page/definitions.html'),
+          ' · ', go('Compare with WACC', '/corporate-finance/cost-of-capital'))
+      ],
+      summary: r => [['ROA', pct(r.roa, 2)], ['ROIC', pct(r.roic, 2)], ['Operating EBITDA', money(r.ebitda)], ['Net margin', pct(r.margin, 2)]]
+    });
+    add({
+      key: 'enterprise', title: 'Enterprise value and debt ratios',
+      intro: 'Replace the example with values from the same date and in the same units. Use book debt as an approximation if the market value is unavailable.',
+      fields: {
+        common: field('Market value of common equity', '900'), preferred: field('Preferred stock value', '25'),
+        minority: field('Noncontrolling interest', '15'), debt: field('Interest-bearing debt', '320'),
+        cash: field('Cash and equivalents', '80'), assets: field('Book assets', '1250', {min: 0.01}),
+        equity: any('Book equity', '560')
+      },
+      compute: F.enterprise,
+      view: r => [
+        figures([['Enterprise value', money(r.ev), 'common + preferred + noncontrolling interest + net debt'],
+          ['Net debt', money(r.netDebt), 'debt − cash'], ['Debt to assets', pct(r.debtRatio, 2), 'debt ÷ book assets'],
+          ['Debt to equity', times(r.leverage, 2), r.leverage === null ? 'not meaningful for nonpositive equity' : 'debt ÷ book equity']]),
+        note('The same debt amount feeds all three calculations. For book leverage enter book debt. This simplified EV subtracts all cash, including amounts the business may need. ',
+          go('Value and debt definitions · NYU Stern', 'https://pages.stern.nyu.edu/~adamodar/New_Home_Page/definitions.html'))
+      ],
+      summary: r => [['EV', money(r.ev)], ['Net debt', money(r.netDebt)], ['Debt to assets', pct(r.debtRatio, 2)], ['Debt to equity', times(r.leverage, 2)]]
+    });
     root.append(examples('A valuation is an estimate built on your assumptions, not a price target.'));
   };
 

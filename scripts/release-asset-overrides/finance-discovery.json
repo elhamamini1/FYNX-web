@@ -1,7 +1,12 @@
 {
   "assets/js/editions.js": "20261226-print-1",
   "assets/js/finance/economy.js": "20261226-chart-labels-1",
-  "assets/js/money/pages.js": "20261228-quality-1",
+  "assets/js/finance/core.js": "20261231-finance-1",
+  "assets/js/finance/corporate.js": "20261231-finance-1",
+  "assets/js/finance/markets.js": "20261231-finance-1",
+  "assets/js/tax-center.js": "20261231-finance-1",
+  "assets/js/tax-engine.js": "20261231-finance-1",
+  "assets/js/money/pages.js": "20261231-finance-1",
   "assets/js/money/store.js": "20261226-finance-3",
   "assets/js/money/ui.js": "20261228-quality-1",
   "assets/css/money.css": "20261226-finance-3"

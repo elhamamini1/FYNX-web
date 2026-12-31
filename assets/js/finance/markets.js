@@ -33,6 +33,51 @@
     holdingsTool(add, {key: 'portfolio', title: 'Measure a portfolio', intro: 'US-listed stocks and funds. Prices load only when you press the button.', label: 'Your mix', rows: [{symbol: 'VTI', weight: '60'}, {symbol: 'AGG', weight: '40'}]});
     add({key: 'returns', title: 'Use my own returns', intro: 'Enter the percent gain or loss for each period, from any account or strategy. Paste them with spaces, commas or new lines.', fields: {returns: {label: 'Returns, %', t: 'l', req: true, value: '1.2 -0.8 2.1 0.4 -1.9 3.0 0.7 -0.5 1.6 -2.4 2.2 0.9'}, periods: pick('Each one covers', {12: 'A month', 52: 'A week', 252: 'A trading day', 4: 'A quarter', 1: 'A year'}, '12'), free: rate('Risk-free rate, % a year', '4.5')}, compute: v => { const parts = v.returns.split(/[\s,;]+/).filter(Boolean).map(x => Number(x.replace('%', '').replace('−', '-'))); if (parts.some(x => !Number.isFinite(x) || x <= -100 || x > 1000)) return {error: 'Every return must be a number above −100.'}; if (parts.length < 6) return {error: 'Enter at least 6 returns.'}; return {n: parts.length, parts, ...F.performance(parts.map(x => x / 100), {periods: +v.periods, free: v.free})}; }, view: r => [figures([['Total return', sign(r.total), `${sign(r.yearly)} a year`], ['Sharpe ratio', num(r.sharpe)], ['Sortino ratio', r.sortino === null ? 'No falls' : num(r.sortino)], ['Volatility a year', pct(r.vol, 1)], ['Largest fall', pct(r.worst, 1)], ['Winning periods', pct(r.up, 0)]]), chart({labels: r.path.map((_, i) => String(i)), label: 'Period', series: [{name: 'Fall from the last high', values: r.falls}], format: x => pct(x, 1), axis: x => num(x, 0) + '%', summary: 'Fall from the last high after each period'}), r.n < 24 ? note(`${plural(r.n, 'return')} is a short record. Ratios from so few periods can be far from the truth.`) : null], summary: r => [['Return a year', sign(r.yearly)], ['Sharpe', num(r.sharpe)], ['Largest fall', pct(r.worst, 1)]], csv: r => [['Period', 'Return %', 'Fall from high %'], ...r.parts.map((x, i) => [i + 1, x, M.cents(r.falls[i + 1])])]});
     add({key: 'capm', title: 'Was the return worth the risk?', fields: {actual: signed('Return you got, % a year', '11'), beta: field('Beta', '1.2', {min: -10, max: 20}), market: signed('Market return, % a year', '9'), free: rate('Risk-free rate, %', '4.5')}, compute: v => { const fair = F.capm(v.free, v.beta, v.market - v.free); return {fair, alpha: v.actual - fair}; }, view: r => figures([[r.alpha >= 0 ? 'Better than its risk explains' : 'Less than its risk explains', sign(r.alpha, 2), 'alpha, a year'], ['Return its risk called for', pct(r.fair, 2)]]), summary: r => [['Alpha', sign(r.alpha, 2)], ['Expected', pct(r.fair, 2)]]});
+    add({
+      key: 'growth', title: 'Return on investment and CAGR',
+      intro: 'Start with one purchase and no later deposits or withdrawals. Deduct trading costs from the proceeds or include them in the cost, once. The example covers two years.',
+      fields: {
+        cost: field('Initial cost including fees', '10000', {min: 0.01}),
+        ending: field('Ending value after exit costs', '11700'),
+        distributions: field('Income kept as cash', '400'),
+        years: field('Years held', '2', {min: 1 / 12, max: 100})
+      },
+      compute: F.holdingGrowth,
+      view: (r, v) => [
+        figures([['Return on investment', pct(r.roi, 2), 'gain ÷ initial cost'],
+          ['Compound annual growth rate', pct(r.cagr, 2), '(proceeds ÷ cost) raised to 1 ÷ years, minus 1'],
+          ['Gain or loss', money(r.gain), 'ending value + cash income − cost']]),
+        note('Proceeds of ', money(r.proceeds), ' include cash held until the final date. Exclude any income already reflected in the ending value. The annualized rate smooths the path between the two dates.',
+          v.years < 1 ? ' For a holding shorter than a year, this extrapolates a short period and can be misleading.' : '',
+          ' ', go('Evaluating investment performance · FINRA', 'https://www.finra.org/investors/investing/investing-basics/evaluating-performance'))
+      ],
+      summary: r => [['ROI', pct(r.roi, 2)], ['CAGR', pct(r.cagr, 2)], ['Gain or loss', money(r.gain)]]
+    });
+    add({
+      key: 'dca', title: 'Dollar-cost averaging',
+      intro: 'Enter one purchase price per regular interval. An equal amount buys fractional units after a flat fee. Replace the hypothetical prices with your own in chronological order.',
+      fields: {
+        budget: field('Amount per purchase including fee', '200', {min: 0.01}),
+        fee: field('Fee per purchase', '1'),
+        prices: W.kit.grid('Purchase prices', {price: col('Price per unit', 'n', {min: 0.01, max: 1e9})},
+          ['50', '40', '32', '45'].map(price => ({price})), {add: 'Add a purchase', keep: true, min: 2, most: 60})
+      },
+      compute: F.averageCost,
+      view: r => [
+        figures([['Average cost per unit', money(r.cost), 'total paid ÷ units held'],
+          ['Units held', num(r.shares, 6)], ['Total paid', money(r.paid), money(r.fees) + ' in fees'],
+          ['Value at final purchase', money(r.value)], ['Gain or loss', money(r.gain), 'before sale costs and taxes']]),
+        chart({label: 'Purchase', labels: r.rows.map((_, i) => '#' + (i + 1)), series: [
+          {name: 'Paid in', values: r.rows.map(row => row.paid)},
+          {name: 'Holding value', values: r.rows.map(row => row.value)}
+        ], summary: 'After ' + r.rows.length + ' purchases, ' + money(r.paid) + ' paid in and ' + money(r.value) + ' held.'}),
+        note('Units bought = (amount − fee) ÷ price at each purchase. Excludes dividends, splits and interest on idle cash. Regular purchases can still lose money. ',
+          go('Dollar-cost averaging · Investor.gov', 'https://www.investor.gov/introduction-investing/investing-basics/glossary/dollar-cost-averaging'))
+      ],
+      csv: r => [['Purchase', 'Price', 'Units bought', 'Units held', 'Total paid', 'Average cost', 'Value'],
+        ...r.rows.map((row, i) => [i + 1, row.price, row.bought, row.shares, row.paid, row.cost, row.value])],
+      summary: r => [['Cost per unit', money(r.cost)], ['Units held', num(r.shares, 6)], ['Gain or loss', money(r.gain)]]
+    });
     root.append(note('For trades rather than a portfolio, use ', go('journal analytics', '/tools/journal-analytics'), ' (Essential plan) or the free ', go('Quant Analyst', '/quant-analyst'), '.'));
   };
   pages['fund-comparison'] = (root, add) => {
