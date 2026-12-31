@@ -4,7 +4,8 @@
  * Content: content/finance-terms/. Metadata, sitemap and clean links are added by the later site build steps. */
 const fs = require('node:fs'), path = require('node:path');
 const map = require('../content/finance-map.cjs'), {load, url} = require('./finance-terms.cjs'), {product} = require('../content/topic-products.cjs');
-const SITE = 'https://www.fynxfinanceworld.com', V = '20261224-money-1', UPDATED = ['2026-12-24', 'December 24, 2026'];
+const {readingIndex, numerals} = require('../lib/wiki/volumes.cjs');
+const SITE = 'https://www.fynxfinanceworld.com', V = '20261231-reading-1', UPDATED = ['2026-12-24', 'December 24, 2026'];
 const esc = v => String(v).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const plain = t => t.replace(/ \(.*\)$/, ''), cap = s => s[0].toUpperCase() + s.slice(1);
 const json = v => JSON.stringify(v).replace(/</g, '\\u003c');
@@ -45,6 +46,14 @@ function linker(list, self) {
 }
 function renderer() {
   const {terms, page, nodes} = load(), list = phrases(terms);
+  const reading = readingIndex();
+  function bookLink(slug, division) {
+    const {href, book, chapter, volume} = reading(slug, division);
+    return `<a class="ft-reading" href="${href}">
+      <span class="ft-cover ft-volume-${volume}" aria-hidden="true">${numerals[volume-1]}</span>
+      <span><small>FYNX Wiki · Book ${numerals[volume-1]}</small><strong>${esc(book)}</strong>
+      <span>${esc(chapter)} <span aria-hidden="true">→</span></span></span></a>`;
+  }
   const chain = id => { const out = []; for (let n = nodes.get(id); n; n = nodes.get(n.parent)) out.unshift(n); return out; };
   const label = n => cap(n.name), term = id => terms.get(page.get(id));
   // The branch of the tree this page belongs to, drawn with the map's own lines.
@@ -73,23 +82,26 @@ function renderer() {
       {'@type': 'DefinedTerm', '@id': SITE + url(t.slug) + '#term', name: short, ...(t.title !== short ? {alternateName: t.title.match(/\((.*)\)$/)[1]} : {}), description: t.definition, url: SITE + url(t.slug), inDefinedTermSet: {'@type': 'DefinedTermSet', name: map.name, url: SITE + map.path}}]};
     const main = `<main id="main" class="research-main fm-main ft">
 <!-- discovery-crumb:start --><div class="resource-wayfinding"><nav aria-label="Breadcrumb"><a href="/">Home</a>${crumbs.map(([n, p]) => `<span>/</span><a href="${p}">${esc(n)}</a>`).join('')}</nav><div><a href="/explore">Find a resource</a><button type="button" data-save-resource>Save resource</button></div></div><!-- discovery-crumb:end -->
-<div class="ft-grid"><article class="ft-text" id="desk-tool" tabindex="-1"><h1>${esc(t.title)}</h1>
+<div class="ft-grid"><article class="ft-text reader-main" id="desk-tool" tabindex="-1">
+<div class="reader-wayfinding"><nav class="ft-edition" aria-label="Encyclopedia"><a href="/wiki">FYNX Wiki</a><span aria-hidden="true">/</span><a href="/wiki/a-z">A–Z Index</a></nav></div>
+<h1>${esc(t.title)}</h1>
 <p class="ft-definition">${esc(t.definition)}</p>
-<p class="ft-go">${tool ? `<a class="ft-button ft-do" href="${esc(tool.url)}">${esc(tool.action)}</a>` : ''}<a class="ft-button" href="${map.path}#${home}">See it on the map</a></p>
+<p class="ft-go">${tool ? `<a class="ft-button ft-do" href="${esc(tool.url)}">${esc(tool.action)}</a>` : ''}<a class="ft-button ft-map" href="${map.path}#${home}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15M15 6v15"/></svg>See it on the map</a></p>
 ${section('how', 'How it works', link(t.how))}
 ${section('why', 'Why it matters', link(t.why))}
 <section class="ft-example" aria-labelledby="example"><h2 id="example">Example</h2><p>${link(t.example)}</p></section>
 ${section('watch', 'What to watch out for', link(t.watch))}
 ${related.length ? `<section aria-labelledby="related"><h2 id="related">Related terms</h2><ul class="ft-related">${related.map(n => `<li><a href="${url(page.get(n.id))}">${esc(plain(terms.get(page.get(n.id)).title))}</a></li>`).join('')}</ul></section>` : ''}
 <p class="ft-note">Educational information, not investment, tax or legal advice. Examples use round numbers. Rules differ by country. Updated <time datetime="${UPDATED[0]}">${UPDATED[1]}</time>.</p></article>
-<aside class="ft-side" aria-labelledby="place"><h2 id="place">Where it sits</h2>${branch(home)}${others.length ? `<div class="ft-also"><h3>Also on the map</h3><ul>${others.map(id => `<li><a href="${map.path}#${id}">${chain(id).slice(1, -1).map(label).map(esc).join(' › ') || esc(label(nodes.get(id)))}</a></li>`).join('')}</ul></div>` : ''}</aside></div>
+<aside class="ft-side" aria-labelledby="place">${bookLink(t.slug,division?.id)}<h2 id="place">Where it sits</h2>${branch(home)}${others.length ? `<div class="ft-also"><h3>Also on the map</h3><ul>${others.map(id => `<li><a href="${map.path}#${id}">${chain(id).slice(1, -1).map(label).map(esc).join(' › ') || esc(label(nodes.get(id)))}</a></li>`).join('')}</ul></div>` : ''}</aside></div>
 <section class="ft-all" aria-labelledby="all"><h2 id="all">All of finance on one map</h2><p>This is one of ${terms.size} topics on the ${map.name}. Drag, zoom and tap any name to see what it means and what it connects to.</p>${strip(home)}<p><a class="ft-button" href="${map.path}">Open the full map</a></p></section>
+<details class="ft-markets"><summary>Market snapshots</summary><div data-live-pulse></div></details>
 </main>`;
     return shell.replace(/<main[\s\S]*<\/main>/, () => main)
       .replace(/<!-- discovery-schema:start -->[\s\S]*?<!-- discovery-schema:end -->/, () => `<!-- discovery-schema:start --><script type="application/ld+json">${json(schema)}</script><!-- discovery-schema:end -->`)
       .replace(/<!-- search-identity:start -->[\s\S]*?<!-- search-identity:end -->/, '')
       .replace(/<title>[^<]*<\/title>/, () => `<title>${esc(title)}</title>\n<meta name="description" content="${esc(summary)}">\n<link rel="canonical" href="${SITE}${url(t.slug)}">`)
-      .replace(/<link rel="stylesheet" href="\/assets\/css\/finance-map\.css[^>]*>/, `<link rel="stylesheet" href="/assets/css/finance-map.css?v=${V}"><link rel="stylesheet" href="/assets/css/finance-terms.css?v=${V}">`)
+      .replace(/<link rel="stylesheet" href="\/assets\/css\/finance-map\.css[^>]*>/, `<link rel="stylesheet" href="/assets/css/finance-map.css?v=${V}"><link rel="preload" href="/assets/fonts/wiki/source-serif-4.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/css/finance-terms.css?v=${V}">`)
       .replace(/<script src="\/assets\/js\/desk\/finance-map\.js[^>]*><\/script>\n?/, '').replace(' data-no-assistant', '')
       .replace('Skip to the map', 'Skip to the definition')
       .replace(/<noscript><p class="notice">Enable JavaScript[\s\S]*?<\/noscript>/, '');

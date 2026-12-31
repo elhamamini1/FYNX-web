@@ -36,3 +36,17 @@ test('a sample page is readable: one h1, labelled sections, valid structured dat
     assert.ok(doc.querySelector(`.ft-branch .fm-on[aria-current=page]`), slug);
   }
 });
+
+test('each definition links to its own passage in the generated Wiki library', () => {
+  const chapters = new Map(require('../../lib/wiki/library.cjs').library().pages
+    .filter(p => p.route.startsWith('/wiki/book/')).map(p => [p.route, p.content]));
+  for (const [slug, source] of html) {
+    const link = source.match(/class="ft-reading" href="([^"#]+)#([^"]+)"/);
+    assert.ok(link, slug);
+    const [, chapter, anchor] = link;
+    assert.equal(anchor, 'term-' + slug);
+    assert.ok(chapters.get(chapter)?.includes('id="' + anchor + '"'), chapter + '#' + anchor);
+    assert.ok(source.includes('<p class="ft-go">'), 'Wiki article actions for ' + slug);
+    assert.ok(source.indexOf('data-live-pulse') > source.indexOf('class="ft-all"'), slug);
+  }
+});
