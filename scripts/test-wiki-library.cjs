@@ -23,9 +23,12 @@ async function verify(engine,base) {
     }
     await go();
     assert.equal(await p.locator('.spine').count(),7);
+    const shelfHeight=await p.locator('#library').evaluate(el=>el.offsetHeight);
     await p.locator('.spine').first().focus();
     await p.keyboard.press('ArrowLeft');
     assert.equal(await p.locator('.selection:visible').getAttribute('href'),'/wiki/book/countries');
+    assert.equal(await p.textContent('.volume-count'),'07 / 07');
+    assert.equal(await p.locator('#library').evaluate(el=>el.offsetHeight),shelfHeight);
     await p.keyboard.press('Home');
     await p.keyboard.press('Enter');
     await p.waitForURL('**/wiki/book/personal-finance');
@@ -61,6 +64,14 @@ async function verify(engine,base) {
     assert.equal(await p.textContent('[data-measure=inflation] td:last-child'),'—');
     await p.selectOption('.compare select','');
     assert(await p.isHidden('.measures th:last-child'));
+    // A short window used to turn the map branch into a second vertical scroll area.
+    await p.setViewportSize({width:1230,height:555});
+    await p.goto(base+'/finance-map/payback-period');
+    await fits();
+    assert.equal(await p.locator('.ft-side').evaluate(el=>el.scrollHeight<=el.clientHeight+1),true);
+    await p.locator('.ft-reading').click();
+    await p.waitForURL('**/wiki/book/corporate-finance#term-payback-period');
+    await p.locator('.marginalia a[aria-current="location"][href="#term-payback-period"]').waitFor();
     await p.click('#theme');
     await p.emulateMedia({reducedMotion:'reduce'});
     for (const width of [1024,768,390,320]) {
