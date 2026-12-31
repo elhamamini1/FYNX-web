@@ -9,10 +9,13 @@ const group = {pages, eyebrow: 'FYNX / INVESTING', menu: 'INVESTING', label: 'In
 const SCRIPTS = ['desk/common.js', 'desk/investing-core.js', 'desk/investing-pages.js'].map(f => `<script src="/assets/js/${f}?v=${V}" defer></script>`).join('\n');
 function render(base, p) {
   const extra = p.run === 'value' ? '<link rel="stylesheet" href="/assets/css/valuation.css?v=1"><script defer src="/assets/js/desk/valuation.js?v=1"></script><script defer src="/assets/js/desk/model.js?v=1"></script>' : ['ideas','checkup'].includes(p.run) ? '<script defer src="/assets/js/desk/valuation.js?v=1"></script>' : '';
+  const scripts = ['social', 'rmd'].includes(p.run)
+    ? SCRIPTS.replace('investing-pages.js?v=' + V, 'investing-pages.js?v=' + require('./release-asset-overrides/investing.json')['assets/js/desk/investing-pages.js'])
+    : SCRIPTS;
   return shell(base, {...p, scripts: []}, group)
     .replace('id="desk-tool" tabindex="-1">', `id="desk-tool" tabindex="-1" data-invest="${p.run}">`)
     .replace(/(<link rel="stylesheet" href="\/assets\/css\/desk-pages\.css[^>]*>)/, `$1<link rel="stylesheet" href="/assets/css/investing.css?v=${V}">`)
-    .replace(/(<script src="\/assets\/js\/live-pulse\.js)/, () => `${extra}${SCRIPTS}\n<script src="/assets/js/live-pulse.js`);
+    .replace(/(<script src="\/assets\/js\/live-pulse\.js)/, () => `${extra}${scripts}\n<script src="/assets/js/live-pulse.js`);
 }
 function build() {
   fs.copyFileSync(path.join(root,'backend/valuation.js'),path.join(root,'assets/js/desk/valuation.js'));
