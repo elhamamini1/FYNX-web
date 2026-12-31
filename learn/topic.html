@@ -44,8 +44,8 @@
 <meta name="twitter:image" content="https://www.fynxfinanceworld.com/assets/social/fynx-learn.png">
 <meta name="twitter:image:alt" content="FYNX Finance World — Learn — Topic">
 <!-- site-metadata:end -->
-<link rel="stylesheet" href="/assets/css/market-pages.css?v=20261231-1">
-<link rel="stylesheet" href="/assets/css/learning-center.css?v=20261231-1">
+<link data-study-layout rel="stylesheet" href="/assets/css/market-pages.css?v=20261231-1">
+<link data-study-layout rel="stylesheet" href="/assets/css/learning-center.css?v=20261231-1">
 <script defer src="/assets/js/learning-center.js?v=20261231-1"></script>
 </head>
 <body class="fynx-market-page editorial-page editorial-learning" data-fynx-layout="standalone" data-fynx-section="LEARNING">
@@ -358,25 +358,65 @@
     function termSlug(term){return String(term).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
 
     function renderGlossary(){
-      const words = glossaryBank[topic] || glossaryBank.forex;
+      // The same view serves /learn/topic?section=glossary and the nine prerendered pages.
+      document.body.dataset.learningSection = 'glossary';
+      // This view uses the same layout as the standalone reference pages.
+      document.querySelectorAll('link[data-study-layout]').forEach(link => link.disabled = true);
+      const style = document.createElement('link');
+      style.rel = 'stylesheet';
+      style.href = '/assets/css/learn-glossary.css?v=20261231-1';
+      document.head.append(style);
+
+      const words = [...glossaryBank[topic]].sort(([a],[b]) => a.localeCompare(b, 'en'));
+      const markets = document.getElementById('topicChips');
+      markets.setAttribute('role','navigation');
+      markets.setAttribute('aria-label','Market glossaries');
+      markets.querySelector('.active').setAttribute('aria-current','page');
+      const intro = document.createElement('div');
+      intro.className = 'glossary-intro reader-main';
+      document.querySelector('.editorial-label').classList.add('reader-wayfinding');
+      intro.append(document.querySelector('.editorial-label'), document.getElementById('pageTitle'), document.getElementById('pageDesc'));
+
+      const sections = document.getElementById('chipGlossary').parentElement;
+      sections.setAttribute('role','navigation');
+      sections.setAttribute('aria-label', labels[topic] + ' study resources');
+      document.getElementById('chipGlossary').setAttribute('aria-current','page');
       const root = document.getElementById('contentRoot');
-
       root.innerHTML = `
-        <div class="panel">
-          <h2>${labels[topic]} Glossary</h2>
-          <details class="study-notes"><summary>How to practice these terms</summary>
-          <div class="grid">
-            <div class="card"><h3>Daily Study Method</h3><ul><li>Review 5 terms before trading.</li><li>Write one example for each term from live market action.</li><li>Re-test recall at week end.</li></ul></div>
-            <div class="card"><h3>Retention Method</h3><ul><li>Use flashcards for weak terms.</li><li>Explain terms out loud like teaching a new trader.</li><li>Map each term to one risk decision you make.</li></ul></div>
-            <div class="card"><h3>Application Rule</h3><ul><li>No new strategy module until core terms are understood.</li><li>Misused terms usually signal misunderstood risk.</li><li>Update glossary notes as your system evolves.</li></ul></div>
+        <section class="definitions" aria-labelledby="terms-title">
+          <div class="terms-heading">
+            <h2 id="terms-title">Terms A–Z</h2>
+            <a href="/trading-glossary">Trading glossary <span aria-hidden="true">→</span></a>
           </div>
-          </details>
-        </div>
+          <div class="glossary">
+            ${words.map(([term,def]) => `<div class="definition-row">
+              <article class="term" id="term-${termSlug(term)}" tabindex="-1"><h3><strong>${term}</strong></h3><p>${def}</p></article>
+              <a href="#term-${termSlug(term)}" aria-label="Link to ${term}" class="term-link"><i class="fas fa-link" aria-hidden="true"></i></a>
+            </div>`).join('')}
+          </div>
+        </section>
 
-        <div class="glossary">
-          ${words.map(([term,def]) => `<article class="term" id="term-${termSlug(term)}"><strong>${term}</strong><p>${def}</p></article>`).join('')}
-        </div>
+        <aside class="study-rail" aria-labelledby="study-topic">
+          <h2 id="study-topic">${labels[topic]} study guide</h2>
+        </aside>
+
+        <details class="study-guide">
+          <summary>How to study these terms</summary>
+          <p>Use this as a practical A-to-Z desk reference. Each term should connect to a real chart example in your journal. Strong vocabulary improves communication, review quality, and trade planning speed.</p>
+          <div class="study-notes">
+            <div><h3>Daily Study Method</h3><ul><li>Review 5 terms before trading.</li><li>Write one example for each term from live market action.</li><li>Re-test recall at week end.</li></ul></div>
+            <div><h3>Retention Method</h3><ul><li>Use flashcards for weak terms.</li><li>Explain terms out loud like teaching a new trader.</li><li>Map each term to one risk decision you make.</li></ul></div>
+            <div><h3>Application Rule</h3><ul><li>No new strategy module until core terms are understood.</li><li>Misused terms usually signal misunderstood risk.</li><li>Update glossary notes as your system evolves.</li></ul></div>
+          </div>
+        </details>
       `;
+      const rail = root.querySelector('.study-rail');
+      rail.append(document.getElementById('kpis'), sections);
+      const learning = intro.querySelector('a[href="/learn"]');
+      learning.className = 'learning-link';
+      rail.append(learning);
+      intro.querySelector('.editorial-label').textContent = 'FYNX / LEARNING CENTER';
+      root.closest('.hero').replaceChildren(intro, markets, root);
     }
 
     function run(){

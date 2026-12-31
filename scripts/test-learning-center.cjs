@@ -22,12 +22,14 @@ for (const topic of topics) test(topic + ' has working study links, inline lesso
     const page = topic + '-' + section;
     const {d, w} = open(page);
     try {
-      assert.equal(d.querySelectorAll('.study-layout a[aria-current=page]').length, 2);
+      const sectionRow = section === 'glossary' ? '.study-rail .chips' : '.study-sections';
+      assert.equal(d.querySelectorAll('#topicChips a[aria-current=page]').length, 1);
+      assert.equal(d.querySelectorAll(sectionRow + ' a[aria-current=page]').length, 1);
       assert.deepEqual([...d.querySelectorAll('#topicChips a')].map(a => a.pathname), topics.map(name => '/learn/' + name + '-' + section));
-      assert.deepEqual([...d.querySelectorAll('.study-sections a')].map(a => a.pathname), ['howto', 'quizzes', 'glossary'].map(key => '/learn/' + topic + '-' + key));
-      assert.equal(d.querySelector('.study-sections .active').pathname, '/learn/' + page);
-      assert.deepEqual([...d.querySelectorAll('.study-sections a')].map(a => a.textContent.trim()), ['How to Trade', 'Trading Quizzes', 'Glossary']);
-      assert.equal(d.querySelector('#topicChips').nextElementSibling, d.querySelector('.study-sections'));
+      assert.deepEqual([...d.querySelectorAll(sectionRow + ' a')].map(a => a.pathname), ['howto', 'quizzes', 'glossary'].map(key => '/learn/' + topic + '-' + key));
+      assert.equal(d.querySelector(sectionRow + ' .active').pathname, '/learn/' + page);
+      assert.deepEqual([...d.querySelectorAll(sectionRow + ' a')].map(a => a.textContent.trim()), ['How to Trade', 'Trading Quizzes', 'Glossary']);
+      if (section !== 'glossary') assert.equal(d.querySelector('#topicChips').nextElementSibling, d.querySelector('.study-sections'));
       assert.equal(d.querySelectorAll('#kpis .kpi:not([hidden])').length, 5);
       if (section === 'howto') {
         const button = d.querySelector('.study-action');
@@ -69,15 +71,19 @@ for (const topic of topics) test(topic + ' has working study links, inline lesso
         const search = d.querySelector('.study-filter');
         const terms = [...d.querySelectorAll('.glossary .term')];
         assert.ok(terms.length > 0);
-        terms.forEach(term => assert.equal(term.querySelector('a').hash, '#' + term.id));
+        assert.equal(d.querySelectorAll('.study-filter').length, 1);
+        assert.equal(d.querySelectorAll('.glossary .term-link').length, terms.length);
+        terms.forEach(term => assert.equal(term.parentElement.querySelector('.term-link').hash, '#' + term.id));
+        assert.equal(d.querySelectorAll('.definitions ~ details.study-guide').length, 1);
         search.value = 'not-a-glossary-entry';
         search.dispatchEvent(new w.Event('input'));
-        assert.ok(terms.every(term => term.hidden));
+        assert.ok(terms.every(term => term.parentElement.hidden));
         search.value = terms[0].querySelector('strong').textContent.toUpperCase();
         search.dispatchEvent(new w.Event('input'));
-        assert.equal(terms[0].hidden, false);
-        d.querySelector('.study-toolbar button').click();
-        assert.ok(terms.every(term => !term.hidden));
+        assert.equal(terms[0].parentElement.hidden, false);
+        search.value = '';
+        search.dispatchEvent(new w.Event('input'));
+        assert.ok(terms.every(term => !term.parentElement.hidden));
       }
     } finally {
       w.close();
@@ -113,4 +119,15 @@ test('the Learn hub has one glossary entry and one reset handler per example', (
       assert.equal(input.value, input.defaultValue);
     }
   } finally { dom.window.close(); }
+});
+
+test('query glossary keeps one link per term and one search control', () => {
+  const {d,w} = open('topic?topic=options&section=glossary');
+  try {
+    w.eval(enhance);
+    assert.equal(d.querySelectorAll('.study-filter').length, 1);
+    assert.equal(d.querySelectorAll('a[href="#term-theta"]').length, 1);
+    assert.equal(d.querySelectorAll('.study-rail a[href="/learn"]').length, 1);
+    assert.equal(d.querySelectorAll('#topicChips a').length, 9);
+  } finally { w.close(); }
 });

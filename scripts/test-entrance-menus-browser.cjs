@@ -55,6 +55,19 @@ async function check(browser, baseURL) {
     assert.match(await response.text(), /<main\b/, url);
     await response.dispose();
   }
+  for (const path of ['/learn/options-glossary', '/learn/topic?topic=options&section=glossary']) {
+    await page.setViewportSize({width:320, height:800});
+    await page.goto(path);
+    const filter = page.locator('.study-filter');
+    await filter.waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path);
+    assert.equal(await page.locator('.term-link[href="#term-theta"]').count(), 1);
+    await filter.fill('Theta');
+    assert.equal(await page.locator('.term-link:visible').count(), 1);
+    await page.locator('.term-link:visible').click();
+    assert.equal(new URL(page.url()).hash, '#term-theta');
+  }
   for (const slug of ['economic-calendar', 'recent-topics-discussed']) {
     await page.goto('/tools/'+slug, {waitUntil:'domcontentloaded'});
     const actions = page.locator('body > header .nav-actions a, main .resource-wayfinding nav a');

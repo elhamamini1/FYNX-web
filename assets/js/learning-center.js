@@ -12,6 +12,42 @@
     return element;
   }
 
+  // Use the reference page's existing rows and permanent links. Keep the
+  // heading, study guide, progress panel and original topic navigation intact.
+  const glossary = root.querySelector('.definitions .glossary');
+  if (glossary) {
+    if (root.querySelector('.study-filter')) return;
+    const rows = [...glossary.querySelectorAll('.definition-row')];
+    const toolbar = make('div', 'study-toolbar');
+    const search = make('input', 'study-filter');
+    search.type = 'search';
+    search.placeholder = 'Search terms and definitions';
+    search.setAttribute('aria-label', search.placeholder);
+    const status = make('span', 'study-status');
+    status.setAttribute('role', 'status');
+    toolbar.append(search, status);
+    glossary.before(toolbar);
+    function filter() {
+      const query = search.value.trim().toLocaleLowerCase();
+      let shown = 0;
+      for (const row of rows) {
+        row.hidden = !row.textContent.toLocaleLowerCase().includes(query);
+        if (!row.hidden) shown++;
+      }
+      status.textContent = shown ? shown + ' of ' + rows.length + ' terms' : 'No matches. Try another term.';
+    }
+    search.addEventListener('input', filter);
+    window.addEventListener('hashchange', () => {
+      const target = document.getElementById(location.hash.slice(1));
+      if (!target?.closest('.definition-row[hidden]') || !glossary.contains(target)) return;
+      search.value = '';
+      filter();
+      target.scrollIntoView({block: 'center'});
+    });
+    filter();
+    return;
+  }
+
   document.querySelectorAll('.study-layout .chip.active').forEach(link => link.setAttribute('aria-current', 'page'));
   // cloud-learning creates one panel and owns all account and progress state.
   document.addEventListener('DOMContentLoaded', () => {
@@ -114,45 +150,5 @@
       root.querySelector('.opt').focus();
     });
     report();
-  }
-
-  const glossary = root.querySelector('.glossary');
-  if (glossary) {
-    const terms = [...glossary.querySelectorAll('.term')];
-    terms.sort((a, b) => a.querySelector('strong').textContent.localeCompare(b.querySelector('strong').textContent));
-    glossary.append(...terms);
-    const toolbar = make('div', 'study-toolbar');
-    const search = make('input', 'study-filter');
-    search.type = 'search';
-    search.placeholder = 'Search terms and definitions';
-    search.setAttribute('aria-label', search.placeholder);
-    const status = make('span', 'study-status');
-    status.setAttribute('role', 'status');
-    const reset = make('button', 'study-action', 'Clear');
-    toolbar.append(search, reset, status);
-    glossary.before(toolbar);
-    const normalize = value => value.toLocaleLowerCase().trim();
-    const filter = () => {
-      const value = normalize(search.value);
-      terms.forEach(term => { term.hidden = !normalize(term.textContent).includes(value); });
-      const shown = terms.filter(term => !term.hidden).length;
-      status.textContent = shown ? shown + ' of ' + terms.length + ' terms' : 'No matches. Try another term.';
-      reset.hidden = !search.value;
-    };
-    search.addEventListener('input', filter);
-    reset.addEventListener('click', () => { search.value = ''; filter(); search.focus(); });
-    terms.forEach(term => {
-      const link = make('a', '', term.querySelector('strong').textContent);
-      link.href = '#' + term.id;
-      term.querySelector('strong').replaceChildren(link);
-    });
-    window.addEventListener('hashchange', () => {
-      const target = document.getElementById(location.hash.slice(1));
-      if (!target?.hidden || !glossary.contains(target)) return;
-      search.value = '';
-      filter();
-      target.scrollIntoView({block: 'center'});
-    });
-    filter();
   }
 })();

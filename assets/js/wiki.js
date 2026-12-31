@@ -78,6 +78,7 @@
     const links=[...shelf.querySelectorAll('.spine')];
     const covers=[...shelf.querySelectorAll('.selection')];
     const controls=shelf.querySelector('.browse');
+    const counter=controls.querySelector('.volume-count');
     let current=0, pending;
     function choose(index) {
       clearTimeout(pending);
@@ -86,6 +87,7 @@
       covers[current].hidden=true;
       links[current].classList.remove('featured');
       current=next;
+      counter.textContent=String(current+1).padStart(2,'0')+' / '+String(links.length).padStart(2,'0');
       links[current].classList.add('featured');
       covers[current].classList.add('turned');
       covers[current].hidden=false;
@@ -93,7 +95,7 @@
     links[0].classList.add('featured');
     links.forEach((link,i)=>{
       link.addEventListener('pointerenter',e=>{
-        if (e.pointerType==='mouse') pending=setTimeout(()=>choose(i),100);
+        if (e.pointerType==='mouse') pending=setTimeout(()=>choose(i),65);
       });
       link.addEventListener('pointerleave',()=>clearTimeout(pending));
       link.onfocus=()=>choose(i);
@@ -124,10 +126,17 @@
 
     const anchors=[...document.querySelectorAll('.reader aside nav a[href^="#"]')];
     const targets=anchors.map(a=>$(a.hash.slice(1)));
+    // Read offsets only after reflow, not for every topic on every scroll frame.
+    let offsets=[];
+    function measure() {
+      offsets=small.matches ? [] : targets.map(el=>el.getBoundingClientRect().top+window.scrollY);
+      track();
+    }
     let last,scheduled=false;
     function track() {
       scheduled=false;
-      const active=anchors[targets.findLastIndex(el=>el.getBoundingClientRect().top<innerHeight*.28)];
+      const threshold=window.scrollY+innerHeight*.28;
+      const active=anchors[offsets.findLastIndex(top=>top<threshold)];
       if (active===last) return;
       last?.removeAttribute('aria-current');
       last=active;
@@ -136,14 +145,22 @@
       const nav=active.parentElement;
       if (nav.scrollHeight>nav.clientHeight && !nav.matches(':focus-within,:hover')) {
         const delta=active.getBoundingClientRect().top-nav.getBoundingClientRect().top;
-        if (delta<0 || delta>nav.clientHeight-active.offsetHeight) nav.scrollTop+=delta-nav.clientHeight/3;
+        const heading=nav.querySelector('strong')?.offsetHeight || 0;
+        if (delta<heading || delta>nav.clientHeight-active.offsetHeight) nav.scrollTop+=delta-nav.clientHeight/3;
       }
     }
     window.addEventListener('scroll',()=>{
+      if (small.matches || !anchors.length) return;
       if (!scheduled) requestAnimationFrame(track);
       scheduled=true;
     },{passive:true});
-    track();
+    if (anchors.length) {
+      measure();
+      small.addEventListener('change',measure);
+      if (window.ResizeObserver) new ResizeObserver(measure).observe(document.querySelector('.leaf'));
+      else window.addEventListener('resize',measure);
+      document.fonts.ready.then(measure);
+    }
   }
 
   if ($('atlas-filters')) {

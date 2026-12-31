@@ -5,9 +5,13 @@ const path = require('node:path');
 const {parse} = require('parse5');
 const {publicSiteFiles} = require('./public-site-files.cjs');
 const {canonicalPath} = require('./url-routing.cjs');
+const {publication} = require('./build-wiki.cjs');
 const root = path.resolve(__dirname, '..');
 const pages = publicSiteFiles(root);
 const routes = new Set(pages.map(canonicalPath));
+// Wiki pages are generated only in dist. Resolve exact production routes,
+// keeping unpublished articles and unknown chapter paths out of this set.
+for (const {route} of publication().pages) routes.add(route);
 // The wallet is packaged verbatim, separately from the main site's HTML transforms.
 if (fs.existsSync(path.join(root,'wallet/index.html'))) routes.add('/wallet/');
 const broken = new Map(), legacy = new Map();

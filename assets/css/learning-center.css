@@ -175,11 +175,6 @@ html[data-theme=light] .editorial-learning { --study-wrong: #a83127 }
 .editorial-learning .answer { padding: 12px 0; color: var(--mp-muted); font-size: 14px }
 .editorial-learning .study-result { display: block; color: var(--mp-accent) }
 .editorial-learning .quiz-card:has(.is-wrong) .study-result { color: var(--study-wrong) }
-.editorial-learning .study-filter { border-radius: 2px !important; border: 1px solid var(--mp-line); background: var(--mp-panel); color: var(--mp-ink); padding: 10px 12px; font-size: 16px; width: min(100%,440px); min-height: 44px }
-.editorial-learning .glossary .term { display: grid; grid-template-columns: minmax(140px, 28%) 1fr; gap: 10px 20px; align-items: baseline; border-top: 1px solid var(--mp-line); padding: 14px 8px; scroll-margin-top: 140px }
-.editorial-learning .glossary .term:target { background: var(--study-tint); box-shadow: inset 3px 0 var(--mp-accent) }
-.editorial-learning .glossary .term a { text-decoration: none; font-size: 15px }
-.editorial-learning .glossary .term a:hover { color: var(--mp-accent); text-decoration: underline }
 
 @media (max-width: 860px) {
   .editorial-learning .study-layout { grid-template: "markets" auto "sections" auto "reader" auto "meta" auto / minmax(0, 1fr) }
@@ -200,7 +195,6 @@ html[data-theme=light] .editorial-learning { --study-wrong: #a83127 }
   .editorial-learning #contentRoot .panel p a { min-height: 44px }
   .editorial-learning #contentRoot .panel:has(+ .study-toolbar) { padding-bottom: 0 }
   .editorial-learning #contentRoot .panel + .study-toolbar { border-top: 0 }
-  .editorial-learning #contentRoot .panel:first-child:has(+ .study-toolbar .study-filter) { padding: 0 }
   .editorial-learning .study-layout .study-action { min-height: 44px }
   .editorial-learning .study-layout .chip:focus-visible { outline-offset: -3px !important }
   html body.editorial-learning .resource-wayfinding nav { display: flex; order: 0; width: auto; flex: none }
@@ -208,7 +202,6 @@ html[data-theme=light] .editorial-learning { --study-wrong: #a83127 }
   html body.editorial-learning main .resource-wayfinding { gap: 2px 10px; font-size: 11px }
   .editorial-learning .hero .editorial-label a { padding-block: 10px; margin-block: -7px }
   .editorial-learning #contentRoot .panel { gap: 4px 12px; padding: 10px 0 }
-  .editorial-learning .options, .editorial-learning .glossary .term { grid-template-columns: 1fr; gap: 6px }
+  .editorial-learning .options { grid-template-columns: 1fr; gap: 6px }
   .editorial-learning .study-layout .btn { min-height: 44px }
-  .editorial-learning .glossary .term { padding: 10px 8px }
 }
