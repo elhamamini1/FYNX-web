@@ -1,4 +1,4 @@
-/* FYNX tax engine: US federal estimates for tax year 2026 (returns filed in 2027).
+/* FYNX tax engine: US federal estimates for tax year 2026, plus 2025 for the one-sale illustration.
  * Figures: IRS Rev. Proc. 2025-32 (brackets, standard deduction, aged/blind addition, capital gains
  * breakpoints, AMT exemption), SSA 2026 fact sheet (Social Security wage base), IRC §§ 1401, 1411, 3101
  * (payroll, self-employment and net investment income tax rates and statutory thresholds) and the
@@ -34,6 +34,23 @@
     senior: {amount: 6000, phaseStart: {single: 75000, hoh: 75000, mfs: 75000, mfj: 150000}, phaseRate: .06},
     tips: {max: 25000, phaseStart: {single: 150000, hoh: 150000, mfs: 150000, mfj: 300000}, per1000: 100},
     overtime: {max: {single: 12500, hoh: 12500, mfs: 12500, mfj: 25000}, phaseStart: {single: 150000, hoh: 150000, mfs: 150000, mfj: 300000}, per1000: 100}
+  });
+  // Only exposed through estimateSale. The other Tax Center tools remain on 2026.
+  // The 2025 standard deductions were amended after publication of Rev. Proc. 2024-40.
+  const sale2025 = Object.freeze({
+    ...Y2026, year: 2025, verified: '2026-12-31',
+    sources: {...Y2026.sources, brackets: 'https://www.irs.gov/pub/irs-drop/rp-24-40.pdf',
+      ssa: 'https://www.ssa.gov/news/en/cola/factsheets/2025.html'},
+    brackets: {
+      single: [[11925, .10], [48475, .12], [103350, .22], [197300, .24], [250525, .32], [626350, .35], [Infinity, .37]],
+      mfj:    [[23850, .10], [96950, .12], [206700, .22], [394600, .24], [501050, .32], [751600, .35], [Infinity, .37]],
+      mfs:    [[11925, .10], [48475, .12], [103350, .22], [197300, .24], [250525, .32], [375800, .35], [Infinity, .37]],
+      hoh:    [[17000, .10], [64850, .12], [103350, .22], [197300, .24], [250500, .32], [626350, .35], [Infinity, .37]]
+    },
+    standard: {single: 15750, mfj: 31500, mfs: 15750, hoh: 23625},
+    agedBlind: {married: 1600, unmarried: 2000},
+    capitalGains: {single: [48350, 533400], mfj: [96700, 600050], mfs: [48350, 300000], hoh: [64750, 566700]},
+    socialSecurityWageBase: 176100
   });
   const STATUS = ['single', 'mfj', 'mfs', 'hoh'];
   const n = v => { const x = typeof v === 'number' ? v : parseFloat(String(v ?? '').replace(/[$,\s]/g, '')); return Number.isFinite(x) ? x : 0; };
@@ -151,6 +168,9 @@
     if (!Number.isFinite(a) || !Number.isFinite(s) || s < a) return {gain, term: null};
     // Long term means held more than one year: sold after the one-year anniversary of the purchase date.
     const anniversary = new Date(a); anniversary.setUTCFullYear(anniversary.getUTCFullYear() + 1);
+    // The period for a Feb 29 purchase starts March 1. The next Feb 28
+    // completes one year. UTC Date would otherwise roll Feb 29 to March 1.
+    if (anniversary.getUTCMonth() !== new Date(a).getUTCMonth()) anniversary.setUTCDate(0);
     return {gain, term: s > anniversary.getTime() ? 'long' : 'short'};
   }
   /** Extra federal tax caused by a gain, given the rest of the year's income. */
@@ -158,6 +178,24 @@
     const without = estimate(base, t);
     const withGain = estimate({...base, [term === 'long' ? 'longTermGains' : 'shortTermGains']: n(term === 'long' ? base.longTermGains : base.shortTermGains) + n(gain)}, t);
     return {tax: round2(withGain.totalTax - without.totalTax), rate: n(gain) ? (withGain.totalTax - without.totalTax) / n(gain) : 0, without, withGain};
+  }
+  function estimateSale(input) {
+    if (input.jurisdiction !== 'us-federal')
+      return {error: 'This estimate covers US federal tax only. No state or other jurisdiction is modeled.'};
+    const schedule = [Y2026, sale2025].find(t => t.year === input.year);
+    if (!schedule) return {error: 'Choose a supported US federal tax year.'};
+    const validDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(Date.parse(s)) &&
+      new Date(s).toISOString().slice(0, 10) === s;
+    if (!validDate(input.sold) || !validDate(input.acquired) || input.acquired > input.sold)
+      return {error: 'Enter valid dates with the sale on or after the purchase.'};
+    if (!input.sold.startsWith(schedule.year + '-'))
+      return {error: 'The sale date must fall in the selected tax year. Check both dates and the year.'};
+    if (!STATUS.includes(input.status) || ![input.proceeds, input.fees, input.wages, input.costBasis]
+      .every(x => Number.isFinite(x) && x >= 0 && x <= 1e9))
+      return {error: 'Check your filing status, income and sale amounts.'};
+    const sale = saleGain(input);
+    const impact = gainImpact({status: input.status, wages: input.wages}, sale.gain, sale.term, schedule);
+    return {sale, impact, source: schedule.sources.brackets, verified: schedule.verified};
   }
   /** Required annual payment for estimated tax (Form 1040-ES safe harbors) and the remaining installments. */
   function estimatedPayments({projectedTax, priorYearTax, priorYearAgi, withholding = 0, status: filing = 'single'}) {
@@ -170,7 +208,7 @@
   }
   /** Tax-year 2026 estimated tax due dates; the fourth falls in January 2027. */
   const DUE_2026 = Object.freeze(['2026-04-15', '2026-06-15', '2026-09-15', '2027-01-15']);
-  const api = Object.freeze({Y2026, STATUS, ordinaryTax, marginalRate, taxWithPreferential, selfEmploymentTax, payrollTax, estimate, saleGain, gainImpact, estimatedPayments, DUE_2026});
+  const api = Object.freeze({Y2026, STATUS, ordinaryTax, marginalRate, taxWithPreferential, selfEmploymentTax, payrollTax, estimate, saleGain, gainImpact, estimateSale, estimatedPayments, DUE_2026});
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.FynxTax = api;
 })(typeof window === 'undefined' ? globalThis : window);

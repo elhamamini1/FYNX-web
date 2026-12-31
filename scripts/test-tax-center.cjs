@@ -80,3 +80,59 @@ test('The calculators render, validate input and never ask for identity numbers'
   assert.equal(doc.querySelectorAll('.tc-forms tbody tr').length, 19, 'nineteen forms');
   w.close();
 });
+
+test('one sale uses IRS thresholds for its own tax year and refuses unsupported inputs', () => {
+  const input = {jurisdiction: 'us-federal', year: 2025, status: 'single', wages: 64100,
+    proceeds: 2000, costBasis: 1000, fees: 0, acquired: '2023-10-11', sold: '2025-06-01'};
+  const run = changes => T.estimateSale({...input, ...changes});
+  // $64,100 less the revised $15,750 deduction reaches the 2025 0% boundary exactly.
+  assert.equal(run().impact.tax, 150);
+  assert.equal(run({acquired: '2024-02-29', sold: '2025-02-28'}).sale.term, 'short');
+  assert.equal(run({acquired: '2024-02-29', sold: '2025-03-01'}).sale.term, 'long');
+  assert.equal(run({year: 2026, sold: '2026-06-01'}).impact.tax, 0);
+  assert.equal(run({acquired: '2025-01-01'}).impact.tax, 207.5); // $125 at 12%, $875 at 22%.
+  assert.equal(run({status: 'mfs', wages: 400000, costBasis: 8000}).impact.withGain.agi, 398500);
+  for (const [status, deduction, lower, upper] of [
+    ['single', 15750, 48350, 533400], ['mfj', 31500, 96700, 600050],
+    ['mfs', 15750, 48350, 300000], ['hoh', 23625, 64750, 566700]
+  ]) {
+    assert.equal(run({status, wages: lower + deduction - 500}).impact.withGain.capitalGainsSplit.atZero, 500);
+    assert.equal(run({status, wages: upper + deduction - 400}).impact.withGain.capitalGainsSplit.atTwenty, 600);
+  }
+  for (const changes of [{jurisdiction: 'other'}, {year: 2024}, {year: 2026}, {sold: '2025-02-30'},
+    {acquired: '2025-07-01'}, {status: 'invalid'}, {fees: -1}, {wages: NaN}]) {
+    const result = run(changes);
+    assert.ok(result.error);
+    assert.equal(result.impact, undefined);
+  }
+});
+
+test('capital gains deep link clears stale amounts for a year mismatch, invalid jurisdiction or malformed amount', t => {
+  const {window: w} = new JSDOM('<div data-tax-calculators></div>', {
+    url: 'https://fynxnews.com/news/taxes#calc-gains', runScripts: 'outside-only'
+  });
+  t.after(() => w.close());
+  for (const script of ['tax-engine', 'tax-center']) w.eval(fs.readFileSync(path.join(root, 'assets/js/' + script + '.js'), 'utf8'));
+  const d = w.document, result = () => d.querySelector('.tx-headline')?.textContent;
+  const set = (name, value) => {
+    const input = d.querySelector('form').elements[name];
+    input.value = value;
+    input.dispatchEvent(new w.Event('input', {bubbles: true}));
+  };
+  assert.match(result(), /2026 US federal/);
+  set('year', '2025');
+  assert.equal(result(), undefined);
+  assert.match(d.querySelector('.tx-error').textContent, /selected tax year/);
+  set('sold', '2025-12-30');
+  assert.match(result(), /2025 US federal/);
+  assert.match(d.querySelector('.tx-note a').href, /rp-24-40/);
+  set('jurisdiction', 'other');
+  assert.equal(result(), undefined);
+  set('jurisdiction', 'us-federal');
+  for (const bad of ['', '20,00', '9.1.9', '0x20', '4.222']) {
+    set('fees', bad);
+    assert.equal(result(), undefined);
+  }
+  set('fees', '0');
+  assert.match(result(), /2025 US federal/);
+});

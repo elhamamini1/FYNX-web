@@ -81,12 +81,35 @@
   };
 
   // ==== Income, spending, bills =====================================================================================
+  function salaryConverter() {
+    const out = el('div', {role: 'status'});
+    // Pay scenarios are transient. They never create income entries or save a salary in browser storage.
+    const form = calculator({
+      basis: {label: 'Pay basis', t: 'c', options: {hour: 'Hourly', week: 'Per paid week', month: 'Monthly', year: 'Annual'}, value: 'hour'},
+      amount: field('Gross pay on that basis', '25', {max: 1e9}),
+      hours: field('Hours per paid week', '40', {min: 0.01, max: 168}),
+      weeks: field('Paid weeks per year', '52', {min: 0.01, max: 52})
+    }, values => {
+      if (!values) return replace(out);
+      const r = window.FynxFinance.salary(values);
+      if (r.error) return replace(out, note(r.error));
+      replace(out, figures([['Annual gross', money(r.annual)], ['Average per month', money(r.monthly), 'annual pay ÷ 12'],
+        ['Per paid week', money(r.weekly), 'annual pay ÷ paid weeks'], ['Per paid hour', money(r.hourly), 'weekly pay ÷ hours']]));
+    });
+    const node = section('Salary and hourly pay',
+      note('Change the example to compare gross earnings. Include paid leave in the weeks count. Assumes regular hours, with no overtime premium, bonuses, taxes or deductions.'),
+      form, out, note('These figures stay separate from your recorded income. Use take-home pay in ', go('your budget', P + '/budgeting'), '.'));
+    node.id = 'salary';
+    return {node, render: () => form.run()};
+  }
+
   pages.cashflow = root => {
     const top = el('div'), charts = el('div'), split = el('div'), entries = el('div'), month = monthPicker(() => render()); let q = '', type = '', cat = '', whole = false, shown = 50;
     const bills = records('recurring', {title: 'Bills and regular income', add: 'Add a bill or income', fields: ['type', 'name', 'amount', 'cat', 'every', 'next'], defaults: d => ({type: d?.type || 'in', every: 'month', next: today, cat: d?.type === 'out' ? 'Housing' : 'Salary'}), intro: 'Your salary, rent, subscriptions and other amounts that repeat. They feed your budget, your debt-to-income ratio and your reminders.', sort: (a, b) => a.next.localeCompare(b.next), actions: r => [el('button', {type: 'button', onclick: () => settle(r)}, r.type === 'in' ? 'Received' : 'Paid')], columns: [{label: 'Name', cell: r => el('span', null, r.name, el('small', null, `${M.EVERY[r.every][0]}, next ${day(r.next)}`))}, {label: 'Amount', num: true, cell: r => (r.type === 'in' ? '+' : '') + money(r.amount)}]});
     const editHost = el('div'), search = el('input', {type: 'search', 'aria-label': 'Search entries', placeholder: 'Search entries', oninput: () => { q = search.value.trim().toLowerCase(); shown = 50; draw(); }}), typeSel = el('select', {'aria-label': 'Type', onchange: () => { type = typeSel.value; draw(); }}, el('option', {value: ''}, 'Income and spending'), el('option', {value: 'in'}, 'Income'), el('option', {value: 'out'}, 'Spending')), catSel = el('select', {'aria-label': 'Category', onchange: () => { cat = catSel.value; draw(); }}, el('option', {value: ''}, 'All categories'), [...M.INCOME, ...M.SPENDING].map(c => el('option', {value: c}, c))), range = el('select', {'aria-label': 'Dates', onchange: () => { whole = range.value === 'all'; draw(); }}, el('option', {value: 'month'}, 'This month'), el('option', {value: 'all'}, 'All dates'));
     const listHost = el('div'); entries.append(el('section', {class: 'mn-block'}, heading('Entries', csvButton('Download as CSV', 'income-and-spending', () => [['Date', 'Type', 'Category', 'Description', 'Amount'], ...found().map(t => [t.date, t.type === 'in' ? 'Income' : 'Spending', t.cat, t.note || '', t.type === 'in' ? t.amount : -t.amount])])), el('div', {class: 'mn-filters'}, search, typeSel, catSel, range), editHost, listHost));
-    root.append(el('div', {class: 'mn-bar'}, month.node, printButton()), top, section('Add income or spending', txForm()), charts, split, bills.node, entries, statementImport());
+    const salary = salaryConverter();
+    root.append(el('div', {class: 'mn-bar'}, month.node, printButton(), go('Convert salary or hourly pay', '#salary')), top, section('Add income or spending', txForm()), charts, split, bills.node, entries, statementImport(), salary.node);
     const found = () => list('tx').filter(t => (whole || q || M.monthOf(t.date) === month.value) && (!type || t.type === type) && (!cat || t.cat === cat) && (!q || `${t.note || ''} ${t.cat} ${t.amount}`.toLowerCase().includes(q))).sort((a, b) => b.date.localeCompare(a.date) || b.u - a.u);
     function edit(t) { const close = () => { editHost.replaceChildren(); }; editHost.replaceChildren(el('h3', null, 'Edit entry'), recordForm('tx', {value: t, id: t.id, fields: ['type', 'amount', 'cat', 'date', 'note'], submit: 'Save changes', oncancel: close, onremove: () => { close(); removeEntry(t); }, onsave: {done: () => { close(); say('Changes saved.'); }}})); editHost.querySelector('select').focus(); }
     async function removeEntry(t) { if (await attempt(() => store.save([{kind: 'tx', id: t.id, remove: true}]))) say('Deleted.', button('Undo', () => attempt(() => store.save([{kind: 'tx', id: t.id, data: t}]), 'Restored.'), 'text-button')); }
@@ -100,7 +123,7 @@
       replace(top, figures([['Left over', money(m.left), m.rate === null ? 'Income minus spending' : `You kept ${pct(m.rate, 0)} of your income`, m.left < 0 ? 'negative' : ''], ['Income', money(m.income)], ['Spending', money(m.spent)], ['Regular bills', r.bills ? money(r.bills) : '—', 'a month on average']]));
       replace(charts, view.length ? section('Cash flow by month', chart({type: 'columns', labels: view.map(h => monthName(h.month)), label: 'Month', series: [{name: 'Income', values: view.map(h => h.income)}, {name: 'Spending', values: view.map(h => h.spent)}], summary: 'Income and spending by month'})) : null);
       replace(split, m.outBy.length ? section('Where the money went', bars(m.outBy)) : null, m.inBy.length > 1 ? section('Where the money came from', bars(m.inBy)) : null);
-      bills.render(); draw();
+      bills.render(); salary.render(); draw();
     };
     return render;
   };
@@ -242,17 +265,22 @@
 
   // ==== Deposits ====================================================================================================
   pages.deposits = root => {
+    // A shortcut should open simple interest even if a saved compound scenario exists.
+    // Use the same calculator without changing that scenario or creating a deposit.
+    const simple = location.hash === '#simple-interest';
     const spec = M.KINDS.deposits, out = el('div'), cmp = el('div'), top = el('div');
-    const form = calculator({kind: {...spec.kind, value: 'fixed'}, amount: field('Amount (each month for a recurring deposit)', '10000', {over: true}), apr: field('Interest rate, % a year', '4', {max: 100}), months: field('Term, months', '12', {min: 1, max: 600, whole: true}), comp: {...spec.comp, value: 'monthly'}, tax: field('Tax on interest, %', '0', {req: false, max: 100}), inflation: field('Inflation, % a year', '0', {req: false, max: 100})}, v => {
+    const form = calculator({kind: {...spec.kind, value: 'fixed'}, amount: field('Amount (each month for a recurring deposit)', '10000', {over: true}), apr: field('Interest rate, % a year', '4', {max: 100}), months: field('Term, months', '12', {min: 1, max: 600, whole: true}), comp: {...spec.comp, value: simple ? 'maturity' : 'monthly'}, tax: field('Tax on interest, %', '0', {req: false, max: 100}), inflation: field('Inflation, % a year', '0', {req: false, max: 100})}, v => {
       if (!v) return replace(out); const d = M.deposit(v), t = M.afterTax(d, v.tax, v.inflation, v.months), vals = Array.from({length: v.months + 1}, (_, i) => v.kind === 'recurring' ? i ? M.deposit({...v, months: i}).end : v.amount : i ? M.deposit({...v, months: i}).end : v.amount), p = thin(vals);
-      replace(out, figures([['At the end you have', money(d.end), `${money(d.paid)} paid in`], ['Interest', money(d.interest)], ['Yearly yield (APY)', pct(d.apy, 2)], v.tax || v.inflation ? ['After tax and inflation', money(t.real), 'in today’s money'] : null]), v.months > 1 ? chart({labels: p.map(([i]) => `Month ${i}`), label: 'Month', series: [{name: 'Value', values: p.map(x => x[1])}], summary: 'Value of the deposit by month'}) : null);
-    }, {key: 'deposit'});
+      replace(out, figures([['At the end you have', money(d.end), `${money(d.paid)} paid in`], ['Interest', money(d.interest)], ['Yearly yield (APY)', pct(d.apy, 2)], v.tax || v.inflation ? ['After tax and inflation', money(t.real), 'in today’s money'] : null]), v.months > 1 ? chart({labels: p.map(([i]) => `Month ${i}`), label: 'Month', series: [{name: 'Value', values: p.map(x => x[1])}], summary: 'Value of the deposit by month'}) : null,
+        v.comp === 'maturity' ? note(v.kind === 'fixed' ? 'Simple interest = deposit × annual rate as a decimal × months ÷ 12.' :
+          'Simple interest applies separately to each deposit for the remaining months.') : null);
+    }, simple ? {} : {key: 'deposit'});
     const compare = calculator(Object.fromEntries(['A', 'B', 'C'].flatMap((n, i) => [[`r${n}`, field('Interest rate, %', ['4', '4.1', '3.9'][i], {max: 100, req: i < 2, group: 'Bank ' + n})], [`c${n}`, {...spec.comp, value: ['yearly', 'monthly', 'daily'][i], group: 'Bank ' + n}]]).concat([['amount', field('Amount', '10000', {over: true})], ['months', field('Term, months', '12', {min: 1, max: 600, whole: true})]])), v => {
       if (!v) return replace(cmp); const rows = ['A', 'B', 'C'].filter(n => n !== 'C' || compare.elements.rC.value.trim()).map(n => ({n, d: M.deposit({kind: 'fixed', amount: v.amount, apr: v['r' + n], comp: v['c' + n], months: v.months})})).sort((a, b) => b.d.end - a.d.end);
       replace(cmp, table('Deposit offers, best first', [['Bank'], ['Yield (APY)', true], ['Interest', true], ['At the end', true]], rows.map(r => ['Bank ' + r.n, pct(r.d.apy, 2), money(r.d.interest), money(r.d.end)])), rows[0].d.end === rows.at(-1).d.end ? el('p', null, 'The banks pay the same amount at the end of this term.') : el('p', null, `Bank ${rows[0].n} pays ${money(rows[0].d.end - rows.at(-1).d.end)} more than Bank ${rows.at(-1).n} over ${span(v.months)}.`));
     }, {key: 'deposit-offers'});
     const mine = records('deposits', {title: 'My deposits', add: 'Add a deposit', defaults: () => ({kind: 'fixed', comp: 'monthly', start: today}), after: remember, intro: 'Track what you hold and when it matures. Deposits count toward your net worth.', columns: [{label: 'Deposit', cell: d => el('span', null, d.name, el('small', null, `${pct(d.apr, 2)}, ${spec.kind.options[d.kind]}`), el('small', null, `Matures ${day(M.addMonths(d.start, d.months))}`))}, {label: 'Today, estimated', num: true, cell: d => el('span', null, money(M.deposit(d, today).now), el('small', null, `${money(M.deposit(d).end)} at the end`))}]});
-    root.append(top, el('section', {class: 'mn-block'}, heading('What will it be worth?'), form, out), el('section', {class: 'mn-block'}, heading('Compare banks'), compare, cmp), mine.node, el('div', {class: 'actions'}, calendarButton('Add maturity dates to my calendar', 'deposits', () => dueEvents({recurring: [], policies: [], deposits: list('deposits')}))), note('Rates shown first are examples, not offers. Banks may round or count days differently, and may charge a penalty for taking money out early. Check that your bank is covered by deposit insurance, such as ', D.link('FDIC in the US', 'https://www.fdic.gov/resources/deposit-insurance/understanding-deposit-insurance', true), '.'));
+    root.append(top, el('section', {class: 'mn-block', id: 'simple-interest'}, heading('What will it be worth?'), form, out), el('section', {class: 'mn-block'}, heading('Compare banks'), compare, cmp), mine.node, el('div', {class: 'actions'}, calendarButton('Add maturity dates to my calendar', 'deposits', () => dueEvents({recurring: [], policies: [], deposits: list('deposits')}))), note('Rates shown first are examples, not offers. Banks may round or count days differently, and may charge a penalty for taking money out early. Check that your bank is covered by deposit insurance, such as ', D.link('FDIC in the US', 'https://www.fdic.gov/resources/deposit-insurance/understanding-deposit-insurance', true), '.'));
     let ran = false; return () => { if (!ran) ran = true; form.run(); compare.run(); mine.render(); const l = list('deposits'); replace(top, l.length ? figures([['In deposits, estimated', money(l.reduce((s, d) => s + M.deposit(d, today).now, 0)), plural(l.length, 'deposit')], ['Next to mature', (() => { const n = l.map(d => M.addMonths(d.start, d.months)).filter(d => d >= today).sort()[0]; return n ? day(n) : '—'; })()]]) : null); };
   };
 
@@ -300,7 +328,7 @@
   // Leave a form alone while someone types in it: lists and results redraw, open forms do not.
   let queued = false; store.subscribe(() => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; draw(); }); } });
   const here = document.querySelector('#desk-nav [aria-current]'), strip = here?.parentElement; if (strip && strip.scrollWidth > strip.clientWidth) strip.scrollLeft = here.offsetLeft - strip.offsetLeft - 20;
-  draw(); if (location.hash === '#records') document.getElementById('records')?.scrollIntoView();
+  draw(); if (['#records', '#salary', '#simple-interest'].includes(location.hash)) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   const connect = () => { if (window.FynxAccountSync && !store.remote) { store.connect(window.FynxAccountSync); return true; } return false; };
   if (!connect()) window.addEventListener('fynx:account-sync', connect);
 })();
