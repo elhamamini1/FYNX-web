@@ -17,6 +17,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run build:site
       - run: npm run test:seo
+      - run: node --test scripts/test-i18n-story-titles.cjs
       - run: node --test scripts/test-release-assets.cjs scripts/test-terminal-route-history.cjs scripts/test-terminal-portfolio-saved-state.cjs scripts/test-terminal-scanner-saved-state.cjs scripts/test-news-reader-links.cjs scripts/test-news-preferences-storage-clear.cjs
       - run: node scripts/package-static.cjs
       - run: node scripts/test-site-http.cjs

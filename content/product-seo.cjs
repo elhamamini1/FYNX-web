@@ -1195,9 +1195,9 @@ const searchTitles = {
 };
 const tradingTitles={
   'index.html':'FYNX Trading Tools | Market News, Calculators and Journal',
-  'learn.html':'Trading Lessons and Quizzes | FYNX Trading Tools',
-  'calculator.html':'Calculators for Traders | FYNX Trading Tools',
-  'trading-quizzes.html':'Market Quizzes and Review | FYNX Trading Tools',
+  'learn.html':'Free Trading Lessons, Quizzes and Glossaries | FYNX',
+  'calculator.html':'Free Finance and Trading Calculators | FYNX',
+  'trading-quizzes.html':'Free Trading Quizzes with Explanations | FYNX',
   'financial-terminal.html':'Terminal Demo and Paid Desks | FYNX Trading Tools',
   'pro.html':'Plans and Terminal Access | FYNX Trading Tools',
   'about.html':'About FYNX Trading Tools | News and Research'

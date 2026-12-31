@@ -188,7 +188,8 @@
   },
   "partners.html": {
     "name": "Trading Platform Directory",
-    "image": "company"
+    "image": "company",
+    "title": "Trading Platform and Broker Directory | FYNX"
   },
   "contact.html": {
     "name": "Contact",
@@ -1052,17 +1053,20 @@
   "event-lab.html": {
     "name": "Event Lab: How Markets Moved on Past Fed Decisions",
     "description": "See how gold, stock indices, currencies and crypto moved on every past Fed decision and jobless claims release, and test your stop against those days.",
-    "image": "markets"
+    "image": "markets",
+    "title": "How Markets Moved on Past Fed Decisions: Event Lab | FYNX"
   },
   "rule-guard.html": {
     "name": "Rule Guard: Prop Firm Drawdown and Loss Limit Calculator",
     "description": "See how much you can still lose today before a prop firm limit is reached, the largest size for your next trade, and how many losses you can still take.",
-    "image": "tools"
+    "image": "tools",
+    "title": "Prop Firm Drawdown and Daily Loss Calculator | FYNX"
   },
   "trade-coach.html": {
     "name": "Trade Coach: Find the Trading Habits That Cost You Money",
     "description": "Open an MT4 or MT5 report, a CSV file or your FYNX Journal to see which trading habits, days and markets cost you the most, and what to change.",
-    "image": "tools"
+    "image": "tools",
+    "title": "Trading Habit Analysis for MT4, MT5 and CSV Reports | FYNX"
   },
   "markets/stock-lists.html": {
     "name": "Stock lists, breakouts and extended hours",
@@ -1162,21 +1166,101 @@
   "trade.html": {
     "name": "Practice Tools and Trading Games",
     "description": "Replay historical markets, challenge friends and review paper portfolios. Open the separate FYNX Practice Trading site for a demo trading account.",
-    "image": "tools"
+    "image": "tools",
+    "title": "Trading Practice: Market Replay and Paper Portfolios | FYNX"
   },
   "compare.html": {
     "name": "Compare Banks, Credit Cards, Loans, Insurance and Brokers",
     "description": "Compare U.S. providers and your own quotes. Estimate savings after fees, borrowing costs, card rewards, insurance costs and trading fees side by side.",
-    "image": "tools"
+    "image": "tools",
+    "title": "Compare Banks, Credit Cards, Loans and Brokers | FYNX"
   },
   "briefings.html": {
     "name": "My Briefing | Personal Market News, Audio and Research",
     "description": "Build a personal finance briefing from market coverage, newsletters, audio, research, learning and investor surveys.",
-    "image": "tools"
+    "image": "tools",
+    "title": "Personal Daily Market Briefing: News and Research | FYNX"
   },
   "advisor.html": {
     "name": "Financial Advisor Guides and Client Meeting Planner",
     "description": "Plan financial conversations with printable meeting guides, client questions, practical checklists and advisor education.",
     "image": "tools"
+  },
+  "edge-radar/xauusd/index.html": {
+    "name": "XAU/USD Edge Radar",
+    "title": "Gold (XAU/USD) Market Regime and Event Risk | FYNX"
+  },
+  "edge-radar/xagusd/index.html": {
+    "name": "XAG/USD Edge Radar",
+    "title": "Silver (XAG/USD) Market Regime and Event Risk | FYNX"
+  },
+  "edge-radar/btcusd/index.html": {
+    "name": "BTC/USD Edge Radar",
+    "title": "Bitcoin (BTC/USD) Market Regime and Event Risk | FYNX"
+  },
+  "edge-radar/ethusd/index.html": {
+    "name": "ETH/USD Edge Radar",
+    "title": "Ethereum (ETH/USD) Market Regime and Event Risk | FYNX"
+  },
+  "edge-radar/spx500/index.html": {
+    "name": "SPX500 Edge Radar",
+    "title": "S&P 500 (SPX500) Market Regime and Event Risk | FYNX"
+  },
+  "edge-radar/nas100/index.html": {
+    "name": "NAS100 Edge Radar",
+    "title": "Nasdaq 100 (NAS100) Market Regime and Event Risk | FYNX"
+  },
+  "edge-radar/us30/index.html": {
+    "name": "US30 Edge Radar",
+    "title": "Dow Jones (US30) Market Regime and Event Risk | FYNX"
+  },
+  "edge-radar/audusd/index.html": {
+    "name": "AUD/USD Edge Radar",
+    "title": "AUD/USD Market Regime and Event Risk | FYNX"
+  },
+  "edge-radar/eurgbp/index.html": {
+    "name": "EUR/GBP Edge Radar",
+    "title": "EUR/GBP Market Regime and Event Risk | FYNX"
+  },
+  "edge-radar/eurjpy/index.html": {
+    "name": "EUR/JPY Edge Radar",
+    "title": "EUR/JPY Market Regime and Event Risk | FYNX"
+  },
+  "edge-radar/eurusd/index.html": {
+    "name": "EUR/USD Edge Radar",
+    "title": "EUR/USD Market Regime and Event Risk | FYNX"
+  },
+  "edge-radar/gbpjpy/index.html": {
+    "name": "GBP/JPY Edge Radar",
+    "title": "GBP/JPY Market Regime and Event Risk | FYNX"
+  },
+  "edge-radar/gbpusd/index.html": {
+    "name": "GBP/USD Edge Radar",
+    "title": "GBP/USD Market Regime and Event Risk | FYNX"
+  },
+  "edge-radar/nzdusd/index.html": {
+    "name": "NZD/USD Edge Radar",
+    "title": "NZD/USD Market Regime and Event Risk | FYNX"
+  },
+  "edge-radar/usdcad/index.html": {
+    "name": "USD/CAD Edge Radar",
+    "title": "USD/CAD Market Regime and Event Risk | FYNX"
+  },
+  "edge-radar/usdchf/index.html": {
+    "name": "USD/CHF Edge Radar",
+    "title": "USD/CHF Market Regime and Event Risk | FYNX"
+  },
+  "edge-radar/usdjpy/index.html": {
+    "name": "USD/JPY Edge Radar",
+    "title": "USD/JPY Market Regime and Event Risk | FYNX"
+  },
+  "enterprise/index.html": {
+    "name": "Enterprise",
+    "title": "Financial Data and API Access for Investment Teams | FYNX",
+    "description": "One workspace for funds, banks, brokers and fintech teams: member roles, API quotas, audit logs and white-label options. Start with five seats."
+  },
+  "market-memory.html": {
+    "title": "How Gold, Stocks and Forex Reacted to Fed Decisions | FYNX",
+    "description": "See how gold, the S&P 500, the Nasdaq, currencies and crypto moved after every Federal Reserve decision since 2016, compared with ordinary days."
   }
 }

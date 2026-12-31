@@ -13,7 +13,7 @@ test('metadata is singular, escaped, branded and present without JavaScript', ()
   const source = fixture('<title>Research &amp; Markets | FYNX</title><meta name="description" content="Compare &quot;A&amp;B&quot; markets."><meta property="og:title" content="Old"><meta name="twitter:card" content="summary"><link rel="canonical" href="https://www.fynxfinanceworld.com/example.html"><link rel="icon" href="old.ico"><link rel="shortcut icon" href="old.ico">');
   const result = transformPage('tools/example.html',source);
   const data = inspect(result.html);
-  assert.equal(data.title,'FYNX Finance World | Research & Markets');
+  assert.equal(data.title,'Research & Markets | FYNX','the subject comes first');
   assert.equal(data.meta.description,'Compare "A&B" markets.');
   assert.equal(data.canonical,SITE+'/tools/example');
   assert.equal(data.meta['og:title'],data.title);
@@ -78,7 +78,7 @@ test('every public source has stable, unique indexable metadata and an available
   for(const file of files) {
     const original=fs.readFileSync(path.join(root,file),'utf8'),result=transformPage(file,original),m=result.metadata,data=inspect(result.html);
     assert.equal(transformPage(file,result.html).html,result.html,file+': stable repeated builds');
-    assert.ok(data.title.startsWith('FYNX Finance World | ') || / \| FYNX$/.test(data.title) || data.title.includes('FYNX Trading Tools'),file);
+    assert.ok(!data.title.startsWith('FYNX Finance World') && (/ \| FYNX$/.test(data.title) || data.title.includes('FYNX Trading Tools')),file+': subject before brand');
     assert.equal(data.meta['og:url'],data.canonical,file);
     assert.equal(data.meta['twitter:url'],data.canonical,file);
     assert.equal(data.meta['og:title'],data.title,file);
@@ -146,7 +146,7 @@ test('research direct links and client navigation keep branded, clean sharing me
 test('learning runtime metadata uses the same page branding as its static head', () => {
   const source=fixture('<title>Forex — How to Trade | FYNX Finance World</title>', '<script>document.title = `${labels[safeTopic]} — ${sectionLabels[safeSection]} | FYNX Finance World`;\ndocument.querySelector(\'meta[name=description]\').content = document.getElementById(\'pageDesc\').textContent;</script>');
   const result=transformPage('learn/forex-howto.html',source).html;
-  assert.ok(result.includes('document.title = `FYNX Finance World | ${labels[safeTopic]} — ${sectionLabels[safeSection]}`;'));
+  assert.match(result,/document\.title = `\$\{labels\[safeTopic\]\} \$\{\(\{"howto"[^`]+\)\[safeSection\]\} \| FYNX`;/);
   assert.ok(result.includes('/* site-metadata:learning */'));
   assert.ok(result.includes('[\'meta[name="twitter:title"]\', document.title]'));
   assert.equal(transformPage('learn/forex-howto.html',result).html,result);
