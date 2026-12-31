@@ -62,7 +62,7 @@
   <div class="tabs">
     <div class="tabs-inner" role="navigation" aria-label="Market news sections">
       <a class="tab" href="news"><i class="fas fa-newspaper" aria-hidden="true"></i><span>News</span></a>
-      <a class="tab active" href="heatmap" aria-current="page"><i class="fas fa-fire" aria-hidden="true"></i><span>Heat map</span></a>
+      <a class="tab active" href="heatmap" aria-current="page"><i class="fas fa-fire" aria-hidden="true"></i><span>Heat Map</span></a>
       <a class="tab" href="sentiment"><i class="fas fa-face-smile" aria-hidden="true"></i><span>Sentiment</span></a>
       <a class="tab" href="challenges"><i class="fas fa-trophy" aria-hidden="true"></i><span>Challenges</span></a>
     </div>
@@ -81,9 +81,6 @@
         <button type="button" class="toggle-btn" data-view="etf" aria-pressed="false" aria-controls="etfPanel">ETF</button>
       </div>
 
-      <div class="update-note">
-        <a href="/tools/research-heatmap">Open the FYNX heatmap with quote times →</a>
-      </div>
     </div>
 
     <div class="layout">
@@ -150,11 +147,6 @@
           <h2>Read the map</h2>
           <p>Check the time period and the legend before comparing colors. A large tile can mean a large company or fund, even when its price barely moved.</p>
           <p>Markets trade on different schedules. A closed market may show its last session.</p>
-          <nav aria-label="Related market tools" class="market-links">
-            <a href="/tools/market-hours">Trading hours →</a>
-            <a href="/tools/symbol-news">Search symbol news →</a>
-            <a href="/markets/correlation">Compare correlations →</a>
-          </nav>
         </section>
       </aside>
     </div>
@@ -256,7 +248,10 @@
             buildWidgets(activeView);
             document.querySelector('#viewButtons [aria-pressed="true"]').focus();
           });
-          status.append(retry);
+          const alternate = document.createElement('a');
+          alternate.href = '/tools/research-heatmap';
+          alternate.textContent = 'Open the FYNX heat map with quote times';
+          status.append(retry, alternate);
         }
       }
       setTimeout(checkEmbed, 300);

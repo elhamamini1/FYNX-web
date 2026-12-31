@@ -498,7 +498,6 @@
 <meta name="google-adsense-account" content="ca-pub-8416444551809049">
 <!-- FYNX ADSENSE VERIFICATION END -->
 <link rel="stylesheet" href="/assets/css/market-research-tools.css?v=20261231-1">
-<script defer src="/assets/js/market-research-nav.js?v=20261231-1"></script>
 <link rel="stylesheet" href="/assets/css/market-pages.css?v=20261231-1">
 </head>
 <body data-market-view="market-holidays" data-fynx-layout="standalone" data-fynx-section="TOOLS" data-fynx-terminal class="fynx-market-page">
@@ -509,22 +508,20 @@
     <div class="orb orb2"></div>
   </div>
 
-  <div class="fw-compact" role="banner"><a class="terminal-brand" href="/" aria-label="FYNX Finance World home">FYNX</a><a class="terminal-account-profile" href="/profile">My Account</a></div><header class="market-strip">
-    <nav aria-label="Market calendar and research">
-      <a href="../">Home</a>
-      <a href="../home/hub">Macro research</a>
-    </nav>
+  <div class="fw-compact" role="banner"><a class="terminal-brand" href="/" aria-label="FYNX Finance World home">FYNX</a><a class="terminal-account-profile" href="/profile">My Account</a></div><header>
+    <div class="nav">
+      <div class="brand"><i class="fas fa-calendar-days"></i> Market Holidays</div>
+      <div class="right">
+        <a class="pill" href="../home/hub"><i class="fas fa-house"></i> Macro Research</a>
+        <a class="pill" href="../"><i class="fas fa-arrow-left"></i> Back</a>
+      </div>
+    </div>
   </header>
 
   <main>
 <!-- discovery-crumb:start --><div class="resource-wayfinding"><nav aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/explore?category=Tools">Tools</a></nav><div><a href="/explore">Find a resource</a><button type="button" data-save-resource>Save resource</button></div></div><!-- discovery-crumb:end -->
 <div class="hero">
       <h1>Stock Market Holiday and Early Close Calendar</h1><p id="usMarketToday" class="us-market-today" role="status">Regular hours are 9:30 a.m. to 4:00 p.m. ET, Monday to Friday, except on the <a href="#us-holidays">dates below</a>.</p><p class="site-data-notice">Partial coverage for 2025–2029. Confirm closures and early closes with your exchange.</p>
-      <nav class="research-jumps" aria-label="Holiday calendar shortcuts">
-        <a href="#holiday-filters">Filter events ↓</a>
-        <a href="#holiday-date-title">Check a date ↓</a>
-        <a href="#us-holidays">US holiday tables ↓</a>
-      </nav>
       <div class="next" id="nextWrap" style="display:none;">
         <div class="left">
           <div style="margin-top:.1rem;color:inherit;opacity:.75"><i class="fa-regular fa-clock"></i></div>
@@ -543,7 +540,7 @@
 
     <p id="coverageStatus" role="status" style="padding:12px 0;font-size:14px"></p>
     <p style="padding:12px 0;font-size:14px">Coverage varies by exchange and year. LSE coverage starts August 31, 2026. See the source and coverage notes below; missing entries do not indicate an open market.</p>
-    <div class="bar" id="holiday-filters" tabindex="-1">
+    <div class="bar">
       <div class="controls">
         <div class="group">
           <label for="regionSel">Region</label>

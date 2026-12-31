@@ -13,24 +13,6 @@
   }
 
   document.querySelectorAll('.study-layout .chip.active').forEach(link => link.setAttribute('aria-current', 'page'));
-  const active = markets.querySelector('.active');
-  function positionMarket() {
-    if (!active || markets.scrollWidth <= markets.clientWidth) return;
-    const rect = active.getBoundingClientRect();
-    const row = markets.getBoundingClientRect();
-    markets.scrollLeft += (rect.left + rect.right - row.left - row.right) / 2;
-  }
-  positionMarket();
-  window.addEventListener('resize', positionMarket);
-  const metrics = document.querySelectorAll('#kpis .kpi');
-  document.querySelectorAll('.study-sections a').forEach((link, i) => {
-    const metric = metrics[i + 2];
-    if (!metric) return;
-    const count = make('span', 'study-count', metric.querySelector('.value').textContent);
-    link.append(count);
-    metric.hidden = true;
-  });
-
   // cloud-learning creates one panel and owns all account and progress state.
   document.addEventListener('DOMContentLoaded', () => {
     const progress = document.querySelector('#learningSyncStatus')?.closest('section');

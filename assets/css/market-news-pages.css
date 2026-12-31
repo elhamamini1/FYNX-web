@@ -1,35 +1,75 @@
-/* News entry points share the same feed. Keep the standalone shell compact. */
-.news-desk-links, .market-news .tabs-inner {
-  width: var(--mp-width);
-  margin: auto;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 22px;
-}
+/* The original market news section tabs are shared by all three pages. */
 .market-news { margin: 0; padding: 0 }
-.market-news :is(h2, h3, p) { margin: 0 }
-.market-news .tabs, .news-desk-links { border-bottom: 1px solid var(--mp-line) }
-.news-desk-links a, .market-news .tab {
+.market-news main :is(h2, h3, p) { margin: 0 }
+.market-news .tabs {
+  position: sticky;
+  top: 0;
+  z-index: 999;
+  background: rgba(0, 0, 0, .75);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255, 255, 255, .10);
+}
+body.market-news:not(.dark-mode) .tabs{
+  background: rgba(243, 243, 243, .82);
+  border-bottom: 1px solid rgba(0, 0, 0, .10);
+}
+.market-news .tabs-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: .75rem 1.25rem;
+  display: flex;
+  gap: .75rem;
+  flex-wrap: wrap;
+  overflow: visible;
+}
+.market-news .tab {
+  border: 1px solid var(--border, rgba(255, 255, 255, .10));
+  background: var(--surface, rgba(255, 255, 255, .04));
+  color: var(--text, #fff);
+  transition: .22s ease;
   display: inline-flex;
-  gap: 8px;
   align-items: center;
-  min-height: 44px;
-  padding: 4px 6px;
-  color: var(--mp-muted);
-  font-size: 13px;
-  font-weight: 600;
+  gap: .55rem;
   text-decoration: none;
+  font-weight: 700;
+  padding: .62rem .95rem;
+  border-radius: 999px;
+  min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  flex-shrink: 1;
 }
-.market-news .tab span { min-width: 0; overflow-wrap: anywhere }
-.market-news .tab:focus-visible { outline: 2px solid currentColor; outline-offset: -3px }
-html body.market-news[data-fynx-layout] .tabs .tab.active {
-  color: var(--mp-accent) !important;
-  border-radius: 0;
-  background: transparent !important;
-  box-shadow: inset 0 -2px currentColor;
+body.market-news:not(.dark-mode) .tab {
+  border: 1px solid rgba(0, 0, 0, .10);
+  background: rgba(255, 255, 255, .72);
+  color: #0b0b0b;
 }
-.market-news .tab:hover, .news-desk-links a:hover { text-decoration: underline; text-underline-offset: 5px }
+.market-news .tab:hover {
+  transform: translateY(-1px);
+  background: var(--surface-2, rgba(255, 255, 255, .08));
+  border-color: var(--border-strong, rgba(255, 255, 255, .18));
+}
+body.market-news:not(.dark-mode) .tab:hover {
+  background: rgba(0, 0, 0, .05);
+  border-color: rgba(0, 0, 0, .20);
+}
+.market-news .tab i { flex: none; }
+.market-news .tab span { min-width: 0; overflow-wrap: anywhere; }
+.market-news .tab:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+.market-news .tab.active {
+  background: var(--surface-2, rgba(255, 255, 255, .08));
+  border-color: var(--border-strong, rgba(255, 255, 255, .18));
+}
+body.market-news:not(.dark-mode) .tab.active{
+  background:#0b0b0b;
+  color:#f3f3f3;
+  border-color:#0b0b0b;
+}
+
 .fn-standalone .fn-app .fn-heading { padding: 0 0 18px; margin: 0 }
 .fn-standalone .fn-app .fn-heading .fn-intro { margin: 0; font-size: 14px }
 .fn-standalone .fn-app .fn-jump { margin: 0 0 18px; gap: 6px 18px; flex-wrap: wrap }
@@ -81,7 +121,7 @@ html body.market-news[data-fynx-layout] .tabs .tab.active {
 .market-news .side-card p { margin-top: 12px }
 .market-news .side-card + .side-card { margin-top: 26px }
 .market-news .market-links { display: flex; align-items: center; flex-wrap: wrap; gap: 0 24px; margin-top: 18px }
-.market-news :is(.market-links, .observation-actions, .update-note) a {
+.market-news :is(.market-links, .observation-actions, .embed-status) a {
   display: inline-flex;
   align-items: center;
   min-height: 38px;
@@ -91,8 +131,6 @@ html body.market-news[data-fynx-layout] .tabs .tab.active {
   text-underline-offset: 4px;
 }
 .heatmap-page .panel-head p { margin-top: 4px }
-.heatmap-page .market-links a { width: 100%; border-top: 1px solid var(--mp-line); text-decoration: none }
-.heatmap-page .market-links a:hover { text-decoration: underline }
 .heatmap-page .widget-shell {
   position: relative;
   margin-top: 14px;
@@ -180,8 +218,6 @@ html body.market-news[data-fynx-layout] .tabs .tab.active {
 .challenges-page .empty-state.show { display: flex; gap: 12px; padding: 30px 14px; background: var(--mp-panel) }
 
 /* Symbol search uses the attribution and reader links supplied by the feed. */
-#tapDismiss .symbol-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px }
-#tapDismiss .symbol-title a { flex-shrink: 0; font-size: 13px; text-decoration: none }
 #tapDismiss .subtitle { font-size: 15px; margin: 0 0 18px; max-width: none }
 #tapDismiss :is(.searchCard, .newsCard, .searchInput, .searchBtn, .chip, .statusBar, .loadingRow, .errorBox) { border-radius: 2px !important; box-shadow: none }
 #tapDismiss .searchCard { padding: 16px; background: var(--mp-panel); border: 1px solid var(--mp-line) }
@@ -196,8 +232,8 @@ html body.market-news[data-fynx-layout] .tabs .tab.active {
 }
 @media (max-width: 700px) {
   .market-news .tabs { position: static }
-  .market-news .tabs-inner { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 8px }
-  .market-news .tab { justify-content: center }
+  .market-news .tabs-inner { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; padding: .75rem 1rem }
+  .market-news .tab { justify-content: center; padding: .62rem .5rem }
   .market-news main button:not([data-save-resource]) { min-height: 44px; padding-inline: 10px }
   .market-news .controls { gap: 10px }
   .market-news .toggle-group { width: 100% }
@@ -206,7 +242,6 @@ html body.market-news[data-fynx-layout] .tabs .tab.active {
   .challenge-summary .metric-box { padding: 10px 6px; font-size: 12px }
   .challenge-summary .metric-value { font-size: 22px }
   .sentiment-layout .gauge-card { padding: 16px }
-  #tapDismiss .symbol-title { flex-direction: column-reverse; gap: 8px }
 }
 #tapDismiss .searchInput input { background: transparent !important; font-size: 16px; min-width: 0 }
 #tapDismiss .chip { min-height: 38px }

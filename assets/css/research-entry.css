@@ -34,11 +34,6 @@ html body.discovery-page #main :is(.desk-heading, .discovery-hero) h1 {
 #main :is(.discovery-filters, #desk-nav, #heatmap-groups) :focus-visible { outline-offset: -3px !important }
 
 /* Explore retains the original filter, ranking, saved items and deep links. */
-html body.discovery-page .terminal-public-masthead.discovery-header a.discovery-button,
-html body.discovery-page .terminal-public-masthead.discovery-header a.discovery-button * {
-  color: var(--terminal-header-text) !important;
-  -webkit-text-fill-color: var(--terminal-header-text) !important;
-}
 #main .discovery-hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);

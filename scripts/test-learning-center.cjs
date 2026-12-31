@@ -26,7 +26,9 @@ for (const topic of topics) test(topic + ' has working study links, inline lesso
       assert.deepEqual([...d.querySelectorAll('#topicChips a')].map(a => a.pathname), topics.map(name => '/learn/' + name + '-' + section));
       assert.deepEqual([...d.querySelectorAll('.study-sections a')].map(a => a.pathname), ['howto', 'quizzes', 'glossary'].map(key => '/learn/' + topic + '-' + key));
       assert.equal(d.querySelector('.study-sections .active').pathname, '/learn/' + page);
-      assert.equal(d.querySelectorAll('.study-count').length, 3);
+      assert.deepEqual([...d.querySelectorAll('.study-sections a')].map(a => a.textContent.trim()), ['How to Trade', 'Trading Quizzes', 'Glossary']);
+      assert.equal(d.querySelector('#topicChips').nextElementSibling, d.querySelector('.study-sections'));
+      assert.equal(d.querySelectorAll('#kpis .kpi:not([hidden])').length, 5);
       if (section === 'howto') {
         const button = d.querySelector('.study-action');
         const lessons = [...d.querySelectorAll('.read-lesson')];
@@ -89,4 +91,26 @@ test('query template preserves selected market and section', () => {
     assert.equal(d.querySelector('#topicChips .active').pathname, '/learn/options-quizzes');
     assert.equal(d.querySelectorAll('button.opt').length, 20);
   } finally { w.close(); }
+});
+
+test('the Learn hub has one glossary entry and one reset handler per example', () => {
+  const dom = new JSDOM(read('learn.html'), {runScripts: 'outside-only', url: 'https://fynxnews.com/learn'});
+  try {
+    const d = dom.window.document;
+    assert.equal(d.querySelectorAll('main a[href="/trading-glossary"]').length, 1);
+    assert.equal(d.querySelectorAll('.hub-intro a[href="#worked-cases"]').length, 1);
+    assert.equal(d.querySelectorAll('.learn-shortcuts').length, 0);
+    const scripts = [...d.scripts].filter(script => script.textContent.includes('reset.className="case-reset"'));
+    assert.equal(scripts.length, 1);
+    dom.window.eval(scripts[0].textContent);
+    const ranges = d.querySelectorAll('#worked-cases input[type=range]');
+    assert.equal(ranges.length, 5);
+    assert.equal(d.querySelectorAll('#worked-cases .case-reset').length, ranges.length);
+    for (const input of ranges) {
+      const button = input.nextElementSibling.nextElementSibling;
+      input.value = input.defaultValue === input.max ? input.min : input.max;
+      button.click();
+      assert.equal(input.value, input.defaultValue);
+    }
+  } finally { dom.window.close(); }
 });

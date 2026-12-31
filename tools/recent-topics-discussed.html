@@ -217,7 +217,6 @@
 <meta name="google-adsense-account" content="ca-pub-8416444551809049">
 <!-- FYNX ADSENSE VERIFICATION END -->
 <link rel="stylesheet" href="/assets/css/market-research-tools.css?v=20261231-1">
-<script defer src="/assets/js/market-research-nav.js?v=20261231-1"></script>
 <link rel="stylesheet" href="/assets/css/market-pages.css?v=20261231-1">
 </head>
 <body data-market-view="recent-topics-discussed" data-fynx-layout="standalone" data-fynx-section="TOOLS" class="fynx-market-page">
@@ -228,15 +227,18 @@
     <div class="orb two"></div>
   </div>
 
-  <div class="fw-compact" role="banner"><a class="terminal-brand" href="/" aria-label="FYNX Finance World home">FYNX</a><a class="terminal-account-profile" href="/profile">My Account</a></div><header class="market-strip">
-    <nav aria-label="Market calendar and research">
-      <a href="../">Home</a>
-      <a href="../home/hub">Macro research</a>
-    </nav>
-    <button class="btn" id="themeToggle" type="button">
+  <div class="fw-compact" role="banner"><a class="terminal-brand" href="/" aria-label="FYNX Finance World home">FYNX</a><a class="terminal-account-profile" href="/profile">My Account</a></div><header>
+    <div class="nav">
+      <div class="brand"><i class="fas fa-comments"></i> FYNX Tools</div>
+
+      <div class="nav-actions">
+        <button class="btn" id="themeToggle" type="button">
           <i class="fas fa-circle-half-stroke"></i>
           <span id="themeLabel">Light</span>
         </button>
+        <a class="btn" href="../home/hub"><i class="fas fa-arrow-left"></i> Back</a>
+      </div>
+    </div>
   </header>
 
   <main class="wrap">
@@ -328,9 +330,9 @@
       <aside class="card section">
         <h2 class="section-title">Check the context</h2>
         <div class="side-list">
-          <a class="side-item" href="/tools/economic-calendar"><strong>Economic calendar →</strong><span>Check when the next release is due.</span></a>
-          <a class="side-item" href="/tools/symbol-news"><strong>Symbol news →</strong><span>Find reporting on a specific company or pair.</span></a>
-          <a class="side-item" href="/markets/historical-data"><strong>Historical charts →</strong><span>Review changes over the same period.</span></a>
+          <div class="side-item"><strong>Economic calendar</strong><span>Check when the next release is due.</span></div>
+          <div class="side-item"><strong>Symbol news</strong><span>Find reporting on a specific company or pair.</span></div>
+          <div class="side-item"><strong>Historical charts</strong><span>Review changes over the same period.</span></div>
         </div>
       </aside>
     </section>

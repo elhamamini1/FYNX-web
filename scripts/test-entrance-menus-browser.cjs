@@ -13,60 +13,41 @@ async function check(browser, baseURL) {
   await page.route('**/*', r => new URL(r.request().url()).origin === baseURL ? r.continue() : r.abort());
   await page.goto('/', {waitUntil:'domcontentloaded'});
   await page.waitForSelector('.terminal-masthead-ready');
-  const menus = ['home', 'learn', 'tools', 'news'];
+  // Follow the site's original controls, including its separate Markets
+  // and Learn submenus. There must be just one entry per action in each row.
   const urls = new Set();
-  const collect = async panel => {
-    const found = await panel.locator('a').evaluateAll(links => links.map(a => a.pathname + a.search));
-    found.forEach(url => urls.add(url));
-    return found;
-  };
-  for (const key of menus) {
-    const trigger = page.locator('#'+key+'Toggle'), panel = page.locator('#'+key+'Subnav');
-    await trigger.hover();
-    await panel.waitFor();
-    assert.equal(await trigger.getAttribute('aria-expanded'), 'true');
-    assert.equal(await page.locator('.entry-menu:visible').count(), 1);
-    const rect = await panel.boundingBox();
-    const header = await page.locator('#header').boundingBox();
-    assert(Math.abs(rect.y - header.y - header.height) < 2, key + ' must sit below the masthead');
-    assert(await panel.evaluate(el => el.scrollWidth <= el.clientWidth), key + ' fits');
-    await trigger.click();
-    await panel.waitFor();
-    if (key === 'home') {
-      await page.locator('#marketsToggle').click();
-      assert.equal(await page.locator('#homeMarketsSubnav a:visible').count(), 9);
-    }
-    if (key === 'learn') {
-      const tabs = panel.getByRole('tab');
-      assert.equal(await tabs.count(), 9);
-      for (const tab of await tabs.all()) {
-        await tab.click();
-        const topic = await tab.getAttribute('data-topic');
-        assert.equal(await tab.getAttribute('aria-selected'), 'true');
-        assert.deepEqual(await collect(panel), ['howto','quizzes','glossary'].map(view => '/learn/'+topic+'-'+view));
-      }
-      await tabs.last().press('ArrowRight');
-      assert.equal(await tabs.first().getAttribute('aria-selected'), 'true');
-      await page.keyboard.press('Tab');
-      assert.equal(await page.evaluate(() => document.activeElement.id), 'learnHowTo');
-    } else {
-      const paths = await collect(panel);
-      assert.equal(paths.length, { home:15, tools:25, news:4 }[key]);
-    }
-    await page.keyboard.press('Escape');
-    assert.equal(await trigger.getAttribute('aria-expanded'), 'false');
-    assert.equal(await page.evaluate(() => document.activeElement.id), key+'Toggle');
-    await trigger.press('Enter');
-    assert(await panel.evaluate(el => el.contains(document.activeElement)), key+' keyboard entry');
-    await page.keyboard.press('Escape');
+  async function collect(selector, expected) {
+    const targets = await page.locator(selector+' a').evaluateAll(links => links.map(a => a.pathname + a.search));
+    assert.equal(targets.length, expected, selector);
+    assert.equal(new Set(targets).size, expected, selector+' contains duplicate links');
+    for (const url of targets) urls.add(url);
+    return targets;
   }
-  await page.locator('#toolsToggle').click();
-  await page.locator('#homeToggle').click();
-  assert.equal(await page.locator('.entry-menu:visible').count(), 1);
-  await page.mouse.click(12,710);
-  assert.equal(await page.locator('.entry-menu:visible').count(), 0);
-
-  assert.equal(urls.size, 67);
+  for (const key of ['home','learn','tools','news']) {
+    const trigger = page.locator('#'+key+'Toggle');
+    assert.equal(await trigger.count(), 1);
+    await trigger.click();
+    const id = '#'+key+'Subnav';
+    await page.locator(id+'[aria-hidden=false]').waitFor();
+    if (key === 'learn') {
+      const topics = page.locator('#learnSubnav button[data-topic]');
+      assert.equal(await topics.count(), 9);
+      for (const button of await topics.all()) {
+        const topic = await button.getAttribute('data-topic');
+        await button.click();
+        const paths = await collect('#learnDetailSubnav', 3);
+        assert.deepEqual(paths, ['howto','quizzes','glossary'].map(view => '/learn/'+topic+'-'+view));
+      }
+    } else {
+      await collect(id, {home:6, tools:24, news:4}[key]);
+      if (key === 'home') {
+        await page.locator('#marketsToggle').click();
+        await page.locator('#homeMarketsSubnav[aria-hidden=false]').waitFor();
+        await collect('#homeMarketsSubnav', 9);
+      }
+    }
+  }
+  assert.equal(urls.size, 66);
   for (const url of urls) {
     const response = await page.request.get(url, {maxRedirects:0});
     assert.equal(response.status(), 200, url);
@@ -74,30 +55,21 @@ async function check(browser, baseURL) {
     assert.match(await response.text(), /<main\b/, url);
     await response.dispose();
   }
-  await page.setViewportSize({ width:390, height:844 });
-  await page.locator('#header .fw-menu').click();
-  const mobile = page.locator('#fw-dialog .entry-directory');
-  await mobile.waitFor();
-  const phoneUrls = await mobile.locator('a').evaluateAll(links => links.map(a => a.pathname+a.search));
-  assert.deepEqual(new Set(phoneUrls), urls);
-  for (const section of await mobile.locator('summary').all()) {
-    await section.click();
-    assert(await mobile.locator('details[open] a:visible').count());
+  for (const slug of ['economic-calendar', 'recent-topics-discussed']) {
+    await page.goto('/tools/'+slug, {waitUntil:'domcontentloaded'});
+    const actions = page.locator('body > header .nav-actions a, main .resource-wayfinding nav a');
+    assert.equal(await actions.filter({hasText:/^\s*Home\s*$/}).count(), 1, slug+' home');
+    assert.equal(await actions.filter({hasText:/^\s*Back\s*$/}).count(), 1, slug+' back');
   }
-  await page.keyboard.press('Escape');
-  await page.locator('#fw-dialog').waitFor({state:'hidden'});
-
   for (const url of ['/news/news','/news/heatmap','/news/sentiment','/news/challenges','/tools/symbol-news']) {
     await page.goto(url, {waitUntil:'domcontentloaded'});
     await page.locator('.fw-compact.fw-header').waitFor();
     assert.equal(await page.locator('main h1').count(), 1, url);
-    const language = page.locator('#fynx-products-launch .fynx-lang-btn');
-    await language.waitFor();
+    if (url === '/tools/symbol-news') {
+      assert.equal(await page.locator('header #symbolNewsBack').count(), 1);
+    }
     if (url === '/news/sentiment') {
-      await language.click();
-      await page.locator('.fynx-lang-pop .fynx-lang-search').waitFor();
-      await page.keyboard.press('Escape');
-      await page.locator('.fynx-lang-pop').waitFor({state:'hidden'});
+      assert.equal(await page.locator('a[href=heatmap]').count(), 1);
     }
     for (const width of [320,390,768,1280]) {
       await page.setViewportSize({ width, height:840 });
@@ -119,7 +91,7 @@ async function check(browser, baseURL) {
     }
   }
   assert.deepEqual(errors, []);
-  console.log('Four desktop disclosures, nine Learn tabs, 67 distinct clean URLs, mobile parity and News controls passed.');
+  console.log('Four original menus, nine Learn topics, 66 distinct desktop destinations and News controls passed.');
 }
 (async () => {
   const server = createServer({ root:path.resolve(__dirname,'..') });

@@ -36,20 +36,6 @@ html body[data-fynx-layout] .calculator-page :is(.hero,.shell,.hero-copy)>:is(p,
 }
 .calculator-page :is(.hero,.shell) a:not(.btn) { color:var(--calc-accent); text-underline-offset:3px }
 .calculator-page :is([id],a,button,input,select,textarea) { scroll-margin-block-start:7rem }
-.calculator-page .calculator-sections {
-  display:flex; align-items:center; flex-wrap:wrap; border-bottom:1px solid var(--calc-line);
-  gap:0 clamp(12px,2vw,28px); margin:10px 0 16px;
-}
-html body .calculator-page .calculator-sections a {
-  display:inline-flex; align-items:center; gap:6px;
-  font-size:13px; font-weight:650; min-height:40px; color:var(--calc-muted)!important;
-  border-bottom:2px solid transparent; text-decoration:none; margin-bottom:-1px;
-}
-html body .calculator-page .calculator-sections a:is(:hover,:focus-visible) {
-  color:var(--calc-accent)!important; border-color:currentColor;
-}
-.calculator-page .calculator-back { margin-inline-start:auto }
-
 /* Independent tracks keep the input area compact when long output is shown. */
 body[data-fynx-layout] .calculator-page :is(.panel-grid,.shell>.grid,.shell>.cards) {
   display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:0; align-items:start;
@@ -174,10 +160,7 @@ html body .calculator-page #headerCard h3:first-child { margin:0; padding:0; bor
 }
 @media(max-width:760px) {
   html body .calculator-page :is(.hero,.shell,.tool-explainer) :is(input,select,textarea) { font-size:16px; min-height:44px!important }
-  html body .calculator-page :is(.hero,.shell,.tool-explainer) :is(button:not(.toggle),a.btn),html body .calculator-page .calculator-sections a { min-height:44px }
-  .calculator-page .calculator-sections { justify-content:space-between; gap:0 8px; margin:4px 0 14px }
-  html body .calculator-page .calculator-sections a { font-size:12px }
-  .calculator-page .calculator-back { margin-inline-start:0 }
+  html body .calculator-page :is(.hero,.shell,.tool-explainer) :is(button:not(.toggle),a.btn) { min-height:44px }
   .calculator-page .card .row { gap:6px; margin-bottom:12px }
 }
 @media(max-width:600px) {

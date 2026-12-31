@@ -32,10 +32,13 @@ async function check(page, [slug, fields, output, expected]) {
   const response = await page.goto(origin + '/tools/' + slug + '.html', { waitUntil:'load' });
   assert.equal(response.status(), 200, slug);
   assert.equal(await page.locator('main h1').count(), 1, slug);
-  const jumps = page.locator('.calculator-sections a[href^="#"]');
-  assert.ok(await jumps.count() >= 3, slug);
-  const missing = await jumps.evaluateAll(links => links.filter(a => !document.getElementById(a.hash.slice(1))?.offsetHeight).map(a => a.hash));
-  assert.deepEqual(missing, [], slug + ' has a missing or hidden section');
+  assert.equal(await page.locator('.calculator-sections,.calculator-back').count(), 0, slug + ' has no second navigation strip');
+  const back = page.locator('body > header .nav a').filter({ hasText: /^\s*Back\s*$/ });
+  assert.equal(await back.count(), slug === 'breakeven' ? 0 : 1, slug + ' keeps its original Back control');
+  const home = page.locator('body > header .nav a,main .resource-wayfinding a').filter({ hasText: /^\s*Home\s*$/ });
+  assert.equal(await home.count(), 1, slug + ' has one Home link');
+  assert.equal(await home.getAttribute('href'), '/', slug + ' preserves the breadcrumb');
+  assert.ok(await page.locator('#themeToggle').count() <= 1, slug + ' has no duplicate theme control');
   if (slug === 'forex') {
     const urls = await page.locator('.forex-tool-link').evaluateAll(els => els.map(el => el.pathname));
     assert.deepEqual(urls, ['/tools/position-size', '/tools/pip']);
@@ -50,12 +53,10 @@ async function check(page, [slug, fields, output, expected]) {
     const actual = await page.locator(output).innerText();
     assert.ok(actual.includes(expected), slug + ' expected ' + expected + ', received ' + actual);
   }
-  await jumps.nth(1).click();
-  assert.equal(new URL(page.url()).hash, await jumps.nth(1).getAttribute('href'), slug);
   for (const width of [320,390,768,942,1280]) {
     await page.setViewportSize({ width, height:844 });
     const overflow = await page.evaluate(() => {
-      const controls = document.querySelectorAll('main input,main select,main textarea,main button,.calculator-sections a');
+      const controls = document.querySelectorAll('main input,main select,main textarea,main button,body > header .nav a');
       return [...controls].filter(el => {
         const box = el.getBoundingClientRect();
         return box.width > 0 && (box.left < -1 || box.right > window.innerWidth + 1);

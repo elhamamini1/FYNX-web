@@ -16,179 +16,172 @@ for (let i = 0; i < 40; i++) {
   bg.appendChild(p);
 }
 
-// The category triggers move into the shared utility row after initial render.
-// Keep the panel aligned when the terminal header mounts or wraps.
+// Make subnav sit exactly under header (dynamic height)
 function setHeaderHeightVar() {
-  document.documentElement.style.setProperty('--header-h', header.getBoundingClientRect().height + 'px');
+  const h = header.getBoundingClientRect().height;
+  document.documentElement.style.setProperty('--header-h', h + 'px');
 }
-if (typeof ResizeObserver === 'function') new ResizeObserver(setHeaderHeightVar).observe(header);
-else window.addEventListener('resize', setHeaderHeightVar);
+window.addEventListener('resize', setHeaderHeightVar);
 setHeaderHeightVar();
 
-const entryMenus = Array.from(header.querySelectorAll('.entry-toggle'), trigger => ({
-  trigger,
-  panel: document.getElementById(trigger.getAttribute('aria-controls')),
-  state: trigger.id.replace('Toggle', '-open')
-}));
+// ===== Desktop subnav toggles =====
+const toolsToggle = document.getElementById('toolsToggle');
+const toolsSubnav = document.getElementById('toolsSubnav');
+const newsToggle = document.getElementById('newsToggle');
+const newsSubnav = document.getElementById('newsSubnav');
+const learnToggle = document.getElementById('learnToggle');
+const learnSubnav = document.getElementById('learnSubnav');
+const learnDetailSubnav = document.getElementById('learnDetailSubnav');
+const homeToggle = document.getElementById('homeToggle');
+const homeSubnav = document.getElementById('homeSubnav');
 const marketsToggle = document.getElementById('marketsToggle');
-const homeMarkets = document.getElementById('homeMarketsSubnav');
-let openEntry = null;
-let entryTimer;
+const homeMarketsSubnav = document.getElementById('homeMarketsSubnav');
+const learnDetailCaption = document.getElementById('learnDetailCaption');
+const learnHowTo = document.getElementById('learnHowTo');
+const learnQuizzes = document.getElementById('learnQuizzes');
+const learnGlossary = document.getElementById('learnGlossary');
+const topicLabel = {
+  stocks: "Stocks",
+  funds: "Funds",
+  futures: "Futures",
+  forex: "Forex",
+  crypto: "Crypto",
+  indices: "Indices",
+  bonds: "Bonds",
+  economy: "Economy",
+  options: "Options"
+};
 
-function disclose(trigger, panel, expanded) {
-  trigger.setAttribute('aria-expanded', String(expanded));
-  panel.hidden = !expanded;
-  panel.setAttribute('aria-hidden', String(!expanded));
-}
-
-// Also used by the product directory and mobile menu.
 function closeAllBars() {
-  clearTimeout(entryTimer);
-  if (!openEntry) return;
-  disclose(openEntry.trigger, openEntry.panel, false);
-  document.body.classList.remove(openEntry.state);
-  if (marketsToggle) disclose(marketsToggle, homeMarkets, false);
-  openEntry = null;
+  document.body.classList.remove(
+    'tools-open','news-open','learn-open','learn-detail-open','home-open','home-detail-open'
+  );
+  toolsSubnav.setAttribute('aria-hidden', 'true');
+  newsSubnav.setAttribute('aria-hidden', 'true');
+  learnSubnav.setAttribute('aria-hidden', 'true');
+  learnDetailSubnav.setAttribute('aria-hidden', 'true');
+  homeSubnav.setAttribute('aria-hidden', 'true');
+  homeMarketsSubnav.setAttribute('aria-hidden', 'true');
 }
-function showEntry(menu, pinned) {
-  closeAllBars();
-  setHeaderHeightVar();
-  openEntry = menu;
-  menu.pinned = pinned;
-  disclose(menu.trigger, menu.panel, true);
-  document.body.classList.add(menu.state);
+
+// keep page at top when opening any top menu bar
+function keepAtTop() {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-function leaveEntry() {
-  clearTimeout(entryTimer);
-  if (!openEntry?.pinned) entryTimer = setTimeout(closeAllBars, 220);
+
+if (toolsToggle) toolsToggle.addEventListener('click', (e) => {
+  e.preventDefault();
+  keepAtTop();
+  document.body.classList.remove('news-open','learn-open','learn-detail-open','home-open','home-detail-open');
+  newsSubnav.setAttribute('aria-hidden', 'true');
+  learnSubnav.setAttribute('aria-hidden', 'true');
+  learnDetailSubnav.setAttribute('aria-hidden', 'true');
+  homeSubnav.setAttribute('aria-hidden', 'true');
+  homeMarketsSubnav.setAttribute('aria-hidden', 'true');
+  document.body.classList.toggle('tools-open');
+  toolsSubnav.setAttribute('aria-hidden', document.body.classList.contains('tools-open') ? 'false' : 'true');
+});
+
+if (newsToggle) newsToggle.addEventListener('click', (e) => {
+  e.preventDefault();
+  keepAtTop();
+  document.body.classList.remove('tools-open','learn-open','learn-detail-open','home-open','home-detail-open');
+  toolsSubnav.setAttribute('aria-hidden', 'true');
+  learnSubnav.setAttribute('aria-hidden', 'true');
+  learnDetailSubnav.setAttribute('aria-hidden', 'true');
+  homeSubnav.setAttribute('aria-hidden', 'true');
+  homeMarketsSubnav.setAttribute('aria-hidden', 'true');
+  document.body.classList.toggle('news-open');
+  newsSubnav.setAttribute('aria-hidden', document.body.classList.contains('news-open') ? 'false' : 'true');
+});
+
+if (learnToggle) learnToggle.addEventListener('click', (e) => {
+  e.preventDefault();
+  keepAtTop();
+  document.body.classList.remove('tools-open','news-open','home-open','home-detail-open');
+  toolsSubnav.setAttribute('aria-hidden', 'true');
+  newsSubnav.setAttribute('aria-hidden', 'true');
+  homeSubnav.setAttribute('aria-hidden', 'true');
+  homeMarketsSubnav.setAttribute('aria-hidden', 'true');
+  document.body.classList.toggle('learn-open');
+  learnSubnav.setAttribute('aria-hidden', document.body.classList.contains('learn-open') ? 'false' : 'true');
+  if (!document.body.classList.contains('learn-open')) {
+    document.body.classList.remove('learn-detail-open');
+    learnDetailSubnav.setAttribute('aria-hidden', 'true');
+  }
+});
+
+if (homeToggle) homeToggle.addEventListener('click', (e) => {
+  e.preventDefault();
+  keepAtTop();
+  document.body.classList.remove('tools-open','news-open','learn-open','learn-detail-open');
+  toolsSubnav.setAttribute('aria-hidden', 'true');
+  newsSubnav.setAttribute('aria-hidden', 'true');
+  learnSubnav.setAttribute('aria-hidden', 'true');
+  learnDetailSubnav.setAttribute('aria-hidden', 'true');
+  document.body.classList.toggle('home-open');
+  homeSubnav.setAttribute('aria-hidden', document.body.classList.contains('home-open') ? 'false' : 'true');
+  if (!document.body.classList.contains('home-open')) {
+    document.body.classList.remove('home-detail-open');
+    homeMarketsSubnav.setAttribute('aria-hidden', 'true');
+  }
+});
+
+if (marketsToggle) marketsToggle.addEventListener('click', () => {
+  keepAtTop();
+  if (!document.body.classList.contains('home-open')) {
+    document.body.classList.add('home-open');
+    homeSubnav.setAttribute('aria-hidden', 'false');
+  }
+  document.body.classList.toggle('home-detail-open');
+  homeMarketsSubnav.setAttribute('aria-hidden', document.body.classList.contains('home-detail-open') ? 'false' : 'true');
+});
+
+// Learn topic buttons (desktop bar)
+const learnTopicButtons = document.querySelectorAll('.learn-pill[data-topic]');
+function setActiveTopic(topic) {
+  learnTopicButtons.forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-topic') === topic);
+  });
+  document.body.classList.add('learn-detail-open');
+  learnDetailSubnav.setAttribute('aria-hidden', 'false');
+  learnDetailCaption.innerHTML = '<i class="fas fa-layer-group"></i> ' + (topicLabel[topic] || 'Topic');
+  learnHowTo.href = '/learn/' + encodeURIComponent(topic) + '-howto';
+  learnQuizzes.href = '/learn/' + encodeURIComponent(topic) + '-quizzes';
+  learnGlossary.href = '/learn/' + encodeURIComponent(topic) + '-glossary';
 }
-for (const menu of entryMenus) {
-  const {trigger, panel} = menu;
-  const stops = () => Array.from(panel.querySelectorAll('a,button:not([tabindex="-1"])')).filter(el => !el.closest('[hidden]'));
-  trigger.addEventListener('pointerenter', event => {
-    if (event.pointerType !== 'mouse' || openEntry?.panel.contains(document.activeElement)) return;
-    clearTimeout(entryTimer);
-    if (openEntry !== menu) entryTimer = setTimeout(() => showEntry(menu, false), 100);
+learnTopicButtons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const topic = btn.getAttribute('data-topic');
+    setActiveTopic(topic);
   });
-  trigger.addEventListener('click', event => {
-    if (openEntry === menu && menu.pinned) return closeAllBars();
-    showEntry(menu, true);
-    if (!event.detail) stops()[0]?.focus();
-  });
-  trigger.addEventListener('keydown', event => {
-    if (event.key === 'ArrowDown' || (event.key === 'Tab' && openEntry === menu && !event.shiftKey)) {
-      event.preventDefault();
-      showEntry(menu, true);
-      stops()[0]?.focus();
-    }
-  });
-  panel.addEventListener('keydown', event => {
-    if (event.key !== 'Tab') return;
-    const items = stops();
-    // WebKit may skip links when tabbing from a button. Walk the visible
-    // links within the open disclosure and release Tab at its trailing edge.
-    const next = items.indexOf(event.target) + (event.shiftKey ? -1 : 1);
-    if (next < items.length) {
-      event.preventDefault();
-      (items[next] || trigger).focus();
-    } else {
+});
+
+// Close desktop bars when clicking outside
+document.addEventListener('click', (e) => {
+  const clickedInsideHeader = header.contains(e.target);
+  const clickedInsideTools = toolsSubnav.contains(e.target);
+  const clickedInsideNews = newsSubnav.contains(e.target);
+  const clickedInsideLearn = learnSubnav.contains(e.target);
+  const clickedInsideLearnDetail = learnDetailSubnav.contains(e.target);
+  const clickedInsideHome = homeSubnav.contains(e.target);
+  const clickedInsideHomeDetail = homeMarketsSubnav.contains(e.target);
+  const clickedInsideDrawer = document.getElementById('mobileDrawer').contains(e.target);
+  const clickedInsideOverlay = document.getElementById('mobileOverlay').contains(e.target);
+  if (!clickedInsideDrawer && !clickedInsideOverlay) {
+    if (!clickedInsideHeader && !clickedInsideTools && !clickedInsideNews && !clickedInsideLearn && !clickedInsideLearnDetail && !clickedInsideHome && !clickedInsideHomeDetail) {
       closeAllBars();
-      trigger.focus();
     }
-  });
-  trigger.addEventListener('pointerleave', leaveEntry);
-  panel.addEventListener('pointerleave', leaveEntry);
-  panel.addEventListener('pointerenter', () => clearTimeout(entryTimer));
-  panel.addEventListener('focusin', () => { menu.pinned = true; clearTimeout(entryTimer); });
-  panel.addEventListener('click', e => { if (e.target.closest('a')) closeAllBars(); });
-}
-marketsToggle?.addEventListener('click', () => {
-  disclose(marketsToggle, homeMarkets, homeMarkets.hidden);
+  }
 });
 
-const learnTopics = Array.from(document.querySelectorAll('.learn-pill[data-topic]'));
-function topicPath(path, topic) {
-  return path.replace(/\/learn\/[^/]+-([a-z]+)$/, '/learn/' + topic + '-$1');
-}
-function selectTopic(tab) {
-  for (const item of learnTopics) {
-    item.tabIndex = item === tab ? 0 : -1;
-    item.setAttribute('aria-selected', String(item === tab));
+// Close on ESC (desktop bars + mobile drawer)
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeAllBars();
+    closeMobileMenu({ returnFocus: true });
   }
-  const panel = document.getElementById('learnDetailSubnav');
-  panel.setAttribute('aria-labelledby', tab.id);
-  for (const link of panel.querySelectorAll('a')) {
-    // Preserve the locale path added by the language selector.
-    link.pathname = topicPath(link.pathname, tab.dataset.topic);
-  }
-}
-learnTopics.forEach((tab, index) => {
-  tab.addEventListener('click', () => selectTopic(tab));
-  tab.addEventListener('keydown', event => {
-    const step = getComputedStyle(tab).direction === 'rtl' ? -1 : 1;
-    const next = { ArrowRight: index + step, ArrowLeft: index - step, Home: 0, End: learnTopics.length - 1 }[event.key];
-    if (next === undefined) return;
-    event.preventDefault();
-    const target = learnTopics[(next + learnTopics.length) % learnTopics.length];
-    selectTopic(target);
-    target.focus();
-  });
 });
-function dismissOutside(event) {
-  if (!openEntry?.trigger.contains(event.target) && !openEntry?.panel.contains(event.target)) closeAllBars();
-}
-document.addEventListener('pointerdown', dismissOutside);
-document.addEventListener('focusin', dismissOutside);
-document.addEventListener('keydown', event => {
-  if (event.key !== 'Escape') return;
-  const trigger = openEntry?.trigger;
-  closeAllBars();
-  trigger?.focus({ preventScroll: true });
-  closeMobileMenu({ returnFocus: true });
-});
-window.addEventListener('resize', () => {
-  if (openEntry && !openEntry.trigger.getClientRects().length) closeAllBars();
-});
-window.addEventListener('scroll', () => {
-  if (openEntry && header.getBoundingClientRect().top < 0) closeAllBars();
-}, {passive: true});
-
-// On narrow non-iPhone screens the utility bar is hidden. Give the existing
-// section drawer the same destinations without maintaining a second URL list.
-// The iPhone menu has its own complete inventory and disclosure controls.
-document.addEventListener('fynx:masthead-ready', () => {
-  const sections = document.querySelector('#fw-dialog .fw-sections');
-  if (!sections || sections.querySelector('.entry-directory')) return;
-  const shortcuts = document.createElement('div');
-  shortcuts.className = 'entry-directory';
-  for (const {trigger, panel} of entryMenus) {
-    const group = document.createElement('details');
-    group.className = 'fw-group';
-    group.name = 'entry-directory';
-    const summary = document.createElement('summary');
-    summary.textContent = trigger.textContent;
-    group.append(summary);
-    const links = document.createElement('div');
-    links.className = 'fw-links';
-    function addLink(source, topic) {
-      const link = document.createElement('a');
-      link.href = source.href;
-      const label = source.querySelector('span')?.firstChild.textContent || source.textContent;
-      if (topic) {
-        link.pathname = topicPath(link.pathname, topic.dataset.topic);
-        link.textContent = topic.textContent + ' · ' + label;
-      } else link.textContent = label;
-      links.append(link);
-    }
-    const targets = panel.querySelectorAll('a');
-    if (panel.id === 'learnSubnav') {
-      for (const topic of learnTopics) targets.forEach(link => addLink(link, topic));
-    } else targets.forEach(link => addLink(link));
-    group.append(links);
-    shortcuts.append(group);
-  }
-  sections.prepend(shortcuts);
-}, { once: true });
 
 // ===== MOBILE MENU (NEW FIX) =====
 const mobileMenuBtn = document.getElementById('mobileMenuBtn');
@@ -349,3 +342,11 @@ document.querySelectorAll('.mobile-drawer a').forEach(a => {
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", applyInitialState);
 })();
+
+// Size nested menus from their actual content, including wrapped laptop layouts.
+for (const [element, variable] of [[homeSubnav, '--home-menu-height'], [learnSubnav, '--learn-menu-height']]) {
+  if (element) new ResizeObserver(() => document.documentElement.style.setProperty(variable, element.getBoundingClientRect().height + 'px')).observe(element);
+}
+new MutationObserver(() => {
+  for (const name of ['home','learn','news','tools']) document.getElementById(name+'Toggle')?.setAttribute('aria-expanded', String(document.body.classList.contains(name+'-open')));
+}).observe(document.body, {attributes:true,attributeFilter:['class']});

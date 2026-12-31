@@ -8,7 +8,6 @@ body.fynx-market-page {
   --mp-accent: #9ee8ca;
   --mp-gutter: 24px;
   --mp-width: min(1280px, 100% - 2 * var(--mp-gutter));
-  --mp-inset: max(var(--mp-gutter), (100% - 1280px) / 2);
   --mp-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 html[data-theme=light] body.fynx-market-page {
@@ -41,7 +40,6 @@ html[data-theme=light] body.fynx-market-page {
     text-wrap: balance;
     overflow-wrap: anywhere;
   }
-  body.fynx-market-page .fw-compact { padding-inline: var(--mp-inset) }
   body.fynx-market-page main .resource-wayfinding {
     margin: 0 0 20px;
     border-bottom: 1px solid var(--mp-line);
@@ -55,15 +53,6 @@ html[data-theme=light] body.fynx-market-page {
     flex-wrap: wrap;
     min-width: 0;
   }
-  body.fynx-market-page .resource-wayfinding :is(a, button) {
-    display: inline-flex;
-    align-items: center;
-    min-height: 34px;
-    font-weight: 550;
-    font-size: inherit;
-  }
-  body.fynx-market-page .resource-wayfinding button { border-radius: 2px }
-  body.fynx-market-page .resource-wayfinding a:hover { color: var(--mp-accent); text-decoration: underline; text-underline-offset: 4px }
   html body.fynx-market-page[data-fynx-layout] main :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
     outline: 2px solid var(--mp-accent) !important;
     outline-offset: 2px;
@@ -82,33 +71,6 @@ html[data-theme=light] body.fynx-market-page {
   @media (max-width: 760px) {
     html:not(.fynx-embedded) body.fynx-market-page[data-fynx-layout=standalone] > main { padding-top: 10px }
     body.fynx-market-page main .resource-wayfinding { margin-bottom: 16px; padding-bottom: 8px }
-    body.fynx-market-page .resource-wayfinding :is(a, button) { min-height: 38px }
     body.fynx-market-page .resource-wayfinding > div { flex: 1 0 auto; max-width: 100%; justify-content: space-between }
   }
-}
-@media (max-width: 760px) {
-  /* Reserve both 44px targets before the wordmark. The existing page-name
-     fitter can then wrap the name without covering the search button. */
-  html body.fynx-market-page.fw-public .fw-compact.fw-header:has(.fw-find):not(#phone-header, #header):not(#phone-menu) {
-    grid-template-columns: 88px minmax(0, 1fr) max-content !important;
-    column-gap: 8px !important;
-  }
-  html body.fynx-market-page.fw-public .fw-compact.fw-header > .fx-named { width: 100% }
-}
-html body.fynx-market-page.fw-public #fw-dialog .fw-directory .fw-links a:not([aria-current]) { color: #f2f6f4 !important }
-html body.fynx-market-page.fw-public #fw-dialog .fw-directory .fw-links a[aria-current] { color: #101714 !important }
-
-/* Match the product switcher and leave the bottom corner free for Ask FYNX. */
-body.fynx-market-page .fp-launch { align-items: center; gap: 16px }
-body.fynx-market-page .fp-launch .fynx-lang-btn {
-  background: transparent !important;
-  color: #e4ebe6 !important;
-  font-size: 11px;
-  border: 0 !important;
-  padding: 0 4px;
-  height: 25px;
-}
-body.fynx-market-page .fp-launch .fynx-lang-btn:is(:hover, [aria-expanded=true]) { color: #a7eccf !important }
-@media (max-width: 700px), (pointer: coarse) {
-  body.fynx-market-page .fp-launch .fynx-lang-btn { min-height: 44px }
 }
