@@ -7,8 +7,7 @@ const read = path => fs.readFileSync(path, 'utf8');
 const enhance = read('assets/js/learning-center.js');
 const topics = ['stocks', 'funds', 'futures', 'forex', 'crypto', 'indices', 'bonds', 'economy', 'options'];
 
-function open(path) {
-  const html = read('learn/' + path.split('?')[0] + '.html');
+function open(path, html = read('learn/' + path.split('?')[0] + '.html')) {
   const dom = new JSDOM(html, {url: 'https://fynxnews.com/learn/' + path, runScripts: 'outside-only'});
   const w = dom.window;
   const d = w.document;
@@ -89,6 +88,29 @@ for (const topic of topics) test(topic + ' has working study links, inline lesso
       w.close();
     }
   }
+});
+
+test('a glossary built from the topic template survives a second load with one filter', () => {
+  const page = new JSDOM(read('learn/topic.html'), {
+    url: 'https://fynxnews.com/learn/topic?topic=options&section=glossary',
+    runScripts: 'outside-only'
+  });
+  try {
+    const {document} = page.window;
+    document.body.dataset.learningTopic = 'options';
+    document.body.dataset.learningSection = 'glossary';
+    for (const script of document.querySelectorAll('script:not([src]):not([type])')) {
+      page.window.eval(script.textContent);
+    }
+    const {d, w} = open('options-glossary', page.serialize());
+    try {
+      assert.equal(d.querySelectorAll('link[data-study-layout]').length, 0);
+      assert.equal(d.querySelectorAll('.study-filter').length, 1);
+      assert.equal(d.querySelectorAll('a[href="#term-theta"]').length, 1);
+      assert.equal(d.querySelectorAll('.study-rail #chipGlossary').length, 1);
+      assert.equal(d.querySelector('h1').textContent, document.querySelector('h1').textContent);
+    } finally { w.close(); }
+  } finally { page.window.close(); }
 });
 
 test('query template preserves selected market and section', () => {

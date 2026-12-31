@@ -361,7 +361,7 @@
       // The same view serves /learn/topic?section=glossary and the nine prerendered pages.
       document.body.dataset.learningSection = 'glossary';
       // This view uses the same layout as the standalone reference pages.
-      document.querySelectorAll('link[data-study-layout]').forEach(link => link.disabled = true);
+      document.querySelectorAll('link[data-study-layout]').forEach(link => link.remove());
       const style = document.createElement('link');
       style.rel = 'stylesheet';
       style.href = '/assets/css/learn-glossary.css?v=20261231-1';
@@ -422,6 +422,9 @@
     function run(){
       const safeTopic = labels[topic] ? topic : 'forex';
       const safeSection = sectionLabels[section] ? section : 'howto';
+
+      // build-learning serializes the finished glossary with its own heading and study rail.
+      if (safeSection === 'glossary' && document.querySelector('#contentRoot .definitions')) return;
 
       document.getElementById('brandTitle').innerHTML = `<i class="${safeTopic === 'crypto' ? 'fab' : 'fas'} ${icons[safeTopic] || 'fa-graduation-cap'}"></i> ${labels[safeTopic]}`;
       document.getElementById('pageTitle').textContent = `${labels[safeTopic]} — ${sectionLabels[safeSection]}`;
