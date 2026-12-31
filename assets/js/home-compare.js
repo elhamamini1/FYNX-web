@@ -31,6 +31,16 @@
       ['insurance', 'Auto insurance', 'One-claim scenario'],
       ['savings', 'Emergency fund', 'Compare bank accounts']
     ],
+    'Run a business': [
+      ['business-banking', 'Business banking', 'Service fees and waivers'],
+      ['business', 'Business loans', 'Interest and fees'],
+      ['payments', 'Payment processors', 'Online card costs']
+    ],
+    'Choose financial advice': [
+      ['advisors', 'Financial advisors', 'Advice and fund expenses'],
+      ['robo', 'Robo-advisors', 'Management fees'],
+      ['wealth', 'Wealth management', 'Annual costs']
+    ],
     'Start investing': [
       ['brokers', 'Online brokers', 'Cost per trade'],
       ['/tools/fund-comparison', 'Funds and ETFs', 'Fees and performance'],
@@ -38,6 +48,9 @@
     ]
   };
   const more = {
+    'Run a business': [['software', 'Financial software']],
+    'Choose financial advice': [['ira', 'Traditional IRAs']],
+    'Start investing': [['platforms', 'Trading platforms'], ['exchanges', 'Crypto exchanges'], ['wallets', 'Crypto wallets']],
     'Cut everyday fees': [['credit', 'Credit reports and alerts'], ['tax', 'Tax preparation']],
     'Borrow money': [['debt', 'Debt management plans']],
     'Protect my family': [['home', 'Home insurance'], ['renters', 'Renters insurance'], ['pet', 'Pet insurance'], ['travel', 'Travel insurance'], ['warranty', 'Home warranties']]

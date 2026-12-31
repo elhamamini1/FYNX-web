@@ -122,3 +122,35 @@
 .cmp-personal:not(:empty) {display:flex;align-items:end;flex-wrap:wrap;gap:8px;padding:0 0 10px}
 .cmp-personal label {flex:1 1 200px}
 .compare .cmp-personal button {max-width:100%;white-space:normal}
+.cmp-directory,#comparison-method {scroll-margin-top:116px}
+.compare .cmp-directory {border-top:1px solid var(--fynx-line);padding-block:4px;font-size:14px}
+.compare :is(.cmp-directory,.cmp-policy) summary {color:var(--fynx-accent);font-size:14px;font-weight:600;cursor:pointer;line-height:1.5;padding:12px 0}
+.cmp-directory summary span {color:var(--fynx-muted);font-size:12px;font-weight:450;margin-left:10px}
+.compare .cmp-directory[open] {padding-bottom:20px}
+.compare .cmp-filters {display:grid;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr)) auto;align-items:end;gap:12px;margin:16px 0}
+.compare .cmp-filters label,.compare .cmp-pair section {min-width:0}
+.compare .cmp-filters select {text-overflow:ellipsis}
+.compare .cmp-profile-list {list-style:none;padding:0;margin:0 0 12px}
+.cmp-profile-list li {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr) auto;align-items:start;gap:18px;padding:16px 0;border-bottom:1px solid var(--fynx-line);overflow-wrap:anywhere}
+.cmp-profile-list li:last-child {border-bottom:0}
+.compare .cmp-profile-list p,.compare .cmp-profile-list span {font-size:13px;line-height:1.5;margin:0}
+.cmp-profile-list span,.cmp-directory time,.cmp-review time {display:block;color:var(--fynx-muted)}
+.cmp-directory time,.cmp-review time {font-size:12px}
+.cmp-profile-actions {display:flex;gap:8px}
+.compare .cmp-directory button.secondary {font-size:12px;min-height:44px}
+.compare .cmp-directory button.secondary:hover {border-color:var(--fynx-accent)}
+.compare .cmp-review strong {display:block;color:var(--fynx-text);font-size:12px}
+.compare .cmp-review {overflow-wrap:anywhere}
+.compare .cmp-terms a {display:inline}
+@media(max-width:840px) {
+  .compare .cmp-filters {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cmp-profile-list li {grid-template-columns:minmax(0,1fr) auto;gap:10px}
+  .cmp-profile-list p {grid-column:1/-1;grid-row:2}
+}
+@media(max-width:540px) {
+  .compare .cmp-filters {grid-template-columns:minmax(0,1fr)}
+  .cmp-directory summary span {display:block;margin:4px 0 0 16px}
+  .cmp-profile-list li {grid-template-columns:minmax(0,1fr)}
+  .cmp-profile-actions button {flex:1}
+}
+@media print {.compare .cmp-directory {display:none}}
