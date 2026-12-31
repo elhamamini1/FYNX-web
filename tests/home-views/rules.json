@@ -1,0 +1,41 @@
+{
+  "about": "Shared rule examples for the web and iOS clients. Each story must be accepted or rejected as shown.",
+  "rules": {
+    "idaho": {"place": "state-idaho"},
+    "banking-afghanistan": {"place": "country-afghanistan", "topic": "banking"},
+    "bitcoin": {"symbol": "BTC-USD"},
+    "boise-housing": {"place": "local-boise", "topic": "housing"},
+    "idaho-housing": {"place": "state-idaho", "topic": "housing"},
+    "georgia-state": {"place": "state-georgia"},
+    "georgia-country": {"place": "iso-GE"},
+    "paris-texas": {"place": "state-texas", "town": "Paris"},
+    "paris-france": {"place": "country-france", "town": "Paris"},
+    "bavaria": {"place": "country-germany", "town": "Bavaria"},
+    "tokyo-ja": {"phrase": "東京"},
+    "sao-paulo": {"phrase": "Sao Paulo"},
+    "initials": {"phrase": "ID"}
+  },
+  "ids": {"idaho": "p.state-idaho", "banking-afghanistan": "p.country-afghanistan_tc.banking", "bitcoin": "s.btc-usd", "boise-housing": "p.local-boise_tc.housing", "paris-texas": "p.state-texas_tn.paris"},
+  "stories": [
+    {"title": "Boise School District announces new start times", "url": "https://www.ktvb.com/a", "accept": ["idaho"]},
+    {"title": "Kabul banks reopen as Afghanistan eases cash limits", "url": "https://example.com/b", "accept": ["banking-afghanistan"]},
+    {"title": "Bitcoin climbs as traders await inflation data", "url": "https://example.com/c", "accept": ["bitcoin"]},
+    {"title": "California school district cancels classes after storm", "url": "https://example.com/d", "accept": []},
+    {"title": "UK banks report higher profits", "url": "https://example.com/e", "accept": []},
+    {"title": "Taliban officials meet in Kabul on security", "url": "https://example.com/f", "accept": []},
+    {"title": "Boise housing prices fall for a third month", "url": "https://example.com/g", "accept": ["idaho", "boise-housing", "idaho-housing"]},
+    {"title": "Idaho housing costs outpace wages", "url": "https://example.com/h", "accept": ["idaho", "idaho-housing"]},
+    {"title": "Boise State wins season opener", "url": "https://example.com/i", "accept": ["idaho"]},
+    {"title": "Denver housing prices fall again", "url": "https://example.com/j", "accept": []},
+    {"title": "Georgia governor signs budget in Atlanta", "url": "https://example.com/k", "accept": ["georgia-state"]},
+    {"title": "Tbilisi protests continue as Georgian Dream passes law", "url": "https://example.com/l", "accept": ["georgia-country"]},
+    {"title": "Paris fashion week opens", "url": "https://example.com/m", "accept": ["paris-france"]},
+    {"title": "Paris, Texas police seek missing man", "url": "https://example.com/n", "accept": ["paris-texas"]},
+    {"title": "Bavaria plans new rail line", "url": "https://example.com/o", "accept": ["bavaria"]},
+    {"title": "東京の株価が上昇", "url": "https://example.com/p", "accept": ["tokyo-ja"]},
+    {"title": "São Paulo approves transit plan", "url": "https://example.com/q", "accept": ["sao-paulo"]},
+    {"title": "New voter ID law takes effect", "url": "https://example.com/r", "accept": ["initials"]},
+    {"title": "What the ego and id tell us", "url": "https://example.com/s", "accept": []},
+    {"title": "Food banks in the West Bank run low", "url": "https://example.com/t", "accept": []}
+  ]
+}
