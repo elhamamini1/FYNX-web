@@ -86,13 +86,17 @@ function category(file) {
   if (/^tools\//.test(file)) return 'tools';
   return 'company';
 }
-// Search results cut titles at about 60 characters. On product pages the topic goes first when the full brand would push it out.
-const PRODUCT_PAGES = /^(?:tools|markets|personal-finance|corporate-finance|public-finance|financial-system|crypto|research)(?:\/|\.html)/;
-// News sections and the Explore pages always start with the subject, because that is what people search for.
-const TOPIC_FIRST = /^(?:billionaires\/|news\/(?!news\.html$|article\.html$|your-news\.html$)|(?:apps|help|member-benefits|submit-a-tip|weather|lists|topics|explainers|schools|graphics|events|originals|updates|press|careers|chart-of-the-week|business-review)\.html$)/;
-const brandTitle = (file, name) => TOPIC_FIRST.test(file) || PRODUCT_PAGES.test(file) && `${BRAND} | ${name}`.length > 60 ? `${name} | FYNX` : `${BRAND} | ${name}`;
+// Search results show about 60 characters and people search for a subject, not a brand. Every title starts with the subject.
+const LEARNING = /^learn\/(?:topic|[a-z]+-(?:howto|quizzes|glossary))\.html$/;
+const LEARNING_KIND = Object.freeze({howto:'Trading Lessons and Practice', quizzes:'Quiz: Practice Questions and Answers', glossary:'Glossary: Key Terms and Definitions'});
+// Read the topic from the address, so a repeated build never extends its own title.
+function learningName(file) {
+  const [, topic, section] = file.match(/^learn\/([a-z]+)-(howto|quizzes|glossary)\.html$/) || [];
+  return topic ? `${topic[0].toUpperCase()}${topic.slice(1)} ${LEARNING_KIND[section]}` : null;
+}
+const brandTitle = name => `${name} | ${SITE_NAME}`;
 function metadataFor(file, html) {
-  const old = inspect(html), product = productPages.get(file), custom = {...(pages[file] || {}), ...(product || {})}, name = custom.name || pageName(file, old.title);
+  const old = inspect(html), product = productPages.get(file), custom = {...(pages[file] || {}), ...(product || {})}, name = custom.name || learningName(file) || pageName(file, old.title);
   const edgeDescription = /^edge-radar\/[^/]+\/index\.html$/.test(file) ? `Explore ${name.replace(/ Edge Radar$/, '')} market regimes, historical strategy fit, positioning and event risk. Review sources, sample sizes and assumptions.` : null;
   const description = (custom.description || edgeDescription || old.meta.description || `${name}. Explore this FYNX Finance World resource for your financial research and learning.`).replace(/\s+/g,' ').trim();
   const noindex = custom.noindex === true || PRIVATE.has(file) || /^(?:auth\/|profile\/)/.test(file) || /\bnoindex\b/i.test(old.meta.robots || '') || Boolean(ALIASES[file]) || file === '404.html';
@@ -104,7 +108,7 @@ function metadataFor(file, html) {
   // Keep an explicitly supplied article photo. Brand cards cover page hubs and
   // articles with no image; this does not modify publisher photos in page bodies.
   const articleImage = article && /^https:\/\//.test(old.meta['og:image'] || '') && !/\/assets\/social\//.test(old.meta['og:image']) ? old.meta['og:image'] : null;
-  return {file, name, title:product?.title || custom.title || (file.startsWith('finance-map/') ? `${name} | ${SITE_NAME}` : brandTitle(file, name)), description, canonical, noindex,
+  return {file, name, title:product?.title || custom.title || (file.startsWith('finance-map/') ? `${name} | ${SITE_NAME}` : brandTitle(name)), description, canonical, noindex,
     robots:noindex ? (/\bnofollow\b/i.test(old.meta.robots || '') ? 'noindex,nofollow' : 'noindex,follow') : 'index,follow,max-image-preview:large',
     type:article ? 'article' : 'website', image:articleImage || image,
     imageAlt:articleImage ? (old.meta['og:image:alt'] || name) : `${BRAND} — ${card?.h1 || name}`,
@@ -171,9 +175,9 @@ function transformPage(file, html) {
   let result = html.replace(/(<head\b[^>]*>)[\s\S]*?(<\/head\s*>)/i, (_,open,close)=>open+head.replace(/^[ \t]+$/gm,'').replace(/\n{3,}/g,'\n\n').trimEnd()+'\n'+pageSchema(meta)+metadataBlock(meta)+'\n'+close);
   // The learning template updates its identity after choosing a topic. Keep that
   // metadata update aligned with the static head without changing rendered lessons.
-  if (/^learn\/(?:topic|[a-z]+-(?:howto|quizzes|glossary))\.html$/.test(file)) {
+  if (LEARNING.test(file)) {
     result=result.replace("'https://www.fynxfinanceworld.com/' + linkFor(safeTopic, safeSection)","new URL(linkFor(safeTopic, safeSection), 'https://www.fynxfinanceworld.com').href");
-    result = result.replace('document.title = `${labels[safeTopic]} — ${sectionLabels[safeSection]} | FYNX Finance World`;', 'document.title = `FYNX Finance World | ${labels[safeTopic]} — ${sectionLabels[safeSection]}`;');
+    result = result.replace(/document\.title = `[^`]*\$\{labels\[safeTopic\]\}[^`]*`;/, () => 'document.title = `${labels[safeTopic]} ${('+JSON.stringify(LEARNING_KIND)+')[safeSection]} | FYNX`;');
     const anchor = "document.querySelector('meta[name=description]').content = document.getElementById('pageDesc').textContent;";
     if (!result.includes('/* site-metadata:learning */')) result = result.replace(anchor, anchor + `
       /* site-metadata:learning */
