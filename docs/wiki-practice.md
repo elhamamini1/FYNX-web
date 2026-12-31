@@ -1,0 +1,39 @@
+# Wiki and practice trading
+
+The baseline is 3f6f7eaf5, checked on 31 December 2026. Investopedia's [simulator entry](https://www.investopedia.com/simulator/) was public but yielded no readable portfolio screens. Its [published walkthrough via Yahoo Finance](https://finance.yahoo.com/markets/options/articles/investopedia-simulator-142543365.html), dated March 2022, describes virtual balances, trading, portfolios, research and games. The guide is historical evidence. No sign-in, game enrollment or transaction was attempted. An item marked “brief” comes from FYNX's project requirements and does not imply a competitor feature.
+
+The [FYNX practice portfolio](https://fynxnews.com/paper-trading) remains the long-only account for shares, funds and cryptocurrency. The following findings distinguish the original source from changes proposed here. Other exercises retain their own balances, symbols and access requirements.
+
+| Capability | Evidence | FYNX baseline | Change or remaining gap | Priority and verification |
+| --- | --- | --- | --- | --- |
+| Starting cash | Guide | Already implemented | Keep $100,000 before any user changes | P1 • Legacy ledger and browser checks |
+| Adjustable balance | Brief | Missing | Set $1 to $10,000,000 in whole dollars through a confirmed reset that explains the effect on saved data | P1 • Bounds, cancel, guest reset, reload |
+| Equities, ETFs, crypto | Guide and brief | Already implemented | Keep stock, fund and crypto lookup with marked delayed data and whole share or eight decimal crypto sizing | P1 • Fixture and dated scanner replay, quantity checks |
+| FX | Brief | Already implemented in [Trade](https://fynxnews.com/trade?market=EURUSD) | Link to existing FX simulation | P1 • Route checked, integrated execution unverified |
+| Options | Guide | Partially implemented in [Options activity](https://fynxnews.com/markets/options-activity#practice) | Link the separate call and put practice book. A unified multi-asset book needs reliable execution and settlement modeling | P0 • Existing options tests |
+| Instant and pending orders | Guide | Already implemented | Market orders use the modeled side, limits constrain the pre-fee execution price, stops trigger on the reference and can gap | P1 • Buy, partial exit, limit condition, gap, no double sale |
+| Maximum size | Guide | Missing | Estimate buying power after modeled costs. Leave the quantity field to the reader. Pending orders do not reserve cash | P1 • Fractional and whole units, browser action |
+| Costs and hours | Brief | Partially implemented | Preserve the original any-hour zero-cost model. Add optional spread and fees in basis points and an optional regular-session gate | P0 • Holiday, early close, weekend, expired calendar, future timestamp |
+| Positions, cash, realized and open results | Guide | Already implemented | Include fees in basis, distribute entry costs over partial sales and calculate returns on actual starting cash | P0 • Reconcile cash and profit, including partial fills and absent prices |
+| Short equities | Guide | Requires external integration | Keep cash trading long-only. [Terminal margin practice](https://fynxnews.com/terminal#paper) is separate. No stock borrow, locate or corporate-action assumptions invented | P0 • Reject unowned sales |
+| Historic transactions | Guide | Partially implemented | Show the latest 20 fills including fee and net cash movement, alongside the latest 50 closed positions and the existing export | P1 • Reload, row counts and download |
+| Performance chart | Guide and brief | Missing | Plot the starting balance plus cumulative net realized profit after each sale. No invented prices between trades. Daily total-return history and annualization remain open | P1 • Independently calculated curve and chart labels |
+| Allocation and risk | Brief | Partially implemented | Cash, stock, fund and crypto weights, largest position exposure and drawdown on realized results. Missing quotes suppress allocation | P1 • Sum of weights, missing marks, drawdown |
+| Research and learning | Guide | Already implemented through [Screener](https://fynxnews.com/screener), [Wiki](https://fynxnews.com/wiki) and [Terminal](https://fynxnews.com/terminal) | Add direct portfolio and risk reading routes and practice links | P1 • Check chapter destinations in the Wiki source |
+| Journal | Brief | Already implemented through [Journal](https://fynxnews.com/journal) | CSV carries signed fees once. New books use reset-specific IDs. Existing import keys remain stable | P0 • Parse the generated CSV with the actual Journal importer and reconcile net results |
+| Challenges and achievements | Brief | Already implemented | Keep all six milestones. Measure small losses relative to chosen starting cash | P1 • Persistent challenges and custom cash test |
+| Competitions and rankings | Guide | Partially implemented through [replay games](https://fynxnews.com/trade#games) | Preserve existing league behavior. No public ranking for client-controlled cash portfolios | P0 • Review eligibility, server-side scoring and consent before introducing new leaderboards |
+| Guest and private portfolios | Guide and brief | Already implemented | Keep the guest key and verified per-user revision-checked transaction. No automatic guest import. Block new orders after an unconfirmed write | P0 • Guest restoration and simulated private write conflict. Real authentication and account persistence still need a release test |
+
+## Execution limits
+
+The order model is a teaching exercise. Spread is symmetric about the delayed reference, adding half to a buy and subtracting half from a sale. Fees apply to each fill value, rounded to cents. A modeled 20 bp spread at $100 produces $100.10 and $99.90. A 5 bp fee on a $1,001 purchase rounds to $0.50. These inputs are hypothetical, independent of any real broker.
+
+The regular-session option uses the existing FYNX calendar and both retrieval and order-evaluation times. A missing calendar or a date outside its 6 December 2026 through 31 December 2028 window prevents regular-session stock fills. Crypto keeps its continuous clock. This option requires a snapshot at most one hour old. The default practice model keeps the site's delayed snapshot limits of 120 hours for shares and funds, 12 hours for crypto. Retrieval timestamps may differ from the last trade time. The browser checks waiting orders only while active, on newer snapshots. It cannot reconstruct trades, intraday highs or lows, liquidity, queue position, market impact, halts, partial market fills, splits, dividends or taxes. Reference checks used [NYSE hours and holidays](https://www.nyse.com/trade/hours-calendars) and [Investor.gov on order types](https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-14).
+
+## Checks
+
+- 35 tests passed in a single run of `node --test tests/desk/cores.test.cjs tests/desk/paper-practice.test.cjs scripts/test-options-practice.cjs scripts/test-terminal-practice.cjs`. This total includes general desk regressions.
+- `BROWSERS=chromium,webkit node scripts/test-paper-practice-browser.cjs` passed on Chromium 160 and WebKit 27.2 at 320, 390, 768 and 1440 CSS pixels. The isolated harness serves checked-in desk assets, mocks identity and tests with deterministic prices. It checks cancellation, saving, persistence, order placement, export, charts, failed writes and missing prices.
+- A second Chromium run with `PAPER_SNAPSHOT` pointing at a local copy of the public scanner passed. Stock retrieval was 2026-12-31 17:22 UTC. Fund retrieval was 00:59 UTC. Crypto retrieval was 17:22 UTC. The replay was separate from the synthetic scenario. Neither test placed or recorded a live order.
+- The test session did not establish production release status, a real login, a Firestore transaction, payment access, physical device behavior or live market execution.
