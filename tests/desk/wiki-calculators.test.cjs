@@ -126,10 +126,36 @@ test('calculator directory reveals embedded tools by name or acronym without rep
   w.eval([...d.scripts].find(s => s.textContent.includes('const tools = [')).textContent);
   assert.equal(shortcuts.querySelectorAll('a').length, 32);
   for (const [query, end] of Object.entries({
-    'simple interest': '#simple-interest', 'mortgage refinancing': '#calc-refinance',
-    'hourly wage': '#salary', 'net worth': '/net-worth', 'CAGR calculator': '#growth', 'dollar cost averaging': '#dca',
-    'ROI': '#growth', 'present value': '#discount', 'ROIC': '#profitability', 'working capital': '#liquidity',
-    'enterprise value': '#enterprise', 'mortgage refinance': '#calc-refinance', 'DTI': '/debt-planner', 'drip': '#income-form'
+    'Compound interest': '/tools/compound', 'Simple interest': '#simple-interest',
+    'Savings goals': '/personal-finance/savings-goals', 'Emergency fund planning': '/personal-finance/savings-goals',
+    'Debt repayment': '/personal-finance/debt-planner', 'Debt-to-income ratio': '/personal-finance/debt-planner',
+    'Net worth': '/personal-finance/net-worth', 'Loan payments': '/personal-finance/loan-calculator',
+    'Loan amortization': '/personal-finance/loan-calculator', 'Credit card repayment': '/personal-finance/debt-planner',
+    'Mortgage payments': '#calc-mortgage', 'Mortgage affordability': '#calc-affordability',
+    'Mortgage refinancing': '#calc-refinance', 'Rent versus buy': '#calc-rentVsBuy',
+    'Retirement planning': '/tools/retirement', 'Inflation': '/tools/compound',
+    'Salary conversion': '#salary', 'Time value of money': '#discount',
+    'Return on investment': '#growth', 'Annualized returns': '#growth',
+    'CAGR': '#growth', 'Dividend yield': '#dividend',
+    'Dividend reinvestment': '#income-form', 'Dollar-cost averaging': '#dca',
+    'Investment growth': '/tools/compound', 'Portfolio returns': '#portfolio',
+    'Portfolio allocation': '/personal-finance/investment-allocation', 'Portfolio risk': '#portfolio',
+    'Sharpe ratio': '#returns', 'Sortino ratio': '#returns',
+    'Maximum drawdown': '#returns', 'Bond yield': '#bond',
+    'Yield to maturity': '#bond', 'Bond duration': '#bond',
+    'Options payoff': '/tools/options', 'DCF': '#dcf',
+    'WACC': '#wacc', 'NPV': '#npv',
+    'IRR': '#npv', 'ROE': '#dividend',
+    'ROA': '#profitability', 'ROIC': '#profitability',
+    'EBITDA': '#profitability', 'Enterprise value': '#enterprise',
+    'Working capital': '#liquidity', 'Debt ratios': '#enterprise',
+    'Profit margins': '#profitability', 'Present value': '#discount',
+    'Future value': '#discount', 'Financial break-even analysis': '#operating',
+    'Business valuation': '#dcf', 'Capital gains estimate': '#calc-gains',
+    'Currency exchange': '/tools/currency', 'hourly wage': '#salary',
+    'CAGR calculator': '#growth', 'dollar cost averaging': '#dca',
+    'ROI': '#growth', 'mortgage refinance': '#calc-refinance',
+    'DTI': '/debt-planner', 'drip': '#income-form'
   })) {
     input.value = query;
     input.dispatchEvent(new w.Event('input'));

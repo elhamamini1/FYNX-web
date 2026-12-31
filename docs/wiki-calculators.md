@@ -4,7 +4,7 @@
 
 The 51 named entries in section 7 share engines. Section 6 also highlights a tax estimator, currency conversion and a working budget. The directory now exposes 32 searchable shortcuts, including currency conversion and mortgage amortization. Seven new sections use the existing Money and Finance pages. No new standalone routes, provider credentials or accounts are required.
 
-The Investopedia column identifies the specific public comparator reviewed. Most are educational articles. The mortgage page describes an estimator and the compound interest page links to external calculators. Adjacent topics indicate a narrower match. This review did not establish that every concept has a dedicated competitive widget or exercise logged-in flows. FYNX links are intended routes. New fragments require the local changes to be released.
+The Investopedia column identifies the specific public comparator reviewed. Most are educational articles. The mortgage page describes an estimator and the compound interest page links to external calculators. Adjacent topics indicate a narrower match. The review did not establish that every concept has a dedicated competitive widget. Logged-in competitor flows remain untested. FYNX links are intended routes. New fragments require the local changes to be released.
 
 Status describes the pre-change interactive workflow in the audited FYNX tools. Missing means no dedicated input workflow was located there. Partial includes a related calculation that lacked a direct mode. P0 addresses misleading output or unsupported jurisdictions, P1 adds an input path, and P2 retains and connects existing work. Tests in the table are acceptance criteria. Execution evidence is listed separately.
 
@@ -99,6 +99,6 @@ node --test --test-name-pattern='retirement:' tests/desk/cores.test.cjs
 node scripts/test-wiki-calculators-browser.cjs
 ```
 
-- 221 targeted Node checks passed, plus two retirement checks. This includes formula examples and error handling, recovery after invalid inputs, pre-existing financial models, the tax center and release asset checks. Six edited JavaScript assets use version 20261231-finance-1 in the release override map.
+- 221 targeted Node checks passed, plus two retirement checks. This includes formula examples and error handling, recovery after invalid inputs, pre-existing financial models, the tax center and release asset checks. The directory test exercises all 51 calculator names plus nine related queries. Six edited JavaScript assets use version 20261231-finance-1 in the release override map.
 - Chromium checked all 32 directory destinations at 1360 px and the changed sections at 1360, 390 and 320 px. It checked the directory search, simple-interest preset, whole-unit break-even, invalid inputs and recovery for seven sections, unsupported tax jurisdictions and sale year mismatch. No uncaught page errors were reported. Set FYNX_CHROMIUM_PATH to an existing Chromium executable when needed. The browser test writes screenshots to output/playwright/calculators.
 - These are local source checks. Browser requests to external providers and account endpoints were blocked in this harness. Signed-in storage, subscriptions, live quotes and history, packaged production routes, cross-browser assistive technology and professional editorial or tax review still need independent verification.
