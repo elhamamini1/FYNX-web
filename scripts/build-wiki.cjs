@@ -6,6 +6,9 @@ const {createHash} = require('node:crypto');
 const {registry} = require('../lib/wiki/articles.cjs');
 const {directory} = require('../lib/wiki/directory.cjs');
 const {reference,policies} = require('../lib/wiki/reference.cjs');
+const {library:makeLibrary} = require('../lib/wiki/library.cjs');
+const {countries} = require('../lib/wiki/atlas-data.cjs');
+const {comparisonIndex} = require('../lib/wiki/atlas.cjs');
 const {page,catName} = require('../lib/wiki/layout.cjs');
 const {SITE} = require('./intelligence/publication.cjs');
 const digest = data => createHash('sha256').update(data).digest('hex').slice(0,16);
@@ -20,18 +23,24 @@ function build(out,{preview=false}={}) {
     fs.writeFileSync(target,data);
   }
   const data=registry(preview);
-  const pages=[...directory(data,preview),...reference(data),...policies()];
+  const books=makeLibrary();
+  const pages=[...directory(data,preview,books),...reference(data),...policies()];
   const rows=[...data.records.values()].map(({slug,title,aliases,categories,category,definition,href,related,source,level,body})=>({
     slug,title,aliases,categories,label:catName(category),definition,href,related,source,level,body,language:'en'
   }));
+  rows.push(...books.rows);
+  if (new Set(rows.map(r=>r.slug)).size!==rows.length) throw Error('Duplicate Wiki search slug');
   const index=JSON.stringify(rows);
+  const comparisons=JSON.stringify(comparisonIndex(countries()));
+  const atlasFile='assets/data/wiki-atlas-'+digest(comparisons)+'.json';
   const indexFile='assets/data/wiki-'+digest(index)+'.json';
   for (const file of fs.readdirSync(path.join(out,'assets/data'))) {
-    if (/^wiki-[a-f0-9]{16}\.json$/.test(file)) fs.unlinkSync(path.join(out,'assets/data',file));
+    if (/^wiki-(?:atlas-)?[a-f0-9]{16}\.json$/.test(file)) fs.unlinkSync(path.join(out,'assets/data',file));
   }
   write(indexFile,index);
+  write(atlasFile,comparisons);
   const asset=file=>'/'+file+'?v='+digest(read(file));
-  const assets={theme:asset('assets/js/site-theme-init.js'),css:asset('assets/css/wiki.css'),ui:asset('assets/js/wiki.js'),search:asset('assets/js/wiki-search.js'),index:'/'+indexFile};
+  const assets={atlas:'/'+atlasFile,theme:asset('assets/js/site-theme-init.js'),css:asset('assets/css/wiki.css'),ui:asset('assets/js/wiki.js'),search:asset('assets/js/wiki-search.js'),index:'/'+indexFile};
   const routeFile='assets/config/url-routes.json', libraryFile='assets/resource-index.json';
   const routes=JSON.parse(read(routeFile));
   const library=JSON.parse(read(libraryFile)).filter(r=>!wikiRoute(r.url));
@@ -44,7 +53,7 @@ function build(out,{preview=false}={}) {
     routes[route+'.html']=route;
     write(route.slice(1)+'.html',page(p,assets,preview));
     if (!preview && !p.noindex) locs.push(`  <url><loc>${SITE}${route}</loc>${article?'<lastmod>'+article.updatedAt+'</lastmod>':''}</url>`);
-    if (route==='/wiki' || article) library.push({url:route,title:article?title:'FYNX Wiki',description,category:'FYNX Wiki',topic:'Learning',keywords:article?article.aliases.join(' '):'Financial encyclopedia definitions glossary'});
+    if (route==='/wiki' || article || p.book) library.push({url:route,title:article||p.book?title:'FYNX Wiki',description,category:'FYNX Wiki',topic:'Learning',keywords:article?article.aliases.join(' '):'Financial encyclopedia definitions glossary'});
     for (const {href} of article?.links || []) {
       if (!href.startsWith('/finance-map/')) continue;
       const file=href.slice(1)+'.html';
@@ -73,7 +82,7 @@ function build(out,{preview=false}={}) {
   write(libraryFile,JSON.stringify(library,null,2)+'\n');
   const sitemap=read('sitemap.xml').replace(/^ *<url><loc>[^<]*\/wiki(?:\/[^<]*)?<\/loc>.*<\/url>\n/gm,'');
   write('sitemap.xml',sitemap.replace('</urlset>',locs.join('\n')+'\n</urlset>'));
-  const report={preview,counts:data.counts,concepts:rows.length,pages:pages.length,indexable:locs.length};
+  const report={preview,counts:data.counts,concepts:data.records.size,searchEntries:rows.length,pages:pages.length,indexable:locs.length};
   console.log('FYNX Wiki',report);
   return report;
 }
