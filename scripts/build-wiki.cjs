@@ -15,6 +15,15 @@ const {SITE} = require('./intelligence/publication.cjs');
 const digest = data => createHash('sha256').update(data).digest('hex').slice(0,16);
 const wikiRoute = s => /^\/wiki(?:\/|$)/.test(s);
 
+// The source link audit runs before packaging. Give it the same set of
+// published pages without ever writing Wiki output to the source tree.
+function publication(preview=false) {
+  const data=registry(preview);
+  const books=makeLibrary();
+  const pages=[...directory(data,preview,books),...reference(data),...policies()];
+  return {data,books,pages};
+}
+
 function build(out,{preview=false}={}) {
   if (preview && path.resolve(out)!==path.resolve(__dirname,'../output/wiki-preview')) throw Error('Use the isolated preview directory');
   const read=file=>fs.readFileSync(path.join(out,file),'utf8');
@@ -23,9 +32,7 @@ function build(out,{preview=false}={}) {
     fs.mkdirSync(path.dirname(target),{recursive:true});
     fs.writeFileSync(target,data);
   }
-  const data=registry(preview);
-  const books=makeLibrary();
-  const pages=[...directory(data,preview,books),...reference(data),...policies()];
+  const {data,books,pages}=publication(preview);
   const rows=searchRows(data,books);
   if (new Set(rows.map(r=>r.slug)).size!==rows.length) throw Error('Duplicate Wiki search slug');
   const index=JSON.stringify(rows);
@@ -84,4 +91,4 @@ function build(out,{preview=false}={}) {
   console.log('FYNX Wiki',report);
   return report;
 }
-module.exports={build};
+module.exports={build,publication};

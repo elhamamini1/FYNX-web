@@ -1,0 +1,65 @@
+/* The searchable glossary keeps its own deck and quiz controls. */
+@font-face{font-family:"Source Serif";font-weight:200 900;font-display:swap;src:url(/assets/fonts/wiki/source-serif-4.woff2)}
+@font-face{font-family:"Reference Sans";font-weight:400;font-display:swap;src:url(/assets/fonts/share/inter-tight-400.woff2)}
+@font-face{font-family:"Reference Sans";font-weight:600;font-display:swap;src:url(/assets/fonts/share/inter-tight-600.woff2)}
+#trading-terms{
+  --serif:"Source Serif",Georgia,serif;--accent:#805201;--paper:#faf8f1;
+  --fynx-text:#191914;--fynx-muted:#54534f;--fynx-line:#dededb;
+  max-width:1192px;padding-top:12px!important;font:16px/1.5 "Reference Sans",Arial,sans-serif;overflow-wrap:anywhere;
+}
+[data-theme=dark] #trading-terms{
+  --accent:#ffcc65;--paper:#161615;--fynx-text:#faf9f7;--fynx-muted:#c0bfba;--fynx-line:#363632
+}
+body:has(#trading-terms) .site-resource-header{max-width:1192px;padding-block:6px!important}
+#trading-terms .resource-wayfinding{font-size:13px;gap:8px;margin-bottom:18px}
+#trading-terms .hero{position:relative;isolation:isolate;margin:0;padding-bottom:23px!important}
+#trading-terms .hero:after{
+  content:""!important;display:block!important;inset:0 0 0 auto;width:33%;height:auto;z-index:-1;
+  background:url(/assets/img/wiki/skyline.webp) no-repeat right bottom / 210% 100%;
+  mask-image:linear-gradient(to right,transparent,black 58%);pointer-events:none
+}
+[data-theme=dark] #trading-terms .hero:after{filter:invert(1) hue-rotate(180deg) contrast(1.12);mix-blend-mode:screen}
+#trading-terms .eyebrow{color:var(--accent)!important;font-weight:600;letter-spacing:.12em;margin-bottom:0}
+#trading-terms .reader-wayfinding{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+#trading-terms .reader-wayfinding .fa-launch{flex:none;padding:0 9px;gap:5px;min-height:44px;font-size:13px;color:var(--fynx-text);background:var(--paper);border-color:var(--fynx-line);box-shadow:none}
+#trading-terms h1{font:470 clamp(36px,4vw,56px)/1.08 var(--serif)!important;letter-spacing:-.043em!important;max-width:76%;margin:0 0 13px!important;text-wrap:balance}
+#trading-terms .hero>p{font-size:17px!important;line-height:1.52!important;margin:0 0 16px!important;max-width:min(72%,760px);text-wrap:pretty}
+#trading-terms .hero-actions{gap:8px;margin:0}
+#trading-terms .btn{min-height:44px;padding:9px 16px;font-size:15px;transform:none}
+#trading-terms .hero-actions a.primary{background:#ffc348!important;border-color:#ffc348!important;color:#16140d!important}
+#trading-terms .hero-actions a.secondary{background:transparent!important;color:var(--fynx-text)!important;border:1px solid var(--fynx-line)!important}
+#trading-terms .hero-actions a:hover{border-color:var(--accent)!important}
+#trading-terms .glossary-finder{padding:18px 0 14px;border-radius:0;border-width:1px 0 0;background:none;box-shadow:none;margin:0}
+#trading-terms .glossary-field :is(input,select){border-radius:6px;min-height:48px;font:inherit;font-size:16px}
+#trading-terms .glossary-field span{color:var(--accent);font-weight:600}
+#trading-terms .glossary-finder-foot{margin-top:8px}
+#trading-terms .alpha-nav{margin:0;border-width:1px 0;background:none;border-radius:0;padding:6px 0;box-shadow:none;gap:4px 8px}
+#trading-terms .alpha-nav:not(:has(a:not([hidden]))){display:none}
+#trading-terms .alpha-link{flex:1 1 36px;max-width:57px;height:44px;padding:0;border:none;border-radius:5px;background:none;color:var(--fynx-text)}
+#trading-terms .alpha-link:hover{background:var(--paper);color:var(--accent);transform:none}
+#trading-terms .section[id^=letter-]{padding:0;margin:28px 0;border:0;background:none;box-shadow:none}
+#trading-terms [id^=letter-] .section-title{flex-direction:row;align-items:baseline;justify-content:start;gap:15px;margin:0 0 6px}
+#trading-terms [id^=letter-] h2{font:500 38px/1.1 var(--serif)!important;color:var(--accent)!important}
+#trading-terms [id^=letter-] .section-title p{font-size:15px}
+#trading-terms .glossary-grid{gap:0 40px}
+#trading-terms .glossary-grid .term-card{padding:19px 0 21px;border:0;border-top:1px solid var(--fynx-line);border-radius:0;background:none}
+#trading-terms .term-header{flex-direction:row;align-items:baseline;gap:6px 14px;margin-bottom:8px}
+#trading-terms .term-card h3{font:500 26px/1.2 var(--serif)!important;letter-spacing:-.03em}
+#trading-terms .term-header .badge{background:none!important;color:var(--accent)!important;border:0!important;padding:0!important;font-size:11px;letter-spacing:.09em}
+#trading-terms .term-card p{font-size:17px}
+#trading-terms .market-guide{border-block:1px solid var(--fynx-line);padding:14px 0}
+#trading-terms summary{cursor:pointer;font-weight:600}
+#trading-terms :is(#glossary-study,#glossary-quiz){border-radius:6px;box-shadow:none;background:var(--paper)}
+@media(max-width:900px){
+  #trading-terms .hero:after{display:none!important}
+  #trading-terms h1,#trading-terms .hero>p{max-width:none}
+  #trading-terms .hero-actions a{padding-inline:12px}
+}
+@media(max-width:620px){
+  #trading-terms h1{font-size:34px!important}
+  #trading-terms .hero>p{font-size:16px!important}
+  #trading-terms .eyebrow{font-size:10px}
+  #trading-terms .hero-actions a{flex:1 1 auto;font-size:14px;padding-inline:9px}
+  #trading-terms .alpha-link{flex-basis:30px}
+  #trading-terms .glossary-grid{grid-template-columns:1fr}
+}
