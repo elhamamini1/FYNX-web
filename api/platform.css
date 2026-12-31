@@ -231,13 +231,11 @@ html:not([data-theme=dark]) body[data-suite=api]{
  background:var(--paper);color:var(--ink)
 }
 body[data-suite=api] :is(h1,h2,h3,h4,.button,.kicker,.eyebrow,.catalog-card h3){font-family:var(--fw-sans)}
-body[data-suite=api] :is(.ws-header,.header){width:100%;max-width:none;margin:0;padding:10px max(32px,calc((100% - 1320px)/2))}
+body[data-suite=api] :is(.ws-header,.header){width:100%;max-width:none;margin:0;padding:10px max(32px,calc((100% - 1280px)/2))}
 body[data-suite=api] .header nav{background:var(--dk-050605,#050605)}
-body[data-suite=api] .header nav a[aria-current]:after{background:#a2d8b9}
-body[data-suite=api] .api-appearance{color:#fff!important;border-color:#4b574f!important}
+body[data-suite=api] .api-appearance{color:#b9c0bc!important;border-color:transparent!important}
 body[data-suite=api] .api-appearance:hover{background:#202b23!important}
-body[data-suite=api] .menu-toggle{border-color:#566259;background:var(--dk-050605,#050605)}
-body[data-suite=api] .button{border-radius:0!important}
+body[data-suite=api] .button{border-radius:10px!important}
 .api-home main{max-width:1384px;padding-inline:32px}
 .api-home .hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);align-items:center;gap:6%;padding:44px 0 40px}
 .api-home .hero h1{max-width:670px}
@@ -249,7 +247,7 @@ body[data-suite=api] .button{border-radius:0!important}
 .api-guide a span,.api-guide a b{font:13px var(--mono);color:var(--green)}
 .api-guide a b{margin-left:auto;font:20px Arial}
 .api-guide a:hover{background:var(--panel)}
-body[data-suite=api] .page-head h1{line-height:1.03;font-size:clamp(35px,4.2vw,58px);font-weight:800;letter-spacing:-.05em}
+body[data-suite=api] .page-head h1{line-height:1.03;font-size:clamp(30px,3.4vw,44px);font-weight:500;letter-spacing:-.03em}
 body[data-suite=api] .page-head{padding-block:44px}
 .integration-links,.operation-links{display:flex;gap:12px 24px;flex-wrap:wrap;margin-top:22px}
 .integration-links a,.operation-links a,.request-fallback{font-size:14px;font-weight:700;color:var(--green);text-decoration:underline;text-underline-offset:4px}
@@ -275,7 +273,7 @@ body[data-suite=api] .page-head{padding-block:44px}
 .request-bottom{border-top:1px solid var(--dk-37453b,#37453b);border-bottom:0;justify-content:space-between;font-size:14px;color:#aedbc0}
 @media(max-width:1000px){
  .api-home .hero{gap:26px;grid-template-columns:minmax(0,1.15fr) minmax(280px,1fr)}
- body[data-suite=api] .header{gap:12px;padding-inline:17px}
+ body[data-suite=api] .header{gap:12px;padding-inline:20px}
  body[data-suite=api] .header nav{gap:12px}
  .api-guide{padding-left:22px}
 }

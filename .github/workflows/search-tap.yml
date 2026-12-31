@@ -1,0 +1,32 @@
+name: Search results open on tap
+
+on:
+  pull_request:
+    paths:
+      - "assets/js/header-search.js"
+      - "assets/js/public-menu.js"
+      - "assets/js/iphone-navigation.js"
+      - "assets/css/public-menu.css"
+      - "scripts/test-search-tap.cjs"
+      - "scripts/test-universal-search.cjs"
+      - ".github/workflows/search-tap.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: |
+          export FYNX_CHROMIUM_PATH="$(command -v google-chrome || command -v chromium)"
+          node scripts/test-search-tap.cjs
+          node scripts/test-universal-search.cjs

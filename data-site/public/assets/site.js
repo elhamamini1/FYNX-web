@@ -14,33 +14,154 @@
     for (const [key, value] of Object.entries(filters)) if (value && value !== 'all') url.searchParams.set(key, value);
     if (url.href !== location.href) history.replaceState(null, '', url);
   }
-  function terrain() {
-    // Draw a decorative wire surface once, without tracking or animation.
-    const canvas = $('#terrain');
-    if (!canvas) return;
-    const bell = (x, y, mx, my, sx, sy) => Math.exp(-(((x - mx) / sx) ** 2 + ((y - my) / sy) ** 2));
-    function point(x,y) {
-      const z = 235 * bell(x,y,.63,.36,.19,.32) + 144 * bell(x,y,.25,.66,.21,.27)
-        + 95 * bell(x,y,.95,.75,.18,.25) + 25 * Math.sin(x*10 + y*4);
-      return [(x*625 + y*138 - 45).toFixed(1), (262 + y*153 - x*58 - z).toFixed(1)].join(',');
-    }
-    let drawing = `<defs>
-      <linearGradient id="thread"><stop stop-color="#80b79b"/><stop offset=".44" stop-color="#196848"/><stop offset=".77" stop-color="#134834"/><stop offset="1" stop-color="#29986a"/></linearGradient>
-      <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#bedacd"/></pattern>
-      <radialGradient id="fade"><stop offset=".52" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
-      <mask id="mask" x="-30%" y="-30%" width="160%" height="160%"><ellipse cx="350" cy="235" rx="435" ry="286" fill="url(#fade)"/></mask>
-    </defs><g mask="url(#mask)"><rect x="-70" y="-45" width="880" height="565" fill="url(#dots)"/>`;
-    for (let i=0; i<=82; i++) {
-      const points = Array.from({length:103},(_,j)=>point((j-4)/94,i/82));
-      drawing += `<polyline points="${points.join(' ')}" stroke="url(#thread)" stroke-width="${i%6===0?1.45:.86}" stroke-opacity="${.44 + i/210}" fill="none"/>`;
-    }
-    for (let j=0; j<=49; j++) {
-      const points = Array.from({length:64},(_,i)=>point(j/49,i/63));
-      drawing += `<polyline points="${points.join(' ')}" stroke="#187451" stroke-opacity=".33" stroke-width=".7" fill="none"/>`;
-    }
-    canvas.innerHTML = drawing + '</g>';
+  // Phone navigation. Without this script the links stay visible.
+  const menu = $('.top .menu-toggle'), nav = $('#data-nav');
+  if (menu && nav) {
+    const toggle = open => {
+      nav.classList.toggle('open', open);
+      menu.setAttribute('aria-expanded', String(open));
+      menu.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+    };
+    menu.hidden = false;
+    document.body.classList.add('has-menu');
+    menu.addEventListener('click', () => toggle(!nav.classList.contains('open')));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { toggle(false); menu.focus(); } });
+    document.addEventListener('pointerdown', e => { if (!e.target.closest('.top')) toggle(false); });
   }
-  terrain();
+
+  // The first screen draws the catalog itself: providers along the top, datasets along the bottom,
+  // and one line for every published source relationship. Nothing here is decorative data.
+  function trace(c) {
+    const figure = $('#trace'), canvas = figure?.querySelector('canvas');
+    const pen = figure && window.matchMedia && canvas.getContext?.('2d');
+    if (!pen) return;
+    const own = 'FYNX calculation or schedule';
+    const names = new Map(c.sources.map(s => [s.id, s.name]));
+    const sets = c.datasets.map(d => ({name: d.name, from: d.sources.length ? d.sources.map(id => names.get(id)).filter(Boolean) : [own]}));
+    const middle = new Map();
+    sets.forEach((d, i) => d.from.forEach(n => middle.set(n, [...(middle.get(n) || []), i])));
+    // Order providers by the datasets they feed, so lines cross as little as possible.
+    const providers = [...middle].map(([name, at]) => [name, at.reduce((x, y) => x + y, 0) / at.length]).sort((x, y) => x[1] - y[1]).map(x => x[0]);
+    const links = sets.flatMap((d, to) => d.from.map(n => ({to, from: providers.indexOf(n)})));
+    const fromLabel = $('#trace-from'), toLabel = $('#trace-to');
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    let width = 0, height = 0, active = 0, changed = 0, visible = true, frame = 0, held = false;
+    const edge = 6, top = 34, bottom = 40;
+    const x = (i, n) => edge + (width - edge * 2) * (n > 1 ? i / (n - 1) : .5);
+    const point = (l, t) => {
+      const a = x(l.from, providers.length), b = x(l.to, sets.length), u = 1 - t, h = height - top - bottom;
+      return [u * u * u * a + 3 * u * u * t * a + 3 * u * t * t * b + t * t * t * b, top + h * (3 * u * u * t * .42 + 3 * u * t * t * .58 + t * t * t)];
+    };
+    function label(node, text, at) {
+      node.textContent = text;
+      node.style.left = Math.max(0, Math.min(at - node.offsetWidth / 2, width - node.offsetWidth)) + 'px';
+    }
+    function choose(i, now = performance.now()) {
+      active = i;
+      changed = now;
+      const d = sets[i], first = Math.min(...d.from.map(n => providers.indexOf(n))), last = Math.max(...d.from.map(n => providers.indexOf(n)));
+      label(fromLabel, d.from.join(', '), (x(first, providers.length) + x(last, providers.length)) / 2);
+      label(toLabel, d.name, x(i, sets.length));
+      toLabel.href = catalogLink(d.name);
+    }
+    function draw(now) {
+      pen.clearRect(0, 0, width, height);
+      const grown = still.matches ? 1 : Math.min(1, (now - changed) / 700);
+      const step = width < 600 ? 6 : 7;
+      links.forEach((l, k) => {
+        const on = l.to === active, length = Math.hypot(x(l.from, providers.length) - x(l.to, sets.length), height), count = Math.round(length / step);
+        const drift = still.matches ? 0 : (now / (on ? 1400 : 5200) + k * .37) % 1;
+        pen.fillStyle = on ? '#8fe8c2' : '#fff';
+        for (let i = 0; i < count; i++) {
+          const t = (i + drift) / count;
+          if (on && t > grown) break;
+          pen.globalAlpha = on ? 1 : .24 + .3 * Math.abs(t - .5) * 2;
+          const [px, py] = point(l, t), r = on ? 2.2 : 1.1;
+          pen.fillRect(px - r / 2, py - r / 2, r, r);
+        }
+      });
+      const node = (at, y, on) => {
+        pen.globalAlpha = on ? 1 : .5;
+        pen.fillStyle = on ? '#8fe8c2' : '#fff';
+        pen.beginPath(); pen.arc(at, y, on ? 4 : 2, 0, 7); pen.fill();
+      };
+      providers.forEach((n, i) => node(x(i, providers.length), top - 4, sets[active].from.includes(n)));
+      sets.forEach((_, i) => node(x(i, sets.length), height - bottom + 4, i === active));
+    }
+    function run(now) {
+      frame = 0;
+      if (!held && now - changed > 3600) choose((active + 1) % sets.length, now);
+      draw(now);
+      if (visible && !still.matches && !document.hidden) frame = requestAnimationFrame(run);
+    }
+    const start = () => { if (!frame) frame = requestAnimationFrame(run); };
+    function size() {
+      const box = canvas.getBoundingClientRect(), scale = Math.min(window.devicePixelRatio || 1, 2);
+      width = box.width; height = box.height;
+      canvas.width = Math.round(width * scale); canvas.height = Math.round(height * scale);
+      pen.setTransform(scale, 0, 0, scale, 0, 0);
+      choose(active, changed);
+      draw(performance.now());
+    }
+    const nearest = e => {
+      const at = (e.clientX - canvas.getBoundingClientRect().left - edge) / (width - edge * 2);
+      const i = Math.max(0, Math.min(sets.length - 1, Math.round(at * (sets.length - 1))));
+      if (i !== active) { choose(i); if (still.matches) draw(performance.now()); }
+    };
+    figure.hidden = false;
+    size();
+    figure.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !e.target.closest('a')) { held = true; nearest(e); } });
+    figure.addEventListener('pointerleave', () => { held = false; });
+    canvas.addEventListener('click', nearest);
+    toLabel.addEventListener('focus', () => { held = true; });
+    toLabel.addEventListener('blur', () => { held = false; });
+    new ResizeObserver(size).observe(figure);
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) start(); }).observe(figure);
+    document.addEventListener('visibilitychange', start);
+    start();
+  }
+
+  // Suggestions on the overview link straight to a dataset or provider.
+  function lookup(c) {
+    const field = $('#lookup'), panel = $('#matches'), form = field?.form;
+    if (!field || !panel) return;
+    const find = text => {
+      const want = text.toLowerCase().split(/\s+/).filter(Boolean);
+      const has = value => want.every(w => value.toLowerCase().includes(w));
+      const rank = name => name.toLowerCase().startsWith(want[0]) ? 0 : 1;
+      const pick = (rows, by, make, n) => rows.filter(r => has(by(r))).sort((a, b) => rank(a.name) - rank(b.name)).slice(0, n).map(make);
+      return [
+        ...pick(c.datasets, d => [d.name, d.id, d.description, ...(d.operations || []).map(o => o.route)].join(' '), d => ({name: d.name, note: STATUS[access(d)].label + ', ' + d.frequency.toLowerCase(), href: catalogLink(d.name)}), 5),
+        ...pick(c.sources, s => [s.name, s.provider, s.id].join(' '), s => ({name: s.name, note: 'Provider, ' + LICENSE[s.license].label.toLowerCase() + ' license', href: '/sources?provider=' + encodeURIComponent(s.id)}), 3)
+      ];
+    };
+    const close = () => { panel.hidden = true; field.setAttribute('aria-expanded', 'false'); };
+    function paint() {
+      const text = field.value.trim();
+      if (!text) return close();
+      const rows = find(text);
+      panel.innerHTML = rows.map(r => `<a href="${esc(r.href)}"><b>${esc(r.name)}</b><small>${esc(r.note)}</small></a>`).join('') + `<a class="all" href="${esc(catalogLink(text))}">Search the catalog for “${esc(text)}”</a>`;
+      panel.hidden = false;
+      field.setAttribute('aria-expanded', 'true');
+    }
+    field.addEventListener('input', paint);
+    field.addEventListener('focus', paint);
+    // Keep the field focused while a suggestion is tapped, so the list cannot close first.
+    panel.addEventListener('mousedown', e => e.preventDefault());
+    document.addEventListener('pointerdown', e => { if (!form.contains(e.target)) close(); });
+    form.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { close(); field.focus(); return; }
+      if (panel.hidden || !['ArrowDown', 'ArrowUp'].includes(e.key)) return;
+      const items = [...panel.querySelectorAll('a')], at = items.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : -1);
+      e.preventDefault();
+      if (at < 0) field.focus(); else items[Math.min(at, items.length - 1)].focus();
+    });
+    form.addEventListener('submit', e => {
+      // A complete dataset name opens its entry; a complete provider name opens its terms.
+      const text = field.value.trim().toLowerCase(), source = c.sources.find(s => s.name.toLowerCase() === text);
+      if (source) { e.preventDefault(); location.href = '/sources?provider=' + encodeURIComponent(source.id); }
+    });
+  }
 
   const STATUS = {
     available: { label: 'API routes', cls: 'b-ok' },
@@ -95,18 +216,17 @@
     const c = await json('/data/catalog.json?v=funds-1');
     const available = c.datasets.filter(d => d.status === 'available');
     const preview = available.filter(d=>access(d)==='preview').length;
-    $('#suggestions').innerHTML = c.datasets.map(d=>`<option value="${esc(d.name)}"></option>`).join('');
+    trace(c);
+    lookup(c);
     $('#stats').innerHTML = [
       [c.datasets.length, 'Datasets in the catalog'],
       [available.length-preview, 'API datasets'],
       [c.sources.length, 'Registered providers'],
       [preview, 'Dataset previews']
-    ].map(([n, l]) => `<div class="card stat"><div class="n">${esc(n)}</div><div class="l">${esc(l)}</div></div>`).join('');
+    ].map(([n, l]) => `<div class="stat"><div class="n">${esc(n)}</div><div class="l">${esc(l)}</div></div>`).join('');
     $('#verified').textContent = fmtDate(c.verified);
-    const icons = ['M3 19V5m0 14h18M6 14l5-6 4 3 6-7','M4 20h16M6 16V9m6 7V9m6 7V9M2 7l10-5 10 5z','M4 21V3h11v18M8 7h3m-3 4h3m-3 4h3m4-5h5v11H3','M5 3h10l4 4v14H5zM9 11h6m-6 4h6M14 3v5h5'];
-    $('#available').innerHTML = ['market-hours','filings','options-analytics','fx-reference-rates'].map(id=>available.find(d=>d.id===id)).filter(Boolean).map((d,i) => `
-      <div class="row"><div class="dataset-name"><span class="dataset-icon" aria-hidden="true"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${icons[i]}"/></svg></span>
-      <div><h3><a href="${esc(catalogLink(d.name))}">${esc(d.name)}</a></h3><div class="desc">${esc(d.description)}</div></div></div>
+    $('#available').innerHTML = ['market-hours','filings','options-analytics','fx-reference-rates'].map(id=>available.find(d=>d.id===id)).filter(Boolean).map(d => `
+      <div class="row"><div><h3><a href="${esc(catalogLink(d.name))}">${esc(d.name)}</a></h3><div class="desc">${esc(d.description)}</div></div>
       <div class="meta">${esc(d.frequency)}</div><div class="badges">${badge(STATUS[access(d)].label, STATUS[access(d)].cls)}${detail(d)}</div></div>`).join('');
   }
 
@@ -270,7 +390,7 @@
     $('#overall').innerHTML = bad ? badge(bad + (bad === 1 ? ' feed needs attention' : ' feeds need attention'), 'b-bad') : n('late') ? badge('Some feeds are running late', 'b-warn') : badge('All feeds on schedule', 'b-ok');
     $('#checked').textContent = new Date(checkedAt).toLocaleString();
     $('#stats').innerHTML = [[n('fresh'), 'On schedule'], [n('late'), 'Running late'], [n('stale'), 'Stale'], [n('unreachable') + n('unknown'), 'Unverified']]
-      .map(([v, l]) => `<div class="card stat"><div class="n">${v}</div><div class="l">${l}</div></div>`).join('');
+      .map(([v, l]) => `<div class="stat"><div class="n">${v}</div><div class="l">${l}</div></div>`).join('');
     const label = { fresh: ['On schedule', 'b-ok'], late: ['Late', 'b-warn'], stale: ['Stale', 'b-bad'], unreachable: ['Unreachable', 'b-bad'], unknown: ['No timestamp', 'b-bad'] };
     const order = { stale: 0, unreachable: 0, unknown: 0, late: 1, fresh: 2 };
     $('#list').innerHTML = results.sort((a, b) => order[a.state] - order[b.state]).map(r => `
