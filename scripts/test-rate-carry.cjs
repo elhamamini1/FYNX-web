@@ -91,7 +91,9 @@ function macroFixture(payloads, source) {
   const context = {
     document, window: {}, AbortSignal: { timeout() {} },
     CustomEvent: function(type, options) { this.type = type; this.detail = options.detail; },
-    fetch: async () => {
+    fetch: async url => {
+      // The Macro Desk snapshot, the second source for rates, is offline in these cases.
+      if (String(url).includes('/macro-data/desk.json')) throw new Error('offline');
       const payload = payloads.shift();
       if (payload instanceof Error) throw payload;
       return { ok: true, json: async () => payload };

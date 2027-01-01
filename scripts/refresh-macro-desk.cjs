@@ -250,7 +250,42 @@ async function fetchFed(now) {
 }
 
 /* --- Policy rates and central-bank events ------------------------------- */
-async function fetchRates() {
+// The same daily BIS series, from the full file on its data portal. The BIS API has returned 503 since Dec 23, 2026.
+const RATE_AREAS = ['US', 'XM', 'GB', 'JP', 'CH', 'CA', 'AU', 'NZ'];
+function latestRates(rows, now) {
+  const latest = new Map();
+  for (const r of rows) {
+    const value = r.OBS_VALUE === '' ? NaN : Number(r.OBS_VALUE), date = r.TIME_PERIOD;
+    if (!RATE_AREAS.includes(r.REF_AREA) || !Number.isFinite(value) || !validDate(date) || date > isoDate(now)) continue;
+    if (!latest.has(r.REF_AREA) || latest.get(r.REF_AREA).observationDate < date) latest.set(r.REF_AREA, {area: r.REF_AREA, value, observationDate: date});
+  }
+  if (latest.size !== RATE_AREAS.length) throw new Error(`BIS bulk file: ${latest.size} of ${RATE_AREAS.length} policy rates`);
+  return [...latest.values()].sort((a, b) => a.area.localeCompare(b.area));
+}
+async function bulkRates(now) {
+  const {fetchBulk, parseBulk} = require('./refresh-positioning.cjs');
+  return latestRates(parseBulk(await fetchBulk(), {freq: 'D', since: isoDate(now - 120 * DAY)}), now);
+}
+// Use the FYNX service while it is current. Otherwise read the bulk file, at most every six hours,
+// and never replace an observation with an older one.
+async function fetchRates(now, previous, {service = serviceRates, bulk = bulkRates} = {}) {
+  let live = null, failure = null;
+  try { live = await service(); } catch (error) { failure = error; }
+  if (live && !live.stale) return live;
+  if (previous?.bulk && !previous.stale && now - Date.parse(previous.retrievedAt) < 6 * 3600000) return previous;
+  try {
+    const rows = await bulk(now), known = new Map([...(live?.rows || []), ...(previous?.rows || [])].map(r => [r.area, r.observationDate]));
+    if (rows.some(r => r.observationDate < (known.get(r.area) || ''))) throw new Error('BIS bulk file is older than the saved rates');
+    return {rows, retrievedAt: iso(now), stale: false, bulk: true};
+  } catch (error) {
+    console.warn('[macro-desk] policy rate backup:', error.message);
+    // BIS publishes weekly, so a saved copy stays current for two days.
+    if (previous?.bulk) return {...previous, stale: now - Date.parse(previous.retrievedAt) > 2 * DAY};
+    if (live) return live;
+    throw failure;
+  }
+}
+async function serviceRates() {
   const data = await fetchJSON('https://us-central1-fynx-c7a28.cloudfunctions.net/webMacroData?kind=rates', {timeout: 60000});
   if (!Array.isArray(data?.rows) || !data.rows.length) throw new Error('Policy rates unavailable');
   const rows = data.rows.filter(r => typeof r.area === 'string' && finite(r.value) && validDate(r.observationDate)).map(r => ({area: r.area, value: r.value, observationDate: r.observationDate}));
@@ -339,7 +374,7 @@ async function build(previous, now = Date.now()) {
   };
   const [liveUS, fed, rates, events, sep] = await Promise.all([
     attempt('live-us', () => fetchLiveUS(now)), attempt('fed', () => fetchFed(now)),
-    attempt('rates', () => fetchRates()), attempt('events', () => fetchEvents(now)), projections()
+    attempt('rates', () => fetchRates(now, prev.rates)), attempt('events', () => fetchEvents(now)), projections()
   ]);
   const token = process.env.OANDA_API_TOKEN;
   const books = token ? await attempt('books', () => fetchBooks(token, process.env.OANDA_ENV)) : undefined;
@@ -374,4 +409,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(error => { console.error(error); process.exit(1); });
-module.exports = {parseBook, parseCSV, parseTreasury, parseECB, parseMOF, parseBoE, japaneseDate, fedOdds, fetchFed, mergeHistory, contractSymbol, build, CB_EVENT};
+module.exports = {parseBook, parseCSV, parseTreasury, parseECB, parseMOF, parseBoE, japaneseDate, fedOdds, fetchFed, mergeHistory, contractSymbol, build, CB_EVENT, fetchRates, latestRates};

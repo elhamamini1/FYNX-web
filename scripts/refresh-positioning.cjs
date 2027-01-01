@@ -88,7 +88,7 @@ async function fetchBulk() {
   } finally { await fs.rm(dir, {recursive: true, force: true}); }
 }
 // Bulk columns and codes carry their label: "REF_AREA:Reference area" and "US: United States".
-function parseBulk(text) {
+function parseBulk(text, {freq = 'M', since = '2015-01'} = {}) {
   const lines = text.split(/\r?\n/), code = v => String(v || '').split(':')[0].trim(), head = splitCSV(lines[0]).map(code);
   const at = Object.fromEntries(['FREQ', 'REF_AREA', 'TIME_PERIOD', 'OBS_VALUE'].map(k => [k, head.indexOf(k)]));
   if (Object.values(at).some(i => i < 0)) throw new Error('BIS bulk file: unexpected columns');
@@ -96,7 +96,7 @@ function parseBulk(text) {
   for (const line of lines.slice(1)) {
     if (!line) continue;
     const c = splitCSV(line);
-    if (code(c[at.FREQ]) !== 'M' || c[at.TIME_PERIOD] < '2015-01') continue;
+    if (code(c[at.FREQ]) !== freq || c[at.TIME_PERIOD] < since) continue;
     rows.push({REF_AREA: code(c[at.REF_AREA]), TIME_PERIOD: c[at.TIME_PERIOD], OBS_VALUE: c[at.OBS_VALUE]});
   }
   return rows;
@@ -130,4 +130,4 @@ async function main() {
   }
 }
 if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });
-module.exports = {MARKETS, REPORTS, AREAS, parseCSV, parseBulk, fetchPolicy};
+module.exports = {MARKETS, REPORTS, AREAS, parseCSV, parseBulk, fetchBulk, fetchPolicy};
