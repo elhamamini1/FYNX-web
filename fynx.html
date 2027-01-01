@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<script src="/assets/js/site-theme-init.js?v=20261230-company-1"></script>
+<link rel="stylesheet" href="/assets/css/institutional.css?v=20261231-menu-1">
+<style>
+/* Black in both themes, like the first screen of Data, API and Enterprise. */
+html:has(>body[data-suite=fynx]){background:#000;color-scheme:dark!important}
+body[data-suite=fynx]{--soft:#a3aaa6;--line:#202322;margin:0;background:#000;color:#fff;font-size:16px;line-height:1.5;overflow-x:clip}
+body[data-suite=fynx] *{box-sizing:border-box}
+body[data-suite=fynx] a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.skip{position:fixed;left:16px;top:12px;z-index:90;padding:12px 16px;background:#fff;color:#000!important;transform:translateY(-200%)}.skip:focus{transform:none}
+.top{position:sticky;top:0;z-index:50}
+.wrap{display:flex;align-items:center;gap:12px;width:100%;max-width:1344px;margin:auto;padding:0 32px}
+body[data-suite=fynx] .top .brand{margin-inline-end:auto}
+.pill{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 18px;border:1px solid #353a37;border-radius:99px;background:none;color:#fff;font-weight:500;font-size:15px;line-height:1;white-space:nowrap;cursor:pointer;transition:background .16s,border-color .16s}
+.pill::after{content:"";position:absolute;inset:-3px 0}.pill:active{background:#171a18}
+body[data-suite=fynx] .menu-toggle{display:grid;place-items:center;position:relative;flex:none;width:44px;height:44px;margin:0 -10px 0 0;padding:0;border:0;border-radius:10px;background:none;cursor:pointer;touch-action:manipulation}
+body[data-suite=fynx] .menu-toggle::before{content:"";width:22px;height:2px;background:#fff;box-shadow:0 -7px #fff,0 7px #fff;transform:none}
+body[data-suite=fynx] .menu-toggle::after{content:none}
+body[data-suite=fynx] :is(main,footer){max-width:1344px;margin:auto;padding-inline:32px}
+body[data-suite=fynx] main:focus{outline:0}
+.hero{padding:clamp(52px,10vw,132px) 0 clamp(48px,8vw,104px)}
+body[data-suite=fynx] .hero h1{max-width:11em;font-size:clamp(40px,7.4vw,88px);line-height:1.03;letter-spacing:-.045em}
+body[data-suite=fynx] .hero .lead{max-width:34em;margin-top:20px;color:var(--soft);font-size:clamp(17px,1.5vw,20px);text-wrap:pretty}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.acts .pill{flex:1 1 150px;max-width:260px;min-height:50px;font-size:16px}
+.acts .solid{background:#fff;border-color:#fff;color:#000!important}.acts .solid:active{background:#d9dedb}
+.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.list a{display:grid;grid-template-columns:minmax(0,1fr) auto 20px;gap:4px 14px;align-items:center;padding:22px 0;border-bottom:1px solid var(--line);transition:background .16s}
+.list b{font-weight:500;font-size:clamp(23px,2.6vw,34px);line-height:1.15;letter-spacing:-.03em}
+.list span{grid-area:2/1/3/3;color:var(--soft)}
+.list i{font-style:normal;font-size:14px;color:#8fe8c2}
+.list svg{width:20px;height:20px;fill:none;stroke:var(--soft);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:stroke .16s,transform .2s}
+.list a:active{background:#171a18}
+body[data-suite=fynx] footer{display:flex;flex-wrap:wrap;gap:4px 22px;padding-block:52px calc(96px + env(safe-area-inset-bottom));color:var(--soft);font-size:14px}
+footer p{flex:1 0 100%;max-width:60em;margin:0 0 12px}footer a{display:inline-flex;align-items:center;min-height:44px}
+body[data-suite=fynx] main :focus-visible,body[data-suite=fynx] footer :focus-visible{outline:2px solid #8fe8c2;outline-offset:3px;border-radius:8px}
+@media(hover:hover){.pill:hover{background:#171a18;border-color:#6b726e}.acts .solid:hover{background:#d9dedb;border-color:#d9dedb}.list a:hover svg{stroke:#fff;transform:translateX(3px)}footer a:hover{color:#fff!important}}
+@media(min-width:861px){.acts .pill{flex:none;padding:0 26px}.list a{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 130px 20px;padding:26px 0}.list span{grid-area:auto}.list i{text-align:end}}
+@media(max-width:760px){body[data-suite=fynx] :is(main,footer){padding-inline:20px}}
+@media(prefers-reduced-motion:reduce){.pill,.list a,.list svg{transition:none}}
+</style>
+<script src="/assets/js/suite-menu.js?v=20261231-menu-1" defer></script>
+<!-- page-schema:start --><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"FYNX","item":"https://www.fynxfinanceworld.com/"},{"@type":"ListItem","position":2,"name":"All Products","item":"https://www.fynxfinanceworld.com/fynx"}]},{"@type":"WebPage","@id":"https://www.fynxfinanceworld.com/fynx#webpage","url":"https://www.fynxfinanceworld.com/fynx","name":"All FYNX Products: News, Terminal, Data and API | FYNX","description":"Choose where to go across FYNX: News, Terminal, Data, API, Enterprise, Practice Trading and the iPhone app, with what each product does and its status.","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"FYNX","url":"https://www.fynxfinanceworld.com/"},"publisher":{"@type":"Organization","name":"FYNX","url":"https://www.fynxfinanceworld.com/","logo":"https://www.fynxfinanceworld.com/apple-touch-icon.png"}}]}</script><!-- page-schema:end -->
+<!-- site-metadata:start -->
+<title>All FYNX Products: News, Terminal, Data and API | FYNX</title>
+<meta name="description" content="Choose where to go across FYNX: News, Terminal, Data, API, Enterprise, Practice Trading and the iPhone app, with what each product does and its status.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://www.fynxfinanceworld.com/fynx">
+<meta name="application-name" content="FYNX">
+<meta name="apple-mobile-web-app-title" content="FYNX">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FYNX">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="All FYNX Products: News, Terminal, Data and API | FYNX">
+<meta property="og:description" content="Choose where to go across FYNX: News, Terminal, Data, API, Enterprise, Practice Trading and the iPhone app, with what each product does and its status.">
+<meta property="og:url" content="https://www.fynxfinanceworld.com/fynx">
+<meta property="og:image" content="https://www.fynxfinanceworld.com/assets/social/fynx-company.png">
+<meta property="og:image:secure_url" content="https://www.fynxfinanceworld.com/assets/social/fynx-company.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="FYNX Finance World — All Products">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="All FYNX Products: News, Terminal, Data and API | FYNX">
+<meta name="twitter:description" content="Choose where to go across FYNX: News, Terminal, Data, API, Enterprise, Practice Trading and the iPhone app, with what each product does and its status.">
+<meta name="twitter:url" content="https://www.fynxfinanceworld.com/fynx">
+<meta name="twitter:image" content="https://www.fynxfinanceworld.com/assets/social/fynx-company.png">
+<meta name="twitter:image:alt" content="FYNX Finance World — All Products">
+<!-- site-metadata:end -->
+</head>
+<body data-suite="fynx" data-fynx-layout="standalone">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+ <a class="brand" href="/fynx" aria-label="FYNX, all products">FYNX</a>
+ <a class="pill" href="/auth/login">Sign in</a>
+ <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false"></button>
+</div></header><nav class="fynx-family" aria-label="FYNX platforms"><div><a href="/fynx" aria-current="location">FYNX</a><a href="https://data.fynxfinanceworld.com/">Data</a><a href="/api/">API</a><a href="/enterprise/">Enterprise</a><a href="/terminal">Terminal</a><a href="https://www.fynxfunded.com/trade/demo">Trade</a><a href="/products">Products</a></div></nav>
+<main id="main" tabindex="-1">
+ <section class="hero">
+  <h1>Every FYNX product, in one place.</h1>
+  <p class="lead">News and research for traders. Data and APIs for builders. One workspace for teams. Choose where you want to go.</p>
+  <div class="acts"><a class="pill solid" href="/">Open FYNX News</a><a class="pill" href="/products" data-suite-menu>Open menu</a></div>
+ </section>
+ <ul class="list" aria-label="FYNX products">
+  <li><a href="/"><b>FYNX News</b><span>Read the market, check the source and plan your risk.</span><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></li>
+  <li><a href="/terminal"><b>Terminal</b><span>Charts, news and research on one screen.</span><i>Free demo</i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></li>
+  <li><a href="https://data.fynxfinanceworld.com/"><b>Data</b><span>Compare financial datasets, their status and their licensing.</span><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></li>
+  <li><a href="/api/"><b>API</b><span>Risk, market and portfolio calculations for your own code.</span><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></li>
+  <li><a href="/enterprise/"><b>Enterprise</b><span>Roles, API usage and a full audit log for your team.</span><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></li>
+  <li><a href="https://www.fynxfunded.com/trade/demo"><b>Practice Trading</b><span>Trade stocks, crypto and forex with virtual funds.</span><i>Free</i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></li>
+  <li><a href="/apps#iphone"><b>iPhone and web</b><span>Take FYNX with you, or open it in any browser.</span><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></li>
+  <li><a href="/wallet/"><b>Wallet</b><span>Crypto safety tools today. The wallet itself is still being built.</span><i>In development</i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></li>
+  <li><a href="https://elhamamini1.github.io/fynx-finance-world/"><b>Money</b><span>Money planning for traders.</span><i>Waitlist</i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></li>
+ </ul>
+</main>
+<footer>
+ <p>FYNX provides market information, tools and education. It does not place trades or give financial advice.</p>
+ <a href="/explore">Explore every tool</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/risk-disclosure">Risk disclosure</a>
+</footer>
+</body></html>
