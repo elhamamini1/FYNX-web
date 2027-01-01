@@ -1,0 +1,97 @@
+# burn-rate | Burn Rate | Cash burn; Runway | private | Beginner | venture-capital, working-capital, term-sheet, free-cash-flow
+Burn rate is how fast a company spends its cash reserves, usually measured each month.
+Gross burn is total spending. Net burn takes off the cash coming in. Cash in the bank divided by net burn gives the runway in months.
+It tells a young company how long it has to reach profit or raise more money.
+A startup has $900,000, spends $100,000 a month and brings in $25,000. Net burn is $75,000 and the runway is 12 months.
+Raising money takes months, so a company with six months of runway is already short of time.
+
+# unicorn | Unicorn | Unicorn company; Decacorn | private | Beginner | venture-capital, burn-rate, initial-public-offering, term-sheet
+A unicorn is a private startup valued at $1 billion or more.
+The value comes from the price paid in the latest funding round, applied to all the shares. The term was coined in 2013, when such companies were rare.
+It signals strong investor interest and often a future public listing.
+An investor pays $100 million for 10% of a startup. That values the whole company at $1 billion.
+It is a price agreed by a few investors who may have special rights, so ordinary shares can be worth less. Many unicorns later sold for much less.
+
+# due-diligence | Due Diligence | DD | business | Beginner | mergers-and-acquisitions, term-sheet, private-equity, compliance
+Due diligence is the checking done before a deal to make sure the facts are right and the risks are known.
+Buyers review accounts, contracts, tax, legal disputes, customers and technology. What they find can change the price or end the deal.
+It is the last good chance to discover a problem while someone else still owns it.
+A buyer finds that one customer brings in 60% of sales and its contract ends in March. The price is cut by a fifth.
+A tight deadline or a missing document is a finding in itself. Checks reduce risk and cannot remove it.
+
+# term-sheet | Term Sheet | Letter of intent; Heads of terms | private | Intermediate | venture-capital, due-diligence, private-placement, safe-note
+A term sheet is a short document that sets out the main terms of an investment before full contracts are written.
+It covers the price, the size of the stake, control rights and what happens if the company is sold. Most of it is not binding, though confidentiality and exclusivity often are.
+Once it is signed, changing a point becomes difficult, so most of the bargaining happens here.
+An investor offers $2 million at a value of $8 million before the money. It would own 20% afterwards.
+The headline value can hide costly terms. A liquidation preference decides who is paid first in a sale.
+
+# safe-note | Simple Agreement for Future Equity (SAFE) | SAFE; SAFE note | private | Intermediate | term-sheet, convertible-bond, venture-capital, equity-funding
+A SAFE is a contract that gives an investor the right to receive shares in a startup later, usually at its next funding round.
+There is no interest and no repayment date. A value cap or a discount rewards the early investor with a better price.
+It lets young companies raise small amounts quickly without agreeing on a value today.
+You invest $50,000 with a $5 million cap. The next round values the company at $10 million, so you receive about twice as many shares for your money as the new investors.
+If there is never another round or a sale, the investor may get nothing. Several SAFEs can dilute founders more than they expect.
+
+# hostile-takeover | Hostile Takeover | Hostile bid; Unsolicited takeover | corporate | Intermediate | mergers-and-acquisitions, poison-pill, corporate-governance
+A hostile takeover is an attempt to buy a company against the wishes of its board.
+The bidder goes straight to shareholders with an offer for their shares, or tries to replace the directors by vote.
+The threat can push managers to perform better, and it can also lead to costly fights.
+Shares trade at $20 and a rival offers $28 directly to shareholders. The board says no, but holders of 60% accept.
+Hostile bidders see less private information, so surprises after the deal are more likely.
+
+# poison-pill | Poison Pill | Shareholder rights plan | corporate | Intermediate | hostile-takeover, corporate-governance, rights-issue
+A poison pill is a defense that makes a takeover too expensive without the board's agreement.
+If one buyer passes a set stake, such as 15%, every other shareholder can buy new shares cheaply. That dilutes the buyer.
+It gives the board time and forces a bidder to negotiate.
+A bidder reaches 16%. All others may buy shares at half price, and the bidder's stake shrinks to about 9%.
+It can protect shareholders from a low offer or protect managers from losing their jobs. Courts and voters look at how it is used.
+
+# bitcoin | Bitcoin | BTC | fintech | Beginner | cryptocurrency, blockchain, crypto-mining, crypto-wallet, ethereum
+Bitcoin is a digital currency that runs on a shared public ledger with no central bank or company in charge.
+Computers around the world check payments and add them to the blockchain. The rules limit the total supply to 21 million coins.
+It was the first widely used cryptocurrency, starting in 2009, and is still the best known.
+Someone sends 0.01 bitcoin to a relative abroad. The network confirms it in about ten minutes to an hour, with no bank involved.
+The price swings sharply, transfers cannot be reversed, and a lost private key means the coins are gone. Rules and taxes differ by country.
+
+# ethereum | Ethereum | ETH; Ether | fintech | Beginner | smart-contract, bitcoin, staking, defi, nft
+Ethereum is a public blockchain that can run programs as well as record payments. Its currency is called ether.
+Developers publish smart contracts that run when their conditions are met. Users pay a fee in ether for each action, and validators secure the network by staking.
+Many stablecoins, tokens and lending apps are built on it.
+A user swaps one token for another through a contract on Ethereum. No broker takes part, and the fee depends on how busy the network is.
+Code can contain mistakes that thieves exploit, and fees can jump. An app running on Ethereum is not checked by Ethereum.
+
+# crypto-wallet | Crypto Wallet | Cryptocurrency wallet; Cold wallet; Hot wallet | fintech | Beginner | cryptocurrency, bitcoin, digital-wallets, custody
+A crypto wallet holds the private keys that let you control your cryptocurrency.
+The coins stay on the blockchain. The wallet signs transactions to prove they are yours. A hot wallet is online and a cold wallet is kept offline.
+Whoever holds the keys controls the money, so the wallet you choose is a security decision.
+You keep $100 in a phone wallet for daily use and the rest on a hardware device in a drawer.
+Never share the recovery phrase. No real support team will ask for it, and nobody can restore it if you lose it.
+
+# staking | Staking | Proof of stake | fintech | Intermediate | ethereum, crypto-mining, cryptocurrency, defi
+Staking means locking up cryptocurrency to help run a blockchain and earn rewards.
+In a proof-of-stake network, validators are chosen to check transactions based on the coins they put at risk. Breaking the rules can cost them part of the stake.
+It replaces energy-hungry mining and gives holders a return for taking part.
+You stake 10 coins at a 4% yearly reward and have 10.4 after a year, before fees.
+Rewards are paid in the same coin, so a price fall can outweigh them. Coins may be locked for days or longer, and a staking service adds its own risk.
+
+# crypto-mining | Crypto Mining | Bitcoin mining; Proof of work | fintech | Intermediate | bitcoin, blockchain, staking
+Crypto mining uses computers to check transactions and add new blocks to certain blockchains in return for new coins.
+Miners race to solve a puzzle that is hard to solve and easy to check. The winner adds the block and collects the reward and fees.
+It secures networks such as Bitcoin without a central operator.
+A miner spends $900 on electricity and earns coins worth $1,000. If the price drops 20%, the same coins are worth $800 and mining loses money.
+It uses a great deal of energy. Bitcoin's block reward halves about every four years, and offers of guaranteed cloud mining returns are often scams.
+
+# smart-contract | Smart Contract | Smart contracts | fintech | Intermediate | ethereum, blockchain, defi, tokenization
+A smart contract is a program on a blockchain that carries out an agreement automatically when set conditions are met.
+Anyone can usually read the code. Once it is published it runs as written, without a middleman.
+It is the building block of decentralized lending, exchanges and tokens.
+A contract holds a borrower's coins. If their value drops below 150% of the loan, it sells them and repays the lender.
+The code does exactly what it says, including its mistakes. It may not count as a legal contract, and undoing an error can be impossible.
+
+# nft | Non-Fungible Token (NFT) | NFT; NFTs | fintech | Beginner | ethereum, tokenization, blockchain, digital-assets
+A non-fungible token is a unique digital record on a blockchain that points to one particular item, such as an image or a ticket.
+Each token has its own identity, so one cannot simply be swapped for another like coins. The blockchain shows who holds it.
+It allows digital items to be traded with a visible history of ownership.
+An artist sells a token linked to a picture for $200. The buyer later resells it, and the ledger records both sales.
+Owning the token usually does not give you the copyright. Many NFTs lost most of their value after 2021, and some cannot be resold at all.

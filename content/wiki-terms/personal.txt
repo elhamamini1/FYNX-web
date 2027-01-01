@@ -1,0 +1,188 @@
+# apr | Annual Percentage Rate (APR) | APR | personal | Beginner | apy, interest-rate, credit-card, mortgage
+The annual percentage rate is the yearly cost of borrowing, including certain fees as well as interest.
+The fees are spread over the life of the loan and combined with the interest rate. For most credit cards in the United States, the APR is simply the yearly interest rate.
+It gives you one figure for comparing loans that charge fees in different ways.
+Two $200,000 mortgages both charge 6%. One adds $4,000 of fees, so its APR is higher.
+APR usually ignores compounding within the year. Some costs are left out, and the figure assumes you keep the loan to the end.
+
+# apy | Annual Percentage Yield (APY) | APY; Effective annual rate; EAR; AER | personal | Beginner | apr, compound-interest, savings-account, certificate-of-deposit
+Annual percentage yield is what savings really earn in a year once compounding is counted.
+Divide the yearly rate by the number of times interest is added, add 1, raise it to that number of times and subtract 1.
+It lets you compare accounts that add interest daily, monthly or yearly.
+A 5% rate added monthly gives an APY of about 5.12%. On $10,000 that is $512 in a year.
+Many rates can change at any time. Check for monthly fees, minimum balances and short introductory offers.
+
+# 401k | 401(k) Plan | 401(k); 401k; Workplace retirement plan | personal | Beginner | traditional-ira, roth-ira, vesting, defined-contribution-pension, retirement
+A 401(k) is a retirement savings plan offered by employers in the United States.
+Part of your pay goes into investments you choose from the plan's list. Traditional contributions are taken before income tax and Roth contributions after it. Many employers add a match.
+The tax benefit and the match can add up to a great deal over a working life.
+You earn $60,000 and save 6%, or $3,600. Your employer matches half of that, adding $1,800.
+Withdrawals before age 59½ usually bring tax and a 10% penalty, with some exceptions. The yearly limit changes, so check the IRS figure.
+
+# traditional-ira | Traditional IRA | IRA; Individual retirement account; Individual retirement arrangement | personal | Beginner | roth-ira, 401k, tax-deductions, retirement
+A traditional IRA is a personal retirement account in the United States where contributions may be tax deductible now and withdrawals are taxed later.
+You open it yourself at a bank or broker and choose the investments. Growth is not taxed until you take money out.
+It gives people a way to save for retirement without relying on an employer.
+You contribute $5,000 and can deduct all of it. In a 22% tax bracket, this year's federal income tax falls by $1,100.
+The deduction can shrink or disappear if you or your spouse has a workplace plan and higher income. Required withdrawals start at a set age. Check current IRS rules.
+
+# roth-ira | Roth IRA | Roth individual retirement account; Roth | personal | Beginner | traditional-ira, 401k, retirement, tax-planning
+A Roth IRA is a personal retirement account in the United States funded with money you have already paid tax on, so qualified withdrawals are tax free.
+There is no deduction going in. The account grows without yearly tax, and qualified withdrawals after age 59½ and five years are not taxed.
+It tends to suit people who expect a higher tax rate later than they have now.
+You put in $5,000 at age 30 and it grows to $30,000 by 65. If the withdrawal qualifies, the whole amount is tax free.
+High earners cannot contribute directly. Contributions can come out at any time, but earnings follow stricter rules. Check current IRS limits.
+
+# vesting | Vesting | Vesting schedule; Cliff vesting | personal | Beginner | 401k, restricted-stock-units, employee-stock-options
+Vesting is the process of earning full ownership of money or shares your employer has promised you.
+A cliff schedule gives it all at once after a set time. A graded schedule gives a part each year.
+Leaving a job a few weeks early can cost a large sum.
+Your employer adds $4,000 to your plan with 25% vesting a year. If you leave after two years, you keep $2,000.
+Your own contributions to a retirement plan are always yours. Vesting applies to the employer's part.
+
+# restricted-stock-units | Restricted Stock Units (RSUs) | RSU; RSUs; Restricted stock | personal | Intermediate | vesting, employee-stock-options, diversification, capital-gains
+Restricted stock units are a promise from an employer to give you shares after you meet set conditions, usually time.
+Nothing is yours until the units vest. In the United States their value on that day is taxed as wages, and some shares are often held back to pay the tax.
+They are a large part of pay in some industries and rise or fall with the company.
+100 units vest when the share price is $40. You have $4,000 of taxable pay. If you later sell at $50, the extra $10 a share is a capital gain.
+Your job and your savings then depend on the same company. The tax held back may also be less than you owe.
+
+# health-savings-account | Health Savings Account (HSA) | HSA | personal | Beginner | health-insurance, insurance-deductible, tax-deductions
+A health savings account lets people in the United States with an eligible high-deductible health plan save for medical costs with tax benefits.
+Contributions reduce taxable income, growth is not taxed, and withdrawals for qualified medical costs are tax free.
+Unused money stays in the account from year to year and moves with you when you change jobs.
+You put in $3,000 and spend $800 on a qualified dental bill. The other $2,200 stays and can be invested.
+Spending on other things before age 65 usually means income tax and a 20% penalty. Limits and eligible plans change each year.
+
+# down-payment | Down Payment | Deposit on a home | real-estate | Beginner | mortgage, closing-costs, home-equity, credit-score
+A down payment is the part of a purchase you pay yourself at the start. A loan covers the rest.
+It is quoted as a percentage of the price. A larger payment means a smaller loan and often a better rate.
+It gives you a stake in the property straight away and protects the lender if prices fall.
+A home costs $300,000. A 10% down payment is $30,000, so you borrow $270,000.
+Putting down less than 20% often means paying for mortgage insurance. Keep some savings for closing costs and repairs.
+
+# closing-costs | Closing Costs | Settlement costs | real-estate | Beginner | down-payment, mortgage, escrow, refinancing
+Closing costs are the fees paid to complete a home purchase or a refinance, on top of the down payment.
+They can cover the lender, the appraisal, title checks, insurance and taxes. In the United States they often come to a few percent of the loan.
+Buyers who budget only for the down payment can run short at the last step.
+On a $270,000 loan, closing costs of 3% add $8,100 to what you need in cash.
+A loan with no closing costs usually charges a higher rate instead. Compare the written estimates line by line.
+
+# escrow | Escrow | Escrow account | real-estate | Beginner | closing-costs, mortgage, property-tax, settlement
+Escrow means a neutral third party holds money or documents until agreed conditions are met.
+In a home sale it holds the buyer's deposit. After the purchase, a mortgage company may use an escrow account to collect and pay property tax and insurance.
+It protects each side from the other failing to deliver.
+A buyer puts $6,000 in escrow. The inspection finds a serious problem, and the contract lets the buyer cancel and get the money back.
+Criminals send fake payment instructions. Call the company on a number you already trust before you transfer money.
+
+# foreclosure | Foreclosure | Home repossession | real-estate | Beginner | mortgage, credit-score, debt-repayment, secured-loans
+Foreclosure is the legal process a lender uses to take and sell a property when the borrower stops paying.
+Missed payments lead to notices, then to a sale. The steps and timing depend on local law.
+It can cost a family its home, its savings in the property and its access to credit for years.
+A homeowner owes $180,000 and the home sells for $200,000. After $15,000 of costs, about $5,000 is left for the owner.
+Contact the lender early, because changes to the loan are easier before the process starts. Be careful with firms that ask for money up front to stop it.
+
+# home-equity | Home Equity | Equity in a home; Housing equity | real-estate | Beginner | mortgage, home-equity-line-of-credit, down-payment, net-worth
+Home equity is the part of a home's value that belongs to the owner.
+Subtract everything owed on the property from its current market value. It grows as you repay the loan or as the price rises.
+For many families it is the largest part of their wealth.
+A home is worth $350,000 and the mortgage balance is $210,000. Equity is $140,000.
+It is not cash. You need to sell or borrow to use it, and falling prices can wipe it out.
+
+# home-equity-line-of-credit | Home Equity Line of Credit (HELOC) | HELOC; Home equity loan | real-estate | Intermediate | home-equity, revolving-credit, secured-loans, refinancing
+A home equity line of credit lets you borrow against your home, up to a limit, whenever you need to.
+You draw money during a set period and pay interest on what you use. Later you can no longer draw and must repay the balance. The rate is usually variable.
+It tends to cost less than a credit card because the home backs the debt.
+You have a $50,000 line and draw $12,000 for a new roof. You pay interest only on the $12,000.
+You can lose the home if you do not repay. Payments can jump when the draw period ends or rates rise.
+
+# refinancing | Refinancing | Refinance; Mortgage refinance; Remortgage | personal | Beginner | mortgage, closing-costs, interest-rate, debt-repayment
+Refinancing means replacing a loan with a new one, usually to get a better rate or different terms.
+The new loan pays off the old one. There are normally fees, so you gain only after the savings have covered them.
+Even a small drop in rate can save thousands on a long loan.
+A refinance costs $4,000 and cuts the payment by $160 a month. You break even after 25 months.
+Stretching the debt over more years can raise the total interest even when the monthly payment falls.
+
+# adjustable-rate-mortgage | Adjustable-Rate Mortgage (ARM) | ARM; Variable-rate mortgage; Floating-rate mortgage | real-estate | Intermediate | mortgage, interest-rate, refinancing, policy-rate
+An adjustable-rate mortgage has an interest rate that can change during the loan.
+It often starts with a fixed period. After that the rate follows a published benchmark plus a set margin, with caps on how far it can move.
+The first rate may be lower, and the borrower takes the risk of later rises.
+A 5/1 loan is fixed for five years and then changes once a year. A $1,300 payment could rise to $1,650 after a reset.
+Work out the payment at the highest rate the caps allow, not only at the first one.
+
+# debt-to-income-ratio | Debt-to-Income Ratio (DTI) | DTI | personal | Beginner | mortgage, credit-score, income, debt-repayment
+The debt-to-income ratio is the share of your monthly income before tax that goes to debt payments.
+Add the monthly payments on housing, cars, cards and other loans, then divide by your gross monthly income.
+Lenders use it to judge how much more you can afford to borrow.
+You earn $6,000 a month and pay $2,100 toward debts. The ratio is 35%.
+It ignores food, childcare and tax, so passing a lender's test does not mean the payment is comfortable.
+
+# credit-utilization | Credit Utilization | Credit utilization ratio; Credit usage | personal | Beginner | credit-score, credit-card, revolving-credit
+Credit utilization is the share of your credit card limits that you are using.
+Add up your card balances and divide by the total of your limits. Scores may look at each card as well as the total.
+It is one of the larger parts of many credit scores, and one you can change quickly.
+You owe $900 across cards with $3,000 of limits. Utilization is 30%.
+Closing an unused card lowers your total limit and can raise the ratio. The balance reported may be the one on your statement, even if you pay in full.
+
+# overdraft | Overdraft | Overdraft fee; Overdrawn account | banking | Beginner | checking-account, demand-deposits, personal-cash-flow
+An overdraft happens when you spend more than you have in a bank account and the bank covers the difference.
+The bank may charge a fee or interest, or it may refuse the payment. Some accounts let you choose.
+One small purchase can become an expensive one.
+You have $20 and a $26 card payment goes through. With a $30 fee your balance is -$36.
+Payments may not be processed in the order you made them. Low-balance alerts help, and in the United States you must agree before a bank charges overdraft fees on everyday debit card purchases.
+
+# term-life-insurance | Term Life Insurance | Term life; Term insurance | insurance | Beginner | whole-life-insurance, life-insurance, insurance-premium, protection
+Term life insurance pays a set sum if you die within a fixed number of years.
+You choose the amount and the term, such as 20 years. If you outlive it, the cover ends and nothing is paid.
+It is usually the cheapest way to protect people who rely on your income for a limited time.
+A parent buys $400,000 of cover for 20 years, long enough for the children to grow up and the mortgage to be repaid.
+Renewing later costs more, because you are older and your health may have changed.
+
+# whole-life-insurance | Whole Life Insurance | Whole life; Permanent life insurance; Cash value life insurance | insurance | Intermediate | term-life-insurance, life-insurance, insurance-premium, estate-planning
+Whole life insurance covers you for your entire life and builds up a cash value along the way.
+Premiums are normally fixed and higher than for term cover. Part of each payment goes toward savings held by the insurer.
+It can suit people with a need that never ends, such as support for a dependent adult or estate costs.
+A policy costs $300 a month. A term policy with the same payout costs $30, and the difference could be invested elsewhere.
+Leaving in the early years often means getting back less than you paid. Ask for the surrender values in writing.
+
+# insurance-premium | Insurance Premium | Premium | insurance | Beginner | insurance, insurance-deductible, insurance-underwriting
+An insurance premium is the price you pay for cover, usually each month or year.
+The insurer estimates the chance and size of a claim, then adds its costs and a margin. A higher deductible normally lowers the premium.
+If you stop paying, the cover can end when you need it most.
+A car policy costs $1,200 a year. Raising the deductible from $250 to $1,000 cuts it to $950.
+The lowest premium may come with exclusions or low limits. Compare what is covered as well as the price.
+
+# insurance-deductible | Insurance Deductible | Deductible; Insurance excess | insurance | Beginner | insurance-premium, insurance-claims, moral-hazard, health-insurance
+A deductible is the part of a loss you pay before your insurance pays.
+It can apply to each claim or to a whole year. The policy covers the rest up to its limit.
+It keeps premiums down and small claims out of the system.
+A storm causes $5,000 of damage and your deductible is $1,000. The insurer pays up to $4,000.
+Choose an amount you could pay tomorrow. Some policies set it as a percentage of the property's value, which can be far more than expected.
+
+# standard-deduction | Standard Deduction | Standard tax deduction | personal | Beginner | tax-deductions, tax-bracket, tax-credit, income-tax
+In the United States, the standard deduction is a fixed amount of income that is not taxed, which you can take instead of listing individual deductions.
+The amount depends on filing status, age and the tax year. You choose it or itemized deductions, whichever is larger.
+Most US taxpayers use it because it is simple and often worth more.
+Suppose the amount is $15,000 and your itemized deductions total $11,000. The standard deduction shelters $4,000 more.
+The figure changes every year. Some people, such as a dependent, get a smaller one. Check the IRS amount for your year.
+
+# tax-bracket | Tax Bracket | Marginal tax rate; Marginal rate | personal | Beginner | progressive-tax, income-tax, standard-deduction, tax-planning
+A tax bracket is a range of income taxed at a particular rate.
+Income fills the lowest bracket first, then the next. Your marginal rate is the rate on your last dollar.
+It shows how much tax a pay rise or a deduction really changes.
+The first $10,000 is taxed at 10% and the rest at 20%. On $15,000 you owe $1,000 plus $1,000, or 13.3% overall.
+Moving into a higher bracket does not raise the tax on income below it, so a raise does not lower your pay by itself. Some benefits do shrink as income rises.
+
+# progressive-tax | Progressive Tax | Graduated tax; Regressive tax | public | Beginner | tax-bracket, income-tax, indirect-tax
+A progressive tax takes a larger percentage from higher incomes than from lower ones.
+Rates rise in steps as income grows. A flat tax takes the same percentage from everyone, and a regressive one takes a larger share from people with less.
+The choice affects who pays for public services, so it is a lasting political debate.
+Someone earning $20,000 pays 8% of it in tax and someone earning $200,000 pays 27%. The system is progressive.
+A single tax does not tell the full story. Sales taxes, payroll taxes and benefits can change how the whole system works out.
+
+# tax-credit | Tax Credit | Refundable tax credit | personal | Beginner | tax-deductions, standard-deduction, income-tax, tax-planning
+A tax credit reduces the tax you owe, dollar for dollar.
+Work out your tax first, then subtract the credit. A refundable credit can bring a payment even when you owe nothing.
+It is worth more than a deduction of the same size, because a deduction only reduces the income being taxed.
+You owe $3,000. A $1,000 credit cuts that to $2,000, while a $1,000 deduction in a 22% bracket saves $220.
+Credits have income limits and conditions, and unused nonrefundable ones may be lost.

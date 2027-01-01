@@ -10,6 +10,7 @@ const {library:makeLibrary} = require('../lib/wiki/library.cjs');
 const {countries} = require('../lib/wiki/atlas-data.cjs');
 const {comparisonIndex} = require('../lib/wiki/atlas.cjs');
 const {searchRows} = require('../lib/wiki/discovery.cjs');
+const {further} = require('../lib/wiki/dictionary.cjs');
 const {page} = require('../lib/wiki/layout.cjs');
 const {SITE} = require('./intelligence/publication.cjs');
 const digest = data => createHash('sha256').update(data).digest('hex').slice(0,16);
@@ -45,7 +46,7 @@ function build(out,{preview=false}={}) {
   write(indexFile,index);
   write(atlasFile,comparisons);
   const asset=file=>'/'+file+'?v='+digest(read(file));
-  const assets={assistant:asset('assets/js/fynx-assistant.js'),discovery:asset('assets/js/discovery.js'),atlas:'/'+atlasFile,theme:asset('assets/js/site-theme-init.js'),css:asset('assets/css/wiki.css'),ui:asset('assets/js/wiki.js'),search:asset('assets/js/wiki-search.js'),index:'/'+indexFile};
+  const assets={assistant:asset('assets/js/fynx-assistant.js'),discovery:asset('assets/js/discovery.js'),atlas:'/'+atlasFile,theme:asset('assets/js/site-theme-init.js'),css:asset('assets/css/wiki.css'),shelf:asset('assets/css/wiki-shelf.css'),home:asset('assets/js/wiki-home.js'),formulas:asset('assets/js/wiki-formulas.js'),practice:asset('assets/js/wiki-practice.js'),ui:asset('assets/js/wiki.js'),search:asset('assets/js/wiki-search.js'),index:'/'+indexFile};
   const routeFile='assets/config/url-routes.json', libraryFile='assets/resource-index.json';
   const routes=JSON.parse(read(routeFile));
   const library=JSON.parse(read(libraryFile)).filter(r=>!wikiRoute(r.url));
@@ -58,10 +59,17 @@ function build(out,{preview=false}={}) {
     const html=read(file);
     if (!html.includes('<p class="ft-go">')) throw Error('Missing term controls '+row.slug);
     wikiTerms.push([row.slug,row.title]);
-    if (!html.includes('data-wiki-term-controls')) {
+    let next=html;
+    if (!next.includes('data-wiki-term-controls')) {
       const script=html.includes('/assets/js/discovery.js')?'':'<script defer src="'+assets.discovery+'"></script>';
-      write(file,html.replace('</head>',script+'</head>').replace(/(<p class="ft-go">.*?)<\/p>/,'$1<span data-wiki-term-controls></span></p>'));
+      next=next.replace('</head>',script+'</head>').replace(/(<p class="ft-go">.*?)<\/p>/,'$1<span data-wiki-term-controls></span></p>');
     }
+    if (!next.includes('data-wiki-further')) {
+      const more=further(row.slug,data.records);
+      if (more && !next.includes('<p class="ft-note">')) throw Error('Missing term note '+row.slug);
+      next=next.replace('<p class="ft-note">',()=>more+'<p class="ft-note">');
+    }
+    if (next!==html) write(file,next);
   }
   const locs=[];
   const generated=new Set();
@@ -72,7 +80,7 @@ function build(out,{preview=false}={}) {
     routes[route+'.html']=route;
     write(route.slice(1)+'.html',page(p,assets,preview));
     if (!preview && !p.noindex) locs.push(`  <url><loc>${SITE}${route}</loc>${article?'<lastmod>'+article.updatedAt+'</lastmod>':''}</url>`);
-    if (route==='/wiki' || article || p.book || p.resource) library.push({url:route,...(route==='/wiki'&&!preview?{wikiIndex:assets.index,wikiTerms}:{}),title:article||p.book||p.resource?title:'FYNX Wiki',description,category:'FYNX Wiki',topic:'Learning',keywords:article?article.aliases.join(' '):'Financial encyclopedia definitions glossary'});
+    if (route==='/wiki' || article || p.book || p.resource) library.push({url:route,...(route==='/wiki'&&!preview?{wikiIndex:assets.index,wikiTerms}:{}),title:article||p.book||p.resource?title:'FYNX Wiki',description,category:'FYNX Wiki',topic:'Learning',keywords:article?article.aliases.join(' '):p.keywords||'Financial encyclopedia definitions glossary'});
     for (const {href} of article?.links || []) {
       if (!href.startsWith('/finance-map/')) continue;
       const file=href.slice(1)+'.html';

@@ -1,0 +1,314 @@
+# compound-interest | Compound Interest | Compounding; Interest on interest | mathematics | Beginner | simple-interest, rule-of-72, apy, time-value-of-money, future-value
+Compound interest is interest earned on the starting amount and on the interest already added.
+Each period the interest joins the balance, so the next period's interest is worked out on a larger sum. More time and more frequent compounding both add to the effect.
+It is why saving early matters, and why unpaid card debt grows so quickly.
+$1,000 at 5% a year becomes $1,050 after one year and about $1,629 after ten. Simple interest would give $1,500.
+Compounding works on fees and debts as well as savings. Actual investment returns are uneven, so a smooth curve is only an illustration.
+
+# simple-interest | Simple Interest | Flat interest | mathematics | Beginner | compound-interest, interest-rate, apr
+Simple interest is interest worked out only on the original amount, never on past interest.
+Multiply the amount, the yearly rate and the number of years.
+Some short loans, bonds and car loans use it, and it is the easiest way to estimate a borrowing cost.
+$2,000 at 6% for three years earns $360. The interest is $120 every year.
+Check which method a contract uses. The gap from compound interest is small over months and large over decades.
+
+# rule-of-72 | Rule of 72 | Doubling time rule | mathematics | Beginner | compound-interest, inflation, annualized-return
+The rule of 72 is a quick way to estimate how many years money takes to double at a steady rate.
+Divide 72 by the yearly percentage rate. It works in reverse too, so 72 divided by the years gives the rate needed.
+It makes growth, debt and inflation easy to picture without a calculator.
+At 6% a year, money doubles in about 72 ÷ 6 = 12 years. The exact figure is 11.9 years.
+It is most accurate between about 6% and 10%. It assumes a steady rate, which investments do not provide.
+
+# present-value | Present Value (PV) | PV; Discounted value | mathematics | Beginner | future-value, time-value-of-money, net-present-value, discounted-cash-flow
+Present value is what a future amount of money is worth today at a chosen rate.
+Divide the future amount by 1 plus the rate, once for each year of waiting. A higher rate or a longer wait gives a smaller answer.
+It puts payments that arrive at different times on the same footing.
+$1,210 due in two years is worth $1,000 today at 10%, because $1,000 growing at 10% twice becomes $1,210.
+The answer depends on the rate you pick. Riskier payments call for a higher one.
+
+# future-value | Future Value (FV) | FV | mathematics | Beginner | present-value, compound-interest, goal-saving, annualized-return
+Future value is what money today will grow to by a later date at a chosen rate.
+Multiply the amount by 1 plus the rate, once for each year.
+It helps you check whether a savings plan can reach a goal, and it is the mirror image of present value.
+$5,000 at 4% for ten years grows to about $7,401.
+The result is in future dollars. Take away the effect of inflation to see what it will really buy.
+
+# annualized-return | Compound Annual Growth Rate (CAGR) | CAGR; Annualized return; Annualised return | mathematics | Beginner | total-return, return-on-investment, compound-interest, investment-performance
+The compound annual growth rate is the steady yearly rate that would take a value from its start to its end.
+Divide the end value by the start value, take the root for the number of years and subtract 1.
+It allows a fair comparison between investments held for different lengths of time.
+$10,000 becomes $14,641 in four years. The growth rate is 10% a year.
+It hides the ups and downs along the way. A simple average of yearly returns is usually higher and overstates growth.
+
+# total-return | Total Return | Total shareholder return | investing | Beginner | dividend-yield, capital-gains, annualized-return, return-on-investment
+Total return is everything an investment earns, both the change in price and any income it pays.
+Add the price gain or loss to dividends or interest, then divide by the starting price. Many published figures assume the income is reinvested.
+Looking at price alone understates shares and funds that pay regular income.
+A share goes from $100 to $104 and pays $3 in dividends. The price return is 4% and the total return is 7%.
+Check whether fees and tax are included and whether income is reinvested. Two published figures for the same fund can differ on this alone.
+
+# return-on-investment | Return on Investment (ROI) | ROI | investing | Beginner | annualized-return, return-on-equity, total-return, payback-period
+Return on investment is the profit from something compared with what it cost, shown as a percentage.
+Subtract the cost from what you received, then divide by the cost.
+It is a quick way to compare very different uses of money, from advertising to property.
+A $4,000 machine saves $5,200 over its life. The gain is $1,200 and the ROI is 30%.
+It ignores time. A 30% gain in one year is far better than 30% in ten. Leaving out some of the costs flatters the result.
+
+# dollar-cost-averaging | Dollar-Cost Averaging | DCA; Regular investing | investing | Beginner | index-fund, volatility, personal-investing, behavioral-biases
+Dollar-cost averaging means investing the same amount at regular times, whatever the price.
+A fixed sum buys more units when the price is low and fewer when it is high.
+It builds a habit and removes the pressure to pick the perfect day.
+You invest $100 a month at prices of $10, $5 and $10. You get 40 units for $300, an average cost of $7.50 while the average price was $8.33.
+If you already hold a lump sum, waiting to invest it means missing any rise in the meantime. The method does not protect against a long fall.
+
+# standard-deviation | Standard Deviation | Sigma; Dispersion of returns | mathematics | Intermediate | volatility, sharpe-ratio, modern-portfolio-theory, statistics-in-finance
+Standard deviation measures how far results usually fall from their average.
+Find each result's distance from the average, square it, average the squares and take the square root.
+In investing it is the most common measure of how much returns jump around.
+Fund A returns 5%, 6% and 7%. Fund B returns -10%, 6% and 22%. Both average 6%, but B has a much larger standard deviation.
+It treats good and bad surprises alike and assumes extremes are rare. Markets produce more extreme days than a bell curve predicts.
+
+# dividend-yield | Dividend Yield | Yield on a share | investing | Beginner | dividends, payout-ratio, total-return, blue-chip-stock
+Dividend yield is a year's dividends per share divided by the share price.
+A yield rises when the dividend grows or when the price falls.
+It lets income investors compare shares with each other and with bonds or savings.
+A $40 share pays $1.60 a year. The yield is 4%.
+A very high yield is often a warning that the price has dropped because a cut is expected. Dividends are not guaranteed.
+
+# payout-ratio | Payout Ratio | Dividend payout ratio | corporate | Beginner | dividends, retained-earnings, dividend-yield, earnings-per-share
+The payout ratio is the share of profit a company pays out as dividends.
+Divide dividends by net income, or dividends per share by earnings per share. The rest is kept in the business.
+It helps show whether a dividend is comfortable or stretched.
+A company earns $5 a share and pays $2. The payout ratio is 40%.
+Above 100% means paying out more than was earned, which cannot last. Property trusts are often judged on cash flow instead, because of large depreciation charges.
+
+# earnings-per-share | Earnings Per Share (EPS) | EPS; Diluted EPS; Basic EPS | accounting | Beginner | net-income, price-to-earnings-ratio, share-buyback, stock-split
+Earnings per share is a company's profit divided by the number of its ordinary shares.
+Subtract any preferred dividends from net income, then divide by the average number of shares. Diluted EPS also counts shares that options and convertible bonds could create.
+It turns a company's total profit into an amount for each share, so it can be compared with the share price.
+Net income is $50 million and there are 20 million shares. EPS is $2.50.
+A buyback can raise EPS while profit stays flat. Adjusted EPS leaves out costs chosen by the company, so read what was removed.
+
+# price-to-earnings-ratio | Price-to-Earnings Ratio (P/E) | P/E; PE ratio; P/E ratio; Price earnings ratio; Earnings multiple | investing | Beginner | earnings-per-share, peg-ratio, valuation-multiples, value-stock
+The price-to-earnings ratio is a share's price divided by its yearly earnings per share.
+A trailing ratio uses the last 12 months of profit. A forward ratio uses a forecast.
+It shows how much investors pay for each dollar of profit, which makes it the most quoted measure of whether a share is cheap or dear.
+A share costs $60 and earns $4 a year. The P/E is 15, so buyers pay $15 for each $1 of profit.
+It means nothing when a company makes a loss, and one-off gains distort it. Compare companies in the same industry.
+
+# peg-ratio | PEG Ratio | Price/earnings-to-growth ratio; Price earnings to growth | investing | Intermediate | price-to-earnings-ratio, growth-stock, earnings-per-share
+The PEG ratio is the P/E ratio divided by the expected yearly growth rate of earnings.
+Use the growth rate as a whole number, so 20% is 20. A result near 1 is often read as a fair price for the growth.
+It puts slow and fast growers on a more even footing than P/E alone.
+A share trades at 30 times earnings and profit is expected to grow 20% a year. The PEG is 1.5.
+The growth figure is a forecast and is often too hopeful. Dividends and risk are left out.
+
+# price-to-book-ratio | Price-to-Book Ratio (P/B) | P/B; PB ratio; Market-to-book ratio | investing | Beginner | book-value, value-stock, return-on-equity, commercial-banks
+The price-to-book ratio compares a company's share price with its book value per share.
+Divide the market value of the shares by shareholders' equity. A result below 1 means the market values the company at less than its accounts do.
+It is most useful for banks, insurers and others whose assets are mainly financial.
+A bank trades at $30 a share and has a book value of $25 a share. The ratio is 1.2.
+Brands, software and skills built inside a company are mostly missing from the accounts, so the ratio says little about many modern firms.
+
+# book-value | Book Value | Net book value; Carrying value; Shareholders' equity | accounting | Beginner | balance-sheet, price-to-book-ratio, depreciation, goodwill
+Book value is what something is worth in the accounts.
+For a company it is assets minus liabilities. For a single asset it is the cost minus the depreciation charged so far.
+It gives a floor based on records, not opinions, and it feeds measures such as price to book.
+A company has $90 million of assets and $60 million of liabilities. Its book value is $30 million.
+Accounts often record what was paid years ago. Land can be worth much more than its book value, and old stock much less.
+
+# enterprise-value | Enterprise Value (EV) | EV; Firm value | corporate | Intermediate | market-cap, ebitda, valuation-multiples, mergers-and-acquisitions
+Enterprise value is the total price of a business to all its funders, after counting its debt and cash.
+Start with the market value of the shares, add debt and subtract cash. Preferred shares and minority interests are added too.
+It lets you compare companies that are funded in different ways, and it is closer to what a buyer would really pay.
+Shares are worth $500 million, debt is $200 million and cash is $50 million. Enterprise value is $650 million.
+Use it with measures taken before interest, such as EBITDA. Mixing it with net income compares two different things.
+
+# ebitda | EBITDA | Earnings before interest, taxes, depreciation and amortization | accounting | Intermediate | operating-income, enterprise-value, depreciation, amortization, free-cash-flow
+EBITDA is profit before interest, tax, depreciation and amortization.
+Start with net income and add those four items back, or add depreciation and amortization to operating income.
+It is a rough view of operating profit that ignores how a company is funded and how old its assets are.
+Net income is $40 million, interest $10 million, tax $15 million and depreciation and amortization $20 million. EBITDA is $85 million.
+It is not cash. It leaves out equipment, working capital and debt payments. Adjusted versions remove even more, so check the reconciliation.
+
+# revenue | Revenue | Sales; Turnover; Top line | accounting | Beginner | income-statement, net-income, gross-profit, accrual-accounting
+Revenue is the money a business earns from selling its goods and services, before any costs.
+It is recorded when the goods or service are delivered, which may not be when the customer pays. Returns and discounts are taken off.
+It is the first line of the income statement and the starting point for almost every measure of profit.
+A shop sells 2,000 shirts at $25 and refunds $1,000. Revenue is $49,000.
+Growing revenue does not mean growing profit. Check whether growth came from price, volume or buying other companies.
+
+# cost-of-goods-sold | Cost of Goods Sold (COGS) | COGS; Cost of sales | accounting | Beginner | gross-profit, inventory, income-statement, gross-margin
+Cost of goods sold is the direct cost of making or buying the things a business sold.
+Take opening inventory, add purchases and subtract closing inventory. Materials and production labor count. Office costs and advertising do not.
+Taking it from revenue gives gross profit, which shows whether each sale makes money.
+A shop starts with $20,000 of stock, buys $50,000 and ends with $15,000. Cost of goods sold is $55,000.
+The way stock is valued changes the answer when prices are moving. Companies also draw the line between direct and other costs in different places.
+
+# gross-profit | Gross Profit | Gross income of a business | accounting | Beginner | gross-margin, cost-of-goods-sold, revenue, operating-income
+Gross profit is revenue minus the direct cost of what was sold.
+It comes before rent, salaries for office staff, marketing, interest and tax.
+It shows how much is left from sales to pay for running the business.
+Revenue is $200,000 and cost of goods sold is $120,000. Gross profit is $80,000.
+A healthy gross profit can still end in a loss once other costs are counted.
+
+# gross-margin | Gross Margin | Gross profit margin | accounting | Beginner | gross-profit, profit-margin, cost-of-goods-sold, contribution-margin
+Gross margin is gross profit as a percentage of revenue.
+Subtract the direct cost of sales from revenue, then divide by revenue.
+It shows how much of each sale is left after direct costs. A steady fall can signal discounting or rising input prices.
+Revenue is $200,000 and direct costs are $120,000. Gross margin is 40%, or 40 cents from each dollar.
+Compare companies in the same industry. A grocer and a software firm have very different normal margins.
+
+# operating-income | Operating Income | Operating profit; EBIT; Earnings before interest and taxes | accounting | Beginner | gross-profit, ebitda, net-income, interest-coverage-ratio
+Operating income is the profit from a company's main business after its running costs, before interest and tax.
+Subtract operating costs, including depreciation, from gross profit.
+It shows whether the business itself makes money, apart from how it is funded.
+Gross profit is $80,000, and wages, rent, marketing and depreciation come to $50,000. Operating income is $30,000.
+EBIT is often used for the same thing but can include income from outside the main business. Check for one-off items.
+
+# net-income | Net Income | Net profit; Bottom line; Net earnings | accounting | Beginner | income-statement, earnings-per-share, profit-margin, free-cash-flow
+Net income is the profit left after every cost, including interest and tax.
+Start with revenue and take away all expenses. The result is the last line of the income statement.
+It is the amount that can be paid out as dividends or kept in the business, and the base for earnings per share.
+A company has operating income of $30,000, pays $4,000 of interest and $6,000 of tax. Net income is $20,000.
+It is an accounting figure, not cash in the bank. Selling a building can lift it for one year only.
+
+# profit-margin | Profit Margin | Net profit margin; Net margin | accounting | Beginner | net-income, gross-margin, revenue, financial-ratios
+Profit margin is the part of each sale that ends up as profit, shown as a percentage.
+Divide net income by revenue. Gross and operating margins use the same idea at earlier stages.
+It lets you compare how well companies of different sizes turn sales into profit.
+Revenue is $250,000 and net income is $20,000. The net margin is 8%.
+Say which margin you mean. A 60% gross margin and a 5% net margin can belong to the same company.
+
+# free-cash-flow | Free Cash Flow (FCF) | FCF | corporate | Intermediate | cash-flow-statement, ebitda, net-income, discounted-cash-flow, capital-expenditure
+Free cash flow is the cash a business has left after running itself and paying for its equipment and buildings.
+Take cash from operations and subtract capital spending.
+It pays for dividends, buybacks, debt repayment and new projects, and it is harder to dress up than profit.
+Cash from operations is $90 million and capital spending is $35 million. Free cash flow is $55 million.
+One strong year can come from delaying bills or repairs. Look at several years and check how each company defines it.
+
+# balance-sheet | Balance Sheet | Statement of financial position | accounting | Beginner | assets, liabilities, income-statement, book-value, current-ratio
+A balance sheet lists what a company owns and owes on one date.
+Assets always equal liabilities plus shareholders' equity. Items are split into those due within a year and those that last longer.
+It shows whether a business can pay its bills and how much it depends on debt.
+A company has $500,000 of assets and $300,000 of liabilities. Shareholders' equity is $200,000.
+It is a snapshot. A company can pay down debt just before the date and borrow again after it, so compare several dates and read the notes.
+
+# income-statement | Income Statement | Profit and loss statement; P&L; Statement of operations | accounting | Beginner | revenue, net-income, balance-sheet, cash-flow-statement
+An income statement shows what a company earned, spent and kept as profit over a period.
+It starts with revenue and subtracts costs step by step to reach gross profit, operating income and net income.
+It is where investors look first to see whether a business is growing and profitable.
+Revenue is $200,000, direct costs $120,000, running costs $50,000, interest $4,000 and tax $6,000. Net income is $20,000.
+Profit includes estimates and sales that have not been paid for yet. Read it together with the cash flow statement.
+
+# cash-flow-statement | Cash Flow Statement | Statement of cash flows | accounting | Beginner | free-cash-flow, income-statement, balance-sheet, cash-flow-analysis
+A cash flow statement shows how cash came in and went out during a period.
+It has three parts, which are running the business, investing in assets and raising or repaying money.
+A profitable company can still run out of cash. This statement shows why.
+Operations bring in $70,000, new equipment costs $40,000 and a loan repayment takes $20,000. Cash rises by $10,000.
+Rising cash is not always good news. It may come from new debt or from selling assets.
+
+# depreciation | Depreciation | Straight-line depreciation; Accumulated depreciation | accounting | Beginner | amortization, book-value, ebitda, capital-expenditure
+Depreciation spreads the cost of a long-lasting asset over the years it is used.
+With the straight-line method, subtract what the asset will be worth at the end and divide by its useful life.
+It matches the cost with the income the asset helps to earn, and it lowers reported profit without using cash that year.
+A van costs $30,000, lasts five years and will be worth $5,000. Depreciation is $5,000 a year.
+It is an accounting charge, not the asset's true loss in market value. Tax rules often use a different schedule.
+
+# amortization | Amortization | Amortisation; Loan amortization | accounting | Beginner | depreciation, mortgage, goodwill, ebitda
+Amortization means paying off a loan in regular installments, or spreading the cost of an intangible asset over its life.
+On a loan, each payment covers the interest due and the rest reduces the balance. For assets such as patents it works like depreciation.
+It explains why early mortgage payments are mostly interest and why some profits look lower than cash.
+On a $200,000 loan at 6%, the first month's interest is $1,000. A payment of $1,199 reduces the balance by only $199.
+Check which meaning is intended. In company accounts it usually refers to intangible assets.
+
+# goodwill | Goodwill | Goodwill in accounting; Goodwill impairment | accounting | Intermediate | mergers-and-acquisitions, book-value, balance-sheet, amortization
+Goodwill is the extra amount paid for a business above the fair value of its identifiable net assets.
+It appears on the buyer's balance sheet after a deal. It stands for things such as reputation, staff and expected savings.
+A large balance shows that a company has grown by buying others, and a later write-down can wipe out a year's profit.
+A buyer pays $100 million for a firm whose net assets are worth $70 million. It records $30 million of goodwill.
+A write-down uses no cash, but it admits that the buyer paid too much. Accounting rules differ on whether goodwill is also amortized.
+
+# accrual-accounting | Accrual Accounting | Accrual basis; Cash basis versus accrual | accounting | Beginner | revenue, accounts-receivable, accounts-payable, gaap
+Accrual accounting records income when it is earned and costs when they are used, not when cash moves.
+Unpaid sales become accounts receivable and unpaid bills become accounts payable. Cash accounting waits for the payment.
+It matches effort with reward in the same period, so results are easier to compare.
+A designer finishes a $3,000 job in March and is paid in May. Accrual accounting records the income in March.
+Profit can look strong while customers pay late. Compare it with cash from operations.
+
+# gaap | Generally Accepted Accounting Principles (GAAP) | GAAP; US GAAP | accounting | Intermediate | ifrs, accounting-standards, audit, sec
+GAAP is the set of accounting rules used for company reports in the United States.
+The Financial Accounting Standards Board writes the standards, and US public companies must follow them.
+Shared rules let investors compare one company with another.
+A company reports a GAAP loss of $10 million and an adjusted profit of $5 million. The gap is made up of items it chose to leave out.
+Figures marked non-GAAP do not follow the rules. Read the table that links them back to GAAP.
+
+# ifrs | International Financial Reporting Standards (IFRS) | IFRS | accounting | Intermediate | gaap, accounting-standards, iasb, audit
+IFRS is a set of accounting rules used by companies in more than 100 countries.
+The International Accounting Standards Board issues them. They lean on principles, so companies apply more judgment.
+They make it easier to compare companies across borders.
+A French airline and an Australian airline both report under IFRS, so their profit figures follow the same basic rules.
+IFRS and US GAAP differ in areas such as inventory, leases and development costs. Adjust before you compare.
+
+# audit | Audit | Financial statement audit; External audit | accounting | Beginner | gaap, ifrs, corporate-governance, public-audit
+An audit is an independent check of whether financial statements give a fair picture.
+Auditors test samples, confirm balances and study controls, then give an opinion. A clean opinion is called unqualified or unmodified.
+Lenders and investors rely on accounts they cannot inspect themselves.
+An auditor writes to a company's bank to confirm a $2 million balance. The bank says it is $200,000, and the accounts must be corrected.
+An audit gives reasonable assurance, not a guarantee. It does not say whether a company is a good investment.
+
+# return-on-equity | Return on Equity (ROE) | ROE | investing | Beginner | return-on-assets, debt-to-equity-ratio, net-income, price-to-book-ratio
+Return on equity is a company's yearly profit compared with the money its shareholders have in the business.
+Divide net income by average shareholders' equity.
+It shows how well a company uses its owners' money, and it is widely used to compare banks.
+Net income is $12 million and average equity is $80 million. ROE is 15%.
+Heavy borrowing or large buybacks shrink equity and lift ROE without any better business. Check the debt alongside it.
+
+# return-on-assets | Return on Assets (ROA) | ROA | investing | Beginner | return-on-equity, assets, financial-ratios, net-income
+Return on assets is a company's yearly profit compared with everything it owns.
+Divide net income by average total assets.
+It shows how much profit each dollar of assets produces, however those assets were paid for.
+Net income is $12 million and average assets are $240 million. ROA is 5%.
+Normal levels vary by industry. A bank may do well at about 1%, while a software firm needs few assets and scores far higher.
+
+# debt-to-equity-ratio | Debt-to-Equity Ratio (D/E) | D/E; Gearing ratio | corporate | Beginner | leverage, capital-structure, interest-coverage-ratio, balance-sheet
+The debt-to-equity ratio compares what a company owes with what its shareholders own.
+Divide total debt by shareholders' equity. Some versions use all liabilities instead of debt alone.
+More debt can raise returns in good years and makes trouble more likely in bad ones.
+A company has $60 million of debt and $40 million of equity. The ratio is 1.5.
+Check which definition was used before you compare two figures. Utilities usually carry far more debt than technology firms.
+
+# current-ratio | Current Ratio | Working capital ratio | accounting | Beginner | quick-ratio, working-capital, balance-sheet, liquidity-management
+The current ratio compares what a company can turn into cash within a year with what it must pay within a year.
+Divide current assets by current liabilities.
+A result above 1 suggests short-term bills are covered.
+Current assets are $150,000 and current liabilities are $100,000. The ratio is 1.5.
+Slow-selling inventory counts as a current asset, so a high ratio can hide a cash problem. Supermarkets often run safely below 1.
+
+# quick-ratio | Quick Ratio | Acid-test ratio; Acid test | accounting | Beginner | current-ratio, inventory, accounts-receivable, cash
+The quick ratio tests whether a company can pay its short-term bills without selling its inventory.
+Add cash, short-term investments and money owed by customers, then divide by current liabilities.
+It is stricter than the current ratio because stock can be slow or costly to sell.
+A company has $30,000 of cash, $50,000 owed by customers and $100,000 of current liabilities. The ratio is 0.8.
+It assumes customers pay on time. Check how old the unpaid invoices are.
+
+# interest-coverage-ratio | Interest Coverage Ratio | Times interest earned | corporate | Intermediate | operating-income, debt-to-equity-ratio, credit-risk, corporate-bonds
+The interest coverage ratio shows how many times over a company's operating profit could pay its interest.
+Divide operating income by interest expense for the same period.
+Lenders use it to judge how much room there is before a borrower struggles.
+Operating income is $45 million and interest is $9 million. Coverage is 5 times.
+A result near 1 leaves nothing for repairs, tax or repayment. Profit is not cash, so check cash flow as well.
+
+# break-even-point | Break-Even Point | Break-even analysis; Break even | business | Beginner | contribution-margin, operating-leverage, gross-margin, corporate-budget
+The break-even point is the level of sales at which a business covers all its costs and makes no profit or loss.
+Divide fixed costs by the amount each unit contributes, which is its price minus its variable cost.
+It tells a new business how much it must sell to survive.
+Rent and wages are $6,000 a month. Each candle sells for $20 and costs $8 to make, so 500 candles break even.
+Costs move in steps and prices change. Test several cases instead of trusting one number.
+
+# contribution-margin | Contribution Margin | Unit contribution; Contribution per unit | business | Intermediate | break-even-point, gross-margin, operating-leverage
+Contribution margin is what each sale leaves to pay fixed costs and profit, after its own variable costs.
+Subtract variable cost per unit from price. Divide by price to see it as a percentage.
+It helps decide which products to push and how low a price can go for a short time.
+A meal sells for $15 and uses $6 of food, packaging and card fees. It contributes $9, or 60%.
+A positive contribution is not a profit. Fixed costs still have to be covered by enough sales.
