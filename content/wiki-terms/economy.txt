@@ -1,0 +1,125 @@
+# inflation | Inflation | Price inflation; Rising prices | economics | Beginner | price-stability, monetary-policy, purchasing-power, deflation, cpi, inflation-linked-bonds
+Inflation is a general rise in prices over time. As prices rise, the same amount of money buys less.
+Statistics offices price a large basket of goods and services every month. The inflation rate is the percentage change in the cost of that basket, usually compared with a year earlier.
+It decides whether a pay rise or a savings rate leaves you better off. Central banks raise or lower interest rates largely to keep it steady.
+A basket costs $200 one year and $206 the next. Inflation is 3%, so a savings account paying 2% lost buying power.
+Your own inflation can differ from the published figure, because your basket of rent, food and travel is not the average one. A falling inflation rate still means prices are rising, only more slowly.
+
+# deflation | Deflation | Falling prices | economics | Beginner | inflation, recession, price-stability, monetary-policy
+Deflation is a general fall in prices over time, so each unit of money buys more.
+It can come from weak demand, tight credit or a sudden rise in supply. The inflation rate turns negative when the basket costs less than it did a year earlier.
+Cheaper goods sound helpful, but people may delay buying and the real weight of fixed debts grows. Both can slow an economy.
+A borrower owes $10,000 and prices and wages fall by 5%. The debt is still $10,000 while the income used to repay it has shrunk.
+Do not confuse it with disinflation, which means inflation is positive but slowing. A drop in one price, such as fuel, is not deflation on its own.
+
+# purchasing-power | Purchasing Power | Buying power; Real value of money | economics | Beginner | inflation, exchange-rates, interest-income, cash
+Purchasing power is how much a given amount of money can actually buy.
+Divide a sum by the change in prices to see it in earlier money. When prices rise by a quarter, $125 buys what $100 used to buy.
+It turns a money figure into a real one. Savers, retirees and workers feel changes in purchasing power more than changes in a balance.
+You keep $1,000 in cash for ten years while prices rise by 25% in total. The notes still say $1,000, but they buy what $800 bought at the start.
+Comparing incomes across countries at market exchange rates can mislead, because local prices differ. Economists use purchasing power parity for that comparison.
+
+# interest-rate | Interest Rate | Rate of interest; Interest rates; Borrowing rate | economics | Beginner | policy-rate, apr, apy, compound-interest, monetary-policy
+An interest rate is the price of borrowing money, shown as a percentage of the amount borrowed for a period, usually a year.
+The rate starts from what safe borrowers pay and adds extra for the length of the loan, expected inflation and the chance of not being repaid.
+It feeds into mortgages, cards, savings, bond prices and company decisions, so one change reaches most of the economy.
+A one-year loan of $5,000 at 8% simple interest costs $400. At 5% it costs $250.
+A quoted rate may leave out fees or compounding. Compare APR when you borrow and APY when you save.
+
+# recession | Recession | Economic downturn; Economic contraction | economics | Beginner | gdp, unemployment-rate, bear-market, fiscal-policy, stagflation
+A recession is a significant fall in economic activity that spreads across the economy and lasts more than a few months.
+Output, income, jobs, factory production and sales weaken together. A common shortcut is two quarters in a row of falling real GDP, though official dating looks at more measures.
+Job losses rise, credit gets harder to find and company profits fall. Governments and central banks often respond with spending or lower rates.
+Real GDP falls 0.4% in one quarter and 0.6% in the next while employers cut staff. Many observers would call that a recession.
+Recessions are usually confirmed after they have started. In the United States a committee at the National Bureau of Economic Research sets the dates.
+
+# stagflation | Stagflation | Stagnation with inflation | economics | Intermediate | inflation, recession, unemployment-rate, monetary-policy
+Stagflation is high inflation at the same time as weak growth and high unemployment.
+A supply shock, such as a jump in oil prices, can raise costs and cut output together. If people expect inflation to last, wages and prices keep pushing each other up.
+It leaves policymakers with a hard choice. Higher rates can slow prices and deepen the slump, while lower rates can do the reverse.
+Prices rise 9% in a year while the economy shrinks 1% and unemployment climbs from 5% to 8%.
+High inflation during strong growth is not stagflation. The word needs all three parts.
+
+# unemployment-rate | Unemployment Rate | Jobless rate | economics | Beginner | employment, recession, nfp, economic-growth
+The unemployment rate is the share of the labor force that has no job and is looking for one.
+Divide unemployed people by the labor force, which is everyone working or actively looking. People who are not looking are left out of both figures.
+It is one of the plainest signs of how easily people can find work, and central banks watch it when they set rates.
+A town has 950 people working and 50 looking for work. The labor force is 1,000 and the rate is 5%.
+The rate can fall because people stop looking, not because they found jobs. Check the participation rate alongside it.
+
+# supply-and-demand | Supply and Demand | Law of supply and demand; Market equilibrium | economics | Beginner | price-elasticity, price, monopoly, market-microstructure
+Supply and demand describe how the amount sellers offer and the amount buyers want together settle a price.
+When the price rises, buyers usually want less and sellers offer more. The market settles near the price where the two amounts match.
+It explains why prices move after a bad harvest, a new trend or a new competitor, and it works for wages, rents and shares too.
+A frost halves the orange crop. At the old price there are too few oranges for everyone, so the price rises until fewer people want them.
+A price change can come from either side. Ask whether supply moved or demand moved before drawing a conclusion.
+
+# price-elasticity | Price Elasticity of Demand | Elasticity; Demand elasticity | economics | Intermediate | supply-and-demand, revenue, monopoly
+Price elasticity of demand measures how strongly the amount people buy reacts to a change in price.
+Divide the percentage change in quantity by the percentage change in price. A result above 1, ignoring the minus sign, is elastic. Below 1 is inelastic.
+It tells a seller whether a price rise will bring in more money or less, and tells a government who will carry a sales tax.
+A cafe raises a price by 10% and sells 20% fewer cups. Elasticity is 2, so revenue falls.
+Elasticity changes along the same demand curve and over time. Drivers cannot cut fuel use much this week, but they can over several years.
+
+# opportunity-cost | Opportunity Cost | Cost of the next best choice; Alternative cost | economics | Beginner | sunk-cost, capital-budgeting, time-value-of-money, comparative-advantage
+Opportunity cost is the value of the best option you give up when you choose something else.
+List the realistic alternatives, then compare your choice with the best one you did not take. The cost can be money, time or both.
+It exposes costs that never appear on a bill. Money used in one project cannot earn a return in another.
+You keep $10,000 in an account paying 1% when a similar insured account pays 4%. The opportunity cost is about $300 a year.
+Compare options with similar risk. The return on a volatile share is not a fair opportunity cost for insured savings.
+
+# sunk-cost | Sunk Cost | Sunk cost fallacy | economics | Beginner | opportunity-cost, behavioral-biases, loss-aversion, capital-budgeting
+A sunk cost is money or time already spent that you cannot get back, whatever you decide next.
+A sound decision compares only future costs with future benefits. The amount already spent is the same either way, so it drops out.
+People often keep going with a bad project or investment because of what they have put in. This is called the sunk cost fallacy.
+A company has spent $2 million on software. Finishing it costs $1 million and it would earn $600,000. Stopping is better, despite the $2 million.
+Some earlier spending is not fully sunk. Equipment you can resell or tax losses you can use still count.
+
+# comparative-advantage | Comparative Advantage | Law of comparative advantage | economics | Intermediate | opportunity-cost, trade-deficit, balance-of-payments
+Comparative advantage is the ability to make something at a lower opportunity cost than someone else.
+Compare what each side gives up to make one more unit. Each side gains by specializing where it gives up least and trading for the rest.
+It is the main argument for trade. Even a country that is better at everything can gain from trading.
+A lawyer types faster than her assistant, but each hour of typing costs her $300 of legal work. The assistant has the comparative advantage in typing.
+Gains for a country as a whole do not mean every worker gains. Industries that lose out can take years to adjust.
+
+# moral-hazard | Moral Hazard | Hidden action problem | economics | Intermediate | insurance, agency-theory, insurance-deductible, financial-stability
+Moral hazard is the tendency to take more risk when someone else will bear part of the cost.
+It appears after an agreement is made and one side cannot see everything the other does. Deductibles, monitoring and shared losses reduce it.
+Insurance, bank rescues and executive pay are all designed around this problem.
+A driver with full cover and no deductible parks in a risky street. With a $500 deductible the same driver pays for a garage.
+It differs from adverse selection, which happens before the contract, when riskier people are keener to sign up.
+
+# monopoly | Monopoly | Single seller; Market power | economics | Beginner | supply-and-demand, price-elasticity, economies-of-scale
+A monopoly is a market with one seller of a product that has no close substitute.
+Without rivals, the seller can set a price above the competitive level. Patents, networks, licenses or very high startup costs can keep others out.
+Buyers may pay more for less choice, so many countries have competition laws and regulate natural monopolies such as water pipes.
+One firm owns the only ferry to an island. It raises the fare from $10 to $18 and most passengers still pay.
+Being large is not the same as being a monopoly, and having a monopoly is not automatically illegal. The definition of the market often decides the case.
+
+# economies-of-scale | Economies of Scale | Scale economies | business | Beginner | operating-leverage, break-even-point, monopoly
+Economies of scale are the savings per unit that come from producing more.
+Fixed costs are spread over more units, and larger buyers often get better prices. The average cost falls as volume rises.
+They help explain why some industries end up with a few large firms, and why mergers promise cost savings.
+A bakery pays $1,000 a day in fixed costs. At 500 loaves that is $2 a loaf. At 2,000 loaves it is 50 cents.
+Growth can go too far. Coordination problems can push unit costs back up, which is called a diseconomy of scale.
+
+# trade-deficit | Trade Deficit | Negative trade balance; Trade gap | economics | Beginner | balance-of-payments, current-account-balance, exchange-rates, customs-duty
+A trade deficit means a country buys more goods and services from abroad than it sells abroad.
+Subtract imports from exports. A negative result is a deficit, and it is matched by money flowing in through borrowing or investment.
+It affects the currency, jobs in some industries and what a country owes the rest of the world.
+A country exports $400 billion and imports $460 billion. Its trade deficit is $60 billion.
+A deficit is not a loss in the business sense. It can reflect strong spending at home as well as weak exports. Figures for goods alone can differ widely from goods and services.
+
+# basis-point | Basis Point | Bps; Bp | markets | Beginner | interest-rate, policy-rate, credit-spread, yield
+A basis point is one hundredth of a percentage point, or 0.01%.
+Multiply a percentage-point change by 100. A move from 4.00% to 4.25% is 25 basis points.
+It removes confusion. A rate that rises 10% and a rate that rises 10 percentage points are very different things.
+On a $300,000 loan, 50 basis points is 0.5%, or about $1,500 of interest a year.
+Do not read basis points as a percentage of the rate itself. From 5%, a 50 basis point cut gives 4.5%, not 2.5%.
+
+# black-swan | Black Swan | Black swan event; Tail event | risk | Intermediate | conditional-value-at-risk, stress-test, market-crashes, diversification
+A black swan is a rare, high-impact event that few people expected and that seems obvious only afterwards.
+The term was popularized by Nassim Nicholas Taleb. Models built on ordinary past data give such events almost no weight.
+It is a reason to plan for losses larger than history suggests, through cash reserves, limits and insurance.
+A fund's worst day in 20 years was a 6% fall. A sudden shutdown of a key market then costs it 25% in one day.
+Not every crash qualifies. If many people warned about the risk, it was foreseeable, even if it was ignored.

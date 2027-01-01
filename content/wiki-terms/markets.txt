@@ -1,0 +1,202 @@
+# bull-market | Bull Market | Bullish market; Rising market | markets | Beginner | bear-market, stock-market, trend-following, financial-bubbles
+A bull market is a lasting period of rising prices.
+A common rule of thumb counts a rise of 20% or more from a recent low in a broad index. Confidence, profits and buying tend to grow together.
+It shapes how people behave. Rising prices can hide weak investments and tempt people to take more risk than they planned.
+An index falls to 3,000 and later climbs to 3,600. That is a 20% rise, so many would now call it a bull market.
+The 20% line is a convention, not a law, and it is only visible afterwards. Strong rallies also happen inside long declines.
+
+# bear-market | Bear Market | Bearish market; Falling market | markets | Beginner | bull-market, recession, short-selling, market-crashes
+A bear market is a lasting period of falling prices, often counted as a drop of 20% or more from a recent high.
+Selling feeds on weaker profits, higher rates or fear. The fall can take weeks or stretch over years.
+Losses need larger gains to recover. After a 20% fall, prices must rise 25% to get back to where they were.
+An index drops from 5,000 to 3,900. The fall is 22%, which meets the usual definition.
+A bear market and a recession often overlap, but either can happen without the other. A fall of 10% to 20% is usually called a correction.
+
+# stock-index | Stock Index | Equity index; Market benchmark | markets | Beginner | sp-500, dow-jones, nasdaq-composite, index-fund, market-index
+A stock index tracks the combined price of a chosen group of shares.
+Rules decide which companies are in and how much each one counts. Most large indexes weight companies by market value, and a few weight by share price.
+It gives one number for a whole market and a yardstick for judging a fund.
+Company A is worth $90 billion and company B $10 billion. In a value-weighted index of the two, A counts for 90% of every move.
+You cannot buy an index itself, only a fund or contract that follows it. A headline index may also leave out dividends.
+
+# sp-500 | S&P 500 | S&P 500 Index; Standard and Poor's 500 | markets | Beginner | stock-index, index-fund, dow-jones, nasdaq-composite
+The S&P 500 is an index of about 500 large companies listed in the United States.
+Companies are weighted by the market value of the shares available to trade. A committee reviews membership using published rules.
+It is widely used as the measure of the US stock market, and a great many funds aim to match it.
+A company making up 6% of the index rises 5% while everything else is flat. The index gains about 0.3%.
+A handful of the largest companies can drive the result. Owning it is not the same as owning small companies or shares outside the United States.
+
+# dow-jones | Dow Jones Industrial Average | The Dow; DJIA; Dow | markets | Beginner | stock-index, sp-500, stock-split
+The Dow Jones Industrial Average is an index of 30 large, well-known companies in the United States.
+It adds up the 30 share prices and divides by a number called the divisor. A company with a higher share price moves it more, whatever its size.
+Its history goes back to 1896, so it is still the figure many news reports lead with.
+A $400 share and a $40 share both rise 5%. The first adds $20 to the total and the second only $2.
+Thirty companies are a narrow sample. Moves in points mean little without the percentage beside them.
+
+# nasdaq-composite | Nasdaq Composite | Nasdaq index; Nasdaq | markets | Beginner | stock-index, sp-500, stock-exchange, growth-stock
+The Nasdaq Composite is an index of most of the shares listed on the Nasdaq stock exchange.
+It holds thousands of companies weighted by market value. Technology companies make up a large share of it.
+It is a quick read on technology and growth companies, and it tends to swing more than broader indexes.
+Large technology shares fall 3% while banks and utilities rise. The Nasdaq drops even though many other companies had a good day.
+Nasdaq is also the name of the exchange. The Nasdaq-100 is a different index with about 100 large nonfinancial companies.
+
+# blue-chip-stock | Blue-Chip Stock | Blue chip; Blue chips | markets | Beginner | stocks, dividends, penny-stock, market-cap
+A blue-chip stock is a share in a large, established company with a long record of steady business.
+There is no official list. People usually mean a market leader with solid finances and, often, a long history of dividends.
+Such shares tend to be easy to trade and are common in pensions and index funds.
+A 90-year-old household goods company has sold in most countries for decades and has paid a dividend every year. Investors would call it a blue chip.
+Well known does not mean safe. Famous companies have cut dividends, shrunk and gone bankrupt.
+
+# penny-stock | Penny Stock | Micro-cap share; Low-priced stock | markets | Beginner | pump-and-dump, blue-chip-stock, over-the-counter, liquidity
+A penny stock is a share with a very low price, usually in a small company. In the United States the term generally covers shares under $5.
+Many trade outside the main exchanges with little information and few buyers. The gap between buying and selling prices can be wide.
+They attract people who hope for a fast gain, and they are a common target for fraud.
+You buy at $0.50 and the best buyer offers $0.40. You are down 20% before the price has moved.
+A low price does not make a share cheap. Check for audited accounts and be wary of tips from strangers.
+
+# growth-stock | Growth Stock | Growth shares; Growth investing | investing | Beginner | value-stock, price-to-earnings-ratio, peg-ratio, stocks
+A growth stock is a share in a company expected to increase its sales or profit faster than average.
+Investors pay a high price compared with today's profit because they expect much more later. Many such companies pay no dividend and reinvest.
+Returns depend on the future turning out as well as the price assumes.
+Two companies each earn $1 a share. One grows slowly and trades at $12. The other is expected to double profit and trades at $40.
+When growth slows, both the profit forecast and the price paid for each dollar of profit can fall together.
+
+# value-stock | Value Stock | Value shares; Value investing | investing | Beginner | growth-stock, price-to-book-ratio, dividend-yield, intrinsic-value
+A value stock is a share that looks cheap compared with the company's profit, assets or dividends.
+Investors compare measures such as price to earnings and price to book with similar companies, then ask why the price is low.
+The idea is to pay less than the business is worth and wait for the gap to close.
+A company earns $5 a share and trades at $40, or 8 times profit. Its rivals trade at 14 times.
+Some shares are cheap for good reason. A shrinking business can look like a bargain for years, which is called a value trap.
+
+# stock-split | Stock Split | Share split; Reverse stock split; Reverse split | markets | Beginner | stock-dividend, dow-jones, earnings-per-share, market-cap
+A stock split divides each existing share into several new ones. The price drops in proportion and the total value stays the same.
+In a 4-for-1 split, each share becomes four and the price falls to about a quarter. A reverse split joins shares together instead.
+Companies split shares to bring the price down to a level that is easier to trade.
+You own 10 shares at $400. After a 4-for-1 split you own 40 shares at about $100. Both are worth $4,000.
+A split creates no value on its own. A reverse split is sometimes used to stay above an exchange's minimum price, so find out why it happened.
+
+# market-order | Market Order | Order at market | markets | Beginner | limit-order, spread, slippage, trade-execution
+A market order tells a broker to buy or sell right away at the best price available.
+It takes the prices already on offer. A large order can use up the best price and continue at worse ones.
+It favors speed over price, which suits heavily traded shares in normal hours.
+A share is quoted at $50.00 to buy. You order 100 and pay about $5,000, though the price could move a few cents before the trade completes.
+In thin or fast markets the price you get can be far from the last one shown. Orders placed overnight fill at the opening price.
+
+# limit-order | Limit Order | Limit price order | markets | Beginner | market-order, stop-loss, spread, trade-execution
+A limit order sets the highest price you will pay or the lowest price you will accept.
+It fills only at your price or better. Until then it waits, and it can expire or be cancelled.
+It gives control over price, which matters most when a market is thin or moving quickly.
+A share trades at $52. You place a limit order to buy at $50. If the price never reaches $50, you buy nothing.
+A price can touch your limit without filling your order, because others may be ahead of you in line.
+
+# short-selling | Short Selling | Shorting; Going short; Short sale | markets | Intermediate | short-squeeze, securities-lending, margin-loan, bear-market
+Short selling is selling borrowed shares in the hope of buying them back at a lower price.
+You borrow the shares through a broker, sell them and later buy the same number to return. The difference, less fees, is your profit or loss.
+It lets people act on a view that a price is too high, and it can help expose weak companies.
+You short 100 shares at $30 and buy them back at $22. The gain is $800 before costs. If the price goes to $50 instead, you lose $2,000.
+A share can only fall to zero but has no upper limit, so losses can exceed the money you put in. The lender can also ask for the shares back.
+
+# short-squeeze | Short Squeeze | Squeeze | markets | Intermediate | short-selling, margin-call, volatility, liquidity
+A short squeeze is a sharp price rise made worse by short sellers rushing to buy.
+A rising price causes losses for people who sold short. When they buy shares to close their positions, the buying pushes the price up further.
+It shows how positions, and not only news, can move a price.
+A third of a company's shares are sold short. Good news lifts the price 15%, short sellers cover, and the price ends the week up 80%.
+Prices often fall back once the forced buying ends. People who arrive late can lose heavily.
+
+# margin-call | Margin Call | Call for margin | risk | Intermediate | margin-loan, maintenance-margin, leverage, short-selling
+A margin call is a demand from a broker for more money when an account backed by borrowing falls below a required level.
+Your equity is the value of the holdings minus the loan. If it drops under the maintenance level, you must add cash or sell.
+It can turn a temporary fall into a permanent loss, because you may have to sell at a bad time.
+You hold $10,000 of shares with a $5,000 loan. They fall to $6,500, leaving $1,500 of equity, or 23%. A broker that requires 25% makes a margin call.
+Brokers can raise the requirement and may sell your holdings without waiting for you to respond.
+
+# pump-and-dump | Pump and Dump | Pump-and-dump scheme | risk | Beginner | penny-stock, insider-trading, ponzi-scheme, fraud-protection
+A pump and dump is a fraud in which people talk up an investment they already own, then sell to those who believed them.
+The promoters buy quietly, spread exciting claims and sell into the rush. The price then collapses.
+It is a common scam in small shares and new crypto tokens, and it spreads quickly through group chats.
+A token trades at 1 cent. Messages promise a big listing, it hits 9 cents and the promoters sell. By evening it is below 1 cent.
+Urgency, guaranteed returns and advice from someone you have never met are warning signs. It is illegal in many places.
+
+# insider-trading | Insider Trading | Insider dealing | risk | Beginner | securities-regulation, sec, compliance, pump-and-dump
+Insider trading usually means trading a company's shares using important information that the public does not have.
+The law looks at whether the information would matter to an investor, whether it was public and whether using it broke a duty.
+Markets work only when people believe others are not trading on secrets.
+A lawyer learns that a client will be bought for twice its price and tells a friend, who buys shares that day. Both may have broken the law.
+Company insiders can trade legally if they follow the rules and report it. Definitions and penalties differ by country.
+
+# ponzi-scheme | Ponzi Scheme | Ponzi fraud | risk | Beginner | fraud-protection, pump-and-dump, anti-money-laundering
+A Ponzi scheme is a fraud that pays earlier investors with money from newer ones instead of real profit.
+Early payments look convincing and attract more people. The scheme fails when new money slows or many people ask for their cash.
+It explains why steady, high returns with no visible source should raise questions.
+A manager promises 5% a month and has no real investments. The first ten people are paid from the next twenty people's deposits.
+A pyramid scheme is similar but relies on each member recruiting others. Check that the firm is registered and that an independent company holds the assets.
+
+# treasury-bond | Treasury Bond | T-bond; US Treasury bond; Treasuries | markets | Beginner | government-bonds, treasury-bills, yield-to-maturity, high-yield-bond
+A Treasury bond is a long-term loan to the United States government that pays interest every six months.
+Bonds run for 20 or 30 years, notes for 2 to 10 years and bills for a year or less. The government repays the face value at the end.
+Their yields are a starting point for pricing many other loans, including mortgages and company bonds.
+A $1,000 bond with a 4% coupon pays $20 every six months, then $1,000 at maturity.
+Low default risk does not mean a steady price. If yields rise, a long bond can lose a large part of its market value.
+
+# high-yield-bond | High-Yield Bond | Junk bond; Junk bonds; Speculative-grade bond | markets | Intermediate | corporate-bonds, credit-ratings, bond-spread, credit-risk
+A high-yield bond, or junk bond, is a loan to a borrower with a weaker credit rating, so it pays more interest.
+Agencies rate it below investment grade, which means under BBB- or Baa3. The extra yield over government bonds pays for the higher chance of default.
+It sits between ordinary bonds and shares. Prices tend to fall when the economy weakens.
+A government bond yields 4% and a junk bond 9%. If 3% of such bonds fail each year and lenders recover 40%, the expected loss is 1.8 points.
+The highest yields often mean the market expects trouble. A yield you are promised is not a return you are sure to get.
+
+# yield-to-maturity | Yield to Maturity (YTM) | YTM; Redemption yield | markets | Intermediate | bonds, coupon, duration, internal-rate-of-return
+Yield to maturity is the yearly return you would earn by holding a bond to its end, if every payment is made.
+It is the single rate that makes the value of all future coupons and the final repayment equal today's price.
+It lets you compare bonds with different prices, coupons and dates.
+A bond pays $50 a year, repays $1,000 in one year and costs $980. You receive $1,050, so the yield is about 7.1%.
+The figure assumes coupons are reinvested at the same rate and nothing defaults. If the bond can be repaid early, look at the yield to call too.
+
+# strike-price | Strike Price | Exercise price | markets | Intermediate | options, call-option, put-option, intrinsic-value
+The strike price is the fixed price at which the holder of an option can buy or sell.
+It is set when the contract is created and does not move. Comparing it with the market price shows whether using the option makes sense.
+Together with the time left and expected swings, it decides what an option costs.
+A call has a strike of $50 and the share trades at $58. Using it lets you buy $8 below the market price.
+An option can end above its strike and still lose money for the buyer, because the premium paid must be earned back first.
+
+# intrinsic-value | Intrinsic Value | Fundamental value; Fair value of a share | investing | Intermediate | discounted-cash-flow, value-stock, strike-price, business-valuation
+Intrinsic value is what an asset is worth based on its own cash flows or terms, whatever its market price.
+For a business, analysts estimate future cash and discount it to today. For an option, it is the profit from using it right now.
+Comparing it with the price is the core of value investing.
+An analyst values a share at $80 and it trades at $60. The $20 gap is the margin of safety if the estimate is right.
+It is an opinion built on assumptions. A small change in growth or discount rate can move the answer a great deal.
+
+# implied-volatility | Implied Volatility (IV) | IV | markets | Advanced | volatility, options, vix, vega
+Implied volatility is the size of future price swings that an option's market price suggests.
+Put the option's price into a pricing model and solve for the volatility that produces it. Higher demand for options pushes it up.
+It shows how much movement traders are paying for, which often rises before earnings or major news.
+Two options on different shares have the same terms, but one costs twice as much. The market expects bigger swings in that share.
+It says nothing about direction. It can drop as soon as an event passes, so an option can lose value even when you guess the move correctly.
+
+# covered-call | Covered Call | Buy-write; Call writing | markets | Intermediate | call-option, options-strategies, protective-put, dividend-yield
+A covered call means owning a share and selling someone else the right to buy it from you at a set price.
+You keep the option premium. If the share rises above the strike, you must sell at the strike.
+It earns income from shares you already hold in exchange for giving up part of the gain.
+You own a share at $50 and sell a $55 call for $2. If it stays below $55 you keep the $2. At $65 you still sell at $55.
+The premium only softens a loss. If the share falls to $30, you are down $18.
+
+# protective-put | Protective Put | Married put; Put protection | markets | Intermediate | put-option, hedging, covered-call, insurance
+A protective put means owning a share and buying the right to sell it at a set price.
+The put gains value as the share falls below the strike, which limits the loss. The premium is the cost of that protection.
+It works like insurance on a holding you do not want to sell.
+You own a share at $100 and buy a $90 put for $3. However far it falls, your worst loss is $13 a share until the put expires.
+Protection ends on the expiry date. Buying it again and again can use up much of the return.
+
+# relative-strength-index | Relative Strength Index (RSI) | RSI | investing | Intermediate | technical-indicators, macd, relative-strength, technical-analysis
+The Relative Strength Index is a chart measure from 0 to 100 that compares the size of recent gains with recent losses.
+It usually looks at 14 periods. Readings above 70 are often called overbought and below 30 oversold.
+Traders use it to judge whether a move has gone far quickly.
+A share rises on 12 of 14 days and the RSI reaches 78. Some traders wait for a pause before buying.
+Strong trends can hold the RSI above 70 for weeks. It differs from relative strength, which compares one share with another or with an index.
+
+# macd | Moving Average Convergence Divergence (MACD) | MACD | investing | Intermediate | moving-average, technical-indicators, relative-strength-index, trend-following
+MACD is a chart measure that compares a fast and a slow average price to show the direction and strength of a trend.
+Subtract the 26-period exponential average from the 12-period one. A 9-period average of the result, called the signal line, is drawn beside it.
+Crossings of the two lines are read as possible changes in momentum.
+The 12-day average is $52 and the 26-day average is $50, so MACD is 2. It was 1 last week, which suggests a stronger uptrend.
+It is built from past prices, so it reacts late. Sideways markets produce many false signals.

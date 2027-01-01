@@ -37,6 +37,8 @@ for (const [slug] of publishedWiki.wikiTerms) {
   assert.equal(html.match(/data-wiki-term-controls/g)?.length,1,slug);
   assert.equal(html.match(/src="\/assets\/js\/discovery\.js/g)?.length,1,slug);
 }
+// Comparisons written for the Wiki are indexed. Ones generated from unsigned drafts never are.
+const written=new Set(require('../lib/wiki/dictionary.cjs').pairs(data.records).map(c=>c.route));
 const missing=['/wiki/unknown-invalid-slug'];
 for (const file of fs.readdirSync(path.resolve(__dirname,'../content/wiki')).filter(f=>f.endsWith('.json'))) {
   const a=require('../content/wiki/'+file);
@@ -62,7 +64,7 @@ async function run() {
       assert.equal(res.status,200,route);
       const html=await res.text();
       assert(html.includes('<link rel="canonical" href="'+SITE+route+'">'),route);
-      const excluded=['/wiki/search','/wiki/suggest'].includes(route)||route.startsWith('/wiki/compare/')||
+      const excluded=['/wiki/search','/wiki/suggest'].includes(route)||(route.startsWith('/wiki/compare/')&&!written.has(route))||
         route.startsWith('/wiki/country/')||/^\/wiki\/book\/[^/]+\//.test(route);
       assert.equal(html.includes('content="noindex,follow"'),excluded,route);
       assert.equal(sitemap.includes('<loc>'+SITE+route+'</loc>'),!excluded,route);

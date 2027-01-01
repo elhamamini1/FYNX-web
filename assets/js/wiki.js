@@ -58,7 +58,7 @@
     if (params.has('article')) {
       kind.value='Correction';
       topic.value=params.get('article').slice(0,100).replace(/-/g,' ');
-    }
+    } else if (params.has('topic')) topic.value=params.get('topic').trim().slice(0,100);
     function compose(send) {
       details.setCustomValidity(details.value.trim()?'':'Add the details of your request.');
       if (!report.reportValidity()) return;
@@ -161,6 +161,24 @@
       else window.addEventListener('resize',measure);
       document.fonts.ready.then(measure);
     }
+  }
+
+  // Long chapters get a floating Contents button on small screens.
+  const local=document.querySelector('.reader .local-topics');
+  if (local && window.HTMLDialogElement) {
+    const pill=document.createElement('button'),sheet=document.createElement('dialog');
+    pill.className='pill';pill.type='button';pill.append(menu.querySelector('svg').cloneNode(true),'Contents');
+    sheet.className='pill-sheet';sheet.setAttribute('aria-label','In this chapter');
+    const bar=document.createElement('div'),shut=document.createElement('button'),links=document.createElement('nav');
+    const name=document.createElement('strong');name.textContent='In this chapter';
+    shut.type='button';shut.textContent='Close';shut.onclick=()=>sheet.close();
+    links.append(...[...local.querySelectorAll('a')].map(a=>a.cloneNode(true)));
+    bar.append(name,shut);sheet.append(bar,links);document.body.append(pill,sheet);
+    pill.onclick=()=>sheet.showModal();
+    sheet.addEventListener('click',e=>{if (e.target===sheet || e.target.closest('nav a')) sheet.close();});
+    const first=document.querySelector('.concept');
+    const place=()=>pill.classList.toggle('on',first.getBoundingClientRect().top<innerHeight*.4);
+    window.addEventListener('scroll',place,{passive:true});place();
   }
 
   if ($('atlas-filters')) {
