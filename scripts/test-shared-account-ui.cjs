@@ -62,7 +62,7 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
  n.eval(strip(source));n.renderFeed([item]);assert.equal(n.document.querySelectorAll('#feed img').length,0);assert.equal(n.document.querySelector('.feed-title').textContent,hostile);assert.equal(n.document.querySelector('.feed-item').dataset.link,'');assert.equal(n.document.querySelector('.js-open'),null);
  const switches=[...n.document.querySelectorAll('button.switch[data-pref]')];
  assert.deepEqual(switches.map(sw=>sw.dataset.pref).sort(),[
-   'inAppEnabled','browserEnabled','emailEnabled','marketAlerts','marketResearch','breakingNews',
+   'inAppEnabled','browserEnabled','emailEnabled','marketAlerts','watchlistNews','marketResearch','breakingNews',
    'highImpactEconomic','calendarReminders','platformUpdates','accountSecurity','billingChallenges','soundEnabled'
  ].sort(),'Every notification preference uses exactly one accessible switch');
  for(const sw of switches){
@@ -72,7 +72,7 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
    assert.equal(sw.disabled,true,'Settings are unavailable until account bootstrap completes');
  }
  await notificationAuthChanged({uid:'A'});
- for(const [key,initial] of [['marketAlerts',true],['marketResearch',false]]){
+ for(const [key,initial] of [['marketAlerts',true],['watchlistNews',false],['marketResearch',false]]){
    const category=n.document.querySelector('[data-pref="'+key+'"]');
    assert.equal(category.getAttribute('aria-checked'),String(initial),'Honor saved opt-outs and default category settings');
    category.click();

@@ -34,7 +34,10 @@ function request(input,uid){
  if(!plain(input)||Buffer.byteLength(JSON.stringify(input))>LIMITS.requestBytes)fail('invalid-argument','Sync request exceeds 512 KiB.');
  if(input.expectedUid!==uid)fail('failed-precondition','Your account changed. Sign in again before synchronizing.',{reason:'account-changed'});
  if(!['read','mutate','membership'].includes(input.action))fail('invalid-argument','Unknown synchronization action.');
- if(input.action==='membership')return {action:'membership'};
+ if(input.action==='membership'){
+  if(input.refresh!==undefined&&typeof input.refresh!=='boolean')fail('invalid-argument','Choose a valid membership refresh option.');
+  return input.refresh ? {action:'membership',refresh:true} : {action:'membership'};
+ }
  if(input.action==='read'){const domains=input.domains===undefined?[...DOMAINS]:input.domains;if(!Array.isArray(domains)||!domains.length||domains.length>LIMITS.domains||domains.some(d=>!DOMAINS.includes(d))||new Set(domains).size!==domains.length)fail('invalid-argument','Choose valid synchronization domains.');return {action:'read',domains};}
  if(!Array.isArray(input.mutations)||!input.mutations.length||input.mutations.length>LIMITS.mutations)fail('invalid-argument','Send between 1 and 50 changes.');
  const ids=new Set(),items=new Set();const mutations=input.mutations.map(op=>{if(!plain(op))fail('invalid-argument','Invalid change.');identity(op.domain,op.id);if(!Number.isSafeInteger(op.expectedRevision)||op.expectedRevision<0)fail('invalid-argument','Refresh this record before editing.');if(typeof op.mutationId!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(op.mutationId))fail('invalid-argument','A unique change ID is required.');if(ids.has(op.mutationId)||items.has(op.domain+'/'+op.id))fail('invalid-argument','Send each record and change ID once per batch.');ids.add(op.mutationId);items.add(op.domain+'/'+op.id);if(op.deleted!==undefined&&op.deleted!==true)fail('invalid-argument','Invalid deletion flag.');if(op.deleted===true&&op.data!==undefined)fail('invalid-argument','Deletion cannot include saved data.');return {domain:op.domain,id:op.id,expectedRevision:op.expectedRevision,mutationId:op.mutationId,...(op.deleted?{deleted:true}:{data:validateData(op.domain,op.data)})};});return {action:'mutate',mutations};

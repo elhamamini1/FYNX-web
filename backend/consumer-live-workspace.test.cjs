@@ -807,3 +807,17 @@ test('valuation extends Professional only and version access follows the current
  h.state.subscriptions[0].status='canceled';
  await assert.rejects(h.call(req),{code:'permission-denied'});
 });
+
+test('linked Apple billing prevents duplicate checkout even before sharing is enabled',async()=>{
+ const h=harness();
+ const apple={source:'app-store-server',productId:'com.fynx.financeworld.monthly',environment:'Production',expiresAt:Date.now()+600000,verifiedAt:Date.now()-1000};
+ h.data.set('intelligenceEntitlements/owner',apple);
+ const status=await h.call({action:'status'});
+ assert.equal(status.appleSubscription,true);
+ assert.equal(status.sharing,false);
+ assert.equal(status.tier,null);
+ await assert.rejects(h.call({action:'checkout',tier:'pro'}),{code:'already-exists'});
+ assert.equal(h.state.sessions.length,0);
+ h.data.set('intelligenceEntitlements/owner',{...apple,revoked:true});
+ assert.equal((await h.call({action:'status'})).appleSubscription,false);
+});

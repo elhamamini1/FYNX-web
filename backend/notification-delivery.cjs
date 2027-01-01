@@ -22,6 +22,11 @@ function categoryEnabled(prefs,category){
 }
 function channelsFor(notification,prefs){
  if(!categoryEnabled(prefs,notification.category))return [];
+ // Check again when a queued watchlist push is about to leave the server.
+ if(notification.kind==='watchlistNews'){
+  if(notification.category!=='market_news'||prefs.watchlistNews!==true||prefs.marketAlerts===false||prefs.inAppEnabled===false)return [];
+  return prefs.browserEnabled===true&&prefs.pushEnabled===true&&Array.isArray(notification.deliveryChannels)&&notification.deliveryChannels.includes('push')?['push']:[];
+ }
  if(notification.kind==='notebook'&&(prefs.inAppEnabled===false||prefs.marketAlerts===false))return [];
  const allowed=Array.isArray(notification.deliveryChannels)?notification.deliveryChannels:[];
  return ['email','push'].filter(channel=>allowed.includes(channel)&&prefs[channel+'Enabled']===true);

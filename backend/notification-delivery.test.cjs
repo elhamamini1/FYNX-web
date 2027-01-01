@@ -63,3 +63,14 @@ test('notebook links follow the subscribing site and expire at delivery after an
   assert(message.includes('https://www.fynxfinanceworld.com/company?symbol=BRK-B'));
   assert.equal(_test.payloadFor({...item,sourceUrl:'https://example.org'},'n1').url,'/notifications');
 });
+
+test('watchlist news needs explicit consent at enqueue and delivery and cannot send email', () => {
+  const notification = { kind: 'watchlistNews', category: 'market_news', deliveryChannels: ['push', 'email'] };
+  const prefs = { watchlistNews: true, browserEnabled: true, pushEnabled: true, emailEnabled: true };
+  assert.deepEqual(_test.channelsFor(notification, prefs), ['push']);
+  for (const key of ['inAppEnabled', 'marketAlerts', 'breakingNews', 'browserEnabled', 'pushEnabled', 'watchlistNews']) {
+    assert.deepEqual(_test.channelsFor(notification, { ...prefs, [key]: false }), [], key);
+  }
+  assert.deepEqual(_test.channelsFor(notification, { ...prefs, watchlistNews: undefined }), []);
+  assert.deepEqual(_test.channelsFor({ ...notification, deliveryChannels: [] }, prefs), []);
+});
