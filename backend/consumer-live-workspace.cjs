@@ -67,7 +67,7 @@ async function entitlement(uid,s){const profile=(await root(uid).get()).data()||
  }
  const price=sub?.items.data[0].price,issue=tier?null:billingIssue(list,uid,profile.customer);
  return {tier,...(issue?{billingIssue:issue}:{}),...(!tier&&!issue&&profile.trialRefused?{trialUsed:true}:{}),...(tier&&price.id===LEGACY_PRICES[tier]?{legacy:true}:{}),hasBillingAccount:true,subscription:sub?{interval:price.recurring.interval,cents:price.unit_amount,status:sub.status,cancelAtPeriodEnd:sub.cancel_at_period_end,currentPeriodEnd:sub.items.data[0]?.current_period_end||sub.current_period_end||null}:null};}
-async function appleBridge(uid){if(process.env.FYNX_ACCOUNT_MEMBERSHIP_BRIDGE!=='pro-equivalent')return false;return appleValid((await admin.firestore().collection('intelligenceEntitlements').doc(uid).get()).data(),Date.now());}
+async function hasAppleSubscription(uid){return appleValid((await admin.firestore().collection('intelligenceEntitlements').doc(uid).get()).data(),Date.now());}
 // Use the Journal's recorded session label, not a session inferred from the trade time.
 function journalSessionRows(history,unit){
  const groups=new Map(['Asia','London','Overlap','New York','Other','Unclassified'].map(session=>[session,[]]));
@@ -147,7 +147,11 @@ async function handler(data,ctx){
   fail('failed-precondition','Verify your email before using membership features.');
  }
  let state,s;
- const appleAccess=!owner&&await appleBridge(uid);
+ // Check for duplicate billing independently of the cross-platform grant.
+ const sharing=process.env.FYNX_ACCOUNT_MEMBERSHIP_BRIDGE==='pro-equivalent';
+ const appleSubscription=!owner&&(sharing||data.action==='status'||data.action==='checkout')&&await hasAppleSubscription(uid);
+ const appleAccess=sharing&&appleSubscription;
+ if(data.action==='checkout'&&appleSubscription)fail('already-exists','An Apple subscription is active on this account. Manage its renewal through Apple.');
  const conversion=tester&&data.action==='checkout';
  // Older clients must never turn a complimentary seat into a billable checkout.
  if(conversion&&(data.convertComplimentary!==true||data.accountUid!==uid||data.catalog!==CATALOG))
@@ -172,7 +176,7 @@ async function handler(data,ctx){
   const {billingUnavailable,...verified}=state;
   state={...verified,tier:'pro',accessProvider:'apple',stripeTier:state.tier,...(billingUnavailable?{stripeBillingUnavailable:true}:{})};
  }
- if(data?.action==='status')return {mode:'live',...state,plans:plansOnSale(),catalog:CATALOG,...(!state.tier&&announced().length?{offers:announced()}:{}),access:access(state),features:{researchNotesVersion:1,...(state.accessProvider==='tester'?{complimentaryCheckout:!ownerRecord&&!state.stripeBillingUnavailable}:{})}};
+ if(data?.action==='status')return {mode:'live',...state,appleSubscription,sharing,plans:plansOnSale(),catalog:CATALOG,...(!state.tier&&announced().length?{offers:announced()}:{}),access:access(state),features:{researchNotesVersion:1,...(state.accessProvider==='tester'?{complimentaryCheckout:!ownerRecord&&!state.stripeBillingUnavailable}:{})}};
  if(data.action==='terminalRoom'){
   if(access(state).terminal!=='full')fail('permission-denied','Chat requires full Terminal access.');
   return require('./terminal-rooms.cjs').terminalRoom({db:admin.firestore(),uid,data,fail});
