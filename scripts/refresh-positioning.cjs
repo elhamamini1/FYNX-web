@@ -5,10 +5,11 @@
  *                Traders in Financial Futures (leveraged funds = hedge funds, asset managers, dealers),
  *                Disaggregated (managed money, producers, swap dealers) and Legacy (non-commercial) reports.
  *  policy.json — BIS central bank policy rates, monthly since 2015, for G10 and large emerging markets.
- * Public sources only (publicreporting.cftc.gov, stats.bis.org). Weekly/monthly data is refreshed at most
+ * Public sources only (publicreporting.cftc.gov, stats.bis.org, data.bis.org). Weekly/monthly data is refreshed at most
  * every 6 hours; otherwise the previous snapshot is carried forward.
  * Usage: node scripts/refresh-positioning.cjs <output-dir> [previous-dir] */
-const fs = require('node:fs/promises'), path = require('node:path');
+const fs = require('node:fs/promises'), os = require('node:os'), path = require('node:path');
+const {execFileSync} = require('node:child_process');
 const DAY = 86400000, AGENT = 'FYNX-Terminal/1.0 (+https://www.fynxfinanceworld.com/terminal.html)';
 const CFTC = 'https://publicreporting.cftc.gov/resource/';
 const REPORTS = {
@@ -70,11 +71,41 @@ function parseCSV(text) {
   return lines.slice(1).map(l => { const c = splitCSV(l); return Object.fromEntries(head.map((h, i) => [h, c[i]])); });
 }
 function splitCSV(line) { const out = []; let cur = '', q = false; for (const ch of line) { if (ch === '"') q = !q; else if (ch === ',' && !q) { out.push(cur); cur = ''; } else cur += ch; } out.push(cur); return out; }
-async function fetchPolicy() {
-  const rows = parseCSV(await fetchText(`https://stats.bis.org/api/v1/data/WS_CBPOL/M.${Object.keys(AREAS).join('+')}?startPeriod=2015-01&format=csv`));
+// The BIS API returned 503 for every request from Dec 23, 2026, while its data portal stayed up.
+// Try the API first, then the full file the portal publishes for the same series.
+async function policyRows({text = fetchText, bulk = fetchBulk} = {}) {
+  try { return parseCSV(await text(`https://stats.bis.org/api/v1/data/WS_CBPOL/M.${Object.keys(AREAS).join('+')}?startPeriod=2015-01&format=csv`)); }
+  catch (e) { console.warn('[positioning] BIS API failed, reading the bulk file:', e.message); return parseBulk(await bulk()); }
+}
+async function fetchBulk() {
+  const url = 'https://data.bis.org/static/bulk/WS_CBPOL_csv_flat.zip';
+  const res = await fetch(url, {headers: {'User-Agent': AGENT}, signal: AbortSignal.timeout(120000)});
+  if (!res.ok) throw new Error(`HTTP ${res.status} from data.bis.org`);
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'bis-')), zip = path.join(dir, 'policy.zip');
+  try {
+    await fs.writeFile(zip, Buffer.from(await res.arrayBuffer()));
+    return execFileSync('unzip', ['-p', zip, '*.csv'], {encoding: 'utf8', maxBuffer: 512 * 1024 * 1024});
+  } finally { await fs.rm(dir, {recursive: true, force: true}); }
+}
+// Bulk columns and codes carry their label: "REF_AREA:Reference area" and "US: United States".
+function parseBulk(text) {
+  const lines = text.split(/\r?\n/), code = v => String(v || '').split(':')[0].trim(), head = splitCSV(lines[0]).map(code);
+  const at = Object.fromEntries(['FREQ', 'REF_AREA', 'TIME_PERIOD', 'OBS_VALUE'].map(k => [k, head.indexOf(k)]));
+  if (Object.values(at).some(i => i < 0)) throw new Error('BIS bulk file: unexpected columns');
+  const rows = [];
+  for (const line of lines.slice(1)) {
+    if (!line) continue;
+    const c = splitCSV(line);
+    if (code(c[at.FREQ]) !== 'M' || c[at.TIME_PERIOD] < '2015-01') continue;
+    rows.push({REF_AREA: code(c[at.REF_AREA]), TIME_PERIOD: c[at.TIME_PERIOD], OBS_VALUE: c[at.OBS_VALUE]});
+  }
+  return rows;
+}
+async function fetchPolicy(sources) {
+  const rows = await policyRows(sources);
   const areas = {};
   for (const r of rows) {
-    const v = num(r.OBS_VALUE); if (v == null || !AREAS[r.REF_AREA] || !/^\d{4}-\d{2}$/.test(r.TIME_PERIOD)) continue;
+    const v = r.OBS_VALUE === '' ? null : num(r.OBS_VALUE); if (v == null || !AREAS[r.REF_AREA] || !/^\d{4}-\d{2}$/.test(r.TIME_PERIOD)) continue;
     (areas[r.REF_AREA] ||= {area: r.REF_AREA, bank: AREAS[r.REF_AREA], history: []}).history.push([r.TIME_PERIOD, v]);
   }
   for (const a of Object.values(areas)) a.history.sort((x, y) => x[0].localeCompare(y[0]));
@@ -99,4 +130,4 @@ async function main() {
   }
 }
 if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });
-module.exports = {MARKETS, REPORTS, AREAS, parseCSV};
+module.exports = {MARKETS, REPORTS, AREAS, parseCSV, parseBulk, fetchPolicy};

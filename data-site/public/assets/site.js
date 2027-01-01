@@ -1,5 +1,6 @@
 // FYNX Data site. Renders from /data/catalog.json and /data/feeds.json, which are generated
 // from the FYNX Data registry (scripts/build-data-site.cjs). No numbers are hard-coded.
+// The first screen is in field.js and the charts are in charts.js.
 (() => {
   'use strict';
   const $ = (s, el = document) => el.querySelector(s);
@@ -8,6 +9,10 @@
   const page = document.body.dataset.page;
   const params = new URLSearchParams(location.search);
   const catalogLink = text => '/catalog?q=' + encodeURIComponent(text);
+  const datasetLink = d => '/datasets/' + encodeURIComponent(d.id);
+  // Every word must appear, in any order: "rates ecb" finds the ECB reference rates.
+  const words = text => text.toLowerCase().split(/\s+/).filter(Boolean);
+  const matches = (value, want) => { const text = value.toLowerCase(); return want.every(w => text.includes(w)); };
   function remember(filters) {
     const url = new URL(location.href);
     url.search = '';
@@ -29,109 +34,16 @@
     document.addEventListener('pointerdown', e => { if (!e.target.closest('.top')) toggle(false); });
   }
 
-  // The first screen draws the catalog itself: providers along the top, datasets along the bottom,
-  // and one line for every published source relationship. Nothing here is decorative data.
-  function trace(c) {
-    const figure = $('#trace'), canvas = figure?.querySelector('canvas');
-    const pen = figure && window.matchMedia && canvas.getContext?.('2d');
-    if (!pen) return;
-    const own = 'FYNX calculation or schedule';
-    const names = new Map(c.sources.map(s => [s.id, s.name]));
-    const sets = c.datasets.map(d => ({name: d.name, from: d.sources.length ? d.sources.map(id => names.get(id)).filter(Boolean) : [own]}));
-    const middle = new Map();
-    sets.forEach((d, i) => d.from.forEach(n => middle.set(n, [...(middle.get(n) || []), i])));
-    // Order providers by the datasets they feed, so lines cross as little as possible.
-    const providers = [...middle].map(([name, at]) => [name, at.reduce((x, y) => x + y, 0) / at.length]).sort((x, y) => x[1] - y[1]).map(x => x[0]);
-    const links = sets.flatMap((d, to) => d.from.map(n => ({to, from: providers.indexOf(n)})));
-    const fromLabel = $('#trace-from'), toLabel = $('#trace-to');
-    const still = matchMedia('(prefers-reduced-motion: reduce)');
-    let width = 0, height = 0, active = 0, changed = 0, visible = true, frame = 0, held = false;
-    const edge = 6, top = 34, bottom = 40;
-    const x = (i, n) => edge + (width - edge * 2) * (n > 1 ? i / (n - 1) : .5);
-    const point = (l, t) => {
-      const a = x(l.from, providers.length), b = x(l.to, sets.length), u = 1 - t, h = height - top - bottom;
-      return [u * u * u * a + 3 * u * u * t * a + 3 * u * t * t * b + t * t * t * b, top + h * (3 * u * u * t * .42 + 3 * u * t * t * .58 + t * t * t)];
-    };
-    function label(node, text, at) {
-      node.textContent = text;
-      node.style.left = Math.max(0, Math.min(at - node.offsetWidth / 2, width - node.offsetWidth)) + 'px';
-    }
-    function choose(i, now = performance.now()) {
-      active = i;
-      changed = now;
-      const d = sets[i], first = Math.min(...d.from.map(n => providers.indexOf(n))), last = Math.max(...d.from.map(n => providers.indexOf(n)));
-      label(fromLabel, d.from.join(', '), (x(first, providers.length) + x(last, providers.length)) / 2);
-      label(toLabel, d.name, x(i, sets.length));
-      toLabel.href = catalogLink(d.name);
-    }
-    function draw(now) {
-      pen.clearRect(0, 0, width, height);
-      const grown = still.matches ? 1 : Math.min(1, (now - changed) / 700);
-      const step = width < 600 ? 6 : 7;
-      links.forEach((l, k) => {
-        const on = l.to === active, length = Math.hypot(x(l.from, providers.length) - x(l.to, sets.length), height), count = Math.round(length / step);
-        const drift = still.matches ? 0 : (now / (on ? 1400 : 5200) + k * .37) % 1;
-        pen.fillStyle = on ? '#8fe8c2' : '#fff';
-        for (let i = 0; i < count; i++) {
-          const t = (i + drift) / count;
-          if (on && t > grown) break;
-          pen.globalAlpha = on ? 1 : .24 + .3 * Math.abs(t - .5) * 2;
-          const [px, py] = point(l, t), r = on ? 2.2 : 1.1;
-          pen.fillRect(px - r / 2, py - r / 2, r, r);
-        }
-      });
-      const node = (at, y, on) => {
-        pen.globalAlpha = on ? 1 : .5;
-        pen.fillStyle = on ? '#8fe8c2' : '#fff';
-        pen.beginPath(); pen.arc(at, y, on ? 4 : 2, 0, 7); pen.fill();
-      };
-      providers.forEach((n, i) => node(x(i, providers.length), top - 4, sets[active].from.includes(n)));
-      sets.forEach((_, i) => node(x(i, sets.length), height - bottom + 4, i === active));
-    }
-    function run(now) {
-      frame = 0;
-      if (!held && now - changed > 3600) choose((active + 1) % sets.length, now);
-      draw(now);
-      if (visible && !still.matches && !document.hidden) frame = requestAnimationFrame(run);
-    }
-    const start = () => { if (!frame) frame = requestAnimationFrame(run); };
-    function size() {
-      const box = canvas.getBoundingClientRect(), scale = Math.min(window.devicePixelRatio || 1, 2);
-      width = box.width; height = box.height;
-      canvas.width = Math.round(width * scale); canvas.height = Math.round(height * scale);
-      pen.setTransform(scale, 0, 0, scale, 0, 0);
-      choose(active, changed);
-      draw(performance.now());
-    }
-    const nearest = e => {
-      const at = (e.clientX - canvas.getBoundingClientRect().left - edge) / (width - edge * 2);
-      const i = Math.max(0, Math.min(sets.length - 1, Math.round(at * (sets.length - 1))));
-      if (i !== active) { choose(i); if (still.matches) draw(performance.now()); }
-    };
-    figure.hidden = false;
-    size();
-    figure.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !e.target.closest('a')) { held = true; nearest(e); } });
-    figure.addEventListener('pointerleave', () => { held = false; });
-    canvas.addEventListener('click', nearest);
-    toLabel.addEventListener('focus', () => { held = true; });
-    toLabel.addEventListener('blur', () => { held = false; });
-    new ResizeObserver(size).observe(figure);
-    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) start(); }).observe(figure);
-    document.addEventListener('visibilitychange', start);
-    start();
-  }
-
   // Suggestions on the overview link straight to a dataset or provider.
   function lookup(c) {
     const field = $('#lookup'), panel = $('#matches'), form = field?.form;
     if (!field || !panel) return;
     const find = text => {
-      const want = text.toLowerCase().split(/\s+/).filter(Boolean);
-      const has = value => want.every(w => value.toLowerCase().includes(w));
+      const want = words(text), has = value => matches(value, want);
       const rank = name => name.toLowerCase().startsWith(want[0]) ? 0 : 1;
       const pick = (rows, by, make, n) => rows.filter(r => has(by(r))).sort((a, b) => rank(a.name) - rank(b.name)).slice(0, n).map(make);
       return [
-        ...pick(c.datasets, d => [d.name, d.id, d.description, ...(d.operations || []).map(o => o.route)].join(' '), d => ({name: d.name, note: STATUS[access(d)].label + ', ' + d.frequency.toLowerCase(), href: catalogLink(d.name)}), 5),
+        ...pick(c.datasets, d => [d.name, d.id, d.description, ...(d.operations || []).map(o => o.route)].join(' '), d => ({name: d.name, note: STATUS[access(d)].label + ', ' + d.frequency.toLowerCase(), href: datasetLink(d)}), 5),
         ...pick(c.sources, s => [s.name, s.provider, s.id].join(' '), s => ({name: s.name, note: 'Provider, ' + LICENSE[s.license].label.toLowerCase() + ' license', href: '/sources?provider=' + encodeURIComponent(s.id)}), 3)
       ];
     };
@@ -158,8 +70,9 @@
     });
     form.addEventListener('submit', e => {
       // A complete dataset name opens its entry; a complete provider name opens its terms.
-      const text = field.value.trim().toLowerCase(), source = c.sources.find(s => s.name.toLowerCase() === text);
-      if (source) { e.preventDefault(); location.href = '/sources?provider=' + encodeURIComponent(source.id); }
+      const text = field.value.trim().toLowerCase(), source = c.sources.find(s => s.name.toLowerCase() === text), dataset = c.datasets.find(d => d.name.toLowerCase() === text);
+      if (dataset) { e.preventDefault(); location.href = datasetLink(dataset); }
+      else if (source) { e.preventDefault(); location.href = '/sources?provider=' + encodeURIComponent(source.id); }
     });
   }
 
@@ -216,7 +129,8 @@
     const c = await json('/data/catalog.json?v=funds-1');
     const available = c.datasets.filter(d => d.status === 'available');
     const preview = available.filter(d=>access(d)==='preview').length;
-    trace(c);
+    window.FynxField?.start(c, { json, link: datasetLink });
+    chartTabs();
     lookup(c);
     $('#stats').innerHTML = [
       [c.datasets.length, 'Datasets in the catalog'],
@@ -226,7 +140,7 @@
     ].map(([n, l]) => `<div class="stat"><div class="n">${esc(n)}</div><div class="l">${esc(l)}</div></div>`).join('');
     $('#verified').textContent = fmtDate(c.verified);
     $('#available').innerHTML = ['market-hours','filings','options-analytics','fx-reference-rates'].map(id=>available.find(d=>d.id===id)).filter(Boolean).map(d => `
-      <div class="row"><div><h3><a href="${esc(catalogLink(d.name))}">${esc(d.name)}</a></h3><div class="desc">${esc(d.description)}</div></div>
+      <div class="row"><div><h3><a href="${esc(datasetLink(d))}">${esc(d.name)}</a></h3><div class="desc">${esc(d.description)}</div></div>
       <div class="meta">${esc(d.frequency)}</div><div class="badges">${badge(STATUS[access(d)].label, STATUS[access(d)].cls)}${detail(d)}</div></div>`).join('');
   }
 
@@ -248,12 +162,12 @@
       remember({q:field.value.trim(),category:cat,status,compare:[...selected].join(',')});
       compare();
       const rows = c.datasets.filter(d => (cat === 'all' || d.category === cat) && (status === 'all' || d.status === status || access(d) === status) &&
-        (!q || [d.name, d.id, d.api, ...(d.operations || []).map(op=>op.route), d.description, names[d.category], ...d.sources.map(s => src[s])].join(' ').toLowerCase().includes(q)));
+        (!q || matches([d.name, d.id, d.api, ...(d.operations || []).map(op=>op.route), d.description, names[d.category], ...d.sources.map(s => src[s])].join(' '), words(q))));
       $('#count').textContent = rows.length + (rows.length === 1 ? ' dataset' : ' datasets');
       $('#list').innerHTML = rows.length ? rows.map(d => {
         const st = STATUS[access(d)];
         const from = d.sources.length ? 'From ' + d.sources.map(id => `<a href="/sources?provider=${encodeURIComponent(id)}">${esc(src[id])}</a>`).join(', ') : 'FYNX calculation or schedule';
-        return `<div class="row"><div><h3>${esc(d.name)}</h3><div class="desc">${esc(d.description)}</div><div class="meta">${from}</div></div>
+        return `<div class="row"><div><h3><a href="${esc(datasetLink(d))}">${esc(d.name)}</a></h3><div class="desc">${esc(d.description)}</div><div class="meta">${from}</div></div>
           <div class="meta">${esc(names[d.category])}<br>${esc(d.frequency)}</div>
           <div class="badges">${badge(st.label, st.cls)}${d.api ? `<code>${esc(d.api)}</code>${detail(d,q)}` : ''}<button class="compare-btn" data-pick="${esc(d.id)}" type="button" aria-label="Compare ${esc(d.name)}" aria-pressed="${selected.has(d.id)}" ${selected.size>=4&&!selected.has(d.id)?'disabled':''}>${selected.has(d.id)?'✓ Selected':'+ Compare'}</button></div></div>`;
       }).join('') : '<div class="empty">No datasets match. <a href="/catalog">Clear filters</a></div>';
@@ -280,7 +194,7 @@
         <div class="compare-grid">${entries.map(d=>{
           const providers = d.sources.map(id=>c.sources.find(s=>s.id===id)).filter(Boolean);
           const scopes=[...new Set((d.operations||[]).map(op=>op.scope))];
-          return `<article><h3>${esc(d.name)}</h3>
+          return `<article><h3><a href="${esc(datasetLink(d))}">${esc(d.name)}</a></h3>
             <p>${esc(STATUS[access(d)].label)} · ${esc(d.frequency)}</p>
             <p>${providers.map(s=>`<a href="/sources?provider=${encodeURIComponent(s.id)}">${esc(s.name)} · ${esc(LICENSE[s.license].label)}</a>`).join('<br>') || 'FYNX calculation or schedule'}</p>
             ${scopes.length ? '<code>'+esc(scopes.join(', '))+'</code>' : '<strong>No public API</strong>'}
@@ -338,7 +252,7 @@
     function draw() {
       const exact = selected && q === selected.name.toLowerCase();
       remember({provider:exact ? selected.id : '',q:exact ? '' : $('#q').value.trim(),license:cls});
-      const rows = c.sources.filter(s => (cls === 'all' || s.license === cls) && (exact ? s.id === selected.id : !q || [s.name, s.provider, s.category].join(' ').toLowerCase().includes(q)));
+      const rows = c.sources.filter(s => (cls === 'all' || s.license === cls) && (exact ? s.id === selected.id : !q || matches([s.name, s.provider, s.category].join(' '), words(q))));
       $('#count').textContent = rows.length + (rows.length === 1 ? ' provider' : ' providers');
       $('#list').innerHTML = rows.length ? rows.map(s => {
         const l = LICENSE[s.license];
@@ -357,12 +271,11 @@
     draw();
   }
 
-  // ---- Status ----------------------------------------------------------------------------
-  async function statusPage() {
-    $('#list').textContent = 'Checking publication times…';
-    $('#overall').textContent = ''; $('#stats').replaceChildren(); $('#checked').textContent = '—';
-    const f = await json('/data/feeds.json?v=20261220-2');
-    // Use the small server summary. If it is unavailable, read the public snapshots.
+  // ---- Feeds ------------------------------------------------------------------------------
+  const FEED_STATE = { fresh: ['On schedule', 'b-ok'], late: ['Late', 'b-warn'], stale: ['Stale', 'b-bad'], unreachable: ['Unreachable', 'b-bad'], unknown: ['No timestamp', 'b-bad'] };
+  // Reads the small server summary. If it is unavailable, reads the public snapshots.
+  async function readFeeds(only) {
+    const all = (await json('/data/feeds.json?v=20261220-2')).feeds, feeds = only ? all.filter(f => f.id === only) : all;
     let checkedAt = Date.now(), snapshot = null;
     try {
       const response = await json('https://us-central1-fynx-c7a28.cloudfunctions.net/fynxDataStatus?site=' + encodeURIComponent(location.hostname));
@@ -373,7 +286,7 @@
       }
     } catch { /* Static hosting also works without the status service. */ }
     const now = Date.now();
-    const results = await Promise.all(f.feeds.map(async feed => {
+    const results = await Promise.all(feeds.map(async feed => {
       try {
         const result = snapshot?.get(feed.id);
         if (result?.state === 'unreachable') return { ...feed, state: 'unreachable' };
@@ -382,24 +295,89 @@
         const stale = result ? result.state === 'stale' : source.stale === true;
         if (!Number.isFinite(t) || t > now + 300000) return { ...feed, state: 'unknown' };
         const age = Math.max(0, now - t);
-        return { ...feed, updated: new Date(t).toLocaleString(), age, state: stale ? 'stale' : age <= feed.maxAgeMs ? 'fresh' : age <= feed.maxAgeMs * 4 ? 'late' : 'stale' };
+        return { ...feed, updated: new Date(t).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }), age, state: stale ? 'stale' : age <= feed.maxAgeMs ? 'fresh' : age <= feed.maxAgeMs * 4 ? 'late' : 'stale' };
       } catch { return { ...feed, state: 'unreachable' }; }
     }));
+    return { checkedAt, results };
+  }
+  const span = ms => ms < 5400000 ? Math.round(ms / 60000) + ' min' : ms < 172800000 ? Math.round(ms / 3600000) + ' hours' : Math.round(ms / 86400000) + ' days';
+  // Age against the feed's own limit. The mark is the limit; the end of the track is four times it.
+  const meter = r => r.age === undefined ? '' : `<div class="age ${FEED_STATE[r.state][1]}" style="--age:${Math.min(1, r.age / (r.maxAgeMs * 4)).toFixed(3)}"><i></i></div><div class="age-note">Late after ${span(r.maxAgeMs)}</div>`;
+
+  // ---- Status ----------------------------------------------------------------------------
+  async function statusPage() {
+    $('#list').textContent = 'Checking publication times…';
+    $('#overall').textContent = ''; $('#stats').replaceChildren(); $('#checked').textContent = '—';
+    const { checkedAt, results } = await readFeeds();
     const n = s => results.filter(r => r.state === s).length;
     const bad = n('stale') + n('unreachable') + n('unknown');
     $('#overall').innerHTML = bad ? badge(bad + (bad === 1 ? ' feed needs attention' : ' feeds need attention'), 'b-bad') : n('late') ? badge('Some feeds are running late', 'b-warn') : badge('All feeds on schedule', 'b-ok');
-    $('#checked').textContent = new Date(checkedAt).toLocaleString();
+    $('#checked').textContent = new Date(checkedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
     $('#stats').innerHTML = [[n('fresh'), 'On schedule'], [n('late'), 'Running late'], [n('stale'), 'Stale'], [n('unreachable') + n('unknown'), 'Unverified']]
       .map(([v, l]) => `<div class="stat"><div class="n">${v}</div><div class="l">${l}</div></div>`).join('');
-    const label = { fresh: ['On schedule', 'b-ok'], late: ['Late', 'b-warn'], stale: ['Stale', 'b-bad'], unreachable: ['Unreachable', 'b-bad'], unknown: ['No timestamp', 'b-bad'] };
     const order = { stale: 0, unreachable: 0, unknown: 0, late: 1, fresh: 2 };
     $('#list').innerHTML = results.sort((a, b) => order[a.state] - order[b.state]).map(r => `
-      <div class="row"><div><h3>${esc(r.name)}</h3><div class="desc">Used by ${esc(r.products.join(', '))}</div></div>
-      <div class="meta">${r.every === 'nightly' ? 'Nightly' : 'Every ' + esc(r.every)}<br>${r.age !== undefined ? 'Updated ' + esc(ago(r.age)) + '<br>' + esc(r.updated) : '—'}</div>
-      <div class="badges">${badge(...label[r.state])}</div></div>`).join('');
+      <div class="row feed"><div><h3>${esc(r.name)}</h3><div class="desc">Used by ${esc(r.products.join(', '))}</div></div>
+      <div class="meta">${r.age !== undefined ? 'Updated ' + esc(ago(r.age)) + '<br>' + esc(r.updated) : 'No publication time'}<br>${r.every === 'nightly' ? 'Scheduled nightly' : 'Scheduled every ' + esc(r.every.replace(/^1 /, ''))}</div>
+      <div class="feed-state">${badge(...FEED_STATE[r.state])}${meter(r)}</div></div>`).join('');
   }
 
-  const run = { overview, catalog: catalogPage, sources: sourcesPage, status: statusPage }[page];
+  // ---- Charts ----------------------------------------------------------------------------
+  // Load a chart when it is about to be seen, so the first screen stays light.
+  function chart(el, kind) {
+    if (!window.FynxCharts) return;
+    el.dataset.shown = kind;
+    window.FynxCharts.mount(el, kind, json);
+  }
+  function chartTabs() {
+    const box = $('#live'), panel = $('#live-chart');
+    if (!box || !panel || !window.FynxCharts) return;
+    const more = $('#live-more'), tabs = [...box.querySelectorAll('[data-kind]')];
+    function pick(tab) {
+      tabs.forEach(t => t.setAttribute('aria-pressed', String(t === tab)));
+      more.href = tab.dataset.href; more.textContent = 'About this dataset →';
+      if (panel.dataset.shown !== tab.dataset.kind) chart(panel, tab.dataset.kind);
+    }
+    tabs.forEach(t => t.addEventListener('click', () => pick(t)));
+    box.hidden = false;
+    soon(panel, () => { if (!panel.dataset.shown) pick(tabs[0]); });
+  }
+  function soon(el, run) {
+    if (!window.IntersectionObserver) return run();
+    const watch = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { watch.disconnect(); run(); } }, { rootMargin: '400px' });
+    watch.observe(el);
+  }
+
+  // ---- Dataset ---------------------------------------------------------------------------
+  async function datasetPage() {
+    const plot = $('[data-chart]'), feed = $('[data-feed]');
+    if (plot) soon(plot, () => chart(plot, plot.dataset.chart));
+    const route = $('#route'), ops = [...document.querySelectorAll('.op')], langs = $('#langs');
+    let lang = 'curl';
+    const draw = () => {
+      ops.forEach(op => {
+        op.hidden = !!route && op.dataset.op !== route.value;
+        op.querySelectorAll('[data-lang]').forEach(block => { block.hidden = block.dataset.lang !== lang; });
+      });
+    };
+    if (ops.length) {
+      if (route) {
+        const wanted = params.get('route');
+        if (ops.some(op => op.dataset.op === wanted)) route.value = wanted;
+        route.closest('.toolbar').hidden = false;
+        route.addEventListener('change', () => { remember({ route: route.value }); draw(); });
+      }
+      langs.hidden = false;
+      chips(langs, [{ id: 'curl', name: 'cURL' }, { id: 'js', name: 'JavaScript' }, { id: 'python', name: 'Python' }], v => { lang = v; draw(); });
+      draw();
+    }
+    if (feed) {
+      const { results: [r] } = await readFeeds(feed.dataset.feed);
+      if (r) feed.innerHTML = badge(...FEED_STATE[r.state]) + (r.age === undefined ? '' : ` <span class="muted">Updated ${esc(ago(r.age))}</span>`);
+    }
+  }
+
+  const run = { overview, catalog: catalogPage, sources: sourcesPage, status: statusPage, dataset: datasetPage }[page];
   async function load() {
     const retry = $('#recheck');
     if (retry) retry.disabled = true;
@@ -411,21 +389,21 @@
   }
   if (run) load();
   $('#recheck')?.addEventListener('click', load);
-  for (const block of document.querySelectorAll('.docs pre')) {
+  for (const block of document.querySelectorAll('.docs pre, .op pre')) {
     const button = document.createElement('button');
     button.type = 'button'; button.className = 'btn copy-action';
     button.textContent = 'Copy example';
     button.addEventListener('click', async () => {
       try {
-        await navigator.clipboard.writeText(block.textContent);
+        await navigator.clipboard.writeText((block.querySelector('code') || block).textContent);
         button.textContent = 'Copied';
       } catch {
-        const range = document.createRange(); range.selectNodeContents(block);
+        const range = document.createRange(); range.selectNodeContents(block.querySelector('code') || block);
         const selection = getSelection(); selection.removeAllRanges(); selection.addRange(range);
         button.textContent = 'Example selected. Use Copy.';
       }
       setTimeout(() => {button.textContent = 'Copy example';},2400);
     });
-    block.after(button);
+    if (block.dataset.lang) { block.append(button); button.classList.add('in-code'); } else block.after(button);
   }
 })();

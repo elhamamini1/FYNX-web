@@ -34,6 +34,50 @@ test('catalog filters survive reload and link to a specific provider', async t =
   assert.ok(detail.document.querySelector('details[open] .channels').textContent.includes('Developer API'));
 });
 
+test('search matches every word in any order', async t => {
+  const w = await page(t, '/catalog?q=rates%20ecb');
+  const names = [...w.document.querySelectorAll('#list h3')].map(h => h.textContent);
+  assert.ok(names.includes('FX reference rates'));
+  assert.ok(names.length < catalog.datasets.length);
+});
+
+test('every dataset has a page with its terms and a complete request for each route', async t => {
+  const spec = JSON.parse(fs.readFileSync(path.join(__dirname, '../api/openapi.json'), 'utf8'));
+  const sitemap = read('sitemap.xml');
+  for (const d of catalog.datasets) {
+    const { window: w } = new JSDOM(read(`datasets/${d.id}.html`));
+    t.after(() => w.close());
+    const doc = w.document;
+    assert.equal(doc.querySelector('h1').textContent, d.name);
+    assert.ok(sitemap.includes(`/datasets/${d.id}</loc>`), d.id);
+    for (const id of d.sources) assert.ok(doc.querySelector(`a[href="/sources?provider=${id}"]`), `${d.id}: ${id}`);
+    assert.deepEqual([...doc.querySelectorAll('.op')].map(o => o.dataset.op), d.operations.map(o => o.route));
+    for (const o of d.operations) {
+      const code = doc.querySelector(`[data-op="${o.route}"] [data-lang=curl] code`).textContent;
+      const example = spec.paths['/v1/' + o.route].post.requestBody.content['application/json'].example;
+      assert.deepEqual(JSON.parse(code.match(/-d '(.*)'$/s)[1]), example, o.route);
+    }
+    for (const a of doc.querySelectorAll('a[href^="/datasets/"]')) assert.ok(catalog.datasets.some(x => '/datasets/' + x.id === a.getAttribute('href')));
+  }
+});
+
+test('a dataset page switches route and language and shows its feed state', async t => {
+  const w = await page(t, '/datasets/indicators?route=indicators%2Frsi');
+  const shown = () => [...w.document.querySelectorAll('.op:not([hidden])')].map(o => o.dataset.op);
+  assert.deepEqual(shown(), ['indicators/rsi']);
+  w.document.querySelector('[data-v=python]').click();
+  assert.deepEqual([...w.document.querySelectorAll('.op:not([hidden]) pre:not([hidden])')].map(p => p.dataset.lang), ['python']);
+  const picker = w.document.querySelector('#route');
+  picker.value = 'indicators/macd'; picker.dispatchEvent(new w.Event('change'));
+  assert.deepEqual(shown(), ['indicators/macd']);
+  assert.equal(new URL(w.location.href).searchParams.get('route'), 'indicators/macd');
+  const cot = await page(t, '/datasets/cot', url => {
+    if (url.includes('fynxDataStatus')) throw Error('Offline');
+    return { generatedAt: new Date(Date.now() - 5400000).toISOString() };
+  });
+  assert.match(cot.document.querySelector('[data-feed]').textContent, /On schedule.*Updated 1 h ago/);
+});
+
 test('status rejects future timestamps, shows failures and can recheck via public snapshots', async t => {
   let offline = false, fallbacks = 0;
   const w = await page(t, '/status', url => {

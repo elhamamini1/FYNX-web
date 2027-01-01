@@ -1,0 +1,53 @@
+name: Restart late data feeds
+# GitHub starts the 15-minute feed schedules only a few times a day. Whenever another scheduled job finishes,
+# or main receives a push, this reads when each feed last published and starts its regular job if it is late.
+# It uses only the repository token, never calls a data provider, and publishes nothing itself.
+on:
+  workflow_run:
+    workflows:
+      - 'FYNX API status monitor'
+      - 'Live domain and redirect check'
+      - 'Publish FYNX Intelligence'
+      - 'Publish FYNX research'
+      - 'Refresh world billionaires'
+      - 'Refresh Crypto Desk data'
+      - 'Refresh finance data'
+      - 'Refresh Screener fundamentals'
+      - 'Refresh insider purchases'
+      - 'Refresh investing data'
+      - 'Refresh SEC filing archive'
+      - 'Refresh Market Discovery'
+      - 'Refresh private rounds and IPO calendar'
+      - 'Refresh public market research'
+      - 'Record FYNX research scores'
+      - 'SEC filing wires'
+      - 'Refresh trade flows'
+      - 'Translate multilingual pages'
+    types: [completed]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: feed-backstop
+  cancel-in-progress: false
+
+jobs:
+  restart-late-feeds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      # Always the reviewed code on the default branch, never the branch that triggered the run.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: scripts/feed-backstop.cjs
+          sparse-checkout-cone-mode: false
+      - run: node scripts/feed-backstop.cjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.repository.default_branch }}

@@ -11,9 +11,11 @@
 <meta property="og:url" content="https://data.fynxfinanceworld.com/">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/site.css?v=20261231-suite-1">
-<link rel="stylesheet" href="/assets/institutional.css?v=20261231-suite-1">
-<script src="/assets/site.js?v=20261231-suite-1" defer></script>
+<link rel="stylesheet" href="/assets/site.css?v=20261231-data-2">
+<link rel="stylesheet" href="/assets/institutional.css?v=20261231-data-2">
+<script src="/assets/field.js?v=20261231-data-2" defer></script>
+<script src="/assets/charts.js?v=20261231-data-2" defer></script>
+<script src="/assets/site.js?v=20261231-data-2" defer></script>
 </head>
 <body data-suite="data" data-page="overview">
 <!-- header:start -->
@@ -37,13 +39,25 @@
           <div id="matches" class="matches" role="region" aria-label="Matching datasets and sources" hidden></div>
         </form>
       </div>
-      <figure class="trace" id="trace" hidden>
+      <figure class="field-art" id="field" hidden>
         <canvas aria-hidden="true"></canvas>
-        <figcaption><span id="trace-from"></span><a id="trace-to" href="/catalog"></a></figcaption>
+        <div class="field-bar"><div class="scenes" role="group" aria-label="Choose a picture"></div><button class="pause" type="button" aria-label="Pause animation" aria-pressed="false"></button></div>
+        <figcaption></figcaption>
       </figure>
     </div>
   </div>
   <div class="totals"><div class="wrap" id="stats" aria-live="polite"><p>Loading catalog…</p></div></div>
+  <section class="wrap live" id="live" aria-labelledby="live-title" hidden>
+    <div class="section-head"><h2 id="live-title">Read straight from the feeds</h2>
+      <a class="plainlink" id="live-more" href="/datasets/yield-curve">About this dataset →</a>
+    </div>
+    <div class="chips" role="group" aria-label="Choose a chart">
+      <button class="chip" type="button" data-kind="curve" data-href="/datasets/yield-curve" aria-pressed="true">Yield curves</button>
+      <button class="chip" type="button" data-kind="positioning" data-href="/datasets/cot" aria-pressed="false">Futures positioning</button>
+      <button class="chip" type="button" data-kind="policy" data-href="/datasets/policy-rates" aria-pressed="false">Policy rates</button>
+    </div>
+    <div class="chart" id="live-chart"></div>
+  </section>
   <section class="wrap directory" aria-labelledby="now">
     <div class="section-head"><h2 id="now">From dataset to API request</h2>
       <a class="plainlink" href="/catalog?status=available">All documented datasets →</a>
