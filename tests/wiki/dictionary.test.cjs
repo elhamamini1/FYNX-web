@@ -84,3 +84,9 @@ test('the topic shelf works as plain links and every cover exists',()=>{
   for (const [i,t] of TOPICS.entries()) { assert.equal(links[i].getAttribute('href'),records.get(t.slug).href); assert(fs.statSync(path.join(__dirname,'../..',t.art)).size<70*1024,t.slug); assert(links[i].querySelector('.sr').textContent); }
   assert(!/most read|trending|popular/i.test(doc.textContent));
 });
+
+test('the Wiki covers the finance industry only: every news desk it links to is a finance desk',()=>{
+  const finance='earnings-news banking business personal-finance private-equity venture-capital investing financial-advisors economics stocks markets commodities forex crypto-news fintech insurance real-estate retirement taxes bank-regulation central-banks federal-reserve small-business history'.split(' ');
+  const desks=rows.filter(r=>r.kind==='news').map(r=>r.href.replace('/news/',''));
+  assert.deepEqual(desks.filter(d=>!finance.includes(d)),[]);
+});
