@@ -171,14 +171,34 @@
   // Carry estimate widget (assets/js/rate-carry.js) listens for this.
   document.dispatchEvent(new CustomEvent('fynx:rate-difference',{detail:{base:base.currency,quote:quote.currency,baseRate:valid?a.value:undefined,quoteRate:valid?b.value:undefined}}));
  }
+ async function service(){
+  const response=await fetch(`https://us-central1-fynx-c7a28.cloudfunctions.net/webMacroData?kind=${kind}`,{signal:AbortSignal.timeout(55000)});
+  if(!response.ok)throw new Error('Source unavailable');
+  return response.json();
+ }
+ // When the BIS service is stale or down, use the Macro Desk snapshot if it was retrieved later.
+ async function currentRates(){
+  let data=null,failure=null;
+  try{data=await service();}catch(error){failure=error;}
+  if(data&&data.cacheStatus!=='stale')return data;
+  try{
+   const response=await fetch('https://raw.githubusercontent.com/elhamamini1/FYNX-web/macro-data/desk.json',{signal:AbortSignal.timeout(20000)});
+   if(!response.ok)throw new Error('Snapshot unavailable');
+   const saved=(await response.json())?.rates,time=Date.parse(saved?.retrievedAt),known=Array.isArray(data?.rows)?data.rows:[];
+   const good=Array.isArray(saved?.rows)&&economies.every(e=>saved.rows.some(r=>r?.area===e.area&&Number.isFinite(r.value)&&validRateDate(r.observationDate)));
+   if(good&&!saved.stale&&time<=Date.now()+300000&&!(time<=Date.parse(data?.fetchedAt))&&!(time<Date.parse(dataset?.fetchedAt))){
+    return {kind,cacheStatus:'snapshot',fetchedAt:saved.retrievedAt,rows:saved.rows.map(r=>({source:'BIS',definition:'',url:`https://data.bis.org/topics/CBPOL/BIS%2CWS_CBPOL%2C1.0/D.${r.area}`,...known.find(k=>k?.area===r.area),...r}))};
+   }
+  }catch{ /* Keep the service's own answer. */ }
+  if(data)return data;
+  throw failure;
+ }
  async function load(){
   // Keep keyboard focus on Check data while a retry is in progress.
   if(refresh.getAttribute('aria-disabled')==='true')return;
   refresh.setAttribute('aria-disabled','true');rows.setAttribute('aria-busy','true');status.textContent='Checking published observations…';status.classList.remove('macro-warning');
   try{
-   const response=await fetch(`https://us-central1-fynx-c7a28.cloudfunctions.net/webMacroData?kind=${kind}`,{signal:AbortSignal.timeout(55000)});
-   if(!response.ok)throw new Error('Source unavailable');
-   const data=await response.json();
+   const data=kind==='rates'?await currentRates():await service();
    // Verify retrieval time before replacing a usable snapshot or formatting its label.
    if(!Array.isArray(data?.rows)||typeof data.fetchedAt!=='string'||!Number.isFinite(Date.parse(data.fetchedAt)))throw new Error('Invalid response');
    dataset=data;refreshFailed=false;render();

@@ -20,6 +20,33 @@ test('ECB, MOF and BoE parsers', () => {
   const boe = P.parseBoE('DATE,IUDSNPY,IUDMNPY,IUDLNPY\n06 Nov 2026,4.77,5.11,5.42\n');
   assert.deepEqual(boe, [{date: '2026-11-06', values: {'5Y': 4.77, '10Y': 5.11, '20Y': 5.42}}]);
 });
+test('the Treasury curve survives the first days of January, before the new yearly file exists', async () => {
+  const csv = 'Date,"1 Mo","3 Mo","6 Mo","1 Yr","2 Yr","5 Yr","10 Yr","30 Yr"\n12/31/2026,4.37,4.46,4.66,4.82,4.98,5.04,5.21,5.59\n01/05/2026,1,1,1,1,1,1,1,1\n';
+  const text = async url => { if (url.includes('/2027/')) throw new Error('HTTP 404'); return csv; };
+  assert.deepEqual((await P.fetchTreasury(Date.parse('2027-01-01T01:00:00Z'), text)).map(r => r.date), ['2026-12-31']);
+  await assert.rejects(P.fetchTreasury(Date.parse('2027-01-09T01:00:00Z'), text), /404/, 'after the first week it is a real failure');
+  await assert.rejects(P.fetchTreasury(Date.parse('2027-01-02T01:00:00Z'), async () => { throw new Error('HTTP 500'); }), /500/, 'the old file is still required');
+});
+test('policy rates fall back to the BIS bulk file without going backwards', async () => {
+  const { parseBulk } = require('../../scripts/refresh-positioning.cjs');
+  const now = Date.parse('2026-12-31T12:00:00Z'), areas = ['US', 'XM', 'GB', 'JP', 'CH', 'CA', 'AU', 'NZ'];
+  const text = ['FREQ:Frequency,REF_AREA:Reference area,TIME_PERIOD:Time period or range,OBS_VALUE:Observation Value', ...areas.flatMap(a => [`D: Daily,${a}: Name,2026-12-21,4`, `D: Daily,${a}: Name,2026-12-22,3.75`, `D: Daily,${a}: Name,2026-12-23,`, `M: Monthly,${a}: Name,2026-11,9`]), 'D: Daily,BR: Brazil,2026-12-22,15'].join('\n');
+  const bulk = async () => P.latestRates(parseBulk(text, { freq: 'D', since: '2026-09-01' }), now);
+  const old = { stale: true, retrievedAt: '2026-12-23T06:11:12.386Z', rows: areas.map(area => ({ area, value: 4, observationDate: '2026-12-15' })) };
+  const down = async () => { throw new Error('HTTP 503'); }, unused = async () => assert.fail('bulk file not needed');
+
+  const fresh = await P.fetchRates(now, old, { service: async () => old, bulk });
+  assert.deepEqual([fresh.stale, fresh.rows.length, fresh.rows[0]], [false, 8, { area: 'AU', value: 3.75, observationDate: '2026-12-22' }]);
+  const live = { ...old, stale: false };
+  assert.equal(await P.fetchRates(now, fresh, { service: async () => live, bulk: unused }), live, 'a current service wins');
+  assert.equal(await P.fetchRates(now + 3600000, fresh, { service: down, bulk: unused }), fresh, 'read at most every six hours');
+  assert.equal((await P.fetchRates(now + 8 * 3600000, fresh, { service: down, bulk: down })).stale, false);
+  assert.equal((await P.fetchRates(now + 72 * 3600000, fresh, { service: down, bulk: down })).stale, true);
+  const ahead = { ...old, rows: old.rows.map(r => ({ ...r, observationDate: '2026-12-29' })) };
+  assert.equal(await P.fetchRates(now, null, { service: async () => ahead, bulk }), ahead, 'never an older observation');
+  await assert.rejects(P.fetchRates(now, null, { service: down, bulk: down }), /503/);
+  assert.throws(() => P.latestRates([{ REF_AREA: 'US', TIME_PERIOD: '2026-12-22', OBS_VALUE: '4' }], now), /1 of 8/);
+});
 test('Fed odds follow the futures-implied change', () => {
   const hold = P.fedOdds({meeting: '2026-12-09', effr: 3.88, prices: {'ZQZ26.CBT': 100 - 3.88}});
   assert.equal(hold.hold, 100); assert.equal(hold.cut, 0);

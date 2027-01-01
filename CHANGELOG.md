@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-31: Macro Desk policy rates during the BIS outage
+
+- The Macro Desk job reads daily policy rates from the BIS data portal file when the FYNX rates service is stale or down. It does so at most every six hours and never replaces an observation with an older one.
+- The Interest rates page uses that snapshot when it is newer than the service's saved copy. If both are unavailable, the earlier warnings stay.
+- The U.S. yield curve keeps refreshing in the first week of January, before the Treasury publishes its new yearly file.
+- The homepage loads the current header script version, which clears two failing checks.
+- Files: `scripts/refresh-macro-desk.cjs`, `assets/js/macro-data.js`. Tests: `tests/macro/macro-desk.test.cjs`, `scripts/test-public-rates-status.cjs`.
+
 ## 2026-12-31: FYNX Data first screen, dataset pages and live charts
 
 - First screen: one field of points forms the FYNX Data mark, the source map and the U.S. Treasury curve. The last two are drawn from the catalog and the Macro Desk feed. It can be paused, and it stays still when the device asks for reduced motion.

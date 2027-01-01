@@ -29,7 +29,8 @@ for (const [kind, page, rows, expectedFigure] of cases) {
       const requests = [];
       const { document, Event } = dom.window;
       dom.window.AbortSignal.timeout = () => new dom.window.AbortController().signal;
-      dom.window.fetch = url => new Promise(resolve => requests.push({ url, resolve }));
+      // The Macro Desk snapshot is the second source for rates. Here it is down as well.
+      dom.window.fetch = url => url.includes('/macro-data/desk.json') ? Promise.reject(new Error('offline')) : new Promise(resolve => requests.push({ url, resolve }));
       dom.window.eval(source);
       assert.equal(requests.length, 1);
       assert.equal(new URL(requests[0].url).searchParams.get('kind'), kind);

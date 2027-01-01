@@ -72,3 +72,30 @@ test('shared script leaves the separate World Bank comparison available, includi
  assert.ok(values.includes('2%'));
  assert.equal(app.pairs.length,0);
 });
+
+test('a stale or failed service uses a newer Macro Desk snapshot, and only a newer one',async t=>{
+ const areas=['US','XM','GB','JP','CH','CA','AU','NZ'],now=Date.now(),iso=ms=>new Date(ms).toISOString();
+ const day=iso(now-3*86400000).slice(0,10),old=iso(now-9*86400000);
+ const snapshot=(extra={})=>({rates:{retrievedAt:iso(now-3600000),stale:false,rows:areas.map(area=>({area,value:area==='US'?4:1,observationDate:day})),...extra}});
+ const served={fetchedAt:old,cacheStatus:'stale',rows:areas.map(area=>({area,value:3,observationDate:old.slice(0,10),definition:'Target range midpoint'}))};
+ const visit=async(service,saved)=>{
+  const dom=new JSDOM(read('tools/interest-rates.html'),{url:'https://www.fynxfinanceworld.com/tools/interest-rates.html',runScripts:'outside-only'}),w=dom.window;
+  t.after(()=>w.close());
+  Object.defineProperty(w.AbortSignal,'timeout',{value:()=>new w.AbortController().signal,configurable:true});
+  w.fetch=async url=>{const body=url.includes('desk.json')?saved:service;return {ok:!!body,json:async()=>body};};
+  w.eval(read('assets/js/macro-data.js'));await flush();await flush();
+  return {gap:w.document.getElementById('rateDifference').textContent,dates:w.document.getElementById('differenceDates').textContent,status:w.document.getElementById('macroStatus').textContent,cards:w.document.getElementById('macroRows').textContent};
+ };
+ const fresh=await visit(served,snapshot());
+ assert.equal(fresh.gap,'3.000 percentage points');
+ assert.match(fresh.status,/^Retrieved /);
+ assert.doesNotMatch(fresh.dates,/previously retrieved/);
+ assert.match(fresh.cards,/Target range midpoint/,'keeps the published definition');
+ assert.equal((await visit(null,snapshot())).gap,'3.000 percentage points');
+ for(const saved of [null,snapshot({stale:true}),snapshot({retrievedAt:iso(now-10*86400000)}),snapshot({rows:[]})]){
+  const kept=await visit(served,saved);
+  assert.equal(kept.gap,'0.000 percentage points');
+  assert.match(kept.status,/^Refresh unavailable/);
+ }
+ assert.equal((await visit({...served,cacheStatus:'cached'},snapshot())).gap,'0.000 percentage points','a current service is used as is');
+});
