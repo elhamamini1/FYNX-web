@@ -51,6 +51,45 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const make = (tag, props = {}, text) => { const el = Object.assign(document.createElement(tag), props); if (text !== undefined) el.textContent = text; return el; };
 
+  // One worked example per organization type, calculated by the API's own code (api/live-engine.js).
+  const usd = v => (Number(v) < 0 ? '-$' : '$') + Math.abs(Number(v)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const EXAMPLES = {
+    bank: ['finance/loan-payment', { principal: '250000', annual_rate_percent: '6.5', term_months: 360 }, 'A $250,000 loan at 6.5% over 30 years', r => [usd(r.monthly_payment), 'monthly payment', [['Total interest', usd(r.total_interest)], ['Total paid', usd(r.total_paid)]]]],
+    hedge_fund: ['options/payoff', { legs: [{ type: 'call', side: 'long', strike: '100', premium: '5' }, { type: 'call', side: 'short', strike: '110', premium: '2' }] }, 'A 100/110 call spread bought for $3 a share', r => [usd(r.max_profit), 'maximum profit per contract', [['Maximum loss', usd(r.max_loss)], ['Break-even price', usd(r.break_even_prices[0])]]]],
+    asset_manager: ['portfolio/drawdown', { equity: ['1000000', '1042000', '1018000', '965000', '1003000', '1071000'], periods_per_year: 12 }, 'Six month-end values of a $1 million portfolio', r => [r.max_drawdown_percent + '%', 'largest fall from a peak', [['Total return', r.total_return_percent + '%'], ['Fall in money', usd(r.max_drawdown)]]]],
+    private_equity: ['finance/cagr', { start_value: '40000000', end_value: '92000000', years: '5' }, 'A $40 million stake worth $92 million after five years', r => [r.cagr_percent + '%', 'compound yearly return', [['Multiple', Number(r.growth_multiple).toFixed(2) + '×'], ['Total return', r.total_return_percent + '%']]]],
+    broker: ['plan/evaluate', { direction: 'long', account_balance: '10000', risk_percent: '3', entry_price: '1.0850', stop_loss_price: '1.0820', take_profit_price: '1.0940', value_per_point: '100000', lot_step: '0.01', rules: { max_risk_percent: '2', min_reward_risk: '1.5' } }, 'A client risks 3% on EUR/USD against their own 2% limit', r => [{ go: 'Go', caution: 'Caution', no_go: 'No-go' }[r.verdict], 'verdict before the order', [['Risk in this trade', r.position.risk_percent + '%'], ['Reward to risk', r.position.reward_to_risk]]]],
+    prop_trading: ['prop', null, 'A $100,000 evaluation: up $2,000, then down $4,500 in one day', r => [usd(r.metrics.daily_remaining), 'left before the daily limit', [['Daily limit used', Number(r.metrics.daily_used_percent).toFixed(1) + '%'], ['Account status', r.status === 'active' ? 'Active' : r.status]]]],
+    fintech: ['risk/position-size', { instrument_type: 'forex', symbol: 'EURUSD', account_currency: 'USD', contract_size: '100000', quote_to_account_rate: '1', lot_step: '0.01', minimum_lot: '0.01', account_balance: '25000', risk_percent: '1', entry_price: '1.0850', stop_loss_price: '1.0810', direction: 'long' }, 'A user risks 1% of $25,000 with a 40 pip stop', r => [r.position_size + ' lots', 'EUR/USD position size', [['Risk budget', usd(r.risk_amount)], ['Risk after rounding down', usd(r.actual_risk_amount)]]]],
+    research: ['indicators/rsi', { values: [44.34, 44.09, 44.15, 43.61, 44.33, 44.83, 45.1, 45.42, 45.84, 46.08, 45.89, 46.03, 45.61, 46.28, 46.28, 46], period: 14, decimals: 2 }, 'Sixteen closing prices, 14-period RSI', r => [r.latest.values, 'relative strength index', [['Method', 'Wilder smoothing'], ['Prices read', String(r.count)]]]],
+    ai_company: ['finance/compound-growth', { principal: '10000', annual_rate_percent: '7', years: 10, compounds_per_year: 12, contribution_per_period: '200' }, 'Model asks: $10,000 at 7% plus $200 a month for 10 years', r => [usd(r.future_value), 'exact answer for the model to use', [['Paid in', usd(r.total_contributed)], ['Growth', usd(r.total_growth)]]]],
+    software: ['finance/trade-pnl', { direction: 'long', entry_price: '1.0850', exit_price: '1.0910', quantity: '1', contract_size: '100000', fees: '7', risk_amount: '300' }, 'One closed EUR/USD trade, 60 pips, $7 in fees', r => [usd(r.net_pnl), 'net profit', [['Before fees', usd(r.gross_pnl)], ['Multiple of risk', r.r_multiple + 'R']]]]
+  };
+  function evaluation(live) {
+    const rules = live.rules.rules({ name: 'Evaluation', starting_balance: '100000', daily_loss_percent: '5', max_loss_percent: '10', profit_target_percent: '8', max_loss_type: 'static', min_trading_days: 5, reset_hour_utc: 22 });
+    let account = live.rules.account(rules, '2026-11-02T08:00:00Z');
+    [['2000', '10:00'], ['-4500', '14:00']].forEach(([pnl, time], i) => {
+      const at = `2026-11-02T${time}:00Z`;
+      account = live.rules.event(account, rules, { sequence: i + 1, event_type: 'closed_trade', realized_pnl: pnl, unrealized_pnl_after: '0', open_position_count: 0, timestamp: at }, Date.parse(at));
+    });
+    return account;
+  }
+  function workedExample(id) {
+    const live = window.FynxLive, example = EXAMPLES[id];
+    if (!live || !example) return null;
+    const [route, body, question, view] = example;
+    let result;
+    if (route === 'prop') result = evaluation(live);
+    else { const out = live.run(route, body); if (out.status !== 200) return null; result = out.result; }
+    const [value, label, rows] = view(result);
+    const card = make('div', { className: 'ent-example' });
+    card.append(make('p', {}, question), make('strong', { className: value === 'No-go' ? 'is-bad' : '' }, value), make('span', {}, label));
+    const list = make('dl');
+    for (const [k, v] of rows) { const row = make('div'); row.append(make('dt', {}, k), make('dd', {}, v)); list.append(row); }
+    card.append(list, route === 'prop' ? make('a', { href: '/api/prop-firm' }, 'See the rules engine') : make('a', { href: '/api/?endpoint=' + encodeURIComponent(route) + '#request-builder' }, 'Run this endpoint'));
+    return card;
+  }
+
   // ----- header menu -----
   function setupMenu() {
     const header = $('[data-ent-header]'), btn = $('[data-ent-menu]');
@@ -69,10 +108,10 @@
       b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'panel-' + s.id); b.setAttribute('aria-selected', String(i === 0)); b.tabIndex = i === 0 ? 0 : -1;
       const panel = make('div', { className: 'ent-solution', id: 'panel-' + s.id });
       panel.setAttribute('role', 'tabpanel'); panel.setAttribute('aria-labelledby', b.id); panel.hidden = i !== 0; panel.tabIndex = 0;
-      const left = make('div'); left.append(make('h3', {}, s.title), make('p', {}, s.text), make('p', { className: 'ent-uses' }, 'Uses: ' + s.built));
+      const left = make('div'), example = workedExample(s.id); left.append(make('h3', {}, s.title), make('p', {}, s.text), make('p', { className: 'ent-uses' }, 'Uses: ' + s.built));
       const list = make('ul');
       for (const [k, v] of s.uses) { const li = make('li'); li.append(make('b', {}, k), make('span', {}, v)); list.append(li); }
-      panel.append(left, list); panels.append(panel); tabs.append(b);
+      panel.append(left, list); if (example) { panel.classList.add('has-example'); panel.append(example); } panels.append(panel); tabs.append(b);
       return b;
     });
     const select = i => buttons.forEach((b, j) => { const on = i === j; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; $('#' + b.getAttribute('aria-controls')).hidden = !on; });
@@ -107,6 +146,15 @@
       note.textContent = ratio >= 4.5 ? `Header text contrast ${ratio.toFixed(1)}:1 — readable.` : `Header text contrast ${ratio.toFixed(1)}:1 — below the 4.5:1 accessibility guideline. Choose a darker or lighter color.`;
     };
     form.addEventListener('input', update); update();
+    const calculator = $('[data-wl-calculator]'), result = $('[data-wl-result]'), label = $('[data-wl-label]');
+    calculator.addEventListener('submit', e => {
+      e.preventDefault();
+      const [amount, rate, years] = ['amount', 'rate', 'years'].map(id => $('#wl-' + id).value);
+      const out = window.FynxLive?.run('finance/compound-growth', { principal: String(Number(amount)), annual_rate_percent: String(Number(rate)), years: Number(years), compounds_per_year: 1 });
+      if (!out) { label.textContent = 'The calculator did not load. Reload the page to try again.'; result.textContent = ''; return; }
+      label.textContent = out.status === 200 ? `Value after ${years} ${years === '1' ? 'year' : 'years'}, compounded yearly` : out.error.message;
+      result.textContent = out.status === 200 ? Number(out.result.future_value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '';
+    });
   }
 
   // ----- inquiry form -----
@@ -175,6 +223,123 @@
       } finally { submit.disabled = false; submit.textContent = 'Send inquiry'; }
     });
     submit.disabled = false;
+  }
+
+  // ----- sample organization -----
+  // A working copy of the console with invented members. Who may do what is decided by the server's
+  // own role rules (backend/enterprise-core.cjs, bundled in api/live-engine.js).
+  function setupSampleOrg() {
+    const live = window.FynxLive;
+    if (!live) return; // The written sample stays on the page.
+    const { org } = live, CONTRACT = 2500000, STEP = 100000, SEATS = org.LIMITS.pendingSeats;
+    const as = $('#org-role'), message = $('[data-org-message]'), reset = $('[data-org-reset]');
+    const panes = { overview: $('#overview-demo'), people: $('#people-demo'), audit: $('#audit-demo') };
+    const fmt = n => n.toLocaleString('en-US');
+    const LABELS = { 'quota.allocated': 'API calls allocated', 'member.role_changed': 'Role changed', 'member.removed': 'Member removed', 'invite.created': 'Invitation sent', 'invite.accepted': 'Invitation accepted' };
+    let state;
+    function record(action, target, details, at = Date.now()) {
+      state.audit.unshift(org.auditEntry({ at, actor: { role: as.value || 'owner' }, action, target, details }));
+    }
+    function start() {
+      state = { audit: [], members: [['Platform engineer', 'developer', 1200000], ['Research lead', 'owner', 800000], ['Risk specialist', 'analyst', 0], ['Controller', 'billing', 0]].map(([name, role, calls]) => ({ name, role, calls })) };
+      const now = Date.now();
+      record('invite.accepted', 'Controller', { note: 'joined as Billing manager' }, now - 3 * 3600000);
+      record('member.role_changed', 'Risk specialist', { note: 'now Analyst' }, now - 2 * 3600000);
+      record('quota.allocated', 'Platform engineer', { note: '1,200,000 calls' }, now - 3600000);
+    }
+    const say = (text, refused = false) => { message.textContent = text; message.classList.toggle('is-refused', refused); };
+    const used = except => state.members.reduce((sum, m) => sum + (m === except ? 0 : m.calls), 0);
+    function allocate(member, calls) {
+      try {
+        member.calls = org.allocation(Math.max(0, calls), CONTRACT, used(member));
+        record('quota.allocated', member.name, { note: fmt(member.calls) + ' calls' });
+        say(''); draw();
+      } catch (e) { say(e.message, true); }
+    }
+    const title = (label, amount, rest) => { const big = make('div', { className: 'metric-amount' }, amount + ' '); big.append(make('span', {}, rest)); return [make('div', { className: 'metric-title' }, label), big]; };
+    function locked(permission) {
+      const allowed = org.ROLES.filter(r => org.can(r, permission)).map(r => org.ROLE_LABELS[r]);
+      const box = make('div', { className: 'org-locked' });
+      box.append(make('strong', {}, `${org.ROLE_LABELS[as.value]} access does not include this page.`), make('p', {}, 'Roles that can open it: ' + allowed.join(', ') + '.'));
+      return [box];
+    }
+    function overview() {
+      if (!org.can(as.value, 'quotas.view')) return locked('quotas.view');
+      const edit = org.can(as.value, 'quotas.manage'), total = used();
+      const bar = make('div', { className: 'allocation' }); bar.setAttribute('aria-hidden', 'true');
+      const holders = state.members.filter(m => m.calls), shades = new Map(holders.map((m, i) => [m, Math.min(i, 3)]));
+      for (const m of holders) { const part = make('i', { className: 'shade-' + shades.get(m) }); part.style.flex = m.calls + ' 1 0'; bar.append(part); }
+      if (total < CONTRACT) { const rest = make('i', { className: 'shade-rest' }); rest.style.flex = (CONTRACT - total) + ' 1 0'; bar.append(rest); }
+      const rows = state.members.map(m => {
+        const row = make('div', { className: 'sample-line' }), name = make('span');
+        name.append(make('i', { className: 'marker ' + (m.calls ? 'shade-' + shades.get(m) : 'shade-none') }), m.name);
+        const amount = make('b', {}, fmt(m.calls));
+        if (!edit) { row.append(name, amount); return row; }
+        const box = make('span', { className: 'org-stepper' });
+        const button = (text, label, to, off) => { const b = make('button', { type: 'button', disabled: off }, text); b.setAttribute('aria-label', label + ' for ' + m.name); b.dataset.key = label + m.name; b.addEventListener('click', () => allocate(m, to)); return b; };
+        box.append(button('−', 'Remove 100,000 calls', m.calls - STEP, m.calls === 0), amount, button('+', 'Add 100,000 calls', m.calls + STEP, false));
+        row.append(name, box); return row;
+      });
+      const rest = make('div', { className: 'sample-line' }), name = make('span'); name.append(make('i', { className: 'marker shade-rest' }), 'Unallocated'); rest.append(name, make('b', {}, fmt(CONTRACT - total)));
+      return [...title('API calls allocated this month', fmt(total), 'of ' + fmt(CONTRACT) + ' calls'), bar, ...rows, rest];
+    }
+    function people() {
+      if (!org.can(as.value, 'members.view')) return locked('members.view');
+      const rows = state.members.map(m => {
+        const row = make('div', { className: 'sample-line' });
+        if (!org.canManage(as.value, m.role)) { row.append(make('span', {}, m.name), make('b', {}, org.ROLE_LABELS[m.role])); return row; }
+        const box = make('span', { className: 'org-manage' }), select = make('select');
+        select.setAttribute('aria-label', 'Role for ' + m.name); select.dataset.key = 'role' + m.name;
+        for (const r of org.assignableRoles(as.value)) select.append(new Option(org.ROLE_LABELS[r], r));
+        select.value = m.role;
+        select.addEventListener('change', () => { m.role = select.value; record('member.role_changed', m.name, { note: 'now ' + org.ROLE_LABELS[m.role] }); say(''); draw(); });
+        const remove = make('button', { type: 'button' }, 'Remove'); remove.setAttribute('aria-label', 'Remove ' + m.name);
+        remove.addEventListener('click', () => { state.members.splice(state.members.indexOf(m), 1); record('member.removed', m.name, { note: 'open access ended' }); say(m.name + ' removed. Their calls are free to allocate again.'); draw(); });
+        box.append(select, remove); row.append(make('span', {}, m.name), box); return row;
+      });
+      const out = [...title('Seats in use', String(state.members.length), 'of ' + SEATS + ' seats'), ...rows];
+      if (org.can(as.value, 'members.manage')) {
+        const invite = make('button', { type: 'button', className: 'org-invite' }, 'Invite a member'); invite.dataset.key = 'invite';
+        invite.addEventListener('click', () => {
+          if (state.members.length >= SEATS) { say(`All ${SEATS} starting seats are in use. More seats come with an agreement.`, true); return; }
+          const name = ['Junior analyst', 'Data engineer', 'Compliance officer', 'Portfolio manager', 'Trader', 'Reviewer'].find(n => !state.members.some(m => m.name === n));
+          state.members.push({ name, role: 'viewer', calls: 0 });
+          record('invite.created', name, { note: 'as Viewer, ends after ' + org.LIMITS.inviteDays + ' days' }); say(name + ' invited as Viewer.'); draw();
+        });
+        out.push(invite);
+      }
+      return out;
+    }
+    function audit() {
+      if (!org.can(as.value, 'audit.view')) return locked('audit.view');
+      const rows = state.audit.slice(0, 6).map(entry => {
+        const row = make('div', { className: 'sample-line' }), text = make('span', {}, LABELS[entry.action]);
+        text.append(make('small', {}, `${entry.target}, ${entry.details.note}. By ${org.ROLE_LABELS[entry.actor.role]}.`));
+        row.append(text, make('b', {}, new Date(entry.at).toISOString().slice(11, 16))); return row;
+      });
+      return [...title('Recent activity, UTC', String(state.audit.length), state.audit.length === 1 ? 'entry' : 'entries'), ...rows];
+    }
+    function draw() {
+      const key = document.activeElement?.dataset?.key;
+      panes.overview.replaceChildren(...overview()); panes.people.replaceChildren(...people()); panes.audit.replaceChildren(...audit());
+      if (key) [...document.querySelectorAll('.ent-demo [data-key]')].find(el => el.dataset.key === key && !el.disabled)?.focus({ preventScroll: true });
+    }
+    for (const r of org.ROLES) as.append(new Option(org.ROLE_LABELS[r], r));
+    as.addEventListener('change', () => { say(''); draw(); });
+    for (const tab of document.querySelectorAll('.preview-tabs button')) tab.addEventListener('click', () => say(''));
+    reset.addEventListener('click', () => { as.value = 'owner'; start(); say(''); draw(); });
+    $('[data-org-static]').hidden = true; $('[data-org-as]').hidden = reset.hidden = false;
+    $('[data-org-note]').textContent = 'A working sample with invented members and sample values. It uses the same role rules as the real console.';
+    start(); draw();
+  }
+
+  // On a phone the permissions table shows one role at a time instead of scrolling sideways.
+  function setupRolePicker() {
+    const table = $('.ent-table'), picker = $('.role-picker'), select = $('#role-column');
+    if (!table || !picker) return;
+    [...table.querySelectorAll('thead th')].slice(1).forEach((th, i) => select.append(new Option(th.textContent, i + 1)));
+    const show = () => { table.dataset.column = select.value; };
+    select.addEventListener('change', show); show(); picker.hidden = false;
   }
 
   function setupPreview() {
@@ -278,6 +443,6 @@
     if(location.hash==='#capacity') section.scrollIntoView?.({block:'start'});
   }
 
-  function start() { setupPreview(); setupMenu(); setupSolutions(); setupWhiteLabel(); setupInquiry(); setupCapacity(); }
+  function start() { setupPreview(); setupSampleOrg(); setupRolePicker(); setupMenu(); setupSolutions(); setupWhiteLabel(); setupInquiry(); setupCapacity(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

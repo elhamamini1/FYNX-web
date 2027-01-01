@@ -165,3 +165,41 @@ test('capacity estimates preserve selected coverage, inquiry text and explicit c
   assert.equal(get('[name=consent]').checked,false);
   assert.equal(sent,0);
 });
+
+test('the sample console follows the server role rules, quota limit and seat limit', async t => {
+  const {window:w} = new JSDOM(read('enterprise/index.html'), {runScripts:'outside-only', url:'https://www.fynxfinanceworld.com/enterprise/'});
+  t.after(() => w.close());
+  w.TextEncoder = TextEncoder;
+  w.eval(read('api/live-engine.js') + ';window.FynxLive=FynxLive;');
+  w.eval(read('enterprise/enterprise.js'));
+  await new Promise(resolve => w.addEventListener('load', resolve, {once:true}));
+  const d = w.document, get = selector => d.querySelector(selector), label = text => get(`.ent-preview [aria-label="${text}"]`);
+  const as = role => { get('#org-role').value = role; get('#org-role').dispatchEvent(new w.Event('change')); };
+  const message = () => get('[data-org-message]').textContent, text = id => get('#' + id).textContent;
+  for (const role of core.ROLES) {
+    as(role);
+    assert.equal(!get('#overview-demo .org-locked'), core.can(role, 'quotas.view'), role + ' overview');
+    assert.equal(!get('#people-demo .org-locked'), core.can(role, 'members.view'), role + ' members');
+    assert.equal(!get('#audit-demo .org-locked'), core.can(role, 'audit.view'), role + ' audit');
+    assert.equal(!!get('.org-stepper'), core.can(role, 'quotas.manage'), role + ' quota controls');
+    assert.equal(!!get('.org-invite'), core.can(role, 'members.manage'), role + ' invite');
+  }
+  as('owner');
+  for (let i = 0; i < 6; i++) label('Add 100,000 calls for Platform engineer').click();
+  assert.match(text('overview-demo'), /2,500,000 of 2,500,000/);
+  assert.match(message(), /would exceed the organization's 2,500,000/);
+  get('.org-invite').click(); get('.org-invite').click();
+  assert.match(text('people-demo'), /5 of 5 seats/);
+  assert.match(message(), /All 5 starting seats/);
+  const role = label('Role for Junior analyst');
+  role.value = 'admin'; role.dispatchEvent(new w.Event('change'));
+  assert.match(text('audit-demo'), /Role changedJunior analyst, now Administrator\. By Owner/);
+  as('admin');
+  assert.equal(label('Role for Junior analyst'), null, 'an administrator cannot manage another administrator');
+  get('[data-org-reset]').click();
+  assert.match(text('overview-demo'), /2,000,000 of 2,500,000/);
+  assert.equal(d.querySelectorAll('.ent-solution .ent-example').length, 10);
+  get('#wl-years').value = '20';
+  get('[data-wl-calculator]').dispatchEvent(new w.Event('submit', {cancelable:true}));
+  assert.equal(get('[data-wl-result]').textContent, '46,609.57');
+});

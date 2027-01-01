@@ -9,10 +9,11 @@
 <script src="/assets/js/company-products-data.js?v=20261220-funds-1" defer></script>
 <script src="/assets/js/company-products.js?v=20261224-business-review-1" defer></script>
 <script src="/assets/js/coverage-index.js?v=20261220-funds-1" defer></script>
-<script src="/enterprise/enterprise.js?v=20261220-funds-1" defer></script>
+<script src="/api/live-engine.js?v=20261231-live-1" defer></script>
+<script src="/enterprise/enterprise.js?v=20261231-live-1" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://www.fynxfinanceworld.com/enterprise/#webpage","url":"https://www.fynxfinanceworld.com/enterprise/","name":"FYNX Finance World | Enterprise | Financial Intelligence for Institutions","description":"FYNX Enterprise gives banks, funds, brokers, fintech and AI companies organization accounts, team permissions, custom API quotas, audit logs and white-label options, on terms agreed before activation.","isPartOf":{"@id":"https://www.fynxfinanceworld.com/#website"},"publisher":{"@id":"https://www.fynxfinanceworld.com/#organization"}}</script>
 <link rel="stylesheet" href="/assets/css/institutional.css?v=20261224-black-1">
-<link rel="stylesheet" href="/enterprise/home.css?v=20261231-suite-1">
+<link rel="stylesheet" href="/enterprise/home.css?v=20261231-live-1">
 <!-- site-metadata:start -->
 <title>FYNX Finance World | Enterprise | Financial Intelligence for Institutions</title>
 <meta name="description" content="FYNX Enterprise gives banks, funds, brokers, fintech and AI companies organization accounts, team permissions, custom API quotas, audit logs and white-label options, on terms agreed before activation.">
@@ -80,14 +81,14 @@
    </div>
   </div>
   <figure class="ent-preview" aria-label="Interactive illustration of an organization with sample values">
-   <div class="ent-preview-top"><span>Organization console</span><span>Sample workspace</span></div>
+   <div class="ent-preview-top"><span>Organization console</span><span data-org-static>Sample workspace</span><label data-org-as hidden>View as <select id="org-role"></select></label></div>
    <div class="preview-tabs" role="group" aria-label="Explore a sample organization">
     <button type="button" aria-controls="overview-demo" aria-pressed="true">Overview</button>
     <button type="button" aria-controls="people-demo" aria-pressed="false">Members</button>
     <button type="button" aria-controls="audit-demo" aria-pressed="false">Audit log</button>
    </div>
    <div class="ent-demo" id="overview-demo">
-    <div class="metric-title">Monthly API allocation</div>
+    <div class="metric-title">API calls allocated this month</div>
     <div class="metric-amount">2,000,000 <span>of 2,500,000 calls</span></div>
     <div class="allocation" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="sample-line"><span><i class="marker"></i>Platform engineer</span><b>1,200,000</b></div>
@@ -95,19 +96,20 @@
     <div class="sample-line"><span><i class="marker gray"></i>Unallocated</span><b>500,000</b></div>
    </div>
    <div class="ent-demo" id="people-demo" hidden>
-    <div class="metric-title">Seats in use</div><div class="metric-amount">4 <span>of 5 members</span></div>
+    <div class="metric-title">Seats in use</div><div class="metric-amount">4 <span>of 5 seats</span></div>
     <div class="sample-line"><span>Research lead</span><b>Owner</b></div>
     <div class="sample-line"><span>Platform engineer</span><b>Developer</b></div>
     <div class="sample-line"><span>Risk specialist</span><b>Analyst</b></div>
-    <div class="sample-line"><span>Controller</span><b>Billing</b></div>
+    <div class="sample-line"><span>Controller</span><b>Billing manager</b></div>
    </div>
    <div class="ent-demo" id="audit-demo" hidden>
-    <div class="metric-title">Recent activity · UTC</div><div class="metric-amount">3 <span>changes today</span></div>
+    <div class="metric-title">Recent activity, UTC</div><div class="metric-amount">3 <span>changes today</span></div>
     <div class="sample-line"><span>API calls allocated</span><b>15:40</b></div>
     <div class="sample-line"><span>Analyst role assigned</span><b>13:15</b></div>
     <div class="sample-line"><span>Invitation accepted</span><b>12:03</b></div>
    </div>
-   <figcaption class="ent-preview-note">Interactive preview with sample values · No live account data</figcaption>
+   <p class="org-message" role="status" data-org-message></p>
+   <figcaption class="ent-preview-note"><span data-org-note>Interactive preview with sample values. No live account data.</span> <button type="button" data-org-reset hidden>Reset sample</button></figcaption>
   </figure>
  </div>
 </section>
@@ -135,7 +137,7 @@
  <div class="ent-wrap">
   <div class="ent-head">
    <div><h2 id="solutions-title">Explore by organization type.</h2></div>
-   <p>Pick your type of organization to see how teams like yours use FYNX. Each one is built from FYNX tools that are available today.</p>
+   <p>Pick your type of organization to see a worked result and how teams like yours use FYNX. Each one is built from FYNX tools that are available today.</p>
   </div>
   <div class="ent-tabs" role="tablist" aria-label="Organization type" data-ent-tabs></div>
   <div data-ent-solutions></div>
@@ -148,6 +150,7 @@
    <div><h2 id="roles-title">Each person gets the access their job needs.</h2></div>
    <p>Roles decide what each member can see and change. Only the Owner can manage Administrators, and ownership changes only by handing it over.</p>
   </div>
+  <label class="role-picker" hidden>Show permissions for <select id="role-column"></select></label>
   <div class="ent-table-wrap" tabindex="0" role="region" aria-label="Permissions by role">
    <table class="ent-table">
     <thead><tr><th scope="col">Permission</th><th scope="col">Owner</th><th scope="col">Administrator</th><th scope="col">Billing</th><th scope="col">Developer</th><th scope="col">Analyst</th><th scope="col">Viewer</th></tr></thead>
@@ -246,7 +249,7 @@
  <div class="ent-wrap">
   <div class="ent-head">
    <div><h2 id="wl-title">Preview your brand.</h2></div>
-   <p>Try your brand below. Administrators save the real settings in the console. Publishing requires a separate agreement and confirmed setup.</p>
+   <p>Set a name and colors, then use the calculator as your clients would. Administrators save the real settings in the console. Publishing requires a separate agreement and confirmed setup.</p>
   </div>
   <div class="ent-wl">
    <form class="ent-wl-form" data-ent-wl onsubmit="return false" aria-label="White-label preview settings">
@@ -257,13 +260,14 @@
    </form>
    <div class="ent-wl-frame" aria-label="Preview of a white-labeled page">
     <div class="ent-wl-bar" data-wl-bar><span data-wl-brand>Your Research</span><small>research.example.com</small></div>
-    <div class="ent-wl-body">
-     <div class="ent-wl-row"><span>Reward-to-risk · entry 100, stop 90, target 130</span><b>3.00</b></div>
-     <div class="ent-wl-row"><span>Gain needed to recover a 20% loss</span><b>25.00%</b></div>
-     <div class="ent-wl-row"><span>10,000 compounded at 8% for 10 years</span><b>21,589.25</b></div>
-     <button type="button" data-wl-button tabindex="-1">Run calculation</button>
-    </div>
-    <div class="ent-wl-powered">Preview only · calculations shown are worked examples</div>
+    <form class="ent-wl-body" data-wl-calculator aria-label="Growth calculator in your brand">
+     <label for="wl-amount">Starting amount<input id="wl-amount" type="number" min="1" max="1000000000" step="any" value="10000" inputmode="decimal" required></label>
+     <label for="wl-rate">Yearly return, %<input id="wl-rate" type="number" min="-50" max="100" step="any" value="8" inputmode="decimal" required></label>
+     <label for="wl-years">Years<input id="wl-years" type="number" min="1" max="60" step="1" value="10" inputmode="numeric" required></label>
+     <button type="submit" data-wl-button>Run calculation</button>
+     <p class="ent-wl-result" aria-live="polite"><span data-wl-label>Value after 10 years, compounded yearly</span><output data-wl-result>21,589.25</output></p>
+    </form>
+    <div class="ent-wl-powered">Preview only. Assumes a constant return, which real markets do not give.</div>
    </div>
   </div>
  </div>
