@@ -172,11 +172,11 @@
     const bar=document.createElement('div'),shut=document.createElement('button'),links=document.createElement('nav');
     const name=document.createElement('strong');name.textContent='In this chapter';
     shut.type='button';shut.textContent='Close';shut.onclick=()=>sheet.close();
-    links.append(...[...local.querySelectorAll('a')].map(a=>a.cloneNode(true)));
+    links.append(...[...document.querySelectorAll('.leaf .wb-contents a'),...local.querySelectorAll('a')].map(a=>a.cloneNode(true)));
     bar.append(name,shut);sheet.append(bar,links);document.body.append(pill,sheet);
     pill.onclick=()=>sheet.showModal();
     sheet.addEventListener('click',e=>{if (e.target===sheet || e.target.closest('nav a')) sheet.close();});
-    const first=document.querySelector('.concept');
+    const first=document.querySelector('.leaf .wb-body>section')||document.querySelector('.concept');
     const place=()=>pill.classList.toggle('on',first.getBoundingClientRect().top<innerHeight*.4);
     window.addEventListener('scroll',place,{passive:true});place();
   }

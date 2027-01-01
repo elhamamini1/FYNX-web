@@ -1,0 +1,96 @@
+What it is | Prices far above any reasonable value, held up by the hope of selling higher
+Usual start | A real innovation or a real change
+Usual fuel | Easy credit and a good story
+Usual end | Buyers run out, lenders pull back, prices fall fast
+Fall in the Dow, 1929 to 1932 | 89%[^fedhist-1929]
+Fall in the Nasdaq, 2000 to 2002 | 78%[^sec-1929]
+Can they be spotted in time? | Sometimes suspected, almost never timed
+
+## What makes it a bubble
+A price can be high for good reasons. A company whose profits will triple deserves more than one whose profits will not. A bubble is different. People buy because the price is rising, and expect to sell to someone who thinks the same. The value of the thing itself stops mattering.
+This is sometimes called the greater fool theory. It works for as long as there is a greater fool.
+Economists do not agree on whether bubbles can be proved even afterward. Some argue that prices reflect what was known, and that people were unlucky rather than foolish. See [[market-efficiency]]. Most accept that prices can drift a long way from value, and that the damage is real.
+
+## Five stages
+The economist Hyman Minsky and the historian Charles Kindleberger described a pattern that fits many episodes.
+| Stage | What happens | What people say |
+| Displacement | Something new appears: a railway, the internet, low interest rates | This will change everything |
+| Boom | Prices rise, early buyers do well, credit grows | You should look at this |
+| Euphoria | Everyone is in. Old measures of value are mocked | This time is different |
+| Profit-taking | Insiders and careful investors sell quietly | It is just a dip |
+| Panic | Everyone sells, few buy, loans are called in | How could nobody see this? |
+Note the first stage. Bubbles usually begin with something true. Railways did change the world. So did the internet. Most of the early investors lost money anyway, because being right about the technology is different from paying a sensible price.
+
+## Why smart people join in
+- **Envy.** Few things disturb people like watching a neighbor get rich.
+- **[[herding|Herding]].** If everyone is doing it, it feels safer than being alone.
+- **Recent memory.** Prices have gone up for five years, so up feels normal.
+- **[[overconfidence-bias|Overconfidence]].** People believe they will leave before the others.
+- **Career risk.** A fund manager who avoids the boom for two years may be fired before being proved right.
+- **Easy money.** When borrowing is cheap, caution looks expensive.
+Isaac Newton is the classic example. He made a profit on South Sea shares in 1720, sold, watched them keep rising, bought back near the top and lost a large part of his fortune.
+
+## How big the falls were
+@chart crashes
+| Episode | Peak | What followed |
+| US shares, 1920s | The Dow rose six-fold from 1921 to 381 in September 1929 | It closed at 41.22 in the summer of 1932[^fedhist-1929] |
+| Japan, 1980s | The Nikkei index neared 39,000 at the end of 1989 | It took until 2024 to pass that level again |
+| Internet shares | The Nasdaq passed 5,000 in March 2000 | It bottomed in October 2002, 78% lower[^sec-1929] |
+| US housing | Average home prices more than doubled from 1998 to 2006 | They fell by more than a fifth by mid-2011[^fedhist-recession] |
+An 89% fall is worse than it sounds. An investor who is down 80% and thinks the worst is over can still lose almost half of what remains.
+
+## Tulips, 1637
+In the Dutch Republic, rare striped tulips became a symbol of wealth. Trading moved from gardeners to taverns, where people bought contracts for bulbs still in the ground. In early February 1637, at an auction in Haarlem, buyers did not appear. Prices collapsed within days.
+The story is often told as a national disaster. Later research suggests the trade involved a fairly small group of wealthy merchants and craftsmen, and the Dutch economy carried on. The lesson about prices survives. The tales of ruined chimney sweeps are mostly later invention.
+
+## The South Sea Company, 1720
+The British company had a monopoly on trade with Spanish America that was worth little. Its real business was taking over government debt in exchange for shares. Directors talked up the price, lent people money to buy and sold shares to politicians on easy terms. The share went from about £130 to nearly £1,000 in months and back below £200 by the end of the year. In France, John Law’s Mississippi Company rose and fell in the same year.
+
+## 1929
+@photo nyse
+Cars, radio and electricity made the 1920s feel like a new age. Shares rose six-fold in eight years. Many buyers put down a small part of the price and borrowed the rest. On Monday, October 28, 1929, the Dow fell nearly 13%, and it fell about 12% more the next day.[^fedhist-1929][^sec-1929]
+The crash did not cause the Great Depression by itself. Waves of bank failures, a shrinking money supply and policy mistakes turned a fall into the longest and deepest slump in modern US history.[^fedhist-depression] See [[leverage]].
+
+## The internet bubble
+In the late 1990s, adding .com to a name could double a company’s share price. In 1999, US IPOs rose 71% on average on the first day of trading.[^ritter] Companies with no profit, and some with no sales, were worth billions. Analysts invented new measures, such as the number of people who looked at a page.
+Then money became more expensive, and firms that lived on fresh cash could not raise any. Pets.com went from its IPO to closing in less than a year. Amazon’s share fell by more than 90% before the company became one of the largest in the world. Both facts belong to the same story.
+
+## Housing and 2008
+@photo docklands
+US home prices more than doubled between 1998 and 2006, the sharpest rise on record.[^fedhist-recession] Lenders gave loans to people who could not repay them, then sold those loans to banks that packed them into [[securitization|securities]]. Rating agencies gave many of them top grades. Everybody earned a fee, and the risk seemed to disappear.
+Home prices peaked in mid-2006.[^fdic-crisis] When they stopped rising, borrowers could not refinance, defaults climbed, and nobody knew which banks held the losses. Because homes were bought with debt, and the banks themselves had borrowed heavily, the damage reached the whole world economy. The internet bubble was larger in shares and did far less harm, because less of it was borrowed.
+
+## Possible warning signs
+None of these proves anything alone. Several together deserve attention.
+- Prices rise much faster than profits, rents or incomes for years.
+- People borrow more and more to buy.
+- New buyers appear who have never invested before and cannot explain what they own.
+- Old ways of measuring value are declared out of date.
+- Frauds multiply, because nobody checks when everyone is winning.
+- Companies rush to sell new shares.
+- Doubters are laughed at.
+
+## Why you cannot simply bet against it
+The head of the US central bank, Alan Greenspan, spoke of irrational exuberance in December 1996. Share prices roughly doubled again before the peak more than three years later. Anyone who bet against the market on that day was right and ruined.
+Selling short means borrowing shares and selling them, hoping to buy back lower. If the price triples first, the loss is three times the original sum or the position is closed by force. A line often linked to the economist John Maynard Keynes says that markets can stay irrational longer than you can stay solvent. He probably never said it. It is still true.
+
+## How to live through one
+- Keep the mix of assets you decided on when you were calm, and [[rebalancing|rebalance]]. Selling part of what has soared is built-in caution.
+- Do not borrow to buy things that have already risen a lot.
+- Ask what the thing earns, and what you would pay if you could not sell it for ten years.
+- Own the winners through a broad fund instead of guessing which one survives.
+- Write down why you bought. If the only reason is that it went up, you have your answer.
+- Keep cash for a few years of needs, so you never have to sell in the panic.
+
+## Do bubbles leave anything good behind?
+Sometimes. The railway boom of the 1840s ruined investors and left Britain with thousands of miles of track. The telecom boom of the 1990s left fiber cables that made cheap internet possible. A housing bubble leaves houses, and a great deal of debt. Whether the cost was worth it depends on who paid and what was built.
+
+## Questions people ask
+? Is cryptocurrency a bubble?
+It has had several booms and crashes that fit the pattern, and it has come back to new highs, which most bubbles do not. The honest answer is that its value is hard to measure, so the question cannot be settled. See [[cryptocurrency]].
+? Is artificial intelligence a bubble?
+It is a real technology with heavy investment and high expectations. That describes both lasting revolutions and bubbles, and some things are both. Look at prices paid compared with profits earned.
+? Can central banks stop bubbles?
+They can raise rates or tighten lending rules. They risk hurting the whole economy to cool one part of it, so they disagree about when to act.
+? How long does recovery take?
+The Dow did not return to its 1929 level until 1954. The Nasdaq needed about 15 years after 2000, and the Nikkei about 34 after 1989. Dividends shorten these periods for investors who reinvest.

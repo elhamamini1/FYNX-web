@@ -1,0 +1,98 @@
+What it is | The central bank of the United States
+Created | December 23, 1913, by the Federal Reserve Act
+Goals set by Congress | Maximum employment and stable prices
+Inflation target | 2% a year, measured by the PCE price index
+Policy rate now | 4.00% to 4.25%, set on December 9, 2026[^fomc-dec-2026]
+Rate on reserve balances | 4.15% from December 10, 2026[^fomc-dec-2026]
+Structure | A Board in Washington, 12 regional banks and the FOMC
+Scheduled policy meetings | Eight a year
+Funded by | Its own earnings, not by a vote of Congress
+
+## Why America has a central bank
+In the nineteenth century the United States had regular bank panics. Rumors spread, depositors rushed to withdraw, and healthy banks failed with weak ones because nobody could supply cash quickly. In the panic of 1907, the banker J. P. Morgan organized a private rescue from his library. Many people concluded that a country should not depend on one rich man being in town.
+Congress created the Federal Reserve in 1913. Americans distrusted both Wall Street and Washington, so the design split power between a public board in the capital and regional banks around the country. That compromise still shapes it.
+
+## The three parts
+@photo fed
+| Part | Who | What it does |
+| Board of Governors | Seven people chosen by the president and confirmed by the Senate, with 14-year terms | Sets rules for banks, supervises the system, votes on rates |
+| 12 Reserve Banks | In Boston, New York, Philadelphia, Cleveland, Richmond, Atlanta, Chicago, St. Louis, Minneapolis, Kansas City, Dallas and San Francisco | Watch local economies, supervise banks, supply cash, run payments |
+| [[open-market-operations|Federal Open Market Committee]] | The seven governors, the president of the New York Fed and four other bank presidents in rotation | Decides the target for interest rates |
+The chair leads the Board and the FOMC for a four-year term, which can be renewed. Commercial banks hold shares in their regional Reserve Bank. Those shares cannot be sold, pay a limited dividend and give no control over interest rates. So the Fed is neither an ordinary government department nor a private company. After paying its costs, it sends its profit to the Treasury. When its costs are higher than its income, as happened after rates jumped in 2022, those payments stop until the gap is filled.
+
+## What it is asked to do
+| Job | How | Who notices |
+| [[monetary-policy|Monetary policy]] | Moves short-term interest rates | Everyone who borrows or saves |
+| Supervising banks | Inspects them and sets capital rules | Banks and their customers |
+| [[financial-stability|Financial stability]] | Watches for dangers and lends in a panic | Mostly unnoticed until a crisis |
+| Payments | Runs the systems that move trillions between banks each day | Anyone with a salary |
+| Consumer protection | Enforces some lending rules | Borrowers |
+
+## How an interest rate decision reaches you
+The Fed’s main tool is a target range for the federal funds rate, the rate at which banks lend to each other overnight. It does not order banks to use it. It makes the range happen by paying interest on the money banks keep at the Fed and by offering to borrow from money market funds overnight. No bank lends to another for much less than it can earn at the Fed with no risk.
+From there the change spreads.
+| Step | Typical speed |
+| Overnight rates move | The next day |
+| Prime rate, credit cards and savings accounts | Days to weeks |
+| Bond yields, shares and the dollar | Often before the meeting, on expectations |
+| Mortgage rates | Follow long-term yields, in either direction |
+| Hiring and company investment | Months |
+| Inflation | A year or more |
+The delay is the hard part. The Fed has to steer by where the economy will be next year, using figures about last month.
+
+## Where policy stands at the start of 2027
+@chart fed-funds
+On December 9, 2026, the FOMC voted 12 to 0 to raise its range by a quarter point to 4.00% to 4.25%.[^fomc-dec-2026] It was the second increase of the year, after one in September. Consumer prices were 3.7% higher in November than a year earlier.[^bls-cpi] The 30-year mortgage rate averaged 7.25% on the last day of the year.[^freddie]
+This paragraph describes one date. Check the Fed’s own site for the current range before relying on it.
+
+## Tools beyond the main rate
+- **[[quantitative-easing|Quantitative easing]].** Buying large amounts of government and mortgage bonds to push long-term rates down when short rates are already near zero. Used after 2008 and in 2020.
+- **[[quantitative-tightening|Quantitative tightening]].** The reverse. Bonds mature and are not replaced, so the Fed’s holdings shrink.
+- **The discount window.** Direct loans to banks against good security.
+- **Emergency programs.** Loans to markets or firms in unusual conditions, which need approval from the Treasury.
+- **Forward guidance.** Words about the future. If people expect low rates for two years, long-term rates fall today.
+- **[[reserve-requirements|Reserve requirements]].** Once a classic tool, set to zero in March 2020.
+
+## How to read an FOMC day
+@photo fomc
+The statement appears at 2 p.m. Eastern time, and the chair speaks at 2:30. Four times a year there are also forecasts, including the dot plot. Each dot is one official’s view of where rates should be at the end of a year. It is not a promise, and officials’ own forecasts have often been wrong.
+Experienced readers compare the new statement with the last one, word by word. Minutes follow three weeks later and full transcripts after five years.
+Markets react to surprise, not to the decision itself. If everyone expects a quarter-point rise and gets it, prices may hardly move. A single changed sentence can move them more.
+
+## Two goals that can pull apart
+Most of the time the goals agree. In a slump, both prices and jobs are weak, so lower rates help with both. In a boom, both are hot.
+The difficult case is when prices rise while growth slows, called [[stagflation|stagflation]]. Higher rates fight inflation and cost jobs. In the 1970s the Fed moved back and forth and inflation became stubborn. From 1979, under Paul Volcker, it raised rates to around 20%. Inflation fell from above 13% to about 3% by 1983, at the cost of two recessions and unemployment above 10%.
+
+## Independence and its limits
+Politicians facing an election like low rates. History shows what happens when governments control the printing press too directly, so many countries let the central bank decide on its own within a goal set by law. In the US, governors can be removed only for cause, and the Fed does not need Congress to approve its budget.
+Independence is not freedom from oversight. The chair reports to Congress twice a year, the accounts are audited, and Congress can change the law whenever it wants. How far a president may go in pressing or removing officials has been argued over in courts and in public, and people disagree about where the line should be.
+
+## Key moments
+| Year | What happened |
+| 1913 | The Federal Reserve Act is signed |
+| 1929 to 1933 | Thousands of banks fail. The Fed’s slow response is now widely seen as a mistake[^fedhist-depression] |
+| 1935 | Congress creates the modern FOMC |
+| 1951 | An agreement with the Treasury restores the Fed’s control over rates |
+| 1977 | Congress writes employment and stable prices into law |
+| 1979 to 1982 | Paul Volcker breaks high inflation |
+| 2008 | Rates fall close to zero and large bond purchases begin |
+| 2012 | The 2% inflation goal is announced |
+| 2020 | Emergency cuts to near zero as the pandemic spreads |
+| 2022 to 2023 | Rates rise from near zero to above 5%, the fastest pace in four decades |
+| 2026 | Two quarter-point increases take the range to 4.00% to 4.25%[^fomc-dec-2026] |
+
+## What the Fed cannot do
+- It cannot set your mortgage rate. Long-term rates depend on what investors expect over many years.
+- It cannot make more oil, houses or computer chips. It can only change how much people want to spend.
+- It cannot aim at one city or industry. One rate covers the whole country.
+- It cannot fix government deficits. Taxes and spending belong to Congress. See [[fiscal-policy]].
+
+## Questions people ask
+? Does the Fed print money?
+Paper money is printed by the Treasury’s Bureau of Engraving and Printing and issued by the Fed. When people use the phrase for bond buying, they mean that the Fed pays by creating electronic reserves for banks.
+? Why aim for 2% inflation and not zero?
+A small, steady rise gives room to cut rates in a slump and makes falling prices less likely. The Fed explains its goal on its site.[^fed-inflation]
+? Is my bank account safe because of the Fed?
+Deposits are protected by the FDIC, a different agency. See [[fdic]].
+? Who owns the Federal Reserve?
+Nobody owns it in the normal sense. The Board is a government agency, and the regional banks are set up by law with member banks as shareholders who cannot sell or control.

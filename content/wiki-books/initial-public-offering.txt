@@ -1,0 +1,110 @@
+What it is | The first sale of a company’s shares to the public
+Short name | IPO, also called going public or listing
+Who runs it | Investment banks, called underwriters
+Key document in the US | The prospectus, part of Form S-1
+Average first-day gain in the US | 19.0% for 9,434 IPOs since 1980[^ritter]
+Usual lock-up | Insiders often cannot sell for about 180 days
+Usual bank fee | Often around 7% on mid-sized US deals
+
+## Why a company goes public
+A private company can sell shares only to a limited group. Going public opens the door to everyone. There are four common reasons.
+- **Money.** New shares bring cash to build factories, hire or repay debt.
+- **An exit.** Founders, staff and [[venture-capital|venture capital]] funds can finally sell part of what they own.
+- **A currency.** Listed shares can be used to buy other companies and to pay employees.
+- **Standing.** Customers, lenders and recruits know the company better.
+The price is steep. Results must be published every quarter in the US. Rivals can read them. Shareholders can vote against the founder, and a bad quarter is public news. Lawyers, auditors and banks cost millions each year. Plenty of large companies decide to stay private for longer, and private investors now have enough money to let them.
+
+## New shares and old shares
+Two different things are sold in an IPO, and the difference tells you who gets the money.
+| Measure | Primary shares | Secondary shares |
+| Who sells | The company | Existing owners |
+| Who receives the cash | The company | Those owners |
+| Effect on the number of shares | Increases it | None |
+If a deal is mostly secondary, ask why the people who know the company best are selling.
+
+## The path to the first trade
+| Stage | Time before listing | What happens |
+| Preparation | A year or more | Audited accounts, stronger controls, new directors |
+| Choosing banks | 6 months | Banks compete for the role of lead underwriter |
+| Filing | 3 to 4 months | The prospectus goes to the regulator, often in confidence at first |
+| Review | 1 to 3 months | The regulator asks questions and the document is corrected |
+| Roadshow | 1 to 2 weeks | Managers present to large investors |
+| Pricing | The night before | Banks and company agree the price |
+| First day | Day 0 | Trading opens |
+| Lock-up ends | About 6 months after | Insiders may sell |
+The regulator checks whether the company has disclosed what it must. It does not say whether the shares are a good investment.
+
+## How the price is set
+@photo nasdaq
+Most deals use book building. The banks publish a range, such as $18 to $20, and ask large investors how many shares they would take at each price. If orders are ten times the number of shares, the range goes up. If they are weak, it goes down or the deal is pulled.
+The banks usually buy the whole issue from the company and sell it on, which is called [[securities-underwriting|underwriting]]. They also receive a greenshoe, an option to sell up to 15% more shares. If the price jumps, they use it. If the price falls, they buy shares in the market instead, which supports the price for a while.
+| Route to market | How it works | Who it suits |
+| Traditional IPO | Banks build the book and set a price | Most companies |
+| Dutch auction | Bids set one clearing price | Rare. Google used a version in 2004 |
+| Direct listing | Existing shares simply start trading | Well-known companies that need little or no cash |
+| SPAC merger | A listed shell company buys the private one | Was popular in 2020 and 2021, and many results were poor |
+
+## The first-day jump
+@chart ipo-pop
+On average, US IPOs have closed their first day 19% above the offer price. The size depends on the mood. In 1999 the average was 71.2%. In 2025 it was 29.3% across 90 deals.[^ritter]
+That jump is often reported as a triumph. For the company, it is money it did not receive. Suppose it sells 10 million shares at $20 and they close at $26. The company raised $200 million. Buyers in the market were willing to pay $260 million. The missing $60 million went to the investors who were given shares at $20. Professor Jay Ritter calls this money left on the table, and his data adds it up to $293.6 billion since 1980.[^ritter]
+Several explanations exist. Banks reward good clients, investors want payment for the risk of buying something unknown, and founders who have just become rich on paper do not argue about the last few dollars.
+
+## Can ordinary investors get the offer price?
+Sometimes. Some brokers receive a small allocation for private customers, and a few companies reserve shares for users or staff. In the most wanted deals, demand from large investors leaves little for anyone else. This creates a trap called the winner’s curse: if you easily receive all the shares you asked for, it may be because the better-informed investors did not want them.
+Most people can only buy when trading opens, after the jump. For them the 19% average has already happened.
+
+## What happens later
+Averages over three to five years have been less exciting than the first day. Research over many periods finds that IPO shares, measured from the first closing price, have tended to trail companies of similar size, with young companies that have few sales doing worst. Detailed tables are updated each year.[^ritter-all]
+Lock-up dates matter too. When insiders become free to sell, the number of shares on offer can multiply, and the price often weakens around the date. It is printed in the prospectus, so it should surprise nobody.
+
+## Reading a prospectus in twenty minutes
+| Section | What to look for |
+| Summary | What the company sells, in one sentence you could repeat |
+| Risk factors | Anything specific. Skip the standard warnings |
+| Use of proceeds | Growth, or repaying the owners’ debts? |
+| Financial statements | Sales growth, losses, and cash used each year |
+| Customers | Does one customer bring more than 10% of sales? |
+| Ownership and votes | Do the founders keep control through special shares? |
+| Related parties | Deals between the company and its managers |
+| Dilution | How much less each new share is backed by than you paid |
+| Underwriting | Lock-up length and the banks’ options |
+
+## A worked example
+A software company has 80 million shares. It sells 20 million new ones at $15.
+- Money raised: 20 million × $15 = $300 million, before fees.
+- Fees at 7%: $21 million. The company receives $279 million.
+- Shares after the deal: 100 million.
+- Value at the offer price: 100 million × $15 = $1.5 billion.
+- A founder who had 24 million shares goes from 30% to 24% of the company. Her holding is worth $360 million, and she cannot sell for six months.
+If sales are $100 million a year, the company is valued at 15 times sales. Compare that with listed rivals before deciding whether $15 is cheap.
+
+## IPO waves
+Companies go public in crowds, because that is when prices are good for sellers.
+| Period | Mood |
+| 1999 | 476 US deals with an average first-day gain of 71.2%[^ritter] |
+| 2000 | 380 deals, then the market collapses[^ritter] |
+| 2008 to 2009 | Almost closed |
+| 2021 | 311 deals and many shell companies[^ritter] |
+| 2022 to 2023 | Very quiet as rates rise |
+| 2025 | 90 deals, with a 29.3% average gain[^ritter] |
+A crowded calendar is not good news for buyers. See [[financial-bubbles]].
+
+## Famous listings
+| Year | Company | Note |
+| 1980 | Apple | Created hundreds of millionaires among staff and early backers |
+| 1997 | Amazon | Sold at $18 a share, with years of losses ahead |
+| 2004 | Google | Used an auction to set its price |
+| 2012 | Facebook | Trading problems on day one, and the price halved within months before recovering |
+| 2014 | Alibaba | Raised about $25 billion in New York |
+| 2019 | Saudi Aramco | Raised more than $29 billion, a record at the time |
+
+## Questions people ask
+? Is an IPO a good time to buy?
+It is a time when sellers choose the moment and know more than you. Some are excellent companies. Waiting for a few quarterly reports costs nothing if the business is really good.
+? What is a unicorn?
+A private company valued at $1 billion or more. See [[unicorn]].
+? Can a company cancel an IPO?
+Yes, at any moment before the sale. Deals are often pulled when markets turn.
+? What is a follow-on offering?
+A later sale of shares by a company that is already listed. See [[follow-on-offering]].

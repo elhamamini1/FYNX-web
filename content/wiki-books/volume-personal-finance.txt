@@ -1,0 +1,45 @@
+Questions it answers | Can I afford this? What if I lose my job? When can I stop working?
+Main tools | A budget, an emergency fund, insurance and a long-term plan
+Average US household spending in 2025 | $81,905[^bls-spending]
+Best first step | Write down one month of income and spending
+
+## One household, one system
+[[personal-finance|Personal finance]] is usually taught as separate subjects: budgets, loans, insurance, pensions. In a real home they are one system. A car loan lowers what you can save. A missing insurance policy can empty an emergency fund. A better [[credit-score|credit score]] makes a [[mortgage]] cheaper, which leaves more for [[retirement]].
+Four questions hold it together.
+| Question | Where you find the answer | Chapter |
+| What comes in and goes out? | [[personal-cash-flow|Cash flow]] | Income and budget |
+| What do I own and owe? | [[net-worth|Net worth]] | Income and budget |
+| What could go wrong? | [[insurance|Protection]] | Protection |
+| What do I want later? | Goals with a date and a price | Personal investing, long-term planning |
+
+## A life in money
+@chart spending
+Needs change with age, and so does the most useful next step.
+| Stage | Typical pressure | Worth doing first |
+| First job | Low pay, rent, student loans | Employer pension match, $1,000 in cash |
+| Building a home | Deposit, children, two careers | [[term-life-insurance|Life]] and [[disability-insurance|disability]] cover, three to six months of costs |
+| Middle years | Peak income and peak costs | Raise pension payments with every pay rise |
+| Ten years before stopping | Aging parents, health | Clear debts, estimate the yearly gap |
+| Retirement | No salary | A safe yearly withdrawal, a simple [[will]] |
+
+## The order that prevents most damage
+Money problems often come from doing sensible things in the wrong order. Someone who invests before building a cash reserve may have to sell in a crash to repair a roof. A common order is a small reserve, then the employer match, then expensive debt, then a full reserve, then long-term investing.
+An example shows why. You have $5,000, a card debt of $5,000 at 22%, and a choice. Invest it at a hoped-for 7% and after a year you have $5,350 and owe about $6,100. Pay the card and you have nothing and owe nothing. The second choice leaves you $750 better off, with no risk.
+
+## Habits matter more than cleverness
+- Make good choices automatic. Saving that happens on payday needs no willpower.
+- Keep big fixed costs low. Housing and transport were half of US household spending in 2025.[^bls-spending]
+- Wait a day before any purchase over a limit you choose.
+- Look at everything once a month and change one thing.
+- Use [[compound-interest|time]]. $200 a month at 7% is about $35,000 after ten years and $525,000 after forty.
+
+## Mistakes that cost the most
+| Mistake | Why it hurts |
+| Carrying a card balance for years | Interest often passes the price of what was bought |
+| No cover for loss of income | One illness undoes ten years of saving |
+| Leaving savings in an account that pays nothing | [[inflation|Inflation]] takes a little every year |
+| Cashing in a pension when changing jobs | Tax, penalties and decades of lost growth |
+| Following tips from strangers | The stranger is usually selling |
+
+## Before you read on
+Rules on tax, pensions and insurance differ from country to country and change each year. Many examples in this volume use US dollars and US accounts because they are well documented. The ideas travel. The limits do not. Look up your own.

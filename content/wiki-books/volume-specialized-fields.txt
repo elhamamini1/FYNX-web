@@ -1,0 +1,49 @@
+Questions it answers | What changes when money crosses borders, meets mathematics or serves a wider goal?
+Six branches | International, quantitative, behavioral, theory, digital, and ethical and social finance
+Currency trading in April 2025 | $9.6 trillion a day[^bis-2025]
+Best starting point | The branch closest to your own work
+
+## Where the general rules need help
+The earlier volumes explain money inside one country, one currency and one set of assumptions. This one looks at the edges. Each branch began because someone found a case the standard tools did not handle.
+| Branch | The problem that created it |
+| [[international-finance|International finance]] | The same sale is worth a different amount tomorrow because the currency moved |
+| [[quantitative-finance|Quantitative finance]] | How do you price a promise that depends on the future? |
+| [[behavioral-finance|Behavioral finance]] | People do not act the way the models say |
+| [[finance-theory|Finance theory]] | Why should risk be paid at all? |
+| [[fintech|Fintech]] | Can software replace the middleman? |
+| [[ethical-and-social-finance|Ethical and social finance]] | Should money do more than earn? |
+
+## One sale, six points of view
+@photo port
+A small firm sells machines to a buyer overseas for €500,000, payable in three months. Watch how each branch sees it.
+- **International.** At $1.10 the sale is worth $550,000. At $1.04 it is worth $520,000. A [[fx-forward|forward contract]] would fix the rate today.
+- **Quantitative.** An [[options|option]] would protect the firm and let it gain if the euro rises. What is a fair price? A model needs a guess about how much the currency will swing.
+- **Behavioral.** The euro drops and the owner refuses to sell, waiting for the old rate to come back. The market does not know what rate she remembers. This is [[loss-aversion|loss aversion]].
+- **Theory.** Money in three months is worth less than money now, and a promise from a stranger is worth less than cash. See [[time-value-of-money]].
+- **Digital.** A payment on a [[blockchain]] could arrive in minutes. If it goes to the wrong address, nobody can bring it back.
+- **Ethical.** The bank asks where the steel came from, and offers a lower rate if the factory meets its targets.
+
+## Models: maps, not territory
+Quantitative finance turned guesses into numbers. The [[black-scholes|Black-Scholes]] formula of 1973 gave option traders a common language, and [[monte-carlo-simulation|simulation]] lets a pension fund test ten thousand futures in a minute.
+Every model leaves something out. The usual victims are rare events, other people using the same model, and the chance that the numbers typed in were wrong. Good practitioners ask three things. What does it assume? When did those assumptions last fail? What would I lose if they fail again? See [[model-risk]].
+
+## People, as they are
+| Habit | What it looks like | A simple guard |
+| [[loss-aversion|Loss aversion]] | Keeping a bad investment to avoid admitting it | Ask whether you would buy it today |
+| [[overconfidence-bias|Overconfidence]] | Trading too much | Keep a record and count costs |
+| [[herding|Herding]] | Buying because friends did | Write your reason before you buy |
+| Anchoring | Fixing on the price you paid | Cover it up and value the thing afresh |
+| Recency | Expecting last year again | Look at a longer chart |
+
+## Technology changes the pipes, not the questions
+@photo wafer
+Phones have brought payments and savings to people no branch ever reached. Software can approve a loan in seconds. But the old questions stay. Who holds the money? Who checks the borrower? Who pays when it goes wrong? A new name for lending is still lending, and a yield of 15% still has a reason. See [[defi]] and [[digital-payments]].
+
+## Money with a purpose
+| Approach | Idea | Main difficulty |
+| [[islamic-finance|Islamic finance]] | Share risk and trade real assets instead of charging interest | Agreeing on what qualifies |
+| [[esg|ESG investing]] | Consider environment, society and governance | Ratings disagree with each other |
+| [[green-bonds|Green bonds]] | Money set aside for environmental projects | Checking that it was |
+| [[microfinance|Microfinance]] | Small loans to people without banks | High costs, and mixed evidence on poverty |
+| [[impact-investing|Impact investing]] | A measurable benefit plus a return | Measuring it honestly |
+Supporters say finance has always shaped society and should admit it. Critics answer that mixing goals makes it easy to miss all of them, or to use good words as advertising. Ask for evidence in either case.

@@ -1,0 +1,116 @@
+What it is | Working out how to pay for life after paid work, and saving for it
+Main sources of income | State pension, workplace plan, personal savings
+US 401(k) limit in 2027 | $25,500[^irs-2027]
+US IRA limit in 2027 | $7,500, unchanged from 2026[^irs-2027]
+US full retirement age | 67 for people born in 1960 or later[^ssa-1960]
+Earliest Social Security retirement payment | Age 62, at 70% of the full amount[^ssa-1960]
+Social Security increase for 2027 | 3.6%[^ssa-2027]
+Common starting point for withdrawals | About 4% of savings in the first year
+
+## The real question
+Retirement is not an age. It is the day when your money can pay for your life without your work. Everything in this book is about two amounts: what you will spend each year, and what will come in without a job. The gap between them is what you have to save for.
+It is a strange kind of planning, because nobody knows how long it must last. A healthy 65-year-old may need money for five years or for thirty-five. So the aim is not a perfect forecast. It is a plan that still works if you turn out to be lucky and live to 95.
+
+## The three sources
+| Source | Who pays | Strength | Weakness |
+| [[social-security|State pension]] | The government | Lasts for life and often rises with prices | Rarely enough alone, and rules can change |
+| Workplace plan | You and your employer | Often includes free money from the employer | You usually choose and carry the risk |
+| Personal savings | You | Flexible | Depends entirely on you |
+Work is often a fourth. Many people move to part-time hours or a smaller job before stopping.
+Workplace plans come in two forms. A [[defined-benefit-pension|defined benefit]] plan promises a monthly amount based on pay and years worked, and the employer must find the money. A [[defined-contribution-pension|defined contribution]] plan, such as a 401(k), builds an account whose size depends on payments, returns and fees. In most countries the second has been replacing the first, which moved the risk from companies to workers.
+
+## Estimating your number
+Start with spending, not with income.
+| Step | Example |
+| Yearly spending in retirement, in today’s money | $48,000 |
+| State pension | −$22,000 |
+| Small workplace pension | −$6,000 |
+| Gap your savings must fill | $20,000 |
+| Savings needed at a 4% first-year withdrawal, $20,000 ÷ 0.04 | $500,000 |
+The result depends heavily on the withdrawal rate.
+| Gap each year | At 5% | At 4% | At 3.5% | At 3% |
+| $20,000 | $400,000 | $500,000 | $571,000 | $667,000 |
+| $40,000 | $800,000 | $1,000,000 | $1,143,000 | $1,333,000 |
+Social Security’s own booklet notes that most advisers suggest replacing about 70% to 80% of earlier income from all sources together.[^ssa-benefits] Treat that as a starting guess. Someone with a paid-off home may need less. Someone who plans to travel may need more.
+
+## What the 4% rule says, and does not say
+In 1994 the planner William Bengen tested US history. He asked how much a retiree could take in the first year, raising the amount with inflation each year after, without running out within 30 years. The answer, with about half or more in shares, was a little above 4%.
+It is a finding about the past in one fortunate country. It does not include fees or taxes, and it assumes that you never change your spending. Real people do. Cutting back a little after a bad year makes a plan far stronger than any exact percentage.
+
+## The early years are the dangerous ones
+Two people retire with $500,000 and take $25,000 a year. Both get the same returns over time, in the opposite order. The one who meets a crash in the first years sells shares at low prices to buy food, and those shares are gone when the recovery comes. This is called sequence risk.
+Common defenses are to keep two or three years of spending in cash and short bonds, hold less in shares around the retirement date, and spend less after a fall.
+
+## When to start Social Security
+@chart claim-age
+For Americans born in 1960 or later, the full amount is paid at 67. Starting at 62 cuts it to 70% for life.[^ssa-1960] Waiting past 67 raises it until 70.[^ssa-early] The increase is 8% of the full amount for each year, or 124% at 70.
+Suppose the full amount is $2,000 a month.
+| Start at | Monthly payment | Total by age 75 | Total by age 85 | Total by age 95 |
+| 62 | $1,400 | $218,400 | $386,400 | $554,400 |
+| 67 | $2,000 | $192,000 | $432,000 | $672,000 |
+| 70 | $2,480 | $148,800 | $446,400 | $744,000 |
+The table leaves out yearly increases, which apply to all three. Starting early wins if life is short, and waiting wins if it is long. Health, savings, work and a partner who may live on your record all matter. Payments rise with prices: the increase for 2027 is 3.6%, and earnings up to $192,300 are taxed for Social Security.[^ssa-2027]
+
+## US accounts in 2027
+| Account | Most you can pay in | Extra at 50 or older | Tax now | Tax later |
+| [[401k|401(k)]], traditional | $25,500 | $8,500 | Reduced | Withdrawals are taxed |
+| 401(k), Roth | Shared with the above | Shared | No reduction | None on qualified withdrawals |
+| [[traditional-ira|Traditional IRA]] | $7,500 | $1,100 | Often reduced | Withdrawals are taxed |
+| [[roth-ira|Roth IRA]] | Shared with the above, with income limits | Shared | No reduction | None on qualified withdrawals |
+| [[health-savings-account|HSA]], with a qualifying health plan | Set each year | From age 55 | Reduced | None for medical costs |
+People aged 60 to 63 can add $11,750 instead of $8,500 to many workplace plans.[^cnbc-2027] Limits change every year, so check the IRS page.
+Roth or traditional? Pay tax when your rate is lower. Young workers on modest pay often gain from Roth. People at the top of their career often gain from traditional. Holding some of each gives you choices later.
+
+## The employer match
+If your employer adds 50 cents for each dollar up to 6% of pay, and you earn $60,000, you pay in $3,600 and receive $1,800. That is a 50% return on the first day. Not taking it is refusing part of your salary. Check the [[vesting]] rules, which say how long you must stay to keep it.
+
+## What a monthly amount becomes
+| Saved each month from | $300 until 65 at 7% | You paid in |
+| Age 25 | About $787,000 | $144,000 |
+| Age 35 | About $366,000 | $108,000 |
+| Age 45 | About $156,000 | $72,000 |
+| Age 55 | About $52,000 | $36,000 |
+Returns are never this smooth, and the results are not adjusted for inflation. At 3% a year, something that costs $40,000 today costs about $72,000 in twenty years. The lesson is the shape: the first ten years are worth more than the last twenty. See [[compound-interest]].
+
+## How to invest along the way
+@photo earth
+| Stage | Main danger | Typical approach |
+| 30 years to go | Being too cautious | Mostly shares |
+| 10 years to go | A crash at the wrong time | Add bonds step by step |
+| First years of retirement | Selling low | Cash and bonds for near-term spending |
+| Later years | Running out, or losing track | Simple holdings, some guaranteed income |
+A target-date fund does this for you, for a fee you should check. Its name includes a year, such as 2055. It starts with mostly shares and becomes calmer as the year approaches. See [[asset-allocation]].
+
+## Turning savings into income
+| Method | How it works | Trade-off |
+| Percentage withdrawal | Take a set share each year | Income moves with markets |
+| Fixed amount plus inflation | The 4% rule | Could run out |
+| [[annuity|Annuity]] | Pay an insurer, receive income for life | You give up the money and depend on the insurer |
+| Bond ladder | Bonds that mature each year | Certain, and it ends |
+| Dividends and interest only | Never sell | May push you into risky high yields |
+Many people combine them: guaranteed income for basic needs, and investments for the rest.
+
+## Costs people forget
+- **Health.** In the US, Medicare starts at 65 and does not cover everything. Long-term care at home or in a nursing home is mostly not covered.
+- **Tax.** Withdrawals from traditional accounts are income. US rules also force withdrawals to begin in your early to mid-seventies.
+- **Housing.** A paid-off house still needs a roof, tax and insurance.
+- **Helping family.** Parents and adult children may both need you.
+- **One person alone.** When a partner dies, one pension often stops while most bills stay.
+
+## Behind schedule?
+At 50 with little saved, the most powerful steps are often not about investing.
+- Work two or three years longer. You save more, withdraw for less time and raise your state pension.
+- Cut the largest cost, usually housing.
+- Use the extra catch-up limits.
+- Clear debts before you stop work.
+- Do not reach for risk to make up time. Large losses now cannot be repaired.
+
+## Questions people ask
+? Can I retire early?
+Yes, if savings cover more years. At 45 you may need them to last fifty, so many people plan on 3% to 3.5%. Check when you can take money from each account without a penalty.
+? Should I repay the mortgage or save for retirement?
+Take the employer match first. After that, compare the loan rate after tax with what you expect to earn, and give some weight to sleeping well.
+? Will Social Security disappear?
+It is paid mostly from current workers’ taxes, so money will keep coming in. Official projections have warned that, without a change in law, it would not be enough to pay full benefits from some time in the 2030s.
+? What if I have moved between countries?
+Many countries have agreements that let you combine years of work. Write to each pension office and ask for your record.

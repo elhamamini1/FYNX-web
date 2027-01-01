@@ -1,0 +1,121 @@
+What it is | Finding what could go wrong and deciding in advance what to do
+Four responses | Avoid, reduce, transfer, accept
+Core idea | Survive first, grow second
+Simple measure of size | Chance of a loss multiplied by its cost
+Common tool for traders | Risking a small fixed share of the account on each trade
+Common tool for banks | Value at risk, stress tests and capital
+What it cannot do | Predict the next crisis
+
+## Why losses matter more than gains
+Lose half your money and you need to double what is left to get back to where you were. Gains and losses of the same percentage are not equal.
+@chart recovery
+That single fact drives the whole subject. A large loss does not just cost money. It costs the time needed to recover and, very often, the will to continue. Someone who never loses more than 20% needs a 25% gain to recover, which ordinary markets can supply. Someone who loses 75% needs 300%.
+
+## The five steps
+| Step | Question | Example for a small bakery |
+| Identify | What could hurt us? | The oven breaks, flour prices jump, a customer falls ill |
+| Measure | How likely, and how much? | Oven: 10% a year, $15,000 |
+| Decide | Which of the four responses? | Service the oven and keep a cash reserve |
+| Watch | Is anything changing? | Check repair costs each quarter |
+| Respond | What do we do now that it happened? | Call the repair firm, use the partner bakery’s oven |
+The order matters. Most disasters come from step one, a risk nobody had listed.
+
+## Four ways to respond
+| Response | When it fits | Example |
+| Avoid | The loss would be ruinous and the reward is small | Do not put your house up as security for a friend’s business |
+| Reduce | You can make it less likely or less costly | Smoke alarms, [[diversification|diversification]], training |
+| Transfer | Someone else can carry it more cheaply | [[insurance|Insurance]], [[hedging|hedging]] |
+| Accept | The loss is small or protection costs too much | No insurance on a $40 phone case |
+Accepting a risk on purpose is a decision. Not knowing about it is not.
+
+## The main kinds of financial risk
+| Risk | What goes wrong | Who worries most |
+| [[market-risk|Market risk]] | Prices, rates or currencies move | Investors and traders |
+| [[credit-risk|Credit risk]] | Someone does not pay you | Banks and suppliers |
+| [[liquidity-risk|Liquidity risk]] | You cannot sell, or cannot borrow, when you must | Funds and banks |
+| [[operational-risk|Operational risk]] | People, systems or processes fail | Everyone |
+| [[model-risk|Model risk]] | The spreadsheet is wrong | Anyone who uses one |
+| [[country-risk|Country risk]] | A government changes the rules or stops payments | International companies |
+| Legal and compliance risk | A law is broken or a contract fails | Regulated firms |
+| Reputation risk | Customers stop trusting you | Everyone |
+They rarely come alone. In a crisis, a market fall becomes a credit problem, then a liquidity problem, and a tired employee presses the wrong button.
+
+## Position size: the trader’s first rule
+@chart losing-streak
+Good traders lose often. What separates those who last is how much each loss costs. The chart follows ten losses in a row, which happens to everyone who trades long enough. Risk 1% each time and you keep about 90% of the account. Risk 10% and you keep 35%.
+Here is the calculation for one trade.
+| Item | Amount |
+| Account | $20,000 |
+| Risk allowed, 1% | $200 |
+| Entry price | $50 |
+| Stop price | $46 |
+| Loss per share if stopped | $4 |
+| Shares to buy, $200 ÷ $4 | 50 |
+| Size of the position | $2,500 |
+The size comes from the stop, not from how confident you feel. A wider stop means fewer shares. Remember that a stop is not a guarantee. If bad news arrives overnight, the price can open far below it. See [[position-sizing]].
+
+## Reward compared with risk
+If you risk $200 to make $600, the ratio is 3 to 1. You can be wrong more often than right and still come out ahead.
+| Reward to risk | Share of winning trades needed to break even |
+| 1 to 1 | 50% |
+| 2 to 1 | 33.3% |
+| 3 to 1 | 25% |
+| 1 to 2 | 66.7% |
+Costs push each of these numbers up a little. The table also explains why many losing traders win most of their trades. They take small profits quickly and let losses run.
+
+## Measuring risk with numbers
+| Measure | What it says | What it misses |
+| [[standard-deviation|Standard deviation]] | How widely returns swing | Treats rises and falls the same |
+| [[drawdown|Maximum drawdown]] | The worst fall from a high point | Only what has already happened |
+| [[beta|Beta]] | How much an asset moves with the market | Company-specific trouble |
+| [[value-at-risk|Value at risk]] | The loss not exceeded on, say, 95 days out of 100 | How bad the other five are |
+| [[conditional-value-at-risk|Expected shortfall]] | The average loss on those worst days | Depends on few data points |
+| [[stress-test|Stress test]] | The loss in a chosen bad story | Stories you did not think of |
+A bank reports a one-day value at risk of $10 million at 99%. That means it expects to lose more than $10 million on about one day in a hundred, or two to three trading days a year. It does not say whether that day costs $11 million or $500 million.
+
+## When models fail
+Most risk models assume that tomorrow will resemble a period in the past. They work in normal times and fail in the times that matter.
+- **Fat tails.** Extreme days happen far more often than the familiar bell curve suggests. On October 19, 1987, the Dow fell more than 22%, a move that a bell curve calls impossible.
+- **Correlation jumps.** Things that moved separately fall together in a panic.
+- **Crowding.** If everyone uses the same model, everyone sells at the same signal.
+- **False precision.** A number with two decimals looks certain.
+The writer Nassim Taleb popularized the term [[black-swan|black swan]] for events that are rare, have huge effects and look obvious afterward. You cannot forecast them. You can avoid being in a position where one would finish you.
+
+## Risk management for a household
+@photo earth
+| Risk | Chance | Cost | Sensible response |
+| Losing your job | Medium | Very high | Three to six months of spending in cash |
+| Serious illness | Low to medium | Very high | Health and [[disability-insurance|disability insurance]] |
+| Early death with dependents | Low | Very high | [[term-life-insurance|Term life insurance]] |
+| House fire | Very low | Very high | Property insurance |
+| Causing an accident | Low | Can be unlimited | Liability insurance |
+| Market crash near retirement | Medium | High | Less in shares as the date approaches |
+| Phone breaks | High | Low | Accept and save for it |
+| Fraud | Medium | High | Two-step login, alerts, a pause before any urgent payment |
+The pattern is easy to remember: insure what would ruin you, save for what would annoy you.
+
+## Risk management in a company
+- A written limit on how much can be lost in each area.
+- People who check risks and do not report to those who take them.
+- No single supplier, customer or employee the company could not survive losing.
+- Two people needed to approve large payments.
+- Practice. A plan that has never been rehearsed is a document.
+Banks go further. International rules, known as the Basel standards, require them to hold capital against the risks they take, so that owners and not depositors carry the first losses. See [[banking-regulation]].
+
+## Lessons written in losses
+| Year | Who | Lost | Lesson |
+| 1995 | Barings Bank | About £827 million | One trader in Singapore both made the trades and recorded them |
+| 1998 | Long-Term Capital Management | More than $4 billion | Clever models plus heavy borrowing |
+| 2008 | Société Générale | €4.9 billion | Controls existed, and warnings were not followed |
+| 2012 | JPMorgan, the London Whale | More than $6 billion | A position so large that it could not be sold |
+| 2023 | Silicon Valley Bank | The bank itself | Long bonds, rising rates and depositors who all left in two days |
+
+## Questions people ask
+? Is risk always bad?
+No. Taking sensible risks is how savings grow and businesses start. The aim is to take risks you understand, can survive and are paid for.
+? What is the difference between risk and uncertainty?
+With risk you can estimate the odds, as with car accidents. With uncertainty you cannot, as with the effects of a new technology.
+? What is risk appetite?
+How much loss a person or company is willing to accept to reach a goal. It is different from risk capacity, which is how much they could afford to lose.
+? How often should I review my risks?
+Once a year, and whenever life changes: a new job, a child, a house or a large purchase.

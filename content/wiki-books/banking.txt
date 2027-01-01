@@ -1,0 +1,107 @@
+What it is | Taking deposits, making loans and moving money
+Main income | The gap between interest earned and interest paid, plus fees
+US insured institutions | 4,205 in the third quarter of 2026[^fdic-q3]
+US industry profit in that quarter | $84.8 billion[^fdic-q3]
+Net interest margin in that quarter | 3.39%[^fdic-release]
+US deposit insurance | $250,000 per depositor, per insured bank, per ownership category
+Main weakness | Deposits can leave in a day, while loans last for years
+
+## What a bank does that a safe cannot
+Put $1,000 in a safe and it sits there. Put it in a bank and the bank lends most of it to someone who buys a van, and you can still pay your rent from the account tomorrow. The bank has turned short, safe, small deposits into long, risky, large loans. Economists call this maturity transformation.
+It is useful and fragile for the same reason. Everyone is told that their money is available at once, and that is true only as long as they do not all ask on the same day.
+
+## How a bank makes money
+@chart bank-income
+A bank has $50 million of deposits on which it pays 2%, or $1 million a year. It lends $45 million at 6% and earns $2.7 million. The difference is $1.7 million. From that it must pay staff, branches, computers, loan losses and tax.
+The standard measure is the net interest margin: interest earned minus interest paid, divided by the assets that earn interest. For all FDIC-insured institutions it was 3.39% in the third quarter of 2026.[^fdic-release]
+The rest comes from fees: cards, transfers, account charges, advice, foreign exchange and arranging loans or securities for companies.
+
+## Reading a bank’s balance sheet
+A bank’s accounts look upside down at first. Your deposit is your asset and the bank’s debt. Your loan is your debt and the bank’s asset.
+| What the bank has | Million | Where the money came from | Million |
+| Cash and reserves | $10 | Deposits | $80 |
+| Government bonds | $20 | Other borrowing | $11 |
+| Loans | $65 | Owners’ capital | $9 |
+| Buildings and other | $5 | | |
+| Total | $100 | Total | $100 |
+The small number at the bottom right carries the weight. If loans lose $5 million, the owners’ $9 million becomes $4 million. If they lose $10 million, the bank is insolvent: it owes more than it has. With capital of 9%, it takes a loss of only 9% of assets to end it.
+Thin capital also explains bank profits. An asset return of 1.2% sounds small. On 9% capital it becomes about 13% a year for the owners. See [[leverage]].
+
+## How banks create money
+Most money is not notes. It is numbers in accounts, and banks create much of it when they lend. When a bank approves your $20,000 car loan, it does not take $20,000 from another customer. It writes $20,000 into your account. New money now exists, and it disappears as you repay the loan.
+There are limits. The bank needs capital against the loan, it needs reserves when the dealer’s bank asks to be paid, and it needs a borrower who will repay. The [[federal-reserve|central bank]] influences all of this through interest rates.
+
+## Kinds of bank
+| Type | Customers | Note |
+| [[retail-banking|Retail or commercial bank]] | People and local firms | Accounts, cards, loans |
+| [[corporate-banking|Corporate bank]] | Large companies | Big loans, cash handling |
+| [[investment-banks|Investment bank]] | Companies and governments | Helps sell shares and bonds, advises on deals |
+| [[private-banks|Private bank]] | Wealthy families | Investment and estate advice |
+| [[credit-unions|Credit union]] | Members, who own it | Often better rates, smaller network |
+| [[digital-banks|Digital bank]] | App users | No branches. Check who holds the license |
+| [[islamic-banks|Islamic bank]] | People who avoid interest | Uses profit sharing, leasing and resale |
+| [[central-banks|Central bank]] | Other banks and the government | Not open to the public |
+Some apps that look like banks are not. They pass your money to a partner bank. Your protection then depends on that partner and on accurate records between the two.
+
+## Accounts and what they are for
+| Account | Interest | Access | Good for |
+| [[checking-account|Checking]] | Low or none | Any time | Bills and daily spending |
+| [[savings-account|Savings]] | Low to medium | Any time, sometimes limited | Emergency money |
+| [[money-market-funds|Money market account]] | Medium | Limited checks | Larger balances |
+| [[certificate-of-deposit|Certificate of deposit]] | Fixed, often higher | Locked until a date | Money with a known date |
+Compare the [[apy|APY]], which includes compounding, and read the fees. A $12 monthly charge costs $144 a year. On a $3,000 balance that is almost 5%, more than most accounts pay.
+
+## When everyone wants their money
+@photo canary
+In a bank run, people withdraw because they fear others will. Even a sound bank cannot turn thousands of home loans into cash in an afternoon. So fear can destroy a bank that arithmetic would have saved.
+Countries use three defenses.
+- **[[fdic|Deposit insurance]].** In the US, $250,000 per depositor, per bank and per type of ownership. Insured depositors have no reason to run.
+- **A lender of last resort.** The central bank lends cash against good assets.
+- **Capital and liquidity rules.** Banks must hold enough of the owners’ money and enough assets that can be sold quickly.
+Silicon Valley Bank showed how fast it can happen now. In March 2023, after it announced a loss on bonds that had fallen as rates rose, customers asked for $42 billion in one day. Most of its deposits were above the insured limit. Regulators closed it the next morning.
+
+## How a loan decision is made
+Lenders often speak of the five Cs.
+| C | Question |
+| Character | Have you repaid before? See [[credit-score]] |
+| Capacity | Does your income cover the payment? |
+| Capital | How much of your own money is in it? |
+| Collateral | What can the bank take if you stop paying? |
+| Conditions | What is the loan for, and how is the economy? |
+The interest rate then adds up several parts: what the money costs the bank, its running costs, the expected loss on loans like yours, and profit. If 2 borrowers in 100 fail and the bank loses half each time, it needs 1% just to cover that.
+
+## Moving money
+| Method | Speed | Can it be reversed? |
+| Card payment | Seconds to approve, days to settle | Often, through a dispute |
+| [[bank-transfer|Bank transfer, ACH in the US]] | Hours to three days | Sometimes, for errors or fraud |
+| Wire | Same day | Rarely |
+| Instant payment | Seconds | Rarely |
+| Check | Days | Until it clears |
+The last column is the one criminals read. They ask for wires and instant transfers because the money cannot come back. No bank will ever call and ask you to move your savings to a safe account.
+
+## Banking through the ages
+| Date | Event |
+| About 2000 BC | Temples in Mesopotamia store grain and make loans |
+| 1397 | The Medici Bank is founded in Florence |
+| 1609 | The Bank of Amsterdam offers reliable account money |
+| 1694 | The Bank of England is founded |
+| 1863 | The US creates national banks |
+| 1933 | Thousands of US banks have failed. Deposit insurance is created |
+| 1967 | One of the first cash machines opens in London |
+| 1999 | US law allows banks, brokers and insurers under one roof again |
+| 2008 | Lehman Brothers fails and governments rescue large banks |
+| 2010 | Basel III raises the capital banks must hold |
+| 2023 | Silicon Valley Bank, Signature Bank and First Republic fail, and UBS takes over Credit Suisse |
+
+## A shrinking number of larger banks
+The US had more than 14,000 insured commercial banks in the mid-1980s. In the third quarter of 2026 it had 4,205 insured institutions of all kinds, 34 fewer than the quarter before.[^fdic-q3] Most disappear through mergers, not failure. Bigger banks can spread the cost of technology. Small ones often know local borrowers better, and some towns have lost their only branch.
+
+## Questions people ask
+? What happens if my bank fails?
+In the US, the FDIC usually sells it to another bank over a weekend, and insured customers have access by the next working day. Money above the limit may be repaid only in part, and later.
+? How can I insure more than $250,000?
+Use more than one bank, or different ownership categories, such as single and joint accounts. Check the rules with the FDIC.
+? Are investments bought at a bank insured?
+No. Funds, shares, annuities and crypto are not deposits, even if the bank sells them.
+? Why does my bank pay 0.01% when others pay 4%?
+Because many customers never move. Banks pay for deposits only when they have to.

@@ -1,0 +1,96 @@
+What it is | A loan that can be bought and sold
+Who issues them | Governments, cities, companies and agencies
+What you receive | Interest, called the coupon, and the face value at the end
+Usual face value | $1,000 for most US corporate and Treasury bonds sold to individuals in $100 steps
+Main risks | Rising interest rates, default and inflation
+Key rule | When market yields rise, existing bond prices fall
+World market size | $160.7 trillion at the end of 2025[^sifma-facts]
+US Treasury debt in the market | $32.5 trillion in November 2026[^sifma-treasury]
+
+## The idea in one minute
+A company that needs $500 million could ask a bank. It could also split the loan into 500,000 pieces of $1,000 and sell them to anyone who wants one. Each piece is a bond. The buyer hands over $1,000, receives interest on fixed dates and gets the $1,000 back at the end.
+Because the pieces can be traded, the first buyer does not have to wait. A ten-year bond may pass through dozens of owners, and the company pays whoever holds it on the payment date.
+This is the main difference from [[stocks]]. A shareholder owns part of the business and has no promise of any payment. A bondholder owns none of it but has a contract. If the company misses a payment, it has broken that contract.
+
+## The words on a bond
+| Word | Meaning | In this example |
+| Issuer | The borrower | Example Power Co. |
+| Face value or par | The amount repaid at the end | $1,000 |
+| Coupon | Yearly interest as a percentage of face value | 5%, or $50 |
+| Maturity | The date the loan ends | Ten years from now |
+| Price | What the bond costs today, often quoted per $100 | 92.56, or $925.60 |
+| Current yield | Coupon divided by price | 5.4% |
+| [[yield-to-maturity|Yield to maturity]] | Yearly return if held to the end and paid in full | 6% |
+Most US bonds pay half the coupon every six months, so a 5% bond pays $25 twice a year. Some pay nothing until the end. These [[zero-coupon-bond|zero-coupon bonds]] are sold at a discount, and the whole return is the gap between the price and the face value.
+
+## Why prices fall when rates rise
+You own a bond paying $50 a year. New bonds of the same quality now pay $60. Nobody will give you $1,000 for the older one, so its price must drop until the buyer earns about 6% as well. For a ten-year bond, that price is about $926.
+@chart bond-price
+The chart shows the second half of the rule: the longer the wait for the money, the bigger the move. If yields go from 5% to 6%, a two-year bond loses about 2% of its value, a ten-year bond about 7% and a thirty-year bond about 14%. If yields fall to 4%, they gain about 2%, 8% and 17%.
+| Market yield | 2-year bond | 10-year bond | 30-year bond |
+| 3% | $1,039 | $1,172 | $1,394 |
+| 4% | $1,019 | $1,082 | $1,174 |
+| 5% | $1,000 | $1,000 | $1,000 |
+| 6% | $981 | $926 | $862 |
+| 7% | $963 | $858 | $751 |
+Investors measure this sensitivity with a number called duration. A duration of 7 means the price falls by roughly 7% when yields rise by one percentage point.
+If you hold to maturity and the issuer pays, the price swings along the way do not change what you receive. They matter if you need to sell early, and they show what you gave up by locking in the old rate.
+
+## The main kinds of bond
+@photo capitol
+| Type | Backed by | Notes |
+| [[treasury-bills|Treasury bills]] | US government | One year or less, sold at a discount |
+| Treasury notes and bonds | US government | Two to thirty years, interest twice a year |
+| [[inflation-linked-bonds|Inflation-linked bonds]] | Government | The principal rises with consumer prices |
+| [[municipal-bonds|Municipal bonds]] | States, cities and projects | Interest is often free of US federal income tax |
+| [[corporate-bonds|Corporate bonds]] | The company | Pay more than government bonds for the extra risk |
+| Mortgage-backed securities | Pools of home loans | Repaid faster when homeowners refinance |
+| [[convertible-bond|Convertible bonds]] | The company | Can be exchanged for shares |
+| [[floating-rate-note|Floating-rate notes]] | The issuer | The coupon resets with market rates |
+| [[green-bonds|Green bonds]] | The issuer | The money is meant for environmental projects |
+The US alone accounts for 38.1% of the world’s bonds by value.[^sifma-facts] Trading in Treasuries averaged more than $1.2 trillion a day in 2026.[^sifma-treasury] That depth is one reason many other prices, including [[mortgage]] rates, are set by comparison with them.
+
+## Credit quality and ratings
+Rating agencies give issuers grades for the chance that they will pay. The best is AAA or Aaa. BBB− or Baa3 is the lowest grade called investment grade. Anything lower is called high yield, or junk.
+| Grade (S&P and Fitch / Moody’s) | Common name | What it suggests |
+| AAA / Aaa | Highest | Very unlikely to miss a payment |
+| AA, A / Aa, A | High | Strong, a little more exposed to bad times |
+| BBB / Baa | Lower investment grade | Adequate, could weaken in a downturn |
+| BB, B / Ba, B | High yield | Real chance of trouble |
+| CCC and below / Caa and below | Distressed | Default is likely without good luck |
+The extra yield over a government bond of the same length is the credit spread. It widens when investors are nervous. Ratings are opinions, and in 2008 many highly rated mortgage securities failed. A rating can also lag behind the news by months.
+
+## Reading the yield curve
+Plot government yields from three months to thirty years and you get the yield curve. It usually slopes upward, because lenders want more for waiting longer. When short yields are above long ones, the curve is inverted. In the US, inversions have come before most recessions of recent decades, though the delay varied a great deal and not every inversion was followed by one soon.
+
+## How bonds have paid off
+From 1928 to 2025, a model ten-year US Treasury investment grew from $100 to about $7,700, or 4.5% a year.[^datahub-returns] That beat cash and trailed shares by a wide margin. In exchange, most years were calmer.
+Calm is not the same as safe. In 2022, when central banks raised rates quickly, the same model fell about 18%, its worst year in the whole record.[^datahub-returns] Shares fell in the same year, so bonds did not cushion the loss. They have tended to help most when shares fall because of a weak economy, and least when both fall because of inflation.
+
+## Ways to buy
+- **Directly from a government.** In the US, individuals can buy new Treasuries at auction through TreasuryDirect.
+- **Through a broker.** Good for choosing exact maturities. Ask about the markup, which is built into the price.
+- **Through a fund or ETF.** Hundreds of bonds in one purchase. A bond fund has no maturity date, so there is no day when you are sure to get your original amount back.
+- **In a ladder.** Buy bonds ending in one, two, three, four and five years. Each year one matures and you reinvest it at the current rate.
+
+## A worked example
+You buy $10,000 of a five-year bond at face value with a 4.5% coupon. You receive $225 every six months, $450 a year, and $10,000 at the end. Total interest is $2,250.
+Suppose inflation runs at 3.7% a year, the US rate in the twelve months to November 2026.[^bls-cpi] Your real gain is less than 1% a year, before tax. The bond did exactly what it promised, and most of the interest went on keeping up with prices.
+
+## Risks to check
+- **Interest rate risk.** Longer bonds move more.
+- **Credit risk.** The issuer may pay late, pay less or not pay.
+- **Inflation risk.** Fixed payments buy less over time. See [[inflation]].
+- **Call risk.** Some issuers can repay early, and they do it when rates have fallen, which is when you least want the money back.
+- **Liquidity risk.** Many corporate and municipal bonds trade rarely, so selling in a hurry can be costly.
+- **Currency risk.** A foreign bond can pay in full and still lose money if its currency falls.
+
+## Questions people ask
+? Are bonds safer than stocks?
+Usually they swing less, and bondholders are paid first. A long bond or a weak issuer can still lose a lot. Short government bonds and long junk bonds have little in common except the name.
+? What happens when a bond defaults?
+Payments stop and the holders negotiate or go to court. They often recover part of the money, sometimes years later. Secured lenders do better than unsecured ones.
+? Why would anyone buy a bond that yields less than inflation?
+For certainty, for rules that require safe assets, or because they expect prices or rates to fall.
+? Is a bond fund the same as a bond?
+No. A single bond moves toward its face value as the end date comes closer. A fund keeps replacing its bonds, so its price never has to return to what you paid.

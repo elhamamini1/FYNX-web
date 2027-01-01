@@ -1,0 +1,107 @@
+What it is | A digital asset whose ownership is recorded on a shared ledger
+First example | Bitcoin, launched in January 2009
+Technology | Cryptography and a blockchain
+Bitcoin supply limit | 21 million coins
+Smallest bitcoin unit | One satoshi, a hundred-millionth of a coin
+Trading hours | All day, every day
+Can a payment be reversed? | No
+Insured like a bank deposit? | No
+Best-known types | Bitcoin, ether, stablecoins and thousands of smaller tokens
+
+## The problem it set out to solve
+A digital file can be copied. If a dollar were a file, you could send the same one to two people. Banks solve this by keeping the official list of who has what. That works, as long as you trust the bank and it is willing to serve you.
+In 2008 a person or group using the name Satoshi Nakamoto published a nine-page paper describing another way. Thousands of computers would each keep the same list. New entries would be added in batches, and the rules would make it very costly to cheat. The network started in January 2009, and bitcoin was its currency. Nobody has proved who Nakamoto is.
+
+## How a blockchain keeps score
+@photo bitcoin
+A [[blockchain]] is a list of transactions grouped into blocks, with each block locked to the one before it. Changing an old entry would change every block after it, and the other computers would reject the altered copy.
+Here is a payment from start to finish.
+- Maya’s wallet writes a message that moves 0.01 bitcoin to Leo’s address and signs it with her private key.
+- The message spreads across the network. Computers check that the signature is valid and that the coins have not already been spent.
+- A miner gathers it with other payments into a block and competes for the right to add it.
+- The block joins the chain, on average every ten minutes. After several more blocks, undoing the payment is practically impossible.
+
+## Who gets to write the next block
+| Method | How it chooses | Used by | Trade-off |
+| Proof of work | Computers race to solve a puzzle, which uses electricity | Bitcoin | Long record of security, high energy use |
+| Proof of stake | Holders lock up coins and can lose them if they cheat | Ethereum since September 2022 | Uses a tiny fraction of the energy, and favors large holders |
+[[crypto-mining|Miners]] earn new coins and fees. [[staking|Stakers]] earn new coins and fees too, and risk losing part of their stake.
+
+## Why there will only be 21 million bitcoins
+@chart bitcoin-supply
+Every 210,000 blocks, or about four years, the reward for a new block is cut in half. It began at 50 bitcoins and has been 3.125 since April 2024. By that fourth halving, about 19.7 million coins, or 94% of the total, already existed. The last fraction will take until around 2140.
+A fixed supply does not make a fixed price. It means that when demand changes, only the price can respond, which is one reason it swings so much. An unknown number of coins, perhaps millions, are also lost forever because their owners lost the keys.
+
+## Coins, tokens and stablecoins
+| Type | Purpose | Example | Main question |
+| Payment coin | Hold and transfer value | [[bitcoin|Bitcoin]] | Will people still want it? |
+| Platform coin | Pay for running programs | [[ethereum|Ether]] | Will people use the programs? |
+| [[stablecoins|Stablecoin]] | Stay near $1 | Tokens backed by cash and Treasury bills | Are the reserves really there? |
+| Governance or utility token | Vote or use one service | Many | Does the token need to exist? |
+| Meme coin | Attention | Many | Who is selling to you? |
+| [[nft|NFT]] | A unique record | Digital art, tickets | What exactly do you own? |
+A [[smart-contract|smart contract]] is a program stored on a blockchain. It can hold coins and release them when conditions are met. Lending, trading and insurance built this way is called decentralized finance, or [[defi|DeFi]]. The code runs without a manager, and a bug in it can be drained by thieves in minutes.
+
+## Wallets and keys
+A [[crypto-wallet|wallet]] does not contain coins. It contains keys. The public part works like an account number that you can share. The private key works like a signature that anyone holding it can use. Most wallets show a backup of 12 or 24 words, called a seed phrase.
+| Storage | Who holds the key | Good for | Danger |
+| Exchange account | The company | Small amounts, easy trading | The company fails or is hacked |
+| Phone or browser wallet | You | Regular use | Malware and fake apps |
+| Hardware wallet | You, offline | Larger amounts | Losing the device and the words |
+| Exchange-traded product | A custodian | An ordinary brokerage account | Yearly fee, no direct use of the coin |
+No honest company will ever ask for your seed phrase. Anyone who does is stealing from you.
+
+## What gives it a price
+A share has profits behind it, and a bond has a contract. Most cryptocurrencies have neither. The price depends on how many people want to hold the coin and how many want to sell. Supporters compare bitcoin with [[gold]]: scarce, hard to seize and outside any government. Critics reply that gold also has thousands of years of history and physical uses, and that a coin anyone can imitate is not scarce as a category.
+Both sides agree on the record of volatility. Bitcoin has lost more than 70% from its high several times, including after the peaks of 2013, 2017 and 2021, and later went on to new highs. Most other coins that fell that far never came back.
+| You invest | After a 75% fall | Gain needed to recover |
+| $500 | $125 | 300% |
+| $5,000 | $1,250 | 300% |
+| $50,000 | $12,500 | 300% |
+
+## A short history
+| Date | Event |
+| October 2008 | The bitcoin paper is published |
+| January 2009 | The first block is mined |
+| May 2010 | A programmer pays 10,000 bitcoins for two pizzas |
+| 2014 | Mt. Gox, then the largest exchange, collapses with customers’ coins missing |
+| July 2015 | Ethereum launches, with programs stored on its chain |
+| 2017 | A boom in new coin sales ends in a crash |
+| September 2021 | El Salvador makes bitcoin legal tender, and later scales the policy back |
+| 2022 | The stablecoin TerraUSD fails, several lenders collapse and FTX goes bankrupt |
+| January 10, 2024 | The US SEC approves 11 spot bitcoin exchange-traded products[^crs-etp] |
+| April 2024 | The fourth bitcoin halving |
+| July 2025 | The US passes a federal law on payment stablecoins, the GENIUS Act |
+
+## Rules and taxes
+Treatment varies widely. Some countries license exchanges, some ban them and a few have little law at all. The European Union has a single rulebook called MiCA. In the US, several agencies share the work, and approval of a bitcoin fund is not an endorsement of bitcoin itself.
+In the US and many other countries, tax authorities treat crypto as property. Selling it, swapping one coin for another or paying with it can each create a taxable gain. Receiving it as pay or from staking usually counts as income. Keep a record of the date, amount and price of every transaction from the start.
+
+## The scams to know
+- **Fake investment coaches.** A friendly stranger online, often after weeks of chat, shows you a trading site with amazing profits. The site is fake, and withdrawals never arrive.
+- **Giveaways.** Send one coin, receive two back. You receive nothing.
+- **Rug pulls.** The creators of a new token sell everything at once and disappear.
+- **[[pump-and-dump|Pump and dump]].** A group pushes a small coin and sells to those who arrive late.
+- **Recovery services.** After a theft, someone offers to get your coins back for a fee. This is a second theft.
+- **Pay by crypto only.** No tax office, police force or utility demands payment in cryptocurrency.
+
+## If you decide to buy
+This is not a recommendation. People who do it carefully tend to follow rules like these.
+- Use money whose total loss would not change your life.
+- Pay off costly debt and build an [[emergency-fund|emergency fund]] first.
+- Choose an exchange licensed where you live, and read its fees.
+- Turn on two-step login with an app, not text messages.
+- Send a tiny test amount before a large transfer.
+- Do not borrow to buy. See [[leverage]].
+
+## Questions people ask
+? Is cryptocurrency anonymous?
+Mostly not. Bitcoin’s ledger is public forever, and once an address is linked to a person, all its history is too. Police have traced many criminals this way.
+? Can a government shut it down?
+It can close exchanges and punish use. Stopping every computer in the network would be much harder.
+? Is it bad for the environment?
+Proof of work uses a great deal of electricity, comparable with a medium-sized country. Some comes from renewable or wasted energy, and the share is disputed. Proof of stake uses very little.
+? What is the difference between a cryptocurrency and a CBDC?
+A [[cbdc|central bank digital currency]] would be issued and controlled by a central bank. It is a digital form of ordinary money.
+? Is it too late to buy bitcoin?
+No one knows. Anyone who says they do is guessing or selling.

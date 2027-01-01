@@ -1,0 +1,128 @@
+What it is | Land, the buildings on it and the rights that come with them
+Ways to earn | Rent and a higher sale price
+Main types | Homes, offices, shops, warehouses, land
+Indirect route | REITs and property funds
+Key figure for investors | Cap rate: income after costs divided by price
+US 30-year mortgage rate | 7.25% on December 31, 2026[^freddie]
+Long-run US home price growth | About 4% a year since 1928, before inflation[^damodaran]
+Main weakness | Slow and costly to sell
+
+## Why property is different
+Every share of a company is the same as every other. No two buildings are. Even identical flats differ by floor, light and neighbors. That makes prices hard to compare and gives an advantage to people who know one area very well.
+Property also cannot move. Its value depends on things the owner does not control: a new station, a closed factory, a school’s reputation, a flood map. The old saying about location is a statement about risk as much as value.
+
+## The main types
+@photo docklands
+| Type | Tenants | Usual lease | What drives it |
+| Homes | Families, students | Months to a year | Jobs, incomes, mortgage rates |
+| Apartments | Many households | A year | Local population and new building |
+| Offices | Companies | 3 to 10 years | Employment and working from home |
+| Shops | Retailers | 5 to 10 years | Footfall and online shopping |
+| Warehouses | Logistics firms | 3 to 10 years | Trade and delivery |
+| Hotels | Guests | One night | Travel and the economy |
+| Farmland | Farmers | A season or more | Crop prices and water |
+| Raw land | None | None | Planning permission |
+They follow different cycles. In the early 2020s, offices in many cities struggled while warehouses were full.
+
+## Renting or buying a home
+A home is a place to live first and an investment second. The fair comparison sets the full cost of owning against rent.
+| Yearly cost on a $350,000 home | Amount |
+| Interest in year one on $280,000 at 7.25% | $20,200 |
+| Property tax at 1.1% | $3,850 |
+| Insurance | $1,800 |
+| Repairs at 1% | $3,500 |
+| Lost return on the $70,000 deposit at 4% | $2,800 |
+| Total cost of owning, before any price change | $32,150 |
+| The same per month | $2,680 |
+If a similar home rents for $2,100, renting costs less unless the price rises by around 2% a year. Buying and selling also cost perhaps 8% to 10% of the price in total, so owning for less than about five years often loses money. Owning brings things no table shows, such as control, stability and a garden. Renting brings the freedom to leave.
+
+## How investors judge a building
+Start with net operating income, or NOI: rent received, minus all running costs, before loan payments.
+| A small rental house | Yearly |
+| Rent, $2,500 × 12 | $30,000 |
+| Empty for 5% of the time | −$1,500 |
+| Property tax and insurance | −$5,000 |
+| Repairs and replacements | −$3,500 |
+| Management at 8% of rent received | −$2,280 |
+| Net operating income | $17,720 |
+At a price of $300,000, the cap rate is $17,720 ÷ $300,000, or 5.9%. That is the return if you paid cash.
+@chart cap-rate
+The same income is worth very different prices depending on the cap rate investors accept. A building earning $30,000 a year after costs is worth $750,000 at 4% and $500,000 at 6%. When interest rates rise, investors ask for higher cap rates, and values fall even if the rent does not change.
+
+## Adding a loan
+Now finance the same house with $75,000 down and a $225,000 loan at 7.25%.
+| | Yearly |
+| Net operating income | $17,720 |
+| Loan payments, $1,535 × 12 | −$18,419 |
+| Cash flow | −$699 |
+The building makes money and the owner loses about $700 a year in cash. Part of each payment repays the loan, so the owner’s share grows slowly, but the cash must come from somewhere. In years of low rates the same deal would have paid well. At 5%, the loan would cost $14,494 a year and leave $3,226.
+Borrowing turns small price changes into large ones. If the house rises 10%, the $30,000 gain is 40% of the $75,000 invested. If it falls 10%, the loss is 40%. See [[leverage]].
+
+## REITs: property without a phone call at night
+A [[reit|REIT]], or real estate investment trust, is a company that owns buildings and passes most of its taxable income to shareholders. In the US it must pay out at least 90%. Many trade like shares.
+| | A house you rent out | A listed REIT |
+| Smallest amount | A large deposit | One share |
+| Time needed | Many hours | None |
+| Selling | Months, several percent in costs | Seconds, almost free |
+| Spread of risk | One building | Hundreds |
+| Borrowing | You decide | The company decides |
+| Price swings | Hidden, because nobody quotes a daily price | Visible every day |
+| Control | Full | None |
+Listed REITs can fall as sharply as shares. In 2008 many lost more than half their value. A private fund that reports smooth returns owns the same kinds of building and simply measures them less often.
+
+## Other routes
+- **Property funds and ETFs.** A basket of REITs. See [[etf]].
+- **Crowdfunding.** Many people fund one project. Money can be locked for years, and some projects fail.
+- **House hacking.** Live in one unit or room and rent the others.
+- **Flipping.** Buy, repair and sell. Profit depends on buying cheaply and controlling costs, and tax is often higher.
+- **Mortgage-backed bonds.** You own the loans, not the buildings. See [[rmbs]].
+- **Shares in builders and suppliers.** A bet on construction, not on rent.
+
+## What moves prices
+| Force | Effect |
+| [[interest-rate|Mortgage rates]] rise | Buyers can borrow less, so prices slow or fall |
+| Jobs and wages grow | More people can pay more |
+| Population moves in | Demand rises faster than buildings can follow |
+| Planning rules are strict | Supply cannot grow, so prices do |
+| Many new homes finish at once | Rents and prices soften |
+| Lending becomes looser | Prices rise, sometimes too far |
+A payment example shows the first line. Someone who can pay $2,000 a month can borrow about $334,000 at 6%, and about $293,000 at 7.25%. Nothing changed but the rate, and the budget fell by $41,000.
+
+## Cycles and crashes
+Average US home prices more than doubled between 1998 and 2006 and then fell by more than a fifth by 2011.[^fedhist-recession] In some cities they halved. Japan’s land prices peaked around 1991 and took decades to recover.
+Property cycles are slow because building is slow. Prices rise, developers start projects, and the projects finish three years later when demand may have gone. Sellers also resist accepting a lower price, so the number of sales falls long before prices do.
+
+## Costs of buying, holding and selling
+| Stage | Typical costs |
+| Buying | Loan fees, legal and title work, survey, transfer tax |
+| Holding | Tax, insurance, repairs, management, empty months |
+| Selling | Agent, legal work, repairs, moving, tax on gains |
+In the US, a couple can often exclude up to $500,000 of gain on a main home, and a single person up to $250,000, if they lived there for two of the last five years. Landlords can deduct depreciation and may have to pay some of it back on sale. Ask a tax professional before a large transaction.
+
+## Before you buy a rental
+- Visit at night, in the rain and on a weekday.
+- Ask three local agents what it would rent for, not what it might.
+- Read the rules on evictions, deposits and rent limits.
+- Look up flood, fire and storm risk, and get an insurance quote first.
+- Keep six months of costs in cash.
+- Work out the result with a rate 2 points higher and two empty months a year.
+
+## Words to know
+| Word | Meaning |
+| [[home-equity|Equity]] | The value minus the loans |
+| Title | The legal right of ownership |
+| Lien | A claim on the property for a debt |
+| Easement | Someone else’s right to use part of it |
+| Zoning | Rules on what may be built |
+| Appreciation | A rise in value |
+| Gross yield | Yearly rent divided by price, before costs |
+
+## Questions people ask
+? Does property always go up?
+No. Over long periods it has roughly kept ahead of inflation in many places, with long falls in between, and some towns never recovered.
+? Is rent money thrown away?
+Rent buys a place to live and freedom from repairs. Interest, tax and repairs are not recovered either.
+? Is real estate a hedge against inflation?
+Partly. Rents tend to rise with prices, and a fixed loan gets easier to repay. Rising interest rates work in the other direction.
+? How much of my wealth should be in property?
+Most homeowners already have more than half in one building on one street. That is a reason to put other savings elsewhere. See [[diversification]].

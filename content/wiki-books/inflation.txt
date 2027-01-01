@@ -1,0 +1,99 @@
+What it is | A general rise in prices over time
+US rate | 3.7% over the 12 months to November 2026[^bls-cpi]
+US rate without food and energy | 2.9% over the same period[^bls-cpi]
+Main US measure for households | The Consumer Price Index, or CPI
+Measure the Federal Reserve targets | The PCE price index, at 2% a year
+Opposite | Deflation, a general fall in prices
+Slower inflation | Disinflation. Prices still rise, only more slowly
+Extreme form | Hyperinflation, often defined as 50% or more a month
+
+## More than one high price
+If eggs double because of a bird disease, that is a price change. If rent, food, haircuts, bus tickets and wages all creep up together, that is inflation. The thing that has changed is not the eggs. It is the money.
+A dollar is a measuring stick for value. Inflation means the stick is getting shorter. Everything measured with it seems to grow.
+@chart buying-power
+At 2% inflation, $100 kept in a drawer buys what about $55 buys now after 30 years. At 4% it is $31. At 8%, $10. The drawer still holds $100.
+
+## How it is measured
+@photo port
+In the US, the Bureau of Labor Statistics collects tens of thousands of prices each month for a basket of goods and services that reflects what city households buy. Each item has a weight. Housing counts for a great deal, and stamps for almost nothing.
+The index started from an average of 100 for 1982 to 1984. The level means little by itself. The change matters. To find inflation between two dates, divide the later index by the earlier one, subtract 1 and multiply by 100.[^bls-cpi-faq]
+| Date | Index | Change over the year |
+| Base year | 250 | |
+| One year later | 260 | 4% |
+| Two years later | 265.2 | 2% |
+In the third line, inflation has halved and prices are still higher than before. People feel the level, and headlines report the change. That is why many people say prices are terrible when officials say inflation is down. Both are right.
+
+## The different indexes
+| Measure | Covers | Used for |
+| CPI-U | What urban households pay | Headlines, inflation-linked bonds |
+| CPI-W | Urban wage earners | Social Security increases |
+| Core CPI | CPI without food and energy | Seeing the trend behind noisy prices |
+| PCE | A wider set, with weights that change faster | The Federal Reserve’s target |
+| Producer prices | What businesses receive | An early signal |
+Leaving out food and energy does not mean they are unimportant. Their prices jump around so much that they hide the trend. In November 2026 the US index fell 0.1% in a single month because energy dropped, while the yearly rate stayed at 3.7%.[^bls-cpi]
+
+## What causes it
+| Cause | How it works | Example |
+| Demand runs ahead | People want to buy more than can be made | A boom after large government payments |
+| Costs jump | Oil, grain or shipping gets expensive | The oil shocks of the 1970s |
+| Money grows too fast | More money chases the same goods | Germany in 1923 |
+| Expectations | Workers and firms raise prices because they expect others to | The late 1970s in the US |
+| Weaker currency | Imports cost more | Many emerging economies |
+Economists argue about how much each one matters in any episode. The rise of 2021 and 2022 had several at once: broken supply chains, heavy spending, low interest rates and then a war that raised energy and food prices. US inflation peaked at 9.1% in June 2022, the highest in four decades.
+Expectations deserve special attention. If everyone believes prices will rise 2%, they plan for 2%, and it tends to happen. If they stop believing it, inflation can feed itself. This is why central banks talk so much about credibility.
+
+## Who loses and who gains
+| Group | Effect of surprise inflation |
+| Savers with cash | Lose buying power |
+| People on fixed pensions | Lose, unless payments are adjusted |
+| Workers | Lose if pay rises lag behind prices |
+| Borrowers at fixed rates | Gain. They repay with money that is worth less |
+| Lenders at fixed rates | Lose |
+| Governments with large debts | Gain at first, then pay higher interest |
+| Owners of homes and land | Often keep pace over long periods |
+| Low-income families | Often hurt most, because food, rent and fuel take more of their budget |
+
+## Real and nominal
+A nominal figure is the number you see. A real figure removes inflation. Your pay goes from $50,000 to $51,500, a rise of 3%. Prices rise 3.7%. In real terms you took a pay cut of about 0.7%.
+The same applies to savings. An account paying 5% when prices rise 3.7% gives a real return of about 1.3%, before tax. The exact sum is 1.05 ÷ 1.037 − 1.
+Always ask whether a number is real or nominal, especially when it compares two dates far apart. A film that earned $100 million in 1980 sold far more tickets than one that earns $100 million now.
+
+## What governments and central banks do
+Central banks fight inflation mainly by raising [[interest-rate|interest rates]]. Loans cost more, people and companies spend less, and sellers find it harder to raise prices. It works with a delay of a year or more and it can cost jobs.
+Other tools exist. Governments can tax more, spend less, lower import duties or release oil reserves. Price controls are popular and rarely end well. They hide the problem, cause shortages and lead to a jump when they are removed, as the US found in the 1970s.
+
+## When it goes wrong
+| Place and time | What happened |
+| Germany, 1923 | Prices doubled every few days. Workers were paid twice a day and ran to the shops |
+| Hungary, 1946 | The worst on record. Prices doubled in about 15 hours |
+| Zimbabwe, 2008 | The central bank issued a note for 100 trillion dollars |
+| Venezuela, from 2016 | Years of collapse as oil income fell and money was printed |
+Every case shares a pattern. A government could not pay its bills with taxes or loans, so it paid with new money. See [[money-supply]].
+
+## And when prices fall
+[[deflation|Deflation]] sounds pleasant and can be worse. If prices will be lower next year, people wait. Companies sell less and cut staff. Debts stay the same size while incomes shrink, so borrowers fail. During the early 1930s US prices fell by about a quarter, and the slump deepened. Japan struggled with weak prices for much of the period from the late 1990s. Most central banks aim at around 2% partly to stay clear of this.
+
+## Protecting yourself
+- Ask for pay to be reviewed against prices every year.
+- Keep only what you need in accounts that pay nothing.
+- For long-term savings, own things that can grow, such as [[stocks|shares]], and accept that they swing.
+- [[inflation-linked-bonds|Inflation-linked bonds]], such as US TIPS and I bonds, rise with the index.
+- A fixed-rate mortgage is a hedge, because the payment stays put.
+- Be careful with [[gold]]. Over a few decades it has sometimes lagged far behind prices.
+- Work out your own rate. If rent is 45% of your budget and rises 8%, that alone adds 3.6 points to your personal inflation.
+
+## Tricks prices play
+- **Shrinkflation.** The package gets smaller and the price stays.
+- **Skimpflation.** Cheaper ingredients, longer waits, fewer staff.
+- **Base effects.** If prices dropped a year ago, today’s yearly rate looks high even when nothing much is happening now.
+- **Money illusion.** A 6% raise feels better with 8% inflation than a 2% raise with 1% inflation, though it is worse.
+
+## Questions people ask
+? Will prices go back to what they were?
+Usually not. When inflation falls, prices rise more slowly. Broad falls are rare and tend to come with a slump.
+? Do companies cause inflation through greed?
+Companies always want higher prices. They succeed when demand is strong and rivals do the same. Profit margins did widen in some industries in 2021 and 2022, and researchers disagree on how much that added.
+? How do I work out inflation over many years?
+Divide the later index by the earlier one. The rule of 72 gives a quick feel: at 3.7% a year, prices double in about 19 years. See [[rule-of-72]].
+? Why is my inflation higher than the official figure?
+The index is an average. Renters, drivers and families with young children can have very different baskets.

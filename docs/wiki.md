@@ -1,5 +1,14 @@
 # FYNX Wiki | The Financial Encyclopedia
 
+## Long topic books (January 1, 2027)
+
+- The 26 shelf books and the opening pages of Books I to VI have a long text in `content/wiki-books/<slug>.txt` (volumes use `volume-<slug>.txt`). `lib/wiki/books.cjs` turns it into a fact box, contents, tables, charts, photographs, questions and sources. Page addresses did not change: the text appears on the existing `/finance-map/<slug>`, `/wiki/term/<slug>` and `/wiki/book/<slug>` pages.
+- Syntax is listed at the top of `books.cjs`. An unknown link, source, chart or photo stops the build.
+- Sources live in `content/wiki-books/sources.cjs`. Update `CHECKED` only after opening them again. Dated figures to refresh: Fed range and CPI (Federal Reserve, Inflation, Interest Rate), mortgage rates (Mortgage, Real Estate, Interest Rate), retirement limits and Social Security (Retirement), FDIC figures (Banking, Financial system), gold stock (Gold), HSR threshold (Mergers), EIA shares (Crude Oil).
+- Charts in `charts.cjs` are computed from a formula or a cited figure. `tests/wiki/books.test.cjs` checks them against the text.
+- These texts were drafted with AI assistance and say so. They are not signed Wiki articles and must not be described as reviewed or fact-checked.
+- The skyline is back behind the search on `/wiki`, and the handshake card is back near the foot of the page.
+
 ## Seven-volume library
 
 [Desktop](wiki-evidence/library-desktop.webp) · [Mobile shelf](wiki-evidence/library-mobile.webp) · [Reader](wiki-evidence/library-reading.webp) · [US profile](wiki-evidence/library-country.webp) · [Atlas sources and refresh procedure](wiki-atlas.md)

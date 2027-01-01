@@ -1,0 +1,93 @@
+What it is | A payment from a company to its shareholders
+Who decides | The board of directors
+Usual timing | Every quarter in the US, twice a year or yearly in many other countries
+Key date | The ex-dividend date. Buy before it to receive the payment
+Dividend yield | Yearly dividend per share divided by the share price
+Payout ratio | Dividends divided by profit
+Guaranteed | No. A board can cut or stop a dividend at any time
+
+## Where the money comes from
+At the end of a year a company has profit. It can use the money in five ways: put it back into the business, buy another company, repay debt, buy back its own shares, or hand it to shareholders. The last choice is a dividend.
+Young companies rarely pay one, because they can earn more by opening new stores or writing new software. Older companies with steady customers and fewer places to grow often pay out a large part of their profit. That is why utilities, food makers and banks are common dividend payers.
+A dividend is not free money. When a company pays $1 a share, it has $1 a share less in the bank. On the morning the share goes ex-dividend, its price usually opens lower by about that amount. You have swapped a little of the share’s value for cash.
+
+## The four dates
+| Date | What happens | Example |
+| Declaration | The board announces the amount and dates | March 2 |
+| Ex-dividend | Anyone buying from this day on does not get the payment | March 15 |
+| Record | The company checks its list of owners | March 15 |
+| Payment | Cash arrives in accounts | April 1 |
+Buy on March 14 and you receive the April payment. Buy on March 15 and the previous owner gets it. With one-day settlement in the US, the ex-dividend date and the record date are normally the same day.
+Buying the day before only to collect the dividend does not work as a trick. The price falls by about the same amount, and you may owe tax on the payment.
+
+## Kinds of dividend
+- **Regular cash dividend.** The normal, repeated payment.
+- **Special dividend.** A one-time payment after a sale or an unusually good year.
+- **[[stock-dividend|Stock dividend]].** Extra shares instead of cash. Everyone’s slice stays the same size.
+- **Preferred dividend.** A set amount paid to [[preferred-stock|preferred shareholders]] before common shareholders get anything.
+- **Fund distribution.** [[mutual-funds|Funds]] and [[reit|REITs]] pass on the income they receive. US REITs must pay out most of their taxable income.
+
+## Yield, and why a high one can be bad news
+[[dividend-yield|Dividend yield]] tells you how much income you get for the price. A $50 share paying $2 a year yields 4%. The number moves for two reasons, and only one is pleasant.
+| Measure | Price | Yearly dividend | Yield |
+| Start | $50 | $2.00 | 4.0% |
+| Company raises the dividend | $50 | $2.50 | 5.0% |
+| Share price halves on bad news | $25 | $2.00 | 8.0% |
+| The dividend is then cut by half | $25 | $1.00 | 4.0% |
+The third line is called a yield trap. The 8% looks generous, but the market is saying that it expects the fourth line. When a yield is far above that of similar companies, find out why before you buy.
+
+## Can the company afford it?
+Three checks take a few minutes.
+| Check | How to work it out | Rough reading |
+| [[payout-ratio|Payout ratio]] | Dividend per share ÷ earnings per share | Under 60% leaves room. Over 100% cannot last |
+| Cash cover | [[free-cash-flow|Free cash flow]] ÷ dividends paid | Above 1 means cash pays for it |
+| Debt | Borrowing compared with yearly earnings | Lenders are paid before shareholders |
+A company earns $5 a share and pays $2, a payout ratio of 40%. Profit could fall by half and still cover the payment. Another earns $2.10 and pays $2. One bad quarter puts that dividend in danger. Utilities and REITs usually run higher ratios, so compare like with like.
+
+## What reinvesting does
+@chart reinvest
+Take $10,000 in a fund whose price grows 5% a year and which pays a 3% dividend. Spend the dividends and after 30 years the holding is worth about $43,200, and you have received about $19,900 in cash along the way. Reinvest them and the holding is worth about $100,600. The difference is [[compound-interest|compounding]]: each dividend buys more shares, and those shares pay dividends too.
+Many brokers will do this automatically through a dividend reinvestment plan, often called a DRIP, and can buy fractions of a share.
+This is also why charts of a share index can mislead. A price index leaves dividends out. A total return index puts them back in. Over decades the gap is enormous, so check which one you are looking at.
+
+## Dividends or buybacks?
+@photo robots
+A company can also return money with a [[share-buyback|share buyback]]. It buys its own shares in the market and cancels them. Fewer shares remain, so each one owns a bigger part of the company.
+| Measure | Dividend | Buyback |
+| Who gets cash | Every shareholder | Only those who sell |
+| Flexibility | Investors expect it to continue | Can stop without much fuss |
+| Tax | Usually taxed when paid | Usually taxed when you sell |
+| Main danger | Paying out too much | Buying at a price that is too high |
+A company worth $1 billion with 100 million shares spends $50 million. As a dividend, that is $0.50 a share and the share falls from $10.00 to about $9.50. As a buyback at $10, five million shares disappear and the other 95 million are still worth about $10. Before tax, shareholders are equally well off. In practice US companies now spend more on buybacks than on dividends in most years.
+
+## Tax
+Many countries tax dividends in the year they are paid, even if you reinvest them. In the US, qualified dividends, which need a minimum holding period, are taxed at the lower long-term capital gains rates, and ordinary dividends at your normal rate. Foreign companies may hold back tax before the money reaches you, and you may be able to claim part of it back. Inside retirement accounts the rules are different again. See [[tax-planning]].
+
+## Living on dividends
+To receive $30,000 a year from shares yielding 3%, you would need $1 million. At a 5% yield, $600,000. The second number is tempting, and it usually comes with slower growth and a greater chance of cuts.
+Retirees who focus only on dividends sometimes end up with a narrow mix of old industries. Selling a small part of a broad fund each year produces cash too, and the total return is what pays the bills in the end. Both methods can work. The important thing is that the spending is sustainable. See [[retirement]].
+
+## Terms you will meet
+- **Dividend aristocrat.** An informal name for large US companies that have raised their dividend for at least 25 years in a row.
+- **Coverage.** How many times profit could pay the dividend.
+- **Interim and final.** In the UK and elsewhere, a smaller payment mid-year and a larger one after the annual results.
+- **Franking credits.** In Australia, a credit for tax the company has already paid.
+- **Scrip dividend.** The choice to take new shares instead of cash.
+
+## Warning signs of a cut
+- Profit has fallen for several quarters while the payment has not changed.
+- The company borrows to pay it.
+- Management starts to talk about keeping a strong balance sheet or being flexible.
+- Rivals in the same industry have already cut.
+- The yield is twice that of similar companies.
+Share prices often fall before the cut is announced, and sometimes rise afterward, because the company has stopped pretending.
+
+## Questions people ask
+? Do I have to do anything to receive a dividend?
+No. If you own the share before the ex-dividend date, the cash arrives in your brokerage account.
+? Why does my company not pay one?
+It may have better uses for the money, or it may have none to give. Look at whether the profit it keeps is actually producing growth.
+? Are dividend stocks safer?
+Steady payers often swing less than the market, because steady businesses do. The payment itself does not protect you. Many banks with long records cut their dividends in 2008 and 2009.
+? Is 10% a good yield?
+It is a question, not an answer. Most large companies that yield that much are in trouble or are paying out money they will not earn again.

@@ -1,0 +1,107 @@
+What it is | A loan to buy property, with the property as security
+Common US terms | 30 years and 15 years
+Average US 30-year rate | 7.25% on December 31, 2026[^freddie]
+Average US 15-year rate | 6.63% on the same date[^freddie-home]
+A year earlier | 6.15% for 30 years[^freddie]
+Deposit that usually avoids US mortgage insurance | 20%[^cfpb-pmi]
+Parts of a payment | Principal, interest, taxes and insurance
+If you stop paying | The lender can take the home, called foreclosure
+
+## Two promises in one
+A mortgage contains two agreements. In the first, you promise to repay the money. In the second, you agree that if you break the first, the lender may sell the property. That second promise is why a bank will lend $300,000 for a house at a far lower rate than it would charge for a holiday.
+You own the home from the first day. The bank does not own half of it. It has a claim on it, called a lien, that ends when the loan is repaid.
+
+## Where the payment goes
+@chart amortization
+Most mortgages have equal monthly payments, but the mix inside them changes. On $300,000 at 7.25% for 30 years, the payment is $2,047 a month.
+| Year | Interest paid that year | Principal repaid that year | Still owed |
+| 1 | $21,655 | $2,904 | $297,096 |
+| 5 | $20,681 | $3,877 | $283,136 |
+| 10 | $18,993 | $5,565 | $258,931 |
+| 15 | $16,571 | $7,988 | $224,188 |
+| 20 | $13,093 | $11,465 | $174,319 |
+| 25 | $8,102 | $16,456 | $102,741 |
+| 30 | $938 | $23,621 | $0 |
+In the first month, $1,812.50 is interest and only $234 reduces the debt. Halfway through, after 15 years, you still owe about three-quarters. This schedule is called amortization. It is not a trick. Interest is charged on what you owe, and at the start you owe the most.
+
+## The full monthly cost
+Lenders use the letters PITI.
+| Part | What it is | Example |
+| Principal and interest | The loan itself | $2,047 |
+| Property tax | Paid to the local government | $300 |
+| Insurance | Against fire, storms and liability | $150 |
+| Mortgage insurance, if any | Protects the lender | $120 |
+| Association fees, if any | Shared building costs | $0 |
+| Total | | $2,617 |
+Repairs come on top. A common rule of thumb is 1% of the home’s value a year. Part of the money for tax and insurance often goes into an [[escrow]] account that the lender manages.
+
+## Kinds of mortgage
+| Type | How the rate works | Suits | Danger |
+| 30-year fixed | Never changes | People who want the lowest steady payment | Most interest in total |
+| 15-year fixed | Never changes | People with room in the budget | Higher payment |
+| [[adjustable-rate-mortgage|Adjustable rate]] | Fixed for a few years, then moves | People who will sell or repay early | The payment can jump |
+| Interest only | You repay nothing at first | Rare cases with irregular income | Payment rises sharply later |
+| Government-backed, such as FHA or VA | Usually fixed | Small deposits, or people who served in the US military | Extra insurance or fees |
+| Jumbo | Any | Loans above the official limit | Stricter checks |
+In most countries outside the US and a few others, a rate fixed for 30 years does not exist. British, Canadian and Australian buyers usually fix for two to five years and then get a new rate.
+
+## Fifteen years or thirty?
+| $300,000 loan | 30 years at 7.25% | 15 years at 6.63% |
+| Monthly payment | $2,047 | $2,635 |
+| Total interest | $436,750 | $174,266 |
+The shorter loan costs $588 more a month and saves about $262,000 in interest. Some people take the 30-year loan and pay extra when they can. Adding $200 a month to the loan above clears it in 22 years and 9 months and saves about $124,000. You keep the freedom to stop in a bad month. Check that the loan has no prepayment penalty, and tell the lender to apply the extra to principal.
+
+## What the lender looks at
+@photo docklands
+| Measure | How it is worked out | Why it matters |
+| [[debt-to-income-ratio|Debt to income]] | Monthly debt payments ÷ monthly income before tax[^cfpb-terms] | Can you afford it? |
+| Loan to value | Loan ÷ appraised value[^cfpb-ltv] | How much could the lender lose? |
+| [[credit-score|Credit score]] | From your credit history | Do you usually pay? |
+| Employment | Pay slips, tax returns | Will the income last? |
+| Cash | Deposit, closing costs, reserves | Do you have a cushion? |
+An example: you earn $8,000 a month before tax. The new mortgage would cost $2,617 and you pay $383 on a car. Your debts take $3,000, or 37.5%. Many lenders prefer to stay below 43%, and some accept more with a strong score and savings.
+
+## The deposit and mortgage insurance
+Putting down less than 20% on a conventional US loan usually means paying for private mortgage insurance. It protects the lender, not you. If you fall behind, you can still lose the home.[^cfpb-pmi] You can normally ask to remove it when you owe 80% of the original value, and it must end by law at 78% if your payments are up to date.
+| Deposit on $350,000 | You borrow | Loan to value |
+| 3.5%, $12,250 | $337,750 | 96.5% |
+| 10%, $35,000 | $315,000 | 90% |
+| 20%, $70,000 | $280,000 | 80% |
+A larger deposit lowers the rate, the payment and the risk of owing more than the home is worth. But do not spend every dollar on it. The roof does not wait until you have saved again.
+
+## From application to keys
+| Step | What happens |
+| Preapproval | A lender checks your papers and says how much it would lend |
+| Offer | You agree a price, often subject to a loan and an inspection |
+| Loan estimate | In the US, a three-page form you can compare between lenders |
+| Appraisal | An independent person values the home for the lender |
+| Inspection | Someone you hire looks for problems |
+| Underwriting | The lender checks everything again |
+| Closing disclosure | The final numbers, at least three business days before signing |
+| Closing | You sign, pay and receive the keys |
+[[closing-costs|Closing costs]] are often 2% to 5% of the loan. They cover the lender, the appraiser, title checks, taxes and recording. Compare the loan estimates line by line. The CFPB’s toolkit walks through each page.[^cfpb-toolkit]
+Do not change jobs, open a card or buy furniture on credit between preapproval and closing. Lenders check again at the end.
+
+## Points, and when they pay
+One point is 1% of the loan, paid at the start for a lower rate. Suppose $3,000 on a $300,000 loan cuts the payment by $50 a month. You break even after 60 months. If you might sell or refinance within five years, skip it.
+
+## Refinancing
+[[refinancing|Refinancing]] replaces the loan with a new one. It makes sense when the savings repay the cost before you move. If it costs $4,000 and saves $160 a month, that takes 25 months. Watch for one trap. Starting a new 30 years after paying for eight can lower the payment and raise the total interest.
+Someone who borrowed at 6.15% at the end of 2025 pays $1,828 a month on $300,000. At the end of 2026 the same loan would cost $2,047. Many owners with older, lower rates do not want to move for this reason.
+
+## If you cannot pay
+Call the lender before you miss a payment. Options may include a pause, a longer term, a lower rate or adding missed payments to the end. In the US, housing counselors approved by the government give free or cheap advice. If nothing works, selling the home yourself almost always beats [[foreclosure]], which costs you the home, often the equity and years of credit history.
+Beware of anyone who asks for money in advance to save your home or tells you to stop talking to your lender.
+
+## Why 2008 matters here
+In the early 2000s, US lenders gave loans without checking income, with payments that jumped after two years. They sold the loans on, so they did not suffer when borrowers failed. When prices stopped rising, millions could neither pay nor refinance. Home prices fell by more than a fifth on average.[^fedhist-recession] Lenders in the US must now make a reasonable effort to confirm that you can repay. See [[financial-bubbles]].
+
+## Questions people ask
+? How much house can I afford?
+A cautious start is total housing costs below 28% of income before tax and all debts below 36%. Your own budget is a better guide than any formula.
+? Can the bank demand the whole loan back early?
+Only if you break the contract, usually by missing payments, or if you sell.
+? Is mortgage interest tax-deductible?
+In the US, partly, and only if you itemize. Many households use the standard deduction and get no benefit. Other countries have other rules.
+? What happens to the mortgage if I die?
+The debt stays with the home. In the US, relatives who inherit can often take over the payments. See [[term-life-insurance]].

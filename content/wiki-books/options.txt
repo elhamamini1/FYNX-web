@@ -1,0 +1,116 @@
+What it is | A contract giving a right to buy or sell at a set price
+Call | The right to buy
+Put | The right to sell
+Price of the contract | The premium
+Usual US share contract | 100 shares
+Buyer’s largest loss | The premium paid
+Seller’s largest loss | Very large, and unlimited for an uncovered call
+Expires | On a set date, after which it is worth its exercise value or nothing
+
+## The idea behind an option
+You find a house for $300,000 and need three months to arrange a loan. You pay the owner $3,000 for the right to buy at $300,000 any time in that period. If a new train station is announced and the house is suddenly worth $350,000, you use the right. If the survey finds rot, you walk away and lose $3,000.
+That is a call option. A financial option works the same way with shares, indexes, currencies or [[crude-oil|oil]]. The buyer pays for a choice. The seller is paid to accept whatever the buyer chooses.
+
+## The four basic positions
+| Position | You expect | Most you can gain | Most you can lose |
+| Buy a [[call-option|call]] | A large rise | No fixed limit | The premium |
+| Sell a call | No large rise | The premium | No limit if you do not own the shares |
+| Buy a [[put-option|put]] | A large fall | Strike price minus the premium | The premium |
+| Sell a put | No large fall | The premium | Strike price minus the premium |
+@chart call-put
+In the chart, the strike price is $50 and the premium is $2 a share, or $200 a contract. The call buyer breaks even at $52, which is the strike plus the premium. The put buyer breaks even at $48. Between those two prices, both buyers lose money even though the share moved.
+
+## The vocabulary
+| Term | Meaning |
+| Underlying | The share or other asset the option is about |
+| [[strike-price|Strike price]] | The set price at which you may buy or sell |
+| Expiration | The last day the right exists |
+| In the money | Using it now would pay something |
+| At the money | The market price equals the strike |
+| Out of the money | Using it now would make no sense |
+| Exercise | To use the right |
+| Assignment | When a seller is told to deliver |
+| American style | Can be exercised on any day until expiration |
+| European style | Can be exercised only at expiration |
+| Open interest | Contracts that exist and have not been closed |
+Most US options on single shares are American style. Many index options are European style and are paid in cash.
+
+## What you are paying for
+An option’s price has two parts. [[intrinsic-value|Intrinsic value]] is what it would pay if you used it now. Time value is everything above that, and it exists because something good might still happen.
+A share trades at $54. A call with a $50 strike costs $6.50. Intrinsic value is $4 and time value is $2.50. If nothing changes until expiration, the $2.50 disappears and the option is worth $4.
+Five things move the price.
+| If this rises | Call price | Put price |
+| Share price | Up | Down |
+| Strike price, when comparing contracts | Down | Up |
+| Time left | Up | Up, in most cases |
+| Expected volatility | Up | Up |
+| Interest rates | Up slightly | Down slightly |
+
+## The Greeks
+Traders name these sensitivities after Greek letters.
+- **Delta.** How much the option moves when the share moves $1. A delta of 0.40 means about 40 cents. Some people also read it as a rough chance of finishing in the money.
+- **Gamma.** How fast delta itself changes. It is highest close to expiration near the strike.
+- **Theta.** How much value is lost each day if nothing else changes. The loss speeds up in the last month.
+- **Vega.** How much the price changes when expected volatility moves one point.
+- **Rho.** The effect of interest rates, small for short options.
+The [[black-scholes|Black-Scholes model]] of 1973 ties these together and gives a theoretical price. It assumes steady volatility and smooth price moves, which real markets do not provide, so traders adjust it.
+
+## Volatility is the real product
+@photo traders
+Two shares both trade at $50. One belongs to a water company and the other to a biotech firm waiting for a trial result. A three-month $50 call might cost $1.50 on the first and $7 on the second. The difference is [[implied-volatility|implied volatility]], the amount of movement the option price assumes.
+This catches beginners before earnings reports. They buy a call, the company announces good news, the share rises 3%, and the call falls. The market had priced in a 6% move, and once the news was out the uncertainty, and its price, was gone. Traders call this a volatility crush.
+
+## Common strategies
+| Strategy | What you do | Why |
+| [[protective-put|Protective put]] | Own the shares, buy a put | Insurance against a fall |
+| [[covered-call|Covered call]] | Own the shares, sell a call | Collect income, give up large gains |
+| Cash-secured put | Hold cash, sell a put | Be paid to wait for a lower price |
+| Vertical spread | Buy one option, sell another with a different strike | Lower cost, limited gain |
+| Straddle | Buy a call and a put at the same strike | Bet on a large move either way |
+| Collar | Own shares, buy a put, sell a call | Cheap protection with a cap on gains |
+| Iron condor | Sell a call spread and a put spread | Bet on little movement |
+Here is a covered call. You own 100 shares at $50 and sell a $55 call for $1. You receive $100. If the share ends at $52, you keep the shares, a $200 paper gain and the $100. If it jumps to $70, your shares are sold at $55. You make $600 in total. Without the call you would have made $2,000.
+
+## Insurance, in numbers
+You hold 100 shares worth $5,000 and worry about the next three months. A put with a $45 strike costs $1 a share, or $100.
+| Share price at expiry | Shares | Put pays | Cost | Total value |
+| $60 | $6,000 | $0 | $100 | $5,900 |
+| $50 | $5,000 | $0 | $100 | $4,900 |
+| $45 | $4,500 | $0 | $100 | $4,400 |
+| $30 | $3,000 | $1,500 | $100 | $4,400 |
+| $10 | $1,000 | $3,500 | $100 | $4,400 |
+Your worst result is $4,400, whatever happens. The price is $100 every three months, or about 8% of the holding a year. Permanent insurance is expensive, and most people who buy it use it for a short, specific worry.
+
+## Why most beginners lose
+- **Time.** A share can be a slow success. An option must be right by a date.
+- **Cheap lottery tickets.** Options far out of the money cost little because they rarely pay.
+- **Spreads.** A contract quoted $0.40 to $0.50 costs you a fifth of its value on the way in and out.
+- **Size.** Ten contracts control 1,000 shares. People often do not notice how large the bet is.
+- **Selling without cover.** Small, regular income hides one loss that can be larger than all of it.
+Options that expire the same day are especially harsh. They behave like a bet on the next few hours, and the whole premium is often gone by the afternoon.
+
+## Where they came from
+| Year | Event |
+| 1630s | Options on tulip bulbs trade in the Netherlands |
+| 1973 | The Chicago Board Options Exchange opens, and the Black-Scholes paper is published |
+| 1983 | Options on stock indexes begin |
+| 1997 | Myron Scholes and Robert Merton receive the Nobel Prize in economics |
+| 2010s onward | Weekly and then daily expirations spread |
+In the US, a central clearing house, the Options Clearing Corporation, stands between buyers and sellers. You do not need to worry about whether the person on the other side can pay. See [[central-counterparty]].
+
+## Before a first trade
+- Read the official risk booklet, Characteristics and Risks of Standardized Options. US brokers must give it to you.
+- Know the most you can lose, in dollars, before you click.
+- Know what happens if you hold to expiration. An option that ends in the money is usually exercised automatically, and you may need thousands of dollars to pay for the shares.
+- Use limit orders.
+- Practice first with [[position-sizing|small sizes]] or a simulator.
+
+## Questions people ask
+? Do I have to hold until expiration?
+No. Most traders close early by making the opposite trade.
+? What is the difference between an option and a future?
+A [[futures|future]] obliges both sides to trade. An option obliges only the seller.
+? Are employee stock options the same?
+Related but different. They come from your employer, cannot be traded and have their own tax rules. See [[employee-stock-options]].
+? Can options reduce risk?
+Yes, when they protect something you own. The same contract is a gamble when you own nothing.

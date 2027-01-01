@@ -1,0 +1,116 @@
+What it is | Deciding in advance where your money will go, then checking
+What you need | Take-home pay, a list of costs and ten minutes a week
+Popular starting split | 50% needs, 30% wants, 20% saving and debt
+Average US household spending in 2025 | $81,905[^bls-spending]
+Largest item | Housing, 33.9%[^bls-spending]
+First goal for most people | A small emergency fund
+Most common reason for failure | Forgetting costs that do not come every month
+
+## Permission, not punishment
+Many people think a budget is a list of things they may not do. It works better as a list of things they may. Once rent, food and savings are covered, the money set aside for fun can be spent without guilt.
+It also answers a question that causes quiet stress. Can I afford this? Without a plan, the answer is a feeling. With one, it is a number.
+
+## Where the money really goes
+@chart spending
+The average US household spent $81,905 in 2025, or about $6,825 a month. Housing took $27,790, a little more than a third. Transport took 16.5%, food 13.0%, and insurance and pensions 12.4%.[^bls-spending]
+Two of those lines, housing and transport, take half of everything. People argue about coffee. The home and the car decide the result. A family that lowers rent by $300 a month saves more than one that gives up every small pleasure.
+An average hides a wide range, so use it as a comparison and not as a target.
+
+## Build your first budget
+- **Step 1. Write down what comes in.** Use take-home pay, after tax. If it varies, use the average of your three lowest recent months.
+- **Step 2. Look back.** Read two or three months of bank and card statements. Most people are wrong about food and subscriptions.
+- **Step 3. Sort.** Needs, wants, savings and debt.
+- **Step 4. Add the hidden costs.** Car repairs, gifts, school, yearly insurance. Add up a year and divide by 12.
+- **Step 5. Subtract.** Income minus everything. If the answer is below zero, something has to move.
+- **Step 6. Check weekly.** Ten minutes. Move money between lines without shame.
+
+## A real example
+Sam takes home $3,800 a month.
+| Line | Planned | Actual in month one | Difference |
+| Rent | $1,250 | $1,250 | $0 |
+| Electricity, water, internet | $210 | $236 | −$26 |
+| Groceries | $420 | $498 | −$78 |
+| Car, fuel and insurance | $430 | $415 | +$15 |
+| Phone | $45 | $45 | $0 |
+| Health costs | $90 | $30 | +$60 |
+| Yearly costs, saved monthly | $150 | $150 | $0 |
+| Card debt | $300 | $300 | $0 |
+| Emergency fund | $300 | $300 | $0 |
+| Eating out and fun | $450 | $540 | −$90 |
+| Clothes and gifts | $155 | $110 | +$45 |
+| Total | $3,800 | $3,874 | −$74 |
+Sam is $74 over. That is not a failure. It is information. Groceries were a wish, not a plan. Next month they go to $480, and fun goes to $390. By the third month most budgets start to match real life.
+
+## Five methods compared
+| Method | How it works | Good for | Weak point |
+| 50/30/20 | Half for needs, 30% wants, 20% saving and debt | Beginners | Hard where rent is high |
+| Zero-based | Every dollar gets a job until nothing is left | People who like detail | Takes time |
+| Envelopes | Cash or app pots for each category. Empty means stop | People who overspend | Awkward for online bills |
+| Pay yourself first | Move savings on payday, spend the rest | People who hate tracking | Hides problems in spending |
+| Calendar | Match each bill to the paycheck that covers it | Irregular or tight income | Short-term view |
+On $3,800, the 50/30/20 split gives $1,900, $1,140 and $760. If needs take $2,300, the split does not fit, and that is the useful result. Either a large cost has to change, or the wants have to shrink for a while.
+
+## Needs, wants and the grey area
+Food is a need. Restaurant food is a want. A phone is a need for most jobs. The newest one is a want. A car may be a need in one town and a want in another.
+A useful test is to ask what would happen if you did not pay for three months. If you would lose your home, your health or your job, it is a need.
+
+## The costs everyone forgets
+| Cost | Yearly | A month |
+| Car repairs and tires | $900 | $75 |
+| Gifts and holidays | $800 | $67 |
+| Medical and dental | $600 | $50 |
+| School and sports | $480 | $40 |
+| Home repairs | $1,200 | $100 |
+| Subscriptions billed yearly | $240 | $20 |
+| Total | $4,220 | $352 |
+None of these is a surprise. They only arrive at surprising times. Move $352 a month to a separate savings account, sometimes called a sinking fund, and a broken washing machine becomes an errand instead of a crisis.
+
+## When income goes up and down
+Freelancers, drivers and seasonal workers need one extra step: a holding account.
+- All income goes into the holding account.
+- On the first of the month, pay yourself the same amount every time.
+- In good months the account grows, and in bad months it shrinks.
+- Keep tax money in a third account. It was never yours.
+Aim for one month of costs in the holding account, then two.
+
+## What to do with money left over
+Many planners suggest an order like this one.
+| Order | Step | Why |
+| 1 | $500 to $1,000 in cash | Stops small problems from becoming debt |
+| 2 | Pension payments up to the employer’s match | It is part of your pay |
+| 3 | Debt above about 8% | Few investments reliably beat it |
+| 4 | Three to six months of costs in an [[emergency-fund|emergency fund]] | Covers job loss |
+| 5 | Long-term investing | Needs time, so start as soon as the rest is steady |
+For debts, there are two ways. The avalanche pays the highest rate first and costs least. The snowball pays the smallest balance first and gives quick wins. The best one is the one you will finish. See [[debt-repayment]].
+
+## Budgeting with someone else
+Money is a common reason couples argue, and the argument is rarely about arithmetic. A few habits help.
+- Agree the goals before the numbers.
+- Choose a system. Everything joint, everything separate, or a joint account for shared bills.
+- If incomes differ, share costs in proportion. With $4,000 and $2,000, the split is two-thirds and one-third.
+- Give each person some money that needs no explanation.
+- Meet once a month, for half an hour, with something nice to drink.
+
+## Cutting costs that matter
+| Where | Questions to ask |
+| Housing | Could I move, share, or renegotiate? |
+| Car | Do we need two? What does this one cost each month in total? |
+| Insurance | When did I last compare prices? |
+| Phone and internet | Is there a cheaper plan on the same network? |
+| Groceries | Could I plan five meals before shopping? |
+| Subscriptions | Would I sign up for this again today? |
+| Bank | Am I paying fees I could avoid? |
+Cutting has a floor, and income does not. If the numbers do not work after honest cuts, the answer may be more hours, a raise, a new job or help you are entitled to.
+
+## Tools
+A notebook works. So does a spreadsheet. Apps save time by reading your accounts, in exchange for your data and sometimes a fee. Before you connect one, check who owns it and how it earns money. The method matters less than the weekly check.
+
+## Questions people ask
+? How long until it becomes easy?
+About three months. The first is a guess, the second a correction and the third begins to fit.
+? Should I budget before or after tax?
+After tax. You cannot spend what you never receive.
+? What if I have nothing left to save?
+Start with $10. The habit comes before the amount. Look at the two largest lines, and check whether you qualify for benefits or lower rates on bills.
+? Do people with high incomes need a budget?
+Many spend everything they earn. A raise that disappears into a larger car and a larger home is called lifestyle inflation.

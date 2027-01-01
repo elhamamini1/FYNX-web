@@ -1,0 +1,60 @@
+Questions it answers | Who holds my money, what do I really own and who is watching?
+Main job | Move money from people who have it to people who can use it
+Four building blocks | Markets, institutions, instruments and services
+US insured banks and savings institutions | 4,205 in the third quarter of 2026[^fdic-q3]
+World currency trading | $9.6 trillion a day in April 2025[^bis-2025]
+
+## The plumbing of the economy
+You notice plumbing when it breaks. The [[financial-system|financial system]] is similar. It takes savings from millions of people, sends them to companies, governments and home buyers, and brings the payments back. It also spreads risk, sets prices and lets a shop in Ohio pay a factory in Vietnam.
+| Building block | What it is | Everyday example |
+| [[financial-markets|Markets]] | Places where money and risk are traded | A stock exchange |
+| [[financial-institutions|Institutions]] | Organizations that handle money | Your bank, a pension fund |
+| [[financial-instruments|Instruments]] | The contracts themselves | A deposit, a bond, a share |
+| [[financial-services|Services]] | Jobs done for a fee | Payments, custody, advice |
+A fifth group watches the other four: [[financial-regulators|regulators]] and [[central-banks|central banks]].
+
+## Two roads from saver to borrower
+@photo canary
+Money can take an indirect road through a bank or a direct one through a market.
+| | Through a bank | Through a market |
+| You hold | A deposit | A bond or share |
+| Who checks the borrower | The bank | You, or a fund you pay |
+| Who takes the loss | The bank first | You |
+| Return | Lower | Higher, and uncertain |
+| Getting out | Any time | When someone buys from you |
+The US leans toward markets. Much of Europe and Asia leans toward banks. Neither is always safer. Banks can be run on, and markets can freeze.
+
+## Following one purchase
+You tap a button to buy a share. At least seven organizations take part.
+| Step | Who |
+| Takes your order | [[brokerage|Broker]] |
+| Finds the other side | [[stock-exchange|Exchange]] or [[market-makers|market maker]] |
+| Stands between buyer and seller | [[central-counterparty|Clearing house]] |
+| Records who owns what | [[securities-depositories|Securities depository]] |
+| Moves the cash | Banks and the [[payment-systems|payment system]] |
+| Keeps your shares safe | [[custody|Custodian]] |
+| Checks the rules | Regulator |
+Most of them are invisible on a good day. Their work explains why trades take time to settle and why a broker’s failure does not usually mean that your shares are lost.
+
+## What do you really own?
+| You hold | You have a claim on | If it fails |
+| A bank deposit | The bank | Insurance up to a limit |
+| A bond | The issuer | You wait in line with other lenders |
+| A share | What is left after all debts | Usually nothing |
+| A fund unit | The assets inside the fund | They are kept apart from the manager’s own |
+| A balance in an app | It depends. Read the terms | It depends |
+| A [[stablecoins|stablecoin]] | The issuer’s reserves | It depends on the law and the reserves |
+The question to ask about any product is short: if this company disappeared tonight, what would I have tomorrow?
+
+## Why it breaks, and how it spreads
+Financial crises look different and share a skeleton. Too much borrowing, assets that are hard to sell, short-term funding that can leave, and links that carry losses from one firm to the next. See [[liquidity-risk]] and [[financial-bubbles]].
+| Defense | What it does | Introduced mainly after |
+| Central bank lending | Supplies cash in a panic | The panics of the 1800s |
+| [[fdic|Deposit insurance]] | Removes the reason to run | The 1930s |
+| Capital rules | Owners take losses first | The 1980s, and again after 2008 |
+| Central clearing | One failure does not topple others | 2008 |
+| [[stress-test|Stress tests]] | Ask what would happen in a bad year | 2008 |
+Each was written after a disaster, which tells you something about the next one.
+
+## Who watches whom
+Countries divide the work in different ways. Some give banks, insurers and markets to one authority. Others, like the US, have many. International bodies write standards, and national ones turn them into law. When you check a firm, start with its exact legal name and the service it is selling you, then look in the official register of that country.

@@ -1,0 +1,128 @@
+What it is | Interest earned on past interest as well as on the starting sum
+Formula | Final amount = start × (1 + rate) ^ years
+Three ingredients | Amount, rate and time
+Strongest ingredient | Time
+Quick estimate | 72 ÷ yearly rate = years to double
+Works for you in | Savings, investments and reinvested dividends
+Works against you in | Credit cards, unpaid loans, fees and inflation
+
+## The snowball
+Put $1,000 in an account that pays 5%. After a year you have $1,050. In the second year you earn 5% on $1,050, which is $52.50. The extra $2.50 is interest on interest. It looks like nothing.
+Now wait. After ten years the account holds $1,629. After thirty, $4,322. After fifty, $11,467. Interest paid only on the original sum would have given $3,500. The extra comes entirely from interest that earned interest.
+The US investor education office describes it in the same way: interest paid on the principal and on the interest already built up.[^investor-compound]
+@chart simple-compound
+The two lines start together. For the first few years the difference is hard to see, and this is where most people give up.
+
+## The formula, step by step
+Final amount = start × (1 + rate ÷ times a year) ^ (times a year × years)
+Take $10,000 at 7%, added once a year, for 20 years.
+- 1 + 0.07 = 1.07
+- 1.07 multiplied by itself 20 times = 3.8697
+- $10,000 × 3.8697 = $38,697
+The number of years sits in the power. That is why time is the strongest ingredient. Double the starting amount and you double the result. Double the years and, at 7%, you multiply it many times over.
+| Years | At 4% | At 7% | At 10% |
+| 10 | $14,802 | $19,672 | $25,937 |
+| 20 | $21,911 | $38,697 | $67,275 |
+| 30 | $32,434 | $76,123 | $174,494 |
+| 40 | $48,010 | $149,745 | $452,593 |
+@chart compound
+From 4% to 10%, the rate is two and a half times larger. After 40 years the result is more than nine times larger.
+
+## Doubling time
+The [[rule-of-72|rule of 72]] turns a rate into a feeling. Divide 72 by the yearly rate.
+| Rate | Years to double | Doublings in 36 years | $1,000 becomes about |
+| 2% | 36 | 1 | $2,000 |
+| 4% | 18 | 2 | $4,000 |
+| 6% | 12 | 3 | $8,000 |
+| 8% | 9 | 4 | $16,000 |
+| 12% | 6 | 6 | $64,000 |
+Each doubling adds as much as everything that came before. The last one is always the biggest, which is why the final ten years of a long plan matter so much.
+
+## Starting early beats saving more
+Two friends save $300 a month and earn 7% a year, worked out monthly.
+| Measure | Mia starts at 25 | Noah starts at 35 |
+| Saves until | 65 | 65 |
+| Pays in | $144,000 | $108,000 |
+| Ends with | About $787,000 | About $366,000 |
+Mia paid in $36,000 more and ended with $421,000 more. Her first ten years of savings had forty years to grow. To catch up, Noah would need to save about $645 a month.
+No one earns exactly 7% every year, and [[inflation]] will shrink what those dollars buy. The comparison still holds, because both are measured the same way.
+
+## Small, regular sums
+Most people do not have a lump sum. They have a monthly amount.
+| $200 a month at 7% for | You paid in | You have |
+| 10 years | $24,000 | $34,617 |
+| 20 years | $48,000 | $104,185 |
+| 30 years | $72,000 | $243,994 |
+| 40 years | $96,000 | $524,963 |
+In the first decade your own deposits do nearly all the work. By the fourth, growth adds far more in a year than you do. You can test your own figures with the SEC’s free calculator.[^investor-calculator]
+
+## How often is interest added?
+Banks may add interest yearly, monthly or daily. More often is better, by less than you might think. Here is $10,000 at 5% for ten years.
+| Added | Result |
+| Once a year | $16,288.95 |
+| Twice a year | $16,386.16 |
+| Every quarter | $16,436.19 |
+| Every month | $16,470.09 |
+| Every day | $16,486.65 |
+| Without pause | $16,487.21 |
+Going from yearly to daily adds $198 in ten years. Going from 5% to 5.5% would add $792. Look for the better rate first. The [[apy|APY]] already includes the effect of frequency, so you can compare two accounts with one number.
+
+## The dark side: debt
+The same force works against borrowers, usually at much higher rates. You owe $5,000 on a card at 22% and stop using it.
+| You pay each month | Time to clear | Interest paid |
+| $125 | 6 years and 1 month | About $4,060 |
+| $150 | 4 years and 4 months | About $2,800 |
+| $250 | 2 years and 2 months | About $1,070 |
+In the first month the interest is $92. If you pay $100, only $8 goes toward the debt. Paying a little above the minimum is one of the best returns available to anyone.
+Some loans can even grow while you pay. When the payment does not cover the interest, the rest is added to the debt. It is called negative amortization, and it happens with some student loans and some payday loans that are rolled over.
+
+## Fees compound too
+A yearly fee takes a slice of the original money and of every future gain on that slice. Start with $100,000 and earn 7% for 30 years before fees.
+| Yearly fee | You end with | Lost to fees |
+| None | $761,226 | $0 |
+| 0.1% | $740,169 | $21,000 |
+| 0.5% | $661,437 | $100,000 |
+| 1.0% | $574,349 | $187,000 |
+| 2.0% | $432,194 | $329,000 |
+A 2% fee sounds like 2%. Over a working life it takes more than 40% of the result.
+
+## Inflation is compounding as well
+At 3% a year, prices rise by 34% in ten years, 81% in twenty and 143% in thirty. So $1 million in thirty years will buy about what $412,000 buys today. When you plan for a distant date, subtract inflation from the rate. If you expect 7% and prices rise 3%, use about 4% and read the answer in today’s money.
+
+## Real life is not a smooth curve
+@photo nyse
+A savings account grows steadily. Shares do not. A gain of 50% followed by a loss of 50% does not bring you back to the start. It leaves you with 75 cents on the dollar.
+| Path over two years | Average yearly return | $10,000 becomes |
+| +7%, +7% | 7% | $11,449 |
+| +27%, −13% | 7% | $11,049 |
+| +57%, −43% | 7% | $8,949 |
+The averages are equal and the results are not. Large swings drag down compounding, which is another reason to avoid big losses. The honest figure to quote is the [[annualized-return|annualized return]], which takes the path into account. See [[risk-management]].
+From 1928 to 2025, $100 in large US shares became about $1.2 million with dividends reinvested.[^datahub-returns] That is roughly 10% a year, with falls of more than half along the way. Few people would have held on through all of it.
+
+## Where the word and the idea come from
+| Date | Event |
+| About 2000 BC | Clay tablets in Mesopotamia ask how long a debt takes to double |
+| 1494 | Luca Pacioli mentions the rule of 72 in his mathematics book |
+| 1613 | Richard Witt publishes tables of compound interest in London |
+| 1683 | Jacob Bernoulli studies interest added without pause and meets the number e, about 2.718 |
+| 1790 | Benjamin Franklin leaves £1,000 each to Boston and Philadelphia, to grow for 200 years |
+Franklin’s gift is the best real experiment. By 1990 the Boston fund was worth about $5 million and the Philadelphia fund about $2 million, even after large payments were made along the way.
+Albert Einstein is often quoted as calling compound interest the eighth wonder of the world. No reliable record shows that he said it.
+
+## Making it work
+- Start now with any amount. Time is the part you cannot buy later.
+- Automate it, so that it does not depend on mood.
+- Reinvest interest and [[dividends]].
+- Keep fees low.
+- Clear expensive debt first.
+- Leave it alone. Every withdrawal removes the money and all its future growth.
+
+## Questions people ask
+? Do stocks pay compound interest?
+Not interest. Companies reinvest profits and you reinvest dividends, and the effect is similar but uneven.
+? Is daily compounding much better than monthly?
+No. At 5% it adds about $1.70 a year on $10,000 over the first ten years.
+? Can I live on the interest?
+If you need $20,000 a year and can withdraw 4%, you need about $500,000. See [[retirement]].
+? What is the difference between compound interest and compound growth?
+Interest is paid on a balance. Growth can describe anything that builds on itself, such as sales, a population or a price.
