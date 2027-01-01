@@ -258,6 +258,11 @@
   /* --- smart bias --------------------------------------------------------- */
   function renderBias(rows) {
     const tbody = $('md-bias'); tbody.replaceChildren();
+    // Trend and positioning come from the Edge Radar snapshot. Say so when it is older than a long weekend.
+    const wrap = tbody.closest('.md-table-wrap'), age = Math.floor((Date.now() - Date.parse(state.edge?.asOf)) / 86400000);
+    let notice = $('md-bias-age');
+    if (age > 4 && !notice) { notice = el('p', 'md-age-note'); notice.id = 'md-bias-age'; notice.setAttribute('role', 'note'); wrap.before(notice); }
+    if (notice) { notice.hidden = !(age > 4); notice.textContent = age > 4 ? `Trend and positioning are ${age} days old (${dateLabel(state.edge.asOf)}). Rates and live quotes are current.` : ''; }
     for (const {pair, result} of rows) {
       const tr = el('tr');
       const th = el('th'); th.scope = 'row'; th.append(link(`${pair.base}/${pair.quote}`, `/edge-radar/${pair.id.toLowerCase()}/`, 'md-pair')); tr.append(th);

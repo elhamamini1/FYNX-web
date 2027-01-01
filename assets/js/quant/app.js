@@ -31,7 +31,7 @@
   const log = (message, error=false) => {$('log').textContent=message;$('log').classList.toggle('error',error);};
   const symbol = () => Q.SYMBOLS.find(s=>s.id===state.symbol);
   const today = () => new Date().toISOString().slice(0,10);
-  const plotConfig = {responsive:true,displaylogo:false,displayModeBar:false};
+  const plotConfig = {responsive:false,displaylogo:false,displayModeBar:false};
   const dark = () => document.documentElement.dataset.theme === 'dark';
   function layout(extra = {}) {
     const paper = dark() ? '#19221d' : '#fff', gridcolor = dark() ? '#34433a' : '#edf0ea';
@@ -41,6 +41,10 @@
       xaxis:{gridcolor,...extra.xaxis},yaxis:{gridcolor,...extra.yaxis}
     }));
   }
+  // Charts in closed panels have no size. Only redraw the ones on screen; opening a panel redraws its own.
+  const redraw = (scope=document) => scope.querySelectorAll('.js-plotly-plot').forEach(el=>{if(el.offsetWidth)Promise.resolve(window.Plotly?.Plots.resize(el)).catch(()=>{});});
+  let redrawTimer;
+  window.addEventListener('resize',()=>{clearTimeout(redrawTimer);redrawTimer=setTimeout(()=>redraw(),120);});
   let plotPromise;
   async function plot(id, traces, extra={}) {
     if(state.cancelled)throw new Error('Calculation cancelled.');
@@ -66,7 +70,7 @@
   function showPanel(p) {
     document.querySelectorAll('#steps button').forEach(b=>{const on=b.dataset.p===p;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;});
     document.querySelectorAll('.quant-workspace [role=tabpanel]').forEach(el=>{el.hidden=el.id!==`p-${p}`;el.classList.toggle('on',!el.hidden);});
-    requestAnimationFrame(()=>document.querySelectorAll(`#p-${p} .js-plotly-plot`).forEach(el=>window.Plotly?.Plots.resize(el)));
+    requestAnimationFrame(()=>{const panel=$(`p-${p}`);if(panel)redraw(panel);});
   }
   async function api(path, options={}) {
     const full='/api/quant'+path, url=window.FynxResearchService?.apiURL(full)??full;

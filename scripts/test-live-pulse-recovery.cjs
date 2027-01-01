@@ -459,3 +459,23 @@ test('Bitcoin daily reference retains its own observation date, separate from th
   assert.match(body,/Bitcoin · historical reference\$49,832Jun 18, 2025/);
   assert.match(body,/separate intraday feed/);
 });
+
+test('a closing price from the feed is checked with its provider, so a normal close is not called stale', async () => {
+  const {JSDOM: Dom} = require('jsdom');
+  const dom = new Dom('<!doctype html><html><head></head><body><main></main></body></html>', {url: 'https://fynxnews.com/learn', runScripts: 'outside-only'});
+  const w = dom.window, seen = [];
+  Object.defineProperty(w.document, 'hidden', {configurable: true, value: false});
+  const at = minutes => new Date(Date.now() - minutes * 60000).toISOString();
+  const row = (symbol, asOf, extra) => ({symbol, label: symbol, price: 100, changePercent: 1, asOf, ...extra});
+  w.fetch = async () => ({ok: true, json: async () => ({generatedAt: at(5), stale: false, items: [row('^GSPC', at(600)), row('^VIX', at(600)), row('^N225', at(600), {stale: true}), row('GC=F', at(60 * 24 * 6))]})});
+  w.FynxQuoteDisplay = {observation: i => i, session: q => { seen.push(q.source); return q.symbol === '^GSPC' && q.source ? {label: 'Market closed · Last close', stale: false} : {label: 'As of', market: '', stale: true}; }};
+  w.eval(source);
+  await settle(); await settle();
+  const text = name => [...w.document.querySelectorAll('.lp-item')].find(e => e.querySelector('.lp-name').textContent === name)?.querySelector('.lp-provenance').textContent;
+  assert(seen.length && seen.every(s => s === 'Yahoo Finance'));
+  assert.match(text('^GSPC'), /^Market closed · Last close/);
+  assert.match(text('^VIX'), /^Last quote/);
+  assert.match(text('^N225'), /^Stale/);
+  assert.match(text('GC=F'), /^Stale/);
+  dom.window.close();
+});

@@ -46,7 +46,7 @@ window.FynxModel = function(host,company,base) {
       }));
     }
   }
-  const solve=select([['growth','Revenue growth'],['margin','Starting margin']],draw);
+  const solve=select([['growth','Revenue growth'],['margin','Starting margin']],draw);solve.setAttribute('aria-label','Solve for');
   const explanation=note(),manual=el('details',{open:!c},el('summary',null,'Edit assumptions'),note('USD millions except price and percentages. Use the same split basis for price and diluted shares. Blank price disables comparison.'),row(el('label',null,'Forecast ',years),el('label',null,'Reinvestment ',mode)),fields,box('Margin path, dilution and equity adjustments',extra));
   const w={free:4,beta:1,premium:6,country:0,rate:5,shield:25,equity:60,debt:40,preferred:0,prefRate:0},wr=note(),wa=el('div',{class:'fv-fields'});
   function updateRate(){try{const r=V.wacc(w);wr.textContent='Equity / debt / preferred weights '+r.weights.map(x=>num(x)+'%').join(' · ')+'. Equity cost '+num(r.ke)+'%, after-tax debt '+num(r.kd)+'%. WACC '+current.wacc+'% → '+num(r.rate,4)+'%.';}catch(e){wr.textContent=e.message;}}
@@ -149,7 +149,7 @@ window.FynxModel = function(host,company,base) {
     peers.addEventListener('toggle',()=>{if(peers.open)renderGroup();});peer.append(peers);
   }
   const equity=el('div',{class:'fv-fields'}),result=note(),e={ke:10,g:2,book:c?.book??'',earnings:'',flow:''};
-  const kind=select([['dividend','Dividend discount'],['fcfe','Equity cash flow'],['residual','Residual income']],calc);
+  const kind=select([['dividend','Dividend discount'],['fcfe','Equity cash flow'],['residual','Residual income']],calc);kind.setAttribute('aria-label','Valuation method');
   function calc(){try{const v=V.equityModel(kind.value,e);result.textContent=v>0?'Equity per share '+money(v)+'.':'No positive residual value.';}catch(err){result.textContent=err.message;}}
   Object.keys(e).forEach((k,i)=>equity.append(input('eq-'+k,['Equity return %','Stable growth %','Book / share','Next EPS','Next dividend or FCFE / share'][i],e[k],v=>{e[k]=v;calc();})));
   const alternative=box('Dividends, FCFE and residual income',kind,note('For a sustainable payout or equity cash flow, divide the next payment by equity return less growth. For financial firms, add the value of excess earnings over the book capital charge to book value. Assume stable growth and clean surplus. No second debt deduction.'),equity,result);

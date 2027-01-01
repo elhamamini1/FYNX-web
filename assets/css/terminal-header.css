@@ -879,12 +879,26 @@ html.phone-boot body[data-fynx-terminal] :is(.nav-menu,.terminal-navigation) {he
    failure, or after the 2.5s fallback in site-theme-init.js. */
 html.phone-boot body[data-fynx-terminal] :is(#header,.nav-logo,.pro-nav,.discovery-header,.terminal-navigation) > * {visibility:hidden!important}
 html.phone-boot body[data-fynx-terminal] .terminal-navigation {visibility:hidden!important}
-/* Public pages on other devices: the same idea for the desktop and Android masthead. The shared header replaces the
-   server-rendered logo and links after public-menu.css loads; until then they keep their space but are not shown.
-   masthead-boot is set in site-theme-init.js and cleared by terminal-header.js (or after 2.5s). */
-html.masthead-boot :is(.discovery-header,.terminal-public-masthead):not(.fw-header) > *,
-html.masthead-boot body:not(.fw-public) .terminal-navigation > *,
-html.masthead-boot body[data-fynx-terminal]:not(.fw-public) :is(.top-bar,.nav-logo) {visibility:hidden}
+/* Public pages on other devices: the server-rendered masthead is an older design. A plain bar of the final header's
+   size and colors covers it until the shared header is complete, so there is one change, from the bar to the header.
+   masthead-boot is set in site-theme-init.js and cleared by terminal-header.js (or by the fallback if that fails). */
+html.masthead-boot body[data-fynx-terminal] > :is(.fp-launch,#header,.discovery-header,.terminal-navigation,.terminal-utility,.terminal-topic-nav),
+html.masthead-boot body[data-fynx-terminal] .dashboard-container :is(.top-bar,.nav-logo,.nav-menu,.terminal-topic-nav),
+html.masthead-boot body[data-fynx-terminal] .dashboard-container .top-bar * {visibility:hidden!important;transition:none!important}
+html.masthead-boot body[data-fynx-terminal]::before {
+  content:"FYNX"!important;position:absolute;z-index:40;inset:0 0 auto;box-sizing:border-box;width:auto;height:141px;margin:0;
+  padding:50px 0 0 calc(max(0px,(100% - 1320px)/2) + 4.4vw + 44px);
+  background:linear-gradient(#0a0a0a 28px,#2a2a2a 28px 29px,#050505 29px 95px,#292929 95px 96px,#000 96px);
+  color:#fff;font:900 24px/24px Arial,sans-serif;letter-spacing:-1.1px;text-align:start;pointer-events:none;opacity:1;transform:none
+}
+@media (max-width:767px){
+  html.masthead-boot body[data-fynx-terminal]::before {
+    height:151px;padding:0;color:transparent;background:linear-gradient(#0a0a0a 44px,#2a2a2a 44px 45px,#050505 45px 109px,#292929 109px 110px,#000 110px)
+  }
+  html.masthead-boot body[data-fynx-terminal][data-fynx-layout=workspace]::before {
+    height:142px;background:linear-gradient(#0a0a0a 44px,#2a2a2a 44px 45px,#050505 45px 100px,#292929 100px 101px,#000 101px)
+  }
+}
 /* Terminal-style public pages (/news, /home, /calendar): before the shared header mounts, the phone top bar wraps
    to two rows (about 121px) and then settles at 56px, pushing the page up. Hold it at its final height meanwhile. */
 @media (max-width:767px){html.masthead-boot body[data-fynx-terminal] .top-bar:not(.fw-header){height:56px;max-height:56px;overflow:hidden}}

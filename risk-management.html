@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script src="/assets/js/site-theme-init.js?v=20261225-consent-1"></script>
+  <script src="/assets/js/site-theme-init.js?v=20270101-pages-1"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <style>
@@ -287,6 +287,41 @@
     .checklist li b{
       color: var(--text);
     }
+    .card .card-action{
+      margin-top: 16px;
+    }
+    #pre-trade-checklist{
+      scroll-margin-top: 5rem;
+    }
+    [data-pretrade-criteria].pretrade-active > li{
+      padding: 0;
+    }
+    .pretrade-choice{
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: start;
+      gap: .75rem;
+      padding: 13px 14px;
+      min-height: 44px;
+      cursor: pointer;
+    }
+    .pretrade-choice input{
+      inline-size: 1.125rem;
+      block-size: 1.125rem;
+      margin: .13em 0 0;
+    }
+    .pretrade-choice:focus-within{
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
+      border-radius: 14px;
+    }
+    [data-pretrade-controls]{
+      margin-top: 1rem;
+    }
+    [data-pretrade-controls] button{
+      margin-block: .75rem;
+      cursor: pointer;
+    }
     .quote{
       padding: 22px;
       border-radius: 24px;
@@ -482,13 +517,13 @@
 
 <!-- discovery-assets:start --><link rel="stylesheet" href="/assets/discovery.css?v=20261224-black-1"><script src="/assets/js/discovery.js?v=20261225-consent-1" defer></script><!-- discovery-assets:end -->
 <!-- discovery-schema:start --><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.fynxfinanceworld.com/"},{"@type":"ListItem","position":2,"name":"Learning","item":"https://www.fynxfinanceworld.com/explore?category=Learning"},{"@type":"ListItem","position":3,"name":"Trading Risk Management: Position Sizing & Drawdown","item":"https://www.fynxfinanceworld.com/risk-management"}]}</script><!-- discovery-schema:end -->
-<!-- company-products:assets:start --><link rel="stylesheet" href="/assets/css/company-products.css?v=20261224-black-1"><script src="/assets/js/company-products-data.js?v=20261220-funds-1" defer></script><script src="/assets/js/company-products.js?v=20261225-consent-1" defer></script><!-- company-products:assets:end -->
+<!-- company-products:assets:start --><link rel="stylesheet" href="/assets/css/company-products.css?v=20270101-pages-1"><script src="/assets/js/company-products-data.js?v=20270101-pages-1" defer></script><script src="/assets/js/company-products.js?v=20270101-pages-1" defer></script><!-- company-products:assets:end -->
 
 <link rel="stylesheet" href="/assets/css/product-seo.css?v=20261224-account-invite-1">
 
 <!-- search-identity:start --><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["Organization","NewsMediaOrganization"],"@id":"https://www.fynxfinanceworld.com/#organization","name":"FYNX","alternateName":["FYNX Finance World","FYNX Finance"],"url":"https://www.fynxfinanceworld.com/","description":"FYNX Finance World is an independent financial news, market intelligence and financial technology platform: source-linked market news, research, an economic calendar, trading tools and FYNX Terminal.","logo":{"@type":"ImageObject","url":"https://www.fynxfinanceworld.com/apple-touch-icon.png","width":180,"height":180},"image":"https://www.fynxfinanceworld.com/assets/social/fynx-home.png","legalName":"FYNX Finance World Inc.","publishingPrinciples":"https://www.fynxfinanceworld.com/intelligence/method","masthead":"https://www.fynxfinanceworld.com/about","contactPoint":{"@type":"ContactPoint","contactType":"customer support","url":"https://www.fynxfinanceworld.com/contact","email":"fynxteam5@gmail.com","availableLanguage":["en","es","fr","de","pt","it","ar","fa","tr","ru","zh","ja","hi"]},"sameAs":["https://www.fynxfunded.com/","https://site.fynxfinanceworld.com/","https://blog.fynxfinanceworld.com/","https://roadmap.fynxfinanceworld.com/"]},{"@type":"WebSite","@id":"https://www.fynxfinanceworld.com/#website","url":"https://www.fynxfinanceworld.com/","name":"FYNX","publisher":{"@id":"https://www.fynxfinanceworld.com/#organization"}},{"@type":"WebPage","@id":"https://www.fynxfinanceworld.com/risk-management#webpage","url":"https://www.fynxfinanceworld.com/risk-management","name":"Trading Risk Management and Position Planning Guide | FYNX","description":"Study loss budgets, position sizing, leverage and drawdown with practical distinctions between planned and realized risk.","inLanguage":"en","isPartOf":{"@id":"https://www.fynxfinanceworld.com/#website"},"publisher":{"@id":"https://www.fynxfinanceworld.com/#organization"}}]}</script><!-- search-identity:end -->
 
-<link rel="stylesheet" href="/assets/css/public-menu.css?v=20261225-names-1"><script type="module">import { mount } from "/assets/js/public-menu.js?v=20261225-names-1";mount();</script>
+<link rel="stylesheet" href="/assets/css/public-menu.css?v=20270101-pages-1"><script type="module">import { mount } from "/assets/js/public-menu.js?v=20270101-pages-1";mount();</script>
 <!-- product-schema:start --><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.fynxfinanceworld.com/#organization","name":"FYNX Finance World","url":"https://www.fynxfinanceworld.com/","logo":"https://www.fynxfinanceworld.com/apple-touch-icon.png"}]}</script><!-- product-schema:end -->
 <!-- site-metadata:start -->
 <title>Trading Risk Management and Position Planning Guide | FYNX</title>
@@ -539,6 +574,7 @@
 
       <div class="hero-actions">
         <a class="btn primary" href="#core-framework">Start Learning</a>
+        <a class="btn secondary" href="#pre-trade-checklist">Pre-trade Checklist</a>
         <a class="btn secondary" href="#risk-journal">Risk Journal</a>
       </div>
 
@@ -737,9 +773,36 @@
       </div>
     </section>
 
-    <section class="section">
+    <section class="section" id="do-the-math" aria-labelledby="do-the-math-title">
       <div class="section-title">
-        <h2>Pre-trade risk checklist</h2>
+        <h2 id="do-the-math-title">Do the math for your next trade</h2>
+        <p>Free calculators for each step. Enter your own numbers.</p>
+      </div>
+      <div class="grid three">
+        <div class="card">
+          <div class="tag">Size</div>
+          <h3>How big can the position be?</h3>
+          <p>Turn your risk amount and stop distance into lots, shares or units.</p>
+          <p class="card-action"><a class="btn secondary" href="/tools/position-size">Position size</a></p>
+        </div>
+        <div class="card">
+          <div class="tag">Reward</div>
+          <h3>Is the target worth the risk?</h3>
+          <p>Compare the planned loss with the planned gain, costs included.</p>
+          <p class="card-action"><a class="btn secondary" href="/tools/risk-reward">Risk and reward</a></p>
+        </div>
+        <div class="card">
+          <div class="tag">Recovery</div>
+          <h3>What does a losing streak cost?</h3>
+          <p>See the gain needed to get back after each size of loss.</p>
+          <p class="card-action"><a class="btn secondary" href="#ddrBox">Recovery table</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pre-trade-checklist" tabindex="-1" aria-labelledby="pre-trade-title">
+      <div class="section-title">
+        <h2 id="pre-trade-title">Pre-trade risk checklist</h2>
         <p>
           Use this before every entry. It keeps risk objective instead of emotional.
         </p>
@@ -748,7 +811,7 @@
       <div class="grid two">
         <div class="card">
           <div class="tag">Before Entry</div>
-          <ul class="checklist">
+          <ul class="checklist" data-pretrade-criteria>
             <li><b>Risk amount fixed:</b> I know exactly how much I can lose.</li>
             <li><b>Stop loss defined:</b> My invalidation is logical and placed before entry.</li>
             <li><b>Position size correct:</b> My size matches the stop loss and account risk rule.</li>
@@ -756,6 +819,11 @@
             <li><b>Exposure controlled:</b> This trade does not over-stack my account.</li>
             <li><b>News checked:</b> I know whether events can sharply increase volatility.</li>
           </ul>
+          <div data-pretrade-controls hidden>
+            <p role="status" data-pretrade-progress></p>
+            <button type="button" class="btn secondary" data-pretrade-reset>Clear all checks</button>
+            <p>Your answers stay on this page and aren’t saved by FYNX. Checking every item doesn’t tell you whether a trade is safe or advisable.</p>
+          </div>
         </div>
 
         <div class="card">
@@ -1093,6 +1161,7 @@
     });
   </script>
 
+<script defer src="/assets/js/pre-trade-checklist.js?v=20261127"></script>
 <script src="/assets/js/drawdown-recovery.js?v=20261206-clean-urls-1" defer></script>
 <footer></footer><script type="module" src="/assets/js/account-sync.js?v=20261210-sync-quota-1"></script>
 </body>

@@ -389,3 +389,8 @@ body[data-terminal-page=research]:has(#panel-financials:not([hidden])) .company-
 @media(min-width:961px) and (min-height:670px){
   [data-terminal-page=research] .terminal-research-layout:has(#panel-financials:not([hidden])) .terminal-research-rail {position:sticky; top:min(100px,calc(100dvh - 1080px)); align-self:start}
 }
+
+/* Quiz and Glossary: text centered in one even row of small buttons. */
+html body[data-fynx-terminal][data-terminal-page=learn] .learning-links {display:flex;flex-wrap:wrap;gap:8px}
+html body[data-fynx-terminal][data-terminal-page=learn] .learning-links a {display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0 12px;border:1px solid var(--terminal-line);border-radius:4px;background:var(--terminal-bg);line-height:1}
+html body[data-fynx-terminal][data-terminal-page=learn] .learning-card > a {display:inline-flex;align-items:center}

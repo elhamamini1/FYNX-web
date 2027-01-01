@@ -30,7 +30,7 @@ export function dailyBrief(fits:StrategyFit[],next:EventView|null,timezone='UTC'
   const ranked=fits.filter(f=>f.score!==null).sort((a,b)=>b.score!-a.score!),first=ranked[0],second=ranked.find(f=>f.symbol!==first?.symbol),sentences:string[]=[];
   if(first&&second)sentences.push(fill(T.fits,{first:first.symbol,firstStrategy:first.strategyName,firstScore:first.score!,second:second.symbol,secondStrategy:second.strategyName,secondScore:second.score!}));
   else if(first)sentences.push(fill(T.oneFit,{first:first.symbol,firstStrategy:first.strategyName,firstScore:first.score!}));else sentences.push(T.noFits);
-  const weakest=[...ranked].reverse().find(f=>f.score!<C.maybeThreshold&&f!==first);if(weakest)sentences.push(fill(T.avoid,{market:weakest.symbol,score:weakest.score!,count:weakest.sampleSize}));
+  const weakest=[...ranked].reverse().find(f=>f.score!<C.maybeThreshold&&f.symbol!==first?.symbol&&f.symbol!==second?.symbol);if(weakest)sentences.push(fill(T.avoid,{market:weakest.symbol,score:weakest.score!,count:weakest.sampleSize}));
   if(next){let time:string;try{time=new Intl.DateTimeFormat('en-US',{timeZone:timezone,month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(new Date(next.time));}catch{time=new Date(next.time).toISOString();}sentences.push(fill(T.event,{event:next.name,currency:next.currency,time}));}
   // At most two sentences: combine avoidance/event clauses into the second sentence.
   return sentences.length<=2?sentences.join(' '):sentences[0]+' '+sentences.slice(1).map(s=>s.replace(/\.$/,'')).join('; ')+'.';

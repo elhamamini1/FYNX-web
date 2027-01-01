@@ -64,6 +64,8 @@ async function check(browser, mobile) {
       await fits();
     }
     await input.fill('');
+    assert(await scope.locator('[data-product-item]:visible').count()<catalog.length,'The long tools group opens folded');
+    await scope.locator('.fp-more').click();
     assert.equal(await scope.locator('[data-product-item]:visible').count(),catalog.length);
     assert.equal(await target(scope, '/tools/profit-loss').count(),0);
     await page.goto(origin+'/topics');

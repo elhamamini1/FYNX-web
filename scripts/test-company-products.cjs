@@ -14,6 +14,8 @@ const products = groups.flatMap(group => group.items);
 
 function localDestination(href) {
   const pathname = new URL(href, 'https://www.fynxfinanceworld.com').pathname;
+  // The Wiki is generated into the package (scripts/build-wiki.cjs), so it has no source page.
+  if (pathname === '/wiki') return fs.existsSync(path.join(root, 'scripts/build-wiki.cjs'));
   const relative = decodeURIComponent(pathname).replace(/^\//, '');
   return [relative || 'index.html', path.posix.join(relative, 'index.html'), relative + '.html']
     .some(file => { try { return fs.statSync(path.join(root, file)).isFile(); } catch { return false; } });
@@ -92,7 +94,7 @@ test('company menu opens without replacing existing controls and closes with foc
     assert(dialog.contains(w.document.activeElement), 'Keyboard focus must enter the directory');
     assert(dialog.querySelector('[data-company-products-close]'), 'A visible close control is required');
     for (const item of products.filter(product => product.status)) {
-      const row = [...dialog.querySelectorAll('[data-product-item]')].find(node => node.textContent.includes(item.name));
+      const row = [...dialog.querySelectorAll('[data-product-item]')].find(node => node.querySelector('.fp-item-title').textContent === item.name);
       assert(row, 'Missing product: ' + item.name);
       assert(row.textContent.includes(item.status), 'Availability label omitted: ' + item.name);
     }
@@ -318,4 +320,43 @@ test('research shortcuts work without script and the filter counts only real cat
     assert(!shortcuts.hidden);
     assert.equal(main.querySelectorAll('[data-product-item]:not([hidden])').length, products.length);
   } finally { dom.window.close(); }
+});
+
+test('the menu and the products page list every FYNX website together', async () => {
+  const sites = groups.find(group => group.id === 'websites').items;
+  for (const href of ['/', '/wiki', 'https://www.fynxfunded.com/trade/demo', 'https://blog.fynxnews.com/', 'https://roadmap.fynxnews.com/', '/wallet/'])
+    assert.equal(sites.filter(item => item.href === href).length, 1, href);
+  const {dom, w} = await page(), directory = new JSDOM(read('products.html'));
+  try {
+    const {dialog} = openDirectory(w);
+    const links = list => [...list].map(a => a.getAttribute('href'));
+    const expected = sites.map(item => item.href);
+    assert.deepEqual(links(dialog.querySelectorAll('.fp-websites a')), expected);
+    assert.deepEqual(links(directory.window.document.querySelectorAll('#products-websites a')), expected);
+  } finally { dom.window.close(); directory.window.close(); }
+});
+
+test('the long tools group opens folded, expands on request and never hides a search match', async () => {
+  const count = groups.find(group => group.id === 'more-tools').items.length;
+  assert.match(read('assets/css/company-products.css'), /\.fp-group\.fp-folded li:nth-child\(n\+13\)\{display:none\}/);
+  const menu = await page(), directory = new JSDOM(read('products.html'), {url:'https://fynxnews.com/products',runScripts:'outside-only'});
+  try {
+    await new Promise(resolve => directory.window.addEventListener('load', resolve, {once:true}));
+    directory.window.eval(read('assets/js/company-products.js'));
+    assert(!directory.window.document.querySelector('.fp-directory-groups #products-more-tools'), 'The group must not sit in a page column');
+    for (const [w, scope, selector] of [
+      [menu.w, openDirectory(menu.w).dialog, '[data-product-group=more-tools]'],
+      [directory.window, directory.window.document.querySelector('main'), '#products-more-tools']
+    ]) {
+      const group = scope.querySelector(selector), more = group.querySelector('.fp-more'), input = scope.querySelector('[data-company-products-search]');
+      assert(!group.closest('.fp-menu-column'), 'The group must not sit in a menu column');
+      assert(group.classList.contains('fp-folded')); assert.equal(more.textContent, 'Show all ' + count); assert.equal(more.getAttribute('aria-expanded'), 'false');
+      more.click(); assert(!group.classList.contains('fp-folded')); assert.equal(more.getAttribute('aria-expanded'), 'true');
+      more.click(); assert(group.classList.contains('fp-folded'));
+      input.value = 'industry analysis'; input.dispatchEvent(new w.Event('input', {bubbles:true}));
+      assert(!group.classList.contains('fp-folded')); assert(more.hidden);
+      assert.equal(group.querySelector('a[href="/tools/industry-analysis"]').closest('[hidden]'), null);
+      input.value = ''; input.dispatchEvent(new w.Event('input', {bubbles:true})); assert(group.classList.contains('fp-folded')); assert(!more.hidden);
+    }
+  } finally { menu.dom.window.close(); directory.window.close(); }
 });

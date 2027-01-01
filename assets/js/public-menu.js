@@ -163,6 +163,33 @@ function phone() {
   populate(drawer, drawer.querySelector('form.terminal-header-search'),list);
 }
 
+// Calculators and guides use a compact header. It carries the same section row as every other page
+// (the list in terminal-header.js). More opens the full menu.
+const SECTIONS = [
+  ['Briefing','/news',/^\/(?:news|billionaires|briefings|originals)(?:\/|$)/], ['Markets','/markets/stocks',/^\/markets\//],
+  ['Investing','/markets/stock-ideas',/^\/company(?:\/|$)/], ['Research','/tools/research-desk',/^\/(?:research|intelligence)(?:\/|$)/],
+  ['Crypto','/crypto',/^\/crypto\//], ['Plan & Review','/calculator',/^\/tools\//], ['Calendar','/calendar',/^\/tools\/(?:economic-calendar|calendar-alerts|market-h)/],
+  ['Journal','/journal'], ['TV','/video']
+];
+function sectionRow(open) {
+  const nav = make('nav','fw-row'), inner = make('div');
+  nav.setAttribute('aria-label','Main sections');
+  const active = SECTIONS.find(([,href]) => href === page) || SECTIONS.findLast(([,,match]) => match?.test(page));
+  for (const item of SECTIONS) {
+    const a = make('a','',item[0]);
+    a.href = item[1];
+    if (item === active) a.setAttribute('aria-current',item[1] === page ? 'page' : 'location');
+    inner.append(a);
+  }
+  const more = make('button','','More');
+  more.type = 'button';
+  more.setAttribute('aria-haspopup','dialog');
+  more.onclick = () => open.click();
+  inner.append(more);
+  nav.append(inner);
+  return nav;
+}
+
 export function mount() {
   const header = document.querySelector('.terminal-public-masthead,.top-bar.terminal-masthead,.fw-compact');
   if (!header) return;
@@ -270,6 +297,7 @@ export function mount() {
     open.setAttribute('aria-expanded','false');
     open.focus({preventScroll:true});
   };
+  if (header.matches('.fw-compact')) header.append(sectionRow(open));
   phone();
   document.addEventListener('fynx:phone-navigation',phone,{once:true});
 }

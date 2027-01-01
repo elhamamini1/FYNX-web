@@ -2,16 +2,29 @@
  * Public route and availability copy reviewed: 2026-12-10. Keep names/URLs shared by menu and directory. */
 'use strict';
 const item = (name, href, description, status) => ({name, href, description, ...(status ? {status} : {})});
+const site = (name, href, label, description, status) => ({...item(name, href, description, status), site:label});
 module.exports = [
   {id:'data-enterprise',title:'Institutional products',items:[
     item('FYNX Data','https://data.fynxfinanceworld.com/','Compare financial datasets, check feed status and review sources and licensing.','Public catalog'),
     item('FYNX API','/api/','Build a request from an API example, check the required scope and test enabled routes.','Request builder'),
     item('FYNX Enterprise','/enterprise/','Plan API capacity, open your organization console and manage team permissions.','Sign in with FYNX'),
   ]},
+  // Every FYNX website in one place. `site` is the address people type, shown under the name; long addresses get a short label.
+  {id:'websites',title:'FYNX websites',items:[
+    site('FYNX News','/','fynxnews.com','The main FYNX website: market news, research, calculators and your workspace.'),
+    {...site('FYNX Trade','https://www.fynxfunded.com/trade/demo','fynxfunded.com/trade','Create a free account on the Trade site and practice with virtual funds in stock contracts, crypto and forex.','Free demo'),keywords:'FYNX Practice Trading simulator'},
+    {...site('FYNX Wiki','/wiki','fynxnews.com/wiki','The financial encyclopedia: finance terms in plain language, with formulas, comparisons and country pages.'),keywords:'glossary definitions dictionary'},
+    site('FYNX Blog','https://blog.fynxnews.com/','blog.fynxnews.com','Read product updates, company stories and trading routines.'),
+    site('Public roadmap','https://roadmap.fynxnews.com/','roadmap.fynxnews.com','Follow what is being built and what comes next.'),
+    site('FYNX Mobile tour','https://site.fynxnews.com/','fynxnews.com/iphone','See the screens, features and guides for the iPhone app, with help for people who already have it.','Product tour'),
+    site('FYNX Finance World Wallet','/wallet/','fynxfinanceworld.com/wallet','Use free crypto safety tools and join the waitlist. In development. No wallets or real transactions are available yet.','In development'),
+    site('Fynx Money','https://elhamamini1.github.io/fynx-finance-world/','Money management for traders','Follow money-management development for traders. Real bank connections are not available.','Early-access waitlist'),
+    site('FYNX Docs','https://elhamamini1.github.io/fynx-docs/','Guides and reference','Product documentation and help across FYNX.'),
+    site('FYNX Funded','https://www.fynxfunded.com/','fynxfunded.com','FYNX charges fees for simulated trading evaluations on a separate site. New purchases are paused. FYNX Trade is free.','Purchases paused'),
+  ]},
   {id:'company',title:'The company',items:[
     item('About FYNX','/about.html','Our story, purpose and the ecosystem we are building.'),
     item('Founder','/founder.html','Why FYNX was founded.'),
-    item('Public roadmap','https://roadmap.fynxfinanceworld.com/','Follow what is being built and what comes next.'),
     item('Contact & support','/contact.html','Get in touch with the FYNX team.'),
     item('Careers','/careers.html','Open roles, when there are any, and how to introduce yourself.'),
     item('Press','/press.html','Company facts, announcements, the media contact and where to follow us.'),
@@ -35,14 +48,9 @@ module.exports = [
     item('My workspace','/workspace.html','Your account’s saved stories, watchlists, notes and portfolios across devices.'),
     item('Finance World','/home.html','Your workspace for finance, markets and trading research.'),
     item('FYNX Mobile','/apps#iphone','Check iPhone availability, see the mobile feature tour and use the web workspace.','iOS & web'),
-    item('FYNX Mobile tour','https://site.fynxnews.com/','See the screens, features and guides for the iPhone app, with help for people who already have it.','Product tour'),
-    item('FYNX Practice Trading','https://www.fynxfunded.com/trade/demo','Create a free account on the Trade site and practice with virtual funds in stock contracts, crypto and forex.','Free demo'),
     item('Compare financial products','/compare','Compare providers and calculate the cost of your own offers.'),
     item('My briefing','/briefings','Build a personal reading and listening list with market research and learning tools.'),
     item('Advisor guides','/advisor','Prepare for client meetings and print discussion guides.'),
-    item('FYNX Funded','https://www.fynxfunded.com/','FYNX charges fees for simulated trading evaluations on a separate site. New purchases are paused. FYNX Practice Trading is free.','Purchases paused'),
-    item('FYNX Finance World Wallet','/wallet/','Use free crypto safety tools and join the waitlist. In development. No wallets or real transactions are available yet.','In development'),
-    item('Fynx Money','https://elhamamini1.github.io/fynx-finance-world/','Follow money-management development for traders. Real bank connections are not available.','Early-access waitlist'),
     item('FYNX Pro','/pro.html','Explore advanced tools, membership features and plans.'),
     item('My accounts','/profile/accounts/','Trading account analytics and statement imports. Connections await the account service.','Connections pending'),
   ]},
@@ -90,7 +98,6 @@ module.exports = [
     item('FYNX Originals','/originals.html','Research, briefs and studies made by FYNX.'),
     item('Events and Q&A','/events.html','Market events coming up, live coverage and how to ask a question.'),
     item('Your News','/news/your-news.html','Follow topics and return to your reading history.'),
-    item('FYNX Blog','https://blog.fynxfinanceworld.com/','Read product updates, company stories and trading routines.'),
     item('Learning center','/learn.html','Study markets with lessons, glossaries and quizzes.'),
     item('Risk management','/risk-management.html','Build a considered approach to trading risk.'),
     item('Trading psychology','/trading-psychology.html','Explore the habits behind trading decisions.'),
@@ -103,7 +110,6 @@ module.exports = [
     item('Portfolio Analytics API','/api/portfolio.html','Performance, drawdown and exposure from your supplied trades, equity and positions.','Developer beta'),
     item('Prop Firm Rules API','/api/prop-firm.html','Versioned rule evaluation from submitted account events; not payout approval.','Developer beta'),
     item('API documentation','/api/docs.html','Read endpoint documentation and integration guidance.'),
-    item('FYNX Docs','https://elhamamini1.github.io/fynx-docs/','Product documentation and help across FYNX.'),
     item('Advertising & partnerships','/contact.html?topic=partnerships','Contact FYNX about business, sponsorship and advertising inquiries.'),
   ]},
 ];
@@ -111,9 +117,21 @@ module.exports = [
 // Reuse the resource index so a new calculator cannot silently fall out of
 // the product search. Retain the shorter, curated entries where available.
 const existing = new Set(module.exports.flatMap(group=>group.items.map(x=>x.href.replace(/\.html$/, ''))));
+const {nameFor} = require('../assets/js/public-sections.js');
+// Where the page name alone would be unclear here, or repeats another entry.
+const shortNames = {
+  '/tools/interest-rates':'Central Bank Rates', '/tools/research-score':'FYNX Research Score',
+  '/tools/financial-research-assistant':'Research Assistant', '/tools/recent-topics-discussed':'Research Topics',
+  '/tools/calendar-alerts':'Event Reminders', '/tools/forex':'Forex Calculators', '/tools/trading-journal':'Sample Journal Entry',
+  '/tools/economic-indicators-heatmap':'GDP, Inflation & Jobs', '/tools/retirement':'Retirement Calculator',
+  '/tools/cme-professional-checker':'CME Data Checker', '/tools/performance-analytics':'Performance & Risk',
+  '/tools/defi-calculator':'Impermanent Loss', '/tools/trade-finance-calculator':'Letters of Credit',
+  '/tools/insurance-and-pension-math':'Insurance & Pension Math'
+};
 const additions = require('../assets/resource-index.json')
   .filter(row=>row.url.startsWith('/tools/') && !existing.has(row.url))
-  .map(row=>item(row.title,row.url,row.description));
+  // Search titles are whole sentences. The directory uses the site's short page names, and the full title still matches in search.
+  .map(row=>({...item(shortNames[row.url]||nameFor(row.url),row.url,row.description),keywords:row.title}));
 additions.push(
   item('Trade Coach','/trade-coach','Review decisions and practice with the coaching tools.'),
   item('Community vote','/home#heVoteTitle','Open the community poll in your workspace.'),

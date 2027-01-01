@@ -41,3 +41,8 @@ html body.quant-page[data-fynx-layout="standalone"] .quant-workspace #surf{min-h
 
 html[data-theme=dark] body.quant-page[data-fynx-layout="standalone"] .quant-workspace .mkt.on{background:#1a4836!important;box-shadow:inset 3px 0 var(--desk-good)}
 html[data-theme=dark] body.quant-page[data-fynx-layout="standalone"] .quant-workspace .pill{color:var(--desk-good)!important}
+
+/* Same side margins as the rest of the site on wide screens. Cards are links as a whole, so their text is not underlined. */
+@media(min-width:1024px){html body.quant-page[data-fynx-layout="standalone"] .quant-workspace{padding-inline:clamp(28px,calc((100vw - 1234px)/2),103px)!important}html body.quant-page .quant-workspace>.fxk{width:100%}}
+html body.quant-page[data-fynx-layout="standalone"] .quant-workspace :is(.resource-related,.fxk,.resource-wayfinding) a,html body.quant-page[data-fynx-layout="standalone"] .quant-workspace :is(.resource-related,.fxk) a *{text-decoration:none!important}
+html body.quant-page[data-fynx-layout="standalone"] .quant-workspace :is(.resource-related,.fxk) a:is(:hover,:focus-visible) strong{text-decoration:underline!important;text-underline-offset:3px}
