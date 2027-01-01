@@ -73,7 +73,7 @@ test('a dataset page switches route and language and shows its feed state', asyn
   assert.equal(new URL(w.location.href).searchParams.get('route'), 'indicators/macd');
   const cot = await page(t, '/datasets/cot', url => {
     if (url.includes('fynxDataStatus')) throw Error('Offline');
-    return { generatedAt: new Date(Date.now() - 3600000).toISOString() };
+    return { generatedAt: new Date(Date.now() - 5400000).toISOString() };
   });
   assert.match(cot.document.querySelector('[data-feed]').textContent, /On schedule.*Updated 1 h ago/);
 });

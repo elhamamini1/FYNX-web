@@ -72,7 +72,7 @@
       f.tip.style.left = Math.max(0, Math.min(width - f.tip.offsetWidth, x > width / 2 ? x - f.tip.offsetWidth - 14 : x + 14)) + 'px';
       f.tip.style.top = Math.max(0, y) + 'px';
     };
-    new ResizeObserver(([e]) => { const w = Math.round(e.contentRect.width); if (w && w !== width) { width = w; f.render(); } }).observe(f.plot);
+    new ResizeObserver(([e]) => { const w = Math.round(e.contentRect.width); if (w && w !== width) requestAnimationFrame(() => { width = w; f.render(); }); }).observe(f.plot);
     return f;
   }
   function credit(f, text, url, name, updated, stale) {

@@ -215,7 +215,7 @@
     pause.addEventListener('click', () => { hold(!paused); wake(); });
     canvas.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') pick(e); });
     canvas.addEventListener('click', pick);
-    new ResizeObserver(size).observe(canvas);
+    new ResizeObserver(() => requestAnimationFrame(size)).observe(canvas);
     new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) wake(); }).observe(figure);
     document.addEventListener('visibilitychange', wake);
     wake();
